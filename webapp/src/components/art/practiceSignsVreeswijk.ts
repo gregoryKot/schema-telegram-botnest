@@ -3,7 +3,5 @@
 import type { GuideSign } from './guideSignsModel';
 export const VREESWIJK_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   mbst_protocol: 'breathing_space',
-  mindfulness_programs: 'body_scan',
-  mbst_suitability: 'juggling_balls',
-  mbst_group_difficulties: 'pause_talk',
+  mindfulness_programs: 'body_scan', mbst_suitability: 'plan_ahead', mbst_group_difficulties: 'pause_talk',
 };

@@ -1,11 +1,9 @@
 import type { VreeswijkTechniqueId } from '../../schemaTherapy/guide/techniqueIds';
 import type { TechniqueWorkDef } from './techniqueWork';
+import { MINDFUL_TECHNIQUE_WORK } from './techniqueWorkMindful';
 
 /** «Что делали»: техники из книги ван Фресвайк, Брурсен и Шуринк об осознанности в схема-терапии. */
-export const VREESWIJK_TECHNIQUE_WORK: Record<
-  VreeswijkTechniqueId,
-  TechniqueWorkDef
-> = {
+export const VREESWIJK_TECHNIQUE_WORK: Record<VreeswijkTechniqueId, TechniqueWorkDef> = {
   three_minute_breathing_space: {
     name: 'Трёхминутная пауза',
     fields: [
@@ -41,22 +39,5 @@ export const VREESWIJK_TECHNIQUE_WORK: Record<
       ['home', 'Практика между сессиями'],
     ],
   },
-  mindful_juggling: {
-    name: 'Осознанное жонглирование',
-    fields: [
-      ['variant', 'Вариант: одиночный или парный'],
-      ['reaction', 'Реакция на промах'],
-      ['schemas', 'Какие схемы и режимы включились'],
-      ['home', 'Практика между сессиями'],
-    ],
-  },
-  mindful_talk_with_close_ones: {
-    name: 'Осознанное общение с близкими',
-    fields: [
-      ['trigger', 'Что напрягло в разговоре'],
-      ['pause', 'Что замечено на паузе'],
-      ['schemas', 'Какие схемы и режимы'],
-      ['talk', 'Разговор о схемах: с кем и что решили'],
-    ],
-  },
+  ...MINDFUL_TECHNIQUE_WORK,
 };

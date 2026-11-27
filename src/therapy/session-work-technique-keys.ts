@@ -1,6 +1,6 @@
 // Серверная копия ключей полей техник «Что делали» (session-work.ts): сверка — session-work.sync.spec.ts.
 type KeyMap = Readonly<Record<string, readonly string[]>>;
-
+import { VREESWIJK_WORK_KEYS } from './session-work-technique-keys-vreeswijk';
 export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:imagery_rescripting': ['trigger', 'image', 'rewrite', 'ending'],
   'technique:future_imagery': ['situation', 'rehearsal', 'obstacle', 'result'],
@@ -77,22 +77,7 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:child_mode_play': ['format', 'modes', 'needs', 'next'],
   'technique:perspective_change': ['view', 'resource', 'self', 'next'],
   'technique:body_mode_positions': ['position', 'body', 'mode', 'next'],
-  'technique:three_minute_breathing_space': ['moment', 'noticed', 'choice'],
-  'technique:mindfulness_practices': ['practice', 'noticed', 'schemas', 'home'],
-  'technique:schema_awareness_practice': [
-    'schema',
-    'signal',
-    'counter',
-    'statements',
-  ],
-  'technique:healthy_modes_mindfulness': ['variant', 'body', 'needs', 'home'],
-  'technique:mindful_juggling': ['variant', 'reaction', 'schemas', 'home'],
-  'technique:mindful_talk_with_close_ones': [
-    'trigger',
-    'pause',
-    'schemas',
-    'talk',
-  ],
+  ...VREESWIJK_WORK_KEYS,
   'technique:online_chairwork': ['variant', 'modes', 'result'],
   'technique:schema_attunement': ['moment', 'feeling', 'schema', 'bridge'],
   'technique:responsibility_pie': ['belief', 'causes', 'share'],

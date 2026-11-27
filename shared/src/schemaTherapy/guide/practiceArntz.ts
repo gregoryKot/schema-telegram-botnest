@@ -1,7 +1,7 @@
 import type { PracticeNotesBuilder } from './types';
 import { homeworkNotDoneMoreAll } from './practiceEndingHeath';
 import { modeFlippingMoreBpd } from './practiceMoreArntzBpd';
-import { crisisCallBpd } from './practiceBpdCh8';
+import { crisisCallBpd } from './practiceBpdCh8'; import { crisisCallMbst } from './practiceMbstGroupMore';
 
 /** «Для терапевта» по Арнцу и ван Гендерен (ПРЛ, гл. 6, 8, 9). Карта — docs/guide-sources/Арнц-ПРЛ.md, пачка 12. */
 export const buildPracticeArntz: PracticeNotesBuilder = (tr) => [
@@ -48,8 +48,7 @@ export const buildPracticeArntz: PracticeNotesBuilder = (tr) => [
     ],
     more: [
       'План на кризис договаривают заранее: когда можно писать терапевту, как быстро он отвечает и к кому обращаться, если он недоступен. Среди запасных контактов — телефон доверия 8-800-100-49-94, для детей и подростков — 8-800-2000-122 [Арнтц ПРЛ, гл. 3].',
-      ...crisisCallBpd,
-      'Звонки между встречами при панике (тренинг осознанности). Ведущий не бросается действовать: участнику важнее почувствовать, что его слышат. Заранее предупреждают, что в режимах Уязвимого Ребёнка, Карающего Критика и Отстранённого Защитника возможен срыв, в том числе самоповреждение, и просят сразу звонить [ван Фресвайк, гл. 7].',
+      ...crisisCallBpd, crisisCallMbst,
     ],
     sources: '[Арнтц ПРЛ, гл. 3, 8]',
   },

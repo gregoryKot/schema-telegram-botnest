@@ -112,10 +112,8 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     file: 'shared/src/therapy/sessionWork/techniqueWorkHeath.ts',
     why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
   },
-  {
-    file: 'shared/src/therapy/sessionWork/techniqueWorkVreeswijk.ts',
-    why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
-  },
+  { file: 'src/therapy/session-work-technique-keys-vreeswijk.ts', why: PART('TECHNIQUE_WORK_KEYS (session-work-technique-keys.ts)') },
+  { file: 'shared/src/therapy/sessionWork/techniqueWorkVreeswijk.ts', why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)') },
   {
     file: 'webapp/src/components/art/SignArt.tsx',
     why: 'ключи — знаки SignKey (need_*), полноту держит тип Record<SignKey, Art> (tsc)',

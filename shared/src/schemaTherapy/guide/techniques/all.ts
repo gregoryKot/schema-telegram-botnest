@@ -45,8 +45,7 @@ import { buildPerspectiveChangeTechniques } from './perspectiveChange';
 import { buildBodyModePositionsTechniques } from './bodyModePositions';
 import { buildMindfulnessPracticesTechniques } from './mindfulnessPractices';
 import { buildSchemaAwarenessTechniques } from './schemaAwareness';
-import { buildHealthyModesMindfulnessTechniques } from './healthyModesMindfulness';
-import { buildMindfulTalkTechniques } from './mindfulTalk';
+import { buildHealthyModesMindfulnessTechniques } from './healthyModesMindfulness'; import { buildMindfulTalkTechniques } from './mindfulTalk';
 
 /** Вся библиотека техник в порядке показа. */
 export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
@@ -64,8 +63,7 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildStanceTechniques,
   buildMindfulnessPracticesTechniques,
   buildSchemaAwarenessTechniques,
-  buildHealthyModesMindfulnessTechniques,
-  buildMindfulTalkTechniques,
+  buildHealthyModesMindfulnessTechniques, buildMindfulTalkTechniques,
   buildHomeworkTechniques,
   buildPatternBreakingTechniques,
   buildLimitedReparentingTechniques,

@@ -39,8 +39,7 @@ export const buildCriticGuides: ModeGuideBuilder = (tr) => [
       'pattern_breaking',
     ],
     moreTechniques: [
-      'mindful_juggling',
-      'behavioral_experiment',
+      'mindful_juggling', 'behavioral_experiment',
       'flashcards',
       'play_and_joy',
       'creative_mode_work',
