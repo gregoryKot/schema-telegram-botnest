@@ -20,16 +20,8 @@ export const VF_TECHNIQUES: readonly CatalogTopic[] = [
   w('mindfulness_practices'),
   w('schema_awareness_practice'),
   w('healthy_modes_mindfulness'),
-  vf(
-    'mindful_juggling',
-    'Осознанное жонглирование: копинг и схемы в действии',
-    ['гл. 6', 'гл. 9'],
-  ),
-  vf(
-    'mindful_talk_with_close_ones',
-    'Осознанное общение с близкими: пауза в споре и разговор о схемах',
-    ['гл. 9'],
-  ),
+  w('mindful_juggling'),
+  w('mindful_talk_with_close_ones'),
 ];
 
 export const VF_PRACTICE: readonly CatalogTopic[] = [
@@ -39,10 +31,7 @@ export const VF_PRACTICE: readonly CatalogTopic[] = [
     'гл. 6',
     'гл. 9',
   ]),
-  vf('mbst_suitability', 'Кому подходит тренинг осознанности', [
-    'гл. 1',
-    'гл. 5',
-  ]),
-  vf('mbst_group_difficulties', 'Трудности в группе осознанности', ['гл. 7']),
+  w('mbst_suitability'),
+  w('mbst_group_difficulties'),
   w('mindfulness_programs'),
 ];

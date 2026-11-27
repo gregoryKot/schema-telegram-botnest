@@ -114,6 +114,8 @@ const VREESWIJK_TECHNIQUE_SIGN: Record<VreeswijkTechniqueId, GuideSign> = {
   mindfulness_practices: 'body_scan',
   schema_awareness_practice: 'schema_lens',
   healthy_modes_mindfulness: 'healthy_light',
+  mindful_juggling: 'juggling_balls',
+  mindful_talk_with_close_ones: 'pause_talk',
 };
 
 const RAFAELI_TECHNIQUE_SIGN: Record<RafaeliTechniqueId, GuideSign> = {

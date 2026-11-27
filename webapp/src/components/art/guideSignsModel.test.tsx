@@ -42,6 +42,7 @@ const NOTE_IDS = [
   'session_balance_axes',
   'mode_states',
   'teen_parent_triangle', 'mbst_protocol', 'mindfulness_programs',
+  'mbst_suitability', 'mbst_group_difficulties',
 ];
 
 describe('знаки листов подсказок', () => {

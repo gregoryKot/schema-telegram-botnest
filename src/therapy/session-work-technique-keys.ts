@@ -86,6 +86,13 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
     'statements',
   ],
   'technique:healthy_modes_mindfulness': ['variant', 'body', 'needs', 'home'],
+  'technique:mindful_juggling': ['variant', 'reaction', 'schemas', 'home'],
+  'technique:mindful_talk_with_close_ones': [
+    'trigger',
+    'pause',
+    'schemas',
+    'talk',
+  ],
   'technique:online_chairwork': ['variant', 'modes', 'result'],
   'technique:schema_attunement': ['moment', 'feeling', 'schema', 'bridge'],
   'technique:responsibility_pie': ['belief', 'causes', 'share'],

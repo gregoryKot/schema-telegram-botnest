@@ -57,6 +57,7 @@ export const buildCouplesGuide: ConcernGuideBuilder = (tr) => ({
     'flashcards',
     'schema_diary',
     'behavioral_activation',
+    'mindful_talk_with_close_ones',
   ],
   voice: d.couplesVoice(tr),
   ...COUPLES_SESSION,

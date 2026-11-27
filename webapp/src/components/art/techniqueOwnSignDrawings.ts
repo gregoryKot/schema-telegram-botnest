@@ -18,7 +18,7 @@ import {
 } from './TechniqueSignsHeath';
 import { BalanceAxes, BodyModePositions, Genogram, StandAbove } from './TechniqueSignsRoediger';
 import { FingerPuppets } from './TechniqueSignsLuz';
-import { BodyScan, BreathingSpace, HealthyLight, SchemaLens } from './TechniqueSignsVreeswijk';
+import { BodyScan, BreathingSpace, HealthyLight, JugglingBalls, PauseTalk, SchemaLens } from './TechniqueSignsVreeswijk';
 import { LifeColumns, RuptureMend } from './TechniqueSignsRafaeli';
 
 export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => ReactElement> = {
@@ -37,5 +37,6 @@ export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => R
   side_seat: BodyModePositions,
   breathing_space: BreathingSpace, body_scan: BodyScan, schema_lens: SchemaLens,
   healthy_light: HealthyLight,
+  juggling_balls: JugglingBalls, pause_talk: PauseTalk,
   rupture_mend: RuptureMend, life_columns: LifeColumns,
 };
