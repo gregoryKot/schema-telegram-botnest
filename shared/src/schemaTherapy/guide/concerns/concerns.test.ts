@@ -40,7 +40,10 @@ describe.each([
 
   it('статья с «Режимной моделью» называет режимы и схемы связями, не только текстом (№30)', () => {
     const bare = concerns
-      .filter((c) => c.modeModel?.trim() && !(c.modeIds?.length && c.schemaIds?.length))
+      .filter(
+        (c) =>
+          c.modeModel?.trim() && !(c.modeIds?.length && c.schemaIds?.length),
+      )
       .map((c) => c.id);
     expect(bare).toEqual([]);
   });

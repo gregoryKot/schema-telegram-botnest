@@ -11,7 +11,11 @@ export interface SourceRow {
   where?: string;
 }
 
-const SHELF = new Map(GUIDE_SOURCES.flatMap((s) => [s.key, ...(s.aliases ?? [])].map((l) => [l, s] as const)));
+const SHELF = new Map(
+  GUIDE_SOURCES.flatMap((s) =>
+    [s.key, ...(s.aliases ?? [])].map((l) => [l, s] as const),
+  ),
+);
 const LABELS = [...SHELF.keys()].sort((a, b) => b.length - a.length);
 
 /** Что из места в книге читателю показывают: главы, модули, разделы, части; остальное — метки страницы. */
@@ -20,15 +24,22 @@ const BARE = /^[\d.–-]+$/;
 
 /** Метка полки в начале ссылки и остаток; не с полки — null. */
 function shelfPart(part: string): { source: GuideSource; rest: string } | null {
-  const label = LABELS.find((l) => part.startsWith(l) && /^(,|$)/.test(part.slice(l.length)));
-  return label ? { source: SHELF.get(label)!, rest: part.slice(label.length) } : null;
+  const label = LABELS.find(
+    (l) => part.startsWith(l) && /^(,|$)/.test(part.slice(l.length)),
+  );
+  return label
+    ? { source: SHELF.get(label)!, rest: part.slice(label.length) }
+    : null;
 }
 
 /** «гл. 13, бокс 13.3, табл. 1.1» → ['гл. 13']; номер без слова продолжает то, что перед ним («гл. 5, 9»). */
 function places(rest: string): string[] {
   const kept: string[] = [];
   let keeping: boolean | null = null;
-  for (const token of rest.split(',').map((t) => t.trim()).filter(Boolean)) {
+  for (const token of rest
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean)) {
     if (BARE.test(token)) {
       if (keeping === null) kept.push(`разд. ${token}`);
       else if (keeping) kept.push(token);
@@ -45,19 +56,47 @@ function places(rest: string): string[] {
  * Строка `sources` записи → книги по порядку появления (одна книга — одна строка, места склеены) и
  * `other` — библиография вне квадратных скобок, как записана.
  */
-export function sourceRows(sources: string): { books: SourceRow[]; other: string } {
+export function sourceRows(sources: string): {
+  books: SourceRow[];
+  other: string;
+} {
   const rows = new Map<string, { row: SourceRow; where: string[] }>();
   for (const [, inner] of sources.matchAll(/\[([^[\]]+)\]/g)) {
-    for (const part of inner.split(';').map((p) => p.trim()).filter(Boolean)) {
+    for (const part of inner
+      .split(';')
+      .map((p) => p.trim())
+      .filter(Boolean)) {
       const shelf = shelfPart(part);
       const key = shelf ? shelf.source.key : part;
       if (!rows.has(key)) {
-        const row: SourceRow = shelf ? { title: shelf.source.title ?? shelf.source.key, by: shelf.source.author } : { title: part };
+        const row: SourceRow = shelf
+          ? {
+              title: shelf.source.title ?? shelf.source.key,
+              by: shelf.source.author,
+            }
+          : { title: part };
         rows.set(key, { row, where: [] });
       }
-      if (shelf) rows.get(key)!.where.push(...places(shelf.rest).filter((p) => !rows.get(key)!.where.includes(p)));
+      if (shelf)
+        rows
+          .get(key)!
+          .where.push(
+            ...places(shelf.rest).filter(
+              (p) => !rows.get(key)!.where.includes(p),
+            ),
+          );
     }
   }
-  const other = sources.replace(/\[[^[\]]+\]/g, '').replace(/(\s*,)+\s*$/, '').replace(/^(\s*,)+\s*/, '').replace(/,(\s*,)+/g, ',').trim();
-  return { books: [...rows.values()].map(({ row, where }) => (where.length ? { ...row, where: where.join(', ') } : row)), other };
+  const other = sources
+    .replace(/\[[^[\]]+\]/g, '')
+    .replace(/(\s*,)+\s*$/, '')
+    .replace(/^(\s*,)+\s*/, '')
+    .replace(/,(\s*,)+/g, ',')
+    .trim();
+  return {
+    books: [...rows.values()].map(({ row, where }) =>
+      where.length ? { ...row, where: where.join(', ') } : row,
+    ),
+    other,
+  };
 }

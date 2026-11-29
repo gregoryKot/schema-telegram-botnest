@@ -9,11 +9,7 @@ import {
   needGuides,
   practiceNotes,
 } from './index';
-import {
-  citationLabels,
-  citedSources,
-  GUIDE_SOURCES,
-} from './sources';
+import { citationLabels, citedSources, GUIDE_SOURCES } from './sources';
 import type { Tr } from './types';
 
 const ty: Tr = (t) => t;

@@ -1,7 +1,7 @@
 import type { MutableRefObject } from 'react';
 import { useTr } from '../../../utils/addressForm';
 import { getModeById, getSchemaById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
-import type { BetweenSessionsItem, TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
+import type { BetweenSessionsItem, TechniqueGuide, TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
 import {
   useModeGuide, useSchemaGuide, type ConceptGuideActions, type GuideFrom,
 } from '../../../../../shared/src/therapy/conceptGraph/conceptGuide';
