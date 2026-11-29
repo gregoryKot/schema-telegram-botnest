@@ -4,7 +4,7 @@ import { buildImageryTechniques } from './imagery';
 import { buildChairworkTechniques } from './chairwork';
 import { buildCoupleChairworkTechniques } from './coupleChairwork';
 import { buildChairTechniques } from './chairs';
-import { buildCreativeModeWorkTechniques } from './creativeModeWork';
+import { buildCreativeModeWorkWithLuz as buildCreativeModeWorkTechniques } from '../luzSourcesWrap';
 import { buildRolePlayArntzTechniques } from './rolePlayArntz';
 import { buildCognitiveArntzTechniques } from './cognitiveArntz';
 import { buildFarrellPlanTechniques } from './farrellPlans';
@@ -13,9 +13,9 @@ import { buildFarrellShawMonitoringTechniques } from './farrellShawMonitoring';
 import { buildStoryUnmetNeedTechniques } from './storyUnmetNeed';
 import { buildEmpathicConfrontationTechniques } from './empathicConfrontation';
 import { buildStanceTechniques } from './stance';
-import { buildHomeworkTechniques } from './homeworkRoedigerSkills';
+import * as lh from './luzHomeworkWrap';
 import { buildPatternBreakingTechniques } from './patternBreaking';
-import { buildLimitedReparentingTechniques } from './limitedReparenting';
+import { buildLimitedReparentingWithLuz } from './luzReparentingWrap';
 import { buildRelationshipTechniques } from './relationship';
 import { buildImageryMoreTechniques } from './imageryMoreRoedigerImg';
 import { buildSafetyBubbleTechniques } from './safetyBubble';
@@ -27,11 +27,10 @@ import { buildThreePartsCheckInTechniques } from './threePartsCheckIn';
 import { buildCopingBypassTechniques } from './copingBypass';
 import { buildModeFiguresTechniques } from './modeFigures';
 import { buildImageryModeDialogueTechniques } from './imageryModeDialogue';
-import { buildFormulationTechniques } from './formulation';
-import { buildEvidenceWorkTechniques } from './evidenceWorkRoedigerSkills';
+import { buildFormulationWithLuz as buildFormulationTechniques } from './luzFamilyWrap';
+import { buildEvidenceWorkWithLuz as buildEvidenceWorkTechniques } from './luzEvidenceWrap';
 import { buildEvidenceLifeReviewTechniques } from './evidenceLifeReview';
 import { buildRuptureRepairTechniques } from './ruptureRepair';
-import { buildChildCareTechniques } from './childCare';
 import { buildBodyGroundingTechniques } from './bodyGrounding';
 import { buildBodyValuesTechniques } from './bodyValues';
 import { buildOnlineTechniques } from './online';
@@ -42,10 +41,13 @@ import { buildSchemaDialogueTechniques } from './schemaDialogue';
 import { buildBorrowedCbtTechniques } from './borrowedCbt';
 import { buildBorrowedDbtTechniques } from './borrowedDbtRoedigerSkills';
 import { buildBorrowedThirdWaveTechniques } from './borrowedThirdWave';
-import { buildBorrowedTraumaTechniques } from './borrowedTrauma';
+import { buildBorrowedTraumaWithChild as buildBorrowedTraumaTechniques } from './borrowedTraumaChild';
 import { buildHealthyAdultPlanTechniques } from './healthyAdultPlan';
 import { buildGenogramTechniques } from './genogram';
 import { buildChildModePlayTechniques } from './childModePlay';
+import { buildInnerHouseTechniques } from './innerHouse';
+import { buildFamilyMappingTechniques } from './familyMapping';
+import { buildParentalPresenceTechniques } from './parentalPresence';
 import { buildPerspectiveChangeTechniques } from './perspectiveChange';
 import { buildBodyModePositionsTechniques } from './bodyModePositions';
 import { buildMindfulnessPracticesTechniques } from './mindfulnessPractices';
@@ -71,11 +73,11 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildStanceTechniques,
   buildMindfulnessPracticesTechniques,
   buildSchemaAwarenessTechniques,
-  buildHealthyModesMindfulnessTechniques,
-  buildMindfulTalkTechniques,   buildEmotionalResonanceSphereTechniques,
-  buildHomeworkTechniques,
+  buildHealthyModesMindfulnessTechniques, buildMindfulTalkTechniques,
+  buildEmotionalResonanceSphereTechniques,
+  lh.buildHomeworkWithLuz,
   buildPatternBreakingTechniques,
-  buildLimitedReparentingTechniques,
+  buildLimitedReparentingWithLuz,
   buildRelationshipTechniques,
   buildImageryMoreTechniques,
   buildStoryUnmetNeedTechniques,
@@ -84,12 +86,15 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildFormulationTechniques,
   buildGenogramTechniques,
   buildChildModePlayTechniques,
+  buildInnerHouseTechniques,
+  buildFamilyMappingTechniques,
+  buildParentalPresenceTechniques,
   buildPerspectiveChangeTechniques,
   buildBodyModePositionsTechniques,
   buildEvidenceWorkTechniques,
   buildEvidenceLifeReviewTechniques,
   buildRuptureRepairTechniques,
-  buildChildCareTechniques,
+  lh.buildChildCareWithLuz,
   buildGoodParentScriptTechniques,
   buildHealthyAdultPlanTechniques,
   buildBodyGroundingTechniques,

@@ -29,7 +29,7 @@ export const buildBodyValuesTechniques: TechniqueGuideBuilder = (tr) => [
       'Требовательный Критик легко выдаёт свои «надо» за ценности: ценность выбирают, от правила устают. «Взгляд сверху» — не способ отключиться: клиент смотрит со стороны и ничего не чувствует — это Отстранённый Защитник, а не Здоровый Взрослый.',
     more: [...valuesMore, ...valuesRoedigerMore],
     sources:
-      'Roediger E., Stevens B. A., Brockman R. Contextual Schema Therapy: An Integrative Approach to Personality Disorders, Emotional Dysregulation, and Interpersonal Functioning. Context Press / New Harbinger, 2018; [Рёдигер, гл. 7]; [Пары, гл. 12].',
+      'Roediger E., Stevens B. A., Brockman R. Contextual Schema Therapy: An Integrative Approach to Personality Disorders, Emotional Dysregulation, and Interpersonal Functioning. Context Press / New Harbinger, 2018; [Рёдигер, гл. 7]; [Симеоне-ДиФранческо, гл. 12].',
   },
   {
     id: 'couple_mode_cycle',
@@ -48,6 +48,6 @@ export const buildBodyValuesTechniques: TechniqueGuideBuilder = (tr) => [
     more: coupleModeCycleMore,
     cautions: cycleCautions,
     sources:
-      'Simeone-DiFrancesco C., Roediger E., Stevens B. A. Schema Therapy with Couples: A Practitioner’s Guide to Healing Relationships. Wiley-Blackwell, 2015, гл. 8 «Mode Mapping and Mode Cycle Clash-cards»; [Янг, гл. 7]; [Арнтц ПРЛ, гл. 10]; [Хис, гл. 13]; [Пары, гл. 2, 6–12].',
+      'Simeone-DiFrancesco C., Roediger E., Stevens B. A. Schema Therapy with Couples: A Practitioner’s Guide to Healing Relationships. Wiley-Blackwell, 2015, гл. 8 «Mode Mapping and Mode Cycle Clash-cards»; [Янг, гл. 7]; [Арнтц ПРЛ, гл. 10]; [Хис, гл. 13]; [Симеоне-ДиФранческо, гл. 2, 6–12]; [Рёдигер, гл. 14].',
   },
 ];

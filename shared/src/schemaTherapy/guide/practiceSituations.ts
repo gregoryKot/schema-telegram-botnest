@@ -1,5 +1,5 @@
 import type { PracticeNotesBuilder } from './types';
-import { buildPracticeGroup } from './practiceGroup';
+import { buildGroupLuz as buildPracticeGroup } from './practiceGroupLuz';
 import { buildPracticeAngry } from './practiceAngry';
 import { buildPracticeSuicidal } from './practiceSuicidal';
 import { buildPracticeCouplesBetrayal } from './practiceCouplesBetrayal';

@@ -42,7 +42,7 @@ export const buildEnmeshmentGuide = (tr: Tr): SchemaGuide => ({
     'pattern_breaking',
     'schema_dialogue',
   ],
-  moreTechniques: ['pros_cons', 'cognitive_work'],
+  moreTechniques: ['pros_cons', 'cognitive_work', 'family_mapping'],
   betweenSessions: [
     {
       kind: 'task',
