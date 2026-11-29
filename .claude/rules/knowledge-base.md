@@ -148,7 +148,7 @@ paths:
 4. Строка `written` в `kb/catalogTechniques.ts` (была `planned` — тот же id, новый статус).
 
 ### Новый запрос или расстройство
-Тема `planned` в `kb/catalogConcerns.ts` — обычная пачка «запрос: <id>»: статью пишет агент (раздел 7).
+Тема `planned` в `kb/catalogConcerns.ts` (темы `needs_source` — `kb/catalogConcernsNeedSource.ts`; книга нашлась — строка переезжает в `catalogConcerns.ts`) — обычная пачка «запрос: <id>»: статью пишет агент (раздел 7).
 Образец — `guide/concerns/depression.ts`, поля — `concerns/types.ts`. Статья в `guide/concerns/<id>.ts` +
 `concerns/all.ts`; строка каталога → `written` с тем же id; `modeIds`, `schemaIds`, `techniques` — только
 существующие id и только то, что прямо сказано в книге; новое поле — заголовок в
