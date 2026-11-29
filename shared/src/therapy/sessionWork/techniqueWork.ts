@@ -22,7 +22,7 @@ import { COUPLES_TECHNIQUE_WORK } from './techniqueWorkCouples';
 import { STEVENS_TECHNIQUE_WORK } from './techniqueWorkStevens';
 
 export type TechniqueWorkDef = { name: string; fields: readonly WorkField[] };
-// Короткие названия техник для списка выбора (полные — в чанке guide/techniques); набор id держит тип.
+// Короткие названия для списка выбора: список нужен сразу, полные названия — в ленивом чанке guide/techniques; id держит тип.
 const CORE_TECHNIQUE_WORK: Record<CoreTechniqueId, TechniqueWorkDef> = {
   imagery_rescripting: {
     name: 'Рескриптинг в воображении',

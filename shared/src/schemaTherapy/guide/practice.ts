@@ -24,7 +24,7 @@ import { buildPracticeInfantModes } from './practiceInfantModes';
 import { buildPracticeEmotionalLearning } from './practiceEmotionalLearning';
 import { buildPracticeNeuro } from './practiceNeuro';
 
-/** «Для терапевта»: рамка метода, тупики, ошибки; остальное — в подключённых practice*.ts, порядок разделов — здесь. */
+/** «Для терапевта»: рамка метода, тупики, ошибки; схемы терапевта — practiceTherapist.ts, трудные ситуации — practiceSituations.ts; порядок — здесь. */
 export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   {
     id: 'frame_additions',
