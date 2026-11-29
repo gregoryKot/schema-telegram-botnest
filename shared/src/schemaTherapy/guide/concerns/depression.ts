@@ -7,7 +7,7 @@ import {
   depressionSchemaIds,
   depressionTechniques,
 } from './depressionLists';
-import { depressionMoreAll } from './depressionYoung';
+import { depressionMoreAll } from './depressionReiss';
 import type { ConcernGuideBuilder } from './types';
 /** Депрессия по главам полки (Кембридж гл. 2, 3, 10, 13; Янг гл. 1, 2, 5–8, 10); досбор — depressionCambridge.ts. */
 export const buildDepressionGuide: ConcernGuideBuilder = (tr) => ({
@@ -41,5 +41,5 @@ export const buildDepressionGuide: ConcernGuideBuilder = (tr) => ({
   ],
   more: depressionMoreAll,
   sources:
-    '[Кембридж, гл. 2, 3, 10, 13], [Янг, гл. 1, 2, 5, 6, 7, 8, 10], [Касьяник], [Хис, гл. 1, 19], [Арнтц ПРЛ, гл. 8], [Фаррелл, гл. 4.5], [Арнтц, 2.3.9]',
+    '[Кембридж, гл. 2, 3, 10, 13], [Янг, гл. 1, 2, 5, 6, 7, 8, 10], [Касьяник], [Хис, гл. 1, 19], [Арнтц ПРЛ, гл. 8], [Фаррелл, гл. 4.5], [Арнтц, 2.3.9], [Райс, гл. 2]',
 });

@@ -21,7 +21,7 @@ import { buildPracticeMbstWithAdhd as buildPracticeMbst } from './practiceNeuroA
 import { buildPracticeMbstGroup } from './practiceMbstGroup';
 import { buildPracticeCouplesWithEmotionalLearning as buildPracticeCouples } from './practiceEmotionalLearning';
 import { buildPracticeInfantModes } from './practiceInfantModes';
-import { buildPracticeKahya } from './practiceKahya';
+import { buildPracticeKahyaReiss as buildPracticeKahya } from './practiceKahyaReiss';
 
 /** «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание — practiceTherapist.ts, трудные ситуации и группа — practiceSituations.ts; порядок разделов — здесь.
  *  Форма листа: суть, 3–5 пунктов, «Как это звучит» и «Подробнее» — как у режимов и схем. */
