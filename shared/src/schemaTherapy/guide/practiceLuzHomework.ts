@@ -1,4 +1,5 @@
 import type { PracticeNotesBuilder, PracticeNote } from './types';
+import { luzMark } from './luzMerge';
 import { buildPracticeChange } from './practiceChange';
 import { buildPracticeEndingAll } from './practiceEndingAll';
 
@@ -27,32 +28,21 @@ const withMore = (
   list: PracticeNote[],
   id: string,
   more: string[],
-  mark: string,
 ): PracticeNote[] =>
   list.map((n) =>
     n.id === id
       ? {
           ...n,
           more: [...(n.more ?? []), ...more],
-          sources: `${n.sources}, ${mark}`,
+          sources: luzMark(n.sources, more),
         }
       : n,
   );
 
 /** homework_not_done с дополнениями Луз (гл. 14). */
 export const buildPracticeChangeWithLuz: PracticeNotesBuilder = (tr) =>
-  withMore(
-    buildPracticeChange(tr),
-    'homework_not_done',
-    homeworkNotDoneLuz,
-    '[Луз, гл. 14]',
-  );
+  withMore(buildPracticeChange(tr), 'homework_not_done', homeworkNotDoneLuz);
 
 /** ending_phase с дополнениями Луз (гл. 8). */
 export const buildPracticeEndingWithLuz: PracticeNotesBuilder = (tr) =>
-  withMore(
-    buildPracticeEndingAll(tr),
-    'ending_phase',
-    endingPhaseLuz,
-    '[Луз, гл. 8]',
-  );
+  withMore(buildPracticeEndingAll(tr), 'ending_phase', endingPhaseLuz);
