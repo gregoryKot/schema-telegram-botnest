@@ -45,6 +45,7 @@ const NOTE_IDS = [
   'teen_parent_triangle', 'child_imagery_precautions', 'mbst_protocol', 'mindfulness_programs', 'couple_therapy_stages', 'couple_session_setup', 'couples_therapist_safety',
   'partner_in_individual_therapy', 'therapist_attraction_to_client',
   'parent_work', 'parent_child_collusion', 'school_work',
+  'child_group',
 ];
 
 describe('знаки листов подсказок', () => {

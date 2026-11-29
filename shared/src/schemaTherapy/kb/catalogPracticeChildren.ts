@@ -13,13 +13,7 @@ export const PRACTICE_CATALOG_CHILDREN: readonly CatalogTopic[] = [
   },
   { id: 'school_work', status: 'written' },
   { id: 'child_imagery_precautions', status: 'written' },
-  {
-    id: 'child_group',
-    title: 'Группа для детей и подростков',
-    status: 'planned',
-    source: 'Луз',
-    chapters: ['гл. 18'],
-  },
+  { id: 'child_group', status: 'written' },
   { id: 'teen_parent_triangle', status: 'written' },
 ];
 
