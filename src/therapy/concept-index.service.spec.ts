@@ -32,14 +32,20 @@ function make() {
       ...encryptConceptFields({ modeIds: ['x'], schemaIds: [] }),
     },
   ];
-  const active = [
-    { therapistId: T1, clientId: C1 },
-    { therapistId: T1, clientId: C2 },
+  const relations = [
+    { therapistId: T1, clientId: C1, status: 'active' },
+    { therapistId: T1, clientId: C2, status: 'active' },
+    { therapistId: T1, clientId: C_ENDED, status: 'ended' },
+    { therapistId: T1, clientId: null, status: 'active' },
   ];
   const prisma = {
     therapyRelation: {
-      findMany: jest.fn(async ({ where }: { where: { therapistId: bigint } }) =>
-        active.filter((r) => r.therapistId === where.therapistId),
+      findMany: jest.fn(
+        async ({ where }: { where: { therapistId: bigint; status: string } }) =>
+          relations.filter(
+            (r) =>
+              r.therapistId === where.therapistId && r.status === where.status,
+          ),
       ),
     },
     clientConceptualization: {
@@ -69,6 +75,12 @@ describe('ConceptIndexService', () => {
         schemaIds: ['abandonment'],
       },
     ]);
+  });
+
+  it('разорванная связь и связь без клиента в ответ не попадают', async () => {
+    const ids = (await make().index(T1)).map((e) => e.clientId);
+    expect(ids).not.toContain(String(C_ENDED));
+    expect(ids).toEqual(['21']);
   });
 
   it('чужой терапевт не видит клиентов другого', async () => {
