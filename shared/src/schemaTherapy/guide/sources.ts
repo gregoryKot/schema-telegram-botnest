@@ -1,11 +1,11 @@
 /**
  * Полка книг «Справочника»: метка в квадратных скобках → книга. Ссылка вида
  * «[Кембридж, гл. 8]» обязана вести на полку (сверка — sources.test.ts);
- * ссылка с годом («[Линехан, 1993]») — обычная библиография, полка ей не нужна.
+ * ссылка с годом («[Линехан, 1993]») — библиография без полки; статья с полки — «[Филипсен, 2017]».
  * Новая книга — строка здесь; как книга попадает в справочник —
  * навык .claude/skills/book-to-guide/. `title` ставится только сверенный с книгой.
  */
-import { MORE_SOURCES } from './sourcesShelf';
+import { MORE_SOURCES } from './sourcesArticles';
 
 export interface GuideSource {
   /** Метка, которой книгу цитируют в тексте. */
@@ -93,7 +93,7 @@ export const GUIDE_SOURCES: GuideSource[] = [
       'Осознанность и схема-терапия. Практическое руководство, 2021 (оригинал — 2014)',
   },
   {
-    key: 'Статьи',
+    key: 'Сборник исследований',
     title:
       'Research Articles on Schema Therapy in Major Scientific Journals, 1992–2018',
   },
@@ -107,18 +107,18 @@ const BY_LABEL = new Map(
 
 const YEAR = /\b(19|20)\d{2}\b/;
 
-/** Метки полки в тексте по порядку появления, без повторов; ссылки с годом пропускаются. */
+/** Метки полки в тексте по порядку появления, без повторов; ссылка с годом не с полки пропускается. */
 export function citationLabels(text: string): string[] {
   const labels = new Set<string>();
   for (const [, inner] of text.matchAll(/\[([^[\]]+)\]/g)) {
     for (const part of inner.split(';')) {
-      if (YEAR.test(part)) continue;
       const alias = [...BY_LABEL.keys()].find(
         (l) =>
           l.includes(',') &&
           /^(,|$)/.test(part.trim().slice(l.length)) &&
           part.trim().startsWith(l),
       );
+      if (!alias && YEAR.test(part)) continue;
       const label = alias ?? part.split(',')[0].trim();
       if (label) labels.add(label);
     }
