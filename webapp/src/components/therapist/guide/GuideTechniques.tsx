@@ -6,6 +6,7 @@ import { Disclosure, DS_FOLD } from '../../../../../shared/src/components/Disclo
 import { SignArt } from '../../art/SignArt';
 import { TECHNIQUE_SIGN } from '../../art/guideSignsModel';
 import { GuideSection } from './GuideSection';
+import { Cited } from './GuideText';
 import { sessionSeed, type PlanSeed } from './guidePlan';
 import { PlanButton } from './PlanButton';
 import { TechniqueDoneNote } from './TechniqueMarkRow';
@@ -46,7 +47,7 @@ function TechniqueList({ techniques, onOpen, notes, onOpenJournal }: Omit<Techni
           <span className="pp-row-art"><SignArt sign={TECHNIQUE_SIGN[t.id]} size="row" /></span>
           <div className="gd-min">
             <button type="button" className="tcp-guide-link" onClick={() => onOpen(t.id)}>{t.name}</button>
-            <div className="ds-sub">{t.summary}</div>
+            <div className="ds-sub"><Cited text={t.summary} /></div>
             <TechniqueDoneNote text={notes?.technique(t.id)} onOpenJournal={onOpenJournal} />
           </div>
         </li>

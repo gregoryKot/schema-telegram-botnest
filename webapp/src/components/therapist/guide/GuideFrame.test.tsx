@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 // Каркас листа (GuideSheet.tsx): свёртка длинного пункта, тихие метки книг.
 import { describe, it, expect } from 'vitest';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { GuidePage } from './GuideSheet';
 import { GuideSection } from './GuideSection';
 import { GuidePoints } from './GuidePoints';
+import { setGuideCites } from './guideCites';
 
 const LONG = 'Первая фраза пункта достаточно длинная, чтобы свернуть весь пункт до неё одной и не терять смысл, даже когда вокруг много лишних слов, которые нужны только для длины [Кембридж, гл. 8]. '
   + 'Вторая фраза продолжает мысль и уходит под «ещё», пока терапевт не захочет прочитать пункт целиком до конца.';
@@ -31,8 +32,11 @@ describe('GuidePoints: свёртка и метки', () => {
     expect(screen.getByRole('button', { name: 'свернуть' }).getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('метка книги — тихий span, в герое тоже', () => {
+  it('метки книг по умолчанию скрыты; включены — тихий span, в герое тоже', () => {
     page([]);
+    expect(document.querySelectorAll('.gd-cite')).toHaveLength(0);
+    expect(document.body.textContent).not.toContain('[Кембридж');
+    act(() => setGuideCites(true));
     expect([...document.querySelectorAll('.gd-cite')].map((e) => e.textContent)).toEqual(['Арнтц ПРЛ', 'Кембридж, гл. 8']);
   });
 

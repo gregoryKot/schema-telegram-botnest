@@ -27,6 +27,9 @@
 .gd-panel { display: flex; flex-direction: column; gap: 32px; }
 /* Метка книги в конце абзаца: тише фразы, не рвёт чтение; расшифровка — на вкладке «Теория». */
 .gd-cite { font-size: 12px; color: var(--text-sub); }
+.gd-cites { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin-top: 4px; cursor: pointer; }
+.gd-cites > span { display: grid; gap: 2px; }
+.gd-cites-title { font-size: 14px; color: var(--text); }
 /* «ещё» у длинного пункта: тихая ссылка в строке, зона нажатия 44 — невидимым ::before. */
 .ds-link.gd-fold { position: relative; display: inline; min-height: 0; padding: 0; font-size: 15px; line-height: inherit; }
 .ds-link.gd-fold::before { content: ''; position: absolute; inset: -13px -10px; }
