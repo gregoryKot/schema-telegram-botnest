@@ -12,6 +12,7 @@ export type ConceptAppendSchemaLink = { schemaId: string; needIds: string[] };
 export interface ConceptAppendBody {
   modeIds?: string[];
   schemaIds?: string[];
+  concernIds?: string[];
   modeLinks?: ConceptAppendLink[];
   schemaLinks?: ConceptAppendSchemaLink[];
 }

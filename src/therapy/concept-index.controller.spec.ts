@@ -6,7 +6,7 @@ const req = { webUser: { userId: 42n } } as AuthRequest;
 
 function make(role: string) {
   const index = jest.fn(async () => [
-    { clientId: '7', modeIds: ['m'], schemaIds: ['s'] },
+    { clientId: '7', modeIds: ['m'], schemaIds: ['s'], concernIds: ['c'] },
   ]);
   const ctrl = new ConceptIndexController(
     { index } as never,
@@ -19,7 +19,9 @@ describe('ConceptIndexController', () => {
   it('терапевту отдаёт сводку сервиса по его id', async () => {
     const { ctrl, index } = make('THERAPIST');
     await expect(ctrl.get(req)).resolves.toEqual({
-      clients: [{ clientId: '7', modeIds: ['m'], schemaIds: ['s'] }],
+      clients: [
+        { clientId: '7', modeIds: ['m'], schemaIds: ['s'], concernIds: ['c'] },
+      ],
     });
     expect(index).toHaveBeenCalledWith(42n);
   });
