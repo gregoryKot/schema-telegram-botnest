@@ -16,8 +16,8 @@ export interface PhaseLinks {
   onOpenNote: (id: string) => void;
 }
 
-const BEFORE = ['goal', 'timing', 'tasks', 'points', 'stages', 'stance'] as const;
-const AFTER = ['transition', 'mistakes', 'caveats', 'variants', 'stuck'] as const;
+const DOING = ['goal', 'timing', 'points', 'stages', 'stance', 'tasks', 'transition'] as const;
+const STUCK = ['stuck', 'mistakes', 'caveats', 'variants'] as const;
 
 /**
  * Лист вкладки «Путь терапии»: каркас GuidePage — в шапке «Фаза N» (у обзора — «Путь терапии»), герой с тем, что в фазе
@@ -29,7 +29,7 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
 }) {
   const { phase, modes, techniques, notes, prev, next } = view;
   const at = articleAddress('phase', phase.id);
-  const part = (key: (typeof BEFORE)[number] | (typeof AFTER)[number]) => {
+  const part = (key: (typeof DOING)[number] | (typeof STUCK)[number]) => {
     const value = phase[key];
     const points = Array.isArray(value) ? value.filter((p) => p.trim()) : undefined;
     if (points?.length === 0) return null;
@@ -48,7 +48,9 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
       label={phaseLabel(view.step, phase.group)} title={phase.name} lede={phase.essence} onClose={onClose}
       look={pathSheetLook(phase.id)} more={phase.more} sources={phase.sources}
     >
-      {BEFORE.map(part)}
+      {DOING.map(part)}
+      <GuideVoice lines={phase.voice} address={at('voice')} />
+      {STUCK.map(part)}
       {modes.length > 0 && (
         <GuideSection title={PHASE_TITLES.modeIds} address={at('modeIds')}>
           <GuideLinkRows items={modes} onOpen={onOpenMode} />
@@ -60,8 +62,6 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
           <GuideLinkRows items={notes} onOpen={onOpenNote} />
         </GuideSection>
       )}
-      {AFTER.map(part)}
-      <GuideVoice lines={phase.voice} address={at('voice')} />
       <GuideLinkRows items={around} onOpen={onOpenPhase} />
     </GuidePage>
   );
