@@ -2,6 +2,7 @@ import {
   SEARCH_RESULT_KINDS,
   TASK_ASSIGN_SOURCES,
 } from '../analytics/cabinet-events.constants';
+import { sanitizeGuideClientContext } from '../analytics/guide-client-context.constants';
 import { sanitizePathMeta } from './analytics-meta.sanitize-path';
 import { sanitizePlanAdded } from './analytics-meta.sanitize-plan';
 
@@ -31,7 +32,7 @@ function sanitizeSessionWork(meta: Meta): Meta | undefined {
 
 /** События, чью meta разбирает sanitizeCabinetMeta. */
 export const hasCabinetMeta = (name: string): boolean =>
-  /^(cabinet_session_work|cabinet_client_memo_saved|task_assign_source|search_result_open|therapy_plan_item_\w+|therapy_path_\w+|therapy_plan_session_marked)$/.test(
+  /^(cabinet_session_work|cabinet_client_memo_saved|task_assign_source|search_result_open|guide_client_context_open|therapy_plan_item_\w+|therapy_path_\w+|therapy_plan_session_marked)$/.test(
     name,
   );
 
@@ -57,6 +58,8 @@ export function sanitizeCabinetMeta(
       ? { source }
       : undefined;
   }
+  if (name === 'guide_client_context_open')
+    return sanitizeGuideClientContext(meta);
   if (name === 'search_result_open') {
     // Вид результата, «был ли запрос» и «из недавнего»; сам запрос сюда не доходит.
     // Клиент старой сборки поля recent не шлёт — это «не из недавнего».

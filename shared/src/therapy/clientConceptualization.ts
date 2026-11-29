@@ -16,6 +16,8 @@ export interface ClientConceptualizationBase {
   clientId: UserId;
   schemaIds: string[];
   modeIds: string[];
+  /** Запросы и расстройства справочника — отметки терапевта, клиенту не уходят (нет у старого кэша). */
+  concernIds?: string[];
   earlyExperience: string | null;
   unmetNeeds: string | null;
   triggers: string | null;
