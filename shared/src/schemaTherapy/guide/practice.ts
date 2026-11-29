@@ -19,9 +19,8 @@ import { buildPracticeMethodFarrellShaw } from './practiceMethodFarrellShaw';
 import { buildPracticeMindfulness } from './practiceMindfulness';
 import { buildPracticeMbst } from './practiceMbst';
 import { buildPracticeMbstGroup } from './practiceMbstGroup';
-import { buildPracticeCouples } from './practiceCouples';
+import { buildPracticeCouplesWithEmotionalLearning as buildPracticeCouples } from './practiceEmotionalLearning';
 import { buildPracticeInfantModes } from './practiceInfantModes';
-import { buildPracticeEmotionalLearning } from './practiceEmotionalLearning';
 import { buildPracticeKahya } from './practiceKahya';
 
 /** «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание — practiceTherapist.ts, трудные ситуации и группа — practiceSituations.ts; порядок разделов — здесь.
@@ -71,6 +70,5 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeMbstGroup(tr),
   ...buildPracticeCouples(tr),
   ...buildPracticeInfantModes(tr),
-  ...buildPracticeEmotionalLearning(tr),
   ...buildPracticeKahya(tr),
 ];

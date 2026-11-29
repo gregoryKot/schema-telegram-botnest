@@ -1,4 +1,5 @@
 import type { PracticeNotesBuilder } from './types';
+import { buildPracticeCouples } from './practiceCouples';
 
 /** «Подробнее» к emotional_learning: Стивенс–Рёдигер, гл. 1 и 16 (взгляд Экера, заимствованный подход). */
 const emotionalLearningMore: string[] = [
@@ -35,3 +36,8 @@ export const buildPracticeEmotionalLearning: PracticeNotesBuilder = (tr) => [
     sources: '[Стивенс-Рёдигер, гл. 1, 16]',
   },
 ];
+
+/** Заметки о парах вместе с «Эмоциональным обучением»: подключаются в practice.ts одной строкой. */
+export const buildPracticeCouplesWithEmotionalLearning: PracticeNotesBuilder = (
+  tr,
+) => [...buildPracticeCouples(tr), ...buildPracticeEmotionalLearning(tr)];
