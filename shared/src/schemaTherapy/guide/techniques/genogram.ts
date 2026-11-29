@@ -1,6 +1,9 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { buildGenogramBase } from './genogramBase';
-import { GENOGRAM_STEVENS_MORE, GENOGRAM_STEVENS_STEPS } from './genogramStevens';
+import {
+  GENOGRAM_STEVENS_MORE,
+  GENOGRAM_STEVENS_STEPS,
+} from './genogramStevens';
 
 export const buildGenogramTechniques: TechniqueGuideBuilder = (tr) =>
   buildGenogramBase(tr).map((t) => ({

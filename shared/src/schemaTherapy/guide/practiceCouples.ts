@@ -27,7 +27,8 @@ export const buildPracticeCouples: PracticeNotesBuilder = (tr) => [
       ),
     ],
     more: stagesMore,
-    sources: '[Симеоне-ДиФранческо, гл. 1], [Симеоне-ДиФранческо, гл. 8], [Стивенс-Рёдигер, гл. 12]',
+    sources:
+      '[Симеоне-ДиФранческо, гл. 1], [Симеоне-ДиФранческо, гл. 8], [Стивенс-Рёдигер, гл. 12]',
   },
   {
     id: 'couple_session_setup',
