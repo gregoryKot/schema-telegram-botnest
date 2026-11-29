@@ -10,6 +10,7 @@ import { useTodayDiaries } from './today/useTodayDiaries';
 import { HomeTherapyLine } from './more/HomeTherapyLine';
 import { useMoreRows } from './more/useMoreRows';
 import { MoreRows } from './more/MoreRows';
+import { MoreServiceLine } from './more/MoreServiceLine';
 import { TasksHub } from './tasks/TasksHub';
 import { useTasksSheet } from './tasks/tasksLaunch';
 import { useSelfMapLaunch } from './selfMapLaunch';
@@ -31,11 +32,9 @@ interface Props {
   onOpenTherapistCabinet?: () => void;
 }
 
-// «Ещё»: всё, что не входит в три действия главной (docs/design/CLIENT_SIMPLE_2026-10.md).
-// Владелец 2026-11-05: на главной три кнопки — здесь задания (TasksHub), мост к терапевту, приглашение
-// добавить вход для сайта (в Telegram), значок на экран и «самопомощь, не замена терапии». Кризисный вход — внизу:
-// сразу лист с телефонами доверия (правило №7: не глубже одного нажатия; аудит 2026-11 —
-// раньше вёл в «Практики», где контакты прятались за второй такой же строкой).
+// «Ещё»: всё, что не входит в три действия главной (docs/design/CLIENT_SIMPLE_2026-10.md); на 390×844 — один экран:
+// три группы, кризисный вход, служебное строкой; предложения (терапия, вход для сайта, значок) — ниже.
+// Кризисный вход — сразу лист с телефонами доверия (правило №7: не глубже одного нажатия).
 export function MoreSection(p: Props) {
   const [why, setWhy] = useState(false);
   const [journey, setJourney] = useState(false);
@@ -46,12 +45,11 @@ export function MoreSection(p: Props) {
   // Мост к терапевту терапевту не нужен. Роль из профиля приходит раньше кэша контакта
   // (therapy_is_therapist пишется после загрузки профиля), поэтому смотрим и на неё.
   const bridge = p.userRole !== 'THERAPIST';
-  const { rows, sheet } = useMoreRows({
+  const { rows, sheet, connected } = useMoreRows({
     ...p,
     onOpenWhy: () => { trackHomeTile('why'); setWhy(true); },
     onOpenJourney: () => setJourney(true),
     onOpenTasks: tasks.show,
-    onOpenSelfMap: () => setSelfMap(true),
   });
 
   return (
@@ -61,8 +59,6 @@ export function MoreSection(p: Props) {
         <h1 className="ds-h1">Всё остальное</h1>
       </header>
       <div className="cm-body ds-spread__body">
-      <SiteAccessCard />
-      {bridge && <TherapyNudgeCard refreshKey={p.refreshKey} modeEntries={modeEntries} />}
       <MoreRows rows={rows} />
       <button type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover cm-crisis" onClick={() => setCrisis(true)}>
         <span className="pp-row-art"><Heart size="row" /></span>
@@ -70,6 +66,10 @@ export function MoreSection(p: Props) {
         <span className="ds-chev" aria-hidden="true" />
       </button>
 
+      <MoreServiceLine rows={rows} />
+      {/* Предложения — после списка: со своим терапевтом карточка «Терапия» не нужна (строка связи уже в «Терапевт»). */}
+      {bridge && !connected && <TherapyNudgeCard refreshKey={p.refreshKey} modeEntries={modeEntries} />}
+      <SiteAccessCard />
       <HomeScreenOfferCard />
       {bridge && <HomeTherapyLine />}
       </div>
