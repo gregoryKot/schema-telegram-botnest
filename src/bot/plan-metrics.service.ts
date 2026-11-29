@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AnalyticsEventName } from '../analytics/analytics.constants';
 import type { PlanStatus } from '../therapy/therapy-plan.types';
-import { formatPlanMetrics } from './plan-metrics.format';
+import { renderPlanBlock } from './plan-metrics.source';
 import type { PlanMetrics } from './plan-metrics.types';
 
 const ADDED_EVENT: AnalyticsEventName = 'therapy_plan_item_added';
@@ -17,7 +17,7 @@ export class PlanMetricsService {
 
   /** Готовый текстовый блок для /stats. */
   async render(): Promise<string> {
-    return formatPlanMetrics(await this.getMetrics());
+    return renderPlanBlock(await this.getMetrics(), this.prisma);
   }
 
   /** Пункты плана со старой записью источника (sourceKind без sourceAddress). */
