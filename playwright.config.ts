@@ -28,8 +28,7 @@ export default defineConfig({
   fullyParallel: false,
   reporter: [['list']],
   use: commonUse,
-  // Проекты за одним CI-прогоном `npx playwright test` (ci.yml и nightly.yml,
-  // джоба browser-smoke, без фильтра по проекту):
+  // Проекты за одним CI-прогоном `npx playwright test` (ci.yml и nightly.yml, джоба browser-smoke, без фильтра):
   //  - webapp — сайт schemehappens.ru, десктопный Chromium (a11y-smoke.spec.ts тоже: ему нужен baseURL 4173);
   //  - webkit-iphone — замеры телефона и снимки экранов в WebKit на iPhone 13.
   projects: [
@@ -46,6 +45,7 @@ export default defineConfig({
         'desktop-layout.spec.ts',
         'asset-recovery.spec.ts',
         'today-fit.spec.ts',
+        'more-fit.spec.ts',
         'tracker-fit.spec.ts',
         'screen-customize.spec.ts',
         'sheet-scroll.spec.ts',

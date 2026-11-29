@@ -78,7 +78,7 @@
 .cs-block, .cs-map { display: flex; flex-direction: column; gap: 16px; }
 .cs-map { gap: 22px; }
 
-/* Баннер «Карта режимов с терапевтом»: лист неба, текст слева, знак режимов крупно справа. */
+/* Баннер «Графические карты»: лист неба, текст слева, знак режимов крупно справа. */
 .cs-banner {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 100%;
   min-height: 44px; box-sizing: border-box; padding: 22px 24px 22px 26px; border: 0; border-radius: var(--r-16);

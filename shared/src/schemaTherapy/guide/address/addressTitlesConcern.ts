@@ -22,6 +22,6 @@ export const CONCERN_TITLES: Titles<ConcernGuide> = {
   evidence: 'Исследования',
   techniques: PLAN_RUBRIC_LABEL.session,
   stuck: 'Где застревают',
-  voice: 'Как это звучит',
+  voice: 'Что сказать клиенту',
   more: 'Подробнее',
 };
