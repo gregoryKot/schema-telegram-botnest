@@ -1,3 +1,4 @@
+import type { GuideConceptAddFrom } from '../../../../shared/src/share/analyticsCabinetGuide';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, type UserId } from '../../api';
 import { useTherapyClientList } from '../../components/therapist/useTherapyClientList';
@@ -48,7 +49,7 @@ export function useReferenceClient(fixed?: GuideMarkClient) {
     setPickedId(String(c.id));
   }, []);
   const leave = useCallback(() => setPickedId(null), []);
-  const add = useCallback(async (clientId: UserId, kind: GuideEntryKind, id: string, from: 'badge' | 'clients_block') => {
+  const add = useCallback(async (clientId: UserId, kind: GuideEntryKind, id: string, from: GuideConceptAddFrom) => {
     await api.appendConceptualization(clientId, { [FIELD[kind]]: [id] });
     api.trackEvent('guide_concept_add', { kind, from });
     added(clientId, kind, id);
