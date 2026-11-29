@@ -2,7 +2,7 @@ import type { ModeGuideBuilder } from '../types';
 import { buildDetachedProtectorGuide } from './detachedProtector';
 import { buildDetachedSelfSootherGuide } from './detachedSelfSoother';
 import { copingFarrellAvoid } from './copingFarrell';
-import { avoidanceHeathDosbor } from '../heathDosborMore';
+import { avoidanceMore } from './modesStevens';
 import { angryProtectorMore } from './angryProtectorMore';
 import * as cambB from './avoidanceCambridgeB';
 import * as cc from './modesCambridgeC';
@@ -35,7 +35,7 @@ export const buildAvoidanceGuides: ModeGuideBuilder = (tr) => [
       ...copingFarrellAvoid,
       'Режим может охватить всю жизнь: любовь, работу, простые радости. Жизнь в тесных рамках кажется человеку жалкой, но лучше риска снова испытать боль [Рафаэли, гл. 6].',
       'Избегают и в мыслях: отгоняют воспоминания, заполняют время удовольствиями, обрывают отношения при первом намёке на обязательства. Отвлечение работает недолго, одиночество и пустота остаются [Рафаэли, гл. 6].',
-    ].concat(avoidanceHeathDosbor, cambB.avoidantProtectorCambridgeBMore),
+    ].concat(avoidanceMore, cambB.avoidantProtectorCambridgeBMore),
     techniques: [
       'pattern_breaking',
       'mode_interview',
@@ -74,7 +74,7 @@ export const buildAvoidanceGuides: ModeGuideBuilder = (tr) => [
     stuck:
       'Избегание переезжает в терапию: удобные темы, трудный разговор «в следующий раз». Без шагов в жизни режим не уходит, сколько бы его ни понимали [Рафаэли, гл. 6]. Обратная ловушка — ослаблять копинг, пока клиент живёт в опасной среде: в абьюзивной семье, криминальном окружении, проституции. Там режим ещё нужен, и менять его сейчас может быть неверно. Поэтому «за» режима ищут не только в детстве, но и за последние три месяца [Фаррелл, 5.2.2].',
     sources:
-      '[Арнтц, 5.2, 5.4.1], [Хис, гл. 11], [Кембридж, гл. 9, 11, бокс 9.3], [Рафаэли, гл. 6], [Фаррелл, гл. 4.5, 5.2.1, 5.2.2]',
+      '[Арнтц, 5.2, 5.4.1], [Хис, гл. 11], [Кембридж, гл. 9, 11, бокс 9.3], [Рафаэли, гл. 6], [Фаррелл, гл. 4.5, 5.2.1, 5.2.2], [Стивенс-Рёдигер, гл. 5]',
   },
   {
     modeId: 'angry_protector',
