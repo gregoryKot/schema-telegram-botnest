@@ -6,6 +6,7 @@ import type {
   LuzTechniqueId,
   VreeswijkTechniqueId,
   RafaeliTechniqueId,
+  KahyaTechniqueId,
   FarrellShawTechniqueId,
 } from '../../../../shared/src/schemaTherapy/guide/techniqueIds';
 import type { GuideSign } from './guideSignsModel';
@@ -139,6 +140,7 @@ const RAFAELI_TECHNIQUE_SIGN: Record<RafaeliTechniqueId, GuideSign> = {
   rupture_repair: 'rupture_mend',
   historical_life_review: 'life_columns',
 };
+const KAHYA_TECHNIQUE_SIGN: Record<KahyaTechniqueId, GuideSign> = { inner_home_resourcing: 'shelter' };
 
 export const TECHNIQUE_SIGN: Record<TechniqueId, GuideSign> = {
   ...CORE_TECHNIQUE_SIGN,
@@ -153,6 +155,7 @@ export const TECHNIQUE_SIGN: Record<TechniqueId, GuideSign> = {
   ...LUZ_TECHNIQUE_SIGN,
   ...VREESWIJK_TECHNIQUE_SIGN,
   ...RAFAELI_TECHNIQUE_SIGN,
+  ...KAHYA_TECHNIQUE_SIGN,
   ...COUPLES_TECHNIQUE_SIGN,
   ...FARRELL_SHAW_TECHNIQUE_SIGN,
   ...BORROWED_TECHNIQUE_SIGN,

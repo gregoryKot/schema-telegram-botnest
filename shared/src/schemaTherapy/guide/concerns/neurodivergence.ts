@@ -34,6 +34,7 @@ export const buildNeurodivergenceGuide: ConcernGuideBuilder = (tr) => ({
     'empathic_confrontation',
     'imagery_rescripting',
     'chairwork',
+    'inner_home_resourcing',
   ],
   ...NEURODIVERGENCE_SECTIONS,
   voice: [

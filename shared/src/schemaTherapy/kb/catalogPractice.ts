@@ -106,13 +106,9 @@ export const PRACTICE_CATALOG: readonly CatalogTopic[] = [
     source: 'Кембридж',
     chapters: ['гл. 1'],
   },
-  {
-    id: 'positive_schemas',
-    title: 'Позитивные схемы и опора на них',
-    status: 'planned',
-    source: 'Кембридж',
-    chapters: ['гл. 10'],
-  },
+  w('positive_schemas'),
+  w('rejection_sensitivity'),
+  w('broaching_difference'),
   {
     id: 'emotional_learning',
     title: 'Эмоциональное обучение: когерентная терапия Экера',
