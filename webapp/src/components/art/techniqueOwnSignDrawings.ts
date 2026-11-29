@@ -21,7 +21,7 @@ import { FarewellChair } from './TechniqueSignsRoedigerImg';
 import { DiaryColumns, SkillLadder } from './TechniqueSignsRoedigerSkills';
 import { ResonanceSphere } from './TechniqueSignsRoedigerChairs';
 import { FamilyBoard, FingerPuppets, InnerHouse } from './TechniqueSignsLuz';
-import { BodyScan, BreathingSpace, HealthyLight, SchemaLens } from './TechniqueSignsVreeswijk';
+import { BodyScan, BreathingSpace, HealthyLight, SchemaLens } from './TechniqueSignsVreeswijk'; import { JugglingBalls, PauseTalk } from './TechniqueSignsMindful';
 import { LifeColumns, RuptureMend } from './TechniqueSignsRafaeli';
 import * as couples from './TechniqueSignsCouples';
 import { ModePage, MonitorRing, ReviewRows } from './TechniqueSignsFarrellShaw';
@@ -40,7 +40,7 @@ export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => R
   trauma_lines: TraumaMap, recent_scene: RecentScene, if_then: IfThen, family_tree: Genogram,
   finger_puppets: FingerPuppets, house_floors: InnerHouse, family_board: FamilyBoard, stand_above: StandAbove, balance_axes: BalanceAxes, side_seat: BodyModePositions,
   breathing_space: BreathingSpace, body_scan: BodyScan, schema_lens: SchemaLens,
-  healthy_light: HealthyLight,
+  healthy_light: HealthyLight, juggling_balls: JugglingBalls, pause_talk: PauseTalk,
   rupture_mend: RuptureMend, life_columns: LifeColumns,
   need_wish: couples.NeedWish, mutual_hold: couples.MutualHold,
   friend_pair: couples.FriendPair, couple_chairs: couples.CoupleChairs,
