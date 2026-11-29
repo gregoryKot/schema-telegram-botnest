@@ -107,6 +107,7 @@ export const TARGETS: RotationTarget[] = [
       'modeTransitions',
       'schemaIds',
       'modeIds',
+      'concernIds',
       'modeMapNodes',
       'modeMapEdges',
       'modeLinks',
