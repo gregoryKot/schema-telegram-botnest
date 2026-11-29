@@ -35,6 +35,6 @@ export const buildEvidenceLifeReviewTechniques: TechniqueGuideBuilder = (
     ],
     cautions:
       'Выводы делают вместе, а не выносят клиенту готовыми. Обзор даёт дистанцию умом; сильное чувство, связанное со схемой, он сам не снимает.',
-    sources: '[Рафаэли, гл. 21, 22].',
+    sources: '[Рафаэли, гл. 21, 22]',
   },
 ];

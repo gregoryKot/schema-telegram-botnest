@@ -25,7 +25,8 @@ export const buildPracticeChange: PracticeNotesBuilder = (tr) => [
       ),
     ],
     more: experientialAvoidanceMore,
-    sources: '[Кембридж, гл. 8, рис. 8.1], [Арнтц ПРЛ, гл. 3]',
+    sources:
+      '[Кембридж, гл. 8, рис. 8.1], [Арнтц ПРЛ, гл. 3], [ван Фресвайк, гл. 3]',
   },
   {
     id: 'exact_scene',

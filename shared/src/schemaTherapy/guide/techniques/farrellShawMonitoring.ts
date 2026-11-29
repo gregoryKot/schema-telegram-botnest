@@ -31,7 +31,7 @@ export const buildFarrellShawMonitoringTechniques: TechniqueGuideBuilder = (
     ],
     cautions:
       'Подробности обстановки кругу не нужны: разбор держится на чувствах и потребности. Пустые окна в первых кругах — норма, их заполняют по мере опыта [Фаррелл-Шоу, модуль 6].',
-    sources: '[Фаррелл-Шоу, модуль 6]',
+    sources: '[Фаррелл-Шоу, модуль 6], [Арнтц ПРЛ, гл. 6]',
   },
   {
     id: 'mode_awareness_summary',
