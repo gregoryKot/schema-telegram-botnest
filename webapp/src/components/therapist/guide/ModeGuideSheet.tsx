@@ -8,7 +8,7 @@ import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns
 import { articleAddress } from './marks/guideMarkModel';
 import { GuidePoints } from './GuidePoints';
 import { GuideRelated } from './GuideRelated';
-import { GuideSheet, type GuideSheetActions } from './GuideSheet';
+import { GuideSheet, type GuideSheetActions } from './GuideTabbedSheet';
 
 type Props = GuideSheetActions & {
   modeName: string; view: ModeGuideView;
@@ -19,8 +19,8 @@ type Props = GuideSheetActions & {
 };
 
 /**
- * Лист режима (#995) вкладками GuideSheet: герой со знаком группы (modeGuideLook); «Кратко» — как звучит, цель, схемы
- * строками (обратная сторона «Режимов» схемы); «На сессии» — техники и каналы карточками; «Между сессиями»; «Теория».
+ * Лист режима (#995) вкладками GuideSheet: герой со знаком группы (modeGuideLook); «Кратко» — суть, цель, схемы
+ * строками (обратная сторона «Режимов» схемы); «На сессии» — что сказать клиенту, техники и «Что делать» карточками; «Задания»; «Теория».
  * Открывается «Подробнее о режиме» на плашке «Обычно в методе».
  */
 export function ModeGuideSheet({ modeName, view, onOpenSchema, onOpenConcern, ...actions }: Props) {
@@ -43,7 +43,7 @@ export function ModeGuideSheet({ modeName, view, onOpenSchema, onOpenConcern, ..
       ]} />}
     >
       {channels.length > 0 && (
-        <GuideSection title="Как работать">
+        <GuideSection title="Что делать">
           <GuidePoints items={channels} />
         </GuideSection>
       )}
