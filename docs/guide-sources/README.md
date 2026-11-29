@@ -1,6 +1,6 @@
 # Полка справочника: какие книги кормят какой запрос
 
-Статус темы — в каталоге `shared/src/schemaTherapy/kb/catalogConcerns.ts` (источник правды); таблица ниже — где в картах `docs/guide-sources/` лежит материал. Тема `planned` — обычная пачка «запрос: <id>» в картах, её пишет агент по чек-листу «Новый запрос» (`.claude/rules/knowledge-base.md`).
+Статус темы — в каталоге `shared/src/schemaTherapy/kb/catalogConcerns.ts` (источник правды; темы `needs_source` — `catalogConcernsNeedSource.ts`, книга набрана — строка переезжает в `catalogConcerns.ts`); таблица ниже — где в картах `docs/guide-sources/` лежит материал. Тема `planned` — обычная пачка «запрос: <id>» в картах, её пишет агент по чек-листу «Новый запрос» (`.claude/rules/knowledge-base.md`).
 
 | Запрос (id) | Статус в каталоге | Книга → главы → пачка карты | Чего не хватает |
 |---|---|---|---|
