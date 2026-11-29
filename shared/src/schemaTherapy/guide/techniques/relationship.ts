@@ -1,6 +1,6 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { uniqueItems } from '../uniqueItems';
-import { buildAngerExpressionTechniques } from './angerExpression';
+import { buildAngerWithLuz as buildAnger } from './luzAngerWrap';
 import { limitMore, limitVoice } from './arntzBpdRelationMore';
 import { limitSettingMore } from './couplesTechniquesMore';
 import * as camb from './limitSettingCambridge';
@@ -33,5 +33,5 @@ export const buildRelationshipTechniques: TechniqueGuideBuilder = (tr) => [
     sources:
       'Young J. E., Klosko J. S., Weishaar M. E. Schema Therapy: A Practitioner’s Guide. Guilford Press, 2003. [Арнтц ПРЛ, гл. 4]; [Кембридж, гл. 6, бокс 6.9]; [Янг, гл. 9, 10]; [Арнтц, 4.3.6, 5.5, 6.1.6]; [Хис, гл. 12, 14], [Рафаэли, гл. 14].',
   },
-  ...buildAngerExpressionTechniques(tr),
+  ...buildAnger(tr),
 ];

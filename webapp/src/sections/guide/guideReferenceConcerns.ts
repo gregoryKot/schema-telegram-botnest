@@ -14,7 +14,7 @@ export const CONCERNS_HUE: PaperHue = PAPER_HUE.teal;
 /** Знак статьи: ПРЛ — Ribbon (из крайности в крайность), нарциссизм — Spotlight (видимость вместо связи), депрессия — Leaf,
  *  кластер C — знак капитуляции (чужое впереди своего), истерическое и параноидное — знак гиперкомпенсации (копинг заслоняет уязвимость), дети и подростки — Grown (рост к Здоровому Взрослому),
  *  пары — Together (двое рядом), ПТСР — Shield (защита, которой не дали), РПП — Wheel (замкнутый круг),
- *  нейроотличные клиенты — Beads (разные бусины на одной нити), паттерны в отношениях — Roots (корни выбора партнёра). */
+ *  нейроотличные клиенты — Beads (разные бусины на одной нити), паттерны в отношениях — Roots (корни выбора партнёра), родитель и младенец — ChildCare (забота рядом). */
 export const CONCERN_SIGN: Record<string, GuideSign> = {
   bpd: 'ribbon',
   narcissism: 'spotlight',
@@ -30,6 +30,7 @@ export const CONCERN_SIGN: Record<string, GuideSign> = {
   eating_disorders: 'wheel',
   neurodivergence: 'beads',
   relationship_patterns: 'roots',
+  infant_regulation: 'child_care',
 };
 
 /** Оттенок статьи; новая статья без строки здесь остаётся бирюзой — сверку держит guideReferenceHues.test.ts. */
@@ -48,6 +49,7 @@ export const CONCERN_HUE: Record<string, PaperHue> = {
   eating_disorders: PAPER_HUE.sky,
   neurodivergence: PAPER_HUE.lilac,
   relationship_patterns: PAPER_HUE.clay,
+  infant_regulation: PAPER_HUE.peach,
 };
 
 export const concernGuideLook = (id: string): SheetLook => ({
