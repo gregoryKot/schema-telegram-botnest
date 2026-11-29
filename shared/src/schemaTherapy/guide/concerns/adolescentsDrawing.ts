@@ -1,6 +1,6 @@
 import { ADOLESCENTS_MODE_MODEL } from './adolescentsModesChild';
 import { ADOLESCENTS_PSYCHOEDUCATION } from './adolescentsEducation';
-import { ADOLESCENTS_SESSIONS } from './adolescentsSessions';
+import { ADOLESCENTS_SESSIONS } from './adolescentsSessionsNeuro';
 
 /** Дети и подростки: рисунки и оценка играми (карта docs/guide-sources/Дети.md, пачка 5). */
 export const ADOLESCENTS_MODE_MODEL_FULL: string = [

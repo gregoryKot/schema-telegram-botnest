@@ -1,6 +1,6 @@
 // Каталог «Для терапевта»: темы книги «Луз» (дети и подростки), карта — docs/guide-sources/Дети.md.
 import type { CatalogTopic } from './catalog';
-import { PRACTICE_CATALOG } from './catalogPractice';
+import { PRACTICE_CATALOG } from './catalogPracticeKahya';
 
 export const PRACTICE_CATALOG_CHILDREN: readonly CatalogTopic[] = [
   {
