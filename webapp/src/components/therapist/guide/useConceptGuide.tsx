@@ -22,7 +22,7 @@ const CLOSED: GuideOpen = { sheet: null, technique: null };
 
 /** Событие открытия листа режима, схемы и техники; имя — литералом (трипваер analytics-sync). */
 export interface GuideOpenTrack { mode: () => void; schema: () => void; technique: () => void }
-const CONCEPT_TRACK: GuideOpenTrack = {
+export const CONCEPT_TRACK: GuideOpenTrack = {
   mode: () => api.trackEvent('concept_guide_mode_open'),
   schema: () => api.trackEvent('concept_guide_schema_open'),
   technique: () => api.trackEvent('concept_guide_technique_open'),
