@@ -5,7 +5,11 @@ import type { GuideMarkClient } from './marks/useClientGuideMarks';
 export interface GuideConceptIds { modeIds: readonly string[]; schemaIds: readonly string[] }
 
 /** Справочник открыт для клиента (из карточки): кто он и что у него в концептуализации. Нет клиента — null. */
-export interface GuideClientContextValue extends GuideConceptIds { client: GuideMarkClient }
+export interface GuideClientContextValue extends GuideConceptIds {
+  client: GuideMarkClient;
+  /** Контекст выбран в разделе «Справочник» — из него можно выйти (в карточке клиента выхода нет). */
+  onLeave?: () => void;
+}
 
 export const GuideClientContext = createContext<GuideClientContextValue | null>(null);
 
