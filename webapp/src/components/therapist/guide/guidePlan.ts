@@ -45,6 +45,11 @@ export const interventionSeed = (text: string): PlanSeed => seedFor('schema', 'i
 /** Имя кнопки «В план» у пункта — его первая фраза без меток книг. */
 export const pointLabel = (text: string) => liftCites(splitSentences(text)[0] ?? text).text;
 
+/** Техника с её листа — пунктом «На сессии»: название; адрес — её «Как проводить». */
+export const techniqueDraft = (t: Pick<TechniqueGuide, 'id' | 'name'>): PlanDraft => ({
+  rubric: 'session', field: 'steps', label: t.name, parts: [t.name], sourceAddress: articleAddress('technique', t.id)('steps'),
+});
+
 /** Запись любого вида, из которой берут пункт. */
 export interface PlanFrom { kind: GuideArticleKind; id: string }
 export const planDraft = (seed: PlanSeed, from: PlanFrom): PlanDraft => ({ ...seed, sourceAddress: articleAddress(from.kind, from.id)(seed.field) });

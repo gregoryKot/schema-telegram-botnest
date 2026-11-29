@@ -5,12 +5,11 @@ import { GUIDE_MARK_NOTE_MAX } from '../../../../../../shared/src/limits/textLim
 import { clientDisplayName } from '../../../../../../shared/src/therapy/clientInitials';
 import type { GuideMark } from '../../../../../../shared/src/therapy/guideMarks/guideMarksApi';
 import { detectCrisisAny } from '../../../../utils/crisisMarkers';
+import { ClientRosterPick } from './ClientRosterPick';
 import { findMark } from './guideMarkModel';
-import { todayStr } from '../../../../utils/format';
 import { CrisisCard } from '../../../CrisisCard';
-import { Skeleton, SkeletonList } from '../../../Skeleton';
+import { Skeleton } from '../../../Skeleton';
 import { ConceptFullscreenSheet, type SheetBack } from '../../ConceptFullscreenSheet';
-import { matchesRosterSearch, sortRoster } from '../../rosterOrder';
 import { useTherapyClientList } from '../../useTherapyClientList';
 import type { GuideMarkClient } from './useClientGuideMarks';
 
@@ -42,7 +41,6 @@ export function GuideMarkSheet({ address, title, fragment, client, existing, onS
   const [chosen, setChosen] = useState<Chosen | null>(client ? { client, existing: existing ?? null } : null);
   const clients = useTherapyClientList(!!client);
   const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
-  const [query, setQuery] = useState('');
   useEffect(() => {
     if (client || fragment !== undefined) return;
     let alive = true;
@@ -60,7 +58,6 @@ export function GuideMarkSheet({ address, title, fragment, client, existing, onS
     );
   };
   const close = (then: () => void) => { then(); back.current?.(); };
-  const shown = clients ? sortRoster(clients.filter((c) => matchesRosterSearch(c, query)), todayStr()) : [];
 
   return (
     <ConceptFullscreenSheet title="Про клиента" label="Про клиента" column={680} closeLabel="Закрыть" onClose={onClose} backRef={back} panel>
@@ -71,24 +68,7 @@ export function GuideMarkSheet({ address, title, fragment, client, existing, onS
           <p className="ds-sub">{fragment !== undefined ? 'Выделенный текст' : 'Раздел справочника'} ляжет в карточку клиента, в блок «Из справочника» под схемой случая. Клиент его не видит.</p>
         </div>
         {!chosen && (
-          <div className="pa-block">
-            <input
-              className="ds-input ds-input--search" value={query} placeholder="Найти клиента" aria-label="Найти клиента"
-              onChange={(e) => setQuery(e.target.value)}
-            />
-            {clients === undefined && <SkeletonList rows={3} height={44} />}
-            {clients === null && <span className="tb-error" role="alert">Список клиентов не загрузился</span>}
-            {clients?.length === 0 && <span className="ds-sub">Клиентов пока нет.</span>}
-            {shown.map((c) => (
-              <button key={c.telegramId} type="button" className="ds-list-row ds-list-row--hover ds-list-row--nav" onClick={() => choose(c)}>
-                <span className="ds-list-body">
-                  <span className="ds-list-title">{clientDisplayName(c)}</span>
-                  {marked.has(String(c.telegramId)) && <span className="ds-list-sub">уже отмечено</span>}
-                </span>
-                <span className="ds-chev" aria-hidden="true" />
-              </button>
-            ))}
-          </div>
+          <ClientRosterPick clients={clients} onPick={choose} sub={(c) => (marked.has(String(c.telegramId)) ? 'уже отмечено' : null)} />
         )}
         {chosen && chosen.existing === undefined && <Skeleton height={120} />}
         {chosen && chosen.existing !== undefined && (
