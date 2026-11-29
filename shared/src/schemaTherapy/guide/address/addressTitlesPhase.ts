@@ -6,7 +6,7 @@ export const PHASE_TITLES: Titles<PhaseGuide> = {
   goal: 'Суть фазы',
   essence: 'Что происходит',
   timing: 'Сроки',
-  tasks: 'Задачи фазы',
+  tasks: 'Что делать',
   points: 'Главное',
   stages: 'Фазы и сроки',
   stance: 'Позиция терапевта и ограниченное родительство',
@@ -18,6 +18,6 @@ export const PHASE_TITLES: Titles<PhaseGuide> = {
   caveats: 'Оговорки',
   variants: 'Где книги расходятся',
   stuck: 'Где застревают',
-  voice: 'Как это звучит',
+  voice: 'Что сказать клиенту',
   more: 'Подробнее',
 };
