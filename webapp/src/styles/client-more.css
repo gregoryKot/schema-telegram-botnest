@@ -14,6 +14,9 @@
 .cm-group { display: flex; flex-direction: column; gap: 8px; }
 .cm-group-head { margin: 0; }
 .cm-why-sign { margin: -6px 0; }
+/* Служебное одной строкой (профиль, настройки, «Зачем это всё»): кнопки-ссылки с зоной 44px. */
+.cm-service { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.ds-link.cm-service-btn { min-height: 44px; padding: 0; display: inline-flex; align-items: center; }
 .cm-body > .th-line { margin-top: 0; }
 /* Строка с картинкой слева: картинка 44px, тело, шеврон (у строки без картинки остаётся «тело, шеврон»). */
 
@@ -26,7 +29,7 @@
   .cm-body > .cm-crisis { justify-content: center; min-height: 48px; }
   .cm-body > .cm-crisis .ds-chev { display: none; }
   /* Список и кризисная кнопка — колонкой 720 у левого края рамки; на 1344 стрелка уезжала от текста (#925). */
-  .cm-body > .cm-group, .cm-body > .cm-crisis, .cm-body > .th-line { max-width: 720px; width: 100%; box-sizing: border-box; }
+  .cm-body > .cm-group, .cm-body > .cm-crisis, .cm-body > .cm-service { max-width: 720px; width: 100%; box-sizing: border-box; }
   /* Мои паттерны, Практики, Профиль дублируют левое меню. */
   .cm-phone-only { display: none; }
 }
