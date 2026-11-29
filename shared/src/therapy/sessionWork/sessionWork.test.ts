@@ -19,7 +19,7 @@ describe('каталог «Что делали»', () => {
     expect(Object.keys(TECHNIQUE_WORK).sort()).toEqual(
       [...techniqueIds].sort(),
     );
-    expect(techniqueIds).toHaveLength(90);
+    expect(techniqueIds).toHaveLength(92);
     const exerciseIds = EXERCISES.map((e) => e.id);
     expect(Object.keys(EXERCISE_WORK_FIELDS).sort()).toEqual(
       [...exerciseIds].sort(),
@@ -38,7 +38,7 @@ describe('каталог «Что делали»', () => {
   });
 
   it('список выбора: 90 техник, 8 упражнений, «Своё»; название пункта — из него', () => {
-    expect(WORK_OPTION_GROUPS.map((g) => g.options.length)).toEqual([90, 8, 1]);
+    expect(WORK_OPTION_GROUPS.map((g) => g.options.length)).toEqual([92, 8, 1]);
     for (const option of WORK_OPTION_GROUPS.flatMap((g) => g.options)) {
       const item = newWorkItem(option);
       expect(workTitle(item)).toBe(option.name);

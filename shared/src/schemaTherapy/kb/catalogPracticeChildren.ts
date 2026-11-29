@@ -11,13 +11,7 @@ export const PRACTICE_CATALOG_CHILDREN: readonly CatalogTopic[] = [
     id: 'parent_child_collusion',
     status: 'written',
   },
-  {
-    id: 'school_work',
-    title: 'Школа: трудности обучения, травля, отказ от школы',
-    status: 'planned',
-    source: 'Луз',
-    chapters: ['гл. 6'],
-  },
+  { id: 'school_work', status: 'written' },
   { id: 'child_imagery_precautions', status: 'written' },
   {
     id: 'child_group',

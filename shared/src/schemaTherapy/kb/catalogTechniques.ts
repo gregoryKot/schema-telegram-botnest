@@ -92,18 +92,4 @@ export const TECHNIQUE_CATALOG: readonly CatalogTopic[] = [
     note: 'карты книги нет; образ прощания с умершим — Рёдигер, гл. 9 (техника farewell_imagery)',
   },
   ...VF_TECHNIQUES,
-  {
-    id: 'family_mapping',
-    title: 'Семейная доска, круги, скульптура, генограмма посланий',
-    status: 'planned',
-    source: 'Луз',
-    chapters: ['гл. 16'],
-  },
-  {
-    id: 'parental_presence',
-    title: 'Родительское присутствие и ритуалы (извинение, радость)',
-    status: 'planned',
-    source: 'Луз',
-    chapters: ['гл. 17'],
-  },
 ];

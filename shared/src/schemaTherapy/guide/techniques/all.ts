@@ -27,8 +27,8 @@ import { buildThreePartsCheckInTechniques } from './threePartsCheckIn';
 import { buildCopingBypassTechniques } from './copingBypass';
 import { buildModeFiguresTechniques } from './modeFigures';
 import { buildImageryModeDialogueTechniques } from './imageryModeDialogue';
-import { buildFormulationTechniques } from './formulation';
-import { buildEvidenceWorkTechniques } from './evidenceWorkRoedigerSkills';
+import { buildFormulationWithLuz as buildFormulationTechniques } from './luzFamilyWrap';
+import { buildEvidenceWorkWithLuz as buildEvidenceWorkTechniques } from './luzEvidenceWrap';
 import { buildEvidenceLifeReviewTechniques } from './evidenceLifeReview';
 import { buildRuptureRepairTechniques } from './ruptureRepair';
 import { buildBodyGroundingTechniques } from './bodyGrounding';
@@ -46,6 +46,8 @@ import { buildHealthyAdultPlanTechniques } from './healthyAdultPlan';
 import { buildGenogramTechniques } from './genogram';
 import { buildChildModePlayTechniques } from './childModePlay';
 import { buildInnerHouseTechniques } from './innerHouse';
+import { buildFamilyMappingTechniques } from './familyMapping';
+import { buildParentalPresenceTechniques } from './parentalPresence';
 import { buildPerspectiveChangeTechniques } from './perspectiveChange';
 import { buildBodyModePositionsTechniques } from './bodyModePositions';
 import { buildMindfulnessPracticesTechniques } from './mindfulnessPractices';
@@ -85,6 +87,8 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildGenogramTechniques,
   buildChildModePlayTechniques,
   buildInnerHouseTechniques,
+  buildFamilyMappingTechniques,
+  buildParentalPresenceTechniques,
   buildPerspectiveChangeTechniques,
   buildBodyModePositionsTechniques,
   buildEvidenceWorkTechniques,
