@@ -5,17 +5,11 @@ import { PRACTICE_CATALOG } from './catalogPractice';
 export const PRACTICE_CATALOG_CHILDREN: readonly CatalogTopic[] = [
   {
     id: 'parent_work',
-    title: 'Работа с родителями: коучинг, их схемы, вина',
-    status: 'planned',
-    source: 'Луз',
-    chapters: ['гл. 15', 'гл. 16', 'гл. 17'],
+    status: 'written',
   },
   {
     id: 'parent_child_collusion',
-    title: 'Коллюзия схем родителя и ребёнка, функция симптома',
-    status: 'planned',
-    source: 'Луз',
-    chapters: ['гл. 2', 'гл. 5', 'гл. 15', 'гл. 17'],
+    status: 'written',
   },
   {
     id: 'school_work',

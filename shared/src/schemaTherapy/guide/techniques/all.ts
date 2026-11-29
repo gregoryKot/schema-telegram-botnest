@@ -13,9 +13,9 @@ import { buildFarrellShawMonitoringTechniques } from './farrellShawMonitoring';
 import { buildStoryUnmetNeedTechniques } from './storyUnmetNeed';
 import { buildEmpathicConfrontationTechniques } from './empathicConfrontation';
 import { buildStanceTechniques } from './stance';
-import { buildHomeworkTechniques } from './homeworkRoedigerSkills';
+import * as lh from './luzHomeworkWrap';
 import { buildPatternBreakingTechniques } from './patternBreaking';
-import { buildLimitedReparentingTechniques } from './limitedReparenting';
+import { buildLimitedReparentingWithLuz } from './luzReparentingWrap';
 import { buildRelationshipTechniques } from './relationship';
 import { buildImageryMoreTechniques } from './imageryMoreRoedigerImg';
 import { buildSafetyBubbleTechniques } from './safetyBubble';
@@ -31,7 +31,6 @@ import { buildFormulationTechniques } from './formulation';
 import { buildEvidenceWorkTechniques } from './evidenceWorkRoedigerSkills';
 import { buildEvidenceLifeReviewTechniques } from './evidenceLifeReview';
 import { buildRuptureRepairTechniques } from './ruptureRepair';
-import { buildChildCareTechniques } from './childCare';
 import { buildBodyGroundingTechniques } from './bodyGrounding';
 import { buildBodyValuesTechniques } from './bodyValues';
 import { buildOnlineTechniques } from './online';
@@ -74,9 +73,9 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildSchemaAwarenessTechniques,
   buildHealthyModesMindfulnessTechniques,
   buildEmotionalResonanceSphereTechniques,
-  buildHomeworkTechniques,
+  lh.buildHomeworkWithLuz,
   buildPatternBreakingTechniques,
-  buildLimitedReparentingTechniques,
+  buildLimitedReparentingWithLuz,
   buildRelationshipTechniques,
   buildImageryMoreTechniques,
   buildStoryUnmetNeedTechniques,
@@ -91,7 +90,7 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildEvidenceWorkTechniques,
   buildEvidenceLifeReviewTechniques,
   buildRuptureRepairTechniques,
-  buildChildCareTechniques,
+  lh.buildChildCareWithLuz,
   buildGoodParentScriptTechniques,
   buildHealthyAdultPlanTechniques,
   buildBodyGroundingTechniques,
