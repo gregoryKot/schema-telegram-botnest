@@ -13,6 +13,7 @@ function sharedIds(): string[] {
     'taskWhyChildModes.ts',
     'taskWhyHealthy.ts',
     'taskWhySchemas.ts',
+    'taskWhyStevens.ts',
   ].flatMap((file) =>
     [
       ...readFileSync(join(DIR, file), 'utf8').matchAll(
