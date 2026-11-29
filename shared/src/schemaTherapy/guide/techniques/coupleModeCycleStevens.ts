@@ -1,13 +1,15 @@
+import { valuesMoreStevens, valuesStepsStevens } from './thirdWaveStevens';
 import { coupleModeCycleSteps as stepsBase } from './coupleModeCycleSteps';
 import { coupleModeCycleMore as moreBase } from './coupleModeCycleMore';
 import {
   cycleWhen as whenBase,
   cycleCautions as cautionsBase,
-  valuesMore,
+  valuesMore as valuesFrame,
 } from './coupleModeCycleFrame';
 
 /** Дополнения к couple_mode_cycle: Стивенс–Рёдигер, гл. 6, 7, 9, 13 (карта, пачка 5). */
-export { valuesMore };
+export const valuesMore: string[] = [...valuesFrame, ...valuesMoreStevens];
+export const valuesSteps: string[] = valuesStepsStevens;
 
 export const cycleWhen = `${whenBase} Для размышления перед работой: о чём спорят (деньги, родственники, дети, отпуск, работа), кто начинает борьбу, а кто игнорирует. По сочетанию реакций пара обычно попадает в один из трёх видов: борьба–борьба, борьба–бегство или бегство–бегство [Стивенс-Рёдигер, гл. 13].`;
 

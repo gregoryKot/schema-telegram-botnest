@@ -1,3 +1,6 @@
+import { roomDescriptionStevens } from './mindfulnessStevens';
+import { healthyAdultPlanStevens6 } from './adultPlanStevens';
+import * as tw from './thirdWaveStevens';
 import { bodyGroundingStevensMore as bodyPrior } from './imageryStevens';
 import { probePhrasesMore as probeBase } from './probePhrasesRoedigerChairs';
 
@@ -15,6 +18,7 @@ const probePhrasesStevens: string[] = [
 ];
 
 export const healthyAdultPlanStevens: string[] = [
+  ...healthyAdultPlanStevens6,
   'Вспомнить собственный путь [Стивенс-Рёдигер, гл. 6]: вопрос клиенту о случае, когда из напряжения удалось прийти к Здоровому Взрослому, и что было по шагам. Эту последовательность режимов повторять, чтобы легче переключаться на сбалансированный взгляд.',
 ];
 
@@ -24,12 +28,14 @@ export const chairworkStevens: string[] = [
 ];
 
 export const defusionStevens: string[] = [
+  ...tw.defusionSkyStevens,
   'Наблюдатель и приоритеты [Стивенс-Рёдигер, гл. 8]: слушать постоянный комментарий Критика со стороны, перечислить его требования и расставить по приоритету (есть ли среди них уход за собой?). Затем произнести их смешным голосом, пиратским или бурундука: смех подрывает авторитет требований.',
   'Визуальные варианты [Стивенс-Рёдигер, гл. 8]: выписать 5–10 типичных посланий Критика, записать заглавными или странным шрифтом, посмотреть отстранённо, как на экране кино, или представить их написанными на облаках за окном самолёта. Когда смех стихнет, послания слабеют.',
 ];
 
 export const bodyGroundingStevensMore: string[] = [
   ...bodyPrior,
+  ...roomDescriptionStevens,
   'Четыре эмоции в теле [Стивенс-Рёдигер, гл. 6]. В напряжённой ситуации выбрать из гнева, отвращения-раздражения, печали и страха-паники и искать их в теле. Давление в груди или «бабочки» — страх; тяжесть на сердце — горе. Опираться как на гипотезу клиента.',
   'Телесные признаки режимов [Стивенс-Рёдигер, гл. 6]: груз на плечах — Требовательный Критик; давление изнутри под животом — гнев; кислота в горле — Отстранённый Защитник гасит гнев. Это ориентир для вопроса клиенту, а не вывод терапевта.',
 ];
@@ -38,3 +44,7 @@ export const probePhrasesMore: string[] = [
   ...probeBase,
   ...probePhrasesStevens,
 ];
+
+export const defusionMoreSt: string[] = tw.defusionMoreStevens;
+export const compassionStepsSt: string[] = tw.compassionStepsStevens;
+export const compassionMoreSt: string[] = tw.compassionMoreStevens;
