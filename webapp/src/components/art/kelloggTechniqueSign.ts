@@ -1,0 +1,7 @@
+import type { KelloggTechniqueId } from '../../../../shared/src/schemaTherapy/guide/techniqueIds';
+import type { GuideSign } from './guideSignsModel';
+
+export const KELLOGG_TECHNIQUE_SIGN: Record<KelloggTechniqueId, GuideSign> = {
+  grief_chairwork: 'unsaid_chairs',
+  assertiveness_rehearsal: 'assertive_voice',
+};

@@ -23,6 +23,8 @@ import { ResonanceSphere } from './TechniqueSignsRoedigerChairs';
 import { FamilyBoard, FingerPuppets, InnerHouse } from './TechniqueSignsLuz';
 import { BodyScan, BreathingSpace, HealthyLight, SchemaLens } from './TechniqueSignsVreeswijk'; import { JugglingBalls, PauseTalk } from './TechniqueSignsMindful';
 import { LifeColumns, RuptureMend } from './TechniqueSignsRafaeli';
+import { UnsaidChairs } from './TechniqueSignsKelloggGrief';
+import { AssertiveVoice } from './TechniqueSignsKelloggAssert';
 import * as couples from './TechniqueSignsCouples';
 import { ModePage, MonitorRing, ReviewRows } from './TechniqueSignsFarrellShaw'; import { SentenceGap } from './TechniqueSignsStevens';
 
@@ -47,4 +49,5 @@ export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => R
   monitor_ring: MonitorRing, mode_page: ModePage, review_rows: ReviewRows,
   resonance_sphere: ResonanceSphere, farewell_chair: FarewellChair,
   skill_ladder: SkillLadder, diary_columns: DiaryColumns, sentence_gap: SentenceGap,
+  unsaid_chairs: UnsaidChairs, assertive_voice: AssertiveVoice,
 };
