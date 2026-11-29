@@ -1,6 +1,5 @@
 // Подсказка первого входа на «Сегодня» (правило №8): событие first_tour,
-// meta { action, step, auto }. Парный allow-list — src/analytics/first-tour.constants.ts.
-export const FIRST_TOUR_EVENT = 'first_tour';
+// meta { action, step, auto }; имя события пишется литералом в webapp/src/components/tour/trackFirstTour.ts. Парный allow-list — src/analytics/first-tour.constants.ts.
 
 /** shown — подсказка открылась; done — пройдена до конца; skip — закрыта раньше (Пропустить, Esc, «Назад»). */
 export type FirstTourAction = 'shown' | 'done' | 'skip';
