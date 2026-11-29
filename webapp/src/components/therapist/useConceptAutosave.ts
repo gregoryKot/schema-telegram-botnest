@@ -125,7 +125,7 @@ export function useConceptAutosave(openClientIdRef: { readonly current: UserId |
     saver.flush();
   }
 
-  function toggleId(field: 'schemaIds' | 'modeIds', id: string) {
+  function toggleId(field: 'schemaIds' | 'modeIds' | 'concernIds', id: string) {
     const current = (localRef.current[field] ?? concept?.[field] ?? []) as string[];
     patchConcept({ [field]: current.includes(id) ? current.filter(x => x !== id) : [...current, id] });
   }
@@ -163,9 +163,11 @@ export function useConceptAutosave(openClientIdRef: { readonly current: UserId |
     load, reloadConcept: () => void reloadConcept(),
     activeSchemaIds: (localConcept.schemaIds ?? concept?.schemaIds ?? []) as string[],
     activeModeIds: (localConcept.modeIds ?? concept?.modeIds ?? []) as string[],
+    activeConcernIds: localConcept.concernIds ?? concept?.concernIds ?? [],
     patchConcept, restoreConcept,
     toggleSchemaId: (id: string) => toggleId('schemaIds', id),
     toggleModeId: (id: string) => toggleId('modeIds', id),
+    toggleConcernId: (id: string) => toggleId('concernIds', id),
     resetForClient, loadConcept,
   };
 }

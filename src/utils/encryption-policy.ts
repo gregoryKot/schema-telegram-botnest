@@ -211,6 +211,7 @@ export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
   ClientConceptualization: {
     schemaIds: enc(`${TH}/concept-store.ts`),
     modeIds: enc(`${TH}/concept-store.ts`),
+    concernIds: enc(`${TH}/concept-store.ts`),
     earlyExperience: enc(`${TH}/concept-store.ts`),
     unmetNeeds: enc(`${TH}/concept-store.ts`),
     triggers: enc(`${TH}/concept-store.ts`),
