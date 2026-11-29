@@ -1,4 +1,5 @@
 import { detachedProtectorYoungMore } from './detachedProtectorYoung';
+import { detachedBreakMbst } from '../practiceMbstGroupMore';
 /** «Подробнее» к режиму detached_protector: вынесено, чтобы detachedProtector.ts не рос. */ import { detachedProtectorArntzConcept } from './arntzConceptMore';
 export const detachedProtectorMore: string[] = [
   'Избегание бывает направлено на саму терапию: «забытые» задания, поверхностные темы, опоздания, ранний уход из терапии. Со стороны такой клиент выглядит вполне благополучным [Янг, гл. 1].',
@@ -13,4 +14,4 @@ export const detachedProtectorMore: string[] = [
   'Если уязвимая сторона не признаётся, помогает «загрязнение стула»: клиента пересаживают на новый стул, и терапевт говорит с ним как с ребёнком [Кембридж, бокс 11.4]. Перед работой с образами спрашивают согласия защитных частей [Кембридж, гл. 11].',
   'У детей режим удобно показать стеной из блоков, тканью или коробкой с крышкой: ребёнок сам строит стену между терапевтом и Уязвимым Ребёнком. Бывает, что хозяин стены не уступает и после долгих переговоров; тогда ищут замену поменьше — щит, шлем, очки, низкую стенку [Луз, гл. 12].',
   ...detachedProtectorYoungMore,
-].concat(detachedProtectorArntzConcept);
+].concat(detachedProtectorArntzConcept, detachedBreakMbst);
