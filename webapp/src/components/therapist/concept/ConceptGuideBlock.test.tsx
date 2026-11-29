@@ -21,7 +21,7 @@ describe('ConceptGuideBlock', () => {
   it('строки — режимы и схемы клиента, потом «Весь справочник»', () => {
     view(['vulnerable_child'], ['failure']);
     const names = screen.getAllByRole('button').map((b) => b.textContent);
-    expect(names).toEqual(['Уязвимый РебёнокРежим', 'НеуспешностьСхема', 'Весь справочник для Анна']);
+    expect(names).toEqual(['Уязвимый РебёнокРежим', 'НеуспешностьСхема', 'Весь справочник для клиента: Анна']);
   });
 
   it('тап по режиму и схеме открывает лист и шлёт событие без клиента', () => {
@@ -37,7 +37,7 @@ describe('ConceptGuideBlock', () => {
   it('пустой клиент: только «Весь справочник», он открывает справочник', () => {
     view([], []);
     expect(screen.getAllByRole('button')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Весь справочник для Анна' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Весь справочник для клиента: Анна' }));
     expect(api.trackEvent).toHaveBeenCalledWith('guide_client_context_open', { from: 'concept', kind: 'all' });
     expect(screen.getByText('лист справочника')).toBeTruthy();
   });

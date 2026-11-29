@@ -25,6 +25,7 @@ import {
 export const CONCEPT_MODE_LINKS_MAX = 40;
 export const CONCEPT_SCHEMA_LINKS_MAX = 20;
 export const CONCEPT_MODE_IDS_MAX = 100;
+export const CONCEPT_CONCERN_IDS_MAX = 20; // запросов в справочнике 15
 
 /**
  * DTO для карты концептуализации терапевта (аудит 2026-07, 2г / правило
@@ -51,6 +52,14 @@ export class ConceptualizationDto {
   @MaxLength(64, { each: true })
   @IsKbId('modeOrCustom', { each: true })
   modeIds?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(CONCEPT_CONCERN_IDS_MAX)
+  @IsString({ each: true })
+  @MaxLength(64, { each: true })
+  @IsKbId('concern', { each: true })
+  concernIds?: string[];
 
   @IsOptional()
   @IsString()
