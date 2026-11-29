@@ -71,7 +71,7 @@ const SCHEMA_TITLES: Titles<
   'coping.surrender': COPING_TITLES.surrender,
   'coping.avoidance': COPING_TITLES.avoidance,
   'coping.overcompensation': COPING_TITLES.overcompensation,
-  modeIds: 'Типичные режимы',
+  modeIds: S.RELATED_GROUP_TITLE.mode,
   domainNote: 'Общее для домена',
 };
 
@@ -82,7 +82,7 @@ const MODE_TITLES: Titles<ModeGuide, 'schemas'> = {
   ) as Record<GuideChannel, string>),
   what: 'Что это',
   goal: 'Цель',
-  schemas: 'Типичен для схем',
+  schemas: S.RELATED_GROUP_TITLE.schema,
 };
 
 const TECHNIQUE_TITLES: Titles<TechniqueGuide, 'usages'> = {
@@ -94,7 +94,7 @@ const TECHNIQUE_TITLES: Titles<TechniqueGuide, 'usages'> = {
   steps: 'Как проводить',
   cautions: 'Когда не делать',
   evidence: S.EVIDENCE_TITLE,
-  usages: 'Где применяется',
+  usages: S.RELATED_TITLE,
 };
 
 const NOTE_TITLES: Titles<PracticeNote> = {
