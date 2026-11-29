@@ -2,6 +2,7 @@ import type { ModeGuideBuilder } from '../types';
 import { buildOvercontrolMistGuides } from './overcontrolMist';
 import { buildSelfAggrandiserGuide } from './selfAggrandiser';
 import { overcontrolHeathDosbor } from '../heathDosborMore';
+import * as bt from './betweenStevens';
 /**
  * Гиперкомпенсация, часть 1: Самовозвеличиватель и Гиперконтролёры (подтипы
  * МИСТ). Живой язык (2026-11, #995): суть по-человечески, короткие каналы,
@@ -44,19 +45,11 @@ export const buildOvercontrolGuides: ModeGuideBuilder = (tr) => [
       'mindfulness',
     ],
     moreTechniques: ['mode_management_plan'],
-    betweenSessions: [
-      { kind: 'task', type: 'mode_intro', title: 'Карточка режима' },
-      { kind: 'task', type: 'diary_streak', title: 'Дневник режимов' },
-      {
-        kind: 'custom',
-        title: 'Немного неопределённости',
-        text: 'Выбрать одно небольшое дело на неделе и оставить его без плана или проверки. Записать, что поднималось внутри и чем всё закончилось.',
-      },
-    ],
+    betweenSessions: bt.overcontrollerBetweenAll,
     stuck:
       'Рассудительность без чувств легко принять за Здорового Взрослого [Арнтц, 9.5]. Сессии уходят в анализ и детали, особенно когда контролирующие режимы терапевта и клиента сговариваются обходить чувства [Кембридж, гл. 3, 11]. Ещё ловушки: терапевт втягивается в споры и борьбу за власть, отдаёт клиенту управление сессией и обходит эмпатическую конфронтацию, а самобичевание, которым режим добывает контроль, принимает за Карающего Критика [Кембридж, табл. 3.3].',
     sources:
-      '[Кембридж, табл. 1.2, гл. 3, 11, табл. 3.3], [Хис, гл. 11], [Арнтц, 5.2, 5.3.1, 5.4, 9.5], [Фаррелл, гл. 4.5]',
+      '[Кембридж, табл. 1.2, гл. 3, 11, табл. 3.3], [Хис, гл. 11], [Арнтц, 5.2, 5.3.1, 5.4, 9.5], [Фаррелл, гл. 4.5], [Стивенс-Рёдигер, гл. 9]',
   },
   {
     modeId: 'perfectionistic_oc',
