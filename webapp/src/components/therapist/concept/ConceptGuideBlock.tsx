@@ -39,7 +39,7 @@ export function ConceptGuideBlock({ guide }: { guide: Pick<ConceptGuideActions, 
       <p className="ds-sub">Что обычно делают с режимами и схемами этого клиента — по книгам схема-терапии</p>
       {modes.length > 0 && <GuideLinkRows items={modes} look={modeGuideLook} onOpen={(id) => open('mode', id)} />}
       {schemas.length > 0 && <GuideLinkRows items={schemas} look={schemaGuideLook} onOpen={(id) => open('schema', id)} />}
-      <GuideLinkRows items={[{ id: ALL, name: `Весь справочник для ${ctx.client.name}` }]} onOpen={openAll} />
+      <GuideLinkRows items={[{ id: ALL, name: `Весь справочник для клиента: ${ctx.client.name}` }]} onOpen={openAll} />
       {all && <GuideForClientSheet client={ctx.client} onClose={() => setAll(false)} />}
     </section>
   );
