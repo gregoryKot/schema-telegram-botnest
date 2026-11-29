@@ -1,6 +1,7 @@
 import { NEURODIVERGENCE_SECTIONS as sec } from './neurodivergenceSections';
 import { NEURODIVERGENCE_MODES as md } from './neurodivergenceModes';
 import { NEURODIVERGENCE_SESSIONS as ss } from './neurodivergenceSessions';
+import { NEURODIVERGENCE_TRAUMA as tm } from './neurodivergenceTrauma';
 import type { ConcernGuideBuilder } from './types';
 
 /** Нейроотличные клиенты (аутизм, СДВГ, дислексия, диспраксия) по карте docs/guide-sources/Kahya.md: ядро — пачка 1, режимы — 2, сессия — 3. */
@@ -17,6 +18,7 @@ export const buildNeurodivergenceGuide: ConcernGuideBuilder = (tr) => ({
     'Сенсорная нужда, которую взрослые не замечают и стыдят, — типичная дорога к схемам. Если ребёнка с отвращением к еде заставляют есть, ругают за «капризы» и колючую форму, он узнаёт: «мои ощущения не в счёт, чувства нельзя» — отсюда Покорность и Эмоциональная скованность; упрёки «вечно ты всё усложняешь» добавляют Дефективность, а нехватка поддержки — Эмоциональную депривацию [Кахья, гл. 1].',
     ss.origins,
     md.origins,
+    tm.origins,
   ].join(' '),
   modeIds: [
     'vulnerable_child',
@@ -54,6 +56,7 @@ export const buildNeurodivergenceGuide: ConcernGuideBuilder = (tr) => ({
     'chairwork',
   ],
   ...sec,
+  comorbidity: [...(sec.comorbidity ?? []), ...tm.comorbidity],
   differential: [
     ...(sec.differential ?? []),
     ...md.differential,
@@ -61,13 +64,17 @@ export const buildNeurodivergenceGuide: ConcernGuideBuilder = (tr) => ({
   ],
   inSession: [sec.inSession, md.inSession, ss.inSession].join(' '),
   course: [...(sec.course ?? []), ...ss.course],
-  crisis: ss.crisis,
+  crisis: [...ss.crisis, ...tm.crisis],
   relationship: [
     ...(sec.relationship ?? []),
     ...md.relationship,
     ...ss.relationship,
   ],
-  psychoeducation: [...(sec.psychoeducation ?? []), ...ss.psychoeducation],
+  psychoeducation: [
+    ...(sec.psychoeducation ?? []),
+    ...ss.psychoeducation,
+    ...tm.psychoeducation,
+  ],
   formats: ss.formats,
   stuck: [sec.stuck, md.stuck].join(' '),
   voice: [
@@ -76,5 +83,5 @@ export const buildNeurodivergenceGuide: ConcernGuideBuilder = (tr) => ({
       'Вашему телу тогда правда было невыносимо. Давайте вместе разберёмся, что ему было нужно и что нужно сейчас.',
     ),
   ],
-  sources: '[Кахья, разд. 1, разд. 2, гл. 1, 2, 4, 5, 11, 13]',
+  sources: '[Кахья, разд. 1, разд. 2, гл. 1, 2, 3, 4, 5, 11, 13]',
 });
