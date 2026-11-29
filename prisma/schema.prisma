@@ -698,6 +698,7 @@ model ClientConceptualization {
   clientId        BigInt
   schemaIds       Json     @default("[]")  // string[]
   modeIds         Json     @default("[]")  // string[]
+  concernIds      Json     @default("[]")  // string[] — запросы и расстройства из справочника (encrypted JSON); видит только терапевт
   earlyExperience String?  // Ранний дисфункциональный опыт
   unmetNeeds      String?  // Неудовлетворённые базовые потребности
   triggers        String?  // Схемные триггеры
