@@ -4,7 +4,7 @@ import { buildAutonomyGuides } from './autonomy';
 import { buildLimitsGuides } from './limits';
 import { buildOtherDirectedGuides } from './otherDirected';
 import { buildVigilanceGuides } from './vigilance';
-import { withChildhoodAndArntzIntro } from './arntzIntroMore';
+import { withSchoolchildChildhood } from './luzSchoolchild';
 
 /** Домены схем в порядке справочника; к каждой схеме подмешаны вопросы о детстве. */
 export const SCHEMA_DOMAIN_BUILDERS: SchemaDomainGuideBuilder[] = [
@@ -13,4 +13,4 @@ export const SCHEMA_DOMAIN_BUILDERS: SchemaDomainGuideBuilder[] = [
   buildLimitsGuides,
   buildOtherDirectedGuides,
   buildVigilanceGuides,
-].map((build) => (tr) => withChildhoodAndArntzIntro(build(tr)));
+].map((build) => (tr) => withSchoolchildChildhood(build(tr)));

@@ -1,4 +1,4 @@
-import { ADOLESCENTS_MODE_MODEL } from './adolescentsModes';
+import { ADOLESCENTS_MODE_MODEL } from './adolescentsModesChild';
 import { ADOLESCENTS_PSYCHOEDUCATION } from './adolescentsEducation';
 import { ADOLESCENTS_SESSIONS } from './adolescentsSessions';
 
