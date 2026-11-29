@@ -9,6 +9,7 @@ import { normalizeSchemaLinks } from './schemaLinks';
 export interface ConceptSaveSource {
   schemaIds?: string[];
   modeIds?: string[];
+  concernIds?: string[];
   earlyExperience?: string | null;
   unmetNeeds?: string | null;
   triggers?: string | null;

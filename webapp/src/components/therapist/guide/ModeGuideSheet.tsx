@@ -7,6 +7,7 @@ import { modeGuideLook, schemaGuideLook } from './guideLook';
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
 import { articleAddress } from './marks/guideMarkModel';
 import { GuidePoints } from './GuidePoints';
+import { GuideClientBadge } from './GuideClientBadge';
 import { GuideRelated } from './GuideRelated';
 import { GuideSheet, type GuideSheetActions } from './GuideTabbedSheet';
 
@@ -35,7 +36,7 @@ export function ModeGuideSheet({ modeName, view, onOpenSchema, onOpenConcern, ..
   return (
     <GuideSheet
       label="Режим" title={modeName} lede={guide.what} voice={guide.voice} view={view} {...actions}
-      look={modeGuideLook(guide.modeId)} at={at} article={{ kind: 'mode', id: guide.modeId }}
+      look={modeGuideLook(guide.modeId)} badge={<GuideClientBadge kind="mode" id={guide.modeId} />} at={at} article={{ kind: 'mode', id: guide.modeId }}
       lead={<GuideSection title="Цель" text={guide.goal} address={at('goal')} />}
       related={<GuideRelated groups={[
         { kind: 'schema', address: at('schemas'), items: view.schemas, look: schemaGuideLook, onOpen: onOpenSchema },

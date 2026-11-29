@@ -13,6 +13,7 @@ import { useConceptGuide } from './guide/useConceptGuide';
 import { GuideMarksBlock } from './guide/marks/GuideMarksBlock';
 import { guideMarkClient } from './guide/marks/useClientGuideMarks';
 import { markCounts } from './guide/marks/guideMarkModel';
+import { ConceptGuideBlock } from './concept/ConceptGuideBlock';
 
 // Вид «Схема»: схема случая в потоке или, по «На весь экран», в листе; данные и правки —
 // useClientConceptGraph, одни на оба места. Действия (картинка, весь экран, холст) в потоке уходят
@@ -56,6 +57,7 @@ export function ClientConceptGraph({ detail, onOpenCanvas, onAssign, onOpenJourn
     <>
       <ConceptTabHead {...head} graph={{ image: g.image, canvas: g.canvas, expand }} />
       {digest}
+      <ConceptGuideBlock guide={guide.actions} />
       {held !== null ? (
         <>
           <div aria-hidden style={{ height: held }} />

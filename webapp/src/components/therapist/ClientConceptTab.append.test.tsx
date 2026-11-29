@@ -13,7 +13,7 @@ vi.mock('../../api', () => ({
   api: {
     getTherapyTasksForClient: vi.fn(), getTherapistNotes: vi.fn(), getConceptualization: vi.fn(),
     getTherapyClientData: vi.fn(), getClientSchemaNotes: vi.fn(), getClientModeNotes: vi.fn(),
-    getTherapyClientHistory: vi.fn(), getClientDiary: vi.fn(), saveConceptualization: vi.fn(), trackEvent: vi.fn(),
+    getTherapyClientHistory: vi.fn(), getClientDiary: vi.fn(), saveConceptualization: vi.fn(), trackEvent: vi.fn(), getGuideMarks: () => Promise.resolve({ marks: [] }),
   },
   reportClientError: vi.fn(),
 }));

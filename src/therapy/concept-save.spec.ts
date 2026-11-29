@@ -75,6 +75,22 @@ describe('saveConceptVersioned — версия строки', () => {
     expect(db.levels.every((l) => l === 'Serializable')).toBe(true);
   });
 
+  it('запросы из справочника: сохранил → нашёл, патч без поля их не трогает', async () => {
+    const { prisma, db } = makePrisma();
+    const first = await saveConceptVersioned(prisma, KEY, {
+      concernIds: ['bpd', 'ptsd'],
+    });
+    expect(first.concernIds).toEqual(['bpd', 'ptsd']);
+    await saveConceptVersioned(prisma, KEY, {
+      baseVersion: first.updatedAt.toISOString(),
+      goals: 'опора',
+    });
+    expect(decryptConceptFields(db.row).concernIds).toEqual(['bpd', 'ptsd']);
+    const cleared = await saveConceptVersioned(prisma, KEY, { concernIds: [] });
+    expect(cleared.concernIds).toEqual([]);
+    expect(cleared.history[0].concernIds).toEqual(['bpd', 'ptsd']);
+  });
+
   it('устаревшая версия — 409, строка не тронута', async () => {
     const { prisma, db } = makePrisma();
     const first = await saveConceptVersioned(prisma, KEY, { goals: 'а' });

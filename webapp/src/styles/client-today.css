@@ -59,6 +59,11 @@
    От 840px высоты — исходные размеры. Сверка — e2e-browser/today-fit.spec.ts. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ct-page .ct-head { margin-bottom: calc(var(--fit-room) * .04); }
+  /* Дата — своей строкой: рядом со ссылкой и двумя знаками она ломалась на две. Ниже — ссылка слева, знаки справа. */
+  .ct-head-top { flex-wrap: wrap; row-gap: 0; }
+  /* Строка знаков — 44 ради зоны нажатия, видимого в ней ~20: дата заходит в пустой верх, иначе экран длиннее телефона. */
+  .ct-head-top > .ds-eyebrow { flex: 0 0 100%; margin-bottom: -10px; }
+  .ct-head-why { margin-left: 0; margin-right: auto; }
   .ct-page .ct-home { gap: calc(12px + var(--fit-room) * .04); }
   .ct-main.pp-block { padding: calc(12px + var(--fit-room) * .06) 0 calc(14px + var(--fit-room) * .07); gap: calc(12px + var(--fit-room) * .05); }
   .ct-main .pp-hero-body { gap: calc(6px + var(--fit-room) * .02); }
