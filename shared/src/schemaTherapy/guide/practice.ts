@@ -22,6 +22,7 @@ import { buildPracticeMbstGroup } from './practiceMbstGroup';
 import { buildPracticeCouples } from './practiceCouples';
 import { buildPracticeInfantModes } from './practiceInfantModes';
 import { buildPracticeEmotionalLearning } from './practiceEmotionalLearning';
+import { buildPracticeNeuro } from './practiceNeuro';
 
 /** «Для терапевта»: рамка метода, тупики, ошибки; остальное — в подключённых practice*.ts, порядок разделов — здесь. */
 export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
@@ -70,4 +71,5 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeCouples(tr),
   ...buildPracticeInfantModes(tr),
   ...buildPracticeEmotionalLearning(tr),
+  ...buildPracticeNeuro(tr),
 ];
