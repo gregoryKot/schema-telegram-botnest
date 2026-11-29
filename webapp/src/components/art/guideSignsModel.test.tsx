@@ -46,6 +46,7 @@ const NOTE_IDS = [
   'partner_in_individual_therapy', 'therapist_attraction_to_client',
   'parent_work', 'parent_child_collusion', 'school_work',
   'child_group',
+  'affirming_limit_setting', 'demand_avoidance_stance',
 ];
 
 describe('знаки листов подсказок', () => {

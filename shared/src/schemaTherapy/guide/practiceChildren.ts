@@ -1,7 +1,7 @@
 import type { PracticeNotesBuilder } from './types';
 import { buildPracticeTeen } from './practiceTeen';
 import { buildPracticeChildImagery } from './practiceChildImagery';
-import { buildPracticeParentsMore } from './practiceParentsMore';
+import { buildPracticeParentsNeuro } from './practiceParentsNeuro';
 import { buildPracticeParentCollusion } from './practiceParentCollusion';
 import { buildPracticeSchool } from './practiceSchool';
 import { buildPracticeChildGroup } from './practiceChildGroup';
@@ -10,7 +10,7 @@ import { buildPracticeChildGroup } from './practiceChildGroup';
 export const buildPracticeChildren: PracticeNotesBuilder = (tr) => [
   ...buildPracticeTeen(tr),
   ...buildPracticeChildImagery(tr),
-  ...buildPracticeParentsMore(tr),
+  ...buildPracticeParentsNeuro(tr),
   ...buildPracticeParentCollusion(tr),
   ...buildPracticeSchool(tr),
   ...buildPracticeChildGroup(tr),

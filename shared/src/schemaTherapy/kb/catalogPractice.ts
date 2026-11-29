@@ -128,6 +128,8 @@ export const PRACTICE_CATALOG: readonly CatalogTopic[] = [
   w('stabilization_first'),
   w('partner_in_individual_therapy'),
   w('therapist_attraction_to_client'),
+  w('affirming_limit_setting'),
+  w('demand_avoidance_stance'),
   {
     id: 'supervision',
     title: 'Супервизия',
