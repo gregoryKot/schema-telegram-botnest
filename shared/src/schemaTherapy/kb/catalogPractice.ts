@@ -124,20 +124,8 @@ export const PRACTICE_CATALOG: readonly CatalogTopic[] = [
   w('couple_therapy_stages'),
   w('couple_session_setup'),
   w('couples_therapist_safety'),
-  {
-    id: 'healthy_adult_six_processes',
-    title: 'Здоровый Взрослый по шести процессам ACT',
-    status: 'planned',
-    source: 'Рёдигер',
-    chapters: ['гл. 4', 'гл. 7'],
-  },
-  {
-    id: 'stabilization_first',
-    title: 'Стабилизация до глубокой работы',
-    status: 'planned',
-    source: 'Рёдигер',
-    chapters: ['гл. 12'],
-  },
+  w('healthy_adult_six_processes'),
+  w('stabilization_first'),
   {
     id: 'partner_in_individual_therapy',
     title: 'Партнёр клиента в индивидуальной терапии',
