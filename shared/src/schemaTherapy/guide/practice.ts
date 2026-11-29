@@ -2,30 +2,29 @@ import type { PracticeNotesBuilder } from './types';
 import { buildPracticeAssessment } from './practiceAssessment';
 import { buildPracticeConceptualization } from './practiceConceptualization';
 import { buildPracticeCourse } from './practiceCourse';
-import { buildPracticeChange } from './practiceChange';
+import { buildPracticeChangeWithLuz as buildPracticeChange } from './practiceLuzHomework';
 import { buildPracticeEmdr } from './practiceEmdr';
-import { buildPracticeTeen } from './practiceTeen';
-import { buildPracticeEndingAll } from './practiceEndingAll';
+import { buildPracticeChildren } from './practiceChildren';
+import { buildPracticeEndingWithLuz as buildPracticeEndingAll } from './practiceLuzHomework';
 import { buildPracticeOnline } from './practiceOnline';
 import { buildPracticeSituations } from './practiceSituations';
 import { buildPracticeTherapist } from './practiceTherapist';
 import { buildPracticeStuck } from './practiceStuck';
-import { buildPracticeYoungSession } from './practiceYoungSession';
+import { buildPracticeYoungSessionWithLuz as buildPracticeYoungSession } from './luzSourcesWrap';
 import { buildPracticeYoungStart } from './practiceYoungStart';
 import { buildPracticeTherapistHeath } from './practiceModeReset';
 import { buildPracticeRoedigerAll } from './practiceRoedigerAll';
 import { buildPracticeModeStates } from './practiceModeStates';
 import { buildPracticeMethodFarrellShaw } from './practiceMethodFarrellShaw';
 import { buildPracticeMindfulness } from './practiceMindfulness';
-import { buildPracticeMbst } from './practiceMbst';
-import { buildPracticeCouples } from './practiceCouples';
+import { buildPracticeMbstWithAdhd as buildPracticeMbst } from './practiceNeuroAdhd';
+import { buildPracticeMbstGroup } from './practiceMbstGroup';
+import { buildPracticeCouplesWithEmotionalLearning as buildPracticeCouples } from './practiceEmotionalLearning';
 import { buildPracticeInfantModes } from './practiceInfantModes';
+import { buildPracticeKahya } from './practiceKahya';
 
-/**
- * «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание —
- * practiceTherapist.ts, трудные ситуации и группа — practiceSituations.ts; порядок разделов — здесь.
- * Форма листа: суть, 3–5 пунктов, «Как это звучит» и «Подробнее» — как у режимов и схем.
- */
+/** «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание — practiceTherapist.ts, трудные ситуации и группа — practiceSituations.ts; порядок разделов — здесь.
+ *  Форма листа: суть, 3–5 пунктов, «Как это звучит» и «Подробнее» — как у режимов и схем. */
 export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   {
     id: 'frame_additions',
@@ -60,7 +59,7 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeChange(tr),
   ...buildPracticeEndingAll(tr),
   ...buildPracticeEmdr(tr),
-  ...buildPracticeTeen(tr),
+  ...buildPracticeChildren(tr),
   ...buildPracticeYoungStart(tr),
   ...buildPracticeYoungSession(tr),
   ...buildPracticeRoedigerAll(tr),
@@ -68,6 +67,8 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeMethodFarrellShaw(tr),
   ...buildPracticeMindfulness(tr),
   ...buildPracticeMbst(tr),
+  ...buildPracticeMbstGroup(tr),
   ...buildPracticeCouples(tr),
   ...buildPracticeInfantModes(tr),
+  ...buildPracticeKahya(tr),
 ];

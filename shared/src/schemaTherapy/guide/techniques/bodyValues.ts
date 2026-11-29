@@ -1,7 +1,7 @@
 import type { TechniqueGuideBuilder } from '../types';
-import { coupleModeCycleSteps } from './coupleModeCycleSteps';
-import { coupleModeCycleMore } from './coupleModeCycleMore';
-import { cycleWhen, cycleCautions, valuesMore } from './coupleModeCycleFrame';
+import { coupleModeCycleSteps } from './coupleModeCycleStevens';
+import { coupleModeCycleMore, valuesSteps } from './coupleModeCycleStevens';
+import { cycleWhen, cycleCautions, valuesMore } from './coupleModeCycleStevens';
 import { valuesRoedigerMore } from './valuesRoediger';
 /** Ценности и пара: values_overview, couple_mode_cycle. */
 export const buildBodyValuesTechniques: TechniqueGuideBuilder = (tr) => [
@@ -18,7 +18,7 @@ export const buildBodyValuesTechniques: TechniqueGuideBuilder = (tr) => [
       'Спросить из позиции Здорового Взрослого: что здесь важно мне, а не схеме? Какой шаг был бы в эту сторону?',
       'От ценности к цели: текущий и целевой уровень по шкале 0–10, важность, один шаг-обязательство на неделю; заранее назвать режим, который будет мешать [Рёдигер, гл. 7].',
       'На следующей сессии разобрать, получилось ли отойти и посмотреть: что помогло, что сбило.',
-    ],
+    ].concat(valuesSteps),
     voice: [
       tr(
         'Давай на минуту отойдём и посмотрим на эту ссору сверху. Кто там сейчас говорит — и чего хочется тебе, когда оба голоса замолкают?',
@@ -29,7 +29,7 @@ export const buildBodyValuesTechniques: TechniqueGuideBuilder = (tr) => [
       'Требовательный Критик легко выдаёт свои «надо» за ценности: ценность выбирают, от правила устают. «Взгляд сверху» — не способ отключиться: клиент смотрит со стороны и ничего не чувствует — это Отстранённый Защитник, а не Здоровый Взрослый.',
     more: [...valuesMore, ...valuesRoedigerMore],
     sources:
-      'Roediger E., Stevens B. A., Brockman R. Contextual Schema Therapy: An Integrative Approach to Personality Disorders, Emotional Dysregulation, and Interpersonal Functioning. Context Press / New Harbinger, 2018; [Рёдигер, гл. 7]; [Пары, гл. 12].',
+      'Roediger E., Stevens B. A., Brockman R. Contextual Schema Therapy: An Integrative Approach to Personality Disorders, Emotional Dysregulation, and Interpersonal Functioning. Context Press / New Harbinger, 2018; [Рёдигер, гл. 7]; [Симеоне-ДиФранческо, гл. 12]; [Стивенс-Рёдигер, введение, гл. 12].',
   },
   {
     id: 'couple_mode_cycle',
@@ -48,6 +48,6 @@ export const buildBodyValuesTechniques: TechniqueGuideBuilder = (tr) => [
     more: coupleModeCycleMore,
     cautions: cycleCautions,
     sources:
-      'Simeone-DiFrancesco C., Roediger E., Stevens B. A. Schema Therapy with Couples: A Practitioner’s Guide to Healing Relationships. Wiley-Blackwell, 2015, гл. 8 «Mode Mapping and Mode Cycle Clash-cards»; [Янг, гл. 7]; [Арнтц ПРЛ, гл. 10]; [Хис, гл. 13]; [Пары, гл. 2, 6–12].',
+      'Simeone-DiFrancesco C., Roediger E., Stevens B. A. Schema Therapy with Couples: A Practitioner’s Guide to Healing Relationships. Wiley-Blackwell, 2015, гл. 8 «Mode Mapping and Mode Cycle Clash-cards»; [Янг, гл. 7]; [Арнтц ПРЛ, гл. 10]; [Хис, гл. 13]; [Симеоне-ДиФранческо, гл. 2, 6–12]; [Рёдигер, гл. 14]; [Стивенс-Рёдигер, гл. 6, 7, 9, 13].',
   },
 ];

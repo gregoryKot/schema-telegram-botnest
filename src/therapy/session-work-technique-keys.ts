@@ -1,10 +1,12 @@
 // Серверная копия ключей полей техник «Что делали» (session-work.ts): сверка — session-work.sync.spec.ts.
-// Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в -couples.ts.
 import { COUPLES_TECHNIQUE_KEYS } from './session-work-technique-keys-couples';
+import { STEVENS_TECHNIQUE_KEYS } from './session-work-technique-keys-stevens';
+import { VREESWIJK_WORK_KEYS } from './session-work-technique-keys-vreeswijk';
 type KeyMap = Readonly<Record<string, readonly string[]>>;
-
 export const TECHNIQUE_WORK_KEYS: KeyMap = {
   ...COUPLES_TECHNIQUE_KEYS,
+  ...STEVENS_TECHNIQUE_KEYS,
+  ...VREESWIJK_WORK_KEYS,
   'technique:imagery_rescripting': ['trigger', 'image', 'rewrite', 'ending'],
   'technique:future_imagery': ['situation', 'rehearsal', 'obstacle', 'result'],
   'technique:chairwork': ['theme', 'modeVoice', 'adultVoice', 'ending'],
@@ -78,6 +80,9 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:life_line': ['stones', 'flowers', 'noticed', 'next'],
   'technique:genogram': ['patterns', 'roles', 'schemas', 'next'],
   'technique:child_mode_play': ['format', 'modes', 'needs', 'next'],
+  'technique:inner_house': ['floors', 'modes', 'schemes', 'next'],
+  'technique:parental_presence': ['scene', 'mode', 'step', 'next'],
+  'technique:family_mapping': ['format', 'patterns', 'hypotheses', 'next'],
   'technique:perspective_change': ['view', 'resource', 'self', 'next'],
   'technique:body_mode_positions': ['position', 'body', 'mode', 'next'],
   'technique:farewell_imagery': ['said', 'modes', 'reply', 'next'],
@@ -113,6 +118,7 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:schema_dialogue': ['schema', 'arguments', 'answers', 'who'],
   'technique:rupture_repair': ['moment', 'named', 'link', 'next'],
   'technique:historical_life_review': ['schema', 'pro', 'contra', 'result'],
+  'technique:inner_home_resourcing': ['place', 'figures', 'parts', 'message'],
   'technique:current_role_play': ['scene', 'oldView', 'newView', 'newStep'],
   'technique:two_axis_check': ['rule', 'picture', 'newView'],
   'technique:need_cycle': ['scene', 'mode', 'need', 'action'],

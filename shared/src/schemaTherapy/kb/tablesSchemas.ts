@@ -90,7 +90,8 @@ export const SCHEMA_TECHNIQUE_TABLES: readonly KbTable[] = [
   {
     file: 'src/therapy/session-work-technique-keys.ts',
     kind: 'technique',
-    coverage: 'all',
+    coverage: 'subset',
+    why: 'ключи книги ван Фресвайк — в session-work-technique-keys-vreeswijk.ts; полноту держит сверка',
     syncSpec: 'src/therapy/session-work.sync.spec.ts',
   },
 ];

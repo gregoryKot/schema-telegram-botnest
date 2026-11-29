@@ -3,7 +3,7 @@ import {
   NARCISSISM_MODE_IDS,
   NARCISSISM_MODE_MODEL,
 } from './narcissismModes';
-import * as more from './narcissismSectionsMore';
+import * as more from './narcissismKahya';
 import {
   narcissismInSessionRafaeli,
   narcissismRelationshipRafaeli,

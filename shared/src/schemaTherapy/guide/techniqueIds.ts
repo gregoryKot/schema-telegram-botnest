@@ -14,7 +14,6 @@ export type CoreTechniqueId =
   | 'mode_interview'
   | 'self_compassion'
   | 'healthy_adult_imagery';
-
 import type {
   FarrellShawTechniqueId,
   FarrellTechniqueId,
@@ -96,19 +95,24 @@ export type RoedigerTechniqueId =
   | 'mode_diary_tools';
 
 /** Техники из книги Луз и соавторов о схема-терапии с детьми и подростками (карта «Дети»). */
-export type LuzTechniqueId = 'child_mode_play';
+export type LuzTechniqueId =
+  'child_mode_play' | 'inner_house' | 'parental_presence' | 'family_mapping';
 /** Техники из книги ван Фресвайк, Брурсен и Шуринк (карта «ван Фресвайк»). */
 export type VreeswijkTechniqueId =
   | 'three_minute_breathing_space'
   | 'mindfulness_practices'
   | 'schema_awareness_practice'
-  | 'healthy_modes_mindfulness';
+  | 'healthy_modes_mindfulness'
+  | 'mindful_juggling'
+  | 'mindful_talk_with_close_ones';
 
 /** Техники из книги Рафаэли, Бернштейн и Янга (карта «Рафаэли»). */
 export type RafaeliTechniqueId = 'rupture_repair' | 'historical_life_review';
+/** Техники из сборника Кахьи о нейроотличных клиентах (карта «Кахья»). */
+export type KahyaTechniqueId = 'inner_home_resourcing';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
-export type { CouplesTechniqueId };
+import type { StevensTechniqueId } from './techniqueIdsStevens';
 
 /** Техника из библиотеки (guide/techniques/*). */
 export type TechniqueId =
@@ -125,5 +129,7 @@ export type TechniqueId =
   | LuzTechniqueId
   | VreeswijkTechniqueId
   | RafaeliTechniqueId
+  | KahyaTechniqueId
   | CouplesTechniqueId
+  | StevensTechniqueId
   | BorrowedTechniqueId;

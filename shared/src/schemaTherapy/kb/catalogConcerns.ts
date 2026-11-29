@@ -19,13 +19,7 @@ export const CONCERN_CATALOG: readonly CatalogTopic[] = [
   w('eating_disorders'),
   w('neurodivergence'),
   w('relationship_patterns'),
-  {
-    id: 'infant_regulation',
-    title: 'Родитель и младенец: плач, сон, кормление',
-    status: 'planned',
-    source: 'Луз',
-    chapters: ['гл. 4'],
-  },
+  w('infant_regulation'),
   {
     id: 'addictions',
     title: 'Зависимости (двойной фокус)',

@@ -129,11 +129,19 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     why: PART('TECHNIQUE_SIGN (art/techniqueSigns.ts)'),
   },
   {
+    file: 'src/therapy/session-work-technique-keys-vreeswijk.ts',
+    why: PART('TECHNIQUE_WORK_KEYS (session-work-technique-keys.ts)'),
+  },
+  {
     file: 'shared/src/therapy/sessionWork/techniqueWorkVreeswijk.ts',
     why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
   },
   {
     file: 'shared/src/therapy/sessionWork/techniqueWorkRoediger.ts',
+    why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
+  },
+  {
+    file: 'shared/src/therapy/sessionWork/techniqueWorkLuz.ts',
     why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
   },
   {

@@ -1,6 +1,5 @@
 import type { TechniqueGuideBuilder } from '../types';
-import { probePhrasesMore } from './probePhrasesRoedigerChairs';
-
+import { probePhrasesMore } from './modeWorkStevens';
 /** Техника: probe_phrases — фразы-зонды из соматической перспективы схема-терапии [Хис, гл. 3]. */
 export const buildProbePhrasesTechniques: TechniqueGuideBuilder = (tr) => [
   {
@@ -30,6 +29,7 @@ export const buildProbePhrasesTechniques: TechniqueGuideBuilder = (tr) => [
     more: probePhrasesMore,
     cautions:
       'Если фраза поднимает слишком много, её сначала обсуждают на уровне мыслей и записывают, или берут формулировку мягче. Зонд — не способ переубедить: давление на клиента превращает эксперимент в спор, и тело ответит защитой [Хис, гл. 3].',
-    sources: '[Хис, гл. 3], [Фаррелл-Шоу, гл. 2], [Рёдигер, гл. 10]',
+    sources:
+      '[Хис, гл. 3], [Фаррелл-Шоу, гл. 2], [Рёдигер, гл. 10], [Стивенс-Рёдигер, гл. 5]',
   },
 ];
