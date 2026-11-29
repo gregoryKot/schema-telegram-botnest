@@ -7,7 +7,7 @@
 /* Герой: заголовок и знак в строку, суть под ними во всю колонку — на телефоне не узкой полосой. */
 .gd-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 20px; align-items: center; padding-top: 4px; }
 .gd-hero > .pp-hero-text { grid-column: 1 / -1; }
-.gd-hero .pp-hero-title { font-size: clamp(28px, 7.4vw, 38px); line-height: 1.15; }
+.gd-hero .pp-hero-title { min-width: 0; font-size: clamp(28px, 7.4vw, 38px); line-height: 1.15; overflow-wrap: break-word; hyphens: auto; }
 .gd-hero .pp-hero-text { font-size: 17px; line-height: 1.6; }
 .gd-hero-art { display: grid; place-items: center; width: 96px; height: 96px; border-radius: var(--r-16); }
 .gd-hero-art > .scn-sign { width: 72px; }
@@ -21,7 +21,8 @@
 .gd-tabs { position: sticky; top: calc(-1 * var(--space-20)); z-index: 2; margin: -8px 0 -4px; padding-top: 6px; background: var(--bg); }
 .gd-tabs .lt-tab { min-height: 48px; font-size: 16px; }
 /* Ширина вкладки — по подписи плюс равная доля остатка: зазоры между словами одинаковые («На сессии» не липнет к «Заданиям»). */
-.gd-tabs .lt-strip--fill > .lt-tab { flex: 1 1 auto; padding-inline: 6px; }
+.gd-tabs .lt-strip--fill { gap: 8px; }
+.gd-tabs .lt-strip--fill > .lt-tab { flex: 1 1 auto; padding-inline: 2px; }
 .gd-tab-dot { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
 .gd-panels { scroll-margin-top: 72px; }
 .gd-panel { display: flex; flex-direction: column; gap: 32px; }

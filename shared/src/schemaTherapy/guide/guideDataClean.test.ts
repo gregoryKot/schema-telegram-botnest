@@ -107,6 +107,24 @@ describe('данные справочника приведены к одному
     expect(leaked).toEqual([]);
   });
 
+  it('в тексте записи нет сырого id (латиницей через «_») — запись называют по имени', () => {
+    const raw = entries.flatMap((e) =>
+      bodyText({
+        ...e,
+        id: '',
+        modeIds: [],
+        schemaIds: [],
+        techniques: [],
+        noteIds: [],
+        needIds: [],
+        concernIds: [],
+      })
+        .filter((t) => /[а-яё]/i.test(t) && /\b[a-z]+_[a-z_]+\b/.test(t))
+        .map((t) => `${name(e)}: ${t.match(/\b[a-z]+_[a-z_]+\b/)![0]}`),
+    );
+    expect(raw).toEqual([]);
+  });
+
   it('книга каждой метки из текста записи есть в её `sources`', () => {
     const missing = entries.flatMap((e) => {
       const listed = new Set(citedSources(e.sources).map((s) => s.key));
