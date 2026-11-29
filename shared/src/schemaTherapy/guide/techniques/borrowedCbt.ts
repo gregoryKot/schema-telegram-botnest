@@ -1,6 +1,7 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { problemSolving } from './problemSolving';
 import { socraticBpd, socraticVoice } from './socraticBpd';
+import { exposureChildModeStevens } from './angerStevens';
 
 /** Из КПТ и поведенческой терапии: behavioral_activation, socratic_dialogue, exposure, problem_solving. */
 export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
@@ -62,11 +63,9 @@ export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
     group: 'behavioral',
     approach: 'Поведенческая терапия',
     name: 'Экспозиция',
-    summary:
-      'Клиент по шагам и по своей воле встречается с тем, чего избегает, и остаётся там достаточно долго, чтобы увидеть: то, чего он ждёт, не происходит или переносимо.',
+    summary: 'Клиент по шагам и по своей воле встречается с тем, чего избегает, и остаётся там достаточно долго, чтобы увидеть: то, чего он ждёт, не происходит или переносимо.',
     when: 'Избегание держит страх: клиент обходит места, людей, разговоры. Нужны рабочий альянс и согласие клиента на каждый шаг [Фоа и Козак, 1986; Краске и соавт., 2014].',
-    pairsWith:
-      'Сочетается с прорывом поведенческих паттернов и с работой над избегающим копингом: шаг навстречу страху клиент делает из Здорового Взрослого, а Уязвимый Ребёнок получает поддержку до и после.',
+    pairsWith: 'Сочетается с прорывом поведенческих паттернов и с работой над избегающим копингом: шаг навстречу страху клиент делает из Здорового Взрослого, а Уязвимый Ребёнок получает поддержку до и после.',
     steps: [
       'Объяснить, как избегание поддерживает страх, и получить согласие.',
       'Составить список того, чего клиент избегает, и расставить по трудности.',
@@ -80,10 +79,11 @@ export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
         'Чего именно вы ждёте, когда войдёте туда? Запишем — и после сверим.',
       ),
     ],
+    more: exposureChildModeStevens,
     cautions:
       'Экспозиция «через силу» повторяет детский опыт, где с чувствами клиента не считались: шаг выбирает клиент. При остром кризисе сначала стабилизация. Экспозиция к травматическим воспоминаниям требует отдельной подготовки терапевта.',
     sources:
-      'Foa E. B., Kozak M. J. Emotional processing of fear: Exposure to corrective information. Psychological Bulletin, 1986, 99(1), 20–35. Craske M. G., Treanor M., Conway C. C., Zbozinek T., Vervliet B. Maximizing exposure therapy: An inhibitory learning approach. Behaviour Research and Therapy, 2014, 58, 10–23.',
+      'Foa E. B., Kozak M. J. Emotional processing of fear: Exposure to corrective information. Psychological Bulletin, 1986, 99(1), 20–35. Craske M. G., Treanor M., Conway C. C., Zbozinek T., Vervliet B. Maximizing exposure therapy: An inhibitory learning approach. Behaviour Research and Therapy, 2014, 58, 10–23. [Стивенс-Рёдигер, гл. 10]',
   },
   problemSolving(tr),
 ];

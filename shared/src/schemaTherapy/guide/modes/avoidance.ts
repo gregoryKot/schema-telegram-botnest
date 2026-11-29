@@ -84,7 +84,7 @@ export const buildAvoidanceGuides: ModeGuideBuilder = (tr) => [
     behavioral:
       'Замечать момент, когда поднимается стена, и пробовать сказать о задетом чувстве прямо.',
     voice: cc.angryProtectorVoice(tr),
-    more: [...angryProtectorMore, ...cc.angryProtectorCambridgeCMore],
+    more: [...angryProtectorMore, ...cc.angryProtectorCambridgeCMore, ...stv.angryProtectorStevens],
     moreTechniques: ['flashcards'],
     techniques: [
       'empathic_confrontation',
@@ -114,6 +114,6 @@ export const buildAvoidanceGuides: ModeGuideBuilder = (tr) => [
     stuck:
       'Терапевт втягивается в перестрелку или отступает — стена выигрывает в обоих случаях. Спешка тоже не помогает: до уязвимости добираются медленно [Хис, гл. 12]. Чаще всего терапевт отступает и держится «безопасных» тем, и до уязвимости дело не доходит [Кембридж, табл. 3.3].',
     sources:
-      '[Кембридж, табл. 1.2, гл. 11, 14, 17, табл. 3.3], [Хис, гл. 12, 19], [Арнтц, 5.2, 5.3.1], [Арнтц ПРЛ, гл. 2, 9]',
+      '[Кембридж, табл. 1.2, гл. 11, 14, 17, табл. 3.3], [Хис, гл. 12, 19], [Арнтц, 5.2, 5.3.1], [Арнтц ПРЛ, гл. 2, 9], [Стивенс-Рёдигер, гл. 9]',
   },
 ];

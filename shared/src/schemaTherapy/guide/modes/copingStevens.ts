@@ -78,3 +78,4 @@ export const selfAggrandiserBetween: BetweenSessionsItem[] = [
 export const vulnerableChildStevens: string[] = [
   'Что мне нужно от партнёра [Стивенс-Рёдигер, гл. 11]. Заметив детский режим, спросить себя, что сейчас нужно, и придумать здоровую просьбу. Например: «Можем обняться на минутку?»',
 ];
+export * from './childStevens';
