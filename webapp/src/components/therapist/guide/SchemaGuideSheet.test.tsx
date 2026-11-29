@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Лист схемы (#995): герой — суть и знак домена, разделы справочника по порядку (вариант A),
-// пустые не рисуются, фраза репарентинга — «Как это звучит» репликой в кавычках, «Связано» —
+// пустые не рисуются, фраза репарентинга — «Что сказать клиенту» репликой в кавычках, «Связано» —
 // режимы (названиями из реестра, id без режима пропускается); по вкладкам: «Кратко», «На сессии», «Задания»,
 // «Теория» (копинг, общее для домена, «Где застревают», источники); техника ведёт в лист техники, «Дать заданием» отдаёт пункт. Содержание — фикстура, не тексты
 // shared/src/schemaTherapy/guide/.
@@ -43,9 +43,9 @@ describe('SchemaGuideSheet', () => {
     expect(dialog.querySelector('svg.pp-art--hero')).toBeTruthy();
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Кратко', 'На сессии', 'Задания', 'Теория']);
     expect(regions()).toEqual([
-      'Как это звучит', 'Потребность', 'Связано', 'Режимы',
-      'На сессии', 'В кабинете', 'Что делать', 'Между сессиями',
-      'Копинг', 'Общее для домена', 'Где застревают', 'Источники',
+      'Потребность', 'Связано', 'Режимы',
+      'Что сказать клиенту', 'На сессии', 'В кабинете', 'Что делать', 'Задания',
+      'Где застревают', 'Копинг', 'Общее для домена', 'Источники',
     ]);
     tab('Теория');
     expect(region('Общее для домена').getByText(FIXTURE_DOMAIN_NOTE)).toBeTruthy();
@@ -85,9 +85,10 @@ describe('SchemaGuideSheet', () => {
     expect(region('Режимы').getAllByRole('button')).toHaveLength(2);
   });
 
-  it('фраза репарентинга — «Как это звучит»: реплика, кавычки ставит лист; за ней реплики voice', () => {
+  it('фраза репарентинга — «Что сказать клиенту»: реплика, кавычки ставит лист; за ней реплики voice', () => {
     renderSheet({ ...FIXTURE_SCHEMA_VIEW, guide: { ...FIXTURE_SCHEMA_GUIDE, voice: ['Разберёмся вместе'] } });
-    const quotes = region('Как это звучит').getAllByText(/^«/);
+    tab('На сессии');
+    const quotes = region('Что сказать клиенту').getAllByText(/^«/);
     expect(quotes.map((q) => [q.tagName, q.textContent])).toEqual([
       ['BLOCKQUOTE', `«${FIXTURE_SCHEMA_GUIDE.reparenting}»`],
       ['BLOCKQUOTE', '«Разберёмся вместе»'],
@@ -112,7 +113,7 @@ describe('SchemaGuideSheet', () => {
       inSession: '',
     };
     renderSheet({ ...FIXTURE_SCHEMA_VIEW, guide, domainNote: '' });
-    expect(regions()).toEqual(['Потребность', 'На сессии', 'Между сессиями', 'Источники']);
+    expect(regions()).toEqual(['Потребность', 'На сессии', 'Задания', 'Источники']);
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Кратко', 'На сессии', 'Задания', 'Теория']);
     expect(screen.queryByRole('button', { name: 'Подробнее' })).toBeNull();
     expect(screen.queryByText('«»')).toBeNull();
@@ -137,14 +138,14 @@ describe('SchemaGuideSheet', () => {
     const onAssign = vi.fn();
     renderSheet(FIXTURE_SCHEMA_VIEW, onAssign);
     tab('Задания');
-    fireEvent.click(region('Между сессиями').getByRole('button', { name: 'Дать заданием: Карточка схемы' }));
+    fireEvent.click(region('Задания').getByRole('button', { name: 'Дать заданием: Карточка схемы' }));
     expect(onAssign).toHaveBeenCalledWith(FIXTURE_SCHEMA_GUIDE.betweenSessions[0]);
   });
 
   it('без onAssign (справочник без клиента) — пункты есть, кнопок задания нет', () => {
     renderSheet();
     tab('Задания');
-    expect(region('Между сессиями').getByText('Дневник разлук')).toBeTruthy();
+    expect(region('Задания').getByText('Дневник разлук')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Дать заданием/ })).toBeNull();
   });
 });

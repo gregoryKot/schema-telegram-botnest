@@ -35,8 +35,8 @@ describe('NeedGuideSheet', () => {
     expect(within(dialog).getByText(NEED.guide!.essence)).toBeTruthy();
     expect(dialog.querySelector('.gd-hero svg.pp-art--hero')).not.toBeNull();
     expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label')))
-      .toEqual(['Фрустрация в детстве', 'Схемы домена', 'Ограниченное родительство', 'Общее для домена']);
-    expect(within(screen.getByRole('region', { name: 'Схемы домена' })).getByText(NEED.guide!.schemas)).toBeTruthy();
+      .toEqual(['Фрустрация в детстве', 'Ограниченное родительство', 'Связано', 'Схемы', 'Общее для домена']);
+    expect(within(screen.getByRole('region', { name: 'Схемы' })).getByText(NEED.guide!.schemas)).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Общее для домена' })).getByText(NEED.domain.note)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Источники · \d+ книг/ }));
     expect(screen.getAllByText(/Янг/).length).toBeGreaterThan(0);
@@ -45,13 +45,13 @@ describe('NeedGuideSheet', () => {
 
   it('тексты не доехали — на листе остаются домен и его схемы', () => {
     renderSheet({ ...NEED, guide: undefined, domain: { ...NEED.domain, note: '' } });
-    expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Схемы домена']);
+    expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Связано', 'Схемы']);
     expect(screen.getByText(NEED.domain.name)).toBeTruthy();
   });
 
   it('схемы домена — чипы; тап открывает лист схемы', () => {
     const { onOpenSchema, onClose } = renderSheet();
-    const rows = within(screen.getByRole('region', { name: 'Схемы домена' })).getAllByRole('button');
+    const rows = within(screen.getByRole('region', { name: 'Схемы' })).getAllByRole('button');
     expect(rows.map((r) => r.textContent)).toEqual(['Покинутость / Нестабильность', 'Недоверие / Ожидание жестокого обращения']);
     fireEvent.click(rows[1]);
     expect(onOpenSchema).toHaveBeenCalledWith('mistrust');

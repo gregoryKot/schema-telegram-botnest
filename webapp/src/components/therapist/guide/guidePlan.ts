@@ -20,7 +20,7 @@ export interface PlanSeed {
 /** Заготовка пункта: то же и адрес раздела, из которого он взят. */
 export type PlanDraft = PlanSeed & { sourceAddress: string };
 
-/** Направление «Как работать» листа режима — по предложениям. */
+/** Направление «Что делать» листа режима — по предложениям. */
 export const channelSeed = (key: GuideChannel, text: string): PlanSeed => ({ rubric: key, field: key, label: PLAN_RUBRIC_LABEL[key], parts: splitSentences(text) });
 
 /** «На сессии»: техники раздела, каждая — своей частью. */

@@ -19,7 +19,7 @@ interface Props {
 export function HomeSquare({ entity, title, text, meta, onClick }: Props) {
   const { hue, sign } = ENTITY_LOOK[entity];
   return (
-    <button type="button" className="ct-tile pp-paper pp-square" style={hueStyle(hue)} onClick={onClick}>
+    <button type="button" className="ct-tile pp-paper pp-square" style={hueStyle(hue)} onClick={onClick} data-tour={entity}>
       <span className="pp-title">{title}</span>
       <span className="pp-text">{glue(text)}</span>
       <SignArt sign={sign} size="square" />

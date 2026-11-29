@@ -21,7 +21,7 @@ export const buildPracticeYoungStart: PracticeNotesBuilder = (tr) => [
     ],
     more: suitabilityMoreAll,
     sources:
-      '[Янг, гл. 2], [Фаррелл, гл. 3.1], [Хис, гл. 1], [Луз, гл. 8], [Рафаэли, гл. 16, 19]',
+      '[Янг, гл. 2], [Фаррелл, гл. 3.1], [Хис, гл. 1], [Луз, гл. 8], [Рафаэли, гл. 16, 19], [ван Фресвайк, гл. 5]',
   },
   {
     id: 'imagery_avoidance',

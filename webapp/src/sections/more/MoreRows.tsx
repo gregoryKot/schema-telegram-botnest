@@ -17,11 +17,11 @@ function RowBody({ row }: { row: Row }) {
   );
 }
 
-/** Строки «Ещё» группами с короткими заголовками (moreGroups.ts). */
+/** Строки «Ещё» группами с короткими заголовками (moreGroups.ts); служебная группа — MoreServiceLine. */
 export function MoreRows({ rows }: { rows: Row[] }) {
   return (
     <>
-      {groupMoreRows(rows).map(g => (
+      {groupMoreRows(rows).filter(g => !g.compact).map(g => (
         <section key={g.id} className={g.phoneOnly ? 'cm-group cm-phone-only' : 'cm-group'} aria-labelledby={`cm-group-${g.id}`}>
           <h2 className="ds-eyebrow cm-group-head" id={`cm-group-${g.id}`}>{g.title}</h2>
           <RowList rows={g.rows} />

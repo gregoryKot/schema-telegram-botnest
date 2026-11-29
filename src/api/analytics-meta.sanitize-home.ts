@@ -5,6 +5,8 @@ import {
   NEXT_STEP_TO,
 } from '../analytics/home-events.constants';
 import { THERAPY_NUDGE_EVENT } from '../analytics/therapy-nudge.constants';
+import { FIRST_TOUR_EVENT } from '../analytics/first-tour.constants';
+import { sanitizeFirstTourMeta } from './analytics-meta.sanitize-first-tour';
 import { sanitizeTherapyNudgeMeta } from './analytics-meta.sanitize-therapy-nudge';
 
 const TILE_SET = new Set<string>(HOME_TILES);
@@ -51,6 +53,7 @@ export function sanitizeHomeMeta(
   if (name === 'diary_quick_save') return sanitizeDiaryQuickMeta(meta);
   if (name === 'done_next_step') return sanitizeDoneNextStepMeta(meta);
   if (name === THERAPY_NUDGE_EVENT) return sanitizeTherapyNudgeMeta(meta);
+  if (name === FIRST_TOUR_EVENT) return sanitizeFirstTourMeta(meta);
   // tracker_skip без полей: что бы ни прислали, в базу уходит пустой объект.
   if (name === 'tracker_skip') return {};
   return undefined;

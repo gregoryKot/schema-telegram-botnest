@@ -88,8 +88,8 @@ export const TECHNIQUE_CATALOG: readonly CatalogTopic[] = [
     title: 'Стулья для горя и прощания',
     status: 'planned',
     source: 'Келлогг',
-    chapters: [],
-    note: 'карты книги нет; образ прощания с умершим — Рёдигер, гл. 9 (техника farewell_imagery)',
+    chapters: ['гл. 2', 'гл. 9'],
+    note: 'пачка 1 карты Келлогг; образ прощания с умершим — Рёдигер, гл. 9 (техника farewell_imagery)',
   },
   ...VF_TECHNIQUES,
 ];

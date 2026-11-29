@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Обратная сторона связей на листах справочника: схемы в «Связано» у режима (тап — лист схемы) и
-// «Где применяется» у техники (чипы режимов и схем, запросы строкой); без связей раздела нет. Содержание — фикстура.
+// «Связано» у техники (чипы режимов и схем, запросы строкой); без связей раздела нет. Содержание — фикстура.
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -37,7 +37,7 @@ describe('ModeGuideSheet: схемы в «Связано»', () => {
   });
 });
 
-describe('TechniqueSheet: «Где применяется»', () => {
+describe('TechniqueSheet: «Связано»', () => {
   const technique = FIXTURE_TECHNIQUES[0];
 
   it('режимы и схемы — чипы, тап открывает их лист; запросы — строкой', () => {
@@ -47,7 +47,7 @@ describe('TechniqueSheet: «Где применяется»', () => {
       { kind: 'schema', lead: 'Схемы', items: SCHEMAS },
       { kind: 'concern', lead: 'Запросы', items: [{ id: 'a', name: 'Тревога' }, { id: 'b', name: 'Выгорание' }] },
     ]} />);
-    const used = within(screen.getByRole('region', { name: 'Где применяется' }));
+    const used = within(screen.getByRole('region', { name: 'Связано' }));
     fireEvent.click(used.getByRole('button', { name: 'Уязвимый Ребёнок' }));
     fireEvent.click(used.getByRole('button', { name: 'Покинутость' }));
     expect(onOpenMode).toHaveBeenCalledWith('vulnerable_child');
@@ -57,6 +57,6 @@ describe('TechniqueSheet: «Где применяется»', () => {
 
   it('техника нигде не зовётся — раздела нет', () => {
     show(<TechniqueSheet technique={{ ...technique, cautions: 'Не в остром кризисе' }} onClose={() => {}} />);
-    expect(screen.queryByRole('region', { name: 'Где применяется' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Связано' })).toBeNull();
   });
 });

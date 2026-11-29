@@ -62,9 +62,26 @@ describe('MoreSection', () => {
   it('заголовок и все строки списка', () => {
     setup();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Всё остальное');
-    for (const t of ['Зачем это всё', 'Задания', 'Мои паттерны', 'Карта себя', 'Практики', 'Мой путь', 'Поговорить с кем-то', 'Тест на схемы', 'Настройки', 'Профиль', 'Мне очень плохо']) {
+    for (const t of ['Мои паттерны', 'Мой путь', 'Практики', 'Поговорить с кем-то', 'Мне очень плохо', 'Профиль', 'Настройки', 'Зачем это всё']) {
       expect(row(t)).toBeTruthy();
     }
+  });
+
+  // К10: тест на схемы — внутри «Моих паттернов», «Карта себя» — в шапке «Сегодня» и в «Моих паттернах»,
+  // свои цели без терапевта — в «Практиках»; в «Ещё» их строк нет, подписи говорят, где они.
+  it('без дублей: ни теста, ни карты, ни заданий без терапевта; подписи ведут к ним', () => {
+    setup();
+    for (const t of ['Тест на схемы', 'Карта себя', 'Задания']) expect(screen.queryByRole('button', { name: new RegExp(`^${t}`) })).toBeNull();
+    expect(row('Мои паттерны').textContent).toContain('тест на схемы');
+    expect(row('Практики').textContent).toContain('свои цели');
+    expect(screen.getAllByRole('region').map(r => r.getAttribute('aria-labelledby'))).toEqual(['cm-group-grow', 'cm-group-do', 'cm-group-therapist']);
+  });
+
+  it('служебное — одной строкой после кризисного входа: профиль, настройки, «Зачем это всё»', () => {
+    setup();
+    const line = screen.getByRole('navigation', { name: 'Настройки и помощь' });
+    expect(within(line).getAllByRole('button').map(b => b.textContent)).toEqual(['Профиль', 'Настройки', 'Зачем это всё']);
+    expect(row('Мне очень плохо').compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('переходы: паттерны, практики, профиль (в нём же терапевт) — в свои разделы', () => {
@@ -87,10 +104,8 @@ describe('MoreSection', () => {
     expect(h.onNavigate).not.toHaveBeenCalled();
   });
 
-  it('тест на схемы запускается сразу, настройки открываются', () => {
+  it('настройки открываются', () => {
     const h = setup();
-    fireEvent.click(row('Тест на схемы'));
-    expect(h.onOpenSchema).toHaveBeenCalledWith({ startTest: true });
     fireEvent.click(row('Настройки'));
     expect(h.onOpenAdvanced).toHaveBeenCalledTimes(1);
   });
@@ -108,29 +123,9 @@ describe('MoreSection', () => {
     expect(screen.queryByTestId('journey')).toBeNull();
   });
 
-  // docs/open/frontend-ux.md: «Карту себя» было видно только с экрана «Записано» после
-  // разбора — постоянного входа не было. Строка стоит рядом с «Мои паттерны» и говорит,
-  // откуда карта и что на ней (правило онбординга).
-  it('«Карта себя» открывает группу «Что складывается», объясняет себя и открывает карту, а не новый разбор', () => {
-    const h = setup();
-    const group = screen.getByRole('region', { name: 'Что складывается' });
-    expect(within(group).getAllByRole('button')[0].textContent).toMatch(/^Карта себя/);
-    expect(row('Карта себя').textContent).toContain('Из разборов: какие части включаются в трудные моменты');
-    expect(screen.queryByTestId('case-flow')).toBeNull();
-    fireEvent.click(row('Карта себя'));
-    expect(screen.getByTestId('case-flow').getAttribute('data-start')).toBe('map');
-    fireEvent.click(screen.getByText('трекер с карты'));
-    expect(h.onOpenTracker).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByText('режимы с карты'));
-    expect(h.onOpenSchema).toHaveBeenCalledWith({ tab: 'modes' });
-    fireEvent.click(screen.getByText('закрыть карту'));
-    expect(screen.queryByTestId('case-flow')).toBeNull();
-  });
-
-  it('строки «Терапевт» нет: он внутри «Профиля», подпись об этом говорит', () => {
+  it('строки «Терапевт» нет: без своего терапевта в группе только «Поговорить с кем-то»', () => {
     setup();
     expect(screen.queryByRole('button', { name: /^Терапевт/ })).toBeNull();
-    expect(row('Профиль').textContent).toContain('Портрет, терапевт, ближайшая встреча');
   });
 
   it('кабинет терапевта: у клиента строки нет, у терапевта есть и ведёт в кабинет', () => {
@@ -197,8 +192,18 @@ describe('MoreSection', () => {
     await Promise.resolve();
     expect(screen.queryByText('Поговорить с кем-то')).toBeNull();
     expect(screen.queryByText(/Разобраться глубже/)).toBeNull();
-    expect(screen.queryByText(/не замена терапии/)).toBeNull();
     expect(trackNudge).not.toHaveBeenCalled();
+  });
+
+  it('свой терапевт: карточки «Терапия» нет, задания — строкой в «Делать»', async () => {
+    localStorage.setItem('therapy_contact_url', 'tg://user?id=42');
+    localStorage.setItem('therapy_contact_name', 'терапевту');
+    setup();
+    await waitFor(() => expect(mockApi.getModeDiary).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(screen.queryByText(/Разобраться глубже/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Скрыть' })).toBeNull();
+    expect(within(screen.getByRole('region', { name: 'Делать' })).getByRole('button', { name: /^Задания/ }).textContent).toContain('От терапевта');
   });
 
   // Владелец 2026-11-08: карточка вверху «Ещё» скрывается, вход остаётся строкой списка.
@@ -215,7 +220,7 @@ describe('MoreSection', () => {
   it('телефонный класс (cm-phone-only) только у «Мои паттерны», «Практики», «Профиль»', () => {
     setup();
     const phone = ['Мои паттерны', 'Практики', 'Профиль'];
-    for (const t of ['Зачем это всё', 'Задания', 'Мои паттерны', 'Практики', 'Мой путь', 'Поговорить с кем-то', 'Тест на схемы', 'Настройки', 'Профиль']) {
+    for (const t of ['Зачем это всё', 'Мои паттерны', 'Практики', 'Мой путь', 'Поговорить с кем-то', 'Настройки', 'Профиль']) {
       expect([t, row(t).className.includes('cm-phone-only')]).toEqual([t, phone.includes(t)]);
     }
   });
@@ -227,7 +232,10 @@ describe('MoreSection — то, что переехало с главной', ()
     ratings: { attachment: 3, autonomy: 3, expression: 3, play: 3, limits: 3 },
   }));
 
+  const connect = () => { localStorage.setItem('therapy_contact_url', 'tg://user?id=42'); localStorage.setItem('therapy_contact_name', 'терапевту'); };
+
   it('строка «Задания» открывает узел заданий, его закрытие возвращает список', async () => {
+    connect();
     setup();
     fireEvent.click(row('Задания'));
     expect(await screen.findByTestId('tasks-hub')).toBeTruthy();
@@ -246,10 +254,18 @@ describe('MoreSection — то, что переехало с главной', ()
       { ...t, id: 4, assignedBy: null, done: null },
     ]);
     setup();
-    expect(await within(row('Задания')).findByLabelText('новых: 2')).toBeTruthy();
+    expect(await within(await screen.findByRole('button', { name: /^Задания/ })).findByLabelText('новых: 2')).toBeTruthy();
+  });
+
+  it('без терапевта новые задания всё равно видны строкой «Задания»', async () => {
+    const t = { userId: 1, type: 'custom', text: 'x', targetDays: null, needId: null, dueDate: null, completedAt: null, createdAt: '2026-11-05T10:00:00.000Z' };
+    mockApi.getTasks.mockResolvedValueOnce([{ ...t, id: 1, assignedBy: 9, done: null }]);
+    setup();
+    expect(await within(await screen.findByRole('button', { name: /^Задания/ })).findByLabelText('новых: 1')).toBeTruthy();
   });
 
   it('нет новых — счётчика нет', async () => {
+    connect();
     setup();
     await waitFor(() => expect(mockApi.getTasks).toHaveBeenCalled());
     expect(within(row('Задания')).queryByLabelText(/новых/)).toBeNull();
@@ -269,12 +285,12 @@ describe('MoreSection — то, что переехало с главной', ()
     expect(screen.queryByText('Не сейчас')).toBeNull();
   });
 
-  it('сигнал по трём низким дням: карточка стоит над списком, «Не сейчас» прячет', async () => {
+  it('сигнал по трём низким дням: карточка стоит под списком, «Не сейчас» прячет', async () => {
     mockApi.history.mockResolvedValue(lowDays);
     setup();
     const eyebrow = await screen.findByText('Три последних заполненных дня: индекс не выше 4');
     const list = document.querySelector('.ds-rows')!;
-    expect(eyebrow.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(eyebrow.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Не сейчас' }));
     expect(screen.queryByText('Три последних заполненных дня: индекс не выше 4')).toBeNull();
   });

@@ -54,6 +54,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'screen_block_toggle',
       'screen_block_move',
       'home_tile',
+      'first_tour',
     ],
   },
   {

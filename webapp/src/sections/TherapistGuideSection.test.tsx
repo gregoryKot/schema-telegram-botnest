@@ -210,11 +210,11 @@ describe('TherapistGuideSection', () => {
     expect(within(phase()).getByText('Собрать историю')).toBeTruthy();
     expect(tracked()).toEqual([CABINET_GUIDE_OPEN_EVENT, CABINET_GUIDE_SHEET_EVENTS.phase]);
     // режим без листа в справочнике в переходы не попадает
-    const modes = within(phase()).getByRole('region', { name: 'Режимы в фокусе' });
+    const modes = within(phase()).getByRole('region', { name: 'Режимы' });
     expect([...modes.querySelectorAll('.ds-list-row .ds-list-title')].map((b) => b.textContent)).toEqual(['Уязвимый Ребёнок']);
     const steps: [string, string, string, string][] = [
-      ['Режимы в фокусе', 'Уязвимый Ребёнок', 'Уязвимый Ребёнок', CABINET_GUIDE_SHEET_EVENTS.mode],
-      ['Типичные техники', 'Рескриптинг образов', 'Рескриптинг образов', CABINET_GUIDE_SHEET_EVENTS.technique],
+      ['Режимы', 'Уязвимый Ребёнок', 'Уязвимый Ребёнок', CABINET_GUIDE_SHEET_EVENTS.mode],
+      ['Техники', 'Рескриптинг образов', 'Рескриптинг образов', CABINET_GUIDE_SHEET_EVENTS.technique],
       ['Для терапевта', NOTE.title, NOTE.title, CABINET_GUIDE_SHEET_EVENTS.note],
     ];
     for (const [region, link, dialog, event] of steps) {

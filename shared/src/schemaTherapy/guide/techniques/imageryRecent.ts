@@ -71,6 +71,6 @@ export const buildImageryRecentTechniques: TechniqueGuideBuilder = (tr) => [
     evidence:
       'Ментальный контраст и реализацию намерений проверяли в исследованиях целей и саморегуляции вне схема-терапии (Oettingen, Reininger, 2016; Gollwitzer, 1999); в схема-терапии как отдельный приём не изучались.',
     sources:
-      '[Хис, гл. 8]. Oettingen G., Reininger K. M. The power of prospection: mental contrasting and behavior change. Social and Personality Psychology Compass, 2016, 10(11), 591–604. Gollwitzer P. M. Implementation intentions: strong effects of simple plans. American Psychologist, 1999, 54(7), 493–503.',
+      '[Хис, гл. 8], Oettingen G., Reininger K. M. The power of prospection: mental contrasting and behavior change. Social and Personality Psychology Compass, 2016, 10(11), 591–604. Gollwitzer P. M. Implementation intentions: strong effects of simple plans. American Psychologist, 1999, 54(7), 493–503',
   },
 ];

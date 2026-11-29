@@ -13,7 +13,7 @@ export const buildEvidenceWorkTechniques: TechniqueGuideBuilder = (tr) => [
     name: 'Журнал позитивных данных и шкала-континуум',
     summary:
       'Клиент каждый день записывает факты, которые не сходятся со схемой, а крайнюю оценку себя переносит на шкалу от 0 до 100 рядом с другими людьми.',
-    when: 'Середина терапии: схема уже названа, а клиент «головой понимает, но не верит». Схема отсеивает всё, что с ней не сходится, — журнал собирает именно это [Падески, 1994; Арнц и ван Гендерен, гл. 6]. Шкала особенно нужна против Карающего Критика с его глобальным вердиктом «я плохая мать», «со мной нельзя иметь дело» [Кембридж, гл. 7].',
+    when: 'Середина терапии: схема уже названа, а клиент «головой понимает, но не верит». Схема отсеивает всё, что с ней не сходится, — журнал собирает именно это [Падески, 1994; Арнтц ПРЛ, гл. 6]. Шкала особенно нужна против Карающего Критика с его глобальным вердиктом «я плохая мать», «со мной нельзя иметь дело» [Кембридж, гл. 7].',
     steps: positiveDataLogSteps,
     more: [...positiveDataLogRafaeli, ...positiveLogStevens9],
     voice: [
@@ -29,7 +29,7 @@ export const buildEvidenceWorkTechniques: TechniqueGuideBuilder = (tr) => [
     cautions:
       'Журнал не требует «думать позитивно»: в него идут факты, а не похвала себе. Пустая страница — материал для сессии: чаще всего факты были, но схема их не пропустила. Схема не пропускает и мелочи — вкусный ужин, тренировку, отправленное резюме — и поступки, где клиент повёл себя смело, а исход не задался по чужой вине или случайно: их тоже записывают, сказать непривычное — уже шаг. Журнал просят показать на каждой сессии, иначе интерес к нему гаснет [Арнтц ПРЛ, гл. 6].',
     sources:
-      'Padesky C. A. Schema change processes in cognitive therapy. Clinical Psychology & Psychotherapy, 1994, 1(5), 267–278. Arntz A., van Genderen H. Schema Therapy for Borderline Personality Disorder. Wiley-Blackwell, 2009, гл. 6 «Cognitive Techniques»: «Positive Logbook», «Evaluation on a Visual Analogue Scale»; [Кембридж, гл. 7]; [Арнтц ПРЛ, гл. 6]; [Рафаэли, гл. 21]; [Стивенс-Рёдигер, гл. 11].',
+      'Padesky C. A. Schema change processes in cognitive therapy. Clinical Psychology & Psychotherapy, 1994, 1(5), 267–278. Arntz A., van Genderen H. Schema Therapy for Borderline Personality Disorder. Wiley-Blackwell, 2009, гл. 6 «Cognitive Techniques»: «Positive Logbook», «Evaluation on a Visual Analogue Scale», [Кембридж, гл. 7], [Арнтц ПРЛ, гл. 6], [Рафаэли, гл. 21], [Стивенс-Рёдигер, гл. 11]',
   },
   {
     id: 'behavioral_experiment',
@@ -37,7 +37,7 @@ export const buildEvidenceWorkTechniques: TechniqueGuideBuilder = (tr) => [
     name: 'Поведенческий эксперимент',
     summary:
       'Клиент проверяет предсказание схемы делом: заранее записывает, чего ждёт, делает шаг и сравнивает ожидание с тем, что вышло.',
-    when: 'Убеждение уже разобрано словами, а чувство не сдвинулось. Подходит для предсказаний, которые можно проверить за неделю: «откажу — со мной перестанут общаться», «попрошу — высмеют» [Беннетт-Леви и соавт., 2004; Арнц и ван Гендерен, гл. 7].',
+    when: 'Убеждение уже разобрано словами, а чувство не сдвинулось. Подходит для предсказаний, которые можно проверить за неделю: «откажу — со мной перестанут общаться», «попрошу — высмеют» [Беннетт-Леви и соавт., 2004; Арнтц ПРЛ, гл. 7].',
     steps: [
       'Записать предсказание точно: что произойдёт, когда и как это будет видно. Оценить уверенность в процентах.',
       'Придумать проверку вместе. Шаг небольшой, и исход заранее неизвестен — иначе это не эксперимент.',
@@ -55,6 +55,6 @@ export const buildEvidenceWorkTechniques: TechniqueGuideBuilder = (tr) => [
       'Эксперимент — проверка, а не испытание на смелость: слишком большой шаг заканчивается избеганием и новым доводом для схемы. Предсказание сбылось — это тоже данные: смотрим, что именно произошло и как клиент с этим справился. Где спотыкаются [Арнтц ПРЛ, прил. Д]: важную часть нового поведения не выполнили; исход ничего не говорит о проверяемой мысли; мысль записана не так, как думает клиент; клиент отвергает результат — тогда ищут, почему, и просят придумать проверку, которая убедит его самого; терапевту слишком важно, чем всё кончится.',
     more: [...behavioralExperimentMore, ...experimentStevens9],
     sources:
-      'Bennett-Levy J., Butler G., Fennell M., Hackmann A., Mueller M., Westbrook D. (eds.). Oxford Guide to Behavioural Experiments in Cognitive Therapy. Oxford University Press, 2004. Arntz A., van Genderen H. Schema Therapy for Borderline Personality Disorder. Wiley-Blackwell, 2009, гл. 7, раздел «Experiments»; [Арнтц ПРЛ, гл. 4, 7, прил. Д]; [Фаррелл, 5.2.1]., [Симеоне-ДиФранческо, гл. 9], [Стивенс-Рёдигер, гл. 11]',
+      'Bennett-Levy J., Butler G., Fennell M., Hackmann A., Mueller M., Westbrook D. (eds.). Oxford Guide to Behavioural Experiments in Cognitive Therapy. Oxford University Press, 2004. Arntz A., van Genderen H. Schema Therapy for Borderline Personality Disorder. Wiley-Blackwell, 2009, гл. 7, раздел «Experiments», [Арнтц ПРЛ, гл. 4, 7, прил. Д], [Фаррелл, 5.2.1], [Симеоне-ДиФранческо, гл. 9], [Стивенс-Рёдигер, гл. 11], [Рёдигер, гл. 11]',
   },
 ];

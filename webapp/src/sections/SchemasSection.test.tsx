@@ -238,7 +238,7 @@ describe('SchemasSection — карта режимов от терапевта',
     // Экран должен дорисоваться: проверка отсутствия блока по недогруженному
     // DOM зеленела бы всегда, даже если блок появляется.
     await screen.findByText('Пройди тест на схемы или добавь вручную');
-    expect(screen.queryByText('Карта режимов с терапевтом')).toBeNull();
+    expect(screen.queryByText('Графические карты')).toBeNull();
   });
 
   it('с реальными картами показывает их число и открывается по клику', async () => {
@@ -246,9 +246,9 @@ describe('SchemasSection — карта режимов от терапевта',
     renderSection();
 
     await screen.findByText('2 карты · как режимы развиваются на триггер');
-    fireEvent.click(screen.getByText('Карта режимов с терапевтом'));
+    fireEvent.click(screen.getByText('Графические карты'));
     // ModeMapViewer лениво грузится внутри листа — лист открылся (заголовок листа).
-    await waitFor(() => expect(screen.getAllByText('Карта режимов с терапевтом').length).toBeGreaterThanOrEqual(1));
+    await waitFor(() => expect(screen.getAllByText('Графические карты').length).toBeGreaterThanOrEqual(1));
   });
 
   // РЕГРЕССИЯ (check-silent-catch): .catch(() => {}) глотал отказ molча —
@@ -260,7 +260,7 @@ describe('SchemasSection — карта режимов от терапевта',
     expect(mockReport).toHaveBeenCalledWith(
       expect.objectContaining({ section: 'schemas', message: expect.stringContaining('mode-map') }),
     );
-    expect(screen.queryByText('Карта режимов с терапевтом')).toBeNull();
+    expect(screen.queryByText('Графические карты')).toBeNull();
   });
 });
 

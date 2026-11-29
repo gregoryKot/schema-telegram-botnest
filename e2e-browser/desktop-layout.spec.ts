@@ -21,6 +21,8 @@ type Spec = {
   path: string;
   ready: (p: Page) => ReturnType<Page['getByRole']>;
   centered?: string;
+  /** Действие после перехода: лист открывается касанием, а не сам. */
+  open?: (p: Page) => Promise<void>;
   therapist?: true; // кабинет: сессия терапевта с офлайн-клиентом (support/therapistCabinet.ts)
 };
 const PAGES: Spec[] = [
@@ -42,9 +44,10 @@ const PAGES: Spec[] = [
     ready: (p) => p.getByRole('heading', { name: 'Вход и защита' }),
   },
   {
-    // Новичку без истории лист «Зачем это всё» открывается сам.
+    // Лист «Зачем это всё» сам не открывается (новичку — подсказка первого входа); вход — строка на «Ещё».
     name: 'Зачем это всё',
-    path: '/today',
+    path: '/more',
+    open: (p) => p.getByRole('button', { name: /^Зачем это всё/ }).click(),
     ready: (p) => p.getByRole('heading', { name: /Три вещи/ }),
     centered: '.cw-inner',
   },
@@ -73,6 +76,7 @@ for (const s of PAGES) {
     if (s.therapist) await asTherapist(page, api);
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(s.path);
+    await s.open?.(page);
     await expect(s.ready(page)).toBeVisible();
     await page.screenshot({
       path: testInfo.outputPath('desktop-1280.png'),

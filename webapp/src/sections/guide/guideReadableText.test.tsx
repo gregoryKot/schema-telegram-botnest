@@ -30,7 +30,8 @@ describe('справочник: текст для чтения не полотн
     const intro = container.querySelector('.gst-intro')!;
     expect(intro.querySelectorAll('.gst-style')).toHaveLength(3);
     expect(intro.querySelectorAll('.gst-levels li')).toHaveLength(4);
-    expect(intro.querySelectorAll('.gd-cite').length).toBeGreaterThan(0);
+    expect(intro.querySelectorAll('.gd-cite')).toHaveLength(0); // метки книг скрыты, пока не включены в «Источниках»
+    expect(intro.textContent).not.toMatch(/\[[А-Я][^\]]*\]/);
     expect(wallProblems(intro)).toEqual([]);
   });
 

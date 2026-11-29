@@ -1,5 +1,6 @@
 import type { SheetLook } from '../../../../../shared/src/theme/entityLook';
 import { SignArt } from '../../art/SignArt';
+import { Cited } from './GuideText';
 
 /** Строка-переход на другой лист справочника: название и строка под ним. */
 export interface GuideLink { id: string; name: string; sub?: string }
@@ -21,7 +22,7 @@ export function GuideLinkRows({ items, onOpen, look }: { items: GuideLink[]; onO
             {sign && <span className="pp-row-art"><SignArt sign={sign} size="row" /></span>}
             <span className="ds-list-body">
               <span className="ds-list-title">{item.name}</span>
-              {item.sub?.trim() && <span className="ds-list-sub">{item.sub}</span>}
+              {item.sub?.trim() && <span className="ds-list-sub"><Cited text={item.sub} /></span>}
             </span>
             <span className="ds-chev" aria-hidden="true" />
           </button>
