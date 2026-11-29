@@ -10,13 +10,13 @@ import { sessionSeed, type PlanSeed } from './guidePlan';
 import { PlanButton } from './PlanButton';
 import { TechniqueDoneNote } from './TechniqueMarkRow';
 
-/** «На сессии» (у фазы — свой заголовок): знак техники, техника — кнопка с описанием, «делали …» и «журнал →». */
-export function GuideTechniques({ techniques, address, onOpen, onPlan, notes, onOpenJournal, title = PLAN_RUBRIC_LABEL.session }: TechniqueListProps & {
-  onPlan?: (seed: PlanSeed) => void; title?: string;
+/** «На сессии»: знак техники, техника — кнопка с описанием, «делали …» и «журнал →». */
+export function GuideTechniques({ techniques, address, onOpen, onPlan, notes, onOpenJournal }: TechniqueListProps & {
+  onPlan?: (seed: PlanSeed) => void;
 }) {
   if (techniques.length === 0) return null;
   return (
-    <GuideSection title={title} address={address} action={onPlan && <PlanButton label={PLAN_RUBRIC_LABEL.session} onClick={() => onPlan(sessionSeed(techniques))} />}>
+    <GuideSection title={PLAN_RUBRIC_LABEL.session} address={address} action={onPlan && <PlanButton label={PLAN_RUBRIC_LABEL.session} onClick={() => onPlan(sessionSeed(techniques))} />}>
       <TechniqueList techniques={techniques} onOpen={onOpen} notes={notes} onOpenJournal={onOpenJournal} />
     </GuideSection>
   );
