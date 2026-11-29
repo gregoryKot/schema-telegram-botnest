@@ -19,7 +19,7 @@ import { buildPracticeMethodFarrellShaw } from './practiceMethodFarrellShaw';
 import { buildPracticeMindfulness } from './practiceMindfulness';
 import { buildPracticeMbstWithAdhd as buildPracticeMbst } from './practiceNeuroAdhd';
 import { buildPracticeMbstGroup } from './practiceMbstGroup';
-import { buildPracticeCouples } from './practiceCouples';
+import { buildPracticeCouplesWithEmotionalLearning as buildPracticeCouples } from './practiceEmotionalLearning';
 import { buildPracticeInfantModes } from './practiceInfantModes';
 import { buildPracticeKahya } from './practiceKahya';
 

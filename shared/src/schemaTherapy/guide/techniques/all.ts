@@ -56,8 +56,7 @@ import { buildSchemaAwarenessTechniques } from './schemaAwareness';
 import { buildHealthyModesMindfulnessTechniques } from './healthyModesMindfulness';
 import { buildMindfulTalkTechniques } from './mindfulTalk';
 import { buildEmotionalResonanceSphereTechniques } from './emotionalResonanceSphereRoedigerChairs';
-
-/** Вся библиотека техник в порядке показа. */
+import { buildEmotionalLearningInquiryTechniques } from './emotionalLearningInquiry';
 export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildImageryRescriptingTechniques,
   buildImageryTechniques,
@@ -117,4 +116,5 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildBorrowedDbtTechniques,
   buildBorrowedThirdWaveTechniques,
   buildBorrowedTraumaTechniques,
+  buildEmotionalLearningInquiryTechniques,
 ];
