@@ -26,7 +26,8 @@ export const buildPracticeArntz: PracticeNotesBuilder = (tr) => [
       ),
     ],
     more: homeworkNotDoneMoreAll,
-    sources: '[Арнтц ПРЛ, гл. 6, 8], [Фаррелл, 4.1], [Хис, гл. 19]',
+    sources:
+      '[Арнтц ПРЛ, гл. 6, 8], [Фаррелл, 4.1], [Хис, гл. 19], [Симеоне-ДиФранческо, гл. 7], [Рёдигер, гл. 11]',
   },
   {
     id: 'crisis_call',
@@ -52,7 +53,7 @@ export const buildPracticeArntz: PracticeNotesBuilder = (tr) => [
       ...crisisCallBpd,
       crisisCallMbst,
     ],
-    sources: '[Арнтц ПРЛ, гл. 3, 8]',
+    sources: '[Арнтц ПРЛ, гл. 3, 8], [ван Фресвайк, гл. 7]',
   },
   {
     id: 'mode_flipping',

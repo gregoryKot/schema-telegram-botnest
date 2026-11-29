@@ -1,0 +1,105 @@
+// Сверка данных справочника (#1843): `goal` без точки, `sources` через «,», одно имя на книгу,
+// книга каждой метки из текста записи есть в её `sources`.
+import { describe, it, expect } from 'vitest';
+import {
+  buildConcernGuides,
+  buildModeGuides,
+  buildPhaseGuides,
+  buildSchemaDomainGuides,
+  buildTechniqueGuides,
+  needGuides,
+  practiceNotes,
+} from './index';
+import { citationLabels, citedSources, GUIDE_SOURCES } from './sources';
+import type { Tr } from './types';
+
+const ty: Tr = (t) => t;
+type Obj = Record<string, unknown>;
+type Entry = Obj & { sources: string };
+
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null;
+/** Запись справочника — объект со строкой `sources`. */
+const isEntry = (v: unknown): v is Entry =>
+  isObj(v) && !Array.isArray(v) && typeof v.sources === 'string';
+
+const all: unknown = [
+  buildModeGuides(ty),
+  buildSchemaDomainGuides(ty),
+  buildTechniqueGuides(ty),
+  practiceNotes(ty),
+  buildConcernGuides(ty),
+  buildPhaseGuides(ty),
+  needGuides(),
+];
+
+function collect<T>(v: unknown, pick: (o: Obj) => T[]): T[] {
+  if (!isObj(v)) return [];
+  return [...pick(v), ...Object.values(v).flatMap((x) => collect(x, pick))];
+}
+const entries = collect(all, (o) => (isEntry(o) ? [o] : []));
+const goals = collect(all, (o) => (typeof o.goal === 'string' ? [o.goal] : []));
+
+/** Текст записи без `sources` и без вложенных записей (схемы внутри домена — свои записи). */
+function bodyText(v: unknown, top = true): string[] {
+  if (typeof v === 'string') return [v];
+  if (!isObj(v) || (!top && isEntry(v))) return [];
+  return Object.entries(v)
+    .filter(([k]) => !(top && k === 'sources'))
+    .flatMap(([, x]) => bodyText(x, false));
+}
+
+const name = (e: Entry): string =>
+  [e.id, e.modeId, e.schemaId, e.needId, e.title].find(
+    (x): x is string => typeof x === 'string',
+  ) ?? e.sources;
+
+/** Разделитель в `sources` — только «, »: без «;», без точки перед меткой и в конце строки. */
+function sourcesSeparatorOk(sources: string): boolean {
+  const s = sources.replace(/\[[^[\]]+\]/g, '¤');
+  return !/;|¤(?!, |$)|\.\s*¤|\.$/.test(s);
+}
+
+describe('данные справочника приведены к одному виду', () => {
+  it('записи и цели собраны', () => {
+    expect(entries.length).toBeGreaterThan(250);
+    expect(goals.length).toBeGreaterThan(50);
+  });
+
+  it('`goal` не заканчивается точкой', () => {
+    expect(goals.filter((g) => /\.\s*$/.test(g))).toEqual([]);
+  });
+
+  it('проверка разделителя ловит «;», точку и пробел между метками', () => {
+    expect(sourcesSeparatorOk('[Янг, гл. 1], [Хис, гл. 2]')).toBe(true);
+    expect(sourcesSeparatorOk('Linehan M. DBT, 2015, [Янг, гл. 1]')).toBe(true);
+    expect(sourcesSeparatorOk('[Янг, гл. 1]; [Хис, гл. 2]')).toBe(false);
+    expect(sourcesSeparatorOk('[Янг, гл. 1] [Хис, гл. 2]')).toBe(false);
+    expect(sourcesSeparatorOk('[Янг, гл. 1]. [Хис, гл. 2]')).toBe(false);
+    expect(sourcesSeparatorOk('DBT, 2015. [Янг, гл. 1]')).toBe(false);
+    expect(sourcesSeparatorOk('[Янг, гл. 1], [Хис, гл. 2].')).toBe(false);
+  });
+
+  it('`sources` разделены запятой', () => {
+    expect(
+      entries.filter((e) => !sourcesSeparatorOk(e.sources)).map(name),
+    ).toEqual([]);
+  });
+
+  it('у книги одно имя: метка — ключ полки, не другое написание', () => {
+    const aliases = new Set(GUIDE_SOURCES.flatMap((s) => s.aliases ?? []));
+    const text = collect(all, (o) =>
+      Object.values(o).filter((x): x is string => typeof x === 'string'),
+    ).join('\n');
+    expect(citationLabels(text).filter((l) => aliases.has(l))).toEqual([]);
+  });
+
+  it('книга каждой метки из текста записи есть в её `sources`', () => {
+    const missing = entries.flatMap((e) => {
+      const listed = new Set(citedSources(e.sources).map((s) => s.key));
+      return citedSources(bodyText(e).join('\n'))
+        .filter((s) => !listed.has(s.key))
+        .map((s) => `${name(e)}: ${s.key}`);
+    });
+    expect(missing).toEqual([]);
+  });
+});
