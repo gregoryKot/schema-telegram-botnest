@@ -3,7 +3,7 @@ import { healthyAdultPlanStevens6 } from './adultPlanStevens';
 import * as tw from './thirdWaveStevens';
 import { bodyGroundingStevensMore as bodyPrior } from './imageryStevens';
 import { probePhrasesMore as probeBase } from './probePhrasesRoedigerChairs';
-
+import { chairworkStevens9 } from './chairworkStevens9';
 /** Дополнения к техникам работы с режимами: Стивенс–Рёдигер, гл. 5–8 (карта, пачка 4). */
 export const modeFiguresStevens: string[] = [
   'Парное творческое задание [Стивенс-Рёдигер, гл. 6]: нарисовать общие режимы на большом листе, показав связи, или собрать из журнальных вырезок коллаж «наши режимы и наши отношения». Режимам дают имена, плакат остаётся у пары; годится любой образ общей идентичности.',
@@ -23,6 +23,7 @@ export const healthyAdultPlanStevens: string[] = [
 ];
 
 export const chairworkStevens: string[] = [
+  ...chairworkStevens9,
   'Проверка перед ответом Критику [Стивенс-Рёдигер, гл. 8]. Послание Критика переформулируют во второе лицо для пустого стула-объекта; клиента на стул Критика не сажают. Клиент встаёт как Здоровый Взрослый над стульями и проверяет, есть ли гнев на голос и сострадание к Ребёнку.',
   'Исход проверки [Стивенс-Рёдигер, гл. 8]: гнев на голос и сострадание есть — Здоровый Взрослый отвечает Критику. Нет — клиент отождествлён с голосом: вернуться к Ребёнку и опоре, ответ отложить.',
 ];
@@ -44,7 +45,6 @@ export const probePhrasesMore: string[] = [
   ...probeBase,
   ...probePhrasesStevens,
 ];
-
 export const defusionMoreSt: string[] = tw.defusionMoreStevens;
 export const compassionStepsSt: string[] = tw.compassionStepsStevens;
 export const compassionMoreSt: string[] = tw.compassionMoreStevens;
