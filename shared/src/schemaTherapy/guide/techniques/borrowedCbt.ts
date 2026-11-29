@@ -1,6 +1,7 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { problemSolving } from './problemSolving';
 import { socraticBpd, socraticVoice } from './socraticBpd';
+import { exposureChildModeStevens, exposureVoice } from './composeStevens';
 
 /** Из КПТ и поведенческой терапии: behavioral_activation, socratic_dialogue, exposure, problem_solving. */
 export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
@@ -74,16 +75,12 @@ export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
       'Сделать шаг и остаться в ситуации без защитных уловок — пока ожидание не проверено.',
       'Сразу после — сравнить ожидание с тем, что вышло. Повторять в разных местах и условиях.',
     ],
-    voice: [
-      tr(
-        'Чего именно ты ждёшь, когда войдёшь туда? Запишем — и после сверим.',
-        'Чего именно вы ждёте, когда войдёте туда? Запишем — и после сверим.',
-      ),
-    ],
+    voice: exposureVoice(tr),
+    more: exposureChildModeStevens,
     cautions:
       'Экспозиция «через силу» повторяет детский опыт, где с чувствами клиента не считались: шаг выбирает клиент. При остром кризисе сначала стабилизация. Экспозиция к травматическим воспоминаниям требует отдельной подготовки терапевта.',
     sources:
-      'Foa E. B., Kozak M. J. Emotional processing of fear: Exposure to corrective information. Psychological Bulletin, 1986, 99(1), 20–35. Craske M. G., Treanor M., Conway C. C., Zbozinek T., Vervliet B. Maximizing exposure therapy: An inhibitory learning approach. Behaviour Research and Therapy, 2014, 58, 10–23.',
+      'Foa E. B., Kozak M. J. Emotional processing of fear: Exposure to corrective information. Psychological Bulletin, 1986, 99(1), 20–35. Craske M. G., Treanor M., Conway C. C., Zbozinek T., Vervliet B. Maximizing exposure therapy: An inhibitory learning approach. Behaviour Research and Therapy, 2014, 58, 10–23. [Стивенс-Рёдигер, гл. 10]',
   },
   problemSolving(tr),
 ];
