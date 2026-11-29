@@ -34,34 +34,51 @@ const RECORDS: Record<GuideArticleKind, () => readonly object[]> = {
 /** Поля записей вида, которых нет в реестре. */
 const unclassified = (kind: GuideArticleKind, records: readonly object[]) => [
   ...new Set(
-    records.flatMap((r) => Object.keys(r)).filter((f) => !planFieldRule(kind, f)),
+    records
+      .flatMap((r) => Object.keys(r))
+      .filter((f) => !planFieldRule(kind, f)),
   ),
 ];
 
 describe('реестр «В план»', () => {
-  it.each(GUIDE_ARTICLE_KINDS)('%s: каждое поле каждой записи классифицировано', (kind) => {
-    const records = RECORDS[kind]();
-    expect(records.length).toBeGreaterThan(0);
-    expect(unclassified(kind, records)).toEqual([]);
-  });
+  it.each(GUIDE_ARTICLE_KINDS)(
+    '%s: каждое поле каждой записи классифицировано',
+    (kind) => {
+      const records = RECORDS[kind]();
+      expect(records.length).toBeGreaterThan(0);
+      expect(unclassified(kind, records)).toEqual([]);
+    },
+  );
 
   it('контрольный образец: запись с новым полем краснит сверку', () => {
     const [first] = RECORDS.concern();
-    expect(unclassified('concern', [{ ...first, relapsePlan: ['…'] }])).toEqual(['relapsePlan']);
+    expect(unclassified('concern', [{ ...first, relapsePlan: ['…'] }])).toEqual(
+      ['relapsePlan'],
+    );
   });
 
   it('правило — рубрика из списка плана, выбор или причина отказа', () => {
     for (const kind of GUIDE_ARTICLE_KINDS)
       for (const [field, rule] of Object.entries(PLAN_REGISTRY[kind])) {
-        if ('rubric' in rule) expect(PLAN_RUBRICS, `${kind}.${field}`).toContain(rule.rubric);
-        else if ('skip' in rule) expect(rule.skip.trim(), `${kind}.${field}`).not.toBe('');
+        if ('rubric' in rule)
+          expect(PLAN_RUBRICS, `${kind}.${field}`).toContain(rule.rubric);
+        else if ('skip' in rule)
+          expect(rule.skip.trim(), `${kind}.${field}`).not.toBe('');
         else expect(rule.pick).toBe(true);
       }
   });
 
   it('у каждого вида есть поле с «В план»', () => {
-    for (const kind of GUIDE_ARTICLE_KINDS) expect(planFields(kind), kind).not.toEqual([]);
-    expect(planFields('concern')).toEqual(['inSession', 'course', 'crisis', 'relationship', 'psychoeducation', 'techniques']);
+    for (const kind of GUIDE_ARTICLE_KINDS)
+      expect(planFields(kind), kind).not.toEqual([]);
+    expect(planFields('concern')).toEqual([
+      'inSession',
+      'course',
+      'crisis',
+      'relationship',
+      'psychoeducation',
+      'techniques',
+    ]);
     expect(planFieldRule('concern', 'crisis')).toEqual({ rubric: 'safety' });
   });
 
@@ -71,7 +88,9 @@ describe('реестр «В план»', () => {
   });
 
   it('«Для терапевта»: каждая группа классифицирована, «терапевт» — без кнопки', () => {
-    expect(Object.keys(PRACTICE_GROUP_SKIP).sort()).toEqual(PRACTICE_GROUPS.map((g) => g.id).sort());
+    expect(Object.keys(PRACTICE_GROUP_SKIP).sort()).toEqual(
+      PRACTICE_GROUPS.map((g) => g.id).sort(),
+    );
     expect(planFieldRule('note', 'points', 'start')).toEqual({ pick: true });
     expect(planFieldRule('note', 'points', 'therapist')).toHaveProperty('skip');
     expect(planFieldRule('mode', 'нет такого')).toBeUndefined();

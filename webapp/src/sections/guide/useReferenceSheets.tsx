@@ -20,7 +20,6 @@ const REFERENCE_TRACK: GuideOpenTrack = {
  * Листы «Справочника»: `open` открывает лист строки списка, `sheets` — открытые листы. Режим, схема и техника —
  * те же листы, что в схеме случая (useConceptGuide), без клиента: без «Дать заданием», отметок и истории;
  * «В план» — с выбором клиентов. Потребность, запрос, фаза (useListSheets) и раздел «Для терапевта» — свои листы.
- * Вкладка «План работы» берёт те же листы для источника пункта: `texts` ещё грузятся — null, `opts` — её события и перезагрузка плана.
  */
 export function useReferenceSheets(texts: Guide | null, tr: Tr, client?: GuideMarkClient, opts: { track?: GuideOpenTrack; onAdded?: () => void } = {}) {
   const [noteId, setNoteId] = useState<string | null>(null);

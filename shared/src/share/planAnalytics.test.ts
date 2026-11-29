@@ -1,13 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
 import { GUIDE_ARTICLE_KINDS } from '../schemaTherapy/guide/address/addressFormat';
 import {
-  PLAN_SOURCE_KINDS,
   THERAPY_PLAN_ITEM_ADDED_EVENT,
   THERAPY_PLAN_ITEM_STATUS_EVENT,
-  planSourceKind,
   trackPlanItemAdded,
   trackPlanItemStatus,
 } from './planAnalytics';
+import { PLAN_SOURCE_KINDS, planSourceKind } from './planSourceKind';
 
 describe('planAnalytics', () => {
   it('шлёт имена из констант и только известные поля', () => {

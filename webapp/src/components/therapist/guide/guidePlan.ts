@@ -7,36 +7,28 @@ import { guessPlanRubric } from '../../../../../shared/src/therapy/plan/planRubr
 import { articleAddress } from './marks/guideMarkModel';
 import { liftCites } from './guideTextModel';
 
-/** Что кнопка «В план» несёт в лист: рубрика плана, поле статьи и текст по частям. */
 export interface PlanSeed {
   rubric: PlanRubric;
-  /** Путь раздела статьи — по нему адрес, тот же, что у «Про клиента» (articleAddress). */
-  field: string;
-  label: string; // подпись рубрики — заголовок листа и имя кнопки для ридера
+  field: string; // путь раздела статьи — по нему адрес, как у «Про клиента»
+  label: string; // заголовок листа и имя кнопки для ридера
   parts: string[];
-  /** Рубрика подобрана по тексту — лист «В план» даёт её сменить. */
-  pickRubric?: boolean;
+  pickRubric?: boolean; // рубрика подобрана по тексту — лист даёт её сменить
 }
 
-/** Заготовка пункта: то же и адрес раздела, из которого он взят. */
 export type PlanDraft = PlanSeed & { sourceAddress: string };
 
-/**
- * Заготовка по реестру «В план» (planRegistry.ts): рубрика — из правила поля; «выбор» — подсказка по тексту,
- * и лист даёт её сменить. Поле без «В план» — ошибка: кнопку у него не рисуют.
- */
+/** Заготовка по реестру «В план» (planRegistry.ts); «выбор» — рубрика по тексту, лист даёт её сменить; поле без «В план» — ошибка. */
 export function seedFor(kind: GuideArticleKind, field: string, parts: string[], opts: { label?: string; group?: PracticeGroupId } = {}): PlanSeed {
   const rule = planFieldRule(kind, field, opts.group);
   if (!rule || 'skip' in rule) throw new Error(`«В план»: у поля ${kind}.${field} нет рубрики (${rule?.skip ?? 'нет в реестре'})`);
-  if ('pick' in rule) return { rubric: guessPlanRubric(parts.join(' ')), field, label: opts.label ?? 'Что делать', parts, pickRubric: true };
-  return { rubric: rule.rubric, field, label: opts.label ?? PLAN_RUBRIC_LABEL[rule.rubric], parts };
+  const pick = 'pick' in rule;
+  const rubric = 'rubric' in rule ? rule.rubric : guessPlanRubric(parts.join(' '));
+  return { rubric, field, label: opts.label ?? (pick ? 'Что делать' : PLAN_RUBRIC_LABEL[rubric]), parts, ...(pick && { pickRubric: true }) };
 }
 
 /** Направление «Что делать» листа режима — по предложениям. */
 export const channelSeed = (key: GuideChannel, text: string): PlanSeed => seedFor('mode', key, splitSentences(text));
-
-// Разделы «На сессии» и «Между сессиями» у режима и схемы общие (GuideTabbedSheet): правило берём у режима,
-// равенство со схемой держит planRegistry.test.ts.
+// «На сессии» и «Между сессиями» у режима и схемы общие: правило берём у режима (равенство — planRegistry.test.ts).
 /** «На сессии»: техники раздела, каждая — своей частью. */
 export const sessionSeed = (techniques: readonly TechniqueGuide[]): PlanSeed => seedFor('mode', 'techniques', techniques.map((t) => t.name));
 
@@ -55,5 +47,4 @@ export const pointLabel = (text: string) => liftCites(splitSentences(text)[0] ??
 
 /** Запись любого вида, из которой берут пункт. */
 export interface PlanFrom { kind: GuideArticleKind; id: string }
-
 export const planDraft = (seed: PlanSeed, from: PlanFrom): PlanDraft => ({ ...seed, sourceAddress: articleAddress(from.kind, from.id)(seed.field) });
