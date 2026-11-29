@@ -9,14 +9,15 @@ const ADD = mergeLuz(LUZ_CHILD_MODES, LUZ_CHILD_COPING);
 export const withLuzChild = (
   builders: ModeGuideBuilder[],
 ): ModeGuideBuilder[] =>
-  builders.map((build) => (tr) =>
-    build(tr).map((g) => {
-      const add = ADD[g.modeId];
-      if (!add) return g;
-      return {
-        ...g,
-        more: [...(g.more ?? []), ...add],
-        sources: luzMark(g.sources, add),
-      };
-    }),
+  builders.map(
+    (build) => (tr) =>
+      build(tr).map((g) => {
+        const add = ADD[g.modeId];
+        if (!add) return g;
+        return {
+          ...g,
+          more: [...(g.more ?? []), ...add],
+          sources: luzMark(g.sources, add),
+        };
+      }),
   );

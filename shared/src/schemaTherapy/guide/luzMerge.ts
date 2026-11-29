@@ -7,7 +7,8 @@ const nums = (s: string): string[] => s.split(',').map((x) => x.trim());
 export function luzMark(sources: string, texts: string[]): string {
   const added = new Set<string>();
   for (const t of texts)
-    for (const m of t.matchAll(MARK_ALL)) nums(m[1]).forEach((n) => added.add(n));
+    for (const m of t.matchAll(MARK_ALL))
+      nums(m[1]).forEach((n) => added.add(n));
   if (!added.size) return sources;
   const old = MARK.exec(sources);
   if (old) nums(old[1]).forEach((n) => added.add(n));
@@ -21,6 +22,7 @@ export function mergeLuz(
 ): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const t of tables)
-    for (const [id, v] of Object.entries(t)) out[id] = [...(out[id] ?? []), ...v];
+    for (const [id, v] of Object.entries(t))
+      out[id] = [...(out[id] ?? []), ...v];
   return out;
 }
