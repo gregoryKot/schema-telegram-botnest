@@ -35,7 +35,7 @@ describe('NeedGuideSheet', () => {
     expect(within(dialog).getByText(NEED.guide!.essence)).toBeTruthy();
     expect(dialog.querySelector('.gd-hero svg.pp-art--hero')).not.toBeNull();
     expect(screen.getAllByRole('region').map((r) => r.getAttribute('aria-label')))
-      .toEqual(['Фрустрация в детстве', 'Схемы домена', 'Ограниченное родительство', 'Общее для домена']);
+      .toEqual(['Фрустрация в детстве', 'Ограниченное родительство', 'Схемы домена', 'Общее для домена']);
     expect(within(screen.getByRole('region', { name: 'Схемы домена' })).getByText(NEED.guide!.schemas)).toBeTruthy();
     expect(within(screen.getByRole('region', { name: 'Общее для домена' })).getByText(NEED.domain.note)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Источники · \d+ книг/ }));

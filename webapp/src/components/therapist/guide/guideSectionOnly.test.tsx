@@ -31,7 +31,7 @@ const CTX: GuideMarkCtx = { selected: null, select: noop, onMark: noop, onUnmark
 // и лист отметки копинга (форма отметки, не раздел справочника).
 const NO_ARTICLE = new Set(['GuideSheet.tsx', 'CopingMarkSheet.tsx']);
 // Раздел-обёртка без своего текста: адреса — у каналов внутри (GuidePoints).
-const WRAPPERS = ['Как работать'];
+const WRAPPERS = ['title="Что делать"'];
 
 describe('листы справочника рисуют разделы только через GuideSection', () => {
   const sheets = readdirSync(__dirname).filter((f) => /Sheet\.tsx$/.test(f) && !f.includes('.test.'));
@@ -46,7 +46,7 @@ describe('листы справочника рисуют разделы толь
     const tags = src.match(/<GuideSection\b[^>]*>/g) ?? [];
     expect(tags.length).toBeGreaterThan(0);
     for (const tag of tags) {
-      if (WRAPPERS.some((w) => tag.includes(`"${w}"`))) continue;
+      if (WRAPPERS.some((w) => tag.includes(w))) continue;
       expect(tag).toMatch(/address=/);
     }
   });

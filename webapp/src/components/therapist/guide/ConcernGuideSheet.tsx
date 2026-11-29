@@ -18,8 +18,8 @@ type TextKey =
 const WHOLE = new Set<string>(['goal', 'inSession']);
 
 /**
- * Лист статьи «Запросы и расстройства» на каркасе GuidePage с вкладками: «Кратко» — цель, реплики, режимная модель и
- * типичные режимы со схемами строками (тап — их лист поверх); «Диагностика»; «На сессии» — техники и работа в кабинете;
+ * Лист статьи «Запросы и расстройства» на каркасе GuidePage с вкладками: «Кратко» — суть, цель, режимная модель и
+ * типичные режимы со схемами строками (тап — их лист поверх); «Диагностика»; «На сессии» — что сказать клиенту, техники и работа в кабинете;
  * «Теория». Строка раздела — абзац, свёрнутый до первой фразы (кроме WHOLE), список — пунктами; пустой не рисуется.
  */
 export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpenSchema, onOpenTechnique, onClose }: {
@@ -49,15 +49,16 @@ export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpen
       label="Запрос" title={concern.name} lede={concern.essence} onClose={onClose}
       look={concernGuideLook(concern.id)} more={concern.more} sources={concern.sources}
       tabs={{ kind: 'concern', articleId: concern.id, panels: {
-        brief: <>{part('goal')}<GuideVoice lines={concern.voice} address={at('voice')} />{part('modeModel')}<GuideRelated groups={groups} /></>,
+        brief: <>{part('goal')}{part('modeModel')}<GuideRelated groups={groups} /></>,
         diagnosis: <>{(['criteria', 'origins', 'comorbidity', 'differential'] as const).map(part)}</>,
         session: (
           <>
+            <GuideVoice lines={concern.voice} address={at('voice')} />
             {onOpenTechnique && <GuideTechniques techniques={techniques} address={at('techniques')} onOpen={onOpenTechnique} />}
             {(['inSession', 'relationship', 'crisis', 'psychoeducation', 'formats', 'course'] as const).map(part)}
           </>
         ),
-        theory: <>{part('evidence')}{part('stuck')}</>,
+        theory: <>{part('stuck')}{part('evidence')}</>,
       } }}
     />
   );
