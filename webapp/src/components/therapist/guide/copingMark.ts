@@ -1,5 +1,6 @@
 import type { ClientConceptualization, TherapyClientSummary, UserId } from '../../../api';
 import type { ConceptSchemaLink } from '../../../../../shared/src/apiTypes';
+import { isStaleConflict as isStale } from '../../../../../shared/src/api/staleConflict';
 import type { CopingStyleId } from '../../../../../shared/src/schemaTherapy/guide/copingStyles';
 import { formatAddress } from '../../../../../shared/src/schemaTherapy/guide/address/addressFormat';
 import type { ConceptPatchRequest } from '../../../../../shared/src/therapy/conceptGraph/conceptPatch';
@@ -51,8 +52,6 @@ type ConceptApi = {
   saveConceptualization: (id: UserId, body: ConceptPatchRequest) => Promise<ClientConceptualization>;
 };
 
-// По статусу, а не instanceof ApiError: спеки мокают модуль api целиком (как conceptSaveRequests.ts).
-const isStale = (e: unknown) => (e as { status?: unknown } | null)?.status === 409;
 
 /** Отметка в схеме случая клиента с сервера: строку изменили (409) — перечитать и повторить один раз. */
 export async function applyCopingRemote(api: ConceptApi, clientId: UserId, cell: CopingCell, action: CopingAction, concept: ClientConceptualization | null) {
