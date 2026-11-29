@@ -1,7 +1,7 @@
 import type { TechniqueGuideBuilder } from '../types';
-import { coupleModeCycleSteps } from './coupleModeCycleSteps';
-import { coupleModeCycleMore } from './coupleModeCycleMore';
-import { cycleWhen, cycleCautions, valuesMore } from './coupleModeCycleFrame';
+import { coupleModeCycleSteps } from './coupleModeCycleStevens';
+import { coupleModeCycleMore } from './coupleModeCycleStevens';
+import { cycleWhen, cycleCautions, valuesMore } from './coupleModeCycleStevens';
 import { valuesRoedigerMore } from './valuesRoediger';
 /** Ценности и пара: values_overview, couple_mode_cycle. */
 export const buildBodyValuesTechniques: TechniqueGuideBuilder = (tr) => [
@@ -48,6 +48,6 @@ export const buildBodyValuesTechniques: TechniqueGuideBuilder = (tr) => [
     more: coupleModeCycleMore,
     cautions: cycleCautions,
     sources:
-      'Simeone-DiFrancesco C., Roediger E., Stevens B. A. Schema Therapy with Couples: A Practitioner’s Guide to Healing Relationships. Wiley-Blackwell, 2015, гл. 8 «Mode Mapping and Mode Cycle Clash-cards»; [Янг, гл. 7]; [Арнтц ПРЛ, гл. 10]; [Хис, гл. 13]; [Симеоне-ДиФранческо, гл. 2, 6–12]; [Рёдигер, гл. 14].',
+      'Simeone-DiFrancesco C., Roediger E., Stevens B. A. Schema Therapy with Couples: A Practitioner’s Guide to Healing Relationships. Wiley-Blackwell, 2015, гл. 8 «Mode Mapping and Mode Cycle Clash-cards»; [Янг, гл. 7]; [Арнтц ПРЛ, гл. 10]; [Хис, гл. 13]; [Симеоне-ДиФранческо, гл. 2, 6–12]; [Рёдигер, гл. 14]; [Стивенс-Рёдигер, гл. 6, 7, 9, 13].',
   },
 ];
