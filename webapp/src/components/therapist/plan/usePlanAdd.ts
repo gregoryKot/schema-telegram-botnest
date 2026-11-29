@@ -32,7 +32,7 @@ export function usePlanAdd({ added, setAdded, onAdded }: {
     busy, error,
     save: (body: NewItems) => (body.clientIds.length === 0 ? Promise.resolve() : run(async () => {
       const { items } = await api.createPlanItems(body);
-      trackPlanItemAdded(api, body.rubric, true);
+      trackPlanItemAdded(api, body.rubric, body.sourceAddress);
       return items.map((i) => i.id);
     }, 'therapy plan add from guide failed', 'Не удалось добавить в план')),
     undo: () => run(async () => {

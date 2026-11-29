@@ -21,13 +21,13 @@ const REFERENCE_TRACK: GuideOpenTrack = {
  * те же листы, что в схеме случая (useConceptGuide), без клиента, пока он не выбран («У клиентов»): без «Дать заданием» и истории;
  * «В план» — с выбором клиентов. Потребность, запрос, фаза (useListSheets) и раздел «Для терапевта» — свои листы.
  */
-export function useReferenceSheets(texts: Guide, tr: Tr, client?: GuideMarkClient) {
+export function useReferenceSheets(texts: Guide | null, tr: Tr, client?: GuideMarkClient, opts: { track?: GuideOpenTrack; onAdded?: () => void } = {}) {
   const [noteId, setNoteId] = useState<string | null>(null);
-  const note = noteId ? texts.practiceNotes(tr).find((n) => n.id === noteId) : undefined;
+  const note = texts && noteId ? texts.practiceNotes(tr).find((n) => n.id === noteId) : undefined;
   const list = useListSheets(texts, tr);
   // plan и «Про клиента» без клиента: листы дают выбрать клиентов; лист «Для терапевта» — с тем же «Про клиента»
   const guide = useConceptGuide({
-    track: REFERENCE_TRACK, plan: { clientId: client?.id }, pickClient: !client, client,
+    track: opts.track ?? REFERENCE_TRACK, plan: { clientId: client?.id, onAdded: opts.onAdded }, pickClient: !client, client,
     onOpenConcern: (id) => list.open({ kind: 'concern', id, name: '' }),
     over: note && <PracticeNoteSheet note={note} onClose={() => setNoteId(null)} />,
   });

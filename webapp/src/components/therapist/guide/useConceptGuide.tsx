@@ -8,7 +8,7 @@ import type { SheetBack } from '../ConceptFullscreenSheet';
 import type { AssignPreset } from '../assignTemplates';
 import { PlanAddSheet } from '../plan/PlanAddSheet';
 import { guideAssignPreset } from './guideAssign';
-import { betweenRubricSeed, planDraft, sessionSeed, type PlanDraft } from './guidePlan';
+import { betweenRubricSeed, planDraft, sessionSeed, techniqueDraft, type PlanDraft } from './guidePlan';
 import { guideJournal, type GuideGraph } from './guideJournal';
 import { ConceptGuideSheets, type GuideOpen } from './ConceptGuideSheets';
 import { CopingMarkSheet } from './CopingMarkSheet';
@@ -22,7 +22,7 @@ const CLOSED: GuideOpen = { sheet: null, technique: null };
 
 /** Событие открытия листа режима, схемы и техники; имя — литералом (трипваер analytics-sync). */
 export interface GuideOpenTrack { mode: () => void; schema: () => void; technique: () => void }
-const CONCEPT_TRACK: GuideOpenTrack = {
+export const CONCEPT_TRACK: GuideOpenTrack = {
   mode: () => api.trackEvent('concept_guide_mode_open'),
   schema: () => api.trackEvent('concept_guide_schema_open'),
   technique: () => api.trackEvent('concept_guide_technique_open'),
@@ -116,6 +116,7 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
         <ConceptGuideSheets
           open={open} actions={actions} journal={journal} backRefs={backRefs}
           onPlan={plan && ((seed, from) => setDraft(planDraft(seed, from)))} copingFor={copingFor}
+          onPlanTechnique={plan && ((t) => setDraft(techniqueDraft(t)))}
           onCloseSheet={() => setOpen(CLOSED)} onCloseTechnique={() => setOpen((o) => ({ ...o, technique: null }))}
         />
         {over}

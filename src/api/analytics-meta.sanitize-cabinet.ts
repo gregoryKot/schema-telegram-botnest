@@ -4,11 +4,10 @@ import {
 } from '../analytics/cabinet-events.constants';
 import { sanitizeGuideClientContext } from '../analytics/guide-client-context.constants';
 import { sanitizePathMeta } from './analytics-meta.sanitize-path';
-import { PLAN_RUBRICS } from '../therapy/therapy-plan.types';
+import { sanitizePlanAdded } from './analytics-meta.sanitize-plan';
 
 type Meta = Record<string, unknown>;
 
-const RUBRIC_SET = new Set<string>(PLAN_RUBRICS);
 const TASK_SOURCE_SET = new Set<string>(TASK_ASSIGN_SOURCES);
 const SEARCH_KIND_SET = new Set<string>(SEARCH_RESULT_KINDS);
 const SESSION_WORK_KINDS = ['technique', 'exercise', 'custom'];
@@ -46,11 +45,7 @@ export function sanitizeCabinetMeta(
 ): Meta | undefined {
   if (name === 'cabinet_session_work') return sanitizeSessionWork(meta);
   if (name === 'cabinet_client_memo_saved') return sanitizeMemoSaved(meta);
-  if (name === 'therapy_plan_item_added') {
-    const { rubric, fromGuide } = meta;
-    if (typeof rubric !== 'string' || !RUBRIC_SET.has(rubric)) return undefined;
-    return typeof fromGuide === 'boolean' ? { rubric, fromGuide } : undefined;
-  }
+  if (name === 'therapy_plan_item_added') return sanitizePlanAdded(meta);
   if (
     /^(therapy_path_|therapy_plan_session_marked|therapy_plan_item_status)/.test(
       name,
