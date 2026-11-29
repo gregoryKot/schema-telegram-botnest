@@ -79,6 +79,8 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:genogram': ['patterns', 'roles', 'schemas', 'next'],
   'technique:child_mode_play': ['format', 'modes', 'needs', 'next'],
   'technique:inner_house': ['floors', 'modes', 'schemes', 'next'],
+  'technique:parental_presence': ['scene', 'mode', 'step', 'next'],
+  'technique:family_mapping': ['format', 'patterns', 'hypotheses', 'next'],
   'technique:perspective_change': ['view', 'resource', 'self', 'next'],
   'technique:body_mode_positions': ['position', 'body', 'mode', 'next'],
   'technique:farewell_imagery': ['said', 'modes', 'reply', 'next'],

@@ -125,6 +125,8 @@ const ROEDIGER_TECHNIQUE_SIGN: Record<RoedigerTechniqueId, GuideSign> = {
 const LUZ_TECHNIQUE_SIGN: Record<LuzTechniqueId, GuideSign> = {
   child_mode_play: 'finger_puppets',
   inner_house: 'house_floors',
+  family_mapping: 'family_board',
+  parental_presence: 'roots',
 };
 const VREESWIJK_TECHNIQUE_SIGN: Record<VreeswijkTechniqueId, GuideSign> = {
   three_minute_breathing_space: 'breathing_space',

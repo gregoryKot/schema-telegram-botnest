@@ -53,3 +53,17 @@ export function InnerHouse({ size }: ArtProps) {
     </Svg>
   );
 }
+
+/** Семейная доска: на доске два слитых круга, рядом маленький и в стороне один далёкий, между ними пунктир. */
+export function FamilyBoard({ size }: ArtProps) {
+  return (
+    <Svg size={size} viewBox="0 0 120 64">
+      <rect x="8" y="6" width="104" height="52" rx="8" {...ROUND} stroke={PAPER.sage} strokeWidth="3" />
+      <circle cx="40" cy="30" r="12" fill={PAPER.clay} />
+      <circle cx="54" cy="30" r="12" fill={PAPER.slate} fillOpacity="0.85" />
+      <circle cx="34" cy="47" r="4" fill={PAPER.amber} />
+      <path d="M68 30 H92" {...ROUND} stroke={PAPER.plum} strokeWidth="2" strokeDasharray="3 3" />
+      <circle cx="98" cy="30" r="7" fill={PAPER.moss} />
+    </Svg>
+  );
+}

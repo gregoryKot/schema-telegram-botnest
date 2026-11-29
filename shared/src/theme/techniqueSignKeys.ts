@@ -52,6 +52,7 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   // TechniqueSignsLuz.tsx — техники из книги Луз и соавторов о детях и подростках
   'finger_puppets',
   'house_floors',
+  'family_board',
   'stand_above',
   'balance_axes',
   'side_seat',

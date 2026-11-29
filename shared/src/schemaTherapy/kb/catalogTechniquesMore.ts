@@ -10,6 +10,8 @@ export const WRITTEN_TECHNIQUES_MORE = [
   'problem_solving',
   'child_mode_play',
   'inner_house',
+  'parental_presence',
+  'family_mapping',
   'couple_chairwork',
   'good_parent_script',
 ].map(w);

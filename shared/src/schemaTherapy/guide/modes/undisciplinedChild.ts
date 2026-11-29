@@ -26,7 +26,7 @@ export const buildUndisciplinedChildGuide = (tr: Tr): ModeGuide => ({
   ],
   more: undisciplinedMore,
   techniques: ['chairwork', 'pattern_breaking', 'flashcards', 'pros_cons'],
-  moreTechniques: ['problem_solving', 'limit_setting'],
+  moreTechniques: ['problem_solving', 'limit_setting', 'parental_presence'],
   betweenSessions: [
     {
       kind: 'custom',

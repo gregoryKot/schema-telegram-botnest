@@ -96,7 +96,8 @@ export type RoedigerTechniqueId =
   | 'mode_diary_tools';
 
 /** Техники из книги Луз и соавторов о схема-терапии с детьми и подростками (карта «Дети»). */
-export type LuzTechniqueId = 'child_mode_play' | 'inner_house';
+export type LuzTechniqueId =
+  'child_mode_play' | 'inner_house' | 'parental_presence' | 'family_mapping';
 /** Техники из книги ван Фресвайк, Брурсен и Шуринк (карта «ван Фресвайк»). */
 export type VreeswijkTechniqueId =
   | 'three_minute_breathing_space'
