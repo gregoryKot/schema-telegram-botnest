@@ -4,7 +4,11 @@
 // осознанность — Breath, самосострадание — Heart, когнитивная работа — Pebbles), схема — знак домена (DomainArt), раздел «Для терапевта» — свой знак (PRACTICE_NOTE_SIGN).
 // Чистые функции; рисунки — реестр SignArt.tsx (режимы — GuideSignsModes.tsx, техники — GuideSignsTechniques.tsx,
 // «Для терапевта» — GuideSignsPractice.tsx). Тип техники — только тип: тексты подсказок грузятся отдельным чанком (guideLoader), и сюда они не тянутся.
-import { MODE_GROUP_SIGN, modeGroupLook, modeLook } from '../../../../shared/src/theme/entityLook';
+import {
+  MODE_GROUP_SIGN,
+  modeGroupLook,
+  modeLook,
+} from '../../../../shared/src/theme/entityLook';
 import { PATH_SIGN_KEYS } from '../../../../shared/src/theme/pathSignKeys';
 import { TECHNIQUE_OWN_SIGN_KEYS } from '../../../../shared/src/theme/techniqueSignKeys';
 import { YOUNG_PRACTICE_NOTE_SIGN } from './practiceSignsYoung';
@@ -17,16 +21,58 @@ import { FARRELL_SHAW_PRACTICE_NOTE_SIGN } from './practiceSignsFarrellShaw';
 import { ROEDIGER_PRACTICE_NOTE_SIGN } from './practiceSignsRoediger';
 import { VREESWIJK_PRACTICE_NOTE_SIGN } from './practiceSignsVreeswijk';
 import { COUPLES_PRACTICE_NOTE_SIGN } from './practiceSignsCouples';
-import { getModeById, getSchemaById, SCHEMA_DOMAINS } from '../../schemaTherapyData';
+import {
+  getModeById,
+  getSchemaById,
+  SCHEMA_DOMAINS,
+} from '../../schemaTherapyData';
 
 /** Все знаки листов: по группе режимов, общий знак режимов, по технике, по разделу «Для терапевта».
  *  Подмножество ключей реестра SIGN_KEYS (сверка — guideSignsModel.test.tsx). */
 export const GUIDE_SIGNS = [
-  'child_care', 'yield', 'shelter', 'shield', 'looming', 'together', 'cluster',
-  'pattern_steps', 'rescript', 'horizon', 'talk', 'talk_past', 'flashcard', 'sheets',
-  'breath', 'heart_frame', 'scales', 'spotlight', 'heart', 'grown', 'pebbles',
-  'ribbon', 'chatter', 'check', 'layers', 'beads', 'limits', 'flare', 'cup', 'join',
-  'pause', 'haven', 'leaf', 'coping_avoidance', 'coping_overcompensation', 'roots', 'strokes', 'grounded', 'wheel', 'need_attachment', 'coping_surrender', 'need_expression', 'need_autonomy',
+  'child_care',
+  'yield',
+  'shelter',
+  'shield',
+  'looming',
+  'together',
+  'cluster',
+  'pattern_steps',
+  'rescript',
+  'horizon',
+  'talk',
+  'talk_past',
+  'flashcard',
+  'sheets',
+  'breath',
+  'heart_frame',
+  'scales',
+  'spotlight',
+  'heart',
+  'grown',
+  'pebbles',
+  'ribbon',
+  'chatter',
+  'check',
+  'layers',
+  'beads',
+  'limits',
+  'flare',
+  'cup',
+  'join',
+  'pause',
+  'haven',
+  'leaf',
+  'coping_avoidance',
+  'coping_overcompensation',
+  'roots',
+  'strokes',
+  'grounded',
+  'wheel',
+  'need_attachment',
+  'coping_surrender',
+  'need_expression',
+  'need_autonomy',
   ...TECHNIQUE_OWN_SIGN_KEYS,
   ...PATH_SIGN_KEYS,
 ] as const;
@@ -69,9 +115,13 @@ export const PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   chatting: 'chatter',
   complaint_to_mode: 'spotlight',
   complex_trauma: 'shield',
-  deliberate_practice: 'beads', emdr: 'window',
+  deliberate_practice: 'beads',
+  emdr: 'window',
   ending_phase: 'horizon',
-  teen_parent_triangle: 'family_tree', child_imagery_precautions: 'activation', parent_work: 'friend_pair', parent_child_collusion: 'mutual_hold',
+  teen_parent_triangle: 'family_tree',
+  child_imagery_precautions: 'activation',
+  parent_work: 'friend_pair',
+  parent_child_collusion: 'mutual_hold',
   evidence_limits: 'scales',
   exact_scene: 'pebbles',
   experiential_avoidance: 'rescript',
@@ -92,8 +142,16 @@ export const PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   therapist_schemas: 'layers',
   therapist_wellbeing: 'cup',
   therapy_aims: 'grown',
-  ...YOUNG_PRACTICE_NOTE_SIGN, ...ARNTZ_PRACTICE_NOTE_SIGN, ...FARRELL_PRACTICE_NOTE_SIGN, ...BEHARY_PRACTICE_NOTE_SIGN, ...HEATH_PRACTICE_NOTE_SIGN,
-  ...RAFAELI_PRACTICE_NOTE_SIGN, ...ROEDIGER_PRACTICE_NOTE_SIGN, ...FARRELL_SHAW_PRACTICE_NOTE_SIGN, ...VREESWIJK_PRACTICE_NOTE_SIGN, ...COUPLES_PRACTICE_NOTE_SIGN,
+  ...YOUNG_PRACTICE_NOTE_SIGN,
+  ...ARNTZ_PRACTICE_NOTE_SIGN,
+  ...FARRELL_PRACTICE_NOTE_SIGN,
+  ...BEHARY_PRACTICE_NOTE_SIGN,
+  ...HEATH_PRACTICE_NOTE_SIGN,
+  ...RAFAELI_PRACTICE_NOTE_SIGN,
+  ...ROEDIGER_PRACTICE_NOTE_SIGN,
+  ...FARRELL_SHAW_PRACTICE_NOTE_SIGN,
+  ...VREESWIJK_PRACTICE_NOTE_SIGN,
+  ...COUPLES_PRACTICE_NOTE_SIGN,
 };
 
 /** Знак раздела «Для терапевта»; раздела нет в таблице — без знака (не выдумываем). */
@@ -102,11 +160,13 @@ export const practiceNoteSign = (noteId: string): GuideSign | null =>
 
 /** Знак группы режимов по id (лист режима, заголовок группы в палитре холста); без группы — общий
  *  знак режимов. Таблица и защита от ключей прототипа — modeGroupLook (shared). */
-export const modeGroupSign = (groupId: string | undefined): GuideSign => modeGroupLook(groupId).sign;
+export const modeGroupSign = (groupId: string | undefined): GuideSign =>
+  modeGroupLook(groupId).sign;
 
 /** Знак режима — свой («Сердитый Ребёнок» — Flare, решение 6) или знак его группы; режим без группы
  *  (свой режим терапевта) — общий знак режимов. Таблица своих знаков — MODE_OWN_SIGN (shared). */
-export const modeSign = (modeId: string): GuideSign => modeLook(modeId, getModeById(modeId)?.groupId).sign;
+export const modeSign = (modeId: string): GuideSign =>
+  modeLook(modeId, getModeById(modeId)?.groupId).sign;
 
 /** Номер домена схемы 1–5 для DomainArt; неизвестная схема — 0, картинки нет. */
 export function schemaDomain(schemaId: string): number {
