@@ -1,12 +1,9 @@
 import type { ModeGuideBuilder } from '../types';
 import { buildDetachedProtectorGuide } from './detachedProtector';
 import { buildDetachedSelfSootherGuide } from './detachedSelfSoother';
-import { copingFarrellAvoid } from './copingFarrell';
-import { avoidanceMore } from './modesStevens';
-import { angryProtectorMore } from './angryProtectorMore';
+import * as mc from './moreStevensCoping';
 import * as cambB from './avoidanceCambridgeB';
 import * as cc from './modesCambridgeC';
-import * as stv from './copingStevens';
 // Избегающие копинговые режимы. Избегание защищает от угрозы, которую
 // предсказывает схема, — с ним работают через скрытые страхи [Хис, гл. 11]; оно
 // подкрепляет само себя, поэтому без поведенческой части не уходит [Рафаэли,
@@ -32,12 +29,14 @@ export const buildAvoidanceGuides: ModeGuideBuilder = (tr) => [
     behavioral:
       'Главное здесь — избегать меньше: домашние задания и шаги навстречу страшному, за каждый шаг — подкрепление [Арнтц, 5.4.1]. На первые минуты, когда режим замечен: позвонить другу, который поддержит, собираться под бодрую музыку, взять с собой собаку, чтобы идти не одному. Надолго — ступени по расписанию: двадцать минут в парке трижды в неделю, а если две недели получалось — час в кафе раз в неделю; к приёму подписывают схему, которую он ослабляет [Фаррелл, гл. 4.5].',
     voice: cambB.avoidantVoice(tr),
-    more: [...stv.avoidantProtectorStevens,
-      ...copingFarrellAvoid,
-      'Режим может охватить всю жизнь: любовь, работу, простые радости. Жизнь в тесных рамках кажется человеку жалкой, но лучше риска снова испытать боль [Рафаэли, гл. 6].',
-      'Избегают и в мыслях: отгоняют воспоминания, заполняют время удовольствиями, обрывают отношения при первом намёке на обязательства. Отвлечение работает недолго, одиночество и пустота остаются [Рафаэли, гл. 6].',
-    ].concat(avoidanceMore, cambB.avoidantProtectorCambridgeBMore),
-    techniques: ['pattern_breaking', 'mode_interview', 'pros_cons', 'future_imagery', 'schema_diary'],
+    more: mc.avoidantProtectorMoreAll,
+    techniques: [
+      'pattern_breaking',
+      'mode_interview',
+      'pros_cons',
+      'future_imagery',
+      'schema_diary',
+    ],
     moreTechniques: [
       'exposure',
       'chairwork',
@@ -84,7 +83,7 @@ export const buildAvoidanceGuides: ModeGuideBuilder = (tr) => [
     behavioral:
       'Замечать момент, когда поднимается стена, и пробовать сказать о задетом чувстве прямо.',
     voice: cc.angryProtectorVoice(tr),
-    more: [...angryProtectorMore, ...cc.angryProtectorCambridgeCMore, ...stv.angryProtectorStevens],
+    more: mc.angryProtectorMoreAll,
     moreTechniques: ['flashcards'],
     techniques: [
       'empathic_confrontation',

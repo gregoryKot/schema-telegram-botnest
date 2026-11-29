@@ -1,9 +1,8 @@
 import type { ModeGuideBuilder } from '../types';
 import { buildAbandonedChildGuide } from './abandonedChild';
 import { buildLonelyChildGuide } from './lonelyChild';
-import { vulnerableChildMore } from './couplesModes';
 import * as cc from './modesCambridgeC';
-import * as stv from './copingStevens';
+import { vulnerableChildMoreAll } from './moreStevens';
 /** Режимы: vulnerable_child, lonely_child, abandoned_child, humiliated_child, dependent_child. */
 export const buildVulnerableChildGuides: ModeGuideBuilder = (tr) => [
   {
@@ -20,7 +19,7 @@ export const buildVulnerableChildGuides: ModeGuideBuilder = (tr) => [
     behavioral:
       'Подходить ближе к надёжным людям, прямо просить о своём и учиться хвалить себя, как это делает терапевт. Из отношений, где есть насилие, — выходить [Арнтц ПРЛ, гл. 9; Арнтц, 6.1.3; Кембридж, табл. 9.1].',
     voice: cc.vulnerableChildVoice(tr),
-    more: [...vulnerableChildMore, ...cc.vulnerableChildCambridgeCMore, ...stv.vulnerableChildStevens, ...stv.vulnerableTriggersStevens],
+    more: vulnerableChildMoreAll,
     techniques: [
       'imagery_rescripting',
       'chairwork',

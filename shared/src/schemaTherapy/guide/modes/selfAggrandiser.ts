@@ -1,12 +1,6 @@
 import type { ModeGuide, Tr } from '../types';
-import { selfAggrandiserMore } from './selfAggrandiserCambridge';
-import { copingFarrellAggr } from './copingFarrell';
-import { aggrandiserHeathDosbor } from '../heathDosborMore';
-import { SELF_AGGRANDISER_MORE } from './beharyMore';
-import { aggrBetweenY3, aggrYoung3Voice } from './selfAggrandiserYoung3';
-import { aggrYoung3Roediger } from './selfAggrandiserRoediger';
-import * as cc from './modesCambridgeC';
-import * as stv from './copingStevens';
+import { aggrYoung3Voice } from './selfAggrandiserYoung3';
+import * as mc from './moreStevensCoping';
 /** Гиперкомпенсация: Самовозвеличиватель (справочник, режимы нарциссизма). */
 export const buildSelfAggrandiserGuide = (tr: Tr): ModeGuide => ({
   modeId: 'self_aggrandiser',
@@ -21,15 +15,14 @@ export const buildSelfAggrandiserGuide = (tr: Tr): ModeGuide => ({
   behavioral:
     'Меньше хвастаться и принижать других, соблюдать правила, просить, а не требовать, показать уязвимость надёжному человеку [Кембридж, табл. 9.1]. Учиться переносить обиду и одиночество без ухода в Отстранённого Самоутешителя [Рафаэли, гл. 26]. Вечер в роли слушателя, без реплик ради восхищения; опыты, где сравнивают, что приносит доминирование и что — забота о близком [Янг, гл. 10]. Шаги к взаимности отмечают так же твёрдо, как конфронтируют нарушения: простым признанием усилия, без превосходных степеней и без похвалы статусу или вещам. Лесть кормит фасад, а тепло к человеку без глянца учит, что доказывать нечего [Бехари, гл. 7]. Надолго гиперкомпенсацию ослабляют новые знакомства, например через спортклуб, внимание к сильным сторонам других людей вместо их оценки и признание собственных слабостей: они есть у всех [Фаррелл, гл. 4.5].',
   voice: aggrYoung3Voice(tr),
-  more: [
-    ...cc.aggrandiserMoreBase,
-    ...copingFarrellAggr,
-    ...selfAggrandiserMore,
-    ...cc.aggrandiserFlatteryMore,
-  ].concat(stv.selfAggrandiserDiaryStevens, aggrandiserHeathDosbor, SELF_AGGRANDISER_MORE, aggrYoung3Roediger, [
-    'Гиперкомпенсация складывается ещё в детстве: ребёнок, которому не хватало внимания, добывает его обаянием, игрой, артистизмом; стыдящийся себя рвётся обогнать сверстников или командовать ими; запуганный прячет страх за напускной крутизной. Нарциссизм — образец этого стиля: статус, внешность и успех поверх пустоты, одиночества и неполноценности; родители часто не замечали эмоциональных потребностей ребёнка и использовали его для своих. Триумф облегчает ненадолго, а схему не лечит: кажется, что всё решит ещё один успех, но при серьёзной неудаче схема включается и грандиозность рассыпается [Рафаэли, гл. 7].',
-  ]),
-  techniques: ['empathic_confrontation', 'chairwork', 'pros_cons', 'mode_interview', 'imagery_rescripting'],
+  more: mc.selfAggrandiserMoreAll,
+  techniques: [
+    'empathic_confrontation',
+    'chairwork',
+    'pros_cons',
+    'mode_interview',
+    'imagery_rescripting',
+  ],
   moreTechniques: [
     'limit_setting',
     'current_role_play',
@@ -37,7 +30,7 @@ export const buildSelfAggrandiserGuide = (tr: Tr): ModeGuide => ({
     'safety_bubble',
     'flashcards',
   ],
-  betweenSessions: [...aggrBetweenY3, ...stv.selfAggrandiserBetween],
+  betweenSessions: mc.selfAggrandiserBetweenAll,
   stuck:
     'Терапевт подчиняется (включается его Послушный Капитулянт) или вступает в соревнование — тут особенно нужна супервизия [Кембридж, гл. 18–19]; труднее всего противостоять терапевту с Самопожертвованием или Покорностью [Янг, гл. 10]. Сессии легко заполняются самовозвеличением вместо работы. Такие клиенты уходят чаще других и рано: цель «забота вместо превосходства» режиму непонятна, фрустрацию он не терпит, от боли Одинокого Ребёнка бежит, терапевта отвергает как «недостаточно хорошего», а кризис кончился — и терапия больше не нужна. Удерживают напоминание о цене (любовь, карьера) и привязанность, выросшая из контакта с Одиноким Ребёнком. Кормить нарциссические потребности ради удержания нельзя [Янг, гл. 10]. Терапевт тянет с эмпатической конфронтацией и ограничениями или подыгрывает жажде признания, и клиент так и не учится принимать заботу как Уязвимый Ребёнок [Кембридж, табл. 3.3].',
   sources:

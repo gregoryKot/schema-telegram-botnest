@@ -22,7 +22,8 @@ export const healthyAdultPlanStevens: string[] = [
   'Вспомнить собственный путь [Стивенс-Рёдигер, гл. 6]: вопрос клиенту о случае, когда из напряжения удалось прийти к Здоровому Взрослому, и что было по шагам. Эту последовательность режимов повторять, чтобы легче переключаться на сбалансированный взгляд.',
 ];
 
-export const chairworkStevens: string[] = [...chairworkStevens9,
+export const chairworkStevens: string[] = [
+  ...chairworkStevens9,
   'Проверка перед ответом Критику [Стивенс-Рёдигер, гл. 8]. Послание Критика переформулируют во второе лицо для пустого стула-объекта; клиента на стул Критика не сажают. Клиент встаёт как Здоровый Взрослый над стульями и проверяет, есть ли гнев на голос и сострадание к Ребёнку.',
   'Исход проверки [Стивенс-Рёдигер, гл. 8]: гнев на голос и сострадание есть — Здоровый Взрослый отвечает Критику. Нет — клиент отождествлён с голосом: вернуться к Ребёнку и опоре, ответ отложить.',
 ];
@@ -44,7 +45,6 @@ export const probePhrasesMore: string[] = [
   ...probeBase,
   ...probePhrasesStevens,
 ];
-
 export const defusionMoreSt: string[] = tw.defusionMoreStevens;
 export const compassionStepsSt: string[] = tw.compassionStepsStevens;
 export const compassionMoreSt: string[] = tw.compassionMoreStevens;

@@ -1,7 +1,6 @@
 import type { ModeGuide, Tr } from '../types';
-import { angryChildMoreBpd, angryChildMoreTechniques } from './couplesModes';
 import * as camb from './angryChildCambridgeB';
-import * as stvc from './childStevens';
+import { angryChildMoreAll, angryChildMoreTechniques } from './moreStevens';
 
 /** Сердитые детские режимы: Сердитый Ребёнок. */
 export const buildAngryChildGuide = (tr: Tr): ModeGuide => ({
@@ -17,8 +16,14 @@ export const buildAngryChildGuide = (tr: Tr): ModeGuide => ({
   behavioral:
     'Учиться говорить о злости: упражнение «Жалобы» от мелких раздражений до недовольства самим терапевтом [Кембридж, бокс 6.13]. Последний шаг — ролевая игра, где тот же гнев говорят прямо, лучше с аудиозаписью [Фаррелл, 5.5; Арнтц, 9.4]. Выражение гнева и социальные навыки удобно отрабатывать с видеозаписью как обратной связью: клиент видит себя со стороны [Арнтц, 7.4]. Перед репетицией прямого разговора дают выговориться, в том числе о детских ситуациях, иначе навык не усваивается [Янг, гл. 9]. Гнев дома без понятного источника — чаще остаток старого гнева: его разряжают нагрузкой (подушка, груша, спорт, даже уборка), а что его запустило, разбирают на следующей сессии [Арнтц ПРЛ, гл. 9]. Клиент учится ловить ранние сигналы тела — волну жара, напряжение, сжатые челюсти: в гневе думать трудно, и тело замечает режим раньше мыслей [Фаррелл, 4.4]. В ролевой игре сначала Здоровый Взрослый признаёт гнев — злиться нормально, это похоже на то, что было в детстве, — потом мягко конфронтирует себя: так нужного не получить. Терапевт играет другого человека, клиент встаёт на его место и проверяет, закрывает ли новый способ потребность. Разбор «что сделал Сердитый Ребёнок → как ответил другой → в каком режиме тот оказался → как ответил бы Здоровый Взрослый» показывает, что гнев включает режимы у других, и помогает снизить накал [Фаррелл, 5.5.1].',
   voice: camb.angryChildVoice(tr),
-  more: [...angryChildMoreBpd, ...camb.angryChildCambridgeMore, ...stvc.angryChildStevens],
-  techniques: ['chairwork', 'anger_expression', 'empathic_confrontation', 'limit_setting', 'imagery_rescripting'],
+  more: angryChildMoreAll,
+  techniques: [
+    'chairwork',
+    'anger_expression',
+    'empathic_confrontation',
+    'limit_setting',
+    'imagery_rescripting',
+  ],
   moreTechniques: angryChildMoreTechniques,
   betweenSessions: [
     {

@@ -6,7 +6,7 @@ import {
 } from './farrellShawMore';
 import { buildPatternBreakingMore } from './patternBreakingRafaeli';
 import * as cambB from './patternBreakingCambridgeB';
-import { prosConsStepsStevens9 } from './chairworkStevens9';
+import { prosConsTail9 } from './chairworkStevens9';
 /** Техники: pattern_breaking, pros_cons. */
 export const buildPatternBreakingTechniques: TechniqueGuideBuilder = (tr) => [
   {
@@ -47,8 +47,8 @@ export const buildPatternBreakingTechniques: TechniqueGuideBuilder = (tr) => [
       'Перейти к сегодня. Что режим даёт и во что обходится. «За» обычно на короткий срок, а «против» держат проблему [Кембридж, гл. 9]. Арнтц и Якоб сначала подробно признают все плюсы, минусы — потом [Арнтц, 5.2.3].',
       'Посчитать цену честно и конкретно: усталость, затаённая обида, одиночество, выгорание, потерянные отношения.',
       'Найти, что сохранить. У режима есть сильная сторона, её стоит оставить в разумном виде: Послушный Капитулянт чуток к другим, Перфекционист организован [Хис, гл. 11].',
-      'Дать клиенту решить: отпустить режим, убавить громкость или пока оставить.',
-    ...prosConsStepsStevens9],
+      ...prosConsTail9,
+    ],
     voice: [
       tr(
         'Давай честно: что этот режим тебе даёт? И чего он тебе стоит — в силах, в отношениях?',

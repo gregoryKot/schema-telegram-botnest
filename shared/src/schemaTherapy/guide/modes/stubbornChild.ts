@@ -1,5 +1,5 @@
 import type { ModeGuide, Tr } from '../types';
-import { stubbornChildBetween } from './childStevens';
+import { stubbornChildBetweenAll } from './moreStevens';
 
 /** Сердитые детские режимы: Упрямый Ребёнок. */
 export const buildStubbornChildGuide = (tr: Tr): ModeGuide => ({
@@ -32,22 +32,14 @@ export const buildStubbornChildGuide = (tr: Tr): ModeGuide => ({
     'Ещё один ход — вслух предположить, что под упрямством гнев или бессильное разочарование: когда с клиентом обходились несправедливо или жёстко, возмутиться открыто было нельзя. Для этого терапевту нужно знать его историю [Арнтц, 7.1.3].',
     'Если клиент упрямится перед каждым новым вызовом или упрямство не сдвинуть ничем, это уже Избегающий Защитник. В обоих случаях паттерн вносят в карту режимов и обсуждают с клиентом [Арнтц, 7.1.3].',
   ],
-  techniques: ['chairwork', 'empathic_confrontation', 'imagery_rescripting', 'future_imagery'],
-  moreTechniques: ['anger_expression', 'mode_map'],
-  betweenSessions: [
-    ...stubbornChildBetween,
-    {
-      kind: 'custom',
-      title: 'Одно открытое «нет»',
-      text: 'Каждый день высказать одно предпочтение или отказ в мелочи: фильм, кафе, время встречи. Сказать прямо, без «как хочешь». Вечером записать, что было трудно и чем всё закончилось.',
-    },
-    {
-      kind: 'task',
-      type: 'mode_intro',
-      title: 'Карточка режима',
-      note: 'Когда включается упрямство и против чего оно протестует',
-    },
+  techniques: [
+    'chairwork',
+    'empathic_confrontation',
+    'imagery_rescripting',
+    'future_imagery',
   ],
+  moreTechniques: ['anger_expression', 'mode_map'],
+  betweenSessions: stubbornChildBetweenAll,
   stuck:
     'Задания не делаются, а терапевт то делает вид, что всё в порядке, то начинает давить. Лучше сделать невыполненное задание темой сессии: какой режим заблокировал шаг [Арнтц, 7.4].',
   sources:
