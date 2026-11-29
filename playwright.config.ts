@@ -51,6 +51,7 @@ export default defineConfig({
         'sheet-scroll.spec.ts',
         'wheel-fit.spec.ts',
         'telegram-dark.spec.ts',
+        'first-tour.spec.ts',
       ],
       use: { ...commonUse, baseURL: 'http://127.0.0.1:4173' },
     },
