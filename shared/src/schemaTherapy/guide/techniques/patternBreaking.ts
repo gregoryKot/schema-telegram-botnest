@@ -6,7 +6,7 @@ import {
 } from './farrellShawMore';
 import { buildPatternBreakingMore } from './patternBreakingRafaeli';
 import * as cambB from './patternBreakingCambridgeB';
-
+import { prosConsStepsStevens9 } from './chairworkStevens9';
 /** Техники: pattern_breaking, pros_cons. */
 export const buildPatternBreakingTechniques: TechniqueGuideBuilder = (tr) => [
   {
@@ -48,7 +48,7 @@ export const buildPatternBreakingTechniques: TechniqueGuideBuilder = (tr) => [
       'Посчитать цену честно и конкретно: усталость, затаённая обида, одиночество, выгорание, потерянные отношения.',
       'Найти, что сохранить. У режима есть сильная сторона, её стоит оставить в разумном виде: Послушный Капитулянт чуток к другим, Перфекционист организован [Хис, гл. 11].',
       'Дать клиенту решить: отпустить режим, убавить громкость или пока оставить.',
-    ],
+    ...prosConsStepsStevens9],
     voice: [
       tr(
         'Давай честно: что этот режим тебе даёт? И чего он тебе стоит — в силах, в отношениях?',
@@ -59,6 +59,6 @@ export const buildPatternBreakingTechniques: TechniqueGuideBuilder = (tr) => [
     cautions:
       'Перед самосостраданием этот шаг пропускают чаще всего — и добрые слова потом не приживаются [Кембридж, гл. 10].',
     sources:
-      '[Арнтц, 5.2, 5.2.3, 5.5, 9.2], [Кембридж, гл. 9–10], [Янг, гл. 3, 5], [Хис, гл. 11], [Фаррелл-Шоу, модуль 8]',
+      '[Арнтц, 5.2, 5.2.3, 5.5, 9.2], [Кембридж, гл. 9–10], [Янг, гл. 3, 5], [Хис, гл. 11], [Фаррелл-Шоу, модуль 8], [Стивенс-Рёдигер, гл. 11]',
   },
 ];
