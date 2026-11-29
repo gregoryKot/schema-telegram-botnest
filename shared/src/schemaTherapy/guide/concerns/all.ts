@@ -13,7 +13,7 @@ import { buildNeurodivergenceGuide } from './neurodivergence';
 import { buildOcdGuide } from './ocd';
 import { buildOtherPersonalityDisordersGuide } from './other_personality_disorders';
 import { buildPtsdGuide } from './ptsd';
-import { buildRelationshipGuide } from './relationshipYoung';
+import { buildRelationshipGuide } from './relationshipStevens';
 import type { ConcernGuide, ConcernGuideBuilder } from './types';
 
 export type { ConcernGuide, ConcernGuideBuilder } from './types';
