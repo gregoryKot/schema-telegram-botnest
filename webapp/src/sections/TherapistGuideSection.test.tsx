@@ -44,7 +44,7 @@ vi.mock('../../../shared/src/schemaTherapy/guide', async () => {
     techniqueGuide: (_tr: unknown, id: string) => f.FIXTURE_TECHNIQUES.find((t) => t.id === id) ?? null,
   };
 });
-vi.mock('../api', () => ({ api: { trackEvent: vi.fn() } }));
+vi.mock('../api', () => ({ api: { trackEvent: vi.fn(), getConceptIndex: () => Promise.resolve({ clients: [] }), getTherapyClients: () => Promise.resolve([]) } }));
 import { api } from '../api';
 
 const trackEvent = api.trackEvent as unknown as ReturnType<typeof vi.fn>;

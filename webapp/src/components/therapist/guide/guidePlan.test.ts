@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TechniqueGuide } from '../../../../../shared/src/schemaTherapy/guide';
-import { betweenRubricSeed, betweenSeed, channelSeed, interventionSeed, planDraft, pointLabel, sessionSeed } from './guidePlan';
+import { betweenRubricSeed, betweenSeed, channelSeed, interventionSeed, planDraft, pointLabel, seedFor, sessionSeed } from './guidePlan';
 
 describe('guidePlan — заготовка пункта плана из статьи справочника', () => {
   it('направление «Как работать»: рубрика и поле — ключ направления, текст по предложениям', () => {
@@ -36,5 +36,13 @@ describe('guidePlan — заготовка пункта плана из стат
   it('заготовка помнит статью: вид, id и поле', () => {
     const draft = planDraft(channelSeed('behavioral', 'Договориться.'), { kind: 'mode', id: 'bully_attack' });
     expect(draft.sourceAddress).toBe('mode:bully_attack/behavioral');
+  });
+
+  it('seedFor: рубрика из правила поля, «выбор» — подсказка по тексту, поле без «В план» и группа «терапевт» — ошибка', () => {
+    expect(seedFor('concern', 'crisis', ['Оценить риск.'])).toMatchObject({ rubric: 'safety', label: 'Безопасность' });
+    expect(seedFor('concern', 'crisis', ['Оценить риск.']).pickRubric).toBeUndefined();
+    expect(seedFor('schema', 'interventions', ['Рескриптинг сцен.'])).toMatchObject({ pickRubric: true });
+    expect(() => seedFor('mode', 'sources', ['x'])).toThrow('нет рубрики');
+    expect(() => seedFor('note', 'text', ['x'], { group: 'therapist' })).toThrow('нет рубрики');
   });
 });

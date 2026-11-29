@@ -8,6 +8,10 @@
       "blocks": 12,
       "msCeiling": 500
     },
+    "concept-index": {
+      "blocks": 104,
+      "msCeiling": 500
+    },
     "former-therapist": {
       "blocks": 16,
       "msCeiling": 500
