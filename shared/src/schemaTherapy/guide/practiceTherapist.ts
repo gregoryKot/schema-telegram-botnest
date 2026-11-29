@@ -1,6 +1,6 @@
 import type { PracticeNotesBuilder } from './types';
 import * as care from './practiceTherapistCare';
-import { buildPracticeTherapistCulture } from './practiceTherapistCulture';
+import { buildPracticeTherapistCulture } from './practiceTherapistCultureNeuro';
 import { buildPracticeTherapistSchemas } from './practiceTherapistSchemas';
 import { buildPracticeTherapistArntz } from './practiceTherapistArntz';
 import { buildPracticeSelfPractice } from './practiceSelfPractice';

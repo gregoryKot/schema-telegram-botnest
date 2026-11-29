@@ -43,7 +43,6 @@
 
 ## В работе
 
-- 🔧 **Справочник из книг: карта Кахья (ред.) «Neuro-affirming Approaches in Schema Therapy» (нейроотличные клиенты)** — карта `docs/guide-sources/Kahya.md` согласована агентом по поручению владельца 2026-11-26: 266 строк, 234 «да», 29 «пропустить», 3 «отложено»; 9 пачек, сделано 7 из 9 (пачка 1 — статья `neurodivergence`, #1752; пачки 2–3 — #1833; пачки 4, 5, 8 — заметки `affirming_limit_setting`, `demand_avoidance_stance`, досбор `parent_work`, #1836; пачка 9 — #1837). Новый запрос `neurodivergence` (пачки 1–3), заметки `neuro_session_adaptations`, `affirming_limit_setting`, `demand_avoidance_stance`, `rejection_sensitivity`, `positive_schemas`, `broaching_difference`, техника `inner_home_resourcing`; пачка 8 — после пачки 10 карты «Дети», пачка 9 — досбор `ptsd`.
 
 ## Следующее
 
@@ -163,6 +162,7 @@
 
 ## Сделано
 
+- ✅ **Справочник из книг: карта Кахья (ред.) «Neuro-affirming Approaches in Schema Therapy» (нейроотличные клиенты) — карта закрыта, 9 из 9** — карта `docs/guide-sources/Kahya.md` согласована агентом по поручению владельца 2026-11-26: 266 строк, 234 «да», 29 «пропустить», 3 «отложено»; 9 пачек, сделано 9 из 9 (пачка 1 — статья `neurodivergence`, #1752; пачки 2–3 — #1833; пачки 4, 5, 8 — заметки `affirming_limit_setting`, `demand_avoidance_stance`, досбор `parent_work`, #1836; пачки 6–7 — #1838; пачка 9 — #1837). Новый запрос `neurodivergence` (пачки 1–3), заметки `neuro_session_adaptations`, `affirming_limit_setting`, `demand_avoidance_stance`, `rejection_sensitivity`, `positive_schemas`, `broaching_difference`, техника `inner_home_resourcing`; пачка 8 — после пачки 10 карты «Дети», пачка 9 — досбор `ptsd`.
 - ✅ **Справочник из книг: карта ван Фресвайк, Брурсен, Шуринк (осознанность) — карта закрыта, 10 из 10** — `docs/guide-sources/ван-Фресвайк.md`: пачки 1–4 — #1691, #1745, #1762, #1765; 5, 8, 10 — #1793; 6 и остаток 5 и 8 — #1807; 7 и 9 — #1831 (заметки «Для терапевта» `mbst_suitability`, `mbst_group_difficulties`, техники `mindful_juggling`, `mindful_talk_with_close_ones`). Строк «да» без «сделано» нет.
 - ✅ **Справочник из книг: карта Луз и др. (дети и подростки) — карта закрыта, 16 из 16** — `docs/guide-sources/Дети.md` в статусе «разобрано»: ядро запроса `adolescents` — #1698; оценка, психообразование, форматы — #1720; отношения, кризис, подросток и родитель — #1749; игра, куклы, истории `child_mode_play` — #1755; рисунки режимов, стулья и образы с детьми, «Внутренний дом» — #1818; задания и карточки, детские проявления режимов, работа с родителями — #1828; семейная доска, родительское присутствие, школа — #1829; детская группа `child_group`, запрос `infant_regulation`, досбор `eating_disorders` — #1830.
 - ✅ **Справочник из книг: карта Стивенс, Рёдигер «Breaking Negative Relationship Patterns» — карта закрыта, 13 из 13** — `docs/guide-sources/Стивенс-Рёдигер.md`: пачки 1–3 — #1819; 4–6 — #1832; 7–9 — #1835; 10–12 — #1839; 13 — #1841; строк «да» без «сделано» нет, «отложено» остаётся в карте.
