@@ -56,7 +56,7 @@ export const buildBorrowedThirdWaveTechniques: TechniqueGuideBuilder = (tr) => [
     evidence:
       'Метаанализ Кирби и соавт. (2017): вмешательства, основанные на сострадании, дают умеренный эффект по сравнению с контрольными условиями.',
     sources:
-      '[Хис, гл. 17]. Gilbert P. Compassion Focused Therapy: Distinctive Features. Routledge, 2010. Kirby J. N., Tellegen C. L., Steindl S. R. A meta-analysis of compassion-based interventions: Current state of knowledge and future directions. Behavior Therapy, 2017.',
+      '[Хис, гл. 17]. Gilbert P. Compassion Focused Therapy: Distinctive Features. Routledge, 2010. Kirby J. N., Tellegen C. L., Steindl S. R. A meta-analysis of compassion-based interventions: Current state of knowledge and future directions. Behavior Therapy, 2017, [Стивенс-Рёдигер, гл. 12]',
   },
   {
     id: 'motivational_interviewing',
