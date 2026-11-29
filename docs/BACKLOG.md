@@ -43,7 +43,7 @@
 
 ## В работе
 
-- 🔧 **Справочник из книг: карта Кахья (ред.) «Neuro-affirming Approaches in Schema Therapy» (нейроотличные клиенты)** — карта `docs/guide-sources/Kahya.md` согласована агентом по поручению владельца 2026-11-26: 266 строк, 234 «да», 29 «пропустить», 3 «отложено»; 9 пачек, сделано 1 из 9 (пачка 1 — статья `neurodivergence`, #1752). Новый запрос `neurodivergence` (пачки 1–3), заметки `neuro_session_adaptations`, `affirming_limit_setting`, `demand_avoidance_stance`, `rejection_sensitivity`, `positive_schemas`, `broaching_difference`, техника `inner_home_resourcing`; пачка 8 — после пачки 10 карты «Дети», пачка 9 — досбор `ptsd`.
+- 🔧 **Справочник из книг: карта Кахья (ред.) «Neuro-affirming Approaches in Schema Therapy» (нейроотличные клиенты)** — карта `docs/guide-sources/Kahya.md` согласована агентом по поручению владельца 2026-11-26: 266 строк, 234 «да», 29 «пропустить», 3 «отложено»; 9 пачек, сделано 3 из 9 (пачка 1 — статья `neurodivergence`, #1752; пачки 2–3 — #1833). Новый запрос `neurodivergence` (пачки 1–3), заметки `neuro_session_adaptations`, `affirming_limit_setting`, `demand_avoidance_stance`, `rejection_sensitivity`, `positive_schemas`, `broaching_difference`, техника `inner_home_resourcing`; пачка 8 — после пачки 10 карты «Дети», пачка 9 — досбор `ptsd`.
 
 ## Следующее
 
