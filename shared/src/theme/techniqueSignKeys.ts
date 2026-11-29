@@ -66,7 +66,9 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   'breathing_space',
   'body_scan',
   'schema_lens',
-  'healthy_light', 'juggling_balls', 'pause_talk',
+  'healthy_light',
+  'juggling_balls',
+  'pause_talk',
   // TechniqueSignsRafaeli.tsx — техники из книги Рафаэли, Бернштейн и Янга
   'rupture_mend',
   'life_columns',

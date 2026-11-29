@@ -1,4 +1,5 @@
-import { detachedProtectorYoungMore } from './detachedProtectorYoung'; import { detachedBreakMbst } from '../practiceMbstGroupMore';
+import { detachedProtectorYoungMore } from './detachedProtectorYoung';
+import { detachedBreakMbst } from '../practiceMbstGroupMore';
 /** «Подробнее» к режиму detached_protector: вынесено, чтобы detachedProtector.ts не рос. */ import { detachedProtectorArntzConcept } from './arntzConceptMore';
 export const detachedProtectorMore: string[] = [
   'Избегание бывает направлено на саму терапию: «забытые» задания, поверхностные темы, опоздания, ранний уход из терапии. Со стороны такой клиент выглядит вполне благополучным [Янг, гл. 1].',

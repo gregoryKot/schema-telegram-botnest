@@ -18,7 +18,8 @@ import { buildPracticeModeStates } from './practiceModeStates';
 import { buildPracticeMethodFarrellShaw } from './practiceMethodFarrellShaw';
 import { buildPracticeMindfulness } from './practiceMindfulness';
 import { buildPracticeMbst } from './practiceMbst';
-import { buildPracticeMbstGroup } from './practiceMbstGroup'; import { buildPracticeCouples } from './practiceCouples';
+import { buildPracticeMbstGroup } from './practiceMbstGroup';
+import { buildPracticeCouples } from './practiceCouples';
 import { buildPracticeInfantModes } from './practiceInfantModes';
 
 /**
@@ -68,6 +69,7 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeMethodFarrellShaw(tr),
   ...buildPracticeMindfulness(tr),
   ...buildPracticeMbst(tr),
-  ...buildPracticeMbstGroup(tr), ...buildPracticeCouples(tr),
+  ...buildPracticeMbstGroup(tr),
+  ...buildPracticeCouples(tr),
   ...buildPracticeInfantModes(tr),
 ];

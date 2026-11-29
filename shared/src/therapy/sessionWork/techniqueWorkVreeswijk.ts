@@ -3,7 +3,10 @@ import type { TechniqueWorkDef } from './techniqueWork';
 import { MINDFUL_TECHNIQUE_WORK } from './techniqueWorkMindful';
 
 /** «Что делали»: техники из книги ван Фресвайк, Брурсен и Шуринк об осознанности в схема-терапии. */
-export const VREESWIJK_TECHNIQUE_WORK: Record<VreeswijkTechniqueId, TechniqueWorkDef> = {
+export const VREESWIJK_TECHNIQUE_WORK: Record<
+  VreeswijkTechniqueId,
+  TechniqueWorkDef
+> = {
   three_minute_breathing_space: {
     name: 'Трёхминутная пауза',
     fields: [
