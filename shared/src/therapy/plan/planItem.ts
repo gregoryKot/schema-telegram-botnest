@@ -20,8 +20,9 @@ export type GuideChannel = (typeof GUIDE_CHANNELS)[number]['id'];
 export const channelLabel = (c: { title: string; hint: string }) =>
   `${c.title} (${c.hint})`;
 
-/** Рубрики плана в порядке показа: направления справочника, «На сессии», «Между сессиями», своё. */
+/** Рубрики плана в порядке показа: безопасность, направления справочника, «На сессии», «Между сессиями», своё. */
 export const PLAN_RUBRICS = [
+  'safety',
   'relationship',
   'cognitive',
   'experiential',
@@ -36,6 +37,7 @@ export const PLAN_RUBRIC_LABEL: Record<PlanRubric, string> = {
   ...(Object.fromEntries(
     GUIDE_CHANNELS.map((c) => [c.id, channelLabel(c)]),
   ) as Record<GuideChannel, string>),
+  safety: 'Безопасность',
   session: 'На сессии',
   between: 'Между сессиями',
   custom: 'Своё',
