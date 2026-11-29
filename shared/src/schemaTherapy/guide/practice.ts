@@ -20,6 +20,7 @@ import { buildPracticeMindfulness } from './practiceMindfulness';
 import { buildPracticeMbst } from './practiceMbst';
 import { buildPracticeCouples } from './practiceCouples';
 import { buildPracticeInfantModes } from './practiceInfantModes';
+import { buildPracticeNeuro } from './practiceNeuro';
 
 /**
  * «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание —
@@ -70,4 +71,5 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeMbst(tr),
   ...buildPracticeCouples(tr),
   ...buildPracticeInfantModes(tr),
+  ...buildPracticeNeuro(tr),
 ];
