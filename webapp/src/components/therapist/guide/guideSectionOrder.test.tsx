@@ -12,6 +12,10 @@ import {
   DO_TITLE,
   EVIDENCE_TITLE,
   EXTRA_SLOT,
+  RELATED_GROUP_TITLE,
+  RELATED_KINDS,
+  RELATED_TITLE,
+  RELATED_VISIBLE,
   SAY_TITLE,
   SECTION_SLOT,
   STUCK_TITLE,
@@ -35,7 +39,8 @@ import { TechniqueSheet } from './TechniqueSheet';
 
 const tr = (_ty: string, vy: string) => vy;
 const noop = () => {};
-const sheet = { onOpenTechnique: noop, onClose: noop };
+const open = { onOpenMode: noop, onOpenSchema: noop, onOpenConcern: noop };
+const sheet = { ...open, onOpenTechnique: noop, onClose: noop };
 
 function slotOf(kind: GuideArticleKind, title: string) {
   const path = Object.keys(SECTION_TITLES[kind]).find(
@@ -44,9 +49,32 @@ function slotOf(kind: GuideArticleKind, title: string) {
   return (path && SECTION_SLOT[kind][path]) || EXTRA_SLOT[title];
 }
 
+const label = (s: Element) => s.getAttribute('aria-label')!;
+const RELATED_ORDER = RELATED_KINDS.map((k) => RELATED_GROUP_TITLE[k]);
+
+/** Нарушения блока «Связано» на листе: больше одного блока, чужая или не по порядку группа, больше пяти строк до раскрытия. */
+function relatedFaults(container: HTMLElement): string[] {
+  const blocks = [...container.querySelectorAll(`section[aria-label="${RELATED_TITLE}"]`)];
+  const faults = blocks.length > 1 ? [`блоков «${RELATED_TITLE}»: ${blocks.length}`] : [];
+  for (const block of blocks) {
+    const groups = [...block.querySelectorAll('section[aria-label]')];
+    const ranks = groups.map((g) => RELATED_ORDER.indexOf(label(g)));
+    if (ranks.some((r, i) => r < 0 || (i > 0 && r <= ranks[i - 1])))
+      faults.push(`группы: ${groups.map(label).join(' → ')}`);
+    for (const g of groups) {
+      const rows = g.querySelectorAll('.gd-row').length;
+      if (rows > RELATED_VISIBLE) faults.push(`${label(g)}: ${rows} строк`);
+    }
+  }
+  return faults;
+}
+
+const related: string[] = [];
+
 /** Заголовки разделов каждой панели вкладки (у ленты — одна «панель» на весь лист), в порядке DOM. */
 function titlesByPanel(node: ReactNode): string[][] {
   const { container } = render(<MemoryRouter>{node}</MemoryRouter>);
+  related.push(...relatedFaults(container));
   const panels = [...container.querySelectorAll('[data-tab]')];
   const scopes = panels.length > 0 ? panels : [container];
   const out = scopes.map((p) =>
@@ -140,6 +168,7 @@ describe('разделы листа идут в порядке таблицы п
               key={t.id}
               technique={t}
               usages={guide.techniqueUsageGroups(tr, t.id)}
+              {...open}
               onClose={noop}
             />
           )),
@@ -157,7 +186,7 @@ describe('разделы листа идут в порядке таблицы п
         guide
           .buildConcernGuides(tr)
           .map((c) => (
-            <ConcernGuideSheet key={c.id} concern={c} onClose={noop} />
+            <ConcernGuideSheet key={c.id} concern={c} {...open} onClose={noop} />
           )),
     ],
     [
@@ -192,6 +221,7 @@ describe('разделы листа идут в порядке таблицы п
   ] as const)('%s', (kind, build) => {
     const unknown = new Set<string>();
     const disorder: string[] = [];
+    related.length = 0;
     for (const node of build()) {
       for (const titles of titlesByPanel(node)) {
         const ranks = titles.map((t) => {
@@ -209,5 +239,6 @@ describe('разделы листа идут в порядке таблицы п
     }
     expect([...unknown]).toEqual([]);
     expect(disorder.slice(0, 3)).toEqual([]);
+    expect(related.slice(0, 3)).toEqual([]);
   });
 });

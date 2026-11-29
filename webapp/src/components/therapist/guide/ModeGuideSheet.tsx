@@ -38,8 +38,8 @@ export function ModeGuideSheet({ modeName, view, onOpenSchema, onOpenConcern, ..
       look={modeGuideLook(guide.modeId)} at={at} article={{ kind: 'mode', id: guide.modeId }}
       lead={<GuideSection title="Цель" text={guide.goal} address={at('goal')} />}
       related={<GuideRelated groups={[
-        { title: 'Схемы', address: at('schemas'), items: view.schemas, look: schemaGuideLook, onOpen: onOpenSchema },
-        { title: 'Запросы', items: onOpenConcern ? view.concerns : [], look: concernGuideLook, onOpen: onOpenConcern },
+        { kind: 'schema', address: at('schemas'), items: view.schemas, look: schemaGuideLook, onOpen: onOpenSchema },
+        { kind: 'concern', items: onOpenConcern ? view.concerns : [], look: concernGuideLook, onOpen: onOpenConcern },
       ]} />}
     >
       {channels.length > 0 && (

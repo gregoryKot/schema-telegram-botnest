@@ -6,7 +6,8 @@ import { GuideLinkRows } from './GuideLinkRows';
 import { GuideSection } from './GuideSection';
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuidePage } from './GuideSheet';
-import { GuideTechniques } from './GuideTechniques';
+import { GuideRelated } from './GuideRelated';
+import { modeGuideLook, techniqueGuideLook } from './guideLook';
 import { articleAddress } from './marks/guideMarkModel';
 
 /** Переходы с листа фазы: открыть лист режима, техники, заметки «Для терапевта» или соседний лист пути. */
@@ -39,6 +40,8 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
       </GuideSection>
     );
   };
+  const techniqueRows = techniques.map((t) => ({ id: t.id, name: t.name, sub: t.summary }));
+  const techniqueLook = (id: string) => { const t = techniques.find((x) => x.id === id); return t ? techniqueGuideLook(t) : null; };
   const around = [
     ...(prev ? [{ id: prev.id, name: `Раньше: ${prev.name}` }] : []),
     ...(next ? [{ id: next.id, name: `Дальше: ${next.name}` }] : []),
@@ -51,17 +54,11 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
       {DOING.map(part)}
       <GuideVoice lines={phase.voice} address={at('voice')} />
       {STUCK.map(part)}
-      {modes.length > 0 && (
-        <GuideSection title={PHASE_TITLES.modeIds} address={at('modeIds')}>
-          <GuideLinkRows items={modes} onOpen={onOpenMode} />
-        </GuideSection>
-      )}
-      <GuideTechniques title={PHASE_TITLES.techniques} techniques={techniques} address={at('techniques')} onOpen={onOpenTechnique} />
-      {notes.length > 0 && (
-        <GuideSection title={PHASE_TITLES.noteIds} address={at('noteIds')}>
-          <GuideLinkRows items={notes} onOpen={onOpenNote} />
-        </GuideSection>
-      )}
+      <GuideRelated groups={[
+        { kind: 'mode', address: at('modeIds'), items: modes, look: modeGuideLook, onOpen: onOpenMode },
+        { kind: 'technique', address: at('techniques'), items: techniqueRows, look: techniqueLook, onOpen: (id) => onOpenTechnique(id as TechniqueId) },
+        { kind: 'note', address: at('noteIds'), items: notes, onOpen: onOpenNote },
+      ]} />
       <GuideLinkRows items={around} onOpen={onOpenPhase} />
     </GuidePage>
   );
