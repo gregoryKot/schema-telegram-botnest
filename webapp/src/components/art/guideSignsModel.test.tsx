@@ -137,6 +137,7 @@ const NOTE_IDS = [
   'school_work',
   'child_group',
   'neuro_session_adaptations',
+  'affirming_limit_setting', 'demand_avoidance_stance',
 ];
 
 describe('знаки листов подсказок', () => {
