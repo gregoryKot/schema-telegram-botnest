@@ -20,6 +20,7 @@ export const CONCEPT_HISTORY_MAX = 20;
 export interface ConceptSnapshotSource {
   schemaIds: unknown;
   modeIds: unknown;
+  concernIds?: unknown;
   earlyExperience: string | null;
   unmetNeeds: string | null;
   triggers: string | null;
@@ -39,6 +40,7 @@ export function buildConceptSnapshot(
     savedAt,
     schemaIds: existing.schemaIds,
     modeIds: existing.modeIds,
+    concernIds: existing.concernIds ?? [],
     earlyExperience: existing.earlyExperience,
     unmetNeeds: existing.unmetNeeds,
     triggers: existing.triggers,

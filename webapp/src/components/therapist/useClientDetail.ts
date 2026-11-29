@@ -179,12 +179,12 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     deleteLoading, deleteError, confirmingDelete,
     tabLoading, clientTab, setClientTab,
     // Derived
-    activeSchemaIds, activeModeIds, ysqSchemaIds, selfSchemaIds,
+    activeSchemaIds, activeModeIds, activeConcernIds: conceptSave.activeConcernIds, ysqSchemaIds, selfSchemaIds,
     // Handlers
     openClient, deleteClient, requestDeleteClient, cancelDeleteClient,
     addNote: notes.addNote, removeNote: notes.removeNote, onTaskAssigned,
     patchConcept: conceptSave.patchConcept, restoreConcept: conceptSave.restoreConcept,
-    toggleSchemaId: conceptSave.toggleSchemaId, toggleModeId: conceptSave.toggleModeId,
+    toggleSchemaId: conceptSave.toggleSchemaId, toggleModeId: conceptSave.toggleModeId, toggleConcernId: conceptSave.toggleConcernId,
     saveAlias: sa.saveAlias, saveSessionInfo: sa.saveSessionInfo,
     handleRequestYsq, handleExport,
   };

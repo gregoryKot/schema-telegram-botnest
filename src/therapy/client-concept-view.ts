@@ -37,6 +37,8 @@ export const CLIENT_CONCEPT_HIDDEN: Record<string, string> = {
   copingStyles: WORK,
   goals: 'задачи терапии — решение владельца, клиенту не показывать',
   currentProblems: WORK,
+  concernIds:
+    'запросы и расстройства из справочника — рабочая гипотеза терапевта, клиенту не показывается',
   modeMapNodes: 'старый холст карты режимов — рабочая копия терапевта',
   modeMapEdges: 'старый холст карты режимов — рабочая копия терапевта',
   needLinks:

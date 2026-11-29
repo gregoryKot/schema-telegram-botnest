@@ -1020,3 +1020,34 @@ describe('ysq_data_deleted', () => {
     expect(sanitizeMeta('ysq_data_deleted', { attempts: 3 })).toBeUndefined();
   });
 });
+
+// Лист справочника «для клиента» (#1856): только откуда и что открыли, без клиента и записи.
+describe('guide_client_context_open', () => {
+  it('известные from и kind проходят, лишние поля отбрасываются', () => {
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'concept',
+        kind: 'mode',
+        clientId: '555',
+      }),
+    ).toEqual({ from: 'concept', kind: 'mode' });
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'guide_clients',
+        kind: 'all',
+      }),
+    ).toEqual({ from: 'guide_clients', kind: 'all' });
+  });
+
+  it('чужое значение или нет поля — meta отбрасывается целиком', () => {
+    expect(
+      sanitizeMeta('guide_client_context_open', { from: 'evil', kind: 'mode' }),
+    ).toBeUndefined();
+    expect(
+      sanitizeMeta('guide_client_context_open', { from: 'concept', kind: 'x' }),
+    ).toBeUndefined();
+    expect(
+      sanitizeMeta('guide_client_context_open', { from: 'concept' }),
+    ).toBeUndefined();
+  });
+});

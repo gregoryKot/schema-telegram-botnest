@@ -10,7 +10,7 @@ import { getFormerTherapistInfo } from '../../src/therapy/former-therapist-info'
 import { TherapyClientDataService } from '../../src/therapy/therapy-client-data.service';
 import { TherapyNotesService } from '../../src/therapy/therapy-notes.service';
 import { TherapyRelationsService } from '../../src/therapy/therapy-relations.service';
-import { PATH_SCENARIOS } from './scenarios-path';
+import { EXTRA_SCENARIOS } from './scenarios-extra';
 import type { Scenario } from './scenarios';
 
 const relations = (prisma: PrismaService) =>
@@ -67,5 +67,5 @@ export const THERAPY_SCENARIOS: Scenario[] = [
       return card;
     },
   },
-  ...PATH_SCENARIOS,
+  ...EXTRA_SCENARIOS,
 ];

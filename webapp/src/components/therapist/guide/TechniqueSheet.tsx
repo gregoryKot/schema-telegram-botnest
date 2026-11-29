@@ -8,6 +8,7 @@ import { modeGuideLook, schemaGuideLook, techniqueGuideLook } from './guideLook'
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuideRelated } from './GuideRelated';
 import { GuidePage } from './GuideSheet';
+import { GuideClientBadge } from './GuideClientBadge';
 import { TechniqueMarkRow, type TechniqueMarkProps } from './TechniqueMarkRow';
 import { MMIcon } from '../../modeMapIcons';
 import { articleAddress } from './marks/guideMarkModel';
@@ -31,7 +32,7 @@ export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpen
   return (
     <GuidePage
       label={t.approach ? `Из другого подхода · ${t.approach}` : 'Техника'} title={t.name} lede={t.summary} onClose={onClose} backRef={backRef}
-      look={techniqueGuideLook(t)} more={t.more} sources={t.sources}
+      look={techniqueGuideLook(t)} badge={<GuideClientBadge />} more={t.more} sources={t.sources}
       alert={(
         <>
           {onPlan && (
