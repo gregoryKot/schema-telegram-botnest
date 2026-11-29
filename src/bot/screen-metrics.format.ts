@@ -3,6 +3,7 @@
 // «открывали», «скрывают», без терминов и внутренних id.
 import { formatHomeLines } from './home-tiles.format';
 import type { DiaryQuickCounts, NextStepCount } from './home-tiles.count';
+import type { FirstTourCounts } from './first-tour.count';
 
 export interface ScreenMetrics {
   /** За месяц: сколько раз открыли «Настроить экран», по экранам. */
@@ -25,6 +26,7 @@ export interface ScreenMetrics {
   diaryQuick: DiaryQuickCounts;
   /** За месяц: переходы «Что дальше» по парам откуда→куда. */
   nextSteps: NextStepCount[];
+  firstTour: FirstTourCounts;
 }
 
 // Человеческие подписи экранов и блоков — в отчёте не должно быть id.
