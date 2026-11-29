@@ -96,6 +96,23 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     await app.close();
   });
 
+  it('concept-index: терапевт видит своего клиента, чужой — нет, клиент — 403', async () => {
+    const mine = await agentAs(T1).get('/api/therapy/concept-index');
+    expect(mine.status).toBe(200);
+    expect(mine.body.clients).toEqual([
+      {
+        clientId: String(C1),
+        modeIds: ['vulnerable_child'],
+        schemaIds: ['abandonment'],
+      },
+    ]);
+    const other = await agentAs(T2).get('/api/therapy/concept-index');
+    expect(other.body.clients).toEqual([]);
+    expect((await agentAs(C1).get('/api/therapy/concept-index')).status).toBe(
+      403,
+    );
+  });
+
   it('по умолчанию схема не показана: клиенту 404, в «Мой терапевт» строки нет', async () => {
     expect((await agentAs(C1).get('/api/therapy/my-concept')).status).toBe(404);
     const rel = await agentAs(C1).get('/api/therapy/relation');

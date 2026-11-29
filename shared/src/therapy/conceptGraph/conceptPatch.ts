@@ -30,7 +30,7 @@ const TEXT_FIELDS = [
   'currentProblems',
   'modeTransitions',
 ] as const;
-const ID_LISTS = ['schemaIds', 'modeIds'] as const;
+const ID_LISTS = ['schemaIds', 'modeIds', 'concernIds'] as const;
 type TextField = (typeof TEXT_FIELDS)[number];
 type IdList = (typeof ID_LISTS)[number];
 

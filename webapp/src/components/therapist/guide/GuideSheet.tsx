@@ -41,6 +41,7 @@ export interface PageProps {
   backRef?: MutableRefObject<SheetBack | null>;
   /** Вкладки листа: «Подробнее» и источники ложатся на «Теорию»; нет — разделы одной лентой (`children`). */
   tabs?: GuideTabsProps;
+  badge?: ReactNode; // плашка «Для клиента» под героем (GuideClientBadge)
   alert?: ReactNode; // предупреждение выше остатка сути («Когда не делать» у техники)
   children?: ReactNode;
 }
@@ -51,7 +52,7 @@ export interface PageProps {
  * и источники на «Теории» на виду; короткий — разделы лентой, «Подробнее» и «Источники» свёрнуты внизу. Оболочка —
  * ConceptFullscreenSheet `panel` (useHistorySheet): на компьютере — панель справа, на телефоне — весь экран.
  */
-export function GuidePage({ label, title, lede, look, onClose, more = [], moreParts = [], sources, backRef, tabs, alert, children }: PageProps) {
+export function GuidePage({ label, title, lede, look, onClose, more = [], moreParts = [], sources, backRef, tabs, alert, badge, children }: PageProps) {
   const { head, rest } = splitLede(lede);
   const intro = <>{alert}{rest && <p className="gd-text"><Cited text={rest} /></p>}</>;
   const items = more.filter((m) => m.trim());
@@ -68,6 +69,7 @@ export function GuidePage({ label, title, lede, look, onClose, more = [], morePa
           {look?.sign && <span className="pp-paper gd-hero-art"><SignHero sign={look.sign} /></span>}
           {head && <p className="pp-hero-text"><Cited text={head} /></p>}
         </div>
+        {badge}
         {!tabs && intro}
         {children}
         {tabs ? (
