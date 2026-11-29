@@ -1,0 +1,22 @@
+/* Подсказка первого входа на «Сегодня» (components/tour/FirstRunTour.tsx): затемнение — тень выреза,
+   подпись — сплошной лист рядом с элементом. Выше нижнего меню (49) и листов (80). */
+.ft-root { position: fixed; inset: 0; z-index: 90; outline: none; }
+.ft-hole {
+  position: fixed; border-radius: var(--r-16); pointer-events: none;
+  box-shadow: 0 0 0 200vmax var(--scrim);
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+.ft-cap {
+  position: fixed; box-sizing: border-box; padding: 16px 16px 14px;
+  background: var(--surface); color: var(--text);
+  border-radius: var(--r-16); box-shadow: var(--shadow-2);
+}
+.ft-count { margin: 0 0 4px; }
+.ft-title { margin: 0 0 6px; font-size: 18px; line-height: 1.3; }
+.ft-text { margin: 0 0 14px; line-height: 1.45; max-width: 65ch; }
+.ft-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ft-btn { min-height: 44px; min-width: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ft-hole { transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease; }
+  .ft-cap { transition: top 0.25s ease, left 0.25s ease; }
+}
