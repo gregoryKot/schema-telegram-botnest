@@ -19,11 +19,10 @@ import { LUZ_TECHNIQUE_WORK } from './techniqueWorkLuz';
 import { VREESWIJK_TECHNIQUE_WORK } from './techniqueWorkVreeswijk';
 import { RAFAELI_TECHNIQUE_WORK } from './techniqueWorkRafaeli';
 import { COUPLES_TECHNIQUE_WORK } from './techniqueWorkCouples';
+import { STEVENS_TECHNIQUE_WORK } from './techniqueWorkStevens';
 
 export type TechniqueWorkDef = { name: string; fields: readonly WorkField[] };
-
-// Короткие названия техник для списка выбора: полные живут в ленивом чанке
-// подсказок (guide/techniques), а список нужен сразу. Набор id держит тип.
+// Короткие названия техник для списка выбора (полные — в чанке guide/techniques); набор id держит тип.
 const CORE_TECHNIQUE_WORK: Record<CoreTechniqueId, TechniqueWorkDef> = {
   imagery_rescripting: {
     name: 'Рескриптинг в воображении',
@@ -165,5 +164,6 @@ export const TECHNIQUE_WORK: Record<TechniqueId, TechniqueWorkDef> = {
   ...VREESWIJK_TECHNIQUE_WORK,
   ...RAFAELI_TECHNIQUE_WORK,
   ...COUPLES_TECHNIQUE_WORK,
+  ...STEVENS_TECHNIQUE_WORK,
   ...BORROWED_TECHNIQUE_WORK,
 };

@@ -14,7 +14,6 @@ export type CoreTechniqueId =
   | 'mode_interview'
   | 'self_compassion'
   | 'healthy_adult_imagery';
-
 import type {
   FarrellShawTechniqueId,
   FarrellTechniqueId,
@@ -111,7 +110,7 @@ export type VreeswijkTechniqueId =
 export type RafaeliTechniqueId = 'rupture_repair' | 'historical_life_review';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
-export type { CouplesTechniqueId };
+import type { StevensTechniqueId } from './techniqueIdsStevens';
 
 /** Техника из библиотеки (guide/techniques/*). */
 export type TechniqueId =
@@ -129,4 +128,5 @@ export type TechniqueId =
   | VreeswijkTechniqueId
   | RafaeliTechniqueId
   | CouplesTechniqueId
+  | StevensTechniqueId
   | BorrowedTechniqueId;

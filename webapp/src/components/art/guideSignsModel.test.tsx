@@ -136,6 +136,7 @@ const NOTE_IDS = [
   'parent_child_collusion',
   'school_work',
   'child_group',
+  'emotional_learning',
 ];
 
 describe('знаки листов подсказок', () => {
