@@ -1,6 +1,6 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { uniqueItems } from '../uniqueItems';
-import { buildAngerExpressionTechniques } from './angerExpression';
+import { buildAngerWithLuz as buildAnger } from './luzAngerWrap';
 import { limitMore, limitVoice } from './arntzBpdRelationMore';
 import { limitSettingMore } from './couplesTechniquesMore';
 import * as camb from './limitSettingCambridge';
@@ -13,7 +13,7 @@ export const buildRelationshipTechniques: TechniqueGuideBuilder = (tr) => [
     name: 'Установление границ',
     summary:
       'Терапевт называет поведение, которое вредит клиенту или терапии, объясняет границу от себя и заранее говорит о последствиях.',
-    when: 'Импульсивный и Сердитый Ребёнок, копинг, который ломает рамку: звонки сверх договорённого, оскорбления, опасное поведение, пропуски. Граница — часть ограниченного родительства, а не наказание [Янг, 2003; Арнц и ван Гендерен]. И обесценивающий клиент с Самовозвеличивателем: ему границу ставят, как родитель ребёнку [Янг, гл. 10].',
+    when: 'Импульсивный и Сердитый Ребёнок, копинг, который ломает рамку: звонки сверх договорённого, оскорбления, опасное поведение, пропуски. Граница — часть ограниченного родительства, а не наказание [Янг, 2003; Арнтц ПРЛ]. И обесценивающий клиент с Самовозвеличивателем: ему границу ставят, как родитель ребёнку [Янг, гл. 10].',
     steps: [
       'Заранее решить для себя, где свои границы. Обещать только то, что получится выдерживать месяцами. Списком правил клиенту их не объявляют — это звучит холодно и «клинически»; исключение — тяжёлое состояние или больница [Янг, гл. 9]. План границы — способ, ужесточение, последствия — тоже готовят заранее [Арнтц ПРЛ, гл. 4].',
       'Назвать границу в первый раз, когда она нарушена. Спокойно, с объяснением и без последствий.',
@@ -31,7 +31,7 @@ export const buildRelationshipTechniques: TechniqueGuideBuilder = (tr) => [
       ...camb.limitSettingCambridgeMore,
     ],
     sources:
-      'Young J. E., Klosko J. S., Weishaar M. E. Schema Therapy: A Practitioner’s Guide. Guilford Press, 2003. [Арнтц ПРЛ, гл. 4]; [Кембридж, гл. 6, бокс 6.9]; [Янг, гл. 9, 10]; [Арнтц, 4.3.6, 5.5, 6.1.6]; [Хис, гл. 12, 14], [Рафаэли, гл. 14].',
+      'Young J. E., Klosko J. S., Weishaar M. E. Schema Therapy: A Practitioner’s Guide. Guilford Press, 2003, [Арнтц ПРЛ, гл. 4], [Кембридж, гл. 6, бокс 6.9], [Янг, гл. 9, 10], [Арнтц, 4.3.6, 5.5, 6.1.6], [Хис, гл. 12, 14], [Рафаэли, гл. 14], [Симеоне-ДиФранческо, гл. 9]',
   },
-  ...buildAngerExpressionTechniques(tr),
+  ...buildAnger(tr),
 ];

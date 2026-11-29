@@ -42,6 +42,16 @@ describe('полка книг справочника', () => {
     expect(citationLabels(allText).filter((l) => !known.has(l))).toEqual([]);
   });
 
+  it('метка — фамилия автора: рабочие слова карт не становятся меткой', () => {
+    // Метку видит пользователь; «Пары» и «Дети» — имена карт покрытия, «Статьи» — сборника без автора.
+    const working = ['Пары', 'Дети', 'Статьи'];
+    const shelf = GUIDE_SOURCES.flatMap((s) => [s.key, ...(s.aliases ?? [])]);
+    expect(shelf.filter((l) => working.includes(l))).toEqual([]);
+    expect(citationLabels(allText).filter((l) => working.includes(l))).toEqual(
+      [],
+    );
+  });
+
   it('метки и написания на полке не повторяются', () => {
     const labels = GUIDE_SOURCES.flatMap((s) => [s.key, ...(s.aliases ?? [])]);
     expect(new Set(labels).size).toBe(labels.length);
@@ -58,6 +68,10 @@ describe('полка книг справочника', () => {
     ]);
     expect(citationLabels('без ссылок')).toEqual([]);
     expect(citationLabels('[Янг, Клоско, Вайсхаарова]')).toEqual(['Янг']);
+    // Статья с полки цитируется с годом и не теряется рядом с книгой.
+    expect(citationLabels('[Кединг, 2017; Бамбер, 2008], [Янг, 2003]')).toEqual(
+      ['Кединг, 2017', 'Бамбер, 2008'],
+    );
   });
 
   it('другое написание ведёт на ту же книгу, незнакомая метка пропускается', () => {

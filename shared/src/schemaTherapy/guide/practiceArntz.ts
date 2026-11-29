@@ -2,6 +2,7 @@ import type { PracticeNotesBuilder } from './types';
 import { homeworkRoedigerSkills as homeworkNotDoneMoreAll } from './practiceArntzRoedigerSkills';
 import { modeFlippingMoreBpd } from './practiceMoreArntzBpd';
 import { crisisCallBpd } from './practiceBpdCh8';
+import { crisisCallMbst } from './practiceMbstGroupMore';
 
 /** «Для терапевта» по Арнцу и ван Гендерен (ПРЛ, гл. 6, 8, 9). Карта — docs/guide-sources/Арнц-ПРЛ.md, пачка 12. */
 export const buildPracticeArntz: PracticeNotesBuilder = (tr) => [
@@ -25,7 +26,8 @@ export const buildPracticeArntz: PracticeNotesBuilder = (tr) => [
       ),
     ],
     more: homeworkNotDoneMoreAll,
-    sources: '[Арнтц ПРЛ, гл. 6, 8], [Фаррелл, 4.1], [Хис, гл. 19]',
+    sources:
+      '[Арнтц ПРЛ, гл. 6, 8], [Фаррелл, 4.1], [Хис, гл. 19], [Симеоне-ДиФранческо, гл. 7], [Рёдигер, гл. 11]',
   },
   {
     id: 'crisis_call',
@@ -49,8 +51,9 @@ export const buildPracticeArntz: PracticeNotesBuilder = (tr) => [
     more: [
       'План на кризис договаривают заранее: когда можно писать терапевту, как быстро он отвечает и к кому обращаться, если он недоступен. Среди запасных контактов — телефон доверия 8-800-100-49-94, для детей и подростков — 8-800-2000-122 [Арнтц ПРЛ, гл. 3].',
       ...crisisCallBpd,
+      crisisCallMbst,
     ],
-    sources: '[Арнтц ПРЛ, гл. 3, 8]',
+    sources: '[Арнтц ПРЛ, гл. 3, 8], [ван Фресвайк, гл. 7]',
   },
   {
     id: 'mode_flipping',

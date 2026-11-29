@@ -5,7 +5,7 @@ import {
 } from './compassionHeath';
 import { motivationalFramesMore } from './motivationalFrames';
 import { defusionMore, defusionVoice } from './couplesTechniquesMore';
-
+import * as stv from './modeWorkStevens';
 /** Из ACT, CFT и мотивационного интервью: defusion, compassionate_self, motivational_interviewing. */
 export const buildBorrowedThirdWaveTechniques: TechniqueGuideBuilder = (tr) => [
   {
@@ -24,13 +24,13 @@ export const buildBorrowedThirdWaveTechniques: TechniqueGuideBuilder = (tr) => [
       'Поиграть с формой: произнести очень медленно, чужим голосом, повторять одно слово, пока оно не станет звуком.',
       'Спросить не «правда ли это», а «куда я приду, если буду её слушаться».',
       'Выбрать действие по ценностям — с мыслью рядом, не дожидаясь, пока она уйдёт.',
-    ],
+    ].concat(stv.defusionStevens),
     voice: defusionVoice(tr),
-    more: defusionMore,
+    more: defusionMore.concat(stv.defusionMoreSt),
     cautions:
       'Дефузия — не способ отмахнуться от чувства: Уязвимому Ребёнку нужна забота, а не дистанция. Игра с формой мысли о травме или вине звучит как насмешка — тут техника не к месту.',
     sources:
-      'Hayes S. C., Strosahl K. D., Wilson K. G. Acceptance and Commitment Therapy: The Process and Practice of Mindful Change. 2nd ed. Guilford Press, 2012, гл. 9 «Defusion». Roediger E., Stevens B. A., Brockman R. Contextual Schema Therapy. Context Press / New Harbinger, 2018. [ван Фресвайк, гл. 3]., [Пары, гл. 8]',
+      'Hayes S. C., Strosahl K. D., Wilson K. G. Acceptance and Commitment Therapy: The Process and Practice of Mindful Change. 2nd ed. Guilford Press, 2012, гл. 9 «Defusion». Roediger E., Stevens B. A., Brockman R. Contextual Schema Therapy. Context Press / New Harbinger, 2018, [ван Фресвайк, гл. 3], [Симеоне-ДиФранческо, гл. 8], [Стивенс-Рёдигер, гл. 8, 12]',
   },
   {
     id: 'compassionate_self',
@@ -48,15 +48,15 @@ export const buildBorrowedThirdWaveTechniques: TechniqueGuideBuilder = (tr) => [
       'Побыть в этой роли, как актёр: не важно, верится ли, — важно попробовать.',
       'Из этой позиции посмотреть на себя в трудной ситуации. Что чувствует сострадательное «я»? Что хочет сказать?',
       'Сказать это вслух или записать. Дома — короткая практика каждый день.',
-    ],
+    ].concat(stv.compassionStepsSt),
     voice: compassionateSelfVoice(tr),
-    more: compassionateSelfMore,
+    more: compassionateSelfMore.concat(stv.compassionMoreSt),
     cautions:
       'У клиентов, которым тепло в детстве было небезопасно, сострадание к себе поначалу поднимает тревогу, горе или злость. Это ожидаемо: идти малыми шагами и возвращаться к дыханию.',
     evidence:
       'Метаанализ Кирби и соавт. (2017): вмешательства, основанные на сострадании, дают умеренный эффект по сравнению с контрольными условиями.',
     sources:
-      '[Хис, гл. 17]. Gilbert P. Compassion Focused Therapy: Distinctive Features. Routledge, 2010. Kirby J. N., Tellegen C. L., Steindl S. R. A meta-analysis of compassion-based interventions: Current state of knowledge and future directions. Behavior Therapy, 2017.',
+      '[Хис, гл. 17], Gilbert P. Compassion Focused Therapy: Distinctive Features. Routledge, 2010. Kirby J. N., Tellegen C. L., Steindl S. R. A meta-analysis of compassion-based interventions: Current state of knowledge and future directions. Behavior Therapy, 2017, [Стивенс-Рёдигер, гл. 12]',
   },
   {
     id: 'motivational_interviewing',
@@ -84,6 +84,6 @@ export const buildBorrowedThirdWaveTechniques: TechniqueGuideBuilder = (tr) => [
     cautions:
       'Желание поскорее исправить клиента вызывает спор: чем сильнее терапевт давит, тем убедительнее клиент защищает то, что есть. Если терапевт уже решил за клиента, это не мотивационное интервью.',
     sources:
-      'Miller W. R., Rollnick S. Motivational Interviewing: Helping People Change. 3rd ed. Guilford Press, 2013. FRAMES как баланс сессии: [Рёдигер, гл. 5].',
+      'Miller W. R., Rollnick S. Motivational Interviewing: Helping People Change. 3rd ed. Guilford Press, 2013. FRAMES как баланс сессии: [Рёдигер, гл. 5]',
   },
 ];

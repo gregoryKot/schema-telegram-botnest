@@ -7,7 +7,7 @@
 // concept_save_retry (литерал в хуке равен константе из shared).
 import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 vi.mock('../../api', () => ({
   api: {
@@ -20,7 +20,7 @@ vi.mock('../../api', () => ({
     getTherapyClientHistory: vi.fn(),
     getClientDiary: vi.fn(),
     saveConceptualization: vi.fn(),
-    trackEvent: vi.fn(),
+    trackEvent: vi.fn(), getGuideMarks: () => Promise.resolve({ marks: [] }),
   },
   reportClientError: vi.fn(),
 }));
@@ -111,6 +111,19 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
 
     await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
     expect(statusText()).toMatch(/^✓ Сохранено в \d{2}:\d{2}$/);
+  });
+
+  it('запрос из справочника: отметка уходит на сервер полем concernIds, остальное в патч не попадает', async () => {
+    mockApi.saveConceptualization.mockImplementation(async () => concept({ concernIds: ['bpd'] }));
+    await openTab();
+    vi.useRealTimers(); // названия запросов — ленивый чанк справочника
+    fireEvent.click(screen.getByRole('button', { name: 'Изменить: Запрос из справочника' }));
+    fireEvent.click(await screen.findByText('Пограничное расстройство личности'));
+    await waitFor(() => expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(1), { timeout: 3000 });
+    const [clientId, body] = mockApi.saveConceptualization.mock.calls[0];
+    expect(clientId).toBe(7);
+    expect(body.concernIds).toEqual(['bpd']);
+    expect(body).not.toHaveProperty('schemaIds');
   });
 
   it('отказ сети → «Не сохранилось» + «Повторить»; повтор зовёт api второй раз и шлёт concept_save_retry', async () => {

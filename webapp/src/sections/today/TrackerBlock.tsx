@@ -34,7 +34,7 @@ export function TrackerBlock({ ratings, tracker, meta, onClick }: Props) {
   const values = useMemo(() => dayStrokeValues(ratings), [ratings]);
   const done = tracker.total > 0 && tracker.filled >= tracker.total;
   return (
-    <button type="button" className="pp-block pp-block--btn ct-main" style={hueStyle(ENTITY_LOOK.tracker.hue)} onClick={onClick}>
+    <button type="button" className="pp-block pp-block--btn ct-main" style={hueStyle(ENTITY_LOOK.tracker.hue)} onClick={onClick} data-tour="tracker">
       <span className="pp-hero">
         <span className="pp-hero-body">
           <span className="ds-label">Трекер</span>

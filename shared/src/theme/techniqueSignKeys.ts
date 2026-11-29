@@ -51,13 +51,14 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   'family_tree',
   // TechniqueSignsLuz.tsx — техники из книги Луз и соавторов о детях и подростках
   'finger_puppets',
+  'house_floors',
+  'family_board',
   'stand_above',
   'balance_axes',
   'side_seat',
-  // TechniqueSignsRoedigerChairs.tsx — сфера эмоционального резонанса (Рёдигер, гл. 10)
+  // TechniqueSignsRoedigerChairs.tsx и RoedigerSkills.tsx — резонанс, навыки регуляции, дневники режимов (Рёдигер, гл. 10–11)
   'resonance_sphere',
   'farewell_chair',
-  // TechniqueSignsRoedigerSkills.tsx — навыки регуляции и дневники режимов (Рёдигер, гл. 11)
   'skill_ladder',
   'diary_columns',
   // TechniqueSignsVreeswijk.tsx — практики осознанности из книги ван Фресвайк
@@ -65,6 +66,8 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   'body_scan',
   'schema_lens',
   'healthy_light',
+  'juggling_balls',
+  'pause_talk',
   // TechniqueSignsRafaeli.tsx — техники из книги Рафаэли, Бернштейн и Янга
   'rupture_mend',
   'life_columns',
@@ -73,9 +76,10 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   'mutual_hold',
   'friend_pair',
   'couple_chairs',
-  // TechniqueSignsFarrellShaw.tsx — техники из тетради Фаррелл и Шоу
+  // TechniqueSignsFarrellShaw.tsx — тетрадь Фаррелл и Шоу; sentence_gap — TechniqueSignsStevens.tsx
   'monitor_ring',
   'mode_page',
   'review_rows',
+  'sentence_gap',
 ] as const;
 export type TechniqueOwnSign = (typeof TECHNIQUE_OWN_SIGN_KEYS)[number];

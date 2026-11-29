@@ -42,7 +42,7 @@ export const buildEnmeshmentGuide = (tr: Tr): SchemaGuide => ({
     'pattern_breaking',
     'schema_dialogue',
   ],
-  moreTechniques: ['pros_cons', 'cognitive_work'],
+  moreTechniques: ['pros_cons', 'cognitive_work', 'family_mapping'],
   betweenSessions: [
     {
       kind: 'task',
@@ -140,5 +140,5 @@ export const buildFailureGuide = (tr: Tr): SchemaGuide => ({
   ],
   stuck:
     'При гиперкомпенсации клиент выглядит успешным, и схему легко пропустить. Выдают её цена гонки, страх любой оценки и чувство обманщика на грани провала [Янг, гл. 7]. Чаще всего клиент так уверен в неудаче, что не пробует, и продолжает сдаваться, избегать или перерабатывать; Здорового Взрослого усиливают работой с режимами [Янг, гл. 7].',
-  sources: '[Кембридж, табл. 3.1], [Янг, гл. 6, 7]',
+  sources: '[Кембридж, табл. 3.1], [Янг, гл. 6, 7], [Арнтц, 1.1.2]',
 });

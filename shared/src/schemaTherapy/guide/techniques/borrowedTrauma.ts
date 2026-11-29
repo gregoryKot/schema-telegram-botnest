@@ -1,6 +1,6 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { windowOfToleranceMore } from './windowOfToleranceCambridge';
-
+import { windowStevens9 } from './imageryStevens9';
 /** Из терапии травмы и MBT: window_of_tolerance, stop_rewind_explore, life_line. */
 export const buildBorrowedTraumaTechniques: TechniqueGuideBuilder = (tr) => [
   {
@@ -25,13 +25,13 @@ export const buildBorrowedTraumaTechniques: TechniqueGuideBuilder = (tr) => [
         'Где вы сейчас относительно окна — внутри, выше или ниже?',
       ),
     ],
-    more: windowOfToleranceMore,
+    more: [...windowOfToleranceMore, ...windowStevens9],
     cautions:
       'Окно — не цель «всегда быть в покое»: работа идёт у его краёв. Это рабочая модель, а не измеренная величина.',
     evidence:
       'Понятие предложил Дэниел Сигел (1999), в работу с травмой его перенесли Огден и соавторы (2006). Рандомизированных исследований самой модели нет.',
     sources:
-      'Siegel D. J. The Developing Mind: Toward a Neurobiology of Interpersonal Experience. Guilford Press, 1999. Ogden P., Minton K., Pain C. Trauma and the Body: A Sensorimotor Approach to Psychotherapy. W. W. Norton, 2006. [Рёдигер, гл. 1]; [Кембридж, гл. 5]',
+      'Siegel D. J. The Developing Mind: Toward a Neurobiology of Interpersonal Experience. Guilford Press, 1999. Ogden P., Minton K., Pain C. Trauma and the Body: A Sensorimotor Approach to Psychotherapy. W. W. Norton, 2006, [Рёдигер, гл. 1], [Кембридж, гл. 5], [Стивенс-Рёдигер, гл. 11]',
   },
   {
     id: 'stop_rewind_explore',
@@ -59,7 +59,7 @@ export const buildBorrowedTraumaTechniques: TechniqueGuideBuilder = (tr) => [
     cautions:
       'Позиция терапевта — «я не знаю, давай выясним»: объяснять клиенту, что он чувствует на самом деле, значит делать за него то, чему он учится. Пока накал высок, толкования не работают — сначала снизить его.',
     sources:
-      'Bateman A., Fonagy P. Mentalization-Based Treatment for Personality Disorders: A Practical Guide. Oxford University Press, 2016, гл. 6 («Stop, Rewind, Explore»).',
+      'Bateman A., Fonagy P. Mentalization-Based Treatment for Personality Disorders: A Practical Guide. Oxford University Press, 2016, гл. 6 («Stop, Rewind, Explore»)',
   },
   {
     id: 'life_line',
@@ -89,6 +89,6 @@ export const buildBorrowedTraumaTechniques: TechniqueGuideBuilder = (tr) => [
     evidence:
       'Метаанализ Лели и соавт. (2019) — о нарративной экспозиционной терапии целиком: метод снижает симптомы посттравматического стресса. Линия жизни — его первый шаг.',
     sources:
-      'Schauer M., Neuner F., Elbert T. Narrative Exposure Therapy: A Short-Term Treatment for Traumatic Stress Disorders. 2nd ed. Hogrefe, 2011. Lely J. C. G. et al. The effectiveness of narrative exposure therapy: a review, meta-analysis and meta-regression analysis. European Journal of Psychotraumatology, 2019.',
+      'Schauer M., Neuner F., Elbert T. Narrative Exposure Therapy: A Short-Term Treatment for Traumatic Stress Disorders. 2nd ed. Hogrefe, 2011. Lely J. C. G. et al. The effectiveness of narrative exposure therapy: a review, meta-analysis and meta-regression analysis. European Journal of Psychotraumatology, 2019. Для детей: Луз К. и др., гл. 12 [Луз, гл. 12]',
   },
 ];

@@ -6,17 +6,18 @@ import { Disclosure, DS_FOLD } from '../../../../../shared/src/components/Disclo
 import { SignArt } from '../../art/SignArt';
 import { TECHNIQUE_SIGN } from '../../art/guideSignsModel';
 import { GuideSection } from './GuideSection';
+import { Cited } from './GuideText';
 import { sessionSeed, type PlanSeed } from './guidePlan';
 import { PlanButton } from './PlanButton';
 import { TechniqueDoneNote } from './TechniqueMarkRow';
 
-/** «На сессии» (у фазы — свой заголовок): знак техники, техника — кнопка с описанием, «делали …» и «журнал →». */
-export function GuideTechniques({ techniques, address, onOpen, onPlan, notes, onOpenJournal, title = PLAN_RUBRIC_LABEL.session }: TechniqueListProps & {
-  onPlan?: (seed: PlanSeed) => void; title?: string;
+/** «На сессии»: знак техники, техника — кнопка с описанием, «делали …» и «журнал →». */
+export function GuideTechniques({ techniques, address, onOpen, onPlan, notes, onOpenJournal }: TechniqueListProps & {
+  onPlan?: (seed: PlanSeed) => void;
 }) {
   if (techniques.length === 0) return null;
   return (
-    <GuideSection title={title} address={address} action={onPlan && <PlanButton label={PLAN_RUBRIC_LABEL.session} onClick={() => onPlan(sessionSeed(techniques))} />}>
+    <GuideSection title={PLAN_RUBRIC_LABEL.session} address={address} action={onPlan && <PlanButton label={PLAN_RUBRIC_LABEL.session} onClick={() => onPlan(sessionSeed(techniques))} />}>
       <TechniqueList techniques={techniques} onOpen={onOpen} notes={notes} onOpenJournal={onOpenJournal} />
     </GuideSection>
   );
@@ -46,7 +47,7 @@ function TechniqueList({ techniques, onOpen, notes, onOpenJournal }: Omit<Techni
           <span className="pp-row-art"><SignArt sign={TECHNIQUE_SIGN[t.id]} size="row" /></span>
           <div className="gd-min">
             <button type="button" className="tcp-guide-link" onClick={() => onOpen(t.id)}>{t.name}</button>
-            <div className="ds-sub">{t.summary}</div>
+            <div className="ds-sub"><Cited text={t.summary} /></div>
             <TechniqueDoneNote text={notes?.technique(t.id)} onOpenJournal={onOpenJournal} />
           </div>
         </li>

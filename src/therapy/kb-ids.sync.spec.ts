@@ -4,7 +4,7 @@ import { readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { runInNewContext } from 'vm';
 import * as ts from 'typescript';
-import { MODE_IDS, SCHEMA_IDS, isKbId } from './kb-ids';
+import { CONCERN_IDS, MODE_IDS, SCHEMA_IDS, isKbId } from './kb-ids';
 import { NEED_IDS } from '../bot/bot.service';
 
 // shared/ — ESM-пакет, jest бэкенда его не грузит: транспилируем и исполняем.
@@ -36,6 +36,12 @@ describe('kb-ids: копия id справочника', () => {
   it('потребности — как NEED_ORDER', () => {
     const order = load(join(shared, 'needs/types.ts')).NEED_ORDER;
     expect([...NEED_IDS]).toEqual([...order]);
+  });
+
+  it('запросы и расстройства — как CONCERN_BUILDERS', () => {
+    const all = load(join(shared, 'schemaTherapy/guide/concerns/all.ts'));
+    const guides = all.buildConcernGuides((a: string) => a);
+    expect([...CONCERN_IDS]).toEqual(guides.map((g: any) => g.id));
   });
 
   it('свой режим терапевта проходит только как modeOrCustom', () => {

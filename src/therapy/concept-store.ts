@@ -24,6 +24,7 @@ const CONCEPT_TEXT_FIELDS = [
 const CONCEPT_JSON_ARRAY_FIELDS = [
   'schemaIds',
   'modeIds',
+  'concernIds',
   'modeMapNodes',
   'modeMapEdges',
   'modeLinks',
@@ -102,6 +103,7 @@ export async function writeConceptWithHistory(
       ...key,
       schemaIds: enc.schemaIds ?? [],
       modeIds: enc.modeIds ?? [],
+      concernIds: enc.concernIds ?? [],
       earlyExperience: enc.earlyExperience ?? null,
       unmetNeeds: enc.unmetNeeds ?? null,
       triggers: enc.triggers ?? null,

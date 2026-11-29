@@ -2,9 +2,10 @@ import { Disclosure, DS_FOLD } from '../../../../../shared/src/components/Disclo
 import { citedSources, sourceLine } from '../../../../../shared/src/schemaTherapy/guide/sources';
 import { pluralRu } from '../../../../../shared/src/utils/pluralRu';
 import { GuideSection } from './GuideSection';
+import { CitesSwitch } from './GuideText';
 
 /**
- * «Источники» листа: ссылки и расшифровка меток по полке книг (sources.ts). На вкладке «Теория» (`open`) — разделом
+ * «Источники» листа: ссылки, расшифровка меток по полке книг (sources.ts) и тумблер меток в тексте (скрыты по умолчанию). На вкладке «Теория» (`open`) — разделом
  * на виду; у листа без вкладок — свёрнутой строкой «Источники · N книг» внизу: нужны для сверки, не на сессии.
  */
 export function GuideSources({ text, open }: { text: string; open?: boolean }) {
@@ -15,6 +16,7 @@ export function GuideSources({ text, open }: { text: string; open?: boolean }) {
       <p className="ds-sub">{text}</p>
       {lines.length ? <ul className="gd-books">{lines.map((l) => <li key={l} className="ds-sub">{l}</li>)}</ul>
         : <p className="ds-sub">Метки книг в тексте — эти книги.</p>}
+      <CitesSwitch />
     </>
   );
   if (open) return <div className="gd-sources"><GuideSection title="Источники">{body}</GuideSection></div>;

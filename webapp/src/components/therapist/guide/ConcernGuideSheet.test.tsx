@@ -42,7 +42,7 @@ describe('ConcernGuideSheet', () => {
       </MemoryRouter>,
     );
     const related = within(screen.getByRole('region', { name: 'Связано' }));
-    expect(related.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Типичные режимы', 'Типичные схемы']);
+    expect(related.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Режимы', 'Схемы']);
     const [mode, schema] = related.getAllByRole('button');
     fireEvent.click(mode);
     fireEvent.click(schema);

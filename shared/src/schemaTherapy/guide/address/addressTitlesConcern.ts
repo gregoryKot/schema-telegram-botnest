@@ -1,6 +1,7 @@
 import type { ConcernGuide } from '../concerns/types';
 import { PLAN_RUBRIC_LABEL } from '../../../therapy/plan/planItem';
 import type { Titles } from './addressTitles';
+import { RELATED_GROUP_TITLE } from './addressSlots';
 
 /** Заголовки разделов статьи «Запросы и расстройства» — как на листе (ConcernGuideSheet). */
 export const CONCERN_TITLES: Titles<ConcernGuide> = {
@@ -10,9 +11,9 @@ export const CONCERN_TITLES: Titles<ConcernGuide> = {
   origins: 'Откуда берётся',
   comorbidity: 'Спутники и что лечить первым',
   differential: 'С чем путают',
-  modeIds: 'Типичные режимы',
+  modeIds: RELATED_GROUP_TITLE.mode,
   modeModel: 'Режимная модель',
-  schemaIds: 'Типичные схемы',
+  schemaIds: RELATED_GROUP_TITLE.schema,
   inSession: 'В кабинете',
   course: 'Курс терапии',
   crisis: 'Кризис',
@@ -22,6 +23,6 @@ export const CONCERN_TITLES: Titles<ConcernGuide> = {
   evidence: 'Исследования',
   techniques: PLAN_RUBRIC_LABEL.session,
   stuck: 'Где застревают',
-  voice: 'Как это звучит',
+  voice: 'Что сказать клиенту',
   more: 'Подробнее',
 };

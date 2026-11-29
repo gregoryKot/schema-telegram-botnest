@@ -32,7 +32,7 @@ export const buildMeaningGuiltTechniques: TechniqueGuideBuilder = (tr) => [
     ],
     cautions:
       'Вопросы про смысл, а не про доказательства: на этом шаге с выводом не спорят, его ищут.',
-    sources: '[Кембридж, гл. 6, 7, бокс 7.4]; [Арнтц ПРЛ, гл. 3]',
+    sources: '[Кембридж, гл. 6, 7, бокс 7.4], [Арнтц ПРЛ, гл. 3]',
   },
   {
     id: 'responsibility_pie',
@@ -55,7 +55,7 @@ export const buildMeaningGuiltTechniques: TechniqueGuideBuilder = (tr) => [
       ),
     ],
     more: responsibilityPieMore,
-    sources: '[Кембридж, гл. 7]; [Арнтц ПРЛ, гл. 6]',
+    sources: '[Кембридж, гл. 7], [Арнтц ПРЛ, гл. 6]',
   },
   {
     id: 'courtroom',
@@ -78,6 +78,6 @@ export const buildMeaningGuiltTechniques: TechniqueGuideBuilder = (tr) => [
       ),
     ],
     more: courtroomMore,
-    sources: '[Кембридж, гл. 7]; [Арнтц ПРЛ, гл. 6]',
+    sources: '[Кембридж, гл. 7], [Арнтц ПРЛ, гл. 6]',
   },
 ];

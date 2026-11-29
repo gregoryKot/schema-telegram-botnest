@@ -7,42 +7,19 @@ export type { CatalogTopic };
 /** Строка «written»: запись в справочнике есть, id темы = id записи. */
 export const w = (id: string): CatalogTopic => ({ id, status: 'written' });
 
-const vf = (id: string, title: string, chapters: string[]): CatalogTopic => ({
-  id,
-  title,
-  status: 'planned',
-  source: 'ван Фресвайк',
-  chapters,
-});
-
 export const VF_TECHNIQUES: readonly CatalogTopic[] = [
   w('three_minute_breathing_space'),
   w('mindfulness_practices'),
   w('schema_awareness_practice'),
   w('healthy_modes_mindfulness'),
-  vf(
-    'mindful_juggling',
-    'Осознанное жонглирование: копинг и схемы в действии',
-    ['гл. 6', 'гл. 9'],
-  ),
-  vf(
-    'mindful_talk_with_close_ones',
-    'Осознанное общение с близкими: пауза в споре и разговор о схемах',
-    ['гл. 9'],
-  ),
+  w('mindful_juggling'),
+  w('mindful_talk_with_close_ones'),
 ];
 
 export const VF_PRACTICE: readonly CatalogTopic[] = [
   w('mbst_protocol'),
-  vf('mbst_sessions', 'Протокол осознанности: сессии 1–8 и контрольные', [
-    'гл. 4',
-    'гл. 6',
-    'гл. 9',
-  ]),
-  vf('mbst_suitability', 'Кому подходит тренинг осознанности', [
-    'гл. 1',
-    'гл. 5',
-  ]),
-  vf('mbst_group_difficulties', 'Трудности в группе осознанности', ['гл. 7']),
+  w('mbst_sessions'),
+  w('mbst_suitability'),
+  w('mbst_group_difficulties'),
   w('mindfulness_programs'),
 ];

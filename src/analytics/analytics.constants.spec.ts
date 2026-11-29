@@ -102,6 +102,7 @@ describe('CABINET_EVENTS ⊆ ANALYTICS_EVENTS', () => {
         'cabinet_guide_table_open',
         'cabinet_guide_answer_show',
         'cabinet_guide_answer_link',
+        'guide_client_context_open',
       ]),
     );
     for (const name of CABINET_EVENTS) {

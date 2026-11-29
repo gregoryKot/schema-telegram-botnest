@@ -14,7 +14,7 @@ vi.mock('../../api', () => ({
     getConceptualization: vi.fn(), getTherapyClientData: vi.fn(),
     getClientSchemaNotes: vi.fn(), getClientModeNotes: vi.fn(),
     getTherapyClientHistory: vi.fn(), getClientDiary: vi.fn(),
-    saveConceptualization: vi.fn(), trackEvent: vi.fn(),
+    saveConceptualization: vi.fn(), trackEvent: vi.fn(), getGuideMarks: () => Promise.resolve({ marks: [] }),
   },
   reportClientError: vi.fn(),
 }));

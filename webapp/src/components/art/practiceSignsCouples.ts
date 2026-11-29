@@ -1,5 +1,4 @@
-// Знаки «Для терапевта» по книге о парах: младенческие режимы — буря потребности, этапы — колонки жизни,
-// сессия — разрыв и примирение, безопасность терапевта — взгляд сверху.
+// Знаки «Для терапевта» по книгам о парах: буря потребности, колонки жизни, разрыв и примирение, взгляд сверху, пропуск в предложении.
 import type { GuideSign } from './guideSignsModel';
 
 export const COUPLES_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
@@ -7,4 +6,5 @@ export const COUPLES_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   couple_therapy_stages: 'life_columns',
   couple_session_setup: 'rupture_mend',
   couples_therapist_safety: 'stand_above',
+  emotional_learning: 'sentence_gap',
 };

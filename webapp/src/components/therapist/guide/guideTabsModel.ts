@@ -19,27 +19,27 @@ export type TabbedKind = Extract<GuideArticleKind, 'mode' | 'schema' | 'techniqu
 /** Вкладки по порядку и поля статьи на них; поле не из таблицы — на «Теории». `more` и источники — всегда «Теория». */
 const LAYOUT: Record<TabbedKind, [GuideTabId, string[]][]> = {
   mode: [
-    ['brief', ['voice', 'goal', 'schemas']],
-    ['session', ['techniques', 'moreTechniques', 'relationship', 'cognitive', 'experiential', 'behavioral']],
+    ['brief', ['goal', 'schemas']],
+    ['session', ['voice', 'techniques', 'moreTechniques', 'relationship', 'cognitive', 'experiential', 'behavioral']],
     ['between', ['betweenSessions']],
     ['theory', ['stuck']],
   ],
   schema: [
-    ['brief', ['voice', 'need', 'modeIds']],
-    ['session', ['techniques', 'moreTechniques', 'inSession', 'interventions']],
+    ['brief', ['need', 'modeIds']],
+    ['session', ['voice', 'techniques', 'moreTechniques', 'inSession', 'interventions']],
     ['between', ['betweenSessions']],
     ['theory', ['coping', 'domainNote', 'stuck']],
   ],
   technique: [
-    ['brief', ['cautions', 'voice', 'when', 'pairsWith', 'usages']],
-    ['steps', ['steps']],
+    ['brief', ['cautions', 'when', 'pairsWith', 'usages']],
+    ['steps', ['voice', 'steps']],
     ['theory', ['evidence']],
   ],
   concern: [
-    ['brief', ['goal', 'voice', 'modeModel', 'modeIds', 'schemaIds']],
+    ['brief', ['goal', 'modeModel', 'modeIds', 'schemaIds']],
     ['diagnosis', ['criteria', 'origins', 'comorbidity', 'differential']],
-    ['session', ['techniques', 'inSession', 'relationship', 'crisis', 'psychoeducation', 'formats', 'course']],
-    ['theory', ['evidence', 'stuck']],
+    ['session', ['voice', 'techniques', 'inSession', 'relationship', 'crisis', 'psychoeducation', 'formats', 'course']],
+    ['theory', ['stuck', 'evidence']],
   ],
 };
 

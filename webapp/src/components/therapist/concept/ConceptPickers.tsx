@@ -1,4 +1,5 @@
 import type { ClientDetail } from '../clientSheetTypes';
+import { ConceptConcernCard } from './ConceptConcernCard';
 import { ConceptModeCard } from './ConceptModeCard';
 import { ConceptPickCard } from './ConceptPickCard';
 import { SelectedSchemas } from './ConceptSelected';
@@ -17,6 +18,7 @@ export function ConceptPickers({ detail, onGoToGraph }: { detail: ClientDetail; 
         editor={<ConceptSchemaPicker activeIds={activeSchemaIds} onToggle={toggleSchemaId} />}
       />
       <ConceptModeCard detail={detail} onGoToGraph={onGoToGraph} />
+      <ConceptConcernCard detail={detail} />
     </div>
   );
 }

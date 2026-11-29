@@ -2,9 +2,12 @@
 // (аудит 2026-07, 2г / правило №6 CLAUDE.md).
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
-import { SCHEMA_IDS } from '../kb-ids';
+import { CONCERN_IDS, SCHEMA_IDS } from '../kb-ids';
 import { NEED_IDS } from '../../bot/bot.service';
-import { ConceptualizationDto } from './conceptualization.dto';
+import {
+  CONCEPT_CONCERN_IDS_MAX,
+  ConceptualizationDto,
+} from './conceptualization.dto';
 import {
   CONCEPT_FIELD_TEXT_MAX,
   CONCEPT_MODE_TEXT_MAX,
@@ -50,6 +53,31 @@ describe('ConceptualizationDto', () => {
   it('id в schemaIds длиннее 64 — отказ', async () => {
     await expect(errorsFor({ schemaIds: ['x'.repeat(65)] })).resolves.toContain(
       'schemaIds',
+    );
+  });
+
+  it('concernIds: id запросов справочника проходят, чужой id и не строка — отказ', async () => {
+    await expect(errorsFor({ concernIds: [...CONCERN_IDS] })).resolves.toEqual(
+      [],
+    );
+    await expect(errorsFor({ concernIds: ['no_such'] })).resolves.toContain(
+      'concernIds',
+    );
+    await expect(errorsFor({ concernIds: [7] })).resolves.toContain(
+      'concernIds',
+    );
+    await expect(errorsFor({ concernIds: 'bpd' })).resolves.toContain(
+      'concernIds',
+    );
+  });
+
+  it('concernIds больше потолка — отказ', async () => {
+    const many = Array.from(
+      { length: CONCEPT_CONCERN_IDS_MAX + 1 },
+      () => 'bpd',
+    );
+    await expect(errorsFor({ concernIds: many })).resolves.toContain(
+      'concernIds',
     );
   });
 

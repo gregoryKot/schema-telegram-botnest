@@ -2,7 +2,7 @@ import type { TechniqueGuideBuilder } from '../types';
 import { uniqueItems } from '../uniqueItems';
 import { guessMore } from './arntzBpdRelationMore';
 import { guessModeFarrell } from './guessModeFarrell';
-
+import { guessModeStevens } from './modeWorkStevens';
 /** Техники из гл. 3 и 6 книги Арнца и ван Гендерен о ПРЛ: two_axis_check, need_cycle, guess_the_mode. */
 export const buildCognitiveArntzTechniques: TechniqueGuideBuilder = (tr) => [
   {
@@ -61,7 +61,7 @@ export const buildCognitiveArntzTechniques: TechniqueGuideBuilder = (tr) => [
     cautions:
       'Мысли и чувства на круге поначалу почти всегда негативные — это материал, а не ошибка заполнения. Пока клиент не узнаёт свои режимы, строку «схема или режим» подсказывает терапевт.',
     sources:
-      '[Арнтц ПРЛ, гл. 6, рис. 6.7]; [Кембридж, гл. 7]; [Фаррелл-Шоу, модуль 6]',
+      '[Арнтц ПРЛ, гл. 6, рис. 6.7], [Кембридж, гл. 7], [Фаррелл-Шоу, модуль 6]',
   },
   {
     id: 'guess_the_mode',
@@ -82,9 +82,9 @@ export const buildCognitiveArntzTechniques: TechniqueGuideBuilder = (tr) => [
         'Сейчас я покажу, как вы иногда говорите со мной в начале сессии. Угадаете, какая это часть?',
       ),
     ],
-    more: uniqueItems(guessMore, guessModeFarrell),
+    more: uniqueItems(guessMore, guessModeFarrell, guessModeStevens),
     cautions:
       'Главный риск — клиенту покажется, что над ним смеются. Перед игрой проговорить её смысл, изображать бережно и остановиться, если клиент задет: обида — уже материал о режимах.',
-    sources: '[Арнтц ПРЛ, гл. 3], [Фаррелл, гл. 4.3]',
+    sources: '[Арнтц ПРЛ, гл. 3], [Фаррелл, гл. 4.3], [Стивенс-Рёдигер, гл. 5]',
   },
 ];
