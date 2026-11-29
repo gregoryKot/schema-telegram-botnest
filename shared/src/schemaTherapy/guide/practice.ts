@@ -17,7 +17,7 @@ import { buildPracticeRoedigerAll } from './practiceRoedigerAll';
 import { buildPracticeModeStates } from './practiceModeStates';
 import { buildPracticeMethodFarrellShaw } from './practiceMethodFarrellShaw';
 import { buildPracticeMindfulness } from './practiceMindfulness';
-import { buildPracticeMbst } from './practiceMbst';
+import { buildPracticeMbstWithAdhd as buildPracticeMbst } from './practiceNeuroAdhd';
 import { buildPracticeMbstGroup } from './practiceMbstGroup';
 import { buildPracticeCouplesWithEmotionalLearning as buildPracticeCouples } from './practiceEmotionalLearning';
 import { buildPracticeInfantModes } from './practiceInfantModes';

@@ -118,6 +118,7 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:schema_dialogue': ['schema', 'arguments', 'answers', 'who'],
   'technique:rupture_repair': ['moment', 'named', 'link', 'next'],
   'technique:historical_life_review': ['schema', 'pro', 'contra', 'result'],
+  'technique:inner_home_resourcing': ['place', 'figures', 'parts', 'message'],
   'technique:current_role_play': ['scene', 'oldView', 'newView', 'newStep'],
   'technique:two_axis_check': ['rule', 'picture', 'newView'],
   'technique:need_cycle': ['scene', 'mode', 'need', 'action'],

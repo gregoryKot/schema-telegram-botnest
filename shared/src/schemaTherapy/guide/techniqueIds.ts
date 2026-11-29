@@ -108,6 +108,8 @@ export type VreeswijkTechniqueId =
 
 /** Техники из книги Рафаэли, Бернштейн и Янга (карта «Рафаэли»). */
 export type RafaeliTechniqueId = 'rupture_repair' | 'historical_life_review';
+/** Техники из сборника Кахьи о нейроотличных клиентах (карта «Кахья»). */
+export type KahyaTechniqueId = 'inner_home_resourcing';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
 import type { StevensTechniqueId } from './techniqueIdsStevens';
@@ -127,6 +129,7 @@ export type TechniqueId =
   | LuzTechniqueId
   | VreeswijkTechniqueId
   | RafaeliTechniqueId
+  | KahyaTechniqueId
   | CouplesTechniqueId
   | StevensTechniqueId
   | BorrowedTechniqueId;
