@@ -110,6 +110,11 @@ export type VreeswijkTechniqueId =
 export type RafaeliTechniqueId = 'rupture_repair' | 'historical_life_review';
 /** Техники из сборника Кахьи о нейроотличных клиентах (карта «Кахья»). */
 export type KahyaTechniqueId = 'inner_home_resourcing';
+/** Техники из книги Келлогга об «пустом стуле», критик (карта «Келлогг», пачка 7). */
+export type KelloggCriticTechniqueId = 'affirming_voice';
+
+/** Техники из книги Келлогга о «пустом стуле», полярности и сны (карта «Келлогг», пачка 9). */
+export type KelloggDreamTechniqueId = 'dream_chairwork';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
 import type { StevensTechniqueId } from './techniqueIdsStevens';
@@ -130,6 +135,8 @@ export type TechniqueId =
   | VreeswijkTechniqueId
   | RafaeliTechniqueId
   | KahyaTechniqueId
+  | KelloggDreamTechniqueId
+  | KelloggCriticTechniqueId
   | CouplesTechniqueId
   | StevensTechniqueId
   | BorrowedTechniqueId;

@@ -106,7 +106,7 @@ export const PRACTICE_CATALOG: readonly CatalogTopic[] = [
     source: 'Кембридж',
     chapters: ['гл. 1'],
   },
-  w('positive_schemas'),
+  ...['positive_schemas', 'critic_approaches_compared', 'impasse_polarity'].map(w),
   w('rejection_sensitivity'),
   w('broaching_difference'),
   w('emotional_learning'),

@@ -49,6 +49,8 @@ import { buildInnerHouseTechniques } from './innerHouse';
 import { buildFamilyMappingTechniques } from './familyMapping';
 import { buildParentalPresenceTechniques } from './parentalPresence';
 import { buildInnerHomeResourcingTechniques } from './innerHomeResourcing';
+import { buildAffirmingVoiceTechniques } from './affirmingVoice';
+import { buildDreamChairworkTechniques } from './dreamChairwork';
 import { buildPerspectiveChangeTechniques } from './perspectiveChange';
 import { buildBodyModePositionsTechniques } from './bodyModePositions';
 import { buildMindfulnessPracticesTechniques } from './mindfulnessPractices';
@@ -92,6 +94,8 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildFamilyMappingTechniques,
   buildParentalPresenceTechniques,
   buildInnerHomeResourcingTechniques,
+  buildAffirmingVoiceTechniques,
+  buildDreamChairworkTechniques,
   buildPerspectiveChangeTechniques,
   buildBodyModePositionsTechniques,
   buildEvidenceWorkTechniques,

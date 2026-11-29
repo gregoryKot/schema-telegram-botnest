@@ -72,7 +72,7 @@ export const PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   deliberate_practice: 'beads', emdr: 'window',
   ending_phase: 'horizon',
   teen_parent_triangle: 'family_tree', child_imagery_precautions: 'activation', parent_work: 'parent_voice', parent_child_collusion: 'mutual_hold', school_work: 'skill_ladder', child_group: 'finger_puppets', neuro_session_adaptations: 'mask', affirming_limit_setting: 'need_wish', demand_avoidance_stance: 'bypass', rejection_sensitivity: 'rewind', positive_schemas: 'pebble_bowl', broaching_difference: 'talk_now',
-  evidence_limits: 'scales',
+  evidence_limits: 'scales', critic_approaches_compared: 'talk_schema', impasse_polarity: 'defusion',
   exact_scene: 'pebbles',
   experiential_avoidance: 'rescript',
   first_session: 'child_care',

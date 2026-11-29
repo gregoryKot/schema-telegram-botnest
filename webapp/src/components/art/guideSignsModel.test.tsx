@@ -139,7 +139,7 @@ const NOTE_IDS = [
   'emotional_learning',
   'neuro_session_adaptations',
   'affirming_limit_setting', 'demand_avoidance_stance',
-  'rejection_sensitivity', 'positive_schemas', 'broaching_difference',
+  'rejection_sensitivity', 'positive_schemas', 'broaching_difference', 'impasse_polarity', 'critic_approaches_compared',
 ];
 
 describe('знаки листов подсказок', () => {

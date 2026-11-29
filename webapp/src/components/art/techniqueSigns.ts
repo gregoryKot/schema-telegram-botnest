@@ -3,7 +3,7 @@
 import type {
   BorrowedTechniqueId, CambridgeTechniqueId, CoreTechniqueId, SchemaTechniqueId, TechniqueId,
   YoungTechniqueId, ArntzTechniqueId, ArntzJacobTechniqueId, FarrellTechniqueId, HeathTechniqueId, RoedigerTechniqueId,
-  LuzTechniqueId, VreeswijkTechniqueId, RafaeliTechniqueId, KahyaTechniqueId, FarrellShawTechniqueId,
+  LuzTechniqueId, VreeswijkTechniqueId, RafaeliTechniqueId, KahyaTechniqueId, KelloggCriticTechniqueId, KelloggDreamTechniqueId, FarrellShawTechniqueId,
 } from '../../../../shared/src/schemaTherapy/guide/techniqueIds';
 import type { GuideSign } from './guideSignsModel';
 import { COUPLES_TECHNIQUE_SIGN } from './couplesTechniqueSign';
@@ -138,6 +138,8 @@ const RAFAELI_TECHNIQUE_SIGN: Record<RafaeliTechniqueId, GuideSign> = {
   historical_life_review: 'life_columns',
 };
 const KAHYA_TECHNIQUE_SIGN: Record<KahyaTechniqueId, GuideSign> = { inner_home_resourcing: 'shelter' };
+const KELLOGG_CRITIC_TECHNIQUE_SIGN: Record<KelloggCriticTechniqueId, GuideSign> = { affirming_voice: 'need_expression' };
+const KELLOGG_DREAM_TECHNIQUE_SIGN: Record<KelloggDreamTechniqueId, GuideSign> = { dream_chairwork: 'balance_axes' };
 
 export const TECHNIQUE_SIGN: Record<TechniqueId, GuideSign> = {
   ...CORE_TECHNIQUE_SIGN,
@@ -153,6 +155,8 @@ export const TECHNIQUE_SIGN: Record<TechniqueId, GuideSign> = {
   ...VREESWIJK_TECHNIQUE_SIGN,
   ...RAFAELI_TECHNIQUE_SIGN,
   ...KAHYA_TECHNIQUE_SIGN,
+  ...KELLOGG_CRITIC_TECHNIQUE_SIGN,
+  ...KELLOGG_DREAM_TECHNIQUE_SIGN,
   ...COUPLES_TECHNIQUE_SIGN,
   ...STEVENS_TECHNIQUE_SIGN,
   ...FARRELL_SHAW_TECHNIQUE_SIGN,
