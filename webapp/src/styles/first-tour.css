@@ -9,7 +9,7 @@
 .ft-cap {
   position: fixed; box-sizing: border-box; padding: 16px 16px 14px;
   background: var(--surface); color: var(--text);
-  border-radius: var(--r-16); box-shadow: var(--shadow-2);
+  border-radius: var(--r-16); border: 1px solid var(--line);
 }
 .ft-count { margin: 0 0 4px; }
 .ft-title { margin: 0 0 6px; font-size: 18px; line-height: 1.3; }
