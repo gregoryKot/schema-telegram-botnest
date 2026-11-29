@@ -8,6 +8,7 @@ import { modeGuideLook, schemaGuideLook, techniqueGuideLook } from './guideLook'
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuideRelated } from './GuideRelated';
 import { GuidePage } from './GuideSheet';
+import { GuideClientBadge } from './GuideClientBadge';
 import { TechniqueMarkRow, type TechniqueMarkProps } from './TechniqueMarkRow';
 import { articleAddress } from './marks/guideMarkModel';
 
@@ -29,7 +30,7 @@ export function TechniqueSheet({ technique: t, usages = [], mark, onOpenMode, on
   return (
     <GuidePage
       label={t.approach ? `Из другого подхода · ${t.approach}` : 'Техника'} title={t.name} lede={t.summary} onClose={onClose} backRef={backRef}
-      look={techniqueGuideLook(t)} more={t.more} sources={t.sources}
+      look={techniqueGuideLook(t)} badge={<GuideClientBadge />} more={t.more} sources={t.sources}
       alert={t.cautions?.trim() ? <div className="gd-caution"><GuideSection title="Когда не делать" text={t.cautions} address={at('cautions')} /></div> : undefined}
       tabs={{ kind: 'technique', articleId: t.id, panels: {
         brief: (
