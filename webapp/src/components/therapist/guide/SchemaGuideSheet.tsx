@@ -69,8 +69,8 @@ export function SchemaGuideSheet({ schemaName, view, coping: marks, onOpenMode, 
       ]}
       lead={<GuideSection title="Потребность" text={guide.need} address={at('need')} />}
       related={<GuideRelated groups={[
-        { title: 'Режимы', address: at('modeIds'), items: modes, look: modeGuideLook, onOpen: onOpenMode },
-        { title: 'Запросы', items: onOpenConcern ? view.concerns : [], look: concernGuideLook, onOpen: onOpenConcern },
+        { kind: 'mode', address: at('modeIds'), items: modes, look: modeGuideLook, onOpen: onOpenMode },
+        { kind: 'concern', items: onOpenConcern ? view.concerns : [], look: concernGuideLook, onOpen: onOpenConcern },
       ]} />}
     >
       <GuideSection title="В кабинете" text={guide.inSession} address={at('inSession')} />
