@@ -125,6 +125,15 @@ describe('данные справочника приведены к одному
     expect(raw).toEqual([]);
   });
 
+  it('в тексте нет висячего тире перед точкой («Начало — .»)', () => {
+    const dangling = entries.flatMap((e) =>
+      bodyText(e)
+        .filter((t) => /—\s*[.,;:]/.test(t))
+        .map((t) => `${name(e)}: ${t.slice(0, 60)}`),
+    );
+    expect(dangling).toEqual([]);
+  });
+
   it('книга каждой метки из текста записи есть в её `sources`', () => {
     const missing = entries.flatMap((e) => {
       const listed = new Set(citedSources(e.sources).map((s) => s.key));
