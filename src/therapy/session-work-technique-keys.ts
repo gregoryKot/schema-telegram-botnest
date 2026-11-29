@@ -1,10 +1,12 @@
 // Серверная копия ключей полей техник «Что делали» (session-work.ts): сверка — session-work.sync.spec.ts.
 // Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в -couples.ts.
 import { COUPLES_TECHNIQUE_KEYS } from './session-work-technique-keys-couples';
+import { VREESWIJK_WORK_KEYS } from './session-work-technique-keys-vreeswijk';
 type KeyMap = Readonly<Record<string, readonly string[]>>;
 
 export const TECHNIQUE_WORK_KEYS: KeyMap = {
   ...COUPLES_TECHNIQUE_KEYS,
+  ...VREESWIJK_WORK_KEYS,
   'technique:imagery_rescripting': ['trigger', 'image', 'rewrite', 'ending'],
   'technique:future_imagery': ['situation', 'rehearsal', 'obstacle', 'result'],
   'technique:chairwork': ['theme', 'modeVoice', 'adultVoice', 'ending'],

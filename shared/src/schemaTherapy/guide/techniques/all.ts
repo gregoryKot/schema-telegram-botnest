@@ -54,6 +54,7 @@ import { buildBodyModePositionsTechniques } from './bodyModePositions';
 import { buildMindfulnessPracticesTechniques } from './mindfulnessPractices';
 import { buildSchemaAwarenessTechniques } from './schemaAwareness';
 import { buildHealthyModesMindfulnessTechniques } from './healthyModesMindfulness';
+import { buildMindfulTalkTechniques } from './mindfulTalk';
 import { buildEmotionalResonanceSphereTechniques } from './emotionalResonanceSphereRoedigerChairs';
 
 /** Вся библиотека техник в порядке показа. */
@@ -75,6 +76,7 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildMindfulnessPracticesTechniques,
   buildSchemaAwarenessTechniques,
   buildHealthyModesMindfulnessTechniques,
+  buildMindfulTalkTechniques,
   buildEmotionalResonanceSphereTechniques,
   lh.buildHomeworkWithLuz,
   buildPatternBreakingTechniques,

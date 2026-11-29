@@ -10,7 +10,7 @@ import {
 } from './formulationCambridge';
 import * as cambB from './formulationCambridgeB';
 import * as cc from './techniquesCambridgeC';
-
+import { schemaDiaryStevensMore } from './formulationStevens';
 /** Концептуализация вместе с клиентом: mode_map, schema_diary. */
 export const buildFormulationTechniques: TechniqueGuideBuilder = (tr) => [
   {
@@ -39,7 +39,7 @@ export const buildFormulationTechniques: TechniqueGuideBuilder = (tr) => [
     cautions:
       'Карта — рабочая гипотеза, а не диагноз: клиент может спорить и переименовывать. Режим, которого клиент в себе не узнаёт, ему не доказывают, и обидных имён от себя не предлагают: такое имя берут, только если его придумал сам клиент [Янг, гл. 8]. Клиент отвергает саму идею режимов — не настаивать и говорить о грустной, сердитой, самокритичной, молчаливой стороне: лишь бы у частей были хоть какие-то имена [Янг, гл. 9]. Пять-шесть режимов на листе достаточно; полный перечень превращает его в учебник.',
     sources:
-      'Arntz A., Jacob G. Schema Therapy in Practice: An Introductory Guide to the Schema Mode Approach. Wiley-Blackwell, 2013, гл. 2–3; [Кембридж, гл. 1, 3, 4, 7, 14, 15]; [Янг, гл. 1, 8, 9]; [Арнтц ПРЛ, гл. 2–3]; [Фаррелл, 4.3, 5.1, 5.2.1]; [Хис, гл. 1, 11, 18]; [Арнтц, 2.2.1, 2.3, 2.4, 3, 3.2, 4.4, 5.2.1, 5.2.2]; [Рёдигер, гл. 2–4]; [Луз, гл. 7, 8, 12]; [Фаррелл-Шоу, модули 5, 6, 13, 20]; [Симеоне-ДиФранческо, гл. 6, 8].',
+      'Arntz A., Jacob G. Schema Therapy in Practice: An Introductory Guide to the Schema Mode Approach. Wiley-Blackwell, 2013, гл. 2–3; [Кембридж, гл. 1, 3, 4, 7, 14, 15]; [Янг, гл. 1, 8, 9]; [Арнтц ПРЛ, гл. 2–3]; [Фаррелл, 4.3, 5.1, 5.2.1]; [Хис, гл. 1, 11, 18]; [Арнтц, 2.2.1, 2.3, 2.4, 3, 3.2, 4.4, 5.2.1, 5.2.2]; [Рёдигер, гл. 2–4]; [Луз, гл. 7, 8, 12]; [Фаррелл-Шоу, модули 5, 6, 13, 20]; [Симеоне-ДиФранческо, гл. 6, 8]; [Стивенс-Рёдигер, гл. 5, 6]',
   },
   {
     id: 'schema_diary',
@@ -56,10 +56,10 @@ export const buildFormulationTechniques: TechniqueGuideBuilder = (tr) => [
       'На сессии разбирать записи: что повторяется, где здоровый взгляд не находится.',
     ],
     voice: cc.schemaDiaryVoice(tr),
-    more: schemaDiaryAll,
+    more: [...schemaDiaryAll, ...schemaDiaryStevensMore],
     cautions:
       'Клиент с Жёсткими Стандартами превращает дневник в экзамен, клиент с Карающим Критиком — в список улик против себя. Пустой бланк — тоже материал: что помешало, какой режим не дал писать. Неделю клиент отмечает режим трижды в день. Нет детского воспоминания — переходят к потребности: мост в детство бывает закрыт Отстранённым Защитником или опыт довербальный (тогда речь о потребности в безопасности). Пробел не заполняют догадками, чтобы не создать ложных воспоминаний [Фаррелл, 4.4].',
     sources:
-      '[Янг, гл. 3]. Young J. E., Klosko J. S., Weishaar M. E. Schema Therapy: A Practitioner’s Guide. Guilford Press, 2003. Arntz A., van Genderen H. Schema Therapy for Borderline Personality Disorder. Wiley-Blackwell, 2009, приложение B «Cognitive Logbook for Modes»; [Кембридж, гл. 7, 10, 12]; [Арнтц ПРЛ, гл. 6]; [Фаррелл, 4.4]; [Рафаэли, гл. 16, 21].',
+      '[Янг, гл. 3]. Young J. E., Klosko J. S., Weishaar M. E. Schema Therapy: A Practitioner’s Guide. Guilford Press, 2003. Arntz A., van Genderen H. Schema Therapy for Borderline Personality Disorder. Wiley-Blackwell, 2009, приложение B «Cognitive Logbook for Modes»; [Кембридж, гл. 7, 10, 12]; [Арнтц ПРЛ, гл. 6]; [Фаррелл, 4.4]; [Рафаэли, гл. 16, 21]; [Стивенс-Рёдигер, гл. 1, 5, 6].',
   },
 ];

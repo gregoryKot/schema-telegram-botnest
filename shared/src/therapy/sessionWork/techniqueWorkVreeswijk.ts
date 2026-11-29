@@ -1,5 +1,6 @@
 import type { VreeswijkTechniqueId } from '../../schemaTherapy/guide/techniqueIds';
 import type { TechniqueWorkDef } from './techniqueWork';
+import { MINDFUL_TECHNIQUE_WORK } from './techniqueWorkMindful';
 
 /** «Что делали»: техники из книги ван Фресвайк, Брурсен и Шуринк об осознанности в схема-терапии. */
 export const VREESWIJK_TECHNIQUE_WORK: Record<
@@ -41,4 +42,5 @@ export const VREESWIJK_TECHNIQUE_WORK: Record<
       ['home', 'Практика между сессиями'],
     ],
   },
+  ...MINDFUL_TECHNIQUE_WORK,
 };

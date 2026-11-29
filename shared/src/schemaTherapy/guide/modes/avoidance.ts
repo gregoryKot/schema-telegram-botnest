@@ -1,9 +1,7 @@
 import type { ModeGuideBuilder } from '../types';
 import { buildDetachedProtectorGuide } from './detachedProtector';
 import { buildDetachedSelfSootherGuide } from './detachedSelfSoother';
-import { copingFarrellAvoid } from './copingFarrell';
-import { avoidanceHeathDosbor } from '../heathDosborMore';
-import { angryProtectorMore } from './angryProtectorMore';
+import * as mc from './moreStevensCoping';
 import * as cambB from './avoidanceCambridgeB';
 import * as cc from './modesCambridgeC';
 // Избегающие копинговые режимы. Избегание защищает от угрозы, которую
@@ -31,11 +29,7 @@ export const buildAvoidanceGuides: ModeGuideBuilder = (tr) => [
     behavioral:
       'Главное здесь — избегать меньше: домашние задания и шаги навстречу страшному, за каждый шаг — подкрепление [Арнтц, 5.4.1]. На первые минуты, когда режим замечен: позвонить другу, который поддержит, собираться под бодрую музыку, взять с собой собаку, чтобы идти не одному. Надолго — ступени по расписанию: двадцать минут в парке трижды в неделю, а если две недели получалось — час в кафе раз в неделю; к приёму подписывают схему, которую он ослабляет [Фаррелл, гл. 4.5].',
     voice: cambB.avoidantVoice(tr),
-    more: [
-      ...copingFarrellAvoid,
-      'Режим может охватить всю жизнь: любовь, работу, простые радости. Жизнь в тесных рамках кажется человеку жалкой, но лучше риска снова испытать боль [Рафаэли, гл. 6].',
-      'Избегают и в мыслях: отгоняют воспоминания, заполняют время удовольствиями, обрывают отношения при первом намёке на обязательства. Отвлечение работает недолго, одиночество и пустота остаются [Рафаэли, гл. 6].',
-    ].concat(avoidanceHeathDosbor, cambB.avoidantProtectorCambridgeBMore),
+    more: mc.avoidantProtectorMoreAll,
     techniques: [
       'pattern_breaking',
       'mode_interview',
@@ -74,7 +68,7 @@ export const buildAvoidanceGuides: ModeGuideBuilder = (tr) => [
     stuck:
       'Избегание переезжает в терапию: удобные темы, трудный разговор «в следующий раз». Без шагов в жизни режим не уходит, сколько бы его ни понимали [Рафаэли, гл. 6]. Обратная ловушка — ослаблять копинг, пока клиент живёт в опасной среде: в абьюзивной семье, криминальном окружении, проституции. Там режим ещё нужен, и менять его сейчас может быть неверно. Поэтому «за» режима ищут не только в детстве, но и за последние три месяца [Фаррелл, 5.2.2].',
     sources:
-      '[Арнтц, 5.2, 5.4.1], [Хис, гл. 11], [Кембридж, гл. 9, 11, бокс 9.3], [Рафаэли, гл. 6], [Фаррелл, гл. 4.5, 5.2.1, 5.2.2]',
+      '[Арнтц, 5.2, 5.4.1], [Хис, гл. 11], [Кембридж, гл. 9, 11, бокс 9.3], [Рафаэли, гл. 6], [Фаррелл, гл. 4.5, 5.2.1, 5.2.2], [Стивенс-Рёдигер, гл. 5, 9]',
   },
   {
     modeId: 'angry_protector',
@@ -89,7 +83,7 @@ export const buildAvoidanceGuides: ModeGuideBuilder = (tr) => [
     behavioral:
       'Замечать момент, когда поднимается стена, и пробовать сказать о задетом чувстве прямо.',
     voice: cc.angryProtectorVoice(tr),
-    more: [...angryProtectorMore, ...cc.angryProtectorCambridgeCMore],
+    more: mc.angryProtectorMoreAll,
     moreTechniques: ['flashcards'],
     techniques: [
       'empathic_confrontation',
@@ -119,6 +113,6 @@ export const buildAvoidanceGuides: ModeGuideBuilder = (tr) => [
     stuck:
       'Терапевт втягивается в перестрелку или отступает — стена выигрывает в обоих случаях. Спешка тоже не помогает: до уязвимости добираются медленно [Хис, гл. 12]. Чаще всего терапевт отступает и держится «безопасных» тем, и до уязвимости дело не доходит [Кембридж, табл. 3.3].',
     sources:
-      '[Кембридж, табл. 1.2, гл. 11, 14, 17, табл. 3.3], [Хис, гл. 12, 19], [Арнтц, 5.2, 5.3.1], [Арнтц ПРЛ, гл. 2, 9]',
+      '[Кембридж, табл. 1.2, гл. 11, 14, 17, табл. 3.3], [Хис, гл. 12, 19], [Арнтц, 5.2, 5.3.1], [Арнтц ПРЛ, гл. 2, 9], [Стивенс-Рёдигер, гл. 9]',
   },
 ];

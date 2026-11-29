@@ -18,8 +18,10 @@ import { buildPracticeModeStates } from './practiceModeStates';
 import { buildPracticeMethodFarrellShaw } from './practiceMethodFarrellShaw';
 import { buildPracticeMindfulness } from './practiceMindfulness';
 import { buildPracticeMbstWithAdhd as buildPracticeMbst } from './practiceNeuroAdhd';
+import { buildPracticeMbstGroup } from './practiceMbstGroup';
 import { buildPracticeCouples } from './practiceCouples';
 import { buildPracticeInfantModes } from './practiceInfantModes';
+import { buildPracticeNeuro } from './practiceNeuro';
 
 /**
  * «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание —
@@ -68,6 +70,8 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeMethodFarrellShaw(tr),
   ...buildPracticeMindfulness(tr),
   ...buildPracticeMbst(tr),
+  ...buildPracticeMbstGroup(tr),
   ...buildPracticeCouples(tr),
   ...buildPracticeInfantModes(tr),
+  ...buildPracticeNeuro(tr),
 ];
