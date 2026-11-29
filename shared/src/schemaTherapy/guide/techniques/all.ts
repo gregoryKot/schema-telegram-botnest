@@ -15,7 +15,7 @@ import { buildEmpathicConfrontationTechniques } from './empathicConfrontation';
 import { buildStanceTechniques } from './stance';
 import * as lh from './luzHomeworkWrap';
 import { buildPatternBreakingTechniques } from './patternBreaking';
-import { buildLimitedReparentingTechniques } from './limitedReparenting';
+import { buildLimitedReparentingWithLuz } from './luzReparentingWrap';
 import { buildRelationshipTechniques } from './relationship';
 import { buildImageryMoreTechniques } from './imageryMoreRoedigerImg';
 import { buildSafetyBubbleTechniques } from './safetyBubble';
@@ -75,7 +75,7 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildEmotionalResonanceSphereTechniques,
   lh.buildHomeworkWithLuz,
   buildPatternBreakingTechniques,
-  buildLimitedReparentingTechniques,
+  buildLimitedReparentingWithLuz,
   buildRelationshipTechniques,
   buildImageryMoreTechniques,
   buildStoryUnmetNeedTechniques,
