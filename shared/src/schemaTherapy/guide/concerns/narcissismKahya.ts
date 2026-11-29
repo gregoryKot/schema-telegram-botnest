@@ -1,4 +1,6 @@
-import { DIFFERENTIAL } from './narcissismSectionsMore';
+import { DIFFERENTIAL as BASE_DIFFERENTIAL } from './narcissismSectionsMore';
+
+export * from './narcissismSectionsMore';
 
 /** Нарциссизм у аутичных клиентов: дифференциальная диагностика (Кахья, гл. 6; карта Kahya.md, пачка 4). Подключается в narcissismSections.ts. */
 const NARCISSISM_DIFFERENTIAL_KAHYA: string[] = [
@@ -6,8 +8,8 @@ const NARCISSISM_DIFFERENTIAL_KAHYA: string[] = [
   'Скрытый нарциссизм у аутичного клиента легко списать на аутизм [Кахья, гл. 6]: недостаток эмпатии — на другую обработку эмпатии, постоянную роль жертвы не оспаривают, контроль объясняют любовью к одинаковости. Нужна дифференциальная формулировка; подробнее — в заметке о границах с аутичным клиентом.',
 ];
 
-/** Весь досбор differential: Бехари и Янг (narcissismSectionsMore.ts), затем Кахья. */
-export const NARC_DIFF_MORE: string[] = [
-  ...DIFFERENTIAL,
+/** Досбор differential: Бехари и Янг (narcissismSectionsMore.ts), затем Кахья; перекрывает DIFFERENTIAL из export *. */
+export const DIFFERENTIAL: string[] = [
+  ...BASE_DIFFERENTIAL,
   ...NARCISSISM_DIFFERENTIAL_KAHYA,
 ];

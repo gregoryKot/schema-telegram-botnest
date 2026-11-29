@@ -3,8 +3,7 @@ import {
   NARCISSISM_MODE_IDS,
   NARCISSISM_MODE_MODEL,
 } from './narcissismModes';
-import * as more from './narcissismSectionsMore';
-import { NARC_DIFF_MORE } from './narcissismKahya';
+import * as more from './narcissismKahya';
 import {
   narcissismInSessionRafaeli,
   narcissismRelationshipRafaeli,
@@ -55,7 +54,7 @@ export const NARCISSISM_SECTIONS: Pick<
   | 'stuck'
   | 'techniques'
 > = {
-  differential: [...NARCISSISM_DIFFERENTIAL, ...NARC_DIFF_MORE],
+  differential: [...NARCISSISM_DIFFERENTIAL, ...more.DIFFERENTIAL],
   modeIds: NARCISSISM_MODE_IDS,
   modeModel: NARCISSISM_MODE_MODEL,
   course: NARCISSISM_COURSE,
