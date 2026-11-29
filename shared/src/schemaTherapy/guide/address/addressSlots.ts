@@ -11,6 +11,26 @@ export const EVIDENCE_TITLE = 'Исследования';
 /** И подпись вкладки, и заголовок раздела: на узком экране «Между сессиями» в ряд из четырёх вкладок не влезает. */
 export const BETWEEN_TITLE = 'Задания';
 
+/** Блок «Связано» — один на лист; группы всегда в этом порядке и под этими именами, пустая не рисуется. */
+export const RELATED_TITLE = 'Связано';
+export const RELATED_KINDS = [
+  'mode',
+  'schema',
+  'concern',
+  'technique',
+  'note',
+] as const;
+export type RelatedKind = (typeof RELATED_KINDS)[number];
+export const RELATED_GROUP_TITLE: Record<RelatedKind, string> = {
+  mode: 'Режимы',
+  schema: 'Схемы',
+  concern: 'Запросы',
+  technique: 'Техники',
+  note: 'Для терапевта',
+};
+/** Сколько строк группы видно до «Показать все (N)». */
+export const RELATED_VISIBLE = 5;
+
 /** Смыслы по порядку листа: суть → цель → речь → что делать → что сказать → где застревают → связанные → «Подробнее». */
 export const GUIDE_SLOTS = [
   'lede',
@@ -151,12 +171,10 @@ export const SECTION_SLOT: Record<
 /** Заголовки вне полей статьи: «Что делать» режима (обёртка над четырьмя направлениями), блок «Связано», «Подробнее», «Источники». */
 export const EXTRA_SLOT: Readonly<Record<string, GuideSlot>> = {
   [DO_TITLE]: 'do',
-  Связано: 'related',
-  Схемы: 'related',
-  Режимы: 'related',
-  Запросы: 'related',
-  Техники: 'related',
-  'Где применяется': 'related',
+  [RELATED_TITLE]: 'related',
+  ...Object.fromEntries(
+    Object.values(RELATED_GROUP_TITLE).map((t) => [t, 'related' as const]),
+  ),
   Подробнее: 'more',
   Источники: 'sources',
 };

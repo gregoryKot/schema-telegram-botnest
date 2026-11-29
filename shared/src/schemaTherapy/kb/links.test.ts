@@ -96,7 +96,7 @@ describe('два уровня техник: главные и «Ещё техн�
     ).toEqual([]);
   });
 
-  it('техника из «Ещё техник» видна в «Где применяется»', () => {
+  it('техника из «Ещё техник» видна в «Связано»', () => {
     const [id, , more] = sections.find(([, , m]) => m.length > 0)!;
     expect(usagesOfTechnique(more[0]).map((u) => u.id)).toContain(id);
   });

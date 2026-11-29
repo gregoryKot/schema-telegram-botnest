@@ -196,7 +196,7 @@ async function openCabinet(
   api.overrides.set('GET /api/therapy/tasks', [THERAPIST_TASK]);
   await page.goto(path);
   await settled(page);
-  const whyDone = page.getByRole('button', { name: 'Понятно, начнём' });
+  const whyDone = page.getByRole('button', { name: 'Пропустить' });
   if ((await whyDone.count()) > 0) {
     await whyDone.click();
     await expect(whyDone).toHaveCount(0);

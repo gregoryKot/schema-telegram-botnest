@@ -10,12 +10,12 @@ import { useTherapyBridgeTexts } from './therapy/useTherapyBridgeTexts';
 import { useTr } from '../utils/addressForm';
 import '../styles/client-why.css';
 
-// auto: true — лист открылся сам при первом входе; false — по кнопке «Зачем это?» или из «Ещё»
-interface Props { auto?: boolean; onClose: () => void }
+// Открывается из «Ещё» и по «Подробнее» в конце подсказки первого входа (FirstRunTour).
+interface Props { onClose: () => void }
 
 // «Зачем это всё» — «откуда это и зачем» на пути (frontend-visual.md): знак продукта, три листа оттенков и знаков
 // квадратов главной, легенда сеткой; «Понятно, начнём» на телефоне прилипает к низу (М4), на компьютере — за листами.
-export function WhySheet({ auto = false, onClose }: Props) {
+export function WhySheet({ onClose }: Props) {
   const goBack = useHistorySheet(onClose);
   const bridge = useTherapyBridgeTexts();
   const tr = useTr();
@@ -26,7 +26,7 @@ export function WhySheet({ auto = false, onClose }: Props) {
       <div className="ds-sheet-head ds-sheet-head--page cw-head"><button type="button" className="ds-back" onClick={goBack}>← Закрыть</button></div>
       <div className="cw-inner">
         <header className="cw-why-head">
-          <div className="ds-eyebrow">{auto ? 'Первый раз здесь' : 'Зачем это всё'}</div>
+          <div className="ds-eyebrow">Зачем это всё</div>
           <span className="pp-paper cw-why-mark" aria-hidden="true"><BrandMark size={64} /></span>
           <h1 className="ds-h1">Три вещи, которые здесь можно делать</h1>
           <p className="cw-lead">{glue('Всё строится на схема-терапии: у человека есть пять базовых потребностей — привязанность, '
