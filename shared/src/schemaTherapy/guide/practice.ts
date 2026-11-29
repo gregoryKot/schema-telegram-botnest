@@ -2,15 +2,15 @@ import type { PracticeNotesBuilder } from './types';
 import { buildPracticeAssessment } from './practiceAssessment';
 import { buildPracticeConceptualization } from './practiceConceptualization';
 import { buildPracticeCourse } from './practiceCourse';
-import { buildPracticeChange } from './practiceChange';
+import { buildPracticeChangeWithLuz as buildPracticeChange } from './practiceLuzHomework';
 import { buildPracticeEmdr } from './practiceEmdr';
-import { buildPracticeTeen } from './practiceTeen';
-import { buildPracticeEndingAll } from './practiceEndingAll';
+import { buildPracticeChildren } from './practiceChildren';
+import { buildPracticeEndingWithLuz as buildPracticeEndingAll } from './practiceLuzHomework';
 import { buildPracticeOnline } from './practiceOnline';
 import { buildPracticeSituations } from './practiceSituations';
 import { buildPracticeTherapist } from './practiceTherapist';
 import { buildPracticeStuck } from './practiceStuck';
-import { buildPracticeYoungSession } from './practiceYoungSession';
+import { buildPracticeYoungSessionWithLuz as buildPracticeYoungSession } from './luzSourcesWrap';
 import { buildPracticeYoungStart } from './practiceYoungStart';
 import { buildPracticeTherapistHeath } from './practiceModeReset';
 import { buildPracticeRoedigerAll } from './practiceRoedigerAll';
@@ -60,7 +60,7 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeChange(tr),
   ...buildPracticeEndingAll(tr),
   ...buildPracticeEmdr(tr),
-  ...buildPracticeTeen(tr),
+  ...buildPracticeChildren(tr),
   ...buildPracticeYoungStart(tr),
   ...buildPracticeYoungSession(tr),
   ...buildPracticeRoedigerAll(tr),

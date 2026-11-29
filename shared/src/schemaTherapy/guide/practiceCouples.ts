@@ -1,7 +1,7 @@
 import { setupMore, stagesMore } from './practiceCouplesParts';
 import type { PracticeNotesBuilder } from './types';
 
-/** «Для терапевта»: этапы схема-терапии пары и устройство парной сессии [Пары, гл. 1, 2, 7, 8]. Собирает practice.ts. */
+/** «Для терапевта»: этапы схема-терапии пары и устройство парной сессии [Симеоне-ДиФранческо, гл. 1, 2, 7, 8]. Собирает practice.ts. */
 export const buildPracticeCouples: PracticeNotesBuilder = (tr) => [
   {
     id: 'couple_therapy_stages',
@@ -27,7 +27,7 @@ export const buildPracticeCouples: PracticeNotesBuilder = (tr) => [
       ),
     ],
     more: stagesMore,
-    sources: '[Пары, гл. 1], [Пары, гл. 8], [Стивенс-Рёдигер, гл. 12]',
+    sources: '[Симеоне-ДиФранческо, гл. 1], [Симеоне-ДиФранческо, гл. 8], [Стивенс-Рёдигер, гл. 12]',
   },
   {
     id: 'couple_session_setup',
@@ -49,6 +49,6 @@ export const buildPracticeCouples: PracticeNotesBuilder = (tr) => [
       ),
     ],
     more: setupMore,
-    sources: '[Пары, гл. 2, 7], [Стивенс-Рёдигер, введение]',
+    sources: '[Симеоне-ДиФранческо, гл. 2, 7], [Стивенс-Рёдигер, введение]',
   },
 ];

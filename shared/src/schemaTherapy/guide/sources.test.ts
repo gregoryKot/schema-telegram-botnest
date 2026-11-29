@@ -42,6 +42,16 @@ describe('полка книг справочника', () => {
     expect(citationLabels(allText).filter((l) => !known.has(l))).toEqual([]);
   });
 
+  it('метка — фамилия автора: рабочие слова карт не становятся меткой', () => {
+    // Метку видит пользователь; «Пары» и «Дети» — имена карт покрытия, не книг.
+    const working = ['Пары', 'Дети'];
+    const shelf = GUIDE_SOURCES.flatMap((s) => [s.key, ...(s.aliases ?? [])]);
+    expect(shelf.filter((l) => working.includes(l))).toEqual([]);
+    expect(citationLabels(allText).filter((l) => working.includes(l))).toEqual(
+      [],
+    );
+  });
+
   it('метки и написания на полке не повторяются', () => {
     const labels = GUIDE_SOURCES.flatMap((s) => [s.key, ...(s.aliases ?? [])]);
     expect(new Set(labels).size).toBe(labels.length);
