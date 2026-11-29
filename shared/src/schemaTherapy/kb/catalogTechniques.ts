@@ -1,7 +1,7 @@
 // Каталог-цель вкладки «Техники» (kb/catalog.ts): написанные техники и те, что литература даёт сверх них.
 // Новая техника — строка здесь в том же PR (планировалась — статус planned → written с тем же id).
 import { type CatalogTopic, w, VF_TECHNIQUES } from './catalogMindfulness';
-import { WRITTEN_TECHNIQUES_MORE } from './catalogTechniquesMore';
+import { MORE_TECHNIQUES } from './catalogTechniquesAll';
 
 export const TECHNIQUE_CATALOG: readonly CatalogTopic[] = [
   ...[
@@ -10,6 +10,10 @@ export const TECHNIQUE_CATALOG: readonly CatalogTopic[] = [
     'healthy_adult_imagery',
     'chairwork',
     'historical_role_play',
+    'emotional_resonance_sphere',
+    'farewell_imagery',
+    'self_regulation_toolkit',
+    'mode_diary_tools',
     'mode_interview',
     'current_role_play',
     'two_axis_check',
@@ -78,42 +82,14 @@ export const TECHNIQUE_CATALOG: readonly CatalogTopic[] = [
     'mutual_reparenting',
     'couple_friendship',
   ].map(w),
-  ...WRITTEN_TECHNIQUES_MORE,
+  ...MORE_TECHNIQUES,
   {
     id: 'grief_chairwork',
     title: 'Стулья для горя и прощания',
     status: 'planned',
     source: 'Келлогг',
     chapters: [],
-    note: 'карты книги нет; образ прощания с умершим — Рёдигер, гл. 9 (тема farewell_imagery)',
-  },
-  {
-    id: 'emotional_resonance_sphere',
-    title: 'Сфера эмоционального резонанса',
-    status: 'planned',
-    source: 'Рёдигер',
-    chapters: ['гл. 10'],
-  },
-  {
-    id: 'self_regulation_toolkit',
-    title: 'Навыки эмоциональной регуляции: набор и иерархия',
-    status: 'planned',
-    source: 'Рёдигер',
-    chapters: ['гл. 11'],
-  },
-  {
-    id: 'mode_diary_tools',
-    title: 'Дневники режимов: от смайлика до дневниковой карточки',
-    status: 'planned',
-    source: 'Рёдигер',
-    chapters: ['гл. 4', 'гл. 7', 'гл. 11'],
-  },
-  {
-    id: 'farewell_imagery',
-    title: 'Образ прощания с умершим и режимы горя',
-    status: 'planned',
-    source: 'Рёдигер',
-    chapters: ['гл. 9'],
+    note: 'карты книги нет; образ прощания с умершим — Рёдигер, гл. 9 (техника farewell_imagery)',
   },
   ...VF_TECHNIQUES,
   {

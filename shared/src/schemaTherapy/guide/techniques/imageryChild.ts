@@ -1,10 +1,10 @@
 import {
   diagnosticFS as diagnosticFSBase,
+  futureMoreHeath as futureMoreHeathBase,
   safePlaceFS as safePlaceFSBase,
-} from './imageryFarrellShaw';
-import { futureMoreHeath as futureMoreHeathBase } from './imageryHeathMore';
+} from './imageryRoedigerImg';
 
-export { healthyAdultImageryMore } from './imageryHeathMore';
+export { healthyAdultImageryMore } from './imageryRoedigerImg';
 
 /** Дети и подростки [Луз, гл. 8, 13]: дополнения к трём техникам воображения. */
 const diagnosticChildMore: string[] = [
