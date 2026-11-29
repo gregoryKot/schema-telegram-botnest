@@ -5,6 +5,7 @@ import {
 import type { SheetLook } from '../../../../../shared/src/theme/entityLook';
 import { GuideSection } from './GuideSection';
 import { GuideLinkRows, type GuideLink } from './GuideLinkRows';
+import { hasEntry, useGuideClient } from './guideClientContext';
 
 /** Группа блока «Связано»: вид записей (он же подпись и место в порядке), адрес раздела статьи, переходы и вид их листов. */
 export interface RelatedGroup {
@@ -34,11 +35,12 @@ export function GuideRelated({ groups, address }: { groups: RelatedGroup[]; addr
 
 function Group({ kind, address, text, items, look, onOpen }: RelatedGroup) {
   const [all, setAll] = useState(false);
+  const client = useGuideClient();
   const rows = all ? items : items.slice(0, RELATED_VISIBLE);
   return (
     <GuideSection title={RELATED_GROUP_TITLE[kind]} address={address} text={text}>
       {!onOpen && rows.length > 0 && <p className="gd-text">{rows.map((i) => i.name).join(', ')}</p>}
-      {onOpen && rows.length > 0 && <GuideLinkRows items={rows} look={look} onOpen={onOpen} />}
+      {onOpen && rows.length > 0 && <GuideLinkRows items={rows} look={look} onOpen={onOpen} marked={client ? (id) => hasEntry(client, kind, id) : undefined} />}
       {rows.length < items.length && (
         <button type="button" className="ds-link gd-all" onClick={(e) => { e.stopPropagation(); setAll(true); }}>
           Показать все ({items.length})

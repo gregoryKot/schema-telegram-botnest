@@ -9,6 +9,7 @@ import {
   type GuideMarkKind,
 } from '../therapy/guide-mark-address';
 import { withGuideAnswerLines } from './guide-answer-metrics';
+import { withGuideClientContextLines } from './guide-client-context-metrics';
 
 export interface GuideMarkMetrics {
   byKind: Record<GuideMarkKind, number>; // отметок за 7 дней по виду раздела
@@ -95,7 +96,9 @@ export async function withGuideExtras(
   block: string,
 ): Promise<string> {
   const [text, marks] = await Promise.all([
-    withGuideAnswerLines(prisma, block),
+    withGuideAnswerLines(prisma, block).then((b) =>
+      withGuideClientContextLines(prisma, b),
+    ),
     getGuideMarkMetrics(prisma),
   ]);
   return [text, formatGuideMarkLine(marks)].join('\n');

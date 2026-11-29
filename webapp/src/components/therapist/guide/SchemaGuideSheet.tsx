@@ -11,6 +11,7 @@ import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns
 import { articleAddress } from './marks/guideMarkModel';
 import { interventionSeed, pointLabel } from './guidePlan';
 import { PlanButton } from './PlanButton';
+import { GuideClientBadge } from './GuideClientBadge';
 
 /** «Про клиента» у стиля копинга (#1484): из карточки клиента — его имя у отмеченных стилей. */
 export interface SchemaCopingMarks {
@@ -62,7 +63,7 @@ export function SchemaGuideSheet({ schemaName, view, coping: marks, onOpenMode, 
   return (
     <GuideSheet
       label="Схема" title={schemaName} lede={guide.essence} voice={[guide.reparenting, ...(guide.voice ?? [])]} view={view} {...actions}
-      look={schemaGuideLook(guide.schemaId)} at={at} article={{ kind: 'schema', id: guide.schemaId }}
+      look={schemaGuideLook(guide.schemaId)} badge={<GuideClientBadge kind="schema" id={guide.schemaId} />} at={at} article={{ kind: 'schema', id: guide.schemaId }}
       moreParts={[
         { title: 'Копинг', children: copingList || undefined },
         { title: 'Общее для домена', text: domainNote, address: at('domainNote') },

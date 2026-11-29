@@ -174,6 +174,7 @@ export interface ConceptSnapshot {
   savedAt: string;
   schemaIds: string[];
   modeIds: string[];
+  concernIds?: string[];
   earlyExperience: string | null;
   unmetNeeds: string | null;
   triggers: string | null;

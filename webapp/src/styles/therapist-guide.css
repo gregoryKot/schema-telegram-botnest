@@ -170,3 +170,9 @@
 .gd-card-text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-sub); white-space: pre-line; }
 .gd-card .gd-acts { margin-top: 6px; }
 .gd-mark-open { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+.gd-for-client { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border-radius: var(--r-12); background: var(--paper-sunk); color: var(--text-sub); font-size: 14px; line-height: 1.4; }
+.gd-for-client-name { color: var(--text); font-weight: 600; }
+.gd-client-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 8px; background: var(--paper-sunk); color: var(--text-sub); font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
+.gd-concept-block { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.gd-concept-block > .ds-sub { margin: 0; }
+.gd-concept-all { align-self: flex-start; }
