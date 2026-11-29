@@ -48,8 +48,10 @@ function bodyText(v: unknown, top = true): string[] {
     .flatMap(([, x]) => bodyText(x, false));
 }
 
-const name = (e: Entry) =>
-  String(e.id ?? e.modeId ?? e.schemaId ?? e.needId ?? e.title ?? e.sources);
+const name = (e: Entry): string =>
+  [e.id, e.modeId, e.schemaId, e.needId, e.title].find(
+    (x): x is string => typeof x === 'string',
+  ) ?? e.sources;
 
 /** Разделитель в `sources` — только «, »: без «;», без точки перед меткой и в конце строки. */
 function sourcesSeparatorOk(sources: string): boolean {
