@@ -4,10 +4,10 @@ import { GuideClientContext } from './guideClientContext';
 import { guideMarkClient, type GuideMarkClient } from './marks/useClientGuideMarks';
 
 /** Делает справочник «для клиента» под собой: листы показывают плашку «Для клиента», строки режимов и схем клиента — метку. */
-export function GuideClientScope({ client, modeIds, schemaIds, children }: {
-  client: GuideMarkClient | undefined; modeIds: readonly string[]; schemaIds: readonly string[]; children: ReactNode;
+export function GuideClientScope({ client, modeIds, schemaIds, onLeave, children }: {
+  client: GuideMarkClient | undefined; modeIds: readonly string[]; schemaIds: readonly string[]; onLeave?: () => void; children: ReactNode;
 }) {
-  const value = useMemo(() => (client ? { client, modeIds, schemaIds } : null), [client, modeIds, schemaIds]);
+  const value = useMemo(() => (client ? { client, modeIds, schemaIds, onLeave } : null), [client, modeIds, schemaIds, onLeave]);
   return <GuideClientContext.Provider value={value}>{children}</GuideClientContext.Provider>;
 }
 
