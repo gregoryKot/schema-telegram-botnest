@@ -996,7 +996,7 @@
   "shared/src/schemaTherapy/guide/sentences.ts": 45,
   "shared/src/schemaTherapy/guide/sources.ts": 143,
   "shared/src/schemaTherapy/guide/sourcesArticles.ts": 44,
-  "shared/src/schemaTherapy/guide/sourcesMore.ts": 32,
+  "shared/src/schemaTherapy/guide/sourcesMore.ts": 37,
   "shared/src/schemaTherapy/guide/sourcesShelf.ts": 13,
   "shared/src/schemaTherapy/guide/techniqueIds.ts": 135,
   "shared/src/schemaTherapy/guide/techniqueIdsCouples.ts": 6,
@@ -4258,5 +4258,10 @@
   "webapp/src/utils/useUiPrefsStartupSync.ts": 51,
   "webapp/vite.config.ts": 53,
   "webapp/vite.live.config.ts": 13,
-  "webapp/src/components/therapist/concept/ConceptConcernCard.tsx": 54
+  "webapp/src/components/therapist/concept/ConceptConcernCard.tsx": 54,
+  "src/api/analytics-meta.sanitize-first-tour.ts": 19,
+  "src/bot/first-tour.count.ts": 38,
+  "src/bot/first-tour.format.ts": 13,
+  "webapp/src/components/therapist/guide/guideCites.ts": 28,
+  "webapp/src/sections/more/MoreServiceLine.tsx": 19
 }

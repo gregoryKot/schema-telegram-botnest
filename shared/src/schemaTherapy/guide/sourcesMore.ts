@@ -29,4 +29,9 @@ export const MORE_SOURCES: GuideSource[] = [
     title:
       'Neuro-affirming Approaches in Schema Therapy: Working Affirmatively with Neurodevelopmental Differences, 2027',
   },
+  {
+    key: 'Райс',
+    author: 'Н. Райс, Ф. Фогель',
+    title: 'Эмпатическая конфронтация в схема-терапии, 2022 (оригинал — 2014)',
+  },
 ];
