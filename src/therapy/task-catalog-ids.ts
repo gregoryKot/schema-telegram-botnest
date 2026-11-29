@@ -1,6 +1,5 @@
 // id заданий справочника для DTO `catalogId` — копия ключей `shared/src/tasks/catalog/taskWhy*.ts` (parity.spec).
 export const TASK_CATALOG_ID_MAX = 80;
-
 export const TASK_CATALOG_IDS: readonly string[] = [
   'встреча-со-своим-маленьким-я',
   'что-мне-сегодня-дали',
@@ -78,4 +77,5 @@ export const TASK_CATALOG_IDS: readonly string[] = [
   'исправить-а-не-наказать',
   'лестница-не-заслуживаю',
   'ответственность-без-расправы',
+  'список-стандартов',
 ];

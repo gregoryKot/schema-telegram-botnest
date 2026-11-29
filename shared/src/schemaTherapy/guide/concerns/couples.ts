@@ -57,11 +57,12 @@ export const buildCouplesGuide: ConcernGuideBuilder = (tr) => ({
     'flashcards',
     'schema_diary',
     'behavioral_activation',
+    'mindful_talk_with_close_ones',
   ],
   voice: d.couplesVoice(tr),
   ...COUPLES_SESSION,
   ...COUPLES_CRISIS,
   ...COUPLES_COURSE,
   sources:
-    '[Симеоне-ДиФранческо, введение, гл. 1–11] [Хис, гл. 13] [Бехари, гл. 2, 4, 6–7] [Арнтц ПРЛ, гл. 10] [Янг, гл. 2–3, 5, 7, 10] [Кембридж, гл. 9] [Рафаэли, гл. 27] [Рёдигер, гл. 14]',
+    '[Симеоне-ДиФранческо, введение, гл. 1–11] [Хис, гл. 13] [Бехари, гл. 2, 4, 6–7] [Арнтц ПРЛ, гл. 10] [Янг, гл. 2–3, 5, 7, 10] [Кембридж, гл. 9] [Рафаэли, гл. 27] [Рёдигер, гл. 14] [Стивенс-Рёдигер, введение, гл. 1, 3, 4, 7–10, 12, 13]',
 });
