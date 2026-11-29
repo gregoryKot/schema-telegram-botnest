@@ -1,15 +1,13 @@
-// Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx). Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в couplesTechniqueSign.ts.
+// Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx). Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в couplesTechniqueSign.ts; 'emotional_learning_inquiry' — в stevensTechniqueSign.ts.
 // Первые 14 — GuideSignsTechniques.tsx и мотивы кабинета, остальные — TechniqueSigns*.tsx.
 import type {
   BorrowedTechniqueId, CambridgeTechniqueId, CoreTechniqueId, SchemaTechniqueId, TechniqueId,
   YoungTechniqueId, ArntzTechniqueId, ArntzJacobTechniqueId, FarrellTechniqueId, HeathTechniqueId, RoedigerTechniqueId,
-  LuzTechniqueId,
-  VreeswijkTechniqueId,
-  RafaeliTechniqueId,
-  FarrellShawTechniqueId,
+  LuzTechniqueId, VreeswijkTechniqueId, RafaeliTechniqueId, FarrellShawTechniqueId,
 } from '../../../../shared/src/schemaTherapy/guide/techniqueIds';
 import type { GuideSign } from './guideSignsModel';
 import { COUPLES_TECHNIQUE_SIGN } from './couplesTechniqueSign';
+import { STEVENS_TECHNIQUE_SIGN } from './stevensTechniqueSign';
 
 export const CORE_TECHNIQUE_SIGN: Record<CoreTechniqueId, GuideSign> = {
   imagery_rescripting: 'rescript',
@@ -154,6 +152,7 @@ export const TECHNIQUE_SIGN: Record<TechniqueId, GuideSign> = {
   ...VREESWIJK_TECHNIQUE_SIGN,
   ...RAFAELI_TECHNIQUE_SIGN,
   ...COUPLES_TECHNIQUE_SIGN,
+  ...STEVENS_TECHNIQUE_SIGN,
   ...FARRELL_SHAW_TECHNIQUE_SIGN,
   ...BORROWED_TECHNIQUE_SIGN,
 };

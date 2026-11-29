@@ -7,6 +7,7 @@ export const couplesTechniques: TechniqueId[] = [
   'mutual_reparenting',
   'couple_friendship',
   'couple_chairwork',
+  'emotional_learning_inquiry',
   'imagery_rescripting',
   'chairwork',
   'pattern_breaking',

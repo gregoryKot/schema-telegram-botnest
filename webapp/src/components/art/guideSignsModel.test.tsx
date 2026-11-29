@@ -136,6 +136,7 @@ const NOTE_IDS = [
   'parent_child_collusion',
   'school_work',
   'child_group',
+  'emotional_learning',
   'neuro_session_adaptations',
   'affirming_limit_setting', 'demand_avoidance_stance',
 ];
