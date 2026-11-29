@@ -49,7 +49,7 @@ describe('SchemaGuideSheet', () => {
     ]);
     tab('Теория');
     expect(region('Общее для домена').getByText(FIXTURE_DOMAIN_NOTE)).toBeTruthy();
-    expect(screen.getByText(FIXTURE_SCHEMA_GUIDE.sources)).toBeTruthy();
+    expect(screen.getByText('Schema Therapy in Practice, 2013')).toBeTruthy();
   });
 
   it('копинг — три стиля подписью и строкой', () => {
