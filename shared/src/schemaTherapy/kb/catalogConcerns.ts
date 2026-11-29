@@ -1,6 +1,7 @@
 // Каталог-цель вкладки «Запросы и расстройства» (kb/catalog.ts): что должно быть по литературе.
 // planned пишет агент пачкой «запрос: <id>» (knowledge-base.md, раздел 7); out_of_scope — только решение владельца.
 import type { CatalogTopic } from './catalog';
+import { CONCERNS_NEED_SOURCE } from './catalogConcernsNeedSource';
 
 const w = (id: string): CatalogTopic => ({ id, status: 'written' });
 
@@ -20,18 +21,7 @@ export const CONCERN_CATALOG: readonly CatalogTopic[] = [
   w('neurodivergence'),
   w('relationship_patterns'),
   w('infant_regulation'),
-  {
-    id: 'addictions',
-    title: 'Зависимости (двойной фокус)',
-    status: 'needs_source',
-    book: 'Ball — Dual Focus Schema Therapy; глава о зависимостях в «The Wiley-Blackwell Handbook of Schema Therapy», 2012',
-  },
-  {
-    id: 'chronic_somatic',
-    title: 'Хронические и соматические жалобы, хроническая боль',
-    status: 'needs_source',
-    book: 'обзор или руководство о схемах при хронической боли и соматоформных расстройствах (подобрать)',
-  },
+  ...CONCERNS_NEED_SOURCE,
   {
     id: 'forensic',
     title: 'Судебная модель: правонарушители',
