@@ -1,5 +1,3 @@
-import { NEURODIVERGENCE_SECTIONS } from './neurodivergenceSections';
-
 /** Травма у нейроотличных: Кахья гл. 3–4 (карта docs/guide-sources/Kahya.md, пачка 9). */
 export const NEURODIVERGENCE_TRAUMA: {
   comorbidity: string[];
@@ -25,19 +23,5 @@ export const NEURODIVERGENCE_TRAUMA: {
   psychoeducation: [
     'Рамка «власть — угроза — смысл» (PTMF) предлагает вместо диагноза формулировку и вопрос «что случилось?» вместо «что не так?». Как и парадигма нейроразнообразия, она уводит от поиска поломки внутри человека [Кахья, гл. 3].',
     'Отключения и подскоки можно объяснить через три пути ответа на угрозу: так срабатывают древние стратегии выживания тела, лень и равнодушие тут ни при чём [Кахья, гл. 3].',
-  ],
-};
-
-/** Разделы статьи neurodivergence с травмой: сопутствующее и психообразование дополнены, кризис — из этого файла. */
-export const NEURO_BODY = {
-  ...NEURODIVERGENCE_SECTIONS,
-  comorbidity: [
-    ...(NEURODIVERGENCE_SECTIONS.comorbidity ?? []),
-    ...NEURODIVERGENCE_TRAUMA.comorbidity,
-  ],
-  crisis: NEURODIVERGENCE_TRAUMA.crisis,
-  psychoeducation: [
-    ...(NEURODIVERGENCE_SECTIONS.psychoeducation ?? []),
-    ...NEURODIVERGENCE_TRAUMA.psychoeducation,
   ],
 };

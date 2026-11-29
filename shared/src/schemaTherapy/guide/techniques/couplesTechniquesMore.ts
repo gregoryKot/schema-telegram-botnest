@@ -1,5 +1,5 @@
 import { defusionMore as defusionBase } from './defusionMore';
-import { flashcardsYoungMore as flashcardsBase } from './homeworkYoung';
+import { flashcardsYoungMore as flashcardsBase } from './flashcardsStevensPair';
 import { limitSettingMore as limitBase } from './relationshipHeath';
 import { mindfulnessMore as mindfulnessBase } from './compassionHeath';
 import { behavioralExperimentMore as experimentBase } from './arntzTechniqueMore';
