@@ -300,6 +300,10 @@
       "owner": "shared/src/hooks/ysqProgressStore.ts",
       "kind": "mirror",
       "source": "YsqResult (api.getYsqResult / submitYsqResult / deleteAllYsqData)"
+    },
+    "guide_cites_shown": {
+      "owner": "webapp/src/components/therapist/guide/guideCites.ts",
+      "kind": "local"
     }
   },
   "engines": {

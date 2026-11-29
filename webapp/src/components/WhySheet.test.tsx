@@ -19,9 +19,9 @@ const BETWEEN = /^Приложение — для дней между встре
 beforeEach(() => { localStorage.clear(); track.mockClear(); });
 afterEach(cleanup);
 
-function renderSheet(props: { auto?: boolean; onClose?: () => void } = {}) {
+function renderSheet(props: { onClose?: () => void } = {}) {
   const onClose = props.onClose ?? vi.fn();
-  render(<MemoryRouter><WhySheet auto={props.auto} onClose={onClose} /></MemoryRouter>);
+  render(<MemoryRouter><WhySheet onClose={onClose} /></MemoryRouter>);
   return onClose;
 }
 
@@ -48,21 +48,12 @@ describe('WhySheet', () => {
   // программному фокусу) — та же «тихая» схема, что у Dialog (hooks/useQuietFocus.ts).
   it('открыт касанием или сам: лист тихий, фокус всё равно на «← Закрыть»; Tab возвращает кольцо', () => {
     fireEvent.pointerDown(document.body);
-    renderSheet({ auto: true });
+    renderSheet();
     const sheet = screen.getByRole('dialog', { name: 'Зачем это всё' });
     expect(sheet.getAttribute('data-focus')).toBe('quiet');
     expect(document.activeElement).toBe(screen.getByRole('button', { name: '← Закрыть' }));
     fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
     expect(sheet.hasAttribute('data-focus')).toBe(false);
-  });
-
-  it('при автопоказе подпись «Первый раз здесь», по кнопке — «Зачем это всё»', () => {
-    renderSheet({ auto: true });
-    expect(screen.getByText('Первый раз здесь')).toBeTruthy();
-    cleanup();
-    renderSheet();
-    expect(screen.getByText('Зачем это всё', { selector: '.ds-eyebrow' })).toBeTruthy();
-    expect(screen.queryByText('Первый раз здесь')).toBeNull();
   });
 
   it('три действия, итоговая строка и короткое вступление про пять потребностей', () => {

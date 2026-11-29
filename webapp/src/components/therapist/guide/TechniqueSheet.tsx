@@ -15,7 +15,7 @@ const LOOKS = { mode: modeGuideLook, schema: schemaGuideLook, concern: concernGu
 
 /**
  * Лист техники (#995) вкладками: «Кратко» — «Когда не делать» жёлтой плашкой, остаток сути, когда применять,
- * «Где применяется» (режимы и схемы строками, тап — их лист; запросы — текстом); «Как проводить» — «Что сказать клиенту» и шаги крупными
+ * «Связано» (режимы и схемы строками, тап — их лист; запросы — текстом); «Как проводить» — «Что сказать клиенту» и шаги крупными
  * номерами; «Теория» — исследования, `more` и источники. `mark` — лист открыт из схемы случая или журнала:
  * «Делали сегодня» и «журнал →» (TechniqueMarkRow); `backRef` — goBack листа для «журнал →» (useConceptGuide).
  */
@@ -24,7 +24,7 @@ export function TechniqueSheet({ technique: t, usages = [], mark, onOpenMode, on
   onOpenMode?: (id: string) => void; onOpenSchema?: (id: string) => void; backRef?: MutableRefObject<SheetBack | null>;
 }) {
   const open = { mode: onOpenMode, schema: onOpenSchema, concern: undefined };
-  const used = usages.map((g) => ({ title: g.lead, items: g.items, look: LOOKS[g.kind], onOpen: open[g.kind] }));
+  const used = usages.map((g) => ({ kind: g.kind, items: g.items, look: LOOKS[g.kind], onOpen: open[g.kind] }));
   const at = articleAddress('technique', t.id);
   return (
     <GuidePage
@@ -37,7 +37,7 @@ export function TechniqueSheet({ technique: t, usages = [], mark, onOpenMode, on
             {mark && <TechniqueMarkRow {...mark} />}
             <GuideSection title="Когда" text={t.when} address={at('when')} />
             <GuideSection title="В схема-терапии" text={t.pairsWith} address={at('pairsWith')} />
-            <GuideRelated title="Где применяется" address={at('usages')} groups={used} />
+            <GuideRelated address={at('usages')} groups={used} />
           </>
         ),
         steps: (
