@@ -22,9 +22,10 @@ import { buildPracticeMbstGroup } from './practiceMbstGroup';
 import { buildPracticeCouples } from './practiceCouples';
 import { buildPracticeInfantModes } from './practiceInfantModes';
 import { buildPracticeEmotionalLearning } from './practiceEmotionalLearning';
-import { buildPracticeNeuro } from './practiceNeuro';
+import { buildPracticeKahya } from './practiceKahya';
 
-/** «Для терапевта»: рамка метода, тупики, ошибки; схемы терапевта — practiceTherapist.ts, трудные ситуации — practiceSituations.ts; порядок — здесь. */
+/** «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание — practiceTherapist.ts, трудные ситуации и группа — practiceSituations.ts; порядок разделов — здесь.
+ *  Форма листа: суть, 3–5 пунктов, «Как это звучит» и «Подробнее» — как у режимов и схем. */
 export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   {
     id: 'frame_additions',
@@ -71,5 +72,5 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeCouples(tr),
   ...buildPracticeInfantModes(tr),
   ...buildPracticeEmotionalLearning(tr),
-  ...buildPracticeNeuro(tr),
+  ...buildPracticeKahya(tr),
 ];

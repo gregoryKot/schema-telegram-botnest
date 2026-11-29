@@ -138,6 +138,7 @@ const NOTE_IDS = [
   'child_group',
   'emotional_learning',
   'neuro_session_adaptations',
+  'affirming_limit_setting', 'demand_avoidance_stance',
 ];
 
 describe('знаки листов подсказок', () => {
