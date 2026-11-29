@@ -17,8 +17,13 @@ function Harness({ clientId }: { clientId?: UserId }) {
   const guide = useConceptGuide(clientId == null ? {} : { plan: { clientId } });
   return <>
     <ConceptGuideHint view={FIXTURE_VIEW} from={MODE} actions={guide.actions} />
+    <button type="button" onClick={() => guide.actions.onOpenTechnique('chairwork')}>техника</button>
     {guide.sheets}
   </>;
+}
+function PickHarness() {
+  const guide = useConceptGuide({ plan: {} });
+  return <><button type="button" onClick={() => guide.actions.onOpenTechnique('chairwork')}>техника</button>{guide.sheets}</>;
 }
 const show = (clientId?: UserId) => render(<MemoryRouter><Harness clientId={clientId} /></MemoryRouter>);
 
@@ -39,6 +44,26 @@ describe('useConceptGuide — «В план» с плашки', () => {
       clientIds: ['7'], rubric: 'between', text: 'Письмо себе. Встреча со своим маленьким Я',
       sourceAddress: 'mode:vulnerable_child/betweenSessions',
     }));
+  });
+
+  it('лист техники: «В план клиента» кладёт технику пунктом «На сессии» с адресом её шагов', async () => {
+    show(7 as UserId);
+    fireEvent.click(screen.getByRole('button', { name: 'техника' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'В план клиента' }));
+    const name = (screen.getByLabelText('Текст пункта') as HTMLTextAreaElement).value;
+    expect(name).not.toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить в план' }));
+    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith({
+      clientIds: ['7'], rubric: 'session', text: name, sourceAddress: 'technique:chairwork/steps',
+    }));
+  });
+
+  it('лист техники без клиента («Справочник»): «В план клиента» открывает выбор клиентов', async () => {
+    h.getTherapyClients.mockResolvedValue([]);
+    render(<MemoryRouter><PickHarness /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'техника' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'В план клиента' }));
+    await waitFor(() => expect(h.getTherapyClients).toHaveBeenCalled());
   });
 
   it('без `plan` кнопок «В план» на плашке нет', () => {

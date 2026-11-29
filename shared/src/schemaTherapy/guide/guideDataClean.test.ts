@@ -93,6 +93,19 @@ describe('данные справочника приведены к одному
     expect(citationLabels(text).filter((l) => aliases.has(l))).toEqual([]);
   });
 
+  it('метка страницы книги («бокс 13.3», «табл. 6.1», «рис.», «прил.») живёт только в квадратных скобках', () => {
+    const PAGE_MARK = /(^|[^а-яё])(бокс(ы|а|е)?\s+\d|(табл|рис|прил)\.\s*[\dA-ZА-ЯЁ])/i;
+    expect(PAGE_MARK.test('Стулья, бокс 13.3: вместе')).toBe(true);
+    expect(PAGE_MARK.test('бой подушками, бокс. Чужого')).toBe(false);
+    const leaked = entries.flatMap((e) =>
+      bodyText(e)
+        .map((t) => t.replace(/\[[^[\]]+\]/g, ''))
+        .filter((t) => PAGE_MARK.test(t))
+        .map((t) => `${name(e)}: ${t.slice(0, 60)}`),
+    );
+    expect(leaked).toEqual([]);
+  });
+
   it('книга каждой метки из текста записи есть в её `sources`', () => {
     const missing = entries.flatMap((e) => {
       const listed = new Set(citedSources(e.sources).map((s) => s.key));

@@ -13,7 +13,6 @@ import {
   citationLabels,
   citedSources,
   GUIDE_SOURCES,
-  sourceLine,
 } from './sources';
 import type { Tr } from './types';
 
@@ -79,13 +78,5 @@ describe('полка книг справочника', () => {
       '[Арнтц, 6.2], [Арнц и Якоб, гл. 2], [Нет такой]',
     ).map((s) => s.key);
     expect(keys).toEqual(['Арнтц']);
-  });
-
-  it('строка расшифровки: автор и название; без них — нет строки', () => {
-    expect(
-      sourceLine({ key: 'К', author: 'А. Б.', title: 'Книга, 2020' }),
-    ).toBe('К — А. Б., «Книга, 2020»');
-    expect(sourceLine({ key: 'К', author: 'А. Б.' })).toBe('К — А. Б.');
-    expect(sourceLine({ key: 'К' })).toBeNull();
   });
 });

@@ -9,6 +9,7 @@ import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuideRelated } from './GuideRelated';
 import { GuidePage } from './GuideSheet';
 import { TechniqueMarkRow, type TechniqueMarkProps } from './TechniqueMarkRow';
+import { MMIcon } from '../../modeMapIcons';
 import { articleAddress } from './marks/guideMarkModel';
 
 const LOOKS = { mode: modeGuideLook, schema: schemaGuideLook, concern: concernGuideLook };
@@ -17,10 +18,11 @@ const LOOKS = { mode: modeGuideLook, schema: schemaGuideLook, concern: concernGu
  * Лист техники (#995) вкладками: «Кратко» — «Когда не делать» жёлтой плашкой, остаток сути, когда применять,
  * «Связано» (режимы и схемы строками, тап — их лист; запросы — текстом); «Как проводить» — «Что сказать клиенту» и шаги крупными
  * номерами; «Теория» — исследования, `more` и источники. `mark` — лист открыт из схемы случая или журнала:
- * «Делали сегодня» и «журнал →» (TechniqueMarkRow); `backRef` — goBack листа для «журнал →» (useConceptGuide).
+ * «Делали сегодня» и «журнал →» (TechniqueMarkRow); `onPlan` — кнопка «В план» первой на «Кратко»: из карточки — в план её
+ * клиента, из «Справочника» — лист с выбором клиентов (PlanAddSheet); `backRef` — goBack листа для «журнал →» (useConceptGuide).
  */
-export function TechniqueSheet({ technique: t, usages = [], mark, onOpenMode, onOpenSchema, onClose, backRef }: {
-  technique: TechniqueGuide; usages?: GuideUsageGroup[]; mark?: TechniqueMarkProps; onClose: () => void;
+export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpenMode, onOpenSchema, onClose, backRef }: {
+  technique: TechniqueGuide; usages?: GuideUsageGroup[]; mark?: TechniqueMarkProps; onPlan?: () => void; onClose: () => void;
   onOpenMode?: (id: string) => void; onOpenSchema?: (id: string) => void; backRef?: MutableRefObject<SheetBack | null>;
 }) {
   const open = { mode: onOpenMode, schema: onOpenSchema, concern: undefined };
@@ -34,6 +36,11 @@ export function TechniqueSheet({ technique: t, usages = [], mark, onOpenMode, on
       tabs={{ kind: 'technique', articleId: t.id, panels: {
         brief: (
           <>
+            {onPlan && (
+              <button type="button" className="ds-btn ds-btn--secondary gd-plan-main" onClick={onPlan}>
+                <MMIcon name="plus" size={16} />В план клиента
+              </button>
+            )}
             {mark && <TechniqueMarkRow {...mark} />}
             <GuideSection title="Когда" text={t.when} address={at('when')} />
             <GuideSection title="В схема-терапии" text={t.pairsWith} address={at('pairsWith')} />

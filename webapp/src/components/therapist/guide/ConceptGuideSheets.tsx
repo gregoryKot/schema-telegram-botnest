@@ -41,12 +41,14 @@ export interface GuideBackRefs {
  * по заданиям клиента (`actions.tasks`) и отметкам связи раздела (`journal`);
  * за «делали …» — «журнал →» (`actions.onOpenJournal`).
  */
-export function ConceptGuideSheets({ open, actions, journal, backRefs, onPlan, copingFor, onCloseSheet, onCloseTechnique }: {
+export function ConceptGuideSheets({ open, actions, journal, backRefs, onPlan, onPlanTechnique, copingFor, onCloseSheet, onCloseTechnique }: {
   open: GuideOpen; actions: ConceptGuideActions; journal?: GuideJournal; backRefs?: GuideBackRefs;
   /** «Про клиента» у стилей копинга листа схемы; нет — без кнопок. */
   copingFor?: (schemaId: string) => SchemaCopingMarks;
   /** «В план» у рубрик листа раздела; нет — без кнопок. */
   onPlan?: (seed: PlanSeed, from: GuideFrom) => void;
+  /** «В план клиента» на листе техники; нет — без кнопки. */
+  onPlanTechnique?: (technique: TechniqueGuide) => void;
   onCloseSheet: () => void; onCloseTechnique: () => void;
 }) {
   const tr = useTr();
@@ -94,7 +96,7 @@ export function ConceptGuideSheets({ open, actions, journal, backRefs, onPlan, c
         <SchemaGuideSheet schemaName={getSchemaById(sheet.id)?.name ?? ''} view={schemaView} coping={copingFor?.(sheet.id)} onOpenMode={openMode} onOpenConcern={openConcern} {...sheetProps(sheet)} />
       )}
       {technique && (
-        <TechniqueSheet technique={technique} usages={usages} mark={mark || undefined} onOpenMode={openMode} onOpenSchema={openSchema} onClose={onCloseTechnique} backRef={backRefs?.technique} />
+        <TechniqueSheet technique={technique} usages={usages} mark={mark || undefined} onPlan={onPlanTechnique && (() => onPlanTechnique(technique))} onOpenMode={openMode} onOpenSchema={openSchema} onClose={onCloseTechnique} backRef={backRefs?.technique} />
       )}
     </>
   );
