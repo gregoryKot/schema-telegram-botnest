@@ -10,7 +10,7 @@ import { TherapistGuideSection } from './TherapistGuideSection';
 vi.mock('../../../shared/src/schemaTherapy/guide', () => {
   throw new Error('chunk failed');
 });
-vi.mock('../api', () => ({ api: { trackEvent: vi.fn() } }));
+vi.mock('../api', () => ({ api: { trackEvent: vi.fn(), getConceptIndex: () => Promise.resolve({ clients: [] }), getTherapyClients: () => Promise.resolve([]) } }));
 
 describe('TherapistGuideSection: тексты не загрузились', () => {
   it('тихое сообщение и «Повторить» — новая попытка', async () => {

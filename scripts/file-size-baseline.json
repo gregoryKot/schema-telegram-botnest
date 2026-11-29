@@ -4044,7 +4044,7 @@
   "webapp/src/sections/DiarySection.tsx": 166,
   "webapp/src/sections/guide/guideAddressSheet.ts": 13,
   "webapp/src/sections/guide/GuideAnswerCard.tsx": 43,
-  "webapp/src/sections/guide/GuideReference.tsx": 86,
+  "webapp/src/sections/guide/GuideReference.tsx": 88,
   "webapp/src/sections/guide/guideReferenceAnswer.ts": 121,
   "webapp/src/sections/guide/guideReferenceBody.ts": 45,
   "webapp/src/sections/guide/guideReferenceConcerns.ts": 82,

@@ -18,7 +18,7 @@ const REFERENCE_TRACK: GuideOpenTrack = {
 
 /**
  * Листы «Справочника»: `open` открывает лист строки списка, `sheets` — открытые листы. Режим, схема и техника —
- * те же листы, что в схеме случая (useConceptGuide), без клиента: без «Дать заданием», отметок и истории;
+ * те же листы, что в схеме случая (useConceptGuide), без клиента, пока он не выбран («У клиентов»): без «Дать заданием» и истории;
  * «В план» — с выбором клиентов. Потребность, запрос, фаза (useListSheets) и раздел «Для терапевта» — свои листы.
  */
 export function useReferenceSheets(texts: Guide | null, tr: Tr, client?: GuideMarkClient, opts: { track?: GuideOpenTrack; onAdded?: () => void } = {}) {
