@@ -74,7 +74,7 @@
 .tc-schemas { font-size: 14px; line-height: 1.45; color: var(--text-sub); overflow-wrap: break-word; }
 .tc-paper-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; width: 100%; margin-top: auto; padding-top: 10px; }
 .tc-paper-sub { min-width: 0; font-size: 13px; line-height: 1.45; color: var(--text-sub); }
-.tc-silence { font-weight: 600; color: var(--accent-red); }
+.tc-silence { font-weight: 600; color: var(--err); } /* на розе: --err 4.54:1, --accent-red 4.35:1 */
 .tc-tasks { display: block; font-weight: 500; color: var(--text-sub); }
 .ds-spark.tc-spark { flex: none; width: 74px; height: 16px; }
 .tc-invite-cta {
@@ -94,7 +94,8 @@
   .tc-add-name { font-size: 20px; } /* подсказка «Имя клиента, например Анна К.» целиком в 343px */
   /* Телефон: «+ Новый» тихой строкой, без «в работе»; поиск — во всю колонку под фильтрами. */
   .tc-hero-add-tail, .tc-count-total { display: none; }
-  .ds-btn.ds-btn--lg.tc-hero-add { min-height: 44px; padding: 0; background: none; color: var(--text); box-shadow: none;
+  /* на три класса: перебивает .ds-btn--lg { width: 100% } телефона и заливку .ds-btn при любом порядке чанков */
+  .ds-btn.ds-btn--lg.tc-hero-add { width: auto; min-height: 44px; padding: 0; background: none; color: var(--text); box-shadow: none;
     text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 6px; }
   .tc-search { width: 100%; }
   .tc-papers { grid-template-columns: minmax(0, 1fr); gap: 12px; }
