@@ -1,4 +1,4 @@
-// Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx). Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в couplesTechniqueSign.ts; 'emotional_learning_inquiry' — в stevensTechniqueSign.ts; 'boundary_walk_demo', 'detached_paper_masks' — в reissTechniqueSign.ts. 'grief_chairwork', 'assertiveness_rehearsal' — в kelloggTechniqueSign.ts.
+// Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx). Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в couplesTechniqueSign.ts; 'emotional_learning_inquiry' — в stevensTechniqueSign.ts; 'boundary_walk_demo', 'detached_paper_masks' — в reissTechniqueSign.ts. 'grief_chairwork', 'assertiveness_rehearsal', 'illness_chairwork' — в kelloggTechniqueSign.ts; 'critic_argument_complexity' — ниже, KELLOGG_CRITIC_TECHNIQUE_SIGN.
 // Первые 14 — GuideSignsTechniques.tsx и мотивы кабинета, остальные — TechniqueSigns*.tsx.
 import type {
   BorrowedTechniqueId,
@@ -161,7 +161,7 @@ const KAHYA_TECHNIQUE_SIGN: Record<KahyaTechniqueId, GuideSign> = {
 const KELLOGG_CRITIC_TECHNIQUE_SIGN: Record<
   KelloggCriticTechniqueId,
   GuideSign
-> = { affirming_voice: 'need_expression' };
+> = { affirming_voice: 'need_expression', critic_argument_complexity: 'chatter' };
 const KELLOGG_DREAM_TECHNIQUE_SIGN: Record<KelloggDreamTechniqueId, GuideSign> =
   { dream_chairwork: 'balance_axes' };
 

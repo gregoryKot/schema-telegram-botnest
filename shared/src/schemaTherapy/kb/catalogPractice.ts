@@ -92,6 +92,7 @@ export const PRACTICE_CATALOG: readonly CatalogTopic[] = [
     'chairwork_therapist_stance',
     'chairwork_therapist_roles',
     'chairwork_dose',
+    'cultural_values_chairs',
     'mode_states',
     'reparenting_forms',
     'forgiveness_after_betrayal',

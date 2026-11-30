@@ -23,6 +23,7 @@ import { buildPracticeCouplesWithEmotionalLearning as buildPracticeCouples } fro
 import { buildPracticeInfantModes } from './practiceInfantModes';
 import { buildPracticeKahya } from './practiceKahya';
 import { buildPracticeChairworkKellogg } from './practiceChairworkKellogg';
+import { buildPracticeCulturalChairsKellogg } from './practiceCulturalChairsKellogg';
 import { buildPracticeAssertivenessKellogg } from './practiceAssertivenessKellogg';
 
 /** «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание — practiceTherapist.ts, трудные ситуации и группа — practiceSituations.ts; порядок разделов — здесь.
@@ -75,4 +76,5 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeKahya(tr),
   ...buildPracticeChairworkKellogg(tr),
   ...buildPracticeAssertivenessKellogg(tr),
+  ...buildPracticeCulturalChairsKellogg(tr),
 ];

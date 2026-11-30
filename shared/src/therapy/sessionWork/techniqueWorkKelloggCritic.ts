@@ -15,4 +15,13 @@ export const KELLOGG_CRITIC_TECHNIQUE_WORK: Record<
       ['result', 'Что изменилось после'],
     ],
   },
+  critic_argument_complexity: {
+    name: 'Спор с Критиком и сложное Я',
+    fields: [
+      ['critic', 'Что говорил Критик'],
+      ['answer', 'Что клиент ответил: боль, злость, факты'],
+      ['balance', 'Расстановка сил до и после'],
+      ['next', 'Что делать между сессиями'],
+    ],
+  },
 };

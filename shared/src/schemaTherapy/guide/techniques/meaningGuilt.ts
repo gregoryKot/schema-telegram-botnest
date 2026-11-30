@@ -1,5 +1,6 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { courtroomMore, responsibilityPieMore } from './arntzTechniqueMore';
+import { courtroomKelloggMore } from './courtroomKellogg';
 
 /** Смысл и вина (Кембридж, гл. 7): downward_arrow, responsibility_pie, courtroom. */
 export const buildMeaningGuiltTechniques: TechniqueGuideBuilder = (tr) => [
@@ -77,7 +78,7 @@ export const buildMeaningGuiltTechniques: TechniqueGuideBuilder = (tr) => [
         'Теперь вы защитник. Повернитесь к судье и объясните, почему ваш подзащитный невиновен.',
       ),
     ],
-    more: courtroomMore,
-    sources: '[Кембридж, гл. 7], [Арнтц ПРЛ, гл. 6]',
+    more: [...courtroomMore, ...courtroomKelloggMore],
+    sources: '[Кембридж, гл. 7], [Арнтц ПРЛ, гл. 6], [Келлогг, гл. 6]',
   },
 ];
