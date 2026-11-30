@@ -13,6 +13,8 @@ export const WRITTEN_TECHNIQUES_MORE = [
   'parental_presence',
   'family_mapping',
   'inner_home_resourcing',
+  'affirming_voice',
+  'dream_chairwork',
   'couple_chairwork',
   'good_parent_script',
 ].map(w);
