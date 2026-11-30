@@ -359,7 +359,7 @@ describe('cabinet.css: компьютер ≥768 (регрессия 2026-11-04 
   });
 
   it('храповик: файлов с белым листом pp-leaf только убывает (на бумаге — строки .ds-rows и блоки .pp-block)', () => {
-    const MAX_LEAF_FILES = 10; // вкладки карточки клиента: задания, сессии, YSQ, записи, план; снизил — опусти число
+    const MAX_LEAF_FILES = 2; // «План работы»: опора фазы и силуэт; снизил — опусти число
     const using = walkFiles(join(__dirname, '..'), /\.tsx$/)
       .filter((f) => !/\.test\./.test(f) && hasLeaf(readFileSync(f, 'utf8')));
     expect(using.length).toBeLessThanOrEqual(MAX_LEAF_FILES);

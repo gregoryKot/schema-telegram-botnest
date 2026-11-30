@@ -1,13 +1,12 @@
 import type { CSSProperties } from 'react';
 import { inkVars } from '../history/needInk';
-import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { deltaClass, fmtDelta, type YsqRow } from './ysqRows';
 
 // Таблица «Схемы» терапевта: средний балл, доля «5–6» и отметка «выражена» — как у клиента в «Выраженных схемах».
-// Бар — по среднему баллу цветом данных потребности домена (inkVars); лист .pp-leaf глины YSQ (r2).
+// Бар — по среднему баллу цветом данных потребности домена (inkVars); строки между линиями.
 export function YSQTable({ rows, hasPrev }: { rows: YsqRow[]; hasPrev: boolean }) {
   return (
-    <div className="ds-card pp-leaf tb-ysq-card" style={{ '--h': ENTITY_LOOK.ysq.hue } as CSSProperties}>
+    <div className="tb-ysq-card">
       <div className="tb-ysq-row tb-ysq-head ds-label">
         <span>Схема</span>
         <span className="tb-ysq-barcol">Средний балл{hasPrev ? ' · сейчас и прошлый раз' : ''}</span>
@@ -25,7 +24,7 @@ export function YSQTable({ rows, hasPrev }: { rows: YsqRow[]; hasPrev: boolean }
             {r.prevBarPct != null && <div className="tb-bar-prev" style={{ width: `${r.prevBarPct}%` }} />}
             <div className="tb-bar-fill" style={{ width: `${r.barPct}%` }} />
           </div>
-          <span className="tb-ysq-val tb-r">{r.avgLabel}</span>
+          <span className="ds-num tb-ysq-val tb-r">{r.avgLabel}</span>
           <span className="tb-ysq-pct tb-r">{r.pct}%</span>
           <span className={`tb-ysq-delta tb-r ${deltaClass(r.delta)}`}>{fmtDelta(r.delta)}</span>
         </div>
