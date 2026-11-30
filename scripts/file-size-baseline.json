@@ -2807,7 +2807,7 @@
   "test/e2e-support/fake-user-join.ts": 65,
   "test/e2e-support/jwt.ts": 16,
   "test/e2e-support/live-stand.ts": 118,
-  "test/e2e-support/stats-report.factory.ts": 99,
+  "test/e2e-support/stats-report.factory.ts": 101,
   "test/e2e-support/stop-cron-jobs.ts": 35,
   "test/e2e-support/throttle-reset.setup.ts": 25,
   "test/e2e-support/unique-rule-fixtures.ts": 130,
