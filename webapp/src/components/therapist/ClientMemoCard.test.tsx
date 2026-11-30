@@ -8,7 +8,7 @@ import { api, type TherapyClientSummary } from '../../api';
 import { ClientMemoCard } from './ClientMemoCard';
 import { describeCrisisField } from '../../test-support/crisisCardHarness';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); localStorage.clear(); });
 
 const clientWith = (memo: string | null) => ({ telegramId: 5, memo }) as unknown as TherapyClientSummary;
 const setup = (memo: string | null, ok = true) => {
@@ -65,6 +65,21 @@ describe('ClientMemoCard', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Не удалось сохранить'));
     expect(field.value).toBe('важное');
     expect(screen.queryByRole('status')).toBeNull();
+  });
+});
+
+describe('ClientMemoCard: черновик', () => {
+  it('несохранённый текст переживает уход с вкладки (размонтирование) и стирается после сохранения', async () => {
+    localStorage.clear();
+    const first = setup('старое');
+    fireEvent.change(first.field, { target: { value: 'старое и новое' } });
+    cleanup();
+
+    const second = setup('старое');
+    expect(second.field.value).toBe('старое и новое');
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+    await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Сохранено'));
+    expect(localStorage.getItem('therapist_memo_draft_5')).toBeNull();
   });
 });
 
