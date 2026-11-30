@@ -21,6 +21,7 @@ import { RAFAELI_TECHNIQUE_WORK } from './techniqueWorkRafaeli';
 import { KAHYA_TECHNIQUE_WORK } from './techniqueWorkKahya';
 import { COUPLES_TECHNIQUE_WORK } from './techniqueWorkCouples';
 import { STEVENS_REISS_TECHNIQUE_WORK } from './techniqueWorkReiss';
+import { KELLOGG_TECHNIQUE_WORK } from './techniqueWorkKellogg';
 
 export type TechniqueWorkDef = { name: string; fields: readonly WorkField[] };
 // Короткие названия для списка выбора: список нужен сразу, полные названия — в ленивом чанке guide/techniques; id держит тип.
@@ -167,5 +168,6 @@ export const TECHNIQUE_WORK: Record<TechniqueId, TechniqueWorkDef> = {
   ...KAHYA_TECHNIQUE_WORK,
   ...COUPLES_TECHNIQUE_WORK,
   ...STEVENS_REISS_TECHNIQUE_WORK,
+  ...KELLOGG_TECHNIQUE_WORK,
   ...BORROWED_TECHNIQUE_WORK,
 };

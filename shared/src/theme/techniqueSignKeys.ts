@@ -74,5 +74,9 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   'rupture_mend',
   'life_columns',
   ...TECHNIQUE_OWN_SIGN_KEYS_MORE,
+  // TechniqueSignsKelloggGrief.tsx — стулья горя и недосказанного (Келлогг)
+  'unsaid_chairs',
+  // TechniqueSignsKelloggAssert.tsx — репетиция уверенного разговора (Келлогг)
+  'assertive_voice',
 ] as const;
 export type TechniqueOwnSign = (typeof TECHNIQUE_OWN_SIGN_KEYS)[number];

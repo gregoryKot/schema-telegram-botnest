@@ -119,6 +119,8 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:rupture_repair': ['moment', 'named', 'link', 'next'],
   'technique:historical_life_review': ['schema', 'pro', 'contra', 'result'],
   'technique:inner_home_resourcing': ['place', 'figures', 'parts', 'message'],
+  'technique:grief_chairwork': ['person', 'emotions', 'choice', 'next'],
+  'technique:assertiveness_rehearsal': ['situation', 'said', 'blocks', 'next'],
   'technique:current_role_play': ['scene', 'oldView', 'newView', 'newStep'],
   'technique:two_axis_check': ['rule', 'picture', 'newView'],
   'technique:need_cycle': ['scene', 'mode', 'need', 'action'],
