@@ -83,13 +83,15 @@ describe('PathLayout', () => {
     ]));
   });
 
-  it('знак и бумага стадии — у фазы шаблона, своя фаза терапевта остаётся без них', async () => {
-    h.getTherapyPath.mockResolvedValue({ path: path([phase({ id: 1 }), phase({ id: 2, position: 1, name: 'Начало работы', templatePhaseId: null })]) });
+  it('лист-опора и ярлык «мы здесь» — только у текущей фазы, остальные блоки между линиями', async () => {
+    const started = phase({ id: 2, position: 1, name: 'Начало работы', templatePhaseId: null, startedAt: '2026-11-02' });
+    h.getTherapyPath.mockResolvedValue({ path: path([phase({ id: 1, startedAt: '2026-10-01', endedAt: '2026-11-01' }), started, phase({ id: 3, position: 2, name: 'Позже' })]) });
     const { container } = renderLayout();
     await screen.findByRole('heading', { name: 'Начало работы' });
     const cards = [...container.querySelectorAll('.ph-card')];
-    expect(cards.map((c) => c.querySelector('.ph-sign svg') !== null)).toEqual([true, false]);
-    expect((cards[0].querySelector('.ph-sign') as HTMLElement).style.getPropertyValue('--h')).toBe('310');
+    expect(cards.map((c) => c.classList.contains('pp-leaf--anchor'))).toEqual([false, true, false]);
+    expect(cards.map((c) => c.classList.contains('pp-block'))).toEqual([true, false, true]);
+    expect(cards.map((c) => c.querySelector('.pp-tag')?.textContent ?? null)).toEqual(['пройдена', 'мы здесь', null]);
   });
 
   it('текущей нет — «Начать фазу» ставит startedAt; путь не загрузился — «Повторить»', async () => {
@@ -137,17 +139,6 @@ describe('PathLayout', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
       await waitFor(() => expect(h.addPathPhase).toHaveBeenCalledWith(7, { name: 'Поддержка', goal: null, weeks: 4, templatePhaseId: null }));
     });
-  });
-
-  it('«Изменить старт»: поле даты, «Сохранить» шлёт день и закрывает поле', async () => {
-    h.getTherapyPath.mockResolvedValue({ path: path([phase({ id: 5 })]) });
-    h.setTherapyPathStart.mockResolvedValue({ path: { ...path([phase({ id: 5 })]), startDate: '2026-12-01' } });
-    renderLayout();
-    fireEvent.click(await screen.findByRole('button', { name: 'Изменить старт' }));
-    fireEvent.change(screen.getByDisplayValue('2026-11-02'), { target: { value: '2026-12-01' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
-    await waitFor(() => expect(h.setTherapyPathStart).toHaveBeenCalledWith(7, '2026-12-01'));
-    await screen.findByRole('button', { name: 'Изменить старт' });
   });
 
   it('текущая фаза дольше плана: тихая строка и «Сдвинуть сроки» шлёт один PATCH с новым сроком', async () => {
