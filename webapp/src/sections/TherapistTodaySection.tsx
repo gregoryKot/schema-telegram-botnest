@@ -3,7 +3,7 @@ import { api } from '../api';
 import type { TherapyClientSummary, UserId } from '../api';
 import { useTr } from '../utils/addressForm';
 import '../styles/therapist-today.css';
-import { AttentionRow, ActivityRow } from './TherapistTodayLists';
+import { ActivityBlock, AttentionBlock } from './TherapistTodayLists';
 import { SessionsBlock } from './TherapistSessionRow';
 import { TherapistTodayCounters } from './TherapistTodayCounters';
 import { needsAttention, sessionsTodaySorted, todayCounts, trackedClients } from './therapistTodayModel';
@@ -67,43 +67,22 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
 
   return (
     <div className="ds-page tt-page animate-fade">
-      <TherapistTodayHead displayName={displayName} />
+      <TherapistTodayHead displayName={displayName}>
+        {!empty && <TherapistTodayCounters counts={counts} />}
+      </TherapistTodayHead>
 
-      {empty ? (
+      {empty && (
         <CabinetEmpty title="Клиентов пока нет"
           text={tr('Добавь первого: карточку для своих записей или приглашение в приложение', 'Добавьте первого: карточку для своих записей или приглашение в приложение')}>
           {onAddClient && <button type="button" className="ds-btn" onClick={onAddClient}>Добавить клиента</button>}
         </CabinetEmpty>
-      ) : (
-        <TherapistTodayCounters counts={counts} />
       )}
 
-      <div className="tt-cols">
-        <div className="tt-col">
-          <SessionsBlock sessions={sessions} onOpen={onOpenClient} plain={empty}
-            tasksLineOf={(c) => { const d = digestOf(c); return d ? sessionTasksLine(d) : null; }} />
-          {attention.length > 0 && (
-            <div className="tt-sub">
-              <h2 className="ds-h2">Требуют внимания</h2>
-              <div className="tt-attn-list">
-                {attention.map(c => <AttentionRow key={c.telegramId} client={c} onOpen={onOpenClient} />)}
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div className="tt-col">
-          <div className="tt-sub">
-            <h2 className="ds-h2">Активность клиентов</h2>
-            {counts.total === 0 ? (
-              <p className="ds-empty">{empty ? 'Появится, когда клиенты подключатся к приложению' : 'Активность видна у клиентов, подключённых к приложению'}</p>
-            ) : (
-              <div className="tt-list">
-                {trackedClients(clients).map(c => <ActivityRow key={c.telegramId} client={c} onOpen={onOpenClient} />)}
-              </div>
-            )}
-          </div>
-        </div>
+      <div className={attention.length > 0 ? 'tt-grid tt-grid--attn' : 'tt-grid'}>
+        <SessionsBlock sessions={sessions} onOpen={onOpenClient} plain={empty}
+          tasksLineOf={(c) => { const d = digestOf(c); return d ? sessionTasksLine(d) : null; }} />
+        {attention.length > 0 && <AttentionBlock clients={attention} onOpen={onOpenClient} />}
+        <ActivityBlock clients={trackedClients(clients)} empty={empty} onOpen={onOpenClient} />
       </div>
     </div>
   );
