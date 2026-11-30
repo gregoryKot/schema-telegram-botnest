@@ -7,7 +7,7 @@ import type { TechniqueJournalEntry } from '../../../../../shared/src/therapy/co
 import type { SheetBack } from '../ConceptFullscreenSheet';
 import type { AssignPreset } from '../assignTemplates';
 import { PlanAddSheet } from '../plan/PlanAddSheet';
-import { guideAssignPreset } from './guideAssign';
+import { guideAssignPreset } from './guideAssign'; import type { PlanFn } from './guidePlanAction';
 import { betweenRubricSeed, planDraft, sessionSeed, techniqueDraft, type PlanDraft } from './guidePlan';
 import { guideJournal, type GuideGraph } from './guideJournal';
 import { ConceptGuideSheets, type GuideOpen } from './ConceptGuideSheets';
@@ -61,7 +61,7 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
   /** «Про клиента» (#1484): справочник из карточки — отметки этого клиента; без него — выбор клиента. */
   client?: GuideMarkClient;
   /** Свои листы вызывающего (лист «Для терапевта»): поверх листов раздела, под листом отметки. */
-  over?: ReactNode;
+  over?: (onPlan?: PlanFn) => ReactNode;
   /** Статья запроса из «Связано» режима и схемы («Справочник»); нет — группы «Запросы» на листах нет. */
   onOpenConcern?: (concernId: string) => void;
 } = {}) {
@@ -75,7 +75,7 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
     marked: graph && ((style) => copingState(graph.source.schemaLinks, { schemaId, style }).marked),
   }) : undefined;
   const [draft, setDraft] = useState<PlanDraft | null>(null);
-  const marks = useClientGuideMarks(client);
+  const planFrom: PlanFn | undefined = plan && ((seed, from) => setDraft(planDraft(seed, from))), marks = useClientGuideMarks(client);
   const marking = useGuideMarking(marks);
   const backRefs = { section: useRef<SheetBack | null>(null), technique: useRef<SheetBack | null>(null) };
   const leaveThen = (then: () => void) => {
@@ -115,11 +115,11 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
       <GuideMarkContext.Provider value={marking.ctx}>
         <ConceptGuideSheets
           open={open} actions={actions} journal={journal} backRefs={backRefs}
-          onPlan={plan && ((seed, from) => setDraft(planDraft(seed, from)))} copingFor={copingFor}
+          onPlan={planFrom} copingFor={copingFor}
           onPlanTechnique={plan && ((t) => setDraft(techniqueDraft(t)))}
           onCloseSheet={() => setOpen(CLOSED)} onCloseTechnique={() => setOpen((o) => ({ ...o, technique: null }))}
         />
-        {over}
+        {over?.(planFrom)}
       </GuideMarkContext.Provider>
       {plan && draft && <PlanAddSheet draft={draft} clientId={plan.clientId} onAdded={plan.onAdded} onClose={() => setDraft(null)} />}
       {marking.node}
@@ -134,5 +134,5 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
     setOpen({ sheet: null, technique: { id: techniqueId as TechniqueId, from, day } });
   };
   const anyOpen = open.sheet !== null || open.technique !== null; // журнал держит листы, пока открыт лист снятой отметки
-  return { actions, sheets, openMark, anyOpen, marks, marking, markCoping: copingFor && ((c: CopingCell) => setCell(c)) };
+  return { actions, sheets, planFrom, openMark, anyOpen, marks, marking, markCoping: copingFor && ((c: CopingCell) => setCell(c)) };
 }

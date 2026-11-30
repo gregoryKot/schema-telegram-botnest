@@ -10,7 +10,7 @@ import { modeGuideLook, schemaGuideLook } from './guideLook';
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuidePage } from './GuideSheet';
 import { FoldText } from './GuideText';
-import { articleAddress } from './marks/guideMarkModel';
+import { articleAddress } from './marks/guideMarkModel'; import { pointAction, textAction, type PlanFn } from './guidePlanAction';
 
 /** Строковые и списочные разделы статьи; режимы, схемы и техники — переходами (ниже). Вкладка — по guideTabsModel. */
 type TextKey =
@@ -23,19 +23,19 @@ const WHOLE = new Set<string>(['goal', 'inSession']);
  * типичные режимы со схемами строками (тап — их лист поверх); «Диагностика»; «На сессии» — что сказать клиенту, техники и работа в кабинете;
  * «Теория». Строка раздела — абзац, свёрнутый до первой фразы (кроме WHOLE), список — пунктами; пустой не рисуется.
  */
-export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpenSchema, onOpenTechnique, onClose }: {
-  concern: ConcernGuide; techniques?: TechniqueGuide[]; onClose: () => void;
+export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpenSchema, onOpenTechnique, onPlan, onClose }: {
+  onPlan?: PlanFn; concern: ConcernGuide; techniques?: TechniqueGuide[]; onClose: () => void;
   onOpenMode?: (id: string) => void; onOpenSchema?: (id: string) => void; onOpenTechnique?: (id: TechniqueId) => void;
 }) {
-  const at = articleAddress('concern', concern.id);
+  const at = articleAddress('concern', concern.id), from = { kind: 'concern', id: concern.id } as const;
   const part = (key: TextKey) => {
     const value = concern[key];
     const points = Array.isArray(value) ? value.filter((p) => p.trim()) : [];
     const text = typeof value === 'string' && value.trim() ? value : undefined;
     if (points.length === 0 && !text) return null;
     return (
-      <GuideSection key={key} title={CONCERN_TITLES[key]} text={WHOLE.has(key) ? text : undefined} address={at(key)}>
-        {points.length > 0 ? <GuidePoints items={points} /> : !WHOLE.has(key) && <p className="gd-text"><FoldText text={text!} /></p>}
+      <GuideSection key={key} title={CONCERN_TITLES[key]} text={WHOLE.has(key) ? text : undefined} address={at(key)} action={points.length === 0 ? textAction(onPlan, from, key, text) : undefined}>
+        {points.length > 0 ? <GuidePoints items={points} action={pointAction(onPlan, from, key)} /> : !WHOLE.has(key) && <p className="gd-text"><FoldText text={text!} /></p>}
       </GuideSection>
     );
   };
@@ -55,7 +55,7 @@ export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpen
         session: (
           <>
             <GuideVoice lines={concern.voice} address={at('voice')} />
-            {onOpenTechnique && <GuideTechniques techniques={techniques} address={at('techniques')} onOpen={onOpenTechnique} />}
+            {onOpenTechnique && <GuideTechniques techniques={techniques} address={at('techniques')} onOpen={onOpenTechnique} onPlan={onPlan && ((seed) => onPlan(seed, from))} />}
             {(['inSession', 'relationship', 'crisis', 'psychoeducation', 'formats', 'course'] as const).map(part)}
           </>
         ),
