@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { sheetStackOf } from '../../../hooks/historySheetStack';
 import type { UserId } from '../../../api';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
 import { PLAN_ITEM_TEXT_MAX } from '../../../../../shared/src/limits/textLimits';
@@ -39,6 +41,9 @@ export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
   const [rubric, setRubric] = useState(draft.rubric);
   const [added, setAdded] = useState<number[] | null>(null); // id добавленных пунктов; null — ещё не добавляли
   const twins = usePlanTwins(picked, draft.sourceAddress);
+  const navigate = useNavigate(), location = useLocation();
+  // Закрыть свой лист и перейти; есть лист-родитель — его запись истории заменяется страницей, «Назад» не упирается в мёртвую запись листа.
+  const openPath = (path: string) => back.current?.(() => navigate(path, { replace: sheetStackOf(location.state).length > 1 }));
   const [addedFor, setAddedFor] = useState<string[]>([]); // клиенты, которым ушёл пункт
 
   const togglePart = (i: number) => {
@@ -57,7 +62,7 @@ export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
     <ConceptFullscreenSheet title={`В план: ${draft.label}`} label="В план" column={680} closeLabel="Закрыть" onClose={onClose} backRef={back} panel>
       <div className="gd-page pa-page">
         {added ? (
-          <PlanAddedBlock rubric={rubric} clientIds={addedFor} error={error} busy={busy} canUndo={added.length > 0} onDone={() => back.current?.()} onUndo={() => void undo()} />
+          <PlanAddedBlock rubric={rubric} clientIds={addedFor} error={error} busy={busy} canUndo={added.length > 0} onDone={() => back.current?.()} onOpen={openPath} onUndo={() => void undo()} />
         ) : (
           <>
             <div className="pa-block">
