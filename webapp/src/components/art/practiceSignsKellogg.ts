@@ -7,5 +7,10 @@ export const KELLOGG_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   chairwork_therapist_stance: 'resonance_sphere',
   chairwork_therapist_roles: 'family_board',
   chairwork_dose: 'juggling_balls',
-  cultural_values_chairs: 'couple_chairs',
+  cultural_values_chairs: 'values_chairs',
+  multiplicity_of_self: 'love_committee',
+  introjection_chairs: 'trauma_lines',
+  paradoxical_change_chairs: 'force_field',
+  difficult_relationship_chairwork: 'couple_chairs',
+  therapist_self_support: 'farewell_chair',
 };

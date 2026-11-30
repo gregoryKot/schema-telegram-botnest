@@ -27,6 +27,8 @@ import { TECHNIQUE_OWN_SIGN_ART_MORE } from './techniqueOwnSignDrawingsMore';
 import { UnsaidChairs } from './TechniqueSignsKelloggGrief';
 import { AssertiveVoice } from './TechniqueSignsKelloggAssert';
 import { IllnessChairs } from './TechniqueSignsKelloggIllness';
+import { PolarityBeam, TwoApproaches, ValuesChairs } from './TechniqueSignsKelloggNotes';
+import { ForceField, LoveCommittee } from './TechniqueSignsKelloggDecision';
 
 export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => ReactElement> = {
   scene_look: SceneLook, talk_inner: TalkInner, talk_screen: TalkScreen, talk_schema: TalkSchema,
@@ -48,4 +50,6 @@ export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => R
   skill_ladder: SkillLadder, diary_columns: DiaryColumns,
   ...TECHNIQUE_OWN_SIGN_ART_MORE,
   unsaid_chairs: UnsaidChairs, assertive_voice: AssertiveVoice, illness_chairs: IllnessChairs,
+  love_committee: LoveCommittee, force_field: ForceField,
+  values_chairs: ValuesChairs, two_approaches: TwoApproaches, polarity_beam: PolarityBeam,
 };

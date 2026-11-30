@@ -120,7 +120,10 @@ export type KelloggDreamTechniqueId = 'dream_chairwork';
 export type KelloggTechniqueId =
   | 'grief_chairwork'
   | 'assertiveness_rehearsal'
-  | 'illness_chairwork';
+  | 'illness_chairwork'
+  | 'protagonist_doubling'
+  | 'supportive_committee_chairs'
+  | 'decision_force_field';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
 import type { StevensReissTechniqueId } from './techniqueIdsReiss';

@@ -1,5 +1,5 @@
 import type { TechniqueGuide, TechniqueGuideBuilder } from '../types';
-import { buildChairworkTechniques as base } from './chairwork';
+import { buildChairworkTechniquesParts as base } from './chairworkKelloggParts';
 
 /** Дополнения Келлогга (гл. 1, 10) к chairwork по полям: каждое поле — свой именованный массив,
  *  следующие пачки дописывают в них. У техники нет поля `why`, поэтому «зачем» идёт первым в `more`. */
