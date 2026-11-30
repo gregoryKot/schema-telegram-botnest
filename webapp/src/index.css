@@ -828,7 +828,7 @@ a { color: inherit; text-decoration: none; }
 .reminder-hint .cookie-text.reminder-hint-warn { color: var(--warn-ink); }
 .reminder-hint-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 18px 20px; border: 1px solid var(--panel-line); box-shadow: var(--shadow-2); }
+  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 18px 20px; border: 1px solid var(--panel-line); }
   .pp-paper.reminder-hint { border-radius: var(--r-16); }
 }
 /* Лендинг: низ страницы не уходит под полосу. */
