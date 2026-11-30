@@ -198,7 +198,10 @@
 
 /* ── «Что делали» в итогах сессии (#1330) ─────────────────────────────── */
 .sw-block, .sw-item, .sw-picker, .sw-with { display: flex; flex-direction: column; gap: 12px; }
-.sw-item, .sw-picker { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-tint); }
+.sw-picker { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-tint); }
+/* Пункт «Что делали» — строка между линиями, не коробка. */
+.sw-item { padding: 14px 0 6px; }
+.sw-item + .sw-item { border-top: 1px solid var(--panel-line); }
 .sw-item-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .sw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .sw-opt { min-height: 44px; padding-inline: 14px; font-size: 14px; color: var(--text); }
@@ -225,22 +228,21 @@
 .sw-tag { background: var(--paper-sunk); color: var(--text-sub); }
 .sw-done-field { font-size: 14px; line-height: 1.6; color: var(--text-sub); white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* «План работы» (#1337, префикс pl-): цель — заметка «Обзора» (.tk-goal) с полем; рубрика — подпись
-   и один лист, пункты через тонкую линию, как задания. Статус — кнопка слева: тап ведёт к следующему. */
+/* «План работы» (#1337, префикс pl-): цель — заметка «Обзора» (.tk-goal) с полем; рубрика — подпись и строки
+   пунктов между тонкими линиями, как у заданий. Статус — ярлык pp-tag под текстом, тап открывает меню. */
 .pl-goals .ds-head-row { align-items: center; gap: 12px; }
 .pl-goal-area { margin-top: 10px; font: 400 17px/1.5 var(--serif); background: transparent; }
 .pl-group { display: flex; flex-direction: column; gap: 10px; }
-.pl-list { display: flex; flex-direction: column; padding: 4px 20px; }
-.pl-item { display: flex; align-items: flex-start; gap: 14px; padding: 12px 0; }
-.pl-item + .pl-item { border-top: 1px solid var(--paper-sunk); }
-.pl-status {
-  flex: none; min-width: 96px; min-height: 44px; padding: 0 12px; box-sizing: border-box; cursor: pointer;
-  border: 1px solid var(--line-strong); border-radius: 8px; background: transparent;
-  font: 600 12px/1.2 inherit; color: var(--text-sub);
-}
-.pl-status--active { background: var(--paper-tint); color: var(--text); }
-.pl-status--done { background: var(--ok-bg); border-color: transparent; color: var(--ok-ink); }
-.pl-status--postponed, .pl-status--dropped { color: var(--text-faint); }
+.pl-list { display: flex; flex-direction: column; container: pl / inline-size; }
+/* Строка: текст на всю ширину, под ним ярлык и источник слева, тихие действия справа (переносятся, когда тесно). */
+.pl-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; padding: 12px 0; border-top: 1px solid var(--panel-line); }
+.pl-body { display: contents; }
+.pl-body > * { flex: 1 0 100%; min-width: 0; }
+.pl-body > .pl-tags { flex: 0 1 auto; }
+.pl-status { position: relative; flex: none; border: 0; cursor: pointer; color: var(--text); }
+.pl-status::before { content: ''; position: absolute; inset: -10px -4px; }
+.pl-status::after { content: ''; margin-left: 7px; border: 4px solid transparent; border-top-color: currentColor; border-bottom-width: 0; opacity: .6; }
+.pl-status--postponed, .pl-status--dropped { color: var(--text-sub); }
 .pl-item.is-quiet .pl-text { color: var(--text-faint); }
 .pl-item.is-dropped .pl-text { text-decoration: line-through; }
 .pl-menu-anchor { display: inline-flex; flex: none; }
@@ -251,29 +253,25 @@
 .pl-item[draggable="true"] { cursor: grab; }
 .pl-status:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pl-status:disabled { cursor: default; }
-.pl-body { flex: 1; min-width: 0; padding-top: 10px; }
 .pl-text { font-size: 15px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .pl-item.is-done .pl-text { color: var(--text-sub); }
 .pl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
+.pl-tags { margin-top: 0; }
 .ds-link.pl-source { min-height: 44px; text-align: left; }
-.pl-acts { display: flex; align-items: center; gap: 4px; flex: none; }
+.pl-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-left: auto; }
+.pl-acts .ds-btn--secondary { flex: none; white-space: nowrap; }
 /* Стрелка без соседа — бледная иконка, без кольца простаивающей кнопки. */
 .pl-acts .ds-btn--icon.tb-del:disabled { background: transparent; opacity: .35; }
 .pl-form { display: flex; flex-direction: column; gap: 10px; }
 .pl-form-rubric { display: flex; align-items: center; gap: 10px; }
 .pl-add { padding: 16px 20px; }
 .pl-fail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-@media (max-width: 640px) {
-  .pl-list { padding: 4px 14px; }
-  /* Телефон: статус и иконки — одной строкой сверху, текст пункта под ними во всю ширину. */
-  .pl-item { flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-  .pl-acts { margin-left: auto; gap: 0; }
-  .pl-body { order: 1; flex-basis: 100%; padding-top: 0; }
-}
-/* «Из плана» в форме итогов: строка пункта с быстрыми статусами под текстом. */
+/* «Из плана» в форме итогов: строка пункта между линиями — слева текст и ярлык, справа тихие «Сделано» / «Отложить». */
 .spb-group { display: flex; flex-direction: column; gap: 4px; }
-.spb-row { display: flex; flex-direction: column; gap: 4px; padding-bottom: 8px; border-bottom: 1px solid var(--paper-sunk); }
-.spb-acts { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 32px; }
+.spb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; border-top: 1px solid var(--panel-line); }
+.spb-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.spb-acts { display: flex; flex-direction: column; align-items: flex-end; }
+.spb-acts .ds-btn.is-on { color: var(--accent); text-decoration-color: currentColor; font-weight: 700; }
+@media (min-width: 641px) { .spb-acts { flex-direction: row; gap: 8px; } }
 .ds-link.pl-work { color: var(--text-sub); font-weight: 400; font-size: 13px; text-decoration: none; }
-.spb-st { white-space: nowrap; }
 .spb-note { margin-top: 6px; color: var(--text-sub); }

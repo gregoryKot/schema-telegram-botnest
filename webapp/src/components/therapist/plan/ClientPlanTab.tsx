@@ -18,7 +18,7 @@ import { makeRenderPlanRow } from './planRows';
 import type { PlanSourceLink } from './planSource';
 import { usePlanItems } from './usePlanItems'; import { usePlanWork } from './usePlanWork';
 import { PathLayout } from './path/PathLayout';
-import { usePath } from './path/usePath';
+import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide';
 
 interface Props {
   selectedClient: TherapyClientSummary;
@@ -64,9 +64,8 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
   const shown: PlanLayout = layout ?? (path.path ? 'phases' : 'channels');
 
   return (
-    <div className="ds-page tb-page--narrow">
+    <div className="ds-page pl-page">
       <PlanGoals detail={detail} />
-
       {plan.failed ? (
         <div className="pl-fail" role="alert">
           <span className="tb-error">План не загрузился.</span>
@@ -74,10 +73,13 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
         </div>
       ) : items === null || (path.path === undefined && !path.failed && layout === null) ? <PlanSkeleton /> : (
         <>
-          <PlanLayoutSwitch value={shown} onChange={setLayout} />
-          {shown === 'phases'
-            ? <PathLayout path={path} plan={plan} items={items} renderRow={renderRow} draft={{ clientId: selectedClient.telegramId, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: () => detail.setClientTab('concept'), onAdded: plan.reload }} />
-            : <PlanChannels items={items} plan={plan} renderRow={renderRow} />}
+          <div className="pl-cols">
+            <div className="pl-main">
+              <PlanLayoutSwitch value={shown} onChange={setLayout} />
+              {shown === 'phases' ? <PathLayout path={path} plan={plan} items={items} renderRow={renderRow} draft={{ clientId: selectedClient.telegramId, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: () => detail.setClientTab('concept'), onAdded: plan.reload }} /> : <PlanChannels items={items} plan={plan} renderRow={renderRow} />}
+            </div>
+            <PlanSide items={items} work={work} onOpenSession={onOpenSession} path={shown === 'phases' ? path : null} />
+          </div>
           {plan.error && !confirmDelete && <div className="tb-error" role="alert">{plan.error}</div>}
         </>
       )}
