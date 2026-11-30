@@ -14,6 +14,7 @@ export { decryptConceptFields };
 import { assertWritable } from '../utils/crypto-record';
 import { nextConceptHistory } from './concept-history';
 import { readNeedLinks } from './concept-need-links';
+import { needLinksUnreadable } from './concept-need-links-guard';
 
 /** Шифрует только пришедшие поля: undefined — «не трогать», в апдейт не идёт. */
 export function encryptConceptFields(
@@ -37,12 +38,15 @@ export function conceptView(row: ClientConceptualization, history: unknown) {
   return {
     ...row,
     ...dec,
-    unreadable: unreadableFields(dec),
+    unreadable: [
+      ...unreadableFields(dec),
+      ...(needLinksUnreadable(row) ? ['needLinks'] : []),
+    ],
     needLinks: readNeedLinks(row.needLinks),
-    history: snaps.map((h: Record<string, unknown>) => ({
-      ...h,
-      ...decryptConceptFields(h),
-    })),
+    history: snaps.map((h: Record<string, unknown>) => {
+      const hd = decryptConceptFields(h);
+      return { ...h, ...hd, unreadable: unreadableFields(hd) };
+    }),
   };
 }
 
