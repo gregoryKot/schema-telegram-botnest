@@ -83,10 +83,6 @@
   text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 6px;
 }
 .tc-paper-skel { min-height: 186px; padding: 22px; border-radius: var(--r-16); background: var(--surface-3); }
-/* Встреча в шапке карточки клиента (NextSessionLine): капитель «Встреча» и дата. */
-.tc-meeting { display: flex; align-items: center; gap: 10px; }
-.tc-meeting-val { font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--text); }
-.tc-meeting-val--none { color: var(--text-sub); font-weight: 500; }
 .tc-error { margin-top: 4px; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
