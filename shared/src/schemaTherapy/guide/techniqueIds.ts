@@ -114,7 +114,7 @@ export type KahyaTechniqueId = 'inner_home_resourcing';
 export type KelloggTechniqueId = 'grief_chairwork' | 'assertiveness_rehearsal';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
-import type { StevensTechniqueId } from './techniqueIdsStevens';
+import type { StevensReissTechniqueId } from './techniqueIdsReiss';
 
 /** Техника из библиотеки (guide/techniques/*). */
 export type TechniqueId =
@@ -134,5 +134,5 @@ export type TechniqueId =
   | KahyaTechniqueId
   | KelloggTechniqueId
   | CouplesTechniqueId
-  | StevensTechniqueId
+  | StevensReissTechniqueId
   | BorrowedTechniqueId;
