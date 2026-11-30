@@ -2,6 +2,7 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 import type { TherapyClientSummary } from '../types';
 import type { UserId } from '../userId';
 import { sameId } from '../utils/sameId';
+import { createSerialQueue } from '../utils/serialQueue';
 
 // Редактирование данных сессий (дата старта, следующая встреча, дни недели)
 // и имени-алиаса клиента в карточке у терапевта — одна механика на оба фронта
@@ -62,13 +63,13 @@ export function useSessionAliasEditing({
   const [aliasError, setAliasError] = useState('');
   const isOpen = (id: UserId) => sameId(openClientIdRef.current, id);
 
-  function applyClientUpdate(updated: TherapyClientSummary) {
-    setSelectedClient((cur) =>
-      cur && sameId(cur.telegramId, updated.telegramId) ? updated : cur,
-    );
-    setClients((prev) =>
-      prev.map((c) => (sameId(c.telegramId, updated.telegramId) ? updated : c)),
-    );
+  // Сохранения идут по очереди, а ответ меняет у свежей карточки только своё поле: иначе параллельные
+  // правки шапки (имя + даты) приходили в любом порядке и затирали друг друга устаревшим снимком.
+  const [enqueue] = useState(createSerialQueue);
+  function applyClientUpdate(id: UserId, patch: Partial<TherapyClientSummary>) {
+    const merge = (c: TherapyClientSummary) => (sameId(c.telegramId, id) ? { ...c, ...patch } : c);
+    setSelectedClient((cur) => cur && merge(cur));
+    setClients((prev) => prev.map(merge));
   }
 
   // Сброс при открытии другого клиента (вызывает openClient фасада)
@@ -90,14 +91,12 @@ export function useSessionAliasEditing({
   async function saveAlias() {
     if (!selectedClient) return;
     const clientId = selectedClient.telegramId;
+    const alias = aliasInput;
     setAliasSaving(true);
     setAliasError('');
     try {
-      await send.renameClient(clientId, aliasInput);
-      applyClientUpdate({
-        ...selectedClient,
-        clientAlias: aliasInput.trim() || null,
-      });
+      await enqueue(() => send.renameClient(clientId, alias));
+      applyClientUpdate(clientId, { clientAlias: alias.trim() || null });
       if (isOpen(clientId)) setRenamingAlias(false);
     } catch {
       if (isOpen(clientId)) setAliasError('Не удалось сохранить имя');
@@ -114,11 +113,8 @@ export function useSessionAliasEditing({
     setSessionInfoSaving(true);
     setSessionInfoError('');
     try {
-      await send.updateSessionInfo(clientId, patch);
-      const updated = { ...selectedClient, ...patch };
-      if (patch.meetingDays !== undefined)
-        updated.meetingDays = patch.meetingDays;
-      applyClientUpdate(updated);
+      await enqueue(() => send.updateSessionInfo(clientId, patch));
+      applyClientUpdate(clientId, patch as Partial<TherapyClientSummary>);
       return true;
     } catch {
       if (!isOpen(clientId)) return false;

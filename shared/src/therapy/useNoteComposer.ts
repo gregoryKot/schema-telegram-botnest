@@ -3,6 +3,7 @@ import type { TherapistNote } from '../apiTypes';
 import type { UserId } from '../userId';
 import { sameId } from '../utils/sameId';
 import { todayStr } from '../utils/format';
+import { EMPTY_NOTE_DRAFT, clearNoteDraft, restoreNoteDraft, useNoteDraftAutosave, type NoteDraft } from './noteDraft';
 import { useNotesPage } from './useNotesPage';
 import { normalizeSessionWork } from './sessionWork/normalize';
 import type { SessionWorkItem } from './sessionWork/types';
@@ -35,17 +36,24 @@ export function useNoteComposer(
   const [newNotePlanIds, setNewNotePlanIds] = useState<number[]>([]);
   const [noteSaving, setNoteSaving] = useState(false);
   const [noteError, setNoteError] = useState('');
+  const [draftClientId, setDraftClientId] = useState<UserId | null>(null);
+  useNoteDraftAutosave(draftClientId, { text: newNoteText, date: newNoteDate, work: newNoteWork, planIds: newNotePlanIds });
   const isOpen = (id: UserId | null): id is UserId =>
     id != null && sameId(openClientIdRef.current, id);
 
   function resetNotes() {
     np.resetNotesPage();
     setNoteError('');
-    setNewNoteText('');
-    setNewNoteDate('');
-    setNewNoteWork([]);
-    setNewNotePlanIds([]);
+    setDraftClientId(openClientIdRef.current);
+    applyDraft(restoreNoteDraft(openClientIdRef.current));
     setNoteSaving(false);
+  }
+
+  function applyDraft(d: NoteDraft) {
+    setNewNoteText(d.text);
+    setNewNoteDate(d.date);
+    setNewNoteWork(d.work);
+    setNewNotePlanIds(d.planIds);
   }
 
   async function addNote() {
@@ -55,20 +63,11 @@ export function useNoteComposer(
     setNoteSaving(true);
     setNoteError('');
     try {
-      const note = await send.create(
-        clientId,
-        newNoteDate || todayStr(),
-        newNoteText.trim(),
-        work,
-        newNotePlanIds,
-      );
+      const note = await send.create(clientId, newNoteDate || todayStr(), newNoteText.trim(), work, newNotePlanIds);
       if (work.length > 0) send.onWorkSaved?.(work);
-      if (!isOpen(clientId)) return;
+      if (!isOpen(clientId)) return clearNoteDraft(clientId); // сохранено, пока открыт другой
       np.onNoteSaved(note);
-      setNewNoteText('');
-      setNewNoteDate('');
-      setNewNoteWork([]);
-      setNewNotePlanIds([]);
+      applyDraft(EMPTY_NOTE_DRAFT);
     } catch {
       if (isOpen(clientId)) setNoteError('Не удалось сохранить заметку');
     } finally {
