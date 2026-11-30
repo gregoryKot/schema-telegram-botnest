@@ -42,6 +42,7 @@ function makePrisma() {
     'analyticsEvent',
     'loginTicket',
     'pushSubscription',
+    'subscription',
     // отдельно обрабатываемые
     'clientConceptualization',
     'therapistNote',
@@ -232,7 +233,9 @@ describe('deleteAllUserData — подписка ищется по адресу 
 
     await service.deleteAllUserData(1_000_000_000_000_777n);
 
-    const args = prisma._calls['subscription']?.[0];
+    const args = prisma._calls['subscription']?.find(
+      (a: any) => a.where.telegramId,
+    );
     expect(args.where.telegramId.in).toContain(42n);
   });
 
@@ -242,7 +245,9 @@ describe('deleteAllUserData — подписка ищется по адресу 
 
     await service.deleteAllUserData(12345n);
 
-    const args = prisma._calls['subscription']?.[0];
+    const args = prisma._calls['subscription']?.find(
+      (a: any) => a.where.telegramId,
+    );
     expect(args.where.telegramId.in).toEqual([12345n]);
   });
 });
