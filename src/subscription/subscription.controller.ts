@@ -7,10 +7,16 @@ import {
   HttpCode,
   HttpStatus,
   BadRequestException,
+  UseGuards,
+  Req,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { PersistentThrottle } from '../api/persistent-throttle.decorator';
 import { SubscriptionService } from './subscription.service';
+import {
+  OptionalAuthGuard,
+  type OptionalAuthRequest,
+} from './optional-auth.guard';
 import { SubscribeDto } from './subscription.dto';
 
 @Controller('api/subscription')
@@ -29,12 +35,14 @@ export class SubscriptionController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ long: { limit: 6, ttl: 3_600_000 } })
   @PersistentThrottle()
-  async subscribe(@Body() dto: SubscribeDto) {
+  @UseGuards(OptionalAuthGuard)
+  async subscribe(@Body() dto: SubscribeDto, @Req() req: OptionalAuthRequest) {
     if (dto.website) throw new BadRequestException('rejected'); // honeypot
     return this.subs.subscribe({
       period: dto.period === 'year' ? 'year' : 'month',
       email: dto.email?.trim() || undefined,
       acceptedOffer: dto.acceptedOffer,
+      userId: req.webUser?.userId,
     });
   }
 

@@ -9,10 +9,8 @@ import { Prisma } from '@prisma/client';
 // User источника удалялась, списания шли дальше, а объединённый аккаунт
 // подписки не видел и не мог её отменить.
 //
-// Удаление аккаунта тот же перекос уже учитывало вручную (account.delete.ts
-// ищет подписку сразу по двум идентификаторам) — merge не учитывал, и связать
-// эти два места было нечем: ручная обработка не оставляет следа, который
-// проверяется. Теперь след есть — этот модуль и запись в table-registry.spec.
+// Подписка ищется и по userId (оформлена на сайте), и по telegramId;
+// запись в table-registry.spec связывает с удалением аккаунта.
 
 /** Статусы, при которых подписка живая: по ней ещё могут списать деньги. */
 const LIVE_STATUSES = ['pending', 'active', 'past_due'] as const;
@@ -33,7 +31,7 @@ async function countLive(
       SELECT
         count(*) FILTER (WHERE "status"::text = ANY(${LIVE_STATUSES}))::bigint AS live,
         count(*)::bigint AS total
-      FROM "Subscription" WHERE "telegramId" = ${telegramId}
+      FROM "Subscription" WHERE "telegramId" = ${telegramId} OR "userId" = ${telegramId}
     `,
   );
   return {
@@ -71,8 +69,10 @@ export async function reassignSubscriptions(
   }
 
   await tx.$executeRaw(Prisma.sql`
-    UPDATE "Subscription" SET "telegramId" = ${targetId}
-    WHERE "telegramId" = ${sourceId}
+    UPDATE "Subscription"
+    SET "telegramId" = CASE WHEN "telegramId" = ${sourceId} THEN ${targetId} ELSE "telegramId" END,
+        "userId" = ${targetId}
+    WHERE "telegramId" = ${sourceId} OR "userId" = ${sourceId}
   `);
   return { kind: 'moved', count: source.total };
 }
