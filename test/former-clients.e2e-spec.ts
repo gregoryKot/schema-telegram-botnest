@@ -109,6 +109,23 @@ describe('e2e: бывшие клиенты терапевта — только �
     ]);
   });
 
+  it('каждая ручка чтения доступна своему терапевту (не 401/403/500)', async () => {
+    const base = `/api/therapy/former-clients/${C1}`;
+    const rs = [
+      await act(T).get(`/api/therapy/former-clients/${C1}/notes`),
+      await act(T).get(`/api/therapy/former-clients/${C1}/notes/work`),
+      await act(T).get(`/api/therapy/former-clients/${C1}/notes/plan-work`),
+      await act(T).get(`/api/therapy/former-clients/${C1}/notes/one/999999`),
+      await act(T).get(`/api/therapy/former-clients/${C1}/conceptualization`),
+      await act(T).get(`/api/therapy/former-clients/${C1}/mode-maps`),
+      await act(T).get(`/api/therapy/former-clients/${C1}/mode-maps/${mapId}`),
+      await act(T).get(`/api/therapy/former-clients/${C1}/plan`),
+      await act(T).get(`/api/therapy/former-clients/${C1}/path`),
+    ];
+    for (const r of rs) expect([200, 404]).toContain(r.status);
+    expect(base).toContain(String(C1));
+  });
+
   it('свои записи о бывшем клиенте читаются: заметки, план, карты', async () => {
     const notes = await former(T, `/${C1}/notes`);
     expect(notes.status).toBe(200);
