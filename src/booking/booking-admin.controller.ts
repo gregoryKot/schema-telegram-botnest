@@ -17,7 +17,7 @@ import { BookingService } from './booking.service';
 import { AvailabilityService } from './availability.service';
 import { RobokassaService } from './robokassa.service';
 import { MeetingService } from './meeting.service';
-import { CalDavService } from './caldav.service';
+import { CalendarBusyService } from './calendar-busy.service';
 import { buildCalendarStatus } from './booking-admin.calendar';
 import { buildAdminStatus } from './booking-admin.status';
 import { PricingService } from './pricing.service';
@@ -41,7 +41,7 @@ export class BookingAdminController {
     private readonly availability: AvailabilityService,
     private readonly robokassa: RobokassaService,
     private readonly meeting: MeetingService,
-    private readonly calDav: CalDavService,
+    private readonly calendar: CalendarBusyService,
     private readonly pricing: PricingService,
     private readonly subs: SubscriptionService,
     private readonly config: ConfigService,
@@ -72,7 +72,7 @@ export class BookingAdminController {
   async status(@Headers('x-admin-key') key: string) {
     assertAdminKey(key, this.adminKey);
     // Fail-open inside buildCalendarStatus/getBusyTimes.
-    const cal = await buildCalendarStatus(this.calDav);
+    const cal = await buildCalendarStatus(this.calendar);
     return buildAdminStatus(this.config, this.meeting, this.robokassa, cal);
   }
 

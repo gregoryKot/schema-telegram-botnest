@@ -1,0 +1,6 @@
+{
+  "source": "Google Calendar — «Секретный адрес в формате iCal» (https://calendar.google.com/calendar/ical/<id>/private-<secret>/basic.ics)",
+  "recordedAt": "2026-11-30",
+  "how": "СИНТЕТИЧЕСКАЯ лента, собранная по форме выдачи Google (PRODID, X-WR-*, VTIMEZONE с X-LIC-LOCATION, пары EXDATE/RECURRENCE-ID, отменённые инстансы STATUS:CANCELLED, TRANSP:TRANSPARENT у событий на весь день); не снята с живого календаря — личная лента владельца в репозиторий не кладётся.",
+  "redacted": "UID, названия и даты придуманы; в реальной ленте нет ничего из этого файла"
+}

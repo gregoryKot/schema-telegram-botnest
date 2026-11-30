@@ -103,6 +103,7 @@
   - `src/booking/booking.transitions.ts` — переходы статуса брони (CAS)
   - `src/booking/booking-calendar-reconcile.service.ts` — крон раз в 15 минут под арендой: повторный DELETE в iCloud по броням, отменённым за сутки (оборванный PUT после DELETE отмены, упавший DELETE)
   - `src/booking/slot.service.ts` — свободные слоты: правила, брони, override, CalDAV
+  - `src/booking/calendar-busy.service.ts` (`CalendarBusyService`) — единая занятость для записи: iCloud (`caldav.service.ts`) + Google (`google-ics.service.ts`: GET секретной iCal-ленты `GOOGLE_CALENDAR_ICS_URL`, разбор ical.js в `google-ics-busy.ts` — RRULE/EXDATE/RECURRENCE-ID, `CANCELLED` и `TRANSPARENT` время не занимают); у каждого источника свой кэш 60 с (`caldav-busy-cache.ts`) и fail-open, `readErrorText()` называет упавший источник; потребители: `slot.service.ts`, `booking-calendar-guard.ts` (409), `admin-calendar.service.ts`, `booking-admin.calendar.ts`; флаг `CALENDAR_BLOCK_SLOTS` один на оба; проба `googleCalendar` — `src/infra/self-check/probe-google-ics.ts`
   - `src/booking/slot-range.ts` — диапазон публичного `/slots` (прошлое, перевёрнутый, за горизонтом 92 дня — 400) и окно занятости; `caldav-busy-cache.ts` — одно широкое окно iCloud раз в 60 с, ответы нарезаются из него (S17)
   - `src/booking/session-event.ts` — длина события сессии (CalDAV, .ics, страница записи): знакомство 15 минут, слот сетки занят целиком (`Booking.durationMin`)
   - `src/booking/payment.controller.ts` — вебхук Robokassa: брони, донаты, подписки
