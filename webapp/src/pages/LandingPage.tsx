@@ -14,6 +14,7 @@ import { PlaqueRows } from './landing/plaqueRows';
 import { rowForHash } from './landing/plaqueMeta';
 import '../styles/plaque-fonts.css';
 import '../styles/plaque.css';
+import '../styles/plaque-form.css';
 
 // Главная визитки, вид «Табличка на двери»: таблица из восьми раскрывающихся строк, запись, футер.
 // Бренд остальных страниц визитки — PracticeBrand (.landing-personal-brand); токены этой страницы — .plaque.

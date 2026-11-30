@@ -233,6 +233,8 @@ describe('LandingPage — таблица из восьми строк', () => {
     expect(document.getElementById('faq')!.textContent).toContain('Сильнее всего доказательства при расстройствах личности');
     expect(document.getElementById('education')!.textContent).toContain('Московский институт психоанализа');
     expect(document.getElementById('trust')!.textContent).toContain('Шестой год прохожу личную терапию');
+    expect(document.getElementById('trust')!.textContent).toContain('выбрал то, что доказано работает.');
+    expect(document.querySelector('#trust .pq-answer')!.textContent).toBe('супервизия и своя терапия, шестой год');
     const sos = Array.from(document.querySelectorAll('.pq-sos a')).map((a) => a.getAttribute('href'));
     expect(sos).toEqual(['tel:88001004994', 'tel:88002000122']);
   });

@@ -28,21 +28,23 @@ export function ContactChannelField({
   const tgHint = telegramNumberHint(channel, value);
   const note = hint || tgHint;
   return (
-    <div>
+    <div className="bk-field">
       <label style={labelStyle} htmlFor={id}>Где вам удобнее отвечать *</label>
-      <div className="pa-chips-line u-mb10">
-        {CONTACT_CHANNELS.map((c) => (
-          <Chip key={c} active={c === channel} onClick={() => onChannelChange(c)}>{contactChannelLabel(c)}</Chip>
-        ))}
+      <div className="bk-field-body">
+        <div className="pa-chips-line u-mb10">
+          {CONTACT_CHANNELS.map((c) => (
+            <Chip key={c} active={c === channel} onClick={() => onChannelChange(c)}>{contactChannelLabel(c)}</Chip>
+          ))}
+        </div>
+        <input
+          id={id} ref={inputRef} className="ym-disable-keys ds-input" placeholder={contactPlaceholder(channel)}
+          value={value} onChange={(e) => onChange(e.target.value)} onFocus={onFocus} required maxLength={BOOKING_CONTACT_MAX}
+          aria-invalid={invalid || undefined} aria-describedby={note ? `${id}-hint` : undefined}
+        />
+        {note && (
+          <p id={`${id}-hint`} style={{ fontSize: 12, color: hint ? 'var(--accent-red)' : 'var(--text-faint)', margin: '6px 0 0' }}>{note}</p>
+        )}
       </div>
-      <input
-        id={id} ref={inputRef} className="ym-disable-keys ds-input" placeholder={contactPlaceholder(channel)}
-        value={value} onChange={(e) => onChange(e.target.value)} onFocus={onFocus} required maxLength={BOOKING_CONTACT_MAX}
-        aria-invalid={invalid || undefined} aria-describedby={note ? `${id}-hint` : undefined}
-      />
-      {note && (
-        <p id={`${id}-hint`} style={{ fontSize: 12, color: hint ? 'var(--accent-red)' : 'var(--text-faint)', margin: '6px 0 0' }}>{note}</p>
-      )}
     </div>
   );
 }

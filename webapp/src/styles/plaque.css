@@ -21,7 +21,7 @@
   --font-sans: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --sans: var(--font-sans);
   --serif: 'Unbounded', system-ui, sans-serif; --font-serif: var(--serif);
-  --label-size: 15px; --label-weight: 400; --label-spacing: 0; --label-transform: none;
+  --label-size: 18px; --label-weight: 400; --label-spacing: 0; --label-transform: none;
   --r-2: 0; --r-4: 0; --r-6: 0; --r-8: 0; --r-10: 0; --r-12: 0; --r-14: 0; --r-16: 0; --r-20: 0; --r-pill: 0;
   box-sizing: border-box; padding: 0 5%;
   background: var(--pq-paper); color: var(--pq-ink); font-family: var(--font-sans);
@@ -84,9 +84,10 @@ html[data-theme="dark"] .plaque {
 
 .pq-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
 .pq-btn {
-  display: inline-block; background: var(--pq-ink); color: var(--pq-paper) !important; text-decoration: none;
+  display: inline-block; border: 0; cursor: pointer; background: var(--pq-ink); color: var(--pq-paper) !important; text-decoration: none;
   font-family: 'Unbounded', system-ui, sans-serif; font-weight: 500; font-size: 15px; padding: 20px 28px;
 }
+.pq-btn:disabled { cursor: default; background: color-mix(in srgb, var(--pq-ink) 60%, var(--pq-paper)); }
 .pq-cta span { font-size: 15px; color: var(--pq-grey); }
 .pq-photo { flex: 1 1 320px; min-width: 0; max-width: 420px; display: flex; flex-direction: column; margin: 0; }
 .pq-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 18%; filter: grayscale(1) contrast(1.08); }
