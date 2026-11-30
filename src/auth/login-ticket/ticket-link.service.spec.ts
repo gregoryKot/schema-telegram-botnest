@@ -4,7 +4,7 @@
 // Главное, что держится тестами: порядок в approve (хозяин строки меняется ДО
 // merge, иначе merge унесёт её вместе с исчезающим аккаунтом и забирать сессию
 // будет неоткуда, хотя данные уже переехали).
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import {
   makeDeps,
   startLink,
@@ -98,6 +98,44 @@ describe('preview — что человек видит до подтвержде
     await expect(links.preview(userCode, WEB_USER)).rejects.toThrow(
       BadRequestException,
     );
+  });
+});
+
+describe('approve — 2FA переносимого аккаунта (аудит 11-29, Б1)', () => {
+  it('без кода аккаунт с 2FA не сливается, билет остаётся годным', async () => {
+    const { links, tickets, totp, merge, rows } = makeDeps();
+    totp.isEnabled.mockResolvedValue(true);
+    const { userCode } = await startLink(tickets);
+
+    await expect(links.approve(userCode, WEB_USER)).rejects.toThrow(
+      ForbiddenException,
+    );
+    expect(merge.merge).not.toHaveBeenCalled();
+    expect(rows[0].approvedUserId).toBeNull();
+  });
+
+  it('неверный код — отказ, верный — перенос', async () => {
+    const { links, tickets, totp, merge } = makeDeps();
+    totp.isEnabled.mockResolvedValue(true);
+    const { userCode } = await startLink(tickets);
+
+    await expect(
+      links.approve(userCode, WEB_USER, undefined, undefined, '000000'),
+    ).rejects.toThrow(ForbiddenException);
+    expect(merge.merge).not.toHaveBeenCalled();
+
+    totp.verifyCode.mockResolvedValue(true);
+    expect(
+      await links.approve(userCode, WEB_USER, undefined, undefined, '123456'),
+    ).toEqual({ merged: true });
+    expect(totp.verifyCode).toHaveBeenLastCalledWith(MAX_USER, '123456');
+  });
+
+  it('тот же аккаунт — код не нужен', async () => {
+    const { links, tickets, totp } = makeDeps();
+    totp.isEnabled.mockResolvedValue(true);
+    const { userCode } = await startLink(tickets);
+    expect(await links.approve(userCode, MAX_USER)).toEqual({ merged: false });
   });
 });
 
