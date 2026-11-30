@@ -155,6 +155,9 @@ const NOTE_IDS = [
   'rejection_sensitivity',
   'positive_schemas',
   'broaching_difference',
+  'impasse_polarity',
+  'critic_approaches_compared',
+  'cultural_values_chairs',
   'group_aggressor_limits',
   'group_witnessed_confrontation',
   'therapist_schemas_in_group',
@@ -162,6 +165,8 @@ const NOTE_IDS = [
   'naming_modes_with_client',
   'sanction_as_repair',
   'lying_in_therapy',
+  'avoidant_dropout_prevention',
+  'anger_modes_differentiation',
 ];
 
 describe('знаки листов подсказок', () => {
