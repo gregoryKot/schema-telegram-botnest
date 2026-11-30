@@ -59,7 +59,7 @@ describe('CRON_LEASE_REGISTRY — сверка с исходниками', () =>
 
   it('сканер находит зону через константу файла (POST_TZ), а у крона без timeZone её нет', () => {
     const byName = new Map(found.map((f) => [f.claimName, f.timeZone]));
-    expect(byName.get('healthyAdultMorning')).toBe('Europe/Moscow');
+    expect(byName.get('healthyAdultTick')).toBe('Europe/Moscow');
     expect(byName.has('midnightPlanner')).toBe(true);
     expect(byName.get('midnightPlanner')).toBeUndefined();
   });
