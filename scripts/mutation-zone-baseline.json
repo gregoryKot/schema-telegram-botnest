@@ -38,6 +38,9 @@
   "src/auth/merge-lost.ts": {
     "reason": "Выделен рядом с merge-combine.ts: только подсчёт для экрана слияния, сколько строк удалит DELETE…EXISTS (само удаление — в merge.service.ts, в зоне). В `mutate` не включён, прогона Stryker по нему не было — мутации подсчёта держат merge-lost.spec.ts и живой test/merge-unique-rules.e2e-spec.ts; долг волны, а не решение."
   },
+  "src/auth/merge-therapist-fold.ts": {
+    "reason": "Выделен рядом с merge.service.ts (правило №10): сохранение проигравших записей терапевта при слиянии (заявка, концептуализация, путь). В `mutate` не включён, прогона Stryker по нему не было — поведение держат merge-therapist-fold.spec.ts и живой test/merge-therapist-fold.e2e-spec.ts; долг волны, а не решение."
+  },
   "src/auth/merge-therapist-side.ts": {
     "reason": "Вынесен из merge.service.ts (правило №10: файл в долге по размеру, а к переносу карт режимов добавился план работы). В `mutate` не включён, прогона Stryker по нему не было — точный SQL и значения каждого шага держит merge.service.rules.spec.ts, исполнение — живой test/notify-address.e2e-spec.ts; долг волны, а не решение."
   },

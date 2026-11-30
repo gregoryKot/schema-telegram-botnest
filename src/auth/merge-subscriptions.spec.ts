@@ -130,6 +130,14 @@ describe('MergeService — конфликт подписок сообщаетс�
           ...tx,
           user: { findUnique: jest.fn().mockResolvedValue(null) },
           // merge-combine.ts ищет пары по объединяемым таблицам (R3) — пар нет.
+          therapistRequest: {
+            findUnique: jest.fn().mockResolvedValue(null),
+            delete: jest.fn(),
+          },
+          clientConceptualization: {
+            findMany: jest.fn().mockResolvedValue([]),
+          },
+          therapyPath: { findMany: jest.fn().mockResolvedValue([]) },
           note: { findMany: jest.fn().mockResolvedValue([]) },
           gratitudeDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
           userSafePlace: { findMany: jest.fn().mockResolvedValue([]) },
@@ -164,6 +172,14 @@ describe('MergeService — конфликт подписок сообщаетс�
           ...tx,
           user: { findUnique: jest.fn().mockResolvedValue(null) },
           // merge-combine.ts ищет пары по объединяемым таблицам (R3) — пар нет.
+          therapistRequest: {
+            findUnique: jest.fn().mockResolvedValue(null),
+            delete: jest.fn(),
+          },
+          clientConceptualization: {
+            findMany: jest.fn().mockResolvedValue([]),
+          },
+          therapyPath: { findMany: jest.fn().mockResolvedValue([]) },
           note: { findMany: jest.fn().mockResolvedValue([]) },
           gratitudeDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
           userSafePlace: { findMany: jest.fn().mockResolvedValue([]) },
