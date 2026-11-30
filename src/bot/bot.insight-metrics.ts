@@ -5,11 +5,8 @@ import { localDate } from '../utils/tz';
 import { addDaysLocal } from '../notification/notification.time';
 import { userTimezone } from './user-tz';
 import { ActivityStreakMetrics } from './bot.activity-streak';
-import {
-  TREND_MIN_RATINGS,
-  weeklyTrend,
-  WeeklyTrend,
-} from '../utils/trend-threshold';
+import { weeklyTrend, WeeklyTrend } from '../utils/trend-threshold';
+import { growthInWindow, pinnedAchievement } from './bot.growth-achievement';
 
 // Инсайты по истории: недельная динамика, «портрет», ачивки, лучший/худший
 // день недели. Вынесено из BotAnalyticsService (правило №10), API — на фасаде.
@@ -114,7 +111,6 @@ export class InsightMetrics {
     }
     let hasHighDay = false,
       hasAllAbove7 = false,
-      hasGrowth = false,
       hasComeBack = false;
     for (const [, ratings] of byDate) {
       const vals = Object.values(ratings);
@@ -134,25 +130,16 @@ export class InsightMetrics {
         break;
       }
     }
-    // growth: compare last 7 days vs prev 7 days per need
     const tz = await userTimezone(this.prisma, userId);
     const last14 = Array.from({ length: 14 }, (_, i) =>
       localDate(tz, new Date(Date.now() - i * 86_400_000)),
     );
-    const recent = rows.filter((r) => last14.slice(0, 7).includes(r.date));
-    const older = rows.filter((r) => last14.slice(7).includes(r.date));
-    for (const needId of NEED_IDS) {
-      const r = recent.filter((r) => r.needId === needId);
-      const o = older.filter((r) => r.needId === needId);
-      if (r.length >= TREND_MIN_RATINGS && o.length >= TREND_MIN_RATINGS) {
-        const rAvg = r.reduce((s, x) => s + x.value, 0) / r.length;
-        const oAvg = o.reduce((s, x) => s + x.value, 0) / o.length;
-        if (rAvg - oAvg >= 3) {
-          hasGrowth = true;
-          break;
-        }
-      }
-    }
+    const hasGrowth = await pinnedAchievement(
+      this.prisma,
+      userId,
+      'growth',
+      growthInWindow(rows, last14),
+    );
 
     return [
       { id: 'first_day', earned: total >= 1 },
