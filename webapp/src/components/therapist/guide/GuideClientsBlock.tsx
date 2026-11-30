@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react';
 import { GuideAddClientSheet } from './marks/GuideAddClientSheet';
+import { useScreenShare } from '../../appShell/screenShareMode';
 import { GuideClientsPickContext, clientsWith, type GuideEntryKind } from './guideClientsPick';
 
 /**
@@ -9,7 +10,8 @@ import { GuideClientsPickContext, clientsWith, type GuideEntryKind } from './gui
 export function GuideClientsBlock({ kind, id }: { kind: GuideEntryKind; id: string }) {
   const ctx = useContext(GuideClientsPickContext);
   const [adding, setAdding] = useState(false);
-  if (!ctx || ctx.roster.length === 0) return null;
+  const screenShare = useScreenShare(); // показ экрана: других клиентов не видно
+  if (screenShare || !ctx || ctx.roster.length === 0) return null;
   const list = clientsWith(ctx.clients, kind, id);
   const have = new Set(list.map((c) => String(c.id)));
   const free = ctx.roster.filter((c) => !have.has(String(c.telegramId)));

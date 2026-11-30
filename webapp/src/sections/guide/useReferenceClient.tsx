@@ -2,6 +2,7 @@ import type { GuideConceptAddFrom } from '../../../../shared/src/share/analytics
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, type UserId } from '../../api';
 import { useTherapyClientList } from '../../components/therapist/useTherapyClientList';
+import { useScreenShare } from '../../components/appShell/screenShareMode';
 import { GuideClientScope } from '../../components/therapist/guide/GuideClientScope';
 import { CONCEPT_FIELD } from '../../components/therapist/guide/useDetailConceptAdd';
 import { GuideClientsPickContext, type ClientConcept, type GuideEntryKind } from '../../components/therapist/guide/guideClientsPick';
@@ -41,9 +42,10 @@ function useConceptClients(skip: boolean) {
  * Запись листа дописывается в концептуализацию клиента (`add`) — из плашки или из «Добавить клиенту».
  */
 export function useReferenceClient(fixed?: GuideMarkClient) {
-  const { clients, roster, added } = useConceptClients(!!fixed);
+  const screenShare = useScreenShare(); // показ экрана: в справочнике только клиент карточки
+  const { clients, roster, added } = useConceptClients(!!fixed || screenShare);
   const [pickedId, setPickedId] = useState<string | null>(null);
-  const picked = pickedId ? clients.find((c) => String(c.id) === pickedId) ?? null : null;
+  const picked = pickedId && !screenShare ? clients.find((c) => String(c.id) === pickedId) ?? null : null;
   const pick = useCallback((c: ClientConcept, kind: GuideEntryKind) => {
     api.trackEvent('guide_client_context_open', { from: 'guide_clients', kind });
     setPickedId(String(c.id));
@@ -56,7 +58,7 @@ export function useReferenceClient(fixed?: GuideMarkClient) {
   }, [added]);
   const pickValue = useMemo(() => ({ clients, pick, roster, add }), [clients, pick, roster, add]);
   const onAdd = useMemo(() => picked && ((kind: GuideEntryKind, id: string) => add(picked.id, kind, id, 'badge')), [picked, add]);
-  const scope = (children: ReactNode) => (fixed ? children : (
+  const scope = (children: ReactNode) => (fixed || screenShare ? children : (
     <GuideClientsPickContext.Provider value={pickValue}>
       <GuideClientScope
         client={picked ?? undefined} modeIds={picked?.modeIds ?? NONE} schemaIds={picked?.schemaIds ?? NONE}

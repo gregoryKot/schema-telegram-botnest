@@ -1041,6 +1041,11 @@ jobs:
       # shared/src.
       - run: node scripts/check-history-sheet.mjs
         if: steps.scope.outputs.docs_only != 'true'
+      # «Показ экрана» в кабинете: .tsx с именем клиента или списком клиентов импортирует
+      # примитив (appShell/screenShareMode, ScreenShareHidden) или классифицирован в
+      # scripts/screen-share-names-baseline.json (route | open-client | not-cabinet). Без --update.
+      - run: node scripts/check-screen-share-names.mjs
+        if: steps.scope.outputs.docs_only != 'true'
       # Вебвизор визитки (аудит 2026-10, security#27): политика обещает «поля
       # ввода не записываются», а Вебвизор пишет клавиши везде, кроме полей с
       # ym-disable-keys. Текстовое поле на странице из personalRoutes без метки
