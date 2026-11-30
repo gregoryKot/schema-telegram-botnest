@@ -14,8 +14,8 @@ export async function ownerGone(
   deps.logger.error(
     `Subscription ${sub.id}: владелец ${sub.userId} удалён или слит — списание пропущено, подписка отменена`,
   );
-  await deps.prisma.subscription.update({
-    where: { id: sub.id },
+  await deps.prisma.subscription.updateMany({
+    where: { id: sub.id, status: { in: ['active', 'past_due'] } },
     data: { status: 'cancelled', nextChargeAt: null },
   });
   return true;

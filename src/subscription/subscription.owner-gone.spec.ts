@@ -17,7 +17,7 @@ function setup(owner: { deletedAt: Date | null } | null) {
   const prisma: any = {
     subscription: {
       findMany: jest.fn().mockResolvedValue([sub]),
-      update: jest.fn().mockResolvedValue({}),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
     },
     subscriptionCharge: {
       findMany: jest.fn().mockResolvedValue([]),
@@ -45,7 +45,7 @@ describe('chargeDue — владелец подписки', () => {
     await chargeDue(t.deps);
     expect(t.robokassa.chargeRecurring).not.toHaveBeenCalled();
     expect(t.logger.error).toHaveBeenCalled();
-    expect(t.prisma.subscription.update).toHaveBeenCalledWith(
+    expect(t.prisma.subscription.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         data: { status: 'cancelled', nextChargeAt: null },
       }),
