@@ -8,7 +8,11 @@ import { join } from 'path';
 const DEPLOY = join(__dirname, '..', '..', 'deploy');
 
 function node(src: string): any {
-  const out = execFileSync(process.execPath, ['--input-type=module', '-e', src]);
+  const out = execFileSync(process.execPath, [
+    '--input-type=module',
+    '-e',
+    src,
+  ]);
   return JSON.parse(out.toString());
 }
 
@@ -46,11 +50,14 @@ describe('decideMigrate', () => {
   it('бэкап есть → миграция без предупреждения', () => {
     expect(d(true, 'ok')).toEqual({ action: 'migrate' });
   });
-  it.each(['fail', 'unconfigured'])('%s без разрушающих → миграция с предупреждением', (b) => {
-    const r = d(false, b);
-    expect(r.action).toBe('migrate');
-    expect(r.warn).toBeTruthy();
-  });
+  it.each(['fail', 'unconfigured'])(
+    '%s без разрушающих → миграция с предупреждением',
+    (b) => {
+      const r = d(false, b);
+      expect(r.action).toBe('migrate');
+      expect(r.warn).toBeTruthy();
+    },
+  );
   it.each(['fail', 'unconfigured'])('%s с разрушающей → парковка', (b) => {
     expect(d(true, b).action).toBe('park');
   });
@@ -70,11 +77,22 @@ describe('prepareMigrate', () => {
     writeFileSync(join(dir, name, 'migration.sql'), sql);
   }
   const FULL = Object.fromEntries(
-    ['BACKUP_S3_ENDPOINT', 'BACKUP_S3_BUCKET', 'BACKUP_S3_ACCESS_KEY_ID', 'BACKUP_S3_SECRET_ACCESS_KEY', 'BACKUP_ENCRYPTION_KEY', 'DATABASE_URL'].map((k) => [k, 'x']),
+    [
+      'BACKUP_S3_ENDPOINT',
+      'BACKUP_S3_BUCKET',
+      'BACKUP_S3_ACCESS_KEY_ID',
+      'BACKUP_S3_SECRET_ACCESS_KEY',
+      'BACKUP_ENCRYPTION_KEY',
+      'DATABASE_URL',
+    ].map((k) => [k, 'x']),
   );
 
   /** applied — имена из БД (null — psql не ответил), backup — результат скрипта. */
-  const run = (applied: string[] | null, backupOk: boolean | null, env: Record<string, string>) =>
+  const run = (
+    applied: string[] | null,
+    backupOk: boolean | null,
+    env: Record<string, string>,
+  ) =>
     node(`import { prepareMigrate } from ${JSON.stringify(join(DEPLOY, 'migrate-backup.mjs'))};
 let backups = 0; const notes = [];
 const psql = async () => ${applied === null ? "({ code: 1, stdout: '', stderr: 'boom' })" : `({ code: 0, stdout: ${JSON.stringify(applied.join('\n'))}, stderr: '' })`};
@@ -83,29 +101,57 @@ const r = await prepareMigrate({ env: ${JSON.stringify(env)}, dir: ${JSON.string
 process.stdout.write(JSON.stringify({ ...r, backups, notes: notes.length }));`);
 
   it('нет неприменённых → бэкапа нет', () => {
-    expect(run(['001_init', '002_safe', '003_drop'], true, FULL)).toMatchObject({ action: 'migrate', backups: 0 });
+    expect(run(['001_init', '002_safe', '003_drop'], true, FULL)).toMatchObject(
+      { action: 'migrate', backups: 0 },
+    );
   });
   it('пустая БД (ни одной применённой) → бэкапа нет', () => {
-    expect(run([], true, FULL)).toMatchObject({ action: 'migrate', backups: 0 });
+    expect(run([], true, FULL)).toMatchObject({
+      action: 'migrate',
+      backups: 0,
+    });
   });
   it('не узнали применённые → миграция как раньше', () => {
-    expect(run(null, true, FULL)).toMatchObject({ action: 'migrate', backups: 0 });
+    expect(run(null, true, FULL)).toMatchObject({
+      action: 'migrate',
+      backups: 0,
+    });
   });
   it('есть неприменённая → бэкап, затем миграция', () => {
-    expect(run(['001_init', '002_safe'], true, FULL)).toMatchObject({ action: 'migrate', backups: 1, notes: 0 });
+    expect(run(['001_init', '002_safe'], true, FULL)).toMatchObject({
+      action: 'migrate',
+      backups: 1,
+      notes: 0,
+    });
   });
   it('безопасная миграция, бэкап упал → миграция и DM', () => {
-    expect(run(['001_init', '003_drop'], false, FULL)).toMatchObject({ action: 'migrate', backups: 1, notes: 1 });
+    expect(run(['001_init', '003_drop'], false, FULL)).toMatchObject({
+      action: 'migrate',
+      backups: 1,
+      notes: 1,
+    });
   });
   it('безопасная без бэкапа (не настроен) → миграция и DM', () => {
-    expect(run(['001_init', '003_drop'], false, {})).toMatchObject({ action: 'migrate', backups: 0, notes: 1 });
+    expect(run(['001_init', '003_drop'], false, {})).toMatchObject({
+      action: 'migrate',
+      backups: 0,
+      notes: 1,
+    });
   });
   it('разрушающая, бэкап упал → парковка', () => {
-    expect(run(['001_init', '002_safe'], false, FULL)).toMatchObject({ action: 'park', backups: 1 });
+    expect(run(['001_init', '002_safe'], false, FULL)).toMatchObject({
+      action: 'park',
+      backups: 1,
+    });
   });
   it('разрушающая, не настроен → парковка; с MIGRATE_WITHOUT_BACKUP=1 → миграция', () => {
-    expect(run(['001_init', '002_safe'], false, {})).toMatchObject({ action: 'park', backups: 0 });
-    expect(run(['001_init', '002_safe'], false, { MIGRATE_WITHOUT_BACKUP: '1' })).toMatchObject({ action: 'migrate', notes: 1 });
+    expect(run(['001_init', '002_safe'], false, {})).toMatchObject({
+      action: 'park',
+      backups: 0,
+    });
+    expect(
+      run(['001_init', '002_safe'], false, { MIGRATE_WITHOUT_BACKUP: '1' }),
+    ).toMatchObject({ action: 'migrate', notes: 1 });
   });
 });
 
@@ -119,7 +165,13 @@ process.stdout.write(JSON.stringify(r));`);
     expect(q({ code: 0, stdout: 'a\nb\n', stderr: '' })).toEqual(['a', 'b']);
   });
   it('таблицы нет (пустая БД) → []', () => {
-    expect(q({ code: 1, stdout: '', stderr: 'relation "_prisma_migrations" does not exist' })).toEqual([]);
+    expect(
+      q({
+        code: 1,
+        stdout: '',
+        stderr: 'relation "_prisma_migrations" does not exist',
+      }),
+    ).toEqual([]);
   });
   it('иная ошибка → null', () => {
     expect(q({ code: 1, stdout: '', stderr: 'connection refused' })).toBeNull();
@@ -128,7 +180,8 @@ process.stdout.write(JSON.stringify(r));`);
 
 describe('причина migrate-no-backup', () => {
   it('известна странице техработ, DM говорит про обход', () => {
-    const r = node(`import { MAINTENANCE_REASONS } from ${JSON.stringify(join(DEPLOY, 'maintenance-page.mjs'))};
+    const r =
+      node(`import { MAINTENANCE_REASONS } from ${JSON.stringify(join(DEPLOY, 'maintenance-page.mjs'))};
 import { parkMessage } from ${JSON.stringify(join(DEPLOY, 'supervisor-status.mjs'))};
 process.stdout.write(JSON.stringify({ known: 'migrate-no-backup' in MAINTENANCE_REASONS, text: parkMessage('migrate-no-backup', 1) }));`);
     expect(r.known).toBe(true);
