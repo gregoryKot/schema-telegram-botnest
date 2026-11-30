@@ -44,7 +44,7 @@ export function makeClientDetail(overrides: Partial<ClientDetail> = {}): ClientD
     ysqRequested: false, ysqError: '',
     exportCopied: false, exportEmpty: false,
     deleteLoading: false, deleteError: '', confirmingDelete: false,
-    tabLoading: false, clientTab: 'overview', setClientTab: vi.fn(),
+    tabLoading: false, loadFailed: false, retryLoad: vi.fn(), clientTab: 'overview', setClientTab: vi.fn(),
     activeSchemaIds: [], activeModeIds: [], activeConcernIds: [], ysqSchemaIds: [], selfSchemaIds: [],
     openClient: vi.fn(), deleteClient: vi.fn(), requestDeleteClient: vi.fn(), cancelDeleteClient: vi.fn(),
     addNote: vi.fn(), removeNote: vi.fn(), onTaskAssigned: vi.fn(),

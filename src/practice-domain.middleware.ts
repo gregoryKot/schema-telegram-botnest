@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { requestHost } from './infra/request-host';
 import { CANONICAL_HOST } from './infra/canonical-host';
 import {
   PRACTICE_API_PREFIXES,
@@ -53,7 +54,7 @@ export function practiceDomainMiddleware(
   res: Response,
   next: () => void,
 ): void {
-  const host = req.hostname;
+  const host = requestHost(req);
 
   if (REDIRECT_HOSTS.has(host)) {
     res.redirect(301, `https://${PRACTICE_HOST}${req.originalUrl}`);
@@ -90,14 +91,15 @@ export function practiceDomainMiddleware(
     return;
   }
 
-  if (isStaticAsset(path)) {
-    next();
-    return;
-  }
-
+  // /api решается только allow-list: точка в пути («/api/x.js») не делает его статикой.
   if (path === '/api' || path.startsWith('/api/')) {
     if (matchesPrefix(path, PRACTICE_API_PREFIXES)) next();
     else toCanonical();
+    return;
+  }
+
+  if (isStaticAsset(path)) {
+    next();
     return;
   }
 

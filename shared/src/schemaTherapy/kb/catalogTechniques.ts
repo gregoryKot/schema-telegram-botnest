@@ -83,13 +83,7 @@ export const TECHNIQUE_CATALOG: readonly CatalogTopic[] = [
     'couple_friendship',
   ].map(w),
   ...MORE_TECHNIQUES,
-  {
-    id: 'grief_chairwork',
-    title: 'Стулья для горя и прощания',
-    status: 'planned',
-    source: 'Келлогг',
-    chapters: ['гл. 2', 'гл. 9'],
-    note: 'пачка 1 карты Келлогг; образ прощания с умершим — Рёдигер, гл. 9 (техника farewell_imagery)',
-  },
+  w('grief_chairwork'),
+  w('assertiveness_rehearsal'),
   ...VF_TECHNIQUES,
 ];

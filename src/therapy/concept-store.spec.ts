@@ -12,11 +12,14 @@ const m = loadWithKeys({ key: 'cd'.repeat(32) }, () => ({
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   ...(require('./concept-store') as typeof import('./concept-store')),
   // eslint-disable-next-line @typescript-eslint/no-require-imports
+  ...(require('./concept-needs') as typeof import('./concept-needs')),
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
   ...(require('../utils/crypto') as typeof import('../utils/crypto')),
 }));
 const {
   saveConceptVersioned,
   appendToConcept,
+  saveConceptNeeds,
   decryptConceptFields,
   conceptView,
   unreadableFields,
@@ -117,5 +120,47 @@ describe('запись поверх нечитаемого', () => {
     await saveConceptVersioned(prisma, KEY, { goals: 'новое' });
     expect(decryptConceptFields(db.row).goals).toBe('новое');
     expect(db.row.schemaLinks).toBe(BROKEN);
+  });
+});
+
+describe('колесо потребностей и «Восстановить» при нечитаемом', () => {
+  const WHEEL = [{ needId: 'attachment', ratings: { now: 5 }, notes: {} }];
+
+  it('needLinks при нечитаемом колесе → 409, шифротекст на месте', async () => {
+    const { prisma, db } = makePrisma();
+    await saveConceptVersioned(prisma, KEY, { baseVersion: null, goals: 'г' });
+    db.row.needLinks = BROKEN;
+    const deps = { prisma, relations: { assertHasClient: jest.fn() } } as any;
+    await expect(saveConceptNeeds(deps, KEY, WHEEL)).rejects.toMatchObject({
+      status: 409,
+    });
+    expect(db.row.needLinks).toBe(BROKEN);
+    expect((conceptView(db.row, []) as any).unreadable).toEqual(['needLinks']);
+  });
+
+  it('колесо читаемое или строки ещё нет — пишется', async () => {
+    const { prisma, db } = makePrisma();
+    const deps = { prisma, relations: { assertHasClient: jest.fn() } } as any;
+    await saveConceptNeeds(deps, KEY, WHEEL);
+    await saveConceptNeeds(deps, KEY, []);
+    expect(db.row.needLinks).not.toBe(BROKEN);
+  });
+
+  it('«Восстановить» поверх нечитаемого текущего поля → 409, шифротекст на месте', async () => {
+    const { prisma, db } = makePrisma();
+    await saveConceptVersioned(prisma, KEY, { baseVersion: null, goals: 'г' });
+    db.row.goals = BROKEN;
+    await expect(
+      saveConceptVersioned(prisma, KEY, { restore: true, goals: '' }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(db.row.goals).toBe(BROKEN);
+  });
+
+  it('снимок с битым шифротекстом помечен unreadable, шифротекст наружу не идёт', () => {
+    const v = conceptView({ id: 1, history: [] } as any, [
+      { savedAt: '2026-11-01T00:00:00.000Z', goals: BROKEN, schemaIds: [] },
+    ]) as any;
+    expect(v.history[0].unreadable).toEqual(['goals']);
+    expect(JSON.stringify(v)).not.toContain(BROKEN);
   });
 });

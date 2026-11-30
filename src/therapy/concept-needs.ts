@@ -12,6 +12,7 @@ import type { TherapyRelationsService } from './therapy-relations.service';
 import { conceptView } from './concept-store';
 import { conceptStale } from './concept-save';
 import { encryptNeedLinks, normalizeNeedLinks } from './concept-need-links';
+import { assertNeedLinksWritable } from './concept-need-links-guard';
 
 /**
  * Проверяет связь с клиентом (чужому — 'No active relation'), нормализует
@@ -33,6 +34,10 @@ export async function saveConceptNeeds(
   return inSerializableTx(
     deps.prisma,
     async (tx) => {
+      const existing = await tx.clientConceptualization.findUnique({
+        where: { therapistId_clientId: key },
+      });
+      if (existing) assertNeedLinksWritable(existing);
       const row = await tx.clientConceptualization.upsert({
         where: { therapistId_clientId: key },
         create: { ...key, needLinks },

@@ -3,6 +3,7 @@
 // граница assertSlotFree (cEnd>startsAt), optional chaining в confirm().
 import { BookingStatus, SessionType } from '@prisma/client';
 import { BookingService } from './booking.service';
+import { RULE, RULE_15 } from './booking.rules.fixture';
 
 // HOLD_MINUTES — приватная константа booking.service.ts (=15), не экспортируется.
 // Дублируем значение здесь намеренно: тест ловит именно арифметику
@@ -37,7 +38,7 @@ function makeService(
     },
   };
   const prisma: any = {
-    availabilityRule: { findMany: jest.fn(async () => []) },
+    availabilityRule: { findMany: jest.fn(async () => [RULE, RULE_15]) },
     slotOverride: { findMany: jest.fn(async () => []) },
     $transaction: jest.fn(async (fn: any) => fn(tx)),
     booking: { update: jest.fn(async () => ({})) },
