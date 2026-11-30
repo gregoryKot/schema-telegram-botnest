@@ -9,15 +9,15 @@ describe('digestLineParts', () => {
 
   it('«·» между сущностями, знак у первой серии одного знака, после последней «·» нет', () => {
     const items: DigestItem[] = [
-      { text: 'Покинутость', sign: 'sticks' },
-      { text: 'Недоверие', sign: 'sticks' },
+      { text: 'Покинутость', sign: 'strokes' },
+      { text: 'Недоверие', sign: 'strokes' },
       { text: 'Неуспешность', sign: 'leaf' },
     ];
     expect(digestLineParts(items)).toEqual([
       {
         kind: 'item',
         text: 'Покинутость',
-        sign: 'sticks',
+        sign: 'strokes',
         sep: true,
         arrow: false,
       },
