@@ -38,7 +38,9 @@ describe('каталог «Что делали»', () => {
   });
 
   it('список выбора: 100 техник, 8 упражнений, «Своё»; название пункта — из него', () => {
-    expect(WORK_OPTION_GROUPS.map((g) => g.options.length)).toEqual([100, 8, 1]);
+    expect(WORK_OPTION_GROUPS.map((g) => g.options.length)).toEqual([
+      100, 8, 1,
+    ]);
     for (const option of WORK_OPTION_GROUPS.flatMap((g) => g.options)) {
       const item = newWorkItem(option);
       expect(workTitle(item)).toBe(option.name);
