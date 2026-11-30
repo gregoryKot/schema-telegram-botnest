@@ -8,9 +8,9 @@ export const GUIDE_CLIENT_CONTEXT_FROM = ['concept', 'guide_clients'] as const;
 export const GUIDE_CLIENT_CONTEXT_KINDS = ['mode', 'schema', 'concern', 'all'] as const;
 
 // Событие guide_concept_add: запись листа справочника дописана в концептуализацию клиента (#1856).
-//   from: badge — кнопка в плашке «Для клиента»; clients_block — «Добавить клиенту» в блоке «У клиентов». kind — вид записи.
+//   from: badge — кнопка в плашке «Для клиента»; clients_block — «Добавить клиенту» в блоке «У клиентов»; card — плашка листа в карточке клиента. kind — вид записи.
 // prettier-ignore
-export const GUIDE_CONCEPT_ADD_FROM = ['badge', 'clients_block'] as const;
+export const GUIDE_CONCEPT_ADD_FROM = ['badge', 'clients_block', 'card'] as const;
 // prettier-ignore
 export const GUIDE_CONCEPT_ADD_KINDS = ['mode', 'schema', 'concern'] as const;
 

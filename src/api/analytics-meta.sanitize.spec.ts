@@ -1067,6 +1067,9 @@ describe('guide_concept_add', () => {
         clientId: '555',
       }),
     ).toEqual({ from: 'badge', kind: 'concern' });
+    expect(
+      sanitizeMeta('guide_concept_add', { from: 'card', kind: 'mode' }),
+    ).toEqual({ from: 'card', kind: 'mode' });
   });
 
   it('значения чужого события и неизвестные — meta отбрасывается', () => {

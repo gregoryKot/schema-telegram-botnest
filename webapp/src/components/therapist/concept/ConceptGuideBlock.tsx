@@ -13,7 +13,6 @@ import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns
 import { ConceptConcernSheet } from './ConceptConcernSheet';
 import type { PlanFn } from '../guide/guidePlanAction';
 
-const ALL = 'all';
 type Kind = 'mode' | 'schema' | 'concern';
 const track = (kind: GuideClientContextKind) => api.trackEvent('guide_client_context_open', { from: 'concept', kind });
 const rows = (ids: readonly string[], name: (id: string) => string | undefined, sub: string): GuideLink[] =>
@@ -22,7 +21,7 @@ const rows = (ids: readonly string[], name: (id: string) => string | undefined, 
 /**
  * Блок «В справочнике» вкладки «Концептуализация», в обоих видах: режимы, схемы и запросы клиента строками, тап — лист справочника
  * в контексте клиента (guide.onOpenMode/onOpenSchema из useConceptGuide; лист запроса — свой, ConceptConcernSheet);
- * `extra` — подпись справа у строки (счётчик плана); последняя строка — весь справочник для клиента.
+ * `extra` — подпись справа у строки (счётчик плана); последняя — кнопка «Найти в справочнике и добавить» (видна и у пустой концептуализации).
  * Клиента или контекста нет — блока нет. Событие guide_client_context_open — какая строка открыта, без клиента и записи.
  */
 export function ConceptGuideBlock({ guide, extra, onPlan }: {
@@ -58,7 +57,8 @@ export function ConceptGuideBlock({ guide, extra, onPlan }: {
       {modes.length > 0 && <GuideLinkRows items={modes} look={modeGuideLook} onOpen={(id) => open('mode', id)} extra={slot('mode')} />}
       {schemas.length > 0 && <GuideLinkRows items={schemas} look={schemaGuideLook} onOpen={(id) => open('schema', id)} extra={slot('schema')} />}
       {concerns.length > 0 && <GuideLinkRows items={concerns} look={concernGuideLook} onOpen={(id) => open('concern', id)} extra={slot('concern')} />}
-      <GuideLinkRows items={[{ id: ALL, name: `Весь справочник для клиента: ${ctx.client.name}` }]} onOpen={openAll} />
+      <button type="button" className="ds-btn ds-btn--secondary gd-concept-all" onClick={openAll}>Найти в справочнике и добавить</button>
+      <p className="ds-sub">{tr('Открой', 'Откройте')} справочник для клиента {ctx.client.name}: в листе режима, схемы или запроса есть «Добавить в концептуализацию»</p>
       {texts && concernId && <ConceptConcernSheet texts={texts} id={concernId} guide={guide} onPlan={onPlan} onClose={() => setConcernId(null)} />}
       {all && <GuideForClientSheet client={ctx.client} onClose={() => setAll(false)} />}
     </section>
