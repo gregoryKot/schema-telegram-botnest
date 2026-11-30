@@ -4,7 +4,6 @@ import { scrollIntoViewSafe } from '../../../shared/src/utils/scrollIntoView';
 import { TG_URL, PRACTICE_BOOKING_URL } from './landing/constants';
 import { glueSpaces } from '../../../shared/src/utils/typo';
 import { isPracticeHost } from '../utils/domainChrome';
-import { hideOnError } from '../utils/hideOnError';
 import { OPERATOR_NAME, OPERATOR_INN, OPERATOR_STATUS } from '../legal/operator';
 import { BookingEntry } from './landing/BookingEntry';
 import { trackGoalOnce } from '../lib/metrika';
@@ -75,7 +74,8 @@ export function LandingPage() {
           </div>
         </div>
         <figure className="pq-photo">
-          <img src={photo} alt="Григорий Котляревский" onError={hideOnError} />
+          {/* Не utils/hideOnError: импорт оттуда в главный поток сдвигает чанки CSS (check-css-link-order). */}
+          <img src={photo} alt="Григорий Котляревский" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
           <figcaption>Принимаю онлайн. Камера включена, чай – на ваше усмотрение.</figcaption>
         </figure>
       </main>
