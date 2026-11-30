@@ -1,7 +1,7 @@
 import { test } from '/home/user/schema-telegram-botnest/e2e-browser/support/test';
 import { asTherapist, OFFLINE_CLIENT } from '/home/user/schema-telegram-botnest/e2e-browser/support/therapistCabinet';
 
-const OUT = '/tmp/claude-0/-home-user-schema-telegram-botnest/48664153-76a2-5bc5-9ce1-e34b7496677e/scratchpad/shots/out';
+const OUT = '/tmp/claude-0/-home-user-schema-telegram-botnest/e3813ab2-27e6-528a-b723-0e16cba4b093/scratchpad/shots/out';
 const VIEWPORTS = [
   { tag: '1280', width: 1280, height: 800 },
   { tag: '375', width: 375, height: 812 },
@@ -39,7 +39,7 @@ const CLIENTS = [
     nextSession: local(daysAgo(-3), 11, 0), schemaIds: ['self_sacrifice'] },
   { ...base, telegramId: 103, urlCode: 'tuvwxyzb', name: 'Ольга', streak: 4, lastActiveDate: dateOnly(daysAgo(1)),
     daysSinceActive: 1, todayIndex: null, recentIndexHistory: hist([null, 6, 5, 7, 6, null, 5, 6, 7, 8, 7, 6, 5, 6]),
-    nextSession: null, schemaIds: ['mistrust', 'abandonment'] },
+    nextSession: local(new Date(), 10, 0), schemaIds: ['mistrust', 'abandonment'] },
   { ...OFFLINE_CLIENT, name: 'Елена', recentIndexHistory: Array(14).fill(null), nextSession: null },
 ];
 
