@@ -176,6 +176,8 @@ describe('useNoteComposer', () => {
     ref.current = 2;
     act(() => result.current.resetNotes());
     expect(result.current.newNoteText).toBe('');
-    expect(localStorage.getItem('therapist_note_draft_1')).toContain('про первого');
+    expect(localStorage.getItem('therapist_note_draft_1')).toContain(
+      'про первого',
+    );
   });
 });

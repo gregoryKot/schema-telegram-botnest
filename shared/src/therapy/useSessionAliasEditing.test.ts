@@ -234,9 +234,17 @@ describe('useSessionAliasEditing — даты сессий', () => {
     const order: string[] = [];
     let release!: () => void;
     renameClient.mockImplementationOnce(
-      () => new Promise<void>((r) => { release = () => { order.push('rename'); r(); }; }),
+      () =>
+        new Promise<void>((r) => {
+          release = () => {
+            order.push('rename');
+            r();
+          };
+        }),
     );
-    updateSessionInfo.mockImplementationOnce(async () => { order.push('info'); });
+    updateSessionInfo.mockImplementationOnce(async () => {
+      order.push('info');
+    });
     act(() => result.current.edit.setAliasInput('Маша'));
     let a!: Promise<void>;
     let b!: Promise<boolean>;
@@ -244,11 +252,23 @@ describe('useSessionAliasEditing — даты сессий', () => {
       a = result.current.edit.saveAlias();
       b = result.current.edit.saveSessionInfo({ nextSession: '2026-12-01' });
     });
-    await act(async () => { await Promise.resolve(); });
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(updateSessionInfo).not.toHaveBeenCalled();
-    await act(async () => { release(); await a; await b; });
+    await act(async () => {
+      release();
+      await a;
+      await b;
+    });
     expect(order).toEqual(['rename', 'info']);
-    expect(result.current.selectedClient).toMatchObject({ clientAlias: 'Маша', nextSession: '2026-12-01' });
-    expect(result.current.clients[0]).toMatchObject({ clientAlias: 'Маша', nextSession: '2026-12-01' });
+    expect(result.current.selectedClient).toMatchObject({
+      clientAlias: 'Маша',
+      nextSession: '2026-12-01',
+    });
+    expect(result.current.clients[0]).toMatchObject({
+      clientAlias: 'Маша',
+      nextSession: '2026-12-01',
+    });
   });
 });

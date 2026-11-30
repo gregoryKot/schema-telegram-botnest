@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { clearDraftAt } from '../utils/drafts';
 import { restoreDraft, useDraftAutosave } from '../utils/useDraftAutosave';
 import type { UserId } from '../userId';
@@ -12,7 +13,12 @@ export interface NoteDraft {
   planIds: number[];
 }
 
-export const EMPTY_NOTE_DRAFT: NoteDraft = { text: '', date: '', work: [], planIds: [] };
+export const EMPTY_NOTE_DRAFT: NoteDraft = {
+  text: '',
+  date: '',
+  work: [],
+  planIds: [],
+};
 const keyOf = (id: UserId | null) => `therapist_note_draft_${id ?? 'none'}`;
 
 /** Сохранённый черновик клиента или пустой; поля битого черновика — пустые. */
@@ -32,3 +38,36 @@ export function useNoteDraftAutosave(id: UserId | null, draft: NoteDraft) {
 }
 
 export const clearNoteDraft = (id: UserId) => clearDraftAt(keyOf(id));
+
+/** Поля «Новой заметки» + их автосохранение; `load` — при смене клиента, `clear` — после сохранения. */
+export function useNoteDraftState(openClientIdRef: {
+  readonly current: UserId | null;
+}) {
+  const [clientId, setClientId] = useState<UserId | null>(null);
+  const [text, setText] = useState('');
+  const [date, setDate] = useState('');
+  const [work, setWork] = useState<SessionWorkItem[]>([]);
+  const [planIds, setPlanIds] = useState<number[]>([]);
+  useNoteDraftAutosave(clientId, { text, date, work, planIds });
+  const apply = (d: NoteDraft) => {
+    setText(d.text);
+    setDate(d.date);
+    setWork(d.work);
+    setPlanIds(d.planIds);
+  };
+  return {
+    text,
+    setText,
+    date,
+    setDate,
+    work,
+    setWork,
+    planIds,
+    setPlanIds,
+    load() {
+      setClientId(openClientIdRef.current);
+      apply(restoreNoteDraft(openClientIdRef.current));
+    },
+    clear: () => apply(EMPTY_NOTE_DRAFT),
+  };
+}

@@ -67,7 +67,8 @@ export function useSessionAliasEditing({
   // правки шапки (имя + даты) приходили в любом порядке и затирали друг друга устаревшим снимком.
   const [enqueue] = useState(createSerialQueue);
   function applyClientUpdate(id: UserId, patch: Partial<TherapyClientSummary>) {
-    const merge = (c: TherapyClientSummary) => (sameId(c.telegramId, id) ? { ...c, ...patch } : c);
+    const merge = (c: TherapyClientSummary) =>
+      sameId(c.telegramId, id) ? { ...c, ...patch } : c;
     setSelectedClient((cur) => cur && merge(cur));
     setClients((prev) => prev.map(merge));
   }
@@ -114,7 +115,7 @@ export function useSessionAliasEditing({
     setSessionInfoError('');
     try {
       await enqueue(() => send.updateSessionInfo(clientId, patch));
-      applyClientUpdate(clientId, patch as Partial<TherapyClientSummary>);
+      applyClientUpdate(clientId, patch);
       return true;
     } catch {
       if (!isOpen(clientId)) return false;
