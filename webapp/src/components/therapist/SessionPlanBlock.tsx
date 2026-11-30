@@ -2,8 +2,8 @@ import '../../styles/therapist-path.css';
 import type { UserId } from '../../api';
 import type { PlanItem, PlanStatus } from '../../../../shared/src/therapy/plan/planItem';
 import { useTr } from '../../utils/addressForm';
-import { Skeleton } from '../Skeleton';
-import { PLAN_STATUS_LABEL } from './plan/planModel';
+import { Skeleton } from '../Skeleton'; import { hueStyle } from '../../lib/tone';
+import { PLAN_STATUS_LABEL } from './plan/planModel'; import { statusHue } from './plan/planStatusTone';
 import { useSessionPlan } from './useSessionPlan';
 
 interface Props {
@@ -31,7 +31,7 @@ export function SessionPlanBlock({ clientId, selected, onChange, reloadKey }: Pr
   const shown = (item: PlanItem): PlanStatus => plan.statuses[item.id] ?? (selected.includes(item.id) && item.status === 'planned' ? 'active' : item.status);
   const quick = (item: PlanItem, target: 'done' | 'postponed', label: string) => (
     <button
-      type="button" className={`ds-chip ds-chip--toggle sw-opt${shown(item) === target ? ' is-on' : ''}`}
+      type="button" className={`ds-btn ds-btn--sm ds-btn--secondary${shown(item) === target ? ' is-on' : ''}`}
       aria-pressed={shown(item) === target} aria-label={`${label}: ${item.text}`}
       disabled={plan.busyId !== null} onClick={() => void plan.toggle(item, target)}
     >{label}</button>
@@ -52,7 +52,7 @@ export function SessionPlanBlock({ clientId, selected, onChange, reloadKey }: Pr
             <div key={item.id} className="spb-row">
               <label className="ph-check">
                 <input type="checkbox" checked={selected.includes(item.id)} onChange={() => flip(item.id)} />
-                <span>{item.text} <span className="ds-sub spb-st">· {PLAN_STATUS_LABEL[shown(item)]}</span></span>
+                <span className="spb-text">{item.text}{' '}<span className="pp-tag" style={hueStyle(statusHue(shown(item)))}>{PLAN_STATUS_LABEL[shown(item)]}</span></span>
               </label>
               <div className="spb-acts">{quick(item, 'done', 'Сделано')}{quick(item, 'postponed', 'Отложить')}</div>
             </div>

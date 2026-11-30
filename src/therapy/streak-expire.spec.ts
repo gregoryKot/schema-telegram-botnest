@@ -6,6 +6,8 @@ import { closeExpiredStreaks, isOpenTask } from './streak-expire';
 const NOW = new Date('2026-11-05T09:00:00Z');
 const task = (over: Record<string, unknown> = {}) => ({
   id: 1,
+  userId: 5n,
+  type: 'tracker_streak',
   done: null as boolean | null,
   completedAt: null as Date | null,
   targetDays: 3 as number | null,
@@ -21,7 +23,13 @@ function makePrisma(rows: Array<ReturnType<typeof task>>) {
       return Promise.resolve({ count: hits.length });
     },
   );
-  return { prisma: { userTask: { updateMany } } as never, updateMany };
+  const dates = { value: [] as Array<{ date: string }> };
+  const groupBy = jest.fn(() => Promise.resolve(dates.value));
+  return {
+    prisma: { userTask: { updateMany }, rating: { groupBy } } as never,
+    updateMany,
+    dates,
+  };
 }
 
 describe('closeExpiredStreaks', () => {
@@ -39,6 +47,27 @@ describe('closeExpiredStreaks', () => {
     expect(updateMany).toHaveBeenCalledWith({
       where: { id: 1, done: null },
       data: { done: false, completedAt: NOW },
+    });
+  });
+
+  it('срок вышел, но прогресс полный (фон упал) — «выполнено», не «не вышло»', async () => {
+    const db = [task()];
+    const { prisma, updateMany, dates } = makePrisma(db);
+    dates.value = [
+      { date: '2026-11-01' },
+      { date: '2026-11-02' },
+      { date: '2026-11-03' },
+    ];
+    const [out] = await closeExpiredStreaks(
+      prisma,
+      [task()],
+      'Europe/Moscow',
+      NOW,
+    );
+    expect(out).toMatchObject({ done: true, completedAt: NOW });
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { id: 1, done: null },
+      data: { done: true, completedAt: NOW },
     });
   });
 
