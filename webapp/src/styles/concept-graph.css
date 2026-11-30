@@ -7,6 +7,7 @@
 .pp-paper.tcp-digest { --h: 70; margin-bottom: 20px; padding: 18px 22px 20px; }
 .ds-label.tcp-dg-title { margin: 0 0 12px; color: var(--text-sub); }
 .tcp-dg-list { margin: 0; display: grid; gap: 10px; }
+.tcp-dg-row + .tcp-dg-row { border-top: 1px solid var(--panel-line); padding-top: 10px; }
 .tcp-dg-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 16px; }
 .ds-label.tcp-dg-term { flex: 0 0 172px; display: flex; align-items: center; gap: 10px; min-height: 30px; color: var(--text-sub); }
 .tcp-dg-value { flex: 1 1 260px; min-width: 0; margin: 0; padding-top: 3px; font-size: 15px; line-height: 1.5; }
@@ -14,8 +15,13 @@
 /* ── Живая бумага схемы случая (shared/conceptGraph, классы cg-*) ── */
 .cg-sign { display: inline-flex; flex: none; }
 .cg-sign--square .pp-art--square { width: 60px; height: auto; }
+/* Строка «Коротко»: сущности текстом через «·», слева знак; длинный перечень переносится. */
+.cg-line { display: block; min-width: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.cg-item { margin-right: 10px; }
+.cg-item > .cg-sign { vertical-align: middle; margin-right: 6px; }
+.cg-line > .cg-mark, .cg-line > .cg-caption { vertical-align: middle; margin-right: 8px; }
+.cg-sep { color: var(--text-faint); white-space: pre; }
 /* Чип «только показать»: белая поверхность с тонкой кромкой, слева знак сущности. */
-.cg-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cg-tag {
   display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 28px; padding: 3px 10px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface);

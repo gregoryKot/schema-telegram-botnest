@@ -1,0 +1,39 @@
+import { describe, it, expect } from 'vitest';
+import { digestLineParts } from './digestLine';
+import type { DigestItem } from './conceptDigestModel';
+
+describe('digestLineParts', () => {
+  it('пустой список — пустая строка', () => {
+    expect(digestLineParts([])).toEqual([]);
+  });
+
+  it('«·» между сущностями, знак у первой серии одного знака, после последней «·» нет', () => {
+    const items: DigestItem[] = [
+      { text: 'Покинутость', sign: 'sticks' },
+      { text: 'Недоверие', sign: 'sticks' },
+      { text: 'Неуспешность', sign: 'leaf' },
+    ];
+    expect(digestLineParts(items)).toEqual([
+      { kind: 'item', text: 'Покинутость', sign: 'sticks', sep: true },
+      { kind: 'item', text: 'Недоверие', sign: undefined, sep: true },
+      { kind: 'item', text: 'Неуспешность', sign: 'leaf', sep: false },
+    ]);
+  });
+
+  it('подпись и стрелка рвут серию и не получают «·»', () => {
+    const items: DigestItem[] = [
+      { text: 'Режим А', sign: 'leaf' },
+      { text: '→', plain: 'arrow' },
+      { text: 'Режим Б', sign: 'leaf' },
+      { text: '✗ блокированы:', plain: 'caption' },
+      { text: 'Привязанность', sign: 'leaf' },
+    ];
+    expect(digestLineParts(items)).toEqual([
+      { kind: 'item', text: 'Режим А', sign: 'leaf', sep: false },
+      { kind: 'arrow' },
+      { kind: 'item', text: 'Режим Б', sign: 'leaf', sep: false },
+      { kind: 'caption', text: '✗ блокированы:' },
+      { kind: 'item', text: 'Привязанность', sign: 'leaf', sep: false },
+    ]);
+  });
+});

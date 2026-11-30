@@ -77,7 +77,7 @@ const isBefore = (a: Element, b: Element) =>
 // Строка сводки словами: плашки (2026-11) — через пробел, текст — как есть.
 const value = (label: string) => {
   const dd = within(digest()).getByText(label).nextElementSibling!;
-  const chips = Array.from(dd.querySelectorAll('.cg-tag, .cg-caption, .cg-chips > .cg-mark'));
+  const chips = Array.from(dd.querySelectorAll('.cg-item, .cg-caption, .cg-line > .cg-mark'));
   // значок-путь (✗, ✓, →) читается своим видом (data-mark): в тексте глифа нет
   const mark = (c: Element) => (c.matches('.cg-mark') ? c : c.querySelector('.cg-mark'))?.getAttribute('data-mark');
   return chips.length ? chips.map((c) => [mark(c), c.textContent].filter(Boolean).join(' ')).join(' ') : dd.textContent;
@@ -102,8 +102,8 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
     expect(screen.getByRole('button', { name: 'Схема' }).getAttribute('aria-pressed')).toBe('true');
     expect(value('Схемы')).toBe('Неуспешность');
     expect(value('Режимы')).toBe('Судья (Карающий Критик) arrow Здоровый Взрослый');
-    // схема — белый чип со знаком домена, не радуга заливок и не текст через « · »
-    expect(within(digest()).getByText('Неуспешность').className).toBe('cg-tag');
+    // схема — текстом со знаком домена, без белого чипа
+    expect(within(digest()).getByText('Неуспешность').className).toBe('cg-item');
     expect(within(digest()).getByText('Неуспешность').querySelector('.pp-art')).toBeTruthy();
     // у метки строки — знак раздела
     expect(within(digest()).getByText('Схемы').querySelector('.pp-art--row')).toBeTruthy();

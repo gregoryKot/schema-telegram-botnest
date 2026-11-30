@@ -100,9 +100,9 @@ describe('ConceptDigest', () => {
       expect(d.className).toBe('dg-value');
       expect(d.getAttribute('style')).toBeNull();
     }
-    // плашки сущностей — белые чипы без цвета в инлайне (не радуга), «→» — значок-путь, не глиф
+    // сущности — текст через «·» без цвета в инлайне (не радуга), «→» — значок-путь, не глиф
     const chip = within(schemas).getByText('Неуспешность');
-    expect(chip.className).toBe('cg-tag');
+    expect(chip.className).toBe('cg-item');
     expect(chip.getAttribute('style')).toBeNull();
     expect(
       within(modes).getByText('Карающий Критик').getAttribute('style'),
@@ -155,7 +155,9 @@ describe('ConceptDigest', () => {
     ).toBeTruthy();
     const needs = screen.getAllByRole('definition')[1];
     // слова подписи остаются, глифов ✗ и ✓ в тексте нет — они нарисованы путём
-    expect(needs.textContent).toBe('блокированы:Автономияесть опора:Самоконтроль');
+    expect(needs.textContent).toBe(
+      'блокированы:Автономияесть опора:Самоконтроль',
+    );
     expect(needs.querySelector('svg[data-mark="block"]')).toBeTruthy();
     expect(needs.querySelector('svg[data-mark="meet"]')).toBeTruthy();
   });
