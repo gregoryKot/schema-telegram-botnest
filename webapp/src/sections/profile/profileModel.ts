@@ -106,11 +106,11 @@ export function avatarInitial(name: string | null | undefined): string {
   return c.toUpperCase();
 }
 
-export type TrendKind = 'up' | 'down' | 'flat';
-export function trendKind(trend: string): TrendKind {
-  return trend === '↑' ? 'up' : trend === '↓' ? 'down' : 'flat';
+export type TrendKind = 'up' | 'down' | 'flat' | 'none';
+export function trendKind(trend: string | null): TrendKind {
+  return trend === '↑' ? 'up' : trend === '↓' ? 'down' : trend === '→' ? 'flat' : 'none';
 }
-export const TREND_SYMBOL: Record<TrendKind, string> = { up: '↑', down: '↓', flat: '≈' };
+export const TREND_SYMBOL: Record<TrendKind, string> = { up: '↑', down: '↓', flat: '≈', none: '' };
 
 /** Заполнение полосы паттерна: среднее по шкале 0–10 → 0–100%. */
 export function patternBarPercent(avg: number | null): number {
