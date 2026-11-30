@@ -7,7 +7,7 @@ export const REISS_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   group_aggressor_limits: 'edge_line',
   group_witnessed_confrontation: 'recent_scene',
   therapist_schemas_in_group: 'mode_page',
-  naming_modes_with_client: 'diary_columns',
+  naming_modes_with_client: 'paper_masks',
   sanction_as_repair: 'unsaid_chairs',
   lying_in_therapy: 'socratic',
 };

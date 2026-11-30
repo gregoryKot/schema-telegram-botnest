@@ -153,6 +153,7 @@ const NOTE_IDS = [
   'group_aggressor_limits',
   'group_witnessed_confrontation',
   'therapist_schemas_in_group',
+  'four_intervention_levels',
   'naming_modes_with_client',
   'sanction_as_repair',
   'lying_in_therapy',
