@@ -251,3 +251,13 @@ describe('reassignSubscriptions — подписка с сайта (userId, бе
     expect(tx.rows[0].userId).toBe(SRC);
   });
 });
+
+describe('reassignSubscriptions — telegramId и userId разные', () => {
+  it('подписка с telegramId=SRC и userId=другой: оба указателя на целевой', async () => {
+    const tx = makeTx([{ telegramId: SRC, userId: 999n, status: 'active' }]);
+    await reassignSubscriptions(tx as never, SRC, TGT);
+    expect(tx.rows).toEqual([
+      { telegramId: TGT, userId: TGT, status: 'active' },
+    ]);
+  });
+});
