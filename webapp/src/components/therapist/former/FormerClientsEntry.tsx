@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../../../api';
-import { CABINET_FORMER_CLIENTS_OPEN_EVENT } from '../../../../../shared/src/share/analytics';
 import { useFormerClients } from './useFormerClients';
 import { FormerClientsSheet } from './FormerClientsSheet';
 import '../../../styles/former-clients.css';
@@ -13,7 +12,7 @@ export function FormerClientsEntry() {
   useEffect(() => {
     if (!open || sent.current) return;
     sent.current = true;
-    api.trackEvent(CABINET_FORMER_CLIENTS_OPEN_EVENT);
+    api.trackEvent('cabinet_former_clients_open');
   }, [open]);
   if (list.state === 'loading' || (list.state === 'ready' && list.clients.length === 0)) return null;
   return (
