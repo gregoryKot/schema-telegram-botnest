@@ -1,7 +1,7 @@
 import type { ModeGuide, Tr } from '../types';
 import { detachedRoediger as rd } from './detachedProtectorRoediger';
 import * as cambB from './detachedProtectorCambridgeB';
-import { detachedMoreTechniques } from './detachedProtectorRoedigerChairs';
+import { detachedMoreWithReiss } from './detachedProtectorReissGroup';
 import { detachedProtectorMoreAll } from './moreStevens';
 import * as bt from './betweenStevens';
 import { detachedKahyaMore } from './detachedProtectorKahya';
@@ -27,7 +27,7 @@ export const buildDetachedProtectorGuide = (tr: Tr): ModeGuide => ({
     'body_grounding',
     'pros_cons',
   ],
-  moreTechniques: detachedMoreTechniques,
+  moreTechniques: detachedMoreWithReiss,
   betweenSessions: bt.detachedProtectorBetweenAll,
   stuck:
     'На тренингах говорят: сессия в Отстранённом Защитнике потеряна. Режим клиента сговаривается с Отстранённым Защитником терапевта, и встречи становятся беседой о проблемах [Кембридж, гл. 11]. При ПРЛ две ловушки: принять режим за Здорового Взрослого и втянуться в решение проблем, когда клиент ждёт заботы о спрятанных Покинутом и Сердитом Ребёнке [Янг, гл. 9]. Обходить режим нужно неотступно, а терапевт нередко отступает слишком рано [Кембридж, табл. 3.3]. Защитник бывает и пассивным: клиент устал, его клонит в сон. Сначала проверяют, нет ли настоящей усталости; если нет, это режим, и пропускать его опасно: за ним уход из терапии, диссоциация, вещества, самоповреждение, суицид [Арнтц ПРЛ, гл. 2]. На стульях упрямство режима не повод злиться: даже когда нужна твёрдость, раздражение терапевта будит Карающего Критика. Тогда сначала занимаются Критиком, и ему ставят третий стул рядом со стулом Защитника и стулом ребёнка [Арнтц ПРЛ, гл. 5]. Терпение окупается: если работа идёт ровно, примерно через год Защитник заметно слабеет, а когда он всё же появляется, его легче отодвинуть [Арнтц ПРЛ, гл. 9].',

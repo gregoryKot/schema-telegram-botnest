@@ -3,13 +3,13 @@ import type { TherapistNote } from '../apiTypes';
 import type { UserId } from '../userId';
 import { sameId } from '../utils/sameId';
 import { todayStr } from '../utils/format';
+import { clearNoteDraft, useNoteDraftState } from './noteDraft';
 import { useNotesPage } from './useNotesPage';
 import { normalizeSessionWork } from './sessionWork/normalize';
 import type { SessionWorkItem } from './sessionWork/types';
 
-// «Новая заметка» по сессии у терапевта — одна механика на оба фронта (правило №3). Черновик сбрасывается
-// сменой клиента (resetNotes); ответ, пришедший после перехода, в карточку другого клиента не попадает.
-// Дата пустая — сегодня. «Что делали» (#1330) уходит в каноническом виде; «Из плана» (#1522) — id пунктов.
+// «Новая заметка» по сессии у терапевта — одна механика на оба фронта (правило №3). Черновик (noteDraft.ts)
+// подменяется сменой клиента; ответ после перехода в карточку другого клиента не попадает. Дата пустая — сегодня.
 
 export interface NoteSenders {
   create: (
@@ -29,10 +29,7 @@ export function useNoteComposer(
   send: NoteSenders,
 ) {
   const np = useNotesPage();
-  const [newNoteText, setNewNoteText] = useState('');
-  const [newNoteDate, setNewNoteDate] = useState('');
-  const [newNoteWork, setNewNoteWork] = useState<SessionWorkItem[]>([]);
-  const [newNotePlanIds, setNewNotePlanIds] = useState<number[]>([]);
+  const d = useNoteDraftState(openClientIdRef);
   const [noteSaving, setNoteSaving] = useState(false);
   const [noteError, setNoteError] = useState('');
   const isOpen = (id: UserId | null): id is UserId =>
@@ -41,34 +38,32 @@ export function useNoteComposer(
   function resetNotes() {
     np.resetNotesPage();
     setNoteError('');
-    setNewNoteText('');
-    setNewNoteDate('');
-    setNewNoteWork([]);
-    setNewNotePlanIds([]);
+    d.load();
     setNoteSaving(false);
   }
 
   async function addNote() {
     const clientId = openClientIdRef.current;
-    const work = normalizeSessionWork(newNoteWork);
-    if (clientId == null || (!newNoteText.trim() && work.length === 0 && newNotePlanIds.length === 0)) return;
+    const work = normalizeSessionWork(d.work);
+    if (
+      clientId == null ||
+      (!d.text.trim() && work.length === 0 && d.planIds.length === 0)
+    )
+      return;
     setNoteSaving(true);
     setNoteError('');
     try {
       const note = await send.create(
         clientId,
-        newNoteDate || todayStr(),
-        newNoteText.trim(),
+        d.date || todayStr(),
+        d.text.trim(),
         work,
-        newNotePlanIds,
+        d.planIds,
       );
       if (work.length > 0) send.onWorkSaved?.(work);
-      if (!isOpen(clientId)) return;
+      if (!isOpen(clientId)) return clearNoteDraft(clientId); // сохранено, пока открыт другой
       np.onNoteSaved(note);
-      setNewNoteText('');
-      setNewNoteDate('');
-      setNewNoteWork([]);
-      setNewNotePlanIds([]);
+      d.clear();
     } catch {
       if (isOpen(clientId)) setNoteError('Не удалось сохранить заметку');
     } finally {
@@ -94,14 +89,14 @@ export function useNoteComposer(
     setNotesPage: np.setNotesPage,
     resetNotesPage: np.resetNotesPage,
     resetNotes,
-    newNoteText,
-    setNewNoteText,
-    newNoteDate,
-    setNewNoteDate,
-    newNoteWork,
-    setNewNoteWork,
-    newNotePlanIds,
-    setNewNotePlanIds,
+    newNoteText: d.text,
+    setNewNoteText: d.setText,
+    newNoteDate: d.date,
+    setNewNoteDate: d.setDate,
+    newNoteWork: d.work,
+    setNewNoteWork: d.setWork,
+    newNotePlanIds: d.planIds,
+    setNewNotePlanIds: d.setPlanIds,
     noteSaving,
     noteError,
     setNoteError,

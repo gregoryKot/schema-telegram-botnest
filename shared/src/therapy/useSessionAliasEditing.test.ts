@@ -228,4 +228,47 @@ describe('useSessionAliasEditing — даты сессий', () => {
     expect(result.current.edit.localNextSession).toBe('');
     expect(result.current.edit.localStartDate).toBe('');
   });
+
+  it('параллельные сохранения идут по очереди и не затирают друг друга', async () => {
+    const { result, renameClient, updateSessionInfo } = setup();
+    const order: string[] = [];
+    let release!: () => void;
+    renameClient.mockImplementationOnce(
+      () =>
+        new Promise<void>((r) => {
+          release = () => {
+            order.push('rename');
+            r();
+          };
+        }),
+    );
+    updateSessionInfo.mockImplementationOnce(async () => {
+      order.push('info');
+    });
+    act(() => result.current.edit.setAliasInput('Маша'));
+    let a!: Promise<void>;
+    let b!: Promise<boolean>;
+    act(() => {
+      a = result.current.edit.saveAlias();
+      b = result.current.edit.saveSessionInfo({ nextSession: '2026-12-01' });
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(updateSessionInfo).not.toHaveBeenCalled();
+    await act(async () => {
+      release();
+      await a;
+      await b;
+    });
+    expect(order).toEqual(['rename', 'info']);
+    expect(result.current.selectedClient).toMatchObject({
+      clientAlias: 'Маша',
+      nextSession: '2026-12-01',
+    });
+    expect(result.current.clients[0]).toMatchObject({
+      clientAlias: 'Маша',
+      nextSession: '2026-12-01',
+    });
+  });
 });

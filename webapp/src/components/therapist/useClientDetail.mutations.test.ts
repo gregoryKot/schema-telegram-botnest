@@ -229,9 +229,9 @@ describe('saveAlias', () => {
     expect(mockApi.renameClient).toHaveBeenCalledWith(7, '  Новое имя  ');
     expect(result.current.selectedClient?.clientAlias).toBe('Новое имя');
     expect(result.current.renamingAlias).toBe(false);
-    // updater подменяет элемент списка с совпавшим telegramId на актуальный selectedClient целиком.
+    // updater меняет у элемента списка с совпавшим telegramId только сохранённое поле.
     const updater = setClients.mock.calls.at(-1)![0];
-    expect(updater([{ telegramId: 7, clientAlias: null }])).toEqual([result.current.selectedClient]);
+    expect(updater([{ telegramId: 7, clientAlias: null }])).toEqual([{ telegramId: 7, clientAlias: 'Новое имя' }]);
   });
   it('пустой ввод после trim сохраняется как null', async () => {
     mockApi.renameClient.mockResolvedValue(undefined);
@@ -260,7 +260,7 @@ describe('saveSessionInfo', () => {
     expect(mockApi.updateSessionInfo).toHaveBeenCalledWith(3, { nextSession: '2026-08-01' });
     expect(result.current.selectedClient?.nextSession).toBe('2026-08-01');
     const updater = setClients.mock.calls.at(-1)![0];
-    expect(updater([{ telegramId: 3, nextSession: null }])).toEqual([result.current.selectedClient]);
+    expect(updater([{ telegramId: 3, nextSession: null }])).toEqual([{ telegramId: 3, nextSession: '2026-08-01' }]);
   });
   // РЕГРЕССИЯ (check-silent-catch): catch раньше был `{ /* ignore */ }`, и
   // обе кнопки в ClientOverviewSidebar делали `await saveSessionInfo(...);
