@@ -45,10 +45,7 @@ export function computeScores(answers: number[]): Record<string, SchemaScore> {
     const nQuestions = schema.questions.length;
     const pct5plus =
       vals.length > 0 ? Math.round((n5plus / nQuestions) * 100) : 0;
-    const avg =
-      vals.length > 0
-        ? Math.round((sum / vals.length) * 10) / 10
-        : 0;
+    const avg = vals.length > 0 ? Math.round((sum / vals.length) * 10) / 10 : 0;
     result[schema.name] = { sum, max, pct, pct5plus, avg, n5plus, nQuestions };
   }
   return result;

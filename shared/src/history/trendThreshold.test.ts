@@ -1,8 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  TREND_MIN_RATINGS,
-  TREND_STEP,
-} from './trendThreshold';
+import { TREND_MIN_RATINGS, TREND_STEP } from './trendThreshold';
 import {
   TREND_MIN_RATINGS as BACK_MIN,
   TREND_STEP as BACK_STEP,

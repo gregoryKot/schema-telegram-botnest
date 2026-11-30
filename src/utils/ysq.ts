@@ -60,10 +60,7 @@ export function computeYsqScores(answers: number[]): YsqSchemaScore[] {
           )
         : 0;
     const sum = vals.reduce((a, b) => a + b, 0);
-    const avg =
-      vals.length > 0
-        ? Math.round((sum / vals.length) * 10) / 10
-        : 0;
+    const avg = vals.length > 0 ? Math.round((sum / vals.length) * 10) / 10 : 0;
     return {
       id: schema.id,
       pct5plus,
