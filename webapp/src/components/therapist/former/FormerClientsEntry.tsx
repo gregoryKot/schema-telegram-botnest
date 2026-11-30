@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { api } from '../../../api';
 import { useFormerClients } from './useFormerClients';
-import { FormerClientsSheet } from './FormerClientsSheet';
+const FormerClientsSheet = lazy(() =>
+  import('./FormerClientsSheet').then((m) => ({ default: m.FormerClientsSheet })),
+);
 import '../../../styles/former-clients.css';
 
 // Вход в список клиентов: строка «Бывшие клиенты» — только если они есть; пока грузится — нет строки (без мигания), сбой — строка с повтором внутри.
@@ -20,7 +22,11 @@ export function FormerClientsEntry() {
       <button type="button" className="fc-entry" onClick={() => setOpen(true)}>
         Бывшие клиенты{list.state === 'ready' && <span className="fc-entry-n">{list.clients.length}</span>}
       </button>
-      {open && <FormerClientsSheet list={list} onRetry={retry} onClose={() => setOpen(false)} />}
+      {open && (
+        <Suspense fallback={null}>
+          <FormerClientsSheet list={list} onRetry={retry} onClose={() => setOpen(false)} />
+        </Suspense>
+      )}
     </>
   );
 }
