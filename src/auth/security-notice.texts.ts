@@ -3,9 +3,10 @@
 // Один текст на оба канала — письмо (security-notice.service.ts) и сообщение
 // бота (renderTemplate, `security_notice`): две копии фразы разъезжаются (№4).
 import { t, type AddressForm } from '../notification/address-form';
+import { totpEnabledText, totpLockedText } from './security-notice.totp';
 
 export type SecurityNoticeKind =
-  'provider_linked' | 'provider_unlinked' | 'totp_locked';
+  'provider_linked' | 'provider_unlinked' | 'totp_locked' | 'totp_enabled';
 
 export interface SecurityNotice {
   kind: SecurityNoticeKind;
@@ -78,14 +79,8 @@ export function securityNoticeText(
       ),
     };
   }
-  return {
-    subject: 'Кто-то подбирает код двухфакторной защиты',
-    body: t(
-      form,
-      'К твоему аккаунту во «Всё по схеме» за сутки ввели 10 неверных кодов двухфакторной защиты. Коды из приложения-аутентификатора теперь не принимаются до суток, резервные коды работают.\n\nЕсли это не ты — у кого-то есть доступ к твоему первому способу входа. Смени пароль от почты или аккаунта, через который входишь, и проверь способы входа в «Аккаунте».',
-      'К вашему аккаунту во «Всё по схеме» за сутки ввели 10 неверных кодов двухфакторной защиты. Коды из приложения-аутентификатора теперь не принимаются до суток, резервные коды работают.\n\nЕсли это не вы — у кого-то есть доступ к вашему первому способу входа. Смените пароль от почты или аккаунта, через который входите, и проверьте способы входа в «Аккаунте».',
-    ),
-  };
+  if (notice.kind === 'totp_enabled') return totpEnabledText(form);
+  return totpLockedText(form);
 }
 
 /** Сообщение бота из очереди уведомлений (payload строки — SecurityNotice). */
@@ -97,7 +92,8 @@ export function renderSecurityNotice(
   if (
     kind !== 'provider_linked' &&
     kind !== 'provider_unlinked' &&
-    kind !== 'totp_locked'
+    kind !== 'totp_locked' &&
+    kind !== 'totp_enabled'
   )
     return null;
   const provider =
