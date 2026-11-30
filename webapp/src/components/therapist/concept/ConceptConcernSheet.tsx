@@ -4,10 +4,11 @@ import type { Guide } from '../../../../../shared/src/therapy/conceptGraph/guide
 import type { TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
 import type { ConceptGuideActions } from '../../../../../shared/src/therapy/conceptGraph/conceptGuide';
 import { ConcernGuideSheet } from '../guide/ConcernGuideSheet';
+import type { PlanFn } from '../guide/guidePlanAction';
 
 /** Лист статьи «Запросы» во вкладке «Концептуализация»: переходы к режиму, схеме и технике идут через листы useConceptGuide. */
-export function ConceptConcernSheet({ texts, id, guide, onClose }: {
-  texts: Guide; id: string; onClose: () => void;
+export function ConceptConcernSheet({ texts, id, guide, onPlan, onClose }: {
+  onPlan?: PlanFn; texts: Guide; id: string; onClose: () => void;
   guide: Pick<ConceptGuideActions, 'onOpenMode' | 'onOpenSchema'> & { onOpenTechnique: (id: TechniqueId) => void };
 }) {
   const tr = useTr();
@@ -16,7 +17,7 @@ export function ConceptConcernSheet({ texts, id, guide, onClose }: {
   if (!concern) return null;
   return (
     <ConcernGuideSheet
-      concern={concern} techniques={techniques} onClose={onClose}
+      concern={concern} techniques={techniques} onClose={onClose} onPlan={onPlan}
       onOpenMode={guide.onOpenMode} onOpenSchema={guide.onOpenSchema} onOpenTechnique={guide.onOpenTechnique}
     />
   );
