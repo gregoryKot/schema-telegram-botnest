@@ -2,10 +2,9 @@ import type { CSSProperties } from 'react';
 import { Skeleton } from '../Skeleton';
 import '../../styles/shell-skeletons.css';
 
-const paper = (hue: number) => ({ '--h': hue } as CSSProperties);
 /** Бумага листа сессий — литерал, а не импорт cabinetLook: силуэт живёт в главном чанке, и cabinetLook
  *  (entityLook, справочник схем) утащил бы туда лишнее. Сверка с cabinetLook — TodaySkeletonBody.test.tsx. */
-const SKELETON_SESSIONS_HUE = 240;
+const SESSIONS_STYLE = { '--h': 240 } as CSSProperties;
 
 /** Силуэт «Сегодня» терапевта: счётчики, лист «Сессий», «Требуют внимания» (с 1024 справа), «Активность» на всю ширину.
  *  Одно на загрузку раздела (Suspense оболочки) и на загрузку клиентов самим экраном — под шапкой. */
@@ -27,7 +26,7 @@ export function TodaySkeletonBody({ label }: { label?: string }) {
         ))}
       </div>
       <div className="sks-grid">
-        <div className="pp-paper sks-col sks-sessions" style={paper(SKELETON_SESSIONS_HUE)}>
+        <div className="pp-paper sks-col sks-sessions" style={SESSIONS_STYLE}>
           <Skeleton width="36%" height={12} />
           {[0, 1].map((i) => <div key={i} className="sks-session"><Skeleton width={52} height={22} /><Skeleton width={`${58 - i * 14}%`} height={14} /></div>)}
           <Skeleton width={220} height={48} radius={12} />

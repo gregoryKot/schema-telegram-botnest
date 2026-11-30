@@ -7,18 +7,17 @@ import { sessionTime, type TodayCounts } from './therapistTodayModel';
 export interface CountItem {
   key: 'sessions' | 'active' | 'attention';
   num: number;
-  /** Подпись целиком; на телефоне её заменяет `short`, а `tail` («сегодня») прячется. */
+  /** Подпись целиком; на телефоне её заменяет `short`, а у не-`warn` «сегодня» прячется. */
   text: string;
   short?: string;
-  tail?: string;
   warn?: boolean;
 }
 
 /** Нулевые «сессии» и «внимание» не выводятся; «из N активны» — только когда есть клиенты в приложении. */
 export function countItems(c: TodayCounts): CountItem[] {
   const items: CountItem[] = [];
-  if (c.sessions > 0) items.push({ key: 'sessions', num: c.sessions, text: pluralRu(c.sessions, 'сессия', 'сессии', 'сессий'), tail: ' сегодня' });
-  if (c.total > 0) items.push({ key: 'active', num: c.active, text: `из ${c.total} активны`, tail: ' сегодня' });
+  if (c.sessions > 0) items.push({ key: 'sessions', num: c.sessions, text: pluralRu(c.sessions, 'сессия', 'сессии', 'сессий') });
+  if (c.total > 0) items.push({ key: 'active', num: c.active, text: `из ${c.total} активны` });
   if (c.attention > 0) {
     items.push({ key: 'attention', num: c.attention, text: `${pluralRu(c.attention, 'требует', 'требуют', 'требуют')} внимания`, short: 'внимание', warn: true });
   }
@@ -29,5 +28,5 @@ export function countItems(c: TodayCounts): CountItem[] {
  *  `sorted` — sessionsTodaySorted; HH:MM «сейчас» берётся в зоне терапевта, как и время сессий. */
 export function focusSession(sorted: TherapyClientSummary[], now: Date): TherapyClientSummary | null {
   const nowTime = momentTime(now.toISOString());
-  return sorted.find(c => (sessionTime(c) || '99:99') >= nowTime) ?? sorted[sorted.length - 1] ?? null;
+  return sorted.find(c => (sessionTime(c) || '99:99') >= nowTime) ?? sorted.at(-1) ?? null;
 }

@@ -9,7 +9,7 @@ export function TherapistTodayCounters({ counts }: { counts: TodayCounts }) {
     <div className="tt-counts">
       {items.map(it => (
         <span key={it.key} className={it.warn ? 'tt-count-warn' : undefined}>
-          <b>{it.num}</b> {it.short ? <><span className="tt-long">{it.text}</span><span className="tt-short">{it.short}</span></> : it.text}{it.tail && <span className="tt-long">{it.tail}</span>}
+          <b>{it.num}</b> {it.short ? <><span className="tt-long">{it.text}</span><span className="tt-short">{it.short}</span></> : it.text}{!it.warn && <span className="tt-long"> сегодня</span>}
         </span>
       ))}
     </div>
