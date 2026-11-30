@@ -9,20 +9,18 @@ import { PrismaService } from '../prisma/prisma.service';
 // контакт и текст запроса лежали бы в БД вечно. Через 12 месяцев после даты
 // сессии крон их затирает; сама запись остаётся.
 //
-// Затираются РОВНО три поля: clientName, clientContact, message. Остальное —
+// Затираются РОВНО пять полей: clientName, clientContact, message, userId,
+// clientTelegramId (после сессии их не читает никто, О4). Остальное —
 // дата, тип, статус, согласие с офертой (acceptedOfferAt), cancelToken,
 // calDavUid, source, clientChannel, clientTimeZone, meetingUrl — остаётся:
 // это факт записи, а не данные человека. Список не расширять без решения
 // владельца: каждое новое поле — потеря учётной информации, которую не вернуть.
 //
-// Пустая строка вместо шифртекста: decrypt('') отдаёт '' сразу, без попытки
-// расшифровки и без алерта (src/utils/crypto.ts), так что plaintext '' в
-// шифрованной колонке безопасен. Доказано на живой базе:
-// test/booking-pii-retention.e2e-spec.ts.
+// Пустая строка вместо шифртекста: decrypt('') отдаёт '' без алерта
+// (src/utils/crypto.ts). Доказано: test/booking-pii-retention.e2e-spec.ts.
 //
-// Без leader-election (scripts/cron-leader-baseline.json — `exempt`):
-// updateMany идемпотентен, второй инстанс на том же тике обновит 0 строк
-// (первый уже проставил anonymizedAt), наружу ничего не уходит.
+// Без leader-election (cron-leader-baseline.json — `exempt`): updateMany
+// идемпотентен, второй инстанс обновит 0 строк, наружу ничего не уходит.
 export const BOOKING_PII_RETENTION_MONTHS = 12;
 
 function shiftMonthsUtc(date: Date, months: number): Date {
@@ -61,6 +59,8 @@ export class BookingRetentionService {
           clientName: '',
           clientContact: '',
           message: null,
+          userId: null,
+          clientTelegramId: null,
           anonymizedAt: now,
         },
       });
