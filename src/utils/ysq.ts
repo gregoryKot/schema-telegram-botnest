@@ -35,7 +35,7 @@ export const YSQ_AVG_ACTIVE_THRESHOLD = 4;
 export interface YsqSchemaScore {
   id: string;
   pct5plus: number; // % of questions rated ≥5
-  avg: number; // средний балл 1–6 (0 если нет ответов)
+  avg: number; // средний балл 1–6 по отвеченным (0 — пропуск, не в счёт; 0 если нет ответов)
   /**
    * Схема выражена по критерию выше. Единственное место формулы: фронты
    * (таблица YSQ терапевта, сверка в концептуализации) берут флаг, а не
@@ -60,10 +60,7 @@ export function computeYsqScores(answers: number[]): YsqSchemaScore[] {
           )
         : 0;
     const sum = vals.reduce((a, b) => a + b, 0);
-    const avg =
-      vals.length > 0
-        ? Math.round((sum / schema.questions.length) * 10) / 10
-        : 0;
+    const avg = vals.length > 0 ? Math.round((sum / vals.length) * 10) / 10 : 0;
     return {
       id: schema.id,
       pct5plus,

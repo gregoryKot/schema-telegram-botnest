@@ -172,6 +172,7 @@
 .cpf-prog-val.is-up { color: var(--ok); }
 .cpf-prog-val.is-down { color: var(--err); }
 .cpf-prog-val.is-flat { color: var(--text-faint); }
+.cpf-prog-val.is-none { color: var(--text-faint); }
 .cpf-prog-track { height: 6px; border-radius: var(--r-4); background: var(--paper-sunk); overflow: hidden; }
 .cpf-prog-fill { height: 100%; border-radius: var(--r-4); background: var(--nd); }
 .cpf-help { display: inline-flex; align-items: center; justify-content: center; background: none; border: none; padding: 0; cursor: pointer; margin: -13px; }
