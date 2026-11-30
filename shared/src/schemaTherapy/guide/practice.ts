@@ -9,13 +9,13 @@ import { buildPracticeEndingWithLuz as buildPracticeEndingAll } from './practice
 import { buildPracticeOnline } from './practiceOnline';
 import { buildPracticeSituations } from './practiceSituations';
 import { buildPracticeTherapist } from './practiceTherapist';
-import { buildPracticeStuck } from './practiceStuck';
+import { buildPracticeStuckWithPolarities as buildPracticeStuck } from './practiceStuckKelloggPolarities';
 import { buildPracticeYoungSessionWithLuz as buildPracticeYoungSession } from './luzSourcesWrap';
 import { buildPracticeYoungStart } from './practiceYoungStart';
 import { buildPracticeTherapistHeath } from './practiceModeReset';
 import { buildPracticeRoedigerAll } from './practiceRoedigerAll';
 import { buildPracticeModeStates } from './practiceModeStates';
-import { buildPracticeMethodFarrellShaw } from './practiceMethodFarrellShaw';
+import { buildPracticeMethodFarrellShaw } from './practiceCriticApproaches';
 import { buildPracticeMindfulness } from './practiceMindfulness';
 import { buildPracticeMbstWithAdhd as buildPracticeMbst } from './practiceNeuroAdhd';
 import { buildPracticeMbstGroup } from './practiceMbstGroup';
