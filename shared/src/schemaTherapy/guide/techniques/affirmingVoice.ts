@@ -1,4 +1,5 @@
 import type { TechniqueGuideBuilder } from '../types';
+import { buildCriticArgumentComplexityTechniques } from './criticArgumentComplexity';
 
 /** Техника: affirming_voice — утверждающий голос против устойчивого «со мной что-то не так» [Келлогг, гл. 6, Чедвик]. */
 export const buildAffirmingVoiceTechniques: TechniqueGuideBuilder = (tr) => [
@@ -30,4 +31,5 @@ export const buildAffirmingVoiceTechniques: TechniqueGuideBuilder = (tr) => [
       'При психозе и тяжёлых состояниях голос собирает терапевт со структурой и осторожностью: стулья не должны превращаться в спор с голосами. Суицидальный риск — сначала безопасность, потом любая работа со стульями [Келлогг, гл. 6].',
     sources: '[Келлогг, гл. 6]',
   },
+  ...buildCriticArgumentComplexityTechniques(tr),
 ];

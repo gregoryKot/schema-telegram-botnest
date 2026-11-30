@@ -4,7 +4,7 @@ import * as cambB from './criticCambridgeB';
 import { buildPunitiveCriticGuide, PHRASE_CHECK } from './punitiveCritic';
 import { demandingCriticFarrell } from './couplesModes';
 import { demandingCriticFarrellShaw } from './criticRoediger';
-import * as stv from './criticKellogg';
+import * as stv from './criticKelloggOrigin';
 // Критикующие режимы. Главное правило справочника: чем больше в режиме
 // наказания, тем решительнее с ним борются. Карающего Критика ограничивают и
 // вытесняют, с Требовательным и Внушающим Вину договариваются [Арнтц, гл. 8].

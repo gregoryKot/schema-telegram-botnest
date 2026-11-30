@@ -61,6 +61,7 @@ import { buildEmotionalResonanceSphereTechniques } from './emotionalResonanceSph
 import { buildStevensReissTechniques } from './stevensReissChain';
 import { buildGriefChairworkTechniques } from './griefChairwork';
 import { buildAssertivenessRehearsalTechniques } from './assertivenessRehearsal';
+import { buildIllnessChairworkTechniques } from './illnessChairwork';
 export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildImageryRescriptingTechniques,
   buildImageryTechniques,
@@ -125,4 +126,5 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildStevensReissTechniques,
   buildGriefChairworkTechniques,
   buildAssertivenessRehearsalTechniques,
+  buildIllnessChairworkTechniques,
 ];

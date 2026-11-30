@@ -152,6 +152,7 @@ const NOTE_IDS = [
   'broaching_difference',
   'impasse_polarity',
   'critic_approaches_compared',
+  'cultural_values_chairs',
   'group_aggressor_limits',
   'group_witnessed_confrontation',
   'therapist_schemas_in_group',
