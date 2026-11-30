@@ -99,6 +99,12 @@ export const GUIDE_SOURCES: GuideSource[] = [
       'Осознанность и схема-терапия. Практическое руководство, 2021 (оригинал — 2014)',
   },
   {
+    key: 'Хендбук',
+    author: 'под ред. М. ван Фресвейка, Дж. Броерсен, М. Надорт',
+    title:
+      'Руководство по схема-терапии: теория, исследования и практика, 2022 (оригинал — The Wiley-Blackwell Handbook of Schema Therapy, 2012)',
+  },
+  {
     key: 'Сборник исследований',
     title:
       'Research Articles on Schema Therapy in Major Scientific Journals, 1992–2018',
