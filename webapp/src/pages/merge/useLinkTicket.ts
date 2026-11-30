@@ -10,6 +10,7 @@ import {
 } from '../../../../shared/src/analytics/accountLogin';
 import { TicketHttpError, type LinkFailOutcome } from './linkFailModel';
 import { reportLinkPreviewFailure } from './linkPreviewReport';
+import { useSourceCode } from './useSourceCode';
 
 export interface LinkPreview {
   provider: string;
@@ -31,14 +32,14 @@ export function useLinkTicket(code: string) {
   const [failOutcome, setFailOutcome] = useState<LinkFailOutcome | null>(null);
   const [busy, setBusy] = useState<null | 'approve' | 'deny'>(null);
   const [phase, setPhase] = useState<LinkPhase>('ask');
-  const { accessToken } = useAuth();
-  const stepUp = useStepUpFetch();
-
-  // Ручки под JwtAuthGuard (Bearer; без него был 401); approve при 2FA — с кодом (S12).
-  const call = useCallback(async (path: string) => {
-    const res = await stepUp(sessionPost(`/api/auth/ticket/${path}`, accessToken, { code }));
+  const { accessToken } = useAuth(), stepUp = useStepUpFetch(), src = useSourceCode();
+  const call = useCallback(async (path: string, extra?: Record<string, string>) => {
+    const res = await stepUp(sessionPost(`/api/auth/ticket/${path}`, accessToken, { code, ...extra }));
     if (!res) return null; // окно кода закрыто — ничего не подтверждено
-    if (!res.ok) throw new TicketHttpError((await readHumanError(res, 'Не получилось')).message, res.status);
+    if (!res.ok) {
+      const body = await readHumanError(res, 'Не получилось');
+      throw new TicketHttpError(body.message, res.status, body.reason);
+    }
     return res.json().catch(() => ({})) as Promise<unknown>;
   }, [code, accessToken, stepUp]);
 
@@ -53,8 +54,9 @@ export function useLinkTicket(code: string) {
   const approve = async () => {
     setBusy('approve');
     setActionError(null);
+    const sent = src.needCode ? src.code.trim() : '';
     try {
-      const res = (await call('approve')) as { merged?: boolean; repeat?: boolean } | null;
+      const res = (await call('approve', sent ? { sourceCode: sent } : undefined)) as { merged?: boolean; repeat?: boolean } | null;
       if (!res) return;
       // Успех считает этот экран (мини-апп ещё ждёт) ровно раз: повтор из второй вкладки уже посчитан.
       if (!res.repeat) api.trackEvent(ACCOUNT_LINK_CONFIRMED_EVENT, {
@@ -63,16 +65,13 @@ export function useLinkTicket(code: string) {
       });
       setPhase('done');
     } catch (e) {
-      setActionError(humanizeThrown(e, 'Не получилось'));
+      if (!src.absorb(e, !!sent, setActionError)) setActionError(humanizeThrown(e, 'Не получилось'));
     } finally {
       setBusy(null);
     }
   };
 
-  // «Это не я». Ручка общая с входом (`deny-login` гасит живой билет любого
-  // intent — LoginTicketService.deny): ждущий мини-апп получает `denied`, а не
-  // висит до истечения. Событие не шлём: отказ — сработавшая защита, а не
-  // провал переноса (LinkAccountSection намеренно не считает 'denied').
+  // «Это не я»: `deny-login` общий с входом (гасит билет любого intent); события нет — отказ не провал.
   const deny = async () => {
     setBusy('deny');
     setActionError(null);
@@ -87,7 +86,7 @@ export function useLinkTicket(code: string) {
     }
   };
 
-  return { preview, error: error ?? actionError, failOutcome, busy, phase, approve, deny };
+  return { preview, error: error ?? actionError, failOutcome, busy, phase, approve, deny, src };
 }
 
 /** Текст галочки — по реальному эффекту approve (TicketLinkService.approve). */

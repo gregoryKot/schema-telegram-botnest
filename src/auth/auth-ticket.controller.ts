@@ -4,11 +4,8 @@
 // Пришёл на место `api/auth/device-link` (тот же механизм, RFC 8628, просто
 // теперь ещё и для входа); второго маршрута к той же логике нет (правило №11).
 //
-// Троттлинг тут важнее обычного. Короткий код можно перебирать, а флоу с кодом
-// исторически ломают социальной инженерией («введите код для проверки
-// безопасности») — так ходили в Microsoft 365 и в WhatsApp. Против перебора
-// стоят лимиты ниже, против уговоров — сверка кода и экран preview, которые
-// показывают человеку, что именно он сейчас отдаёт.
+// Троттлинг важнее обычного: короткий код перебирают и выманивают социальной
+// инженерией; против этого — лимиты ниже, сверка кода и экран preview.
 import {
   Body,
   Controller,
@@ -30,6 +27,7 @@ import { deviceLabel } from './login-ticket/device-label';
 import { StepUpGuard } from './step-up';
 import type { LinkPreview } from './login-ticket/login-ticket.types';
 import { assertSiteTicket } from './login-ticket/site-login';
+import { ApproveTicketDto } from './dto/ticket-approve.dto';
 import {
   DeviceCodeDto,
   StartTicketDto,
@@ -52,10 +50,7 @@ export class AuthTicketController {
     private readonly securityLog: SecurityLogService,
   ) {}
 
-  // ─── Шаг 1: контейнер просит билет ────────────────────────────────────────
-  // OptionalJwtGuard, а не два разных роута: механизм один, разница только в
-  // том, есть ли у просящего сессия. Привязка без сессии бессмысленна — к чему
-  // привязывать, — поэтому такой запрос отбивается сразу.
+  // OptionalJwtGuard: механизм один; привязка без сессии отбивается сразу.
   @Post('start')
   @UseGuards(OptionalJwtGuard)
   @Throttle({
@@ -104,24 +99,29 @@ export class AuthTicketController {
   }
 
   // ─── Шаг 3: человек подтвердил привязку в браузере ────────────────────────
-  // Вход (`intent: 'login'`) сюда не ходит: его подтверждает человек на
-  // экране сверки своей сессией (auth-login-confirm.controller.ts).
+  // Вход (`intent: 'login'`) подтверждается на экране сверки (auth-login-confirm).
   @Post('approve')
   @UseGuards(JwtAuthGuard, StepUpGuard) // S12: мессенджер — способ входа
   @PersistentThrottleLimit(CODE_THROTTLE)
   @HttpCode(200)
   async approve(
-    @Body() body: UserCodeDto,
+    @Body() body: ApproveTicketDto,
     @Req() req: Request,
   ): Promise<{ merged: boolean; repeat?: true }> {
     requireCsrf(req, 'ticket/approve', this.securityLog);
-    return this.links.approve(body.code, req.webUser!.userId, req.ip);
+    const { userId } = req.webUser!;
+    return this.links.approve(
+      body.code,
+      userId,
+      req.ip,
+      undefined,
+      body.sourceCode,
+    );
   }
 
-  // ─── Шаг 4: контейнер забирает сессию ─────────────────────────────────────
-  // Без JwtAuthGuard: длинный код и есть доказательство (token endpoint RFC
-  // 8628). Ставит куку неаутентифицированному запросу — отсюда requireCsrf.
-  // Аккаунту с 2FA вместо сессии уходит вызов второго фактора (ticket-session.ts).
+  // ─── Шаг 4: контейнер забирает сессию
+  // Без JwtAuthGuard: длинный код — доказательство (RFC 8628); кука анониму —
+  // отсюда requireCsrf. Аккаунту с 2FA уходит вызов второго фактора.
   @Post('poll')
   @Throttle({
     short: { limit: 40, ttl: 60_000 },

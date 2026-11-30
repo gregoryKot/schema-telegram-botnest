@@ -16,11 +16,12 @@ import {
 } from '../notification/notification.service';
 import type { SendSettings } from '../bot/account.service';
 import { proactiveBudgetSpent } from '../notification/notification.budget';
+import { THERAPIST_TASK_NOTIFY_TYPES } from '../notification/therapist-task-live';
 import { isQuietHours, nextQuietEnd } from '../notification/notification.time';
 
 type GateService = Pick<
   NotificationService,
-  'cancelOne' | 'defer' | 'countProactiveInDay'
+  'cancelOne' | 'defer' | 'countProactiveInDay' | 'isTherapistTaskLive'
 >;
 
 /** true — строка снята или перенесена, отправлять её сейчас не нужно. */
@@ -31,6 +32,14 @@ export async function holdBeforeSend(
   now = new Date(),
 ): Promise<boolean> {
   const type = notif.type as NotificationType;
+  // Связь могла порваться (или задание удалили), пока строка ждала утра.
+  if (
+    THERAPIST_TASK_NOTIFY_TYPES.includes(type) &&
+    !(await notifications.isTherapistTaskLive(notif.userId, notif.payload))
+  ) {
+    await notifications.cancelOne(notif.id);
+    return true;
+  }
   if (PROACTIVE_TYPES.includes(type)) {
     const paused = !!s.pausedUntil && s.pausedUntil > now;
     const overBudget =

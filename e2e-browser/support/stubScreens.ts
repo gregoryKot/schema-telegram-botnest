@@ -31,9 +31,9 @@ const ACHIEVEMENT_IDS = [
 export const SCREEN_FIXTURES: Record<string, unknown> = {
   'GET /api/achievements': ACHIEVEMENT_IDS.map((id) => ({ id, earned: false })),
   // tracker.controller.ts getInsights: по строке на потребность (NEED_IDS),
-  // оценок за две недели нет — avg null, тренд «→»; дней недели меньше трёх.
+  // оценок за две недели нет — avg null, тренда нет (null); дней недели меньше трёх.
   'GET /api/insights': {
-    weeklyStats: NEED_IDS.map((needId) => ({ needId, avg: null, trend: '→' })),
+    weeklyStats: NEED_IDS.map((needId) => ({ needId, avg: null, trend: null })),
     bestDayOfWeek: null,
     worstDayOfWeek: null,
     totalDays: 0,
