@@ -17,6 +17,10 @@ function emptyPrisma(overrides: Record<string, any> = {}) {
     },
     rating: { findMany: jest.fn().mockResolvedValue([]) },
     appActivity: { findMany: jest.fn().mockResolvedValue([]) },
+    userAchievement: {
+      findUnique: jest.fn().mockResolvedValue(null),
+      createMany: jest.fn(),
+    },
     schemaDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
     modeDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
     gratitudeDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },

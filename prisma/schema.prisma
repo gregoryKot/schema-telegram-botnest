@@ -123,6 +123,7 @@ model User {
   modeNotes              UserModeNote[]
   beliefChecks           UserBeliefCheck[]
   phraseChecks           UserPhraseCheck[]
+  achievements           UserAchievement[]
   letters                UserLetter[]
   safePlace              UserSafePlace?
   flashcards             UserFlashcard[]
@@ -830,6 +831,18 @@ model UserPhraseCheck {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([userId, createdAt])
+}
+
+/// Закреплённое достижение: условие считается по скользящему окну, а полученное
+/// однажды остаётся (src/bot/bot.growth-achievement.ts).
+model UserAchievement {
+  id            Int      @id @default(autoincrement())
+  userId        BigInt
+  achievementId String
+  earnedAt      DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, achievementId])
 }
 
 model UserLetter {

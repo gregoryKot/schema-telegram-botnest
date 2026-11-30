@@ -70,7 +70,8 @@ jobs:
           export GIT_INDEX_FILE="$RUNNER_TEMP/release-index"
           git fetch --depth=1 origin "$SHA"
           git read-tree "$SHA"
-          git rm -r -q --cached --ignore-unmatch .github/workflows
+          # -f: рабочая копия раннера — другой коммит; --cached её не трогает, чистим лишь временный индекс.
+          git rm -r -q --cached -f --ignore-unmatch .github/workflows
           tree=$(git write-tree)
           trailers="Main-Commit: $SHA"
           # Откат ставит замок: расписание молчит до ручного запуска без sha.
