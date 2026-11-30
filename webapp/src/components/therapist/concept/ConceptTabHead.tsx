@@ -1,19 +1,18 @@
 import { useTr } from '../../../utils/addressForm';
 import type { ClientDetail } from '../clientSheetTypes';
 import { TabTitle } from '../TabTitle';
-import { ConceptViewSwitch, type ConceptView } from '../../../../../shared/src/therapy/conceptGraph/ConceptViewSwitch';
+import type { ConceptView } from '../../../../../shared/src/therapy/conceptGraph/conceptView';
+import { LineTabs } from '../../LineTabs';
 import { SaveStatusLine } from '../../../../../shared/src/therapy/SaveStatusLine';
 import { actionStatusText, type GraphActions } from './conceptHeadText';
 import { ConceptMoreMenu } from './ConceptMoreMenu';
 import { ConceptBriefButton } from './ConceptBriefButton';
 import { ConceptShareRow } from './ConceptShareRow';
 
-// Шапка вкладки «Концептуализация» (#879, тест с терапевтом): в ней только переключатель «Схема · Поля» и статус
-// сохранения; экспорт, картинка, лист на весь экран и холст — в одном меню «⋯» (пять кнопок читались как панель
-// инструментов, и терапевт не находил главного). Меню закрывается по выбору пункта — занятость и отказ строкой под
-// шапкой (ActionStatus). Заголовок и «Ещё» — на ≥768 (телефон прячет CSS); статус, сегмент, «Главное» и «⋯» — группа
-// tcp-head-actions. «Главное» (2026-11) — своя кнопка: самое важное на одном экране, главный путь терапевта перед сессией.
-// Под шапкой — строка «Показать клиенту» (ConceptShareRow): видна в обоих видах, не теснит кнопки шапки.
+const VIEW_TABS = [{ id: 'graph', label: 'Схема' }, { id: 'fields', label: 'Поля' }] as const;
+// Шапка вкладки (#879): вид «Схема · Поля» (LineTabs quiet), статус сохранения, «Главное» — своя кнопка (главный путь
+// перед сессией), редкие действия — меню «⋯» (занятость и отказ — строкой ActionStatus). Заголовок — на ≥768,
+// группа tcp-head-actions. Под шапкой — «Показать клиенту» (ConceptShareRow), видна в обоих видах.
 export interface ConceptTabHeadProps {
   detail: ClientDetail;
   view: ConceptView;
@@ -30,7 +29,7 @@ export function ConceptTabHead({ detail, view, onView, graph }: ConceptTabHeadPr
         <TabTitle title="Концептуализация" motif="layers" className="tcp-head-title"><div className="ds-sub">Схема-карта, цели терапии и связь с детским опытом</div></TabTitle>
         <div className="tcp-head-actions">
           <SaveStatusLine className="tcp-save" status={saveStatus} savedAt={savedAt} onRetry={retrySave} errorText={conceptError || undefined} align="right" />
-          <ConceptViewSwitch view={view} onChange={onView} />
+          <LineTabs look="quiet" className="lt-quiet--mark" label="Вид концептуализации" tabs={VIEW_TABS} value={view} onPick={onView} />
           <ConceptBriefButton detail={detail} />
           <ConceptMoreMenu onExport={handleExport} exportEmpty={exportEmpty} graph={graph} />
         </div>

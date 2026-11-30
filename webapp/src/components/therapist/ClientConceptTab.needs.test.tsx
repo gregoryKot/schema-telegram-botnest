@@ -68,7 +68,7 @@ async function openTab(server: unknown) {
   mockApi.getConceptualization.mockResolvedValue(server);
   render(<MemoryRouter><Harness /></MemoryRouter>);
   await screen.findByRole('button', { name: 'Ещё действия' });
-  expect(screen.getByRole('button', { name: 'Схема' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('tab', { name: 'Схема' }).getAttribute('aria-selected')).toBe('true');
 }
 
 const pill = (needId: string) => document.querySelector<HTMLElement>(`[data-node="need:${needId}"]`)!;

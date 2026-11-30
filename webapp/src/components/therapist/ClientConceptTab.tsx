@@ -7,7 +7,7 @@ import { ConceptModeIdsContext } from './concept/modeChain';
 import { ConceptPaperProvider } from './concept/ConceptPaperProvider';
 import { SceneConceptStart } from '../art/AppScenesMore';
 import '../../styles/therapist-concept.css';
-import { useConceptView } from '../../../../shared/src/therapy/conceptGraph/ConceptViewSwitch';
+import { useConceptView } from '../../../../shared/src/therapy/conceptGraph/conceptView';
 import { useConceptDigest } from '../../../../shared/src/therapy/conceptGraph/ConceptDigest';
 import { ConceptLoadFailed } from './concept/ConceptLoadFailed';
 import type { AssignPreset } from './assignTemplates';

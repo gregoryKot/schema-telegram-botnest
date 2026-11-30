@@ -31,7 +31,7 @@ export function DigestChips({
   onOpen?: (ref: DigestRef) => void;
 }) {
   return (
-    <span className={onOpen ? 'cg-line cg-line--links' : 'cg-line'}>
+    <span className={'cg-line'}>
       {digestLineParts(items).map((p, i) => (
         <Fragment key={i}>
           {i > 0 && ' '}
@@ -72,25 +72,9 @@ function Item({
       {p.text}
     </>
   );
-  return (
-    <span className="cg-item">
-      {ref && onOpen ? (
-        <span
-          role="button"
-          tabIndex={0}
-          className="cg-link"
-          onClick={() => onOpen(ref)}
-          onKeyDown={(e) => {
-            if (e.key !== 'Enter' && e.key !== ' ') return;
-            e.preventDefault();
-            onOpen(ref);
-          }}
-        >
-          {label}
-        </span>
-      ) : (
-        label
-      )}
+  // Стрелка и «·» — внутри кнопки (у «·» inline-block не берёт подчёркивание), чтобы не отрываться от названия переносом.
+  const tail = (
+    <>
       {p.arrow && (
         <>
           <Join />
@@ -98,9 +82,27 @@ function Item({
         </>
       )}
       {p.sep && (
-        <span className="cg-sep" aria-hidden="true">
-          ·
-        </span>
+        <>
+          <Join />
+          <span className="cg-sep" aria-hidden="true">
+            ·
+          </span>
+        </>
+      )}
+    </>
+  );
+  return (
+    <span className="cg-item">
+      {ref && onOpen ? (
+        <button type="button" className="cg-link" onClick={() => onOpen(ref)}>
+          {label}
+          {tail}
+        </button>
+      ) : (
+        <>
+          {label}
+          {tail}
+        </>
       )}
     </span>
   );

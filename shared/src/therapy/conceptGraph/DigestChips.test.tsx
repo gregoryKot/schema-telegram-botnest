@@ -66,6 +66,21 @@ describe('DigestChips: ссылки в справочник', () => {
     expect(onOpen).toHaveBeenCalledWith({ kind: 'schema', id: 'failure' });
   });
 
+  it('ссылка — настоящий <button type=button>; «·» внутри неё, но вне имени кнопки', () => {
+    const two = [
+      { text: 'Неуспешность', ref: { kind: 'schema', id: 'failure' } },
+      { text: 'Недоверие', ref: { kind: 'schema', id: 'mistrust' } },
+    ] as DigestItem[];
+    render(withPaper(<DigestChips items={two} onOpen={vi.fn()} />));
+    const first = screen.getAllByRole('button')[0];
+    expect(first.tagName).toBe('BUTTON');
+    expect(first.getAttribute('type')).toBe('button');
+    expect(first.querySelector('.cg-sep')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Неуспешность' })).toBe(first);
+  });
+
   it('без onOpen кнопок нет', () => {
     render(withPaper(<DigestChips items={items} />));
     expect(screen.queryAllByRole('button')).toHaveLength(0);
