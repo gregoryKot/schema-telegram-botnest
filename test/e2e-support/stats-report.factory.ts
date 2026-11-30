@@ -6,7 +6,12 @@
 // кроны, а их тик посреди сценария добавил бы в замер чужие запросы.
 import { PrismaService } from '../../src/prisma/prisma.service';
 import { StatsReportService } from '../../src/bot/stats-report.service';
-import { buildProductMetrics } from './product-metrics.factory';
+import { ProductMetricsService } from '../../src/bot/bot.product-metrics.service';
+import { QuizMetricsService } from '../../src/bot/quiz-metrics.service';
+import { PracticeLinkMetricsService } from '../../src/bot/practice-link-metrics.service';
+import { PracticeMetricsService } from '../../src/bot/practice-metrics.service';
+import { CaseMetricsService } from '../../src/bot/case-metrics.service';
+import { LinksPageMetricsService } from '../../src/bot/links-page-metrics.service';
 import { ModeCardMetricsService } from '../../src/bot/mode-card-metrics.service';
 import { ModeDiaryMetricsService } from '../../src/bot/mode-diary-metrics.service';
 import { WarmWordsMetricsService } from '../../src/bot/warm-words-metrics.service';
@@ -46,7 +51,14 @@ import { PushMetricsService } from '../../src/bot/push-metrics.service';
 
 /** Продуктовый блок /stats (второе сообщение команды). */
 export function buildStatsReport(prisma: PrismaService): StatsReportService {
-  const product = buildProductMetrics(prisma);
+  const product = new ProductMetricsService(
+    prisma,
+    new QuizMetricsService(prisma),
+    new PracticeLinkMetricsService(prisma),
+    new PracticeMetricsService(prisma),
+    new CaseMetricsService(prisma),
+    new LinksPageMetricsService(prisma),
+  );
   return new StatsReportService(
     product,
     new ModeCardMetricsService(prisma),
