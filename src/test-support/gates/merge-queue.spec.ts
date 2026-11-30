@@ -590,6 +590,12 @@ describe('merge-queue.mjs: конфликт с main', () => {
       return run([], { MERGE_QUEUE_GIT_DIR: clone, MERGE_TRAIN: 'on' });
     };
 
+    // Парковка PR вне поезда (метка train-wait, снятие auto-merge) — работа поезда, не очереди.
+    const beyondParking = () =>
+      writes.filter(
+        (w) => !w.includes('train-wait') && !w.includes('/graphql'),
+      );
+
     it('конфликт бейслайна у PR вне поезда сводится, пассажир и поезд не тронуты', async () => {
       const sha = diverge();
       const { code, out } = await riding(sha, PENDING);
@@ -599,7 +605,7 @@ describe('merge-queue.mjs: конфликт с main', () => {
       expect(JSON.parse(show('b-4', SIZES))['src/a.ts']).toBe(13);
       // пассажир #5 тоже отстал и без прогона, но его ведёт поезд
       expect(out).not.toMatch(/#5: (слияние|конфликт|отставал)/);
-      expect(writes).toEqual([]);
+      expect(beyondParking()).toEqual([]);
     });
 
     it('конфликт в коде — комментарий автору; CI поезда ещё не идёт — ветку не трогают', async () => {
@@ -613,7 +619,7 @@ describe('merge-queue.mjs: конфликт с main', () => {
       const sha = diverge();
       await riding(sha, []);
       expect(git(origin, 'rev-parse', 'b-4')).toBe(sha);
-      expect(writes).toEqual([]);
+      expect(beyondParking()).toEqual([]);
     });
   });
 
