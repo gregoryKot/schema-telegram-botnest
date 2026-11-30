@@ -35,6 +35,12 @@ describe('classifyInitDataFailure', () => {
     ).toBe('suspicious');
   });
 
+  it('битый auth_date (будущее, мусор) → suspicious, а не просрочка', () => {
+    expect(
+      classifyInitDataFailure(new Error('Invalid auth_date in initData')),
+    ).toBe('suspicious');
+  });
+
   it('неизвестная ошибка → suspicious (по умолчанию считаем подозрительным)', () => {
     expect(classifyInitDataFailure('what')).toBe('suspicious');
   });
