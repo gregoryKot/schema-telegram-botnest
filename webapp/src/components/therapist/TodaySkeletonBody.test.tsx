@@ -9,7 +9,7 @@ import { TodaySkeletonBody } from './TodaySkeletonBody';
 const hueOf = (el: Element | null) => (el as HTMLElement).style.getPropertyValue('--h');
 
 describe('TodaySkeletonBody', () => {
-  it('счётчики без цветной плитки, бумага листа сессий — как у экрана', () => {
+  it('счётчики одной строкой без цветной плитки, бумага листа сессий — как у экрана', () => {
     const { container } = render(<TodaySkeletonBody />);
     const counters = [...container.querySelectorAll('.sks-counter')];
     expect(counters).toHaveLength(3);
