@@ -93,6 +93,47 @@ describe('данные справочника приведены к одному
     expect(citationLabels(text).filter((l) => aliases.has(l))).toEqual([]);
   });
 
+  it('метка страницы книги («бокс 13.3», «табл. 6.1», «рис.», «прил.») живёт только в квадратных скобках', () => {
+    const PAGE_MARK =
+      /(^|[^а-яё])(бокс(ы|а|е)?\s+\d|(табл|рис|прил)\.\s*[\dA-ZА-ЯЁ])/i;
+    expect(PAGE_MARK.test('Стулья, бокс 13.3: вместе')).toBe(true);
+    expect(PAGE_MARK.test('бой подушками, бокс. Чужого')).toBe(false);
+    const leaked = entries.flatMap((e) =>
+      bodyText(e)
+        .map((t) => t.replace(/\[[^[\]]+\]/g, ''))
+        .filter((t) => PAGE_MARK.test(t))
+        .map((t) => `${name(e)}: ${t.slice(0, 60)}`),
+    );
+    expect(leaked).toEqual([]);
+  });
+
+  it('в тексте записи нет сырого id (латиницей через «_») — запись называют по имени', () => {
+    const raw = entries.flatMap((e) =>
+      bodyText({
+        ...e,
+        id: '',
+        modeIds: [],
+        schemaIds: [],
+        techniques: [],
+        noteIds: [],
+        needIds: [],
+        concernIds: [],
+      })
+        .filter((t) => /[а-яё]/i.test(t) && /\b[a-z]+_[a-z_]+\b/.test(t))
+        .map((t) => `${name(e)}: ${t.match(/\b[a-z]+_[a-z_]+\b/)![0]}`),
+    );
+    expect(raw).toEqual([]);
+  });
+
+  it('в тексте нет висячего тире перед точкой («Начало — .»)', () => {
+    const dangling = entries.flatMap((e) =>
+      bodyText(e)
+        .filter((t) => /—\s*[.,;:]/.test(t))
+        .map((t) => `${name(e)}: ${t.slice(0, 60)}`),
+    );
+    expect(dangling).toEqual([]);
+  });
+
   it('книга каждой метки из текста записи есть в её `sources`', () => {
     const missing = entries.flatMap((e) => {
       const listed = new Set(citedSources(e.sources).map((s) => s.key));

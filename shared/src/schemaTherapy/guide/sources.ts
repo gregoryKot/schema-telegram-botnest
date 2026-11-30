@@ -135,9 +135,3 @@ export function citedSources(text: string): GuideSource[] {
   }
   return [...found];
 }
-
-/** Строка расшифровки на листе: «Кембридж — авторы, «название»»; без автора и названия — null. */
-export function sourceLine(s: GuideSource): string | null {
-  const parts = [s.author, s.title && `«${s.title}»`].filter(Boolean);
-  return parts.length ? `${s.key} — ${parts.join(', ')}` : null;
-}

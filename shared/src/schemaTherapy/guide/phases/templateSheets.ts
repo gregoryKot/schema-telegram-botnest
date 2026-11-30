@@ -43,7 +43,8 @@ function stageLine(
     .map((name) => `«${name}»`)
     .join(', ');
   return [
-    `${index + 1}. ${phase.name} — ${term}.`,
+    // Срок не задан — без висячего тире («Начало — .»).
+    `${index + 1}. ${phase.name}${term ? ` — ${term}` : ''}.`,
     `Цель: ${phase.goal}.`,
     `Терапевт: ${phase.therapist}`,
     `Позиция: ${phase.stance}`,

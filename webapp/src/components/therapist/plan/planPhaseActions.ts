@@ -22,7 +22,7 @@ export function phaseActions(ctx: () => Ctx) {
       if (phaseId === null) return add(rubric, text);
       return run('new', 'Не удалось добавить пункт в фазу', async () => {
         const { items: created } = await api.createPlanItems({ clientIds: [String(clientId)], rubric, text, phaseId });
-        trackPlanItemAdded(api, rubric, false);
+        trackPlanItemAdded(api, rubric);
         if (alive.current) setItems((prev) => [...(prev ?? []), ...created]);
       });
     },

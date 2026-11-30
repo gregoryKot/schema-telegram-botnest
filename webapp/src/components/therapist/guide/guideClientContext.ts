@@ -1,14 +1,17 @@
 import { createContext, useContext } from 'react';
+import type { GuideEntryKind } from './guideClientsPick';
 import type { GuideMarkClient } from './marks/useClientGuideMarks';
 
-/** Режимы и схемы клиента из концептуализации: по ним листы справочника помечают «у клиента». */
-export interface GuideConceptIds { modeIds: readonly string[]; schemaIds: readonly string[] }
+/** Режимы, схемы и запросы клиента из концептуализации: по ним листы справочника помечают «у клиента». */
+export interface GuideConceptIds { modeIds: readonly string[]; schemaIds: readonly string[]; concernIds: readonly string[] }
 
 /** Справочник открыт для клиента (из карточки): кто он и что у него в концептуализации. Нет клиента — null. */
 export interface GuideClientContextValue extends GuideConceptIds {
   client: GuideMarkClient;
   /** Контекст выбран в разделе «Справочник» — из него можно выйти (в карточке клиента выхода нет). */
   onLeave?: () => void;
+  /** Дописать запись листа в концептуализацию этого клиента; есть только у контекста «Справочника» (в карточке правит сама вкладка). */
+  onAdd?: (kind: GuideEntryKind, id: string) => Promise<void>;
 }
 
 export const GuideClientContext = createContext<GuideClientContextValue | null>(null);
@@ -17,6 +20,7 @@ export const useGuideClient = () => useContext(GuideClientContext);
 
 export const hasMode = (ctx: GuideClientContextValue | null, id: string) => !!ctx && ctx.modeIds.includes(id);
 export const hasSchema = (ctx: GuideClientContextValue | null, id: string) => !!ctx && ctx.schemaIds.includes(id);
-/** Запись режима или схемы есть у клиента; другие виды — нет. */
+export const hasConcern = (ctx: GuideClientContextValue | null, id: string) => !!ctx && ctx.concernIds.includes(id);
+/** Запись режима, схемы или запроса есть у клиента; другие виды — нет. */
 export const hasEntry = (ctx: GuideClientContextValue | null, kind: string, id: string) =>
-  kind === 'mode' ? hasMode(ctx, id) : kind === 'schema' ? hasSchema(ctx, id) : false;
+  kind === 'mode' ? hasMode(ctx, id) : kind === 'schema' ? hasSchema(ctx, id) : kind === 'concern' ? hasConcern(ctx, id) : false;

@@ -34,9 +34,11 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
     const value = phase[key];
     const points = Array.isArray(value) ? value.filter((p) => p.trim()) : undefined;
     if (points?.length === 0) return null;
+    // Пункты с номером в тексте («1. Оценка…») — шаги: номер ставит список, иначе он двоится с точкой пункта.
+    const numbered = !!points?.every((p) => /^\d+\.\s/.test(p));
     return (
       <GuideSection key={key} title={PHASE_TITLES[key]} text={Array.isArray(value) ? undefined : value} address={at(key)}>
-        {points && <GuidePoints items={points} />}
+        {points && <GuidePoints items={numbered ? points.map((p) => p.replace(/^\d+\.\s+/, '')) : points} ordered={numbered} />}
       </GuideSection>
     );
   };

@@ -59,7 +59,7 @@ export function usePlanItems(clientId: UserId) {
 
   const add = (rubric: PlanRubric, text: string) => run('new', 'Не удалось добавить пункт', async () => {
     const { items: created } = await api.createPlanItems({ clientIds: [String(clientId)], rubric, text });
-    trackPlanItemAdded(api, rubric, false);
+    trackPlanItemAdded(api, rubric);
     if (alive.current) setItems((prev) => [...(prev ?? []), ...created]);
   });
 

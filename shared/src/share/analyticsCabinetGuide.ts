@@ -29,4 +29,5 @@ export type GuideMarkKind =
   | 'coping';
 // Лист справочника «для клиента» (#1856): meta { from, kind }. Шлётся литералом api.trackEvent('guide_client_context_open', meta).
 export type GuideClientContextFrom = 'concept' | 'guide_clients'; // вкладка «Концептуализация» / клиент по имени в справочнике
-export type GuideClientContextKind = 'mode' | 'schema' | 'all';
+export type GuideClientContextKind = 'mode' | 'schema' | 'concern' | 'all';
+export type GuideConceptAddFrom = 'badge' | 'clients_block'; // событие guide_concept_add: плашка «Для клиента» / блок «У клиентов»

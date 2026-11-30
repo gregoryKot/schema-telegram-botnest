@@ -1,6 +1,4 @@
-// План работы с клиентом (#1337): форма пункта в ответе API и рубрики. Списки значений — те же, что на
-// сервере (src/therapy/therapy-plan.types.ts); равенство держит src/therapy/therapy-plan.types.sync.spec.ts.
-// Подписи рубрик — единственное место: их берут и лист режима «Справочника» (ModeGuideSheet), и вкладка «План работы».
+// План работы с клиентом (#1337): форма пункта и рубрики; списки — как в src/therapy/therapy-plan.types.ts (сверка — его sync.spec). Подписи рубрик — единственное место.
 
 /** Четыре канала метода — «Как работать» листа режима, рубрики плана и первые группы «Техник» справочника:
  *  заголовок — книжный термин, подпись — простыми словами. */
@@ -20,8 +18,9 @@ export type GuideChannel = (typeof GUIDE_CHANNELS)[number]['id'];
 export const channelLabel = (c: { title: string; hint: string }) =>
   `${c.title} (${c.hint})`;
 
-/** Рубрики плана в порядке показа: направления справочника, «На сессии», «Между сессиями», своё. */
+/** Рубрики плана в порядке показа: безопасность, направления справочника, «На сессии», «Между сессиями», своё. */
 export const PLAN_RUBRICS = [
+  'safety',
   'relationship',
   'cognitive',
   'experiential',
@@ -36,6 +35,7 @@ export const PLAN_RUBRIC_LABEL: Record<PlanRubric, string> = {
   ...(Object.fromEntries(
     GUIDE_CHANNELS.map((c) => [c.id, channelLabel(c)]),
   ) as Record<GuideChannel, string>),
+  safety: 'Безопасность',
   session: 'На сессии',
   between: 'Между сессиями',
   custom: 'Своё',
