@@ -1,6 +1,7 @@
 // Разбор текста листа: метки книг в конец абзаца, свёртка длинного пункта до первой фразы.
 import { describe, it, expect } from 'vitest';
-import { foldFirstSentence, liftCites } from './guideTextModel';
+import { foldFirstSentence, liftCites, splitParagraphs } from './guideTextModel';
+import { splitSentences } from './guideSentences';
 
 const LONG = 'Останавливать Критика при первом же появлении и называть по имени: ограниченное родительство само по себе противоядие [Арнтц ПРЛ, гл. 8]. '
   + 'Если клиент резко «переключился», спросить, не услышал ли Критик наказание в словах терапевта, и вернуться к Уязвимому Ребёнку.';
@@ -30,7 +31,56 @@ describe('foldFirstSentence', () => {
     expect(foldFirstSentence('Коротко. Ещё коротко.')).toBeNull();
     expect(foldFirstSentence('без точки '.repeat(40))).toBeNull();
   });
+  it('номер пункта «1.» — не фраза: пункт не сворачивается в «1. ещё»', () => {
+    const tail = 'Дальше идёт длинное пояснение шага, которое уходит под «ещё». '.repeat(4);
+    const f = foldFirstSentence(`1. Связь и безопасность: первые месяцы. ${tail}`)!;
+    expect(f.head).toBe('1. Связь и безопасность: первые месяцы.');
+    expect(f.rest).toMatch(/^Дальше идёт/);
+  });
+  it('инициалы, «т. е.» и сокращения перед заглавной фразу не рвут', () => {
+    const tail = 'Вторая фраза пункта достаточно длинная, чтобы остаток прошёл порог. '.repeat(4);
+    for (const first of [
+      'Модель описал Дж. Янг вместе с коллегами в первой книге.',
+      'Клиент говорит из режима, т. е. Здоровый Взрослый пока молчит.',
+      'Порядок шагов см. «Как проводить» на соседней вкладке листа.',
+      'А. Арнтц советует начинать с безопасного места и не спешить.',
+    ]) expect(foldFirstSentence(`${first} ${tail}`)!.head).toBe(first);
+  });
+  it('обрывок короче фразы головой не становится', () => {
+    const tail = 'Потом идёт длинное пояснение, которое уходит под «ещё» целиком. '.repeat(4);
+    expect(foldFirstSentence(`Да. Нет. А вот это уже настоящая первая фраза пункта. ${tail}`)!.head).toMatch(/фраза пункта\.$/);
+  });
   it('остаток короче порога — целиком', () => {
     expect(foldFirstSentence(`${'а '.repeat(120)}. Хвост.`)).toBeNull();
+  });
+});
+
+describe('splitParagraphs', () => {
+  const part = 'слово '.repeat(30).trim();
+  it('короткий текст — один абзац; фразы собираются, пока влезают в потолок', () => {
+    expect(splitParagraphs('Раз. Два. Три.')).toEqual(['Раз. Два. Три.']);
+    const text = `${'А'.repeat(150)}. ${'Б'.repeat(120)}. ${'В'.repeat(150)}.`;
+    expect(splitParagraphs(text).map((p) => p.length <= 300)).toEqual([true, true]);
+  });
+  it('длинная фраза делится по «;», «:» и «→» вне скобок, скобки целы', () => {
+    const parts = splitParagraphs(`Список: ${part}; ${part}; (${part}; ${part}) ${part}.`);
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts.join(' ')).toContain(`(${part}; ${part})`);
+    expect(splitParagraphs(`${part} → ${part} → ${part} → ${part}`).length).toBeGreaterThan(1);
+  });
+  it('инициалы, «т. е.» и кавычки фразу не рвут', () => {
+    expect(splitSentences('Так считал А. Арнтц, т. е. терапевт. Потом сказал «Хватит». Дальше.')).toEqual([
+      'Так считал А. Арнтц, т. е. терапевт.', 'Потом сказал «Хватит».', 'Дальше.',
+    ]);
+  });
+  it('вводная с «:» не остаётся одна перед слишком длинным куском', () => {
+    const long = `${'слово '.repeat(70).trim()}.`;
+    const parts = splitParagraphs(`Вводная фраза: ${long}`);
+    expect(parts).toHaveLength(1);
+    expect(parts[0].startsWith('Вводная фраза: слово')).toBe(true);
+  });
+  it('нумерованные шаги «1) … 2) …» — отдельные фразы; неделимая фраза остаётся целой', () => {
+    expect(splitParagraphs(`Шаги. 1) ${'а '.repeat(80).trim()}. 2) ${'б '.repeat(80).trim()}.`).length).toBe(2);
+    expect(splitParagraphs('а'.repeat(400))).toEqual(['а'.repeat(400)]);
   });
 });

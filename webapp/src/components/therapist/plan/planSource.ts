@@ -1,3 +1,4 @@
+import type { GuideArticleKind } from '../../../../../shared/src/schemaTherapy/guide/address/addressFormat';
 import type { Tr } from '../../../../../shared/src/schemaTherapy/guide/types';
 import type { Guide } from '../../../../../shared/src/therapy/conceptGraph/guideLoader';
 import { planItemAddress } from '../../../../../shared/src/therapy/plan/planAddress';
@@ -10,7 +11,7 @@ export interface PlanSourceLink {
   /** Адрес не находит раздел: ссылки нет, пометка «раздел изменился»; текст пункта — сохранённый. */
   changed: boolean;
   /** Статья, которую открывает ссылка; null — открыть нечем. */
-  open: { kind: 'mode' | 'schema' | 'technique'; id: string } | null;
+  open: { kind: GuideArticleKind; id: string } | null;
 }
 
 /**
@@ -22,8 +23,7 @@ export function planSourceLink(guide: Guide | null | undefined, tr: Tr, item: Pi
   if (!guide || !address) return null;
   const found = guide.resolveAddress(address, tr);
   if (found) {
-    const open = found.kind === 'note' || found.kind === 'concern' || found.kind === 'phase' || found.kind === 'need' ? null : { kind: found.kind, id: found.articleId };
-    return { title: `${found.articleTitle} · ${found.sectionTitle}`, changed: false, open };
+    return { title: `${found.articleTitle} · ${found.sectionTitle}`, changed: false, open: { kind: found.kind, id: found.articleId } };
   }
   const p = guide.parseAddress(address);
   return { title: p ? guide.sectionTitle(p.kind, p.path) : 'Раздел справочника', changed: true, open: null };

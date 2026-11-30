@@ -1037,6 +1037,18 @@ describe('guide_client_context_open', () => {
         kind: 'all',
       }),
     ).toEqual({ from: 'guide_clients', kind: 'all' });
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'concept',
+        kind: 'concern',
+      }),
+    ).toEqual({ from: 'concept', kind: 'concern' });
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'plan_advice',
+        kind: 'schema',
+      }),
+    ).toEqual({ from: 'plan_advice', kind: 'schema' });
   });
 
   it('чужое значение или нет поля — meta отбрасывается целиком', () => {
@@ -1048,6 +1060,30 @@ describe('guide_client_context_open', () => {
     ).toBeUndefined();
     expect(
       sanitizeMeta('guide_client_context_open', { from: 'concept' }),
+    ).toBeUndefined();
+  });
+});
+
+describe('guide_concept_add', () => {
+  it('известные from и kind проходят, лишнее отбрасывается', () => {
+    expect(
+      sanitizeMeta('guide_concept_add', {
+        from: 'badge',
+        kind: 'concern',
+        clientId: '555',
+      }),
+    ).toEqual({ from: 'badge', kind: 'concern' });
+    expect(
+      sanitizeMeta('guide_concept_add', { from: 'card', kind: 'mode' }),
+    ).toEqual({ from: 'card', kind: 'mode' });
+  });
+
+  it('значения чужого события и неизвестные — meta отбрасывается', () => {
+    expect(
+      sanitizeMeta('guide_concept_add', { from: 'concept', kind: 'mode' }),
+    ).toBeUndefined();
+    expect(
+      sanitizeMeta('guide_concept_add', { from: 'badge', kind: 'all' }),
     ).toBeUndefined();
   });
 });

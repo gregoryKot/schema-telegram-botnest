@@ -1,7 +1,7 @@
 import { homeGreeting } from './today/helpers';
 import { formatGreetingDate } from './today/greetingDate';
 
-/** Приветствие и дата — те же, что у клиентского «Сегодня» (одна механика). Знака у шапки нет (b29):
+/** Приветствие — то же, что у клиентского «Сегодня» (одна механика); дата — только здесь. Знака у шапки нет (b29):
  *  Talk уже стоит у счётчика сессий и у листа «Сессии сегодня» — третий повтор его обесценивал. */
 export function TherapistTodayHead({ displayName }: { displayName: string | null }) {
   return (

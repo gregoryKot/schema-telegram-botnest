@@ -1,18 +1,27 @@
 import {
   formatGuideClientContextLines,
+  formatGuideConceptAddLines,
   withGuideClientContextLines,
 } from './guide-client-context-metrics';
 
 describe('formatGuideClientContextLines', () => {
   it('пустая БД — строки нет', () => {
     expect(
-      formatGuideClientContextLines({ concept: 0, guide_clients: 0 }),
+      formatGuideClientContextLines({
+        concept: 0,
+        guide_clients: 0,
+        plan_advice: 0,
+      }),
     ).toEqual([]);
   });
 
   it('один источник — без нуля второго', () => {
     expect(
-      formatGuideClientContextLines({ concept: 3, guide_clients: 0 }),
+      formatGuideClientContextLines({
+        concept: 3,
+        guide_clients: 0,
+        plan_advice: 0,
+      }),
     ).toEqual([
       'Справочник для клиента, открывали: из вкладки «Концептуализация» — 3',
     ]);
@@ -20,9 +29,39 @@ describe('formatGuideClientContextLines', () => {
 
   it('оба источника — одной строкой', () => {
     expect(
-      formatGuideClientContextLines({ concept: 3, guide_clients: 2 }),
+      formatGuideClientContextLines({
+        concept: 3,
+        guide_clients: 2,
+        plan_advice: 0,
+      }),
     ).toEqual([
       'Справочник для клиента, открывали: из вкладки «Концептуализация» — 3, по имени клиента из справочника — 2',
+    ]);
+  });
+});
+
+describe('formatGuideClientContextLines: план', () => {
+  it('открытия из плана — своей частью строки', () => {
+    expect(
+      formatGuideClientContextLines({
+        concept: 0,
+        guide_clients: 0,
+        plan_advice: 5,
+      }),
+    ).toEqual([
+      'Справочник для клиента, открывали: из вкладки «План работы» — 5',
+    ]);
+  });
+});
+
+describe('formatGuideConceptAddLines', () => {
+  it('пустая БД — строки нет', () => {
+    expect(formatGuideConceptAddLines(0)).toEqual([]);
+  });
+
+  it('есть добавления — одна строка со счётом', () => {
+    expect(formatGuideConceptAddLines(4)).toEqual([
+      'Добавляли клиенту из справочника: 4',
     ]);
   });
 });
@@ -30,15 +69,41 @@ describe('formatGuideClientContextLines', () => {
 describe('withGuideClientContextLines', () => {
   const prisma = (byFrom: Record<string, number>) =>
     ({
+      $queryRaw: () =>
+        Promise.resolve(
+          ['concept', 'guide_clients', 'plan_advice', 'вне_списка']
+            .filter((f) => byFrom[f])
+            .map((f) => ({ f, n: byFrom[f] })),
+        ),
       analyticsEvent: {
-        count: ({ where }: { where: { meta: { equals: string } } }) =>
-          Promise.resolve(byFrom[where.meta.equals] ?? 0),
+        count: ({ where }: { where: { name: string } }) =>
+          Promise.resolve(byFrom[where.name] ?? 0),
       },
     }) as never;
 
   it('пустая БД — блок без изменений', async () => {
     await expect(withGuideClientContextLines(prisma({}), 'блок')).resolves.toBe(
       'блок',
+    );
+  });
+
+  it('счёт добавлений дописан отдельной строкой', async () => {
+    await expect(
+      withGuideClientContextLines(prisma({ guide_concept_add: 2 }), 'блок'),
+    ).resolves.toBe('блок\nДобавляли клиенту из справочника: 2');
+  });
+
+  it('значение from вне списка игнорируется', async () => {
+    await expect(
+      withGuideClientContextLines(prisma({ вне_списка: 5 }), 'блок'),
+    ).resolves.toBe('блок');
+  });
+
+  it('открытия из плана читаются из строки результата с f = plan_advice', async () => {
+    await expect(
+      withGuideClientContextLines(prisma({ plan_advice: 3 }), 'блок'),
+    ).resolves.toBe(
+      'блок\nСправочник для клиента, открывали: из вкладки «План работы» — 3',
     );
   });
 

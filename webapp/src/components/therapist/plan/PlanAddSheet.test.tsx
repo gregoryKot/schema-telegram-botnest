@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { useEffect, useState } from 'react';
 import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation, useNavigationType } from 'react-router-dom';
+import { useHistorySheet } from '../../../hooks/useHistorySheet';
+import { sheetStackOf } from '../../../hooks/historySheetStack';
 import type { PlanDraft } from '../guide/guidePlan';
 import { PlanAddSheet } from './PlanAddSheet';
 
@@ -47,8 +50,35 @@ describe('PlanAddSheet — «В план» из справочника', () => {
     expect(h.createPlanItems).toHaveBeenCalledWith({
       clientIds: ['7'], rubric: 'cognitive', text: 'Оценить риск [Арнтц, 5.1.1]. Потом — за и против.', sourceAddress: draft.sourceAddress,
     });
-    expect(h.trackEvent).toHaveBeenCalledWith('therapy_plan_item_added', { rubric: 'cognitive', fromGuide: true });
+    expect(h.trackEvent).toHaveBeenCalledWith('therapy_plan_item_added', { rubric: 'cognitive', fromGuide: true, sourceKind: 'mode' });
     expect(onAdded).toHaveBeenCalled();
+  });
+
+  it('подтверждение называет клиента; «Открыть план» закрывает лист и ведёт в его «План работы»', async () => {
+    h.getTherapyClients.mockResolvedValue([{ telegramId: 11, name: 'Анна', clientAlias: null, urlCode: 'abcdefgh' }]);
+    const onClose = vi.fn();
+    const Where = () => { const l = useLocation(); return <span data-testid="where">{l.pathname}|{useNavigationType()}|{sheetStackOf(l.state).length}</span>; };
+    render(<MemoryRouter><PlanAddSheet draft={draft} clientId={11} onClose={onClose} /><Where /></MemoryRouter>);
+    add();
+    expect(await screen.findByText('Добавлено в план: Анна')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть план' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/cabinet/abcdefgh/plan|PUSH|0'));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('есть лист-родитель: его запись истории заменяется страницей, листов в истории не остаётся', async () => {
+    h.getTherapyClients.mockResolvedValue([{ telegramId: 11, name: 'Анна', clientAlias: null, urlCode: 'abcdefgh' }]);
+    const Where = () => { const l = useLocation(); return <span data-testid="where">{l.pathname}|{useNavigationType()}|{sheetStackOf(l.state).length}</span>; };
+    const Parent = () => { // как в справочнике: дочерний лист открывается позже родителя
+      useHistorySheet(() => {});
+      const [open, setOpen] = useState(false);
+      useEffect(() => { const t = setTimeout(() => setOpen(true), 50); return () => clearTimeout(t); }, []);
+      return open ? <PlanAddSheet draft={draft} clientId={11} onClose={() => {}} /> : null;
+    };
+    render(<MemoryRouter><Parent /><Where /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button', { name: 'Добавить в план' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Открыть план' }));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/cabinet/abcdefgh/plan|REPLACE|0'));
   });
 
   it('снятая галочка убирает часть из текста; правка текста уходит как есть', async () => {
