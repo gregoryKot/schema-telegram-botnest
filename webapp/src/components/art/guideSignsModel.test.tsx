@@ -150,6 +150,9 @@ const NOTE_IDS = [
   'broaching_difference',
   'impasse_polarity',
   'critic_approaches_compared',
+  'group_aggressor_limits',
+  'group_witnessed_confrontation',
+  'therapist_schemas_in_group',
 ];
 
 describe('знаки листов подсказок', () => {

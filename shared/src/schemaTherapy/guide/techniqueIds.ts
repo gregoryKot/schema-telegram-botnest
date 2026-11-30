@@ -119,7 +119,7 @@ export type KelloggDreamTechniqueId = 'dream_chairwork';
 export type KelloggTechniqueId = 'grief_chairwork' | 'assertiveness_rehearsal';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
-import type { StevensTechniqueId } from './techniqueIdsStevens';
+import type { StevensReissTechniqueId } from './techniqueIdsReiss';
 
 /** Техника из библиотеки (guide/techniques/*). */
 export type TechniqueId =
@@ -141,5 +141,5 @@ export type TechniqueId =
   | KelloggCriticTechniqueId
   | KelloggTechniqueId
   | CouplesTechniqueId
-  | StevensTechniqueId
+  | StevensReissTechniqueId
   | BorrowedTechniqueId;

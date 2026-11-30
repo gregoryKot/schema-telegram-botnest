@@ -58,7 +58,7 @@ import { buildSchemaAwarenessTechniques } from './schemaAwareness';
 import { buildHealthyModesMindfulnessTechniques } from './healthyModesMindfulness';
 import { buildMindfulTalkTechniques } from './mindfulTalk';
 import { buildEmotionalResonanceSphereTechniques } from './emotionalResonanceSphereRoedigerChairs';
-import { buildEmotionalLearningInquiryTechniques } from './emotionalLearningInquiry';
+import { buildStevensReissTechniques } from './stevensReissChain';
 import { buildGriefChairworkTechniques } from './griefChairwork';
 import { buildAssertivenessRehearsalTechniques } from './assertivenessRehearsal';
 export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
@@ -122,7 +122,7 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildBorrowedDbtTechniques,
   buildBorrowedThirdWaveTechniques,
   buildBorrowedTraumaTechniques,
-  buildEmotionalLearningInquiryTechniques,
+  buildStevensReissTechniques,
   buildGriefChairworkTechniques,
   buildAssertivenessRehearsalTechniques,
 ];

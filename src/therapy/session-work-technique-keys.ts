@@ -1,11 +1,11 @@
 // Серверная копия ключей полей техник «Что делали» (session-work.ts): сверка — session-work.sync.spec.ts.
 import { COUPLES_TECHNIQUE_KEYS } from './session-work-technique-keys-couples';
-import { STEVENS_TECHNIQUE_KEYS } from './session-work-technique-keys-stevens';
+import { STEVENS_REISS_TECHNIQUE_KEYS } from './session-work-technique-keys-reiss';
 import { VREESWIJK_WORK_KEYS } from './session-work-technique-keys-vreeswijk';
 type KeyMap = Readonly<Record<string, readonly string[]>>;
 export const TECHNIQUE_WORK_KEYS: KeyMap = {
   ...COUPLES_TECHNIQUE_KEYS,
-  ...STEVENS_TECHNIQUE_KEYS,
+  ...STEVENS_REISS_TECHNIQUE_KEYS,
   ...VREESWIJK_WORK_KEYS,
   'technique:imagery_rescripting': ['trigger', 'image', 'rewrite', 'ending'],
   'technique:future_imagery': ['situation', 'rehearsal', 'obstacle', 'result'],
