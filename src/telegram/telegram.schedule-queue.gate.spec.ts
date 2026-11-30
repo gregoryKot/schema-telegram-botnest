@@ -164,3 +164,44 @@ describe('runProcessQueue: pair_activity напарнику на паузе не
     expect(q.cancelled(1)).toBe(true);
   });
 });
+
+// Аудит 11-29, Т5: «новое задание» ждёт утра в тихих часах, связь рвётся —
+// утром сообщение не уходит.
+describe('holdBeforeSend: задание терапевта и разрыв связи (Т5)', () => {
+  function therapyQueue(type: string, payload: unknown) {
+    const q = queue([[type, '2026-07-16T19:00:00Z', null]]);
+    const relations = createFakeTable([
+      { id: 1, therapistId: 9n, clientId: 1n, status: 'active' },
+    ]);
+    const tasks = createFakeTable([
+      { id: 7, userId: 1n, assignedBy: 9n, done: null },
+    ]);
+    const svc = new NotificationService({
+      scheduledNotification: q.table,
+      therapyRelation: relations,
+      userTask: tasks,
+    } as never);
+    const due = { ...q.due(1), payload };
+    return { q, svc, due, relations };
+  }
+  const night = at('2026-07-16T20:00:00Z'); // 23:00 по Москве
+  const morning = at('2026-07-17T06:00:00Z'); // 09:00
+
+  it.each([
+    ['task_assigned', { taskId: 7 }],
+    ['ysq_requested', {}],
+  ])('%s: разрыв в тихие часы — утром не уходит', async (type, payload) => {
+    const t = therapyQueue(type, payload);
+    expect(await holdBeforeSend(t.svc, t.due, settings(), night)).toBe(true);
+    expect(t.q.cancelled(1)).toBe(false); // отложено до утра
+    t.relations._rows[0].status = 'ended';
+    expect(await holdBeforeSend(t.svc, t.due, settings(), morning)).toBe(true);
+    expect(t.q.cancelled(1)).toBe(true);
+  });
+
+  it('связь жива — утром уходит', async () => {
+    const t = therapyQueue('task_assigned', { taskId: 7 });
+    expect(await holdBeforeSend(t.svc, t.due, settings(), morning)).toBe(false);
+    expect(t.q.cancelled(1)).toBe(false);
+  });
+});

@@ -1,5 +1,10 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { StreakTaskLike, streakExpired } from './streak-window';
+import { streakProgress } from './streak-progress';
+import {
+  StreakTaskLike,
+  streakExpired,
+  tracksStreakProgress,
+} from './streak-window';
 
 // Ленивое закрытие задания-серии: срок вышел по календарю клиента — задание
 // закрывается «не вышло» (done = false) при первом чтении. Читают задания
@@ -20,6 +25,8 @@ export const isOpenTask = (t: { done?: boolean | null }): boolean =>
 
 export interface ExpirableTask extends StreakTaskLike {
   id: number;
+  userId: bigint;
+  type: string;
   done: boolean | null;
 }
 
@@ -34,21 +41,31 @@ export async function closeExpiredStreaks<T extends ExpirableTask>(
   now: Date,
 ): Promise<T[]> {
   if (!tz) return tasks;
-  const expired = new Set(
-    tasks
-      .filter((t) => isOpenTask(t) && streakExpired(t, tz, now))
-      .map((t) => t.id),
+  const expiredTasks = tasks.filter(
+    (t) => isOpenTask(t) && streakExpired(t, tz, now),
   );
-  if (expired.size === 0) return tasks;
+  if (expiredTasks.length === 0) return tasks;
+  // Фоновый checkStreakTasks мог упасть: перед «не вышло» пересчитываем
+  // прогресс — набранная серия закрывается «выполнено».
+  const outcome = new Map<number, boolean>();
   await Promise.all(
-    [...expired].map((id) =>
-      prisma.userTask.updateMany({
-        where: { id, done: null },
-        data: { done: false, completedAt: now },
-      }),
-    ),
+    expiredTasks.map(async (t) => {
+      const full =
+        tracksStreakProgress({
+          type: t.type,
+          targetDays: t.targetDays ?? null,
+        }) &&
+        (await streakProgress(prisma, t.userId, t, tz)) >= (t.targetDays ?? 0);
+      outcome.set(t.id, full);
+      await prisma.userTask.updateMany({
+        where: { id: t.id, done: null },
+        data: { done: full, completedAt: now },
+      });
+    }),
   );
   return tasks.map((t) =>
-    expired.has(t.id) ? { ...t, done: false, completedAt: now } : t,
+    outcome.has(t.id)
+      ? { ...t, done: outcome.get(t.id) as boolean, completedAt: now }
+      : t,
   );
 }
