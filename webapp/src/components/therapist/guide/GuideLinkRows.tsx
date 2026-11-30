@@ -30,7 +30,7 @@ export function GuideLinkRows({ items, onOpen, look, marked, extra }: {
               <span className="ds-list-title">{item.name}{marked?.(item.id) && <span className="gd-client-tag">у клиента</span>}</span>
               {item.sub?.trim() && <span className="ds-list-sub"><Cited text={item.sub} /></span>}
             </span>
-            {extra?.(item.id)}
+            {extra?.(item.id) && <span className="gd-row-extra">{extra(item.id)}</span>}
             <span className="ds-chev" aria-hidden="true" />
           </button>
         );
