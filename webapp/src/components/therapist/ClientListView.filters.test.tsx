@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-// Фильтры списка клиентов (QA 2026-11, T-18): фильтр «Ждут» означал «в боте,
-// но сегодня без активности» и путался с блоком «Ждут подключения»
-// (приглашения). Теперь он «Не сегодня», логика та же — filterRoster('wait').
+// Фильтры списка клиентов (#1840, П1): «Все · Сегодня встреча · Требуют внимания · Офлайн» — признаки
+// «Сегодня» терапевта; «Требуют внимания» не берёт офлайн-карточку (у неё активности не бывает).
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { useState } from 'react';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
@@ -21,7 +20,8 @@ vi.mock('../../api', () => ({
 const base = { clientAlias: null, streak: 0, meetingDays: [], schemaIds: [], recentIndexHistory: [], lastActiveDate: null, todayIndex: null } as const;
 const CLIENTS = [
   { ...base, telegramId: 1, name: 'Отмечалась', daysSinceActive: 0 },
-  { ...base, telegramId: 2, name: 'Вчерашний', daysSinceActive: 1 },
+  { ...base, telegramId: 2, name: 'Вчерашний', lastActiveDate: '2026-11-11', daysSinceActive: 1 },
+  { ...base, telegramId: 4, name: 'Тихий', lastActiveDate: '2026-11-01', daysSinceActive: 9 },
   { ...base, telegramId: -3, name: 'Без бота', daysSinceActive: null },
 ] as unknown as TherapyClientSummary[];
 
@@ -42,13 +42,16 @@ function Host() {
 
 afterEach(cleanup);
 
-describe('ClientListView — фильтр «Не сегодня»', () => {
-  it('показывает подключённых без активности сегодня; слова «Ждут» в фильтрах нет', () => {
+describe('ClientListView — фильтры', () => {
+  it('«Требуют внимания» — молчащие с аккаунтом; «Офлайн» — карточки без аккаунта; счётчик внимания в шапке', () => {
     render(<Host />);
-    expect(screen.queryByRole('tab', { name: 'Ждут' })).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Не сегодня' }));
-    expect(screen.getByText('Вчерашний')).toBeTruthy();
+    expect(document.querySelector('.tc-count-warn')?.textContent).toBe('1 требует внимания');
+    fireEvent.click(screen.getByRole('tab', { name: 'Требуют внимания' }));
+    expect(screen.getByText('Тихий')).toBeTruthy();
     expect(screen.queryByText('Отмечалась')).toBeNull();
     expect(screen.queryByText('Без бота')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Офлайн' }));
+    expect(screen.getByText('Без бота')).toBeTruthy();
+    expect(screen.queryByText('Тихий')).toBeNull();
   });
 });
