@@ -1,4 +1,4 @@
-import { pickWeeklyRepeat } from './weekly-repeat';
+import { mondayStartUtc, pickWeeklyRepeat } from './weekly-repeat';
 
 const at = new Date('2026-11-20T10:00:00Z');
 const mode = (modeId: string) => ({ modeId, createdAt: at });
@@ -68,5 +68,14 @@ describe('pickWeeklyRepeat', () => {
       key: 'a',
       count: 2,
     });
+  });
+});
+
+describe('mondayStartUtc', () => {
+  it('понедельник и вторник одной недели дают один ключ; воскресенье — прежний понедельник', () => {
+    const mon = mondayStartUtc(new Date('2026-11-30T09:23:00Z'));
+    expect(mon.toISOString()).toBe('2026-11-30T00:00:00.000Z');
+    expect(mondayStartUtc(new Date('2026-12-01T09:23:00Z'))).toEqual(mon);
+    expect(mondayStartUtc(new Date('2026-12-06T23:59:00Z'))).toEqual(mon);
   });
 });
