@@ -13,4 +13,6 @@ export const PRACTICE_CATALOG_REISS: readonly CatalogTopic[] = [
   w('naming_modes_with_client'),
   w('sanction_as_repair'),
   w('lying_in_therapy'),
+  w('avoidant_dropout_prevention'),
+  w('anger_modes_differentiation'),
 ];
