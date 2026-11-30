@@ -92,7 +92,7 @@ describe('buildConceptBrief', () => {
       ['problems', 'text', true],
     ]);
     expect(s[0].items).toEqual([
-      { text: 'Неуспешность', hue: 70, sign: 'domain_autonomy' },
+      { text: 'Неуспешность', hue: 70, sign: 'domain_autonomy', ref: { kind: 'schema', id: 'failure' } },
     ]);
     expect(s[1].modes).toEqual([
       {
