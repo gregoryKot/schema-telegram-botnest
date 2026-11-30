@@ -10,6 +10,6 @@ export function scrollPanelsUnderBar(bar: HTMLElement, panels: HTMLElement): voi
   requestAnimationFrame(() => {
     const margin = parseFloat(getComputedStyle(panels).scrollMarginTop) || 0;
     const top = body.scrollTop + panels.getBoundingClientRect().top - body.getBoundingClientRect().top - margin;
-    body.scrollTo({ top, behavior: isReducedMotion() ? 'auto' : 'smooth' });
+    body.scrollTo?.({ top, behavior: isReducedMotion() ? 'auto' : 'smooth' }); // jsdom метода не имеет
   });
 }
