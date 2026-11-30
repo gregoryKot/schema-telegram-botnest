@@ -118,8 +118,7 @@ SELECT ${distinctUser('g.i', 3001)}, 'perf place', ${ts('g.i', 365)}
 FROM ${series(P.userSafePlace)}`,
 
     // ── Терапевтский контур: первые T пользователей — терапевты ────────────
-    // Клиент — не терапевт и у клиента один активный терапевт (индекс
-    // TherapyRelation_active_clientId_key): пар 9 800 — по числу клиентов.
+    // Клиент — не терапевт, активный терапевт один (индекс active_clientId_key): 9 800 пар.
     TherapyRelation: [
       // urlCode явно: случайный DEFAULT на 10 000 строк ловил дубли (#1030); синтетика детерминирована (№28).
       `INSERT INTO "TherapyRelation"("code","urlCode","therapistId","clientId","status","createdAt","meetingDays","nextSession","therapyStartDate")
