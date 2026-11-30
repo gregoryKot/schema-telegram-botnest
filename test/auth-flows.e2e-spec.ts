@@ -272,8 +272,11 @@ describe('e2e smoke: auth-flows (cookie/CSRF/refresh/logout/2FA)', () => {
           secret,
           epoch: Math.floor(Date.now() / 1000) + delta * 30,
         });
+      // Б2 аудита 11-29: включение 2FA — только с живой сессией браузера.
+      await seedSession(910_401n, 'seed-2fa-enable');
       const enable = await post('/api/auth/2fa/enable')
         .set('Authorization', auth)
+        .set('Cookie', 'refresh_token=seed-2fa-enable')
         .send({ code: stepCode(-1) });
       expect(enable.status).toBe(200);
       expect(enable.body.recoveryCodes).toHaveLength(10);
