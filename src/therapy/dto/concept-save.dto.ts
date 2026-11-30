@@ -63,11 +63,7 @@ export class ConceptSchemaLinksPatchDto {
 }
 
 export class ConceptSaveDto extends ConceptualizationDto {
-  /**
-   * updatedAt строки, от которой вкладка считала патч; null — «строки ещё не
-   * было». Не совпало — 409, вкладка перечитывает и повторяет свои правки.
-   * Не прислан (старый бандл) — без проверки, как раньше.
-   */
+  /** updatedAt, от которой вкладка считала патч; null — «строки не было». Не совпало — 409; не прислан — без проверки. */
   @IsOptional()
   @IsString()
   @MaxLength(40)
@@ -78,6 +74,10 @@ export class ConceptSaveDto extends ConceptualizationDto {
   @IsOptional()
   @IsBoolean()
   restore?: boolean;
+  @IsOptional()
+  @IsString()
+  @MaxLength(40) // savedAt снимка: нечитаемый — 409
+  restoreSavedAt?: string;
 
   @IsOptional()
   @ValidateNested()
