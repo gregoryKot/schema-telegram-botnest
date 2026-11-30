@@ -9,6 +9,7 @@
 // нет в выдаче, занят, а слот из выдачи проходит POST /book без 409.
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { resetBookingThrottle } from './e2e-support/booking-slots';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 
@@ -39,6 +40,7 @@ describe('e2e: слоты последнего дня окна на живом P
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await cleanup();
     const rule = await prisma.availabilityRule.create({
       data: {
