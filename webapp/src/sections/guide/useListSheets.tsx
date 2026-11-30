@@ -4,6 +4,7 @@ import type { Guide } from '../../../../shared/src/therapy/conceptGraph/guideLoa
 import type { NeedId, Tr } from '../../../../shared/src/needs/types';
 import { NeedGuideSheet } from '../../components/therapist/guide/NeedGuideSheet';
 import { ConcernGuideSheet } from '../../components/therapist/guide/ConcernGuideSheet';
+import type { PlanFromSheet } from '../../components/therapist/guide/guidePlan';
 import type { ReferenceItem } from './guideReferenceModel';
 import { buildNeedGuides } from './guideReferenceNeeds';
 import { usePhaseSheet, type PhaseLinks } from './usePhaseSheet';
@@ -34,13 +35,13 @@ export function useListSheets(texts: Guide | null, tr: Tr) {
     () => (concern?.techniques ?? []).flatMap((id) => texts?.techniqueGuide(tr, id) ?? []),
     [texts, tr, concern],
   );
-  const under = (links: PhaseLinks & { onOpenSchema: (id: string) => void }) => (
+  const under = (links: PhaseLinks & { onOpenSchema: (id: string) => void; onPlan?: PlanFromSheet }) => (
     <>
-      {need && <NeedGuideSheet need={need} onOpenSchema={links.onOpenSchema} onClose={() => setNeedId(null)} />}
+      {need && <NeedGuideSheet need={need} onOpenSchema={links.onOpenSchema} onPlan={links.onPlan} onClose={() => setNeedId(null)} />}
       {concern && (
         <ConcernGuideSheet
           concern={concern} techniques={techniques} onOpenMode={links.onOpenMode} onOpenSchema={links.onOpenSchema}
-          onOpenTechnique={links.onOpenTechnique} onClose={() => setConcernId(null)}
+          onOpenTechnique={links.onOpenTechnique} onPlan={links.onPlan} onClose={() => setConcernId(null)}
         />
       )}
       {phase.sheet(links)}

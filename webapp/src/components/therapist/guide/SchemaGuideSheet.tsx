@@ -36,7 +36,7 @@ export function SchemaGuideSheet({ schemaName, view, coping: marks, onOpenMode, 
   const interventions = guide.interventions.filter((i) => i.trim());
   const { onPlan } = actions;
   // «В план» у каждого пункта: пункты — разные действия, в план идут по одному.
-  const planPoint = onPlan && ((text: string) => <PlanButton label={pointLabel(text)} onClick={() => onPlan(interventionSeed(text))} />);
+  const planPoint = onPlan && ((text: string) => <PlanButton label={pointLabel(text)} field="interventions" onClick={() => onPlan(interventionSeed(text))} />);
   const copingList = coping.length > 0 && (
     <dl className="gd-coping">
       {coping.map((s) => {

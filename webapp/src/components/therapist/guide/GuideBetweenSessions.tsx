@@ -15,7 +15,7 @@ export function GuideBetweenSessions({ items, address, onAssign, onPlan, notes }
     <GuideSection title={BETWEEN_TITLE} address={address}>
       <ul className="gd-cards">
         {items.map((item, i) => {
-          const plan = onPlan && <PlanButton label={item.title} onClick={() => onPlan(betweenSeed(item))} />;
+          const plan = onPlan && <PlanButton label={item.title} field="betweenSessions" onClick={() => onPlan(betweenSeed(item))} />;
           const history = notes?.task(item);
           return (
             <GuideCard

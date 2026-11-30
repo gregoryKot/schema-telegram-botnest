@@ -36,7 +36,7 @@ export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpen
       alert={(
         <>
           {onPlan && (
-            <button type="button" className="ds-btn ds-btn--secondary gd-plan-main" onClick={onPlan}>
+            <button type="button" className="ds-btn ds-btn--secondary gd-plan-main" data-plan-field="summary" onClick={onPlan}>
               <MMIcon name="plus" size={16} />В план клиента
             </button>
           )}

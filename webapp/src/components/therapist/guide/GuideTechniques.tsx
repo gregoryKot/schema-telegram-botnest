@@ -17,7 +17,7 @@ export function GuideTechniques({ techniques, address, onOpen, onPlan, notes, on
 }) {
   if (techniques.length === 0) return null;
   return (
-    <GuideSection title={PLAN_RUBRIC_LABEL.session} address={address} action={onPlan && <PlanButton label={PLAN_RUBRIC_LABEL.session} onClick={() => onPlan(sessionSeed(techniques))} />}>
+    <GuideSection title={PLAN_RUBRIC_LABEL.session} address={address} action={onPlan && <PlanButton label={PLAN_RUBRIC_LABEL.session} field="techniques" onClick={() => onPlan(sessionSeed(techniques))} />}>
       <TechniqueList techniques={techniques} onOpen={onOpen} notes={notes} onOpenJournal={onOpenJournal} />
     </GuideSection>
   );

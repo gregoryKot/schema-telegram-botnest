@@ -30,7 +30,7 @@ export function ModeGuideSheet({ modeName, view, onOpenSchema, onOpenConcern, ..
   const channels = CHANNELS.flatMap(({ id: key, ...c }) => {
     const lead = channelLabel(c);
     const text = guide[key]?.trim();
-    const action = actions.onPlan && <PlanButton label={lead} onClick={() => actions.onPlan?.(channelSeed(key, text ?? ''))} />;
+    const action = actions.onPlan && <PlanButton label={lead} field={key} onClick={() => actions.onPlan?.(channelSeed(key, text ?? ''))} />;
     return text ? [{ lead, text, action, address: at(key) }] : [];
   });
   return (

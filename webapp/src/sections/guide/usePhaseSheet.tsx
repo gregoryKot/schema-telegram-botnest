@@ -3,6 +3,7 @@ import { api } from '../../api';
 import type { Guide } from '../../../../shared/src/therapy/conceptGraph/guideLoader';
 import type { Tr } from '../../../../shared/src/needs/types';
 import { PhaseGuideSheet, type PhaseLinks } from '../../components/therapist/guide/PhaseGuideSheet';
+import type { PlanFromSheet } from '../../components/therapist/guide/guidePlan';
 import { phaseView } from './guideReferencePhases';
 
 /**
@@ -20,7 +21,7 @@ export function usePhaseSheet(texts: Guide | null, tr: Tr) {
     api.trackEvent('cabinet_guide_phase_open');
     setId(phaseId);
   };
-  const sheet = (links: PhaseLinks) =>
+  const sheet = (links: PhaseLinks & { onPlan?: PlanFromSheet }) =>
     view && <PhaseGuideSheet view={view} {...links} onOpenPhase={open} onClose={() => setId(null)} />;
   return { open, sheet };
 }
