@@ -29,6 +29,8 @@ export interface ClientConceptualizationBase {
   modeLinks: ConceptModeLink[];
   /** Тексты схем графической концептуализации (legacy-строки — []). */
   schemaLinks: ConceptSchemaLink[];
+  /** Поля, которые на сервере не расшифровались: пришли пустыми, но не «пусто»; запись в них — 409. */
+  unreadable?: string[];
   needLinks?: ConceptNeedLink[]; // колесо потребностей (needLinks.ts); нет у старого кэша
   history: ConceptSnapshot[];
   /** Когда терапевт показал клиенту схему случая; null — не показана (нет у старого кэша). */

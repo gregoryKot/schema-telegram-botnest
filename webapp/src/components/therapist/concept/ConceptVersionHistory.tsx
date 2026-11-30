@@ -4,6 +4,7 @@ import { SCHEMA_DOMAINS, MODE_GROUPS, getModeById } from '../../../schemaTherapy
 import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
 import type { ClientDetail } from '../clientSheetTypes';
 import { snapshotToConceptFields } from '../../../../../shared/src/therapy/conceptSnapshotRestore';
+import { ConceptUnreadableNote } from './ConceptUnreadableNote';
 import { GlyphChevron } from '../../exercises/ExGlyphs';
 
 // История версий концептуализации — содержимое раскрывашки «История версий» под вкладкой
@@ -97,9 +98,14 @@ export function ConceptVersionHistory({ detail }: { detail: ClientDetail }) {
                   {h.schemaIds.length === 0 && h.modeIds.length === 0 && textFields.length === 0 && (
                     <div className="u-faint12">Нет данных</div>
                   )}
-                  <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" style={{ marginTop: 12 }} onClick={() => setRestoreIdx(i)}>
-                    Восстановить эту версию
-                  </button>
+                  {/* Снимок с нечитаемым полем не восстанавливается: пустое поле перезаписало бы живое. */}
+                  {h.unreadable && h.unreadable.length > 0 ? (
+                    <div className="u-mt12"><ConceptUnreadableNote fields={h.unreadable} what="Эта версия" /></div>
+                  ) : (
+                    <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm u-mt12" onClick={() => setRestoreIdx(i)}>
+                      Восстановить эту версию
+                    </button>
+                  )}
                 </div>
               )}
             </div>
