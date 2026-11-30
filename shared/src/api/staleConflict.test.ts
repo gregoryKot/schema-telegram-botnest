@@ -8,7 +8,9 @@ describe('isStaleConflict', () => {
   });
 
   it('409 «не читается» и прочие ошибки — не повторять', () => {
-    expect(isStaleConflict({ status: 409, reason: UNWRITABLE_REASON })).toBe(false);
+    expect(isStaleConflict({ status: 409, reason: UNWRITABLE_REASON })).toBe(
+      false,
+    );
     expect(isStaleConflict({ status: 500 })).toBe(false);
     expect(isStaleConflict(null)).toBe(false);
   });
