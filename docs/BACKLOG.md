@@ -128,7 +128,7 @@
 
 - ⬜ **Свои кнопки в инлайне и в записи/оплате** — гейт `check-own-button` считает только CSS (`scripts/own-button-baseline.json`: `.sb-today-cta`, `.lk-cta`, `.ss-scale-btn`, `.tq-bar-btn`, сегменты); инлайн `style` у `<button>` с `background`+`borderRadius` (`components/booking/*`) не считается; `.sd-btn-ok` (`share-sheet.css`) остался модификатором `ds-btn` — свою заливку примитив требует с `:not(:disabled)`. Доказано: `node scripts/check-own-button.mjs --verbose`.
 - ⬜ **Вернуть комментарий над `TECHNIQUE_BUILDERS`** — `shared/src/schemaTherapy/guide/techniques/all.ts`: строка «Вся библиотека техник в порядке показа» убрана в #1839, не влезла в бейслайн размера (`scripts/file-size-baseline.json`); вернуть, когда файл уменьшится.
-- ⬜ **План работы: силуэт загрузки всё ещё белый лист** — `PlanSkeleton` в `webapp/src/components/therapist/plan/ClientPlanTab.tsx` рисует `pp-leaf pl-list`; после мержа #1879 силуэт переезжает в `PlanSkeleton.tsx` — сделать строки между линиями, как у фаз (П4 #1840 его не трогал, чтобы не конфликтовать с #1879); доказано: `grep pp-leaf` по `plan/`.
+- ⬜ **Удалить ветку `p4-plan-sessions`** — вторая реализация П4 #1840 (меню «···», `PlanWorkAside`), в `main` та же карточка приехала из `claude/th-plan-p4` (`PlanSide`, `planStatusTone`); из ветки взят только силуэт; доказано: `git diff origin/main origin/p4-plan-sessions -- webapp/src/components/therapist/plan`.
 - ⬜ **«Это поле концептуализации — открыть её →» по центру** — `webapp/src/components/therapist/plan/PlanGoals.tsx` (последняя кнопка `ds-link`), на снимке `plan-1280` (#1840, П4) стоит по центру колонки, остальные ссылки кабинета — влево.
 - ⬜ **Подсказка о напоминании закрывает кнопку дисклеймера терапевта** — `ReminderHint` (`.cookie-banner-wrap`, fixed, z-index 9999, `webapp/src/index.css:776`) встаёт поверх листа дисклеймера (`webapp/src/styles/therapist-disclaimer.css`, z-index 260) и перекрывает «Спасибо, буду иметь в виду», пока не нажато «Хорошо»; доказано падением ночной `browser-live` (#1725, `subtree intercepts pointer events`), на живом телефоне не проверено; возможная правка — не показывать подсказку, пока открыт дисклеймер
 
@@ -180,6 +180,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **П4 #1840: «План работы» и «Сессии» по макету; силуэт загрузки плана — строки между линиями** — `PlanSkeleton.tsx` без `pp-leaf`, `MAX_LEAF_FILES` 2 → 1 (`webapp/src/styles/dsPrimitives.test.ts`); основная часть — `PlanSide`, `planStatusTone`, `pp-tag` статуса.
 
 - ✅ **Аудит 11-29, Т6: слияние терапевта не теряет записи** — задание «от себя» теряет метку (`merge-assigner-refs.ts`), одобренная заявка терапевта вытесняет pending, концептуализация и «Путь» при конфликте клиента переезжают снимком в history / этапами в конец пути (`merge-therapist-fold.ts`). Остаток: записи терапевта о клиенте-самом-себе при слиянии (петля) по-прежнему удаляются — осмысленного места для них нет.
 - ✅ **Очередь мержа: вливание `main` в пассажира не распускает поезд** — #1944: голова пассажира считается той же, если её дерево равно прежней голове плюс влитый `main` (`scripts/merge-train-cargo.mjs`), пассажир закрывается на конечной; настоящий коммит по-прежнему распускает; бот пишет пассажиру «в ветку не пушить». Откуда: поезда #1939, #1941–#1943 распущены «изменился пассажир» 2026-11-30.
