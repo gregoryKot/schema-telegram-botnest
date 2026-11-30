@@ -194,7 +194,7 @@
       "kind": "local"
     },
     "schema_flashcards": {
-      "owner": "webapp/src/components/SchemaFlashcard.tsx",
+      "owner": "webapp/src/components/schemaFlashcard/mirror.ts",
       "kind": "mirror",
       "source": "Flashcard (api.createFlashcard): локальные 20 последних, сервер — копия для других устройств"
     },
