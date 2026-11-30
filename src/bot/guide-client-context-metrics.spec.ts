@@ -7,13 +7,21 @@ import {
 describe('formatGuideClientContextLines', () => {
   it('пустая БД — строки нет', () => {
     expect(
-      formatGuideClientContextLines({ concept: 0, guide_clients: 0 }),
+      formatGuideClientContextLines({
+        concept: 0,
+        guide_clients: 0,
+        plan_advice: 0,
+      }),
     ).toEqual([]);
   });
 
   it('один источник — без нуля второго', () => {
     expect(
-      formatGuideClientContextLines({ concept: 3, guide_clients: 0 }),
+      formatGuideClientContextLines({
+        concept: 3,
+        guide_clients: 0,
+        plan_advice: 0,
+      }),
     ).toEqual([
       'Справочник для клиента, открывали: из вкладки «Концептуализация» — 3',
     ]);
@@ -21,9 +29,27 @@ describe('formatGuideClientContextLines', () => {
 
   it('оба источника — одной строкой', () => {
     expect(
-      formatGuideClientContextLines({ concept: 3, guide_clients: 2 }),
+      formatGuideClientContextLines({
+        concept: 3,
+        guide_clients: 2,
+        plan_advice: 0,
+      }),
     ).toEqual([
       'Справочник для клиента, открывали: из вкладки «Концептуализация» — 3, по имени клиента из справочника — 2',
+    ]);
+  });
+});
+
+describe('formatGuideClientContextLines: план', () => {
+  it('открытия из плана — своей частью строки', () => {
+    expect(
+      formatGuideClientContextLines({
+        concept: 0,
+        guide_clients: 0,
+        plan_advice: 5,
+      }),
+    ).toEqual([
+      'Справочник для клиента, открывали: из вкладки «План работы» — 5',
     ]);
   });
 });

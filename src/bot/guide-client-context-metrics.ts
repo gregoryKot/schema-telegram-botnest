@@ -16,6 +16,7 @@ export function formatGuideClientContextLines(
     m.concept > 0 && `из вкладки «Концептуализация» — ${m.concept}`,
     m.guide_clients > 0 &&
       `по имени клиента из справочника — ${m.guide_clients}`,
+    m.plan_advice > 0 && `из вкладки «План работы» — ${m.plan_advice}`,
   ].filter(Boolean);
   return parts.length > 0
     ? [`Справочник для клиента, открывали: ${parts.join(', ')}`]
@@ -39,11 +40,10 @@ export async function getGuideClientContextMetrics(
         meta: { path: ['from'], equals: from },
       },
     });
-  const [concept, guide_clients] = await Promise.all([
-    count('concept'),
-    count('guide_clients'),
-  ]);
-  return { concept, guide_clients };
+  const [concept, guide_clients, plan_advice] = await Promise.all(
+    ['concept', 'guide_clients', 'plan_advice'].map(count),
+  );
+  return { concept, guide_clients, plan_advice };
 }
 
 const countConceptAdds = (prisma: PrismaService) =>

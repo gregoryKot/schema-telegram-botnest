@@ -1,9 +1,9 @@
 // Лист справочника «для клиента» (#1856): guide_client_context_open, meta { from, kind } — откуда открыли и что именно.
 // Клиента и записи в событии нет. Парный список фронта — shared/src/share/analyticsCabinetGuide.ts. Строка в /stats — src/bot/guide-client-context-metrics.ts.
-//   from: concept — строка блока «В справочнике» во вкладке «Концептуализация»; guide_clients — клиент, найденный по имени в справочнике.
+//   from: concept — строка блока «В справочнике» во вкладке «Концептуализация»; guide_clients — клиент, найденный по имени в справочнике; plan_advice — строка блока «Справочник советует» во вкладке «План работы».
 //   kind: mode / schema / concern — открыт лист режима, схемы или запроса клиента; all — «Весь справочник для …».
 // prettier-ignore
-export const GUIDE_CLIENT_CONTEXT_FROM = ['concept', 'guide_clients'] as const;
+export const GUIDE_CLIENT_CONTEXT_FROM = ['concept', 'guide_clients', 'plan_advice'] as const;
 // prettier-ignore
 export const GUIDE_CLIENT_CONTEXT_KINDS = ['mode', 'schema', 'concern', 'all'] as const;
 
