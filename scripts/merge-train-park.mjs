@@ -2,9 +2,33 @@
 // Сессия вливает main в свой PR сама, и GitHub мержит его, едва CI зелёный, —
 // поезд распускается «main ушёл вперёд». Поэтому у не-пассажиров auto-merge снят
 // и стоит метка; нет поезда — auto-merge возвращён, метка снята. Движок — merge-train.mjs.
+import { QUEUE_STATUS } from './merge-queue-plan.mjs';
 import { carsOf, isTrain } from './merge-train-plan.mjs';
 
 export const PARKED = 'train-wait';
+/** Обязательная проверка ruleset: красная у стоянки и пассажиров — ручной мерж мимо поезда закрыт. */
+export const WAIT = QUEUE_STATUS;
+
+/** Какой статус WAIT положен открытому PR сейчас. */
+export function waitState(open) {
+  const train = open.find(isTrain);
+  const riders = new Set(train ? carsOf(train.body).map((c) => c.number) : []);
+  return open.map((p) => {
+    if (riders.has(p.number)) return { p, state: 'failure', description: `Едет в поезде #${train.number}, мержит очередь` };
+    if (has(p, PARKED)) return { p, state: 'failure', description: train ? `Ждёт поезд #${train.number}, руками не мержить` : 'Ждёт поезд, руками не мержить' };
+    return { p, state: 'success', description: 'Поезд не ждёт' };
+  });
+}
+
+/** Ставит WAIT на голову; тот же статус уже стоит — не пишет (у GitHub лимит статусов на коммит). */
+export async function setWait(call, R, sha, state, description) {
+  const now = await call('GET', `${R}/commits/${sha}/status`);
+  const cur = now.ok ? (now.data?.statuses ?? []).find((x) => x.context === WAIT) : null;
+  if (cur?.state === state && cur.description === description) return true;
+  const r = await call('POST', `${R}/statuses/${sha}`, { state, description, context: WAIT });
+  if (!r.ok) console.log(`::warning::статус ${WAIT} на ${sha.slice(0, 7)} не поставлен: HTTP ${r.status}`);
+  return r.ok;
+}
 
 const has = (p, name) => p.labels.some((l) => l.name === name);
 
@@ -40,5 +64,10 @@ export function parking({ api, call, R }) {
     }
   };
 
-  return { park, unpark };
+  /** Конец прогона: каждому открытому PR — статус WAIT по его месту относительно поезда. */
+  const signal = async (open) => {
+    for (const { p, state, description } of waitState(open)) await setWait(call, R, p.head.sha, state, description);
+  };
+
+  return { park, unpark, signal };
 }

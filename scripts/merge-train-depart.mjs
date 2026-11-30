@@ -11,6 +11,7 @@ import { client } from './merge-queue-api.mjs';
 import { queueSteps } from './merge-queue-steps.mjs';
 import { applyBaselines } from './merge-train-build.mjs';
 import { isTrain } from './merge-train-plan.mjs';
+import { WAIT, setWait } from './merge-train-park.mjs';
 
 const PATCH_MAX = 200_000;
 
@@ -35,6 +36,9 @@ async function main() {
     if (r.head) head = r.head;
     else console.log(`::warning::поезд #${number}: бейслайны не пересчитаны (${r.reason})`);
   }
+  // Коммит бейслайнов — новая голова без статуса: поезду проверка WAIT зелёная.
+  await setWait(call, R, head, 'success', 'Поезд — мержит очередь');
+  console.log(`Поезд #${number}: ${WAIT} зелёный`);
   await settle({ number, sha: pr.head.sha, behind: 0 }, head, 'поезд отправлен');
 }
 
