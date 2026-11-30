@@ -28,6 +28,7 @@ const USER_ID_TABLES = [
   'note',
   'childhoodRating',
   'appActivity',
+  'userAchievement',
   'schemaDiaryEntry',
   'modeDiaryEntry',
   'gratitudeDiaryEntry',

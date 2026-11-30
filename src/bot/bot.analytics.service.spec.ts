@@ -32,6 +32,11 @@ function makePrisma(overrides: Record<string, any> = {}) {
       upsert: jest.fn().mockResolvedValue({}),
       ...overrides.appActivity,
     },
+    userAchievement: {
+      findUnique: jest.fn().mockResolvedValue(null),
+      createMany: jest.fn().mockResolvedValue({ count: 1 }),
+      ...overrides.userAchievement,
+    },
     schemaDiaryEntry: {
       findMany: jest.fn().mockResolvedValue([]),
       ...overrides.schemaDiaryEntry,
