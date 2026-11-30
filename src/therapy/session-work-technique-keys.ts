@@ -133,6 +133,12 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:supportive_committee_chairs': ['members', 'said', 'effect', 'next'],
   'technique:decision_force_field': ['choice', 'forces', 'balance', 'next'],
   'technique:protagonist_doubling': ['person', 'said', 'otherSide', 'next'],
+  'technique:substance_relationship_chairwork': [
+    'substance',
+    'emotions',
+    'decision',
+    'next',
+  ],
   'technique:current_role_play': ['scene', 'oldView', 'newView', 'newStep'],
   'technique:two_axis_check': ['rule', 'picture', 'newView'],
   'technique:need_cycle': ['scene', 'mode', 'need', 'action'],

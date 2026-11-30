@@ -1,4 +1,5 @@
 import type { Tr } from '../types';
+import { buildAddictionsGuide } from './addictions';
 import { buildAdjustmentDisorderGuide } from './adjustment_disorder';
 import { buildAdolescentsGuide } from './adolescents';
 import { buildAnxietyGuide } from './anxiety';
@@ -34,6 +35,7 @@ export const CONCERN_BUILDERS: ConcernGuideBuilder[] = [
   buildNeurodivergenceGuide,
   buildRelationshipGuide,
   buildInfantRegulationGuide,
+  buildAddictionsGuide,
 ];
 
 /** Все статьи вкладки «Запросы и расстройства». */
