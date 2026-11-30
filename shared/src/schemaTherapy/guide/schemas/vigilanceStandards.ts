@@ -1,6 +1,6 @@
 import type { SchemaGuide, Tr } from '../types';
 import { SCHEMA_COPING } from './coping';
-import { standardsYoungMore } from './vigilanceYoung';
+import { standardsYoungMore } from './vigilanceKellogg';
 
 /** Домен vigilance: Жёсткие стандарты / Придирчивость (справочник, раздел 17). */
 export const buildUnrelentingStandardsGuide = (tr: Tr): SchemaGuide => ({

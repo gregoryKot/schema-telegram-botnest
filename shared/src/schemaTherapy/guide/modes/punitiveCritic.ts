@@ -1,7 +1,7 @@
 import type { BetweenSessionsItem, ModeGuide, Tr } from '../types';
-import { punitiveMore, punitiveVoice } from './modesStevens';
+import { punitiveMore, punitiveVoice } from './punitiveKellogg';
 import * as cc from './modesCambridgeC';
-import { punitiveSkillsTechniques } from './punitiveCriticRoedigerSkills';
+import { punitiveSkillsTechniques } from './punitiveKellogg';
 
 /** Текст выполним на бумаге: задание из каталога получает и клиент без аккаунта, у него «Практик» нет. */
 export const PHRASE_CHECK: BetweenSessionsItem = {
