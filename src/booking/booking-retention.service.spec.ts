@@ -99,6 +99,8 @@ describe('BookingRetentionService.anonymizeOld', () => {
         clientName: '',
         clientContact: '',
         message: null,
+        userId: null,
+        clientTelegramId: null,
         anonymizedAt: NOW,
       },
     });
@@ -107,14 +109,21 @@ describe('BookingRetentionService.anonymizeOld', () => {
   // Факт записи не трогается: список полей в data закрытый. Если кто-то
   // добавит туда ещё одно поле, тест краснеет и вынуждает пересмотреть
   // решение владельца, а не расширить молча.
-  it('затираются только clientName, clientContact, message (+ метка anonymizedAt)', async () => {
+  it('затираются только clientName, clientContact, message, userId, clientTelegramId (+ метка anonymizedAt)', async () => {
     const { prisma, service } = make();
     await service.anonymizeOld(NOW);
     const [arg] = prisma.booking.updateMany.mock.calls[0] as unknown as [
       { data: Record<string, unknown> },
     ];
     expect(Object.keys(arg.data).sort()).toEqual(
-      ['anonymizedAt', 'clientName', 'clientContact', 'message'].sort(),
+      [
+        'anonymizedAt',
+        'clientName',
+        'clientContact',
+        'message',
+        'userId',
+        'clientTelegramId',
+      ].sort(),
     );
   });
 
