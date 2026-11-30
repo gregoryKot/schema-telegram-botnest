@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { api } from '../../api';
 import { ConceptGraph } from '../../../../shared/src/therapy/conceptGraph/ConceptGraph';
 import type { ClientDetail } from './clientSheetTypes';
@@ -13,7 +13,8 @@ import { useConceptGuide } from './guide/useConceptGuide';
 import { GuideMarksBlock } from './guide/marks/GuideMarksBlock';
 import { guideMarkClient } from './guide/marks/useClientGuideMarks';
 import { markCounts } from './guide/marks/guideMarkModel';
-import { ConceptGuideBlock } from './concept/ConceptGuideBlock';
+import { ConceptDigestGuide } from './concept/ConceptDigestGuide';
+import type { DigestRow } from '../../../../shared/src/therapy/conceptGraph/conceptDigestModel';
 
 // Вид «Схема»: схема случая в потоке или, по «На весь экран», в листе; данные и правки —
 // useClientConceptGraph, одни на оба места. Действия (картинка, весь экран, холст) в потоке уходят
@@ -21,13 +22,13 @@ import { ConceptGuideBlock } from './concept/ConceptGuideBlock';
 // Подсказки терапевту (#995): листы режима и техники — после схемы, «Дать заданием» — onAssign,
 // история «давали …» — по заданиям клиента, «Делали сегодня» — правкой связей графа, «журнал →» —
 // onOpenJournal (вкладка «Задания»), листы до перехода закрываются, лист «На весь экран» — тоже.
-export function ClientConceptGraph({ detail, onOpenCanvas, onAssign, onOpenJournal, head, digest }: {
+export function ClientConceptGraph({ detail, onOpenCanvas, onAssign, onOpenJournal, head, digestRows }: {
   detail: ClientDetail;
   onOpenCanvas?: (mapId: number) => void;
   onAssign?: (preset: AssignPreset) => void;
   onOpenJournal?: () => void;
   head: Omit<ConceptTabHeadProps, 'graph'>;
-  digest?: ReactNode;
+  digestRows: DigestRow[];
 }) {
   // Высота схемы в потоке, пока открыт лист (null — лист закрыт). Место держится
   // пустым, чтобы страница под листом не схлопнулась и после «Свернуть» не уехал скролл.
@@ -56,8 +57,7 @@ export function ClientConceptGraph({ detail, onOpenCanvas, onAssign, onOpenJourn
   return (
     <>
       <ConceptTabHead {...head} graph={{ image: g.image, canvas: g.canvas, expand }} />
-      {digest}
-      <ConceptGuideBlock guide={guide.actions} onPlan={guide.planFrom} />
+      <ConceptDigestGuide rows={digestRows} guide={guide.actions} onPlan={guide.planFrom} />
       {held !== null ? (
         <>
           <div aria-hidden style={{ height: held }} />
