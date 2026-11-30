@@ -19,24 +19,22 @@ describe('therapist-clients.css: имя в карточке клиента', () 
     expect(d).not.toContain('white-space: nowrap');
     expect(d).not.toContain('anywhere');
   });
-  it('список — строки .ds-rows на бумаге без белого листа; свойства .ds-list-row — на два класса', () => {
-    expect(css).not.toMatch(/\.tc-bar\b|\.tc-card\b|\.tc-grid\b/);
-    const row = rule('.ds-list-row.tc-row');
-    expect(row).toContain('grid-template-columns');
-    expect(row).not.toContain('box-shadow');
-    expect(row).not.toContain('background');
-    expect(rule('.tc-row')).toBe(''); // без второго класса правило спорило бы с .ds-list-row порядком чанков
+  it('#1840: клиент — лист .pp-paper целиком кнопкой, без белого листа, тени и рамки; 2 колонки, на телефоне одна', () => {
+    const paper = rule('.pp-paper.tc-paper');
+    expect(paper).toContain('border: 0');
+    expect(paper).not.toMatch(/box-shadow|background:/);
+    expect(rule('.tc-paper')).toBe(''); // свойства .pp-paper — на два класса, порядок чанков не решает спор
+    expect(rule('.tc-papers')).toContain('repeat(2, minmax(0, 1fr))');
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.tc-papers \{ grid-template-columns: minmax\(0, 1fr\)/);
     const markup = readFileSync(join(__dirname, '../components/therapist/ClientCard.tsx'), 'utf8');
-    expect(markup).toContain('className="ds-list-row ds-list-row--hover tc-row"');
-    expect(markup).not.toMatch(/pp-leaf|ds-chev/);
+    expect(markup).toContain('className="pp-paper tc-paper"');
+    expect(markup).not.toMatch(/pp-leaf/);
     const list = readFileSync(join(__dirname, '../components/therapist/ClientListView.tsx'), 'utf8');
     expect(list).not.toContain('pp-leaf');
   });
-  it('К31: схемы — тихий текст, не пилюля: без фона, рамки и скругления; на телефоне шапка колонок скрыта', () => {
-    const d = rule('.tc-schemas');
-    expect(d).not.toMatch(/background|border|radius|padding/);
-    expect(css).not.toMatch(/\.tc-(chip|avatar|sign)\b/);
-    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.tc-head \{ display: none; \}/);
+  it('схемы — тихий текст, не пилюля: без фона, рамки и скругления', () => {
+    expect(rule('.tc-schemas')).not.toMatch(/background|border|radius|padding/);
+    expect(css).not.toMatch(/\.tc-(chip|pill)\b/);
   });
   it('колонка имени в сетке сжимается: .tc-name — min-width: 0', () => {
     expect(rule('.tc-name')).toContain('min-width: 0');

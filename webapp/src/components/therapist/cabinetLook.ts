@@ -23,3 +23,11 @@ export const PRIVACY_TILE_LOOK: readonly { key: PrivacyTile; hue: PaperHue; sign
 /** Приглашения («Ждут подключения») — Talk; «тот же человек» (сверка карточки) — Join. */
 export const INVITE_SIGN: SignKey = 'talk';
 export const CLAIM_SIGN: SignKey = 'join';
+
+/** «Все клиенты»: лист клиента по состоянию (rosterTone) — шалфей с Strokes (отмечается), роза с Heart
+ *  (молчит, «Требуют внимания»), солома с Sheets (офлайн: записи только в кабинете). */
+export const ROSTER_LOOK = {
+  active: { hue: 135, sign: 'strokes' },
+  attention: { hue: 25, sign: 'heart' },
+  offline: { hue: 70, sign: 'sheets' },
+} as const satisfies Record<string, Look>;
