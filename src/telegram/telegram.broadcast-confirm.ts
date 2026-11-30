@@ -59,7 +59,11 @@ export function registerBroadcast(d: Deps): void {
       }
       const { userIds, chatIds } = await recipients(d);
       const run = await d.prisma.broadcastRun.create({
-        data: { adminId: BigInt(ctx.from.id), text, recipients: chatIds.size },
+        data: {
+          adminId: await d.accountService.canonicalUserId(ctx.from.id),
+          text,
+          recipients: chatIds.size,
+        },
         select: { id: true },
       });
       await ctx.reply(

@@ -68,6 +68,9 @@ function makeDeps(overrides: Record<string, any> = {}) {
   const accountService = {
     getBroadcastUserIds: jest.fn().mockResolvedValue([]),
     markUserBlocked: jest.fn().mockResolvedValue(undefined),
+    canonicalUserId: jest.fn((id: number | bigint) =>
+      Promise.resolve(BigInt(id)),
+    ),
     // Адрес в Telegram по умолчанию равен userId — так выглядит пользователь
     // бота без отдельного веб-входа. Спек, которому нужен другой расклад
     // (слитый аккаунт, веб-only), переопределяет это через overrides.
