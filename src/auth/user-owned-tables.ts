@@ -40,6 +40,7 @@ export const USER_OWNED_TABLES = [
   // человеком — тот же браузер продолжает получать уведомления. Unique по
   // endpointHash глобальный, без userId, — правила в UNIQUE_RULES не нужно.
   'PushSubscription',
+  'UserAchievement',
 ] as const;
 // Note: Pair / TherapyRelation / TherapistNote / ClientConceptualization
 // handled separately below — multi-column refs (therapistId/clientId/userId1/userId2).

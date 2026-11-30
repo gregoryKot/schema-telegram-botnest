@@ -147,6 +147,7 @@ export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
   },
   GratitudeDiaryEntry: { date: DATE, items: enc(`${BOT}/gratitude-merge.ts`) },
   AppActivity: { date: DATE },
+  UserAchievement: { achievementId: ID },
   AnalyticsEvent: {
     name: plain('allow-list имён событий (правило №8)'),
     meta: plain(

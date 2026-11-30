@@ -19,6 +19,8 @@ import { LUZ_TECHNIQUE_WORK } from './techniqueWorkLuz';
 import { VREESWIJK_TECHNIQUE_WORK } from './techniqueWorkVreeswijk';
 import { RAFAELI_TECHNIQUE_WORK } from './techniqueWorkRafaeli';
 import { KAHYA_TECHNIQUE_WORK } from './techniqueWorkKahya';
+import { KELLOGG_CRITIC_TECHNIQUE_WORK } from './techniqueWorkKelloggCritic';
+import { KELLOGG_DREAM_TECHNIQUE_WORK } from './techniqueWorkKelloggDream';
 import { COUPLES_TECHNIQUE_WORK } from './techniqueWorkCouples';
 import { STEVENS_REISS_TECHNIQUE_WORK } from './techniqueWorkReiss';
 import { KELLOGG_TECHNIQUE_WORK } from './techniqueWorkKellogg';
@@ -166,6 +168,8 @@ export const TECHNIQUE_WORK: Record<TechniqueId, TechniqueWorkDef> = {
   ...VREESWIJK_TECHNIQUE_WORK,
   ...RAFAELI_TECHNIQUE_WORK,
   ...KAHYA_TECHNIQUE_WORK,
+  ...KELLOGG_CRITIC_TECHNIQUE_WORK,
+  ...KELLOGG_DREAM_TECHNIQUE_WORK,
   ...COUPLES_TECHNIQUE_WORK,
   ...STEVENS_REISS_TECHNIQUE_WORK,
   ...KELLOGG_TECHNIQUE_WORK,

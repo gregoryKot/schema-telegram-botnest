@@ -2,8 +2,10 @@
 // запись на консультацию, оплата, личный календарь, видеовстречи.
 import { EnvVarSpec, formats } from './env-registry';
 import { adminKeyFormat } from '../booking/admin-key.util';
+import { CALENDAR_ENV_ENTRIES } from './env-registry.entries.calendar';
 
 export const BOOKING_ENV_ENTRIES: EnvVarSpec[] = [
+  ...CALENDAR_ENV_ENTRIES,
   {
     name: 'ADMIN_BOOKING_KEY',
     purpose:
@@ -12,45 +14,6 @@ export const BOOKING_ENV_ENTRIES: EnvVarSpec[] = [
       'Не короче 32 символов: более короткий ключ приравнен к незаданному.',
     requiredInProd: true,
     format: adminKeyFormat,
-    group: 'booking',
-  },
-  {
-    name: 'APPLE_APP_PASSWORD',
-    purpose:
-      'Пароль приложения для CalDAV iCloud — вместе с APPLE_ID включает личный календарь.',
-    requiredInProd: false,
-    format: formats.nonEmpty,
-    group: 'booking',
-  },
-  {
-    name: 'APPLE_CALDAV_URL',
-    purpose:
-      'Явный адрес коллекции календаря iCloud — без него используется автообнаружение.',
-    requiredInProd: false,
-    format: formats.url,
-    group: 'booking',
-  },
-  {
-    name: 'APPLE_CALENDAR_NAME',
-    purpose: 'Имя календаря iCloud для выбора среди нескольких — опционально.',
-    requiredInProd: false,
-    format: formats.nonEmpty,
-    group: 'booking',
-  },
-  {
-    name: 'APPLE_ID',
-    purpose:
-      'Apple ID (email) для CalDAV — без него личный календарь в слотах записи не учитывается.',
-    requiredInProd: false,
-    format: formats.email,
-    group: 'booking',
-  },
-  {
-    name: 'CALENDAR_BLOCK_SLOTS',
-    purpose:
-      '«true» — занятые в личном календаре часы скрываются из слотов и не принимаются запросом записи (409).',
-    requiredInProd: false,
-    format: formats.oneOf(['true', 'false']),
     group: 'booking',
   },
   {

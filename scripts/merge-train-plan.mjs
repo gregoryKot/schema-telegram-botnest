@@ -17,7 +17,7 @@ const MARK = /<!-- merge-train: ([^>]*?) -->/;
 /** PR-поезд: открыт ботом очереди из ветки поезда. */
 export const isTrain = (p) => p.user?.login === BOT && p.head.ref.startsWith(TRAIN_PREFIX);
 
-const nums = (cars) => cars.map((c) => `#${c.number}`).join(', ');
+export const nums = (cars) => cars.map((c) => `#${c.number}`).join(', ');
 
 /**
  * Пассажиры — отставшие зелёные на своей голове или по предку (`proven`,
