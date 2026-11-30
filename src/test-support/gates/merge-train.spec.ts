@@ -282,7 +282,11 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
       return send(200, {
         workflow_runs: runs[url.searchParams.get('head_sha') ?? ''] ?? [],
       });
-    if (/^\/actions\/(runs\/\d+\/approve|workflows\/.+\/dispatches)$/.test(p))
+    if (
+      /^\/actions\/(runs\/\d+\/(approve|cancel)|workflows\/.+\/dispatches)$/.test(
+        p,
+      )
+    )
       return send(201, {});
     if ((m = p.match(/^\/pulls\/(\d+)\/files$/)))
       return send(
@@ -423,18 +427,36 @@ describe('поезд: сборка', () => {
     }
   });
 
-  it('в полёте чужой PR: два отставших зелёных всё равно едут поездом, один — ждёт без подтягивания', async () => {
+  it('в полёте чужой PR: он садится в поезд первым и не срывает его своим мержем; один отставший — ждёт без подтягивания', async () => {
     repo({ 1: {}, 2: {}, 9: {} });
     const flying = () => car(9, { behind: 0, checks: pending() });
     setup([flying(), car(1), car(2)]);
     const boarded = await queue();
-    expect(boarded.out).toContain('Поезд #77 собран: #1, #2');
-    expect(autoMerge(false)).toEqual([1, 2]);
+    expect(boarded.out).toContain('Поезд #77 собран: #9, #1, #2');
+    expect(autoMerge(false)).toEqual([9, 1, 2]);
     setup([flying(), car(1)]);
     const waited = await queue();
     expect(waited.out).toContain('#9 в полёте');
     expect(created()).toBe(0);
     expect(touched('PUT ', 'update-branch')).toEqual([]);
+  });
+
+  it('в полёте PR, которому в поезд нельзя (правит workflow, бот зависимостей): поезда нет, очередь ждёт его', async () => {
+    repo({ 1: {}, 2: {}, 9: { '.github/workflows/w.yml': 'on: push\n' } });
+    for (const more of [{}, { login: 'dependabot[bot]' }]) {
+      setup([
+        car(9, { behind: 0, checks: pending(), ...more }),
+        car(1),
+        car(2),
+      ]);
+      const { out } = await queue();
+      expect(out).toContain('#9 в полёте');
+      expect(created()).toBe(0);
+      expect(autoMerge(false)).toEqual([]);
+      expect(writes.filter((w) => w.startsWith('DELETE /git/refs/'))).toEqual(
+        [],
+      );
+    }
   });
 
   it('PR-поезд не открылся: ветка убрана, auto-merge не тронут, очередь идёт обычным путём', async () => {
@@ -586,12 +608,24 @@ describe('поезд: в пути и на конечной', () => {
       mark(cars[0], cars[1]),
     );
 
+    // main ушёл: прогоны старого поезда отменены, а PR «в полёте» едет в новом.
     const same = [car(1), car(2)];
-    setup([...same, train(same, { behind: 1 })]);
+    const air = car(3, { behind: 0, checks: pending() });
+    setup([...same, train(same, { behind: 1 }), air]);
+    runs = {
+      'sha-50': [
+        { id: 501, status: 'in_progress' },
+        { id: 502, status: 'completed' },
+      ],
+    };
     await queue();
     expect(touched('PATCH /pulls/')).toEqual([50]);
-    expect(pulls.find((p) => p.n === 77)!.body).toContain(mark(...same));
+    expect(pulls.find((p) => p.n === 77)!.body).toContain(mark(air, ...same));
     expect(autoMerge(true)).toEqual([]);
+    expect(autoMerge(false)).toEqual([3]);
+    expect(writes.filter((w) => w.includes('/cancel'))).toEqual([
+      'POST /actions/runs/501/cancel',
+    ]);
   });
 
   it('поезда выключили или поезд застрял: распущен, всем пассажирам вернули auto-merge', async () => {
@@ -683,6 +717,7 @@ describe('поезд: правила', () => {
       ['merge-train.mjs', 'merge-train-api.mjs'],
       ['merge-train.mjs', 'merge-train-build.mjs'],
       ['merge-train.mjs', 'merge-train-proof.mjs'],
+      ['merge-train.mjs', 'merge-train-stops.mjs'],
       ['merge-train-build.mjs', 'merge-queue-git.mjs'],
       ['merge-train-depart.mjs', 'merge-train-build.mjs'],
     ])

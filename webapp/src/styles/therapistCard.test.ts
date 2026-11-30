@@ -129,16 +129,15 @@ describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
     expect(decls(css, '.tk-meet-none')).not.toMatch(/err|red|accent/);
   });
 
-  it('потребность — цвет данных из inkVars: полоска --need-ink, число --need-text; красного «≤4» нет', () => {
+  it('потребность — полоска цветом данных (--need-ink), число на бумаге --text; красного «≤4» нет', () => {
     expect(decls(css, '.tk-need-bar > span')).toContain('var(--need-ink)');
-    expect(decls(css, '.tk-need b')).toContain('var(--need-text)');
+    expect(decls(css, '.tk-need b')).toContain('var(--text)');
     expect(css).not.toContain('is-low');
   });
 
-  it('полоса вкладок: маска-градиент у края с невидимыми вкладками, счётчик без плашки', () => {
-    expect(decls(css, '.tk-tabs.is-fade-end')).toContain('mask-image: linear-gradient');
-    expect(decls(css, '.tk-tabs.is-fade-start')).toContain('mask-image: linear-gradient');
-    expect(decls(css, '.ds-count.tk-count')).toContain('background: none');
+  it('вкладки — общие LineTabs: своей маски и счётчика у карточки нет, линия во всю ширину шапки', () => {
+    expect(css).not.toMatch(/\.tk-tabs\.is-fade|\.tk-count/);
+    expect(decls(css, '.tk-head .lt.tk-tabs')).toContain('margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter)))');
   });
 });
 

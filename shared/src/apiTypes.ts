@@ -185,6 +185,8 @@ export interface ConceptSnapshot {
   /** Снапшоты до графической концептуализации этого поля не несут. */
   modeLinks?: ConceptModeLink[];
   schemaLinks?: ConceptSchemaLink[];
+  /** Поля снимка, которые на сервере не расшифровались (пришли пустыми — это «не прочиталось»). */
+  unreadable?: string[];
 }
 
 export interface YsqHistoryEntry {
@@ -208,7 +210,7 @@ export interface Insights {
   weeklyStats: Array<{
     needId: string;
     avg: number | null;
-    trend: '↑' | '↓' | '→';
+    trend: '↑' | '↓' | '→' | null; // null — мало оценок для тренда
   }>;
   bestDayOfWeek: string | null;
   worstDayOfWeek: string | null;
