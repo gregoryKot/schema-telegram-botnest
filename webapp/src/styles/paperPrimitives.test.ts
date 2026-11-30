@@ -315,6 +315,6 @@ describe('заметка между линиями (.pp-block--note)', () => {
     const profile = rules('client-profile.css');
     expect(decls(profile, '.cpf-blk:has(> .cpf-start) + .cpf-shelf .pp-block.cpf-tile')).toContain('border-top: 0');
     expect(decls(profile, '.cpf-shelf + .pp-block.cpf-rhythm')).toContain('border-top: 0');
-    expect(decls(rules('therapist-card.css'), '.pp-block.tk-meet + .pp-block')).toContain('border-top: 0');
+    expect(decls(rules('therapist-card.css'), '.pp-block.tk-meet')).toContain('border: 0');
   });
 });
