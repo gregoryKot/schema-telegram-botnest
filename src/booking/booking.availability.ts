@@ -5,16 +5,11 @@ import { ruleOffersSlot } from './rule-slot-match';
 import { overlapsInterval, overrideInterval } from './slot-filters';
 import { slotsBusyWindow } from './slot-range';
 
-// Проверки доступности слота: окно AvailabilityRule + ручной слой
-// SlotOverride, и пересечения с бронями (правило №10, вынесено из booking.service.ts).
-// MAX_OVERRIDE_MIN=180: override живёт максимум 180 мин — запас скана назад
-// для BLOCK, начавшегося раньше startsAt, но пересекающего его.
+// Доступность слота: сетка AvailabilityRule + SlotOverride (≤180 мин — запас скана BLOCK).
 const MAX_OVERRIDE_MIN = 180;
 
-// Слот обязан быть слотом сетки правила (начало и длина — как в /slots) либо
-// ровно OPEN-оверрайдом; BLOCK отклоняет бронь ДАЖЕ если правило её разрешает.
-// Нет активных правил = свободных слотов нет (как и в выдаче /slots); слот за
-// горизонтом выдачи (SLOTS_HORIZON_DAYS) отклоняется тем же кодом.
+// Слот — слот сетки правила либо ровно OPEN-оверрайд; BLOCK отклоняет всегда.
+// Нет активных правил = слотов нет; за горизонтом выдачи — тот же отказ.
 export async function assertWithinAvailability(
   prisma: PrismaService,
   startsAt: Date,
