@@ -5,6 +5,7 @@ import { detectCrisisAny } from '../../utils/crisisMarkers';
 import { CrisisCard } from '../CrisisCard';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import { CLIENT_MEMO_MAX } from '../../../../shared/src/limits/textLimits';
+import { restoreDraft, useDraftAutosave } from '../../../../shared/src/utils/useDraftAutosave';
 import type { ClientDetail } from './clientSheetTypes';
 
 interface Props {
@@ -17,20 +18,18 @@ interface Props {
 export function ClientMemoCard({ client, detail }: Props) {
   const tr = useTr();
   const [stored, setStored] = useState(client.memo ?? '');
-  const [text, setText] = useState(stored);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const [done, setDone] = useState(false);
-  const [open, setOpen] = useState(stored !== '');
+  const draftKey = `therapist_memo_draft_${client.telegramId}`; // несохранённое переживает смену вкладки
+  const [text, setText] = useState(() => restoreDraft<{ text: string }>(draftKey)?.text ?? stored);
+  const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false); const [done, setDone] = useState(false);
+  const [open, setOpen] = useState(stored !== '' || text !== stored);
   const field = useRef<HTMLTextAreaElement>(null);
   const [focusField, setFocusField] = useState(false); // раскрыли строку — фокус в поле
   useEffect(() => { if (focusField) field.current?.focus(); }, [focusField]);
-  const dirty = text.trim() !== stored;
+  const dirty = text.trim() !== stored; useDraftAutosave(draftKey, { text: dirty ? text : '' });
 
   async function save() {
     const memo = text.trim() || null;
-    setBusy(true);
-    setFailed(false);
+    setBusy(true); setFailed(false);
     const ok = await detail.saveSessionInfo({ memo });
     setBusy(false);
     setFailed(!ok);

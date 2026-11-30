@@ -62,7 +62,7 @@
 | «Достижения», «серия» | награды, дни подряд | `src/bot/bot.insight-metrics.ts`, `src/bot/bot.activity-streak.ts` | `webapp/src/sections/profile/AchievementsCard.tsx` |
 | «Сегодня» (день оценок), «часовой пояс» | день устройства явной датой, перечитывание в полночь, офлайн-очередь поверх ответа; пояс уведомлений берётся с устройства, пока не выбран руками (`notifyTimezoneChosen`) | `src/bot/device-timezone.ts`, `src/notification/notify-timezones.ts` (список выбора, копия shared) | `shared/src/today/useDayRatings.ts`, `shared/src/utils/useLocalDay.ts`, `shared/src/settings/timezones.ts` |
 | «Поделиться», карточка-картинка | шаринг | — | `webapp/src/share/ShareCardSheet.tsx` |
-| «Черновики» | незавершённые записи дневников и упражнений с текстом | `src/api/api.controller.ts` | `shared/src/utils/drafts.ts`, упражнения — `shared/src/utils/useDraftAutosave.ts` |
+| «Черновики» | незавершённые записи дневников и упражнений с текстом | `src/api/api.controller.ts` | `shared/src/utils/drafts.ts`, упражнения — `shared/src/utils/useDraftAutosave.ts`; заметка сессии и «О клиенте» у терапевта — `shared/src/therapy/noteDraft.ts` |
 | «Телефон доверия», кризисная карточка | при тревожных маркерах | `src/bot/crisis-metrics.ts` | `shared/src/components/CrisisCard.tsx` |
 | игра, «Неделя», «Понедельник», Саша, котик Мистер | отдельный пакет `game/`, по умолчанию «Неделя» (#1376): сцена `game/src/scenes/WeekScene.ts`, глава данными — `game/src/week/monday.ts`, концепт — `game/GAME_CONCEPT.md`; вход — блок «Игра» лендинга (`GameTeaser.tsx`) и `/game` бота (`src/telegram/game-command.ts`); кнопки финала — `game/src/therapyCta.ts` | `src/bot/game-metrics.service.ts`, раскладка — `game-metrics.tally.ts` | `game/src/main.ts` |
 | **Сайт, вход, бот, канал** | | | |
