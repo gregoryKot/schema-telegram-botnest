@@ -13,5 +13,6 @@
   "src/therapy/therapy-path.controller.ts": "контроллер под e2e-смоком ownership test/therapy-path.e2e-spec.ts (роль, чужой клиент, чужая фаза, пустое тело, все девять ручек) — e2e в этот подсчёт юнит-покрытия не входит",
   "src/therapy/guide-marks.controller.ts": "контроллер отметок справочника под e2e-смоком ownership test/guide-marks.e2e-spec.ts (роль, чужой клиент, пустое тело) — e2e в этот подсчёт юнит-покрытия не входит; логика — в GuideMarksService под юнитом",
   "src/therapy/note-plan-work.controller.ts": "контроллер одной ручки plan-work под e2e-смоком ownership test/therapy-plan.e2e-spec.ts (чужой терапевт, «сохранил → нашёл») — e2e в этот подсчёт юнит-покрытия не входит; логика — в note-plan-work.ts под юнитом",
-  "src/therapy/former-clients.controller.ts": "контроллер «бывших клиентов» (только чтение) под e2e-смоком ownership test/former-clients.e2e-spec.ts (чужой терапевт, не-бывший клиент → 404) — e2e в этот подсчёт юнит-покрытия не входит; логика — в former-clients.ts под юнитом"
+  "src/therapy/former-clients.controller.ts": "контроллер «бывших клиентов» (только чтение) под e2e-смоком ownership test/former-clients.e2e-spec.ts (чужой терапевт, не-бывший клиент → 404) — e2e в этот подсчёт юнит-покрытия не входит; логика — в former-clients.ts под юнитом",
+  "src/booking/calendar.providers.ts": "список провайдеров занятости календарей (вынесен из booking.registry.ts) — одна константа без ветвлений"
 }
