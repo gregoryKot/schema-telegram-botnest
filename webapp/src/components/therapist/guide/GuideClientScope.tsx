@@ -1,8 +1,8 @@
 import { useMemo, type ReactNode } from 'react';
 import type { ClientDetail } from '../clientSheetTypes';
 import { GuideClientContext, type GuideClientContextValue } from './guideClientContext';
-import { useDetailConceptAdd } from './useDetailConceptAdd';
-import { guideMarkClient, type GuideMarkClient } from './marks/useClientGuideMarks';
+import { useDetailGuideClient } from './useDetailConceptAdd';
+import type { GuideMarkClient } from './marks/useClientGuideMarks';
 
 const NONE: readonly string[] = [];
 
@@ -16,8 +16,6 @@ export function GuideClientScope({ client, modeIds, schemaIds, concernIds = NONE
 
 /** То же для вкладки карточки: клиент и его режимы, схемы и запросы из ClientDetail; «Добавить в концептуализацию» дописывает и обновляет вкладку. */
 export function DetailGuideScope({ detail, children }: { detail: ClientDetail; children: ReactNode }) {
-  const { selectedClient, activeModeIds, activeSchemaIds, activeConcernIds } = detail;
-  const client = useMemo(() => guideMarkClient(selectedClient), [selectedClient]);
-  const onAdd = useDetailConceptAdd(selectedClient?.telegramId);
-  return <GuideClientScope client={client} modeIds={activeModeIds} schemaIds={activeSchemaIds} concernIds={activeConcernIds} onAdd={onAdd}>{children}</GuideClientScope>;
+  const { client, onAdd } = useDetailGuideClient(detail);
+  return <GuideClientScope client={client} modeIds={detail.activeModeIds} schemaIds={detail.activeSchemaIds} concernIds={detail.activeConcernIds} onAdd={onAdd}>{children}</GuideClientScope>;
 }

@@ -1,7 +1,9 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { api, type UserId } from '../../../api';
 import { announceConceptAppended } from '../../modeMap/conceptAppendedEvent';
+import type { ClientDetail } from '../clientSheetTypes';
 import type { GuideEntryKind } from './guideClientsPick';
+import { guideMarkClient } from './marks/useClientGuideMarks';
 
 export const CONCEPT_FIELD = { mode: 'modeIds', schema: 'schemaIds', concern: 'concernIds' } as const;
 
@@ -16,4 +18,10 @@ export function useDetailConceptAdd(clientId: UserId | undefined) {
     api.trackEvent('guide_concept_add', { kind, from: 'card' });
     announceConceptAppended({ clientId, concept: saved });
   }, [clientId]);
+}
+
+/** Клиент карточки для контекста справочника и его «Добавить в концептуализацию». */
+export function useDetailGuideClient({ selectedClient }: ClientDetail) {
+  const client = useMemo(() => guideMarkClient(selectedClient), [selectedClient]);
+  return { client, onAdd: useDetailConceptAdd(selectedClient?.telegramId) };
 }
