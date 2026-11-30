@@ -56,10 +56,11 @@ describe('therapist-today.css: строки без белых вставок', (
   });
   it('строки сессий и списков — между линиями', () => {
     expect(rule(desk, '.tt-session')).toContain('border-top: 1px solid');
-    expect(rule(desk, '.tt-row')).toContain('border-bottom: 1px solid var(--line)');
+    expect(rule(desk, '.tt-row')).toContain('border-bottom: 1px solid var(--paper-sunk)');
   });
   it('кнопка листа сессий — по тексту на компьютере, во всю ширину на телефоне', () => {
-    expect(rule(desk, '.ds-btn.tt-open')).toContain('align-self: flex-start');
+    expect(desk).toMatch(/\.ds-btn\.tt-open \{ align-self: flex-start;/);
+    expect(desk).toMatch(/\.ds-btn\.tt-open \{ width: auto; \}/);
     expect(rule(phone, '.ds-btn.tt-open')).toContain('align-self: stretch');
   });
 });

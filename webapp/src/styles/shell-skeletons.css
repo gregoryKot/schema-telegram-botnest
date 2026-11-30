@@ -57,11 +57,11 @@
    бумаге, строки списков между линиями — по сетке экрана (therapist-today.css). */
 .sks-today-th { display: flex; flex-direction: column; gap: 28px; }
 .sks-counts { height: 20px; margin-top: -18px; }
-.sks-sessions { padding: 22px 22px 20px; border-radius: var(--r-16); gap: 12px; }
-.sks-session { display: flex; align-items: center; gap: 16px; min-height: 56px; border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
-.sks-row.sks-row--line { min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sks-sessions { --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); padding: 22px 22px 20px; border-radius: var(--r-16); gap: 12px; }
+.sks-session { display: flex; align-items: center; gap: 16px; min-height: 56px; border-top: 1px solid var(--sg-rule); }
+.sks-row.sks-row--line { min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--paper-sunk); }
 .sks-row--line + .sks-row--line { border-top: 0; }
-.sks-rows:has(> .sks-row--line) { border-top: 1px solid var(--line); }
+.sks-rows:has(> .sks-row--line) { border-top: 1px solid var(--paper-sunk); }
 .sks-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .sks-two .sks-col { gap: 14px; }
 /* Карточка клиента (CardSkeleton.tsx, r1 L5): шапка — те же поля и высоты, что .tk-head (therapist-card.css):

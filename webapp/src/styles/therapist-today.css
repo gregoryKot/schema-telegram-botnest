@@ -1,9 +1,12 @@
 /* Экран «Сегодня» кабинета терапевта (#1840, П2, макет 2). Префикс tt-. Шапка — eyebrow с датой, serif-приветствие
    и счётчики строкой; «Сессии сегодня» — лист неба со знаком, строки прямо на бумаге и одна залитая кнопка;
    «Требуют внимания» и «Активность клиентов» — строки между линиями, без белых коробок. */
-.tt-page { max-width: 1200px; gap: 28px; }
+.tt-page { max-width: 1200px; }
 /* Колонка кабинета — та же, что у списка и карточки клиента (index.css). */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .tt-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); } }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .tt-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
+  .ds-btn.tt-open { width: auto; }
+}
 
 .tt-head { gap: 6px; }
 /* ── Счётчики строкой: число serif, подпись рядом; не кнопки ── */
@@ -20,16 +23,16 @@
 .tt-block-title { margin: 0 0 4px; font: 400 22px/1.2 var(--serif); color: var(--text); }
 
 /* ── «Сессии сегодня»: лист неба, знак в углу, строки на бумаге между линиями ── */
-.tt-sessions { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 20px; }
+.tt-sessions { --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 20px; }
 .tt-sessions-sign { position: absolute; top: 18px; right: 18px; display: flex; }
 .tt-sessions-sign .pp-art { width: 54px; height: 32px; }
 .tt-sessions-title { margin: 0; padding-right: 64px; color: var(--text-sub); }
 .tt-session-list { display: flex; flex-direction: column; margin-top: 6px; }
 .tt-session {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: baseline;
-  min-height: 56px; padding: 10px 0; border-top: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  min-height: 56px; padding: 10px 0; border-top: 1px solid var(--sg-rule);
 }
-.tt-session:last-child { border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent); }
+.tt-session:last-child { border-bottom: 1px solid var(--sg-rule); }
 .tt-time { font-family: var(--serif); font-size: 24px; line-height: 1.1; }
 .ds-btn.tt-open { align-self: flex-start; margin-top: 8px; max-width: 100%; white-space: normal; text-wrap: balance; text-align: center; }
 .tt-sessions-empty { gap: 6px; padding: 16px 0 18px; }
@@ -44,8 +47,8 @@
 .tt-row-sub { font-size: 13px; color: var(--text-sub); }
 
 /* ── Строки между линиями: «Требуют внимания» и «Активность клиентов» ── */
-.tt-rows { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-.tt-row { display: grid; gap: 12px; align-items: center; min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.tt-rows { display: flex; flex-direction: column; border-top: 1px solid var(--paper-sunk); }
+.tt-row { display: grid; gap: 12px; align-items: center; min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--paper-sunk); }
 .tt-row .ds-avatar { width: 32px; height: 32px; font-size: 12px; }
 .tt-attn { grid-template-columns: 32px minmax(0, 1fr) auto; }
 .tt-attn .tt-row-sub { color: var(--accent-red); }
@@ -62,7 +65,6 @@
 .tt-session:focus-visible, .tt-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tt-page { gap: 22px; }
   /* «сегодня» у счётчиков — лишнее на узкой строке: экран и так «Сегодня». */
   .tt-count-tail { display: none; }
   .tt-cols { grid-template-columns: minmax(0, 1fr); gap: 22px; }
