@@ -478,4 +478,17 @@ describe('сессия и код 2FA', () => {
     fireEvent.click(screen.getByText('Разрешить доступ'));
     await waitFor(() => expect(screen.getByText('Готово')).toBeTruthy());
   });
+
+  it('неверный код источника → «Код не подошёл», поле остаётся', async () => {
+    renderAt('/link?code=ABCD2345');
+    await waitFor(() => expect(screen.getByText('Разрешить доступ')).toBeTruthy());
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(new Response(JSON.stringify({ reason: 'source_totp_required' }), { status: 403 })));
+    confirmAck();
+    fireEvent.click(screen.getByText('Разрешить доступ'));
+    fireEvent.change(await screen.findByLabelText('Код второго аккаунта'), { target: { value: '000000' } });
+    fireEvent.click(screen.getByText('Разрешить доступ'));
+    await screen.findByText(/Код не подошёл/);
+    expect(screen.getByLabelText('Код второго аккаунта')).toBeTruthy();
+  });
 });
