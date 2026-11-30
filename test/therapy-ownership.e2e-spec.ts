@@ -341,11 +341,16 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
   });
 
   it('«Убрать из концептуализации»: T2 без связи — 403, T1 снимает → GET не находит', async () => {
-    const url = `/api/therapy/conceptualization/${C1_ID}/remove`;
-    const t2 = await agentAs(T2).post(url, { modeIds: ['vulnerable_child'] });
+    const t2 = await agentAs(T2).post(
+      `/api/therapy/conceptualization/${C1_ID}/remove`,
+      { modeIds: ['vulnerable_child'] },
+    );
     expect(t2.status).toBe(403);
     const t1 = agentAs(T1);
-    const res = await t1.post(url, { modeIds: ['vulnerable_child'] });
+    const res = await t1.post(
+      `/api/therapy/conceptualization/${C1_ID}/remove`,
+      { modeIds: ['vulnerable_child'] },
+    );
     expect(res.status).toBeLessThan(300);
     const got = await t1.get(`/api/therapy/conceptualization/${C1_ID}`);
     expect(got.body.modeIds).toEqual(['punitive_critic']);

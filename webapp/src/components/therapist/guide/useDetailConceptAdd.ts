@@ -16,7 +16,8 @@ export function useDetailConceptChange(clientId: UserId | undefined, op: 'add' |
     if (clientId == null) return;
     const body = { [CONCEPT_FIELD[kind]]: [id] };
     const saved = op === 'add' ? await api.appendConceptualization(clientId, body) : await api.removeFromConceptualization(clientId, body);
-    api.trackEvent(op === 'add' ? 'guide_concept_add' : 'guide_concept_remove', { kind, from: 'card' });
+    if (op === 'add') api.trackEvent('guide_concept_add', { kind, from: 'card' });
+    else api.trackEvent('guide_concept_remove', { kind, from: 'card' });
     if (saved) announceConceptAppended({ clientId, concept: saved });
   }, [clientId, op]);
 }

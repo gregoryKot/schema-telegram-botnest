@@ -53,7 +53,8 @@ export function useReferenceClient(fixed?: GuideMarkClient) {
   const change = useCallback((op: 'add' | 'remove') => async (clientId: UserId, kind: GuideEntryKind, id: string, from: GuideConceptAddFrom) => {
     const body = { [CONCEPT_FIELD[kind]]: [id] };
     const saved = op === 'add' ? await api.appendConceptualization(clientId, body) : await api.removeFromConceptualization(clientId, body);
-    api.trackEvent(op === 'add' ? 'guide_concept_add' : 'guide_concept_remove', { kind, from });
+    if (op === 'add') api.trackEvent('guide_concept_add', { kind, from });
+    else api.trackEvent('guide_concept_remove', { kind, from });
     if (!saved) return;
     changed(clientId, saved);
     announceConceptAppended({ clientId, concept: saved });
