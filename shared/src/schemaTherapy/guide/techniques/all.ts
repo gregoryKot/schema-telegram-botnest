@@ -30,7 +30,7 @@ import { buildImageryModeDialogueTechniques } from './imageryModeDialogue';
 import { buildFormulationWithLuz as buildFormulationTechniques } from './luzFamilyWrap';
 import { buildEvidenceWorkWithLuz as buildEvidenceWorkTechniques } from './luzEvidenceWrap';
 import { buildEvidenceLifeReviewTechniques } from './evidenceLifeReview';
-import { buildRuptureRepairTechniques } from './ruptureRepair';
+import { buildRuptureRepairTechniques } from './ruptureRepairReiss';
 import { buildBodyGroundingTechniques } from './bodyGrounding';
 import { buildBodyValuesTechniques } from './bodyValues';
 import { buildOnlineTechniques } from './online';
