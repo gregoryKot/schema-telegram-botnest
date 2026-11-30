@@ -16,10 +16,9 @@ import { useGuideOpen, type GuideOpenKind as Kind } from './useGuideOpen';
  * Режимы, схемы и запросы клиента строками для вкладки плана («Справочник советует»): тап — лист справочника в контексте клиента
  * (лист запроса открывает вызвавший через `onOpenConcern`, иначе свой); `extra` — подпись справа у строки (счётчик плана).
  * Клиента или контекста нет — блока нет. Событие guide_client_context_open — какая строка открыта, без клиента и записи.
- * `bare` — прежний флаг вызывающего (строки без заголовка — теперь единственный вид), значения не имеет.
  */
 export function ConceptGuideBlock({ guide, extra, onPlan, from = 'concept', onOpenConcern }: {
-  onPlan?: PlanFn; from?: GuideClientContextFrom; bare?: boolean; onOpenConcern?: (id: string) => void;
+  onPlan?: PlanFn; from?: GuideClientContextFrom; onOpenConcern?: (id: string) => void;
   guide: Pick<ConceptGuideActions, 'onOpenMode' | 'onOpenSchema' | 'onOpenTechnique'>;
   extra?: (item: { kind: Kind; id: string }) => ReactNode;
 }) {
