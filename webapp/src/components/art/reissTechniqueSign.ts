@@ -8,6 +8,7 @@ import { STEVENS_TECHNIQUE_SIGN } from './stevensTechniqueSign';
 export const REISS_TECHNIQUE_SIGN: Record<ReissTechniqueId, GuideSign> = {
   boundary_walk_demo: 'edge_line',
   detached_paper_masks: 'paper_masks',
+  double_asking: 'double_ask',
 };
 
 /** Хвост цепочки: Стивенс–Рёдигер и Райс–Фогель. */
