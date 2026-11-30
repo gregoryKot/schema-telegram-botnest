@@ -58,6 +58,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
       {
         schemaIds: ['abandonment'],
         modeIds: ['vulnerable_child'],
+        concernIds: ['anxiety'],
         earlyExperience: 'ИСТОКИ: мама уходила',
         goals: 'ЗАДАЧА ТЕРАПИИ: опора',
         modeTransitions: 'Страх → уход в себя',
@@ -94,6 +95,37 @@ describe('e2e ownership: схема случая клиенту (concept share)'
   afterAll(async () => {
     await cleanupOwnershipFixtures(prisma, ALL);
     await app.close();
+  });
+
+  it('concept-index: терапевт видит своего клиента, чужой — нет, клиент — 403', async () => {
+    const mine = await agentAs(T1).get('/api/therapy/concept-index');
+    expect(mine.status).toBe(200);
+    expect(mine.body.clients).toEqual([
+      {
+        clientId: String(C1),
+        modeIds: ['vulnerable_child'],
+        schemaIds: ['abandonment'],
+        concernIds: ['anxiety'],
+      },
+    ]);
+    const other = await agentAs(T2).get('/api/therapy/concept-index');
+    expect(other.body.clients).toEqual([]);
+    expect((await agentAs(C1).get('/api/therapy/concept-index')).status).toBe(
+      403,
+    );
+  });
+
+  it('дописал запрос из справочника → concept-index его видит; повтор без дубля; чужой терапевт — 403', async () => {
+    const url = `/api/therapy/conceptualization/${C1}/append`;
+    expect((await agentAs(T1).post(url, { concernIds: ['bpd'] })).status).toBe(
+      201,
+    );
+    await agentAs(T1).post(url, { concernIds: ['bpd'] });
+    const idx = await agentAs(T1).get('/api/therapy/concept-index');
+    expect(idx.body.clients[0].concernIds).toEqual(['anxiety', 'bpd']);
+    expect((await agentAs(T2).post(url, { concernIds: ['ocd'] })).status).toBe(
+      403,
+    );
   });
 
   it('по умолчанию схема не показана: клиенту 404, в «Мой терапевт» строки нет', async () => {

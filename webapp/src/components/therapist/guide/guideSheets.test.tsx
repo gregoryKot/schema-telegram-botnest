@@ -44,14 +44,27 @@ describe('ModeGuideSheet', () => {
     expect(within(dialog).getByRole('heading', { level: 2, name: 'Уязвимый Ребёнок' })).toBeTruthy();
     expect(within(dialog).getByText('Режим')).toBeTruthy();
     expect(screen.getByText(FIXTURE_GUIDE.what)).toBeTruthy();
-    expect(allRegions()).toEqual(['Цель', 'На сессии', 'Как работать', 'Между сессиями', 'Где застревают', 'Источники']);
+    expect(allRegions()).toEqual(['Цель', 'На сессии', 'Что делать', 'Задания', 'Где застревают', 'Источники']);
     expect(within(screen.getByRole('region', { name: 'Цель' })).getByText(FIXTURE_GUIDE.goal)).toBeTruthy();
     tab('На сессии');
-    const leads = within(screen.getByRole('region', { name: 'Как работать' })).getAllByRole('listitem')
+    const leads = within(screen.getByRole('region', { name: 'Что делать' })).getAllByRole('listitem')
       .map((li) => li.querySelector('.gd-card-title')?.textContent);
     expect(leads).toEqual(['Терапевтические отношения (в отношениях)', 'Когнитивные (через понимание)', 'Эмпирические (через чувства и образы)']);
     tab('Теория');
-    expect(within(screen.getByRole('region', { name: 'Источники' })).getByText(FIXTURE_GUIDE.sources)).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Источники' })).getByText('Schema Therapy in Practice, 2013')).toBeTruthy();
+  });
+
+  it('длинная суть: в шапке первая фраза, остаток — первым абзацем «Кратко» перед целью', () => {
+    const guide = { ...FIXTURE_GUIDE, what: 'Первая фраза сути. Вторая фраза сути.' };
+    render(
+      <MemoryRouter>
+        <ModeGuideSheet modeName="Уязвимый Ребёнок" view={{ ...FIXTURE_VIEW, guide }} onOpenTechnique={() => {}} onClose={() => {}} />
+      </MemoryRouter>,
+    );
+    const rest = screen.getByText('Вторая фраза сути.');
+    expect(rest.closest('.gd-hero')).toBeNull();
+    expect(screen.getByText('Первая фраза сути.').closest('.gd-hero')).toBeTruthy();
+    expect(rest.compareDocumentPosition(screen.getByRole('region', { name: 'Цель' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('«Где застревают» — на вкладке «Теория»: по тапу вкладки открывается', () => {
@@ -68,19 +81,21 @@ describe('ModeGuideSheet', () => {
         <ModeGuideSheet modeName="Уязвимый Ребёнок" view={{ ...FIXTURE_VIEW, guide: bare }} onOpenTechnique={() => {}} onClose={() => {}} />
       </MemoryRouter>,
     );
-    expect(allRegions()).toEqual(['Цель', 'На сессии', 'Между сессиями', 'Источники']);
+    expect(allRegions()).toEqual(['Цель', 'На сессии', 'Задания', 'Источники']);
     expect(screen.queryByRole('button', { name: 'Подробнее' })).toBeNull();
   });
 
-  it('переписанный раздел: «Как это звучит» репликами в кавычках, пункты `more` — «Подробнее» на «Теории»', () => {
+  it('переписанный раздел: «Что сказать клиенту» первой на «На сессии» репликами в кавычках, пункты `more` — «Подробнее» на «Теории»', () => {
     const guide = { ...FIXTURE_GUIDE, voice: ['Я рядом', ' '], more: ['Оттенки режима'] };
     render(
       <MemoryRouter>
         <ModeGuideSheet modeName="Уязвимый Ребёнок" view={{ ...FIXTURE_VIEW, guide }} onOpenTechnique={() => {}} onClose={() => {}} />
       </MemoryRouter>,
     );
-    expect(regions()[0]).toBe('Как это звучит');
-    const lines = within(screen.getByRole('region', { name: 'Как это звучит' })).getAllByText(/^«/);
+    expect(screen.queryByRole('region', { name: 'Что сказать клиенту' })).toBeNull();
+    tab('На сессии');
+    expect(regions()[0]).toBe('Что сказать клиенту');
+    const lines = within(screen.getByRole('region', { name: 'Что сказать клиенту' })).getAllByText(/^«/);
     expect(lines.map((l) => [l.tagName, l.textContent])).toEqual([['BLOCKQUOTE', '«Я рядом»']]);
     expect(screen.queryByRole('region', { name: 'Подробнее' })).toBeNull();
     tab('Теория');
@@ -96,11 +111,11 @@ describe('ModeGuideSheet', () => {
     expect(onOpenTechnique).toHaveBeenCalledWith('chairwork');
   });
 
-  it('«Между сессиями»: название, серым пояснение или инструкция, «Дать заданием» отдаёт пункт', () => {
+  it('«Задания»: название, серым пояснение или инструкция, «Дать заданием» отдаёт пункт', () => {
     const onAssign = vi.fn();
     renderMode(onAssign);
     tab('Задания');
-    const between = within(screen.getByRole('region', { name: 'Между сессиями' }));
+    const between = within(screen.getByRole('region', { name: 'Задания' }));
     expect(between.getByText('от Здорового Взрослого')).toBeTruthy();
     expect(between.getByText('Пять минут в день побыть рядом с детским образом')).toBeTruthy();
     fireEvent.click(between.getByRole('button', { name: 'Дать заданием: Встреча со своим маленьким Я' }));
@@ -116,7 +131,7 @@ describe('ModeGuideSheet', () => {
 });
 
 describe('TechniqueSheet', () => {
-  it('герой — название и суть; «Когда не делать» плашкой сразу под ним; шаги нумерованным списком; доказательность — на «Теории»', () => {
+  it('герой — название и суть; «Когда не делать» плашкой сразу под ним; шаги нумерованным списком; исследования — на «Теории»', () => {
     render(<MemoryRouter><TechniqueSheet technique={FIXTURE_TECHNIQUES[0]} onClose={() => {}} /></MemoryRouter>);
     const dialog = screen.getByRole('dialog', { name: 'Рескриптинг образов' });
     expect(within(dialog).getByRole('heading', { level: 2, name: 'Рескриптинг образов' })).toBeTruthy();
@@ -131,7 +146,7 @@ describe('TechniqueSheet', () => {
     expect(steps.tagName).toBe('OL');
     expect(within(steps).getAllByRole('listitem').map((li) => li.textContent)).toEqual(FIXTURE_TECHNIQUES[0].steps);
     tab('Теория');
-    expect(regions()).toEqual(['Доказательность', 'Источники']);
+    expect(regions()).toEqual(['Исследования', 'Источники']);
   });
 
   it('у техники без «Когда», предостережений и доказательности этих разделов нет, вкладка «Кратко» пропадает', () => {
@@ -150,10 +165,12 @@ describe('TechniqueSheet', () => {
     expect(within(screen.getByRole('region', { name: 'В схема-терапии' })).getByText(t.pairsWith)).toBeTruthy();
   });
 
-  it('переписанная техника: «Как это звучит» на «Кратко», пункты `more` — на «Теории»', () => {
+  it('переписанная техника: «Что сказать клиенту» перед шагами, пункты `more` — на «Теории»', () => {
     const t = { ...FIXTURE_TECHNIQUES[0], voice: ['Что самое маленькое?'], more: ['Срыв — повод разобраться'] };
     render(<MemoryRouter><TechniqueSheet technique={t} onClose={() => {}} /></MemoryRouter>);
-    expect(regions()).toEqual(['Когда не делать', 'Как это звучит', 'Когда']);
+    expect(regions()).toEqual(['Когда не делать', 'Когда']);
+    tab('Как проводить');
+    expect(regions()).toEqual(['Что сказать клиенту', 'Как проводить']);
     expect(screen.getByText('«Что самое маленькое?»')).toBeTruthy();
     tab('Теория');
     expect(screen.getByText('Срыв — повод разобраться')).toBeTruthy();
@@ -178,7 +195,7 @@ describe('история в листах', () => {
     expect(session.getByText('делали 2 раза, последний 5 ноя')).toBeTruthy();
     expect(session.queryAllByText(/делали/)).toHaveLength(1);
     tab('Задания');
-    const between = within(screen.getByRole('region', { name: 'Между сессиями' }));
+    const between = within(screen.getByRole('region', { name: 'Задания' }));
     expect(between.getByText('давали 12 окт · выполнено')).toBeTruthy();
     expect(between.queryAllByText(/давали/)).toHaveLength(1);
   });

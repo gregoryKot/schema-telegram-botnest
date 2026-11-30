@@ -83,3 +83,20 @@ describe('useWhySheet — ждёт конца очереди входов', () =
     expect(result.current.mode).toBeNull();
   });
 });
+
+describe('useWhySheet — «Подробнее» после подсказки', () => {
+  it('close("more") закрывает подсказку и открывает лист «Зачем это всё»; без аргумента — нет', () => {
+    const { result } = renderHook(() => useWhySheet({ ready: true, hasHistory: false }));
+    expect(result.current.mode).toBe('auto');
+    expect(result.current.sheet).toBe(false);
+    act(() => result.current.close('more'));
+    expect(result.current.mode).toBeNull();
+    expect(result.current.sheet).toBe(true);
+    expect(isWhySeen()).toBe(true);
+    act(() => result.current.closeSheet());
+    expect(result.current.sheet).toBe(false);
+    act(() => result.current.open());
+    act(() => result.current.close());
+    expect(result.current.sheet).toBe(false);
+  });
+});

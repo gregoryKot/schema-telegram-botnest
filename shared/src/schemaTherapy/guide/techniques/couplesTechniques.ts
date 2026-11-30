@@ -1,5 +1,5 @@
 import type { TechniqueGuideBuilder } from '../types';
-import { buildCoupleFriendshipTechniques } from './coupleFriendship';
+import { buildCoupleFriendshipTechniques } from './couplesStevens';
 import { buildMutualReparentingTechniques } from './mutualReparenting';
 
 export { playAndJoyCouplesMore } from './playAndJoyCouples';

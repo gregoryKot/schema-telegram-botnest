@@ -40,7 +40,7 @@ const SOURCES: Record<GuideArticleKind, ArticleSource> = {
         kind: 'schema' as const,
         id: g.schemaId,
         title: getSchemaById(g.schemaId)?.name ?? g.schemaId,
-        // Лист рисует фразу репарентинга и реплики одним разделом «Как это звучит».
+        // Лист рисует фразу репарентинга и реплики одним разделом «Что сказать клиенту».
         sections: sectionsOf({
           ...g,
           voice: [g.reparenting, ...(g.voice ?? [])],

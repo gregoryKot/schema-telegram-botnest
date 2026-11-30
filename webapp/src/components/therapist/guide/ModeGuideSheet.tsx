@@ -7,8 +7,9 @@ import { modeGuideLook, schemaGuideLook } from './guideLook';
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
 import { articleAddress } from './marks/guideMarkModel';
 import { GuidePoints } from './GuidePoints';
+import { GuideClientBadge } from './GuideClientBadge';
 import { GuideRelated } from './GuideRelated';
-import { GuideSheet, type GuideSheetActions } from './GuideSheet';
+import { GuideSheet, type GuideSheetActions } from './GuideTabbedSheet';
 
 type Props = GuideSheetActions & {
   modeName: string; view: ModeGuideView;
@@ -19,8 +20,8 @@ type Props = GuideSheetActions & {
 };
 
 /**
- * Лист режима (#995) вкладками GuideSheet: герой со знаком группы (modeGuideLook); «Кратко» — как звучит, цель, схемы
- * строками (обратная сторона «Режимов» схемы); «На сессии» — техники и каналы карточками; «Между сессиями»; «Теория».
+ * Лист режима (#995) вкладками GuideSheet: герой со знаком группы (modeGuideLook); «Кратко» — суть, цель, схемы
+ * строками (обратная сторона «Режимов» схемы); «На сессии» — что сказать клиенту, техники и «Что делать» карточками; «Задания»; «Теория».
  * Открывается «Подробнее о режиме» на плашке «Обычно в методе».
  */
 export function ModeGuideSheet({ modeName, view, onOpenSchema, onOpenConcern, ...actions }: Props) {
@@ -35,15 +36,15 @@ export function ModeGuideSheet({ modeName, view, onOpenSchema, onOpenConcern, ..
   return (
     <GuideSheet
       label="Режим" title={modeName} lede={guide.what} voice={guide.voice} view={view} {...actions}
-      look={modeGuideLook(guide.modeId)} at={at} article={{ kind: 'mode', id: guide.modeId }}
+      look={modeGuideLook(guide.modeId)} badge={<GuideClientBadge kind="mode" id={guide.modeId} />} at={at} article={{ kind: 'mode', id: guide.modeId }}
       lead={<GuideSection title="Цель" text={guide.goal} address={at('goal')} />}
       related={<GuideRelated groups={[
-        { title: 'Схемы', address: at('schemas'), items: view.schemas, look: schemaGuideLook, onOpen: onOpenSchema },
-        { title: 'Запросы', items: onOpenConcern ? view.concerns : [], look: concernGuideLook, onOpen: onOpenConcern },
+        { kind: 'schema', address: at('schemas'), items: view.schemas, look: schemaGuideLook, onOpen: onOpenSchema },
+        { kind: 'concern', items: onOpenConcern ? view.concerns : [], look: concernGuideLook, onOpen: onOpenConcern },
       ]} />}
     >
       {channels.length > 0 && (
-        <GuideSection title="Как работать">
+        <GuideSection title="Что делать">
           <GuidePoints items={channels} />
         </GuideSection>
       )}

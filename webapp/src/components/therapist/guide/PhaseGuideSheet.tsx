@@ -6,7 +6,8 @@ import { GuideLinkRows } from './GuideLinkRows';
 import { GuideSection } from './GuideSection';
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuidePage } from './GuideSheet';
-import { GuideTechniques } from './GuideTechniques';
+import { GuideRelated } from './GuideRelated';
+import { modeGuideLook, techniqueGuideLook } from './guideLook';
 import { articleAddress } from './marks/guideMarkModel';
 
 /** Переходы с листа фазы: открыть лист режима, техники, заметки «Для терапевта» или соседний лист пути. */
@@ -16,8 +17,8 @@ export interface PhaseLinks {
   onOpenNote: (id: string) => void;
 }
 
-const BEFORE = ['goal', 'timing', 'tasks', 'points', 'stages', 'stance'] as const;
-const AFTER = ['transition', 'mistakes', 'caveats', 'variants', 'stuck'] as const;
+const DOING = ['goal', 'timing', 'points', 'stages', 'stance', 'tasks', 'transition'] as const;
+const STUCK = ['stuck', 'mistakes', 'caveats', 'variants'] as const;
 
 /**
  * Лист вкладки «Путь терапии»: каркас GuidePage — в шапке «Фаза N» (у обзора — «Путь терапии»), герой с тем, что в фазе
@@ -29,16 +30,20 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
 }) {
   const { phase, modes, techniques, notes, prev, next } = view;
   const at = articleAddress('phase', phase.id);
-  const part = (key: (typeof BEFORE)[number] | (typeof AFTER)[number]) => {
+  const part = (key: (typeof DOING)[number] | (typeof STUCK)[number]) => {
     const value = phase[key];
     const points = Array.isArray(value) ? value.filter((p) => p.trim()) : undefined;
     if (points?.length === 0) return null;
+    // Пункты с номером в тексте («1. Оценка…») — шаги: номер ставит список, иначе он двоится с точкой пункта.
+    const numbered = !!points?.every((p) => /^\d+\.\s/.test(p));
     return (
       <GuideSection key={key} title={PHASE_TITLES[key]} text={Array.isArray(value) ? undefined : value} address={at(key)}>
-        {points && <GuidePoints items={points} />}
+        {points && <GuidePoints items={numbered ? points.map((p) => p.replace(/^\d+\.\s+/, '')) : points} ordered={numbered} />}
       </GuideSection>
     );
   };
+  const techniqueRows = techniques.map((t) => ({ id: t.id, name: t.name, sub: t.summary }));
+  const techniqueLook = (id: string) => { const t = techniques.find((x) => x.id === id); return t ? techniqueGuideLook(t) : null; };
   const around = [
     ...(prev ? [{ id: prev.id, name: `Раньше: ${prev.name}` }] : []),
     ...(next ? [{ id: next.id, name: `Дальше: ${next.name}` }] : []),
@@ -48,20 +53,14 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
       label={phaseLabel(view.step, phase.group)} title={phase.name} lede={phase.essence} onClose={onClose}
       look={pathSheetLook(phase.id)} more={phase.more} sources={phase.sources}
     >
-      {BEFORE.map(part)}
-      {modes.length > 0 && (
-        <GuideSection title={PHASE_TITLES.modeIds} address={at('modeIds')}>
-          <GuideLinkRows items={modes} onOpen={onOpenMode} />
-        </GuideSection>
-      )}
-      <GuideTechniques title={PHASE_TITLES.techniques} techniques={techniques} address={at('techniques')} onOpen={onOpenTechnique} />
-      {notes.length > 0 && (
-        <GuideSection title={PHASE_TITLES.noteIds} address={at('noteIds')}>
-          <GuideLinkRows items={notes} onOpen={onOpenNote} />
-        </GuideSection>
-      )}
-      {AFTER.map(part)}
+      {DOING.map(part)}
       <GuideVoice lines={phase.voice} address={at('voice')} />
+      {STUCK.map(part)}
+      <GuideRelated groups={[
+        { kind: 'mode', address: at('modeIds'), items: modes, look: modeGuideLook, onOpen: onOpenMode },
+        { kind: 'technique', address: at('techniques'), items: techniqueRows, look: techniqueLook, onOpen: (id) => onOpenTechnique(id as TechniqueId) },
+        { kind: 'note', address: at('noteIds'), items: notes, onOpen: onOpenNote },
+      ]} />
       <GuideLinkRows items={around} onOpen={onOpenPhase} />
     </GuidePage>
   );

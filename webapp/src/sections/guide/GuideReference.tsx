@@ -16,6 +16,7 @@ import { GuideReferenceSkeleton } from './GuideReferenceSkeleton';
 import { useRouteGuideSheet } from './guideSheetRoute';
 import { useAddressSheet } from './guideAddressSheet';
 import { useReferenceSheets } from './useReferenceSheets';
+import { useReferenceClient } from './useReferenceClient';
 import type { GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
 
 /**
@@ -41,7 +42,7 @@ export function GuideReference({ onRetry, client, openAddress }: {
  * Поиск по названиям и текстам листов, вкладки разделов на линии (LineTabs; у «Схем» справа — вид)
  * и список. Пустой раздел в переключатель не попадает. Листы — useReferenceSheets.
  */
-function GuideReferenceLoaded({ texts, client, openAddress }: { texts: Guide; client?: GuideMarkClient; openAddress?: string }) {
+function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { texts: Guide; client?: GuideMarkClient; openAddress?: string }) {
   const form = useAddressForm();
   const tr = useMemo(() => (ty: string, vy: string) => pickForm(form, ty, vy), [form]);
   const ref = useMemo(() => buildReference(texts, tr), [texts, tr]);
@@ -49,6 +50,7 @@ function GuideReferenceLoaded({ texts, client, openAddress }: { texts: Guide; cl
   const [tab, setTab] = useState<ReferenceTab>('modes');
   const [query, setQuery] = useState('');
   const [schemaView, setSchemaView] = useState<SchemaView>('list');
+  const { client, scope } = useReferenceClient(fixedClient);
   const { open, sheets, markCoping } = useReferenceSheets(texts, tr, client);
   const tabs = REFERENCE_TABS.filter((t) => ref[t.id].length > 0);
   const body = useMemo(() => buildReferenceBody(texts, tr), [texts, tr]);
@@ -63,7 +65,7 @@ function GuideReferenceLoaded({ texts, client, openAddress }: { texts: Guide; cl
   };
   useAddressSheet(ref, open, openAddress);
   useRouteGuideSheet(ref, open); // лист из общего поиска (⌘K): состояние маршрута → open
-  return (
+  return scope(
     <div className="gr-column">
       <input
         type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80}

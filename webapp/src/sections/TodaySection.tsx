@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Need } from '../types';
 import { CaseFlowHost } from '../components/caseFlow/CaseFlowHost';
 import { WhySheet } from '../components/WhySheet';
+import { FirstRunTour } from '../components/tour/FirstRunTour';
 import '../styles/client-today.css';
 import { HomeTiles } from './today/HomeTiles';
 import { useTodayData } from './today/useTodayData';
@@ -20,7 +21,7 @@ interface Props {
   refreshKey?: number; onSearch?: () => void;
 }
 
-// Главная «Сегодня» (docs/design/CLIENT_SIMPLE_2026-10.md): приветствие, «Зачем это?»
+// Главная «Сегодня» (docs/design/CLIENT_SIMPLE_2026-10.md): приветствие, «Зачем это?» (подсказка по экрану)
 // и три действия — трекер, «Что случилось», дневник (лист QuickEntrySheet). Владелец
 // 2026-11-05: «на экране только 3 кнопки и больше ничего» — задания, лента дня,
 // сигнальная карточка, «Подышим» и строка про терапию переехали на «Ещё».
@@ -57,7 +58,8 @@ export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refr
       />
 
       {quickOpen && <QuickEntrySheet onClose={() => setQuickOpen(false)} onSaved={reloadDiaries} />}
-      {why.mode && <WhySheet auto={why.mode === 'auto'} onClose={why.close} />}
+      {why.mode && <FirstRunTour auto={why.mode === 'auto'} onClose={why.close} />}
+      {why.sheet && <WhySheet onClose={why.closeSheet} />}
       {caseOpen && (
         <CaseFlowHost
           start={caseOpen}

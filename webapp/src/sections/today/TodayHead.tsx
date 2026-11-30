@@ -1,5 +1,4 @@
 import { homeGreeting } from './helpers';
-import { formatGreetingDate } from './greetingDate';
 import { FindButton } from '../../components/FindButton';
 import { SignArt } from '../../components/art/SignArt';
 import { hitboxStyle } from '../../../../shared/src/utils/hitbox';
@@ -8,12 +7,11 @@ const MAP_HIT = hitboxStyle(30, 20);
 
 interface Props { firstName: string; onWhy: () => void; onSearch?: () => void; onMap?: () => void; mapNew?: boolean }
 
-// Шапка «Сегодня»: дата, «Зачем это?», знак «Карты себя» (Cluster, как строка на «Ещё»; точка — на карте
+// Шапка «Сегодня»: «Зачем это?», знак «Карты себя» (Cluster; точка — на карте
 // новое) и лупа поиска (только телефон) в одной строке, ниже приветствие. На ≥768 — на всю ширину колонки.
 export const TodayHead = ({ firstName, onWhy, onSearch, onMap, mapNew }: Props) => (
   <header className="ct-head">
     <div className="ct-head-top">
-      <div className="ds-eyebrow">{formatGreetingDate()}</div>
       <button type="button" className="ct-link ct-head-why" onClick={onWhy}>Зачем это?</button>
       {onMap && (
         <button type="button" className="ct-head-map" style={MAP_HIT.outer} onClick={onMap} title="Карта себя"

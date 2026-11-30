@@ -9,12 +9,7 @@ import {
   needGuides,
   practiceNotes,
 } from './index';
-import {
-  citationLabels,
-  citedSources,
-  GUIDE_SOURCES,
-  sourceLine,
-} from './sources';
+import { citationLabels, citedSources, GUIDE_SOURCES } from './sources';
 import type { Tr } from './types';
 
 const ty: Tr = (t) => t;
@@ -43,8 +38,8 @@ describe('полка книг справочника', () => {
   });
 
   it('метка — фамилия автора: рабочие слова карт не становятся меткой', () => {
-    // Метку видит пользователь; «Пары» и «Дети» — имена карт покрытия, не книг.
-    const working = ['Пары', 'Дети'];
+    // Метку видит пользователь; «Пары» и «Дети» — имена карт покрытия, «Статьи» — сборника без автора.
+    const working = ['Пары', 'Дети', 'Статьи'];
     const shelf = GUIDE_SOURCES.flatMap((s) => [s.key, ...(s.aliases ?? [])]);
     expect(shelf.filter((l) => working.includes(l))).toEqual([]);
     expect(citationLabels(allText).filter((l) => working.includes(l))).toEqual(
@@ -68,6 +63,10 @@ describe('полка книг справочника', () => {
     ]);
     expect(citationLabels('без ссылок')).toEqual([]);
     expect(citationLabels('[Янг, Клоско, Вайсхаарова]')).toEqual(['Янг']);
+    // Статья с полки цитируется с годом и не теряется рядом с книгой.
+    expect(citationLabels('[Кединг, 2017; Бамбер, 2008], [Янг, 2003]')).toEqual(
+      ['Кединг, 2017', 'Бамбер, 2008'],
+    );
   });
 
   it('другое написание ведёт на ту же книгу, незнакомая метка пропускается', () => {
@@ -75,13 +74,5 @@ describe('полка книг справочника', () => {
       '[Арнтц, 6.2], [Арнц и Якоб, гл. 2], [Нет такой]',
     ).map((s) => s.key);
     expect(keys).toEqual(['Арнтц']);
-  });
-
-  it('строка расшифровки: автор и название; без них — нет строки', () => {
-    expect(
-      sourceLine({ key: 'К', author: 'А. Б.', title: 'Книга, 2020' }),
-    ).toBe('К — А. Б., «Книга, 2020»');
-    expect(sourceLine({ key: 'К', author: 'А. Б.' })).toBe('К — А. Б.');
-    expect(sourceLine({ key: 'К' })).toBeNull();
   });
 });

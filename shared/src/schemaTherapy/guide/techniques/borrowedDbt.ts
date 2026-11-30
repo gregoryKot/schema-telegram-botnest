@@ -30,7 +30,7 @@ export const buildBorrowedDbtTechniques: TechniqueGuideBuilder = (tr) => [
     cautions:
       'Тон — любопытство, а не допрос: для клиента с Карающим Критиком разбор легко становится судом. Начинают с признания, что поведение чему-то служило.',
     sources:
-      'Linehan M. M. Cognitive-Behavioral Treatment of Borderline Personality Disorder. Guilford Press, 1993, гл. 9 «Core Strategies: Part II. Problem Solving».',
+      'Linehan M. M. Cognitive-Behavioral Treatment of Borderline Personality Disorder. Guilford Press, 1993, гл. 9 «Core Strategies: Part II. Problem Solving»',
   },
   {
     id: 'distress_tolerance',
@@ -58,7 +58,7 @@ export const buildBorrowedDbtTechniques: TechniqueGuideBuilder = (tr) => [
     cautions:
       'Навыки переживания пика — на кризис, а не на каждый день: постоянное отвлечение превращается в Отстранённого Защитника. Противоположное действие не годится, когда чувство по делу: страх перед реальной опасностью слушают.',
     sources:
-      'Linehan M. M. DBT Skills Training Manual. 2nd ed. Guilford Press, 2015.',
+      'Linehan M. M. DBT Skills Training Manual. 2nd ed. Guilford Press, 2015, [Рёдигер, гл. 11]',
   },
   {
     id: 'validation_levels',
@@ -87,6 +87,6 @@ export const buildBorrowedDbtTechniques: TechniqueGuideBuilder = (tr) => [
     cautions:
       'Валидируют чувство и то, что в поступке понятно, — не сам вредный поступок и не слова Критика. Валидация без шага к изменению оставляет клиента там же: в ДБТ её держат в паре с изменением.',
     sources:
-      'Linehan M. M. Validation and psychotherapy. В: Bohart A. C., Greenberg L. S. (eds.). Empathy Reconsidered: New Directions in Psychotherapy. American Psychological Association, 1997, с. 353–392.',
+      'Linehan M. M. Validation and psychotherapy. В: Bohart A. C., Greenberg L. S. (eds.). Empathy Reconsidered: New Directions in Psychotherapy. American Psychological Association, 1997, с. 353–392',
   },
 ];

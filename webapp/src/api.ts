@@ -141,7 +141,6 @@ export const api = {
   // Быстрые практики «Здесь и сейчас» — тоже общие (правило №3).
   ...createPracticeSessionsApi(transport), ...createPlanApi({ ...transport, patchJson }), ...createPlanWorkApi(transport), ...createPathApi({ ...transport, patchJson }), ...createGuideMarksApi({ ...transport, putJson }), // план (#1337), путь (#1522), «Про клиента» (#1484)
   ...createEntryApi(transport), // запись по id для «Моего пути», страницы «Записей»
-
   // Публичные вызовы БЕЗ auth (лид-магнит): контент тестов из quiz-registry и анонимная аналитика (userId = null).
   getQuizzes: (form?: 'ty' | 'vy') => get<{ quizzes: QuizDto[] }>(`/api/quizzes${form === 'vy' ? '?form=vy' : ''}`),
   getAllTherapyTasks:       () => get<{ clientId: UserId; clientName: string; tasks: UserTask[] }[]>('/api/therapy/tasks/all'),
@@ -151,6 +150,7 @@ export const api = {
   appendConceptualization: (clientId: UserId, body: ConceptAppendBody, opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}/append`, body, opts), // холст дописывает: сервер объединяет, не удаляет
   shareConceptualization: (clientId: UserId, shared: boolean) => patchJson<{ sharedWithClientAt: string | null }>(`/api/therapy/conceptualization/${clientId}/share`, { shared }), // тумблер «Показать клиенту»
   getGuideMarkClients: (address: string) => get<{ clientIds: string[] }>(`/api/therapy/guide-marks?address=${encodeURIComponent(address)}`), // «уже отмечено» в листе «Про клиента» (#1484)
+  getConceptIndex: () => get<{ clients: { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[] }[] }>('/api/therapy/concept-index'), // режимы, схемы и запросы случая по клиентам терапевта (Справочник)
   getMyConcept: () => get<ClientSharedConcept>('/api/therapy/my-concept'), // схема случая клиента; не показана — 404
   getTherapyClientHistory: (clientId: UserId) => get<{ date: string; index: number | null; ratings: Record<string, number> }[]>(`/api/therapy/client-history/${clientId}`),
   // Разборы фразы («Критик или забота?», теперь на обоих фронтендах — раньше

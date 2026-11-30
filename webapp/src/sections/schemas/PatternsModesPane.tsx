@@ -11,7 +11,7 @@ interface Props {
   d: ReturnType<typeof useSchemasData>;
   pat: ReturnType<typeof usePatternLayer>;
   onAdd: () => void;
-  /** Баннер «Карта режимов с терапевтом» — между «Мои режимы» и полной картой. */
+  /** Баннер «Графические карты» — между «Мои режимы» и полной картой. */
   banner?: ReactNode;
   /** Сбой сохранения выбора режимов — строкой у «Моих режимов». */
   note?: ReactNode;

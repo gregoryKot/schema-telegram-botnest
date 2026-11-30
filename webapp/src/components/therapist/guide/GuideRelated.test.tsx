@@ -5,9 +5,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { GuideRelated, type RelatedGroup } from './GuideRelated';
 
-const look = (id: string) => (id === 'a' ? { hue: 145, sign: 'strokes' } : null) as ReturnType<RelatedGroup['look']>;
+const look = (id: string) => (id === 'a' ? { hue: 145, sign: 'strokes' } : null) as ReturnType<NonNullable<RelatedGroup['look']>>;
 const group = (over: Partial<RelatedGroup>): RelatedGroup => ({
-  title: 'Схемы', address: 'schema:x/modeIds', items: [{ id: 'a', name: 'Альфа' }, { id: 'b', name: 'Бета' }], look, ...over,
+  kind: 'schema', address: 'schema:x/modeIds', items: [{ id: 'a', name: 'Альфа' }, { id: 'b', name: 'Бета' }], look, ...over,
 });
 
 describe('GuideRelated', () => {
@@ -17,7 +17,7 @@ describe('GuideRelated', () => {
   });
 
   it('группы — разделы внутри «Связано»; строка со знаком листа, без знака — без картинки', () => {
-    render(<GuideRelated groups={[group({ onOpen: vi.fn() }), group({ title: 'Режимы', items: [] })]} />);
+    render(<GuideRelated groups={[group({ onOpen: vi.fn() }), group({ kind: 'mode', items: [] })]} />);
     const block = within(screen.getByRole('region', { name: 'Связано' }));
     expect(block.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Схемы']);
     const [alpha, beta] = block.getAllByRole('button');
@@ -41,10 +41,27 @@ describe('GuideRelated', () => {
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
-  it('своя подпись блока («Где применяется» техники) — группы внутри неё', () => {
-    render(<GuideRelated title="Где применяется" groups={[group({ address: undefined })]} />);
-    const block = within(screen.getByRole('region', { name: 'Где применяется' }));
-    expect(block.getByRole('region', { name: 'Схемы' })).toBeTruthy();
-    expect(screen.queryByRole('region', { name: 'Связано' })).toBeNull();
+  it('группы встают в порядке таблицы под её именами, как бы лист их ни передал', () => {
+    const kinds = ['note', 'technique', 'concern', 'schema', 'mode'] as const;
+    render(<GuideRelated groups={kinds.map((kind) => group({ kind }))} />);
+    const block = within(screen.getByRole('region', { name: 'Связано' }));
+    expect(block.getAllByRole('region').map((r) => r.getAttribute('aria-label')))
+      .toEqual(['Режимы', 'Схемы', 'Запросы', 'Техники', 'Для терапевта']);
+  });
+
+  it('в группе видно пять строк, остальное — по «Показать все (N)»', () => {
+    const items = Array.from({ length: 7 }, (_, i) => ({ id: `i${i}`, name: `Лист ${i}` }));
+    render(<GuideRelated groups={[group({ items, onOpen: vi.fn() })]} />);
+    const rows = () => screen.getAllByRole('button', { name: /^Лист/ });
+    expect(rows()).toHaveLength(5);
+    fireEvent.click(screen.getByRole('button', { name: 'Показать все (7)' }));
+    expect(rows()).toHaveLength(7);
+    expect(screen.queryByRole('button', { name: /Показать все/ })).toBeNull();
+  });
+
+  it('пять и меньше — без «Показать все»; абзац группы стоит над строками', () => {
+    render(<GuideRelated groups={[group({ text: 'Про схемы домена', onOpen: vi.fn() })]} />);
+    expect(screen.queryByRole('button', { name: /Показать все/ })).toBeNull();
+    expect(within(screen.getByRole('region', { name: 'Схемы' })).getByText('Про схемы домена')).toBeTruthy();
   });
 });

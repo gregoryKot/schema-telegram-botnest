@@ -5,12 +5,13 @@ import type { SchemaGuideView } from '../../../../../shared/src/therapy/conceptG
 import { GuideSection } from './GuideSection';
 import { GuidePoints } from './GuidePoints';
 import { GuideRelated } from './GuideRelated';
-import { GuideSheet, type GuideSheetActions } from './GuideSheet';
+import { GuideSheet, type GuideSheetActions } from './GuideTabbedSheet';
 import { modeGuideLook, schemaGuideLook } from './guideLook';
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
 import { articleAddress } from './marks/guideMarkModel';
 import { interventionSeed, pointLabel } from './guidePlan';
 import { PlanButton } from './PlanButton';
+import { GuideClientBadge } from './GuideClientBadge';
 
 /** «Про клиента» у стиля копинга (#1484): из карточки клиента — его имя у отмеченных стилей. */
 export interface SchemaCopingMarks {
@@ -22,10 +23,9 @@ export interface SchemaCopingMarks {
 type Props = GuideSheetActions & { schemaName: string; view: SchemaGuideView; coping?: SchemaCopingMarks; onOpenMode?: (modeId: string) => void; onOpenConcern?: (concernId: string) => void };
 
 /**
- * Лист схемы (#995) вкладками GuideSheet: герой со знаком домена (schemaGuideLook); «Кратко» — фраза репарентинга
- * и реплики `voice` (кавычки ставит лист), потребность, типичные режимы строками (id без режима пропускается);
- * «На сессии» — техники, «В кабинете», «Что делать» (у пункта — «В план»); «Между сессиями»; «Теория» — копинг тремя стилями, общее для
- * домена, «Где застревают». Пустой раздел не рисуется.
+ * Лист схемы (#995) вкладками GuideSheet: герой со знаком домена (schemaGuideLook); «Кратко» — суть, потребность, типичные режимы строками (id без режима пропускается);
+ * «На сессии» — фраза репарентинга и реплики `voice` (кавычки ставит лист), техники, «В кабинете», «Что делать» (у пункта — «В план»);
+ * «Задания»; «Теория» — «Где застревают», под «Подробнее» копинг тремя стилями и общее для домена. Пустой раздел не рисуется.
  */
 export function SchemaGuideSheet({ schemaName, view, coping: marks, onOpenMode, onOpenConcern, ...actions }: Props) {
   const { guide, domainNote } = view;
@@ -63,15 +63,15 @@ export function SchemaGuideSheet({ schemaName, view, coping: marks, onOpenMode, 
   return (
     <GuideSheet
       label="Схема" title={schemaName} lede={guide.essence} voice={[guide.reparenting, ...(guide.voice ?? [])]} view={view} {...actions}
-      look={schemaGuideLook(guide.schemaId)} at={at} article={{ kind: 'schema', id: guide.schemaId }}
+      look={schemaGuideLook(guide.schemaId)} badge={<GuideClientBadge kind="schema" id={guide.schemaId} />} at={at} article={{ kind: 'schema', id: guide.schemaId }}
       moreParts={[
         { title: 'Копинг', children: copingList || undefined },
         { title: 'Общее для домена', text: domainNote, address: at('domainNote') },
       ]}
       lead={<GuideSection title="Потребность" text={guide.need} address={at('need')} />}
       related={<GuideRelated groups={[
-        { title: 'Режимы', address: at('modeIds'), items: modes, look: modeGuideLook, onOpen: onOpenMode },
-        { title: 'Запросы', items: onOpenConcern ? view.concerns : [], look: concernGuideLook, onOpen: onOpenConcern },
+        { kind: 'mode', address: at('modeIds'), items: modes, look: modeGuideLook, onOpen: onOpenMode },
+        { kind: 'concern', items: onOpenConcern ? view.concerns : [], look: concernGuideLook, onOpen: onOpenConcern },
       ]} />}
     >
       <GuideSection title="В кабинете" text={guide.inSession} address={at('inSession')} />

@@ -15,7 +15,7 @@ export interface GuideBacklink {
   name: string;
 }
 
-/** «Где применяется» у техники: режимы, схемы или запросы, которые её зовут. */
+/** «Связано» у техники: режимы, схемы или запросы, которые её зовут. */
 export interface GuideUsageGroup {
   kind: KbUsageKind;
   lead: string;
@@ -49,7 +49,7 @@ export function modeSchemaLinks(modeId: string): GuideBacklink[] {
   return modeSchemaLinksAll().get(modeId) ?? [];
 }
 
-/** Техника → «Где применяется» группами «режимы, схемы, запросы», сразу для всех техник; пустых групп нет. */
+/** Техника → «Связано» группами «режимы, схемы, запросы», сразу для всех техник; пустых групп нет. */
 export function techniqueUsageGroupsAll(
   tr: Tr,
 ): Map<string, GuideUsageGroup[]> {

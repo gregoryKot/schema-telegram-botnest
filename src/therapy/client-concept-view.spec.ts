@@ -45,6 +45,7 @@ function row(
     copingStyles: 'рабочее поле',
     goals: 'цели — ЗАДАЧА ТЕРАПИИ',
     currentProblems: 'рабочее поле',
+    concernIds: ['bpd', 'ptsd'],
     modeTransitions: 'Судья → Послушный Капитулянт',
     modeLinks: [modeLink],
     schemaLinks: [schemaLink],
@@ -91,6 +92,14 @@ describe('clientConceptView — что видит клиент', () => {
       'n1',
     ])
       expect(text).not.toContain(secret);
+  });
+
+  it('запросы из справочника (concernIds) клиенту не уходят', () => {
+    const view = clientConceptView(row());
+    expect(view).not.toHaveProperty('concernIds');
+    const text = JSON.stringify(view);
+    expect(text).not.toContain('bpd');
+    expect(text).not.toContain('ptsd');
   });
 
   it('связи режима и схемы — без origin и strategy, остальное на месте', () => {

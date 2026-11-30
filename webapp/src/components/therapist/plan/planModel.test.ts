@@ -20,6 +20,12 @@ describe('groupPlan', () => {
     expect(groups[1].items.map((i) => i.id)).toEqual([4, 2]);
   });
 
+  it('«Безопасность» встаёт первой группой', () => {
+    const groups = groupPlan([item({ id: 1, rubric: 'session' }), item({ id: 2, rubric: 'safety' })]);
+    expect(groups.map((g) => g.rubric)).toEqual(['safety', 'session']);
+    expect(groups[0].label).toBe('Безопасность');
+  });
+
   it('незнакомая рубрика не теряется — уходит в «Своё»', () => {
     const groups = groupPlan([item({ id: 9, rubric: 'future' as PlanItem['rubric'] })]);
     expect(groups).toHaveLength(1);

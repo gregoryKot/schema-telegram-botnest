@@ -11,6 +11,8 @@ import { useConceptView } from '../../../../shared/src/therapy/conceptGraph/Conc
 import { ConceptDigest, useConceptDigest } from '../../../../shared/src/therapy/conceptGraph/ConceptDigest';
 import { ConceptLoadFailed } from './concept/ConceptLoadFailed';
 import type { AssignPreset } from './assignTemplates';
+import { DetailGuideScope } from './guide/GuideClientScope';
+import { ConceptFieldsGuide } from './concept/ConceptFieldsGuide';
 
 interface Props {
   detail: ClientDetail; onOpenCanvas?: (mapId: number) => void; onAssign?: (preset: AssignPreset) => void;
@@ -30,6 +32,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
   const digest = <ConceptDigest rows={useConceptDigest(detail.concept, detail.localConcept)} />;
   return (
     <ConceptPaperProvider emptyScene={<SceneConceptStart />}>
+    <DetailGuideScope detail={detail}>
     <div className={`page-inner-wide tcp-page${view === 'graph' ? ' tcp--graph' : ''}`}>
       {view === 'graph' ? (
         <ClientConceptGraph detail={detail} onOpenCanvas={onOpenCanvas} onAssign={onAssign} onOpenJournal={onOpenJournal} head={head} digest={digest} />
@@ -37,6 +40,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
         <>
           <ConceptTabHead {...head} />
           {digest}
+          <ConceptFieldsGuide detail={detail} onAssign={onAssign} onOpenJournal={onOpenJournal} />
           {/* Цепочка «Переключение режимов» — из режимов клиента (modeChain.ts). */}
           <ConceptModeIdsContext.Provider value={detail.activeModeIds}>
             <ClientConceptFields detail={detail} onGoToGraph={() => setView('graph')} />
@@ -45,6 +49,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
       )}
       <ConceptFoldouts detail={detail} />
     </div>
+    </DetailGuideScope>
     </ConceptPaperProvider>
   );
 }

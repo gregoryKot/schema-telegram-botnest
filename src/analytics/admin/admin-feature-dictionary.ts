@@ -54,6 +54,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'screen_block_toggle',
       'screen_block_move',
       'home_tile',
+      'first_tour',
     ],
   },
   {
@@ -161,6 +162,8 @@ export const FEATURES: readonly FeatureDef[] = [
       'cabinet_guide_table_open',
       'cabinet_guide_answer_show',
       'cabinet_guide_answer_link',
+      'guide_client_context_open',
+      'guide_concept_add',
       'guide_mark_added',
     ],
   },

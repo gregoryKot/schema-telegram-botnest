@@ -36,6 +36,7 @@ async function ceilingErrors(dto: object): Promise<string[]> {
 const empty = (): ConceptAppendState => ({
   modeIds: [],
   schemaIds: [],
+  concernIds: [],
   modeLinks: [],
   schemaLinks: [],
 });
@@ -250,6 +251,16 @@ const SCHEMA_LINK = {
   needIds: ['attachment'],
   done: [{ techniqueId: 'chairwork', day: '2026-11-05' }],
 };
+
+describe('mergeConceptAppend — запросы', () => {
+  it('дописывает без дублей; «уже есть» — пустой патч', () => {
+    const cur = { ...empty(), concernIds: ['bpd'] };
+    expect(mergeConceptAppend(cur, { concernIds: ['bpd'] })).toEqual({});
+    expect(mergeConceptAppend(cur, { concernIds: ['bpd', 'anxiety'] })).toEqual(
+      { concernIds: ['bpd', 'anxiety'] },
+    );
+  });
+});
 
 describe('mergeConceptAppend — потребности', () => {
   it('needIds режима дописываются в существующую связь, alias/схемы/тексты остаются', () => {

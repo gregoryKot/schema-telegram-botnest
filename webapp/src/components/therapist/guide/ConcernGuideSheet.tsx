@@ -2,7 +2,8 @@ import type { ConcernGuide, TechniqueGuide, TechniqueId } from '../../../../../s
 import { CONCERN_TITLES } from '../../../../../shared/src/schemaTherapy/guide/address/addressTitlesConcern';
 import { getModeById, getSchemaById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
-import { GuideRelated } from './GuideRelated';
+import { GuideClientBadge } from './GuideClientBadge';
+import { GuideRelated, type RelatedGroup } from './GuideRelated';
 import { GuideSection } from './GuideSection';
 import { GuideTechniques } from './GuideTechniques';
 import { modeGuideLook, schemaGuideLook } from './guideLook';
@@ -18,8 +19,8 @@ type TextKey =
 const WHOLE = new Set<string>(['goal', 'inSession']);
 
 /**
- * Лист статьи «Запросы и расстройства» на каркасе GuidePage с вкладками: «Кратко» — цель, реплики, режимная модель и
- * типичные режимы со схемами строками (тап — их лист поверх); «Диагностика»; «На сессии» — техники и работа в кабинете;
+ * Лист статьи «Запросы и расстройства» на каркасе GuidePage с вкладками: «Кратко» — суть, цель, режимная модель и
+ * типичные режимы со схемами строками (тап — их лист поверх); «Диагностика»; «На сессии» — что сказать клиенту, техники и работа в кабинете;
  * «Теория». Строка раздела — абзац, свёрнутый до первой фразы (кроме WHOLE), список — пунктами; пустой не рисуется.
  */
 export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpenSchema, onOpenTechnique, onClose }: {
@@ -40,24 +41,25 @@ export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpen
   };
   const named = (ids: string[] = [], find: (id: string) => { name: string } | undefined) =>
     ids.flatMap((id) => { const x = find(id); return x ? [{ id, name: x.name }] : []; });
-  const groups = [
-    { title: CONCERN_TITLES.modeIds, address: at('modeIds'), items: named(concern.modeIds, getModeById), look: modeGuideLook, onOpen: onOpenMode },
-    { title: CONCERN_TITLES.schemaIds, address: at('schemaIds'), items: named(concern.schemaIds, getSchemaById), look: schemaGuideLook, onOpen: onOpenSchema },
+  const groups: RelatedGroup[] = [
+    { kind: 'mode', address: at('modeIds'), items: named(concern.modeIds, getModeById), look: modeGuideLook, onOpen: onOpenMode },
+    { kind: 'schema', address: at('schemaIds'), items: named(concern.schemaIds, getSchemaById), look: schemaGuideLook, onOpen: onOpenSchema },
   ];
   return (
     <GuidePage
       label="Запрос" title={concern.name} lede={concern.essence} onClose={onClose}
-      look={concernGuideLook(concern.id)} more={concern.more} sources={concern.sources}
+      look={concernGuideLook(concern.id)} badge={<GuideClientBadge kind="concern" id={concern.id} />} more={concern.more} sources={concern.sources}
       tabs={{ kind: 'concern', articleId: concern.id, panels: {
-        brief: <>{part('goal')}<GuideVoice lines={concern.voice} address={at('voice')} />{part('modeModel')}<GuideRelated groups={groups} /></>,
+        brief: <>{part('goal')}{part('modeModel')}<GuideRelated groups={groups} /></>,
         diagnosis: <>{(['criteria', 'origins', 'comorbidity', 'differential'] as const).map(part)}</>,
         session: (
           <>
+            <GuideVoice lines={concern.voice} address={at('voice')} />
             {onOpenTechnique && <GuideTechniques techniques={techniques} address={at('techniques')} onOpen={onOpenTechnique} />}
             {(['inSession', 'relationship', 'crisis', 'psychoeducation', 'formats', 'course'] as const).map(part)}
           </>
         ),
-        theory: <>{part('evidence')}{part('stuck')}</>,
+        theory: <>{part('stuck')}{part('evidence')}</>,
       } }}
     />
   );
