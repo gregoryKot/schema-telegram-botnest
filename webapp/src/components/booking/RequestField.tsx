@@ -5,10 +5,8 @@ export function RequestField({ value, onChange, labelStyle, max, minHeight = 84 
   return (
     <div className="bk-field">
       <label style={labelStyle} htmlFor="bp-message">Запрос <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(необязательно)</span></label>
-      <div className="bk-field-body">
-        <LimitedTextarea id="bp-message" className="ym-disable-keys ds-textarea" style={{ resize: 'vertical', minHeight }} placeholder="Пара слов о том, с чем хотите разобраться" value={value} onChange={(e) => onChange(e.target.value)} max={max} />
-        <BookingCrisisNote text={value} />
-      </div>
+      <div className="bk-field-body"><LimitedTextarea id="bp-message" className="ym-disable-keys ds-textarea" style={{ resize: 'vertical', minHeight }} placeholder="Пара слов о том, с чем хотите разобраться" value={value} onChange={(e) => onChange(e.target.value)} max={max} />
+        <BookingCrisisNote text={value} /></div>
     </div>
   );
 }

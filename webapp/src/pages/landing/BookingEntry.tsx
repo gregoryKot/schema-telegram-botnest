@@ -44,7 +44,7 @@ export function BookingEntry() {
       <p style={{ fontSize: 18, lineHeight: 1.45, margin: '12px 0 0' }}>
         Хотите выбрать время сразу?{' '}
         <button
-          type="button" style={{ ...linkBtn, minHeight: 44 }}
+          type="button" className="bk-link" style={linkBtn}
           onClick={() => { trackGoalOnce('booking_schedule_open'); setMode('slots'); }}
         >Открыть расписание →</button>
       </p>
