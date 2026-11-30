@@ -3,7 +3,7 @@ import type { ConceptModeLink } from '../../../../shared/src/apiTypes';
 import { normalizeModeLinks } from '../../../../shared/src/therapy/conceptGraph/modeLinks';
 
 type Local = Partial<ClientConceptualization>;
-type Lists = Partial<Pick<ClientConceptualization, 'modeIds' | 'schemaIds' | 'modeLinks'>>;
+type Lists = Partial<Pick<ClientConceptualization, 'modeIds' | 'schemaIds' | 'concernIds' | 'modeLinks'>>;
 
 /**
  * Список id после записи с холста: серверный, плюс то, что терапевт добавил
@@ -40,7 +40,7 @@ export function mergeAppended(base: Lists | null, local: Local, server: Lists): 
   return {
     ...local,
     modeIds: mergeIds(b.modeIds ?? [], local.modeIds ?? [], server.modeIds ?? []),
-    schemaIds: mergeIds(b.schemaIds ?? [], local.schemaIds ?? [], server.schemaIds ?? []),
+    schemaIds: mergeIds(b.schemaIds ?? [], local.schemaIds ?? [], server.schemaIds ?? []), concernIds: mergeIds(b.concernIds ?? [], local.concernIds ?? [], server.concernIds ?? []),
     modeLinks: mergeLinks(normalizeModeLinks(b.modeLinks), normalizeModeLinks(local.modeLinks), normalizeModeLinks(server.modeLinks)),
   };
 }
