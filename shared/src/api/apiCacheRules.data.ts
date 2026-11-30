@@ -106,8 +106,15 @@ export const RULES: Rule[] = [
   ),
   // «Удалить результаты теста» стирает итог, историю и прогресс; «Мой путь»
   // (journey.service.ts) и профиль (profile.service.ts, ysq.*) читают их же.
-  simple('DELETE', /^\/api\/ysq-data$/, '/api/ysq-result', { prefix: '/api/ysq-history' }, // и попытки по id («Мой путь»)
-    '/api/ysq-progress', '/api/journey', '/api/profile'),
+  simple(
+    'DELETE',
+    /^\/api\/ysq-data$/,
+    '/api/ysq-result',
+    { prefix: '/api/ysq-history' }, // и попытки по id («Мой путь»)
+    '/api/ysq-progress',
+    '/api/journey',
+    '/api/profile',
+  ),
   simple('POST', /^\/api\/profile\/name$/, '/api/profile'),
   ...diaryRules('schema'),
   ...diaryRules('mode'),
