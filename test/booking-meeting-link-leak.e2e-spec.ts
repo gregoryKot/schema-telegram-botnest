@@ -23,6 +23,12 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { clientKey, legacyClientKey } from '../src/booking/client-key';
 import { decrypt, encrypt } from '../src/utils/crypto';
 import { TELEGRAF_BOT } from '../src/telegram/telegram.constants';
+import {
+  closeSlots,
+  openSlot,
+  resetBookingThrottle,
+  slotAt,
+} from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 import { waitUntil } from './e2e-support/wait-until';
 import {
@@ -35,10 +41,10 @@ const VICTIM_SPELLING = ' Victim-Link@Example.com '; // то же лицо, др
 const NEWCOMER = 'newcomer-link@example.com'; // в ClientMeeting нет
 const LEGACY_CLIENT = 'legacy-link@example.com'; // комната по старой формуле
 const SECRET_URL = 'https://zoom.example/j/1?pwd=secret';
-const SLOT_INTRO = new Date('2095-03-07T10:00:00.000Z');
-const SLOT_SESSION = new Date('2095-03-07T12:00:00.000Z');
-const SLOT_NEWCOMER = new Date('2095-03-07T14:00:00.000Z');
-const SLOT_LEGACY = new Date('2095-03-07T11:00:00.000Z');
+const SLOT_INTRO = slotAt(24, 10);
+const SLOT_SESSION = slotAt(24, 12);
+const SLOT_NEWCOMER = slotAt(24, 14);
+const SLOT_LEGACY = slotAt(24, 11);
 const SLOTS = [SLOT_INTRO, SLOT_SESSION, SLOT_NEWCOMER, SLOT_LEGACY];
 // Старая формула: адрес комнаты считался из контакта без единого запроса.
 const LEGACY_ROOM = `https://meet.jit.si/schemehappens-${legacyClientKey(LEGACY_CLIENT).slice(0, 12)}`;
@@ -69,6 +75,7 @@ describe('e2e: анонимная запись не отдаёт ссылку н
 
   const cleanup = async () => {
     await prisma.booking.deleteMany({ where: { startsAt: { in: SLOTS } } });
+    await closeSlots(prisma, SLOTS);
     await prisma.clientMeeting.deleteMany({
       where: {
         clientKey: {
@@ -85,7 +92,12 @@ describe('e2e: анонимная запись не отдаёт ссылку н
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await cleanup();
+    await openSlot(prisma, SLOT_INTRO, 15);
+    await openSlot(prisma, SLOT_SESSION, 50);
+    await openSlot(prisma, SLOT_NEWCOMER, 15);
+    await openSlot(prisma, SLOT_LEGACY, 15);
     await prisma.clientMeeting.create({
       data: {
         clientKey: clientKey(VICTIM),
