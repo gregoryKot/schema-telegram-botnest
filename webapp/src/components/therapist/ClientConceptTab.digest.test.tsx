@@ -99,7 +99,7 @@ afterEach(() => cleanup());
 describe('ClientConceptTab: сводка «Коротко»', () => {
   it('вид «Схема»: сводка под шапкой и до первой фигуры, строки из данных концептуализации', async () => {
     await openTab(concept());
-    expect(screen.getByRole('button', { name: 'Схема' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Схема' }).getAttribute('aria-selected')).toBe('true');
     expect(value('Схемы')).toBe('Неуспешность');
     expect(value('Режимы')).toBe('Судья (Карающий Критик) arrow Здоровый Взрослый');
     // схема — белый чип со знаком домена, не радуга заливок и не текст через « · »
@@ -120,7 +120,7 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
 
   it('вид «Поля»: та же сводка под шапкой и до карточек полей', async () => {
     await openTab(concept());
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     expect(value('Режимы')).toBe('Судья (Карающий Критик) arrow Здоровый Взрослый');
     expect(isBefore(head(), digest())).toBe(true);
     expect(isBefore(digest(), screen.getByText('Актуальные схемы'))).toBe(true);
@@ -128,7 +128,7 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
 
   it('черновик сильнее сервера: правка цели в «Полях» меняет строку «Цель»', async () => {
     await openTab(concept());
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     fireEvent.change(screen.getByPlaceholderText(/Что должно измениться/), { target: { value: 'Вернуть злость' } });
     expect(value('Цель')).toBe('Вернуть злость');
   });
