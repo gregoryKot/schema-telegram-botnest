@@ -129,7 +129,7 @@ const OTHER_MODELS: Record<string, string> = {
   User: 'сам субъект данных: удаляется последним в deleteAllUserData, при merge — источник',
   Pair: 'две ссылки userId1/userId2 без колонки userId — отдельные UPDATE/DELETE в merge и deleteAllUserData',
   Subscription:
-    'привязана по telegramId (оформляют из Telegram без веб-аккаунта): удаление — account.delete.ts по двум id, merge — merge-subscriptions.ts',
+    'привязана по telegramId (туда пишется userId сессии сайта; аноним — пусто): удаление — account.delete.ts по двум id, merge — merge-subscriptions.ts',
   TherapyPathPhase:
     'фаза «Пути клиента», каскад onDelete от TherapyPath — своей привязки к пользователю нет, уходит и переезжает с путём',
   SubscriptionCharge:

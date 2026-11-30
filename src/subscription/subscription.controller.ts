@@ -7,7 +7,11 @@ import {
   HttpCode,
   HttpStatus,
   BadRequestException,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
+import type { Request } from 'express';
+import { OptionalJwtGuard } from '../auth/jwt.guard';
 import { Throttle } from '@nestjs/throttler';
 import { PersistentThrottle } from '../api/persistent-throttle.decorator';
 import { SubscriptionService } from './subscription.service';
@@ -29,9 +33,14 @@ export class SubscriptionController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ long: { limit: 6, ttl: 3_600_000 } })
   @PersistentThrottle()
-  async subscribe(@Body() dto: SubscribeDto) {
+  @UseGuards(OptionalJwtGuard)
+  async subscribe(@Body() dto: SubscribeDto, @Req() req?: Request) {
     if (dto.website) throw new BadRequestException('rejected'); // honeypot
+    // Владелец — только из Bearer-сессии: кука link_token выдана для привязки
+    // входа, а не как доказательство «это мой аккаунт» для денег.
+    const owner = req?.webUser?.viaLinkToken ? undefined : req?.webUser?.userId;
     return this.subs.subscribe({
+      ownerId: owner,
       period: dto.period === 'year' ? 'year' : 'month',
       email: dto.email?.trim() || undefined,
       acceptedOffer: dto.acceptedOffer,

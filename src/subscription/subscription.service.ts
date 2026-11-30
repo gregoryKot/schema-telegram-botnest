@@ -33,7 +33,7 @@ const SCHEMA: EncryptSchema = { strings: ['email'] };
 export interface CreateSubscriptionDto {
   period: SubPeriod;
   email?: string;
-  telegramId?: bigint;
+  ownerId?: bigint; // userId сессии сайта → колонка telegramId
   /** Consent to recurring auto-charges — required to start a subscription. */
   acceptedOffer?: boolean;
 }
@@ -116,7 +116,7 @@ export class SubscriptionService {
           period,
           amount,
           email: dto.email?.trim() || null,
-          telegramId: dto.telegramId ?? null,
+          telegramId: dto.ownerId ?? null,
           status: 'pending',
           cancelToken,
           acceptedOfferAt: new Date(),

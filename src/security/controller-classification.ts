@@ -36,7 +36,7 @@ export const PUBLIC_BY_DESIGN: Record<string, string> = {
     'вебхук Robokassa — проверка подписи в сервисе, не @UseGuards',
   'donation/donation.controller.ts': 'анонимные пожертвования + вебхук',
   'subscription/subscription.controller.ts':
-    'подписка: honeypot + capability-token by-token/cancel',
+    'подписка: honeypot, token by-token/cancel; сессия лишь пишет владельца',
   'api/quiz.controller.ts':
     'мини-тесты без регистрации: статический контент из quiz-registry (GET), ' +
     'пользовательских данных нет, троттлинг по IP',

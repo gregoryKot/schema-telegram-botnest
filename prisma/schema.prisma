@@ -1075,7 +1075,7 @@ model Subscription {
   period         String                        // "month" | "year"
   amount         Int                           // rubles per period
   email          String?                       // encrypted
-  telegramId     BigInt?                       // if subscribed from Telegram — for management
+  telegramId     BigInt?                       // владелец: userId сессии сайта (у входа через Telegram равен telegramId); null — аноним
   firstInvId     Int?                          // InvId of the establishing charge (PreviousInvoiceID source)
   acceptedOfferAt DateTime?                    // when the client consented to recurring auto-charges
   nextChargeAt   DateTime?                     // when the next recurring charge is due

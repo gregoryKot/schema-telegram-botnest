@@ -28,9 +28,9 @@ describe('subscriptionPaidAfterCancelAlert', () => {
       expect(text).toContain('Верните деньги');
     }
     expect(html.email).toContain('a@b.ru');
-    expect(html.email).toContain('tg:42');
+    expect(html.email).toContain('id:42');
     expect(html.telegram).not.toContain('a@b.ru');
-    expect(html.telegram).not.toContain('tg:');
+    expect(html.telegram).not.toContain('id:');
     // Контакты — отдельными строками письма, в Telegram вместо них пометка;
     // «что делать» отбит пустой строкой.
     expect(html.telegram.split('\n')).toEqual([
@@ -44,7 +44,7 @@ describe('subscriptionPaidAfterCancelAlert', () => {
       expect.stringContaining('#7'),
       expect.stringContaining('Оплачено: 300 ₽'),
       '📬 a@b.ru',
-      '👤 tg:42',
+      '👤 id:42',
       '',
       expect.stringContaining('Верните деньги'),
     ]);
@@ -79,7 +79,7 @@ describe('subscriptionPaidAfterCancelAlert', () => {
     expect(html.telegram).toContain('сумма не указана');
     expect(html.telegram).toContain('₽/год');
     for (const text of [html.telegram, html.email]) {
-      expect(text).not.toMatch(/NaN|undefined|null|tg:|📬|📧/);
+      expect(text).not.toMatch(/NaN|undefined|null|id:|📬|📧/);
       expect(text.split('\n')).toHaveLength(4); // заголовок, оплата, '', что делать
     }
   });

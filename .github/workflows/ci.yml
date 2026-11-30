@@ -772,6 +772,7 @@ jobs:
           test/journey-entry-ownership.e2e-spec.ts
           test/notes-my-list-race.e2e-spec.ts
           test/push-ownership.e2e-spec.ts
+          test/subscription-owner.e2e-spec.ts
         env:
           E2E_REAL_DB: '1'
       # Откат образа поверх упавшей миграции (аудит 2026-10-11, infra#8): N+1 с

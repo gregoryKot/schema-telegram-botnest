@@ -56,7 +56,7 @@ describe('markChargePaid — карточка оплаченной подпис�
     expect(html.telegram).toContain('Платёж #5 — оплачен');
     expect(html.telegram).toContain('в письме на почте');
     expect(html.email).toContain(PII.email);
-    expect(html.email).toContain(`tg:${PII.telegramId}`);
+    expect(html.email).toContain(`id:${PII.telegramId}`);
     expect(subject).toBe('Новая подписка #1 300 ₽/мес');
   });
 

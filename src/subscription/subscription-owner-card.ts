@@ -26,7 +26,7 @@ export const subPrice = (sub: Pick<OwnerSub, 'amount' | 'period'>): string =>
 export function subscriberLines(sub: OwnerSub): string[] {
   return [
     ...(sub.email ? [`📬 ${escapeHtml(sub.email)}`] : []),
-    ...(sub.telegramId ? [`👤 tg:${sub.telegramId}`] : []),
+    ...(sub.telegramId ? [`👤 id:${sub.telegramId}`] : []),
   ];
 }
 

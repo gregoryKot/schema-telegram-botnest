@@ -185,13 +185,13 @@ describe('SubscriptionService.markChargePaidByInvId — алерты об акт
     await service.markChargePaidByInvId(SUBSCRIPTION_INVID_BASE + charge.id);
     const alert = calls.alerts[calls.alerts.length - 1];
     expect(alert).not.toContain('client@mail.ru');
-    expect(alert).not.toContain('tg:55');
+    expect(alert).not.toContain('id:55');
     expect(alert).toContain('в письме на почте');
     expect(calls.emails.at(-1)).toContain('client@mail.ru');
-    expect(calls.emails.at(-1)).toContain('tg:55');
+    expect(calls.emails.at(-1)).toContain('id:55');
   });
 
-  it('нет ни email, ни telegramId → в алерте НЕТ маркеров 📬/tg: (LogicalOperator-ветки выключены)', async () => {
+  it('нет ни email, ни telegramId → в алерте НЕТ маркеров 📬/id: (LogicalOperator-ветки выключены)', async () => {
     const { service, prisma, calls } = makeService();
     const sub = await prisma.subscription.create({
       data: { status: 'pending', period: 'month', amount: 300 },
@@ -204,7 +204,7 @@ describe('SubscriptionService.markChargePaidByInvId — алерты об акт
     expect(alert).not.toContain('📧');
     for (const text of [alert, calls.emails.at(-1)]) {
       expect(text).not.toContain('📬');
-      expect(text).not.toContain('tg:');
+      expect(text).not.toContain('id:');
     }
   });
 

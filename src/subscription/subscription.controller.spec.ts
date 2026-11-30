@@ -117,3 +117,27 @@ describe('SubscriptionController.cancel', () => {
     expect(subs.cancel).toHaveBeenCalledWith('tok-42');
   });
 });
+
+describe('SubscriptionController.subscribe — владелец подписки', () => {
+  const dto = { period: 'month' as const, acceptedOffer: true };
+  const ownerOf = async (webUser?: { userId: bigint; viaLinkToken?: true }) => {
+    const { controller, subs } = makeController();
+    await controller.subscribe(dto, { webUser } as never);
+    return (subs.subscribe.mock.calls as unknown[][])[0][0] as {
+      ownerId?: bigint;
+    };
+  };
+
+  it('сессия сайта → владелец уходит в сервис', async () => {
+    expect((await ownerOf({ userId: 77n })).ownerId).toBe(77n);
+  });
+
+  it('аноним → без владельца', async () => {
+    expect((await ownerOf()).ownerId).toBeUndefined();
+  });
+
+  it('кука link_token владельцем не считается', async () => {
+    const got = await ownerOf({ userId: 77n, viaLinkToken: true });
+    expect(got.ownerId).toBeUndefined();
+  });
+});
