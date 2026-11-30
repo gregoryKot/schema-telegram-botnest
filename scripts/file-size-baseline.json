@@ -2740,7 +2740,7 @@
   "src/utils/encrypt-migration.report.ts": 33,
   "src/utils/encrypt-migration.rows.ts": 122,
   "src/utils/encrypt-migration.ts": 214,
-  "src/utils/encryption-policy.infra.ts": 70,
+  "src/utils/encryption-policy.infra.ts": 72,
   "src/utils/encryption-policy.intro-lead.ts": 17,
   "src/utils/encryption-policy.throttle.ts": 24,
   "src/utils/encryption-policy.ts": 289,
