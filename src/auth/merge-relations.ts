@@ -1,4 +1,5 @@
 import { Prisma } from '@prisma/client';
+import { endSourceClientIfTargetHasTherapist } from './merge-relations-client';
 
 // Pair и TherapyRelation при слиянии (аудит 2026-10: слияние плодило дубли
 // активных связей). Ремап userId1/userId2 и therapistId/clientId без дедупа давал
@@ -113,6 +114,7 @@ export async function remapRelations(
     WHERE "therapistId" = ${sourceId}
       AND "clientId" IS DISTINCT FROM ${targetId}
   `);
+  await endSourceClientIfTargetHasTherapist(tx, sourceId, targetId);
   await tx.$executeRaw(Prisma.sql`
     UPDATE "TherapyRelation" SET "clientId" = ${targetId}
     WHERE "clientId" = ${sourceId} AND "therapistId" <> ${targetId}

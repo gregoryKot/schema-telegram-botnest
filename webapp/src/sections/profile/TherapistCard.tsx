@@ -1,3 +1,4 @@
+import { ownTherapistRelation } from '../../../../shared/src/therapy/ownTherapist';
 import { SignArt } from '../../components/art/SignArt';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { SessionTicket } from '../../components/booking/SessionTicket';
@@ -18,9 +19,10 @@ import { Avatar } from '../../components/Avatar';
 // показал схему случая — строка «Схема случая» (MyConceptRow) под записью.
 // Лист неба (ENTITY_LOOK.therapist) со знаком Talk один раз; сессия — «билетик» (SessionTicket, b24);
 // нет сессии и записи — только шапка, пустого билета нет.
-export function TherapistCard({ relation }: { relation: TherapyRelationInfo | null }) {
-  if (!relation) return <FormerTherapistNote load={api.getFormerTherapist} enabled className="ds-card cpf-former" />;
-  if (relation.role !== 'client' || !relation.partnerName) return null;
+export function TherapistCard({ relation: raw }: { relation: TherapyRelationInfo | null }) {
+  const relation = ownTherapistRelation(raw);
+  if (!relation) return raw ? null : <FormerTherapistNote load={api.getFormerTherapist} enabled className="ds-card cpf-former" />;
+  if (!relation.partnerName) return null;
   return <ClientTherapistCard relation={relation} partnerName={relation.partnerName} />;
 }
 

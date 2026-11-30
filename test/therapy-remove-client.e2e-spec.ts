@@ -126,6 +126,11 @@ describe('e2e: терапевт удаляет клиента (все сцена
   // остались в базе от прежних версий — удаление/отключение обязано изолировать
   // терапевтов друг от друга и на них. Поэтому строка пишется прямо в БД.
   async function connectLegacySecondTherapist(t: bigint, client: bigint) {
+    // Индекс «один активный терапевт на клиента» (Т1) на время спека снят —
+    // afterAll возвращает.
+    await prisma.$executeRawUnsafe(
+      'DROP INDEX IF EXISTS "TherapyRelation_active_clientId_key"',
+    );
     await prisma.therapyRelation.create({
       data: {
         code: `LEGACY-${t}-${client}`,
@@ -196,6 +201,10 @@ describe('e2e: терапевт удаляет клиента (все сцена
       F,
       ...virtualIds,
     ]);
+    await prisma.$executeRawUnsafe(
+      `CREATE UNIQUE INDEX IF NOT EXISTS "TherapyRelation_active_clientId_key"
+       ON "TherapyRelation" ("clientId") WHERE "status" = 'active' AND "clientId" IS NOT NULL`,
+    );
     await app.close();
   });
 

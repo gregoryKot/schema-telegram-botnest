@@ -51,6 +51,7 @@ function makePrisma() {
   const prisma = {
     $transaction: jest.fn(async (fn: (tx: unknown) => Promise<void>) => {
       const tx = {
+        therapyRelation: { count: jest.fn().mockResolvedValue(0) },
         $executeRaw: raw.spy,
         $queryRaw: jest.fn().mockResolvedValue([{ re: null, rev: null }]),
         user: {

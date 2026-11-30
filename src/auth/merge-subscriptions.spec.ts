@@ -36,6 +36,7 @@ function makeTx(rows: Array<{ telegramId: bigint; status: string }>) {
         },
       ]);
     }),
+    therapyRelation: { count: jest.fn().mockResolvedValue(0) },
     $executeRaw: jest.fn((sql: { values?: unknown[] }) => {
       calls.push('update');
       const [newTg, oldTg] = (sql.values ?? []) as bigint[];

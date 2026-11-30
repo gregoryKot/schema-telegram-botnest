@@ -757,7 +757,7 @@ jobs:
           test/account-export-ownership.e2e-spec.ts
           test/therapy-remove-client.e2e-spec.ts
           test/therapy-relation-end.e2e-spec.ts
-          test/therapy-invite.e2e-spec.ts
+          test/therapy-invite.e2e-spec.ts test/therapy-link-audit.e2e-spec.ts
           test/therapy-invite-attach.e2e-spec.ts
           test/therapy-card-claim.e2e-spec.ts
           test/therapy-task-delete.e2e-spec.ts

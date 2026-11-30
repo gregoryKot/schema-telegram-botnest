@@ -131,9 +131,6 @@
   "src/subscription/subscription.constants.ts": {
     "reason": "Одна числовая константа без логики (база InvId подписок в общем вебхуке Robokassa): мутировать нечего, кроме литерала; разделение диапазонов пинит isSubscriptionInvId в subscription.lifecycle.spec.ts."
   },
-  "src/therapy/end-client-relations.ts": {
-    "reason": "Кандидат с расширения гейта 2026-11 (импортёров из зоны не меньше, чем вне): завершение связи клиента с терапевтом без удаления строки. В `mutate` не включён, прогона Stryker по нему не было — мутации пометки `ended` не измеряются; долг волны, а не решение."
-  },
   "src/therapy/relation-url-code.ts": {
     "reason": "Кандидат с расширения гейта 2026-11 (импортёров из зоны не меньше, чем вне): вставка связи с повтором при коллизии кода ссылки. В `mutate` не включён, прогона Stryker по нему не было — мутации числа попыток не измеряются; долг волны, а не решение."
   },
@@ -142,5 +139,11 @@
   },
   "src/utils/url.ts": {
     "reason": "Кандидат с расширения гейта 2026-11 (импортёров из зоны не меньше, чем вне): нормализация базового адреса из env для ссылок кнопок Telegram и возврата оплаты. В `mutate` не включён, прогона Stryker по нему не было — мутации нормализации адреса не измеряются; долг волны, а не решение."
+  },
+  "src/auth/merge-relations-client.ts": {
+    "reason": "Вынесен из merge-relations.ts (правило №10), Т1 аудита 2026-11-29: один вызов endClientRelations при активном терапевте у target; проверен живым Postgres (test/merge-relations.e2e-spec.ts), мутации не измеряются — долг волны."
+  },
+  "src/therapy/therapy-client-access.ts": {
+    "reason": "Вынесен из therapy-relations.service.ts (правило №10), Т9 аудита 2026-11-29: проверки доступа и 404; держат therapy-notes.service.session-notes.spec.ts и test/therapy-link-audit.e2e-spec.ts, мутации не измеряются — долг волны."
   }
 }

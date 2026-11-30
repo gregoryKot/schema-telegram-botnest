@@ -20,6 +20,7 @@ import {
   type GuideMarkArticleKind,
   type GuideMarkKind,
 } from './guide-mark-address';
+import { currentClientIds } from './guide-marks-current';
 import { decryptConceptFields } from './concept-store';
 import { CONCEPT_COPING_STYLES } from './dto/concept-links.dto';
 import { GUIDE_MARK_FRAGMENT_MAX } from '../utils/text-limits';
@@ -128,7 +129,8 @@ export class GuideMarksService {
       where: { therapistId, address, fragmentKey: '' },
       select: { clientId: true },
     });
-    return rows.map((r) => String(r.clientId));
+    const ids = rows.map((r) => r.clientId);
+    return currentClientIds(this.prisma, therapistId, ids);
   }
 
   /** Копинг схемы живёт в schemaLinks схемы случая (#1484): поиск по расшифрованным связям. */
@@ -140,7 +142,7 @@ export class GuideMarksService {
       where: { therapistId },
       select: { clientId: true, schemaLinks: true },
     });
-    return rows
+    const ids = rows
       .filter((row) => {
         const links = decryptConceptFields(row).schemaLinks;
         return (Array.isArray(links) ? links : []).some(
@@ -150,7 +152,8 @@ export class GuideMarksService {
             l.coping.includes(style),
         );
       })
-      .map((row) => String(row.clientId));
+      .map((row) => row.clientId);
+    return currentClientIds(this.prisma, therapistId, ids);
   }
 
   /** Создать или поправить: повтор того же адреса тому же клиенту — правка. */

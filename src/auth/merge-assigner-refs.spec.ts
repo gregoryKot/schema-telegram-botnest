@@ -10,6 +10,7 @@ const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 function fakeTx() {
   const calls: Call[] = [];
   const tx = {
+    therapyRelation: { count: jest.fn().mockResolvedValue(0) },
     $executeRaw: jest.fn((q: { sql: string; values: unknown[] }) => {
       calls.push({ sql: norm(q.sql), values: q.values });
       return Promise.resolve(0);

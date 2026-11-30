@@ -12,7 +12,11 @@ import { getRelationInfo, meetingDaysOf } from './therapy-relation-info';
 import { decryptJson } from '../utils/crypto';
 import { decryptName, encryptName } from './client-name';
 import { randomBytes } from 'crypto';
-import { activeRelationWhere } from './relation-where';
+import {
+  assertActiveRelation,
+  assertClientCard,
+  renameClientAlias,
+} from './therapy-client-access';
 import { insertRelation } from './relation-url-code';
 import { endClientRelations } from './end-client-relations';
 import { CLIENT_LEFT } from './relation-end-reason';
@@ -189,32 +193,20 @@ export class TherapyRelationsService {
 
   // ─── Access boundary ────────────────────────────────────────────────────────
 
-  // Public wrapper for other therapy services/controller — same semantics as
-  // the private helper used by all therapist-only data accessors.
-  async assertHasClient(therapistId: bigint, clientId: bigint): Promise<void> {
-    return this.assertRelation(therapistId, clientId);
+  // Для других therapy-сервисов и контроллера: общая граница доступа к клиенту.
+  assertHasClient(therapistId: bigint, clientId: bigint): Promise<void> {
+    return assertActiveRelation(this.prisma, therapistId, clientId);
   }
 
-  private async assertRelation(
-    therapistId: bigint,
-    clientId: bigint,
-  ): Promise<void> {
-    const rel = await this.prisma.therapyRelation.findFirst({
-      where: activeRelationWhere(therapistId, clientId),
-    });
-    if (!rel) throw new Error('No active relation');
+  assertClientCard(therapistId: bigint, clientId: bigint): Promise<void> {
+    return assertClientCard(this.prisma, therapistId, clientId);
   }
 
-  async renameClient(
+  renameClient(
     therapistId: bigint,
     clientId: bigint,
     alias: string,
   ): Promise<void> {
-    const { count } = await this.prisma.therapyRelation.updateMany({
-      where: activeRelationWhere(therapistId, clientId),
-      data: { clientAlias: encryptName(alias) },
-    });
-    // 0 строк — связи нет (удалён, чужой, выдуман): не тихий успех.
-    if (count === 0) throw new Error('No active relation');
+    return renameClientAlias(this.prisma, therapistId, clientId, alias);
   }
 }

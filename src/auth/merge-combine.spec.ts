@@ -372,6 +372,7 @@ describe('MergeService.merge — объединение в транзакции 
     });
     const tx = {
       ...db,
+      therapyRelation: { count: jest.fn().mockResolvedValue(0) },
       $executeRaw: jest.fn((q: { sql: string }) => {
         if (/DELETE FROM "Note" src/.test(q.sql)) order.push('delete');
         return Promise.resolve(0);

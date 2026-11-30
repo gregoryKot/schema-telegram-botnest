@@ -103,9 +103,9 @@ describeOnRealDb(
           meetingDays: [1, 4],
         });
         await rel(TH, T, { nextSession: '2026-12-01' });
-        // Терапевтская сторона: и S, и T ведут клиента Y; у S есть ещё Z.
+        // Терапевтская сторона: S ведёт Y и Z. Общего клиента у S и T быть не
+        // может — один активный терапевт на клиента (индекс по clientId, Т1).
         await rel(S, Y, { clientAlias: 'Из S', meetingDays: [2] });
-        await rel(T, Y, { meetingDays: [5] });
         await rel(S, Z);
         // Офлайн-клиенты не дубли друг друга (clientId NULL).
         await rel(S, null, { virtualClientName: 'Офлайн S' });
@@ -132,7 +132,7 @@ describeOnRealDb(
 
         const ofT = await clientsOf(T);
         expect(ofT.filter((id) => id === String(Y))).toHaveLength(1);
-        expect(ofT).toContain(String(Z)); // без конфликта — переехал
+        expect(ofT).toContain(String(Z));
         expect(await activeRels(T, Y)).toBe(1);
         const virtual = await prisma.therapyRelation.findMany({
           where: { therapistId: T, clientId: null, status: 'active' },
@@ -145,7 +145,7 @@ describeOnRealDb(
           where: { therapistId: T, clientId: Y },
         });
         expect(alias.clientAlias).toBe('Из S');
-        expect(alias.meetingDays).toEqual([5]); // у target заданы → target wins
+        expect(alias.meetingDays).toEqual([2]);
         expect(
           await prisma.therapyRelation.count({
             where: { OR: [{ therapistId: S }, { clientId: S }] },
@@ -274,7 +274,7 @@ describeOnRealDb(
         await rel(TH, X, { status: 'pending' });
         await rel(TH, null, { virtualClientName: 'A' });
         await rel(TH, null, { virtualClientName: 'B' });
-        await rel(TH2, X); // у клиента два терапевта — индекс по одному clientId не ставили
+        await rel(TH2, Y); // другой терапевт — другой клиент (два терапевта у X нельзя, Т1)
         await pair(S, X);
         await pair(S, X, 'ended');
         await pair(S, null, 'pending');
@@ -282,6 +282,26 @@ describeOnRealDb(
         await pair(S, Y);
         await pair(Y, X);
         expect(await activeRels(TH, X)).toBe(1);
+      });
+
+      it('второй активный терапевт у того же клиента — 23505 (Т1)', async () => {
+        await rel(TH, X);
+        await rejectsAsDuplicate(rel(TH2, X));
+      });
+
+      it('слияние двух клиентов с РАЗНЫМИ терапевтами: связь source завершается, слияние проходит (Т1)', async () => {
+        await rel(TH, S);
+        await rel(TH2, T);
+        await app.get(MergeService).merge(S, T);
+        expect(await activeRels(TH2, T)).toBe(1);
+        expect(await activeRels(TH, T)).toBe(0);
+        const ended = await prisma.therapyRelation.findFirstOrThrow({
+          where: { therapistId: TH, clientId: T },
+        });
+        expect([ended.status, ended.endReason]).toEqual([
+          'ended',
+          'client_left',
+        ]);
       });
 
       it('updateMany, активирующий вторую связь, даёт ошибку, которую узнаёт isUniqueViolation', async () => {
@@ -398,6 +418,10 @@ describeOnRealDb(
           .$transaction(async (tx) => {
             await tx.$executeRawUnsafe(
               'DROP INDEX "TherapyRelation_active_pair_key"',
+            );
+            // Более поздний индекс (Т1) старой миграции не нужен: дубли сеются ниже.
+            await tx.$executeRawUnsafe(
+              'DROP INDEX "TherapyRelation_active_clientId_key"',
             );
             await tx.$executeRawUnsafe('DROP INDEX "Pair_active_users_key"');
             const mk = (

@@ -20,7 +20,15 @@ function make() {
       updatedAt: new Date(),
     }),
   });
-  const prisma = { guideMark } as never;
+  const prisma = {
+    guideMark,
+    therapyRelation: {
+      findMany: async ({ where }: { where: { clientId: { in: bigint[] } } }) =>
+        where.clientId.in
+          .filter((c) => c === C1)
+          .map((clientId) => ({ clientId })),
+    },
+  } as never;
   const assertHasClient = jest.fn(async (t: bigint) => {
     if (t !== T1) throw new Error('No active relation');
   });
@@ -179,7 +187,12 @@ describe('GuideMarksService.clientsWithAddress — копинг схемы', () 
       row(22n, ['avoidance']),
     ]);
     const service = new GuideMarksService(
-      { clientConceptualization: { findMany } } as never,
+      {
+        clientConceptualization: { findMany },
+        therapyRelation: {
+          findMany: async () => [{ clientId: C1 }],
+        },
+      } as never,
       {} as never,
       {} as never,
     );

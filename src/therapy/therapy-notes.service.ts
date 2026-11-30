@@ -1,7 +1,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { TherapyRelationsService } from './therapy-relations.service';
-import { requireAffected } from '../utils/require-affected';
+import { deleteOwnNote } from './therapy-client-access';
 import { findSessionNote, findSessionNotesPage } from './session-notes-page';
 import { findSessionWork } from './session-work-list';
 import { createSessionNote, type NewSessionNote } from './session-note-create';
@@ -50,8 +50,7 @@ export class TherapyNotesService {
   }
 
   async deleteNote(therapistId: bigint, noteId: number): Promise<void> {
-    const where = { id: noteId, therapistId };
-    await requireAffected(this.prisma.therapistNote.deleteMany({ where }));
+    return deleteOwnNote(this.prisma, therapistId, noteId);
   }
 
   // ─── Case Conceptualization ──────────────────────────────────────────────────
