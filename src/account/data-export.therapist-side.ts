@@ -38,10 +38,7 @@ export async function exportTherapistSide(
     });
     const out = rows.map((r): Row => {
       if (d.concept)
-        return conceptView(
-          r as unknown as ClientConceptualization,
-          r.history,
-        ) as Row;
+        return conceptView(r as unknown as ClientConceptualization, r.history);
       let row: Row = d.schema ? decryptExport(r, d.schema) : { ...r };
       if (model === 'TherapyPath' && Array.isArray(r.phases))
         row = {
