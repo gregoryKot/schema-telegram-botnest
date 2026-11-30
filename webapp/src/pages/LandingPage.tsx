@@ -4,7 +4,7 @@ import { scrollIntoViewSafe } from '../../../shared/src/utils/scrollIntoView';
 import { TG_URL, PRACTICE_BOOKING_URL } from './landing/constants';
 import { glueSpaces } from '../../../shared/src/utils/typo';
 import { isPracticeHost } from '../utils/domainChrome';
-import { OPERATOR_NAME, OPERATOR_INN, OPERATOR_STATUS } from '../legal/operator';
+import { useTheme } from '../components/landing-kit-hooks';
 import { BookingEntry } from './landing/BookingEntry';
 import { trackGoalOnce } from '../lib/metrika';
 import { useLandingGoals } from './landing/useLandingGoals';
@@ -21,6 +21,7 @@ export function LandingPage() {
   useLandingGoals();
   useHashJump();
   const price = useSessionPrice();
+  const { theme, toggle: toggleTheme } = useTheme(true);
   const [open, setOpen] = useState<Set<string>>(() => {
     const id = rowForHash(window.location.hash.slice(1));
     return new Set(id ? [id] : []);
@@ -55,6 +56,7 @@ export function LandingPage() {
       <header className="pq-top">
         <span>kotlarewski.gr</span>
         <nav aria-label="Разделы">
+          <button type="button" aria-label="Переключить тему" onClick={toggleTheme}>{theme === 'dark' ? 'Светлая' : 'Тёмная'}</button>
           <a href="/articles">Статьи</a>
           <a href={TG_URL} target="_blank" rel="noopener noreferrer">Telegram</a>
           <a href="#booking" onClick={book}>Записаться</a>
@@ -82,18 +84,13 @@ export function LandingPage() {
       <section id="booking" className="pq-book">
         <h2>Запись</h2>
         <div className="pq-book-body">
-          <p className="pq-book-lead">{glueSpaces('Напишите пару слов о себе и как с вами связаться – отвечу в течение дня, и мы договоримся о времени. Если удобнее выбрать время самим, расписание откроется ниже.')}</p>
+          <p className="pq-book-lead">{glueSpaces('Напишите пару слов о себе и как с вами связаться – отвечу в течение дня, и мы договоримся о времени.')}</p>
           <BookingEntry />
         </div>
       </section>
       <footer className="pq-foot">
-        <p>© {new Date().getFullYear()} {OPERATOR_NAME} · {OPERATOR_STATUS} · ИНН {OPERATOR_INN}</p>
-        <nav aria-label="Ссылки">
-          <a href="/articles">Статьи</a>
-          <a href="/reviews">Отзывы</a>
-          <a href="/privacy">Политика конфиденциальности</a>
-          <a href="/offer">Оферта</a>
-        </nav>
+        <span>Григорий Котляревский. Работаю в подходе схема-терапия, онлайн.</span>
+        <span><a href="/articles">Статьи</a> · <a href="/privacy">Политика конфиденциальности</a></span>
       </footer>
     </div>
   );

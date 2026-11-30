@@ -1,10 +1,9 @@
 import { lazy, Suspense, useState } from 'react';
 import { linkBtn } from '../../components/booking/linkButtonStyle';
 import { SlotsLoadingNote } from '../../components/booking/SlotsLoadingNote';
-import { OPERATOR_EMAIL } from '../../legal/operator';
 import { trackGoalOnce } from '../../lib/metrika';
 import { BookingForm } from './BookingForm';
-import { TgLink } from './TgLink';
+import { TG_URL } from './constants';
 
 // Лениво: пикер слотов (и его экраны оплаты/результата) не нужен, пока
 // посетитель не открыл расписание — в главный чанк сайта он не попадает.
@@ -39,12 +38,10 @@ export function BookingEntry() {
   return (
     <>
       <BookingForm />
-      <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: '10px 16px', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 14, color: 'var(--text-faint)' }}>Или сразу в мессенджер:</span>
-        <TgLink label="@kotlarewski" />
-        <a href={`mailto:${OPERATOR_EMAIL}`} style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, fontSize: 14, fontWeight: 600, color: 'var(--text-sub)', textDecoration: 'none' }}>{OPERATOR_EMAIL}</a>
-      </div>
-      <p style={{ fontSize: 14, color: 'var(--text-faint)', lineHeight: 1.6, margin: '20px 0 0' }}>
+      <p style={{ fontSize: 18, lineHeight: 1.45, margin: '28px 0 0' }}>
+        Или сразу в Telegram: <a href={TG_URL} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700 }}>@kotlarewski</a>.
+      </p>
+      <p style={{ fontSize: 18, lineHeight: 1.45, margin: '12px 0 0' }}>
         Хотите выбрать время сразу?{' '}
         <button
           type="button" style={{ ...linkBtn, minHeight: 44 }}

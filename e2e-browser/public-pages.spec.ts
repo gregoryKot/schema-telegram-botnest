@@ -127,7 +127,7 @@ test.describe('визитка практики: таблица строк', () =
           document.documentElement.clientWidth,
         small: [
           ...document.querySelectorAll<HTMLElement>(
-            '.pq-sum, .pq-btn, .pq-top a, .pq-foot a',
+            '.pq-sum, .pq-btn, .pq-top a, .pq-top button, .pq-foot a',
           ),
         ]
           .filter((e) => e.getBoundingClientRect().height < 43.5)

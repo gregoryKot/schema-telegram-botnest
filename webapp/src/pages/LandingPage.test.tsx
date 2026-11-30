@@ -6,7 +6,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, act, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { LandingPage } from './LandingPage';
-import { OPERATOR_INN, OPERATOR_STATUS } from '../legal/operator';
+import { EDUCATION_GROUPS } from './landing/education';
+import { FAQ_ITEMS, WORK_THEMES } from './landing/constants';
 
 vi.mock('../api', () => ({
   api: {
@@ -253,13 +254,85 @@ describe('LandingPage — фото и плашка', () => {
   });
 });
 
-describe('LandingPage — футер показывает реквизиты', () => {
-  it('в футере есть ИНН и статус самозанятого из общего источника реквизитов', async () => {
+describe('LandingPage — футер как в наброске', () => {
+  it('подпись и две ссылки; без реквизитов, отзывов и оферты', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    const text = document.querySelector('footer')?.textContent ?? '';
-    expect(text).toMatch(new RegExp(`ИНН\\s+${OPERATOR_INN}`));
-    expect(text).toMatch(new RegExp(OPERATOR_STATUS));
+    const footer = document.querySelector('footer')!;
+    expect(footer.textContent).toBe('Григорий Котляревский. Работаю в подходе схема-терапия, онлайн.Статьи · Политика конфиденциальности');
+    expect(Array.from(footer.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual(['/articles', '/privacy']);
+  });
+});
+
+// Короткие ответы строк не врут про содержимое: числа берутся из тех же данных, что и панели.
+describe('LandingPage — короткие ответы и данные', () => {
+  const answerOf = (id: string) => document.querySelector(`#${id} .pq-answer`)!.textContent;
+
+  it('«Обучение»: шесть программ и две конференции — столько и в данных', async () => {
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    const conf = EDUCATION_GROUPS.find((g) => g.title === 'Конференции')!.items.length;
+    const programs = EDUCATION_GROUPS.reduce((n, g) => n + g.items.length, 0) - conf;
+    expect([programs, conf]).toEqual([6, 2]);
+    expect(answerOf('education')).toBe('шесть программ и две конференции, с 2024 года');
+  });
+
+  it('«Вопросы»: «семь частых» — столько и вопросов в FAQ_ITEMS', async () => {
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(FAQ_ITEMS.length).toBe(7);
+    expect(answerOf('faq')).toBe('семь частых');
+    expect(document.querySelectorAll('#faq .pq-pair').length).toBe(FAQ_ITEMS.length);
+  });
+
+  it('«С чем приходят»: «ещё пять тем» при восьми темах', async () => {
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(WORK_THEMES.length).toBe(8);
+    expect(answerOf('work')).toContain('ещё пять тем');
+  });
+});
+
+// Тема: без выбора человека — тема системы (в хранилище не пишется), кнопка в шапке переключает и сохраняет.
+describe('LandingPage — тема', () => {
+  const setScheme = (dark: boolean) => { window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: dark, media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia; };
+  const toggleBtn = () => screen.getByRole('button', { name: 'Переключить тему' });
+  const origMatchMedia = window.matchMedia;
+  afterEach(() => { document.documentElement.removeAttribute('data-theme'); window.matchMedia = origMatchMedia; });
+
+  it('система тёмная, выбора нет: тёмная тема, кнопка «Светлая», localStorage пуст', async () => {
+    setScheme(true);
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(toggleBtn().textContent).toBe('Светлая');
+    expect(localStorage.getItem('app_theme')).toBeNull();
+  });
+
+  it('система светлая: кнопка «Тёмная»; клик включает тёмную и сохраняет выбор', async () => {
+    setScheme(false);
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(toggleBtn().textContent).toBe('Тёмная');
+    fireEvent.click(toggleBtn());
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(localStorage.getItem('app_theme')).toBe('dark');
+    expect(toggleBtn().textContent).toBe('Светлая');
+  });
+
+  it('сохранённый выбор важнее системы', async () => {
+    setScheme(true);
+    localStorage.setItem('app_theme', 'light');
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(toggleBtn().textContent).toBe('Тёмная');
+  });
+
+  it('кнопка стоит первой в шапке, перед «Статьи»', async () => {
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    const nav = document.querySelector('.pq-top nav')!;
+    expect(nav.firstElementChild).toBe(toggleBtn());
   });
 });
 

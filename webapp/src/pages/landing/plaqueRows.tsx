@@ -50,7 +50,7 @@ function buildPlaqueRows(price: OptionPrice): PlaqueRowDef[] {
       </>),
     },
     {
-      id: 'education', label: 'Обучение', answer: 'четыре программы, с 2024 года',
+      id: 'education', label: 'Обучение', answer: 'шесть программ и две конференции, с 2024 года',
       panel: (<>
         <PqP>Учусь постоянно. Ниже – то, на что опираюсь в работе с вами.</PqP>
         {EDUCATION_GROUPS.map((g) => (
@@ -103,7 +103,7 @@ function buildPlaqueRows(price: OptionPrice): PlaqueRowDef[] {
       </>),
     },
     {
-      id: 'faq', label: 'Вопросы', answer: 'три частых',
+      id: 'faq', label: 'Вопросы', answer: 'семь частых',
       panel: FAQ_ITEMS.map((f) => (
         <PqPair key={f.q} variant="wide" term={f.q}>{faqAnswer(f.a, price.text, price.online)}</PqPair>
       )),

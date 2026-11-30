@@ -41,7 +41,8 @@ html[data-theme="dark"] .plaque {
   padding: 16px 0; border-bottom: 3px solid var(--pq-ink); font-size: 15px; font-weight: 500;
 }
 .pq-top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; }
-.pq-top a, .pq-foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.pq-top a, .pq-top button, .pq-foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.pq-top button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .pq-name {
   margin: 0; padding: 44px 0 36px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800;
   font-size: clamp(34px, 9.2vw, 112px); line-height: 0.98; letter-spacing: -0.035em;
@@ -95,6 +96,4 @@ html[data-theme="dark"] .plaque {
 .pq-book h2 { flex: 0 0 300px; max-width: 100%; margin: 0; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
 .pq-book-body { flex: 1 1 480px; min-width: 0; }
 .pq-book-lead { margin: 0 0 24px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }
-.pq-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 28px; border-top: 3px solid var(--pq-ink); padding: 14px 0 40px; font-size: 15px; color: var(--pq-grey); }
-.pq-foot nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
-.pq-foot p { margin: 0; padding: 10px 0; }
+.pq-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px; border-top: 3px solid var(--pq-ink); padding: 8px 0 32px; font-size: 15px; color: var(--pq-grey); }
