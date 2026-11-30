@@ -137,7 +137,9 @@ describe('computeScores — пропуски', () => {
     const answers = Array(116).fill(0);
     answers[61] = 4; // вопрос 62 схемы self_sacrifice
     answers[62] = 4;
-    const s = Object.values(computeScores(answers)).find((x) => x.nQuestions === 6 && x.avg > 0)!;
+    const s = Object.values(computeScores(answers)).find(
+      (x) => x.nQuestions === 6 && x.avg > 0,
+    )!;
     expect(s.avg).toBe(4);
   });
 });

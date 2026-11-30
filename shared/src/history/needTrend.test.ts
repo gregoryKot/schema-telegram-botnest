@@ -48,9 +48,9 @@ describe('needTrend', () => {
     expect(needTrend([0, 0, 5])!.recentAvg).toBe(5);
   });
 
-  it('один день — стабильно и без «+0,0»; в неделе нет оценок — null, а не нули', () => {
+  it('один день — тренда нет и без «+0,0»; в неделе нет оценок — null, а не нули', () => {
     expect(needTrend([6])).toMatchObject({
-      dir: 'flat',
+      dir: 'none',
       diffText: null,
       weekAvg: 6,
     });
