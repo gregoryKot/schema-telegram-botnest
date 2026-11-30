@@ -2,8 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { ownTherapistRelation } from './ownTherapist';
 import type { TherapyRelationInfo } from '../apiTypes';
 
-const rel = (role: 'client' | 'therapist', extra = {}): TherapyRelationInfo => ({
-  role, status: 'active', partnerName: 'X', partnerId: '1' as never, code: 'C', nextSession: null, ...extra,
+const rel = (
+  role: 'client' | 'therapist',
+  extra = {},
+): TherapyRelationInfo => ({
+  role,
+  status: 'active',
+  partnerName: 'X',
+  partnerId: '1',
+  code: 'C',
+  nextSession: null,
+  ...extra,
 });
 
 describe('ownTherapistRelation', () => {
