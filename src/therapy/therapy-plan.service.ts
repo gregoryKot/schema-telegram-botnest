@@ -139,7 +139,20 @@ export class TherapyPlanService {
 
   async remove(therapistId: bigint, id: number): Promise<void> {
     const item = await this.owned(therapistId, id);
-    await this.prisma.therapyPlanItem.delete({ where: { id: item.id } });
+    // Невыполненное задание из пункта снимается у клиента; выполненное остаётся
+    // его историей.
+    await this.prisma.$transaction(async (tx) => {
+      if (item.taskId != null)
+        await tx.userTask.deleteMany({
+          where: {
+            id: item.taskId,
+            userId: item.clientId,
+            assignedBy: therapistId,
+            done: null,
+          },
+        });
+      await tx.therapyPlanItem.delete({ where: { id: item.id } });
+    });
   }
 
   /** Новый порядок: ids — все пункты плана клиента, в нужной последовательности. */
@@ -167,7 +180,7 @@ export class TherapyPlanService {
   private async owned(therapistId: bigint, id: number) {
     const item = await this.prisma.therapyPlanItem.findFirst({
       where: { id, therapistId },
-      select: { id: true, clientId: true },
+      select: { id: true, clientId: true, taskId: true },
     });
     if (!item) throw new NotFoundException('Plan item not found');
     await this.relationsService.assertHasClient(therapistId, item.clientId);

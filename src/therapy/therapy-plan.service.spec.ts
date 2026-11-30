@@ -50,7 +50,7 @@ function setup() {
     },
   };
   const service = new TherapyPlanService(prisma as never, relations as never);
-  return { service, clients };
+  return { service, clients, prisma };
 }
 
 const item = { rubric: 'cognitive', text: 'проверка убеждений' };
@@ -210,5 +210,23 @@ describe('TherapyPlanService', () => {
     const [created] = await service.create(T, [C1], item);
     await service.remove(T, created.id);
     expect(await service.list(T, C1)).toEqual([]);
+  });
+
+  it('выдал заданием → удалил пункт → невыполненного задания у клиента нет, выполненное осталось', async () => {
+    const { service, prisma } = setup();
+    const [open] = await service.create(T, [C1], item);
+    const [finished] = await service.create(T, [C1], item);
+    const tasks = prisma.userTask as ReturnType<typeof createFakeTable>;
+    tasks._rows.push(
+      { id: 11, userId: C1, assignedBy: T, done: null },
+      { id: 12, userId: C1, assignedBy: T, done: true },
+    );
+    await service.update(T, open.id, { taskId: 11 });
+    await service.update(T, finished.id, { taskId: 12 });
+    await service.remove(T, open.id);
+    await service.remove(T, finished.id);
+    expect(
+      tasks._rows.map((t) => t.id).sort((a, b) => Number(a) - Number(b)),
+    ).toEqual([1, 2, 3, 12]);
   });
 });

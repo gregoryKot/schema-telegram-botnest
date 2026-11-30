@@ -158,7 +158,15 @@ export const THERAPY_RULES: Rule[] = [
   // знают только id пункта — сбрасываем планы кабинета целиком.
   simple('POST', /^\/api\/therapy\/plan$/, PLANS),
   simple('PATCH', /^\/api\/therapy\/plan\/items\/\d+$/, PLANS),
-  simple('DELETE', /^\/api\/therapy\/plan\/items\/\d+$/, PLANS),
+  // Пункт, выданный заданием, уносит с собой невыполненное задание клиента.
+  simple(
+    'DELETE',
+    /^\/api\/therapy\/plan\/items\/\d+$/,
+    PLANS,
+    `${T}/tasks`,
+    ALL_TASKS,
+    { prefix: `${T}/tasks/client/` },
+  ),
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/plan\/order\/(-?\d+)$/,
