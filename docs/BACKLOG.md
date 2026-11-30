@@ -137,6 +137,8 @@
 
 - ⬜ **Свои кнопки в инлайне и в записи/оплате** — гейт `check-own-button` считает только CSS (`scripts/own-button-baseline.json`: `.sb-today-cta`, `.lk-cta`, `.ss-scale-btn`, `.tq-bar-btn`, сегменты); инлайн `style` у `<button>` с `background`+`borderRadius` (`components/booking/*`) не считается; `.sd-btn-ok` (`share-sheet.css`) остался модификатором `ds-btn` — свою заливку примитив требует с `:not(:disabled)`. Доказано: `node scripts/check-own-button.mjs --verbose`.
 - ⬜ **Вернуть комментарий над `TECHNIQUE_BUILDERS`** — `shared/src/schemaTherapy/guide/techniques/all.ts`: строка «Вся библиотека техник в порядке показа» убрана в #1839, не влезла в бейслайн размера (`scripts/file-size-baseline.json`); вернуть, когда файл уменьшится.
+- ⬜ **План работы: силуэт загрузки всё ещё белый лист** — `PlanSkeleton` в `webapp/src/components/therapist/plan/ClientPlanTab.tsx` рисует `pp-leaf pl-list`; после мержа #1879 силуэт переезжает в `PlanSkeleton.tsx` — сделать строки между линиями, как у фаз (П4 #1840 его не трогал, чтобы не конфликтовать с #1879); доказано: `grep pp-leaf` по `plan/`.
+- ⬜ **«Это поле концептуализации — открыть её →» по центру** — `webapp/src/components/therapist/plan/PlanGoals.tsx` (последняя кнопка `ds-link`), на снимке `plan-1280` (#1840, П4) стоит по центру колонки, остальные ссылки кабинета — влево.
 
 ## Идеи
 
