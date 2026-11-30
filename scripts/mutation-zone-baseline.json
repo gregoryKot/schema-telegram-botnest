@@ -142,5 +142,8 @@
   },
   "src/subscription/subscription.owner-gone.ts": {
     "reason": "Новая защита chargeDue (владелец подписки жив), вынесена из subscription.charges.ts ради размера (правило №10); покрыта subscription.owner-gone.spec.ts, в `mutate` не включена — долг волны."
+  },
+  "src/auth/max-auth-date.ts": {
+    "reason": "Выделен из max-init-data.ts (правило №10): формат и единицы auth_date MAX. В `mutate` не включён, прогона Stryker по нему не было — границы пинит max-init-data.spec.ts; долг волны, а не решение."
   }
 }
