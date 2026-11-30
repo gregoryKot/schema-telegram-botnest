@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useSectionMark } from './marks/GuideSectionMark';
-import { CiteTail, Paras } from './GuideText';
+import { CiteTail, Paras } from './GuidePara';
 import { foldFirstSentence, liftCites } from './guideTextModel';
 
 /**

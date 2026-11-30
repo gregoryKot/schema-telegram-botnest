@@ -44,19 +44,19 @@ export function splitSentences(text: string): string[] {
   return cutAt(text, cuts);
 }
 
-/** Фраза длиннее потолка делится по «;» и «:» вне скобок и перед «→»: перечисление и цепочка — несколько частей. */
+/** Фраза длиннее потолка делится по «;» и «:» вне скобок и перед «→»; кусок всё ещё длиннее — по запятой вне скобок. */
 function splitClauses(sentence: string, max: number): string[] {
   if (sentence.length <= max) return [sentence];
-  const cuts = [...outsideBrackets(sentence).matchAll(/[;:](?= )|(?=→)/g)].map((m) => m.index + m[0].length).filter((c) => c > 0);
-  return cutAt(sentence, cuts);
+  const cutBy = (text: string, re: RegExp) => cutAt(text, [...outsideBrackets(text).matchAll(re)].map((m) => m.index + m[0].length).filter((c) => c > 0 && c < text.length));
+  return cutBy(sentence, /[;:](?= )|(?=→)/g).flatMap((p) => (p.length > max ? cutBy(p, /,(?= )/g) : [p]));
 }
 
-/** Абзацы не длиннее потолка: фразы (длинную — по частям) собираются подряд, пока влезают; неделимая фраза остаётся целой. */
+/** Абзацы не длиннее потолка: фразы (длинную — по частям) собираются подряд, пока влезают; вводная с «:» клеится к неделимому длинному куску; неделимая фраза остаётся целой. */
 export function splitParagraphs(text: string, max = PARAGRAPH_MAX): string[] {
   const paras: string[] = [];
   for (const piece of splitSentences(text).flatMap((s) => splitClauses(s, max))) {
     const last = paras[paras.length - 1];
-    if (last !== undefined && last.length + 1 + piece.length <= max) paras[paras.length - 1] = `${last} ${piece}`;
+    if (last !== undefined && ((last.endsWith(':') && piece.length > max) || last.length + 1 + piece.length <= max)) paras[paras.length - 1] = `${last} ${piece}`;
     else paras.push(piece);
   }
   return paras;
