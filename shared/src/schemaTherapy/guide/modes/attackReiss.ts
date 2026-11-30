@@ -1,4 +1,5 @@
 import { bullyHeathDosbor } from '../heathDosborMore';
+import { bullyReissEc } from './attackReissEc';
 
 /** «Подробнее» об Агрессоре в группе по Райс (гл. 9.6): обратная связь группы, два ведущих. */
 export const bullyReissGroup: string[] = [
@@ -6,5 +7,7 @@ export const bullyReissGroup: string[] = [
   'Два ведущих на одну вспышку: один называет границу, второй признаёт боль отвержения под режимом, затем причину объясняют группе. Группе труднее всего справиться именно с Агрессором, поэтому границы ставят ведущие [Райс, гл. 9].',
 ];
 
-export const bullyMoreChain: string[] =
-  bullyHeathDosbor.concat(bullyReissGroup);
+export const bullyMoreChain: string[] = bullyHeathDosbor.concat(
+  bullyReissEc,
+  bullyReissGroup,
+);
