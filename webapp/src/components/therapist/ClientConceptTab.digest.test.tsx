@@ -160,18 +160,14 @@ afterEach(() => cleanup());
 describe('ClientConceptTab: сводка «Коротко»', () => {
   it('вид «Схема»: сводка под шапкой и до первой фигуры, строки из данных концептуализации', async () => {
     await openTab(concept());
-    expect(
-      screen
-        .getByRole('button', { name: 'Схема' })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Схема' }).getAttribute('aria-selected')).toBe('true');
     expect(value('Схемы')).toBe('Неуспешность');
     expect(value('Режимы')).toBe(
       'Судья (Карающий Критик) arrow Здоровый Взрослый',
     );
-    // схема — текстом со знаком домена, без белого чипа
+    // схема — ссылкой в справочник, текстом со знаком домена, без белого чипа
     expect(within(digest()).getByText('Неуспешность').className).toBe(
-      'cg-item',
+      'cg-link',
     );
     expect(
       within(digest()).getByText('Неуспешность').querySelector('.pp-art'),
@@ -190,27 +186,23 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
     });
     expect(isBefore(head(), digest())).toBe(true);
     expect(isBefore(digest(), figure)).toBe(true);
-    // сводка — только чтение и в картинку схемы не идёт
-    expect(within(digest()).queryByRole('button')).toBeNull();
+    // сводка ничего не правит: кнопки в ней — только ссылки в справочник; в картинку схемы не идёт
+    within(digest()).getAllByRole('button').forEach((b) => expect(b.matches('.cg-link, .cg-guide-all')).toBe(true));
     expect(digest().hasAttribute('data-export-skip')).toBe(true);
   });
 
   it('вид «Поля»: та же сводка под шапкой и до карточек полей', async () => {
     await openTab(concept());
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
-    expect(value('Режимы')).toBe(
-      'Судья (Карающий Критик) arrow Здоровый Взрослый',
-    );
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
+    expect(value('Режимы')).toBe('Судья (Карающий Критик) arrow Здоровый Взрослый');
     expect(isBefore(head(), digest())).toBe(true);
     expect(isBefore(digest(), screen.getByText('Актуальные схемы'))).toBe(true);
   });
 
   it('черновик сильнее сервера: правка цели в «Полях» меняет строку «Цель»', async () => {
     await openTab(concept());
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
-    fireEvent.change(screen.getByPlaceholderText(/Что должно измениться/), {
-      target: { value: 'Вернуть злость' },
-    });
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
+    fireEvent.change(screen.getByPlaceholderText(/Что должно измениться/), { target: { value: 'Вернуть злость' } });
     expect(value('Цель')).toBe('Вернуть злость');
   });
 
