@@ -460,4 +460,22 @@ describe('сессия и код 2FA', () => {
     await waitFor(() => expect(screen.getByText('Готово')).toBeTruthy());
     expect(headersOf('/approve').map((h) => h['x-totp-code'])).toEqual([undefined, '123456']);
   });
+
+  it('403 source_totp_required → поле кода переносимого аккаунта → повтор с sourceCode → «Готово»', async () => {
+    renderAt('/link?code=ABCD2345');
+    await waitFor(() => expect(screen.getByText('Разрешить доступ')).toBeTruthy());
+    fetchMock.mockImplementation((url: string, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body ?? '{}')) as { sourceCode?: string };
+      if (String(url).endsWith('/approve') && body.sourceCode !== '123456') {
+        return Promise.resolve(new Response(JSON.stringify({ reason: 'source_totp_required' }), { status: 403 }));
+      }
+      return Promise.resolve(jsonResponse(200, { merged: true }));
+    });
+    confirmAck();
+    fireEvent.click(screen.getByText('Разрешить доступ'));
+    const field = await screen.findByLabelText('Код второго аккаунта');
+    fireEvent.change(field, { target: { value: '123456' } });
+    fireEvent.click(screen.getByText('Разрешить доступ'));
+    await waitFor(() => expect(screen.getByText('Готово')).toBeTruthy());
+  });
 });

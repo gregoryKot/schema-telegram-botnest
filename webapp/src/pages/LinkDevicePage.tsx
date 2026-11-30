@@ -6,6 +6,7 @@ import { totalItems as sumItems } from '../utils/mergeLabels';
 import { useTr } from '../utils/addressForm';
 import { PaperAlert } from '../components/paper/PaperAlert';
 import { AckCheck } from './merge/AckCheck';
+import { SourceTotpField } from './merge/SourceTotpField';
 import { MergeRows } from './merge/MergeRows';
 import { MergeSpread } from './merge/MergeSpread';
 import { LinkOutcome } from './merge/LinkOutcome';
@@ -54,9 +55,7 @@ export function LinkDevicePage() {
 
 function LinkDeviceContent({ code }: { code: string }) {
   const tr = useTr();
-  const { preview, error, failOutcome, busy, phase, approve, deny } = useLinkTicket(code);
-  // Эффект тот же, что у MergePage (второй аккаунт вливается и удаляется), —
-  // и подтверждение то же: без галочки кнопка недоступна.
+  const { preview, error, failOutcome, busy, phase, approve, deny, src } = useLinkTicket(code);
   const [acknowledged, setAcknowledged] = useState(false);
 
   const messenger = preview ? providerName(preview.provider) ?? preview.provider : '';
@@ -104,6 +103,7 @@ function LinkDeviceContent({ code }: { code: string }) {
           {!preview.sameAccount && <LostOnMergeNote lost={preview.lost} />}
 
           {preview.twoFactorLost && <TwoFactorLossNote />}
+          {src.needCode && <SourceTotpField code={src.code} onChange={src.setCode} disabled={busy !== null} />}
 
           {error && <PaperAlert title={error} sign="cup" />}
 
@@ -112,7 +112,7 @@ function LinkDeviceContent({ code }: { code: string }) {
           </AckCheck>
 
           <div className="am-actions">
-            <button className="ds-btn" onClick={() => void approve()} disabled={busy !== null || !acknowledged} aria-busy={busy === 'approve' || undefined}>
+            <button className="ds-btn" onClick={() => void approve()} disabled={busy !== null || !acknowledged || (src.needCode && src.code.trim().length < 6)} aria-busy={busy === 'approve' || undefined}>
               {busy === 'approve' ? 'Привязываю…' : 'Разрешить доступ'}
             </button>
             <button className="ds-btn ds-btn--secondary" onClick={() => void deny()} disabled={busy !== null} aria-busy={busy === 'deny' || undefined}>
