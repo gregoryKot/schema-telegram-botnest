@@ -2,8 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BookingStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { CalDavService } from './caldav.service';
-import { calDavHealth } from './caldav-health';
+import { CalendarBusyService } from './calendar-busy.service';
 import { SlotOverrideService } from './slot-override.service';
 import { decryptBookingForAdmin } from './booking-admin-view';
 import { localMidnightUTC } from '../utils/tz';
@@ -30,7 +29,7 @@ export class AdminCalendarService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly overrides: SlotOverrideService,
-    private readonly calDav: CalDavService,
+    private readonly calendar: CalendarBusyService,
     config: ConfigService,
   ) {
     this.calendarBlocking =
@@ -59,13 +58,13 @@ export class AdminCalendarService {
           status: { in: [BookingStatus.HELD, BookingStatus.CONFIRMED] },
         },
       }),
-      this.calDav.enabled
-        ? this.calDav.getBusyTimes(from, to)
+      this.calendar.enabled
+        ? this.calendar.getBusyTimes(from, to)
         : Promise.resolve([]),
     ]);
-    // Снимок ПОСЛЕ getBusyTimes — тот же приём, что buildCalendarStatus
-    // (booking-admin.calendar.ts): именно getBusyTimes обновляет calDavHealth.
-    const snap = calDavHealth.snapshot();
+    // Ошибки читаем ПОСЛЕ getBusyTimes — тот же приём, что buildCalendarStatus
+    // (booking-admin.calendar.ts): именно чтение обновляет состояние источников.
+    const readError = this.calendar.readErrorText();
 
     const bookings = bookingRows.map((b) => {
       const decrypted = decryptBookingForAdmin(b);
@@ -92,9 +91,9 @@ export class AdminCalendarService {
 
     return {
       timezone,
-      calendarConnected: this.calDav.enabled,
+      calendarConnected: this.calendar.enabled,
       calendarBlocking: this.calendarBlocking,
-      calendarReadError: snap.open ? snap.lastFailDetail : null,
+      calendarReadError: readError,
       days,
     };
   }
