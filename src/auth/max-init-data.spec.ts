@@ -353,3 +353,57 @@ describe('verifyMaxInitData — разбор и границы под мутац
     });
   });
 });
+
+// Единицы auth_date настоящего MAX не подтверждены записанной строкой
+// (BACKLOG, «владельцу»): защита корректна и для секунд, и для миллисекунд.
+describe('verifyMaxInitData — формат и границы auth_date', () => {
+  const NOW = 1_700_000_000_000;
+  const NOW_S = NOW / 1000;
+  const run = (authDate: string): string => {
+    const fields: Record<string, string> = {
+      auth_date: authDate,
+      user: JSON.stringify({ id: 7 }),
+    };
+    const initData = signInitData({ extraFields: fields, authDate: 0 });
+    try {
+      return verifyMaxInitData(initData, BOT_TOKEN, { now: NOW }).id;
+    } catch (err) {
+      return (err as Error).message;
+    }
+  };
+
+  it('секунды: свежие принимаются, просроченные — нет', () => {
+    expect(run(String(NOW_S - 100))).toBe('7');
+    expect(run(String(NOW_S - 3601))).toBe('init data expired');
+  });
+
+  it('миллисекунды: свежие принимаются, просроченные — нет (окно действует)', () => {
+    expect(run(String(NOW - 100_000))).toBe('7');
+    expect(run(String(NOW - 3_601_000))).toBe('init data expired');
+  });
+
+  it('из будущего (с допуском 60 с) → отказ', () => {
+    expect(run(String(NOW_S + 30))).toBe('7');
+    expect(run(String(NOW_S + 3600))).toBe('Invalid auth_date in initData');
+    expect(run(String(NOW + 3_600_000))).toBe('Invalid auth_date in initData');
+  });
+
+  it.each([
+    'abc',
+    '',
+    '-1700000000',
+    '1700000000.5',
+    '0',
+    'NaN',
+    '1e9',
+    ' 1700000000',
+  ])('мусор %p → отказ', (v) => {
+    expect(run(v)).toBe('Invalid auth_date in initData');
+  });
+
+  it('величина вне диапазонов секунд и мс → отказ', () => {
+    expect(run('17000000000')).toBe('Invalid auth_date in initData'); // 1.7e10
+    expect(run('999999999999999')).toBe('Invalid auth_date in initData');
+    expect(run('1700000')).toBe('Invalid auth_date in initData');
+  });
+});

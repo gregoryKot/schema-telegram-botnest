@@ -136,6 +136,7 @@
 .cs-testrow .ds-btn { flex: none; margin-left: auto; padding: 0 var(--space-12); border-radius: var(--r-14); }
 
 /* «Мои схемы / Мои режимы» — группы SignGroup (sheet-schemas.css); строка: название + статус, справа частота и шеврон. */
+.cs-grp > .cs-mine-row { border-bottom-color: var(--sg-rule); }
 .cs-grp > .cs-mine-row:last-child { border-bottom: 0; }
 .cs-grp-right { display: inline-flex; align-items: center; gap: 12px; }
 .cs-grp .cs-freq { font-size: 13px; opacity: 1; color: var(--text-sub); flex-shrink: 0; }

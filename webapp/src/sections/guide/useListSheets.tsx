@@ -13,12 +13,12 @@ import { usePhaseSheet, type PhaseLinks } from './usePhaseSheet';
  * лист строки своего вида и отвечает true; чужую строку не трогает. `under(links)` — листы потребности, запроса и фазы
  * до листов схемы, режима и техники: открытый из них лист встаёт поверх порядком в DOM.
  */
-export function useListSheets(texts: Guide, tr: Tr) {
+export function useListSheets(texts: Guide | null, tr: Tr) {
   const [needId, setNeedId] = useState<NeedId | null>(null);
   const [concernId, setConcernId] = useState<string | null>(null);
-  const need = useMemo(() => (needId ? buildNeedGuides(texts, tr).find((n) => n.id === needId) : undefined), [texts, tr, needId]);
+  const need = useMemo(() => (texts && needId ? buildNeedGuides(texts, tr).find((n) => n.id === needId) : undefined), [texts, tr, needId]);
   const phase = usePhaseSheet(texts, tr);
-  const concern = concernId ? texts.buildConcernGuides(tr).find((c) => c.id === concernId) : undefined;
+  const concern = texts && concernId ? texts.buildConcernGuides(tr).find((c) => c.id === concernId) : undefined;
   const open = (item: ReferenceItem): boolean => {
     if (item.kind === 'need') {
       api.trackEvent('cabinet_guide_need_open');
@@ -31,16 +31,16 @@ export function useListSheets(texts: Guide, tr: Tr) {
     return true;
   };
   const techniques = useMemo(
-    () => (concern?.techniques ?? []).flatMap((id) => texts.techniqueGuide(tr, id) ?? []),
+    () => (concern?.techniques ?? []).flatMap((id) => texts?.techniqueGuide(tr, id) ?? []),
     [texts, tr, concern],
   );
   const under = (links: PhaseLinks & { onOpenSchema: (id: string) => void }) => (
     <>
-      {need && <NeedGuideSheet need={need} onOpenSchema={links.onOpenSchema} onClose={() => setNeedId(null)} />}
+      {need && <NeedGuideSheet need={need} onOpenSchema={links.onOpenSchema} onPlan={links.onPlan} onClose={() => setNeedId(null)} />}
       {concern && (
         <ConcernGuideSheet
           concern={concern} techniques={techniques} onOpenMode={links.onOpenMode} onOpenSchema={links.onOpenSchema}
-          onOpenTechnique={links.onOpenTechnique} onClose={() => setConcernId(null)}
+          onOpenTechnique={links.onOpenTechnique} onPlan={links.onPlan} onClose={() => setConcernId(null)}
         />
       )}
       {phase.sheet(links)}
