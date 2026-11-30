@@ -5,6 +5,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { eventsPerDay } from '../src/analytics/admin/admin-events-daily';
 import { AdminAnalyticsQueries } from '../src/analytics/admin/admin-analytics.queries';
 import { AdminAnalyticsService } from '../src/analytics/admin/admin-analytics.service';
+import { getGuideClientContextMetrics } from '../src/bot/guide-client-context-metrics';
 import { localDate } from '../src/utils/tz';
 
 const THERAPIST = 999_000_700_001n;
@@ -58,6 +59,31 @@ describe('аналитика админки на реальном Postgres', () 
     const delta = (d: string) => (after.get(d) ?? 0) - (before.get(d) ?? 0);
     expect(delta(dayNoon)).toBe(1);
     expect(delta(dayLate)).toBe(1);
+  });
+
+  it('«Справочник для клиента»: один GROUP BY по meta.from, чужие значения не считаются', async () => {
+    const before = await getGuideClientContextMetrics(prisma);
+    await prisma.user.upsert({
+      where: { id: CLIENT },
+      create: { id: CLIENT },
+      update: {},
+    });
+    const open = (from: string) => ({
+      userId: CLIENT,
+      name: 'guide_client_context_open',
+      meta: { from, kind: 'mode' },
+    });
+    await prisma.analyticsEvent.createMany({
+      data: [
+        open('concept'),
+        open('concept'),
+        open('guide_clients'),
+        open('другое'),
+      ],
+    });
+    const after = await getGuideClientContextMetrics(prisma);
+    expect(after.concept - before.concept).toBe(2);
+    expect(after.guide_clients - before.guide_clients).toBe(1);
   });
 
   it('сводка, терапевты и люди собираются без ошибок драйвера', async () => {
