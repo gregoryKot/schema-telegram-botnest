@@ -1,4 +1,4 @@
-import { detachedSelfSootherYoung3 } from './detachedSelfSootherYoung3';
+import { detachedSelfSootherYoung3 } from './detachedSelfSootherKellogg';
 /** Досбор по Бехари к режимам нарциссизма: Самовозвеличиватель, Отстранённый Самоутешитель, Ищущий Внимания. */
 export const SELF_AGGRANDISER_MORE: string[] = [
   'Когда клиент с порога обесценивает терапевта, у терапевта могут появиться жар, сердцебиение, сжатый желудок. Это маркер режима [Бехари, введение].',
