@@ -1,4 +1,5 @@
 import type { Tr } from '../types';
+import { buildAddictionsGuide } from './addictions';
 import { buildAdjustmentDisorderGuide } from './adjustment_disorder';
 import { buildAdolescentsGuide } from './adolescents';
 import { buildAnxietyGuide } from './anxiety';
@@ -7,7 +8,7 @@ import { buildClusterCGuide } from './cluster_c';
 import { buildCouplesGuide } from './couples';
 import { buildDepressionGuide } from './depression';
 import { buildInfantRegulationGuide } from './infantRegulation';
-import { buildEatingDisordersWithLuz } from './luzEatingWrap';
+import { buildEatingDisordersWithSimpson } from './eatingSimpsonWrap';
 import { buildNarcissismGuide } from './narcissism';
 import { buildNeurodivergenceGuide } from './neurodivergence';
 import { buildOcdGuide } from './ocd';
@@ -30,10 +31,11 @@ export const CONCERN_BUILDERS: ConcernGuideBuilder[] = [
   buildAdolescentsGuide,
   buildCouplesGuide,
   buildPtsdGuide,
-  buildEatingDisordersWithLuz,
+  buildEatingDisordersWithSimpson,
   buildNeurodivergenceGuide,
   buildRelationshipGuide,
   buildInfantRegulationGuide,
+  buildAddictionsGuide,
 ];
 
 /** Все статьи вкладки «Запросы и расстройства». */
