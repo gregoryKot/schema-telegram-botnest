@@ -7,7 +7,7 @@ import { NEED_NAMES } from './profileMeta';
 import type { InsightsData } from './profileMeta';
 import { trendKind, TREND_SYMBOL, patternBarPercent } from './profileModel';
 
-const TREND_TEXT = { up: 'растёт', down: 'снижается', flat: 'держится ровно' };
+const TREND_TEXT = { up: 'растёт', down: 'снижается', flat: 'держится ровно', none: 'мало оценок для тренда' };
 
 interface Props { insights: InsightsData; onBestDayInfo: () => void }
 

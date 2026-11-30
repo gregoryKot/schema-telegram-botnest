@@ -164,7 +164,9 @@ describe('BotAnalyticsService', () => {
       const prisma = makePrisma();
       prisma.rating.findMany.mockResolvedValue([
         { needId: 'attachment', date: d(0), value: 9 }, // current week
+        { needId: 'attachment', date: d(1), value: 9 },
         { needId: 'attachment', date: d(8), value: 4 }, // prev week
+        { needId: 'attachment', date: d(9), value: 4 },
       ]);
       const svc = new BotAnalyticsService(prisma);
       const stats = await svc.getWeeklyStats(1);
@@ -175,18 +177,33 @@ describe('BotAnalyticsService', () => {
       const prisma = makePrisma();
       prisma.rating.findMany.mockResolvedValue([
         { needId: 'attachment', date: d(0), value: 3 },
+        { needId: 'attachment', date: d(1), value: 3 },
         { needId: 'attachment', date: d(8), value: 8 },
+        { needId: 'attachment', date: d(9), value: 8 },
       ]);
       const svc = new BotAnalyticsService(prisma);
       const stats = await svc.getWeeklyStats(1);
       expect(stats.find((s) => s.needId === 'attachment')!.trend).toBe('↓');
     });
 
-    it('marks trend → when change is within ±0.5', async () => {
+    it('по одной оценке в неделе — тренда нет (null), а не «→»', async () => {
       const prisma = makePrisma();
       prisma.rating.findMany.mockResolvedValue([
         { needId: 'attachment', date: d(0), value: 5 },
         { needId: 'attachment', date: d(8), value: 5 },
+      ]);
+      const svc = new BotAnalyticsService(prisma);
+      const stats = await svc.getWeeklyStats(1);
+      expect(stats.find((s) => s.needId === 'attachment')!.trend).toBeNull();
+    });
+
+    it('marks trend → when change is within ±0.5', async () => {
+      const prisma = makePrisma();
+      prisma.rating.findMany.mockResolvedValue([
+        { needId: 'attachment', date: d(0), value: 5 },
+        { needId: 'attachment', date: d(1), value: 5 },
+        { needId: 'attachment', date: d(8), value: 5 },
+        { needId: 'attachment', date: d(9), value: 5 },
       ]);
       const svc = new BotAnalyticsService(prisma);
       const stats = await svc.getWeeklyStats(1);
@@ -200,7 +217,9 @@ describe('BotAnalyticsService', () => {
       const prisma = makePrisma();
       prisma.rating.findMany.mockResolvedValue([
         { needId: 'attachment', date: d(0), value: 5.5 },
+        { needId: 'attachment', date: d(1), value: 5.5 },
         { needId: 'attachment', date: d(8), value: 5 },
+        { needId: 'attachment', date: d(9), value: 5 },
       ]);
       const svc = new BotAnalyticsService(prisma);
       const stats = await svc.getWeeklyStats(1);
@@ -211,7 +230,9 @@ describe('BotAnalyticsService', () => {
       const prisma = makePrisma();
       prisma.rating.findMany.mockResolvedValue([
         { needId: 'attachment', date: d(0), value: 5 },
+        { needId: 'attachment', date: d(1), value: 5 },
         { needId: 'attachment', date: d(8), value: 5.5 },
+        { needId: 'attachment', date: d(9), value: 5.5 },
       ]);
       const svc = new BotAnalyticsService(prisma);
       const stats = await svc.getWeeklyStats(1);
@@ -274,8 +295,11 @@ describe('BotAnalyticsService', () => {
       prisma.rating.findMany.mockResolvedValue([
         { date: d(0), value: 8 },
         { date: d(0), value: 9 },
+        { date: d(7), value: 8 },
         { date: d(1), value: 3 },
+        { date: d(8), value: 3 },
         { date: d(2), value: 5 },
+        { date: d(9), value: 5 },
       ]);
       const svc = new BotAnalyticsService(prisma);
       expect(await svc.getBestDayOfWeek(1)).toBe('среда');
@@ -288,8 +312,11 @@ describe('BotAnalyticsService', () => {
       prisma.rating.findMany.mockResolvedValue([
         { date: d(0), value: 8 }, // среда — самый высокий
         { date: d(0), value: 9 },
+        { date: d(7), value: 8 },
         { date: d(1), value: 3 }, // вторник — самый низкий
+        { date: d(8), value: 3 },
         { date: d(2), value: 5 }, // понедельник
+        { date: d(9), value: 5 },
       ]);
       const svc = new BotAnalyticsService(prisma);
       expect(await svc.getDayOfWeekExtremes(1)).toEqual({
@@ -619,7 +646,9 @@ describe('BotAnalyticsService', () => {
     it('рост среднего значения потребности ≥3 за последнюю неделю даёт growth', async () => {
       const rows = [
         { date: d(0), needId: 'attachment', value: 9 }, // recent week
+        { date: d(1), needId: 'attachment', value: 9 },
         { date: d(8), needId: 'attachment', value: 2 }, // prior week
+        { date: d(9), needId: 'attachment', value: 2 },
       ];
       const prisma = makePrisma({
         rating: { findMany: jest.fn().mockResolvedValue(rows) },
@@ -671,8 +700,11 @@ describe('BotAnalyticsService', () => {
       // d(0)=среда, d(1)=вторник, d(2)=понедельник
       prisma.rating.findMany.mockResolvedValue([
         { date: d(0), value: 9 },
+        { date: d(7), value: 9 },
         { date: d(1), value: 8 },
+        { date: d(8), value: 8 },
         { date: d(2), value: 1 }, // lowest → worst day
+        { date: d(9), value: 1 },
       ]);
       const svc = new BotAnalyticsService(prisma);
       expect(await svc.getWorstDayOfWeek(1)).toBe('понедельник');
@@ -689,8 +721,11 @@ describe('BotAnalyticsService', () => {
         rating: {
           findMany: jest.fn().mockResolvedValue([
             { date: d(0), value: 9 }, // среда
+            { date: d(7), value: 9 },
             { date: d(1), value: 1 }, // вторник
+            { date: d(8), value: 1 },
             { date: d(2), value: 5 }, // понедельник
+            { date: d(9), value: 5 },
           ]),
         },
       };
