@@ -28,7 +28,7 @@ describe('ClientCard — лист клиента', () => {
     }));
     expect(hue(root)).toBe('135');
     expect(root.querySelector('.tc-paper-sign svg')).not.toBeNull();
-    expect(text(root, '.tc-schemas')).toMatch(/^[^·]+ · [^·]+ · ещё 4$/);
+    expect(text(root, '.tc-schemas')).toMatch(/^[^·]+\u00a0· [^·]+\u00a0· ещё\u00a04$/);
     expect(text(root, '.tc-paper-sub')).toBe('активность сегодня · 12 дней подряд');
     expect(root.querySelectorAll('.tc-spark > i')).toHaveLength(4);
   });

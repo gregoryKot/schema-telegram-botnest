@@ -6,6 +6,7 @@
 .tc-hero-line { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .tc-hero-title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ds-btn.tc-hero-add { flex: none; }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .ds-btn.ds-btn--lg.tc-hero-add { width: auto; } }
 .tc-counts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-sub); }
 .tc-counts b { margin-right: 2px; font: 400 18px/1 var(--serif); color: var(--text); }
 .tc-count-warn, .tc-counts .tc-count-warn b { color: var(--accent-red); }
@@ -95,7 +96,7 @@
   /* Телефон: «+ Новый» тихой строкой, без «в работе»; поиск — во всю колонку под фильтрами. */
   .tc-hero-add-tail, .tc-count-total { display: none; }
   /* на три класса: перебивает .ds-btn--lg { width: 100% } телефона и заливку .ds-btn при любом порядке чанков */
-  .ds-btn.ds-btn--lg.tc-hero-add { width: auto; min-height: 44px; padding: 0; background: none; color: var(--text); box-shadow: none;
+  .ds-btn.ds-btn--lg.tc-hero-add:not(:disabled) { width: auto; min-height: 44px; padding: 0; background: none; color: var(--text); box-shadow: none;
     text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 6px; }
   .tc-search { width: 100%; }
   .tc-papers { grid-template-columns: minmax(0, 1fr); gap: 12px; }
