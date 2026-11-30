@@ -51,7 +51,6 @@
 
 ## Следующее
 
-- ⬜ **Аудит 11-29, В1: карта «схема случая» отдаёт клиенту «истоки»** — `src/therapy/client-mode-map.ts` (`clientNode` чистит только колесо), `src/therapy/mode-maps.service.ts` (`listMyModeMaps` без `sharedWithClientAt`); доказано чтением кода: узел `origin` несёт `card.origin`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
 - ⬜ **Аудит 11-29, В2: концептуализация затирается при сбое расшифровки** — `src/therapy/concept-store.ts` (`decryptJson ?? []`), запись в `concept-save.ts` и `concept-append.ts` без сверки с маркером нечитаемого (у карт режимов она есть). Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
 - ⬜ **Аудит 11-29, В3: подпись MAX без проверки формата `auth_date`** — `src/auth/max-init-data.ts`; нужна записанная фикстура настоящего initData MAX и граница формата, как в `telegram-init-data.ts`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
 - ⬜ **Аудит 11-29, В4: подписка с сайта переживает удаление и слияние аккаунта** — `src/subscription/subscription.controller.ts` не пишет `telegramId`, `src/bot/account.delete.ts` и `src/auth/merge-subscriptions.ts` ищут по нему; чинить до включения `SUBSCRIPTION_ENABLED`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
@@ -142,6 +141,7 @@
 
 ## Идеи
 
+- **Карты режимов: терапевту не сказано, что видит клиент** — после В1 карта вида «Концептуализация» появляется у клиента только при включённом «Показать клиенту», узел «Опыт детства» клиенту не уходит ни с одной карты, остальные карты видны сразу, включая недорисованные (`src/therapy/client-visible-maps.ts`). В редакторе карты (`webapp/src/components/modeMap/`) об этом ни слова; нужен ли тумблер показа на каждой карте — решение продукта. Доказано чтением кода.
 - **Запрос клиента не связан со статьями «Запросы» справочника** — `currentProblems` в концептуализации — свободный текст, структурной связи со статьями вкладки «Запросы» нет (`shared/src/schemaTherapy/guide/concerns/`); нужна связь полем, а не текстом; #1856, раздел «Не входит».
 - **Справочник: образы книги Луз с заглавной в `adolescents`** — в `shared/src/schemaTherapy/guide/concerns/adolescentsModes.ts` (`ADOLESCENTS_MODE_MODEL`, #1698) детские копинг-режимы без записи в справочнике («Мошенник», «Хищник», «Драматизатор», «Доминатор» и др.) написаны с заглавной, как режимы из `docs/TERMINOLOGY.md`; в поздних пачках такие имена — строчными как образ. Найдено досверкой карты в #1830; файл в бейслайне размера.
 - **Справочник: оттенков листа запросов не хватает** — палитра `PAPER_HUE` (10 оттенков) занята целиком, новый запрос `infant_regulation` делит `peach` с `couples` (`webapp/src/sections/guide/guideReferenceConcerns.ts`); различает их только знак. Доказано ревью #1830; решение — новый оттенок в палитре.
@@ -180,6 +180,7 @@
 
 ## Сделано
 
+- ✅ **Аудит 11-29, В1: карта «схема случая» отдавала клиенту «истоки»** — PR_PLACEHOLDER: узел «Опыт детства» и рёбра к нему не уходят клиенту ни в кабинете, ни в выгрузке; карта вида «Концептуализация» видна клиенту только при включённом «Показать клиенту» (`src/therapy/client-visible-maps.ts`; тест `client-map-share.spec.ts`).
 - ✅ **Справочник в контексте клиента (фронт)** — [#1856](https://github.com/gregoryKot/schema-telegram-botnest/issues/1856): блок «В справочнике» во вкладке «Концептуализация», плашка «Для клиента» с «×», метка «у клиента», блок «У клиентов» на листах режима и схемы в разделе «Справочник» (`useReferenceClient.tsx`, `GuideClientsBlock.tsx`), события `guide_client_context_open` (`concept`, `guide_clients`).
 - ✅ **Справочник: единый шаблон записи** — issue #1843: порядок и названия секций (#1848), блок «Связано» (#1850), метки книг по переключателю (#1852), чистка данных — `goal` без точки, `sources` через «,», одно имя на книгу, книга каждой метки в `sources`; сверка — `shared/src/schemaTherapy/guide/guideDataClean.test.ts`.
 - ✅ **Справочник из книг: карта Кахья (ред.) «Neuro-affirming Approaches in Schema Therapy» (нейроотличные клиенты) — карта закрыта, 9 из 9** — карта `docs/guide-sources/Kahya.md` согласована агентом по поручению владельца 2026-11-26: 266 строк, 234 «да», 29 «пропустить», 3 «отложено»; 9 пачек, сделано 9 из 9 (пачка 1 — статья `neurodivergence`, #1752; пачки 2–3 — #1833; пачки 4, 5, 8 — заметки `affirming_limit_setting`, `demand_avoidance_stance`, досбор `parent_work`, #1836; пачки 6–7 — #1838; пачка 9 — #1837). Новый запрос `neurodivergence` (пачки 1–3), заметки `neuro_session_adaptations`, `affirming_limit_setting`, `demand_avoidance_stance`, `rejection_sensitivity`, `positive_schemas`, `broaching_difference`, техника `inner_home_resourcing`; пачка 8 — после пачки 10 карты «Дети», пачка 9 — досбор `ptsd`.

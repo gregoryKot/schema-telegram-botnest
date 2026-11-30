@@ -3,6 +3,7 @@
 import type { PrismaService } from '../prisma/prisma.service';
 import { clientConceptView } from '../therapy/client-concept-view';
 import { clientMapAuthors } from '../therapy/client-map-authors';
+import { clientVisibleMaps } from '../therapy/client-visible-maps';
 import { clientModeMapView, MODE_MAP_SCHEMA } from '../therapy/client-mode-map';
 
 /** `shown`-модели: та же выборка и тот же вид, что у экрана (что видит — то и выгружает). */
@@ -25,7 +26,7 @@ export const SHOWN_EXPORTS: Record<
       orderBy: { updatedAt: 'desc' },
     });
     const out: object[] = [];
-    for (const row of rows)
+    for (const row of await clientVisibleMaps(prisma, clientId, rows))
       out.push(await clientModeMapView(prisma, row, MODE_MAP_SCHEMA));
     return out;
   },

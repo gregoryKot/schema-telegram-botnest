@@ -5,6 +5,7 @@ import { encryptRecord, decryptRecord, EncryptSchema } from '../utils/crypto';
 import { guardOverwrite } from '../utils/crypto-record';
 import { requireAffected } from '../utils/require-affected';
 import { clientMapAuthors } from './client-map-authors';
+import { clientVisibleMaps } from './client-visible-maps';
 import { clientModeMap, MODE_MAP_SCHEMA } from './client-mode-map';
 import { normalizeModeMapKind } from './mode-map-kinds';
 
@@ -127,9 +128,18 @@ export class ModeMapsService {
     const rows = await this.prisma.modeMap.findMany({
       where: { clientId: userId, therapistId: { in: authors } },
       orderBy: { updatedAt: 'desc' },
-      select: { id: true, title: true, kind: true, updatedAt: true },
+      select: {
+        id: true,
+        title: true,
+        kind: true,
+        updatedAt: true,
+        therapistId: true,
+      },
     });
-    return rows.map((r) => decryptRecord(r, MODE_MAP_SCHEMA));
+    const seen = await clientVisibleMaps(this.prisma, userId, rows);
+    return seen.map(({ therapistId: _author, ...r }) =>
+      decryptRecord(r, MODE_MAP_SCHEMA),
+    );
   }
 
   getMyModeMap(userId: bigint, mapId: number) {

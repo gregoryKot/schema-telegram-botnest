@@ -1,11 +1,13 @@
 // Карта режимов глазами клиента (my-mode-maps/:mapId). Вместе с картой уходят
 // оценки колеса потребностей — только оценки: заметки листа остаются у
 // терапевта. Белый список, как в client-concept-view.ts: поле колеса, которого
-// нет в сборщиках ниже, клиенту не уходит.
+// нет в сборщиках ниже, клиенту не уходит. Узлы «Опыт детства» убирает
+// withoutOrigins (client-visible-maps.ts).
 import type { ModeMap } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { decryptRecord, EncryptSchema } from '../utils/crypto';
 import { clientSeesMap } from './client-map-authors';
+import { withoutOrigins } from './client-visible-maps';
 import {
   ConceptNeedLink,
   NEED_PERIODS,
@@ -51,6 +53,9 @@ const clientNode = (node: unknown): unknown =>
     ? { ...node, data: { ...node.data, wheel: wheelView(node.data.wheel) } }
     : node;
 
+const clientNodes = (nodes: unknown): unknown =>
+  Array.isArray(nodes) ? nodes.map(clientNode) : nodes;
+
 /** Поля ModeMap под encryptRecord — один список для кабинета и выгрузки. */
 export const MODE_MAP_SCHEMA: EncryptSchema = {
   strings: ['title'],
@@ -94,7 +99,7 @@ export async function clientModeMapView(
     : null;
   return {
     ...map,
-    nodes: Array.isArray(nodes) ? nodes.map(clientNode) : nodes,
+    ...withoutOrigins(clientNodes(nodes), map.edges),
     needRatings: clientNeedRatings(readNeedLinks(concept?.needLinks)),
   };
 }

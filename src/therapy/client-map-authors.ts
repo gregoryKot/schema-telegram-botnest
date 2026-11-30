@@ -1,4 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
+import { clientVisibleMaps } from './client-visible-maps';
 import { CLIENT_LEFT, THERAPIST_REMOVED } from './relation-end-reason';
 
 // Терапевты, чьи карты режимов клиент видит у себя (my-mode-maps).
@@ -23,13 +24,15 @@ export async function clientMapAuthors(
 // Завершения, после которых карты бывшего терапевта клиенту не показываются.
 const CLOSED = new Set<string>([CLIENT_LEFT, THERAPIST_REMOVED]);
 
-// Карта принадлежит клиенту, и её автор — среди clientMapAuthors.
+// Карта принадлежит клиенту, её автор — среди clientMapAuthors, вид открыт.
 export async function clientSeesMap(
   prisma: PrismaService,
   clientId: bigint,
-  map: { clientId: bigint; therapistId: bigint },
+  map: { clientId: bigint; therapistId: bigint; kind: string },
 ): Promise<boolean> {
   if (map.clientId.toString() !== clientId.toString()) return false;
   const authors = await clientMapAuthors(prisma, clientId);
-  return authors.some((t) => t.toString() === map.therapistId.toString());
+  if (!authors.some((t) => t.toString() === map.therapistId.toString()))
+    return false;
+  return (await clientVisibleMaps(prisma, clientId, [map])).length === 1;
 }
