@@ -1,0 +1,23 @@
+import { useMemo } from 'react';
+import { useTr } from '../../../utils/addressForm';
+import type { Guide } from '../../../../../shared/src/therapy/conceptGraph/guideLoader';
+import type { TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
+import type { ConceptGuideActions } from '../../../../../shared/src/therapy/conceptGraph/conceptGuide';
+import { ConcernGuideSheet } from '../guide/ConcernGuideSheet';
+
+/** Лист статьи «Запросы» во вкладке «Концептуализация»: переходы к режиму, схеме и технике идут через листы useConceptGuide. */
+export function ConceptConcernSheet({ texts, id, guide, onClose }: {
+  texts: Guide; id: string; onClose: () => void;
+  guide: Pick<ConceptGuideActions, 'onOpenMode' | 'onOpenSchema'> & { onOpenTechnique: (id: TechniqueId) => void };
+}) {
+  const tr = useTr();
+  const concern = useMemo(() => texts.buildConcernGuides(tr).find((c) => c.id === id), [texts, tr, id]);
+  const techniques = useMemo(() => (concern?.techniques ?? []).flatMap((t) => texts.techniqueGuide(tr, t) ?? []), [texts, tr, concern]);
+  if (!concern) return null;
+  return (
+    <ConcernGuideSheet
+      concern={concern} techniques={techniques} onClose={onClose}
+      onOpenMode={guide.onOpenMode} onOpenSchema={guide.onOpenSchema} onOpenTechnique={guide.onOpenTechnique}
+    />
+  );
+}

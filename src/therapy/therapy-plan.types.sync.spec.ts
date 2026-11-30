@@ -3,6 +3,7 @@
 // переключает статус). Бэкенд shared не импортирует, поэтому списки читаются из файла.
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { PLAN_ADDED_SOURCE_KINDS } from '../analytics/plan-source-kinds';
 import {
   PLAN_RUBRICS,
   PLAN_SOURCE_KINDS,
@@ -44,6 +45,28 @@ describe('план работы — бэкенд и фронт знают одн
     expect(quoted(src.match(/kind: ([^;]+);/)?.[1])).toEqual([
       ...PLAN_SOURCE_KINDS,
     ]);
+  });
+});
+
+describe('план работы — виды источника в аналитике: сайт = бэкенд', () => {
+  it('PLAN_SOURCE_KINDS (shared) = PLAN_ADDED_SOURCE_KINDS (бэкенд)', () => {
+    const site = readFileSync(
+      join(
+        __dirname,
+        '..',
+        '..',
+        'shared',
+        'src',
+        'share',
+        'planSourceKind.ts',
+      ),
+      'utf8',
+    );
+    const block =
+      /export const PLAN_SOURCE_KINDS = \[([\s\S]*?)\] as const/.exec(
+        site,
+      )?.[1];
+    expect(quoted(block)).toEqual([...PLAN_ADDED_SOURCE_KINDS]);
   });
 });
 

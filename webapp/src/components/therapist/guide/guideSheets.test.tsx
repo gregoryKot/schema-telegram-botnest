@@ -51,7 +51,7 @@ describe('ModeGuideSheet', () => {
       .map((li) => li.querySelector('.gd-card-title')?.textContent);
     expect(leads).toEqual(['Терапевтические отношения (в отношениях)', 'Когнитивные (через понимание)', 'Эмпирические (через чувства и образы)']);
     tab('Теория');
-    expect(within(screen.getByRole('region', { name: 'Источники' })).getByText(FIXTURE_GUIDE.sources)).toBeTruthy();
+    expect(within(screen.getByRole('region', { name: 'Источники' })).getByText('Schema Therapy in Practice, 2013')).toBeTruthy();
   });
 
   it('длинная суть: в шапке первая фраза, остаток — первым абзацем «Кратко» перед целью', () => {

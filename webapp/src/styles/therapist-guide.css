@@ -7,7 +7,7 @@
 /* Герой: заголовок и знак в строку, суть под ними во всю колонку — на телефоне не узкой полосой. */
 .gd-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 20px; align-items: center; padding-top: 4px; }
 .gd-hero > .pp-hero-text { grid-column: 1 / -1; }
-.gd-hero .pp-hero-title { font-size: clamp(28px, 7.4vw, 38px); line-height: 1.15; }
+.gd-hero .pp-hero-title { min-width: 0; font-size: clamp(28px, 7.4vw, 38px); line-height: 1.15; overflow-wrap: break-word; hyphens: auto; }
 .gd-hero .pp-hero-text { font-size: 17px; line-height: 1.6; }
 .gd-hero-art { display: grid; place-items: center; width: 96px; height: 96px; border-radius: var(--r-16); }
 .gd-hero-art > .scn-sign { width: 72px; }
@@ -21,7 +21,8 @@
 .gd-tabs { position: sticky; top: calc(-1 * var(--space-20)); z-index: 2; margin: -8px 0 -4px; padding-top: 6px; background: var(--bg); }
 .gd-tabs .lt-tab { min-height: 48px; font-size: 16px; }
 /* Ширина вкладки — по подписи плюс равная доля остатка: зазоры между словами одинаковые («На сессии» не липнет к «Заданиям»). */
-.gd-tabs .lt-strip--fill > .lt-tab { flex: 1 1 auto; padding-inline: 6px; }
+.gd-tabs .lt-strip--fill { gap: 8px; }
+.gd-tabs .lt-strip--fill > .lt-tab { flex: 1 1 auto; padding-inline: 2px; }
 .gd-tab-dot { display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-radius: 50%; background: var(--accent); vertical-align: middle; }
 .gd-panels { scroll-margin-top: 72px; }
 .gd-panel { display: flex; flex-direction: column; gap: 32px; }
@@ -84,14 +85,18 @@
 /* «Подробнее» и «Источники» — вторичное, тихо: раскрывашка строкой между двумя линиями, без белой карточки. */
 .gd-more .ds-fold-body { display: flex; flex-direction: column; gap: 20px; padding-inline: 0; }
 .gd-sources .ds-fold-body { gap: 8px; }
-.gd-sources p, .gd-books li { margin: 0; font-size: 12px; line-height: 1.5; }
-.gd-books { margin: 4px 0 0; padding: 0; list-style: none; }
+.gd-sources p { margin: 0; font-size: 13px; line-height: 1.5; }
+.gd-books { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.gd-books li { display: grid; gap: 2px; }
+.gd-book { font-size: 15px; line-height: 1.4; color: var(--text); }
+.gd-books .ds-sub { font-size: 13px; line-height: 1.45; }
 
 /* «В план» (#1337): кнопка у рубрики и пункта листа, лист выбора частей (PlanAddSheet) */
 /* «+ В план» — тихая ссылка в строке заголовка: видимый размер строки текста, зона нажатия 44 — невидимым ::before. */
 .ds-link.gd-plan { position: relative; flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 0; line-height: 18px; }
 .ds-link.gd-plan::before { content: ''; position: absolute; inset: -13px -10px; }
 .gd-acts { display: flex; align-items: center; gap: 16px; }
+.ds-btn.gd-plan-main { display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
 .pa-page { padding: 8px 20px 32px; }
 .pa-block { display: flex; flex-direction: column; gap: 10px; }
 .pa-set { border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -170,3 +175,14 @@
 .gd-card-text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text-sub); white-space: pre-line; }
 .gd-card .gd-acts { margin-top: 6px; }
 .gd-mark-open { align-self: flex-start; min-height: 44px; display: inline-flex; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; }
+.gd-for-client-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gd-for-client-leave { flex: none; min-width: 44px; min-height: 44px; margin: -8px -12px -8px 0; background: none; border: 0; color: var(--text-sub); font-size: 22px; line-height: 1; cursor: pointer; }
+.gd-clients { display: flex; flex-direction: column; gap: 4px; }
+.gd-clients-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.ds-btn.gd-clients-btn { height: auto; min-height: 44px; }
+.gd-for-client { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: var(--r-12); background: var(--paper-sunk); color: var(--text-sub); font-size: 14px; line-height: 1.4; }
+.gd-for-client-name { color: var(--text); font-weight: 600; }
+.gd-client-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 8px; background: var(--paper-sunk); color: var(--text-sub); font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
+.gd-concept-block { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.gd-concept-block > .ds-sub { margin: 0; }
+.gd-concept-all { align-self: flex-start; }

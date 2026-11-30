@@ -86,6 +86,15 @@ describe('ConceptAppendDto', () => {
     });
   });
 
+  it('запросы: id из справочника проходит, чужой — отказ', async () => {
+    await expect(check({ concernIds: ['bpd'] })).resolves.toMatchObject({
+      props: [],
+    });
+    await expect(check({ concernIds: ['нет_такого'] })).resolves.toMatchObject({
+      props: ['concernIds'],
+    });
+  });
+
   it('больше 40 режимов или 20 схем у связи — отказ', async () => {
     const ids = (n: number) => Array.from({ length: n }, (_, i) => `cm_${i}`);
     const schemas = (n: number) =>
@@ -122,7 +131,7 @@ describe('ConceptAppendDto', () => {
       'needIds',
       'schemaId',
     ]);
-    expect(contractProps('ConceptAppendBody')).toHaveLength(4);
+    expect(contractProps('ConceptAppendBody')).toHaveLength(5);
   });
 });
 

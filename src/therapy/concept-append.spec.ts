@@ -95,6 +95,20 @@ describe('appendToConcept', () => {
     expect(got!.goals).toBe('снизить избегание');
   });
 
+  it('дописал запрос → getConceptualization и повтор без дубля и записи', async () => {
+    const { notes, prisma, append } = await seeded();
+    await append({ concernIds: ['bpd'] });
+    expect((await notes.getConceptualization(T1, CLIENT))!.concernIds).toEqual([
+      'bpd',
+    ]);
+    prisma.clientConceptualization.upsert.mockClear();
+    await append({ concernIds: ['bpd'] });
+    expect(prisma.clientConceptualization.upsert).not.toHaveBeenCalled();
+    expect((await notes.getConceptualization(T1, CLIENT))!.concernIds).toEqual([
+      'bpd',
+    ]);
+  });
+
   it('в «БД» шифротекст: id режимов и схем в открытом виде не лежат', async () => {
     const { concept, append } = await seeded();
     await append({ modeIds: ['vulnerable_child'], schemaIds: ['abandonment'] });

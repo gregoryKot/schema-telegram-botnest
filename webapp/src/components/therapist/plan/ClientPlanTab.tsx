@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import '../../../styles/therapist-tabs.css';
 import type { TherapyClientSummary } from '../../../api';
-import type { TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
 import { useGuide } from '../../../../../shared/src/therapy/conceptGraph/guideLoader';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 import { useTr } from '../../../utils/addressForm';
@@ -9,7 +8,9 @@ import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
 import { Skeleton } from '../../Skeleton';
 import { TaskCreateSheet } from '../../TaskCreateSheet';
 import type { ClientDetail } from '../clientSheetTypes';
-import { useConceptGuide } from '../guide/useConceptGuide';
+import type { ReferenceItem } from '../../../sections/guide/guideReferenceModel';
+import { useReferenceSheets } from '../../../sections/guide/useReferenceSheets';
+import { CONCEPT_TRACK } from '../guide/useConceptGuide';
 import { guideMarkClient } from '../guide/marks/useClientGuideMarks';
 import { useLayoutFromUrl } from './planLayoutParam'; import { PlanGoals } from './PlanGoals'; import { PlanChannels } from './PlanChannels';
 import { PlanLayoutSwitch, type PlanLayout } from './PlanLayoutSwitch';
@@ -42,7 +43,7 @@ function PlanSkeleton() {
 /**
  * Вкладка «План работы» карточки клиента (#1337): сверху цель терапии (поле концептуализации), ниже пункты —
  * по рубрикам справочника или по фазам пути клиента (#1522); есть путь — по умолчанию по фазам. Пункт со ссылкой на статью открывает её тем же листом, что схема случая
- * (useConceptGuide); «Дать заданием» — обычный лист «Новое задание» с текстом пункта, созданное задание
+ * (useReferenceSheets — запись любого вида); «Дать заданием» — обычный лист «Новое задание» с текстом пункта, созданное задание
  * запоминается в пункте. Монтируется с ключом клиента: состояние плана — одного клиента.
  */
 export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSession }: Props) {
@@ -50,17 +51,14 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
   const plan = usePlanItems(selectedClient.telegramId);
   const path = usePath(selectedClient.telegramId);
   const work = usePlanWork(selectedClient.telegramId);
-  const guide = useConceptGuide({ plan: { clientId: selectedClient.telegramId, onAdded: plan.reload }, client: guideMarkClient(selectedClient) });
   const texts = useGuide();
+  const guide = useReferenceSheets(texts ?? null, tr, guideMarkClient(selectedClient), { track: CONCEPT_TRACK, onAdded: plan.reload });
   const [layout, setLayout] = useState<PlanLayout | null>(useLayoutFromUrl());
   const [assignItem, setAssignItem] = useState<PlanItem | null>(null); const [confirmDelete, setConfirmDelete] = useState<PlanItem | null>(null);
   const { items } = plan;
 
-  const openSource = ({ kind, id }: NonNullable<PlanSourceLink['open']>) => {
-    if (kind === 'mode') guide.actions.onOpenMode(id);
-    else if (kind === 'schema') guide.actions.onOpenSchema(id);
-    else guide.actions.onOpenTechnique(id as TechniqueId);
-  };
+  // Источник пункта — те же листы, что в «Справочнике»; лист находит запись по kind+id, имя строки ему не нужно
+  const openSource = (open: NonNullable<PlanSourceLink['open']>) => guide.open({ ...open, name: '' } as ReferenceItem);
   const renderRow = makeRenderPlanRow({ plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, work, onOpenSession });
   // Раскладку выбирают руками; до выбора — по фазам, если путь есть. Ждём путь, чтобы раскладка не прыгала.
   const shown: PlanLayout = layout ?? (path.path ? 'phases' : 'channels');

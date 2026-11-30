@@ -44,7 +44,7 @@ vi.mock('../../../shared/src/schemaTherapy/guide', async () => {
     techniqueGuide: (_tr: unknown, id: string) => f.FIXTURE_TECHNIQUES.find((t) => t.id === id) ?? null,
   };
 });
-vi.mock('../api', () => ({ api: { trackEvent: vi.fn() } }));
+vi.mock('../api', () => ({ api: { trackEvent: vi.fn(), getConceptIndex: () => Promise.resolve({ clients: [] }), getTherapyClients: () => Promise.resolve([]) } }));
 import { api } from '../api';
 
 const trackEvent = api.trackEvent as unknown as ReturnType<typeof vi.fn>;
@@ -174,7 +174,7 @@ describe('TherapistGuideSection', () => {
     expect(within(sheet).getByText('Для терапевта')).toBeTruthy();
     for (const p of NOTE.points) expect(within(sheet).getByText(p)).toBeTruthy();
     fireEvent.click(within(sheet).getByRole('button', { name: /^Источники/ }));
-    expect(within(sheet).getByText(NOTE.sources)).toBeTruthy();
+    expect(within(sheet).getByText('Клиническое руководство по схема-терапии, 2020')).toBeTruthy();
     fireEvent.click(within(sheet).getByRole('button', { name: 'Закрыть' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(tracked()).toContain(CABINET_GUIDE_SHEET_EVENTS.note);
