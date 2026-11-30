@@ -23,7 +23,7 @@ interface Props {
 export function YsqIntro({ tr, hasProgress, progressAnswered, resumeCheckFailed, retryResumeCheck, onContinue, onStartFresh, onCancel }: Props) {
   const facts = [
     ['116 утверждений', tr('Оцени каждое от 1 до 6', 'Оцените каждое от 1 до 6')],
-    ['~10 минут', 'Можно прервать — прогресс сохраняется'],
+    ['15–20 минут', 'Можно прервать — прогресс сохраняется'],
     ['20 схем', 'Результат с описанием и советом для каждой'],
   ];
   return (
