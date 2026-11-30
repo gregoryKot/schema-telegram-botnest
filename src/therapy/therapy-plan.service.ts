@@ -10,6 +10,7 @@ import type { PlanItemView, PlanSource } from './therapy-plan.types';
 import { encryptPlan, toView } from './therapy-plan.view';
 import { parseGuideAddress } from './guide-mark-address';
 import { assertPhaseOfPair } from './therapy-plan.phase';
+import { removePlanItemWithTask } from './therapy-plan.remove';
 
 export interface PlanItemInput {
   rubric: string;
@@ -31,8 +32,8 @@ export interface PlanItemPatch {
 }
 
 // План работы с клиентом: пункты терапевта, клиенту не показываются. Доступ —
-// TherapyRelationsService.assertHasClient ('No active relation' → 403 в
-// контроллере); правка и удаление по id перепроверяют связь с клиентом пункта.
+// assertHasClient ('No active relation' → 403); правка и удаление по id
+// перепроверяют связь с клиентом пункта.
 @Injectable()
 export class TherapyPlanService {
   constructor(
@@ -139,20 +140,7 @@ export class TherapyPlanService {
 
   async remove(therapistId: bigint, id: number): Promise<void> {
     const item = await this.owned(therapistId, id);
-    // Невыполненное задание из пункта снимается у клиента; выполненное остаётся
-    // его историей.
-    await this.prisma.$transaction(async (tx) => {
-      if (item.taskId != null)
-        await tx.userTask.deleteMany({
-          where: {
-            id: item.taskId,
-            userId: item.clientId,
-            assignedBy: therapistId,
-            done: null,
-          },
-        });
-      await tx.therapyPlanItem.delete({ where: { id: item.id } });
-    });
+    await removePlanItemWithTask(this.prisma, therapistId, item);
   }
 
   /** Новый порядок: ids — все пункты плана клиента, в нужной последовательности. */
