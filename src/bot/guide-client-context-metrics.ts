@@ -31,19 +31,19 @@ export function formatGuideConceptAddLines(n: number): string[] {
 export async function getGuideClientContextMetrics(
   prisma: PrismaService,
 ): Promise<GuideClientContextMetrics> {
-  const createdAt = { gte: new Date(Date.now() - 30 * 86_400_000) };
-  const count = (from: string) =>
-    prisma.analyticsEvent.count({
-      where: {
-        name: 'guide_client_context_open',
-        createdAt,
-        meta: { path: ['from'], equals: from },
-      },
-    });
-  const [concept, guide_clients, plan_advice] = await Promise.all(
-    ['concept', 'guide_clients', 'plan_advice'].map(count),
-  );
-  return { concept, guide_clients, plan_advice };
+  const since = new Date(Date.now() - 30 * 86_400_000);
+  // Один GROUP BY вместо запроса на каждое значение from (perf-сценарий stats-report).
+  const rows = await prisma.$queryRaw<Array<{ f: string | null; n: number }>>`
+    SELECT meta->>'from' AS f, count(*)::int AS n
+    FROM "AnalyticsEvent"
+    WHERE name = 'guide_client_context_open' AND "createdAt" >= ${since}
+    GROUP BY 1`;
+  const byFrom = new Map(rows.map((r) => [r.f, r.n]));
+  return {
+    concept: byFrom.get('concept') ?? 0,
+    guide_clients: byFrom.get('guide_clients') ?? 0,
+    plan_advice: byFrom.get('plan_advice') ?? 0,
+  };
 }
 
 const countConceptAdds = (prisma: PrismaService) =>
