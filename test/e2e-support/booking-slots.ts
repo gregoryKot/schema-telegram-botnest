@@ -41,3 +41,10 @@ export async function closeSlots(
     where: { startsAt: { in: startsAts } },
   });
 }
+
+/** Суточный лимит бесплатной брони (троттлер `intro`) копится в ThrottleHit между прогонами. */
+export async function resetBookingThrottle(
+  prisma: PrismaService,
+): Promise<void> {
+  await prisma.throttleHit.deleteMany({});
+}

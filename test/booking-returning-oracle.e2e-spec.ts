@@ -18,7 +18,12 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { clientKey } from '../src/booking/client-key';
 import { RETURNING_NOT_FOUND_NOTE } from '../src/booking/booking-admin-note';
 import { TELEGRAF_BOT } from '../src/telegram/telegram.constants';
-import { closeSlots, openSlot, slotAt } from './e2e-support/booking-slots';
+import {
+  closeSlots,
+  openSlot,
+  resetBookingThrottle,
+  slotAt,
+} from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 
 const CLIENT = 'oracle-client@example.com'; // есть в ClientMeeting
@@ -56,6 +61,7 @@ describe('e2e: returning=true не отличает клиента от не-к�
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await cleanup();
     await openSlot(prisma, SLOT_CLIENT, 50);
     await openSlot(prisma, SLOT_STRANGER, 50);

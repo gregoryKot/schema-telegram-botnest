@@ -8,7 +8,12 @@
 // владельца-пользователя.
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { closeSlots, openSlot, slotAt } from './e2e-support/booking-slots';
+import {
+  closeSlots,
+  openSlot,
+  resetBookingThrottle,
+  slotAt,
+} from './e2e-support/booking-slots';
 import {
   buildRealDbTestApp,
   RealDbTestApp,
@@ -39,6 +44,7 @@ describe('e2e: GET /api/booking/ics/:token', () => {
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await openSlot(prisma, STARTS_AT, 15);
     await openSlot(prisma, CANCEL_STARTS_AT, 15);
   });

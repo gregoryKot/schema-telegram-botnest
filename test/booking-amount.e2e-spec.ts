@@ -16,7 +16,7 @@ import { createHash } from 'crypto';
 import { SessionType } from '@prisma/client';
 import { SESSION_DEFAULT_PRICE } from '../src/booking/booking.config';
 import { BookingNotifyService } from '../src/booking/booking-notify.service';
-import { slotDay } from './e2e-support/booking-slots';
+import { resetBookingThrottle, slotDay } from './e2e-support/booking-slots';
 import {
   buildRealDbTestApp,
   RealDbTestApp,
@@ -53,6 +53,7 @@ describe('e2e: сумма счёта брони — цена на момент �
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await wipe();
     // Цена на живой БД общая для спеков: запоминаем строку и вернём как была.
     originalPrice = (

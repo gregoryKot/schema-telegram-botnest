@@ -25,7 +25,12 @@ import {
   paymentWebhooksProbe,
   SILENT_ATTEMPTS_LIMIT,
 } from '../src/infra/self-check/probe-robokassa';
-import { closeSlots, openSlot, slotAt } from './e2e-support/booking-slots';
+import {
+  closeSlots,
+  openSlot,
+  resetBookingThrottle,
+  slotAt,
+} from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 
 const CONTACT = 'unpaid-prod@example.com';
@@ -76,6 +81,7 @@ describe('e2e: прод без Robokassa не подтверждает плат�
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await cleanup();
     await openSlot(prisma, SLOT_REFUSED, 50);
     await openSlot(prisma, SLOT_INTRO, 15);
@@ -212,6 +218,7 @@ describe('e2e: проба paymentWebhooks на живой БД', () => {
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await cleanup();
   });
   afterAll(async () => {

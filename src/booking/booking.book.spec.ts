@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { BookingStatus, SessionType } from '@prisma/client';
 import { BookingService } from './booking.service';
+import { RULE, RULE_15 } from './booking.rules.fixture';
 import { MIN_BOOK_LEAD_HOURS, MIN_CANCEL_LEAD_HOURS } from './booking.config';
 import { LEASE_WINDOW } from '../infra/cron-leader.service';
 import { RETURNING_NOT_FOUND_NOTE } from './booking-admin-note';
@@ -20,19 +21,6 @@ import {
 } from './booking-confirm-retry.service';
 
 const FIXED_NOW = new Date('2026-07-13T00:00:00Z'); // понедельник, 00:00 UTC
-const RULE = {
-  id: 1,
-  dayOfWeek: 1, // Mon
-  startHour: 10,
-  startMinute: 0,
-  endHour: 19,
-  endMinute: 0,
-  sessionDuration: 50,
-  bufferMin: 10,
-  timezone: 'Europe/Moscow',
-  isActive: true,
-};
-const RULE_15 = { ...RULE, id: 2, sessionDuration: 15, bufferMin: 0 };
 const INSIDE_WINDOW = new Date(FIXED_NOW.getTime() + 13 * 3_600_000); // пн 16:00 МСК
 
 function makeService(

@@ -20,7 +20,12 @@ import { clientKey, legacyClientKey } from '../src/booking/client-key';
 import { ClientKeyRekeyService } from '../src/booking/client-key-rekey.service';
 import { decrypt, encrypt } from '../src/utils/crypto';
 import { TELEGRAF_BOT } from '../src/telegram/telegram.constants';
-import { closeSlots, openSlot, slotAt } from './e2e-support/booking-slots';
+import {
+  closeSlots,
+  openSlot,
+  resetBookingThrottle,
+  slotAt,
+} from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 import { waitUntil } from './e2e-support/wait-until';
 
@@ -146,6 +151,7 @@ describe('e2e: ключ комнаты клиента не склеивает р
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     rekey = app.get(ClientKeyRekeyService);
     await cleanup();
     for (const slot of SLOTS) await openSlot(prisma, slot, 15);

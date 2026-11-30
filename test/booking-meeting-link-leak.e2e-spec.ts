@@ -23,7 +23,12 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { clientKey, legacyClientKey } from '../src/booking/client-key';
 import { decrypt, encrypt } from '../src/utils/crypto';
 import { TELEGRAF_BOT } from '../src/telegram/telegram.constants';
-import { closeSlots, openSlot, slotAt } from './e2e-support/booking-slots';
+import {
+  closeSlots,
+  openSlot,
+  resetBookingThrottle,
+  slotAt,
+} from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 import { waitUntil } from './e2e-support/wait-until';
 import {
@@ -87,6 +92,7 @@ describe('e2e: анонимная запись не отдаёт ссылку н
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await cleanup();
     await openSlot(prisma, SLOT_INTRO, 15);
     await openSlot(prisma, SLOT_SESSION, 50);

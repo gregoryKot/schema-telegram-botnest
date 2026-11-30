@@ -13,7 +13,12 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { lockBookingSlots } from '../src/booking/booking-slot-lock';
-import { closeSlots, openSlot, slotAt } from './e2e-support/booking-slots';
+import {
+  closeSlots,
+  openSlot,
+  resetBookingThrottle,
+  slotAt,
+} from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 import { MoneyMetricsService } from '../src/bot/money-metrics.service';
 
@@ -61,6 +66,7 @@ describe('e2e: запись на консультацию по HTTP на реа�
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await prisma.booking.deleteMany({ where: { startsAt: FIXTURE_STARTS_AT } });
     await openSlot(prisma, FIXTURE_STARTS_AT, 15);
   });
