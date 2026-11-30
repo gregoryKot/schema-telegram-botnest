@@ -9,7 +9,7 @@ import { withPaper } from './conceptPaper.test-helpers';
 
 const tags = (c: HTMLElement) =>
   Array.from(c.querySelectorAll('.cg-item')).map((t) => [
-    t.textContent?.replace(/ ·$/, ''),
+    t.textContent?.replace(/\u2060/g, '').replace(/·$/, ''),
     t.querySelector('[data-sign]')?.getAttribute('data-sign') ?? null,
   ]);
 

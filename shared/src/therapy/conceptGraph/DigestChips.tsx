@@ -1,6 +1,7 @@
 import { ConceptMark, ConceptSign } from './conceptPaper';
 import type { DigestItem } from './conceptDigestModel';
-import { digestLineParts } from './digestLine';
+import { Fragment } from 'react';
+import { digestLineParts, type DigestPart } from './digestLine';
 
 // Знак в начале подписи группы («✗ блокированы:») рисуется тихим значком-путём, текст модели (он же идёт в экспорт) не меняется.
 const CAPTION_MARK = { '✗': 'block', '✓': 'meet' } as const;
@@ -25,23 +26,47 @@ function Caption({ text }: { text: string }) {
 export function DigestChips({ items }: { items: DigestItem[] }) {
   return (
     <span className="cg-line">
-      {digestLineParts(items).map((p, i) =>
-        p.kind === 'arrow' ? (
-          <ConceptMark key={i} kind="arrow" />
-        ) : p.kind === 'caption' ? (
-          <Caption key={i} text={p.text} />
-        ) : (
-          <span key={i} className="cg-item">
-            <ConceptSign sign={p.sign} />
-            {p.text}
-            {p.sep && (
-              <span className="cg-sep" aria-hidden="true">
-                {' '}
-                ·
-              </span>
-            )}
-          </span>
-        ),
+      {digestLineParts(items).map((p, i) => (
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          {p.kind === 'arrow' ? (
+            <ConceptMark kind="arrow" />
+          ) : p.kind === 'caption' ? (
+            <Caption text={p.text} />
+          ) : (
+            <Item part={p} />
+          )}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+type ItemPart = Extract<DigestPart, { kind: 'item' }>;
+
+// U+2060 (WORD JOINER) запрещает перенос по обе стороны: знак держится за названием, «→» и «·» — за последним словом.
+const Join = () => <span aria-hidden="true">{'\u2060'}</span>;
+
+function Item({ part: p }: { part: ItemPart }) {
+  return (
+    <span className="cg-item">
+      {p.sign && (
+        <>
+          <ConceptSign sign={p.sign} />
+          <Join />
+        </>
+      )}
+      {p.text}
+      {p.arrow && (
+        <>
+          <Join />
+          <ConceptMark kind="arrow" />
+        </>
+      )}
+      {p.sep && (
+        <span className="cg-sep" aria-hidden="true">
+          ·
+        </span>
       )}
     </span>
   );

@@ -16,11 +16,11 @@
 .cg-sign { display: inline-flex; flex: none; }
 .cg-sign--square .pp-art--square { width: 60px; height: auto; }
 /* Строка «Коротко»: сущности текстом через «·», слева знак; длинный перечень переносится. */
-.cg-line { display: block; min-width: 0; line-height: 1.6; overflow-wrap: anywhere; }
-.cg-item { margin-right: 10px; }
-.cg-item > .cg-sign { vertical-align: middle; margin-right: 6px; }
-.cg-line > .cg-mark, .cg-line > .cg-caption { vertical-align: middle; margin-right: 8px; }
-.cg-sep { color: var(--text-faint); white-space: pre; }
+.cg-line { display: block; min-width: 0; line-height: 1.6; overflow-wrap: break-word; }
+.cg-item .cg-sign, .cg-line > .cg-mark, .cg-line > .cg-caption { vertical-align: middle; }
+.cg-item .cg-sign { margin-right: 6px; }
+.cg-item .cg-mark { vertical-align: middle; margin-left: 8px; }
+.cg-sep { margin-inline: 0.35em 0.1em; color: var(--text-faint); }
 /* Чип «только показать»: белая поверхность с тонкой кромкой, слева знак сущности. */
 .cg-tag {
   display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 28px; padding: 3px 10px;

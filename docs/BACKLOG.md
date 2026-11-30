@@ -52,6 +52,7 @@
 
 ## Следующее
 
+- ⬜ **Файловый храповик краснеет на чистом `origin/main`** — `src/auth/max-auth-date.ts` и `src/therapy/concept-decrypt.ts` не внесены в `scripts/file-size-baseline.json`; доказано: `node scripts/check-file-size-ratchet.mjs --update` на `origin/main` добавляет обе строки.
 - ⬜ **Аудит 11-29, В1: карта «схема случая» отдаёт клиенту «истоки»** — `src/therapy/client-mode-map.ts` (`clientNode` чистит только колесо), `src/therapy/mode-maps.service.ts` (`listMyModeMaps` без `sharedWithClientAt`); доказано чтением кода: узел `origin` несёт `card.origin`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
 - ⬜ **Владельцу: прислать одну живую строку initData из MAX** (для записанной фикстуры `test/fixtures/recorded/`, правило №23) — единицы `auth_date` (с/мс) не подтверждены; вход защищён для обоих вариантов (`src/auth/max-init-data.ts`), фикстура снимет догадку. Из аудита 11-29, В3.
 - ⬜ **Аудит 11-29, В4: подписка с сайта переживает удаление и слияние аккаунта** — `src/subscription/subscription.controller.ts` не пишет `telegramId`, `src/bot/account.delete.ts` и `src/auth/merge-subscriptions.ts` ищут по нему; чинить до включения `SUBSCRIPTION_ENABLED`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).

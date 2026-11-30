@@ -14,13 +14,31 @@ describe('digestLineParts', () => {
       { text: 'Неуспешность', sign: 'leaf' },
     ];
     expect(digestLineParts(items)).toEqual([
-      { kind: 'item', text: 'Покинутость', sign: 'sticks', sep: true },
-      { kind: 'item', text: 'Недоверие', sign: undefined, sep: true },
-      { kind: 'item', text: 'Неуспешность', sign: 'leaf', sep: false },
+      {
+        kind: 'item',
+        text: 'Покинутость',
+        sign: 'sticks',
+        sep: true,
+        arrow: false,
+      },
+      {
+        kind: 'item',
+        text: 'Недоверие',
+        sign: undefined,
+        sep: true,
+        arrow: false,
+      },
+      {
+        kind: 'item',
+        text: 'Неуспешность',
+        sign: 'leaf',
+        sep: false,
+        arrow: false,
+      },
     ]);
   });
 
-  it('подпись и стрелка рвут серию и не получают «·»', () => {
+  it('стрелка прилипает к сущности перед ней; подпись серию рвёт и «·» не получает', () => {
     const items: DigestItem[] = [
       { text: 'Режим А', sign: 'leaf' },
       { text: '→', plain: 'arrow' },
@@ -29,11 +47,22 @@ describe('digestLineParts', () => {
       { text: 'Привязанность', sign: 'leaf' },
     ];
     expect(digestLineParts(items)).toEqual([
-      { kind: 'item', text: 'Режим А', sign: 'leaf', sep: false },
-      { kind: 'arrow' },
-      { kind: 'item', text: 'Режим Б', sign: 'leaf', sep: false },
+      { kind: 'item', text: 'Режим А', sign: 'leaf', sep: false, arrow: true },
+      { kind: 'item', text: 'Режим Б', sign: 'leaf', sep: false, arrow: false },
       { kind: 'caption', text: '✗ блокированы:' },
-      { kind: 'item', text: 'Привязанность', sign: 'leaf', sep: false },
+      {
+        kind: 'item',
+        text: 'Привязанность',
+        sign: 'leaf',
+        sep: false,
+        arrow: false,
+      },
+    ]);
+  });
+
+  it('стрелка без сущности перед ней остаётся одинокой', () => {
+    expect(digestLineParts([{ text: '→', plain: 'arrow' }])).toEqual([
+      { kind: 'arrow' },
     ]);
   });
 });

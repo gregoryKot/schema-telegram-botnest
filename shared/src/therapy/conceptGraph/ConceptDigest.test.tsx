@@ -65,7 +65,7 @@ describe('ConceptDigest', () => {
       .map((el) => el.textContent);
     expect(values).toEqual([
       'Неуспешность',
-      'Карающий КритикЗдоровый Взрослый',
+      'Карающий Критик\u2060 Здоровый Взрослый',
       'Снизить тревогу',
     ]);
     expect(within(card).queryByRole('button')).toBeNull();
@@ -156,7 +156,7 @@ describe('ConceptDigest', () => {
     const needs = screen.getAllByRole('definition')[1];
     // слова подписи остаются, глифов ✗ и ✓ в тексте нет — они нарисованы путём
     expect(needs.textContent).toBe(
-      'блокированы:Автономияесть опора:Самоконтроль',
+      'блокированы: \u2060Автономия есть опора: \u2060Самоконтроль',
     );
     expect(needs.querySelector('svg[data-mark="block"]')).toBeTruthy();
     expect(needs.querySelector('svg[data-mark="meet"]')).toBeTruthy();
