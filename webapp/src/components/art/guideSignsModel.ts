@@ -127,7 +127,7 @@ export const PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   positive_schemas: 'pebble_bowl',
   broaching_difference: 'talk_now',
   evidence_limits: 'scales',
-  critic_approaches_compared: 'diary_columns',
+  critic_approaches_compared: 'trauma_lines',
   impasse_polarity: 'defusion',
   exact_scene: 'pebbles',
   experiential_avoidance: 'rescript',
