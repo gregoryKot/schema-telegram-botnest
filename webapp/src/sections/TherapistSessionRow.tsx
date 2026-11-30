@@ -1,46 +1,52 @@
 import type { CSSProperties } from 'react';
 import type { TherapyClientSummary, UserId } from '../api';
 import { SESSIONS_LOOK } from '../components/therapist/cabinetLook';
+import { SignArt } from '../components/art/SignArt';
 import { activityStatus, sessionTime } from './therapistTodayModel';
 import { clientDisplayName } from '../../../shared/src/therapy/clientInitials';
 
 interface RowProps { client: TherapyClientSummary; onOpen: (id: UserId) => void; tasksLine?: string | null }
 
-// Строка «Сессии сегодня»: время Literata, имя и подпись активности — белая строка на листе неба.
-// Под ней тихо — «задания: N выполнено · M ждёт» (нет заданий — строки нет). Знака нет ни в строке, ни у заголовка (r1): Talk стоит один раз — у счётчика «Сессий сегодня».
+/** Строка «Сессии сегодня» прямо на бумаге неба, между линиями: время serif, имя, подпись
+ *  (активность · задания), стрелка. */
 export function SessionRow({ client, onOpen, tasksLine }: RowProps) {
   const time = sessionTime(client);
-  const sub = activityStatus(client).text; // у офлайн-клиента активности не бывает — пусто
+  // у офлайн-клиента активности не бывает — в подписи только задания
+  const sub = [activityStatus(client).text, tasksLine].filter(Boolean).join(' · ');
   return (
     <button type="button" className="tt-session tt-reset" onClick={() => onOpen(client.telegramId)}>
       <span className="tt-time">{time || '—'}</span>
       <span className="tt-who">
         <span className="tt-name">{clientDisplayName(client)}</span>
         {sub && <span className="tt-row-sub">{sub}</span>}
-        {tasksLine && <span className="tt-row-sub">{tasksLine}</span>}
       </span>
-      <span className="ds-chev" aria-hidden="true" />
+      <span className="pp-arrow" aria-hidden="true">→</span>
     </button>
   );
 }
 
-/** Блок «Сессии сегодня»: лист неба терапевта; знак встреч — у счётчика выше, лист его не повторяет. `plain` —
- *  кабинет пуст: без листа, строкой (картинку пустого кабинета несёт одна сцена выше). */
-export function SessionsBlock({ sessions, onOpen, plain, tasksLineOf }: {
-  sessions: TherapyClientSummary[]; onOpen: (id: UserId) => void; plain?: boolean;
+/** «Сессии сегодня» (#1840, П2): один лист неба терапевта со знаком, строки на бумаге и одна залитая кнопка
+ *  к ближайшей встрече (`focus`). Сессий нет — строка между линиями без листа; `plain` — кабинет пуст. */
+export function SessionsBlock({ sessions, focus, onOpen, plain, tasksLineOf }: {
+  sessions: TherapyClientSummary[]; focus: TherapyClientSummary | null; onOpen: (id: UserId) => void; plain?: boolean;
   tasksLineOf?: (c: TherapyClientSummary) => string | null;
 }) {
-  const head = <h2 className="ds-h2 tt-sessions-title">Сессии сегодня</h2>;
   const empty = <p className="ds-empty">Сессий не запланировано</p>;
-  if (plain) return <div className="tt-sub">{head}{empty}</div>;
-  // Пусто — строка на бумаге между линиями, без цветного листа: лист нужен только строкам сессий.
-  if (sessions.length === 0) return <section className="pp-block tt-sessions-empty">{head}{empty}</section>;
+  if (plain || sessions.length === 0) {
+    return <section className={plain ? 'tt-sub' : 'pp-block tt-sessions-empty'}><h2 className="ds-label">Сессии сегодня</h2>{empty}</section>;
+  }
   return (
     <section className="pp-paper tt-sessions" style={{ '--h': SESSIONS_LOOK.hue } as CSSProperties}>
-      {head}
+      <span className="tt-sessions-sign" aria-hidden="true"><SignArt sign={SESSIONS_LOOK.sign} size="row" /></span>
+      <h2 className="ds-label tt-sessions-title">Сессии сегодня</h2>
       <div className="tt-session-list">
         {sessions.map(c => <SessionRow key={c.telegramId} client={c} onOpen={onOpen} tasksLine={tasksLineOf?.(c)} />)}
       </div>
+      {focus && (
+        <button type="button" className="ds-btn ds-btn--lg tt-open" onClick={() => onOpen(focus.telegramId)}>
+          Открыть карточку: {clientDisplayName(focus)}
+        </button>
+      )}
     </section>
   );
 }

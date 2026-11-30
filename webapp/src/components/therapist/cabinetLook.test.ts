@@ -1,16 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { hueGap, NEIGHBOUR_HUE_GAP } from '../../../../shared/src/theme/hueGap';
 import {
-  PRIVACY_TILE_LOOK, SESSIONS_LOOK, TODAY_COUNTER_LOOK,
+  PRIVACY_TILE_LOOK, SESSIONS_LOOK,
 } from './cabinetLook';
 
 const apart = (hues: number[]) => hues.every((h, i) => i === 0 || hueGap(h, hues[i - 1]) >= NEIGHBOUR_HUE_GAP);
 
 describe('cabinetLook', () => {
-  it('счётчики — соседние плитки дальше 40°; сессии — небо с Talk', () => {
-    const c = TODAY_COUNTER_LOOK;
-    expect(apart([c.active.hue, c.sessions.hue, c.attention.hue])).toBe(true);
-    expect([c.active.sign, c.sessions.sign, c.attention.sign]).toEqual(['strokes', 'talk', 'heart']);
+  it('сессии — небо с Talk', () => {
     expect(SESSIONS_LOOK).toMatchObject({ hue: 240, sign: 'talk' });
   });
 

@@ -4,7 +4,7 @@ import { forEachTimeZone } from '../../../shared/src/utils/timeZone.test-helpers
 import type { TherapyClientSummary } from '../api';
 import { rosterActivity } from '../components/therapist/rosterModel';
 import {
-  activityStatus, daysSinceActive, hasSessionToday, latestIndex, needsAttention,
+  activityStatus, countItems, daysSinceActive, focusSession, hasSessionToday, latestIndex, needsAttention,
   sessionTime, sessionsTodaySorted, sparkPoints, todayCounts, trackedClients,
 } from './therapistTodayModel';
 
@@ -139,5 +139,28 @@ describe('therapistTodayModel', () => {
       expect(sessionTime(stale), tz).toBe('07:00');
       expect(hasSessionToday(c({ nextSession: '2026-01-03T07:00' })), tz).toBe(false);
     }));
+  });
+});
+
+// #1840, П2: счётчики строкой под приветствием и кнопка «Открыть карточку» к ближайшей встрече.
+describe('countItems', () => {
+  it('ноль у сессий и внимания не пишется; «из N» — только при клиентах в приложении', () => {
+    expect(countItems({ active: 0, total: 0, sessions: 0, attention: 0 })).toEqual([]);
+    const items = countItems({ active: 1, total: 3, sessions: 2, attention: 1 });
+    expect(items.map(i => `${i.num} ${i.text}${i.tail}`)).toEqual(['2 сессии сегодня', '1 из 3 активны сегодня', '1 требует внимания']);
+    expect(items.map(i => Boolean(i.warn))).toEqual([false, false, true]);
+    expect(countItems({ active: 0, total: 2, sessions: 5, attention: 2 }).map(i => i.text)).toEqual(['сессий', 'из 2 активны', 'требуют внимания']);
+  });
+});
+
+describe('focusSession', () => {
+  const today = () => localDateStr(new Date());
+  const at = (id: number, hhmm: string) => c({ telegramId: id as TherapyClientSummary['telegramId'], nextSession: `${today()}T${hhmm}` });
+  it('первая ещё не начавшаяся; все прошли — последняя; пусто — null', () => {
+    const s = [at(1, '09:00'), at(2, '15:00'), at(3, '18:00')];
+    expect(focusSession(s, '12:00')?.telegramId).toBe(2);
+    expect(focusSession(s, '15:00')?.telegramId).toBe(2);
+    expect(focusSession(s, '20:00')?.telegramId).toBe(3);
+    expect(focusSession([], '12:00')).toBeNull();
   });
 });

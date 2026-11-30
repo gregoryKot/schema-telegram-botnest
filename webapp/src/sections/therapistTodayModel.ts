@@ -7,6 +7,7 @@ import { upcomingSession } from '../../../shared/src/therapy/upcomingSession';
 import { clientActivityLabel } from '../../../shared/src/therapy/clientActivity';
 import { isVirtualClient } from '../../../shared/src/therapy/clientSheetHelpers';
 import { indexLevel, type IndexLevel } from '../lib/tone';
+import { pluralRu } from '../../../shared/src/utils/pluralRu';
 
 /** С какого числа дней без активности клиент попадает в «Требуют внимания». */
 export const ATTENTION_DAYS = 3;
@@ -83,4 +84,21 @@ export function sparkPoints(history: (number | null)[]): SparkPoint[] {
 export function latestIndex(c: TherapyClientSummary): number | null {
   if (c.todayIndex != null) return c.todayIndex;
   return c.recentIndexHistory.find(v => v != null) ?? null;
+}
+
+export interface CountItem { key: 'sessions' | 'active' | 'attention'; num: number; text: string; tail: string; warn?: boolean }
+
+/** Счётчики строкой под приветствием (#1840, П2): ноль у сессий и внимания не пишется, «из N» — только при
+ *  клиентах в приложении. `tail` («сегодня») телефон прячет. */
+export function countItems(c: TodayCounts): CountItem[] {
+  const items: CountItem[] = [];
+  if (c.sessions > 0) items.push({ key: 'sessions', num: c.sessions, text: pluralRu(c.sessions, 'сессия', 'сессии', 'сессий'), tail: ' сегодня' });
+  if (c.total > 0) items.push({ key: 'active', num: c.active, text: `из ${c.total} активны`, tail: ' сегодня' });
+  if (c.attention > 0) items.push({ key: 'attention', num: c.attention, text: `${pluralRu(c.attention, 'требует', 'требуют', 'требуют')} внимания`, tail: '', warn: true });
+  return items;
+}
+
+/** Сессия для главной кнопки: первая, что ещё не началась (без времени — тоже впереди); все прошли — последняя. */
+export function focusSession(sorted: TherapyClientSummary[], nowHHMM: string): TherapyClientSummary | null {
+  return sorted.find(c => (sessionTime(c) || '99:99') >= nowHHMM) ?? sorted[sorted.length - 1] ?? null;
 }

@@ -9,12 +9,11 @@ import { TodaySkeletonBody } from './TodaySkeletonBody';
 const hueOf = (el: Element | null) => (el as HTMLElement).style.getPropertyValue('--h');
 
 describe('TodaySkeletonBody', () => {
-  it('счётчики без цветной плитки, бумага листа сессий — как у экрана', () => {
+  it('один лист бумаги — сессии, его оттенок как у экрана; списки — строки без листа', () => {
     const { container } = render(<TodaySkeletonBody />);
-    const counters = [...container.querySelectorAll('.sks-counter')];
-    expect(counters).toHaveLength(3);
-    expect(counters.some((c) => c.classList.contains('pp-paper'))).toBe(false);
+    expect(container.querySelectorAll('.pp-paper')).toHaveLength(1);
     expect(hueOf(container.querySelector('.sks-sessions'))).toBe(String(SESSIONS_LOOK.hue));
+    expect(container.querySelector('.sks-card')).toBeNull();
     expect(container.querySelector('[role="status"]')).toBeNull();
   });
 
