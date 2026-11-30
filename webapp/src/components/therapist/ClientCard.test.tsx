@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// Строка клиента в списке (К31): ритм оглавления — имя, встреча, тихая строка «активность · схемы».
-// Без пилюль схем, без аватара и знака-домена; справа «→».
+// Лист клиента «Всех клиентов» (#1840, П1): оттенок и знак по состоянию, встреча, схемы «ещё N»,
+// полоски за 14 дней или «нет отметок»; у пропавшего — сколько молчит, у офлайн — приглашение.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import type { TherapyClientSummary } from '../../api';
@@ -18,39 +18,50 @@ const client = (over: Partial<TherapyClientSummary>) => ({
 const card = (c: TherapyClientSummary, tasksMark?: string) =>
   render(<ClientCard client={c} today="2026-11-12" onOpen={vi.fn()} tasksMark={tasksMark} />).container;
 const text = (root: HTMLElement, sel: string) => root.querySelector(sel)?.textContent;
+const hue = (root: HTMLElement) => (root.querySelector('.tc-paper') as HTMLElement).style.getPropertyValue('--h');
 
-describe('ClientCard — вид', () => {
-  it('шесть схем — одна строка текста «две · ещё 4», ни одной пилюли, аватара и знака', () => {
-    const root = card(client({ schemaIds: schemas.map((s) => s.id) }));
+describe('ClientCard — лист клиента', () => {
+  it('отмечается: шалфей, знак, схемы «две · ещё 4», полоски вместо «нет отметок»', () => {
+    const root = card(client({
+      todayIndex: 6, daysSinceActive: 0, streak: 12, schemaIds: schemas.map((s) => s.id),
+      recentIndexHistory: [6, 5, null, 7],
+    }));
+    expect(hue(root)).toBe('135');
+    expect(root.querySelector('.tc-paper-sign svg')).not.toBeNull();
     expect(text(root, '.tc-schemas')).toMatch(/^[^·]+\u00a0· [^·]+\u00a0· ещё\u00a04$/);
-    expect(root.querySelectorAll('.tc-schemas *')).toHaveLength(0);
-    expect(root.querySelector('[class*="chip"], [class*="pill"], .tc-avatar, .tc-sign, svg')).toBeNull();
-    expect(text(root, '.tc-go')).toBe('→');
+    expect(text(root, '.tc-paper-sub')).toBe('активность сегодня · 12 дней подряд');
+    expect(root.querySelectorAll('.tc-spark > i')).toHaveLength(4);
   });
 
-  it('встреча — подписью или «—»; активность — без рода; офлайн — словом', () => {
-    const app = card(client({ meetingDays: [4], lastActiveDate: '2026-11-12', daysSinceActive: 0 }));
-    expect(text(app, '.tc-when')).toBe('по Чт');
-    expect(text(app, '.tc-activity')).toBe('активность сегодня');
-    cleanup();
-    const off = card(client({ telegramId: -3 }));
-    expect(text(off, '.tc-when')).toBe('—');
-    expect(text(off, '.tc-activity')).toBe('офлайн');
-    expect(off.querySelector('.tc-schemas')).toBeNull();
+  it('молчит: роза, «не заходит с …» и «нет отметок», без полосок', () => {
+    const root = card(client({ lastActiveDate: '2026-11-03', daysSinceActive: 9 }));
+    expect(hue(root)).toBe('25');
+    expect(text(root, '.tc-silence')).toBe('не заходит с 3 ноября · 9 дней');
+    expect(root.textContent).toContain('нет отметок');
+    expect(root.querySelector('.tc-spark')).toBeNull();
+  });
+
+  it('офлайн: солома, «Встреча не назначена», приглашение тихим текстом без полосок', () => {
+    const root = card(client({ telegramId: -3 }));
+    expect(hue(root)).toBe('70');
+    expect(text(root, '.tc-when')).toBe('Встреча не назначена');
+    expect(text(root, '.tc-invite-cta')).toBe('Пригласить в приложение');
+    expect(root.querySelector('.tc-spark, .tc-paper-sub')).toBeNull();
   });
 
   it('отметка о заданиях — рядом с активностью; без пропа её нет', () => {
     const mark = 'выполнено с прошлой встречи: 2';
-    expect(text(card(client({}), mark), '.tc-tasks')).toBe(mark);
+    expect(text(card(client({ todayIndex: 6 }), mark), '.tc-tasks')).toBe(mark);
     cleanup();
-    expect(card(client({})).textContent).not.toContain('выполнено');
+    expect(card(client({ todayIndex: 6 })).textContent).not.toContain('выполнено');
   });
 
-  it('строка нажимается целиком: Enter открывает клиента', () => {
+  it('лист — одна кнопка целиком: нажатие открывает клиента', () => {
     const onOpen = vi.fn();
-    const c = client({});
-    const { getByRole } = render(<ClientCard client={c} today="2026-11-12" onOpen={onOpen} />);
-    fireEvent.keyDown(getByRole('button'), { key: 'Enter' });
+    const c = client({ telegramId: -3 });
+    const { getAllByRole } = render(<ClientCard client={c} today="2026-11-12" onOpen={onOpen} />);
+    expect(getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(getAllByRole('button')[0]);
     expect(onOpen).toHaveBeenCalledWith(c);
   });
 });
