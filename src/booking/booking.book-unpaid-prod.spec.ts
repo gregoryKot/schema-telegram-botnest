@@ -5,6 +5,7 @@
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { BookingStatus, SessionType } from '@prisma/client';
 import { BookingService } from './booking.service';
+import { RULES } from './booking.rules.fixture';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { BookingNotifyService } from './booking-notify.service';
 import type { MeetingService } from './meeting.service';
@@ -36,7 +37,7 @@ function makeService(robokassaEnabled: boolean) {
     },
   };
   const prisma = {
-    availabilityRule: { findMany: jest.fn(async () => []) },
+    availabilityRule: { findMany: jest.fn(async () => RULES) },
     slotOverride: { findMany: jest.fn(async () => []) },
     $transaction: jest.fn(async (fn: TxFn) => fn(tx)),
     booking: { updateMany: jest.fn(async () => ({ count: 1 })) },

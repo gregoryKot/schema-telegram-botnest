@@ -18,6 +18,7 @@ const INSIDE_WINDOW = new Date(FIXED_NOW.getTime() + 13 * 3_600_000);
 // Приватная константа booking.service.ts (advisory-lock ключ) — дублируем
 // намеренно, тест ловит именно СОДЕРЖИМОЕ SQL-шаблона, не саму константу.
 import { BOOKING_SLOT_LOCK_KEY as LOCK_KEY_FOR_TEST } from './booking-slot-lock';
+import { RULES } from './booking.rules.fixture';
 
 describe('BookingService.book — if(isFree) реально короткозамыкает платный путь', () => {
   beforeEach(() => {
@@ -36,7 +37,7 @@ describe('BookingService.book — if(isFree) реально короткозам
       },
     };
     const prisma: any = {
-      availabilityRule: { findMany: jest.fn(async () => []) },
+      availabilityRule: { findMany: jest.fn(async () => RULES) },
       slotOverride: { findMany: jest.fn(async () => []) },
       $transaction: jest.fn(async (fn: any) => fn(tx)),
       booking: { update: jest.fn(async () => ({})) },
@@ -121,7 +122,7 @@ describe('BookingService.book — advisory-lock реально блокируе�
       },
     };
     const prisma: any = {
-      availabilityRule: { findMany: jest.fn(async () => []) },
+      availabilityRule: { findMany: jest.fn(async () => RULES) },
       slotOverride: { findMany: jest.fn(async () => []) },
       $transaction: jest.fn(async (fn: any) => fn(tx)),
     };
@@ -254,10 +255,12 @@ describe('BookingService.cancel — updateMany уходит с точным wher
 describe('BookingService.assertWithinAvailability — точный where:{isActive:true}', () => {
   it('findMany вызывается ровно с {isActive:true}, а не пустым фильтром', async () => {
     const prisma: any = {
-      availabilityRule: { findMany: jest.fn(async () => []) },
+      availabilityRule: { findMany: jest.fn(async () => RULES) },
       slotOverride: { findMany: jest.fn(async () => []) },
     };
-    await assertWithinAvailability(prisma, new Date(), 50);
+    await assertWithinAvailability(prisma, new Date(), 50).catch(
+      () => undefined,
+    );
     expect(prisma.availabilityRule.findMany).toHaveBeenCalledWith({
       where: { isActive: true },
     });
