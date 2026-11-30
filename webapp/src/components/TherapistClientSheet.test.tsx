@@ -824,6 +824,7 @@ describe('TherapistClientSheet — встречи в списке клиенто
     const boris = screen.getByText('Борис');
 
     expect(anna.compareDocumentPosition(boris) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getAllByText('—')).toHaveLength(1);
+    expect(screen.getByText(/^Встреча сегодня\s·\s15:00$/)).toBeTruthy();
+    expect(screen.getAllByText('Встреча не назначена')).toHaveLength(1);
   });
 });
