@@ -57,6 +57,8 @@ export class ChannelScheduleSettingsService {
       this.logger.error(
         `channel schedule read failed: ${(err as Error)?.message}`,
       );
+      // Сбой чтения ≠ пауза: канал не молчит (ТЗ #1963). БД лежит — пост и так не выйдет,
+      // lastPostAt/журнал читаются оттуда же.
       return DEFAULT_SCHEDULE;
     }
   }
