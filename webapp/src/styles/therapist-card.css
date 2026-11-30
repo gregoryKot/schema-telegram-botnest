@@ -58,7 +58,7 @@
 .tk-actions { display: flex; gap: 14px; align-items: center; white-space: nowrap; flex: none; }
 .tk-actions .tk-quick { flex-wrap: nowrap; align-items: center; gap: 14px; }
 .tk-actions .ds-btn:not(.ds-btn--icon) { min-height: 44px; }
-.tk-head .ds-tabs { margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter))); padding: 0 calc(var(--tk-center) + var(--tk-gutter)); box-shadow: inset 0 -1px 0 var(--line); }
+.tk-head .lt.tk-tabs { margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter))); padding: 0 calc(var(--tk-center) + var(--tk-gutter)); }
 /* Шапка одна на все вкладки и не меняет поле. В #962 на «Графических картах»
    она уходила во всю ширину (поле 16px), и при переходе на любую другую
    вкладку или экран кабинета вся шапка прыгала вбок: на 32px на ноутбуке,
@@ -66,20 +66,6 @@
    во всю ширину, а полоса карт над ним (.mm2-bar) и строка ошибки создания
    встают в колонку кабинета, под «← Все клиенты» (правило — в блоке ≥768
    выше: на телефоне холста нет). Сверка полей — therapistCard.test.ts. */
-
-/* Кольцо фокуса вкладки — внутрь (L2): полоса прокручивается (overflow-x: auto) и режет всё за своим краем. */
-.tk-tabs .ds-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 8px; }
-/* Полоса вкладок (ClientTabs, useTabsBar): за краем, где остались вкладки, — маска-градиент (не размытие),
-   классы ставит прокрутка. position — чтобы offsetLeft вкладки считался от полосы. Счётчик — тихий: цифра
-   цветом подписи, без плашки. */
-.tk-tabs { position: relative; --tk-fade: 56px; }
-.tk-tabs.is-fade-end { -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--tk-fade)), transparent); mask-image: linear-gradient(to right, black calc(100% - var(--tk-fade)), transparent); }
-.tk-tabs.is-fade-start { -webkit-mask-image: linear-gradient(to left, black calc(100% - var(--tk-fade)), transparent); mask-image: linear-gradient(to left, black calc(100% - var(--tk-fade)), transparent); }
-.tk-tabs.is-fade-start.is-fade-end {
-  -webkit-mask-image: linear-gradient(to right, transparent, black var(--tk-fade), black calc(100% - var(--tk-fade)), transparent);
-  mask-image: linear-gradient(to right, transparent, black var(--tk-fade), black calc(100% - var(--tk-fade)), transparent);
-}
-.ds-count.tk-count { background: none; padding: 0; margin-left: 5px; font-size: 12px; font-weight: 500; color: var(--text-sub); font-variant-numeric: tabular-nums; }
 
 /* ── Обзор ───────────────────────────────────────────────────────────────── */
 /* Две колонки 1.6fr / 1fr: слева блоки, справа встречи, трекер и тихие действия. Узко — одна колонка. */
@@ -182,7 +168,7 @@
    заметка и записи, а не белая карточка с серой рамкой. */
 .tk-side > .ds-card { border-color: transparent; border-radius: var(--r-16); box-shadow: 0 0 0 1px var(--panel-line); }
 /* Трекер — лист соломы: индекс Literata --text (без светофора), столбики одними чернилами, потребности — строками
-   на бумаге: знак и название, число (--need-text), под ними тонкая дорожка (--need-ink из inkVars). */
+   на бумаге: знак и название, число (--text: --need-text к бумаге ниже 4.5:1), под ними тонкая дорожка (--need-ink из inkVars). */
 .tk-track { --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 20px; }
 .tk-index { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
 .tk-index-num { font: 400 52px/1 var(--serif); letter-spacing: -0.02em; color: var(--text); }
@@ -201,7 +187,7 @@
 .tk-need-name { min-width: 0; color: var(--text); overflow-wrap: break-word; }
 .tk-need-bar { height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
 .tk-need-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--need-ink); }
-.tk-need b { text-align: right; color: var(--need-text); }
+.tk-need b { text-align: right; color: var(--text); }
 
 /* ── Мобильный (<768): компактная шапка, «Обзор» в одну колонку ──────────── */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
@@ -210,7 +196,7 @@
   .tk-head-row { flex-direction: column; align-items: stretch; gap: 10px; }
   .tk-actions { flex: none; }
   .tk-more { position: absolute; top: 6px; right: 12px; }
-  .tk-head .ds-tabs { margin: 0 -16px; padding: 0 16px; gap: 20px; }
+  .tk-head .lt.tk-tabs { margin: 0 -16px; padding: 0 16px; }
   .tk-head > .ds-back { margin-bottom: 0; }
   .tk-ident { min-width: 0; }
   /* Длинное имя (clientNameFit.ts: кегль ds-h3) — до четырёх строк: двойная фамилия переносится по дефису
