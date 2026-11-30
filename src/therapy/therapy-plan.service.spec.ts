@@ -220,13 +220,19 @@ describe('TherapyPlanService', () => {
     tasks._rows.push(
       { id: 11, userId: C1, assignedBy: T, done: null },
       { id: 12, userId: C1, assignedBy: T, done: true },
+      { id: 13, userId: C1, assignedBy: OTHER_T, done: null },
     );
     await service.update(T, open.id, { taskId: 11 });
     await service.update(T, finished.id, { taskId: 12 });
+    // чужое невыполненное задание, подставленное в пункт мимо update, не удаляется
+    const [foreign] = await service.create(T, [C1], item);
+    const plan = prisma.therapyPlanItem as ReturnType<typeof createFakeTable>;
+    plan._rows.find((r) => r.id === foreign.id)!.taskId = 13;
     await service.remove(T, open.id);
     await service.remove(T, finished.id);
+    await service.remove(T, foreign.id);
     expect(
       tasks._rows.map((t) => t.id).sort((a, b) => Number(a) - Number(b)),
-    ).toEqual([1, 2, 3, 12]);
+    ).toEqual([1, 2, 3, 12, 13]);
   });
 });
