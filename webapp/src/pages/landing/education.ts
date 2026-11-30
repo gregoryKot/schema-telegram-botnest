@@ -1,17 +1,13 @@
-// Порядок — по близости к работе с клиентом (метод первым), а не по годам.
-export const EDUCATION: { year: string; title: string; place: string; placeUrl?: string; note: string }[] = [
+export type EducationItem = { year: string; title: string; place: string; placeUrl?: string; note: string };
+
+// Основное видно сразу. Порядок — по близости к работе с клиентом (метод первым), а не по годам.
+export const EDUCATION: EducationItem[] = [
   {
     year: '2025',
     title: 'Схема-терапия',
     place: 'Базовый курс «Практик схема-терапии»',
     placeUrl: 'https://psylaz.ru/pst/',
     note: '47 часов · преп. М. А. Лазарев',
-  },
-  {
-    year: '2025',
-    title: 'Всероссийская конференция по схема-терапии',
-    place: '«Объединяющая сила схема-терапии»',
-    note: 'третья конференция, 20–22 ноября · участие',
   },
   {
     year: '2025–26',
@@ -26,6 +22,23 @@ export const EDUCATION: { year: string; title: string; place: string; placeUrl?:
     place: 'Школа Осознанности',
     placeUrl: 'https://mindfulness-school.ru',
     note: 'инструкторская программа MMTTP, 275 часов · в процессе',
+  },
+  {
+    year: 'с 2024',
+    title: 'Психология · бакалавриат',
+    place: 'Московский институт психоанализа',
+    placeUrl: 'https://inpsycho.ru',
+    note: 'профиль «Психотерапия качества жизни»',
+  },
+];
+
+// Короткие курсы и конференции — под раскрытием «Ещё обучение».
+export const EDUCATION_MORE: EducationItem[] = [
+  {
+    year: '2025',
+    title: 'Всероссийская конференция по схема-терапии',
+    place: '«Объединяющая сила схема-терапии»',
+    note: 'третья конференция, 20–22 ноября · участие',
   },
   {
     year: '2026',
@@ -46,12 +59,5 @@ export const EDUCATION: { year: string; title: string; place: string; placeUrl?:
     title: 'Конференция «Бум на СДВГ»',
     place: '«Где моё внимание?» и «Сад»',
     note: 'онлайн, 9–11 октября',
-  },
-  {
-    year: 'с 2024',
-    title: 'Психология · бакалавриат',
-    place: 'Московский институт психоанализа',
-    placeUrl: 'https://inpsycho.ru',
-    note: 'профиль «Психотерапия качества жизни»',
   },
 ];
