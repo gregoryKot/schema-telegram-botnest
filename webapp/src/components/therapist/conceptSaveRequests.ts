@@ -1,4 +1,5 @@
 import { api, type ClientConceptualization, type UserId } from '../../api';
+import { isStaleConflict as isStale } from '../../../../shared/src/api/staleConflict';
 import { chunkConceptPatch, conceptPatch, rebaseConcept } from '../../../../shared/src/therapy/conceptGraph/conceptPatch';
 
 type Concept = ClientConceptualization;
@@ -23,8 +24,6 @@ export interface ConceptSaveHost {
 interface ConceptSendHow { leaving: boolean; restore?: boolean }
 
 const REBASE_TRIES = 2;
-// По статусу, а не instanceof ApiError: спеки мокают модуль api целиком.
-const isStale = (e: unknown) => (e as { status?: unknown } | null)?.status === 409;
 
 // Патч частями (≤ CONCEPT_PATCH_LINKS_MAX связей на запрос), каждая — от версии предыдущего ответа
 // (shared/src/therapy/conceptGraph/conceptPatch.ts). Пустой патч — ни одного запроса, ответ — база.
