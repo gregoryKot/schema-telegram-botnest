@@ -16,6 +16,7 @@ import {
   assertSyncedWithEncryptionPolicy,
 } from './export-policy';
 import { exportClientSide } from './data-export.client-side';
+import { exportTherapistSide } from './data-export.therapist-side';
 
 export interface DataExportResult {
   exportedAt: string;
@@ -122,6 +123,7 @@ export class DataExportService {
     const clientSide = await exportClientSide(this.prisma, userId);
     Object.assign(data, clientSide.data);
     withheld.push(...clientSide.withheld);
+    Object.assign(data, await exportTherapistSide(this.prisma, userId)); // О5
 
     let rows = providers.length;
     for (const tableRows of Object.values(data)) rows += tableRows.length;
@@ -131,11 +133,9 @@ export class DataExportService {
       tables: Object.keys(data).length + 1, // +providers
       rows,
     });
-    // M7 (аудит 2026-10): выгрузка всех данных — самое чувствительное чтение
-    // в продукте (угнанная сессия забирает дневники одним запросом). Аналитика
-    // — про воронку, не аудит; след для расследования пишется сюда. Только
-    // userId, без содержимого. В DM админу не уходит (не ALERT_EVENTS) —
-    // законная выгрузка не повод будить, но в логах она видна.
+    // M7 (аудит 2026-10): выгрузка всех данных — самое чувствительное чтение;
+    // след для расследования пишется сюда (только userId), в DM админу не
+    // уходит (не ALERT_EVENTS).
     this.securityLog.log('data_exported', { userId });
     this.logger.log(`data export: userId=${userId} rows=${rows}`);
 
