@@ -2807,7 +2807,7 @@
   "src/therapy/kb-ids.ts": 105,
   "src/therapy/mode-map-kinds.ts": 20,
   "src/therapy/mode-maps.controller.ts": 198,
-  "src/therapy/mode-maps.service.ts": 170,
+  "src/therapy/mode-maps.service.ts": 176,
   "src/therapy/note-plan-work.controller.ts": 36,
   "src/therapy/note-plan-work.ts": 28,
   "src/therapy/relation-end-reason.ts": 15,
