@@ -834,7 +834,7 @@ model UserPhraseCheck {
 }
 
 /// Закреплённое достижение: условие считается по скользящему окну, а полученное
-/// однажды остаётся (src/bot/achievement-pin.ts).
+/// однажды остаётся (src/bot/bot.growth-achievement.ts).
 model UserAchievement {
   id            Int      @id @default(autoincrement())
   userId        BigInt
