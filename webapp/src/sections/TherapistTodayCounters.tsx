@@ -1,18 +1,17 @@
 import type { TodayCounts } from './therapistTodayModel';
-import { pluralRu } from '../../../shared/src/utils/pluralRu';
+import { countItems } from './therapistTodayView';
 
-/** Счётчики «Сегодня» одной строкой: число serif и подпись; цвет — только у «внимания» больше нуля.
- *  На телефоне подписи короче: «сессия», «из 3 активны», «внимание». */
+/** Счётчики «Сегодня» строкой: число serif и подпись, нули не пишутся; телефон — «из 3 активны», «внимание». */
 export function TherapistTodayCounters({ counts }: { counts: TodayCounts }) {
-  const { sessions, active, total, attention } = counts;
+  const items = countItems(counts);
+  if (items.length === 0) return null;
   return (
     <div className="tt-counts">
-      <span><b>{sessions}</b> {pluralRu(sessions, 'сессия', 'сессии', 'сессий')}<span className="tt-long"> сегодня</span></span>
-      <span><b>{active}</b> из {total} активны<span className="tt-long"> сегодня</span></span>
-      <span className={attention > 0 ? 'tt-count-warn' : undefined}>
-        <b>{attention}</b> <span className="tt-long">{pluralRu(attention, 'требует', 'требуют', 'требуют')} внимания</span>
-        <span className="tt-short">внимание</span>
-      </span>
+      {items.map(it => (
+        <span key={it.key} className={it.warn ? 'tt-count-warn' : undefined}>
+          <b>{it.num}</b> {it.short ? <><span className="tt-long">{it.text}</span><span className="tt-short">{it.short}</span></> : it.text}{it.tail && <span className="tt-long">{it.tail}</span>}
+        </span>
+      ))}
     </div>
   );
 }
