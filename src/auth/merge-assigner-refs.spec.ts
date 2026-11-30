@@ -25,8 +25,8 @@ describe('remapAssignerRefs', () => {
     await remapAssignerRefs(tx as never, 111n, 222n);
     expect(calls).toEqual([
       {
-        sql: 'UPDATE "UserTask" SET "assignedBy" = ? WHERE "assignedBy" = ?',
-        values: [222n, 111n],
+        sql: 'UPDATE "UserTask" SET "assignedBy" = CASE WHEN "userId" = ? THEN NULL ELSE ?::bigint END WHERE "assignedBy" = ?',
+        values: [222n, 222n, 111n],
       },
       {
         sql: 'UPDATE "LoginTicket" SET "approvedUserId" = ? WHERE "approvedUserId" = ?',
@@ -55,6 +55,12 @@ describe('MergeService.merge вызывает remapAssignerRefs', () => {
         updateMany: jest.fn(),
       },
       // merge-combine.ts ищет пары по объединяемым таблицам (R3) — пар нет.
+      therapistRequest: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        delete: jest.fn(),
+      },
+      clientConceptualization: { findMany: jest.fn().mockResolvedValue([]) },
+      therapyPath: { findMany: jest.fn().mockResolvedValue([]) },
       note: { findMany: jest.fn().mockResolvedValue([]) },
       gratitudeDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
       userSafePlace: { findMany: jest.fn().mockResolvedValue([]) },

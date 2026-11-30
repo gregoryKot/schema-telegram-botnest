@@ -185,10 +185,16 @@ describe('buildConceptDigest: плашки', () => {
     expect(row(rows, 'schemas').items).toEqual([
       {
         text: 'Покинутость / Нестабильность',
+        ref: { kind: 'schema', id: 'abandonment' },
         hue: 28,
         sign: 'domain_rejection',
       },
-      { text: 'Неуспешность', hue: 70, sign: 'domain_autonomy' },
+      {
+        text: 'Неуспешность',
+        ref: { kind: 'schema', id: 'failure' },
+        hue: 70,
+        sign: 'domain_autonomy',
+      },
     ]);
     const modes = row(rows, 'modes').items;
     expect(modes.map((i) => i.text)).toEqual([
@@ -200,6 +206,13 @@ describe('buildConceptDigest: плашки', () => {
     ]);
     expect(modes.map((i) => i.hue)).toEqual([28, 310, 240, undefined, 145]);
     expect(modes[3].plain).toBe('arrow');
+    expect(modes.map((i) => i.ref?.kind)).toEqual([
+      'mode',
+      'mode',
+      'mode',
+      undefined,
+      'mode',
+    ]);
   });
 
   it('потребности: подписи «блокированы» / «есть опора» — слова, сами потребности — чипы в тоне домена', () => {

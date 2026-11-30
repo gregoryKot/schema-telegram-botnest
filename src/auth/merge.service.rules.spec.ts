@@ -85,6 +85,12 @@ function makeMergePrisma(
         userSchemaNote: { findMany: jest.fn().mockResolvedValue([]) },
         userModeNote: { findMany: jest.fn().mockResolvedValue([]) },
         // merge-combine.ts ищет пары по объединяемым таблицам (R3) — пар нет.
+        therapistRequest: {
+          findUnique: jest.fn().mockResolvedValue(null),
+          delete: jest.fn(),
+        },
+        clientConceptualization: { findMany: jest.fn().mockResolvedValue([]) },
+        therapyPath: { findMany: jest.fn().mockResolvedValue([]) },
         note: { findMany: jest.fn().mockResolvedValue([]) },
         gratitudeDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
         userSafePlace: { findMany: jest.fn().mockResolvedValue([]) },
