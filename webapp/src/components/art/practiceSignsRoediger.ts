@@ -10,4 +10,5 @@ export const ROEDIGER_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   stabilization_first: 'monitor_ring',
   partner_in_individual_therapy: 'friend_pair',
   therapist_attraction_to_client: 'intimacy',
+  four_intervention_levels: 'diary_columns',
 };
