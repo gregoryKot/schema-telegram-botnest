@@ -81,6 +81,7 @@ export const CONCERN_IDS: readonly string[] = [
   'neurodivergence',
   'relationship_patterns',
   'infant_regulation',
+  'addictions',
 ];
 
 /** Свой режим терапевта: `cm_<id TherapistCustomMode>` (webapp/src/components/modeMap/useCustomModes.ts). */
