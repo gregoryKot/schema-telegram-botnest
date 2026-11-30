@@ -2,6 +2,7 @@
 // .gr, kotlarewski.gr отдаёт ТОЛЬКО визитку (allow-list страниц/API ниже),
 // весь продуктовый путь (включая /app) — 301 на schemehappens.ru,
 // schemehappens.ru проходит насквозь без изменений.
+import { Logger } from '@nestjs/common';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import {
@@ -534,5 +535,47 @@ describe('practiceDomainMiddleware', () => {
     it('префиксы страниц с параметром совпадают с PRACTICE_PAGE_PREFIXES', () => {
       expect(new Set(prefixes)).toEqual(new Set(PRACTICE_PAGE_PREFIXES));
     });
+  });
+});
+
+// Регрессия: админка открывается на визитке, а /api/analytics/admin не было в
+// allow-list — 301 на другой хост, в браузере «Failed to fetch», сервер молчал.
+describe('админка на визитке: все её ручки в allow-list', () => {
+  const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
+  const adminApiPaths = [
+    ...read('webapp/src/api.ts').matchAll(/['`](\/api\/[a-z-]+\/admin)\b/g),
+    ...read('webapp/src/pages/admin/analytics/analyticsApi.ts').matchAll(
+      /\/api\/[a-z-]+\/admin\b/g,
+    ),
+  ].map((m) => m[1] ?? m[0]);
+
+  it('нашлись ручки админки (иначе проверка пуста)', () => {
+    expect(adminApiPaths).toEqual(
+      expect.arrayContaining(['/api/analytics/admin', '/api/booking/admin']),
+    );
+  });
+
+  it.each([...new Set(adminApiPaths)])('%s проходит на kotlarewski.gr', (p) => {
+    expect(run('kotlarewski.gr', `${p}/x`).nextCalled).toBe(true);
+  });
+
+  it('/api/analytics вне админки на визитке по-прежнему 301', () => {
+    expect(
+      run('kotlarewski.gr', '/api/analytics/event').sent.redirect?.[0],
+    ).toBe(301);
+  });
+
+  it('запрос с x-admin-key, ушедший в 301, — алерт; без ключа — тишина', () => {
+    const spy = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    run('kotlarewski.gr', '/api/auth/x', '/api/auth/x', 'GET', {
+      'x-admin-key': 'k',
+    });
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining('/api/auth/x'));
+    spy.mockClear();
+    run('kotlarewski.gr', '/api/auth/x');
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });
