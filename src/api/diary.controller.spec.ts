@@ -161,8 +161,9 @@ describe('DiaryController mode diary', () => {
   });
 
   it('обычная запись карточку не трогает', async () => {
-    const { controller, notesRemoval } = makeController();
+    const { controller, notesRemoval, diaryService } = makeController();
     await controller.deleteModeDiary(makeReq(9n), '22');
+    expect(diaryService.deleteModeDiaryEntry).toHaveBeenCalledWith(9n, 22);
     expect(notesRemoval.withdrawCaseContribution).not.toHaveBeenCalled();
   });
 });
