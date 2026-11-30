@@ -7,4 +7,5 @@ export const PRACTICE_CATALOG_REISS: readonly CatalogTopic[] = [
   w('group_aggressor_limits'),
   w('group_witnessed_confrontation'),
   w('therapist_schemas_in_group'),
+  w('four_intervention_levels'),
 ];
