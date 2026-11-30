@@ -8,20 +8,22 @@ import { guideMarkClient } from './marks/useClientGuideMarks';
 export const CONCEPT_FIELD = { mode: 'modeIds', schema: 'schemaIds', concern: 'concernIds' } as const;
 
 /**
- * «Добавить в концептуализацию» из карточки клиента: дописывает запись на сервере и сообщает вкладке тем же событием, что и холст
- * (announceConceptAppended), поэтому плашка и вкладка «Концептуализация» меняются сразу, без перезагрузки и без потери правок.
+ * «Добавить в концептуализацию» и «Убрать из концептуализации» из карточки клиента: меняет запись на сервере и сообщает вкладке
+ * тем же событием, что и холст (announceConceptAppended), поэтому плашка и вкладка «Концептуализация» меняются сразу, без потери правок.
  */
-export function useDetailConceptAdd(clientId: UserId | undefined) {
+export function useDetailConceptChange(clientId: UserId | undefined, op: 'add' | 'remove') {
   return useCallback(async (kind: GuideEntryKind, id: string) => {
     if (clientId == null) return;
-    const saved = await api.appendConceptualization(clientId, { [CONCEPT_FIELD[kind]]: [id] });
-    api.trackEvent('guide_concept_add', { kind, from: 'card' });
-    announceConceptAppended({ clientId, concept: saved });
-  }, [clientId]);
+    const body = { [CONCEPT_FIELD[kind]]: [id] };
+    const saved = op === 'add' ? await api.appendConceptualization(clientId, body) : await api.removeFromConceptualization(clientId, body);
+    api.trackEvent(op === 'add' ? 'guide_concept_add' : 'guide_concept_remove', { kind, from: 'card' });
+    if (saved) announceConceptAppended({ clientId, concept: saved });
+  }, [clientId, op]);
 }
 
-/** Клиент карточки для контекста справочника и его «Добавить в концептуализацию». */
+/** Клиент карточки для контекста справочника, его «Добавить» и «Убрать». */
 export function useDetailGuideClient({ selectedClient }: ClientDetail) {
   const client = useMemo(() => guideMarkClient(selectedClient), [selectedClient]);
-  return { client, onAdd: useDetailConceptAdd(selectedClient?.telegramId) };
+  const id = selectedClient?.telegramId;
+  return { client, onAdd: useDetailConceptChange(id, 'add'), onRemove: useDetailConceptChange(id, 'remove') };
 }

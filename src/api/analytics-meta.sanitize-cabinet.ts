@@ -32,7 +32,7 @@ function sanitizeSessionWork(meta: Meta): Meta | undefined {
 
 /** События, чью meta разбирает sanitizeCabinetMeta. */
 export const hasCabinetMeta = (name: string): boolean =>
-  /^(cabinet_session_work|cabinet_client_memo_saved|task_assign_source|search_result_open|guide_client_context_open|guide_concept_add|therapy_plan_item_\w+|therapy_path_\w+|therapy_plan_session_marked)$/.test(
+  /^(cabinet_session_work|cabinet_client_memo_saved|task_assign_source|search_result_open|guide_client_context_open|guide_concept_add|guide_concept_remove|therapy_plan_item_\w+|therapy_path_\w+|therapy_plan_session_marked)$/.test(
     name,
   );
 
@@ -58,7 +58,11 @@ export function sanitizeCabinetMeta(
       ? { source }
       : undefined;
   }
-  if (name === 'guide_client_context_open' || name === 'guide_concept_add')
+  if (
+    name === 'guide_client_context_open' ||
+    name === 'guide_concept_add' ||
+    name === 'guide_concept_remove'
+  )
     return sanitizeGuideClientContext(meta, name);
   if (name === 'search_result_open') {
     // Вид результата, «был ли запрос» и «из недавнего»; сам запрос сюда не доходит.

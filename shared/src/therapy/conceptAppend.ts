@@ -16,3 +16,5 @@ export interface ConceptAppendBody {
   modeLinks?: ConceptAppendLink[];
   schemaLinks?: ConceptAppendSchemaLink[];
 }
+/** Тело POST …/conceptualization/:clientId/remove: «Убрать из концептуализации» из справочника. */
+export type ConceptRemoveBody = { modeIds?: string[]; schemaIds?: string[]; concernIds?: string[] };

@@ -1087,3 +1087,18 @@ describe('guide_concept_add', () => {
     ).toBeUndefined();
   });
 });
+
+describe('guide_concept_remove', () => {
+  it('те же from и kind, что у guide_concept_add; лишнее отбрасывается', () => {
+    expect(
+      sanitizeMeta('guide_concept_remove', {
+        from: 'clients_block',
+        kind: 'schema',
+        clientId: '555',
+      }),
+    ).toEqual({ from: 'clients_block', kind: 'schema' });
+    expect(
+      sanitizeMeta('guide_concept_remove', { from: 'concept', kind: 'mode' }),
+    ).toBeUndefined();
+  });
+});
