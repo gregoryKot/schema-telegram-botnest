@@ -20,6 +20,7 @@ import { clientKey, legacyClientKey } from '../src/booking/client-key';
 import { ClientKeyRekeyService } from '../src/booking/client-key-rekey.service';
 import { decrypt, encrypt } from '../src/utils/crypto';
 import { TELEGRAF_BOT } from '../src/telegram/telegram.constants';
+import { closeSlots, openSlot, slotAt } from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 import { waitUntil } from './e2e-support/wait-until';
 
@@ -46,9 +47,9 @@ const CONTACTS = [
 
 const ROOM_RETURNING = 'https://zoom.example/j/ck-returning?pwd=r';
 const ROOM_SHARED = 'https://zoom.example/j/ck-shared?pwd=s';
-const SLOT_DASHED = new Date('2095-03-14T10:00:00.000Z');
-const SLOT_PLAIN = new Date('2095-03-14T12:00:00.000Z');
-const SLOT_RETURN = new Date('2095-03-14T14:00:00.000Z');
+const SLOT_DASHED = slotAt(23, 10);
+const SLOT_PLAIN = slotAt(23, 12);
+const SLOT_RETURN = slotAt(23, 14);
 const SLOTS = [SLOT_DASHED, SLOT_PLAIN, SLOT_RETURN];
 const SEED_TOKENS = [
   'ck-e2e-returning',
@@ -83,6 +84,7 @@ describe('e2e: ключ комнаты клиента не склеивает р
     await prisma.clientMeeting.deleteMany({
       where: { clientKey: { in: [...keys, FIXTURE_KEY] } },
     });
+    await closeSlots(prisma, SLOTS);
     // Троттл записи (6/ч на IP) живёт в Postgres и переживает прогон.
     await prisma.throttleHit.deleteMany({});
   };
@@ -146,6 +148,7 @@ describe('e2e: ключ комнаты клиента не склеивает р
     ({ app, prisma } = await buildRealDbTestApp());
     rekey = app.get(ClientKeyRekeyService);
     await cleanup();
+    for (const slot of SLOTS) await openSlot(prisma, slot, 15);
     const bot = app.get(TELEGRAF_BOT);
     bot.telegram.sendMessage.mockClear();
     adminDms = () =>

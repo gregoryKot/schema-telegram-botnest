@@ -8,13 +8,15 @@
 // владельца-пользователя.
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
+import { closeSlots, openSlot, slotAt } from './e2e-support/booking-slots';
 import {
   buildRealDbTestApp,
   RealDbTestApp,
 } from './e2e-support/build-real-db-test-app';
 
-const STARTS_AT = new Date('2092-04-20T10:00:00.000Z');
-const CANCEL_STARTS_AT = new Date('2092-04-21T10:00:00.000Z');
+const STARTS_AT = slotAt(21, 10);
+const CANCEL_STARTS_AT = slotAt(22, 10);
+const ICS_DTSTART = STARTS_AT.toISOString().replace(/[-:]|\.\d{3}/g, '');
 
 async function bookFreeSlot(app: INestApplication, startsAt: Date) {
   const res = await request(app.getHttpServer())
@@ -37,12 +39,15 @@ describe('e2e: GET /api/booking/ics/:token', () => {
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await openSlot(prisma, STARTS_AT, 15);
+    await openSlot(prisma, CANCEL_STARTS_AT, 15);
   });
 
   afterAll(async () => {
     await prisma.booking.deleteMany({
       where: { startsAt: { in: [STARTS_AT, CANCEL_STARTS_AT] } },
     });
+    await closeSlots(prisma, [STARTS_AT, CANCEL_STARTS_AT]);
     await app.close();
   });
 
@@ -64,7 +69,7 @@ describe('e2e: GET /api/booking/ics/:token', () => {
       'attachment; filename="zapis.ics"',
     );
     expect(res.text).toContain('BEGIN:VCALENDAR');
-    expect(res.text).toContain('DTSTART:20920420T100000Z');
+    expect(res.text).toContain(`DTSTART:${ICS_DTSTART}`);
     // Ownership: ссылка/токен из ЭТОЙ брони — не токен и не имя чужой.
     expect(res.text).not.toContain('ICS e2e');
     expect(res.text).not.toContain('e2e-booking-ics@example.com');

@@ -25,6 +25,7 @@ import {
   paymentWebhooksProbe,
   SILENT_ATTEMPTS_LIMIT,
 } from '../src/infra/self-check/probe-robokassa';
+import { closeSlots, openSlot, slotAt } from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 
 const CONTACT = 'unpaid-prod@example.com';
@@ -32,10 +33,10 @@ const CONTACT = 'unpaid-prod@example.com';
 // узнаём по необычной сумме.
 const DONATION_AMOUNT = 731;
 const PROBE_DONATION_AMOUNT = 733;
-// Тот же будний день и окно расписания, что у booking-returning-oracle.
-const SLOT_REFUSED = new Date('2095-03-07T10:00:00.000Z');
-const SLOT_INTRO = new Date('2095-03-07T12:00:00.000Z');
-const SLOT_DEV = new Date('2095-03-07T14:00:00.000Z');
+// Слоты открыты разовыми оверрайдами внутри горизонта записи (Б5).
+const SLOT_REFUSED = slotAt(26, 10);
+const SLOT_INTRO = slotAt(26, 12);
+const SLOT_DEV = slotAt(26, 14);
 
 const bookBody = (type: string, startsAt: Date) => ({
   startsAt: startsAt.toISOString(),
@@ -65,6 +66,7 @@ describe('e2e: прод без Robokassa не подтверждает плат�
     await prisma.booking.deleteMany({
       where: { startsAt: { in: [SLOT_REFUSED, SLOT_INTRO, SLOT_DEV] } },
     });
+    await closeSlots(prisma, [SLOT_REFUSED, SLOT_INTRO, SLOT_DEV]);
     await prisma.donation.deleteMany({
       where: { amount: { in: [DONATION_AMOUNT, PROBE_DONATION_AMOUNT] } },
     });
@@ -75,6 +77,9 @@ describe('e2e: прод без Robokassa не подтверждает плат�
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
     await cleanup();
+    await openSlot(prisma, SLOT_REFUSED, 50);
+    await openSlot(prisma, SLOT_INTRO, 15);
+    await openSlot(prisma, SLOT_DEV, 50);
     const bot = app.get(TELEGRAF_BOT);
     bot.telegram.sendMessage.mockClear();
     adminDms = () =>
