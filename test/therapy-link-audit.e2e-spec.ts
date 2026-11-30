@@ -99,11 +99,9 @@ describe('e2e: связь терапевт ↔ клиент, аудит 2026-11-
       text: 'заметка',
     });
     expect(note.status).toBeLessThan(300);
-    const noteId = (
-      await prisma.therapistNote.findFirstOrThrow({
-        where: { therapistId: TA, clientId: Y },
-      })
-    ).id;
+    const noteId = (await prisma.therapistNote.findFirst({
+      where: { therapistId: TA, clientId: Y },
+    }))!.id;
     const mark = await as(TA).put(`/api/therapy/guide-marks/${Y}`, {
       address: ADDRESS,
       snapshot: 'текст',
