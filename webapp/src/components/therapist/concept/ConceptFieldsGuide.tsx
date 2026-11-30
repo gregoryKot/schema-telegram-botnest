@@ -15,7 +15,7 @@ export function ConceptFieldsGuide({ detail, onAssign, onOpenJournal }: { detail
   });
   return (
     <>
-      <ConceptGuideBlock guide={guide.actions} />
+      <ConceptGuideBlock guide={guide.actions} onPlan={guide.planFrom} />
       {guide.sheets}
     </>
   );
