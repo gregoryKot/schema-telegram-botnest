@@ -8,13 +8,15 @@ import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuidePage } from './GuideSheet';
 import { GuideRelated } from './GuideRelated';
 import { modeGuideLook, techniqueGuideLook } from './guideLook';
-import { articleAddress } from './marks/guideMarkModel'; import { planAction, pointAction, type PlanFn } from './guidePlanAction';
+import { articleAddress } from './marks/guideMarkModel';
+import { planAction, pointAction, type PlanFn } from './guidePlanAction';
 
 /** Переходы с листа фазы: открыть лист режима, техники, заметки «Для терапевта» или соседний лист пути. */
 export interface PhaseLinks {
   onOpenMode: (id: string) => void;
   onOpenTechnique: (id: TechniqueId) => void;
-  onOpenNote: (id: string) => void; onPlan?: PlanFn;
+  onOpenNote: (id: string) => void;
+  onPlan?: PlanFn;
 }
 
 const DOING = ['goal', 'timing', 'points', 'stages', 'stance', 'tasks', 'transition'] as const;
@@ -29,7 +31,8 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
   view: PhaseView; onOpenPhase: (id: string) => void; onClose: () => void;
 }) {
   const { phase, modes, techniques, notes, prev, next } = view;
-  const at = articleAddress('phase', phase.id), from = { kind: 'phase', id: phase.id } as const;
+  const at = articleAddress('phase', phase.id);
+  const from = { kind: 'phase', id: phase.id } as const;
   const part = (key: (typeof DOING)[number] | (typeof STUCK)[number]) => {
     const value = phase[key];
     const points = Array.isArray(value) ? value.filter((p) => p.trim()) : undefined;

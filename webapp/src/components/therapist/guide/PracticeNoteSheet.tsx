@@ -3,7 +3,8 @@ import { GuideSection } from './GuideSection';
 import { practiceNoteLook } from './guideLook';
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuidePage } from './GuideSheet';
-import { articleAddress } from './marks/guideMarkModel'; import { pointAction, type PlanFn } from './guidePlanAction';
+import { articleAddress } from './marks/guideMarkModel';
+import { pointAction, type PlanFn } from './guidePlanAction';
 
 /**
  * Лист раздела «Для терапевта» «Справочника» (#995, шаг 4; живой язык 2026-11): каркас

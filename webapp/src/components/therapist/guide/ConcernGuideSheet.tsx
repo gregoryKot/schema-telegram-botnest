@@ -10,7 +10,8 @@ import { modeGuideLook, schemaGuideLook } from './guideLook';
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuidePage } from './GuideSheet';
 import { FoldText } from './GuideText';
-import { articleAddress } from './marks/guideMarkModel'; import { pointAction, textAction, type PlanFn } from './guidePlanAction';
+import { articleAddress } from './marks/guideMarkModel';
+import { pointAction, textAction, type PlanFn } from './guidePlanAction';
 
 /** Строковые и списочные разделы статьи; режимы, схемы и техники — переходами (ниже). Вкладка — по guideTabsModel. */
 type TextKey =
@@ -27,7 +28,8 @@ export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpen
   onPlan?: PlanFn; concern: ConcernGuide; techniques?: TechniqueGuide[]; onClose: () => void;
   onOpenMode?: (id: string) => void; onOpenSchema?: (id: string) => void; onOpenTechnique?: (id: TechniqueId) => void;
 }) {
-  const at = articleAddress('concern', concern.id), from = { kind: 'concern', id: concern.id } as const;
+  const at = articleAddress('concern', concern.id);
+  const from = { kind: 'concern', id: concern.id } as const;
   const part = (key: TextKey) => {
     const value = concern[key];
     const points = Array.isArray(value) ? value.filter((p) => p.trim()) : [];

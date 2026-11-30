@@ -5,7 +5,8 @@ import { GuideRelated } from './GuideRelated';
 import { schemaGuideLook } from './guideLook';
 import { GuideSection } from './GuideSection';
 import { GuidePage } from './GuideSheet';
-import { articleAddress } from './marks/guideMarkModel'; import { textAction, type PlanFn } from './guidePlanAction';
+import { articleAddress } from './marks/guideMarkModel';
+import { textAction, type PlanFn } from './guidePlanAction';
 
 /**
  * Лист потребности «Справочника» на каркасе GuidePage: герой — название, суть для терапевта и знак потребности; «Фрустрация

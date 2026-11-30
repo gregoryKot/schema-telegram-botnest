@@ -6,9 +6,9 @@ import type { GuideTask } from '../../../../../shared/src/therapy/conceptGraph/g
 import type { TechniqueJournalEntry } from '../../../../../shared/src/therapy/conceptGraph/techniqueJournal';
 import type { SheetBack } from '../ConceptFullscreenSheet';
 import type { AssignPreset } from '../assignTemplates';
-import { PlanAddSheet } from '../plan/PlanAddSheet';
-import { guideAssignPreset } from './guideAssign'; import type { PlanFn } from './guidePlanAction';
-import { betweenRubricSeed, planDraft, sessionSeed, techniqueDraft, type PlanDraft } from './guidePlan';
+import { usePlanDraft, type PlanFn } from './usePlanDraft';
+import { guideAssignPreset } from './guideAssign';
+import { betweenRubricSeed, sessionSeed, techniqueDraft } from './guidePlan';
 import { guideJournal, type GuideGraph } from './guideJournal';
 import { ConceptGuideSheets, type GuideOpen } from './ConceptGuideSheets';
 import { CopingMarkSheet } from './CopingMarkSheet';
@@ -74,8 +74,8 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
     clientName,
     marked: graph && ((style) => copingState(graph.source.schemaLinks, { schemaId, style }).marked),
   }) : undefined;
-  const [draft, setDraft] = useState<PlanDraft | null>(null);
-  const planFrom: PlanFn | undefined = plan && ((seed, from) => setDraft(planDraft(seed, from))), marks = useClientGuideMarks(client);
+  const { planFrom, setDraft, sheet: planSheet } = usePlanDraft(plan);
+  const marks = useClientGuideMarks(client);
   const marking = useGuideMarking(marks);
   const backRefs = { section: useRef<SheetBack | null>(null), technique: useRef<SheetBack | null>(null) };
   const leaveThen = (then: () => void) => {
@@ -101,8 +101,8 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
       api.trackEvent('concept_guide_assign');
       onAssign(guideAssignPreset(item));
     }),
-    onPlanSession: plan && ((t, from) => setDraft(planDraft(sessionSeed(t), from))),
-    onPlanBetween: plan && ((b, from) => setDraft(planDraft(betweenRubricSeed(b), from))),
+    onPlanSession: plan && ((t, from) => planFrom?.(sessionSeed(t), from)),
+    onPlanBetween: plan && ((b, from) => planFrom?.(betweenRubricSeed(b), from)),
     tasks,
     onOpenJournal: onOpenJournal && (() => {
       api.trackEvent('concept_guide_journal_open');
@@ -121,7 +121,7 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
         />
         {over?.(planFrom)}
       </GuideMarkContext.Provider>
-      {plan && draft && <PlanAddSheet draft={draft} clientId={plan.clientId} onAdded={plan.onAdded} onClose={() => setDraft(null)} />}
+      {planSheet}
       {marking.node}
       {cell && copingFor && (
         <CopingMarkSheet cell={cell} fixed={graph && clientName ? graphCopingTarget(graph, clientName, cell) : undefined} onClose={() => setCell(null)} />
