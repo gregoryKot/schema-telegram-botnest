@@ -85,5 +85,6 @@ export const TECHNIQUE_CATALOG: readonly CatalogTopic[] = [
   ...MORE_TECHNIQUES,
   w('grief_chairwork'),
   w('assertiveness_rehearsal'),
+  w('substance_relationship_chairwork'),
   ...VF_TECHNIQUES,
 ];

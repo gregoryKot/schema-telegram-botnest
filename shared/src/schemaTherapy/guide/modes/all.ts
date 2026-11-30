@@ -1,8 +1,8 @@
 import type { ModeGuideBuilder } from '../types';
 import { buildVulnerableChildGuides } from './child';
-import { buildAngryChildGuides } from './childAngry';
+import { buildAngryChildGuides, buildAvoidanceGuides } from './addictionKellogg';
 import { buildCriticGuides } from './critic';
-import { buildSurrenderGuides, buildAvoidanceGuides } from './arntzIntroMore';
+import { buildSurrenderGuides } from './arntzIntroMore';
 import { buildOvercontrolGuides } from './overcontrol';
 import { buildAttackGuides } from './attack';
 import { buildHealthyGuides } from './healthy';
