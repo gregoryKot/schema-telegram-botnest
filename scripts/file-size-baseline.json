@@ -2013,7 +2013,7 @@
   "src/auth/merge-user-fields.ts": 90,
   "src/auth/merge-user-lists.ts": 103,
   "src/auth/merge-user-rules.ts": 161,
-  "src/auth/merge.service.ts": 309,
+  "src/auth/merge.service.ts": 310,
   "src/auth/oauth-callback.service.ts": 124,
   "src/auth/oauth-error-code.ts": 12,
   "src/auth/oauth-host.ts": 90,
