@@ -48,7 +48,7 @@ describe('ClientPlanTab: по фазам', () => {
   it('«В фазу…» открывает меню фаз и «Без фазы» с отметкой текущей; выбор шлёт phaseId', async () => {
     h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: 2 }));
     await open();
-    fireEvent.click(screen.getByRole('button', { name: 'Перенести пункт в фазу' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
     expect(screen.getAllByRole('menuitemradio').map((n) => n.textContent)).toEqual(['✓Оценка', 'Работа', 'Без фазы']);
     expect(screen.getByRole('menuitemradio', { name: /Оценка/ }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Работа' }));
@@ -57,7 +57,7 @@ describe('ClientPlanTab: по фазам', () => {
 
   it('Esc закрывает меню без запроса', async () => {
     await open();
-    fireEvent.click(screen.getByRole('button', { name: 'Перенести пункт в фазу' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('menu')).toBeNull();
     expect(h.updatePlanItem).not.toHaveBeenCalled();

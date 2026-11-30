@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Шов вкладки «План работы»: ответ GET /api/therapy/plan/:id → пункты по рубрикам; пустой план — приглашение.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 import type { TherapyClientSummary } from '../../../api';
@@ -31,6 +31,8 @@ const item = (over: Partial<PlanItem>): PlanItem => ({
 const client = { telegramId: 7, name: 'Анна' } as unknown as TherapyClientSummary;
 const patchConcept = vi.fn();
 const detail = makeClientDetail({ localConcept: { goals: 'Меньше срывов' }, patchConcept });
+/** Колонка плана: боковая «Что делали на сессиях» повторяет тексты пунктов. */
+const main = () => within(document.querySelector('.pl-main') as HTMLElement);
 const renderTab = () => render(<MemoryRouter><ClientPlanTab selectedClient={client} detail={detail} /></MemoryRouter>);
 
 beforeEach(() => { vi.clearAllMocks(); });
@@ -46,7 +48,7 @@ describe('ClientPlanTab', () => {
     renderTab();
     await screen.findByText('Дневник режима');
     expect(h.getTherapyPlan).toHaveBeenCalledWith(7);
-    expect(screen.getAllByRole('heading', { level: 3 }).map((n) => n.textContent)).toEqual(['Между сессиями', 'Своё']);
+    expect(main().getAllByRole('heading', { level: 3 }).map((n) => n.textContent)).toEqual(['Между сессиями', 'Своё']);
     // «Дать заданием» — только у невыданного пункта «Между сессиями»; выданный помечен.
     expect(screen.getAllByText('Дать заданием')).toHaveLength(1);
     expect(screen.getByText('выдано заданием')).toBeTruthy();
@@ -120,7 +122,8 @@ describe('ClientPlanTab', () => {
     h.deletePlanItem.mockResolvedValue(undefined);
     renderTab();
     await screen.findByText('Свой пункт');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Удалить пункт' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Свой пункт»' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить пункт' }));
     expect(h.deletePlanItem).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
     await waitFor(() => expect(screen.queryByText('Свой пункт')).toBeNull());
@@ -169,7 +172,7 @@ describe('ClientPlanTab', () => {
     expect(screen.getByText('Без фазы')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Опустить ниже' })).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'По каналам' }));
-    expect(screen.getAllByRole('heading', { level: 3 }).map((n) => n.textContent)).toEqual(['Между сессиями', 'Своё']);
+    expect(main().getAllByRole('heading', { level: 3 }).map((n) => n.textContent)).toEqual(['Между сессиями', 'Своё']);
   });
 
   it('шов «итоги → план»: ответ plan-work даёт строку «работали …», тап открывает последнюю запись', async () => {
@@ -180,15 +183,20 @@ describe('ClientPlanTab', () => {
     const onOpenSession = vi.fn();
     render(<MemoryRouter><ClientPlanTab selectedClient={client} detail={detail} onOpenSession={onOpenSession} /></MemoryRouter>);
     const line = await screen.findByRole('button', { name: 'работали 2 раза, последний — 12 ноября' });
-    expect(screen.getAllByText(/работали/)).toHaveLength(1);
+    expect(main().getAllByText(/работали/)).toHaveLength(1);
     fireEvent.click(line);
     expect(onOpenSession).toHaveBeenCalledWith(31);
+    // Боковая колонка: только пункт с записями, тап — та же последняя запись.
+    const aside = within(screen.getByRole('complementary', { name: 'Что делали на сессиях' }));
+    expect(aside.queryByText('Без записей')).toBeNull();
+    fireEvent.click(aside.getByRole('button', { name: /Диалог на стульях/ }));
+    expect(onOpenSession).toHaveBeenLastCalledWith(31);
   });
 
   it('пути нет — по умолчанию «По каналам»', async () => {
     h.getTherapyPlan.mockResolvedValue([item({ id: 1, text: 'Свой пункт' })]);
     renderTab();
-    await screen.findByText('Свой пункт');
+    await waitFor(() => expect(main().getByText('Свой пункт')).toBeTruthy());
     expect(screen.getByRole('tab', { name: 'По каналам' }).getAttribute('aria-selected')).toBe('true');
   });
 });

@@ -54,7 +54,7 @@ export function SessionPlanBlock({ clientId, selected, onChange, reloadKey }: Pr
               <label className="ph-check">
                 <input type="checkbox" checked={selected.includes(item.id)} onChange={() => flip(item.id)} />
                 <span className="spb-text">
-                  {item.text}
+                  {item.text}{' '}
                   <span className="pp-tag" style={{ '--h': PLAN_STATUS_HUE[shown(item)] } as CSSProperties}>{PLAN_STATUS_LABEL[shown(item)]}</span>
                 </span>
               </label>
