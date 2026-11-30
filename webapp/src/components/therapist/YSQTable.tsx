@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { inkVars } from '../history/needInk';
 import { deltaClass, fmtDelta, type YsqRow } from './ysqRows';
 
