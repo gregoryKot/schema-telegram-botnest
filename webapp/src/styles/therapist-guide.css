@@ -157,6 +157,10 @@
 .gd-rows { border-top: 1px solid var(--paper-sunk); }
 .ds-link.gd-all { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px 0 0; }
 .gd-row.ds-list-row { padding: 10px 0; min-height: 56px; border-bottom-color: var(--paper-sunk); }
+.gd-row-extra { white-space: nowrap; }
+/* Подпись справа (счётчик плана) — своя колонка перед стрелкой: иначе четвёртый ребёнок сетки уходит на новую строку. */
+.gd-row.ds-list-row--nav:has(> .gd-row-extra) { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; align-items: center; }
+.gd-row.ds-list-row--nav:has(> .pp-row-art):has(> .gd-row-extra) { grid-template-columns: 44px minmax(0, 1fr) auto auto; column-gap: 14px; }
 .gd-rows > .gd-row:last-child { border-bottom: 1px solid var(--paper-sunk); }
 .gd-rows > .gd-row:hover { background: none; }
 .gd-rows > .gd-row:hover .ds-list-title { color: var(--accent); }

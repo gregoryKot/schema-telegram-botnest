@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import type { PlanDraft } from '../guide/guidePlan';
 import { PlanAddSheet } from './PlanAddSheet';
 
@@ -49,6 +49,16 @@ describe('PlanAddSheet — «В план» из справочника', () => {
     });
     expect(h.trackEvent).toHaveBeenCalledWith('therapy_plan_item_added', { rubric: 'cognitive', fromGuide: true, sourceKind: 'mode' });
     expect(onAdded).toHaveBeenCalled();
+  });
+
+  it('подтверждение называет клиента и ведёт в его «План работы»', async () => {
+    h.getTherapyClients.mockResolvedValue([{ telegramId: 11, name: 'Анна', clientAlias: null, urlCode: 'abcdefgh' }]);
+    const Where = () => <span data-testid="where">{useLocation().pathname}</span>;
+    render(<MemoryRouter><PlanAddSheet draft={draft} clientId={11} onClose={() => {}} /><Where /></MemoryRouter>);
+    add();
+    expect(await screen.findByText('Добавлено в план: Анна')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть план' }));
+    expect(screen.getByTestId('where').textContent).toBe('/cabinet/abcdefgh/plan');
   });
 
   it('снятая галочка убирает часть из текста; правка текста уходит как есть', async () => {
