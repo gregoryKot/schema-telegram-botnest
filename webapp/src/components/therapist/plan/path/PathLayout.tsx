@@ -38,7 +38,7 @@ function PathSkeleton() {
   return (
     <div className="ph-track" aria-hidden>
       {[62, 48, 55].map((w) => (
-        <div key={w} className="pp-leaf ph-card">
+        <div key={w} className="pp-block ph-card">
           <div className="ph-head">
             <Skeleton width={30} height={30} radius={15} />
             <div className="ph-title"><Skeleton width={`${w}%`} height={16} /><Skeleton width="40%" height={12} /></div>

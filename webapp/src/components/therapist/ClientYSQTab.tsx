@@ -45,7 +45,7 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
           </PaperEmpty>
           {!virtual && (
             <>
-              <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--sm u-self-start">
+              <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--sm ds-btn--secondary u-self-start">
                 {ysqRequested ? '✓ Запрос отправлен' : 'Запросить тест на схемы'}
               </button>
               {ysqError && <div className="tb-error">{ysqError}</div>}
@@ -82,7 +82,7 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
             {exportCopied ? '✓ Скопировано' : 'Экспорт'}
           </button>
           {!virtual && (
-            <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--sm">
+            <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--sm ds-btn--secondary">
               {ysqRequested ? '✓ Запрос отправлен' : 'Запросить повтор'}
             </button>
           )}
