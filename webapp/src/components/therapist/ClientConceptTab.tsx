@@ -2,6 +2,7 @@ import type { ClientDetail } from './clientSheetTypes';
 import { ClientConceptFields } from './ClientConceptFields';
 import { ClientConceptGraph } from './ClientConceptGraph';
 import { ConceptTabHead } from './concept/ConceptTabHead';
+import { ConceptUnreadableNote } from './concept/ConceptUnreadableNote';
 import { ConceptFoldouts } from './concept/ConceptFoldouts';
 import { ConceptModeIdsContext } from './concept/modeChain';
 import { ConceptPaperProvider } from './concept/ConceptPaperProvider';
@@ -34,6 +35,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
     <ConceptPaperProvider emptyScene={<SceneConceptStart />}>
     <DetailGuideScope detail={detail}>
     <div className={`page-inner-wide tcp-page${view === 'graph' ? ' tcp--graph' : ''}`}>
+      <ConceptUnreadableNote fields={detail.concept?.unreadable} />
       {view === 'graph' ? (
         <ClientConceptGraph detail={detail} onOpenCanvas={onOpenCanvas} onAssign={onAssign} onOpenJournal={onOpenJournal} head={head} digestRows={digestRows} />
       ) : (

@@ -203,6 +203,7 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
     hostname: string,
     path: string,
     page: string | null = source,
+    forwarded?: string,
   ) => {
     const sent: { body?: string } = {};
     const headers: Record<string, string> = {};
@@ -219,9 +220,16 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
       page,
       new Set(['kotlarewski.gr']),
       landingText,
-    )({ hostname, path } as never, res, () => {
-      nextCalled = true;
-    });
+    )(
+      {
+        headers: { host: hostname, 'x-forwarded-host': forwarded },
+        path,
+      } as never,
+      res,
+      () => {
+        nextCalled = true;
+      },
+    );
     const body = sent.body ?? '';
     return {
       canonical: /rel="canonical" href="([^"]+)"/.exec(body)?.[1],
@@ -231,6 +239,16 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
       body,
     };
   };
+
+  it('подложный X-Forwarded-Host визитки на хосте приложения → дальше', async () => {
+    const r = await run(
+      'schemehappens.ru',
+      '/reviews',
+      source,
+      'kotlarewski.gr',
+    );
+    expect(r.nextCalled).toBe(true);
+  });
 
   it('/reviews и /reviews/ — canonical на саму страницу', async () => {
     expect((await run('kotlarewski.gr', '/reviews')).canonical).toBe(

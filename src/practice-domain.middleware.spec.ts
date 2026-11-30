@@ -20,8 +20,14 @@ function run(
   path: string,
   originalUrl = path,
   method = 'GET',
+  extraHeaders: Record<string, string> = {},
 ) {
-  const req = { hostname, path, originalUrl, method } as never;
+  const req = {
+    headers: { host: hostname, ...extraHeaders },
+    path,
+    originalUrl,
+    method,
+  } as never;
   const sent: {
     redirect?: [number, string];
     type?: string;
@@ -47,6 +53,49 @@ function run(
 }
 
 describe('practiceDomainMiddleware', () => {
+  // Хост — только заголовок Host: клиентский X-Forwarded-Host решение не меняет.
+  it('Host приложения + X-Forwarded-Host визитки → приложение, насквозь', () => {
+    const { sent, nextCalled } = run(
+      'schemehappens.ru',
+      '/api/me',
+      '/api/me',
+      'GET',
+      { 'x-forwarded-host': 'kotlarewski.gr' },
+    );
+    expect(nextCalled).toBe(true);
+    expect(sent.redirect).toBeUndefined();
+  });
+
+  it('Host визитки + X-Forwarded-Host приложения → визитка (301 вне allow-list)', () => {
+    const { sent, nextCalled } = run(
+      'kotlarewski.gr',
+      '/today',
+      '/today',
+      'GET',
+      {
+        'x-forwarded-host': 'schemehappens.ru',
+      },
+    );
+    expect(nextCalled).toBe(false);
+    expect(sent.redirect).toEqual([301, 'https://schemehappens.ru/today']);
+  });
+
+  it.each(['/api/me/x.js', '/api/auth/google.json', '/api/needs.css'])(
+    'визитка: %s с точкой под /api не статика → 301 на канонический хост',
+    (path) => {
+      const { sent, nextCalled } = run('kotlarewski.gr', path);
+      expect(nextCalled).toBe(false);
+      expect(sent.redirect).toEqual([301, `https://schemehappens.ru${path}`]);
+    },
+  );
+
+  it('визитка: /api/<из списка> проходит, статика /assets/x.js — как раньше', () => {
+    expect(
+      run('kotlarewski.gr', `${PRACTICE_API_PREFIXES[0]}`).nextCalled,
+    ).toBe(true);
+    expect(run('kotlarewski.gr', '/assets/x.js').nextCalled).toBe(true);
+  });
+
   it('kotlarewski.ru → 301 на kotlarewski.gr с сохранением пути и query', () => {
     const { sent, nextCalled } = run(
       'kotlarewski.ru',
