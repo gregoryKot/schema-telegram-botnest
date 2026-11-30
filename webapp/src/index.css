@@ -74,6 +74,8 @@
 }
 /* Заливка и чернила всегда тёмных секций визитки (DARK_BG, INK_ON_DARK в landing-kit-hooks.ts) — при любой теме. */
 :root { --on-dark: #eceae5; --dark-bg: #1c1916; }
+/* Подпись группы в записи (components/booking/fieldLabelStyle.ts): по умолчанию капсом, визитка («.plaque») — обычным текстом. */
+:root { --label-size: 11px; --label-weight: 700; --label-spacing: .1em; --label-transform: uppercase; }
 
 :root, html[data-theme="light"], .light-lock {
   /* .light-lock — поддерево, которое держит светлую тему при любом

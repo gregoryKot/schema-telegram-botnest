@@ -7,9 +7,9 @@ import { trackGoal } from '../../lib/metrika';
 import { ContactChannelField } from '../../components/booking/ContactChannelField';
 import { RequestField } from '../../components/booking/RequestField';
 import { BookingCrisisNote } from '../../components/booking/BookingCrisisNote';
+import { fieldLabel as labelSt } from '../../components/booking/fieldLabelStyle';
 import type { ContactChannel } from '../../../../shared/src/booking/contactChannel';
 import { BOOKING_MESSAGE_MAX, BOOKING_NAME_MAX } from '../../../../shared/src/limits/textLimits';
-const labelSt: React.CSSProperties = { display: 'block', fontSize: 15, color: 'var(--text-sub)', marginBottom: 8 };
 // ─── Простая заявка «напишите мне» — основной путь записи на визитке ─────────
 export function BookingForm() {
   const [name, setName]       = useState('');

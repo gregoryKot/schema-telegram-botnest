@@ -21,6 +21,7 @@
   --font-sans: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --sans: var(--font-sans);
   --serif: 'Unbounded', system-ui, sans-serif; --font-serif: var(--serif);
+  --label-size: 15px; --label-weight: 400; --label-spacing: 0; --label-transform: none;
   --r-2: 0; --r-4: 0; --r-6: 0; --r-8: 0; --r-10: 0; --r-12: 0; --r-14: 0; --r-16: 0; --r-20: 0; --r-pill: 0;
   box-sizing: border-box; padding: 0 5%;
   background: var(--pq-paper); color: var(--pq-ink); font-family: var(--font-sans);
@@ -94,8 +95,6 @@ html[data-theme="dark"] .plaque {
 .pq-book h2 { flex: 0 0 300px; max-width: 100%; margin: 0; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
 .pq-book-body { flex: 1 1 480px; min-width: 0; }
 .pq-book-lead { margin: 0 0 24px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }
-/* Слоты (BookingPicker) рисуют подписи капсом инлайном — на визитке их нет. */
-.pq-book [style*="text-transform: uppercase"] { text-transform: none !important; letter-spacing: 0 !important; font-size: 15px !important; }
 .pq-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 28px; border-top: 3px solid var(--pq-ink); padding: 14px 0 40px; font-size: 15px; color: var(--pq-grey); }
 .pq-foot nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .pq-foot p { margin: 0; padding: 10px 0; }

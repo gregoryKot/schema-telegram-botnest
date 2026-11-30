@@ -75,7 +75,7 @@ export function LandingPage() {
           </div>
         </div>
         <figure className="pq-photo">
-          <img src={photo} alt="Григорий Котляревский" width={600} height={750} decoding="async" onError={hideOnError} />
+          <img src={photo} alt="Григорий Котляревский" onError={hideOnError} />
           <figcaption>Принимаю онлайн. Камера включена, чай – на ваше усмотрение.</figcaption>
         </figure>
       </main>
