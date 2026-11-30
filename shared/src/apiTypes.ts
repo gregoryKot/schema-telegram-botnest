@@ -208,7 +208,7 @@ export interface Insights {
   weeklyStats: Array<{
     needId: string;
     avg: number | null;
-    trend: '↑' | '↓' | '→';
+    trend: '↑' | '↓' | '→' | null; // null — мало оценок для тренда
   }>;
   bestDayOfWeek: string | null;
   worstDayOfWeek: string | null;

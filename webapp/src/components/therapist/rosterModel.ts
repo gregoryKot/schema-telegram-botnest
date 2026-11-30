@@ -5,17 +5,25 @@ import type { TherapyClientSummary } from '../../api';
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
 import {
   DAY_NAMES,
-  isActiveToday,
   isVirtualClient,
   nextSessionLabel,
 } from './clientSheetHelpers';
 import { clientActivityLabel } from '../../../../shared/src/therapy/clientActivity';
+import { fmtDateFull } from '../../../../shared/src/utils/format';
+import { pluralRu } from '../../../../shared/src/utils/pluralRu';
+import { hasSessionToday, needsAttention, sessionTime } from '../../sections/therapistTodayModel';
 import { matchesRosterSearch, plannedSession } from './rosterOrder';
 
 // Порядок списка и метка статуса — rosterOrder (общие с сайдбаром и палитрой).
 export { clientStatus, sortRoster } from './rosterOrder';
 
-export type RosterStatus = 'all' | 'active' | 'wait' | 'virtual';
+/** Фильтры «Все · Сегодня встреча · Требуют внимания · Офлайн» — те же признаки, что на «Сегодня» терапевта. */
+export type RosterStatus = 'all' | 'today' | 'attention' | 'virtual';
+
+/** Состояние листа клиента: от него оттенок бумаги и знак (ROSTER_LOOK). */
+export type RosterTone = 'active' | 'attention' | 'offline';
+export const rosterTone = (c: TherapyClientSummary): RosterTone =>
+  isVirtualClient(c) ? 'offline' : needsAttention(c) ? 'attention' : 'active';
 
 export function filterRoster(
   clients: TherapyClientSummary[],
@@ -24,9 +32,8 @@ export function filterRoster(
 ): TherapyClientSummary[] {
   return clients.filter((c) => {
     if (!matchesRosterSearch(c, query)) return false;
-    const activeToday = isActiveToday(c);
-    if (status === 'active') return activeToday;
-    if (status === 'wait') return !isVirtualClient(c) && !activeToday;
+    if (status === 'today') return hasSessionToday(c);
+    if (status === 'attention') return needsAttention(c);
     if (status === 'virtual') return isVirtualClient(c);
     return true;
   });
@@ -46,8 +53,28 @@ export function rosterActivity(c: TherapyClientSummary): string {
   return clientActivityLabel(c) ?? 'офлайн';
 }
 
-/** Ближайшая встреча в строке клиента; нет — «—». */
-export const rosterMeeting = (c: TherapyClientSummary, today: string): string => meetingLabel(c, today) ?? '—';
+/** Ближайшая встреча на листе клиента: «Встреча сегодня · 15:00», «Вт, 1 дек · 10:00», «по Чт» или «Встреча не назначена». */
+export function rosterMeeting(c: TherapyClientSummary, today: string): { text: string; today: boolean } {
+  if (hasSessionToday(c)) {
+    const time = sessionTime(c);
+    return { text: time ? `Встреча сегодня\u00a0· ${time}` : 'Встреча сегодня', today: true };
+  }
+  return { text: meetingLabel(c, today) ?? 'Встреча не назначена', today: false };
+}
+
+/** Активность и серия: «активность сегодня · 12 дней подряд»; серия короче двух дней не пишется. */
+export function rosterActivityLine(c: TherapyClientSummary): string {
+  const streak = c.streak >= 2 ? `\u00a0· ${c.streak}\u00a0${pluralRu(c.streak, 'день', 'дня', 'дней')} подряд` : '';
+  return `${rosterActivity(c)}${streak}`;
+}
+
+/** Сколько молчит клиент «Требуют внимания»: «не заходит с 20 ноября · 9 дней»; записей не было — «отметок пока нет». */
+export function rosterSilence(c: TherapyClientSummary): string {
+  if (!c.lastActiveDate) return 'отметок пока нет';
+  const since = `не заходит с ${fmtDateFull(c.lastActiveDate)}`;
+  const n = c.daysSinceActive;
+  return n != null ? `${since}\u00a0· ${n}\u00a0${pluralRu(n, 'день', 'дня', 'дней')}` : since;
+}
 
 /** Схемы строкой (К31): до двух — именем до «/», остальные — «ещё N»; неизвестные id пропускаем. */
 export function rosterSchemas(schemaIds: string[]): string {

@@ -5,7 +5,9 @@ import { PLAN_RUBRIC_LABEL, type GuideChannel, type PlanRubric } from '../../../
 import { planFieldRule } from '../../../../../shared/src/therapy/plan/planRegistry';
 import { guessPlanRubric } from '../../../../../shared/src/therapy/plan/planRubricGuess';
 import { articleAddress } from './marks/guideMarkModel';
-import { liftCites } from './guideTextModel';
+import { withoutCites } from './guidePlanText';
+
+export { pointLabel } from './guidePlanText';
 
 export interface PlanSeed {
   rubric: PlanRubric;
@@ -18,10 +20,10 @@ export interface PlanSeed {
 export type PlanDraft = PlanSeed & { sourceAddress: string };
 
 /** Заготовка по реестру «В план» (planRegistry.ts); «выбор» — рубрика по тексту, лист даёт её сменить; поле без «В план» — ошибка. */
-export function seedFor(kind: GuideArticleKind, field: string, parts: string[], opts: { label?: string; group?: PracticeGroupId } = {}): PlanSeed {
+export function seedFor(kind: GuideArticleKind, field: string, raw: string[], opts: { label?: string; group?: PracticeGroupId } = {}): PlanSeed {
   const rule = planFieldRule(kind, field, opts.group);
   if (!rule || 'skip' in rule) throw new Error(`«В план»: у поля ${kind}.${field} нет рубрики (${rule?.skip ?? 'нет в реестре'})`);
-  const pick = 'pick' in rule;
+  const pick = 'pick' in rule, parts = raw.map(withoutCites).filter(Boolean); // в план клиента метки книг не едут
   const rubric = 'rubric' in rule ? rule.rubric : guessPlanRubric(parts.join(' '));
   return { rubric, field, label: opts.label ?? (pick ? 'Что делать' : PLAN_RUBRIC_LABEL[rubric]), parts, ...(pick && { pickRubric: true }) };
 }
@@ -41,9 +43,6 @@ export const betweenSeed = (item: BetweenSessionsItem): PlanSeed =>
 
 /** Пункт «Что делать» листа схемы: рубрика — канал метода по смыслу пункта, текст по предложениям. */
 export const interventionSeed = (text: string): PlanSeed => seedFor('schema', 'interventions', splitSentences(text));
-
-/** Имя кнопки «В план» у пункта — его первая фраза без меток книг. */
-export const pointLabel = (text: string) => liftCites(splitSentences(text)[0] ?? text).text;
 
 /** Техника с её листа — пунктом «На сессии»: название; адрес — её «Как проводить». */
 export const techniqueDraft = (t: Pick<TechniqueGuide, 'id' | 'name'>): PlanDraft => ({

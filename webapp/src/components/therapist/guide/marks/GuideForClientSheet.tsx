@@ -16,7 +16,7 @@ export function GuideForClientSheet({ client, address, onClose }: { client: Guid
   const [attempt, setAttempt] = useState(0);
   return (
     <ConceptFullscreenSheet title="Справочник" closeLabel="Закрыть" onClose={onClose}>
-      <GuideClientScope client={client} modeIds={concept?.modeIds ?? NONE} schemaIds={concept?.schemaIds ?? NONE} concernIds={concept?.concernIds ?? NONE}>
+      <GuideClientScope client={client} modeIds={concept?.modeIds ?? NONE} schemaIds={concept?.schemaIds ?? NONE} concernIds={concept?.concernIds ?? NONE} onAdd={concept?.onAdd}>
         <GuideReference key={attempt} onRetry={() => setAttempt((a) => a + 1)} client={client} openAddress={address} />
       </GuideClientScope>
     </ConceptFullscreenSheet>
