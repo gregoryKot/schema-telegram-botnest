@@ -29,7 +29,7 @@ export function useReferenceSheets(texts: Guide | null, tr: Tr, client?: GuideMa
   const guide = useConceptGuide({
     track: opts.track ?? REFERENCE_TRACK, plan: { clientId: client?.id, onAdded: opts.onAdded }, pickClient: !client, client,
     onOpenConcern: (id) => list.open({ kind: 'concern', id, name: '' }),
-    over: note && <PracticeNoteSheet note={note} onClose={() => setNoteId(null)} />,
+    over: (onPlan) => note && <PracticeNoteSheet note={note} onPlan={onPlan} onClose={() => setNoteId(null)} />,
   });
   const openNote = (id: string) => {
     api.trackEvent('cabinet_guide_note_open');
@@ -44,7 +44,7 @@ export function useReferenceSheets(texts: Guide | null, tr: Tr, client?: GuideMa
   };
   const sheets = (
     <>
-      <GuideMarkContext.Provider value={guide.marking.ctx}>{list.under({ ...guide.actions, onOpenNote: openNote })}</GuideMarkContext.Provider>
+      <GuideMarkContext.Provider value={guide.marking.ctx}>{list.under({ ...guide.actions, onOpenNote: openNote, onPlan: guide.planFrom })}</GuideMarkContext.Provider>
       {guide.sheets}
     </>
   );

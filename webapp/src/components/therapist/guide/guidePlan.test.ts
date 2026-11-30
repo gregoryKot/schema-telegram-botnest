@@ -6,7 +6,13 @@ describe('guidePlan — заготовка пункта плана из стат
   it('направление «Как работать»: рубрика и поле — ключ направления, текст по предложениям', () => {
     const seed = channelSeed('cognitive', 'Оценить риск [Арнтц, 5.1.1]. Потом — за и против.');
     expect(seed).toMatchObject({ rubric: 'cognitive', field: 'cognitive', label: 'Когнитивные (через понимание)' });
-    expect(seed.parts).toEqual(['Оценить риск [Арнтц, 5.1.1].', 'Потом — за и против.']);
+    expect(seed.parts).toEqual(['Оценить риск.', 'Потом — за и против.']);
+  });
+
+  it('метки книг не попадают в части пункта: ни скобок, ни двойных пробелов, ни висящей точки', () => {
+    const seed = interventionSeed('Объяснить, как растут дети [Арнтц, табл. 6.1; Арнтц ПРЛ, гл. 9]. Ребёнок не виноват [Арнтц]  .');
+    expect(seed.parts).toEqual(['Объяснить, как растут дети.', 'Ребёнок не виноват.']);
+    for (const p of seed.parts) expect(p).not.toMatch(/\[|\]|\s{2}|\s\./);
   });
 
   it('«На сессии»: по части на технику', () => {
@@ -28,7 +34,7 @@ describe('guidePlan — заготовка пункта плана из стат
   it('пункт «Что делать» схемы: рубрика по смыслу пункта, её можно сменить; адрес — раздел «Что делать»', () => {
     const seed = interventionSeed('Рескриптинг сцен ухода [Янг, гл. 7]. Сначала безопасное место.');
     expect(seed).toMatchObject({ rubric: 'experiential', field: 'interventions', label: 'Что делать', pickRubric: true });
-    expect(seed.parts).toEqual(['Рескриптинг сцен ухода [Янг, гл. 7].', 'Сначала безопасное место.']);
+    expect(seed.parts).toEqual(['Рескриптинг сцен ухода.', 'Сначала безопасное место.']);
     expect(planDraft(seed, { kind: 'schema', id: 'abandonment' }).sourceAddress).toBe('schema:abandonment/interventions');
     expect(pointLabel('Рескриптинг сцен ухода [Янг, гл. 7]. Сначала безопасное место.')).toBe('Рескриптинг сцен ухода.');
   });
