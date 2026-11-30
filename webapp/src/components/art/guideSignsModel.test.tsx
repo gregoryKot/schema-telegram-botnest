@@ -29,6 +29,8 @@ const tr = (ty: string) => ty;
 
 /** Все разделы «Для терапевта» (#1013; по картам Кембриджа, Янга и Арнца — ПРЛ). */
 const NOTE_IDS = [
+  'therapist_coping_with_angry_modes',
+  'therapist_confronting_avoidance',
   'impasses',
   'chatting',
   'method_errors',
@@ -154,6 +156,9 @@ const NOTE_IDS = [
   'group_aggressor_limits',
   'group_witnessed_confrontation',
   'therapist_schemas_in_group',
+  'naming_modes_with_client',
+  'sanction_as_repair',
+  'lying_in_therapy',
 ];
 
 describe('знаки листов подсказок', () => {

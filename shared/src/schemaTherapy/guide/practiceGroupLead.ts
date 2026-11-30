@@ -7,7 +7,7 @@ import {
   buildPracticeSelfPracticeGroup,
   groupPlanVsModeFarrellShaw,
 } from './practiceSelfPracticeGroup';
-import { buildPracticeGroupEcReiss } from './practiceGroupEcReiss';
+import { buildPracticeGroupEcReiss } from './practiceReissChain';
 /** «Подробнее» о ведении группы по Фарреллу (гл. 4–4.5, 6.2): ведущий, ко-терапевт, конфликты, время. */
 const groupLeadMore: string[] = [
   'Ведущий — как дирижёр оркестра. Отвечает за безопасность и рамку, распределяет время, видит роль каждого и собирает группу в целое. Эскалацию он гасит быстро, а остальным без слов показывает «подождите», не прерывая общий ход. Особенно в начале даёт больше структуры и знает, когда звать помощь извне. Ориентир при этом — Хороший Родитель: тепло, имена, одобрение, валидация того, что человек чувствует [Фаррелл, гл. 4.1].',

@@ -4,7 +4,7 @@ import { confrontMore, confrontVoice } from './arntzBpdRelationMore';
 import * as camb from './empathicConfrontationCambridgeB';
 import * as cc from './empathicConfrontationCambridgeC';
 import { empathicConfrontationMore as arntzIntroMore } from './empathicConfrontationArntzIntro';
-import { empathicConfrontationMore as groupMore } from './empathicConfrontationGroupReiss';
+import { empathicConfrontationMore as groupMore } from './empathicConfrontationReissChain';
 
 /** Техника: empathic_confrontation. */
 export const buildEmpathicConfrontationTechniques: TechniqueGuideBuilder = (
