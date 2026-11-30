@@ -1,7 +1,7 @@
 import type { Tr } from '../types';
 import { confrontVoice } from './arntzBpdRelationMore';
 import * as camb from './empathicConfrontationCambridgeB';
-import { empathicConfrontationMore as beharyMore } from './empathicConfrontationGroupReiss';
+import { empathicConfrontationMore as beharyMore } from './empathicConfrontationReissChain';
 import * as cambC from './empathicConfrontationCambridgeC';
 
 /** Дополнения к empathic_confrontation по Райс и Фогель (гл. 1): шесть шагов, зачем приём, ловушки. Цепочка `more`: Бехари → Райс → empathicConfrontationReissDetached.ts. */
