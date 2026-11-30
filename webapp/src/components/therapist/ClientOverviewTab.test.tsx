@@ -36,7 +36,7 @@ describe('ClientOverviewTab', () => {
     // Цель — заметка между линиями, без листа бумаги.
     const goal = screen.getByText('Меньше самокритики');
     expect(goal.className).toBe('tk-text');
-    expect(goal.closest('.pp-block--note')).not.toBeNull();
+    expect(goal.closest('.pp-block.tk-goal')).not.toBeNull();
     expect(goal.closest('.pp-paper')).toBeNull();
     // Схемы: один домен — лист его бумаги со знаком, две строки; счётчик — в шапке секции.
     expect(screen.getByText('2 в работе').className).toBe('ds-sub');

@@ -1,17 +1,16 @@
 import type { TherapyClientSummary } from '../../api';
-import { clientHeaderMeta, clientNextSession } from './clientHeaderMeta';
+import { clientHeaderMeta } from './clientHeaderMeta';
 import { isVirtualClient } from './clientSheetHelpers';
-import { NextSessionLine } from './NextSessionLine';
 import { BrandMark } from '../art/BrandMark';
 
-/** Шапка клиента: «офлайн» — тихий текст со знаком продукта без плашки (r1), мета — строкой, встреча — как в списке. */
+/** Строка под именем: «офлайн» — тихий текст со знаком продукта без плашки (r1), дальше мета строкой. */
 export function ClientHeaderBadges({ client }: { client: TherapyClientSummary }) {
-  const [meta, next] = [clientHeaderMeta(client), clientNextSession(client)];
+  const meta = clientHeaderMeta(client);
+  if (!meta && !isVirtualClient(client)) return null;
   return (
     <div className="tk-badges">
       {isVirtualClient(client) && <span className="tk-offline"><BrandMark size={20} simple bare />офлайн</span>}
       {meta && <span className="tk-meta">{meta}</span>}
-      {next && <NextSessionLine label={next} />}
     </div>
   );
 }

@@ -1,7 +1,6 @@
 // @vitest-environment node
-// Карточка клиента (#906, волна 1; живая бумага — b30): закреплённой панели действий на
-// телефоне нет, кавычки-глифа и локальных копий примитивов нет, кегль имени — ds-h2
-// без своего размера, аватар — бумага тона клиента. CSS в jsdom не исполняется, поэтому
+// Карточка клиента (#906; макет 3, #1840 П3): закреплённой панели действий на телефоне нет, локальных копий
+// примитивов нет, кегль имени — ds-h2 без своего размера, строки «Обзора» прямо на бумаге. CSS в jsdom не исполняется, поэтому
 // сверяем строки therapist-card.css (приём safeTop.test.ts).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -61,18 +60,10 @@ describe('therapist-card.css: тихая карточка клиента (#906)'
     }
   });
 
-  it('аватар — общий .ds-avatar: у .tk-avatar только размер, без своей заливки и тени; на телефоне 44×44', () => {
-    expect(decls(css, '.tk-avatar')).not.toMatch(/background|box-shadow/);
-    expect(decls(phone, '.tk-avatar')).toContain('width: 44px');
-    expect(decls(phone, '.tk-avatar')).toContain('height: 44px');
-  });
-
-  it('Встреча в шапке — та же форма, что в списке: у .tc-meeting нет background, у .tk-head .tc-meeting только flex-basis; в therapist-card.css нет .mm2-item и .tk-menu', () => {
-    const list = readFileSync(join(__dirname, 'therapist-clients.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(decls(list, '.tc-meeting')).not.toContain('background');
-    expect(decls(css, '.tk-head .tc-meeting').replace(/\s/g, '')).toBe('flex-basis:100%;');
-    expect(css).not.toContain('.mm2-item');
-    expect(css).not.toContain('.tk-menu');
+  it('шапка на бумаге страницы (макет 3): без аватара, без тона-полосы и своей полосы вкладок; на телефоне кнопки — под именем', () => {
+    expect(css).not.toMatch(/\.tk-avatar|\.tc-meeting|\.tk-tabs\.is-fade|\.tk-count|\.mm2-item|\.tk-menu/);
+    expect(decls(css, '.tk-head')).toContain('background: var(--bg)');
+    expect(decls(phone, '.tk-head-row')).toContain('flex-direction: column');
   });
 
   // Ревью r1: на телефоне шаг 16 у обеих колонок разом — «Обзор» на 390 не длиннее «до».
@@ -137,16 +128,22 @@ describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
     expect(decls(css, '.tk-meet-none')).not.toMatch(/err|red|accent/);
   });
 
-  it('потребность — цвет данных из inkVars: полоска --need-ink, число --need-text; красного «≤4» нет', () => {
+  it('потребность на бумаге трекера: полоска — цвет данных --need-ink, число — --text (к бумаге --need-text ниже 4.5:1); красного «≤4» нет', () => {
     expect(decls(css, '.tk-need-bar > span')).toContain('var(--need-ink)');
-    expect(decls(css, '.tk-need b')).toContain('var(--need-text)');
+    expect(decls(css, '.tk-need b')).toContain('color: var(--text)');
+    expect(decls(css, '.tk-needs')).not.toContain('background');
     expect(css).not.toContain('is-low');
   });
 
-  it('полоса вкладок: маска-градиент у края с невидимыми вкладками, счётчик без плашки', () => {
-    expect(decls(css, '.tk-tabs.is-fade-end')).toContain('mask-image: linear-gradient');
-    expect(decls(css, '.tk-tabs.is-fade-start')).toContain('mask-image: linear-gradient');
-    expect(decls(css, '.ds-count.tk-count')).toContain('background: none');
+  it('строки групп и потребностей — прямо на бумаге через линию: белого списка .sg-rows у «Обзора» нет (макет 3)', () => {
+    expect(decls(css, '.sg-rows.tk-rows')).toContain('background: none');
+    expect(decls(css, '.tk-item')).toContain('border-top: 1px solid var(--tk-rule)');
+    expect(decls(css, '.tk-need')).toContain('border-top: 1px solid var(--tk-rule)');
+  });
+
+  it('между блоками «Обзора» одна линия: у блока нет нижней, у первого в колонке — верхней', () => {
+    expect(decls(css, '.pp-block.tk-leaf')).toContain('border-bottom: 0');
+    expect(decls(css, '.tk-col > .pp-block.tk-leaf:first-child')).toContain('border-top: 0');
   });
 });
 

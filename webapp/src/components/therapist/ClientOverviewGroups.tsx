@@ -19,13 +19,12 @@ interface Props {
   groups: PaperGroupData[];
 }
 
-// Секция «Обзора» с группами — домены схем, группы режимов (b30, принцип 10): та же группа на бумаге, что у
-// клиента в «Моих паттернах» и в «Справочнике» (SignGroup: лист домена или группы, знак 60 у подписи, белый
-// список строк). Подпись секции — ds-label без своего знака: знаки несут группы. Колонки — по ширине самой
-// колонки «Обзора» (контейнер .tk-groups-box, therapist-card.css), а не окна.
+// Секция «Обзора» с группами — домены схем, группы режимов: SignGroup на бумаге своего оттенка, знак — малый в
+// углу листа, строки через тонкую линию прямо на бумаге, без белого списка (макет 3, правило .tk-rows в
+// therapist-card.css). Колонки — по ширине колонки «Обзора» (контейнер .tk-groups-box), а не окна.
 export function PaperGroups({ label, sub, action, groups }: Props) {
   return (
-    <section className="tk-sec">
+    <section className="pp-block tk-leaf tk-sec">
       <div className="ds-head-row tk-card-head">
         <h2 className="ds-label tk-sec-label">{label}</h2>
         {sub && <span className="ds-sub">{sub}</span>}

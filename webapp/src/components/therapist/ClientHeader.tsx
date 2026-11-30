@@ -4,22 +4,20 @@ import { ClientHeaderBadges } from './ClientHeaderBadges';
 import { RenameDeleteMenu } from '../RenameDeleteMenu';
 import { ClientQuickActions } from './ClientQuickActions';
 import { ClientTabs } from './ClientTabs';
-import { clientAvatarInitials, clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
+import { clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
 import type { ClientDetail } from './clientSheetTypes';
 import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
 import { useIsMobile } from '../useIsMobile';
 import { CLIENT_NAME_MAX } from '../../../../shared/src/limits/textLimits';
 import { removeClientConfirmCopy } from '../../../../shared/src/therapy/removeClientConfirm';
 import { clientNameClass } from './clientNameFit';
+import { meetingEyebrow } from './clientHeaderMeta';
 import '../../styles/therapist-card.css';
-import { Avatar } from '../Avatar';
 
 interface Props { selectedClient: TherapyClientSummary; detail: ClientDetail; switchView: (v: 'list' | 'client') => void }
 
-// Шапка карточки клиента (#906; b30): аватар — кружок бумаги тона клиента с тенью-слоем, имя ds-h2 — до двух
-// строк, длинное на телефоне мельче и до четырёх (clientNameFit); строка-мета и «Встреча» + дата; редкие действия (переименовать,
-// удалить) — в меню «⋯». «+ Задание / + Заметка» здесь только на ноутбуке: на
-// телефоне они первой строкой «Обзора», закреплённой панели над навигацией нет.
+// Шапка карточки клиента (макет 3, #1840 П3): «← Все клиенты», eyebrow встречи, имя serif, мета строкой;
+// «+ Задание / + Заметка» и «⋯» справа от имени на ноутбуке; на телефоне «⋯» — в строке «← Все клиенты», кнопки — под именем.
 export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const {
     renamingAlias, setRenamingAlias, aliasInput, setAliasInput, aliasSaving, aliasError,
@@ -32,12 +30,17 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const displayName = clientDisplayName(selectedClient);
   const startRename = () => { setRenamingAlias(true); setAliasInput(selectedClient.clientAlias ?? selectedClient.name ?? ''); };
 
+  const menu = <RenameDeleteMenu label="Действия с карточкой" deleteLabel="Удалить клиента" onRename={startRename} onDelete={requestDeleteClient} deleteBusy={deleteLoading} />;
+
   return (
     <div className="tk-head">
-      <button className="ds-back" onClick={() => switchView('list')}>← Все клиенты</button>
+      <div className="tk-head-top">
+        <button className="ds-back" onClick={() => switchView('list')}>← Все клиенты</button>
+        {phone && menu}
+      </div>
       <div className="tk-head-row">
-        <Avatar initials={clientAvatarInitials(selectedClient)} className="tk-avatar" />
         <div className="tk-ident">
+          <div className="ds-eyebrow tk-eyebrow">{meetingEyebrow(selectedClient)}</div>
           {renamingAlias ? (
             <div className="tk-alias-form">
               <input ref={aliasInputRef} className="tk-alias-input" value={aliasInput} onChange={e => setAliasInput(e.target.value)}
@@ -52,10 +55,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
           )}
           <ClientHeaderBadges client={selectedClient} />
         </div>
-        <div className="tk-actions">
-          {!phone && <ClientQuickActions detail={detail} />}
-          <RenameDeleteMenu label="Действия с карточкой" deleteLabel="Удалить клиента" onRename={startRename} onDelete={requestDeleteClient} deleteBusy={deleteLoading} />
-        </div>
+        <div className="tk-actions"><ClientQuickActions detail={detail} />{!phone && menu}</div>
       </div>
       <ClientTabs detail={detail} />
       {deleteError && <div className="tk-error" role="alert">{deleteError}</div>}

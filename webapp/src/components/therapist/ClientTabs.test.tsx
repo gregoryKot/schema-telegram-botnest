@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-// T-11 (QA 2026-11): после перехода кнопкой с «Обзора» активная вкладка должна
-// оказаться в видимой части полосы. До правки полоса не прокручивалась.
 import { describe, it, expect } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ClientTabs } from './ClientTabs';
@@ -10,25 +8,16 @@ import { makeClientDetail } from './clientDetail.test-helpers';
 const detailWith = (clientTab: ClientTab) => makeClientDetail({ clientTab });
 
 describe('ClientTabs', () => {
-  it('скрытая активная вкладка встаёт по центру полосы прокруткой самой полосы; смена вкладки — снова', () => {
-    const { rerender } = render(<ClientTabs detail={detailWith('overview')} />);
-    const bar = screen.getByRole('tablist');
-    Object.defineProperty(bar, 'clientWidth', { configurable: true, value: 390 });
-    Object.defineProperty(bar, 'scrollWidth', { configurable: true, value: 900 });
-    const ysq = screen.getByRole('tab', { name: 'Схемы' });
-    Object.defineProperty(ysq, 'offsetLeft', { configurable: true, value: 600 });
-    Object.defineProperty(ysq, 'offsetWidth', { configurable: true, value: 80 });
-    rerender(<ClientTabs detail={detailWith('ysq')} />);
-    expect(bar.scrollLeft).toBe(445);
-    // За правым краем ещё «Записи клиента», за левым — первые вкладки: маска с обеих сторон.
-    expect(bar.className).toContain('is-fade-start');
-    expect(bar.className).toContain('is-fade-end');
+  it('общие LineTabs-лента: выбрана вкладка карточки', () => {
+    const { container } = render(<ClientTabs detail={detailWith('ysq')} />);
+    expect(container.querySelector('.lt.tk-tabs .lt-strip--scroll')).not.toBeNull();
+    expect(screen.getByRole('tab', { name: 'Схемы' }).getAttribute('aria-selected')).toBe('true');
   });
 
-  it('счётчик вкладки — тихий: класс tk-count, только при числе > 0', () => {
+  it('счётчик вкладки — тихий, только при числе > 0', () => {
     render(<ClientTabs detail={{ ...detailWith('overview'), clientTasks: [{}, {}] as ClientDetail['clientTasks'] }} />);
-    expect(screen.getByRole('tab', { name: /^Задания/ }).querySelector('.tk-count')!.textContent).toBe('2');
-    expect(screen.getByRole('tab', { name: 'Сессии' }).querySelector('.ds-count')).toBeNull();
+    expect(screen.getByRole('tab', { name: /^Задания/ }).querySelector('.lt-count')!.textContent).toBe('2');
+    expect(screen.getByRole('tab', { name: 'Сессии' }).querySelector('.lt-count')).toBeNull();
   });
 
   it('вкладка холстов — «Графические карты» между «Планом работы» и «Сессиями» (#963); план — сразу за «Концептуализацией»', () => {

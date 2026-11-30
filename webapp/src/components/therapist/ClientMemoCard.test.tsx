@@ -15,8 +15,10 @@ const setup = (memo: string | null, ok = true) => {
   const saveSessionInfo = vi.fn().mockResolvedValue(ok);
   render(<ClientMemoCard client={clientWith(memo)} detail={{ saveSessionInfo }} />);
   if (!memo) fireEvent.click(screen.getByRole('button', { name: '+ Добавить о клиенте' }));
-  return { saveSessionInfo, field: screen.getByRole('textbox') as HTMLTextAreaElement, save: screen.getByRole('button', { name: 'Сохранить заметку' }) };
+  return { saveSessionInfo, field: screen.getByRole('textbox') as HTMLTextAreaElement };
 };
+const save = () => screen.getByRole('button', { name: 'Сохранить' });
+const edit = (field: HTMLTextAreaElement, value: string) => { fireEvent.change(field, { target: { value } }); fireEvent.click(save()); };
 
 describe('ClientMemoCard', () => {
   it('пустая заметка свёрнута в строку «Добавить о клиенте»; тап раскрывает поле', () => {
@@ -26,35 +28,34 @@ describe('ClientMemoCard', () => {
     expect(screen.getByRole('textbox')).toBe(document.activeElement);
   });
 
-  it('показывает сохранённый текст; «Сохранить заметку» неактивна, пока текст не изменён', () => {
-    const { field, save } = setup('любит рисовать');
+  it('показывает сохранённый текст; тихая «Сохранить» появляется только при правке', () => {
+    const { field } = setup('любит рисовать');
     expect(field.value).toBe('любит рисовать');
-    expect(save).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: 'Сохранить' })).toBeNull();
     fireEvent.change(field, { target: { value: 'любит рисовать и бегать' } });
-    expect(save).toHaveProperty('disabled', false);
+    expect(save().className).toBe('ds-btn ds-btn--secondary');
+    fireEvent.change(field, { target: { value: 'любит рисовать' } });
+    expect(screen.queryByRole('button', { name: 'Сохранить' })).toBeNull();
   });
 
   it('сохранение зовёт API с обрезанным текстом, шлёт событие без текста и пишет «Сохранено»', async () => {
-    const { saveSessionInfo, field, save } = setup(null);
-    fireEvent.change(field, { target: { value: '  боится опоздать ' } });
-    fireEvent.click(save);
+    const { saveSessionInfo, field } = setup(null);
+    edit(field, '  боится опоздать ');
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Сохранено'));
     expect(saveSessionInfo).toHaveBeenCalledWith({ memo: 'боится опоздать' });
     expect(api.trackEvent).toHaveBeenCalledWith('cabinet_client_memo_saved', { length: 15, cleared: false });
   });
 
   it('пустой текст уходит как null', async () => {
-    const { saveSessionInfo, field, save } = setup('старое');
-    fireEvent.change(field, { target: { value: '   ' } });
-    fireEvent.click(save);
+    const { saveSessionInfo, field } = setup('старое');
+    edit(field, '   ');
     await waitFor(() => expect(saveSessionInfo).toHaveBeenCalledWith({ memo: null }));
     expect(api.trackEvent).toHaveBeenCalledWith('cabinet_client_memo_saved', { length: 0, cleared: true });
   });
 
   it('ошибка сохранения: текст остаётся, видна строка ошибки', async () => {
-    const { field, save } = setup(null, false);
-    fireEvent.change(field, { target: { value: 'важное' } });
-    fireEvent.click(save);
+    const { field } = setup(null, false);
+    edit(field, 'важное');
     await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Не удалось сохранить'));
     expect(field.value).toBe('важное');
     expect(screen.queryByRole('status')).toBeNull();

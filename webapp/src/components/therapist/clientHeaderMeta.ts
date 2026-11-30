@@ -21,3 +21,9 @@ export function clientNextSession(client: TherapyClientSummary): string | null {
   const at = upcomingSession(client.nextSession, client.meetingDays);
   return at ? nextSessionLabel(at) || null : null;
 }
+
+/** Eyebrow над именем (макет 3): «Встреча · Вс, 29 ноя · 15:00» или «Встреча не назначена». */
+export function meetingEyebrow(client: TherapyClientSummary): string {
+  const next = clientNextSession(client);
+  return next ? `Встреча · ${next}` : 'Встреча не назначена';
+}

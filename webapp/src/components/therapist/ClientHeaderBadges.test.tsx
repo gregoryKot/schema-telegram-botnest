@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-// Шапка клиента: «в приложении / активность / срок / серия» — одна строка текста,
-// «офлайн» — плашка, ближайшая встреча — строка «Встреча» + дата (#906), не
-// заливной бейдж.
+// Шапка клиента: «в приложении / активность / срок / серия» — одна строка текста, «офлайн» — тихий текст;
+// ближайшая встреча — eyebrow над именем (макет 3, #1840 П3).
 import { describe, it, expect, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { ClientHeaderBadges } from './ClientHeaderBadges';
+import { meetingEyebrow } from './clientHeaderMeta';
 import { todayCalendarDate } from '../../../../shared/src/utils/calendarDate';
 import type { TherapyClientSummary } from '../../api';
 
@@ -60,18 +60,16 @@ describe('ClientHeaderBadges', () => {
     expect(meta(container)).toBeNull();
   });
 
-  it('ближайшая встреча — ярлык «Встреча» и дата акцентом, заливного бейджа нет', () => {
-    const { container, getByText } = render(
-      <ClientHeaderBadges client={client({ nextSession: '2999-01-05T10:00', meetingDays: [] })} />,
-    );
-    expect(getByText('Встреча').className).toBe('ds-label');
-    expect(container.querySelector('.tc-meeting-val')!.textContent).toContain('10:00');
-    expect(container.querySelector('.ds-badge--accent')).toBeNull();
-    expect(container.textContent).not.toContain('Сессия ·');
+});
+
+describe('meetingEyebrow', () => {
+  it('ближайшая встреча — «Встреча · дата»; встречи нет — «Встреча не назначена»', () => {
+    expect(meetingEyebrow(client({ nextSession: '2999-01-05T10:00', meetingDays: [] }))).toMatch(/^Встреча · .+10:00$/);
+    expect(meetingEyebrow(client())).toBe('Встреча не назначена');
   });
 
-  it('встречи нет — строки «Встреча» нет', () => {
-    const { container } = render(<ClientHeaderBadges client={client()} />);
-    expect(container.querySelector('.tc-meeting')).toBeNull();
+  it('встреча в строке под именем больше не дублируется', () => {
+    const { container } = render(<ClientHeaderBadges client={client({ nextSession: '2999-01-05T10:00' })} />);
+    expect(container.textContent).not.toContain('Встреча');
   });
 });
