@@ -116,7 +116,8 @@ export type KelloggTechniqueId =
   | 'assertiveness_rehearsal'
   | 'protagonist_doubling'
   | 'supportive_committee_chairs'
-  | 'decision_force_field';
+  | 'decision_force_field'
+  | 'substance_relationship_chairwork';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
 import type { StevensReissTechniqueId } from './techniqueIdsReiss';
