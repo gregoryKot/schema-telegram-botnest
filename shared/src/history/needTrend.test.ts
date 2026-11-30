@@ -48,13 +48,29 @@ describe('needTrend', () => {
     expect(needTrend([0, 0, 5])!.recentAvg).toBe(5);
   });
 
-  it('один день — стабильно и без «+0,0»; в неделе нет оценок — null, а не нули', () => {
+  it('один день — тренда нет и без «+0,0»; в неделе нет оценок — null, а не нули', () => {
     expect(needTrend([6])).toMatchObject({
-      dir: 'flat',
+      dir: 'none',
       diffText: null,
       weekAvg: 6,
     });
     expect(needTrend([0, 0, 0], [5, 5])).toBeNull();
     expect(needTrend([])).toBeNull();
+  });
+
+  // Аудит 2026-11-29 И2: одна оценка в неделе — не «растёт» и не «стабильно».
+  it('по одной оценке в неделе — тренда нет, диффа нет', () => {
+    const t = needTrend([9, 0, 0, 0, 0, 0, 0], [3, 0, 0, 0, 0, 0, 0])!;
+    expect(t.dir).toBe('none');
+    expect(t.diffText).toBeNull();
+  });
+
+  it('прошлой недели нет, в этой <4 оценок — тренда нет; 4 — внутри недели', () => {
+    expect(needTrend([8, 2, 2])!.dir).toBe('none');
+    expect(needTrend([8, 8, 2, 2])!.dir).toBe('up');
+  });
+
+  it('пустая неделя — null', () => {
+    expect(needTrend([0, 0, 0])).toBeNull();
   });
 });
