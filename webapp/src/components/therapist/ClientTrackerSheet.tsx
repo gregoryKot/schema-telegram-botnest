@@ -1,7 +1,7 @@
 // Лист трекера в сайдбаре «Обзора» (b30): солома ENTITY_LOOK.tracker — «Индекс сегодня» (ClientIndexCard) и
 // «Потребности сегодня». Потребность — свой знак NeedArt и цвет данных (inkVars, решение 7 «Палитра данных»):
-// полоска — --need-ink, число — --need-text, как у клиента в трекере и «Истории»; красного «≤4» нет. Строки —
-// на белом списке внутри листа (как SignGroup): число --need-text читается к белому ≥4.5:1. Нет данных — листа нет.
+// полоска — --need-ink; красного «≤4» нет. Строки прямо на бумаге через линию (макет 3), число — --text: к бумаге
+// --need-text ниже 4.5:1 (needInk.test.ts). Нет данных — листа нет.
 import type { CSSProperties } from 'react';
 import { ClientIndexCard } from './ClientIndexCard';
 import type { NeedBar } from './clientOverviewModel';
