@@ -31,11 +31,19 @@ export async function streakProgress(
     return dates.length;
   }
   const since = { userId, createdAt: { gte: from, lt: to } };
-  if (task.type === 'schema_diary') {
-    return prisma.schemaDiaryEntry.count({ where: since });
-  }
-  if (task.type === 'mode_diary') {
-    return prisma.modeDiaryEntry.count({ where: since });
+  // Дни, не записи: три записи за один день — один день серии.
+  if (task.type === 'schema_diary' || task.type === 'mode_diary') {
+    const rows =
+      task.type === 'schema_diary'
+        ? await prisma.schemaDiaryEntry.findMany({
+            where: since,
+            select: { createdAt: true },
+          })
+        : await prisma.modeDiaryEntry.findMany({
+            where: since,
+            select: { createdAt: true },
+          });
+    return new Set(rows.map((e) => localDate(tz, e.createdAt))).size;
   }
   // diary_streak: день с любой записью (схемы, режима или благодарности)
   const [schema, mode, gratitude] = await Promise.all([

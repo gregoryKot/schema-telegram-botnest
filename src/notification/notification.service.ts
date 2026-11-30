@@ -7,6 +7,7 @@ import {
   cancelledNow,
 } from './notification-payload.crypto';
 import { PROACTIVE_TYPES, type NotificationType } from './notification.types';
+import { isTherapistTaskLive } from './therapist-task-live';
 import { claimForSend } from './notification-claim';
 import {
   replacePending,
@@ -205,6 +206,11 @@ export class NotificationService {
       where: { id, sentAt: null, cancelledAt: null },
       data: cancelledNow(),
     });
+  }
+
+  /** Задание/запрос терапевта ещё в силе: связь активна, задание открыто. */
+  isTherapistTaskLive(userId: bigint, payload: unknown): Promise<boolean> {
+    return isTherapistTaskLive(this.prisma, userId, payload);
   }
 
   /** Перенести неотправленное уведомление на другое время (тихие часы) */
