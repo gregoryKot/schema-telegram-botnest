@@ -172,3 +172,35 @@ for (const size of WIDE) {
     }
   });
 }
+
+// Лист записи «Справочника» на телефоне (#1859): шапка («Закрыть») остаётся на месте при прокрутке и при
+// смене вкладки, вкладки липнут под ней и не перекрывают первый блок панели.
+test('телефон: лист справочника — шапка на месте, вкладки не лежат на первом блоке', async ({
+  page,
+  api,
+}) => {
+  await asTherapist(page, api);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/cabinet/guide');
+  await page.getByRole('button', { name: 'Уязвимый Ребёнок' }).first().click();
+  const body = page.locator('.cfs-body');
+  await expect(body).toBeVisible();
+
+  const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+  // В покое первый блок панели ниже полосы вкладок с зазором.
+  const tabs0 = await box('.gd-tabs');
+  const first0 = await box('.gd-panel:not([hidden]) > *');
+  expect(first0.y).toBeGreaterThan(tabs0.y + tabs0.height);
+
+  await body.evaluate((el) => el.scrollTo(0, 600));
+  await page.getByRole('tab', { name: 'Теория' }).click();
+  await page.waitForTimeout(600); // плавная прокрутка к началу панели
+  const head = await box('.cfs-head');
+  const bodyBox = (await body.boundingBox())!;
+  const tabs = await box('.gd-tabs');
+  const first = await box('.gd-panel:not([hidden]) > *');
+  expect(head.y).toBeGreaterThanOrEqual(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(Math.abs(tabs.y - bodyBox.y)).toBeLessThanOrEqual(1); // прилипла к верху тела под шапкой
+  expect(first.y).toBeGreaterThanOrEqual(tabs.y + tabs.height); // первая строка не под полосой
+});
