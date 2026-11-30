@@ -120,3 +120,29 @@ describe('узкие экраны ≤340: свой коллаж первого �
     expect([320, 340, 341, 767, 1280].map((w) => pick(ysq, '.ss-q-text', 'font-size', at(w)))).toEqual(['20px', '20px', '22px', '22px', '26px']);
   });
 });
+
+// Визитка (plaque.css): телефон без медиа-запросов — раскладка держится на flex-wrap с базовой шириной.
+describe('визитка: на телефоне подпись над ответом, фото под кнопкой записи', () => {
+  const rules = parseRules(fs.readFileSync(path.join(SRC, 'styles', 'plaque.css'), 'utf8'));
+  const body = (sel: string) => rules.filter((r) => r.selectors.includes(sel)).map((r) => r.body).join(';');
+  const basis = (sel: string) => Number(/flex:\s*\d+\s+\d+\s+(\d+)px/.exec(body(sel))?.[1]);
+  const PHONE_CONTENT = 390 * 0.9; // 5% полей с каждой стороны
+
+  it('без @media: ничего не прячется и не перестраивается по ширине', () => {
+    expect(rules.filter((r) => r.media)).toEqual([]);
+    expect(rules.some((r) => /display:\s*none/.test(r.body))).toBe(false);
+  });
+
+  it('колонка с таблицей шире содержимого телефона, значит фото переносится под неё', () => {
+    expect(body('.pq-main')).toMatch(/flex-wrap:\s*wrap/);
+    expect(basis('.pq-col')).toBeGreaterThan(PHONE_CONTENT);
+    expect(basis('.pq-photo')).toBeLessThanOrEqual(PHONE_CONTENT);
+  });
+
+  it('подпись строки (170) и ответ (200) вместе не влезают в телефон, значит подпись встаёт над ответом', () => {
+    expect(body('.pq-sum-text')).toMatch(/flex-wrap:\s*wrap/);
+    const gap = 24;
+    const signAndPad = 16 + 18; // знак «+» и зазор до него
+    expect(basis('.pq-label') + basis('.pq-answer') + gap).toBeGreaterThan(PHONE_CONTENT - signAndPad);
+  });
+});

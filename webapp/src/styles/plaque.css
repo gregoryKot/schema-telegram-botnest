@@ -1,0 +1,101 @@
+/* Главная визитки, вид «Табличка на двери» (вариант А). Токены бренда — только в области .plaque:
+   статьи, отзывы, запись и юридические страницы остаются под .landing-personal-brand (index.css). */
+.plaque {
+  --pq-paper: #ffffff;
+  --pq-ink: #111111;
+  --pq-grey: #555555;
+  --pq-red: #e5432a;
+  --pq-on-red: #111111;
+  --pq-pink: #ffb8ab;
+  /* Общие токены внутри области: форма записи и слоты читают их, не зная про вид. */
+  --bg: var(--pq-paper); --bg-rail: var(--pq-paper); --surface: var(--pq-paper);
+  --surface-2: color-mix(in srgb, var(--pq-ink) 5%, transparent);
+  --surface-3: color-mix(in srgb, var(--pq-ink) 10%, transparent);
+  --text: var(--pq-ink); --text-sub: var(--pq-grey); --text-faint: var(--pq-grey); --text-ghost: var(--pq-grey);
+  --line: var(--pq-ink); --line-strong: var(--pq-ink); --paper-sunk: var(--pq-ink); /* токен разделителя строк (oneStyle.test) */
+  --accent: var(--pq-ink); --accent-hi: var(--pq-ink); --accent-hover: var(--pq-ink);
+  --on-accent: var(--pq-paper);
+  --accent-soft: color-mix(in srgb, var(--pq-ink) 8%, transparent);
+  --accent-line: var(--pq-ink);
+  --accent-red: #c1301a;
+  --font-sans: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sans: var(--font-sans);
+  --serif: 'Unbounded', system-ui, sans-serif; --font-serif: var(--serif);
+  --r-2: 0; --r-4: 0; --r-6: 0; --r-8: 0; --r-10: 0; --r-12: 0; --r-14: 0; --r-16: 0; --r-20: 0; --r-pill: 0;
+  box-sizing: border-box; padding: 0 5%;
+  background: var(--pq-paper); color: var(--pq-ink); font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+html[data-theme="dark"] .plaque {
+  --pq-paper: #111111; --pq-ink: #ffffff; --pq-grey: #b3b3b3;
+  --pq-pink: color-mix(in srgb, var(--pq-red) 55%, transparent);
+  --accent-red: #ff7a66;
+}
+.plaque a { color: inherit; }
+.plaque :focus-visible { outline: 2px solid var(--pq-ink); outline-offset: 2px; }
+.plaque .form-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+.pq-top {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 28px;
+  padding: 16px 0; border-bottom: 3px solid var(--pq-ink); font-size: 15px; font-weight: 500;
+}
+.pq-top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; }
+.pq-top a, .pq-foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.pq-name {
+  margin: 0; padding: 44px 0 36px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800;
+  font-size: clamp(34px, 9.2vw, 112px); line-height: 0.98; letter-spacing: -0.035em;
+}
+.pq-dot { color: var(--pq-red); }
+.pq-rule { border-top: 3px solid var(--pq-ink); }
+.pq-main { display: flex; flex-wrap: wrap; gap: 40px 64px; padding: 32px 0 64px; }
+.pq-col { flex: 999 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 30px; }
+.pq-lead { margin: 0; max-width: 620px; font-size: 26px; line-height: 1.35; font-weight: 500; }
+.pq-mark { box-shadow: inset 0 -10px 0 var(--pq-pink); }
+
+.pq-rows { display: flex; flex-direction: column; border-bottom: 1px solid var(--paper-sunk); }
+.pq-row { border-top: 1px solid var(--paper-sunk); scroll-margin-top: 12px; }
+.pq-sum {
+  display: flex; align-items: baseline; gap: 16px; width: 100%; padding: 15px 0; border: 0; background: none;
+  color: inherit; font: inherit; font-size: 18px; text-align: left; cursor: pointer;
+}
+.pq-sum-text { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 2px 24px; }
+.pq-label { flex: 0 0 170px; color: var(--pq-grey); }
+.pq-answer { flex: 1 1 200px; min-width: 0; font-weight: 500; }
+.pq-sign { font-family: 'Unbounded', system-ui, sans-serif; font-weight: 500; font-size: 18px; }
+.pq-panel { padding: 2px 0 22px; }
+.pq-p { margin: 0 0 12px; max-width: 620px; font-size: 17px; line-height: 1.5; }
+.pq-pair { display: flex; flex-wrap: wrap; gap: 2px 20px; padding: 8px 0; font-size: 17px; line-height: 1.45; }
+.pq-term { flex: 0 0 190px; font-weight: 700; }
+.pq-term--num { flex-basis: 44px; }
+.pq-term--wide { flex-basis: 220px; }
+.pq-term--year {
+  flex-basis: 110px; padding-top: 3px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 500;
+  font-size: 14px; color: var(--pq-grey);
+}
+.pq-desc { flex: 1 1 260px; min-width: 0; margin: 0; }
+.pq-desc ul { margin: 0; padding: 0; list-style: none; }
+.pq-note { color: var(--pq-grey); }
+.pq-note a { display: inline-flex; align-items: center; min-height: 44px; }
+.pq-group { margin: 14px 0 0; font-weight: 700; font-size: 15px; color: var(--pq-grey); }
+.pq-sos { margin-top: 10px; background: var(--pq-red); color: var(--pq-on-red); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 500; }
+.pq-sos a { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; color: inherit; }
+
+.pq-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; }
+.pq-btn {
+  display: inline-block; background: var(--pq-ink); color: var(--pq-paper) !important; text-decoration: none;
+  font-family: 'Unbounded', system-ui, sans-serif; font-weight: 500; font-size: 15px; padding: 20px 28px;
+}
+.pq-cta span { font-size: 15px; color: var(--pq-grey); }
+.pq-photo { flex: 1 1 320px; min-width: 0; max-width: 420px; display: flex; flex-direction: column; margin: 0; }
+.pq-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 18%; filter: grayscale(1) contrast(1.08); }
+.pq-photo figcaption { background: var(--pq-red); color: var(--pq-on-red); padding: 16px 20px; font-size: 16px; line-height: 1.4; font-weight: 500; }
+
+.pq-book { display: flex; flex-wrap: wrap; gap: 20px 64px; border-top: 3px solid var(--pq-ink); padding: 34px 0 76px; scroll-margin-top: 12px; }
+.pq-book h2 { flex: 0 0 300px; max-width: 100%; margin: 0; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
+.pq-book-body { flex: 1 1 480px; min-width: 0; }
+.pq-book-lead { margin: 0 0 24px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }
+/* Слоты (BookingPicker) рисуют подписи капсом инлайном — на визитке их нет. */
+.pq-book [style*="text-transform: uppercase"] { text-transform: none !important; letter-spacing: 0 !important; font-size: 15px !important; }
+.pq-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 28px; border-top: 3px solid var(--pq-ink); padding: 14px 0 40px; font-size: 15px; color: var(--pq-grey); }
+.pq-foot nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.pq-foot p { margin: 0; padding: 10px 0; }

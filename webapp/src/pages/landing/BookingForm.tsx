@@ -7,9 +7,9 @@ import { trackGoal } from '../../lib/metrika';
 import { ContactChannelField } from '../../components/booking/ContactChannelField';
 import { RequestField } from '../../components/booking/RequestField';
 import { BookingCrisisNote } from '../../components/booking/BookingCrisisNote';
-import { fieldLabel as labelSt } from '../../components/booking/fieldLabelStyle';
 import type { ContactChannel } from '../../../../shared/src/booking/contactChannel';
 import { BOOKING_MESSAGE_MAX, BOOKING_NAME_MAX } from '../../../../shared/src/limits/textLimits';
+const labelSt: React.CSSProperties = { display: 'block', fontSize: 15, color: 'var(--text-sub)', marginBottom: 8 };
 // ─── Простая заявка «напишите мне» — основной путь записи на визитке ─────────
 export function BookingForm() {
   const [name, setName]       = useState('');
@@ -32,7 +32,6 @@ export function BookingForm() {
 
   if (status === 'done') return (
     <div style={{ textAlign: 'center', padding: '56px 0' }}>
-      <div style={{ fontSize: 56, marginBottom: 20 }}>✉️</div>
       <h3 style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 400, color: 'var(--text)', margin: '0 0 12px' }}>Заявка отправлена</h3>
       <p style={{ color: 'var(--text-sub)', fontSize: 16, lineHeight: 1.7 }}>Свяжусь с вами в течение дня – обсудим время для знакомства. Если написали вечером, отвечу утром.</p>
       <BookingCrisisNote text={message} />
@@ -46,17 +45,17 @@ export function BookingForm() {
         <ContactChannelField id="booking-contact" channel={channel} onChannelChange={setChannel} value={contact} onChange={setContact} labelStyle={labelSt} />
       </div>
       <RequestField value={message} onChange={setMessage} labelStyle={labelSt} minHeight={96} max={BOOKING_MESSAGE_MAX} />
-      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
-        <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ marginTop: 3, flexShrink: 0, accentColor: 'var(--accent)', width: 16, height: 16 }} />
-        <span style={{ fontSize: 13, color: 'var(--text-faint)', lineHeight: 1.6 }}>
-          Я принимаю{' '}<a href="/privacy" target="_blank" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Политику конфиденциальности</a>{' '}и даю согласие на обработку данных
+      <label style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer', minHeight: 44 }}>
+        <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ flexShrink: 0, accentColor: 'var(--accent)', width: 22, height: 22 }} />
+        <span style={{ fontSize: 16, color: 'var(--text)', lineHeight: 1.45 }}>
+          Я принимаю{' '}<a href="/privacy" target="_blank" style={{ color: 'inherit', textDecoration: 'underline' }}>Политику конфиденциальности</a>{' '}и даю согласие на обработку данных
         </span>
       </label>
       {status === 'error' && <p style={{ color: 'var(--accent-red)', fontSize: 13, margin: 0 }}>Что-то не отправилось. Напишите мне напрямую в Telegram – отвечу лично: <a href={TG_URL} style={{ color: 'inherit' }}>@kotlarewski</a></p>}
       <Btn type="submit" size="lg" disabled={status === 'loading' || !name.trim() || !contact.trim() || !consent} style={{ alignSelf: 'flex-start' }}>
         {status === 'loading' ? 'Отправляю…' : 'Написать →'}
       </Btn>
-      <p style={{ fontSize: 13, color: 'var(--text-faint)', margin: 0 }}>Первая встреча 15 минут – бесплатно. Никаких обязательств.</p>
+      <p style={{ fontSize: 15, color: 'var(--text-faint)', margin: 0 }}>Первая встреча 15 минут – бесплатно. Никаких обязательств.</p>
     </form>
   );
 }

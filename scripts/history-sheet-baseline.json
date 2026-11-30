@@ -47,10 +47,6 @@
     "reason": "Экран вопроса теста YSQ (класс ss-test): один из экранов потока YSQTestSheet.tsx, где хук вызван один раз на весь тест; «Назад» приходит пропом goBack.",
     "since": "#746"
   },
-  "webapp/src/pages/LandingPage.tsx": {
-    "reason": "Фиксированный слой «зерно» поверх страницы с pointer-events: none: декор лендинга, не оверлей и не лист.",
-    "since": "docs/AUDIT_2026-10_FINDINGS.md"
-  },
   "webapp/src/sections/schemas/ModeExOverlay.tsx": {
     "reason": "Класс u-sheet здесь — обёртка вокруг ModeEx, который сам вызывает useHistorySheet (FlashcardEx.tsx:71); обёртка только позиционирует.",
     "since": "docs/AUDIT_2026-10_FINDINGS.md"

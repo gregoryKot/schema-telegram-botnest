@@ -84,36 +84,48 @@ test.describe('браузерный smoke: публичные страницы �
 
 // Регрессия 2026-09-16 (визитка kotlarewski.gr перед рекламной кампанией):
 // обёртка лендинга с overflowX: hidden внутри #root { display: flex; height:
-// 100vh } растягивалась на высоту экрана и становилась внутренним скроллером.
-// Страница «листалась», но window.scrollY оставался 0 — липкая панель с кнопкой
-// «Записаться», прогресс-бар и подсветка разделов не включались никогда.
-// jsdom раскладку не считает — это ловит только настоящий браузер.
-test.describe('визитка практики: прокручивается окно, а не внутренний блок', () => {
-  test('после прокрутки window.scrollY > 0 и липкая панель показана', async ({
-    page,
-  }) => {
+// 100vh } растягивалась на высоту экрана и становилась внутренним скроллером:
+// страница «листалась», но window.scrollY оставался 0. Вид «Табличка на двери»
+// (2026-12): восемь строк раскрываются с клавиатуры, на 390px нет горизонтальной
+// прокрутки, тап-цели не меньше 44. jsdom раскладку не считает — только браузер.
+test.describe('визитка практики: таблица строк', () => {
+  test('после прокрутки window.scrollY > 0', async ({ page }) => {
     await page.goto('/?site=personal', { waitUntil: 'networkidle' });
     const viewport = page.viewportSize()!;
     await page.mouse.move(viewport.width / 2, viewport.height / 2);
-    await page.mouse.wheel(0, viewport.height * 2);
+    await page.mouse.wheel(0, viewport.height);
     await expect
       .poll(() => page.evaluate(() => window.scrollY), { timeout: 3000 })
-      .toBeGreaterThan(viewport.height);
-    // Липкая панель: fixed-блок высотой 58px с кнопкой «Записаться» уезжает
-    // за верхний край (translateY(-100%)) пока не прокрутили 75% экрана.
-    const bar = page.locator(
-      'div[style*="position: fixed"][style*="height: 58px"]',
-    );
-    await expect(bar).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
-    await expect(bar.getByRole('button', { name: 'Записаться' })).toBeVisible();
-    // Горизонтального переполнения нет: обёртка не шире окна.
-    const overflow = await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    );
-    expect(overflow).toBe(0);
+      .toBeGreaterThan(0);
   });
+
+  test('строка раскрывается с клавиатуры и закрывается обратно', async ({ page }) => {
+    await page.goto('/?site=personal', { waitUntil: 'networkidle' });
+    const row = page.getByRole('button', { name: /^Подход/ });
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(row).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByText('Тёплый контакт')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(row).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  for (const width of [390, 1280]) {
+    test(`${width}px: нет горизонтальной прокрутки, строки и кнопки не ниже 44px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/?site=personal', { waitUntil: 'networkidle' });
+      const rows = page.locator('.pq-sum');
+      for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).click();
+      const m = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        small: [...document.querySelectorAll<HTMLElement>('.pq-sum, .pq-btn, .pq-top a, .pq-foot a')]
+          .filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.textContent),
+      }));
+      expect(m.overflow).toBe(0);
+      expect(m.small).toEqual([]);
+    });
+  }
 });
 
 // Регрессия 2026-11: при ширине 390px /privacy и /offer были шире экрана —

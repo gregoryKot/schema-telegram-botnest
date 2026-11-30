@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
-// LandingPage — публичный сайт-визитка (0% покрытия, 84 непокрытых строки).
-// Логика здесь минимальна (в основном JSX/стили — тест не обязателен по
-// CLAUDE.md), но одна вещь user-facing и завязана на реальные данные:
-// цена сессии в блоке «Формат и цены» приходит из api.getBookingOptions,
-// а не зашита в код (правило «Никаких хардкод-заглушек»). Плюс smoke-рендер
-// без падений (лениво используемые IntersectionObserver-хуки из landing-kit-hooks).
+// LandingPage — визитка «Табличка на двери»: восемь раскрывающихся строк, запись, футер.
+// Логика: раскрытие строк (кнопка + aria-expanded, хэш-ссылка раскрывает свою строку),
+// цена из api.getBookingOptions (не из кода), «Записаться» по хосту, цели Метрики, фото.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, act, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -72,7 +69,7 @@ function fireIntersection(inst: MockIntersectionObserver, isIntersecting: boolea
 beforeEach(() => {
   vi.clearAllMocks();
   mockTz.mockReturnValue('Europe/Moscow');
-  mockApi.getSiteContent.mockResolvedValue({ heroPhoto: null, marqueeTopicsA: [], marqueeTopicsB: [] });
+  mockApi.getSiteContent.mockResolvedValue({ heroPhoto: null });
   localStorage.clear();
   sessionStorage.clear();
   MockIntersectionObserver.instances = [];
@@ -136,7 +133,7 @@ describe('LandingPage — цена по стране посетителя', () =
     ['Asia/Jerusalem', '200 ₪'],
     ['Europe/Berlin', '65 €'],
     ['America/New_York', '70 $'],
-  ])('пояс %s: карточка «Сессия» показывает %s из prices ответа API', async (tz, text) => {
+  ])('пояс %s: строка «Сессия» показывает %s из prices ответа API', async (tz, text) => {
     mockTz.mockReturnValue(tz);
     mockApi.getBookingOptions.mockResolvedValue(OPTIONS_BY_CURRENCY);
     await act(async () => { renderPage(); });
@@ -160,7 +157,7 @@ describe('LandingPage — цена по стране посетителя', () =
     expect(screen.getByText(RUB(5500))).toBeTruthy();
   });
 
-  it('карточка знакомства — 0 в валюте посетителя', async () => {
+  it('«Знакомство» в строке «Сессия» — 0 в валюте посетителя', async () => {
     mockTz.mockReturnValue('America/New_York');
     mockApi.getBookingOptions.mockResolvedValue(OPTIONS_BY_CURRENCY);
     await act(async () => { renderPage(); });
@@ -186,75 +183,73 @@ describe('LandingPage — цена по стране посетителя', () =
   });
 });
 
-// Решение владельца 2026-10-01: год практики назван в «Обо мне». Пояснение
-// под ценой («ниже, чем у коллег…») 2026-10-02 владелец убрал — цена в
-// карточке «Сессия» стоит без подписи.
-describe('LandingPage — год практики (цена и «Обо мне»)', () => {
-  it('под ценой сессии нет подписи про коллег — решение владельца 2026-10-02', async () => {
+describe('LandingPage — таблица из восьми строк', () => {
+  const labels = ['С чем приходят', 'Подход', 'Обучение', 'Опора', 'Первая встреча', 'Сессия', 'Границы', 'Вопросы'];
+  const rowButtons = () => Array.from(document.querySelectorAll<HTMLButtonElement>('.pq-sum'));
+
+  it('восемь строк в порядке наброска, все закрыты', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    const price = screen.getByText(RUB(4000));
-    expect(price.nextElementSibling).toBeNull();
-    expect(screen.queryByText(/многолетним стажем/)).toBeNull();
+    expect(rowButtons().map((b) => b.querySelector('.pq-label')!.textContent)).toEqual(labels);
+    expect(rowButtons().every((b) => b.getAttribute('aria-expanded') === 'false')).toBe(true);
+    expect(document.querySelectorAll('.pq-panel:not([hidden])').length).toBe(0);
   });
 
-  it('«Обо мне»: частная практика с 2025 года, без «работаю самостоятельно»', async () => {
+  it('нажатие раскрывает панель, второе закрывает; aria-controls ведёт на панель', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    const about = document.getElementById('about')!;
-    expect(about.textContent).toContain('Веду частную практику с 2025 года и регулярно разбираю случаи с супервизором.');
-    expect(about.textContent).not.toContain('Работаю самостоятельно');
-    // Личная терапия — из прежнего абзаца, на месте.
-    expect(about.textContent).toContain('Шестой год прохожу личную терапию');
-  });
-});
-
-// Липкая панель и навигация первого экрана рисуют аватар одним компонентом
-// (AuthorAvatar): фото из админки доезжает в обе точки, без него — файл по умолчанию.
-describe('LandingPage — аватар в липкой панели', () => {
-  it('без фото из админки — /gregory.jpg', async () => {
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    await act(async () => { renderPage(); });
-    const img = document.querySelector('.sticky-bar img') as HTMLImageElement;
-    expect(img.getAttribute('src')).toBe('/gregory.jpg');
-    expect(img.parentElement!.style.width).toBe('30px');
-  });
-
-  it('фото из админки доезжает и в липкую панель, и в навигацию первого экрана', async () => {
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    mockApi.getSiteContent.mockResolvedValue({ heroPhoto: '/uploads/hero.jpg', marqueeTopicsA: [], marqueeTopicsB: [] });
-    await act(async () => { renderPage(); });
-    expect(document.querySelector('.sticky-bar img')!.getAttribute('src')).toBe('/uploads/hero.jpg');
-    expect(document.querySelector('a[href="#about"] img')!.getAttribute('src')).toBe('/uploads/hero.jpg');
-  });
-});
-
-describe('LandingPage — smoke', () => {
-  it('рендерит ключевые секции без падений', async () => {
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    await act(async () => { renderPage(); });
-    // «Обо мне» встречается несколько раз (навигация x2 + подзаголовок секции).
-    expect(screen.getAllByText('Обо мне').length).toBeGreaterThan(0);
-    expect(screen.getByText('Как устроена работа')).toBeTruthy();
-    expect(screen.getByText('Что нужно знать')).toBeTruthy();
-  });
-
-  it('переключатель темы меняет aria-label кнопки', async () => {
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    await act(async () => { renderPage(); });
-    const btn = screen.getAllByLabelText(/тема/)[0];
-    const before = btn.getAttribute('aria-label');
+    const btn = rowButtons()[2];
+    const panel = document.getElementById(btn.getAttribute('aria-controls')!)!;
     fireEvent.click(btn);
-    const after = screen.getAllByLabelText(/тема/)[0].getAttribute('aria-label');
-    expect(after).not.toBe(before);
+    expect(btn.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.hasAttribute('hidden')).toBe(false);
+    expect(btn.querySelector('.pq-sign')!.textContent).toBe('–');
+    fireEvent.click(btn);
+    expect(btn.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hasAttribute('hidden')).toBe(true);
   });
 
-  it('открытие мобильного меню показывает MobileMenu', async () => {
+  it('строки раскрываются независимо друг от друга', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    const menuBtns = screen.getAllByLabelText('Открыть меню');
-    fireEvent.click(menuBtns[0]);
-    expect(screen.getByLabelText('Закрыть меню')).toBeTruthy();
+    fireEvent.click(rowButtons()[0]);
+    fireEvent.click(rowButtons()[7]);
+    expect(rowButtons().map((b) => b.getAttribute('aria-expanded'))).toEqual(
+      ['true', 'false', 'false', 'false', 'false', 'false', 'false', 'true'],
+    );
+  });
+
+  it('внутри строк нет вложенных раскрывающихся элементов', async () => {
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(document.querySelectorAll('.pq-panel button, .pq-panel details').length).toBe(0);
+  });
+
+  it('действующие тексты на месте: полные ответы вопросов, образование, телефоны доверия', async () => {
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(screen.getByText('Что такое схема-терапия?')).toBeTruthy();
+    expect(document.getElementById('faq')!.textContent).toContain('Сильнее всего доказательства при расстройствах личности');
+    expect(document.getElementById('education')!.textContent).toContain('Московский институт психоанализа');
+    expect(document.getElementById('trust')!.textContent).toContain('Шестой год прохожу личную терапию');
+    const sos = Array.from(document.querySelectorAll('.pq-sos a')).map((a) => a.getAttribute('href'));
+    expect(sos).toEqual(['tel:88001004994', 'tel:88002000122']);
+  });
+});
+
+describe('LandingPage — фото и плашка', () => {
+  it('без фото из админки — /gregory.jpg, плашка под фото из наброска', async () => {
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(document.querySelector('.pq-photo img')!.getAttribute('src')).toBe('/gregory.jpg');
+    expect(screen.getByText('Принимаю онлайн. Камера включена, чай – на ваше усмотрение.')).toBeTruthy();
+  });
+
+  it('фото из админки подставляется вместо файла по умолчанию', async () => {
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    mockApi.getSiteContent.mockResolvedValue({ heroPhoto: '/uploads/hero.jpg' });
+    await act(async () => { renderPage(); });
+    expect(document.querySelector('.pq-photo img')!.getAttribute('src')).toBe('/uploads/hero.jpg');
   });
 });
 
@@ -262,316 +257,143 @@ describe('LandingPage — футер показывает реквизиты', (
   it('в футере есть ИНН и статус самозанятого из общего источника реквизитов', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    const footer = document.querySelector('footer');
-    expect(footer).toBeTruthy();
-    const text = footer?.textContent ?? '';
+    const text = document.querySelector('footer')?.textContent ?? '';
     expect(text).toMatch(new RegExp(`ИНН\\s+${OPERATOR_INN}`));
     expect(text).toMatch(new RegExp(OPERATOR_STATUS));
   });
 });
 
-// Регрессия-по-смыслу: запись физически принимается только на сайте практики
-// (kotlarewski) — на schemehappens и любом другом хосте кнопка обязана
-// увести туда, а не пытаться скроллить несуществующую форму записи.
+// Запись физически принимается только на сайте практики: на другом хосте кнопка уводит туда.
 describe('LandingPage — «Записаться» ведёт на правильный сайт по хосту', () => {
   const originalLocation = window.location;
-
+  const setHost = (hostname: string) => Object.defineProperty(window, 'location', {
+    value: { ...originalLocation, hostname, href: `https://${hostname}/` }, configurable: true, writable: true,
+  });
   afterEach(() => {
     Object.defineProperty(window, 'location', { value: originalLocation, configurable: true, writable: true });
   });
 
   it('на schemehappens.ru (не практика) уводит на сайт практики', async () => {
-    Object.defineProperty(window, 'location', {
-      value: { ...originalLocation, hostname: 'schemehappens.ru', href: 'https://schemehappens.ru/' },
-      configurable: true,
-      writable: true,
-    });
+    setHost('schemehappens.ru');
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    fireEvent.click(screen.getAllByText('Записаться на знакомство →')[0]);
+    fireEvent.click(screen.getByText('Записаться на знакомство'));
     expect(window.location.href).toBe('https://kotlarewski.gr/#booking');
   });
 
   it('на самом kotlarewski.ru скроллит к форме на странице, а не уводит', async () => {
-    Object.defineProperty(window, 'location', {
-      value: { ...originalLocation, hostname: 'kotlarewski.ru', href: 'https://kotlarewski.ru/' },
-      configurable: true,
-      writable: true,
-    });
+    setHost('kotlarewski.ru');
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
     const scrollSpy = vi.fn();
-    // jsdom не реализует layout — подменяем scrollIntoView на секции записи.
-    const bookingSection = document.getElementById('booking')!;
-    bookingSection.scrollIntoView = scrollSpy;
-    fireEvent.click(screen.getAllByText('Записаться на знакомство →')[0]);
+    document.getElementById('booking')!.scrollIntoView = scrollSpy;
+    fireEvent.click(screen.getByText('Записаться на знакомство'));
     expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
-    // Хост не подставной — адрес не поменялся.
     expect(window.location.href).toBe('https://kotlarewski.ru/');
   });
 });
 
-// Регрессия (задача 2026-09-16): визитка практики крутит рекламу уже сейчас,
-// а продукт «Всё по схеме» / schemehappens.ru ещё не готов — до перезапуска
-// ссылок на продукт на визитке быть не должно (история сохранена в git,
-// правило про удаление, а не комментирование).
+// Визитка работает до запуска продукта: ссылок на «Всё по схеме» и вход на ней быть не должно.
 describe('LandingPage — визитка без отсылок к приложению', () => {
-  it('не упоминает «Всё по схеме» и не показывает ссылку «Войти»', async () => {
+  it('не упоминает «Всё по схеме», нет «Войти», ссылок на schemehappens.ru и чужих t.me', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
     expect(screen.queryByText(/Всё по схеме/)).toBeNull();
     expect(screen.queryByText('Войти')).toBeNull();
-  });
-
-  it('нет ссылок на schemehappens.ru и нет бот-ссылок кроме t.me/kotlarewski', async () => {
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    await act(async () => { renderPage(); });
     expect(document.querySelectorAll('a[href*="schemehappens.ru"]').length).toBe(0);
     const tgLinks = Array.from(document.querySelectorAll('a[href*="t.me/"]'));
     expect(tgLinks.length).toBeGreaterThan(0);
-    for (const a of tgLinks) {
-      expect(a.getAttribute('href')).toBe('https://t.me/kotlarewski');
-    }
-  });
-
-  it('мобильное меню не показывает пункт «Всё по схеме»', async () => {
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    await act(async () => { renderPage(); });
-    fireEvent.click(screen.getAllByLabelText('Открыть меню')[0]);
-    expect(screen.queryByText('Всё по схеме')).toBeNull();
+    for (const a of tgLinks) expect(a.getAttribute('href')).toBe('https://t.me/kotlarewski');
   });
 });
 
-describe('LandingPage — хэш-переход при первой загрузке (/#prices)', () => {
+// Объявления Директа ведут на #anxiety, #prices и т.п.: строка с таким якорем раскрыта, и к нему прыгает useHashJump.
+describe('LandingPage — переход по хэшу при загрузке', () => {
   const originalLocation = window.location;
-
-  it('открытие ссылки с хэшем прокручивает к нужному блоку', async () => {
-    Object.defineProperty(window, 'location', {
-      value: { ...originalLocation, hash: '#prices', hostname: 'schemehappens.ru' },
-      configurable: true,
-      writable: true,
-    });
+  const withHash = (hash: string) => Object.defineProperty(window, 'location', {
+    value: { ...originalLocation, hash, hostname: 'schemehappens.ru' }, configurable: true, writable: true,
+  });
+  const restore = () => {
+    vi.useRealTimers();
+    Object.defineProperty(window, 'location', { value: originalLocation, configurable: true, writable: true });
+  };
+  async function renderWithHash(hash: string) {
+    withHash(hash);
     mockApi.getBookingOptions.mockResolvedValue([]);
     vi.useFakeTimers({ toFake: ['setTimeout'] });
-    try {
-      let utils!: ReturnType<typeof renderPage>;
-      act(() => { utils = renderPage(); });
-      const pricesSection = utils.container.querySelector('#prices') as HTMLElement;
-      const scrollSpy = vi.fn();
-      pricesSection.scrollIntoView = scrollSpy;
-      act(() => { vi.runAllTimers(); });
-      // instant, не auto/smooth: html{scroll-behavior:smooth} из LandingStyles
-      // превращал бы прыжок в анимацию на тысячи пикселей — см. useHashJump.
-      expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
-    } finally {
-      vi.useRealTimers();
-      Object.defineProperty(window, 'location', { value: originalLocation, configurable: true, writable: true });
-    }
-  });
-});
+    let utils!: ReturnType<typeof renderPage>;
+    act(() => { utils = renderPage(); });
+    const target = utils.container.querySelector(hash) as HTMLElement;
+    const spy = vi.fn();
+    target.scrollIntoView = spy;
+    return { spy, utils };
+  }
 
-// Регрессия (задача 2026-09-22): объявления Яндекс.Директа ведут прямо на
-// карточку темы («Отношения», «Тревога и контроль» и т.п.), а не на верх
-// блока — карточке нужен свой id и отступ прокрутки под липкую шапку.
-describe('LandingPage — якоря карточек «С чем я работаю» (для объявлений Директа)', () => {
   it.each([
-    ['Отношения', 'relationships'],
-    ['Самооценка', 'self-esteem'],
-    ['Тревога и контроль', 'anxiety'],
-    ['Повторяющиеся паттерны', 'patterns'],
-    ['Жизнь после переезда', 'emigration'],
-    ['СДВГ и РАС у взрослых', 'neurodivergence'],
-  ])('у карточки «%s» есть id=%s и отступ прокрутки под липкую шапку', async (title, id) => {
+    ['#relationships', 'work'], ['#self-esteem', 'work'], ['#anxiety', 'work'], ['#patterns', 'work'],
+    ['#emigration', 'work'], ['#neurodivergence', 'work'], ['#prices', 'prices'], ['#faq', 'faq'],
+  ])('ссылка %s раскрывает строку %s', async (hash, rowId) => {
+    try {
+      const { utils } = await renderWithHash(hash);
+      const row = utils.container.querySelector(`#${rowId} .pq-sum`)!;
+      expect(row.getAttribute('aria-expanded')).toBe('true');
+      expect(utils.container.querySelectorAll('.pq-sum[aria-expanded="true"]').length).toBe(1);
+    } finally { restore(); }
+  });
+
+  it('прыжок мгновенный и повторяется лестницей, живой скролл её отменяет', async () => {
+    try {
+      const { spy } = await renderWithHash('#anxiety');
+      act(() => { vi.advanceTimersByTime(700); });
+      expect(spy).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
+      const at700 = spy.mock.calls.length;
+      act(() => { vi.advanceTimersByTime(2000); });
+      expect(spy.mock.calls.length).toBeGreaterThan(at700);
+      const before = spy.mock.calls.length;
+      act(() => { window.dispatchEvent(new Event('wheel')); vi.runAllTimers(); });
+      expect(spy.mock.calls.length).toBe(before);
+    } finally { restore(); }
+  });
+
+  it('смена хэша на странице раскрывает строку', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    const heading = screen.getByText(title);
-    const card = heading.closest('div[id]') as HTMLElement;
-    expect(card).toBeTruthy();
-    expect(card.id).toBe(id);
-    // Без scrollMarginTop карточка при переходе по якорю прячется под sticky-bar (58px).
-    expect(card.style.scrollMarginTop).toBe('72px');
+    window.history.replaceState({}, '', '/#faq');
+    act(() => { window.dispatchEvent(new Event('hashchange')); });
+    expect(document.querySelector('#faq .pq-sum')!.getAttribute('aria-expanded')).toBe('true');
+    window.history.replaceState({}, '', '/');
   });
 });
 
-describe('LandingPage — хэш-переход при первой загрузке (/#anxiety)', () => {
-  const originalLocation = window.location;
-
-  it('открытие ссылки с хэшем на карточку прокручивает к ней', async () => {
-    Object.defineProperty(window, 'location', {
-      value: { ...originalLocation, hash: '#anxiety', hostname: 'schemehappens.ru' },
-      configurable: true,
-      writable: true,
-    });
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    vi.useFakeTimers({ toFake: ['setTimeout'] });
-    try {
-      let utils!: ReturnType<typeof renderPage>;
-      act(() => { utils = renderPage(); });
-      const anxietySection = utils.container.querySelector('#anxiety') as HTMLElement;
-      const scrollSpy = vi.fn();
-      anxietySection.scrollIntoView = scrollSpy;
-      act(() => { vi.runAllTimers(); });
-      // instant, не auto/smooth: та же причина, что у теста /#prices выше —
-      // smooth из LandingStyles съедал переход на восемь тысяч пикселей.
-      expect(scrollSpy).toHaveBeenCalledWith({ behavior: 'instant', block: 'start' });
-    } finally {
-      vi.useRealTimers();
-      Object.defineProperty(window, 'location', { value: originalLocation, configurable: true, writable: true });
-    }
-  });
-
-  it('после догрузки вёрстки прыжок повторяется (0/200/600мс)', async () => {
-    Object.defineProperty(window, 'location', {
-      value: { ...originalLocation, hash: '#anxiety', hostname: 'schemehappens.ru' },
-      configurable: true,
-      writable: true,
-    });
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    vi.useFakeTimers({ toFake: ['setTimeout'] });
-    try {
-      let utils!: ReturnType<typeof renderPage>;
-      act(() => { utils = renderPage(); });
-      const anxietySection = utils.container.querySelector('#anxiety') as HTMLElement;
-      const scrollSpy = vi.fn();
-      anxietySection.scrollIntoView = scrollSpy;
-      act(() => { vi.runAllTimers(); });
-      // Один прыжок в начале не защищает от того, что карточка уедет вниз,
-      // пока догружаются картинки — нужен повтор, а не однократный вызов.
-      expect(scrollSpy.mock.calls.length).toBeGreaterThan(1);
-    } finally {
-      vi.useRealTimers();
-      Object.defineProperty(window, 'location', { value: originalLocation, configurable: true, writable: true });
-    }
-  });
-
-  it('позднее уезжание вёрстки (после 600мс) всё равно ловится растянутой лестницей', async () => {
-    Object.defineProperty(window, 'location', {
-      value: { ...originalLocation, hash: '#anxiety', hostname: 'schemehappens.ru' },
-      configurable: true,
-      writable: true,
-    });
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    vi.useFakeTimers({ toFake: ['setTimeout'] });
-    try {
-      let utils!: ReturnType<typeof renderPage>;
-      act(() => { utils = renderPage(); });
-      const anxietySection = utils.container.querySelector('#anxiety') as HTMLElement;
-      const scrollSpy = vi.fn();
-      anxietySection.scrollIntoView = scrollSpy;
-      // Замер на проде 2026-09-22: карточка вставала на 44px вместо 72px —
-      // шрифты/картинки уводят вёрстку уже ПОСЛЕ 600мс, где кончалась старая
-      // лестница повторов. 700мс — только первые повторы (0/150/400).
-      act(() => { vi.advanceTimersByTime(700); });
-      const callsAt700ms = scrollSpy.mock.calls.length;
-      // Оставшиеся повторы растянутой лестницы (900/1600/2500) обязаны
-      // прыгнуть ЕЩЁ раз — именно они и ловят поздний сдвиг, который прежняя
-      // лестница на 600мс уже пропускала.
-      act(() => { vi.advanceTimersByTime(2000); });
-      expect(scrollSpy.mock.calls.length).toBeGreaterThan(callsAt700ms);
-    } finally {
-      vi.useRealTimers();
-      Object.defineProperty(window, 'location', { value: originalLocation, configurable: true, writable: true });
-    }
-  });
-
-  it('живой скролл пользователя (wheel) отменяет оставшиеся повторы', async () => {
-    Object.defineProperty(window, 'location', {
-      value: { ...originalLocation, hash: '#anxiety', hostname: 'schemehappens.ru' },
-      configurable: true,
-      writable: true,
-    });
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    vi.useFakeTimers({ toFake: ['setTimeout'] });
-    try {
-      let utils!: ReturnType<typeof renderPage>;
-      act(() => { utils = renderPage(); });
-      const anxietySection = utils.container.querySelector('#anxiety') as HTMLElement;
-      const scrollSpy = vi.fn();
-      anxietySection.scrollIntoView = scrollSpy;
-      const callsAfterFirstJump = scrollSpy.mock.calls.length;
-      act(() => { window.dispatchEvent(new Event('wheel')); });
-      act(() => { vi.runAllTimers(); });
-      // Пользователь уже сам скроллит — оставшиеся 200/600мс не должны
-      // дёргать экран у него под рукой.
-      expect(scrollSpy.mock.calls.length).toBe(callsAfterFirstJump);
-    } finally {
-      vi.useRealTimers();
-      Object.defineProperty(window, 'location', { value: originalLocation, configurable: true, writable: true });
-    }
-  });
-});
-
-// Продуктовые цели лендинга (Яндекс.Метрика, владелец решил не ждать
-// согласия на баннере — см. lib/metrika). Гоняем на реальной очереди
-// window.ym.a, а не на моке '../lib/metrika': для booking_start важно
-// проверить именно дедуп «одна цель за сессию», который живёт в
-// trackGoalOnce — мок его не воспроизведёт.
+// Метрика: реальная очередь window.ym.a — дедуп booking_start живёт в trackGoalOnce, мок его не воспроизведёт.
 describe('LandingPage — цели Метрики', () => {
-  function ymQueue(): unknown[][] {
-    return (window as unknown as { ym?: { a?: unknown[][] } }).ym?.a ?? [];
-  }
-  function goalHits(name: string) {
-    return ymQueue().filter((c) => c[1] === 'reachGoal' && c[2] === name);
-  }
+  const goalHits = (name: string) =>
+    ((window as unknown as { ym?: { a?: unknown[][] } }).ym?.a ?? []).filter((c) => c[1] === 'reachGoal' && c[2] === name);
 
-  it('клик по ссылке t.me/kotlarewski шлёт цель tg_click (делегированный слушатель)', async () => {
+  it('клик по ссылке t.me/kotlarewski шлёт цель tg_click', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
     const link = document.querySelector('a[href="https://t.me/kotlarewski"]') as HTMLAnchorElement;
-    expect(link).toBeTruthy();
-    // jsdom пытается «перейти» по реальной ссылке — гасим переход, тестируем
-    // только факт клика (как раньше в тесте баннера кабинета).
     link.addEventListener('click', (e) => e.preventDefault());
     fireEvent.click(link);
     expect(goalHits('tg_click').length).toBe(1);
   });
 
-  it('клик по кнопке записи шлёт booking_start, повторный клик по другой кнопке — уже нет (одна цель за сессию)', async () => {
+  it('две кнопки записи шлют booking_start один раз за сессию', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    fireEvent.click(screen.getAllByText('Записаться бесплатно →')[0]);
-    fireEvent.click(screen.getAllByText('Записаться на знакомство →')[0]);
+    fireEvent.click(screen.getByText('Записаться на знакомство'));
+    fireEvent.click(screen.getByText('Записаться'));
     expect(goalHits('booking_start').length).toBe(1);
   });
 
-  it('пересечение блока #prices на 50% шлёт цель prices_view один раз', async () => {
+  it('пересечение строки #prices на 50% шлёт цель prices_view один раз', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    const pricesEl = document.getElementById('prices')!;
-    const inst = MockIntersectionObserver.instances.find((i) => i.elements.includes(pricesEl));
+    const el = document.getElementById('prices')!;
+    const inst = MockIntersectionObserver.instances.find((i) => i.elements.includes(el));
     expect(inst).toBeTruthy();
-    act(() => {
-      fireIntersection(inst!, true);
-      fireIntersection(inst!, true);
-    });
+    act(() => { fireIntersection(inst!, true); fireIntersection(inst!, true); });
     expect(goalHits('prices_view').length).toBe(1);
-  });
-});
-
-// Регрессия: эффект зеркалирования активной секции в адресную строку раньше
-// писал только pathname + hash и СРЕЗАЛ query — ссылка из Яндекс.Директа
-// (?utm_source=yandex&yclid=123) теряла параметры через миг после загрузки,
-// ещё до того, как tag.js успевал их прочитать.
-describe('LandingPage — UTM/yclid не теряются при скролле (регрессия)', () => {
-  afterEach(() => {
-    window.history.replaceState({}, '', '/');
-  });
-
-  it('utm_source и yclid остаются в адресной строке после скролла', async () => {
-    window.history.replaceState({}, '', '/?utm_source=yandex&yclid=123#booking');
-    mockApi.getBookingOptions.mockResolvedValue([]);
-    await act(async () => { renderPage(); });
-    // Первый scroll — служебный прогон скроллспая (firstRun), второй уже
-    // пишет activeSection и триггерит replaceState.
-    await act(async () => {
-      fireEvent.scroll(window);
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    await act(async () => {
-      fireEvent.scroll(window);
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    expect(window.location.search).toContain('utm_source=yandex');
-    expect(window.location.search).toContain('yclid=123');
   });
 });
