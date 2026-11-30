@@ -8,7 +8,9 @@ import {
 } from 'class-validator';
 import { IsKbId } from '../../therapy/dto/kb-id.validator';
 import { DAY_NOTE_MERGED_MAX } from '../../bot/day-note-limit';
-import { MODE_NOTE_FIELDS } from '../../bot/notes.service';
+import { MODE_NOTE_FIELDS, SCHEMA_NOTE_SCHEMA } from '../../bot/notes.service';
+
+const SCHEMA_NOTE_FIELDS = SCHEMA_NOTE_SCHEMA.strings ?? [];
 import { NOTE_CARD_FIELD_MAX } from '../../utils/text-limits';
 
 /**
@@ -69,6 +71,13 @@ export class NoteFieldsDto {
 }
 
 export class SchemaNoteDto extends NoteFieldsDto {
+  /** Поля, которые нужно очистить явно: пустая строка в теле — «не передано». */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(SCHEMA_NOTE_FIELDS.length)
+  @IsIn(SCHEMA_NOTE_FIELDS, { each: true })
+  clearFields?: string[];
+
   @IsString()
   @MaxLength(64)
   @IsKbId('schema')
@@ -118,4 +127,11 @@ export class ModeNoteDto extends NoteFieldsDto {
   @ArrayMaxSize(MODE_NOTE_FIELDS.length)
   @IsIn(MODE_NOTE_FIELDS, { each: true })
   fillIfEmpty?: string[];
+
+  /** Поля, которые нужно очистить явно: пустая строка в теле — «не передано». */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MODE_NOTE_FIELDS.length)
+  @IsIn(MODE_NOTE_FIELDS, { each: true })
+  clearFields?: string[];
 }

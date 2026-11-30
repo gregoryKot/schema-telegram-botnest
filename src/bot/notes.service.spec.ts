@@ -1,4 +1,5 @@
 import { NotesService } from './notes.service';
+import { NotesRemovalService } from './notes-removal.service';
 import { decryptRecord } from '../utils/crypto';
 
 // Регрессия на инцидент «карточка сохранилась, но её не найти»:
@@ -39,8 +40,26 @@ function makeDb(user: { mySchemaIds: string[]; myModeIds: string[] }) {
       );
     });
 
+  const del = (store: any[], keyField: string) =>
+    jest.fn(async ({ where }: any) => {
+      const i = store.findIndex(
+        (r) => r.userId === where.userId && r[keyField] === where[keyField],
+      );
+      if (i >= 0) store.splice(i, 1);
+      return { count: i >= 0 ? 1 : 0 };
+    });
+  const upd = (store: any[], keyField: string) =>
+    jest.fn(async ({ where, data }: any) => {
+      const key = where[Object.keys(where)[0]];
+      const row = store.find(
+        (r) => r.userId === key.userId && r[keyField] === key[keyField],
+      );
+      return Object.assign(row, data);
+    });
   const db: any = {
     userSchemaNote: {
+      deleteMany: del(schemaNotes, 'schemaId'),
+      update: upd(schemaNotes, 'schemaId'),
       upsert: upsert(schemaNotes, 'schemaId'),
       findUnique: findOne(schemaNotes, 'schemaId'),
       findMany: jest.fn(async ({ where }: any) =>
@@ -48,6 +67,8 @@ function makeDb(user: { mySchemaIds: string[]; myModeIds: string[] }) {
       ),
     },
     userModeNote: {
+      deleteMany: del(modeNotes, 'modeId'),
+      update: upd(modeNotes, 'modeId'),
       upsert: upsert(modeNotes, 'modeId'),
       findUnique: findOne(modeNotes, 'modeId'),
       findMany: jest.fn(async ({ where }: any) =>
@@ -389,5 +410,102 @@ describe('NotesService — разбор дополняет карточку ре
 
     const note = await svc.getModeNote(1n, 'vulnerable_child');
     expect(note!.triggers).toBe('новое');
+  });
+});
+
+describe('очистка и удаление карточки: добавил → убрал → нигде нет', () => {
+  const myLists = (db: any) =>
+    decryptRecord(db._user, { jsonArrays: ['mySchemaIds', 'myModeIds'] });
+
+  it('clearFields очищает поле, не тронутые остаются; пустая строка без clearFields — не очистка', async () => {
+    const db = makeDb({ mySchemaIds: [], myModeIds: [] });
+    const svc = new NotesService(db);
+    await svc.upsertSchemaNote(1n, 'defectiveness', {
+      thoughts: 'я плохой',
+      triggers: 'критика',
+    });
+
+    await svc.upsertSchemaNote(1n, 'defectiveness', { thoughts: '' });
+    expect((await svc.getSchemaNote(1n, 'defectiveness'))!.thoughts).toBe(
+      'я плохой',
+    );
+
+    await svc.upsertSchemaNote(1n, 'defectiveness', {}, ['thoughts']);
+    const note = (await svc.getSchemaNote(1n, 'defectiveness'))!;
+    expect(note.thoughts).toBe('');
+    expect(note.triggers).toBe('критика');
+  });
+
+  it('clearFields карточки режима очищает только названное поле', async () => {
+    const db = makeDb({ mySchemaIds: [], myModeIds: [] });
+    const svc = new NotesService(db);
+    await svc.upsertModeNote(1n, 'vulnerable_child', {
+      feelings: 'страшно',
+      alias: 'Малыш',
+    });
+    await svc.upsertModeNote(1n, 'vulnerable_child', {}, [], ['alias']);
+    const note = (await svc.getModeNote(1n, 'vulnerable_child'))!;
+    expect(note.alias).toBe('');
+    expect(note.feelings).toBe('страшно');
+  });
+
+  it('удаление карточки убирает строку и id из списка профиля', async () => {
+    const db = makeDb({ mySchemaIds: [], myModeIds: [] });
+    const svc = new NotesService(db);
+    const removal = new NotesRemovalService(db);
+    await svc.upsertSchemaNote(1n, 'defectiveness', { thoughts: 'x' });
+    await svc.upsertModeNote(1n, 'vulnerable_child', { feelings: 'y' });
+
+    await removal.deleteSchemaNote(1n, 'defectiveness');
+    await removal.deleteModeNote(1n, 'vulnerable_child');
+
+    expect(await svc.getSchemaNotes(1n)).toEqual([]);
+    expect(await svc.getModeNotes(1n)).toEqual([]);
+    expect(myLists(db).mySchemaIds).toEqual([]);
+    expect(myLists(db).myModeIds).toEqual([]);
+  });
+
+  it('удалена запись «Что случилось»: её вклад уходит, переписанное поле остаётся', async () => {
+    const db = makeDb({ mySchemaIds: [], myModeIds: [] });
+    const svc = new NotesService(db);
+    const removal = new NotesRemovalService(db);
+    await svc.upsertModeNote(1n, 'vulnerable_child', {
+      triggers: 'Начальник накричал',
+      feelings: 'сжало грудь',
+      behavior: 'замолчал',
+      origins: 'как в детстве',
+    });
+    const entry = {
+      situation: 'Начальник накричал',
+      bodyFeelings: 'сжало грудь',
+      actions: 'ушёл в себя',
+    };
+
+    await removal.withdrawCaseContribution(1n, 'vulnerable_child', entry);
+
+    const note = (await svc.getModeNote(1n, 'vulnerable_child'))!;
+    expect(note.triggers).toBe('');
+    expect(note.feelings).toBe('');
+    expect(note.behavior).toBe('замолчал'); // человек переписал сам
+    expect(note.origins).toBe('как в детстве');
+  });
+
+  it('вклад был единственным текстом: карточка и id в списке уходят целиком', async () => {
+    const db = makeDb({ mySchemaIds: [], myModeIds: [] });
+    const svc = new NotesService(db);
+    const removal = new NotesRemovalService(db);
+    await svc.upsertModeNote(1n, 'angry_child', {
+      triggers: 'Сцена',
+      feelings: 'тело',
+    });
+
+    await removal.withdrawCaseContribution(1n, 'angry_child', {
+      situation: 'Сцена',
+      bodyFeelings: 'тело',
+      actions: null,
+    });
+
+    expect(await svc.getModeNotes(1n)).toEqual([]);
+    expect(myLists(db).myModeIds).not.toContain('angry_child');
   });
 });

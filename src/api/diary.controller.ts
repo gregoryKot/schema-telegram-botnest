@@ -15,6 +15,7 @@ import { Request } from 'express';
 import { uid, parseId } from './request-utils';
 import { TelegramAuthGuard } from './telegram-auth.guard';
 import { DiaryService } from '../bot/diary.service';
+import { NotesRemovalService } from '../bot/notes-removal.service';
 import { TherapyTasksService } from '../therapy/therapy-tasks.service';
 import { SchemaDiaryDto, ModeDiaryDto } from './dto/diary-entries.dto';
 import { GratitudeDiaryDto } from './dto/gratitude-diary.dto';
@@ -37,6 +38,7 @@ export class DiaryController {
   constructor(
     private readonly diaryService: DiaryService,
     private readonly tasksService: TherapyTasksService,
+    private readonly notesRemoval: NotesRemovalService,
   ) {}
 
   // «Записи» → «Показать ещё» (R6): страница старше записи `before`.
@@ -114,7 +116,15 @@ export class DiaryController {
 
   @Delete('mode/:id')
   async deleteModeDiary(@Req() req: AuthRequest, @Param('id') id: string) {
+    const entry = await this.diaryService.getModeDiaryEntry(uid(req), id32(id));
     await this.diaryService.deleteModeDiaryEntry(uid(req), id32(id));
+    // Вклад разбора «Что случилось» уходит и из карточки режима.
+    if (entry.fromCase)
+      await this.notesRemoval.withdrawCaseContribution(
+        uid(req),
+        entry.modeId,
+        entry,
+      );
     return { ok: true };
   }
 
