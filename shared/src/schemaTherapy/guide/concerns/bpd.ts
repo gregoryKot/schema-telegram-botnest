@@ -27,6 +27,18 @@ export const buildBpdGuide: ConcernGuideBuilder = (tr) => ({
     ...bpdDifferentialTail,
     ...bpdDiffY,
   ],
+  // Режимы и схемы — те, что названы в «Режимной модели» (bpdSections.ts).
+  modeIds: [
+    'detached_protector',
+    'abandoned_child',
+    'angry_child',
+    'impulsive_child',
+    'undisciplined_child',
+    'punitive_critic',
+    'healthy_adult',
+    'happy_child',
+  ],
+  schemaIds: ['abandonment', 'mistrust', 'defectiveness', 'dependence'],
   ...BPD_ALL_SECTIONS,
   ...buildBpdTail(tr),
   sources:
