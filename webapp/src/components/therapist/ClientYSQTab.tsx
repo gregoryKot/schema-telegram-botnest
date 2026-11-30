@@ -35,7 +35,7 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
 
   if (!clientData?.ysqHistory || clientData.ysqHistory.length === 0) {
     return (
-      <div className="ds-page tb-page--ysq">
+      <div className="ds-page">
         {/* Пустой YSQ — между линиями на бумаге страницы; знак Layers — тоном схем (ENTITY_LOOK «Схемы вообще»). */}
         <div className="u-col8 pp-block tb-ysq-paper" style={{ '--h': ENTITY_LOOK.ysq.hue } as CSSProperties}>
           <PaperEmpty art={Layers} title="Тест на схемы ещё не пройден">
@@ -72,7 +72,7 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
   const rows = buildYsqRows(hist[0], hist[1] ?? null);
 
   return (
-    <div className="ds-page tb-page--ysq">
+    <div className="ds-page">
       <div className="ds-head-row">
         <TabTitle title="Тест на схемы" motif="layers">
           <div className="ds-sub">{hist.length} {pluralRu(hist.length, 'прохождение', 'прохождения', 'прохождений')} · последнее {clientData.ysqCompletedAt ? fmtDate(momentDayKey(clientData.ysqCompletedAt)) : '–'}</div>
@@ -82,7 +82,7 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
             {exportCopied ? '✓ Скопировано' : 'Экспорт'}
           </button>
           {!virtual && (
-            <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--sm">
+            <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--sm ds-btn--secondary">
               {ysqRequested ? '✓ Запрос отправлен' : 'Запросить повтор'}
             </button>
           )}
