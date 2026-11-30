@@ -1076,6 +1076,7 @@ model Subscription {
   amount         Int                           // rubles per period
   email          String?                       // encrypted
   telegramId     BigInt?                       // if subscribed from Telegram — for management
+  userId         BigInt?                       // owner account when subscribed while signed in (site/Telegram/MAX); no FK: merge/delete handle it explicitly
   firstInvId     Int?                          // InvId of the establishing charge (PreviousInvoiceID source)
   acceptedOfferAt DateTime?                    // when the client consented to recurring auto-charges
   nextChargeAt   DateTime?                     // when the next recurring charge is due
@@ -1087,6 +1088,7 @@ model Subscription {
   charges        SubscriptionCharge[]
 
   @@index([status, nextChargeAt])
+  @@index([userId])
 }
 
 // One Robokassa payment in a subscription's lifecycle. InvId = base + charge.id,
