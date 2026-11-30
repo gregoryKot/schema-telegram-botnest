@@ -4304,6 +4304,7 @@
   "webapp/src/sections/TherapistTodayLists.tsx": 70,
   "webapp/src/sections/therapistTodayModel.ts": 86,
   "webapp/src/sections/TherapistTodaySection.tsx": 89,
+  "webapp/src/sections/therapistTodayView.ts": 32,
   "webapp/src/sections/today/AllTasksOverlay.tsx": 77,
   "webapp/src/sections/today/exerciseHue.ts": 29,
   "webapp/src/sections/today/greetingDate.ts": 9,
