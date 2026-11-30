@@ -500,9 +500,20 @@ describe('поезд: в пути и на конечной', () => {
   it('в пути: очередь ждёт только поезд, никого не подтягивает, PR снаружи — на стоянке без auto-merge', async () => {
     const cars = [car(1), car(2)];
     const parked = car(5, { labels: ['train-wait'] });
-    setup([...cars, train(cars), car(4), parked, car(6, { auto: false })]);
+    const waiting = car(7, { auto: false, labels: ['train-wait'] });
+    setup([
+      ...cars,
+      train(cars),
+      car(4),
+      parked,
+      car(6, { auto: false }),
+      waiting,
+    ]);
     const { out } = await queue();
     expect(out).toContain('#50 в полёте');
+    // Стоянка видна очереди (её конфликт сводится, пока ждут поезд), без auto-merge — только она.
+    expect(out).toContain('#7: отстаёт на 1');
+    expect(out).not.toContain('#6: отстаёт');
     // Метка раньше снятия: без неё снятый auto-merge не вернулся бы.
     expect(writes.slice(0, 2)).toEqual([
       'POST /issues/4/labels {"labels":["train-wait"]}',
