@@ -3,7 +3,7 @@ import * as extra from './couplesModes';
 import * as cambB from './healthyCambridgeB';
 import { healthyAdultMore, healthyAdultRelStevens } from './modesStevens';
 import { healthyAdultRoedigerMore } from './healthyAdultRoediger';
-import { healthyAdultSkillsTechniques } from './healthyAdultRoedigerSkills';
+import { healthyAdultSkillsTechniques } from './healthyAdultKellogg';
 /** Здоровые режимы: Здоровый Взрослый. */
 export const buildHealthyAdultGuide = (tr: Tr): ModeGuide => ({
   modeId: 'healthy_adult',
