@@ -92,7 +92,9 @@ function make(w: World = {}) {
           ) ?? null,
       ),
     },
-    availabilityRule: { findMany: jest.fn(async () => w.rules ?? []) },
+    availabilityRule: {
+      findMany: jest.fn(async () => w.rules ?? [MONDAY_10_19_MSK]),
+    },
     slotOverride: { findMany: jest.fn(async () => []) },
     $transaction: jest.fn(async (fn: any) => fn(tx)),
     booking: { findMany: jest.fn(async () => w.upcoming ?? []) },

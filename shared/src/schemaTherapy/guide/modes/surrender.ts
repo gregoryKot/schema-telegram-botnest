@@ -1,5 +1,6 @@
 import type { ModeGuideBuilder } from '../types';
 import { compliantSurrenderMoreAll } from './moreStevensCoping';
+import { compliantMoreTechniques } from './surrenderReissGroup';
 // Копинговые режимы капитуляции. Копинг не удаляют: клиент получает гибкий
 // контроль над режимом, терапевт — доступ к Уязвимому Ребёнку [Кембридж,
 // гл. 11]. Капитуляция подчиняется схеме, ей нужна вера в свои силы [Хис,
@@ -41,12 +42,7 @@ export const buildSurrenderGuides: ModeGuideBuilder = (tr) => [
       'future_imagery',
       'pattern_breaking',
     ],
-    moreTechniques: [
-      'imagery_rescripting',
-      'mode_management_plan',
-      'mode_interview',
-      'creative_mode_work',
-    ],
+    moreTechniques: compliantMoreTechniques,
     betweenSessions: [
       {
         kind: 'task',
