@@ -67,21 +67,6 @@ export async function openMore(c: Page) {
   await c.getByRole('link', { name: 'Ещё' }).first().click();
   await expect(c.getByText('Зачем это всё').first()).toBeVisible();
 }
-export async function openCabinetDisclaimerFree(t: Page) {
-  await t.goto('/cabinet');
-  const thanks = t.getByRole('button', {
-    name: 'Спасибо, буду иметь в виду',
-  });
-  if (
-    await thanks.waitFor({ state: 'visible', timeout: 4_000 }).then(
-      () => true,
-      () => false,
-    )
-  ) {
-    await thanks.click();
-    await expect(thanks).toBeHidden();
-  }
-}
 /** Пустой ответ Nest на null — тело ''. */
 export const nullBody = async (r: { text(): Promise<string> }) => {
   const t = await r.text();

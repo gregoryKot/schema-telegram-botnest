@@ -11,8 +11,8 @@ vi.mock('../tasks/newTasks', () => ({ useNewTasksCount: () => 0 }));
 vi.mock('../../components/therapy/trackTherapyNudge', () => ({ trackTherapyNudge: vi.fn() }));
 
 const deps = (userRole: MoreRowsDeps['userRole']): MoreRowsDeps => ({
-  onNavigate: vi.fn(), onOpenSchema: vi.fn(), onOpenAdvanced: vi.fn(), onOpenWhy: vi.fn(), onOpenJourney: vi.fn(),
-  onOpenTasks: vi.fn(), onOpenSelfMap: vi.fn(), userRole, onOpenTherapistCabinet: vi.fn(),
+  onNavigate: vi.fn(), onOpenAdvanced: vi.fn(), onOpenWhy: vi.fn(), onOpenJourney: vi.fn(),
+  onOpenTasks: vi.fn(), userRole, onOpenTherapistCabinet: vi.fn(),
 });
 function List({ userRole }: { userRole: MoreRowsDeps['userRole'] }) {
   return <MoreRows rows={useMoreRows(deps(userRole)).rows} />;

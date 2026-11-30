@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// «Что случилось» в три шага (этап 4 простого клиента): путь целиком, «Не
+// «Что случилось» в четыре шага (этап 4 простого клиента): путь целиком, «Не
 // похоже», ошибка сохранения, кризис, «ровный день». Состояние потока
 // проверяет useCaseQuickFlow.test.ts в shared; здесь — экраны и их связка.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -12,8 +12,12 @@ import type { CaseQuickProps } from '../../../../shared/src/case/quick/caseQuick
 import { byPlainText } from '../../test-support/plainText';
 
 const trackEvent = vi.fn();
+const getModeDiary = vi.fn();
 vi.mock('../../api', () => ({
-  api: { trackEvent: (...args: unknown[]) => trackEvent(...args) },
+  api: {
+    trackEvent: (...args: unknown[]) => trackEvent(...args),
+    getModeDiary: () => getModeDiary(),
+  },
 }));
 vi.mock('../practice/QuickPracticeSheet', () => ({
   QuickPracticeSheet: (p: { id: string; onClose: () => void }) => (
@@ -24,6 +28,7 @@ vi.mock('../practice/QuickPracticeSheet', () => ({
 beforeEach(() => {
   localStorage.clear();
   trackEvent.mockClear();
+  getModeDiary.mockReset().mockResolvedValue([]);
 });
 afterEach(() => cleanup());
 
@@ -64,10 +69,11 @@ function driveToResult() {
   click('Страшно, тревожно');
   click('Дальше');
   click('Свернуть разговор');
-  click('Что это было?');
+  click('Дальше');
+  click('Не пойму — дальше');
 }
 
-describe('CaseFlowScreen — три шага и итог', () => {
+describe('CaseFlowScreen — четыре шага и итог', () => {
   it('шаг 1: «Дальше» закрыта, пока поле пусто; подпись и подсказка на месте', () => {
     renderFlow();
     expect(
@@ -138,23 +144,46 @@ describe('CaseFlowScreen — три шага и итог', () => {
       modeId: 'avoidant_protector',
     });
     expect(
-      // подпись DoneSheet склеена glue (диапазон «2–3» держится связкой) — фраза без знаков склейки
       screen.getByText(
-        byPlainText('Теперь это есть в записях. Через 2–3 разбора видно, что повторяется.'),
+        byPlainText('Теперь это есть в записях и на карте себя. Встретится второй раз — станет видно, что повторяется.'),
       ),
     ).toBeTruthy();
     // Трудный случай — сцена сущности (лента с петлёй и росток), не полоски ровного дня.
     expect(document.querySelector('.pa-done-scene svg.scn')).not.toBeNull();
     expect(document.querySelector('.pa-done-scene .cq-steady-done')).toBeNull();
 
-    click('Карта себя');
+    click('Посмотреть на карте себя');
     expect(p.onOpenMap).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith('case_map_opened', { repeat: false });
   });
 
-  it('«Не похоже — другие режимы»: выбранный режим возвращается на итог и уходит в запись', async () => {
+  it('режим уже встречался за две недели — «Записано» говорит, какой это раз', async () => {
+    const today = new Date();
+    getModeDiary.mockResolvedValue([
+      { id: 1, modeId: 'avoidant_protector', createdAt: today.toISOString(), situation: '—' },
+      { id: 2, modeId: 'angry_child', createdAt: today.toISOString(), situation: '—' },
+    ]);
+    renderFlow();
+    driveToResult();
+    // Записи режимов уже есть — объяснения «что такое режим» нет.
+    expect(screen.queryByText(/Режим — состояние/)).toBeNull();
+    click('Сохранить');
+    await screen.findByText('Записано');
+    expect(screen.getByText(byPlainText('Избегающий Защитник — уже 2-й раз за две недели. На карте видно, что ещё повторяется рядом.'))).toBeTruthy();
+    click('Посмотреть на карте себя');
+    expect(trackEvent).toHaveBeenCalledWith('case_map_opened', { repeat: true });
+  });
+
+  it('первая встреча с режимами: на итоге строка, что такое режим', async () => {
+    renderFlow();
+    driveToResult();
+    expect(await screen.findByText(/^Режим — состояние, в которое переключаешься в трудный момент/)).toBeTruthy();
+  });
+
+  it('«Не похоже — выбрать другой режим»: выбранный режим возвращается на итог и уходит в запись', async () => {
     const p = renderFlow();
     driveToResult();
-    click('Не похоже — другие режимы');
+    click('Не похоже — выбрать другой режим');
     click('Страшно, тревожно');
     click('Одиноко, страшно, грустно');
     expect(
@@ -200,7 +229,8 @@ describe('CaseFlowScreen — три шага и итог', () => {
       screen.getByPlaceholderText('Например: хотелось всё бросить'),
       { target: { value: 'исчезнуть' } },
     );
-    click('Что это было?');
+    click('Дальше');
+    click('Не пойму — дальше');
     expect(screen.getByText(/сжало горло/)).toBeTruthy();
     click('Сохранить');
     await screen.findByText('Записано');
@@ -281,6 +311,65 @@ describe('CaseFlowScreen — три шага и итог', () => {
     renderFlow();
     expect(screen.queryByText('Есть начатый разбор')).toBeNull();
     expect(screen.getByLabelText('Что случилось?')).toBeTruthy();
+  });
+});
+
+/** Сцена → «Страшно, тревожно» → «Свернуть разговор» → «Чего не хватило?». */
+function driveToNeed() {
+  typeScene(SCENE);
+  click('Дальше');
+  click('Страшно, тревожно');
+  click('Дальше');
+  click('Свернуть разговор');
+  click('Дальше');
+}
+
+describe('CaseFlowScreen — «Чего не хватило?» и мост в трекер', () => {
+  it('шаг после порывов; «Дальше» закрыта до выбора, повторный тап снимает выбор', () => {
+    renderFlow();
+    driveToNeed();
+    expect(screen.getByText('Чего не хватило?', { selector: 'h1' })).toBeTruthy();
+    expect(screen.getByText('Что случилось · 4 из 4')).toBeTruthy();
+    const next = () => screen.getByText('Дальше') as HTMLButtonElement;
+    expect(next().disabled).toBe(true);
+    click('Автономия');
+    expect(next().disabled).toBe(false);
+    click('Автономия');
+    expect(next().disabled).toBe(true);
+  });
+
+  it('выбранная потребность уходит в запись как actualNeed', async () => {
+    const p = renderFlow();
+    driveToNeed();
+    click('Спонтанность');
+    click('Дальше');
+    click('Сохранить');
+    await screen.findByText('Записано');
+    expect(p.onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ actualNeed: 'Спонтанность' }),
+    );
+  });
+
+  it('«Не пойму — дальше»: запись без actualNeed и без моста в трекер', async () => {
+    const p = renderFlow({ onOpenTracker: vi.fn() });
+    driveToNeed();
+    click('Не пойму — дальше');
+    click('Сохранить');
+    await screen.findByText('Записано');
+    expect(vi.mocked(p.onSave).mock.calls[0][0].actualNeed).toBeUndefined();
+    expect(screen.queryByText(/в трекере:/)).toBeNull();
+  });
+
+  it('«Записано»: мост «в трекере» зовёт onOpenTracker с id потребности и шлёт событие', async () => {
+    const p = renderFlow({ onOpenTracker: vi.fn() });
+    driveToNeed();
+    click('Привязанность');
+    click('Дальше');
+    click('Сохранить');
+    await screen.findByText('Записано');
+    click('Отметь в трекере: Привязанность');
+    expect(p.onOpenTracker).toHaveBeenCalledWith('attachment');
+    expect(trackEvent).toHaveBeenCalledWith('case_need_tracker', { needId: 'attachment' });
   });
 });
 
@@ -366,7 +455,8 @@ describe('CaseFlowScreen — кризис и «Тяжело прямо сейч�
     click('Страшно, тревожно');
     click('Дальше');
     click('Свернуть разговор');
-    click('Что это было?');
+    click('Дальше');
+    click('Не пойму — дальше');
     click('Сохранить');
     await screen.findByText('Записано');
     expect(screen.getByText(CRISIS_HOTLINES[0].display)).toBeTruthy();
@@ -398,8 +488,9 @@ describe('CaseFlowScreen — кризис и «Тяжело прямо сейч�
       },
       () => {
         click('Свернуть разговор');
-        click('Что это было?');
+        click('Дальше');
       },
+      () => click('Не пойму — дальше'),
     ];
     for (const next of steps) {
       next();

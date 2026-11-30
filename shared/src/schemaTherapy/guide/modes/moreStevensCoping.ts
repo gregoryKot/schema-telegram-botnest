@@ -1,0 +1,66 @@
+import type { BetweenSessionsItem } from '../types';
+import { copingFarrellAggr, copingFarrellAvoid } from './copingFarrell';
+import { copingFarrellSurrender } from './copingFarrell';
+import { surrenderHeathRoediger } from './surrenderRoediger';
+import { aggrandiserHeathDosbor } from '../heathDosborMore';
+import { SELF_AGGRANDISER_MORE } from './beharyMore';
+import { aggrBetweenY3 } from './selfAggrandiserYoung3';
+import { aggrYoung3Roediger } from './selfAggrandiserRoediger';
+import { selfAggrandiserMore } from './selfAggrandiserCambridge';
+import { angryProtectorMore } from './angryProtectorMore';
+import { avoidanceMore } from './modesStevens';
+import * as cambB from './avoidanceCambridgeB';
+import * as cc from './modesCambridgeC';
+import * as stv from './copingStevens';
+
+/** «Подробнее» копинг-режимов: прежние списки и добавки Стивенс–Рёдигер. */
+export const compliantSurrenderMoreAll: string[] = [
+  ...stv.compliantSurrendererStevens,
+  'Обычно за режимом стоят Покорность или Самопожертвование и Критик, которому он уступает. Сильная сторона режима — чуткость к другим [Хис, гл. 11]. Окружение режим охотно подкрепляет: рядом с таким человеком людям хорошо, и они говорят ему об этом. Поэтому учатся различать, когда забота о других здорова, а когда это уже копинг; мерило — осталось ли место своим потребностям. На сессии режим виден, когда клиент с порога расспрашивает о делах терапевта, словно близкий друг [Арнтц, 2.2.3].',
+  'Если клиент разрывается между «подчиниться» и «рассердиться», ставят три стула: Требовательный Критик, Сердитый Ребёнок, Здоровый Взрослый [Арнтц, 8.3].',
+  'Разговор, где нужна граница, сначала репетируют в образе будущего, потом пробуют вживую [Кембридж, бокс 9.12].',
+  'С послушным клиентом терапевт легко начинает командовать: режимы дополняют друг друга. Помогает заметить свою реакцию [Хис, гл. 12].',
+  '«Хороший клиент» легко обходит работу с чувствами. Ход Рёдигера: вместе оценить прогресс; терапевт пересаживается на отдельный стул «плохого терапевта» и оттуда называет застой и избегание; возвращается на стул «хорошего терапевта» рядом с клиентом и поддерживает его гнев на пустой стул; потом образ, где клиент делает то, чего хочет. Так возвращается доступ к запертой злости и умению сказать о своём прямо. Со своего обычного стула терапевт ничего критического не говорит [Рёдигер, гл. 6].',
+  'На сессии режим выглядит как идеальный клиент: вежливость, согласие со всем, ни тени раздражения даже на опоздание терапевта, вопрос «хорошо ли у меня получается быть клиентом?». Корни бывают и вне семьи: покорность как способ выжить при дискриминации. Цена — свои права и потребности; гнев от уступок копится и однажды может прорваться насилием [Рафаэли, гл. 11].',
+  ...copingFarrellSurrender,
+].concat(surrenderHeathRoediger);
+
+export const worryingOcMoreAll: string[] = [
+  ...stv.worryingOcStevens,
+  'В Кембриджском руководстве похожий режим назван Overanalysing [Кембридж, табл. 1.2]. Частый при Негативизме / Пессимизме и Уязвимости.',
+  'Беспокойство можно отложить на отдельное время дня. На стульях Беспокоящийся спорит со Здоровым Взрослым [Кембридж, гл. 10].',
+  'Пессимизм клиента заражает и терапевта.',
+];
+
+export const avoidantProtectorMoreAll: string[] = [
+  ...stv.avoidantProtectorStevens,
+  ...copingFarrellAvoid,
+  'Режим может охватить всю жизнь: любовь, работу, простые радости. Жизнь в тесных рамках кажется человеку жалкой, но лучше риска снова испытать боль [Рафаэли, гл. 6].',
+  'Избегают и в мыслях: отгоняют воспоминания, заполняют время удовольствиями, обрывают отношения при первом намёке на обязательства. Отвлечение работает недолго, одиночество и пустота остаются [Рафаэли, гл. 6].',
+].concat(avoidanceMore, cambB.avoidantProtectorCambridgeBMore);
+
+export const selfAggrandiserMoreAll: string[] = [
+  ...cc.aggrandiserMoreBase,
+  ...copingFarrellAggr,
+  ...selfAggrandiserMore,
+  ...cc.aggrandiserFlatteryMore,
+].concat(
+  stv.selfAggrandiserDiaryStevens,
+  aggrandiserHeathDosbor,
+  SELF_AGGRANDISER_MORE,
+  aggrYoung3Roediger,
+  [
+    'Гиперкомпенсация складывается ещё в детстве: ребёнок, которому не хватало внимания, добывает его обаянием, игрой, артистизмом; стыдящийся себя рвётся обогнать сверстников или командовать ими; запуганный прячет страх за напускной крутизной. Нарциссизм — образец этого стиля: статус, внешность и успех поверх пустоты, одиночества и неполноценности; родители часто не замечали эмоциональных потребностей ребёнка и использовали его для своих. Триумф облегчает ненадолго, а схему не лечит: кажется, что всё решит ещё один успех, но при серьёзной неудаче схема включается и грандиозность рассыпается [Рафаэли, гл. 7].',
+  ],
+);
+
+export const angryProtectorMoreAll: string[] = [
+  ...angryProtectorMore,
+  ...cc.angryProtectorCambridgeCMore,
+  ...stv.angryProtectorStevens,
+];
+
+export const selfAggrandiserBetweenAll: BetweenSessionsItem[] = [
+  ...aggrBetweenY3,
+  ...stv.selfAggrandiserBetween,
+];

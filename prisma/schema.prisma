@@ -81,12 +81,15 @@ model User {
   firstName              String?
   role                   UserRole @default(CLIENT)
   disclaimerAccepted     Boolean  @default(false)
+  disclaimerAcceptedAt   DateTime? // когда дано последнее согласие на обработку ПДн; null — до учёта даты
+  consentVersion         String?   // редакция текста согласия (CONSENT_VERSION); null — бот или согласие до учёта версии
   notifyEnabled          Boolean  @default(true)
   notifyLocalHour        Int      @default(21)
   notifyTimezone         String   @default("Europe/Moscow")
   notifyTimezoneChosen   Boolean  @default(false) // пояс выбран руками; false — следует за поясом устройства (/api/init)
   notifyReminderEnabled  Boolean  @default(true)
   notifySummaryEnabled   Boolean  @default(true) // «Итоги дня»: сводка после заполнения, вехи, «с возвращением» (R2, решение Р1)
+  notifyWeeklyRepeatEnabled Boolean @default(true) // «Повторы недели»: раз в неделю — что чаще всего повторялось
   // ── Adaptive notification cadence ────────────────────────────────────────
   notifyFrequency        Int      @default(0)  // выбор юзера: 0=каждый день,1=через день,2=2×/нед,3=раз/нед — потолок для адаптации
   notifyAdaptiveLevel    Int      @default(0)  // управляется движком; effective = max(frequency, adaptive)
@@ -695,6 +698,7 @@ model ClientConceptualization {
   clientId        BigInt
   schemaIds       Json     @default("[]")  // string[]
   modeIds         Json     @default("[]")  // string[]
+  concernIds      Json     @default("[]")  // string[] — запросы и расстройства из справочника (encrypted JSON); видит только терапевт
   earlyExperience String?  // Ранний дисфункциональный опыт
   unmetNeeds      String?  // Неудовлетворённые базовые потребности
   triggers        String?  // Схемные триггеры
@@ -1072,6 +1076,7 @@ model Subscription {
   amount         Int                           // rubles per period
   email          String?                       // encrypted
   telegramId     BigInt?                       // if subscribed from Telegram — for management
+  userId         BigInt?                       // owner account when subscribed while signed in (site/Telegram/MAX); no FK: merge/delete handle it explicitly
   firstInvId     Int?                          // InvId of the establishing charge (PreviousInvoiceID source)
   acceptedOfferAt DateTime?                    // when the client consented to recurring auto-charges
   nextChargeAt   DateTime?                     // when the next recurring charge is due
@@ -1083,6 +1088,7 @@ model Subscription {
   charges        SubscriptionCharge[]
 
   @@index([status, nextChargeAt])
+  @@index([userId])
 }
 
 // One Robokassa payment in a subscription's lifecycle. InvId = base + charge.id,
@@ -1202,4 +1208,21 @@ model ThrottleHit {
   blockedUntil DateTime?
 
   @@index([expiresAt])
+}
+
+/// Сводка прогона /broadcast: предпросмотр → подтверждение → итог. Адресатов не хранит.
+model BroadcastRun {
+  id         String    @id @default(uuid())
+  adminId    BigInt
+  text       String
+  recipients Int
+  /// pending (ждёт подтверждения) | running | done | failed | cancelled
+  status     String    @default("pending")
+  sent       Int       @default(0)
+  failed     Int       @default(0)
+  skipped    Int       @default(0)
+  limited    Int       @default(0)
+  createdAt  DateTime  @default(now())
+  startedAt  DateTime?
+  finishedAt DateTime?
 }

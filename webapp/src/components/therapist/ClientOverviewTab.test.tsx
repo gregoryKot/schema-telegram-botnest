@@ -33,10 +33,11 @@ describe('ClientOverviewTab', () => {
     expect(within(col).getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Цель терапии', 'О клиенте', 'Активные схемы', 'Карта режимов', 'Заметка сессии', 'Что было сделано', 'Последние записи']);
     // Белых карточек с рамкой и цветных точек больше нет.
     expect(col.querySelector('.ds-card, .ds-dot, .tone-tint, .tone-fill, .ds-chip')).toBeNull();
-    // Цель — лист соломы.
+    // Цель — заметка между линиями, без листа бумаги.
     const goal = screen.getByText('Меньше самокритики');
     expect(goal.className).toBe('tk-text');
-    expect((goal.closest('.pp-paper') as HTMLElement).style.getPropertyValue('--h')).toBe('70');
+    expect(goal.closest('.pp-block--note')).not.toBeNull();
+    expect(goal.closest('.pp-paper')).toBeNull();
     // Схемы: один домен — лист его бумаги со знаком, две строки; счётчик — в шапке секции.
     expect(screen.getByText('2 в работе').className).toBe('ds-sub');
     const domain = screen.getByText('Нарушение связи и отвержение').closest('.sg-group') as HTMLElement;
@@ -62,11 +63,11 @@ describe('ClientOverviewTab', () => {
     const setClientTab = vi.fn();
     const { container } = render(<ClientOverviewTab selectedClient={client} detail={detailOf({ setClientTab })} />);
     const col = container.querySelector('.tk-col') as HTMLElement;
-    // Лист «О клиенте» виден и у пустого клиента: заметку можно оставить до первой концептуализации.
+    // Лист «О клиенте» виден и у пустого клиента строкой «Добавить о клиенте»: заметку можно оставить до первой концептуализации.
     expect(within(col).getAllByRole('heading').map(h => h.textContent)).toEqual(['О клиенте']);
     expect(col.querySelector('.tk-empty-scene svg.scn')).toBeTruthy();
     expect(col.querySelector('.tk-empty-text')!.textContent).toContain('концептуализацию');
-    expect(within(col).getAllByRole('button').map(b => b.textContent)).toEqual(['Сохранить заметку', 'Открыть концептуализацию']);
+    expect(within(col).getAllByRole('button').map(b => b.textContent)).toEqual(['+ Добавить о клиенте', 'Открыть концептуализацию']);
     within(col).getByRole('button', { name: 'Открыть концептуализацию' }).click();
     expect(setClientTab).toHaveBeenCalledWith('concept');
   });

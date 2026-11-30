@@ -6,6 +6,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { NextSessionCard, StartDateCard } from './ClientSessionInfoCards';
 import { ClientHeaderBadges } from './ClientHeaderBadges';
+import { clientNextSession } from './clientHeaderMeta';
 import type { TherapyClientSummary } from '../../api';
 import { makeClientDetail } from './clientDetail.test-helpers';
 
@@ -27,6 +28,15 @@ describe('ближайшая сессия в карточке клиента', (
     expect(setLocal).toHaveBeenCalledWith('2026-10-31T07:00');
   });
 
+  it('«Следующая сессия» в правке — день словами, не mm/dd/yyyy; смена дня сохраняет время', () => {
+    const setLocal = vi.fn();
+    const d = makeClientDetail({ editingNextSession: true, localNextSession: '2026-11-03T18:30', setLocalNextSession: setLocal });
+    const { container } = render(<NextSessionCard selectedClient={client({})} detail={d} />);
+    expect(container.querySelector('.ds-date')?.textContent).toBe('3 ноября');
+    fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-11-26' } });
+    expect(setLocal).toHaveBeenCalledWith('2026-11-26T18:30');
+  });
+
   it('прошедшая дата без дней встреч — «Не установлена», строки «Встреча» в шапке нет', () => {
     const c = client({ nextSession: '2026-10-17T07:00' });
     render(<><NextSessionCard selectedClient={c} detail={detail()} /><ClientHeaderBadges client={c} /></>);
@@ -35,10 +45,9 @@ describe('ближайшая сессия в карточке клиента', (
     expect(screen.queryByText('Встреча')).toBeNull();
   });
 
-  it('строка «Встреча» в шапке показывает ту же ближайшую дату', () => {
-    render(<ClientHeaderBadges client={client({ nextSession: '2026-10-17T07:00', meetingDays: [6] })} />);
-    expect(screen.getByText('Встреча')).toBeTruthy();
-    expect(screen.getByText('Сб, 31 окт · 07:00')).toBeTruthy();
+  it('eyebrow шапки показывает ту же ближайшую дату, что строка «Следующая сессия»', () => {
+    const c = client({ nextSession: '2026-10-17T07:00', meetingDays: [6] });
+    expect(clientNextSession(c)).toBe('Сб, 31 окт · 07:00');
   });
 
   it('«Начало терапии»: без даты — «Не указана» и «Указать →», с датой — «Изменить →»', () => {

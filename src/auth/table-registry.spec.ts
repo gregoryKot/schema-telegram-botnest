@@ -37,6 +37,9 @@ const USER_ID_MODELS = modelsWithField(/^\s*userId\s+BigInt\??\s/m);
 // обрабатываются вручную и в deleteAllUserData, и в merge().
 const THERAPIST_SIDE_MODELS = modelsWithField(/^\s*therapistId\s+BigInt\??\s/m);
 
+// Subscription: слияние — merge-subscriptions.ts (конфликт живых подписок — алерт, а не слепой UPDATE).
+const MERGE_HANDLED_SEPARATELY = ['Subscription'];
+
 describe('Реестры user-таблиц ↔ schema.prisma', () => {
   it('sanity: парсер schema.prisma находит модели', () => {
     expect(USER_ID_MODELS.length).toBeGreaterThanOrEqual(20);
@@ -68,6 +71,7 @@ describe('Реестры user-таблиц ↔ schema.prisma', () => {
     const covered = new Set<string>([
       ...USER_OWNED_TABLES,
       ...SECURITY_SENSITIVE_TABLES,
+      ...MERGE_HANDLED_SEPARATELY,
     ]);
     const missing = USER_ID_MODELS.filter((m) => !covered.has(m));
     expect(missing).toEqual([]); // забыл внести модель в merge.service.ts — при merge данные потеряются
@@ -103,6 +107,7 @@ describe('Реестры user-таблиц ↔ schema.prisma', () => {
     const mrg = new Set<string>([
       ...USER_OWNED_TABLES,
       ...SECURITY_SENSITIVE_TABLES,
+      ...MERGE_HANDLED_SEPARATELY,
     ]);
     const onlyDelete = [...del].filter((t) => !mrg.has(t));
     const onlyMerge = [...mrg].filter((t) => !del.has(t));
@@ -128,8 +133,6 @@ describe('Реестры user-таблиц ↔ schema.prisma', () => {
 const OTHER_MODELS: Record<string, string> = {
   User: 'сам субъект данных: удаляется последним в deleteAllUserData, при merge — источник',
   Pair: 'две ссылки userId1/userId2 без колонки userId — отдельные UPDATE/DELETE в merge и deleteAllUserData',
-  Subscription:
-    'привязана по telegramId (оформляют из Telegram без веб-аккаунта): удаление — account.delete.ts по двум id, merge — merge-subscriptions.ts',
   TherapyPathPhase:
     'фаза «Пути клиента», каскад onDelete от TherapyPath — своей привязки к пользователю нет, уходит и переезжает с путём',
   SubscriptionCharge:
@@ -155,6 +158,8 @@ const OTHER_MODELS: Record<string, string> = {
   Article: 'контент сайта, автор — владелец проекта',
   HealthyAdultPhrase: 'пул фраз канала «Здоровый Взрослый», контент',
   HealthyAdultPost: 'журнал публикаций канала, контент',
+  BroadcastRun:
+    'журнал рассылок админа (текст объявления и счётчики), данных клиента нет; adminId — id админа, см. PERSON_REF_COLUMNS',
   ChannelDelivery: 'журнал доставок в площадки канала, инфраструктура',
   CronLease:
     'аренда прогона крона между инстансами: имя расписания, время и имя процесса — инфраструктура, пользователя в строке нет',
@@ -218,6 +223,8 @@ describe('Классификация моделей: ни одна не оста
 const PERSON_REF_COLUMNS: Record<string, string> = {
   'Booking.clientTelegramId':
     'удаление — обнуляется в account.delete.ts вместе с userId; слияние не нужно: это адрес того же человека в Telegram, пишет его только запись из приложения из проверенной подписи (C-9), анонимная форма — нет',
+  'BroadcastRun.adminId':
+    'удаление и слияние не нужны: журнал рассылок админа, это id админа (ADMIN_ID) и счётчики, данных клиента нет; пишется через canonicalUserId',
   'LoginTicket.approvedUserId':
     'удаление — deleteMany по этой оси в account.delete.ts (L3); слияние — remapAssignerRefs переназначает на target',
   'LoginTicket.shownToTelegramId':

@@ -1,6 +1,5 @@
 import { fmtIndex } from '../../../../shared/src/needs/dayIndex';
 import { fmtIndexDelta } from '../../../../shared/src/needs/indexDelta';
-import { SignHead } from './SignArt';
 import { indexSparkBars, weekDelta } from './clientOverviewModel';
 
 /** `history` — история индекса клиента, index 0 = сегодня. */
@@ -15,10 +14,10 @@ export function ClientIndexCard({ todayIndex, history }: Props) {
   const delta = weekDelta(history, todayIndex);
   return (
     <div className="tk-track-part">
-      <SignHead kind="strokes" className="ds-label">Индекс сегодня</SignHead>
+      <h2 className="ds-label">Индекс сегодня</h2>
       <div className="tk-index">
         <span className="tk-index-num">{fmtIndex(todayIndex)}</span>
-        {delta != null && <span className="tk-delta">{fmtIndexDelta(delta)} к нед.</span>}
+        {delta != null && <span className="tk-delta">{fmtIndexDelta(delta)} к неделе</span>}
       </div>
       {bars.length > 0 && (
         <>

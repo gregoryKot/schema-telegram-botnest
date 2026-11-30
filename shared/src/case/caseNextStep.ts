@@ -4,9 +4,8 @@
  * следующий шаг, а не список из девяти вариантов — правило онбординга про
  * «одно очевидное главное действие на экран»).
  *
- * Имя режима всегда берём как `alias ?? getModeLeafLabel(modeId) ?? modeId` —
- * имя, которое человек придумал сам, важнее клинического ярлыка (та же
- * логика, что у RecognitionView.clinicalName в caseRecognition.ts).
+ * Имя режима всегда берём как `modeDisplayName(modeId, alias)` —
+ * имя, которое человек придумал сам, важнее клинического ярлыка.
  *
  * Классификация «копинг/детский» по семье режима переиспользует
  * findTestGroupByModeId (modeTest.ts) — тот же источник семей, что и в
@@ -20,6 +19,7 @@
 import type { Tr } from './caseTypes';
 import { modeDisplayName } from '../mode/modeDisplayName';
 import { findTestGroupByModeId } from '../mode/modeTest';
+import { pluralRu } from '../utils/pluralRu';
 
 export type NextStepId =
   | 'first_case'
@@ -180,19 +180,18 @@ export function caseNextStep(input: NextStepInput, tr: Tr): NextStepView {
 /**
  * «Где я сейчас» — фраза о том, что УЖЕ видно на карте, никогда голый
  * счётчик. Данные не придумываются: если самый частый режим виден меньше
- * двух раз, про «частого гостя» не говорим.
+ * двух раз, про «частого гостя» не говорим. Пустая карта — пустая строка:
+ * про первый разбор уже говорит подсказка у кнопки, второй раз не нужно.
  */
 export function buildWhereIAm(input: NextStepInput, tr: Tr): string {
   const { caseCount, modeStats } = input;
-  if (caseCount === 0 || modeStats.length === 0) return FIRST_CASE_VIEW.hint!;
-
-  const top = pickTop(modeStats);
-  if (!top) return FIRST_CASE_VIEW.hint!;
+  const top = caseCount === 0 ? undefined : pickTop(modeStats);
+  if (!top) return '';
   const name = modeName(top);
-  const word = caseWord(caseCount);
+  const word = pluralRu(caseCount, 'разбор', 'разбора', 'разборов');
 
   if (caseCount === 1) {
-    return `Один случай. ${name} — первая метка на карте.`;
+    return `Один разбор. ${name} — первая метка на карте.`;
   }
 
   if (top.count >= 2) {
@@ -202,15 +201,5 @@ export function buildWhereIAm(input: NextStepInput, tr: Tr): string {
     );
   }
 
-  return `${caseCount} ${word}. Пока без повторов — каждый случай на своей метке.`;
-}
-
-/** Русское согласование «случай/случая/случаев» с числительным. */
-function caseWord(n: number): string {
-  const mod100 = n % 100;
-  const mod10 = n % 10;
-  if (mod100 >= 11 && mod100 <= 14) return 'случаев';
-  if (mod10 === 1) return 'случай';
-  if (mod10 >= 2 && mod10 <= 4) return 'случая';
-  return 'случаев';
+  return `${caseCount} ${word}. Пока без повторов — каждый разбор на своей метке.`;
 }

@@ -28,8 +28,8 @@ async function openTracker(page: Page, { seen = true } = {}) {
     });
   }
   await page.goto('/today');
-  // На чистом аккаунте сам открывается лист «Зачем это всё» — закрываем его.
-  await page.getByRole('button', { name: 'Понятно, начнём' }).click();
+  // На чистом аккаунте сама открывается подсказка первого входа — пропускаем её.
+  await page.getByRole('button', { name: 'Пропустить' }).click();
   await page.getByRole('button', { name: /^Трекер/ }).click();
   await page.evaluate(() => document.fonts.ready);
 }

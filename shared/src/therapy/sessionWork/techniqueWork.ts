@@ -8,14 +8,23 @@ import { BORROWED_TECHNIQUE_WORK } from './techniqueWorkBorrowed';
 import { CAMBRIDGE_TECHNIQUE_WORK } from './techniqueWorkCambridge';
 import { YOUNG_TECHNIQUE_WORK } from './techniqueWorkYoung';
 import { ARNTZ_TECHNIQUE_WORK } from './techniqueWorkArntz';
-import { FARRELL_TECHNIQUE_WORK } from './techniqueWorkFarrell';
+import {
+  FARRELL_SHAW_TECHNIQUE_WORK,
+  FARRELL_TECHNIQUE_WORK,
+} from './techniqueWorkFarrell';
 import { HEATH_TECHNIQUE_WORK } from './techniqueWorkHeath';
 import { ARNTZ_JACOB_TECHNIQUE_WORK } from './techniqueWorkArntzJacob';
+import { ROEDIGER_TECHNIQUE_WORK } from './techniqueWorkRoediger';
+import { LUZ_TECHNIQUE_WORK } from './techniqueWorkLuz';
+import { VREESWIJK_TECHNIQUE_WORK } from './techniqueWorkVreeswijk';
+import { RAFAELI_TECHNIQUE_WORK } from './techniqueWorkRafaeli';
+import { KAHYA_TECHNIQUE_WORK } from './techniqueWorkKahya';
+import { COUPLES_TECHNIQUE_WORK } from './techniqueWorkCouples';
+import { STEVENS_REISS_TECHNIQUE_WORK } from './techniqueWorkReiss';
+import { KELLOGG_TECHNIQUE_WORK } from './techniqueWorkKellogg';
 
 export type TechniqueWorkDef = { name: string; fields: readonly WorkField[] };
-
-// Короткие названия техник для списка выбора: полные живут в ленивом чанке
-// подсказок (guide/techniques), а список нужен сразу. Набор id держит тип.
+// Короткие названия для списка выбора: список нужен сразу, полные названия — в ленивом чанке guide/techniques; id держит тип.
 const CORE_TECHNIQUE_WORK: Record<CoreTechniqueId, TechniqueWorkDef> = {
   imagery_rescripting: {
     name: 'Рескриптинг в воображении',
@@ -149,7 +158,16 @@ export const TECHNIQUE_WORK: Record<TechniqueId, TechniqueWorkDef> = {
   ...YOUNG_TECHNIQUE_WORK,
   ...ARNTZ_TECHNIQUE_WORK,
   ...FARRELL_TECHNIQUE_WORK,
+  ...FARRELL_SHAW_TECHNIQUE_WORK,
   ...HEATH_TECHNIQUE_WORK,
   ...ARNTZ_JACOB_TECHNIQUE_WORK,
+  ...ROEDIGER_TECHNIQUE_WORK,
+  ...LUZ_TECHNIQUE_WORK,
+  ...VREESWIJK_TECHNIQUE_WORK,
+  ...RAFAELI_TECHNIQUE_WORK,
+  ...KAHYA_TECHNIQUE_WORK,
+  ...COUPLES_TECHNIQUE_WORK,
+  ...STEVENS_REISS_TECHNIQUE_WORK,
+  ...KELLOGG_TECHNIQUE_WORK,
   ...BORROWED_TECHNIQUE_WORK,
 };

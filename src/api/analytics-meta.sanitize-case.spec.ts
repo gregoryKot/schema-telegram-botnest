@@ -98,6 +98,25 @@ describe('sanitizeCaseMeta', () => {
     });
   });
 
+  describe('case_map_opened', () => {
+    it('пропускает только булев repeat', () => {
+      expect(call('case_map_opened', { repeat: true, modeId: 'x' })).toEqual({
+        repeat: true,
+      });
+      expect(call('case_map_opened', { repeat: 'да' })).toBeUndefined();
+    });
+  });
+
+  describe('case_need_tracker', () => {
+    it('пропускает только известную потребность', () => {
+      expect(call('case_need_tracker', { needId: 'play', x: 1 })).toEqual({
+        needId: 'play',
+      });
+      expect(call('case_need_tracker', { needId: 'ты плох' })).toBeUndefined();
+      expect(call('case_need_tracker', { needId: 'toString' })).toBeUndefined();
+    });
+  });
+
   it('case_started меты не имеет — всё присланное отбрасывается', () => {
     expect(call('case_started', { scene: 'что-то личное' })).toBeUndefined();
   });

@@ -1,15 +1,14 @@
 import type { ModeGuideBuilder } from '../types';
 import { buildVulnerableChildGuides } from './child';
-import { buildAngryChildGuides } from './childAngry';
+import { buildAngryChildGuides, buildAvoidanceGuides } from './addictionKellogg';
 import { buildCriticGuides } from './critic';
-import { buildSurrenderGuides } from './surrender';
-import { buildAvoidanceGuides } from './avoidance';
+import { buildSurrenderGuides } from './arntzIntroMore';
 import { buildOvercontrolGuides } from './overcontrol';
 import { buildAttackGuides } from './attack';
 import { buildHealthyGuides } from './healthy';
-
+import { withBooks } from './reissModesWrap';
 /** Сборщики разделов режимов в порядке групп справочника. */
-export const MODE_BUILDERS: ModeGuideBuilder[] = [
+export const MODE_BUILDERS: ModeGuideBuilder[] = withBooks([
   buildVulnerableChildGuides,
   buildAngryChildGuides,
   buildCriticGuides,
@@ -18,4 +17,4 @@ export const MODE_BUILDERS: ModeGuideBuilder[] = [
   buildOvercontrolGuides,
   buildAttackGuides,
   buildHealthyGuides,
-];
+]);

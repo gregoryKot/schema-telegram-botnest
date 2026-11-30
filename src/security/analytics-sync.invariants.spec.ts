@@ -142,6 +142,10 @@ const BACKEND_ONLY: Record<string, string> = {
     'та же группа, что и mode_card_saved: контракт события (allow-list + ' +
     'sanitizeMeta + /stats) заведён раньше UI редизайна вкладки «Я», сам ' +
     'вызов api.trackEvent(PROFILE_PATTERN_OPEN_EVENT, …) приедет с UI-PR',
+  diary_jump:
+    'шлётся через импортируемую константу DIARY_JUMP_EVENT ' +
+    '(shared/src/share/analytics.ts), не строковым литералом: ' +
+    'api.trackEvent(DIARY_JUMP_EVENT, { to }) из webapp/src/sections/diary/',
   login_ticket_step:
     'серверное событие: пишет единственный шов LoginTicketReport ' +
     '(src/auth/login-ticket/login-ticket.report.ts), всегда с userId = null — ' +
@@ -174,6 +178,18 @@ const BACKEND_ONLY: Record<string, string> = {
     'api.trackEvent(DIARY_QUICK_SAVE_EVENT, { tag, detailed }) после ' +
     'сохранения записи «Дневника одной страницей» (простой клиент, ' +
     'этап 3); тот же приём, что у home_tile',
+  done_next_step:
+    'шлётся через импортируемую константу DONE_NEXT_STEP_EVENT ' +
+    '(shared/src/analytics/homeTile.ts), не строковым литералом — ' +
+    'webapp/src/sections/today/trackHomeTile.ts зовёт ' +
+    'api.trackEvent(DONE_NEXT_STEP_EVENT, { from, to }) по тапу на «Что ' +
+    'дальше» после трекера или дневника; тот же приём, что у home_tile',
+  case_need_tracker:
+    'шлётся через импортируемую константу CASE_NEED_TRACKER_EVENT ' +
+    '(shared/src/share/analytics.ts), не строковым литералом — ' +
+    'webapp/src/components/caseFlow/CaseNeedBridge.tsx зовёт ' +
+    'api.trackEvent(CASE_NEED_TRACKER_EVENT, { needId }) с «Записано» ' +
+    'быстрого разбора; тот же приём, что у home_tile',
   therapy_nudge:
     'шлётся через импортируемую константу THERAPY_NUDGE_EVENT (shared/), ' +
     'не строковым литералом — строки «это самопомощь, не замена терапии» ' +
@@ -256,6 +272,10 @@ const BACKEND_ONLY: Record<string, string> = {
     'шлёт webapp/public/asset-recovery.js (вне бандла, до входа) через ' +
     "fetch('/api/public-event') — грепом по trackEvent( не найти; литералы " +
     'скрипта сверяет src/analytics/asset-recovery.constants.spec.ts',
+  weekly_repeat_queued:
+    'серверное событие: пишет WeeklyRepeatScheduler при постановке в очередь ' +
+    'уведомления «Повторы недели», meta.kind — mode|need; с клиента meta ' +
+    'отбрасывается (sanitizeMeta без ветки), /stats считает строки с kind',
   guide_mark_added:
     'серверное событие: пишет GuideMarksService.trackAdded при создании ' +
     'отметки «Про клиента» (PUT /api/therapy/guide-marks/:clientId); meta с ' +
@@ -390,7 +410,10 @@ describe('трипваер: имена событий фронта ⊆ allow-lis
     // 52 — login_method_offer: константа, как push_denied; значение сверяется ниже.
     // 53 — links_page_click: константа, шлёт страница ссылок через trackPublicEvent.
     // 54 — guide_mark_added (#1484): серверное, отметку создаёт ручка, а не trackEvent.
-    expect(Object.keys(BACKEND_ONLY).length).toBeLessThanOrEqual(54);
+    // 56 — done_next_step (DONE_NEXT_STEP_EVENT, как home_tile) и diary_jump (DIARY_JUMP_EVENT, вкладка «Записи»).
+    // 57 — weekly_repeat_queued («Повторы недели»): серверное, ставит крон в очередь.
+    // 58 — case_need_tracker (CASE_NEED_TRACKER_EVENT, мост «в трекере» быстрого разбора): константа, как home_tile.
+    expect(Object.keys(BACKEND_ONLY).length).toBeLessThanOrEqual(58);
   });
 });
 

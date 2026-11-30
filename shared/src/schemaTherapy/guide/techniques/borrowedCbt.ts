@@ -1,6 +1,9 @@
 import type { TechniqueGuideBuilder } from '../types';
+import { problemSolving } from './problemSolving';
+import { socraticBpd, socraticVoice } from './socraticBpd';
+import { exposureChildModeStevens, exposureVoice } from './composeStevens';
 
-/** Из КПТ и поведенческой терапии: behavioral_activation, socratic_dialogue, exposure. */
+/** Из КПТ и поведенческой терапии: behavioral_activation, socratic_dialogue, exposure, problem_solving. */
 export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
   {
     id: 'behavioral_activation',
@@ -30,7 +33,7 @@ export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
     evidence:
       'Метаанализ Экерса и соавт. (2014, 26 рандомизированных исследований): при депрессии поведенческая активация помогает лучше контрольных условий.',
     sources:
-      'Martell C. R., Dimidjian S., Herman-Dunn R. Behavioral Activation for Depression: A Clinician’s Guide. 2nd ed. Guilford Press, 2022. Ekers D. et al. Behavioural activation for depression: an update of meta-analysis of effectiveness and sub group analysis. PLoS ONE, 2014.',
+      'Martell C. R., Dimidjian S., Herman-Dunn R. Behavioral Activation for Depression: A Clinician’s Guide. 2nd ed. Guilford Press, 2022. Ekers D. et al. Behavioural activation for depression: an update of meta-analysis of effectiveness and sub group analysis. PLoS ONE, 2014',
   },
   {
     id: 'socratic_dialogue',
@@ -48,16 +51,12 @@ export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
       'Резюмировать. Собрать услышанное коротко и словами клиента — лучше записать.',
       'Синтезирующий вопрос: как это сходится с мыслью, с которой начали? Вывод клиент делает сам.',
     ],
-    voice: [
-      tr(
-        'Ты говоришь, что никому не интересно тебя слушать. А кто за последний месяц о чём-то тебя спрашивал?',
-        'Вы говорите, что никому не интересно вас слушать. А кто за последний месяц о чём-то вас спрашивал?',
-      ),
-    ],
+    voice: socraticVoice(tr),
+    more: socraticBpd,
     cautions:
       'Вопросы, ведущие к заранее готовому ответу, клиент слышит как экзамен — Падески называет это «менять мнение» вместо «вести к открытию». В разгар детского режима вопросы не работают: сначала забота, потом разбор. Чтобы придумывать другие толкования, нужен достаточно сильный Здоровый Взрослый, поэтому при ПРЛ на первой фазе терапии сократический диалог не получается; дома искать альтернативы клиент начинает, когда Здоровый Взрослый окреп [Арнтц ПРЛ, гл. 6].',
     sources:
-      'Padesky C. A. Socratic questioning: Changing minds or guiding discovery? Доклад на European Congress of Behavioural and Cognitive Therapies, Лондон, 1993. [Арнтц ПРЛ, гл. 6].',
+      'Padesky C. A. Socratic questioning: Changing minds or guiding discovery? Доклад на European Congress of Behavioural and Cognitive Therapies, Лондон, 1993, [Арнтц ПРЛ, гл. 6], [Кембридж, гл. 7, бокс 7.1]',
   },
   {
     id: 'exposure',
@@ -76,15 +75,12 @@ export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
       'Сделать шаг и остаться в ситуации без защитных уловок — пока ожидание не проверено.',
       'Сразу после — сравнить ожидание с тем, что вышло. Повторять в разных местах и условиях.',
     ],
-    voice: [
-      tr(
-        'Чего именно ты ждёшь, когда войдёшь туда? Запишем — и после сверим.',
-        'Чего именно вы ждёте, когда войдёте туда? Запишем — и после сверим.',
-      ),
-    ],
+    voice: exposureVoice(tr),
+    more: exposureChildModeStevens,
     cautions:
       'Экспозиция «через силу» повторяет детский опыт, где с чувствами клиента не считались: шаг выбирает клиент. При остром кризисе сначала стабилизация. Экспозиция к травматическим воспоминаниям требует отдельной подготовки терапевта.',
     sources:
-      'Foa E. B., Kozak M. J. Emotional processing of fear: Exposure to corrective information. Psychological Bulletin, 1986, 99(1), 20–35. Craske M. G., Treanor M., Conway C. C., Zbozinek T., Vervliet B. Maximizing exposure therapy: An inhibitory learning approach. Behaviour Research and Therapy, 2014, 58, 10–23.',
+      'Foa E. B., Kozak M. J. Emotional processing of fear: Exposure to corrective information. Psychological Bulletin, 1986, 99(1), 20–35. Craske M. G., Treanor M., Conway C. C., Zbozinek T., Vervliet B. Maximizing exposure therapy: An inhibitory learning approach. Behaviour Research and Therapy, 2014, 58, 10–23, [Стивенс-Рёдигер, гл. 10]',
   },
+  problemSolving(tr),
 ];

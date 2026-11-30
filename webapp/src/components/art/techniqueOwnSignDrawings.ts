@@ -12,10 +12,21 @@ import {
   TryStep, Values,
 } from './TechniqueSignsSteps';
 import { CopingBypass, GuessMode, ModeFigures, NeedCycle, Scatter } from './TechniqueSignsArntz';
-import { ModePlan, PlanAhead, SafetyBubble } from './TechniqueSignsFarrell';
+import { ModePlan, ParentVoice, PlanAhead, SafetyBubble, StormNeed } from './TechniqueSignsFarrell';
 import {
   CriticMask, IfThen, IntimacyDialogue, ProbePhrase, RecentScene, ThreeParts, TraumaMap,
 } from './TechniqueSignsHeath';
+import { BalanceAxes, BodyModePositions, Genogram, StandAbove } from './TechniqueSignsRoediger';
+import { FarewellChair } from './TechniqueSignsRoedigerImg';
+import { DiaryColumns, SkillLadder } from './TechniqueSignsRoedigerSkills';
+import { ResonanceSphere } from './TechniqueSignsRoedigerChairs';
+import { FamilyBoard, FingerPuppets, InnerHouse } from './TechniqueSignsLuz';
+import { BodyScan, BreathingSpace, HealthyLight, SchemaLens } from './TechniqueSignsVreeswijk'; import { JugglingBalls, PauseTalk } from './TechniqueSignsMindful';
+import { LifeColumns, RuptureMend } from './TechniqueSignsRafaeli';
+import { TECHNIQUE_OWN_SIGN_ART_MORE } from './techniqueOwnSignDrawingsMore';
+import { UnsaidChairs } from './TechniqueSignsKelloggGrief';
+import { AssertiveVoice } from './TechniqueSignsKelloggAssert';
+import { ForceField, LoveCommittee } from './TechniqueSignsKelloggDecision';
 
 export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => ReactElement> = {
   scene_look: SceneLook, talk_inner: TalkInner, talk_screen: TalkScreen, talk_schema: TalkSchema,
@@ -25,7 +36,17 @@ export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => R
   approach: Approach, values: Values, life_line: LifeLine, window: ToleranceWindow,
   levels_heart: LevelsHeart, defusion: Defusion, pie: Pie, rewind: Rewind,
   scatter: Scatter, need_ring: NeedCycle, guess_mode: GuessMode, bypass: CopingBypass, figures: ModeFigures,
-  mode_plan: ModePlan, plan_ahead: PlanAhead, bubble: SafetyBubble, mask: CriticMask,
+  mode_plan: ModePlan, plan_ahead: PlanAhead, bubble: SafetyBubble, parent_voice: ParentVoice,
+  storm_need: StormNeed, mask: CriticMask,
   probe: ProbePhrase, intimacy: IntimacyDialogue, three_parts: ThreeParts,
-  trauma_lines: TraumaMap, recent_scene: RecentScene, if_then: IfThen,
+  trauma_lines: TraumaMap, recent_scene: RecentScene, if_then: IfThen, family_tree: Genogram,
+  finger_puppets: FingerPuppets, house_floors: InnerHouse, family_board: FamilyBoard, stand_above: StandAbove, balance_axes: BalanceAxes, side_seat: BodyModePositions,
+  breathing_space: BreathingSpace, body_scan: BodyScan, schema_lens: SchemaLens,
+  healthy_light: HealthyLight, juggling_balls: JugglingBalls, pause_talk: PauseTalk,
+  rupture_mend: RuptureMend, life_columns: LifeColumns,
+  resonance_sphere: ResonanceSphere, farewell_chair: FarewellChair,
+  skill_ladder: SkillLadder, diary_columns: DiaryColumns,
+  ...TECHNIQUE_OWN_SIGN_ART_MORE,
+  unsaid_chairs: UnsaidChairs, assertive_voice: AssertiveVoice,
+  love_committee: LoveCommittee, force_field: ForceField,
 };

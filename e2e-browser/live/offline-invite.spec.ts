@@ -1,12 +1,6 @@
 import { test, expect } from '@playwright/test';
-import {
-  USERS,
-  login,
-  apiAs,
-  failOnPageError,
-  openSettings,
-  openCabinetDisclaimerFree,
-} from './helpers';
+import { USERS, login, apiAs, failOnPageError, openSettings } from './helpers';
+import { openCabinetDisclaimerFree } from './disclaimer';
 
 // Живой проход «офлайн-клиент → приглашение из карточки → одна карточка»:
 // терапевт завёл карточку без аккаунта, записал в неё заметку,

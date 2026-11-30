@@ -64,15 +64,36 @@ export const MODE_IDS: readonly string[] = [
   'good_parent',
 ];
 
+/** Запросы и расстройства справочника (shared/src/schemaTherapy/guide/concerns/all.ts). */
+export const CONCERN_IDS: readonly string[] = [
+  'bpd',
+  'narcissism',
+  'depression',
+  'anxiety',
+  'ocd',
+  'adjustment_disorder',
+  'cluster_c',
+  'other_personality_disorders',
+  'adolescents',
+  'couples',
+  'ptsd',
+  'eating_disorders',
+  'neurodivergence',
+  'relationship_patterns',
+  'infant_regulation',
+  'addictions',
+];
+
 /** Свой режим терапевта: `cm_<id TherapistCustomMode>` (webapp/src/components/modeMap/useCustomModes.ts). */
 const CUSTOM_MODE_RE = /^cm_[A-Za-z0-9_-]{1,61}$/;
 
-export type KbIdKind = 'schema' | 'mode' | 'need' | 'modeOrCustom';
+export type KbIdKind = 'schema' | 'mode' | 'need' | 'concern' | 'modeOrCustom';
 
 const SETS: Record<Exclude<KbIdKind, 'modeOrCustom'>, ReadonlySet<string>> = {
   schema: new Set(SCHEMA_IDS),
   mode: new Set(MODE_IDS),
   need: new Set<string>(NEED_IDS),
+  concern: new Set(CONCERN_IDS),
 };
 
 /** id есть в справочнике (`modeOrCustom` — ещё и свой режим терапевта). */

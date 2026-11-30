@@ -72,6 +72,10 @@
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",
     "via": "test/e2e-support/stats-report.factory.ts"
   },
+  "src/bot/diary-jump-metrics.service.ts": {
+    "spec": "test/raw-sql-live-stats.e2e-spec.ts",
+    "via": "test/e2e-support/stats-report.factory.ts"
+  },
   "src/bot/entry-delete-metrics.service.ts": {
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",
     "via": "test/e2e-support/stats-report.factory.ts"
@@ -79,6 +83,9 @@
   "src/bot/game-metrics.service.ts": {
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",
     "via": "test/e2e-support/stats-report.factory.ts"
+  },
+  "src/bot/guide-client-context-metrics.ts": {
+    "spec": "test/raw-sql-live-admin-analytics.e2e-spec.ts"
   },
   "src/bot/login-ticket-metrics.service.ts": {
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",

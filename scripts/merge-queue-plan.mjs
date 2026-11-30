@@ -64,25 +64,25 @@ export function checksState(required, runs) {
 }
 
 /**
- * Один PR «в полёте»: свежий с идущим CI (чей пуш — не важно, не дольше
- * PENDING_GRACE_MS) или только что позеленевший — его ждут: подтянутый второй
- * сжёг бы круг CI впустую. Кандидаты — отставшие: зелёные по готовности, с
+ * «В полёте» (`flying`, первый — `wait`): свежий с идущим CI (чей пуш — не важно,
+ * не дольше PENDING_GRACE_MS) или только что позеленевший — его ждут: подтянутый
+ * второй сжёг бы круг CI впустую. Кандидаты — отставшие: зелёные по готовности, с
  * идущим прогоном, с отменённым (update-branch перезапускает), без прогона
  * (у конфликта CI не стартует — его сводит движок); красный чинит агент.
  */
 export function planQueue(prs, now) {
-  const wait = prs.find(
+  const flying = prs.filter(
     (p) =>
       p.behind === 0 &&
       ((p.checks.state === 'pending' && now - p.checks.since < PENDING_GRACE_MS) ||
         (p.checks.state === 'green' && now - p.checks.last < GREEN_GRACE_MS)),
   );
-  if (wait) return { wait, candidates: [] };
   const rank = { green: 0, pending: 1, cancelled: 2, missing: 3 };
   const candidates = prs
     .filter((p) => p.behind > 0 && p.checks.state in rank)
     .sort((a, b) => rank[a.checks.state] - rank[b.checks.state] || a.checks.last - b.checks.last || a.number - b.number);
-  return { wait: null, candidates };
+  // При wait одиночного подтягивания нет (candidates пуст), но отставшие нужны поезду: он забирает и летящих.
+  return { wait: flying[0] ?? null, candidates: flying.length ? [] : candidates, boarders: candidates, flying };
 }
 
 /** Прогоны, которые породил пуш очереди (update-branch или сведённый конфликт). */

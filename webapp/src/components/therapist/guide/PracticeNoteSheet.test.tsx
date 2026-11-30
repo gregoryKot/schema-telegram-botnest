@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Лист раздела «Для терапевта» (живой язык 2026-11): тот же каркас GuidePage, что у листов
 // режима, схемы и техники, — «Для терапевта» в шапке, герой с сутью и знаком раздела, «Что
-// делать» пунктами, «Как это звучит» в кавычках, `more` под «Подробнее», источники. Оболочка —
+// делать» пунктами, «Что сказать клиенту» в кавычках, `more` под «Подробнее», источники. Оболочка —
 // панель (ConceptFullscreenSheet `panel`): затемнение рядом закрывает лист, как «Закрыть», а
 // лист без `panel` остаётся на весь экран, без затемнения. Содержание — фикстура, не
 // shared/src/schemaTherapy/guide/practice.ts.
@@ -22,18 +22,18 @@ function renderNote(note: PracticeNote = NOTE) {
 }
 
 describe('PracticeNoteSheet', () => {
-  it('шапка «Для терапевта»; герой — заголовок, суть и знак раздела; затем «Что делать», «Как это звучит», источники', () => {
+  it('шапка «Для терапевта»; герой — заголовок, суть и знак раздела; затем «Что делать», «Что сказать клиенту», источники', () => {
     const { dialog } = renderNote();
     expect(within(dialog).getByText('Для терапевта')).toBeTruthy();
     expect(within(dialog).getByRole('heading', { level: 2, name: NOTE.title })).toBeTruthy();
     expect(within(dialog).getByText(NOTE.summary)).toBeTruthy();
     expect(dialog.querySelector('.gd-hero svg.pp-art--hero')).not.toBeNull();
-    expect(regions()).toEqual(['Что делать', 'Как это звучит']);
+    expect(regions()).toEqual(['Что делать', 'Что сказать клиенту']);
     const points = within(screen.getByRole('region', { name: 'Что делать' })).getAllByRole('listitem');
     expect(points.map((li) => li.textContent)).toEqual(NOTE.points);
     expect(screen.getByText(`«${NOTE.voice![0]}»`)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Источники/ }));
-    expect(screen.getByText(NOTE.sources)).toBeTruthy();
+    expect(screen.getByText('Клиническое руководство по схема-терапии, 2020')).toBeTruthy();
   });
 
   it('`more` — под «Подробнее»: закрыто, по тапу открывается', () => {

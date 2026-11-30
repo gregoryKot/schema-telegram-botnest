@@ -4,15 +4,16 @@ import { practiceNoteLook } from './guideLook';
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuidePage } from './GuideSheet';
 import { articleAddress } from './marks/guideMarkModel';
+import { pointAction, type PlanFn } from './guidePlanAction';
 
 /**
  * Лист раздела «Для терапевта» «Справочника» (#995, шаг 4; живой язык 2026-11): каркас
  * GuidePage, общий с листами режима, схемы и техники, — в шапке «Для терапевта», герой с
- * сутью (`summary`) и знаком раздела на бумаге его группы (practiceNoteLook), «Что делать» пунктами, «Как это
- * звучит», под «Подробнее» — пункты `more`, мелко источники. Раздел без своего знака — без
+ * сутью (`summary`) и знаком раздела на бумаге его группы (practiceNoteLook), «Что делать» пунктами, «Что
+ * сказать клиенту», под «Подробнее» — пункты `more`, мелко источники. Раздел без своего знака — без
  * картинки, а не с чужой.
  */
-export function PracticeNoteSheet({ note, onClose }: { note: PracticeNote; onClose: () => void }) {
+export function PracticeNoteSheet({ note, onPlan, onClose }: { note: PracticeNote; onPlan?: PlanFn; onClose: () => void }) {
   const points = note.points.filter((p) => p.trim());
   const at = articleAddress('note', note.id);
   return (
@@ -23,7 +24,7 @@ export function PracticeNoteSheet({ note, onClose }: { note: PracticeNote; onClo
     >
       {points.length > 0 && (
         <GuideSection title="Что делать" address={at('points')}>
-          <GuidePoints items={points} />
+          <GuidePoints items={points} action={pointAction(onPlan, { kind: 'note', id: note.id }, 'points', note.group)} />
         </GuideSection>
       )}
       <GuideVoice lines={note.voice} address={at('voice')} />

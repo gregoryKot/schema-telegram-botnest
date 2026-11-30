@@ -26,7 +26,12 @@ export const FEATURES: readonly FeatureDef[] = [
   {
     id: 'diary',
     title: 'Дневник и трекер',
-    events: ['today_streak_toggle', 'tracker_skip', 'diary_quick_save'],
+    events: [
+      'today_streak_toggle',
+      'tracker_skip',
+      'diary_quick_save',
+      'done_next_step',
+    ],
   },
   {
     id: 'calm',
@@ -49,6 +54,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'screen_block_toggle',
       'screen_block_move',
       'home_tile',
+      'first_tour',
     ],
   },
   {
@@ -99,6 +105,7 @@ export const FEATURES: readonly FeatureDef[] = [
     title: 'Паттерны со вкладки Я',
     events: ['profile_pattern_open'],
   },
+  { id: 'diary-jump', title: 'Переходы из Записей', events: ['diary_jump'] },
   {
     id: 'notify',
     title: 'Уведомления',
@@ -155,6 +162,8 @@ export const FEATURES: readonly FeatureDef[] = [
       'cabinet_guide_table_open',
       'cabinet_guide_answer_show',
       'cabinet_guide_answer_link',
+      'guide_client_context_open',
+      'guide_concept_add',
       'guide_mark_added',
     ],
   },
@@ -193,7 +202,19 @@ export const FEATURES: readonly FeatureDef[] = [
   {
     id: 'case',
     title: 'Разбор случая',
-    events: ['case_started', 'case_scene', 'case_recognized', 'case_finished'],
+    events: [
+      'case_started',
+      'case_scene',
+      'case_recognized',
+      'case_finished',
+      'case_map_opened',
+      'case_need_tracker',
+    ],
+  },
+  {
+    id: 'self_map',
+    title: 'Карта себя',
+    events: ['self_map_link', 'weekly_repeat_queued'],
   },
   {
     id: 'game',

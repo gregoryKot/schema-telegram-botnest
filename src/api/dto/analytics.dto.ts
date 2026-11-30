@@ -2,7 +2,6 @@ import { IsIn, IsObject, IsOptional } from 'class-validator';
 import {
   ACCOUNT_LINK_FAIL_REASONS,
   ACCOUNT_LINK_HOSTS,
-  ANALYTICS_EVENTS,
   CRISIS_SURFACES,
   CUSTOMIZE_ENTRY_POINTS,
   HOME_SCREEN_ACTIONS,
@@ -16,15 +15,17 @@ import {
   CUSTOMIZABLE_SCREENS,
   SIGNUP_SOURCES,
   PROFILE_PATTERN_KINDS,
+  DIARY_JUMP_TARGETS,
   ENTRY_DELETE_TYPES,
 } from '../../analytics/analytics.constants';
+import { CLIENT_ANALYTICS_EVENTS } from '../../analytics/client-events.constants';
 
 // DTO для POST /api/event (правило №6: рантайм-валидация декораторами +
 // глобальный ValidationPipe whitelist). name — из allow-list; meta — опциональный
 // маленький объект без PII. Валидация конкретных полей meta (напр. kind) —
 // в сервисе/контроллере по событию, т.к. форма meta зависит от name.
 export class TrackEventDto {
-  @IsIn(ANALYTICS_EVENTS)
+  @IsIn(CLIENT_ANALYTICS_EVENTS)
   name!: string;
 
   @IsOptional()
@@ -73,6 +74,9 @@ export const CUSTOMIZABLE_SCREEN_SET: ReadonlySet<string> = new Set(
 export const SIGNUP_SOURCE_SET: ReadonlySet<string> = new Set(SIGNUP_SOURCES);
 export const PROFILE_PATTERN_KIND_SET: ReadonlySet<string> = new Set(
   PROFILE_PATTERN_KINDS,
+);
+export const DIARY_JUMP_TARGET_SET: ReadonlySet<string> = new Set(
+  DIARY_JUMP_TARGETS,
 );
 export const ENTRY_DELETE_TYPE_SET: ReadonlySet<string> = new Set(
   ENTRY_DELETE_TYPES,

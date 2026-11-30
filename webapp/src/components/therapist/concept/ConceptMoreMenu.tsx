@@ -5,7 +5,7 @@ import { useMenuPick } from '../../useMenuPick';
 import { CANVAS_HINT, EXPAND_HINT, type GraphActions } from './conceptHeadText';
 import { CONCEPT_EXPORT_EMPTY } from '../../../../../shared/src/therapy/conceptExport';
 
-// Меню «⋯ Ещё» шапки вкладки «Концептуализация» (#879): экспорт, картинка, лист на весь экран и холст — редкие
+// Меню «⋯» шапки вкладки «Концептуализация» (#879): экспорт, картинка, лист на весь экран и холст — редкие
 // действия в одном меню, чтобы шапка не читалась как панель инструментов. Закрывается по выбору пункта.
 export function ConceptMoreMenu({ onExport, exportEmpty, graph }: { onExport: () => void; exportEmpty: boolean; graph?: GraphActions }) {
   const { open, setOpen, btnRef, pick } = useMenuPick();
@@ -20,7 +20,7 @@ export function ConceptMoreMenu({ onExport, exportEmpty, graph }: { onExport: ()
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
       >
-        ⋯<span className="tcp-more-txt"> Ещё</span>
+        ⋯
       </button>
       {open && (
         <Dropdown anchorRef={wrapRef} onClose={() => setOpen(false)} role="menu" label="Ещё действия" className="tcp-menu">

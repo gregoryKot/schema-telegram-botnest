@@ -1,16 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { foldFirstSentence, liftCites } from './guideTextModel';
+import { useEffect, useId, useRef, useState } from 'react';
+import { useGuideCites, setGuideCites } from './guideCites';
+import { foldFirstSentence, liftCites, PARAGRAPH_MAX } from './guideTextModel';
+import { CiteTail, Paras } from './GuidePara';
 
-/** Метки книг тихой строкой в конце абзаца: фраза читается без скобок, книги — на вкладке «Теория». */
-export function CiteTail({ cites }: { cites: string[] }) {
-  return cites.length ? <>{' '}<span className="gd-cite">{cites.join(' · ')}</span></> : null;
-}
-
-/** Текст листа: метки книг «[Кембридж, гл. 8]» уходят из фразы в конец абзаца. */
-export function Cited({ text }: { text: string }) {
-  const lifted = liftCites(text);
-  return <>{lifted.text}<CiteTail cites={lifted.cites} /></>;
-}
+export { CiteTail, Cited } from './GuidePara';
 
 /** Длинный пункт — первая фраза и «ещё», короткий — целиком; всё в одном span, иначе в шаге-grid куски разъезжаются по ячейкам. */
 export function FoldText({ text: raw }: { text: string }) {
@@ -27,14 +20,31 @@ export function FoldText({ text: raw }: { text: string }) {
     el.addEventListener('beforematch', onMatch);
     return () => el.removeEventListener('beforematch', onMatch);
   }, [open, text]);
-  if (!fold) return <span className="gd-fold-text">{text}<CiteTail cites={cites} /></span>;
+  if (!fold) return <span className="gd-fold-text"><Paras text={text} tail={<CiteTail cites={cites} />} /></span>;
   return (
     <span className="gd-fold-text">
-      {fold.head}{' '}
-      <span ref={restRef} className="gd-fold-rest" hidden={!open}>{fold.rest}<CiteTail cites={cites} />{' '}</span>
+      <Paras text={fold.head} />{' '}
+      <span ref={restRef} className="gd-fold-rest" hidden={!open}><Paras text={fold.rest} block={text.length > PARAGRAPH_MAX} tail={<CiteTail cites={cites} />} />{' '}</span>
       <button type="button" className="ds-link gd-fold" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>
         {open ? 'свернуть' : 'ещё'}
       </button>
     </span>
+  );
+}
+
+/** Тумблер «Метки книг в тексте» в «Источниках» листа: весь ряд — его label. */
+export function CitesSwitch() {
+  const on = useGuideCites();
+  const id = useId();
+  return (
+    <label htmlFor={id} className="gd-cites">
+      <span>
+        <span className="gd-cites-title">Метки книг в тексте</span>
+        <span className="ds-sub">В конце абзаца — книга и глава, откуда он взят</span>
+      </span>
+      <button id={id} type="button" role="switch" aria-checked={on} aria-label="Метки книг в тексте" className="ds-switch" onClick={() => setGuideCites(!on)}>
+        <span className="ds-switch-knob" />
+      </button>
+    </label>
   );
 }

@@ -7,15 +7,30 @@ import * as guide from '../../../../shared/src/schemaTherapy/guide';
 import { REFERENCE_TABS, buildReference } from './guideReferenceModel';
 import { GuideReferenceList } from './GuideReferenceList';
 import { GuideSchemaTable } from './GuideSchemaTable';
+import { MemoryRouter } from 'react-router-dom';
+import { ConcernGuideSheet } from '../../components/therapist/guide/ConcernGuideSheet';
+import { TechniqueSheet } from '../../components/therapist/guide/TechniqueSheet';
+import { GuideSection } from '../../components/therapist/guide/GuideSection';
+import { GuidePoints } from '../../components/therapist/guide/GuidePoints';
+import { GuideCard } from '../../components/therapist/guide/GuideCard';
+import { PARAGRAPH_MAX as LIMIT, splitParagraphs } from '../../components/therapist/guide/guideTextModel';
 
 /** Потолок абзаца без меток книг: длиннее — делить на абзацы, список или пары «термин — суть». */
-const PARAGRAPH_MAX = 300;
-const READING = 'p, li, .sg-hint';
+const PARAGRAPH_MAX = LIMIT;
+const READING = 'p, li, .sg-hint, .gd-para';
+
+/** Свой текст блока: без вложенных абзацев и пунктов, их считают отдельно. */
+function ownText(el: Element): string {
+  const copy = el.cloneNode(true) as Element;
+  copy.querySelectorAll(`${READING}, button`).forEach((n) => n.remove());
+  return copy.textContent ?? '';
+}
 
 /** Абзацы и пункты длиннее потолка; метки книг «[Янг, гл. 1]» не считаются. Пустой список — текст в порядке. */
 function wallProblems(root: ParentNode): string[] {
-  return [...root.querySelectorAll(READING)]
-    .map((el) => (el.textContent ?? '').replace(/\s*\[[^[\]]+\]/g, '').trim())
+  // Библиография («Источники») — перечень ссылок, а не текст для чтения.
+  return [...root.querySelectorAll(READING)].filter((el) => !el.closest('.gd-sources'))
+    .map((el) => ownText(el).replace(/\s*\[[^[\]]+\]/g, '').trim())
     .filter((text) => text.length > PARAGRAPH_MAX)
     .map((text) => `${text.length} знаков: «${text.slice(0, 40)}…»`);
 }
@@ -30,7 +45,8 @@ describe('справочник: текст для чтения не полотн
     const intro = container.querySelector('.gst-intro')!;
     expect(intro.querySelectorAll('.gst-style')).toHaveLength(3);
     expect(intro.querySelectorAll('.gst-levels li')).toHaveLength(4);
-    expect(intro.querySelectorAll('.gd-cite').length).toBeGreaterThan(0);
+    expect(intro.querySelectorAll('.gd-cite')).toHaveLength(0); // метки книг скрыты, пока не включены в «Источниках»
+    expect(intro.textContent).not.toMatch(/\[[А-Я][^\]]*\]/);
     expect(wallProblems(intro)).toEqual([]);
   });
 
@@ -57,5 +73,58 @@ describe('справочник: текст для чтения не полотн
     const split = box(`<p>${'а'.repeat(200)}</p><ul><li>${'а'.repeat(200)}</li></ul>`);
     expect(wallProblems(split)).toEqual([]);
     expect(wallProblems(box(`<p>${'а'.repeat(290)} [Арнтц ПРЛ, гл. 2; Rijkeboer &amp; Lobbestael, 2012; van Wijk-Herbrink et al., 2018]</p>`))).toEqual([]);
+  });
+
+  const STONE = `${'Первая фраза ровно такая, какой бывает длинное объяснение в справочнике. '.repeat(3)}`;
+  const WALL = `${STONE}${STONE}${STONE}`.trim();
+
+  it('общие блоки листа делят стену на абзацы: раздел, пункт списка, карточка', () => {
+    const { container } = render(<div>
+      <GuideSection title="Раздел" text={WALL} />
+      <GuidePoints items={[WALL]} />
+      <ul><GuideCard title="Карточка" text={WALL} /></ul>
+    </div>);
+    fireEvent.click(screen.getByRole('button', { name: /Карточка/ }));
+    expect(container.querySelectorAll('.gd-para').length).toBeGreaterThanOrEqual(6);
+    expect(wallProblems(container)).toEqual([]);
+  });
+
+  it('запрос «ПРЛ»: «Режимная модель» не стена', () => {
+    const bpd = guide.buildConcernGuides(tr).find((c) => c.id === 'bpd')!;
+    const { container } = render(<MemoryRouter><ConcernGuideSheet concern={bpd} onClose={() => {}} /></MemoryRouter>);
+    expect(container.querySelector('[aria-label="Режимная модель"]')).not.toBeNull();
+    expect(wallProblems(container)).toEqual([]);
+  });
+
+  it('«Когда не делать» у каждой техники — абзацами', () => {
+    for (const t of guide.buildTechniqueGuides(tr).filter((x) => x.cautions)) {
+      const { container, unmount } = render(<MemoryRouter><TechniqueSheet technique={t} onClose={() => {}} /></MemoryRouter>);
+      expect(wallProblems(container), t.id).toEqual([]);
+      unmount();
+    }
+  });
+
+  const ENTRIES: Record<string, () => unknown[]> = {
+    mode: () => guide.buildModeGuides(tr), technique: () => guide.buildTechniqueGuides(tr),
+    schema: () => guide.buildSchemaDomainGuides(tr), note: () => guide.practiceNotes(tr),
+    concern: () => guide.buildConcernGuides(tr), phase: () => guide.buildPhaseGuides(tr), need: () => guide.needGuides(),
+  };
+  const textWalls = (v: unknown, path: string): string[] => {
+    if (typeof v === 'string') {
+      const text = v.replace(/\s*\[[^[\]]+\]/g, '').trim();
+      return splitParagraphs(text).filter((p) => p.length > PARAGRAPH_MAX).map((p) => `${path}: ${p.slice(0, 40)}…`);
+    }
+    if (Array.isArray(v)) return v.flatMap((x, i) => textWalls(x, `${path}[${i}]`));
+    if (v && typeof v === 'object') return Object.entries(v).filter(([k]) => k !== 'sources').flatMap(([k, x]) => textWalls(x, `${path}.${k}`));
+    return [];
+  };
+
+  it.each(Object.keys(ENTRIES))('все текстовые поля записей вида %s делятся на абзацы до потолка', (kind) => {
+    expect(ENTRIES[kind]().flatMap((e, i) => textWalls(e, `${kind}#${i}`))).toEqual([]);
+  });
+
+  it('красный образец данных: фраза в 400 знаков без «;» и «:» неделима', () => {
+    expect(textWalls('а'.repeat(400), 'x')).toHaveLength(1);
+    expect(textWalls(`${'а'.repeat(200)}. ${'Б'.repeat(200)}`, 'x')).toEqual([]);
   });
 });

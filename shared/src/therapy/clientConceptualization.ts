@@ -16,6 +16,8 @@ export interface ClientConceptualizationBase {
   clientId: UserId;
   schemaIds: string[];
   modeIds: string[];
+  /** Запросы и расстройства справочника — отметки терапевта, клиенту не уходят (нет у старого кэша). */
+  concernIds?: string[];
   earlyExperience: string | null;
   unmetNeeds: string | null;
   triggers: string | null;
@@ -27,6 +29,8 @@ export interface ClientConceptualizationBase {
   modeLinks: ConceptModeLink[];
   /** Тексты схем графической концептуализации (legacy-строки — []). */
   schemaLinks: ConceptSchemaLink[];
+  /** Поля, которые на сервере не расшифровались: пришли пустыми, но не «пусто»; запись в них — 409. */
+  unreadable?: string[];
   needLinks?: ConceptNeedLink[]; // колесо потребностей (needLinks.ts); нет у старого кэша
   history: ConceptSnapshot[];
   /** Когда терапевт показал клиенту схему случая; null — не показана (нет у старого кэша). */

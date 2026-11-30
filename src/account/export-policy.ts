@@ -175,6 +175,12 @@ export const EXPORT_POLICY: Record<string, ExportDecision> = {
       'ключами можно слать человеку уведомления от имени приложения; ' +
       'устройство, а не данные о человеке',
   },
+  Subscription: {
+    status: 'withhold',
+    reason:
+      'платёжная подписка: cancelToken — ссылка управления без входа, ' +
+      'email и данные списаний — платёжные; не выдаём файлом экспорта',
+  },
   WebSession: {
     status: 'withhold',
     reason:
@@ -200,6 +206,8 @@ export const USER_EXPORT_SELECT = {
   firstName: true,
   role: true,
   disclaimerAccepted: true,
+  disclaimerAcceptedAt: true,
+  consentVersion: true,
   addressForm: true,
   // Настройки уведомлений и счётчики движка: почему сообщения приходят так часто — тоже данные о человеке.
   notifyEnabled: true,
@@ -208,6 +216,7 @@ export const USER_EXPORT_SELECT = {
   notifyTimezoneChosen: true,
   notifyReminderEnabled: true,
   notifySummaryEnabled: true,
+  notifyWeeklyRepeatEnabled: true,
   notifyFrequency: true,
   notifyAdaptiveLevel: true,
   notifyIgnoredCount: true,

@@ -100,6 +100,31 @@ describe('getClients — «сегодня» по календарю клиент
     return new Map(list.map((c) => [c.telegramId, c]));
   }
 
+  // Т8 (аудит 11-29): список клиентов у терапевта — только то, что обещано
+  // «всегда» (shared/src/therapy/therapistLinkCopy.ts): трекер и данные связи.
+  // Дневники, карточки, схемы и тест — за тумблерами; новое поле в обзоре —
+  // осознанное решение, не побочный эффект.
+  it('поля обзора — трекер и связь, без дневников, карточек, профиля', async () => {
+    const c = (await clientsById()).get(MSK_TODAY)!;
+    expect(Object.keys(c).sort()).toEqual([
+      'clientAlias',
+      'daysSinceActive',
+      'lastActiveDate',
+      'meetingDays',
+      'memo',
+      'name',
+      'nextSession',
+      'recentIndexHistory',
+      'relationCreatedAt',
+      'schemaIds',
+      'streak',
+      'telegramId',
+      'therapyStartDate',
+      'todayIndex',
+      'urlCode',
+    ]);
+  });
+
   it('Москва, 00:10: оценка 27-го — сегодняшняя (индекс, lastActiveDate = его сегодня)', async () => {
     const c = (await clientsById()).get(MSK_TODAY)!;
     expect(c.todayIndex).toBe(7);

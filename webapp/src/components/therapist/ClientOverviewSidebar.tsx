@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import type { TherapyClientSummary } from '../../api';
 import { NextSessionCard, StartDateCard } from './ClientSessionInfoCards';
 import { OfflineInviteCard } from './OfflineInviteCard';
@@ -6,7 +5,6 @@ import { MeetingDaysCard } from './MeetingDaysCard';
 import { ClientTrackerSheet } from './ClientTrackerSheet';
 import { needBars } from './clientOverviewModel';
 import type { ClientDetail } from './clientSheetTypes';
-import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { CONCEPT_EXPORT_EMPTY } from '../../../../shared/src/therapy/conceptExport';
 import { isVirtualClient } from '../../../../shared/src/therapy/clientSheetHelpers';
 
@@ -15,9 +13,8 @@ interface Props {
   detail: ClientDetail;
 }
 
-// Сайдбар «Обзора» (#906; живая бумага — b30). «Встречи» — один лист неба (ENTITY_LOOK.therapist, Talk один раз)
-// с тремя строками вместо тёмной плитки и трёх белых карточек; трекер — лист соломы (ClientTrackerSheet).
-// Действия внизу — строка кнопок без карточки: рамка вокруг рамочных кнопок — шум.
+// Сайдбар «Обзора» (#906, #1840 П3). «Встречи» — строки ключ-значение между тонкими линиями; трекер — лист соломы
+// (ClientTrackerSheet) со строками на бумаге; действия внизу — тихие, без карточки.
 export function ClientOverviewSidebar({ selectedClient, detail }: Props) {
   const { clientHistory, setClientTab, exportCopied, exportEmpty, handleExport } = detail;
   // «+ Задание» и «+ Заметка» — в шапке (ноутбук) или первой строкой «Обзора» (телефон,
@@ -27,7 +24,7 @@ export function ClientOverviewSidebar({ selectedClient, detail }: Props) {
 
   return (
     <aside className="tk-side">
-      <section className="pp-paper tk-meet" style={{ '--h': ENTITY_LOOK.therapist.hue } as CSSProperties}>
+      <section className="pp-block pp-block--note tk-meet">
         <NextSessionCard selectedClient={selectedClient} detail={detail} />
         <MeetingDaysCard key={String(selectedClient.telegramId)} selectedClient={selectedClient} detail={detail} />
         <StartDateCard selectedClient={selectedClient} detail={detail} />

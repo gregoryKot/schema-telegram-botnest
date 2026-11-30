@@ -2,26 +2,33 @@ import type { PracticeNotesBuilder } from './types';
 import { buildPracticeAssessment } from './practiceAssessment';
 import { buildPracticeConceptualization } from './practiceConceptualization';
 import { buildPracticeCourse } from './practiceCourse';
-import { buildPracticeChange } from './practiceChange';
+import { buildPracticeChangeWithLuz as buildPracticeChange } from './practiceLuzHomework';
 import { buildPracticeEmdr } from './practiceEmdr';
-import { buildPracticeEndingAll } from './practiceEndingAll';
+import { buildPracticeChildren } from './practiceChildren';
+import { buildPracticeEndingWithLuz as buildPracticeEndingAll } from './practiceLuzHomework';
 import { buildPracticeOnline } from './practiceOnline';
 import { buildPracticeSituations } from './practiceSituations';
 import { buildPracticeTherapist } from './practiceTherapist';
 import { buildPracticeStuck } from './practiceStuck';
-import { buildPracticeYoungSession } from './practiceYoungSession';
+import { buildPracticeYoungSessionWithLuz as buildPracticeYoungSession } from './luzSourcesWrap';
 import { buildPracticeYoungStart } from './practiceYoungStart';
 import { buildPracticeTherapistHeath } from './practiceModeReset';
+import { buildPracticeRoedigerAll } from './practiceRoedigerAll';
+import { buildPracticeModeStates } from './practiceModeStates';
+import { buildPracticeMethodFarrellShaw } from './practiceMethodFarrellShaw';
+import { buildPracticeMindfulness } from './practiceMindfulness';
+import { buildPracticeMbstWithAdhd as buildPracticeMbst } from './practiceNeuroAdhd';
+import { buildPracticeMbstGroup } from './practiceMbstGroup';
+import { buildPracticeCouplesWithEmotionalLearning as buildPracticeCouples } from './practiceEmotionalLearning';
+import { buildPracticeInfantModes } from './practiceInfantModes';
+import { buildPracticeKahyaReiss as buildPracticeKahya } from './practiceKahyaReiss';
+import { buildPracticeChairworkKellogg } from './practiceChairworkKellogg';
+import { buildPracticeAssertivenessKellogg } from './practiceAssertivenessKellogg';
+import { buildPracticeChairworkKelloggTrauma } from './practiceChairworkKelloggTrauma';
+import { buildPracticeSelfPartsKellogg } from './practiceSelfPartsKellogg';
 
-/**
- * «Для терапевта»: что добавляют к рамке другие книги, три источника
- * тупиков, «болтовня» вместо терапии, ошибки в методе; схемы терапевта,
- * супервизия и выгорание — в practiceTherapist.ts. Трудные ситуации в сессии, групповой формат и намеренная
- * практика — в practiceSituations.ts, порядок разделов на листе — этот.
- * Источник — разделы справочника (версия на 65 страниц) «Что добавляют к рамке другие книги»,
- * «Частые ошибки терапевта», «Трудные ситуации в сессии», «Групповая схема-терапия», «Намеренная практика».
- * Форма листа: суть, 3–5 пунктов, «Как это звучит» и «Подробнее» — как у режимов и схем.
- */
+/** «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание — practiceTherapist.ts, трудные ситуации и группа — practiceSituations.ts; порядок разделов — здесь.
+ *  Форма листа: суть, 3–5 пунктов, «Как это звучит» и «Подробнее» — как у режимов и схем. */
 export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   {
     id: 'frame_additions',
@@ -34,7 +41,7 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
       'Смотреть на тело. Схема живёт и как телесная привычка: поза, дыхание, напряжение. По телу узнают режим, а в телесных экспериментах складываются новые привычки [Хис, гл. 3].',
       'Не спешить с выводами. В диагностике через чувства и образы контакт важнее сбора фактов, а функцию режима не присваивают по умолчанию [Хис, гл. 2].',
       'Разложить режимы на стульях. Копинговый режим — на «главной сцене», Критик и ребёнок — в «закулисье». Клиент видит, что за привычными мыслями есть что-то ещё, и его не захлёстывает [Рёдигер, гл. 6].',
-      'Держать в уме Уязвимого Ребёнка. Большинство схем живёт в нём, поэтому его считают базовым режимом [Рафаэли, гл. 9].',
+      'Держать в уме Уязвимого Ребёнка. Большинство схем живёт в нём, поэтому с точки зрения работы со схемами его считают базовым режимом [Рафаэли, гл. 9].',
     ],
     more: [
       'Семь паттернов Локвуд и Сэмсон: эмоциональная забота и безусловная любовь; лёгкость общения и эмоциональная открытость; поддержка автономии; предоставление автономии; надёжность; внутренняя ценность; уверенность и компетентность. Привязанность, тепло, доступность в рамках, терпимость к ошибкам, границы и наставничество — части первого, самого широкого. Паттерны выведены из воспоминаний взрослых о родителях, а не из практики терапевтов; как применять — «Семь паттернов заботы на сессии» [Хис, гл. 4, Локвуд и Сэмсон].',
@@ -56,6 +63,20 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeChange(tr),
   ...buildPracticeEndingAll(tr),
   ...buildPracticeEmdr(tr),
+  ...buildPracticeChildren(tr),
   ...buildPracticeYoungStart(tr),
   ...buildPracticeYoungSession(tr),
+  ...buildPracticeRoedigerAll(tr),
+  ...buildPracticeModeStates(tr),
+  ...buildPracticeMethodFarrellShaw(tr),
+  ...buildPracticeMindfulness(tr),
+  ...buildPracticeMbst(tr),
+  ...buildPracticeMbstGroup(tr),
+  ...buildPracticeCouples(tr),
+  ...buildPracticeInfantModes(tr),
+  ...buildPracticeKahya(tr),
+  ...buildPracticeChairworkKellogg(tr),
+  ...buildPracticeAssertivenessKellogg(tr),
+  ...buildPracticeChairworkKelloggTrauma(tr),
+  ...buildPracticeSelfPartsKellogg(tr),
 ];

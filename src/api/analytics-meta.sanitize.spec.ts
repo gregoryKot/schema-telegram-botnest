@@ -315,6 +315,14 @@ describe('sanitizeMeta', () => {
     ).toEqual({ from: 'vulnerable_child', to: 'helpless_surrenderer' });
   });
 
+  it('diary_jump: to pattern/tracker/case проходит, лишнее срезается', () => {
+    expect(sanitizeMeta('diary_jump', { to: 'case', text: 'x' })).toEqual({
+      to: 'case',
+    });
+    expect(sanitizeMeta('diary_jump', { to: 'home' })).toBeUndefined();
+    expect(sanitizeMeta('diary_jump', {})).toBeUndefined();
+  });
+
   it('profile_pattern_open: kind schema/mode проходит', () => {
     expect(sanitizeMeta('profile_pattern_open', { kind: 'schema' })).toEqual({
       kind: 'schema',
@@ -1010,5 +1018,72 @@ describe('messenger_launch_failed', () => {
 describe('ysq_data_deleted', () => {
   it('attempts с клиента отбрасывается — подделка не попадёт в /stats', () => {
     expect(sanitizeMeta('ysq_data_deleted', { attempts: 3 })).toBeUndefined();
+  });
+});
+
+// Лист справочника «для клиента» (#1856): только откуда и что открыли, без клиента и записи.
+describe('guide_client_context_open', () => {
+  it('известные from и kind проходят, лишние поля отбрасываются', () => {
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'concept',
+        kind: 'mode',
+        clientId: '555',
+      }),
+    ).toEqual({ from: 'concept', kind: 'mode' });
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'guide_clients',
+        kind: 'all',
+      }),
+    ).toEqual({ from: 'guide_clients', kind: 'all' });
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'concept',
+        kind: 'concern',
+      }),
+    ).toEqual({ from: 'concept', kind: 'concern' });
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'plan_advice',
+        kind: 'schema',
+      }),
+    ).toEqual({ from: 'plan_advice', kind: 'schema' });
+  });
+
+  it('чужое значение или нет поля — meta отбрасывается целиком', () => {
+    expect(
+      sanitizeMeta('guide_client_context_open', { from: 'evil', kind: 'mode' }),
+    ).toBeUndefined();
+    expect(
+      sanitizeMeta('guide_client_context_open', { from: 'concept', kind: 'x' }),
+    ).toBeUndefined();
+    expect(
+      sanitizeMeta('guide_client_context_open', { from: 'concept' }),
+    ).toBeUndefined();
+  });
+});
+
+describe('guide_concept_add', () => {
+  it('известные from и kind проходят, лишнее отбрасывается', () => {
+    expect(
+      sanitizeMeta('guide_concept_add', {
+        from: 'badge',
+        kind: 'concern',
+        clientId: '555',
+      }),
+    ).toEqual({ from: 'badge', kind: 'concern' });
+    expect(
+      sanitizeMeta('guide_concept_add', { from: 'card', kind: 'mode' }),
+    ).toEqual({ from: 'card', kind: 'mode' });
+  });
+
+  it('значения чужого события и неизвестные — meta отбрасывается', () => {
+    expect(
+      sanitizeMeta('guide_concept_add', { from: 'concept', kind: 'mode' }),
+    ).toBeUndefined();
+    expect(
+      sanitizeMeta('guide_concept_add', { from: 'badge', kind: 'all' }),
+    ).toBeUndefined();
   });
 });

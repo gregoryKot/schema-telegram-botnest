@@ -1,4 +1,7 @@
 // Разбор текста листа справочника для показа: метки книг — в конец абзаца, длинный пункт — первой фразой.
+import { notSentenceEnd } from './guideSentences';
+
+export { PARAGRAPH_MAX, splitParagraphs } from './guideSentences';
 
 /** Текст без меток книг и сами метки по порядку, без повторов: метка «[Арнтц ПРЛ, гл. 9]» уходит из фразы в тихую строку
  *  в конце абзаца (Cited), расшифровка — на вкладке «Теория» (sources.ts). */
@@ -10,10 +13,12 @@ export function liftCites(text: string): { text: string; cites: string[] } {
 /** Пункт короче — показывается целиком: свёртка ради одной строки только мешает. */
 const FOLD_MIN = 220;
 const REST_MIN = 60;
+/** Голова короче — не фраза, а обрывок («1.», «См.»): пункт сворачивался в «1. ещё». */
+const HEAD_MIN = 25;
 
 /**
  * Первая фраза длинного пункта и остаток — для свёртки «ещё». Конец фразы — точка, «!», «?» или «…»
- * вне скобок перед заглавной, кавычкой или скобкой; «гл. 9» и «т. е.» фразу не рвут. Короткий пункт или
+ * вне скобок перед заглавной, кавычкой или скобкой; «гл. 9», «т. е.», инициалы и номер пункта «1.» фразу не рвут. Короткий пункт или
  * пункт одной фразой — `null`, показывается целиком.
  */
 export function foldFirstSentence(text: string): { head: string; rest: string } | null {
@@ -24,10 +29,12 @@ export function foldFirstSentence(text: string): { head: string; rest: string } 
     if (ch === '[' || ch === '(') depth++;
     else if ((ch === ']' || ch === ')') && depth > 0) depth--;
     else if (depth === 0 && '.!?…'.includes(ch) && /^\s+[«"([A-ZА-ЯЁ]/.test(text.slice(i + 1, i + 4))) {
+      if (ch === '.' && notSentenceEnd(text.slice(0, i))) continue;
       // Метка книги сразу за точкой («…противоядие. [Арнтц, 8.1] Если…») остаётся с первой фразой.
       const tail = text.slice(i + 1).match(/^(\s*\[[^[\]]+\][.!?…]?)?/)![0];
       const end = i + 1 + tail.length;
       const head = text.slice(0, end).trim();
+      if (head.length < HEAD_MIN) continue;
       const rest = text.slice(end).trim();
       return rest.length >= REST_MIN ? { head, rest } : null;
     }

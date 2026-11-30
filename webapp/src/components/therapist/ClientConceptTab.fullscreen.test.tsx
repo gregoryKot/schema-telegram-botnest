@@ -253,8 +253,8 @@ describe('«На весь экран»: аналитика', () => {
 
   it('вид «Поля» → «Схема» заново считается новым открытием схемы', async () => {
     await openTab();
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Схема' }));
     expect(trackedCount('concept_graph_open')).toBe(2);
   });
 });

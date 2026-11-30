@@ -277,7 +277,7 @@ const SHORT_INPUT_ALLOWLIST: Record<string, string> = {
     'контакт для связи (телефон, @ник)',
   'webapp/src/components/settingsSheet/PartnerSection.tsx':
     'код приглашения пары',
-  'webapp/src/components/settingsSheet/TherapistSections.tsx':
+  'webapp/src/components/settingsSheet/TherapistCodeForm.tsx':
     'код приглашения терапевта',
   // Поиск по готовому списку (клиенты, режимы, команды) — текст никуда не сохраняется.
   'webapp/src/components/appShell/SidebarClients.tsx':
@@ -286,6 +286,8 @@ const SHORT_INPUT_ALLOWLIST: Record<string, string> = {
     'поиск по клиентам, страницам и действиям',
   'webapp/src/components/therapist/ClientListView.tsx':
     'поиск клиента в списке',
+  'webapp/src/components/therapist/guide/marks/ClientRosterPick.tsx':
+    'поиск клиента в списке при выборе из справочника',
   // Терапевтская сторона — имя клиента, подписи концептуализации.
   'webapp/src/components/therapist/AddClientForm.tsx':
     'терапевт: имя нового клиента',

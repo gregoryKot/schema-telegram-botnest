@@ -1,8 +1,10 @@
 import type { PracticeNotesBuilder } from './types';
-import { modeWorkStepsMore } from './practiceMoreHeath';
+import { modeWorkStepsAllMore } from './techniques/creativeModeWorkChild';
 import { modeWorkWhenMore } from './practiceMoreArntzJacob';
-import { therapistSchemaScenariosMore } from './practiceTherapistHeath';
-
+import { therapistScenariosAll } from './practiceTherapistCare';
+import { sameMoreYoung, sameVoiceYoung } from './practiceSameBehaviorYoung';
+import { buildPracticeChannelsYoung } from './practiceChannelsYoung';
+import { buildPracticeReparentingForms } from './practiceReparentingForms';
 /**
  * «Для терапевта» по гл. 6 и 8 Янга: схемы клиента и терапевта на сессии, одно поведение
  * при разных схемах, когда и как работать с режимами. Собирает practice.ts.
@@ -51,8 +53,8 @@ export const buildPracticeYoungSession: PracticeNotesBuilder = (tr) => [
       'Держать удар без бегства и без ответного удара. Сильные чувства клиента толкают в избегание: сменить тему, отстраниться. Терапевт с гиперкомпенсацией вместо этого злится и обвиняет или становится Карающим или Требовательным Критиком. В кризисе и при суицидальности клиенту почти всегда хватает ясного знака заботы, а отстранение будит Покинутость и раскручивает кризис [Янг, гл. 6].',
       'Следить за своей выгодой и реакцией на застой. Клиент может обслуживать потребности терапевта, а терапевт — завидовать его красоте, успеху или любящей семье. Когда прогресса нет, схемы Дефективность, Неуспешность и Зависимость толкают тревожиться, предлагать сменить специалиста или винить клиента [Янг, гл. 6].',
     ],
-    more: therapistSchemaScenariosMore,
-    sources: '[Янг, гл. 6], [Хис, гл. 16]',
+    more: therapistScenariosAll,
+    sources: '[Янг, гл. 6], [Хис, гл. 16], [Фаррелл-Шоу, гл. 3]',
   },
   {
     id: 'same_behavior_by_schema',
@@ -72,14 +74,9 @@ export const buildPracticeYoungSession: PracticeNotesBuilder = (tr) => [
         'Жаль, что сегодня у нас так мало времени. Давай потратим то, что осталось, на то, каково тебе от этого.',
         'Жаль, что сегодня у нас так мало времени. Давайте потратим то, что осталось, на то, каково вам от этого.',
       ),
-      tr(
-        'Я не сержусь на опоздание. Наша связь от этого не рвётся.',
-        'Я не сержусь на опоздание. Наша связь от этого не рвётся.',
-      ),
+      ...sameVoiceYoung(tr),
     ],
-    more: [
-      'Тот же принцип у Янга — своя линия ограниченного родительства для каждой схемы: при Самопожертвовании клиента зовут опираться на терапевта, а не заботиться о нём; при Подавлении эмоций терапевт зовёт к живому выражению чувств и сам его показывает; при Жёстких стандартах хвалит игру и неидеальность [Янг, гл. 6].',
-    ],
+    more: sameMoreYoung(tr),
     sources: '[Янг, гл. 6]',
   },
   {
@@ -96,7 +93,8 @@ export const buildPracticeYoungSession: PracticeNotesBuilder = (tr) => [
       'Следить за скачками состояния. Частые резкие переходы — от гнева к печали, от печали к самонаказанию, от него к оцепенению, как нередко при ПРЛ, — повод держать режимы в центре [Янг, гл. 8].',
     ],
     more: modeWorkWhenMore,
-    sources: '[Янг, гл. 8], [Арнтц, гл. 1, 1.1, 1.4.4, 2.4]',
+    sources:
+      '[Янг, гл. 8], [Арнтц, гл. 1, 1.1, 1.4.4, 2.4], [Фаррелл-Шоу, модуль 11]',
   },
   {
     id: 'mode_work_steps',
@@ -117,7 +115,9 @@ export const buildPracticeYoungSession: PracticeNotesBuilder = (tr) => [
         'Похоже, сейчас говорит та часть вас, которая держит людей на расстоянии. Как её можно назвать?',
       ),
     ],
-    more: modeWorkStepsMore,
-    sources: '[Янг, гл. 8], [Хис, гл. 11]',
+    more: modeWorkStepsAllMore,
+    sources: '[Янг, гл. 8], [Хис, гл. 11], [Фаррелл-Шоу, модули 8–11]',
   },
+  ...buildPracticeChannelsYoung(tr),
+  ...buildPracticeReparentingForms(tr),
 ];

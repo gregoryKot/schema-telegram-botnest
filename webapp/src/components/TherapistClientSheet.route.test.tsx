@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Карточка клиента и вкладки кабинета живут в адресе (владелец, 2026-11):
-// /cabinet/<код>[/<вкладка>], доска «Задания» — /cabinet/tasks. Код постоянный —
+// /cabinet/<код>[/<вкладка>]. Код постоянный —
 // у офлайн-клиента id менялся при подключении карточки к аккаунту, и старая
 // ссылка вела в никуда. Обвязка — настоящие AppSections и лист кабинета: адрес,
 // канонический редирект и «← Все клиенты» работают так же, как в приложении.
@@ -114,36 +114,12 @@ describe('адрес карточки клиента: код и вкладка',
   });
 });
 
-describe('вкладки списка: «Задания» — /cabinet/tasks', () => {
-  it('прямой вход на /cabinet/tasks открывает доску и грузит её один раз', async () => {
+describe('старый адрес доски /cabinet/tasks', () => {
+  it('прямой вход заменяется на /cabinet, виден список клиентов, «назад» к доске не ведёт', async () => {
     renderAt('/cabinet/tasks');
-    await act(async () => {});
-    expect(screen.getByRole('tab', { name: 'Задания' }).getAttribute('aria-selected')).toBe('true');
-    expect(mockApi.getAllTherapyTasks).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('heading', { level: 1, name: 'Анна' })).toBeNull();
-  });
-
-  it('задание с доски открывает карточку на «Заданиях», и адрес несёт вкладку', async () => {
-    mockApi.getAllTherapyTasks.mockResolvedValue([{ clientId: -142, clientName: 'Анна', tasks: [
-      { id: 1, userId: -142, type: 'custom', text: 'Дневник режимов', status: 'pending', dueDate: null, createdAt: '2026-11-01T00:00:00Z' },
-    ] }]);
-    renderAt('/cabinet/tasks');
-    await act(async () => {});
-    await act(async () => { fireEvent.click(screen.getByText('Дневник режимов')); });
-    await act(async () => {});
-    expect(selectedTab()).toBe('Задания');
-    expect(path()).toBe('/cabinet/abcdefgh/tasks');
-    expect(screen.getByTestId('state').textContent).toBe('{"fromList":true}');
-  });
-
-  it('кнопки вкладок меняют адрес, «Назад» возвращает прежнюю вкладку', async () => {
-    renderAt('/cabinet');
     await screen.findByText('Анна');
-    await act(async () => { fireEvent.click(screen.getByRole('tab', { name: 'Задания' })); });
-    expect(path()).toBe('/cabinet/tasks');
-    expect(mockApi.getAllTherapyTasks).toHaveBeenCalledTimes(1);
-    await act(async () => { fireEvent.click(screen.getByText('браузер: назад')); });
     expect(path()).toBe('/cabinet');
-    expect(screen.getByRole('tab', { name: 'Клиенты' }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByText('браузер: назад'));
+    expect(path()).toBe('/cabinet');
   });
 });

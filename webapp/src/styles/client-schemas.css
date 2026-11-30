@@ -78,7 +78,7 @@
 .cs-block, .cs-map { display: flex; flex-direction: column; gap: 16px; }
 .cs-map { gap: 22px; }
 
-/* Баннер «Карта режимов с терапевтом»: лист неба, текст слева, знак режимов крупно справа. */
+/* Баннер «Графические карты»: лист неба, текст слева, знак режимов крупно справа. */
 .cs-banner {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 100%;
   min-height: 44px; box-sizing: border-box; padding: 22px 24px 22px 26px; border: 0; border-radius: var(--r-16);
@@ -136,6 +136,7 @@
 .cs-testrow .ds-btn { flex: none; margin-left: auto; padding: 0 var(--space-12); border-radius: var(--r-14); }
 
 /* «Мои схемы / Мои режимы» — группы SignGroup (sheet-schemas.css); строка: название + статус, справа частота и шеврон. */
+.cs-grp > .cs-mine-row { border-bottom-color: var(--sg-rule); }
 .cs-grp > .cs-mine-row:last-child { border-bottom: 0; }
 .cs-grp-right { display: inline-flex; align-items: center; gap: 12px; }
 .cs-grp .cs-freq { font-size: 13px; opacity: 1; color: var(--text-sub); flex-shrink: 0; }
@@ -191,4 +192,21 @@
    действия при нехватке места уходят второй строкой. Телефон (≤767) не затронут. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .cs-head-text { flex: 1 1 auto; }
+}
+
+/* Мост на «Карту себя» во вкладке «Режимы» — тихая ссылка, зона нажатия ≥44. */
+.ds-link.cs-selfmap-link { align-self: flex-start; min-height: 44px; margin: 4px 0 12px; }
+
+/* Телефон: «Библиотека», «Настроить экран» и шестерёнка — одна строка под подписью. */
+.cs-head-tools { display: contents; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .cs-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; row-gap: 0; }
+  .cs-head-text { display: contents; }
+  .cs-head .ds-eyebrow { grid-column: 1; grid-row: 1; align-self: center; }
+  .cs-head .ds-h1 { grid-column: 1 / -1; grid-row: 2; }
+  .cs-head-sub { grid-column: 1 / -1; grid-row: 3; }
+  /* «Библиотека» и «Настроить экран» с шестерёнкой — одной строкой под подписью: слева и справа. */
+  .cs-head-actions { grid-column: 1 / -1; grid-row: 4; margin-left: 0; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 4px; margin-top: var(--space-12); }
+  .cs-head-tools { display: flex; align-items: center; gap: 4px; }
+  .cs-head-lib { order: -1; }
 }

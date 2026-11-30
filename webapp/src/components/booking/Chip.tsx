@@ -1,12 +1,12 @@
-// Чип-кнопка визитки: день/время слота, канал связи, валюта (одна механика — один компонент).
-export function Chip({ active, onClick, children, style }: { active: boolean; onClick: () => void; children: React.ReactNode; style?: React.CSSProperties }) {
+// Чип-кнопка визитки: день/время слота, канал связи, валюта, формат встречи (одна механика — один компонент).
+// Вид — чип на линии (.pa-chip--line, paper-app.css): ряд кладётся в .pa-chips-line. note — тихая вторая строка.
+import type { ReactNode } from 'react';
+
+export function Chip({ active, onClick, children, note }: { active: boolean; onClick: () => void; children: ReactNode; note?: ReactNode }) {
+  const cls = ['ds-chip pa-chip pa-chip--line', note != null && 'pa-chip--note', active && 'is-on'].filter(Boolean).join(' ');
   return (
-    <button type="button" aria-pressed={active} onClick={onClick} style={{
-      padding: '9px 16px', fontSize: 14, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
-      borderRadius: 100, whiteSpace: 'nowrap', transition: 'all .15s',
-      background: active ? 'var(--accent)' : 'transparent',
-      color: active ? 'var(--on-accent)' : 'var(--text-sub)',
-      border: `1.5px solid ${active ? 'var(--accent)' : 'var(--line-strong)'}`, ...style,
-    }}>{children}</button>
+    <button type="button" aria-pressed={active} onClick={onClick} className={cls}>
+      {note == null ? children : <><span>{children}</span><span className="pa-chip-note">{note}</span></>}
+    </button>
   );
 }

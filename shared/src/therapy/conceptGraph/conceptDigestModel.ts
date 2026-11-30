@@ -14,13 +14,21 @@ import { domainLook, modeLook, needLook } from '../../theme/entityLook';
 import type { SignKey } from '../../theme/entityLook';
 import type { ConceptGraphModel, GraphModeCard } from './conceptGraphTypes';
 
-export type DigestKey = 'schemas' | 'modes' | 'cycle' | 'needs' | 'goal';
+export type DigestKey =
+  'schemas' | 'modes' | 'cycle' | 'needs' | 'goal' | 'concerns';
+
+/** Запись справочника за плашкой: по тапу открывается её лист (id схемы, режима или запроса). */
+export interface DigestRef {
+  kind: 'schema' | 'mode' | 'concern';
+  id: string;
+}
 
 /** Плашка строки: с hue — цветной чип сущности; `plain` — слово между плашками: стрелка «→» или подпись группы («блокированы:»). */
 export interface DigestItem {
   text: string;
   hue?: number;
   sign?: SignKey;
+  ref?: DigestRef;
   plain?: 'arrow' | 'caption';
 }
 
@@ -42,7 +50,13 @@ export const GOAL_CLIP = 160;
 /** «Цикл» — свободный текст до 5000 знаков; в сводке — только начало, целиком он под схемой и в «Полях». */
 export const CYCLE_CLIP = 200;
 
-const ORDER: DigestKey[] = ['schemas', 'modes', 'cycle', 'needs', 'goal'];
+const ORDER: Exclude<DigestKey, 'concerns'>[] = [
+  'schemas',
+  'modes',
+  'cycle',
+  'needs',
+  'goal',
+];
 
 const LABELS: Record<DigestKey, string> = {
   schemas: 'Схемы',
@@ -50,6 +64,7 @@ const LABELS: Record<DigestKey, string> = {
   cycle: 'Цикл',
   needs: 'Потребности',
   goal: 'Цель',
+  concerns: 'Запросы',
 };
 
 export const DIGEST_SEP = ' · ';
@@ -78,6 +93,7 @@ export const modeHue = (modeId: string): number | undefined =>
 export function schemaItems({ schemas }: ConceptGraphModel): DigestItem[] {
   return schemas.map((s) => ({
     text: s.name,
+    ref: { kind: 'schema', id: s.id },
     ...domainLook(getSchemaById(s.id)?.domainId ?? ''),
   }));
 }
@@ -86,6 +102,7 @@ export function schemaItems({ schemas }: ConceptGraphModel): DigestItem[] {
 export function modeItems({ lanes }: ConceptGraphModel): DigestItem[] {
   const chip = (m: GraphModeCard): DigestItem => ({
     text: modeName(m),
+    ref: { kind: 'mode', id: m.modeId },
     ...modeLook(m.modeId, getModeById(m.modeId)?.groupId),
   });
   const main = [...lanes.child, ...lanes.critic, ...lanes.coping].map(chip);
@@ -128,7 +145,7 @@ export function buildConceptDigest(
   goals: string | null | undefined,
 ): DigestRow[] {
   const textRow = (t: string): DigestItem[] => (t ? [{ text: t }] : []);
-  const items: Record<DigestKey, DigestItem[]> = {
+  const items: Record<Exclude<DigestKey, 'concerns'>, DigestItem[]> = {
     schemas: schemaItems(graph),
     modes: modeItems(graph),
     cycle: textRow(clip(graph.sequence, CYCLE_CLIP)),

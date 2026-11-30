@@ -7,6 +7,7 @@ import {
   cancelledNow,
 } from './notification-payload.crypto';
 import { PROACTIVE_TYPES, type NotificationType } from './notification.types';
+import { isTherapistTaskLive } from './therapist-task-live';
 import { claimForSend } from './notification-claim';
 import {
   replacePending,
@@ -104,6 +105,18 @@ export class NotificationService {
     return count > 0;
   }
 
+  /** Ставили ли уведомление этого типа с момента `since` (отправленное, ждущее или снятое). */
+  async hasSince(
+    userId: bigint,
+    type: NotificationType,
+    since: Date,
+  ): Promise<boolean> {
+    const count = await this.prisma.scheduledNotification.count({
+      where: { userId, type, sendAt: { gte: since } },
+    });
+    return count > 0;
+  }
+
   /** True если уведомление данного типа уже было отправлено или стоит в очереди (включая отменённые) */
   async hasEver(userId: bigint, type: NotificationType): Promise<boolean> {
     const count = await this.prisma.scheduledNotification.count({
@@ -193,6 +206,11 @@ export class NotificationService {
       where: { id, sentAt: null, cancelledAt: null },
       data: cancelledNow(),
     });
+  }
+
+  /** Задание/запрос терапевта ещё в силе: связь активна, задание открыто. */
+  isTherapistTaskLive(userId: bigint, payload: unknown): Promise<boolean> {
+    return isTherapistTaskLive(this.prisma, userId, payload);
   }
 
   /** Перенести неотправленное уведомление на другое время (тихие часы) */

@@ -2,9 +2,17 @@ import {
   NARCISSISM_DIFFERENTIAL,
   NARCISSISM_MODE_IDS,
   NARCISSISM_MODE_MODEL,
-} from './narcissismModes';
+} from './narcissismModesReiss';
+import * as more from './narcissismKahya';
+import {
+  narcissismInSessionRafaeli,
+  narcissismRelationshipRafaeli,
+} from './narcissismRafaeli';
 import type { ConcernGuide } from './types';
-
+import {
+  NARCISSISM_TECHNIQUES,
+  narcissismCourseYoungAll,
+} from './narcissismYoung5';
 // Нарциссизм: режимы (narcissismModes.ts), курс, кабинет, отношения, психообразование, ошибки (карта Бехари, пачка 3).
 
 export const NARCISSISM_COURSE: string[] = [
@@ -12,8 +20,7 @@ export const NARCISSISM_COURSE: string[] = [
   'Риск раннего ухода высок. Запрос часто звучит как «почините мою компенсацию»: вернуть партнёра, успех, восхищение, не трогая того, что под маской [Янг, гл. 10]. Типичный портрет у Бехари: внешний успех, громкие имена, мало близких, первым звонит партнёр; прошлые терапии кончались, как только партнёр переставал жаловаться или клиент сарказмом вынуждал терапевта сдаться [Бехари, гл. 2].',
   'Рычаг — то, что делает боль достаточно сильной: реальная или угрожающая потеря близкого, болезнь, которая отнимает дееспособность, закон, затяжное одиночество или депрессия на фоне изоляции, возраст. Без рычага такой клиент обычно не меняется: боли мало, а стремлений, кроме славы и превосходства, нет [Бехари, гл. 2]. Рычаг называют прямо и возвращаются к нему, когда клиент начинает обесценивать терапию.',
   'Кроме рычага нужно «поощрение»: связь без стыда, чувство принадлежности, свобода от вечного доказательства своей ценности. Растить его трудно — у клиента не было такого опыта, и награда кажется недостижимой и даже непредставимой [Бехари, гл. 2]. Первым её образцом становятся отношения с терапевтом.',
-  'Цель по Янгу — Здоровый Взрослый по образцу терапевта: он заботится об Одиноком Ребёнке и учит его заботиться о других, противостоит Самовозвеличивателю и заменяет Отстранённого Самоутешителя настоящей близостью. Фокус — близкие отношения, в терапии и вне её [Янг, гл. 10].',
-  'Порядок работы у Янга: жалоба клиента как рычаг → ограниченное родительство для Одинокого Ребёнка → границы и собственная уязвимость терапевта → имена режимам → образы детства → переговоры режимов, где Здоровый Взрослый заботится о Ребёнке, ставит пределы Самовозвеличивателю и заменяет Самоутешителя → перенос в реальные отношения с людьми, способными на взаимность [Янг, гл. 10].',
+  ...narcissismCourseYoungAll,
 ];
 
 export const NARCISSISM_IN_SESSION =
@@ -47,20 +54,17 @@ export const NARCISSISM_SECTIONS: Pick<
   | 'stuck'
   | 'techniques'
 > = {
-  differential: NARCISSISM_DIFFERENTIAL,
+  differential: [...NARCISSISM_DIFFERENTIAL, ...more.DIFFERENTIAL],
   modeIds: NARCISSISM_MODE_IDS,
   modeModel: NARCISSISM_MODE_MODEL,
   course: NARCISSISM_COURSE,
-  inSession: NARCISSISM_IN_SESSION,
-  relationship: NARCISSISM_RELATIONSHIP,
-  psychoeducation: NARCISSISM_PSYCHOEDUCATION,
-  stuck: NARCISSISM_STUCK,
-  techniques: [
-    'limited_reparenting',
-    'empathic_confrontation',
-    'limit_setting',
-    'mode_map',
-    'imagery_rescripting',
-    'chairwork',
+  inSession: `${NARCISSISM_IN_SESSION} ${more.IN_SESSION} ${narcissismInSessionRafaeli}`,
+  relationship: [
+    ...NARCISSISM_RELATIONSHIP,
+    ...more.RELATIONSHIP,
+    ...narcissismRelationshipRafaeli,
   ],
+  psychoeducation: [...NARCISSISM_PSYCHOEDUCATION, ...more.PSYCHOEDUCATION],
+  stuck: NARCISSISM_STUCK,
+  techniques: NARCISSISM_TECHNIQUES,
 };

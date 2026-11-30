@@ -5,18 +5,25 @@ import type { TherapyClientSummary } from '../../api';
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
 import {
   DAY_NAMES,
-  calcTherapyDuration,
-  isActiveToday,
   isVirtualClient,
   nextSessionLabel,
 } from './clientSheetHelpers';
 import { clientActivityLabel } from '../../../../shared/src/therapy/clientActivity';
+import { fmtDateFull } from '../../../../shared/src/utils/format';
+import { pluralRu } from '../../../../shared/src/utils/pluralRu';
+import { hasSessionToday, needsAttention, sessionTime } from '../../sections/therapistTodayModel';
 import { matchesRosterSearch, plannedSession } from './rosterOrder';
 
 // Порядок списка и метка статуса — rosterOrder (общие с сайдбаром и палитрой).
 export { clientStatus, sortRoster } from './rosterOrder';
 
-export type RosterStatus = 'all' | 'active' | 'wait' | 'virtual';
+/** Фильтры «Все · Сегодня встреча · Требуют внимания · Офлайн» — те же признаки, что на «Сегодня» терапевта. */
+export type RosterStatus = 'all' | 'today' | 'attention' | 'virtual';
+
+/** Состояние листа клиента: от него оттенок бумаги и знак (ROSTER_LOOK). */
+export type RosterTone = 'active' | 'attention' | 'offline';
+export const rosterTone = (c: TherapyClientSummary): RosterTone =>
+  isVirtualClient(c) ? 'offline' : needsAttention(c) ? 'attention' : 'active';
 
 export function filterRoster(
   clients: TherapyClientSummary[],
@@ -25,9 +32,8 @@ export function filterRoster(
 ): TherapyClientSummary[] {
   return clients.filter((c) => {
     if (!matchesRosterSearch(c, query)) return false;
-    const activeToday = isActiveToday(c);
-    if (status === 'active') return activeToday;
-    if (status === 'wait') return !isVirtualClient(c) && !activeToday;
+    if (status === 'today') return hasSessionToday(c);
+    if (status === 'attention') return needsAttention(c);
     if (status === 'virtual') return isVirtualClient(c);
     return true;
   });
@@ -42,33 +48,37 @@ export function meetingLabel(c: TherapyClientSummary, today: string): string | n
   return `по ${days.map((d) => DAY_NAMES[d]).join(', ')}`;
 }
 
-/** Подпись под именем: срок в работе или (для бот-клиента) активность — та же, что на «Сегодня». */
-export function clientCaption(c: TherapyClientSummary): string | null {
-  const duration = c.therapyStartDate ? calcTherapyDuration(c.therapyStartDate) : '';
-  if (duration === 'сегодня') return 'с сегодняшнего дня';
-  if (duration) return `в работе ${duration}`;
-  const activity = clientActivityLabel(c); // офлайн-клиент — null
-  if (!activity) return null;
-  return c.streak > 0 ? `${activity} · стрик ${c.streak} дн.` : activity;
+/** Активность в строке клиента: давность по календарю клиента («активность сегодня»); у офлайн-карточки — «офлайн». */
+export function rosterActivity(c: TherapyClientSummary): string {
+  return clientActivityLabel(c) ?? 'офлайн';
 }
 
-export interface DomainSegment { domainId: string; count: number }
+/** Ближайшая встреча на листе клиента: «Встреча сегодня · 15:00», «Вт, 1 дек · 10:00», «по Чт» или «Встреча не назначена». */
+export function rosterMeeting(c: TherapyClientSummary, today: string): { text: string; today: boolean } {
+  if (hasSessionToday(c)) {
+    const time = sessionTime(c);
+    return { text: time ? `Встреча сегодня\u00a0· ${time}` : 'Встреча сегодня', today: true };
+  }
+  return { text: meetingLabel(c, today) ?? 'Встреча не назначена', today: false };
+}
 
-/** Полоса доменов: сегменты в порядке доменов, flex = число схем клиента в домене. */
-export function domainBar(schemaIds: string[]): DomainSegment[] {
+/** Активность и серия: «активность сегодня · 12 дней подряд»; серия короче двух дней не пишется. */
+export function rosterActivityLine(c: TherapyClientSummary): string {
+  const streak = c.streak >= 2 ? `\u00a0· ${c.streak}\u00a0${pluralRu(c.streak, 'день', 'дня', 'дней')} подряд` : '';
+  return `${rosterActivity(c)}${streak}`;
+}
+
+/** Сколько молчит клиент «Требуют внимания»: «не заходит с 20 ноября · 9 дней»; записей не было — «отметок пока нет». */
+export function rosterSilence(c: TherapyClientSummary): string {
+  if (!c.lastActiveDate) return 'отметок пока нет';
+  const since = `не заходит с ${fmtDateFull(c.lastActiveDate)}`;
+  const n = c.daysSinceActive;
+  return n != null ? `${since}\u00a0· ${n}\u00a0${pluralRu(n, 'день', 'дня', 'дней')}` : since;
+}
+
+/** Схемы строкой (К31): до двух — именем до «/», остальные — «ещё N»; неизвестные id пропускаем. */
+export function rosterSchemas(schemaIds: string[]): string {
   const ids = new Set(schemaIds);
-  return SCHEMA_DOMAINS
-    .map((d) => ({ domainId: d.id, count: d.schemas.filter((s) => ids.has(s.id)).length }))
-    .filter((seg) => seg.count > 0);
+  const names = SCHEMA_DOMAINS.flatMap((d) => d.schemas.filter((s) => ids.has(s.id)).map((s) => s.name.split(' / ')[0]));
+  return (names.length <= 2 ? names : [...names.slice(0, 2), `ещё\u00a0${names.length - 2}`]).join('\u00a0· ');
 }
-
-export interface SchemaChip { id: string; name: string; domainId: string }
-
-/** Чипы всех известных схем клиента, сгруппированно по доменам. Неизвестные id пропускаем. */
-export function schemaChips(schemaIds: string[]): SchemaChip[] {
-  const ids = new Set(schemaIds);
-  return SCHEMA_DOMAINS.flatMap((d) =>
-    d.schemas.filter((s) => ids.has(s.id)).map((s) => ({ id: s.id, name: s.name, domainId: d.id })),
-  );
-}
-

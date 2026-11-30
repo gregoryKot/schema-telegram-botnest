@@ -27,3 +27,7 @@ export type GuideMarkKind =
   | 'phase'
   | 'need'
   | 'coping';
+export type GuideClientContextFrom =
+  'concept' | 'guide_clients' | 'plan_advice'; // «Концептуализация» / клиент по имени / «План работы»
+export type GuideClientContextKind = 'mode' | 'schema' | 'concern' | 'all'; // «для клиента» (#1856): meta { from, kind } шлётся литералом api.trackEvent('guide_client_context_open', meta)
+export type GuideConceptAddFrom = 'badge' | 'clients_block' | 'card'; // событие guide_concept_add: плашка в «Справочнике» / блок «У клиентов» / плашка в карточке клиента

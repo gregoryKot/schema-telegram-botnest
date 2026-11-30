@@ -1,3 +1,5 @@
+import { TECHNIQUE_OWN_SIGN_KEYS_MORE } from './techniqueSignKeysMore';
+
 /** Знаки техник «Справочника», нарисованные после первых 14 (webapp: art/TechniqueSigns*.tsx);
  *  входят в реестр SIGN_KEYS и в знаки листов GUIDE_SIGNS. */
 export const TECHNIQUE_OWN_SIGN_KEYS = [
@@ -37,6 +39,8 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   'mode_plan',
   'plan_ahead',
   'bubble',
+  'parent_voice',
+  'storm_need',
   // TechniqueSignsHeath.tsx — техники из книги Хис и Стартап
   'mask',
   'probe',
@@ -45,5 +49,37 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   'recent_scene',
   'if_then',
   'three_parts',
+  // TechniqueSignsRoediger.tsx — техники из книги Рёдигера, Стивенс и Брокмана
+  'family_tree',
+  // TechniqueSignsLuz.tsx — техники из книги Луз и соавторов о детях и подростках
+  'finger_puppets',
+  'house_floors',
+  'family_board',
+  'stand_above',
+  'balance_axes',
+  'side_seat',
+  // TechniqueSignsRoedigerChairs.tsx и RoedigerSkills.tsx — резонанс, навыки регуляции, дневники режимов (Рёдигер, гл. 10–11)
+  'resonance_sphere',
+  'farewell_chair',
+  'skill_ladder',
+  'diary_columns',
+  // TechniqueSignsVreeswijk.tsx — практики осознанности из книги ван Фресвайк
+  'breathing_space',
+  'body_scan',
+  'schema_lens',
+  'healthy_light',
+  'juggling_balls',
+  'pause_talk',
+  // TechniqueSignsRafaeli.tsx — техники из книги Рафаэли, Бернштейн и Янга
+  'rupture_mend',
+  'life_columns',
+  ...TECHNIQUE_OWN_SIGN_KEYS_MORE,
+  // TechniqueSignsKelloggGrief.tsx — стулья горя и недосказанного (Келлогг)
+  'unsaid_chairs',
+  // TechniqueSignsKelloggAssert.tsx — репетиция уверенного разговора (Келлогг)
+  'assertive_voice',
+  // TechniqueSignsKelloggDecision.tsx — любящий комитет и расстановка сил при решении (Келлогг)
+  'love_committee',
+  'force_field',
 ] as const;
 export type TechniqueOwnSign = (typeof TECHNIQUE_OWN_SIGN_KEYS)[number];

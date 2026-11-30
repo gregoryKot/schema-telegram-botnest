@@ -1,59 +1,58 @@
-import type { CSSProperties } from 'react';
-import { pressable } from '../../utils/a11y';
 import type { TherapyClientSummary } from '../../api';
-import { DOMAIN_HUE, clientHue, hueStyle } from '../../lib/tone';
-import { NextSessionLine } from './NextSessionLine';
-import { clientCaption, clientStatus, meetingLabel, schemaChips } from './rosterModel';
-import { clientAvatarInitials, clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
-import { clientSign } from './cabinetLook';
-import { DomainMark } from '../DomainMark';
-import { BrandMark } from '../art/BrandMark';
+import { hueStyle } from '../../lib/tone';
+import { SignArt } from '../art/SignArt';
+import { ROSTER_LOOK } from './cabinetLook';
+import { rosterActivityLine, rosterMeeting, rosterSchemas, rosterSilence, rosterTone } from './rosterModel';
+import { sparkPoints } from '../../sections/therapistTodayModel';
+import { clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
 
 interface Props {
   client: TherapyClientSummary;
   today: string;
   onOpen: (client: TherapyClientSummary) => void;
+  /** «выполнено с прошлой встречи: N» — тихим текстом рядом с активностью; нет выполненных — нет отметки. */
+  tasksMark?: string | null;
 }
 
-// Строка в «Все клиенты» (#1674, К5): на бумаге между линиями списка .ds-rows, без белого листа. Аватар
-// .ds-avatar--paper; знак — DomainArt ведущего домена или BrandMark офлайн-клиента — в строке имени; «в приложении» /
-// «офлайн» — тихий текст. Встреча и чипы схем — вторая колонка на компьютере, под именем на телефоне; справа «→».
-export function ClientCard({ client, today, onOpen }: Props) {
-  const name = clientDisplayName(client);
-  const status = clientStatus(client);
-  const caption = clientCaption(client);
-  const meeting = meetingLabel(client, today);
-  const sign = clientSign(client);
+/** Полоски индекса за 14 дней (как «Активность клиентов» на «Сегодня»); ни одной отметки — «нет отметок». */
+function Activity({ history }: { history: (number | null)[] }) {
+  if (!history.some((v) => v != null)) return <span className="tc-paper-sub">нет отметок</span>;
   return (
-    <div className="ds-list-row ds-list-row--hover tc-row" {...pressable(() => onOpen(client))}>
-      <div className="ds-avatar ds-avatar--serif ds-avatar--paper tc-avatar" style={hueStyle(clientHue(client.telegramId))}>
-        {clientAvatarInitials(client)}
-      </div>
-      <div className="tc-who">
-        <div className="tc-name-row">
-          <div className="tc-name">{name}</div>
-          {sign && (
-            <span className="tc-sign" aria-hidden="true" data-sign={sign.kind === 'domain' ? sign.domainId : 'offline'}>
-              {sign.kind === 'domain' ? <DomainMark domainId={sign.domainId} /> : <BrandMark size={28} simple bare />}
+    <span className="ds-spark ds-spark--ink tc-spark" aria-hidden="true">
+      {sparkPoints(history).map((p, i) => (
+        <i key={i} className={p.level === 'none' ? 'is-none' : undefined} style={{ height: p.height ? `${p.height}%` : undefined }} />
+      ))}
+    </span>
+  );
+}
+
+// Лист клиента «Всех клиентов» (#1840, П1): бумага по состоянию со знаком, встреча — pp-meta,
+// имя serif, схемы через «·», внизу активность и полоски; лист целиком — кнопка в карточку.
+export function ClientCard({ client, today, onOpen, tasksMark }: Props) {
+  const tone = rosterTone(client);
+  const look = ROSTER_LOOK[tone];
+  const meeting = rosterMeeting(client, today);
+  const schemas = rosterSchemas(client.schemaIds);
+  return (
+    <button type="button" className="pp-paper tc-paper" data-tone={tone} style={hueStyle(look.hue)} onClick={() => onOpen(client)}>
+      <span className="tc-paper-sign" aria-hidden="true"><SignArt sign={look.sign} size="row" /></span>
+      <span className={meeting.today ? 'pp-meta tc-when' : 'pp-meta tc-when is-later'}>{meeting.text}</span>
+      <span className="tc-name">{clientDisplayName(client)}</span>
+      {schemas && <span className="tc-schemas">{schemas}</span>}
+      {tone === 'offline' && <span className="tc-schemas">Офлайн: записи только в кабинете</span>}
+      <span className="tc-paper-foot">
+        {tone === 'offline' ? (
+          <><span className="tc-invite-cta">Пригласить в приложение</span><span className="pp-arrow" aria-hidden="true">→</span></>
+        ) : (
+          <>
+            <span className={tone === 'attention' ? 'tc-paper-sub tc-silence' : 'tc-paper-sub'}>
+              {tone === 'attention' ? rosterSilence(client) : rosterActivityLine(client)}
+              {tasksMark && <span className="tc-tasks">{tasksMark}</span>}
             </span>
-          )}
-        </div>
-        <div className="tc-meta">
-          <span className="tc-status">{status.label}</span>
-          {caption && <span>{caption}</span>}
-        </div>
-      </div>
-      <div className="tc-more">
-        <NextSessionLine label={meeting} />
-        {client.schemaIds.length > 0 && (
-          <div className="tc-chips">
-            {schemaChips(client.schemaIds).map((ch) => (
-              <span key={ch.id} className="tc-chip" style={{ '--h': DOMAIN_HUE[ch.domainId] } as CSSProperties}>{ch.name}</span>
-            ))}
-          </div>
+            <Activity history={client.recentIndexHistory} />
+          </>
         )}
-      </div>
-      <span className="tc-go" aria-hidden="true">→</span>
-    </div>
+      </span>
+    </button>
   );
 }

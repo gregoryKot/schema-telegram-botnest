@@ -1,19 +1,23 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { buildImageryRescriptingTechniques } from './imageryRescripting';
 import { buildImageryTechniques } from './imagery';
-import { buildChairworkTechniques } from './chairwork';
+import { buildChairworkTechniquesKelloggAddiction as buildChairworkTechniques } from './chairworkKelloggAddiction';
+import { buildCoupleChairworkTechniques } from './couplesStevens';
 import { buildChairTechniques } from './chairs';
-import { buildCreativeModeWorkTechniques } from './creativeModeWork';
+import { buildCreativeModeWorkWithLuz as buildCreativeModeWorkTechniques } from '../luzSourcesWrap';
 import { buildRolePlayArntzTechniques } from './rolePlayArntz';
 import { buildCognitiveArntzTechniques } from './cognitiveArntz';
 import { buildFarrellPlanTechniques } from './farrellPlans';
+import { buildGoodParentScriptTechniques } from './goodParentScript';
+import { buildFarrellShawMonitoringTechniques } from './farrellShawMonitoring';
+import { buildStoryUnmetNeedTechniques } from './storyUnmetNeed';
 import { buildEmpathicConfrontationTechniques } from './empathicConfrontation';
 import { buildStanceTechniques } from './stance';
-import { buildHomeworkTechniques } from './homework';
-import { buildPatternBreakingTechniques } from './patternBreaking';
-import { buildLimitedReparentingTechniques } from './limitedReparenting';
+import * as lh from './luzHomeworkWrap';
+import { buildPatternBreakingTechniquesKellogg as buildPatternBreakingTechniques } from './prosConsKellogg';
+import { buildLimitedReparentingWithLuz } from './luzReparentingWrap';
 import { buildRelationshipTechniques } from './relationship';
-import { buildImageryMoreTechniques } from './imageryMore';
+import { buildImageryMoreTechniques } from './imageryMoreRoedigerImg';
 import { buildSafetyBubbleTechniques } from './safetyBubble';
 import { buildProbePhrasesTechniques } from './probePhrases';
 import { buildIntimacyDialogueTechniques } from './intimacyDialogue';
@@ -23,45 +27,83 @@ import { buildThreePartsCheckInTechniques } from './threePartsCheckIn';
 import { buildCopingBypassTechniques } from './copingBypass';
 import { buildModeFiguresTechniques } from './modeFigures';
 import { buildImageryModeDialogueTechniques } from './imageryModeDialogue';
-import { buildFormulationTechniques } from './formulation';
-import { buildEvidenceWorkTechniques } from './evidenceWork';
-import { buildChildCareTechniques } from './childCare';
+import { buildFormulationWithLuz as buildFormulationTechniques } from './luzFamilyWrap';
+import { buildEvidenceWorkWithLuz as buildEvidenceWorkTechniques } from './luzEvidenceWrap';
+import { buildEvidenceLifeReviewTechniques } from './evidenceLifeReview';
+import { buildRuptureRepairTechniques } from './ruptureRepairReiss';
 import { buildBodyGroundingTechniques } from './bodyGrounding';
 import { buildBodyValuesTechniques } from './bodyValues';
 import { buildOnlineTechniques } from './online';
-import { buildAttunementNeedsTechniques } from './attunementNeeds';
+import { buildNeedVsWishTechniques } from './couplesStevens';
+import { buildAttunementNeedsTechniquesKellogg as buildAttunementNeedsTechniques } from './threeChairsKellogg';
 import { buildMeaningGuiltTechniques } from './meaningGuilt';
 import { buildSchemaDialogueTechniques } from './schemaDialogue';
 import { buildBorrowedCbtTechniques } from './borrowedCbt';
-import { buildBorrowedDbtTechniques } from './borrowedDbt';
+import { buildBorrowedDbtTechniques } from './borrowedDbtRoedigerSkills';
 import { buildBorrowedThirdWaveTechniques } from './borrowedThirdWave';
-import { buildBorrowedTraumaTechniques } from './borrowedTrauma';
+import { buildBorrowedTraumaWithChild as buildBorrowedTraumaTechniques } from './borrowedTraumaChild';
 import { buildHealthyAdultPlanTechniques } from './healthyAdultPlan';
-
-/** Вся библиотека техник в порядке показа. */
+import { buildGenogramTechniques } from './genogram';
+import { buildChildModePlayTechniques } from './childModePlay';
+import { buildInnerHouseTechniques } from './innerHouse';
+import { buildFamilyMappingTechniques } from './familyMapping';
+import { buildParentalPresenceTechniques } from './parentalPresence';
+import { buildInnerHomeResourcingTechniques } from './innerHomeResourcing';
+import { buildPerspectiveChangeTechniques } from './perspectiveChange';
+import { buildBodyModePositionsTechniques } from './bodyModePositions';
+import { buildMindfulnessPracticesTechniques } from './mindfulnessPractices';
+import { buildSchemaAwarenessTechniques } from './schemaAwareness';
+import { buildHealthyModesMindfulnessTechniques } from './healthyModesMindfulness';
+import { buildMindfulTalkTechniques } from './mindfulTalk';
+import { buildEmotionalResonanceSphereTechniques } from './emotionalResonanceSphereRoedigerChairs';
+import { buildStevensReissTechniques } from './stevensReissChain';
+import { buildGriefChairworkTechniques } from './griefChairwork';
+import { buildAssertivenessRehearsalTechniques } from './assertivenessRehearsal';
+import { buildProtagonistDoublingTechniques } from './protagonistDoubling';
+import { buildSupportiveCommitteeChairsTechniques } from './supportiveCommitteeChairs';
+import { buildDecisionForceFieldTechniques } from './decisionForceField';
 export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildImageryRescriptingTechniques,
   buildImageryTechniques,
   buildChairworkTechniques,
+  buildCoupleChairworkTechniques,
   buildChairTechniques,
   buildCreativeModeWorkTechniques,
   buildRolePlayArntzTechniques,
   buildCognitiveArntzTechniques,
   buildFarrellPlanTechniques,
+  buildFarrellShawMonitoringTechniques,
   buildEmpathicConfrontationTechniques,
   buildCopingBypassTechniques,
   buildModeFiguresTechniques,
   buildStanceTechniques,
-  buildHomeworkTechniques,
+  buildMindfulnessPracticesTechniques,
+  buildSchemaAwarenessTechniques,
+  buildHealthyModesMindfulnessTechniques,
+  buildMindfulTalkTechniques,
+  buildEmotionalResonanceSphereTechniques,
+  lh.buildHomeworkWithLuz,
   buildPatternBreakingTechniques,
-  buildLimitedReparentingTechniques,
+  buildLimitedReparentingWithLuz,
   buildRelationshipTechniques,
   buildImageryMoreTechniques,
+  buildStoryUnmetNeedTechniques,
   buildSafetyBubbleTechniques,
   buildImageryModeDialogueTechniques,
   buildFormulationTechniques,
+  buildGenogramTechniques,
+  buildChildModePlayTechniques,
+  buildInnerHouseTechniques,
+  buildFamilyMappingTechniques,
+  buildParentalPresenceTechniques,
+  buildInnerHomeResourcingTechniques,
+  buildPerspectiveChangeTechniques,
+  buildBodyModePositionsTechniques,
   buildEvidenceWorkTechniques,
-  buildChildCareTechniques,
+  buildEvidenceLifeReviewTechniques,
+  buildRuptureRepairTechniques,
+  lh.buildChildCareWithLuz,
+  buildGoodParentScriptTechniques,
   buildHealthyAdultPlanTechniques,
   buildBodyGroundingTechniques,
   buildProbePhrasesTechniques,
@@ -72,10 +114,17 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildImageryRecentTechniques,
   buildOnlineTechniques,
   buildAttunementNeedsTechniques,
+  buildNeedVsWishTechniques,
   buildMeaningGuiltTechniques,
   buildSchemaDialogueTechniques,
   buildBorrowedCbtTechniques,
   buildBorrowedDbtTechniques,
   buildBorrowedThirdWaveTechniques,
   buildBorrowedTraumaTechniques,
+  buildStevensReissTechniques,
+  buildGriefChairworkTechniques,
+  buildAssertivenessRehearsalTechniques,
+  buildProtagonistDoublingTechniques,
+  buildSupportiveCommitteeChairsTechniques,
+  buildDecisionForceFieldTechniques,
 ];

@@ -26,17 +26,21 @@ describe('CaseMetricsService.getMetrics', () => {
     people: bigint;
     returned: bigint;
     saved?: number;
+    mapOpened?: MetaRow[];
+    needTracker?: number;
   }) => {
     const count = jest
       .fn()
       .mockResolvedValueOnce(opts.started)
-      .mockResolvedValueOnce(opts.finished);
+      .mockResolvedValueOnce(opts.finished)
+      .mockResolvedValueOnce(opts.needTracker ?? 0);
     const queryRaw = jest
       .fn()
       .mockResolvedValueOnce(opts.scene)
       .mockResolvedValueOnce(opts.recognized)
       .mockResolvedValueOnce([{ c: opts.people }])
-      .mockResolvedValueOnce([{ c: opts.returned }]);
+      .mockResolvedValueOnce([{ c: opts.returned }])
+      .mockResolvedValueOnce(opts.mapOpened ?? []);
     const savedCount = jest.fn().mockResolvedValue(opts.saved ?? 0);
     const prisma = {
       analyticsEvent: { count },
@@ -127,6 +131,7 @@ describe('CaseMetricsService.getMetrics', () => {
       .mockResolvedValueOnce(FULL.scene)
       .mockResolvedValueOnce(FULL.recognized)
       .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([]);
     const m = await service.getMetrics();
     expect(m.people).toBe(0);
@@ -147,11 +152,33 @@ describe('CaseMetricsService.getMetrics', () => {
     expect(m.sceneFrame).toBe(0);
   });
 
-  it('считает события только двух нужных имён', async () => {
+  it('делит переходы на карту по флагу повтора из JSON-строки', async () => {
+    const { service } = build({
+      ...FULL,
+      mapOpened: [
+        { value: 'true', c: 4n },
+        { value: 'false', c: 7n },
+      ],
+    });
+    const m = await service.getMetrics();
+    expect(m.mapOpenedRepeat).toBe(4);
+    expect(m.mapOpenedFirst).toBe(7);
+  });
+
+  it('считает открытия трекера с итога', async () => {
+    const { service } = build({ ...FULL, needTracker: 5 });
+    expect((await service.getMetrics()).needTracker).toBe(5);
+  });
+
+  it('считает события только трёх нужных имён', async () => {
     const { service, count } = build(FULL);
     await service.getMetrics();
-    expect(count).toHaveBeenCalledTimes(2);
+    expect(count).toHaveBeenCalledTimes(3);
     const names = count.mock.calls.map((c) => c[0].where.name);
-    expect(names).toEqual(['case_started', 'case_finished']);
+    expect(names).toEqual([
+      'case_started',
+      'case_finished',
+      'case_need_tracker',
+    ]);
   });
 });

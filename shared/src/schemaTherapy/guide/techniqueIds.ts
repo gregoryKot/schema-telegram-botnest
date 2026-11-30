@@ -14,7 +14,10 @@ export type CoreTechniqueId =
   | 'mode_interview'
   | 'self_compassion'
   | 'healthy_adult_imagery';
-
+import type {
+  FarrellShawTechniqueId,
+  FarrellTechniqueId,
+} from './techniqueIdsFarrell';
 /** Техники схема-терапии, добавленные позже (#1366). */
 export type SchemaTechniqueId =
   | 'limited_reparenting'
@@ -48,7 +51,8 @@ export type BorrowedTechniqueId =
   | 'window_of_tolerance'
   | 'stop_rewind_explore'
   | 'life_line'
-  | 'downward_arrow';
+  | 'downward_arrow'
+  | 'problem_solving';
 
 /** Техники схема-терапии из Кембриджского руководства (пачка 7 карты). */
 export type CambridgeTechniqueId =
@@ -68,9 +72,7 @@ export type ArntzTechniqueId =
 /** Техники из книги Арнтц и Якоб «Практическое руководство» (карта «Арнтц-Якоб»). */
 export type ArntzJacobTechniqueId = 'coping_bypass' | 'mode_figures';
 
-/** Техники из книги Фаррелл, Рейсс и Шоу (карта «Фаррелл»). */
-export type FarrellTechniqueId =
-  'mode_management_plan' | 'healthy_adult_plan' | 'safety_bubble';
+export type { FarrellShawTechniqueId, FarrellTechniqueId };
 
 /** Техники из книги Хис и Стартап о креативных методах (карта «Хис-Стартап»). */
 export type HeathTechniqueId =
@@ -82,6 +84,44 @@ export type HeathTechniqueId =
   | 'recent_event_imagery'
   | 'mental_contrasting_imagery';
 
+/** Техники из книги Рёдигера, Стивенс и Брокмана (карта «Редигер»). */
+export type RoedigerTechniqueId =
+  | 'genogram'
+  | 'perspective_change'
+  | 'body_mode_positions'
+  | 'farewell_imagery'
+  | 'emotional_resonance_sphere'
+  | 'self_regulation_toolkit'
+  | 'mode_diary_tools';
+
+/** Техники из книги Луз и соавторов о схема-терапии с детьми и подростками (карта «Дети»). */
+export type LuzTechniqueId =
+  'child_mode_play' | 'inner_house' | 'parental_presence' | 'family_mapping';
+/** Техники из книги ван Фресвайк, Брурсен и Шуринк (карта «ван Фресвайк»). */
+export type VreeswijkTechniqueId =
+  | 'three_minute_breathing_space'
+  | 'mindfulness_practices'
+  | 'schema_awareness_practice'
+  | 'healthy_modes_mindfulness'
+  | 'mindful_juggling'
+  | 'mindful_talk_with_close_ones';
+
+/** Техники из книги Рафаэли, Бернштейн и Янга (карта «Рафаэли»). */
+export type RafaeliTechniqueId = 'rupture_repair' | 'historical_life_review';
+/** Техники из сборника Кахьи о нейроотличных клиентах (карта «Кахья»). */
+export type KahyaTechniqueId = 'inner_home_resourcing';
+/** Техники из книги Келлогга о технике «пустого стула» (карта «Келлогг»). */
+export type KelloggTechniqueId =
+  | 'grief_chairwork'
+  | 'assertiveness_rehearsal'
+  | 'protagonist_doubling'
+  | 'supportive_committee_chairs'
+  | 'decision_force_field'
+  | 'substance_relationship_chairwork';
+
+import type { CouplesTechniqueId } from './techniqueIdsCouples';
+import type { StevensReissTechniqueId } from './techniqueIdsReiss';
+
 /** Техника из библиотеки (guide/techniques/*). */
 export type TechniqueId =
   | CoreTechniqueId
@@ -91,5 +131,14 @@ export type TechniqueId =
   | ArntzTechniqueId
   | ArntzJacobTechniqueId
   | FarrellTechniqueId
+  | FarrellShawTechniqueId
   | HeathTechniqueId
+  | RoedigerTechniqueId
+  | LuzTechniqueId
+  | VreeswijkTechniqueId
+  | RafaeliTechniqueId
+  | KahyaTechniqueId
+  | KelloggTechniqueId
+  | CouplesTechniqueId
+  | StevensReissTechniqueId
   | BorrowedTechniqueId;

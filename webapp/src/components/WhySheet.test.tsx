@@ -19,9 +19,9 @@ const BETWEEN = /^Приложение — для дней между встре
 beforeEach(() => { localStorage.clear(); track.mockClear(); });
 afterEach(cleanup);
 
-function renderSheet(props: { auto?: boolean; onClose?: () => void } = {}) {
+function renderSheet(props: { onClose?: () => void } = {}) {
   const onClose = props.onClose ?? vi.fn();
-  render(<MemoryRouter><WhySheet auto={props.auto} onClose={onClose} /></MemoryRouter>);
+  render(<MemoryRouter><WhySheet onClose={onClose} /></MemoryRouter>);
   return onClose;
 }
 
@@ -48,7 +48,7 @@ describe('WhySheet', () => {
   // программному фокусу) — та же «тихая» схема, что у Dialog (hooks/useQuietFocus.ts).
   it('открыт касанием или сам: лист тихий, фокус всё равно на «← Закрыть»; Tab возвращает кольцо', () => {
     fireEvent.pointerDown(document.body);
-    renderSheet({ auto: true });
+    renderSheet();
     const sheet = screen.getByRole('dialog', { name: 'Зачем это всё' });
     expect(sheet.getAttribute('data-focus')).toBe('quiet');
     expect(document.activeElement).toBe(screen.getByRole('button', { name: '← Закрыть' }));
@@ -56,21 +56,15 @@ describe('WhySheet', () => {
     expect(sheet.hasAttribute('data-focus')).toBe(false);
   });
 
-  it('при автопоказе подпись «Первый раз здесь», по кнопке — «Зачем это всё»', () => {
-    renderSheet({ auto: true });
-    expect(screen.getByText('Первый раз здесь')).toBeTruthy();
-    cleanup();
-    renderSheet();
-    expect(screen.getByText('Зачем это всё', { selector: '.ds-eyebrow' })).toBeTruthy();
-    expect(screen.queryByText('Первый раз здесь')).toBeNull();
-  });
-
   it('три действия, итоговая строка и короткое вступление про пять потребностей', () => {
     renderSheet();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Три вещи, которые здесь можно делать');
     const rows = screen.getAllByRole('heading', { level: 2 });
     expect(rows.map(r => r.textContent)).toEqual(['Трекер', 'Что случилось', 'Дневник']);
-    expect(screen.getByText('Не нужно делать всё. Одно действие в день — уже работа.')).toBeTruthy();
+    // Первый шаг новичка — трекер: строка «с чего начать» стоит до трёх листов, «что складывается» — после.
+    const tips = [...document.querySelectorAll('.cw-tip')].map((p) => p.textContent!.replace(/[\u00a0\u2011]/g, ' '));
+    expect(tips[0]).toMatch(/^Начни с трекера/);
+    expect(tips[1]).toMatch(/^Из трёх действий складывается карта себя/);
     const lead = document.querySelector('.cw-lead')!.textContent!;
     // Слова те же; glue держит «схема‑терапии» и короткие слова неразрывными (ревью g1, висячие предлоги).
     expect(lead).toContain('схема\u2011терапии');

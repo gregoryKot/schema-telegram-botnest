@@ -100,17 +100,17 @@ export function achievementProgress(id: string, earned: boolean, currentStreak: 
   return v > 0 ? `${v}/${t.goal}` : null;
 }
 
-/** Инициалы для аватара: первая буква имени (пусто → '•'). */
+/** Инициалы для аватара: первая буква имени; нет имени — пусто, кружок не рисуется. */
 export function avatarInitial(name: string | null | undefined): string {
   const c = (name ?? '').trim().charAt(0);
-  return c ? c.toUpperCase() : '•';
+  return c.toUpperCase();
 }
 
-export type TrendKind = 'up' | 'down' | 'flat';
-export function trendKind(trend: string): TrendKind {
-  return trend === '↑' ? 'up' : trend === '↓' ? 'down' : 'flat';
+export type TrendKind = 'up' | 'down' | 'flat' | 'none';
+export function trendKind(trend: string | null): TrendKind {
+  return trend === '↑' ? 'up' : trend === '↓' ? 'down' : trend === '→' ? 'flat' : 'none';
 }
-export const TREND_SYMBOL: Record<TrendKind, string> = { up: '↑', down: '↓', flat: '≈' };
+export const TREND_SYMBOL: Record<TrendKind, string> = { up: '↑', down: '↓', flat: '≈', none: '' };
 
 /** Заполнение полосы паттерна: среднее по шкале 0–10 → 0–100%. */
 export function patternBarPercent(avg: number | null): number {

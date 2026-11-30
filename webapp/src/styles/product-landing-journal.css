@@ -17,7 +17,6 @@
 .pl2-edge-under { fill: oklch(0.83 calc(var(--band-c) + 0.02) var(--h)); }
 /* Разделители на цветной бумаге — тон панели, а не бумаги страницы (иначе светлее фона). */
 .pl2-band .pl2-faq, .pl2-band .pl2-faq-item { border-color: var(--panel-line); }
-.pl2-band .ds-card.pl2-install { border-color: transparent; }
 
 /* «Приложение»: заголовок слева, сцена «значок на экране» справа (на телефоне — над ним). */
 .pl2-app-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: 40px; align-items: center; }
@@ -53,7 +52,7 @@
 .pl2-trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .pl2-tile {
   display: flex; flex-direction: column; gap: 20px; min-width: 0; box-sizing: border-box;
-  padding: 26px 24px 28px; border-radius: 26px;
+  padding: 26px 24px 28px; border-radius: var(--r-16);
 }
 .pl2-tile-art { display: flex; align-items: center; justify-content: center; height: 150px; }
 .pl2-tile-art .scn { width: auto; height: 100%; max-width: 100%; }

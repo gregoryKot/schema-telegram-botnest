@@ -282,7 +282,11 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
       return send(200, {
         workflow_runs: runs[url.searchParams.get('head_sha') ?? ''] ?? [],
       });
-    if (/^\/actions\/(runs\/\d+\/approve|workflows\/.+\/dispatches)$/.test(p))
+    if (
+      /^\/actions\/(runs\/\d+\/(approve|cancel)|workflows\/.+\/dispatches)$/.test(
+        p,
+      )
+    )
       return send(201, {});
     if ((m = p.match(/^\/pulls\/(\d+)\/files$/)))
       return send(
@@ -369,6 +373,7 @@ describe('поезд: сборка', () => {
     expect(out).toContain('#3: в поезд не вошёл (правит workflow)');
     expect(out).toContain('Поезд #77 собран: #1, #2');
     expect(autoMerge(false)).toEqual([1, 2]);
+    expect(touched('POST /issues/', 'Едет в поезде #77')).toEqual([1, 2]);
     const open = writes.findIndex((w) => w.startsWith('POST /pulls '));
     expect(
       writes.findIndex((w) => w.includes('disablePullRequestAutoMerge')),
@@ -420,6 +425,38 @@ describe('поезд: сборка', () => {
       expect(created()).toBe(0);
       expect(autoMerge(false)).toEqual([]);
       expect(touched('PUT ', 'update-branch')[0]).toBe(list[0].n);
+    }
+  });
+
+  it('в полёте чужой PR: он садится в поезд первым и не срывает его своим мержем; один отставший — ждёт без подтягивания', async () => {
+    repo({ 1: {}, 2: {}, 9: {} });
+    const flying = () => car(9, { behind: 0, checks: pending() });
+    setup([flying(), car(1), car(2)]);
+    const boarded = await queue();
+    expect(boarded.out).toContain('Поезд #77 собран: #9, #1, #2');
+    expect(autoMerge(false)).toEqual([9, 1, 2]);
+    setup([flying(), car(1)]);
+    const waited = await queue();
+    expect(waited.out).toContain('#9 в полёте');
+    expect(created()).toBe(0);
+    expect(touched('PUT ', 'update-branch')).toEqual([]);
+  });
+
+  it('в полёте PR, которому в поезд нельзя (правит workflow, бот зависимостей): поезда нет, очередь ждёт его', async () => {
+    repo({ 1: {}, 2: {}, 9: { '.github/workflows/w.yml': 'on: push\n' } });
+    for (const more of [{}, { login: 'dependabot[bot]' }]) {
+      setup([
+        car(9, { behind: 0, checks: pending(), ...more }),
+        car(1),
+        car(2),
+      ]);
+      const { out } = await queue();
+      expect(out).toContain('#9 в полёте');
+      expect(created()).toBe(0);
+      expect(autoMerge(false)).toEqual([]);
+      expect(writes.filter((w) => w.startsWith('DELETE /git/refs/'))).toEqual(
+        [],
+      );
     }
   });
 
@@ -572,12 +609,81 @@ describe('поезд: в пути и на конечной', () => {
       mark(cars[0], cars[1]),
     );
 
+    // main ушёл: прогоны старого поезда отменены, а PR «в полёте» едет в новом.
     const same = [car(1), car(2)];
-    setup([...same, train(same, { behind: 1 })]);
+    const air = car(3, { behind: 0, checks: pending() });
+    setup([...same, train(same, { behind: 1 }), air]);
+    runs = {
+      'sha-50': [
+        { id: 501, status: 'in_progress' },
+        { id: 502, status: 'completed' },
+      ],
+    };
     await queue();
     expect(touched('PATCH /pulls/')).toEqual([50]);
-    expect(pulls.find((p) => p.n === 77)!.body).toContain(mark(...same));
+    expect(pulls.find((p) => p.n === 77)!.body).toContain(mark(air, ...same));
     expect(autoMerge(true)).toEqual([]);
+    expect(autoMerge(false)).toEqual([3]);
+    expect(writes.filter((w) => w.includes('/cancel'))).toEqual([
+      'POST /actions/runs/501/cancel',
+    ]);
+  });
+
+  /** В ветку b-N пассажира влит свежий main (как делают рабочие сессии); `extra` — ещё и свой коммит сверху. */
+  const mergeMain = (c: Pull, extra?: Record<string, string>) => {
+    const seed = join(tmp, 'seed');
+    git(seed, 'checkout', '-q', c.ref);
+    git(seed, 'merge', '-q', '--no-ff', '-m', 'Merge origin/main', 'main');
+    for (const [name, text] of Object.entries(extra ?? {}))
+      writeFileSync(join(seed, name), text);
+    if (extra) git(seed, 'commit', '-q', '-am', 'правка в пути');
+    git(seed, 'push', '-q', 'origin', c.ref);
+    Object.assign(c, {
+      sha: git(seed, 'rev-parse', 'HEAD'),
+      behind: 0,
+      checks: pending(),
+    });
+  };
+
+  it('в пассажира влили main: груз прежний — поезд едет дальше, на конечной пассажир закрыт', async () => {
+    repo({ 1: {}, 2: {} });
+    const cars = [car(1), car(2)];
+    const t = train(cars);
+    mergeMain(cars[1]);
+    setup([...cars, t]);
+    const ride = await queue();
+    expect(ride.out).toContain('#2: в ветку влит main, груз прежний');
+    expect(ride.out).toContain('#50 в полёте');
+    expect(writes).toEqual([]);
+
+    t.checks = checks('success');
+    const { out } = await queue();
+    expect(out).toContain('Поезд #50 смержен: #1, #2');
+    expect(touched('POST /issues/', 'Смержено в составе поезда #50.')).toEqual([
+      1, 2,
+    ]);
+    expect(touched('PATCH /pulls/')).toEqual([1, 2]);
+    expect(autoMerge(true)).toEqual([]);
+  });
+
+  it('в пассажира влили main и дописали коммит: поезд распущен, смерженный без нас — пассажир не закрыт', async () => {
+    repo({ 1: {}, 2: {} });
+    const cars = [car(1), car(2)];
+    const t = train(cars);
+    mergeMain(cars[1], { 'f2.ts': 'новое\n' });
+    setup([...cars, t]);
+    const { out } = await queue();
+    expect(out).toContain('Поезд #50 распущен: изменился пассажир #2');
+    expect(touched('PATCH /pulls/')).toEqual([50]);
+    expect(autoMerge(true)).toEqual([2, 1]);
+
+    cars[1].auto = false;
+    setup([...cars, { ...t, state: 'closed', merged: true }]);
+    await queue({ MERGE_TRAIN: '' });
+    expect(touched('PATCH /pulls/')).toEqual([1]);
+    expect(touched('POST /issues/', 'коммиты после неё не смержены')).toEqual([
+      2,
+    ]);
   });
 
   it('поезда выключили или поезд застрял: распущен, всем пассажирам вернули auto-merge', async () => {
@@ -668,6 +774,9 @@ describe('поезд: правила', () => {
       ['merge-queue.mjs', 'merge-train.mjs'],
       ['merge-train.mjs', 'merge-train-api.mjs'],
       ['merge-train.mjs', 'merge-train-build.mjs'],
+      ['merge-train.mjs', 'merge-train-cargo.mjs'],
+      ['merge-train.mjs', 'merge-train-proof.mjs'],
+      ['merge-train.mjs', 'merge-train-stops.mjs'],
       ['merge-train-build.mjs', 'merge-queue-git.mjs'],
       ['merge-train-depart.mjs', 'merge-train-build.mjs'],
     ])

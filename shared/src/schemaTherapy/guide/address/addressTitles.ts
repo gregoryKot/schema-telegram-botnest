@@ -15,12 +15,12 @@ import type { GuideArticleKind } from './addressFormat';
 import { CONCERN_TITLES } from './addressTitlesConcern';
 import { PHASE_TITLES } from './addressTitlesPhase';
 import { NEED_TITLES } from './addressTitlesNeed';
+import * as S from './addressSlots';
 
 /** Заголовок свёрнутого блока дополнительных техник на листах режима и схемы. */
 export const MORE_TECHNIQUES_TITLE = 'Ещё техники';
 
-// Заголовки разделов — как на листах справочника (webapp/src/components/therapist/guide/*Sheet.tsx).
-// Тип требует заголовок у каждого поля статьи, кроме служебных: новое поле в types.ts без строки здесь — красный tsc.
+// Заголовки — как на листах справочника (therapist/guide/*Sheet.tsx); у каждого поля статьи, кроме служебных, он обязан быть (красный tsc).
 const META = [
   'schemaId',
   'modeId',
@@ -39,16 +39,16 @@ export type Titles<A, Extra extends string = never> = Record<
   string
 >;
 
-/** Служебные поля статьи (id, название, источники, группа) — не разделы; `reparenting` входит в «Как это звучит». */
+/** Служебные поля статьи (id, название, источники, группа) — не разделы; `reparenting` входит в «Что сказать клиенту». */
 export const META_FIELDS: ReadonlySet<string> = new Set<string>(META);
 
 const COMMON = {
-  voice: 'Как это звучит',
+  voice: S.SAY_TITLE,
   more: 'Подробнее',
-  stuck: 'Где застревают',
+  stuck: S.STUCK_TITLE,
   techniques: PLAN_RUBRIC_LABEL.session,
   moreTechniques: MORE_TECHNIQUES_TITLE,
-  betweenSessions: PLAN_RUBRIC_LABEL.between,
+  betweenSessions: S.BETWEEN_TITLE,
 };
 
 export const COPING_TITLES: Record<keyof SchemaCoping, string> = {
@@ -66,12 +66,12 @@ const SCHEMA_TITLES: Titles<
   goal: 'Цель',
   need: 'Потребность',
   inSession: 'В кабинете',
-  interventions: 'Что делать',
+  interventions: S.DO_TITLE,
   coping: 'Копинг',
   'coping.surrender': COPING_TITLES.surrender,
   'coping.avoidance': COPING_TITLES.avoidance,
   'coping.overcompensation': COPING_TITLES.overcompensation,
-  modeIds: 'Типичные режимы',
+  modeIds: S.RELATED_GROUP_TITLE.mode,
   domainNote: 'Общее для домена',
 };
 
@@ -82,7 +82,7 @@ const MODE_TITLES: Titles<ModeGuide, 'schemas'> = {
   ) as Record<GuideChannel, string>),
   what: 'Что это',
   goal: 'Цель',
-  schemas: 'Типичен для схем',
+  schemas: S.RELATED_GROUP_TITLE.schema,
 };
 
 const TECHNIQUE_TITLES: Titles<TechniqueGuide, 'usages'> = {
@@ -93,15 +93,15 @@ const TECHNIQUE_TITLES: Titles<TechniqueGuide, 'usages'> = {
   pairsWith: 'В схема-терапии',
   steps: 'Как проводить',
   cautions: 'Когда не делать',
-  evidence: 'Доказательность',
-  usages: 'Где применяется',
+  evidence: S.EVIDENCE_TITLE,
+  usages: S.RELATED_TITLE,
 };
 
 const NOTE_TITLES: Titles<PracticeNote> = {
   voice: COMMON.voice,
   more: COMMON.more,
   summary: 'Суть',
-  points: 'Что делать',
+  points: S.DO_TITLE,
 };
 
 /** Вид статьи → путь раздела → заголовок. */

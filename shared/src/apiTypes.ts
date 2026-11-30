@@ -14,6 +14,7 @@ export interface UserSettings {
   notifyTimezone: string;
   notifyReminderEnabled: boolean;
   notifySummaryEnabled?: boolean; // «Итоги дня»: сводка, вехи, «с возвращением»; нет поля = включены
+  notifyWeeklyRepeatEnabled?: boolean; // «Повторы недели»: раз в неделю — что чаще всего повторялось; нет поля = включены
   notifyFrequency?: number; // 0=каждый день, 1=через день, 2=2×/нед, 3=раз/нед
   notifyQuietStart?: number; // тихие часы: начало (локальный час)
   notifyQuietEnd?: number; // тихие часы: конец; start===end → выключены
@@ -173,6 +174,7 @@ export interface ConceptSnapshot {
   savedAt: string;
   schemaIds: string[];
   modeIds: string[];
+  concernIds?: string[];
   earlyExperience: string | null;
   unmetNeeds: string | null;
   triggers: string | null;
@@ -183,6 +185,8 @@ export interface ConceptSnapshot {
   /** Снапшоты до графической концептуализации этого поля не несут. */
   modeLinks?: ConceptModeLink[];
   schemaLinks?: ConceptSchemaLink[];
+  /** Поля снимка, которые на сервере не расшифровались (пришли пустыми — это «не прочиталось»). */
+  unreadable?: string[];
 }
 
 export interface YsqHistoryEntry {
@@ -206,7 +210,7 @@ export interface Insights {
   weeklyStats: Array<{
     needId: string;
     avg: number | null;
-    trend: '↑' | '↓' | '→';
+    trend: '↑' | '↓' | '→' | null; // null — мало оценок для тренда
   }>;
   bestDayOfWeek: string | null;
   worstDayOfWeek: string | null;

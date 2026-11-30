@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useSectionMark } from './marks/GuideSectionMark';
-import { CiteTail } from './GuideText';
+import { CiteTail, Paras } from './GuidePara';
 import { foldFirstSentence, liftCites } from './guideTextModel';
 
 /**
@@ -22,13 +22,13 @@ export function GuideCard({ title, text = '', action, address, footer }: {
       <div className="gd-card-head">
         {fold ? (
           <button type="button" className="gd-card-toggle" aria-expanded={open} onClick={toggle}>
-            <span className="gd-card-title">{title}</span><span className="ds-chev" aria-hidden="true" />
+            <span className="gd-card-title">{title}</span><span className="ds-fold-chev" aria-hidden="true" />
           </button>
         ) : <span className="gd-card-title">{mark ? mark.title(title) : title}</span>}
         {action}
       </div>
       {clean.trim() && (
-        <p className="gd-card-text">{fold && !open ? fold.head : clean}{(!fold || open) && <CiteTail cites={cites} />}</p>
+        <p className="gd-card-text">{fold && !open ? fold.head : <Paras text={clean} tail={<CiteTail cites={cites} />} />}</p>
       )}
       {footer}
       {mark?.controls}

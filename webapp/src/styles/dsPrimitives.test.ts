@@ -109,19 +109,18 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(d).toContain('font-size: 15px');
   });
 
-  it('строка-переход: заголовок 14/600, подпись = ds-sub, шеврон — SVG-маска из ::before', () => {
+  it('строка-переход: заголовок 14/600, подпись = ds-sub, знак перехода — «→», не шеврон «›»', () => {
     expect(decls(css, '.ds-list-title')).toContain('font-size: 14px');
     expect(decls(css, '.ds-list-title')).toContain('font-weight: 600');
     expect(decls(css, '.ds-list-sub')).toBe(decls(css, '.ds-sub'));
     const chev = decls(css, '.ds-chev');
-    expect(chev).toContain('font-size: 18px');
-    expect(chev).toContain('color: var(--text-faint)');
+    expect(chev).toContain('color: var(--text-sub)');
     expect(chev).toContain('margin-left: auto');
     const mark = decls(css, '.ds-chev:empty::before');
-    expect(mark).toContain('background: currentColor');
-    expect(mark).toContain('width: 16px');
-    expect(mark).toMatch(/mask: var\(--chev-mask\)/);
-    expect(mark).not.toMatch(/content: '[^']/);
+    expect(mark).toContain("content: '→'");
+    expect(mark).not.toMatch(/mask/);
+    // шеврон остаётся только у раскрывашки
+    expect(decls(css, '.ds-fold-chev::before')).toMatch(/mask: var\(--chev-mask\)/);
   });
 
   it('.ds-empty — Manrope 14 цветом --text-muted, без курсива и отступов', () => {
@@ -134,9 +133,12 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(d).toContain('text-align: left');
   });
 
-  it('.ds-fold — кнопка во всю ширину h48 без рамки, шеврон переворачивается по aria-expanded', () => {
+  it('.ds-fold — без коробки: линии сверху и снизу, кнопка во всю ширину h48, шеврон переворачивается по aria-expanded', () => {
     const fold = decls(css, '.ds-fold');
-    expect(fold).toContain('border-radius: 16px');
+    expect(fold).toContain('border-block: 1px solid var(--line)');
+    expect(fold).toContain('background: none');
+    expect(fold).toContain('border-radius: 0');
+    expect(fold).not.toMatch(/border-radius: [1-9]/);
     // Кольцо фокуса кнопки (outline-offset 3px в index.css) рисуется снаружи —
     // overflow: hidden на контейнере прятал бы его от клавиатуры (WCAG 2.4.7).
     expect(fold).not.toContain('overflow: hidden');
@@ -148,7 +150,7 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(btn).toContain('border: none');
     expect(decls(css, '.ds-fold-chev')).toContain('color: var(--text-faint)');
     expect(decls(css, '.ds-fold-btn[aria-expanded="true"] .ds-fold-chev')).toContain('transform: rotate(180deg)');
-    expect(decls(css, '.ds-fold-body')).toContain('padding: 0 16px 16px');
+    expect(decls(css, '.ds-fold-body')).toContain('border-top: 1px solid var(--paper-sunk)');
   });
 
   it('.ds-label — капитель весом 600 (eyebrow 600–700 по REDESIGN_2026-10)', () => {
@@ -202,12 +204,14 @@ describe('cabinet.css: поправки координатора волны 1 (#
     expect(decls(top, '.ds-sheet-head > .ds-back:first-child')).toContain('margin-left: 0');
     expect(decls(top, '.ds-sheet-head > :last-child')).toContain('margin-left: auto');
   });
-  it('.ds-avatar — tint по умолчанию: тёмные инициалы на светлой заливке, без #fff и без .tone-tint', () => {
+  it('.ds-avatar — буква serif в тонком кольце --line-strong, без заливки (#1674, В5)', () => {
     const av = decls(top, '.ds-avatar');
-    expect(av).toContain('background: oklch(0.94 calc(0.035 * var(--ck)) var(--h))');
-    expect(av).toContain('color: oklch(0.38 calc(0.1 * var(--ck)) var(--h))');
-    expect(av).not.toMatch(/#fff/i);
-    expect(css).not.toContain('.ds-avatar.tone-tint');
+    expect(av).toContain('background: transparent');
+    expect(av).toContain('box-shadow: inset 0 0 0 1px var(--line-strong)');
+    expect(av).toContain('font-family: var(--serif)');
+    expect(av).not.toMatch(/oklch|--h\b|#fff/i);
+    // Модификаторы заливки и тона ушли: один вид у всех аватаров.
+    expect(css).not.toMatch(/\.ds-avatar(--|\.tone-)/);
   });
   it('на акцентной карточке подпись, подпись-строка и ссылка — светлые токеном --on-accent', () => {
     for (const sel of ['.ds-card--accent .ds-label', '.ds-card--accent .ds-sub', '.ds-card--accent .ds-link']) {
@@ -219,7 +223,7 @@ describe('cabinet.css: поправки координатора волны 1 (#
 describe('cabinet.css: примитивы волны 2 (#906)', () => {
   const WAVE2 = [
     '.ds-input--search', '.ds-input--sm', '.ds-chip--toggle', '.ds-list-body',
-    '.ds-list-row--nav', '.ds-list-row--inset', '.ds-card--nav', '.ds-card--crisis',
+    '.ds-list-row--nav', '.ds-list-row--inset', '.ds-card--nav',
   ];
   it.each(WAVE2)('%s объявлен один раз вне медиа и красится токенами', (cls) => {
     expect(declaredTimes(cls)).toBe(1);
@@ -259,16 +263,21 @@ describe('cabinet.css: примитивы волны 2 (#906)', () => {
   it('строка-переход и шеврон', () => {
     expect(decls(top, '.ds-list-row--nav')).toContain('grid-template-columns: minmax(0, 1fr) auto');
     expect(decls(top, '.ds-chev')).toContain('transition');
-    expect(decls(top, "[aria-expanded='true'] > .ds-chev")).toContain('rotate(90deg)');
   });
-  it('карточки: --nav раньше цветных модификаторов, --crisis без --err', () => {
+  it('раскрывашка без коробки, строка-переход без «›» (образец и контрольный)', () => {
+    const boxed = (d: string) => /border: 1px|border-radius: [1-9]|background: var\(--surface\)/.test(d);
+    expect(boxed('background: var(--surface); border: 1px solid var(--line); border-radius: 16px')).toBe(true);
+    expect(boxed(decls(css, '.ds-fold'))).toBe(false);
+    const chevRule = decls(css, '.ds-chev:empty::before');
+    expect(/mask/.test('-webkit-mask: var(--chev-mask)')).toBe(true);
+    expect(/mask/.test(chevRule)).toBe(false);
+    expect(chevRule).toContain('→');
+  });
+  it('карточки: --nav раньше цветных модификаторов', () => {
     const nav = top.indexOf('.ds-card--nav {');
     expect(nav).toBeGreaterThan(-1);
     expect(nav).toBeLessThan(top.indexOf('.ds-card--panel'));
     expect(nav).toBeLessThan(top.indexOf('.ds-card--accent'));
-    const crisis = decls(top, '.ds-card--crisis');
-    expect(crisis).toContain('--h: 28');
-    expect(crisis).not.toContain('var(--err)');
   });
   it('.ds-link: тап 44 на телефоне и под пальцем, не у мыши; один телефонный блок', () => {
     expect(decls(tap, '.ds-link')).toContain('min-height: 44px');
@@ -350,7 +359,7 @@ describe('cabinet.css: компьютер ≥768 (регрессия 2026-11-04 
   });
 
   it('храповик: файлов с белым листом pp-leaf только убывает (на бумаге — строки .ds-rows и блоки .pp-block)', () => {
-    const MAX_LEAF_FILES = 10; // вкладки карточки клиента: задания, сессии, YSQ, записи, план; снизил — опусти число
+    const MAX_LEAF_FILES = 2; // «План работы»: опора фазы и силуэт; снизил — опусти число
     const using = walkFiles(join(__dirname, '..'), /\.tsx$/)
       .filter((f) => !/\.test\./.test(f) && hasLeaf(readFileSync(f, 'utf8')));
     expect(using.length).toBeLessThanOrEqual(MAX_LEAF_FILES);
@@ -391,5 +400,41 @@ describe('поля ввода: линия снизу, без коробки', ()
     expect(decls(top, '.ds-input:focus')).toContain('border-color: var(--accent)');
     expect(decls(top, '.ds-input:focus-visible')).toContain('var(--accent)');
     expect(decls(top, '.ds-textarea')).toMatch(/min-height/);
+  });
+});
+
+// Кнопки без коробки (#1674, К1/К3): текстовая — подпись над линией, иконочная — знак без кольца.
+describe('кнопки --secondary и --icon: без рамки и фона', () => {
+  const dir = __dirname;
+  const sheets = [join(dir, '..', 'index.css'), ...readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => join(dir, f))]
+    .map((p) => readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+  /** Коробка: рамка с толщиной, круг, белая или залитая подложка. */
+  const boxy = (body: string) =>
+    /(^|;)\s*border(-(top|right|bottom|left))?:\s*(?!none|0\b)[^;]*\d+px\s+(solid|dashed)/.test(body) ||
+    /border-radius:\s*50%/.test(body) ||
+    /(^|;)\s*background(-color)?:\s*(var\(--(surface|paper-sunk)\)|#fff|white)/i.test(body);
+  const rules = sheets.flatMap((src) => [...src.matchAll(/([^{}]+)\{([^{}]*)\}/g)])
+    // наведение — тихий квадрат бумаги под знаком (замысел К3), не коробка в покое
+    .filter((m) => /\.ds-btn--(secondary|icon)\b/.test(m[1]) && !/:hover/.test(m[1]));
+
+  it('признак коробки ловит рамку, круг и белую подложку, а линию текста и прозрачный фон — нет', () => {
+    expect(boxy('border: 1px solid var(--line-strong)')).toBe(true);
+    expect(boxy('border-bottom: 1px solid var(--line)')).toBe(true);
+    expect(boxy('border-radius: 50%')).toBe(true);
+    expect(boxy('background: var(--surface)')).toBe(true);
+    expect(boxy('background: transparent; text-decoration: underline 1px var(--line-strong)')).toBe(false);
+    expect(boxy('border: none; border-radius: var(--r-8)')).toBe(false);
+  });
+  it('база: фон прозрачный, своей рамки нет; у текстовой — линия под подписью', () => {
+    for (const sel of ['.ds-btn--secondary', '.ds-btn--icon']) {
+      const d = decls(top, sel);
+      expect(d, sel).toContain('background: transparent');
+      expect(d, sel).not.toMatch(/(^|;)\s*border(-(top|right|bottom|left|width|style))?:/);
+    }
+    expect(decls(top, '.ds-btn--secondary')).toMatch(/text-decoration: underline 1px var\(--line-strong\)/);
+  });
+  it('ни одно правило сайта не возвращает им коробку', () => {
+    expect(rules.length).toBeGreaterThan(5);
+    expect(rules.filter((m) => boxy(m[2])).map((m) => m[1].trim())).toEqual([]);
   });
 });

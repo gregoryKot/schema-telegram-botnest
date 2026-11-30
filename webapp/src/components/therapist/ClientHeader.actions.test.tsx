@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
-// Действия карточки клиента (#906, волна 1). «+ Задание» и «+ Заметка» — один
-// компонент ClientQuickActions с одними обработчиками: на ноутбуке он в шапке,
-// на телефоне — первой строкой «Обзора» (закреплённой панели над навигацией
-// больше нет — решение владельца 2026-11-02 по скриншоту). Редкие действия —
-// переименовать и удалить — в меню «⋯» шапки, иконок в шапке нет; подтверждение
-// удаления — прежний ConfirmDialog. Ширина экрана — window.innerWidth (useIsMobile).
+// Действия карточки клиента (#906, #1840 П3). «+ Задание» и «+ Заметка» — один компонент ClientQuickActions,
+// в шапке на любой ширине (на телефоне — строкой над вкладками); «Обзор» их не повторяет. Редкие действия —
+// переименовать и удалить — в меню «⋯», подтверждение удаления — прежний ConfirmDialog.
 import { useState } from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within, act } from '@testing-library/react';
@@ -48,26 +45,15 @@ describe('«+ Задание / + Заметка»', () => {
     expect(quick()).toEqual([null, null]);
   });
 
-  it('телефон: в шапке кнопок нет, они первой строкой «Обзора» с теми же обработчиками', () => {
+  it('телефон: те же кнопки в шапке (строка над вкладками), «Обзор» их не повторяет; «+ Задание» залитая, «+ Заметка» вторичная', () => {
     window.innerWidth = PHONE;
-    const setShowAssign = vi.fn();
-    const setClientTab = vi.fn();
-    const detail = detailOf({ setShowAssign, setClientTab });
+    const detail = detailOf();
     renderHeader(detail);
-    expect(quick()).toEqual([null, null]);
+    const [assign, note] = quick();
+    expect([assign!.className, note!.className]).toEqual(['ds-btn ds-btn--sm', 'ds-btn ds-btn--sm ds-btn--secondary']);
     cleanup();
-    const { container } = render(<ClientOverviewTab selectedClient={client} detail={detail} />);
-    const row = container.querySelector('.tk-col')!.firstElementChild!;
-    expect(row.className).toBe('tk-quick');
-    const [assign, note] = within(row as HTMLElement).getAllByRole('button');
-    expect([assign.textContent, note.textContent]).toEqual(['+ Задание', '+ Заметка']);
-    // «+ Задание» — одна залитая на 390 и 1280 (ревью r1), «+ Заметка» — вторичная.
-    expect(assign.className).toBe('ds-btn ds-btn--sm');
-    expect(note.className).toContain('ds-btn--secondary');
-    fireEvent.click(assign);
-    expect(setShowAssign).toHaveBeenCalledWith(true);
-    fireEvent.click(note);
-    expect(setClientTab).toHaveBeenCalledWith('sessions');
+    render(<ClientOverviewTab selectedClient={client} detail={detail} />);
+    expect(quick()).toEqual([null, null]);
   });
 
   it('сайдбар «Обзора» не повторяет действия шапки', () => {
@@ -211,44 +197,21 @@ describe('подтверждение удаления и «Назад» брау
 });
 
 describe('шапка: имя и встреча', () => {
-  it('имя — заголовок ds-h2, аватар — кружок бумаги тона клиента с инициалами (b30), корень без модификаторов панели', () => {
+  it('имя — заголовок ds-h2, без аватара; встреча — eyebrow над именем; корень без модификаторов панели', () => {
     const { container } = renderHeader(detailOf());
     const name = screen.getByRole('heading', { name: 'Анна' });
     expect(name.className).toContain('ds-h2');
-    const avatar = container.querySelector('.ds-avatar')!;
-    expect(avatar.className).toContain('tk-avatar');
-    expect(avatar.className).not.toContain('tone-tint');
-    expect((avatar as HTMLElement).style.getPropertyValue('--h')).not.toBe('');
-    expect(avatar.textContent).toBe('А');
+    expect(container.querySelector('.ds-avatar')).toBeNull();
     expect(container.querySelector('.tk-head')!.className).toBe('tk-head');
     expect(container.querySelector('.tk-actions-main')).toBeNull();
   });
 });
 
-// Шапка не следует за вкладкой (владелец 2026-11-06). В #962 на «Графических
-// картах» она уходила во всю ширину (tk-head--wide), и при переходе на любую
-// другую вкладку прыгала вбок. Теперь шапка одна на все вкладки, а в колонку
-// под неё встаёт полоса карт (therapist-card.css, сверка — therapistCard.test.ts).
-// Бриф b34 (docs/archive/APP_2026-11.md) сузил на «Графических картах» только ВЫСОТУ шапки
-// (.tk-head--compact: без статуса и «Встречи», меньше отступы). Раскладка та же: «← Все клиенты»
-// над строкой «аватар · имя · действия», порядок в DOM один — решение «не прыгает вбок» соблюдено.
+// Шапка одна на все вкладки, «Графические карты» тоже (К25): компактная шапка карт скакала по высоте при переключении.
 describe('шапка одна на все вкладки', () => {
-  const TABS: ClientTab[] = ['overview', 'concept', 'sessions', 'tasks', 'ysq', 'client_notes'];
+  const TABS: ClientTab[] = ['overview', 'concept', 'plan', 'mode_map', 'sessions', 'tasks', 'ysq', 'client_notes'];
   it.each(TABS)('%s — тот же класс .tk-head без модификаторов', (clientTab) => {
     renderHeader(detailOf({ clientTab }));
     expect(screen.getByText('← Все клиенты').closest('.tk-head')!.className).toBe('tk-head');
-  });
-  it('mode_map — компактная шапка: тот же .tk-head с модификатором высоты, действия и вкладки на месте', () => {
-    renderHeader(detailOf({ clientTab: 'mode_map' }));
-    const head = screen.getByText('← Все клиенты').closest('.tk-head')!;
-    expect(head.className).toBe('tk-head tk-head--compact');
-    expect(head.querySelector('.tk-actions')).toBeTruthy();
-    expect(head.querySelector('.ds-tabs')).toBeTruthy();
-    const order = (el: Element) => [...el.children].map((c) => c.className.split(' ')[0]);
-    cleanup();
-    renderHeader(detailOf({ clientTab: 'overview' }));
-    const plain = screen.getByText('← Все клиенты').closest('.tk-head')!;
-    expect(order(head)).toEqual(order(plain));
-    expect(order(head.querySelector('.tk-head-row')!)).toEqual(order(plain.querySelector('.tk-head-row')!));
   });
 });

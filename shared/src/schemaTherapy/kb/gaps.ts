@@ -41,10 +41,6 @@ export const TECHNIQUES_WITHOUT_SECTION: Readonly<Record<string, KbGap>> = {
     kind: 'theory',
     why: 'сбор истории в начале терапии у любого клиента; ' + PHASE,
   },
-  window_of_tolerance: {
-    kind: 'theory',
-    why: 'модель дозирования любой эмоциональной техники, а не работа с конкретным режимом или схемой',
-  },
   validation_levels: {
     kind: 'theory',
     why: 'позиция терапевта на любой сессии, как и ограниченное родительство: конкретного режима у неё нет',
@@ -54,10 +50,6 @@ export const TECHNIQUES_WITHOUT_SECTION: Readonly<Record<string, KbGap>> = {
     why:
       'шаг средней фазы, где клиент сам отвечает любому своему режиму; ' +
       PHASE,
-  },
-  motivational_interviewing: {
-    kind: 'theory',
-    why: 'приём для любого копингового режима, который не готов уступать; конкретного режима полка не называет',
   },
   chain_analysis: {
     kind: 'todo',
@@ -74,6 +66,12 @@ export const TECHNIQUES_WITHOUT_SECTION: Readonly<Record<string, KbGap>> = {
   need_cycle: {
     kind: 'theory',
     why: 'разбор любой расстроившей ситуации от чувства к потребности [Арнтц ПРЛ, гл. 6]: не зависит от режима или схемы',
+  },
+  progress_by_mode: {
+    kind: 'theory',
+    why:
+      'плановый обзор курса у любого клиента [Фаррелл-Шоу, модуль 13]; ' +
+      PHASE,
   },
   guess_the_mode: {
     kind: 'theory',

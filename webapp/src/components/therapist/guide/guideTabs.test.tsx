@@ -27,6 +27,11 @@ describe('guideTabsModel', () => {
     expect(tabOfPath('mode', 'experiential')).toBe('session');
     expect(tabOfPath('schema', 'coping.surrender')).toBe('theory');
     expect(tabOfPath('technique', 'steps')).toBe('steps');
+    // «Что сказать клиенту» — рабочий инструмент: на «На сессии» (у техники — перед шагами), не на «Кратко».
+    expect(tabOfPath('mode', 'voice')).toBe('session');
+    expect(tabOfPath('schema', 'voice')).toBe('session');
+    expect(tabOfPath('concern', 'voice')).toBe('session');
+    expect(tabOfPath('technique', 'voice')).toBe('steps');
     expect(tabOfPath('concern', 'differential')).toBe('diagnosis');
     expect(tabOfPath('mode', 'nope')).toBe('theory');
   });

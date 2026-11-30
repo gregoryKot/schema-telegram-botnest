@@ -12,10 +12,10 @@ import { phaseView } from './guideReferencePhases';
  */
 export type { PhaseLinks };
 
-export function usePhaseSheet(texts: Guide, tr: Tr) {
+export function usePhaseSheet(texts: Guide | null, tr: Tr) {
   const [id, setId] = useState<string | null>(null);
-  const phases = useMemo(() => texts.buildPhaseGuides(tr), [texts, tr]);
-  const view = useMemo(() => (id ? phaseView(texts, tr, phases, id) : null), [texts, tr, phases, id]);
+  const phases = useMemo(() => texts?.buildPhaseGuides(tr) ?? [], [texts, tr]);
+  const view = useMemo(() => (texts && id ? phaseView(texts, tr, phases, id) : null), [texts, tr, phases, id]);
   const open = (phaseId: string) => {
     api.trackEvent('cabinet_guide_phase_open');
     setId(phaseId);

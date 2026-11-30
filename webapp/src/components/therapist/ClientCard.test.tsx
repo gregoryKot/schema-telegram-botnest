@@ -1,48 +1,67 @@
 // @vitest-environment jsdom
-// Строка клиента в списке (#1674): радужной полосы доменов нет; знак — DomainArt ведущего домена,
-// у офлайн-клиента — знак продукта; без ведущего домена — без знака. Чипы схем — бумага своего домена.
+// Лист клиента «Всех клиентов» (#1840, П1): оттенок и знак по состоянию, встреча, схемы «ещё N»,
+// полоски за 14 дней или «нет отметок»; у пропавшего — сколько молчит, у офлайн — приглашение.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import type { TherapyClientSummary } from '../../api';
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
-import { DOMAIN_HUE } from '../../lib/tone';
 import { ClientCard } from './ClientCard';
 
 afterEach(cleanup);
 
-const [d1, d2] = SCHEMA_DOMAINS;
+const schemas = SCHEMA_DOMAINS.flatMap((d) => d.schemas).slice(0, 6);
 const client = (over: Partial<TherapyClientSummary>) => ({
   telegramId: 5, name: 'Аня', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
   recentIndexHistory: [], relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null,
   meetingDays: [], schemaIds: [], ...over,
 }) as TherapyClientSummary;
-const card = (c: TherapyClientSummary) => render(<ClientCard client={c} today="2026-11-12" onOpen={vi.fn()} />).container;
+const card = (c: TherapyClientSummary, tasksMark?: string) =>
+  render(<ClientCard client={c} today="2026-11-12" onOpen={vi.fn()} tasksMark={tasksMark} />).container;
+const text = (root: HTMLElement, sel: string) => root.querySelector(sel)?.textContent;
+const hue = (root: HTMLElement) => (root.querySelector('.tc-paper') as HTMLElement).style.getPropertyValue('--h');
 
-describe('ClientCard — вид', () => {
-  it('ведущий домен: знак домена; чипы — бумага своего домена; полосы нет; справа «→», без шеврона', () => {
-    const ids = [d1.schemas[0].id, d1.schemas[1].id, d2.schemas[0].id];
-    const root = card(client({ schemaIds: ids }));
-    expect(root.querySelector('.tc-sign')?.getAttribute('data-sign')).toBe(d1.id);
-    expect(root.querySelector('.tc-bar')).toBeNull();
-    const chips = [...root.querySelectorAll<HTMLElement>('.tc-chip')].map((c) => c.style.getPropertyValue('--h'));
-    expect(chips).toEqual([DOMAIN_HUE[d1.id], DOMAIN_HUE[d1.id], DOMAIN_HUE[d2.id]].map(String));
-    expect(root.querySelector('.tc-go')?.textContent).toBe('→');
-    expect(root.querySelector('.ds-chev')).toBeNull();
+describe('ClientCard — лист клиента', () => {
+  it('отмечается: шалфей, знак, схемы «две · ещё 4», полоски вместо «нет отметок»', () => {
+    const root = card(client({
+      todayIndex: 6, daysSinceActive: 0, streak: 12, schemaIds: schemas.map((s) => s.id),
+      recentIndexHistory: [6, 5, null, 7],
+    }));
+    expect(hue(root)).toBe('135');
+    expect(root.querySelector('.tc-paper-sign svg')).not.toBeNull();
+    expect(text(root, '.tc-schemas')).toMatch(/^[^·]+\u00a0· [^·]+\u00a0· ещё\u00a04$/);
+    expect(text(root, '.tc-paper-sub')).toBe('активность сегодня · 12 дней подряд');
+    expect(root.querySelectorAll('.tc-spark > i')).toHaveLength(4);
   });
 
-  it('офлайн — знак продукта; без схем — без знака и без ряда чипов', () => {
-    expect(card(client({ telegramId: -3 })).querySelector('.tc-sign [data-brand-mark]')).not.toBeNull();
+  it('молчит: роза, «не заходит с …» и «нет отметок», без полосок', () => {
+    const root = card(client({ lastActiveDate: '2026-11-03', daysSinceActive: 9 }));
+    expect(hue(root)).toBe('25');
+    expect(text(root, '.tc-silence')).toBe('не заходит с 3 ноября · 9 дней');
+    expect(root.textContent).toContain('нет отметок');
+    expect(root.querySelector('.tc-spark')).toBeNull();
+  });
+
+  it('офлайн: солома, «Встреча не назначена», приглашение тихим текстом без полосок', () => {
+    const root = card(client({ telegramId: -3 }));
+    expect(hue(root)).toBe('70');
+    expect(text(root, '.tc-when')).toBe('Встреча не назначена');
+    expect(text(root, '.tc-invite-cta')).toBe('Пригласить в приложение');
+    expect(root.querySelector('.tc-spark, .tc-paper-sub')).toBeNull();
+  });
+
+  it('отметка о заданиях — рядом с активностью; без пропа её нет', () => {
+    const mark = 'выполнено с прошлой встречи: 2';
+    expect(text(card(client({ todayIndex: 6 }), mark), '.tc-tasks')).toBe(mark);
     cleanup();
-    const root = card(client({}));
-    expect(root.querySelector('.tc-sign')).toBeNull();
-    expect(root.querySelector('.tc-chips')).toBeNull();
+    expect(card(client({ todayIndex: 6 })).textContent).not.toContain('выполнено');
   });
 
-  it('строка нажимается целиком: Enter открывает клиента', () => {
+  it('лист — одна кнопка целиком: нажатие открывает клиента', () => {
     const onOpen = vi.fn();
-    const c = client({});
-    const { getByRole } = render(<ClientCard client={c} today="2026-11-12" onOpen={onOpen} />);
-    fireEvent.keyDown(getByRole('button'), { key: 'Enter' });
+    const c = client({ telegramId: -3 });
+    const { getAllByRole } = render(<ClientCard client={c} today="2026-11-12" onOpen={onOpen} />);
+    expect(getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(getAllByRole('button')[0]);
     expect(onOpen).toHaveBeenCalledWith(c);
   });
 });

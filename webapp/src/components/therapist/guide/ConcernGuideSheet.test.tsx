@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import type { ConcernGuide } from '../../../../../shared/src/schemaTherapy/guide';
 import { FIXTURE_TECHNIQUES } from '../../../../../shared/src/therapy/conceptGraph/conceptGuide.fixture';
 import { ConcernGuideSheet } from './ConcernGuideSheet';
+import { GuideClientScope } from './GuideClientScope';
 
 const LONG = 'Первая фраза раздела про то, откуда берётся запрос у клиента и как он выглядит в жизни. Вторая фраза длиннее и уточняет детали истории, темперамента, привязанности и того, как всё это проявляется в отношениях с близкими людьми и на работе.';
 const CONCERN: ConcernGuide = {
@@ -42,7 +43,7 @@ describe('ConcernGuideSheet', () => {
       </MemoryRouter>,
     );
     const related = within(screen.getByRole('region', { name: 'Связано' }));
-    expect(related.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Типичные режимы', 'Типичные схемы']);
+    expect(related.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Режимы', 'Схемы']);
     const [mode, schema] = related.getAllByRole('button');
     fireEvent.click(mode);
     fireEvent.click(schema);
@@ -51,5 +52,25 @@ describe('ConcernGuideSheet', () => {
     tab('На сессии');
     fireEvent.click(screen.getByRole('button', { name: FIXTURE_TECHNIQUES[0].name }));
     expect(onTechnique).toHaveBeenCalledWith(FIXTURE_TECHNIQUES[0].id);
+  });
+
+  it('плашка клиента: «Для клиента» и пометка, если запрос есть в концептуализации; без пометки, если нет', () => {
+    const client = { id: 7 as never, name: 'Анна' };
+    const { unmount } = render(
+      <MemoryRouter><GuideClientScope client={client} modeIds={[]} schemaIds={[]} concernIds={['bpd']}><ConcernGuideSheet concern={CONCERN} onClose={() => {}} /></GuideClientScope></MemoryRouter>,
+    );
+    expect(screen.getByText('Для клиента: Анна')).toBeTruthy();
+    expect(screen.getByText('Есть в концептуализации Анна')).toBeTruthy();
+    unmount();
+    render(
+      <MemoryRouter><GuideClientScope client={client} modeIds={[]} schemaIds={[]} concernIds={['anxiety']}><ConcernGuideSheet concern={CONCERN} onClose={() => {}} /></GuideClientScope></MemoryRouter>,
+    );
+    expect(screen.getByText('Для клиента: Анна')).toBeTruthy();
+    expect(screen.queryByText(/Есть в концептуализации/)).toBeNull();
+  });
+
+  it('без клиента плашки нет', () => {
+    render(<MemoryRouter><ConcernGuideSheet concern={CONCERN} onClose={() => {}} /></MemoryRouter>);
+    expect(screen.queryByText(/Для клиента/)).toBeNull();
   });
 });

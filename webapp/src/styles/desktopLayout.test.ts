@@ -14,9 +14,9 @@ const WIDE = /(^|;|\s)width:\s*100%/;
 /** Телефонная раскладка примитивов: растяжение на колонку — только ≤767 (на компьютере по содержимому). */
 const PHONE_ONLY: [string, RegExp][] = [['.ds-btn--lg', WIDE]];
 /** Примитивы и раскладки, у которых на ≥768 обязано быть своё правило; ':файл' — искать только в нём, по точному селектору. */
-const NEED_DESKTOP = ['.ds-sheet-head--page:cabinet.css', '.cw-thing', '.cm-page > .ds-rows', '.pa-spread.ap-main'];
+const NEED_DESKTOP = ['.ds-sheet-head--page:cabinet.css', '.cw-thing', '.cm-body > .cm-group', '.pa-spread.ap-main'];
 /** Скрытие телефонных элементов: display: none только под точным ≤767. */
-const PHONE_HIDDEN: [string, string][] = [['concept-graph.css', '.tcp-head-title'], ['concept-graph.css', '.tcp-more-txt']];
+const PHONE_HIDDEN: [string, string][] = [['concept-graph.css', '.tcp-head-title']];
 /** Обёртки и правила компьютера, при которых телефон обязан остаться как в main: [селектор, вне медиа, только под ≥768]. */
 const C = /display:\s*contents/;
 const PHONE_SAME: [string, RegExp | null, RegExp | null][] = [
@@ -32,7 +32,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/booking/ClientBookingSheet.tsx': ['own', '.cbk-actions .ds-btn'], // колонка листа до 560 (client-booking.css)
   'components/settingsSheet/AboutSheet.tsx': ['own', '.st-done'],
   'components/paper/DoneSheet.tsx': ['own', '.ds-btn.pa-done-primary'], // во весь лист «готово» 480–540
-  'components/paper/PaperOutcome.tsx': ['own', '.ds-btn.pa-outcome-action'], // во всю карточку исхода 440
+  'components/paper/OutcomeBody.tsx': ['own', '.ds-btn.pa-outcome-action'], // во всю карточку исхода 440
   'components/ErrorBoundary.tsx': ['own', '.ds-btn.pa-outcome-action'], // своя кнопка в листе исхода (под ней «Детали»)
   'components/AuthGateViews.tsx': ['own', '.ds-btn.pa-outcome-action'], // занятая «Проверяем…» в листе исхода
   // b26: своя кнопка в листе исхода (children PaperOutcome) — то же правило во всю карточку
@@ -47,6 +47,8 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/practice/QuickStepBody.tsx': ['stretch', '.qs-actions'], // пошаговый лист: «Дальше» во всю ширину, как DoneSheet
   'components/therapy/TalkSheet.tsx': ['stretch', '.th-sheet-acts'],
   'sections/schemas/MineGroupsList.tsx': ['stretch', '.cs-block'],
+  'sections/TherapistSessionRow.tsx': ['content', '.ds-btn.ds-btn--lg.tt-open'], // «Открыть карточку: …» в листе сессий: по тексту
+  'components/therapist/ClientListHero.tsx': ['content', '.ds-btn.ds-btn--lg.tc-hero-add'], // «+ Новый клиент» в шапке: по тексту
   'sections/profile/ProfileStart.tsx': ['content', '.cpf-start-cta'], // пустой профиль: кнопка по тексту, на телефоне — во всю ширину
   'sections/today/TrackerBlock.tsx': ['stretch', '.pp-block'], // блок трекера — колонка pp-block во всю ширину колонки
   'pages/subscribe/SubscribeForm.tsx': ['own', '.ap-main .ds-btn--lg'], // во всю колонку формы (PayLayout)

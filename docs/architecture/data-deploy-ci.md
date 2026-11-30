@@ -46,16 +46,17 @@
   - `CMD ["node","deploy/entrypoint.mjs"]`.
 
 **`deploy/entrypoint.mjs`** (супервизор, PID 1) по порядку:
-1. `front-server.mjs` сразу занимает публичный порт 3000: это TCP-проброс на `APP_PORT` (3001) или, пока приложение не поднялось или упало, ответ с диска (`front-static.mjs`): файлы сборки `webapp/dist` — любому хосту (нет файла — 404 `no-store`, не HTML: при выкладке HTML мог прийти от соседнего контейнера, инцидент 2026-11-04), страницы — только визитке (`kotlarewski.gr`, сюда идёт реклама). Страницы продукта, API, `/app`, `/health`, `robots.txt` и `sitemap.xml` получают `maintenance.html` с заголовком `X-Maintenance-Reason` — состоянием супервизора (`starting`, `db-wait`, `migrating`, `app-starting`, `migrate-failed`, `crashloop-parked`, `db-unreachable`; список и страница — `maintenance-page.mjs`, смок прода печатает заголовок).
+1. `front-server.mjs` сразу занимает публичный порт 3000: это TCP-проброс на `APP_PORT` (3001) или, пока приложение не поднялось или упало, ответ с диска (`front-static.mjs`): файлы сборки `webapp/dist` — любому хосту (нет файла — 404 `no-store`, не HTML: при выкладке HTML мог прийти от соседнего контейнера, инцидент 2026-11-04), страницы — только визитке (`kotlarewski.gr`, сюда идёт реклама). Страницы продукта, API, `/app`, `/health`, `robots.txt` и `sitemap.xml` получают `maintenance.html` с заголовком `X-Maintenance-Reason` — состоянием супервизора (`starting`, `db-wait`, `migrating`, `app-starting`, `migrate-failed`, `migrate-no-backup`, `crashloop-parked`, `db-unreachable`; список и страница — `maintenance-page.mjs`, смок прода печатает заголовок).
 2. `wait-for-db.mjs` ждёт TCP-порт БД из `DATABASE_URL`, до 120 с.
 3. `RECOVER_CMD`, по умолчанию `npx prisma db execute --file prisma/recover-p3009.sql || true`.
+3а. Перед миграцией `migrate-backup.mjs` при неприменённых миграциях делает бэкап (скрипт планировщика), а `migrate-guard.mjs` решает: идти, предупредить DM или встать на техработы `migrate-no-backup` (разрушающая миграция без копии).
 4. `MIGRATE_CMD`, по умолчанию `npx prisma migrate deploy`, 3 попытки. Если не прошло, остаются техработы навсегда и приложение не стартует.
 5. `backup-scheduler.cjs`: бэкап БД в Yandex Object Storage с арендой через `CronLease`, стартует только после миграций.
 6. `exec node dist/main` на `APP_PORT`, с номером запуска, числом падений за сутки и решением троттла DM (`STARTUP_LAUNCH`, `STARTUP_CRASHES_DAY`, `STARTUP_NOTICE`). Рестарты до `STARTUP_MAX_FAILS`=3 падений за окно `STARTUP_CRASH_WINDOW_MS`=15 мин или `STARTUP_MAX_FAILS_HOUR`=6 за час (`crash-window.mjs`), затем техработы, пауза 5 мин (×2, потолок 1 ч) и новая серия. Рост паузы сбрасывает только прогон дольше окна.
 
 Состояние держит `supervisor-status.mjs`; парковка (упавший `migrate deploy`, исчерпанный лимит перезапусков, база не поднялась) шлёт DM владельцу через Bot API по `BOT_TOKEN`/`ADMIN_ID` с троттлом как у DM о перезапуске (1, 2, 4, 8… остановка по причине за сутки); без них молчит. Настройки из env — `entrypoint-config.mjs`. SIGTERM/SIGINT пробрасываются приложению.
 
-- `amvera.yml`: `environment: docker`, `toolchain: docker`, `run.containerPort: 3000`. Amvera сама тянет main из GitHub и собирает Dockerfile (README).
+- `amvera.yml`: `environment: docker`, `toolchain: docker`, `run.containerPort: 3000`. Amvera сама тянет из GitHub ветку `production` и собирает Dockerfile; ветку ведёт `release.yml` (ниже), руками в неё не пушат.
 - `branch-cleanup.yml`: ручной `workflow_dispatch`, чистка веток смерженных PR (`scripts/branch-cleanup.mjs`): без `apply` — только список, с `apply` — удаление веток, чья голова совпадает с head смерженного PR и без открытого PR. Права на запись в refs — только у этой джобы; тест — `src/test-support/gates/branch-cleanup.spec.ts`.
 - Остальное в `deploy/`:
   - `threads-relay/` — Cloudflare Worker (`worker.js` + README), ретранслятор запросов к `graph.threads.net`;
@@ -102,6 +103,8 @@
 **mutation-bot.yml** (cron `0 4 * * 0` по воскресеньям, плюс dispatch): `mutation-bot` — Stryker по `src/bot`, храповик `check-mutation-ratchet` с полом `scripts/mutation-bot-baseline.json`, отчёт артефактом; `alarm` — вызов `alarm.yml` со своим заголовком issue.
 
 **alarm.yml** (`workflow_call`, зовут `nightly.yml` и `mutation-bot.yml`): `alarm` — issue `ci-alarm` (одна открытая на заголовок, зелёный прогон её закрывает) и DM владельцу; результаты джоб приходят входом `needs` (`toJSON(needs)`), секреты бота — `secrets: inherit`. Шаги исполняет `src/infra/alarm-workflow.spec.ts`, вызов сверяет `src/infra/alarm-call.spec.ts`; у `prod-smoke.yml` своя джоба `alarm`.
+
+**release.yml** (cron `0 20 * * *`, плюс dispatch с полем `sha`): `release` — `scripts/release-pick.mjs` берёт самый новый коммит `main` с зелёным `ci.yml` новее выкаченного и пушит в `production` коммит с его деревом без `.github/workflows` (токен раннера правки воркфлоу пушить не вправе) и трейлером `Main-Commit`; красный `main` — джоба красная, `alarm` заводит `ci-alarm`. Группа `release` — одна выкатка за раз.
 
 **prod-smoke.yml** (cron `*/15 * * * *`, фактический шаг GitHub 3–7 ч, плюс dispatch):
 - `prod-smoke` — curl живого schemehappens.ru: `/health` (`status=ok`, `db=up`, самопроверка, `check-deploy-lag`; тело — `src/api/health-report.ts`, в нём и `startedAt`/`launch`/`crashesDay` — старт процесса и рестарты в контейнере), `/`, `/app/`, `/game/` по маркерам (маркер игры сверяет с `game/index.html` `src/test-support/gates/game-smoke-marker.spec.ts`).

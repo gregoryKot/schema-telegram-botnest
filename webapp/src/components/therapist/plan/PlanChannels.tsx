@@ -26,14 +26,14 @@ export function PlanChannels({ items, plan, renderRow }: Props) {
       {groupPlan(items).map((g) => (
         <section key={g.rubric} className="pl-group">
           <h3 className="ds-label">{g.label}</h3>
-          <div className="pp-leaf pl-list">
+          <div className="pl-list">
             {g.items.map((item, idx) => renderRow(item, { canUp: idx > 0, canDown: idx < g.items.length - 1 }))}
           </div>
         </section>
       ))}
 
       {adding ? (
-        <div className="pp-leaf pl-add">
+        <div className="pl-add">
           <PlanItemForm
             rubric={rubric} onRubric={setRubric} busy={plan.busyId === 'new'}
             onSave={(text) => plan.add(rubric, text)} onClose={() => setAdding(false)}
@@ -43,8 +43,8 @@ export function PlanChannels({ items, plan, renderRow }: Props) {
         <div>
           <PaperEmpty title="В плане пока пусто">
             {tr(
-              'Запиши сюда, что планируешь делать с клиентом: свои пункты или идеи из справочника: у рубрик «Как работать», «На сессии» и «Между сессиями» там есть кнопка «В план».',
-              'Запишите сюда, что планируете делать с клиентом: свои пункты или идеи из справочника: у рубрик «Как работать», «На сессии» и «Между сессиями» там есть кнопка «В план».',
+              'Запиши сюда, что планируешь делать с клиентом: свои пункты или идеи из справочника: у рубрик «Что делать», «На сессии» и «Задания» там есть кнопка «В план».',
+              'Запишите сюда, что планируете делать с клиентом: свои пункты или идеи из справочника: у рубрик «Что делать», «На сессии» и «Задания» там есть кнопка «В план».',
             )}
           </PaperEmpty>
           <div className="tb-actions tb-mt16">

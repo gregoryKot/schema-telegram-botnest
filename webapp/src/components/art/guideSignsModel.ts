@@ -12,6 +12,11 @@ import { ARNTZ_PRACTICE_NOTE_SIGN } from './practiceSignsArntz';
 import { FARRELL_PRACTICE_NOTE_SIGN } from './practiceSignsFarrell';
 import { BEHARY_PRACTICE_NOTE_SIGN } from './practiceSignsBehary';
 import { HEATH_PRACTICE_NOTE_SIGN } from './practiceSignsHeathAll';
+import { RAFAELI_PRACTICE_NOTE_SIGN } from './practiceSignsRafaeli';
+import { FARRELL_SHAW_PRACTICE_NOTE_SIGN } from './practiceSignsFarrellShaw';
+import { ROEDIGER_PRACTICE_NOTE_SIGN } from './practiceSignsRoediger';
+import { VREESWIJK_PRACTICE_NOTE_SIGN } from './practiceSignsVreeswijk';
+import { COUPLES_REISS_PRACTICE_NOTE_SIGN } from './practiceSignsChain';
 import { getModeById, getSchemaById, SCHEMA_DOMAINS } from '../../schemaTherapyData';
 
 /** Все знаки листов: по группе режимов, общий знак режимов, по технике, по разделу «Для терапевта».
@@ -21,7 +26,7 @@ export const GUIDE_SIGNS = [
   'pattern_steps', 'rescript', 'horizon', 'talk', 'talk_past', 'flashcard', 'sheets',
   'breath', 'heart_frame', 'scales', 'spotlight', 'heart', 'grown', 'pebbles',
   'ribbon', 'chatter', 'check', 'layers', 'beads', 'limits', 'flare', 'cup', 'join',
-  'pause', 'haven', 'leaf', 'coping_avoidance', 'coping_overcompensation', 'roots', 'strokes', 'grounded', 'wheel', 'need_attachment', 'coping_surrender', 'need_expression',
+  'pause', 'haven', 'leaf', 'coping_avoidance', 'coping_overcompensation', 'roots', 'strokes', 'grounded', 'wheel', 'need_attachment', 'coping_surrender', 'need_expression', 'need_autonomy',
   ...TECHNIQUE_OWN_SIGN_KEYS,
   ...PATH_SIGN_KEYS,
 ] as const;
@@ -66,6 +71,7 @@ export const PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   complex_trauma: 'shield',
   deliberate_practice: 'beads', emdr: 'window',
   ending_phase: 'horizon',
+  teen_parent_triangle: 'family_tree', child_imagery_precautions: 'activation', parent_work: 'parent_voice', parent_child_collusion: 'mutual_hold', school_work: 'skill_ladder', child_group: 'finger_puppets', neuro_session_adaptations: 'mask', affirming_limit_setting: 'need_wish', demand_avoidance_stance: 'bypass', rejection_sensitivity: 'rewind', positive_schemas: 'pebble_bowl', broaching_difference: 'talk_now',
   evidence_limits: 'scales',
   exact_scene: 'pebbles',
   experiential_avoidance: 'rescript',
@@ -87,6 +93,7 @@ export const PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   therapist_wellbeing: 'cup',
   therapy_aims: 'grown',
   ...YOUNG_PRACTICE_NOTE_SIGN, ...ARNTZ_PRACTICE_NOTE_SIGN, ...FARRELL_PRACTICE_NOTE_SIGN, ...BEHARY_PRACTICE_NOTE_SIGN, ...HEATH_PRACTICE_NOTE_SIGN,
+  ...RAFAELI_PRACTICE_NOTE_SIGN, ...ROEDIGER_PRACTICE_NOTE_SIGN, ...FARRELL_SHAW_PRACTICE_NOTE_SIGN, ...VREESWIJK_PRACTICE_NOTE_SIGN, ...COUPLES_REISS_PRACTICE_NOTE_SIGN,
 };
 
 /** Знак раздела «Для терапевта»; раздела нет в таблице — без знака (не выдумываем). */

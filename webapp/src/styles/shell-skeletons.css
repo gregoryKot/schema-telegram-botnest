@@ -53,21 +53,22 @@
   .pp-square.sks-square { min-height: 0; padding: 28px 30px 26px 32px; border-radius: var(--r-16); }
 }
 
-/* Кабинет терапевта, «Сегодня» (TodaySkeletonBody, b29): плитки бумаги счётчиков и лист неба сессий по
-   сетке экрана (therapist-today.css): три плитки в ряд, колонки списков — одна, пока поле уже ~800. */
-.sks-today-th { display: flex; flex-direction: column; gap: 32px; }
-/* Плитка счётчика на ≥768 (r2): знак слева от числа, подпись под ними — та же раскладка и высота, что .tt-counter. */
-.sks-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 112px; gap: 16px; }
-.sks-counter {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: space-between; align-items: center;
-  column-gap: 14px; padding: 18px 20px 16px; box-sizing: border-box;
+/* Кабинет терапевта, «Сегодня» (TodaySkeletonBody): счётчики, сетка как .tt-grid (therapist-today.css) —
+   лист сессий, «Требуют внимания» справа с 1024, «Активность» строками на всю ширину ниже. */
+.sks-today-th { display: flex; flex-direction: column; gap: 28px; }
+.sks-counters { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.sks-counter { display: flex; align-items: center; gap: 6px; }
+.sks-sessions { --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); padding: 22px 22px 20px; border-radius: var(--r-16); gap: 12px; }
+.sks-session { display: flex; align-items: center; gap: 16px; min-height: 56px; border-top: 1px solid var(--sg-rule); }
+.sks-row.sks-row--line { min-height: 56px; padding: 10px 4px; border-bottom: 1px solid var(--paper-sunk); }
+.sks-row--line + .sks-row--line { border-top: 0; }
+.sks-rows:has(> .sks-row--line) { border-top: 1px solid var(--paper-sunk); }
+.sks-grid { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.sks-grid .sks-col { gap: 10px; }
+@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
+  .sks-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; align-items: start; }
+  .sks-grid > .sks-wide { grid-column: 1 / -1; }
 }
-.sks-counter > :last-child { grid-column: 1 / -1; }
-.sks-sessions { padding: 20px 20px 16px; border-radius: var(--r-16); gap: 12px; }
-.sks-session { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 16px; border-radius: 14px; background: var(--surface); }
-.sks-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.sks-two--today { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px; }
-.sks-two .sks-col { gap: 14px; }
 /* Карточка клиента (CardSkeleton.tsx, r1 L5): шапка — те же поля и высоты, что .tk-head (therapist-card.css):
    компьютер 232px, телефон 219px; тело — сетка .tk-ov (колонка и сайдбар clamp(260px, 30%, 340px) с 1024). */
 .sks-card-top {
@@ -95,9 +96,6 @@
 @media (max-width: 1023px) { .sks-ov { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sks-today-th { gap: 24px; }
-  .sks-counters { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 124px; gap: 8px; }
-  .sks-counter { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px; }
-  .sks-two { grid-template-columns: minmax(0, 1fr); }
   .sks-card-top { padding: 6px 16px 0; gap: 12px; }
   .sks-card-back { margin-bottom: 0; }
   .sks-card-head { gap: 12px; height: 100px; }

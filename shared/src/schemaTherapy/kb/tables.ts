@@ -40,6 +40,8 @@ export const KB_GROUP_IDS: readonly string[] = [
 export const KB_SOURCES: readonly string[] = [
   'shared/src/schemaTherapy/content/',
   'shared/src/schemaTherapy/guide/techniqueIds.ts',
+  'shared/src/schemaTherapy/guide/techniqueIdsFarrell.ts',
+  'shared/src/schemaTherapy/guide/techniqueIdsCouples.ts',
   'shared/src/needs/types.ts',
   'shared/src/needs/content/',
 ];
@@ -57,6 +59,10 @@ const PART = (table: string) =>
 
 /** Файлы, где обнаружитель видит ≥4 id, но своей таблицы по id нет. */
 export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
+  {
+    file: 'src/notification/mode-names.ts',
+    why: 'копия канонических имён режимов для бэкенда (rootDir src): сверка с modeClinicalName — mode/modeNamesSync.test.ts',
+  },
   { file: 'shared/src/schemaTherapy/guide/modes/', why: LINKS_CHECKED },
   { file: 'shared/src/schemaTherapy/guide/schemas/', why: LINKS_CHECKED },
   { file: 'shared/src/schemaTherapy/guide/concerns/', why: LINKS_CHECKED },
@@ -109,11 +115,57 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
   },
   {
+    file: 'shared/src/therapy/sessionWork/techniqueWorkCouples.ts',
+    why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
+  },
+  {
+    file: 'src/therapy/session-work-technique-keys-couples.ts',
+    why: PART(
+      'TECHNIQUE_WORK_KEYS (src/therapy/session-work-technique-keys.ts)',
+    ),
+  },
+  {
+    file: 'webapp/src/components/art/couplesTechniqueSign.ts',
+    why: PART('TECHNIQUE_SIGN (art/techniqueSigns.ts)'),
+  },
+  {
+    file: 'webapp/src/components/art/kelloggTechniqueSign.ts',
+    why: PART('TECHNIQUE_SIGN (art/techniqueSigns.ts)'),
+  },
+  {
+    file: 'shared/src/therapy/sessionWork/techniqueWorkKellogg.ts',
+    why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
+  },
+  {
+    file: 'src/therapy/session-work-technique-keys-vreeswijk.ts',
+    why: PART('TECHNIQUE_WORK_KEYS (session-work-technique-keys.ts)'),
+  },
+  {
+    file: 'shared/src/therapy/sessionWork/techniqueWorkVreeswijk.ts',
+    why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
+  },
+  {
+    file: 'shared/src/therapy/sessionWork/techniqueWorkRoediger.ts',
+    why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
+  },
+  {
+    file: 'shared/src/therapy/sessionWork/techniqueWorkLuz.ts',
+    why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
+  },
+  {
     file: 'webapp/src/components/art/SignArt.tsx',
     why: 'ключи — знаки SignKey (need_*), полноту держит тип Record<SignKey, Art> (tsc)',
   },
   {
     file: 'webapp/src/pages/landing/AppPreview.tsx',
     why: 'картинка-образец экрана на лендинге: несколько потребностей для вида, не таблица',
+  },
+  {
+    file: 'webapp/src/components/trackerOverlay/DayBars.tsx',
+    why: 'подписи столбиков с мягкими переносами для длинных названий, остальные — NEED_NAMES; не таблица знаний',
+  },
+  {
+    file: 'src/analytics/case-steps.constants.ts',
+    why: 'допустимые meta.needId у case_need_tracker (= NEED_ORDER сайта): белый список аналитики, не таблица знаний',
   },
 ];

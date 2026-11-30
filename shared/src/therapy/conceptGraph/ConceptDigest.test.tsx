@@ -10,7 +10,6 @@ import { withPaper } from './conceptPaper.test-helpers';
 import { ConceptSkinContext, type ConceptSkin } from './conceptSkin';
 
 const SKIN: ConceptSkin = {
-  tabs: { group: 'sk-tabs', btn: 'sk-tab', sep: 'sk-sep' },
   label: 'sk-label',
   link: 'sk-link',
   card: 'sk-card',
@@ -65,7 +64,7 @@ describe('ConceptDigest', () => {
       .map((el) => el.textContent);
     expect(values).toEqual([
       'Неуспешность',
-      'Карающий КритикЗдоровый Взрослый',
+      'Карающий Критик\u2060 Здоровый Взрослый',
       'Снизить тревогу',
     ]);
     expect(within(card).queryByRole('button')).toBeNull();
@@ -100,9 +99,9 @@ describe('ConceptDigest', () => {
       expect(d.className).toBe('dg-value');
       expect(d.getAttribute('style')).toBeNull();
     }
-    // плашки сущностей — белые чипы без цвета в инлайне (не радуга), «→» — значок-путь, не глиф
+    // сущности — текст через «·» без цвета в инлайне (не радуга), «→» — значок-путь, не глиф
     const chip = within(schemas).getByText('Неуспешность');
-    expect(chip.className).toBe('cg-tag');
+    expect(chip.className).toBe('cg-item');
     expect(chip.getAttribute('style')).toBeNull();
     expect(
       within(modes).getByText('Карающий Критик').getAttribute('style'),
@@ -155,7 +154,9 @@ describe('ConceptDigest', () => {
     ).toBeTruthy();
     const needs = screen.getAllByRole('definition')[1];
     // слова подписи остаются, глифов ✗ и ✓ в тексте нет — они нарисованы путём
-    expect(needs.textContent).toBe('блокированы:Автономияесть опора:Самоконтроль');
+    expect(needs.textContent).toBe(
+      'блокированы: \u2060Автономия есть опора: \u2060Самоконтроль',
+    );
     expect(needs.querySelector('svg[data-mark="block"]')).toBeTruthy();
     expect(needs.querySelector('svg[data-mark="meet"]')).toBeTruthy();
   });

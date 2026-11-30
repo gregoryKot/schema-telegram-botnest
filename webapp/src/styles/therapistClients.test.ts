@@ -19,27 +19,24 @@ describe('therapist-clients.css: имя в карточке клиента', () 
     expect(d).not.toContain('white-space: nowrap');
     expect(d).not.toContain('anywhere');
   });
-  it('список — строки .ds-rows на бумаге без белого листа; свойства .ds-list-row — на два класса', () => {
-    expect(css).not.toMatch(/\.tc-bar\b|\.tc-card\b|\.tc-grid\b/);
-    const row = rule('.ds-list-row.tc-row');
-    expect(row).toContain('grid-template-columns');
-    expect(row).not.toContain('box-shadow');
-    expect(row).not.toContain('background');
-    expect(rule('.tc-row')).toBe(''); // без второго класса правило спорило бы с .ds-list-row порядком чанков
+  it('#1840: клиент — лист .pp-paper целиком кнопкой, без белого листа, тени и рамки; 2 колонки, на телефоне одна', () => {
+    const paper = rule('.pp-paper.tc-paper');
+    expect(paper).toContain('border: 0');
+    expect(paper).not.toMatch(/box-shadow|background:/);
+    expect(rule('.tc-paper')).toBe(''); // свойства .pp-paper — на два класса, порядок чанков не решает спор
+    expect(rule('.tc-papers')).toContain('repeat(2, minmax(0, 1fr))');
+    expect(css).toMatch(/@media \(max-width: 767px\)[\s\S]*\.tc-papers \{ grid-template-columns: minmax\(0, 1fr\)/);
     const markup = readFileSync(join(__dirname, '../components/therapist/ClientCard.tsx'), 'utf8');
-    expect(markup).toContain('className="ds-list-row ds-list-row--hover tc-row"');
-    expect(markup).not.toMatch(/pp-leaf|ds-chev/);
+    expect(markup).toContain('className="pp-paper tc-paper"');
+    expect(markup).not.toMatch(/pp-leaf/);
     const list = readFileSync(join(__dirname, '../components/therapist/ClientListView.tsx'), 'utf8');
     expect(list).not.toContain('pp-leaf');
   });
-  it('лупа палитры видна только там, где нет строки .topbar (телефон)', () => {
-    // Общая кнопка FindButton (.find-btn, index.css) — у кабинета с классом-меткой .tc-find.
-    const shell = readFileSync(join(__dirname, '../index.css'), 'utf8');
-    expect(shell).toMatch(/\.ds-btn\.find-btn \{ display: none;/);
-    expect(shell).toMatch(/\.topbar \{ display: none; \}\s*\.ds-btn\.find-btn \{ display: inline-flex; \}/);
-    expect(readFileSync(join(__dirname, '../components/therapist/ClientListHero.tsx'), 'utf8')).toContain('className="tc-find"');
+  it('схемы — тихий текст, не пилюля: без фона, рамки и скругления', () => {
+    expect(rule('.tc-schemas')).not.toMatch(/background|border|radius|padding/);
+    expect(css).not.toMatch(/\.tc-(chip|pill)\b/);
   });
-  it('колонка имени во flex-строке сжимается: .tc-who — min-width: 0', () => {
-    expect(rule('.tc-who')).toContain('min-width: 0');
+  it('колонка имени в сетке сжимается: .tc-name — min-width: 0', () => {
+    expect(rule('.tc-name')).toContain('min-width: 0');
   });
 });

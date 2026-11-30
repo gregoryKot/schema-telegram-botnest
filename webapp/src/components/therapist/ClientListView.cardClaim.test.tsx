@@ -7,13 +7,12 @@ import { useState } from 'react';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { ClientListView } from './ClientListView';
 import { useAddClient } from './useAddClient';
-import { useTasksBoard } from './useTasksBoard';
 import type { RosterStatus } from './rosterModel';
 import type { TherapyClientSummary } from '../../api';
 
 vi.mock('../../api', () => ({
   api: {
-    addVirtualClient: vi.fn(), createTherapyInvite: vi.fn(), getAllTherapyTasks: vi.fn(),
+    addVirtualClient: vi.fn(), createTherapyInvite: vi.fn(),
     getTherapyInvites: vi.fn(() => Promise.resolve([])), revokeTherapyInvite: vi.fn(),
     getCardClaims: vi.fn(), resolveCardClaim: vi.fn(), getTherapyClients: vi.fn(),
   },
@@ -30,17 +29,15 @@ const claim = { clientId: 500, clientName: 'Борис', cardId: 9, cardName: '�
 
 function Host() {
   const [clients, setClients] = useState<TherapyClientSummary[]>([card, boris]);
-  const [listTab, setListTab] = useState<'clients' | 'kanban'>('clients');
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<RosterStatus>('all');
   const addClient = useAddClient({ setClients });
-  const board = useTasksBoard();
   return (
     <ClientListView
       animKey={0} clients={clients} loading={false} loadFailed={false} onRetry={vi.fn()}
-      listTab={listTab} setListTab={setListTab} searchQuery={searchQuery} setSearchQuery={setSearchQuery}
+      searchQuery={searchQuery} setSearchQuery={setSearchQuery}
       filterStatus={filterStatus} setFilterStatus={setFilterStatus}
-      board={board} openClient={vi.fn()} addClient={addClient}
+      openClient={vi.fn()} addClient={addClient}
     />
   );
 }
@@ -56,7 +53,7 @@ afterEach(cleanup);
 describe('ClientListView — сверка кода офлайн-карточки', () => {
   it('плашка видна над списком; «Да» → список перечитан, карточка ушла', async () => {
     const { container } = render(<Host />);
-    const cards = () => container.querySelectorAll('.tc-row').length;
+    const cards = () => container.querySelectorAll('.tc-paper').length;
     expect(await screen.findByText(/использовал аккаунт «Борис»/)).toBeTruthy();
     expect(cards()).toBe(2);
 
