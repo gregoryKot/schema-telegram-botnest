@@ -3,13 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import { clearApiCache } from '../../../../shared/src/api/apiCache';
 import { useAuth } from '../../auth/authContext';
 import { useTr } from '../../utils/addressForm';
+import { codeRejectedText } from './codeRejectedText';
 import { humanizeThrown, readHumanError } from '../../../../shared/src/api/humanizeError';
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
 const MERGE_FAILED = 'Не получилось объединить аккаунты';
-// Причина 403 от POST /api/auth/merge: у поглощаемого аккаунта включён TOTP, и
-// сервер просит его код (аудит 2026-10, A4). Строка — контракт с бэкендом
-// (src/auth/merge-confirm.ts → SOURCE_TOTP_REQUIRED).
+// 403 merge/ticket-approve: нужен TOTP поглощаемого аккаунта (src/auth/merge-confirm.ts).
 export const SOURCE_TOTP_REQUIRED = 'source_totp_required';
 
 // Подтверждение объединения аккаунтов: запрос, второй фактор второго аккаунта,
@@ -47,7 +46,7 @@ export function useMergeConfirm(token: string) {
           setNeedCode(true);
           setCode('');
           setBusy(false);
-          if (sentCode) setError(tr('Код не подошёл. Проверь его и попробуй ещё раз.', 'Код не подошёл. Проверьте его и попробуйте ещё раз.'));
+          if (sentCode) setError(codeRejectedText(tr));
           return;
         }
         throw new Error(body.message);

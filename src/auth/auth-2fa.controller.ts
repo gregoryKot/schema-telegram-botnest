@@ -12,6 +12,9 @@ import { AuthService } from './auth.service';
 import { JwtAuthGuard, WebUser } from './jwt.guard';
 import { SecurityLogService } from './security-log.service';
 import { TotpService } from './totp.service';
+import { requireLiveSession } from './fresh-session';
+import { CallerIdentityService } from './caller-identity';
+import { SecurityNoticeService } from './security-notice.service';
 import { TwoFaCodeDto, TwoFaChallengeDto } from './dto/twofa.dto';
 import type { Request, Response } from 'express';
 import { requireCsrf, setRefreshCookie } from './auth-http.util';
@@ -25,9 +28,9 @@ export class Auth2faController {
     private readonly auth: AuthService,
     private readonly securityLog: SecurityLogService,
     private readonly totp: TotpService,
+    private readonly identity: CallerIdentityService,
+    private readonly notice: SecurityNoticeService,
   ) {}
-
-  // ─── 2FA (TOTP) management ────────────────────────────────────────────────
 
   @Post('2fa/setup')
   @UseGuards(JwtAuthGuard)
@@ -56,6 +59,7 @@ export class Auth2faController {
   ): Promise<{ recoveryCodes: string[] }> {
     requireCsrf(req, '2fa/enable', this.securityLog);
     const webUser: WebUser = req.webUser!;
+    await requireLiveSession(this.identity, req, webUser.userId);
     const result = await this.logTotpFailure(
       req,
       webUser.userId,
@@ -68,6 +72,7 @@ export class Auth2faController {
       userId: webUser.userId,
       event: '2fa_enabled',
     });
+    this.notice.notify(webUser.userId, { kind: 'totp_enabled' });
     return result;
   }
 
@@ -106,8 +111,7 @@ export class Auth2faController {
     );
   }
 
-  // Verify a TOTP code in exchange for a real access token. Called by the
-  // /auth/2fa frontend page after primary login returned a challengeToken.
+  // Код TOTP в обмен на access-токен (после входа с challengeToken).
   @Post('2fa/challenge')
   @PersistentThrottleLimit(CODE_THROTTLE)
   @HttpCode(200)
@@ -129,17 +133,12 @@ export class Auth2faController {
       req.headers['user-agent'],
     );
     setRefreshCookie(res, tokens.refreshToken, 30 * 24 * 3600, false);
-    // Билет здесь НЕ одобряем: код в теле мог подставить кто угодно (выписка
-    // анонимна), а молчаливое одобрение за вошедшего — та самая дыра
-    // device-code phishing (разбор 2026-08-31). Одобрение живёт на экране
-    // сверки `/auth/confirm`, куда клиент уводит человека сам, если вход
-    // начинался в отдельном контейнере.
+    // Билет здесь НЕ одобряем: код в теле мог подставить кто угодно
+    // (device-code phishing); одобрение — на экране сверки `/auth/confirm`.
     return { accessToken: tokens.accessToken, expiresIn: tokens.expiresIn };
   }
 
-  // Неверный код — след в аудите (userId + ip). Бросает сервис
-  // (UnauthorizedException 'Invalid code'); прочие ошибки (setup не начат и т.п.)
-  // — не попытка подбора, их не пишем.
+  // Неверный код (401 сервиса) — след в аудите; прочие ошибки — не подбор.
   private async logTotpFailure<T>(
     req: Request,
     userId: bigint,
