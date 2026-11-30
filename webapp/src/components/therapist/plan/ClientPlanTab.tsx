@@ -19,6 +19,8 @@ import type { PlanSourceLink } from './planSource';
 import { usePlanItems } from './usePlanItems'; import { usePlanWork } from './usePlanWork';
 import { PathLayout } from './path/PathLayout';
 import { usePath } from './path/usePath';
+import { PathStartEdit } from './path/PathStartEdit';
+import { PlanWorkAside } from './PlanWorkAside';
 
 interface Props {
   selectedClient: TherapyClientSummary;
@@ -28,13 +30,13 @@ interface Props {
   onOpenSession?: (noteId: number) => void;
 }
 
-/** Силуэт плана: подпись рубрики и лист со строками «статус — текст». */
+/** Силуэт плана: подпись рубрики и строки «текст — ярлык статуса» между линиями. */
 function PlanSkeleton() {
   return (
     <div className="pl-group" aria-hidden>
       <Skeleton width={110} height={11} />
-      <div className="pp-leaf pl-list">
-        {[72, 58, 64].map((w) => <div key={w} className="pl-item"><Skeleton width={96} height={36} /><Skeleton width={`${w}%`} height={16} /></div>)}
+      <div className="pl-list">
+        {[72, 58, 64].map((w) => <div key={w} className="pl-item"><Skeleton width={`${w}%`} height={16} /><Skeleton width={84} height={24} /></div>)}
       </div>
     </div>
   );
@@ -62,9 +64,10 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
   const renderRow = makeRenderPlanRow({ plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, work, onOpenSession });
   // Раскладку выбирают руками; до выбора — по фазам, если путь есть. Ждём путь, чтобы раскладка не прыгала.
   const shown: PlanLayout = layout ?? (path.path ? 'phases' : 'channels');
+  const bar = <PlanLayoutSwitch value={shown} onChange={setLayout} />;
 
   return (
-    <div className="ds-page tb-page--narrow">
+    <div className="ds-page pl-page">
       <PlanGoals detail={detail} />
 
       {plan.failed ? (
@@ -73,13 +76,18 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
           <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={plan.reload}>Повторить</button>
         </div>
       ) : items === null || (path.path === undefined && !path.failed && layout === null) ? <PlanSkeleton /> : (
-        <>
-          <PlanLayoutSwitch value={shown} onChange={setLayout} />
-          {shown === 'phases'
-            ? <PathLayout path={path} plan={plan} items={items} renderRow={renderRow} draft={{ clientId: selectedClient.telegramId, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: () => detail.setClientTab('concept'), onAdded: plan.reload }} />
-            : <PlanChannels items={items} plan={plan} renderRow={renderRow} />}
-          {plan.error && !confirmDelete && <div className="tb-error" role="alert">{plan.error}</div>}
-        </>
+        <div className="pl-cols">
+          <div className="pl-main">
+            {shown === 'phases'
+              ? <PathLayout bar={bar} path={path} plan={plan} items={items} renderRow={renderRow} draft={{ clientId: selectedClient.telegramId, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: () => detail.setClientTab('concept'), onAdded: plan.reload }} />
+              : <><div className="pl-bar">{bar}</div><PlanChannels items={items} plan={plan} renderRow={renderRow} /></>}
+            {plan.error && !confirmDelete && <div className="tb-error" role="alert">{plan.error}</div>}
+          </div>
+          <PlanWorkAside
+            items={items} work={work} onOpenSession={onOpenSession}
+            start={path.path && <PathStartEdit startDate={path.path.startDate} busy={path.busy} onSave={path.setStartDate} />}
+          />
+        </div>
       )}
 
       {guide.sheets}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
-import { canAssign, cleanText, groupPlan, isEmptyPlan, isQuietStatus, movePlanItem, planCounts, statusLabel } from './planModel';
+import { canAssign, cleanText, groupPlan, isEmptyPlan, isQuietStatus, movePlanItem, planCounts, planWorkFeed, statusLabel } from './planModel';
 
 const item = (over: Partial<PlanItem>): PlanItem => ({
   id: 1, clientId: '7', rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
@@ -98,5 +98,18 @@ describe('movePlanItem', () => {
     expect(movePlanItem(plan, 2, 1)).toBeNull(); // ниже — уже другая рубрика
     expect(movePlanItem(plan, 5, 1)).toBeNull();
     expect(movePlanItem(plan, 77, 1)).toBeNull();
+  });
+});
+
+describe('planWorkFeed', () => {
+  const sum = (lastDate: string) => ({ count: 1, lastDate, lastNoteId: 1 });
+  it('только отмеченные пункты, свежие сверху, при равной дате — по позиции; не длиннее limit', () => {
+    const items = [item({ id: 1, position: 2 }), item({ id: 2, position: 1 }), item({ id: 3, position: 0 }), item({ id: 4, position: 3 })];
+    const work = new Map([[1, sum('2026-11-27')], [2, sum('2026-09-02')], [4, sum('2026-11-27')]]);
+    expect(planWorkFeed(items, work).map((r) => r.item.id)).toEqual([1, 4, 2]);
+    expect(planWorkFeed(items, work, 2).map((r) => r.item.id)).toEqual([1, 4]);
+  });
+  it('работы не было — пусто', () => {
+    expect(planWorkFeed([item({ id: 1 })], new Map())).toEqual([]);
   });
 });

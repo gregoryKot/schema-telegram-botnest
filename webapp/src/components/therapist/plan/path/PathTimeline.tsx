@@ -5,7 +5,6 @@ import type { PathTemplate } from '../../../../../../shared/src/therapy/path/tem
 import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
 import type { RenderPlanRow } from '../planRows';
 import { HistoryConfirmDialog } from '../../../HistoryConfirmDialog';
-import { PathStartEdit } from './PathStartEdit';
 import { PathPhaseCard } from './PathPhaseCard';
 import { PathPhaseForm } from './PathPhaseForm';
 import { PathPhaseTools } from './PathPhaseTools';
@@ -24,7 +23,7 @@ interface Props {
   renderRow: RenderPlanRow;
 }
 
-/** Лента фаз с правкой и группа «Без фазы». Раскрытая на телефоне — выбранная руками, до выбора — из модели. */
+/** Лента фаз с правкой (старт пути — в боковой колонке вкладки) и группа «Без фазы». Раскрытая на телефоне — выбранная руками, до выбора — из модели. */
 export function PathTimeline({ path, plan, current, items, templates, renderRow }: Props) {
   const view = buildPathView(current, items, templates);
   const [picked, setPicked] = useState<number | null>(null);
@@ -52,11 +51,10 @@ export function PathTimeline({ path, plan, current, items, templates, renderRow 
 
   return (
     <>
-      <PathStartEdit startDate={current.startDate} busy={path.busy} onSave={path.setStartDate} />
       <div className="ph-track">
         {view.rows.length === 0 && <p className="ds-sub">В пути пока нет фаз.</p>}
         {view.rows.map((row) => (editing === row.phase.id ? (
-          <div key={row.phase.id} className="pp-leaf ph-card">
+          <div key={row.phase.id} className="ph-card ph-card--form">
             <PathPhaseForm
               initial={row.phase} busy={path.busy} onClose={() => setEditing(null)}
               onSave={(body) => path.patchPhase(row.phase.id, body)}
@@ -82,7 +80,7 @@ export function PathTimeline({ path, plan, current, items, templates, renderRow 
           />
         )))}
         {editing === 'new' ? (
-          <div className="pp-leaf ph-card">
+          <div className="ph-card ph-card--form">
             <PathPhaseForm busy={path.busy} onClose={() => setEditing(null)} onSave={(body) => path.addPhase({ ...body, templatePhaseId: null })} />
           </div>
         ) : view.rows.length < PATH_PHASES_MAX && (
@@ -92,7 +90,7 @@ export function PathTimeline({ path, plan, current, items, templates, renderRow 
       {view.rows.length > 0 && (
         <section className={`ph-unphased${unphasedDrop.over ? ' is-drop' : ''}`} {...unphasedDrop.props}>
           <h3 className="ds-label">Без фазы</h3>
-          {view.unphased.length > 0 && <div className="pp-leaf pl-list">{view.unphased.map((item) => renderRow(item, undefined, phases))}</div>}
+          {view.unphased.length > 0 && <div className="pl-list">{view.unphased.map((item) => renderRow(item, undefined, phases))}</div>}
           <PhaseAddItem busy={plan.busyId === 'new'} onAdd={addTo(null)} />
         </section>
       )}

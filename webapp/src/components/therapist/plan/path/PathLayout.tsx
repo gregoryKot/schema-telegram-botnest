@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import '../../../../styles/therapist-path.css';
 import type { UserId } from '../../../../api';
 import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
@@ -22,6 +22,8 @@ interface Props {
   renderRow: RenderPlanRow;
   /** «Предложить по концептуализации»: режимы и схемы клиента и куда вести из листа; нет — действия нет. */
   draft?: PathDraftLink;
+  /** Переключатель раскладки — в одной строке с «Предложить по концептуализации». */
+  bar?: ReactNode;
 }
 
 export interface PathDraftLink {
@@ -38,7 +40,7 @@ function PathSkeleton() {
   return (
     <div className="ph-track" aria-hidden>
       {[62, 48, 55].map((w) => (
-        <div key={w} className="pp-leaf ph-card">
+        <div key={w} className="ph-card">
           <div className="ph-head">
             <Skeleton width={30} height={30} radius={15} />
             <div className="ph-title"><Skeleton width={`${w}%`} height={16} /><Skeleton width="40%" height={12} /></div>
@@ -50,7 +52,7 @@ function PathSkeleton() {
 }
 
 /** Раскладка «По фазам» (#1522): лента фаз пути; пути нет — объяснение и «Собрать путь». */
-export function PathLayout({ path, plan, items, renderRow, draft }: Props) {
+export function PathLayout({ path, plan, items, renderRow, draft, bar }: Props) {
   const tr = useTr();
   const templates = useMemo(() => buildPathTemplates(tr), [tr]);
   const [creating, setCreating] = useState(false);
@@ -71,9 +73,10 @@ export function PathLayout({ path, plan, items, renderRow, draft }: Props) {
 
   return (
     <div className="ph-wrap">
-      {draft && current && (
-        <div><button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={() => setDrafting(true)}>Предложить по концептуализации</button></div>
-      )}
+      <div className="pl-bar">
+        {bar}
+        {draft && current && <button type="button" className="ds-btn ds-btn--secondary pl-quiet" onClick={() => setDrafting(true)}>Предложить по концептуализации</button>}
+      </div>
       {content}
       {path.error && !creating && <div className="tb-error" role="alert">{path.error}</div>}
       {creating && (

@@ -18,6 +18,7 @@ vi.mock('../../../../api', () => ({ api: h, reportClientError: vi.fn() }));
 
 import type { PlanItems } from '../usePlanItems';
 import { PathLayout } from './PathLayout';
+import { PathStartEdit } from './PathStartEdit';
 import { usePath } from './usePath';
 
 const phase = (over: Partial<PathPhase>): PathPhase => ({
@@ -31,7 +32,13 @@ const items: PlanItem[] = [];
 
 function Harness() {
   const state = usePath(7);
-  return <PathLayout path={state} plan={{ busyId: null } as PlanItems} items={items} renderRow={(i) => <div key={i.id}>{i.text}</div>} />;
+  // Старт пути стоит в боковой колонке вкладки (ClientPlanTab) — здесь рядом с лентой, на том же состоянии пути.
+  return (
+    <>
+      <PathLayout path={state} plan={{ busyId: null } as PlanItems} items={items} renderRow={(i) => <div key={i.id}>{i.text}</div>} />
+      {state.path && <PathStartEdit startDate={state.path.startDate} busy={state.busy} onSave={state.setStartDate} />}
+    </>
+  );
 }
 const renderLayout = () => render(<MemoryRouter><Harness /></MemoryRouter>);
 
@@ -83,13 +90,14 @@ describe('PathLayout', () => {
     ]));
   });
 
-  it('знак и бумага стадии — у фазы шаблона, своя фаза терапевта остаётся без них', async () => {
-    h.getTherapyPath.mockResolvedValue({ path: path([phase({ id: 1 }), phase({ id: 2, position: 1, name: 'Начало работы', templatePhaseId: null })]) });
+  it('опорный лист — только у текущей фазы, тень в тоне её стадии; остальные фазы — блоки без листа', async () => {
+    h.getTherapyPath.mockResolvedValue({ path: path([phase({ id: 1, startedAt: '2026-11-02' }), phase({ id: 2, position: 1, name: 'Начало работы', templatePhaseId: null })]) });
     const { container } = renderLayout();
     await screen.findByRole('heading', { name: 'Начало работы' });
-    const cards = [...container.querySelectorAll('.ph-card')];
-    expect(cards.map((c) => c.querySelector('.ph-sign svg') !== null)).toEqual([true, false]);
-    expect((cards[0].querySelector('.ph-sign') as HTMLElement).style.getPropertyValue('--h')).toBe('310');
+    const cards = [...container.querySelectorAll('.ph-card')] as HTMLElement[];
+    expect(cards.map((c) => c.classList.contains('pp-leaf--anchor'))).toEqual([true, false]);
+    expect(cards.map((c) => c.classList.contains('pp-leaf'))).toEqual([true, false]);
+    expect(cards[0].style.getPropertyValue('--h')).toBe('310');
   });
 
   it('текущей нет — «Начать фазу» ставит startedAt; путь не загрузился — «Повторить»', async () => {

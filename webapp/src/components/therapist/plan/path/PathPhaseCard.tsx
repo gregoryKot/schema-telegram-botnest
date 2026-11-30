@@ -1,6 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { phaseLook } from '../../../../../../shared/src/theme/pathLook';
-import { SignArt } from '../../../art/SignArt';
 import { MMIcon } from '../../../modeMapIcons';
 import type { PhaseOption } from '../planModel';
 import type { RenderPlanRow } from '../planRows';
@@ -32,42 +31,36 @@ interface Props {
 
 const ACTION_LABEL = { start: 'Начать фазу', advance: 'Завершить и перейти к следующей', finish: 'Завершить фазу' } as const;
 
-/** Фаза на ленте: номер, срок с примерными датами, прогресс по пунктам; раскрытая — пункты, критерии, ошибки. */
+/** Фаза на ленте: номер, название, срок и сделанное строкой; текущая — опорный лист в тоне фазы, остальные — блоки
+ *  между линиями. Раскрытая — тонкий прогресс, пункты, критерии, ошибки. */
 export function PathPhaseCard({ row, open, onToggle, busy, renderRow, onCriterion, onAction, onShift, tools, phases, onDropItem, onAddItem, addBusy }: Props) {
   const drop = usePhaseDrop(onDropItem);
   const { phase, tpl, progress } = row;
   const criteria = tpl?.transition ?? [];
-  const look = tpl && phaseLook(tpl.look); // своя фаза терапевта без шаблона — без знака и бумаги
+  const look = tpl && phaseLook(tpl.look); // своя фаза терапевта без шаблона — тень опоры приглушённым небом
+  const hue = row.current && look ? ({ '--h': look.hue } as CSSProperties) : undefined;
+  const counted = progress && progress.total > 0;
   return (
-    <article className={`pp-leaf ph-card${row.current ? ' pp-leaf--anchor is-current' : ''}${row.done ? ' is-done' : ''}${open ? ' is-open' : ''}${drop.over ? ' is-drop' : ''}`} {...drop.props}>
+    <article
+      className={`ph-card${row.current ? ' pp-leaf pp-leaf--anchor is-current' : ''}${row.done ? ' is-done' : ''}${open ? ' is-open' : ''}${drop.over ? ' is-drop' : ''}`}
+      style={hue} {...drop.props}
+    >
       <header className="ph-head">
         <span className="ph-num" aria-hidden>{row.index + 1}</span>
-        {look && (
-          <span className="ph-sign pp-paper" style={{ '--h': look.hue } as CSSProperties} aria-hidden>
-            <SignArt sign={look.sign} size="row" />
-          </span>
-        )}
         <div className="ph-title">
-          {row.current && <span className="ph-flag ph-flag--here">мы здесь</span>}
-          {row.done && <span className="ph-flag ph-flag--done">пройдена</span>}
           <h3 className="ph-name">{phase.name}</h3>
-          <div className="ph-when">{phaseWhen(phase.weeks, row.dates, tpl?.sessionsHint)}</div>
+          <div className="ph-when">{phaseWhen(phase.weeks, row.dates, tpl?.sessionsHint)}{counted && ` · сделано ${progress.done} из ${progress.total}`}</div>
         </div>
-        <div className="ph-tools">
-          <button
-            type="button" className="ds-btn ds-btn--icon tb-del ph-toggle" aria-expanded={open}
-            aria-label={open ? `Свернуть фазу «${phase.name}»` : `Раскрыть фазу «${phase.name}»`} onClick={onToggle}
-          >
-            <MMIcon name="caret" size={16} />
-          </button>
-        </div>
+        {row.current && <span className="pp-tag ph-flag" style={{ '--h': 25 } as CSSProperties}>мы здесь</span>}
+        {row.done && <span className="pp-tag ph-flag" style={{ '--h': 135 } as CSSProperties}>пройдена</span>}
+        <button
+          type="button" className="ds-btn ds-btn--icon tb-del ph-toggle" aria-expanded={open}
+          aria-label={open ? `Свернуть фазу «${phase.name}»` : `Раскрыть фазу «${phase.name}»`} onClick={onToggle}
+        >
+          <MMIcon name="caret" size={16} />
+        </button>
       </header>
-      {progress && progress.total > 0 && (
-        <div className="ph-progress">
-          <span>сделано {progress.done} из {progress.total}</span>
-          <div className="ph-bar" aria-hidden><span style={{ width: `${Math.round((progress.share ?? 0) * 100)}%` }} /></div>
-        </div>
-      )}
+      {counted && open && <div className="ph-bar" aria-hidden><span style={{ width: `${Math.round((progress.share ?? 0) * 100)}%` }} /></div>}
       <div className="ph-body">
         {row.overdue && <PathOverdueNote overdue={row.overdue} busy={busy} onShift={onShift} />}
         {phase.goal && <p className="ph-goal">{phase.goal}</p>}

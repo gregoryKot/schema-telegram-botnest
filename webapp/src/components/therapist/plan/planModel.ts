@@ -1,3 +1,4 @@
+import type { PlanWorkSummary } from '../../../../../shared/src/therapy/plan/planWork';
 import {
   PLAN_RUBRICS, PLAN_RUBRIC_LABEL,
   type PlanItem, type PlanRubric, type PlanStatus,
@@ -38,6 +39,9 @@ export const PLAN_STATUS_LABEL: Record<PlanStatus, string> = {
   dropped: 'не нужно',
 };
 
+/** Тон бумаги ярлыка статуса (.pp-tag, --h): намечено — небо, в работе — солома, сделано — шалфей; тихие — глина. */
+export const PLAN_STATUS_HUE: Record<PlanStatus, number> = { planned: 240, active: 70, done: 135, postponed: 45, dropped: 45 };
+
 /** Подпись статуса; неизвестный статус читается как «намечено». */
 export function statusLabel(status: string): string {
   return PLAN_STATUS_LABEL[status as PlanStatus] ?? PLAN_STATUS_LABEL.planned;
@@ -69,4 +73,14 @@ export function planCounts(items: readonly PlanItem[]): Record<PlanStatus, numbe
   const counts: Record<PlanStatus, number> = { planned: 0, active: 0, done: 0, postponed: 0, dropped: 0 };
   for (const i of items) counts[i.status in counts ? i.status : 'planned'] += 1;
   return counts;
+}
+
+export interface PlanWorkRow { item: PlanItem; summary: PlanWorkSummary }
+
+/** «Что делали на сессиях»: пункты, отмеченные в итогах, — свежая работа сверху, при равной дате — по позиции. */
+export function planWorkFeed(items: readonly PlanItem[], work: ReadonlyMap<number, PlanWorkSummary>, limit = 8): PlanWorkRow[] {
+  return items
+    .flatMap((item) => { const summary = work.get(item.id); return summary ? [{ item, summary }] : []; })
+    .sort((a, b) => b.summary.lastDate.localeCompare(a.summary.lastDate) || a.item.position - b.item.position || a.item.id - b.item.id)
+    .slice(0, limit);
 }
