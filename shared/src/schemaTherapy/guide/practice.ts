@@ -24,6 +24,8 @@ import { buildPracticeInfantModes } from './practiceInfantModes';
 import { buildPracticeKahyaReiss as buildPracticeKahya } from './practiceKahyaReiss';
 import { buildPracticeChairworkKellogg } from './practiceChairworkKellogg';
 import { buildPracticeAssertivenessKellogg } from './practiceAssertivenessKellogg';
+import { buildPracticeChairworkKelloggTrauma } from './practiceChairworkKelloggTrauma';
+import { buildPracticeSelfPartsKellogg } from './practiceSelfPartsKellogg';
 
 /** «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание — practiceTherapist.ts, трудные ситуации и группа — practiceSituations.ts; порядок разделов — здесь.
  *  Форма листа: суть, 3–5 пунктов, «Как это звучит» и «Подробнее» — как у режимов и схем. */
@@ -75,4 +77,6 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeKahya(tr),
   ...buildPracticeChairworkKellogg(tr),
   ...buildPracticeAssertivenessKellogg(tr),
+  ...buildPracticeChairworkKelloggTrauma(tr),
+  ...buildPracticeSelfPartsKellogg(tr),
 ];
