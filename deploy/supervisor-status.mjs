@@ -21,6 +21,10 @@ const PARK_TEXT = {
     'migrate deploy упал. Приложение не стартует до ручной починки: повтора нет, ' +
     'иначе неидемпотентная миграция задвоит данные. Разбор — с первой ошибки в ' +
     'логах контейнера (RUNBOOKS, «Прод лежит», п. 4).',
+  'migrate-no-backup':
+    'в релизе разрушающая миграция (DROP/TRUNCATE/смена типа), а свежий бэкап ' +
+    'перед ней не сделан. Миграция не запущена. Починить бэкап или осознанно ' +
+    'задать MIGRATE_WITHOUT_BACKUP=1 (RUNBOOKS, «Откатить»).',
   'crashloop-parked':
     'приложение падает при старте, лимит перезапусков исчерпан. После паузы ' +
     '(от 5 минут, растёт до часа) супервизор начнёт новую серию. Причина — в ' +
@@ -93,6 +97,11 @@ export function createSupervisorStatus(cfg = {}) {
     reason: () => reason,
     set(next) {
       reason = next;
+    },
+    /** Разовое предупреждение владельцу без парковки. Не бросает. */
+    async notify(text) {
+      if (!token || !chatId) return 'skipped';
+      return sendBotDm({ token, chatId, text, apiBase, fetchImpl });
     },
     /** Парковка: причина наружу и DM владельцу. Промис не бросает. */
     async park(next) {

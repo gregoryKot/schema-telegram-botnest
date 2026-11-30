@@ -65,39 +65,6 @@ export const TOPICS_B: { label: string; href: string }[] = [
   { label: 'Почему нет отзывов',       href: '/reviews' },
 ];
 
-// ─── Education ───────────────────────────────────────────────────────────────
-// Порядок — по близости к работе с клиентом (метод первым), а не по годам.
-export const EDUCATION: { year: string; title: string; place: string; placeUrl?: string; note: string }[] = [
-  {
-    year: '2025',
-    title: 'Схема-терапия',
-    place: 'Базовый курс «Практик схема-терапии»',
-    placeUrl: 'https://psylaz.ru/pst/',
-    note: '47 часов · преп. М. А. Лазарев',
-  },
-  {
-    year: '2025–26',
-    title: 'Когнитивно-поведенческая терапия',
-    place: 'МАНП',
-    placeUrl: 'https://manp.academy/',
-    note: 'расширенный курс, 288 часов · преп. Ю. Горячева, президент АДБТ',
-  },
-  {
-    year: '2026',
-    title: 'Майндфулнесс и медитация',
-    place: 'Школа Осознанности',
-    placeUrl: 'https://mindfulness-school.ru',
-    note: 'инструкторская программа MMTTP, 275 часов · в процессе',
-  },
-  {
-    year: 'с 2024',
-    title: 'Психология · бакалавриат',
-    place: 'Московский институт психоанализа',
-    placeUrl: 'https://inpsycho.ru',
-    note: 'профиль «Психотерапия качества жизни»',
-  },
-];
-
 // ─── Work themes (что приносят на сессии) ────────────────────────────────────
 export const WORK_THEMES: { title: string; text: string; id?: string }[] = [
   { title: 'Отношения', text: 'Снова и снова один сценарий: выбираю недоступных, боюсь близости, растворяюсь в партнёре или держу всех на расстоянии.', id: 'relationships' },
