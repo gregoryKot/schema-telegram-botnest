@@ -10,6 +10,20 @@ import { BookingService } from './booking.service';
 const HOLD_MINUTES_FOR_TEST = 15;
 
 const FIXED_NOW = new Date('2026-07-13T00:00:00Z');
+// Пн, окно 10:00–19:00 МСК: INSIDE_WINDOW (16:00 МСК) лежит на сетке.
+const RULE = {
+  id: 1,
+  dayOfWeek: 1,
+  startHour: 10,
+  startMinute: 0,
+  endHour: 19,
+  endMinute: 0,
+  sessionDuration: 50,
+  bufferMin: 10,
+  timezone: 'Europe/Moscow',
+  isActive: true,
+};
+const RULE_15 = { ...RULE, id: 2, sessionDuration: 15, bufferMin: 0 };
 const INSIDE_WINDOW = new Date(FIXED_NOW.getTime() + 13 * 3_600_000);
 
 function makeService(
@@ -37,7 +51,7 @@ function makeService(
     },
   };
   const prisma: any = {
-    availabilityRule: { findMany: jest.fn(async () => []) },
+    availabilityRule: { findMany: jest.fn(async () => [RULE, RULE_15]) },
     slotOverride: { findMany: jest.fn(async () => []) },
     $transaction: jest.fn(async (fn: any) => fn(tx)),
     booking: { update: jest.fn(async () => ({})) },

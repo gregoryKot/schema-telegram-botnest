@@ -3,6 +3,7 @@ import { BookingStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { ruleOffersSlot } from './rule-slot-match';
 import { overlapsInterval, overrideInterval } from './slot-filters';
+import { slotsBusyWindow } from './slot-range';
 
 // Проверки доступности слота: окно AvailabilityRule + ручной слой
 // SlotOverride, и пересечения с бронями (правило №10, вынесено из booking.service.ts).
@@ -12,14 +13,19 @@ const MAX_OVERRIDE_MIN = 180;
 
 // Слот обязан быть слотом сетки правила (начало и длина — как в /slots) либо
 // ровно OPEN-оверрайдом; BLOCK отклоняет бронь ДАЖЕ если правило её разрешает.
-// Правил нет вообще (dev) — пропускаем как раньше.
+// Нет активных правил = свободных слотов нет (как и в выдаче /slots); слот за
+// горизонтом выдачи (SLOTS_HORIZON_DAYS) отклоняется тем же кодом.
 export async function assertWithinAvailability(
   prisma: PrismaService,
   startsAt: Date,
   durationMin: number,
+  now: number = Date.now(),
 ) {
   if (!Number.isInteger(durationMin) || durationMin < 15 || durationMin > 180) {
     throw new BadRequestException('Invalid duration');
+  }
+  if (startsAt >= slotsBusyWindow(now).to) {
+    throw new BadRequestException('OUTSIDE_AVAILABILITY');
   }
   const endsAt = new Date(startsAt.getTime() + durationMin * 60_000);
   const scanFrom = new Date(startsAt.getTime() - MAX_OVERRIDE_MIN * 60_000);
@@ -36,7 +42,6 @@ export async function assertWithinAvailability(
   const rules = await prisma.availabilityRule.findMany({
     where: { isActive: true },
   });
-  if (rules.length === 0) return;
   if (rules.some((r) => ruleOffersSlot(r, startsAt, durationMin))) return;
 
   const open = overrides.find(
