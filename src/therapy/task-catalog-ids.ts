@@ -1,5 +1,5 @@
-export { TASK_CATALOG_ID_MAX } from './task-catalog-ids-stevens';
-import { TASK_CATALOG_IDS_STEVENS } from './task-catalog-ids-stevens';
+export { TASK_CATALOG_ID_MAX } from './task-catalog-ids-reiss';
+import { TASK_CATALOG_IDS_STEVENS } from './task-catalog-ids-reiss';
 export const TASK_CATALOG_IDS: readonly string[] = [
   ...TASK_CATALOG_IDS_STEVENS,
   'встреча-со-своим-маленьким-я',

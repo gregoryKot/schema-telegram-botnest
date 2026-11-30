@@ -1,7 +1,7 @@
 // «Зачем» у заданий справочника, стоящих в «Между сессиями» режимов (см. taskWhy.ts). Текст клиенту: простой язык, род нейтральный; обращение — в обеих формах.
 import type { WhyTr } from './taskWhy';
 import { buildChildModesTaskWhy } from './taskWhyChildModes';
-import { buildStevensTaskWhy } from './taskWhyStevens';
+import { buildStevensTaskWhy } from './taskWhyReiss';
 export const buildModeTaskWhy = (tr: WhyTr): Record<string, string> => ({
   'встреча-со-своим-маленьким-я': tr(
     'Детской части внутри до сих пор бывает грустно и одиноко. Когда ты приходишь к ней из сегодняшнего дня и даёшь то, чего тогда не хватило, ей может стать спокойнее.',
