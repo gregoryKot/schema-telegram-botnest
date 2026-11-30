@@ -51,6 +51,7 @@
 
 ## Следующее
 
+- ⬜ **Безопасное место: убрать запись `hole` из `scripts/undo-parity-baseline.json`** — шаг после мержа #1974 (правило №31): ручка `DELETE /api/safe-place` уже есть (`src/api/exercises.controller.ts`), гейт `check-undo-parity` проверит. Ещё: `POST /api/safe-place` не сбрасывает кэш `/api/journey` (`shared/src/api/apiCacheRules.data.ts`); тест «сбой `getSafePlace` → кнопки удаления нет» не написан.
 - ⬜ **Отметка «взято» в чек-листе issue до первой правки.** Что: карточка многокарточного issue получает «взято: сессия/PR» до начала работы, сессия перед стартом сверяет её и открытые PR со ссылкой на issue; сейчас это только слово в брифе. Где: `.claude/rules/process.md`, скилл `grill-me` (шаблон ТЗ), возможно гейт на два открытых PR с одной карточкой. Доказано: #1840 — П2, П3, П5, П6 сделаны дважды двумя группами сессий (закрыты #1898, #1892, #1889, #1905).
 - ⬜ **Все клиенты: на 375 в фильтре «Все» клиенты «требуют внимания» — выше остальных** — не сделано в #1864 (П1 #1840), по желанию владельца; порядок — `sortRoster` в `webapp/src/components/therapist/rosterOrder.ts`.
 - ⬜ **Колесо потребностей затирается при сбое расшифровки** — `src/therapy/concept-needs.ts` (`saveConceptNeeds`) пишет `needLinks` целиком мимо `writeConceptWithHistory`, а `readNeedLinks` (`src/therapy/concept-need-links.ts`, `decryptJson`) отдаёт нечитаемое как пустое; в историю колесо не попадает — страховки нет. Образец починки — `assertWritable` в `src/therapy/concept-store.ts`. Доказано чтением кода.
