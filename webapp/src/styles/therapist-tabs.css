@@ -128,7 +128,7 @@
 .tb-ysq-card { border-top: 1px solid var(--panel-line); border-bottom: 1px solid var(--panel-line); }
 .tb-ysq-row {
   display: grid; grid-template-columns: minmax(110px, 240px) 1fr 56px 48px 48px; gap: 16px;
-  padding: 11px 0; border-bottom: 1px solid var(--line); align-items: center;
+  padding: 11px 0; border-bottom: 1px solid var(--paper-sunk); align-items: center;
 }
 .tb-ysq-head { font-size: 11px; padding: 12px 0; }
 .tb-ysq-name { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; color: var(--text-sub); }
@@ -173,7 +173,7 @@
 .tb-note > .tb-note-text, .tb-note > .tb-fields { margin-left: 56px; }
 .tb-note-text { font-size: 14px; line-height: 1.6; color: var(--text-sub); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tb-note-text.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.tb-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; padding-top: 12px; border-top: 1px solid var(--line); }
+.tb-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; padding-top: 12px; border-top: 1px solid var(--paper-sunk); }
 .tb-field-label { font-size: 11px; }
 .tb-field-val { font-size: 14px; margin-top: 3px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 
