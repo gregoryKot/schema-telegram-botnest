@@ -139,7 +139,9 @@ describe('e2e smoke: удаление записей упражнений (owner
     expect((await put(tokenA(), 'дача у бабушки')).status).toBeLessThan(300);
     expect((await put(tokenB(), 'место B')).status).toBeLessThan(300);
 
-    expect((await request(server()).delete('/api/safe-place')).status).toBe(401);
+    expect((await request(server()).delete('/api/safe-place')).status).toBe(
+      401,
+    );
 
     const own = await request(server())
       .delete('/api/safe-place')
