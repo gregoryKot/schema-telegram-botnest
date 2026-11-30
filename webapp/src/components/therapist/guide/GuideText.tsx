@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useGuideCites, setGuideCites } from './guideCites';
-import { foldFirstSentence, liftCites } from './guideTextModel';
+import { foldFirstSentence, liftCites, PARAGRAPH_MAX, splitParagraphs } from './guideTextModel';
 
 /** Метки книг тихой строкой в конце абзаца; по умолчанию скрыты, включаются в «Источниках» листа (guideCites.ts). */
 export function CiteTail({ cites }: { cites: string[] }) {
@@ -8,10 +8,17 @@ export function CiteTail({ cites }: { cites: string[] }) {
   return shown && cites.length ? <>{' '}<span className="gd-cite">{cites.join(' · ')}</span></> : null;
 }
 
+/** Текст абзацами не длиннее потолка (guideTextModel.PARAGRAPH_MAX); короткий — как есть. `tail` — метки книг в конце последнего. */
+export function Paras({ text, tail, block }: { text: string; tail?: ReactNode; block?: boolean }) {
+  const parts = splitParagraphs(text);
+  if (parts.length < 2 && !block) return <>{text}{tail}</>;
+  return <>{parts.map((p, i) => <span key={i} className="gd-para">{p}{i === parts.length - 1 && tail}</span>)}</>;
+}
+
 /** Текст листа: метки книг «[Кембридж, гл. 8]» уходят из фразы в конец абзаца. */
 export function Cited({ text }: { text: string }) {
   const lifted = liftCites(text);
-  return <>{lifted.text}<CiteTail cites={lifted.cites} /></>;
+  return <Paras text={lifted.text} tail={<CiteTail cites={lifted.cites} />} />;
 }
 
 /** Длинный пункт — первая фраза и «ещё», короткий — целиком; всё в одном span, иначе в шаге-grid куски разъезжаются по ячейкам. */
@@ -29,11 +36,11 @@ export function FoldText({ text: raw }: { text: string }) {
     el.addEventListener('beforematch', onMatch);
     return () => el.removeEventListener('beforematch', onMatch);
   }, [open, text]);
-  if (!fold) return <span className="gd-fold-text">{text}<CiteTail cites={cites} /></span>;
+  if (!fold) return <span className="gd-fold-text"><Paras text={text} tail={<CiteTail cites={cites} />} /></span>;
   return (
     <span className="gd-fold-text">
-      {fold.head}{' '}
-      <span ref={restRef} className="gd-fold-rest" hidden={!open}>{fold.rest}<CiteTail cites={cites} />{' '}</span>
+      <Paras text={fold.head} />{' '}
+      <span ref={restRef} className="gd-fold-rest" hidden={!open}><Paras text={fold.rest} block={text.length > PARAGRAPH_MAX} tail={<CiteTail cites={cites} />} />{' '}</span>
       <button type="button" className="ds-link gd-fold" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>
         {open ? 'свернуть' : 'ещё'}
       </button>

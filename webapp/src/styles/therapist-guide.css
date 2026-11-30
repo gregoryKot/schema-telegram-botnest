@@ -42,6 +42,8 @@
 .gd-label { margin: 0; }
 .gd-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .gd-text { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text); white-space: pre-line; }
+.gd-para { display: block; max-width: 65ch; }
+.gd-para + .gd-para { margin-top: var(--space-6); }
 .gd-text--strong { font-weight: 600; }
 .gd-min { min-width: 0; }
 .gd-coping { margin: 0; display: flex; flex-direction: column; gap: var(--space-8); }
