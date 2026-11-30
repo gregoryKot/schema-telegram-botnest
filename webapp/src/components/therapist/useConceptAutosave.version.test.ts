@@ -109,6 +109,16 @@ describe('автосохранение концептуализации: пат�
     expect(result.current.saveStatus).toBe('error');
     expect(result.current.localConcept.goals).toBe('правка вкладки');
   });
+
+  it('409 «записанное не читается» — без повторов: перечитывание его не лечит', async () => {
+    const result = await opened();
+    mockApi.saveConceptualization.mockRejectedValue(Object.assign(new Error('Правка не сохранена'), { status: 409, reason: 'unreadable_data' }));
+    act(() => { result.current.patchConcept({ goals: 'правка вкладки' }); });
+    await settle();
+    expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(1);
+    expect(result.current.saveStatus).toBe('error');
+    expect(result.current.localConcept.goals).toBe('правка вкладки');
+  });
 });
 
 // «Восстановить» версию шлёт restore: сервер кладёт нынешнее состояние в историю даже в окне склейки
