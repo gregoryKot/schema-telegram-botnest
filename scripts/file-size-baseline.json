@@ -3606,7 +3606,7 @@
   "webapp/src/components/therapist/guide/guideTabsModel.ts": 62,
   "webapp/src/components/therapist/guide/GuideTechniques.tsx": 57,
   "webapp/src/components/therapist/guide/GuideText.tsx": 59,
-  "webapp/src/components/therapist/guide/guideTextModel.ts": 48,
+  "webapp/src/components/therapist/guide/guideTextModel.ts": 43,
   "webapp/src/components/therapist/guide/marks/ClientRosterPick.tsx": 37,
   "webapp/src/components/therapist/guide/marks/GuideAddClientSheet.tsx": 29,
   "webapp/src/components/therapist/guide/marks/GuideForClientSheet.tsx": 24,
