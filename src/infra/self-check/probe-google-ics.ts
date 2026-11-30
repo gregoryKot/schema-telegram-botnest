@@ -1,4 +1,7 @@
-import { GOOGLE_ICS_TIMEOUT_MS } from '../../booking/google-ics.service';
+import {
+  GOOGLE_ICS_TIMEOUT_MS,
+  icsErrorClass,
+} from '../../booking/google-ics.service';
 import { caldavProbe } from './probe-caldav';
 import { Probe } from './types';
 
@@ -29,8 +32,7 @@ export function googleIcsProbe(
           ? { ok: true, detail: 'лента читается' }
           : { ok: false, detail: 'ответ не похож на iCal (нет VCALENDAR)' };
       } catch (e) {
-        const msg = ((e as Error).message ?? String(e)).split(url).join('…');
-        return { ok: false, detail: msg.slice(0, 200) };
+        return { ok: false, detail: icsErrorClass(e) };
       }
     },
   };

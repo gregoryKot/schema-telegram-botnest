@@ -9,6 +9,14 @@ export const GOOGLE_ICS_TIMEOUT_MS = 8_000;
 /** Лента займёт мегабайты только у очень старого календаря; больше — аномалия. */
 const MAX_FEED_BYTES = 20_000_000;
 
+/** URL — секрет, а fetch может процитировать его часть: наружу только класс ошибки. */
+export function icsErrorClass(e: unknown): string {
+  const msg = e instanceof Error ? e.message : '';
+  if (e instanceof Error && /timeout|abort/i.test(e.name)) return 'таймаут';
+  if (/^HTTP \d{3}$/.test(msg) || msg === 'лента слишком велика') return msg;
+  return 'сетевая ошибка';
+}
+
 /**
  * Занятость из основного Google-календаря владельца по «Секретному адресу в
  * формате iCal» (env GOOGLE_CALENDAR_ICS_URL — секрет: адрес сам даёт доступ).
@@ -54,9 +62,7 @@ export class GoogleIcsService {
       this.note(null);
       return intervals;
     } catch (e) {
-      // URL — секрет: в текст ошибки он не попадает (fetch может его процитировать).
-      const msg = ((e as Error).message ?? String(e)).split(this.url).join('…');
-      this.note(msg.slice(0, 200));
+      this.note(icsErrorClass(e));
       return [];
     }
   }

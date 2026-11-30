@@ -1,4 +1,4 @@
-import { GoogleIcsService } from './google-ics.service';
+import { GoogleIcsService, icsErrorClass } from './google-ics.service';
 
 const URL_ =
   'https://calendar.google.com/calendar/ical/x/private-SECRET/basic.ics';
@@ -65,5 +65,20 @@ describe('GoogleIcsService', () => {
     const s = new GoogleIcsService(cfg(URL_));
     expect(await s.getBusyTimes(new Date(), new Date())).toEqual([]);
     expect(s.lastError).not.toContain('SECRET');
+  });
+});
+
+describe('icsErrorClass', () => {
+  it('не пропускает текст ошибки с куском секретного адреса', () => {
+    const e = new TypeError(
+      'fetch failed: /calendar/ical/x%40gmail.com/private-abc123/basic.ics',
+    );
+    expect(icsErrorClass(e)).toBe('сетевая ошибка');
+  });
+  it('различает таймаут и HTTP-статус', () => {
+    const t = new Error('signal timed out');
+    t.name = 'TimeoutError';
+    expect(icsErrorClass(t)).toBe('таймаут');
+    expect(icsErrorClass(new Error('HTTP 404'))).toBe('HTTP 404');
   });
 });
