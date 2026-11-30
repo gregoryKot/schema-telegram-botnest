@@ -9,12 +9,14 @@ import { GuidePage } from './GuideSheet';
 import { GuideRelated } from './GuideRelated';
 import { modeGuideLook, techniqueGuideLook } from './guideLook';
 import { articleAddress } from './marks/guideMarkModel';
+import { planAction, pointAction, type PlanFn } from './guidePlanAction';
 
 /** Переходы с листа фазы: открыть лист режима, техники, заметки «Для терапевта» или соседний лист пути. */
 export interface PhaseLinks {
   onOpenMode: (id: string) => void;
   onOpenTechnique: (id: TechniqueId) => void;
   onOpenNote: (id: string) => void;
+  onPlan?: PlanFn;
 }
 
 const DOING = ['goal', 'timing', 'points', 'stages', 'stance', 'tasks', 'transition'] as const;
@@ -25,11 +27,12 @@ const STUCK = ['stuck', 'mistakes', 'caveats', 'variants'] as const;
  * происходит; разделы — через GuideSection с адресом («Про клиента»). Режимы, техники и заметки — переходы: их лист
  * встаёт поверх, «Назад» возвращает к фазе. Внизу — соседние листы пути. Пустой раздел не рисуется.
  */
-export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote, onOpenPhase, onClose }: PhaseLinks & {
+export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote, onPlan, onOpenPhase, onClose }: PhaseLinks & {
   view: PhaseView; onOpenPhase: (id: string) => void; onClose: () => void;
 }) {
   const { phase, modes, techniques, notes, prev, next } = view;
   const at = articleAddress('phase', phase.id);
+  const from = { kind: 'phase', id: phase.id } as const;
   const part = (key: (typeof DOING)[number] | (typeof STUCK)[number]) => {
     const value = phase[key];
     const points = Array.isArray(value) ? value.filter((p) => p.trim()) : undefined;
@@ -38,7 +41,7 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
     const numbered = !!points?.every((p) => /^\d+\.\s/.test(p));
     return (
       <GuideSection key={key} title={PHASE_TITLES[key]} text={Array.isArray(value) ? undefined : value} address={at(key)}>
-        {points && <GuidePoints items={numbered ? points.map((p) => p.replace(/^\d+\.\s+/, '')) : points} ordered={numbered} />}
+        {points && <GuidePoints items={numbered ? points.map((p) => p.replace(/^\d+\.\s+/, '')) : points} ordered={numbered} action={pointAction(onPlan, from, key)} />}
       </GuideSection>
     );
   };
@@ -58,7 +61,7 @@ export function PhaseGuideSheet({ view, onOpenMode, onOpenTechnique, onOpenNote,
       {STUCK.map(part)}
       <GuideRelated groups={[
         { kind: 'mode', address: at('modeIds'), items: modes, look: modeGuideLook, onOpen: onOpenMode },
-        { kind: 'technique', address: at('techniques'), items: techniqueRows, look: techniqueLook, onOpen: (id) => onOpenTechnique(id as TechniqueId) },
+        { kind: 'technique', address: at('techniques'), action: planAction(onPlan, from, 'techniques', techniques.map((t) => t.name)), items: techniqueRows, look: techniqueLook, onOpen: (id) => onOpenTechnique(id as TechniqueId) },
         { kind: 'note', address: at('noteIds'), items: notes, onOpen: onOpenNote },
       ]} />
       <GuideLinkRows items={around} onOpen={onOpenPhase} />

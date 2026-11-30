@@ -59,6 +59,7 @@ describe('getGuideMarkMetrics / withGuideExtras', () => {
     coping: Ev[] = [],
   ) =>
     ({
+      $queryRaw: () => Promise.resolve([]), // guide-client-context-metrics
       analyticsEvent: {
         findMany: () => Promise.resolve(coping),
         count: ({ where }: { where: Where }) =>
