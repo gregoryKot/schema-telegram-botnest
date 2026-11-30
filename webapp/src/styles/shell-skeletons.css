@@ -53,18 +53,14 @@
   .pp-square.sks-square { min-height: 0; padding: 28px 30px 26px 32px; border-radius: var(--r-16); }
 }
 
-/* Кабинет терапевта, «Сегодня» (TodaySkeletonBody, b29): плитки бумаги счётчиков и лист неба сессий по
-   сетке экрана (therapist-today.css): три плитки в ряд, колонки списков — одна, пока поле уже ~800. */
+/* Кабинет терапевта, «Сегодня» (TodaySkeletonBody): строка счётчиков, лист неба сессий и колонка строк
+   по сетке экрана (therapist-today.css); колонки — одна, пока поле уже ~800. */
 .sks-today-th { display: flex; flex-direction: column; gap: 32px; }
-/* Счётчик на ≥768: знак слева от числа, подпись под ними, линия сверху — та же раскладка, что .tt-counter. */
-.sks-counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 96px; gap: 16px; }
-.sks-counter {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: space-between; align-items: center;
-  column-gap: 14px; padding: 16px 0 0; box-sizing: border-box; border-top: 1px solid var(--paper-sunk);
-}
-.sks-counter > :last-child { grid-column: 1 / -1; }
-.sks-sessions { padding: 20px 20px 16px; border-radius: var(--r-16); gap: 12px; }
-.sks-session { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 16px; border-radius: 14px; background: var(--surface); }
+/* Счётчики «Сегодня» — одна строка под приветствием, как .tt-counts. */
+.sks-counters { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.sks-counter { display: flex; align-items: center; gap: 6px; }
+.sks-sessions { padding: 22px 22px 20px; border-radius: var(--r-16); gap: 12px; }
+.sks-session { display: flex; align-items: center; gap: 16px; min-height: 56px; border-top: 1px solid var(--panel-line); border-top-color: color-mix(in oklch, var(--text) 14%, transparent); }
 .sks-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .sks-two--today { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 32px; }
 .sks-two .sks-col { gap: 14px; }
@@ -95,8 +91,6 @@
 @media (max-width: 1023px) { .sks-ov { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sks-today-th { gap: 24px; }
-  .sks-counters { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 124px; gap: 8px; }
-  .sks-counter { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding: 12px; }
   .sks-two { grid-template-columns: minmax(0, 1fr); }
   .sks-card-top { padding: 6px 16px 0; gap: 12px; }
   .sks-card-back { margin-bottom: 0; }
