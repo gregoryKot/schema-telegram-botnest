@@ -31,6 +31,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.createPlanItems.mockResolvedValue({ items: [] });
   h.getTherapyPath.mockResolvedValue({ path: null });
+  h.getTherapyClients.mockResolvedValue([]);
 });
 
 describe('useConceptGuide — «В план» с плашки', () => {
