@@ -139,6 +139,7 @@
 - ⬜ **Вернуть комментарий над `TECHNIQUE_BUILDERS`** — `shared/src/schemaTherapy/guide/techniques/all.ts`: строка «Вся библиотека техник в порядке показа» убрана в #1839, не влезла в бейслайн размера (`scripts/file-size-baseline.json`); вернуть, когда файл уменьшится.
 - ⬜ **План работы: силуэт загрузки всё ещё белый лист** — `PlanSkeleton` в `webapp/src/components/therapist/plan/ClientPlanTab.tsx` рисует `pp-leaf pl-list`; после мержа #1879 силуэт переезжает в `PlanSkeleton.tsx` — сделать строки между линиями, как у фаз (П4 #1840 его не трогал, чтобы не конфликтовать с #1879); доказано: `grep pp-leaf` по `plan/`.
 - ⬜ **«Это поле концептуализации — открыть её →» по центру** — `webapp/src/components/therapist/plan/PlanGoals.tsx` (последняя кнопка `ds-link`), на снимке `plan-1280` (#1840, П4) стоит по центру колонки, остальные ссылки кабинета — влево.
+- ⬜ **Подсказка о напоминании закрывает кнопку дисклеймера терапевта** — `ReminderHint` (`.cookie-banner-wrap`, fixed, z-index 9999, `webapp/src/index.css:776`) встаёт поверх листа дисклеймера (`webapp/src/styles/therapist-disclaimer.css`, z-index 260) и перекрывает «Спасибо, буду иметь в виду», пока не нажато «Хорошо»; доказано падением ночной `browser-live` (#1725, `subtree intercepts pointer events`), на живом телефоне не проверено; возможная правка — не показывать подсказку, пока открыт дисклеймер
 
 ## Идеи
 
