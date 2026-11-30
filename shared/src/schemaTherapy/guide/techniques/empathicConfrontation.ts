@@ -4,7 +4,7 @@ import { confrontMore, confrontVoice } from './arntzBpdRelationMore';
 import * as camb from './empathicConfrontationCambridgeB';
 import * as cc from './empathicConfrontationCambridgeC';
 import { empathicConfrontationMore as arntzIntroMore } from './empathicConfrontationArntzIntro';
-import { empathicConfrontationMore as beharyMore } from './empathicConfrontationBehary';
+import { empathicConfrontationMore as groupMore } from './empathicConfrontationGroupReiss';
 
 /** Техника: empathic_confrontation. */
 export const buildEmpathicConfrontationTechniques: TechniqueGuideBuilder = (
@@ -26,9 +26,9 @@ export const buildEmpathicConfrontationTechniques: TechniqueGuideBuilder = (
       'Повторять. Одной конфронтации обычно мало: схема борется за выживание, и без постоянного возврата к здоровой альтернативе клиент сползает обратно [Янг, гл. 1]. После конфронтации — сначала чувства клиента, потом объяснение и связь с режимом [Арнтц ПРЛ, гл. 4]; подавленному чувству дать голос — например, на стульях [Арнтц, 5.1.1].',
     ],
     voice: confrontVoice(tr, camb.empathicConfrontationVoice(tr)),
-    more: uniqueItems(confrontMore, arntzIntroMore, beharyMore, cc.more),
+    more: uniqueItems(confrontMore, arntzIntroMore, groupMore, cc.more),
     cautions: cc.cautions,
     sources:
-      '[Арнтц, 1.4, 4.1.5, 5.1, 5.1.1, 5.3.1, 8.1], [Арнтц ПРЛ, гл. 4], [Хис, введение, гл. 11, 12, 14], [Кембридж, гл. 5, 6, 9, 11, 15, 17, боксы 5.6, 6.8, 9.2, 11.6, 17.4–17.5], [Янг, гл. 1, 3, 6, 10], [Бехари, гл. 7], [Фаррелл, 2.3, 5.2.3], [Луз, гл. 8, 9], [Симеоне-ДиФранческо, гл. 9], [Рафаэли, гл. 15], [Рёдигер, гл. 11, 13]',
+      '[Арнтц, 1.4, 4.1.5, 5.1, 5.1.1, 5.3.1, 8.1], [Арнтц ПРЛ, гл. 4], [Хис, введение, гл. 11, 12, 14], [Кембридж, гл. 5, 6, 9, 11, 15, 17, боксы 5.6, 6.8, 9.2, 11.6, 17.4–17.5], [Янг, гл. 1, 3, 6, 10], [Бехари, гл. 7], [Фаррелл, 2.3, 5.2.3], [Луз, гл. 8, 9], [Симеоне-ДиФранческо, гл. 9], [Рафаэли, гл. 15], [Рёдигер, гл. 11, 13], [Райс, гл. 9]',
   },
 ];

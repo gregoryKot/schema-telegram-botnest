@@ -1,6 +1,7 @@
 // Продолжение реестра шифрования: бронирование и деньги, контент проекта,
 // инфраструктура. Отдельным файлом по правилу №10 (потолок 300 строк).
 import { Policy, enc, plain, ID, TOKEN } from './encryption-policy';
+import { BROADCAST_FIELD_POLICY } from './encryption-policy.broadcast';
 import { INTRO_LEAD_FIELD_POLICY } from './encryption-policy.intro-lead';
 
 export const INFRA_FIELD_POLICY: Record<string, Record<string, Policy>> = {
@@ -66,5 +67,6 @@ export const INFRA_FIELD_POLICY: Record<string, Record<string, Policy>> = {
     instanceId: plain('HOSTNAME инстанса, забравшего прогон'),
   },
   ProcessLife: { id: plain('HOSTNAME процесса и время старта, без юзера') },
+  ...BROADCAST_FIELD_POLICY,
   ...INTRO_LEAD_FIELD_POLICY,
 };

@@ -13,13 +13,19 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { lockBookingSlots } from '../src/booking/booking-slot-lock';
+import {
+  closeSlots,
+  openSlot,
+  resetBookingThrottle,
+  slotAt,
+} from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 import { MoneyMetricsService } from '../src/bot/money-metrics.service';
 
-// Фиксированный слот далеко в будущем: startsAt не шифруется, по нему спек
-// чистит за собой (на одной БД гоняется подряд — второй прогон иначе получал бы
-// 409 «слот занят» от собственной прошлой брони).
-const FIXTURE_STARTS_AT = new Date('2091-03-04T10:00:00.000Z');
+// Слот через 20 суток (внутри горизонта записи, Б5), открытый оверрайдом:
+// startsAt не шифруется, по нему спек чистит за собой (на одной БД гоняется
+// подряд — второй прогон иначе получал бы 409 «слот занят» от прошлой брони).
+const FIXTURE_STARTS_AT = slotAt(20, 10);
 const SLOT_TAKEN = { name: 'booking_slot_taken', userId: null };
 
 describe('advisory-lock бронирования на реальном Postgres', () => {
@@ -60,11 +66,14 @@ describe('e2e: запись на консультацию по HTTP на реа�
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await prisma.booking.deleteMany({ where: { startsAt: FIXTURE_STARTS_AT } });
+    await openSlot(prisma, FIXTURE_STARTS_AT, 15);
   });
 
   afterAll(async () => {
     await prisma.booking.deleteMany({ where: { startsAt: FIXTURE_STARTS_AT } });
+    await closeSlots(prisma, [FIXTURE_STARTS_AT]);
     await prisma.analyticsEvent.deleteMany({ where: SLOT_TAKEN });
     await app.close();
   });

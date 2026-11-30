@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, reportClientError } from '../api';
 import type { TherapyClientSummary, UserId } from '../api';
 import { TaskCreateSheet } from './TaskCreateSheet';
+import { ClientLoadFailed } from './therapist/ClientLoadFailed';
 import { OverviewSkeleton } from './therapist/CardSkeleton';
 import { ClientNotesTab } from './therapist/ClientNotesTab';
 import { ClientYSQTab } from './therapist/ClientYSQTab';
@@ -37,8 +38,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
   // ─── Client list ──────────────────────────────────────────────────────────────
   const [clients, setClients] = useState<TherapyClientSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  // Сбой ≠ пусто: терапевт с полным ростером в офлайне не должен видеть
-  // онбординг «клиентов нет» (тот же класс, что схемы клиента в ModeMapCanvas).
+  // Сбой ≠ пусто: терапевт с полным ростером в офлайне не должен видеть онбординг «клиентов нет».
   const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<RosterStatus>('all');
@@ -142,7 +142,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
           <div className="therapist-scroll therapist-scroll--tabs tk-tabs-body" key={clientTab}>
             {tabLoading ? (
               <div aria-hidden><OverviewSkeleton tab={clientTab} /></div>
-            ) : <>
+            ) : detail.loadFailed ? <ClientLoadFailed onRetry={detail.retryLoad} /> : <>
 
             {/* ── OVERVIEW ─────────────────────────────────────────────────────── */}
             {clientTab === 'overview' && (
