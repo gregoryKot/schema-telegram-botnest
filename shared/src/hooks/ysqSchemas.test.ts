@@ -130,3 +130,16 @@ describe('ysqSchemas: имена совпадают с реестром схем
     );
   });
 });
+
+import { computeScores } from './ysqScoring';
+describe('computeScores — пропуски', () => {
+  it('пропуск (0) не занижает среднее: считается по отвеченным', () => {
+    const answers = Array(116).fill(0);
+    answers[61] = 4; // вопрос 62 схемы self_sacrifice
+    answers[62] = 4;
+    const s = Object.values(computeScores(answers)).find(
+      (x) => x.nQuestions === 6 && x.avg > 0,
+    )!;
+    expect(s.avg).toBe(4);
+  });
+});
