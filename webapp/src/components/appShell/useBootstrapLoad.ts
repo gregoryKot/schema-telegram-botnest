@@ -7,7 +7,7 @@ import { humanizeThrown } from '../../../../shared/src/api/humanizeError';
 import { describeFailure } from '../../../../shared/src/api/describeFailure';
 import { CHILDHOOD_DONE_KEY, THERAPIST_MODE_KEY, cacheMyPatternsFromProfile } from '../../utils/storageKeys';
 import { cacheTherapistMode } from './therapistModeCache';
-import { writeYsqProgress } from '../../../../shared/src/hooks/ysqProgressStore';
+import { mirrorServerYsq } from '../../../../shared/src/hooks/ysqMirrorSync';
 import { useDayRatings } from '../../../../shared/src/today/useDayRatings';
 import { deviceTimeZone } from '../../../../shared/src/utils/deviceTimeZone';
 // Ре-экспорт для AppShell. Это день ЗАГРУЗКИ бандла; живой день, который
@@ -88,9 +88,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
     }).catch(fail('колесо детства'));
 
     const ysqPromise = Promise.all([api.getYsqProgress(), api.getYsqResult()]).then(([prog, result]) => {
-      if (prog?.answers && !result?.answers) {
-        writeYsqProgress(prog.answers, prog.page);
-      }
+      mirrorServerYsq(prog, result);
     }).catch(fail('YSQ'));
 
     // Серверное предпочтение «кабинет vs клиент» (правило №16 — GET

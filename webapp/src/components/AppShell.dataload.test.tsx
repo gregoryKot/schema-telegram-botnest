@@ -173,7 +173,7 @@ describe('AppShell — прогресс YSQ-теста подхватывает�
     renderAppShell('/today');
     await waitFor(() => expect(screen.getByTestId('today-section')).toBeTruthy());
     await waitFor(() => expect(localStorage.getItem(YSQ_PROGRESS_KEY)).toBeTruthy());
-    expect(JSON.parse(localStorage.getItem(YSQ_PROGRESS_KEY)!)).toEqual({ answers: [1, 2, 3], page: 3 });
+    expect(JSON.parse(localStorage.getItem(YSQ_PROGRESS_KEY)!)).toEqual({ answers: [1, 2, 3], page: 3, synced: true });
   });
 
   it('если результат УЖЕ есть — незавершённый прогресс в localStorage не пишем (тест не актуален)', async () => {
@@ -182,5 +182,16 @@ describe('AppShell — прогресс YSQ-теста подхватывает�
     renderAppShell('/today');
     await waitFor(() => expect(screen.getByTestId('today-section')).toBeTruthy());
     expect(localStorage.getItem(YSQ_PROGRESS_KEY)).toBeNull();
+  });
+
+  it('удалено на другом устройстве: залитые локальные копии стираются и на сервер не уходят', async () => {
+    localStorage.setItem(YSQ_PROGRESS_KEY, JSON.stringify({ answers: [1, 2], page: 1, synced: true }));
+    localStorage.setItem('ysq_result', JSON.stringify({ date: '2026-01-01', answers: [1, 2], synced: true }));
+    mockApi.getYsqProgress.mockResolvedValueOnce(null);
+    mockApi.getYsqResult.mockResolvedValueOnce(null);
+    renderAppShell('/today');
+    await waitFor(() => expect(screen.getByTestId('today-section')).toBeTruthy());
+    await waitFor(() => expect(localStorage.getItem(YSQ_PROGRESS_KEY)).toBeNull());
+    expect(localStorage.getItem('ysq_result')).toBeNull();
   });
 });

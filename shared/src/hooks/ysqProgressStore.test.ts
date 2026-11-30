@@ -6,8 +6,10 @@ import {
   clearYsqProgress,
   writeYsqResult,
   clearYsqResult,
+  markYsqResultSynced,
   YSQ_PROGRESS_EVENT,
 } from './ysqProgressStore';
+import { reconcileYsqMirror } from './ysqMirrorSync';
 import { YSQ_PROGRESS_KEY, YSQ_RESULT_KEY } from './ysqStorageKeys';
 
 beforeEach(() => localStorage.clear());
@@ -45,5 +47,37 @@ describe('ysqProgressStore', () => {
     window.removeEventListener(YSQ_PROGRESS_EVENT, listener);
     expect(localStorage.getItem(YSQ_PROGRESS_KEY)).toBeNull();
     expect((listener.mock.calls[0][0] as CustomEvent).detail).toBeNull();
+  });
+
+  describe('сверка с сервером (удалено на другом устройстве)', () => {
+    it('устройство Б: залитое раньше стирается, если на сервере пусто', () => {
+      // Б получило итог и прогресс с сервера (synced), А их удалило.
+      writeYsqResult('2026-11-05', [1, 2], true);
+      writeYsqProgress([1, 0], 1, true);
+      reconcileYsqMirror(null, null);
+      expect(localStorage.getItem(YSQ_RESULT_KEY)).toBeNull();
+      expect(localStorage.getItem(YSQ_PROGRESS_KEY)).toBeNull();
+    });
+
+    it('ещё не залитое остаётся, пока сервер пуст', () => {
+      writeYsqResult('2026-11-05', [1, 2]);
+      writeYsqProgress([1, 0], 1);
+      reconcileYsqMirror(null, null);
+      expect(localStorage.getItem(YSQ_RESULT_KEY)).not.toBeNull();
+      expect(localStorage.getItem(YSQ_PROGRESS_KEY)).not.toBeNull();
+    });
+
+    it('после успешной заливки запись считается залитой', () => {
+      writeYsqResult('2026-11-05', [1, 2]);
+      markYsqResultSynced();
+      reconcileYsqMirror(null, null);
+      expect(localStorage.getItem(YSQ_RESULT_KEY)).toBeNull();
+    });
+
+    it('сервер хранит запись — локальная не трогается', () => {
+      writeYsqResult('2026-11-05', [1, 2], true);
+      reconcileYsqMirror(null, { answers: [1, 2] });
+      expect(localStorage.getItem(YSQ_RESULT_KEY)).not.toBeNull();
+    });
   });
 });

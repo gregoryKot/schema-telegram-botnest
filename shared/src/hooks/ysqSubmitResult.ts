@@ -1,7 +1,7 @@
 // Отправка итога теста на схемы (useYsqTest): первая попытка и повтор после
 // сбоя — одна функция. Вынесено из хука, чтобы он не рос (правило №10).
 import { notifyTasksChanged } from '../tasks/tasksChanged';
-import { notifyYsqResultChanged } from './ysqProgressStore';
+import { markYsqResultSynced, notifyYsqResultChanged } from './ysqProgressStore';
 import type { YsqApi } from './ysqTest.types';
 
 export function submitYsqResult(
@@ -14,8 +14,8 @@ export function submitYsqResult(
     .saveYsqResult(answers)
     .then(() => {
       setSaveError(false);
-      // Сервер закрыл задание терапевта «пройти тест» в той же транзакции —
-      // списки заданий перечитываются (tasks/tasksChanged.ts, QA 2026-11, К1).
+      markYsqResultSynced();
+      // Задание терапевта «пройти тест» закрыто на сервере — перечитать списки.
       notifyTasksChanged();
       onSaved?.();
       // Итог на сервере — прогресс там больше не нужен. Экраны под тестом
