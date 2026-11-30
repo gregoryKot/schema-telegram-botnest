@@ -81,5 +81,9 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   'mode_page',
   'review_rows',
   'sentence_gap',
+  // TechniqueSignsKelloggGrief.tsx — стулья горя и недосказанного (Келлогг)
+  'unsaid_chairs',
+  // TechniqueSignsKelloggAssert.tsx — репетиция уверенного разговора (Келлогг)
+  'assertive_voice',
 ] as const;
 export type TechniqueOwnSign = (typeof TECHNIQUE_OWN_SIGN_KEYS)[number];
