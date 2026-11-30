@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // Чипы сводки «Коротко» и «Главного»: знак — только у первого чипа серии одного знака (ревью g11 r1:
 // три схемы одного домена подряд с тремя одинаковыми знаками читались штампом). Порядок чипов не меняется.
-import { describe, it, expect } from 'vitest';
-import { render } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { DigestChips } from './DigestChips';
 import type { DigestItem } from './conceptDigestModel';
 import { withPaper } from './conceptPaper.test-helpers';
@@ -49,5 +49,25 @@ describe('DigestChips: знак у первого чипа серии', () => {
       ['Без знака', null],
       ['Тоже без знака', null],
     ]);
+  });
+});
+
+describe('DigestChips: ссылки в справочник', () => {
+  const items = [
+    { text: 'Неуспешность', ref: { kind: 'schema', id: 'failure' } },
+    { text: 'без записи' },
+  ] as DigestItem[];
+
+  it('с onOpen сущность со ссылкой — кнопка, тап отдаёт её ref; без ссылки — просто текст', () => {
+    const onOpen = vi.fn();
+    render(withPaper(<DigestChips items={items} onOpen={onOpen} />));
+    expect(screen.queryByRole('button', { name: /без записи/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Неуспешность/ }));
+    expect(onOpen).toHaveBeenCalledWith({ kind: 'schema', id: 'failure' });
+  });
+
+  it('без onOpen кнопок нет', () => {
+    render(withPaper(<DigestChips items={items} />));
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 });

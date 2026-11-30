@@ -169,9 +169,9 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
     expect(value('Режимы')).toBe(
       'Судья (Карающий Критик) arrow Здоровый Взрослый',
     );
-    // схема — текстом со знаком домена, без белого чипа
+    // схема — ссылкой в справочник, текстом со знаком домена, без белого чипа
     expect(within(digest()).getByText('Неуспешность').className).toBe(
-      'cg-item',
+      'cg-link',
     );
     expect(
       within(digest()).getByText('Неуспешность').querySelector('.pp-art'),
@@ -190,8 +190,8 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
     });
     expect(isBefore(head(), digest())).toBe(true);
     expect(isBefore(digest(), figure)).toBe(true);
-    // сводка — только чтение и в картинку схемы не идёт
-    expect(within(digest()).queryByRole('button')).toBeNull();
+    // сводка ничего не правит: кнопки в ней — только ссылки в справочник; в картинку схемы не идёт
+    within(digest()).getAllByRole('button').forEach((b) => expect(b.matches('.cg-link, .cg-guide-all')).toBe(true));
     expect(digest().hasAttribute('data-export-skip')).toBe(true);
   });
 

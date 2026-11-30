@@ -1,5 +1,5 @@
 import { ConceptMark, ConceptSign } from './conceptPaper';
-import type { DigestItem } from './conceptDigestModel';
+import type { DigestItem, DigestRef } from './conceptDigestModel';
 import { Fragment } from 'react';
 import { digestLineParts, type DigestPart } from './digestLine';
 
@@ -23,9 +23,15 @@ function Caption({ text }: { text: string }) {
  * Строка «Коротко» и блока «Главное»: сущности текстом через «·» без белых чипов, у первой серии одного знака — знак
  * (digestLineParts); подпись и стрелка — тихим значком и текстом. Длинный перечень переносится.
  */
-export function DigestChips({ items }: { items: DigestItem[] }) {
+export function DigestChips({
+  items,
+  onOpen,
+}: {
+  items: DigestItem[];
+  onOpen?: (ref: DigestRef) => void;
+}) {
   return (
-    <span className="cg-line">
+    <span className={onOpen ? 'cg-line cg-line--links' : 'cg-line'}>
       {digestLineParts(items).map((p, i) => (
         <Fragment key={i}>
           {i > 0 && ' '}
@@ -34,7 +40,7 @@ export function DigestChips({ items }: { items: DigestItem[] }) {
           ) : p.kind === 'caption' ? (
             <Caption text={p.text} />
           ) : (
-            <Item part={p} />
+            <Item part={p} onOpen={onOpen} />
           )}
         </Fragment>
       ))}
@@ -47,9 +53,16 @@ type ItemPart = Extract<DigestPart, { kind: 'item' }>;
 // U+2060 (WORD JOINER) запрещает перенос по обе стороны: знак держится за названием, «→» и «·» — за последним словом.
 const Join = () => <span aria-hidden="true">{'\u2060'}</span>;
 
-function Item({ part: p }: { part: ItemPart }) {
-  return (
-    <span className="cg-item">
+function Item({
+  part: p,
+  onOpen,
+}: {
+  part: ItemPart;
+  onOpen?: (ref: DigestRef) => void;
+}) {
+  const { ref } = p;
+  const label = (
+    <>
       {p.sign && (
         <>
           <ConceptSign sign={p.sign} />
@@ -57,6 +70,27 @@ function Item({ part: p }: { part: ItemPart }) {
         </>
       )}
       {p.text}
+    </>
+  );
+  return (
+    <span className="cg-item">
+      {ref && onOpen ? (
+        <span
+          role="button"
+          tabIndex={0}
+          className="cg-link"
+          onClick={() => onOpen(ref)}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            onOpen(ref);
+          }}
+        >
+          {label}
+        </span>
+      ) : (
+        label
+      )}
       {p.arrow && (
         <>
           <Join />
