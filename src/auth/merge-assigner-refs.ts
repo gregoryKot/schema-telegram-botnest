@@ -14,7 +14,7 @@ export async function remapAssignerRefs(
   targetId: bigint,
 ): Promise<void> {
   await tx.$executeRaw(Prisma.sql`
-    UPDATE "UserTask" SET "assignedBy" = CASE WHEN "userId" = ${targetId} THEN NULL ELSE ${targetId} END
+    UPDATE "UserTask" SET "assignedBy" = CASE WHEN "userId" = ${targetId} THEN NULL ELSE ${targetId}::bigint END
     WHERE "assignedBy" = ${sourceId}
   `);
   await tx.$executeRaw(Prisma.sql`

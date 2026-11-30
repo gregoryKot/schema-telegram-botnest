@@ -24,7 +24,7 @@ describe('remapAssignerRefs', () => {
     await remapAssignerRefs(tx as never, 111n, 222n);
     expect(calls).toEqual([
       {
-        sql: 'UPDATE "UserTask" SET "assignedBy" = CASE WHEN "userId" = ? THEN NULL ELSE ? END WHERE "assignedBy" = ?',
+        sql: 'UPDATE "UserTask" SET "assignedBy" = CASE WHEN "userId" = ? THEN NULL ELSE ?::bigint END WHERE "assignedBy" = ?',
         values: [222n, 222n, 111n],
       },
       {
