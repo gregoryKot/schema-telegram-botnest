@@ -3,12 +3,12 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { api, type UserId } from '../../api';
 import { useTherapyClientList } from '../../components/therapist/useTherapyClientList';
 import { GuideClientScope } from '../../components/therapist/guide/GuideClientScope';
+import { CONCEPT_FIELD } from '../../components/therapist/guide/useDetailConceptAdd';
 import { GuideClientsPickContext, type ClientConcept, type GuideEntryKind } from '../../components/therapist/guide/guideClientsPick';
 import { guideMarkClient, type GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
 
 const NONE: readonly string[] = [];
 type Row = { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[] };
-const FIELD = { mode: 'modeIds', schema: 'schemaIds', concern: 'concernIds' } as const;
 
 /** Клиенты терапевта и их записи концептуализации; грузится/ошибка/пусто — пустой список, раздел не страдает. */
 function useConceptClients(skip: boolean) {
@@ -29,7 +29,7 @@ function useConceptClients(skip: boolean) {
   const added = useCallback((clientId: UserId, kind: GuideEntryKind, id: string) => setIndex((rows) => {
     const key = String(clientId);
     const row = rows.find((r) => r.clientId === key) ?? { clientId: key, modeIds: [], schemaIds: [], concernIds: [] };
-    const next = { ...row, [FIELD[kind]]: [...new Set([...row[FIELD[kind]], id])] };
+    const next = { ...row, [CONCEPT_FIELD[kind]]: [...new Set([...row[CONCEPT_FIELD[kind]], id])] };
     return [...rows.filter((r) => r !== row), next];
   }), []);
   return { clients, roster: useMemo(() => list ?? [], [list]), added };
@@ -50,7 +50,7 @@ export function useReferenceClient(fixed?: GuideMarkClient) {
   }, []);
   const leave = useCallback(() => setPickedId(null), []);
   const add = useCallback(async (clientId: UserId, kind: GuideEntryKind, id: string, from: GuideConceptAddFrom) => {
-    await api.appendConceptualization(clientId, { [FIELD[kind]]: [id] });
+    await api.appendConceptualization(clientId, { [CONCEPT_FIELD[kind]]: [id] });
     api.trackEvent('guide_concept_add', { kind, from });
     added(clientId, kind, id);
   }, [added]);
