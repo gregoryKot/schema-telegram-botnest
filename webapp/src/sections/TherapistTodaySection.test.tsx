@@ -108,7 +108,7 @@ describe('TherapistTodaySection — реальные данные клиенто
     expect(screen.getByText('активность вчера')).toBeTruthy();
     // Счётчики — одна строка под заголовком, без знаков и плиток; «Активность» — строки между линиями, без листа.
     const counts = document.querySelector('.tt-counts') as HTMLElement;
-    expect(counts.textContent!.replace(/\u00a0/g, ' ')).toBe('0 сессий сегодня1 из 2 активны сегодня0 требуют вниманиявнимание');
+    expect(counts.textContent!.replace(/\u00a0/g, ' ')).toBe('1 из 2 активны сегодня');
     expect(counts.querySelector('svg')).toBeNull();
     const rows = screen.getByText('Активность клиентов').parentElement!.querySelector('.tt-rows')!;
     expect(rows.getAttribute('style')).toBeNull();
@@ -181,19 +181,30 @@ describe('TherapistTodaySection — сессии сегодня', () => {
     expect(sheet.querySelector('.tt-session svg')).toBeNull();
   });
 
-  it('одна залитая кнопка ведёт в карточку первой по времени сессии', async () => {
+  it('одна залитая кнопка ведёт в карточку ближайшей ещё не прошедшей сессии', async () => {
     const today = localDateStr(new Date());
     const onOpen = vi.fn();
     mockApi.getTherapyClients.mockResolvedValue([
       client({ telegramId: 1, name: 'Поздний', nextSession: `${today}T18:00` }),
       client({ telegramId: 2, name: 'Ранний', nextSession: `${today}T09:00` }),
     ]);
-    render(<TherapistTodaySection displayName={null} onOpenClient={onOpen} />);
+    const at = (h: number) => { const d = new Date(); d.setHours(h, 0, 0, 0); return d; };
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(at(8));
+      const first = render(<TherapistTodaySection displayName={null} onOpenClient={onOpen} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Открыть карточку: Ранний' }));
+      expect(onOpen).toHaveBeenCalledWith(2);
+      expect(document.querySelectorAll('.tt-open')).toHaveLength(1);
+      first.unmount();
 
-    const open = await screen.findByRole('button', { name: 'Открыть карточку: Ранний' });
-    fireEvent.click(open);
-    expect(onOpen).toHaveBeenCalledWith(2);
-    expect(document.querySelectorAll('.tt-open')).toHaveLength(1);
+      vi.setSystemTime(at(12));
+      render(<TherapistTodaySection displayName={null} onOpenClient={onOpen} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Открыть карточку: Поздний' }));
+      expect(onOpen).toHaveBeenLastCalledWith(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('nextSession в будущем НЕ показывает клиента в "Сессии сегодня", даже если meetingDays совпадает', async () => {
@@ -333,7 +344,7 @@ describe('TherapistTodaySection — офлайн-клиенты', () => {
     expect(screen.queryByRole('heading', { name: 'Требуют внимания' })).toBeNull();
     const counts = document.querySelector('.tt-counts')!.textContent!;
     expect(counts).toContain('1 из 1 активны');
-    expect(counts).toMatch(/0 требуют внимания/);
+    expect(counts).not.toMatch(/внимани/);
     expect(screen.queryByText('Ольга офлайн')).toBeNull();
   });
 
