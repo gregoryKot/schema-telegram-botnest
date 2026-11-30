@@ -6,11 +6,11 @@ import {
   failOnPageError,
   openSettings,
   openMore,
-  openCabinetDisclaimerFree,
   nullBody,
   ensureConnected,
   tomorrow,
 } from './helpers';
+import { openCabinetDisclaimerFree } from './disclaimer';
 import { activeTask, doneTask, openClientTasks } from '../support/clientTasks';
 
 // Продолжение link.spec: C уже подключена к T. Приватность, задания, встреча,
@@ -151,7 +151,10 @@ test.describe.serial('связь: жизненный цикл', () => {
     await t.locator('.tc-name', { hasText: /Мария/ }).first().click();
     await t.getByRole('button', { name: 'Изменить →' }).first().click();
     await t.getByLabel('День сессии').fill(tomorrow());
-    await t.getByRole('button', { name: 'Сохранить' }).first().click();
+    await t
+      .getByRole('button', { name: 'Сохранить', exact: true })
+      .first()
+      .click();
     const cApi = await apiAs(USERS.C);
     await expect
       .poll(

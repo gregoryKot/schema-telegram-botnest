@@ -16,6 +16,7 @@ import { createHash } from 'crypto';
 import { SessionType } from '@prisma/client';
 import { SESSION_DEFAULT_PRICE } from '../src/booking/booking.config';
 import { BookingNotifyService } from '../src/booking/booking-notify.service';
+import { resetBookingThrottle, slotDay } from './e2e-support/booking-slots';
 import {
   buildRealDbTestApp,
   RealDbTestApp,
@@ -26,9 +27,9 @@ const md5 = (s: string): string =>
 
 const ADMIN_KEY = process.env.ADMIN_BOOKING_KEY;
 const PRICE_KEY = 'price:SESSION_50';
-// Далеко в будущем и не пересекается с другими спеками (2091-03-04,
-// 2092-04-20/21, 2093-05-10, 2094-08-09).
-const DATE = '2095-02-13';
+// Через 28 суток — внутри горизонта записи (Б5: дальше 92 дней книга закрыта) и
+// на другом дне, чем у остальных спеков записи (booking-slots.ts).
+const DATE = slotDay(28);
 const DOW = new Date(`${DATE}T00:00:00Z`).getUTCDay();
 const SLOTS = [`${DATE}T09:00:00.000Z`, `${DATE}T11:00:00.000Z`];
 const CONTACT = 'e2e-booking-amount@example.com';
@@ -52,6 +53,7 @@ describe('e2e: сумма счёта брони — цена на момент �
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await wipe();
     // Цена на живой БД общая для спеков: запоминаем строку и вернём как была.
     originalPrice = (

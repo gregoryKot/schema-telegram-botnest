@@ -4,6 +4,7 @@ import {
   describeBroadcastResult,
   runBroadcast,
   type BroadcastDeps,
+  type BroadcastResult,
 } from './telegram.broadcast';
 
 /**
@@ -23,15 +24,25 @@ export class BroadcastRunner {
     chatIds: Map<string, bigint>,
     text: string,
     reply: (msg: string) => Promise<unknown>,
+    /** Память о прогоне: итог (null — оборвался) пишется до отчёта админу. */
+    onFinish?: (r: BroadcastResult | null) => Promise<unknown>,
   ): boolean {
     if (this.current) return false;
     this.current = reply(
       `Начинаю рассылку для ${userIds.length} пользователей…`,
     )
       .then(() => runBroadcast(deps, userIds, chatIds, text))
-      .then((r) => reply(describeBroadcastResult(r)))
-      .catch((err: unknown) => {
+      .then(async (r) => {
+        await onFinish?.(r).catch((e: unknown) =>
+          deps.logger.warn('broadcast: итог не записан', e),
+        );
+        return reply(describeBroadcastResult(r));
+      })
+      .catch(async (err: unknown) => {
         deps.logger.error('broadcast failed', err);
+        await onFinish?.(null).catch((e: unknown) =>
+          deps.logger.warn('broadcast: итог не записан', e),
+        );
         return reply('❌ Ошибка рассылки');
       })
       // и отчёт о сбое не ушёл (Telegram недоступен) — в лог, рассылка не висит

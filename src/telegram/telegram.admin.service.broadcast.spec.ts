@@ -6,10 +6,58 @@
 // telegram.admin.service.treq.spec.ts.
 import { Logger } from '@nestjs/common';
 import { TelegramAdminService } from './telegram.admin.service';
-import { makeFakeBot, runCommand } from './telegram.test-helpers.spec';
+import {
+  makeFakeBot,
+  runAction,
+  runCommand,
+} from './telegram.test-helpers.spec';
 import { AccountService } from '../bot/account.service';
 import { createFakeTable } from '../test-support/fake-prisma.spec-helper';
 import { PII, expectNoMarkers } from '../test-support/pii-markers';
+
+/** Мини-фейк BroadcastRun: updateMany с условием по status, как условный UPDATE. */
+function makeRunsPrisma() {
+  const rows = new Map<string, Record<string, any>>();
+  let n = 0;
+  const broadcastRun = {
+    create: jest.fn(async ({ data }: any) => {
+      const id = `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
+      rows.set(id, {
+        id,
+        status: 'pending',
+        sent: 0,
+        failed: 0,
+        skipped: 0,
+        limited: 0,
+        ...data,
+      });
+      return { id };
+    }),
+    updateMany: jest.fn(async ({ where, data }: any) => {
+      const r = rows.get(where.id);
+      if (!r || (where.status && r.status !== where.status))
+        return { count: 0 };
+      Object.assign(r, data);
+      return { count: 1 };
+    }),
+    update: jest.fn(async ({ where, data }: any) =>
+      Object.assign(rows.get(where.id)!, data),
+    ),
+    findUnique: jest.fn(async ({ where }: any) => rows.get(where.id) ?? null),
+    findUniqueOrThrow: jest.fn(async ({ where }: any) => rows.get(where.id)!),
+  };
+  return { prisma: { broadcastRun } as never, rows, broadcastRun };
+}
+
+/** Команда, затем «Отправить» на её предпросмотре; ctx нажатия (туда придёт итог). */
+async function sendBroadcast(fakeBot: any, text: string, from = 999) {
+  const cmd = await runCommand(fakeBot, 'broadcast', {
+    from: { id: from },
+    message: { text: `/broadcast ${text}` },
+  });
+  const kb = cmd.reply.mock.calls[0][1].reply_markup.inline_keyboard[0];
+  return runAction(fakeBot, kb[0].callback_data, { from: { id: from } });
+}
 
 const OLD_ADMIN_ID = process.env.ADMIN_ID;
 
@@ -20,6 +68,9 @@ function makeDeps(overrides: Record<string, any> = {}) {
   const accountService = {
     getBroadcastUserIds: jest.fn().mockResolvedValue([]),
     markUserBlocked: jest.fn().mockResolvedValue(undefined),
+    canonicalUserId: jest.fn((id: number | bigint) =>
+      Promise.resolve(BigInt(id)),
+    ),
     // Адрес в Telegram по умолчанию равен userId — так выглядит пользователь
     // бота без отдельного веб-входа. Спек, которому нужен другой расклад
     // (слитый аккаунт, веб-only), переопределяет это через overrides.
@@ -35,6 +86,7 @@ function makeDeps(overrides: Record<string, any> = {}) {
   const publisher = { ...overrides.publisher };
   const channelCheck = { ...overrides.channelCheck };
   const fakeBot = makeFakeBot();
+  const runs = makeRunsPrisma();
   const service = new TelegramAdminService(
     fakeBot.bot,
     adminStatsService,
@@ -44,8 +96,9 @@ function makeDeps(overrides: Record<string, any> = {}) {
     therapistRequestService,
     publisher,
     channelCheck,
+    runs.prisma,
   );
-  return { service, fakeBot, accountService, therapistRequestService };
+  return { service, fakeBot, accountService, therapistRequestService, runs };
 }
 
 beforeEach(() => {
@@ -149,10 +202,7 @@ describe('TelegramAdminService — /broadcast (только админ)', () => 
     callApi
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce({ response: { error_code: 403 } });
-    const ctx = await runCommand(fakeBot, 'broadcast', {
-      from: { id: 999 },
-      message: { text: '/broadcast всем привет' },
-    });
+    const ctx = await sendBroadcast(fakeBot, 'всем привет');
     await service.broadcast.current; // рассылка идёт фоном
     expect(callApi).toHaveBeenCalledWith(
       'sendMessage',
@@ -181,10 +231,7 @@ describe('TelegramAdminService — /broadcast (только админ)', () => 
     fakeBot.telegram.callApi.mockRejectedValueOnce({
       response: { error_code: 403 },
     });
-    const ctx = await runCommand(fakeBot, 'broadcast', {
-      from: { id: 999 },
-      message: { text: '/broadcast всем привет' },
-    });
+    const ctx = await sendBroadcast(fakeBot, 'всем привет');
     await service.broadcast.current; // рассылка идёт фоном
     expect(accountService.markUserBlocked).toHaveBeenCalledWith(2n);
     expect(warnSpy).toHaveBeenCalledWith('markUserBlocked failed', dbError);
@@ -209,10 +256,7 @@ describe('TelegramAdminService — /broadcast идёт фоном', () => {
     fakeBot.telegram.callApi.mockImplementationOnce(
       () => new Promise<void>((r) => (deliver = r)),
     );
-    const ctx = await runCommand(fakeBot, 'broadcast', {
-      from: { id: 999 },
-      message: { text: '/broadcast привет' },
-    });
+    const ctx = await sendBroadcast(fakeBot, 'привет');
     // отправка ещё висит, а обработчик уже вернулся
     expect(service.broadcast.current).not.toBeNull();
     expect(ctx.reply.mock.calls.flat().join()).not.toContain('Готово');
@@ -235,9 +279,8 @@ describe('TelegramAdminService — /broadcast идёт фоном', () => {
     fakeBot.telegram.callApi.mockImplementationOnce(
       () => new Promise<void>((r) => (deliver = r)),
     );
-    const cmd = { from: { id: 999 }, message: { text: '/broadcast привет' } };
-    await runCommand(fakeBot, 'broadcast', cmd);
-    const second = await runCommand(fakeBot, 'broadcast', cmd);
+    await sendBroadcast(fakeBot, 'привет');
+    const second = await sendBroadcast(fakeBot, 'привет');
     expect(second.reply).toHaveBeenCalledWith(
       expect.stringContaining('Предыдущая рассылка ещё идёт'),
     );
@@ -293,10 +336,7 @@ describe('TelegramAdminService — /broadcast на настоящем AccountSer
     const { accountService } = makeReal();
     const { service, fakeBot } = makeDeps({ accountService });
     service.onModuleInit();
-    const ctx = await runCommand(fakeBot, 'broadcast', {
-      from: { id: 999 },
-      message: { text: '/broadcast привет' },
-    });
+    const ctx = await sendBroadcast(fakeBot, 'привет');
     await service.broadcast.current; // рассылка идёт фоном
     const sentTo = fakeBot.telegram.callApi.mock.calls.map(
       (c) => (c[1] as { chat_id: number }).chat_id,
@@ -322,12 +362,78 @@ describe('TelegramAdminService — /broadcast на настоящем AccountSer
             )
           : Promise.resolve(undefined),
     );
-    await runCommand(fakeBot, 'broadcast', {
-      from: { id: 999 },
-      message: { text: '/broadcast привет' },
-    });
+    await sendBroadcast(fakeBot, 'привет');
     await service.broadcast.current; // рассылка идёт фоном
     expect(accountService.markUserBlocked).toHaveBeenCalledTimes(1);
     expect(accountService.markUserBlocked).toHaveBeenCalledWith(ABOVE_2_53);
   }, 10_000);
+});
+
+describe('TelegramAdminService — /broadcast с подтверждением', () => {
+  function setup() {
+    process.env.ADMIN_ID = '999';
+    const t = makeDeps({
+      accountService: {
+        getBroadcastUserIds: jest.fn().mockResolvedValue([1n, 2n]),
+      },
+    });
+    t.service.onModuleInit();
+    return t;
+  }
+  const cmd = (text = 'привет') => ({
+    from: { id: 999 },
+    message: { text: `/broadcast ${text}` },
+  });
+
+  it('команда без подтверждения ничего не шлёт: предпросмотр, число получателей, две кнопки', async () => {
+    const { fakeBot, runs } = setup();
+    const ctx = await runCommand(fakeBot, 'broadcast', cmd());
+    const [text, opts] = ctx.reply.mock.calls[0];
+    expect(text).toContain('привет');
+    expect(text).toContain('2');
+    expect(opts.reply_markup.inline_keyboard[0]).toHaveLength(2);
+    expect(fakeBot.telegram.callApi).not.toHaveBeenCalled();
+    expect([...runs.rows.values()][0].status).toBe('pending');
+  });
+
+  it('подтверждение шлёт один раз, итог записан; второе подтверждение не шлёт', async () => {
+    const { service, fakeBot, runs } = setup();
+    const c = await runCommand(fakeBot, 'broadcast', cmd());
+    const data =
+      c.reply.mock.calls[0][1].reply_markup.inline_keyboard[0][0].callback_data;
+    await runAction(fakeBot, data, { from: { id: 999 } });
+    await service.broadcast.current;
+    expect(fakeBot.telegram.callApi).toHaveBeenCalledTimes(2);
+    expect([...runs.rows.values()][0]).toMatchObject({
+      status: 'done',
+      sent: 2,
+    });
+    const again = await runAction(fakeBot, data, { from: { id: 999 } });
+    expect(fakeBot.telegram.callApi).toHaveBeenCalledTimes(2);
+    expect(again.reply.mock.calls[0][0]).toContain('уже отправлена');
+  }, 10_000);
+
+  it('отмена закрывает прогон: «Отправить» после неё не шлёт', async () => {
+    const { fakeBot, runs } = setup();
+    const c = await runCommand(fakeBot, 'broadcast', cmd());
+    const [send, cancel] =
+      c.reply.mock.calls[0][1].reply_markup.inline_keyboard[0];
+    await runAction(fakeBot, cancel.callback_data, { from: { id: 999 } });
+    await runAction(fakeBot, send.callback_data, { from: { id: 999 } });
+    expect(fakeBot.telegram.callApi).not.toHaveBeenCalled();
+    expect([...runs.rows.values()][0].status).toBe('cancelled');
+  });
+
+  it('не-админ на кнопке получает отказ, рассылка не уходит и прогон не тронут', async () => {
+    const { fakeBot, runs } = setup();
+    const c = await runCommand(fakeBot, 'broadcast', cmd());
+    const data =
+      c.reply.mock.calls[0][1].reply_markup.inline_keyboard[0][0].callback_data;
+    const ctx = await runAction(fakeBot, data, { from: { id: 1 } });
+    expect(ctx.answerCbQuery).toHaveBeenCalledWith('⛔ Нет доступа', {
+      show_alert: true,
+    });
+    expect(fakeBot.telegram.callApi).not.toHaveBeenCalled();
+    expect([...runs.rows.values()][0].status).toBe('pending');
+  });
 });
