@@ -259,7 +259,7 @@
 .pl-item.is-done .pl-text { color: var(--text-sub); }
 .pl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; font-size: 13px; }
 /* Зона нажатия 44 без роста строки: поля снимают прибавку по вертикали. */
-.ds-link.pl-source { min-height: 44px; margin-block: -10px; text-align: left; }
+.ds-link.pl-source { min-height: 44px; margin-block: -10px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .pl-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; flex: none; margin-left: auto; }
 .ds-btn.pl-quiet { white-space: nowrap; }
 .pl-more { font-weight: 700; letter-spacing: .08em; }
