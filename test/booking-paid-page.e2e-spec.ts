@@ -30,6 +30,7 @@ import { SESSION_DEFAULT_PRICE } from '../src/booking/booking.config';
 import { PAID_AT_TRACKED_SINCE } from '../src/booking/booking-paid-at';
 import { MoneyMetricsService } from '../src/bot/money-metrics.service';
 import { BookingNotifyService } from '../src/booking/booking-notify.service';
+import { slotDay } from './e2e-support/booking-slots';
 import {
   buildRealDbTestApp,
   RealDbTestApp,
@@ -41,9 +42,9 @@ const md5 = (s: string): string =>
 const ADMIN_KEY = process.env.ADMIN_BOOKING_KEY;
 const PRACTICE = 'kotlarewski.gr';
 const OUT_SUM = `${SESSION_DEFAULT_PRICE[SessionType.SESSION_50]}.00`;
-// Далеко в будущем и не пересекается с другими спеками (2091-03-04,
-// 2092-04-20/21, 2093-05-10).
-const DATE = '2094-08-09';
+// Через 30 суток — внутри горизонта записи (Б5: дальше 92 дней книга закрыта) и
+// на другом дне, чем у остальных спеков записи (booking-slots.ts).
+const DATE = slotDay(30);
 const DOW = new Date(`${DATE}T00:00:00Z`).getUTCDay();
 const SLOT = `${DATE}T09:00:00.000Z`;
 const DAY = {

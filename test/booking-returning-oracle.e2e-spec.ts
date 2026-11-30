@@ -18,13 +18,19 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { clientKey } from '../src/booking/client-key';
 import { RETURNING_NOT_FOUND_NOTE } from '../src/booking/booking-admin-note';
 import { TELEGRAF_BOT } from '../src/telegram/telegram.constants';
+import {
+  closeSlots,
+  openSlot,
+  resetBookingThrottle,
+  slotAt,
+} from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 
 const CLIENT = 'oracle-client@example.com'; // есть в ClientMeeting
 const CLIENT_SPELLING = ' Oracle-Client@Example.com '; // другое написание того же контакта
 const STRANGER = 'oracle-stranger@example.com'; // в ClientMeeting нет
-const SLOT_CLIENT = new Date('2095-02-07T10:00:00.000Z');
-const SLOT_STRANGER = new Date('2095-02-07T12:00:00.000Z');
+const SLOT_CLIENT = slotAt(25, 10);
+const SLOT_STRANGER = slotAt(25, 12);
 
 const body = (contact: string, startsAt: Date) => ({
   startsAt: startsAt.toISOString(),
@@ -48,13 +54,17 @@ describe('e2e: returning=true не отличает клиента от не-к�
     await prisma.clientMeeting.deleteMany({
       where: { clientKey: { in: [clientKey(CLIENT), clientKey(STRANGER)] } },
     });
+    await closeSlots(prisma, [SLOT_CLIENT, SLOT_STRANGER]);
     // Троттл записи (6/ч на IP) живёт в Postgres и переживает прогон.
     await prisma.throttleHit.deleteMany({});
   };
 
   beforeAll(async () => {
     ({ app, prisma } = await buildRealDbTestApp());
+    await resetBookingThrottle(prisma);
     await cleanup();
+    await openSlot(prisma, SLOT_CLIENT, 50);
+    await openSlot(prisma, SLOT_STRANGER, 50);
     await prisma.clientMeeting.create({
       data: {
         clientKey: clientKey(CLIENT),
