@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
-// Действия карточки клиента (#906, волна 1). «+ Задание» и «+ Заметка» — один
-// компонент ClientQuickActions с одними обработчиками: на ноутбуке он в шапке,
-// на телефоне — первой строкой «Обзора» (закреплённой панели над навигацией
-// больше нет — решение владельца 2026-11-02 по скриншоту). Редкие действия —
-// переименовать и удалить — в меню «⋯» шапки, иконок в шапке нет; подтверждение
-// удаления — прежний ConfirmDialog. Ширина экрана — window.innerWidth (useIsMobile).
+// Действия карточки клиента (#906, #1840 П3). «+ Задание» и «+ Заметка» — один компонент ClientQuickActions,
+// в шапке на любой ширине (на телефоне — строкой над вкладками); «Обзор» их не повторяет. Редкие действия —
+// переименовать и удалить — в меню «⋯», подтверждение удаления — прежний ConfirmDialog.
 import { useState } from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within, act } from '@testing-library/react';
@@ -48,26 +45,15 @@ describe('«+ Задание / + Заметка»', () => {
     expect(quick()).toEqual([null, null]);
   });
 
-  it('телефон: в шапке кнопок нет, они первой строкой «Обзора» с теми же обработчиками', () => {
+  it('телефон: те же кнопки в шапке (строка над вкладками), «Обзор» их не повторяет; «+ Задание» залитая, «+ Заметка» вторичная', () => {
     window.innerWidth = PHONE;
-    const setShowAssign = vi.fn();
-    const setClientTab = vi.fn();
-    const detail = detailOf({ setShowAssign, setClientTab });
+    const detail = detailOf();
     renderHeader(detail);
-    expect(quick()).toEqual([null, null]);
+    const [assign, note] = quick();
+    expect([assign!.className, note!.className]).toEqual(['ds-btn ds-btn--sm', 'ds-btn ds-btn--sm ds-btn--secondary']);
     cleanup();
-    const { container } = render(<ClientOverviewTab selectedClient={client} detail={detail} />);
-    const row = container.querySelector('.tk-col')!.firstElementChild!;
-    expect(row.className).toBe('tk-quick');
-    const [assign, note] = within(row as HTMLElement).getAllByRole('button');
-    expect([assign.textContent, note.textContent]).toEqual(['+ Задание', '+ Заметка']);
-    // «+ Задание» — одна залитая на 390 и 1280 (ревью r1), «+ Заметка» — вторичная.
-    expect(assign.className).toBe('ds-btn ds-btn--sm');
-    expect(note.className).toContain('ds-btn--secondary');
-    fireEvent.click(assign);
-    expect(setShowAssign).toHaveBeenCalledWith(true);
-    fireEvent.click(note);
-    expect(setClientTab).toHaveBeenCalledWith('sessions');
+    render(<ClientOverviewTab selectedClient={client} detail={detail} />);
+    expect(quick()).toEqual([null, null]);
   });
 
   it('сайдбар «Обзора» не повторяет действия шапки', () => {
@@ -211,15 +197,11 @@ describe('подтверждение удаления и «Назад» брау
 });
 
 describe('шапка: имя и встреча', () => {
-  it('имя — заголовок ds-h2, аватар — общий Avatar: инициалы в кольце, без тона клиента, корень без модификаторов панели', () => {
+  it('имя — заголовок ds-h2, без аватара; встреча — eyebrow над именем; корень без модификаторов панели', () => {
     const { container } = renderHeader(detailOf());
     const name = screen.getByRole('heading', { name: 'Анна' });
     expect(name.className).toContain('ds-h2');
-    const avatar = container.querySelector('.ds-avatar')!;
-    expect(avatar.className).toContain('tk-avatar');
-    expect(avatar.className).not.toContain('tone-tint');
-    expect(avatar.getAttribute('style')).toBeNull();
-    expect(avatar.textContent).toBe('А');
+    expect(container.querySelector('.ds-avatar')).toBeNull();
     expect(container.querySelector('.tk-head')!.className).toBe('tk-head');
     expect(container.querySelector('.tk-actions-main')).toBeNull();
   });

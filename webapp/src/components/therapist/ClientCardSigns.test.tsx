@@ -3,7 +3,7 @@
 // ничего из картинок стиля»). Пустая вкладка показывает знак своей сущности рядом с
 // текстом, а не одинаковую чашку: YSQ — слои, записи клиента — камешки; пустой «Обзор» —
 // сцена SceneConceptStart (b30; docs/design/PAPER_MOTIFS_2026-11.md, «Мотив → смысл»). Шапка карточки — без
-// картинки (PAPER, принцип 1): имя, мета и «Встреча» на месте, знака нет.
+// картинки (PAPER, принцип 1): имя, мета и eyebrow «Встреча» на месте, знака нет.
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -66,8 +66,7 @@ describe('шапка карточки клиента', () => {
     const { container } = render(<MemoryRouter><ClientHeader selectedClient={client} detail={detail} switchView={vi.fn()} /></MemoryRouter>);
     expect(screen.getByRole('heading', { level: 1, name: 'Анна' })).toBeTruthy();
     expect(screen.getByText('офлайн')).toBeTruthy();
-    expect(screen.getByText('Встреча')).toBeTruthy();
-    expect(container.querySelector('.tc-meeting-val')!.textContent).toMatch(/11 ноя/);
+    expect(container.querySelector('.ds-eyebrow')!.textContent).toMatch(/^Встреча · .*11 ноя/);
     expect(screen.getByRole('tab', { name: 'Графические карты' }).getAttribute('aria-selected')).toBe('true');
     expect(container.querySelector('.tk-head svg.pp-art')).toBeNull();
   });

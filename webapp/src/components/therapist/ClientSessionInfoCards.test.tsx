@@ -6,6 +6,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { NextSessionCard, StartDateCard } from './ClientSessionInfoCards';
 import { ClientHeaderBadges } from './ClientHeaderBadges';
+import { clientNextSession } from './clientHeaderMeta';
 import type { TherapyClientSummary } from '../../api';
 import { makeClientDetail } from './clientDetail.test-helpers';
 
@@ -44,10 +45,9 @@ describe('ближайшая сессия в карточке клиента', (
     expect(screen.queryByText('Встреча')).toBeNull();
   });
 
-  it('строка «Встреча» в шапке показывает ту же ближайшую дату', () => {
-    render(<ClientHeaderBadges client={client({ nextSession: '2026-10-17T07:00', meetingDays: [6] })} />);
-    expect(screen.getByText('Встреча')).toBeTruthy();
-    expect(screen.getByText('Сб, 31 окт · 07:00')).toBeTruthy();
+  it('eyebrow шапки показывает ту же ближайшую дату, что строка «Следующая сессия»', () => {
+    const c = client({ nextSession: '2026-10-17T07:00', meetingDays: [6] });
+    expect(clientNextSession(c)).toBe('Сб, 31 окт · 07:00');
   });
 
   it('«Начало терапии»: без даты — «Не указана» и «Указать →», с датой — «Изменить →»', () => {
