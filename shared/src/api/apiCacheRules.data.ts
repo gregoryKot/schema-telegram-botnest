@@ -9,13 +9,11 @@
 // `{ prefix }` используется только там, где айдишник мутации (id записи) не
 // содержит родительский ключ (needId/clientId) кешированного GET — тогда
 // сбрасываются все варианты ресурса. Это тоже явное решение, а не догадка.
-//
-// Данные вынесены из apiCacheRules.ts (движок применения) — правило №10
-// CLAUDE.md: гейт размера файла упёрся бы в потолок 300 строк на одном списке
-// правил, движок держит только логику (по образцу gendered-forms-patterns.mjs).
-// Ручки /api/therapy/* — в apiCacheRules.therapy.ts, кирпичи — в .kit.ts.
+// Данные вынесены из apiCacheRules.ts (движок) — правило №10.
+// Ручки /api/therapy/* — в .therapy.ts, кирпичи — в .kit.ts, «Мой путь» — .journey.ts.
 import { simple, str, type Rule } from './apiCacheRules.kit';
 import { THERAPY_RULES } from './apiCacheRules.therapy';
+import { withJourney } from './apiCacheRules.journey';
 
 // Дневник: список, запись по id («Мой путь») и страницы «Записей» (R6).
 function diaryRules(kind: 'schema' | 'mode' | 'gratitude'): Rule[] {
@@ -31,7 +29,7 @@ function diaryRules(kind: 'schema' | 'mode' | 'gratitude'): Rule[] {
 const SLOTS = { prefix: '/api/booking/slots' };
 const CLIENT_BOOKING = '/api/client-booking';
 
-export const RULES: Rule[] = [
+const BASE_RULES: Rule[] = [
   { method: 'DELETE', pattern: /^\/api\/user$/, clearAll: true },
 
   simple('POST', /^\/api\/disclaimer$/, '/api/disclaimer'),
@@ -151,3 +149,5 @@ export const RULES: Rule[] = [
   },
   ...THERAPY_RULES,
 ];
+
+export const RULES: Rule[] = withJourney(BASE_RULES);

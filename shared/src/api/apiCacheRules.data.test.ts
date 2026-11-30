@@ -3,6 +3,7 @@
 // (строка-ключ или { prefix }), ни одно не падает и не остаётся мёртвым кодом.
 import { describe, it, expect } from 'vitest';
 import { RULES } from './apiCacheRules.data';
+import { JOURNEY_SOURCE_MUTATIONS } from './apiCacheRules.journey';
 import type { InvalidationTarget } from './apiCache';
 
 function isValidTarget(t: InvalidationTarget): boolean {
@@ -33,12 +34,14 @@ describe('RULES: каждое правило даёт валидные цели'
 
   it('правила с body-зависимой целью — пустой массив без нужного поля', () => {
     const noteRule = RULES.find((r) => r.pattern.source.endsWith('note$'))!;
-    expect(noteRule.targets?.(FAKE_MATCH, undefined)).toEqual([]);
+    expect(noteRule.targets?.(FAKE_MATCH, undefined)).toEqual(['/api/journey']);
 
     const practicesRule = RULES.find(
       (r) => r.method === 'POST' && r.pattern.source.endsWith('practices$'),
     )!;
-    expect(practicesRule.targets?.(FAKE_MATCH, undefined)).toEqual([]);
+    expect(practicesRule.targets?.(FAKE_MATCH, undefined)).toEqual([
+      '/api/journey',
+    ]);
 
     const tasksRule = RULES.find(
       (r) => r.method === 'POST' && r.pattern.source.endsWith('tasks$'),
@@ -245,4 +248,21 @@ describe('RULES: запись на слот, отмена брони и подп
     expect(covers(targets, '/api/subscription/by-token/tok2')).toBe(false);
     expect(covers(targets, '/api/booking/slots')).toBe(false);
   });
+});
+
+describe('«Мой путь»: мутация источника сбрасывает /api/journey (№4)', () => {
+  it.each(JOURNEY_SOURCE_MUTATIONS.map(([m, u]) => [m, u] as const))(
+    '%s %s',
+    (method, url) => {
+      const rule = RULES.find(
+        (r) => r.method === method && r.pattern.test(url),
+      );
+      expect(rule, 'нет правила').toBeDefined();
+      const targets = rule!.targets?.(url.match(rule!.pattern)!, {
+        date: '2026-01-05',
+        needId: 'safety',
+      });
+      expect(targets).toContain('/api/journey');
+    },
+  );
 });
