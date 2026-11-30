@@ -121,7 +121,7 @@ describe('«Открыть на холсте»: где есть кнопка', (
 
   it('в виде «Поля» кнопки нет', async () => {
     await openTab();
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     openMore();
     expect(screen.queryByRole('menuitem', { name: /холсте/ })).toBeNull();
   });
