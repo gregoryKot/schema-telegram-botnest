@@ -7,6 +7,7 @@ import { ActivityBlock, AttentionBlock } from './TherapistTodayLists';
 import { SessionsBlock } from './TherapistSessionRow';
 import { TherapistTodayCounters } from './TherapistTodayCounters';
 import { needsAttention, sessionsTodaySorted, todayCounts, trackedClients } from './therapistTodayModel';
+import { focusSession } from './therapistTodayView';
 import { TherapistTodayHead } from './TherapistTodayHead';
 import { TodaySkeletonBody } from '../components/therapist/TodaySkeletonBody';
 import { PaperAlert } from '../components/paper/PaperAlert';
@@ -64,7 +65,6 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
   const sessions = sessionsTodaySorted(clients);
   const attention = clients.filter(needsAttention);
   const empty = clients.length === 0;
-
   return (
     <div className="ds-page tt-page animate-fade">
       <TherapistTodayHead displayName={displayName}>
@@ -79,7 +79,7 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
       )}
 
       <div className={attention.length > 0 ? 'tt-grid tt-grid--attn' : 'tt-grid'}>
-        <SessionsBlock sessions={sessions} onOpen={onOpenClient} plain={empty}
+        <SessionsBlock sessions={sessions} focus={focusSession(sessions, new Date())} onOpen={onOpenClient} plain={empty}
           tasksLineOf={(c) => { const d = digestOf(c); return d ? sessionTasksLine(d) : null; }} />
         {attention.length > 0 && <AttentionBlock clients={attention} onOpen={onOpenClient} />}
         <ActivityBlock clients={trackedClients(clients)} empty={empty} onOpen={onOpenClient} />

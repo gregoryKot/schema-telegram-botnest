@@ -148,5 +148,8 @@
   },
   "src/subscription/subscription.owner-gone.ts": {
     "reason": "Новая защита chargeDue (владелец подписки жив), вынесена из subscription.charges.ts ради размера (правило №10); покрыта subscription.owner-gone.spec.ts, в `mutate` не включена — долг волны."
+  },
+  "src/auth/merge-therapist-fold.ts": {
+    "reason": "Выделен рядом с merge.service.ts (правило №10): сохранение проигравших записей терапевта при слиянии (заявка, концептуализация, путь). В `mutate` не включён, прогона Stryker по нему не было — поведение держат merge-therapist-fold.spec.ts и живой test/merge-therapist-fold.e2e-spec.ts; долг волны, а не решение."
   }
 }

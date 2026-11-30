@@ -10,7 +10,6 @@ import { withPaper } from './conceptPaper.test-helpers';
 import { ConceptSkinContext, type ConceptSkin } from './conceptSkin';
 
 const SKIN: ConceptSkin = {
-  tabs: { group: 'sk-tabs', btn: 'sk-tab', sep: 'sk-sep' },
   label: 'sk-label',
   link: 'sk-link',
   card: 'sk-card',
