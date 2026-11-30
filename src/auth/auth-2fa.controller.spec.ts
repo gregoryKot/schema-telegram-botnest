@@ -4,12 +4,14 @@
 // makeReq/makeRes с `as unknown as Request/Response`). Каждый мутирующий
 // хендлер проверяет CSRF-инвариант (requireCsrf вызывается ДО сервиса —
 // правило "Обработка ошибок" в CLAUDE.md), плюс happy-path и главную ошибку.
-import { UnauthorizedException } from '@nestjs/common';
+import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { Auth2faController } from './auth-2fa.controller';
 import { AuthService, TokenPair } from './auth.service';
 import { SecurityLogService } from './security-log.service';
 import { TotpService } from './totp.service';
+import type { CallerIdentityService } from './caller-identity';
+import type { SecurityNoticeService } from './security-notice.service';
 import { REFRESH_COOKIE } from './auth-http.util';
 import { TwoFaChallengeDto, TwoFaCodeDto } from './dto/twofa.dto';
 import { PERSISTENT_THROTTLE_KEY } from '../api/persistent-throttle.decorator';
@@ -83,6 +85,7 @@ function makeReq(
     webUser?: { userId: bigint };
     cookies?: Record<string, string>;
     ip?: string;
+    noSession?: boolean;
   } = {},
 ): Request {
   const headers: Record<string, string> = {};
@@ -91,7 +94,12 @@ function makeReq(
     headers,
     webUser: opts.webUser,
     ip: opts.ip ?? '198.51.100.1',
-    cookies: opts.cookies ?? {},
+    // Живая сессия этого браузера: `sess-<userId>` читает мок CallerIdentity.
+    cookies:
+      opts.cookies ??
+      (opts.webUser && !opts.noSession
+        ? { [REFRESH_COOKIE]: `sess-${opts.webUser.userId}` }
+        : {}),
   } as unknown as Request;
 }
 
@@ -112,12 +120,20 @@ function makeController() {
   const auth = makeAuth();
   const securityLog = makeSecurityLog();
   const totp = makeTotp();
+  const identity = {
+    sessionUserIdForRefresh: jest.fn((raw: string) =>
+      Promise.resolve(raw.startsWith('sess-') ? BigInt(raw.slice(5)) : null),
+    ),
+  };
+  const notice = { notify: jest.fn() };
   const controller = new Auth2faController(
     auth as unknown as AuthService,
     securityLog as unknown as SecurityLogService,
     totp as unknown as TotpService,
+    identity as unknown as CallerIdentityService,
+    notice as unknown as SecurityNoticeService,
   );
-  return { controller, auth, securityLog, totp };
+  return { controller, auth, securityLog, totp, identity, notice };
 }
 
 const CODE_DTO: TwoFaCodeDto = { code: '123456' };
@@ -166,13 +182,37 @@ describe('Auth2faController.totpEnable', () => {
     expect(totp.confirmSetup).not.toHaveBeenCalled();
   });
 
+  // Аудит 11-29, Б2: украденный access-токен без refresh-куки браузера не
+  // включает 2FA своим секретом.
+  it('токен без живой сессии браузера → 403, 2FA не включена, уведомления нет', async () => {
+    const { controller, totp, notice } = makeController();
+    await expect(
+      controller.totpEnable(
+        makeReq({ webUser: { userId: 3n }, noSession: true }),
+        CODE_DTO,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      controller.totpEnable(
+        makeReq({
+          webUser: { userId: 3n },
+          cookies: { [REFRESH_COOKIE]: 'sess-4' }, // кука чужого аккаунта
+        }),
+        CODE_DTO,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+    expect(totp.confirmSetup).not.toHaveBeenCalled();
+    expect(notice.notify).not.toHaveBeenCalled();
+  });
+
   it('валидный запрос → confirmSetup + аудит role_changed(2fa_enabled)', async () => {
-    const { controller, totp, securityLog } = makeController();
+    const { controller, totp, securityLog, notice } = makeController();
     const res = await controller.totpEnable(
       makeReq({ webUser: { userId: 3n } }),
       CODE_DTO,
     );
-    expect(totp.confirmSetup).toHaveBeenCalledWith(3n, '123456', undefined);
+    expect(totp.confirmSetup).toHaveBeenCalledWith(3n, '123456', 'sess-3');
+    expect(notice.notify).toHaveBeenCalledWith(3n, { kind: 'totp_enabled' });
     expect(securityLog.log).toHaveBeenCalledWith('role_changed', {
       userId: 3n,
       event: '2fa_enabled',
@@ -187,11 +227,11 @@ describe('Auth2faController.totpEnable', () => {
     await controller.totpEnable(
       makeReq({
         webUser: { userId: 3n },
-        cookies: { [REFRESH_COOKIE]: 'raw-r' },
+        cookies: { [REFRESH_COOKIE]: 'sess-3' },
       }),
       CODE_DTO,
     );
-    expect(totp.confirmSetup).toHaveBeenCalledWith(3n, '123456', 'raw-r');
+    expect(totp.confirmSetup).toHaveBeenCalledWith(3n, '123456', 'sess-3');
   });
 });
 
