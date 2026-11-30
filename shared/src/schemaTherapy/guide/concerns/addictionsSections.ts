@@ -23,6 +23,7 @@ export const ADDICTIONS_SECTIONS: Pick<
   techniques: [
     'chairwork',
     'substance_relationship_chairwork',
+    'decision_force_field',
     'pros_cons',
     'assertiveness_rehearsal',
     'future_imagery',

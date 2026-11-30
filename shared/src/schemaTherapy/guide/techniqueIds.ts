@@ -114,6 +114,9 @@ export type KahyaTechniqueId = 'inner_home_resourcing';
 export type KelloggTechniqueId =
   | 'grief_chairwork'
   | 'assertiveness_rehearsal'
+  | 'protagonist_doubling'
+  | 'supportive_committee_chairs'
+  | 'decision_force_field'
   | 'substance_relationship_chairwork';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';

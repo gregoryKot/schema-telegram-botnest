@@ -1,8 +1,8 @@
 import type { TechniqueGuide, TechniqueGuideBuilder } from '../types';
-import { buildChairworkTechniquesKellogg as base } from './chairworkKellogg';
+import { buildChairworkTechniquesKelloggTrauma as base } from './chairworkKelloggTrauma';
 import { buildSubstanceRelationshipChairworkTechniques as substance } from './substanceRelationshipChairwork';
 
-/** Дополнения Келлогга (гл. 8, зависимость) к chairwork: следующее звено цепочки после chairworkKellogg.ts. */
+/** Дополнения Келлогга (гл. 8, зависимость) к chairwork: следующее звено цепочки после chairworkKelloggTrauma.ts. */
 
 /** К `steps`: в конец списка. */
 export const chairworkStepsKelloggAddiction: string[] = [
