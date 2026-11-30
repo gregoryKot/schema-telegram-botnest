@@ -5,12 +5,11 @@ import { SessionDateTimeFields } from '../../../../shared/src/therapy/SessionDat
 import { sessionInputHint, sessionToSave, startDateHint } from '../../../../shared/src/therapy/sessionInput';
 import { DAY_NAMES, nextSessionLabel } from './clientSheetHelpers';
 import type { ClientDetail } from './clientSheetTypes';
-import { SignHead } from './SignArt';
 import { EditFormActions } from './EditFormActions';
 
 interface Props { selectedClient: TherapyClientSummary; detail: ClientDetail }
 
-/** Строки листа «Встречи» (ClientOverviewSidebar, b30): Talk — один раз, у «Следующей сессии»; незаполненное —
+/** Строки листа «Встречи» (ClientOverviewSidebar, b30): незаполненное —
  *  тихо (tk-meet-none, --text-sub), без красного — «Не установлена» читалась тревогой. Правка — на месте строки. */
 export function NextSessionCard({ selectedClient, detail }: Props) {
   const { editingNextSession, setEditingNextSession, localNextSession, setLocalNextSession, saveSessionInfo, sessionInfoSaving, sessionInfoError } = detail;
@@ -19,7 +18,7 @@ export function NextSessionCard({ selectedClient, detail }: Props) {
   const hint = sessionInputHint(localNextSession);
   return (
     <div className="tk-meet-row">
-      <SignHead kind="talk" className="ds-label">Следующая сессия</SignHead>
+      <h2 className="ds-label">Следующая сессия</h2>
       {editingNextSession ? (
         <div className="tk-edit-form">
           <SessionDateTimeFields className="ds-input" value={localNextSession} onChange={setLocalNextSession} renderDate={(d) => <DateField {...d} />} />

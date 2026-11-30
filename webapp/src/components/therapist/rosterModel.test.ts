@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { TherapyClientSummary } from '../../api';
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
-import { filterRoster, sortRoster, meetingLabel, clientStatus, rosterActivity, rosterMeeting, rosterSchemas } from './rosterModel';
+import {
+  filterRoster, sortRoster, meetingLabel, clientStatus, rosterActivity, rosterActivityLine, rosterMeeting, rosterSchemas,
+  rosterSilence, rosterTone,
+} from './rosterModel';
 
 const TODAY = '2026-10-03';
 
@@ -38,12 +41,15 @@ describe('filterRoster', () => {
     expect(filterRoster(all, '', 'all')).toHaveLength(3);
   });
 
-  it('active: только активные сегодня', () => {
-    expect(filterRoster(all, '', 'active')).toEqual([activeOnline]);
-  });
-
-  it('wait: офлайн-клиент с непустым name не попадает в «Ждут»', () => {
-    expect(filterRoster(all, '', 'wait')).toEqual([online]);
+  // Признаки — те же, что на «Сегодня» терапевта: встреча по местному дню, молчание 3+ дня без офлайн-клиентов.
+  it('today: только у кого встреча сегодня; attention: молчат без офлайн-карточки', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 9, 3, 12, 0));
+    const meeting = client({ telegramId: 4, name: 'Галя', nextSession: `${TODAY}T15:00`, lastActiveDate: TODAY, daysSinceActive: 0 });
+    const list = [...all, meeting];
+    expect(filterRoster(list, '', 'today')).toEqual([meeting]);
+    expect(filterRoster(list, '', 'attention')).toEqual([online]);
+    vi.useRealTimers();
   });
 
   it('virtual: определяется по отрицательному telegramId, а не по name', () => {
@@ -73,16 +79,16 @@ describe('filterRoster', () => {
   });
 
   it('поиск и статус работают вместе', () => {
-    expect(filterRoster(all, 'бор', 'wait')).toEqual([]);
+    expect(filterRoster(all, 'бор', 'attention')).toEqual([]);
     expect(filterRoster(all, 'бор', 'virtual')).toEqual([off]);
   });
 
   // QA 2026-10-26: lastActiveDate — день КЛИЕНТА; совпадение с днём терапевта
   // ничего не значит (в 00:10 по Москве у клиента из Москвы уже другое число).
-  it('active: совпадение lastActiveDate с днём терапевта — не «сегодня» без daysSinceActive === 0', () => {
-    const yesterdayForClient = client({ telegramId: 4, lastActiveDate: TODAY, daysSinceActive: 1 });
-    expect(filterRoster([yesterdayForClient], '', 'active')).toEqual([]);
-    expect(filterRoster([yesterdayForClient], '', 'wait')).toEqual([yesterdayForClient]);
+  it('attention: давность — по календарю клиента (daysSinceActive), а не по совпадению дат', () => {
+    const quietForClient = client({ telegramId: 4, lastActiveDate: TODAY, daysSinceActive: 3 });
+    expect(filterRoster([quietForClient], '', 'attention')).toEqual([quietForClient]);
+    expect(filterRoster([{ ...quietForClient, daysSinceActive: 1 }], '', 'attention')).toEqual([]);
   });
 
   it('не мутирует исходный массив', () => {
@@ -171,9 +177,32 @@ describe('rosterActivity', () => {
 });
 
 describe('rosterMeeting', () => {
-  it('есть встреча — её подпись, нет — «—»', () => {
-    expect(rosterMeeting(client({ meetingDays: [4] }), TODAY)).toBe('по Чт');
-    expect(rosterMeeting(client({}), TODAY)).toBe('—');
+  afterEach(() => vi.useRealTimers());
+  it('сегодня — «Встреча сегодня · 15:00» акцентом; позже — подпись; нет — «Встреча не назначена»', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 9, 3, 9, 0));
+    expect(rosterMeeting(client({ nextSession: `${TODAY}T15:00` }), TODAY)).toEqual({ text: 'Встреча сегодня\u00a0· 15:00', today: true });
+    expect(rosterMeeting(client({ meetingDays: [4] }), TODAY)).toEqual({ text: 'по Чт', today: false });
+    expect(rosterMeeting(client({}), TODAY)).toEqual({ text: 'Встреча не назначена', today: false });
+  });
+});
+
+describe('rosterTone, rosterActivityLine, rosterSilence', () => {
+  it('оттенок по состоянию: офлайн → offline, молчит 3+ дня → attention, отмечается → active', () => {
+    expect(rosterTone(offline())).toBe('offline');
+    expect(rosterTone(client({ lastActiveDate: '2026-09-24', daysSinceActive: 9 }))).toBe('attention');
+    expect(rosterTone(client({}))).toBe('attention'); // записей не было вовсе
+    expect(rosterTone(client({ lastActiveDate: '2026-10-02', daysSinceActive: 1 }))).toBe('active');
+    expect(rosterTone(client({ todayIndex: 6, daysSinceActive: 0 }))).toBe('active');
+  });
+  it('серия от двух дней дописывается к активности', () => {
+    expect(rosterActivityLine(client({ todayIndex: 6, streak: 12 }))).toBe('активность сегодня\u00a0· 12\u00a0дней подряд');
+    expect(rosterActivityLine(client({ todayIndex: 6, streak: 1 }))).toBe('активность сегодня');
+  });
+  it('молчание — с какой даты и сколько дней; без записей — «отметок пока нет»', () => {
+    expect(rosterSilence(client({ lastActiveDate: '2026-11-20', daysSinceActive: 9 }))).toBe('не заходит с 20 ноября\u00a0· 9\u00a0дней');
+    expect(rosterSilence(client({ lastActiveDate: '2026-11-20', daysSinceActive: 3 }))).toBe('не заходит с 20 ноября\u00a0· 3\u00a0дня');
+    expect(rosterSilence(client({}))).toBe('отметок пока нет');
   });
 });
 
