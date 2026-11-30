@@ -7,41 +7,30 @@ import { inSerializableTx } from '../prisma/serializable-retry';
 import type { TherapyRelationsService } from './therapy-relations.service';
 import {
   conceptView,
-  decryptConceptFields,
   encryptConceptFields,
   writeConceptWithHistory,
 } from './concept-store';
 import { conceptStale } from './concept-save';
 import { CONCEPT_SCHEMA_IDS_MAX } from '../utils/text-limits';
-import { CONCEPT_MODE_IDS_MAX } from './dto/conceptualization.dto';
 import {
-  linksOf,
+  CONCEPT_CONCERN_IDS_MAX,
+  CONCEPT_MODE_IDS_MAX,
+} from './dto/conceptualization.dto';
+import {
   mergeModeLinks,
   mergeSchemaLinks,
-  strings,
   union,
-  type ModeLink,
-  type ModeLinkAdd,
-  type SchemaLink,
-  type SchemaLinkAdd,
 } from './concept-append-links';
+import {
+  currentState,
+  type ConceptAppendInput,
+  type ConceptAppendState,
+} from './concept-append-state';
 
-export interface ConceptAppendInput {
-  modeIds?: string[];
-  schemaIds?: string[];
-  modeLinks?: ModeLinkAdd[];
-  schemaLinks?: SchemaLinkAdd[];
-}
-
-export interface ConceptAppendState {
-  modeIds: string[];
-  schemaIds: string[];
-  modeLinks: ModeLink[];
-  schemaLinks: SchemaLink[];
-}
+export type { ConceptAppendInput, ConceptAppendState };
 
 /**
- * Чистое объединение: режимы и схемы связей — и в общие списки (потолки ConceptualizationDto).
+ * Чистое объединение: запросы — как есть; режимы и схемы связей — и в общие списки (потолки ConceptualizationDto).
  * Возвращает только изменившиеся поля — пустой объект значит «писать нечего».
  */
 export function mergeConceptAppend(
@@ -60,24 +49,21 @@ export function mergeConceptAppend(
     ...(add.schemaLinks ?? []).map((l) => l.schemaId),
   ];
   const schemaIds = union(cur.schemaIds, addSchemas, CONCEPT_SCHEMA_IDS_MAX);
+  const concernIds = union(
+    cur.concernIds,
+    add.concernIds ?? [],
+    CONCEPT_CONCERN_IDS_MAX,
+  );
   const modeLinks = mergeModeLinks(cur.modeLinks, links);
   const schemaLinks = mergeSchemaLinks(cur.schemaLinks, add.schemaLinks);
   const patch: Partial<ConceptAppendState> = {};
   if (modeIds.length !== cur.modeIds.length) patch.modeIds = modeIds;
   if (schemaIds.length !== cur.schemaIds.length) patch.schemaIds = schemaIds;
+  if (concernIds.length !== cur.concernIds.length)
+    patch.concernIds = concernIds;
   if (modeLinks !== cur.modeLinks) patch.modeLinks = modeLinks;
   if (schemaLinks !== cur.schemaLinks) patch.schemaLinks = schemaLinks;
   return patch;
-}
-
-function currentState(row: Record<string, unknown> | null): ConceptAppendState {
-  const dec = row ? decryptConceptFields(row) : {};
-  return {
-    modeIds: strings(dec.modeIds),
-    schemaIds: strings(dec.schemaIds),
-    modeLinks: linksOf(dec.modeLinks, 'modeId'),
-    schemaLinks: linksOf(dec.schemaLinks, 'schemaId'),
-  };
 }
 
 /**
