@@ -7,6 +7,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
+import { AccountService } from '../src/bot/account.service';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 
 const [T, S, C1, C2, C3] = [1n, 2n, 3n, 4n, 5n].map(
@@ -180,9 +181,9 @@ describe('e2e: бывшие клиенты терапевта — только �
   });
 
   itOnRealDb(
-    'клиент удалил аккаунт — исчезает из списка вместе с записями (каскад)',
+    'клиент удалил аккаунт — исчезает из списка вместе с записями',
     async () => {
-      await prisma.user.delete({ where: { id: C1 } });
+      await app.get(AccountService).deleteAllUserData(C1);
       expect(await listed(T)).toEqual([]);
       expect(
         await prisma.therapistNote.count({ where: { clientId: C1 } }),
