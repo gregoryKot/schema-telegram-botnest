@@ -8,6 +8,7 @@
 // Чистая функция без Nest-зависимостей — так её проще тестировать и
 // переиспользовать (MaxProvider, TelegramAuthGuard).
 import { createHmac, timingSafeEqual } from 'crypto';
+import { assertAuthDateFresh } from './max-auth-date';
 
 export interface MaxInitData {
   id: string;
@@ -131,13 +132,11 @@ export function verifyMaxInitData(
   // Сообщение обязано начинаться с 'init data expired' — от этого зависит
   // classifyInitDataFailure (src/api/initdata-alert.ts): просрочка не
   // должна будить админа алертом suspicious_initdata.
-  const authDate = parseInt(
-    entries.find(([k]) => k === 'auth_date')?.[1] ?? '0',
-    10,
+  assertAuthDateFresh(
+    entries.find(([k]) => k === 'auth_date')?.[1],
+    now / 1000,
+    expiresIn,
   );
-  if (now / 1000 - authDate > expiresIn) {
-    throw new Error('init data expired');
-  }
 
   const userRaw = entries.find(([k]) => k === 'user')?.[1];
   if (!userRaw) throw new Error('Missing user in initData');
