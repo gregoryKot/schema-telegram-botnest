@@ -25,8 +25,10 @@
   font: inherit; color: inherit; text-align: left; white-space: normal; cursor: pointer;
   text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
-.cg-link::before { content: ""; position: absolute; inset: -8px -4px; min-height: 44px; }
+.cg-link::before { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 100%; min-height: 44px; transform: translateY(-50%); }
 .cg-link:hover, .cg-link:focus-visible { text-decoration-color: var(--text-sub); }
+/* Телефон без наведения: ссылка видна в покое тонкой линией. */
+@media (hover: none) { .cg-link { text-decoration-color: var(--panel-line); } }
 .cg-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .cg-guide-lead { margin: -4px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--panel-line); }
 .cg-guide-lead > .ds-sub { margin: 0; }

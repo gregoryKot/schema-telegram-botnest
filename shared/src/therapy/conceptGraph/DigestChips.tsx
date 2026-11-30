@@ -31,7 +31,7 @@ export function DigestChips({
   onOpen?: (ref: DigestRef) => void;
 }) {
   return (
-    <span className={'cg-line'}>
+    <span className="cg-line">
       {digestLineParts(items).map((p, i) => (
         <Fragment key={i}>
           {i > 0 && ' '}
