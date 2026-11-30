@@ -102,7 +102,7 @@ export const GUIDE_SOURCES: GuideSource[] = [
     key: 'Хендбук',
     author: 'под ред. М. ван Фресвейка, Дж. Броерсен, М. Надорт',
     title:
-      'Руководство по схематерапии: теория, исследования и практика, 2022 (оригинал — The Wiley-Blackwell Handbook of Schema Therapy, 2012)',
+      'Руководство по схема-терапии: теория, исследования и практика, 2022 (оригинал — The Wiley-Blackwell Handbook of Schema Therapy, 2012)',
   },
   {
     key: 'Сборник исследований',
