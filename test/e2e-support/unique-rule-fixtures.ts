@@ -54,6 +54,15 @@ export const UNIQUE_FIXTURES: UniqueFixture[] = [
     markOf: (r) => String(r.id),
   },
   {
+    table: 'UserAchievement',
+    delegate: 'userAchievement',
+    data: (userId, key) => ({
+      userId,
+      achievementId: key === 'a' ? 'growth' : 'other',
+    }),
+    markOf: (r) => String(r.id),
+  },
+  {
     table: 'YsqProgress',
     delegate: 'ysqProgress',
     data: (userId, _key, mark) => ({
