@@ -8,8 +8,8 @@ import { ConceptModeIdsContext } from './concept/modeChain';
 import { ConceptPaperProvider } from './concept/ConceptPaperProvider';
 import { SceneConceptStart } from '../art/AppScenesMore';
 import '../../styles/therapist-concept.css';
-import { useConceptView } from '../../../../shared/src/therapy/conceptGraph/ConceptViewSwitch';
-import { ConceptDigest, useConceptDigest } from '../../../../shared/src/therapy/conceptGraph/ConceptDigest';
+import { useConceptView } from '../../../../shared/src/therapy/conceptGraph/conceptView';
+import { useConceptDigest } from '../../../../shared/src/therapy/conceptGraph/ConceptDigest';
 import { ConceptLoadFailed } from './concept/ConceptLoadFailed';
 import type { AssignPreset } from './assignTemplates';
 import { DetailGuideScope } from './guide/GuideClientScope';
@@ -30,19 +30,18 @@ export function ClientConceptTab(props: Props) {
 function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props) {
   const [view, setView] = useConceptView(detail.activeModeIds.length); // раз при открытии (см. хук)
   const head = { detail, view, onView: setView };
-  const digest = <ConceptDigest rows={useConceptDigest(detail.concept, detail.localConcept)} />;
+  const digestRows = useConceptDigest(detail.concept, detail.localConcept);
   return (
     <ConceptPaperProvider emptyScene={<SceneConceptStart />}>
     <DetailGuideScope detail={detail}>
     <div className={`page-inner-wide tcp-page${view === 'graph' ? ' tcp--graph' : ''}`}>
       <ConceptUnreadableNote fields={detail.concept?.unreadable} />
       {view === 'graph' ? (
-        <ClientConceptGraph detail={detail} onOpenCanvas={onOpenCanvas} onAssign={onAssign} onOpenJournal={onOpenJournal} head={head} digest={digest} />
+        <ClientConceptGraph detail={detail} onOpenCanvas={onOpenCanvas} onAssign={onAssign} onOpenJournal={onOpenJournal} head={head} digestRows={digestRows} />
       ) : (
         <>
           <ConceptTabHead {...head} />
-          {digest}
-          <ConceptFieldsGuide detail={detail} onAssign={onAssign} onOpenJournal={onOpenJournal} />
+          <ConceptFieldsGuide detail={detail} digestRows={digestRows} onAssign={onAssign} onOpenJournal={onOpenJournal} />
           {/* Цепочка «Переключение режимов» — из режимов клиента (modeChain.ts). */}
           <ConceptModeIdsContext.Provider value={detail.activeModeIds}>
             <ClientConceptFields detail={detail} onGoToGraph={() => setView('graph')} />

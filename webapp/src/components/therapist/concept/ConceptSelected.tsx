@@ -2,7 +2,7 @@ import { MODE_GROUPS, SCHEMA_DOMAINS } from '../../../schemaTherapyData';
 import { domainLook, modeLook } from '../../../../../shared/src/theme/entityLook';
 import { DigestChips } from '../../../../../shared/src/therapy/conceptGraph/DigestChips';
 
-// Спокойный вид карточек «Поля»: только выбранное, без кнопок-переключателей — те же белые чипы, что в сводке
+// Спокойный вид карточек «Поля»: только выбранное, без кнопок-переключателей — та же строка через «·», что в сводке
 // «Коротко» (DigestChips): знак домена (схема) или группы режима — у первого чипа серии. Ничего не выбрано — ничего нет.
 export function SelectedSchemas({ ids }: { ids: string[] }) {
   if (ids.length === 0) return null;

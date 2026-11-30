@@ -372,6 +372,12 @@ describe('MergeService.merge — объединение в транзакции 
     });
     const tx = {
       ...db,
+      therapistRequest: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        delete: jest.fn(),
+      },
+      clientConceptualization: { findMany: jest.fn().mockResolvedValue([]) },
+      therapyPath: { findMany: jest.fn().mockResolvedValue([]) },
       $executeRaw: jest.fn((q: { sql: string }) => {
         if (/DELETE FROM "Note" src/.test(q.sql)) order.push('delete');
         return Promise.resolve(0);

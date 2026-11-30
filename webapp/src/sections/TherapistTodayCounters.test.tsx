@@ -16,6 +16,11 @@ describe('TherapistTodayCounters', () => {
     expect(text({ sessions: 1, active: 1, total: 3, attention: 1 }).long).toContain('требует внимания');
     expect(text({ sessions: 2, active: 1, total: 3, attention: 2 }).long).toContain('требуют внимания');
   });
+  it('нули не выводятся: нет сессий, внимания и клиентов — нет и строки', () => {
+    expect(text({ sessions: 0, active: 0, total: 3, attention: 0 }).el.textContent).not.toMatch(/сесси|внимани/);
+    const { container } = render(<TherapistTodayCounters counts={{ sessions: 0, active: 0, total: 0, attention: 0 }} />);
+    expect(container.querySelector('.tt-counts')).toBeNull();
+  });
   it('цвет предупреждения — только у «внимания» больше нуля', () => {
     expect(text({ sessions: 0, active: 0, total: 2, attention: 0 }).el.querySelector('.tt-count-warn')).toBeNull();
     expect(text({ sessions: 0, active: 0, total: 2, attention: 1 }).el.querySelector('.tt-count-warn')).not.toBeNull();
