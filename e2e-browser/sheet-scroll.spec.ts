@@ -186,7 +186,8 @@ test('телефон: лист справочника — шапка на мес
   const body = page.locator('.cfs-body');
   await expect(body).toBeVisible();
 
-  const box = async (sel: string) => (await page.locator(sel).first().boundingBox())!;
+  const box = async (sel: string) =>
+    (await page.locator(sel).first().boundingBox())!;
   // В покое первый блок панели ниже полосы вкладок с зазором.
   const tabs0 = await box('.gd-tabs');
   const first0 = await box('.gd-panel:not([hidden]) > *');
@@ -213,7 +214,11 @@ test('телефон: лист справочника — шапка на мес
   expect(first.y).toBeGreaterThanOrEqual(tabs.y + tabs.height); // первая строка не под полосой
   // Сплошной запас полосы под чертой вкладок: уходящая строка режется не по самой черте.
   const strip = await box('.gd-tabs .lt-strip');
-  expect(tabs.y + tabs.height - (strip.y + strip.height)).toBeGreaterThanOrEqual(12);
+  expect(
+    tabs.y + tabs.height - (strip.y + strip.height),
+  ).toBeGreaterThanOrEqual(12);
   // Верхний отступ тела снят: sticky не зависит от того, как движок считает padding скроллера.
-  expect(await body.evaluate((el) => getComputedStyle(el).paddingTop)).toBe('0px');
+  expect(await body.evaluate((el) => getComputedStyle(el).paddingTop)).toBe(
+    '0px',
+  );
 });
