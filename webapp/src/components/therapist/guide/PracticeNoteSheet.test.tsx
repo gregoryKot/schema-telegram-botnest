@@ -33,7 +33,7 @@ describe('PracticeNoteSheet', () => {
     expect(points.map((li) => li.textContent)).toEqual(NOTE.points);
     expect(screen.getByText(`«${NOTE.voice![0]}»`)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Источники/ }));
-    expect(screen.getByText(NOTE.sources)).toBeTruthy();
+    expect(screen.getByText('Клиническое руководство по схема-терапии, 2020')).toBeTruthy();
   });
 
   it('`more` — под «Подробнее»: закрыто, по тапу открывается', () => {

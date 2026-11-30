@@ -286,6 +286,8 @@ const SHORT_INPUT_ALLOWLIST: Record<string, string> = {
     'поиск по клиентам, страницам и действиям',
   'webapp/src/components/therapist/ClientListView.tsx':
     'поиск клиента в списке',
+  'webapp/src/components/therapist/guide/marks/ClientRosterPick.tsx':
+    'поиск клиента в списке при выборе из справочника',
   // Терапевтская сторона — имя клиента, подписи концептуализации.
   'webapp/src/components/therapist/AddClientForm.tsx':
     'терапевт: имя нового клиента',

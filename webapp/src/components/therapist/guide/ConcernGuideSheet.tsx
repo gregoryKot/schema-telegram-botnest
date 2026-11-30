@@ -2,6 +2,7 @@ import type { ConcernGuide, TechniqueGuide, TechniqueId } from '../../../../../s
 import { CONCERN_TITLES } from '../../../../../shared/src/schemaTherapy/guide/address/addressTitlesConcern';
 import { getModeById, getSchemaById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
+import { GuideClientBadge } from './GuideClientBadge';
 import { GuideRelated, type RelatedGroup } from './GuideRelated';
 import { GuideSection } from './GuideSection';
 import { GuideTechniques } from './GuideTechniques';
@@ -47,7 +48,7 @@ export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpen
   return (
     <GuidePage
       label="Запрос" title={concern.name} lede={concern.essence} onClose={onClose}
-      look={concernGuideLook(concern.id)} more={concern.more} sources={concern.sources}
+      look={concernGuideLook(concern.id)} badge={<GuideClientBadge kind="concern" id={concern.id} />} more={concern.more} sources={concern.sources}
       tabs={{ kind: 'concern', articleId: concern.id, panels: {
         brief: <>{part('goal')}{part('modeModel')}<GuideRelated groups={groups} /></>,
         diagnosis: <>{(['criteria', 'origins', 'comorbidity', 'differential'] as const).map(part)}</>,
