@@ -13,6 +13,8 @@ import { TELEGRAF_BOT } from './telegram.constants';
 import { failCallback } from './callback-failure';
 import { describeTelegramError } from './telegram-error';
 import { BroadcastRunner } from './telegram.broadcast-runner';
+import { registerBroadcast } from './telegram.broadcast-confirm';
+import { PrismaService } from '../prisma/prisma.service';
 import { ZvRunner } from './zv-runner';
 import { renderTemplate } from '../notification/notification.templates';
 import { BotAdminStatsService } from '../bot/bot.admin-stats.service';
@@ -46,6 +48,7 @@ export class TelegramAdminService implements OnModuleInit {
     private readonly therapistRequestService: TherapistRequestService,
     private readonly publisher: ChannelPublisherService,
     private readonly channelCheck: ChannelCheckService,
+    private readonly prisma: PrismaService,
   ) {}
 
   onModuleInit() {
@@ -184,42 +187,12 @@ export class TelegramAdminService implements OnModuleInit {
       }
     });
 
-    this.bot.command('broadcast', async (ctx) => {
-      try {
-        if (!isAdminSender(ctx.from)) {
-          await ctx.reply('⛔ Нет доступа');
-          return;
-        }
-        const text = (ctx.message as { text?: string } | undefined)?.text
-          ?.slice('/broadcast '.length)
-          .trim();
-        if (!text) {
-          await ctx.reply('Текст пустой. Формат: /broadcast <сообщение>');
-          return;
-        }
-        const userIds = await this.accountService.getBroadcastUserIds();
-        // Адрес в Telegram — не то же самое, что userId: у входа через Google,
-        // почту и MAX он лежит в веб-диапазоне, и после слияния аккаунтов тоже.
-        // Раньше рассылка слала прямо по userId и каждый её прогон молча метил
-        // таких людей botBlockedAt.
-        const chatIds = await this.accountService.telegramIdsFor(userIds);
-        const started = this.broadcast.start(
-          {
-            bot: this.bot!,
-            accountService: this.accountService,
-            logger: this.logger,
-          },
-          userIds,
-          chatIds,
-          text,
-          (m) => ctx.reply(m),
-        );
-        if (!started)
-          await ctx.reply('⏳ Предыдущая рассылка ещё идёт, итог придёт сюда');
-      } catch (err) {
-        this.logger.error('broadcast command failed', err);
-        await ctx.reply('❌ Ошибка рассылки').catch(() => null);
-      }
+    registerBroadcast({
+      bot: this.bot,
+      prisma: this.prisma,
+      accountService: this.accountService,
+      runner: this.broadcast,
+      logger: this.logger,
     });
   }
 }

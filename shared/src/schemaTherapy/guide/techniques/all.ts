@@ -1,7 +1,7 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { buildImageryRescriptingTechniques } from './imageryRescripting';
 import { buildImageryTechniques } from './imagery';
-import { buildChairworkTechniques } from './chairwork';
+import { buildChairworkTechniquesKellogg as buildChairworkTechniques } from './chairworkKellogg';
 import { buildCoupleChairworkTechniques } from './couplesStevens';
 import { buildChairTechniques } from './chairs';
 import { buildCreativeModeWorkWithLuz as buildCreativeModeWorkTechniques } from '../luzSourcesWrap';
@@ -59,6 +59,8 @@ import { buildHealthyModesMindfulnessTechniques } from './healthyModesMindfulnes
 import { buildMindfulTalkTechniques } from './mindfulTalk';
 import { buildEmotionalResonanceSphereTechniques } from './emotionalResonanceSphereRoedigerChairs';
 import { buildEmotionalLearningInquiryTechniques } from './emotionalLearningInquiry';
+import { buildGriefChairworkTechniques } from './griefChairwork';
+import { buildAssertivenessRehearsalTechniques } from './assertivenessRehearsal';
 export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildImageryRescriptingTechniques,
   buildImageryTechniques,
@@ -121,4 +123,6 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildBorrowedThirdWaveTechniques,
   buildBorrowedTraumaTechniques,
   buildEmotionalLearningInquiryTechniques,
+  buildGriefChairworkTechniques,
+  buildAssertivenessRehearsalTechniques,
 ];

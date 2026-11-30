@@ -23,6 +23,7 @@ import { KELLOGG_CRITIC_TECHNIQUE_WORK } from './techniqueWorkKelloggCritic';
 import { KELLOGG_DREAM_TECHNIQUE_WORK } from './techniqueWorkKelloggDream';
 import { COUPLES_TECHNIQUE_WORK } from './techniqueWorkCouples';
 import { STEVENS_TECHNIQUE_WORK } from './techniqueWorkStevens';
+import { KELLOGG_TECHNIQUE_WORK } from './techniqueWorkKellogg';
 
 export type TechniqueWorkDef = { name: string; fields: readonly WorkField[] };
 // Короткие названия для списка выбора: список нужен сразу, полные названия — в ленивом чанке guide/techniques; id держит тип.
@@ -171,5 +172,6 @@ export const TECHNIQUE_WORK: Record<TechniqueId, TechniqueWorkDef> = {
   ...KELLOGG_DREAM_TECHNIQUE_WORK,
   ...COUPLES_TECHNIQUE_WORK,
   ...STEVENS_TECHNIQUE_WORK,
+  ...KELLOGG_TECHNIQUE_WORK,
   ...BORROWED_TECHNIQUE_WORK,
 };

@@ -115,6 +115,8 @@ export type KelloggCriticTechniqueId = 'affirming_voice';
 
 /** Техники из книги Келлогга о «пустом стуле», полярности и сны (карта «Келлогг», пачка 9). */
 export type KelloggDreamTechniqueId = 'dream_chairwork';
+/** Техники из книги Келлогга о технике «пустого стула» (карта «Келлогг»). */
+export type KelloggTechniqueId = 'grief_chairwork' | 'assertiveness_rehearsal';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
 import type { StevensTechniqueId } from './techniqueIdsStevens';
@@ -137,6 +139,7 @@ export type TechniqueId =
   | KahyaTechniqueId
   | KelloggDreamTechniqueId
   | KelloggCriticTechniqueId
+  | KelloggTechniqueId
   | CouplesTechniqueId
   | StevensTechniqueId
   | BorrowedTechniqueId;

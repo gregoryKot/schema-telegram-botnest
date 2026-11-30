@@ -121,6 +121,8 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:inner_home_resourcing': ['place', 'figures', 'parts', 'message'],
   'technique:affirming_voice': ['material', 'text', 'chairs', 'result'],
   'technique:dream_chairwork': ['dream', 'images', 'dialogue', 'taken'],
+  'technique:grief_chairwork': ['person', 'emotions', 'choice', 'next'],
+  'technique:assertiveness_rehearsal': ['situation', 'said', 'blocks', 'next'],
   'technique:current_role_play': ['scene', 'oldView', 'newView', 'newStep'],
   'technique:two_axis_check': ['rule', 'picture', 'newView'],
   'technique:need_cycle': ['scene', 'mode', 'need', 'action'],

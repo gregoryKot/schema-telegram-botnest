@@ -85,6 +85,16 @@ describe('homeSeoMiddleware: GET / на хосте приложения', () => 
 describe('homeSeoMiddleware: всё прочее — дальше, без вложения', () => {
   const app = buildApp();
 
+  it('подложный X-Forwarded-Host визитки не отключает главную приложения', async () => {
+    const proxied = buildApp();
+    proxied.set('trust proxy', true);
+    const res = await request(proxied)
+      .get('/')
+      .set('Host', 'schemehappens.ru')
+      .set('X-Forwarded-Host', 'kotlarewski.gr');
+    expect(res.text).toContain(PRICED);
+  });
+
   it('визитка kotlarewski.gr: главная — своя, продуктовый текст не вкладывается', async () => {
     const res = await request(app).get('/').set('Host', 'kotlarewski.gr');
     expect(res.text).toBe('SPA');

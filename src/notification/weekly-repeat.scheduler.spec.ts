@@ -4,6 +4,7 @@ const at = new Date();
 function build(opts: {
   claim?: boolean;
   pending?: boolean;
+  queuedThisWeek?: boolean;
   modes?: unknown[];
   ratings?: unknown[];
   bot?: unknown;
@@ -20,6 +21,7 @@ function build(opts: {
     rating: { findMany: jest.fn().mockResolvedValue(opts.ratings ?? []) },
   };
   const notifications = {
+    hasSince: jest.fn().mockResolvedValue(opts.queuedThisWeek ?? false),
     hasPending: jest.fn().mockResolvedValue(opts.pending ?? false),
     schedule: jest.fn().mockResolvedValue(undefined),
   };
@@ -80,5 +82,39 @@ describe('WeeklyRepeatScheduler', () => {
     const t = build({ modes: twoModes, pending: true });
     await t.sched.run();
     expect(t.notifications.schedule.mock.calls).toEqual([]);
+  });
+
+  it('на этой неделе уже ставили (в т.ч. отправлено) — догоняющий тик не дублирует', async () => {
+    const t = build({ modes: twoModes, queuedThisWeek: true });
+    await t.sched.run();
+    expect(t.notifications.schedule.mock.calls).toEqual([]);
+  });
+
+  it('сбой на одном пользователе: остальным ставит, а повтор в неделю дошлёт только им', async () => {
+    const queued = new Set<bigint>();
+    const t = build({ modes: [] });
+    t.prisma.user.findMany = jest
+      .fn()
+      .mockResolvedValueOnce([{ id: 1n }, { id: 2n }, { id: 3n }])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ id: 1n }, { id: 2n }, { id: 3n }])
+      .mockResolvedValue([]);
+    t.prisma.modeDiaryEntry.findMany.mockImplementation(async () =>
+      [1n, 2n, 3n].flatMap((userId) => twoModes.map((m) => ({ ...m, userId }))),
+    );
+    t.notifications.hasSince.mockImplementation(async (u: bigint) =>
+      queued.has(u),
+    );
+    let fail = true;
+    t.notifications.schedule.mockImplementation(async (u: bigint) => {
+      if (u === 2n && fail) throw new Error('db');
+      queued.add(u);
+    });
+    await t.sched.run();
+    expect([...queued]).toEqual([1n, 3n]);
+    fail = false;
+    t.notifications.schedule.mockClear();
+    await t.sched.run();
+    expect(t.notifications.schedule.mock.calls.map((c) => c[0])).toEqual([2n]);
   });
 });

@@ -1207,3 +1207,20 @@ model ThrottleHit {
 
   @@index([expiresAt])
 }
+
+/// Сводка прогона /broadcast: предпросмотр → подтверждение → итог. Адресатов не хранит.
+model BroadcastRun {
+  id         String    @id @default(uuid())
+  adminId    BigInt
+  text       String
+  recipients Int
+  /// pending (ждёт подтверждения) | running | done | failed | cancelled
+  status     String    @default("pending")
+  sent       Int       @default(0)
+  failed     Int       @default(0)
+  skipped    Int       @default(0)
+  limited    Int       @default(0)
+  createdAt  DateTime  @default(now())
+  startedAt  DateTime?
+  finishedAt DateTime?
+}
