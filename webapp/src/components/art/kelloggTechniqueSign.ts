@@ -7,4 +7,5 @@ export const KELLOGG_TECHNIQUE_SIGN: Record<KelloggTechniqueId, GuideSign> = {
   supportive_committee_chairs: 'love_committee',
   decision_force_field: 'force_field',
   protagonist_doubling: 'join',
+  substance_relationship_chairwork: 'coping_surrender',
 };

@@ -1,7 +1,7 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { buildImageryRescriptingTechniques } from './imageryRescripting';
 import { buildImageryTechniques } from './imagery';
-import { buildChairworkTechniquesKelloggTrauma as buildChairworkTechniques } from './chairworkKelloggTrauma';
+import { buildChairworkTechniquesKelloggAddiction as buildChairworkTechniques } from './chairworkKelloggAddiction';
 import { buildCoupleChairworkTechniques } from './couplesStevens';
 import { buildChairTechniques } from './chairs';
 import { buildCreativeModeWorkWithLuz as buildCreativeModeWorkTechniques } from '../luzSourcesWrap';
