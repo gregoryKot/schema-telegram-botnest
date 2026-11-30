@@ -14,6 +14,7 @@ import { SecurityLogService } from './security-log.service';
 import { twoFactorWillBeLost } from './merge-two-factor';
 import { remapAssignerRefs } from './merge-assigner-refs';
 import { remapTherapistSideRows } from './merge-therapist-side';
+import { foldTherapistConflicts } from './merge-therapist-fold';
 import { remapRelations } from './merge-relations';
 import { combineConflicts, countCombinable } from './merge-combine';
 import { countLost } from './merge-lost';
@@ -151,6 +152,7 @@ export class MergeService {
 
       // 1. R3: пары с тем же ключом — влить source в target (merge-combine.ts),
       //    затем удалить строки source, которые столкнулись бы по unique.
+      await foldTherapistConflicts(tx, sourceId, targetId); // Т6
       const combined = await combineConflicts(tx, sourceId, targetId);
       state.combined = combined.combined;
       for (const rule of UNIQUE_RULES) {
@@ -213,9 +215,8 @@ export class MergeService {
 
       // 4c. ClientConceptualization (unique on therapistId+clientId).
       //     Target wins: строка source с той же парой после ремапа дропается.
-      // Step A: drop source rows where target already has the mapped pair.
-      //   source(therapistId=src) + clientId X → would become (target, X)
-      //   if target already has (target, X) — drop source row
+      // Step A: drop source rows whose mapped pair target already has
+      // (foldTherapistConflicts уже сохранил их содержимое).
       await tx.$executeRaw(Prisma.sql`
         DELETE FROM "ClientConceptualization"
         WHERE "therapistId" = ${sourceId}
@@ -223,8 +224,6 @@ export class MergeService {
             SELECT "clientId" FROM "ClientConceptualization" WHERE "therapistId" = ${targetId}
           )
       `);
-      //   source(clientId=src) + therapistId Y → would become (Y, target)
-      //   if target already has (Y, target) — drop source row
       await tx.$executeRaw(Prisma.sql`
         DELETE FROM "ClientConceptualization"
         WHERE "clientId" = ${sourceId}
