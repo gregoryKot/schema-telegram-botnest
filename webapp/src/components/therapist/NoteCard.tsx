@@ -5,8 +5,7 @@ import { Pebbles } from '../art/PaperArt';
 import { noteLook } from './noteLook';
 import type { NoteItem } from './notesModel';
 
-// Запись клиента — строка общего листа «Записей клиента», как строка «Последних записей» «Обзора» (r2): знак типа
-// (noteLook), тип — тихо; своей бумаги и тени у строки нет — тень-слой у листа списка.
+// Запись клиента — строка между линиями: знак типа (noteLook), тип — тихо.
 export function NoteCard({ item, expanded, onToggle }: { item: NoteItem; expanded: boolean; onToggle: () => void }) {
   const look = noteLook(item.kind);
   return (

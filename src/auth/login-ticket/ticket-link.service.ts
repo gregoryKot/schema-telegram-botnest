@@ -2,17 +2,16 @@
 // половина билета: здесь происходит перенос данных, поэтому она отделена от
 // жизненного цикла (login-ticket.service.ts) и от входа, где переносить нечего.
 //
-// Зачем привязка нужна отдельно от входа. У MAX нет входа для сайтов: их
-// подпись существует только внутри мини-аппа. Значит человек не может, сидя на
-// сайте, нажать «привязать MAX» — начинать приходится с той стороны. А войти
-// через Google прямо в мини-аппе нельзя: Google запрещает OAuth во встроенных
-// вебвью. Отсюда и родился обмен кодами.
+// Зачем отдельно от входа: у MAX нет входа для сайтов (подпись живёт только в
+// мини-аппе), а Google запрещает OAuth во вебвью — отсюда обмен кодами.
 //
 // Порядок шагов в approve — не косметика, см. комментарий там.
 import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuthService } from '../auth.service';
 import { MergeService } from '../merge.service';
+import { assertSourceTotp } from '../merge-confirm';
+import { TotpService } from '../totp.service';
 import { SecurityLogService } from '../security-log.service';
 import { LoginTicketService } from './login-ticket.service';
 import { claimApproval, loadForApproval } from './ticket-approval';
@@ -29,13 +28,13 @@ export class TicketLinkService {
     private readonly merge: MergeService,
     private readonly securityLog: SecurityLogService,
     private readonly tickets: LoginTicketService,
+    private readonly totp: TotpService,
   ) {}
 
   /**
    * Показать, что именно произойдёт, ДО подтверждения.
    *
-   * Без этого экрана флоу открыт для фишинга: человека уговаривают ввести код
-   * «для проверки безопасности», и он молча отдаёт свой аккаунт.
+   * Без него флоу открыт для фишинга: человека уговаривают ввести код.
    */
   async preview(userCode: string, targetUserId: bigint): Promise<LinkPreview> {
     const row = await this.tickets.liveByUserCode(userCode);
@@ -45,7 +44,6 @@ export class TicketLinkService {
           where: { userId: row.userId, provider: row.provider },
         })
       : null;
-    // Этот поток тоже зовёт merge.merge(): 2FA переносимого аккаунта пропадает.
     const { counts, combined, lost, twoFactorLost } =
       sameAccount || !row.userId
         ? { counts: {}, combined: 0, lost: {}, twoFactorLost: false }
@@ -69,6 +67,7 @@ export class TicketLinkService {
     targetUserId: bigint,
     ip?: string,
     viaTelegramId?: bigint,
+    sourceCode?: string,
   ): Promise<{ merged: boolean; repeat?: true }> {
     const row = await loadForApproval(
       { prisma: this.prisma, tickets: this.tickets },
@@ -76,15 +75,16 @@ export class TicketLinkService {
       { userId: targetUserId, intent: 'link', via: viaTelegramId },
     );
     if (!row) return { merged: false, repeat: true };
+    // Б1 аудита 11-29: источник с 2FA — только по его коду, до захвата строки.
+    if (row.userId && row.userId !== targetUserId)
+      await assertSourceTotp(this.totp, row.userId, sourceCode);
     // Источник запоминаем до записи: дальше хозяин строки меняется. Тот же
     // аккаунт (sameAccount) — переносить нечего.
     const sourceUserId = row.userId;
     const sameAccount = sourceUserId === null || sourceUserId === targetUserId;
 
-    // Хозяина строки меняем ДО merge: иначе merge снесёт её вместе с
-    // исчезающим аккаунтом (SECURITY_SENSITIVE_TABLES) — «код не найден».
-    // Захват атомарный: повтор или параллельный тап возвращается здесь, до
-    // merge, — второй раз переносить уже нечего (источник удалён).
+    // Хозяина строки меняем ДО merge: иначе merge снесёт её вместе с источником.
+    // Захват атомарный: повтор или параллельный тап возвращается здесь.
     const claim = await claimApproval(
       this.prisma,
       row,

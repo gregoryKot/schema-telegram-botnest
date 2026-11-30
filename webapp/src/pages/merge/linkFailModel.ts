@@ -1,14 +1,14 @@
-// Исход экрана /link, когда сводка билета не загрузилась (docs/design/APP_2026-11.md, «Исходы служебных
-// страниц»): ответ сервера 4xx — код не найден, устарел или упёрся в лимит («подожди или устарело» —
-// wait); 5xx, HTML прокси и обрыв сети — сбой на нашей стороне (our_side).
+// Исход /link, когда сводка не загрузилась: 4xx — wait (код устарел/лимит); 5xx и обрыв — our_side.
 export type LinkFailOutcome = 'wait' | 'our_side';
 
 /** Ошибка запроса билета со статусом ответа: по нему экран выбирает исход, текст — как прежде. */
 export class TicketHttpError extends Error {
   readonly status: number;
-  constructor(message: string, status: number) {
+  readonly reason?: string;
+  constructor(message: string, status: number, reason?: string) {
     super(message);
     this.status = status;
+    this.reason = reason;
   }
 }
 
