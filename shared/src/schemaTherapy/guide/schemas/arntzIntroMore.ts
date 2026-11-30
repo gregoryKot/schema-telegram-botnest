@@ -2,7 +2,7 @@ import type { SchemaDomainGuide, TechniqueId } from '../types';
 import { withChildhood } from './childhood';
 import { deprivationYoung2 } from './deprivationDefectivenessYoung';
 import { abandonmentYoung2 } from './rejectionMoreYoung2';
-import { selfSacrificeYoungMore } from './sacrificeYoung';
+import { selfSacrificeKelloggMore } from './sacrificeKellogg';
 import { dependenceYoungMore, failureYoungMore } from './autonomyYoung';
 import { selfControlYoungMore } from './limitsYoung';
 import { subjugationYoung2 } from './subjugationYoung2';
@@ -19,7 +19,7 @@ const SCHEMA_ARNTZ_INTRO: Record<string, string[]> = {
   ],
   insufficient_self_control: [...selfControlYoungMore],
   subjugation: [...subjugationYoung2],
-  self_sacrifice: [...selfSacrificeYoungMore],
+  self_sacrifice: [...selfSacrificeKelloggMore],
   approval_seeking: [...approvalSeekingYoungMore],
   negativity: [
     'Спор вместо согласия [Арнтц, 1.1.5]: клиент признаёт, что «заряжен отрицательно», но отстаивает право так видеть: жизнь для него «юдоль печалей», а позитивный взгляд говорит о душевной слепоте. О работе рассказывает списком проблем, хотя партнёр напоминает, что дело любимое, а карьера идёт хорошо. Часто его приводит партнёр, чьи попытки наладить жизнь упираются в его отношение ко всему.',

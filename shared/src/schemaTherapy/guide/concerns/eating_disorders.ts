@@ -1,5 +1,4 @@
-import { EATING_MORE } from './eatingMore';
-import { EATING_SECTIONS } from './eatingSections';
+import { EATING_MORE, EATING_SECTIONS } from './eatingKellogg';
 import type { ConcernGuideBuilder } from './types';
 
 /** РПП: Кембридж гл. 15 (случай анорексии) плюс гл. 2, 3, 9, Янг, Хис гл. 18; работа — eatingSections.ts, eatingMore.ts. */
