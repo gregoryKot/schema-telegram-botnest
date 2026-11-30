@@ -1,6 +1,6 @@
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { LineTabs } from '../../LineTabs';
-import { scrollIntoViewSafe } from '../../../../../shared/src/utils/scrollIntoView';
+import { scrollPanelsUnderBar } from './scrollPanelsUnderBar';
 import { GuideMarkContext } from './marks/GuideSectionMark';
 import { GUIDE_TAB_LABEL, guideTabs, markedTabs, type GuideTabId, type TabbedKind } from './guideTabsModel';
 
@@ -52,9 +52,8 @@ export function GuideTabs({ kind, articleId, panels }: GuideTabsProps) {
 
   const pick = (id: GuideTabId) => {
     setActive(id);
-    // Полоса уже прилипла — новая вкладка встаёт под неё с начала; лист выше полосы не двигается.
-    const stuck = bar.current && bar.current.getBoundingClientRect().top <= (bar.current.parentElement?.closest('.cfs-body')?.getBoundingClientRect().top ?? 0) + 1;
-    if (stuck) requestAnimationFrame(() => scrollIntoViewSafe(wrap.current, { block: 'start' }));
+    // Полоса прилипла — прокручиваем тело листа, чтобы новая вкладка начиналась под ней; не прилипла — не двигаем.
+    if (bar.current && wrap.current) scrollPanelsUnderBar(bar.current, wrap.current);
   };
   return (
     <>
