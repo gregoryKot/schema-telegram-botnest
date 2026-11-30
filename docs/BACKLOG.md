@@ -139,6 +139,7 @@
 
 - ⬜ **Свои кнопки в инлайне и в записи/оплате** — гейт `check-own-button` считает только CSS (`scripts/own-button-baseline.json`: `.sb-today-cta`, `.lk-cta`, `.ss-scale-btn`, `.tq-bar-btn`, сегменты); инлайн `style` у `<button>` с `background`+`borderRadius` (`components/booking/*`) не считается; `.sd-btn-ok` (`share-sheet.css`) остался модификатором `ds-btn` — свою заливку примитив требует с `:not(:disabled)`. Доказано: `node scripts/check-own-button.mjs --verbose`.
 - ⬜ **Вернуть комментарий над `TECHNIQUE_BUILDERS`** — `shared/src/schemaTherapy/guide/techniques/all.ts`: строка «Вся библиотека техник в порядке показа» убрана в #1839, не влезла в бейслайн размера (`scripts/file-size-baseline.json`); вернуть, когда файл уменьшится.
+- ⬜ **Подсказка о напоминании закрывает кнопку дисклеймера терапевта** — `ReminderHint` (`.cookie-banner-wrap`, fixed, z-index 9999, `webapp/src/index.css:776`) встаёт поверх листа дисклеймера (`webapp/src/styles/therapist-disclaimer.css`, z-index 260) и перекрывает «Спасибо, буду иметь в виду», пока не нажато «Хорошо»; доказано падением ночной `browser-live` (#1725, `subtree intercepts pointer events`), на живом телефоне не проверено; возможная правка — не показывать подсказку, пока открыт дисклеймер
 
 ## Идеи
 
