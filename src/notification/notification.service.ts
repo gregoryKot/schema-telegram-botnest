@@ -104,6 +104,18 @@ export class NotificationService {
     return count > 0;
   }
 
+  /** Ставили ли уведомление этого типа с момента `since` (отправленное, ждущее или снятое). */
+  async hasSince(
+    userId: bigint,
+    type: NotificationType,
+    since: Date,
+  ): Promise<boolean> {
+    const count = await this.prisma.scheduledNotification.count({
+      where: { userId, type, sendAt: { gte: since } },
+    });
+    return count > 0;
+  }
+
   /** True если уведомление данного типа уже было отправлено или стоит в очереди (включая отменённые) */
   async hasEver(userId: bigint, type: NotificationType): Promise<boolean> {
     const count = await this.prisma.scheduledNotification.count({
