@@ -24,7 +24,11 @@ function makeService(opts: {
   const guideMark = { groupBy: jest.fn(() => Promise.resolve([])) };
   // findMany — клиенты копингов «Про клиента» (meta.clientId событий).
   const findMany = jest.fn(() => Promise.resolve([]));
-  const prisma = { analyticsEvent: { count, groupBy, findMany }, guideMark };
+  const prisma = {
+    analyticsEvent: { count, groupBy, findMany },
+    guideMark,
+    $queryRaw: jest.fn(() => Promise.resolve([])), // guide-client-context-metrics
+  };
   return {
     service: new GuideReferenceMetricsService(prisma as never),
     groupBy,
