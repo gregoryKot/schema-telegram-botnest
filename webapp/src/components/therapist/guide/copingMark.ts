@@ -52,7 +52,6 @@ type ConceptApi = {
   saveConceptualization: (id: UserId, body: ConceptPatchRequest) => Promise<ClientConceptualization>;
 };
 
-
 /** Отметка в схеме случая клиента с сервера: строку изменили (409) — перечитать и повторить один раз. */
 export async function applyCopingRemote(api: ConceptApi, clientId: UserId, cell: CopingCell, action: CopingAction, concept: ClientConceptualization | null) {
   try {

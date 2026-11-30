@@ -52,6 +52,7 @@
 
 ## Следующее
 
+- ⬜ **Колесо потребностей затирается при сбое расшифровки** — `src/therapy/concept-needs.ts` (`saveConceptNeeds`) пишет `needLinks` целиком мимо `writeConceptWithHistory`, а `readNeedLinks` (`src/therapy/concept-need-links.ts`, `decryptJson`) отдаёт нечитаемое как пустое; в историю колесо не попадает — страховки нет. Образец починки — `guardOverwrite` в `src/therapy/concept-store.ts`. Доказано чтением кода (ревью PR по В2).
 - ⬜ **Аудит 11-29, В1: карта «схема случая» отдаёт клиенту «истоки»** — `src/therapy/client-mode-map.ts` (`clientNode` чистит только колесо), `src/therapy/mode-maps.service.ts` (`listMyModeMaps` без `sharedWithClientAt`); доказано чтением кода: узел `origin` несёт `card.origin`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
 - ⬜ **Аудит 11-29, В3: подпись MAX без проверки формата `auth_date`** — `src/auth/max-init-data.ts`; нужна записанная фикстура настоящего initData MAX и граница формата, как в `telegram-init-data.ts`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
 - ⬜ **Аудит 11-29, В4: подписка с сайта переживает удаление и слияние аккаунта** — `src/subscription/subscription.controller.ts` не пишет `telegramId`, `src/bot/account.delete.ts` и `src/auth/merge-subscriptions.ts` ищут по нему; чинить до включения `SUBSCRIPTION_ENABLED`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
