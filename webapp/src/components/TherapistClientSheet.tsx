@@ -7,6 +7,7 @@ import { ClientNotesTab } from './therapist/ClientNotesTab';
 import { ClientYSQTab } from './therapist/ClientYSQTab';
 import { useClientDetail } from './therapist/useClientDetail';
 import { useAddClient } from './therapist/useAddClient';
+import type { RosterStatus } from './therapist/rosterModel';
 import { useClientTaskDigests } from './therapist/useClientTaskDigests';
 import { ModeMapTab } from './modeMap/ModeMapTab';
 import { ClientListView } from './therapist/ClientListView';
@@ -40,7 +41,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
   // онбординг «клиентов нет» (тот же класс, что схемы клиента в ModeMapCanvas).
   const [loadFailed, setLoadFailed] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'wait' | 'virtual'>('all');
+  const [filterStatus, setFilterStatus] = useState<RosterStatus>('all');
   // Сводки заданий в списке клиентов: любое изменение заданий в карточке их перечитывает.
   const digests = useClientTaskDigests();
   const [animKey, setAnimKey] = useState(0);

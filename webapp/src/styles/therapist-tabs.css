@@ -259,6 +259,10 @@
 .pl-form-rubric { display: flex; align-items: center; gap: 10px; }
 .pl-add { padding: 16px 20px; }
 .pl-fail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pl-advice { display: flex; flex-direction: column; gap: 8px; }
+.pl-advice-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+.pl-advice-head::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.pl-advice-head[aria-expanded='true']::after { transform: rotate(-135deg); }
 @media (max-width: 640px) {
   .pl-list { padding: 4px 14px; }
   /* Телефон: статус и иконки — одной строкой сверху, текст пункта под ними во всю ширину. */

@@ -1,7 +1,13 @@
 // Карта режимов глазами клиента: оценки колеса потребностей уходят вместе с
 // картой, заметки листа — никогда (ни из концептуализации, ни из старого узла).
 import { PrismaService } from '../prisma/prisma.service';
-import { clientModeMap, clientNeedRatings } from './client-mode-map';
+import {
+  clientModeMap,
+  clientNeedRatings,
+  clientNode,
+} from './client-mode-map';
+import { CLIENT_CONCEPT_HIDDEN } from './client-concept-view';
+import { CLIENT_HIDDEN_NODE_TYPES } from './client-map-visibility';
 import { ConceptNeedLink, encryptNeedLinks } from './concept-need-links';
 
 const T1 = 100n;
@@ -37,13 +43,14 @@ const wire = (v: unknown) =>
 
 interface Fixture {
   nodes: unknown[];
+  edges?: unknown[];
   /** Связи клиента CLIENT: по умолчанию активная с T1. */
   rels?: { therapistId: bigint; status: string; endReason?: string }[];
   /** Колесо по терапевтам; нет ключа — строки концептуализации нет. */
   wheels?: Record<string, ConceptNeedLink[]>;
 }
 
-function setup({ nodes, rels, wheels = {} }: Fixture) {
+function setup({ nodes, edges = [], rels, wheels = {} }: Fixture) {
   const map = {
     id: 1,
     therapistId: T1,
@@ -51,7 +58,7 @@ function setup({ nodes, rels, wheels = {} }: Fixture) {
     title: 'Карта',
     kind: 'problem',
     nodes,
-    edges: [],
+    edges,
   };
   const relRows = (rels ?? [{ therapistId: T1, status: 'active' }]).map(
     (r) => ({ endReason: null, ...r, clientId: CLIENT }),
@@ -168,5 +175,37 @@ describe('clientModeMap', () => {
     expect(map.needRatings).toEqual([]);
     expect(map.title).toBe('Карта');
     expect(conceptFind).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('истоки на карте клиента', () => {
+  const ORIGIN = {
+    id: 'o1',
+    type: 'origin',
+    data: { label: 'Как нарушалась потребность', note: 'мама часто уезжала' },
+  };
+
+  it('clientNode не трогает обычный узел и не теряет поля', () => {
+    expect(clientNode(MODE_NODE)).toEqual(MODE_NODE);
+    expect(clientNode(ORIGIN)).toEqual(ORIGIN); // убирается выше, в выдаче карты
+  });
+
+  it('узел origin и его рёбра в выдачу клиенту не попадают', async () => {
+    const { get } = setup({
+      nodes: [MODE_NODE, ORIGIN],
+      edges: [
+        { id: 'e1', source: 'o1', target: 'n1' },
+        { id: 'e2', source: 'n1', target: 'n1' },
+      ],
+    });
+    const row = await get();
+    expect((row.edges as { id: string }[]).map((e) => e.id)).toEqual(['e2']);
+    expect((row.nodes as { id: string }[]).map((n) => n.id)).toEqual(['n1']);
+    expect(wire(row)).not.toMatch(/мама часто уезжала/);
+  });
+
+  it('закрытые типы узлов согласованы с решением по earlyExperience', () => {
+    expect(CLIENT_HIDDEN_NODE_TYPES).toContain('origin');
+    expect(CLIENT_CONCEPT_HIDDEN).toHaveProperty('earlyExperience');
   });
 });
