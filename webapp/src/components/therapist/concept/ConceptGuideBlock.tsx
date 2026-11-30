@@ -11,6 +11,7 @@ import { useGuideClient } from '../guide/guideClientContext';
 import { GuideForClientSheet } from '../guide/marks/GuideForClientSheet';
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
 import { ConceptConcernSheet } from './ConceptConcernSheet';
+import type { PlanFn } from '../guide/guidePlanAction';
 
 const ALL = 'all';
 type Kind = 'mode' | 'schema' | 'concern';
@@ -24,7 +25,8 @@ const rows = (ids: readonly string[], name: (id: string) => string | undefined, 
  * `extra` — подпись справа у строки (счётчик плана); последняя строка — весь справочник для клиента.
  * Клиента или контекста нет — блока нет. Событие guide_client_context_open — какая строка открыта, без клиента и записи.
  */
-export function ConceptGuideBlock({ guide, extra }: {
+export function ConceptGuideBlock({ guide, extra, onPlan }: {
+  onPlan?: PlanFn;
   guide: Pick<ConceptGuideActions, 'onOpenMode' | 'onOpenSchema' | 'onOpenTechnique'>;
   extra?: (item: { kind: Kind; id: string }) => ReactNode;
 }) {
@@ -57,7 +59,7 @@ export function ConceptGuideBlock({ guide, extra }: {
       {schemas.length > 0 && <GuideLinkRows items={schemas} look={schemaGuideLook} onOpen={(id) => open('schema', id)} extra={slot('schema')} />}
       {concerns.length > 0 && <GuideLinkRows items={concerns} look={concernGuideLook} onOpen={(id) => open('concern', id)} extra={slot('concern')} />}
       <GuideLinkRows items={[{ id: ALL, name: `Весь справочник для клиента: ${ctx.client.name}` }]} onOpen={openAll} />
-      {texts && concernId && <ConceptConcernSheet texts={texts} id={concernId} guide={guide} onClose={() => setConcernId(null)} />}
+      {texts && concernId && <ConceptConcernSheet texts={texts} id={concernId} guide={guide} onPlan={onPlan} onClose={() => setConcernId(null)} />}
       {all && <GuideForClientSheet client={ctx.client} onClose={() => setAll(false)} />}
     </section>
   );
