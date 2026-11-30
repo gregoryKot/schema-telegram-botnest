@@ -166,6 +166,22 @@ describe('e2e smoke: ownership sweep 2 (deletes/mutations: diary, plans, ysq, pa
     expect(row?.done).toBe(true); // отвергнутый checkin B план не тронул
   });
 
+  it('plan DELETE: B не удаляет чужой план, A удаляет свой — из истории он уходит', async () => {
+    const a = agentAs(USER_A);
+    const b = agentAs(USER_B);
+    const created = await a.post('/api/plan', {
+      needId: 'attachment',
+      practiceText: 'утренняя зарядка',
+    });
+    const planId = created.body.id as number;
+    expect((await b.delete(`/api/plan/${planId}`)).status).toBe(404);
+    expect((await a.delete(`/api/plan/${planId}`)).status).toBeLessThan(300);
+    const hist = await a.get('/api/plans/history?days=30');
+    expect(
+      hist.body.find((p: { id: number }) => p.id === planId),
+    ).toBeUndefined();
+  });
+
   // ─── YSQ progress/data DELETE (self-only — no id param, always caller) ────
 
   it('ysq-progress DELETE: чистит свой прогресс, не трогает чужой', async () => {

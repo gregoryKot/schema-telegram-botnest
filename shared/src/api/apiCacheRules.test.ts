@@ -130,6 +130,21 @@ describe('applyMutationInvalidation', () => {
     expect(f['/api/plan/8']).toHaveBeenCalledTimes(1);
   });
 
+  it('DELETE /api/plan/:id сбрасывает свой шаг, ожидающие и историю — соседний шаг нет', async () => {
+    const f = await seed([
+      '/api/plan/7',
+      '/api/plan/8',
+      '/api/plan/pending',
+      '/api/plans/history?days=30',
+    ]);
+    applyMutationInvalidation('DELETE', '/api/plan/7', undefined);
+    for (const p of Object.keys(f)) await cachedGet(p, f[p]);
+    expect(f['/api/plan/7']).toHaveBeenCalledTimes(2);
+    expect(f['/api/plan/pending']).toHaveBeenCalledTimes(2);
+    expect(f['/api/plans/history?days=30']).toHaveBeenCalledTimes(2);
+    expect(f['/api/plan/8']).toHaveBeenCalledTimes(1);
+  });
+
   it('неизвестный роут — ни одна запись не трогается', async () => {
     const f = await seed(['/api/settings']);
     applyMutationInvalidation('POST', '/api/does-not-exist', undefined);
