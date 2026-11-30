@@ -1,7 +1,8 @@
 import React from 'react';
 import { glueSpaces } from '../../../../shared/src/utils/typo';
 import { useReveal, DARK_BG, INK_ON_DARK } from '../../components/landing-kit-hooks';
-import { EDUCATION, WORK_THEMES, TRUST, BOUNDARIES } from './constants';
+import { WORK_THEMES, TRUST, BOUNDARIES } from './constants';
+import { EDUCATION } from './education';
 import { BentoCard } from './cards';
 import { CRISIS_HOTLINES } from '../../../../shared/src/utils/crisisMarkers';
 
