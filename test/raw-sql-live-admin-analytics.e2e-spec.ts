@@ -10,7 +10,8 @@ import { localDate } from '../src/utils/tz';
 
 const THERAPIST = 999_000_700_001n;
 const CLIENT = 999_000_700_002n;
-const IDS = [THERAPIST, CLIENT];
+const CLIENT_GUIDE = 999_000_700_003n; // свои события, чтобы не обгонять share_card в топе людей
+const IDS = [THERAPIST, CLIENT, CLIENT_GUIDE];
 const TZ = 'Europe/Moscow';
 
 describe('аналитика админки на реальном Postgres', () => {
@@ -64,12 +65,12 @@ describe('аналитика админки на реальном Postgres', () 
   it('«Справочник для клиента»: один GROUP BY по meta.from, чужие значения не считаются', async () => {
     const before = await getGuideClientContextMetrics(prisma);
     await prisma.user.upsert({
-      where: { id: CLIENT },
-      create: { id: CLIENT },
+      where: { id: CLIENT_GUIDE },
+      create: { id: CLIENT_GUIDE },
       update: {},
     });
     const open = (from: string) => ({
-      userId: CLIENT,
+      userId: CLIENT_GUIDE,
       name: 'guide_client_context_open',
       meta: { from, kind: 'mode' },
     });
