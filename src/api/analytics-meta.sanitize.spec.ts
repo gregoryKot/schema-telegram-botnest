@@ -1043,6 +1043,12 @@ describe('guide_client_context_open', () => {
         kind: 'concern',
       }),
     ).toEqual({ from: 'concept', kind: 'concern' });
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'plan_advice',
+        kind: 'schema',
+      }),
+    ).toEqual({ from: 'plan_advice', kind: 'schema' });
   });
 
   it('чужое значение или нет поля — meta отбрасывается целиком', () => {
@@ -1067,6 +1073,9 @@ describe('guide_concept_add', () => {
         clientId: '555',
       }),
     ).toEqual({ from: 'badge', kind: 'concern' });
+    expect(
+      sanitizeMeta('guide_concept_add', { from: 'card', kind: 'mode' }),
+    ).toEqual({ from: 'card', kind: 'mode' });
   });
 
   it('значения чужого события и неизвестные — meta отбрасывается', () => {

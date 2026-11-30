@@ -7,13 +7,21 @@ import {
 describe('formatGuideClientContextLines', () => {
   it('пустая БД — строки нет', () => {
     expect(
-      formatGuideClientContextLines({ concept: 0, guide_clients: 0 }),
+      formatGuideClientContextLines({
+        concept: 0,
+        guide_clients: 0,
+        plan_advice: 0,
+      }),
     ).toEqual([]);
   });
 
   it('один источник — без нуля второго', () => {
     expect(
-      formatGuideClientContextLines({ concept: 3, guide_clients: 0 }),
+      formatGuideClientContextLines({
+        concept: 3,
+        guide_clients: 0,
+        plan_advice: 0,
+      }),
     ).toEqual([
       'Справочник для клиента, открывали: из вкладки «Концептуализация» — 3',
     ]);
@@ -21,9 +29,27 @@ describe('formatGuideClientContextLines', () => {
 
   it('оба источника — одной строкой', () => {
     expect(
-      formatGuideClientContextLines({ concept: 3, guide_clients: 2 }),
+      formatGuideClientContextLines({
+        concept: 3,
+        guide_clients: 2,
+        plan_advice: 0,
+      }),
     ).toEqual([
       'Справочник для клиента, открывали: из вкладки «Концептуализация» — 3, по имени клиента из справочника — 2',
+    ]);
+  });
+});
+
+describe('formatGuideClientContextLines: план', () => {
+  it('открытия из плана — своей частью строки', () => {
+    expect(
+      formatGuideClientContextLines({
+        concept: 0,
+        guide_clients: 0,
+        plan_advice: 5,
+      }),
+    ).toEqual([
+      'Справочник для клиента, открывали: из вкладки «План работы» — 5',
     ]);
   });
 });
@@ -43,12 +69,15 @@ describe('formatGuideConceptAddLines', () => {
 describe('withGuideClientContextLines', () => {
   const prisma = (byFrom: Record<string, number>) =>
     ({
+      $queryRaw: () =>
+        Promise.resolve(
+          ['concept', 'guide_clients', 'plan_advice', 'вне_списка']
+            .filter((f) => byFrom[f])
+            .map((f) => ({ f, n: byFrom[f] })),
+        ),
       analyticsEvent: {
-        count: ({
-          where,
-        }: {
-          where: { name: string; meta?: { equals: string } };
-        }) => Promise.resolve(byFrom[where.meta?.equals ?? where.name] ?? 0),
+        count: ({ where }: { where: { name: string } }) =>
+          Promise.resolve(byFrom[where.name] ?? 0),
       },
     }) as never;
 
@@ -62,6 +91,20 @@ describe('withGuideClientContextLines', () => {
     await expect(
       withGuideClientContextLines(prisma({ guide_concept_add: 2 }), 'блок'),
     ).resolves.toBe('блок\nДобавляли клиенту из справочника: 2');
+  });
+
+  it('значение from вне списка игнорируется', async () => {
+    await expect(
+      withGuideClientContextLines(prisma({ вне_списка: 5 }), 'блок'),
+    ).resolves.toBe('блок');
+  });
+
+  it('открытия из плана читаются из строки результата с f = plan_advice', async () => {
+    await expect(
+      withGuideClientContextLines(prisma({ plan_advice: 3 }), 'блок'),
+    ).resolves.toBe(
+      'блок\nСправочник для клиента, открывали: из вкладки «План работы» — 3',
+    );
   });
 
   it('счёт по meta.from дописан к блоку', async () => {
