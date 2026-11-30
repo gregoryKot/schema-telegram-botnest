@@ -166,6 +166,27 @@ describe('e2e smoke: ownership sweep 2 (deletes/mutations: diary, plans, ysq, pa
     expect(row?.done).toBe(true); // отвергнутый checkin B план не тронул
   });
 
+  // ─── Заметка дня DELETE: добавил → убрал → нигде нет; чужая не тронута ────
+
+  it('note DELETE: убирает свою заметку (и «Мой путь»), чужую не трогает', async () => {
+    const a = agentAs(USER_A);
+    const b = agentAs(USER_B);
+    const date = '2099-03-03';
+    await a.post('/api/note', { date, text: 'моя', tags: [] });
+    await b.post('/api/note', { date, text: 'чужая', tags: [] });
+
+    const bDelete = await b.delete(`/api/note?date=${date}`);
+    expect(bDelete.status).toBeLessThan(300);
+    expect((await a.get(`/api/note?date=${date}`)).body.text).toBe('моя');
+
+    const aDelete = await a.delete(`/api/note?date=${date}`);
+    expect(aDelete.status).toBeLessThan(300);
+    expect((await a.get(`/api/note?date=${date}`)).body.text).toBeNull();
+    const journey = await a.get('/api/journey');
+    expect(JSON.stringify(journey.body)).not.toContain(date);
+    expect((await b.get(`/api/note?date=${date}`)).body.text).toBe('чужая');
+  });
+
   // ─── YSQ progress/data DELETE (self-only — no id param, always caller) ────
 
   it('ysq-progress DELETE: чистит свой прогресс, не трогает чужой', async () => {
