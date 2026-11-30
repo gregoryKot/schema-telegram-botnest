@@ -25,15 +25,14 @@ import { SUBSCRIPTION_INVID_BASE } from './subscription.constants';
 import { findActiveByTelegram } from './subscription-views';
 import { CronLeaderService, LEASE_WINDOW } from '../infra/cron-leader.service';
 
-// Прежний путь импорта константы сохранён ре-экспортом.
 export { SUBSCRIPTION_INVID_BASE };
-
 const SCHEMA: EncryptSchema = { strings: ['email'] };
 
 export interface CreateSubscriptionDto {
   period: SubPeriod;
   email?: string;
   telegramId?: bigint;
+  userId?: bigint;
   /** Consent to recurring auto-charges — required to start a subscription. */
   acceptedOffer?: boolean;
 }
@@ -117,6 +116,7 @@ export class SubscriptionService {
           amount,
           email: dto.email?.trim() || null,
           telegramId: dto.telegramId ?? null,
+          userId: dto.userId ?? null,
           status: 'pending',
           cancelToken,
           acceptedOfferAt: new Date(),

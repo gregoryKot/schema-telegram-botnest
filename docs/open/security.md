@@ -6,7 +6,6 @@
 > `grep -n` по ключу, затем чтение куска.
 
 **Аудит 2026-11-29 — вход** (детали и коды — [AUDIT_2026-11-29.md](../AUDIT_2026-11-29.md)):
-- **В4. Подписка с сайта переживает удаление и слияние аккаунта.** `src/subscription/subscription.controller.ts` не пишет `telegramId`; закрыто флагом `SUBSCRIPTION_ENABLED`.
 
 **Безопасность — аудит 2026-10** (реестр и детали:
 [security/AUDIT_FINDINGS.md](../security/AUDIT_FINDINGS.md), «Фаза 4»; решения по
