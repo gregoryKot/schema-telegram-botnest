@@ -1503,7 +1503,7 @@
   "shared/src/therapy/conceptGraph/diagram/diagramTypes.ts": 107,
   "shared/src/therapy/conceptGraph/diagram/diagramWide.ts": 123,
   "shared/src/therapy/conceptGraph/diagram/useContainerWidth.ts": 30,
-  "shared/src/therapy/conceptGraph/DigestChips.tsx": 109,
+  "shared/src/therapy/conceptGraph/DigestChips.tsx": 140,
   "shared/src/therapy/conceptGraph/digestLine.ts": 44,
   "shared/src/therapy/conceptGraph/exportFields.ts": 21,
   "shared/src/therapy/conceptGraph/graphStyles.ts": 51,
