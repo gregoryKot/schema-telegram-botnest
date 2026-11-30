@@ -40,7 +40,7 @@ export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
       </button>
       {expanded && (
         <ConceptGuideBlock
-          bare from="plan_advice" onOpenConcern={(id) => openSource({ kind: 'concern', id })}
+          from="plan_advice" onOpenConcern={(id) => openSource({ kind: 'concern', id })}
           guide={{ onOpenMode: (id) => openSource({ kind: 'mode', id }), onOpenSchema: (id) => openSource({ kind: 'schema', id }), onOpenTechnique: (id) => openSource({ kind: 'technique', id }) }}
           extra={({ kind, id }) => { const n = planAdviceCount(items, kind, id); return n > 0 ? <span className="ds-sub">в плане: {n}</span> : null; }}
         />

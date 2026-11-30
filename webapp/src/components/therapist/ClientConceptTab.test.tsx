@@ -141,7 +141,7 @@ describe('ClientConceptTab: переключатель «Схема · Поля�
   it('режимов на карте нет — открываются «Поля»', async () => {
     await openTab(concept({ modeIds: [], modeLinks: [] }));
     expect(
-      screen.getByRole('button', { name: 'Поля' }).getAttribute('aria-pressed'),
+      screen.getByRole('tab', { name: 'Поля' }).getAttribute('aria-selected'),
     ).toBe('true');
     expect(screen.getByText('Актуальные схемы')).toBeTruthy();
     expect(screen.queryByText(/Схема случая: в центре базовые потребности/)).toBeNull();
@@ -151,8 +151,8 @@ describe('ClientConceptTab: переключатель «Схема · Поля�
     await openTab(concept());
     expect(
       screen
-        .getByRole('button', { name: 'Схема' })
-        .getAttribute('aria-pressed'),
+        .getByRole('tab', { name: 'Схема' })
+        .getAttribute('aria-selected'),
     ).toBe('true');
     // инструкция на заполненной схеме свёрнута — открывается «Как читать схему»
     expect(screen.queryByText(/Схема случая: в центре базовые потребности/)).toBeNull();
@@ -160,11 +160,11 @@ describe('ClientConceptTab: переключатель «Схема · Поля�
     expect(screen.getByText(/Схема случая: в центре базовые потребности/)).toBeTruthy();
     expect(screen.queryByText('Актуальные схемы')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     expect(screen.getByText('Актуальные схемы')).toBeTruthy();
     expect(screen.getByText('Карта режимов')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Схема' }));
     expect(screen.getByRole('button', { name: /Как читать схему/ })).toBeTruthy();
   });
 
@@ -173,7 +173,7 @@ describe('ClientConceptTab: переключатель «Схема · Поля�
     openMore();
     expect(screen.getByRole('menuitem', { name: /Скачать картинкой/ })).toBeTruthy();
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     openMore();
     expect(screen.queryByRole('menuitem', { name: /Скачать картинкой/ })).toBeNull();
     expect(screen.getByRole('menuitem', { name: /Экспорт текстом/ })).toBeTruthy();
@@ -191,7 +191,7 @@ describe('ClientConceptTab: переключатель «Схема · Поля�
 
   it('вид «Поля» с выбранными режимами: чипы только выбранных, «Изменить» открывает пикер, клик по режиму уходит в modeIds', async () => {
     await openTab(concept());
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     expect(screen.queryByRole('button', { name: /Уязвимый Ребёнок/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Изменить: Карта режимов/ }));
     fireEvent.click(screen.getByRole('button', { name: /Уязвимый Ребёнок/ }));
@@ -377,7 +377,7 @@ describe('ClientConceptTab: тексты схем — правка → авто�
   it('боковой колонки нет ни в одном виде: вкладка в одну колонку (#879)', async () => {
     await openTab(concept());
     expect(document.querySelector('aside, .doc-grid')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     expect(document.querySelector('aside, .doc-grid')).toBeNull();
   });
 });
@@ -461,7 +461,7 @@ describe('ClientConceptTab: экспорт и аналитика', () => {
   it('открытие схемы шлёт concept_graph_open; вид «Поля» событий не шлёт', async () => {
     await openTab(concept({ modeIds: [], modeLinks: [] }));
     expect(mockApi.trackEvent).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Схема' }));
     expect(mockApi.trackEvent.mock.calls.map((c) => c[0])).toEqual([
       'concept_graph_open',
     ]);
