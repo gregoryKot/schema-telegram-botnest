@@ -52,7 +52,6 @@
 
 ## Следующее
 
-- ⬜ **Аудит 11-29, В1: карта «схема случая» отдаёт клиенту «истоки»** — `src/therapy/client-mode-map.ts` (`clientNode` чистит только колесо), `src/therapy/mode-maps.service.ts` (`listMyModeMaps` без `sharedWithClientAt`); доказано чтением кода: узел `origin` несёт `card.origin`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
 - ⬜ **Аудит 11-29, В2: концептуализация затирается при сбое расшифровки** — `src/therapy/concept-store.ts` (`decryptJson ?? []`), запись в `concept-save.ts` и `concept-append.ts` без сверки с маркером нечитаемого (у карт режимов она есть). Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
 - ⬜ **Аудит 11-29, В3: подпись MAX без проверки формата `auth_date`** — `src/auth/max-init-data.ts`; нужна записанная фикстура настоящего initData MAX и граница формата, как в `telegram-init-data.ts`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
 - ⬜ **Аудит 11-29, В4: подписка с сайта переживает удаление и слияние аккаунта** — `src/subscription/subscription.controller.ts` не пишет `telegramId`, `src/bot/account.delete.ts` и `src/auth/merge-subscriptions.ts` ищут по нему; чинить до включения `SUBSCRIPTION_ENABLED`. Детали — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
@@ -183,6 +182,7 @@
 
 ## Сделано
 
+- ✅ **Аудит 11-29, В1: карта «схема случая» и истоки** — клиент не получает узел `origin` и его рёбра; карта kind concept до «Показать клиенту» ему недоступна (`client-mode-map.ts`, `mode-maps.service.ts`).
 - ✅ **Справочник терапевта: обход всех листов и починка ляпов** — issue #1859, PR #1860: «1. ещё» вместо пункта, «бокс 13.3» в тексте и «Источниках», техника в план с её листа, связи ПРЛ, сырые id техник, длинный заголовок и вкладки на телефоне.
 
 - ✅ **Справочник в контексте клиента (фронт)** — [#1856](https://github.com/gregoryKot/schema-telegram-botnest/issues/1856): блок «В справочнике» во вкладке «Концептуализация», плашка «Для клиента» с «×», метка «у клиента», блок «У клиентов» на листах режима и схемы в разделе «Справочник» (`useReferenceClient.tsx`, `GuideClientsBlock.tsx`), события `guide_client_context_open` (`concept`, `guide_clients`).

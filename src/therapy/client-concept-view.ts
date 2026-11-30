@@ -46,6 +46,13 @@ export const CLIENT_CONCEPT_HIDDEN: Record<string, string> = {
   history: 'история версий — клиент видит только текущую',
 };
 
+/**
+ * Типы узлов карты режимов, закрытые тем же решением, что `earlyExperience`:
+ * узел `origin` несёт текст детского опыта. client-mode-map.ts вырезает их
+ * из карты; спек сверяет с CLIENT_CONCEPT_HIDDEN.
+ */
+export const CLIENT_HIDDEN_NODE_TYPES: readonly string[] = ['origin'];
+
 /** Режим на схеме клиента: без `origin` (истоки) и `strategy` (задачи терапии). */
 export interface ClientModeLink {
   modeId: string;

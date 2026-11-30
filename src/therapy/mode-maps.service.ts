@@ -5,7 +5,11 @@ import { encryptRecord, decryptRecord, EncryptSchema } from '../utils/crypto';
 import { guardOverwrite } from '../utils/crypto-record';
 import { requireAffected } from '../utils/require-affected';
 import { clientMapAuthors } from './client-map-authors';
-import { clientModeMap, MODE_MAP_SCHEMA } from './client-mode-map';
+import {
+  clientModeMap,
+  conceptMapShown,
+  MODE_MAP_SCHEMA,
+} from './client-mode-map';
 import { normalizeModeMapKind } from './mode-map-kinds';
 
 // Declarative encryption schemas — single source of truth, so a newly added
@@ -127,9 +131,21 @@ export class ModeMapsService {
     const rows = await this.prisma.modeMap.findMany({
       where: { clientId: userId, therapistId: { in: authors } },
       orderBy: { updatedAt: 'desc' },
-      select: { id: true, title: true, kind: true, updatedAt: true },
+      select: {
+        id: true,
+        title: true,
+        kind: true,
+        updatedAt: true,
+        therapistId: true,
+        clientId: true,
+      },
     });
-    return rows.map((r) => decryptRecord(r, MODE_MAP_SCHEMA));
+    const shown: typeof rows = [];
+    for (const r of rows)
+      if (await conceptMapShown(this.prisma, r)) shown.push(r);
+    return shown.map(({ therapistId, clientId, ...r }) =>
+      decryptRecord(r, MODE_MAP_SCHEMA),
+    );
   }
 
   getMyModeMap(userId: bigint, mapId: number) {
