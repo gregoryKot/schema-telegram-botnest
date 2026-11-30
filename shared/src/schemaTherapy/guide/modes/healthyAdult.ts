@@ -34,6 +34,7 @@ export const buildHealthyAdultGuide = (tr: Tr): ModeGuide => ({
     'flashcards',
     'cognitive_work',
     'behavioral_experiment',
+    'assertiveness_rehearsal',
     'imagery_rescripting',
     'healthy_adult_plan',
     'values_overview',
