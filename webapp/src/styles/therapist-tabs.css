@@ -147,6 +147,7 @@
 .tb-ysq-delta { font-size: 13px; font-weight: 700; color: var(--text); }
 .tb-ysq-delta.is-zero { color: var(--text-sub); font-weight: 500; }
 .tb-ysq-chart { padding-top: 18px; border-top: 1px solid var(--panel-line); }
+.tb-ysq-card + .tb-ysq-chart { border-top: 0; padding-top: 0; } /* линия под таблицей уже делит блоки */
 .tb-chart-label { margin-bottom: 16px; }
 .tb-chart { width: 100%; overflow: visible; display: block; }
 .tb-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
@@ -155,6 +156,8 @@
 /* ── Записи клиента ───────────────────────────────────────────────────── */
 /* Записи — строки прямо на бумаге страницы между тонкими линиями (#1840), без белого листа: знак типа · заголовок
    и тип тихой подписью · дата; текст и поля — под колонкой заголовка. */
+/* Число у фильтра — через неразрывный пробел, без отступа: подчёркивание выбранного идёт одной линией. */
+.ds-count.lt-count.tb-notes-count { margin-left: 0; }
 .tb-notes { display: flex; flex-direction: column; border-top: 1px solid var(--panel-line); }
 .tb-notes > .tb-note { border-bottom: 1px solid var(--panel-line); }
 .tb-note { display: flex; flex-direction: column; gap: 6px; padding: 14px 4px; cursor: pointer; }

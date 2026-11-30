@@ -28,7 +28,7 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
       <div className="ds-head-row tb-notes-head">
         <TabTitle title="Записи клиента" className="tb-tab-title--desk" />
         <LineTabs look="quiet" className="lt-quiet--mark" label="Тип записей" value={filter} onPick={setFilter} tabs={FILTERS.map(f => (
-          { id: f.id, label: <>{f.label}<span className="ds-count lt-count">{counts[f.id]}</span></> }
+          { id: f.id, label: <>{f.label}{'\u00a0'}<span className="ds-count lt-count tb-notes-count">{counts[f.id]}</span></> }
         ))} />
       </div>
       {shown.length === 0 ? <PaperEmpty>В этой категории записей нет</PaperEmpty> : (
