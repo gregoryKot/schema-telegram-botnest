@@ -35,7 +35,7 @@ export const buildAbandonedChildGuide = (tr: Tr): ModeGuide => ({
     'pattern_breaking',
     'transitional_objects',
   ],
-  moreTechniques: ['limited_reparenting'],
+  moreTechniques: ['limited_reparenting', 'grief_chairwork'],
   betweenSessions: [
     {
       kind: 'task',
