@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Раскладка «По фазам» по исходникам css: колонка фазы вмещает строку пункта, лента не режет колонку, меню не шире экрана.
+// Раскладка «По фазам» по исходникам css: лента блоков, две колонки с 1024, строка пункта по ширине списка, меню не шире экрана.
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,35 +10,33 @@ const pathCss = read('therapist-path.css');
 const tabsCss = read('therapist-tabs.css');
 const body = (rules: ReturnType<typeof parseRules>, sel: string, media: (m: string) => boolean) =>
   rules.filter((r) => r.selectors.includes(sel) && media(r.media)).map((r) => r.body).join(';');
-const px = (text: string, re: RegExp) => Number(re.exec(text)?.[1] ?? Number.NaN);
-const wide = (m: string) => m.startsWith('@container ph');
-
-/** Тап-цель иконки и ширина кнопки «В фазу…» (поля 18+18 и текст) на касании — cabinet.css. */
-const ICON = 44, PHASE_BTN = 96, ROW_GAP = 8;
 
 describe('«По фазам»: раскладка', () => {
-  const track = body(pathCss, '.ph-track', wide);
-
-  it('широкая колонка вкладки: фазы в сетке с переносом, без горизонтальной прокрутки', () => {
-    expect(track).toMatch(/display:\s*grid/);
-    expect(track).toMatch(/repeat\(auto-fill,\s*minmax\(\d+px,\s*1fr\)\)/);
-    expect(pathCss.filter((r) => r.selectors.includes('.ph-track')).map((r) => r.body).join(';')).not.toMatch(/overflow-x|nowrap/);
+  it('лента — колонка блоков между линиями, без сетки и горизонтальной прокрутки', () => {
+    const track = pathCss.filter((r) => r.selectors.includes('.ph-track')).map((r) => r.body).join(';');
+    expect(track).toMatch(/flex-direction:\s*column/);
+    expect(track).not.toMatch(/grid|overflow-x|nowrap/);
+    expect(pathCss.some((r) => r.media.startsWith('@container ph'))).toBe(false);
   });
 
-  it('в самую узкую колонку влезает строка пункта: статус, «В фазу…», две иконки', () => {
-    const column = px(track, /minmax\((\d+)px/);
-    const pad = px(body(pathCss, '.ph-card', (m) => m === ''), /padding:\s*\d+px\s+(\d+)px/);
-    const status = px(body(tabsCss, '.pl-status', (m) => m === ''), /min-width:\s*(\d+)px/);
-    expect(column - 2 * pad).toBeGreaterThanOrEqual(status + ROW_GAP + PHASE_BTN + 2 * ICON);
+  it('фаза свёрнута, пока не раскрыта, на любой ширине', () => {
+    expect(body(pathCss, '.ph-card:not(.is-open) .ph-body', (m) => m === '')).toMatch(/display:\s*none/);
   });
 
-  it('узкая фаза: статус и действия одной строкой, текст — на всю ширину под ними', () => {
-    expect(body(pathCss, '.ph-card .pl-item', (m) => m === '')).toMatch(/flex-wrap:\s*wrap/);
-    expect(body(pathCss, '.ph-card .pl-body', (m) => m === '')).toMatch(/flex-basis:\s*100%/);
+  it('вкладка занимает рамку кабинета; с 1024 план и боковая колонка — 1.6fr и 1fr', () => {
+    expect(body(pathCss, '.ds-page.pl-page', (m) => m === '')).toMatch(/max-width:\s*var\(--tk-max\)/);
+    expect(body(pathCss, '.pl-cols', (m) => m.includes('min-width: 1024px'))).toMatch(/1\.6fr\)\s*minmax\(0,\s*1fr\)/);
   });
 
-  it('крайние пункты фазы не добавляют пустой отступ', () => {
-    expect(body(pathCss, '.ph-items > .pl-item:last-child', (m) => m === '')).toMatch(/padding-bottom:\s*0/);
+  it('строка пункта: текст на всю ширину, ярлык слева и действия справа переносятся при тесноте', () => {
+    expect(body(tabsCss, '.pl-item', (m) => m === '')).toMatch(/flex-wrap:\s*wrap/);
+    expect(body(tabsCss, '.pl-body > *', (m) => m === '')).toMatch(/flex:\s*1 0 100%/);
+    expect(body(tabsCss, '.pl-acts', (m) => m === '')).toMatch(/margin-left:\s*auto/);
+  });
+
+  it('ярлык статуса — тап-зона 44 через ::before, «В фазу…» не сжимается', () => {
+    expect(body(tabsCss, '.pl-status::before', (m) => m === '')).toMatch(/inset:\s*-10px/);
+    expect(body(tabsCss, '.pl-acts .ds-btn--secondary', (m) => m === '')).toMatch(/white-space:\s*nowrap/);
   });
 
   it('меню «В фазу…» — по содержимому и не шире экрана', () => {
