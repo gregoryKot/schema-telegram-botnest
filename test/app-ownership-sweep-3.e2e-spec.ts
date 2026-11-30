@@ -48,6 +48,7 @@ describe('e2e smoke: ownership sweep 3 (tracker aggregates + settings)', () => {
       get: (url: string) => auth(request(app.getHttpServer()).get(url)),
       post: (url: string, body: object = {}) =>
         auth(request(app.getHttpServer()).post(url)).send(body),
+      delete: (url: string) => auth(request(app.getHttpServer()).delete(url)),
     };
   }
 
@@ -137,6 +138,13 @@ describe('e2e smoke: ownership sweep 3 (tracker aggregates + settings)', () => {
 
     const bRatings = await b.get('/api/childhood-ratings');
     expect(bRatings.body.attachment).toBeUndefined();
+
+    // B не может стереть колесо A; A стирает своё: добавил → убрал → нигде нет.
+    await b.delete('/api/childhood-ratings');
+    expect((await a.get('/api/childhood-ratings')).body.attachment).toBe(7);
+    const del = await a.delete('/api/childhood-ratings');
+    expect(del.status).toBeLessThan(300);
+    expect((await a.get('/api/childhood-ratings')).body).toEqual({});
   });
 
   // Регрессия инцидента 2026-07-27: после распила api.controller (PR #43)

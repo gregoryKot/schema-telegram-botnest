@@ -21,7 +21,7 @@ export function ChildhoodResult({
   title,
   ratings,
   onBack,
-  onEdit,
+  onEdit, onDelete,
   onOpenSchema,
   onOpenSchemas,
   onOpenToday,
@@ -29,7 +29,7 @@ export function ChildhoodResult({
   title: React.ReactNode;
   ratings: Record<string, number>;
   onBack: () => void;
-  onEdit: () => void;
+  onEdit: () => void; onDelete: () => void;
   onOpenSchema: (schemaId: string) => void; onOpenSchemas?: () => void;
   /** Перейти в «Историю» трекера («Связать с сегодня»); без него плитка — без перехода. */
   onOpenToday?: () => void;
@@ -68,9 +68,8 @@ export function ChildhoodResult({
       <TherapyLine place="childhood_result" text={bridge.lineChildhood} className="chw-note" />
 
       <div className="ex2-foot">
-        <button type="button" className="ds-btn ds-btn--secondary" onClick={onEdit}>
-          Изменить
-        </button>
+        <button type="button" className="ds-btn ds-btn--secondary" onClick={onEdit}>Изменить</button>
+        <button type="button" className="ds-btn ds-btn--secondary" onClick={onDelete}>Удалить</button>
         <span className="ex2-spacer" />
         <button type="button" className="ds-btn" onClick={onBack}>
           Готово

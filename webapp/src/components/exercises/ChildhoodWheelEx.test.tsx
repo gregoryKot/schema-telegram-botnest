@@ -5,7 +5,7 @@
 // повторный заход обязан показать СОХРАНЁННЫЙ результат, а не пятёрки, которые
 // при сохранении затёрли бы настоящие ответы (потеря данных, паритет 2026-10).
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ChildhoodWheelEx } from './ChildhoodWheelEx';
 import { AddressFormContext } from '../../utils/addressForm';
@@ -15,6 +15,7 @@ vi.mock('../../api', () => ({
   api: {
     saveChildhoodRatings: vi.fn(),
     getChildhoodRatings: vi.fn(),
+    deleteChildhoodRatings: vi.fn(),
     updateSettings: vi.fn(),
     trackEvent: vi.fn(), // предупреждение моста к терапевту шлёт shown
   },
@@ -101,6 +102,26 @@ describe('ChildhoodWheelEx — первое прохождение', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Примеры – как это выглядит в жизни/ })[0]);
     fireEvent.click(screen.getByRole('button', { name: /≈2\/10/ }));
     expect(screen.getByText(/Мама пила/)).toBeTruthy();
+  });
+});
+
+describe('ChildhoodWheelEx — удаление колеса', () => {
+  it('удалил → сервер, зеркало «пройдено» и оценки хоста очищены', async () => {
+    mockApi.getChildhoodRatings.mockResolvedValue({ attachment: 2, autonomy: 8, expression: 6, play: 9, limits: 7 });
+    mockApi.deleteChildhoodRatings.mockResolvedValue(undefined);
+    localStorage.setItem('childhood_wheel_done', '1');
+    const onReset = vi.fn();
+    render(
+      <MemoryRouter>
+        <ChildhoodWheelEx onBack={vi.fn()} onReset={onReset} />
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Удалить' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Удалить' }));
+    await waitFor(() => expect(mockApi.deleteChildhoodRatings).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(onReset).toHaveBeenCalled());
+    expect(localStorage.getItem('childhood_wheel_done')).toBeNull();
   });
 });
 
