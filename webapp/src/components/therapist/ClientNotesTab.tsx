@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import '../../styles/therapist-tabs.css';
 import { buildNoteItems, countByFilter, filterNotes, FILTERS, type DiaryEntry, type ModeNoteData, type NoteFilter, type SchemaNoteData } from './notesModel';
 import { NoteCard } from './NoteCard';
@@ -6,7 +6,6 @@ import { TabTitle } from './TabTitle';
 import { PaperEmpty } from '../art/PaperEmpty';
 import { Pebbles } from '../art/PaperArt';
 import { LineTabs } from '../LineTabs';
-import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 
 interface Props { clientSchemaNotesData: SchemaNoteData[]; clientModeNotesData: ModeNoteData[]; clientDiary: DiaryEntry[] }
 
@@ -33,7 +32,7 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
         ))} />
       </div>
       {shown.length === 0 ? <PaperEmpty>В этой категории записей нет</PaperEmpty> : (
-        <div className="pp-leaf tb-notes" style={{ '--h': ENTITY_LOOK.diary.hue } as CSSProperties}>{/* один лист, r2 */}
+        <div className="tb-notes">
           {shown.map(item => <NoteCard key={item.key} item={item} expanded={openKey === item.key}
             onToggle={() => setOpenKey(openKey === item.key ? null : item.key)} />)}
         </div>
