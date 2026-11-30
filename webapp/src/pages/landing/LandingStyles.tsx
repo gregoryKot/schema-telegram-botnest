@@ -76,7 +76,7 @@ export function LandingStyles() {
         @media (max-width:900px) {
           .hero-below        { grid-template-columns:1fr; gap:0; }
           .hero-person       { display:none; }
-          .about-inner  { grid-template-columns:1fr; }
+          .about-inner  { grid-template-columns:1fr; } .about-photo { max-width:200px; }
           .bento-grid   { grid-template-columns:1fr; gap:28px; }
           .process-grid { grid-template-columns:1fr; gap:32px; }
           .process-grid > div { border-left:none !important; padding:0 !important; }
