@@ -1,9 +1,24 @@
 // Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx). Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в couplesTechniqueSign.ts; 'emotional_learning_inquiry' — в stevensTechniqueSign.ts.
 // Первые 14 — GuideSignsTechniques.tsx и мотивы кабинета, остальные — TechniqueSigns*.tsx.
 import type {
-  BorrowedTechniqueId, CambridgeTechniqueId, CoreTechniqueId, SchemaTechniqueId, TechniqueId,
-  YoungTechniqueId, ArntzTechniqueId, ArntzJacobTechniqueId, FarrellTechniqueId, HeathTechniqueId, RoedigerTechniqueId,
-  LuzTechniqueId, VreeswijkTechniqueId, RafaeliTechniqueId, KahyaTechniqueId, KelloggCriticTechniqueId, KelloggDreamTechniqueId, FarrellShawTechniqueId,
+  BorrowedTechniqueId,
+  CambridgeTechniqueId,
+  CoreTechniqueId,
+  SchemaTechniqueId,
+  TechniqueId,
+  YoungTechniqueId,
+  ArntzTechniqueId,
+  ArntzJacobTechniqueId,
+  FarrellTechniqueId,
+  HeathTechniqueId,
+  RoedigerTechniqueId,
+  LuzTechniqueId,
+  VreeswijkTechniqueId,
+  RafaeliTechniqueId,
+  KahyaTechniqueId,
+  KelloggCriticTechniqueId,
+  KelloggDreamTechniqueId,
+  FarrellShawTechniqueId,
 } from '../../../../shared/src/schemaTherapy/guide/techniqueIds';
 import type { GuideSign } from './guideSignsModel';
 import { COUPLES_TECHNIQUE_SIGN } from './couplesTechniqueSign';
@@ -130,16 +145,24 @@ const VREESWIJK_TECHNIQUE_SIGN: Record<VreeswijkTechniqueId, GuideSign> = {
   three_minute_breathing_space: 'breathing_space',
   mindfulness_practices: 'body_scan',
   schema_awareness_practice: 'schema_lens',
-  healthy_modes_mindfulness: 'healthy_light', mindful_juggling: 'juggling_balls', mindful_talk_with_close_ones: 'pause_talk',
+  healthy_modes_mindfulness: 'healthy_light',
+  mindful_juggling: 'juggling_balls',
+  mindful_talk_with_close_ones: 'pause_talk',
 };
 
 const RAFAELI_TECHNIQUE_SIGN: Record<RafaeliTechniqueId, GuideSign> = {
   rupture_repair: 'rupture_mend',
   historical_life_review: 'life_columns',
 };
-const KAHYA_TECHNIQUE_SIGN: Record<KahyaTechniqueId, GuideSign> = { inner_home_resourcing: 'shelter' };
-const KELLOGG_CRITIC_TECHNIQUE_SIGN: Record<KelloggCriticTechniqueId, GuideSign> = { affirming_voice: 'need_expression' };
-const KELLOGG_DREAM_TECHNIQUE_SIGN: Record<KelloggDreamTechniqueId, GuideSign> = { dream_chairwork: 'balance_axes' };
+const KAHYA_TECHNIQUE_SIGN: Record<KahyaTechniqueId, GuideSign> = {
+  inner_home_resourcing: 'shelter',
+};
+const KELLOGG_CRITIC_TECHNIQUE_SIGN: Record<
+  KelloggCriticTechniqueId,
+  GuideSign
+> = { affirming_voice: 'need_expression' };
+const KELLOGG_DREAM_TECHNIQUE_SIGN: Record<KelloggDreamTechniqueId, GuideSign> =
+  { dream_chairwork: 'balance_axes' };
 
 export const TECHNIQUE_SIGN: Record<TechniqueId, GuideSign> = {
   ...CORE_TECHNIQUE_SIGN,
