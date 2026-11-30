@@ -1,6 +1,6 @@
 import React from 'react';
 import { useReveal } from '../../components/landing-kit-hooks';
-import { EDUCATION, EDUCATION_MORE, type EducationItem } from './education';
+import { EDUCATION_GROUPS, type EducationItem } from './education';
 
 function EducationRow({ item }: { item: EducationItem }) {
   return (
@@ -35,14 +35,15 @@ export function EducationSection() {
             </p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {EDUCATION.map(item => <EducationRow key={item.title} item={item} />)}
             {/* Нативное раскрытие: работает с клавиатуры и без скрипта. */}
-            <details style={{ borderTop: '1px solid var(--line)' }}>
-              <summary style={{ minHeight: 44, padding: '14px 0', boxSizing: 'border-box', cursor: 'pointer', fontSize: 13, fontWeight: 600, color: 'var(--accent)' }}>
-                Ещё обучение: короткие курсы и конференции · {EDUCATION_MORE.length}
-              </summary>
-              {EDUCATION_MORE.map(item => <EducationRow key={item.title} item={item} />)}
-            </details>
+            {EDUCATION_GROUPS.map(group => (
+              <details key={group.title} open={group.open} style={{ borderTop: '1px solid var(--line-strong)' }}>
+                <summary style={{ minHeight: 44, padding: '14px 0', boxSizing: 'border-box', cursor: 'pointer', fontSize: 11, fontWeight: 700, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--text-sub)' }}>
+                  {group.title} · {group.items.length}
+                </summary>
+                {group.items.map(item => <EducationRow key={item.title} item={item} />)}
+              </details>
+            ))}
           </div>
         </div>
       </section>
