@@ -58,11 +58,7 @@ export function sanitizeCabinetMeta(
       ? { source }
       : undefined;
   }
-  if (
-    name === 'guide_client_context_open' ||
-    name === 'guide_concept_add' ||
-    name === 'guide_concept_remove'
-  )
+  if (/^guide_(client_context_open|concept_add|concept_remove)$/.test(name))
     return sanitizeGuideClientContext(meta, name);
   if (name === 'search_result_open') {
     // Вид результата, «был ли запрос» и «из недавнего»; сам запрос сюда не доходит.

@@ -1840,7 +1840,7 @@
   "src/api/account-api.module.ts": 17,
   "src/api/account-delete.controller.ts": 81,
   "src/api/account-export.controller.ts": 45,
-  "src/api/analytics-meta.sanitize-cabinet.ts": 73,
+  "src/api/analytics-meta.sanitize-cabinet.ts": 74,
   "src/api/analytics-meta.sanitize-case.ts": 65,
   "src/api/analytics-meta.sanitize-data-export.ts": 27,
   "src/api/analytics-meta.sanitize-first-tour.ts": 19,
