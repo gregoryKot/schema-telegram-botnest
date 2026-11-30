@@ -58,3 +58,11 @@ export function pickWeeklyRepeat(
   }
   return need ? { kind: 'need', key: need[0], count: need[1] } : null;
 }
+
+/** Понедельник 00:00 UTC текущей недели. */
+export function mondayStartUtc(now: Date): Date {
+  const day = (now.getUTCDay() + 6) % 7;
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - day),
+  );
+}

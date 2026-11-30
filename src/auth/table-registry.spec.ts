@@ -155,6 +155,8 @@ const OTHER_MODELS: Record<string, string> = {
   Article: 'контент сайта, автор — владелец проекта',
   HealthyAdultPhrase: 'пул фраз канала «Здоровый Взрослый», контент',
   HealthyAdultPost: 'журнал публикаций канала, контент',
+  BroadcastRun:
+    'журнал рассылок админа (текст объявления и счётчики), данных клиента нет; adminId — id админа, см. PERSON_REF_COLUMNS',
   ChannelDelivery: 'журнал доставок в площадки канала, инфраструктура',
   CronLease:
     'аренда прогона крона между инстансами: имя расписания, время и имя процесса — инфраструктура, пользователя в строке нет',
@@ -218,6 +220,8 @@ describe('Классификация моделей: ни одна не оста
 const PERSON_REF_COLUMNS: Record<string, string> = {
   'Booking.clientTelegramId':
     'удаление — обнуляется в account.delete.ts вместе с userId; слияние не нужно: это адрес того же человека в Telegram, пишет его только запись из приложения из проверенной подписи (C-9), анонимная форма — нет',
+  'BroadcastRun.adminId':
+    'удаление и слияние не нужны: журнал рассылок админа, это id админа (ADMIN_ID) и счётчики, данных клиента нет; пишется через canonicalUserId',
   'LoginTicket.approvedUserId':
     'удаление — deleteMany по этой оси в account.delete.ts (L3); слияние — remapAssignerRefs переназначает на target',
   'LoginTicket.shownToTelegramId':

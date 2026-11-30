@@ -5,6 +5,7 @@
 // Telegram склеивают визитку с продуктом, а /reviews — с главной. JSON-LD
 // указывает на kotlarewski.gr уже в самом файле.
 import { RequestMethod } from '@nestjs/common';
+import { requestHost } from './infra/request-host';
 import type { Request, Response } from 'express';
 import type { LandingText } from './booking/landing-price';
 import { REVALIDATE } from './infra/static-cache';
@@ -61,15 +62,16 @@ export function practiceIndexMiddleware(
 ) {
   return async (req: Request, res: Response, next: () => void) => {
     const path = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+    const host = requestHost(req);
     if (
       !html ||
-      !aliasHosts.has(req.hostname) ||
+      !aliasHosts.has(host) ||
       !PRACTICE_PREVIEW_PAGES.includes(path)
     ) {
       next();
       return;
     }
-    const body = await landingText(practicePageHtml(html, req.hostname, path));
+    const body = await landingText(practicePageHtml(html, host, path));
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', REVALIDATE);
     res.send(body);
