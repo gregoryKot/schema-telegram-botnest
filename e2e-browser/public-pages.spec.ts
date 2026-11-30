@@ -99,7 +99,9 @@ test.describe('визитка практики: таблица строк', () =
       .toBeGreaterThan(0);
   });
 
-  test('строка раскрывается с клавиатуры и закрывается обратно', async ({ page }) => {
+  test('строка раскрывается с клавиатуры и закрывается обратно', async ({
+    page,
+  }) => {
     await page.goto('/?site=personal', { waitUntil: 'networkidle' });
     const row = page.getByRole('button', { name: /^Подход/ });
     await expect(row).toHaveAttribute('aria-expanded', 'false');
@@ -112,15 +114,24 @@ test.describe('визитка практики: таблица строк', () =
   });
 
   for (const width of [390, 1280]) {
-    test(`${width}px: нет горизонтальной прокрутки, строки и кнопки не ниже 44px`, async ({ page }) => {
+    test(`${width}px: нет горизонтальной прокрутки, строки и кнопки не ниже 44px`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/?site=personal', { waitUntil: 'networkidle' });
       const rows = page.locator('.pq-sum');
       for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).click();
       const m = await page.evaluate(() => ({
-        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        small: [...document.querySelectorAll<HTMLElement>('.pq-sum, .pq-btn, .pq-top a, .pq-foot a')]
-          .filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.textContent),
+        overflow:
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+        small: [
+          ...document.querySelectorAll<HTMLElement>(
+            '.pq-sum, .pq-btn, .pq-top a, .pq-foot a',
+          ),
+        ]
+          .filter((e) => e.getBoundingClientRect().height < 43.5)
+          .map((e) => e.textContent),
       }));
       expect(m.overflow).toBe(0);
       expect(m.small).toEqual([]);
