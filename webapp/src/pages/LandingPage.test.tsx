@@ -338,6 +338,83 @@ describe('LandingPage — тема', () => {
   });
 });
 
+// Запись скрыта, пока человек не нажал «Записаться» (или не пришёл по ссылке с #booking).
+describe('LandingPage — запись раскрывается по кнопке', () => {
+  const originalLocation = window.location;
+  const setLoc = (extra: object) => Object.defineProperty(window, 'location', {
+    value: { ...originalLocation, hostname: 'kotlarewski.ru', ...extra }, configurable: true, writable: true,
+  });
+  afterEach(() => { Object.defineProperty(window, 'location', { value: originalLocation, configurable: true, writable: true }); });
+  const section = () => document.getElementById('booking')!;
+  const buttons = () => [screen.getByText('Записаться на знакомство'), screen.getByText('Записаться')];
+
+  it('закрыта по умолчанию: блок скрыт, у обеих кнопок aria-expanded=false и aria-controls=booking', async () => {
+    setLoc({ hash: '' });
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(section().hasAttribute('hidden')).toBe(true);
+    for (const b of buttons()) {
+      expect(b.getAttribute('aria-expanded')).toBe('false');
+      expect(b.getAttribute('aria-controls')).toBe('booking');
+    }
+  });
+
+  it.each([['Записаться на знакомство'], ['Записаться']])('клик по «%s» раскрывает блок, ставит фокус в имя и не закрывает при повторе', async (label) => {
+    setLoc({ hash: '' });
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    fireEvent.click(screen.getByText(label));
+    expect(section().hasAttribute('hidden')).toBe(false);
+    expect(buttons().every((b) => b.getAttribute('aria-expanded') === 'true')).toBe(true);
+    expect(document.activeElement).toBe(document.getElementById('booking-name'));
+    fireEvent.click(screen.getByText(label));
+    expect(section().hasAttribute('hidden')).toBe(false);
+  });
+
+  it('#booking в адресе раскрывает блок при загрузке', async () => {
+    setLoc({ hash: '#booking' });
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(section().hasAttribute('hidden')).toBe(false);
+  });
+
+  it('смена хэша на #booking раскрывает блок', async () => {
+    setLoc({ hash: '' });
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    setLoc({ hash: '#booking' });
+    act(() => { window.dispatchEvent(new Event('hashchange')); });
+    expect(section().hasAttribute('hidden')).toBe(false);
+  });
+});
+
+// Телефон: шапка в одну строку (домен и «Записаться»), «Статьи», «Telegram» и тему несёт футер.
+describe('LandingPage — шапка и футер на телефоне', () => {
+  const origMatchMedia = window.matchMedia;
+  afterEach(() => { window.matchMedia = origMatchMedia; });
+  const mockPhone = (phone: boolean) => { window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: phone && q.includes('max-width: 767px'), media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia; };
+
+  it('телефон: в шапке только «Записаться», тема, Telegram и «Статьи» — в футере', async () => {
+    mockPhone(true);
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    const head = document.querySelector('.pq-top')!;
+    expect(Array.from(head.querySelectorAll('a, button')).map((e) => e.textContent)).toEqual(['Записаться']);
+    const foot = document.querySelector('.pq-foot')!;
+    expect(Array.from(foot.querySelectorAll('a, button')).map((e) => e.textContent)).toEqual(['Тёмная', 'Telegram', 'Статьи', 'Политика конфиденциальности']);
+    fireEvent.click(screen.getByRole('button', { name: 'Переключить тему' }));
+    expect(localStorage.getItem('app_theme')).toBe('dark');
+  });
+
+  it('компьютер: «Статьи», Telegram и тема в шапке, в футере только «Статьи» и политика', async () => {
+    mockPhone(false);
+    mockApi.getBookingOptions.mockResolvedValue([]);
+    await act(async () => { renderPage(); });
+    expect(Array.from(document.querySelectorAll('.pq-top a, .pq-top button')).map((e) => e.textContent)).toEqual(['Тёмная', 'Статьи', 'Telegram', 'Записаться']);
+    expect(Array.from(document.querySelectorAll('.pq-foot a, .pq-foot button')).map((e) => e.textContent)).toEqual(['Статьи', 'Политика конфиденциальности']);
+  });
+});
+
 // Запись физически принимается только на сайте практики: на другом хосте кнопка уводит туда.
 describe('LandingPage — «Записаться» ведёт на правильный сайт по хосту', () => {
   const originalLocation = window.location;

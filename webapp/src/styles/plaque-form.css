@@ -1,27 +1,31 @@
-/* Блок «Запись» визитки («Табличка на двери»): строки формы на линиях 1px, подпись слева 200px (на телефоне — над полем),
-   прямые углы, без карточек и теней. Только внутри .plaque: другие экраны с полями записи не меняются. */
+/* Блок «Запись» визитки — продолжение таблицы: строки формы на линиях 1px, подпись слева той же ширины, что у строк (170px),
+   поля без рамок, прямые углы, без карточек и теней. Только внутри .plaque: другие экраны с полями записи не меняются. */
 .plaque .bk-form { display: flex; flex-direction: column; }
 .plaque .bk-field {
-  --label-gap: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 16px 0;
+  --label-gap: 0; display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 8px 0;
   border-top: 1px solid var(--paper-sunk); font-size: 18px; line-height: 1.45;
 }
-.plaque .bk-field > label { flex: 0 0 200px; }
-.plaque .bk-field-body { flex: 1 1 280px; min-width: 0; }
-.plaque .bk-field .ds-input, .plaque .bk-field .ds-textarea { font: inherit; font-size: 18px; color: var(--pq-ink); border-radius: 0; }
-.plaque .bk-field .ds-input { height: 30px; padding: 0; border: 0; border-bottom: 2px solid var(--pq-ink); }
-.plaque .bk-field .ds-textarea { padding: 10px 12px; border: 1.5px solid var(--pq-ink); }
-.plaque .bk-field .ds-input:focus, .plaque .bk-field .ds-textarea:focus { border-color: var(--pq-ink); box-shadow: none; }
-.plaque .bk-field .u-mb10 { margin-bottom: 12px; }
-.plaque .pa-chips-line { gap: 8px; border-bottom: 0; }
-.plaque .ds-chip.pa-chip.pa-chip--line {
-  min-height: 44px; margin: 0; padding: 11px 16px; font-size: 16px; font-weight: 500;
-  border: 1.5px solid var(--pq-ink); background: none; color: var(--pq-ink);
+.plaque .bk-field > label { flex: 0 0 170px; padding: 9px 0; } /* строка подписи совпадает с центром поля 44px */
+.plaque .bk-field-body { flex: 1 1 200px; min-width: 0; font-weight: 500; }
+.plaque .bk-field .ds-input, .plaque .bk-field .ds-textarea {
+  display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: var(--pq-ink);
+  font: inherit; font-size: 18px; font-weight: 500; line-height: 1.45;
 }
-.plaque .ds-chip.pa-chip.pa-chip--line.is-on { background: var(--pq-ink); color: var(--pq-paper); border-color: var(--pq-ink); font-weight: 500; }
+.plaque .bk-field .ds-input { height: 44px; }
+.plaque .bk-field .ds-textarea { box-sizing: border-box; min-height: 78px; padding: 9px 0; field-sizing: content; }
+.plaque .bk-field .ds-input:focus-visible, .plaque .bk-field .ds-textarea:focus-visible { box-shadow: none; outline-offset: -2px; } /* одинарное кольцо, без второй обводки */
+.plaque .bk-field ::placeholder { color: var(--pq-grey); font-weight: 400; }
+.plaque .bk-channels { gap: 0 20px; margin-bottom: 0; border-bottom: 0; }
+.plaque .pa-chips-line:not(.bk-channels) { gap: 8px; border-bottom: 0; }
+.plaque .pa-chips-line:not(.bk-channels) .ds-chip.pa-chip.pa-chip--line {
+  margin: 0; padding: 11px 16px; font-size: 16px; font-weight: 500; border: 1px solid var(--pq-ink); color: var(--pq-ink);
+}
+.plaque .pa-chips-line:not(.bk-channels) .ds-chip.pa-chip.pa-chip--line.is-on { background: var(--pq-ink); color: var(--pq-paper); font-weight: 500; }
 .plaque .bk-consent {
-  display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 16px 0 24px;
-  border-top: 1px solid var(--paper-sunk); font-size: 16px; line-height: 1.45; cursor: pointer;
+  display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 15px 0;
+  border-top: 1px solid var(--paper-sunk); border-bottom: 1px solid var(--paper-sunk); font-size: 16px; line-height: 1.45; cursor: pointer;
 }
+.plaque .bk-form .pq-cta { margin-top: 20px; }
 .plaque .bk-consent input {
   appearance: none; position: relative; flex: 0 0 22px; width: 22px; height: 22px; margin: 0;
   border: 1.5px solid var(--pq-ink); border-radius: 0; background: none; cursor: pointer;
@@ -32,7 +36,7 @@
   border: solid var(--pq-paper); border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 .plaque .bk-consent a, .plaque .bk-error a { color: inherit; text-decoration: underline; }
-.plaque .bk-error { margin: 0 0 16px; font-size: 16px; color: var(--accent-red); }
+.plaque .bk-error { margin: 16px 0 0; font-size: 16px; color: var(--accent-red); }
 .plaque .bk-done { padding: 16px 0 0; border-top: 1px solid var(--paper-sunk); }
 .plaque .bk-done h3 { margin: 0 0 12px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
 .plaque .bk-done p { margin: 0 0 16px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }
@@ -44,3 +48,8 @@
   margin: 16px 0 0; background: var(--pq-red); color: var(--pq-on-red); border: 0; border-radius: 0; box-shadow: none;
 }
 .plaque [data-crisis-card] [aria-hidden="true"] { display: none; }
+
+/* Телефон (PHONE_MEDIA): подпись над полем — без выравнивающего отступа. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .plaque .bk-field > label { padding: 0; }
+}

@@ -113,12 +113,23 @@ test.describe('визитка практики: таблица строк', () =
     await expect(row).toHaveAttribute('aria-expanded', 'false');
   });
 
+  // На 127.0.0.1 «Записаться» уводит на сайт практики (хост не kotlarewski), поэтому блок открываем ссылкой #booking.
+  test('запись скрыта, пока не нажали «Записаться»; #booking раскрывает её сразу', async ({
+    page,
+  }) => {
+    await page.goto('/?site=personal', { waitUntil: 'networkidle' });
+    await expect(page.locator('#booking')).toBeHidden();
+    await page.goto('/?site=personal#booking', { waitUntil: 'networkidle' });
+    await expect(page.locator('#booking')).toBeVisible();
+    await expect(page.locator('#booking-name')).toBeVisible();
+  });
+
   for (const width of [390, 1280]) {
     test(`${width}px: нет горизонтальной прокрутки, строки и кнопки не ниже 44px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto('/?site=personal', { waitUntil: 'networkidle' });
+      await page.goto('/?site=personal#booking', { waitUntil: 'networkidle' });
       const rows = page.locator('.pq-sum');
       for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).click();
       const m = await page.evaluate(() => ({
@@ -127,7 +138,7 @@ test.describe('визитка практики: таблица строк', () =
           document.documentElement.clientWidth,
         small: [
           ...document.querySelectorAll<HTMLElement>(
-            '.pq-sum, .pq-btn, .pq-top a, .pq-top button, .pq-foot a',
+            '.pq-sum, .pq-btn, .pq-top a, .pq-top button, .pq-foot a, .pq-foot button',
           ),
         ]
           .filter((e) => e.getBoundingClientRect().height < 43.5)

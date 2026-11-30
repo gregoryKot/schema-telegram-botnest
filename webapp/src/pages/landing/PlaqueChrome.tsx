@@ -25,8 +25,8 @@ export function PlaqueFooter({ phone, theme, onToggleTheme }: ChromeProps) {
     <footer className="pq-foot">
       <span>Григорий Котляревский. Работаю в подходе схема-терапия, онлайн.</span>
       <nav aria-label="Ссылки">
-        {phone && <><ThemeBtn theme={theme} onToggleTheme={onToggleTheme} /> · <TgA /> · </>}
-        <a href="/articles">Статьи</a> · <a href="/privacy">Политика конфиденциальности</a>
+        {phone && <><ThemeBtn theme={theme} onToggleTheme={onToggleTheme} /><TgA /></>}
+        <a href="/articles">Статьи</a>{!phone && ' · '}<a href="/privacy">Политика конфиденциальности</a>
       </nav>
     </footer>
   );

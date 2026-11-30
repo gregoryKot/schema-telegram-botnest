@@ -21,7 +21,7 @@
   --font-sans: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --sans: var(--font-sans);
   --serif: 'Unbounded', system-ui, sans-serif; --font-serif: var(--serif);
-  --label-size: 18px; --label-weight: 400; --label-spacing: 0; --label-transform: none;
+  --ta-resize: none; --label-size: 18px; --label-weight: 400; --label-spacing: 0; --label-transform: none;
   --r-2: 0; --r-4: 0; --r-6: 0; --r-8: 0; --r-10: 0; --r-12: 0; --r-14: 0; --r-16: 0; --r-20: 0; --r-pill: 0;
   box-sizing: border-box; padding: 0 5%;
   background: var(--pq-paper); color: var(--pq-ink); font-family: var(--font-sans);
@@ -41,8 +41,8 @@ html[data-theme="dark"] .plaque {
   padding: 16px 0; border-bottom: 3px solid var(--pq-ink); font-size: 15px; font-weight: 500;
 }
 .pq-top nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; }
-.pq-top a, .pq-top button, .pq-foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.pq-top button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pq-top a, .pq-top button, .pq-foot a, .pq-foot button { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.pq-top button, .pq-foot button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .pq-name {
   margin: 0; padding: 44px 0 36px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800;
   font-size: clamp(34px, 9.2vw, 112px); line-height: 0.98; letter-spacing: -0.035em;
@@ -93,8 +93,18 @@ html[data-theme="dark"] .plaque {
 .pq-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 18%; filter: grayscale(1) contrast(1.08); }
 .pq-photo figcaption { background: var(--pq-red); color: var(--pq-on-red); padding: 16px 20px; font-size: 16px; line-height: 1.4; font-weight: 500; }
 
-.pq-book { display: flex; flex-wrap: wrap; gap: 20px 64px; border-top: 3px solid var(--pq-ink); padding: 34px 0 76px; scroll-margin-top: 12px; }
-.pq-book h2 { flex: 0 0 300px; max-width: 100%; margin: 0; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
-.pq-book-body { flex: 1 1 480px; min-width: 0; }
-.pq-book-lead { margin: 0 0 24px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }
+.pq-book { border-top: 3px solid var(--pq-ink); padding-top: 28px; scroll-margin-top: 12px; }
+.pq-book[hidden] { display: none; }
+.pq-book h2 { margin: 0 0 14px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
+.pq-book-lead { margin: 0 0 20px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }
+.pq-foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
 .pq-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px; border-top: 3px solid var(--pq-ink); padding: 8px 0 32px; font-size: 15px; color: var(--pq-grey); }
+
+/* Телефон: условие — PHONE_MEDIA (utils/phoneLayout.ts), буквально; строки плотнее, кнопки на всю ширину. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .pq-sum { align-items: center; gap: 12px; padding: 10px 0; }
+  .pq-label { font-size: 14px; line-height: 1.25; }
+  .pq-answer { font-size: 17px; line-height: 1.3; }
+  .pq-cta .pq-btn { width: 100%; text-align: center; }
+  .pq-foot nav { column-gap: 20px; }
+}

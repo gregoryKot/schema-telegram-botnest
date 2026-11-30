@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PHONE_MEDIA, DESKTOP_MEDIA } from './phoneLayout';
-import { SPREAD_MEDIA, SPREAD_COLUMN_MEDIA, parseRules, type Rule } from '../styles/cssRules.test-helpers';
+import { SPREAD_MEDIA, SPREAD_COLUMN_MEDIA, parseRules, isPhone, type Rule } from '../styles/cssRules.test-helpers';
 
 const SRC = path.resolve(__dirname, '..');
 /** Общие стили shared/ сайт подключает так же, как свои: условие то же. */
@@ -128,9 +128,17 @@ describe('визитка: на телефоне подпись над ответ
   const basis = (sel: string) => Number(/flex:\s*\d+\s+\d+\s+(\d+)px/.exec(body(sel))?.[1]);
   const PHONE_CONTENT = 390 * 0.9; // 5% полей с каждой стороны
 
-  it('без @media: ничего не прячется и не перестраивается по ширине', () => {
-    expect(rules.filter((r) => r.media)).toEqual([]);
-    expect(rules.some((r) => /display:\s*none/.test(r.body))).toBe(false);
+  it('единственный @media — канонический блок телефона; фото и таблица не прячутся', () => {
+    expect([...new Set(rules.filter((r) => r.media).map((r) => r.media))].every(isPhone)).toBe(true);
+    expect(rules.filter((r) => /display:\s*none/.test(r.body)).flatMap((r) => r.selectors)).toEqual(['.pq-book[hidden]']);
+  });
+
+  it('телефон: строка таблицы плотнее, «+» по центру, кнопки записи на всю ширину', () => {
+    const phone = rules.filter((r) => isPhone(r.media));
+    const get = (sel: string) => phone.filter((r) => r.selectors.includes(sel)).map((r) => r.body).join(';');
+    expect(get('.pq-sum')).toMatch(/align-items:\s*center/);
+    expect(get('.pq-sum')).toMatch(/padding:\s*10px 0/);
+    expect(get('.pq-cta .pq-btn')).toMatch(/width:\s*100%/);
   });
 
   it('колонка с таблицей шире содержимого телефона, значит фото переносится под неё', () => {

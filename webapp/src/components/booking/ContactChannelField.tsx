@@ -30,7 +30,7 @@ export function ContactChannelField({
   return (
     <div className="bk-field">
       <label style={labelStyle} htmlFor={id}>Где вам удобнее отвечать *</label>
-      <div className="bk-field-body"><div className="pa-chips-line u-mb10">
+      <div className="bk-field-body"><div className="pa-chips-line bk-channels u-mb10">
           {CONTACT_CHANNELS.map((c) => (
             <Chip key={c} active={c === channel} onClick={() => onChannelChange(c)}>{contactChannelLabel(c)}</Chip>
           ))}

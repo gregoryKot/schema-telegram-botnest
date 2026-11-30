@@ -44,7 +44,7 @@ export function BookingForm() {
         <div className="bk-field-body"><input id="booking-name" className="ym-disable-keys ds-input" placeholder="Ваше имя" value={name} onChange={e => setName(e.target.value)} required maxLength={BOOKING_NAME_MAX} /></div>
       </div>
       <ContactChannelField id="booking-contact" channel={channel} onChannelChange={setChannel} value={contact} onChange={setContact} labelStyle={labelSt} />
-      <RequestField value={message} onChange={setMessage} labelStyle={labelSt} minHeight={96} max={BOOKING_MESSAGE_MAX} />
+      <RequestField value={message} onChange={setMessage} labelStyle={labelSt} minHeight={78} max={BOOKING_MESSAGE_MAX} />
       <label className="bk-consent">
         <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
         <span>Я принимаю <a href="/privacy" target="_blank">Политику конфиденциальности</a> и даю согласие на обработку данных</span>
