@@ -3,7 +3,7 @@ import { asTherapist, OFFLINE_CLIENT } from '/home/user/schema-telegram-botnest/
 
 const OUT = '/tmp/claude-0/-home-user-schema-telegram-botnest/e3813ab2-27e6-528a-b723-0e16cba4b093/scratchpad/shots/out';
 const VIEWPORTS = [
-  { tag: '1280', width: 1280, height: 800 },
+  { tag: '1280', width: 1280, height: 1500 },
   { tag: '375', width: 375, height: 812 },
 ];
 const SCREENS: Record<string, { path: string }> = {
@@ -15,6 +15,7 @@ const SCREENS: Record<string, { path: string }> = {
   sessions: { path: '/cabinet/' + OFFLINE_CLIENT.urlCode + '/sessions' },
   tasks: { path: '/cabinet/' + OFFLINE_CLIENT.urlCode + '/tasks' },
   schemas: { path: '/cabinet/' + OFFLINE_CLIENT.urlCode + '/schemas' },
+  'session-work': { path: '/cabinet/' + OFFLINE_CLIENT.urlCode + '/sessions' },
   notes: { path: '/cabinet/' + OFFLINE_CLIENT.urlCode + '/notes' },
 };
 const wanted = (process.env.SHOTS ?? 'clients').split(',').map((s) => s.trim()).filter(Boolean);
@@ -57,10 +58,41 @@ for (const name of wanted) {
       const handle = await stubApi(page, { session: 'client' });
       await asTherapist(page, handle);
       handle.overrides.set('GET /api/therapy/clients', CLIENTS);
+      const cid = -57;
+      const nowIso = new Date().toISOString();
+      const pItem = (id: number, text: string, status: string, phaseId: number | null, extra: object = {}) => ({
+        id, clientId: String(cid), rubric: 'custom', text, status, position: id, sourceAddress: null, source: null,
+        taskId: null, phaseId, createdAt: nowIso, updatedAt: nowIso, ...extra });
+      const ph = (id: number, position: number, name: string, tpl: string, weeks: number, startedAt: string | null, endedAt: string | null) =>
+        ({ id, position, name, goal: null, weeks, templatePhaseId: tpl, startedAt, endedAt, criteriaDone: [], note: null });
+      handle.overrides.set(`GET /api/therapy/path/${cid}`, { path: { id: 1, clientId: String(cid), startDate: '2026-09-01', templateId: 'general', createdAt: nowIso, updatedAt: nowIso, phases: [
+        ph(1, 0, 'Оценка и концептуализация', 'assessment', 4, '2026-09-01', '2026-09-28'),
+        ph(2, 1, 'Режимы и осознавание', 'bonding', 8, '2026-09-28', null),
+        ph(3, 2, 'Работа с Критиком', 'change', 8, null, null)] } });
+      handle.overrides.set(`GET /api/therapy/plan/${cid}`, [
+        pItem(1, 'Собрать историю и запрос', 'done', 1),
+        pItem(2, 'Стул Уязвимого Ребёнка: назвать потребность', 'active', 2, { rubric: 'between' }),
+        pItem(3, 'Разобрать убеждение «меня бросят»', 'planned', 2, { rubric: 'between' }),
+        pItem(4, 'Дневник режимов три раза в неделю', 'active', 2, { taskId: 5 }),
+        pItem(5, 'Письмо Критику', 'planned', 3), pItem(6, 'Диалог режимов на стульях', 'planned', 3),
+      ]);
+      handle.overrides.set(`GET /api/therapy/notes/${cid}/plan-work`, { entries: [
+        { noteId: 11, date: '2026-11-27', planItemIds: [2, 4] }, { noteId: 10, date: '2026-11-13', planItemIds: [2] }, { noteId: 9, date: '2026-09-02', planItemIds: [1] } ] });
+      const note = (id: number, date: string, text: string, planItemIds: number[]) => ({ id, therapistId: 1, clientId: String(cid), date, text, planItemIds, work: [], createdAt: nowIso });
+      handle.overrides.set(`GET /api/therapy/notes/${cid}`, { total: 3, notes: [
+        note(11, '2026-11-27', 'Работали со Стулом Уязвимого Ребёнка, назвали потребность в заботе.', [2, 4]),
+        note(10, '2026-11-13', 'Разобрали дневник режимов, договорились о задании.', [2]),
+        note(9, '2026-09-02', 'Знакомство, правила связи.', [1]) ] });
       await page.goto(screen.path);
       await page.waitForLoadState('networkidle');
       await page.waitForFunction(() => !document.querySelector('[aria-busy="true"], .skeleton, [class*="skeleton"]'), null, { timeout: 15_000 }).catch(() => {});
       await page.waitForTimeout(800);
+      if (name === 'session-work') {
+        await page.getByText('Что делали на сессии — добавить').click();
+        await page.waitForTimeout(500);
+        await page.locator('.sw-opt').first().dispatchEvent('click');
+        await page.waitForTimeout(800);
+      }
       // фиксированная нижняя панель: растягиваем окно на всю страницу, чтобы она встала в конец
       const h = await page.evaluate(() => document.documentElement.scrollHeight);
       await page.setViewportSize({ width: page.viewportSize()!.width, height: Math.max(h, page.viewportSize()!.height) });
