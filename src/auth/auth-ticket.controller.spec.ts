@@ -185,7 +185,13 @@ describe('POST ticket/approve', () => {
     expect(await ctl.approve({ code: 'K7M2QX94' }, req)).toEqual({
       merged: true,
     });
-    expect(links.approve).toHaveBeenCalledWith('K7M2QX94', 555n, '1.2.3.4');
+    expect(links.approve).toHaveBeenCalledWith(
+      'K7M2QX94',
+      555n,
+      '1.2.3.4',
+      undefined,
+      undefined,
+    );
   });
 });
 
