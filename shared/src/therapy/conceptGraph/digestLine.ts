@@ -1,10 +1,17 @@
 import type { SignKey } from '../../theme/entityLook';
 import { runStarts } from '../../utils/runStarts';
-import type { DigestItem } from './conceptDigestModel';
+import type { DigestItem, DigestRef } from './conceptDigestModel';
 
 /** Часть строки «Коротко»: сущность (знак — у первой серии одного знака; `sep` — за ней «·»; `arrow` — за ней «→»), подпись или одинокая стрелка. */
 export type DigestPart =
-  | { kind: 'item'; text: string; sign?: SignKey; sep: boolean; arrow: boolean }
+  | {
+      kind: 'item';
+      text: string;
+      sign?: SignKey;
+      ref?: DigestRef;
+      sep: boolean;
+      arrow: boolean;
+    }
   | { kind: 'caption'; text: string }
   | { kind: 'arrow' };
 
@@ -28,6 +35,7 @@ export function digestLineParts(items: readonly DigestItem[]): DigestPart[] {
       kind: 'item',
       text: it.text,
       sign: starts[i] ? it.sign : undefined,
+      ref: it.ref,
       sep: !!next && !next.plain,
       arrow: false,
     });
