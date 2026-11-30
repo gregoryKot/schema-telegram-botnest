@@ -1,18 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useGuideCites, setGuideCites } from './guideCites';
-import { foldFirstSentence, liftCites } from './guideTextModel';
+import { foldFirstSentence, liftCites, PARAGRAPH_MAX } from './guideTextModel';
+import { CiteTail, Paras } from './GuidePara';
 
-/** Метки книг тихой строкой в конце абзаца; по умолчанию скрыты, включаются в «Источниках» листа (guideCites.ts). */
-export function CiteTail({ cites }: { cites: string[] }) {
-  const shown = useGuideCites();
-  return shown && cites.length ? <>{' '}<span className="gd-cite">{cites.join(' · ')}</span></> : null;
-}
-
-/** Текст листа: метки книг «[Кембридж, гл. 8]» уходят из фразы в конец абзаца. */
-export function Cited({ text }: { text: string }) {
-  const lifted = liftCites(text);
-  return <>{lifted.text}<CiteTail cites={lifted.cites} /></>;
-}
+export { CiteTail, Cited } from './GuidePara';
 
 /** Длинный пункт — первая фраза и «ещё», короткий — целиком; всё в одном span, иначе в шаге-grid куски разъезжаются по ячейкам. */
 export function FoldText({ text: raw }: { text: string }) {
@@ -29,11 +20,11 @@ export function FoldText({ text: raw }: { text: string }) {
     el.addEventListener('beforematch', onMatch);
     return () => el.removeEventListener('beforematch', onMatch);
   }, [open, text]);
-  if (!fold) return <span className="gd-fold-text">{text}<CiteTail cites={cites} /></span>;
+  if (!fold) return <span className="gd-fold-text"><Paras text={text} tail={<CiteTail cites={cites} />} /></span>;
   return (
     <span className="gd-fold-text">
-      {fold.head}{' '}
-      <span ref={restRef} className="gd-fold-rest" hidden={!open}>{fold.rest}<CiteTail cites={cites} />{' '}</span>
+      <Paras text={fold.head} />{' '}
+      <span ref={restRef} className="gd-fold-rest" hidden={!open}><Paras text={fold.rest} block={text.length > PARAGRAPH_MAX} tail={<CiteTail cites={cites} />} />{' '}</span>
       <button type="button" className="ds-link gd-fold" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setOpen(!open); }}>
         {open ? 'свернуть' : 'ещё'}
       </button>

@@ -255,7 +255,7 @@
 .pl-text { font-size: 15px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .pl-item.is-done .pl-text { color: var(--text-sub); }
 .pl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
-.ds-link.pl-source { min-height: 44px; text-align: left; }
+.ds-link.pl-source { min-height: 44px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .pl-acts { display: flex; align-items: center; gap: 4px; flex: none; }
 /* Стрелка без соседа — бледная иконка, без кольца простаивающей кнопки. */
 .pl-acts .ds-btn--icon.tb-del:disabled { background: transparent; opacity: .35; }
@@ -263,6 +263,10 @@
 .pl-form-rubric { display: flex; align-items: center; gap: 10px; }
 .pl-add { padding: 16px 20px; }
 .pl-fail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.pl-advice { display: flex; flex-direction: column; gap: 8px; }
+.pl-advice-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
+.pl-advice-head::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.pl-advice-head[aria-expanded='true']::after { transform: rotate(-135deg); }
 @media (max-width: 640px) {
   .pl-list { padding: 4px 14px; }
   /* Телефон: статус и иконки — одной строкой сверху, текст пункта под ними во всю ширину. */

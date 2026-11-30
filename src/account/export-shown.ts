@@ -1,11 +1,9 @@
-// `shown`-модели выгрузки клиента: та же выборка и тот же вид, что у экрана
-// кабинета (что видит — то и выгружает). Решение «shown» — в export-policy.client.ts.
+// `shown`-модели выгрузки клиента; решение «shown» — в export-policy.client.ts.
 import type { PrismaService } from '../prisma/prisma.service';
 import { clientConceptView } from '../therapy/client-concept-view';
 import { clientMapAuthors } from '../therapy/client-map-authors';
-import { clientVisibleMaps } from '../therapy/client-visible-maps';
+import { onlyShownMaps } from '../therapy/client-map-visibility';
 import { clientModeMapView, MODE_MAP_SCHEMA } from '../therapy/client-mode-map';
-
 /** `shown`-модели: та же выборка и тот же вид, что у экрана (что видит — то и выгружает). */
 export const SHOWN_EXPORTS: Record<
   string,
@@ -25,9 +23,10 @@ export const SHOWN_EXPORTS: Record<
       where: { clientId, therapistId: { in: authors } },
       orderBy: { updatedAt: 'desc' },
     });
-    const out: object[] = [];
-    for (const row of await clientVisibleMaps(prisma, clientId, rows))
-      out.push(await clientModeMapView(prisma, row, MODE_MAP_SCHEMA));
-    return out;
+    return Promise.all(
+      (await onlyShownMaps(prisma, rows)).map((r) =>
+        clientModeMapView(prisma, r, MODE_MAP_SCHEMA),
+      ),
+    );
   },
 };

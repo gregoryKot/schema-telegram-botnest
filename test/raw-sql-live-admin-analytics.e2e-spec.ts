@@ -5,11 +5,13 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { eventsPerDay } from '../src/analytics/admin/admin-events-daily';
 import { AdminAnalyticsQueries } from '../src/analytics/admin/admin-analytics.queries';
 import { AdminAnalyticsService } from '../src/analytics/admin/admin-analytics.service';
+import { getGuideClientContextMetrics } from '../src/bot/guide-client-context-metrics';
 import { localDate } from '../src/utils/tz';
 
 const THERAPIST = 999_000_700_001n;
 const CLIENT = 999_000_700_002n;
-const IDS = [THERAPIST, CLIENT];
+const CLIENT_GUIDE = 999_000_700_003n; // свои события, чтобы не обгонять share_card в топе людей
+const IDS = [THERAPIST, CLIENT, CLIENT_GUIDE];
 const TZ = 'Europe/Moscow';
 
 describe('аналитика админки на реальном Postgres', () => {
@@ -58,6 +60,33 @@ describe('аналитика админки на реальном Postgres', () 
     const delta = (d: string) => (after.get(d) ?? 0) - (before.get(d) ?? 0);
     expect(delta(dayNoon)).toBe(1);
     expect(delta(dayLate)).toBe(1);
+  });
+
+  it('«Справочник для клиента»: один GROUP BY по meta.from, чужие значения не считаются', async () => {
+    const before = await getGuideClientContextMetrics(prisma);
+    await prisma.user.upsert({
+      where: { id: CLIENT_GUIDE },
+      create: { id: CLIENT_GUIDE },
+      update: {},
+    });
+    const open = (from: string) => ({
+      userId: CLIENT_GUIDE,
+      name: 'guide_client_context_open',
+      meta: { from, kind: 'mode' },
+    });
+    await prisma.analyticsEvent.createMany({
+      data: [
+        open('concept'),
+        open('concept'),
+        open('guide_clients'),
+        open('plan_advice'),
+        open('другое'),
+      ],
+    });
+    const after = await getGuideClientContextMetrics(prisma);
+    expect(after.concept - before.concept).toBe(2);
+    expect(after.guide_clients - before.guide_clients).toBe(1);
+    expect(after.plan_advice - before.plan_advice).toBe(1);
   });
 
   it('сводка, терапевты и люди собираются без ошибок драйвера', async () => {
