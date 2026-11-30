@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { GuideReference } from './GuideReference';
 import { CABINET_GUIDE_ANSWER_EVENTS, CABINET_GUIDE_SHEET_EVENTS } from '../../../../shared/src/share/analytics';
 
-vi.mock('../../api', () => ({ api: { trackEvent: vi.fn() } }));
+vi.mock('../../api', () => ({ api: { trackEvent: vi.fn(), getConceptIndex: () => Promise.resolve({ clients: [] }), getTherapyClients: () => Promise.resolve([]) } }));
 import { api } from '../../api';
 
 const trackEvent = api.trackEvent as unknown as ReturnType<typeof vi.fn>;
