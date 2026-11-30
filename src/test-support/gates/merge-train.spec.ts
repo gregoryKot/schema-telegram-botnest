@@ -497,12 +497,42 @@ describe('поезд: сборка', () => {
 });
 
 describe('поезд: в пути и на конечной', () => {
-  it('в пути: очередь ждёт только поезд и никого не подтягивает', async () => {
+  it('в пути: очередь ждёт только поезд, никого не подтягивает, PR снаружи — на стоянке без auto-merge', async () => {
     const cars = [car(1), car(2)];
-    setup([...cars, train(cars), car(4)]);
+    const parked = car(5, { labels: ['train-wait'] });
+    setup([...cars, train(cars), car(4), parked, car(6, { auto: false })]);
     const { out } = await queue();
     expect(out).toContain('#50 в полёте');
-    expect(writes).toEqual([]);
+    // Метка раньше снятия: без неё снятый auto-merge не вернулся бы.
+    expect(writes.slice(0, 2)).toEqual([
+      'POST /issues/4/labels {"labels":["train-wait"]}',
+      expect.stringContaining('disablePullRequestAutoMerge'),
+    ]);
+    expect(autoMerge(false)).toEqual([4, 5]);
+    expect(touched('POST /issues/')).toEqual([4]);
+    expect(touched('PUT ')).toEqual([]);
+  });
+
+  it('поезда нет: стоянке возвращён auto-merge и снята метка, с do-not-merge — только метка, не вернулся — метка остаётся', async () => {
+    setup([
+      car(4, { auto: false, labels: ['train-wait'] }),
+      car(5, { auto: false, labels: ['train-wait', 'do-not-merge'] }),
+      car(6, { auto: false, labels: ['train-wait'] }),
+    ]);
+    gqlFail = 6;
+    await queue();
+    expect(autoMerge(true)).toEqual([4, 6]);
+    expect(touched('DELETE /issues/', 'train-wait')).toEqual([4, 5]);
+  });
+
+  it('поезда нет, со стоянки двое зелёных: auto-merge вернулся и снят поездом заново, метки нет', async () => {
+    repo({ 1: {}, 2: {} });
+    setup([car(1), car(2, { auto: false, labels: ['train-wait'] })]);
+    const { out } = await queue();
+    expect(out).toContain('Поезд #77 собран: #1, #2');
+    expect(autoMerge(true)).toEqual([2]);
+    expect(autoMerge(false)).toEqual([1, 2]);
+    expect(touched('DELETE /issues/', 'train-wait')).toEqual([2]);
   });
 
   it('зелёный и свежий: squash с номерами и заголовками, пассажиры закрыты комментарием, ветки убраны, очередь зовёт себя', async () => {
@@ -775,6 +805,7 @@ describe('поезд: правила', () => {
       ['merge-train.mjs', 'merge-train-api.mjs'],
       ['merge-train.mjs', 'merge-train-build.mjs'],
       ['merge-train.mjs', 'merge-train-cargo.mjs'],
+      ['merge-train.mjs', 'merge-train-park.mjs'],
       ['merge-train.mjs', 'merge-train-proof.mjs'],
       ['merge-train.mjs', 'merge-train-stops.mjs'],
       ['merge-train-build.mjs', 'merge-queue-git.mjs'],
