@@ -108,3 +108,30 @@ process.stdout.write(JSON.stringify({ ...r, backups, notes: notes.length }));`);
     expect(run(['001_init', '002_safe'], false, { MIGRATE_WITHOUT_BACKUP: '1' })).toMatchObject({ action: 'migrate', notes: 1 });
   });
 });
+
+describe('queryApplied', () => {
+  const q = (res: object) =>
+    node(`import { queryApplied } from ${JSON.stringify(join(DEPLOY, 'migrate-backup.mjs'))};
+const r = await queryApplied(async () => (${JSON.stringify(res)}));
+process.stdout.write(JSON.stringify(r));`);
+
+  it('код 0 → имена миграций', () => {
+    expect(q({ code: 0, stdout: 'a\nb\n', stderr: '' })).toEqual(['a', 'b']);
+  });
+  it('таблицы нет (пустая БД) → []', () => {
+    expect(q({ code: 1, stdout: '', stderr: 'relation "_prisma_migrations" does not exist' })).toEqual([]);
+  });
+  it('иная ошибка → null', () => {
+    expect(q({ code: 1, stdout: '', stderr: 'connection refused' })).toBeNull();
+  });
+});
+
+describe('причина migrate-no-backup', () => {
+  it('известна странице техработ, DM говорит про обход', () => {
+    const r = node(`import { MAINTENANCE_REASONS } from ${JSON.stringify(join(DEPLOY, 'maintenance-page.mjs'))};
+import { parkMessage } from ${JSON.stringify(join(DEPLOY, 'supervisor-status.mjs'))};
+process.stdout.write(JSON.stringify({ known: 'migrate-no-backup' in MAINTENANCE_REASONS, text: parkMessage('migrate-no-backup', 1) }));`);
+    expect(r.known).toBe(true);
+    expect(r.text).toContain('MIGRATE_WITHOUT_BACKUP');
+  });
+});
