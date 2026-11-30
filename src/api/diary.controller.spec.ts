@@ -151,7 +151,7 @@ describe('DiaryController mode diary', () => {
     const entry = { modeId: 'critic', fromCase: true, situation: 's' };
     const { controller, notesRemoval } = makeController({
       getModeDiaryEntry: jest.fn().mockResolvedValue(entry),
-    } as any);
+    });
     await controller.deleteModeDiary(makeReq(9n), '22');
     expect(notesRemoval.withdrawCaseContribution).toHaveBeenCalledWith(
       9n,
