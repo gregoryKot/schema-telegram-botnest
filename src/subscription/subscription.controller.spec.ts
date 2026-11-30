@@ -48,22 +48,27 @@ describe('SubscriptionController.options', () => {
   });
 });
 
+const REQ = {} as never;
+
 describe('SubscriptionController.subscribe', () => {
   it('honeypot заполнен → BadRequestException, сервис не вызывается', async () => {
     const { controller, subs } = makeController();
     await expect(
-      controller.subscribe({
-        period: 'month',
-        acceptedOffer: true,
-        website: 'i-am-a-bot',
-      }),
+      controller.subscribe(
+        {
+          period: 'month',
+          acceptedOffer: true,
+          website: 'i-am-a-bot',
+        },
+        REQ,
+      ),
     ).rejects.toThrow(BadRequestException);
     expect(subs.subscribe).not.toHaveBeenCalled();
   });
 
   it('нормальный запрос → делегирует в сервис, period по умолчанию "month"', async () => {
     const { controller, subs } = makeController();
-    const res = await controller.subscribe({ acceptedOffer: true });
+    const res = await controller.subscribe({ acceptedOffer: true }, REQ);
     expect(subs.subscribe).toHaveBeenCalledWith({
       period: 'month',
       email: undefined,
@@ -74,7 +79,7 @@ describe('SubscriptionController.subscribe', () => {
 
   it('period="year" передаётся как есть', async () => {
     const { controller, subs } = makeController();
-    await controller.subscribe({ period: 'year', acceptedOffer: true });
+    await controller.subscribe({ period: 'year', acceptedOffer: true }, REQ);
     expect(subs.subscribe).toHaveBeenCalledWith(
       expect.objectContaining({ period: 'year' }),
     );
@@ -82,20 +87,26 @@ describe('SubscriptionController.subscribe', () => {
 
   it('email тримится, пустая строка превращается в undefined', async () => {
     const { controller, subs } = makeController();
-    await controller.subscribe({
-      period: 'month',
-      email: '   ',
-      acceptedOffer: true,
-    });
+    await controller.subscribe(
+      {
+        period: 'month',
+        email: '   ',
+        acceptedOffer: true,
+      },
+      REQ,
+    );
     expect(subs.subscribe).toHaveBeenCalledWith(
       expect.objectContaining({ email: undefined }),
     );
 
-    await controller.subscribe({
-      period: 'month',
-      email: '  a@b.ru  ',
-      acceptedOffer: true,
-    });
+    await controller.subscribe(
+      {
+        period: 'month',
+        email: '  a@b.ru  ',
+        acceptedOffer: true,
+      },
+      REQ,
+    );
     expect(subs.subscribe).toHaveBeenLastCalledWith(
       expect.objectContaining({ email: 'a@b.ru' }),
     );
@@ -115,5 +126,15 @@ describe('SubscriptionController.cancel', () => {
     const { controller, subs } = makeController();
     await controller.cancel('tok-42');
     expect(subs.cancel).toHaveBeenCalledWith('tok-42');
+  });
+});
+
+describe('SubscriptionController.subscribe — вошедший владелец', () => {
+  it('userId из проверенной сессии уходит в сервис', async () => {
+    const { controller, subs } = makeController();
+    await controller.subscribe({ acceptedOffer: true }, {
+      webUser: { userId: 9n },
+    } as never);
+    expect(subs.subscribe.mock.calls[0][0].userId).toBe(9n);
   });
 });
