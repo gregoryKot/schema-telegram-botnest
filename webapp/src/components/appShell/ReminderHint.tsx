@@ -1,43 +1,43 @@
 import { useEffect, useState } from 'react';
-import { getHost } from '../../../../shared/src/host';
 import type { UserSettings } from '../../../../shared/src/apiTypes';
+import { notifyChannelOf } from '../../../../shared/src/settings/notifyReach';
 import { useTr } from '../../utils/addressForm';
 import { usePushDevice } from '../../push/usePushDevice';
+import { pushNoticeText } from '../../push/pushNoticeText';
 import { markSheetOpen } from '../../hooks/openSheets';
-import { reminderTime } from './reminderHintRules';
+import { reminderHintCopy } from './reminderHintCopy';
 import { markReminderHintSeen } from './reminderHintSeen';
 
 const noop = () => {};
-const BTN = { minHeight: 44, minWidth: 44 } as const;
 
-/** Одна строка при первом входе: вечернее напоминание придёт само, где его выключить. Не лист — карточка снизу. */
+/** Подсказка первого входа: дойдёт ли вечернее напоминание и куда. Не лист — карточка снизу. */
 export function ReminderHint({ settings, onClose }: { settings: UserSettings; onClose: () => void }) {
   const tr = useTr();
   const [asked, setAsked] = useState(false);
-  const push = usePushDevice(settings.notifyChannel ?? null, noop);
-  const offerPush = getHost().id === 'web' && settings.notifyChannel !== 'push'
-    && (push.state === 'off' || push.state === 'on');
-
+  const channel = notifyChannelOf(settings);
+  const push = usePushDevice(channel, noop);
   // Отметка «слой открыт» прячет баннер куки: обе карточки стоят на одном месте внизу.
   useEffect(() => markSheetOpen('reminder-hint'), []);
 
   const close = () => { markReminderHintSeen(); onClose(); };
-  // Нажали «Включить push» и подписка встала — подсказка своё сказала.
+  // Подписка встала и пробное уведомление дошло — подсказка своё сказала.
   useEffect(() => {
-    if (asked && push.state === 'on') { markReminderHintSeen(); onClose(); }
-  }, [asked, push.state, onClose]);
+    if (asked && push.state === 'on' && !push.notice) { markReminderHintSeen(); onClose(); }
+  }, [asked, push.state, push.notice, onClose]);
 
+  // Без канала ждём состояние уведомлений: иначе текст сменится на глазах.
+  if (channel === null && push.state === null) return null;
+  const copy = reminderHintCopy(tr, settings.notifyLocalHour, channel, push.state);
   return (
     <div className="cookie-banner-wrap">
-      <div className="light-lock pp-paper cookie-banner" role="status">
-        <p className="cookie-text">
-          {`Вечером в ${reminderTime(settings.notifyLocalHour)} напомню о дне — время и выключение в настройках`}
-          {offerPush && ` ${tr('Чтобы напоминание дошло, включи уведомления в браузере', 'Чтобы напоминание дошло, включите уведомления в браузере')}`}
-        </p>
-        {offerPush && push.state === 'off' && (
-          <button type="button" className="ds-btn" style={BTN} disabled={push.busy} onClick={() => { setAsked(true); push.toggle(); }}>Включить push</button>
-        )}
-        <button type="button" className="ds-btn" style={BTN} onClick={close}>Хорошо</button>
+      <div className="light-lock pp-paper reminder-hint" role="status">
+        <div className="cookie-title">Вечернее напоминание</div>
+        <p className="cookie-text">{copy.text}</p>
+        {push.notice && <p className="cookie-text reminder-hint-warn">{pushNoticeText(push.notice, tr)}</p>}
+        <div className="reminder-hint-actions">
+          <button type="button" className={copy.canEnable ? 'ds-btn ds-btn--secondary' : 'ds-btn'} onClick={close}>{copy.canEnable ? 'Не сейчас' : 'Хорошо'}</button>
+          {copy.canEnable && <button type="button" className="ds-btn" disabled={push.busy} onClick={() => { setAsked(true); push.toggle(); }}>Включить уведомления</button>}
+        </div>
       </div>
     </div>
   );
