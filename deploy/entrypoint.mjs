@@ -6,7 +6,7 @@
 // Amvera; поднялось — front проксирует. Окна с пустым портом нет.
 //
 // Логика: front сразу (владеет портом 3000) → ожидание БД → recover-p3009 →
-// migrate deploy (упал → техработы навсегда: повтор неидемпотентной миграции
+// бэкап при неприменённых миграциях (migrate-backup.mjs) → migrate deploy (упал → техработы навсегда: повтор неидемпотентной миграции
 // задваивает DML, лечится руками) → node dist/main на APP_PORT с лимитом
 // падений за окно (crash-window.mjs) → планировщик бэкапов. Лимит исчерпан или
 // БД не поднялась → техработы, пауза (cooldownMs) и новая серия: HEALTHCHECK при
@@ -25,6 +25,7 @@ import { classifyAppExit, crashMessage, superviseSeries } from './app-exit.mjs';
 import { createCrashBook } from './crash-window.mjs';
 import { readEntrypointConfig } from './entrypoint-config.mjs';
 import { createSupervisorStatus } from './supervisor-status.mjs';
+import { prepareMigrate } from './migrate-backup.mjs';
 
 // Публичный порт — здесь, а не в entrypoint-config.mjs: его сверяет с
 // containerPort из amvera.yml гейт scripts/check-deploy-paths.mjs.
@@ -108,6 +109,20 @@ async function main() {
   status.set('migrating');
   await run(C.RECOVER_CMD);
   if (shuttingDown) return;
+
+  // Неприменённые миграции → бэкап до migrate; разрушающая без копии — техработы.
+  const guard = await prepareMigrate({
+    env: process.env,
+    dir: C.MIGRATIONS_DIR,
+    timeoutMs: C.PRE_MIGRATE_BACKUP_TIMEOUT_MS,
+    log: (m) => console.warn(m),
+    notify: (t) => status.notify(t),
+  });
+  if (shuttingDown) return;
+  if (guard.action === 'park') {
+    void status.park('migrate-no-backup');
+    return;
+  }
 
   // migrate deploy с ретраями: открытый TCP не гарантирует готовность Postgres.
   // Битый SQL/P3009 ретраи не вылечат — лишь отложат техработы на backoff.
