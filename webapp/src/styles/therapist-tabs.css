@@ -241,7 +241,7 @@
 .pl-item.is-done .pl-text { color: var(--text-sub); }
 .pl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
 .pl-tags { margin-top: 0; }
-.ds-link.pl-source { min-height: 44px; text-align: left; }
+.ds-link.pl-source { min-height: 44px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .pl-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin-left: auto; }
 .pl-acts .ds-btn--secondary { flex: none; white-space: nowrap; }
 /* Стрелка без соседа — бледная иконка, без кольца простаивающей кнопки. */
