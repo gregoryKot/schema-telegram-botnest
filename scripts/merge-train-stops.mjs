@@ -18,9 +18,10 @@ export function seat(picked, flying) {
   return { cars: [...air, ...picked].slice(0, MAX_CARS), must: [...air, picked[0]] };
 }
 
-export function trainStops({ api, call, get, R }) {
+export function trainStops({ api, call, get, R, same }) {
   /**
-   * Закрытый поезд. Смержен: пассажир с той же головой закрывается. Остальным
+   * Закрытый поезд. Смержен: пассажир с той же головой (или с влитым поверх main,
+   * `same`) закрывается. Остальным
    * открытым пассажирам без auto-merge (новые коммиты, поезд закрыт руками,
    * прогон оборвался) он возвращается — раз: с auto-merge PR сюда не попадает.
    */
@@ -28,7 +29,8 @@ export function trainStops({ api, call, get, R }) {
     for (const c of carsOf(train.body)) {
       const raw = open.find((p) => p.number === c.number);
       if (!raw || riding.has(c.number)) continue;
-      if (train.merged_at && raw.head.sha === c.sha) {
+      const head = { sha: raw.head.sha, branch: raw.head.ref };
+      if (train.merged_at && (head.sha === c.sha || (!raw.auto_merge && same(c, head)))) {
         await api.comment(c.number, `Смержено в составе поезда #${train.number}.`);
         if (await api.close(c.number)) await api.dropBranch(raw.head.ref);
       } else if (!raw.auto_merge && !raw.draft && !raw.labels.some((l) => l.name === 'do-not-merge') && (await api.autoMerge({ number: c.number, node: raw.node_id }, true))) {
