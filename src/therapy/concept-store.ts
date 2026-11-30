@@ -1,34 +1,19 @@
-// Хранение концептуализации клиента: шифрование полей, расшифровка и запись со
-// снимком истории — один путь на «сохранить поля» и «дописать с холста».
+// Хранение концептуализации клиента (ClientConceptualization): шифрование
+// полей, расшифровка для ответа и запись со снимком истории. Один путь записи
+// на «сохранить поля» (therapy-notes.service.ts) и «дописать с холста»
+// (concept-append.ts): история и шифрование не разъезжаются.
 import { Prisma, type ClientConceptualization } from '@prisma/client';
-import { encrypt, encryptJson } from '../utils/crypto';
-import { decryptRecord, guardOverwrite } from '../utils/crypto-record';
+import { encrypt, encryptJson, unreadableFields } from '../utils/crypto';
+import {
+  CONCEPT_TEXT_FIELDS,
+  CONCEPT_JSON_ARRAY_FIELDS,
+  decryptConceptFields,
+} from './concept-decrypt';
+
+export { decryptConceptFields };
+import { assertWritable } from '../utils/crypto-record';
 import { nextConceptHistory } from './concept-history';
 import { readNeedLinks } from './concept-need-links';
-
-const CONCEPT_TEXT_FIELDS = [
-  'earlyExperience',
-  'unmetNeeds',
-  'triggers',
-  'copingStyles',
-  'goals',
-  'currentProblems',
-  'modeTransitions',
-] as const;
-
-// JSON-массивы: метки схем/режимов, карта режимов (узлы и рёбра), связи
-// режимов и схем — клинические данные, шифруются целиком. Новое поле такого
-// рода = строка здесь (и в encryption-policy / rotate-encryption/targets).
-// Колесо потребностей (needLinks) сюда не входит — concept-need-links.ts.
-const CONCEPT_JSON_ARRAY_FIELDS = [
-  'schemaIds',
-  'modeIds',
-  'concernIds',
-  'modeMapNodes',
-  'modeMapEdges',
-  'modeLinks',
-  'schemaLinks',
-] as const;
 
 /** Шифрует только пришедшие поля: undefined — «не трогать», в апдейт не идёт. */
 export function encryptConceptFields(
@@ -45,28 +30,14 @@ export function encryptConceptFields(
   return result;
 }
 
-const SCHEMA = {
-  strings: [...CONCEPT_TEXT_FIELDS],
-  jsonArrays: [...CONCEPT_JSON_ARRAY_FIELDS],
-  model: 'ClientConceptualization',
-};
-
-/** Нечитаемый список — `[]`, текст — сырьём; признак — `unreadableFields(результат)`. */
-export function decryptConceptFields(
-  row: Record<string, unknown>,
-): Record<string, unknown> {
-  const picked: Record<string, unknown> = {};
-  for (const f of CONCEPT_TEXT_FIELDS) picked[f] = row[f] ?? null;
-  for (const f of CONCEPT_JSON_ARRAY_FIELDS) picked[f] = row[f] ?? [];
-  return decryptRecord(picked, SCHEMA);
-}
-
 /** Ответ GET/POST/append/needs: расшифрованные поля, колесо потребностей, история. */
 export function conceptView(row: ClientConceptualization, history: unknown) {
   const snaps = Array.isArray(history) ? history : [];
+  const dec = decryptConceptFields(row);
   return {
     ...row,
-    ...decryptConceptFields(row),
+    ...dec,
+    unreadable: unreadableFields(dec),
     needLinks: readNeedLinks(row.needLinks),
     history: snaps.map((h: Record<string, unknown>) => ({
       ...h,
@@ -89,8 +60,14 @@ export async function writeConceptWithHistory(
   nowMs: number,
   restore = false,
 ) {
-  // Нечитаемое поле ушло в ответ как [] — запись поверх стёрла бы шифротекст.
-  if (existing) guardOverwrite(existing, SCHEMA, enc, `concept#${existing.id}`);
+  // Нечитаемое поле ушло терапевту пустым — запись поверх стёрла бы шифротекст.
+  if (existing) {
+    assertWritable(
+      decryptConceptFields(existing),
+      Object.keys(enc),
+      `clientConceptualization#${existing.id}`,
+    );
+  }
   const hist = nextConceptHistory(
     existing && Array.isArray(existing.history) ? existing.history : [],
     existing,
