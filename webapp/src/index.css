@@ -816,6 +816,23 @@ a { color: inherit; text-decoration: none; }
   body:has(.app-shell > .sidebar) .cookie-banner-wrap { left: var(--sidebar-w); }
   body:has(.app-shell > .sidebar.is-collapsed) .cookie-banner-wrap { left: 64px; }
 }
+/* Подсказка о вечернем напоминании (ReminderHint.tsx): на телефоне — полоса на месте баннера куки,
+   на компьютере — карточка в правом нижнем углу колонки контента, а не полоса во всю ширину. */
+.reminder-hint {
+  --h: 70;
+  width: 100%; margin: 0; box-sizing: border-box; pointer-events: auto;
+  display: flex; flex-direction: column; gap: 6px; padding: 14px 16px;
+  border-top: 1px solid var(--panel-line);
+  animation: cookie-in .35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.pp-paper.reminder-hint { border-radius: 0; }
+.reminder-hint .cookie-text { font-size: 14px; max-width: 65ch; }
+.reminder-hint .cookie-text.reminder-hint-warn { color: var(--warn-ink); }
+.reminder-hint-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 18px 20px; border: 1px solid var(--panel-line); }
+  .pp-paper.reminder-hint { border-radius: var(--r-16); }
+}
 /* Лендинг: низ страницы не уходит под полосу. */
 body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--safe-bottom)); }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
