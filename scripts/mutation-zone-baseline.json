@@ -145,5 +145,8 @@
   },
   "src/therapy/therapy-client-access.ts": {
     "reason": "Вынесен из therapy-relations.service.ts (правило №10), Т9 аудита 2026-11-29: проверки доступа и 404; держат therapy-notes.service.session-notes.spec.ts и test/therapy-link-audit.e2e-spec.ts, мутации не измеряются — долг волны."
+  },
+  "src/subscription/subscription.owner-gone.ts": {
+    "reason": "Новая защита chargeDue (владелец подписки жив), вынесена из subscription.charges.ts ради размера (правило №10); покрыта subscription.owner-gone.spec.ts, в `mutate` не включена — долг волны."
   }
 }
