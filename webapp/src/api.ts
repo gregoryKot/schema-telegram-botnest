@@ -172,6 +172,7 @@ export const api = {
   deleteLetter:         (id: number) => del(`/api/letters/${id}`),
   getSafePlace:         () => get<{ description: string; updatedAt: string } | null>('/api/safe-place'),
   saveSafePlace:        (description: string) => post('/api/safe-place', { description }),
+  deleteSafePlace:      () => del('/api/safe-place'),
   getFlashcards:        () => get<FlashcardEntry[]>('/api/flashcards'),
   getFlashcardsCount:   () => get<{ count: number }>('/api/flashcards/count'), // квадрат «Мне плохо»: число без самих карточек
   getFlashcard:         (id: number) => get<FlashcardEntry>(`/api/flashcards/${id}`),

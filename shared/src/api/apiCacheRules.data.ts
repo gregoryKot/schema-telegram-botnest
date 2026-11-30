@@ -132,6 +132,8 @@ export const RULES: Rule[] = [
   simple('PATCH', /^\/api\/letters\/\d+$/, { prefix: '/api/letters' }),
   simple('DELETE', /^\/api\/letters\/\d+$/, { prefix: '/api/letters' }),
   simple('POST', /^\/api\/safe-place$/, '/api/safe-place'),
+  // «Мой путь» (journey.service.ts) берёт safePlace из той же таблицы.
+  simple('DELETE', /^\/api\/safe-place$/, '/api/safe-place', '/api/journey'),
   simple('POST', /^\/api\/flashcards$/, { prefix: '/api/flashcards' }),
   simple('DELETE', /^\/api\/flashcards\/\d+$/, { prefix: '/api/flashcards' }),
   simple('POST', /^\/api\/phrase-checks$/, '/api/phrase-checks'),
