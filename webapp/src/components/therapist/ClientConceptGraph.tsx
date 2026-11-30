@@ -57,7 +57,7 @@ export function ClientConceptGraph({ detail, onOpenCanvas, onAssign, onOpenJourn
     <>
       <ConceptTabHead {...head} graph={{ image: g.image, canvas: g.canvas, expand }} />
       {digest}
-      <ConceptGuideBlock guide={guide.actions} />
+      <ConceptGuideBlock guide={guide.actions} onPlan={guide.planFrom} />
       {held !== null ? (
         <>
           <div aria-hidden style={{ height: held }} />

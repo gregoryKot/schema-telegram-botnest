@@ -13,9 +13,8 @@ interface Props {
   detail: ClientDetail;
 }
 
-// Сайдбар «Обзора» (#906; живая бумага — b30). «Встречи» — заметка между линиями (pp-block--note, Talk один раз)
-// с тремя строками вместо тёмной плитки и трёх белых карточек; трекер — лист соломы (ClientTrackerSheet).
-// Действия внизу — строка кнопок без карточки: рамка вокруг рамочных кнопок — шум.
+// Сайдбар «Обзора» (#906, #1840 П3). «Встречи» — строки ключ-значение между тонкими линиями; трекер — лист соломы
+// (ClientTrackerSheet) со строками на бумаге; действия внизу — тихие, без карточки.
 export function ClientOverviewSidebar({ selectedClient, detail }: Props) {
   const { clientHistory, setClientTab, exportCopied, exportEmpty, handleExport } = detail;
   // «+ Задание» и «+ Заметка» — в шапке (ноутбук) или первой строкой «Обзора» (телефон,

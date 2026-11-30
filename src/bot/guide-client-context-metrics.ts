@@ -1,5 +1,5 @@
 // «Справочник для клиента» (#1856) — строка блока «Справочник терапевта» в /stats: сколько раз за месяц лист справочника
-// открыли из вкладки «Концептуализация» и сколько — найдя клиента по имени в самом справочнике.
+// открыли из вкладки «Концептуализация» и сколько — найдя клиента по имени в самом справочнике; сколько записей дописали клиентам.
 import type { PrismaService } from '../prisma/prisma.service';
 import type { GUIDE_CLIENT_CONTEXT_FROM } from '../analytics/guide-client-context.constants';
 
@@ -22,6 +22,11 @@ export function formatGuideClientContextLines(
     : [];
 }
 
+/** Строка про добавленные клиенту записи; никто не добавлял — пусто. Чистая функция. */
+export function formatGuideConceptAddLines(n: number): string[] {
+  return n > 0 ? [`Добавляли клиенту из справочника: ${n}`] : [];
+}
+
 export async function getGuideClientContextMetrics(
   prisma: PrismaService,
 ): Promise<GuideClientContextMetrics> {
@@ -41,13 +46,26 @@ export async function getGuideClientContextMetrics(
   return { concept, guide_clients };
 }
 
-/** Блок с дописанной строкой «Справочник для клиента» за 30 дней. */
+const countConceptAdds = (prisma: PrismaService) =>
+  prisma.analyticsEvent.count({
+    where: {
+      name: 'guide_concept_add',
+      createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) },
+    },
+  });
+
+/** Блок с дописанными строками «Справочник для клиента» и «Добавляли клиенту» за 30 дней. */
 export async function withGuideClientContextLines(
   prisma: PrismaService,
   block: string,
 ): Promise<string> {
-  const lines = formatGuideClientContextLines(
-    await getGuideClientContextMetrics(prisma),
-  );
-  return [block, ...lines].join('\n');
+  const [metrics, adds] = await Promise.all([
+    getGuideClientContextMetrics(prisma),
+    countConceptAdds(prisma),
+  ]);
+  return [
+    block,
+    ...formatGuideClientContextLines(metrics),
+    ...formatGuideConceptAddLines(adds),
+  ].join('\n');
 }

@@ -19,7 +19,7 @@ const sheet = (kind: 'mode' | 'schema', id: string) => (
 
 describe('плашка «Для клиента» в листах справочника', () => {
   it('режим клиента: плашка и пометка, что режим есть в концептуализации', async () => {
-    render(<MemoryRouter><GuideClientScope client={client} modeIds={['vulnerable_child']} schemaIds={[]}>{sheet('mode', 'vulnerable_child')}</GuideClientScope></MemoryRouter>);
+    render(<MemoryRouter><GuideClientScope client={client} modeIds={['vulnerable_child']} schemaIds={[]} concernIds={[]}>{sheet('mode', 'vulnerable_child')}</GuideClientScope></MemoryRouter>);
     expect(await screen.findByText('Для клиента: Анна')).toBeTruthy();
     expect(screen.getByText('Есть в концептуализации Анна')).toBeTruthy();
   });

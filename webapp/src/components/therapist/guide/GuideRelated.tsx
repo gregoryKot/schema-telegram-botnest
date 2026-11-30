@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   RELATED_GROUP_TITLE, RELATED_KINDS, RELATED_TITLE, RELATED_VISIBLE, type RelatedKind,
 } from '../../../../../shared/src/schemaTherapy/guide/address/addressSlots';
@@ -12,7 +12,7 @@ export interface RelatedGroup {
   kind: RelatedKind; address?: string;
   /** Абзац над строками группы (у потребности — про схемы домена). */
   text?: string;
-  items: GuideLink[];
+  items: GuideLink[]; action?: ReactNode; // action — «В план» у группы
   look?: (id: string) => SheetLook | null;
   /** Тап по строке — лист поверх; нет — названия строкой. */
   onOpen?: (id: string) => void;
@@ -33,12 +33,12 @@ export function GuideRelated({ groups, address }: { groups: RelatedGroup[]; addr
   );
 }
 
-function Group({ kind, address, text, items, look, onOpen }: RelatedGroup) {
+function Group({ kind, address, text, action, items, look, onOpen }: RelatedGroup) {
   const [all, setAll] = useState(false);
   const client = useGuideClient();
   const rows = all ? items : items.slice(0, RELATED_VISIBLE);
   return (
-    <GuideSection title={RELATED_GROUP_TITLE[kind]} address={address} text={text}>
+    <GuideSection title={RELATED_GROUP_TITLE[kind]} address={address} text={text} action={action}>
       {!onOpen && rows.length > 0 && <p className="gd-text">{rows.map((i) => i.name).join(', ')}</p>}
       {onOpen && rows.length > 0 && <GuideLinkRows items={rows} look={look} onOpen={onOpen} marked={client ? (id) => hasEntry(client, kind, id) : undefined} />}
       {rows.length < items.length && (

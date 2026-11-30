@@ -1,5 +1,6 @@
 import {
   formatGuideClientContextLines,
+  formatGuideConceptAddLines,
   withGuideClientContextLines,
 } from './guide-client-context-metrics';
 
@@ -27,12 +28,27 @@ describe('formatGuideClientContextLines', () => {
   });
 });
 
+describe('formatGuideConceptAddLines', () => {
+  it('пустая БД — строки нет', () => {
+    expect(formatGuideConceptAddLines(0)).toEqual([]);
+  });
+
+  it('есть добавления — одна строка со счётом', () => {
+    expect(formatGuideConceptAddLines(4)).toEqual([
+      'Добавляли клиенту из справочника: 4',
+    ]);
+  });
+});
+
 describe('withGuideClientContextLines', () => {
   const prisma = (byFrom: Record<string, number>) =>
     ({
       analyticsEvent: {
-        count: ({ where }: { where: { meta: { equals: string } } }) =>
-          Promise.resolve(byFrom[where.meta.equals] ?? 0),
+        count: ({
+          where,
+        }: {
+          where: { name: string; meta?: { equals: string } };
+        }) => Promise.resolve(byFrom[where.meta?.equals ?? where.name] ?? 0),
       },
     }) as never;
 
@@ -40,6 +56,12 @@ describe('withGuideClientContextLines', () => {
     await expect(withGuideClientContextLines(prisma({}), 'блок')).resolves.toBe(
       'блок',
     );
+  });
+
+  it('счёт добавлений дописан отдельной строкой', async () => {
+    await expect(
+      withGuideClientContextLines(prisma({ guide_concept_add: 2 }), 'блок'),
+    ).resolves.toBe('блок\nДобавляли клиенту из справочника: 2');
   });
 
   it('счёт по meta.from дописан к блоку', async () => {

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // «В справочнике» во вкладке «Концептуализация»: строки = режимы и схемы клиента, тап открывает лист и шлёт событие.
+import type { ComponentProps } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { api } from '../../../api';
@@ -7,12 +8,13 @@ import { GuideClientScope } from '../guide/GuideClientScope';
 import { ConceptGuideBlock } from './ConceptGuideBlock';
 
 vi.mock('../../../api', () => ({ api: { trackEvent: vi.fn() }, reportClientError: vi.fn() }));
+vi.mock('./ConceptConcernSheet', () => ({ ConceptConcernSheet: ({ id }: { id: string }) => <div>лист запроса {id}</div> }));
 vi.mock('../guide/marks/GuideForClientSheet', () => ({ GuideForClientSheet: () => <div>лист справочника</div> }));
 
 const client = { id: 7 as never, name: 'Анна' };
-const guide = { onOpenMode: vi.fn(), onOpenSchema: vi.fn() };
-const view = (modeIds: string[], schemaIds: string[]) => render(
-  <GuideClientScope client={client} modeIds={modeIds} schemaIds={schemaIds}><ConceptGuideBlock guide={guide} /></GuideClientScope>,
+const guide = { onOpenMode: vi.fn(), onOpenSchema: vi.fn(), onOpenTechnique: vi.fn() };
+const view = (modeIds: string[], schemaIds: string[], concernIds: string[] = [], extra?: ComponentProps<typeof ConceptGuideBlock>['extra']) => render(
+  <GuideClientScope client={client} modeIds={modeIds} schemaIds={schemaIds} concernIds={concernIds}><ConceptGuideBlock guide={guide} extra={extra} /></GuideClientScope>,
 );
 
 beforeEach(() => vi.clearAllMocks());
@@ -32,6 +34,22 @@ describe('ConceptGuideBlock', () => {
     fireEvent.click(screen.getByRole('button', { name: /Неуспешность/ }));
     expect(guide.onOpenSchema).toHaveBeenCalledWith('failure');
     expect(api.trackEvent).toHaveBeenLastCalledWith('guide_client_context_open', { from: 'concept', kind: 'schema' });
+  });
+
+  it('запрос клиента — строка «Запрос» после схем; тап открывает лист запроса и шлёт событие', async () => {
+    view(['vulnerable_child'], ['failure'], ['bpd']);
+    const row = await screen.findByRole('button', { name: /Пограничное расстройство/ });
+    expect(screen.getAllByRole('button').map((b) => b.textContent).slice(0, 3)).toEqual(['Уязвимый РебёнокРежим', 'НеуспешностьСхема', row.textContent]);
+    expect(row.textContent).toContain('Запрос');
+    fireEvent.click(row);
+    expect(screen.getByText('лист запроса bpd')).toBeTruthy();
+    expect(api.trackEvent).toHaveBeenLastCalledWith('guide_client_context_open', { from: 'concept', kind: 'concern' });
+  });
+
+  it('слот extra рисуется справа у каждой строки со своим видом и id', async () => {
+    view(['vulnerable_child'], ['failure'], ['bpd'], ({ kind, id }) => <span data-testid="slot">{kind}:{id}</span>);
+    await screen.findByRole('button', { name: /Пограничное расстройство/ });
+    expect(screen.getAllByTestId('slot').map((s) => s.textContent)).toEqual(['mode:vulnerable_child', 'schema:failure', 'concern:bpd']);
   });
 
   it('пустой клиент: только «Весь справочник», он открывает справочник', () => {
