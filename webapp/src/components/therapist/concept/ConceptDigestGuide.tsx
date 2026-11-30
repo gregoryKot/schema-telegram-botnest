@@ -33,7 +33,7 @@ export function ConceptDigestGuide({ rows, guide, onPlan }: {
       <button type="button" className="cg-guide-all" onClick={openAll}>
         Весь справочник для клиента: {ctx.client.name}{'\u2060'} <ConceptMark kind="arrow" />
       </button>
-      <p className="ds-sub">Тап по названию — что с этим делают по книгам</p>
+      <p className="ds-sub">По названию ниже — что с этим делают, по книгам схема-терапии</p>
     </div>
   );
   return (
