@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { sheetStackOf } from '../../../hooks/historySheetStack';
 import type { UserId } from '../../../api';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
 import { PLAN_ITEM_TEXT_MAX } from '../../../../../shared/src/limits/textLimits';
@@ -11,6 +13,7 @@ import { cleanText } from './planModel';
 import { usePhasePick } from './path/usePhasePick';
 import { usePlanAdd } from './usePlanAdd';
 import { usePlanTwins } from './usePlanTwins';
+import { PlanAddedBlock } from './PlanAddedBlock';
 
 interface Props {
   draft: PlanDraft;
@@ -38,6 +41,10 @@ export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
   const [rubric, setRubric] = useState(draft.rubric);
   const [added, setAdded] = useState<number[] | null>(null); // id добавленных пунктов; null — ещё не добавляли
   const twins = usePlanTwins(picked, draft.sourceAddress);
+  const navigate = useNavigate(), location = useLocation();
+  // Закрыть свой лист и перейти; есть лист-родитель — его запись истории заменяется страницей, «Назад» не упирается в мёртвую запись листа.
+  const openPath = (path: string) => back.current?.(() => navigate(path, { replace: sheetStackOf(location.state).length > 1 }));
+  const [addedFor, setAddedFor] = useState<string[]>([]); // клиенты, которым ушёл пункт
 
   const togglePart = (i: number) => {
     const next = checked.map((c, j) => (j === i ? !c : c));
@@ -49,21 +56,13 @@ export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
   const fresh = clean ? picked.filter((id) => !twins.has(id, clean)) : [];
   const skipped = picked.length - fresh.length;
   const { busy, error, save, undo } = usePlanAdd({ added, setAdded, onAdded });
-  const add = () => { if (clean) void save({ clientIds: fresh, rubric, text: clean, sourceAddress: draft.sourceAddress, ...(pick.phaseId != null && { phaseId: pick.phaseId }) }); };
+  const add = () => { if (clean) { setAddedFor(fresh); void save({ clientIds: fresh, rubric, text: clean, sourceAddress: draft.sourceAddress, ...(pick.phaseId != null && { phaseId: pick.phaseId }) }); } };
 
   return (
     <ConceptFullscreenSheet title={`В план: ${draft.label}`} label="В план" column={680} closeLabel="Закрыть" onClose={onClose} backRef={back} panel>
       <div className="gd-page pa-page">
         {added ? (
-          <div className="pa-block" role="status">
-            <h2 className="pp-hero-title">Добавлено в план</h2>
-            <p className="ds-sub">Пункт стоит во вкладке «План работы» карточки клиента, в рубрике «{PLAN_RUBRIC_LABEL[rubric]}».</p>
-            {error && <div className="tb-error" role="alert">{error}</div>}
-            <div className="gd-acts">
-              <button type="button" className="ds-btn" onClick={() => back.current?.()}>Готово</button>
-              {added.length > 0 && <button type="button" className="ds-btn ds-btn--secondary" disabled={busy} aria-busy={busy || undefined} onClick={() => void undo()}>Отменить</button>}
-            </div>
-          </div>
+          <PlanAddedBlock rubric={rubric} clientIds={addedFor} error={error} busy={busy} canUndo={added.length > 0} onDone={() => back.current?.()} onOpen={openPath} onUndo={() => void undo()} />
         ) : (
           <>
             <div className="pa-block">

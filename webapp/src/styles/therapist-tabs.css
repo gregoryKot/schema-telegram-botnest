@@ -255,7 +255,7 @@
 .pl-text { font-size: 15px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .pl-item.is-done .pl-text { color: var(--text-sub); }
 .pl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
-.ds-link.pl-source { min-height: 44px; text-align: left; }
+.ds-link.pl-source { min-height: 44px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .pl-acts { display: flex; align-items: center; gap: 4px; flex: none; }
 /* Стрелка без соседа — бледная иконка, без кольца простаивающей кнопки. */
 .pl-acts .ds-btn--icon.tb-del:disabled { background: transparent; opacity: .35; }
