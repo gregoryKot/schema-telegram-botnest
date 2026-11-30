@@ -138,8 +138,14 @@ const NOTE_IDS = [
   'child_group',
   'emotional_learning',
   'neuro_session_adaptations',
-  'affirming_limit_setting', 'demand_avoidance_stance',
-  'rejection_sensitivity', 'positive_schemas', 'broaching_difference',
+  'affirming_limit_setting',
+  'demand_avoidance_stance',
+  'rejection_sensitivity',
+  'positive_schemas',
+  'broaching_difference',
+  'group_aggressor_limits',
+  'group_witnessed_confrontation',
+  'therapist_schemas_in_group',
 ];
 
 describe('знаки листов подсказок', () => {

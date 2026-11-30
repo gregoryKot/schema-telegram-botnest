@@ -112,7 +112,7 @@ export type RafaeliTechniqueId = 'rupture_repair' | 'historical_life_review';
 export type KahyaTechniqueId = 'inner_home_resourcing';
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
-import type { StevensTechniqueId } from './techniqueIdsStevens';
+import type { StevensReissTechniqueId } from './techniqueIdsReiss';
 
 /** Техника из библиотеки (guide/techniques/*). */
 export type TechniqueId =
@@ -131,5 +131,5 @@ export type TechniqueId =
   | RafaeliTechniqueId
   | KahyaTechniqueId
   | CouplesTechniqueId
-  | StevensTechniqueId
+  | StevensReissTechniqueId
   | BorrowedTechniqueId;
