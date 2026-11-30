@@ -32,7 +32,7 @@ export const EDUCATION: { year: string; title: string; place: string; placeUrl?:
     title: 'Психотерапия взрослых с СДВГ',
     place: 'Обучающий курс · «Сад»',
     placeUrl: 'https://cognitionsgarden.ru/course_adhd',
-    note: 'преп. Е. Янке и М. Пошибайлов · октябрь–декабрь, в процессе',
+    note: '56 академических часов · преп. Е. Янке и М. Пошибайлов · в процессе',
   },
   {
     year: '2026',
