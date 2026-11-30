@@ -1,6 +1,7 @@
 // Разбор текста листа: метки книг в конец абзаца, свёртка длинного пункта до первой фразы.
 import { describe, it, expect } from 'vitest';
-import { foldFirstSentence, liftCites } from './guideTextModel';
+import { foldFirstSentence, liftCites, splitParagraphs } from './guideTextModel';
+import { splitSentences } from './guideSentences';
 
 const LONG = 'Останавливать Критика при первом же появлении и называть по имени: ограниченное родительство само по себе противоядие [Арнтц ПРЛ, гл. 8]. '
   + 'Если клиент резко «переключился», спросить, не услышал ли Критик наказание в словах терапевта, и вернуться к Уязвимому Ребёнку.';
@@ -51,5 +52,35 @@ describe('foldFirstSentence', () => {
   });
   it('остаток короче порога — целиком', () => {
     expect(foldFirstSentence(`${'а '.repeat(120)}. Хвост.`)).toBeNull();
+  });
+});
+
+describe('splitParagraphs', () => {
+  const part = 'слово '.repeat(30).trim();
+  it('короткий текст — один абзац; фразы собираются, пока влезают в потолок', () => {
+    expect(splitParagraphs('Раз. Два. Три.')).toEqual(['Раз. Два. Три.']);
+    const text = `${'А'.repeat(150)}. ${'Б'.repeat(120)}. ${'В'.repeat(150)}.`;
+    expect(splitParagraphs(text).map((p) => p.length <= 300)).toEqual([true, true]);
+  });
+  it('длинная фраза делится по «;», «:» и «→» вне скобок, скобки целы', () => {
+    const parts = splitParagraphs(`Список: ${part}; ${part}; (${part}; ${part}) ${part}.`);
+    expect(parts.length).toBeGreaterThan(1);
+    expect(parts.join(' ')).toContain(`(${part}; ${part})`);
+    expect(splitParagraphs(`${part} → ${part} → ${part} → ${part}`).length).toBeGreaterThan(1);
+  });
+  it('инициалы, «т. е.» и кавычки фразу не рвут', () => {
+    expect(splitSentences('Так считал А. Арнтц, т. е. терапевт. Потом сказал «Хватит». Дальше.')).toEqual([
+      'Так считал А. Арнтц, т. е. терапевт.', 'Потом сказал «Хватит».', 'Дальше.',
+    ]);
+  });
+  it('вводная с «:» не остаётся одна перед слишком длинным куском', () => {
+    const long = `${'слово '.repeat(70).trim()}.`;
+    const parts = splitParagraphs(`Вводная фраза: ${long}`);
+    expect(parts).toHaveLength(1);
+    expect(parts[0].startsWith('Вводная фраза: слово')).toBe(true);
+  });
+  it('нумерованные шаги «1) … 2) …» — отдельные фразы; неделимая фраза остаётся целой', () => {
+    expect(splitParagraphs(`Шаги. 1) ${'а '.repeat(80).trim()}. 2) ${'б '.repeat(80).trim()}.`).length).toBe(2);
+    expect(splitParagraphs('а'.repeat(400))).toEqual(['а'.repeat(400)]);
   });
 });
