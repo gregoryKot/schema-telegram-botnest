@@ -1,6 +1,6 @@
 import { Probe } from './types';
 import { telegramProbes } from './probe-telegram-polling';
-import { caldavProbe } from './probe-caldav';
+import { calendarProbes } from './probe-google-ics';
 import { ciRunsProbe } from './probe-ci-runs';
 import { dependabotPrsProbe } from './probe-dependabot-prs';
 import { backupFreshnessProbe } from './probe-backup-freshness';
@@ -13,7 +13,7 @@ export function liveIntegrationProbes(): Probe[] {
   return [
     ...telegramProbes(),
     maxProbe(),
-    caldavProbe(),
+    ...calendarProbes(),
     ...oauthProbes(),
     ciRunsProbe(),
     dependabotPrsProbe(),
