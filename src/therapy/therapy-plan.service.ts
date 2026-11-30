@@ -32,8 +32,7 @@ export interface PlanItemPatch {
 }
 
 // План работы с клиентом: пункты терапевта, клиенту не показываются. Доступ —
-// assertHasClient ('No active relation' → 403); правка и удаление по id
-// перепроверяют связь с клиентом пункта.
+// assertHasClient (403); правка и удаление по id перепроверяют связь.
 @Injectable()
 export class TherapyPlanService {
   constructor(
