@@ -36,11 +36,11 @@ export function useListSheets(texts: Guide | null, tr: Tr) {
   );
   const under = (links: PhaseLinks & { onOpenSchema: (id: string) => void }) => (
     <>
-      {need && <NeedGuideSheet need={need} onOpenSchema={links.onOpenSchema} onClose={() => setNeedId(null)} />}
+      {need && <NeedGuideSheet need={need} onOpenSchema={links.onOpenSchema} onPlan={links.onPlan} onClose={() => setNeedId(null)} />}
       {concern && (
         <ConcernGuideSheet
           concern={concern} techniques={techniques} onOpenMode={links.onOpenMode} onOpenSchema={links.onOpenSchema}
-          onOpenTechnique={links.onOpenTechnique} onClose={() => setConcernId(null)}
+          onOpenTechnique={links.onOpenTechnique} onPlan={links.onPlan} onClose={() => setConcernId(null)}
         />
       )}
       {phase.sheet(links)}
