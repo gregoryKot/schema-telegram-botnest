@@ -152,6 +152,8 @@ const NOTE_IDS = [
   'group_witnessed_confrontation',
   'therapist_schemas_in_group',
   'four_intervention_levels',
+  'avoidant_dropout_prevention',
+  'anger_modes_differentiation',
 ];
 
 describe('знаки листов подсказок', () => {
