@@ -156,6 +156,7 @@ const NOTE_IDS = [
   'group_aggressor_limits',
   'group_witnessed_confrontation',
   'therapist_schemas_in_group',
+  'four_intervention_levels',
 ];
 
 describe('знаки листов подсказок', () => {
