@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { useId, useMemo, type ReactNode } from 'react';
 import { useConceptSkin } from './conceptSkin';
 import { buildConceptGraph } from './conceptGraphModel';
 import {
@@ -8,6 +8,7 @@ import {
 import {
   DIGEST_TITLE,
   buildConceptDigest,
+  type DigestRef,
   type DigestRow,
 } from './conceptDigestModel';
 import { ConceptSign, DIGEST_SIGN } from './conceptPaper';
@@ -43,8 +44,19 @@ export function useConceptDigest(
   }, [concept, local]);
 }
 
-/** Карточка сводки; при пустом списке строк не рендерится. */
-export function ConceptDigest({ rows }: { rows: DigestRow[] }) {
+/**
+ * Карточка сводки; при пустом списке строк не рендерится. `onOpen` делает сущности со ссылкой на справочник нажимаемыми,
+ * `lead` — блок между заголовком и списком (ссылка на весь справочник).
+ */
+export function ConceptDigest({
+  rows,
+  onOpen,
+  lead,
+}: {
+  rows: DigestRow[];
+  onOpen?: (ref: DigestRef) => void;
+  lead?: ReactNode;
+}) {
   const id = useId();
   const skin = useConceptSkin();
   if (rows.length === 0) return null;
@@ -56,6 +68,7 @@ export function ConceptDigest({ rows }: { rows: DigestRow[] }) {
       <h3 id={id} className={withLabel(d?.title)}>
         {DIGEST_TITLE}
       </h3>
+      {lead}
       <dl className={d?.list}>
         {rows.map((r) => (
           <div key={r.key} className={d?.row}>
@@ -64,7 +77,11 @@ export function ConceptDigest({ rows }: { rows: DigestRow[] }) {
               {r.label}
             </dt>
             <dd className={d?.value}>
-              {r.kind === 'chips' ? <DigestChips items={r.items} /> : r.text}
+              {r.kind === 'chips' ? (
+                <DigestChips items={r.items} onOpen={onOpen} />
+              ) : (
+                r.text
+              )}
             </dd>
           </div>
         ))}

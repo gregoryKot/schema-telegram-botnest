@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// «В справочнике» во вкладке «Концептуализация»: строки = режимы и схемы клиента, тап открывает лист и шлёт событие.
+// Строки справочника во вкладке плана: режимы, схемы и запросы клиента, тап открывает лист и шлёт событие.
 import type { ComponentProps } from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -9,7 +9,6 @@ import { ConceptGuideBlock } from './ConceptGuideBlock';
 
 vi.mock('../../../api', () => ({ api: { trackEvent: vi.fn() }, reportClientError: vi.fn() }));
 vi.mock('./ConceptConcernSheet', () => ({ ConceptConcernSheet: ({ id }: { id: string }) => <div>лист запроса {id}</div> }));
-vi.mock('../guide/marks/GuideForClientSheet', () => ({ GuideForClientSheet: () => <div>лист справочника</div> }));
 
 const client = { id: 7 as never, name: 'Анна' };
 const guide = { onOpenMode: vi.fn(), onOpenSchema: vi.fn(), onOpenTechnique: vi.fn() };
@@ -20,10 +19,10 @@ const view = (modeIds: string[], schemaIds: string[], concernIds: string[] = [],
 beforeEach(() => vi.clearAllMocks());
 
 describe('ConceptGuideBlock', () => {
-  it('строки — режимы и схемы клиента, потом «Весь справочник»', () => {
+  it('строки — режимы, схемы клиента', () => {
     view(['vulnerable_child'], ['failure']);
     const names = screen.getAllByRole('button').map((b) => b.textContent);
-    expect(names).toEqual(['Уязвимый РебёнокРежим', 'НеуспешностьСхема', 'Найти в справочнике и добавить']);
+    expect(names).toEqual(['Уязвимый РебёнокРежим', 'НеуспешностьСхема']);
   });
 
   it('тап по режиму и схеме открывает лист и шлёт событие без клиента', () => {
@@ -50,14 +49,6 @@ describe('ConceptGuideBlock', () => {
     view(['vulnerable_child'], ['failure'], ['bpd'], ({ kind, id }) => <span data-testid="slot">{kind}:{id}</span>);
     await screen.findByRole('button', { name: /Пограничное расстройство/ });
     expect(screen.getAllByTestId('slot').map((s) => s.textContent)).toEqual(['mode:vulnerable_child', 'schema:failure', 'concern:bpd']);
-  });
-
-  it('пустая концептуализация: блок виден, кнопка «Найти в справочнике и добавить» открывает справочник', () => {
-    view([], []);
-    expect(screen.getAllByRole('button')).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Найти в справочнике и добавить' }));
-    expect(api.trackEvent).toHaveBeenCalledWith('guide_client_context_open', { from: 'concept', kind: 'all' });
-    expect(screen.getByText('лист справочника')).toBeTruthy();
   });
 
   it('вне карточки клиента блока нет', () => {
