@@ -504,6 +504,54 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     );
   });
 
+  it('карта concept: пока не открыта клиенту — недоступна; открыта — без текста истоков', async () => {
+    const t1 = agentAs(T1);
+    const c1 = agentAs(C1);
+    const share = `/api/therapy/conceptualization/${C1_ID}/share`;
+    await t1.patch(share, { shared: false });
+    const created = await t1.post(`/api/therapy/mode-maps/${C1_ID}`, {
+      title: 'Схема случая',
+      kind: 'concept',
+    });
+    expect(created.status).toBeLessThan(300);
+    const id = created.body.id;
+    const put = await t1.patch(`/api/therapy/mode-maps/map/${id}`, {
+      nodes: [
+        {
+          id: 'o1',
+          type: 'origin',
+          position: { x: 0, y: 0 },
+          data: { label: 'Опыт', note: 'истоки: отец ушёл из семьи' },
+        },
+        {
+          id: 's1',
+          type: 'schema',
+          position: { x: 5, y: 5 },
+          data: { label: 'Покинутость' },
+        },
+      ],
+      edges: [{ id: 'e1', source: 'o1', target: 's1' }],
+    });
+    expect(put.status).toBe(200);
+
+    const hidden = await c1.get(`/api/therapy/my-mode-maps/${id}`);
+    expect(hidden.status).toBe(403);
+    const listHidden = await c1.get('/api/therapy/my-mode-maps');
+    expect(listHidden.body.map((m: { id: number }) => m.id)).not.toContain(id);
+
+    expect((await t1.patch(share, { shared: true })).status).toBe(200);
+    const shown = await c1.get(`/api/therapy/my-mode-maps/${id}`);
+    expect(shown.status).toBe(200);
+    expect(shown.body.nodes.map((n: { id: string }) => n.id)).toEqual(['s1']);
+    expect(shown.body.edges).toEqual([]);
+    expect(JSON.stringify(shown.body)).not.toMatch(/отец ушёл из семьи/);
+    const listShown = await c1.get('/api/therapy/my-mode-maps');
+    expect(listShown.body.map((m: { id: number }) => m.id)).toContain(id);
+
+    await t1.patch(share, { shared: false });
+    await t1.delete(`/api/therapy/mode-maps/map/${id}`);
+  });
+
   it('чужой клиент C2 карту C1 по id не получает — 403, ни оценок, ни заметок', async () => {
     const mapId = await c1MapId();
     const res = await agentAs(C2).get(`/api/therapy/my-mode-maps/${mapId}`);
