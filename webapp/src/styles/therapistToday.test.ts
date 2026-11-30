@@ -1,6 +1,5 @@
 // @vitest-environment node
-// «Сегодня» терапевта (#906, b29): счётчики на бумаге (плитки pp-paper), поэтому
-// знаменатель «/ N» красится токеном для бумаги, а не --on-panel-* (токены тёмной подложки).
+// «Сегодня» терапевта: строки на бумаге, имена в колонке .tt-who, телефон — упрощённая строка активности.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,59 +17,42 @@ describe('therapist-today.css: контраст на бумаге', () => {
   it('нет токенов --on-panel-* (их место только на ds-card--panel/--accent)', () => {
     expect(css).not.toMatch(/--on-panel-/);
   });
-  it('.tt-denom красится var(--text-sub): на цветной бумаге --text-faint ниже 4.5:1 (ревью r1, L6)', () => {
-    const m = css.match(/\.tt-denom\s*\{([^}]*)\}/);
-    expect(m?.[1]).toContain('color: var(--text-sub)');
+  it('предупреждение — токеном --warn-ink, не --c-*', () => {
+    expect(rule(desk, '.tt-attn .tt-row-sub')).toContain('color: var(--warn-ink)');
+    expect(css).not.toMatch(/color:\s*var\(--c-/);
   });
 });
 
-// QA 2026-11: имя в «Активности клиентов» на телефоне шло в 12 строк по ~38px —
-// трек спарклайна minmax(48px, 120px) добирал 120 раньше доли 1fr имени, а
-// overflow-wrap: anywhere рвал имя посреди слова. b29: плотная строка активности —
-// одной строкой с многоточием, строки сессий и внимания — до двух строк по словам.
-describe('therapist-today.css: имена в строках (QA 2026-11, b29)', () => {
-  it('имя в «Активности» — то же .tt-name (до двух строк), а не одна строка с многоточием (ревью r1, L4)', () => {
-    const rows = readFileSync(join(__dirname, '../sections/TherapistTodayLists.tsx'), 'utf8');
-    expect(rows).toContain('className="tt-name tt-act-name"');
-    expect(css).not.toMatch(/\.tt-act-name[^{]*\{[^}]*nowrap/);
-    expect(css).not.toMatch(/overflow-wrap:\s*anywhere/);
-  });
+// QA 2026-11: имя в «Активности клиентов» на телефоне шло в 12 строк по ~38px — overflow-wrap: anywhere
+// рвал имя посреди слова. Имя — до двух строк по словам, колонка .tt-who с min-width: 0.
+describe('therapist-today.css: имена в строках', () => {
   it('.tt-name — до двух строк, многоточие только на третьей', () => {
     const d = rule(desk, '.tt-name');
     expect(d).toContain('-webkit-line-clamp: 2');
     expect(d).toContain('overflow: hidden');
-    expect(d).not.toContain('white-space: nowrap');
+    expect(css).not.toMatch(/overflow-wrap:\s*anywhere/);
   });
   it('колонка «имя + подпись» в сетке строки — min-width: 0', () => {
     expect(rule(desk, '.tt-who')).toContain('min-width: 0');
   });
-  it('на телефоне спарклайн строки активности — на минимуме 48, имени отдаётся остаток', () => {
-    expect(rule(phone, '.tt-act')).toContain('grid-template-columns: 36px minmax(0, 1fr) 48px 40px auto');
-  });
 });
 
-// Компьютер (≥768): переход — акцентная «→» как до волн, не телефонный шеврон «›»;
-// у строки активности стрелки не было. Телефонный блок эти правила не содержит.
-describe('therapist-today.css: стрелка перехода на компьютере', () => {
-  const at = css.indexOf(`@media ${DESKTOP_MEDIA} {\n  .tt-session`);
-  const deskBlock = at < 0 ? '' : css.slice(at, css.indexOf('\n}', at));
-  it('карточки сессии и внимания — «→» только под DESKTOP_MEDIA (≥768)', () => {
-    expect(deskBlock).toMatch(/\.tt-session > \.ds-chev:empty::before, \.tt-attn > \.ds-chev:empty::before \{ content: '→'; [^}]*\}/);
-    expect(deskBlock).toMatch(/\.tt-attn > \.ds-chev \{ color: var\(--warn-ink\); \}/);
-    expect(deskBlock).toMatch(/\.tt-act > \.ds-chev \{ display: none; \}/);
-    expect(phone).not.toMatch(/ds-chev/);
+describe('therapist-today.css: раскладка', () => {
+  it('на телефоне строка активности — аватар, имя, индекс; полоски и давность скрыты', () => {
+    expect(rule(phone, '.tt-act')).toContain('grid-template-columns: 36px minmax(0, 1fr) auto');
+    expect(phone).toMatch(/\.tt-act \.ds-spark, \.tt-act-status \{ display: none; \}/);
+  });
+  it('подписи счётчиков: длинные — на компьютере, короткие — на телефоне', () => {
+    expect(rule(desk, '.tt-short')).toContain('display: none');
+    expect(rule(phone, '.tt-long')).toContain('display: none');
+  });
+  it('две колонки — только с 1024, под тем же условием, что у главной клиента', () => {
+    const at = css.indexOf('@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine)');
+    expect(at).toBeGreaterThan(-1);
+    expect(css.slice(at)).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+    expect(rule(desk, '.tt-grid')).not.toContain('grid-template-columns');
+  });
+  it('кнопка листа сессий по тексту на компьютере (под DESKTOP_MEDIA)', () => {
+    expect(css).toContain(`@media ${DESKTOP_MEDIA} { .ds-btn.ds-btn--lg.tt-open { width: auto; } }`);
   });
 });
-
-// r2 (M4): на 320 строка «Активности» шла в 4–5 строк — спарклайн сбоку отнимал у имени и подписи ~90px.
-describe('therapist-today.css: узкий лист «Активности» (до 340px)', () => {
-  const at = css.indexOf('@container tt-list (max-width: 340px)');
-  const block = at < 0 ? '' : css.slice(at, css.indexOf('\n}', at));
-  it('лист — контейнер; имя во всю ширину до индекса, спарклайн — в строке подписи под индексом, шеврона нет', () => {
-    expect(rule(desk, '.tt-list')).toContain('container: tt-list / inline-size');
-    expect(block).toMatch(/grid-template-areas: "av name idx" "av status spark"/);
-    expect(block).toMatch(/\.tt-list > \.tt-act > \.ds-spark \{ grid-area: spark;/);
-    expect(block).toMatch(/\.tt-list > \.tt-act > \.ds-chev \{ display: none; \}/);
-  });
-});
-

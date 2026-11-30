@@ -122,6 +122,21 @@ const tail = (text) =>
   text.trim().split('\n').filter(Boolean).slice(-2).join(' | ').slice(0, 400);
 
 /**
+ * Один прогон scripts/backup-upload.sh без аренды: его же зовёт супервизор
+ * перед миграциями (deploy/migrate-guard.mjs). → {ok, okLine} | {ok:false, reason}.
+ */
+async function runBackupScript({ spawn = nodeSpawn, env = process.env, script = SCRIPT, timeoutMs = BACKUP_TIMEOUT_MS, onChild }) {
+  const res = await runCommand(spawn, 'bash', [script], { env, timeoutMs, onChild });
+  const okLine = res.stdout.split('\n').find((l) => l.startsWith('[backup] ok '));
+  if (res.code === 0 && okLine) return { ok: true, okLine: okLine.trim() };
+  const reason =
+    tail(res.stderr).replaceAll('[backup] FAILED ', '') ||
+    res.error?.message ||
+    (res.signal ? `прерван (${res.signal})` : `код выхода ${res.code}`);
+  return { ok: false, reason };
+}
+
+/**
  * Один тик планировщика. Возвращает статус строкой (для тестов и логов):
  * early | done | gave-up | busy | no-psql | db-error | not-leader | ok | failed.
  */
@@ -161,22 +176,19 @@ async function runTick(ctx) {
       return 'not-leader';
     }
 
-    const res = await runCommand(spawn, 'bash', [script], {
+    const res = await runBackupScript({
+      spawn,
       env,
-      timeoutMs: BACKUP_TIMEOUT_MS,
+      script,
       onChild: (child) => (state.child = child), // stop() прервёт прогон при SIGTERM
     });
     state.child = null;
-    const okLine = res.stdout.split('\n').find((l) => l.startsWith('[backup] ok '));
-    if (res.code === 0 && okLine) {
+    if (res.ok) {
       state.doneDay = day;
-      log.info(okLine.trim());
+      log.info(res.okLine);
       return 'ok';
     }
-    const reason =
-      tail(res.stderr).replaceAll('[backup] FAILED ', '') ||
-      res.error?.message ||
-      `код выхода ${res.code}`;
+    const reason = res.reason;
     if (state.failDay === day) state.fails += 1;
     else Object.assign(state, { failDay: day, fails: 1 });
     log.error(`[backup] FAILED ${reason} (попытка ${state.fails}/${MAX_FAILS_PER_DAY})`);
@@ -234,6 +246,7 @@ module.exports = {
   LEASE_WINDOW_MS,
   missingEnv,
   makePsql,
+  runBackupScript,
   runTick,
   startBackupScheduler,
 };

@@ -6,10 +6,10 @@ import {
   failOnPageError,
   openSettings,
   openMore,
-  openCabinetDisclaimerFree,
   nullBody,
   ensureConnected,
 } from './helpers';
+import { openCabinetDisclaimerFree } from './disclaimer';
 
 // Продолжение link2.spec: повторное подключение, удаление терапевтом,
 // офлайн-клиент, вход по ссылке веб-клиента.

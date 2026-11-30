@@ -1,13 +1,9 @@
-// Направление одной потребности за неделю (лист «Динамика потребности», NeedDynamics): эта неделя
-// (weekWindow от выбранного дня) против предыдущей. Ревью g2 r3: раньше брались три новых и три
-// самых старых дня всей загруженной истории (~30 дней) — «к предыдущей неделе» сравнивало с
-// началом месяца, а дни без оценки шли в среднее нулём и занижали его. Теперь средние — только по
-// дням с оценкой; нет оценок в прошлой неделе — разницы нет (diffText null, строку сравнения лист
-// не выводит), направление тогда — внутри недели: три новых дня с оценкой против трёх ранних.
-// Линию рисует общий sparkline.ts; числа — fmtIndex, как индекс дня на «Готово» и в истории.
+// Направление потребности за неделю (лист «Динамика потребности»): неделя против прошлой, средние —
+// только по дням с оценкой. Мало оценок для сравнения (порог — trendThreshold) — направления нет.
 import { fmtIndexDelta } from '../needs/indexDelta';
+import { TREND_STEP, trendDiff } from './trendThreshold';
 
-export type TrendDir = 'up' | 'down' | 'flat';
+export type TrendDir = 'up' | 'down' | 'flat' | 'none';
 
 export interface NeedTrend {
   dir: TrendDir;
@@ -23,11 +19,11 @@ export interface NeedTrend {
   recentAvg: number;
 }
 
-const TREND_STEP = 0.5;
 const LABEL: Record<TrendDir, string> = {
   up: '↑ Растёт',
   down: '↓ Падает',
   flat: '→ Стабильно',
+  none: 'Мало оценок для тренда',
 };
 
 const avg = (xs: number[]): number => xs.reduce((s, v) => s + v, 0) / xs.length;
@@ -44,18 +40,20 @@ export function needTrend(
   if (!cur.length) return null;
   const prev = prevWeek.filter((v) => v > 0);
   const weekAvg = avg(cur);
-  const k = Math.min(3, cur.length);
-  const recentAvg = avg(cur.slice(0, k));
-  const diff = prev.length
-    ? weekAvg - avg(prev)
-    : recentAvg - avg(cur.slice(-k));
-  const dir: TrendDir =
-    diff > TREND_STEP ? 'up' : diff < -TREND_STEP ? 'down' : 'flat';
+  const recentAvg = avg(cur.slice(0, Math.min(3, cur.length)));
+  const t = trendDiff(cur, prev);
+  const dir: TrendDir = !t
+    ? 'none'
+    : t.diff > TREND_STEP
+      ? 'up'
+      : t.diff < -TREND_STEP
+        ? 'down'
+        : 'flat';
   return {
     dir,
     label: LABEL[dir],
-    diff,
-    diffText: prev.length ? fmtIndexDelta(diff) : null,
+    diff: t?.diff ?? 0,
+    diffText: t?.vsPrev ? fmtIndexDelta(t.diff) : null,
     weekAvg,
     recentAvg,
   };
