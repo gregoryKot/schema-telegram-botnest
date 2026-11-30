@@ -20,7 +20,8 @@ import { normalizeAddressForm } from '../notification/address-form';
 import { shouldSkipRotation } from './refresh-rotation';
 import { rejectInitData } from '../api/initdata-alert';
 import { resolveReuse } from './refresh-reuse';
-import { revokeAllSessionsAndPush, revokeFamilyQuiet } from './refresh-logout';
+import { revokeFamilyQuiet } from './refresh-logout';
+import { revokeAllSessionsAndPush } from './revoke-all';
 import { unlinkProviderSafely } from './unlink-provider';
 import { verifyTelegramInitData } from './telegram-init-data';
 import {
