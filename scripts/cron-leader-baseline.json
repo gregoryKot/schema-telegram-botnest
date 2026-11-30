@@ -43,13 +43,13 @@
     "status": "shared",
     "reason": "DM владельцу о сбое площадки канала, текст — про свой слот или долг; повтор DM не повторяет пост, а троттлинг здесь снят осознанно (инцидент 2026-07-31)"
   },
-  "src/channel/channel-schedule.service.ts::tickCatchUp": {
-    "status": "leader",
-    "reason": "Догоняющая публикация в канал «Здоровый Взрослый» — дубль на двух инстансах постит фразу дважды."
-  },
   "src/channel/channel-schedule.service.ts::tick": {
     "status": "leader",
     "reason": "Плановая публикация в канал «Здоровый Взрослый» — дубль на двух инстансах постит фразу дважды."
+  },
+  "src/channel/channel-schedule.service.ts::tickCatchUp": {
+    "status": "leader",
+    "reason": "Догоняющая публикация в канал «Здоровый Взрослый» — дубль на двух инстансах постит фразу дважды."
   },
   "src/channel/channel-schedule.service.ts::warnUnknown": {
     "status": "shared",
