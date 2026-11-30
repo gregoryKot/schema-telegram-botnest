@@ -84,6 +84,7 @@ function makeFakePrisma() {
   const authProviders: Row[] = [];
   const users: Row[] = [];
   const emailTokens: Row[] = [];
+  const pushSubscriptions: Row[] = [];
 
   const emailToken = createFakeTable(emailTokens, {
     defaults: { usedAt: null },
@@ -93,13 +94,27 @@ function makeFakePrisma() {
   });
   const authProvider = createFakeTable(authProviders);
   const user = createFakeTable(users);
+  const pushSubscription = createFakeTable(pushSubscriptions);
 
   // any — как и в остальном файле: сервис ждёт PrismaService, тесты дальше
   // напрямую кастуют методы таблиц в jest.Mock (mockImplementationOnce и т.п.).
-  const prisma: any = { emailToken, webSession, authProvider, user };
+  const prisma: any = {
+    emailToken,
+    webSession,
+    authProvider,
+    user,
+    pushSubscription,
+  };
   prisma.$transaction = createFakeTransaction<Row>(prisma);
 
-  return { prisma, webSessions, authProviders, users, emailTokens };
+  return {
+    prisma,
+    webSessions,
+    authProviders,
+    users,
+    emailTokens,
+    pushSubscriptions,
+  };
 }
 
 function makeService(
@@ -109,8 +124,14 @@ function makeService(
     WEBAPP_URL: string;
   }> = {},
 ) {
-  const { prisma, webSessions, authProviders, users, emailTokens } =
-    makeFakePrisma();
+  const {
+    prisma,
+    webSessions,
+    authProviders,
+    users,
+    emailTokens,
+    pushSubscriptions,
+  } = makeFakePrisma();
   const defaults = {
     JWT_SECRET,
     BOT_TOKEN,
@@ -135,6 +156,7 @@ function makeService(
     authProviders,
     users,
     emailTokens,
+    pushSubscriptions,
     securityLog,
     emailSvc,
   };
@@ -1330,5 +1352,17 @@ describe('AuthService — revokeAllSessions', () => {
     const forUser2 = webSessions.filter((s) => s.userId === 2n);
     expect(forUser1.every((s) => s.revokedAt !== null)).toBe(true);
     expect(forUser2.every((s) => s.revokedAt === null)).toBe(true);
+  });
+
+  it('снимает пуш-подписки со всех устройств пользователя, чужие остаются', async () => {
+    const { svc, pushSubscriptions } = makeService();
+    pushSubscriptions.push(
+      { id: 1, userId: 1n, endpointHash: 'phone' },
+      { id: 2, userId: 1n, endpointHash: 'laptop' },
+      { id: 3, userId: 2n, endpointHash: 'other' },
+    );
+    await svc.issueTokens(1n);
+    await svc.revokeAllSessions(1n);
+    expect(pushSubscriptions.map((p) => p.endpointHash)).toEqual(['other']);
   });
 });
