@@ -3,12 +3,13 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { api, type UserId } from '../../api';
 import { useTherapyClientList } from '../../components/therapist/useTherapyClientList';
 import { GuideClientScope } from '../../components/therapist/guide/GuideClientScope';
+import { CONCEPT_FIELD } from '../../components/therapist/guide/useDetailConceptAdd';
 import { GuideClientsPickContext, type ClientConcept, type GuideEntryKind } from '../../components/therapist/guide/guideClientsPick';
 import { guideMarkClient, type GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
 
 const NONE: readonly string[] = [];
 type Row = { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[] };
-const FIELD = { mode: 'modeIds', schema: 'schemaIds', concern: 'concernIds' } as const;
+const FIELD = CONCEPT_FIELD;
 
 /** Клиенты терапевта и их записи концептуализации; грузится/ошибка/пусто — пустой список, раздел не страдает. */
 function useConceptClients(skip: boolean) {
