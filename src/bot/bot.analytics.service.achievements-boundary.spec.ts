@@ -24,6 +24,10 @@ function makePrisma(
     // ещё 4 источника (см. bot.analytics.service.activedates.spec.ts) —
     // для этих тестов достаточно пустых.
     appActivity: { findMany: jest.fn().mockResolvedValue([]) },
+    userAchievement: {
+      findUnique: jest.fn().mockResolvedValue(null),
+      createMany: jest.fn(),
+    },
     schemaDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
     modeDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
     gratitudeDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
