@@ -131,7 +131,7 @@ export function LandingPage() {
       <div className="sticky-bar" style={{
         position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
         height: 58, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '0 32px',
-        background: 'var(--nav-bg)', // см. index.css/.mobile-nav
+        background: 'var(--nav-bg)', boxShadow: '0 -200px 0 var(--nav-bg)', // тень закрывает зазор над панелью под адресной строкой iOS
         borderBottom: '1px solid var(--line)',
         transform: showBar ? 'translateY(0)' : 'translateY(-100%)',
         transition: 'transform .4s cubic-bezier(.4,0,.2,1)',
@@ -175,7 +175,7 @@ export function LandingPage() {
       {/* ── ABOUT ───────────────────────────────────────────────────────── */}
       <section id="about" ref={aboutRef as React.RefObject<HTMLElement>} className="reveal-section" style={{ maxWidth: 1100, margin: '0 auto', padding: '88px 40px' }}>
         <div className="about-inner">
-          <div style={{ position: 'relative' }}>
+          <div className="about-photo" style={{ position: 'relative' }}>
             <div style={{ aspectRatio: '3/4', borderRadius: 'var(--r-16)', overflow: 'hidden', background: 'var(--surface-2)', border: '1px solid var(--line-strong)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <img src={siteContent.heroPhoto ?? "/gregory.jpg"} alt="Григорий Котляревский" loading="lazy" decoding="async" width={600} height={800} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center top', display: 'block' }}
                 onError={e => {
