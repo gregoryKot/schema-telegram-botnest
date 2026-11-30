@@ -32,7 +32,7 @@ describe('RULES: каждое правило даёт валидные цели'
     },
   );
 
-  it('правила с body-зависимой целью — пустой массив без нужного поля', () => {
+  it('правила с body-зависимой целью — без нужного поля остаётся только общий сброс «Моего пути»', () => {
     const noteRule = RULES.find((r) => r.pattern.source.endsWith('note$'))!;
     expect(noteRule.targets?.(FAKE_MATCH, undefined)).toEqual(['/api/journey']);
 
