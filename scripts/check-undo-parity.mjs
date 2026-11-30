@@ -24,14 +24,19 @@ const BASELINE_PATH = join(ROOT, 'scripts', 'undo-parity-baseline.json');
 const BACKLOG_PATH = join(ROOT, 'docs', 'BACKLOG.md');
 const STATUSES = new Set(['overwrite', 'action', 'hole']);
 const RED_FLAGS = ['todo', 'потом', 'позже', 'legacy'];
-const ADD_EVENT = /export\s+(?:function|const)\s+announce(\w+?)(Appended|Added|Created)\b/g;
+const ADD_EVENT =
+  /export\s+(?:function|const)\s+announce(\w+?)(Appended|Added|Created)\b/g;
 
 function files(dir, re) {
-  const out = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '--', dir], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 64 * 1024 * 1024,
-  });
+  const out = execFileSync(
+    'git',
+    ['ls-files', '--cached', '--others', '--exclude-standard', '--', dir],
+    {
+      cwd: ROOT,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
   return out.split('\n').filter((f) => re.test(f) && existsSync(join(ROOT, f)));
 }
 
@@ -40,10 +45,12 @@ function collectRoutes() {
   const deletes = new Set();
   const all = new Set();
   for (const file of files('src', /^src\/.*\.controller\.ts$/)) {
-    for (const h of parseControllerFile(readFileSync(join(ROOT, file), 'utf8')).handlers) {
+    for (const h of parseControllerFile(readFileSync(join(ROOT, file), 'utf8'))
+      .handlers) {
       all.add(h.key);
       if (h.key.startsWith('DELETE ')) deletes.add(h.key);
-      else if (/^(POST|PUT|PATCH) /.test(h.key)) writes.set(h.key, `${file}:${h.line}`);
+      else if (/^(POST|PUT|PATCH) /.test(h.key))
+        writes.set(h.key, `${file}:${h.line}`);
     }
   }
   return { writes, deletes, all };
@@ -53,13 +60,18 @@ function collectEvents() {
   const adds = new Map();
   let text = '';
   const front = /^(webapp|shared)\/src\/.*\.(ts|tsx)$/;
-  for (const file of [...files('webapp/src', front), ...files('shared/src', front)]) {
+  for (const file of [
+    ...files('webapp/src', front),
+    ...files('shared/src', front),
+  ]) {
     if (/\.(test|spec)\.tsx?$/.test(file)) continue;
     const src = readFileSync(join(ROOT, file), 'utf8');
     text += src;
-    for (const m of src.matchAll(ADD_EVENT)) adds.set(`event:announce${m[1]}${m[2]}`, { file, base: m[1] });
+    for (const m of src.matchAll(ADD_EVENT))
+      adds.set(`event:announce${m[1]}${m[2]}`, { file, base: m[1] });
   }
-  const paired = (base) => new RegExp(`\\bannounce${base}(Removed|Deleted)\\b`).test(text);
+  const paired = (base) =>
+    new RegExp(`\\bannounce${base}(Removed|Deleted)\\b`).test(text);
   return { adds, paired };
 }
 
@@ -70,11 +82,15 @@ const autoPair = (key, deletes) => {
 
 function entryProblem(key, entry, routes, backlog) {
   if (entry?.undo) {
-    return routes.has(entry.undo) && entry.undo !== key ? null : `${key}: undo «${entry.undo}» — такой ручки нет`;
+    return routes.has(entry.undo) && entry.undo !== key
+      ? null
+      : `${key}: undo «${entry.undo}» — такой ручки нет`;
   }
-  if (!STATUSES.has(entry?.status)) return `${key}: нужен undo или status overwrite|action|hole`;
+  if (!STATUSES.has(entry?.status))
+    return `${key}: нужен undo или status overwrite|action|hole`;
   const reason = String(entry.reason ?? '').trim();
-  if (reason.length < 20) return `${key}: ${entry.status} без внятной причины (короче 20 символов)`;
+  if (reason.length < 20)
+    return `${key}: ${entry.status} без внятной причины (короче 20 символов)`;
   const flag = RED_FLAGS.find((w) => reason.toLowerCase().includes(w));
   if (flag) return `${key}: причина похожа на отписку (слово «${flag}»)`;
   if (entry.status === 'hole' && !backlog.includes(`\`${key}\``)) {
@@ -88,24 +104,35 @@ function main() {
   try {
     baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'));
   } catch {
-    console.error('Нет бейслайна scripts/undo-parity-baseline.json (флага --update нет).');
+    console.error(
+      'Нет бейслайна scripts/undo-parity-baseline.json (флага --update нет).',
+    );
     process.exit(1);
   }
-  const backlog = existsSync(BACKLOG_PATH) ? readFileSync(BACKLOG_PATH, 'utf8') : '';
+  const backlog = existsSync(BACKLOG_PATH)
+    ? readFileSync(BACKLOG_PATH, 'utf8')
+    : '';
   const { writes, deletes, all } = collectRoutes();
   const { adds, paired } = collectEvents();
   const needs = new Map();
-  for (const [k, where] of writes) if (!autoPair(k, deletes)) needs.set(k, where);
+  for (const [k, where] of writes)
+    if (!autoPair(k, deletes)) needs.set(k, where);
   for (const [k, { file, base }] of adds) if (!paired(base)) needs.set(k, file);
 
   const problems = [];
   const fresh = [...needs.keys()].filter((k) => !(k in baseline));
   if (fresh.length) {
-    problems.push('добавление без пары удаления и без решения в бейслайне:', ...fresh.map((k) => `   ${k}  (${needs.get(k)})`));
+    problems.push(
+      'добавление без пары удаления и без решения в бейслайне:',
+      ...fresh.map((k) => `   ${k}  (${needs.get(k)})`),
+    );
   }
   const stale = Object.keys(baseline).filter((k) => !needs.has(k));
   if (stale.length) {
-    problems.push('протухшие записи (ручки/события нет или пара удаления уже есть — убери запись):', ...stale.map((k) => `   ${k}`));
+    problems.push(
+      'протухшие записи (ручки/события нет или пара удаления уже есть — убери запись):',
+      ...stale.map((k) => `   ${k}`),
+    );
   }
   for (const [k, entry] of Object.entries(baseline)) {
     const p = needs.has(k) ? entryProblem(k, entry, all, backlog) : null;
@@ -113,7 +140,9 @@ function main() {
   }
 
   if (problems.length) {
-    console.error('❌ Гейт «добавил — можно убрать» (.claude/rules/undo-parity.md):\n');
+    console.error(
+      '❌ Гейт «добавил — можно убрать» (.claude/rules/undo-parity.md):\n',
+    );
     for (const p of problems) console.error(p);
     console.error(
       '\nЗапись, которую можно добавить, убирается там же, и удаление видно везде, где она показана.\n' +
@@ -127,8 +156,12 @@ function main() {
     );
     process.exit(1);
   }
-  const holes = Object.values(baseline).filter((e) => e.status === 'hole').length;
-  console.log(`✓ гейт «добавил — можно убрать»: ${writes.size} пишущих ручек, ${adds.size} событий — все с решением; дыр в долге: ${holes}.`);
+  const holes = Object.values(baseline).filter(
+    (e) => e.status === 'hole',
+  ).length;
+  console.log(
+    `✓ гейт «добавил — можно убрать»: ${writes.size} пишущих ручек, ${adds.size} событий — все с решением; дыр в долге: ${holes}.`,
+  );
 }
 
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) main();
