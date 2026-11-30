@@ -92,6 +92,7 @@ export const PRACTICE_CATALOG: readonly CatalogTopic[] = [
     'chairwork_therapist_stance',
     'chairwork_therapist_roles',
     'chairwork_dose',
+    'cultural_values_chairs',
     'mode_states',
     'reparenting_forms',
     'forgiveness_after_betrayal',
@@ -111,7 +112,9 @@ export const PRACTICE_CATALOG: readonly CatalogTopic[] = [
     source: 'Кембридж',
     chapters: ['гл. 1'],
   },
-  w('positive_schemas'),
+  ...['positive_schemas', 'critic_approaches_compared', 'impasse_polarity'].map(
+    w,
+  ),
   w('rejection_sensitivity'),
   w('broaching_difference'),
   w('emotional_learning'),

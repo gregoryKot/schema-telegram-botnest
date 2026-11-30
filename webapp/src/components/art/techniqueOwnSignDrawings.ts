@@ -26,6 +26,7 @@ import { LifeColumns, RuptureMend } from './TechniqueSignsRafaeli';
 import { TECHNIQUE_OWN_SIGN_ART_MORE } from './techniqueOwnSignDrawingsMore';
 import { UnsaidChairs } from './TechniqueSignsKelloggGrief';
 import { AssertiveVoice } from './TechniqueSignsKelloggAssert';
+import { IllnessChairs } from './TechniqueSignsKelloggIllness';
 
 export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => ReactElement> = {
   scene_look: SceneLook, talk_inner: TalkInner, talk_screen: TalkScreen, talk_schema: TalkSchema,
@@ -46,5 +47,5 @@ export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => R
   resonance_sphere: ResonanceSphere, farewell_chair: FarewellChair,
   skill_ladder: SkillLadder, diary_columns: DiaryColumns,
   ...TECHNIQUE_OWN_SIGN_ART_MORE,
-  unsaid_chairs: UnsaidChairs, assertive_voice: AssertiveVoice,
+  unsaid_chairs: UnsaidChairs, assertive_voice: AssertiveVoice, illness_chairs: IllnessChairs,
 };

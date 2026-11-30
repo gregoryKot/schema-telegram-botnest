@@ -9,13 +9,13 @@ import { buildPracticeEndingWithLuz as buildPracticeEndingAll } from './practice
 import { buildPracticeOnline } from './practiceOnline';
 import { buildPracticeSituations } from './practiceSituations';
 import { buildPracticeTherapist } from './practiceTherapist';
-import { buildPracticeStuck } from './practiceStuck';
+import { buildPracticeStuckWithPolarities as buildPracticeStuck } from './practiceStuckKelloggPolarities';
 import { buildPracticeYoungSessionWithLuz as buildPracticeYoungSession } from './luzSourcesWrap';
 import { buildPracticeYoungStart } from './practiceYoungStart';
 import { buildPracticeTherapistHeath } from './practiceModeReset';
 import { buildPracticeRoedigerAll } from './practiceRoedigerAll';
 import { buildPracticeModeStates } from './practiceModeStates';
-import { buildPracticeMethodFarrellShaw } from './practiceMethodFarrellShaw';
+import { buildPracticeMethodFarrellShaw } from './practiceCriticApproaches';
 import { buildPracticeMindfulness } from './practiceMindfulness';
 import { buildPracticeMbstWithAdhd as buildPracticeMbst } from './practiceNeuroAdhd';
 import { buildPracticeMbstGroup } from './practiceMbstGroup';
@@ -23,6 +23,7 @@ import { buildPracticeCouplesWithEmotionalLearning as buildPracticeCouples } fro
 import { buildPracticeInfantModes } from './practiceInfantModes';
 import { buildPracticeKahya } from './practiceKahya';
 import { buildPracticeChairworkKellogg } from './practiceChairworkKellogg';
+import { buildPracticeCulturalChairsKellogg } from './practiceCulturalChairsKellogg';
 import { buildPracticeAssertivenessKellogg } from './practiceAssertivenessKellogg';
 
 /** «Для терапевта»: рамка метода, тупики, «болтовня», ошибки в методе; схемы терапевта и выгорание — practiceTherapist.ts, трудные ситуации и группа — practiceSituations.ts; порядок разделов — здесь.
@@ -75,4 +76,5 @@ export const buildPracticeNotes: PracticeNotesBuilder = (tr) => [
   ...buildPracticeKahya(tr),
   ...buildPracticeChairworkKellogg(tr),
   ...buildPracticeAssertivenessKellogg(tr),
+  ...buildPracticeCulturalChairsKellogg(tr),
 ];
