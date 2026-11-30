@@ -29,6 +29,8 @@ const tr = (ty: string) => ty;
 
 /** Все разделы «Для терапевта» (#1013; по картам Кембриджа, Янга и Арнца — ПРЛ). */
 const NOTE_IDS = [
+  'therapist_coping_with_angry_modes',
+  'therapist_confronting_avoidance',
   'impasses',
   'chatting',
   'method_errors',
@@ -118,6 +120,11 @@ const NOTE_IDS = [
   'chairwork_therapist_stance',
   'chairwork_therapist_roles',
   'chairwork_dose',
+  'multiplicity_of_self',
+  'introjection_chairs',
+  'paradoxical_change_chairs',
+  'difficult_relationship_chairwork',
+  'therapist_self_support',
   'session_balance_axes',
   'healthy_adult_six_processes',
   'stabilization_first',
@@ -151,6 +158,10 @@ const NOTE_IDS = [
   'group_aggressor_limits',
   'group_witnessed_confrontation',
   'therapist_schemas_in_group',
+  'four_intervention_levels',
+  'naming_modes_with_client',
+  'sanction_as_repair',
+  'lying_in_therapy',
 ];
 
 describe('знаки листов подсказок', () => {
