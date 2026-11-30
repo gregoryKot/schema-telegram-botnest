@@ -102,8 +102,8 @@ scripts/check-agent-docs.mjs (CI, джоба checks). Новое правило:
 ### Данные и миграции → [.claude/rules/data.md](.claude/rules/data.md)
 - **№4** Два места, обязанные совпадать, фиксируются тестом-сверкой; read-modify-write денормализованного поля — в `$transaction` или пересчётом.
 - **№18** Новый сырой SQL — строка в живом спеке `test/raw-sql-live-*.e2e-spec.ts` + запись в `scripts/raw-sql-live-baseline.json` (`check-raw-sql-live`); функция с `void` — через `$executeRaw`.
-- **№31** Добавил — убери там же; удаление видно всюду ([правило](.claude/rules/undo-parity.md), `check-undo-parity`).
 - **№28** Новый горячий путь — сценарий в `test/perf/scenarios.ts` (`check-query-plans`); индекс — обычный `CREATE INDEX`, не `CONCURRENTLY`.
+- **№31** Добавил — убери там же; удаление видно всюду ([правило](.claude/rules/undo-parity.md), `check-undo-parity`).
 - **Миграции:** SQL исполнен до коммита (`prisma migrate dev` или `migrate deploy` на чистой БД); сырой `INSERT` заполняет `updatedAt` и все NOT NULL без дефолта; миграция идемпотентна целиком; падение разбирай с ПЕРВОЙ ошибки. Дампы БД в репозиторий — никогда.
 - **Новая таблица с `userId`:** `USER_DATA_TABLES` (`src/bot/user-data-tables.ts`) + `USER_OWNED_TABLES` (`src/auth/user-owned-tables.ts`) + `UNIQUE_RULES` (`src/auth/merge.service.ts`), шифрование свободного текста (`EncryptSchema`, реестр `encryption-coverage.spec.ts`), `onDelete: Cascade`, `npx prisma generate`.
 
