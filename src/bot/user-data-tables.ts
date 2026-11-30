@@ -1,5 +1,4 @@
-// Реестр таблиц с пользовательскими данными: общий для сервиса аккаунта и
-// транзакции удаления (account.delete.ts) — иначе круговой импорт.
+// Реестр таблиц с данными пользователя: отдельно от account.delete.ts — иначе круговой импорт.
 import { PrismaService } from '../prisma/prisma.service';
 
 // ── ЧЕКЛИСТ при добавлении новой таблицы с userId ───────────────────────────
@@ -39,6 +38,7 @@ export const USER_DATA_TABLES = [
   'loginTicket',
   'pushSubscription',
   'subscription',
+  'userAchievement',
 ] as const;
 
 // Проверка на этапе компиляции: неверное имя выше станет ошибкой здесь.

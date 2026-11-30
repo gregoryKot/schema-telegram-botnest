@@ -24,8 +24,7 @@ import type { MergeSummary } from './merge-summary.types';
 // over security-sensitive state (refresh tokens of the old account become
 // valid for the new one). Source's rows are simply destroyed. EmailToken:
 // verification-токены старого аккаунта не должны подтверждать e-mail нового,
-// а после DELETE User стали бы сиротами (FK у него нет) — spec-сверка реестров
-// (аудит 2026-07, S-2). LoginTicket: код входа/привязки живёт минуты.
+// а после DELETE User стали бы сиротами (FK нет). LoginTicket живёт минуты.
 export const SECURITY_SENSITIVE_TABLES = [
   'WebSession',
   'EmailToken',
@@ -48,6 +47,7 @@ export const UNIQUE_RULES: Array<{ table: string; cols: string[] }> = [
   { table: 'ChildhoodRating', cols: ['needId'] },
   { table: 'DiaryDraft', cols: ['type'] },
   { table: 'TherapistRequest', cols: [] }, // userId is @unique
+  { table: 'UserAchievement', cols: ['achievementId'] },
 ];
 
 // Whitelist of identifiers we'll embed directly in SQL — defence in depth even
@@ -79,6 +79,7 @@ export const KNOWN_COLS = new Set<string>([
   'schemaId',
   'modeId',
   'type',
+  'achievementId',
 ]);
 export function ident(name: string, kind: 'table' | 'col'): string {
   const ok = (kind === 'table' ? KNOWN_TABLES : KNOWN_COLS).has(name);
