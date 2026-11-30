@@ -1,4 +1,4 @@
-import { PTSD_MORE } from './ptsdMore';
+import { PTSD_MORE } from './ptsdMoreKellogg';
 import { PTSD_SECTIONS } from './ptsdSections';
 
 /** ПТСР у нейроотличных: Кахья гл. 3–4 (карта docs/guide-sources/Kahya.md, пачка 9). */

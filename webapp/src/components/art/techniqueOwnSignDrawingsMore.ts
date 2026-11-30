@@ -4,7 +4,13 @@ import type { ArtProps } from './paper';
 import * as couples from './TechniqueSignsCouples';
 import { ModePage, MonitorRing, ReviewRows } from './TechniqueSignsFarrellShaw';
 import { SentenceGap } from './TechniqueSignsStevens';
-import { DoubleAsk, EdgeLine, PaperMasks } from './TechniqueSignsReissAll';
+import {
+  AngerAxes,
+  DoubleAsk,
+  DropoutPlan,
+  EdgeLine,
+  PaperMasks,
+} from './TechniqueSignsReissAll';
 
 export const TECHNIQUE_OWN_SIGN_ART_MORE: Record<
   TechniqueOwnSignMore,
@@ -21,4 +27,6 @@ export const TECHNIQUE_OWN_SIGN_ART_MORE: Record<
   edge_line: EdgeLine,
   paper_masks: PaperMasks,
   double_ask: DoubleAsk,
+  dropout_plan: DropoutPlan,
+  anger_axes: AngerAxes,
 };

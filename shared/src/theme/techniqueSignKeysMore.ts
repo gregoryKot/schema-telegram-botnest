@@ -13,6 +13,9 @@ export const TECHNIQUE_OWN_SIGN_KEYS_MORE = [
   'edge_line',
   'paper_masks',
   'double_ask',
+  // TechniqueSignsReissNotes.tsx — заметки «Для терапевта» (Райс–Фогель)
+  'dropout_plan',
+  'anger_axes',
 ] as const;
 export type TechniqueOwnSignMore =
   (typeof TECHNIQUE_OWN_SIGN_KEYS_MORE)[number];
