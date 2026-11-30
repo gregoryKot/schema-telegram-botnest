@@ -67,33 +67,43 @@ describe('BookingService.assertWithinAvailability (P-5)', () => {
     );
   });
 
-  it('правил нет (dev) — пропускаем, прежнее поведение', async () => {
+  it('правил нет — свободных слотов нет, отказ как у слота вне сетки', async () => {
     const { assert } = makeService([]);
-    await expect(
-      assert(new Date('2026-07-13T00:00:00Z'), 50),
-    ).resolves.toBeUndefined();
-  });
-
-  // Границы валидации длительности (15–180 мин включительно) — без правил,
-  // чтобы изолировать именно проверку длительности от проверки окна.
-  it('граница длительности: 15 мин — валидна, 14 — отказ', async () => {
-    const { assert } = makeService([]);
-    await expect(
-      assert(new Date('2026-07-13T09:00:00Z'), 15),
-    ).resolves.toBeUndefined();
-    await expect(assert(new Date('2026-07-13T09:00:00Z'), 14)).rejects.toThrow(
-      BadRequestException,
+    await expect(assert(new Date('2026-07-13T00:00:00Z'), 50)).rejects.toThrow(
+      'OUTSIDE_AVAILABILITY',
     );
   });
 
-  it('граница длительности: 180 мин — валидна, 181 — отказ', async () => {
+  // Валидная длительность доходит до проверки сетки (OUTSIDE_AVAILABILITY),
+  // невалидная отклоняется раньше (Invalid duration).
+  it.each([15, 180])('граница длительности: %i мин — валидна', async (d) => {
     const { assert } = makeService([]);
-    await expect(
-      assert(new Date('2026-07-13T09:00:00Z'), 180),
-    ).resolves.toBeUndefined();
-    await expect(assert(new Date('2026-07-13T09:00:00Z'), 181)).rejects.toThrow(
-      BadRequestException,
+    await expect(assert(new Date('2026-07-13T09:00:00Z'), d)).rejects.toThrow(
+      'OUTSIDE_AVAILABILITY',
     );
+  });
+
+  it.each([14, 181])('граница длительности: %i мин — отказ', async (d) => {
+    const { assert } = makeService([]);
+    await expect(assert(new Date('2026-07-13T09:00:00Z'), d)).rejects.toThrow(
+      'Invalid duration',
+    );
+  });
+
+  it('горизонт: последний день выдачи проходит, следующий — отказ', async () => {
+    const now = Date.parse('2026-07-13T08:00:00Z'); // сегодня + 92 дня = 2026-10-13
+    const at = (day: string) => new Date(day + 'T09:00:00Z');
+    const run = (day: string) => {
+      const d = at(day);
+      const rule = { ...RULE, dayOfWeek: d.getUTCDay() };
+      const prisma: any = {
+        availabilityRule: { findMany: async () => [rule] },
+        slotOverride: { findMany: async () => [] },
+      };
+      return assertWithinAvailability(prisma, d, 50, now);
+    };
+    await expect(run('2026-10-13')).resolves.toBeUndefined();
+    await expect(run('2026-10-14')).rejects.toThrow('OUTSIDE_AVAILABILITY');
   });
 
   it('нецелая длительность — отказ', async () => {

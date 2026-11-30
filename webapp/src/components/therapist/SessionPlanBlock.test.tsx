@@ -41,7 +41,7 @@ describe('SessionPlanBlock', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Диалог на стульях/ }));
     expect(onChange).toHaveBeenCalledWith([1]);
     rerender(<SessionPlanBlock clientId={7} selected={[1]} onChange={onChange} />);
-    expect(screen.getByRole('checkbox', { name: /Диалог на стульях · в работе/ })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /Диалог на стульях в работе/ })).toBeTruthy();
   });
 
   it('«Сделано» зовёт updatePlanItem; повторный тап возвращает прежний статус; сбой — строкой', async () => {
@@ -51,11 +51,11 @@ describe('SessionPlanBlock', () => {
     const done = await screen.findByRole('button', { name: 'Сделано: Рескриптинг' });
     fireEvent.click(done);
     await waitFor(() => expect(h.updatePlanItem).toHaveBeenLastCalledWith(5, { status: 'done' }));
-    await screen.findByRole('checkbox', { name: /Рескриптинг · сделано/ });
+    await screen.findByRole('checkbox', { name: /Рескриптинг сделано/ });
     fireEvent.click(screen.getByRole('button', { name: 'Сделано: Рескриптинг' }));
     await waitFor(() => expect(h.updatePlanItem).toHaveBeenLastCalledWith(5, { status: 'active' }));
     h.updatePlanItem.mockRejectedValue(new Error('x'));
-    await screen.findByRole('checkbox', { name: /Рескриптинг · в работе/ });
+    await screen.findByRole('checkbox', { name: /Рескриптинг в работе/ });
     fireEvent.click(screen.getByRole('button', { name: 'Отложить: Рескриптинг' }));
     await screen.findByRole('alert');
   });

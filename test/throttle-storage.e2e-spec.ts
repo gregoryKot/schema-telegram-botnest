@@ -122,12 +122,14 @@ describe('e2e HTTP: троттлинг booking/book через Postgres (мод�
 
   it('семь POST /api/booking/book с пустым телом: первые шесть — 400 (валидация), седьмой — 429 (гард раньше пайпа)', async () => {
     // Без auth-заголовков трекер падает на req.ip — supertest шлёт все семь с
-    // одного и того же соединения, бакет стабильно один и тот же.
+    // одного и того же соединения, бакет стабильно один и тот же. Тип платный:
+    // пустое тело считалось бы бесплатным знакомством и упёрлось бы раньше в
+    // суточный троттлер `intro` (3 в сутки, Б5) — здесь проверяется часовой.
     const statuses: number[] = [];
     for (let i = 0; i < 7; i++) {
       const res = await request(app.getHttpServer())
         .post('/api/booking/book')
-        .send({});
+        .send({ type: 'SESSION_50' });
       statuses.push(res.status);
     }
     expect(statuses.slice(0, 6)).toEqual(Array(6).fill(400));

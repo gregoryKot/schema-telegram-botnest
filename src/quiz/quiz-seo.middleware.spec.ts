@@ -90,6 +90,18 @@ describe('quizSeoMiddleware', () => {
   });
 });
 
+describe('quizSeoMiddleware: хост', () => {
+  it('подложный X-Forwarded-Host визитки не отключает SEO приложения', async () => {
+    const app = buildApp();
+    app.set('trust proxy', true);
+    const res = await request(app)
+      .get('/tests')
+      .set('Host', 'schemehappens.ru')
+      .set('X-Forwarded-Host', 'kotlarewski.gr');
+    expect(res.text).not.toBe('SPA');
+  });
+});
+
 describe('quizDescription', () => {
   it('teaser с точкой на конце не даёт двойной точки', () => {
     const [quiz] = buildQuizzes('ty');
