@@ -196,7 +196,7 @@
     "schema_flashcards": {
       "owner": "webapp/src/components/schemaFlashcard/mirror.ts",
       "kind": "mirror",
-      "source": "Flashcard (api.createFlashcard): локальные 20 последних, сервер — копия для других устройств"
+      "source": "Flashcard (api.createFlashcard): локальные 20 последних; загрузка сверяет с getFlashcards, удаление в «Моём пути» сбрасывает"
     },
     "screen_hidden_patterns": {
       "owner": "webapp/src/components/customize/useScreenBlocks.ts",

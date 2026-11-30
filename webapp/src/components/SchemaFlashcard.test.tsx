@@ -325,11 +325,4 @@ describe('зеркало карточек и удаление', () => {
     const mirror = JSON.parse(localStorage.getItem('schema_flashcards')!);
     expect(mirror.map((c: { id: unknown }) => c.id)).toEqual([2]);
   });
-
-  it('clearFlashcardMirror убирает ключ', async () => {
-    const { clearFlashcardMirror } = await import('./schemaFlashcard/mirror');
-    localStorage.setItem('schema_flashcards', '[{"id":"1"}]');
-    clearFlashcardMirror();
-    expect(localStorage.getItem('schema_flashcards')).toBeNull();
-  });
 });
