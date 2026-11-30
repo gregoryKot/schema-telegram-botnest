@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { BookingStatus, SessionType } from '@prisma/client';
 import { BookingService } from './booking.service';
+import { RULE, RULE_15 } from './booking.rules.fixture';
 import { MIN_BOOK_LEAD_HOURS, MIN_CANCEL_LEAD_HOURS } from './booking.config';
 import { LEASE_WINDOW } from '../infra/cron-leader.service';
 import { RETURNING_NOT_FOUND_NOTE } from './booking-admin-note';
@@ -20,18 +21,6 @@ import {
 } from './booking-confirm-retry.service';
 
 const FIXED_NOW = new Date('2026-07-13T00:00:00Z'); // понедельник, 00:00 UTC
-const RULE = {
-  id: 1,
-  dayOfWeek: 1, // Mon
-  startHour: 10,
-  startMinute: 0,
-  endHour: 19,
-  endMinute: 0,
-  sessionDuration: 50,
-  bufferMin: 10,
-  timezone: 'Europe/Moscow',
-  isActive: true,
-};
 const INSIDE_WINDOW = new Date(FIXED_NOW.getTime() + 13 * 3_600_000); // пн 16:00 МСК
 
 function makeService(
@@ -72,7 +61,9 @@ function makeService(
     },
   };
   const prisma: any = {
-    availabilityRule: { findMany: jest.fn(async () => opts.rules ?? []) },
+    availabilityRule: {
+      findMany: jest.fn(async () => opts.rules ?? [RULE, RULE_15]),
+    },
     slotOverride: { findMany: jest.fn(async () => []) },
     $transaction: jest.fn(async (fn: any) => fn(tx)),
     booking: {
@@ -229,7 +220,7 @@ describe('BookingService.book — валидация до транзакции',
   // Граница "< now + 12ч" (не "<="): ровно через 12ч бронь ДОЛЖНА пройти
   // валидацию лида (упадёт позже на другой проверке — здесь важно не TOO_SOON).
   it('слот РОВНО через MIN_BOOK_LEAD_HOURS — НЕ TOO_SOON (граница включительно разрешена)', async () => {
-    const { service, prisma } = makeService({ rules: [] });
+    const { service, prisma } = makeService({ rules: [RULE, RULE_15] });
     const res = await service.book({
       ...BASE_DTO,
       startsAt: new Date(FIXED_NOW.getTime() + MIN_BOOK_LEAD_HOURS * 3_600_000),
@@ -241,7 +232,7 @@ describe('BookingService.book — валидация до транзакции',
   });
 
   it('слот на 1мс раньше границы MIN_BOOK_LEAD_HOURS — TOO_SOON', async () => {
-    const { service } = makeService({ rules: [] });
+    const { service } = makeService({ rules: [RULE, RULE_15] });
     await expect(
       service.book({
         ...BASE_DTO,
@@ -276,7 +267,7 @@ describe('BookingService.book — advisory-lock и TOCTOU (P-1)', () => {
   afterEach(() => jest.useRealTimers());
 
   it('слот свободен: лок берётся, бронь создаётся внутри транзакции', async () => {
-    const { service, tx } = makeService({ rules: [] });
+    const { service, tx } = makeService({ rules: [RULE, RULE_15] });
     await service.book({
       ...BASE_DTO,
       startsAt: INSIDE_WINDOW,
@@ -300,7 +291,7 @@ describe('BookingService.book — advisory-lock и TOCTOU (P-1)', () => {
 
   it('слот уже занят другой HELD/CONFIRMED бронью — ConflictException, вторая бронь не создаётся', async () => {
     const { service, tx } = makeService({
-      rules: [],
+      rules: [RULE, RULE_15],
       existingBookings: [
         {
           id: 1,
@@ -392,7 +383,9 @@ describe('BookingService.book — создание и side-effects', () => {
   afterEach(() => jest.useRealTimers());
 
   it('INTRO_15 (бесплатно) — сразу CONFIRMED, notify.onConfirmed вызван, Robokassa не трогается', async () => {
-    const { service, notify, robokassa } = makeService({ rules: [] });
+    const { service, notify, robokassa } = makeService({
+      rules: [RULE, RULE_15],
+    });
     const res = await service.book({
       ...BASE_DTO,
       startsAt: INSIDE_WINDOW,
@@ -408,7 +401,7 @@ describe('BookingService.book — создание и side-effects', () => {
   // выдаёт клиента). Шов: что не доделал запрос, добирает крон по флагу
   // confirmEffectsDoneAt — бронь из book() обязана попасть в его выборку.
   it('эффекты упали после ответа — ответ CONFIRMED, крон-добор находит бронь и доделывает', async () => {
-    const { service, notify, tx } = makeService({ rules: [] });
+    const { service, notify, tx } = makeService({ rules: [RULE, RULE_15] });
     notify.onConfirmed.mockRejectedValueOnce(new Error('zoom down'));
     const res = await service.book({
       ...BASE_DTO,
@@ -450,7 +443,7 @@ describe('BookingService.book — создание и side-effects', () => {
 
   it('SESSION_50 + Robokassa включена — остаётся HELD, возвращает paymentUrl, admin уведомлён об ожидании оплаты', async () => {
     const { service, notify, robokassa, pricing } = makeService({
-      rules: [],
+      rules: [RULE, RULE_15],
       robokassaEnabled: true,
     });
     const res = await service.book({
@@ -475,7 +468,7 @@ describe('BookingService.book — создание и side-effects', () => {
   // в строку, и в Robokassa уходит именно сохранённая сумма.
   it('SESSION_50: цена читается один раз, пишется в строку (amount) и уходит в Robokassa как есть', async () => {
     const { service, tx, robokassa, pricing } = makeService({
-      rules: [],
+      rules: [RULE, RULE_15],
       robokassaEnabled: true,
     });
     pricing.getPrice.mockResolvedValueOnce(4200).mockResolvedValue(9999);
@@ -512,7 +505,7 @@ describe('BookingService.book — создание и side-effects', () => {
     'платная сессия с ценой %p: 503 и лид владельцу ДО INSERT, слот не держится',
     async (price) => {
       const { service, tx, notify, prisma, pricing } = makeService({
-        rules: [],
+        rules: [RULE, RULE_15],
         robokassaEnabled: true,
       });
       const lead = jest.fn(async () => undefined);
@@ -538,7 +531,7 @@ describe('BookingService.book — создание и side-effects', () => {
 
   it('SESSION_50 + Robokassa выключена (dev) — авто-подтверждение, notify.onConfirmed вызван', async () => {
     const { service, notify, prisma } = makeService({
-      rules: [],
+      rules: [RULE, RULE_15],
       robokassaEnabled: false,
     });
     const res = await service.book({
@@ -1012,7 +1005,11 @@ describe('BookingService.book — страна посетителя (валют�
 
   function setupCurrency(robokassaEnabled = true) {
     const analytics = { track: jest.fn(async () => undefined) };
-    const made = makeService({ rules: [], robokassaEnabled, analytics });
+    const made = makeService({
+      rules: [RULE, RULE_15],
+      robokassaEnabled,
+      analytics,
+    });
     made.pricing.getPrice.mockImplementation(
       async (_type: unknown, currency?: string) =>
         CURRENCY_PRICES[currency ?? 'RUB'],

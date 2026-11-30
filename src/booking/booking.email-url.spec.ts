@@ -5,6 +5,7 @@
 // реальной ссылки, поэтому здесь сверяем итоговые значения целиком.
 import { SessionType } from '@prisma/client';
 import { BookingService } from './booking.service';
+import { RULES } from './booking.rules.fixture';
 
 const FIXED_NOW = new Date('2026-07-13T00:00:00Z'); // понедельник
 const INSIDE_WINDOW = new Date(FIXED_NOW.getTime() + 13 * 3_600_000);
@@ -22,7 +23,7 @@ function makeService(opts: { siteUrl?: string | undefined } = {}) {
     },
   };
   const prisma: any = {
-    availabilityRule: { findMany: jest.fn(async () => []) },
+    availabilityRule: { findMany: jest.fn(async () => RULES) },
     slotOverride: { findMany: jest.fn(async () => []) },
     $transaction: jest.fn(async (fn: any) => fn(tx)),
     booking: { update: jest.fn(async () => ({})) },
