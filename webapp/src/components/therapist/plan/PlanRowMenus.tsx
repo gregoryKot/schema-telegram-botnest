@@ -1,13 +1,13 @@
 import { PLAN_STATUSES, type PlanItem, type PlanStatus } from '../../../../../shared/src/therapy/plan/planItem';
-import { PlanPickMenu } from './PlanPickMenu';
-import { statusLabel, type PhaseOption } from './planModel';
+import { hueStyle } from '../../../lib/tone'; import { PlanPickMenu } from './PlanPickMenu';
+import { statusLabel, type PhaseOption } from './planModel'; import { statusHue } from './planStatusTone';
 
-/** Кнопка статуса: тап открывает меню из пяти статусов. */
+/** Ярлык статуса на бумаге (pp-tag, тон по статусу): тап открывает меню из пяти статусов. */
 export function StatusMenu({ status, busy, onPick }: { status: PlanStatus; busy: boolean; onPick: (s: PlanStatus) => void }) {
   const label = statusLabel(status);
   return (
     <PlanPickMenu
-      className={`pl-status pl-status--${status}`} disabled={busy} label={`Статус: ${label}. Выбрать`}
+      className={`pp-tag pl-status pl-status--${status}`} style={hueStyle(statusHue(status))} disabled={busy} label={`Статус: ${label}. Выбрать`}
       current={status} onPick={(s) => s !== status && onPick(s)} options={PLAN_STATUSES.map((s) => ({ value: s, label: statusLabel(s) }))}
     >
       {label}

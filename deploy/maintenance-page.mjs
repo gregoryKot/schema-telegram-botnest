@@ -21,6 +21,7 @@ export const MAINTENANCE_REASONS = {
   migrating: 'recover-p3009 и migrate deploy',
   'app-starting': 'приложение запускается или перезапускается после падения',
   'migrate-failed': 'migrate deploy упал — повтора нет, нужны руки',
+  'migrate-no-backup': 'нет бэкапа перед разрушающей миграцией — нужны руки',
   'crashloop-parked': 'лимит перезапусков исчерпан — пауза до новой серии',
   'db-unreachable': 'база не поднялась вовремя — пауза до новой серии',
 };
