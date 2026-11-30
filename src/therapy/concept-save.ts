@@ -2,13 +2,9 @@
 // (контракт — shared/src/therapy/conceptGraph/conceptPatch.ts, DTO —
 // dto/concept-save.dto.ts). Вынесено из therapy-notes.service.ts (правило №10).
 //
-// Порядок (docs/open/therapy.md, #963): вкладка «Концептуализация» в одном
-// окне и холст в другом писали в одну строку вслепую — автосохранение полей
-// стирало дописанное холстом. Теперь запрос несёт `baseVersion` (updatedAt,
-// от которой считан патч); строку успели изменить — 409, вкладка перечитывает
-// и повторяет свои правки. Проверка и запись — одна Serializable-транзакция
-// с ретраем (как дописывание с холста, concept-append.ts): между проверкой
-// версии и записью чужая запись не втиснется.
+// Запрос несёт `baseVersion` (updatedAt, от которой считан патч); строку успели
+// изменить — 409, вкладка перечитывает и повторяет правки. Проверка и запись —
+// одна Serializable-транзакция с ретраем (как concept-append.ts).
 import {
   CONCEPT_MODE_LINKS_MAX,
   CONCEPT_SCHEMA_LINKS_MAX,
@@ -16,6 +12,7 @@ import {
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { ClientConceptualization } from '@prisma/client';
 import type { PrismaService } from '../prisma/prisma.service';
+import { assertSnapshotReadable } from './concept-snapshot-guard';
 import { inSerializableTx } from '../prisma/serializable-retry';
 import {
   conceptView,
@@ -40,6 +37,7 @@ export interface ConceptSaveInput {
   baseVersion?: string | null;
   /** «Восстановить» версию: снимок «до» — мимо окна склейки (concept-history.ts). */
   restore?: boolean;
+  restoreSavedAt?: string;
   modeLinks?: unknown[];
   schemaLinks?: unknown[];
   modeLinksPatch?: LinksPatchInput;
@@ -90,6 +88,7 @@ function mergedFields(
   const fields: Record<string, unknown> = { ...body };
   delete fields.baseVersion;
   delete fields.restore;
+  delete fields.restoreSavedAt;
   delete fields.modeLinksPatch;
   delete fields.schemaLinksPatch;
   if (modeLinksPatch) {
@@ -147,6 +146,7 @@ export async function saveConceptCounted(
         where: { therapistId_clientId: key },
       });
       assertFresh(existing, body.baseVersion);
+      if (body.restore) assertSnapshotReadable(existing, body.restoreSavedAt);
       const stored: Record<string, unknown> = existing
         ? decryptConceptFields(existing)
         : {};
