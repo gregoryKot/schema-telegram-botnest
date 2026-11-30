@@ -57,7 +57,7 @@
 .ss-checkin-sign .scn-sign, .ss-deep-art .scn-sign { width: 100%; }
 /* Группа режимов — SignGroup (sheet-schemas.css, sg-*): лист и белый список общие с «Паттернами». */
 .ss-mode { container: ss-mode / inline-size; }
-.ss-mode + .ss-mode { border-top: 1px solid var(--paper-sunk); }
+.ss-mode + .ss-mode { border-top: 1px solid var(--sg-rule); }
 .ss-mode.is-open { background: oklch(0.975 0.01 var(--h)); }
 .ss-mode-head {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; box-sizing: border-box;

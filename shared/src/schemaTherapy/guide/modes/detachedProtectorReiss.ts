@@ -1,7 +1,7 @@
 import type { Tr } from '../types';
 import type { TechniqueId } from '../techniqueIds';
 import { detachedKahyaMore } from './detachedProtectorKahya';
-import { detachedMoreTechniques } from './detachedProtectorRoedigerChairs';
+import { detachedMoreWithReiss as detachedMoreTechniques } from './detachedProtectorReissGroup';
 
 /** «Ещё техники» Отстранённого Защитника с добавками Райс–Фогель (гл. 2): ограниченное родительство, ролевая игра. */
 export const detachedMoreTechniquesReiss: TechniqueId[] = [

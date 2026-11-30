@@ -51,7 +51,8 @@ describe('NeedDynamics', () => {
     expect(container.querySelector('svg.tk2-chart')).toBeNull();
     expect(screen.queryByText('детство 3')).toBeNull();
     expect(screen.queryByText(/к предыдущей неделе/)).toBeNull();
-    expect(screen.getByText('→ Стабильно')).toBeTruthy();
+    expect(screen.queryByText(/Стабильно|Растёт|Падает/)).toBeNull();
+    expect(screen.getByText('Мало оценок для тренда')).toBeTruthy();
   });
 
   it('пустые дни не занижают «сейчас»: среднее — по дням с оценкой', () => {

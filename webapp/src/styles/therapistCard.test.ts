@@ -61,25 +61,17 @@ describe('therapist-card.css: тихая карточка клиента (#906)'
     }
   });
 
-  it('аватар — общий .ds-avatar: у .tk-avatar только размер, без своей заливки и тени; на телефоне 44×44', () => {
-    expect(decls(css, '.tk-avatar')).not.toMatch(/background|box-shadow/);
-    expect(decls(phone, '.tk-avatar')).toContain('width: 44px');
-    expect(decls(phone, '.tk-avatar')).toContain('height: 44px');
-  });
-
-  it('Встреча в шапке — та же форма, что в списке: у .tc-meeting нет background, у .tk-head .tc-meeting только flex-basis; в therapist-card.css нет .mm2-item и .tk-menu', () => {
-    const list = readFileSync(join(__dirname, 'therapist-clients.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(decls(list, '.tc-meeting')).not.toContain('background');
-    expect(decls(css, '.tk-head .tc-meeting').replace(/\s/g, '')).toBe('flex-basis:100%;');
+  it('аватара и строки «Встреча» (.tc-meeting) в шапке нет: встреча — eyebrow, в therapist-card.css нет .mm2-item и .tk-menu', () => {
+    expect(css).not.toMatch(/\.tk-avatar|\.tc-meeting/);
     expect(css).not.toContain('.mm2-item');
     expect(css).not.toContain('.tk-menu');
   });
 
   // Ревью r1: на телефоне шаг 16 у обеих колонок разом — «Обзор» на 390 не длиннее «до».
-  it('шаг стопки листов — 20 у .tk-side и .tk-col, на телефоне — 16 у обеих одним правилом', () => {
+  it('блоки левой колонки без зазора, их разделяет одна линия сверху; сайдбар — шаг 20, на телефоне 16', () => {
+    expect(decls(css, '.tk-col')).toContain('gap: 0');
+    expect(decls(css, '.tk-col > .pp-block')).toContain('border-width: 1px 0 0');
     expect(decls(css, '.tk-side')).toContain('gap: 20px');
-    expect(decls(css, '.tk-col')).toContain('gap: 20px');
-    expect(decls(phone, '.tk-col')).toBe('gap: 16px;');
     expect(decls(phone, '.tk-side')).toBe('gap: 16px;');
   });
 
@@ -137,16 +129,15 @@ describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
     expect(decls(css, '.tk-meet-none')).not.toMatch(/err|red|accent/);
   });
 
-  it('потребность — цвет данных из inkVars: полоска --need-ink, число --need-text; красного «≤4» нет', () => {
+  it('потребность — полоска цветом данных (--need-ink), число на бумаге --text; красного «≤4» нет', () => {
     expect(decls(css, '.tk-need-bar > span')).toContain('var(--need-ink)');
-    expect(decls(css, '.tk-need b')).toContain('var(--need-text)');
+    expect(decls(css, '.tk-need b')).toContain('var(--text)');
     expect(css).not.toContain('is-low');
   });
 
-  it('полоса вкладок: маска-градиент у края с невидимыми вкладками, счётчик без плашки', () => {
-    expect(decls(css, '.tk-tabs.is-fade-end')).toContain('mask-image: linear-gradient');
-    expect(decls(css, '.tk-tabs.is-fade-start')).toContain('mask-image: linear-gradient');
-    expect(decls(css, '.ds-count.tk-count')).toContain('background: none');
+  it('вкладки — общие LineTabs: своей маски и счётчика у карточки нет, линия во всю ширину шапки', () => {
+    expect(css).not.toMatch(/\.tk-tabs\.is-fade|\.tk-count/);
+    expect(decls(css, '.tk-head .lt.tk-tabs')).toContain('margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter)))');
   });
 });
 

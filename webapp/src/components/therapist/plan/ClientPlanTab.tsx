@@ -5,7 +5,6 @@ import { useGuide } from '../../../../../shared/src/therapy/conceptGraph/guideLo
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 import { useTr } from '../../../utils/addressForm';
 import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
-import { Skeleton } from '../../Skeleton';
 import { TaskCreateSheet } from '../../TaskCreateSheet';
 import type { ClientDetail } from '../clientSheetTypes';
 import type { ReferenceItem } from '../../../sections/guide/guideReferenceModel';
@@ -17,8 +16,11 @@ import { PlanLayoutSwitch, type PlanLayout } from './PlanLayoutSwitch';
 import { makeRenderPlanRow } from './planRows';
 import type { PlanSourceLink } from './planSource';
 import { usePlanItems } from './usePlanItems'; import { usePlanWork } from './usePlanWork';
+import { PlanSkeleton } from './PlanSkeleton';
+import { PlanAdviceBlock } from './PlanAdviceBlock';
+import { DetailGuideScope } from '../guide/GuideClientScope';
 import { PathLayout } from './path/PathLayout';
-import { usePath } from './path/usePath';
+import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide';
 
 interface Props {
   selectedClient: TherapyClientSummary;
@@ -26,18 +28,6 @@ interface Props {
   /** Задание создано из пункта — доска «Задания» перечитывается. */
   onTasksChanged?: () => void;
   onOpenSession?: (noteId: number) => void;
-}
-
-/** Силуэт плана: подпись рубрики и лист со строками «статус — текст». */
-function PlanSkeleton() {
-  return (
-    <div className="pl-group" aria-hidden>
-      <Skeleton width={110} height={11} />
-      <div className="pp-leaf pl-list">
-        {[72, 58, 64].map((w) => <div key={w} className="pl-item"><Skeleton width={96} height={36} /><Skeleton width={`${w}%`} height={16} /></div>)}
-      </div>
-    </div>
-  );
 }
 
 /**
@@ -64,9 +54,9 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
   const shown: PlanLayout = layout ?? (path.path ? 'phases' : 'channels');
 
   return (
-    <div className="ds-page tb-page--narrow">
+    <DetailGuideScope detail={detail}>
+    <div className="ds-page pl-page">
       <PlanGoals detail={detail} />
-
       {plan.failed ? (
         <div className="pl-fail" role="alert">
           <span className="tb-error">План не загрузился.</span>
@@ -74,16 +64,18 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
         </div>
       ) : items === null || (path.path === undefined && !path.failed && layout === null) ? <PlanSkeleton /> : (
         <>
-          <PlanLayoutSwitch value={shown} onChange={setLayout} />
-          {shown === 'phases'
-            ? <PathLayout path={path} plan={plan} items={items} renderRow={renderRow} draft={{ clientId: selectedClient.telegramId, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: () => detail.setClientTab('concept'), onAdded: plan.reload }} />
-            : <PlanChannels items={items} plan={plan} renderRow={renderRow} />}
+          <div className="pl-cols">
+            <div className="pl-main">
+              <PlanAdviceBlock items={items} openSource={openSource} onOpenConcept={() => detail.setClientTab('concept')} />
+              <PlanLayoutSwitch value={shown} onChange={setLayout} />
+              {shown === 'phases' ? <PathLayout path={path} plan={plan} items={items} renderRow={renderRow} draft={{ clientId: selectedClient.telegramId, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: () => detail.setClientTab('concept'), onAdded: plan.reload }} /> : <PlanChannels items={items} plan={plan} renderRow={renderRow} />}
+            </div>
+            <PlanSide items={items} work={work} onOpenSession={onOpenSession} path={shown === 'phases' ? path : null} />
+          </div>
           {plan.error && !confirmDelete && <div className="tb-error" role="alert">{plan.error}</div>}
         </>
       )}
-
       {guide.sheets}
-
       {assignItem && (
         <TaskCreateSheet
           clientId={selectedClient.telegramId} clientName={selectedClient.name ?? undefined}
@@ -92,7 +84,6 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
           onClose={() => setAssignItem(null)}
         />
       )}
-
       {confirmDelete && (
         <HistoryConfirmDialog
           title="Удалить пункт?"
@@ -104,5 +95,6 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
         />
       )}
     </div>
+    </DetailGuideScope>
   );
 }

@@ -15,7 +15,7 @@ const h = vi.hoisted(() => ({
   getTherapyPlan: vi.fn(), createPlanItems: vi.fn(), updatePlanItem: vi.fn(), trackEvent: vi.fn(),
   getPlanWork: vi.fn(() => Promise.resolve({ entries: [] })),
   getGuideMarks: () => Promise.resolve({ marks: [] }),
-  getTherapyPath: vi.fn(),
+  getTherapyPath: vi.fn(), setTherapyPathStart: vi.fn(),
 }));
 vi.mock('../../../api', () => ({ api: h, reportClientError: vi.fn() }));
 vi.mock('../../../../../shared/src/therapy/conceptGraph/guideLoader', () => ({ useGuide: () => null }));
@@ -110,5 +110,15 @@ describe('ClientPlanTab: по фазам', () => {
     expect(document.querySelector('.pl-item')!.getAttribute('draggable')).toBe('true');
     fireEvent.click(screen.getByRole('tab', { name: 'По каналам' }));
     expect(document.querySelector('.pl-item')!.getAttribute('draggable')).not.toBe('true');
+  });
+
+  it('«Изменить старт» — в правой колонке: поле даты, «Сохранить» шлёт день и закрывает поле', async () => {
+    h.setTherapyPathStart.mockResolvedValue({ path: { id: 1, clientId: '7', startDate: '2026-12-01', templateId: null, createdAt: '', updatedAt: '', phases: [phase({ id: 1 })] } });
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Изменить старт' }));
+    fireEvent.change(screen.getByDisplayValue('2026-11-02'), { target: { value: '2026-12-01' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+    await waitFor(() => expect(h.setTherapyPathStart).toHaveBeenCalledWith(7, '2026-12-01'));
+    await screen.findByRole('button', { name: 'Изменить старт' });
   });
 });

@@ -1,8 +1,11 @@
-// Каталог «Для терапевта»: темы книги «Райс» (эмпатическая конфронтация), карта — docs/guide-sources/Райс-Фогель.md.
-import type { CatalogTopic } from './catalog';
-import { PRACTICE_CATALOG_ALL as BASE } from './catalogPracticeChildren';
+// Каталог «Для терапевта»: темы книги Райс–Фогель (группа), карта — docs/guide-sources/Райс-Фогель.md.
+import { type CatalogTopic, w } from './catalogMindfulness';
+import { PRACTICE_CATALOG_ALL } from './catalogPracticeChildren';
 
-export const PRACTICE_CATALOG_ALL: readonly CatalogTopic[] = [
-  ...BASE,
-  { id: 'four_intervention_levels', status: 'written' },
+export const PRACTICE_CATALOG_REISS: readonly CatalogTopic[] = [
+  ...PRACTICE_CATALOG_ALL,
+  w('group_aggressor_limits'),
+  w('group_witnessed_confrontation'),
+  w('therapist_schemas_in_group'),
+  w('four_intervention_levels'),
 ];

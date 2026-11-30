@@ -6,6 +6,7 @@
  * билета аккаунта с 2FA отдаёт вызов, а сессию сайта — только
  * `POST /api/auth/2fa/challenge` после верного кода.
  */
+import { randomUUID, createHash } from 'crypto';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { generateSync } from 'otplib';
@@ -62,9 +63,21 @@ describe('e2e: вход на сайт через MAX при включённой
         secret: totpSecret,
         epoch: Math.floor(Date.now() / 1000) + delta * 30,
       });
-    const enable = await post('/api/auth/2fa/enable', token2fa).send({
-      code: stepCode(-1),
+    // Б2 аудита 11-29: включение 2FA — только с живой сессией браузера.
+    await prisma.webSession.create({
+      data: {
+        id: randomUUID(),
+        userId: WITH_2FA,
+        tokenHash: createHash('sha256').update('seed-2fa-enable').digest('hex'),
+        family: randomUUID(),
+        expiresAt: new Date(Date.now() + 30 * 24 * 3600 * 1000),
+        ipAddress: '127.0.0.1',
+        userAgent: 'jest',
+      },
     });
+    const enable = await post('/api/auth/2fa/enable', token2fa)
+      .set('Cookie', 'refresh_token=seed-2fa-enable')
+      .send({ code: stepCode(-1) });
     expect(enable.status).toBe(200);
   }, 30_000);
 
