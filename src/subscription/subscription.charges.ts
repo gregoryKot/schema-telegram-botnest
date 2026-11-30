@@ -10,6 +10,7 @@ import {
   subscriptionChargedAlert,
 } from './subscription-owner-card';
 import { moneyAlert } from '../logger/money-alert';
+import { ownerGone } from './subscription.owner-gone';
 import { activatePaidCharge } from './subscription.charge-activate';
 import { markChargeFailed } from './subscription.charge-failed';
 import { reportPaidAfterCancel } from './subscription-paid-after-cancel';
@@ -110,6 +111,8 @@ export async function chargeDue(deps: ChargeDeps) {
   for (const sub of due) {
     // P-3: свежий pending или failed — второе списание недопустимо.
     if (await recentChargeBlocks(deps, sub.id)) continue;
+    // Защита в глубину: владельца с userId уже нет (удалён/слит) — не списываем.
+    if (await ownerGone(deps, sub)) continue;
     // Атомарный захват подписки ДО обращения в Robokassa. Проверка
     // pending-charge выше защищает от потерянного вебхука, но не от второго
     // инстанса: два процесса читают findMany одновременно, оба видят «pending

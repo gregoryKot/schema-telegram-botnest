@@ -175,6 +175,12 @@ export const EXPORT_POLICY: Record<string, ExportDecision> = {
       'ключами можно слать человеку уведомления от имени приложения; ' +
       'устройство, а не данные о человеке',
   },
+  Subscription: {
+    status: 'withhold',
+    reason:
+      'платёжная подписка: cancelToken — ссылка управления без входа, ' +
+      'email и данные списаний — платёжные; не выдаём файлом экспорта',
+  },
   WebSession: {
     status: 'withhold',
     reason:
