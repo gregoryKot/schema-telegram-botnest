@@ -36,3 +36,10 @@ describe('getMilestoneText', () => {
     expect(getMilestoneText(5)).toBe('5 дней подряд');
   });
 });
+
+import { getMilestoneText as milestone } from '../../../shared/src/utils/celebrationText';
+describe('21 день', () => {
+  it('без мифа о привычке за 21 день', () => {
+    expect(milestone(21)).not.toMatch(/запомнил|привыч/);
+  });
+});

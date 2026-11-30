@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { phaseLook } from '../../../../../../shared/src/theme/pathLook';
-import { SignArt } from '../../../art/SignArt';
+import type { ReactNode } from 'react';
+import { PAPER_HUE } from '../../../../../../shared/src/theme/signKeys';
+import { hueStyle } from '../../../../lib/tone';
 import { MMIcon } from '../../../modeMapIcons';
 import type { PhaseOption } from '../planModel';
 import type { RenderPlanRow } from '../planRows';
@@ -8,6 +8,7 @@ import { PathOverdueNote } from './PathOverdueNote';
 import { PhaseAddItem } from './PhaseAddItem';
 import { usePhaseDrop } from './phaseDrop';
 import type { PhaseRow } from './pathView';
+import { phaseItemsLabel } from './phaseItemsLabel';
 import { phaseWhen } from './pathTerm';
 
 interface Props {
@@ -32,26 +33,22 @@ interface Props {
 
 const ACTION_LABEL = { start: 'Начать фазу', advance: 'Завершить и перейти к следующей', finish: 'Завершить фазу' } as const;
 
-/** Фаза на ленте: номер, срок с примерными датами, прогресс по пунктам; раскрытая — пункты, критерии, ошибки. */
+/** Фаза на ленте: номер, срок с примерными датами, ярлык; выделена одна текущая (лист-опора с прогрессом), остальные — блоки между линиями. */
 export function PathPhaseCard({ row, open, onToggle, busy, renderRow, onCriterion, onAction, onShift, tools, phases, onDropItem, onAddItem, addBusy }: Props) {
   const drop = usePhaseDrop(onDropItem);
   const { phase, tpl, progress } = row;
   const criteria = tpl?.transition ?? [];
-  const look = tpl && phaseLook(tpl.look); // своя фаза терапевта без шаблона — без знака и бумаги
+  const surface = row.current ? 'pp-leaf pp-leaf--anchor is-current' : 'pp-block';
+  const when = [phaseWhen(phase.weeks, row.dates, tpl?.sessionsHint), !open && row.items.length > 0 ? phaseItemsLabel(row.items.length) : ''].filter(Boolean).join(' · ');
   return (
-    <article className={`pp-leaf ph-card${row.current ? ' pp-leaf--anchor is-current' : ''}${row.done ? ' is-done' : ''}${open ? ' is-open' : ''}${drop.over ? ' is-drop' : ''}`} {...drop.props}>
+    <article className={`${surface} ph-card${row.done ? ' is-done' : ''}${open ? ' is-open' : ''}${drop.over ? ' is-drop' : ''}`} {...drop.props}>
       <header className="ph-head">
         <span className="ph-num" aria-hidden>{row.index + 1}</span>
-        {look && (
-          <span className="ph-sign pp-paper" style={{ '--h': look.hue } as CSSProperties} aria-hidden>
-            <SignArt sign={look.sign} size="row" />
-          </span>
-        )}
         <div className="ph-title">
-          {row.current && <span className="ph-flag ph-flag--here">мы здесь</span>}
-          {row.done && <span className="ph-flag ph-flag--done">пройдена</span>}
-          <h3 className="ph-name">{phase.name}</h3>
-          <div className="ph-when">{phaseWhen(phase.weeks, row.dates, tpl?.sessionsHint)}</div>
+          <h3 className="ds-h3 ph-name">{phase.name}</h3>
+          <div className="ph-when">{when}</div>
+          {row.current && <span className="pp-tag ph-flag" style={hueStyle(PAPER_HUE.rose)}>мы здесь</span>}
+          {row.done && <span className="pp-tag ph-flag" style={hueStyle(PAPER_HUE.sage)}>пройдена</span>}
         </div>
         <div className="ph-tools">
           <button
@@ -65,7 +62,7 @@ export function PathPhaseCard({ row, open, onToggle, busy, renderRow, onCriterio
       {progress && progress.total > 0 && (
         <div className="ph-progress">
           <span>сделано {progress.done} из {progress.total}</span>
-          <div className="ph-bar" aria-hidden><span style={{ width: `${Math.round((progress.share ?? 0) * 100)}%` }} /></div>
+          {row.current && <div className="ph-bar" aria-hidden><span style={{ width: `${Math.round((progress.share ?? 0) * 100)}%` }} /></div>}
         </div>
       )}
       <div className="ph-body">

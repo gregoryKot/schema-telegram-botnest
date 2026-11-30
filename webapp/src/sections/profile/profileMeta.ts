@@ -9,13 +9,13 @@ export const ACHIEVEMENT_META: Record<string, { title: string; desc: string }> =
   streak_100:     { title: 'Сотня',         desc: '100 дней подряд' },
   total_10:       { title: '10 дней',       desc: '10 дней всего' },
   total_50:       { title: '50 дней',       desc: '50 дней всего' },
-  high_day:       { title: 'Хороший день',  desc: 'Средний индекс выше 8' },
-  all_above7:     { title: 'Баланс',        desc: 'Все потребности выше 7 в один день' },
+  high_day:       { title: 'Хороший день',  desc: 'Средний индекс 8 и выше' },
+  all_above7:     { title: 'Баланс',        desc: 'Все потребности 7 и выше в один день' },
   comeback:       { title: 'Возвращение',   desc: 'Возвращение после перерыва в 3+ дня' },
-  growth:         { title: 'Рост',          desc: 'Потребность выросла на 3+ за неделю' },
+  growth:         { title: 'Рост',          desc: 'Потребность выросла на 3+ к прошлой неделе' },
   pair_connected: { title: 'Партнёр',       desc: 'Связь с партнёром' },
 };
 
 export type StreakData = { currentStreak: number; longestStreak: number; totalDays: number; todayDone: boolean; weekDots: boolean[] };
-export type InsightsData = { weeklyStats: Array<{ needId: string; avg: number | null; trend: '↑' | '↓' | '→' }>; bestDayOfWeek: string | null; worstDayOfWeek: string | null; totalDays: number };
+export type InsightsData = { weeklyStats: Array<{ needId: string; avg: number | null; trend: '↑' | '↓' | '→' | null }>; bestDayOfWeek: string | null; worstDayOfWeek: string | null; totalDays: number };
 
