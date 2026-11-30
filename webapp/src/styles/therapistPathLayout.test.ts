@@ -13,8 +13,8 @@ const body = (rules: ReturnType<typeof parseRules>, sel: string, media: (m: stri
 const px = (text: string, re: RegExp) => Number(re.exec(text)?.[1] ?? Number.NaN);
 const plWide = (m: string) => m.startsWith('@container pl');
 
-/** Строка пункта: текст не уже 260, справа ярлык статуса (~96), «Дать заданием» (~120) и «···» (44), зазоры по 14. */
-const TEXT_MIN = 260, ACTS = 96 + 120 + 44 + 3 * 14;
+/** Строка пункта: текст не уже 260, справа ярлык статуса (~80), «Дать заданием» (~110) и «···» (44), зазоры по 14. */
+const TEXT_MIN = 260, ACTS = 80 + 110 + 44 + 3 * 14;
 
 describe('«План работы»: раскладка', () => {
   it('лента фаз — одна колонка сверху вниз, без сетки и горизонтальной прокрутки', () => {
@@ -23,12 +23,14 @@ describe('«План работы»: раскладка', () => {
     expect(pathCss.some((r) => r.media.startsWith('@container ph'))).toBe(false);
   });
 
-  it('широкая вкладка — две колонки, и в колонке плана строка пункта встаёт целиком', () => {
+  it('широкая вкладка — две колонки, и в колонке плана (внутри опорного листа) строка пункта встаёт целиком', () => {
     const cols = body(tabsCss, '.pl-cols', plWide);
-    expect(cols).toMatch(/grid-template-columns:\s*minmax\(0,\s*1\.6fr\)\s*minmax\(0,\s*1fr\)/);
+    const aside = /grid-template-columns:\s*minmax\(0,\s*1fr\)\s*clamp\((\d+)px,\s*(\d+)%,\s*\d+px\)/.exec(cols);
+    expect(aside).not.toBeNull();
     const from = px(tabsCss.find((r) => r.media.startsWith('@container pl'))?.media ?? '', /min-width:\s*(\d+)px/);
     const gap = px(cols, /column-gap:\s*(\d+)px/);
-    expect((from - gap) * 1.6 / 2.6 - 2 * 22).toBeGreaterThanOrEqual(TEXT_MIN + ACTS);
+    const side = Math.max(Number(aside![1]), from * Number(aside![2]) / 100);
+    expect(from - gap - side - 2 * 22).toBeGreaterThanOrEqual(TEXT_MIN + ACTS);
   });
 
   it('узко — действия пункта переносятся под текст, а не режут его', () => {

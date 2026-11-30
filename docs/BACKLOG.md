@@ -138,6 +138,7 @@
 - ⬜ **Абзац длиннее 300 знаков в заметке «Подросток и родитель»** — `shared/src/schemaTherapy/guide/practiceTeen.ts`, строка 29 (345 знаков); найдено при пачке 6 книги Луз, тест читаемости её не ловит; знак заметки `child_imagery_precautions` (`activation`) общий с техникой `behavioral_activation` (`webapp/src/components/art/guideSignsModel.ts`)
 
 - ⬜ **Свои кнопки в инлайне и в записи/оплате** — гейт `check-own-button` считает только CSS (`scripts/own-button-baseline.json`: `.sb-today-cta`, `.lk-cta`, `.ss-scale-btn`, `.tq-bar-btn`, сегменты); инлайн `style` у `<button>` с `background`+`borderRadius` (`components/booking/*`) не считается; `.sd-btn-ok` (`share-sheet.css`) остался модификатором `ds-btn` — свою заливку примитив требует с `:not(:disabled)`. Доказано: `node scripts/check-own-button.mjs --verbose`.
+- ⬜ **«Что делали на сессии — добавить»: на компьютере — облако из ~100 серых капсул техник, на телефоне — лист с белыми коробками разделов** — вне макета 4 (#1840 П4); просится поиск и строки между линиями, как в «Из плана». `webapp/src/components/therapist/SessionWork*.tsx`; снимки `p4-shots/desk-th-card-sessions-work.png`, `phone-th-card-sessions-work.png`.
 - ⬜ **Вернуть комментарий над `TECHNIQUE_BUILDERS`** — `shared/src/schemaTherapy/guide/techniques/all.ts`: строка «Вся библиотека техник в порядке показа» убрана в #1839, не влезла в бейслайн размера (`scripts/file-size-baseline.json`); вернуть, когда файл уменьшится.
 
 ## Идеи

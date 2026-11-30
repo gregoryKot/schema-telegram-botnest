@@ -20,6 +20,7 @@
 .tb-composer-area { line-height: 1.65; min-height: 120px; }
 .tb-composer-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 640px) { .tb-composer-foot .tb-actions { flex: 1; } .ds-btn.tb-save { flex: 1; } }
+@media (min-width: 768px) { .ds-btn.tb-save { width: auto; } }
 .tb-archive-label { margin-bottom: 20px; }
 .tb-tl-row { display: grid; grid-template-columns: 80px 1fr; gap: 24px; }
 .tb-tl-rail { display: flex; flex-direction: column; align-items: center; }
@@ -227,21 +228,22 @@
 .sw-tag { background: var(--paper-sunk); color: var(--text-sub); }
 .sw-done-field { font-size: 14px; line-height: 1.6; color: var(--text-sub); white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* «План работы» (#1337, префикс pl-): страница по рамке кабинета (--tk-max); колонка шире 860 — две: план | «Что делали
+/* «План работы» (#1337, префикс pl-): страница по рамке кабинета (--tk-max); колонка шире 900 — две: план | «Что делали
    на сессиях». Пункт — строка между тонкими линиями прямо на бумаге: текст слева, справа ярлык статуса и тихие действия;
    не влезают — переносятся под текст. */
 .ds-page.pl-page { max-width: var(--tk-max); container: pl / inline-size; }
 .pl-cols { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
 .pl-main, .pl-aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-@container pl (min-width: 860px) {
-  .pl-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); column-gap: 40px; align-items: start; }
+@container pl (min-width: 900px) {
+  .pl-cols { display: grid; grid-template-columns: minmax(0, 1fr) clamp(240px, 30%, 340px); column-gap: 40px; align-items: start; }
 }
 .pl-bar { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 4px 18px; }
 .pl-goals .ds-head-row { align-items: center; gap: 12px; }
-.pl-goal-area { margin-top: 10px; font: 400 20px/1.4 var(--serif); background: transparent; }
+.pl-goal-area { margin-top: 10px; font: 400 20px/1.4 var(--serif); background: transparent; field-sizing: content; min-height: 2lh; }
+@media (max-width: 640px) { .pl-goal-area { font-size: 17px; } }
 .pl-group { display: flex; flex-direction: column; gap: 6px; }
 .pl-list { display: flex; flex-direction: column; }
-.pl-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding: 6px 0; border-top: 1px solid var(--line); }
+.pl-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding: 6px 0; border-top: 1px solid var(--paper-sunk); }
 .pl-status { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .pl-item.is-quiet .pl-text, .pl-item.is-quiet .pl-status .pp-tag { color: var(--text-faint); }
 .pl-item.is-dropped .pl-text { text-decoration: line-through; }
@@ -267,12 +269,12 @@
 .pl-acts .ds-btn--icon.tb-del:disabled { background: transparent; opacity: .35; }
 .pl-form { display: flex; flex-direction: column; gap: 10px; }
 .pl-form-rubric { display: flex; align-items: center; gap: 10px; }
-.pl-add { padding: 12px 0; border-top: 1px solid var(--line); }
+.pl-add { padding: 12px 0; border-top: 1px solid var(--paper-sunk); }
 .pl-fail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 /* «Что делали на сессиях»: строки между линиями, сделанное зачёркнуто. */
 .pl-feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.pl-feed-row { border-top: 1px solid var(--line); }
-.pl-feed-row:last-child { border-bottom: 1px solid var(--line); }
+.pl-feed-row { border-top: 1px solid var(--paper-sunk); }
+.pl-feed-row:last-child { border-bottom: 1px solid var(--paper-sunk); }
 .pl-feed-row, .pl-feed-btn { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; }
 .pl-feed-row:has(> .pl-feed-btn) { padding: 0; }
 .pl-feed-btn { width: 100%; min-height: 44px; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
@@ -281,12 +283,19 @@
 .pl-aside-empty { margin: 0; max-width: 40ch; }
 /* «Из плана» в форме итогов: пункт — строка между линиями, ярлык статуса под текстом, «Сделано / Отложить» тихим текстом. */
 .spb-group { display: flex; flex-direction: column; }
-.spb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; border-top: 1px solid var(--line); }
-.spb-row > .ph-check { flex: 1 1 240px; }
-.spb-acts { display: flex; gap: 0 16px; margin-left: auto; }
-.ds-btn.spb-opt[aria-pressed="false"] + .spb-opt[aria-pressed="false"] { color: var(--text-sub); }
-.ds-btn.spb-opt[aria-pressed="true"] { color: var(--accent); text-decoration-color: var(--accent); }
-.spb-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+/* Телефон: текст во всю ширину, под ним ярлык слева и «Сделано / Отложить» справа; шире — всё одной строкой. */
+.spb-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 6px 0; border-top: 1px solid var(--paper-sunk); }
+.spb-row > .ph-check { display: contents; }
+.spb-row > .ph-check > input { grid-area: 1 / 1; align-self: start; margin-top: 12px; }
+.spb-name { grid-area: 1 / 2 / auto / -1; padding: 10px 0 0; font-size: 15px; line-height: 1.45; color: var(--text); cursor: pointer; overflow-wrap: anywhere; }
+.spb-tag { grid-area: 2 / 2; justify-self: start; cursor: pointer; }
+.spb-acts { grid-area: 2 / 3; display: flex; gap: 0 16px; }
+@media (min-width: 641px) {
+  .spb-row { grid-template-columns: 20px minmax(0, 1fr) auto auto; }
+  .spb-name { grid-area: 1 / 2; padding: 10px 0; }
+  .spb-tag { grid-area: 1 / 3; }
+  .spb-acts { grid-area: 1 / 4; }
+}
 .pl-advice { display: flex; flex-direction: column; gap: 8px; }
 .pl-advice-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
 .pl-advice-head::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }

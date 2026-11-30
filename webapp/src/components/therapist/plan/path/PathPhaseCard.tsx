@@ -50,9 +50,9 @@ export function PathPhaseCard({ row, open, onToggle, busy, renderRow, onCriterio
         <div className="ph-title">
           <h3 className="ph-name">{phase.name}</h3>
           <div className="ph-when">{phaseWhen(phase.weeks, row.dates, tpl?.sessionsHint)}{counted && ` · сделано ${progress.done} из ${progress.total}`}</div>
+          {row.current && <span className="pp-tag ph-flag" style={{ '--h': 25 } as CSSProperties}>мы здесь</span>}
+          {row.done && <span className="pp-tag ph-flag" style={{ '--h': 135 } as CSSProperties}>пройдена</span>}
         </div>
-        {row.current && <span className="pp-tag ph-flag" style={{ '--h': 25 } as CSSProperties}>мы здесь</span>}
-        {row.done && <span className="pp-tag ph-flag" style={{ '--h': 135 } as CSSProperties}>пройдена</span>}
         <button
           type="button" className="ds-btn ds-btn--icon tb-del ph-toggle" aria-expanded={open}
           aria-label={open ? `Свернуть фазу «${phase.name}»` : `Раскрыть фазу «${phase.name}»`} onClick={onToggle}

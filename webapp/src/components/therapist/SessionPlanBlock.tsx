@@ -53,10 +53,8 @@ export function SessionPlanBlock({ clientId, selected, onChange, reloadKey }: Pr
             <div key={item.id} className="spb-row">
               <label className="ph-check">
                 <input type="checkbox" checked={selected.includes(item.id)} onChange={() => flip(item.id)} />
-                <span className="spb-text">
-                  {item.text}{' '}
-                  <span className="pp-tag" style={{ '--h': PLAN_STATUS_HUE[shown(item)] } as CSSProperties}>{PLAN_STATUS_LABEL[shown(item)]}</span>
-                </span>
+                <span className="spb-name">{item.text}</span>{' '}
+                <span className="pp-tag spb-tag" style={{ '--h': PLAN_STATUS_HUE[shown(item)] } as CSSProperties}>{PLAN_STATUS_LABEL[shown(item)]}</span>
               </label>
               <div className="spb-acts">{quick(item, 'done', 'Сделано')}{quick(item, 'postponed', 'Отложить')}</div>
             </div>
