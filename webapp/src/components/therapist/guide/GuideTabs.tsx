@@ -52,7 +52,7 @@ export function GuideTabs({ kind, articleId, panels }: GuideTabsProps) {
 
   const pick = (id: GuideTabId) => {
     setActive(id);
-    // Полоса уже прилипла — новая вкладка встаёт под неё с начала; лист выше полосы не двигается.
+    // Полоса прилипла — прокручиваем тело листа, чтобы новая вкладка начиналась под ней; не прилипла — не двигаем.
     if (bar.current && wrap.current) scrollPanelsUnderBar(bar.current, wrap.current);
   };
   return (

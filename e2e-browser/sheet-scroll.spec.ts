@@ -190,17 +190,30 @@ test('телефон: лист справочника — шапка на мес
   // В покое первый блок панели ниже полосы вкладок с зазором.
   const tabs0 = await box('.gd-tabs');
   const first0 = await box('.gd-panel:not([hidden]) > *');
-  expect(first0.y).toBeGreaterThan(tabs0.y + tabs0.height);
+  expect(first0.y - (tabs0.y + tabs0.height)).toBeGreaterThanOrEqual(12);
 
   await body.evaluate((el) => el.scrollTo(0, 600));
   await page.getByRole('tab', { name: 'Теория' }).click();
-  await page.waitForTimeout(600); // плавная прокрутка к началу панели
+  // Плавная прокрутка к началу панели: ждём, пока тело перестанет ехать.
+  await expect
+    .poll(async () => {
+      const a = await body.evaluate((el) => el.scrollTop);
+      await page.waitForTimeout(100);
+      return a === (await body.evaluate((el) => el.scrollTop));
+    })
+    .toBe(true);
   const head = await box('.cfs-head');
   const bodyBox = (await body.boundingBox())!;
   const tabs = await box('.gd-tabs');
   const first = await box('.gd-panel:not([hidden]) > *');
   expect(head.y).toBeGreaterThanOrEqual(0);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(Math.abs(tabs.y - (head.y + head.height))).toBeLessThanOrEqual(1); // низ шапки = верх полосы
   expect(Math.abs(tabs.y - bodyBox.y)).toBeLessThanOrEqual(1); // прилипла к верху тела под шапкой
   expect(first.y).toBeGreaterThanOrEqual(tabs.y + tabs.height); // первая строка не под полосой
+  // Сплошной запас полосы под чертой вкладок: уходящая строка режется не по самой черте.
+  const strip = await box('.gd-tabs .lt-strip');
+  expect(tabs.y + tabs.height - (strip.y + strip.height)).toBeGreaterThanOrEqual(12);
+  // Верхний отступ тела снят: sticky не зависит от того, как движок считает padding скроллера.
+  expect(await body.evaluate((el) => getComputedStyle(el).paddingTop)).toBe('0px');
 });
