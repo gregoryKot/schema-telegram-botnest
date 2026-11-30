@@ -192,6 +192,12 @@ describe('computeYsqScores — флаг active', () => {
     expect(s).toMatchObject({ pct5plus: 0, avg: 4, active: true });
   });
 
+  it('пропуск (0) не занижает среднее: считается по отвеченным', () => {
+    const answers = buildAnswers({ 62: 4, 63: 4, 64: 0, 65: 0, 66: 0, 67: 0 });
+    const s = computeYsqScores(answers).find((x) => x.id === 'self_sacrifice')!;
+    expect(s.avg).toBe(4);
+  });
+
   it('флаг совпадает с computeActiveSchemas на любом входе', () => {
     const answers = buildAnswers({
       1: 6,
