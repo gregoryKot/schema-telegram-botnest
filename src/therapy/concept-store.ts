@@ -3,7 +3,14 @@
 // на «сохранить поля» (therapy-notes.service.ts) и «дописать с холста»
 // (concept-append.ts): история и шифрование не разъезжаются.
 import { Prisma, type ClientConceptualization } from '@prisma/client';
-import { encrypt, decrypt, encryptJson, decryptJson } from '../utils/crypto';
+import {
+  encrypt,
+  encryptJson,
+  decryptRecord,
+  unreadableFields,
+  type EncryptSchema,
+} from '../utils/crypto';
+import { assertWritable } from '../utils/crypto-record';
 import { nextConceptHistory } from './concept-history';
 import { readNeedLinks } from './concept-need-links';
 
@@ -46,19 +53,34 @@ export function encryptConceptFields(
   return result;
 }
 
+const CONCEPT_SCHEMA: EncryptSchema = {
+  strings: [...CONCEPT_TEXT_FIELDS],
+  jsonArrays: [...CONCEPT_JSON_ARRAY_FIELDS],
+};
+
+/**
+ * Расшифровка полей. Не прочитавшееся поле — пусто ([] / null), шифротекст
+ * наружу не идёт; факт виден в маркере `unreadableFields` (Symbol — переживает
+ * `{...x}`, в JSON не попадает) и в `unreadable` ответа (conceptView).
+ */
 export function decryptConceptFields(
   row: Record<string, unknown>,
 ): Record<string, unknown> {
+  const dec = decryptRecord({ ...row }, CONCEPT_SCHEMA);
+  const bad = unreadableFields(dec);
   const result: Record<string, unknown> = {};
   for (const f of CONCEPT_TEXT_FIELDS) {
-    result[f] = row[f] != null ? decrypt(row[f] as string) : null;
+    result[f] = bad.includes(f) || row[f] == null ? null : dec[f];
   }
   // Легаси — массив, новое — шифротекст-строка; нет значения (старый снапшот) — [].
   for (const f of CONCEPT_JSON_ARRAY_FIELDS) {
-    const v = row[f];
-    if (v == null) result[f] = [];
-    else if (typeof v === 'string') result[f] = decryptJson<unknown[]>(v) ?? [];
-    else result[f] = v;
+    result[f] = dec[f] == null ? [] : dec[f];
+  }
+  // Маркер decryptRecord (Symbol-ключ) переносим на результат.
+  for (const sym of Object.getOwnPropertySymbols(dec)) {
+    (result as Record<symbol, unknown>)[sym] = (dec as Record<symbol, unknown>)[
+      sym
+    ];
   }
   return result;
 }
@@ -69,6 +91,7 @@ export function conceptView(row: ClientConceptualization, history: unknown) {
   return {
     ...row,
     ...decryptConceptFields(row),
+    unreadable: unreadableFields(decryptConceptFields(row)),
     needLinks: readNeedLinks(row.needLinks),
     history: snaps.map((h: Record<string, unknown>) => ({
       ...h,
@@ -91,6 +114,14 @@ export async function writeConceptWithHistory(
   nowMs: number,
   restore = false,
 ) {
+  // Нечитаемое поле ушло терапевту пустым — запись поверх стёрла бы шифротекст.
+  if (existing) {
+    assertWritable(
+      decryptConceptFields(existing),
+      Object.keys(enc),
+      `clientConceptualization#${existing.id}`,
+    );
+  }
   const hist = nextConceptHistory(
     existing && Array.isArray(existing.history) ? existing.history : [],
     existing,
