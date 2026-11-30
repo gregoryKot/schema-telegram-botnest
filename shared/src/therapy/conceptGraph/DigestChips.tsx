@@ -1,6 +1,7 @@
-import { ConceptMark, ConceptTag } from './conceptPaper';
+import { ConceptMark, ConceptSign } from './conceptPaper';
 import type { DigestItem } from './conceptDigestModel';
-import { runStarts } from '../../utils/runStarts';
+import { Fragment } from 'react';
+import { digestLineParts, type DigestPart } from './digestLine';
 
 // Знак в начале подписи группы («✗ блокированы:») рисуется тихим значком-путём, текст модели (он же идёт в экспорт) не меняется.
 const CAPTION_MARK = { '✗': 'block', '✓': 'meet' } as const;
@@ -19,23 +20,53 @@ function Caption({ text }: { text: string }) {
 }
 
 /**
- * Плашки строки сводки «Коротко» и блока «Главного»: сущность — белый чип, знак домена, группы режима или потребности —
- * у первого чипа серии одного знака (runStarts, как в чек-ине клиента; подпись и стрелка серию рвут); стрелка и подпись — тихим значком и текстом.
+ * Строка «Коротко» и блока «Главное»: сущности текстом через «·» без белых чипов, у первой серии одного знака — знак
+ * (digestLineParts); подпись и стрелка — тихим значком и текстом. Длинный перечень переносится.
  */
 export function DigestChips({ items }: { items: DigestItem[] }) {
-  const starts = runStarts(items.map((it, i) => it.sign ?? i));
   return (
-    <span className="cg-chips">
-      {items.map((it, i) =>
-        it.plain === 'arrow' ? (
-          <ConceptMark key={i} kind="arrow" />
-        ) : it.plain ? (
-          <Caption key={i} text={it.text} />
-        ) : (
-          <ConceptTag key={i} sign={starts[i] ? it.sign : undefined}>
-            {it.text}
-          </ConceptTag>
-        ),
+    <span className="cg-line">
+      {digestLineParts(items).map((p, i) => (
+        <Fragment key={i}>
+          {i > 0 && ' '}
+          {p.kind === 'arrow' ? (
+            <ConceptMark kind="arrow" />
+          ) : p.kind === 'caption' ? (
+            <Caption text={p.text} />
+          ) : (
+            <Item part={p} />
+          )}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+type ItemPart = Extract<DigestPart, { kind: 'item' }>;
+
+// U+2060 (WORD JOINER) запрещает перенос по обе стороны: знак держится за названием, «→» и «·» — за последним словом.
+const Join = () => <span aria-hidden="true">{'\u2060'}</span>;
+
+function Item({ part: p }: { part: ItemPart }) {
+  return (
+    <span className="cg-item">
+      {p.sign && (
+        <>
+          <ConceptSign sign={p.sign} />
+          <Join />
+        </>
+      )}
+      {p.text}
+      {p.arrow && (
+        <>
+          <Join />
+          <ConceptMark kind="arrow" />
+        </>
+      )}
+      {p.sep && (
+        <span className="cg-sep" aria-hidden="true">
+          ·
+        </span>
       )}
     </span>
   );

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { USERS, login, apiAs, failOnPageError } from './helpers';
+import { dismissReminderHint } from './disclaimer';
 
 // Живой проход связи клиент↔терапевт на настоящем бэкенде и живом Postgres.
 test.describe.serial('связь клиент↔терапевт', () => {
@@ -23,6 +24,7 @@ test.describe.serial('связь клиент↔терапевт', () => {
     failOnPageError(t);
     await login(t, USERS.T);
     await t.goto('/cabinet');
+    await dismissReminderHint(t);
     // Дисклеймер о приватности — один раз при первом входе в кабинет.
     const thanks = t.getByRole('button', {
       name: 'Спасибо, буду иметь в виду',

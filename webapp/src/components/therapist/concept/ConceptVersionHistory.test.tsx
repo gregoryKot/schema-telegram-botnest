@@ -49,3 +49,17 @@ describe('ConceptVersionHistory: строка версии', () => {
     expect(document.querySelector('.eyebrow')).toBeNull();
   });
 });
+
+describe('ConceptVersionHistory: снимок с нечитаемым полем', () => {
+  it('вместо «Восстановить» — плашка «не читается», обычный снимок восстанавливается', () => {
+    const bad = { ...SNAPSHOT, goals: null, unreadable: ['goals'] };
+    const detail = makeClientDetail({ concept: partialConcept({ history: [bad] }), expandedSnapshot: 0, setExpandedSnapshot: () => {} });
+    const { unmount } = render(<ConceptVersionHistory detail={detail} />);
+    expect(screen.queryByRole('button', { name: /Восстановить эту версию/ })).toBeNull();
+    expect(screen.getByText(/не читается/)).toBeTruthy();
+    unmount();
+    const ok = makeClientDetail({ concept: partialConcept({ history: [SNAPSHOT] }), expandedSnapshot: 0, setExpandedSnapshot: () => {} });
+    render(<ConceptVersionHistory detail={ok} />);
+    expect(screen.getByRole('button', { name: /Восстановить эту версию/ })).toBeTruthy();
+  });
+});
