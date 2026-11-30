@@ -7,7 +7,7 @@ import { hueStyle } from '../../../lib/tone';
 import { detectCrisisAny } from '../../../utils/crisisMarkers';
 import { CrisisCard } from '../../CrisisCard';
 import { PaperAlert } from '../../paper/PaperAlert';
-import { ConfirmDialog } from '../../ConfirmDialog';
+import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
 import { NOTE_CARD_FIELD_MAX } from '../../../../../shared/src/limits/textLimits';
 import type { Q } from '../flashcardQuestions';
@@ -43,6 +43,7 @@ export function CardQuestions({ questions, hue, sign, step, onStep, initial, onS
   const cleared = questions.map(q => q.key).filter(k => initial?.[k]?.trim() && !data[k]?.trim());
   const [askDelete, setAskDelete] = useState(false);
   const del = useSavingAction();
+  const deleted = useRef(false);
   const canDelete = !!onDelete && Object.values(initial ?? {}).some(v => v.trim());
   async function handleSave() {
     if (await run(() => onSave(data, cleared))) onSaved(data);
@@ -75,12 +76,13 @@ export function CardQuestions({ questions, hue, sign, step, onStep, initial, onS
       </p>
     )}
     {askDelete && (
-      <ConfirmDialog title="Удалить карточку?"
+      <HistoryConfirmDialog title="Удалить карточку?"
         message={tr('Всё, что ты в ней написал, исчезнет, вернуть не получится.', 'Всё, что вы в ней написали, исчезнет, вернуть не получится.')}
-        confirmLabel="Удалить" busyLabel="Удаляю…" busy={del.saving}
+        confirmLabel="Удалить" busyLabel="Удаляю…"
         error={del.error ? tr('Не удалось удалить. Проверь связь и попробуй ещё раз.', 'Не удалось удалить. Проверьте связь и попробуйте ещё раз.') : undefined}
-        onCancel={() => setAskDelete(false)}
-        onConfirm={async () => { if (await del.run(() => onDelete!())) onDeleted?.(); }} />
+        // onCancel = «диалог закрыт»: после удаления лист закрываем уже тут, не в одном такте с go(-1) диалога.
+        onCancel={() => { setAskDelete(false); if (deleted.current) onDeleted?.(); }}
+        run={async () => { const ok = await del.run(() => onDelete!()); deleted.current = ok; return ok; }} />
     )}
   </>);
 }
