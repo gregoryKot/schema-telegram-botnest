@@ -81,7 +81,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     await openTab(null);
     expect(toggle().getAttribute('aria-checked')).toBe('false');
     const hint = document.getElementById(toggle().getAttribute('aria-describedby')!)!;
-    expect(hint.textContent).toMatch(/схемы, режимы, потребности/);
+    expect(hint.textContent).toMatch(/убеждением.*проявлением.*потребности/);
     expect(hint.textContent).toMatch(/Истоки и задачи терапии клиент не увидит/);
   });
 
