@@ -1,7 +1,7 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { buildImageryRescriptingTechniques } from './imageryRescripting';
 import { buildImageryTechniques } from './imagery';
-import { buildChairworkTechniquesKelloggTrauma as buildChairworkTechniques } from './chairworkKelloggTrauma';
+import { buildChairworkTechniquesKelloggAddiction as buildChairworkTechniques } from './chairworkKelloggAddiction';
 import { buildCoupleChairworkTechniques } from './couplesStevens';
 import { buildChairTechniques } from './chairs';
 import { buildCreativeModeWorkWithLuz as buildCreativeModeWorkTechniques } from '../luzSourcesWrap';
@@ -49,6 +49,8 @@ import { buildInnerHouseTechniques } from './innerHouse';
 import { buildFamilyMappingTechniques } from './familyMapping';
 import { buildParentalPresenceTechniques } from './parentalPresence';
 import { buildInnerHomeResourcingTechniques } from './innerHomeResourcing';
+import { buildAffirmingVoiceTechniques } from './affirmingVoice';
+import { buildDreamChairworkTechniques } from './dreamChairwork';
 import { buildPerspectiveChangeTechniques } from './perspectiveChange';
 import { buildBodyModePositionsTechniques } from './bodyModePositions';
 import { buildMindfulnessPracticesTechniques } from './mindfulnessPractices';
@@ -59,6 +61,7 @@ import { buildEmotionalResonanceSphereTechniques } from './emotionalResonanceSph
 import { buildStevensReissTechniques } from './stevensReissChain';
 import { buildGriefChairworkTechniques } from './griefChairwork';
 import { buildAssertivenessRehearsalTechniques } from './assertivenessRehearsal';
+import { buildIllnessChairworkTechniques } from './illnessChairwork';
 import { buildProtagonistDoublingTechniques } from './protagonistDoubling';
 import { buildSupportiveCommitteeChairsTechniques } from './supportiveCommitteeChairs';
 import { buildDecisionForceFieldTechniques } from './decisionForceField';
@@ -97,6 +100,8 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildFamilyMappingTechniques,
   buildParentalPresenceTechniques,
   buildInnerHomeResourcingTechniques,
+  buildAffirmingVoiceTechniques,
+  buildDreamChairworkTechniques,
   buildPerspectiveChangeTechniques,
   buildBodyModePositionsTechniques,
   buildEvidenceWorkTechniques,
@@ -124,6 +129,7 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildStevensReissTechniques,
   buildGriefChairworkTechniques,
   buildAssertivenessRehearsalTechniques,
+  buildIllnessChairworkTechniques,
   buildProtagonistDoublingTechniques,
   buildSupportiveCommitteeChairsTechniques,
   buildDecisionForceFieldTechniques,
