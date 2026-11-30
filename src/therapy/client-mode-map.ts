@@ -1,12 +1,10 @@
-// Карта режимов глазами клиента (my-mode-maps/:mapId). Вместе с картой уходят
-// оценки колеса потребностей — только оценки: заметки листа остаются у
-// терапевта. Белый список, как в client-concept-view.ts: поле колеса, которого
-// нет в сборщиках ниже, клиенту не уходит.
+// Карта режимов глазами клиента (my-mode-maps/:mapId): оценки колеса — да,
+// заметки листа — нет. Белый список, как в client-concept-view.ts.
 import type { ModeMap } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { decryptRecord, EncryptSchema } from '../utils/crypto';
 import { clientSeesMap } from './client-map-authors';
-import { CLIENT_HIDDEN_NODE_TYPES } from './client-concept-view';
+import { conceptMapShown, withoutHiddenNodes } from './client-map-visibility';
 import {
   ConceptNeedLink,
   NEED_PERIODS,
@@ -47,17 +45,6 @@ function wheelView(wheel: unknown): { period?: NeedPeriod; compare?: true } {
   };
 }
 
-/** Узел закрытого типа (истоки): клиенту не уходит вовсе. */
-export const isHiddenNode = (node: unknown): boolean =>
-  isObj(node) &&
-  typeof node.type === 'string' &&
-  CLIENT_HIDDEN_NODE_TYPES.includes(node.type);
-
-/** Ребро, не касающееся убранных узлов. */
-const edgeKept = (edge: unknown, hidden: Set<string>): boolean =>
-  !isObj(edge) ||
-  !(hidden.has(String(edge.source)) || hidden.has(String(edge.target)));
-
 export const clientNode = (node: unknown): unknown =>
   isWheelNode(node)
     ? { ...node, data: { ...node.data, wheel: wheelView(node.data.wheel) } }
@@ -69,7 +56,6 @@ export const MODE_MAP_SCHEMA: EncryptSchema = {
   jsonArrays: ['nodes', 'edges'],
 };
 
-/** Карта клиента по id: узлы без заметок колеса + оценки колеса отдельным полем. */
 export async function clientModeMap(
   prisma: PrismaService,
   clientId: bigint,
@@ -86,50 +72,14 @@ export async function clientModeMap(
   return clientModeMapView(prisma, row, schema);
 }
 
-/**
- * Карта вида «схема случая» (concept) открыта клиенту только вместе с
- * концептуализацией («Показать клиенту»). У остальных видов тумблера в
- * кабинете терапевта нет — они видны сразу, как и было.
- */
-export async function conceptMapShown(
-  prisma: PrismaService,
-  row: Pick<ModeMap, 'kind' | 'therapistId' | 'clientId'>,
-): Promise<boolean> {
-  if (row.kind !== 'concept') return true;
-  const c = await prisma.clientConceptualization.findUnique({
-    where: {
-      therapistId_clientId: {
-        therapistId: row.therapistId,
-        clientId: row.clientId,
-      },
-    },
-    select: { sharedWithClientAt: true },
-  });
-  return !!c?.sharedWithClientAt;
-}
-
-/** Вид клиента для строки, которую он видит (проверка — на вызывающем). */
 export async function clientModeMapView(
   prisma: PrismaService,
   row: ModeMap,
   schema: EncryptSchema,
 ) {
   const map = decryptRecord(row, schema);
-  const rawNodes: unknown = map.nodes;
-  const hidden = new Set(
-    Array.isArray(rawNodes)
-      ? rawNodes.filter(isHiddenNode).map((n) => String((n as Obj).id))
-      : [],
-  );
-  const nodes: unknown = Array.isArray(rawNodes)
-    ? rawNodes.filter((n) => !isHiddenNode(n))
-    : rawNodes;
-  const edges: unknown = Array.isArray(map.edges)
-    ? map.edges.filter((e) => edgeKept(e, hidden))
-    : map.edges;
+  const { nodes, edges } = withoutHiddenNodes(map.nodes, map.edges);
   const hasWheel = Array.isArray(nodes) && nodes.some(isWheelNode);
-  // Колесо — строго пары (автор карты, её клиент); без колеса на карте
-  // концептуализацию не читаем.
   const concept = hasWheel
     ? await prisma.clientConceptualization.findUnique({
         where: {

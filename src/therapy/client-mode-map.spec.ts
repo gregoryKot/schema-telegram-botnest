@@ -5,12 +5,9 @@ import {
   clientModeMap,
   clientNeedRatings,
   clientNode,
-  isHiddenNode,
 } from './client-mode-map';
-import {
-  CLIENT_CONCEPT_HIDDEN,
-  CLIENT_HIDDEN_NODE_TYPES,
-} from './client-concept-view';
+import { CLIENT_CONCEPT_HIDDEN } from './client-concept-view';
+import { CLIENT_HIDDEN_NODE_TYPES } from './client-map-visibility';
 import { ConceptNeedLink, encryptNeedLinks } from './concept-need-links';
 
 const T1 = 100n;
@@ -190,8 +187,7 @@ describe('истоки на карте клиента', () => {
 
   it('clientNode не трогает обычный узел и не теряет поля', () => {
     expect(clientNode(MODE_NODE)).toEqual(MODE_NODE);
-    expect(isHiddenNode(ORIGIN)).toBe(true);
-    expect(isHiddenNode(MODE_NODE)).toBe(false);
+    expect(clientNode(ORIGIN)).toEqual(ORIGIN); // убирается выше, в выдаче карты
   });
 
   it('узел origin и его рёбра в выдачу клиенту не попадают', async () => {
