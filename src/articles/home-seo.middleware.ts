@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { requestHost } from '../infra/request-host';
 import type { LandingText } from '../booking/landing-price';
 import { SPA_ROOT } from '../infra/spa-root';
 import { REVALIDATE } from '../infra/static-cache';
@@ -39,7 +40,7 @@ export function homeSeoMiddleware(
 ) {
   const out = homeSeoHtml(html);
   return async (req: Request, res: Response, next: () => void) => {
-    if (!out || req.path !== '/' || aliasHosts.has(req.hostname)) {
+    if (!out || req.path !== '/' || aliasHosts.has(requestHost(req))) {
       next();
       return;
     }

@@ -15,6 +15,7 @@ import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
+import { closeSlots, openSlot, slotAt } from './e2e-support/booking-slots';
 import { ClientBookingService } from '../src/booking/client-booking.service';
 
 const REAL_DB = process.env.E2E_REAL_DB === '1';
@@ -35,7 +36,8 @@ describe('e2e smoke: запись клиента из приложения (owne
   const TOKEN_A = 'cb-e2e-token-a';
   const TOKEN_B = 'cb-e2e-token-b';
   const FUTURE = new Date('2095-03-07T10:00:00.000Z');
-  const SLOT = new Date('2095-03-08T10:00:00.000Z');
+  // Внутри горизонта записи и открыт оверрайдом (Б5), только на живой БД.
+  const SLOT = slotAt(29, 10);
 
   const cleanup = async () => {
     await prisma.booking.deleteMany({
@@ -48,6 +50,7 @@ describe('e2e smoke: запись клиента из приложения (owne
       },
     });
     await cleanupOwnershipFixtures(prisma, ALL);
+    if (REAL_DB) await closeSlots(prisma, [SLOT]);
   };
 
   function agentAs(userId: bigint) {
@@ -182,6 +185,7 @@ describe('e2e smoke: запись клиента из приложения (owne
   itOnRealDb(
     'клиент записывается: бронь привязана к его аккаунту и видна только ему',
     async () => {
+      await openSlot(prisma, SLOT, 50);
       const post = await agentAs(A).post('/api/client-booking/book', {
         startsAt: SLOT.toISOString(),
         durationMin: 50,

@@ -134,6 +134,9 @@
   "src/subscription/subscription.constants.ts": {
     "reason": "Одна числовая константа без логики (база InvId подписок в общем вебхуке Robokassa): мутировать нечего, кроме литерала; разделение диапазонов пинит isSubscriptionInvId в subscription.lifecycle.spec.ts."
   },
+  "src/subscription/subscription.owner-gone.ts": {
+    "reason": "Новая защита chargeDue (владелец подписки жив), вынесена из subscription.charges.ts ради размера (правило №10); покрыта subscription.owner-gone.spec.ts, в `mutate` не включена — долг волны."
+  },
   "src/therapy/end-client-relations.ts": {
     "reason": "Кандидат с расширения гейта 2026-11 (импортёров из зоны не меньше, чем вне): завершение связи клиента с терапевтом без удаления строки. В `mutate` не включён, прогона Stryker по нему не было — мутации пометки `ended` не измеряются; долг волны, а не решение."
   },

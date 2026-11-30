@@ -26,6 +26,9 @@ export function readEntrypointConfig(env = process.env) {
     DB_WAIT_CONNECT_MS: num('DB_WAIT_CONNECT_MS', 3000),
     MIGRATE_MAX_ATTEMPTS: num('MIGRATE_MAX_ATTEMPTS', 3),
     MIGRATE_BACKOFF_MS: num('MIGRATE_BACKOFF_MS', 3000),
+    // Предел бэкапа перед migrate deploy (migrate-backup.mjs): старт не зависает навсегда.
+    PRE_MIGRATE_BACKUP_TIMEOUT_MS: positiveOr(env.PRE_MIGRATE_BACKUP_TIMEOUT_MS, 600000),
+    MIGRATIONS_DIR: env.MIGRATIONS_DIR ?? 'prisma/migrations',
     // Лимит серии (MAX_FAILS за 15 мин или MAX_FAILS_HOUR за час) и троттл DM — crash-window.mjs.
     CRASH_WINDOW_MS: positiveOr(env.STARTUP_CRASH_WINDOW_MS, 900000),
     MAX_FAILS_HOUR: positiveOr(env.STARTUP_MAX_FAILS_HOUR, 6),
