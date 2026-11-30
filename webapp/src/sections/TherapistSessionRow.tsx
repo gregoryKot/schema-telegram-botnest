@@ -24,10 +24,10 @@ function SessionRow({ client, onOpen, tasksLine }: RowProps) {
   );
 }
 
-/** «Сессии сегодня»: один лист неба со знаком, строки через линию, одна залитая кнопка — карточка первой сессии.
+/** «Сессии сегодня»: один лист неба со знаком, строки через линию, одна залитая кнопка — карточка ближайшей ещё не прошедшей (`focus`).
  *  Имя в кнопке без склонения (после двоеточия). `plain` — кабинет пуст: строкой, без листа. */
-export function SessionsBlock({ sessions, onOpen, plain, tasksLineOf }: {
-  sessions: TherapyClientSummary[]; onOpen: (id: UserId) => void; plain?: boolean;
+export function SessionsBlock({ sessions, focus, onOpen, plain, tasksLineOf }: {
+  sessions: TherapyClientSummary[]; focus: TherapyClientSummary | null; onOpen: (id: UserId) => void; plain?: boolean;
   tasksLineOf?: (c: TherapyClientSummary) => string | null;
 }) {
   if (plain || sessions.length === 0) {
@@ -38,7 +38,6 @@ export function SessionsBlock({ sessions, onOpen, plain, tasksLineOf }: {
       </section>
     );
   }
-  const first = sessions[0];
   return (
     <section className="pp-paper tt-sessions" style={hueStyle(SESSIONS_LOOK.hue)}>
       <span className="tt-sessions-sign" aria-hidden="true"><SignArt sign={SESSIONS_LOOK.sign} size="row" /></span>
@@ -46,9 +45,9 @@ export function SessionsBlock({ sessions, onOpen, plain, tasksLineOf }: {
       <div className="tt-session-list">
         {sessions.map(c => <SessionRow key={c.telegramId} client={c} onOpen={onOpen} tasksLine={tasksLineOf?.(c)} />)}
       </div>
-      <button type="button" className="ds-btn ds-btn--lg tt-open" onClick={() => onOpen(first.telegramId)}>
-        <span className="tt-open-text">Открыть карточку: {clientDisplayName(first)}</span>
-      </button>
+      {focus && <button type="button" className="ds-btn ds-btn--lg tt-open" onClick={() => onOpen(focus.telegramId)}>
+        <span className="tt-open-text">Открыть карточку: {clientDisplayName(focus)}</span>
+      </button>}
     </section>
   );
 }
