@@ -66,6 +66,7 @@ scripts/incident-registry-baseline.json   merge=ratchet-min
 scripts/local-cache-baseline.json         merge=ratchet-min
 scripts/mutation-zone-baseline.json       merge=ratchet-min
 scripts/persistent-throttle-baseline.json merge=ratchet-min
+scripts/undo-parity-baseline.json merge=ratchet-min
 scripts/raw-sql-live-baseline.json        merge=ratchet-min
 scripts/spec-load-in-test-baseline.json   merge=ratchet-min
 scripts/recorded-fixtures-baseline.json   merge=ratchet-min
