@@ -5,7 +5,6 @@ import { useGuide } from '../../../../../shared/src/therapy/conceptGraph/guideLo
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 import { useTr } from '../../../utils/addressForm';
 import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
-import { Skeleton } from '../../Skeleton';
 import { TaskCreateSheet } from '../../TaskCreateSheet';
 import type { ClientDetail } from '../clientSheetTypes';
 import type { ReferenceItem } from '../../../sections/guide/guideReferenceModel';
@@ -17,6 +16,9 @@ import { PlanLayoutSwitch, type PlanLayout } from './PlanLayoutSwitch';
 import { makeRenderPlanRow } from './planRows';
 import type { PlanSourceLink } from './planSource';
 import { usePlanItems } from './usePlanItems'; import { usePlanWork } from './usePlanWork';
+import { PlanSkeleton } from './PlanSkeleton';
+import { PlanAdviceBlock } from './PlanAdviceBlock';
+import { DetailGuideScope } from '../guide/GuideClientScope';
 import { PathLayout } from './path/PathLayout';
 import { usePath } from './path/usePath';
 
@@ -26,18 +28,6 @@ interface Props {
   /** Задание создано из пункта — доска «Задания» перечитывается. */
   onTasksChanged?: () => void;
   onOpenSession?: (noteId: number) => void;
-}
-
-/** Силуэт плана: подпись рубрики и лист со строками «статус — текст». */
-function PlanSkeleton() {
-  return (
-    <div className="pl-group" aria-hidden>
-      <Skeleton width={110} height={11} />
-      <div className="pp-leaf pl-list">
-        {[72, 58, 64].map((w) => <div key={w} className="pl-item"><Skeleton width={96} height={36} /><Skeleton width={`${w}%`} height={16} /></div>)}
-      </div>
-    </div>
-  );
 }
 
 /**
@@ -64,8 +54,10 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
   const shown: PlanLayout = layout ?? (path.path ? 'phases' : 'channels');
 
   return (
+    <DetailGuideScope detail={detail}>
     <div className="ds-page tb-page--narrow">
       <PlanGoals detail={detail} />
+      <PlanAdviceBlock items={items} openSource={openSource} onOpenConcept={() => detail.setClientTab('concept')} />
 
       {plan.failed ? (
         <div className="pl-fail" role="alert">
@@ -104,5 +96,6 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
         />
       )}
     </div>
+    </DetailGuideScope>
   );
 }
