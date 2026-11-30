@@ -17,7 +17,7 @@ describe('ClientIndexCard', () => {
     expect(screen.getByText('Индекс сегодня').className).toContain('ds-label');
     expect(screen.getByText('7,2').className).toBe('tk-index-num');
     expect(container.querySelector('.ds-spark')).toBeNull();
-    expect(screen.queryByText(/к нед\./)).toBeNull();
+    expect(screen.queryByText(/к неделе/)).toBeNull();
   });
 
   it('семь дней истории — столбики по дням и отличие от среднего за неделю', () => {
@@ -25,14 +25,14 @@ describe('ClientIndexCard', () => {
     const { container } = render(<ClientIndexCard todayIndex={8} history={history} />);
     expect(container.querySelectorAll('.ds-spark > i').length).toBe(7);
     expect(screen.getByText('7 дн.').className).toContain('ds-sub');
-    expect(screen.getByText('+2,0 к нед.').className).toBe('tk-delta');
+    expect(screen.getByText('+2,0 к неделе').className).toBe('tk-delta');
   });
 
   it('ниже недели — дельта с минусом и десятичной запятой, тем же тихим цветом', () => {
     const history = [day(4.5), day(6), day(6), day(6), day(6), day(6), day(6)];
     render(<ClientIndexCard todayIndex={4.5} history={history} />);
     expect(screen.getByText('4,5')).toBeTruthy();
-    expect(screen.getByText(/^−\d,\d к нед\.$/).className).toBe('tk-delta');
+    expect(screen.getByText(/^−\d,\d к неделе$/).className).toBe('tk-delta');
   });
 
   it('пропущенный день — пустой паз, а не ноль высотой столбика; светофорных классов нет', () => {

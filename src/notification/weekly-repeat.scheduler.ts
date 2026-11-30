@@ -6,12 +6,15 @@ import { AnalyticsService } from '../analytics/analytics.service';
 import { CronLeaderService, LEASE_WINDOW } from '../infra/cron-leader.service';
 import { TELEGRAF_BOT } from '../telegram/telegram.constants';
 import { NotificationService } from './notification.service';
-import { pickWeeklyRepeat } from './weekly-repeat';
+import { mondayStartUtc, pickWeeklyRepeat } from './weekly-repeat';
 
-const WEEK_MS = 7 * 86_400_000;
+const DAY_MS = 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
+
 const BATCH = 200;
 
 // «Повторы недели»: по понедельникам — что чаще всего повторялось за 7 дней.
+// Вторник — догоняющий тик: пользователям, кому за эту неделю уже ставили, не ставит.
 // В очередь уходит только {kind, key, count}; текст собирается при отправке
 // и зависит от канала (weekly-repeat.template.ts, РКН #1135).
 @Injectable()
@@ -28,7 +31,7 @@ export class WeeklyRepeatScheduler {
     @Optional() private readonly analytics?: AnalyticsService,
   ) {}
 
-  @Cron('23 9 * * 1')
+  @Cron('23 9 * * 1,2')
   async run(): Promise<void> {
     // Очередь не разбирается без бота — захват аренды отнял бы тик у рабочего инстанса.
     if (!this.bot) return;
@@ -51,7 +54,8 @@ export class WeeklyRepeatScheduler {
   }
 
   private async walk(now: Date): Promise<void> {
-    const since = new Date(now.getTime() - WEEK_MS);
+    const weekStart = mondayStartUtc(now);
+    const since = new Date(weekStart.getTime() - WEEK_MS);
     const sinceDate = since.toISOString().slice(0, 10);
     let after: bigint | undefined;
     for (;;) {
@@ -86,6 +90,7 @@ export class WeeklyRepeatScheduler {
       for (const { id } of users) {
         await this.enqueue(
           id,
+          weekStart,
           now,
           modes.filter((m) => m.userId === id),
           ratings.filter((r) => r.userId === id),
@@ -96,6 +101,7 @@ export class WeeklyRepeatScheduler {
 
   private async enqueue(
     userId: bigint,
+    weekStart: Date,
     now: Date,
     modes: Parameters<typeof pickWeeklyRepeat>[0],
     ratings: Parameters<typeof pickWeeklyRepeat>[1],
@@ -103,6 +109,8 @@ export class WeeklyRepeatScheduler {
     try {
       const repeat = pickWeeklyRepeat(modes, ratings);
       if (!repeat) return;
+      if (await this.notifications.hasSince(userId, 'weekly_repeat', weekStart))
+        return;
       if (await this.notifications.hasPending(userId, 'weekly_repeat')) return;
       await this.notifications.schedule(userId, 'weekly_repeat', now, repeat);
       await this.analytics?.track(userId, 'weekly_repeat_queued', {
