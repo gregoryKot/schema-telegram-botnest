@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { injectSeo } from '../articles/article-seo.render';
 import type { LandingText } from '../booking/landing-price';
+import { requestHost } from '../infra/request-host';
 import { REVALIDATE } from '../infra/static-cache';
 import { PRACTICE_ALIAS_HOSTS } from '../practice-domain.middleware';
 import { quizSeoPage } from './quiz-seo.render';
@@ -14,7 +15,7 @@ export function quizSeoMiddleware(
 ) {
   return async (req: Request, res: Response, next: () => void) => {
     const page = quizSeoPage(req.path.replace(/\/+$/, ''));
-    if (!html || !page || aliasHosts.has(req.hostname)) {
+    if (!html || !page || aliasHosts.has(requestHost(req))) {
       next();
       return;
     }
