@@ -34,6 +34,18 @@ export async function removeTherapistClient(
       await tx.therapyPath.deleteMany({ where: own });
       await tx.guideMark.deleteMany({ where: own });
       await endClientRelations(tx, own, THERAPIST_REMOVED);
+      // Строка связи остаётся (статус и дата конца — для «бывшего терапевта»),
+      // а записи терапевта о клиенте на ней стираются, как у офлайн-клиента.
+      await tx.therapyRelation.updateMany({
+        where: { ...own, status: 'ended' },
+        data: {
+          therapistMemo: null,
+          clientAlias: null,
+          therapyStartDate: null,
+          nextSession: null,
+          meetingDays: [],
+        },
+      });
     });
     return;
   }
