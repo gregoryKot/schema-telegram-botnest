@@ -102,7 +102,7 @@ describe('ClientConceptTab: экран «Главное»', () => {
     expect(mockApi.trackEvent.mock.calls.filter((c) => c[0] === CONCEPT_BRIEF_OPEN_EVENT)).toHaveLength(1);
     const names = within(sheet()!).getAllByRole('region').map((r) => r.getAttribute('aria-label'));
     expect(names).toEqual(['Схемы', 'Режимы', 'Потребности', 'Переключение режимов', 'Цели терапии', 'Актуальные проблемы']);
-    expect(within(card('Схемы')).getByText('Неуспешность').className).toBe('cg-tag');
+    expect(within(card('Схемы')).getByText('Неуспешность').className).toBe('cg-item');
     // бумагой — только листы свободного текста (не больше трёх-четырёх цветных на экране, соседние не ближе 40°);
     // схемы, режимы, потребности — белые карточки со знаком раздела у подписи
     for (const n of ['Схемы', 'Режимы', 'Потребности']) expect(card(n).className).toBe('tcp-brief-card tcp-brief-card--plain');

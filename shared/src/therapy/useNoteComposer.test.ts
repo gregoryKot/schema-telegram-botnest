@@ -146,4 +146,38 @@ describe('useNoteComposer', () => {
     });
     expect(result.current.noteError).toBe('');
   });
+
+  it('черновик переживает перезагрузку: после remount и resetNotes текст на месте; после сохранения стёрт', async () => {
+    localStorage.clear();
+    const first = setup();
+    act(() => first.result.current.resetNotes());
+    act(() => first.result.current.setNewNoteText('недописанное'));
+    first.unmount();
+
+    const second = setup();
+    act(() => second.result.current.resetNotes());
+    expect(second.result.current.newNoteText).toBe('недописанное');
+    await act(async () => {
+      await second.result.current.addNote();
+    });
+    expect(localStorage.getItem('therapist_note_draft_1')).toBeNull();
+
+    second.unmount();
+    const third = setup();
+    act(() => third.result.current.resetNotes());
+    expect(third.result.current.newNoteText).toBe('');
+  });
+
+  it('черновик чужого клиента не приезжает к другому', () => {
+    localStorage.clear();
+    const { result, ref } = setup(1);
+    act(() => result.current.resetNotes());
+    act(() => result.current.setNewNoteText('про первого'));
+    ref.current = 2;
+    act(() => result.current.resetNotes());
+    expect(result.current.newNoteText).toBe('');
+    expect(localStorage.getItem('therapist_note_draft_1')).toContain(
+      'про первого',
+    );
+  });
 });

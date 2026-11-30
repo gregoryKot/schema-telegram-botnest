@@ -2,7 +2,6 @@ import { IsIn, IsObject, IsOptional } from 'class-validator';
 import {
   ACCOUNT_LINK_FAIL_REASONS,
   ACCOUNT_LINK_HOSTS,
-  ANALYTICS_EVENTS,
   CRISIS_SURFACES,
   CUSTOMIZE_ENTRY_POINTS,
   HOME_SCREEN_ACTIONS,
@@ -19,13 +18,14 @@ import {
   DIARY_JUMP_TARGETS,
   ENTRY_DELETE_TYPES,
 } from '../../analytics/analytics.constants';
+import { CLIENT_ANALYTICS_EVENTS } from '../../analytics/client-events.constants';
 
 // DTO для POST /api/event (правило №6: рантайм-валидация декораторами +
 // глобальный ValidationPipe whitelist). name — из allow-list; meta — опциональный
 // маленький объект без PII. Валидация конкретных полей meta (напр. kind) —
 // в сервисе/контроллере по событию, т.к. форма meta зависит от name.
 export class TrackEventDto {
-  @IsIn(ANALYTICS_EVENTS)
+  @IsIn(CLIENT_ANALYTICS_EVENTS)
   name!: string;
 
   @IsOptional()
