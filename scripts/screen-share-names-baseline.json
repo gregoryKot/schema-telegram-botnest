@@ -1,0 +1,22 @@
+{
+  "shared/src/therapy/CardClaimBanner.tsx": { "kind": "route", "reason": "только в «Все клиенты» (ClientListView): список закрыт гардом маршрута" },
+  "webapp/src/components/BookingPicker.tsx": { "kind": "not-cabinet", "reason": "публичная форма записи: человек вводит своё имя" },
+  "webapp/src/components/TaskCreateSheet.tsx": { "kind": "open-client", "reason": "clientName — открытый клиент карточки, выбора клиента в листе нет" },
+  "webapp/src/components/TherapistClientSheet.tsx": { "kind": "route", "reason": "список закрыт гардом маршрута; карточка — открытый клиент" },
+  "webapp/src/components/therapist/ClientCard.tsx": { "kind": "route", "reason": "строка «Все клиенты»: список закрыт гардом маршрута" },
+  "webapp/src/components/therapist/ClientConceptGraph.tsx": { "kind": "open-client", "reason": "схема случая открытого клиента" },
+  "webapp/src/components/therapist/ClientHeader.tsx": { "kind": "open-client", "reason": "шапка карточки открытого клиента" },
+  "webapp/src/components/therapist/concept/ConceptDigestGuide.tsx": { "kind": "open-client", "reason": "клиент контекста справочника: карточка; выбор на странице справочника скрыт (useReferenceClient)" },
+  "webapp/src/components/therapist/guide/GuideClientBadge.tsx": { "kind": "open-client", "reason": "клиент контекста: карточка; выбранный в справочнике пропадает при показе (useReferenceClient)" },
+  "webapp/src/components/therapist/guide/SchemaGuideSheet.tsx": { "kind": "open-client", "reason": "«отмечено у» — клиент схемы случая из карточки" },
+  "webapp/src/components/therapist/guide/marks/GuideMarkSheet.tsx": { "kind": "open-client", "reason": "клиент карточки или выбранный в ClientRosterPick, который при показе — заглушка" },
+  "webapp/src/components/therapist/guide/marks/GuideSectionMark.tsx": { "kind": "open-client", "reason": "отметки клиента карточки (useGuideMarking store)" },
+  "webapp/src/components/therapist/guide/marks/useGuideMarking.tsx": { "kind": "open-client", "reason": "store — отметки клиента карточки; другие клиенты — через скрытый ClientRosterPick" },
+  "webapp/src/components/therapist/guide/useConceptGuide.tsx": { "kind": "open-client", "reason": "graph.clientName — схема случая открытого клиента" },
+  "webapp/src/components/therapist/plan/ClientPlanTab.tsx": { "kind": "open-client", "reason": "вкладка «План» карточки открытого клиента" },
+  "webapp/src/components/therapist/plan/PlanAddedBlock.tsx": { "kind": "open-client", "reason": "кому ушёл пункт: клиент карточки или выбранные в PlanClientPicker, который при показе — заглушка" },
+  "webapp/src/pages/admin/calendar/SlotChip.tsx": { "kind": "route", "reason": "/admin при показе экрана — заглушка (App.tsx)" },
+  "webapp/src/sections/TherapistSessionRow.tsx": { "kind": "route", "reason": "«Сегодня» кабинета закрыт гардом маршрута" },
+  "webapp/src/sections/TherapistTodayLists.tsx": { "kind": "route", "reason": "«Сегодня» кабинета закрыт гардом маршрута" },
+  "webapp/src/sections/TherapistTodaySection.tsx": { "kind": "route", "reason": "«Сегодня» кабинета закрыт гардом маршрута" }
+}
