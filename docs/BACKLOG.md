@@ -96,7 +96,6 @@
 - 🔴 **Удаление не доходит: карточка режима в `schema_flashcards`** — удалённая на сервере остаётся в localStorage и всплывает (`webapp/src/components/SchemaFlashcard.tsx:33,60`); П7 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Убрать нельзя: заметка дня `POST /api/note`** — пустое сохранение заблокировано, DELETE нет (`webapp/src/components/NoteSheet.tsx:51`, `src/api/tracker.controller.ts:157`); П8 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Убрать нельзя: карточки `POST /api/schema-notes` и `POST /api/mode-notes`** — пустые поля отбрасываются, DELETE нет; «Что случилось» оставляет текст после удаления записи (`src/api/notes-partial.ts:1`, `useCaseQuickFlow.ts:222`); видит терапевт; П9 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
-- 🔴 **Убрать нельзя: безопасное место `POST /api/safe-place`** — пустое описание отклоняется 400, DELETE нет (`src/api/exercises.controller.ts:125`); П10 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Убрать нельзя: колесо детства `POST /api/childhood-ratings`** — сброса нет, видит терапевт, зеркало `childhood_wheel_done` не чистится (`src/api/tracker.controller.ts:167`); П11 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - ⬜ **Убрать нельзя: оценки дня `POST /api/rating`** — только перезапись, видят пара и терапевт (`src/api/tracker.controller.ts:57`); П12 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - ⬜ **Удаление не доходит: заметка сессии и пункты плана** — удаление заметки не возвращает пункты из «в работе», кэш `plan/:id` не чистится (`src/therapy/therapy-notes.service.ts:52`, `src/therapy/session-note-create.ts:57`); К1 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
@@ -214,6 +213,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Убрать можно: безопасное место `POST /api/safe-place`** — #1990: `DELETE /api/safe-place` и кнопка удаления в упражнении (`src/api/exercises.controller.ts`, `webapp/src/components/exercises/SafePlaceRemove.tsx`); П10 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - ✅ **П4 #1840: «План работы» и «Сессии» по макету; силуэт загрузки плана — строки между линиями** — `PlanSkeleton.tsx` без `pp-leaf`, `MAX_LEAF_FILES` 2 → 1 (`webapp/src/styles/dsPrimitives.test.ts`); основная часть — `PlanSide`, `planStatusTone`, `pp-tag` статуса.
 
 - ✅ **Справочник из книг: карта Келлогг «Техника „пустого стула“» — карта закрыта, 12 из 12 (1, 2, 5 — #1867; 3, 4, 6 — #1951; 10, 11 — #1954; 7, 8, 9, 12 — #1948)** — карта `docs/guide-sources/Келлогг.md` согласована агентом по поручению владельца 2026-11-29: 340 строк, 299 «да», 40 «пропустить», 1 «отложено» (`grief_loss`); 12 пачек (горе, роли терапевта, обидчик и травма, ассертивность, части Я, Критик, полярности и сны, вещество, запрос `addictions`, болезнь и культура); психоз — вне онлайн-практики.
