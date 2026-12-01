@@ -14,14 +14,13 @@ import { QUESTIONS, TOTAL_PAGES } from './ysqQuestions';
 import { computeScores, type Phase, type YsqHistoryEntry } from './ysqScoring';
 
 // Ключи — в ysqStorageKeys.ts; ре-экспорт держит старые `from './useYsqTest'`.
-import { reconcileYsqMirror } from './ysqMirrorSync';
+import { reconcileYsqMirror, pushYsqProgress } from './ysqMirrorSync';
 import { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY } from './ysqStorageKeys';
 export { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY };
 import {
   clearYsqProgress,
   writeYsqProgress,
   writeYsqResult,
-  markYsqProgressSynced,
 } from './ysqProgressStore';
 import { submitYsqResult } from './ysqSubmitResult';
 
@@ -186,8 +185,6 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   }, []);
 
   const saveProgress = writeYsqProgress;
-  const pushProgress = (a: number[], p: number) =>
-    api.saveYsqProgress(a, p).then(markYsqProgressSynced).catch((e) => console.error('saveYsqProgress failed', e));
 
   const handleContinue = () => {
     userStartedRef.current = true;
@@ -232,7 +229,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
         goToPage(next, 'forward');
         saveProgress(newAnswers, next);
         // Локальный прогресс уже записан выше; сбой фона только в лог.
-        pushProgress(newAnswers, next);
+        pushYsqProgress(api, newAnswers, next);
       } else {
         const dateStr = new Date().toISOString();
         writeYsqResult(dateStr, newAnswers);
@@ -264,7 +261,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
       const prev = page - 1;
       goToPage(prev, 'back');
       saveProgress(answers, prev);
-      pushProgress(answers, prev);
+      pushYsqProgress(api, answers, prev);
     } else {
       setPhase('intro');
     }
