@@ -1,14 +1,11 @@
-import {
-  buildEatingDisordersWithSimpsonI,
-  cat,
-  withChapters,
-} from './eatingSimpsonIWrap';
+import { cat, withChapters } from './eatingSimpsonIWrap';
+import { buildEatingDisordersWithSimpsonZ } from './eatingSimpsonZWrap';
 import { EATING_SIMPSON_L as L } from './eatingSimpsonL';
 import type { ConcernGuideBuilder } from './types';
 
 /** РПП: досбор гл. 16 Симпсон (случай Одинокого Ребёнка) поверх прежних; файлы статьи не растут. */
 export const buildEatingDisordersWithSimpsonL: ConcernGuideBuilder = (tr) => {
-  const g = buildEatingDisordersWithSimpsonI(tr);
+  const g = buildEatingDisordersWithSimpsonZ(tr);
   return {
     ...g,
     comorbidity: cat(g.comorbidity, L.comorbidity),
