@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
 import { buildSchemaGuides } from '../index';
 import { SCHEMA_CHILDHOOD } from './childhood';
-import { SCHEMA_CHILDHOOD_C } from './childhoodCambridgeC';
+import { SCHEMA_CHILDHOOD_C } from './childhoodCh34';
 
 const guides = buildSchemaGuides((t) => t);
 

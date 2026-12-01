@@ -259,5 +259,8 @@
   "webapp/src/pages/admin/HealthyAdultSchedule.tsx::setError": {
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
+  },
+  "webapp/src/components/exercises/SafePlaceRemove.tsx::setFailed": {
+    "status": "reports"
   }
 }

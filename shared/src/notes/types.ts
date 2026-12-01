@@ -39,13 +39,14 @@ export interface UserModeNote {
 /** Тело запроса сохранения заметки схемы — частичный апсерт, все поля кроме id опциональны. */
 export type SaveSchemaNoteBody = { schemaId: string } & Partial<
   Omit<UserSchemaNote, 'schemaId' | 'updatedAt'>
->;
+> & { clearFields?: string[] };
 
 /** Текстовые поля карточки режима. */
 export type ModeNoteField = keyof Omit<UserModeNote, 'modeId' | 'updatedAt'>;
 
 /** Тело запроса сохранения заметки режима — частичный апсерт, все поля кроме id опциональны.
- *  `fillIfEmpty` — поля, которые сервер пишет только в пустое место карточки. */
+ *  `fillIfEmpty` — поля, которые сервер пишет только в пустое место карточки;
+ *  `clearFields` — поля, которые очищаются явно (пустая строка — «не передано»). */
 export type SaveModeNoteBody = { modeId: string } & Partial<
   Record<ModeNoteField, string>
-> & { fillIfEmpty?: ModeNoteField[] };
+> & { fillIfEmpty?: ModeNoteField[]; clearFields?: ModeNoteField[] };

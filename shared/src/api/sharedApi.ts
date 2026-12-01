@@ -290,7 +290,10 @@ export const buildSharedApi = (t: ApiTransport) => ({
   getSchemaNotes: () => t.get<UserSchemaNote[]>('/api/schema-notes'),
   saveSchemaNote: (body: SaveSchemaNoteBody) =>
     t.post('/api/schema-notes', body),
+  deleteSchemaNote: (schemaId: string) =>
+    t.del(`/api/schema-notes/${schemaId}`),
   getModeNotes: () => t.get<UserModeNote[]>('/api/mode-notes'),
+  deleteModeNote: (modeId: string) => t.del(`/api/mode-notes/${modeId}`),
   saveModeNote: (body: SaveModeNoteBody) => t.post('/api/mode-notes', body),
   // Разборы фразы (упражнение «Критик или забота?») — сайту
   // нужны для «Тёплых слов»: в коллекцию идут помеченные inWarmWords.

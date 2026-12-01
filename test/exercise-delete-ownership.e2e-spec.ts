@@ -119,6 +119,40 @@ describe('e2e smoke: удаление записей упражнений (owner
     });
   }
 
+  // Безопасное место — одно на человека, без id: DELETE снимает только своё.
+  it('«Безопасное место»: B и аноним не стирают место A, A стирает своё — нигде нет', async () => {
+    const put = (t: string, text: string) =>
+      request(server())
+        .post('/api/safe-place')
+        .set('Authorization', `Bearer ${t}`)
+        .send({ description: text });
+    const get = (t: string) =>
+      request(server())
+        .get('/api/safe-place')
+        .set('Authorization', `Bearer ${t}`);
+    const journeyHas = async (t: string) =>
+      (
+        await request(server())
+          .get('/api/journey')
+          .set('Authorization', `Bearer ${t}`)
+      ).body?.counts?.safePlace;
+    expect((await put(tokenA(), 'дача у бабушки')).status).toBeLessThan(300);
+    expect((await put(tokenB(), 'место B')).status).toBeLessThan(300);
+
+    expect((await request(server()).delete('/api/safe-place')).status).toBe(
+      401,
+    );
+
+    const own = await request(server())
+      .delete('/api/safe-place')
+      .set('Authorization', `Bearer ${tokenA()}`);
+    expect(own.status).toBeLessThan(300);
+
+    expect((await get(tokenA())).body?.description).toBeUndefined();
+    expect((await journeyHas(tokenA())) ?? false).toBeFalsy();
+    expect((await get(tokenB())).body?.description).toBe('место B');
+  });
+
   it('аноним не удаляет ничего — DELETE без токена отбивается guard-ом', async () => {
     const created = await request(server())
       .post('/api/letters')

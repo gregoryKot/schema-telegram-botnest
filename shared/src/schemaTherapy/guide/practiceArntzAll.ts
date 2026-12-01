@@ -1,5 +1,5 @@
 import type { PracticeNote, PracticeNotesBuilder } from './types';
-import { buildPracticeNotes as buildBase } from './practice';
+import { buildPracticeNotes as buildBase } from './practiceKloskoFrame';
 import { therapyAimsArntzIntro } from './practiceMoreArntzIntro';
 import {
   complaintToModeArntzConcept,

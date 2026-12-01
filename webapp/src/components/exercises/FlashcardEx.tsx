@@ -1,3 +1,4 @@
+import type { ModeNoteField } from '../../../../shared/src/notes/types';
 import { useState } from 'react';
 import { api } from '../../api';
 import { ExScreen } from './ExScreen';
@@ -59,7 +60,8 @@ export function SchemaEx({ onBack, initialSchemaId, onComplete, initialData }: E
     >
       <SavedNoteGate kind="schema" id={picked.id} preset={card.values}>{initial => (
         <CardQuestions initial={initial} questions={SCHEMA_QUESTIONS} hue={picked.look.hue} sign="layers" step={card.step} onStep={card.setStep} onSaved={card.saved}
-          onSave={async data => { await api.saveSchemaNote({ schemaId: picked.id, ...data }); onComplete?.(); }} />
+          onSave={async (data, clearFields) => { await api.saveSchemaNote({ schemaId: picked.id, ...data, clearFields }); onComplete?.(); }}
+          onDelete={() => api.deleteSchemaNote(picked.id)} onDeleted={() => { card.reset(); onComplete?.(); goBack(); }} />
       )}</SavedNoteGate>
     </ExScreen>
   );
@@ -106,8 +108,9 @@ export function ModeEx({ onBack, initialModeId, onComplete, initialData }: ExPro
             onStart={() => { localStorage.setItem(portraitSeenKey(picked.id), '1'); setShowPortrait(false); }} />
         : <SavedNoteGate kind="mode" id={picked.id} preset={card.values}>{initial => (
             <CardQuestions initial={initial} questions={questions} hue={picked.look.hue} sign="cluster" step={card.step} onStep={card.setStep} onSaved={card.saved}
-              onSave={async data => {
-                await api.saveModeNote({ modeId: picked.id, ...data });
+              onDelete={() => api.deleteModeNote(picked.id)} onDeleted={() => { card.reset(); onComplete?.(); goBack(); }}
+              onSave={async (data, clearFields) => {
+                await api.saveModeNote({ modeId: picked.id, ...data, clearFields: clearFields as ModeNoteField[] });
                 api.trackEvent(MODE_CARD_SAVED_EVENT, { modeId: picked.id, filledFields: Object.values(data).filter(v => v.trim()).length });
                 onComplete?.();
               }} />
