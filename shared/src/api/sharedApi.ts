@@ -130,6 +130,7 @@ export const buildSharedApi = (t: ApiTransport) => ({
     t.get<Record<string, number>>('/api/childhood-ratings'),
   saveChildhoodRatings: (ratings: Record<string, number>) =>
     t.post('/api/childhood-ratings', ratings),
+  deleteChildhoodRatings: () => t.del('/api/childhood-ratings'),
   getYsqResult: () =>
     t.get<{ answers: number[]; completedAt: string } | null>('/api/ysq-result'),
   saveYsqResult: (answers: number[]) => t.post('/api/ysq-result', { answers }),
