@@ -25,6 +25,7 @@ import { DiaryJumpMetricsService } from '../../src/bot/diary-jump-metrics.servic
 import { ProfilePatternMetricsService } from '../../src/bot/profile-pattern-metrics.service';
 import { ConceptGraphMetricsService } from '../../src/bot/concept-graph-metrics.service';
 import { ScreenShareMetricsService } from '../../src/bot/screen-share-metrics.service';
+import { FormerClientsMetricsService } from '../../src/bot/former-clients-metrics.service';
 import { GuideReferenceMetricsService } from '../../src/bot/guide-reference-metrics.service';
 import { PlanMetricsService } from '../../src/bot/plan-metrics.service';
 import { PathMetricsService } from '../../src/bot/path-metrics.service';
@@ -72,6 +73,7 @@ export function buildStatsReport(prisma: PrismaService): StatsReportService {
     new ProfilePatternMetricsService(prisma),
     new ConceptGraphMetricsService(prisma),
     new ScreenShareMetricsService(prisma),
+    new FormerClientsMetricsService(prisma),
     new GuideReferenceMetricsService(prisma),
     new PlanMetricsService(prisma),
     new PathMetricsService(prisma),
