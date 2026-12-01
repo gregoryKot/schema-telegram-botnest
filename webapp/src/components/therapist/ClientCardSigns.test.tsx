@@ -27,11 +27,12 @@ const ysq = (client: TherapyClientSummary) => render(
 );
 
 describe('пустые вкладки карточки клиента: знак сущности и текст', () => {
-  it('«Схемы» без YSQ у офлайн-клиента: слои, заголовок и причина рядом со знаком, кнопки запроса нет', () => {
+  it('«Схемы» без YSQ у офлайн-клиента: слои и одна строка причины без заголовка, кнопки запроса нет', () => {
     const { container } = ysq(offline);
     expect(emptySign(container)).toBe('Layers');
-    const text = container.querySelector('.pp-empty-text')!;
-    expect(text.textContent).toBe('Тест на схемы ещё не пройденУ офлайн-клиента нет аккаунта – тест пройти негде');
+    expect(container.querySelector('.pp-empty-text')).toBeNull();
+    expect(container.querySelector('.pp-empty .ds-empty')!.textContent).toBe('У офлайн-клиента нет аккаунта — тест на схемы пройти негде');
+    expect(container.querySelector('.pp-block')).toBeNull(); // без линий бумаги вокруг одной строки
     expect(screen.queryByRole('button', { name: 'Запросить тест на схемы' })).toBeNull();
   });
 
