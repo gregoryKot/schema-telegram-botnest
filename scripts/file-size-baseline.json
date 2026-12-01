@@ -2785,7 +2785,7 @@
   "src/test-support/subscription-update-many.ts": 17,
   "src/test-support/workflow-steps.ts": 48,
   "src/therapy/assigned-task.ts": 69,
-  "src/therapy/casework.ts": 14,
+  "src/therapy/casework.ts": 16,
   "src/therapy/client-childhood.ts": 33,
   "src/therapy/client-concept-view.ts": 120,
   "src/therapy/client-concept.controller.ts": 61,

@@ -27,6 +27,7 @@ const SOURCES = [
   'shared/src/api/publicEvent.ts',
   'shared/src/api/ratingApi.ts',
   'shared/src/api/practiceSessionsApi.ts',
+  'shared/src/api/formerTaskApi.ts',
   'webapp/src/api.ts',
   'webapp/src/push/pushApi.ts',
 ];
