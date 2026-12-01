@@ -36,9 +36,10 @@ const Lines = ({ items }: { items: string[] }) => <ul>{items.map((f) => <li key=
 function buildPlaqueRows(price: OptionPrice): PlaqueRowDef[] {
   return [
     {
-      id: 'work', label: 'С чем приходят', answer: 'отношения, самооценка, тревога, эмиграция, СДВГ и ещё три темы',
+      id: 'work', label: 'С чем приходят', answer: 'отношения, самооценка, тревога, эмиграция, СДВГ и другое',
       panel: (<>
         <PqP>Эти темы чаще всего приносят на сессии. Не обязательно формулировать запрос идеально – достаточно ощущения «это про меня».</PqP>
+        <PqP>Часть из них знаю по себе: я сам нейроотличный и с 2018 года живу в эмиграции. Переезд, маскинг и выгорание знакомы мне изнутри.</PqP>
         {WORK_THEMES.map((t) => <PqPair key={t.title} id={t.id} term={t.title}>{t.text}</PqPair>)}
       </>),
     },

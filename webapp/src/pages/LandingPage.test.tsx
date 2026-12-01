@@ -288,11 +288,12 @@ describe('LandingPage — короткие ответы и данные', () => 
     expect(document.querySelectorAll('#faq .pq-pair').length).toBe(FAQ_ITEMS.length);
   });
 
-  it('«С чем приходят»: «ещё три темы» при восьми темах и пяти названных', async () => {
+  it('«С чем приходят»: названные в ответе темы есть в данных', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    expect(WORK_THEMES.length).toBe(8);
-    expect(answerOf('work')).toBe('отношения, самооценка, тревога, эмиграция, СДВГ и ещё три темы');
+    expect(answerOf('work')).toBe('отношения, самооценка, тревога, эмиграция, СДВГ и другое');
+    expect(WORK_THEMES.map((t) => t.id)).toEqual(expect.arrayContaining(['relationships', 'self-esteem', 'anxiety', 'emigration', 'neurodivergence']));
+    expect(document.getElementById('work')!.textContent).toContain('я сам нейроотличный и с 2018 года живу в эмиграции');
   });
 });
 
