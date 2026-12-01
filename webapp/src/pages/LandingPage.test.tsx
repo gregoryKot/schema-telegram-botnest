@@ -232,7 +232,7 @@ describe('LandingPage — таблица из восьми строк', () => {
     expect(screen.getByText('Что такое схема-терапия?')).toBeTruthy();
     expect(document.getElementById('faq')!.textContent).toContain('Сильнее всего доказательства при расстройствах личности');
     expect(document.getElementById('education')!.textContent).toContain('Московский институт психоанализа');
-    expect(document.getElementById('trust')!.textContent).toContain('Шестой год прохожу личную терапию');
+    expect(document.getElementById('trust')!.textContent).toContain('Шестой год в личной терапии');
     expect(document.getElementById('trust')!.textContent).toContain('выбрал то, что доказано работает.');
     expect(document.querySelector('#trust .pq-answer')!.textContent).toBe('работаю под супервизией (разбираю свою работу с опытным коллегой) и сам шестой год прохожу личную терапию');
     expect(document.getElementById('trust')!.textContent).toContain('супервизионные и интервизионные группы');
