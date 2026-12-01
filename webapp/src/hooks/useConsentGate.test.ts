@@ -76,6 +76,18 @@ describe('useConsentGate', () => {
     expect(m.acceptDisclaimer).not.toHaveBeenCalled();
   });
 
+  it('принята старая редакция → renew → accept → новая версия записана, экран не возвращается', async () => {
+    m.getDisclaimer.mockResolvedValue({ accepted: true, version: '2020-01-01' });
+    const { result } = renderHook(() => useConsentGate());
+    await waitFor(() => expect(result.current.state).toBe('renew'));
+    await act(async () => { await result.current.accept(); });
+    expect(m.acceptDisclaimer).toHaveBeenCalledWith(CONSENT_VERSION);
+    expect(result.current.state).toBe('done');
+    m.getDisclaimer.mockResolvedValue({ accepted: true, version: CONSENT_VERSION });
+    const again = renderHook(() => useConsentGate());
+    await waitFor(() => expect(again.result.current.state).toBe('done'));
+  });
+
   it('сбой проверки: не запирает кабинет и шлёт отчёт', async () => {
     m.getDisclaimer.mockRejectedValue(new Error('500'));
     const { result } = renderHook(() => useConsentGate());

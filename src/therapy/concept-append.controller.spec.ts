@@ -134,3 +134,23 @@ describe('ConceptAppendController.saveNeeds — колесо потребнос�
     );
   });
 });
+
+describe('ConceptAppendController.remove', () => {
+  it('не терапевт — 403, связь не читается', async () => {
+    const { ctrl, relations } = makeController({ role: 'CLIENT' });
+    await expect(
+      ctrl.remove(req, '7', { concernIds: ['depression'] }),
+    ).rejects.toThrow(ForbiddenException);
+    expect(relations.assertHasClient).not.toHaveBeenCalled();
+  });
+
+  it("чужой клиент ('No active relation') — 403, база не трогается", async () => {
+    const { ctrl, prisma } = makeController({ relation: false });
+    await expect(
+      ctrl.remove(req, '7', { concernIds: ['depression'] }),
+    ).rejects.toThrow(
+      new ForbiddenException('No active relation with this client'),
+    );
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+});

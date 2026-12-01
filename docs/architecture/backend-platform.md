@@ -83,6 +83,7 @@
   - `src/therapy/assigned-task.ts` — удаление и отметка «выполнено» задания терапевтом (офлайн-клиенту выполнить его некому); доступ — задание назначено этим терапевтом и связь активна, иначе 403
   - `src/therapy/dto/not-future-day.ts` — валидатор `NotFutureDay`: «начало терапии» не позже самого позднего «сегодня» на Земле (UTC+14)
   - `src/therapy/therapist-request.service.ts` — заявка на роль терапевта
+  - `src/therapy/former-clients.controller.ts` + `former-clients.ts` — «бывшие клиенты» терапевта: `GET /api/therapy/former-clients` и под-ресурсы только чтения (заметки, концептуализация, карты, план, путь); бывший = последняя связь пары `ended`/`client_left`; данных клиента нет; уведомление `client_left`, событие `cabinet_former_clients_open`
   - `src/therapy/therapist-exit.service.ts` — отказ от роли (`DELETE therapist-role`, событие `therapist_resigned`) и бывший терапевт клиента (`GET former-therapist`, `former-therapist-info.ts`)
   - `src/therapy/therapy-plan.service.ts` — план работы с клиентом (`/api/therapy/plan`, `TherapyPlanItem`): только терапевт, создание сразу нескольким клиентам
   - `src/therapy/therapy-path.service.ts` — «Путь клиента» (`/api/therapy/path`, `TherapyPath`, `TherapyPathPhase`): только терапевт, фазы и сроки плана работы
