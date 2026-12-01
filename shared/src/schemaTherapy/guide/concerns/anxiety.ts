@@ -1,5 +1,5 @@
 import { ANXIETY_SECTIONS } from './anxietySections';
-import { anxietyComorbidity, anxietyDifferential } from './anxietyMore';
+import { anxietyComorbidityAll, anxietyDifferential } from './anxietyChronic';
 import type { ConcernGuideBuilder } from './types';
 
 /** Тревожные расстройства: Кембридж гл. 13 (тревога, ГТР, социальная тревога, паника) плюс случаи Янга, Хис, Фаррелл, Бехари; работа — anxietySections.ts. */
@@ -11,7 +11,7 @@ export const buildAnxietyGuide: ConcernGuideBuilder = (tr) => ({
     'Схема-терапия складывает тревогу из переоценки опасности и недооценки своей способности её выдержать. Ощущаемый страх и телесные признаки — Уязвимый Ребёнок, явное избегание — Избегающий Защитник, высматривание угрозы — «Предупреждающий» подтип Гиперконтролёра [Кембридж, гл. 13].',
   origins:
     'Единой причины в книгах нет, есть случаи. Тревога «без причины» после мелкого повода (дочь опоздала) через образ вывела на Покинутость из детства [Янг, гл. 2]. За социальной тревогой стояли Дефективность и Недоверие к женщинам [Янг, гл. 3].',
-  comorbidity: anxietyComorbidity,
+  comorbidity: anxietyComorbidityAll,
   differential: anxietyDifferential,
   modeIds: [
     'vulnerable_child',
@@ -38,5 +38,5 @@ export const buildAnxietyGuide: ConcernGuideBuilder = (tr) => ({
     ),
   ],
   sources:
-    '[Кембридж, гл. 2, 4, 13], [Янг, гл. 1–4, 6, 7], [Хис, гл. 5, 6, 11, 17, 19], [Арнтц ПРЛ, гл. 3], [Арнтц, 2.3], [Фаррелл, гл. 4.5], [Бехари, гл. 2], [Рафаэли, гл. 6]',
+    '[Кембридж, гл. 2, 4, 13], [Янг, гл. 1–4, 6, 7], [Хис, гл. 5, 6, 11, 17, 19], [Арнтц ПРЛ, гл. 3], [Арнтц, 2.3], [Фаррелл, гл. 4.5], [Бехари, гл. 2], [Рафаэли, гл. 6], [Хендбук, гл. II.1]',
 });
