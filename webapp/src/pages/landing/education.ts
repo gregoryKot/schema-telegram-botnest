@@ -1,11 +1,10 @@
 export type EducationItem = { year: string; title: string; place: string; placeUrl?: string; note: string };
-export type EducationGroup = { title: string; open: boolean; items: EducationItem[] };
+export type EducationGroup = { title: string; items: EducationItem[] };
 
 // Группы по типу; основа (высшее и подходы) раскрыта сразу, остальное — по тапу.
 export const EDUCATION_GROUPS: EducationGroup[] = [
   {
     title: 'Высшее образование',
-    open: true,
     items: [
       {
         year: 'с 2024',
@@ -18,7 +17,6 @@ export const EDUCATION_GROUPS: EducationGroup[] = [
   },
   {
     title: 'Подходы',
-    open: true,
     items: [
       {
         year: '2025',
@@ -45,7 +43,6 @@ export const EDUCATION_GROUPS: EducationGroup[] = [
   },
   {
     title: 'Нейроотличия',
-    open: false,
     items: [
       {
         year: '2026',
@@ -65,7 +62,6 @@ export const EDUCATION_GROUPS: EducationGroup[] = [
   },
   {
     title: 'Конференции',
-    open: false,
     items: [
       {
         year: '2025',

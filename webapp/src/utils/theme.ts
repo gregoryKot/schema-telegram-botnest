@@ -38,6 +38,8 @@ export function applyTheme(theme: Theme) {
  *  в localStorage — выбор для лендинга остаётся за пользователем, тёмные фон/скроллбары не просачиваются. */
 export const applyCabinetLightTheme = () => paintTheme('light');
 
+export const paintSystemTheme = (): Theme => { const t = detectTheme(); paintTheme(t); return t; }; // без записи в localStorage
+
 export function toggleTheme(): Theme {
   const next = getTheme() === 'dark' ? 'light' : 'dark';
   applyTheme(next);
@@ -47,7 +49,5 @@ export function toggleTheme(): Theme {
 /** Clear manual selection and apply system theme */
 export function resetToSystemTheme(): Theme {
   removeLocal(KEY);
-  const theme = detectTheme();
-  document.documentElement.setAttribute('data-theme', theme);
-  return theme;
+  return paintSystemTheme();
 }
