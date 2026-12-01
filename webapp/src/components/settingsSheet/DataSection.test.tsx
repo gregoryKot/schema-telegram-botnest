@@ -27,7 +27,7 @@ vi.mock('../../api', () => ({
 import { api } from '../../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
-vi.mock('../../apiClient', () => ({ authedFetch: vi.fn() }));
+vi.mock('../../apiClient', () => ({ authedFetch: vi.fn(), get: vi.fn().mockResolvedValue({ subscription: null }), postJson: vi.fn() }));
 // Запись истории диалога удаления проверяет DeleteAccountDialog.test.tsx; здесь
 // URL подменён ради экспорта, и роутер на нём не живёт — goBack = onClose.
 vi.mock('../../hooks/useHistorySheet', () => ({

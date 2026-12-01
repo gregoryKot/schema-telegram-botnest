@@ -59,8 +59,7 @@ export const PUBLIC_FIXTURES: Record<string, unknown> = {
       ['Почему нет отзывов', '/reviews'],
     ]),
   },
-  // subscription.controller.ts: автосписание выключено, пока не готово
-  // (SUBSCRIPTION_ENABLED, docs/ENV.md); цены по умолчанию (booking.config.ts).
+  // subscription.controller.ts: автосписание выключено (SUBSCRIPTION_ENABLED), цены по умолчанию (booking.config.ts).
   'GET /api/subscription/options': {
     enabled: false,
     options: [

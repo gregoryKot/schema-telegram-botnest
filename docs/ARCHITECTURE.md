@@ -127,7 +127,7 @@
 | `src/site-content/` | Редактируемые блоки лендинга | backend-core |
 | `src/account/` | Выгрузка всех данных пользователя | backend-core |
 | `src/donation/` | Донаты через Robokassa | backend-core |
-| `src/subscription/` | Подписки с рекуррентными списаниями | backend-core |
+| `src/subscription/` | Подписки с рекуррентными списаниями; «моя подписка» и отмена без токена — `subscription-mine*.ts`, строка настроек — `webapp/src/components/settingsSheet/MySubscriptionRow.tsx` | backend-core |
 | `src/logger/` | `AlertLogger`: `logger.error` → DM админу с троттлингом | backend-core |
 | `src/types/` | Расширение `express.Request` полями гардов | backend-core |
 | `src/auth/` | Вход (на сайте — VK ID и Яндекс ID; внутри Telegram и MAX — по подписи мессенджера), привязка почты, JWT + refresh, 2FA, билеты входа, слияние | backend-platform |
