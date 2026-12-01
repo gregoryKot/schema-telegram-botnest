@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ClientDetail } from './clientSheetTypes';
 import { ClientConceptFields } from './ClientConceptFields';
 import { ClientConceptGraph } from './ClientConceptGraph';
@@ -14,6 +15,7 @@ import { ConceptLoadFailed } from './concept/ConceptLoadFailed';
 import type { AssignPreset } from './assignTemplates';
 import { DetailGuideScope } from './guide/GuideClientScope';
 import { ConceptFieldsGuide } from './concept/ConceptFieldsGuide';
+import type { PickKind, PickRequest } from './concept/conceptPicks';
 
 interface Props {
   detail: ClientDetail; onOpenCanvas?: (mapId: number) => void; onAssign?: (preset: AssignPreset) => void;
@@ -31,6 +33,9 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
   const [view, setView] = useConceptView(detail.activeModeIds.length); // раз при открытии (см. хук)
   const head = { detail, view, onView: setView };
   const digestRows = useConceptDigest(detail.concept, detail.localConcept);
+  // «+ Схемы / + Режимы / + Запрос» в «Коротко» раскрывают пикер в полях ниже.
+  const [pick, setPick] = useState<PickRequest | null>(null);
+  const onAdd = (kind: PickKind) => setPick((p) => ({ kind, n: (p?.n ?? 0) + 1 }));
   return (
     <ConceptPaperProvider emptyScene={<SceneConceptStart />}>
     <DetailGuideScope detail={detail}>
@@ -41,10 +46,10 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
       ) : (
         <>
           <ConceptTabHead {...head} />
-          <ConceptFieldsGuide detail={detail} digestRows={digestRows} onAssign={onAssign} onOpenJournal={onOpenJournal} />
+          <ConceptFieldsGuide detail={detail} digestRows={digestRows} onAssign={onAssign} onOpenJournal={onOpenJournal} onAdd={onAdd} />
           {/* Цепочка «Переключение режимов» — из режимов клиента (modeChain.ts). */}
           <ConceptModeIdsContext.Provider value={detail.activeModeIds}>
-            <ClientConceptFields detail={detail} onGoToGraph={() => setView('graph')} />
+            <ClientConceptFields detail={detail} pick={pick} onGoToGraph={() => setView('graph')} />
           </ConceptModeIdsContext.Provider>
         </>
       )}
