@@ -374,7 +374,7 @@ describe('TherapistClientSheet — вкладка «Схемы» (YSQ)', () => {
     await screen.findByText('Обзор');
 
     fireEvent.click(screen.getByText('Схемы'));
-    await screen.findByText('У офлайн-клиента нет аккаунта – тест пройти негде');
+    await screen.findByText('У офлайн-клиента нет аккаунта — тест на схемы пройти негде');
     expect(screen.queryByText('Запросить тест на схемы')).toBeNull();
   });
 });

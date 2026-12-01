@@ -1,14 +1,11 @@
-import {
-  buildEatingDisordersWithSimpsonI,
-  cat,
-  withChapters,
-} from './eatingSimpsonIWrap';
+import { cat, withChapters } from './eatingSimpsonIWrap';
+import { buildEatingDisordersWithSimpsonZ } from './eatingSimpsonZWrap';
 import { EATING_SIMPSON_K as K } from './eatingSimpsonK';
 import type { ConcernGuideBuilder } from './types';
 
 /** РПП: досбор гл. 13, 15, 17 Симпсон поверх гл. 1–13; файлы статьи не растут. */
 export const buildEatingDisordersWithSimpsonK: ConcernGuideBuilder = (tr) => {
-  const g = buildEatingDisordersWithSimpsonI(tr);
+  const g = buildEatingDisordersWithSimpsonZ(tr);
   const have = g.techniques ?? [];
   return {
     ...g,

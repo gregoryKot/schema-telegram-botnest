@@ -146,10 +146,12 @@ describe('DiarySection — шапка и вход «Записать»', () => {
 });
 
 describe('DiarySection — пустой аккаунт (без хардкод-заглушек)', () => {
-  it('без записей показывает объясняющее пустое состояние с кнопкой «Записать» выше', async () => {
+  it('без записей — одно пустое состояние под «Записать», без вкладок-фильтров с «0»', async () => {
     renderSection();
     await waitFor(() => expect(screen.getByText('Пока ни одной записи')).toBeTruthy());
-    expect(screen.getByText(/кнопка «Записать» выше/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Записать' })).toBeTruthy();
+    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(screen.queryByText(/кнопка «Записать» выше/)).toBeNull();
     expect(screen.queryByText(/дней подряд|день подряд/)).toBeNull();
   });
 
