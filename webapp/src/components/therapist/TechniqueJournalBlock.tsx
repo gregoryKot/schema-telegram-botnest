@@ -17,8 +17,6 @@ import { hasCustomMode, useCustomModeNames, type NamedMode } from './useCustomMo
 
 interface Props {
   detail: ClientDetail;
-  /** Пустой журнал: переход на вкладку «Концептуализация», где ставят отметку. */
-  onOpenConcept?: () => void;
   /** Вкладку открыли «журнал →» из подсказок (true — один раз): блок прокручивается в вид. */
   takeFocus?: () => boolean;
   /** Тап по строке из итогов сессии: открыть её запись на вкладке «Сессии». */
@@ -33,7 +31,7 @@ interface Props {
  * отметке — лист техники (useConceptGuide.openMark) с разделом и днём строки:
  * там отметку снимают, правка уходит автосохранением концептуализации.
  */
-export function TechniqueJournalBlock({ detail, onOpenConcept, takeFocus, onOpenSession }: Props) {
+export function TechniqueJournalBlock({ detail, takeFocus, onOpenSession }: Props) {
   const ref = useRef<HTMLElement>(null);
   const titleId = useId();
   const { source, handlers } = clientConceptLinks(detail);
@@ -57,6 +55,9 @@ export function TechniqueJournalBlock({ detail, onOpenConcept, takeFocus, onOpen
     onOpenSession(noteId);
   });
 
+  // Пустой журнал не показывается: как он наполняется, видно в «Плане работы». Лист снятой последней отметки остаётся открытым.
+  if (days.length === 0 && !load?.failed && !work.failed) return guide.anyOpen ? guide.sheets : null;
+
   return (
     <section ref={ref} className="tb-journal" aria-labelledby={titleId}>
       <div className="ds-h3" id={titleId}>На сессиях</div>
@@ -70,15 +71,10 @@ export function TechniqueJournalBlock({ detail, onOpenConcept, takeFocus, onOpen
         </div>
       )}
       {work.failed && <div className="tb-meta" role="status">Пункты из ранних записей сессий не загрузились — журнал неполный.</div>}
-      {days.length > 0 ? (
+      {days.length > 0 && (
         <JournalDays days={days} modeLinks={source.modeLinks} customModes={customModes} onOpenMark={guide.openMark} onOpenSession={openSession} />
-      ) : !load?.failed && (
-        <div className="tb-journal-empty">
-          <div className="tb-meta">Пока пусто. Пункты появляются из «Что делали» в итогах сессии и из отметки «Делали сегодня» в листе техники в концептуализации.</div>
-          {onOpenConcept && <button type="button" className="tb-journal-link" onClick={onOpenConcept}>Открыть концептуализацию →</button>}
-        </div>
       )}
-      {/* Тексты листов — чанк подсказок: пустой журнал его не грузит. Лист снятой последней отметки остаётся открытым. */}
+      {/* Тексты листов — чанк подсказок: пустой журнал его не грузит. */}
       {(days.length > 0 || guide.anyOpen) && guide.sheets}
     </section>
   );
