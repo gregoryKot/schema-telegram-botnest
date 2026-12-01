@@ -93,10 +93,8 @@ export function DiarySection({ onOpenTrackerHistory, onStart }: {
   const counts = useMemo(() => filterCounts(allEntries), [allEntries]);
   const week = diaryWeek(allEntries, lists, today); // «Эта неделя» справа от ленты на широком экране
   const streakText = loading ? null : streakLine(streak);
-  // Пустой аккаунт — без вкладок-фильтров с «0»: одно пустое состояние под шапкой (#2047).
-  const blank = !loading && !loadFailed && !trackerFailed && counts.all === 0;
+  const blank = /* пустой аккаунт: без вкладок с «0» */ !loading && !loadFailed && !trackerFailed && counts.all === 0;
 
-  // Show entry sheet instead of hub
   if (newEntry === 'schema') return (
     <SchemaEntrySheet
       activeSchemaIds={activeSchemaIds}
