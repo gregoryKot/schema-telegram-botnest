@@ -11,8 +11,18 @@ import { CRON_LEASE_REGISTRY } from './cron-lease-registry';
 
 const at = (s: string) => new Date(s).getTime();
 const MIN = 60_000;
-const EVENING = CRON_LEASE_REGISTRY.healthyAdultEvening;
-const MORNING = CRON_LEASE_REGISTRY.healthyAdultMorning;
+// Оконные кроны (раньше — утро и вечер канала): правило умеет окна, даже когда
+// в реестре их сейчас нет.
+const EVENING = {
+  window: 'fiveMinutes',
+  cron: '*/5 18,19 * * *',
+  tz: 'Europe/Moscow',
+} as const;
+const MORNING = {
+  window: 'fiveMinutes',
+  cron: '*/5 9,10 * * *',
+  tz: 'Europe/Moscow',
+} as const;
 const FIVE = CRON_LEASE_REGISTRY.bookingReminders;
 const DAILY = CRON_LEASE_REGISTRY.midnightPlanner;
 

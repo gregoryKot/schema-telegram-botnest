@@ -152,36 +152,20 @@ describe('cronLeasesProbe', () => {
     );
   });
 
-  // Регрессия 2026-09-16 (#503): оконный крон законно молчит между окнами.
-  it('аренда с последнего тика утреннего окна (10:55 МСК) в порядке вечером', async () => {
-    const now = at('2026-09-16T17:43:00Z'); // 20:43 МСК
-    Date.now = () => now;
-    const rows = rowsAt(now, {
-      healthyAdultMorning: at('2026-09-16T07:55:00Z'),
-    });
-    const res = await cronLeasesProbe(
-      fakePrisma(rows),
-      now - 24 * 3_600_000,
-      noFailures,
-    ).run();
-    expect(res.ok).toBe(true);
-  });
-
   // Регрессия 2026-10-17 (docs/INCIDENTS.md): оба окна канала 17-го пришлись
   // на аварию базы. По возрасту аренды проба краснела до следующих окон.
   describe('после аварии базы 2026-10-17', () => {
     const now = at('2026-10-18T04:43:00Z');
     const rows = () =>
       rowsAt(now, {
-        healthyAdultMorning: at('2026-10-16T07:55:00Z'),
-        healthyAdultEvening: at('2026-10-16T16:55:00Z'),
+        healthyAdultTick: at('2026-10-16T16:55:00Z'),
       });
 
-    it('процесс перезапущен после аварии (прод, 04:37Z) — ok', async () => {
+    it('процесс только перезапущен (прод, 04:42:30Z) — ok', async () => {
       Date.now = () => now;
       const res = await cronLeasesProbe(
         fakePrisma(rows()),
-        at('2026-10-18T04:37:00Z'),
+        at('2026-10-18T04:42:30Z'),
         noFailures,
       ).run();
       expect(res).toEqual({
@@ -190,7 +174,7 @@ describe('cronLeasesProbe', () => {
       });
     });
 
-    it('контроль: тот же процесс без памяти об аварии — красный по обоим окнам', async () => {
+    it('контроль: тот же процесс без памяти об аварии — красный', async () => {
       Date.now = () => now;
       const res = await cronLeasesProbe(
         fakePrisma(rows()),
@@ -198,22 +182,16 @@ describe('cronLeasesProbe', () => {
         noFailures,
       ).run();
       expect(res.ok).toBe(false);
-      expect(res.detail).toContain('healthyAdultMorning: два тика подряд');
-      expect(res.detail).toContain('healthyAdultEvening: два тика подряд');
+      expect(res.detail).toContain('healthyAdultTick: два тика подряд');
     });
 
     it('процесс пережил аварию: отказы claimRun по недоступной базе оправдывают окна — ok', async () => {
       Date.now = () => now;
       const dbDown = new Error("Can't reach database server at db:5432");
       noteClaimFailure(
-        'healthyAdultMorning',
+        'healthyAdultTick',
         dbDown,
-        new Date('2026-10-17T07:55:00Z'),
-      );
-      noteClaimFailure(
-        'healthyAdultEvening',
-        dbDown,
-        new Date('2026-10-17T16:55:00Z'),
+        new Date('2026-10-18T04:42:00Z'),
       );
       const res = await cronLeasesProbe(
         fakePrisma(rows()),
