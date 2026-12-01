@@ -1,6 +1,5 @@
-// Реестр «В план»: вид записи справочника → поле → рубрика плана, выбор терапевта или «не совет».
-// По нему строятся кнопка и черновик пункта (webapp: guide/guidePlan.ts → seedFor). Поле без строки
-// не соберётся (tsc) и краснит planRegistry.test.ts. Импорт — только типы: тексты справочника сюда не тянем.
+// Реестр «В план»: вид записи → поле → рубрика плана, выбор терапевта или «не совет» (webapp: guide/guidePlan.ts → seedFor).
+// Поле без строки не соберётся (tsc) и краснит planRegistry.test.ts. Импорт — только типы.
 import type { GuideArticleKind } from '../../schemaTherapy/guide/address/addressFormat';
 import type { ConcernGuide } from '../../schemaTherapy/guide/concerns/types';
 import type { NeedGuide } from '../../schemaTherapy/guide/needTypes';
@@ -99,6 +98,7 @@ const concern: Rules<ConcernGuide> = {
   origins: ABOUT,
   comorbidity: skip('сопутствующее — диагностика'),
   differential: skip('от чего отличать — диагностика'),
+  bodyImage: skip('образ тела — диагностика и теория'),
   modeIds: LINKS,
   modeModel: ABOUT,
   schemaIds: LINKS,

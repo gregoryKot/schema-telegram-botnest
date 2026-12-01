@@ -18,7 +18,7 @@ import { plain } from '../../test-support/plainText';
 import { readCss } from '../../styles/cssRules.test-helpers';
 import type { UserTask } from '../../api';
 
-vi.mock('../../api', () => ({ api: { trackEvent: vi.fn() } }));
+vi.mock('../../api', () => ({ api: { trackEvent: vi.fn(), getRemovableTaskIds: vi.fn().mockResolvedValue([]) }, reportClientError: vi.fn() }));
 afterEach(cleanup);
 
 const TITLE = 'Письмо себе в детстве: какой-то разговор за 10 дней и записать, что-нибудь одно';

@@ -155,6 +155,7 @@ jobs:
           test/diary-mode-from-case
           test/journey-entry-ownership
           test/therapy-task-delete
+          test/therapy-former-task
           test/site-static
           test/concept-share test/concept-save-patch
           test/push-ownership
@@ -766,6 +767,7 @@ jobs:
           test/therapy-invite-attach.e2e-spec.ts
           test/therapy-card-claim.e2e-spec.ts
           test/therapy-task-delete.e2e-spec.ts
+          test/therapy-former-task.e2e-spec.ts
           test/concept-share.e2e-spec.ts
           test/concept-save-patch.e2e-spec.ts
           test/text-limits.e2e-spec.ts
