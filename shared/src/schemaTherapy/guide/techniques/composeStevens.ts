@@ -8,6 +8,7 @@ import { chairworkAssertivenessKellogg } from './chairworkKelloggCultural';
 import { angerMore } from './angerExpressionRoedigerHard';
 import * as camb from './angerExpressionCambridge';
 import * as extra from './reparentingPatterns';
+import { playHandbookSteps, playHandbookMore } from './playHandbook';
 import { playAndJoyCouplesMore } from './couplesTechniques';
 import { creativeModeWorkAllMore as creativeBase } from './creativeModeWorkChild';
 
@@ -24,12 +25,14 @@ export const buildChairworkMoreAll = (tr: Tr): string[] => [
 
 export const playAndJoyStepsAll: string[] = [
   ...extra.playAndJoySteps,
+  ...playHandbookSteps,
   ...ang.playStepsStevens,
 ];
 
 export const playAndJoyMoreAll: string[] = [
   ...extra.playAndJoyMore,
   ...playAndJoyCouplesMore,
+  ...playHandbookMore,
   ...ang.playMoreStevens,
 ];
 

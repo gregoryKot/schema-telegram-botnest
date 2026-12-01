@@ -111,6 +111,15 @@ export const SCHEMA_TECHNIQUE_WORK: Record<
       ['plan', 'Что между сессиями'],
     ],
   },
+  play_shared_haven: {
+    name: 'Игра в общем убежище',
+    fields: [
+      ['haven', 'Что за убежище и кто в нём'],
+      ['contact', 'Какой контакт предложили и что выбрал клиент'],
+      ['defence', 'Какая защита поднялась после'],
+      ['plan', 'Что дальше'],
+    ],
+  },
   body_grounding: {
     name: 'Работа с телом',
     fields: [
