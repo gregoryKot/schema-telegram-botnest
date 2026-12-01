@@ -19,8 +19,7 @@ import { RobokassaService } from './robokassa.service';
 import { PricingService } from './pricing.service';
 import { DonationController } from '../donation/donation.controller';
 import { DonationService } from '../donation/donation.service';
-import { SubscriptionController } from '../subscription/subscription.controller';
-import { SubscriptionService } from '../subscription/subscription.service';
+import { SUBSCRIPTION_PARTS } from '../subscription/subscription.parts';
 
 // Реестр controllers/providers BookingModule (вынесен из booking.module.ts, правило №10).
 export const BOOKING_CONTROLLERS = [
@@ -30,7 +29,7 @@ export const BOOKING_CONTROLLERS = [
   PaymentController,
   ClientBookingController,
   DonationController,
-  SubscriptionController,
+  ...SUBSCRIPTION_PARTS.controllers,
 ];
 
 export const BOOKING_PROVIDERS = [
@@ -49,5 +48,5 @@ export const BOOKING_PROVIDERS = [
   RobokassaService,
   PricingService,
   DonationService,
-  SubscriptionService,
+  ...SUBSCRIPTION_PARTS.providers,
 ];

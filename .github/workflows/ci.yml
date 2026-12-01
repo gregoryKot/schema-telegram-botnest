@@ -749,7 +749,7 @@ jobs:
           test/therapy-ownership.e2e-spec.ts test/therapy-ownership-2.e2e-spec.ts test/therapy-web-client.e2e-spec.ts test/therapy-plan.e2e-spec.ts test/therapy-path.e2e-spec.ts test/guide-marks.e2e-spec.ts
           test/client-booking-ownership.e2e-spec.ts
           test/app-auth.e2e-spec.ts test/public-quizzes.e2e-spec.ts
-          test/phrase-check-ownership.e2e-spec.ts
+          test/phrase-check-ownership.e2e-spec.ts test/subscription-mine-ownership.e2e-spec.ts
           test/login-ticket.e2e-spec.ts
           test/refresh-rotation.e2e-spec.ts
           test/notify-address.e2e-spec.ts

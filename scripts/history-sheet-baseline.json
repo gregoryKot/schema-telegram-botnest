@@ -135,5 +135,9 @@
     "overlays": {
       "ConceptFullscreenSheet": 2
     }
+  },
+  "webapp/src/components/settingsSheet/MySubscriptionRow.tsx": {
+    "reason": "Подтверждение поверх листа настроек закрывается своим onCancel; «Назад» закрывает его вместе с листом (допустимо по правилу frontend.md).",
+    "since": "Б5 #1973"
   }
 }

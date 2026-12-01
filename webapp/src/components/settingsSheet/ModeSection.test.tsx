@@ -9,7 +9,7 @@ import { AppearanceSection } from './AppearanceSection';
 import { DataSection } from './DataSection';
 
 vi.mock('../../api', () => ({ api: { getYsqHistory: vi.fn().mockResolvedValue([]), getYsqProgress: vi.fn().mockResolvedValue(null) } }));
-vi.mock('../../apiClient', () => ({ authedFetch: vi.fn() }));
+vi.mock('../../apiClient', () => ({ authedFetch: vi.fn(), get: vi.fn().mockResolvedValue({ subscription: null }), postJson: vi.fn() }));
 
 const sectionOf = (el: HTMLElement) => el.closest('section')?.querySelector('.st-sec-head')?.id;
 

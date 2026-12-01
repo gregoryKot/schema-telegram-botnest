@@ -29,7 +29,7 @@ export async function deleteAllUserData(
 
   await prisma.$transaction([
     // Все таблицы с userId (реестр USER_DATA_TABLES).
-    ...USER_DATA_TABLES.map((table) =>
+    ...USER_DATA_TABLES.filter((t) => t !== 'subscription').map((table) =>
       (
         prisma[table] as unknown as {
           deleteMany(args: {
@@ -65,10 +65,7 @@ export async function deleteAllUserData(
       where: { OR: [{ therapistId: uid }, { clientId: uid }] },
     }),
     prisma.therapistCustomMode.deleteMany({ where: { therapistId: uid } }),
-    // Задания офлайн-клиентов терапевта: у них userId = -TherapyRelation.id и
-    // нет FK на User, поэтому ни реестр USER_DATA_TABLES (по userId = uid), ни
-    // каскад их не достают — без этой строки они оставались сиротами (аудит
-    // 2026-10, T8). Текст заданий — клинический, шифрованный.
+    // Задания офлайн-клиентов (userId = -TherapyRelation.id, FK нет): каскад не достаёт.
     prisma.userTask.deleteMany({
       where: { assignedBy: uid, userId: { lt: 0n } },
     }),
@@ -85,13 +82,8 @@ export async function deleteAllUserData(
       where: { reviewedBy: { in: subscriptionIds } },
       data: { reviewedBy: null },
     }),
-    // Билеты входа, где человек стоит НЕ в колонке userId: `shownToTelegramId`
-    // — сырой telegramId того, кому бот показал карточку сверки,
-    // `approvedUserId` — кто её подтвердил. Реестр чистит LoginTicket только по
-    // userId, поэтому обе оси оставались (L3, 2026-07-20 — тот же класс, что
-    // Subscription.telegramId). Протухшие билеты сносятся при выписке
-    // следующего, но «следующий» может не случиться месяцами, и до тех пор
-    // мёртвая строка хранит адрес человека, который аккаунт удалил.
+    // Билеты входа, где человек стоит не в userId: shownToTelegramId (карточка
+    // сверки) и approvedUserId (подтвердил) — реестр их не достаёт.
     prisma.loginTicket.deleteMany({
       where: {
         OR: [
@@ -100,9 +92,16 @@ export async function deleteAllUserData(
         ],
       },
     }),
-    // Регулярные подписки: снимаем списание. Списания уходят каскадом по FK.
-    prisma.subscription.deleteMany({
-      where: { telegramId: { in: subscriptionIds } },
+    // Подписки: отмена и обезличивание, платежи остаются без контакта (cron списывает сам — cancelled его останавливает).
+    prisma.subscription.updateMany({
+      where: { OR: [{ userId: uid }, { telegramId: { in: subscriptionIds } }] },
+      data: {
+        status: 'cancelled',
+        nextChargeAt: null,
+        email: null,
+        telegramId: null,
+        userId: null,
+      },
     }),
     // Записи на консультацию не удаляем — это финансовые и календарные записи
     // (оплата, встреча в календаре терапевта), но связь с человеком рвём и по

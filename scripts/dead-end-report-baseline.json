@@ -259,5 +259,8 @@
   },
   "webapp/src/pages/subscribe/useSubscriptionCancel.ts::setPhase": {
     "status": "reports"
+  },
+  "webapp/src/components/settingsSheet/MySubscriptionRow.tsx::setFailed": {
+    "status": "reports"
   }
 }
