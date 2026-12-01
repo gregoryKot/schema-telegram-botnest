@@ -24,8 +24,10 @@ vi.mock('../../../../shared/src/auth/loginTicketApi', async (orig) => ({
 }));
 
 import { LoginProviderButtons } from './LoginProviderButtons';
+import { isOwnPendingTicket } from '../../auth/pendingLoginTicket';
 
 beforeEach(() => {
+  localStorage.clear();
   startMock.mockReset().mockResolvedValue({
     deviceCode: 'd'.repeat(64),
     userCode: 'K7M2QX94',
@@ -138,6 +140,8 @@ describe('Яндекс', () => {
     // Второго билета нет: код у обеих кнопок один, подтверждает его вошедший человек.
     expect(screen.getByRole('link', { name: VK }).getAttribute('href')).toBe('/api/auth/vk?ticket=K7M2QX94');
     expect(startMock).toHaveBeenCalledTimes(1);
+    // Браузер с общим хранилищем узнает этот билет на /auth/confirm и не спросит код.
+    expect(isOwnPendingTicket('K7M2QX94')).toBe(true);
   });
 
   // Билет выписан до нажатия, поэтому сервис ожидания — тот, чью кнопку нажали:
@@ -232,6 +236,8 @@ describe('MAX', () => {
     expect(open.getAttribute('target')).toBe('_blank');
     // ВКонтакте во вкладке по-прежнему ведёт напрямую, без билета.
     expect(screen.getByRole('link', { name: VK }).getAttribute('href')).toBe('/api/auth/vk');
+    // Билет MAX подтверждают в мини-приложении, не на /auth/confirm.
+    expect(isOwnPendingTicket('K7M2QX94')).toBe(false);
   });
 
   it('повторное нажатие второй билет не выписывает', async () => {

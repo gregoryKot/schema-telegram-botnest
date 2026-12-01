@@ -19,6 +19,7 @@ import { AuthProvider } from '../auth/AuthProvider';
 import { resetRefreshLockForTests } from '../auth/refreshSession';
 import { AddressFormContext, type AddressForm } from '../utils/addressForm';
 import { AuthConfirmPage } from './AuthConfirmPage';
+import { isOwnPendingTicket, rememberPendingTicket } from '../auth/pendingLoginTicket';
 
 function jsonResponse(status: number, body: unknown): Response {
   return {
@@ -35,6 +36,7 @@ const PREVIEW = { deviceLabel: 'iPhone · Safari', createdAt: '2026-11-08T11:02:
 let previewReply: () => Response;
 
 beforeEach(() => {
+  localStorage.clear();
   previewReply = () => jsonResponse(200, PREVIEW);
   fetchMock = vi.fn((url: string) =>
     Promise.resolve(String(url).endsWith('/login-preview') ? previewReply() : jsonResponse(200, { ok: true })),
@@ -296,6 +298,34 @@ describe('AuthConfirmPage — устройство и время запроса'
     renderAt('/auth/confirm?code=K7M2QX94');
     await typeMatching('K7M2QX94');
     expect(screen.queryByText(/Устройство:/)).toBeNull();
+  });
+});
+
+// Вход начат установленным приложением этого же браузера (Android, ПК: общее
+// хранилище) — кода у человека нет, спрашивать его тупик.
+describe('AuthConfirmPage — билет выписан приложением этого браузера', () => {
+  it('свой билет подтверждается без ввода кода и ведёт в приложение', async () => {
+    rememberPendingTicket('K7M2QX94');
+    renderAt('/auth/confirm?code=K7M2QX94');
+    await waitFor(() => expect(screen.getByText('today-page')).toBeTruthy());
+    expect(lastUrl()).toContain('/api/auth/ticket/confirm-login');
+    expect(lastBody()).toEqual({ code: 'K7M2QX94' });
+    expect(lastAuthHeader()).toBe('Bearer own-token');
+    expect(isOwnPendingTicket('K7M2QX94')).toBe(false);
+  });
+
+  it('в хранилище другой код — обычная сверка, без запроса', () => {
+    rememberPendingTicket('AAAA1111');
+    renderAt('/auth/confirm?code=K7M2QX94');
+    expect(screen.getByLabelText('Код из приложения')).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('свой билет не найден сервером — «код не найден»', async () => {
+    rememberPendingTicket('K7M2QX94');
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(200, { ok: false })));
+    renderAt('/auth/confirm?code=K7M2QX94');
+    expect(await screen.findByText('Код не найден')).toBeTruthy();
   });
 });
 

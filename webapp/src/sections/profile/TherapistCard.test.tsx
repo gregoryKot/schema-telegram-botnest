@@ -44,6 +44,17 @@ const when = (text: string | RegExp) => screen.getByText((_c, el) =>
   !!el?.classList.contains('cbk-ticket-when') && (typeof text === 'string' ? el.textContent === text : text.test(el.textContent ?? '')));
 
 describe('TherapistCard', () => {
+  it('терапевт, сам чей-то клиент (Т2): показан его собственный терапевт, а не клиент', () => {
+    const rel: TherapyRelationInfo = { ...active, role: 'therapist', partnerName: 'Клиент', asClient: { ...active, partnerName: 'Мария' } };
+    render(<MemoryRouter><TherapistCard relation={rel} /></MemoryRouter>);
+    expect(screen.getByText('Мария')).toBeTruthy();
+    expect(screen.queryByText('Клиент')).toBeNull();
+  });
+  it('терапевт только со своими клиентами — карточки нет', () => {
+    const rel: TherapyRelationInfo = { ...active, role: 'therapist', partnerName: 'Клиент' };
+    const { container } = render(<MemoryRouter><TherapistCard relation={rel} /></MemoryRouter>);
+    expect(container.textContent).toBe('');
+  });
   it('связи нет, бывший терапевт есть — сообщение с именем', async () => {
     getFormerTherapist.mockResolvedValue({ name: 'Анна', endedAt: null });
     render(<TherapistCard relation={null} />);

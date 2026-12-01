@@ -1,6 +1,7 @@
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { claimTherapyInvite } from './therapy-invite-claim';
+import { ALREADY_CONNECTED_ERROR } from './therapy-invite-conflict';
 import { optionalMiniappStartLink } from '../telegram/miniapp-link';
 import { CABINET_URL } from '../telegram/telegram.constants';
 import { encryptName } from './client-name';
@@ -27,8 +28,7 @@ export const INVITE_CODE_LENGTH = 12;
 // предел + 1 — для мягкого ограничителя это допустимо.
 export const MAX_LIVE_INVITES = 20;
 
-/** Доменная ошибка: у клиента уже есть активная связь с другим терапевтом. */
-export const ALREADY_CONNECTED_ERROR = 'Already connected to another therapist';
+export { ALREADY_CONNECTED_ERROR };
 /** Доменная ошибка: живых приглашений уже MAX_LIVE_INVITES. */
 export const TOO_MANY_INVITES_ERROR = 'Too many live invites';
 

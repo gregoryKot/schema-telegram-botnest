@@ -43,6 +43,12 @@ const MERGED = 4_400_000_000_100n;
 const ALL = [T, T2, C, X, D, Z, K, Y, ADMIN, MERGED];
 jest.setTimeout(60_000);
 
+const REAL_DB = process.env.E2E_REAL_DB === '1';
+const DROP_CLIENT_INDEX =
+  'DROP INDEX IF EXISTS "TherapyRelation_active_clientId_key"';
+const CREATE_CLIENT_INDEX = `CREATE UNIQUE INDEX IF NOT EXISTS "TherapyRelation_active_clientId_key"
+  ON "TherapyRelation" ("clientId") WHERE "status" = 'active' AND "clientId" IS NOT NULL`;
+
 describe('e2e: отказ от роли терапевта завершает связи', () => {
   let app: INestApplication;
   let prisma: TestApp['prisma'];
@@ -117,6 +123,9 @@ describe('e2e: отказ от роли терапевта завершает с
     await connect(T, X);
     await connect(T, Y);
     await connect(T2, D);
+    // Наследие до индекса «один активный терапевт на клиента» (Т1): X у двух
+    // терапевтов. Индекс на время спека снят, afterAll его возвращает.
+    if (REAL_DB) await prisma.$executeRawUnsafe(DROP_CLIENT_INDEX);
     await prisma.therapyRelation.create({
       data: {
         code: `LEGACY-${T2}-${X}`,
@@ -149,6 +158,7 @@ describe('e2e: отказ от роли терапевта завершает с
       where: { userId: { in: ALL } },
     });
     await cleanupOwnershipFixtures(prisma, ALL);
+    if (REAL_DB) await prisma.$executeRawUnsafe(CREATE_CLIENT_INDEX);
     await app.close();
   });
 
