@@ -10,14 +10,19 @@ const chapters = (texts: string[]): string => {
   const ch = new Set<number>();
   for (const t of texts)
     for (const m of t.matchAll(/\[Симпсон, гл\. ([^\]]+)\]/g))
-      for (const n of m[1].split(',')) if (/^\s*\d+\s*$/.test(n)) ch.add(Number(n));
+      for (const n of m[1].split(','))
+        if (/^\s*\d+\s*$/.test(n)) ch.add(Number(n));
   return `[Симпсон, гл. ${[...ch].sort((a, b) => a - b).join(', ')}]`;
 };
 
 const withSimpson = (t: TechniqueGuide): TechniqueGuide => {
   const extra = MORE[t.id];
   return extra
-    ? { ...t, more: [...(t.more ?? []), ...extra], sources: `${t.sources}, ${chapters(extra)}` }
+    ? {
+        ...t,
+        more: [...(t.more ?? []), ...extra],
+        sources: `${t.sources}, ${chapters(extra)}`,
+      }
     : t;
 };
 

@@ -5,10 +5,20 @@ import { EATING_SIMPSON_B } from './eatingModesSimpsonB';
 
 /** Все дополнения режимов из Симпсон: записи одного режима из разных пачек склеиваются. */
 export const EATING_SIMPSON_ALL: Record<string, SimpsonModeAdd> = {};
-for (const part of [EATING_SIMPSON_CHILD_COPING, EATING_SIMPSON_OVERCOMP, EATING_SIMPSON_B])
+for (const part of [
+  EATING_SIMPSON_CHILD_COPING,
+  EATING_SIMPSON_OVERCOMP,
+  EATING_SIMPSON_B,
+])
   for (const [id, add] of Object.entries(part)) {
     const prev = EATING_SIMPSON_ALL[id];
     EATING_SIMPSON_ALL[id] = prev
-      ? { more: [...prev.more, ...add.more], moreTechniques: [...(prev.moreTechniques ?? []), ...(add.moreTechniques ?? [])] }
+      ? {
+          more: [...prev.more, ...add.more],
+          moreTechniques: [
+            ...(prev.moreTechniques ?? []),
+            ...(add.moreTechniques ?? []),
+          ],
+        }
       : add;
   }

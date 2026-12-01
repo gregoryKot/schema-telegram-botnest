@@ -2,7 +2,13 @@ import type { ConcernGuide } from './types';
 
 type Add = Pick<
   ConcernGuide,
-  'course' | 'relationship' | 'psychoeducation' | 'crisis' | 'formats' | 'bodyImage' | 'more'
+  | 'course'
+  | 'relationship'
+  | 'psychoeducation'
+  | 'crisis'
+  | 'formats'
+  | 'bodyImage'
+  | 'more'
 >;
 
 /** РПП: гл. 3–5 Симпсон — протокол, оценка, концептуализация, образ тела; карта docs/guide-sources/Симпсон.md, пачки 4–6. Пункты ≤300 знаков. */
