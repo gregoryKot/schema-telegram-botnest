@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { normalizeUserCode } from '../../../shared/src/auth/userCodeEntry';
 import { readLocal, removeLocal, writeLocal } from '../../../shared/src/utils/safeLocalStorage';
 
@@ -20,4 +21,11 @@ export function isOwnPendingTicket(code: string, now = Date.now()): boolean {
   const [saved, at] = (readLocal(KEY) ?? '').split(':');
   const age = now - Number(at);
   return !!code && !!saved && age >= 0 && age < TTL_MS && saved === normalizeUserCode(code);
+}
+
+/** Запомнить код ждущего билета (null — билета нет). */
+export function useRememberPendingTicket(code: string | null): void {
+  useEffect(() => {
+    if (code) rememberPendingTicket(code);
+  }, [code]);
 }
