@@ -4,15 +4,16 @@ import { GuideClientsPickContext, clientsWith, type GuideEntryKind } from './gui
 
 /**
  * Блок «У клиентов» под героем листа режима, схемы или запроса: имена-кнопки, тап — справочник в контексте клиента,
- * «+ Добавить клиенту» — выбор клиента и запись в его концептуализацию. Клиентов у терапевта нет — нет блока.
+ * «+ Добавить клиенту» — запись в концептуализацию выбранного, «Убрать у клиента» — снять её оттуда. Клиентов нет — нет блока.
  */
 export function GuideClientsBlock({ kind, id }: { kind: GuideEntryKind; id: string }) {
   const ctx = useContext(GuideClientsPickContext);
-  const [adding, setAdding] = useState(false);
+  const [sheet, setSheet] = useState<'add' | 'remove' | null>(null);
   if (!ctx || ctx.roster.length === 0) return null;
   const list = clientsWith(ctx.clients, kind, id);
   const have = new Set(list.map((c) => String(c.id)));
   const free = ctx.roster.filter((c) => !have.has(String(c.telegramId)));
+  const holders = ctx.roster.filter((c) => have.has(String(c.telegramId)));
   return (
     <section aria-label="У клиентов" className="gd-clients">
       <h3 className="ds-label gd-label">У клиентов</h3>
@@ -20,12 +21,13 @@ export function GuideClientsBlock({ kind, id }: { kind: GuideEntryKind; id: stri
         {list.map((c) => (
           <button key={c.id} type="button" className="ds-btn ds-btn--secondary gd-clients-btn" onClick={() => ctx.pick(c, kind)}>{c.name}</button>
         ))}
-        {free.length > 0 && <button type="button" className="ds-btn ds-btn--secondary gd-clients-btn" onClick={() => setAdding(true)}>+ Добавить клиенту</button>}
+        {free.length > 0 && <button type="button" className="ds-btn ds-btn--secondary gd-clients-btn" onClick={() => setSheet('add')}>+ Добавить клиенту</button>}
+        {holders.length > 0 && <button type="button" className="ds-btn ds-btn--secondary gd-clients-btn" onClick={() => setSheet('remove')}>Убрать у клиента</button>}
       </div>
-      {adding && (
+      {sheet && (
         <GuideAddClientSheet
-          clients={[...free]} onClose={() => setAdding(false)}
-          onAdd={(c) => ctx.add(c.telegramId, kind, id, 'clients_block')}
+          mode={sheet} clients={sheet === 'add' ? [...free] : holders} onClose={() => setSheet(null)}
+          onAdd={(c) => (sheet === 'add' ? ctx.add : ctx.remove)(c.telegramId, kind, id, 'clients_block')}
         />
       )}
     </section>

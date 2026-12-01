@@ -1,5 +1,5 @@
 // «Справочник для клиента» (#1856) — строка блока «Справочник терапевта» в /stats: сколько раз за месяц лист справочника
-// открыли из вкладки «Концептуализация» и сколько — найдя клиента по имени в самом справочнике; сколько записей дописали клиентам.
+// открыли из вкладки «Концептуализация» и сколько — найдя клиента по имени в самом справочнике; сколько записей дописали клиентам и сколько убрали.
 import type { PrismaService } from '../prisma/prisma.service';
 import type { GUIDE_CLIENT_CONTEXT_FROM } from '../analytics/guide-client-context.constants';
 
@@ -23,9 +23,15 @@ export function formatGuideClientContextLines(
     : [];
 }
 
-/** Строка про добавленные клиенту записи; никто не добавлял — пусто. Чистая функция. */
-export function formatGuideConceptAddLines(n: number): string[] {
-  return n > 0 ? [`Добавляли клиенту из справочника: ${n}`] : [];
+/** Строка про добавленные и убранные у клиента записи; ни того, ни другого — пусто. Чистая функция. */
+export function formatGuideConceptAddLines(n: number, removed = 0): string[] {
+  const parts = [
+    n > 0 && `Добавляли клиенту из справочника: ${n}`,
+    removed > 0 && `убирали: ${removed}`,
+  ].filter(Boolean);
+  if (parts.length === 0) return [];
+  const line = parts.join(', ');
+  return [line[0].toUpperCase() + line.slice(1)];
 }
 
 export async function getGuideClientContextMetrics(
@@ -46,10 +52,10 @@ export async function getGuideClientContextMetrics(
   };
 }
 
-const countConceptAdds = (prisma: PrismaService) =>
+const countConceptEvents = (prisma: PrismaService, name: string) =>
   prisma.analyticsEvent.count({
     where: {
-      name: 'guide_concept_add',
+      name,
       createdAt: { gte: new Date(Date.now() - 30 * 86_400_000) },
     },
   });
@@ -59,13 +65,14 @@ export async function withGuideClientContextLines(
   prisma: PrismaService,
   block: string,
 ): Promise<string> {
-  const [metrics, adds] = await Promise.all([
+  const [metrics, adds, removes] = await Promise.all([
     getGuideClientContextMetrics(prisma),
-    countConceptAdds(prisma),
+    countConceptEvents(prisma, 'guide_concept_add'),
+    countConceptEvents(prisma, 'guide_concept_remove'),
   ]);
   return [
     block,
     ...formatGuideClientContextLines(metrics),
-    ...formatGuideConceptAddLines(adds),
+    ...formatGuideConceptAddLines(adds, removes),
   ].join('\n');
 }
