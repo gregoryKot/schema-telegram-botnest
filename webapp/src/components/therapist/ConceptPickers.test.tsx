@@ -116,36 +116,29 @@ describe('ConceptPickers: только выбранное', () => {
     expect(screen.getByRole('button', { name: /Готово: Карта режимов/ })).toBeTruthy();
   });
 
-  it('ничего не выбрано — пикеры свёрнуты: заголовок, счётчик и «Изменить»; перечень раскрывается по кнопке', () => {
-    render(<ConceptPickers detail={selection([], [])} />);
-    expect(screen.getByText('0 активны из 20')).toBeTruthy();
-    expect(screen.getByText('0 в работе')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Неуспешность' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Сердитый Ребёнок/ })).toBeNull();
-    expect(edit('Актуальные схемы').getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(edit('Актуальные схемы'));
+  it('ничего не выбрано — карточек нет; «+ …» из «Коротко» (pick) раскрывает перечень', () => {
+    const { rerender } = render(<ConceptPickers detail={selection([], [])} />);
+    expect(screen.queryByRole('button', { name: /Изменить: Актуальные схемы/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Изменить: Карта режимов/ })).toBeNull();
+    rerender(<ConceptPickers detail={selection([], [])} pick={{ kind: 'schemas', n: 1 }} />);
     expect(screen.getByRole('button', { name: 'Неуспешность' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Сердитый Ребёнок/ })).toBeNull(); // вторая карточка осталась свёрнутой
-    fireEvent.click(edit('Карта режимов'));
-    expect(screen.getByRole('button', { name: /Сердитый Ребёнок/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Готово: Актуальные схемы/ }));
-    expect(screen.queryByRole('button', { name: 'Неуспешность' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Сердитый Ребёнок/ })).toBeNull(); // режимы остались без карточки
   });
 
   it('раскрытый выбор сам не сворачивается: первый выбор из пустого и снятие последнего чипа оставляют перечень под пальцем', () => {
-    const { rerender } = render(<ConceptPickers detail={selection([], [])} />);
-    fireEvent.click(edit('Актуальные схемы'));
-    rerender(<ConceptPickers detail={selection(['failure'], [])} />);
+    const open = { kind: 'schemas', n: 1 } as const;
+    const { rerender } = render(<ConceptPickers detail={selection([], [])} pick={open} />);
+    rerender(<ConceptPickers detail={selection(['failure'], [])} pick={open} />);
     expect(screen.getByRole('button', { name: 'Эмоциональная скованность' })).toBeTruthy();
-    rerender(<ConceptPickers detail={selection([], [])} />);
+    rerender(<ConceptPickers detail={selection([], [])} pick={open} />);
     expect(screen.getByRole('button', { name: 'Эмоциональная скованность' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Готово: Актуальные схемы/ })).toBeTruthy();
   });
 
-  it('выбор опустел, пока карточка свёрнута (восстановили версию без схем) — она остаётся свёрнутой', () => {
+  it('выбор опустел, пока карточка свёрнута (восстановили версию без схем) — карточка исчезает', () => {
     const { rerender } = render(<ConceptPickers detail={selection(['failure'], [])} />);
     rerender(<ConceptPickers detail={selection([], [])} />);
-    expect(edit('Актуальные схемы').getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('button', { name: /Изменить: Актуальные схемы/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Эмоциональная скованность' })).toBeNull();
   });
 

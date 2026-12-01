@@ -67,14 +67,14 @@ const CABINET = [
     title: '«Обзор» клиента',
     shot: 'therapist-client',
     path: CARD,
-    ready: (p: Page) => p.getByRole('heading', { name: 'Следующая сессия' }),
+    ready: (p: Page) => p.getByRole('heading', { name: 'Встречи' }),
   },
   {
     title: '«Графические карты»',
     shot: 'therapist-maps',
     path: `${CARD}/maps`,
     ready: (p: Page) =>
-      p.getByText(/^Графические карты открываются на компьютере/),
+      p.getByText(/^Карты открываются на компьютере/),
   },
 ];
 

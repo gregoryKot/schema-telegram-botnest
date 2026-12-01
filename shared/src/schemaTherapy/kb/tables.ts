@@ -75,6 +75,30 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     file: 'shared/src/schemaTherapy/guide/techniques/simpsonD/',
     why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 13–15, сверка — techniques/allSimpson.ts и links.test.ts)',
   },
+  {
+    file: 'shared/src/schemaTherapy/guide/techniques/simpsonZ/',
+    why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 22–24, сверка — techniques/allSimpson.ts и links.test.ts)',
+  },
+  {
+    file: 'shared/src/schemaTherapy/guide/techniques/simpsonI/',
+    why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 25–27, сверка — techniques/allSimpson.ts и links.test.ts)',
+  },
+  {
+    file: 'shared/src/schemaTherapy/guide/techniques/simpsonE/',
+    why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 16–18, сверка — techniques/allSimpson.ts и links.test.ts)',
+  },
+  {
+    file: 'shared/src/schemaTherapy/guide/techniques/simpsonK/',
+    why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 28–30, сверка — techniques/allSimpson.ts и links.test.ts)',
+  },
+  {
+    file: 'shared/src/schemaTherapy/guide/techniques/simpsonJ/',
+    why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 19–21, сверка — techniques/allSimpson.ts и links.test.ts)',
+  },
+  {
+    file: 'shared/src/schemaTherapy/guide/techniques/simpsonL/',
+    why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 31–32, сверка — techniques/allSimpson.ts и links.test.ts)',
+  },
   { file: 'shared/src/schemaTherapy/guide/modes/', why: LINKS_CHECKED },
   { file: 'shared/src/schemaTherapy/guide/schemas/', why: LINKS_CHECKED },
   { file: 'shared/src/schemaTherapy/guide/concerns/', why: LINKS_CHECKED },
@@ -112,6 +136,10 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
   },
   {
     file: 'shared/src/therapy/sessionWork/techniqueWorkBorrowed.ts',
+    why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
+  },
+  {
+    file: 'shared/src/therapy/sessionWork/techniqueWorkBorrowedMore.ts',
     why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
   },
   {

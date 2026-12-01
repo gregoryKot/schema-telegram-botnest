@@ -7,7 +7,6 @@ import { MMIcon } from '../modeMapIcons';
 import { todayStr } from '../../utils/format';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { resolveTaskDisplayText } from '../../../../shared/src/tasks/taskTitle';
-import { ASSIGN_LEAD_OFFLINE } from '../../../../shared/src/tasks/assignCopy';
 import { isVirtualId } from '../../../../shared/src/utils/sameId';
 import { therapistClosesTask, useTherapistTaskActions } from '../../../../shared/src/therapy/useTherapistTaskActions';
 import type { ClientDetail } from './clientSheetTypes';
@@ -26,21 +25,20 @@ interface Props {
   /** Открыть лист назначения; шаблон передаёт тип и текст. */
   onAssign: (preset?: AssignPreset) => void;
   onTasksChanged?: () => void;
-  /** Журнал техник пуст — переход на «Концептуализацию»; `takeJournalFocus` — см. TechniqueJournalBlock. */
-  onOpenConcept?: () => void;
+  /** См. TechniqueJournalBlock. */
   takeJournalFocus?: () => boolean;
   onOpenSession?: (noteId: number) => void;
 }
 
 // Задания — то, что клиент делает между сессиями; ниже «На сессиях» — журнал техник (TechniqueJournalBlock).
-export function ClientTasksTab({ detail, onAssign, onTasksChanged, onOpenConcept, takeJournalFocus, onOpenSession }: Props) {
+export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFocus, onOpenSession }: Props) {
   const { clientTasks, setClientTasks, selectedClient } = detail;
   const today = todayStr();
   const actions = useTherapistTaskActions(api, setClientTasks, onTasksChanged); // успех перечитывает доску «Задания»
   // Одна кнопка назначения: на компьютере — «+ Задание» в шапке (ClientHeader), на вкладке своей нет; на телефоне — здесь.
   const phone = useIsMobile();
   const [confirmDelete, setConfirmDelete] = useState<UserTask | null>(null);
-  // Офлайн-клиенту — только «Своё задание»: упражнения приложения ему не подходят (shared/tasks/assignCopy).
+  // Офлайн-клиенту шаблоны не подходят (shared/tasks/assignCopy): колонка — только кнопка на телефоне.
   const offline = !!selectedClient && isVirtualId(selectedClient.telegramId);
   // Активное — то, что ещё ждёт клиента; «не вышло» закрыто и не считается.
   const activeCount = clientTasks.filter(t => isOpenStatus(taskStatus(t, today))).length;
@@ -60,7 +58,7 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, onOpenConcept
 
         {clientTasks.length === 0 ? (
           <div>
-            <PaperEmpty art={Check}>Нет назначенных заданий. Домашние практики помогают закрепить работу между сессиями.</PaperEmpty>
+            <PaperEmpty art={Check}>Нет назначенных заданий</PaperEmpty>
             {phone && <button onClick={() => onAssign()} className="ds-btn tb-mt16">Назначить первое задание</button>}
           </div>
         ) : (
@@ -93,18 +91,20 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, onOpenConcept
           </div>
         )}
         {actions.error && !confirmDelete && <div className="tb-error" role="alert">{actions.error}</div>}
-        <TechniqueJournalBlock detail={detail} onOpenConcept={onOpenConcept} takeFocus={takeJournalFocus} onOpenSession={onOpenSession} />
+        <TechniqueJournalBlock detail={detail} takeFocus={takeJournalFocus} onOpenSession={onOpenSession} />
       </div>
 
-      <div className="tb-col tb-col--tight">
-        {offline ? <div className="tb-meta">{ASSIGN_LEAD_OFFLINE}</div> : (
-          <>
-            <div className="ds-h3">Назначить из шаблона</div>
-            <AssignTemplateTiles onAssign={onAssign} />
-          </>
-        )}
-        {phone && clientTasks.length > 0 && <button onClick={() => onAssign()} className="ds-btn ds-btn--secondary">+ Назначить</button>}
-      </div>
+      {(!offline || (phone && clientTasks.length > 0)) && (
+        <div className="tb-col tb-col--tight">
+          {!offline && (
+            <>
+              <div className="ds-h3">Назначить из шаблона</div>
+              <AssignTemplateTiles onAssign={onAssign} />
+            </>
+          )}
+          {phone && clientTasks.length > 0 && <button onClick={() => onAssign()} className="ds-btn ds-btn--secondary">+ Назначить</button>}
+        </div>
+      )}
 
       {confirmDelete && (
         <HistoryConfirmDialog

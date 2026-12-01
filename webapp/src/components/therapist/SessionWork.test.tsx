@@ -61,7 +61,7 @@ describe('«Что делали» в форме итогов', () => {
   it('пустое состояние — одна строка-кнопка; выбор вида тремя группами', () => {
     render(<Tab />);
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Сохранить' })
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Сохранить итог сессии' })
         .disabled,
     ).toBe(true);
     click('Что делали на сессии — добавить');
@@ -70,7 +70,7 @@ describe('«Что делали» в форме итогов', () => {
       within(
         within(picker).getByRole('group', { name: 'Техники' }),
       ).getAllByRole('button'),
-    ).toHaveLength(110);
+    ).toHaveLength(113);
     expect(
       within(
         within(picker).getByRole('group', { name: 'Упражнения' }),
@@ -110,7 +110,7 @@ describe('«Что делали» в форме итогов', () => {
     });
 
     await act(async () => {
-      click('Сохранить');
+      click('Сохранить итог сессии');
     });
     const work = create.mock.calls[0][3];
     expect(create.mock.calls[0][2]).toBe('');
@@ -150,7 +150,7 @@ describe('«Что делали» в форме итогов', () => {
       screen.queryByRole('group', { name: 'Безопасное место' }),
     ).toBeNull();
     await act(async () => {
-      click('Сохранить');
+      click('Сохранить итог сессии');
     });
     expect(create.mock.calls[0][3]).toEqual([
       expect.objectContaining({ kind: 'custom', customName: 'Песочница' }),
@@ -168,7 +168,7 @@ describe('«Что делали» в форме итогов', () => {
       target: { value: 'текст' },
     });
     await act(async () => {
-      click('Сохранить');
+      click('Сохранить итог сессии');
     });
     expect(create.mock.calls[0][3]).toEqual([]);
     expect(onWorkSaved).not.toHaveBeenCalled();
@@ -195,7 +195,7 @@ describe('«Что делали» в форме итогов', () => {
       within(item).getByRole('button', { name: /Режимы/ }).textContent,
     ).toContain('Тихий Наблюдатель');
     await act(async () => {
-      click('Сохранить');
+      click('Сохранить итог сессии');
     });
     expect(create.mock.calls[0][3]).toEqual([
       expect.objectContaining({ modeIds: ['cm_5'] }),

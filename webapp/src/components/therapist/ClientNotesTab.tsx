@@ -16,7 +16,7 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
 
   if (all.length === 0) {
     return (
-      <div className="ds-page tb-page--narrow">
+      <div className="ds-page">
         <PaperEmpty art={Pebbles}>Клиент ещё не заполнял дневник</PaperEmpty>
       </div>
     );
@@ -24,11 +24,11 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
   const counts = countByFilter(all);
   const shown = filterNotes(all, filter);
   return (
-    <div className="ds-page tb-page--narrow">
+    <div className="ds-page">
       <div className="ds-head-row tb-notes-head">
         <TabTitle title="Записи клиента" className="tb-tab-title--desk" />
-        <LineTabs look="scroll" label="Тип записей" value={filter} onPick={setFilter} tabs={FILTERS.map(f => (
-          { id: f.id, label: <>{f.label}<span className="ds-count lt-count">{counts[f.id]}</span></> }
+        <LineTabs look="quiet" className="lt-quiet--mark" label="Тип записей" value={filter} onPick={setFilter} tabs={FILTERS.map(f => (
+          { id: f.id, label: <>{f.label}{'\u00a0'}<span className="ds-count lt-count tb-notes-count">{counts[f.id]}</span></> }
         ))} />
       </div>
       {shown.length === 0 ? <PaperEmpty>В этой категории записей нет</PaperEmpty> : (

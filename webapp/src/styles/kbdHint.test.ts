@@ -25,8 +25,8 @@ const cabinet = readFileSync(join(__dirname, 'cabinet.css'), 'utf8');
 const index = readFileSync(join(SRC, 'index.css'), 'utf8');
 
 describe('.kbd-hint', () => {
-  it('на (hover: none) скрыт правилом в index.css', () => {
-    expect(index).toMatch(/@media \(hover: none\)\s*\{\s*\.kbd-hint\s*\{\s*display: none/);
+  it('без наведения и точного указателя скрыт правилом в index.css', () => {
+    expect(index).toMatch(/@media not all and \(hover: hover\) and \(pointer: fine\)\s*\{\s*\.kbd-hint\s*\{\s*display: none/);
   });
 
   it('каждая плашка ds-kbd помечена kbd-hint', () => {

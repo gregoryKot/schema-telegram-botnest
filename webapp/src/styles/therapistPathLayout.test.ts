@@ -23,9 +23,9 @@ describe('«По фазам»: раскладка', () => {
     expect(body(pathCss, '.ph-card:not(.is-open) .ph-body', (m) => m === '')).toMatch(/display:\s*none/);
   });
 
-  it('вкладка занимает рамку кабинета; с 1024 план и боковая колонка — 1.6fr и 1fr', () => {
+  it('вкладка занимает рамку кабинета; с 1024 план и боковая колонка — 1.6fr и 1fr, без колонки — одна', () => {
     expect(body(pathCss, '.ds-page.pl-page', (m) => m === '')).toMatch(/max-width:\s*var\(--tk-max\)/);
-    expect(body(pathCss, '.pl-cols', (m) => m.includes('min-width: 1024px'))).toMatch(/1\.6fr\)\s*minmax\(0,\s*1fr\)/);
+    expect(body(pathCss, '.pl-cols:has(> .pl-side)', (m) => m.includes('min-width: 1024px'))).toMatch(/1\.6fr\)\s*minmax\(0,\s*1fr\)/);
   });
 
   it('строка пункта: текст на всю ширину, ярлык слева и действия справа переносятся при тесноте', () => {

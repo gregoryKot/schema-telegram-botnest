@@ -192,13 +192,13 @@ describe('TherapistClientSheet — открытие карточки клиен�
     expect(screen.getByText('Обзор')).toBeTruthy();
   });
 
-  it('пустая карточка (без концептуализации/заметок/дневника) во вкладке «Обзор» показывает подсказку заполнить концептуализацию', async () => {
+  it('пустая карточка (без концептуализации/заметок/дневника) во вкладке «Обзор» ведёт строкой «+ Заполнить концептуализацию»', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, name: 'Анна' })]);
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
 
-    await screen.findByText(/Заполни концептуализацию, чтобы увидеть схемы и режимы клиента/);
+    await screen.findByRole('button', { name: '+ Заполнить концептуализацию' });
   });
 
   // РЕГРЕССИЯ (TZ-класс, инцидент 2026-09-17, QA 2026-10-26): бейдж
@@ -318,7 +318,7 @@ describe('TherapistClientSheet — вкладка «Сессии» (заметк
 
   it('без заметок — "Заметок пока нет", кнопка «Сохранить» задизейблена', async () => {
     await openSessionsTab();
-    const saveBtn = screen.getByText('Сохранить') as HTMLButtonElement;
+    const saveBtn = screen.getByText('Сохранить итог сессии') as HTMLButtonElement;
     expect(saveBtn.disabled).toBe(true);
   });
 
@@ -329,7 +329,7 @@ describe('TherapistClientSheet — вкладка «Сессии» (заметк
     fireEvent.change(screen.getByPlaceholderText('Наблюдения, гипотезы, динамика, план следующей встречи…'), {
       target: { value: 'Хорошая динамика' },
     });
-    fireEvent.click(screen.getByText('Сохранить'));
+    fireEvent.click(screen.getByText('Сохранить итог сессии'));
 
     await waitFor(() => expect(mockApi.createTherapistNote).toHaveBeenCalledWith(7, expect.any(String), 'Хорошая динамика', [], []));
     await screen.findByText('Хорошая динамика');
@@ -343,7 +343,7 @@ describe('TherapistClientSheet — вкладка «Сессии» (заметк
     fireEvent.change(screen.getByPlaceholderText('Наблюдения, гипотезы, динамика, план следующей встречи…'), {
       target: { value: 'Заметка' },
     });
-    fireEvent.click(screen.getByText('Сохранить'));
+    fireEvent.click(screen.getByText('Сохранить итог сессии'));
 
     await screen.findByText('Не удалось сохранить заметку');
   });
@@ -374,7 +374,7 @@ describe('TherapistClientSheet — вкладка «Схемы» (YSQ)', () => {
     await screen.findByText('Обзор');
 
     fireEvent.click(screen.getByText('Схемы'));
-    await screen.findByText('У офлайн-клиента нет аккаунта – тест пройти негде');
+    await screen.findByText('У офлайн-клиента нет аккаунта — тест на схемы пройти негде');
     expect(screen.queryByText('Запросить тест на схемы')).toBeNull();
   });
 });
@@ -394,10 +394,10 @@ describe('TherapistClientSheet — вкладка «Концептуализац
     await screen.findByText('Обзор');
 
     fireEvent.click(screen.getByText('Концептуализация'));
-    await screen.findByText('Актуальные схемы');
+    await screen.findByRole('button', { name: '+ Схемы' });
 
     // Клик по чипу схемы включает patchConcept → debounce 700мс → autoSave.
-    fireEvent.click(screen.getByRole('button', { name: 'Изменить: Актуальные схемы' })); // пустой выбор свёрнут (b33)
+    fireEvent.click(screen.getByRole('button', { name: '+ Схемы' })); // пустая карточка открывается кнопкой в «Коротко»
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
 
     await waitFor(
@@ -512,7 +512,7 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     await screen.findByText('Обзор');
     await screen.findByText('Не установлена');
 
-    fireEvent.click(screen.getByText('Изменить →'));
+    fireEvent.click(within(screen.getByText('Следующая сессия').closest('.tk-meet-row') as HTMLElement).getByText('Указать →'));
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     fireEvent.click(screen.getByText('Сохранить'));
@@ -530,7 +530,7 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Не установлена');
 
-    fireEvent.click(screen.getByText('Изменить →'));
+    fireEvent.click(within(screen.getByText('Следующая сессия').closest('.tk-meet-row') as HTMLElement).getByText('Указать →'));
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.click(screen.getByText('Сохранить'));
 
@@ -544,7 +544,7 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Не установлена');
 
-    fireEvent.click(screen.getByText('Изменить →'));
+    fireEvent.click(within(screen.getByText('Следующая сессия').closest('.tk-meet-row') as HTMLElement).getByText('Указать →'));
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     expect((screen.getByText('Сохранить') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole('alert').textContent).toMatch(/день встречи/);
@@ -564,7 +564,7 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     await screen.findByText('Обзор');
     await screen.findByText('Не установлена');
 
-    fireEvent.click(screen.getByText('Изменить →'));
+    fireEvent.click(within(screen.getByText('Следующая сессия').closest('.tk-meet-row') as HTMLElement).getByText('Указать →'));
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     fireEvent.click(screen.getByText('Сохранить'));

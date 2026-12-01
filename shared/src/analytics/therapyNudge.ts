@@ -5,8 +5,8 @@
 // значений синхронь оба).
 export const THERAPY_NUDGE_EVENT = 'therapy_nudge';
 
-/** Где показана строка/карточка/лист. more_bottom — строка внизу «Ещё»
- *  (HomeTherapyLine); до 2026-11-05 она стояла внизу главной и слала home. */
+/** Где показана строка/карточка/лист. more_bottom и home — строки внизу «Ещё» и главной;
+ *  обеих больше нет (#2047), значения оставлены для старых событий. */
 export type TherapyNudgePlace =
   | 'home'
   | 'tracker_done'
