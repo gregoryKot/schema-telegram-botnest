@@ -152,6 +152,8 @@ const NOTE_IDS = [
   'neuro_session_adaptations',
   'affirming_limit_setting',
   'demand_avoidance_stance',
+  'eating_assessment',
+  'critic_or_overcontroller',
   'rejection_sensitivity',
   'positive_schemas',
   'broaching_difference',
