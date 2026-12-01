@@ -2,7 +2,7 @@ import { CustomizeLink } from '../../components/customize/CustomizeGear';
 interface Props { mobile: boolean; onOpenLibrary: () => void; onCustomize: () => void }
 
 // Шапка «Паттернов» — один состав на любой ширине (#906), без подписи: разделы называют вкладки ниже.
-// Общие «Настройки» — в «Ещё» и в боковой панели; в шапке только «Настроить экран» (#2047).
+// Общие «Настройки» — в «Ещё» и в боковой панели; в шапке только «Настроить экран».
 export function PatternsHeader({ mobile, onOpenLibrary, onCustomize }: Props) {
   return (
     <div className="ds-head-row cs-head">

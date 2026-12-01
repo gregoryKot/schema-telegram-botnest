@@ -8,7 +8,7 @@ import { Avatar } from '../../components/Avatar';
 interface Props { displayName: string | null | undefined; totalDays: number; onCustomize: () => void }
 
 // Одна шапка на любой ширине (#906): аватар, «Мой профиль / N дней с тобой», Leaf, «Настроить экран».
-// «Мой путь» — имя плитки ленты ниже, «Настройки» — строкой внизу экрана и в боковой панели (#2047).
+// «Мой путь» — имя плитки ленты ниже, «Настройки» — строкой внизу экрана и в боковой панели.
 export function ProfileHeader({ displayName, totalDays, onCustomize }: Props) {
   const tr = useTr();
   const name = displayName?.trim() ?? '';
