@@ -14,6 +14,7 @@ const SKIN: ConceptSkin = {
   link: 'sk-link',
   card: 'sk-card',
   digest: {
+    head: 'dg-head',
     title: 'dg-title',
     list: 'dg-list',
     row: 'dg-row',

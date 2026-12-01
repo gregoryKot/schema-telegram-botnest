@@ -3,31 +3,18 @@
    начале файла, поэтому их правила идут раньше здешних; общих элементов с правилами
    этого файла у них нет (сверка порядка — при раскрое). Порядок @import не менять. */
 @import './concept-graph.css';
-.tcp-fields { display: flex; flex-direction: column; gap: 52px; min-width: 0; }
+.tcp-fields { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
 
-/* ── Прогресс и якоря ── */
-.tcp-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
-.tcp-fill { font-size: 13px; color: var(--text-sub); white-space: nowrap; }
-.tcp-anchors { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
-/* Якорь раздела — подпись над тонкой линией, без коробки; заполненный — плотнее текстом и линией цвета акцента. */
-.tcp-anchor {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; box-sizing: border-box; padding: 6px 8px;
-  background: none; border: 0; border-bottom: 1px solid var(--panel-line); border-radius: 0; cursor: pointer;
-  font: 13px var(--sans); color: var(--text-sub); white-space: nowrap;
-}
-.tcp-anchor:hover { border-bottom-color: var(--text-sub); }
-.tcp-anchor.is-filled { border-bottom-color: var(--accent); color: var(--text); font-weight: 600; }
 
-/* ── Раздел ── */
-.tcp-sec { scroll-margin-top: 16px; min-width: 0; }
+/* ── Раздел: одна колонка на любой ширине — строка «номер, знак, заголовок», под ней поле; строка чтения ≤ 800px ── */
+.tcp-sec { display: flex; flex-direction: column; gap: 12px; max-width: 800px; scroll-margin-top: 16px; min-width: 0; }
 .tcp-sec-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-@media (max-width: 1023px) { .tcp-sec { display: flex; flex-direction: column; gap: 16px; } }
-.tcp-sec-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 14px; }
-.tcp-sec-head > .ds-label { line-height: 28px; }
+.tcp-sec-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tcp-sec-head > .ds-label { flex: none; }
+.tcp-sec-head > .ds-h3 { min-width: 0; overflow-wrap: break-word; }
 /* Знак раздела строчного размера; у «Стилей совладания» три знака копингов вплотную. */
 .tcp-sec-signs { display: inline-flex; align-items: center; flex: none; gap: 2px; min-height: 28px; }
-.tcp-sec-text { flex: 1 1 240px; min-width: 0; }
-.tcp-sec-hint { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+.tcp-sec-hint { font-size: 14px; color: var(--text-muted); margin-top: -4px; }
 .tcp-stack { display: flex; flex-direction: column; gap: 14px; }
 .tcp-pickers { display: flex; flex-direction: column; gap: 28px; }
 .tcp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -78,8 +65,8 @@
 .ds-label.tcp-node-kind { display: inline-flex; align-items: center; gap: 6px; color: var(--text-sub); }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tcp-fields { gap: 40px; }
-  .tcp-sec-head { gap: 12px; }
+  .tcp-fields { gap: 28px; }
+  .tcp-sec-head { gap: 8px; }
   .tcp-timeline { grid-template-columns: 1fr; gap: 10px; }
   .tcp-timeline::before { display: none; }
   .tcp-period { flex-direction: row; align-items: center; gap: 10px; }
