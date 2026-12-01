@@ -13,7 +13,7 @@ import { KeepStateRedirect } from './components/KeepStateRedirect';
 import { ScrollLock } from './hooks/ScrollLock';
 import { ScrollToTop } from './hooks/ScrollToTop';
 import { RouteErrorScreen } from './components/RouteErrorScreen';
-import { PracticeBrand } from './components/PracticeBrand';
+import { PracticeBrand } from './components/PracticeBrand'; import { PlaqueShell } from './pages/landing/PlaqueShell';
 import { RequireAuth } from './components/RequireAuth';
 import { LandingPage } from './pages/LandingPage';
 import { ProductLandingPage } from './pages/ProductLandingPage';
@@ -65,13 +65,12 @@ function Root({ personal }: { personal: boolean }) {
 
 // ── Router ─────────────────────────────────────────────────────────────────────
 const personalRoutes = [
-  // Страницы визитки — под одним брендом (индиго, см. PracticeBrand).
+  { path: '/',               element: <LandingPage /> },
+  // Статьи — под прежним брендом (PracticeBrand, решение владельца); остальное — в оболочке «Таблички» (PlaqueShell).
+  { element: <PracticeBrand />, children: [{ path: '/articles', element: <ArticlesListPage /> }, { path: '/articles/:slug', element: <ArticlePage /> }] },
   {
-    element: <PracticeBrand />,
+    element: <PlaqueShell />,
     children: [
-      { path: '/',               element: <LandingPage /> },
-      { path: '/articles',       element: <ArticlesListPage /> },
-      { path: '/articles/:slug', element: <ArticlePage /> },
       { path: '/reviews',        element: <ReviewsPage /> },
       { path: '/book',           element: <Suspense fallback={null}><BookingLinkPage /></Suspense> }, // ссылка для клиентов: расписание сразу
       { path: '/booking/paid',   element: <BookingPaidRoute /> },
@@ -81,10 +80,9 @@ const personalRoutes = [
       { path: '/booking/manage', element: <BookingPaidRoute /> },
       { path: '/privacy',        element: <Suspense fallback={null}><PrivacyPage /></Suspense> },
       { path: '/offer',          element: <Suspense fallback={null}><OfferPage /></Suspense> },
-      { path: '/privet',         lazy: linksRoute },
-      ...LINKS_PAGE_ALIASES.map((path) => ({ path, lazy: linksMovedRoute })), // синонимы → /privet с query и хешем
     ],
   },
+  { path: '/privet', lazy: linksRoute }, ...LINKS_PAGE_ALIASES.map((path) => ({ path, lazy: linksMovedRoute })), // страница ссылок — свой вид; синонимы → /privet с query и хешем
   // Вне бренда визитки — осознанно: /admin и редиректы — служебный инструмент, одинаковый на обоих доменах.
   { path: '/admin',          element: adminElement },
   { path: '/booking-admin',  element: <Navigate to="/admin" replace /> },

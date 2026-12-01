@@ -1,0 +1,35 @@
+/* Внутренние страницы визитки в оболочке «Таблички» (PlaqueShell): отзывы, запись, политика, оферта.
+   Юридические страницы общие с продуктом — здесь их вид меняется только под .plaque. */
+.pq-page { flex: 1 1 auto; min-width: 0; padding: 36px 0 64px; }
+.pq-h1 {
+  margin: 0 0 20px; max-width: 900px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800;
+  font-size: clamp(26px, 6vw, 56px); line-height: 1.04; letter-spacing: -0.03em;
+}
+.pq-page .pq-lead { margin-bottom: 36px; }
+.pq-page .pq-pair { padding: 20px 0; }
+.pq-term--big { flex-basis: 64px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 22px; line-height: 1.2; }
+.pq-pair h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.3; font-weight: 700; }
+.pq-pair p { margin: 0; max-width: 620px; }
+.pq-outro { margin-top: 44px; border-top: 3px solid var(--pq-ink); padding-top: 28px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.pq-outro h2 { margin: 0; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
+.pq-outro p { margin: 0 0 8px; max-width: 620px; font-size: 17px; line-height: 1.5; }
+
+/* Политика и оферта: текст чёрным, подписи серым, заголовки Unbounded, без капса; !important перебивает инлайн-стили legalStyles и своей «На главную» (домен в шапке). */
+.plaque .lg-root { min-height: 0; background: none; --text-sub: var(--pq-ink); }
+.plaque .lg-col { margin: 0 !important; padding: 0 !important; }
+.plaque .lg-back { display: none !important; }
+.plaque .lg-date { font-size: 15px !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
+.plaque .lg-h1 { font-weight: 800 !important; font-size: clamp(24px, 6vw, 48px) !important; line-height: 1.06 !important; letter-spacing: -0.03em !important; }
+.plaque .lg-lead { font-size: 17px !important; line-height: 1.5 !important; }
+.plaque .lg-h2 { font-weight: 800 !important; font-size: 20px !important; line-height: 1.2 !important; letter-spacing: -0.02em !important; border-bottom-width: 3px !important; }
+.plaque .lg-toc-toggle { font-weight: 500; font-size: 17px; }
+.plaque .lg-toc-toggle:focus-visible { outline-color: var(--pq-ink); }
+.plaque .lg-toc-head { font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--pq-grey); }
+.plaque .lg-toc-link { border-radius: 0; }
+.plaque .lg-toc-link:hover, .plaque .lg-toc-link:focus-visible { background: none; text-decoration: underline; }
+
+/* Экраны записи (/book, /booking/paid, /booking/manage): без своей «бумаги» и центровки, колонка от левого края. */
+.plaque .pa-outcome { min-height: 0; padding: 0; background: none; justify-content: flex-start; }
+.plaque .pa-outcome-card { margin: 0; max-width: 640px; }
+.plaque .pa-outcome-title { font-weight: 800; letter-spacing: -0.02em; }
+.plaque .ds-eyebrow { font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--pq-grey); }

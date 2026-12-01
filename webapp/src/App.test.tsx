@@ -164,31 +164,47 @@ describe('App — личный сайт (домен kotlarewski)', () => {
   });
 });
 
-describe('App — один бренд на всю визитку (PracticeBrand)', () => {
+describe('App — вид страниц визитки: «Табличка» всюду, кроме статей', () => {
   const practice = (pathname: string) =>
     stubLocation({ hostname: 'kotlarewski.example', pathname, href: `http://kotlarewski.example${pathname}` });
 
-  it.each(['/privacy', '/offer', '/reviews'])('%s рендерится внутри .landing-personal-brand', async (pathname) => {
+  it.each(['/privacy', '/offer', '/reviews', '/book'])('%s — в оболочке .plaque с шапкой и футером, без старого бренда', async (pathname) => {
     practice(pathname);
     const App = await loadApp();
     const { container } = render(<App />);
-    await waitFor(() => expect(container.querySelector('.landing-personal-brand h1')).toBeTruthy());
+    await waitFor(() => expect(container.querySelector('.plaque .pq-page h1')).toBeTruthy());
+    expect(container.querySelector('.plaque > .pq-top')).toBeTruthy();
+    expect(container.querySelector('.plaque > .pq-foot')).toBeTruthy();
+    expect(container.querySelector('.landing-personal-brand')).toBeNull();
   });
 
-  it('/subscribe — осознанно продуктовый (light-lock), вне бренда визитки', async () => {
+  it('внутренняя страница: домен в шапке ведёт на главную, «Записаться» — ссылка на форму записи', async () => {
+    practice('/reviews');
+    const App = await loadApp();
+    const { container } = render(<App />);
+    await waitFor(() => expect(container.querySelector('.pq-top')).toBeTruthy());
+    const links = [...container.querySelectorAll('.pq-top a')].map((a) => [a.textContent, a.getAttribute('href')]);
+    expect(links).toContainEqual(['kotlarewski.gr', '/']);
+    expect(links.find(([text]) => text === 'Записаться')?.[1]).toMatch(/#booking$/);
+    expect(container.querySelector('.pq-top button[aria-controls="booking"]')).toBeNull();
+  });
+
+  it('/subscribe — осознанно продуктовый (light-lock), вне оболочки и бренда визитки', async () => {
     practice('/subscribe');
     const App = await loadApp();
     const { container } = render(<App />);
     await waitFor(() => expect(container.querySelector('h1')).toBeTruthy());
     expect(container.querySelector('.landing-personal-brand')).toBeNull();
+    expect(container.querySelector('.plaque')).toBeNull();
   });
 
-  it('обёртка не создаёт бокс: display: contents не ломает раскладку #root', async () => {
-    practice('/privacy');
+  it('статьи остаются под прежним брендом; обёртка не создаёт бокс (display: contents)', async () => {
+    practice('/articles');
     const App = await loadApp();
     const { container } = render(<App />);
     await waitFor(() => expect(container.querySelector('.landing-personal-brand')).toBeTruthy());
     expect((container.querySelector('.landing-personal-brand') as HTMLElement).style.display).toBe('contents');
+    expect(container.querySelector('.plaque')).toBeNull();
   });
 });
 

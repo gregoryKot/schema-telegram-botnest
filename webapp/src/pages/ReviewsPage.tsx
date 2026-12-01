@@ -1,6 +1,4 @@
 import { PRACTICE_BOOKING_URL } from './landing/constants';
-import { Btn } from '../components/landing-kit';
-import { backLink } from '../legal/legalStyles';
 
 // ─── Почему на сайте нет отзывов – этическое обоснование ─────────────────────
 const REASONS = [
@@ -26,52 +24,39 @@ const REASONS = [
   },
 ];
 
+// Вид «Табличка на двери»: оболочку (шапка, футер, токены) даёт PlaqueShell, здесь — только содержимое.
 export function ReviewsPage() {
   return (
-    <div style={{ background: 'var(--bg)', color: 'var(--text)', minHeight: '100dvh' }}>
-      <div style={{ maxWidth: 760, margin: '0 auto', padding: '64px 40px 96px' }}>
-        <a href="/" style={backLink}>← На главную</a>
+    <main>
+      <p className="pq-note">Отзывы</p>
+      <h1 className="pq-h1">Почему здесь<br />нет отзывов<span className="pq-dot">.</span></h1>
+      <p className="pq-lead">
+        Вы не найдёте на этом сайте раздела с отзывами клиентов – и это
+        осознанное решение, а не недоработка. Вот почему.
+      </p>
 
-        <p style={eyebrow}>Отзывы</p>
-        <h1 style={h1}>Почему здесь<br /><span style={{ fontStyle: 'italic' }}>нет отзывов</span></h1>
-        <p style={lead}>
-          Вы не найдёте на этом сайте раздела с отзывами клиентов – и это
-          осознанное решение, а не недоработка. Вот почему.
-        </p>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 0, margin: '48px 0 0' }}>
-          {REASONS.map((r) => (
-            <div key={r.n} style={{
-              // Перенос вместо медиа-запроса: на телефоне номер встаёт над заголовком и не ест ширину текста.
-              display: 'flex', flexWrap: 'wrap', gap: '14px 20px',
-              padding: '28px 0', borderTop: '1px solid var(--line)',
-            }}>
-              <span style={{ flex: '0 0 64px', fontFamily: 'var(--serif)', fontSize: 32, fontWeight: 400, color: 'var(--accent)', lineHeight: 1, letterSpacing: '-.02em' }}>{r.n}</span>
-              <div style={{ flex: '1 1 360px', minWidth: 0 }}>
-                <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', margin: '0 0 10px', lineHeight: 1.2 }}>{r.title}</h2>
-                <p style={{ fontSize: 15, color: 'var(--text-sub)', lineHeight: 1.75, margin: 0 }}>{r.text}</p>
-              </div>
+      <div className="pq-rows">
+        {REASONS.map((r) => (
+          <div key={r.n} className="pq-row pq-pair">
+            <span className="pq-term pq-term--big">{r.n}</span>
+            <div className="pq-desc">
+              <h2>{r.title}</h2>
+              <p>{r.text}</p>
             </div>
-          ))}
-        </div>
-
-        <div className="ds-aside" style={{ marginTop: 48, paddingLeft: 24 }}>
-          <p style={{ fontSize: 16, color: 'var(--text)', lineHeight: 1.75, margin: '0 0 8px', fontWeight: 600 }}>
-            Как же тогда понять, подхожу ли я вам?
-          </p>
-          <p style={{ fontSize: 15, color: 'var(--text-sub)', lineHeight: 1.75, margin: '0 0 20px' }}>
-            Для этого есть бесплатная первая встреча – 15 минут, чтобы
-            познакомиться и почувствовать контакт. Без обязательств: если
-            не подойдём друг другу, я честно скажу и при необходимости
-            порекомендую коллегу.
-          </p>
-          <Btn href={PRACTICE_BOOKING_URL} newTab={false}>Записаться на знакомство →</Btn>
-        </div>
+          </div>
+        ))}
       </div>
-    </div>
+
+      <div className="pq-outro">
+        <h2>Как же тогда понять, подхожу ли я вам?</h2>
+        <p>
+          Для этого есть бесплатная первая встреча – 15 минут, чтобы
+          познакомиться и почувствовать контакт. Без обязательств: если
+          не подойдём друг другу, я честно скажу и при необходимости
+          порекомендую коллегу.
+        </p>
+        <a className="pq-btn" href={PRACTICE_BOOKING_URL}>Записаться на знакомство →</a>
+      </div>
+    </main>
   );
 }
-
-const eyebrow: React.CSSProperties = { fontSize: 12, fontWeight: 600, letterSpacing: '.12em', textTransform: 'uppercase', color: 'var(--text-faint)', margin: '0 0 12px' };
-const h1: React.CSSProperties = { fontFamily: 'var(--serif)', fontSize: 'clamp(32px, 5vw, 54px)', fontWeight: 400, lineHeight: 1.1, margin: '0 0 20px', letterSpacing: '-.01em' };
-const lead: React.CSSProperties = { fontSize: 16, color: 'var(--text-sub)', lineHeight: 1.8, margin: 0, maxWidth: 620 };
