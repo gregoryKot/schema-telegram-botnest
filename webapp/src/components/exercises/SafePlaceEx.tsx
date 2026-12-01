@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { api } from '../../api';
 import { ExScreen, GlyphCheck } from './ExScreen';
 import { SafePlaceDone } from './SafePlaceDone';
+import { SafePlaceRemove } from './SafePlaceRemove';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { useSavingAction } from '../../hooks/useSavingAction';
 import { useTr } from '../../utils/addressForm';
@@ -36,8 +37,13 @@ export function SafePlaceEx({
   const [overview, setOverview] = useState(draft?.overview ?? '');
   const [senses, setSenses] = useState<Record<string, string>>({ see: '', hear: '', feel: '', smell: '', ...draft?.senses });
   const [done, setDone] = useState(false);
+  const [saved, setSaved] = useState(false); // на сервере уже есть место
   const overviewRef = useRef<HTMLTextAreaElement>(null);
   const clearDraft = useDraftAutosave(EXERCISE_DRAFT_KEYS.safePlace, { overview, senses });
+
+  useEffect(() => {
+    api.getSafePlace().then((p) => setSaved(Boolean(p)), () => {});
+  }, []);
 
   useEffect(() => {
     if (!done) overviewRef.current?.focus();
@@ -57,12 +63,15 @@ export function SafePlaceEx({
   async function save() {
     const desc = buildSafePlaceDescription(overview, senses);
     const ok = await run(() => api.saveSafePlace(desc));
-    if (ok) { clearDraft(); onComplete?.(); setDone(true); }
+    if (ok) { clearDraft(); onComplete?.(); setSaved(true); setDone(true); }
+  }
+  function removed() {
+    clearDraft(); setSaved(false); setDone(false); setOverview(''); setSenses({ see: '', hear: '', feel: '', smell: '' });
   }
 
   if (done) {
     return (
-      <SafePlaceDone overview={overview} senses={senses} onEdit={() => setDone(false)} onClose={goBack}
+      <SafePlaceDone overview={overview} senses={senses} onEdit={() => setDone(false)} onClose={goBack} onRemoved={removed}
         title={<>{tr('Твоё', 'Ваше')} <span className="it">безопасное место.</span></>}
         lede={tr(
           'Возвращайся сюда, когда станет тревожно. Закрой глаза. Прочти. Побудь.',
@@ -144,6 +153,7 @@ export function SafePlaceEx({
         <PaperAlert sign="haven" className="ex2-alert" title={tr('Не удалось сохранить. Проверь связь и попробуй ещё раз.', 'Не удалось сохранить. Проверьте связь и попробуйте ещё раз.')} />
       )}
       <div className="ex2-foot">
+        {saved && <SafePlaceRemove onRemoved={removed} />}
         <span className="ex2-spacer" />
         <button
           className="ds-btn"

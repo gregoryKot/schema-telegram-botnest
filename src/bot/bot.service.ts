@@ -200,6 +200,10 @@ export class BotService {
     });
   }
 
+  async deleteNote(userId: bigint, date: string) {
+    await this.prisma.note.deleteMany({ where: { userId, date } });
+  }
+
   async saveRating(
     userId: bigint,
     needId: NeedId,

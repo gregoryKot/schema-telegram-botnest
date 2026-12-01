@@ -26,7 +26,12 @@ function diaryRules(kind: 'schema' | 'mode' | 'gratitude'): Rule[] {
   ];
   const write = new RegExp(`^/api/diary/${kind}$`);
   const del = new RegExp(`^/api/diary/${kind}/\\d+$`);
-  return [simple('POST', write, ...all), simple('DELETE', del, ...all)];
+  // Удаление разбора «Что случилось» забирает его вклад из карточки режима.
+  const extra = kind === 'mode' ? ['/api/mode-notes'] : [];
+  return [
+    simple('POST', write, ...all),
+    simple('DELETE', del, ...all, ...extra),
+  ];
 }
 
 const SLOTS = { prefix: '/api/booking/slots' };
@@ -40,12 +45,16 @@ export const RULES: Rule[] = [
   simple('DELETE', /^\/api\/ysq-progress$/, '/api/ysq-progress'),
   simple('POST', /^\/api\/settings$/, '/api/settings', '/api/profile'), // mySchemaIds/myModeIds отдаёт и профиль
   simple('POST', /^\/api\/push\/(subscription|unsubscribe)$/, '/api/settings'), // notifyChannel: push ↔ telegram
+  // Заметки дня читает и «Мой путь» (journey.service.ts: лента и счётчик).
   {
     method: 'POST',
     pattern: /^\/api\/note$/,
-    targets: (_m, body) =>
-      str(body?.date) ? [`/api/note?date=${str(body?.date)}`] : [],
+    targets: (_m, body) => [
+      '/api/journey',
+      ...(str(body?.date) ? [`/api/note?date=${str(body?.date)}`] : []),
+    ],
   },
+  simple('DELETE', /^\/api\/note$/, { prefix: '/api/note' }, '/api/journey'),
   // saveRating (tracker.controller.ts): апдейтит ratings дня, при закрытии
   // всех потребностей триггерит стрик/задачи-по-стрику; history/insights
   // читают эти же ratings посуточно — их query-параметры (?days=N) заранее
@@ -120,6 +129,8 @@ export const RULES: Rule[] = [
   ...diaryRules('gratitude'),
   simple('POST', /^\/api\/schema-notes$/, '/api/schema-notes'),
   simple('POST', /^\/api\/mode-notes$/, '/api/mode-notes'),
+  simple('DELETE', /^\/api\/schema-notes\/[^/]+$/, '/api/schema-notes'),
+  simple('DELETE', /^\/api\/mode-notes\/[^/]+$/, '/api/mode-notes'),
   // Быстрые практики «Здесь и сейчас» (мини-апп).
   simple('POST', /^\/api\/practice-session$/, '/api/practice-sessions'),
   // Дневниковые инструменты (webapp/src/api.ts).
@@ -132,6 +143,8 @@ export const RULES: Rule[] = [
   simple('PATCH', /^\/api\/letters\/\d+$/, { prefix: '/api/letters' }),
   simple('DELETE', /^\/api\/letters\/\d+$/, { prefix: '/api/letters' }),
   simple('POST', /^\/api\/safe-place$/, '/api/safe-place'),
+  // «Мой путь» (journey.service.ts) берёт safePlace из той же таблицы.
+  simple('DELETE', /^\/api\/safe-place$/, '/api/safe-place', '/api/journey'),
   simple('POST', /^\/api\/flashcards$/, { prefix: '/api/flashcards' }),
   simple('DELETE', /^\/api\/flashcards\/\d+$/, { prefix: '/api/flashcards' }),
   simple('POST', /^\/api\/phrase-checks$/, '/api/phrase-checks'),

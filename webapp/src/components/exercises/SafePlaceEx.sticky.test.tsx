@@ -8,7 +8,7 @@ import { SafePlaceEx } from './SafePlaceEx';
 import { openFromSticky, stickyClasses } from '../../test-support/stickyAncestors';
 import { allCssRules, indexCssRules } from '../../styles/cssRules.test-helpers';
 
-vi.mock('../../api', () => ({ api: { saveSafePlace: vi.fn(), trackEvent: vi.fn() } }));
+vi.mock('../../api', () => ({ api: { saveSafePlace: vi.fn(), getSafePlace: vi.fn().mockResolvedValue(null), trackEvent: vi.fn() } }));
 
 it('SafePlaceEx: лист «Поговорить» из наклейки «самопомощь» — без липких предков', () => {
   render(<MemoryRouter><SafePlaceEx onBack={vi.fn()} /></MemoryRouter>);
