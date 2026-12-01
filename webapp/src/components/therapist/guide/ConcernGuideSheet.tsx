@@ -15,7 +15,7 @@ import { pointAction, textAction, type PlanFn } from './guidePlanAction';
 
 /** Строковые и списочные разделы статьи; режимы, схемы и техники — переходами (ниже). Вкладка — по guideTabsModel. */
 type TextKey =
-  | 'goal' | 'criteria' | 'origins' | 'comorbidity' | 'differential' | 'modeModel' | 'inSession'
+  | 'goal' | 'criteria' | 'origins' | 'comorbidity' | 'differential' | 'bodyImage' | 'modeModel' | 'inSession'
   | 'course' | 'crisis' | 'relationship' | 'psychoeducation' | 'formats' | 'evidence' | 'stuck';
 const WHOLE = new Set<string>(['goal', 'inSession']);
 
@@ -53,7 +53,7 @@ export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpen
       look={concernGuideLook(concern.id)} badge={<GuideClientBadge kind="concern" id={concern.id} />} more={concern.more} sources={concern.sources}
       tabs={{ kind: 'concern', articleId: concern.id, panels: {
         brief: <>{part('goal')}{part('modeModel')}<GuideRelated groups={groups} /></>,
-        diagnosis: <>{(['criteria', 'origins', 'comorbidity', 'differential'] as const).map(part)}</>,
+        diagnosis: <>{(['criteria', 'origins', 'comorbidity', 'differential', 'bodyImage'] as const).map(part)}</>,
         session: (
           <>
             <GuideVoice lines={concern.voice} address={at('voice')} />
