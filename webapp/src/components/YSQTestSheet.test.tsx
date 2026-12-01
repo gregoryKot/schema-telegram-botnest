@@ -233,6 +233,7 @@ describe('YSQTestSheet — результат: реальный подсчёт �
 
   it('брошенное новое прохождение не стирает схемы: при следующем открытии — прежний итог и черновик', async () => {
     seedResult(6);
+    mockApi.saveYsqProgress.mockReturnValue(new Promise(() => {})); // черновик не дошёл до сервера — сверка его не стирает
     renderSheet();
     await waitFor(() => expect(screen.getByText('Пройти заново')).toBeTruthy());
     fireEvent.click(screen.getByText('Пройти заново'));
