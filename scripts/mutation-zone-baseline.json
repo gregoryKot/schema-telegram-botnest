@@ -50,6 +50,9 @@
   "src/auth/merge-user-fields.ts": {
     "reason": "Вынесен из merge.service.ts (правило №10) до появления гейта мутационной зоны; в `mutate` не включён, мутации слияния полей пользователя не измеряются — долг волны, а не решение."
   },
+  "src/auth/revoke-all.ts": {
+    "reason": "Вынесен из auth.service.ts (правило №10): refresh-logout.ts в храповике размера и расти не может; в `mutate` не включён — долг волны, покрыт тестом шва в auth.service.spec.ts."
+  },
   "src/auth/security-log-alert.ts": {
     "reason": "Выделен из security-log.service.ts (в `mutate` golden-auth): текст DM владельцу о событии безопасности — белый список полей без данных человека. В `mutate` не включён, прогона Stryker по нему не было — мутации текста и списка полей не измеряются, их держит security-log.service.spec.ts (точный текст и маркеры PII); долг волны, а не решение."
   },
