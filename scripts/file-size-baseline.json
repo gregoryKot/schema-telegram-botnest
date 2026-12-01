@@ -1537,7 +1537,7 @@
   "shared/src/tasks/catalog/taskWhyHealthy.ts": 9,
   "shared/src/tasks/catalog/taskWhyModes.ts": 104,
   "shared/src/tasks/catalog/taskWhyReiss.ts": 10,
-  "shared/src/tasks/catalog/taskWhySchemas.ts": 67,
+  "shared/src/tasks/catalog/taskWhySchemas.ts": 71,
   "shared/src/tasks/catalog/taskWhyStevens.ts": 17,
   "shared/src/tasks/taskDigest.ts": 63,
   "shared/src/tasks/taskPayload.ts": 46,
