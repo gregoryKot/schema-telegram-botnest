@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { api } from '../api';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useTr } from '../utils/addressForm';
@@ -8,14 +8,9 @@ import { FlashcardHistoryList, FlashcardView } from './flashcard/FlashcardHistor
 import { StepMode, StepResponse, StepNeed, StepAction } from './flashcard/FlashcardSteps';
 import { flashcardSummary } from './flashcard/flashcardLook';
 import '../styles/sheet-tasks.css';
-import {
-  STORAGE_KEY,
-  buildModes,
-  NEEDS,
-  STEPS,
-  loadLocal,
-} from './schemaFlashcard/constants';
+import { buildModes, NEEDS, STEPS, loadLocal } from './schemaFlashcard/constants';
 import type { FlashcardEntry, Step } from './schemaFlashcard/types';
+import { writeFlashcardMirror } from './schemaFlashcard/mirror';
 
 interface Props { onClose: () => void; onOpenTracker?: () => void; onComplete?: () => void; }
 
@@ -34,17 +29,20 @@ export function SchemaFlashcard({ onClose, onOpenTracker, onComplete }: Props) {
   const [viewing,      setViewing]      = useState<FlashcardEntry | null>(null);
   const [syncFailed,   setSyncFailed]   = useState(false);
   const [showHistory,  setShowHistory]  = useState(false);
+  const savedHere = useRef(false); // ответ сервера мог уйти до локального сохранения
 
   useEffect(() => {
     api.getFlashcards().then(rows => {
-      setAllCards(rows.map(r => ({
+      const fromServer = rows.map(r => ({
         id: r.id,
         date: new Date(r.createdAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }),
         mode: r.modeId,
         reflection: r.reflection ?? '',
         needId: r.needId,
         action: r.action ?? '',
-      })));
+      }));
+      setAllCards(fromServer);
+      if (!savedHere.current) writeFlashcardMirror(fromServer.slice(0, 20));
     }).catch(e => console.error('getFlashcards failed', e)); // деградация до локальных карточек
   }, []);
 
@@ -58,7 +56,8 @@ export function SchemaFlashcard({ onClose, onOpenTracker, onComplete }: Props) {
       mode: selectedMode!, reflection, needId: selectedNeed!, action,
     };
     const cards = [entry, ...loadLocal()].slice(0, 20);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    savedHere.current = true;
+    writeFlashcardMirror(cards);
     setAllCards(cards);
     // Карточка уже в localStorage; серверная копия — для других устройств и
     // терапевта. Её потерю раньше глушили молча — теперь экран честен.
