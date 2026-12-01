@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { api, type ClientConceptualization, type UserId } from '../../api';
 import { announceConceptAppended } from '../../components/modeMap/conceptAppendedEvent';
 import { useTherapyClientList } from '../../components/therapist/useTherapyClientList';
+import { useScreenShare } from '../../components/appShell/screenShareMode';
 import { GuideClientScope } from '../../components/therapist/guide/GuideClientScope';
 import { CONCEPT_FIELD } from '../../components/therapist/guide/useDetailConceptAdd';
 import { GuideClientsPickContext, type ClientConcept, type GuideEntryKind } from '../../components/therapist/guide/guideClientsPick';
@@ -41,9 +42,10 @@ function useConceptClients(skip: boolean) {
  * Запись листа дописывается в концептуализацию клиента (`add`) и снимается оттуда (`remove`) — из плашки или из блока «У клиентов».
  */
 export function useReferenceClient(fixed?: GuideMarkClient) {
-  const { clients, roster, changed } = useConceptClients(!!fixed);
+  const screenShare = useScreenShare(); // показ экрана: в справочнике только клиент карточки
+  const { clients, roster, changed } = useConceptClients(!!fixed || screenShare);
   const [pickedId, setPickedId] = useState<string | null>(null);
-  const picked = pickedId ? clients.find((c) => String(c.id) === pickedId) ?? null : null;
+  const picked = pickedId && !screenShare ? clients.find((c) => String(c.id) === pickedId) ?? null : null;
   const pick = useCallback((c: ClientConcept, kind: GuideEntryKind) => {
     api.trackEvent('guide_client_context_open', { from: 'guide_clients', kind });
     setPickedId(String(c.id));
@@ -64,7 +66,7 @@ export function useReferenceClient(fixed?: GuideMarkClient) {
   const pickValue = useMemo(() => ({ clients, pick, roster, add, remove }), [clients, pick, roster, add, remove]);
   const onAdd = useMemo(() => picked && ((kind: GuideEntryKind, id: string) => add(picked.id, kind, id, 'badge')), [picked, add]);
   const onRemove = useMemo(() => picked && ((kind: GuideEntryKind, id: string) => remove(picked.id, kind, id, 'badge')), [picked, remove]);
-  const scope = (children: ReactNode) => (fixed ? children : (
+  const scope = (children: ReactNode) => (fixed || screenShare ? children : (
     <GuideClientsPickContext.Provider value={pickValue}>
       <GuideClientScope
         client={picked ?? undefined} modeIds={picked?.modeIds ?? NONE} schemaIds={picked?.schemaIds ?? NONE}
