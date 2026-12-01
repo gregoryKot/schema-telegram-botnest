@@ -134,10 +134,6 @@
     "status": "action",
     "reason": "отмена записи клиентом, сама ничего не добавляет"
   },
-  "POST /api/childhood-ratings": {
-    "status": "hole",
-    "reason": "колесо детства не сбросить, видит терапевт; зеркало childhood_wheel_done не чистится"
-  },
   "POST /api/client-booking/book": {
     "undo": "POST /api/booking/cancel/:param"
   },
@@ -176,10 +172,6 @@
   "POST /api/init": {
     "status": "action",
     "reason": "вход в приложение: создаёт пользователя, удаление — DELETE /api/user"
-  },
-  "POST /api/note": {
-    "status": "hole",
-    "reason": "заметку дня не удалить и не очистить: пустое сохранение заблокировано, DELETE нет"
   },
   "POST /api/pair/invite": {
     "undo": "DELETE /api/pair"
