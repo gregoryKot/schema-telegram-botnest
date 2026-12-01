@@ -1,7 +1,6 @@
 import type { GuideArticleKind } from './addressFormat';
 
-// Единая таблица порядка и названий смыслов листа справочника: листы ставят разделы по ней,
-// сверка на отрендеренных листах — guideSectionOrder.test.tsx. Имена полей статьи (ключи адресов) не меняются.
+// Порядок и названия смыслов листа справочника: листы ставят разделы по ней (сверка — guideSectionOrder.test.tsx); ключи адресов не меняются.
 export const DO_TITLE = 'Что делать';
 export const SAY_TITLE = 'Что сказать клиенту';
 /** Речь самого режима или клиента (изнутри) — отдельный смысл от реплик терапевта; поля такого вида пока нет. */
@@ -126,6 +125,7 @@ export const SECTION_SLOT: Record<
     origins: 'diagnosis',
     comorbidity: 'diagnosis',
     differential: 'diagnosis',
+    bodyImage: 'diagnosis',
     voice: 'say',
     techniques: 'do',
     inSession: 'do',
