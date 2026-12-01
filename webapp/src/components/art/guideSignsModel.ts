@@ -20,7 +20,7 @@ import { RAFAELI_PRACTICE_NOTE_SIGN } from './practiceSignsRafaeli';
 import { FARRELL_SHAW_PRACTICE_NOTE_SIGN } from './practiceSignsFarrellShaw';
 import { ROEDIGER_PRACTICE_NOTE_SIGN } from './practiceSignsRoediger';
 import { VREESWIJK_PRACTICE_NOTE_SIGN } from './practiceSignsVreeswijk';
-import { COUPLES_REISS_PRACTICE_NOTE_SIGN } from './practiceSignsChain';
+import { COUPLES_REISS_PRACTICE_NOTE_SIGN } from './practiceSignsSimpson';
 import { getModeById, getSchemaById, SCHEMA_DOMAINS } from '../../schemaTherapyData';
 
 /** Все знаки листов: по группе режимов, общий знак режимов, по технике, по разделу «Для терапевта».
