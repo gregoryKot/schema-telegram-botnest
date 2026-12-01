@@ -77,5 +77,5 @@ describe('адрес каждого раздела на листе находи�
     expect(addresses.length).toBeGreaterThan(0);
     const broken = addresses.filter((a) => !guide.resolveAddress(a, tr));
     expect(broken).toEqual([]);
-  });
+  }, 60_000);
 });

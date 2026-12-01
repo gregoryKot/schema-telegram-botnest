@@ -88,6 +88,10 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 16–18, сверка — techniques/allSimpson.ts и links.test.ts)',
   },
   {
+    file: 'shared/src/schemaTherapy/guide/techniques/simpsonK/',
+    why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 28–30, сверка — techniques/allSimpson.ts и links.test.ts)',
+  },
+  {
     file: 'shared/src/schemaTherapy/guide/techniques/simpsonJ/',
     why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 19–21, сверка — techniques/allSimpson.ts и links.test.ts)',
   },

@@ -6,7 +6,7 @@ import { buildAnxietyGuide } from './anxiety';
 import { buildCouplesGuide } from './couples';
 import { buildDepressionGuide } from './depression';
 import { buildInfantRegulationGuide } from './infantRegulation';
-import { buildEatingDisordersWithSimpsonL } from './eatingSimpsonLWrap';
+import { buildEatingDisordersWithSimpsonK } from './eatingSimpsonKWrap';
 import {
   buildBpdWithSimpson,
   buildClusterCWithSimpson,
@@ -34,7 +34,7 @@ export const CONCERN_BUILDERS: ConcernGuideBuilder[] = [
   buildAdolescentsGuide,
   buildCouplesGuide,
   buildPtsdWithSimpson,
-  buildEatingDisordersWithSimpsonL,
+  buildEatingDisordersWithSimpsonK,
   buildNeurodivergenceWithSimpson,
   buildRelationshipGuide,
   buildInfantRegulationGuide,

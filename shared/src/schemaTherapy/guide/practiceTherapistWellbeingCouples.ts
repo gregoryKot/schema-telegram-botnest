@@ -1,4 +1,5 @@
 import { therapistWellbeingVoice } from './practiceTherapistCambridgeC';
+import { therapistWellbeingSimpsonMore } from './practiceTherapistWellbeingSimpson';
 import { therapistWellbeingMore } from './practiceTherapistRoedigerPartner';
 
 /** therapist_wellbeing: голос прежний, «Подробнее» с самопомощью терапевта пар [Симеоне-ДиФранческо, прил. А]; вынесено из practiceTherapist.ts. */
@@ -6,6 +7,7 @@ export const wellbeingVoice = therapistWellbeingVoice;
 
 export const wellbeingMoreAll: string[] = [
   ...therapistWellbeingMore,
+  ...therapistWellbeingSimpsonMore,
   'Список Норкросса и Гая из книги о парах [Симеоне-ДиФранческо, прил. А]. Сверять жизнь с ценностями (опросник ценностей из ACT), сформулировать личную миссию. Добавлять приятное: картинная галерея, концерт, новое место, время с друзьями, ежегодная поездка к морю. Работа часто сталкивает с тёмным в людях, и это уравновешивают красотой мира.',
   'После критического инцидента поговорить с кем-нибудь как можно скорее. Заранее договориться с коллегой, которому можно позвонить в любой момент [Симеоне-ДиФранческо, прил. А].',
   'Супервизия — групповая и регулярная индивидуальная. Личная терапия — первая мера в периоды стресса, а не последнее вынужденное средство [Симеоне-ДиФранческо, прил. А].',
