@@ -126,8 +126,10 @@ export const buildSharedApi = (t: ApiTransport) => ({
     t.postJson<{ code: string; url: string }>('/api/pair/invite', {}),
   joinPair: (code: string) => t.post('/api/pair/join', { code }),
   leavePair: (code: string) => t.del('/api/pair', { code }),
-  getChildhoodRatings: () => t.get<Record<string, number>>('/api/childhood-ratings'),
-  saveChildhoodRatings: (ratings: Record<string, number>) => t.post('/api/childhood-ratings', ratings),
+  getChildhoodRatings: () =>
+    t.get<Record<string, number>>('/api/childhood-ratings'),
+  saveChildhoodRatings: (ratings: Record<string, number>) =>
+    t.post('/api/childhood-ratings', ratings),
   deleteChildhoodRatings: () => t.del('/api/childhood-ratings'),
   getYsqResult: () =>
     t.get<{ answers: number[]; completedAt: string } | null>('/api/ysq-result'),
