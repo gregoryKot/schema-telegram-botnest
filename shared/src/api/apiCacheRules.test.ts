@@ -28,13 +28,13 @@ describe('applyMutationInvalidation', () => {
     expect(f['/api/settings']).toHaveBeenCalledTimes(1);
   });
 
-  it('POST /api/settings сбрасывает settings, не трогает profile', async () => {
+  it('POST /api/settings сбрасывает settings и profile (мои схемы/режимы живут в обоих)', async () => {
     const f = await seed(['/api/settings', '/api/profile']);
     applyMutationInvalidation('POST', '/api/settings', '{}');
     await cachedGet('/api/settings', f['/api/settings']);
     await cachedGet('/api/profile', f['/api/profile']);
     expect(f['/api/settings']).toHaveBeenCalledTimes(2);
-    expect(f['/api/profile']).toHaveBeenCalledTimes(1);
+    expect(f['/api/profile']).toHaveBeenCalledTimes(2);
   });
 
   it('POST /api/note сбрасывает ТОЛЬКО ключ своей даты', async () => {
@@ -69,6 +69,22 @@ describe('applyMutationInvalidation', () => {
     await cachedGet('/api/journey', f['/api/journey']);
     expect(f['/api/note?date=2026-08-01']).toHaveBeenCalledTimes(2);
     expect(f['/api/journey']).toHaveBeenCalledTimes(2);
+  });
+
+  it('DELETE /api/practices/:id сбрасывает практики, планы, историю и «Мой путь»', async () => {
+    const keys = [
+      '/api/practices?needId=safety',
+      '/api/plan/pending',
+      '/api/plan/7',
+      '/api/plans/history?days=30',
+      '/api/journey',
+    ];
+    const f = await seed(keys);
+    applyMutationInvalidation('DELETE', '/api/practices/3', undefined);
+    for (const k of keys) {
+      await cachedGet(k, f[k]);
+      expect(f[k]).toHaveBeenCalledTimes(2);
+    }
   });
 
   it('POST /api/practices с известным needId сбрасывает только этот needId', async () => {
