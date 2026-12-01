@@ -12,4 +12,8 @@ export const COUPLES_REISS_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   cst_bulimia: 'phase_steps',
   eating_group: 'group_ring',
   eating_recovery_blocks: 'block_wall',
+  group_formats: 'group_formats',
+  group_inpatient: 'group_inpatient',
+  group_brief_cbt: 'group_brief_steps',
+  group_psychodynamic: 'group_depth',
 };
