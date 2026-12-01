@@ -123,7 +123,7 @@ for (const size of WIDE) {
     await expect(
       page.getByRole('heading', { name: 'Справочник' }),
     ).toBeVisible();
-    const last = page.getByRole('button', { name: 'Хороший Родитель' });
+    const last = page.getByRole('button', { name: 'Мечтатель' }); // последняя строка листа «Неофициальные режимы»
     await expect(last).toBeAttached();
 
     const scroller = page.locator('.canvas .page');

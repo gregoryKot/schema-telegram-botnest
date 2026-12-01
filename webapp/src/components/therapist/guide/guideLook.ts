@@ -7,6 +7,7 @@ import {
   PAPER_HUE, domainLook, modeLook, type PaperHue, type SheetLook,
 } from '../../../../../shared/src/theme/entityLook';
 import { getModeById, getSchemaById } from '../../../schemaTherapyData';
+import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/content/modeProposed';
 import { practiceNoteSign, TECHNIQUE_SIGN } from '../../art/guideSignsModel';
 
 /** Нейтральная бумага листа без своей группы (персик). */
@@ -32,7 +33,8 @@ export const PRACTICE_GROUP_HUE: Record<PracticeGroupId, PaperHue> = {
 };
 
 /** Режим: бумага группы, знак — свой («Сердитый Ребёнок» — Flare) или группы; режим без группы — общий вид режимов. */
-export const modeGuideLook = (modeId: string): SheetLook => modeLook(modeId, getModeById(modeId)?.groupId);
+export const modeGuideLook = (modeId: string): SheetLook =>
+  modeLook(modeId, getModeById(modeId)?.groupId ?? getProposedModeById(modeId)?.groupId);
 
 /** Схема: бумага и знак домена; неизвестная схема — null (лист без картинки). */
 export const schemaGuideLook = (schemaId: string): SheetLook | null => domainLook(getSchemaById(schemaId)?.domainId ?? '');

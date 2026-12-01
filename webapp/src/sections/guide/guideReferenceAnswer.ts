@@ -4,6 +4,7 @@ import { normalizeSearchText } from '../../../../shared/src/utils/searchNormaliz
 import { bodyKey } from './guideReferenceBody';
 import { leafGroups } from './guideReferenceCoping';
 import type { Reference, ReferenceItem, ReferenceTexts } from './guideReferenceModel';
+import { allModeGuides } from './guideReferenceProposed';
 import { parseSearchQuery, textTokens } from '../../../../shared/src/search/searchQuery';
 
 /**
@@ -72,7 +73,7 @@ export function buildAnswerSources(texts: ReferenceTexts, tr: Tr): AnswerSources
     entry[kind].push(id);
     users.set(key, entry);
   };
-  texts.buildModeGuides(tr).forEach((g) => {
+  allModeGuides(texts, tr).forEach((g) => {
     g.techniques.forEach((t) => use(bodyKey({ kind: 'technique', id: t }), 'mode', g.modeId));
     sources.set(bodyKey({ kind: 'mode', id: g.modeId }), {
       work: [g.goal, g.relationship, g.experiential, g.cognitive, g.behavioral].filter((s): s is string => !!s),

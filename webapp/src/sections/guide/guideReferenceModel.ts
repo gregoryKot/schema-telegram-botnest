@@ -15,6 +15,7 @@ import { practiceGroups, techniqueGroups } from './guideReferenceTechniques';
 import { buildNeedGuides, needGroups } from './guideReferenceNeeds';
 import { concernGroups } from './guideReferenceConcerns';
 import { phaseGroups } from './guideReferencePhases';
+import { proposedGroup } from './guideReferenceProposed';
 
 export type ReferenceTab = 'modes' | 'schemas' | 'needs' | 'techniques' | 'concerns' | 'path' | 'practice';
 
@@ -68,7 +69,7 @@ export const referenceLayout = (tab: ReferenceTab, searching: boolean): Referenc
 export type ReferenceTexts = Pick<
   Guide,
   'buildModeGuides' | 'buildSchemaDomainGuides' | 'buildTechniqueGuides' | 'practiceNotes' | 'buildConcernGuides' | 'buildPhaseGuides'
-> & Partial<Pick<Guide, 'needGuides'>>;
+> & Partial<Pick<Guide, 'needGuides' | 'buildProposedModeGuides'>>;
 
 const nonEmpty = (groups: ReferenceGroup[]) => groups.filter((g) => g.items.length > 0);
 /** Лист без подписи и знака: домен, которого нет в таблице вида, не красится чужим оттенком. */
@@ -81,14 +82,14 @@ export function buildReference(texts: ReferenceTexts, tr: Tr): Reference {
     texts.buildSchemaDomainGuides(tr).flatMap((d) => d.schemas.map((s) => s.schemaId)),
   );
   return {
-    modes: mergeCoping(nonEmpty(MODE_GROUPS.map((g) => ({
+    modes: nonEmpty([...mergeCoping(nonEmpty(MODE_GROUPS.map((g) => ({
       key: g.id,
       title: g.group,
       look: modeGroupLook(g.id),
       items: g.items
         .filter((m) => modeIds.has(m.id))
         .map((m) => ({ kind: 'mode' as const, id: m.id, name: m.name, sign: modeGuideLook(m.id).sign })),
-    })))),
+    })))), proposedGroup(texts, tr)]),
     schemas: nonEmpty(SCHEMA_DOMAINS.map((d) => ({
       key: d.id,
       title: d.domain,

@@ -6,6 +6,12 @@ import { MORE_SOURCES as BOOKS } from './sourcesShelf';
 export const MORE_SOURCES: GuideSource[] = [
   ...BOOKS,
   {
+    key: 'Эдвардс, 2022',
+    author: 'D. J. A. Edwards',
+    title:
+      'Using Schema Modes for Case Conceptualization in Schema Therapy: An Applied Clinical Approach. Frontiers in Psychology, 12',
+  },
+  {
     key: 'Филипсен, 2017',
     author:
       'A. Philipsen, A. P. Lam, S. Breit, C. Lücke, H. H. Müller, S. Matthies',

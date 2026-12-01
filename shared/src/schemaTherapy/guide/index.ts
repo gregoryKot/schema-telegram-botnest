@@ -11,6 +11,7 @@ import type {
 } from './types';
 import { MODE_BUILDERS } from './modes/all';
 import { withSessionSigns } from './modes/arntzModeMore';
+import { buildProposedModeGuides } from './modes/proposed';
 import { SCHEMA_DOMAIN_BUILDERS } from './schemas/domains';
 import { TECHNIQUE_BUILDERS } from './techniques/allSimpson';
 import { buildPracticeNotes } from './practiceArntzAll';
@@ -25,9 +26,17 @@ export function buildTechniqueGuides(tr: Tr): TechniqueGuide[] {
   return TECHNIQUE_BUILDERS.flatMap((build) => build(tr));
 }
 
-/** Раздел режима; null — у режима нет своего раздела (свой режим терапевта). */
+/** Разделы неофициальных режимов (#2079): только справочник, вне ALL_MODES. */
+export { buildProposedModeGuides };
+
+/** Раздел режима, в том числе неофициального; null — своего раздела нет (свой режим терапевта). */
 export function modeGuide(tr: Tr, modeId: string): ModeGuide | null {
-  return buildModeGuides(tr).find((g) => g.modeId === modeId) ?? null;
+  const found = (g: ModeGuide) => g.modeId === modeId;
+  return (
+    buildModeGuides(tr).find(found) ??
+    buildProposedModeGuides(tr).find(found) ??
+    null
+  );
 }
 
 /** Домены схем в порядке справочника, со своими схемами. */
