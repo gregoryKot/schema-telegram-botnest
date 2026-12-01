@@ -23,6 +23,8 @@ export interface CreateDonationDto {
   source?: 'app' | 'game';
   email?: string;
   comment?: string;
+  /** Вошедший донор (из проверенной подписи, не из тела). */
+  userId?: bigint;
 }
 
 @Injectable()
@@ -68,6 +70,7 @@ export class DonationService {
             email: dto.email?.trim() || null,
             comment: dto.comment?.trim() || null,
             status: 'pending',
+            userId: dto.userId ?? null,
           },
           SCHEMA,
         ),

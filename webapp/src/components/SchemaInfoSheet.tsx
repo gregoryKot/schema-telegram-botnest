@@ -1,6 +1,6 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { useHistorySheet } from '../hooks/useHistorySheet';
-import { useYsqLocalState } from '../../../shared/src/hooks/ysqProgressStore';
+import { useYsqLocalState } from '../../../shared/src/hooks/ysqProgressHooks';
 import { TherapyLine } from './therapy/TherapyLine';
 import { useTherapyBridgeTexts } from './therapy/useTherapyBridgeTexts';
 import { api } from '../api';

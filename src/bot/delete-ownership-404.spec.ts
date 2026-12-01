@@ -30,6 +30,9 @@ function prismaWith(count: number) {
     userFlashcard: fake(count),
     userPractice: fake(count),
     practicePlan: fake(count),
+    user: {
+      findUnique: jest.fn(async () => ({ notifyTimezone: 'Europe/Moscow' })),
+    },
     // Чек-ин — транзакция под локом перепланировки (replace-pending.ts).
     $executeRaw: jest.fn(async () => 0),
   };

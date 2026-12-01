@@ -65,6 +65,7 @@ describe('Реестр экспорта данных ↔ schema.prisma / FIELD_P
       'WebSession',
       'TherapistRequest',
       'Booking', // отвязывается при удалении аккаунта, а не удаляется (account.delete.ts)
+      'Donation', // обезличивается при удалении аккаунта, а не удаляется (account.delete.ts)
     ]);
     const expModels = new Set(Object.keys(EXPORT_POLICY));
     const onlyDelete = [...delModels].filter((m) => !expModels.has(m));
