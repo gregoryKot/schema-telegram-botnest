@@ -40,6 +40,12 @@ export const withJourney = (rules: Rule[]): Rule[] =>
     JOURNEY_SOURCE_MUTATIONS.some(
       ([m, u]) => m === r.method && r.pattern.test(u),
     )
-      ? { ...r, targets: (m, b) => [...(r.targets?.(m, b) ?? []), JOURNEY] }
+      ? {
+          ...r,
+          targets: (m, b) => {
+            const t = r.targets?.(m, b) ?? [];
+            return t.includes(JOURNEY) ? t : [...t, JOURNEY];
+          },
+        }
       : r,
   );
