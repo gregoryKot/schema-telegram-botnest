@@ -8,4 +8,5 @@ export const COUPLES_REISS_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   ...REISS_PRACTICE_NOTE_SIGN,
   eating_assessment: 'illness_chairs',
   critic_or_overcontroller: 'double_ask',
+  connection_limits_balance: 'balance_grid',
 };

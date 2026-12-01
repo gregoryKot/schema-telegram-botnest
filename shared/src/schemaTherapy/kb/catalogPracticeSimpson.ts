@@ -6,4 +6,5 @@ export const PRACTICE_CATALOG_SIMPSON: readonly CatalogTopic[] = [
   ...PRACTICE_CATALOG_REISS,
   w('eating_assessment'),
   w('critic_or_overcontroller'),
+  w('connection_limits_balance'),
 ];

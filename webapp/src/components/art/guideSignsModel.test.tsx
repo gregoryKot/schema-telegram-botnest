@@ -154,6 +154,7 @@ const NOTE_IDS = [
   'demand_avoidance_stance',
   'eating_assessment',
   'critic_or_overcontroller',
+  'connection_limits_balance',
   'rejection_sensitivity',
   'positive_schemas',
   'broaching_difference',
