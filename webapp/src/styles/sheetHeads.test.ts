@@ -34,7 +34,7 @@ const REMOVED = [
 /** Свой класс «back»/«title»/«h1» у любого префикса среза: кегль задаёт только ds-*. */
 const HEAD_CLASS = /^\.(?:st|aa|ap|ex2|sd)-(?:back|title|h1)(?:--[a-z0-9-]+)?$/;
 /** Обёртки над ds-sub/ds-h1/ds-h2, оставленные ради отступов: кегля не задают. */
-const NO_FONT_SIZE = ['.ap-lead', '.aa-lead', '.ex2-title', '.sd-journey-title'];
+const NO_FONT_SIZE = ['.ap-lead', '.ex2-title', '.sd-journey-title'];
 
 describe('шапки листов и страниц — только ds-sheet-head/ds-back (#906)', () => {
   it.each(REMOVED)('%s не объявлен ни в одном css среза', (cls) => {

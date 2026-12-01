@@ -144,7 +144,7 @@ export function AppSections({
             <SchemasSection
               onOpenSchema={ov.openSchema}
               onOpenTracker={() => { ov.setTrackerNeedId(null); ov.setShowTrackerOverlay(true); }}
-              childhoodRatings={childhoodRatings} onOpenSettings={() => ov.setShowSettings(true)}
+              childhoodRatings={childhoodRatings}
               onOpenChildhoodWheel={() => ov.setShowChildhoodWheel(true)}
             />
           </ErrorBoundary>
