@@ -55,11 +55,11 @@ export function TechniqueJournalBlock({ detail, takeFocus, onOpenSession }: Prop
     onOpenSession(noteId);
   });
 
-  // Пустой журнал не показывается: как он наполняется, видно в «Плане работы». Лист снятой последней отметки остаётся открытым.
-  if (days.length === 0 && !load?.failed && !work.failed) return guide.anyOpen ? guide.sheets : null;
+  // Пустой журнал не показывается (как он наполняется, видно в «Плане работы»); листы — вне секции, чтобы не пересоздаваться.
+  const empty = days.length === 0 && !load?.failed && !work.failed;
 
   return (
-    <section ref={ref} className="tb-journal" aria-labelledby={titleId}>
+    <>{!empty && <section ref={ref} className="tb-journal" aria-labelledby={titleId}>
       <div className="ds-h3" id={titleId}>На сессиях</div>
       <div className="tb-meta">Что делали на сессиях: пункты «Что делали» из итогов сессий и техники с отметкой «Делали сегодня» из подсказок к режимам и схемам. Клиенту журнал не виден.</div>
       {load?.failed && (
@@ -74,9 +74,9 @@ export function TechniqueJournalBlock({ detail, takeFocus, onOpenSession }: Prop
       {days.length > 0 && (
         <JournalDays days={days} modeLinks={source.modeLinks} customModes={customModes} onOpenMark={guide.openMark} onOpenSession={openSession} />
       )}
-      {/* Тексты листов — чанк подсказок: пустой журнал его не грузит. */}
-      {(days.length > 0 || guide.anyOpen) && guide.sheets}
-    </section>
+    </section>}
+    {/* Тексты листов — чанк подсказок: пустой журнал его не грузит. Лист снятой последней отметки остаётся открытым. */}
+    {(days.length > 0 || guide.anyOpen) && guide.sheets}</>
   );
 }
 
