@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { encrypt } from '../utils/crypto';
-import { deleteOwned } from '../utils/require-affected';
 import { checkinPlan, removePlan } from '../notification/missed-plan';
 import { readPlan, readPractice } from './encrypted-rows';
+import { deletePracticeAndScrubPlans } from './practice-delete';
 
 // Практики (пользовательские заметки-упражнения на потребность) и планы
 // (запланированная практика на дату + чек-ин выполнения).
@@ -29,7 +29,7 @@ export class PracticesService {
   }
 
   async deletePractice(userId: bigint, id: number) {
-    await deleteOwned(this.prisma.userPractice, id, userId);
+    await deletePracticeAndScrubPlans(this.prisma, userId, id);
   }
 
   // ─── Plans ────────────────────────────────────────────────────────────────

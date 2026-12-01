@@ -14,8 +14,9 @@ const fake = (count: number) => ({
   // Чек-ин плана ищет строку (id, userId) и считает неотмеченные планы дня
   // (src/notification/missed-plan.ts).
   findFirst: jest.fn(async () =>
-    count ? { scheduledDate: '2026-07-20' } : null,
+    count ? { scheduledDate: '2026-07-20', needId: 'safety', text: 'x' } : null,
   ),
+  findMany: jest.fn(async () => []),
   count: jest.fn(async () => count),
 });
 

@@ -59,6 +59,22 @@ describe('applyMutationInvalidation', () => {
     expect(f['/api/note?date=2026-08-02']).toHaveBeenCalledTimes(1);
   });
 
+  it('DELETE /api/practices/:id сбрасывает практики, планы, историю и «Мой путь»', async () => {
+    const keys = [
+      '/api/practices?needId=safety',
+      '/api/plan/pending',
+      '/api/plan/7',
+      '/api/plans/history?days=30',
+      '/api/journey',
+    ];
+    const f = await seed(keys);
+    applyMutationInvalidation('DELETE', '/api/practices/3', undefined);
+    for (const k of keys) {
+      await cachedGet(k, f[k]);
+      expect(f[k]).toHaveBeenCalledTimes(2);
+    }
+  });
+
   it('POST /api/practices с известным needId сбрасывает только этот needId', async () => {
     const f = await seed([
       '/api/practices?needId=safety',
