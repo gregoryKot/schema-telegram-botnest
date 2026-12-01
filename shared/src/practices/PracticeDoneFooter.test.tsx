@@ -85,6 +85,11 @@ describe('PracticeDoneFooterSite', () => {
     expect(screen.getByText('поделиться →')).toBeTruthy();
   });
 
+  it('ноль заходов — делиться нечем: ссылки нет', () => {
+    render(<PracticeDoneFooterSite count={0} onShare={vi.fn()} />);
+    expect(screen.queryByText('поделиться →')).toBeNull();
+  });
+
   it('«поделиться» без счётчика — с начала строки; packed — сразу за счётчиком', () => {
     const { container, rerender } = render(
       <PracticeDoneFooterSite count={null} onShare={vi.fn()} />,

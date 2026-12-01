@@ -6,7 +6,7 @@ import { DAY_NAMES } from './clientSheetHelpers';
 import type { ClientDetail } from './clientSheetTypes';
 import { EditFormActions } from './EditFormActions';
 
-/** «Дни встреч» — строка блока «Встречи» (b30): еженедельные дни сессий; правка как в мини-аппе (SessionCard). */
+/** «Дни встреч» — строка блока «Встречи» (b30, #2047): еженедельные дни сессий; правка как в мини-аппе (SessionCard). */
 export function MeetingDaysCard({ selectedClient, detail }: { selectedClient: TherapyClientSummary; detail: ClientDetail }) {
   const { saveSessionInfo, sessionInfoSaving, sessionInfoError } = detail;
   const [editing, setEditing] = useState(false);
@@ -14,7 +14,7 @@ export function MeetingDaysCard({ selectedClient, detail }: { selectedClient: Th
   const saved = sortMeetingDays(selectedClient.meetingDays ?? []);
   return (
     <div className="tk-meet-row">
-      <h2 className="ds-label">Дни встреч</h2>
+      <span className="tk-meet-key">Дни встреч</span>
       {editing ? (
         <div className="tk-edit-form">
           <div className="tk-days" role="group" aria-label="Дни встреч" style={hueStyle(undefined)}>

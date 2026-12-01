@@ -171,7 +171,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
             {clientTab === 'tasks' && (
               <ClientTasksTab
                 detail={detail} onAssign={openAssign} onTasksChanged={digests.invalidate}
-                onOpenConcept={() => detail.setClientTab('concept')} takeJournalFocus={takeJournalFocus} onOpenSession={openSession}
+                takeJournalFocus={takeJournalFocus} onOpenSession={openSession}
               />
             )}
 

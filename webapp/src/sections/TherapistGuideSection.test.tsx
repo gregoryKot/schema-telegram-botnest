@@ -76,7 +76,7 @@ describe('TherapistGuideSection', () => {
     expect(within(group).getByRole('button', { name: 'Уязвимый Ребёнок' })).toBeTruthy();
     // режим без своего раздела в справочнике в список не попадает
     expect(screen.queryByRole('button', { name: 'Одинокий Ребёнок' })).toBeNull();
-    expect(screen.getByText(/по книгам схема-терапии/)).toBeTruthy();
+    expect(screen.getByText(/Что делают со схемами и режимами — по книгам/)).toBeTruthy();
     // оговорка об источниках и адрес для ошибок — сразу под шапкой (на сайте — Telegram автора)
     expect(screen.getByText(/могут содержать ошибки/).textContent).toMatch(/обязательно напиши: @kotlarewski$/);
     expect(screen.getByRole('link', { name: '@kotlarewski' }).getAttribute('href')).toBe('https://t.me/kotlarewski');

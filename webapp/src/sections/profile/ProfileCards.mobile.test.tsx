@@ -13,31 +13,26 @@ vi.mock('../../components/useIsMobile', () => ({ useIsMobile: () => phone.value 
 afterEach(() => { cleanup(); phone.value = true; });
 
 describe('ProfileHeader', () => {
-  // Один состав на любой ширине (#906): надпись, «Мой путь», подпись с именем и днями,
-  // ссылка «Настроить экран» и шестерёнка «Настройки» — телефон ничего не выбрасывает.
-  it.each([true, false])('телефон=%s: надпись и ds-h1 «Мой путь», имя и дни — в подписи', (mobile) => {
+  // Один состав на любой ширине (#906): «Мой профиль», подпись с именем и днями, «Настроить экран».
+  // «Мой путь» — имя плитки ленты, не заголовок экрана (#2047).
+  it.each([true, false])('телефон=%s: ds-h1 «Мой профиль» без надписи-дубля, имя и дни — в подписи', (mobile) => {
     phone.value = mobile;
     const { container } = render(<ProfileHeader displayName="Аня" totalDays={21} onCustomize={() => {}} />);
-    expect(screen.getByText('Профиль', { selector: '.ds-eyebrow' })).toBeTruthy();
+    expect(container.querySelector('.ds-eyebrow')).toBeNull();
     const h1 = screen.getByRole('heading', { level: 1 });
-    expect(h1.textContent).toBe('Мой путь');
+    expect(h1.textContent).toBe('Мой профиль');
     expect(h1.className).toContain('ds-h1');
     expect(container.querySelector('.cpf-head-sub')?.textContent?.replace(/\u00a0/g, ' ')).toBe('Аня · 21 день с тобой в приложении');
     // Имя — отдельной строкой с многоточием: длинное имя без пробелов уходило за край (QA мобильной 2026-11, М5).
     expect(container.querySelector('.cpf-head-name')?.textContent).toBe('Аня');
   });
 
-  it.each([true, false])('телефон=%s: «Настроить экран» зовёт onCustomize, шестерёнка — onOpenSettings; без обработчика шестерёнки нет', (mobile) => {
+  it.each([true, false])('телефон=%s: одно действие шапки — «Настроить экран», шестерёнки-дубля «Настройки» нет', (mobile) => {
     phone.value = mobile;
     const onCustomize = vi.fn();
-    const onOpen = vi.fn();
-    const { rerender } = render(<ProfileHeader displayName="Аня" totalDays={23} onCustomize={onCustomize} onOpenSettings={onOpen} />);
+    render(<ProfileHeader displayName="Аня" totalDays={23} onCustomize={onCustomize} />);
     fireEvent.click(screen.getByRole('button', { name: 'Настроить экран' }));
     expect(onCustomize).toHaveBeenCalledTimes(1);
-    expect(onOpen).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Настройки' }));
-    expect(onOpen).toHaveBeenCalledTimes(1);
-    rerender(<ProfileHeader displayName="Аня" totalDays={23} onCustomize={onCustomize} />);
     expect(screen.queryByRole('button', { name: 'Настройки' })).toBeNull();
   });
 

@@ -30,12 +30,11 @@ interface Props {
   onOpenSchema: (opts?: { startTest?: boolean; tab?: 'needs'|'schemas'|'modes'; highlight?: string }) => void;
   childhoodRatings?: Record<string, number>;
   onOpenChildhoodWheel?: () => void;
-  onOpenSettings?: () => void;
   /** «Что дальше» карты себя может вести в трекер (мост «Где это на карте себя»). */
   onOpenTracker: () => void;
 }
 
-export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChildhoodWheel, onOpenSettings, onOpenTracker }: Props) {
+export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChildhoodWheel, onOpenTracker }: Props) {
   const d = useSchemasData();
   const blocks = useScreenBlocks('patterns');
   const [showSchemaPicker, setShowSchemaPicker] = useState(false);
@@ -60,7 +59,7 @@ export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChil
 
   return (
     <div className="ds-page cs-page">
-      <PatternsHeader mobile={mobile} onOpenLibrary={() => onOpenSchema()} onCustomize={blocks.openByGear} onOpenSettings={onOpenSettings} />
+      <PatternsHeader mobile={mobile} onOpenLibrary={() => onOpenSchema()} onCustomize={blocks.openByGear} />
       {mobile && <PatternsTabsBar tab={tab} onChange={setTab} />}
 
       {show.hero && (

@@ -65,6 +65,7 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   'diary_columns',
   // TechniqueSignsVreeswijk.tsx — практики осознанности из книги ван Фресвайк
   'breathing_space',
+  'slow_breath',
   'body_scan',
   'schema_lens',
   'healthy_light',
