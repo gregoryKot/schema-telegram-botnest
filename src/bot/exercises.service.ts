@@ -126,6 +126,11 @@ export class ExercisesService {
     return readSafePlace(row);
   }
 
+  /** Идемпотентно: место одно, «нет записи» — тоже «убрано». */
+  async deleteSafePlace(userId: bigint) {
+    return this.prisma.userSafePlace.deleteMany({ where: { userId } });
+  }
+
   // ── Flashcards ────────────────────────────────────────────────────────────────
 
   async getFlashcards(userId: bigint) {

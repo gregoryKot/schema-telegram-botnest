@@ -131,6 +131,11 @@ export class ExercisesController {
     );
   }
 
+  @Delete('safe-place')
+  deleteSafePlace(@Req() req: AuthRequest) {
+    return this.exercisesService.deleteSafePlace(uid(req));
+  }
+
   // ── Flashcards ────────────────────────────────────────────────────────────────
 
   @Get('flashcards')
