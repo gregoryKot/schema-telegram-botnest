@@ -1,19 +1,12 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { NeedId, NEED_IDS } from './bot.service';
+import { dayOfWeekExtremes } from './day-of-week-extremes';
 import { localDate } from '../utils/tz';
 import { addDaysLocal } from '../notification/notification.time';
 import { userTimezone } from './user-tz';
 import { ActivityStreakMetrics } from './bot.activity-streak';
-
-const DAY_NAMES = [
-  'воскресенье',
-  'понедельник',
-  'вторник',
-  'среда',
-  'четверг',
-  'пятница',
-  'суббота',
-];
+import { weeklyTrend, WeeklyTrend } from '../utils/trend-threshold';
+import { growthInWindow, pinnedAchievement } from './bot.growth-achievement';
 
 // Инсайты по истории: недельная динамика, «портрет», ачивки, лучший/худший
 // день недели. Вынесено из BotAnalyticsService (правило №10), API — на фасаде.
@@ -28,7 +21,7 @@ export class InsightMetrics {
     tzArg?: string,
     endDate?: string, // последний день недели; нет — местное сегодня
   ): Promise<
-    Array<{ needId: NeedId; avg: number | null; trend: '↑' | '↓' | '→' }>
+    Array<{ needId: NeedId; avg: number | null; trend: WeeklyTrend | null }>
   > {
     const tz = tzArg ?? (await userTimezone(this.prisma, userId));
     const end = endDate ?? localDate(tz);
@@ -47,15 +40,10 @@ export class InsightMetrics {
       const avg = cur.length
         ? cur.reduce((s, r) => s + r.value, 0) / cur.length
         : null;
-      const prevAvg = prev.length
-        ? prev.reduce((s, r) => s + r.value, 0) / prev.length
-        : null;
-      const trend: '↑' | '↓' | '→' =
-        avg !== null && prevAvg !== null && avg - prevAvg > 0.5
-          ? '↑'
-          : avg !== null && prevAvg !== null && avg - prevAvg < -0.5
-            ? '↓'
-            : '→';
+      const trend = weeklyTrend(
+        cur.map((r) => r.value),
+        prev.map((r) => r.value),
+      );
       return { needId, avg, trend };
     });
   }
@@ -123,7 +111,6 @@ export class InsightMetrics {
     }
     let hasHighDay = false,
       hasAllAbove7 = false,
-      hasGrowth = false,
       hasComeBack = false;
     for (const [, ratings] of byDate) {
       const vals = Object.values(ratings);
@@ -143,25 +130,16 @@ export class InsightMetrics {
         break;
       }
     }
-    // growth: compare last 7 days vs prev 7 days per need
     const tz = await userTimezone(this.prisma, userId);
     const last14 = Array.from({ length: 14 }, (_, i) =>
       localDate(tz, new Date(Date.now() - i * 86_400_000)),
     );
-    const recent = rows.filter((r) => last14.slice(0, 7).includes(r.date));
-    const older = rows.filter((r) => last14.slice(7).includes(r.date));
-    for (const needId of NEED_IDS) {
-      const r = recent.filter((r) => r.needId === needId);
-      const o = older.filter((r) => r.needId === needId);
-      if (r.length && o.length) {
-        const rAvg = r.reduce((s, x) => s + x.value, 0) / r.length;
-        const oAvg = o.reduce((s, x) => s + x.value, 0) / o.length;
-        if (rAvg - oAvg >= 3) {
-          hasGrowth = true;
-          break;
-        }
-      }
-    }
+    const hasGrowth = await pinnedAchievement(
+      this.prisma,
+      userId,
+      'growth',
+      growthInWindow(rows, last14),
+    );
 
     return [
       { id: 'first_day', earned: total >= 1 },
@@ -179,11 +157,10 @@ export class InsightMetrics {
     ];
   }
 
-  // Лучший И худший день недели за всю историю — ОДИН скан (аудит 2026-08, H4:
-  // /insights звал getBestDayOfWeek и getWorstDayOfWeek раздельно и грузил
-  // историю рейтингов дважды; методы были копией друг друга). Поведение
-  // идентично прежнему: порог ≥3 разных дней недели, avg по дню недели,
-  // best = max avg, worst = min avg (при равенстве — первый по порядку).
+  // Лучший И худший день недели за всю историю — ОДИН скан (аудит 2026-08, H4).
+  // День = СРЕДНЕЕ его оценок (не сумма: день с двумя оценками из пяти не «хуже»,
+  // аудит 2026-11-29 И1); день недели считается, если в нём ≥2 дней; нужно ≥3 таких
+  // дней недели, иначе вывода нет. Равенство — первый по порядку.
   async getDayOfWeekExtremes(
     userId: bigint,
   ): Promise<{ best: string | null; worst: string | null }> {
@@ -191,23 +168,6 @@ export class InsightMetrics {
       where: { userId },
       select: { date: true, value: true },
     });
-    if (rows.length === 0) return { best: null, worst: null };
-    const sumByDate = new Map<string, number>();
-    for (const r of rows)
-      sumByDate.set(r.date, (sumByDate.get(r.date) ?? 0) + r.value);
-    const sumByDow = new Map<number, { sum: number; count: number }>();
-    for (const [date, sum] of sumByDate) {
-      const dow = new Date(date + 'T12:00:00Z').getUTCDay();
-      const cur = sumByDow.get(dow) ?? { sum: 0, count: 0 };
-      sumByDow.set(dow, { sum: cur.sum + sum, count: cur.count + 1 });
-    }
-    if (sumByDow.size < 3) return { best: null, worst: null };
-    const avgs = [...sumByDow.entries()].map(([dow, { sum, count }]) => ({
-      dow,
-      avg: sum / count,
-    }));
-    const best = avgs.reduce((a, b) => (b.avg > a.avg ? b : a)).dow;
-    const worst = avgs.reduce((a, b) => (b.avg < a.avg ? b : a)).dow;
-    return { best: DAY_NAMES[best], worst: DAY_NAMES[worst] };
+    return dayOfWeekExtremes(rows);
   }
 }

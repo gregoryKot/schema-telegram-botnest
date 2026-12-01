@@ -57,7 +57,7 @@ describe('TherapistTodaySection — пустой аккаунт (без хард
     // Пустые состояния — общий ds-empty (#906), не курсив в пунктирной рамке.
     expect(screen.getByText('Сессий не запланировано').classList.contains('ds-empty')).toBe(true);
     // Блок сводной статистики скрыт вовсе на пустом списке — не «0/0».
-    expect(screen.queryByText('Активны сегодня')).toBeNull();
+    expect(document.querySelector('.tt-counts')).toBeNull();
     // b29: одно состояние — одна сцена кабинета; пустые подсписки без своих картинок (было три чашки).
     expect(document.querySelectorAll('svg.scn')).toHaveLength(1);
     expect(document.querySelectorAll('.pp-empty')).toHaveLength(0);
@@ -86,7 +86,7 @@ describe('TherapistTodaySection — пустой аккаунт (без хард
     expect(screen.queryByText(/Клиентов пока нет|Нет клиентов/)).toBeNull();
     expect(screen.queryByText('Сессий не запланировано')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
-    expect(await screen.findByText('Активны сегодня')).toBeTruthy();
+    await waitFor(() => expect(document.querySelector('.tt-counts')).not.toBeNull());
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
@@ -106,16 +106,13 @@ describe('TherapistTodaySection — реальные данные клиенто
     expect(screen.getByText('7,2')).toBeTruthy();
     expect(screen.getByText('активность сегодня')).toBeTruthy();
     expect(screen.getByText('активность вчера')).toBeTruthy();
-    // Счётчики — на бумаге экрана без цветной плитки: подпись ds-label, знак со своим оттенком (--h);
-    // список активности — светлый лист .tt-list, вид не инлайном.
-    const counter = screen.getByText('Активны сегодня');
-    expect(counter.classList.contains('ds-label')).toBe(true);
-    const tile = counter.closest('.tt-counter') as HTMLElement;
-    expect(tile.classList.contains('pp-paper')).toBe(false);
-    expect(tile.style.getPropertyValue('--h')).toBe('135');
-    expect(tile.querySelector('.tt-counter-sign svg')).not.toBeNull();
-    const list = screen.getByText('Активность клиентов').parentElement!.querySelector('.tt-list')!;
-    expect(list.getAttribute('style')).toBeNull();
+    // Счётчики — одна строка под заголовком, без знаков и плиток; «Активность» — строки между линиями, без листа.
+    const counts = document.querySelector('.tt-counts') as HTMLElement;
+    expect(counts.textContent!.replace(/\u00a0/g, ' ')).toBe('1 из 2 активны сегодня');
+    expect(counts.querySelector('svg')).toBeNull();
+    const rows = screen.getByText('Активность клиентов').parentElement!.querySelector('.tt-rows')!;
+    expect(rows.getAttribute('style')).toBeNull();
+    expect(rows.querySelectorAll('.tt-act')).toHaveLength(2);
   });
 
   it('клиента без clientAlias/name подписывает «Без имени · id» — не пустой строкой', async () => {
@@ -133,7 +130,7 @@ describe('TherapistTodaySection — реальные данные клиенто
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
     await waitFor(() => expect(screen.getAllByText('Вера').length).toBeGreaterThanOrEqual(2));
-    const names = [...document.querySelectorAll('.tt-session .tt-name, .tt-act .tt-act-name')];
+    const names = [...document.querySelectorAll('.tt-session .tt-name, .tt-act .tt-name')];
     expect(names).toHaveLength(2);
     for (const n of names) expect(n.closest('.tt-who')).not.toBeNull();
   });
@@ -177,11 +174,37 @@ describe('TherapistTodaySection — сессии сегодня', () => {
 
     await waitFor(() => expect(screen.getAllByText('Клиент А').length).toBeGreaterThanOrEqual(1));
     expect(screen.getByText('14:30')).toBeTruthy();
-    // b29, r1: лист неба «Сессий» без знака — Talk стоит один раз, у счётчика «Сессий сегодня»; в строке тоже нет.
+    // Один лист неба со знаком Talk; строки лежат на бумаге без своих коробок и знаков.
     const sheet = document.querySelector('.tt-sessions') as HTMLElement;
     expect(sheet.style.getPropertyValue('--h')).toBe('240');
-    expect(sheet.querySelectorAll('svg')).toHaveLength(0);
+    expect(sheet.querySelectorAll('svg')).toHaveLength(1);
     expect(sheet.querySelector('.tt-session svg')).toBeNull();
+  });
+
+  it('одна залитая кнопка ведёт в карточку ближайшей ещё не прошедшей сессии', async () => {
+    const today = localDateStr(new Date());
+    const onOpen = vi.fn();
+    mockApi.getTherapyClients.mockResolvedValue([
+      client({ telegramId: 1, name: 'Поздний', nextSession: `${today}T18:00` }),
+      client({ telegramId: 2, name: 'Ранний', nextSession: `${today}T09:00` }),
+    ]);
+    const at = (h: number) => { const d = new Date(); d.setHours(h, 0, 0, 0); return d; };
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(at(8));
+      const first = render(<TherapistTodaySection displayName={null} onOpenClient={onOpen} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Открыть карточку: Ранний' }));
+      expect(onOpen).toHaveBeenCalledWith(2);
+      expect(document.querySelectorAll('.tt-open')).toHaveLength(1);
+      first.unmount();
+
+      vi.setSystemTime(at(12));
+      render(<TherapistTodaySection displayName={null} onOpenClient={onOpen} />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Открыть карточку: Поздний' }));
+      expect(onOpen).toHaveBeenLastCalledWith(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('nextSession в будущем НЕ показывает клиента в "Сессии сегодня", даже если meetingDays совпадает', async () => {
@@ -319,8 +342,9 @@ describe('TherapistTodaySection — офлайн-клиенты', () => {
 
     await screen.findByText('Иван');
     expect(screen.queryByRole('heading', { name: 'Требуют внимания' })).toBeNull();
-    expect(screen.getByText('Активны сегодня').parentElement!.textContent).toBe('Активны сегодня1 / 1');
-    expect(screen.getByText('Требуют внимания').parentElement!.textContent).toBe('Требуют внимания0');
+    const counts = document.querySelector('.tt-counts')!.textContent!;
+    expect(counts).toContain('1 из 1 активны');
+    expect(counts).not.toMatch(/внимани/);
     expect(screen.queryByText('Ольга офлайн')).toBeNull();
   });
 
@@ -330,7 +354,7 @@ describe('TherapistTodaySection — офлайн-клиенты', () => {
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
     await screen.findByText('Ольга офлайн');
-    expect(screen.getByText('Сессий сегодня').parentElement!.textContent).toBe('Сессий сегодня1');
+    expect(document.querySelector('.tt-counts')!.textContent).toMatch(/^1 сессия сегодня/);
     expect(screen.queryByText(/нет активности|нет данных/)).toBeNull();
   });
 

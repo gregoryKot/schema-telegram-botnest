@@ -1,0 +1,21 @@
+/** Хвост списка знаков техник (после Рафаэли): пары, тетрадь Фаррелл–Шоу, Стивенс, Райс; см. techniqueSignKeys.ts. */
+export const TECHNIQUE_OWN_SIGN_KEYS_MORE = [
+  // TechniqueSignsCouples.tsx — техники из книги о схема-терапии пар
+  'need_wish',
+  'mutual_hold',
+  'friend_pair',
+  'couple_chairs',
+  // TechniqueSignsFarrellShaw.tsx — тетрадь Фаррелл и Шоу; sentence_gap — TechniqueSignsStevens.tsx; edge_line, paper_masks — TechniqueSignsReiss.tsx
+  'monitor_ring',
+  'mode_page',
+  'review_rows',
+  'sentence_gap',
+  'edge_line',
+  'paper_masks',
+  'double_ask',
+  // TechniqueSignsReissNotes.tsx — заметки «Для терапевта» (Райс–Фогель)
+  'dropout_plan',
+  'anger_axes',
+] as const;
+export type TechniqueOwnSignMore =
+  (typeof TECHNIQUE_OWN_SIGN_KEYS_MORE)[number];

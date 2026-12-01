@@ -1,11 +1,11 @@
 // Серверная копия ключей полей техник «Что делали» (session-work.ts): сверка — session-work.sync.spec.ts.
 import { COUPLES_TECHNIQUE_KEYS } from './session-work-technique-keys-couples';
-import { STEVENS_TECHNIQUE_KEYS } from './session-work-technique-keys-stevens';
+import { STEVENS_REISS_TECHNIQUE_KEYS } from './session-work-technique-keys-reiss';
 import { VREESWIJK_WORK_KEYS } from './session-work-technique-keys-vreeswijk';
 type KeyMap = Readonly<Record<string, readonly string[]>>;
 export const TECHNIQUE_WORK_KEYS: KeyMap = {
   ...COUPLES_TECHNIQUE_KEYS,
-  ...STEVENS_TECHNIQUE_KEYS,
+  ...STEVENS_REISS_TECHNIQUE_KEYS,
   ...VREESWIJK_WORK_KEYS,
   'technique:imagery_rescripting': ['trigger', 'image', 'rewrite', 'ending'],
   'technique:future_imagery': ['situation', 'rehearsal', 'obstacle', 'result'],
@@ -119,6 +119,26 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:rupture_repair': ['moment', 'named', 'link', 'next'],
   'technique:historical_life_review': ['schema', 'pro', 'contra', 'result'],
   'technique:inner_home_resourcing': ['place', 'figures', 'parts', 'message'],
+  'technique:affirming_voice': ['material', 'text', 'chairs', 'result'],
+  'technique:critic_argument_complexity': [
+    'critic',
+    'answer',
+    'balance',
+    'next',
+  ],
+  'technique:dream_chairwork': ['dream', 'images', 'dialogue', 'taken'],
+  'technique:grief_chairwork': ['person', 'emotions', 'choice', 'next'],
+  'technique:assertiveness_rehearsal': ['situation', 'said', 'blocks', 'next'],
+  'technique:illness_chairwork': ['illness', 'feelings', 'beliefs', 'roles'],
+  'technique:supportive_committee_chairs': ['members', 'said', 'effect', 'next'],
+  'technique:decision_force_field': ['choice', 'forces', 'balance', 'next'],
+  'technique:protagonist_doubling': ['person', 'said', 'otherSide', 'next'],
+  'technique:substance_relationship_chairwork': [
+    'substance',
+    'emotions',
+    'decision',
+    'next',
+  ],
   'technique:current_role_play': ['scene', 'oldView', 'newView', 'newStep'],
   'technique:two_axis_check': ['rule', 'picture', 'newView'],
   'technique:need_cycle': ['scene', 'mode', 'need', 'action'],

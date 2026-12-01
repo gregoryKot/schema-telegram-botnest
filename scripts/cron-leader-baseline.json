@@ -43,25 +43,13 @@
     "status": "shared",
     "reason": "DM владельцу о сбое площадки канала, текст — про свой слот или долг; повтор DM не повторяет пост, а троттлинг здесь снят осознанно (инцидент 2026-07-31)"
   },
-  "src/channel/channel-schedule.service.ts::maybePost": {
-    "status": "shared",
-    "reason": "утро (*/5 9,10) и вечер (*/5 18,19 МСК) по времени не пересекаются, слот выбирает dueSlot по lastPostAt из базы — пост один на слот; публикацию сериализует publisher.inFlight"
-  },
-  "src/channel/channel-schedule.service.ts::postIfDue": {
-    "status": "shared",
-    "reason": "тело maybePost: то же разведение утра и вечера по окнам и dueSlot; досылка (tickCatchUp) сюда не доходит, у неё свой вход catchUp"
+  "src/channel/channel-schedule.service.ts::tick": {
+    "status": "leader",
+    "reason": "Плановая публикация в канал «Здоровый Взрослый» — дубль на двух инстансах постит фразу дважды."
   },
   "src/channel/channel-schedule.service.ts::tickCatchUp": {
     "status": "leader",
     "reason": "Догоняющая публикация в канал «Здоровый Взрослый» — дубль на двух инстансах постит фразу дважды."
-  },
-  "src/channel/channel-schedule.service.ts::tickEvening": {
-    "status": "leader",
-    "reason": "Вечерняя публикация в канал «Здоровый Взрослый» — дубль на двух инстансах постит фразу дважды."
-  },
-  "src/channel/channel-schedule.service.ts::tickMorning": {
-    "status": "leader",
-    "reason": "Утренняя публикация в канал «Здоровый Взрослый» — дубль на двух инстансах постит фразу дважды."
   },
   "src/channel/channel-schedule.service.ts::warnUnknown": {
     "status": "shared",
@@ -85,7 +73,7 @@
   },
   "src/notification/weekly-repeat.scheduler.ts::run": {
     "status": "leader",
-    "reason": "Еженедельный «Повтор недели» ставит в очередь уведомление: на двух инстансах человеку ушло бы два одинаковых сообщения (дедуп по hasPending — второй барьер)."
+    "reason": "Еженедельный «Повтор недели» ставит в очередь уведомление: на двух инстансах человеку ушло бы два одинаковых сообщения (дедуп по hasPending — второй барьер). Крон пн+вт: вторник досылает тем, кому за неделю не ставили (дедуп по неделе — hasSince, окно аренды 23 ч меньше суток)."
   },
   "src/subscription/subscription.service.ts::chargeDue": {
     "status": "leader",

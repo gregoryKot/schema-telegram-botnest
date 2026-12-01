@@ -1,4 +1,5 @@
 import { api, type ClientConceptualization, type UserId } from '../../api';
+import { isStaleConflict as isStale } from '../../../../shared/src/api/staleConflict';
 import { chunkConceptPatch, conceptPatch, rebaseConcept } from '../../../../shared/src/therapy/conceptGraph/conceptPatch';
 
 type Concept = ClientConceptualization;
@@ -20,18 +21,16 @@ export interface ConceptSaveHost {
  * с первой принятой частью патча и здесь же снимается — снимок «до» на сервере нужен один; остался
  * true после отказа — откат не дошёл.
  */
-interface ConceptSendHow { leaving: boolean; restore?: boolean }
+interface ConceptSendHow { leaving: boolean; restore?: boolean; restoreSavedAt?: string }
 
 const REBASE_TRIES = 2;
-// По статусу, а не instanceof ApiError: спеки мокают модуль api целиком.
-const isStale = (e: unknown) => (e as { status?: unknown } | null)?.status === 409;
 
 // Патч частями (≤ CONCEPT_PATCH_LINKS_MAX связей на запрос), каждая — от версии предыдущего ответа
 // (shared/src/therapy/conceptGraph/conceptPatch.ts). Пустой патч — ни одного запроса, ответ — база.
 async function post(host: ConceptSaveHost, clientId: UserId, base: Concept | null, local: Local, how: ConceptSendHow) {
   let saved = base;
   for (const part of chunkConceptPatch(conceptPatch(base, local))) {
-    const body = { ...part, baseVersion: saved?.updatedAt ?? null, ...(how.restore ? { restore: true as const } : {}) };
+    const body = { ...part, baseVersion: saved?.updatedAt ?? null, ...(how.restore ? { restore: true as const, ...(how.restoreSavedAt ? { restoreSavedAt: how.restoreSavedAt } : {}) } : {}) };
     saved = await (how.leaving ? api.saveConceptualization(clientId, body, { keepalive: true }) : api.saveConceptualization(clientId, body));
     how.restore = false;
     if (host.isOpen(clientId)) host.acked(saved);

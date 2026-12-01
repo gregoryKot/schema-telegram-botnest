@@ -64,12 +64,11 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
 
   // Delete — Ж4 (аудит 2026-08): нативный confirm() заменён на ConfirmDialog
   // (рендерится в ClientHeader); confirmingDelete переключает его видимость.
-  const [deleteLoading, setDeleteLoading] = useState(false);
-  const [deleteError, setDeleteError] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false); const [deleteError, setDeleteError] = useState('');
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   // UI
-  const [tabLoading, setTabLoading] = useState(false);
+  const [tabLoading, setTabLoading] = useState(false); const [loadFailed, setLoadFailed] = useState(false); // сбой ≠ «данных нет»: экран «Повторить» (концептуализация — сама)
   const [clientTab, setClientTab] = useState<ClientTab>('overview');
 
   // ── Derived ────────────────────────────────────────────────────────────────────
@@ -94,8 +93,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     setExpandedSnapshot(null);
     resetYsq();
     sa.resetSessionAlias(client);
-    setDeleteError('');
-    setClientTab(tab);
+    setDeleteError(''); setClientTab(tab); setLoadFailed(false);
     setTabLoading(true);
     onOpenClient?.(clientId);
     switchView('client');
@@ -114,6 +112,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     if (!sameId(openClientIdRef.current, clientId)) return;
 
     setTabLoading(false);
+    setLoadFailed(failed.some((f) => f !== 'концептуализация'));
     setClientTasks(tasks);
     if (fetchedNotes) notes.setNotesPage(fetchedNotes); else notes.resetNotesPage();
     conceptSave.loadConcept(fetchedConcept, failed.includes('концептуализация')); // сбой ≠ пусто: правки закрыты
@@ -177,7 +176,8 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     ysqRequested, ysqError,
     exportCopied, exportEmpty,
     deleteLoading, deleteError, confirmingDelete,
-    tabLoading, clientTab, setClientTab,
+    tabLoading, loadFailed, clientTab,
+    retryLoad: () => { if (selectedClient) void openClient(selectedClient, clientTab); }, setClientTab,
     // Derived
     activeSchemaIds, activeModeIds, activeConcernIds: conceptSave.activeConcernIds, ysqSchemaIds, selfSchemaIds,
     // Handlers

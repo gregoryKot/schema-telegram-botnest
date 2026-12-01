@@ -10,8 +10,10 @@ export interface GuideClientContextValue extends GuideConceptIds {
   client: GuideMarkClient;
   /** Контекст выбран в разделе «Справочник» — из него можно выйти (в карточке клиента выхода нет). */
   onLeave?: () => void;
-  /** Дописать запись листа в концептуализацию этого клиента; есть только у контекста «Справочника» (в карточке правит сама вкладка). */
+  /** Дописать запись листа в концептуализацию этого клиента; есть у контекста «Справочника» и у карточки клиента (DetailGuideScope). */
   onAdd?: (kind: GuideEntryKind, id: string) => Promise<void>;
+  /** Убрать запись листа из концептуализации — там же, где добавили (те же два места). */
+  onRemove?: (kind: GuideEntryKind, id: string) => Promise<void>;
 }
 
 export const GuideClientContext = createContext<GuideClientContextValue | null>(null);

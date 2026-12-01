@@ -1,0 +1,50 @@
+import { useState } from 'react';
+import { useTr } from '../../../utils/addressForm';
+import { useGuide } from '../../../../../shared/src/therapy/conceptGraph/guideLoader';
+import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
+import type { PlanSourceLink } from './planSource';
+import { Skeleton } from '../../Skeleton';
+import { ConceptGuideBlock } from '../concept/ConceptGuideBlock';
+import { useGuideClient } from '../guide/guideClientContext';
+import { planAdviceCount } from './planAdviceCount';
+
+/**
+ * Блок «Справочник советует» вкладки «План работы»: схемы, режимы и запросы клиента строками, тап — лист записи («В план» там);
+ * у строки «в плане: N» — сколько пунктов плана взято из этой записи. План пуст — раскрыт, есть пункты — свёрнут до заголовка.
+ * Сам ничего не добавляет. `items` null — план ещё грузится.
+ */
+export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
+  items: readonly PlanItem[] | null; openSource: (open: NonNullable<PlanSourceLink['open']>) => void; onOpenConcept: () => void;
+}) {
+  const tr = useTr();
+  const ctx = useGuideClient();
+  const texts = useGuide();
+  const [open, setOpen] = useState<boolean | null>(null);
+  if (!ctx) return null;
+  if (items === null || texts === undefined) {
+    return <div className="pl-advice" aria-hidden><Skeleton width={150} height={11} />{[70, 55].map((w) => <Skeleton key={w} width={`${w}%`} height={44} />)}</div>;
+  }
+  if (ctx.modeIds.length + ctx.schemaIds.length + ctx.concernIds.length === 0) {
+    return (
+      <p className="ds-sub pl-advice">
+        {tr('Отметь', 'Отметьте')} схемы, режимы и запрос в концептуализации — здесь появятся советы справочника.{' '}
+        <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={onOpenConcept}>К концептуализации</button>
+      </p>
+    );
+  }
+  const expanded = open ?? items.length === 0;
+  return (
+    <section className="pl-advice" aria-label="Справочник советует">
+      <button type="button" className="ds-label gd-label pl-advice-head" aria-expanded={expanded} onClick={() => setOpen(!expanded)}>
+        Справочник советует
+      </button>
+      {expanded && (
+        <ConceptGuideBlock
+          from="plan_advice" onOpenConcern={(id) => openSource({ kind: 'concern', id })}
+          guide={{ onOpenMode: (id) => openSource({ kind: 'mode', id }), onOpenSchema: (id) => openSource({ kind: 'schema', id }), onOpenTechnique: (id) => openSource({ kind: 'technique', id }) }}
+          extra={({ kind, id }) => { const n = planAdviceCount(items, kind, id); return n > 0 ? <span className="ds-sub">в плане: {n}</span> : null; }}
+        />
+      )}
+    </section>
+  );
+}

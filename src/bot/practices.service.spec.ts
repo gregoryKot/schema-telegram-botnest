@@ -40,6 +40,26 @@ describe('PracticesService — practice read-after-write', () => {
     expect(rows[0].text).toBe('позвонить другу');
   });
 
+  it('deletePractice стирает текст из планов, чужие и другие планы не трогает', async () => {
+    const db = makeDb();
+    const svc = new PracticesService(db);
+    await svc.addPractice(1n, 'attachment', 'позвонить другу');
+    const [row] = await svc.getPractices(1n, 'attachment');
+    await svc.createPlan(1n, 'attachment', 'позвонить другу', '2026-07-20');
+    await svc.createPlan(1n, 'attachment', 'другое', '2026-07-21');
+    await svc.createPlan(2n, 'attachment', 'позвонить другу', '2026-07-20');
+
+    await svc.deletePractice(1n, row.id);
+
+    const mine = await svc.getPlanHistory(1n, 100000);
+    expect(mine.map((p: any) => p.practiceText).sort()).toEqual([
+      'Практика удалена',
+      'другое',
+    ]);
+    const other = await svc.getPlanHistory(2n, 100000);
+    expect(other[0].practiceText).toBe('позвонить другу');
+  });
+
   it('deletePractice чужим userId не удаляет запись', async () => {
     const db = makeDb();
     const svc = new PracticesService(db);

@@ -792,6 +792,11 @@ describe('sanitizeMeta', () => {
     expect(sanitizeMeta('concept_guide_journal_entry', leak)).toBeUndefined();
   });
 
+  it('cabinet_former_clients_open: meta игнорируется', () => {
+    const leak = { clients: ['Анна'], clientId: '555' };
+    expect(sanitizeMeta('cabinet_former_clients_open', leak)).toBeUndefined();
+  });
+
   // «Показ экрана» в кабинете: событие только отмечает включение, имена клиентов не принимаются.
   it('cabinet_screen_share_on: meta игнорируется', () => {
     const leak = { clients: ['Анна'], clientId: '555' };
@@ -1043,6 +1048,12 @@ describe('guide_client_context_open', () => {
         kind: 'concern',
       }),
     ).toEqual({ from: 'concept', kind: 'concern' });
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'plan_advice',
+        kind: 'schema',
+      }),
+    ).toEqual({ from: 'plan_advice', kind: 'schema' });
   });
 
   it('чужое значение или нет поля — meta отбрасывается целиком', () => {
@@ -1067,6 +1078,9 @@ describe('guide_concept_add', () => {
         clientId: '555',
       }),
     ).toEqual({ from: 'badge', kind: 'concern' });
+    expect(
+      sanitizeMeta('guide_concept_add', { from: 'card', kind: 'mode' }),
+    ).toEqual({ from: 'card', kind: 'mode' });
   });
 
   it('значения чужого события и неизвестные — meta отбрасывается', () => {
@@ -1075,6 +1089,21 @@ describe('guide_concept_add', () => {
     ).toBeUndefined();
     expect(
       sanitizeMeta('guide_concept_add', { from: 'badge', kind: 'all' }),
+    ).toBeUndefined();
+  });
+});
+
+describe('guide_concept_remove', () => {
+  it('те же from и kind, что у guide_concept_add; лишнее отбрасывается', () => {
+    expect(
+      sanitizeMeta('guide_concept_remove', {
+        from: 'clients_block',
+        kind: 'schema',
+        clientId: '555',
+      }),
+    ).toEqual({ from: 'clients_block', kind: 'schema' });
+    expect(
+      sanitizeMeta('guide_concept_remove', { from: 'concept', kind: 'mode' }),
     ).toBeUndefined();
   });
 });

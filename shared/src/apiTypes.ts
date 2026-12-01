@@ -105,6 +105,20 @@ export interface TherapyRelationInfo {
   conceptSharedAt?: string | null; // клиенту — терапевт показал схему случая («Мой терапевт»)
 }
 
+/** Строка GET /api/therapy/former-clients: клиент, отключившийся от терапевта сам (записи — только чтение). */
+export interface FormerClient {
+  telegramId: UserId; // id клиента, как у активных (TherapyClientSummary.telegramId)
+  urlCode: string;
+  name: string | null;
+  clientAlias: string | null;
+  endedAt: string | null; // ISO момент ухода; у связей до появления колонки — null
+}
+
+/** Ответ GET /api/therapy/former-clients. */
+export interface FormerClientsResponse {
+  clients: FormerClient[];
+}
+
 export interface TherapistNote {
   id: number;
   therapistId: UserId;
@@ -185,6 +199,8 @@ export interface ConceptSnapshot {
   /** Снапшоты до графической концептуализации этого поля не несут. */
   modeLinks?: ConceptModeLink[];
   schemaLinks?: ConceptSchemaLink[];
+  /** Поля снимка, которые на сервере не расшифровались (пришли пустыми — это «не прочиталось»). */
+  unreadable?: string[];
 }
 
 export interface YsqHistoryEntry {
@@ -208,7 +224,7 @@ export interface Insights {
   weeklyStats: Array<{
     needId: string;
     avg: number | null;
-    trend: '↑' | '↓' | '→';
+    trend: '↑' | '↓' | '→' | null; // null — мало оценок для тренда
   }>;
   bestDayOfWeek: string | null;
   worstDayOfWeek: string | null;

@@ -1,8 +1,10 @@
 import type { Tr } from '../types';
 import { buildChairworkMoreChild } from './chairworkMoreChild';
 import { chairworkStevens } from './modeWorkStevens';
+import { chairworkKelloggRoles } from './chairworkKelloggRoles';
 import { planFarrell, planFarrellShaw } from './farrellPlansMore';
 import * as ang from './angerStevens';
+import { chairworkAssertivenessKellogg } from './chairworkKelloggCultural';
 import { angerMore } from './angerExpressionRoedigerHard';
 import * as camb from './angerExpressionCambridge';
 import * as extra from './reparentingPatterns';
@@ -16,6 +18,8 @@ export const buildChairworkMoreAll = (tr: Tr): string[] => [
   ...buildChairworkMoreChild(tr),
   ...chairworkStevens,
   ...ang.chairworkAngerStevens,
+  ...chairworkKelloggRoles,
+  ...chairworkAssertivenessKellogg,
 ];
 
 export const playAndJoyStepsAll: string[] = [

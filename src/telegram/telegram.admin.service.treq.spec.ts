@@ -33,6 +33,7 @@ function makeDeps(overrides: Record<string, any> = {}) {
     therapistRequestService,
     publisher,
     channelCheck,
+    {} as never,
   );
   return { service, fakeBot, therapistRequestService };
 }

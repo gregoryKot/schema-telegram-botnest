@@ -2,7 +2,7 @@ import {
   NARCISSISM_DIFFERENTIAL,
   NARCISSISM_MODE_IDS,
   NARCISSISM_MODE_MODEL,
-} from './narcissismModes';
+} from './narcissismModesReiss';
 import * as more from './narcissismKahya';
 import {
   narcissismInSessionRafaeli,

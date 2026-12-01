@@ -14,16 +14,7 @@ export const CRON_LEASE_REGISTRY: Record<
   { window: keyof typeof LEASE_WINDOW; cron: string; tz?: string }
 > = {
   threadsTokenRefresh: { window: 'daily', cron: '17 3 * * *' },
-  healthyAdultMorning: {
-    window: 'fiveMinutes',
-    cron: '*/5 9,10 * * *',
-    tz: MSK,
-  },
-  healthyAdultEvening: {
-    window: 'fiveMinutes',
-    cron: '*/5 18,19 * * *',
-    tz: MSK,
-  },
+  healthyAdultTick: { window: 'everyMinute', cron: '* * * * *', tz: MSK },
   healthyAdultCatchUp: {
     window: 'fifteenMinutes',
     cron: '*/15 * * * *',
@@ -35,7 +26,7 @@ export const CRON_LEASE_REGISTRY: Record<
   bookingReminders: { window: 'fiveMinutes', cron: '*/5 * * * *' },
   bookingExpireHolds: { window: 'everyMinute', cron: '* * * * *' },
   notificationQueue: { window: 'fiveMinutes', cron: '*/5 * * * *' },
-  weeklyRepeatDigest: { window: 'daily', cron: '23 9 * * 1' },
+  weeklyRepeatDigest: { window: 'daily', cron: '23 9 * * 1,2' },
   midnightPlanner: { window: 'hourly', cron: '0 0 * * *' },
   subscriptionChargeDue: { window: 'hourly', cron: '0 * * * *' },
 };

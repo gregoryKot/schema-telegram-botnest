@@ -1,21 +1,44 @@
 /* Вкладка «Концептуализация»: шапка (ConceptTabHead, «Схема · Поля», «⋯»), строка
    статуса, «Показать клиенту», «Коротко», вид «Схема». Поля и «Главное» — в
    therapist-concept.css, откуда этот файл и подключается. */
-/* Сводка «Коротко» (b32): лист соломы; у метки строки слева знак раздела 44×24, сущности — белые
-   чипы со знаком (cg-tag), а не радуга заливок. Раскладка строк — классами skin.digest (ConceptDigest):
-   метка слева, плашки на узком экране переносятся под неё сами (flex-wrap + flex-basis). */
-.pp-paper.tcp-digest { --h: 70; margin-bottom: 20px; padding: 18px 22px 20px; }
-.ds-label.tcp-dg-title { margin: 0 0 12px; color: var(--text-sub); }
-.tcp-dg-list { margin: 0; display: grid; gap: 10px; }
-.tcp-dg-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 16px; }
-.ds-label.tcp-dg-term { flex: 0 0 172px; display: flex; align-items: center; gap: 10px; min-height: 30px; color: var(--text-sub); }
+/* Сводка «Коротко»: лист соломы; у метки строки слева знак раздела 44×24, сущности — текст через «·»
+   со знаком. Раскладка строк — классами skin.digest (ConceptDigest): метка слева, на узком — сверху. */
+.pp-paper.tcp-digest { --h: 70; margin-bottom: 20px; padding: 14px 22px 18px; }
+.ds-label.tcp-dg-title { margin: 0 0 6px; color: var(--text-sub); }
+.tcp-dg-list { margin: 0; display: grid; }
+.tcp-dg-row + .tcp-dg-row { border-top: 1px solid var(--panel-line); padding-top: 6px; }
+.tcp-dg-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2px 16px; padding-bottom: 6px; }
+.ds-label.tcp-dg-term { flex: 0 0 172px; display: flex; align-items: center; gap: 10px; min-height: 28px; color: var(--text-sub); }
 .tcp-dg-value { flex: 1 1 260px; min-width: 0; margin: 0; padding-top: 3px; font-size: 15px; line-height: 1.5; }
 
 /* ── Живая бумага схемы случая (shared/conceptGraph, классы cg-*) ── */
 .cg-sign { display: inline-flex; flex: none; }
 .cg-sign--square .pp-art--square { width: 60px; height: auto; }
+/* Строка «Коротко»: сущности текстом через «·», слева знак; длинный перечень переносится. */
+.cg-line { display: block; min-width: 0; line-height: 1.5; overflow-wrap: break-word; }
+.cg-item .cg-sign, .cg-line > .cg-mark, .cg-line > .cg-caption { vertical-align: middle; }
+.cg-item .cg-sign { margin-right: 6px; }
+.cg-item .cg-mark { vertical-align: middle; margin-left: 8px; }
+/* Ссылка в справочник — кнопка в потоке строки: текст переносится внутри, зона 44 высотой — невидимой ::before; в покое без линии. */
+.cg-link {
+  position: relative; display: inline-block; max-width: 100%; margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; text-align: left; white-space: normal; cursor: pointer;
+  text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 4px;
+}
+.cg-link::before { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 100%; min-height: 44px; transform: translateY(-50%); }
+.cg-link:hover, .cg-link:focus-visible { text-decoration-color: var(--text-sub); }
+/* Телефон без наведения: ссылка видна в покое тонкой линией. */
+@media (hover: none) { .cg-link { text-decoration-color: var(--panel-line); } }
+.cg-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.cg-guide-lead { margin: -4px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--panel-line); }
+.cg-guide-lead > .ds-sub { margin: 0; }
+.cg-guide-all {
+  display: block; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600;
+  color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--panel-line); text-decoration-thickness: 1px; text-underline-offset: 5px;
+}
+.cg-guide-all .cg-mark { vertical-align: middle; }
+.cg-sep { display: inline-block; margin-inline: 0.35em 0.1em; color: var(--text-faint); }
 /* Чип «только показать»: белая поверхность с тонкой кромкой, слева знак сущности. */
-.cg-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .cg-tag {
   display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 28px; padding: 3px 10px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
@@ -60,7 +83,7 @@
 .cg-my-lede { margin: 0; max-width: 78ch; font-size: 15px; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .cg-my-dates { margin: 0 0 12px; font-size: 13px; color: var(--text-sub); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .pp-paper.tcp-digest { padding: 16px 16px 18px; }
+  .pp-paper.tcp-digest { padding: 12px 16px 14px; }
   .ds-label.tcp-dg-term { flex-basis: 100%; }
   .tcp-dg-value { padding-top: 0; }
   .pp-paper.cg-editor-head { padding: 12px 14px; }
@@ -115,7 +138,7 @@
   .tcp-save[role="status"] { position: absolute; left: 0; top: 100%; }
   .tcp-save[role="alert"] { width: 100%; }
   .tcp-head:has(+ .tcp-status) > .tcp-head-actions > .tcp-save[role="status"] { display: none; }
-  .tcp-head-title, .tcp-more-txt { display: none; }
+  .tcp-head-title { display: none; }
   .tcp-status { margin: -4px 0 16px; } /* на телефоне шапка ниже на 16px: отрицательный отступ строки статуса не должен съедать весь зазор */
   .tcp-share { margin: -4px 0 16px; }
   .tcp-save { order: 1; min-width: 0; margin-left: 0; text-align: left; justify-content: flex-start !important; }

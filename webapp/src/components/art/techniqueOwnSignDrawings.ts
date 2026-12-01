@@ -23,8 +23,12 @@ import { ResonanceSphere } from './TechniqueSignsRoedigerChairs';
 import { FamilyBoard, FingerPuppets, InnerHouse } from './TechniqueSignsLuz';
 import { BodyScan, BreathingSpace, HealthyLight, SchemaLens } from './TechniqueSignsVreeswijk'; import { JugglingBalls, PauseTalk } from './TechniqueSignsMindful';
 import { LifeColumns, RuptureMend } from './TechniqueSignsRafaeli';
-import * as couples from './TechniqueSignsCouples';
-import { ModePage, MonitorRing, ReviewRows } from './TechniqueSignsFarrellShaw'; import { SentenceGap } from './TechniqueSignsStevens';
+import { TECHNIQUE_OWN_SIGN_ART_MORE } from './techniqueOwnSignDrawingsMore';
+import { UnsaidChairs } from './TechniqueSignsKelloggGrief';
+import { AssertiveVoice } from './TechniqueSignsKelloggAssert';
+import { IllnessChairs } from './TechniqueSignsKelloggIllness';
+import { PolarityBeam, TwoApproaches, ValuesChairs } from './TechniqueSignsKelloggNotes';
+import { ForceField, LoveCommittee } from './TechniqueSignsKelloggDecision';
 
 export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => ReactElement> = {
   scene_look: SceneLook, talk_inner: TalkInner, talk_screen: TalkScreen, talk_schema: TalkSchema,
@@ -42,9 +46,10 @@ export const TECHNIQUE_OWN_SIGN_ART: Record<TechniqueOwnSign, (p: ArtProps) => R
   breathing_space: BreathingSpace, body_scan: BodyScan, schema_lens: SchemaLens,
   healthy_light: HealthyLight, juggling_balls: JugglingBalls, pause_talk: PauseTalk,
   rupture_mend: RuptureMend, life_columns: LifeColumns,
-  need_wish: couples.NeedWish, mutual_hold: couples.MutualHold,
-  friend_pair: couples.FriendPair, couple_chairs: couples.CoupleChairs,
-  monitor_ring: MonitorRing, mode_page: ModePage, review_rows: ReviewRows,
   resonance_sphere: ResonanceSphere, farewell_chair: FarewellChair,
-  skill_ladder: SkillLadder, diary_columns: DiaryColumns, sentence_gap: SentenceGap,
+  skill_ladder: SkillLadder, diary_columns: DiaryColumns,
+  ...TECHNIQUE_OWN_SIGN_ART_MORE,
+  unsaid_chairs: UnsaidChairs, assertive_voice: AssertiveVoice, illness_chairs: IllnessChairs,
+  love_committee: LoveCommittee, force_field: ForceField,
+  values_chairs: ValuesChairs, two_approaches: TwoApproaches, polarity_beam: PolarityBeam,
 };

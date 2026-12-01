@@ -74,6 +74,7 @@
   - `src/therapy/concept-store.ts` — запись концептуализации с шифрованием и снимком истории (общий путь `saveConceptualization` и append); `src/therapy/concept-append.ts` + `concept-append.controller.ts` — `POST conceptualization/:clientId/append`: холст «Графических карт» дописывает режимы, схемы и связи, объединение без удалений (#963)
   - `src/therapy/concept-needs.ts` — колесо потребностей клиента (`POST conceptualization/:clientId/needs`, replace, без снимка истории); нормализация и шифрование — `src/therapy/concept-need-links.ts` (поле `needLinks` вне общего кодека: полное сохранение и история его не трогают, клиенту не отдаётся — `client-concept-view.ts`); общий вход терапевта для append и needs — `src/therapy/concept-access.ts`.
   - `src/therapy/client-map-authors.ts` — кого из авторов карт режимов клиент видит: связь `active` или `ended` (терапевт отказался от роли, #865); отключился сам — карт нет
+  - `src/therapy/client-map-visibility.ts` — что из карт закрыто от клиента: вид `concept` — пока выключен «Показать клиенту» (`sharedWithClientAt`), узел `origin` («Опыт детства») — всегда; один фильтр на `my-mode-maps`, карту по id и выгрузку (`export-shown.ts`)
   - `src/therapy/therapy-connection.controller.ts` — invite/join/relation/former-therapist/clients/request/become-therapist/therapist-role
   - `src/therapy/therapy-invites.controller.ts` — живые приглашения терапевта (`GET invites`, `DELETE invites/:id`) и предпросмотр кода для экрана согласия (`POST invite/preview`); логика — `src/therapy/therapy-invite-list.ts`
   - `src/therapy/therapy-client-data.service.ts` — данные клиента для терапевта, запрос YSQ
@@ -82,6 +83,7 @@
   - `src/therapy/assigned-task.ts` — удаление и отметка «выполнено» задания терапевтом (офлайн-клиенту выполнить его некому); доступ — задание назначено этим терапевтом и связь активна, иначе 403
   - `src/therapy/dto/not-future-day.ts` — валидатор `NotFutureDay`: «начало терапии» не позже самого позднего «сегодня» на Земле (UTC+14)
   - `src/therapy/therapist-request.service.ts` — заявка на роль терапевта
+  - `src/therapy/former-clients.controller.ts` + `former-clients.ts` — «бывшие клиенты» терапевта: `GET /api/therapy/former-clients` и под-ресурсы только чтения (заметки, концептуализация, карты, план, путь); бывший = последняя связь пары `ended`/`client_left`; данных клиента нет; уведомление `client_left`, событие `cabinet_former_clients_open`
   - `src/therapy/therapist-exit.service.ts` — отказ от роли (`DELETE therapist-role`, событие `therapist_resigned`) и бывший терапевт клиента (`GET former-therapist`, `former-therapist-info.ts`)
   - `src/therapy/therapy-plan.service.ts` — план работы с клиентом (`/api/therapy/plan`, `TherapyPlanItem`): только терапевт, создание сразу нескольким клиентам
   - `src/therapy/therapy-path.service.ts` — «Путь клиента» (`/api/therapy/path`, `TherapyPath`, `TherapyPathPhase`): только терапевт, фазы и сроки плана работы
@@ -102,6 +104,7 @@
   - `src/booking/booking.transitions.ts` — переходы статуса брони (CAS)
   - `src/booking/booking-calendar-reconcile.service.ts` — крон раз в 15 минут под арендой: повторный DELETE в iCloud по броням, отменённым за сутки (оборванный PUT после DELETE отмены, упавший DELETE)
   - `src/booking/slot.service.ts` — свободные слоты: правила, брони, override, CalDAV
+  - `src/booking/calendar-busy.service.ts` (`CalendarBusyService`) — единая занятость для записи: iCloud (`caldav.service.ts`) + Google (`google-ics.service.ts`: GET секретной iCal-ленты `GOOGLE_CALENDAR_ICS_URL`, разбор ical.js в `google-ics-busy.ts` — RRULE/EXDATE/RECURRENCE-ID, `CANCELLED` и `TRANSPARENT` время не занимают); у каждого источника свой кэш 60 с (`caldav-busy-cache.ts`) и fail-open, `readErrorText()` называет упавший источник; потребители: `slot.service.ts`, `booking-calendar-guard.ts` (409), `admin-calendar.service.ts`, `booking-admin.calendar.ts`; флаг `CALENDAR_BLOCK_SLOTS` один на оба; проба `googleCalendar` — `src/infra/self-check/probe-google-ics.ts`
   - `src/booking/slot-range.ts` — диапазон публичного `/slots` (прошлое, перевёрнутый, за горизонтом 92 дня — 400) и окно занятости; `caldav-busy-cache.ts` — одно широкое окно iCloud раз в 60 с, ответы нарезаются из него (S17)
   - `src/booking/session-event.ts` — длина события сессии (CalDAV, .ics, страница записи): знакомство 15 минут, слот сетки занят целиком (`Booking.durationMin`)
   - `src/booking/payment.controller.ts` — вебхук Robokassa: брони, донаты, подписки

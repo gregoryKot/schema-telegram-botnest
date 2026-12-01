@@ -102,7 +102,7 @@ describe('ClientConceptTab: экран «Главное»', () => {
     expect(mockApi.trackEvent.mock.calls.filter((c) => c[0] === CONCEPT_BRIEF_OPEN_EVENT)).toHaveLength(1);
     const names = within(sheet()!).getAllByRole('region').map((r) => r.getAttribute('aria-label'));
     expect(names).toEqual(['Схемы', 'Режимы', 'Потребности', 'Переключение режимов', 'Цели терапии', 'Актуальные проблемы']);
-    expect(within(card('Схемы')).getByText('Неуспешность').className).toBe('cg-tag');
+    expect(within(card('Схемы')).getByText('Неуспешность').className).toBe('cg-item');
     // бумагой — только листы свободного текста (не больше трёх-четырёх цветных на экране, соседние не ближе 40°);
     // схемы, режимы, потребности — белые карточки со знаком раздела у подписи
     for (const n of ['Схемы', 'Режимы', 'Потребности']) expect(card(n).className).toBe('tcp-brief-card tcp-brief-card--plain');
@@ -153,7 +153,7 @@ describe('ClientConceptTab: экран «Главное»', () => {
 
   it('черновик сильнее сервера: правка цели в «Полях» видна в «Главном»', async () => {
     await openTab();
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     fireEvent.change(screen.getByPlaceholderText(/Что должно измениться/), { target: { value: 'Вернуть злость' } });
     fireEvent.click(briefBtn());
     expect(within(card('Цели терапии')).getByText('Вернуть злость')).toBeTruthy();

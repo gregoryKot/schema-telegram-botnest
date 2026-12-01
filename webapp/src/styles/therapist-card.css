@@ -2,12 +2,10 @@
    Карточка клиента терапевта: шапка, вкладки, «Обзор». Префикс tk-.
    Примитивы (ds-*) — styles/cabinet.css, бумага (pp-paper, --pa-layer-lc) —
    paper.css / paper-app.css, группы на бумаге (SignGroup) — sheet-schemas.css.
-   Живая бумага (b30, docs/archive/APP_2026-11.md): цель — лист соломы, схемы и режимы —
-   группы на бумаге домена и группы, «Встречи» — один лист неба, трекер — лист
-   соломы, заметка и записи — белые листы с тенью сплошным слоем. Белых карточек
-   с серой рамкой и тёмной плитки больше нет; редкие действия — в меню «⋯»
-   (RenameDeleteMenu.tsx); закреплённой панели на телефоне нет — кнопки первой
-   строкой «Обзора» (ClientQuickActions.tsx).
+   #1840 П3: шапка без плашки (eyebrow, имя serif, подпись, действия справа), «Обзор» — блоки через одну
+   линию, группы схем и режимов — бумага оттенка со строками на ней, трекер — лист соломы; белых списков
+   и карточек с рамкой нет. Редкие действия — в меню «⋯» (RenameDeleteMenu.tsx); закреплённой панели
+   на телефоне нет — «+ Задание / + Заметка» в шапке (ClientQuickActions.tsx).
    ───────────────────────────────────────────────────────────────────────── */
 
 /* ── Обёртка карточки ────────────────────────────────────────────────────── */
@@ -33,15 +31,14 @@
 
 /* ── Шапка ───────────────────────────────────────────────────────────────── */
 .tk-head {
-  background: var(--paper-tint); border-bottom: 1px solid var(--line);
+  background: var(--bg);
   padding: 28px calc(var(--tk-center) + var(--tk-gutter)) 0; flex-shrink: 0;
-  display: flex; flex-direction: column; gap: 22px;
+  display: flex; flex-direction: column; gap: 14px;
 }
 .tk-head > .ds-back { align-self: flex-start; margin-bottom: -8px; }
-.tk-head-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-/* Аватар — общий .ds-avatar (cabinet.css); здесь — размер. */
-.tk-avatar { width: 56px; height: 56px; font-size: 21px; }
-.tk-ident { flex: 1; min-width: 260px; }
+.tk-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.tk-ident { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 4px; }
+.tk-head .tk-name:not(.tk-name--long) { font-size: clamp(30px, 3.4vw, 36px); line-height: 1.05; }
 /* Кегль имени — ds-h2; здесь только перенос: до двух строк по пробелам и дефису, целиком. Одной строкой с
    многоточием длинное имя («Константин Константинопольский-Задунайский») не было видно нигде (b30). */
 .tk-name {
@@ -54,14 +51,14 @@
   border: none; border-bottom: 2px solid var(--accent); outline: none; width: 260px; max-width: 100%; padding: 1px 0;
 }
 .tk-error { font-size: 12px; color: var(--err); }
-.tk-badges { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; white-space: nowrap; }
+.tk-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; white-space: nowrap; }
 .tk-meta { font-size: 13px; color: var(--text-sub); white-space: normal; }
 .tk-offline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-sub); }
-/* Строка «Встреча» (NextSessionLine) в шапке — своей строкой под метой, без
-   подложки списка клиентов: акцент здесь только у даты. */
-.tk-head .tc-meeting { flex-basis: 100%; }
-.tk-actions { display: flex; gap: 8px; align-items: center; white-space: nowrap; flex: none; }
-.tk-head .ds-tabs { margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter))); padding: 0 calc(var(--tk-center) + var(--tk-gutter)); }
+/* Действия справа от имени: «+ Задание» залитая, «+ Заметка» тихая, «⋯». Тап-цель ≥44. */
+.tk-actions { display: flex; gap: 14px; align-items: center; white-space: nowrap; flex: none; }
+.tk-actions .tk-quick { flex-wrap: nowrap; align-items: center; gap: 14px; }
+.tk-actions .ds-btn:not(.ds-btn--icon) { min-height: 44px; }
+.tk-head .lt.tk-tabs { margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter))); padding: 0 calc(var(--tk-center) + var(--tk-gutter)); }
 /* Шапка одна на все вкладки и не меняет поле. В #962 на «Графических картах»
    она уходила во всю ширину (поле 16px), и при переходе на любую другую
    вкладку или экран кабинета вся шапка прыгала вбок: на 32px на ноутбуке,
@@ -70,40 +67,28 @@
    встают в колонку кабинета, под «← Все клиенты» (правило — в блоке ≥768
    выше: на телефоне холста нет). Сверка полей — therapistCard.test.ts. */
 
-/* Кольцо фокуса вкладки — внутрь (L2): полоса прокручивается (overflow-x: auto) и режет всё за своим краем. */
-.tk-tabs .ds-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 8px; }
-/* Полоса вкладок (ClientTabs, useTabsBar): за краем, где остались вкладки, — маска-градиент (не размытие),
-   классы ставит прокрутка. position — чтобы offsetLeft вкладки считался от полосы. Счётчик — тихий: цифра
-   цветом подписи, без плашки. */
-.tk-tabs { position: relative; --tk-fade: 56px; }
-.tk-tabs.is-fade-end { -webkit-mask-image: linear-gradient(to right, black calc(100% - var(--tk-fade)), transparent); mask-image: linear-gradient(to right, black calc(100% - var(--tk-fade)), transparent); }
-.tk-tabs.is-fade-start { -webkit-mask-image: linear-gradient(to left, black calc(100% - var(--tk-fade)), transparent); mask-image: linear-gradient(to left, black calc(100% - var(--tk-fade)), transparent); }
-.tk-tabs.is-fade-start.is-fade-end {
-  -webkit-mask-image: linear-gradient(to right, transparent, black var(--tk-fade), black calc(100% - var(--tk-fade)), transparent);
-  mask-image: linear-gradient(to right, transparent, black var(--tk-fade), black calc(100% - var(--tk-fade)), transparent);
-}
-.ds-count.tk-count { background: none; padding: 0; margin-left: 5px; font-size: 12px; font-weight: 500; color: var(--text-sub); font-variant-numeric: tabular-nums; }
-
 /* ── Обзор ───────────────────────────────────────────────────────────────── */
-/* Основная колонка забирает ширину, сайдбар (встречи, трекер, действия) — узкий:
-   30% в пределах 260–340px; на среднем экране сжимается он. Узко — одна колонка. */
+/* Две колонки 1.6fr / 1fr: слева блоки, справа встречи, трекер и тихие действия. Узко — одна колонка. */
 .tk-ov {
-  display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 30%, 340px); align-items: start;
-  gap: 48px; padding: 40px var(--tk-gutter) 64px; max-width: var(--tk-max); box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start;
+  gap: 40px; padding: 40px var(--tk-gutter) 64px; max-width: var(--tk-max); box-sizing: border-box;
 }
 @media (max-width: 1023px) { .tk-ov { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 /* Действия узкого сайдбара («Запросить тест на схемы», «Экспорт концепта») — столбцом во
    всю ширину: в ряд им нужно ~314px, и в 260–313 вторая кнопка падала вниз
    другой ширины. В одну колонку (<1024) сайдбар широкий — кнопки в ряд. */
-@media (min-width: 1024px) { .tk-side .tk-quick { flex-direction: column; } }
-.tk-col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+@media (min-width: 1024px) { .tk-side .tk-quick { flex-direction: column; align-items: flex-start; } }
+.tk-col { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+/* Блоки колонки — через одну линию сверху: у блока нижней линии нет, у первого нет и верхней. */
+.tk-col > .pp-block, .tk-col > .tk-sec { border-width: 1px 0 0; padding: 18px 0 20px; }
+.tk-col > :first-child { border-top-width: 0; padding-top: 0; }
 .tk-quick { display: flex; gap: 8px; flex-wrap: wrap; }
 .tk-card-head { margin-bottom: 12px; }
 .tk-sec-label { margin: 0; }
-/* Цель терапии — заметка между линиями (pp-block--note), текст Literata; отступы — у строк. */
+/* Цель терапии — текст Literata, ссылка на концептуализацию слева под ним. */
 .pp-block.tk-goal { gap: 0; }
-.tk-text { margin: 10px 0 0; font: 400 17px/1.5 var(--serif); color: var(--text); overflow-wrap: anywhere; }
-.tk-goal .ds-link { display: inline-block; margin-top: 12px; }
+.tk-text { margin: 8px 0 2px; font: 400 20px/1.35 var(--serif); color: var(--text); overflow-wrap: anywhere; }
+.tk-goal .ds-link { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; }
 /* Группы схем и режимов (PaperGroups → SignGroup): в колонку на узком, в две — с 520px самой колонки. */
 .tk-groups-box { container: tk-groups / inline-size; min-width: 0; }
 .tk-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
@@ -115,14 +100,12 @@
   .tk-groups .sg-group { padding: 8px 10px 10px; border-radius: var(--r-16); }
   .tk-groups .sg-head { margin: 2px 2px 6px; gap: 10px; }
   .tk-groups .sg-sign, .tk-groups .sg-sign .pp-art--square { width: 44px; }
-  .tk-groups .tk-item { padding: 8px 12px; }
+  .tk-groups .tk-item { padding: 8px 2px; }
 }
-.tk-item { padding: 11px 14px; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
-.tk-item + .tk-item { border-top: 1px solid var(--paper-sunk); }
-/* Блоки «Обзора» между линиями (.pp-block, #1674): заметка сессии, записи, «О клиенте», «Приложение». Свойства .pp-block —
-   на два класса; у соседнего блока верхней линии нет — две подряд читались рамкой. */
-.pp-block.tk-leaf { gap: 10px; padding: 18px 0 20px; }
-.pp-block.tk-leaf + .pp-block.tk-leaf { border-top: 0; }
+.tk-item { padding: 10px 2px; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.tk-item + .tk-item { border-top: 1px solid var(--sg-rule); }
+/* Блоки «Обзора» между линиями (.pp-block, #1674): заметка сессии, записи, «О клиенте», «Приложение». Линия — одна, сверху (.tk-col). */
+.pp-block.tk-leaf { gap: 10px; }
 .pp-block.tk-leaf > .ds-btn { align-self: flex-start; } /* колонка блока тянет детей; кнопка — по тексту */
 .tk-note-text { font-size: 14px; line-height: 1.7; color: var(--text-sub); max-width: 720px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tk-note-date { margin-top: 6px; }
@@ -157,13 +140,12 @@
 
 /* ── Сайдбар Обзора ──────────────────────────────────────────────────────── */
 .tk-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-/* «Встречи» — заметка между линиями (pp-block--note), три строки через тонкую линию; Talk — у первой строки. */
-.pp-block.tk-meet { gap: 0; padding: 0; }
-.pp-block.tk-meet + .pp-block { border-top: 0; }
+/* «Встречи» — строки ключ-значение: подпись, значение, тихая ссылка; под каждой тонкая линия. */
+.pp-block.tk-meet { gap: 0; padding: 0; border: 0; }
 /* Подписи — --text-sub (L6): --text-faint .ds-label на цветной бумаге «Трекера» 4.29:1. */
 .tk-meet .ds-label, .tk-goal .ds-label, .tk-track .ds-label { color: var(--text-sub); }
-.tk-meet-row { padding: 14px 0; }
-.tk-meet-row + .tk-meet-row { border-top: 1px solid var(--panel-line); }
+.tk-meet-row { padding: 12px 0; border-bottom: 1px solid var(--paper-sunk); }
+.tk-meet-row:first-child { padding-top: 0; }
 .tk-meet-row > .ds-label { margin: 0; }
 .tk-next { margin-top: 8px; font: 400 22px/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .tk-meet-none { font-size: 15px; color: var(--text-sub); }
@@ -185,40 +167,37 @@
 /* «Приложение» офлайн-клиента (OfflineInviteCard) — белый лист с тенью-слоем неба (встречи терапевта), как
    заметка и записи, а не белая карточка с серой рамкой. */
 .tk-side > .ds-card { border-color: transparent; border-radius: var(--r-16); box-shadow: 0 0 0 1px var(--panel-line); }
-/* Трекер — лист соломы: индекс Literata --text (без светофора), столбики одними чернилами, потребности — белым
-   списком со знаком и цветом данных своей потребности (--need-ink, --need-text из inkVars). */
-.tk-track { display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 20px; }
+/* Трекер — лист соломы: индекс Literata --text (без светофора), столбики одними чернилами, потребности — строками
+   на бумаге: знак и название, число (--text: --need-text к бумаге ниже 4.5:1), под ними тонкая дорожка (--need-ink из inkVars). */
+.tk-track { --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); display: flex; flex-direction: column; gap: 18px; padding: 18px 20px 20px; }
 .tk-index { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
 .tk-index-num { font: 400 52px/1 var(--serif); letter-spacing: -0.02em; color: var(--text); }
 .tk-delta { font-size: 12px; font-weight: 600; color: var(--text-sub); }
 .ds-spark.tk-spark { height: 40px; gap: 5px; margin-top: 14px; }
 .tk-spark-sub { margin-top: 6px; }
 .tk-track-part > .ds-label { margin: 0; }
-.tk-needs { display: flex; flex-direction: column; margin-top: 10px; border-radius: 14px; background: var(--surface); }
-.tk-need { display: grid; grid-template-columns: 24px minmax(0, 1fr) 48px 16px; gap: 8px; align-items: center; padding: 9px 12px; font-size: 13px; }
-/* Колонка сайдбара ~200px (1024–1280): «Выражение чувств» не влезает рядом со шкалой — шкала встаёт под подпись (L3). */
-.tk-needs { container: tk-needs / inline-size; }
-@container tk-needs (max-width: 300px) {
-  .tk-need { grid-template-columns: 24px minmax(0, 1fr) 16px; grid-template-areas: "sign name val" ". bar bar"; row-gap: 6px; }
-  .tk-need-sign { grid-area: sign; } .tk-need-name { grid-area: name; } .tk-need b { grid-area: val; } .tk-need-bar { grid-area: bar; }
+.tk-needs { display: flex; flex-direction: column; margin-top: 10px; }
+.tk-need {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "sign name val" ". bar bar";
+  gap: 6px 8px; align-items: center; padding: 8px 0 9px; font-size: 13px;
 }
-.tk-need + .tk-need { border-top: 1px solid var(--paper-sunk); }
+.tk-need-sign { grid-area: sign; } .tk-need-name { grid-area: name; } .tk-need b { grid-area: val; } .tk-need-bar { grid-area: bar; }
+.tk-need + .tk-need { border-top: 1px solid var(--sg-rule); }
 .tk-need-sign { display: flex; }
 .tk-need-name { min-width: 0; color: var(--text); overflow-wrap: break-word; }
-.tk-need-bar { height: 6px; border-radius: 3px; background: var(--paper-sunk); overflow: hidden; }
+.tk-need-bar { height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
 .tk-need-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--need-ink); }
-.tk-need b { text-align: right; color: var(--need-text); }
+.tk-need b { text-align: right; color: var(--text); }
 
 /* ── Мобильный (<768): компактная шапка, «Обзор» в одну колонку ──────────── */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  /* Меню «⋯» — в строке «← Все клиенты» справа: имя получает ширину кнопки (56px), длинная фамилия
-     «Константинопольский-» встаёт в строку целиком, а высота шапки не растёт. */
-  .tk-head { padding: 6px 16px 0; gap: 12px; position: relative; }
-  .tk-actions { position: absolute; top: 6px; right: 16px; }
-  .tk-head .ds-tabs { margin: 0 -16px; padding: 0 16px; gap: 20px; }
+  /* «⋯» — в углу строки «← Все клиенты»; «+ Задание / + Заметка» — строкой под именем, над вкладками. */
+  .tk-head { padding: 6px 16px 0; gap: 10px; position: relative; }
+  .tk-head-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .tk-actions { flex: none; }
+  .tk-more { position: absolute; top: 6px; right: 12px; }
+  .tk-head .lt.tk-tabs { margin: 0 -16px; padding: 0 16px; }
   .tk-head > .ds-back { margin-bottom: 0; }
-  .tk-head-row { gap: 12px; flex-wrap: nowrap; }
-  .tk-avatar { width: 44px; height: 44px; font-size: 17px; }
   .tk-ident { min-width: 0; }
   /* Длинное имя (clientNameFit.ts: кегль ds-h3) — до четырёх строк: двойная фамилия переносится по дефису
      («Константинопольский-/Задунайский») и видна целиком; обычное — две строки ds-h2, шапка не растёт. */
@@ -226,7 +205,8 @@
   .tk-badges { gap: 6px; }
   /* «Обзор» на 390 — не длиннее «до» (ревью r1: было +11%): плотнее промежутки, строки списков и «Встречи». */
   .tk-ov { padding: 20px 16px 24px; gap: 16px; }
-  .tk-col, .tk-side { gap: 16px; }
+  .tk-col { gap: 0; }
+  .tk-side { gap: 16px; }
   .tk-card-head { margin-bottom: 8px; }
   .tk-meet-row { padding: 10px 0; }
   .tk-track { gap: 14px; padding: 16px 16px 18px; }
@@ -234,7 +214,8 @@
   .tk-entry { padding: 9px 0; }
   .tk-alias-input { font-size: 22px; width: 100%; }
   .tk-text { font-size: 16px; }
-  .pp-block.tk-leaf { padding: 14px 0 16px; }
+  .tk-col > .pp-block, .tk-col > .tk-sec { padding: 14px 0 16px; }
+  .tk-col > :first-child { padding-top: 0; }
   .tk-side > .ds-card { box-shadow: 0 0 0 1px var(--panel-line); }
   .pa-outcome.tk-outcome { padding: 16px 16px 24px; }
 }

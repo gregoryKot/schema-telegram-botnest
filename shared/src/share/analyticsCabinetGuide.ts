@@ -27,7 +27,7 @@ export type GuideMarkKind =
   | 'phase'
   | 'need'
   | 'coping';
-// Лист справочника «для клиента» (#1856): meta { from, kind }. Шлётся литералом api.trackEvent('guide_client_context_open', meta).
-export type GuideClientContextFrom = 'concept' | 'guide_clients'; // вкладка «Концептуализация» / клиент по имени в справочнике
-export type GuideClientContextKind = 'mode' | 'schema' | 'concern' | 'all';
-export type GuideConceptAddFrom = 'badge' | 'clients_block'; // событие guide_concept_add: плашка «Для клиента» / блок «У клиентов»
+export type GuideClientContextFrom =
+  'concept' | 'guide_clients' | 'plan_advice'; // «Концептуализация» / клиент по имени / «План работы»
+export type GuideClientContextKind = 'mode' | 'schema' | 'concern' | 'all'; // «для клиента» (#1856): meta { from, kind } шлётся литералом api.trackEvent('guide_client_context_open', meta)
+export type GuideConceptAddFrom = 'badge' | 'clients_block' | 'card'; // события guide_concept_add и guide_concept_remove: плашка в «Справочнике» / блок «У клиентов» / плашка в карточке клиента

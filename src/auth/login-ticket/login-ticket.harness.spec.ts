@@ -173,7 +173,10 @@ export function makeDeps() {
   // шаги воронки эмитятся, а настоящий LoginTicketReport ходит в аналитику.
   const report = { step: jest.fn() } as unknown as LoginTicketReport;
   // 2FA выключена по умолчанию; спек включает её через `totp.isEnabled`.
-  const totp = { isEnabled: jest.fn().mockResolvedValue(false) };
+  const totp = {
+    isEnabled: jest.fn().mockResolvedValue(false),
+    verifyCode: jest.fn().mockResolvedValue(false),
+  };
   const tickets = new LoginTicketService(
     prisma,
     auth,
@@ -187,6 +190,7 @@ export function makeDeps() {
     merge,
     securityLog,
     tickets,
+    totp as unknown as TotpService,
   );
 
   return {

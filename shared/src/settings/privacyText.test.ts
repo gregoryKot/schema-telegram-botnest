@@ -9,6 +9,7 @@ describe('PRIVACY_NO_SHARE_TEXT', () => {
     expect(PRIVACY_NO_SHARE_TEXT).toContain('рекламным сетям');
     expect(PRIVACY_NO_SHARE_TEXT).toContain('третьим лицам');
     expect(PRIVACY_NO_SHARE_TEXT).toContain('Никогда');
+    expect(PRIVACY_NO_SHARE_TEXT).toContain('терапевт');
   });
 });
 

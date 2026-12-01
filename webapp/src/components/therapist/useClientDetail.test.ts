@@ -77,6 +77,18 @@ describe('openClient', () => {
     await act(async () => { await p; });
     expect(result.current.tabLoading).toBe(false);
   });
+  it('сбой запроса карточки — loadFailed (не «данных нет»); «Повторить» перечитывает и снимает его', async () => {
+    mockApi.getTherapyClientData.mockRejectedValueOnce(new Error('net'));
+    const { result } = await openedHook();
+    expect(result.current.loadFailed).toBe(true);
+    await act(async () => { result.current.retryLoad(); });
+    expect(result.current.loadFailed).toBe(false);
+  });
+  it('сбой только концептуализации loadFailed не поднимает (у неё свой экран)', async () => {
+    mockApi.getConceptualization.mockRejectedValueOnce(new Error('net'));
+    const { result } = await openedHook();
+    expect(result.current.loadFailed).toBe(false);
+  });
   it('раскладывает ответы api по состояниям после загрузки', async () => {
     mockApi.getTherapyTasksForClient.mockResolvedValue([{ id: 1 }]);
     mockApi.getConceptualization.mockResolvedValue({ id: 3, schemaIds: ['abandonment'], modeIds: [] });

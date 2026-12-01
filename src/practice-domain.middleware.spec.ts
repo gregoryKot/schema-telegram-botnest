@@ -2,6 +2,7 @@
 // .gr, kotlarewski.gr отдаёт ТОЛЬКО визитку (allow-list страниц/API ниже),
 // весь продуктовый путь (включая /app) — 301 на schemehappens.ru,
 // schemehappens.ru проходит насквозь без изменений.
+import { Logger } from '@nestjs/common';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import {
@@ -20,8 +21,14 @@ function run(
   path: string,
   originalUrl = path,
   method = 'GET',
+  extraHeaders: Record<string, string> = {},
 ) {
-  const req = { hostname, path, originalUrl, method } as never;
+  const req = {
+    headers: { host: hostname, ...extraHeaders },
+    path,
+    originalUrl,
+    method,
+  } as never;
   const sent: {
     redirect?: [number, string];
     type?: string;
@@ -47,6 +54,49 @@ function run(
 }
 
 describe('practiceDomainMiddleware', () => {
+  // Хост — только заголовок Host: клиентский X-Forwarded-Host решение не меняет.
+  it('Host приложения + X-Forwarded-Host визитки → приложение, насквозь', () => {
+    const { sent, nextCalled } = run(
+      'schemehappens.ru',
+      '/api/me',
+      '/api/me',
+      'GET',
+      { 'x-forwarded-host': 'kotlarewski.gr' },
+    );
+    expect(nextCalled).toBe(true);
+    expect(sent.redirect).toBeUndefined();
+  });
+
+  it('Host визитки + X-Forwarded-Host приложения → визитка (301 вне allow-list)', () => {
+    const { sent, nextCalled } = run(
+      'kotlarewski.gr',
+      '/today',
+      '/today',
+      'GET',
+      {
+        'x-forwarded-host': 'schemehappens.ru',
+      },
+    );
+    expect(nextCalled).toBe(false);
+    expect(sent.redirect).toEqual([301, 'https://schemehappens.ru/today']);
+  });
+
+  it.each(['/api/me/x.js', '/api/auth/google.json', '/api/needs.css'])(
+    'визитка: %s с точкой под /api не статика → 301 на канонический хост',
+    (path) => {
+      const { sent, nextCalled } = run('kotlarewski.gr', path);
+      expect(nextCalled).toBe(false);
+      expect(sent.redirect).toEqual([301, `https://schemehappens.ru${path}`]);
+    },
+  );
+
+  it('визитка: /api/<из списка> проходит, статика /assets/x.js — как раньше', () => {
+    expect(
+      run('kotlarewski.gr', `${PRACTICE_API_PREFIXES[0]}`).nextCalled,
+    ).toBe(true);
+    expect(run('kotlarewski.gr', '/assets/x.js').nextCalled).toBe(true);
+  });
+
   it('kotlarewski.ru → 301 на kotlarewski.gr с сохранением пути и query', () => {
     const { sent, nextCalled } = run(
       'kotlarewski.ru',
@@ -485,5 +535,47 @@ describe('practiceDomainMiddleware', () => {
     it('префиксы страниц с параметром совпадают с PRACTICE_PAGE_PREFIXES', () => {
       expect(new Set(prefixes)).toEqual(new Set(PRACTICE_PAGE_PREFIXES));
     });
+  });
+});
+
+// Регрессия: админка открывается на визитке, а /api/analytics/admin не было в
+// allow-list — 301 на другой хост, в браузере «Failed to fetch», сервер молчал.
+describe('админка на визитке: все её ручки в allow-list', () => {
+  const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8');
+  const adminApiPaths = [
+    ...read('webapp/src/api.ts').matchAll(/['`](\/api\/[a-z-]+\/admin)\b/g),
+    ...read('webapp/src/pages/admin/analytics/analyticsApi.ts').matchAll(
+      /\/api\/[a-z-]+\/admin\b/g,
+    ),
+  ].map((m) => m[1] ?? m[0]);
+
+  it('нашлись ручки админки (иначе проверка пуста)', () => {
+    expect(adminApiPaths).toEqual(
+      expect.arrayContaining(['/api/analytics/admin', '/api/booking/admin']),
+    );
+  });
+
+  it.each([...new Set(adminApiPaths)])('%s проходит на kotlarewski.gr', (p) => {
+    expect(run('kotlarewski.gr', `${p}/x`).nextCalled).toBe(true);
+  });
+
+  it('/api/analytics вне админки на визитке по-прежнему 301', () => {
+    expect(
+      run('kotlarewski.gr', '/api/analytics/event').sent.redirect?.[0],
+    ).toBe(301);
+  });
+
+  it('запрос с x-admin-key, ушедший в 301, — алерт; без ключа — тишина', () => {
+    const spy = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    run('kotlarewski.gr', '/api/auth/x', '/api/auth/x', 'GET', {
+      'x-admin-key': 'k',
+    });
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining('/api/auth/x'));
+    spy.mockClear();
+    run('kotlarewski.gr', '/api/auth/x');
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });

@@ -3,7 +3,7 @@ import * as extra from './couplesModes';
 import * as cambB from './healthyCambridgeB';
 import { healthyAdultMore, healthyAdultRelStevens } from './modesStevens';
 import { healthyAdultRoedigerMore } from './healthyAdultRoediger';
-import { healthyAdultSkillsTechniques } from './healthyAdultRoedigerSkills';
+import { healthyAdultSkillsTechniques } from './healthyAdultKellogg';
 /** Здоровые режимы: Здоровый Взрослый. */
 export const buildHealthyAdultGuide = (tr: Tr): ModeGuide => ({
   modeId: 'healthy_adult',
@@ -34,6 +34,7 @@ export const buildHealthyAdultGuide = (tr: Tr): ModeGuide => ({
     'flashcards',
     'cognitive_work',
     'behavioral_experiment',
+    'assertiveness_rehearsal',
     'imagery_rescripting',
     'healthy_adult_plan',
     'values_overview',

@@ -4,8 +4,8 @@ import { TherapyRelationsService } from './therapy-relations.service';
 import { encryptRecord, decryptRecord, EncryptSchema } from '../utils/crypto';
 import { guardOverwrite } from '../utils/crypto-record';
 import { requireAffected } from '../utils/require-affected';
-import { clientMapAuthors } from './client-map-authors';
 import { clientModeMap, MODE_MAP_SCHEMA } from './client-mode-map';
+import { listClientMaps } from './client-map-visibility';
 import { normalizeModeMapKind } from './mode-map-kinds';
 
 // Declarative encryption schemas — single source of truth, so a newly added
@@ -23,8 +23,8 @@ export class ModeMapsService {
 
   // ─── Mode Maps ───────────────────────────────────────────────────────────────
 
-  async listModeMaps(therapistId: bigint, clientId: bigint) {
-    await this.relationsService.assertHasClient(therapistId, clientId);
+  async listModeMaps(therapistId: bigint, clientId: bigint, former = false) {
+    await this.relationsService.assertHasClient(therapistId, clientId, former);
     const rows = await this.prisma.modeMap.findMany({
       where: { therapistId, clientId },
       orderBy: { createdAt: 'asc' },
@@ -39,7 +39,7 @@ export class ModeMapsService {
     return rows.map((r) => decryptRecord(r, MODE_MAP_SCHEMA));
   }
 
-  async getModeMap(therapistId: bigint, mapId: number) {
+  async getModeMap(therapistId: bigint, mapId: number, former = false) {
     const row = await this.prisma.modeMap.findUnique({
       where: { id: mapId },
     });
@@ -51,6 +51,7 @@ export class ModeMapsService {
     await this.relationsService.assertHasClient(
       therapistId,
       (row as { clientId: bigint }).clientId,
+      former,
     );
     return decryptRecord(row, MODE_MAP_SCHEMA);
   }
@@ -122,14 +123,8 @@ export class ModeMapsService {
 
   // ─── Client's read-only view of their own maps ───────────────────────────────
 
-  async listMyModeMaps(userId: bigint) {
-    const authors = await clientMapAuthors(this.prisma, userId);
-    const rows = await this.prisma.modeMap.findMany({
-      where: { clientId: userId, therapistId: { in: authors } },
-      orderBy: { updatedAt: 'desc' },
-      select: { id: true, title: true, kind: true, updatedAt: true },
-    });
-    return rows.map((r) => decryptRecord(r, MODE_MAP_SCHEMA));
+  listMyModeMaps(userId: bigint) {
+    return listClientMaps(this.prisma, userId, MODE_MAP_SCHEMA);
   }
 
   getMyModeMap(userId: bigint, mapId: number) {

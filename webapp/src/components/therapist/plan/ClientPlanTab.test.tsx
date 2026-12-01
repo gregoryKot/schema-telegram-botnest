@@ -33,7 +33,7 @@ const patchConcept = vi.fn();
 const detail = makeClientDetail({ localConcept: { goals: 'Меньше срывов' }, patchConcept });
 const renderTab = () => render(<MemoryRouter><ClientPlanTab selectedClient={client} detail={detail} /></MemoryRouter>);
 
-beforeEach(() => { vi.clearAllMocks(); });
+beforeEach(() => { vi.clearAllMocks(); h.getPlanWork.mockResolvedValue({ entries: [] }); });
 
 describe('ClientPlanTab', () => {
   it('пункты встают по рубрикам; тап по статусу шлёт следующий; цель правится полем концептуализации', async () => {
@@ -179,9 +179,11 @@ describe('ClientPlanTab', () => {
     ] });
     const onOpenSession = vi.fn();
     render(<MemoryRouter><ClientPlanTab selectedClient={client} detail={detail} onOpenSession={onOpenSession} /></MemoryRouter>);
-    const line = await screen.findByRole('button', { name: 'работали 2 раза, последний — 12 ноября' });
-    expect(screen.getAllByText(/работали/)).toHaveLength(1);
-    fireEvent.click(line);
+    // строка под пунктом и тот же итог в правой колонке «Что делали на сессиях»
+    const lines = await screen.findAllByRole('button', { name: 'работали 2 раза, последний — 12 ноября' });
+    expect(lines).toHaveLength(2);
+    expect(screen.getAllByText(/работали/)).toHaveLength(2);
+    fireEvent.click(lines[1]);
     expect(onOpenSession).toHaveBeenCalledWith(31);
   });
 

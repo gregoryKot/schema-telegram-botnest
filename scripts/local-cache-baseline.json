@@ -194,9 +194,9 @@
       "kind": "local"
     },
     "schema_flashcards": {
-      "owner": "webapp/src/components/SchemaFlashcard.tsx",
+      "owner": "webapp/src/components/schemaFlashcard/mirror.ts",
       "kind": "mirror",
-      "source": "Flashcard (api.createFlashcard): локальные 20 последних, сервер — копия для других устройств"
+      "source": "Flashcard (api.createFlashcard): локальные 20 последних; загрузка сверяет с getFlashcards, удаление в «Моём пути» сбрасывает"
     },
     "screen_hidden_patterns": {
       "owner": "webapp/src/components/customize/useScreenBlocks.ts",
@@ -234,10 +234,18 @@
       "owner": "webapp/src/sections/tasks/newTasks.ts",
       "kind": "local"
     },
+    "therapist_memo_draft_*": {
+      "owner": "webapp/src/components/therapist/ClientMemoCard.tsx",
+      "kind": "local"
+    },
     "therapist_mode": {
       "owner": "webapp/src/components/appShell/therapistModeCache.ts",
       "kind": "mirror",
       "source": "User.therapistMode (api.getUserFlags / api.setTherapistView) и роль THERAPIST"
+    },
+    "therapist_note_draft_*": {
+      "owner": "shared/src/therapy/noteDraft.ts",
+      "kind": "local"
     },
     "therapist_privacy_disclaimer_seen": {
       "owner": "webapp/src/components/therapistDisclaimerSeen.ts",

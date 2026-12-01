@@ -24,6 +24,10 @@ function makePrisma(
     // ещё 4 источника (см. bot.analytics.service.activedates.spec.ts) —
     // для этих тестов достаточно пустых.
     appActivity: { findMany: jest.fn().mockResolvedValue([]) },
+    userAchievement: {
+      findUnique: jest.fn().mockResolvedValue(null),
+      createMany: jest.fn(),
+    },
     schemaDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
     modeDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
     gratitudeDiaryEntry: { findMany: jest.fn().mockResolvedValue([]) },
@@ -68,7 +72,9 @@ describe('BotAnalyticsService.getAchievements — граница growth (рос�
   it('рост ровно на 3 балла (5→8) — growth earned', async () => {
     const rows = [
       { date: d(0), needId: 'attachment', value: 8 }, // recent (last 7 days)
+      { date: d(1), needId: 'attachment', value: 8 },
       { date: d(8), needId: 'attachment', value: 5 }, // prior week
+      { date: d(9), needId: 'attachment', value: 5 },
     ];
     const svc = new BotAnalyticsService(makePrisma(rows));
     const achievements = await svc.getAchievements(1n);
@@ -78,7 +84,20 @@ describe('BotAnalyticsService.getAchievements — граница growth (рос�
   it('рост на 2.9 балла — growth НЕ earned (граница снизу)', async () => {
     const rows = [
       { date: d(0), needId: 'attachment', value: 7.9 },
+      { date: d(1), needId: 'attachment', value: 7.9 },
       { date: d(8), needId: 'attachment', value: 5 },
+      { date: d(9), needId: 'attachment', value: 5 },
+    ];
+    const svc = new BotAnalyticsService(makePrisma(rows));
+    const achievements = await svc.getAchievements(1n);
+    expect(achievements.find((a) => a.id === 'growth')!.earned).toBe(false);
+  });
+
+  // Аудит 2026-11-29 И3: «Рост» не по одной паре оценок.
+  it('одна пара оценок (2→9) — growth НЕ earned', async () => {
+    const rows = [
+      { date: d(0), needId: 'attachment', value: 9 },
+      { date: d(8), needId: 'attachment', value: 2 },
     ];
     const svc = new BotAnalyticsService(makePrisma(rows));
     const achievements = await svc.getAchievements(1n);

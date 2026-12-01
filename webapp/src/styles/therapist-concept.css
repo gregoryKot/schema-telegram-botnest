@@ -95,8 +95,8 @@
 .tcp-menu-icon { margin-top: 1px; color: var(--text-sub); }
 .tcp-menu-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tcp-menu-hint { font-size: 11px; line-height: 1.35; color: var(--text-faint); white-space: normal; }
-/* Раскрывашки — общий ds-fold (Disclosure) строками одной ds-card: между ними тонкая линия, своей рамки у строки нет. */
-.ds-card.tcp-folds { margin-top: 40px; padding: 4px 8px; }
+/* Раскрывашки — общий ds-fold (Disclosure) строками между линиями без карточки: между ними тонкая линия, своей рамки у строки нет. */
+.tcp-folds { margin-top: 40px; border-top: 1px solid var(--panel-line); border-bottom: 1px solid var(--panel-line); }
 .ds-fold.tcp-fold { background: none; border: 0; border-radius: 0; }
 .ds-fold.tcp-fold + .tcp-fold { border-top: 1px solid var(--paper-sunk); }
 /* «Ещё N» сверки с YSQ: короткая ссылка, зона нажатия 44×44. */
@@ -116,12 +116,12 @@
 .tcp-brief-grid { display: flex; align-items: flex-start; gap: 16px; max-width: 1400px; }
 .tcp-brief-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .tcp-brief-card { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; min-width: 0; padding: 18px 20px 20px; border-radius: var(--r-16); }
-.tcp-brief-card--plain { background: var(--surface); border: 1px solid var(--line); }
+/* Блок без бумаги: тонкая линия сверху, без белой коробки. */
+.tcp-brief-card--plain { padding-inline: 0; border-top: 1px solid var(--panel-line); border-radius: 0; }
 .ds-label.tcp-brief-label { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--text-sub); }
 .tcp-brief-text { font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tcp-brief-empty, .tcp-brief-none { color: var(--text-sub); }
-.tcp-brief-card .cg-chips { gap: 8px; }
-.tcp-brief-card .cg-tag { min-height: 34px; padding: 4px 12px; font-size: 15px; }
+.tcp-brief-card .cg-line { font-size: 16px; }
 .tcp-brief-card .cg-caption { font-size: 15px; }
 .tcp-brief-modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; font-size: 17px; line-height: 1.45; }
