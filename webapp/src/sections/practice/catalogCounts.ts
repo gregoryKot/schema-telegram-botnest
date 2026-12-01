@@ -16,9 +16,9 @@ export function catalogCountLabel(kind: 'practices' | 'plans', count: number | n
   return kind === 'practices' ? practiceCountLabel(count) : planCountLabel(count);
 }
 
-/** Подзаголовок строки «Каталога»: «5 действий · пояснение»; без цифры — только пояснение. */
+/** Подзаголовок строки «Каталога»: «5 действий · пояснение»; без цифры и на пустом — только пояснение. */
 export function catalogRowSub(kind: 'practices' | 'plans', count: number | null, staticSub: string): string {
-  const label = catalogCountLabel(kind, count);
+  const label = count === 0 ? null : catalogCountLabel(kind, count);
   return label ? `${label} · ${staticSub}` : staticSub;
 }
 

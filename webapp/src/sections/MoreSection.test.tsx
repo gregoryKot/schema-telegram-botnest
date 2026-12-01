@@ -277,11 +277,12 @@ describe('MoreSection — то, что переехало с главной', ()
     expect((await screen.findByTestId('tasks-hub')).getAttribute('data-task')).toBe('5');
   });
 
-  it('внизу тихая строка «самопомощь, не замена терапии» со ссылкой «Поговорить →»; без сигнала карточки нет', async () => {
+  // #2047: призыв к терапии не повторяется третьей строкой внизу — строка списка и карточка.
+  it('внизу нет строки «Поговорить →»; без сигнала — спокойная карточка, без «Не сейчас»', async () => {
     setup();
-    const line = await screen.findByText(/Приложение — самопомощь, не замена терапии/);
-    expect(line.textContent?.replace(/\u00a0/g, ' ')).toContain('Если нужна терапия, есть с кем поговорить.');
-    expect(screen.getByRole('button', { name: 'Поговорить →' })).toBeTruthy();
+    expect(await screen.findByText(/Разобраться глубже/)).toBeTruthy();
+    expect(screen.queryByText(/Приложение — самопомощь, не замена терапии/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Поговорить →' })).toBeNull();
     expect(screen.queryByText('Не сейчас')).toBeNull();
   });
 

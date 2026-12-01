@@ -39,7 +39,7 @@ export function TrackerBlock({ ratings, tracker, meta, onClick }: Props) {
         <span className="pp-hero-body">
           <span className="ds-label">Трекер</span>
           <span className="pp-hero-title">{glue(tr('Как ты сегодня?', 'Как вы сегодня?'))}</span>
-          <span className="pp-hero-text">Пять потребностей. Одна минута для себя.</span>
+          <span className="pp-hero-text">Пять потребностей, отметка для себя.</span>
           <span className="pp-meta">{meta}</span>
         </span>
         <DayValues.Provider value={values}>
