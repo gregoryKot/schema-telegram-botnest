@@ -1,5 +1,5 @@
 import type { SchemaDomainGuide } from '../types';
-import { withSchoolChildhood } from './luzSchoolSchemas';
+import { withKloskoFrameAndSchool } from './kloskoFrameSchemas';
 
 /** СДВГ в «Подробнее» схем [Кахья, гл. 7, 9]: файлы схем не растут (карта «Кахья», пачки 6–7). */
 const SCHEMA_KAHYA: Record<string, { more: string[]; mark: string }> = {
@@ -29,4 +29,4 @@ const withKahya = (domain: SchemaDomainGuide): SchemaDomainGuide => ({
 
 /** Абзацы Кахьи, затем школьный материал и детство Луз (они остаются последними). */
 export const withBookExtras = (d: SchemaDomainGuide): SchemaDomainGuide =>
-  withSchoolChildhood(withKahya(d));
+  withKloskoFrameAndSchool(withKahya(d));

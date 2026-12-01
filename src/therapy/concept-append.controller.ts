@@ -6,6 +6,8 @@ import { AccountService } from '../bot/account.service';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { ConceptAppendDto } from './dto/concept-append.dto';
 import { ConceptNeedsDto } from './dto/concept-needs.dto';
+import { ConceptRemoveDto } from './dto/concept-remove.dto';
+import { removeFromConcept } from './concept-remove';
 import { appendToConcept } from './concept-append';
 import { saveConceptNeeds } from './concept-needs';
 import { relationForbidden, therapistConceptKey } from './concept-access';
@@ -33,6 +35,18 @@ export class ConceptAppendController {
     const key = await therapistConceptKey(this.accountService, req, clientId);
     const deps = { prisma: this.prisma, relations: this.relations };
     return appendToConcept(deps, key, body).catch(relationForbidden);
+  }
+
+  // «Убрать из концептуализации» из справочника: снимает id из списков (concept-remove.ts).
+  @Post('conceptualization/:clientId/remove')
+  async remove(
+    @Req() req: AuthRequest,
+    @Param('clientId') clientId: string,
+    @Body() body: ConceptRemoveDto,
+  ) {
+    const key = await therapistConceptKey(this.accountService, req, clientId);
+    const deps = { prisma: this.prisma, relations: this.relations };
+    return removeFromConcept(deps, key, body).catch(relationForbidden);
   }
 
   // Колесо потребностей целиком (replace, последний пишет) — concept-needs.ts.

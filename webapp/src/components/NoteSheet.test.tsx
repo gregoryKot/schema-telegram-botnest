@@ -12,6 +12,7 @@ vi.mock('../api', () => ({
   api: {
     getNote: vi.fn(),
     saveNote: vi.fn(),
+    deleteNote: vi.fn(),
     trackEvent: vi.fn(),
   },
 }));
@@ -199,5 +200,22 @@ describe('NoteSheet — надпись листа по дню', () => {
   it('прошлый день — «Дневник · понедельник, 20 июля»: календарный день, а не сдвиг зоны', async () => {
     // через glue: «·» не начинает строку, «20 июля» не рвётся (неразрывные пробелы)
     expect(await label('2026-07-20')).toBe('Дневник\u00a0· понедельник, 20\u00a0июля');
+  });
+});
+
+describe('NoteSheet — удаление', () => {
+  it('нет сохранённой заметки — кнопки удаления нет', async () => {
+    await act(async () => { renderSheet(); });
+    expect(screen.queryByText('Удалить заметку')).toBeNull();
+  });
+
+  it('удаляет сохранённую заметку после подтверждения и закрывает лист', async () => {
+    mockApi.getNote.mockResolvedValue({ text: 'старое', tags: [] });
+    mockApi.deleteNote.mockResolvedValue({ ok: true });
+    await act(async () => { renderSheet(); });
+    fireEvent.click(await screen.findByText('Удалить заметку'));
+    expect(mockApi.deleteNote).not.toHaveBeenCalled();
+    fireEvent.click(await screen.findByText('Удалить'));
+    await waitFor(() => expect(mockApi.deleteNote).toHaveBeenCalledWith('2026-07-20'));
   });
 });

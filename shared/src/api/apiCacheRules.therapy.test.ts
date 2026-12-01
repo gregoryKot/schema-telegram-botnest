@@ -265,6 +265,22 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
     }
   });
 
+  it('удаление пункта плана сбрасывает план, задания клиентов и доску', async () => {
+    const f = await seed([
+      '/api/therapy/plan/57',
+      '/api/therapy/tasks/client/57',
+      '/api/therapy/tasks/all',
+      '/api/therapy/clients',
+    ]);
+    applyMutationInvalidation('DELETE', '/api/therapy/plan/items/4', undefined);
+    expect(await refetched(f)).toEqual({
+      '/api/therapy/plan/57': 2,
+      '/api/therapy/tasks/client/57': 2,
+      '/api/therapy/tasks/all': 2,
+      '/api/therapy/clients': 1,
+    });
+  });
+
   it('правка карты режимов (PATCH по mapId) сбрасывает карту и список карт клиента', async () => {
     const f = await seed([
       '/api/therapy/mode-maps/-57',

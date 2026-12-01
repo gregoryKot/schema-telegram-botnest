@@ -15,6 +15,13 @@ const CLIENTS = `${T}/clients`;
 const CLAIMS = `${T}/card-claims`;
 // Канбан «Задания» (tasks/all): имя клиента и его задания.
 const ALL_TASKS = `${T}/tasks/all`;
+// Всё, что кабинет кеширует про задания клиентов (id клиента из ручки неизвестен).
+const TASK_KEYS: InvalidationTarget[] = [
+  `${T}/tasks`,
+  `${T}/tasks/history`,
+  ALL_TASKS,
+  { prefix: `${T}/tasks/client/` },
+];
 const MODE_MAPS = { prefix: `${T}/mode-maps/` };
 const PLANS = { prefix: `${T}/plan/` };
 const PATHS = { prefix: `${T}/path/` };
@@ -87,25 +94,11 @@ export const THERAPY_RULES: Rule[] = [
   },
   // completeTask(id) — clientId владельца задачи неизвестен из одного id.
   // Задание офлайн-клиента закрывает терапевт — меняется и доска (tasks/all).
-  simple(
-    'POST',
-    /^\/api\/therapy\/tasks\/\d+\/complete$/,
-    `${T}/tasks`,
-    `${T}/tasks/history`,
-    ALL_TASKS,
-    { prefix: `${T}/tasks/client/` },
-  ),
+  simple('POST', /^\/api\/therapy\/tasks\/\d+\/complete$/, ...TASK_KEYS),
   // deleteTherapyTask(id) — терапевт удаляет задание; клиент задания из id
   // неизвестен (офлайн-клиент — отрицательный id), сбрасываем задания всех
   // клиентов кабинета, доску и списки самого клиента.
-  simple(
-    'DELETE',
-    /^\/api\/therapy\/tasks\/\d+$/,
-    `${T}/tasks`,
-    `${T}/tasks/history`,
-    ALL_TASKS,
-    { prefix: `${T}/tasks/client/` },
-  ),
+  simple('DELETE', /^\/api\/therapy\/tasks\/\d+$/, ...TASK_KEYS),
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/notes\/(-?\d+)$/,
@@ -130,11 +123,11 @@ export const THERAPY_RULES: Rule[] = [
       ALL_TASKS,
     ],
   },
-  // Список клиентов несёт схемы из концептуализации (getClients); /append и /needs (колесо потребностей) — холст.
+  // Список клиентов несёт схемы из концептуализации (getClients); /append и /needs (колесо потребностей) — холст, /remove — «Убрать» в справочнике.
   {
     method: 'POST',
     pattern:
-      /^\/api\/therapy\/conceptualization\/(-?\d+)(?:\/(?:append|needs))?$/,
+      /^\/api\/therapy\/conceptualization\/(-?\d+)(?:\/(?:append|needs|remove))?$/,
     targets: (m) => [`${T}/conceptualization/${m[1]}`, CLIENTS],
   },
   // «Показать клиенту»: GET концептуализации несёт sharedWithClientAt — без строки вкладка 15 с показывала бы прежнее.
@@ -158,7 +151,8 @@ export const THERAPY_RULES: Rule[] = [
   // знают только id пункта — сбрасываем планы кабинета целиком.
   simple('POST', /^\/api\/therapy\/plan$/, PLANS),
   simple('PATCH', /^\/api\/therapy\/plan\/items\/\d+$/, PLANS),
-  simple('DELETE', /^\/api\/therapy\/plan\/items\/\d+$/, PLANS),
+  // Пункт, выданный заданием, уносит с собой невыполненное задание клиента.
+  simple('DELETE', /^\/api\/therapy\/plan\/items\/\d+$/, PLANS, ...TASK_KEYS),
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/plan\/order\/(-?\d+)$/,

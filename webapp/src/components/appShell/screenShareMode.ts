@@ -35,3 +35,12 @@ function subscribe(notify: () => void): () => void {
 export function useScreenShare(): boolean {
   return useSyncExternalStore(subscribe, readScreenShare, () => false);
 }
+
+const CABINET_SHARED_PAGES = ['/cabinet/guide']; // общий контент: справочник без «У клиентов»
+
+/** Можно ли показать экран при включённом показе: только карточка открытого клиента и справочник. */
+export function screenShareAllows(pathname: string, therapistMode: boolean, openClientRef: string | null): boolean {
+  if (!therapistMode) return false; // свой дневник, профиль, практики терапевта
+  if (CABINET_SHARED_PAGES.includes(pathname)) return true;
+  return pathname.startsWith('/cabinet/') && pathname !== '/cabinet/today' && !!openClientRef;
+}

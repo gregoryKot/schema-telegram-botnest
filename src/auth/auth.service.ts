@@ -21,6 +21,7 @@ import { shouldSkipRotation } from './refresh-rotation';
 import { rejectInitData } from '../api/initdata-alert';
 import { resolveReuse } from './refresh-reuse';
 import { revokeFamilyQuiet } from './refresh-logout';
+import { revokeAllSessionsAndPush } from './revoke-all';
 import { unlinkProviderSafely } from './unlink-provider';
 import { verifyTelegramInitData } from './telegram-init-data';
 import {
@@ -476,10 +477,7 @@ export class AuthService {
   }
 
   async revokeAllSessions(userId: bigint): Promise<void> {
-    await this.prisma.webSession.updateMany({
-      where: { userId, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
+    await revokeAllSessionsAndPush(this.prisma, userId);
   }
 
   // ─── Helpers ───────────────────────────────────────────────────────────────
