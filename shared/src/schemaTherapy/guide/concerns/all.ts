@@ -11,6 +11,7 @@ import { buildInfantRegulationGuide } from './infantRegulation';
 import { buildEatingDisordersWithSimpson } from './eatingSimpsonWrap';
 import { buildNarcissismGuide } from './narcissism';
 import { buildNeurodivergenceGuide } from './neurodivergence';
+import { buildOlderAdultsGuide } from './older_adults';
 import { buildOcdGuide } from './ocd';
 import { buildOtherPersonalityDisordersGuide } from './other_personality_disorders';
 import { buildPtsdGuide } from './ptsd';
@@ -36,6 +37,7 @@ export const CONCERN_BUILDERS: ConcernGuideBuilder[] = [
   buildRelationshipGuide,
   buildInfantRegulationGuide,
   buildAddictionsGuide,
+  buildOlderAdultsGuide,
 ];
 
 /** Все статьи вкладки «Запросы и расстройства». */
