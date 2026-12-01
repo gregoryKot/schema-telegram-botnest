@@ -6,8 +6,13 @@ import { RemoveFormerTask } from './RemoveFormerTask';
 
 afterEach(cleanup);
 
-const mount = (ids: number[], remove: (id: number) => Promise<unknown>) =>
-  render(<MemoryRouter><RemoveFormerTask id={7} former={{ ids: new Set(ids), remove }} /></MemoryRouter>);
+const hook = vi.hoisted(() => ({ value: { ids: new Set<number>(), remove: async (_id: number): Promise<unknown> => undefined } }));
+vi.mock('./useFormerTasks', () => ({ useFormerTasks: () => hook.value }));
+
+const mount = (ids: number[], remove: (id: number) => Promise<unknown>) => {
+  hook.value = { ids: new Set(ids), remove };
+  return render(<MemoryRouter><RemoveFormerTask id={7} /></MemoryRouter>);
+};
 
 describe('RemoveFormerTask', () => {
   it('у задания живого терапевта и своей цели кнопки нет', () => {

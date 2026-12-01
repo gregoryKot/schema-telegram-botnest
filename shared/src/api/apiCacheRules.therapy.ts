@@ -13,12 +13,12 @@ const FORMER = `${T}/former-therapist`;
 const INVITES = `${T}/invites`;
 const CLIENTS = `${T}/clients`;
 const CLAIMS = `${T}/card-claims`;
-// Канбан «Задания» (tasks/all): имя клиента и его задания.
+// Канбан «Задания» (tasks/all) и всё, что кабинет кеширует про задания клиентов (id клиента из ручки неизвестен).
 const ALL_TASKS = `${T}/tasks/all`;
-// Всё, что кабинет кеширует про задания клиентов (id клиента из ручки неизвестен).
 const TASK_KEYS: InvalidationTarget[] = [
   `${T}/tasks`,
-  `${T}/tasks/history`, `${T}/tasks/former`,
+  `${T}/tasks/history`,
+  `${T}/tasks/former`,
   ALL_TASKS,
   { prefix: `${T}/tasks/client/` },
 ];

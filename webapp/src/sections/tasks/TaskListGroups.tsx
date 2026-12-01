@@ -2,7 +2,7 @@
 // «Выполнено» свёрнуто, пока есть активные; строки истории остаются в DOM (hidden), смок ищет их и там (e2e-browser/support/clientTasks.ts).
 import { useState } from 'react';
 import type { UserTask } from '../../api';
-import { RemoveFormerTask, useFormerTasks } from './RemoveFormerTask';
+import { RemoveFormerTask } from './RemoveFormerTask';
 import { TaskRow } from '../practice/TaskRow';
 import { TaskSign } from '../practice/TaskSign';
 import type { TaskGroups } from '../practice/taskListModel';
@@ -26,12 +26,11 @@ interface Props {
   onComplete: (task: UserTask) => void | Promise<unknown>;
 }
 export function TaskListGroups({ groups, today, phone, onOpen, onComplete }: Props) {
-  const former = useFormerTasks();
   const active = groups.therapist.length + groups.mine.length;
   // Хранится только явный выбор: «свёрнуто, пока есть активные» считается на каждом рендере (последнее «Готово» раскрывает историю).
   const [toggled, setToggled] = useState<boolean | null>(null);
   const doneOpen = toggled ?? active === 0;
-  const kill = (t: UserTask) => <RemoveFormerTask id={t.id} former={former} />;
+  const kill = (t: UserTask) => <RemoveFormerTask id={t.id} />;
   const row = (t: UserTask, cta: string) => (
     <div key={t.id} className="sk-task-slot">
       <TaskRow task={t} mark={t.assignedBy !== null} compact={phone} cta={cta}

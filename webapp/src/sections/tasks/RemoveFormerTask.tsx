@@ -1,10 +1,11 @@
 import { useState } from 'react';
-export { useFormerTasks } from './useFormerTasks';
 import { HistoryConfirmDialog } from '../../components/HistoryConfirmDialog';
+import { useFormerTasks } from './useFormerTasks';
 
 // «Убрать» у задания бывшего терапевта (К5 #1973): история остаётся по умолчанию, стереть насовсем — по подтверждению.
 // Кнопка стоит рядом со строкой, не внутри неё. Не вышло — окно остаётся, повторить можно.
-export function RemoveFormerTask({ id, former }: { id: number; former: { ids: ReadonlySet<number>; remove: (id: number) => Promise<unknown> } }) {
+export function RemoveFormerTask({ id }: { id: number }) {
+  const former = useFormerTasks();
   const [asking, setAsking] = useState(false);
   const [failed, setFailed] = useState(false);
   if (!former.ids.has(id)) return null;
