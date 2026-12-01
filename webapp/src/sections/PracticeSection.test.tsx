@@ -109,12 +109,9 @@ afterEach(() => {
 });
 
 describe('PracticeSection — ты/вы вилка', () => {
-  it('подзаголовок шапки звучит на «ты» и на «вы»', () => {
+  it('вводный текст один (HereAndNowIntro): у шапки своей подписи нет', () => {
     renderSection({}, 'ty');
-    expect(screen.getByText('Тяжёлый момент? Начни с одного вдоха')).toBeTruthy();
-    cleanup();
-    renderSection({}, 'vy');
-    expect(screen.getByText('Тяжёлый момент? Начните с одного вдоха')).toBeTruthy();
+    expect(screen.queryByText(/Тяжёлый момент/)).toBeNull();
   });
 
   it('подпись «Карты режимов» в «Каталогах» звучит на «ты»', () => {

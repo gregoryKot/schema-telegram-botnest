@@ -23,6 +23,9 @@ export const TECHNIQUE_OWN_SIGN_KEYS_MORE = [
   // TechniqueSignsSimpsonD.tsx — заметки «Для терапевта» (Симпсон): КСТ при булимии, группа при РПП
   'phase_steps',
   'group_ring',
+  // TechniqueSignsSimpsonI.tsx — заметки «Для терапевта» (Симпсон): застревание группы при РПП, химия терапевта и клиента
+  'stuck_gate',
+  'chemistry_pair',
   // TechniqueSignsGroupFormats.tsx — заметки «Для терапевта» о форматах группы (Хендбук, гл. IV.5)
   'group_formats',
   'group_inpatient',

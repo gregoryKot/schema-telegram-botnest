@@ -257,13 +257,13 @@ describe('LandingPage — фото и плашка', () => {
   });
 });
 
-describe('LandingPage — футер как в наброске', () => {
-  it('подпись и две ссылки; без реквизитов, отзывов и оферты', async () => {
+describe('LandingPage — футер', () => {
+  it('реквизиты и ссылки на статьи, отзывы, политику и оферту', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
     const footer = document.querySelector('footer')!;
-    expect(footer.textContent).toBe('Григорий Котляревский. Работаю в подходе схема-терапия, онлайн.Статьи · Политика конфиденциальности');
-    expect(Array.from(footer.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual(['/articles', '/privacy']);
+    expect(footer.textContent).toContain('Котляревский Григорий Юрьевич · Самозанятый · ИНН 450163793969');
+    expect(Array.from(footer.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual(['/articles', '/reviews', '/privacy', '/offer']);
   });
 });
 
@@ -403,17 +403,17 @@ describe('LandingPage — шапка и футер на телефоне', () =>
     const head = document.querySelector('.pq-top')!;
     expect(Array.from(head.querySelectorAll('a, button')).map((e) => e.textContent)).toEqual(['Записаться']);
     const foot = document.querySelector('.pq-foot')!;
-    expect(Array.from(foot.querySelectorAll('a, button')).map((e) => e.textContent)).toEqual(['Тёмная', 'Telegram', 'Статьи', 'Политика конфиденциальности']);
+    expect(Array.from(foot.querySelectorAll('a, button')).map((e) => e.textContent)).toEqual(['Тёмная', 'Telegram', 'Статьи', 'Отзывы', 'Политика конфиденциальности', 'Оферта']);
     fireEvent.click(screen.getByRole('button', { name: 'Переключить тему' }));
     expect(localStorage.getItem('app_theme')).toBe('dark');
   });
 
-  it('компьютер: «Статьи», Telegram и тема в шапке, в футере только «Статьи» и политика', async () => {
+  it('компьютер: «Статьи», Telegram и тема в шапке, в футере — статьи, отзывы, политика и оферта', async () => {
     mockPhone(false);
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
     expect(Array.from(document.querySelectorAll('.pq-top a, .pq-top button')).map((e) => e.textContent)).toEqual(['Тёмная', 'Статьи', 'Telegram', 'Записаться']);
-    expect(Array.from(document.querySelectorAll('.pq-foot a, .pq-foot button')).map((e) => e.textContent)).toEqual(['Статьи', 'Политика конфиденциальности']);
+    expect(Array.from(document.querySelectorAll('.pq-foot a, .pq-foot button')).map((e) => e.textContent)).toEqual(['Статьи', 'Отзывы', 'Политика конфиденциальности', 'Оферта']);
   });
 });
 

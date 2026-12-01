@@ -11,4 +11,6 @@ export const PRACTICE_CATALOG_SIMPSON: readonly CatalogTopic[] = [
   w('eating_group'),
   w('healthy_adult_messages'),
   w('eating_hindering_modes'),
+  w('eating_group_stuck'),
+  w('therapist_chemistry_eating'),
 ];

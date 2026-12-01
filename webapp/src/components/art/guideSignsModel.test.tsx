@@ -159,6 +159,8 @@ const NOTE_IDS = [
   'eating_group',
   'healthy_adult_messages',
   'eating_hindering_modes',
+  'eating_group_stuck',
+  'therapist_chemistry_eating',
   'group_formats',
   'group_inpatient',
   'group_brief_cbt',

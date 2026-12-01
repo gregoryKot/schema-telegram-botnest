@@ -16,7 +16,7 @@ const base = {
   tracker: { filled: 0, total: 5, index: null },
   trackerMeta: 'Ещё не заполнен · ≈1 мин',
   caseMeta: '≈4 мин',
-  diaryMeta: 'Пока записей нет',
+  diaryMeta: '',
   onTracker: vi.fn(),
   onCase: vi.fn(),
   onDiary: vi.fn(),

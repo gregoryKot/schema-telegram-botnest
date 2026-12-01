@@ -1,4 +1,3 @@
-import { useTr } from '../../utils/addressForm';
 import { SelfHelpEntry } from './SelfHelpEntry';
 import { CustomizeLink } from '../../components/customize/CustomizeGear';
 import { therapistNameLine } from '../../../../shared/src/therapy/therapistLinkCopy';
@@ -12,9 +11,8 @@ const partnerTail = (name: string) => glueSpaces(` · ${therapistNameLine(name.t
 
 /** Шапка «Практики»: надпись, заголовок, подпись, встреча; справа в ряду надписи — «Важное о самопомощи» (знак Limits вместо ⚠,
  * читался ошибкой) и «Настроить инструменты» (в ряд с заголовком не влезали уже на 1280). Телефон: в шапке только «Настроить»,
- * «Важное» — под вводной практик (HereAndNowIntro); заголовок «Здесь и сейчас» и подпись одинаковы на телефоне и десктопе. */
+ * «Важное» — под вводной практик (HereAndNowIntro); своей подписи у шапки нет: вводный текст один — HereAndNowIntro. */
 export function PracticeHeader({ phone, banner, onCustomize }: { phone: boolean; banner: SessionBannerInfo | null; onCustomize: () => void }) {
-  const tr = useTr();
   return (
     <div className="cp-head">
       <div className="cp-head-row">
@@ -22,7 +20,6 @@ export function PracticeHeader({ phone, banner, onCustomize }: { phone: boolean;
         <span className="cp-head-end">{!phone && <SelfHelpEntry />}<CustomizeLink label="Настроить инструменты" onClick={onCustomize} /></span>
       </div>
       <h1 className="ds-h1">Здесь и сейчас</h1>
-      <p className="ds-sub cp-head-sub">{tr('Тяжёлый момент? Начни с одного вдоха', 'Тяжёлый момент? Начните с одного вдоха')}</p>
       {banner && (
         <div className={'ds-sub cp-head-banner' + (banner.isToday ? ' is-today' : '')}>
           {banner.isToday ? '● Сегодня встреча' : `Следующая встреча: ${banner.label}`}

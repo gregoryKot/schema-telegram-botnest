@@ -4,6 +4,7 @@ import type { ArtProps } from './paper';
 import { BalanceGrid, SchemaPair } from './TechniqueSignsSimpsonNotes';
 import { PhaseSteps, GroupRing } from './TechniqueSignsSimpsonD';
 import { AdultVoice, BlockingModes } from './TechniqueSignsSimpsonJ';
+import { StuckGate, ChemistryPair } from './TechniqueSignsSimpsonI';
 import {
   GroupFormats,
   GroupInpatient,
@@ -44,6 +45,8 @@ export const TECHNIQUE_OWN_SIGN_ART_MORE: Record<
   group_ring: GroupRing,
   adult_voice: AdultVoice,
   blocking_modes: BlockingModes,
+  stuck_gate: StuckGate,
+  chemistry_pair: ChemistryPair,
   group_formats: GroupFormats,
   group_inpatient: GroupInpatient,
   group_brief_steps: GroupBriefSteps,
