@@ -26,7 +26,12 @@ function diaryRules(kind: 'schema' | 'mode' | 'gratitude'): Rule[] {
   ];
   const write = new RegExp(`^/api/diary/${kind}$`);
   const del = new RegExp(`^/api/diary/${kind}/\\d+$`);
-  return [simple('POST', write, ...all), simple('DELETE', del, ...all)];
+  // Удаление разбора «Что случилось» забирает его вклад из карточки режима.
+  const extra = kind === 'mode' ? ['/api/mode-notes'] : [];
+  return [
+    simple('POST', write, ...all),
+    simple('DELETE', del, ...all, ...extra),
+  ];
 }
 
 const SLOTS = { prefix: '/api/booking/slots' };
@@ -120,6 +125,8 @@ export const RULES: Rule[] = [
   ...diaryRules('gratitude'),
   simple('POST', /^\/api\/schema-notes$/, '/api/schema-notes'),
   simple('POST', /^\/api\/mode-notes$/, '/api/mode-notes'),
+  simple('DELETE', /^\/api\/schema-notes\/[^/]+$/, '/api/schema-notes'),
+  simple('DELETE', /^\/api\/mode-notes\/[^/]+$/, '/api/mode-notes'),
   // Быстрые практики «Здесь и сейчас» (мини-апп).
   simple('POST', /^\/api\/practice-session$/, '/api/practice-sessions'),
   // Дневниковые инструменты (webapp/src/api.ts).

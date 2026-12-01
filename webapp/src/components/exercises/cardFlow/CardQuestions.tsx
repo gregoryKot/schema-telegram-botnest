@@ -7,6 +7,7 @@ import { hueStyle } from '../../../lib/tone';
 import { detectCrisisAny } from '../../../utils/crisisMarkers';
 import { CrisisCard } from '../../CrisisCard';
 import { PaperAlert } from '../../paper/PaperAlert';
+import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
 import { NOTE_CARD_FIELD_MAX } from '../../../../../shared/src/limits/textLimits';
 import type { Q } from '../flashcardQuestions';
@@ -18,13 +19,17 @@ import type { SignKey } from '../../../../../shared/src/theme/entityLook';
 // Шаг держит экран: лист-герой со второго вопроса компактнее.
 // Аудит 2026-08-22 (находка №2): сохранение с состоянием отправки, защитой от двойного нажатия
 // и видимым сбоем — человек должен понимать, приняли ли нажатие.
-export function CardQuestions({ questions, hue, sign, step, onStep, initial, onSave, onSaved }: {
+export function CardQuestions({ questions, hue, sign, step, onStep, initial, onSave, onSaved, onDelete, onDeleted }: {
   questions: Q[]; hue: number; step: number; onStep: (n: number) => void;
   /** Знак карточки у сбоя сохранения — тот же, что у сбоя загрузки (SavedNoteGate): Layers или Cluster. */
   sign: SignKey;
   initial?: Record<string, string>;
-  onSave: (data: Record<string, string>) => Promise<void>;
+  /** `clearFields` — поля, которые были написаны и теперь стёрты: сервер пустое иначе не пишет. */
+  onSave: (data: Record<string, string>, clearFields: string[]) => Promise<void>;
   onSaved: (data: Record<string, string>) => void;
+  /** Удаление карточки целиком (есть, только когда карточка уже сохранена). */
+  onDelete?: () => Promise<void>;
+  onDeleted?: () => void;
 }) {
   const tr = useTr();
   const [data, setData] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(questions.map(q => [q.key, ''])), ...initial }));
@@ -35,8 +40,13 @@ export function CardQuestions({ questions, hue, sign, step, onStep, initial, onS
   const q = questions[step];
   const isLast = step === questions.length - 1;
   const { saving, error, run } = useSavingAction();
+  const cleared = questions.map(q => q.key).filter(k => initial?.[k]?.trim() && !data[k]?.trim());
+  const [askDelete, setAskDelete] = useState(false);
+  const del = useSavingAction();
+  const deleted = useRef(false);
+  const canDelete = !!onDelete && Object.values(initial ?? {}).some(v => v.trim());
   async function handleSave() {
-    if (await run(() => onSave(data))) onSaved(data);
+    if (await run(() => onSave(data, cleared))) onSaved(data);
   }
 
   return (<>
@@ -57,8 +67,22 @@ export function CardQuestions({ questions, hue, sign, step, onStep, initial, onS
       <span className="ex2-spacer" />
       {!isLast
         ? <button className="ds-btn" onClick={() => onStep(step + 1)}>{data[q.key]?.trim() ? 'Дальше' : 'Пропустить'} <GlyphArrowRight /></button>
-        : <button className="ds-btn" disabled={!filled.some(x => x) || saving} onClick={handleSave}>{saving ? 'Сохраняю…' : <>Сохранить карточку <GlyphCheck /></>}</button>
+        : <button className="ds-btn" disabled={(!filled.some(x => x) && !cleared.length) || saving} onClick={handleSave}>{saving ? 'Сохраняю…' : <>Сохранить карточку <GlyphCheck /></>}</button>
       }
     </div>
+    {canDelete && (
+      <p className="ex2-foot">
+        <button className="ds-btn ex2-ghost" onClick={() => setAskDelete(true)}>Удалить карточку</button>
+      </p>
+    )}
+    {askDelete && (
+      <HistoryConfirmDialog title="Удалить карточку?"
+        message={'Всё написанное в ней исчезнет, вернуть не получится.'}
+        confirmLabel="Удалить" busyLabel="Удаляю…"
+        error={del.error ? tr('Не удалось удалить. Проверь связь и попробуй ещё раз.', 'Не удалось удалить. Проверьте связь и попробуйте ещё раз.') : undefined}
+        // onCancel = «диалог закрыт»: после удаления лист закрываем уже тут, не в одном такте с go(-1) диалога.
+        onCancel={() => { setAskDelete(false); if (deleted.current) onDeleted?.(); }}
+        run={async () => { const ok = await del.run(() => onDelete!()); deleted.current = ok; return ok; }} />
+    )}
   </>);
 }
