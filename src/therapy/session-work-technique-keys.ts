@@ -48,6 +48,7 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   ],
   'technique:transitional_objects': ['object', 'message', 'when'],
   'technique:play_and_joy': ['activity', 'blocker', 'response', 'plan'],
+  'technique:play_shared_haven': ['haven', 'contact', 'defence', 'plan'],
   'technique:body_grounding': ['noticed', 'mode', 'grounding', 'result'],
   'technique:values_overview': ['situation', 'values', 'step', 'obstacle'],
   'technique:couple_mode_cycle': ['conflict', 'cycle', 'needs', 'exit'],
