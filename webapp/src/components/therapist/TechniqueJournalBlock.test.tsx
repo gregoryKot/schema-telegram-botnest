@@ -46,8 +46,7 @@ const critic = {
 };
 const abandonment = { ...emptySchemaLink('abandonment'), done: [{ techniqueId: 'chairwork', day: '2026-11-05' }] };
 
-function setup({ modeLinks = [critic] as ConceptModeLink[], schemaLinks = [abandonment] as ConceptSchemaLink[], failed = false, conceptLink = true, takeFocus = undefined as (() => boolean) | undefined, notesPage = undefined as TherapistNotesPage | undefined } = {}) {
-  const onOpenConcept = vi.fn();
+function setup({ modeLinks = [critic] as ConceptModeLink[], schemaLinks = [abandonment] as ConceptSchemaLink[], failed = false, takeFocus = undefined as (() => boolean) | undefined, notesPage = undefined as TherapistNotesPage | undefined } = {}) {
   const onOpenSession = vi.fn();
   const detail = makeClientDetail({
     concept: partialConcept({ schemaIds: [], modeIds: [], modeLinks, schemaLinks }),
@@ -56,24 +55,16 @@ function setup({ modeLinks = [critic] as ConceptModeLink[], schemaLinks = [aband
   });
   render(
     <MemoryRouter>
-      <TechniqueJournalBlock detail={detail} onOpenConcept={conceptLink ? onOpenConcept : undefined} takeFocus={takeFocus} onOpenSession={onOpenSession} />
+      <TechniqueJournalBlock detail={detail} takeFocus={takeFocus} onOpenSession={onOpenSession} />
     </MemoryRouter>,
   );
-  return { detail, onOpenConcept, onOpenSession };
+  return { detail, onOpenSession };
 }
 
 describe('TechniqueJournalBlock', () => {
-  it('пусто: тихая строка, где ставится отметка, и переход на «Концептуализацию»', () => {
-    const { onOpenConcept } = setup({ modeLinks: [emptyModeLink('punitive_critic')], schemaLinks: [] });
-    expect(screen.getByRole('region', { name: 'На сессиях' })).toBeTruthy();
-    expect(screen.getByText(/^Пока пусто\. Пункты появляются из «Что делали» в итогах сессии/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Открыть концептуализацию →' }));
-    expect(onOpenConcept).toHaveBeenCalledTimes(1);
-  });
-
-  it('пусто без перехода — только строка', () => {
-    setup({ modeLinks: [], schemaLinks: [], conceptLink: false });
-    expect(screen.getByText(/Пока пусто/)).toBeTruthy();
+  it('пусто — блока нет: журнал наполняется из итогов сессий и «Плана работы»', () => {
+    setup({ modeLinks: [emptyModeLink('punitive_critic')], schemaLinks: [] });
+    expect(screen.queryByRole('region', { name: 'На сессиях' })).toBeNull();
     expect(screen.queryByRole('button', { name: /концептуализацию/ })).toBeNull();
   });
 
