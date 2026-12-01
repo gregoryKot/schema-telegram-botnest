@@ -9,6 +9,7 @@ import { CHANNEL_TARGETS, type ChannelTarget } from './channel-target';
 import { ChannelPublisherService } from './channel-publisher.service';
 import { DeliveryLogService } from './delivery-log.service';
 import { ChannelCheckService } from './channel-check.service';
+import { ChannelScheduleSettingsService } from './channel-schedule-settings.service';
 import { ChannelScheduleService } from './channel-schedule.service';
 
 /**
@@ -40,5 +41,6 @@ export const CHANNEL_PROVIDERS: Provider[] = [
   DeliveryLogService,
   ChannelPublisherService,
   ChannelCheckService,
+  ChannelScheduleSettingsService,
   ChannelScheduleService,
 ];

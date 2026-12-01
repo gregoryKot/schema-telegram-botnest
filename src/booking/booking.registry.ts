@@ -13,7 +13,7 @@ import { SlotService } from './slot.service';
 import { AvailabilityService } from './availability.service';
 import { SlotOverrideService } from './slot-override.service';
 import { AdminCalendarService } from './admin-calendar.service';
-import { CalDavService } from './caldav.service';
+import { CALENDAR_PROVIDERS } from './calendar.providers';
 import { MEETING_PROVIDERS } from './meeting.providers';
 import { RobokassaService } from './robokassa.service';
 import { PricingService } from './pricing.service';
@@ -44,7 +44,7 @@ export const BOOKING_PROVIDERS = [
   AvailabilityService,
   SlotOverrideService,
   AdminCalendarService,
-  CalDavService,
+  ...CALENDAR_PROVIDERS,
   ...MEETING_PROVIDERS,
   RobokassaService,
   PricingService,

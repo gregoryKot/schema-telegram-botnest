@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// «Добавить в концептуализацию» из карточки клиента: запись дописана → плашка и данные карточки (detail) обновились без перезагрузки.
+// «Добавить» и «Убрать из концептуализации» из карточки клиента: запись дописана → плашка и данные карточки (detail) обновились без перезагрузки.
 import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -9,7 +9,7 @@ vi.mock('../../../api', () => ({
     getTherapyTasksForClient: vi.fn(), getTherapistNotes: vi.fn(), getConceptualization: vi.fn(),
     getTherapyClientData: vi.fn(), getClientSchemaNotes: vi.fn(), getClientModeNotes: vi.fn(),
     getTherapyClientHistory: vi.fn(), getClientDiary: vi.fn(), saveConceptualization: vi.fn(), trackEvent: vi.fn(),
-    appendConceptualization: vi.fn(),
+    appendConceptualization: vi.fn(), removeFromConceptualization: vi.fn(),
   },
   reportClientError: vi.fn(),
 }));
@@ -72,11 +72,18 @@ describe('плашка листа в карточке клиента', () => {
     expect(screen.queryByRole('button', { name: 'Добавить в концептуализацию' })).toBeNull();
   });
 
-  it('запись уже есть у клиента: кнопки нет', async () => {
-    mockApi.getConceptualization.mockResolvedValue(concept({ modeIds: ['demanding_critic'] }));
-    render(<Harness kind="mode" id="demanding_critic" />);
+  it('запись уже есть: «Убрать из концептуализации» снимает её, плашка и карточка обновляются', async () => {
+    mockApi.getConceptualization.mockResolvedValue(concept({ concernIds: ['depression'], modeIds: ['demanding_critic'] }));
+    mockApi.removeFromConceptualization.mockResolvedValue(concept({ modeIds: ['demanding_critic'] }));
+    render(<Harness kind="concern" id="depression" />);
     expect(await screen.findByText('Есть в концептуализации Анна')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Добавить в концептуализацию' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Убрать из концептуализации' }));
+    expect(await screen.findByRole('button', { name: 'Добавить в концептуализацию' })).toBeTruthy();
+    expect(mockApi.removeFromConceptualization).toHaveBeenCalledWith(7, { concernIds: ['depression'] });
+    expect(api.trackEvent).toHaveBeenCalledWith('guide_concept_remove', { kind: 'concern', from: 'card' });
+    expect(screen.getByLabelText('в карточке').textContent).toBe('demanding_critic');
+    expect(screen.queryByRole('button', { name: 'Выйти из контекста клиента' })).toBeNull(); // в карточке выхода нет
   });
 
   it('сбой записи: сообщение, плашка не меняется', async () => {
