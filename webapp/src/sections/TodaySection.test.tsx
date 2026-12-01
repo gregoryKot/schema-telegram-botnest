@@ -156,8 +156,9 @@ describe('TodaySection — пустой аккаунт: ничего выдум�
     expect(screen.getByRole('button', { name: /Что случилось/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Дневник/ })).toBeTruthy();
     expect(screen.getByText('Ещё не заполнен · ≈1 мин')).toBeTruthy();
+    expect(screen.queryByText(/Одна минута/)).toBeNull(); // минута одна — в подписи
     expect(screen.getByText('≈4 мин')).toBeTruthy();
-    await screen.findByText('Пока записей нет');
+    await waitFor(() => expect(document.querySelector('.pp-meta--skeleton')).toBeNull()); // дневники пришли: пустая подпись
     expect(screen.getAllByRole('button')).toHaveLength(5); // три плитки, «Зачем это?» и знак «Карты себя»
     expect(screen.queryByText(/Пока ничего/)).toBeNull();
     expect(screen.queryByText('Задание терапевта')).toBeNull();
@@ -180,7 +181,6 @@ describe('TodaySection — пустой аккаунт: ничего выдум�
   it('пока дневники грузятся — плашка вместо подписи дневника, а не выдуманная подпись', () => {
     mockApi.getSchemaDiary.mockReturnValue(new Promise(() => {}));
     renderSection();
-    expect(screen.queryByText('Пока записей нет')).toBeNull();
     expect(document.querySelector('.pp-meta--skeleton')).toBeTruthy();
   });
 });
@@ -242,7 +242,7 @@ describe('TodaySection — плитка дневника', () => {
 
   it('refreshKey: смена ключа перечитывает дневники (сохранил → нашёл)', async () => {
     const view = renderSection({ refreshKey: 0 });
-    await screen.findByText('Пока записей нет');
+    await waitFor(() => expect(document.querySelector('.pp-meta--skeleton')).toBeNull()); // дневники пришли: пустая подпись
     mockApi.getSchemaDiary.mockResolvedValue([{ id: 1, trigger: 'новая запись', schemaIds: ['abandonment'], emotions: [], createdAt: nowIso() }]);
     view.rerender(
       <AddressFormContext.Provider value={{ form: 'ty', setForm: vi.fn() }}>
@@ -306,7 +306,7 @@ describe('TodaySection — «Зачем это?» и первый вход', () 
     expect(mockApi.trackEvent).toHaveBeenCalledWith('first_tour', { action: 'done', step: 3, auto: true });
     cleanup();
     renderSection();
-    await screen.findByText('Пока записей нет');
+    await waitFor(() => expect(document.querySelector('.pp-meta--skeleton')).toBeNull()); // дневники пришли: пустая подпись
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
