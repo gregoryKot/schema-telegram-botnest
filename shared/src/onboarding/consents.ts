@@ -22,7 +22,7 @@ export function consentsReady(privacy: boolean, notTherapy: boolean): boolean {
  * Редакция текста согласия на обработку ПДн (страница /consent). Меняется при каждой
  * правке текста: сервис хранит её у человека, и при несовпадении согласие спрашивают заново.
  */
-export const CONSENT_VERSION = '2026-11-27';
+export const CONSENT_VERSION = '2026-11-30';
 
 /** Подпись одной галочки согласия — на экране входа сайта и на шаге «Приватность»; «Даю согласие» — ссылка на /consent. */
 export const CONSENT_CHECK_LINK = 'Даю согласие';

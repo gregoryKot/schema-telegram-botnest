@@ -1,6 +1,7 @@
 import type { GuideConceptAddFrom } from '../../../../shared/src/share/analyticsCabinetGuide';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, type UserId } from '../../api';
+import { api, type ClientConceptualization, type UserId } from '../../api';
+import { announceConceptAppended } from '../../components/modeMap/conceptAppendedEvent';
 import { useTherapyClientList } from '../../components/therapist/useTherapyClientList';
 import { useScreenShare } from '../../components/appShell/screenShareMode';
 import { GuideClientScope } from '../../components/therapist/guide/GuideClientScope';
@@ -9,6 +10,7 @@ import { GuideClientsPickContext, type ClientConcept, type GuideEntryKind } from
 import { guideMarkClient, type GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
 
 const NONE: readonly string[] = [];
+type ConceptLists = Partial<Pick<ClientConceptualization, 'modeIds' | 'schemaIds' | 'concernIds'>>;
 type Row = { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[] };
 
 /** Клиенты терапевта и их записи концептуализации; грузится/ошибка/пусто — пустой список, раздел не страдает. */
@@ -26,24 +28,22 @@ function useConceptClients(skip: boolean) {
     const who = guideMarkClient(c);
     return row && who ? [{ ...who, modeIds: row.modeIds, schemaIds: row.schemaIds, concernIds: row.concernIds }] : [];
   }), [list, index]);
-  // Запись уже дописана на сервере: индекс догоняет, чтобы имя сразу появилось в «У клиентов».
-  const added = useCallback((clientId: UserId, kind: GuideEntryKind, id: string) => setIndex((rows) => {
-    const key = String(clientId);
-    const row = rows.find((r) => r.clientId === key) ?? { clientId: key, modeIds: [], schemaIds: [], concernIds: [] };
-    const next = { ...row, [CONCEPT_FIELD[kind]]: [...new Set([...row[CONCEPT_FIELD[kind]], id])] };
-    return [...rows.filter((r) => r !== row), next];
+  // Ответ сервера после «Добавить» или «Убрать»: индекс берёт его списки, имя в «У клиентов» меняется сразу.
+  const changed = useCallback((clientId: UserId, saved: ConceptLists) => setIndex((rows) => {
+    const next = { clientId: String(clientId), modeIds: saved.modeIds ?? [], schemaIds: saved.schemaIds ?? [], concernIds: saved.concernIds ?? [] };
+    return [...rows.filter((r) => r.clientId !== next.clientId), next];
   }), []);
-  return { clients, roster: useMemo(() => list ?? [], [list]), added };
+  return { clients, roster: useMemo(() => list ?? [], [list]), changed };
 }
 
 /**
  * Клиент контекста «Справочника»: заданный карточкой (`fixed`) или выбранный тапом по имени в блоке «У клиентов»
- * листа. `scope` оборачивает раздел: плашка «Для клиента» (с «×» только у выбранного здесь) или блок «У клиентов».
- * Запись листа дописывается в концептуализацию клиента (`add`) — из плашки или из «Добавить клиенту».
+ * листа. `scope` оборачивает раздел: плашка «Для клиента» (с «Выйти» только у выбранного здесь) или блок «У клиентов».
+ * Запись листа дописывается в концептуализацию клиента (`add`) и снимается оттуда (`remove`) — из плашки или из блока «У клиентов».
  */
 export function useReferenceClient(fixed?: GuideMarkClient) {
   const screenShare = useScreenShare(); // показ экрана: в справочнике только клиент карточки
-  const { clients, roster, added } = useConceptClients(!!fixed || screenShare);
+  const { clients, roster, changed } = useConceptClients(!!fixed || screenShare);
   const [pickedId, setPickedId] = useState<string | null>(null);
   const picked = pickedId && !screenShare ? clients.find((c) => String(c.id) === pickedId) ?? null : null;
   const pick = useCallback((c: ClientConcept, kind: GuideEntryKind) => {
@@ -51,18 +51,26 @@ export function useReferenceClient(fixed?: GuideMarkClient) {
     setPickedId(String(c.id));
   }, []);
   const leave = useCallback(() => setPickedId(null), []);
-  const add = useCallback(async (clientId: UserId, kind: GuideEntryKind, id: string, from: GuideConceptAddFrom) => {
-    await api.appendConceptualization(clientId, { [CONCEPT_FIELD[kind]]: [id] });
-    api.trackEvent('guide_concept_add', { kind, from });
-    added(clientId, kind, id);
-  }, [added]);
-  const pickValue = useMemo(() => ({ clients, pick, roster, add }), [clients, pick, roster, add]);
+  // Открытая карточка того же клиента узнаёт о перемене тем же событием, что от холста: её автосохранение не вернёт старое.
+  const change = useCallback((op: 'add' | 'remove') => async (clientId: UserId, kind: GuideEntryKind, id: string, from: GuideConceptAddFrom) => {
+    const body = { [CONCEPT_FIELD[kind]]: [id] };
+    const saved = op === 'add' ? await api.appendConceptualization(clientId, body) : await api.removeFromConceptualization(clientId, body);
+    if (op === 'add') api.trackEvent('guide_concept_add', { kind, from });
+    else api.trackEvent('guide_concept_remove', { kind, from });
+    if (!saved) return;
+    changed(clientId, saved);
+    announceConceptAppended({ clientId, concept: saved });
+  }, [changed]);
+  const add = useMemo(() => change('add'), [change]);
+  const remove = useMemo(() => change('remove'), [change]);
+  const pickValue = useMemo(() => ({ clients, pick, roster, add, remove }), [clients, pick, roster, add, remove]);
   const onAdd = useMemo(() => picked && ((kind: GuideEntryKind, id: string) => add(picked.id, kind, id, 'badge')), [picked, add]);
+  const onRemove = useMemo(() => picked && ((kind: GuideEntryKind, id: string) => remove(picked.id, kind, id, 'badge')), [picked, remove]);
   const scope = (children: ReactNode) => (fixed || screenShare ? children : (
     <GuideClientsPickContext.Provider value={pickValue}>
       <GuideClientScope
         client={picked ?? undefined} modeIds={picked?.modeIds ?? NONE} schemaIds={picked?.schemaIds ?? NONE}
-        concernIds={picked?.concernIds ?? NONE} onLeave={leave} onAdd={onAdd ?? undefined}
+        concernIds={picked?.concernIds ?? NONE} onLeave={leave} onAdd={onAdd ?? undefined} onRemove={onRemove ?? undefined}
       >
         {children}
       </GuideClientScope>
