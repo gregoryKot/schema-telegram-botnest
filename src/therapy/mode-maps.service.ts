@@ -23,8 +23,8 @@ export class ModeMapsService {
 
   // ─── Mode Maps ───────────────────────────────────────────────────────────────
 
-  async listModeMaps(therapistId: bigint, clientId: bigint) {
-    await this.relationsService.assertHasClient(therapistId, clientId);
+  async listModeMaps(therapistId: bigint, clientId: bigint, former = false) {
+    await this.relationsService.assertHasClient(therapistId, clientId, former);
     const rows = await this.prisma.modeMap.findMany({
       where: { therapistId, clientId },
       orderBy: { createdAt: 'asc' },
@@ -39,7 +39,7 @@ export class ModeMapsService {
     return rows.map((r) => decryptRecord(r, MODE_MAP_SCHEMA));
   }
 
-  async getModeMap(therapistId: bigint, mapId: number) {
+  async getModeMap(therapistId: bigint, mapId: number, former = false) {
     const row = await this.prisma.modeMap.findUnique({
       where: { id: mapId },
     });
@@ -51,6 +51,7 @@ export class ModeMapsService {
     await this.relationsService.assertHasClient(
       therapistId,
       (row as { clientId: bigint }).clientId,
+      former,
     );
     return decryptRecord(row, MODE_MAP_SCHEMA);
   }

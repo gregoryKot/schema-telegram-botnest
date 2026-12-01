@@ -57,7 +57,7 @@ describe('ysqEntrySub', () => {
       'Посмотреть или пройти заново',
     );
     expect(ysqEntrySub({ hasResult: false, requested: false })).toBe(
-      '116 вопросов · ~10 минут',
+      '116 вопросов · 15–20 минут',
     );
   });
 });

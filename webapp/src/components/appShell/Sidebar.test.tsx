@@ -99,7 +99,7 @@ describe('Sidebar — «Показ экрана»', () => {
     expect(badge()).toBe('5');
     expect(screen.getByPlaceholderText('Поиск клиента…')).toBeTruthy();
     expect(toggle().getAttribute('aria-checked')).toBe('false');
-    expect(screen.getByText('Скрыть имена клиентов')).toBeTruthy();
+    expect(screen.getByText('Скрыть других клиентов')).toBeTruthy();
   });
 
   it('включён: ни имён, ни инициалов, ни ссылок в карточки, ни поиска, ни числа клиентов', () => {
@@ -111,7 +111,8 @@ describe('Sidebar — «Показ экрана»', () => {
     expect(container.querySelector('a[href^="/cabinet/"]:not([href="/cabinet"]):not([href="/cabinet/today"]):not([href="/cabinet/guide"])')).toBeNull();
     expect(screen.queryByPlaceholderText('Поиск клиента…')).toBeNull();
     expect(badge()).toBe('');
-    expect(screen.getByText('Имена клиентов скрыты')).toBeTruthy();
+    expect(screen.getByText('Видно только карточку клиента')).toBeTruthy();
+    expect(container.querySelector('.sb-account')).toBeNull(); // профиль и настройки — личное терапевта
   });
 
   it('выключение возвращает список и число; тап по подписи тоже переключает', () => {

@@ -12,6 +12,8 @@
 import { Logger } from '@nestjs/common';
 import { ChannelScheduleService } from './channel-schedule.service';
 import type { ChannelPublisherService } from './channel-publisher.service';
+import type { ChannelScheduleSettingsService } from './channel-schedule-settings.service';
+import { DEFAULT_SCHEDULE } from '../bot/healthy-adult.schedule';
 import { OneAtATime } from './one-at-a-time';
 import { markUnknown } from './unknown-outcome';
 import type { PublishResult } from './channel-target';
@@ -96,6 +98,7 @@ function makeService(
     lastPostAt: jest.fn().mockResolvedValue(lastPostAt),
   } as unknown as HealthyAdultService;
   const { journal, slotRows } = makeJournal(rows);
+  const settings = { get: jest.fn().mockResolvedValue(DEFAULT_SCHEDULE) };
   const service = new ChannelScheduleService(
     {
       publish,
@@ -105,13 +108,14 @@ function makeService(
     phrases,
     journal,
     cronLeader,
+    settings as unknown as ChannelScheduleSettingsService,
   );
-  return { service, publish, retry, phrases, slotRows };
+  return { service, publish, retry, phrases, slotRows, settings };
 }
 
 /** Строка журнала: недошедшая площадка с текстом опубликованной фразы. */
 const row = (platform: string, ok: boolean) => ({
-  source: 'утро',
+  source: '09:00',
   platform,
   destination: platform === 'max' ? '-77' : '@ch',
   ok,
@@ -158,7 +162,7 @@ describe('ChannelScheduleService', () => {
     await service.maybePost(msk(10, 55));
     expect(publish).toHaveBeenCalledTimes(1);
     // Слот попадает в журнал именем, понятным владельцу.
-    expect(publish).toHaveBeenCalledWith('утро');
+    expect(publish).toHaveBeenCalledWith('09:00');
     // Удачная публикация проходит молча — DM владельцу только при сбое.
     expect([...texts(errors), ...texts(warns)]).toEqual([]);
     expect(alerts).not.toHaveBeenCalled();
@@ -168,7 +172,7 @@ describe('ChannelScheduleService', () => {
     spyLogger();
     const { service, publish } = makeService();
     await service.maybePost(msk(19, 55));
-    expect(publish).toHaveBeenCalledWith('вечер');
+    expect(publish).toHaveBeenCalledWith('18:00');
   });
 
   it('не постит второй раз в тот же слот (lastPostAt в окне)', async () => {
@@ -221,7 +225,7 @@ describe('ChannelScheduleService', () => {
       await service.maybePost(msk(19, 55));
       expect(publish).toHaveBeenCalledTimes(1);
       // Счёт попыток у вечера свой — начинается с первой, а не с четвёртой.
-      expect(texts(warns).at(-1)).toContain('evening: попытка 1');
+      expect(texts(warns).at(-1)).toContain('18:00: попытка 1');
     });
   });
 
@@ -277,7 +281,7 @@ describe('ChannelScheduleService', () => {
       await service.catchUp(msk(10, 30));
 
       expect(retry).toHaveBeenCalledWith(
-        'утро',
+        '09:00',
         'фраза этого слота',
         ['max'],
         false,
@@ -297,13 +301,13 @@ describe('ChannelScheduleService', () => {
       spyLogger();
       // Новые записи сверху: повтор прошёл — досылать больше нечего.
       const { service, retry, slotRows } = closedSlot([
-        { ...row('max', true), source: 'утро — повтор' },
+        { ...row('max', true), source: '09:00 — повтор' },
         row('max', false),
       ]);
       await service.catchUp(msk(10, 30));
       expect(retry).not.toHaveBeenCalled();
       // Журнал всё же прочитан — решение принято по данным, а не по памяти.
-      expect(slotRows).toHaveBeenCalledWith('утро', expect.any(Date));
+      expect(slotRows).toHaveBeenCalledWith('09:00', expect.any(Date));
     });
 
     // Хвост R7 (аудит 2026-11): таймаут ответа или обрыв после отправки —
@@ -321,8 +325,8 @@ describe('ChannelScheduleService', () => {
 
       // Досылка — только тому, кто точно не получил.
       expect((retry as jest.Mock).mock.calls).toEqual([
-        ['утро', 'фраза этого слота', ['max'], false],
-        ['утро', 'фраза этого слота', ['max'], false],
+        ['09:00', 'фраза этого слота', ['max'], false],
+        ['09:00', 'фраза этого слота', ['max'], false],
       ]);
       const checks = alertTexts().filter((t) =>
         t.includes('проверить вручную'),
@@ -360,7 +364,7 @@ describe('ChannelScheduleService', () => {
       expect(retry).toHaveBeenCalledTimes(3);
       // Каждая попытка — та же фраза тем же должникам.
       expect((retry as jest.Mock).mock.calls).toEqual(
-        Array(3).fill(['утро', 'фраза этого слота', ['max'], false]),
+        Array(3).fill(['09:00', 'фраза этого слота', ['max'], false]),
       );
     });
 
@@ -374,7 +378,7 @@ describe('ChannelScheduleService', () => {
       ]);
       await service.catchUp(msk(11, 0));
       expect(retry).toHaveBeenCalledWith(
-        'утро',
+        '09:00',
         'фраза этого слота',
         ['max', 'telegram'],
         true,
@@ -384,13 +388,13 @@ describe('ChannelScheduleService', () => {
     it('прошлая досылка уже дошла до одной площадки — добор, не первый выход', async () => {
       spyLogger();
       const { service, retry } = makeService(okResult, null, [
-        { ...row('telegram', true), source: 'утро — повтор' },
+        { ...row('telegram', true), source: '09:00 — повтор' },
         row('max', false),
         row('telegram', false),
       ]);
       await service.catchUp(msk(11, 30));
       expect(retry).toHaveBeenCalledWith(
-        'утро',
+        '09:00',
         'фраза этого слота',
         ['max'],
         false,
@@ -404,7 +408,7 @@ describe('ChannelScheduleService', () => {
       const { service, retry } = closedSlot([row('max', false)]);
       await service.catchUp(msk(14, 0));
       expect(retry).toHaveBeenCalledWith(
-        'утро',
+        '09:00',
         'фраза этого слота',
         ['max'],
         false,
@@ -452,8 +456,8 @@ describe('ChannelScheduleService', () => {
       await service.catchUp(msk(9, 15));
       await service.catchUp(msk(9, 31));
       expect(retry.mock.calls).toEqual([
-        ['утро', 'фраза этого слота', ['max'], false],
-        ['утро', 'фраза этого слота', ['max'], false],
+        ['09:00', 'фраза этого слота', ['max'], false],
+        ['09:00', 'фраза этого слота', ['max'], false],
       ]);
     });
 
@@ -471,21 +475,56 @@ describe('ChannelScheduleService', () => {
       slotRows.mockImplementation(async () => [...rows]);
       retry.mockImplementation(async () => {
         await new Promise((r) => setTimeout(r, 10));
-        rows.unshift({ ...row('max', true), source: 'утро — повтор' });
+        rows.unshift({ ...row('max', true), source: '09:00 — повтор' });
         return okResult;
       });
       try {
-        await Promise.all([service.tickMorning(), service.tickCatchUp()]);
+        await Promise.all([service.tick(), service.tickCatchUp()]);
       } finally {
         jest.useRealTimers();
       }
       expect(retry.mock.calls).toEqual([
-        ['утро', 'фраза этого слота', ['max'], false],
+        ['09:00', 'фраза этого слота', ['max'], false],
       ]);
     });
   });
 
-  it('tickMorning/tickEvening — обёртки крона, обе зовут maybePost без аргументов', async () => {
+  describe('настройки расписания', () => {
+    it('пауза — тик и досылка молчат', async () => {
+      const { service, publish, retry, settings } = makeService(
+        okResult,
+        null,
+        [row('max', false)],
+      );
+      settings.get.mockResolvedValue({ ...DEFAULT_SCHEDULE, paused: true });
+      await service.maybePost(msk(9, 55));
+      await service.catchUp(msk(12, 0));
+      expect(publish).not.toHaveBeenCalled();
+      expect(retry).not.toHaveBeenCalled();
+      expect(settings.get).toHaveBeenCalledWith();
+    });
+
+    it('точное время: пост уходит в 09:00 и подписан временем слота', async () => {
+      const { service, publish, settings } = makeService();
+      settings.get.mockResolvedValue({ ...DEFAULT_SCHEDULE, exact: true });
+      await service.maybePost(msk(9, 0));
+      expect(publish).toHaveBeenCalledWith('09:00');
+    });
+
+    it('неотмеченный день — поста нет', async () => {
+      const { service, publish, settings } = makeService();
+      settings.get.mockResolvedValue({
+        ...DEFAULT_SCHEDULE,
+        exact: true,
+        days: [2],
+      });
+      await service.maybePost(msk(9, 0)); // понедельник
+      expect(publish).not.toHaveBeenCalled();
+      expect(settings.get).toHaveBeenCalledWith();
+    });
+  });
+
+  it('tick — обёртка крона, зовёт maybePost без аргументов', async () => {
     // @Cron-декорированные методы — единственный вход в реальном рантайме
     // (сам maybePost тестируется напрямую выше с явным `now`). Если обёртка
     // забудет вызвать maybePost — крон тикает, а публикаций не будет никогда.
@@ -493,41 +532,24 @@ describe('ChannelScheduleService', () => {
     const { service } = makeService();
     const spy = jest.spyOn(service, 'maybePost');
 
-    await service.tickMorning();
-    await service.tickEvening();
+    await service.tick();
 
     // now не передан из крона — обёртка не подсовывает свой момент времени.
-    expect(spy.mock.calls).toEqual([[], []]);
+    expect(spy.mock.calls).toEqual([[]]);
   });
 
   describe('leader election — не лидер, тело крона не выполняется', () => {
-    it('tickMorning: тик уже забрал другой инстанс — maybePost не зовётся', async () => {
+    it('tick: тик уже забрал другой инстанс — maybePost не зовётся', async () => {
       spyLogger();
       const { cronLeader, claimRun } = makeCronLeader(false);
       const { service, publish } = makeService(okResult, null, [], cronLeader);
       const spy = jest.spyOn(service, 'maybePost');
 
-      await service.tickMorning();
+      await service.tick();
 
       expect(claimRun).toHaveBeenCalledWith(
-        'healthyAdultMorning',
-        LEASE_WINDOW.fiveMinutes,
-      );
-      expect(spy).not.toHaveBeenCalled();
-      expect(publish).not.toHaveBeenCalled();
-    });
-
-    it('tickEvening: тик уже забрал другой инстанс — maybePost не зовётся', async () => {
-      spyLogger();
-      const { cronLeader, claimRun } = makeCronLeader(false);
-      const { service, publish } = makeService(okResult, null, [], cronLeader);
-      const spy = jest.spyOn(service, 'maybePost');
-
-      await service.tickEvening();
-
-      expect(claimRun).toHaveBeenCalledWith(
-        'healthyAdultEvening',
-        LEASE_WINDOW.fiveMinutes,
+        'healthyAdultTick',
+        LEASE_WINDOW.everyMinute,
       );
       expect(spy).not.toHaveBeenCalled();
       expect(publish).not.toHaveBeenCalled();
@@ -593,7 +615,7 @@ describe('ChannelScheduleService', () => {
       spyLogger();
       const { service, publish } = makeService(silentResult);
       await service.maybePost(msk(10, 55, TUESDAY));
-      expect(publish).toHaveBeenCalledWith('утро');
+      expect(publish).toHaveBeenCalledWith('09:00');
       expect(alertTexts()).toEqual([]);
     });
 
@@ -601,7 +623,7 @@ describe('ChannelScheduleService', () => {
       spyLogger();
       const { service, publish } = makeService(silentResult);
       await service.maybePost(msk(19, 55));
-      expect(publish).toHaveBeenCalledWith('вечер');
+      expect(publish).toHaveBeenCalledWith('18:00');
       expect(alertTexts()).toEqual([]);
     });
 
