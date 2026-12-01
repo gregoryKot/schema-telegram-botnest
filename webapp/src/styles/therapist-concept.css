@@ -67,7 +67,6 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-fields { gap: 28px; }
   .tcp-sec-head { gap: 8px; }
-  .tcp-sec-head > .ds-h3 { font-size: 20px; }
   .tcp-timeline { grid-template-columns: 1fr; gap: 10px; }
   .tcp-timeline::before { display: none; }
   .tcp-period { flex-direction: row; align-items: center; gap: 10px; }
