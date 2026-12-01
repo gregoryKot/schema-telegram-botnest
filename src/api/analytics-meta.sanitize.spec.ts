@@ -792,6 +792,11 @@ describe('sanitizeMeta', () => {
     expect(sanitizeMeta('concept_guide_journal_entry', leak)).toBeUndefined();
   });
 
+  it('cabinet_former_clients_open: meta игнорируется', () => {
+    const leak = { clients: ['Анна'], clientId: '555' };
+    expect(sanitizeMeta('cabinet_former_clients_open', leak)).toBeUndefined();
+  });
+
   // «Показ экрана» в кабинете: событие только отмечает включение, имена клиентов не принимаются.
   it('cabinet_screen_share_on: meta игнорируется', () => {
     const leak = { clients: ['Анна'], clientId: '555' };
@@ -1084,6 +1089,21 @@ describe('guide_concept_add', () => {
     ).toBeUndefined();
     expect(
       sanitizeMeta('guide_concept_add', { from: 'badge', kind: 'all' }),
+    ).toBeUndefined();
+  });
+});
+
+describe('guide_concept_remove', () => {
+  it('те же from и kind, что у guide_concept_add; лишнее отбрасывается', () => {
+    expect(
+      sanitizeMeta('guide_concept_remove', {
+        from: 'clients_block',
+        kind: 'schema',
+        clientId: '555',
+      }),
+    ).toEqual({ from: 'clients_block', kind: 'schema' });
+    expect(
+      sanitizeMeta('guide_concept_remove', { from: 'concept', kind: 'mode' }),
     ).toBeUndefined();
   });
 });

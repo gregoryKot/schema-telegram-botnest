@@ -59,6 +59,13 @@ describe('formatGuideConceptAddLines', () => {
     expect(formatGuideConceptAddLines(0)).toEqual([]);
   });
 
+  it('добавляли и убирали — одной строкой; только убирали — с заглавной', () => {
+    expect(formatGuideConceptAddLines(4, 2)).toEqual([
+      'Добавляли клиенту из справочника: 4, убирали: 2',
+    ]);
+    expect(formatGuideConceptAddLines(0, 1)).toEqual(['Убирали: 1']);
+  });
+
   it('есть добавления — одна строка со счётом', () => {
     expect(formatGuideConceptAddLines(4)).toEqual([
       'Добавляли клиенту из справочника: 4',
@@ -91,6 +98,15 @@ describe('withGuideClientContextLines', () => {
     await expect(
       withGuideClientContextLines(prisma({ guide_concept_add: 2 }), 'блок'),
     ).resolves.toBe('блок\nДобавляли клиенту из справочника: 2');
+  });
+
+  it('счёт снятий читается из guide_concept_remove', async () => {
+    await expect(
+      withGuideClientContextLines(
+        prisma({ guide_concept_add: 2, guide_concept_remove: 1 }),
+        'блок',
+      ),
+    ).resolves.toBe('блок\nДобавляли клиенту из справочника: 2, убирали: 1');
   });
 
   it('значение from вне списка игнорируется', async () => {

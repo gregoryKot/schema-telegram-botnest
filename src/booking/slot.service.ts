@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
-import { CalDavService } from './caldav.service';
+import { CalendarBusyService } from './calendar-busy.service';
 import { BookingStatus } from '@prisma/client';
 import { MIN_BOOK_LEAD_HOURS } from './booking.config';
 import { localDate } from '../utils/tz';
@@ -36,7 +36,7 @@ export class SlotService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly calDav: CalDavService,
+    private readonly calendar: CalendarBusyService,
     config: ConfigService,
   ) {
     this.blockBusy = config.get<string>('CALENDAR_BLOCK_SLOTS') === 'true';
@@ -85,7 +85,7 @@ export class SlotService {
     // Busy intervals from the therapist's real calendar — only when explicitly
     // enabled, so /slots never depends on (or hangs on) CalDAV by default.
     const calBusy = this.blockBusy
-      ? await this.calDav.getBusyTimes(rangeStart, rangeEnd)
+      ? await this.calendar.getBusyTimes(rangeStart, rangeEnd)
       : [];
 
     // Earliest bookable instant: now + minimum lead time.

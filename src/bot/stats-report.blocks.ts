@@ -21,6 +21,7 @@ export interface StatsBlockDeps {
   profilePattern: Renderable;
   conceptGraph: Renderable;
   screenShare: Renderable;
+  formerClients: Renderable;
   guideReference: Renderable;
   plan: Renderable;
   path: Renderable;
@@ -67,6 +68,7 @@ export function statsBlocks(d: StatsBlockDeps): StatsBlock[] {
     { name: 'Паттерны со вкладки Я', svc: d.profilePattern },
     { name: 'Графическая концептуализация', svc: d.conceptGraph },
     { name: 'Показ экрана в кабинете', svc: d.screenShare },
+    { name: 'Бывшие клиенты терапевта', svc: d.formerClients },
     { name: 'Справочник терапевта', svc: d.guideReference },
     { name: 'План работы с клиентом', svc: d.plan },
     { name: 'Путь клиента', svc: d.path },

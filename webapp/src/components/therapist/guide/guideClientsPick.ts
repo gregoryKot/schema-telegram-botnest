@@ -15,6 +15,8 @@ export interface GuideClientsPick {
   roster: readonly TherapyClientSummary[];
   /** Дописывает запись в концептуализацию клиента; ошибка — отказ промиса. */
   add: (clientId: UserId, kind: GuideEntryKind, id: string, from: 'badge' | 'clients_block') => Promise<void>;
+  /** Снимает запись из концептуализации клиента; ошибка — отказ промиса. */
+  remove: (clientId: UserId, kind: GuideEntryKind, id: string, from: 'badge' | 'clients_block') => Promise<void>;
 }
 
 export const GuideClientsPickContext = createContext<GuideClientsPick | null>(null);

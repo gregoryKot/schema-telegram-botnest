@@ -22,6 +22,7 @@ export const CONCERN_CATALOG: readonly CatalogTopic[] = [
   w('relationship_patterns'),
   w('infant_regulation'),
   w('addictions'),
+  w('older_adults'),
   ...CONCERNS_NEED_SOURCE,
   {
     id: 'forensic',

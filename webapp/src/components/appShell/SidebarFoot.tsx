@@ -12,6 +12,7 @@ import { hueStyle } from '../../lib/tone';
 import { Strokes } from '../art/PaperArt';
 import { ScreenShareSwitch } from './ScreenShareSwitch';
 import { useScreenShare } from './screenShareMode';
+import { ScreenShareHidden } from './ScreenShareHidden';
 import { sidebarDay } from './sidebarDay';
 import { sectionFromPath } from './navigation';
 import { Avatar } from '../Avatar';
@@ -62,18 +63,21 @@ export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayNa
       {/* «Показ экрана» — над профилем, а не между подписью «Клиенты» и списком: список идёт сразу под ней. */}
       {therapistMode && hasClients && <ScreenShareSwitch on={screenShare} />}
       <div className="sb-foot">
-        <NavLink to="/profile" className={({ isActive }) => `sb-account${isActive ? ' is-active' : ''}`}>
-          <Avatar initials={avatarInitial(displayName)} className="sb-avatar" />
-          <div className="u-fill">
-            <div className="sb-acc-name">{displayName || 'Профиль'}</div>
-            <div className="sb-acc-role">{userRole === 'THERAPIST' ? 'Терапевт' : 'Клиент'}</div>
+        {/* Профиль, настройки и аккаунт — личное терапевта: на показе экрана их нет. */}
+        <ScreenShareHidden>
+          <NavLink to="/profile" className={({ isActive }) => `sb-account${isActive ? ' is-active' : ''}`}>
+            <Avatar initials={avatarInitial(displayName)} className="sb-avatar" />
+            <div className="u-fill">
+              <div className="sb-acc-name">{displayName || 'Профиль'}</div>
+              <div className="sb-acc-role">{userRole === 'THERAPIST' ? 'Терапевт' : 'Клиент'}</div>
+            </div>
+          </NavLink>
+          <div className="sb-links">
+            <button type="button" className="sb-item" onClick={onOpenSettings}>Настройки</button>
+            <NavLink to="/account" className="sb-item">Аккаунт</NavLink>
+            <button type="button" className="sb-item" onClick={() => logout()}>Выйти</button>
           </div>
-        </NavLink>
-        <div className="sb-links">
-          <button type="button" className="sb-item" onClick={onOpenSettings}>Настройки</button>
-          <NavLink to="/account" className="sb-item">Аккаунт</NavLink>
-          <button type="button" className="sb-item" onClick={() => logout()}>Выйти</button>
-        </div>
+        </ScreenShareHidden>
         <div className="sb-links sb-legal">
           <a href="/privacy" target="_blank">Конфиденциальность</a>
           <a href="/offer" target="_blank">Оферта</a>
