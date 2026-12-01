@@ -39,8 +39,9 @@ export class TherapyPathService {
   async get(
     therapistId: bigint,
     clientId: bigint,
+    former = false,
   ): Promise<TherapyPathView | null> {
-    await this.relationsService.assertHasClient(therapistId, clientId);
+    await this.relationsService.assertHasClient(therapistId, clientId, former);
     const path = await this.find(therapistId, clientId);
     return path && pathView(this.prisma, path);
   }

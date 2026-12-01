@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 
+vi.mock('./DeleteAccountDialog', () => ({ DeleteAccountDialog: () => <div>удаление-диалог</div> }));
 vi.mock('../api', () => ({ api: { trackEvent: vi.fn() } }));
 vi.mock('../utils/addressForm', () => ({ useTr: () => (ty: string) => ty }));
 import { api } from '../api';
@@ -74,6 +75,18 @@ describe('ConsentScreen', () => {
     render(<ConsentScreen onAccept={vi.fn()} failed />);
     toPrivacy();
     expect(plainText(screen.getByRole('alert'))).toMatch(/Не получилось сохранить/);
+  });
+
+  it('повторное согласие объясняет, что изменилось; первое — нет', () => {
+    const { unmount } = render(<ConsentScreen onAccept={vi.fn()} failed={false} startAt="privacy" />);
+    expect(screen.getByText(/Текст согласия обновился/)).toBeTruthy();
+    expect(screen.getByText('8-800-100-49-94')).toBeTruthy();
+    fireEvent.click(screen.getByText('Удалить аккаунт'));
+    expect(screen.getByText('удаление-диалог')).toBeTruthy();
+    unmount();
+    render(<ConsentScreen onAccept={vi.fn()} failed={false} />);
+    toPrivacy();
+    expect(screen.queryByText(/Текст согласия обновился/)).toBeNull();
   });
 
   it('startAt="privacy" (согласие на старую редакцию): приветствия нет, «Назад» нет, ссылка на текст согласия', () => {

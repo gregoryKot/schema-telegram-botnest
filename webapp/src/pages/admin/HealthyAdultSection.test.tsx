@@ -10,6 +10,7 @@ import { useEffect } from 'react';
 import { render, screen, fireEvent, cleanup, within, waitFor } from '@testing-library/react';
 import { HealthyAdultSection } from './HealthyAdultSection';
 
+vi.mock('./HealthyAdultSchedule', () => ({ HealthyAdultSchedule: () => null }));
 vi.mock('../../api', () => ({
   api: {
     adminListPhrases: vi.fn(),

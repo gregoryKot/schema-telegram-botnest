@@ -53,6 +53,7 @@ const SAFE: Record<NotificationType, Record<string, unknown>> = {
   nudge: { daysSince: 75 },
   task_assigned: { taskId: 9 },
   ysq_requested: { therapistName: 'Анна' },
+  client_left: {},
   pair_activity: {},
   security_notice: { kind: 'provider_linked', provider: 'google' },
 };
@@ -91,6 +92,7 @@ const FROM_RATINGS: Record<NotificationType, boolean> = {
   nudge: false,
   task_assigned: false,
   ysq_requested: false,
+  client_left: false,
   pair_activity: false, // факт отметки дня напарником
   security_notice: false,
 };

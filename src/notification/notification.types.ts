@@ -30,6 +30,7 @@ export type NotificationType =
   | 'nudge'
   | 'task_assigned'
   | 'ysq_requested'
+  | 'client_left'
   | 'pair_activity'
   | 'security_notice';
 

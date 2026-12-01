@@ -2,13 +2,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 
-let hostId = 'web';
-vi.mock('../../../../shared/src/host', () => ({ getHost: () => ({ id: hostId }) }));
 let ty = true;
 vi.mock('../../utils/addressForm', () => ({ useTr: () => (a: string, b: string) => (ty ? a : b) }));
 const toggle = vi.fn();
-let pushState = 'off';
-vi.mock('../../push/usePushDevice', () => ({ usePushDevice: () => ({ state: pushState, busy: false, notice: null, toggle }) }));
+let pushState: string | null = 'off';
+let notice: string | null = null;
+vi.mock('../../push/usePushDevice', () => ({ usePushDevice: () => ({ state: pushState, busy: false, notice, toggle }) }));
 import { ReminderHint } from './ReminderHint';
 import { hasReminderHintSeen } from './reminderHintSeen';
 import { renderHook } from '@testing-library/react';
@@ -16,13 +15,14 @@ import { useAnySheetOpen } from '../../hooks/openSheets';
 
 const settings = { notifyLocalHour: 21, notifyChannel: null } as never;
 
-beforeEach(() => { localStorage.clear(); hostId = 'web'; ty = true; pushState = 'off'; toggle.mockClear(); });
+beforeEach(() => { localStorage.clear(); ty = true; pushState = 'off'; notice = null; toggle.mockClear(); });
 afterEach(cleanup);
 
 describe('ReminderHint', () => {
-  it('показывает реальный час', () => {
+  it('канал есть — обещает с реальным часом, кнопка одна', () => {
     render(<ReminderHint settings={{ notifyLocalHour: 9, notifyChannel: 'telegram' } as never} onClose={vi.fn()} />);
-    expect(screen.getByText(/Вечером в 09:00 напомню о дне/)).toBeTruthy();
+    expect(screen.getByText(/В 09:00 напомню о дне в Telegram/)).toBeTruthy();
+    expect(screen.queryByText('Включить уведомления')).toBeNull();
   });
 
   it('пока видна, слой отмечен открытым — баннер куки не встаёт на то же место', () => {
@@ -37,33 +37,46 @@ describe('ReminderHint', () => {
 
   it('«Хорошо» ставит флаг и закрывает', () => {
     const onClose = vi.fn();
-    render(<ReminderHint settings={settings} onClose={onClose} />);
+    render(<ReminderHint settings={{ notifyLocalHour: 21, notifyChannel: 'push' } as never} onClose={onClose} />);
     fireEvent.click(screen.getByText('Хорошо'));
     expect(hasReminderHintSeen()).toBe(true);
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('web без push: кнопка зовёт toggle, обращение по форме', () => {
+  it('канала нет, браузер умеет: не обещает, кнопка зовёт toggle, обращение по форме', () => {
     render(<ReminderHint settings={settings} onClose={vi.fn()} />);
-    expect(screen.getByText(/включи уведомления/)).toBeTruthy();
-    fireEvent.click(screen.getByText('Включить push'));
+    expect(screen.getByText(/пока некуда прислать\. Включи уведомления/)).toBeTruthy();
+    fireEvent.click(screen.getByText('Включить уведомления'));
     expect(toggle).toHaveBeenCalled();
     cleanup();
     ty = false;
     render(<ReminderHint settings={settings} onClose={vi.fn()} />);
-    expect(screen.getByText(/включите уведомления/)).toBeTruthy();
+    expect(screen.getByText(/Включите уведомления/)).toBeTruthy();
   });
 
-  it('кнопки push нет: не web, канал push, браузер без push, denied', () => {
-    const noBtn = (s: unknown) => {
-      render(<ReminderHint settings={s as never} onClose={vi.fn()} />);
-      expect(screen.queryByText('Включить push')).toBeNull();
-      cleanup();
-    };
-    hostId = 'telegram'; noBtn(settings);
-    hostId = 'web'; noBtn({ notifyLocalHour: 21, notifyChannel: 'push' });
-    pushState = 'unsupported'; noBtn(settings);
-    pushState = 'denied'; noBtn(settings);
-    pushState = 'ios-install'; noBtn(settings);
+  it('канала нет, состояние уведомлений ещё едет — ничего не рисует', () => {
+    pushState = null;
+    const { container } = render(<ReminderHint settings={settings} onClose={vi.fn()} />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('включили, пробное дошло — закрывается сама; не дошло — остаётся и говорит об этом', () => {
+    const onClose = vi.fn();
+    const view = render(<ReminderHint settings={settings} onClose={onClose} />);
+    fireEvent.click(screen.getByText('Включить уведомления'));
+    pushState = 'on'; notice = 'not-delivered';
+    view.rerender(<ReminderHint settings={settings} onClose={onClose} />);
+    expect(screen.getByText(/Пробное уведомление не дошло/)).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+    notice = null;
+    view.rerender(<ReminderHint settings={settings} onClose={onClose} />);
+    expect(onClose).toHaveBeenCalled();
+    expect(hasReminderHintSeen()).toBe(true);
+  });
+
+  it('не удалось включить — причина видна под текстом', () => {
+    notice = 'enable-failed';
+    render(<ReminderHint settings={settings} onClose={vi.fn()} />);
+    expect(screen.getByText(/Не получилось включить/)).toBeTruthy();
   });
 });
