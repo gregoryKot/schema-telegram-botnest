@@ -1,4 +1,4 @@
-import { endingPhaseMore } from './practiceMoreArntz';
+import { endingPhaseMore } from './practiceMoreArntzHandbook';
 
 /** «Подробнее» к заметкам, дополненным по Фаррелл: вынесено, чтобы записи не росли. */
 

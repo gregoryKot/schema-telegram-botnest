@@ -1,4 +1,4 @@
-import { sessionStructureMore } from './practiceMoreArntz';
+import { sessionStructureMore } from './practiceMoreArntzHandbook';
 import { therapyAimsMoreAll as therapyAimsMore } from './practiceTherapistCare';
 import { therapyAimsYoung } from './practiceCourseYoung';
 
