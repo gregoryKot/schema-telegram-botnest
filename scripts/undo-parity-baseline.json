@@ -150,8 +150,8 @@
     "reason": "согласие с дисклеймером: отзыв согласия = удаление аккаунта DELETE /api/user"
   },
   "POST /api/donation": {
-    "status": "hole",
-    "reason": "email и комментарий донора не стираются ни удалением аккаунта, ни сроком хранения"
+    "status": "action",
+    "reason": "email и комментарий стираются удалением аккаунта (account.delete.ts) и через 30 дней после оплаты (donation-retention.service.ts)"
   },
   "POST /api/event": {
     "status": "action",

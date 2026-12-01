@@ -27,7 +27,7 @@ describe('DonationController.donate — honeypot', () => {
   it('скрытое поле website заполнено → BadRequestException, DonationService.create не вызывается', async () => {
     const { controller, donation } = makeController();
     await expect(
-      controller.donate({ ...BASE_DTO, website: 'i-am-a-bot' }),
+      controller.donate({ ...BASE_DTO, website: 'i-am-a-bot' }, {} as never),
     ).rejects.toThrow(BadRequestException);
     expect(donation.create).not.toHaveBeenCalled();
   });
@@ -36,7 +36,10 @@ describe('DonationController.donate — honeypot', () => {
     const { controller, donation } = makeController();
     const created = { id: 1, paymentUrl: null };
     donation.create.mockResolvedValue(created);
-    const res = await controller.donate({ ...BASE_DTO, website: '' });
+    const res = await controller.donate(
+      { ...BASE_DTO, website: '' },
+      {} as never,
+    );
     // Не голый toHaveBeenCalledTimes (weak-assert-храповик): донат обязан
     // дойти до сервиса с реальными полями и вернуться наружу без подмены.
     expect(donation.create).toHaveBeenCalledWith({
@@ -58,7 +61,7 @@ describe('DonationController.donate — happy path', () => {
     };
     donation.create.mockResolvedValue(result);
 
-    const res = await controller.donate(BASE_DTO);
+    const res = await controller.donate(BASE_DTO, {} as never);
 
     expect(donation.create).toHaveBeenCalledWith({
       amount: 300,
@@ -73,7 +76,7 @@ describe('DonationController.donate — happy path', () => {
     const { controller, donation } = makeController();
     donation.create.mockResolvedValue({ id: 1, paymentUrl: null });
 
-    await controller.donate({ amount: 100 });
+    await controller.donate({ amount: 100 }, {} as never);
 
     expect(donation.create).toHaveBeenCalledWith({
       amount: 100,
@@ -95,7 +98,7 @@ describe('DonationController.donate — happy path', () => {
     );
 
     await expect(
-      controller.donate({ ...BASE_DTO, amount: -5 }),
+      controller.donate({ ...BASE_DTO, amount: -5 }, {} as never),
     ).rejects.toThrow(BadRequestException);
   });
 });
