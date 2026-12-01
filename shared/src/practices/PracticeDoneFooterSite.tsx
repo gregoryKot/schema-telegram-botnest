@@ -1,7 +1,7 @@
 // Подвал завершённой практики для сайта: подпись счётчика слева (ds-sub, на цветном
 // листе — класс pf-count тоном --text-sub), «поделиться →» ссылкой ds-link: со счётчиком — у правого
 // края (space-between), без него — с начала строки, а не одна посреди ряда (ревью g4); лист дыхания
-// ставит её сразу за счётчиком (packed).
+// ставит её сразу за счётчиком (packed). Ноль заходов — делиться нечем: ссылки нет.
 // Тот же контракт, что у PracticeDoneFooter (мини-апп); выбирает площадка.
 import { useEffect } from 'react';
 import { pluralRu } from '../utils/pluralRu';
@@ -36,9 +36,7 @@ export function PracticeDoneFooterSite({
           Пройдено уже {count} {pluralRu(count, 'раз', 'раза', 'раз')}
         </div>
       )}
-      <button type="button" className="ds-link" onClick={onShare}>
-        поделиться →
-      </button>
+      {count !== 0 && <button type="button" className="ds-link" onClick={onShare}>поделиться →</button>}
     </div>
   );
 }

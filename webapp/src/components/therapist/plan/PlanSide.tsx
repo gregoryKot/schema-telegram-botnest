@@ -13,16 +13,15 @@ interface Props {
   path: PathState | null;
 }
 
-/** Правая колонка плана: над чем работали на сессиях и старт пути. Данные те же, что у строк плана. */
+/** Правая колонка плана: над чем работали на сессиях и старт пути. Данные те же, что у строк плана; нечего показать — колонки нет. */
 export function PlanSide({ items, work, onOpenSession, path }: Props) {
   const rows = workedRows(items, work);
   const current = path?.path ?? null;
+  if (rows.length === 0 && !current) return null;
   return (
     <aside className="pl-side" aria-label="Что делали на сессиях">
-      <div className="ds-label">Что делали на сессиях</div>
-      {rows.length === 0 ? (
-        <p className="ds-sub">Пока пусто. Пункты, отмеченные в итогах сессии, появятся здесь.</p>
-      ) : (
+      {rows.length > 0 && <div className="ds-label">Что делали на сессиях</div>}
+      {rows.length > 0 && (
         <div className="pl-worked">
           {rows.map(({ item, summary }) => (
             <div key={item.id} className="pl-worked-row">

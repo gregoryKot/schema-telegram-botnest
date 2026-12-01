@@ -3,6 +3,7 @@ import type { TechniqueOwnSignMore } from '../../../../shared/src/theme/techniqu
 import type { ArtProps } from './paper';
 import { BalanceGrid, SchemaPair } from './TechniqueSignsSimpsonNotes';
 import { PhaseSteps, GroupRing } from './TechniqueSignsSimpsonD';
+import { StuckGate, ChemistryPair } from './TechniqueSignsSimpsonI';
 import {
   GroupFormats,
   GroupInpatient,
@@ -41,6 +42,8 @@ export const TECHNIQUE_OWN_SIGN_ART_MORE: Record<
   schema_pair: SchemaPair,
   phase_steps: PhaseSteps,
   group_ring: GroupRing,
+  stuck_gate: StuckGate,
+  chemistry_pair: ChemistryPair,
   group_formats: GroupFormats,
   group_inpatient: GroupInpatient,
   group_brief_steps: GroupBriefSteps,

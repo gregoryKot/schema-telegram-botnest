@@ -9,4 +9,6 @@ export const PRACTICE_CATALOG_SIMPSON: readonly CatalogTopic[] = [
   w('connection_limits_balance'),
   w('cst_bulimia'),
   w('eating_group'),
+  w('eating_group_stuck'),
+  w('therapist_chemistry_eating'),
 ];
