@@ -79,7 +79,7 @@ export function LandingPage() {
           <PlaqueRows price={price} open={open} onToggle={toggle} />
           <div className="pq-cta">
             <button type="button" className="pq-btn" aria-controls="booking" aria-expanded={bookingOpen} onClick={book}>Записаться на знакомство</button>
-            <span>Отвечаю в течение дня</span>
+            <span>Первая встреча – бесплатно, 15 минут. Отвечаю в течение дня</span>
           </div>
           <section id="booking" className="pq-book" hidden={!bookingOpen}>
             <h2>Запись</h2>
