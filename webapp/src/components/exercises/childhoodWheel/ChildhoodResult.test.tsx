@@ -15,7 +15,7 @@ describe('ChildhoodResult', () => {
     render(
       <MemoryRouter>
         <AddressFormContext.Provider value={{ form: 'ty', setForm: vi.fn() }}>
-          <ChildhoodResult title="Колесо" ratings={ratings} onBack={vi.fn()} onEdit={vi.fn()} onOpenSchema={vi.fn()} />
+          <ChildhoodResult title="Колесо" ratings={ratings} onBack={vi.fn()} onEdit={vi.fn()} onDelete={vi.fn()} onOpenSchema={vi.fn()} />
         </AddressFormContext.Provider>
       </MemoryRouter>,
     );

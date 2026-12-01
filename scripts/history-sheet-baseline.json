@@ -139,5 +139,9 @@
   "webapp/src/components/settingsSheet/MySubscriptionRow.tsx": {
     "reason": "Подтверждение поверх листа настроек закрывается своим onCancel; «Назад» закрывает его вместе с листом (допустимо по правилу frontend.md).",
     "since": "Б5 #1973"
+  },
+  "webapp/src/components/exercises/childhoodWheel/useChildhoodDelete.tsx": {
+    "reason": "Подтверждение «Удалить колесо детства?» (ConfirmDialog) поверх листа колеса (ChildhoodWheelEx) со своей записью истории: закрывается «Отмена», фоном и Escape, «Назад» браузера закрывает лист вместе с ним — исключение для подтверждений поверх листа (.claude/rules/frontend.md).",
+    "since": "p11-childhood-reset"
   }
 }

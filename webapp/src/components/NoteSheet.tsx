@@ -15,6 +15,7 @@ import { NoteTagsPicker } from './NoteTagsPicker';
 import { LimitedTextarea } from '../../../shared/src/components/LimitedTextarea';
 import { DAY_NOTE_MAX } from '../../../shared/src/limits/textLimits';
 import { useDayNote, type DayNote } from '../hooks/useDayNote';
+import { NoteDeleteButton } from './NoteDeleteButton';
 import { NoteLoadState } from './NoteLoadState';
 
 interface Props {
@@ -64,6 +65,8 @@ export function NoteSheet({ date, onClose }: Props) {
     }
   }
 
+  const saved = Boolean(applied?.text?.trim() || applied?.tags.length);
+
   // Прошлый день — дата на листе (ds-label), а не только подпись в истории.
   const day = date === todayStr() ? null : formatDateString(date, { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -102,6 +105,7 @@ export function NoteSheet({ date, onClose }: Props) {
       <button onClick={handleSave} disabled={!ready || !hasContent || saving} className="ds-btn sd-note-save">
         {saving ? '…' : 'Сохранить'}
       </button>
+      {ready && saved && <NoteDeleteButton date={date} onDeleted={goBack} />}
     </ExScreen>
   );
 }
