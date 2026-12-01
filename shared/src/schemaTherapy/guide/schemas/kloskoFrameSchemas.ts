@@ -1,6 +1,8 @@
 import type { SchemaDomainGuide } from '../types';
 import { withKloskoMore } from '../kloskoFrameMore';
+import { withKloskoPatch } from './kloskoIsolationDependence';
 import { withSchoolChildhood } from './luzSchoolSchemas';
+import { KLOSKO_REJECTION } from './kloskoRejectionMore';
 
 /** «В жизни клиента» по книге Янга и Клоско (гл. 1, 2, 17) в «Подробнее» схем: файлы схем не растут. */
 const SCHEMA_KLOSKO_FRAME: Record<string, string[]> = {
@@ -50,14 +52,21 @@ const SCHEMA_KLOSKO_FRAME: Record<string, string[]> = {
   ],
 };
 
+export const mergeExtra = (a?: string[], b?: string[]): string[] | undefined =>
+  a || b ? [...(a ?? []), ...(b ?? [])] : undefined;
+
 const withKloskoFrame = (domain: SchemaDomainGuide): SchemaDomainGuide => ({
   ...domain,
   schemas: domain.schemas.map((s) =>
-    withKloskoMore(s, SCHEMA_KLOSKO_FRAME[s.schemaId]),
+    withKloskoMore(
+      s,
+      mergeExtra(SCHEMA_KLOSKO_FRAME[s.schemaId], KLOSKO_REJECTION[s.schemaId]),
+    ),
   ),
 });
 
 /** Абзацы по Янгу и Клоско, затем школьный материал и детство Луз (они остаются последними). */
 export const withKloskoFrameAndSchool = (
   d: SchemaDomainGuide,
-): SchemaDomainGuide => withSchoolChildhood(withKloskoFrame(d));
+): SchemaDomainGuide =>
+  withSchoolChildhood(withKloskoPatch(withKloskoFrame(d)));

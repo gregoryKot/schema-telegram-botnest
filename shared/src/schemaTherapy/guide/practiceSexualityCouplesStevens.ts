@@ -38,4 +38,4 @@ export const SEXUALITY_COUPLES_POINTS: string[] = [
 export const SEXUALITY_COUPLES_MORE: string[] = [...base_more, ...moreStevens];
 
 export const SEXUALITY_SOURCES =
-  '[Арнтц, 2.3.10], [Симеоне-ДиФранческо, гл. 12], [Стивенс-Рёдигер, гл. 14]';
+  '[Арнтц, 2.3.10], [Симеоне-ДиФранческо, гл. 12], [Стивенс-Рёдигер, гл. 14], [Янг-Клоско, гл. 7]';

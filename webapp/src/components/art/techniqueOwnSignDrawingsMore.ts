@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import type { TechniqueOwnSignMore } from '../../../../shared/src/theme/techniqueSignKeysMore';
 import type { ArtProps } from './paper';
 import { BalanceGrid, SchemaPair } from './TechniqueSignsSimpsonNotes';
+import { PhaseSteps, GroupRing } from './TechniqueSignsSimpsonD';
 import * as couples from './TechniqueSignsCouples';
 import { ModePage, MonitorRing, ReviewRows } from './TechniqueSignsFarrellShaw';
 import { SentenceGap } from './TechniqueSignsStevens';
@@ -32,4 +33,6 @@ export const TECHNIQUE_OWN_SIGN_ART_MORE: Record<
   anger_axes: AngerAxes,
   balance_grid: BalanceGrid,
   schema_pair: SchemaPair,
+  phase_steps: PhaseSteps,
+  group_ring: GroupRing,
 };

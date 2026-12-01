@@ -20,6 +20,9 @@ export const TECHNIQUE_OWN_SIGN_KEYS_MORE = [
   'balance_grid',
   // TechniqueSignsSimpsonNotes.tsx — техника «Построение позитивной схемы» (Симпсон)
   'schema_pair',
+  // TechniqueSignsSimpsonD.tsx — заметки «Для терапевта» (Симпсон): КСТ при булимии, группа при РПП
+  'phase_steps',
+  'group_ring',
 ] as const;
 export type TechniqueOwnSignMore =
   (typeof TECHNIQUE_OWN_SIGN_KEYS_MORE)[number];

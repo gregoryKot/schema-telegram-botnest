@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { api, reportClientError } from '../../api';
-import { Btn } from '../../components/landing-kit';
 import { leadSource } from '../../utils/leadSource';
 import { TG_URL } from './constants';
 import { trackGoal } from '../../lib/metrika';
@@ -31,32 +30,32 @@ export function BookingForm() {
   };
 
   if (status === 'done') return (
-    <div style={{ textAlign: 'center', padding: '56px 0' }}>
-      <div style={{ fontSize: 56, marginBottom: 20 }}>✉️</div>
-      <h3 style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 400, color: 'var(--text)', margin: '0 0 12px' }}>Заявка отправлена</h3>
-      <p style={{ color: 'var(--text-sub)', fontSize: 16, lineHeight: 1.7 }}>Свяжусь с вами в течение дня – обсудим время для знакомства. Если написали вечером, отвечу утром.</p>
+    <div className="bk-done">
+      <h3>Заявка отправлена</h3>
+      <p>Свяжусь с вами в течение дня – обсудим время для знакомства. Если написали вечером, отвечу утром.</p>
       <BookingCrisisNote text={message} />
     </div>
   );
 
   return (
-    <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="form-grid">
-        <div><label htmlFor="booking-name" style={labelSt}>Имя *</label><input id="booking-name" className="ym-disable-keys ds-input" placeholder="Ваше имя" value={name} onChange={e => setName(e.target.value)} required maxLength={BOOKING_NAME_MAX} /></div>
-        <ContactChannelField id="booking-contact" channel={channel} onChannelChange={setChannel} value={contact} onChange={setContact} labelStyle={labelSt} />
+    <form onSubmit={submit} className="bk-form">
+      <div className="bk-field">
+        <label htmlFor="booking-name" style={labelSt}>Имя *</label>
+        <div className="bk-field-body"><input id="booking-name" className="ym-disable-keys ds-input" placeholder="Ваше имя" value={name} onChange={e => setName(e.target.value)} required maxLength={BOOKING_NAME_MAX} /></div>
       </div>
-      <RequestField value={message} onChange={setMessage} labelStyle={labelSt} minHeight={96} max={BOOKING_MESSAGE_MAX} />
-      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
-        <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} style={{ marginTop: 3, flexShrink: 0, accentColor: 'var(--accent)', width: 16, height: 16 }} />
-        <span style={{ fontSize: 13, color: 'var(--text-faint)', lineHeight: 1.6 }}>
-          Я принимаю{' '}<a href="/privacy" target="_blank" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Политику конфиденциальности</a>{' '}и даю согласие на обработку данных
-        </span>
+      <ContactChannelField id="booking-contact" channel={channel} onChannelChange={setChannel} value={contact} onChange={setContact} labelStyle={labelSt} />
+      <RequestField value={message} onChange={setMessage} labelStyle={labelSt} minHeight={78} max={BOOKING_MESSAGE_MAX} />
+      <label className="bk-consent">
+        <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
+        <span>Я принимаю <a href="/privacy" target="_blank">Политику конфиденциальности</a> и даю согласие на обработку данных</span>
       </label>
-      {status === 'error' && <p style={{ color: 'var(--accent-red)', fontSize: 13, margin: 0 }}>Что-то не отправилось. Напишите мне напрямую в Telegram – отвечу лично: <a href={TG_URL} style={{ color: 'inherit' }}>@kotlarewski</a></p>}
-      <Btn type="submit" size="lg" disabled={status === 'loading' || !name.trim() || !contact.trim() || !consent} style={{ alignSelf: 'flex-start' }}>
-        {status === 'loading' ? 'Отправляю…' : 'Написать →'}
-      </Btn>
-      <p style={{ fontSize: 13, color: 'var(--text-faint)', margin: 0 }}>Первая встреча 15 минут – бесплатно. Никаких обязательств.</p>
+      {status === 'error' && <p className="bk-error">Что-то не отправилось. Напишите мне напрямую в Telegram – отвечу лично: <a href={TG_URL}>@kotlarewski</a></p>}
+      <div className="pq-cta">
+        <button type="submit" className="pq-btn" disabled={status === 'loading' || !name.trim() || !contact.trim() || !consent}>
+          {status === 'loading' ? 'Отправляю…' : 'Написать →'}
+        </button>
+        <span>Первая встреча 15 минут – бесплатно. Никаких обязательств.</span>
+      </div>
     </form>
   );
 }
