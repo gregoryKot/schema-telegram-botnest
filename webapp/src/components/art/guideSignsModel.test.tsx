@@ -155,6 +155,8 @@ const NOTE_IDS = [
   'eating_assessment',
   'critic_or_overcontroller',
   'connection_limits_balance',
+  'cst_bulimia',
+  'eating_group',
   'rejection_sensitivity',
   'positive_schemas',
   'broaching_difference',

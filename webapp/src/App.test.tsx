@@ -120,7 +120,7 @@ describe('App — личный сайт (домен kotlarewski)', () => {
     stubLocation({ hostname: 'kotlarewski.example', pathname: '/', href: 'http://kotlarewski.example/' });
     const App = await loadApp();
     render(<App />);
-    await waitFor(() => expect(screen.getAllByText('Григорий Котляревский').length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Котляревский'));
   });
 
   it('favicon переключается на персональный', async () => {
@@ -145,7 +145,7 @@ describe('App — личный сайт (домен kotlarewski)', () => {
     stubLocation({ pathname: '/', search: '?site=personal', href: 'http://localhost/?site=personal' });
     const App = await loadApp();
     render(<App />);
-    await waitFor(() => expect(screen.getAllByText('Григорий Котляревский').length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Котляревский'));
   });
 
   // S15 (аудит 2026-11): на продуктовом хосте параметр включал визитку и её
@@ -302,7 +302,7 @@ describe('App — 404 (маршрут *)', () => {
   it('визитка: неизвестный путь по-прежнему уводит на главную визитки', async () => {
     stubLocation({ hostname: 'kotlarewski.example', pathname: '/no-such-page-xyz', href: 'http://kotlarewski.example/no-such-page-xyz' });
     render(<App />);
-    await waitFor(() => expect(screen.getAllByText('Григорий Котляревский').length).toBeGreaterThan(0));
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Котляревский'));
     expect(screen.queryByRole('heading', { name: 'Такой страницы нет' })).toBeNull();
   });
 });
