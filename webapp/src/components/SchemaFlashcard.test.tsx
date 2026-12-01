@@ -314,3 +314,15 @@ describe('SchemaFlashcard — пределы полей', () => {
     expect(action.maxLength).toBe(EXERCISE_TEXT_MAX);
   });
 });
+
+describe('зеркало карточек и удаление', () => {
+  const mk = (id: number) => ({ id, createdAt: '2026-01-01T00:00:00Z', modeId: 'critic', needId: 'play', reflection: null, action: null });
+
+  it('загрузка сверяет зеркало с сервером: удалённое на другом устройстве уходит', async () => {
+    localStorage.setItem('schema_flashcards', JSON.stringify([{ id: '1', date: 'x', mode: 'critic', reflection: '', needId: 'play', action: '' }, { id: '2', date: 'x', mode: 'critic', reflection: '', needId: 'play', action: '' }]));
+    mockApi.getFlashcards.mockResolvedValue([mk(2)]);
+    await act(async () => { render(<MemoryRouter><SchemaFlashcard onClose={vi.fn()} /></MemoryRouter>); });
+    const mirror = JSON.parse(localStorage.getItem('schema_flashcards')!);
+    expect(mirror.map((c: { id: unknown }) => c.id)).toEqual([2]);
+  });
+});
