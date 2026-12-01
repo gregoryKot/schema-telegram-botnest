@@ -18,4 +18,5 @@ export const WRITTEN_TECHNIQUES_MORE = [
   'dream_chairwork',
   'couple_chairwork',
   'good_parent_script',
+  'slow_breathing',
 ].map(w);

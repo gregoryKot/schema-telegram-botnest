@@ -131,7 +131,12 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:grief_chairwork': ['person', 'emotions', 'choice', 'next'],
   'technique:assertiveness_rehearsal': ['situation', 'said', 'blocks', 'next'],
   'technique:illness_chairwork': ['illness', 'feelings', 'beliefs', 'roles'],
-  'technique:supportive_committee_chairs': ['members', 'said', 'effect', 'next'],
+  'technique:supportive_committee_chairs': [
+    'members',
+    'said',
+    'effect',
+    'next',
+  ],
   'technique:decision_force_field': ['choice', 'forces', 'balance', 'next'],
   'technique:protagonist_doubling': ['person', 'said', 'otherSide', 'next'],
   'technique:substance_relationship_chairwork': [
@@ -164,4 +169,5 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
   'technique:coping_bypass': ['mode', 'trigger', 'feeling', 'next'],
   'technique:mode_figures': ['mode', 'feeling', 'next'],
   'technique:problem_solving': ['problem', 'options', 'choice', 'result'],
+  'technique:slow_breathing': ['trigger', 'practice', 'result'],
 };

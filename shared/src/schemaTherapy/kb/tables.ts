@@ -139,6 +139,10 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
   },
   {
+    file: 'shared/src/therapy/sessionWork/techniqueWorkBorrowedMore.ts',
+    why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
+  },
+  {
     file: 'shared/src/therapy/sessionWork/techniqueWorkCambridge.ts',
     why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
   },
