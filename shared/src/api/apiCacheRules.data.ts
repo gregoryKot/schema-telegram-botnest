@@ -15,6 +15,7 @@
 // правил, движок держит только логику (по образцу gendered-forms-patterns.mjs).
 // Ручки /api/therapy/* — в apiCacheRules.therapy.ts, кирпичи — в .kit.ts.
 import { simple, str, type Rule } from './apiCacheRules.kit';
+import { PRACTICE_DELETE_TARGETS } from './apiCacheRules.practices';
 import { THERAPY_RULES } from './apiCacheRules.therapy';
 
 // Дневник: список, запись по id («Мой путь») и страницы «Записей» (R6).
@@ -74,8 +75,7 @@ export const RULES: Rule[] = [
     targets: (_m, body) =>
       str(body?.needId) ? [`/api/practices?needId=${str(body?.needId)}`] : [],
   },
-  // deletePractice(id) — needId неизвестен из одного id, сбрасываем ресурс целиком.
-  simple('DELETE', /^\/api\/practices\/\d+$/, { prefix: '/api/practices?' }),
+  simple('DELETE', /^\/api\/practices\/\d+$/, ...PRACTICE_DELETE_TARGETS),
   simple('POST', /^\/api\/plan$/, '/api/plan/pending'),
   // Чек-ин меняет и сам шаг: «Мой путь» открывает его по id (GET /api/plan/:id).
   {
