@@ -15,6 +15,8 @@ import type { TherapyClientSummary, UserId } from '../../api';
 import { leaveClientTarget, openClientRoute, type Section } from './navigation';
 import { canonicalClientPath } from '../../../../shared/src/utils/clientRef';
 import type { useOverlays } from './useOverlays';
+import { screenShareAllows, useScreenShare } from './screenShareMode';
+import { ScreenShareStub } from './ScreenShareHidden';
 const TodaySection    = lazy(() => import('../../sections/TodaySection').then(m => ({ default: m.TodaySection })));
 const MoreSection    = lazy(() => import('../../sections/MoreSection').then(m => ({ default: m.MoreSection })));
 const DiarySection    = lazy(() => import('../../sections/DiarySection').then(m => ({ default: m.DiarySection })));
@@ -58,6 +60,7 @@ export function AppSections({
   childhoodRatings, helpTasksKey, setHelpTasksKey,
 }: Props) {
   const { state: locState } = useLocation();
+  const hidden = useScreenShare() && !screenShareAllows(pathname, therapistMode, openClientRef);
   const openClient = (id: UserId) => {
     const r = openClientRoute(pathname, id, clients);
     if (r) navigate(r.to, { state: r.state });
@@ -72,17 +75,18 @@ export function AppSections({
     // существует только как узел DOM для inert.
     <div style={{ display: 'contents' }} inert={inert}>
     <Suspense fallback={<div className="page"><SectionSkeleton pathname={pathname} therapistMode={therapistMode} /></div>}>
+    {hidden && <div className="page" key="screen-share"><ScreenShareStub /></div>}
     {/* Therapist mode */}
-    {therapistMode && pathname === '/cabinet/today' && (
+    {!hidden && therapistMode && pathname === '/cabinet/today' && (
       <ErrorBoundary section="Кабинет" key="cabinet-today-boundary">
         {/* «Добавить клиента» — список с открытой формой. .page (и у «Справочника») — своя прокрутка: .canvas режет переполнение (b29). */}
         <div className="page"><TherapistTodaySection displayName={displayName} onOpenClient={openClient} onAddClient={() => navigate('/cabinet')} /></div>
       </ErrorBoundary>
     )}
-    {therapistMode && pathname === '/cabinet/guide' && ( // .page — прокрутка раздела: без неё .ds-page лежала в .canvas (overflow: hidden), sheet-scroll.spec.ts
+    {!hidden && therapistMode && pathname === '/cabinet/guide' && ( // .page — прокрутка раздела: без неё .ds-page лежала в .canvas (overflow: hidden), sheet-scroll.spec.ts
       <div className="page" key="cabinet-guide"><ErrorBoundary section="Кабинет" key="cabinet-guide-boundary"><TherapistGuideSection /></ErrorBoundary></div>
     )}
-    {therapistMode && !CABINET_PAGES.includes(pathname) && (
+    {!hidden && therapistMode && !CABINET_PAGES.includes(pathname) && (
       <ErrorBoundary section="Кабинет" key="cabinet-client-boundary">
         <TherapistClientSheet
           view={openClientRef ? 'client' : 'list'}
@@ -101,7 +105,7 @@ export function AppSections({
     )}
 
     {/* Regular sections */}
-    {!therapistMode && (
+    {!hidden && !therapistMode && (
       <div className="page animate-fade" key={section}>
         {section === 'today' && (
           <ErrorBoundary section="Сегодня" key="today-boundary">

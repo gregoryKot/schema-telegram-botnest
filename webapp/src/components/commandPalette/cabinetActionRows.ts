@@ -10,7 +10,7 @@ export function cabinetActionRows(input: PaletteInput, group: string): CmdRow[] 
   const { clients, screenShare, run } = input;
   const share = screenShare
     ? { label: 'Выключить показ экрана', sub: 'Имена клиентов снова видны' }
-    : { label: 'Включить показ экрана', sub: 'Имена клиентов скрыты в меню и в поиске' };
+    : { label: 'Включить показ экрана', sub: 'Видно только карточку клиента и справочник' };
   const rows: (CmdRow | false)[] = [
     canAssign(input) && {
       key: 'action:assign-task', kind: 'action', group, label: 'Дать задание', sub: 'Выбрать клиента и задание',

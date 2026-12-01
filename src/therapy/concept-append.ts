@@ -72,11 +72,31 @@ export function mergeConceptAppend(
  * write). Писать нечего — ни записи, ни снимка истории: ответ — текущая
  * концептуализация (null, если её ещё нет).
  */
-export async function appendToConcept(
-  deps: { prisma: PrismaService; relations: TherapyRelationsService },
+export function appendToConcept(
+  deps: ConceptPatchDeps,
   key: { therapistId: bigint; clientId: bigint },
   add: ConceptAppendInput,
   nowMs = Date.now(),
+) {
+  return patchConceptLists(
+    deps,
+    key,
+    (cur) => mergeConceptAppend(cur, add),
+    nowMs,
+  );
+}
+
+export type ConceptPatchDeps = {
+  prisma: PrismaService;
+  relations: TherapyRelationsService;
+};
+
+/** Общая запись дописывания и снятия (concept-remove.ts): связь, Serializable, снимок истории. */
+export async function patchConceptLists(
+  deps: ConceptPatchDeps,
+  key: { therapistId: bigint; clientId: bigint },
+  compute: (cur: ConceptAppendState) => Partial<ConceptAppendState>,
+  nowMs: number,
 ) {
   await deps.relations.assertHasClient(key.therapistId, key.clientId);
   // Serializable: сохранение полей с версией (concept-save.ts) и дописывание
@@ -87,7 +107,7 @@ export async function appendToConcept(
       const existing = await tx.clientConceptualization.findUnique({
         where: { therapistId_clientId: key },
       });
-      const patch = mergeConceptAppend(currentState(existing), add);
+      const patch = compute(currentState(existing));
       if (Object.keys(patch).length === 0) {
         return existing ? conceptView(existing, existing.history) : null;
       }

@@ -9,6 +9,7 @@ import { join } from 'path';
 import { plainToInstance } from 'class-transformer';
 import { getMetadataStorage, validate } from 'class-validator';
 import { ConceptAppendDto } from './concept-append.dto';
+import { ConceptRemoveDto } from './concept-remove.dto';
 import {
   ConceptAppendLinkDto,
   ConceptAppendSchemaLinkDto,
@@ -132,6 +133,11 @@ describe('ConceptAppendDto', () => {
       'schemaId',
     ]);
     expect(contractProps('ConceptAppendBody')).toHaveLength(5);
+    // «Убрать из концептуализации»: те же три списка, что DTO и контракт фронта.
+    expect(dtoProps(ConceptRemoveDto)).toEqual(
+      contractProps('ConceptRemoveBody'),
+    );
+    expect(contractProps('ConceptRemoveBody')).toHaveLength(3);
   });
 });
 
