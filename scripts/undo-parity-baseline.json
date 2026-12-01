@@ -177,10 +177,6 @@
     "status": "action",
     "reason": "вход в приложение: создаёт пользователя, удаление — DELETE /api/user"
   },
-  "POST /api/mode-notes": {
-    "status": "hole",
-    "reason": "карточку режима не удалить, пустые поля отбрасываются (notes-partial.ts); видит терапевт"
-  },
   "POST /api/note": {
     "status": "hole",
     "reason": "заметку дня не удалить и не очистить: пустое сохранение заблокировано, DELETE нет"
@@ -241,10 +237,6 @@
   "POST /api/safe-place": {
     "status": "hole",
     "reason": "описание безопасного места не удалить: пустое отклоняется 400, DELETE нет"
-  },
-  "POST /api/schema-notes": {
-    "status": "hole",
-    "reason": "карточку схемы не удалить, пустые поля отбрасываются (notes-partial.ts); видит терапевт"
   },
   "POST /api/settings": {
     "status": "overwrite",
