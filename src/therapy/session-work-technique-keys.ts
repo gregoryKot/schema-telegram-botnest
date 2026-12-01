@@ -145,6 +145,7 @@ export const TECHNIQUE_WORK_KEYS: KeyMap = {
     'next',
   ],
   'technique:positive_schema_building': ['schema', 'memory', 'body', 'next'],
+  'technique:illness_chair_room': ['mode', 'distance', 'wanted', 'next'],
   'technique:current_role_play': ['scene', 'oldView', 'newView', 'newStep'],
   'technique:two_axis_check': ['rule', 'picture', 'newView'],
   'technique:need_cycle': ['scene', 'mode', 'need', 'action'],

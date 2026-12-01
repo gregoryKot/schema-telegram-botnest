@@ -17,7 +17,7 @@ export function ModeMapTab({ clientId, initialMapId }: { clientId: UserId; initi
 }
 
 export const MODE_MAP_DESKTOP_ONLY =
-  'Графические карты открываются на компьютере или планшете: на экране телефона холсту с режимами и связями тесно';
+  'Карты открываются на компьютере или планшете — на телефоне им тесно';
 
 function ModeMapDesktopOnly() {
   return (
