@@ -1,7 +1,7 @@
 // Shared API client for the web app (Authorization: Bearer <token> вместо x-telegram-init-data).
 // Типы — единственная копия в shared (правило №3); методы переехали в shared-фабрику, здесь ре-экспорты.
 export type { TherapyClientSummary } from '../../shared/src/types';
-import type { QuizDto } from '../../shared/src/quiz/quizEngine'; export type { QuizDto } from '../../shared/src/quiz/quizEngine'; import type { ConceptAppendBody } from '../../shared/src/therapy/conceptAppend'; import type { ClientSharedConcept } from '../../shared/src/therapy/clientConceptualization';
+import type { QuizDto } from '../../shared/src/quiz/quizEngine'; export type { QuizDto } from '../../shared/src/quiz/quizEngine'; import type { ConceptAppendBody, ConceptRemoveBody } from '../../shared/src/therapy/conceptAppend'; import type { ClientSharedConcept } from '../../shared/src/therapy/clientConceptualization';
 export type { UserSchemaNote, UserModeNote } from '../../shared/src/notes/types';
 import type { ContactChannel } from '../../shared/src/booking/contactChannel'; import type { Currency } from '../../shared/src/booking/priceRegion'; import type { PhraseMarkId } from '../../shared/src/phraseCheck/criteria';
 import { buildSharedApi, type ApiTransport } from '../../shared/src/api/sharedApi';
@@ -151,7 +151,7 @@ export const api = {
   getConceptualization: (clientId: UserId) => get<ClientConceptualization | null>(`/api/therapy/conceptualization/${clientId}`), // ↓ колесо потребностей целиком (replace), правит холст
   saveConceptNeeds: (clientId: UserId, needLinks: import('../../shared/src/therapy/conceptGraph/needLinks').ConceptNeedLink[], opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}/needs`, { needLinks }, opts),
   saveConceptualization: (clientId: UserId, body: Partial<Omit<ClientConceptualization, 'id' | 'therapistId' | 'clientId' | 'history' | 'updatedAt'>> | import('../../shared/src/therapy/conceptGraph/conceptPatch').ConceptPatchRequest, opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}`, body, opts), // патч с версией строки — 409, если её изменили
-  appendConceptualization: (clientId: UserId, body: ConceptAppendBody, opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}/append`, body, opts), // холст дописывает: сервер объединяет, не удаляет
+  appendConceptualization: (clientId: UserId, body: ConceptAppendBody, opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}/append`, body, opts), removeFromConceptualization: (clientId: UserId, body: ConceptRemoveBody) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}/remove`, body), // холст дописывает: сервер объединяет, не удаляет; remove — «Убрать» в справочнике
   shareConceptualization: (clientId: UserId, shared: boolean) => patchJson<{ sharedWithClientAt: string | null }>(`/api/therapy/conceptualization/${clientId}/share`, { shared }), // тумблер «Показать клиенту»
   getGuideMarkClients: (address: string) => get<{ clientIds: string[] }>(`/api/therapy/guide-marks?address=${encodeURIComponent(address)}`), // «уже отмечено» в листе «Про клиента» (#1484)
   getConceptIndex: () => get<{ clients: { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[] }[] }>('/api/therapy/concept-index'), // режимы, схемы и запросы случая по клиентам терапевта (Справочник)
