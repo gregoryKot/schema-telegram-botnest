@@ -234,7 +234,8 @@ describe('LandingPage — таблица из восьми строк', () => {
     expect(document.getElementById('education')!.textContent).toContain('Московский институт психоанализа');
     expect(document.getElementById('trust')!.textContent).toContain('Шестой год прохожу личную терапию');
     expect(document.getElementById('trust')!.textContent).toContain('выбрал то, что доказано работает.');
-    expect(document.querySelector('#trust .pq-answer')!.textContent).toBe('супервизия и своя терапия, шестой год');
+    expect(document.querySelector('#trust .pq-answer')!.textContent).toBe('работаю под супервизией (разбираю свою работу с опытным коллегой) и сам шестой год прохожу личную терапию');
+    expect(document.getElementById('trust')!.textContent).toContain('супервизионные и интервизионные группы');
     const sos = Array.from(document.querySelectorAll('.pq-sos a')).map((a) => a.getAttribute('href'));
     expect(sos).toEqual(['tel:88001004994', 'tel:88002000122']);
   });
@@ -270,13 +271,13 @@ describe('LandingPage — футер как в наброске', () => {
 describe('LandingPage — короткие ответы и данные', () => {
   const answerOf = (id: string) => document.querySelector(`#${id} .pq-answer`)!.textContent;
 
-  it('«Обучение»: шесть программ и две конференции — столько и в данных', async () => {
+  it('«Обучение»: короткий ответ называет подходы и нейроотличия из данных', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    const conf = EDUCATION_GROUPS.find((g) => g.title === 'Конференции')!.items.length;
-    const programs = EDUCATION_GROUPS.reduce((n, g) => n + g.items.length, 0) - conf;
-    expect([programs, conf]).toEqual([6, 2]);
-    expect(answerOf('education')).toBe('шесть программ и две конференции, с 2024 года');
+    const titles = EDUCATION_GROUPS.flatMap((g) => [g.title, ...g.items.map((i) => i.title)]).join(' ').toLowerCase();
+    for (const word of ['схема-терапия', 'майндфулнесс', 'нейроотличия']) expect(titles).toContain(word);
+    expect(titles).toContain('когнитивно-поведенческая');
+    expect(answerOf('education')).toBe('схема-терапия, КПТ, майндфулнесс, нейроотличия');
   });
 
   it('«Вопросы»: «семь частых» — столько и вопросов в FAQ_ITEMS', async () => {
@@ -287,11 +288,11 @@ describe('LandingPage — короткие ответы и данные', () => 
     expect(document.querySelectorAll('#faq .pq-pair').length).toBe(FAQ_ITEMS.length);
   });
 
-  it('«С чем приходят»: «ещё пять тем» при восьми темах', async () => {
+  it('«С чем приходят»: «ещё три темы» при восьми темах и пяти названных', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
     expect(WORK_THEMES.length).toBe(8);
-    expect(answerOf('work')).toContain('ещё пять тем');
+    expect(answerOf('work')).toBe('отношения, самооценка, тревога, эмиграция, СДВГ и ещё три темы');
   });
 });
 
