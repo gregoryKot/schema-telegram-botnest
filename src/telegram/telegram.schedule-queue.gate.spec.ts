@@ -24,6 +24,7 @@ const settings = (over: Partial<SendSettings> = {}): SendSettings => ({
   chatId: 1n,
   hasPush: false,
   pausedUntil: null,
+  remindersOn: true,
   ...over,
 });
 
@@ -203,5 +204,22 @@ describe('holdBeforeSend: задание терапевта и разрыв св
     const t = therapyQueue('task_assigned', { taskId: 7 });
     expect(await holdBeforeSend(t.svc, t.due, settings(), morning)).toBe(false);
     expect(t.q.cancelled(1)).toBe(false);
+  });
+});
+
+describe('holdBeforeSend: «Напоминания» выключены', () => {
+  it.each(['practice_reminder', 'pre_reminder'])(
+    '%s при выключенных напоминаниях — снимается и не уходит',
+    async (type) => {
+      const q = queue([[type, '2026-07-16T08:00:00+03:00', null]]);
+      const off = settings({ remindersOn: false });
+      expect(await holdBeforeSend(q.svc, q.due(1), off, NOW)).toBe(true);
+      expect(q.cancelled(1)).toBe(true);
+    },
+  );
+
+  it('при включённых — напоминание о практике уходит', async () => {
+    const q = queue([['practice_reminder', '2026-07-16T08:00:00+03:00', null]]);
+    expect(await holdBeforeSend(q.svc, q.due(1), settings(), NOW)).toBe(false);
   });
 });

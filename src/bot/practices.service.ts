@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { encrypt } from '../utils/crypto';
-import { checkinPlan } from '../notification/missed-plan';
+import { checkinPlan, removePlan } from '../notification/missed-plan';
 import { readPlan, readPractice } from './encrypted-rows';
 import { deletePracticeAndScrubPlans } from './practice-delete';
 
@@ -56,6 +56,11 @@ export class PracticesService {
   /** Отметка снимает и вопрос «как получилось?» о дне плана (missed-plan.ts). */
   async checkinPlan(userId: bigint, id: number, done: boolean) {
     await checkinPlan(this.prisma, userId, id, done);
+  }
+
+  /** Убрать план: удаляет запись и снимает его напоминание и вопрос «как получилось?». */
+  async deletePlan(userId: bigint, id: number) {
+    await removePlan(this.prisma, userId, id);
   }
 
   async getPendingPlans(userId: bigint, date: string) {
