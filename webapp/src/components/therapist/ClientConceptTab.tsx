@@ -15,7 +15,7 @@ import { ConceptLoadFailed } from './concept/ConceptLoadFailed';
 import type { AssignPreset } from './assignTemplates';
 import { DetailGuideScope } from './guide/GuideClientScope';
 import { ConceptFieldsGuide } from './concept/ConceptFieldsGuide';
-import type { PickKind, PickRequest } from './concept/ConceptDigestStart';
+import type { PickKind, PickRequest } from './concept/conceptPicks';
 
 interface Props {
   detail: ClientDetail; onOpenCanvas?: (mapId: number) => void; onAssign?: (preset: AssignPreset) => void;

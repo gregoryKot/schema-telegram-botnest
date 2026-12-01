@@ -4,7 +4,7 @@ import { ConceptModeCard } from './ConceptModeCard';
 import { ConceptPickCard } from './ConceptPickCard';
 import { SelectedSchemas } from './ConceptSelected';
 import { ConceptSchemaPicker } from '../../../../../shared/src/therapy/conceptGraph/ConceptSchemaPicker';
-import type { PickKind, PickRequest } from './ConceptDigestStart';
+import type { PickKind, PickRequest } from './conceptPicks';
 
 // Выбор актуальных схем и карта режимов (вид — карточки, в покое — только
 // выбранное, пустой карточки нет); `pick` — нажатие «+ …» в «Коротко»; onGoToGraph — переход в вид «Схема» из карточки режимов.

@@ -23,17 +23,15 @@ export function ConceptPickCard({
 }) {
   const [editing, setEditing] = useState(false);
   const ref = useRef<HTMLElement>(null);
-  const scroll = useRef(false);
+  // Новое нажатие «+ …» раскрывает выбор прямо в рендере (без setState в эффекте), прокрутка — после него.
+  const [seen, setSeen] = useState(0);
+  if (request !== seen) {
+    setSeen(request);
+    if (request) setEditing(true);
+  }
   useEffect(() => {
-    if (!request) return;
-    scroll.current = true;
-    setEditing(true);
-  }, [request]);
-  useEffect(() => {
-    if (!editing || !scroll.current) return;
-    scroll.current = false;
-    ref.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
-  });
+    if (seen) ref.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [seen]);
   if (empty && !editing) return null;
   return (
     <section ref={ref} className="tcp-pick">

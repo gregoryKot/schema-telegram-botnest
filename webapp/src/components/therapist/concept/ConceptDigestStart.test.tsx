@@ -2,7 +2,8 @@
 // Низ «Коротко»: фраза «с чего начать» только у пустой сводки, кнопки — для ещё не выбранного.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { ConceptDigestStart, missingPicks } from './ConceptDigestStart';
+import { ConceptDigestStart } from './ConceptDigestStart';
+import { missingPicks } from './conceptPicks';
 
 afterEach(() => cleanup());
 

@@ -4,7 +4,8 @@ import type { AssignPreset } from '../assignTemplates';
 import type { ClientDetail } from '../clientSheetTypes';
 import { ConceptDigestGuide } from './ConceptDigestGuide';
 import type { DigestRow } from '../../../../../shared/src/therapy/conceptGraph/conceptDigestModel';
-import { ConceptDigestStart, missingPicks, type PickKind } from './ConceptDigestStart';
+import { ConceptDigestStart } from './ConceptDigestStart';
+import { missingPicks, type PickKind } from './conceptPicks';
 import { CONCEPT_SECTIONS, filledCount, type ConceptValues } from './conceptSections';
 
 /**

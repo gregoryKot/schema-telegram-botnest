@@ -5,7 +5,7 @@ import { CONCEPT_FIELD_TEXT_MAX } from '../../../../shared/src/limits/textLimits
 import { CONCEPT_FIELDS } from './clientSheetHelpers';
 import type { ClientDetail } from './clientSheetTypes';
 import { ConceptPickers } from './concept/ConceptPickers';
-import type { PickRequest } from './concept/ConceptDigestStart';
+import type { PickRequest } from './concept/conceptPicks';
 import { ConceptSectionShell, type FieldProps } from './concept/ConceptSectionShell';
 import { CONCEPT_SECTIONS, sectionNumber, type ConceptValues } from './concept/conceptSections';
 import { SECTION_SIGNS } from './concept/conceptSectionSigns';

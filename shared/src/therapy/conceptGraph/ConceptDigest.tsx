@@ -73,23 +73,25 @@ export function ConceptDigest({
         </h3>
         {aside}
       </div>
-      {rows.length > 0 && <dl className={d?.list}>
-        {rows.map((r) => (
-          <div key={r.key} className={d?.row}>
-            <dt className={withLabel(d?.term)}>
-              <ConceptSign sign={DIGEST_SIGN[r.key]} size="row" />
-              {r.label}
-            </dt>
-            <dd className={d?.value}>
-              {r.kind === 'chips' ? (
-                <DigestChips items={r.items} onOpen={onOpen} />
-              ) : (
-                r.text
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>}
+      {rows.length > 0 && (
+        <dl className={d?.list}>
+          {rows.map((r) => (
+            <div key={r.key} className={d?.row}>
+              <dt className={withLabel(d?.term)}>
+                <ConceptSign sign={DIGEST_SIGN[r.key]} size="row" />
+                {r.label}
+              </dt>
+              <dd className={d?.value}>
+                {r.kind === 'chips' ? (
+                  <DigestChips items={r.items} onOpen={onOpen} />
+                ) : (
+                  r.text
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
       {footer}
     </section>
   );
