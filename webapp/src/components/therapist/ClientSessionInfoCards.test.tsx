@@ -42,6 +42,7 @@ describe('ближайшая сессия в карточке клиента', (
     render(<><NextSessionCard selectedClient={c} detail={detail()} /><ClientHeaderBadges client={c} /></>);
     // Незаполненное — тихо (--text-sub через tk-meet-none), не крупным текстом на тёмной плитке (b30).
     expect(screen.getByText('Не установлена').className).toBe('tk-meet-none');
+    expect(screen.getByText('Указать →')).toBeTruthy();
     expect(screen.queryByText('Встреча')).toBeNull();
   });
 
