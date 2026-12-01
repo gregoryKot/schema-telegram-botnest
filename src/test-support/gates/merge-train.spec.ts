@@ -565,6 +565,20 @@ describe('поезд: в пути и на конечной', () => {
     ]);
   });
 
+  it('в пути: давно закрытый поезд, где ехал PR со стоянки, ему auto-merge не возвращает и не пишет', async () => {
+    const cars = [car(1), car(2)];
+    const parked = car(5, { auto: false, labels: ['train-wait'] });
+    const old = train([parked], {
+      n: 40,
+      ref: 'merge-train/old',
+      state: 'closed',
+    });
+    setup([...cars, train(cars), parked, old]);
+    await queue();
+    expect(autoMerge(true)).toEqual([]);
+    expect(touched('POST /issues/')).toEqual([]);
+  });
+
   it('поезда нет: стоянке возвращён auto-merge и снята метка, с do-not-merge — только метка, не вернулся — метка остаётся', async () => {
     setup([
       car(4, { auto: false, labels: ['train-wait'] }),

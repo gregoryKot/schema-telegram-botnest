@@ -75,7 +75,7 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
     // Закрытые поезда доводятся здесь: смерженный без нас, закрытый руками, оборванный прогон.
     const closed = await get(`${R}/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=20`);
     const riding = new Set(open.filter(isTrain).flatMap((t) => carsOf(t.body).map((c) => c.number)));
-    if (!dryRun) for (const t of closed.filter(isTrain)) await arrive(t, open, riding);
+    if (!dryRun) for (const t of closed.filter(isTrain)) await arrive(t, open, keepers(open));
     const train = prs.find((p) => p.train);
     if (!train) return dryRun ? null : ((await unpark(open, prs)) ?? null);
     const cars = carsOf(train.body).map((c) => ({ ...c, ...prs.find((p) => p.number === c.number && (p.sha === c.sha || same(c, p))) }));
