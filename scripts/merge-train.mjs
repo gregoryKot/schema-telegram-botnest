@@ -22,7 +22,7 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
   const api = trainApi({ call, R });
   const same = cargoCheck({ repoDir, scriptsDir });
   const { arrive, failures, cancelRuns } = trainStops({ api, call, get, R, same });
-  const { park, unpark } = parking({ api, call, R });
+  const { park, unpark, signal } = parking({ api, call, R });
 
   /** Пассажир возвращается в обычную очередь: auto-merge, комментарий, виновному — метка. */
   const release = async (car, text, guilty) => {
@@ -129,6 +129,8 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
       return open.map((p) => (keep.has(p.number) && !p.auto_merge ? { ...p, auto_merge: {}, kept: true } : p));
     },
     drive,
+    /** Статус `merge-train/wait` всем открытым PR по свежему списку (после всех записей прогона). */
+    signal: async () => (dryRun ? undefined : signal(await get(`${R}/pulls?state=open&base=main&per_page=100`))),
     /** Отставших зелёных (и по предку) ≥2 — поезд вместо одиночного update-branch, с ним едут PR «в полёте»; true — прогон занят. */
     board: async (candidates, flying = []) => {
       const { cars, must } = seat(on ? pickCars(await markProven({ get, R }, candidates)) : [], flying);
