@@ -1,3 +1,4 @@
+import { remindersOn } from '../notification/notify-toggles';
 import { isTelegramUserId } from '../auth/user-id-range';
 
 // Настройки отправки уведомления — вынесено из account.service.ts (правило
@@ -21,6 +22,8 @@ export interface SendSettings {
   hasPush: boolean;
   /** Пауза уведомлений (R5): очередь снимает проактивные, пока она идёт. */
   pausedUntil: Date | null;
+  /** «Напоминания» включены (notify-toggles.ts): иначе очередь снимает practice_reminder и pre_reminder. */
+  remindersOn: boolean;
 }
 
 /**
@@ -54,6 +57,8 @@ export const SEND_SETTINGS_SELECT = {
   notifyQuietStart: true,
   notifyQuietEnd: true,
   notifyPausedUntil: true,
+  notifyEnabled: true,
+  notifyReminderEnabled: true,
   addressForm: true,
   // Адрес берём тем же запросом, что и настройки: очередь читает и то и
   // другое на одном тике, второй роундтрип здесь был бы дублем механики.
@@ -72,6 +77,8 @@ export function toSendSettings(
     notifyQuietStart: number;
     notifyQuietEnd: number;
     notifyPausedUntil?: Date | null;
+    notifyEnabled?: boolean;
+    notifyReminderEnabled?: boolean;
     addressForm: string | null;
     authProviders?: { providerId: string }[];
   },
@@ -85,5 +92,6 @@ export function toSendSettings(
     chatId: resolveChatId(r.id, r.authProviders?.[0]?.providerId),
     hasPush,
     pausedUntil: r.notifyPausedUntil ?? null,
+    remindersOn: remindersOn(r),
   };
 }
