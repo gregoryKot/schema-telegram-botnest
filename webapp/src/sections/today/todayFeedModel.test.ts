@@ -129,7 +129,7 @@ describe('мета-строки плиток', () => {
     expect(diaryTileMeta(true, 1, null)).toBe('Сегодня 1 запись');
     expect(diaryTileMeta(true, 3, null)).toBe('Сегодня 3 записи');
     expect(diaryTileMeta(true, 5, null)).toBe('Сегодня 5 записей');
-    expect(diaryTileMeta(true, 0, null)).toBe('Пока записей нет');
+    expect(diaryTileMeta(true, 0, null)).toBe(''); // пусто — без «Пока записей нет»
   });
   // b05: запись вчера в 20:05, открытая утром, была «сегодня» — прошло меньше суток; давность — календарными днями.
   it('дневник: последняя запись вчера вечером, открыто утром — «вчера», в любой зоне', () => {
