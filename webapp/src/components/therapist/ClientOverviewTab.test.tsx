@@ -2,7 +2,7 @@
 // «Обзор» карточки клиента (#906; живая бумага — b30): цель — лист соломы, схемы и режимы — группы на бумаге
 // домена и группы режимов со своим знаком (SignGroup, как у клиента в «Моих паттернах»), без цветных
 // квадратиков-буллетов; пустые группы режимов не рисуются; заметка и записи — белые листы, у записи — знак
-// типа (noteLook) и тип тихой подписью вместо плашки; пустой «Обзор» — сцена и одна кнопка.
+// типа (noteLook) и тип тихой подписью вместо плашки; пустой «Обзор» — строки «+ …».
 // «Карта режимов» показывает режимы из концептуализации, поэтому «Редактировать →»
 // ведёт туда, где их правят, — во вкладку «Концептуализация», а не на холст
 // (QA 2026-10-26: ссылка открывала пустой холст).
@@ -30,7 +30,7 @@ describe('ClientOverviewTab', () => {
       })} />,
     );
     const col = container.querySelector('.tk-col') as HTMLElement;
-    expect(within(col).getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Цель терапии', 'О клиенте', 'Активные схемы', 'Карта режимов', 'Заметка сессии', 'Что было сделано', 'Последние записи']);
+    expect(within(col).getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Цель терапии', 'Активные схемы', 'Карта режимов', 'Заметка сессии', 'Что было сделано', 'Последние записи']);
     // Белых карточек с рамкой и цветных точек больше нет.
     expect(col.querySelector('.ds-card, .ds-dot, .tone-tint, .tone-fill, .ds-chip')).toBeNull();
     // Цель — заметка между линиями, без листа бумаги.
@@ -59,16 +59,15 @@ describe('ClientOverviewTab', () => {
     expect(row.querySelector('.tk-entry-date')).toBeTruthy();
   });
 
-  it('пустой «Обзор» — сцена, текст и одно действие «Открыть концептуализацию»', () => {
+  it('пустой «Обзор» — две строки «+ …» без заголовков и сцены: «О клиенте» и концептуализация', () => {
     const setClientTab = vi.fn();
     const { container } = render(<ClientOverviewTab selectedClient={client} detail={detailOf({ setClientTab })} />);
     const col = container.querySelector('.tk-col') as HTMLElement;
-    // Лист «О клиенте» виден и у пустого клиента строкой «Добавить о клиенте»: заметку можно оставить до первой концептуализации.
-    expect(within(col).getAllByRole('heading').map(h => h.textContent)).toEqual(['О клиенте']);
-    expect(col.querySelector('.tk-empty-scene svg.scn')).toBeTruthy();
-    expect(col.querySelector('.tk-empty-text')!.textContent).toContain('концептуализацию');
-    expect(within(col).getAllByRole('button').map(b => b.textContent)).toEqual(['+ Добавить о клиенте', 'Открыть концептуализацию']);
-    within(col).getByRole('button', { name: 'Открыть концептуализацию' }).click();
+    // Заметку можно оставить до первой концептуализации; подпись «О клиенте» над строкой — дубль, её нет.
+    expect(within(col).queryAllByRole('heading')).toEqual([]);
+    expect(col.querySelector('svg')).toBeNull();
+    expect(within(col).getAllByRole('button').map(b => b.textContent)).toEqual(['+ Добавить о клиенте', '+ Заполнить концептуализацию']);
+    within(col).getByRole('button', { name: '+ Заполнить концептуализацию' }).click();
     expect(setClientTab).toHaveBeenCalledWith('concept');
   });
 

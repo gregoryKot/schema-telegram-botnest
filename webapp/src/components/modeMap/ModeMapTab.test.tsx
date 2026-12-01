@@ -22,7 +22,7 @@ describe('ModeMapTab', () => {
     const { container } = renderAt(390);
     expect(screen.getByText(MODE_MAP_DESKTOP_ONLY)).toBeTruthy();
     expect(paperSignName(container.querySelector('.pp-empty svg'))).toBe('Cluster');
-    expect(MODE_MAP_DESKTOP_ONLY).toMatch(/^Графические карты открываются на компьютере или планшете/);
+    expect(MODE_MAP_DESKTOP_ONLY).toMatch(/^Карты открываются на компьютере или планшете/);
     expect(screen.queryByTestId('selector')).toBeNull();
   });
 

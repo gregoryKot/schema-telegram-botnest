@@ -274,12 +274,14 @@
     </script>
 
     <!-- ── Fonts (self-hosted – no Google dependency) ─────────────────────────
-         Manrope/Spectral — единая пара продукта (shared/src/theme/tokens.css),
-         нужна каждому визитору, поэтому в preload вместо Instrument Serif
-         (теперь используется только изолированной страницей
-         практики, .landing-personal-brand — не стоит преференса всем). -->
+         В preload — начертания первого экрана лендинга и кабинета: без него файл
+         запрашивается после отрисовки, и текст на глазах меняет шрифт и ширину.
+         Набор сверяет src/fontPreload.test.ts; Spectral — запасной, сюда не идёт. -->
     <link rel="preload" href="/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/spectral-500-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/literata-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/literata-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/literata-400-italic.woff2" as="font" type="font/woff2" crossorigin />
     <script src="/telegram-web-app.js" async></script>
     <!-- Мост MAX: подключается только внутри MAX, решает это сам загрузчик
          (public/max-bridge.js). Внешним файлом, не инлайном: script-src 'self'

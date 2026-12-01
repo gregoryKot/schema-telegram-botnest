@@ -46,10 +46,11 @@ describe('ClientTasksTab', () => {
     expect(screen.queryByText('Imagery rescripting')).toBeNull();
   });
 
-  it('офлайн-клиенту — без шаблонов упражнений, с объяснением', () => {
+  it('офлайн-клиенту — без шаблонов упражнений и без заметки, ссылающейся на эту же вкладку', () => {
     render(<ClientTasksTab detail={detailOf({ clientTasks: [], selectedClient: client(-3) })} onAssign={vi.fn()} />);
     expect(screen.queryByText('Назначить из шаблона')).toBeNull();
-    expect(screen.getByText(/Клиент не пользуется приложением/)).toBeTruthy();
+    expect(screen.queryByText(/Клиент не пользуется приложением/)).toBeNull();
+    expect(screen.getByText('Нет назначенных заданий')).toBeTruthy();
   });
 
   // QA 2026-11: квадрат 22×22 с рамкой акцента слева выглядел чекбоксом, но

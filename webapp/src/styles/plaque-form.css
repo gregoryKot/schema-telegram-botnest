@@ -13,7 +13,7 @@
 }
 .plaque .bk-field .ds-input { height: 44px; }
 .plaque .bk-field .ds-textarea { box-sizing: border-box; min-height: 78px; padding: 9px 0; field-sizing: content; }
-.plaque .bk-field .ds-input:focus-visible, .plaque .bk-field .ds-textarea:focus-visible { box-shadow: none; outline-offset: -2px; } /* одинарное кольцо, без второй обводки */
+.plaque .bk-field .ds-input:focus-visible, .plaque .bk-field .ds-textarea:focus-visible { outline: none; box-shadow: inset 0 -2px 0 var(--pq-ink); } /* фокус — линия под полем: рамка вплотную к тексту выглядела поломкой */
 .plaque .bk-field ::placeholder { color: var(--pq-grey); font-weight: 400; }
 .plaque .bk-channels { gap: 0 20px; margin-bottom: 0; border-bottom: 0; }
 .plaque .pa-chips-line:not(.bk-channels) { gap: 8px; border-bottom: 0; }
