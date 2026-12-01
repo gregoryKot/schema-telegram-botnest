@@ -1,6 +1,6 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { problemSolving } from './problemSolving';
-import { socraticBpd, socraticVoice } from './socraticBpd';
+import { socraticAll, socraticVoice } from './socraticAll';
 import { exposureChildModeStevens, exposureVoice } from './composeStevens';
 
 /** Из КПТ и поведенческой терапии: behavioral_activation, socratic_dialogue, exposure, problem_solving. */
@@ -52,11 +52,11 @@ export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
       'Синтезирующий вопрос: как это сходится с мыслью, с которой начали? Вывод клиент делает сам.',
     ],
     voice: socraticVoice(tr),
-    more: socraticBpd,
+    more: socraticAll,
     cautions:
       'Вопросы, ведущие к заранее готовому ответу, клиент слышит как экзамен — Падески называет это «менять мнение» вместо «вести к открытию». В разгар детского режима вопросы не работают: сначала забота, потом разбор. Чтобы придумывать другие толкования, нужен достаточно сильный Здоровый Взрослый, поэтому при ПРЛ на первой фазе терапии сократический диалог не получается; дома искать альтернативы клиент начинает, когда Здоровый Взрослый окреп [Арнтц ПРЛ, гл. 6].',
     sources:
-      'Padesky C. A. Socratic questioning: Changing minds or guiding discovery? Доклад на European Congress of Behavioural and Cognitive Therapies, Лондон, 1993, [Арнтц ПРЛ, гл. 6], [Кембридж, гл. 7, бокс 7.1]',
+      'Padesky C. A. Socratic questioning: Changing minds or guiding discovery? Доклад на European Congress of Behavioural and Cognitive Therapies, Лондон, 1993, [Арнтц ПРЛ, гл. 6], [Кембридж, гл. 7, бокс 7.1], [Хендбук, гл. III.3]',
   },
   {
     id: 'exposure',
