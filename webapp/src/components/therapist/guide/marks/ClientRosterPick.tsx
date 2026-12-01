@@ -3,6 +3,7 @@ import type { TherapyClientSummary } from '../../../../api';
 import { clientDisplayName } from '../../../../../../shared/src/therapy/clientInitials';
 import { todayStr } from '../../../../utils/format';
 import { SkeletonList } from '../../../Skeleton';
+import { ScreenShareHidden } from '../../../appShell/ScreenShareHidden';
 import { matchesRosterSearch, sortRoster } from '../../rosterOrder';
 
 /**
@@ -15,6 +16,7 @@ export function ClientRosterPick({ clients, onPick, sub }: {
   const [query, setQuery] = useState('');
   const shown = clients ? sortRoster(clients.filter((c) => matchesRosterSearch(c, query)), todayStr()) : [];
   return (
+    <ScreenShareHidden stub>
     <div className="pa-block">
       <input
         className="ds-input ds-input--search" value={query} placeholder="Найти клиента" aria-label="Найти клиента"
@@ -33,5 +35,6 @@ export function ClientRosterPick({ clients, onPick, sub }: {
         </button>
       ))}
     </div>
+    </ScreenShareHidden>
   );
 }

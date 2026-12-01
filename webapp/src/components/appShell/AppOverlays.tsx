@@ -11,6 +11,7 @@ import { api } from '../../api';
 import { cacheTherapistMode } from './therapistModeCache';
 import { markTherapistDisclaimerSeen } from '../therapistDisclaimerSeen';
 import type { useOverlays } from './useOverlays';
+import { useScreenShare } from './screenShareMode';
 import { NoteSheet } from '../NoteSheet';
 
 const SettingsSheet   = lazy(() => import('../SettingsSheet').then(m => ({ default: m.SettingsSheet })));
@@ -37,8 +38,9 @@ export function AppOverlays({
   setChildhoodRatings: (r: Record<string, number>) => void;
   todayDate: string;
 }) {
+  const screenShare = useScreenShare();
   return (<>
-    {ov.showSettings && (
+    {ov.showSettings && !screenShare && ( // настройки — личные данные терапевта
       <Suspense fallback={null}>
         <SettingsSheet
           onClose={() => ov.setShowSettings(false)}

@@ -21,7 +21,7 @@ export interface ConceptSaveHost {
  * с первой принятой частью патча и здесь же снимается — снимок «до» на сервере нужен один; остался
  * true после отказа — откат не дошёл.
  */
-interface ConceptSendHow { leaving: boolean; restore?: boolean }
+interface ConceptSendHow { leaving: boolean; restore?: boolean; restoreSavedAt?: string }
 
 const REBASE_TRIES = 2;
 
@@ -30,7 +30,7 @@ const REBASE_TRIES = 2;
 async function post(host: ConceptSaveHost, clientId: UserId, base: Concept | null, local: Local, how: ConceptSendHow) {
   let saved = base;
   for (const part of chunkConceptPatch(conceptPatch(base, local))) {
-    const body = { ...part, baseVersion: saved?.updatedAt ?? null, ...(how.restore ? { restore: true as const } : {}) };
+    const body = { ...part, baseVersion: saved?.updatedAt ?? null, ...(how.restore ? { restore: true as const, ...(how.restoreSavedAt ? { restoreSavedAt: how.restoreSavedAt } : {}) } : {}) };
     saved = await (how.leaving ? api.saveConceptualization(clientId, body, { keepalive: true }) : api.saveConceptualization(clientId, body));
     how.restore = false;
     if (host.isOpen(clientId)) host.acked(saved);

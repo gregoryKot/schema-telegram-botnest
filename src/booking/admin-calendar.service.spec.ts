@@ -7,6 +7,7 @@ import { encryptRecord } from '../utils/crypto';
 import { BOOKING_SCHEMA } from './booking.schema';
 import { AdminCalendarService } from './admin-calendar.service';
 import { calDavHealth } from './caldav-health';
+import { calendarOver } from '../test-support/calendar-busy-fakes';
 
 const FROM = '2026-07-13';
 const TO = '2026-07-13';
@@ -36,7 +37,7 @@ function makeService(opts: {
   const service = new AdminCalendarService(
     prisma,
     overrides as any,
-    calDav,
+    calendarOver(calDav),
     config,
   );
   return { service, prisma, overrides, calDav };
@@ -164,7 +165,9 @@ describe('AdminCalendarService.getCalendar — calendarReadError', () => {
     calDavHealth.noteFailure('auth', 'REPORT 403 for https://x/calendars/');
     const { service } = makeService({ calDavEnabled: true });
     const cal = await service.getCalendar(FROM, TO);
-    expect(cal.calendarReadError).toBe('REPORT 403 for https://x/calendars/');
+    expect(cal.calendarReadError).toBe(
+      'iCloud: REPORT 403 for https://x/calendars/',
+    );
   });
 
   it('без открытой аварии — null', async () => {

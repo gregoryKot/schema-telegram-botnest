@@ -18,7 +18,7 @@ export function SelfMapOrigins({ view, onPickSchema, onStartTest, onOpenPatterns
 }) {
   const tr = useTr();
   const emptyRow = view.empty === 'test'
-    ? { title: 'Пройти тест на схемы', sub: tr('116 вопросов, около 10 минут. Покажет, какие схемы стоят за этими частями.', '116 вопросов, около 10 минут. Покажет, какие схемы стоят за этими частями.'), onTap: onStartTest, art: <SignArt sign={ENTITY_LOOK.ysq.sign} size="row" /> }
+    ? { title: 'Пройти тест на схемы', sub: tr('116 вопросов, 15–20 минут. Покажет, какие схемы стоят за этими частями.', '116 вопросов, 15–20 минут. Покажет, какие схемы стоят за этими частями.'), onTap: onStartTest, art: <SignArt sign={ENTITY_LOOK.ysq.sign} size="row" /> }
     : view.empty === 'pick'
       ? { title: 'Отметить свои схемы', sub: tr('Тест не выделил ярких схем. Узнаёшь себя в какой-то — отметь в «Моих паттернах».', 'Тест не выделил ярких схем. Узнаёте себя в какой-то — отметьте в «Моих паттернах».'), onTap: onOpenPatterns, art: <SignArt sign={ENTITY_LOOK.schemas.sign} size="row" /> }
       : null;

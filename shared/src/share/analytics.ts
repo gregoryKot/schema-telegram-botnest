@@ -171,6 +171,8 @@ export const CLIENT_CONCEPT_OPENED_EVENT = 'client_concept_opened';
 // «Показ экрана» в кабинете терапевта: сайдбар прячет список клиентов на время демонстрации экрана. Только сайт, без меты
 // (правило №7); шлётся при ВКЛЮЧЕНИИ, выключение не шлётся. Allow-list — src/analytics/cabinet-events.constants.ts.
 export const CABINET_SCREEN_SHARE_ON_EVENT = 'cabinet_screen_share_on';
+// Вид «Бывшие клиенты» в кабинете терапевта (записи об ушедших клиентах, только чтение): открыл список. Без меты (правило №7).
+export const CABINET_FORMER_CLIENTS_OPEN_EVENT = 'cabinet_former_clients_open';
 export * from './analyticsCabinetGuide'; // «Справочник» терапевта: cabinet_guide_*
 
 // Запись клиента из приложения (#546): открыл лист «Записаться на сессию» из «Мой терапевт», без меты; шлётся

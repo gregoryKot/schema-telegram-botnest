@@ -9,10 +9,4 @@ export const CONCERNS_NEED_SOURCE: readonly CatalogTopic[] = [
     status: 'needs_source',
     book: 'руководство по схема-терапии хронической боли и соматоформных расстройств (подобрать); исследования ранних схем при хронической боли — Saariaho и соавт.',
   },
-  {
-    id: 'older_adults',
-    title: 'Пожилые клиенты',
-    status: 'needs_source',
-    book: 'Videler, van Alphen и соавт. — схема-терапия расстройств личности в позднем возрасте (групповая программа, Int Psychogeriatr, 2014); профильное руководство подобрать',
-  },
 ];

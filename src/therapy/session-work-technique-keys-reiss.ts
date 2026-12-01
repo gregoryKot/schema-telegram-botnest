@@ -4,6 +4,7 @@ export const REISS_TECHNIQUE_KEYS: Readonly<Record<string, readonly string[]>> =
   {
     'technique:detached_paper_masks': ['who', 'tried', 'felt', 'next'],
     'technique:boundary_walk_demo': ['line', 'answer', 'why', 'practice'],
+    'technique:double_asking': ['moment', 'second', 'changed', 'need'],
   };
 
 /** Хвост цепочки: Стивенс–Рёдигер и Райс–Фогель. */

@@ -39,6 +39,7 @@ import { ProfilePatternMetricsService } from './profile-pattern-metrics.service'
 import { QuizMetricsService } from './quiz-metrics.service';
 import { ScreenMetricsService } from './screen-metrics.service';
 import { ScreenShareMetricsService } from './screen-share-metrics.service';
+import { FormerClientsMetricsService } from './former-clients-metrics.service';
 import { SessionCurrencyMetricsService } from './session-currency-metrics.service';
 import { SignupSourceMetricsService } from './signup-source-metrics.service';
 import { SiteInstallMetricsService } from './site-install-metrics.service';
@@ -81,6 +82,7 @@ export const INTERNAL_PROVIDERS = [
   QuizMetricsService,
   ScreenMetricsService,
   ScreenShareMetricsService,
+  FormerClientsMetricsService,
   SessionCurrencyMetricsService,
   SignupSourceMetricsService,
   SiteInstallMetricsService,

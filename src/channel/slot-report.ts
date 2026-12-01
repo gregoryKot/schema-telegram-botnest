@@ -7,16 +7,13 @@
  * каждом слоте. Одинаковый DM каждый день перестают читать, а вместе с ним
  * пропускают и настоящий сбой. Молчать о ней совсем тоже нельзя: утро
  * 2026-07-31 выключенная площадка выглядела как «всё хорошо». Поэтому отчёт
- * только о молчащих уходит раз в неделю — в понедельник, в утреннем слоте.
+ * только о молчащих уходит раз в неделю — в понедельник, в первом слоте дня.
  */
-import type { HealthyAdultSlot } from '../bot/healthy-adult.schedule';
 import type { DeliveryFailure, SilentTarget } from './channel-target';
 import { failedSummary, silentSummary } from './publish-report';
 
 /** День напоминания о молчащих: 1 — понедельник, как у `Date.getUTCDay()`. */
 const REMINDER_WEEKDAY = 1;
-/** Утренний слот: одного напоминания в понедельник достаточно. */
-const REMINDER_SLOT: HealthyAdultSlot = 'morning';
 const WEEKLY_NOTE =
   'О молчащих площадках напоминаю раз в неделю, по понедельникам.';
 
@@ -36,17 +33,17 @@ function weekdayOf(dateKey: string): number {
 }
 
 /**
- * Слать ли отчёт о слоте `slot` дня `dateKey` (МСК, из `mskParts`): упавшие —
- * всегда, только молчащие — в понедельник утром, всё дошло — нет.
+ * Слать ли отчёт о слоте дня `dateKey` (МСК, из `mskParts`): упавшие —
+ * всегда, только молчащие — в понедельник в первом слоте дня, всё дошло — нет.
  */
 export function shouldReportSlot(
   res: SlotDelivery,
   dateKey: string,
-  slot: HealthyAdultSlot,
+  firstOfDay: boolean,
 ): boolean {
   if (res.failed.length > 0) return true;
   if (res.silent.length === 0) return false;
-  return slot === REMINDER_SLOT && weekdayOf(dateKey) === REMINDER_WEEKDAY;
+  return firstOfDay && weekdayOf(dateKey) === REMINDER_WEEKDAY;
 }
 
 /** Текст отчёта: кто не принял пост, кто молчал и что будет дальше. */
