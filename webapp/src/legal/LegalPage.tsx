@@ -11,11 +11,11 @@ export function LegalPage({ date, title, lead, children }: { date: string; title
   return (
     <div className="lg-root">
       <div className="lg-col" style={column}>
-        <a href="/" style={backLink}><BackLabel>На главную</BackLabel></a>
+        <a href="/" className="lg-back" style={backLink}><BackLabel>На главную</BackLabel></a>
 
-        <p style={eyebrow}>Редакция от {date}</p>
-        <h1 style={h1}>{title}</h1>
-        <p style={leadSt}>{lead}</p>
+        <p className="lg-date" style={eyebrow}>Редакция от {date}</p>
+        <h1 className="lg-h1" style={h1}>{title}</h1>
+        <p className="lg-lead" style={leadSt}>{lead}</p>
         {children}
       </div>
     </div>

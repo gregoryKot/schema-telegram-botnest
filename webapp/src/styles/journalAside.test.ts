@@ -23,7 +23,9 @@ describe('врезка .ds-aside', () => {
     expect(decls('therapy-caution.css', '.ds-aside.th-caution--compact')).not.toMatch(FILL);
     expect(read('../components/therapy/TherapyCaution.tsx')).toMatch(/ds-aside th-caution/);
     expect(read('../pages/OfferPage.tsx')).toContain('ds-aside');
-    expect(read('../pages/ReviewsPage.tsx')).toContain('ds-aside');
+    // Отзывы визитки — в виде «Табличка»: врезка — блок на линии .pq-outro, тоже без заливки.
+    expect(read('../pages/ReviewsPage.tsx')).toContain('pq-outro');
+    expect(decls('plaque-pages.css', '.pq-outro')).not.toMatch(FILL);
     expect(read('../pages/admin/shared.ts')).not.toContain('rgba(var(--fg-rgb)');
   });
 });

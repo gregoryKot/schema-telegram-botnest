@@ -1,5 +1,5 @@
 import type { PracticeNotesBuilder } from './types';
-import { buildPracticeAssessment } from './practiceAssessment';
+import { buildPracticeAssessmentHandbook as buildPracticeAssessment } from './practiceHandbookWrap';
 import { buildPracticeConceptualization } from './practiceConceptualization';
 import { buildPracticeCourse } from './practiceCourse';
 import { buildPracticeChangeWithLuz as buildPracticeChange } from './practiceLuzHomework';

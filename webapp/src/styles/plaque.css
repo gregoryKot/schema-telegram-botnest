@@ -1,6 +1,6 @@
-/* Главная визитки, вид «Табличка на двери» (вариант А). Токены бренда — только в области .plaque:
-   статьи, отзывы, запись и юридические страницы остаются под .landing-personal-brand (index.css). */
-/* Баннер куки живёт вне .plaque (App.tsx): на главной визитки он берёт те же токены. */
+/* Визитка, вид «Табличка на двери» (вариант А). Токены бренда — только в области .plaque (оболочка PlaqueFrame):
+   главная, отзывы, запись, юридические; статьи остаются под .landing-personal-brand (index.css). */
+/* Баннер куки живёт вне .plaque (App.tsx): на страницах в оболочке он берёт те же токены. */
 .plaque, body:has(.plaque) .cookie-banner-wrap {
   --pq-paper: #ffffff;
   --pq-ink: #111111;
@@ -98,7 +98,8 @@ html[data-theme="dark"] .plaque, html[data-theme="dark"] body:has(.plaque) .cook
 .pq-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 18%; filter: grayscale(1) contrast(1.08); }
 .pq-photo figcaption { background: var(--pq-red); color: var(--pq-on-red); padding: 16px 20px; font-size: 16px; line-height: 1.4; font-weight: 500; }
 
-.pq-book { border-top: 3px solid var(--pq-ink); padding-top: 28px; scroll-margin-top: 12px; }
+/* Высота — чтобы «Запись» доезжала до верха окна, а футер ложился на его низ: ссылка #booking открывает экран записи, а не середину таблицы. */
+.pq-book { border-top: 3px solid var(--pq-ink); padding-top: 28px; scroll-margin-top: 12px; min-height: calc(100dvh - 164px); box-sizing: border-box; }
 .pq-book[hidden] { display: none; }
 .pq-book h2 { margin: 0 0 14px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
 .pq-book-lead { margin: 0 0 20px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }
@@ -114,7 +115,7 @@ html[data-theme="dark"] .plaque, html[data-theme="dark"] body:has(.plaque) .cook
   .pq-foot nav { column-gap: 20px; }
 }
 
-/* Баннер куки на главной визитки: чёрная полоса (в тёмной теме белая), без бумаги старого бренда. */
+/* Баннер куки на страницах визитки в оболочке: чёрная полоса (в тёмной теме белая), без бумаги старого бренда. */
 body:has(.plaque) .cookie-banner.cookie-banner { background: var(--pq-ink); background-image: none; color: var(--pq-paper); border: 0; box-shadow: none; font-family: 'Golos Text', system-ui, sans-serif; }
 body:has(.plaque) .cookie-banner .cookie-title { font-family: 'Unbounded', system-ui, sans-serif; font-weight: 500; font-size: 15px; color: var(--pq-paper); }
 body:has(.plaque) .cookie-banner .cookie-text { font-size: 14px; color: var(--pq-paper); }
