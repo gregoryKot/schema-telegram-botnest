@@ -60,7 +60,6 @@ export const PUBLIC_FIXTURES: Record<string, unknown> = {
     ]),
   },
   // subscription.controller.ts: автосписание выключено (SUBSCRIPTION_ENABLED), цены по умолчанию (booking.config.ts).
-  'GET /api/subscription/mine': { subscription: null }, // subscription-mine.controller.ts
   'GET /api/subscription/options': {
     enabled: false,
     options: [
