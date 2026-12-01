@@ -8,7 +8,7 @@ export const PARKED = 'train-wait';
 
 const has = (p, name) => p.labels.some((l) => l.name === name);
 
-/** Кого очередь видит без auto-merge: поезд, его пассажиры и стоянка (в пути её конфликт сводит очередь; без поезда drive вернёт auto-merge до посадки). */
+/** Кого очередь видит без auto-merge и кому закрытые поезда его не возвращают: поезд, пассажиры и стоянка (её auto-merge вернёт unpark). */
 export function keepers(open) {
   const train = open.find(isTrain);
   const parked = open.filter((p) => has(p, PARKED)).map((p) => p.number);
