@@ -68,8 +68,20 @@ describe('DonationController.donate — happy path', () => {
       source: 'app',
       email: 'a@b.co',
       comment: 'спасибо',
+      userId: undefined,
     });
     expect(res).toBe(result);
+  });
+
+  it('вошедший донор: userId из проверенной подписи доходит до сервиса; аноним — без него', async () => {
+    const { controller, donation } = makeController();
+    donation.create.mockResolvedValue({ id: 1, paymentUrl: null });
+
+    await controller.donate(BASE_DTO, { webUser: { userId: 7n } } as never);
+    expect(donation.create.mock.calls[0][0].userId).toBe(7n);
+
+    await controller.donate(BASE_DTO, {} as never);
+    expect(donation.create.mock.calls[1][0].userId).toBeUndefined();
   });
 
   it('минимальное тело (только amount) — source/email/comment уходят в сервис как undefined, не теряются молча в другое значение', async () => {

@@ -90,8 +90,8 @@ Telegram-бот на Telegraf (long polling): онбординг и соглас
 
 ### `src/donation/`
 Разовые донаты через Robokassa (страница `/donate`, источник `app`|`game`).
-- Входы: `src/donation/donation.service.ts` — `create` (pending + ссылка), `markPaidByInvId`; `src/donation/donation.controller.ts` — `POST /api/donation`, honeypot `website`, throttle; `src/donation/donation.dto.ts` — `DonateDto`.
-- Связи: своего модуля нет: контроллер и сервис в `BOOKING_CONTROLLERS`/`BOOKING_PROVIDERS` (`src/booking/booking.registry.ts`, `BookingModule`); `RobokassaService`, `BookingNotifyService` из `src/booking`; общий вебхук — `src/booking/payment.controller.ts`; таблица `Donation` (`email`, `comment` шифруются).
+- Входы: `src/donation/donation.service.ts` — `create` (pending + ссылка), `markPaidByInvId`; `src/donation/donation.controller.ts` — `POST /api/donation`, honeypot `website`, throttle; `src/donation/donation.dto.ts` — `DonateDto`; `src/donation/donation-retention.service.ts` — крон `donationPiiRetention` (суточный, `claimRun`): email и комментарий стираются через 30 дней после оплаты.
+- Связи: своего модуля нет: контроллер и сервис в `BOOKING_CONTROLLERS`/`BOOKING_PROVIDERS` (`src/booking/booking.registry.ts`, `BookingModule`); `RobokassaService`, `BookingNotifyService` из `src/booking`; общий вебхук — `src/booking/payment.controller.ts`; `OptionalAuthGuard` кладёт `userId` вошедшего донора; таблица `Donation` (`email`, `comment` шифруются; `userId`, `anonymizedAt`; удаление аккаунта стирает оба поля, `src/bot/account.delete.ts`).
 - Подводные камни: один ResultURL на три потока, разводит диапазон InvId: брони = `booking.id`, донаты [1e9, 2e9) (`DONATION_INVID_BASE`), подписки ≥ 2e9. Сумма 10–100 000 ₽; в проде без Robokassa отказ до INSERT (`assertPaymentAvailable`).
 
 ### `src/subscription/`
