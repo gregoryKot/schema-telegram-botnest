@@ -7,12 +7,14 @@ import { SelectedModes } from './ConceptSelected';
 // «Карта режимов» вида «Поля»: выбранные режимы (весь перечень — по «Изменить»)
 // и схемы за ними из modeLinks (черновик сильнее сервера, #879); связи здесь
 // только читаются, правятся в виде «Схема» (onGoToGraph).
-export function ConceptModeCard({ detail, onGoToGraph }: { detail: ClientDetail; onGoToGraph?: () => void }) {
+export function ConceptModeCard({ detail, request, onGoToGraph }: { detail: ClientDetail; request?: number; onGoToGraph?: () => void }) {
   const { activeModeIds, toggleModeId, localConcept, concept } = detail;
   return (
     <ConceptPickCard
       title="Карта режимов"
       sub={`${activeModeIds.length} в работе`}
+      empty={activeModeIds.length === 0}
+      request={request}
       selected={<SelectedModes ids={activeModeIds} />}
       editor={<ConceptModePicker activeModeIds={activeModeIds} onToggle={toggleModeId} />}
     >

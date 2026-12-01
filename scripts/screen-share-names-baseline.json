@@ -6,7 +6,6 @@
   "webapp/src/components/therapist/ClientCard.tsx": { "kind": "route", "reason": "строка «Все клиенты»: список закрыт гардом маршрута" },
   "webapp/src/components/therapist/ClientConceptGraph.tsx": { "kind": "open-client", "reason": "схема случая открытого клиента" },
   "webapp/src/components/therapist/ClientHeader.tsx": { "kind": "open-client", "reason": "шапка карточки открытого клиента" },
-  "webapp/src/components/therapist/concept/ConceptDigestGuide.tsx": { "kind": "open-client", "reason": "клиент контекста справочника: карточка; выбор на странице справочника скрыт (useReferenceClient)" },
   "webapp/src/components/therapist/guide/GuideClientBadge.tsx": { "kind": "open-client", "reason": "клиент контекста: карточка; выбранный в справочнике пропадает при показе (useReferenceClient)" },
   "webapp/src/components/therapist/guide/SchemaGuideSheet.tsx": { "kind": "open-client", "reason": "«отмечено у» — клиент схемы случая из карточки" },
   "webapp/src/components/therapist/guide/marks/GuideMarkSheet.tsx": { "kind": "open-client", "reason": "клиент карточки или выбранный в ClientRosterPick, который при показе — заглушка" },
