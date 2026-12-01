@@ -52,7 +52,8 @@ export type BorrowedTechniqueId =
   | 'stop_rewind_explore'
   | 'life_line'
   | 'downward_arrow'
-  | 'problem_solving';
+  | 'problem_solving'
+  | 'slow_breathing';
 
 /** Техники схема-терапии из Кембриджского руководства (пачка 7 карты). */
 export type CambridgeTechniqueId =

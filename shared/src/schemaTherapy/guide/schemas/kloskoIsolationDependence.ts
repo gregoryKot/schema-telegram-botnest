@@ -6,6 +6,8 @@ import type {
 import { kloskoSources } from '../kloskoFrameMore';
 import { dependenceKlosko } from './kloskoDependence';
 import { socialIsolationKlosko } from './kloskoSocialIsolation';
+import { vulnerabilityKlosko } from './kloskoVulnerability';
+import { defectivenessKlosko } from './kloskoDefectiveness';
 
 /** Добавка к записи схемы по Янгу и Клоско: тексты дописываются, списки удлиняются, пометка `sources` считается по меткам. */
 export interface KloskoPatch {
@@ -23,6 +25,8 @@ export interface KloskoPatch {
 const PATCHES: Record<string, KloskoPatch> = {
   social_isolation: socialIsolationKlosko,
   dependence: dependenceKlosko,
+  vulnerability: vulnerabilityKlosko,
+  defectiveness: defectivenessKlosko,
 };
 
 const texts = (p: KloskoPatch): string[] => [

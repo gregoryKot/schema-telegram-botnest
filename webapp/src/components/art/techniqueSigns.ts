@@ -77,6 +77,7 @@ const BORROWED_TECHNIQUE_SIGN: Record<BorrowedTechniqueId, GuideSign> = {
   life_line: 'life_line',
   downward_arrow: 'layers',
   problem_solving: 'check',
+  slow_breathing: 'breath',
 };
 
 const CAMBRIDGE_TECHNIQUE_SIGN: Record<CambridgeTechniqueId, GuideSign> = {
@@ -162,7 +163,10 @@ const KAHYA_TECHNIQUE_SIGN: Record<KahyaTechniqueId, GuideSign> = {
 const KELLOGG_CRITIC_TECHNIQUE_SIGN: Record<
   KelloggCriticTechniqueId,
   GuideSign
-> = { affirming_voice: 'need_expression', critic_argument_complexity: 'chatter' };
+> = {
+  affirming_voice: 'need_expression',
+  critic_argument_complexity: 'chatter',
+};
 const KELLOGG_DREAM_TECHNIQUE_SIGN: Record<KelloggDreamTechniqueId, GuideSign> =
   { dream_chairwork: 'balance_axes' };
 
