@@ -16,9 +16,7 @@
   .cpf-head { gap: 12px 14px; }
   .cpf-head .pp-art--hero { width: 72px; height: 60px; }
 
-  /* Пустой профиль: сцена над текстом, кнопка во всю ширину. */
-  .cpf-start { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
-  .cpf-start-art { order: -1; width: min(260px, 80%); justify-self: center; }
+  /* Пустой профиль: кнопка во всю ширину. */
   .cpf-start-cta { align-self: stretch; }
 
   /* Счётчики дублируют серию; без серии и теплокарты блок «ритма» не нужен. */
@@ -85,7 +83,6 @@
   .cpf-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
   .cpf-head-text { display: contents; }
   .cpf-avatar { grid-column: 1; grid-row: 1 / span 3; align-self: start; }
-  .cpf-head .ds-eyebrow { grid-column: 2; grid-row: 1; }
   .cpf-head .ds-h1 { grid-column: 2; grid-row: 2; }
   .cpf-head .cpf-head-sub { grid-column: 2; grid-row: 3; }
   .cpf-head .pp-art--hero { grid-column: 3; grid-row: 2 / span 2; margin-left: 0; }

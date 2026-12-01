@@ -98,7 +98,7 @@ export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey, disp
 
   return (
     <div className="ds-page cpf-page animate-fade">
-      <ProfileHeader displayName={displayName} totalDays={totalDays} onCustomize={blocks.openByGear} onOpenSettings={onOpenSettings} />
+      <ProfileHeader displayName={displayName} totalDays={totalDays} onCustomize={blocks.openByGear} />
 
       {!shown && <ProfileSkeleton />}
 
