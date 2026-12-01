@@ -62,7 +62,10 @@ describe('applyMutationInvalidation', () => {
   it('DELETE /api/note?date= сбрасывает заметку дня и «Мой путь»', async () => {
     const f = await seed(['/api/note?date=2026-08-01', '/api/journey']);
     applyMutationInvalidation('DELETE', '/api/note', undefined);
-    await cachedGet('/api/note?date=2026-08-01', f['/api/note?date=2026-08-01']);
+    await cachedGet(
+      '/api/note?date=2026-08-01',
+      f['/api/note?date=2026-08-01'],
+    );
     await cachedGet('/api/journey', f['/api/journey']);
     expect(f['/api/note?date=2026-08-01']).toHaveBeenCalledTimes(2);
     expect(f['/api/journey']).toHaveBeenCalledTimes(2);

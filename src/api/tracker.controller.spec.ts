@@ -445,7 +445,9 @@ describe('TrackerController.deleteNote', () => {
 
   it('кривая дата — 400, без обращения к сервису', async () => {
     const { controller, botService } = makeController();
-    await expect(controller.deleteNote(makeReq(), '29.02.2028')).rejects.toThrow();
+    await expect(
+      controller.deleteNote(makeReq(), '29.02.2028'),
+    ).rejects.toThrow();
     expect(botService.deleteNote).not.toHaveBeenCalled();
   });
 });

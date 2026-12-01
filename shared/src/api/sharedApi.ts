@@ -93,7 +93,8 @@ export const buildSharedApi = (t: ApiTransport) => ({
   updateSettings: (body: Partial<UserSettings>) =>
     t.post('/api/settings', body),
   getAchievements: () => t.get<Achievement[]>('/api/achievements'),
-  getNote: (date: string) => t.get<{ text: string | null; tags: string[] }>(`/api/note?date=${date}`),
+  getNote: (date: string) =>
+    t.get<{ text: string | null; tags: string[] }>(`/api/note?date=${date}`),
   saveNote: (date: string, text: string, tags?: string[]) =>
     t.post('/api/note', { date, text, tags }),
   deleteNote: (date: string) => t.del(`/api/note?date=${date}`),

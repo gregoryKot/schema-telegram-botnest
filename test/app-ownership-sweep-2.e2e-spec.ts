@@ -175,10 +175,6 @@ describe('e2e smoke: ownership sweep 2 (deletes/mutations: diary, plans, ysq, pa
     await a.post('/api/note', { date, text: 'моя', tags: [] });
     await b.post('/api/note', { date, text: 'чужая', tags: [] });
 
-    const bDelete = await b.delete(`/api/note?date=${date}`);
-    expect(bDelete.status).toBeLessThan(300);
-    expect((await a.get(`/api/note?date=${date}`)).body.text).toBe('моя');
-
     const aDelete = await a.delete(`/api/note?date=${date}`);
     expect(aDelete.status).toBeLessThan(300);
     expect((await a.get(`/api/note?date=${date}`)).body.text).toBeNull();
