@@ -45,12 +45,16 @@ export const RULES: Rule[] = [
   simple('DELETE', /^\/api\/ysq-progress$/, '/api/ysq-progress'),
   simple('POST', /^\/api\/settings$/, '/api/settings', '/api/profile'), // mySchemaIds/myModeIds отдаёт и профиль
   simple('POST', /^\/api\/push\/(subscription|unsubscribe)$/, '/api/settings'), // notifyChannel: push ↔ telegram
+  // Заметки дня читает и «Мой путь» (journey.service.ts: лента и счётчик).
   {
     method: 'POST',
     pattern: /^\/api\/note$/,
-    targets: (_m, body) =>
-      str(body?.date) ? [`/api/note?date=${str(body?.date)}`] : [],
+    targets: (_m, body) => [
+      '/api/journey',
+      ...(str(body?.date) ? [`/api/note?date=${str(body?.date)}`] : []),
+    ],
   },
+  simple('DELETE', /^\/api\/note$/, { prefix: '/api/note' }, '/api/journey'),
   // saveRating (tracker.controller.ts): апдейтит ratings дня, при закрытии
   // всех потребностей триггерит стрик/задачи-по-стрику; history/insights
   // читают эти же ratings посуточно — их query-параметры (?days=N) заранее
@@ -93,6 +97,7 @@ export const RULES: Rule[] = [
   simple('POST', /^\/api\/pair\/join$/, '/api/pair'),
   simple('DELETE', /^\/api\/pair$/, '/api/pair'),
   simple('POST', /^\/api\/childhood-ratings$/, '/api/childhood-ratings'),
+  simple('DELETE', /^\/api\/childhood-ratings$/, '/api/childhood-ratings'),
   // saveYsqResult пишет ysqResult и ysqResultHistory: их читают история,
   // «Мой путь» (journey.service.ts) и профиль (profile.service.ts, ysq.*) —
   // по профилю «Мои паттерны» рисуют выраженные схемы (QA 2026-11, B-З5).
