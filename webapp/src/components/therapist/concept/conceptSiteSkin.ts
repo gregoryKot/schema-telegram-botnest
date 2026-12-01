@@ -5,5 +5,5 @@ export const CONCEPT_SITE_SKIN: ConceptSkin = {
   label: 'ds-label',
   link: 'ds-link',
   card: 'pp-paper tcp-digest',
-  digest: { title: 'tcp-dg-title', list: 'tcp-dg-list', row: 'tcp-dg-row', term: 'tcp-dg-term', value: 'tcp-dg-value' },
+  digest: { head: 'tcp-dg-head', title: 'tcp-dg-title', list: 'tcp-dg-list', row: 'tcp-dg-row', term: 'tcp-dg-term', value: 'tcp-dg-value' },
 };

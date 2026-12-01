@@ -33,6 +33,7 @@ export const buildVulnerableChildGuides: ModeGuideBuilder = (tr) => [
       'transitional_objects',
       'good_parent_script',
       'play_and_joy',
+      'play_shared_haven',
       'creative_mode_work',
       'child_mode_play',
       'safe_place_imagery',

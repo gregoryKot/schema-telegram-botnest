@@ -36,7 +36,7 @@ html[data-theme="dark"] .plaque, html[data-theme="dark"] body:has(.plaque) .cook
   --accent-red: #ff7a66;
 }
 .plaque a { color: inherit; }
-.plaque :focus-visible { outline: 2px solid var(--pq-ink); outline-offset: 2px; }
+.plaque :focus-visible { outline: 2px solid var(--pq-ink); outline-offset: 4px; }
 .plaque .form-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 
 .pq-top {
@@ -100,7 +100,7 @@ html[data-theme="dark"] .plaque, html[data-theme="dark"] body:has(.plaque) .cook
 .pq-book[hidden] { display: none; }
 .pq-book h2 { margin: 0 0 14px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
 .pq-book-lead { margin: 0 0 20px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }
-.pq-foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.pq-foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
 .pq-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px; border-top: 3px solid var(--pq-ink); padding: 8px 0 32px; font-size: 15px; color: var(--pq-grey); }
 
 /* Телефон: условие — PHONE_MEDIA (utils/phoneLayout.ts), буквально; строки плотнее, кнопки на всю ширину. */

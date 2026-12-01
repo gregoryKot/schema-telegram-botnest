@@ -7,7 +7,7 @@ export interface ConceptSkin {
   link: string;
   card: string;
   /** Раскладка сводки «Коротко» (ConceptDigest): заголовок и метка идут вместе с label. */
-  digest: Record<'title' | 'list' | 'row' | 'term' | 'value', string>;
+  digest: Record<'head' | 'title' | 'list' | 'row' | 'term' | 'value', string>;
 }
 
 export const ConceptSkinContext = createContext<ConceptSkin | null>(null);

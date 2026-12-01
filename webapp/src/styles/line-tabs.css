@@ -2,16 +2,17 @@
    а линия стоит на всю ширину колонки; черта выбранной вкладки ложится поверх линии. Без фона и рамок. */
 .lt { display: flex; align-items: stretch; gap: 16px; min-width: 0; box-shadow: inset 0 -1px 0 var(--line); }
 .lt-strip { display: flex; flex: 1 1 auto; min-width: 0; }
-.lt-strip--scroll { gap: 22px; overflow-x: auto; scrollbar-width: none; }
+/* Поля с обратным отступом — место кольцу фокуса крайней вкладки (index.css): лента режет всё за своим краем. */
+.lt-strip--scroll { gap: 22px; overflow-x: auto; scrollbar-width: none; padding-inline: 6px; margin-inline: -6px; }
 .lt-strip--scroll::-webkit-scrollbar { display: none; }
 /* Затухание края, за которым есть пункты (атрибут data-fade-* ставит LineTabs через useStripEdges); запас прокрутки
    выводит выбранный пункт из зоны затухания. */
-.lt-strip--scroll { scroll-padding-inline: 36px; }
-.lt-strip--scroll[data-fade-end] { -webkit-mask-image: linear-gradient(to right, var(--text) calc(100% - 32px), transparent); mask-image: linear-gradient(to right, var(--text) calc(100% - 32px), transparent); }
-.lt-strip--scroll[data-fade-start] { -webkit-mask-image: linear-gradient(to right, transparent, var(--text) 32px); mask-image: linear-gradient(to right, transparent, var(--text) 32px); }
+.lt-strip--scroll { --lt-fade: 32px; scroll-padding-inline: calc(var(--lt-fade) + 4px); }
+.lt-strip--scroll[data-fade-end] { -webkit-mask-image: linear-gradient(to right, var(--text) calc(100% - var(--lt-fade)), transparent); mask-image: linear-gradient(to right, var(--text) calc(100% - var(--lt-fade)), transparent); }
+.lt-strip--scroll[data-fade-start] { -webkit-mask-image: linear-gradient(to right, transparent, var(--text) var(--lt-fade)); mask-image: linear-gradient(to right, transparent, var(--text) var(--lt-fade)); }
 .lt-strip--scroll[data-fade-start][data-fade-end] {
-  -webkit-mask-image: linear-gradient(to right, transparent, var(--text) 32px, var(--text) calc(100% - 32px), transparent);
-  mask-image: linear-gradient(to right, transparent, var(--text) 32px, var(--text) calc(100% - 32px), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--text) var(--lt-fade), var(--text) calc(100% - var(--lt-fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, var(--text) var(--lt-fade), var(--text) calc(100% - var(--lt-fade)), transparent);
 }
 .lt-tab {
   display: inline-flex; align-items: center; flex: 0 0 auto; min-height: 44px; padding: 0 2px; cursor: pointer;
@@ -23,8 +24,6 @@
 .lt-tab:hover { color: var(--text); }
 /* Число раздела — тихое, без плашки общего .ds-count. */
 .ds-count.lt-count { margin-left: 5px; padding: 0; background: none; font-size: 12px; font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-/* Кольцо фокуса — внутрь: лента прокручивается и режет всё за своим краем. */
-.lt-tab:focus-visible, .lt-q:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 6px; }
 /* Число у вкладки — тихо, без плашки (вкладки карточки клиента, «Справочника»). */
 .ds-count.lt-count { margin-left: 5px; padding: 0; background: none; font-size: 12px; font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .lt-aside { flex: none; display: flex; align-items: center; }
@@ -47,4 +46,6 @@
   .lt:has(> .lt-aside) { flex-wrap: wrap; gap: 0; box-shadow: none; }
   .lt:has(> .lt-aside) > .lt-strip { flex: 1 1 100%; box-shadow: inset 0 -1px 0 var(--line); }
   .lt:has(> .lt-aside) > .lt-aside { margin-left: auto; }
+  /* Край шире: затухание ложится на подпись соседа, а не на зазор между вкладками. */
+  .lt-strip--scroll { --lt-fade: 64px; }
 }

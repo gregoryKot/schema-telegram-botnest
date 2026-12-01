@@ -1,7 +1,5 @@
 // Части «Обзора» карточки клиента (b30), вынесенные из ClientOverviewTab: «Последние записи» и пустой «Обзор».
-import { useTr } from '../../utils/addressForm';
 import { fmtDate } from '../../utils/format';
-import { SceneConceptStart } from '../art/AppScenesMore';
 import { SignArt } from '../art/SignArt';
 import { noteLook } from './noteLook';
 import type { DiaryPreviewRow } from './clientOverviewModel';
@@ -33,19 +31,12 @@ export function OverviewEntries({ entries, onAll }: { entries: DiaryPreviewRow[]
   );
 }
 
-/** Пустой «Обзор» нового клиента — одно состояние: сцена «пустая схема случая», текст и одна кнопка
- *  (вместо карточки-крошки с маленьким знаком и пустой страницы). */
+/** Пустой «Обзор» нового клиента — строка-ссылка на вкладку концептуализации (#2047): сцена и крупная кнопка
+ *  дублировали вкладку «Концептуализация» рядом. */
 export function OverviewEmpty({ onOpen }: { onOpen: () => void }) {
-  const tr = useTr();
   return (
-    <section className="tk-empty-box">
-      <div className="tk-empty">
-        <div className="tk-empty-scene" aria-hidden="true"><SceneConceptStart /></div>
-        <div className="tk-empty-body">
-          <p className="tk-empty-text">{tr('Заполни концептуализацию, чтобы увидеть схемы и режимы клиента', 'Заполните концептуализацию, чтобы увидеть схемы и режимы клиента')}</p>
-          <button className="ds-btn" onClick={onOpen}>Открыть концептуализацию</button>
-        </div>
-      </div>
+    <section className="pp-block tk-leaf">
+      <button type="button" className="ds-link tk-add-row" onClick={onOpen}>+ Заполнить концептуализацию</button>
     </section>
   );
 }

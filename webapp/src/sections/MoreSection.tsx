@@ -7,7 +7,6 @@ import { SiteAccessCard } from '../components/SiteAccessCard';
 import { TherapyNudgeCard } from '../components/therapy/TherapyNudgeCard';
 import { trackHomeTile } from './today/trackHomeTile';
 import { useTodayDiaries } from './today/useTodayDiaries';
-import { HomeTherapyLine } from './more/HomeTherapyLine';
 import { useMoreRows } from './more/useMoreRows';
 import { MoreRows } from './more/MoreRows';
 import { MoreServiceLine } from './more/MoreServiceLine';
@@ -34,6 +33,7 @@ interface Props {
 
 // «Ещё»: всё, что не входит в три действия главной (docs/design/CLIENT_SIMPLE_2026-10.md); на 390×844 — один экран:
 // три группы, кризисный вход, служебное строкой; предложения (терапия, вход для сайта, значок) — ниже.
+// Призыв к терапии — строка «Поговорить с кем-то» и карточка; третьей строки внизу нет (#2047).
 // Кризисный вход — сразу лист с телефонами доверия (правило №7: не глубже одного нажатия).
 export function MoreSection(p: Props) {
   const [why, setWhy] = useState(false);
@@ -71,7 +71,6 @@ export function MoreSection(p: Props) {
       {bridge && !connected && <TherapyNudgeCard refreshKey={p.refreshKey} modeEntries={modeEntries} />}
       <SiteAccessCard />
       <HomeScreenOfferCard />
-      {bridge && <HomeTherapyLine />}
       </div>
 
       {why && <WhySheet onClose={() => setWhy(false)} />}

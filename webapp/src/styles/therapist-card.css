@@ -126,30 +126,19 @@
 .tk-entry-type { flex: none; font-weight: 600; }
 .tk-entry-excerpt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tk-entry-date { white-space: nowrap; align-self: start; padding-top: 2px; }
-/* Пустой «Обзор» — сцена SceneConceptStart и текст с одной кнопкой рядом; колонка уже 560 (телефон, планшет
-   с меню) — текст под сценой: рядом кнопка «Открыть концептуализацию» не помещалась и уходила за край (768). */
-.tk-empty-box { container: tk-empty / inline-size; min-width: 0; }
-.tk-empty { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 28px; align-items: center; }
-.tk-empty-scene > svg { display: block; width: 100%; height: auto; }
-.tk-empty-body { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
-.tk-empty-text { margin: 0; font: 400 20px/1.4 var(--serif); color: var(--text); text-wrap: pretty; }
-@container tk-empty (max-width: 560px) {
-  .tk-empty { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .tk-empty-scene { width: min(100%, 200px); }
-}
-
 /* ── Сайдбар Обзора ──────────────────────────────────────────────────────── */
 .tk-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-/* «Встречи» — строки ключ-значение: подпись, значение, тихая ссылка; под каждой тонкая линия. */
+/* «Встречи» — заголовок и три строки «ключ · значение · тихая ссылка» в одну линию (#2047); под каждой тонкая линия. */
 .pp-block.tk-meet { gap: 0; padding: 0; border: 0; }
 /* Подписи — --text-sub (L6): --text-faint .ds-label на цветной бумаге «Трекера» 4.29:1. */
 .tk-meet .ds-label, .tk-goal .ds-label, .tk-track .ds-label { color: var(--text-sub); }
-.tk-meet-row { padding: 12px 0; border-bottom: 1px solid var(--paper-sunk); }
-.tk-meet-row:first-child { padding-top: 0; }
-.tk-meet-row > .ds-label { margin: 0; }
-.tk-next { margin-top: 8px; font: 400 22px/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
+.tk-meet > .ds-label { margin: 0 0 4px; }
+.tk-meet-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--paper-sunk); }
+.tk-meet-key { flex: 0 0 9.5em; font-size: 13px; color: var(--text-sub); }
+.tk-meet-row > .tk-start { flex: 1 1 10em; margin-top: 0; }
+.tk-meet-row > .tk-edit-form { flex-basis: 100%; }
+.tk-next { font: 400 17px/1.3 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .tk-meet-none { font-size: 15px; color: var(--text-sub); }
-.tk-meet-row > .tk-meet-none { margin-top: 8px; }
 .tk-edit-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .tk-edit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .tk-start { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; margin-top: 8px; }
@@ -207,8 +196,9 @@
   .tk-ov { padding: 20px 16px 24px; gap: 16px; }
   .tk-col { gap: 0; }
   .tk-side { gap: 16px; }
+  /* Ссылка строки «Встреч» на телефоне — тап-цель 44, она и задаёт высоту строки: свои поля не нужны. */
+  .tk-meet-row { align-items: center; padding: 0; }
   .tk-card-head { margin-bottom: 8px; }
-  .tk-meet-row { padding: 10px 0; }
   .tk-track { gap: 14px; padding: 16px 16px 18px; }
   .ds-spark.tk-spark { height: 32px; margin-top: 10px; }
   .tk-entry { padding: 9px 0; }
@@ -220,4 +210,4 @@
   .pa-outcome.tk-outcome { padding: 16px 16px 24px; }
 }
 /* Пустая «О клиенте» — одна строка-ссылка вместо поля (ClientMemoCard, К31). */
-.ds-link.tk-memo-add { align-self: flex-start; min-height: 44px; }
+.ds-link.tk-add-row { align-self: flex-start; min-height: 44px; }

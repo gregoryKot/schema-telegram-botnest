@@ -60,7 +60,7 @@ export const buildPracticeNeuroAdhd: PracticeNotesBuilder = (tr) => [
       ),
     ],
     more: positiveSchemasMore,
-    sources: '[Кахья, гл. 9], [Кембридж, гл. 10]',
+    sources: '[Кахья, гл. 9], [Кембридж, гл. 10], [Хендбук, гл. I.3]',
   },
 ];
 

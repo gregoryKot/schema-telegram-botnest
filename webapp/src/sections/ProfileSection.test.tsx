@@ -105,11 +105,11 @@ describe('ProfileSection — загрузка', () => {
 });
 
 describe('ProfileSection — чистый аккаунт (без хардкод-заглушек)', () => {
-  it('пустой профиль: вместо стены нулей и пустых карточек — начало пути и одна кнопка «Пройти тест»', async () => {
+  it('пустой профиль: вместо стены нулей и пустых карточек — «Мой портрет» без сцены и одна кнопка «Пройти тест»', async () => {
     const onTakeTest = vi.fn();
     await act(async () => { renderSection({ onTakeTest }); });
     expect(screen.getByRole('heading', { name: 'Мой портрет' })).toBeTruthy();
-    expect(document.querySelector('.cpf-start svg.scn')).not.toBeNull();
+    expect(document.querySelector('.cpf-start svg.scn')).toBeNull();
     expect(screen.queryByText('Прогресс')).toBeNull();
     expect(document.querySelector('.cpf-streak-num')).toBeNull();
     expect(screen.queryByText('Достижения')).toBeNull();

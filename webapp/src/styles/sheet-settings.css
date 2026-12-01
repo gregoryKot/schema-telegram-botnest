@@ -62,7 +62,6 @@
 }
 .st-pick-opt[aria-checked='true'] { border-bottom-color: var(--accent); color: var(--text); }
 .st-pick-opt:hover { color: var(--text); }
-.st-pick-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: var(--r-6); }
 /* Второстепенное действие — текст акцента без рамки и плашки; .st-go — со стрелкой (переход, отправка). */
 .st-act { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
 .st-act:disabled { color: var(--text-faint); cursor: default; }

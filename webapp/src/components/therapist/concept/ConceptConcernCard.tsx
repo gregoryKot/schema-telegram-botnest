@@ -16,7 +16,7 @@ const countText = (n: number) => (n === 0 ? 'не отмечен' : `отмеч�
 
 // Запросы и расстройства клиента — отметки терапевта по статьям справочника (свободный текст
 // остаётся в разделе «Текущие проблемы»). Названия — из ленивого чанка справочника (guideLoader).
-export function ConceptConcernCard({ detail }: { detail: Pick<ClientDetail, 'activeConcernIds' | 'toggleConcernId'> }) {
+export function ConceptConcernCard({ detail, request }: { detail: Pick<ClientDetail, 'activeConcernIds' | 'toggleConcernId'>; request?: number }) {
   const { activeConcernIds, toggleConcernId } = detail;
   const tr = useTr();
   const guide = useGuide();
@@ -31,6 +31,8 @@ export function ConceptConcernCard({ detail }: { detail: Pick<ClientDetail, 'act
     <ConceptPickCard
       title={CONCERN_CARD_TITLE}
       sub={countText(activeConcernIds.length)}
+      empty={activeConcernIds.length === 0}
+      request={request}
       selected={pending ?? failed ?? (chosen.length > 0 ? <DigestChips items={chosen.map((c) => ({ text: c.name, sign: c.sign }))} /> : null)}
       editor={pending ?? failed ?? (
         <div className="cg-pick-rows cg-pick-rows--bare">

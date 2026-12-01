@@ -33,8 +33,18 @@ const view = (detail = makeClientDetail({ selectedClient: client, localConcept: 
 beforeEach(() => vi.clearAllMocks());
 
 describe('ClientPlanTab — «Справочник советует»', () => {
-  it('концептуализация пуста: подсказка со ссылкой на вкладку «Концептуализация»', async () => {
+  it('концептуализация пуста, план пуст: подсказки нет — пустое состояние плана одно', async () => {
     h.getTherapyPlan.mockResolvedValue([]);
+    view(makeClientDetail({ selectedClient: client, localConcept: {} }));
+    await screen.findByText('В плане пока пусто');
+    expect(screen.queryByText(/здесь появятся советы справочника/)).toBeNull();
+    expect(screen.queryByRole('tab', { name: 'По каналам' })).toBeNull();
+    // цель пуста — плейсхолдер без ссылки на концептуализацию
+    expect(screen.queryByText(/Это поле концептуализации/)).toBeNull();
+  });
+
+  it('концептуализация пуста, в плане есть пункты: подсказка со ссылкой на вкладку «Концептуализация»', async () => {
+    h.getTherapyPlan.mockResolvedValue([item(1, null)]);
     const detail = makeClientDetail({ selectedClient: client, localConcept: {} });
     view(detail);
     await screen.findByText(/здесь появятся советы справочника/);
