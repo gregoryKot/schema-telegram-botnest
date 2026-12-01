@@ -14,6 +14,7 @@ import { deviceTimeZone } from '../../../../shared/src/utils/deviceTimeZone';
 // сменяется в полночь, — `todayDate` из хука ниже.
 export { TODAY_DATE, TODAY_KEY } from '../../../../shared/src/utils/todayConstants';
 
+export const forgetChildhoodDone = () => localStorage.removeItem(CHILDHOOD_DONE_KEY); // владелец ключа зеркала
 interface Params {
   navigate: NavigateFunction;
   initialPathname: string;
@@ -81,10 +82,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
     const plansPromise = api.getPendingPlans().then(setPendingPlans).catch(fail('задания'));
 
     const childhoodPromise = api.getChildhoodRatings().then(r => {
-      if (Object.keys(r).length > 0) {
-        setChildhoodRatings(r);
-        localStorage.setItem(CHILDHOOD_DONE_KEY, '1');
-      }
+      if (Object.keys(r).length > 0) { setChildhoodRatings(r); localStorage.setItem(CHILDHOOD_DONE_KEY, '1'); } else forgetChildhoodDone();
     }).catch(fail('колесо детства'));
 
     const ysqPromise = Promise.all([api.getYsqProgress(), api.getYsqResult()]).then(([prog, result]) => {

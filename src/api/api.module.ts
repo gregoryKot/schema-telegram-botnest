@@ -8,6 +8,7 @@ import { ExercisesController } from './exercises.controller';
 import { PhraseCheckController } from './phrase-check.controller';
 import { NotesController } from './notes.controller';
 import { TrackerController } from './tracker.controller';
+import { ChildhoodController } from './childhood.controller';
 import { SettingsController } from './settings.controller';
 import { HealthController } from './health.controller';
 import { DiaryController } from './diary.controller';
@@ -48,6 +49,7 @@ import { AnalyticsModule } from '../analytics/analytics.module';
     PhraseCheckController,
     NotesController,
     TrackerController,
+    ChildhoodController,
     SettingsController,
     DiaryController,
     AnalyticsController,

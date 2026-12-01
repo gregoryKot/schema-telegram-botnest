@@ -1,4 +1,4 @@
-import { aggrYoung3 } from './selfAggrandiserYoung3';
+import { aggrYoung3Ch34 as aggrYoung3 } from './selfAggrandiserCh34';
 
 /** Рёдигер, гл. 6: шаги 8–11 работы с гиперкомпенсацией. Карта — docs/guide-sources/Редигер.md, пачка 5. */
 export const aggrYoung3Roediger: string[] = [

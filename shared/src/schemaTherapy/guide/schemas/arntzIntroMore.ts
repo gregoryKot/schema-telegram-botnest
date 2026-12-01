@@ -1,7 +1,7 @@
 import type { SchemaDomainGuide, TechniqueId } from '../types';
 import { withChildhood } from './childhood';
 import { deprivationYoung2 } from './deprivationDefectivenessYoung';
-import { abandonmentYoung2 } from './rejectionMoreYoung2';
+import { abandonmentWithKlosko } from './rejectionMoreKlosko';
 import { selfSacrificeKelloggMore } from './sacrificeKellogg';
 import { dependenceYoungMore, failureYoungMore } from './autonomyYoung';
 import { selfControlYoungMore } from './limitsYoung';
@@ -10,7 +10,7 @@ import { approvalSeekingYoungMore } from './approvalYoung';
 
 /** «Подробнее» к схемам из клинических случаев и разбора домена: Арнтц и Якоб, гл. 1.1. */
 const SCHEMA_ARNTZ_INTRO: Record<string, string[]> = {
-  abandonment: [...abandonmentYoung2],
+  abandonment: [...abandonmentWithKlosko],
   emotional_deprivation: [...deprivationYoung2],
   dependence: [...dependenceYoungMore],
   failure: [...failureYoungMore],
