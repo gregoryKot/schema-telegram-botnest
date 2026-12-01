@@ -140,8 +140,8 @@ body:has(.cookie-banner-wrap) .links-page { padding-bottom: calc(160px + var(--s
   background: none; border: 0; border-radius: 50%; color: var(--text-sub); cursor: pointer;
 }
 
-.lk-cta:focus-visible, .lk-sub:focus-visible, .lk-open:focus-visible, .lk-q:focus-visible, .links-theme:focus-visible { outline: 2px solid var(--lk-pen); outline-offset: 3px; }
-a.lk-row-in:focus-visible { outline: 2px solid var(--lk-pen); outline-offset: -3px; }
+.lk-cta:focus-visible, .lk-sub:focus-visible, .lk-open:focus-visible, .lk-q:focus-visible, .links-theme:focus-visible { outline: 2px solid var(--lk-pen); outline-offset: 4px; }
+a.lk-row-in:focus-visible::after { border-color: var(--lk-pen); }
 .lk-place:focus-visible { outline: none; }
 .lk-place:focus-visible .lk-place-dot { outline: 2px solid var(--lk-pen); outline-offset: 2px; }
 .lk-place:active .lk-place-dot { transform: scale(.94); }
