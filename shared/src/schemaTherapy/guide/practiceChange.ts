@@ -1,7 +1,7 @@
 import type { PracticeNotesBuilder } from './types';
 import { buildPracticeArntz } from './practiceArntz';
 import { experientialAvoidanceMore } from './practiceMindfulnessMore';
-import { changeBlocksYoung } from './practiceChangeYoung';
+import { changeBlocksWithKlosko } from './practiceChangeKlosko';
 
 /** «Для терапевта»: работа с чувствами и поведением (гл. 8, 9). Карта — docs/guide-sources/Кембридж.md; заметки по Арнцу — practiceArntz.ts. */
 export const buildPracticeChange: PracticeNotesBuilder = (tr) => [
@@ -84,9 +84,9 @@ export const buildPracticeChange: PracticeNotesBuilder = (tr) => [
       'Готовность к разрыву паттернов: клиент понимает детские истоки схем и режимов, узнаёт их в момент включения, может вести диалоги режимов и уже умеет защитить и утешить себя в рескриптинге и на стульях [Кембридж, гл. 9].',
       'Резать тонко. Сначала небольшие перемены в нынешних обстоятельствах, без резких решений вроде ухода из брака или с работы: попробовать решить конкретные источники недовольства и научиться прямо говорить о потребностях. Исключение — ситуации насилия. Большое решение разбирают через плюсы и минусы «действовать сейчас» и «подождать» [Кембридж, гл. 9].',
       'Внезапное необъяснимое улучшение настораживает: за ним может стоять избегающий или гиперкомпенсаторный режим, который выдаёт себя за Здорового Взрослого [Кембридж, гл. 9].',
-      ...changeBlocksYoung,
+      ...changeBlocksWithKlosko,
     ],
-    sources: '[Кембридж, гл. 9, бокс 9.10], [Янг, гл. 5]',
+    sources: '[Кембридж, гл. 9, бокс 9.10], [Янг, гл. 5], [Янг-Клоско, гл. 5]',
   },
   ...buildPracticeArntz(tr),
 ];
