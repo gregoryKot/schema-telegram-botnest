@@ -18,7 +18,7 @@ vi.mock('../../api', () => ({
   api: {
     getLetters: vi.fn(),
     createLetter: vi.fn(),
-    saveSafePlace: vi.fn(),
+    saveSafePlace: vi.fn(), getSafePlace: vi.fn().mockResolvedValue(null), deleteSafePlace: vi.fn(),
     getBeliefChecks: vi.fn(),
     createBeliefCheck: vi.fn(),
     getPhraseChecks: vi.fn(),

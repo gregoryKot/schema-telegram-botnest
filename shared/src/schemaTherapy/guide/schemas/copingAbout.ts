@@ -1,5 +1,5 @@
 // Объяснение копинга над таблицей «Справочника» (GuideSchemaIntro): короткие абзацы и список уровней, а не одно полотно.
-import { COPING_ABOUT_STEVENS } from './copingAboutStevens';
+import { COPING_ABOUT_MORE as COPING_ABOUT_STEVENS } from './copingAboutCh34';
 export interface CopingAbout {
   relief: string;
   /** Откуда копинг: детская адаптация, которая застыла. */

@@ -10,11 +10,31 @@ import {
  * если его там ещё нет. Заполненная карточка = id в списке (инвариант, правило
  * №4): иначе архив «Мои записи» её не найдёт.
  */
-export async function addToMyList(
+export function addToMyList(
   prisma: PrismaService,
   userId: bigint,
   field: 'mySchemaIds' | 'myModeIds',
   id: string,
+): Promise<void> {
+  return updateMyList(prisma, userId, field, id, 'add');
+}
+
+/** Обратное addToMyList: карточка удалена — id уходит из списка профиля. */
+export function removeFromMyList(
+  prisma: PrismaService,
+  userId: bigint,
+  field: 'mySchemaIds' | 'myModeIds',
+  id: string,
+): Promise<void> {
+  return updateMyList(prisma, userId, field, id, 'remove');
+}
+
+async function updateMyList(
+  prisma: PrismaService,
+  userId: bigint,
+  field: 'mySchemaIds' | 'myModeIds',
+  id: string,
+  op: 'add' | 'remove',
 ): Promise<void> {
   // Read-modify-write по денормализованному зашифрованному списку (аудит
   // 2026-07, 2.2). Одной транзакции READ COMMITTED мало: две карточки одного
@@ -37,11 +57,9 @@ export async function addToMyList(
     // восстановится из карточек (noteBackedLists), когда ключи починят.
     if (unreadableFields(dec).includes(field)) return;
     const list = Array.isArray(dec[field]) ? (dec[field] as string[]) : [];
-    if (list.includes(id)) return;
-    const enc = encryptRecord(
-      { [field]: [...list, id] },
-      { jsonArrays: [field] },
-    );
+    if (list.includes(id) === (op === 'add')) return;
+    const next = op === 'add' ? [...list, id] : list.filter((x) => x !== id);
+    const enc = encryptRecord({ [field]: next }, { jsonArrays: [field] });
     await tx.user.update({ where: { id: userId }, data: enc });
   });
 }

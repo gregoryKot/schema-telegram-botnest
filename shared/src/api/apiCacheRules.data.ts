@@ -15,6 +15,7 @@
 // правил, движок держит только логику (по образцу gendered-forms-patterns.mjs).
 // Ручки /api/therapy/* — в apiCacheRules.therapy.ts, кирпичи — в .kit.ts.
 import { simple, str, type Rule } from './apiCacheRules.kit';
+import { PRACTICE_DELETE_TARGETS } from './apiCacheRules.practices';
 import { THERAPY_RULES } from './apiCacheRules.therapy';
 
 // Дневник: список, запись по id («Мой путь») и страницы «Записей» (R6).
@@ -25,7 +26,12 @@ function diaryRules(kind: 'schema' | 'mode' | 'gratitude'): Rule[] {
   ];
   const write = new RegExp(`^/api/diary/${kind}$`);
   const del = new RegExp(`^/api/diary/${kind}/\\d+$`);
-  return [simple('POST', write, ...all), simple('DELETE', del, ...all)];
+  // Удаление разбора «Что случилось» забирает его вклад из карточки режима.
+  const extra = kind === 'mode' ? ['/api/mode-notes'] : [];
+  return [
+    simple('POST', write, ...all),
+    simple('DELETE', del, ...all, ...extra),
+  ];
 }
 
 const SLOTS = { prefix: '/api/booking/slots' };
@@ -69,8 +75,7 @@ export const RULES: Rule[] = [
     targets: (_m, body) =>
       str(body?.needId) ? [`/api/practices?needId=${str(body?.needId)}`] : [],
   },
-  // deletePractice(id) — needId неизвестен из одного id, сбрасываем ресурс целиком.
-  simple('DELETE', /^\/api\/practices\/\d+$/, { prefix: '/api/practices?' }),
+  simple('DELETE', /^\/api\/practices\/\d+$/, ...PRACTICE_DELETE_TARGETS),
   simple('POST', /^\/api\/plan$/, '/api/plan/pending'),
   // Чек-ин меняет и сам шаг: «Мой путь» открывает его по id (GET /api/plan/:id).
   {
@@ -120,6 +125,8 @@ export const RULES: Rule[] = [
   ...diaryRules('gratitude'),
   simple('POST', /^\/api\/schema-notes$/, '/api/schema-notes'),
   simple('POST', /^\/api\/mode-notes$/, '/api/mode-notes'),
+  simple('DELETE', /^\/api\/schema-notes\/[^/]+$/, '/api/schema-notes'),
+  simple('DELETE', /^\/api\/mode-notes\/[^/]+$/, '/api/mode-notes'),
   // Быстрые практики «Здесь и сейчас» (мини-апп).
   simple('POST', /^\/api\/practice-session$/, '/api/practice-sessions'),
   // Дневниковые инструменты (webapp/src/api.ts).
@@ -132,6 +139,8 @@ export const RULES: Rule[] = [
   simple('PATCH', /^\/api\/letters\/\d+$/, { prefix: '/api/letters' }),
   simple('DELETE', /^\/api\/letters\/\d+$/, { prefix: '/api/letters' }),
   simple('POST', /^\/api\/safe-place$/, '/api/safe-place'),
+  // «Мой путь» (journey.service.ts) берёт safePlace из той же таблицы.
+  simple('DELETE', /^\/api\/safe-place$/, '/api/safe-place', '/api/journey'),
   simple('POST', /^\/api\/flashcards$/, { prefix: '/api/flashcards' }),
   simple('DELETE', /^\/api\/flashcards\/\d+$/, { prefix: '/api/flashcards' }),
   simple('POST', /^\/api\/phrase-checks$/, '/api/phrase-checks'),

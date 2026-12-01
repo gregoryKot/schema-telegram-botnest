@@ -41,6 +41,7 @@ describe('NotesController.upsertSchemaNote', () => {
       3n,
       'abandonment',
       expect.objectContaining({ triggers: 'громко', reality: 'правда' }),
+      undefined,
     );
   });
 
@@ -54,6 +55,7 @@ describe('NotesController.upsertSchemaNote', () => {
       3n,
       'abandonment',
       expect.anything(),
+      undefined,
     );
   });
 });
@@ -69,6 +71,7 @@ describe('NotesController.upsertModeNote', () => {
       7n,
       'punitive_parent',
       expect.objectContaining({ needs: 'безопасность' }),
+      undefined,
       undefined,
     );
   });
@@ -88,6 +91,7 @@ describe('NotesController.upsertModeNote', () => {
         needsMet: 'на время — да, по сути — нет',
       }),
       undefined,
+      undefined,
     );
   });
 
@@ -104,6 +108,22 @@ describe('NotesController.upsertModeNote', () => {
       'detached_protector',
       expect.objectContaining({ triggers: 'Подруга не ответила' }),
       ['triggers', 'feelings', 'behavior'],
+      undefined,
+    );
+  });
+
+  it('clearFields доходит до сервиса как есть (явная очистка поля)', async () => {
+    const { controller, notesService } = makeController();
+    await controller.upsertModeNote(makeReq(7n), {
+      modeId: 'detached_protector',
+      clearFields: ['alias'],
+    });
+    expect(notesService.upsertModeNote).toHaveBeenCalledWith(
+      7n,
+      'detached_protector',
+      expect.anything(),
+      undefined,
+      ['alias'],
     );
   });
 });
