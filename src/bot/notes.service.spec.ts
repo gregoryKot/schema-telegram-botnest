@@ -508,4 +508,17 @@ describe('очистка и удаление карточки: добавил �
     expect(await svc.getModeNotes(1n)).toEqual([]);
     expect(myLists(db).myModeIds).not.toContain('angry_child');
   });
+
+  it('короткий «…» в карточке не принимается за вклад записи', async () => {
+    const db = makeDb({ mySchemaIds: [], myModeIds: [] });
+    const svc = new NotesService(db);
+    const removal = new NotesRemovalService(db);
+    await svc.upsertModeNote(1n, 'angry_child', { triggers: '…' });
+
+    await removal.withdrawCaseContribution(1n, 'angry_child', {
+      situation: 'Любая сцена',
+    });
+
+    expect((await svc.getModeNote(1n, 'angry_child'))!.triggers).toBe('…');
+  });
 });

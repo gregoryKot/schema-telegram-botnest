@@ -10,8 +10,9 @@ import { IsKbId } from '../../therapy/dto/kb-id.validator';
 import { DAY_NOTE_MERGED_MAX } from '../../bot/day-note-limit';
 import { MODE_NOTE_FIELDS, SCHEMA_NOTE_SCHEMA } from '../../bot/notes.service';
 
-const SCHEMA_NOTE_FIELDS = SCHEMA_NOTE_SCHEMA.strings ?? [];
 import { NOTE_CARD_FIELD_MAX } from '../../utils/text-limits';
+
+const SCHEMA_NOTE_FIELDS = SCHEMA_NOTE_SCHEMA.strings ?? [];
 
 /**
  * DTO для POST /api/note, /api/schema-notes, /api/mode-notes

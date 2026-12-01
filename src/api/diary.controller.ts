@@ -117,14 +117,15 @@ export class DiaryController {
   @Delete('mode/:id')
   async deleteModeDiary(@Req() req: AuthRequest, @Param('id') id: string) {
     const entry = await this.diaryService.getModeDiaryEntry(uid(req), id32(id));
-    await this.diaryService.deleteModeDiaryEntry(uid(req), id32(id));
-    // Вклад разбора «Что случилось» уходит и из карточки режима.
+    // Вклад разбора «Что случилось» уходит из карточки режима первым: упадёт
+    // вывод — запись цела, и удаление можно повторить.
     if (entry.fromCase)
       await this.notesRemoval.withdrawCaseContribution(
         uid(req),
         entry.modeId,
         entry,
       );
+    await this.diaryService.deleteModeDiaryEntry(uid(req), id32(id));
     return { ok: true };
   }
 

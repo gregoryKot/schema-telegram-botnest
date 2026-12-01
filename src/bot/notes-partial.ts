@@ -59,7 +59,8 @@ export function caseContributionFields(
   if (
     trig &&
     scene &&
-    (trig === scene || (head !== trig && scene.startsWith(head)))
+    (trig === scene ||
+      (head !== trig && head.length >= 10 && scene.startsWith(head)))
   )
     out.push('triggers');
   if (same(card.feelings, entry.bodyFeelings)) out.push('feelings');
