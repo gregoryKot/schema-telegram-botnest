@@ -12,6 +12,7 @@
 // Данные вынесены из apiCacheRules.ts (движок) — правило №10.
 // Ручки /api/therapy/* — в .therapy.ts, кирпичи — в .kit.ts, «Мой путь» — .journey.ts.
 import { simple, str, type Rule } from './apiCacheRules.kit';
+import { PRACTICE_DELETE_TARGETS } from './apiCacheRules.practices';
 import { THERAPY_RULES } from './apiCacheRules.therapy';
 import { withJourney } from './apiCacheRules.journey';
 
@@ -67,8 +68,7 @@ const BASE_RULES: Rule[] = [
     targets: (_m, body) =>
       str(body?.needId) ? [`/api/practices?needId=${str(body?.needId)}`] : [],
   },
-  // deletePractice(id) — needId неизвестен из одного id, сбрасываем ресурс целиком.
-  simple('DELETE', /^\/api\/practices\/\d+$/, { prefix: '/api/practices?' }),
+  simple('DELETE', /^\/api\/practices\/\d+$/, ...PRACTICE_DELETE_TARGETS),
   simple('POST', /^\/api\/plan$/, '/api/plan/pending'),
   // Чек-ин меняет и сам шаг: «Мой путь» открывает его по id (GET /api/plan/:id).
   {
