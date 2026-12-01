@@ -72,6 +72,12 @@ function makePrisma() {
         return { count: 0 };
       }),
     },
+    donation: {
+      updateMany: jest.fn(async (args: any) => {
+        (calls['donation'] ??= []).push(args);
+        return { count: 0 };
+      }),
+    },
     _calls: calls,
   };
   for (const t of tables) prisma[t] = { deleteMany: deleteMany(t) };
@@ -146,6 +152,22 @@ describe('AccountService.deleteAllUserData — right-to-erasure', () => {
       expect.arrayContaining([uid, 777000n]),
     );
     expect(byAccount).toEqual({ userId: uid });
+  });
+
+  it('удалил аккаунт → email и комментарий доната пусты, сумма цела', async () => {
+    const prisma = makePrisma();
+    const service = new AccountService(prisma);
+    await service.deleteAllUserData(uid);
+
+    const [args] = prisma._calls['donation'];
+    expect(args.where).toEqual({ userId: uid });
+    expect(args.data).toMatchObject({
+      email: null,
+      comment: null,
+      userId: null,
+    });
+    expect(args.data.anonymizedAt).toBeInstanceOf(Date);
+    expect(args.data).not.toHaveProperty('amount');
   });
 
   // Находка L3 аудита 2026-07-20, пункт «ещё модели мимо реестров»: у билета

@@ -262,5 +262,8 @@
   },
   "webapp/src/components/settingsSheet/MySubscriptionRow.tsx::setFailed": {
     "status": "reports"
+  },
+  "webapp/src/components/plans/PlanCard.tsx::setRemoveFailed": {
+    "status": "reports"
   }
 }

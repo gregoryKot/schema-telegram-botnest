@@ -156,6 +156,12 @@ export const EXPORT_POLICY: Record<string, ExportDecision> = {
     schema: BOOKING_SCHEMA,
     ...BOOKING_EXPORT_COLUMNS,
   },
+  Donation: {
+    status: 'withhold',
+    reason:
+      'платёжная запись: сумма и дата остаются у проекта, email и комментарий ' +
+      'стираются через 30 дней после оплаты (donation-retention.service.ts)',
+  },
   // ── WITHHOLD: секреты входа — файл выгрузки утекает легче, чем БД ─────────
   EmailToken: {
     status: 'withhold',

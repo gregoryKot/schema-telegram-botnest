@@ -76,6 +76,8 @@ function makeMergePrisma(
   const prisma = {
     $transaction: jest.fn(async (fn: (tx: unknown) => Promise<void>) => {
       await fn({
+        therapyRelation: { count: jest.fn().mockResolvedValue(0) },
+        therapyRelation: { count: jest.fn().mockResolvedValue(0) },
         $executeRaw: execSpy,
         $queryRaw: querySpy,
         user: { findUnique: userFindUnique, update: userUpdate },
@@ -95,6 +97,7 @@ function makeMergePrisma(
         ysqResult: { findMany: jest.fn().mockResolvedValue([]) },
       });
     }),
+    therapyRelation: { count: jest.fn().mockResolvedValue(0) },
     $executeRaw: execSpy,
   };
   return {

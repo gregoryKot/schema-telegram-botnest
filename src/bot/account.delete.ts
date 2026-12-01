@@ -109,6 +109,17 @@ export async function deleteAllUserData(
       },
       data: { clientTelegramId: null, userId: null },
     }),
+    // Пожертвования: сумма, дата и номер платежа остаются (учёт), email и
+    // комментарий стираются сразу и связь с человеком рвётся.
+    prisma.donation.updateMany({
+      where: { userId: uid },
+      data: {
+        email: null,
+        comment: null,
+        userId: null,
+        anonymizedAt: new Date(),
+      },
+    }),
     // И наконец сама строка пользователя.
     prisma.user.delete({ where: { id: uid } }),
   ]);

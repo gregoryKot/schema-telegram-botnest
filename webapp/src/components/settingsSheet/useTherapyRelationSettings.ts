@@ -4,6 +4,7 @@ import { useTr } from '../../utils/addressForm';
 import { useCopyToClipboard } from '../../../../shared/src/utils/useCopyToClipboard';
 import type { TherapyRelationInfo } from '../../api';
 import { useTherapyCodeJoin } from '../../../../shared/src/therapy/useTherapyCodeJoin';
+import { ownTherapistRelation } from '../../../../shared/src/therapy/ownTherapist';
 import { loadFreshTherapyRelation } from '../../../../shared/src/therapy/freshRelation';
 import { useConfirmedAction } from '../../../../shared/src/hooks/useConfirmedAction';
 import { inviteCreateErrorText } from '../../../../shared/src/therapy/therapyInvites';
@@ -23,7 +24,7 @@ export function useTherapyRelationSettings(userRole: 'CLIENT' | 'THERAPIST' | un
   const [invite, setInvite] = useState<{ url: string; code: string } | null>(null);
   const [inviteError, setInviteError] = useState('');
   const { copied: inviteCopied, copy: copyInvite } = useCopyToClipboard();
-  const applyRelation = (rel: TherapyRelationInfo | null) => { setTherapyRelation(rel); cacheClientRelation(rel); };
+  const applyRelation = (rel: TherapyRelationInfo | null) => { const own = ownTherapistRelation(rel); setTherapyRelation(own); cacheClientRelation(own); };
   const join = useTherapyCodeJoin(api, applyRelation);
   const leave = useConfirmedAction(() => api.leaveTherapy(), () => { applyRelation(null); notifyTasksChanged(); });
 
@@ -31,7 +32,7 @@ export function useTherapyRelationSettings(userRole: 'CLIENT' | 'THERAPIST' | un
 
   // При открытии — с сервера: связь могла появиться на другом устройстве (М4). Сбой ≠ «терапевта нет».
   useEffect(() => {
-    loadFreshTherapyRelation(api.getTherapyRelation).then(setTherapyRelation).catch(load.fail);
+    loadFreshTherapyRelation(api.getTherapyRelation).then(r => setTherapyRelation(ownTherapistRelation(r))).catch(load.fail);
   }, [userRole, load.fail, load.attempt]);
 
   // Каждый тап — новое приглашение со своим кодом (раньше — тот же код

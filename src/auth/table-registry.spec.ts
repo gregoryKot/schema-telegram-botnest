@@ -58,6 +58,7 @@ describe('Реестры user-таблиц ↔ schema.prisma', () => {
       'WebSession',
       'TherapistRequest',
       'Booking',
+      'Donation',
     ];
     const covered = new Set([
       ...USER_DATA_TABLES.map(capitalize),
@@ -103,6 +104,7 @@ describe('Реестры user-таблиц ↔ schema.prisma', () => {
       'WebSession',
       'TherapistRequest',
       'Booking',
+      'Donation',
     ]);
     const mrg = new Set<string>([
       ...USER_OWNED_TABLES,
@@ -137,13 +139,6 @@ const OTHER_MODELS: Record<string, string> = {
     'фаза «Пути клиента», каскад onDelete от TherapyPath — своей привязки к пользователю нет, уходит и переезжает с путём',
   SubscriptionCharge:
     'история списаний, каскад onDelete от Subscription — отдельной привязки к пользователю нет',
-  // Честно: это персональные данные ВНЕ контура удаления аккаунта. Формы
-  // публичные (записаться и пожертвовать можно без входа), связи с User нет,
-  // поэтому автоматически удалить их при удалении аккаунта нельзя. Это
-  // известное ограничение, а не «инфраструктурная таблица» — маскировать
-  // формулировкой запрещено (правило №15).
-  Donation:
-    'ДОЛГ: email плательщика вне контура удаления аккаунта — пожертвование анонимно, связи с User нет, удаление только по запросу вручную',
   // Заявка с формы знакомства (POST /api/booking): та же публичная форма без
   // входа, привязки к аккаунту нет, ретенция по сроку — 12 месяцев от createdAt.
   IntroLead:
