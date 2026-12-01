@@ -1,13 +1,13 @@
-import { buildEatingDisordersWithSimpsonD } from './eatingSimpsonDWrap';
+import { buildEatingDisordersWithSimpsonI } from './eatingSimpsonIWrap';
 import { EATING_SIMPSON_Z as Z } from './eatingSimpsonZ';
 import type { ConcernGuideBuilder } from './types';
 
 const cat = <T>(a: T[] | undefined, b: T[] | undefined): T[] | undefined =>
   a || b ? [...(a ?? []), ...(b ?? [])] : undefined;
 
-/** РПП: досбор гл. 11 Симпсон (амбивалентность) поверх гл. 1–10; файлы статьи не растут. */
+/** РПП: досбор гл. 11 Симпсон (амбивалентность) поверх гл. 1–10, 12–13; файлы статьи не растут. */
 export const buildEatingDisordersWithSimpsonZ: ConcernGuideBuilder = (tr) => {
-  const g = buildEatingDisordersWithSimpsonD(tr);
+  const g = buildEatingDisordersWithSimpsonI(tr);
   const have = g.techniques ?? [];
   return {
     ...g,
@@ -30,8 +30,9 @@ export const buildEatingDisordersWithSimpsonZ: ConcernGuideBuilder = (tr) => {
       ).filter((t) => !have.includes(t)),
     ],
     sources: g.sources.replace(
-      'гл. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]',
-      'гл. 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]',
+      /(Симпсон, гл\. )([\d, ]+)\]/,
+      (_m, head: string, nums: string) =>
+        `${head}${[...new Set([...nums.split(',').map((n) => Number(n.trim())), 11])].sort((a, b) => a - b).join(', ')}]`,
     ),
   };
 };

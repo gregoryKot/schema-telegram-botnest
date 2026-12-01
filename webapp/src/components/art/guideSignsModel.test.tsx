@@ -158,6 +158,8 @@ const NOTE_IDS = [
   'cst_bulimia',
   'eating_group',
   'eating_recovery_blocks',
+  'eating_group_stuck',
+  'therapist_chemistry_eating',
   'group_formats',
   'group_inpatient',
   'group_brief_cbt',

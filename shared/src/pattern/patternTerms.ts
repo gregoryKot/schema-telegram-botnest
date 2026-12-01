@@ -4,7 +4,6 @@ import { buildDiaryExplainers } from '../diary/diaryExplainers';
 // формулировок нет (правило онбординга: третью версию не плодим): режим — тот
 // же текст, что в пустом дневнике режимов; потребности — абзац справочника
 // (`webapp/src/components/schemaInfoSheet/NeedsTab.tsx`), теперь отсюда.
-// «Схему» объясняет вводная `schemaIntro` (`weekPatternText.ts`) сверху экрана.
 
 /** Что такое базовые потребности — справочник и блок «Базовые потребности». */
 export const NEEDS_WHAT =

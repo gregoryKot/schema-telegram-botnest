@@ -26,6 +26,9 @@ export const TECHNIQUE_OWN_SIGN_KEYS_MORE = [
   // TechniqueSignsSimpsonZ.tsx — техника «Болезнь на стуле в комнате жизни» и заметка «Режимы, мешающие выздоровлению» (Симпсон)
   'room_chair',
   'block_wall',
+  // TechniqueSignsSimpsonI.tsx — заметки «Для терапевта» (Симпсон): застревание группы при РПП, химия терапевта и клиента
+  'stuck_gate',
+  'chemistry_pair',
   // TechniqueSignsGroupFormats.tsx — заметки «Для терапевта» о форматах группы (Хендбук, гл. IV.5)
   'group_formats',
   'group_inpatient',
