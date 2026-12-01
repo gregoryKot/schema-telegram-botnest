@@ -16,6 +16,9 @@ import { SIMPSON_MORE_D15 } from './simpsonD/d15';
 import { SIMPSON_MORE_I25 } from './simpsonI/i25';
 import { SIMPSON_MORE_I26 } from './simpsonI/i26';
 import { SIMPSON_MORE_I27 } from './simpsonI/i27';
+import { SIMPSON_MORE_E16 } from './simpsonE/e16';
+import { SIMPSON_MORE_E17 } from './simpsonE/e17';
+import { SIMPSON_MORE_E18 } from './simpsonE/e18';
 
 const MORE: Partial<Record<TechniqueId, string[]>> = {};
 for (const part of [
@@ -34,6 +37,9 @@ for (const part of [
   SIMPSON_MORE_I25,
   SIMPSON_MORE_I26,
   SIMPSON_MORE_I27,
+  SIMPSON_MORE_E16,
+  SIMPSON_MORE_E17,
+  SIMPSON_MORE_E18,
 ])
   for (const [id, add] of Object.entries(part))
     MORE[id as TechniqueId] = [...(MORE[id as TechniqueId] ?? []), ...add];
