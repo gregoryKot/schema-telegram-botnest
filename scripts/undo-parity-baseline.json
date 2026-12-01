@@ -233,6 +233,10 @@
     "status": "action",
     "reason": "отмена подписки, сама ничего не добавляет"
   },
+  "POST /api/subscription/cancel-mine": {
+    "status": "action",
+    "reason": "отмена своей подписки, сама ничего не добавляет"
+  },
   "POST /api/therapy/become-therapist": {
     "undo": "DELETE /api/therapy/therapist-role"
   },

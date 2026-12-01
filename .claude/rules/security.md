@@ -114,7 +114,7 @@ paths:
 
 ### Удаление аккаунта
 `deleteAllUserData` теперь **hard delete** (не soft с deletedAt-флагом):
-- DELETE по всем USER_DATA_TABLES + AuthProvider + WebSession + TherapistRequest + сам User
+- DELETE по всем USER_DATA_TABLES, кроме `subscription`: её строка отменяется и обезличивается (email, userId, telegramId = null), платежи остаются без контакта; + AuthProvider + WebSession + TherapistRequest + сам User
 - После транзакции триггер `VACUUM ANALYZE` (не FULL, не блокирует) → быстрее освобождает dead tuples
 - Юзер удалён логически мгновенно. Физическое освобождение страниц Postgres'ом — через autovacuum в течение часов.
 

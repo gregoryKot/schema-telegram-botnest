@@ -159,7 +159,7 @@ export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
     urlCode: plain(
       'случайный код адреса карточки в кабинете (8 букв), PII не содержит',
     ),
-    clientAlias: enc(`${TH}/therapy-relations.service.ts`),
+    clientAlias: enc(`${TH}/therapy-client-access.ts`),
     virtualClientName: enc(`${TH}/therapy-relations.service.ts`),
     therapistMemo: enc(`${TH}/session-info-data.ts`),
     therapyStartDate: DATE,

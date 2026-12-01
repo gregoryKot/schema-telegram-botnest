@@ -125,10 +125,9 @@ export class TherapyConnectionController {
     @Param('clientId') clientId: string,
   ) {
     await this.assertTherapist(req);
-    await this.clientDataService.removeClient(
-      uid(req),
-      parseClientId(clientId),
-    );
+    const cid = parseClientId(clientId);
+    await this.relationsService.assertClientCard(uid(req), cid);
+    await this.clientDataService.removeClient(uid(req), cid);
     return { ok: true };
   }
 

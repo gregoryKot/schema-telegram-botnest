@@ -30,6 +30,7 @@ type RelationsMock = Pick<
   | 'getClients'
   | 'addVirtualClient'
   | 'renameClient'
+  | 'assertClientCard'
 > & {
   getRelation: jest.Mock;
   disconnect: jest.Mock;
@@ -71,6 +72,7 @@ function makeRelations(): RelationsMock {
     getClients: jest.fn().mockResolvedValue([{ id: 1 }]),
     addVirtualClient: jest.fn().mockResolvedValue([{ id: 1 }, { id: -1 }]),
     renameClient: jest.fn().mockResolvedValue(undefined),
+    assertClientCard: jest.fn().mockResolvedValue(undefined),
   };
 }
 
