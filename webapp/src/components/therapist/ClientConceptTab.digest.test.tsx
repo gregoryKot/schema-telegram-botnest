@@ -206,7 +206,7 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
     expect(value('Цель')).toBe('Вернуть злость');
   });
 
-  it('пустая концептуализация — сводки нет (и пустая серверная, и отсутствующая)', async () => {
+  it('пустая концептуализация — «Коротко» с «Заполнено 0 из 7» и тремя кнопками «+ …»; «+ Схемы» открывает перечень схем', async () => {
     await openTab(
       concept({
         schemaIds: [],
@@ -217,9 +217,14 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
         modeTransitions: null,
       }),
     );
-    expect(screen.queryByRole('region', { name: 'Коротко' })).toBeNull();
+    const region = screen.getByRole('region', { name: 'Коротко' });
+    expect(region.textContent).toContain('Заполнено 0 из 7');
+    for (const n of ['+ Схемы', '+ Режимы', '+ Запрос']) expect(screen.getByRole('button', { name: n })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Эмоциональная депривация' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '+ Схемы' }));
+    expect(screen.getByRole('button', { name: 'Эмоциональная депривация' })).toBeTruthy();
     cleanup();
-    await openTab(null);
-    expect(screen.queryByRole('region', { name: 'Коротко' })).toBeNull();
+    await openTab(null); // отсутствующая серверная — то же начало
+    expect(screen.getByRole('region', { name: 'Коротко' }).textContent).toContain('Заполнено 0 из 7');
   });
 });
