@@ -312,6 +312,10 @@
     "guide_cites_shown": {
       "owner": "webapp/src/components/therapist/guide/guideCites.ts",
       "kind": "local"
+    },
+    "pending_login_ticket": {
+      "owner": "webapp/src/auth/pendingLoginTicket.ts",
+      "kind": "local"
     }
   },
   "engines": {

@@ -1,10 +1,24 @@
 import type { TechniqueGuide, TechniqueGuideBuilder } from '../types';
+import type { TechniqueId } from '../techniqueIds';
 import { TECHNIQUE_BUILDERS as BASE } from './allArntz';
 import { SIMPSON_MORE_A } from './simpsonTechniqueMoreA';
 import { SIMPSON_MORE_B } from './simpsonTechniqueMoreB';
 import { SIMPSON_MORE_MAP } from './simpsonTechniqueMoreMap';
+import { SIMPSON_MORE_V7 } from './simpsonV/v7';
+import { SIMPSON_MORE_V8 } from './simpsonV/v8';
+import { SIMPSON_MORE_V9 } from './simpsonV/v9';
 
-const MORE = { ...SIMPSON_MORE_A, ...SIMPSON_MORE_B, ...SIMPSON_MORE_MAP };
+const MORE: Partial<Record<TechniqueId, string[]>> = {};
+for (const part of [
+  SIMPSON_MORE_A,
+  SIMPSON_MORE_B,
+  SIMPSON_MORE_MAP,
+  SIMPSON_MORE_V7,
+  SIMPSON_MORE_V8,
+  SIMPSON_MORE_V9,
+])
+  for (const [id, add] of Object.entries(part))
+    MORE[id as TechniqueId] = [...(MORE[id as TechniqueId] ?? []), ...add];
 
 const chapters = (texts: string[]): string => {
   const ch = new Set<number>();

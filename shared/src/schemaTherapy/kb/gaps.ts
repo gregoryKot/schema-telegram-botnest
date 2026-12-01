@@ -25,10 +25,6 @@ const PHASE =
 
 /** Техники, которых нет ни в одном поле techniques раздела. */
 export const TECHNIQUES_WITHOUT_SECTION: Readonly<Record<string, KbGap>> = {
-  schema_attunement: {
-    kind: 'theory',
-    why: 'часть структуры любой сессии (разбор триггеров в первой трети), а не ответ на режим или схему',
-  },
   online_chairwork: {
     kind: 'theory',
     why: 'формат видеосессии для любой работы со стульями: не зависит от режима или схемы',
