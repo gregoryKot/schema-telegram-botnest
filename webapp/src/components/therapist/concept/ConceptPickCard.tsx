@@ -1,15 +1,19 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 // Карточка выбора вида «Поля»: в покое — заголовок, счётчик и только выбранное; полный перечень
-// (все схемы / все режимы) раскрывает «Изменить» — и когда ничего не выбрано тоже: до первого поля
-// не стоят 20 схем и ~45 режимов чипами (редизайн 2026-11, b33). Открытый выбор сам не
+// (все схемы / все режимы) раскрывает «Изменить». Пустой карточки нет: её заменяет кнопка «+ …»
+// в «Коротко» (`request` растёт — перечень раскрывается и прокручивается к глазам). Открытый выбор сам не
 // сворачивается: сняли последний чип — перечень остаётся под пальцем до «Готово».
 // Одна механика на обе карточки («Актуальные схемы», «Карта режимов»).
 export function ConceptPickCard({
-  title, sub, selected, editor, children,
+  title, sub, selected, editor, children, empty = false, request = 0,
 }: {
   title: string;
   sub: string;
+  /** Ничего не выбрано: в покое карточки нет. */
+  empty?: boolean;
+  /** Номер нажатия «+ …» в «Коротко»; 0 — не нажимали. */
+  request?: number;
   /** Выбранное, только показать. */
   selected: ReactNode;
   /** Полный выбор. */
@@ -18,8 +22,19 @@ export function ConceptPickCard({
   children?: ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  // Новое нажатие «+ …» раскрывает выбор прямо в рендере (без setState в эффекте), прокрутка — после него.
+  const [seen, setSeen] = useState(0);
+  if (request !== seen) {
+    setSeen(request);
+    if (request) setEditing(true);
+  }
+  useEffect(() => {
+    if (seen) ref.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [seen]);
+  if (empty && !editing) return null;
   return (
-    <section className="tcp-pick">
+    <section ref={ref} className="tcp-pick">
       <div className="ds-head-row tcp-pick-head">
         <div className="tcp-pick-title">
           <h3 className="ds-h3">{title}</h3>
