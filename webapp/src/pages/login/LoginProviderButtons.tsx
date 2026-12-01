@@ -11,6 +11,7 @@ import { maxLoginLink } from '../../../../shared/src/host/startParam';
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { maxBotUsername } from '../../utils/botConfig';
 import { MaxLoginStep } from './MaxLoginStep';
+import { useRememberPendingTicket } from '../../auth/pendingLoginTicket';
 import '../../styles/auth-login.css';
 
 // Вход через ВКонтакте, Яндекс и MAX. Кнопки Telegram здесь нет с 2026-11: запрос
@@ -19,12 +20,10 @@ import '../../styles/auth-login.css';
 // перехода на oauth.telegram.org; тем, кто входил через Telegram, путь
 // называет LoginFormerNote. Возвращать кнопку нельзя.
 //
-// Билет (общий хук shared/src/auth/useLoginTicket, правило №3) нужен только
-// установленному приложению: оно не видит куку браузера, поэтому вход
-// открывается снаружи, а сессию приложение забирает опросом. Во вкладке кука
-// общая — прямой вход в той же вкладке, без экрана «это вы?» с кодом (2026-10-03).
-// Билет один на оба сервиса: его подтверждает уже вошедший человек на
-// /auth/confirm, и каким сервисом он вошёл, серверу не важно.
+// Билет (shared/src/auth/useLoginTicket) — только у установленного приложения
+// (во вкладке вход прямой): вход открывается снаружи, сессию забирает опрос.
+// Один билет на оба сервиса подтверждают на /auth/confirm; браузер с общим
+// хранилищем (Android, ПК) узнаёт его сам, без кода (pendingLoginTicket).
 // MAX — всегда билет, и во вкладке: OAuth для сайтов у MAX нет, вход
 // подтверждают в мини-приложении, а сессию вкладка забирает опросом.
 
@@ -63,6 +62,7 @@ export function LoginProviderButtons({
     if (state.kind === 'starting' || (state.kind === 'waiting' && state.provider === 'max')) return;
     void begin('max');
   };
+  useRememberPendingTicket(standalone && state.kind === 'waiting' && state.provider !== 'max' ? state.code : null);
   const failed = state.kind === 'denied' || state.kind === 'expired' || state.kind === 'failed';
 
   // Билет выписывается при открытии экрана, а не по нажатию: иначе на ссылку
