@@ -4,6 +4,7 @@ import type { HealthyAdultPhrase } from '../../api';
 import { card, btn, btnGhost, input } from './shared';
 import { HealthyAdultImport } from './HealthyAdultImport';
 import { HealthyAdultCheck } from './HealthyAdultCheck';
+import { HealthyAdultSchedule } from './HealthyAdultSchedule';
 import { HistoryConfirmDialog } from '../../components/HistoryConfirmDialog';
 import { useConfirmedAction } from '../../../../shared/src/hooks/useConfirmedAction';
 import { useTimedFlag } from '../../../../shared/src/hooks/useTimedFlag';
@@ -72,8 +73,8 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
         </h2>
         <p style={{ color: 'var(--text-sub)', fontSize: 14, margin: '0 0 14px', lineHeight: 1.5 }}>
           Сообщения голосом «Здорового Взрослого» уходят в Telegram-канал
-          автоматически дважды в день — утром (около 10:00) и вечером (около
-          19:00) МСК, в случайную минуту, чтобы не выглядеть ботом. Публикуется фраза из
+          автоматически по расписанию ниже (по умолчанию 09:00 и 18:00 МСК, в
+          случайную минуту, чтобы не выглядеть ботом). Публикуется фраза из
           пула ниже — та, что дольше всех не звучала. Пул пополняется вручную:
           пачка генерируется через Claude Code по брифу из{' '}
           <code>HEALTHY_ADULT.md</code> и вставляется списком. Канал задаётся
@@ -94,6 +95,8 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
           </p>
         )}
       </section>
+
+      <HealthyAdultSchedule adminKey={adminKey} />
 
       <section style={card}>
         <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 12 }}>
