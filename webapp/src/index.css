@@ -325,8 +325,8 @@ html[data-theme="dark"] {
 }
 
 /* ─── Личный сайт терапевта (kotlarewski) — своя, НЕ продуктовая айдентика ──
-   Класс ставит layout-маршрут PracticeBrand (App.tsx) на все страницы
-   визитки (App.tsx рендерит их только на домене kotlarewski). Продукт переехал на терракоту
+   Класс ставит layout-маршрут PracticeBrand (App.tsx) на статьи визитки
+   (остальные её страницы — в оболочке .plaque, styles/plaque.css). Продукт переехал на терракоту
    и Manrope/Spectral этой волной — личный сайт сознательно остаётся на
    прежних индиго + Instrument Serif, чтобы не выглядеть «тем же продуктом»
    (см. docs/DESIGN_AUDIT_2026-08.md, В11, п.4 задачи волны). landing-kit.tsx

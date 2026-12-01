@@ -7,6 +7,8 @@ import { kloskoSources } from '../kloskoFrameMore';
 import { dependenceKlosko } from './kloskoDependence';
 import { entitlementKlosko } from './kloskoEntitlement';
 import { socialIsolationKlosko } from './kloskoSocialIsolation';
+import { failureKlosko } from './kloskoFailure';
+import { selfSacrificeKlosko, subjugationKlosko } from './kloskoSubjugation';
 import { vulnerabilityKlosko } from './kloskoVulnerability';
 import { defectivenessKlosko } from './kloskoDefectiveness';
 import { standardsKlosko } from './kloskoStandards';
@@ -24,9 +26,15 @@ export interface KloskoPatch {
   overcompensation?: string;
 }
 
+const MAX_INTERVENTIONS = 6;
+const MAX_BETWEEN = 4;
+
 const PATCHES: Record<string, KloskoPatch> = {
   social_isolation: socialIsolationKlosko,
   dependence: dependenceKlosko,
+  failure: failureKlosko,
+  subjugation: subjugationKlosko,
+  self_sacrifice: selfSacrificeKlosko,
   vulnerability: vulnerabilityKlosko,
   defectiveness: defectivenessKlosko,
   entitlement: entitlementKlosko,
@@ -48,6 +56,14 @@ export const withKloskoPatch = (
     const p = PATCHES[s.schemaId];
     if (!p) return s;
     const join = (a: string, b?: string) => (b ? `${a} ${b}` : a);
+    // На плашке схемы не больше шести приёмов: лишнее уходит в «Подробнее».
+    const room = Math.max(0, MAX_INTERVENTIONS - s.interventions.length);
+    const extra = p.interventions ?? [];
+    const tasks = p.betweenSessions ?? [];
+    const taskRoom = Math.max(0, MAX_BETWEEN - s.betweenSessions.length);
+    const overflow = tasks
+      .slice(taskRoom)
+      .map((t) => (t.kind === 'custom' ? `${t.title}. ${t.text}` : t.title));
     return {
       ...s,
       essence: join(s.essence, p.essence),
@@ -57,15 +73,20 @@ export const withKloskoPatch = (
         avoidance: join(s.coping.avoidance, p.avoidance),
         overcompensation: join(s.coping.overcompensation, p.overcompensation),
       },
-      interventions: [...s.interventions, ...(p.interventions ?? [])],
-      more: [...(s.more ?? []), ...(p.more ?? [])],
+      interventions: [...s.interventions, ...extra.slice(0, room)],
+      more: [
+        ...(s.more ?? []),
+        ...extra.slice(room),
+        ...(p.more ?? []),
+        ...overflow,
+      ],
       moreTechniques: [
         ...(s.moreTechniques ?? []),
         ...(p.moreTechniques ?? []).filter(
           (t) => !s.techniques.includes(t) && !s.moreTechniques?.includes(t),
         ),
       ],
-      betweenSessions: [...s.betweenSessions, ...(p.betweenSessions ?? [])],
+      betweenSessions: [...s.betweenSessions, ...tasks.slice(0, taskRoom)],
       sources: `${s.sources}, ${kloskoSources(texts(p))}`,
     };
   }),
