@@ -72,8 +72,11 @@ describe('TherapyRelationsService.disconnect: логи и без notifications',
 
   it('без notifications не бросает, связь завершена', async () => {
     const spy = pushOne();
+    const err = jest.spyOn(Logger.prototype, 'error').mockImplementation();
     await expect(make([]).disconnect(C)).resolves.toBeUndefined();
     expect(spy).toHaveBeenCalledTimes(1);
+    // Без сервиса уведомлений ошибки нет: `?.` не даёт TypeError в try/catch.
+    expect(err).not.toHaveBeenCalled();
   });
 });
 
