@@ -41,12 +41,6 @@ export const TECHNIQUES_WITHOUT_SECTION: Readonly<Record<string, KbGap>> = {
     kind: 'theory',
     why: 'позиция терапевта на любой сессии, как и ограниченное родительство: конкретного режима у неё нет',
   },
-  healthy_adult_three_chairs: {
-    kind: 'theory',
-    why:
-      'шаг средней фазы, где клиент сам отвечает любому своему режиму; ' +
-      PHASE,
-  },
   chain_analysis: {
     kind: 'todo',
     why: 'нужно упоминание разбора поступка по звеньям в статье о ПРЛ или разделе режима (Линехан, 1993, гл. 9)',
