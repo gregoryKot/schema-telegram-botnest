@@ -85,7 +85,7 @@ export function diaryTileMeta(loaded: boolean, todayCount: number, lastAt: strin
   if (!loaded) return null;
   if (todayCount > 0) return `Сегодня ${todayCount} ${pluralRu(todayCount, 'запись', 'записи', 'записей')}`;
   if (lastAt) return `Последняя запись — ${fmtAgo(lastAt)}`;
-  return 'Пока записей нет';
+  return ''; // пусто — без подписи: плитка и так зовёт оставить запись (#2047)
 }
 
 /** Самый поздний момент среди записей трёх дневников (за всё время), разборы не в счёт. */

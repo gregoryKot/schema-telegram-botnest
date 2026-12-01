@@ -8,12 +8,12 @@ const decl = (rules: Rule[], sel: string): string => rules.filter((r) => r.selec
 const inEyebrowRow = (body: string): boolean => /grid-row:\s*1\b/.test(body);
 
 describe('шапка раздела на телефоне: действия в строке надписи', () => {
-  it('«Паттерны» (К26): «Библиотека», «Настроить экран» и шестерёнка — одной строкой под подписью (строка 4)', () => {
+  it('«Паттерны» (К26): «Библиотека» и «Настроить экран» — одной строкой под заголовком (строка 3)', () => {
     const rules = readCss('client-schemas.css');
-    expect(decl(rules, '.cs-head-actions')).toMatch(/grid-row:\s*4/);
+    expect(decl(rules, '.cs-head-actions')).toMatch(/grid-row:\s*3/);
     expect(inEyebrowRow(decl(rules, '.cs-head-tools'))).toBe(false);
   });
-  it('«Мой путь»: действия — в строке надписи', () => {
+  it('«Мой профиль»: действия — в строке надписи', () => {
     expect(inEyebrowRow(decl(readCss('client-profile-mobile.css'), '.cpf-head-actions'))).toBe(true);
   });
   it('красный образец: действия без строки сетки не считаются лежащими в строке надписи', () => {

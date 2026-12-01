@@ -1,3 +1,2 @@
-/* Ссылка «Настроить экран» в шапках «Профиля», «Паттернов» и «Практики» (components/customize/CustomizeGear.tsx).
-   Шестерёнка «Настройки» рядом с ней — ds-btn ds-btn--icon из cabinet.css, своего класса у неё нет. */
+/* Ссылка «Настроить экран» в шапках «Профиля», «Паттернов» и «Практики» (components/customize/CustomizeGear.tsx). */
 .cz-link { min-height: 44px; display: inline-flex; align-items: center; flex-shrink: 0; white-space: nowrap; }
