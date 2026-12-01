@@ -1,7 +1,7 @@
 import type { PracticeNotesBuilder } from './types';
 import { buildPracticeTeen } from './practiceTeen';
 import { buildPracticeChildImagery } from './practiceChildImagery';
-import { buildPracticeParentsNeuro } from './practiceParentsNeuro';
+import { buildPracticeParentsCh34 as buildPracticeParentsNeuro } from './practiceParentsCh34';
 import { buildPracticeParentCollusion } from './practiceParentCollusion';
 import { buildPracticeSchool } from './practiceSchool';
 import { buildPracticeChildGroup } from './practiceChildGroup';
