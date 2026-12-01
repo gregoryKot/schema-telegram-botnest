@@ -171,7 +171,11 @@ export const FEATURES: readonly FeatureDef[] = [
   {
     id: 'session',
     title: 'Сессия в кабинете',
-    events: ['cabinet_session_work', 'cabinet_screen_share_on'],
+    events: [
+      'cabinet_session_work',
+      'cabinet_screen_share_on',
+      'cabinet_former_clients_open',
+    ],
   },
   {
     id: 'client-memo',

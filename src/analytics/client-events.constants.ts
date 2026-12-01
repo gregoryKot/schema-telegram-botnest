@@ -55,6 +55,7 @@ export const CLIENT_ANALYTICS_EVENTS = [
   'cabinet_session_work',
   'cabinet_client_memo_saved',
   'cabinet_screen_share_on',
+  'cabinet_former_clients_open',
   'cabinet_guide_open',
   'cabinet_guide_mode_open',
   'cabinet_guide_schema_open',

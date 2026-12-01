@@ -792,6 +792,11 @@ describe('sanitizeMeta', () => {
     expect(sanitizeMeta('concept_guide_journal_entry', leak)).toBeUndefined();
   });
 
+  it('cabinet_former_clients_open: meta игнорируется', () => {
+    const leak = { clients: ['Анна'], clientId: '555' };
+    expect(sanitizeMeta('cabinet_former_clients_open', leak)).toBeUndefined();
+  });
+
   // «Показ экрана» в кабинете: событие только отмечает включение, имена клиентов не принимаются.
   it('cabinet_screen_share_on: meta игнорируется', () => {
     const leak = { clients: ['Анна'], clientId: '555' };
