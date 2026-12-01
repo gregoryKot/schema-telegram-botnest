@@ -21,7 +21,7 @@ import { buildPracticeMbstWithAdhd as buildPracticeMbst } from './practiceNeuroA
 import { buildPracticeMbstGroup } from './practiceMbstGroup';
 import { buildPracticeCouplesWithEmotionalLearning as buildPracticeCouples } from './practiceEmotionalLearning';
 import { buildPracticeInfantModes } from './practiceInfantModes';
-import { buildPracticeKahyaReiss as buildPracticeKahya } from './practiceKahyaReiss';
+import { buildPracticeKahyaReissSimpson as buildPracticeKahya } from './practiceKahyaReissSimpson';
 import { buildPracticeChairworkKellogg } from './practiceChairworkKellogg';
 import { buildPracticeCulturalChairsKellogg } from './practiceCulturalChairsKellogg';
 import { buildPracticeAssertivenessKellogg } from './practiceAssertivenessKellogg';
