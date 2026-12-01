@@ -6,22 +6,24 @@ import { dependenceKlosko } from './kloskoDependence';
 import { KLOSKO_REJECTION } from './kloskoRejectionMore';
 import { mergeExtra, withKloskoFrameAndSchool } from './kloskoFrameSchemas';
 
-const schema = (schemaId: string, over: Partial<SchemaGuide> = {}) =>
-  ({
-    schemaId,
-    goal: 'g',
-    essence: 'E.',
-    need: 'n',
-    coping: { surrender: 's', avoidance: 'A.', overcompensation: 'O.' },
-    modeIds: [],
-    inSession: 'I.',
-    reparenting: 'r',
-    interventions: ['i0'],
-    techniques: ['flashcards'],
-    betweenSessions: [{ kind: 'custom', title: 't', text: 'x' }],
-    sources: '[Арнц, гл. 1]',
-    ...over,
-  }) as SchemaGuide;
+const schema = (
+  schemaId: string,
+  over: Partial<SchemaGuide> = {},
+): SchemaGuide => ({
+  schemaId,
+  goal: 'g',
+  essence: 'E.',
+  need: 'n',
+  coping: { surrender: 's', avoidance: 'A.', overcompensation: 'O.' },
+  modeIds: [],
+  inSession: 'I.',
+  reparenting: 'r',
+  interventions: ['i0'],
+  techniques: ['flashcards'],
+  betweenSessions: [{ kind: 'custom', title: 't', text: 'x' }],
+  sources: '[Арнц, гл. 1]',
+  ...over,
+});
 
 const domain = (...schemas: SchemaGuide[]): SchemaDomainGuide => ({
   domainId: 'd',
