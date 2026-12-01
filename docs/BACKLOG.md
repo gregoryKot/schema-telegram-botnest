@@ -93,7 +93,6 @@
 - 🔴 **Удаление не доходит: результаты YSQ на втором устройстве** — `ysq_result`/`ysq_progress` не сверяются с сервером и заливаются обратно (`webapp/src/components/appShell/useBootstrapLoad.ts:90`, `webapp/src/**/useYsqTest.ts:81-165`); П6 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Удаление не доходит: карточка режима в `schema_flashcards`** — удалённая на сервере остаётся в localStorage и всплывает (`webapp/src/components/SchemaFlashcard.tsx:33,60`); П7 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Убрать нельзя: заметка дня `POST /api/note`** — пустое сохранение заблокировано, DELETE нет (`webapp/src/components/NoteSheet.tsx:51`, `src/api/tracker.controller.ts:157`); П8 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
-- 🔴 **Убрать нельзя: карточки `POST /api/schema-notes` и `POST /api/mode-notes`** — пустые поля отбрасываются, DELETE нет; «Что случилось» оставляет текст после удаления записи (`src/api/notes-partial.ts:1`, `useCaseQuickFlow.ts:222`); видит терапевт; П9 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Убрать нельзя: безопасное место `POST /api/safe-place`** — пустое описание отклоняется 400, DELETE нет (`src/api/exercises.controller.ts:125`); П10 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Убрать нельзя: колесо детства `POST /api/childhood-ratings`** — сброса нет, видит терапевт, зеркало `childhood_wheel_done` не чистится (`src/api/tracker.controller.ts:167`); П11 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - ⬜ **Убрать нельзя: оценки дня `POST /api/rating`** — только перезапись, видят пара и терапевт (`src/api/tracker.controller.ts:57`); П12 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
@@ -212,8 +211,10 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **П9 #1973: карточки схем и режимов убираются** — #1996: `clearFields` очищает поле, `DELETE /api/schema-notes/:id` и `/api/mode-notes/:id` удаляют карточку и id из списка профиля, удалённая запись «Что случилось» забирает свой вклад из карточки режима; в вопросах карточки — «Удалить карточку» с подтверждением.
 - ✅ **П5 #1973: убранная «моя схема» не возвращается** — #1986: `POST /api/settings` сбрасывает и кэш `/api/profile` (`apiCacheRules.data.ts`); тест в `apiCacheRules.test.ts`.
 - ✅ **Убрать нельзя: задание из пункта плана остаётся у клиента (К2 #1973, #1997)** — удаление пункта плана снимает невыполненное задание клиента в той же транзакции, выполненное остаётся историей (`src/therapy/therapy-plan.remove.ts`); кэш заданий и доски терапевта сбрасывается (`apiCacheRules.therapy.ts`, `TASK_KEYS`).
+- ✅ **П9: карточки `POST /api/schema-notes` и `POST /api/mode-notes` убираются** — пустое поле очищается, `DELETE` по записи, «Что случилось» уходит вместе с ней (`src/api/notes-partial.ts`, `useCaseQuickFlow.ts`); опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973), PR #1996.
 - ✅ **Удаление не доходит: текст удалённой практики живёт в плане** — #1989: удаление практики стирает её текст из `PracticePlan`, истории и кэшей (`src/bot/practice-delete.ts`); П3 [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - ✅ **П4 #1840: «План работы» и «Сессии» по макету; силуэт загрузки плана — строки между линиями** — `PlanSkeleton.tsx` без `pp-leaf`, `MAX_LEAF_FILES` 2 → 1 (`webapp/src/styles/dsPrimitives.test.ts`); основная часть — `PlanSide`, `planStatusTone`, `pp-tag` статуса.
 
