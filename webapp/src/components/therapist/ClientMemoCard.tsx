@@ -14,7 +14,7 @@ interface Props {
 }
 
 /** «О клиенте»: свободная заметка терапевта, клиент её не видит; «Сохранить» видна только при правке, пустой текст стирает заметку.
- *  Пустая заметка свёрнута в строку «Добавить о клиенте» (К31). */
+ *  Пустая заметка — одна строка «+ Добавить о клиенте» без заголовка (К31, #2047). */
 export function ClientMemoCard({ client, detail }: Props) {
   const tr = useTr();
   const [stored, setStored] = useState(client.memo ?? '');
@@ -41,15 +41,15 @@ export function ClientMemoCard({ client, detail }: Props) {
     api.trackEvent('cabinet_client_memo_saved', { length: memo?.length ?? 0, cleared: memo === null });
   }
 
+  if (!open) return <section className="pp-block tk-leaf">
+    <button type="button" className="ds-link tk-add-row" onClick={() => { setOpen(true); setFocusField(true); }}>+ Добавить о клиенте</button></section>;
+
   return (
     <section className="pp-block tk-leaf">
       <div className="ds-head-row tk-card-head">
         <h2 className="ds-label tk-sec-label">О клиенте</h2>
-        {open && <span className="ds-sub">{tr('видишь только ты', 'видите только вы')}</span>}
+        <span className="ds-sub">{tr('видишь только ты', 'видите только вы')}</span>
       </div>
-      {!open ? (
-        <button type="button" className="ds-link tk-memo-add" onClick={() => { setOpen(true); setFocusField(true); }}>+ Добавить о клиенте</button>
-      ) : <>
       <LimitedTextarea max={CLIENT_MEMO_MAX} className="ds-textarea" rows={4} value={text}
         aria-label="О клиенте" ref={field} onChange={(e) => { setText(e.target.value); setDone(false); }} />
       {detectCrisisAny(text) && <CrisisCard surface="note" compact />}
@@ -58,7 +58,6 @@ export function ClientMemoCard({ client, detail }: Props) {
         {done && !dirty && <span className="ds-sub" role="status">Сохранено</span>}
         {failed && <span className="tb-error" role="alert">{tr('Не удалось сохранить. Текст остался в поле, попробуй ещё раз.', 'Не удалось сохранить. Текст остался в поле, попробуйте ещё раз.')}</span>}
       </div>
-      </>}
     </section>
   );
 }

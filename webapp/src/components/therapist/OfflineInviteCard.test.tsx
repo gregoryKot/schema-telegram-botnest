@@ -30,9 +30,9 @@ describe('OfflineInviteCard', () => {
   it('без приглашения: объяснение и кнопка; клик создаёт и показывает код', async () => {
     renderCard();
     const btn = await screen.findByText('Пригласить в приложение');
-    expect(screen.getByText(/переедут на его аккаунт/)).toBeTruthy();
+    expect(screen.getByText(/записи карточки переедут на его аккаунт/)).toBeTruthy();
     // S8: перенос — только после ответа терапевта, не сразу по коду.
-    expect(screen.getByText(/кабинет спросит, тот ли/)).toBeTruthy();
+    expect(screen.getByText(/кабинет спросит, тот ли это человек/)).toBeTruthy();
     mockApi.getTherapyInvites.mockResolvedValue([invite(57)]);
     fireEvent.click(btn);
     await waitFor(() => expect(screen.getByText('ABCD1234EF56')).toBeTruthy());
