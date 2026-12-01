@@ -1,69 +1,9 @@
-import type { CSSProperties } from 'react';
+// Данные визитки (терапевт): ссылки, темы, границы, опора, вопросы.
 
-// Data, tokens and static styles for LandingPage (терапевт).
-// Non-component module — keeps LandingPage's component files Fast-Refresh clean.
-
-// ─── Design tokens (local to landing) ────────────────────────────────────────
 export const TG_URL = 'https://t.me/kotlarewski';
 // Сайт практики: запись на консультации. schemehappens уводит сюда,
 // на самом kotlarewski кнопки скроллят к форме на странице.
 export const PRACTICE_BOOKING_URL = 'https://kotlarewski.gr/#booking';
-
-// Hamburger button (mobile nav trigger) – shown only via .menu-btn CSS
-export const menuBtnStyle: CSSProperties = {
-  display: 'none', flexDirection: 'column', justifyContent: 'center', gap: 4,
-  width: 38, height: 38, borderRadius: 'var(--r-8)', border: '1px solid var(--line)',
-  background: 'transparent', cursor: 'pointer', padding: 0, alignItems: 'center',
-};
-export const burgerLine: CSSProperties = { width: 16, height: 1.6, background: 'var(--text)', borderRadius: 'var(--r-2)', display: 'block' };
-
-// ─── Section nav – compact desktop set (≤5 per 2026 nav guidance) ─────────────
-export const NAV_LINKS: { label: string; href: string }[] = [
-  { label: 'Обо мне', href: '#about' },
-  { label: 'Подход',  href: '#approach' },
-  { label: 'Цены',    href: '#prices' },
-  { label: 'Статьи',  href: '/articles' },
-  { label: 'Запись',  href: '#booking' },
-];
-
-// ─── Mobile menu links – fuller list than the compact desktop nav ────────────
-export const MOBILE_LINKS: { label: string; href: string }[] = [
-  { label: 'Обо мне',      href: '#about' },
-  { label: 'С чем работаю', href: '#work' },
-  { label: 'Подход',       href: '#approach' },
-  { label: 'Как начать',   href: '#process' },
-  { label: 'Цены',         href: '#prices' },
-  { label: 'Запись',       href: '#booking' },
-  { label: 'Вопросы',      href: '#faq' },
-  { label: 'Отзывы',       href: '/reviews' },
-  { label: 'Статьи',       href: '/articles' },
-];
-
-// ─── Marquee strips – two different sets ─────────────────────────────────────
-export const TOPICS_A: { label: string; href: string }[] = [
-  { label: 'Схема-терапия',       href: '#approach' },
-  { label: 'Паттерны',            href: '#approach' },
-  { label: 'Отношения',           href: '#booking'  },
-  { label: 'Самооценка',          href: '#booking'  },
-  { label: 'Тревога',             href: '#booking'  },
-  { label: 'Идентичность',        href: '#approach' },
-  { label: 'КПТ',                 href: '#approach' },
-  { label: 'Бесплатное знакомство', href: '#booking' },
-  { label: 'Онлайн-сессии',       href: '#prices'  },
-  { label: 'Отзывы',              href: '/reviews' },
-];
-export const TOPICS_B: { label: string; href: string }[] = [
-  { label: 'Безопасная среда',         href: '#about'    },
-  { label: 'Причины, а не симптомы',   href: '#approach' },
-  { label: 'Ранние убеждения',         href: '#approach' },
-  { label: 'Режимы и схемы',           href: '#approach' },
-  { label: 'Без диагнозов на первой встрече', href: '#approach' },
-  { label: 'Первая встреча бесплатно', href: '#booking'  },
-  { label: 'Доказательный метод',      href: '#approach' },
-  { label: 'Индивидуально',            href: '#prices'   },
-  { label: 'Работаю онлайн',           href: '#prices'   },
-  { label: 'Почему нет отзывов',       href: '/reviews' },
-];
 
 // ─── Work themes (что приносят на сессии) ────────────────────────────────────
 export const WORK_THEMES: { title: string; text: string; id?: string }[] = [
@@ -86,8 +26,9 @@ export const BOUNDARIES: string[] = [
 
 // ─── Trust (этика и качество практики) ───────────────────────────────────────
 export const TRUST: { title: string; text: string }[] = [
-  { title: 'Работаю под супервизией', text: 'Регулярно разбираю свою работу с супервизором. Это профессиональная норма и защита от того, чтобы метод применялся некорректно или не в ваших интересах.' },
-  { title: 'Личная терапия с 2021 года', text: 'Сам постоянно в личной терапии – для меня это часть профессиональной гигиены и условие, без которого не берусь сопровождать других.' },
+  { title: 'Супервизия', text: 'Регулярно разбираю свою работу с более опытным коллегой. Взгляд со стороны замечает то, что изнутри не видно: что я упускаю и где мои собственные реакции мешают работе.' },
+  { title: 'Группы', text: 'Хожу в супервизионные и интервизионные группы. В первых разбор ведёт супервизор, во вторых коллеги разбирают случаи на равных.' },
+  { title: 'Личная терапия', text: 'Шестой год в личной терапии: сопровождать другого можно, только зная этот путь изнутри. Пробовал разные подходы – гештальт, психоаналитическую терапию – и выбрал то, что доказано работает.' },
   { title: 'Конфиденциальность', text: 'Всё, что вы рассказываете, остаётся между нами. Поэтому на сайте нет отзывов клиентов – это вопрос этики, а не отсутствия практики.' },
 ];
 

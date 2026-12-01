@@ -39,4 +39,15 @@ describe('useTheme', () => {
     act(() => result.current.toggle());
     expect(result.current.theme).toBe('dark');
   });
+
+  it('followSystem: без выбора — тема системы и рисуется без записи в localStorage; выбор важнее', () => {
+    window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: true, media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as unknown as typeof window.matchMedia;
+    const { result, unmount } = renderHook(() => useTheme(true));
+    expect(result.current.theme).toBe('dark');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
+    expect(localStorage.getItem('app_theme')).toBeNull();
+    unmount();
+    localStorage.setItem('app_theme', 'light');
+    expect(renderHook(() => useTheme(true)).result.current.theme).toBe('light');
+  });
 });
