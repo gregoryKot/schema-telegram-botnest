@@ -13,4 +13,8 @@ export const COUPLES_REISS_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   eating_group: 'group_ring',
   eating_group_stuck: 'stuck_gate',
   therapist_chemistry_eating: 'chemistry_pair',
+  group_formats: 'group_formats',
+  group_inpatient: 'group_inpatient',
+  group_brief_cbt: 'group_brief_steps',
+  group_psychodynamic: 'group_depth',
 };

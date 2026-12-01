@@ -26,6 +26,11 @@ export const TECHNIQUE_OWN_SIGN_KEYS_MORE = [
   // TechniqueSignsSimpsonI.tsx — заметки «Для терапевта» (Симпсон): застревание группы при РПП, химия терапевта и клиента
   'stuck_gate',
   'chemistry_pair',
+  // TechniqueSignsGroupFormats.tsx — заметки «Для терапевта» о форматах группы (Хендбук, гл. IV.5)
+  'group_formats',
+  'group_inpatient',
+  'group_brief_steps',
+  'group_depth',
 ] as const;
 export type TechniqueOwnSignMore =
   (typeof TECHNIQUE_OWN_SIGN_KEYS_MORE)[number];

@@ -1,6 +1,10 @@
 import type { PracticeNotesBuilder } from './types';
 import { groupMore, groupTechAll, buildGroupRest } from './practiceGroupPlay';
 import * as cc from './practiceGroupCambridgeC';
+import {
+  groupHandbookMore,
+  groupHandbookTechMore,
+} from './practiceGroupHandbook';
 
 /** «Для терапевта»: групповая схема-терапия — рамка и приёмы (собирает practiceSituations.ts). */
 export const buildPracticeGroup: PracticeNotesBuilder = (tr) => [
@@ -17,9 +21,13 @@ export const buildPracticeGroup: PracticeNotesBuilder = (tr) => [
       'Сочетать с индивидуальными сессиями. В программе Фаррелл к группе добавлены 12 индивидуальных [Фаррелл, гл. 3.3]. Индивидуальная схема-терапия вместе с групповой обошла и обычное лечение, и преимущественно групповую, а пациенты реже бросали терапию (Arntz et al., 2022).',
       'Регулярно меняться ролями. Ведущий и вспомогательный терапевт время от времени меняются местами. Пока один занят участником, второй словами и взглядом держит остальных и следит, чтобы ведущий не застрял на одном человеке. Тему встречи готовят заранее, но если в начале всплыло другое, идут за ним [Арнтц ПРЛ, гл. 10].',
     ],
-    more: [...groupMore, ...cc.groupTherapyCambridgeCMore],
+    more: [
+      ...groupMore,
+      ...cc.groupTherapyCambridgeCMore,
+      ...groupHandbookMore,
+    ],
     sources:
-      '[Фаррелл, гл. 2.3, 3–4, 3.4–3.7, 4.1–4.3, 6.2], [Кембридж, гл. 17, бокс 17.1], [Арнтц ПРЛ, гл. 2, 10], Arntz et al., 2022',
+      '[Фаррелл, гл. 2.3, 3–4, 3.4–3.7, 4.1–4.3, 6.2], [Кембридж, гл. 17, бокс 17.1], [Арнтц ПРЛ, гл. 2, 10], Arntz et al., 2022, [Хендбук, гл. IV.5]',
   },
   {
     id: 'group_techniques',
@@ -35,9 +43,13 @@ export const buildPracticeGroup: PracticeNotesBuilder = (tr) => [
       'Начинать с круга. Участники и ведущие встают в круг, ведущие напоминают, что здесь безопасно говорить о чувствах и потребностях, и все укутываются в одну широкую полосу ткани. Упражнение с одним участником — в короткой форме, не дольше 7 минут, или с паузами, чтобы остальные сказали, что взяли для себя [Арнтц ПРЛ, гл. 10].',
     ],
     voice: cc.groupTechniquesVoice(tr),
-    more: [...groupTechAll, ...cc.groupTechniquesCambridgeCMore],
+    more: [
+      ...groupTechAll,
+      ...cc.groupTechniquesCambridgeCMore,
+      ...groupHandbookTechMore,
+    ],
     sources:
-      '[Кембридж, гл. 17, боксы 17.2, 17.3], [Арнтц ПРЛ, гл. 10], [Фаррелл, гл. 2.3, 4.1, 4.2, 4.4, 4.5, 4.6.1–4.6.3, 4.6.6], [Хис, гл. 9]',
+      '[Кембридж, гл. 17, боксы 17.2, 17.3], [Арнтц ПРЛ, гл. 10], [Фаррелл, гл. 2.3, 4.1, 4.2, 4.4, 4.5, 4.6.1–4.6.3, 4.6.6], [Хис, гл. 9], [Хендбук, гл. IV.5]',
   },
   ...buildGroupRest(tr),
 ];
