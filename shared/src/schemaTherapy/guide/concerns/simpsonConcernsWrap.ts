@@ -7,8 +7,10 @@ import type { ConcernGuide, ConcernGuideBuilder } from './types';
 const cat = <T>(a: T[] | undefined, b: T[]): T[] => [...(a ?? []), ...b];
 
 /** Досбор четырёх запросов из книги Симпсон (РПП): карта docs/guide-sources/Симпсон.md, пачка 33. Файлы статей не растут. */
-const withSources = (g: ConcernGuide, chapters: string): ConcernGuide['sources'] =>
-  `${g.sources}, [Симпсон, гл. ${chapters}]`;
+const withSources = (
+  g: ConcernGuide,
+  chapters: string,
+): ConcernGuide['sources'] => `${g.sources}, [Симпсон, гл. ${chapters}]`;
 
 export const buildClusterCWithSimpson: ConcernGuideBuilder = (tr) => {
   const g = buildClusterCGuide(tr);

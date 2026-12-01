@@ -2,8 +2,10 @@ import { buildEatingDisordersWithSimpsonD } from './eatingSimpsonDWrap';
 import { EATING_SIMPSON_I as I } from './eatingSimpsonI';
 import type { ConcernGuideBuilder } from './types';
 
-export const cat = <T>(a: T[] | undefined, b: T[] | undefined): T[] | undefined =>
-  a || b ? [...(a ?? []), ...(b ?? [])] : undefined;
+export const cat = <T>(
+  a: T[] | undefined,
+  b: T[] | undefined,
+): T[] | undefined => (a || b ? [...(a ?? []), ...(b ?? [])] : undefined);
 
 /** Дописывает номера глав в метку «[Симпсон, гл. …]», если их там ещё нет. */
 export const withChapters = (sources: string, add: number[]): string =>
