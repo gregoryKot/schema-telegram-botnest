@@ -99,6 +99,7 @@
     "babel-plugin-istanbul": "^8.0.0",
     "test-exclude": "^8.0.0",
     "glob": "^13.0.6",
+    "cross-spawn": "^7.0.7",
     "eslint-plugin-jsx-a11y": {
       "eslint": "$eslint"
     },
