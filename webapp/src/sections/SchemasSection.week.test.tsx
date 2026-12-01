@@ -131,12 +131,13 @@ describe('паттерн недели', () => {
 });
 
 describe('вводная новичку', () => {
-  it('нет схем: «откуда и зачем» и тест как единственное действие', async () => {
+  it('нет схем: зачем тест одной строкой, без абзаца теории, и тест как единственное действие', async () => {
     mockApi.getProfile.mockResolvedValue(profile([], []));
     const onOpenSchema = vi.fn();
     renderSection(onOpenSchema);
     expect(await screen.findByText('Узнать свои схемы')).toBeTruthy();
-    expect(screen.getByText(/ввёл Джеффри Янг/)).toBeTruthy();
+    expect(screen.getByText(/По 116 утверждениям увидишь/)).toBeTruthy();
+    expect(screen.queryByText(/Джеффри Янг/)).toBeNull();
     fireEvent.click(screen.getByText('Начать тест →'));
     expect(onOpenSchema).toHaveBeenCalledWith({ startTest: true });
   });
