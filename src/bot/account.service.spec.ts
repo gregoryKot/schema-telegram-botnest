@@ -267,6 +267,12 @@ describe('deleteAllUserData — подписка ищется по адресу 
       telegramId: null,
       userId: null,
     });
+    // уже отменённая обезличивается тоже
+    expect(prisma._calls['subscription'][1].data).toEqual({
+      email: null,
+      telegramId: null,
+      userId: null,
+    });
     expect(prisma._calls['subscription'][0].where.OR).toContainEqual({
       userId: 12345n,
     });

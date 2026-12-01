@@ -4,6 +4,7 @@ import { Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { telegramIdFor } from '../auth/telegram-identity';
+import { anonymizeSubscriptions } from '../subscription/subscription-anonymize';
 import { USER_DATA_TABLES } from './user-data-tables';
 
 /**
@@ -92,17 +93,7 @@ export async function deleteAllUserData(
         ],
       },
     }),
-    // Подписки: отмена и обезличивание, платежи остаются без контакта (cron списывает сам — cancelled его останавливает).
-    prisma.subscription.updateMany({
-      where: { OR: [{ userId: uid }, { telegramId: { in: subscriptionIds } }] },
-      data: {
-        status: 'cancelled',
-        nextChargeAt: null,
-        email: null,
-        telegramId: null,
-        userId: null,
-      },
-    }),
+    ...anonymizeSubscriptions(prisma, uid, subscriptionIds),
     // Записи на консультацию не удаляем — это финансовые и календарные записи
     // (оплата, встреча в календаре терапевта), но связь с человеком рвём и по
     // Telegram-id, и по аккаунту: иначе после удаления по id по-прежнему можно

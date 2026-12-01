@@ -39,8 +39,9 @@ export class SubscriptionMineService {
 
   /** Идемпотентна; чужую подписку не тронет. */
   async cancelMine(userId: bigint) {
+    const where = await this.mineWhere(userId);
     const done = await this.prisma.subscription.updateMany({
-      where: await this.mineWhere(userId),
+      where: { ...where, status: { in: ['active', 'past_due'] } },
       data: { status: 'cancelled', nextChargeAt: null },
     });
     if (done.count > 0)
