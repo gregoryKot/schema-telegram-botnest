@@ -146,8 +146,8 @@
     "reason": "согласие с дисклеймером: отзыв согласия = удаление аккаунта DELETE /api/user"
   },
   "POST /api/donation": {
-    "status": "hole",
-    "reason": "email и комментарий донора не стираются ни удалением аккаунта, ни сроком хранения"
+    "status": "action",
+    "reason": "email и комментарий стираются удалением аккаунта (account.delete.ts) и через 30 дней после оплаты (donation-retention.service.ts)"
   },
   "POST /api/event": {
     "status": "action",
@@ -182,10 +182,6 @@
   "POST /api/payment/result": {
     "status": "action",
     "reason": "вебхук платёжной площадки, запись платежа — бухгалтерия, не удаляется человеком"
-  },
-  "POST /api/plan": {
-    "status": "hole",
-    "reason": "план практики не отменить и не удалить, practice_reminder всё равно приходит"
   },
   "POST /api/plan/:param/checkin": {
     "status": "overwrite",

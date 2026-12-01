@@ -30,6 +30,7 @@ const settings = (over: Partial<SendSettings> = {}): SendSettings => ({
   chatId: null,
   hasPush: true,
   pausedUntil: null,
+  remindersOn: true,
   ...over,
 });
 

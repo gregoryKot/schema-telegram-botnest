@@ -29,4 +29,5 @@ export const CRON_LEASE_REGISTRY: Record<
   weeklyRepeatDigest: { window: 'daily', cron: '23 9 * * 1,2' },
   midnightPlanner: { window: 'hourly', cron: '0 0 * * *' },
   subscriptionChargeDue: { window: 'hourly', cron: '0 * * * *' },
+  donationPiiRetention: { window: 'daily', cron: '17 4 * * *' },
 };
