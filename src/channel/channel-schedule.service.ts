@@ -6,8 +6,10 @@ import {
   dueSlot,
   mskParts,
   postedInSlot,
-  type HealthyAdultSlot,
+  slotStartAt,
+  type ChannelScheduleSettings,
 } from '../bot/healthy-adult.schedule';
+import { ChannelScheduleSettingsService } from './channel-schedule-settings.service';
 import { DeliveryLogService } from './delivery-log.service';
 import { planRetry } from './retry-plan';
 import { notifyAdminWithFallback } from '../utils/admin-alert';
@@ -24,30 +26,22 @@ import {
 
 /** Часовой пояс расписания канала (единый для broadcast, не per-user). */
 const POST_TZ = 'Europe/Moscow';
-// Тики каждые 5 минут внутри окон 09:00–10:55 и 18:00–19:55 МСК. Публикует не
-// каждый тик — а один раз за окно, в детерминированно-случайную минуту (jitter,
-// см. healthy-adult.schedule): время гуляет ото дня ко дню, но переживает
-// рестарт — setTimeout-задержка потерялась бы при деплое.
-const MORNING_CRON = '*/5 9,10 * * *';
+// Один тик в минуту: слоты и дни задаёт владелец (ChannelScheduleSettings), а
+// публикует не каждый тик — один раз за слот, в его минуту (при «не ровно» —
+// детерминированно-случайную, см. healthy-adult.schedule).
+const TICK_CRON = '* * * * *';
 /**
  * Досылка долга — своим тиком, шире окна публикации. Пост, вышедший на
  * последнем тике окна, иначе оставался бы недосланным: повторять было уже
  * нечем (инцидент 2026-08-09).
  */
 const CATCH_UP_CRON = '*/15 * * * *';
-const EVENING_CRON = '*/5 18,19 * * *';
 /** Кто держит флаг публикации, пока идёт тик, — так его назовёт отказ /zv и админки. */
 export const SCHEDULE_HOLDER = 'пост по расписанию';
-/** Имя слота для владельца и для журнала отправок. */
-const SLOT_NAME: Record<HealthyAdultSlot, string> = {
-  morning: 'утро',
-  evening: 'вечер',
-};
-
 /**
- * Когда каналу «Здоровый Взрослый» пора говорить: дважды в день, утром
- * (~10:00 ±час) и вечером (~19:00 ±час), в случайную минуту, чтобы не выглядеть
- * ботом. Что именно и куда уходит — дело ChannelPublisherService: этот сервис
+ * Когда каналу «Здоровый Взрослый» пора говорить: по расписанию из админки
+ * (по умолчанию 09:00 и 18:00 МСК, случайная минута, чтобы не выглядеть
+ * ботом). Имя слота — его время ('09:00'): оно идёт в журнал и владельцу. Что именно и куда уходит — дело ChannelPublisherService: этот сервис
  * решает только «пора / не пора / хватит пробовать».
  */
 @Injectable()
@@ -70,29 +64,17 @@ export class ChannelScheduleService {
     private readonly phrases: HealthyAdultService,
     private readonly deliveries: DeliveryLogService,
     private readonly cronLeader: CronLeaderService,
+    private readonly settings: ChannelScheduleSettingsService,
   ) {}
 
-  @Cron(MORNING_CRON, { name: 'healthyAdultMorning', timeZone: POST_TZ })
-  async tickMorning() {
+  @Cron(TICK_CRON, { name: 'healthyAdultTick', timeZone: POST_TZ })
+  async tick() {
     // Без аренды второй инстанс (масштабирование/рестарт) продублирует пост
-    // подписчикам канала в то же окно — один и тот же слот выйдет дважды.
+    // подписчикам канала в тот же слот — один и тот же слот выйдет дважды.
     if (
       !(await this.cronLeader.claimRun(
-        'healthyAdultMorning',
-        LEASE_WINDOW.fiveMinutes,
-      ))
-    )
-      return;
-    await this.maybePost();
-  }
-
-  @Cron(EVENING_CRON, { name: 'healthyAdultEvening', timeZone: POST_TZ })
-  async tickEvening() {
-    // Тот же риск, что и у утреннего тика, но для вечернего окна.
-    if (
-      !(await this.cronLeader.claimRun(
-        'healthyAdultEvening',
-        LEASE_WINDOW.fiveMinutes,
+        'healthyAdultTick',
+        LEASE_WINDOW.everyMinute,
       ))
     )
       return;
@@ -101,8 +83,8 @@ export class ChannelScheduleService {
 
   @Cron(CATCH_UP_CRON, { name: 'healthyAdultCatchUp', timeZone: POST_TZ })
   async tickCatchUp() {
-    // Единственный вход досылки: из maybePost под арендой утра/вечера фраза в
-    // 9–10 и 18–19 уходила дважды (аудит 2026-10). Аренда разводит и инстансы.
+    // Единственный вход досылки: из maybePost под арендой тика фраза в
+    // слоте уходила дважды (аудит 2026-10). Аренда разводит и инстансы.
     if (
       !(await this.cronLeader.claimRun(
         'healthyAdultCatchUp',
@@ -137,14 +119,15 @@ export class ChannelScheduleService {
 
   private async postIfDue(now: Date): Promise<void> {
     try {
-      const slot = dueSlot(now, await this.phrases.lastPostAt());
+      const cfg = await this.settings.get();
+      const slot = dueSlot(now, await this.phrases.lastPostAt(), cfg);
       // Слот закрыт: долг досылает только tickCatchUp (см. там), не этот тик.
       if (!slot) return;
       const day = mskParts(now).dateKey;
       const key = `${day}:${slot}`;
       if (!this.attempts.allow(key)) return;
 
-      const res = await this.publisher.publish(SLOT_NAME[slot]);
+      const res = await this.publisher.publish(slot);
       if (res.posted) {
         this.attempts.reset(key);
         // Частичный успех: слот закрыт (повтор дал бы дубль там, где пост уже
@@ -154,18 +137,16 @@ export class ChannelScheduleService {
         // Исход неизвестен — не «дошлю», а «проверить вручную» (хвост R7).
         const { failed, unknown } = splitUnknown(res.failed);
         const report = { failed, silent: res.silent };
-        if (shouldReportSlot(report, day, slot))
-          await this.alert(slotReportText(SLOT_NAME[slot], report), failed);
-        await this.warnUnknown(key, SLOT_NAME[slot], unknown);
+        if (shouldReportSlot(report, day, slot === cfg.times[0]))
+          await this.alert(slotReportText(slot, report), failed);
+        await this.warnUnknown(key, slot, unknown);
         return;
       }
 
       const { attempt, exhausted } = this.attempts.fail(key);
       // Владельца будим один раз — когда стало ясно, что само не починится.
       if (exhausted)
-        await this.alert(
-          `Канал ЗВ (${SLOT_NAME[slot]}): не вышло ничего\n${res.message}`,
-        );
+        await this.alert(`Канал ЗВ (${slot}): не вышло ничего\n${res.message}`);
       else
         this.logger.warn(
           `healthy-adult ${slot}: попытка ${attempt} не удалась — ${res.message}`,
@@ -191,20 +172,21 @@ export class ChannelScheduleService {
   }
 
   private async retryDebt(now: Date): Promise<void> {
-    const slot = catchUpSlot(now);
+    const cfg = await this.settings.get();
+    const slot = catchUpSlot(now, cfg);
     if (!slot) return;
     const slotKey = `${mskParts(now).dateKey}:${slot}`;
     const key = `${slotKey}:повтор`;
     if (!this.retries.allow(key)) return;
-    const name = SLOT_NAME[slot];
-    // Окно слота длится два часа, поэтому трёх часов назад заведомо хватает.
-    const since = new Date(now.getTime() - 3 * 60 * 60 * 1000);
+    const name = slot;
+    // Долг считается с начала слота: досылка живёт до начала следующего.
+    const since = slotStartAt(now, slot);
     const plan = planRetry(await this.deliveries.slotRows(name, since));
     if (!plan) return;
     // Пост мог выйти — не досылаем, просим проверить руками (хвост R7).
     await this.warnUnknown(slotKey, name, plan.unknown);
     if (plan.platforms.length === 0) return;
-    const owner = await this.slotOwner(now, slot);
+    const owner = await this.slotOwner(now, slot, cfg);
     if (owner === 'tick') return;
     // Слот не вышел нигде — досылка его первый выход (хвост волны 9).
     const firstOut = owner === 'catchUp' && !plan.delivered;
@@ -231,11 +213,16 @@ export class ChannelScheduleService {
    * ожившей площадке второй пост. Окно закрылось — слот берёт досылка
    * (`catchUp`), но не в полёт публикации. Пост вышел — добор долга (`posted`).
    */
-  private async slotOwner(now: Date, slot: HealthyAdultSlot) {
+  private async slotOwner(
+    now: Date,
+    slot: string,
+    cfg: ChannelScheduleSettings,
+  ) {
     const lastPostAt = await this.phrases.lastPostAt();
-    if (postedInSlot(now, lastPostAt, slot)) return 'posted';
+    if (postedInSlot(now, lastPostAt, slot, cfg)) return 'posted';
     const tick =
-      dueSlot(now, lastPostAt) === slot || !!this.publisher.inFlight.holder;
+      dueSlot(now, lastPostAt, cfg) === slot ||
+      !!this.publisher.inFlight.holder;
     return tick ? 'tick' : 'catchUp';
   }
 

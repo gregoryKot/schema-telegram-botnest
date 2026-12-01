@@ -82,6 +82,7 @@ export const CONCERN_IDS: readonly string[] = [
   'relationship_patterns',
   'infant_regulation',
   'addictions',
+  'older_adults',
 ];
 
 /** Свой режим терапевта: `cm_<id TherapistCustomMode>` (webapp/src/components/modeMap/useCustomModes.ts). */

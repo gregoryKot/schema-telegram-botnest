@@ -25,7 +25,7 @@ export function ClientMemoCard({ client, detail }: Props) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [focusField, setFocusField] = useState(false); // раскрыли строку — фокус в поле
   useEffect(() => { if (focusField) field.current?.focus(); }, [focusField]);
-  const dirty = text.trim() !== stored; useDraftAutosave(draftKey, { text: dirty ? text : '' });
+  const dirty = text.trim() !== stored; const clearDraft = useDraftAutosave(draftKey, { text: dirty ? text : '' });
 
   async function save() {
     const memo = text.trim() || null;
@@ -35,6 +35,7 @@ export function ClientMemoCard({ client, detail }: Props) {
     setFailed(!ok);
     setDone(ok);
     if (!ok) return;
+    clearDraft(); // не ждём пассивного эффекта: «Сохранено» уже видно, черновика быть не должно
     setText(memo ?? '');
     setStored(memo ?? '');
     api.trackEvent('cabinet_client_memo_saved', { length: memo?.length ?? 0, cleared: memo === null });

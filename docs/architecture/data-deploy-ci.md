@@ -11,7 +11,7 @@
 | домен | модели |
 |---|---|
 | аккаунт и вход | User, AuthProvider, WebSession, LoginTicket, EmailToken |
-| трекер потребностей и тесты | Rating, Note, YsqProgress, YsqResult, YsqResultHistory, ChildhoodRating |
+| трекер потребностей и тесты | Rating, Note, UserAchievement, YsqProgress, YsqResult, YsqResultHistory, ChildhoodRating |
 | дневники и самопомощь | SchemaDiaryEntry, ModeDiaryEntry, GratitudeDiaryEntry, DiaryDraft, UserSchemaNote, UserModeNote, UserBeliefCheck, UserPhraseCheck, UserLetter, UserSafePlace, UserFlashcard |
 | практики | UserPractice, PracticePlan, PracticeSession |
 | терапия и пары | Pair, TherapyRelation, TherapistRequest, UserTask, TherapistNote, TherapyPlanItem, TherapyPath, TherapyPathPhase, ClientConceptualization, TherapistCustomMode, ModeMap |

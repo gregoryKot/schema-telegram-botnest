@@ -59,6 +59,8 @@ export const LOST_ON_CONFLICT = {
 export const LOST_UNSHOWN: Record<string, string> = {
   AppActivity:
     'отметка «был в приложении в этот день»: у цели за тот же день своя, день не теряется',
+  UserAchievement:
+    'то же достижение у цели уже закреплено — оно остаётся, теряется только дубль',
   DiaryDraft:
     'таблица без писателя (черновики в localStorage), у цели свой черновик того же типа',
 };

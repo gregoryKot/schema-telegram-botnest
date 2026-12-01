@@ -32,6 +32,7 @@ export const CONCERN_SIGN: Record<string, GuideSign> = {
   relationship_patterns: 'roots',
   infant_regulation: 'child_care',
   addictions: 'scales',
+  older_adults: 'horizon',
 };
 
 /** Оттенок статьи; новая статья без строки здесь остаётся бирюзой — сверку держит guideReferenceHues.test.ts. */
@@ -52,6 +53,7 @@ export const CONCERN_HUE: Record<string, PaperHue> = {
   relationship_patterns: PAPER_HUE.clay,
   infant_regulation: PAPER_HUE.peach,
   addictions: PAPER_HUE.plum,
+  older_adults: PAPER_HUE.moss,
 };
 
 export const concernGuideLook = (id: string): SheetLook => ({

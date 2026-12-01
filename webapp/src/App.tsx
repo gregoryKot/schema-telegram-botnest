@@ -25,7 +25,10 @@ import { LINKS_PAGE_ALIASES } from './pages/links/linksAliases';
 import { LoginRoute } from './pages/login/LoginRoute'; // вход и служебные — после прочих: их PaperOutcome (sceneKit) иначе переставляет CSS-чанки (b26)
 import { AuthCallback } from './pages/AuthCallback';
 import { TwoFactorChallengePage } from './pages/TwoFactorChallengePage'; // не ленивый: ячейки кода общие с /account (главный поток) — иначе auth-login.css уезжает в общий чанк раньше index.css (check-css-link-order)
+import { ScreenShareHidden } from './components/appShell/ScreenShareHidden';
 const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage }))); // lazy: тянет редактор TipTap, главному бандлу он не нужен
+// Админка с календарём и деньгами; на «Показе экрана» — заглушка.
+const adminElement = <Suspense fallback={null}><ScreenShareHidden stub><AdminPage /></ScreenShareHidden></Suspense>;
 import { BookingPaidRoute } from './components/booking/BookingPaidRoute';
 const BookingLinkPage = lazy(() => import('./pages/BookingLinkPage').then(m => ({ default: m.BookingLinkPage }))); // не в главном чанке: страница по ссылке
 const SubscribePage = lazy(() => import('./pages/SubscribePage').then(m => ({ default: m.SubscribePage }))); // не в главном чанке: редкая страница по ссылке
@@ -83,7 +86,7 @@ const personalRoutes = [
     ],
   },
   // Вне бренда визитки — осознанно: /admin и редиректы — служебный инструмент, одинаковый на обоих доменах.
-  { path: '/admin',          element: <Suspense fallback={null}><AdminPage /></Suspense> },
+  { path: '/admin',          element: adminElement },
   { path: '/booking-admin',  element: <Navigate to="/admin" replace /> },
   { path: '/articles-admin', element: <Navigate to="/admin" replace /> },
   // /subscribe и /donate — на .light-lock + styles/auth-pay.css (PR #740):
@@ -108,7 +111,7 @@ const appRoutes = [
   { path: '/offer',          element: <OfferPage /> },
   // Admin panel is gated by its own key (not the app login), so it's reachable
   // on the app domain too — otherwise /admin here falls through to the login/app.
-  { path: '/admin',          element: <Suspense fallback={null}><AdminPage /></Suspense> },
+  { path: '/admin',          element: adminElement },
   { path: '/booking-admin',  element: <Navigate to="/admin" replace /> },
   { path: '/articles-admin', element: <Navigate to="/admin" replace /> },
   { path: '/login',          element: <LoginRoute /> },
@@ -121,7 +124,7 @@ const appRoutes = [
   {
     element: <RequireAuth />,
     children: [
-      { path: '/account',       element: <AccountPage /> },
+      { path: '/account',       element: <ScreenShareHidden stub><AccountPage /></ScreenShareHidden> },
       { path: '/account/merge', lazy: mergeRoute },
       {
         element: <AppShell />,

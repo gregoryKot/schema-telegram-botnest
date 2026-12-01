@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Patch,
+  Put,
   Delete,
   Body,
   Param,
@@ -23,6 +24,9 @@ import {
   ImportPhrasesDto,
   UpdatePhraseDto,
 } from '../bot/healthy-adult.dto';
+import { UpdateScheduleDto } from '../channel/channel-schedule.dto';
+import { ChannelScheduleSettingsService } from '../channel/channel-schedule-settings.service';
+import { nextPostAt } from '../bot/healthy-adult.schedule';
 import { findIssues } from '../bot/healthy-adult.quality';
 import { formatImportReport } from '../bot/healthy-adult.import';
 
@@ -42,6 +46,7 @@ export class HealthyAdultAdminController {
   constructor(
     private readonly phrases: HealthyAdultService,
     private readonly publisher: ChannelPublisherService,
+    private readonly schedule: ChannelScheduleSettingsService,
     config: ConfigService,
   ) {
     this.adminKey = config.get<string>('ADMIN_BOOKING_KEY') ?? '';
@@ -123,6 +128,30 @@ export class HealthyAdultAdminController {
   async poolStatus(@Headers('x-admin-key') key: string) {
     assertAdminKey(key, this.adminKey);
     return this.phrases.poolStatus();
+  }
+
+  /** Расписание канала и ближайший пост (null — пауза). */
+  @Get('schedule')
+  async getSchedule(@Headers('x-admin-key') key: string) {
+    assertAdminKey(key, this.adminKey);
+    return this.scheduleView(await this.schedule.get());
+  }
+
+  /** Сохранить расписание: действует с ближайшего тика, без деплоя. */
+  @Put('schedule')
+  async putSchedule(
+    @Body() dto: UpdateScheduleDto,
+    @Headers('x-admin-key') key: string,
+  ) {
+    assertAdminKey(key, this.adminKey);
+    return this.scheduleView(await this.schedule.save(dto));
+  }
+
+  private scheduleView(s: Awaited<ReturnType<typeof this.schedule.get>>) {
+    return {
+      ...s,
+      nextPostAt: nextPostAt(new Date(), s)?.toISOString() ?? null,
+    };
   }
 
   /**
