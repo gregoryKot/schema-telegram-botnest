@@ -1,4 +1,5 @@
 import { TG_URL } from './constants';
+import { OPERATOR_INN, OPERATOR_NAME, OPERATOR_STATUS } from '../../legal/operator';
 
 interface ChromeProps { phone: boolean; theme: 'light' | 'dark'; onToggleTheme: () => void }
 
@@ -23,10 +24,13 @@ export function PlaqueHeader({ phone, theme, onToggleTheme, onBook, open }: Chro
 export function PlaqueFooter({ phone, theme, onToggleTheme }: ChromeProps) {
   return (
     <footer className="pq-foot">
-      <span>Григорий Котляревский. Работаю в подходе схема-терапия, онлайн.</span>
+      <span>© {new Date().getFullYear()} {OPERATOR_NAME} · {OPERATOR_STATUS} · ИНН {OPERATOR_INN}</span>
       <nav aria-label="Ссылки">
         {phone && <><ThemeBtn theme={theme} onToggleTheme={onToggleTheme} /><TgA /></>}
-        <a href="/articles">Статьи</a>{!phone && ' · '}<a href="/privacy">Политика конфиденциальности</a>
+        <a href="/articles">Статьи</a>
+        <a href="/reviews">Отзывы</a>
+        <a href="/privacy">Политика конфиденциальности</a>
+        <a href="/offer">Оферта</a>
       </nav>
     </footer>
   );
