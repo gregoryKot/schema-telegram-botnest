@@ -318,7 +318,7 @@ describe('TherapistClientSheet — вкладка «Сессии» (заметк
 
   it('без заметок — "Заметок пока нет", кнопка «Сохранить» задизейблена', async () => {
     await openSessionsTab();
-    const saveBtn = screen.getByText('Сохранить') as HTMLButtonElement;
+    const saveBtn = screen.getByText('Сохранить итог сессии') as HTMLButtonElement;
     expect(saveBtn.disabled).toBe(true);
   });
 
@@ -329,7 +329,7 @@ describe('TherapistClientSheet — вкладка «Сессии» (заметк
     fireEvent.change(screen.getByPlaceholderText('Наблюдения, гипотезы, динамика, план следующей встречи…'), {
       target: { value: 'Хорошая динамика' },
     });
-    fireEvent.click(screen.getByText('Сохранить'));
+    fireEvent.click(screen.getByText('Сохранить итог сессии'));
 
     await waitFor(() => expect(mockApi.createTherapistNote).toHaveBeenCalledWith(7, expect.any(String), 'Хорошая динамика', [], []));
     await screen.findByText('Хорошая динамика');
@@ -343,7 +343,7 @@ describe('TherapistClientSheet — вкладка «Сессии» (заметк
     fireEvent.change(screen.getByPlaceholderText('Наблюдения, гипотезы, динамика, план следующей встречи…'), {
       target: { value: 'Заметка' },
     });
-    fireEvent.click(screen.getByText('Сохранить'));
+    fireEvent.click(screen.getByText('Сохранить итог сессии'));
 
     await screen.findByText('Не удалось сохранить заметку');
   });
