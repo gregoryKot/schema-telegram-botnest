@@ -97,6 +97,14 @@ describe('DonationService.create — Robokassa выключена (dev)', () => 
     expect(created.source).toBe('app');
   });
 
+  it('userId вошедшего донора записывается в строку, у анонима — null', async () => {
+    const { service, prisma } = makeService({ robokassaEnabled: false });
+    await service.create({ amount: 100, userId: 9n });
+    await service.create({ amount: 100 });
+    expect(prisma.donation.create.mock.calls[0][0].data.userId).toBe(9n);
+    expect(prisma.donation.create.mock.calls[1][0].data.userId).toBeNull();
+  });
+
   it('source: "game" сохраняется как есть', async () => {
     const { service, prisma } = makeService({ robokassaEnabled: false });
     await service.create({ amount: 50, source: 'game' });
