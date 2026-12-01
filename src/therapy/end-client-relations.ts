@@ -19,17 +19,25 @@ import { RelationEndReason } from './relation-end-reason';
 // повторный DELETE без живой связи чужие данные клиента не меняет.
 //
 // Офлайн-клиентов (clientId NULL) здесь нет: их удаляет remove-client.ts.
-// Возвращает число завершённых связей.
+// Возвращает число завершённых связей; `activeTherapists`, если передан,
+// получает терапевтов, чья АКТИВНАЯ связь закончилась в этом вызове (кому
+// сообщить об уходе клиента).
 export async function endClientRelations(
   tx: Prisma.TransactionClient,
   scope: { clientId: bigint; therapistId?: bigint },
   reason: RelationEndReason,
+  activeTherapists?: bigint[],
 ): Promise<number> {
   const live = await tx.therapyRelation.findMany({
     where: { ...scope, status: { in: LIVE } },
-    select: { id: true, therapistId: true },
+    select: { id: true, therapistId: true, status: true },
   });
   if (live.length === 0) return 0;
+  activeTherapists?.push(
+    ...new Set(
+      live.filter((r) => r.status === 'active').map((r) => r.therapistId),
+    ),
+  );
   await tx.therapyRelation.updateMany({
     where: { id: { in: live.map((r) => r.id) }, status: { in: LIVE } },
     data: {
