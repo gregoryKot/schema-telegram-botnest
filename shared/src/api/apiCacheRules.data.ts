@@ -89,6 +89,16 @@ const BASE_RULES: Rule[] = [
       { prefix: '/api/plans/history' },
     ],
   },
+  // Удаление плана убирает его и из ожидающих, и из истории, и из «Мой путь».
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/plan\/(\d+)$/,
+    targets: (m) => [
+      '/api/plan/pending',
+      `/api/plan/${m[1]}`,
+      { prefix: '/api/plans/history' },
+    ],
+  },
   // GET /api/pair отдаёт pendingCode — созданное приглашение обязано быть
   // видно сразу, иначе экран пары ещё 15 секунд показывает «приглашения нет».
   simple('POST', /^\/api\/pair\/invite$/, '/api/pair'),

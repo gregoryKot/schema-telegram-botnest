@@ -9,6 +9,7 @@ import { BookingNotifyService } from './booking-notify.service';
 import { BookingConfirmRetryService } from './booking-confirm-retry.service';
 import { BookingCalendarReconcileService } from './booking-calendar-reconcile.service';
 import { BookingRetentionService } from './booking-retention.service';
+import { DonationRetentionService } from '../donation/donation-retention.service';
 import { SlotService } from './slot.service';
 import { AvailabilityService } from './availability.service';
 import { SlotOverrideService } from './slot-override.service';
@@ -49,5 +50,6 @@ export const BOOKING_PROVIDERS = [
   RobokassaService,
   PricingService,
   DonationService,
+  DonationRetentionService,
   SubscriptionService,
 ];

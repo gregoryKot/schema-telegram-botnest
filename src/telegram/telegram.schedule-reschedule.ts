@@ -7,7 +7,10 @@ import { localDateString } from '../notification/notification.time';
 
 export interface RescheduleDeps {
   botService: Pick<BotService, 'getUserSettings'>;
-  notificationService: Pick<NotificationService, 'cancel' | 'hasPending'>;
+  notificationService: Pick<
+    NotificationService,
+    'cancel' | 'cancelTypes' | 'hasPending'
+  >;
   plannerService: Pick<NotificationPlannerService, 'scheduleReminder'>;
 }
 
@@ -23,7 +26,11 @@ export async function rescheduleForUser(
     await notificationService.cancel(userId, 'summary');
   // Без согласия напоминаний нет, как и в ночном обходе (getAllUsersWithSettings).
   if (!s?.notifyEnabled || !s.notifyReminderEnabled || !s.disclaimerAccepted) {
-    await notificationService.cancel(userId, 'reminder');
+    await notificationService.cancelTypes(userId, [
+      'reminder',
+      'pre_reminder',
+      'practice_reminder',
+    ]);
     return;
   }
   // На паузе ничего не планируем — юзер попросил тишины

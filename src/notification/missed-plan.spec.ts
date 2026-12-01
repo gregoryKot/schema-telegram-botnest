@@ -69,7 +69,16 @@ function world(tz: string, hour: number) {
   const plan = (day: string) =>
     practices.createPlan(1n, 'attachment', 'Позвонить другу', day);
   const walk = () => planner.planDay(user, FRIDAY_WALK);
-  return { practices, asked, plan, walk };
+  /** Напоминание о практике, как его ставит POST /api/plan. */
+  const remind = (day: string) =>
+    new NotificationService(db as never).schedule(
+      1n,
+      'practice_reminder',
+      new Date(`${day}T07:00:00Z`),
+    );
+  const reminders = () =>
+    rows.filter((r) => r.type === 'practice_reminder' && !r.cancelledAt).length;
+  return { practices, asked, plan, walk, remind, reminders };
 }
 
 describe('вопрос о невыполненном плане: обход ставит, отметка снимает', () => {
@@ -127,5 +136,52 @@ describe('вопрос о невыполненном плане: обход ст
       NotFoundException,
     );
     expect(w.asked()).toHaveLength(1);
+  });
+});
+
+describe('напоминание о практике: отметка и удаление плана снимают его из очереди', () => {
+  it('план → удаление → в очереди ничего нет, вопрос о дне тоже снят', async () => {
+    const w = world(VLADIVOSTOK, 8);
+    const friday = await w.plan(FRIDAY);
+    await w.remind(FRIDAY);
+    await w.walk();
+    expect(w.reminders()).toBe(1);
+    await w.practices.deletePlan(1n, friday.id);
+    expect(w.reminders()).toBe(0);
+    expect(w.asked()).toEqual([]);
+    expect(
+      await w.practices.getPlan(1n, friday.id).catch(() => null),
+    ).toBeNull();
+  });
+
+  it('отметка плана снимает напоминание о нём', async () => {
+    const w = world(VLADIVOSTOK, 8);
+    const friday = await w.plan(FRIDAY);
+    await w.remind(FRIDAY);
+    await w.practices.checkinPlan(1n, friday.id, true);
+    expect(w.reminders()).toBe(0);
+  });
+
+  it('второй план с напоминанием держит его до своей отметки', async () => {
+    const w = world(VLADIVOSTOK, 8);
+    const first = await w.practices.createPlan(
+      1n,
+      'attachment',
+      'a',
+      FRIDAY,
+      7,
+    );
+    await w.practices.createPlan(1n, 'attachment', 'b', FRIDAY, 7);
+    await w.remind(FRIDAY);
+    await w.practices.deletePlan(1n, first.id);
+    expect(w.reminders()).toBe(1);
+  });
+
+  it('чужой план не удаляется — 404', async () => {
+    const w = world(VLADIVOSTOK, 8);
+    const friday = await w.plan(FRIDAY);
+    await expect(w.practices.deletePlan(2n, friday.id)).rejects.toThrow(
+      NotFoundException,
+    );
   });
 });

@@ -296,6 +296,7 @@ describe('AccountService.getSendSettingsFor', () => {
       chatId: 1n,
       hasPush: false,
       pausedUntil: null,
+      remindersOn: true,
     });
     // Адрес взят из привязки, а НЕ из userId: писать по веб-номеру некуда.
     expect(result.get('1000000000000002')).toEqual({
@@ -306,6 +307,7 @@ describe('AccountService.getSendSettingsFor', () => {
       chatId: 777n,
       hasPush: false,
       pausedUntil: new Date('2026-07-20T00:00:00Z'),
+      remindersOn: true,
     });
     expect(prisma.user.findMany).toHaveBeenCalledWith({
       where: { id: { in: [1n, 1_000_000_000_000_002n] } },
@@ -315,6 +317,8 @@ describe('AccountService.getSendSettingsFor', () => {
         notifyQuietStart: true,
         notifyQuietEnd: true,
         notifyPausedUntil: true,
+        notifyEnabled: true,
+        notifyReminderEnabled: true,
         addressForm: true,
         authProviders: {
           where: { provider: 'telegram' },

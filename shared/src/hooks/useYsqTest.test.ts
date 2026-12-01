@@ -22,8 +22,8 @@ import {
   YSQ_PROGRESS_EVENT,
   YSQ_RESULT_EVENT,
   clearYsqProgress,
-  useYsqLocalState,
 } from './ysqProgressStore';
+import { useYsqLocalState } from './ysqProgressHooks';
 import { TASKS_CHANGED_EVENT } from '../tasks/tasksChanged';
 
 function makeApi(overrides: Partial<YsqApi> = {}): YsqApi {
