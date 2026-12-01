@@ -8,7 +8,7 @@
 .pl-main .pl-add { padding: 16px 0; }
 .pl-side { gap: 8px; }
 .pl-worked-row { display: flex; flex-direction: column; gap: 2px; padding: 11px 0; border-top: 1px solid var(--panel-line); }
-@media (min-width: 1024px) { .pl-cols { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 40px; } }
+@media (min-width: 1024px) { .pl-cols:has(> .pl-side) { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 40px; } }
 .ph-track { display: flex; flex-direction: column; gap: 4px; }
 /* Фаза — блок между линиями; лист-опора (pp-leaf--anchor) только у текущей. Два класса — сильнее .pp-block. */
 .ph-card { display: flex; flex-direction: column; gap: 8px; }

@@ -5,7 +5,6 @@
    переносятся второй строкой. */
 .cs-head { align-items: flex-end; gap: 16px 24px; }
 .cs-head-text { flex: 1 1 240px; min-width: 0; }
-.cs-head-sub { margin-top: 8px; }
 .cs-head-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 12px; min-width: 0; margin-left: auto; }
 /* Вкладки «Схемы / Режимы / Потребности» на 320–374: ширина по словам, а не поровну — «Потребности» целиком,
    без многоточия (ревью g5 r1; r3: на 341–345 порог 340 оставлял «Потребнос…»). */
@@ -197,16 +196,15 @@
 /* Мост на «Карту себя» во вкладке «Режимы» — тихая ссылка, зона нажатия ≥44. */
 .ds-link.cs-selfmap-link { align-self: flex-start; min-height: 44px; margin: 4px 0 12px; }
 
-/* Телефон: «Библиотека», «Настроить экран» и шестерёнка — одна строка под подписью. */
+/* Телефон: «Библиотека» и «Настроить экран» — одна строка под заголовком. */
 .cs-head-tools { display: contents; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .cs-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; row-gap: 0; }
   .cs-head-text { display: contents; }
   .cs-head .ds-eyebrow { grid-column: 1; grid-row: 1; align-self: center; }
   .cs-head .ds-h1 { grid-column: 1 / -1; grid-row: 2; }
-  .cs-head-sub { grid-column: 1 / -1; grid-row: 3; }
-  /* «Библиотека» и «Настроить экран» с шестерёнкой — одной строкой под подписью: слева и справа. */
-  .cs-head-actions { grid-column: 1 / -1; grid-row: 4; margin-left: 0; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 4px; margin-top: var(--space-12); }
+  /* «Библиотека» слева, «Настроить экран» справа. */
+  .cs-head-actions { grid-column: 1 / -1; grid-row: 3; margin-left: 0; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 4px; margin-top: var(--space-12); }
   .cs-head-tools { display: flex; align-items: center; gap: 4px; }
   .cs-head-lib { order: -1; }
 }

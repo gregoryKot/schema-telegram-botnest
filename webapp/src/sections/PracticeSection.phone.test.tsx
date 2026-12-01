@@ -64,12 +64,9 @@ describe('PracticeSection на телефоне', () => {
     await waitFor(() => expect(mockApi.getTasks).toHaveBeenCalled());
   });
 
-  it('подпись шапки звучит в обеих формах', async () => {
+  it('вводный текст один (HereAndNowIntro): у шапки своей подписи нет', async () => {
     renderPhone('ty');
-    expect(screen.getByText('Тяжёлый момент? Начни с одного вдоха')).toBeTruthy();
-    cleanup();
-    renderPhone('vy');
-    expect(screen.getByText('Тяжёлый момент? Начните с одного вдоха')).toBeTruthy();
+    expect(screen.queryByText(/Тяжёлый момент/)).toBeNull();
     await waitFor(() => expect(mockApi.getTasks).toHaveBeenCalled());
   });
 

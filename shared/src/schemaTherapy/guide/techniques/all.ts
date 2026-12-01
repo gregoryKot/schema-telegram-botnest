@@ -65,6 +65,8 @@ import { buildIllnessChairworkTechniques } from './illnessChairwork';
 import { buildProtagonistDoublingTechniques } from './protagonistDoubling';
 import { buildSupportiveCommitteeChairsTechniques } from './supportiveCommitteeChairs';
 import { buildDecisionForceFieldTechniques } from './decisionForceField';
+import { buildPositiveSchemaBuildingTechniques } from './positiveSchemaBuilding';
+import { buildIllnessChairRoomTechniques } from './illnessChairRoom';
 export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildImageryRescriptingTechniques,
   buildImageryTechniques,
@@ -133,4 +135,6 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildProtagonistDoublingTechniques,
   buildSupportiveCommitteeChairsTechniques,
   buildDecisionForceFieldTechniques,
+  buildPositiveSchemaBuildingTechniques,
+  buildIllnessChairRoomTechniques,
 ];

@@ -1,4 +1,4 @@
-// Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx). Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в couplesTechniqueSign.ts; 'emotional_learning_inquiry' — в stevensTechniqueSign.ts; 'boundary_walk_demo', 'detached_paper_masks', 'double_asking' — в reissTechniqueSign.ts. 'grief_chairwork', 'assertiveness_rehearsal', 'illness_chairwork', 'protagonist_doubling', 'supportive_committee_chairs', 'decision_force_field', 'substance_relationship_chairwork' — в kelloggTechniqueSign.ts; 'critic_argument_complexity' — ниже, KELLOGG_CRITIC_TECHNIQUE_SIGN.
+// Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx). Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в couplesTechniqueSign.ts; 'emotional_learning_inquiry' — в stevensTechniqueSign.ts; 'boundary_walk_demo', 'detached_paper_masks', 'double_asking' — в reissTechniqueSign.ts. 'grief_chairwork', 'assertiveness_rehearsal', 'illness_chairwork', 'protagonist_doubling', 'supportive_committee_chairs', 'decision_force_field', 'substance_relationship_chairwork' — в kelloggTechniqueSign.ts; 'critic_argument_complexity' — ниже, KELLOGG_CRITIC_TECHNIQUE_SIGN. 'positive_schema_building', 'illness_chair_room' — в simpsonTechniqueSign.ts.
 // Первые 14 — GuideSignsTechniques.tsx и мотивы кабинета, остальные — TechniqueSigns*.tsx.
 import type {
   BorrowedTechniqueId,
@@ -24,6 +24,7 @@ import type { GuideSign } from './guideSignsModel';
 import { COUPLES_TECHNIQUE_SIGN } from './couplesTechniqueSign';
 import { STEVENS_REISS_TECHNIQUE_SIGN } from './reissTechniqueSign';
 import { KELLOGG_TECHNIQUE_SIGN } from './kelloggTechniqueSign';
+import { SIMPSON_TECHNIQUE_SIGN } from './simpsonTechniqueSign';
 
 export const CORE_TECHNIQUE_SIGN: Record<CoreTechniqueId, GuideSign> = {
   imagery_rescripting: 'rescript',
@@ -55,6 +56,7 @@ const SCHEMA_TECHNIQUE_SIGN: Record<SchemaTechniqueId, GuideSign> = {
   behavioral_experiment: 'try_step',
   transitional_objects: 'keepsake',
   play_and_joy: 'together',
+  play_shared_haven: 'leaf',
   body_grounding: 'grounded',
   values_overview: 'values',
   couple_mode_cycle: 'ribbon',
@@ -76,6 +78,7 @@ const BORROWED_TECHNIQUE_SIGN: Record<BorrowedTechniqueId, GuideSign> = {
   life_line: 'life_line',
   downward_arrow: 'layers',
   problem_solving: 'check',
+  slow_breathing: 'slow_breath',
 };
 
 const CAMBRIDGE_TECHNIQUE_SIGN: Record<CambridgeTechniqueId, GuideSign> = {
@@ -161,7 +164,10 @@ const KAHYA_TECHNIQUE_SIGN: Record<KahyaTechniqueId, GuideSign> = {
 const KELLOGG_CRITIC_TECHNIQUE_SIGN: Record<
   KelloggCriticTechniqueId,
   GuideSign
-> = { affirming_voice: 'need_expression', critic_argument_complexity: 'chatter' };
+> = {
+  affirming_voice: 'need_expression',
+  critic_argument_complexity: 'chatter',
+};
 const KELLOGG_DREAM_TECHNIQUE_SIGN: Record<KelloggDreamTechniqueId, GuideSign> =
   { dream_chairwork: 'balance_axes' };
 
@@ -184,6 +190,7 @@ export const TECHNIQUE_SIGN: Record<TechniqueId, GuideSign> = {
   ...COUPLES_TECHNIQUE_SIGN,
   ...STEVENS_REISS_TECHNIQUE_SIGN,
   ...KELLOGG_TECHNIQUE_SIGN,
+  ...SIMPSON_TECHNIQUE_SIGN,
   ...FARRELL_SHAW_TECHNIQUE_SIGN,
   ...BORROWED_TECHNIQUE_SIGN,
 };

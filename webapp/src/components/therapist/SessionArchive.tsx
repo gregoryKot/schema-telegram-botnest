@@ -40,7 +40,7 @@ export function SessionArchive({ page, removeNote, takeFocus, customModes, clien
   };
   return (
     <div>
-      <div className="ds-label tb-archive-label">Архив · {total} {pluralRu(total, 'заметка', 'заметки', 'заметок')}</div>
+      {total > 0 && /* пусто — одна строка «Заметок пока нет» без «Архив · 0» */ <div className="ds-label tb-archive-label">Архив · {total} {pluralRu(total, 'заметка', 'заметки', 'заметок')}</div>}
       <NotesTruncationHint page={page} />
       {notes.length === 0 ? (
         // Пусто — тихо: знак строкой и текст; знак — Pebbles, как у формы и «Заметки сессии» на «Обзоре» (r1).

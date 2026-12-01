@@ -60,6 +60,7 @@ describe('ClientPlanTab', () => {
 
     fireEvent.change(screen.getByDisplayValue('Меньше срывов'), { target: { value: 'Меньше срывов и больше опоры' } });
     expect(patchConcept).toHaveBeenCalledWith({ goals: 'Меньше срывов и больше опоры' });
+    expect(screen.getByText(/Это поле концептуализации/)).toBeTruthy(); // цель заполнена — ссылка есть
   });
 
   it('пустой план: приглашение и «+ Свой пункт» — новый пункт уходит в рубрику «Своё» и встаёт в список', async () => {
@@ -120,7 +121,8 @@ describe('ClientPlanTab', () => {
     h.deletePlanItem.mockResolvedValue(undefined);
     renderTab();
     await screen.findByText('Свой пункт');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Удалить пункт' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Свой пункт»' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить пункт' }));
     expect(h.deletePlanItem).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
     await waitFor(() => expect(screen.queryByText('Свой пункт')).toBeNull());

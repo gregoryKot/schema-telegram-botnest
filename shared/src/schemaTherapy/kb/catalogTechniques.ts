@@ -39,6 +39,7 @@ export const TECHNIQUE_CATALOG: readonly CatalogTopic[] = [
     'behavioral_experiment',
     'transitional_objects',
     'play_and_joy',
+    'play_shared_haven',
     'body_grounding',
     'values_overview',
     'couple_mode_cycle',
@@ -90,5 +91,7 @@ export const TECHNIQUE_CATALOG: readonly CatalogTopic[] = [
   w('supportive_committee_chairs'),
   w('decision_force_field'),
   w('substance_relationship_chairwork'),
+  w('positive_schema_building'),
+  w('illness_chair_room'),
   ...VF_TECHNIQUES,
 ];

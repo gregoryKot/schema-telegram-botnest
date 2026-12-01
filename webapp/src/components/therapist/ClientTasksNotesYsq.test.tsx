@@ -46,10 +46,11 @@ describe('ClientTasksTab', () => {
     expect(screen.queryByText('Imagery rescripting')).toBeNull();
   });
 
-  it('офлайн-клиенту — без шаблонов упражнений, с объяснением', () => {
+  it('офлайн-клиенту — без шаблонов упражнений и без заметки, ссылающейся на эту же вкладку', () => {
     render(<ClientTasksTab detail={detailOf({ clientTasks: [], selectedClient: client(-3) })} onAssign={vi.fn()} />);
     expect(screen.queryByText('Назначить из шаблона')).toBeNull();
-    expect(screen.getByText(/Клиент не пользуется приложением/)).toBeTruthy();
+    expect(screen.queryByText(/Клиент не пользуется приложением/)).toBeNull();
+    expect(screen.getByText('Нет назначенных заданий')).toBeTruthy();
   });
 
   // QA 2026-11: квадрат 22×22 с рамкой акцента слева выглядел чекбоксом, но
@@ -142,7 +143,7 @@ describe('вкладки без заголовков, пустые состоя�
     const head = container.querySelector('.ds-page > .tb-notes-head')!;
     expect(head.children[0].querySelector('h2.tb-tab-h')?.textContent).toBe('Записи клиента');
     expect(head.children[0].classList.contains('tb-tab-title--desk')).toBe(true);
-    expect(head.children[1].querySelector('[role="tablist"]')).not.toBeNull();
+    expect(head.children[1].matches('[role="tablist"].lt-quiet')).toBe(true);
     fireEvent.click(screen.getByRole('tab', { name: /Схемы/ }));
     expect(screen.getByText('В этой категории записей нет').classList.contains('ds-empty')).toBe(true);
   });

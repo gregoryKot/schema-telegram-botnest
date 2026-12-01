@@ -32,6 +32,7 @@ export type SchemaTechniqueId =
   | 'behavioral_experiment'
   | 'transitional_objects'
   | 'play_and_joy'
+  | 'play_shared_haven'
   | 'body_grounding'
   | 'values_overview'
   | 'couple_mode_cycle'
@@ -52,7 +53,8 @@ export type BorrowedTechniqueId =
   | 'stop_rewind_explore'
   | 'life_line'
   | 'downward_arrow'
-  | 'problem_solving';
+  | 'problem_solving'
+  | 'slow_breathing';
 
 /** Техники схема-терапии из Кембриджского руководства (пачка 7 карты). */
 export type CambridgeTechniqueId =
@@ -128,6 +130,7 @@ export type KelloggTechniqueId =
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
 import type { StevensReissTechniqueId } from './techniqueIdsReiss';
+import type { SimpsonTechniqueId } from './techniqueIdsSimpson';
 
 /** Техника из библиотеки (guide/techniques/*). */
 export type TechniqueId =
@@ -150,4 +153,5 @@ export type TechniqueId =
   | KelloggTechniqueId
   | CouplesTechniqueId
   | StevensReissTechniqueId
+  | SimpsonTechniqueId
   | BorrowedTechniqueId;

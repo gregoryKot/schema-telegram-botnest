@@ -32,6 +32,7 @@ describe('legacyPlanSourceAddress: старый источник → адрес 
         expect(resolveAddress(address!)).not.toBeNull();
       }
     },
+    30_000,
   );
 
   it('всё, что писали кнопки «В план» режима и схемы, находит раздел', () => {

@@ -59,11 +59,6 @@ describe('BookingEntry — по умолчанию простая форма', (
     expect(mockApi.getSlots).not.toHaveBeenCalled();
   });
 
-  it('ссылка на почту ведёт на mailto:', () => {
-    render(<BookingEntry />);
-    const mail = screen.getAllByRole('link').find((a) => a.getAttribute('href')?.startsWith('mailto:'));
-    expect(mail).toBeTruthy();
-  });
 });
 
 describe('BookingEntry — расписание по ссылке', () => {

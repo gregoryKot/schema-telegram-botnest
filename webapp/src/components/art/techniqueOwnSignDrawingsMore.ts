@@ -1,7 +1,17 @@
 import type { ReactElement } from 'react';
 import type { TechniqueOwnSignMore } from '../../../../shared/src/theme/techniqueSignKeysMore';
 import type { ArtProps } from './paper';
-import { BalanceGrid } from './TechniqueSignsSimpsonNotes';
+import { BalanceGrid, SchemaPair } from './TechniqueSignsSimpsonNotes';
+import { PhaseSteps, GroupRing } from './TechniqueSignsSimpsonD';
+import { AdultVoice } from './TechniqueSignsSimpsonJ';
+import { RoomChair, BlockWall } from './TechniqueSignsSimpsonZ';
+import { StuckGate, ChemistryPair } from './TechniqueSignsSimpsonI';
+import {
+  GroupFormats,
+  GroupInpatient,
+  GroupBriefSteps,
+  GroupDepth,
+} from './TechniqueSignsGroupFormats';
 import * as couples from './TechniqueSignsCouples';
 import { ModePage, MonitorRing, ReviewRows } from './TechniqueSignsFarrellShaw';
 import { SentenceGap } from './TechniqueSignsStevens';
@@ -31,4 +41,16 @@ export const TECHNIQUE_OWN_SIGN_ART_MORE: Record<
   dropout_plan: DropoutPlan,
   anger_axes: AngerAxes,
   balance_grid: BalanceGrid,
+  schema_pair: SchemaPair,
+  phase_steps: PhaseSteps,
+  group_ring: GroupRing,
+  adult_voice: AdultVoice,
+  room_chair: RoomChair,
+  block_wall: BlockWall,
+  stuck_gate: StuckGate,
+  chemistry_pair: ChemistryPair,
+  group_formats: GroupFormats,
+  group_inpatient: GroupInpatient,
+  group_brief_steps: GroupBriefSteps,
+  group_depth: GroupDepth,
 };

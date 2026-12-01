@@ -25,26 +25,22 @@ afterEach(cleanup);
 const plain = (el: Element) => plainText(el).replace(/\s+/g, ' ');
 
 describe('DiaryEmptyExplainer (webapp) — пустой архив объясняет «зачем»', () => {
-  it('сегмент «Все»: общий зачин и карточки схем и режимов', () => {
+  it('сегмент «Все»: заголовок и одна фраза «зачем», без плиток «Схема»/«Режим» и строки-дубля кнопки', () => {
     const { container } = renderWithForm(
       <DiaryEmptyExplainer filter="all" />,
       'ty',
     );
     const text = plain(container);
     expect(text).toContain('Пока ни одной записи');
-    expect(text).toContain('В схема-терапии дневник ведут между сессиями');
-    expect(text).toContain('СхемаТак в схема-терапии называют'); // что такое схема
-    expect(text).toContain('РежимСостояние, которое включается'); // что такое режим
+    expect(text).toContain('учит замечать схемы и режимы раньше');
     expect(text).toContain('3–5 записей'); // результат и срок
+    expect(text).not.toContain('кнопка «Записать»');
+    expect(container.querySelector('.cd-explainers')).toBeNull();
   });
 
-  it('сегмент «Дневник»: карточки схем и режимов, честное «записей пока нет», кнопка «Записать»', () => {
+  it('сегмент «Дневник»: только честное «записей пока нет»', () => {
     const { container } = renderWithForm(<DiaryEmptyExplainer filter="diary" />, 'ty');
-    const text = plain(container);
-    expect(text).toContain('Записей дневника пока нет');
-    expect(text).toContain('СхемаТак в схема-терапии называют');
-    expect(text).toContain('РежимСостояние, которое включается');
-    expect(text).toContain('кнопка «Записать» выше');
+    expect(plain(container)).toBe('Записей дневника пока нет');
   });
 
   it('сегмент «Трекер»: про трекер, без карточек дневников, первая отметка — на главной', () => {
@@ -53,8 +49,6 @@ describe('DiaryEmptyExplainer (webapp) — пустой архив объясн�
     expect(text).toContain('Отметок трекера пока нет');
     expect(text).toContain('Трекер — пять коротких вопросов');
     expect(text).toContain('плитка «Трекер» на главной');
-    expect(text).not.toContain('СхемаТак в схема-терапии называют');
-    expect(text).not.toContain('РежимСостояние, которое включается');
   });
 
   it('форма «вы»: без «ты»-форм во всех фильтрах', () => {
@@ -70,28 +64,26 @@ describe('DiaryEmptyExplainer (webapp) — пустой архив объясн�
 });
 
 // Вид (b11): сцена «первая страница» — у всей ленты и у пустого «Дневника», лист своей сущности со знаком —
-// у пустых «Трекера» и «Случаев»; «Схема» и «Режим» — только там, где речь о дневнике.
+// у пустых «Трекера» и «Случаев».
 const view = (filter: DiaryFilter) => render(<DiaryEmptyExplainer filter={filter} />).container;
 /** Камешки по месту (тень-вырезка Lift повторяет лёгший камешек — считаем места, а не фигуры). */
 const spots = (el: Element, laid: 'yes' | 'no') => new Set([...el.querySelectorAll(`.cd-empty-scene [data-laid="${laid}"]`)].map((p) => p.getAttribute('cx'))).size;
 
 describe('DiaryEmptyExplainer — вид (b11)', () => {
   // Ревью g3: «ничего нет» ≠ «Записано» — на листе пусто, все три камешка ждут рядом (на «Записано» один ляжет).
-  it.each(['all', 'diary'] as const)('%s — сцена «первая страница»: чистый лист, три камешка ждут; плитки «Схема» и «Режим»', (f) => {
+  it.each(['all', 'diary'] as const)('%s — сцена «первая страница»: чистый лист, три камешка ждут', (f) => {
     const el = view(f);
     expect(spots(el, 'yes')).toBe(0);
     expect(spots(el, 'no')).toBe(3);
-    expect([...el.querySelectorAll('.cd-explainer-name')].map((n) => n.textContent)).toEqual(['Схема', 'Режим']);
     expect(el.querySelector('.cd-empty-scene')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it.each([['tracker', 'strokes', 'Отметок трекера пока нет'], ['case', 'ribbon', 'Разборов пока нет']] as const)(
-    '%s — лист своей сущности со знаком %s, без сцены и без плиток дневника', (f, sign, title) => {
+    '%s — лист своей сущности со знаком %s, без сцены', (f, sign, title) => {
       const el = view(f);
       expect(el.querySelector('.pa-sheet')?.getAttribute('data-sign')).toBe(sign);
       expect(el.querySelector('.pa-sheet-title')?.textContent).toBe(title);
       expect(el.querySelector('.cd-empty-scene')).toBeNull();
-      expect(el.querySelector('.cd-explainers')).toBeNull();
     });
 
   it('подпись новичку — только у всей ленты, у пустого «Дневника» её нет (как раньше)', () => {

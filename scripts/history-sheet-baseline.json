@@ -47,10 +47,6 @@
     "reason": "Экран вопроса теста YSQ (класс ss-test): один из экранов потока YSQTestSheet.tsx, где хук вызван один раз на весь тест; «Назад» приходит пропом goBack.",
     "since": "#746"
   },
-  "webapp/src/pages/LandingPage.tsx": {
-    "reason": "Фиксированный слой «зерно» поверх страницы с pointer-events: none: декор лендинга, не оверлей и не лист.",
-    "since": "docs/AUDIT_2026-10_FINDINGS.md"
-  },
   "webapp/src/sections/schemas/ModeExOverlay.tsx": {
     "reason": "Класс u-sheet здесь — обёртка вокруг ModeEx, который сам вызывает useHistorySheet (FlashcardEx.tsx:71); обёртка только позиционирует.",
     "since": "docs/AUDIT_2026-10_FINDINGS.md"
@@ -99,10 +95,6 @@
     "reason": "Рамка подтверждения на Dialog: запись истории — у потребителя. HistoryConfirmDialog вызывает useHistorySheet и пускает «Отмена», Escape и фон через goBack; прямой <ConfirmDialog гейт видит по тегу (FRAME_TAGS в history-sheet-detect.mjs) — потребитель без хука стоит в бейслайне сам, с причиной.",
     "since": "p23-overlay-gates, 2026-11"
   },
-  "webapp/src/components/exercises/childhoodWheel/useChildhoodDelete.tsx": {
-    "reason": "Подтверждение «Удалить колесо детства?» (ConfirmDialog) поверх листа колеса (ChildhoodWheelEx) со своей записью истории: закрывается «Отмена», фоном и Escape, «Назад» браузера закрывает лист вместе с ним — исключение для подтверждений поверх листа (.claude/rules/frontend.md).",
-    "since": "p11-childhood-reset"
-  },
   "webapp/src/components/ConsentScreen.tsx": {
     "reason": "Согласия при первом входе из Telegram и MAX (Dialog в двух ветках — приветствие и согласия): закрыть без согласия нельзя, onClose нет, поэтому нет и записи истории — «Назад» браузера не должен обходить согласия.",
     "since": "p23-overlay-gates, 2026-11",
@@ -139,5 +131,13 @@
     "overlays": {
       "ConceptFullscreenSheet": 2
     }
+  },
+  "webapp/src/components/settingsSheet/MySubscriptionRow.tsx": {
+    "reason": "Подтверждение поверх листа настроек закрывается своим onCancel; «Назад» закрывает его вместе с листом (допустимо по правилу frontend.md).",
+    "since": "Б5 #1973"
+  },
+  "webapp/src/components/exercises/childhoodWheel/useChildhoodDelete.tsx": {
+    "reason": "Подтверждение «Удалить колесо детства?» (ConfirmDialog) поверх листа колеса (ChildhoodWheelEx) со своей записью истории: закрывается «Отмена», фоном и Escape, «Назад» браузера закрывает лист вместе с ним — исключение для подтверждений поверх листа (.claude/rules/frontend.md).",
+    "since": "p11-childhood-reset"
   }
 }

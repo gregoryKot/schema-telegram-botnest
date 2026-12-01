@@ -1,5 +1,7 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { problemSolving } from './problemSolving';
+import { exposureSteps } from './exposureSteps';
+import { slowBreathing } from './slowBreathing';
 import { socraticAll, socraticVoice } from './socraticAll';
 import { exposureChildModeStevens, exposureVoice } from './composeStevens';
 
@@ -68,19 +70,14 @@ export const buildBorrowedCbtTechniques: TechniqueGuideBuilder = (tr) => [
     when: 'Избегание держит страх: клиент обходит места, людей, разговоры. Нужны рабочий альянс и согласие клиента на каждый шаг [Фоа и Козак, 1986; Краске и соавт., 2014].',
     pairsWith:
       'Сочетается с прорывом поведенческих паттернов и с работой над избегающим копингом: шаг навстречу страху клиент делает из Здорового Взрослого, а Уязвимый Ребёнок получает поддержку до и после.',
-    steps: [
-      'Объяснить, как избегание поддерживает страх, и получить согласие.',
-      'Составить список того, чего клиент избегает, и расставить по трудности.',
-      'Перед шагом записать ожидание: что именно случится и насколько клиент в этом уверен.',
-      'Сделать шаг и остаться в ситуации без защитных уловок — пока ожидание не проверено.',
-      'Сразу после — сравнить ожидание с тем, что вышло. Повторять в разных местах и условиях.',
-    ],
+    steps: exposureSteps,
     voice: exposureVoice(tr),
     more: exposureChildModeStevens,
     cautions:
       'Экспозиция «через силу» повторяет детский опыт, где с чувствами клиента не считались: шаг выбирает клиент. При остром кризисе сначала стабилизация. Экспозиция к травматическим воспоминаниям требует отдельной подготовки терапевта.',
     sources:
-      'Foa E. B., Kozak M. J. Emotional processing of fear: Exposure to corrective information. Psychological Bulletin, 1986, 99(1), 20–35. Craske M. G., Treanor M., Conway C. C., Zbozinek T., Vervliet B. Maximizing exposure therapy: An inhibitory learning approach. Behaviour Research and Therapy, 2014, 58, 10–23, [Стивенс-Рёдигер, гл. 10]',
+      'Foa E. B., Kozak M. J. Emotional processing of fear: Exposure to corrective information. Psychological Bulletin, 1986, 99(1), 20–35. Craske M. G., Treanor M., Conway C. C., Zbozinek T., Vervliet B. Maximizing exposure therapy: An inhibitory learning approach. Behaviour Research and Therapy, 2014, 58, 10–23, [Стивенс-Рёдигер, гл. 10], [Янг-Клоско, гл. 11]',
   },
   problemSolving(tr),
+  slowBreathing(tr),
 ];

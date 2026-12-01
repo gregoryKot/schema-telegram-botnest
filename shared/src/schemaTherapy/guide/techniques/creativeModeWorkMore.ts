@@ -1,5 +1,5 @@
 import { heathPlay, heathMap } from '../heathDosborMore';
-import { toysHeathMore } from './creativeModeWorkToysHeath';
+import { toysHeathMore } from './handbookTechniqueMore';
 /** «Подробнее» к creative_mode_work: игра, рюкзак, рисунок и игрушки [Хис, гл. 10, 11, 18]. */
 /** Игра на сессии [Хис, гл. 10]. */
 const playMore: string[] = [
