@@ -3,6 +3,8 @@ import { groupMore, groupTechMore, buildGroupLead } from './practiceGroupLead';
 import { groupPlayHeathDosbor } from './heathDosborMore';
 import { groupRoleplayFarrell } from './practiceGroupPlayFarrell';
 import { groupTechniquesBpd } from './practiceGroupBpd';
+import { buildGroupFormats } from './practiceGroupFormats';
+import { buildGroupSettings } from './practiceGroupSettings';
 /** Групповые упражнения по режимам у Фаррелл (гл. 4.2, 4.5, 4.6.1–4.6.3, 4.6.6) — «Подробнее» к приёмам группы. */
 const groupPlayMore: string[] = [
   'Клубок пряжи на первой встрече. Клубок бросают через круг: называют имя и ловят взгляд того, кому бросают; второй круг идёт соседу справа. Каждый оборачивает нить вокруг руки, и выходит сеть, а потом называет, что его нить значит для группы. Стоит одному отпустить нить, слабеет вся сеть: так видно, что пропуск отзывается на всех. Порвалась нить — её связывают узлом: связь можно восстановить. Кому неуютно от такой привязки, тот крепит нить к стулу или держит связь только с одним безопасным человеком [Фаррелл, гл. 4.2].',
@@ -20,6 +22,8 @@ export const groupTechAll = [
 /** Разделы о группе после двух основных: подготовка, план против режима, ролевая игра режимов. */
 export const buildGroupRest: PracticeNotesBuilder = (tr) => [
   ...buildGroupLead(tr),
+  ...buildGroupFormats(tr),
+  ...buildGroupSettings(tr),
   {
     id: 'group_mode_roleplay',
     group: 'therapist',
