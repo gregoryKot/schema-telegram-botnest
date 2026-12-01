@@ -25,11 +25,10 @@
 .cpf-head-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 
 /* ── Пустой профиль: лист начала пути и одна кнопка (ProfileStart) ─────────────────────────── */
-.cpf-start { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); align-items: center; column-gap: 32px; }
+.cpf-start { display: block; }
 .cpf-start-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .cpf-start-cta { align-self: flex-start; margin-top: 8px; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .cpf-start-cta { width: auto; } }
-.cpf-start-art .scn { display: block; width: 100%; height: auto; }
 
 /* ── Витрина: «Мой путь», «Мой портрет», «Мои тёплые слова» (ProfileShelf) — заметки между линиями ── */
 .cpf-shelf { --cpf-tile-h: 232px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
