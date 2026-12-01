@@ -78,6 +78,7 @@ const BORROWED_TECHNIQUE_SIGN: Record<BorrowedTechniqueId, GuideSign> = {
   life_line: 'life_line',
   downward_arrow: 'layers',
   problem_solving: 'check',
+  slow_breathing: 'slow_breath',
 };
 
 const CAMBRIDGE_TECHNIQUE_SIGN: Record<CambridgeTechniqueId, GuideSign> = {
