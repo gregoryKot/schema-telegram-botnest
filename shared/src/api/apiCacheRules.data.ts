@@ -97,6 +97,7 @@ export const RULES: Rule[] = [
   simple('POST', /^\/api\/pair\/join$/, '/api/pair'),
   simple('DELETE', /^\/api\/pair$/, '/api/pair'),
   simple('POST', /^\/api\/childhood-ratings$/, '/api/childhood-ratings'),
+  simple('DELETE', /^\/api\/childhood-ratings$/, '/api/childhood-ratings'),
   // saveYsqResult пишет ysqResult и ysqResultHistory: их читают история,
   // «Мой путь» (journey.service.ts) и профиль (profile.service.ts, ysq.*) —
   // по профилю «Мои паттерны» рисуют выраженные схемы (QA 2026-11, B-З5).
