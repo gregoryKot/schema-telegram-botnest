@@ -132,8 +132,8 @@ describe('безопасная зона сверху (--safe-top)', () => {
     const roots = tsxFiles().flatMap((f) => inlineOverlayRoots(readFileSync(f, 'utf8')).map((o) => ({ f, o })));
     const sheets = roots.filter(({ o }) => !o.includes("pointerEvents: 'none'"));
     // Мобильное меню продуктового лендинга ушло из инлайна в CSS (.pl2-menu) — его
-    // держит сверка OVERLAY_ROOTS выше; инлайн-листов осталось два.
-    expect(sheets.length, 'скан нашёл инлайн-листы').toBeGreaterThanOrEqual(2);
+    // держит сверка OVERLAY_ROOTS выше; мобильное меню визитки ушло вместе со старым видом — инлайн-лист остался один.
+    expect(sheets.length, 'скан нашёл инлайн-листы').toBeGreaterThanOrEqual(1);
     expect(sheets.filter(({ o }) => !o.includes('--safe-top')).map(({ f }) => f)).toEqual([]);
   });
 

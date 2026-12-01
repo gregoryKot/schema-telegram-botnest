@@ -3,8 +3,5 @@
   "webapp/src/components/modeMap/ShapePicker.tsx": 3,
   "webapp/src/pages/admin/BookingSection.tsx": 2,
   "webapp/src/pages/admin/HealthyAdultCheck.tsx": 1,
-  "webapp/src/pages/landing/BookingForm.tsx": 1,
-  "webapp/src/pages/landing/ContentSections.tsx": 1,
-  "webapp/src/pages/landing/nav.tsx": 1,
   "webapp/src/pages/tests/QuizPage.tsx": 2
 }
