@@ -4,7 +4,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { buildConcernGuides } from '../../../../../shared/src/schemaTherapy/guide';
-import { ConceptConcernCard, CONCERN_CARD_HINT } from './ConceptConcernCard';
+import { ConceptConcernCard } from './ConceptConcernCard';
 import { ConceptPaperProvider } from './ConceptPaperProvider';
 
 afterEach(() => cleanup());
