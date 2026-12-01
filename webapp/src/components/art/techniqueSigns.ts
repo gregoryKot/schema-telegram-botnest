@@ -56,7 +56,7 @@ const SCHEMA_TECHNIQUE_SIGN: Record<SchemaTechniqueId, GuideSign> = {
   behavioral_experiment: 'try_step',
   transitional_objects: 'keepsake',
   play_and_joy: 'together',
-  play_shared_haven: 'haven',
+  play_shared_haven: 'leaf',
   body_grounding: 'grounded',
   values_overview: 'values',
   couple_mode_cycle: 'ribbon',
