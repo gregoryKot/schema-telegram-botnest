@@ -73,6 +73,14 @@ export const NOTIFICATION_CHANNELS: Record<
   ysq_requested: THERAPIST_TASK,
   // Напарник заполнил трекер — его оценки дня в карточке партнёра
   // (GET /api/pair: partnerTodayDone, partnerIndex).
+  // Клиент отключился — терапевт видит его в «Бывших клиентах»
+  // (GET /api/therapy/former-clients, связь ended/client_left).
+  client_left: {
+    kind: 'from_other',
+    trace: 'TherapyRelation',
+    route: '/api/therapy/former-clients',
+    spec: FROM_OTHER_SPEC,
+  },
   pair_activity: {
     kind: 'from_other',
     trace: 'Rating',

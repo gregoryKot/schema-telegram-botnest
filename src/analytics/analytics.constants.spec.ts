@@ -88,6 +88,7 @@ describe('реестры analytics.constants: без дублей и пусты�
 describe('CABINET_EVENTS ⊆ ANALYTICS_EVENTS', () => {
   it('«Показ экрана» есть в allow-list и закрыт для анонимов', () => {
     expect(CABINET_EVENTS).toContain('cabinet_screen_share_on');
+    expect(CABINET_EVENTS).toContain('cabinet_former_clients_open');
     // «Справочник» терапевта (#995): открытие и листы из него — отдельно от concept_guide_*.
     expect(CABINET_EVENTS).toEqual(
       expect.arrayContaining([

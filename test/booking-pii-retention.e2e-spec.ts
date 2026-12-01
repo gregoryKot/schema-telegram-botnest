@@ -47,6 +47,7 @@ async function createBooking(
       source: '/e2e',
       clientTimeZone: 'Europe/Moscow',
       acceptedOfferAt: OFFER_AT,
+      clientTelegramId: 424242n,
     },
     BOOKING_SCHEMA,
   );
@@ -110,6 +111,8 @@ describe('обезличивание броней по сроку на реал�
     expect(after.clientName).toBe('');
     expect(after.clientContact).toBe('');
     expect(after.message).toBeNull();
+    expect(after.clientTelegramId).toBeNull();
+    expect(after.userId).toBeNull();
     expect(after.anonymizedAt?.getTime()).toBe(NOW.getTime());
 
     // Остальное — учётный след, он остаётся как был (в том числе meetingUrl,

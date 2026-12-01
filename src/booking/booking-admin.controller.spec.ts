@@ -7,6 +7,7 @@ import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { SessionType } from '@prisma/client';
 import { BookingAdminController } from './booking-admin.controller';
 import { calDavHealth } from './caldav-health';
+import { calendarOver } from '../test-support/calendar-busy-fakes';
 
 const ADMIN_KEY = 'super-secret-key-0123456789-abcdefghij';
 
@@ -44,7 +45,7 @@ function makeController(configOverrides: Record<string, string> = {}) {
     availability as any,
     robokassa as any,
     meeting as any,
-    calDav as any,
+    calendarOver(calDav),
     pricing as any,
     subs as any,
     config as any,
@@ -239,7 +240,7 @@ describe('BookingAdminController.status', () => {
 
     expect(status.appleCalendar).toBe(true);
     expect(status.calendarReadError).toBe(
-      'REPORT 403 for https://x/calendars/',
+      'iCloud: REPORT 403 for https://x/calendars/',
     );
     calDavHealth.reset();
   });

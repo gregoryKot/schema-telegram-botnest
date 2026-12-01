@@ -5,6 +5,7 @@ import { hueStyle } from '../lib/tone';
 import { Dialog } from './Dialog';
 import { ConsentCheckLabel } from './ConsentCheckLabel';
 import { ConsentWelcome } from './ConsentWelcome';
+import { ConsentRenewNote } from './ConsentRenewNote';
 import { EntryHead, EntrySteps } from './paper/EntryHead';
 import { PaperAlert } from './paper/PaperAlert';
 import { CONSENT_HUES, CONSENT_LOOK, CONSENT_STEPS, type ConsentStep as Step } from './paper/entryLook';
@@ -26,11 +27,9 @@ interface Props {
 
 // Первый вход из Telegram/MAX: приветствие и два согласия вместо тихого
 // «принято». Порт шагов welcome/privacy/not_therapy визарда мини-аппа. Закрыть
-// без согласия нельзя (нет onClose, поэтому и useHistorySheet не нужен: «Назад»
-// браузера не должен обходить согласия), принять — только после обеих галочек.
+// без согласия нельзя (нет onClose — «Назад» браузера не обходит согласия), принять — после обеих галочек.
 // Шаги уходят в `onboarding_step` теми же именами, что в мини-аппе (воронка общая).
-// Вид: окно с шапкой-листом бумаги шага (EntryHead, вид — paper/entryLook.ts), галочка — на
-// плашке той же бумаги, сбой сохранения — PaperAlert, а не красная строка.
+// Вид: шапка-лист бумаги (EntryHead, paper/entryLook.ts), галочка на плашке бумаги, сбой — PaperAlert.
 export function ConsentScreen({ onAccept, failed, startAt = 'welcome' }: Props) {
   const tr = useTr();
   const [step, setStep] = useState<Step>(startAt);
@@ -69,6 +68,7 @@ export function ConsentScreen({ onAccept, failed, startAt = 'welcome' }: Props) 
         {isPrivacy
           ? CONSENT_PRIVACY_PARAGRAPHS.map((p) => <p key={p}>{p}</p>)
           : <p>{CONSENT_NOT_THERAPY_TEXT}</p>}
+        {isPrivacy && startAt === 'privacy' && <ConsentRenewNote />}
         {isPrivacy && (
           <p>
             <a className="ds-link ds-link--inline" href="/consent" target="_blank" rel="noopener noreferrer">Текст согласия →</a>
