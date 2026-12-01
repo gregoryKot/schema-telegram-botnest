@@ -268,11 +268,11 @@ describe('paper-app.css — стили заготовок', () => {
 describe('заметка между линиями (.pp-block--note)', () => {
   const paper = rules('paper.css');
   const cssAll = [...readdirSync(__dirname).filter((n) => n.endsWith('.css')), '../index.css'].flatMap((n) => rules(n));
-  const NOTES = ['sb-today', 'th-card', 'tk-goal', 'tk-meet', 'cd-explainer', 'cpf-tile', 'aa-head-sign'];
+  const NOTES = ['sb-today', 'th-card', 'tk-goal', 'tk-meet', 'cpf-tile', 'aa-head-sign'];
   const FILES = [
     'components/therapy/TherapyCardFrame.tsx', 'components/appShell/SidebarFoot.tsx', 'components/therapist/plan/PlanGoals.tsx',
     'components/therapist/ClientOverviewTab.tsx', 'components/therapist/ClientOverviewSidebar.tsx',
-    'components/diary/ExplainerPaperCard.tsx', 'pages/AccountPage.tsx', 'sections/profile/ShelfTile.tsx',
+    'pages/AccountPage.tsx', 'sections/profile/ShelfTile.tsx',
   ];
   /** Плашка из списка нарисована цветной бумагой: в одном className с её классом стоит pp-paper. */
   const paperPlate = (tsx: string) => NOTES.some((c) => new RegExp(`className="[^"]*\\bpp-paper\\b[^"]*\\b${c}\\b`).test(tsx));

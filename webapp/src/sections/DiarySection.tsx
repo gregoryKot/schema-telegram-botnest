@@ -93,6 +93,8 @@ export function DiarySection({ onOpenTrackerHistory, onStart }: {
   const counts = useMemo(() => filterCounts(allEntries), [allEntries]);
   const week = diaryWeek(allEntries, lists, today); // «Эта неделя» справа от ленты на широком экране
   const streakText = loading ? null : streakLine(streak);
+  // Пустой аккаунт — без вкладок-фильтров с «0»: одно пустое состояние под шапкой (#2047).
+  const blank = !loading && !loadFailed && !trackerFailed && counts.all === 0;
 
   // Show entry sheet instead of hub
   if (newEntry === 'schema') return (
@@ -144,12 +146,12 @@ export function DiarySection({ onOpenTrackerHistory, onStart }: {
         ))}
       </div>}
 
-      <DiaryBar filter={filter} counts={segCounts(counts, { loading, loadFailed, trackerFailed })} onFilter={setFilter} streak={streakText} share={filter === 'diary' && counts.diary > 0 && (
+      {!blank && <DiaryBar filter={filter} counts={segCounts(counts, { loading, loadFailed, trackerFailed })} onFilter={setFilter} streak={streakText} share={filter === 'diary' && counts.diary > 0 && (
         <DiaryShareButton emoji="📓" title="Мой дневник" color="var(--c-rose)" entries={[...schemaEntries, ...modeEntries, ...gratitudeEntries]} />
-      )} />
+      )} />}
 
       <DiaryFeed
-        loading={loading} loadFailed={loadFailed} trackerFailed={trackerFailed} filter={filter} groups={groups} week={week}
+        loading={loading} loadFailed={loadFailed} trackerFailed={trackerFailed} filter={blank ? 'all' : filter} groups={groups} week={week}
         more={{ has: lists.hasMore, state: lists.moreState, load: () => { void lists.loadMore(); } }}
         onRetry={() => { void load(); }} onDelete={handleDelete} onOpenTrackerHistory={onOpenTrackerHistory}
         onOpenPattern={(t) => { track('pattern'); setJump(t); }}

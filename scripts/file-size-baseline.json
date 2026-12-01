@@ -3333,7 +3333,6 @@
   "webapp/src/components/diary/DiaryLoadFailedBanner.tsx": 16,
   "webapp/src/components/diary/DiaryStepCard.tsx": 62,
   "webapp/src/components/diary/DiaryWizardFoot.tsx": 52,
-  "webapp/src/components/diary/ExplainerPaperCard.tsx": 19,
   "webapp/src/components/diary/GratitudeEntrySheet.tsx": 119,
   "webapp/src/components/diary/GratitudeLoadState.tsx": 38,
   "webapp/src/components/diary/GratitudeParts.tsx": 33,
