@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// «Коротко» со ссылками в справочник: тап по схеме, режиму, запросу открывает запись; «Весь справочник» — лист для клиента.
+// «Коротко» со ссылками в справочник: тап по схеме, режиму, запросу открывает запись.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { api } from '../../../api';
@@ -9,7 +9,6 @@ import { ConceptDigestGuide } from './ConceptDigestGuide';
 
 vi.mock('../../../api', () => ({ api: { trackEvent: vi.fn() }, reportClientError: vi.fn() }));
 vi.mock('./ConceptConcernSheet', () => ({ ConceptConcernSheet: ({ id }: { id: string }) => <div>лист запроса {id}</div> }));
-vi.mock('../guide/marks/GuideForClientSheet', () => ({ GuideForClientSheet: () => <div>лист справочника</div> }));
 
 const client = { id: 7 as never, name: 'Анна' };
 const guide = { onOpenMode: vi.fn(), onOpenSchema: vi.fn(), onOpenTechnique: vi.fn() };
@@ -44,18 +43,10 @@ describe('ConceptDigestGuide', () => {
     expect(api.trackEvent).toHaveBeenLastCalledWith('guide_client_context_open', { from: 'concept', kind: 'concern' });
   });
 
-  it('«Весь справочник для клиента» открывает лист и шлёт событие', () => {
-    view(rows);
-    fireEvent.click(screen.getByRole('button', { name: /Весь справочник для клиента: Анна/ }));
-    expect(api.trackEvent).toHaveBeenCalledWith('guide_client_context_open', { from: 'concept', kind: 'all' });
-    expect(screen.getByText('лист справочника')).toBeTruthy();
-  });
-
-  it('пустая концептуализация: ссылок на записи нет, «Весь справочник» остаётся', () => {
+  it('пустая концептуализация: ссылок на записи нет, «Весь справочник» убрали', () => {
     view([]);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons).toHaveLength(1);
-    expect(buttons[0].textContent).toContain('Весь справочник');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.queryByText(/Весь справочник/)).toBeNull();
   });
 
   it('вне карточки клиента — обычная сводка без кнопок', () => {

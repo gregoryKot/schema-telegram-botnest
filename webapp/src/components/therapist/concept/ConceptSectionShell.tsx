@@ -3,8 +3,8 @@ import type { SignKey } from '../../../../../shared/src/theme/entityLook';
 import { SignArt } from '../../art/SignArt';
 import { sectionAnchor } from './conceptSections';
 
-// Оболочка нумерованного раздела: номер капителью, знак раздела строчного размера (у «Стилей
-// совладания» — три знака копингов вплотную), заголовок ds-h3 и подсказка. Разворот ds-spread: шапка слева, поле справа.
+// Оболочка нумерованного раздела одной колонкой на любой ширине: строка «номер, знак, заголовок» над полем
+// (у «Стилей совладания» — три знака копингов вплотную), подсказка — только если она про форму.
 export function ConceptSectionShell({ id, n, title, hint, signs, children }: {
   id: string; n: string; title: string;
   hint?: string;
@@ -12,16 +12,14 @@ export function ConceptSectionShell({ id, n, title, hint, signs, children }: {
   children: ReactNode;
 }) {
   return (
-    <section id={sectionAnchor(id)} className="tcp-sec ds-spread">
-      <div className="tcp-sec-head ds-spread__aside">
+    <section id={sectionAnchor(id)} className="tcp-sec">
+      <div className="tcp-sec-head">
         <span className="ds-label">{n}</span>
         {signs && <span className="tcp-sec-signs" aria-hidden="true">{signs.map((s) => <SignArt key={s} sign={s} size="row" />)}</span>}
-        <div className="tcp-sec-text">
-          <h3 className="ds-h3">{title}</h3>
-          {hint && <div className="tcp-sec-hint">{hint}</div>}
-        </div>
+        <h3 className="ds-h3">{title}</h3>
       </div>
-      <div className="tcp-sec-body ds-spread__body">{children}</div>
+      {hint && <div className="tcp-sec-hint">{hint}</div>}
+      <div className="tcp-sec-body">{children}</div>
     </section>
   );
 }
