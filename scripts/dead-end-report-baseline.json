@@ -47,6 +47,9 @@
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); черновик упражнения не теряется"
   },
+  "webapp/src/components/exercises/SafePlaceRemove.tsx::setFailed": {
+    "status": "reports"
+  },
   "webapp/src/components/modeMap/CustomModesPalette.tsx::setFailed": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с формой или списком, палитра рабочая, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); введённое название остаётся в форме"
@@ -66,9 +69,6 @@
   "webapp/src/components/modeMap/useNewMap.ts::setFailed": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); карта из концептуализации шлёт отчёт сама (createConceptMap)"
-  },
-  "webapp/src/components/plans/PlanCard.tsx::setRemoveFailed": {
-    "status": "reports"
   },
   "webapp/src/components/settingsSheet/BecomeTherapistSection.tsx::setReqError": {
     "status": "exempt",
@@ -97,13 +97,13 @@
   "webapp/src/components/therapist/guide/CopingMarkSheet.tsx::setError": {
     "status": "reports"
   },
-  "webapp/src/components/therapist/plan/usePlanAdd.ts::setError": {
-    "status": "reports"
-  },
   "webapp/src/components/therapist/plan/path/PathDraftSheet.tsx::setError": {
     "status": "reports"
   },
   "webapp/src/components/therapist/plan/path/usePath.ts::setError": {
+    "status": "reports"
+  },
+  "webapp/src/components/therapist/plan/usePlanAdd.ts::setError": {
     "status": "reports"
   },
   "webapp/src/components/therapist/plan/usePlanItems.ts::setError": {
@@ -202,6 +202,10 @@
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — пустой блок на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },
+  "webapp/src/pages/admin/HealthyAdultSchedule.tsx::setError": {
+    "status": "exempt",
+    "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
+  },
   "webapp/src/pages/admin/HealthyAdultSection.tsx::setError": {
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
@@ -256,11 +260,10 @@
   "webapp/src/pages/subscribe/useSubscriptionCancel.ts::setPhase": {
     "status": "reports"
   },
-  "webapp/src/pages/admin/HealthyAdultSchedule.tsx::setError": {
-    "status": "exempt",
-    "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
+  "webapp/src/components/settingsSheet/MySubscriptionRow.tsx::setFailed": {
+    "status": "reports"
   },
-  "webapp/src/components/exercises/SafePlaceRemove.tsx::setFailed": {
+  "webapp/src/components/plans/PlanCard.tsx::setRemoveFailed": {
     "status": "reports"
   }
 }
