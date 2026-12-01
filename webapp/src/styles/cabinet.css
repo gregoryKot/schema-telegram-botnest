@@ -14,17 +14,17 @@
 /* Literata — заголовки, цифры, имена. Свои файлы, не CDN (CSP 'self').
    Кириллица и латиница слиты в один файл на начертание (~29 КБ): заголовки
    почти всегда смешивают оба письма, так что раздельные подмножества грузились
-   бы оба. */
+   бы оба. block, не swap: запасной шрифт другой ширины, подмена видна как скачок. */
 @font-face {
-  font-family: 'Literata'; font-style: normal; font-weight: 400; font-display: swap;
+  font-family: 'Literata'; font-style: normal; font-weight: 400; font-display: block;
   src: url('/fonts/literata-400-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Literata'; font-style: italic; font-weight: 400; font-display: swap;
+  font-family: 'Literata'; font-style: italic; font-weight: 400; font-display: block;
   src: url('/fonts/literata-400-italic.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Literata'; font-style: normal; font-weight: 500 700; font-display: swap;
+  font-family: 'Literata'; font-style: normal; font-weight: 500 700; font-display: block;
   src: url('/fonts/literata-500-normal.woff2') format('woff2');
 }
 

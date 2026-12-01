@@ -22,8 +22,10 @@ describe('ClientMemoCard', () => {
   it('пустая заметка свёрнута в строку «Добавить о клиенте»; тап раскрывает поле', () => {
     render(<ClientMemoCard client={clientWith(null)} detail={{ saveSessionInfo: vi.fn() }} />);
     expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByRole('heading')).toBeNull(); // подпись «О клиенте» над строкой «+ Добавить о клиенте» — дубль
     fireEvent.click(screen.getByRole('button', { name: '+ Добавить о клиенте' }));
     expect(screen.getByRole('textbox')).toBe(document.activeElement);
+    expect(screen.getByRole('heading', { name: 'О клиенте' })).toBeTruthy();
   });
 
   it('показывает сохранённый текст; «Сохранить» появляется только при правке и пропадает, если вернули прежний', () => {

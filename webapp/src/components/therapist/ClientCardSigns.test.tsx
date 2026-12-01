@@ -1,15 +1,14 @@
 // @vitest-environment jsdom
 // Знаки бумажной аппликации в карточке клиента (владелец 2026-11-07: «на скрине нет
 // ничего из картинок стиля»). Пустая вкладка показывает знак своей сущности рядом с
-// текстом, а не одинаковую чашку: YSQ — слои, записи клиента — камешки; пустой «Обзор» —
-// сцена SceneConceptStart (b30; docs/design/PAPER_MOTIFS_2026-11.md, «Мотив → смысл»). Шапка карточки — без
+// текстом, а не одинаковую чашку: YSQ — слои, записи клиента — камешки (b30; docs/design/PAPER_MOTIFS_2026-11.md,
+// «Мотив → смысл»); пустой «Обзор» — строки «+ …» без сцены (#2047). Шапка карточки — без
 // картинки (PAPER, принцип 1): имя, мета и eyebrow «Встреча» на месте, знака нет.
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ClientYSQTab } from './ClientYSQTab';
 import { ClientNotesTab } from './ClientNotesTab';
-import { ClientOverviewTab } from './ClientOverviewTab';
 import { ClientHeader } from './ClientHeader';
 import type { TherapyClientSummary } from '../../api';
 import { paperSignName } from '../../test-support/paperSign';
@@ -48,15 +47,6 @@ describe('пустые вкладки карточки клиента: знак 
     const { container } = render(<ClientNotesTab clientDiary={[]} clientModeNotesData={[]} clientSchemaNotesData={[]} />);
     expect(emptySign(container)).toBe('Pebbles');
     expect(screen.getByText('Клиент ещё не заполнял дневник')).toBeTruthy();
-  });
-
-  it('пустой «Обзор»: сцена пустой схемы случая и путь к концептуализации', () => {
-    const detail = makeClientDetail();
-    const { container } = render(<MemoryRouter><ClientOverviewTab selectedClient={offline} detail={detail} /></MemoryRouter>);
-    const col = container.querySelector('.tk-col') as HTMLElement;
-    expect(col.querySelector('.tk-empty-scene svg.scn')).toBeTruthy();
-    expect(col.querySelector('.pp-empty')).toBeNull();
-    expect(screen.getByText('Заполни концептуализацию, чтобы увидеть схемы и режимы клиента')).toBeTruthy();
   });
 });
 
