@@ -8,7 +8,7 @@ import { LetterEx } from './LetterEx';
 import { SafePlaceEx } from './SafePlaceEx';
 import { MemoryRouter } from 'react-router-dom';
 
-vi.mock('../../api', () => ({ api: { getLetters: vi.fn().mockResolvedValue([]), trackEvent: vi.fn() } }));
+vi.mock('../../api', () => ({ api: { getLetters: vi.fn().mockResolvedValue([]), getSafePlace: vi.fn().mockResolvedValue(null), trackEvent: vi.fn() } }));
 
 let phone = false;
 vi.stubGlobal('matchMedia', (q: string) => ({ matches: phone && q.includes('max-width: 767px'), media: q, addEventListener() {}, removeEventListener() {} }));
