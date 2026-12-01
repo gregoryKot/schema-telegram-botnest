@@ -8,13 +8,8 @@ import { trackGoal } from '../../lib/metrika';
  */
 export function useLandingGoals(): void {
   useEffect(() => {
-    // Делегированный слушатель на document, а не onClick на каждой ссылке:
-    // на лендинге шесть ссылок на @kotlarewski в пяти разных файлах (шапка
-    // hero «Написать», кнопка «Написать в Telegram», @kotlarewski в блоке
-    // записи, футер, мобильное меню, тексты ошибок
-    // BookingErrorNote/BookingPicker/BookingForm) — при onClick на каждой
-    // забытая ссылка молча не считалась бы, а этот слушатель ловит и
-    // будущие ссылки тоже.
+    // Делегированный слушатель на document: ссылки на @kotlarewski разбросаны по
+    // файлам (шапка, запись, тексты ошибок) — забытая или будущая тоже посчитается.
     const onClick = (e: MouseEvent) => {
       const link = (e.target as Element | null)?.closest?.('a[href]');
       const href = link?.getAttribute('href');

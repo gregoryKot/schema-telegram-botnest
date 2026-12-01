@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PHONE_MEDIA, DESKTOP_MEDIA } from './phoneLayout';
-import { SPREAD_MEDIA, SPREAD_COLUMN_MEDIA, parseRules, type Rule } from '../styles/cssRules.test-helpers';
+import { SPREAD_MEDIA, SPREAD_COLUMN_MEDIA, parseRules, isPhone, type Rule } from '../styles/cssRules.test-helpers';
 
 const SRC = path.resolve(__dirname, '..');
 /** Общие стили shared/ сайт подключает так же, как свои: условие то же. */
@@ -118,5 +118,39 @@ describe('узкие экраны ≤340: свой коллаж первого �
   it('вопрос теста: 20px на 320–340, 22px до 767, 26px на компьютере', () => {
     const ysq = read('schema-library.css');
     expect([320, 340, 341, 767, 1280].map((w) => pick(ysq, '.ss-q-text', 'font-size', at(w)))).toEqual(['20px', '20px', '22px', '22px', '26px']);
+  });
+});
+
+// Визитка (plaque.css): телефон без медиа-запросов — раскладка держится на flex-wrap с базовой шириной.
+describe('визитка: на телефоне подпись над ответом, фото под кнопкой записи', () => {
+  const rules = parseRules(fs.readFileSync(path.join(SRC, 'styles', 'plaque.css'), 'utf8'));
+  const body = (sel: string) => rules.filter((r) => r.selectors.includes(sel)).map((r) => r.body).join(';');
+  const basis = (sel: string) => Number(/flex:\s*\d+\s+\d+\s+(\d+)px/.exec(body(sel))?.[1]);
+  const PHONE_CONTENT = 390 * 0.9; // 5% полей с каждой стороны
+
+  it('единственный @media — канонический блок телефона; фото и таблица не прячутся', () => {
+    expect([...new Set(rules.filter((r) => r.media).map((r) => r.media))].every(isPhone)).toBe(true);
+    expect(rules.filter((r) => /display:\s*none/.test(r.body)).flatMap((r) => r.selectors)).toEqual(['.pq-book[hidden]']);
+  });
+
+  it('телефон: строка таблицы плотнее, «+» по центру, кнопки записи на всю ширину', () => {
+    const phone = rules.filter((r) => isPhone(r.media));
+    const get = (sel: string) => phone.filter((r) => r.selectors.includes(sel)).map((r) => r.body).join(';');
+    expect(get('.pq-sum')).toMatch(/align-items:\s*center/);
+    expect(get('.pq-sum')).toMatch(/padding:\s*10px 0/);
+    expect(get('.pq-cta .pq-btn')).toMatch(/width:\s*100%/);
+  });
+
+  it('колонка с таблицей шире содержимого телефона, значит фото переносится под неё', () => {
+    expect(body('.pq-main')).toMatch(/flex-wrap:\s*wrap/);
+    expect(basis('.pq-col')).toBeGreaterThan(PHONE_CONTENT);
+    expect(basis('.pq-photo')).toBeLessThanOrEqual(PHONE_CONTENT);
+  });
+
+  it('подпись строки (170) и ответ (200) вместе не влезают в телефон, значит подпись встаёт над ответом', () => {
+    expect(body('.pq-sum-text')).toMatch(/flex-wrap:\s*wrap/);
+    const gap = 24;
+    const signAndPad = 16 + 18; // знак «+» и зазор до него
+    expect(basis('.pq-label') + basis('.pq-answer') + gap).toBeGreaterThan(PHONE_CONTENT - signAndPad);
   });
 });
