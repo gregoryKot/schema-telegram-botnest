@@ -121,6 +121,7 @@ export const buildSharedApi = (t: ApiTransport) => ({
     t.postJson<{ path: string }>('/api/plan/ics', body),
   checkinPlan: (id: number, done: boolean) =>
     t.post(`/api/plan/${id}/checkin`, { done }),
+  deletePlan: (id: number) => t.del(`/api/plan/${id}`),
   getPair: () => t.get<PairsData>('/api/pair'),
   createPairInvite: () =>
     t.postJson<{ code: string; url: string }>('/api/pair/invite', {}),

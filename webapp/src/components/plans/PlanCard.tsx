@@ -2,8 +2,8 @@
 // над текстом — потребность читаемым тоном своего цвета и день, сам план — текстом человека. У ожидающих — две
 // кнопки «Выполнено / Не вышло»; у закрытых — знак исхода справа в колонке (галочка мха или крест), а не символ
 // «✓/×/·» текстом (одинокая точка у ожидающих читалась пустым статусом).
-import type { CSSProperties, Dispatch, SetStateAction } from 'react';
-import { api, type PracticePlan } from '../../api';
+import { useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react';
+import { api, reportClientError, type PracticePlan } from '../../api';
 import { useNeedData } from '../../needData';
 import { NeedArt } from '../art/NeedArt';
 import { GlyphCheck, GlyphX } from '../exercises/ExGlyphs';
@@ -11,8 +11,13 @@ import { inkVars } from '../history/needInk';
 import { planDateLabel } from '../../../../shared/src/practices/plansCopy';
 import { spotAttr, spotKey } from '../../hooks/useSpotlight';
 import { glueSpaces } from '../../../../shared/src/utils/typo';
+import { useTr } from '../../utils/addressForm';
+import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
 
 export function PlanCard({ plan, onUpdate }: { plan: PracticePlan; onUpdate: Dispatch<SetStateAction<PracticePlan[] | null>> }) {
+  const tr = useTr();
+  const [asking, setAsking] = useState(false);
+  const [removeFailed, setRemoveFailed] = useState(false);
   const isPending = plan.done === null;
   const NEED_DATA = useNeedData();
   const needData = NEED_DATA[plan.needId];
@@ -22,6 +27,20 @@ export function PlanCard({ plan, onUpdate }: { plan: PracticePlan; onUpdate: Dis
     api.checkinPlan(plan.id, done).catch(() => {
       onUpdate(prev => prev?.map(p => p.id === plan.id ? { ...p, done: null } : p) ?? null);
     });
+  }
+
+  // Удаляем на сервере и только потом из списка: напоминание из очереди снимает сервер.
+  async function remove(): Promise<boolean> {
+    setRemoveFailed(false);
+    try {
+      await api.deletePlan(plan.id);
+      onUpdate(prev => prev?.filter(p => p.id !== plan.id) ?? null);
+      return true;
+    } catch {
+      reportClientError({ message: 'plan: не удалось убрать', section: 'plans' });
+      setRemoveFailed(true);
+      return false;
+    }
   }
 
   return (
@@ -42,7 +61,21 @@ export function PlanCard({ plan, onUpdate }: { plan: PracticePlan; onUpdate: Dis
             <button onClick={() => checkin(false)} className="ds-btn ds-btn--sm ds-btn--secondary">
               Не вышло
             </button>
+            <button onClick={() => setAsking(true)} className="ds-btn ds-btn--sm ds-link pa-quiet">
+              Убрать
+            </button>
           </div>
+        )}
+        {asking && (
+          <HistoryConfirmDialog
+            title="Убрать план?"
+            message="Шаг исчезнет из списка, напоминание о нём не придёт."
+            confirmLabel="Убрать"
+            busyLabel="Убираем…"
+            error={removeFailed ? tr('Не удалось убрать – попробуй ещё раз', 'Не удалось убрать – попробуйте ещё раз') : undefined}
+            run={remove}
+            onCancel={() => setAsking(false)}
+          />
         )}
       </div>
       {!isPending && (
