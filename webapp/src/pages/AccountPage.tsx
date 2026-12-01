@@ -52,9 +52,6 @@ export function AccountPage() {
           <div className="aa-head-text">
             <div className="ds-eyebrow">Аккаунт</div>
             <h1 className="ds-h1">Вход и{'\u00a0'}<i>защита</i></h1>
-            <p className="ds-sub aa-lead">
-              {tr('Привязывай несколько способов входа – заходи откуда удобно', 'Привязывайте несколько способов входа – заходите откуда удобно')}
-            </p>
           </div>
           <span className="pp-block-sign aa-head-sign" style={hueStyle(240)} aria-hidden="true"><Limits size="square" /></span>
         </div>

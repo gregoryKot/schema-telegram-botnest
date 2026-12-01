@@ -9,7 +9,6 @@
 .aa-head { display: flex; align-items: center; gap: 20px; min-width: 0; }
 .aa-head-text { flex: 1; min-width: 0; }
 .aa-avatar { width: 72px; height: 72px; font-size: 26px; flex-shrink: 0; }
-.aa-lead { margin: 8px 0 0; }
 /* Знак границы у заголовка — знак без подложки (pp-block-sign; небо 240 — у самого знака), размер знака группы. */
 .aa-head-sign { justify-content: center; width: 112px; height: 76px; }
 .aa-alert { margin: -8px 0 0; }
@@ -118,18 +117,17 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
   .aa-row:has(.aa-row-why) .aa-row-why { grid-column: 1 / -1; grid-row: 3; margin-top: 6px; }
 }
 /* Телефон: заголовок зажимался между аватаром и плиткой знака (колонка ~200px, «Вход и / защита»). Аватар,
-   надпись и компактный знак — одной строкой, заголовок и подзаголовок — на всю ширину под ней. Шапка до
+   надпись и компактный знак — одной строкой, заголовок — на всю ширину под ней. Шапка до
    первого действия ≤ ~230px. */
 @media (max-width: 479px) {
   .aa-head {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'avatar eyebrow sign' 'title title title' 'lead lead lead';
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'avatar eyebrow sign' 'title title title';
     align-items: center; column-gap: 12px; row-gap: 6px;
   }
   .aa-head-text { display: contents; }
   .aa-avatar { grid-area: avatar; width: 44px; height: 44px; font-size: 17px; }
   .aa-head .ds-eyebrow { grid-area: eyebrow; }
   .aa-head .ds-h1 { grid-area: title; margin: 0; }
-  .aa-head .aa-lead { grid-area: lead; margin: 0; }
   .aa-head-sign { grid-area: sign; width: 56px; height: 36px; }
   .aa-head-sign .pp-art { width: 52px; height: auto; }
 }

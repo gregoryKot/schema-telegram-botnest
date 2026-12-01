@@ -30,6 +30,11 @@ describe('catalogCountLabel / catalogRowSub', () => {
     expect(catalogRowSub('plans', null, 'Планы поддержки')).toBe('Планы поддержки');
     expect(catalogRowSub('plans', 2, 'Планы поддержки')).toBe('2 плана · Планы поддержки');
   });
+
+  it('пустой каталог: без «Пока пусто» в строке, только пояснение', () => {
+    expect(catalogRowSub('practices', 0, 'Маленькие действия')).toBe('Маленькие действия');
+    expect(catalogRowSub('plans', 0, 'Планы поддержки')).toBe('Планы поддержки');
+  });
 });
 
 describe('useCatalogCounts', () => {
