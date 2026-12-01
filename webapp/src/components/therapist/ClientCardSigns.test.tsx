@@ -9,7 +9,6 @@ import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ClientYSQTab } from './ClientYSQTab';
 import { ClientNotesTab } from './ClientNotesTab';
-import { ClientOverviewTab } from './ClientOverviewTab';
 import { ClientHeader } from './ClientHeader';
 import type { TherapyClientSummary } from '../../api';
 import { paperSignName } from '../../test-support/paperSign';
