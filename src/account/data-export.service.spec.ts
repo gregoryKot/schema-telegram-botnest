@@ -345,8 +345,13 @@ describe('DataExportService.buildExport', () => {
     });
     // Запрос явным select: личная пометка терапевта (clientAlias) и код
     // приглашения не запрашиваются вовсе — утечка невозможна по построению.
-    for (const [{ select }] of (prisma as any).__spies.therapyRelationFindMany
-      .mock.calls) {
+    // Запросы стороны терапевта (where.therapistId) — свой реестр, там select нет.
+    for (const [{ select }] of (
+      prisma as any
+    ).__spies.therapyRelationFindMany.mock.calls.filter(
+      ([a]: any[]) =>
+        a.where.clientId !== undefined || a.where.userId !== undefined,
+    )) {
       expect(select).not.toHaveProperty('clientAlias');
       expect(select).not.toHaveProperty('virtualClientName');
       expect(select).not.toHaveProperty('code');
