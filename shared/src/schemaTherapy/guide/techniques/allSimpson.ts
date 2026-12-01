@@ -25,6 +25,9 @@ import { SIMPSON_MORE_K30 } from './simpsonK/k30';
 import { SIMPSON_MORE_E16 } from './simpsonE/e16';
 import { SIMPSON_MORE_E17 } from './simpsonE/e17';
 import { SIMPSON_MORE_E18 } from './simpsonE/e18';
+import { SIMPSON_MORE_J19 } from './simpsonJ/j19';
+import { SIMPSON_MORE_J20 } from './simpsonJ/j20';
+import { SIMPSON_MORE_J21 } from './simpsonJ/j21';
 import { SIMPSON_MORE_L31 } from './simpsonL/l31';
 import { SIMPSON_MORE_L32 } from './simpsonL/l32';
 
@@ -54,6 +57,9 @@ for (const part of [
   SIMPSON_MORE_K28,
   SIMPSON_MORE_K29,
   SIMPSON_MORE_K30,
+  SIMPSON_MORE_J19,
+  SIMPSON_MORE_J20,
+  SIMPSON_MORE_J21,
   SIMPSON_MORE_L31,
   SIMPSON_MORE_L32,
 ])

@@ -5,6 +5,7 @@ import { EATING_SIMPSON_B } from './eatingModesSimpsonB';
 import { EATING_SIMPSON_V } from './eatingModesSimpsonV';
 import { EATING_SIMPSON_G } from './eatingModesSimpsonG';
 import { EATING_SIMPSON_D } from './eatingModesSimpsonD';
+import { EATING_SIMPSON_J } from './eatingModesSimpsonJ';
 import { EATING_SIMPSON_I } from './eatingModesSimpsonI';
 import { EATING_SIMPSON_K } from './eatingModesSimpsonK';
 import { EATING_SIMPSON_L } from './eatingModesSimpsonL';
@@ -18,6 +19,7 @@ for (const part of [
   EATING_SIMPSON_V,
   EATING_SIMPSON_G,
   EATING_SIMPSON_D,
+  EATING_SIMPSON_J,
   EATING_SIMPSON_I,
   EATING_SIMPSON_K,
   EATING_SIMPSON_L,
