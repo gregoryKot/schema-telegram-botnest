@@ -3,7 +3,6 @@ import { PLAN_RUBRIC_LABEL } from '../../../therapy/plan/planItem';
 import type { Titles } from './addressTitles';
 import { RELATED_GROUP_TITLE } from './addressSlots';
 
-/** Заголовки разделов статьи «Запросы и расстройства» — как на листе (ConcernGuideSheet). */
 export const CONCERN_TITLES: Titles<ConcernGuide> = {
   goal: 'Цель',
   essence: 'Суть',
@@ -11,6 +10,7 @@ export const CONCERN_TITLES: Titles<ConcernGuide> = {
   origins: 'Откуда берётся',
   comorbidity: 'Спутники и что лечить первым',
   differential: 'С чем путают',
+  bodyImage: 'Образ тела и стыд',
   modeIds: RELATED_GROUP_TITLE.mode,
   modeModel: 'Режимная модель',
   schemaIds: RELATED_GROUP_TITLE.schema,
