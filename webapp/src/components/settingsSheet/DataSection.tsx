@@ -7,6 +7,7 @@ import { privacyStorageText, PRIVACY_NO_SHARE_TEXT } from '../../../../shared/sr
 import { useDataExport } from '../../../../shared/src/account/useDataExport';
 import { deleteAccountCopy } from '../../../../shared/src/account/accountDeletion';
 import { DeleteAccountDialog } from '../DeleteAccountDialog';
+import { MySubscriptionRow } from './MySubscriptionRow';
 import { ResignTherapistBlock } from './ResignTherapistBlock';
 
 // Раздел «Данные» (конфиденциальность + удаление аккаунта) — вынесен из
@@ -46,11 +47,10 @@ export function DataSection({ onResign }: { onResign?: () => Promise<void> | voi
           {tr('Тут скачать не получится — открой schemehappens.ru в браузере и попробуй там', 'Тут скачать не получится — откройте schemehappens.ru в браузере и попробуйте там')}
         </div>
       )}
+      <MySubscriptionRow />
       {onResign && <ResignTherapistBlock onResign={onResign} />}
       <SRow title={deleteCopy.row} sub={deleteCopy.rowSub} danger onClick={() => setShowDelete(true)} />
       </SSection>
-
-      {/* ── Privacy modal ── */}
       {showPrivacy && (
         <InfoModal title="Данные и конфиденциальность" onClose={() => setShowPrivacy(false)}>
           {[

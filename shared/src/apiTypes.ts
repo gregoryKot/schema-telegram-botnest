@@ -103,6 +103,7 @@ export interface TherapyRelationInfo {
   nextSession: string | null;
   meetingDays?: number[]; // клиенту — для upcomingSession; нет у старого кэша
   conceptSharedAt?: string | null; // клиенту — терапевт показал схему случая («Мой терапевт»)
+  asClient?: TherapyRelationInfo; // role 'therapist': собственный терапевт, если он сам чей-то клиент
 }
 
 /** Строка GET /api/therapy/former-clients: клиент, отключившийся от терапевта сам (записи — только чтение). */

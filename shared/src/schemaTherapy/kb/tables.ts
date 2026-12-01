@@ -63,6 +63,14 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     file: 'src/notification/mode-names.ts',
     why: 'копия канонических имён режимов для бэкенда (rootDir src): сверка с modeClinicalName — mode/modeNamesSync.test.ts',
   },
+  {
+    file: 'shared/src/schemaTherapy/guide/techniques/simpsonV/',
+    why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (сверка — techniques/allSimpson.ts и links.test.ts)',
+  },
+  {
+    file: 'shared/src/schemaTherapy/guide/techniques/simpsonG/',
+    why: 'дополнения техник из книги Симпсон: часть записи техники, ключи — её id (пачки 10–12, сверка — techniques/allSimpson.ts и links.test.ts)',
+  },
   { file: 'shared/src/schemaTherapy/guide/modes/', why: LINKS_CHECKED },
   { file: 'shared/src/schemaTherapy/guide/schemas/', why: LINKS_CHECKED },
   { file: 'shared/src/schemaTherapy/guide/concerns/', why: LINKS_CHECKED },

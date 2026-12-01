@@ -372,6 +372,7 @@ describe('MergeService.merge — объединение в транзакции 
     });
     const tx = {
       ...db,
+      therapyRelation: { count: jest.fn().mockResolvedValue(0) },
       therapistRequest: {
         findUnique: jest.fn().mockResolvedValue(null),
         delete: jest.fn(),

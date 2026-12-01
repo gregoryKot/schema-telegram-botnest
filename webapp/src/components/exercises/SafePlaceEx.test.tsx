@@ -15,8 +15,9 @@ import { SAFE_PLACE_FIELD_MAX, SENSES } from './safePlaceText';
 import { SAFE_PLACE_TEXT_MAX } from '../../../../shared/src/limits/textLimits';
 
 vi.mock('../../api', () => ({
+  reportClientError: vi.fn(),
   api: {
-    saveSafePlace: vi.fn(),
+    saveSafePlace: vi.fn(), getSafePlace: vi.fn().mockResolvedValue(null), deleteSafePlace: vi.fn(),
     trackEvent: vi.fn(),
   },
 }));
@@ -151,5 +152,39 @@ describe('SafePlaceEx — пределы полей', () => {
     await screen.findByText('безопасное место.');
     const sent = mockApi.saveSafePlace.mock.calls[0][0] as string;
     expect(sent.length).toBeLessThanOrEqual(SAFE_PLACE_TEXT_MAX);
+  });
+
+  describe('удаление сохранённого места', () => {
+    it('на экране «готово»: подтвердил → DELETE ушёл, форма пустая, кнопки удаления больше нет', async () => {
+      mockApi.deleteSafePlace.mockResolvedValue(undefined);
+      renderEx();
+      fireEvent.change(screen.getByPlaceholderText(/полянка в лесу/), { target: { value: 'дача у бабушки' } });
+      fireEvent.change(screen.getByPlaceholderText(/шорох листьев/), { target: { value: 'скрип половиц' } });
+      fireEvent.click(screen.getByRole('button', { name: /Сохранить место/ }));
+      await screen.findByText('Безопасное место · сохранено');
+      fireEvent.click(screen.getByRole('button', { name: 'Удалить место' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Удалить' }));
+      await screen.findByRole('button', { name: /Сохранить место/ });
+      expect(mockApi.deleteSafePlace).toHaveBeenCalledTimes(1);
+      expect((screen.getByPlaceholderText(/полянка в лесу/) as HTMLTextAreaElement).value).toBe('');
+      expect(screen.queryByRole('button', { name: 'Удалить место' })).toBeNull();
+    });
+
+    it('сбой getSafePlace на старте: кнопки удаления нет', async () => {
+      mockApi.getSafePlace.mockRejectedValueOnce(new Error('offline'));
+      renderEx();
+      await screen.findByRole('button', { name: /Сохранить место/ });
+      expect(screen.queryByRole('button', { name: 'Удалить место' })).toBeNull();
+    });
+
+    it('на старте: если место уже есть на сервере, кнопка есть; сбой сети оставляет место', async () => {
+      mockApi.getSafePlace.mockResolvedValueOnce({ description: 'x', updatedAt: '2026-11-01' });
+      mockApi.deleteSafePlace.mockRejectedValue(new Error('offline'));
+      renderEx();
+      fireEvent.click(await screen.findByRole('button', { name: 'Удалить место' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Удалить' }));
+      expect(await screen.findByText(/Не удалось удалить/)).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Удалить место' })).toBeTruthy();
+    });
   });
 });

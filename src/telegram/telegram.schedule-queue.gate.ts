@@ -19,6 +19,11 @@ import { proactiveBudgetSpent } from '../notification/notification.budget';
 import { THERAPIST_TASK_NOTIFY_TYPES } from '../notification/therapist-task-live';
 import { isQuietHours, nextQuietEnd } from '../notification/notification.time';
 
+const REMINDER_TYPES: NotificationType[] = [
+  'practice_reminder',
+  'pre_reminder',
+];
+
 type GateService = Pick<
   NotificationService,
   'cancelOne' | 'defer' | 'countProactiveInDay' | 'isTherapistTaskLive'
@@ -37,6 +42,12 @@ export async function holdBeforeSend(
     THERAPIST_TASK_NOTIFY_TYPES.includes(type) &&
     !(await notifications.isTherapistTaskLive(notif.userId, notif.payload))
   ) {
+    await notifications.cancelOne(notif.id);
+    return true;
+  }
+  // Выключили «Напоминания» — стоящее в очереди напоминание о практике и
+  // отложенное «через час» не уходят (план и «Отложить» ставят их мимо планировщика).
+  if (REMINDER_TYPES.includes(type) && !s.remindersOn) {
     await notifications.cancelOne(notif.id);
     return true;
   }

@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { isUniqueViolation } from '../prisma/unique-violation';
+import { resolveClaimConflict } from './therapy-invite-conflict';
 
 /**
  * Атомарный захват кода: find→update пропускал двух клиентов подряд на один
@@ -28,7 +28,6 @@ export async function claimTherapyInvite(
     });
     return claimed.count === 1;
   } catch (e) {
-    if (isUniqueViolation(e)) return true;
-    throw e;
+    return resolveClaimConflict(prisma, code, clientId, e);
   }
 }

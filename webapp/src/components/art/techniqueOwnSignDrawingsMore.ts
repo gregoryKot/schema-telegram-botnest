@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import type { TechniqueOwnSignMore } from '../../../../shared/src/theme/techniqueSignKeysMore';
 import type { ArtProps } from './paper';
+import { BalanceGrid, SchemaPair } from './TechniqueSignsSimpsonNotes';
 import * as couples from './TechniqueSignsCouples';
 import { ModePage, MonitorRing, ReviewRows } from './TechniqueSignsFarrellShaw';
 import { SentenceGap } from './TechniqueSignsStevens';
@@ -29,4 +30,6 @@ export const TECHNIQUE_OWN_SIGN_ART_MORE: Record<
   double_ask: DoubleAsk,
   dropout_plan: DropoutPlan,
   anger_axes: AngerAxes,
+  balance_grid: BalanceGrid,
+  schema_pair: SchemaPair,
 };

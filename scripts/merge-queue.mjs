@@ -43,6 +43,15 @@ async function main() {
   const { approve, recreate, settle, newHead } = queueSteps({ call, get, R, repo, pollMs });
   const trains = trainEngine({ call, get, R, on: process.env.MERGE_TRAIN === 'on', dryRun, repoDir, scriptsDir });
 
+  // Ранний выход прогона не отменяет статус: ruleset держит по нему ручной мерж.
+  try {
+    await turn({ get, call, R, repo, repoDir, scriptsDir, dryRun, trains, approve, recreate, settle, newHead });
+  } finally {
+    await trains.signal();
+  }
+}
+
+async function turn({ get, call, R, repo, repoDir, scriptsDir, dryRun, trains, approve, recreate, settle, newHead }) {
   const required = requiredChecks(await get(`/repos/${repo}/rules/branches/main`));
   if (!required.length) throw new Error('у ruleset main нет обязательных проверок — нечем судить зелёный');
   const open = await get(`${R}/pulls?state=open&base=main&per_page=100`);

@@ -134,10 +134,6 @@
     "status": "action",
     "reason": "отмена записи клиентом, сама ничего не добавляет"
   },
-  "POST /api/childhood-ratings": {
-    "status": "hole",
-    "reason": "колесо детства не сбросить, видит терапевт; зеркало childhood_wheel_done не чистится"
-  },
   "POST /api/client-booking/book": {
     "undo": "POST /api/booking/cancel/:param"
   },
@@ -150,8 +146,8 @@
     "reason": "согласие с дисклеймером: отзыв согласия = удаление аккаунта DELETE /api/user"
   },
   "POST /api/donation": {
-    "status": "hole",
-    "reason": "email и комментарий донора не стираются ни удалением аккаунта, ни сроком хранения"
+    "status": "action",
+    "reason": "email и комментарий стираются удалением аккаунта (account.delete.ts) и через 30 дней после оплаты (donation-retention.service.ts)"
   },
   "POST /api/event": {
     "status": "action",
@@ -177,14 +173,6 @@
     "status": "action",
     "reason": "вход в приложение: создаёт пользователя, удаление — DELETE /api/user"
   },
-  "POST /api/mode-notes": {
-    "status": "hole",
-    "reason": "карточку режима не удалить, пустые поля отбрасываются (notes-partial.ts); видит терапевт"
-  },
-  "POST /api/note": {
-    "status": "hole",
-    "reason": "заметку дня не удалить и не очистить: пустое сохранение заблокировано, DELETE нет"
-  },
   "POST /api/pair/invite": {
     "undo": "DELETE /api/pair"
   },
@@ -194,10 +182,6 @@
   "POST /api/payment/result": {
     "status": "action",
     "reason": "вебхук платёжной площадки, запись платежа — бухгалтерия, не удаляется человеком"
-  },
-  "POST /api/plan": {
-    "status": "hole",
-    "reason": "план практики не отменить и не удалить, practice_reminder всё равно приходит"
   },
   "POST /api/plan/:param/checkin": {
     "status": "overwrite",
@@ -238,14 +222,6 @@
     "status": "hole",
     "reason": "оценку дня не убрать, только перезаписать; видят терапевт и пара"
   },
-  "POST /api/safe-place": {
-    "status": "hole",
-    "reason": "описание безопасного места не удалить: пустое отклоняется 400, DELETE нет"
-  },
-  "POST /api/schema-notes": {
-    "status": "hole",
-    "reason": "карточку схемы не удалить, пустые поля отбрасываются (notes-partial.ts); видит терапевт"
-  },
   "POST /api/settings": {
     "status": "overwrite",
     "reason": "настройки: следующая запись затирает прежние значения"
@@ -256,6 +232,10 @@
   "POST /api/subscription/cancel/:param": {
     "status": "action",
     "reason": "отмена подписки, сама ничего не добавляет"
+  },
+  "POST /api/subscription/cancel-mine": {
+    "status": "action",
+    "reason": "отмена своей подписки, сама ничего не добавляет"
   },
   "POST /api/therapy/become-therapist": {
     "undo": "DELETE /api/therapy/therapist-role"

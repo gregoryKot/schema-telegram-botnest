@@ -59,6 +59,18 @@ describe('applyMutationInvalidation', () => {
     expect(f['/api/note?date=2026-08-02']).toHaveBeenCalledTimes(1);
   });
 
+  it('DELETE /api/note?date= сбрасывает заметку дня и «Мой путь»', async () => {
+    const f = await seed(['/api/note?date=2026-08-01', '/api/journey']);
+    applyMutationInvalidation('DELETE', '/api/note', undefined);
+    await cachedGet(
+      '/api/note?date=2026-08-01',
+      f['/api/note?date=2026-08-01'],
+    );
+    await cachedGet('/api/journey', f['/api/journey']);
+    expect(f['/api/note?date=2026-08-01']).toHaveBeenCalledTimes(2);
+    expect(f['/api/journey']).toHaveBeenCalledTimes(2);
+  });
+
   it('DELETE /api/practices/:id сбрасывает практики, планы, историю и «Мой путь»', async () => {
     const keys = [
       '/api/practices?needId=safety',
@@ -143,6 +155,21 @@ describe('applyMutationInvalidation', () => {
     for (const p of Object.keys(f)) await cachedGet(p, f[p]);
     expect(f['/api/plan/7']).toHaveBeenCalledTimes(2);
     expect(f['/api/plan/pending']).toHaveBeenCalledTimes(2);
+    expect(f['/api/plan/8']).toHaveBeenCalledTimes(1);
+  });
+
+  it('DELETE /api/plan/:id сбрасывает свой шаг, ожидающие и историю — соседний шаг нет', async () => {
+    const f = await seed([
+      '/api/plan/7',
+      '/api/plan/8',
+      '/api/plan/pending',
+      '/api/plans/history?days=30',
+    ]);
+    applyMutationInvalidation('DELETE', '/api/plan/7', undefined);
+    for (const p of Object.keys(f)) await cachedGet(p, f[p]);
+    expect(f['/api/plan/7']).toHaveBeenCalledTimes(2);
+    expect(f['/api/plan/pending']).toHaveBeenCalledTimes(2);
+    expect(f['/api/plans/history?days=30']).toHaveBeenCalledTimes(2);
     expect(f['/api/plan/8']).toHaveBeenCalledTimes(1);
   });
 

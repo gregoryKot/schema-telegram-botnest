@@ -7,16 +7,18 @@ import type { ReactNode } from 'react';
 import { DoneSheet } from '../paper/DoneSheet';
 import { HavenSenseMark, SceneHaven } from '../art/SceneHaven';
 import { SENSES } from './safePlaceText';
+import { SafePlaceRemove } from './SafePlaceRemove';
 import { ExDonePage } from './ExDonePage';
 import { glueSpaces } from '../../../../shared/src/utils/typo';
 
-export function SafePlaceDone({ overview, senses, title, lede, onEdit, onClose }: {
+export function SafePlaceDone({ overview, senses, title, lede, onEdit, onClose, onRemoved }: {
   overview: string;
   senses: Record<string, string>;
   title: ReactNode;
   lede: string;
   onEdit: () => void;
   onClose: () => void;
+  onRemoved: () => void;
 }) {
   const described = SENSES.filter((s) => senses[s.k].trim());
   const shown = Object.fromEntries(described.map((s) => [s.k, true]));
@@ -37,6 +39,7 @@ export function SafePlaceDone({ overview, senses, title, lede, onEdit, onClose }
             </div>
           ))}
         </div>
+        <SafePlaceRemove onRemoved={onRemoved} />
       </DoneSheet>
     </ExDonePage>
   );

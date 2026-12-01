@@ -168,6 +168,7 @@ model User {
   appActivities          AppActivity[]
   analyticsEvents        AnalyticsEvent[]
   bookings               Booking[]
+  donations              Donation[]
   pushSubscriptions      PushSubscription[]
   guideMarks             GuideMark[]
 }
@@ -532,6 +533,8 @@ model AnalyticsEvent {
 // Инвариант «одна активная связь на (therapistId, clientId)» держит частичный
 // unique-индекс TherapyRelation_active_pair_key (миграция
 // 20261016100000_active_relation_unique); у офлайн-клиентов clientId NULL, они не дубли.
+// «Один активный терапевт на клиента» — TherapyRelation_active_clientId_key
+// (миграция 20261130090000_active_client_unique).
 model TherapyRelation {
   id          Int      @id @default(autoincrement())
   code        String   @unique
@@ -1075,8 +1078,14 @@ model Donation {
   comment   String?
   createdAt DateTime  @default(now())
   paidAt    DateTime?
+  // Вошедший донор: удаление аккаунта стирает email и комментарий (account.delete.ts).
+  userId    BigInt?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  // email и комментарий стёрты (30 дней после оплаты или удаление аккаунта).
+  anonymizedAt DateTime?
 
   @@index([status, createdAt])
+  @@index([userId])
 }
 
 // Recurring subscription (support / membership), billed via Robokassa recurring.

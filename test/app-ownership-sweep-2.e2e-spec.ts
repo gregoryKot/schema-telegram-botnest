@@ -166,6 +166,39 @@ describe('e2e smoke: ownership sweep 2 (deletes/mutations: diary, plans, ysq, pa
     expect(row?.done).toBe(true); // отвергнутый checkin B план не тронул
   });
 
+  it('plan DELETE: B не удаляет чужой план, A удаляет свой — из истории он уходит', async () => {
+    const a = agentAs(USER_A);
+    const b = agentAs(USER_B);
+    const created = await a.post('/api/plan', {
+      needId: 'attachment',
+      practiceText: 'утренняя зарядка',
+    });
+    const planId = created.body.id as number;
+    expect((await b.delete(`/api/plan/${planId}`)).status).toBe(404);
+    expect((await a.delete(`/api/plan/${planId}`)).status).toBeLessThan(300);
+    const hist = await a.get('/api/plans/history?days=30');
+    expect(
+      hist.body.find((p: { id: number }) => p.id === planId),
+    ).toBeUndefined();
+  });
+
+  // ─── Заметка дня DELETE: добавил → убрал → нигде нет; чужая не тронута ────
+
+  it('note DELETE: убирает свою заметку (и «Мой путь»), чужую не трогает', async () => {
+    const a = agentAs(USER_A);
+    const b = agentAs(USER_B);
+    const date = '2099-03-03';
+    await a.post('/api/note', { date, text: 'моя', tags: [] });
+    await b.post('/api/note', { date, text: 'чужая', tags: [] });
+
+    const aDelete = await a.delete(`/api/note?date=${date}`);
+    expect(aDelete.status).toBeLessThan(300);
+    expect((await a.get(`/api/note?date=${date}`)).body.text).toBeNull();
+    const journey = await a.get('/api/journey');
+    expect(JSON.stringify(journey.body)).not.toContain(date);
+    expect((await b.get(`/api/note?date=${date}`)).body.text).toBe('чужая');
+  });
+
   // ─── YSQ progress/data DELETE (self-only — no id param, always caller) ────
 
   it('ysq-progress DELETE: чистит свой прогресс, не трогает чужой', async () => {

@@ -8,7 +8,7 @@ import { buildClusterCGuide } from './cluster_c';
 import { buildCouplesGuide } from './couples';
 import { buildDepressionGuide } from './depression';
 import { buildInfantRegulationGuide } from './infantRegulation';
-import { buildEatingDisordersWithSimpson } from './eatingSimpsonWrap';
+import { buildEatingDisordersWithSimpsonG } from './eatingSimpsonGWrap';
 import { buildNarcissismGuide } from './narcissism';
 import { buildNeurodivergenceGuide } from './neurodivergence';
 import { buildOlderAdultsGuide } from './older_adults';
@@ -32,7 +32,7 @@ export const CONCERN_BUILDERS: ConcernGuideBuilder[] = [
   buildAdolescentsGuide,
   buildCouplesGuide,
   buildPtsdGuide,
-  buildEatingDisordersWithSimpson,
+  buildEatingDisordersWithSimpsonG,
   buildNeurodivergenceGuide,
   buildRelationshipGuide,
   buildInfantRegulationGuide,

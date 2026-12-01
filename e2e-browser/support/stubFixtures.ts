@@ -131,14 +131,14 @@ const ARTICLES = ARTICLE_SEED.map((a, i) => ({
 
 /**
  * Неизменные ответы по «МЕТОД /путь» (без query). `null` — пустое тело со
- * статусом 200: так Nest отвечает на `return null` (ExpressAdapter.reply →
- * response.send()), а клиент читает его как null
+ * статусом 200 (Nest на `return null`), клиент читает его как null
  * (shared/src/api/readJsonBody.ts). Статус — умолчание Nest (POST — 201,
  * остальное — 200), кроме ручек с `@HttpCode` из STATUS.
  */
 export const FIXTURES: Record<string, unknown> = {
   ...SCREEN_FIXTURES, // «Профиль» и «Паттерны»: stubScreens.ts
   'GET /api/articles': ARTICLES,
+  'GET /api/subscription/mine': { subscription: null }, // subscription-mine.controller.ts
   // auth.controller.ts me(): способов входа и 2FA у чистого веб-клиента нет («/account»)
   'GET /api/auth/me': {
     userId: '1',
@@ -183,6 +183,7 @@ export const FIXTURES: Record<string, unknown> = {
   'GET /api/pair': { partners: [], pendingCode: null, pendingUrl: null },
   'GET /api/therapy/tasks': [], // therapy-tasks.controller.ts
   'GET /api/therapy/tasks/history': [],
+  'GET /api/therapy/tasks/former': [], // former-task.controller.ts
   'GET /api/user-flags': NEW_USER_FLAGS,
   'GET /api/ysq-progress': null, // YsqService
   'GET /api/ysq-result': null,
@@ -193,7 +194,6 @@ export const FIXTURES: Record<string, unknown> = {
   'POST /api/init': { ok: true }, // api.controller.ts
   'POST /api/settings': { ok: true }, // settings.controller.ts
 };
-
 /** Ручки с `@HttpCode`, у которых статус не умолчание Nest. */
 export const STATUS: Record<string, number> = {
   'POST /api/auth/refresh': 200, // src/auth/auth.controller.ts

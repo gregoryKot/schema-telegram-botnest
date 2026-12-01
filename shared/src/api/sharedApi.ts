@@ -46,7 +46,6 @@ import type {
 } from '../therapy/sessionWork/types';
 import type { PracticeIcsLinkBody } from '../practices/savePracticeIcs';
 import { postEvent, type EventArgs, type SendOptions } from './publicEvent';
-
 /** Транспорт фронтенда: auth-заголовки, BASE и обработка ошибок — внутри. */
 export interface ApiTransport {
   get<T>(path: string): Promise<T>;
@@ -97,6 +96,7 @@ export const buildSharedApi = (t: ApiTransport) => ({
     t.get<{ text: string | null; tags: string[] }>(`/api/note?date=${date}`),
   saveNote: (date: string, text: string, tags?: string[]) =>
     t.post('/api/note', { date, text, tags }),
+  deleteNote: (date: string) => t.del(`/api/note?date=${date}`),
   getStreak: () => t.get<StreakData>('/api/streak'),
   recordActivity: () => t.post('/api/activity', {}),
   getInsights: () => t.get<Insights>('/api/insights'),
@@ -121,6 +121,7 @@ export const buildSharedApi = (t: ApiTransport) => ({
     t.postJson<{ path: string }>('/api/plan/ics', body),
   checkinPlan: (id: number, done: boolean) =>
     t.post(`/api/plan/${id}/checkin`, { done }),
+  deletePlan: (id: number) => t.del(`/api/plan/${id}`),
   getPair: () => t.get<PairsData>('/api/pair'),
   createPairInvite: () =>
     t.postJson<{ code: string; url: string }>('/api/pair/invite', {}),
@@ -130,6 +131,7 @@ export const buildSharedApi = (t: ApiTransport) => ({
     t.get<Record<string, number>>('/api/childhood-ratings'),
   saveChildhoodRatings: (ratings: Record<string, number>) =>
     t.post('/api/childhood-ratings', ratings),
+  deleteChildhoodRatings: () => t.del('/api/childhood-ratings'),
   getYsqResult: () =>
     t.get<{ answers: number[]; completedAt: string } | null>('/api/ysq-result'),
   saveYsqResult: (answers: number[]) => t.post('/api/ysq-result', { answers }),
@@ -289,7 +291,10 @@ export const buildSharedApi = (t: ApiTransport) => ({
   getSchemaNotes: () => t.get<UserSchemaNote[]>('/api/schema-notes'),
   saveSchemaNote: (body: SaveSchemaNoteBody) =>
     t.post('/api/schema-notes', body),
+  deleteSchemaNote: (schemaId: string) =>
+    t.del(`/api/schema-notes/${schemaId}`),
   getModeNotes: () => t.get<UserModeNote[]>('/api/mode-notes'),
+  deleteModeNote: (modeId: string) => t.del(`/api/mode-notes/${modeId}`),
   saveModeNote: (body: SaveModeNoteBody) => t.post('/api/mode-notes', body),
   // Разборы фразы (упражнение «Критик или забота?») — сайту
   // нужны для «Тёплых слов»: в коллекцию идут помеченные inWarmWords.

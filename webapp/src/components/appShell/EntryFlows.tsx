@@ -1,3 +1,4 @@
+import { ownTherapistRelation } from '../../../../shared/src/therapy/ownTherapist';
 import { useCallback, useEffect, useState } from 'react';
 import { api, reportClientError } from '../../api';
 import { useConsentGate } from '../../hooks/useConsentGate';
@@ -48,7 +49,7 @@ export function EntryFlows({ ov, onDone }: { ov: ReturnType<typeof useOverlays>;
     // Связь с терапевтом кэшируется для «Написать терапевту»; пара читается
     // листом настроек при каждом открытии, держать копию негде.
     if (kind === 'therapy') {
-      api.getTherapyRelation().then(cacheClientRelation)
+      api.getTherapyRelation().then(r => cacheClientRelation(ownTherapistRelation(r)))
         .catch(() => reportClientError({ message: 'join therapy: связь не обновилась', section: 'appshell.bootstrap' }));
     }
   }, []);
