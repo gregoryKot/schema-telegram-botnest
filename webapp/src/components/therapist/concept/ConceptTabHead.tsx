@@ -26,7 +26,7 @@ export function ConceptTabHead({ detail, view, onView, graph }: ConceptTabHeadPr
   return (
     <>
       <div className="tcp-head">
-        <TabTitle title="Концептуализация" motif="layers" className="tcp-head-title"><div className="ds-sub">Схема-карта, цели терапии и связь с детским опытом</div></TabTitle>
+        <TabTitle title="Концептуализация" motif="layers" className="tcp-head-title tb-tab-title--desk" />
         <div className="tcp-head-actions">
           <SaveStatusLine className="tcp-save" status={saveStatus} savedAt={savedAt} onRetry={retrySave} errorText={conceptError || undefined} align="right" />
           <LineTabs look="quiet" className="lt-quiet--mark" label="Вид концептуализации" tabs={VIEW_TABS} value={view} onPick={onView} />
