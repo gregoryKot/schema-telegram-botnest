@@ -279,7 +279,7 @@ describe('шапка: компьютер с заголовком, телефон
   it('h2 «Концептуализация» в разметке, прячется только под ≤767; меню — «⋯» без слова', async () => {
     await openTab();
     expect(root().querySelector('.tcp-head-title h2')?.textContent).toBe('Концептуализация');
-    expect(root().querySelector('.tcp-head-title .ds-sub')?.textContent).toMatch(/Схема-карта/);
+    expect(root().querySelector('.tcp-head-title .ds-sub')).toBeNull(); // подписи нет
     expect(more().classList.contains('ds-btn--icon')).toBe(true);
     expect(more().textContent?.trim()).toBe('⋯');
     expect(root().classList.contains('tcp-page')).toBe(true);
