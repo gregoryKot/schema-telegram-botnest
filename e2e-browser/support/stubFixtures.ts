@@ -148,6 +148,7 @@ export const FIXTURES: Record<string, unknown> = {
   'GET /api/belief-checks': [], // exercises.controller.ts
   'GET /api/childhood-ratings': {}, // BotService.getChildhoodRatings
   'GET /api/diary/gratitude': [], // diary.controller.ts
+  'GET /api/subscription/mine': { subscription: null }, // subscription-mine.controller.ts
   'GET /api/diary/mode': [],
   'GET /api/diary/page/gratitude': { items: [], hasMore: false }, // «Записи»
   'GET /api/diary/page/mode': { items: [], hasMore: false },
