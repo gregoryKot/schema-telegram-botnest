@@ -36,7 +36,7 @@ html[data-theme="dark"] .plaque, html[data-theme="dark"] body:has(.plaque) .cook
   --accent-red: #ff7a66;
 }
 .plaque a { color: inherit; }
-.plaque :focus-visible { outline: 2px solid var(--pq-ink); outline-offset: 2px; }
+.plaque :focus-visible { outline: 2px solid var(--pq-ink); outline-offset: 4px; }
 .plaque .form-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 
 .pq-top {
