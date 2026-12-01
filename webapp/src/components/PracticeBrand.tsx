@@ -1,14 +1,9 @@
 import { Outlet } from 'react-router-dom';
 
 /**
- * Layout-маршрут визитки практики (kotlarewski): один бренд на все её страницы.
- * Класс `.landing-personal-brand` (index.css) переопределяет акцент (индиго),
- * `--on-accent` и шрифт — раньше он стоял только на главной, а запись, отзывы,
- * статьи и юридические страницы того же домена рисовались продуктовой терракотой.
- *
- * `display: contents` — обёртка не создаёт бокс и не ломает flex-раскладку
- * `#root`; кастомные свойства и font-family наследуются по DOM независимо от
- * `display`.
+ * Layout-маршрут статей визитки (kotlarewski): класс `.landing-personal-brand` (index.css) даёт им
+ * индиго и свой шрифт. Остальные страницы визитки — в оболочке «Таблички» (pages/landing/PlaqueShell).
+ * `display: contents` — обёртка не создаёт бокс и не ломает flex-раскладку `#root`.
  */
 export function PracticeBrand() {
   return (

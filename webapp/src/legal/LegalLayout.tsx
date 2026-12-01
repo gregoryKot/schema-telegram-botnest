@@ -17,7 +17,7 @@ export function Doc({ children }: { children: ReactNode }) {
 export function Chapter({ n, title, id, children }: { n: string; title: string; id?: string; children: ReactNode }) {
   return (
     <section id={chapterId(n, id)} className="lg-chapter">
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 400, color: 'var(--text)', margin: '0 0 20px', letterSpacing: '-.01em', paddingBottom: 12, borderBottom: '1px solid var(--line)' }}>
+      <h2 className="lg-h2" style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 400, color: 'var(--text)', margin: '0 0 20px', letterSpacing: '-.01em', paddingBottom: 12, borderBottom: '1px solid var(--line)' }}>
         <span style={{ color: 'var(--accent)', marginRight: 10, fontSize: 14, fontFamily: 'inherit', fontStyle: 'normal' }}>{n}.</span>{title}
       </h2>
       <div className="u-col12">{children}</div>

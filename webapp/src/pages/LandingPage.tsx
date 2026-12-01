@@ -4,9 +4,7 @@ import { scrollIntoViewSafe } from '../../../shared/src/utils/scrollIntoView';
 import { PRACTICE_BOOKING_URL } from './landing/constants';
 import { glueSpaces } from '../../../shared/src/utils/typo';
 import { isPracticeHost } from '../utils/domainChrome';
-import { useTheme } from '../components/landing-kit-hooks';
-import { useIsMobile } from '../components/useIsMobile';
-import { PlaqueHeader, PlaqueFooter } from './landing/PlaqueChrome';
+import { PlaqueFrame } from './landing/PlaqueShell';
 import { BookingEntry } from './landing/BookingEntry';
 import { trackGoalOnce } from '../lib/metrika';
 import { useLandingGoals } from './landing/useLandingGoals';
@@ -14,22 +12,17 @@ import { useHashJump } from './landing/useHashJump';
 import { useSessionPrice } from './landing/useSessionPrice';
 import { PlaqueRows } from './landing/plaqueRows';
 import { rowForHash } from './landing/plaqueMeta';
-import '../styles/plaque-fonts.css';
-import '../styles/plaque.css';
-import '../styles/plaque-form.css';
 
 // Главная визитки, вид «Табличка на двери»: таблица из восьми раскрывающихся строк, запись, футер.
-// Бренд остальных страниц визитки — PracticeBrand (.landing-personal-brand); токены этой страницы — .plaque.
+// Оболочка (токены .plaque, шапка, футер) общая с остальными страницами визитки — PlaqueFrame; статьи — под PracticeBrand.
 export function LandingPage() {
   useLandingGoals();
   useHashJump();
   const price = useSessionPrice();
-  const { theme, toggle: toggleTheme } = useTheme(true);
   const [open, setOpen] = useState<Set<string>>(() => {
     const id = rowForHash(window.location.hash.slice(1));
     return new Set(id ? [id] : []);
   });
-  const phone = useIsMobile();
   // Запись скрыта, пока человек не нажал «Записаться» (или не пришёл по ссылке с #booking); bookTick — «прокрути и поставь фокус».
   const [bookingOpen, setBookingOpen] = useState(() => window.location.hash === '#booking');
   const [bookTick, setBookTick] = useState(0);
@@ -67,8 +60,7 @@ export function LandingPage() {
   };
 
   return (
-    <div className="plaque" style={{ flex: '1 1 0%', minWidth: 0, alignSelf: 'flex-start' }}>
-      <PlaqueHeader phone={phone} theme={theme} onToggleTheme={toggleTheme} onBook={book} open={bookingOpen} />
+    <PlaqueFrame booking={{ onBook: book, open: bookingOpen }}>
       <h1 className="pq-name">Григорий<br />Котляревский<span className="pq-dot">.</span></h1>
       <div className="pq-rule" />
       <main className="pq-main">
@@ -93,7 +85,6 @@ export function LandingPage() {
           <figcaption>Принимаю онлайн. Камера включена, чай – на ваше усмотрение.</figcaption>
         </figure>
       </main>
-      <PlaqueFooter phone={phone} theme={theme} onToggleTheme={toggleTheme} />
-    </div>
+    </PlaqueFrame>
   );
 }
