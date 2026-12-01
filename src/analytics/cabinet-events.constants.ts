@@ -34,6 +34,7 @@ export const CABINET_EVENTS = [
   'cabinet_guide_answer_link',
   'guide_client_context_open', // лист «для клиента»: guide-client-context.constants.ts
   'guide_concept_add', // запись справочника дописана клиенту: тот же файл
+  'guide_concept_remove', // и снята «Убрать из концептуализации»
   ...PLAN_PATH_EVENTS, // вкладка «План работы» карточки клиента: план, путь клиента
   'task_assign_source',
   'search_result_open',
