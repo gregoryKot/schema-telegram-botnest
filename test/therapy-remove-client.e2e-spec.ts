@@ -158,6 +158,10 @@ describe('e2e: терапевт удаляет клиента (все сцена
       await prisma.user.create({ data: { id, role } });
 
     await connect(A, C);
+    await prisma.therapyRelation.updateMany({
+      where: { therapistId: A, clientId: C },
+      data: { therapistMemo: 'секрет', clientAlias: 'Псевдоним' },
+    });
     await connectLegacySecondTherapist(B, C);
     await connect(B, D);
     await addVirtual(A, 'V1');
@@ -231,6 +235,13 @@ describe('e2e: терапевт удаляет клиента (все сцена
       expect(await relCount(A, C)).toBe(0);
       expect(await endReasons(A, C)).toEqual(['therapist_removed']);
       expect(await data(A, C)).toEqual(EMPTY);
+    });
+    it('на завершённой связи нет заметки и псевдонима терапевта, дата конца осталась', async () => {
+      const row = await prisma.therapyRelation.findFirst({
+        where: { therapistId: A, clientId: C, status: 'ended' },
+      });
+      expect([row!.therapistMemo, row!.clientAlias]).toEqual([null, null]);
+      expect(row!.endedAt).not.toBeNull();
     });
     it('User и собственные данные C целы (дневник-оценка, заметка схемы, своё задание); задание от A стало своим', async () => {
       expect(await cOwn()).toEqual({ ...C_OWN, selfTasks: 2, byA: 0 });
