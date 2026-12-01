@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { SchemaDomainGuide, SchemaGuide } from '../types';
 import { withKloskoPatch } from './kloskoIsolationDependence';
 import { socialIsolationKlosko } from './kloskoSocialIsolation';
+import { failureKlosko } from './kloskoFailure';
 import { dependenceKlosko } from './kloskoDependence';
 import { KLOSKO_REJECTION } from './kloskoRejectionMore';
 import { mergeExtra, withKloskoFrameAndSchool } from './kloskoFrameSchemas';
@@ -63,6 +64,16 @@ describe('withKloskoPatch', () => {
       domain(schema('dependence', { moreTechniques: ['exposure'] })),
     ).schemas[0];
     expect(again.moreTechniques).toEqual(['exposure']);
+  });
+
+  it('приёмов на плашке не больше шести, остальные уходят в «Подробнее»', () => {
+    const f = withKloskoPatch(
+      domain(schema('failure', { interventions: ['a', 'b', 'c', 'd', 'e'] })),
+    ).schemas[0];
+    expect(f.interventions).toHaveLength(6);
+    expect(f.more).toEqual(
+      expect.arrayContaining(failureKlosko.interventions!.slice(1)),
+    );
   });
 
   it('схема без патча не меняется', () => {
