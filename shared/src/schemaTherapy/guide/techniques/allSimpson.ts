@@ -13,6 +13,9 @@ import { SIMPSON_MORE_G12 } from './simpsonG/g12';
 import { SIMPSON_MORE_D13 } from './simpsonD/d13';
 import { SIMPSON_MORE_D14 } from './simpsonD/d14';
 import { SIMPSON_MORE_D15 } from './simpsonD/d15';
+import { SIMPSON_MORE_I25 } from './simpsonI/i25';
+import { SIMPSON_MORE_I26 } from './simpsonI/i26';
+import { SIMPSON_MORE_I27 } from './simpsonI/i27';
 import { SIMPSON_MORE_E16 } from './simpsonE/e16';
 import { SIMPSON_MORE_E17 } from './simpsonE/e17';
 import { SIMPSON_MORE_E18 } from './simpsonE/e18';
@@ -31,6 +34,9 @@ for (const part of [
   SIMPSON_MORE_D13,
   SIMPSON_MORE_D14,
   SIMPSON_MORE_D15,
+  SIMPSON_MORE_I25,
+  SIMPSON_MORE_I26,
+  SIMPSON_MORE_I27,
   SIMPSON_MORE_E16,
   SIMPSON_MORE_E17,
   SIMPSON_MORE_E18,

@@ -10,8 +10,7 @@ import { planAdviceCount } from './planAdviceCount';
 
 /**
  * Блок «Справочник советует» вкладки «План работы»: схемы, режимы и запросы клиента строками, тап — лист записи («В план» там);
- * у строки «в плане: N» — сколько пунктов плана взято из этой записи. План пуст — раскрыт, есть пункты — свёрнут до заголовка.
- * Сам ничего не добавляет. `items` null — план ещё грузится.
+ * у строки «в плане: N» — сколько пунктов плана взято из этой записи. План пуст — раскрыт, есть пункты — свёрнут до заголовка. Сам ничего не добавляет; `items` null — план грузится.
  */
 export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
   items: readonly PlanItem[] | null; openSource: (open: NonNullable<PlanSourceLink['open']>) => void; onOpenConcept: () => void;
@@ -25,6 +24,7 @@ export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
     return <div className="pl-advice" aria-hidden><Skeleton width={150} height={11} />{[70, 55].map((w) => <Skeleton key={w} width={`${w}%`} height={44} />)}</div>;
   }
   if (ctx.modeIds.length + ctx.schemaIds.length + ctx.concernIds.length === 0) {
+    if (items.length === 0) return null; // у пустого плана своё пустое состояние со справочником
     return (
       <p className="ds-sub pl-advice">
         {tr('Отметь', 'Отметьте')} схемы, режимы и запрос в концептуализации — здесь появятся советы справочника.{' '}
