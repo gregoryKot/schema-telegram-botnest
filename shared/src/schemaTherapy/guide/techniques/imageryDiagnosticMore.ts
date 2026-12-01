@@ -1,4 +1,4 @@
-import { diagnosticImageryLaterMore } from './imageryDiagnosticRafaeli';
+import { diagnosticImageryLaterMore } from './handbookTechniqueMore';
 /** «Подробнее» к diagnostic_imagery и safe_place_imagery: вынесено, чтобы записи не росли. */
 export const diagnosticImageryMore: string[] = [
   'Почему образ, а не разговор. Чувство и тело откликаются раньше мысли, а у самых ранних схем слов может не быть вовсе: клиент приносит только ощущение. Задача терапевта — помочь его назвать и связать сегодняшнее чувство и телесный отклик с детским воспоминанием. Одними когнитивными приёмами схему не изменить [Янг, гл. 1].',
