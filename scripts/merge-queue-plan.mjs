@@ -12,11 +12,15 @@ export const PENDING_GRACE_MS = 45 * 60_000;
 // Отменённый прогон — не ответ: проверку надо запустить заново (update-branch ставит новый CI).
 const CANCELLED = new Set(['cancelled', 'stale']);
 
-/** Обязательные проверки main из ответа GET /rules/branches/main. */
+// Статус, который ставит сама очередь (merge-train-park.mjs): судить им зелёный CI нельзя — он не check run.
+export const QUEUE_STATUS = 'merge-train/wait';
+
+/** Обязательные проверки main из ответа GET /rules/branches/main (без статуса самой очереди). */
 export function requiredChecks(rules) {
   return rules
     .filter((r) => r.type === 'required_status_checks')
     .flatMap((r) => r.parameters.required_status_checks)
+    .filter((c) => c.context !== QUEUE_STATUS)
     .map((c) => ({ context: c.context, app: c.integration_id ?? null }));
 }
 
