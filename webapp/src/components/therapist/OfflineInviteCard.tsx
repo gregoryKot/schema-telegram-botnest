@@ -48,10 +48,7 @@ export function OfflineInviteCard({ selectedClient }: Props) {
       <h2 className="ds-label">Приложение</h2>
       {pending.invites !== undefined && !invite && (
         <>
-          <p className="ds-sub">
-            У клиента пока нет приложения. Когда по коду подключится аккаунт, кабинет спросит, тот ли
-            это человек. После «Да» задания, заметки, карта режимов и концептуализация переедут на его аккаунт.
-          </p>
+          <p className="ds-sub">Клиент подключится по коду — кабинет спросит, тот ли это человек; после «Да» записи карточки переедут на его аккаунт.</p>
           <button className="ds-btn ds-btn--secondary ds-btn--sm" onClick={create} disabled={submitting} aria-busy={submitting || undefined}>
             {submitting ? '…' : 'Пригласить в приложение'}
           </button>
@@ -70,9 +67,7 @@ export function OfflineInviteCard({ selectedClient }: Props) {
           </div>
           <CopyFailedHint show={failed} />
           <InviteCodeBox code={invite.code} />
-          <p className="ds-sub">
-            Когда человек подключится, над списком клиентов появится вопрос «Это тот же человек?». До ответа записи карточки ему не видны.
-          </p>
+          <p className="ds-sub">После подключения кабинет спросит «Это тот же человек?». До ответа записи карточки ему не видны.</p>
         </>
       )}
     </div>

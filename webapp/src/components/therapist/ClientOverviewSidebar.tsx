@@ -5,7 +5,6 @@ import { MeetingDaysCard } from './MeetingDaysCard';
 import { ClientTrackerSheet } from './ClientTrackerSheet';
 import { needBars } from './clientOverviewModel';
 import type { ClientDetail } from './clientSheetTypes';
-import { CONCEPT_EXPORT_EMPTY } from '../../../../shared/src/therapy/conceptExport';
 import { isVirtualClient } from '../../../../shared/src/therapy/clientSheetHelpers';
 
 interface Props {
@@ -13,18 +12,18 @@ interface Props {
   detail: ClientDetail;
 }
 
-// Сайдбар «Обзора» (#906, #1840 П3). «Встречи» — строки ключ-значение между тонкими линиями; трекер — лист соломы
+// Сайдбар «Обзора» (#906, #1840 П3). «Встречи» — один блок с заголовком, три строки ключ-значение (#2047); трекер — лист соломы
 // (ClientTrackerSheet) со строками на бумаге; действия внизу — тихие, без карточки.
 export function ClientOverviewSidebar({ selectedClient, detail }: Props) {
   const { clientHistory, setClientTab, exportCopied, exportEmpty, handleExport } = detail;
   // «+ Задание» и «+ Заметка» — в шапке (ноутбук) или первой строкой «Обзора» (телефон,
-  // ClientQuickActions); здесь только остальные. Пустой концепт — экспорт недоступен с подсказкой;
+  // ClientQuickActions); здесь только остальные. Пустой концепт — экспорта нет (нечего выгружать);
   // офлайн-клиенту YSQ не запросить (нет Telegram) — кнопки нет, а не путь в «YSQ недоступен».
   const btn = 'ds-btn ds-btn--secondary ds-btn--sm';
-
   return (
     <aside className="tk-side">
       <section className="pp-block pp-block--note tk-meet">
+        <h2 className="ds-label">Встречи</h2>
         <NextSessionCard selectedClient={selectedClient} detail={detail} />
         <MeetingDaysCard key={String(selectedClient.telegramId)} selectedClient={selectedClient} detail={detail} />
         <StartDateCard selectedClient={selectedClient} detail={detail} />
@@ -32,11 +31,12 @@ export function ClientOverviewSidebar({ selectedClient, detail }: Props) {
       {isVirtualClient(selectedClient) && <OfflineInviteCard selectedClient={selectedClient} />}
       <ClientTrackerSheet todayIndex={selectedClient.todayIndex} history={clientHistory} needs={needBars(clientHistory[0]?.ratings)} />
 
-      <div className="tk-quick">
-        {!isVirtualClient(selectedClient) && <button className={btn} onClick={() => setClientTab('ysq')}>Запросить тест на схемы</button>}
-        <button className={btn} onClick={handleExport} disabled={exportEmpty}>Экспорт концепта{exportCopied ? ' ✓' : ''}</button>
-      </div>
-      {exportEmpty && <p className="ds-sub">{CONCEPT_EXPORT_EMPTY}</p>}
+      {(!isVirtualClient(selectedClient) || !exportEmpty) && (
+        <div className="tk-quick">
+          {!isVirtualClient(selectedClient) && <button className={btn} onClick={() => setClientTab('ysq')}>Запросить тест на схемы</button>}
+          {!exportEmpty && <button className={btn} onClick={handleExport}>Экспорт концепта{exportCopied ? ' ✓' : ''}</button>}
+        </div>
+      )}
     </aside>
   );
 }
