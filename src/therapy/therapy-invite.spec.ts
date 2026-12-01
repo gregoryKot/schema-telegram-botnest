@@ -38,6 +38,20 @@ describe('joinTherapyAsClient — уникальность активной св
     expect(um).toHaveBeenCalledTimes(1);
   });
 
+  it('Т1: проигравший гонку за второго терапевта (23505, активная связь у другого) → ALREADY_CONNECTED', async () => {
+    const um = jest
+      .fn()
+      .mockRejectedValue(Object.assign(new Error('dup'), { code: '23505' }));
+    const db = makeDb(um);
+    (db.therapyRelation.findFirst as jest.Mock)
+      .mockResolvedValueOnce(null) // уже подключён к этому
+      .mockResolvedValueOnce(null) // предпроверка «другой терапевт»
+      .mockResolvedValueOnce({ therapistId: 9n, code: 'OTHER' }); // после гонки
+    await expect(joinTherapyAsClient(db, 2n, 'abc123')).rejects.toThrow(
+      'Already connected to another therapist',
+    );
+  });
+
   it('другая ошибка updateMany пробрасывается', async () => {
     const um = jest.fn().mockRejectedValue(new Error('db down'));
     await expect(joinTherapyAsClient(makeDb(um), 2n, 'abc123')).rejects.toThrow(

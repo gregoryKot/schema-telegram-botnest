@@ -39,8 +39,8 @@ export const ALLOWED_READS = [
     count: 2,
   },
   {
-    file: 'src/therapy/therapy-relation-info.ts',
-    fn: 'getRelationInfo',
+    file: 'src/therapy/therapy-client-side.ts',
+    fn: 'clientSide',
     count: 1,
   },
   {

@@ -1,21 +1,20 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { CLIENT_LEFT, THERAPIST_REMOVED } from './relation-end-reason';
 
-// Терапевты, чьи карты режимов клиент видит у себя (my-mode-maps).
-// `active` — да. `ended` после отказа терапевта от роли — тоже: карты
-// остаются у клиента как история (решение владельца 2026-10-22, #865).
-// Клиент отключился сам (client_left) — карт этого терапевта в кабинете нет,
-// как было, пока disconnect удалял строку; удаление клиента терапевтом
-// (therapist_removed) стирает карты целиком (removeTherapistClient).
+// Терапевты, чьи карты клиент видит (my-mode-maps): active и ended после отказа
+// терапевта от роли (история, #865); после client_left/therapist_removed — нет.
 export async function clientMapAuthors(
   prisma: PrismaService,
   clientId: bigint,
 ): Promise<bigint[]> {
   const rels = await prisma.therapyRelation.findMany({
     where: { clientId, status: { in: ['active', 'ended'] } },
+    orderBy: { id: 'desc' },
     select: { therapistId: true, status: true, endReason: true },
   });
-  return rels
+  // Решает последняя связь пары (Т3), а не любая старая therapist_resigned.
+  const latest = new Map(rels.reverse().map((r) => [String(r.therapistId), r]));
+  return [...latest.values()]
     .filter((r) => r.status === 'active' || !CLOSED.has(r.endReason ?? ''))
     .map((r) => r.therapistId);
 }
