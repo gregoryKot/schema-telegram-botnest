@@ -28,13 +28,13 @@ describe('applyMutationInvalidation', () => {
     expect(f['/api/settings']).toHaveBeenCalledTimes(1);
   });
 
-  it('POST /api/settings сбрасывает settings, не трогает profile', async () => {
+  it('POST /api/settings сбрасывает settings и profile (мои схемы/режимы живут в обоих)', async () => {
     const f = await seed(['/api/settings', '/api/profile']);
     applyMutationInvalidation('POST', '/api/settings', '{}');
     await cachedGet('/api/settings', f['/api/settings']);
     await cachedGet('/api/profile', f['/api/profile']);
     expect(f['/api/settings']).toHaveBeenCalledTimes(2);
-    expect(f['/api/profile']).toHaveBeenCalledTimes(1);
+    expect(f['/api/profile']).toHaveBeenCalledTimes(2);
   });
 
   it('POST /api/note сбрасывает ТОЛЬКО ключ своей даты', async () => {
