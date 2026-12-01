@@ -96,6 +96,55 @@ describe('e2e smoke: ownership isolation + BigInt serialization (app-ownership)'
     expect(asOther.body).toHaveLength(0);
   });
 
+  it('карточки: пользователь B не удаляет чужую, владелец очищает поле и удаляет карточку (DELETE видно везде)', async () => {
+    const tokenA = signAccessToken(USER_A, secret());
+    const tokenB = signAccessToken(USER_B, secret());
+    const http = () => request(app.getHttpServer());
+    const schemaId = 'mistrust';
+    const modeId = 'angry_child';
+    const auth = (t: string) => ({ Authorization: `Bearer ${t}` });
+
+    await http()
+      .post('/api/schema-notes')
+      .set(auth(tokenA))
+      .send({ schemaId: 'mistrust', triggers: 'раз', thoughts: 'два' });
+    await http()
+      .post('/api/mode-notes')
+      .set(auth(tokenA))
+      .send({ modeId: 'angry_child', feelings: 'злость' });
+
+    // чужой DELETE ничего не трогает
+    await http().delete(`/api/schema-notes/${schemaId}`).set(auth(tokenB));
+    await http().delete(`/api/mode-notes/${modeId}`).set(auth(tokenB));
+    expect(
+      (await http().get('/api/schema-notes').set(auth(tokenA))).body.some(
+        (n: any) => n.schemaId === 'mistrust',
+      ),
+    ).toBe(true);
+
+    // очистка одного поля: остальное цело
+    await http()
+      .post('/api/schema-notes')
+      .set(auth(tokenA))
+      .send({ schemaId: 'mistrust', clearFields: ['thoughts'] });
+    const after = (
+      await http().get('/api/schema-notes').set(auth(tokenA))
+    ).body.find((n: any) => n.schemaId === 'mistrust');
+    expect(after.thoughts).toBe('');
+    expect(after.triggers).toBe('раз');
+
+    // удаление целиком
+    expect(
+      (await http().delete(`/api/schema-notes/${schemaId}`).set(auth(tokenA)))
+        .status,
+    ).toBeLessThan(300);
+    await http().delete(`/api/mode-notes/${modeId}`).set(auth(tokenA));
+    const left = await http().get('/api/schema-notes').set(auth(tokenA));
+    expect(left.body.some((n: any) => n.schemaId === 'mistrust')).toBe(false);
+    const modes = await http().get('/api/mode-notes').set(auth(tokenA));
+    expect(modes.body.some((n: any) => n.modeId === 'angry_child')).toBe(false);
+  });
+
   it('счётчик «Мне плохо»: владелец видит своё число, чужие карточки в него не попадают', async () => {
     const tokenA = signAccessToken(USER_A, secret());
     const tokenB = signAccessToken(USER_B, secret());

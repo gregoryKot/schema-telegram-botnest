@@ -1,5 +1,5 @@
 import type { TechniqueGuide, TechniqueGuideBuilder } from '../types';
-import { TECHNIQUE_BUILDERS as BASE } from './all';
+import { TECHNIQUE_BUILDERS as BASE } from './allKloskoFrame';
 import { ARNTZ_CONCEPT_BY_TECHNIQUE } from './arntzByTechnique';
 
 const withArntz = (t: TechniqueGuide): TechniqueGuide => {
