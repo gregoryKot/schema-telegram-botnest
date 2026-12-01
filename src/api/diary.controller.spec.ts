@@ -5,6 +5,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { DiaryController } from './diary.controller';
 import type { DiaryService } from '../bot/diary.service';
+import type { NotesRemovalService } from '../bot/notes-removal.service';
 import type { TherapyTasksService } from '../therapy/therapy-tasks.service';
 
 function makeReq(userId = 1n) {
@@ -19,6 +20,9 @@ function makeController(overrides: Partial<DiaryService> = {}) {
     getModeDiaryEntries: jest.fn().mockResolvedValue([]),
     createModeDiaryEntry: jest.fn().mockResolvedValue({ id: 2 }),
     deleteModeDiaryEntry: jest.fn().mockResolvedValue(undefined),
+    getModeDiaryEntry: jest
+      .fn()
+      .mockResolvedValue({ modeId: 'critic', fromCase: false }),
     getGratitudeDiaryEntries: jest.fn().mockResolvedValue([]),
     upsertGratitudeDiaryEntry: jest.fn().mockResolvedValue({ id: 3 }),
     deleteGratitudeDiaryEntry: jest.fn().mockResolvedValue(undefined),
@@ -27,10 +31,14 @@ function makeController(overrides: Partial<DiaryService> = {}) {
   const tasksService = {
     checkStreakTasks: jest.fn().mockResolvedValue(undefined),
   } as unknown as TherapyTasksService;
+  const notesRemoval = {
+    withdrawCaseContribution: jest.fn().mockResolvedValue(undefined),
+  } as unknown as NotesRemovalService;
   return {
-    controller: new DiaryController(diaryService, tasksService),
+    controller: new DiaryController(diaryService, tasksService, notesRemoval),
     diaryService,
     tasksService,
+    notesRemoval,
   };
 }
 
@@ -137,6 +145,26 @@ describe('DiaryController mode diary', () => {
     await expect(
       controller.deleteModeDiary(makeReq(9n), 'not-a-number'),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('удаление записи «Что случилось» забирает её вклад из карточки режима', async () => {
+    const entry = { modeId: 'critic', fromCase: true, situation: 's' };
+    const { controller, notesRemoval } = makeController({
+      getModeDiaryEntry: jest.fn().mockResolvedValue(entry),
+    });
+    await controller.deleteModeDiary(makeReq(9n), '22');
+    expect(notesRemoval.withdrawCaseContribution).toHaveBeenCalledWith(
+      9n,
+      'critic',
+      entry,
+    );
+  });
+
+  it('обычная запись карточку не трогает', async () => {
+    const { controller, notesRemoval, diaryService } = makeController();
+    await controller.deleteModeDiary(makeReq(9n), '22');
+    expect(diaryService.deleteModeDiaryEntry).toHaveBeenCalledWith(9n, 22);
+    expect(notesRemoval.withdrawCaseContribution).not.toHaveBeenCalled();
   });
 });
 
