@@ -39,6 +39,7 @@ export const TECHNIQUE_CATALOG: readonly CatalogTopic[] = [
     'behavioral_experiment',
     'transitional_objects',
     'play_and_joy',
+    'play_shared_haven',
     'body_grounding',
     'values_overview',
     'couple_mode_cycle',
