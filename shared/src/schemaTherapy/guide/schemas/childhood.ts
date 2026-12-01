@@ -1,5 +1,5 @@
 import type { SchemaDomainGuide } from '../types';
-import * as cc from './childhoodCambridgeC';
+import * as cc from './childhoodCh34';
 
 // О чём расспросить про детство — пересказ по смыслу [Кембридж, табл. 3.1, прил.], без пунктов
 // опросника. Лежит отдельно и уходит в «Подробнее»: у части схем «Что делать» уже на потолке (6).
@@ -52,8 +52,8 @@ export function withChildhood(domain: SchemaDomainGuide): SchemaDomainGuide {
     if (!text) return s;
     const extra = cc.SCHEMA_CHILDHOOD_C[s.schemaId] ?? [];
     const sources = text.includes('прил.')
-      ? `${s.sources}, [Кембридж, прил.]`
-      : s.sources;
+      ? `${cc.srcKlosko(s)}, [Кембридж, прил.]`
+      : cc.srcKlosko(s);
     return { ...s, more: [...(s.more ?? []), text, ...extra], sources };
   });
   return { ...domain, schemas };
