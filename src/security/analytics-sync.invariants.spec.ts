@@ -185,8 +185,8 @@ const BACKEND_ONLY: Record<string, string> = {
     'api.trackEvent(DONE_NEXT_STEP_EVENT, { from, to }) по тапу на «Что ' +
     'дальше» после трекера или дневника; тот же приём, что у home_tile',
   cabinet_former_clients_open:
-    'шлёт вид «Бывшие клиенты» кабинета терапевта (фронт — отдельным PR #1938, ' +
-    'там событие уходит литералом, и эта запись снимается)',
+    'шлёт вид «Бывшие клиенты» кабинета терапевта константой ' +
+    'CABINET_FORMER_CLIENTS_OPEN_EVENT (shared/src/share/analytics.ts), как home_tile',
   case_need_tracker:
     'шлётся через импортируемую константу CASE_NEED_TRACKER_EVENT ' +
     '(shared/src/share/analytics.ts), не строковым литералом — ' +
@@ -416,7 +416,7 @@ describe('трипваер: имена событий фронта ⊆ allow-lis
     // 56 — done_next_step (DONE_NEXT_STEP_EVENT, как home_tile) и diary_jump (DIARY_JUMP_EVENT, вкладка «Записи»).
     // 57 — weekly_repeat_queued («Повторы недели»): серверное, ставит крон в очередь.
     // 58 — case_need_tracker (CASE_NEED_TRACKER_EVENT, мост «в трекере» быстрого разбора): константа, как home_tile.
-    // 59 — cabinet_former_clients_open: фронт приезжает следующим PR (#1938), там запись снимается.
+    // 59 — cabinet_former_clients_open (CABINET_FORMER_CLIENTS_OPEN_EVENT): константа, как home_tile.
     expect(Object.keys(BACKEND_ONLY).length).toBeLessThanOrEqual(59);
   });
 });
