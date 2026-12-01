@@ -436,6 +436,30 @@ describe('TherapyClientDataService — ownership на write-путях', () => {
     expect(tasks.map((t) => t.assignedBy)).toEqual([null, T1]);
   });
 
+  it('removeClient: заметка, псевдоним и план встреч на завершённой связи стёрты, статус и дата конца остались', async () => {
+    const { svc, rels } = makeService([
+      {
+        ...relA,
+        therapistMemo: 'секрет',
+        clientAlias: 'Псевдоним',
+        therapyStartDate: '2026-01-01',
+        nextSession: '2026-12-01',
+        meetingDays: [1, 3],
+      },
+    ]);
+    await svc.removeClient(T1, CID_A);
+    expect(rels[0]).toMatchObject({
+      status: 'ended',
+      endReason: 'therapist_removed',
+      therapistMemo: null,
+      clientAlias: null,
+      therapyStartDate: null,
+      nextSession: null,
+      meetingDays: [],
+    });
+    expect(rels[0].endedAt).toBeInstanceOf(Date);
+  });
+
   it('removeClient с виртуальным клиентом (clientId<0) удаляет связь по -clientId=id', async () => {
     const { svc, rels } = makeService([relVirtual]); // relVirtual.id === 3
     await svc.removeClient(T1, -3n);
