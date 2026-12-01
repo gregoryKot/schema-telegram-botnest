@@ -4,6 +4,8 @@ import { buildPracticeEatingSimpson } from './practiceEatingSimpson';
 import { buildPracticeBalanceSimpson } from './practiceBalanceSimpson';
 import { buildPracticeCstSimpson } from './practiceCstSimpson';
 import { buildPracticeEatingGroupSimpson } from './practiceEatingGroupSimpson';
+import { buildPracticeEatingGroupStuckSimpson } from './practiceEatingGroupStuckSimpson';
+import { buildPracticeTherapistChemistrySimpson } from './practiceTherapistChemistrySimpson';
 
 /** «Для терапевта» по книгам Кахья, Райс и Симпсон одним куском для practice.ts. */
 export const buildPracticeKahyaReissSimpson: PracticeNotesBuilder = (tr) => [
@@ -12,4 +14,6 @@ export const buildPracticeKahyaReissSimpson: PracticeNotesBuilder = (tr) => [
   ...buildPracticeBalanceSimpson(tr),
   ...buildPracticeCstSimpson(tr),
   ...buildPracticeEatingGroupSimpson(tr),
+  ...buildPracticeEatingGroupStuckSimpson(tr),
+  ...buildPracticeTherapistChemistrySimpson(tr),
 ];
