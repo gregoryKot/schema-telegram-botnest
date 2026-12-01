@@ -7,6 +7,7 @@ import { EATING_SIMPSON_G } from './eatingModesSimpsonG';
 import { EATING_SIMPSON_D } from './eatingModesSimpsonD';
 import { EATING_SIMPSON_J } from './eatingModesSimpsonJ';
 import { EATING_SIMPSON_I } from './eatingModesSimpsonI';
+import { EATING_SIMPSON_K } from './eatingModesSimpsonK';
 import { EATING_SIMPSON_L } from './eatingModesSimpsonL';
 
 /** Все дополнения режимов из Симпсон: записи одного режима из разных пачек склеиваются. */
@@ -20,6 +21,7 @@ for (const part of [
   EATING_SIMPSON_D,
   EATING_SIMPSON_J,
   EATING_SIMPSON_I,
+  EATING_SIMPSON_K,
   EATING_SIMPSON_L,
 ])
   for (const [id, add] of Object.entries(part)) {
