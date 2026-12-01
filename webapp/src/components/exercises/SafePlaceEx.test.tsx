@@ -170,6 +170,13 @@ describe('SafePlaceEx — пределы полей', () => {
       expect(screen.queryByRole('button', { name: 'Удалить место' })).toBeNull();
     });
 
+    it('сбой getSafePlace на старте: кнопки удаления нет', async () => {
+      mockApi.getSafePlace.mockRejectedValueOnce(new Error('offline'));
+      renderEx();
+      await screen.findByRole('button', { name: /Сохранить место/ });
+      expect(screen.queryByRole('button', { name: 'Удалить место' })).toBeNull();
+    });
+
     it('на старте: если место уже есть на сервере, кнопка есть; сбой сети оставляет место', async () => {
       mockApi.getSafePlace.mockResolvedValueOnce({ description: 'x', updatedAt: '2026-11-01' });
       mockApi.deleteSafePlace.mockRejectedValue(new Error('offline'));
