@@ -1,6 +1,7 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { withKloskoMore } from '../kloskoFrameMore';
 import { TECHNIQUE_BUILDERS as BASE } from './all';
+import { TRAUMA_TECHNIQUE_KLOSKO } from './kloskoTraumaMore';
 
 /** Добавки по книге Янга и Клоско к «Подробнее» техник. */
 const confrontationKlosko: string[] = [
@@ -26,6 +27,7 @@ const TECHNIQUE_KLOSKO: Record<string, string[]> = {
   empathic_confrontation: confrontationKlosko,
   chairwork: chairworkKlosko,
   limited_reparenting: reparentingKlosko,
+  ...TRAUMA_TECHNIQUE_KLOSKO,
 };
 
 export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = BASE.map(
