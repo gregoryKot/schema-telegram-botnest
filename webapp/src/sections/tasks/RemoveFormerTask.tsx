@@ -1,0 +1,27 @@
+import { useState } from 'react';
+import { HistoryConfirmDialog } from '../../components/HistoryConfirmDialog';
+import { useFormerTasks } from './useFormerTasks';
+
+// «Убрать» у задания бывшего терапевта (К5 #1973): история остаётся по умолчанию, стереть насовсем — по подтверждению.
+// Кнопка стоит рядом со строкой, не внутри неё. Не вышло — окно остаётся, повторить можно.
+export function RemoveFormerTask({ id }: { id: number }) {
+  const former = useFormerTasks();
+  const [asking, setAsking] = useState(false);
+  const [failed, setFailed] = useState(false);
+  if (!former.ids.has(id)) return null;
+  return (
+    <>
+      <button type="button" className="ds-link sk-task-remove" onClick={() => { setFailed(false); setAsking(true); }}>Убрать</button>
+      {asking && (
+        <HistoryConfirmDialog
+          title="Убрать задание?"
+          message="Задание бывшего терапевта сотрётся насовсем. Вернуть его не получится."
+          confirmLabel="Убрать" busyLabel="Убираем…"
+          error={failed ? 'Не получилось убрать.' : undefined}
+          run={() => former.remove(id).then(() => true, () => { setFailed(true); return false; })}
+          onCancel={() => setAsking(false)}
+        />
+      )}
+    </>
+  );
+}

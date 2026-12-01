@@ -1,9 +1,7 @@
 import type { ModeGuide, ModeGuideBuilder } from '../types';
 import { withBooks as withReissBooks } from './reissModesWrap';
-import { EATING_SIMPSON_CHILD_COPING } from './eatingModesSimpson';
-import { EATING_SIMPSON_OVERCOMP } from './eatingModesSimpsonOc';
+import { EATING_SIMPSON_ALL as ADD } from './eatingModesSimpsonAll';
 
-const ADD = { ...EATING_SIMPSON_CHILD_COPING, ...EATING_SIMPSON_OVERCOMP };
 const MARK = /\[Симпсон, гл\. ([^\]]+)\]/g;
 
 /** Метка источников из глав, названных в добавленных абзацах. */
