@@ -274,6 +274,10 @@
     "status": "overwrite",
     "reason": "концептуализация: следующая запись затирает прежнюю целиком"
   },
+  "POST /api/therapy/conceptualization/:param/remove": {
+    "status": "action",
+    "reason": "это и есть отмена для append: снимает id из списков концептуализации"
+  },
   "POST /api/therapy/conceptualization/:param/append": {
     "status": "hole",
     "reason": "запрос из справочника не убирается из концептуализации (чинит отдельная сессия)"
