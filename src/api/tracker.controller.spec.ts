@@ -52,6 +52,7 @@ function makeController(overrides: Record<string, any> = {}) {
     saveRating: jest.fn(() => Promise.resolve(undefined)),
     getNote: jest.fn(() => Promise.resolve({ text: '' })),
     saveNote: jest.fn(() => Promise.resolve(undefined)),
+    deleteNote: jest.fn(() => Promise.resolve(undefined)),
     getChildhoodRatings: jest.fn(() => Promise.resolve({})),
     saveChildhoodRatings: jest.fn(() => Promise.resolve(undefined)),
     ...overrides.botService,
@@ -432,5 +433,21 @@ describe('TrackerController.saveChildhoodRatings', () => {
       attachment: 0,
       limits: 10,
     });
+  });
+});
+
+describe('TrackerController.deleteNote', () => {
+  it('удаляет заметку своей даты', async () => {
+    const { controller, botService } = makeController();
+    await controller.deleteNote(makeReq(), '2028-02-29');
+    expect(botService.deleteNote).toHaveBeenCalledWith(1n, '2028-02-29');
+  });
+
+  it('кривая дата — 400, без обращения к сервису', async () => {
+    const { controller, botService } = makeController();
+    await expect(
+      controller.deleteNote(makeReq(), '29.02.2028'),
+    ).rejects.toThrow();
+    expect(botService.deleteNote).not.toHaveBeenCalled();
   });
 });

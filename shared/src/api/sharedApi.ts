@@ -46,7 +46,6 @@ import type {
 } from '../therapy/sessionWork/types';
 import type { PracticeIcsLinkBody } from '../practices/savePracticeIcs';
 import { postEvent, type EventArgs, type SendOptions } from './publicEvent';
-
 /** Транспорт фронтенда: auth-заголовки, BASE и обработка ошибок — внутри. */
 export interface ApiTransport {
   get<T>(path: string): Promise<T>;
@@ -97,6 +96,7 @@ export const buildSharedApi = (t: ApiTransport) => ({
     t.get<{ text: string | null; tags: string[] }>(`/api/note?date=${date}`),
   saveNote: (date: string, text: string, tags?: string[]) =>
     t.post('/api/note', { date, text, tags }),
+  deleteNote: (date: string) => t.del(`/api/note?date=${date}`),
   getStreak: () => t.get<StreakData>('/api/streak'),
   recordActivity: () => t.post('/api/activity', {}),
   getInsights: () => t.get<Insights>('/api/insights'),

@@ -177,10 +177,6 @@
     "status": "action",
     "reason": "вход в приложение: создаёт пользователя, удаление — DELETE /api/user"
   },
-  "POST /api/note": {
-    "status": "hole",
-    "reason": "заметку дня не удалить и не очистить: пустое сохранение заблокировано, DELETE нет"
-  },
   "POST /api/pair/invite": {
     "undo": "DELETE /api/pair"
   },
