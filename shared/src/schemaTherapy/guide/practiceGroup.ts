@@ -37,7 +37,7 @@ export const buildPracticeGroup: PracticeNotesBuilder = (tr) => [
     voice: cc.groupTechniquesVoice(tr),
     more: [...groupTechAll, ...cc.groupTechniquesCambridgeCMore],
     sources:
-      '[Кембридж, гл. 17, боксы 17.2, 17.3], [Арнтц ПРЛ, гл. 10], [Фаррелл, гл. 2.3, 4.1, 4.2, 4.4, 4.5, 4.6.1–4.6.3, 4.6.6], [Хис, гл. 9]',
+      '[Кембридж, гл. 17, боксы 17.2, 17.3], [Арнтц ПРЛ, гл. 10], [Фаррелл, гл. 2.3, 4.1, 4.2, 4.4, 4.5, 4.6.1–4.6.3, 4.6.6], [Хис, гл. 9], [Хендбук, гл. III.5]',
   },
   ...buildGroupRest(tr),
 ];

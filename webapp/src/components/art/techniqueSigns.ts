@@ -56,6 +56,7 @@ const SCHEMA_TECHNIQUE_SIGN: Record<SchemaTechniqueId, GuideSign> = {
   behavioral_experiment: 'try_step',
   transitional_objects: 'keepsake',
   play_and_joy: 'together',
+  play_shared_haven: 'haven',
   body_grounding: 'grounded',
   values_overview: 'values',
   couple_mode_cycle: 'ribbon',
@@ -162,7 +163,10 @@ const KAHYA_TECHNIQUE_SIGN: Record<KahyaTechniqueId, GuideSign> = {
 const KELLOGG_CRITIC_TECHNIQUE_SIGN: Record<
   KelloggCriticTechniqueId,
   GuideSign
-> = { affirming_voice: 'need_expression', critic_argument_complexity: 'chatter' };
+> = {
+  affirming_voice: 'need_expression',
+  critic_argument_complexity: 'chatter',
+};
 const KELLOGG_DREAM_TECHNIQUE_SIGN: Record<KelloggDreamTechniqueId, GuideSign> =
   { dream_chairwork: 'balance_axes' };
 
