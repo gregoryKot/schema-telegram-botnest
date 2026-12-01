@@ -121,7 +121,8 @@ describe('ClientPlanTab', () => {
     h.deletePlanItem.mockResolvedValue(undefined);
     renderTab();
     await screen.findByText('Свой пункт');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Удалить пункт' })[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Свой пункт»' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить пункт' }));
     expect(h.deletePlanItem).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
     await waitFor(() => expect(screen.queryByText('Свой пункт')).toBeNull());
