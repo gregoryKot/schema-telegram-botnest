@@ -14,6 +14,7 @@ import { QUESTIONS, TOTAL_PAGES } from './ysqQuestions';
 import { computeScores, type Phase, type YsqHistoryEntry } from './ysqScoring';
 
 // Ключи — в ysqStorageKeys.ts; ре-экспорт держит старые `from './useYsqTest'`.
+import { reconcileYsqMirror, pushYsqProgress } from './ysqMirrorSync';
 import { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY } from './ysqStorageKeys';
 export { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY };
 import {
@@ -83,12 +84,13 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
       .then(([serverResult, serverProgress]) => {
         setResumeCheckFailed(false);
         if (userStartedRef.current) return;
+        reconcileYsqMirror(serverProgress, serverResult);
         const serverHasProgress =
           serverProgress?.answers &&
           Array.isArray(serverProgress.answers) &&
           serverProgress.answers.length === QUESTIONS.length;
         if (serverHasProgress) {
-          writeYsqProgress(serverProgress.answers, serverProgress.page);
+          writeYsqProgress(serverProgress.answers, serverProgress.page, true);
           setHasProgress(true);
         }
         if (autoResume && serverHasProgress) {
@@ -101,7 +103,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
           serverResult.answers.length === QUESTIONS.length
         ) {
           const dateStr = serverResult.completedAt ?? new Date().toISOString();
-          writeYsqResult(dateStr, serverResult.answers);
+          writeYsqResult(dateStr, serverResult.answers, true);
           setAnswers(serverResult.answers);
           setCompletedAt(dateStr);
           setPhase('result');
@@ -226,11 +228,8 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
         const next = page + 1;
         goToPage(next, 'forward');
         saveProgress(newAnswers, next);
-        // Локальный прогресс уже записан строкой выше — фон, не потеря
-        // данных на этом устройстве, но лог нужен ловить рассинхрон между.
-        api
-          .saveYsqProgress(newAnswers, next)
-          .catch((e) => console.error('saveYsqProgress failed', e));
+        // Локальный прогресс уже записан выше; сбой фона только в лог.
+        pushYsqProgress(api, newAnswers, next);
       } else {
         const dateStr = new Date().toISOString();
         writeYsqResult(dateStr, newAnswers);
@@ -262,9 +261,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
       const prev = page - 1;
       goToPage(prev, 'back');
       saveProgress(answers, prev);
-      api
-        .saveYsqProgress(answers, prev)
-        .catch((e) => console.error('saveYsqProgress failed', e));
+      pushYsqProgress(api, answers, prev);
     } else {
       setPhase('intro');
     }

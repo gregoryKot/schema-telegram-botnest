@@ -4,7 +4,7 @@ import { api, reportClientError } from '../../api';
 import { MY_SCHEMA_IDS_KEY, MY_MODE_IDS_KEY, cacheMySchemaIds, cacheMyModeIds, cacheMyPatternsFromProfile, cachedMyIds, trustedProfileLists } from '../../utils/storageKeys';
 import type { YsqScore } from './schemasModel';
 import { useListSave } from './useListSave';
-import { useYsqProgressListener, useYsqResultVersion } from '../../../../shared/src/hooks/ysqProgressStore';
+import { useYsqProgressListener, useYsqResultVersion } from '../../../../shared/src/hooks/ysqProgressHooks';
 
 export function useSchemasData() {
   const [manualSchemaIds, setManualSchemaIds] = useState<string[]>(() => cachedMyIds(MY_SCHEMA_IDS_KEY));
