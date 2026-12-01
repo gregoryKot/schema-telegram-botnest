@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { requestHost } from './infra/request-host';
 import { CANONICAL_HOST } from './infra/canonical-host';
@@ -12,6 +13,7 @@ import { practiceRobots, practiceSitemap } from './practice-domain.seo';
 // Практика (kotlarewski.gr) отдаёт только визитку: allow-list ниже, остальное 301
 // (правило №19 — кука OAuth с алиаса не доходила до колбэка на каноническом хосте).
 const PRACTICE_HOST = 'kotlarewski.gr';
+const logger = new Logger('PracticeDomain');
 /** Хосты-алиасы, которым статьи/главная переписывают canonical и og:url на
  *  собственный хост (единый allow-list: app.module, article-seo.middleware).
  *  kotlarewski.ru сюда не входит — он 301-ится на .gr. */
@@ -93,8 +95,18 @@ export function practiceDomainMiddleware(
 
   // /api решается только allow-list: точка в пути («/api/x.js») не делает его статикой.
   if (path === '/api' || path.startsWith('/api/')) {
-    if (matchesPrefix(path, PRACTICE_API_PREFIXES)) next();
-    else toCanonical();
+    if (matchesPrefix(path, PRACTICE_API_PREFIXES)) {
+      next();
+      return;
+    }
+    // Запрос админки, ушедший в 301, браузер обрывает как «Failed to fetch»
+    // (кросс-хостовый редирект с x-admin-key): сам сервер ошибки не видит — алерт здесь.
+    if (req.headers['x-admin-key']) {
+      logger.error(
+        `Админка на ${PRACTICE_HOST} зовёт ${path} вне PRACTICE_API_PREFIXES — ответ 301, в браузере «Failed to fetch»`,
+      );
+    }
+    toCanonical();
     return;
   }
 

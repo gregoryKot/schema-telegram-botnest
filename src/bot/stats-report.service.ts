@@ -14,6 +14,7 @@ import { DiaryJumpMetricsService } from './diary-jump-metrics.service';
 import { ProfilePatternMetricsService } from './profile-pattern-metrics.service';
 import { ConceptGraphMetricsService } from './concept-graph-metrics.service';
 import { ScreenShareMetricsService } from './screen-share-metrics.service';
+import { FormerClientsMetricsService } from './former-clients-metrics.service';
 import { GuideReferenceMetricsService } from './guide-reference-metrics.service';
 import { PlanMetricsService } from './plan-metrics.service';
 import { PathMetricsService } from './path-metrics.service';
@@ -60,6 +61,7 @@ export class StatsReportService {
     readonly profilePattern: ProfilePatternMetricsService,
     readonly conceptGraph: ConceptGraphMetricsService,
     readonly screenShare: ScreenShareMetricsService,
+    readonly formerClients: FormerClientsMetricsService,
     readonly guideReference: GuideReferenceMetricsService,
     readonly plan: PlanMetricsService,
     readonly path: PathMetricsService,

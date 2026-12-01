@@ -70,7 +70,7 @@ describe('«Что делали» в форме итогов', () => {
       within(
         within(picker).getByRole('group', { name: 'Техники' }),
       ).getAllByRole('button'),
-    ).toHaveLength(108);
+    ).toHaveLength(109);
     expect(
       within(
         within(picker).getByRole('group', { name: 'Упражнения' }),

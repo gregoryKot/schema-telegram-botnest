@@ -106,6 +106,16 @@ describe('endClientRelations', () => {
     expect(w.assigner(6)).toBe(T); // другой клиент T не задет
   });
 
+  it('activeTherapists: терапевты, чьи активные связи закончились в этом вызове', async () => {
+    const w = world();
+    const out: bigint[] = [];
+    await endClientRelations(w.tx, { clientId: C }, CLIENT_LEFT, out);
+    expect(out.sort()).toEqual([T, T2].sort());
+    const again: bigint[] = [];
+    await endClientRelations(w.tx, { clientId: C }, CLIENT_LEFT, again);
+    expect(again).toEqual([]); // повторный вызов — уведомлять некого
+  });
+
   it('живой связи нет (повторный DELETE, чужой клиент) — ничего не меняется, задания не трогаются', async () => {
     const w = world();
     expect(
