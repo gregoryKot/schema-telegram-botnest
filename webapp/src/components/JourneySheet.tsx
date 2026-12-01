@@ -1,5 +1,4 @@
-// «Мой путь» (webapp) — обёртка над общими useJourney/JourneyView (правило №3): fixed-оверлей с
-// useHistorySheet, заголовок, шаринг (тихая ссылка: залитой кнопки на листе ленты нет, b22-journey).
+// «Мой путь» (webapp) — обёртка над общими useJourney/JourneyView (правило №3): оверлей с useHistorySheet, шаринг.
 import '../styles/sheet-diary.css';
 import { useRef } from 'react';
 import { useHistorySheet } from '../hooks/useHistorySheet';
@@ -8,6 +7,7 @@ import { useTr } from '../utils/addressForm';
 import { ShareCardSheet } from '../share/ShareCardSheet';
 import { Skeleton, SkeletonList } from './Skeleton';
 import { api } from '../api';
+import { deleteApi } from './journeyDeleteApi';
 import { getModeById, getSchemaById } from '../schemaTherapyData';
 import { JourneyView } from '../../../shared/src/journey/JourneyView';
 import { useJourneyShare } from '../../../shared/src/journey/journeyShare';
@@ -32,7 +32,7 @@ export function JourneySheet({ onClose, onOpenTracker }: { onClose: () => void; 
   const detail = useJourneyDetail(jp.fetchDetail);
   // Запись — вложенный уровень истории: после удаления закрываем её через слой.
   const closeDetail = useRef<() => void>(() => {});
-  const del = useJourneyDelete(api, () => {
+  const del = useJourneyDelete(deleteApi, () => {
     closeDetail.current();
     j.reload();
   });
