@@ -27,7 +27,7 @@ export const buildPracticeConceptualization: PracticeNotesBuilder = (tr) => [
     voice: cam.historyInterviewVoice(tr),
     more: historyInterviewMoreAll,
     sources:
-      '[Кембридж, гл. 1, 3, прил.], [Хис, гл. 1], [Янг, гл. 2], [Рафаэли, гл. 2, 16], [Фаррелл-Шоу, модуль 3]',
+      '[Кембридж, гл. 1, 3, прил.], [Хис, гл. 1], [Янг, гл. 2], [Рафаэли, гл. 2, 16], [Фаррелл-Шоу, модуль 3], [Хендбук, гл. II.1]',
   },
   {
     id: 'case_conceptualization',
@@ -45,7 +45,7 @@ export const buildPracticeConceptualization: PracticeNotesBuilder = (tr) => [
     voice: cc.caseConceptualizationVoice(tr),
     more: caseConceptMoreAll,
     sources:
-      '[Кембридж, гл. 3–4, табл. 4.1], [Фаррелл, 5.1, 5.2], [Арнтц, 1.2, 2.2.2, 2.4, гл. 3, 4.4], [Хис, гл. 1], [Янг, гл. 2], [Рёдигер, гл. 4], [Фаррелл-Шоу, модули 5, 7], [Рафаэли, гл. 2, 4, 5, 18, 19], [Симеоне-ДиФранческо, гл. 4]',
+      '[Кембридж, гл. 3–4, табл. 4.1], [Фаррелл, 5.1, 5.2], [Арнтц, 1.2, 2.2.2, 2.4, гл. 3, 4.4], [Хис, гл. 1], [Янг, гл. 2], [Рёдигер, гл. 4], [Фаррелл-Шоу, модули 5, 7], [Рафаэли, гл. 2, 4, 5, 18, 19], [Симеоне-ДиФранческо, гл. 4], [Хендбук, гл. II.1]',
   },
   ...buildPracticeChildhoodExperience(tr),
   ...buildConceptArntz(tr),
