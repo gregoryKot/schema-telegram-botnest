@@ -29,25 +29,25 @@ const WEEK = [9, 10, 11, 12, 13, 14, 15].map(
 
 describe('shouldReportSlot', () => {
   it('только молчащие в понедельник утром — напоминаем', () => {
-    expect(shouldReportSlot(silentOnly, MONDAY, 'morning')).toBe(true);
+    expect(shouldReportSlot(silentOnly, MONDAY, true)).toBe(true);
   });
 
   it('только молчащие во вторник — молчим', () => {
-    expect(shouldReportSlot(silentOnly, TUESDAY, 'morning')).toBe(false);
+    expect(shouldReportSlot(silentOnly, TUESDAY, true)).toBe(false);
   });
 
   it('только молчащие: за неделю ровно одно напоминание — понедельник, утро', () => {
     const due = WEEK.flatMap((day) =>
-      (['morning', 'evening'] as const)
+      ([true, false] as const)
         .filter((slot) => shouldReportSlot(silentOnly, day, slot))
-        .map((slot) => `${day}:${slot}`),
+        .map((slot) => `${day}:${slot ? 'morning' : 'evening'}`),
     );
     expect(due).toEqual([`${MONDAY}:morning`]);
   });
 
   it('упавшая площадка будит владельца в любой день и слот', () => {
     for (const day of WEEK)
-      for (const slot of ['morning', 'evening'] as const) {
+      for (const slot of [true, false]) {
         expect(shouldReportSlot(failedOnly, day, slot)).toBe(true);
         const both = { failed: [vkDown], silent: [pinterest] };
         expect(shouldReportSlot(both, day, slot)).toBe(true);
@@ -55,15 +55,15 @@ describe('shouldReportSlot', () => {
   });
 
   it('ни упавших, ни молчащих — отчёта нет даже в понедельник утром', () => {
-    expect(shouldReportSlot(allDelivered, MONDAY, 'morning')).toBe(false);
-    expect(shouldReportSlot(allDelivered, TUESDAY, 'evening')).toBe(false);
+    expect(shouldReportSlot(allDelivered, MONDAY, true)).toBe(false);
+    expect(shouldReportSlot(allDelivered, TUESDAY, false)).toBe(false);
   });
 
   it('понедельник — по МСК: утренний слот 09:00 МСК — это 06:00 UTC того же дня', () => {
     // Тот же источник дня, что у расписания (mskParts), а не зона машины.
     const mondayMorning = new Date('2026-11-09T06:30:00Z');
     const day = mskParts(mondayMorning).dateKey;
-    expect(shouldReportSlot(silentOnly, day, 'morning')).toBe(true);
+    expect(shouldReportSlot(silentOnly, day, true)).toBe(true);
     // 00:30 МСК понедельника — ещё воскресенье по UTC, но день уже понедельник.
     expect(mskParts(new Date('2026-11-08T21:30:00Z')).dateKey).toBe(MONDAY);
   });

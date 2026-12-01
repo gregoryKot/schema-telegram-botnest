@@ -5,6 +5,7 @@ import { CONCEPT_COPING_NOTE_MAX } from '../../../../../shared/src/limits/textLi
 import { COPING_STYLE } from '../../../../../shared/src/schemaTherapy/guide/copingStyles';
 import { getSchemaById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
 import { normalizeSchemaLinks } from '../../../../../shared/src/therapy/conceptGraph/schemaLinks';
+import { ScreenShareHidden } from '../../appShell/ScreenShareHidden';
 import { clientDisplayName } from '../../../../../shared/src/therapy/clientInitials';
 import { useTr } from '../../../utils/addressForm';
 import { detectCrisisAny } from '../../../utils/crisisMarkers';
@@ -50,6 +51,7 @@ function CopingClientList({ cell, onPick }: { cell: CopingCell; onPick: (c: Pick
     return () => { alive = false; };
   }, [cell]);
   return (
+    <ScreenShareHidden stub>
     <fieldset className="pa-block pa-set">
       <legend className="ds-label">У кого</legend>
       {clients === undefined && <Skeleton height={44} />}
@@ -68,6 +70,7 @@ function CopingClientList({ cell, onPick }: { cell: CopingCell; onPick: (c: Pick
         );
       })}
     </fieldset>
+    </ScreenShareHidden>
   );
 }
 

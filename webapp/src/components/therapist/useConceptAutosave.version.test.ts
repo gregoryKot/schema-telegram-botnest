@@ -141,6 +141,16 @@ describe('«Восстановить» версию: флаг restore', () => {
     expect(srv.state.triggers).toBe('после отката');
   });
 
+  it('restoreSavedAt снимка уходит с откатом и не остаётся на следующей правке', async () => {
+    const result = await opened();
+    act(() => { result.current.restoreConcept({ goals: 'старая цель' }, '2026-11-01T00:00:00.000Z'); });
+    await settle();
+    act(() => { result.current.patchConcept({ triggers: 'после' }); });
+    await settle();
+    const sent = mockApi.saveConceptualization.mock.calls.map((c) => (c[1] as { restoreSavedAt?: string }).restoreSavedAt);
+    expect(sent).toEqual(['2026-11-01T00:00:00.000Z', undefined]);
+  });
+
   it('откат поверх записи из другого окна: 409 → перечитал и повторил с тем же флагом', async () => {
     const result = await opened();
     srv.writeElsewhere({ modeIds: ['vulnerable_child', 'angry_child'] });

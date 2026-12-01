@@ -7,7 +7,7 @@ const vy = (_: string, b: string) => b;
 describe('ysqEntryTile — одна плитка входа в тест', () => {
   it('без прогресса и результата — пройти тест, подпись о длине', () => {
     expect(ysqEntryTile({ hasResult: false, hasProgress: false, requested: false }, ty))
-      .toEqual({ title: 'Пройти тест на схемы', sub: '116 вопросов · ~10 минут' });
+      .toEqual({ title: 'Пройти тест на схемы', sub: '116 вопросов · 15–20 минут' });
   });
 
   it('незаконченный тест — надпись, «Продолжить тест» и место остановки в форме человека', () => {

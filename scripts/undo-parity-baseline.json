@@ -1,0 +1,352 @@
+{
+  "PATCH /api/booking/admin/price": {
+    "status": "overwrite",
+    "reason": "цена сессии: следующая запись затирает прежнюю"
+  },
+  "PATCH /api/booking/admin/sub-price": {
+    "status": "overwrite",
+    "reason": "цена подписки: следующая запись затирает прежнюю"
+  },
+  "PATCH /api/site-content/admin/hero-photo": {
+    "status": "overwrite",
+    "reason": "фото на главной: следующая запись затирает прежнее"
+  },
+  "PATCH /api/site-content/admin/marquee": {
+    "status": "overwrite",
+    "reason": "бегущая строка: следующая запись затирает прежнюю"
+  },
+  "PATCH /api/therapy/conceptualization/:param/share": {
+    "status": "overwrite",
+    "reason": "флаг «показать клиенту»: следующая запись затирает прежний"
+  },
+  "POST /api/activity": {
+    "status": "action",
+    "reason": "отметка активности для серии: служебный лог без текста человека"
+  },
+  "POST /api/auth/2fa/challenge": {
+    "status": "action",
+    "reason": "проверка кода при входе, записи у человека нет"
+  },
+  "POST /api/auth/2fa/disable": {
+    "status": "action",
+    "reason": "выключение 2FA, само ничего не добавляет"
+  },
+  "POST /api/auth/2fa/enable": {
+    "undo": "POST /api/auth/2fa/disable"
+  },
+  "POST /api/auth/2fa/recovery-codes": {
+    "status": "overwrite",
+    "reason": "новые коды восстановления затирают прежние"
+  },
+  "POST /api/auth/2fa/setup": {
+    "status": "action",
+    "reason": "начало настройки 2FA: секрет без включения, отмена — не включать"
+  },
+  "POST /api/auth/email/consume": {
+    "status": "action",
+    "reason": "вход по коду из письма, записи у человека нет"
+  },
+  "POST /api/auth/email/link-code": {
+    "status": "action",
+    "reason": "отправка одноразового кода, код протухает сам"
+  },
+  "POST /api/auth/email/link-to-account": {
+    "undo": "POST /api/auth/unlink/:param"
+  },
+  "POST /api/auth/logout": {
+    "status": "action",
+    "reason": "выход, сам ничего не добавляет"
+  },
+  "POST /api/auth/max/webapp": {
+    "status": "action",
+    "reason": "вход по подписи MAX, записи у человека нет"
+  },
+  "POST /api/auth/merge": {
+    "status": "action",
+    "reason": "слияние аккаунтов необратимо по смыслу; данные удаляются через DELETE /api/user"
+  },
+  "POST /api/auth/merge/preview": {
+    "status": "action",
+    "reason": "предпросмотр слияния аккаунтов, ничего не пишет"
+  },
+  "POST /api/auth/refresh": {
+    "status": "action",
+    "reason": "обновление токена сессии, записи у человека нет"
+  },
+  "POST /api/auth/telegram/webapp": {
+    "status": "action",
+    "reason": "вход по подписи Telegram, записи у человека нет"
+  },
+  "POST /api/auth/ticket/approve": {
+    "status": "action",
+    "reason": "одобрение билета входа, билет одноразовый"
+  },
+  "POST /api/auth/ticket/confirm-login": {
+    "status": "action",
+    "reason": "подтверждение входа на другом устройстве, билет протухает сам"
+  },
+  "POST /api/auth/ticket/deny-login": {
+    "status": "action",
+    "reason": "отказ во входе, сам ничего не добавляет"
+  },
+  "POST /api/auth/ticket/handoff": {
+    "status": "action",
+    "reason": "передача сессии по билету, билет одноразовый и протухает сам"
+  },
+  "POST /api/auth/ticket/login-preview": {
+    "status": "action",
+    "reason": "предпросмотр входа по билету, ничего не пишет"
+  },
+  "POST /api/auth/ticket/poll": {
+    "status": "action",
+    "reason": "опрос статуса билета, ничего не пишет"
+  },
+  "POST /api/auth/ticket/preview": {
+    "status": "action",
+    "reason": "предпросмотр билета, ничего не пишет"
+  },
+  "POST /api/auth/ticket/start": {
+    "status": "action",
+    "reason": "билет входа, протухает сам за минуты"
+  },
+  "POST /api/auth/unlink/:param": {
+    "status": "action",
+    "reason": "отвязка способа входа, сама ничего не добавляет"
+  },
+  "POST /api/booking": {
+    "undo": "POST /api/booking/cancel/:param"
+  },
+  "POST /api/booking/admin/calendar/overrides": {
+    "status": "action",
+    "reason": "одна ручка ставит и снимает блок слота (set/clear в теле)"
+  },
+  "POST /api/booking/admin/cancel/:param": {
+    "status": "action",
+    "reason": "отмена записи терапевтом, сама ничего не добавляет"
+  },
+  "POST /api/booking/admin/confirm/:param": {
+    "undo": "POST /api/booking/admin/cancel/:param"
+  },
+  "POST /api/booking/book": {
+    "undo": "POST /api/booking/cancel/:param"
+  },
+  "POST /api/booking/cancel/:param": {
+    "status": "action",
+    "reason": "отмена записи клиентом, сама ничего не добавляет"
+  },
+  "POST /api/childhood-ratings": {
+    "status": "hole",
+    "reason": "колесо детства не сбросить, видит терапевт; зеркало childhood_wheel_done не чистится"
+  },
+  "POST /api/client-booking/book": {
+    "undo": "POST /api/booking/cancel/:param"
+  },
+  "POST /api/client-errors": {
+    "status": "action",
+    "reason": "отчёт о сбое клиента в лог, записи у человека нет"
+  },
+  "POST /api/disclaimer": {
+    "status": "action",
+    "reason": "согласие с дисклеймером: отзыв согласия = удаление аккаунта DELETE /api/user"
+  },
+  "POST /api/donation": {
+    "status": "hole",
+    "reason": "email и комментарий донора не стираются ни удалением аккаунта, ни сроком хранения"
+  },
+  "POST /api/event": {
+    "status": "action",
+    "reason": "событие аналитики: пишется обезличенный счётчик, у человека записи нет"
+  },
+  "POST /api/healthy-adult/admin/check": {
+    "status": "action",
+    "reason": "проверка поста канала, ничего не пишет"
+  },
+  "POST /api/healthy-adult/admin/import": {
+    "status": "action",
+    "reason": "импорт пула постов канала, каждый удаляется DELETE /api/healthy-adult/admin/:param"
+  },
+  "PUT /api/healthy-adult/admin/schedule": {
+    "status": "overwrite",
+    "reason": "расписание публикаций канала: следующая запись затирает прежнее"
+  },
+  "POST /api/healthy-adult/admin/test-post": {
+    "status": "action",
+    "reason": "пробная отправка поста админу, в базе ничего не остаётся"
+  },
+  "POST /api/init": {
+    "status": "action",
+    "reason": "вход в приложение: создаёт пользователя, удаление — DELETE /api/user"
+  },
+  "POST /api/mode-notes": {
+    "status": "hole",
+    "reason": "карточку режима не удалить, пустые поля отбрасываются (notes-partial.ts); видит терапевт"
+  },
+  "POST /api/note": {
+    "status": "hole",
+    "reason": "заметку дня не удалить и не очистить: пустое сохранение заблокировано, DELETE нет"
+  },
+  "POST /api/pair/invite": {
+    "undo": "DELETE /api/pair"
+  },
+  "POST /api/pair/join": {
+    "undo": "DELETE /api/pair"
+  },
+  "POST /api/payment/result": {
+    "status": "action",
+    "reason": "вебхук платёжной площадки, запись платежа — бухгалтерия, не удаляется человеком"
+  },
+  "POST /api/plan": {
+    "status": "hole",
+    "reason": "план практики не отменить и не удалить, practice_reminder всё равно приходит"
+  },
+  "POST /api/plan/:param/checkin": {
+    "status": "overwrite",
+    "reason": "отметка плана сделан/пропущен: следующая отметка затирает прежнюю"
+  },
+  "POST /api/plan/ics": {
+    "status": "action",
+    "reason": "выдаёт файл календаря, в базе ничего не сохраняет"
+  },
+  "POST /api/practice-session": {
+    "status": "action",
+    "reason": "лог запуска практики: только имя инструмента, без текста человека"
+  },
+  "POST /api/profile/name": {
+    "status": "overwrite",
+    "reason": "имя профиля: следующая запись затирает прежнюю"
+  },
+  "POST /api/public-event": {
+    "status": "action",
+    "reason": "событие аналитики гостя: обезличенный счётчик, записи у человека нет"
+  },
+  "POST /api/push/rotate": {
+    "status": "overwrite",
+    "reason": "новый адрес подписки браузера затирает прежний"
+  },
+  "POST /api/push/status": {
+    "status": "action",
+    "reason": "проверка статуса подписки на пуши, ничего не пишет"
+  },
+  "POST /api/push/subscription": {
+    "undo": "POST /api/push/unsubscribe"
+  },
+  "POST /api/push/unsubscribe": {
+    "status": "action",
+    "reason": "отписка от пушей, сама ничего не добавляет"
+  },
+  "POST /api/rating": {
+    "status": "hole",
+    "reason": "оценку дня не убрать, только перезаписать; видят терапевт и пара"
+  },
+  "POST /api/safe-place": {
+    "status": "hole",
+    "reason": "описание безопасного места не удалить: пустое отклоняется 400, DELETE нет"
+  },
+  "POST /api/schema-notes": {
+    "status": "hole",
+    "reason": "карточку схемы не удалить, пустые поля отбрасываются (notes-partial.ts); видит терапевт"
+  },
+  "POST /api/settings": {
+    "status": "overwrite",
+    "reason": "настройки: следующая запись затирает прежние значения"
+  },
+  "POST /api/subscription": {
+    "undo": "POST /api/subscription/cancel/:param"
+  },
+  "POST /api/subscription/cancel/:param": {
+    "status": "action",
+    "reason": "отмена подписки, сама ничего не добавляет"
+  },
+  "POST /api/therapy/become-therapist": {
+    "undo": "DELETE /api/therapy/therapist-role"
+  },
+  "POST /api/therapy/card-claims/:param": {
+    "status": "action",
+    "reason": "решение «тот же человек» необратимо по смыслу: карточка переезжает в аккаунт клиента"
+  },
+  "POST /api/therapy/clients/:param/invite": {
+    "undo": "DELETE /api/therapy/invites/:param"
+  },
+  "POST /api/therapy/clients/virtual": {
+    "undo": "DELETE /api/therapy/clients/:param"
+  },
+  "POST /api/therapy/conceptualization/:param": {
+    "status": "overwrite",
+    "reason": "концептуализация: следующая запись затирает прежнюю целиком"
+  },
+  "POST /api/therapy/conceptualization/:param/remove": {
+    "status": "action",
+    "reason": "это и есть отмена для append: снимает id из списков концептуализации"
+  },
+  "POST /api/therapy/conceptualization/:param/append": {
+    "status": "hole",
+    "reason": "запрос из справочника не убирается из концептуализации (чинит отдельная сессия)"
+  },
+  "POST /api/therapy/conceptualization/:param/needs": {
+    "status": "hole",
+    "reason": "потребность из справочника не убирается из концептуализации (чинит отдельная сессия)"
+  },
+  "POST /api/therapy/invite": {
+    "undo": "DELETE /api/therapy/invites/:param"
+  },
+  "POST /api/therapy/invite/preview": {
+    "status": "action",
+    "reason": "предпросмотр приглашения, ничего не пишет"
+  },
+  "POST /api/therapy/join": {
+    "undo": "DELETE /api/therapy/relation"
+  },
+  "POST /api/therapy/mode-maps/:param": {
+    "undo": "DELETE /api/therapy/mode-maps/map/:param"
+  },
+  "POST /api/therapy/path/:param/phases": {
+    "undo": "DELETE /api/therapy/path/phases/:param"
+  },
+  "POST /api/therapy/path/:param/phases/order": {
+    "status": "overwrite",
+    "reason": "порядок этапов: следующая запись затирает прежний"
+  },
+  "POST /api/therapy/path/phases/:param/advance": {
+    "status": "action",
+    "reason": "перевод на следующий этап, назад — PATCH этапа"
+  },
+  "POST /api/therapy/plan": {
+    "undo": "DELETE /api/therapy/plan/items/:param"
+  },
+  "POST /api/therapy/plan/order/:param": {
+    "status": "overwrite",
+    "reason": "порядок пунктов плана: следующая запись затирает прежний"
+  },
+  "POST /api/therapy/rename-client/:param": {
+    "status": "overwrite",
+    "reason": "имя клиента у терапевта: следующая запись затирает прежнее"
+  },
+  "POST /api/therapy/request": {
+    "undo": "DELETE /api/therapy/therapist-role"
+  },
+  "POST /api/therapy/request-ysq/:param": {
+    "undo": "DELETE /api/therapy/tasks/:param"
+  },
+  "POST /api/therapy/session-info/:param": {
+    "status": "overwrite",
+    "reason": "сведения о сессиях клиента: следующая запись затирает прежние, пустое значение стирает"
+  },
+  "POST /api/therapy/tasks/:param/complete": {
+    "status": "overwrite",
+    "reason": "отметка «сделано» у задания: следующая отметка затирает прежнюю"
+  },
+  "POST /api/therapy/therapist-view": {
+    "status": "overwrite",
+    "reason": "режим просмотра кабинета: следующая запись затирает прежний"
+  },
+  "POST /api/ysq-result": {
+    "undo": "DELETE /api/ysq-data"
+  },
+  "PUT /api/therapy/guide-marks/:param": {
+    "undo": "DELETE /api/therapy/guide-marks/items/:param"
+  },
+  "event:announceConceptAppended": {
+    "status": "hole",
+    "reason": "событие добавления в концептуализацию без пары удаления (чинит отдельная сессия)"
+  }
+}

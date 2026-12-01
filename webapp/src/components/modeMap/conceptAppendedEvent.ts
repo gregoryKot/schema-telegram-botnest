@@ -5,7 +5,8 @@ import type { ClientConceptualization, UserId } from '../../api';
 // «Концептуализация» того же клиента загружена один раз при открытии клиента
 // и сохраняет тело целиком — без этого события первая же правка текста
 // отправила бы старые modeIds/schemaIds/modeLinks и стёрла дописанное холстом.
-// Событие окна, как modemap-* у холста: вкладки друг о друге не знают.
+// Событие окна, как modemap-* у холста: вкладки друг о друге не знают. Тем же событием
+// справочник сообщает «Добавить» и «Убрать из концептуализации»: снятое не вернётся автосохранением.
 export const CONCEPT_APPENDED_EVENT = 'modemap-concept-appended';
 
 export interface ConceptAppended { clientId: UserId; concept: ClientConceptualization }

@@ -6,7 +6,7 @@ import { buildSurrenderGuides } from './arntzIntroMore';
 import { buildOvercontrolGuides } from './overcontrol';
 import { buildAttackGuides } from './attack';
 import { buildHealthyGuides } from './healthy';
-import { withBooks } from './reissModesWrap';
+import { withBooks } from './simpsonModesWrap';
 /** Сборщики разделов режимов в порядке групп справочника. */
 export const MODE_BUILDERS: ModeGuideBuilder[] = withBooks([
   buildVulnerableChildGuides,
