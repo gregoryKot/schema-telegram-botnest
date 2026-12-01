@@ -31,9 +31,8 @@ export const TECHNIQUE_OWN_SIGN_KEYS_MORE = [
   'group_inpatient',
   'group_brief_steps',
   'group_depth',
-  // TechniqueSignsSimpsonJ.tsx — заметки «Для терапевта» (Симпсон, гл. 10): послания Здорового Взрослого, режимы, мешающие выздоровлению
+  // TechniqueSignsSimpsonJ.tsx — заметки «Для терапевта» (Симпсон, гл. 10): послания Здорового Взрослого, послания Здорового Взрослого
   'adult_voice',
-  'blocking_modes',
 ] as const;
 export type TechniqueOwnSignMore =
   (typeof TECHNIQUE_OWN_SIGN_KEYS_MORE)[number];

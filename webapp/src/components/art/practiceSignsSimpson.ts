@@ -12,7 +12,6 @@ export const COUPLES_REISS_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   cst_bulimia: 'phase_steps',
   eating_group: 'group_ring',
   healthy_adult_messages: 'adult_voice',
-  eating_hindering_modes: 'blocking_modes',
   eating_group_stuck: 'stuck_gate',
   therapist_chemistry_eating: 'chemistry_pair',
   group_formats: 'group_formats',
