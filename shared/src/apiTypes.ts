@@ -105,6 +105,20 @@ export interface TherapyRelationInfo {
   conceptSharedAt?: string | null; // клиенту — терапевт показал схему случая («Мой терапевт»)
 }
 
+/** Строка GET /api/therapy/former-clients: клиент, отключившийся от терапевта сам (записи — только чтение). */
+export interface FormerClient {
+  telegramId: UserId; // id клиента, как у активных (TherapyClientSummary.telegramId)
+  urlCode: string;
+  name: string | null;
+  clientAlias: string | null;
+  endedAt: string | null; // ISO момент ухода; у связей до появления колонки — null
+}
+
+/** Ответ GET /api/therapy/former-clients. */
+export interface FormerClientsResponse {
+  clients: FormerClient[];
+}
+
 export interface TherapistNote {
   id: number;
   therapistId: UserId;

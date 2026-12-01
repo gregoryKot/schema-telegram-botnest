@@ -6,6 +6,8 @@
 // Здесь настоящие расписание и publisher, а площадки, журнал и история постов —
 // в памяти: проигрывается всё утро, тик за тиком, как идут кроны.
 import { Logger } from '@nestjs/common';
+import type { ChannelScheduleSettingsService } from './channel-schedule-settings.service';
+import { DEFAULT_SCHEDULE } from '../bot/healthy-adult.schedule';
 import { ChannelScheduleService } from './channel-schedule.service';
 import { ChannelPublisherService } from './channel-publisher.service';
 import type { ChannelTarget } from './channel-target';
@@ -23,7 +25,7 @@ const DAY = '2026-07-13';
 // МСК = UTC+3.
 const msk = (h: number, m: number) => new Date(Date.UTC(2026, 6, 13, h - 3, m));
 /** Первый тик слота: ближайшая пятиминутка не раньше запланированной минуты. */
-const FIRST = Math.ceil(plannedOffset(DAY, 'morning') / 5) * 5;
+const FIRST = Math.ceil(plannedOffset(DAY, '09:00') / 5) * 5;
 const firstTick = msk(9, FIRST);
 
 type Alive = (at: Date) => boolean;
@@ -83,9 +85,15 @@ function world(alive: Record<string, Alive>) {
     },
   } as unknown as DeliveryLogService;
   const publisher = new ChannelPublisherService(targets, phrases, journal);
-  const schedule = new ChannelScheduleService(publisher, phrases, journal, {
-    claimRun: async () => true,
-  } as unknown as CronLeaderService);
+  const schedule = new ChannelScheduleService(
+    publisher,
+    phrases,
+    journal,
+    { claimRun: async () => true } as unknown as CronLeaderService,
+    {
+      get: async () => DEFAULT_SCHEDULE,
+    } as unknown as ChannelScheduleSettingsService,
+  );
 
   /** Утро как у кронов: тик раз в 5 минут в окне, досылка раз в 15 — до обеда. */
   async function runMorning() {

@@ -165,6 +165,8 @@ const NOTE_IDS = [
   'naming_modes_with_client',
   'sanction_as_repair',
   'lying_in_therapy',
+  'avoidant_dropout_prevention',
+  'anger_modes_differentiation',
 ];
 
 describe('знаки листов подсказок', () => {

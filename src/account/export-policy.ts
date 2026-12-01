@@ -30,6 +30,7 @@ export const EXPORT_POLICY: Record<string, ExportDecision> = {
   Rating: { status: 'export' },
   ChildhoodRating: { status: 'export' },
   AppActivity: { status: 'export' },
+  UserAchievement: { status: 'export' },
   Note: { status: 'export', schema: { strings: ['text', 'tags'] } },
   UserSchemaNote: {
     status: 'export',

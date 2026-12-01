@@ -41,4 +41,24 @@ export const MORE_SOURCES: GuideSource[] = [
     title:
       'Schema Therapy with Emotionally Inhibited and Fearful Patients. Journal of Contemporary Psychotherapy, 49(1)',
   },
+  {
+    key: 'Видлер, 2016',
+    author: 'A. C. Videler',
+    title:
+      'Treatment of personality disorders in older adults: Beyond therapeutic nihilism. Диссертация, Тилбургский университет (гл. 2–7)',
+  },
+  {
+    key: 'Видлер, 2018',
+    author:
+      'A. C. Videler, S. P. J. van Alphen, R. J. J. van Royen, C. M. van der Feltz-Cornelis, G. Rossi, A. Arntz',
+    title:
+      'Schema therapy for personality disorders in older adults: a multiple-baseline study. Aging & Mental Health, 22(6)',
+  },
+  {
+    key: 'Видлер, 2021',
+    author:
+      'A. C. Videler, K. A. van Beest, M. A. Ouwens, G. Rossi, R. J. J. van Royen, S. P. J. van Alphen',
+    title:
+      'Adapting group schema therapy for older adults with personality disorders: lessons learnt. The Cognitive Behaviour Therapist, 14',
+  },
 ];

@@ -130,11 +130,11 @@ export const THERAPY_RULES: Rule[] = [
       ALL_TASKS,
     ],
   },
-  // Список клиентов несёт схемы из концептуализации (getClients); /append и /needs (колесо потребностей) — холст.
+  // Список клиентов несёт схемы из концептуализации (getClients); /append и /needs (колесо потребностей) — холст, /remove — «Убрать» в справочнике.
   {
     method: 'POST',
     pattern:
-      /^\/api\/therapy\/conceptualization\/(-?\d+)(?:\/(?:append|needs))?$/,
+      /^\/api\/therapy\/conceptualization\/(-?\d+)(?:\/(?:append|needs|remove))?$/,
     targets: (m) => [`${T}/conceptualization/${m[1]}`, CLIENTS],
   },
   // «Показать клиенту»: GET концептуализации несёт sharedWithClientAt — без строки вкладка 15 с показывала бы прежнее.

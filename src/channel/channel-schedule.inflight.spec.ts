@@ -3,6 +3,8 @@
 // записал пост, видел слот пустым и публиковал его второй раз. Аренда
 // CronLeaderService этого не ловила — её окно короче зависшей отправки.
 import { Logger } from '@nestjs/common';
+import type { ChannelScheduleSettingsService } from './channel-schedule-settings.service';
+import { DEFAULT_SCHEDULE } from '../bot/healthy-adult.schedule';
 import { ChannelScheduleService } from './channel-schedule.service';
 import type { ChannelPublisherService } from './channel-publisher.service';
 import { OneAtATime } from './one-at-a-time';
@@ -45,7 +47,7 @@ function setup(over: { publish?: jest.Mock; retry?: jest.Mock } = {}) {
   // Долг слота: Telegram не принял утреннюю фразу.
   const slotRows = jest.fn().mockResolvedValue([
     {
-      source: 'утро',
+      source: '09:00',
       platform: 'telegram',
       destination: '@ch',
       ok: false,
@@ -60,6 +62,9 @@ function setup(over: { publish?: jest.Mock; retry?: jest.Mock } = {}) {
     { lastPostAt } as unknown as HealthyAdultService,
     { slotRows } as unknown as DeliveryLogService,
     { claimRun } as unknown as CronLeaderService,
+    {
+      get: async () => DEFAULT_SCHEDULE,
+    } as unknown as ChannelScheduleSettingsService,
   );
   return { service, publish, retry, claimRun, publisher };
 }
@@ -85,7 +90,7 @@ describe('ChannelScheduleService — публикация «в полёте» (R
     await flush();
     await service.maybePost(at(10, 56));
 
-    expect(publish.mock.calls).toEqual([['утро']]);
+    expect(publish.mock.calls).toEqual([['09:00']]);
     expect(String(warns.mock.calls[0]?.[0])).toContain('ещё идёт');
     slow.release();
     await first;
@@ -98,14 +103,14 @@ describe('ChannelScheduleService — публикация «в полёте» (R
     const { service, publish, claimRun } = setup({ publish: slow.fn });
     jest.useFakeTimers({ now: at(10, 55), doNotFake: ['setImmediate'] });
     try {
-      const first = service.tickMorning();
+      const first = service.tick();
       await flush();
-      await service.tickMorning();
+      await service.tick();
       expect(claimRun.mock.calls.map((c) => c[0])).toEqual([
-        'healthyAdultMorning',
-        'healthyAdultMorning',
+        'healthyAdultTick',
+        'healthyAdultTick',
       ]);
-      expect(publish.mock.calls).toEqual([['утро']]);
+      expect(publish.mock.calls).toEqual([['09:00']]);
       slow.release();
       await first;
     } finally {
@@ -126,7 +131,7 @@ describe('ChannelScheduleService — публикация «в полёте» (R
     slow.release();
     await second;
 
-    expect(publish.mock.calls).toEqual([['утро'], ['утро']]);
+    expect(publish.mock.calls).toEqual([['09:00'], ['09:00']]);
   });
 
   // Хвост R7 (аудит 2026-11): /zv и расписание держат ОДИН флаг публикации.
@@ -155,7 +160,7 @@ describe('ChannelScheduleService — публикация «в полёте» (R
     await flush();
     slow.release();
     await tick;
-    expect(publish.mock.calls).toEqual([[], ['утро']]);
+    expect(publish.mock.calls).toEqual([[], ['09:00']]);
   });
 
   it('медленная досылка — следующий тик досылки не шлёт ту же фразу', async () => {
@@ -166,7 +171,7 @@ describe('ChannelScheduleService — публикация «в полёте» (R
     await flush();
     await service.catchUp(at(11, 15));
 
-    expect(retry.mock.calls).toEqual([['утро', 'фраза', ['telegram'], true]]);
+    expect(retry.mock.calls).toEqual([['09:00', 'фраза', ['telegram'], true]]);
     slow.release();
     await first;
   });
@@ -185,7 +190,7 @@ describe('ChannelScheduleService — публикация «в полёте» (R
     slow.release({ ...POSTED, posted: false, delivered: [] });
     await tick;
     await service.catchUp(at(11, 15));
-    expect(retry.mock.calls).toEqual([['утро', 'фраза', ['telegram'], true]]);
+    expect(retry.mock.calls).toEqual([['09:00', 'фраза', ['telegram'], true]]);
   });
 
   it('досылка упала — флаг снят, следующий тик пробует', async () => {
@@ -199,8 +204,8 @@ describe('ChannelScheduleService — публикация «в полёте» (R
     await service.catchUp(at(11, 15));
 
     expect(retry.mock.calls).toEqual([
-      ['утро', 'фраза', ['telegram'], true],
-      ['утро', 'фраза', ['telegram'], true],
+      ['09:00', 'фраза', ['telegram'], true],
+      ['09:00', 'фраза', ['telegram'], true],
     ]);
   });
 });
