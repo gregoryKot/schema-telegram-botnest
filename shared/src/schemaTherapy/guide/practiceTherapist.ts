@@ -27,7 +27,7 @@ export const buildPracticeTherapist: PracticeNotesBuilder = (tr) => [
     voice: wb.wellbeingVoice(tr),
     more: wb.wellbeingMoreAll,
     sources:
-      '[Кембридж, гл. 18, рис. 18.1, бокс 20.1], [Хис, гл. 15, 16], [Арнтц ПРЛ, гл. 12], [Фаррелл-Шоу, гл. 3], [Симеоне-ДиФранческо, прил. А], [Рёдигер, гл. 15], [ван Фресвайк, гл. 3, 6]',
+      '[Кембридж, гл. 18, рис. 18.1, бокс 20.1], [Хис, гл. 15, 16], [Арнтц ПРЛ, гл. 12], [Фаррелл-Шоу, гл. 3], [Симеоне-ДиФранческо, прил. А], [Рёдигер, гл. 15], [ван Фресвайк, гл. 3, 6], [Хендбук, гл. I.3]',
   },
   ...care.buildPracticeTherapistCare(tr),
   ...buildPracticeSelfPractice(tr),
