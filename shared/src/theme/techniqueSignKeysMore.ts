@@ -18,6 +18,8 @@ export const TECHNIQUE_OWN_SIGN_KEYS_MORE = [
   'anger_axes',
   // TechniqueSignsSimpsonNotes.tsx — заметка «Для терапевта» (Симпсон)
   'balance_grid',
+  // TechniqueSignsSimpsonNotes.tsx — техника «Построение позитивной схемы» (Симпсон)
+  'schema_pair',
 ] as const;
 export type TechniqueOwnSignMore =
   (typeof TECHNIQUE_OWN_SIGN_KEYS_MORE)[number];

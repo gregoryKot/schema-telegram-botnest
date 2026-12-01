@@ -1,4 +1,4 @@
-// Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx). Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в couplesTechniqueSign.ts; 'emotional_learning_inquiry' — в stevensTechniqueSign.ts; 'boundary_walk_demo', 'detached_paper_masks', 'double_asking' — в reissTechniqueSign.ts. 'grief_chairwork', 'assertiveness_rehearsal', 'illness_chairwork', 'protagonist_doubling', 'supportive_committee_chairs', 'decision_force_field', 'substance_relationship_chairwork' — в kelloggTechniqueSign.ts; 'critic_argument_complexity' — ниже, KELLOGG_CRITIC_TECHNIQUE_SIGN.
+// Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx). Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в couplesTechniqueSign.ts; 'emotional_learning_inquiry' — в stevensTechniqueSign.ts; 'boundary_walk_demo', 'detached_paper_masks', 'double_asking' — в reissTechniqueSign.ts. 'grief_chairwork', 'assertiveness_rehearsal', 'illness_chairwork', 'protagonist_doubling', 'supportive_committee_chairs', 'decision_force_field', 'substance_relationship_chairwork' — в kelloggTechniqueSign.ts; 'critic_argument_complexity' — ниже, KELLOGG_CRITIC_TECHNIQUE_SIGN. 'positive_schema_building' — в simpsonTechniqueSign.ts.
 // Первые 14 — GuideSignsTechniques.tsx и мотивы кабинета, остальные — TechniqueSigns*.tsx.
 import type {
   BorrowedTechniqueId,
@@ -24,6 +24,7 @@ import type { GuideSign } from './guideSignsModel';
 import { COUPLES_TECHNIQUE_SIGN } from './couplesTechniqueSign';
 import { STEVENS_REISS_TECHNIQUE_SIGN } from './reissTechniqueSign';
 import { KELLOGG_TECHNIQUE_SIGN } from './kelloggTechniqueSign';
+import { SIMPSON_TECHNIQUE_SIGN } from './simpsonTechniqueSign';
 
 export const CORE_TECHNIQUE_SIGN: Record<CoreTechniqueId, GuideSign> = {
   imagery_rescripting: 'rescript',
@@ -184,6 +185,7 @@ export const TECHNIQUE_SIGN: Record<TechniqueId, GuideSign> = {
   ...COUPLES_TECHNIQUE_SIGN,
   ...STEVENS_REISS_TECHNIQUE_SIGN,
   ...KELLOGG_TECHNIQUE_SIGN,
+  ...SIMPSON_TECHNIQUE_SIGN,
   ...FARRELL_SHAW_TECHNIQUE_SIGN,
   ...BORROWED_TECHNIQUE_SIGN,
 };
