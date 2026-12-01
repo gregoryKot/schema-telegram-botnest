@@ -6,6 +6,7 @@ import { useSavingAction } from '../../hooks/useSavingAction';
 import { SchemaDetailSheet } from '../SchemaDetailSheet';
 import { PaperAlert } from '../paper/PaperAlert';
 import { WheelSkeleton } from './childhoodWheel/WheelSkeleton';
+import { useChildhoodDelete } from './childhoodWheel/useChildhoodDelete';
 import { useSavedChildhood } from './childhoodWheel/useSavedChildhood';
 import { ChildhoodIntro } from './childhoodWheel/ChildhoodIntro';
 import { ChildhoodFill } from './childhoodWheel/ChildhoodFill';
@@ -26,6 +27,7 @@ const TITLE = (
 interface Props {
   onBack: () => void;
   onSaved?: (r: Record<string, number>) => void;
+  onReset?: () => void; // колесо удалено: хост чистит оценки
   /** Закрыть колесо и открыть справочник схем (вкладка «Схемы»). */
   onOpenSchemas?: () => void;
   /** «Связать с сегодня» на результате: колесо закрывается своим goBack, затем хост открывает «Историю» трекера. */
@@ -38,12 +40,12 @@ interface Props {
  * которые при сохранении затёрли бы настоящие оценки. Пока ответа нет —
  * лист-герой с местом под сцену и силуэт пяти строк; сбой — PaperAlert с «Повторить».
  */
-export function ChildhoodWheelEx({ onBack, onSaved, onOpenSchemas, onOpenToday }: Props) {
+export function ChildhoodWheelEx({ onBack, onSaved, onReset, onOpenSchemas, onOpenToday }: Props) {
   const goBack = useHistorySheet(onBack);
   const { state, retry } = useSavedChildhood();
 
   if (state.status === 'ready') {
-    return <Flow initial={state.ratings} hasSaved={state.hasSaved} goBack={goBack} onSaved={onSaved} onOpenSchemas={onOpenSchemas} onOpenToday={onOpenToday && (() => goBack(onOpenToday))} />;
+    return <Flow initial={state.ratings} hasSaved={state.hasSaved} goBack={goBack} onSaved={onSaved} onReset={onReset} onOpenSchemas={onOpenSchemas} onOpenToday={onOpenToday && (() => goBack(onOpenToday))} />;
   }
   const failed = state.status === 'error';
   return (
@@ -56,7 +58,7 @@ export function ChildhoodWheelEx({ onBack, onSaved, onOpenSchemas, onOpenToday }
   );
 }
 
-function Flow({ initial, hasSaved, goBack, onSaved, onOpenSchemas, onOpenToday }: Omit<Props, 'onBack'> & {
+function Flow({ initial, hasSaved, goBack, onSaved, onReset, onOpenSchemas, onOpenToday }: Omit<Props, 'onBack'> & {
   initial: ChildhoodRatings;
   hasSaved: boolean;
   goBack: () => void;
@@ -66,6 +68,7 @@ function Flow({ initial, hasSaved, goBack, onSaved, onOpenSchemas, onOpenToday }
   const { ratings, unrated, rate, load } = useChildhoodDraft(initial, hasSaved);
   const [saved, setSaved] = useState<ChildhoodRatings | null>(hasSaved ? initial : null);
   const [schemaId, setSchemaId] = useState<string | null>(null);
+  const del = useChildhoodDelete(goBack, onReset);
 
   // Сбой saveChildhoodRatings не прячем: без индикации и защиты от двойного
   // нажатия человек уходил бы с уверенностью, что колесо сохранено.
@@ -93,15 +96,8 @@ function Flow({ initial, hasSaved, goBack, onSaved, onOpenSchemas, onOpenToday }
       )}
       {phase === 'fill' && (
         <ChildhoodFill
-          title={TITLE}
-          ratings={ratings}
-          unrated={unrated}
-          onChange={rate}
-          onBack={goBack}
-          onCancel={saved ? cancelEdit : undefined}
-          onSave={save}
-          saving={saving}
-          error={error}
+          title={TITLE} ratings={ratings} unrated={unrated} onChange={rate} onBack={goBack}
+          onCancel={saved ? cancelEdit : undefined} onSave={save} saving={saving} error={error}
         />
       )}
       {phase === 'result' && (
@@ -110,11 +106,13 @@ function Flow({ initial, hasSaved, goBack, onSaved, onOpenSchemas, onOpenToday }
           ratings={ratings}
           onBack={goBack}
           onEdit={() => setPhase('fill')}
+          onDelete={del.ask}
           onOpenSchema={setSchemaId}
           onOpenSchemas={onOpenSchemas}
           onOpenToday={onOpenToday}
         />
       )}
+      {del.dialog}
       {schemaId && <SchemaDetailSheet schemaId={schemaId} onClose={() => setSchemaId(null)} />}
     </>
   );
