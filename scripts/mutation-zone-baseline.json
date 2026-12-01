@@ -38,6 +38,9 @@
   "src/auth/merge-lost.ts": {
     "reason": "Выделен рядом с merge-combine.ts: только подсчёт для экрана слияния, сколько строк удалит DELETE…EXISTS (само удаление — в merge.service.ts, в зоне). В `mutate` не включён, прогона Stryker по нему не было — мутации подсчёта держат merge-lost.spec.ts и живой test/merge-unique-rules.e2e-spec.ts; долг волны, а не решение."
   },
+  "src/auth/merge-therapist-fold.ts": {
+    "reason": "Выделен рядом с merge.service.ts (правило №10): сохранение проигравших записей терапевта при слиянии (заявка, концептуализация, путь). В `mutate` не включён, прогона Stryker по нему не было — поведение держат merge-therapist-fold.spec.ts и живой test/merge-therapist-fold.e2e-spec.ts; долг волны, а не решение."
+  },
   "src/auth/merge-therapist-side.ts": {
     "reason": "Вынесен из merge.service.ts (правило №10: файл в долге по размеру, а к переносу карт режимов добавился план работы). В `mutate` не включён, прогона Stryker по нему не было — точный SQL и значения каждого шага держит merge.service.rules.spec.ts, исполнение — живой test/notify-address.e2e-spec.ts; долг волны, а не решение."
   },
@@ -131,6 +134,9 @@
   "src/subscription/subscription.constants.ts": {
     "reason": "Одна числовая константа без логики (база InvId подписок в общем вебхуке Robokassa): мутировать нечего, кроме литерала; разделение диапазонов пинит isSubscriptionInvId в subscription.lifecycle.spec.ts."
   },
+  "src/subscription/subscription.owner-gone.ts": {
+    "reason": "Новая защита chargeDue (владелец подписки жив), вынесена из subscription.charges.ts ради размера (правило №10); покрыта subscription.owner-gone.spec.ts, в `mutate` не включена — долг волны."
+  },
   "src/therapy/end-client-relations.ts": {
     "reason": "Кандидат с расширения гейта 2026-11 (импортёров из зоны не меньше, чем вне): завершение связи клиента с терапевтом без удаления строки. В `mutate` не включён, прогона Stryker по нему не было — мутации пометки `ended` не измеряются; долг волны, а не решение."
   },
@@ -143,13 +149,10 @@
   "src/utils/url.ts": {
     "reason": "Кандидат с расширения гейта 2026-11 (импортёров из зоны не меньше, чем вне): нормализация базового адреса из env для ссылок кнопок Telegram и возврата оплаты. В `mutate` не включён, прогона Stryker по нему не было — мутации нормализации адреса не измеряются; долг волны, а не решение."
   },
+  "src/auth/revoke-all.ts": {
+    "reason": "Вынесен из auth.service.ts (правило №10): refresh-logout.ts в храповике размера и расти не может; в `mutate` не включён — долг волны, покрыт тестом шва в auth.service.spec.ts."
+  },
   "src/therapy/former-clients.ts": {
     "reason": "Новый файл (Т4, бывшие клиенты терапевта): определение «последняя связь пары — client_left» и список; в `mutate` не включён, прогона Stryker по нему не было — мутации определения не измеряются, их держат former-clients.spec.ts и test/former-clients.e2e-spec.ts; долг волны, а не решение."
-  },
-  "src/subscription/subscription.owner-gone.ts": {
-    "reason": "Новая защита chargeDue (владелец подписки жив), вынесена из subscription.charges.ts ради размера (правило №10); покрыта subscription.owner-gone.spec.ts, в `mutate` не включена — долг волны."
-  },
-  "src/auth/merge-therapist-fold.ts": {
-    "reason": "Выделен рядом с merge.service.ts (правило №10): сохранение проигравших записей терапевта при слиянии (заявка, концептуализация, путь). В `mutate` не включён, прогона Stryker по нему не было — поведение держат merge-therapist-fold.spec.ts и живой test/merge-therapist-fold.e2e-spec.ts; долг волны, а не решение."
   }
 }
