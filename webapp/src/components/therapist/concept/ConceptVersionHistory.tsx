@@ -119,7 +119,7 @@ export function ConceptVersionHistory({ detail }: { detail: ClientDetail }) {
           message="Текущие поля заменятся содержимым этой версии. То, что сейчас, останется в истории — к нему можно вернуться."
           confirmLabel="Восстановить"
           danger={false}
-          onConfirm={() => restoreConcept(snapshotToConceptFields(pending))}
+          onConfirm={() => restoreConcept(snapshotToConceptFields(pending), pending.savedAt)}
           onCancel={() => setRestoreIdx(null)}
         />
       )}

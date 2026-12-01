@@ -7,6 +7,8 @@
 // Сценарий — через настоящие расписание и рассылку; подделаны только
 // площадки, пул и журнал.
 import { Logger } from '@nestjs/common';
+import type { ChannelScheduleSettingsService } from './channel-schedule-settings.service';
+import { DEFAULT_SCHEDULE } from '../bot/healthy-adult.schedule';
 import { ChannelScheduleService } from './channel-schedule.service';
 import { ChannelPublisherService } from './channel-publisher.service';
 import type { ChannelTarget } from './channel-target';
@@ -78,6 +80,9 @@ function setup() {
     phrases,
     journal,
     cronLeader,
+    {
+      get: async () => DEFAULT_SCHEDULE,
+    } as unknown as ChannelScheduleSettingsService,
   );
   const tick = async (at: Date) => {
     now = at;
@@ -125,7 +130,7 @@ describe('ChannelScheduleService — исход неизвестен в осно
     const { service, tick, tg, vk, slotRows } = setup();
     await tick(msk(10, 56));
     const row = (platform: string, reason: string) => ({
-      source: 'утро',
+      source: '09:00',
       platform,
       destination: '@ch',
       ok: false,

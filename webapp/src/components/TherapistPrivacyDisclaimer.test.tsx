@@ -39,9 +39,9 @@ describe('TherapistPrivacyDisclaimer', () => {
     renderDisclaimer();
     const tile = (title: string) => screen.getByText(title).closest('.sk-priv-item') as HTMLElement;
     const hue = (title: string) => tile(title).style.getPropertyValue('--h');
-    expect(['Шифрование', 'Только твой доступ', 'Защищённый вход', 'Полное удаление'].map(hue)).toEqual(['240', '135', '70', '45']);
+    expect(['Шифрование', 'Только твой доступ', 'Защищённый вход', 'Удаление'].map(hue)).toEqual(['240', '135', '70', '45']);
     expect(paperSignName(tile('Только твой доступ').querySelector('svg'))).toBe('Talk');
-    expect(paperSignName(tile('Полное удаление').querySelector('svg'))).toBe('Check');
+    expect(paperSignName(tile('Удаление').querySelector('svg'))).toBe('Check');
     expect(tile('Защищённый вход').querySelector('[data-brand-mark]')).not.toBeNull();
     // Одна сцена на экран — сцена кабинета у заголовка.
     expect(document.querySelectorAll('svg.scn')).toHaveLength(1);
