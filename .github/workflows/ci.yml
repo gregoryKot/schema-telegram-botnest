@@ -144,17 +144,18 @@ jobs:
           node scripts/jest-exit-guard.mjs --budget 180 --exit-grace 60 --
           npx jest --config ./test/jest-e2e.json
           test/app-auth test/app-ownership test/app-ownership-sweep
-          test/auth-flows test/public-quizzes test/phrase-check-ownership
+          test/auth-flows test/public-quizzes test/phrase-check-ownership test/subscription-mine-ownership
           test/scheduler-teardown test/login-ticket test/refresh-rotation
           test/slot-override test/therapy-remove-client test/therapy-resign test/therapy-invite test/therapy-invite-attach
-          test/therapy-relation-end test/notify-from-other test/therapy-card-claim
+          test/therapy-relation-end test/notify-from-other test/former-clients test/therapy-card-claim
           test/body-limit test/login-csrf test/payment-webhook-practice-host
           test/text-limits test/therapy-ownership.e2e-spec.ts
           test/client-booking-ownership
-          test/booking-admin-cancel test/analytics-admin test/exercise-delete-ownership test/max-auth
+          test/booking-admin-cancel test/healthy-adult-schedule test/analytics-admin test/exercise-delete-ownership test/max-auth
           test/diary-mode-from-case
           test/journey-entry-ownership
           test/therapy-task-delete
+          test/therapy-former-task
           test/site-static
           test/concept-share test/concept-save-patch
           test/push-ownership
@@ -306,6 +307,9 @@ jobs:
       # заявкой несёт @PersistentThrottle (счёт в Postgres) либо запись exempt с
       # причиной в scripts/persistent-throttle-baseline.json. Флага --update нет.
       - run: node scripts/check-persistent-throttle.mjs
+      # Что можно добавить, то можно убрать: у пишущей ручки парный DELETE или
+      # решение в scripts/undo-parity-baseline.json (дыра — строкой в BACKLOG).
+      - run: node scripts/check-undo-parity.mjs
       - run: node scripts/check-raw-sql-live.mjs
       # Каждый test/**/*.e2e-spec.ts гоняется хотя бы одним шагом jest-e2e
       # (аудит 2026-10-11: два спека лежали в test/ без единого прогона), и
@@ -746,11 +750,12 @@ jobs:
           test/therapy-ownership.e2e-spec.ts test/therapy-ownership-2.e2e-spec.ts test/therapy-web-client.e2e-spec.ts test/therapy-plan.e2e-spec.ts test/therapy-path.e2e-spec.ts test/guide-marks.e2e-spec.ts
           test/client-booking-ownership.e2e-spec.ts
           test/app-auth.e2e-spec.ts test/public-quizzes.e2e-spec.ts
-          test/phrase-check-ownership.e2e-spec.ts
+          test/phrase-check-ownership.e2e-spec.ts test/subscription-mine-ownership.e2e-spec.ts
           test/login-ticket.e2e-spec.ts
           test/refresh-rotation.e2e-spec.ts
           test/notify-address.e2e-spec.ts
           test/notify-from-other.e2e-spec.ts
+          test/former-clients.e2e-spec.ts
           test/merge-my-lists.e2e-spec.ts
           test/merge-relations.e2e-spec.ts
           test/merge-therapist-fold.e2e-spec.ts
@@ -758,10 +763,11 @@ jobs:
           test/account-export-ownership.e2e-spec.ts
           test/therapy-remove-client.e2e-spec.ts
           test/therapy-relation-end.e2e-spec.ts
-          test/therapy-invite.e2e-spec.ts
+          test/therapy-invite.e2e-spec.ts test/therapy-link-audit.e2e-spec.ts
           test/therapy-invite-attach.e2e-spec.ts
           test/therapy-card-claim.e2e-spec.ts
           test/therapy-task-delete.e2e-spec.ts
+          test/therapy-former-task.e2e-spec.ts
           test/concept-share.e2e-spec.ts
           test/concept-save-patch.e2e-spec.ts
           test/text-limits.e2e-spec.ts
@@ -1040,6 +1046,11 @@ jobs:
       # причиной. Классификация, флага --update нет; смотрит webapp/src и
       # shared/src.
       - run: node scripts/check-history-sheet.mjs
+        if: steps.scope.outputs.docs_only != 'true'
+      # «Показ экрана» в кабинете: .tsx с именем клиента или списком клиентов импортирует
+      # примитив (appShell/screenShareMode, ScreenShareHidden) или классифицирован в
+      # scripts/screen-share-names-baseline.json (route | open-client | not-cabinet). Без --update.
+      - run: node scripts/check-screen-share-names.mjs
         if: steps.scope.outputs.docs_only != 'true'
       # Вебвизор визитки (аудит 2026-10, security#27): политика обещает «поля
       # ввода не записываются», а Вебвизор пишет клавиши везде, кроме полей с

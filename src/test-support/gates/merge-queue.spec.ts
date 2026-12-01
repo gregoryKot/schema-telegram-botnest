@@ -56,6 +56,9 @@ type Pr = {
   /** false — голова после update-branch не меняется. */
   moves?: boolean;
   sha?: string;
+  /** Ветка (по умолчанию `b-N`) и тело — у PR-поезда. */
+  ref?: string;
+  body?: string;
 };
 
 // Сколько очередь ждёт мержа свежего зелёного PR — из самого модуля правил.
@@ -102,6 +105,7 @@ let rules: unknown[] = RULES;
 let runs: Record<string, WfRun[]> = {};
 let comments: Record<number, unknown[]> = {};
 let writes: string[] = [];
+let statuses: Record<string, Record<string, unknown>> = {};
 let server: Server;
 let base = '';
 
@@ -111,6 +115,7 @@ function setup(prs: Pr[], more: { runs?: typeof runs } = {}): void {
   runs = more.runs ?? {};
   comments = {};
   writes = [];
+  statuses = {};
 }
 
 function afterUpdate(p: Pr): void {
@@ -137,8 +142,18 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
     const pr = (n: string | number) => pulls.find((x) => x.n === Number(n))!;
     const bySha = (sha: string) => pulls.find((x) => x.sha === sha)!;
     let m: RegExpMatchArray | null;
+    // Статус merge-train/wait — отдельный журнал: проверки ниже считают записи очереди.
+    if ((m = p.match(/^\/statuses\/(.+)$/)))
+      return send(
+        201,
+        (statuses[m[1]] = JSON.parse(raw) as Record<string, unknown>),
+      );
+    if ((m = p.match(/^\/commits\/(.+)\/status$/)))
+      return send(200, { statuses: statuses[m[1]] ? [statuses[m[1]]] : [] });
     if (req.method !== 'GET') writes.push(`${req.method} ${p} ${raw}`.trim());
     if (p === '/rules/branches/main') return send(200, rules);
+    if (p === '/pulls' && url.searchParams.get('state') === 'closed')
+      return send(200, []);
     if (p === '/pulls')
       return send(
         200,
@@ -149,11 +164,13 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
           base: { ref: 'main' },
           head: {
             sha: x.sha,
-            ref: `b-${x.n}`,
+            ref: x.ref ?? `b-${x.n}`,
             repo: { full_name: x.fork ? 'x/r' : REPO },
           },
           labels: x.label ? [{ name: x.label }] : [],
           user: { login: x.author ?? 'gregoryKot' },
+          body: x.body ?? '',
+          created_at: new Date().toISOString(),
         })),
       );
     if ((m = p.match(/^\/compare\/main\.\.\.(.+)$/)))
@@ -393,10 +410,43 @@ describe('merge-queue.mjs: один PR за раз', () => {
     expect(updated()).toEqual([4]);
   });
 
+  it('merge-train/wait в ruleset: зелёный судят по check runs без него, вне стоянки статус зелёный', async () => {
+    setup([
+      { n: 4, behind: 1, checks: GREEN },
+      { n: 5, behind: 0, checks: RED },
+    ]);
+    const wait = { context: 'merge-train/wait', integration_id: 15368 };
+    rules = (
+      RULES as { type: string; parameters?: Record<string, unknown> }[]
+    ).map((r) =>
+      r.type === 'required_status_checks'
+        ? {
+            ...r,
+            parameters: {
+              ...r.parameters,
+              required_status_checks: [
+                ...(r.parameters!.required_status_checks as unknown[]),
+                wait,
+              ],
+            },
+          }
+        : r,
+    );
+    const { code } = await run();
+    expect(code).toBe(0);
+    expect(updated()).toEqual([4]);
+    expect(statuses['sha-4-up']).toMatchObject({
+      context: 'merge-train/wait',
+      state: 'success',
+    });
+    expect(statuses['sha-5']).toMatchObject({ state: 'success' });
+  });
+
   it('--dry-run ничего не пишет', async () => {
     setup([{ n: 4, behind: 1, checks: GREEN }]);
     const { out } = await run(['--dry-run']);
     expect(writes).toEqual([]);
+    expect(statuses).toEqual({});
     expect(out).toContain('dry-run: подтянул бы #4');
   });
 
@@ -549,6 +599,71 @@ describe('merge-queue.mjs: конфликт с main', () => {
     await queue({ n: 4, behind: 1, checks: [] }, calm);
     expect(git(origin, 'rev-parse', 'b-4')).toBe(calm);
     expect(writes).toEqual([]);
+  });
+
+  it('пока ждут PR в полёте: конфликт бейслайна у PR без прогона сводится', async () => {
+    const sha = diverge();
+    setup([
+      { n: 4, behind: 1, checks: [] },
+      { n: 6, behind: 0, checks: PENDING },
+    ]);
+    pulls[0].sha = sha;
+    const { out } = await run([], { MERGE_QUEUE_GIT_DIR: clone });
+    expect(out).toContain('#4: отставал на 1, main влит очередью');
+    expect(git(origin, 'rev-parse', 'b-4^1')).toBe(sha);
+    expect(updated()).toEqual([]);
+  });
+
+  describe('пока едет поезд', () => {
+    // Поезд #9 везёт #5; #4 — вне поезда, без прогона (конфликт с main).
+    const riding = (sha: string, trainChecks: CheckRun[]) => {
+      setup([
+        { n: 4, behind: 1, checks: [] },
+        { n: 5, behind: 1, checks: [], auto: false },
+        {
+          n: 9,
+          behind: 0,
+          checks: trainChecks,
+          author: BOT,
+          ref: 'merge-train/t',
+          body: '<!-- merge-train: 5@sha-5 -->',
+        },
+      ]);
+      pulls[0].sha = sha;
+      return run([], { MERGE_QUEUE_GIT_DIR: clone, MERGE_TRAIN: 'on' });
+    };
+
+    // Парковка PR вне поезда (метка train-wait, снятие auto-merge) — работа поезда, не очереди.
+    const beyondParking = () =>
+      writes.filter(
+        (w) => !w.includes('train-wait') && !w.includes('/graphql'),
+      );
+
+    it('конфликт бейслайна у PR вне поезда сводится, пассажир и поезд не тронуты', async () => {
+      const sha = diverge();
+      const { code, out } = await riding(sha, PENDING);
+      expect(code).toBe(0);
+      expect(out).toContain('#4: отставал на 1, main влит очередью');
+      expect(git(origin, 'rev-parse', 'b-4^1')).toBe(sha);
+      expect(JSON.parse(show('b-4', SIZES))['src/a.ts']).toBe(13);
+      // пассажир #5 тоже отстал и без прогона, но его ведёт поезд
+      expect(out).not.toMatch(/#5: (слияние|конфликт|отставал)/);
+      expect(beyondParking()).toEqual([]);
+    });
+
+    it('конфликт в коде — комментарий автору; CI поезда ещё не идёт — ветку не трогают', async () => {
+      const code = diverge({ code: true });
+      const { out } = await riding(code, PENDING);
+      expect(out).toContain('#4: конфликт в x.ts — нужен автор');
+      expect(git(origin, 'rev-parse', 'b-4')).toBe(code);
+      expect(out).toContain('#9 в полёте');
+
+      rmSync(tmp, { recursive: true, force: true });
+      const sha = diverge();
+      await riding(sha, []);
+      expect(git(origin, 'rev-parse', 'b-4')).toBe(sha);
+      expect(beyondParking()).toEqual([]);
+    });
   });
 
   it('голова PR уже другая или клона нет — пропуск без записи', async () => {

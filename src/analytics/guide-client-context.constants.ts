@@ -7,20 +7,21 @@ export const GUIDE_CLIENT_CONTEXT_FROM = ['concept', 'guide_clients', 'plan_advi
 // prettier-ignore
 export const GUIDE_CLIENT_CONTEXT_KINDS = ['mode', 'schema', 'concern', 'all'] as const;
 
-// Событие guide_concept_add: запись листа справочника дописана в концептуализацию клиента (#1856).
+// Событие guide_concept_add: запись листа справочника дописана в концептуализацию клиента (#1856);
+// guide_concept_remove — снята оттуда же («Убрать из концептуализации»), meta и списки те же.
 //   from: badge — кнопка в плашке «Для клиента»; clients_block — «Добавить клиенту» в блоке «У клиентов»; card — плашка листа в карточке клиента. kind — вид записи.
 // prettier-ignore
 export const GUIDE_CONCEPT_ADD_FROM = ['badge', 'clients_block', 'card'] as const;
 // prettier-ignore
 export const GUIDE_CONCEPT_ADD_KINDS = ['mode', 'schema', 'concern'] as const;
 
-/** guide_client_context_open и guide_concept_add (по имени события): from и kind из своих списков, остальное отбрасывается. */
+/** guide_client_context_open, guide_concept_add и guide_concept_remove (по имени события): from и kind из своих списков, остальное отбрасывается. */
 export function sanitizeGuideClientContext(
   meta: Record<string, unknown>,
   name = 'guide_client_context_open',
 ): Record<string, unknown> | undefined {
   const { from, kind } = meta;
-  const add = name === 'guide_concept_add';
+  const add = name === 'guide_concept_add' || name === 'guide_concept_remove';
   const ok = (list: readonly string[], v: unknown) =>
     typeof v === 'string' && list.includes(v);
   return ok(add ? GUIDE_CONCEPT_ADD_FROM : GUIDE_CLIENT_CONTEXT_FROM, from) &&

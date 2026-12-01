@@ -54,3 +54,8 @@
   .sk-overlay { padding-top: var(--safe-top); }
   .sk-tasks-spread .pa-spread-main { gap: 24px; }
 }
+
+/* «Убрать» у задания бывшего терапевта: тихая ссылка под строкой, зона нажатия ≥44. */
+.sk-task-slot { display: flex; flex-direction: column; align-items: flex-end; }
+.sk-task-slot > :first-child { align-self: stretch; }
+.sk-task-remove { min-height: 44px; min-width: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer; font-family: var(--sans); font-size: 13px; }

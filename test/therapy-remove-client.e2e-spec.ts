@@ -126,6 +126,12 @@ describe('e2e: терапевт удаляет клиента (все сцена
   // остались в базе от прежних версий — удаление/отключение обязано изолировать
   // терапевтов друг от друга и на них. Поэтому строка пишется прямо в БД.
   async function connectLegacySecondTherapist(t: bigint, client: bigint) {
+    // Индекс «один активный терапевт на клиента» (Т1) на время спека снят —
+    // afterAll возвращает.
+    if (process.env.E2E_REAL_DB === '1')
+      await prisma.$executeRawUnsafe(
+        'DROP INDEX IF EXISTS "TherapyRelation_active_clientId_key"',
+      );
     await prisma.therapyRelation.create({
       data: {
         code: `LEGACY-${t}-${client}`,
@@ -158,6 +164,10 @@ describe('e2e: терапевт удаляет клиента (все сцена
       await prisma.user.create({ data: { id, role } });
 
     await connect(A, C);
+    await prisma.therapyRelation.updateMany({
+      where: { therapistId: A, clientId: C },
+      data: { therapistMemo: 'секрет', clientAlias: 'Псевдоним' },
+    });
     await connectLegacySecondTherapist(B, C);
     await connect(B, D);
     await addVirtual(A, 'V1');
@@ -196,6 +206,11 @@ describe('e2e: терапевт удаляет клиента (все сцена
       F,
       ...virtualIds,
     ]);
+    if (process.env.E2E_REAL_DB === '1')
+      await prisma.$executeRawUnsafe(
+        `CREATE UNIQUE INDEX IF NOT EXISTS "TherapyRelation_active_clientId_key"
+       ON "TherapyRelation" ("clientId") WHERE "status" = 'active' AND "clientId" IS NOT NULL`,
+      );
     await app.close();
   });
 
@@ -231,6 +246,13 @@ describe('e2e: терапевт удаляет клиента (все сцена
       expect(await relCount(A, C)).toBe(0);
       expect(await endReasons(A, C)).toEqual(['therapist_removed']);
       expect(await data(A, C)).toEqual(EMPTY);
+    });
+    it('на завершённой связи нет заметки и псевдонима терапевта, дата конца осталась', async () => {
+      const row = await prisma.therapyRelation.findFirst({
+        where: { therapistId: A, clientId: C, status: 'ended' },
+      });
+      expect([row!.therapistMemo, row!.clientAlias]).toEqual([null, null]);
+      expect(row!.endedAt).not.toBeNull();
     });
     it('User и собственные данные C целы (дневник-оценка, заметка схемы, своё задание); задание от A стало своим', async () => {
       expect(await cOwn()).toEqual({ ...C_OWN, selfTasks: 2, byA: 0 });
@@ -336,12 +358,10 @@ describe('e2e: терапевт удаляет клиента (все сцена
   });
 
   describe('4. A шлёт DELETE на чужого клиента', () => {
-    // Сервер отвечает 200 {ok:true} и ничего не делает: WHERE везде ограничен
-    // therapistId вызывающего. Фиксируем именно это — не 403/404.
-    it('V3 (виртуальный клиент B) и D (клиент с аккаунтом только у B): 200, у B ничего не тронуто', async () => {
+    // Сервер отвечает 404 (Т9, как на несуществующего) и ничего не делает.
+    it('V3 (виртуальный клиент B) и D (клиент с аккаунтом только у B): 404, у B ничего не тронуто', async () => {
       for (const target of [vid.V3, D]) {
-        const res = await rm(A, target);
-        expect([res.status, res.body]).toEqual([200, { ok: true }]);
+        expect((await rm(A, target)).status).toBe(404);
         expect(await relCount(B, target)).toBe(1);
         expect(await data(B, target)).toEqual(FULL);
         expect(await clientIds(B)).toContain(ID(target));
@@ -356,7 +376,7 @@ describe('e2e: терапевт удаляет клиента (все сцена
       const rel = await prisma.therapyRelation.findFirst({
         where: { therapistId: A, clientId: C, status: 'active' },
       });
-      expect((await rm(A, -rel!.id)).status).toBe(200);
+      expect((await rm(A, -rel!.id)).status).toBe(404);
       expect(await relCount(A, C)).toBe(1);
       expect(await data(A, C)).toEqual(FULL);
     });
@@ -381,7 +401,7 @@ describe('e2e: терапевт удаляет клиента (все сцена
   });
 
   describe('6. Повторный DELETE', () => {
-    it('того же виртуального и того же клиента с аккаунтом: оба раза 200, не 500', async () => {
+    it('того же виртуального и того же клиента с аккаунтом: первый раз 200, повторно 404 (Т9), не 500', async () => {
       await connect(A, E);
       const v4 = await addVirtual(A, 'V4');
       await seed(A, E);
@@ -390,7 +410,7 @@ describe('e2e: терапевт удаляет клиента (все сцена
         expect((await rm(A, target)).status).toBe(200);
         // У клиента с аккаунтом задание от A — уже его цель, а не задание A.
         expect(await data(A, target)).toEqual(EMPTY);
-        expect((await rm(A, target)).status).toBe(200);
+        expect((await rm(A, target)).status).toBe(404);
         expect(await relCount(A, target)).toBe(0);
       }
     });

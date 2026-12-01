@@ -103,6 +103,21 @@ export interface TherapyRelationInfo {
   nextSession: string | null;
   meetingDays?: number[]; // клиенту — для upcomingSession; нет у старого кэша
   conceptSharedAt?: string | null; // клиенту — терапевт показал схему случая («Мой терапевт»)
+  asClient?: TherapyRelationInfo; // role 'therapist': собственный терапевт, если он сам чей-то клиент
+}
+
+/** Строка GET /api/therapy/former-clients: клиент, отключившийся от терапевта сам (записи — только чтение). */
+export interface FormerClient {
+  telegramId: UserId; // id клиента, как у активных (TherapyClientSummary.telegramId)
+  urlCode: string;
+  name: string | null;
+  clientAlias: string | null;
+  endedAt: string | null; // ISO момент ухода; у связей до появления колонки — null
+}
+
+/** Ответ GET /api/therapy/former-clients. */
+export interface FormerClientsResponse {
+  clients: FormerClient[];
 }
 
 export interface TherapistNote {

@@ -10,6 +10,7 @@ import type { PlanItemView, PlanSource } from './therapy-plan.types';
 import { encryptPlan, toView } from './therapy-plan.view';
 import { parseGuideAddress } from './guide-mark-address';
 import { assertPhaseOfPair } from './therapy-plan.phase';
+import { removePlanItemWithTask } from './therapy-plan.remove';
 
 export interface PlanItemInput {
   rubric: string;
@@ -31,8 +32,7 @@ export interface PlanItemPatch {
 }
 
 // План работы с клиентом: пункты терапевта, клиенту не показываются. Доступ —
-// TherapyRelationsService.assertHasClient ('No active relation' → 403 в
-// контроллере); правка и удаление по id перепроверяют связь с клиентом пункта.
+// assertHasClient (403); правка и удаление по id перепроверяют связь.
 @Injectable()
 export class TherapyPlanService {
   constructor(
@@ -40,8 +40,12 @@ export class TherapyPlanService {
     private readonly relationsService: TherapyRelationsService,
   ) {}
 
-  async list(therapistId: bigint, clientId: bigint): Promise<PlanItemView[]> {
-    await this.relationsService.assertHasClient(therapistId, clientId);
+  async list(
+    therapistId: bigint,
+    clientId: bigint,
+    former = false,
+  ): Promise<PlanItemView[]> {
+    await this.relationsService.assertHasClient(therapistId, clientId, former);
     const rows = await this.prisma.therapyPlanItem.findMany({
       where: { therapistId, clientId },
       orderBy: [{ position: 'asc' }, { id: 'asc' }],
@@ -139,7 +143,7 @@ export class TherapyPlanService {
 
   async remove(therapistId: bigint, id: number): Promise<void> {
     const item = await this.owned(therapistId, id);
-    await this.prisma.therapyPlanItem.delete({ where: { id: item.id } });
+    await removePlanItemWithTask(this.prisma, therapistId, item);
   }
 
   /** Новый порядок: ids — все пункты плана клиента, в нужной последовательности. */
@@ -167,7 +171,7 @@ export class TherapyPlanService {
   private async owned(therapistId: bigint, id: number) {
     const item = await this.prisma.therapyPlanItem.findFirst({
       where: { id, therapistId },
-      select: { id: true, clientId: true },
+      select: { id: true, clientId: true, taskId: true },
     });
     if (!item) throw new NotFoundException('Plan item not found');
     await this.relationsService.assertHasClient(therapistId, item.clientId);

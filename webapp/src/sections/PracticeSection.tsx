@@ -21,6 +21,7 @@ import { usePracticeTools } from './practice/usePracticeTools';
 import { CatalogsBlock } from './practice/CatalogsBlock';
 import { useRoutePractice } from './practice/practiceRoute';
 import type { ExId } from '../../../shared/src/exercises/exerciseCatalog';
+import { ownTherapistRelation } from '../../../shared/src/therapy/ownTherapist';
 import { isSessionToday, upcomingSession } from '../../../shared/src/therapy/upcomingSession';
 import type { PlanFocus } from '../components/plans/planFocus';
 import '../styles/client-practice.css';
@@ -70,12 +71,13 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
   }, [refreshKey]);
 
   const sessionBanner = (() => {
-    if (relation?.role !== 'client') return null;
-    const at = upcomingSession(relation.nextSession, relation.meetingDays);
+    const own = ownTherapistRelation(relation);
+    if (!own) return null;
+    const at = upcomingSession(own.nextSession, own.meetingDays);
     if (!at) return null;
     const label = sessionMoment(at).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
     const isToday = isSessionToday(at);
-    return { label, isToday, partnerName: relation.partnerName };
+    return { label, isToday, partnerName: own.partnerName };
   })();
 
   // Открытое упражнение — на весь экран вместо страницы.

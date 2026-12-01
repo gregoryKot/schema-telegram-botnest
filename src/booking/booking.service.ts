@@ -44,7 +44,7 @@ import {
 import { finishConfirmEffects, rerunEffects } from './booking.confirm-effects';
 import type { BookingAccount, CreateBookingDto } from './booking.types';
 import { AnalyticsService } from '../analytics/analytics.service';
-import { CalDavService } from './caldav.service';
+import { CalendarBusyService } from './calendar-busy.service';
 import { calendarGuard } from './booking-calendar-guard';
 
 export type { CreateBookingDto };
@@ -65,9 +65,9 @@ export class BookingService {
     config: ConfigService,
     private readonly cronLeader: CronLeaderService,
     @Optional() private readonly analytics?: AnalyticsService,
-    @Optional() calDav?: CalDavService,
+    @Optional() calendarBusy?: CalendarBusyService,
   ) {
-    this.calendar = calendarGuard(config, calDav);
+    this.calendar = calendarGuard(config, calendarBusy);
     this.siteUrl = (
       config.get<string>('SITE_URL') ?? 'https://kotlarewski.gr'
     ).replace(/\/$/, '');

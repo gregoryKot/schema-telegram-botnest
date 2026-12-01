@@ -1,7 +1,7 @@
 import { Injectable, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { TherapyRelationsService } from './therapy-relations.service';
-import { requireAffected } from '../utils/require-affected';
+import { deleteOwnNote } from './therapy-client-access';
 import { findSessionNote, findSessionNotesPage } from './session-notes-page';
 import { findSessionWork } from './session-work-list';
 import { createSessionNote, type NewSessionNote } from './session-note-create';
@@ -23,20 +23,25 @@ export class TherapyNotesService {
 
   // ─── Session Notes ───────────────────────────────────────────────────────────
 
-  async getNotes(therapistId: bigint, clientId: bigint) {
-    await this.relationsService.assertHasClient(therapistId, clientId);
+  async getNotes(therapistId: bigint, clientId: bigint, former = false) {
+    await this.relationsService.assertHasClient(therapistId, clientId, former);
     return findSessionNotesPage(this.prisma, therapistId, clientId);
   }
 
   /** Пункты «Что делали» всех сессий клиента — журнал «На сессиях». */
-  async getSessionWork(therapistId: bigint, clientId: bigint) {
-    await this.relationsService.assertHasClient(therapistId, clientId);
+  async getSessionWork(therapistId: bigint, clientId: bigint, former = false) {
+    await this.relationsService.assertHasClient(therapistId, clientId, former);
     return findSessionWork(this.prisma, therapistId, clientId);
   }
 
   /** Одна запись с номером сессии — когда она за пределами страницы заметок. */
-  async getNote(therapistId: bigint, clientId: bigint, noteId: number) {
-    await this.relationsService.assertHasClient(therapistId, clientId);
+  async getNote(
+    therapistId: bigint,
+    clientId: bigint,
+    noteId: number,
+    former = false,
+  ) {
+    await this.relationsService.assertHasClient(therapistId, clientId, former);
     return findSessionNote(this.prisma, therapistId, clientId, noteId);
   }
 
@@ -50,14 +55,17 @@ export class TherapyNotesService {
   }
 
   async deleteNote(therapistId: bigint, noteId: number): Promise<void> {
-    const where = { id: noteId, therapistId };
-    await requireAffected(this.prisma.therapistNote.deleteMany({ where }));
+    return deleteOwnNote(this.prisma, therapistId, noteId);
   }
 
   // ─── Case Conceptualization ──────────────────────────────────────────────────
 
-  async getConceptualization(therapistId: bigint, clientId: bigint) {
-    await this.relationsService.assertHasClient(therapistId, clientId);
+  async getConceptualization(
+    therapistId: bigint,
+    clientId: bigint,
+    former = false,
+  ) {
+    await this.relationsService.assertHasClient(therapistId, clientId, former);
     const row = await this.prisma.clientConceptualization.findUnique({
       where: { therapistId_clientId: { therapistId, clientId } },
     });

@@ -10,7 +10,8 @@
 //  - иначе первый отставший (зелёные по готовности, затем с идущим прогоном)
 //    получает update-branch; конфликт сводит merge-queue-conflict.mjs, не свёл —
 //    комментарий автору и метка, следующий по порядку; красный чинит агент;
-//  - отставших зелёных ≥2 и MERGE_TRAIN=on — они едут поездом (merge-train.mjs).
+//  - отставших зелёных ≥2 и MERGE_TRAIN=on — они едут поездом (merge-train.mjs);
+//    пока очередь ждёт поезд или PR в полёте, конфликт PR без прогона она сводит.
 // Пуш от GITHUB_TOKEN ставит pull_request-прогон CI на одобрение
 // (action_required), а прогон ci.yml через dispatch ruleset в зачёт auto-merge
 // не берёт (#1104: 20 подтягиваний за день, мержа нет) — очередь одобряет свой прогон.
@@ -25,7 +26,7 @@ import { CONFLICT_LABEL, resolveConflict } from './merge-queue-conflict.mjs';
 import { DEPENDABOT, checksState, planQueue, queuedPulls, requiredChecks } from './merge-queue-plan.mjs';
 import { queueSteps } from './merge-queue-steps.mjs';
 import { trainEngine } from './merge-train.mjs';
-import { NO_TRAIN, isTrain } from './merge-train-plan.mjs';
+import { NO_TRAIN, carsOf, isTrain } from './merge-train-plan.mjs';
 
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
@@ -42,6 +43,15 @@ async function main() {
   const { approve, recreate, settle, newHead } = queueSteps({ call, get, R, repo, pollMs });
   const trains = trainEngine({ call, get, R, on: process.env.MERGE_TRAIN === 'on', dryRun, repoDir, scriptsDir });
 
+  // Ранний выход прогона не отменяет статус: ruleset держит по нему ручной мерж.
+  try {
+    await turn({ get, call, R, repo, repoDir, scriptsDir, dryRun, trains, approve, recreate, settle, newHead });
+  } finally {
+    await trains.signal();
+  }
+}
+
+async function turn({ get, call, R, repo, repoDir, scriptsDir, dryRun, trains, approve, recreate, settle, newHead }) {
   const required = requiredChecks(await get(`/repos/${repo}/rules/branches/main`));
   if (!required.length) throw new Error('у ruleset main нет обязательных проверок — нечем судить зелёный');
   const open = await get(`${R}/pulls?state=open&base=main&per_page=100`);
@@ -75,7 +85,14 @@ async function main() {
   if (ride === 'done') return;
   const { wait, candidates, boarders, flying } = planQueue(prs.filter((p) => !!p.train === (ride === 'ride')), Date.now());
   if (ride !== 'walk' && (await trains.board(boarders, flying))) return;
-  if (wait) return console.log(`#${wait.number} в полёте: ветка свежая, ждём его мержа`);
+  if (wait) {
+    // Ждут почти всегда (поезд с идущим CI или PR в полёте): PR без прогона из-за конфликта сводится, не дожидаясь.
+    // Пассажиров ведёт поезд; сведённый позеленеет позже того, кого ждут, и раньше него не смержится.
+    const aboard = new Set(prs.filter((p) => p.train).flatMap((t) => carsOf(t.body).map((c) => c.number)));
+    const stuck = prs.filter((p) => !p.train && !aboard.has(p.number) && p.behind > 0 && p.checks.state === 'missing');
+    for (const p of stuck) if (await resolve(p, false)) return;
+    return console.log(`#${wait.number} в полёте: ветка свежая, ждём его мержа`);
+  }
   for (const p of candidates) {
     // Без прогона: у конфликта с main CI не стартует; иное «без прогона» чинит агент.
     if (p.checks.state === 'missing') {

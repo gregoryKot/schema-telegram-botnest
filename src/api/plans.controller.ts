@@ -125,6 +125,15 @@ export class PlansController {
     return { ok: true };
   }
 
+  @Delete('plan/:id')
+  async deletePlan(@Req() req: AuthRequest, @Param('id') id: string) {
+    await this.practicesService.deletePlan(
+      uid(req),
+      parseId(id, { int32: true }),
+    );
+    return { ok: true };
+  }
+
   @Get('plans/history')
   async getPlanHistory(@Req() req: AuthRequest, @Query('days') days?: string) {
     const n = Math.min(Number(days) || 30, 365); // запись «Пути» — plan/:id

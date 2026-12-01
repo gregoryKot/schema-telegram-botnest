@@ -8,10 +8,9 @@ import { PendingInvitesList } from '../../../../shared/src/therapy/PendingInvite
 import { CardClaimBanner } from '../../../../shared/src/therapy/CardClaimBanner';
 import { ClientCard } from './ClientCard';
 import { todayCounts } from '../../sections/therapistTodayModel';
-import { PaperEmpty } from '../art/PaperEmpty';
-import { PaperAlert } from '../paper/PaperAlert';
+import { PaperEmpty } from '../art/PaperEmpty'; import { PaperAlert } from '../paper/PaperAlert';
 import { SignArt } from '../art/SignArt';
-import { Sheets } from '../art/PaperArt';
+import { Sheets } from '../art/PaperArt'; import { FormerClientsEntry } from './former/FormerClientsEntry';
 import { ClientListHero } from './ClientListHero';
 import { CLAIM_SIGN, INVITE_SIGN } from './cabinetLook';
 import { filterRoster, sortRoster, type RosterStatus } from './rosterModel';
@@ -91,6 +90,7 @@ export function ClientListView({
             ))}
           </div>
         )}
+        {!loading && !loadFailed && <FormerClientsEntry />}
       </div>
     </div>
   );

@@ -38,6 +38,7 @@ function makeTx(
         },
       ]);
     }),
+    therapyRelation: { count: jest.fn().mockResolvedValue(0) },
     $executeRaw: jest.fn((sql: { values?: unknown[] }) => {
       calls.push('update');
       // Порядок значений в SQL: [src, tgt (telegramId), tgt (userId), src, src].

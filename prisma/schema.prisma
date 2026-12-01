@@ -123,6 +123,7 @@ model User {
   modeNotes              UserModeNote[]
   beliefChecks           UserBeliefCheck[]
   phraseChecks           UserPhraseCheck[]
+  achievements           UserAchievement[]
   letters                UserLetter[]
   safePlace              UserSafePlace?
   flashcards             UserFlashcard[]
@@ -167,6 +168,7 @@ model User {
   appActivities          AppActivity[]
   analyticsEvents        AnalyticsEvent[]
   bookings               Booking[]
+  donations              Donation[]
   pushSubscriptions      PushSubscription[]
   guideMarks             GuideMark[]
 }
@@ -531,6 +533,8 @@ model AnalyticsEvent {
 // Инвариант «одна активная связь на (therapistId, clientId)» держит частичный
 // unique-индекс TherapyRelation_active_pair_key (миграция
 // 20261016100000_active_relation_unique); у офлайн-клиентов clientId NULL, они не дубли.
+// «Один активный терапевт на клиента» — TherapyRelation_active_clientId_key
+// (миграция 20261130090000_active_client_unique).
 model TherapyRelation {
   id          Int      @id @default(autoincrement())
   code        String   @unique
@@ -832,6 +836,18 @@ model UserPhraseCheck {
   @@index([userId, createdAt])
 }
 
+/// Закреплённое достижение: условие считается по скользящему окну, а полученное
+/// однажды остаётся (src/bot/bot.growth-achievement.ts).
+model UserAchievement {
+  id            Int      @id @default(autoincrement())
+  userId        BigInt
+  achievementId String
+  earnedAt      DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, achievementId])
+}
+
 model UserLetter {
   id        Int      @id @default(autoincrement())
   userId    BigInt
@@ -1062,8 +1078,14 @@ model Donation {
   comment   String?
   createdAt DateTime  @default(now())
   paidAt    DateTime?
+  // Вошедший донор: удаление аккаунта стирает email и комментарий (account.delete.ts).
+  userId    BigInt?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  // email и комментарий стёрты (30 дней после оплаты или удаление аккаунта).
+  anonymizedAt DateTime?
 
   @@index([status, createdAt])
+  @@index([userId])
 }
 
 // Recurring subscription (support / membership), billed via Robokassa recurring.
@@ -1146,6 +1168,17 @@ model HealthyAdultPost {
   text      String
   source    String // 'ai' | 'pool'
   createdAt DateTime @default(now())
+}
+
+/// Расписание канала «ЗВ»: одна строка (id = 1), правится из админки.
+/// Пользовательских данных нет. days — ISO 1..7, times — ЧЧ:ММ по МСК.
+model ChannelSchedule {
+  id        Int      @id @default(1)
+  paused    Boolean  @default(false)
+  days      Int[]
+  times     String[]
+  exact     Boolean  @default(false)
+  updatedAt DateTime @updatedAt
 }
 
 /// Журнал отправок канала «ЗВ»: строка на каждую площадку каждой публикации.

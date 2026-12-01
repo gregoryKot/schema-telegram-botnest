@@ -22,7 +22,8 @@ const T = 4_800_000_000_001n; // терапевт
 const C = 1_000_000_000_480_002n; // клиент с входом через сайт
 const A = 1_000_000_000_480_003n; // напарник, заполняет трекер
 const B = 1_000_000_000_480_004n; // напарник-адресат
-const ALL = [T, C, A, B];
+const D = 1_000_000_000_480_005n; // клиент, который отключится сам
+const ALL = [T, C, A, B, D];
 const itOnRealDb = process.env.E2E_REAL_DB === '1' ? it : it.skip;
 jest.setTimeout(60_000);
 
@@ -54,7 +55,7 @@ describe('e2e: уведомление от другого человека ос�
     // Частота напоминаний — @default схемы, фейк дефолтов не знает: без них
     // каденс после заполнения трекера (registerFill) считал бы дату из NaN.
     const cadence = { notifyFrequency: 0, notifyAdaptiveLevel: 0 };
-    for (const id of [C, A, B])
+    for (const id of [C, A, B, D])
       await prisma.user.create({ data: { id, role: 'CLIENT', ...cadence } });
     const inv = await act(T).post('/api/therapy/invite');
     const join = await act(C).post('/api/therapy/join', {
@@ -123,6 +124,24 @@ describe('e2e: уведомление от другого человека ос�
       ).toBe(1);
     },
   );
+
+  it("'client_left': клиент отключился — терапевт видит его в /api/therapy/former-clients", async () => {
+    const inv = await act(T).post('/api/therapy/invite');
+    await act(D).post('/api/therapy/join', { code: inv.body.code });
+    expect(await queued(T, 'client_left')).toBe(0);
+    const r = await request(app.getHttpServer())
+      .delete('/api/therapy/relation')
+      .set(
+        'Authorization',
+        `Bearer ${signAccessToken(D, process.env.JWT_SECRET as string)}`,
+      );
+    expect(r.status).toBe(200);
+    expect(await queued(T, 'client_left')).toBe(1);
+    const list = await act(T).get('/api/therapy/former-clients');
+    expect(
+      list.body.clients.map((c: { telegramId: number }) => c.telegramId),
+    ).toContain(Number(D));
+  });
 
   it("'pair_activity': напарник заполнил трекер — его день виден в /api/pair", async () => {
     expect(await queued(B, 'pair_activity')).toBe(0);

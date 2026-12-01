@@ -14,8 +14,9 @@ const fake = (count: number) => ({
   // Чек-ин плана ищет строку (id, userId) и считает неотмеченные планы дня
   // (src/notification/missed-plan.ts).
   findFirst: jest.fn(async () =>
-    count ? { scheduledDate: '2026-07-20' } : null,
+    count ? { scheduledDate: '2026-07-20', needId: 'safety', text: 'x' } : null,
   ),
+  findMany: jest.fn(async () => []),
   count: jest.fn(async () => count),
 });
 
@@ -29,6 +30,9 @@ function prismaWith(count: number) {
     userFlashcard: fake(count),
     userPractice: fake(count),
     practicePlan: fake(count),
+    user: {
+      findUnique: jest.fn(async () => ({ notifyTimezone: 'Europe/Moscow' })),
+    },
     // Чек-ин — транзакция под локом перепланировки (replace-pending.ts).
     $executeRaw: jest.fn(async () => 0),
   };

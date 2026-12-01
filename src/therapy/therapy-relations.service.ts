@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
+import { NotificationService } from '../notification/notification.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { BotClientOverviewService } from '../bot/bot.client-overview.service';
 import { createTherapyInvite, joinTherapyAsClient } from './therapy-invite';
@@ -12,7 +13,12 @@ import { getRelationInfo, meetingDaysOf } from './therapy-relation-info';
 import { decryptJson } from '../utils/crypto';
 import { decryptName, encryptName } from './client-name';
 import { randomBytes } from 'crypto';
-import { activeRelationWhere } from './relation-where';
+import {
+  assertActiveRelation,
+  assertClientCard,
+  renameClientAlias,
+} from './therapy-client-access';
+import { assertFormerClient } from './former-clients';
 import { insertRelation } from './relation-url-code';
 import { endClientRelations } from './end-client-relations';
 import { CLIENT_LEFT } from './relation-end-reason';
@@ -28,7 +34,10 @@ export class TherapyRelationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly clientOverviewService: BotClientOverviewService,
+    @Optional() private readonly notifications?: NotificationService,
   ) {}
+
+  private readonly logger = new Logger(TherapyRelationsService.name);
 
   // ─── Connection ─────────────────────────────────────────────────────────────
 
@@ -66,9 +75,18 @@ export class TherapyRelationsService {
   // личные цели, end-client-relations.ts). Связи в роли терапевта не трогаются
   // (аудит 2026-10, T2): терапевт убирает клиентов по одному (removeClient).
   async disconnect(userId: bigint): Promise<void> {
+    const therapists: bigint[] = [];
     await this.prisma.$transaction((tx) =>
-      endClientRelations(tx, { clientId: userId }, CLIENT_LEFT),
+      endClientRelations(tx, { clientId: userId }, CLIENT_LEFT, therapists),
     );
+    // Терапевту — факт без имени клиента; сбой уведомления disconnect не валит.
+    for (const tid of therapists) {
+      try {
+        await this.notifications?.schedule(tid, 'client_left', new Date());
+      } catch (e) {
+        this.logger.error(`client_left notify failed: ${String(e)}`);
+      }
+    }
   }
 
   async getClients(therapistId: bigint): Promise<TherapyClientSummary[]> {
@@ -111,12 +129,12 @@ export class TherapyRelationsService {
         const ov = overviews.get(String(clientId));
         const streak = ov?.streak ?? 0;
         const byDate = new Map(
-          (ov?.history ?? []).map((d) => [d.date, d.ratings]),
+          ov ? ov.history.map((d) => [d.date, d.ratings]) : [],
         );
         const recentIndexHistory: (number | null)[] = Array.from(
           { length: 14 },
           (_, i) => {
-            const r = byDate.get(ov?.recentDays[i] ?? '');
+            const r = ov?.recentDays[i] ? byDate.get(ov.recentDays[i]) : null;
             if (!r) return null;
             const vals = Object.values(r);
             return vals.length === 5
@@ -189,32 +207,27 @@ export class TherapyRelationsService {
 
   // ─── Access boundary ────────────────────────────────────────────────────────
 
-  // Public wrapper for other therapy services/controller — same semantics as
-  // the private helper used by all therapist-only data accessors.
-  async assertHasClient(therapistId: bigint, clientId: bigint): Promise<void> {
-    return this.assertRelation(therapistId, clientId);
-  }
-
-  private async assertRelation(
+  // Для других therapy-сервисов и контроллера: общая граница доступа к клиенту.
+  // `former` — чтение записей ТЕРАПЕВТА о бывшем клиенте (former-clients.ts):
+  // активной связи нет, 404 вместо 'No active relation'. Только чтение.
+  async assertHasClient(
     therapistId: bigint,
     clientId: bigint,
+    former = false,
   ): Promise<void> {
-    const rel = await this.prisma.therapyRelation.findFirst({
-      where: activeRelationWhere(therapistId, clientId),
-    });
-    if (!rel) throw new Error('No active relation');
+    if (former) return assertFormerClient(this.prisma, therapistId, clientId);
+    return assertActiveRelation(this.prisma, therapistId, clientId);
   }
 
-  async renameClient(
+  assertClientCard(therapistId: bigint, clientId: bigint): Promise<void> {
+    return assertClientCard(this.prisma, therapistId, clientId);
+  }
+
+  renameClient(
     therapistId: bigint,
     clientId: bigint,
     alias: string,
   ): Promise<void> {
-    const { count } = await this.prisma.therapyRelation.updateMany({
-      where: activeRelationWhere(therapistId, clientId),
-      data: { clientAlias: encryptName(alias) },
-    });
-    // 0 строк — связи нет (удалён, чужой, выдуман): не тихий успех.
-    if (count === 0) throw new Error('No active relation');
+    return renameClientAlias(this.prisma, therapistId, clientId, alias);
   }
 }

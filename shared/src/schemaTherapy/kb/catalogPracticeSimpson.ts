@@ -1,0 +1,10 @@
+// Каталог «Для терапевта»: темы книги Симпсон (РПП), карта — docs/guide-sources/Симпсон.md.
+import { type CatalogTopic, w } from './catalogMindfulness';
+import { PRACTICE_CATALOG_REISS } from './catalogPracticeReiss';
+
+export const PRACTICE_CATALOG_SIMPSON: readonly CatalogTopic[] = [
+  ...PRACTICE_CATALOG_REISS,
+  w('eating_assessment'),
+  w('critic_or_overcontroller'),
+  w('connection_limits_balance'),
+];

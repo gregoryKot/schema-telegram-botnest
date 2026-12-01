@@ -156,6 +156,22 @@ describe('колесо потребностей и «Восстановить» 
     expect(db.row.goals).toBe(BROKEN);
   });
 
+  it('«Восстановить» снимок с битым шифротекстом → 409, текущее поле на месте', async () => {
+    const { prisma, db } = makePrisma();
+    await saveConceptVersioned(prisma, KEY, { baseVersion: null, goals: 'г' });
+    const cur = db.row.goals;
+    const savedAt = '2026-11-01T00:00:00.000Z';
+    db.row.history = [{ savedAt, goals: BROKEN, schemaIds: [] }];
+    await expect(
+      saveConceptVersioned(prisma, KEY, {
+        restore: true,
+        restoreSavedAt: savedAt,
+        goals: '',
+      }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect(db.row.goals).toBe(cur);
+  });
+
   it('снимок с битым шифротекстом помечен unreadable, шифротекст наружу не идёт', () => {
     const v = conceptView({ id: 1, history: [] } as any, [
       { savedAt: '2026-11-01T00:00:00.000Z', goals: BROKEN, schemaIds: [] },

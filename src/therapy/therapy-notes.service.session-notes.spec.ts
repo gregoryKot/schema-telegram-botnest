@@ -69,6 +69,12 @@ function makeService(rels: Rel[]) {
         notes.push(row);
         return row;
       }),
+      findFirst: jest.fn(
+        async ({ where }: any) =>
+          notes.find(
+            (n) => n.id === where.id && n.therapistId === where.therapistId,
+          ) ?? null,
+      ),
       deleteMany: jest.fn(async ({ where }: any) => {
         const before = notes.length;
         for (let i = notes.length - 1; i >= 0; i--) {
@@ -203,6 +209,13 @@ describe('TherapyNotesService — заметки о сессиях (session note
 
     await service.deleteNote(T1, created.id);
     expect(notes).toHaveLength(0);
+  });
+
+  it('заметка бывшего клиента (связь завершена) не удаляется — 404 (Т9)', async () => {
+    const { service, notes } = makeService([{ ...activeRel, status: 'ended' }]);
+    notes.push({ id: 7, therapistId: T1, clientId: CLIENT });
+    await expect(service.deleteNote(T1, 7)).rejects.toThrow(NotFoundException);
+    expect(notes).toHaveLength(1);
   });
 
   it('getNote: запись за пределами страницы читается по id с номером сессии', async () => {

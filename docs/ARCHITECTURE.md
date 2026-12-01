@@ -60,7 +60,7 @@
 | Статья сайта | `src/articles/articles.seed.ts` (+ поднять `SEED_VERSION` в `src/articles/articles.service.ts` и записать пару в `src/articles/articles.seed.lock.json`), [docs/ARTICLES.md](ARTICLES.md); обложка — бумага по slug в `webapp/src/components/art/articleCoverModel.ts` и сцена в `articleCoverScenes.ts` (рисунки `ArticleScenes*.tsx`, таблица «Обложки статей» в [design/PAPER_MOTIFS_2026-11.md](design/PAPER_MOTIFS_2026-11.md)) | texts, telegram, frontend-visual |
 | Фраза канала «Здоровый Взрослый» | `src/bot/healthy-adult.data.ts` + миграция; площадки — `src/channel/channel.providers.ts` | telegram, texts |
 | Красный CI | [architecture/gates.md](architecture/gates.md) → строка гейта → его шапка | gates |
-| PR с auto-merge висит в BEHIND или в конфликте, очередь мержа | `.github/workflows/merge-queue.yml` → `scripts/merge-queue.mjs` (правила — `merge-queue-plan.mjs`, сведение конфликта — `merge-queue-conflict.mjs`; поезд из ≥2 зелёных — `merge-train.mjs`, посадка PR «в полёте» и прибытие — `merge-train-stops.mjs`, выключатель — переменная репозитория `MERGE_TRAIN`); dry-run — dispatch с `dry_run` | gates |
+| PR с auto-merge висит в BEHIND или в конфликте, очередь мержа | `.github/workflows/merge-queue.yml` → `scripts/merge-queue.mjs` (правила — `merge-queue-plan.mjs`, сведение конфликта — `merge-queue-conflict.mjs`; поезд из ≥2 зелёных — `merge-train.mjs`, посадка PR «в полёте» и прибытие — `merge-train-stops.mjs`, «тот же груз» пассажира после вливания `main` — `merge-train-cargo.mjs`, выключатель — переменная репозитория `MERGE_TRAIN`); dry-run — dispatch с `dry_run` | gates |
 | Конфликт слияния | `git fetch origin main && git merge origin/main` локально | gates (№13) |
 | Прод лёг, деплой не доехал | `deploy/entrypoint.mjs`, [docs/RUNBOOKS.md](RUNBOOKS.md) (grep по сервису) | ops |
 | Задача размыта | `/grill-me` | — |
@@ -127,7 +127,7 @@
 | `src/site-content/` | Редактируемые блоки лендинга | backend-core |
 | `src/account/` | Выгрузка всех данных пользователя | backend-core |
 | `src/donation/` | Донаты через Robokassa | backend-core |
-| `src/subscription/` | Подписки с рекуррентными списаниями | backend-core |
+| `src/subscription/` | Подписки с рекуррентными списаниями; «моя подписка» и отмена без токена — `subscription-mine*.ts`, строка настроек — `webapp/src/components/settingsSheet/MySubscriptionRow.tsx` | backend-core |
 | `src/logger/` | `AlertLogger`: `logger.error` → DM админу с троттлингом | backend-core |
 | `src/types/` | Расширение `express.Request` полями гардов | backend-core |
 | `src/auth/` | Вход (на сайте — VK ID и Яндекс ID; внутри Telegram и MAX — по подписи мессенджера), привязка почты, JWT + refresh, 2FA, билеты входа, слияние | backend-platform |

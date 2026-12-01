@@ -43,6 +43,7 @@ function makePrisma() {
     'loginTicket',
     'pushSubscription',
     'subscription',
+    'userAchievement',
     // отдельно обрабатываемые
     'clientConceptualization',
     'therapistNote',
@@ -71,9 +72,19 @@ function makePrisma() {
         return { count: 0 };
       }),
     },
+    donation: {
+      updateMany: jest.fn(async (args: any) => {
+        (calls['donation'] ??= []).push(args);
+        return { count: 0 };
+      }),
+    },
     _calls: calls,
   };
   for (const t of tables) prisma[t] = { deleteMany: deleteMany(t) };
+  prisma.subscription.updateMany = jest.fn(async (args: any) => {
+    (calls['subscription'] ??= []).push(args);
+    return { count: 0 };
+  });
   prisma.therapistRequest.updateMany = jest.fn(async (args: any) => {
     (calls['therapistRequest.updateMany'] ??= []).push(args);
     return { count: 0 };
@@ -141,6 +152,22 @@ describe('AccountService.deleteAllUserData — right-to-erasure', () => {
       expect.arrayContaining([uid, 777000n]),
     );
     expect(byAccount).toEqual({ userId: uid });
+  });
+
+  it('удалил аккаунт → email и комментарий доната пусты, сумма цела', async () => {
+    const prisma = makePrisma();
+    const service = new AccountService(prisma);
+    await service.deleteAllUserData(uid);
+
+    const [args] = prisma._calls['donation'];
+    expect(args.where).toEqual({ userId: uid });
+    expect(args.data).toMatchObject({
+      email: null,
+      comment: null,
+      userId: null,
+    });
+    expect(args.data.anonymizedAt).toBeInstanceOf(Date);
+    expect(args.data).not.toHaveProperty('amount');
   });
 
   // Находка L3 аудита 2026-07-20, пункт «ещё модели мимо реестров»: у билета
@@ -233,10 +260,10 @@ describe('deleteAllUserData — подписка ищется по адресу 
 
     await service.deleteAllUserData(1_000_000_000_000_777n);
 
-    const args = prisma._calls['subscription']?.find(
-      (a: any) => a.where.telegramId,
-    );
-    expect(args.where.telegramId.in).toContain(42n);
+    const args = prisma._calls['subscription'][0];
+    expect(args.where.OR).toContainEqual({
+      telegramId: { in: [1_000_000_000_000_777n, 42n] },
+    });
   });
 
   it('без привязки ищет по самому номеру — старый пользователь бота', async () => {
@@ -245,9 +272,31 @@ describe('deleteAllUserData — подписка ищется по адресу 
 
     await service.deleteAllUserData(12345n);
 
-    const args = prisma._calls['subscription']?.find(
-      (a: any) => a.where.telegramId,
-    );
-    expect(args.where.telegramId.in).toEqual([12345n]);
+    const args = prisma._calls['subscription'][0];
+    expect(args.where.OR).toContainEqual({ telegramId: { in: [12345n] } });
+  });
+
+  // Б5 #1973: удаление отменяет подписку и стирает контакт, строка с платежами остаётся.
+  it('подписался → удалил аккаунт: отмена, нет следующего списания, email пуст', async () => {
+    const prisma = makePrisma();
+    await new AccountService(prisma).deleteAllUserData(12345n);
+
+    expect(prisma.subscription.deleteMany).not.toHaveBeenCalled();
+    expect(prisma._calls['subscription'][0].data).toEqual({
+      status: 'cancelled',
+      nextChargeAt: null,
+      email: null,
+      telegramId: null,
+      userId: null,
+    });
+    // уже отменённая обезличивается тоже
+    expect(prisma._calls['subscription'][1].data).toEqual({
+      email: null,
+      telegramId: null,
+      userId: null,
+    });
+    expect(prisma._calls['subscription'][0].where.OR).toContainEqual({
+      userId: 12345n,
+    });
   });
 });

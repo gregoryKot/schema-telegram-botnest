@@ -9,13 +9,12 @@
 // `{ prefix }` используется только там, где айдишник мутации (id записи) не
 // содержит родительский ключ (needId/clientId) кешированного GET — тогда
 // сбрасываются все варианты ресурса. Это тоже явное решение, а не догадка.
-//
-// Данные вынесены из apiCacheRules.ts (движок применения) — правило №10
-// CLAUDE.md: гейт размера файла упёрся бы в потолок 300 строк на одном списке
-// правил, движок держит только логику (по образцу gendered-forms-patterns.mjs).
-// Ручки /api/therapy/* — в apiCacheRules.therapy.ts, кирпичи — в .kit.ts.
+// Данные вынесены из apiCacheRules.ts (движок) — правило №10.
+// Ручки /api/therapy/* — в .therapy.ts, кирпичи — в .kit.ts, «Мой путь» — .journey.ts.
 import { simple, str, type Rule } from './apiCacheRules.kit';
+import { PRACTICE_DELETE_TARGETS } from './apiCacheRules.practices';
 import { THERAPY_RULES } from './apiCacheRules.therapy';
+import { withJourney } from './apiCacheRules.journey';
 
 // Дневник: список, запись по id («Мой путь») и страницы «Записей» (R6).
 function diaryRules(kind: 'schema' | 'mode' | 'gratitude'): Rule[] {
@@ -25,26 +24,35 @@ function diaryRules(kind: 'schema' | 'mode' | 'gratitude'): Rule[] {
   ];
   const write = new RegExp(`^/api/diary/${kind}$`);
   const del = new RegExp(`^/api/diary/${kind}/\\d+$`);
-  return [simple('POST', write, ...all), simple('DELETE', del, ...all)];
+  // Удаление разбора «Что случилось» забирает его вклад из карточки режима.
+  const extra = kind === 'mode' ? ['/api/mode-notes'] : [];
+  return [
+    simple('POST', write, ...all),
+    simple('DELETE', del, ...all, ...extra),
+  ];
 }
 
 const SLOTS = { prefix: '/api/booking/slots' };
 const CLIENT_BOOKING = '/api/client-booking';
 
-export const RULES: Rule[] = [
+const BASE_RULES: Rule[] = [
   { method: 'DELETE', pattern: /^\/api\/user$/, clearAll: true },
 
   simple('POST', /^\/api\/disclaimer$/, '/api/disclaimer'),
   simple('POST', /^\/api\/ysq-progress$/, '/api/ysq-progress'),
   simple('DELETE', /^\/api\/ysq-progress$/, '/api/ysq-progress'),
-  simple('POST', /^\/api\/settings$/, '/api/settings'),
+  simple('POST', /^\/api\/settings$/, '/api/settings', '/api/profile'), // mySchemaIds/myModeIds отдаёт и профиль
   simple('POST', /^\/api\/push\/(subscription|unsubscribe)$/, '/api/settings'), // notifyChannel: push ↔ telegram
+  // Заметки дня читает и «Мой путь» (journey.service.ts: лента и счётчик).
   {
     method: 'POST',
     pattern: /^\/api\/note$/,
-    targets: (_m, body) =>
-      str(body?.date) ? [`/api/note?date=${str(body?.date)}`] : [],
+    targets: (_m, body) => [
+      '/api/journey',
+      ...(str(body?.date) ? [`/api/note?date=${str(body?.date)}`] : []),
+    ],
   },
+  simple('DELETE', /^\/api\/note$/, { prefix: '/api/note' }, '/api/journey'),
   // saveRating (tracker.controller.ts): апдейтит ratings дня, при закрытии
   // всех потребностей триггерит стрик/задачи-по-стрику; history/insights
   // читают эти же ratings посуточно — их query-параметры (?days=N) заранее
@@ -69,13 +77,22 @@ export const RULES: Rule[] = [
     targets: (_m, body) =>
       str(body?.needId) ? [`/api/practices?needId=${str(body?.needId)}`] : [],
   },
-  // deletePractice(id) — needId неизвестен из одного id, сбрасываем ресурс целиком.
-  simple('DELETE', /^\/api\/practices\/\d+$/, { prefix: '/api/practices?' }),
+  simple('DELETE', /^\/api\/practices\/\d+$/, ...PRACTICE_DELETE_TARGETS),
   simple('POST', /^\/api\/plan$/, '/api/plan/pending'),
   // Чек-ин меняет и сам шаг: «Мой путь» открывает его по id (GET /api/plan/:id).
   {
     method: 'POST',
     pattern: /^\/api\/plan\/(\d+)\/checkin$/,
+    targets: (m) => [
+      '/api/plan/pending',
+      `/api/plan/${m[1]}`,
+      { prefix: '/api/plans/history' },
+    ],
+  },
+  // Удаление плана убирает его и из ожидающих, и из истории, и из «Мой путь».
+  {
+    method: 'DELETE',
+    pattern: /^\/api\/plan\/(\d+)$/,
     targets: (m) => [
       '/api/plan/pending',
       `/api/plan/${m[1]}`,
@@ -88,6 +105,7 @@ export const RULES: Rule[] = [
   simple('POST', /^\/api\/pair\/join$/, '/api/pair'),
   simple('DELETE', /^\/api\/pair$/, '/api/pair'),
   simple('POST', /^\/api\/childhood-ratings$/, '/api/childhood-ratings'),
+  simple('DELETE', /^\/api\/childhood-ratings$/, '/api/childhood-ratings'),
   // saveYsqResult пишет ysqResult и ysqResultHistory: их читают история,
   // «Мой путь» (journey.service.ts) и профиль (profile.service.ts, ysq.*) —
   // по профилю «Мои паттерны» рисуют выраженные схемы (QA 2026-11, B-З5).
@@ -120,6 +138,8 @@ export const RULES: Rule[] = [
   ...diaryRules('gratitude'),
   simple('POST', /^\/api\/schema-notes$/, '/api/schema-notes'),
   simple('POST', /^\/api\/mode-notes$/, '/api/mode-notes'),
+  simple('DELETE', /^\/api\/schema-notes\/[^/]+$/, '/api/schema-notes'),
+  simple('DELETE', /^\/api\/mode-notes\/[^/]+$/, '/api/mode-notes'),
   // Быстрые практики «Здесь и сейчас» (мини-апп).
   simple('POST', /^\/api\/practice-session$/, '/api/practice-sessions'),
   // Дневниковые инструменты (webapp/src/api.ts).
@@ -132,6 +152,8 @@ export const RULES: Rule[] = [
   simple('PATCH', /^\/api\/letters\/\d+$/, { prefix: '/api/letters' }),
   simple('DELETE', /^\/api\/letters\/\d+$/, { prefix: '/api/letters' }),
   simple('POST', /^\/api\/safe-place$/, '/api/safe-place'),
+  // «Мой путь» (journey.service.ts) берёт safePlace из той же таблицы.
+  simple('DELETE', /^\/api\/safe-place$/, '/api/safe-place', '/api/journey'),
   simple('POST', /^\/api\/flashcards$/, { prefix: '/api/flashcards' }),
   simple('DELETE', /^\/api\/flashcards\/\d+$/, { prefix: '/api/flashcards' }),
   simple('POST', /^\/api\/phrase-checks$/, '/api/phrase-checks'),
@@ -151,3 +173,5 @@ export const RULES: Rule[] = [
   },
   ...THERAPY_RULES,
 ];
+
+export const RULES: Rule[] = withJourney(BASE_RULES);

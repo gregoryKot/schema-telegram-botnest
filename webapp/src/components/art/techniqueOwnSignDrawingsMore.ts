@@ -1,12 +1,18 @@
 import type { ReactElement } from 'react';
 import type { TechniqueOwnSignMore } from '../../../../shared/src/theme/techniqueSignKeysMore';
 import type { ArtProps } from './paper';
+import { BalanceGrid, SchemaPair } from './TechniqueSignsSimpsonNotes';
 import * as couples from './TechniqueSignsCouples';
 import { ModePage, MonitorRing, ReviewRows } from './TechniqueSignsFarrellShaw';
 import { SentenceGap } from './TechniqueSignsStevens';
-import { EdgeLine, PaperMasks } from './TechniqueSignsReiss';
+import {
+  AngerAxes,
+  DoubleAsk,
+  DropoutPlan,
+  EdgeLine,
+  PaperMasks,
+} from './TechniqueSignsReissAll';
 
-/** Рисунки хвоста знаков техник: пары, тетрадь Фаррелл–Шоу, Стивенс, Райс. */
 export const TECHNIQUE_OWN_SIGN_ART_MORE: Record<
   TechniqueOwnSignMore,
   (p: ArtProps) => ReactElement
@@ -21,4 +27,9 @@ export const TECHNIQUE_OWN_SIGN_ART_MORE: Record<
   sentence_gap: SentenceGap,
   edge_line: EdgeLine,
   paper_masks: PaperMasks,
+  double_ask: DoubleAsk,
+  dropout_plan: DropoutPlan,
+  anger_axes: AngerAxes,
+  balance_grid: BalanceGrid,
+  schema_pair: SchemaPair,
 };

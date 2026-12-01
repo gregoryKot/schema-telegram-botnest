@@ -70,6 +70,7 @@ export const PTSD_SECTIONS: Pick<
     'trauma_map',
     'imagery_rescripting',
     'chairwork',
+    'dream_chairwork',
     'limited_reparenting',
   ],
   stuck:

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   Post,
   Query,
@@ -159,6 +160,14 @@ export class TrackerController {
     if (!isCalendarDay(body.date) || typeof body.text !== 'string')
       throw new BadRequestException();
     await this.botService.saveNote(uid(req), body.date, body.text, body.tags);
+    return { ok: true };
+  }
+
+  @Delete('note')
+  async deleteNote(@Req() req: AuthRequest, @Query('date') date: string) {
+    if (!isCalendarDay(date))
+      throw new BadRequestException('Invalid date format');
+    await this.botService.deleteNote(uid(req), date);
     return { ok: true };
   }
 

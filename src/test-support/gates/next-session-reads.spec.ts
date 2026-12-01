@@ -236,7 +236,7 @@ describe('check-next-session-reads.mjs', () => {
       expect(entries).toEqual([
         'shared/src/therapy/useSessionAliasEditing.ts#resetSessionAlias:1',
         'src/therapy/therapy-relations.service.ts#getClients:2',
-        'src/therapy/therapy-relation-info.ts#getRelationInfo:1',
+        'src/therapy/therapy-client-side.ts#clientSide:1',
         'src/therapy/therapy-invite-attach.ts#attachOfflineCard:2',
         'src/therapy/session-info-data.ts#sessionInfoData:2',
         'shared/src/tasks/taskDigest.ts#taskDigest:1',

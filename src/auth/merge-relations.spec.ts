@@ -15,6 +15,7 @@ const norm = (sql: string) => sql.replace(/\s+/g, ' ').trim();
 async function run() {
   const calls: Array<{ sql: string; values: unknown[] }> = [];
   const tx = {
+    therapyRelation: { count: jest.fn().mockResolvedValue(0) },
     $executeRaw: jest.fn((q: { sql: string; values: unknown[] }) => {
       calls.push({ sql: norm(q.sql), values: q.values });
       return Promise.resolve(0);

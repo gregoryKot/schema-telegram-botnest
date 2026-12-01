@@ -44,6 +44,8 @@ jobs:
       pull-requests: write
       actions: write
       checks: read
+      # Статус merge-train/wait: ruleset не даёт смержить руками PR на стоянке и пассажира.
+      statuses: write
     outputs:
       train_pr: ${{ steps.queue.outputs.train_pr }}
       train_ref: ${{ steps.queue.outputs.train_ref }}
@@ -89,7 +91,10 @@ jobs:
           cache: npm
           cache-dependency-path: webapp/package-lock.json
       - run: npm ci --prefix webapp
+      # Без VITE_BOT_USERNAME production-сборка падает; значение — как в ci.yml.
       - run: npm run build --prefix webapp
+        env:
+          VITE_BOT_USERNAME: SchemeHappensBot
       - run: node scripts/check-bundle-size-ratchet.mjs --update
       - run: node scripts/check-file-size-ratchet.mjs --update
       - name: Патч бейслайнов
@@ -107,6 +112,7 @@ jobs:
       contents: write
       pull-requests: read
       actions: write
+      statuses: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
