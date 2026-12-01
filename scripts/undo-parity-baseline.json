@@ -165,6 +165,10 @@
     "status": "action",
     "reason": "импорт пула постов канала, каждый удаляется DELETE /api/healthy-adult/admin/:param"
   },
+  "PUT /api/healthy-adult/admin/schedule": {
+    "status": "overwrite",
+    "reason": "расписание публикаций канала: следующая запись затирает прежнее"
+  },
   "POST /api/healthy-adult/admin/test-post": {
     "status": "action",
     "reason": "пробная отправка поста админу, в базе ничего не остаётся"
