@@ -33,6 +33,7 @@ function makeController(
     getPendingPlans: jest.fn().mockResolvedValue([]),
     createPlan: jest.fn().mockResolvedValue({ id: 2 }),
     checkinPlan: jest.fn().mockResolvedValue(undefined),
+    deletePlan: jest.fn().mockResolvedValue(undefined),
     getPlanHistory: jest.fn().mockResolvedValue([]),
     ...overrides.practicesService,
   } as unknown as PracticesService;
@@ -253,5 +254,15 @@ describe('PlansController.getPlanHistory', () => {
     const { controller, practicesService } = makeController();
     await controller.getPlanHistory(makeReq(1n), 'garbage');
     expect(practicesService.getPlanHistory).toHaveBeenCalledWith(1n, 30);
+  });
+});
+
+describe('PlansController.deletePlan', () => {
+  it('делегирует с userId из req и числовым id', async () => {
+    const { controller, practicesService } = makeController();
+    await expect(controller.deletePlan(makeReq(6n), '12')).resolves.toEqual({
+      ok: true,
+    });
+    expect(practicesService.deletePlan).toHaveBeenCalledWith(6n, 12);
   });
 });
