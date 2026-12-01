@@ -149,6 +149,16 @@ describe('renderTemplate — task_assigned', () => {
   });
 });
 
+describe('renderTemplate — client_left', () => {
+  it('без имени клиента, обе формы обращения', () => {
+    const ty = renderTemplate('client_left', { name: 'LEAK' }, 'ty')!;
+    const vy = renderTemplate('client_left', { name: 'LEAK' }, 'vy')!;
+    expect(ty.text).toContain('твоих клиентов');
+    expect(vy.text).toContain('ваших клиентов');
+    expect(ty.text + vy.text).not.toContain('LEAK');
+  });
+});
+
 describe('renderTemplate — pair_activity / ysq_requested', () => {
   it('pair_activity — нейтральный текст без формы', () => {
     const result = renderTemplate('pair_activity')!;

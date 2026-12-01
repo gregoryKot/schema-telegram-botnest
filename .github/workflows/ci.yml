@@ -147,11 +147,11 @@ jobs:
           test/auth-flows test/public-quizzes test/phrase-check-ownership
           test/scheduler-teardown test/login-ticket test/refresh-rotation
           test/slot-override test/therapy-remove-client test/therapy-resign test/therapy-invite test/therapy-invite-attach
-          test/therapy-relation-end test/notify-from-other test/therapy-card-claim
+          test/therapy-relation-end test/notify-from-other test/former-clients test/therapy-card-claim
           test/body-limit test/login-csrf test/payment-webhook-practice-host
           test/text-limits test/therapy-ownership.e2e-spec.ts
           test/client-booking-ownership
-          test/booking-admin-cancel test/analytics-admin test/exercise-delete-ownership test/max-auth
+          test/booking-admin-cancel test/healthy-adult-schedule test/analytics-admin test/exercise-delete-ownership test/max-auth
           test/diary-mode-from-case
           test/journey-entry-ownership
           test/therapy-task-delete
@@ -751,6 +751,7 @@ jobs:
           test/refresh-rotation.e2e-spec.ts
           test/notify-address.e2e-spec.ts
           test/notify-from-other.e2e-spec.ts
+          test/former-clients.e2e-spec.ts
           test/merge-my-lists.e2e-spec.ts
           test/merge-relations.e2e-spec.ts
           test/merge-therapist-fold.e2e-spec.ts

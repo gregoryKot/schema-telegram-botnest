@@ -2,6 +2,7 @@
 // по правилу №10, как CONCEPT_EVENTS). Только сайт, без meta (кроме cabinet_session_work): что именно было на экране
 // и кто из клиентов в списке, в событие не попадает (правило №7). Блоки в /stats — src/bot/screen-share-metrics.*, src/bot/guide-reference-metrics.*.
 //   cabinet_screen_share_on — терапевт включил «Показ экрана» в левом сайдбаре: список клиентов спрятан в сайдбаре и в палитре «Перейти к…». Выключение не шлётся.
+//   cabinet_former_clients_open — терапевт открыл вид «Бывшие клиенты» (записи об ушедших клиентах, только чтение); без meta, имён и id клиентов в событии нет. Блок в /stats — src/bot/former-clients-metrics.*.
 //   cabinet_guide_open — открыл «Справочник» в меню терапевта (/cabinet/guide); cabinet_guide_{mode,schema,technique,note,need}_open —
 //     открыл оттуда лист режима, схемы, техники, раздела «Для терапевта» или потребности (какой именно — нет). Те же листы из схемы
 //     случая клиента — concept_guide_* (concept-events.constants.ts): справочник без клиента считается отдельно.
@@ -19,6 +20,7 @@ export const CABINET_EVENTS = [
   'cabinet_session_work',
   'cabinet_client_memo_saved',
   'cabinet_screen_share_on',
+  'cabinet_former_clients_open',
   'cabinet_guide_open',
   'cabinet_guide_mode_open',
   'cabinet_guide_schema_open',

@@ -8,6 +8,7 @@ import {
 } from './healthy-adult-admin.controller';
 import type { HealthyAdultService } from '../bot/healthy-adult.service';
 import type { ChannelPublisherService } from '../channel/channel-publisher.service';
+import { DEFAULT_SCHEDULE } from '../bot/healthy-adult.schedule';
 import { OneAtATime } from '../channel/one-at-a-time';
 import { SCHEDULE_HOLDER } from '../channel/channel-schedule.service';
 
@@ -51,12 +52,17 @@ function makeController(
 ) {
   const phrases = opts.phrases ?? makePhrases();
   const channel = opts.channel ?? makeChannel();
+  const schedule = {
+    get: jest.fn().mockResolvedValue(DEFAULT_SCHEDULE),
+    save: jest.fn(async (x) => x),
+  };
   const controller = new HealthyAdultAdminController(
     phrases,
     channel,
+    schedule as any,
     makeConfig(opts.key),
   );
-  return { controller, phrases, channel };
+  return { controller, phrases, channel, schedule };
 }
 
 describe('HealthyAdultAdminController — гейтинг по x-admin-key', () => {
@@ -211,5 +217,33 @@ describe('HealthyAdultAdminController — testPost и флаг «в полёте
 
     await expect(controller.testPost(ADMIN_KEY)).rejects.toThrow('db down');
     expect(channel.inFlight.holder).toBeNull();
+  });
+});
+
+describe('HealthyAdultAdminController — расписание', () => {
+  it('GET без ключа — 403, с ключом — расписание и nextPostAt', async () => {
+    const { controller } = makeController();
+    await expect(controller.getSchedule('bad')).rejects.toThrow(
+      ForbiddenException,
+    );
+    const res = await controller.getSchedule(ADMIN_KEY);
+    expect(res.times).toEqual(DEFAULT_SCHEDULE.times);
+    expect(typeof res.nextPostAt).toBe('string');
+  });
+
+  it('PUT сохраняет через сервис; пауза — nextPostAt null', async () => {
+    const { controller, schedule } = makeController();
+    const dto = { ...DEFAULT_SCHEDULE, paused: true };
+    const res = await controller.putSchedule(dto, ADMIN_KEY);
+    expect(schedule.save).toHaveBeenCalledWith(dto);
+    expect(res.nextPostAt).toBeNull();
+  });
+
+  it('PUT без ключа — 403, сервис не вызывается', async () => {
+    const { controller, schedule } = makeController();
+    await expect(
+      controller.putSchedule(DEFAULT_SCHEDULE, 'bad'),
+    ).rejects.toThrow(ForbiddenException);
+    expect(schedule.save).not.toHaveBeenCalled();
   });
 });
