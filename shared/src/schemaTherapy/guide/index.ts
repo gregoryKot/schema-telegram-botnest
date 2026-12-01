@@ -12,7 +12,7 @@ import type {
 import { MODE_BUILDERS } from './modes/all';
 import { withSessionSigns } from './modes/arntzModeMore';
 import { SCHEMA_DOMAIN_BUILDERS } from './schemas/domains';
-import { TECHNIQUE_BUILDERS } from './techniques/allArntz';
+import { TECHNIQUE_BUILDERS } from './techniques/allSimpson';
 import { buildPracticeNotes } from './practiceArntzAll';
 
 /** Все разделы режимов в порядке групп. */
