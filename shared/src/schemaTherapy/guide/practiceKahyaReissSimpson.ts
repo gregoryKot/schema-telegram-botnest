@@ -4,6 +4,8 @@ import { buildPracticeEatingSimpson } from './practiceEatingSimpson';
 import { buildPracticeBalanceSimpson } from './practiceBalanceSimpson';
 import { buildPracticeCstSimpson } from './practiceCstSimpson';
 import { buildPracticeEatingGroupSimpson } from './practiceEatingGroupSimpson';
+import { buildPracticeEatingJSimpson } from './practiceEatingJSimpson';
+import { buildPracticeRecoveryBlocksSimpson } from './practiceRecoveryBlocksSimpson';
 import { buildPracticeEatingGroupStuckSimpson } from './practiceEatingGroupStuckSimpson';
 import { buildPracticeTherapistChemistrySimpson } from './practiceTherapistChemistrySimpson';
 
@@ -14,6 +16,8 @@ export const buildPracticeKahyaReissSimpson: PracticeNotesBuilder = (tr) => [
   ...buildPracticeBalanceSimpson(tr),
   ...buildPracticeCstSimpson(tr),
   ...buildPracticeEatingGroupSimpson(tr),
+  ...buildPracticeEatingJSimpson(tr),
+  ...buildPracticeRecoveryBlocksSimpson(tr),
   ...buildPracticeEatingGroupStuckSimpson(tr),
   ...buildPracticeTherapistChemistrySimpson(tr),
 ];

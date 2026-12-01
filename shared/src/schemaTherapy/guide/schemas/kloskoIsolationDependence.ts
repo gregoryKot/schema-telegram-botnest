@@ -5,9 +5,13 @@ import type {
 } from '../types';
 import { kloskoSources } from '../kloskoFrameMore';
 import { dependenceKlosko } from './kloskoDependence';
+import { entitlementKlosko } from './kloskoEntitlement';
 import { socialIsolationKlosko } from './kloskoSocialIsolation';
 import { failureKlosko } from './kloskoFailure';
 import { selfSacrificeKlosko, subjugationKlosko } from './kloskoSubjugation';
+import { vulnerabilityKlosko } from './kloskoVulnerability';
+import { defectivenessKlosko } from './kloskoDefectiveness';
+import { standardsKlosko } from './kloskoStandards';
 
 /** Добавка к записи схемы по Янгу и Клоско: тексты дописываются, списки удлиняются, пометка `sources` считается по меткам. */
 export interface KloskoPatch {
@@ -31,6 +35,10 @@ const PATCHES: Record<string, KloskoPatch> = {
   failure: failureKlosko,
   subjugation: subjugationKlosko,
   self_sacrifice: selfSacrificeKlosko,
+  vulnerability: vulnerabilityKlosko,
+  defectiveness: defectivenessKlosko,
+  entitlement: entitlementKlosko,
+  unrelenting_standards: standardsKlosko,
 };
 
 const texts = (p: KloskoPatch): string[] => [

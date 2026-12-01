@@ -46,6 +46,7 @@ describe('SessionArchive', () => {
   it('пустая история: «Заметок пока нет» со знаком заметки (Pebbles — как у формы и «Заметки сессии», r1), без строки о срезе', () => {
     const { container } = render(<SessionArchive page={{ notes: [], total: 0 }} removeNote={vi.fn()} />);
     expect(screen.getByText('Заметок пока нет')).toBeTruthy();
+    expect(screen.queryByText(/^Архив ·/)).toBeNull(); // одна строка вместо «Архив · 0 заметок» + «пусто»
     expect(paperSignName(container.querySelector('.tb-empty-row svg'))).toBe('Pebbles');
     expect(screen.queryByRole('note')).toBeNull();
   });

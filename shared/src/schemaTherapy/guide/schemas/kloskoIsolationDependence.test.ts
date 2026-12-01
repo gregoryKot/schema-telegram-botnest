@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { SchemaDomainGuide, SchemaGuide } from '../types';
+import { entitlementKlosko } from './kloskoEntitlement';
 import { withKloskoPatch } from './kloskoIsolationDependence';
 import { socialIsolationKlosko } from './kloskoSocialIsolation';
 import { failureKlosko } from './kloskoFailure';
 import { dependenceKlosko } from './kloskoDependence';
+import { standardsKlosko } from './kloskoStandards';
 import { KLOSKO_REJECTION } from './kloskoRejectionMore';
 import { mergeExtra, withKloskoFrameAndSchool } from './kloskoFrameSchemas';
 
@@ -99,6 +101,16 @@ describe('withKloskoPatch', () => {
     }
   });
 
+  it('жёсткие стандарты: добавка гл. 15 дописывается к схеме', () => {
+    const [st] = withKloskoPatch(
+      domain(schema('unrelenting_standards')),
+    ).schemas;
+    expect(st.essence).toBe(`E. ${standardsKlosko.essence}`);
+    expect(st.more).toEqual(standardsKlosko.more);
+    expect(st.coping.avoidance).toBe(`A. ${standardsKlosko.avoidance}`);
+    expect(st.sources).toMatch(/\[Янг-Клоско, гл\. 15\]/);
+  });
+
   it('схема без патча не меняется', () => {
     const plain = schema('mistrust');
     expect(withKloskoPatch(domain(plain)).schemas[0]).toEqual(plain);
@@ -120,5 +132,21 @@ describe('KLOSKO_REJECTION → собранная схема', () => {
       const built = withKloskoFrameAndSchool(domain(schema(id))).schemas[0];
       expect(built.more).toEqual(expect.arrayContaining(items));
     }
+  });
+});
+
+describe('Привилегированность по Клоско', () => {
+  const [ent] = withKloskoPatch(domain(schema('entitlement'))).schemas;
+
+  it('патч подключён к схеме entitlement', () => {
+    expect(ent.essence).toBe(`E. ${entitlementKlosko.essence}`);
+    expect(ent.more).toEqual(entitlementKlosko.more);
+    expect(ent.sources).toMatch(/\[Янг-Клоско, гл\. 16\]/);
+  });
+
+  it('копинг получает добавку, а метки книги там не стоит', () => {
+    expect(ent.coping.avoidance).toBe(`A. ${entitlementKlosko.avoidance}`);
+    expect(entitlementKlosko.avoidance).not.toMatch(/\[Янг/);
+    expect(entitlementKlosko.overcompensation).not.toMatch(/\[Янг/);
   });
 });
