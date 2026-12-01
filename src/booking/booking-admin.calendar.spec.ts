@@ -4,6 +4,7 @@
 // реальное состояние calDavHealth, а не просто факт "enabled".
 import { buildCalendarStatus } from './booking-admin.calendar';
 import { calDavHealth } from './caldav-health';
+import { calendarOver } from '../test-support/calendar-busy-fakes';
 
 function fakeCalDav(overrides: Record<string, unknown> = {}) {
   return {
@@ -18,7 +19,9 @@ describe('buildCalendarStatus', () => {
   afterEach(() => calDavHealth.reset());
 
   it('CalDAV выключен — пустой статус без ошибки чтения', async () => {
-    const status = await buildCalendarStatus(fakeCalDav({ enabled: false }));
+    const status = await buildCalendarStatus(
+      calendarOver(fakeCalDav({ enabled: false })),
+    );
     expect(status).toEqual({
       appleCalendar: false,
       calendarBusyCount: null,
@@ -31,7 +34,7 @@ describe('buildCalendarStatus', () => {
     const calDav = fakeCalDav({
       getBusyTimes: jest.fn().mockResolvedValue([{}, {}]),
     });
-    const status = await buildCalendarStatus(calDav);
+    const status = await buildCalendarStatus(calendarOver(calDav));
     expect(status.appleCalendar).toBe(true);
     expect(status.calendarBusyCount).toBe(2);
     expect(status.calendarNames).toEqual(['Основной']);
@@ -42,9 +45,9 @@ describe('buildCalendarStatus', () => {
     // Настоящий CalDavService пишет в calDavHealth ВНУТРИ getBusyTimes —
     // здесь мок молчит, поэтому фиксируем то же состояние напрямую.
     calDavHealth.noteFailure('auth', 'REPORT 403 for https://x/calendars/');
-    const status = await buildCalendarStatus(fakeCalDav());
+    const status = await buildCalendarStatus(calendarOver(fakeCalDav()));
     expect(status.calendarReadError).toBe(
-      'REPORT 403 for https://x/calendars/',
+      'iCloud: REPORT 403 for https://x/calendars/',
     );
   });
 
@@ -52,7 +55,7 @@ describe('buildCalendarStatus', () => {
     calDavHealth.noteFailure('timeout', 'aborted');
     calDavHealth.noteFailure('timeout', 'aborted'); // второй подряд открывает
     calDavHealth.noteSuccess();
-    const status = await buildCalendarStatus(fakeCalDav());
+    const status = await buildCalendarStatus(calendarOver(fakeCalDav()));
     expect(status.calendarReadError).toBeNull();
   });
 });

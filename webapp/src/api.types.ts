@@ -64,6 +64,8 @@ export interface ArticleSummary {
 export interface Article extends ArticleSummary { content: string; }
 export type ArticleDto = { slug: string; title: string; description: string; content: string; date: string; readMin: number; diagramKey?: string | null; };
 export interface MarqueeTopic { label: string; href: string; }
+export interface ChannelSchedule { paused: boolean; exact: boolean; days: number[]; times: string[]; }
+export interface ChannelScheduleView extends ChannelSchedule { nextPostAt: string | null; }
 export interface HealthyAdultPhrase { id: number; text: string; enabled: boolean; sortOrder: number; }
 /** Претензия проверки качества к тексту фразы. */
 export interface PhraseIssue {
