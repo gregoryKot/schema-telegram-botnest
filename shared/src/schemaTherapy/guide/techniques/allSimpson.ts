@@ -7,6 +7,9 @@ import { SIMPSON_MORE_MAP } from './simpsonTechniqueMoreMap';
 import { SIMPSON_MORE_V7 } from './simpsonV/v7';
 import { SIMPSON_MORE_V8 } from './simpsonV/v8';
 import { SIMPSON_MORE_V9 } from './simpsonV/v9';
+import { SIMPSON_MORE_G10 } from './simpsonG/g10';
+import { SIMPSON_MORE_G11 } from './simpsonG/g11';
+import { SIMPSON_MORE_G12 } from './simpsonG/g12';
 
 const MORE: Partial<Record<TechniqueId, string[]>> = {};
 for (const part of [
@@ -16,6 +19,9 @@ for (const part of [
   SIMPSON_MORE_V7,
   SIMPSON_MORE_V8,
   SIMPSON_MORE_V9,
+  SIMPSON_MORE_G10,
+  SIMPSON_MORE_G11,
+  SIMPSON_MORE_G12,
 ])
   for (const [id, add] of Object.entries(part))
     MORE[id as TechniqueId] = [...(MORE[id as TechniqueId] ?? []), ...add];
