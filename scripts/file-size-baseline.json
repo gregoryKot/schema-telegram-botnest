@@ -2823,7 +2823,7 @@
   "src/therapy/relation-end-reason.ts": 15,
   "src/therapy/relation-url-code.ts": 29,
   "src/therapy/relation-where.ts": 16,
-  "src/therapy/remove-client.ts": 62,
+  "src/therapy/remove-client.ts": 74,
   "src/therapy/session-info-data.ts": 23,
   "src/therapy/session-note-create.ts": 70,
   "src/therapy/session-notes-page.ts": 74,
