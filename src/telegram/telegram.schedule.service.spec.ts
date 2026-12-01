@@ -30,6 +30,7 @@ function makeService(
   const pairsService: any = { getUserPairs: jest.fn().mockResolvedValue([]) };
   const notificationService: any = {
     cancel: jest.fn().mockResolvedValue(undefined),
+    cancelTypes: jest.fn().mockResolvedValue(undefined),
     hasPending: jest.fn().mockResolvedValue(false),
   };
   const cadenceService: any = {};
@@ -241,7 +242,11 @@ describe('rescheduleForUser', () => {
       notifyReminderEnabled: true,
     });
     await service.rescheduleForUser(1n);
-    expect(notificationService.cancel).toHaveBeenCalledWith(1n, 'reminder');
+    expect(notificationService.cancelTypes).toHaveBeenCalledWith(1n, [
+      'reminder',
+      'pre_reminder',
+      'practice_reminder',
+    ]);
     expect(plannerService.planDay).not.toHaveBeenCalled();
   });
 

@@ -183,6 +183,7 @@ export const FIXTURES: Record<string, unknown> = {
   'GET /api/pair': { partners: [], pendingCode: null, pendingUrl: null },
   'GET /api/therapy/tasks': [], // therapy-tasks.controller.ts
   'GET /api/therapy/tasks/history': [],
+  'GET /api/therapy/tasks/former': [], // former-task.controller.ts
   'GET /api/user-flags': NEW_USER_FLAGS,
   'GET /api/ysq-progress': null, // YsqService
   'GET /api/ysq-result': null,
@@ -193,7 +194,6 @@ export const FIXTURES: Record<string, unknown> = {
   'POST /api/init': { ok: true }, // api.controller.ts
   'POST /api/settings': { ok: true }, // settings.controller.ts
 };
-
 /** Ручки с `@HttpCode`, у которых статус не умолчание Nest. */
 export const STATUS: Record<string, number> = {
   'POST /api/auth/refresh': 200, // src/auth/auth.controller.ts

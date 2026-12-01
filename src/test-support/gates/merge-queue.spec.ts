@@ -105,6 +105,7 @@ let rules: unknown[] = RULES;
 let runs: Record<string, WfRun[]> = {};
 let comments: Record<number, unknown[]> = {};
 let writes: string[] = [];
+let statuses: Record<string, Record<string, unknown>> = {};
 let server: Server;
 let base = '';
 
@@ -114,6 +115,7 @@ function setup(prs: Pr[], more: { runs?: typeof runs } = {}): void {
   runs = more.runs ?? {};
   comments = {};
   writes = [];
+  statuses = {};
 }
 
 function afterUpdate(p: Pr): void {
@@ -140,6 +142,14 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
     const pr = (n: string | number) => pulls.find((x) => x.n === Number(n))!;
     const bySha = (sha: string) => pulls.find((x) => x.sha === sha)!;
     let m: RegExpMatchArray | null;
+    // Статус merge-train/wait — отдельный журнал: проверки ниже считают записи очереди.
+    if ((m = p.match(/^\/statuses\/(.+)$/)))
+      return send(
+        201,
+        (statuses[m[1]] = JSON.parse(raw) as Record<string, unknown>),
+      );
+    if ((m = p.match(/^\/commits\/(.+)\/status$/)))
+      return send(200, { statuses: statuses[m[1]] ? [statuses[m[1]]] : [] });
     if (req.method !== 'GET') writes.push(`${req.method} ${p} ${raw}`.trim());
     if (p === '/rules/branches/main') return send(200, rules);
     if (p === '/pulls' && url.searchParams.get('state') === 'closed')
@@ -400,10 +410,43 @@ describe('merge-queue.mjs: один PR за раз', () => {
     expect(updated()).toEqual([4]);
   });
 
+  it('merge-train/wait в ruleset: зелёный судят по check runs без него, вне стоянки статус зелёный', async () => {
+    setup([
+      { n: 4, behind: 1, checks: GREEN },
+      { n: 5, behind: 0, checks: RED },
+    ]);
+    const wait = { context: 'merge-train/wait', integration_id: 15368 };
+    rules = (
+      RULES as { type: string; parameters?: Record<string, unknown> }[]
+    ).map((r) =>
+      r.type === 'required_status_checks'
+        ? {
+            ...r,
+            parameters: {
+              ...r.parameters,
+              required_status_checks: [
+                ...(r.parameters!.required_status_checks as unknown[]),
+                wait,
+              ],
+            },
+          }
+        : r,
+    );
+    const { code } = await run();
+    expect(code).toBe(0);
+    expect(updated()).toEqual([4]);
+    expect(statuses['sha-4-up']).toMatchObject({
+      context: 'merge-train/wait',
+      state: 'success',
+    });
+    expect(statuses['sha-5']).toMatchObject({ state: 'success' });
+  });
+
   it('--dry-run ничего не пишет', async () => {
     setup([{ n: 4, behind: 1, checks: GREEN }]);
     const { out } = await run(['--dry-run']);
     expect(writes).toEqual([]);
+    expect(statuses).toEqual({});
     expect(out).toContain('dry-run: подтянул бы #4');
   });
 

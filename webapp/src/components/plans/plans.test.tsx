@@ -2,7 +2,11 @@
 // Части планов b20: подписи времени (planDoneModel), плитки пяти потребностей (NeedTiles — одна механика для пустых
 // «Планов» и «Что питает»), оценка полоской (NeedScore).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { SetStateAction } from 'react';
+import { api, type PracticePlan } from '../../api';
+import { MemoryRouter } from 'react-router-dom';
+import { PlanCard } from './PlanCard';
 import { planWhen, reminderHour } from './planDoneModel';
 import { NeedTiles } from './NeedTiles';
 import { NeedScore } from './NourishParts';
@@ -61,5 +65,29 @@ describe('NeedScore', () => {
     const bar = container.querySelector('.sk-need-score') as HTMLElement;
     expect(bar.style.getPropertyValue('--need-ink')).toBe(inkVars('limits')['--need-ink']);
     expect(bar.style.getPropertyValue('--need-ink')).not.toBe('var(--text-sub)');
+  });
+});
+
+describe('PlanCard: убрать план', () => {
+  it('подтверждение → DELETE на сервер → строка уходит из списка; отмена ничего не шлёт', async () => {
+    const del = vi.spyOn(api, 'deletePlan').mockResolvedValue(undefined as never);
+    const plan = { id: 5, needId: 'autonomy', practiceText: 'Позвонить', scheduledDate: '2026-11-06', done: null } as PracticePlan;
+    let list: PracticePlan[] | null = [plan];
+    const onUpdate = (fn: SetStateAction<PracticePlan[] | null>) => { list = typeof fn === 'function' ? fn(list) : fn; };
+    render(<MemoryRouter><PlanCard plan={plan} onUpdate={onUpdate} /></MemoryRouter>);
+    fireEvent.click(screen.getByText('Убрать'));
+    fireEvent.click(screen.getByText('Отмена'));
+    await waitFor(() => expect(screen.queryByText('Убрать план?')).toBeNull());
+    expect(del).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Убрать'));
+    fireEvent.click(screen.getAllByText('Убрать').at(-1)!);
+    await waitFor(() => expect(del).toHaveBeenCalledWith(5));
+    await waitFor(() => expect(list).toEqual([]));
+  });
+
+  it('закрытый план убрать нельзя', () => {
+    const plan = { id: 6, needId: 'autonomy', practiceText: 'x', scheduledDate: '2026-11-06', done: true } as PracticePlan;
+    render(<MemoryRouter><PlanCard plan={plan} onUpdate={() => {}} /></MemoryRouter>);
+    expect(screen.queryByText('Убрать')).toBeNull();
   });
 });
