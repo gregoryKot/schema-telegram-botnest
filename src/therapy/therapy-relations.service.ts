@@ -129,12 +129,12 @@ export class TherapyRelationsService {
         const ov = overviews.get(String(clientId));
         const streak = ov?.streak ?? 0;
         const byDate = new Map(
-          (ov?.history ?? []).map((d) => [d.date, d.ratings]),
+          ov ? ov.history.map((d) => [d.date, d.ratings]) : [],
         );
         const recentIndexHistory: (number | null)[] = Array.from(
           { length: 14 },
           (_, i) => {
-            const r = byDate.get(ov?.recentDays[i] ?? '');
+            const r = ov?.recentDays[i] ? byDate.get(ov.recentDays[i]) : null;
             if (!r) return null;
             const vals = Object.values(r);
             return vals.length === 5
