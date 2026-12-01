@@ -35,7 +35,7 @@ const BASE_RULES: Rule[] = [
   simple('POST', /^\/api\/disclaimer$/, '/api/disclaimer'),
   simple('POST', /^\/api\/ysq-progress$/, '/api/ysq-progress'),
   simple('DELETE', /^\/api\/ysq-progress$/, '/api/ysq-progress'),
-  simple('POST', /^\/api\/settings$/, '/api/settings'),
+  simple('POST', /^\/api\/settings$/, '/api/settings', '/api/profile'), // mySchemaIds/myModeIds отдаёт и профиль
   simple('POST', /^\/api\/push\/(subscription|unsubscribe)$/, '/api/settings'), // notifyChannel: push ↔ telegram
   {
     method: 'POST',
