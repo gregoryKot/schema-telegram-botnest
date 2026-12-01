@@ -1,6 +1,6 @@
 import type { PracticeNotesBuilder } from './types';
 import { positivePatternsNote } from './practicePatternsHeath';
-import { temperamentYoung } from './diagnosticsYoung';
+import { temperamentCh34 as temperamentYoung } from './temperamentCh34';
 import { questionnairesMoreAll } from './questionnairesMore';
 
 /** «Для терапевта»: опросники, темперамент, семь паттернов заботы [Хис, гл. 1, 4]. Собирает practiceAssessAll.ts. */
@@ -65,7 +65,7 @@ export const buildPracticeDiagnosticsHeath: PracticeNotesBuilder = (tr) => [
       'У дошкольника темперамент видно по ранней саморегуляции — как успокаивается, спит, ест, держит внимание — и по поведению на встрече; для детей есть отдельные опросники темперамента [Луз, гл. 5].',
       ...temperamentYoung,
     ],
-    sources: '[Хис, гл. 1, 4], [Янг, гл. 1, 2], [Луз, гл. 5]',
+    sources: '[Хис, гл. 1, 4], [Янг, гл. 1, 2], [Луз, гл. 5], [Янг-Клоско, гл. 3]',
   },
   positivePatternsNote(tr),
 ];
