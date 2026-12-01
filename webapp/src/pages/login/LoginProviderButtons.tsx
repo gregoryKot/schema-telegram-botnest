@@ -11,6 +11,7 @@ import { maxLoginLink } from '../../../../shared/src/host/startParam';
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { maxBotUsername } from '../../utils/botConfig';
 import { MaxLoginStep } from './MaxLoginStep';
+import { rememberPendingTicket } from '../../auth/pendingLoginTicket';
 import '../../styles/auth-login.css';
 
 // Вход через ВКонтакте, Яндекс и MAX. Кнопки Telegram здесь нет с 2026-11: запрос
@@ -63,6 +64,11 @@ export function LoginProviderButtons({
     if (state.kind === 'starting' || (state.kind === 'waiting' && state.provider === 'max')) return;
     void begin('max');
   };
+  // Браузер с общим хранилищем узнает свой билет на /auth/confirm и не спросит код.
+  const oauthCode = standalone && state.kind === 'waiting' && state.provider !== 'max' ? state.code : null;
+  useEffect(() => {
+    if (oauthCode) rememberPendingTicket(oauthCode);
+  }, [oauthCode]);
   const failed = state.kind === 'denied' || state.kind === 'expired' || state.kind === 'failed';
 
   // Билет выписывается при открытии экрана, а не по нажатию: иначе на ссылку
