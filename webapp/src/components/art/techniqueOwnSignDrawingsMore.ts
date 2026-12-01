@@ -3,6 +3,7 @@ import type { TechniqueOwnSignMore } from '../../../../shared/src/theme/techniqu
 import type { ArtProps } from './paper';
 import { BalanceGrid, SchemaPair } from './TechniqueSignsSimpsonNotes';
 import { PhaseSteps, GroupRing } from './TechniqueSignsSimpsonD';
+import { RoomChair, BlockWall } from './TechniqueSignsSimpsonZ';
 import * as couples from './TechniqueSignsCouples';
 import { ModePage, MonitorRing, ReviewRows } from './TechniqueSignsFarrellShaw';
 import { SentenceGap } from './TechniqueSignsStevens';
@@ -35,4 +36,6 @@ export const TECHNIQUE_OWN_SIGN_ART_MORE: Record<
   schema_pair: SchemaPair,
   phase_steps: PhaseSteps,
   group_ring: GroupRing,
+  room_chair: RoomChair,
+  block_wall: BlockWall,
 };

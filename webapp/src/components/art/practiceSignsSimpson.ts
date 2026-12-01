@@ -11,4 +11,5 @@ export const COUPLES_REISS_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   connection_limits_balance: 'balance_grid',
   cst_bulimia: 'phase_steps',
   eating_group: 'group_ring',
+  eating_recovery_blocks: 'block_wall',
 };

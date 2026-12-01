@@ -23,6 +23,9 @@ export const TECHNIQUE_OWN_SIGN_KEYS_MORE = [
   // TechniqueSignsSimpsonD.tsx — заметки «Для терапевта» (Симпсон): КСТ при булимии, группа при РПП
   'phase_steps',
   'group_ring',
+  // TechniqueSignsSimpsonZ.tsx — техника «Болезнь на стуле в комнате жизни» и заметка «Режимы, мешающие выздоровлению» (Симпсон)
+  'room_chair',
+  'block_wall',
 ] as const;
 export type TechniqueOwnSignMore =
   (typeof TECHNIQUE_OWN_SIGN_KEYS_MORE)[number];
