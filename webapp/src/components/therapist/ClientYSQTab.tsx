@@ -34,23 +34,22 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
   const virtual = isVirtualId(selectedClient.telegramId);
 
   if (!clientData?.ysqHistory || clientData.ysqHistory.length === 0) {
+    if (virtual) return ( // офлайн-клиенту тест пройти негде: одна строка со знаком, без линий бумаги и кнопок
+      <div className="ds-page tb-page--ysq" style={{ '--h': ENTITY_LOOK.ysq.hue } as CSSProperties}>
+        <PaperEmpty art={Layers}>У офлайн-клиента нет аккаунта — тест на схемы пройти негде</PaperEmpty>
+      </div>
+    );
     return (
       <div className="ds-page tb-page--ysq">
         {/* Пустой YSQ — между линиями на бумаге страницы; знак Layers — тоном схем (ENTITY_LOOK «Схемы вообще»). */}
         <div className="u-col8 pp-block tb-ysq-paper" style={{ '--h': ENTITY_LOOK.ysq.hue } as CSSProperties}>
           <PaperEmpty art={Layers} title="Тест на схемы ещё не пройден">
-            {virtual
-              ? 'У офлайн-клиента нет аккаунта – тест пройти негде'
-              : tr('Запроси тест – у клиента появится задание «Пройти тест на схемы», а в Telegram придёт сообщение, если он привязан', 'Запросите тест – у клиента появится задание «Пройти тест на схемы», а в Telegram придёт сообщение, если он привязан')}
+            {tr('Запроси тест – у клиента появится задание «Пройти тест на схемы», а в Telegram придёт сообщение, если он привязан', 'Запросите тест – у клиента появится задание «Пройти тест на схемы», а в Telegram придёт сообщение, если он привязан')}
           </PaperEmpty>
-          {!virtual && (
-            <>
-              <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--sm ds-btn--secondary u-self-start">
-                {ysqRequested ? '✓ Запрос отправлен' : 'Запросить тест на схемы'}
-              </button>
-              {ysqError && <div className="tb-error">{ysqError}</div>}
-            </>
-          )}
+          <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--sm ds-btn--secondary u-self-start">
+            {ysqRequested ? '✓ Запрос отправлен' : 'Запросить тест на схемы'}
+          </button>
+          {ysqError && <div className="tb-error">{ysqError}</div>}
         </div>
         {selfSchemaIds.length > 0 && (
           <div>

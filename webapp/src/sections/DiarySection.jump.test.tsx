@@ -40,6 +40,8 @@ describe('DiarySection — переходы (К8)', () => {
 
   it.each([[/Трекер/, 'Отметить сегодня', 'tracker'], [/Разборы/, 'Разобрать случай', 'case']] as const)(
     'пустой сегмент %s: кнопка открывает действие и шлёт событие', async (tab, label, what) => {
+      // Вкладки видны, только когда записи есть (#2047): одна благодарность, сегмент — пустой.
+      mockApi.getDiaryPage.mockImplementation(async (kind: string) => ({ items: kind === 'gratitude' ? [{ id: 1, date: '2026-08-01', items: ['Тёплый чай'] }] : [], hasMore: false }));
       const onStart = vi.fn();
       renderSection(onStart);
       const tabs = within(await screen.findByRole('tablist', { name: 'Тип записей' }));

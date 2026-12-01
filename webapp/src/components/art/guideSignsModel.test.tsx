@@ -157,6 +157,7 @@ const NOTE_IDS = [
   'connection_limits_balance',
   'cst_bulimia',
   'eating_group',
+  'eating_recovery_blocks',
   'eating_group_stuck',
   'therapist_chemistry_eating',
   'group_formats',
