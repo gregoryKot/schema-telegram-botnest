@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { telegramIdFor } from '../auth/telegram-identity';
 import { PrismaService } from '../prisma/prisma.service';
-import { SubscriptionService } from './subscription.service';
 
 // Б5 #1973: вошедший видит и отменяет свою подписку без ссылки из письма.
 // Отмена = статус cancelled: списания инициирует наш cron, у провайдера будущих нет.
