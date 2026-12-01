@@ -5,7 +5,7 @@ import { CONCEPT_FIELD_TEXT_MAX } from '../../../../shared/src/limits/textLimits
 import { CONCEPT_FIELDS } from './clientSheetHelpers';
 import type { ClientDetail } from './clientSheetTypes';
 import { ConceptPickers } from './concept/ConceptPickers';
-import { ConceptProgress } from './concept/ConceptProgress';
+import type { PickRequest } from './concept/ConceptDigestStart';
 import { ConceptSectionShell, type FieldProps } from './concept/ConceptSectionShell';
 import { CONCEPT_SECTIONS, sectionNumber, type ConceptValues } from './concept/conceptSections';
 import { SECTION_SIGNS } from './concept/conceptSectionSigns';
@@ -13,12 +13,11 @@ import {
   ConceptEarly, ConceptNeeds, ConceptTriggers, ConceptCoping, ConceptModes, ConceptProblems,
 } from './concept/ConceptSectionsText';
 
-// Вид «Поля» вкладки концептуализации: прогресс, схемы и режимы, затем
-// нумерованные разделы — у каждого своя форма над СВОИМ полем модели.
+// Вид «Поля» вкладки концептуализации: схемы, режимы и запрос (только выбранное), затем
+// нумерованные разделы — у каждого своя форма над СВОИМ полем модели. Счётчик — в «Коротко».
 // Сохранение прежнее: patchConcept → автосохранение.
+// Подсказка — только там, где она говорит про форму, а не повторяет плейсхолдер поля.
 const HINTS: Record<string, string> = {
-  goals: 'Что должно измениться — конкретные результаты, на которые направлена работа',
-  earlyExperience: 'События и паттерны, сформировавшие схемы — по возрастам',
   unmetNeeds: 'Фрустрированные потребности: клик добавляет название в текст',
   triggers: 'Быстрые теги дописываются в текст поля',
   copingStyles: 'Три типа реакции на активацию схемы',
@@ -45,15 +44,14 @@ function GoalsForm(p: FieldProps) {
   return <ConceptArea {...p} rows={3} />;
 }
 
-export function ClientConceptFields({ detail, onGoToGraph }: { detail: ClientDetail; onGoToGraph?: () => void }) {
+export function ClientConceptFields({ detail, pick, onGoToGraph }: { detail: ClientDetail; pick?: PickRequest | null; onGoToGraph?: () => void }) {
   const { localConcept, patchConcept } = detail;
   const values = localConcept as ConceptValues;
   const meta = (key: string) => CONCEPT_FIELDS.find((f) => f.key === key);
 
   return (
     <div className="tcp-fields">
-      <ConceptProgress values={values} />
-      <ConceptPickers detail={detail} onGoToGraph={onGoToGraph} />
+      <ConceptPickers detail={detail} pick={pick} onGoToGraph={onGoToGraph} />
       {CONCEPT_SECTIONS.map((s, i) => {
         const m = meta(s.key);
         const Form = FORMS[s.key] ?? GoalsForm;

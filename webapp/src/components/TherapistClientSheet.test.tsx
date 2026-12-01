@@ -394,10 +394,10 @@ describe('TherapistClientSheet — вкладка «Концептуализац
     await screen.findByText('Обзор');
 
     fireEvent.click(screen.getByText('Концептуализация'));
-    await screen.findByText('Актуальные схемы');
+    await screen.findByRole('button', { name: '+ Схемы' });
 
     // Клик по чипу схемы включает patchConcept → debounce 700мс → autoSave.
-    fireEvent.click(screen.getByRole('button', { name: 'Изменить: Актуальные схемы' })); // пустой выбор свёрнут (b33)
+    fireEvent.click(screen.getByRole('button', { name: '+ Схемы' })); // пустая карточка открывается кнопкой в «Коротко»
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
 
     await waitFor(

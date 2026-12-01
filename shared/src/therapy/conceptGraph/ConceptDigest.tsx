@@ -45,31 +45,35 @@ export function useConceptDigest(
 }
 
 /**
- * Карточка сводки; при пустом списке строк не рендерится. `onOpen` делает сущности со ссылкой на справочник нажимаемыми,
- * `lead` — блок между заголовком и списком (ссылка на весь справочник).
+ * Карточка сводки; без строк и без `footer` не рендерится. `onOpen` делает сущности со ссылкой на справочник нажимаемыми,
+ * `aside` — справа от заголовка (счётчик), `footer` — под строками (с чего начать, «+ Схемы»).
  */
 export function ConceptDigest({
   rows,
   onOpen,
-  lead,
+  aside,
+  footer,
 }: {
   rows: DigestRow[];
   onOpen?: (ref: DigestRef) => void;
-  lead?: ReactNode;
+  aside?: ReactNode;
+  footer?: ReactNode;
 }) {
   const id = useId();
   const skin = useConceptSkin();
-  if (rows.length === 0) return null;
+  if (rows.length === 0 && !footer) return null;
   const d = skin?.digest;
   const withLabel = (cls?: string) =>
     skin && cls ? `${skin.label} ${cls}` : undefined;
   return (
     <section data-export-skip aria-labelledby={id} className={skin?.card}>
-      <h3 id={id} className={withLabel(d?.title)}>
-        {DIGEST_TITLE}
-      </h3>
-      {lead}
-      <dl className={d?.list}>
+      <div className={d?.head}>
+        <h3 id={id} className={withLabel(d?.title)}>
+          {DIGEST_TITLE}
+        </h3>
+        {aside}
+      </div>
+      {rows.length > 0 && <dl className={d?.list}>
         {rows.map((r) => (
           <div key={r.key} className={d?.row}>
             <dt className={withLabel(d?.term)}>
@@ -85,7 +89,8 @@ export function ConceptDigest({
             </dd>
           </div>
         ))}
-      </dl>
+      </dl>}
+      {footer}
     </section>
   );
 }
