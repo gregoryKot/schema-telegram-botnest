@@ -89,7 +89,6 @@
 - 🔴 **Убрать нельзя: подписка с сайта без Telegram** — переживает удаление аккаунта, email остаётся (`src/bot/account.delete.ts:104`, `src/subscription/subscription.service.ts:160`); Б5 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Удаление не доходит: «Мой путь» после удаления письма/проверки/карточки** — кэш `/api/journey` не чистится (`shared/src/api/apiCacheRules.data.ts:127-136`); П1 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Удаление не доходит: текст удалённой практики живёт в плане** — копия в `PracticePlan`, кэш журнала (`src/api/practices.service.ts:44`, `shared/src/api/apiCacheRules.data.ts:73`); П3 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
-- 🔴 **Удаление не доходит: убранная «моя схема» возвращается** — кэш `/api/profile` не чистится на `POST /api/settings`, зеркало `my_schema_ids` перезаписывается старым (`shared/src/api/apiCacheRules.data.ts:51,121`, `webapp/src/sections/schemas/useSchemasData.ts:41`); П5 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Удаление не доходит: результаты YSQ на втором устройстве** — `ysq_result`/`ysq_progress` не сверяются с сервером и заливаются обратно (`webapp/src/components/appShell/useBootstrapLoad.ts:90`, `webapp/src/**/useYsqTest.ts:81-165`); П6 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Удаление не доходит: карточка режима в `schema_flashcards`** — удалённая на сервере остаётся в localStorage и всплывает (`webapp/src/components/SchemaFlashcard.tsx:33,60`); П7 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - 🔴 **Убрать нельзя: заметка дня `POST /api/note`** — пустое сохранение заблокировано, DELETE нет (`webapp/src/components/NoteSheet.tsx:51`, `src/api/tracker.controller.ts:157`); П8 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
@@ -212,6 +211,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **П5 #1973: убранная «моя схема» не возвращается** — #1986: `POST /api/settings` сбрасывает и кэш `/api/profile` (`apiCacheRules.data.ts`); тест в `apiCacheRules.test.ts`.
 - ✅ **П4 #1840: «План работы» и «Сессии» по макету; силуэт загрузки плана — строки между линиями** — `PlanSkeleton.tsx` без `pp-leaf`, `MAX_LEAF_FILES` 2 → 1 (`webapp/src/styles/dsPrimitives.test.ts`); основная часть — `PlanSide`, `planStatusTone`, `pp-tag` статуса.
 - ✅ **П4+Б1 (#1973, PR #1991): план практики отменяется и удаляется, напоминания гасятся** — отмена/удаление плана; отмена, отметка и выключение напоминаний убирают `practice_reminder`/`pre_reminder` из очереди (`src/api/plans.controller.ts`, `src/notification/notification.fill-cancel.ts`); дыра `POST /api/plan` снята из `scripts/undo-parity-baseline.json`.
 
