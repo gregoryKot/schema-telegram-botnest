@@ -18,7 +18,7 @@ export function RemoveFormerTask({ id, former }: { id: number; former: { ids: Re
           confirmLabel="Убрать" busyLabel="Убираем…"
           error={failed ? 'Не получилось убрать.' : undefined}
           run={() => former.remove(id).then(() => true, () => { setFailed(true); return false; })}
-          onConfirm={() => {}} onCancel={() => setAsking(false)}
+          onCancel={() => setAsking(false)}
         />
       )}
     </>
