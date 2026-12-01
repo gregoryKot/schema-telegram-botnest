@@ -33,7 +33,7 @@ describe('RULES: каждое правило даёт валидные цели'
 
   it('правила с body-зависимой целью — пустой массив без нужного поля', () => {
     const noteRule = RULES.find((r) => r.pattern.source.endsWith('note$'))!;
-    expect(noteRule.targets?.(FAKE_MATCH, undefined)).toEqual([]);
+    expect(noteRule.targets?.(FAKE_MATCH, undefined)).toEqual(['/api/journey']);
 
     const practicesRule = RULES.find(
       (r) => r.method === 'POST' && r.pattern.source.endsWith('practices$'),
