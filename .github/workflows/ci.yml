@@ -306,6 +306,9 @@ jobs:
       # заявкой несёт @PersistentThrottle (счёт в Postgres) либо запись exempt с
       # причиной в scripts/persistent-throttle-baseline.json. Флага --update нет.
       - run: node scripts/check-persistent-throttle.mjs
+      # Что можно добавить, то можно убрать: у пишущей ручки парный DELETE или
+      # решение в scripts/undo-parity-baseline.json (дыра — строкой в BACKLOG).
+      - run: node scripts/check-undo-parity.mjs
       - run: node scripts/check-raw-sql-live.mjs
       # Каждый test/**/*.e2e-spec.ts гоняется хотя бы одним шагом jest-e2e
       # (аудит 2026-10-11: два спека лежали в test/ без единого прогона), и
@@ -1041,6 +1044,11 @@ jobs:
       # причиной. Классификация, флага --update нет; смотрит webapp/src и
       # shared/src.
       - run: node scripts/check-history-sheet.mjs
+        if: steps.scope.outputs.docs_only != 'true'
+      # «Показ экрана» в кабинете: .tsx с именем клиента или списком клиентов импортирует
+      # примитив (appShell/screenShareMode, ScreenShareHidden) или классифицирован в
+      # scripts/screen-share-names-baseline.json (route | open-client | not-cabinet). Без --update.
+      - run: node scripts/check-screen-share-names.mjs
         if: steps.scope.outputs.docs_only != 'true'
       # Вебвизор визитки (аудит 2026-10, security#27): политика обещает «поля
       # ввода не записываются», а Вебвизор пишет клавиши везде, кроме полей с

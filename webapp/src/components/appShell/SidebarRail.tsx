@@ -97,12 +97,12 @@ export function SidebarRail({ items, therapistMode, displayName, clients = [] }:
           );
         })}
       </nav>
-      <div className="sb-foot-wrap">
+      {!screenShare && <div className="sb-foot-wrap">
         <NavLink to="/profile" className={({ isActive }) => `sb-account sb-rail-account${isActive ? ' is-active' : ''}`}
                  aria-label={account} title={account}>
           <Avatar initials={avatarInitial(account)} className="sb-avatar" />
         </NavLink>
-      </div>
+      </div>}
     </aside>
   );
 }

@@ -3,7 +3,7 @@
 // узнают о переключении сразу, соседняя вкладка — из события storage.
 import { describe, it, expect, afterEach } from 'vitest';
 import { renderHook, act, cleanup } from '@testing-library/react';
-import { SCREEN_SHARE_KEY, readScreenShare, setScreenShare, useScreenShare } from './screenShareMode';
+import { SCREEN_SHARE_KEY, readScreenShare, screenShareAllows, setScreenShare, useScreenShare } from './screenShareMode';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 
@@ -39,5 +39,19 @@ describe('screenShareMode', () => {
     expect(result.current).toBe(false);
     act(() => { window.dispatchEvent(new StorageEvent('storage', { key: SCREEN_SHARE_KEY })); });
     expect(result.current).toBe(true);
+  });
+});
+
+describe('screenShareAllows — что видно на показе экрана', () => {
+  it('карточка открытого клиента и справочник — да', () => {
+    expect(screenShareAllows('/cabinet/anna', true, 'anna')).toBe(true);
+    expect(screenShareAllows('/cabinet/anna/plan', true, 'anna')).toBe(true);
+    expect(screenShareAllows('/cabinet/guide', true, null)).toBe(true);
+  });
+  it('«Сегодня», «Все клиенты» и всё личное терапевта — нет', () => {
+    expect(screenShareAllows('/cabinet/today', true, null)).toBe(false);
+    expect(screenShareAllows('/cabinet', true, null)).toBe(false);
+    expect(screenShareAllows('/diary', false, null)).toBe(false);
+    expect(screenShareAllows('/profile', false, null)).toBe(false);
   });
 });
