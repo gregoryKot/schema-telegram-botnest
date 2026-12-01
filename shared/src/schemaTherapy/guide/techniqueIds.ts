@@ -128,6 +128,7 @@ export type KelloggTechniqueId =
 
 import type { CouplesTechniqueId } from './techniqueIdsCouples';
 import type { StevensReissTechniqueId } from './techniqueIdsReiss';
+import type { SimpsonTechniqueId } from './techniqueIdsSimpson';
 
 /** Техника из библиотеки (guide/techniques/*). */
 export type TechniqueId =
@@ -150,4 +151,5 @@ export type TechniqueId =
   | KelloggTechniqueId
   | CouplesTechniqueId
   | StevensReissTechniqueId
+  | SimpsonTechniqueId
   | BorrowedTechniqueId;
