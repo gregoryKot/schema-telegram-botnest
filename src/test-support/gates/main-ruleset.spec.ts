@@ -27,6 +27,9 @@ type Ruleset = {
 const ROOT = process.cwd();
 const RULESET = join(ROOT, '.github', 'rulesets', 'main.json');
 const CI = join(ROOT, '.github', 'workflows', 'ci.yml');
+// Не джоба ci.yml: статус ставит очередь мержа (scripts/merge-train-park.mjs) —
+// красный у PR на стоянке поезда и у пассажиров, ручной мерж мимо поезда закрыт.
+const QUEUE_STATUSES = ['merge-train/wait'];
 
 /** Имя проверки, которое присылает джоба: `name:` джобы, иначе её ключ. */
 function checkNames(ciText: string): { names: string[]; bad: string[] } {
@@ -78,7 +81,8 @@ function rulesetViolations(rs: Ruleset, ciText: string): string[] {
     if (!required.has(n)) bad.push(`джоба ${n} не в обязательных проверках`);
   }
   for (const r of required) {
-    if (!names.includes(r)) bad.push(`проверку ${r} никто не присылает`);
+    if (!names.includes(r) && !QUEUE_STATUSES.includes(r))
+      bad.push(`проверку ${r} никто не присылает`);
   }
   return bad;
 }
@@ -139,6 +143,20 @@ describe('ruleset main ↔ ci.yml', () => {
     it('красный: обязательная проверка без джобы держит все PR', () => {
       expect(rulesetViolations(good(), wf(job('a')))).toEqual([
         'проверку b никто не присылает',
+      ]);
+    });
+
+    it('статус очереди merge-train/wait — не джоба, но присылается; иное имя без джобы — красное', () => {
+      const plus = (context: string) => {
+        const rs = good();
+        const sc = rs.rules!.find((r) => r.type === 'required_status_checks')!
+          .parameters!.required_status_checks as { context: string }[];
+        sc.push({ context });
+        return rs;
+      };
+      expect(rulesetViolations(plus('merge-train/wait'), CI_AB)).toEqual([]);
+      expect(rulesetViolations(plus('merge-train/other'), CI_AB)).toEqual([
+        'проверку merge-train/other никто не присылает',
       ]);
     });
 
