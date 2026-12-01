@@ -18,7 +18,7 @@ const ALL_TASKS = `${T}/tasks/all`;
 // Всё, что кабинет кеширует про задания клиентов (id клиента из ручки неизвестен).
 const TASK_KEYS: InvalidationTarget[] = [
   `${T}/tasks`,
-  `${T}/tasks/history`,
+  `${T}/tasks/history`, `${T}/tasks/former`,
   ALL_TASKS,
   { prefix: `${T}/tasks/client/` },
 ];
@@ -98,7 +98,7 @@ export const THERAPY_RULES: Rule[] = [
   // deleteTherapyTask(id) — терапевт удаляет задание; клиент задания из id
   // неизвестен (офлайн-клиент — отрицательный id), сбрасываем задания всех
   // клиентов кабинета, доску и списки самого клиента.
-  simple('DELETE', /^\/api\/therapy\/tasks\/\d+$/, ...TASK_KEYS),
+  simple('DELETE', /^\/api\/therapy\/tasks\/\d+(\/former)?$/, ...TASK_KEYS),
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/notes\/(-?\d+)$/,
