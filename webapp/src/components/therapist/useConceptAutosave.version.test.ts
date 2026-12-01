@@ -109,6 +109,16 @@ describe('автосохранение концептуализации: пат�
     expect(result.current.saveStatus).toBe('error');
     expect(result.current.localConcept.goals).toBe('правка вкладки');
   });
+
+  it('409 «записанное не читается» — без повторов: перечитывание его не лечит', async () => {
+    const result = await opened();
+    mockApi.saveConceptualization.mockRejectedValue(Object.assign(new Error('Правка не сохранена'), { status: 409, reason: 'unreadable_data' }));
+    act(() => { result.current.patchConcept({ goals: 'правка вкладки' }); });
+    await settle();
+    expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(1);
+    expect(result.current.saveStatus).toBe('error');
+    expect(result.current.localConcept.goals).toBe('правка вкладки');
+  });
 });
 
 // «Восстановить» версию шлёт restore: сервер кладёт нынешнее состояние в историю даже в окне склейки
@@ -129,6 +139,16 @@ describe('«Восстановить» версию: флаг restore', () => {
     expect(restoreFlags()).toEqual([true, true, undefined]);
     expect(srv.state.goals).toBe('старая цель');
     expect(srv.state.triggers).toBe('после отката');
+  });
+
+  it('restoreSavedAt снимка уходит с откатом и не остаётся на следующей правке', async () => {
+    const result = await opened();
+    act(() => { result.current.restoreConcept({ goals: 'старая цель' }, '2026-11-01T00:00:00.000Z'); });
+    await settle();
+    act(() => { result.current.patchConcept({ triggers: 'после' }); });
+    await settle();
+    const sent = mockApi.saveConceptualization.mock.calls.map((c) => (c[1] as { restoreSavedAt?: string }).restoreSavedAt);
+    expect(sent).toEqual(['2026-11-01T00:00:00.000Z', undefined]);
   });
 
   it('откат поверх записи из другого окна: 409 → перечитал и повторил с тем же флагом', async () => {

@@ -123,6 +123,7 @@ model User {
   modeNotes              UserModeNote[]
   beliefChecks           UserBeliefCheck[]
   phraseChecks           UserPhraseCheck[]
+  achievements           UserAchievement[]
   letters                UserLetter[]
   safePlace              UserSafePlace?
   flashcards             UserFlashcard[]
@@ -832,6 +833,18 @@ model UserPhraseCheck {
   @@index([userId, createdAt])
 }
 
+/// Закреплённое достижение: условие считается по скользящему окну, а полученное
+/// однажды остаётся (src/bot/bot.growth-achievement.ts).
+model UserAchievement {
+  id            Int      @id @default(autoincrement())
+  userId        BigInt
+  achievementId String
+  earnedAt      DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([userId, achievementId])
+}
+
 model UserLetter {
   id        Int      @id @default(autoincrement())
   userId    BigInt
@@ -1076,6 +1089,7 @@ model Subscription {
   amount         Int                           // rubles per period
   email          String?                       // encrypted
   telegramId     BigInt?                       // if subscribed from Telegram — for management
+  userId         BigInt?                       // owner account when subscribed while signed in (site/Telegram/MAX); no FK: merge/delete handle it explicitly
   firstInvId     Int?                          // InvId of the establishing charge (PreviousInvoiceID source)
   acceptedOfferAt DateTime?                    // when the client consented to recurring auto-charges
   nextChargeAt   DateTime?                     // when the next recurring charge is due
@@ -1087,6 +1101,7 @@ model Subscription {
   charges        SubscriptionCharge[]
 
   @@index([status, nextChargeAt])
+  @@index([userId])
 }
 
 // One Robokassa payment in a subscription's lifecycle. InvId = base + charge.id,
@@ -1144,6 +1159,17 @@ model HealthyAdultPost {
   text      String
   source    String // 'ai' | 'pool'
   createdAt DateTime @default(now())
+}
+
+/// Расписание канала «ЗВ»: одна строка (id = 1), правится из админки.
+/// Пользовательских данных нет. days — ISO 1..7, times — ЧЧ:ММ по МСК.
+model ChannelSchedule {
+  id        Int      @id @default(1)
+  paused    Boolean  @default(false)
+  days      Int[]
+  times     String[]
+  exact     Boolean  @default(false)
+  updatedAt DateTime @updatedAt
 }
 
 /// Журнал отправок канала «ЗВ»: строка на каждую площадку каждой публикации.

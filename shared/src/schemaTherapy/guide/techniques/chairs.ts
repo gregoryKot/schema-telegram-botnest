@@ -5,7 +5,7 @@ import { historicalRolePlaySteps } from './rolePlayArntz';
 import {
   modeInterviewMoreArnJacChild as ijMore,
   modeInterviewWhenArntzJacob as ijWhen,
-} from './modeInterviewChild';
+} from './modeInterviewKellogg';
 import { historicalRoleFarrell } from './historicalRoleFarrell';
 import { interviewHeathDosbor } from '../heathDosborMore';
 import * as cambB from './chairsRoedigerChairs';
@@ -67,7 +67,7 @@ export const buildChairTechniques: TechniqueGuideBuilder = (tr) => [
       cc.modeInterviewCambridgeCMore,
     ),
     cautions:
-      'С Карающим Критиком так не разговаривают: с ним не договариваются, ему ставят границу [Келлогг, гл. 6].',
+      'В схема-терапии с Карающим Критиком не договариваются: ему ставят границу [Арнтц, гл. 8]. Келлогг сравнивает школы: Перлз и Гринберг интегрируют и жестокого Критика, Гулдинги изгоняют, Стоуны расспрашивают с состраданием. При суицидальном риске сначала безопасность клиента, диалог потом; в интервью не давить на смену позиции Критика: это приглашение, а не спор [Келлогг, гл. 6].',
     sources:
       '[Арнтц, 5.3.1, прил. 5.1], [Кембридж, гл. 11, 13, 15, табл. 8.1, боксы 11.2, 11.4, 13.3], [Келлогг, гл. 6], [Хис, гл. 2, 11], [Луз, гл. 8, 12]',
   },

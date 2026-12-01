@@ -98,7 +98,7 @@ afterEach(() => cleanup());
 // Название пункта — первая строка; под ней может стоять подсказка.
 const itemLabel = (b: HTMLElement) => b.querySelector('.tcp-menu-text')!.firstElementChild!.textContent;
 
-describe('шапка: меню «⋯ Ещё»', () => {
+describe('шапка: меню «⋯»', () => {
   it('до открытия второстепенных кнопок в документе нет; кнопка меню подписана и объявляет меню', async () => {
     await openTab();
     for (const name of [/Экспорт/, /Скачать картинкой/, /На весь экран/, /холсте/]) {
@@ -210,7 +210,7 @@ describe('раскрывашки под содержанием', () => {
 
   it('раскрывашки есть и в виде «Поля»', async () => {
     await openTab(concept({ modeIds: [], modeLinks: [] }));
-    expect(screen.getByRole('button', { name: 'Поля' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('tab', { name: 'Поля' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('button', { name: /Сверка с тестом на схемы/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'История версий · 2' })).toBeTruthy();
   });
@@ -243,19 +243,18 @@ describe('ширина под схему', () => {
   it('корень вкладки несёт tcp--graph в виде «Схема» и теряет его в «Полях»', async () => {
     await openTab();
     expect(root().classList.contains('tcp--graph')).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     expect(root().classList.contains('tcp--graph')).toBe(false);
-    fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Схема' }));
     expect(root().classList.contains('tcp--graph')).toBe(true);
   });
 
-  it('провайдер сайта: тихая пара lt-quiet, вид — lt-q с aria-pressed, сводка — лист бумаги', async () => {
+  it('провайдер сайта: вид — LineTabs quiet с чертой у выбранного, сводка — лист бумаги', async () => {
     await openTab();
-    const group = screen.getByRole('group', { name: 'Вид концептуализации' });
-    expect(group.classList.contains('lt-quiet')).toBe(true);
-    const active = within(group).getByRole('button', { name: 'Схема' });
-    expect(active.classList.contains('lt-q')).toBe(true);
-    expect(active.getAttribute('aria-pressed')).toBe('true');
+    const group = screen.getByRole('tablist', { name: 'Вид концептуализации' });
+    expect(group.className).toBe('lt-quiet lt-quiet--mark');
+    const active = within(group).getByRole('tab', { name: 'Схема' });
+    expect(active.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('region', { name: 'Коротко' }).className).toBe('pp-paper tcp-digest');
   });
 
@@ -270,28 +269,28 @@ describe('ширина под схему', () => {
   });
 });
 
-// Шапка вкладки: заголовок, подпись и слово «Ещё» есть в разметке и показываются
+// Шапка вкладки: заголовок и подпись есть в разметке и показываются
 // на компьютере (DESKTOP_MEDIA, ≥768); на телефоне (#906) их прячет CSS под @media
 // PHONE_MEDIA (utils/phoneLayout.ts) — разметка общая, useIsMobile не нужен. Верхний отступ — класс tcp-page
 // (40 на ноутбуке, 20 на телефоне из .page-inner-wide), а не u-pt40.
 /** Заголовок компьютерного блока для RegExp: скобки DESKTOP_MEDIA экранированы. */
 const DESK = `@media ${DESKTOP_MEDIA.replace(/[()]/g, '\\$&')}`;
 describe('шапка: компьютер с заголовком, телефон без (#906)', () => {
-  it('h2 «Концептуализация» и слово «Ещё» в разметке; прячутся только под ≤767, показ на ≥768', async () => {
+  it('h2 «Концептуализация» в разметке, прячется только под ≤767; меню — «⋯» без слова', async () => {
     await openTab();
     expect(root().querySelector('.tcp-head-title h2')?.textContent).toBe('Концептуализация');
     expect(root().querySelector('.tcp-head-title .ds-sub')?.textContent).toMatch(/Схема-карта/);
     expect(more().classList.contains('ds-btn--icon')).toBe(true);
-    expect(more().textContent?.replace(/\s/g, '')).toBe('⋯Ещё');
+    expect(more().textContent?.trim()).toBe('⋯');
     expect(root().classList.contains('tcp-page')).toBe(true);
     expect(root().classList.contains('u-pt40')).toBe(false);
     const css = readFileSync(join(__dirname, '../../styles/concept-graph.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const phoneAt = css.indexOf(`@media ${PHONE_MEDIA} {\n  .tcp-head`);
     expect(phoneAt).toBeGreaterThan(-1);
     const phone = css.slice(phoneAt);
-    expect(phone).toMatch(/\.tcp-head-title, \.tcp-more-txt \{ display: none; \}/);
+    expect(phone).toMatch(/\.tcp-head-title \{ display: none; \}/);
     // вне телефонного блока скрытия нет
-    expect(css.replace(phone.slice(0, phone.indexOf('\n}\n') + 3), '')).not.toMatch(/\.tcp-(head-title|more-txt)[^{]*\{[^}]*display: none/);
+    expect(css.replace(phone.slice(0, phone.indexOf('\n}\n') + 3), '')).not.toMatch(/\.tcp-head-title[^{]*\{[^}]*display: none/);
     expect(css).toMatch(new RegExp(`${DESK} \\{\\s*\\.tcp-save \\{ margin-left: 0; \\}[\\s\\S]*?\\.tcp-more \\.ds-btn--icon \\{[^}]*width: auto`));
     // на компьютере order не нужен: порядок в DOM = видимому (B1), order у статуса — только на телефоне
     expect(css.slice(0, phoneAt)).not.toMatch(/\.tcp-(save|more)[^{]*\{[^}]*order:|\.tcp-head > \.lt-quiet \{[^}]*order/);

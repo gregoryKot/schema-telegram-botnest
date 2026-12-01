@@ -14,6 +14,7 @@ import { SecurityLogService } from './security-log.service';
 import { twoFactorWillBeLost } from './merge-two-factor';
 import { remapAssignerRefs } from './merge-assigner-refs';
 import { remapTherapistSideRows } from './merge-therapist-side';
+import { foldTherapistConflicts } from './merge-therapist-fold';
 import { remapRelations } from './merge-relations';
 import { combineConflicts, countCombinable } from './merge-combine';
 import { countLost } from './merge-lost';
@@ -23,8 +24,7 @@ import type { MergeSummary } from './merge-summary.types';
 // over security-sensitive state (refresh tokens of the old account become
 // valid for the new one). Source's rows are simply destroyed. EmailToken:
 // verification-токены старого аккаунта не должны подтверждать e-mail нового,
-// а после DELETE User стали бы сиротами (FK у него нет) — spec-сверка реестров
-// (аудит 2026-07, S-2). LoginTicket: код входа/привязки живёт минуты.
+// а после DELETE User стали бы сиротами (FK нет). LoginTicket живёт минуты.
 export const SECURITY_SENSITIVE_TABLES = [
   'WebSession',
   'EmailToken',
@@ -47,6 +47,7 @@ export const UNIQUE_RULES: Array<{ table: string; cols: string[] }> = [
   { table: 'ChildhoodRating', cols: ['needId'] },
   { table: 'DiaryDraft', cols: ['type'] },
   { table: 'TherapistRequest', cols: [] }, // userId is @unique
+  { table: 'UserAchievement', cols: ['achievementId'] },
 ];
 
 // Whitelist of identifiers we'll embed directly in SQL — defence in depth even
@@ -78,6 +79,7 @@ export const KNOWN_COLS = new Set<string>([
   'schemaId',
   'modeId',
   'type',
+  'achievementId',
 ]);
 export function ident(name: string, kind: 'table' | 'col'): string {
   const ok = (kind === 'table' ? KNOWN_TABLES : KNOWN_COLS).has(name);
@@ -151,6 +153,7 @@ export class MergeService {
 
       // 1. R3: пары с тем же ключом — влить source в target (merge-combine.ts),
       //    затем удалить строки source, которые столкнулись бы по unique.
+      await foldTherapistConflicts(tx, sourceId, targetId); // Т6
       const combined = await combineConflicts(tx, sourceId, targetId);
       state.combined = combined.combined;
       for (const rule of UNIQUE_RULES) {
@@ -213,9 +216,8 @@ export class MergeService {
 
       // 4c. ClientConceptualization (unique on therapistId+clientId).
       //     Target wins: строка source с той же парой после ремапа дропается.
-      // Step A: drop source rows where target already has the mapped pair.
-      //   source(therapistId=src) + clientId X → would become (target, X)
-      //   if target already has (target, X) — drop source row
+      // Step A: drop source rows whose mapped pair target already has
+      // (foldTherapistConflicts уже сохранил их содержимое).
       await tx.$executeRaw(Prisma.sql`
         DELETE FROM "ClientConceptualization"
         WHERE "therapistId" = ${sourceId}
@@ -223,8 +225,6 @@ export class MergeService {
             SELECT "clientId" FROM "ClientConceptualization" WHERE "therapistId" = ${targetId}
           )
       `);
-      //   source(clientId=src) + therapistId Y → would become (Y, target)
-      //   if target already has (Y, target) — drop source row
       await tx.$executeRaw(Prisma.sql`
         DELETE FROM "ClientConceptualization"
         WHERE "clientId" = ${sourceId}

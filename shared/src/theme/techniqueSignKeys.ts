@@ -78,5 +78,14 @@ export const TECHNIQUE_OWN_SIGN_KEYS = [
   'unsaid_chairs',
   // TechniqueSignsKelloggAssert.tsx — репетиция уверенного разговора (Келлогг)
   'assertive_voice',
+  // TechniqueSignsKelloggIllness.tsx — болезнь на стуле (Келлогг)
+  'illness_chairs',
+  // TechniqueSignsKelloggDecision.tsx — любящий комитет и расстановка сил при решении (Келлогг)
+  'love_committee',
+  'force_field',
+  // TechniqueSignsKelloggNotes.tsx — листы «Для терапевта»: ценности, подходы к Критику, полярности (Келлогг)
+  'values_chairs',
+  'two_approaches',
+  'polarity_beam',
 ] as const;
 export type TechniqueOwnSign = (typeof TECHNIQUE_OWN_SIGN_KEYS)[number];

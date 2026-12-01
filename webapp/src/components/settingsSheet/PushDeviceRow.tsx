@@ -1,7 +1,8 @@
 import { useTr } from '../../utils/addressForm';
 import { Skeleton } from '../Skeleton';
 import { SRow, Toggle } from './ui';
-import type { PushDevice, PushNotice } from '../../push/usePushDevice';
+import type { PushDevice } from '../../push/usePushDevice';
+import { pushNoticeText } from '../../push/pushNoticeText';
 
 // «На этом устройстве» — веб-пуши в разделе «Уведомления» (docs/PWA_PLAN.md,
 // 4.7). Состояние и действия — webapp/src/push/usePushDevice.ts; здесь только
@@ -9,18 +10,6 @@ import type { PushDevice, PushNotice } from '../../push/usePushDevice';
 // строки не видят: включать там нечего.
 
 const TITLE = 'На этом устройстве';
-
-function noticeText(notice: PushNotice, tr: (ty: string, vy: string) => string): string {
-  if (notice === 'not-delivered') {
-    return tr(
-      'Пробное уведомление не дошло. Проверь, разрешены ли уведомления в системе.',
-      'Пробное уведомление не дошло. Проверьте, разрешены ли уведомления в системе.',
-    );
-  }
-  return notice === 'enable-failed'
-    ? tr('Не получилось включить — попробуй ещё раз.', 'Не получилось включить — попробуйте ещё раз.')
-    : tr('Не получилось выключить — попробуй ещё раз.', 'Не получилось выключить — попробуйте ещё раз.');
-}
 
 interface Props {
   device: PushDevice;
@@ -55,7 +44,7 @@ export function PushDeviceRow({ device, telegramLinked, onInstall }: Props) {
   return (
     <>
       <SRow title={TITLE} sub={sub} right={<Toggle label={TITLE} on={on} busy={busy} onClick={toggle} />} />
-      {notice && <div className="st-text--warn" role="status">{noticeText(notice, tr)}</div>}
+      {notice && <div className="st-text--warn" role="status">{pushNoticeText(notice, tr)}</div>}
     </>
   );
 }

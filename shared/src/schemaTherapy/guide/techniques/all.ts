@@ -1,7 +1,7 @@
 import type { TechniqueGuideBuilder } from '../types';
 import { buildImageryRescriptingTechniques } from './imageryRescripting';
 import { buildImageryTechniques } from './imagery';
-import { buildChairworkTechniquesKellogg as buildChairworkTechniques } from './chairworkKellogg';
+import { buildChairworkTechniquesKelloggAddiction as buildChairworkTechniques } from './chairworkKelloggAddiction';
 import { buildCoupleChairworkTechniques } from './couplesStevens';
 import { buildChairTechniques } from './chairs';
 import { buildCreativeModeWorkWithLuz as buildCreativeModeWorkTechniques } from '../luzSourcesWrap';
@@ -14,7 +14,7 @@ import { buildStoryUnmetNeedTechniques } from './storyUnmetNeed';
 import { buildEmpathicConfrontationTechniques } from './empathicConfrontation';
 import { buildStanceTechniques } from './stance';
 import * as lh from './luzHomeworkWrap';
-import { buildPatternBreakingTechniques } from './patternBreaking';
+import { buildPatternBreakingTechniquesKellogg as buildPatternBreakingTechniques } from './prosConsKellogg';
 import { buildLimitedReparentingWithLuz } from './luzReparentingWrap';
 import { buildRelationshipTechniques } from './relationship';
 import { buildImageryMoreTechniques } from './imageryMoreRoedigerImg';
@@ -30,12 +30,12 @@ import { buildImageryModeDialogueTechniques } from './imageryModeDialogue';
 import { buildFormulationWithLuz as buildFormulationTechniques } from './luzFamilyWrap';
 import { buildEvidenceWorkWithLuz as buildEvidenceWorkTechniques } from './luzEvidenceWrap';
 import { buildEvidenceLifeReviewTechniques } from './evidenceLifeReview';
-import { buildRuptureRepairTechniques } from './ruptureRepair';
+import { buildRuptureRepairTechniques } from './ruptureRepairReiss';
 import { buildBodyGroundingTechniques } from './bodyGrounding';
 import { buildBodyValuesTechniques } from './bodyValues';
 import { buildOnlineTechniques } from './online';
 import { buildNeedVsWishTechniques } from './couplesStevens';
-import { buildAttunementNeedsTechniques } from './attunementNeeds';
+import { buildAttunementNeedsTechniquesKellogg as buildAttunementNeedsTechniques } from './threeChairsKellogg';
 import { buildMeaningGuiltTechniques } from './meaningGuilt';
 import { buildSchemaDialogueTechniques } from './schemaDialogue';
 import { buildBorrowedCbtTechniques } from './borrowedCbt';
@@ -49,6 +49,8 @@ import { buildInnerHouseTechniques } from './innerHouse';
 import { buildFamilyMappingTechniques } from './familyMapping';
 import { buildParentalPresenceTechniques } from './parentalPresence';
 import { buildInnerHomeResourcingTechniques } from './innerHomeResourcing';
+import { buildAffirmingVoiceTechniques } from './affirmingVoice';
+import { buildDreamChairworkTechniques } from './dreamChairwork';
 import { buildPerspectiveChangeTechniques } from './perspectiveChange';
 import { buildBodyModePositionsTechniques } from './bodyModePositions';
 import { buildMindfulnessPracticesTechniques } from './mindfulnessPractices';
@@ -59,6 +61,10 @@ import { buildEmotionalResonanceSphereTechniques } from './emotionalResonanceSph
 import { buildStevensReissTechniques } from './stevensReissChain';
 import { buildGriefChairworkTechniques } from './griefChairwork';
 import { buildAssertivenessRehearsalTechniques } from './assertivenessRehearsal';
+import { buildIllnessChairworkTechniques } from './illnessChairwork';
+import { buildProtagonistDoublingTechniques } from './protagonistDoubling';
+import { buildSupportiveCommitteeChairsTechniques } from './supportiveCommitteeChairs';
+import { buildDecisionForceFieldTechniques } from './decisionForceField';
 export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildImageryRescriptingTechniques,
   buildImageryTechniques,
@@ -94,6 +100,8 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildFamilyMappingTechniques,
   buildParentalPresenceTechniques,
   buildInnerHomeResourcingTechniques,
+  buildAffirmingVoiceTechniques,
+  buildDreamChairworkTechniques,
   buildPerspectiveChangeTechniques,
   buildBodyModePositionsTechniques,
   buildEvidenceWorkTechniques,
@@ -121,4 +129,8 @@ export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildStevensReissTechniques,
   buildGriefChairworkTechniques,
   buildAssertivenessRehearsalTechniques,
+  buildIllnessChairworkTechniques,
+  buildProtagonistDoublingTechniques,
+  buildSupportiveCommitteeChairsTechniques,
+  buildDecisionForceFieldTechniques,
 ];

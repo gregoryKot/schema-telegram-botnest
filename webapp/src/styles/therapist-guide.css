@@ -194,4 +194,3 @@
 .gd-client-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 8px; background: var(--paper-sunk); color: var(--text-sub); font-size: 12px; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
 .gd-concept-block { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 .gd-concept-block > .ds-sub { margin: 0; }
-.gd-concept-all { align-self: flex-start; }

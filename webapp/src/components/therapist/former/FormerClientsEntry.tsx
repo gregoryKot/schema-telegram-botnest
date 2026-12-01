@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { api } from '../../../api';
 import { useFormerClients } from './useFormerClients';
+import { CABINET_FORMER_CLIENTS_OPEN_EVENT } from '../../../../../shared/src/share/analytics';
 const FormerClientsSheet = lazy(() =>
   import('./FormerClientsSheet').then((m) => ({ default: m.FormerClientsSheet })),
 );
@@ -14,7 +15,7 @@ export function FormerClientsEntry() {
   useEffect(() => {
     if (!open || sent.current) return;
     sent.current = true;
-    api.trackEvent('cabinet_former_clients_open');
+    api.trackEvent(CABINET_FORMER_CLIENTS_OPEN_EVENT);
   }, [open]);
   if (list.state === 'loading' || (list.state === 'ready' && list.clients.length === 0)) return null;
   return (

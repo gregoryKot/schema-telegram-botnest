@@ -48,6 +48,7 @@ export const DIGEST_SIGN: Record<DigestKey, SignKey> = {
   cycle: 'ribbon',
   needs: 'strokes',
   goal: 'leaf',
+  concerns: 'talk',
 };
 
 /** Знак по ключу; без контекста или ключа — ничего (без выдуманной картинки). */

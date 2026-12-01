@@ -201,12 +201,17 @@ describeOnRealDb(
           [T, Y, '2026-04-04'],
           [T, Z, '2026-05-05'],
         ]);
-        // Пункт плана проигравшего пути переехал и остался «Без фазы».
+        // Т6: этапы проигравшего пути дописаны в путь target — пункт плана
+        // переехал вместе с этапом, а не потерял его.
         expect(
           await prisma.therapyPlanItem.findUniqueOrThrow({
             where: { id: item.id },
           }),
-        ).toMatchObject({ therapistId: TH, clientId: T, phaseId: null });
+        ).toMatchObject({
+          therapistId: TH,
+          clientId: T,
+          phaseId: lost.phases[0].id,
+        });
         await prisma.therapyPath.deleteMany({
           where: { OR: [{ therapistId: ids }, { clientId: ids }] },
         });
