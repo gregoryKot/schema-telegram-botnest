@@ -59,12 +59,13 @@ describe('класс 20: уведомление от другого челове
     expect(Object.keys(NOTIFICATION_CHANNELS).sort()).toEqual(types.sort());
   });
 
-  it('«от другого» сегодня — задание терапевта, запрос теста и напарник', () => {
+  it('«от другого» сегодня — задание терапевта, запрос теста, уход клиента и напарник', () => {
     const fromOther = Object.entries(NOTIFICATION_CHANNELS)
       .filter(([, ch]) => ch.kind === 'from_other')
       .map(([t]) => t)
       .sort();
     expect(fromOther).toEqual([
+      'client_left',
       'pair_activity',
       'task_assigned',
       'ysq_requested',

@@ -43,6 +43,7 @@ function makePrisma() {
     'loginTicket',
     'pushSubscription',
     'subscription',
+    'userAchievement',
     // отдельно обрабатываемые
     'clientConceptualization',
     'therapistNote',

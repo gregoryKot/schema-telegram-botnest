@@ -164,13 +164,18 @@ export const FEATURES: readonly FeatureDef[] = [
       'cabinet_guide_answer_link',
       'guide_client_context_open',
       'guide_concept_add',
+      'guide_concept_remove',
       'guide_mark_added',
     ],
   },
   {
     id: 'session',
     title: 'Сессия в кабинете',
-    events: ['cabinet_session_work', 'cabinet_screen_share_on'],
+    events: [
+      'cabinet_session_work',
+      'cabinet_screen_share_on',
+      'cabinet_former_clients_open',
+    ],
   },
   {
     id: 'client-memo',

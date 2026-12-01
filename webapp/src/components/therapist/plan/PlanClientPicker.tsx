@@ -1,5 +1,6 @@
 import { clientDisplayName } from '../../../../../shared/src/therapy/clientInitials';
 import { Skeleton } from '../../Skeleton';
+import { ScreenShareHidden } from '../../appShell/ScreenShareHidden';
 import { useTherapyClientList } from '../useTherapyClientList';
 
 /** Сервер принимает за раз не больше стольких клиентов. */
@@ -14,6 +15,7 @@ interface Props {
 export function PlanClientPicker({ picked, onToggle }: Props) {
   const clients = useTherapyClientList();
   return (
+      <ScreenShareHidden stub>
         <fieldset className="pa-block pa-set">
           <legend className="ds-label">Кому в план</legend>
           {clients === undefined && <Skeleton height={44} />}
@@ -30,5 +32,6 @@ export function PlanClientPicker({ picked, onToggle }: Props) {
             );
           })}
         </fieldset>
+      </ScreenShareHidden>
   );
 }

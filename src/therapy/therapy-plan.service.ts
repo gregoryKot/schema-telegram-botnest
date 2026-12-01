@@ -40,8 +40,12 @@ export class TherapyPlanService {
     private readonly relationsService: TherapyRelationsService,
   ) {}
 
-  async list(therapistId: bigint, clientId: bigint): Promise<PlanItemView[]> {
-    await this.relationsService.assertHasClient(therapistId, clientId);
+  async list(
+    therapistId: bigint,
+    clientId: bigint,
+    former = false,
+  ): Promise<PlanItemView[]> {
+    await this.relationsService.assertHasClient(therapistId, clientId, former);
     const rows = await this.prisma.therapyPlanItem.findMany({
       where: { therapistId, clientId },
       orderBy: [{ position: 'asc' }, { id: 'asc' }],
