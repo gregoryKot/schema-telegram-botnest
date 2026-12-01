@@ -72,17 +72,14 @@ describe('«+ Задание / + Заметка»', () => {
     expect(screen.getByRole('button', { name: 'Экспорт концепта' })).toBeTruthy();
   });
 
-  // QA 2026-11: на пустом концепте «Экспорт концепта» молча ничего не делал.
-  it('сайдбар: пустой концепт — экспорт недоступен, причина строкой под кнопками', () => {
-    const handleExport = vi.fn();
-    render(<ClientOverviewSidebar selectedClient={client} detail={detailOf({ exportEmpty: true, handleExport })} />);
-    const btn = screen.getByRole('button', { name: 'Экспорт концепта' }) as HTMLButtonElement;
-    expect(btn.disabled).toBe(true);
-    expect(screen.getByText('В концепте пока пусто — экспортировать нечего')).toBeTruthy();
+  // Пустой концепт — экспортировать нечего: кнопки нет вовсе (#2047), а не серая кнопка с объяснением под ней.
+  it('сайдбар: пустой концепт — «Экспорта концепта» нет; есть концепт — кнопка активна', () => {
+    render(<ClientOverviewSidebar selectedClient={client} detail={detailOf({ exportEmpty: true })} />);
+    expect(screen.queryByRole('button', { name: 'Экспорт концепта' })).toBeNull();
+    expect(screen.queryByText(/экспортировать нечего/)).toBeNull();
     cleanup();
     render(<ClientOverviewSidebar selectedClient={client} detail={detailOf({ exportEmpty: false })} />);
     expect((screen.getByRole('button', { name: 'Экспорт концепта' }) as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.queryByText(/экспортировать нечего/)).toBeNull();
   });
 });
 

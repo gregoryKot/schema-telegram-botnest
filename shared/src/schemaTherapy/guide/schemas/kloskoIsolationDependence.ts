@@ -5,7 +5,9 @@ import type {
 } from '../types';
 import { kloskoSources } from '../kloskoFrameMore';
 import { dependenceKlosko } from './kloskoDependence';
+import { entitlementKlosko } from './kloskoEntitlement';
 import { socialIsolationKlosko } from './kloskoSocialIsolation';
+import { standardsKlosko } from './kloskoStandards';
 
 /** Добавка к записи схемы по Янгу и Клоско: тексты дописываются, списки удлиняются, пометка `sources` считается по меткам. */
 export interface KloskoPatch {
@@ -23,6 +25,8 @@ export interface KloskoPatch {
 const PATCHES: Record<string, KloskoPatch> = {
   social_isolation: socialIsolationKlosko,
   dependence: dependenceKlosko,
+  entitlement: entitlementKlosko,
+  unrelenting_standards: standardsKlosko,
 };
 
 const texts = (p: KloskoPatch): string[] => [
