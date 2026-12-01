@@ -46,7 +46,6 @@ import type {
 } from '../therapy/sessionWork/types';
 import type { PracticeIcsLinkBody } from '../practices/savePracticeIcs';
 import { postEvent, type EventArgs, type SendOptions } from './publicEvent';
-
 /** Транспорт фронтенда: auth-заголовки, BASE и обработка ошибок — внутри. */
 export interface ApiTransport {
   get<T>(path: string): Promise<T>;
