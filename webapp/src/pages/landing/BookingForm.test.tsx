@@ -105,7 +105,7 @@ describe('BookingForm — успешная отправка', () => {
     render(<BookingForm />);
     fillValid();
     fireEvent.change(
-      screen.getByPlaceholderText('Пара слов о том, с чем хотите разобраться'),
+      screen.getByPlaceholderText('С чем хотите разобраться'),
       {
         target: { value: '  тревога  ' },
       },
@@ -258,6 +258,6 @@ describe('BookingForm — Вебвизор не пишет ввод', () => {
     render(<BookingForm />);
     expect(screen.getByLabelText('Имя *').className).toContain('ym-disable-keys');
     expect(screen.getByLabelText('Где вам удобнее отвечать *').className).toContain('ym-disable-keys');
-    expect(screen.getByPlaceholderText('Пара слов о том, с чем хотите разобраться').className).toContain('ym-disable-keys');
+    expect(screen.getByPlaceholderText('С чем хотите разобраться').className).toContain('ym-disable-keys');
   });
 });
