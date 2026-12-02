@@ -100,6 +100,7 @@ import { PUBLIC_CRISIS_EVENTS } from './public-crisis.constants';
 import { PUSH_EVENTS } from './push-events.constants';
 import { ASSET_RECOVERY_EVENTS } from './asset-recovery.constants';
 import { LINKS_PAGE_EVENTS } from './links-page.constants';
+import { LOGIN_CONFIRM_EVENTS } from './login-confirm-events.constants';
 
 export const ANALYTICS_EVENTS = [
   'share_card',
@@ -139,15 +140,14 @@ export const ANALYTICS_EVENTS = [
   'diary_jump',
   ...CONCEPT_EVENTS, // кабинет терапевта: реестры рядом с фичей (правило №10)
   ...CABINET_EVENTS,
-  // Путь входа по билету: один шаг в meta.step (см. login-ticket-steps).
-  'login_ticket_step',
+  'login_ticket_step', // путь входа по билету: шаг в meta.step (login-ticket-steps)
+  ...LOGIN_CONFIRM_EVENTS, // экран сверки входа: login-confirm-events.constants.ts
   // Разбор случая — реестр рядом с фичей (правило №10, файл в храповике).
   ...CASE_EVENTS,
   ...SELF_MAP_EVENTS,
   // События игры (game/) — реестр рядом с фичей, тот же приём, что у CASE_EVENTS.
   ...GAME_EVENTS,
-  // Удалил свою запись — meta.type из ENTRY_DELETE_TYPES.
-  'entry_deleted',
+  'entry_deleted', // удалил свою запись — meta.type из ENTRY_DELETE_TYPES
   ...HOME_EVENTS,
   ...BOOKING_EVENTS,
   ...PUSH_EVENTS, // уведомления в приложении: push-events.constants.ts
