@@ -1,6 +1,5 @@
 /* Список «Справочника» терапевта (sections/guide/GuideReferenceList.tsx). Вкладка открывается сеткой карточек групп:
-   бумага оттенка группы, знак, название, подпись и число записей; тап раскрывает группу на месте сетки — шапка группы и
-   её записи такими же карточками. На широком контейнере (контейнерный запрос: у кабинета бывает свёрнутое и развёрнутое
+   бумага оттенка группы, знак, название, подпись и число записей; тап раскрывает записи группы в самой карточке. На широком контейнере (контейнерный запрос: у кабинета бывает свёрнутое и развёрнутое
    меню) карточки встают по две и по три в ряд. Знаки — pp-art--row (paper.css). */
 .gr-wrap { container-type: inline-size; }
 .gr-list { display: flex; flex-direction: column; gap: 16px; }
@@ -135,18 +134,29 @@
 .gr-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .gr-mark .pp-art--row { width: 64px; height: auto; }
 .gr-row--paper .ds-list-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--text-sub); }
-.gr-row--paper .ds-list-sub::first-letter, .gr-group-hint::first-letter { text-transform: uppercase; }
+.gr-row--paper .ds-list-sub::first-letter { text-transform: uppercase; }
 /* Вкладки с листами сразу («Потребности», «Путь терапии»): между группами воздух, подпись группы над карточками. */
 .gr-list--tiles { gap: 28px; }
 .gr-list--tiles .sg-group--plain > .sg-head { margin: 0 4px 12px; }
-/* Карточка группы: название крупнее, число записей — тихой цифрой справа. */
-.gr-list .gr-rows > .gr-card { min-height: 96px; align-items: center; }
-.gr-card .ds-list-title { font-size: 17px; }
-.gr-count { align-self: center; font-family: var(--serif); font-size: 20px; color: var(--text-sub); }
-/* Раскрытая группа: «назад» к карточкам, шапка на бумаге группы, под ней записи. */
-.gr-group { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 72px; }
-.gr-back { align-self: flex-start; }
-.gr-group-head { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px; border-radius: var(--r-16); }
-.gr-group-text { display: flex; flex-direction: column; gap: 4px; }
-.gr-group-name { margin: 0; font-family: var(--serif); font-size: 24px; line-height: 1.2; font-weight: 500; color: var(--text); }
-.gr-group-hint, .gr-group-about { margin: 0; max-width: 65ch; font-size: 14px; line-height: 1.45; color: var(--text-sub); }
+/* Карточка группы (вкладки с группами) — та же карточка: бумага оттенка — на обёртке (.pp-paper), кнопка-шапка прозрачная,
+   справа число записей и шеврон. Раскрытая занимает весь ряд, записи — строки на той же бумаге между тонкими линиями. */
+.gr-list--cards .gr-rows { grid-auto-flow: dense; }
+.gr-fold { display: flex; flex-direction: column; min-width: 0; --gr-rule: color-mix(in srgb, var(--text) 13%, transparent); }
+.gr-fold > h2 { display: flex; flex: 1 1 auto; margin: 0; font: inherit; }
+.gr-fold.is-open { grid-column: 1 / -1; }
+.gr-fold.is-open > h2 { flex: none; }
+.gr-fold > h2 > .gr-row.gr-row--paper {
+  grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: var(--r-16); background: none;
+}
+.gr-fold > h2 > .gr-row.gr-row--paper:hover { background: oklch(0.895 0.04 var(--h)); }
+.gr-card > .gr-count { align-self: center; margin-right: -6px; font-size: 13px; color: var(--text-sub); }
+.gr-card > .ds-fold-chev { align-self: center; color: var(--text-sub); }
+.gr-fold-body { padding: 0 16px 8px; }
+.gr-fold-about { margin: 0 0 12px; max-width: 65ch; font-size: 13px; line-height: 1.45; color: var(--text-sub); }
+.gr-leafs { border-bottom: 1px solid var(--gr-rule); }
+.gr-fold-body .gr-leaf { min-height: 48px; padding: 10px 4px; border-bottom: none; border-top: 1px solid var(--gr-rule); break-inside: avoid; }
+.gr-fold-body .gr-leaf:hover { background: none; }
+.gr-fold-body .gr-leaf:hover .ds-list-title { color: var(--accent); }
+@container (min-width: 640px) {
+  .gr-leafs { columns: 2; column-gap: 28px; }
+}
