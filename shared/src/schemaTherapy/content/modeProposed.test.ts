@@ -38,7 +38,7 @@ describe('неофициальные режимы справочника (#2079)
         ),
         g.modeId,
       ).toBe(false);
-      const keys = ['Эдвардс, 2022', 'Мамали, 2026'];
+      const keys = ['Эдвардс, 2022', 'Мамали, 2026', 'Лэйси, 2024'];
       expect(keys.every((k) => shelf.has(k))).toBe(true);
       expect(
         keys.some((k) => g.sources.includes(`[${k}]`)),
@@ -83,5 +83,14 @@ describe('неофициальные режимы справочника (#2079)
         (b) => b.kind === 'task' && b.type === 'mode_intro',
       ),
     ).toBe(false);
+  });
+
+  it('имя режима в SMI-3 — пунктом «Подробнее» и у базового, и у неофициального', () => {
+    expect(modeGuide(tr, 'humiliated_child')?.more?.at(-1)).toContain(
+      'Inferior/Ashamed Child',
+    );
+    expect(modeGuide(tr, 'comic_protector')?.sources).toContain(
+      '[Мамали, 2026]',
+    );
   });
 });

@@ -12,6 +12,12 @@ export const MORE_SOURCES: GuideSource[] = [
       'Using Schema Modes for Case Conceptualization in Schema Therapy: An Applied Clinical Approach. Frontiers in Psychology, 12',
   },
   {
+    key: 'Лэйси, 2024',
+    author: 'E. Lacy',
+    title:
+      'STAT: schema therapy for addiction treatment, a proposal for the integrative treatment of addictive disorders. Frontiers in Psychology, 15',
+  },
+  {
     key: 'Мамали, 2026',
     author:
       'F. C. Mamali, M. M. Rijkeboer, D. Molenaar, S. Rameckers, A. Panzeri, A. Arntz и соавт.',
