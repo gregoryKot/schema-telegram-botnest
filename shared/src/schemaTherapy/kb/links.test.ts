@@ -195,7 +195,8 @@ describe('техника достижима из подсказок (E-5)', () =
     );
     const lost = kbIds('technique').filter(
       (id) =>
-        usagesOfTechnique(id).length === 0 && !phaseTechniques.includes(id as TechniqueId),
+        usagesOfTechnique(id).length === 0 &&
+        !phaseTechniques.includes(id as TechniqueId),
     );
     expect(
       lost,
