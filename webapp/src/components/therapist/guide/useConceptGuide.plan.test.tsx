@@ -55,7 +55,7 @@ describe('useConceptGuide — «В план» с плашки', () => {
     expect(name).not.toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Добавить в план' }));
     await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith({
-      clientIds: ['7'], rubric: 'session', text: name, sourceAddress: 'technique:chairwork/steps',
+      clientIds: ['7'], rubric: 'session', text: name, sourceAddress: 'technique:chairwork/summary',
     }));
   });
 

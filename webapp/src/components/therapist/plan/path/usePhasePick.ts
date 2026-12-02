@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, type UserId } from '../../../../api';
 import type { TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
 import { buildPathTemplates } from '../../../../../../shared/src/therapy/path/templates';
+import { guidePhaseWeights } from '../../../../../../shared/src/therapy/path/phaseLinks';
 import { useTr } from '../../../../utils/addressForm';
 import { suggestPhaseId } from './pathView';
 
@@ -27,9 +28,10 @@ export function usePhasePick(clientId: string | null, sourceAddress: string) {
   }, [clientId]);
   const path = loaded && loaded.clientId === clientId ? loaded.path : null;
   const templates = useMemo(() => buildPathTemplates(tr), [tr]);
+  const weights = useMemo(() => guidePhaseWeights(sourceAddress, tr), [sourceAddress, tr]);
   const suggested = useMemo(
-    () => (path ? suggestPhaseId(path, templates.find((t) => t.id === path.templateId) ?? null, sourceAddress) : null),
-    [path, templates, sourceAddress],
+    () => (path ? suggestPhaseId(path, templates.find((t) => t.id === path.templateId) ?? null, sourceAddress, weights) : null),
+    [path, templates, sourceAddress, weights],
   );
   const phases = path ? [...path.phases].sort((a, b) => a.position - b.position) : [];
   return { phases, phaseId: path ? (chosen === undefined ? suggested : chosen) : null, setPhaseId: setChosen };

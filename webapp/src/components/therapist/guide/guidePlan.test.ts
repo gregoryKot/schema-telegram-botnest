@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TechniqueGuide } from '../../../../../shared/src/schemaTherapy/guide';
-import { betweenRubricSeed, betweenSeed, channelSeed, interventionSeed, planDraft, pointLabel, seedFor, sessionSeed } from './guidePlan';
+import { betweenRubricSeed, betweenSeed, channelSeed, interventionSeed, planDraft, pointLabel, seedFor, sessionSeed, techniqueDraft } from './guidePlan';
+import { planFieldRule } from '../../../../../shared/src/therapy/plan/planRegistry';
 
 describe('guidePlan — заготовка пункта плана из статьи справочника', () => {
   it('направление «Как работать»: рубрика и поле — ключ направления, текст по предложениям', () => {
@@ -50,5 +51,12 @@ describe('guidePlan — заготовка пункта плана из стат
     expect(seedFor('schema', 'interventions', ['Рескриптинг сцен.'])).toMatchObject({ pickRubric: true });
     expect(() => seedFor('mode', 'sources', ['x'])).toThrow('нет рубрики');
     expect(() => seedFor('note', 'text', ['x'], { group: 'therapist' })).toThrow('нет рубрики');
+  });
+
+  it('техника с листа идёт по реестру: поле и рубрика — из planFieldRule, адрес — её раздел', () => {
+    const d = techniqueDraft({ id: 'chairwork', name: 'Работа со стульями' });
+    const rule = planFieldRule('technique', d.field);
+    expect(rule && 'rubric' in rule ? rule.rubric : null).toBe(d.rubric);
+    expect(d).toMatchObject({ label: 'Работа со стульями', parts: ['Работа со стульями'], sourceAddress: `technique:chairwork/${d.field}` });
   });
 });
