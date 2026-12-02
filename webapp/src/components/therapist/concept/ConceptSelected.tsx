@@ -1,15 +1,23 @@
-import { MODE_GROUPS, SCHEMA_DOMAINS } from '../../../schemaTherapyData';
-import { domainLook, modeLook } from '../../../../../shared/src/theme/entityLook';
+import { MODE_GROUPS } from '../../../schemaTherapyData';
+import { modeLook } from '../../../../../shared/src/theme/entityLook';
+import { groupSchemasByDomain } from '../clientOverviewModel';
 import { DigestChips } from '../../../../../shared/src/therapy/conceptGraph/DigestChips';
 
-// Спокойный вид карточек «Поля»: только выбранное, без кнопок-переключателей — та же строка через «·», что в сводке
-// «Коротко» (DigestChips): знак домена (схема) или группы режима — у первого чипа серии. Ничего не выбрано — ничего нет.
+// Спокойный вид карточек «Поля»: только выбранное, без кнопок-переключателей. Схемы — по строке на домен: тихая подпись
+// и названия через «·» текстом, без знаков и плашек. Режимы — строкой «Коротко» (DigestChips) со знаком группы.
 export function SelectedSchemas({ ids }: { ids: string[] }) {
-  if (ids.length === 0) return null;
-  const items = SCHEMA_DOMAINS.flatMap((domain) =>
-    domain.schemas.filter((s) => ids.includes(s.id)).map((s) => ({ text: s.name, sign: domainLook(domain.id)?.sign })),
+  const domains = groupSchemasByDomain(ids);
+  if (domains.length === 0) return null;
+  return (
+    <div className="tcp-sch-doms">
+      {domains.map((d) => (
+        <div key={d.id} className="tcp-sch-dom">
+          <span className="ds-label">{d.name}</span>
+          <span>{d.schemas.map((s) => s.name).join(' · ')}</span>
+        </div>
+      ))}
+    </div>
   );
-  return <DigestChips items={items} />;
 }
 
 export function SelectedModes({ ids }: { ids: string[] }) {
