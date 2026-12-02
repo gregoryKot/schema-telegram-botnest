@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// «Из плана» в итогах: отметка уходит наверх, быстрые статусы идут в PATCH пункта, пустой план — ничего.
+// «Из плана» в итогах: отметка уходит наверх, статусы из меню «···» идут в PATCH пункта, пустой план — ничего.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
@@ -44,19 +44,30 @@ describe('SessionPlanBlock', () => {
     expect(screen.getByRole('checkbox', { name: /Диалог на стульях в работе/ })).toBeTruthy();
   });
 
-  it('«Сделано» зовёт updatePlanItem; повторный тап возвращает прежний статус; сбой — строкой', async () => {
+  it('у намеченного ярлыка статуса нет, действий в строке — одно меню «···»', async () => {
+    h.getTherapyPlan.mockResolvedValue([item({ id: 1, text: 'Диалог на стульях' })]);
+    const { container } = render(<SessionPlanBlock clientId={7} selected={[]} onChange={vi.fn()} />);
+    await screen.findByRole('checkbox', { name: 'Диалог на стульях' });
+    expect(container.querySelector('.pp-tag')).toBeNull();
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Статус пункта «Диалог на стульях»']);
+  });
+
+  it('«Сделано» из меню зовёт updatePlanItem; повторный выбор возвращает прежний статус; сбой — строкой', async () => {
     h.getTherapyPlan.mockResolvedValue([item({ id: 5, text: 'Рескриптинг', status: 'active' })]);
     h.updatePlanItem.mockResolvedValue(item({ id: 5 }));
     render(<SessionPlanBlock clientId={7} selected={[]} onChange={vi.fn()} />);
-    const done = await screen.findByRole('button', { name: 'Сделано: Рескриптинг' });
-    fireEvent.click(done);
+    const choose = async (name: string) => {
+      fireEvent.click(await screen.findByRole('button', { name: 'Статус пункта «Рескриптинг»' }));
+      fireEvent.click(screen.getByRole('menuitemcheckbox', { name }));
+    };
+    await choose('Сделано');
     await waitFor(() => expect(h.updatePlanItem).toHaveBeenLastCalledWith(5, { status: 'done' }));
     await screen.findByRole('checkbox', { name: /Рескриптинг сделано/ });
-    fireEvent.click(screen.getByRole('button', { name: 'Сделано: Рескриптинг' }));
+    await choose('Сделано');
     await waitFor(() => expect(h.updatePlanItem).toHaveBeenLastCalledWith(5, { status: 'active' }));
     h.updatePlanItem.mockRejectedValue(new Error('x'));
     await screen.findByRole('checkbox', { name: /Рескриптинг в работе/ });
-    fireEvent.click(screen.getByRole('button', { name: 'Отложить: Рескриптинг' }));
+    await choose('Отложить');
     await screen.findByRole('alert');
   });
 });

@@ -460,7 +460,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
     await openAnnaTasks();
     await screen.findByText('Заполнить схема-карточку');
     expect(screen.getByText('Дневник благодарности')).toBeTruthy();
-    expect(screen.getByText('В работе')).toBeTruthy();
+    expect(screen.queryByText('В работе')).toBeNull(); // обычный статус ярлыком не показывается
     expect(screen.getByText('Выполнено')).toBeTruthy();
   });
 

@@ -3,7 +3,7 @@ import '../../styles/client-practice.css'; // строка задания .cp-ta
 import '../../styles/therapist-tabs.css';
 import { api, type UserTask } from '../../api';
 import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
-import { MMIcon } from '../modeMapIcons';
+import { RowMenu, RowMenuItem } from '../RowMenu';
 import { todayStr } from '../../utils/format';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { resolveTaskDisplayText } from '../../../../shared/src/tasks/taskTitle';
@@ -67,7 +67,7 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFo
           <div className="cp-task-list tb-task-list">
             {ordered.map(t => {
               const status = taskStatus(t, today);
-              // Общая строка задания (task-row.css): знак, название со сроком и статусом, действия в слоте .cp-task-acts (узко —
+              // Общая строка задания (task-row.css): знак, название со сроком (ярлык статуса — только у отличного от «В работе»), действия в слоте .cp-task-acts (узко —
               // второй строкой, ClientTasksTab.layout.test.tsx); список — строки между линиями на фоне страницы.
               return (
                 <div key={t.id} className={`ds-card ds-card--row cp-task tb-task${status === 'done' ? ' cp-task--done' : ''}`}>
@@ -75,8 +75,8 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFo
                   <div className="cp-task-body">
                     <div className="cp-task-title tb-task-text">{resolveTaskDisplayText(t, 'full')}</div>
                     <div className="tb-task-meta">
-                      <span className="tb-meta">{taskMeta(t, status)}</span>
-                      <TaskStatusBadge status={status} paper />
+                      <span className="tb-meta">{taskMeta(t, status, today)}</span>
+                      {status !== 'active' && <TaskStatusBadge status={status} paper />}
                       {planItems.has(t.id) && (
                         <button type="button" className="ds-link pl-source" onClick={() => setClientTab('plan')}>
                           из плана: {planItems.get(t.id)} →
@@ -87,10 +87,10 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFo
                   <div className="cp-task-acts">
                     {therapistClosesTask(t) && (
                       <button className="ds-btn ds-btn--sm ds-btn--secondary" disabled={actions.busyId === t.id} aria-busy={actions.busyId === t.id || undefined} onClick={() => void actions.markDone(t.id)}>
-                        Выполнено
+                        Отметить выполненным
                       </button>
                     )}
-                    <button type="button" className="ds-btn ds-btn--icon tb-del" aria-label="Удалить задание" disabled={actions.busyId === t.id} onClick={() => setConfirmDelete(t)}><MMIcon name="trash" size={16} /></button>
+                    <RowMenu label={`Действия с заданием «${resolveTaskDisplayText(t, 'full')}»`} menuLabel="Действия с заданием" busy={actions.busyId === t.id}>{(pick) => <RowMenuItem onClick={pick(() => setConfirmDelete(t))}>Удалить задание</RowMenuItem>}</RowMenu>
                   </div>
                 </div>
               );
