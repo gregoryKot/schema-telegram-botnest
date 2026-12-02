@@ -81,7 +81,7 @@ export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
       ? `работа — как с режимом ${getModeById(base.modeId)?.name}`
       : 'суть и работа выводятся из раздела схемы';
     const linked = schemaIds.length > 1 ? 'связанные схемы' : 'связанная схема';
-    const what = `${kind[0].toUpperCase()}${kind.slice(1)} в переформулированной модели Арнтца и соавторов (2021), ${linked} — ${names}; вошёл в опросник SMI-3 [Мамали, 2026]. Определения статья не даёт: ${from}.`;
+    const what = `${kind[0].toUpperCase()}${kind.slice(1)} в переформулированной модели Арнтца и соавторов (2021), ${linked} — ${names}; вошёл в опросник SMI-3 [Мамали, 2026]. Определения статья не даёт: ${from}.${kind.includes('инверсия') ? ' Работа — с лежащей под режимом схемой, не с поведением инверсии.' : ''}`;
     const needLine =
       !base && schema
         ? [
