@@ -157,25 +157,24 @@ describe('App — личный сайт (домен kotlarewski)', () => {
       const App = await loadApp();
       const { container } = render(<App />);
       await waitFor(() => expect(document.title).toBe('Всё по схеме — инструмент схема-терапии'));
-      expect(container.querySelector('.landing-personal-brand')).toBeNull();
+      expect(container.querySelector('.plaque')).toBeNull();
     } finally {
       vi.unstubAllEnvs();
     }
   });
 });
 
-describe('App — вид страниц визитки: «Табличка» всюду, кроме статей', () => {
+describe('App — вид страниц визитки: «Табличка» на всех страницах оболочки', () => {
   const practice = (pathname: string) =>
     stubLocation({ hostname: 'kotlarewski.example', pathname, href: `http://kotlarewski.example${pathname}` });
 
-  it.each(['/privacy', '/offer', '/reviews', '/book'])('%s — в оболочке .plaque с шапкой и футером, без старого бренда', async (pathname) => {
+  it.each(['/privacy', '/offer', '/reviews', '/book', '/articles'])('%s — в оболочке .plaque с шапкой и футером', async (pathname) => {
     practice(pathname);
     const App = await loadApp();
     const { container } = render(<App />);
     await waitFor(() => expect(container.querySelector('.plaque .pq-page h1')).toBeTruthy());
     expect(container.querySelector('.plaque > .pq-top')).toBeTruthy();
     expect(container.querySelector('.plaque > .pq-foot')).toBeTruthy();
-    expect(container.querySelector('.landing-personal-brand')).toBeNull();
   });
 
   it('внутренняя страница: домен в шапке ведёт на главную, «Записаться» — ссылка на форму записи', async () => {
@@ -189,21 +188,11 @@ describe('App — вид страниц визитки: «Табличка» в�
     expect(container.querySelector('.pq-top button[aria-controls="booking"]')).toBeNull();
   });
 
-  it('/subscribe — осознанно продуктовый (light-lock), вне оболочки и бренда визитки', async () => {
+  it('/subscribe — осознанно продуктовый (light-lock), вне оболочки визитки', async () => {
     practice('/subscribe');
     const App = await loadApp();
     const { container } = render(<App />);
     await waitFor(() => expect(container.querySelector('h1')).toBeTruthy());
-    expect(container.querySelector('.landing-personal-brand')).toBeNull();
-    expect(container.querySelector('.plaque')).toBeNull();
-  });
-
-  it('статьи остаются под прежним брендом; обёртка не создаёт бокс (display: contents)', async () => {
-    practice('/articles');
-    const App = await loadApp();
-    const { container } = render(<App />);
-    await waitFor(() => expect(container.querySelector('.landing-personal-brand')).toBeTruthy());
-    expect((container.querySelector('.landing-personal-brand') as HTMLElement).style.display).toBe('contents');
     expect(container.querySelector('.plaque')).toBeNull();
   });
 });

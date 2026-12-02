@@ -1,12 +1,8 @@
-import { useEffect, useCallback, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
-import DOMPurify from 'dompurify';
-import { api, ApiError } from '../api';
-import type { ArticleSummary, Article } from '../api';
-import { useAsyncData } from '../hooks/useAsyncData';
-import { DIAGRAMS } from './articleDiagrams';
 import { PRACTICE_BOOKING_URL } from './landing/constants';
-import { siteTitleSuffix } from '../utils/domainChrome';
+import { ARTICLE_BOOK, ARTICLE_FAILED, LIST_BOOK, LIST_FAILED, LIST_LEDE, useArticle, useArticleList } from './articleData';
+import { ArticleBody } from './ArticleBody';
 import { Btn } from '../components/landing-kit';
 import { ArticleCover } from '../components/art/ArticleCover';
 import { ArticleCard } from './landing/ArticleCard';
@@ -33,14 +29,7 @@ function BookCta({ label, text, more = false }: { label: string; text: string; m
 
 // ─── Article list page ────────────────────────────────────────────────────────
 export function ArticlesListPage() {
-  // Сбой ≠ пусто: раньше `.catch(() => setArticles([]))` рисовал читателю со
-  // слабой сетью пустую сетку — как будто статей на сайте нет.
-  const listFetcher = useCallback(() => api.listArticles(), []);
-  const { data: articles, reload, failed } = useAsyncData<ArticleSummary[] | null>(listFetcher, null);
-
-  useEffect(() => {
-    document.title = `Статьи о схема-терапии | ${siteTitleSuffix()}`;
-  }, []);
+  const { data: articles, reload, failed } = useArticleList();
 
   return (
     <div className="art-root">
@@ -49,12 +38,12 @@ export function ArticlesListPage() {
         <header className="pp-block pp-block--head art-head">
           <div className="ds-eyebrow">Статьи</div>
           <h1 className="ds-h1">Схема-терапия:<br /><i>читайте и разбирайтесь</i></h1>
-          <p className="art-text">Объясняю, как работают схемы, режимы и паттерны – простым языком.</p>
+          <p className="art-text">{LIST_LEDE}</p>
         </header>
 
         {failed ? (
           <div role="alert" className="art-alert">
-            <p className="art-text">Не удалось загрузить статьи. Проверьте соединение.</p>
+            <p className="art-text">{LIST_FAILED}</p>
             <Btn onClick={() => { void reload(); }}>Попробовать ещё раз</Btn>
           </div>
         ) : articles === null ? <ArticleGridSkeleton /> : (
@@ -63,7 +52,7 @@ export function ArticlesListPage() {
           </div>
         )}
 
-        <BookCta label="Хотите разобраться глубже?" text="Первая встреча – 15 минут, бесплатно. Расскажете о запросе, я расскажу о подходе." />
+        <BookCta {...LIST_BOOK} />
       </div>
     </div>
   );
@@ -84,34 +73,13 @@ function ReadFrame({ children }: { children: ReactNode }) {
 
 export function ArticlePage() {
   const { slug } = useParams<{ slug: string }>();
-
-  // resetKey=slug → back to the loading state (undefined) on navigation between
-  // articles. null = настоящий 404 от сервера. Любой другой отказ (сеть, 5xx)
-  // пробрасывается в хук и поднимает `failed`: раньше `.catch(() => null)`
-  // превращал обрыв сети в экран «404» на существующей статье. Ветвление по
-  // ApiError.status, не по тексту message — текст теперь может приходить с
-  // сервера и меняться.
-  const articleFetcher = useCallback(
-    (): Promise<Article | null | undefined> =>
-      slug
-        ? api.getArticle(slug).catch((err: unknown) => {
-            if (err instanceof ApiError && err.status === 404) return null;
-            throw err;
-          })
-        : Promise.resolve(undefined),
-    [slug],
-  );
-  const { data: article, reload, failed } = useAsyncData<Article | null | undefined>(articleFetcher, undefined, slug);
-
-  useEffect(() => {
-    if (article) document.title = `${article.title} | ${siteTitleSuffix()}`;
-  }, [article]);
+  const { data: article, reload, failed } = useArticle(slug);
 
   if (failed) {
     return (
       <div className="art-root art-center">
         <div role="alert" className="art-alert">
-          <p className="art-text">Не удалось загрузить статью. Проверьте соединение.</p>
+          <p className="art-text">{ARTICLE_FAILED}</p>
           <Btn onClick={() => { void reload(); }}>Попробовать ещё раз</Btn>
         </div>
       </div>
@@ -131,39 +99,6 @@ export function ArticlePage() {
     );
   }
 
-  // The diagram lives in its own field (not the editable content), so it's
-  // never lost when the article text is edited. Inject it at render time near
-  // the MIDDLE of the article (at the paragraph boundary closest to the middle)
-  // so it breaks up the text rather than sitting right at the top.
-  const diagram = article.diagramKey ? DIAGRAMS[article.diagramKey] : undefined;
-  const withDiagram = (() => {
-    if (!diagram) return article.content;
-    const content = article.content;
-    const marker = '</p>';
-    const ends: number[] = [];
-    for (let i = content.indexOf(marker); i !== -1; i = content.indexOf(marker, i + 1)) {
-      ends.push(i + marker.length);
-    }
-    if (ends.length === 0) return diagram + content;
-    const target = content.length / 2;
-    const cut = ends.reduce((best, p) => (Math.abs(p - target) < Math.abs(best - target) ? p : best), ends[0]);
-    return content.slice(0, cut) + diagram + content.slice(cut);
-  })();
-
-  const safeHtml = DOMPurify.sanitize(withDiagram, {
-    ALLOWED_TAGS: [
-      'h2', 'h3', 'p', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a', 'br',
-      // inline diagrams (SVG). No <marker>/<script> — arrowheads are polygons.
-      'figure', 'figcaption', 'svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'defs',
-    ],
-    ALLOWED_ATTR: [
-      'href', 'target', 'rel', 'class', 'viewBox', 'role', 'aria-label',
-      'd', 'fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap',
-      'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'points',
-      'transform', 'text-anchor', 'width', 'height', 'opacity', 'font-size',
-    ],
-  });
-
   return (
     <ReadFrame>
       <header className="pp-block pp-block--head art-head">
@@ -178,9 +113,9 @@ export function ArticlePage() {
 
       <ArticleCover slug={article.slug} className="ac-cover ac-cover--hero" />
 
-      <div className="article-content" dangerouslySetInnerHTML={{ __html: safeHtml }} />
+      <ArticleBody article={article} className="article-content" />
 
-      <BookCta label="Разобраться на практике" text="Первая встреча – 15 минут, бесплатно. Обсудим ваш запрос, и я расскажу, как схема-терапия работает в вашем случае." more />
+      <BookCta {...ARTICLE_BOOK} more />
     </ReadFrame>
   );
 }
