@@ -47,7 +47,7 @@ describe('useConceptGuide — «В план» с плашки', () => {
     }));
   });
 
-  it('лист техники: «В план клиента» кладёт технику пунктом «На сессии» с адресом её шагов', async () => {
+  it('лист техники: «В план клиента» кладёт технику пунктом «На сессии» с адресом её сути', async () => {
     show(7 as UserId);
     fireEvent.click(screen.getByRole('button', { name: 'техника' }));
     fireEvent.click(await screen.findByRole('button', { name: 'В план клиента' }));
@@ -55,7 +55,7 @@ describe('useConceptGuide — «В план» с плашки', () => {
     expect(name).not.toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Добавить в план' }));
     await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith({
-      clientIds: ['7'], rubric: 'session', text: name, sourceAddress: 'technique:chairwork/steps',
+      clientIds: ['7'], rubric: 'session', text: name, sourceAddress: 'technique:chairwork/summary',
     }));
   });
 

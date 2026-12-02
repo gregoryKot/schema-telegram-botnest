@@ -9,6 +9,7 @@ paths:
   - "scripts/undo-parity-baseline.json"
   - "scripts/check-undo-parity.mjs"
   - "scripts/local-cache-baseline.json"
+  - "shared/src/therapy/links/**"
 ---
 
 # 31. Что можно добавить, то можно убрать там же, и удаление видно везде
@@ -53,3 +54,10 @@ paths:
 Событие `announce<X>Appended|Added|Created` без `announce<X>Removed|Deleted` — тоже
 красное. Флага `--update` нет. Гейт видит ручки, а не экраны: пункты 1, 2, 4 держат
 тест «добавил → убрал» и ревью (`rules-reviewer`).
+
+**Связи кабинета.** Новая сущность кабинета терапевта (модель Prisma с `therapistId` или
+`assignedBy`, вкладка карточки клиента, вид записи справочника) — строка в
+`shared/src/therapy/links/cabinetLinks.ts`: где добавляют, убирают, открывают источник
+и что с ней при удалении клиента — путь, причина «так задумано» или код дыры `CL<n>` из
+`docs/open/cabinet-links.md`. Сверку держит `cabinetLinks.test.ts` (модели читает из
+`prisma/schema.prisma`; закрытая ✅ дыра, оставшаяся `hole`, — красное).
