@@ -259,12 +259,11 @@
     "reason": "это и есть отмена для append: снимает id из списков концептуализации"
   },
   "POST /api/therapy/conceptualization/:param/append": {
-    "status": "hole",
-    "reason": "запрос из справочника не убирается из концептуализации (чинит отдельная сессия)"
+    "undo": "POST /api/therapy/conceptualization/:param/remove"
   },
   "POST /api/therapy/conceptualization/:param/needs": {
-    "status": "hole",
-    "reason": "потребность из справочника не убирается из концептуализации (чинит отдельная сессия)"
+    "status": "overwrite",
+    "reason": "колесо потребностей пишется целиком: следующая запись затирает прежнюю, снятие потребности — та же ручка"
   },
   "POST /api/therapy/invite": {
     "undo": "DELETE /api/therapy/invites/:param"
@@ -326,7 +325,7 @@
     "undo": "DELETE /api/therapy/guide-marks/items/:param"
   },
   "event:announceConceptAppended": {
-    "status": "hole",
-    "reason": "событие добавления в концептуализацию без пары удаления (чинит отдельная сессия)"
+    "status": "overwrite",
+    "reason": "событие несёт концептуализацию целиком после записи: «Убрать из концептуализации» шлёт его же (useDetailConceptChange)"
   }
 }
