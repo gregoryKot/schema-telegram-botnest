@@ -80,6 +80,7 @@ const personalRoutes = [
       { path: '/booking/manage', element: <BookingPaidRoute /> },
       { path: '/privacy',        element: <Suspense fallback={null}><PrivacyPage /></Suspense> },
       { path: '/offer',          element: <Suspense fallback={null}><OfferPage /></Suspense> },
+      { path: '/booking/consent', lazy: async () => ({ Component: (await import('./pages/BookingConsentPage')).BookingConsentPage }) },
     ],
   },
   { path: '/privet', lazy: linksRoute }, ...LINKS_PAGE_ALIASES.map((path) => ({ path, lazy: linksMovedRoute })), // страница ссылок — свой вид; синонимы → /privet с query и хешем
@@ -106,6 +107,7 @@ const appRoutes = [
   // Юрстраницы — на обоих хостах (инцидент 2026-10-22); сверка: sitemap.middleware.spec.ts.
   { path: '/privacy',        element: <PrivacyPage /> },
   { path: '/consent',        element: <ConsentPage /> },
+  { path: '/booking/consent', lazy: async () => ({ Component: (await import('./pages/BookingConsentPage')).BookingConsentPage }) },
   { path: '/offer',          element: <OfferPage /> },
   // Admin panel is gated by its own key (not the app login), so it's reachable
   // on the app domain too — otherwise /admin here falls through to the login/app.
