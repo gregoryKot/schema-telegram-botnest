@@ -1,0 +1,177 @@
+// Реестр связей кабинета терапевта: у каждой сущности — где её добавляют, убирают, открывают источник
+// и что с ней при удалении клиента или уходе терапевта. Сверка — cabinetLinks.test.ts; опись дыр — docs/open/cabinet-links.md.
+import type { GuideArticleKind } from '../../schemaTherapy/guide/address/addressFormat';
+
+/** Путь в коде, причина «так задумано» или код дыры из описи. */
+export type LinkRule =
+  | { where: string }
+  | { intended: string }
+  | { hole: `CL${number}` };
+
+type Links<A extends string> = Readonly<Record<A, LinkRule>> & {
+  /** Связи сверх обязательных действий: дыры и решения из описи. */
+  extra?: Readonly<Record<string, LinkRule>>;
+};
+export type ViewLinks = Links<'add' | 'remove' | 'openSource'>;
+export type ModelLinks = Links<'add' | 'remove' | 'openSource' | 'onParentDelete'>;
+
+const at = (where: string): LinkRule => ({ where });
+const why = (intended: string): LinkRule => ({ intended });
+const hole = (code: `CL${number}`): LinkRule => ({ hole: code });
+
+const REMOVE_CLIENT = at('src/therapy/remove-client.ts');
+const GUIDE_IS_SOURCE = why('справочник — сам источник');
+const CLIENT_WRITES = why('пишет клиент в своём приложении: терапевт видит, но не правит');
+
+/** Модели Prisma связи терапевт↔клиент (поле therapistId или assignedBy). */
+export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
+  TherapyRelation: {
+    add: at('src/therapy/therapy-invite.service.ts'),
+    remove: REMOVE_CLIENT,
+    openSource: why('связь и есть источник: карточка клиента открывается из списка'),
+    onParentDelete: at('src/therapy/end-therapist-relations.ts'),
+  },
+  UserTask: {
+    add: at('src/therapy/assigned-task.ts'),
+    remove: hole('CL2'),
+    openSource: hole('CL9'),
+    onParentDelete: hole('CL1'),
+    extra: { completeToPlan: hole('CL10'), catalogSource: hole('CL11') },
+  },
+  TherapistNote: {
+    add: at('src/therapy/session-note-create.ts'),
+    remove: hole('CL4'),
+    openSource: hole('CL15'),
+    onParentDelete: REMOVE_CLIENT,
+    extra: { assignTask: hole('CL16') },
+  },
+  TherapyPlanItem: {
+    add: at('src/therapy/therapy-plan.service.ts'),
+    remove: hole('CL3'),
+    openSource: at('webapp/src/components/therapist/plan/planSource.ts'),
+    onParentDelete: REMOVE_CLIENT,
+    extra: {
+      sourceExists: hole('CL5'),
+      conceptRemoved: why('пункт живёт сам: адрес ведёт в справочник, а не в концептуализацию'),
+      giveTask: why('«Дать заданием» — только у «Между сессиями»: остальное делают на сессии'),
+    },
+  },
+  TherapyPath: {
+    add: at('src/therapy/therapy-path.service.ts'),
+    remove: at('src/therapy/therapy-path.service.ts'),
+    openSource: at('webapp/src/components/therapist/plan/path/PathDraftSheet.tsx'),
+    onParentDelete: REMOVE_CLIENT,
+  },
+  GuideMark: {
+    add: at('webapp/src/components/therapist/guide/marks/useGuideMarking.tsx'),
+    remove: at('webapp/src/components/therapist/guide/marks/GuideMarksBlock.tsx'),
+    openSource: at('webapp/src/components/therapist/guide/marks/GuideMarksBlock.tsx'),
+    onParentDelete: REMOVE_CLIENT,
+  },
+  ClientConceptualization: {
+    add: at('src/therapy/concept-append.ts'),
+    remove: at('src/therapy/concept-remove.ts'),
+    openSource: at('webapp/src/components/therapist/concept/ConceptGuideBlock.tsx'),
+    onParentDelete: REMOVE_CLIENT,
+    extra: {
+      therapistLeaves: why('рабочие записи терапевта остаются у него, клиенту не видны'),
+      threeSchemaLists: why('концептуализация, YSQ и «мои схемы» — три смысла; сверку показывает YsqCrossCheck'),
+    },
+  },
+  TherapistCustomMode: {
+    add: at('src/therapy/mode-maps.service.ts'),
+    remove: at('src/therapy/mode-maps.service.ts'),
+    openSource: why('свой режим терапевта: раздела справочника у него нет'),
+    onParentDelete: at('src/bot/account.delete.ts'),
+  },
+  ModeMap: {
+    add: at('src/therapy/mode-maps.service.ts'),
+    remove: at('src/therapy/mode-maps.service.ts'),
+    openSource: hole('CL17'),
+    onParentDelete: REMOVE_CLIENT,
+    extra: { nodeRemove: why('карта — вид, концептуализация — источник: режим убирают в концептуализации') },
+  },
+};
+
+/** Вкладки карточки клиента (ключи — ClientTab из webapp/src/components/therapist/clientTabRoute.ts). */
+export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
+  overview: {
+    add: why('сводка: своих записей не создаёт'),
+    remove: why('сводка: своих записей не создаёт'),
+    openSource: hole('CL14'),
+    extra: { search: hole('CL18') },
+  },
+  concept: {
+    add: at('webapp/src/components/therapist/ClientConceptTab.tsx'),
+    remove: at('webapp/src/components/therapist/ClientConceptTab.tsx'),
+    openSource: at('webapp/src/components/therapist/concept/ConceptGuideBlock.tsx'),
+  },
+  plan: {
+    add: at('webapp/src/components/therapist/plan/usePlanAdd.ts'),
+    remove: at('webapp/src/components/therapist/plan/usePlanItems.ts'),
+    openSource: at('webapp/src/components/therapist/plan/planSource.ts'),
+  },
+  mode_map: {
+    add: at('webapp/src/components/modeMap/ModeMapTab.tsx'),
+    remove: at('webapp/src/components/modeMap/ModeMapTab.tsx'),
+    openSource: hole('CL17'),
+  },
+  sessions: {
+    add: at('webapp/src/components/therapist/ClientSessionsTab.tsx'),
+    remove: at('webapp/src/components/therapist/SessionArchive.tsx'),
+    openSource: hole('CL15'),
+    extra: { deepLink: hole('CL19') },
+  },
+  tasks: {
+    add: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
+    remove: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
+    openSource: hole('CL9'),
+  },
+  ysq: {
+    add: hole('CL13'),
+    remove: CLIENT_WRITES,
+    openSource: why('результат теста клиента — сам источник'),
+  },
+  client_notes: { add: CLIENT_WRITES, remove: CLIENT_WRITES, openSource: hole('CL20') },
+};
+
+const CONCEPT_KIND: ViewLinks = {
+  add: at('webapp/src/components/therapist/guide/useDetailConceptAdd.ts'),
+  remove: at('webapp/src/components/therapist/guide/GuideClientsBlock.tsx'),
+  openSource: GUIDE_IS_SOURCE,
+  extra: { inPlan: hole('CL12') },
+};
+/** Виды, которые из справочника идут только в план: снять можно в «Плане работы», лист не знает, у кого запись. */
+const PLAN_KIND: ViewLinks = {
+  add: at('webapp/src/components/therapist/guide/guidePlanAction.tsx'),
+  remove: hole('CL12'),
+  openSource: GUIDE_IS_SOURCE,
+  extra: { concept: why('концептуализация держит только схемы, режимы, запросы и потребности') },
+};
+
+/** Виды записей справочника: «добавить» — в концептуализацию или план клиента. */
+export const GUIDE_KIND_LINKS: Readonly<Record<GuideArticleKind, ViewLinks>> = {
+  mode: CONCEPT_KIND,
+  schema: CONCEPT_KIND,
+  concern: CONCEPT_KIND,
+  need: { ...PLAN_KIND, extra: { concept: why('потребность в концептуализации ставят на колесе холста (WheelProvider), не с листа') } },
+  technique: {
+    ...PLAN_KIND,
+    add: at('webapp/src/components/therapist/guide/guidePlan.ts'),
+    extra: { ...PLAN_KIND.extra, giveTask: why('задания из справочника — раздел «Между сессиями» режима и схемы') },
+  },
+  phase: PLAN_KIND,
+  note: PLAN_KIND,
+};
+
+/** Все правила реестра с подписью «Сущность.действие» — для сверки. */
+export function cabinetLinkRules(): [string, LinkRule][] {
+  const groups = { ...CABINET_MODELS, ...prefixed('tab:', CABINET_TABS), ...prefixed('guide:', GUIDE_KIND_LINKS) };
+  return Object.entries(groups).flatMap(([name, { extra, ...base }]) =>
+    Object.entries({ ...base, ...extra }).map(([action, rule]): [string, LinkRule] => [`${name}.${action}`, rule as LinkRule]),
+  );
+}
+
+function prefixed<T>(p: string, rec: Readonly<Record<string, T>>): Record<string, T> {
+  return Object.fromEntries(Object.entries(rec).map(([k, v]) => [p + k, v]));
+}
