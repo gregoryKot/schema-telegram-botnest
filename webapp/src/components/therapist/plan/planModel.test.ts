@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
-import { canAssign, cleanText, groupPlan, isEmptyPlan, isQuietStatus, movePlanItem, planCounts, statusLabel } from './planModel';
+import { canAssign, cleanText, groupPlan, isEmptyPlan, isQuietStatus, movePlanItem, planCounts, statusLabel, taskBadgeText } from './planModel';
 
 const item = (over: Partial<PlanItem>): PlanItem => ({
   id: 1, clientId: '7', rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
@@ -98,5 +98,15 @@ describe('movePlanItem', () => {
     expect(movePlanItem(plan, 2, 1)).toBeNull(); // ниже — уже другая рубрика
     expect(movePlanItem(plan, 5, 1)).toBeNull();
     expect(movePlanItem(plan, 77, 1)).toBeNull();
+  });
+});
+
+describe('taskBadgeText', () => {
+  it('не выдан — метки нет; выдан — по состоянию задания', () => {
+    expect(taskBadgeText(item({ taskId: null }))).toBeNull();
+    expect(taskBadgeText(item({ taskId: 5 }))).toBe('выдано заданием');
+    expect(taskBadgeText(item({ taskId: 5, taskDone: null }))).toBe('выдано заданием');
+    expect(taskBadgeText(item({ taskId: 5, taskDone: true }))).toBe('выдано заданием · выполнено');
+    expect(taskBadgeText(item({ taskId: 5, taskDone: false }))).toBe('выдано заданием · не вышло');
   });
 });

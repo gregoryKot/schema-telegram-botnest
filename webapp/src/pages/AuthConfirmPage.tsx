@@ -11,6 +11,7 @@ import { momentTime } from '../../../shared/src/utils/momentDate';
 import { useLoginPreview } from './service/useLoginPreview';
 import { dropUrlFragment } from './authCallback/dropUrlFragment';
 import { forgetPendingTicket, isOwnPendingTicket } from '../auth/pendingLoginTicket';
+import { trackConfirmOpen, trackConfirmResult } from './service/loginConfirmTracking';
 
 // Экран сверки входа по билету — человек в цикле (device-code phishing, разбор
 // 2026-08-31): сюда попадает уже вошедший человек и подтверждает билет СВОЕЙ
@@ -29,8 +30,9 @@ export function AuthConfirmPage() {
     // Фрагмент не читаем (login-CSRF, аудит 2026-11): подброшенный
     // `#access_token=` одобрил бы билет ЧУЖОЙ сессией. Только стираем.
     dropUrlFragment();
-    if (!code) navigate('/today', { replace: true });
-  }, [code, navigate]);
+    if (code) trackConfirmOpen(own ? 'own' : 'manual');
+    else navigate('/today', { replace: true });
+  }, [code, own, navigate]);
 
   if (!code) return null;
   return own ? <OwnTicketConfirm code={code} /> : <ManualConfirm code={code} />;
@@ -53,8 +55,9 @@ function ManualConfirm({ code }: { code: string }) {
       // заново», чем тихо оставить человека на кнопке: молчаливый провал и есть
       // тот класс багов, из-за которого «сохранено», а на деле нет.
       const ok = await call('confirm-login', code);
-      if (ok) navigate('/today', { replace: true });
-      else setPhase('notfound');
+      if (!ok) return setPhase('notfound');
+      trackConfirmResult('confirmed');
+      navigate('/today', { replace: true });
     } catch {
       setPhase('notfound');
     }
@@ -64,16 +67,11 @@ function ManualConfirm({ code }: { code: string }) {
     if (phase === 'busy') return;
     setPhase('busy');
     forgetPendingTicket();
+    trackConfirmResult('denied');
     // Исход для человека один — «доступ никто не получил», — даже если запрос
-    // не долетел: гасить билет со стороны нечем, но и врать «впустили» нельзя.
-    try {
-      await call('deny-login', code);
-    } catch {
-      // Сеть не долетела — билет истечёт сам через 5 минут; исход тот же.
-      setPhase('denied');
-      return;
-    }
-    setPhase('denied');
+    // не долетел: билет тогда истечёт сам через 5 минут, но врать «впустили» нельзя.
+    const denied = () => setPhase('denied');
+    await call('deny-login', code).then(denied, denied);
   };
 
   if (phase === 'notfound' || preview.kind === 'notfound') return <TicketNotFound />;

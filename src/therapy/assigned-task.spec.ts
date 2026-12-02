@@ -31,6 +31,13 @@ const OTHER_T = 11n;
 const CLIENT = 500n;
 const FORMER = 501n;
 
+interface PlanItem {
+  id: number;
+  therapistId: bigint;
+  taskId: number | null;
+  status: string;
+}
+
 function setup() {
   const tasks: Task[] = [
     { id: 1, userId: CLIENT, assignedBy: T, done: null }, // своему клиенту
@@ -46,7 +53,25 @@ function setup() {
     { id: 2, therapistId: T, clientId: FORMER, status: 'ended' },
     { id: 8, therapistId: T, clientId: null, status: 'ended' },
   ];
+  const planItems: PlanItem[] = [
+    { id: 1, therapistId: T, taskId: 1, status: 'planned' },
+    { id: 2, therapistId: T, taskId: 4, status: 'active' },
+  ];
   const prisma = {
+    $transaction: (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
+    therapyPlanItem: {
+      updateMany: ({
+        where,
+        data,
+      }: {
+        where: Record<string, Cond>;
+        data: { taskId: null };
+      }) => {
+        const hit = planItems.filter((p) => matches(p, where));
+        hit.forEach((p) => (p.taskId = data.taskId));
+        return Promise.resolve({ count: hit.length });
+      },
+    },
     userTask: {
       findFirst: ({ where }: { where: Record<string, Cond> }) =>
         Promise.resolve(tasks.find((t) => matches(t, where)) ?? null),
@@ -75,7 +100,7 @@ function setup() {
   } as unknown as PrismaService;
   const ids = () => tasks.map((t) => t.id);
   const doneOf = (id: number) => tasks.find((t) => t.id === id)?.done;
-  return { prisma, ids, doneOf };
+  return { prisma, ids, doneOf, planItems };
 }
 
 describe('deleteAssignedTask', () => {
@@ -84,6 +109,19 @@ describe('deleteAssignedTask', () => {
     await expect(deleteAssignedTask(prisma, T, 1)).resolves.toBe(true);
     await expect(deleteAssignedTask(prisma, T, 4)).resolves.toBe(true);
     expect(ids()).toEqual([2, 3, 5, 6]);
+  });
+
+  it('задание, выданное из пункта плана: пункт как до выдачи, статус не меняется', async () => {
+    const { prisma, planItems } = setup();
+    await expect(deleteAssignedTask(prisma, T, 1)).resolves.toBe(true);
+    expect(planItems[0]).toMatchObject({ taskId: null, status: 'planned' });
+    expect(planItems[1]).toMatchObject({ taskId: 4, status: 'active' });
+  });
+
+  it('отказ в удалении пункт плана не трогает', async () => {
+    const { prisma, planItems } = setup();
+    await expect(deleteAssignedTask(prisma, OTHER_T, 1)).resolves.toBe(false);
+    expect(planItems[0].taskId).toBe(1);
   });
 
   it('свою цель клиента, задание чужого терапевта и несуществующее — нельзя', async () => {

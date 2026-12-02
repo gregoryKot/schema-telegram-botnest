@@ -16,6 +16,7 @@ describe('LoginTicketMetricsService.getMetrics', () => {
     const prisma = {
       $queryRaw: queryRaw,
       analyticsEvent: {
+        findMany: jest.fn().mockResolvedValue([]),
         count: jest.fn().mockResolvedValue(0),
         groupBy: jest.fn().mockResolvedValue([]),
       },
@@ -102,7 +103,11 @@ describe('LoginTicketMetricsService.getMetrics', () => {
     ]);
     const service = new LoginTicketMetricsService({
       $queryRaw: queryRaw,
-      analyticsEvent: { count, groupBy },
+      analyticsEvent: {
+        count,
+        groupBy,
+        findMany: jest.fn().mockResolvedValue([]),
+      },
     } as never);
     const text = await service.render();
     expect(text).toContain('Вошли одним касанием: 9');

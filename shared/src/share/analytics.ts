@@ -1,6 +1,5 @@
-// Тип карточки для продуктового события share_card (правило №8). Общий для
-// обоих фронтендов; бэк держит парный allow-list в
-// src/analytics/analytics.constants.ts — при добавлении вида синхронь оба.
+// Тип карточки для продуктового события share_card (правило №8). Общий для обоих фронтендов; бэк держит
+// парный allow-list в src/analytics/analytics.constants.ts — при добавлении вида синхронь оба.
 export type ShareCardKind =
   | 'weekly'
   | 'day'
@@ -174,6 +173,7 @@ export const CABINET_SCREEN_SHARE_ON_EVENT = 'cabinet_screen_share_on';
 // Вид «Бывшие клиенты» в кабинете терапевта (записи об ушедших клиентах, только чтение): открыл список. Без меты (правило №7).
 export const CABINET_FORMER_CLIENTS_OPEN_EVENT = 'cabinet_former_clients_open';
 export * from './analyticsCabinetGuide'; // «Справочник» терапевта: cabinet_guide_*
+export * from './loginConfirmAnalytics'; // сверка входа /auth/confirm: login_confirm_*
 
 // Запись клиента из приложения (#546): открыл лист «Записаться на сессию» из «Мой терапевт», без меты; шлётся
 // литералом из ClientBookingSheet (его видит analytics-sync). Созданную бронь (`client_booking_created`) пишет

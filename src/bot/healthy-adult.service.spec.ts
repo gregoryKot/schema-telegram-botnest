@@ -7,6 +7,7 @@ import { HEALTHY_ADULT_PHRASES } from './healthy-adult.data';
 function makeDb() {
   const rows: any[] = [];
   let seq = 0;
+  let schedule: any = null;
   return {
     healthyAdultPhrase: {
       findMany: jest.fn(({ where }: any) => {
@@ -82,6 +83,10 @@ function makeDb() {
         }),
       };
     })(),
+    channelSchedule: {
+      findUnique: jest.fn(() => Promise.resolve(schedule)),
+      set: (row: any) => (schedule = row),
+    },
     // Массив операций — как у Prisma: обе уже начаты, ждём обе.
     $transaction: jest.fn((ops: Promise<unknown>[]) => Promise.all(ops)),
   } as any;
@@ -243,8 +248,16 @@ describe('HealthyAdultService', () => {
     expect(await svc.poolStatus()).toEqual({
       enabled: 5,
       unused: 5,
-      daysLeft: 2, // два поста в день
+      daysLeft: 2, // расписания нет — по умолчанию два поста в день
     });
+  });
+
+  it('poolStatus берёт темп из расписания админки (одна публикация в день)', async () => {
+    const db = makeDb();
+    db.channelSchedule.set({ days: [1, 2, 3, 4, 5, 6, 7], times: ['10:00'] });
+    const svc = new HealthyAdultService(db);
+    await svc.importMany('раз\nдва\nтри\nчетыре\nпять');
+    expect((await svc.poolStatus()).daysLeft).toBe(5);
   });
 
   it('poolStatus не считает уже отзвучавшие фразы остатком', async () => {
