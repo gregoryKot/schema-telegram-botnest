@@ -45,7 +45,11 @@ export function parseGuideAddress(raw: string): GuideMarkAddressParts | null {
 }
 
 /** Копия GUIDE_ADDRESS_RENAMES: старый адрес → новый (`*` — любая статья вида). */
-export const GUIDE_MARK_ADDRESS_RENAMES: Readonly<Record<string, string>> = {};
+export const GUIDE_MARK_ADDRESS_RENAMES: Readonly<Record<string, string>> = {
+  'phase:mode_order/points': 'phase:mode_order/tasks',
+  'phase:session_frame/points': 'phase:session_frame/tasks',
+  'phase:novice_checklist/points': 'phase:novice_checklist/tasks',
+};
 
 /** Адрес после реестра переименований (цепочка до конца, не больше 16 шагов). */
 export function normalizeGuideAddress(
