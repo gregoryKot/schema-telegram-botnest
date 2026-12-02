@@ -71,13 +71,56 @@ export const TECHNIQUES_WITHOUT_SECTION: Readonly<Record<string, KbGap>> = {
   },
 };
 
+const THERAPIST = 'текст говорит о схеме самого терапевта, а не клиента';
+const WORD =
+  'слово стоит в бытовом значении (чувство), а не как название схемы';
+const SUBTYPE =
+  'речь о подтипе Гиперконтролёра, который уже стоит в modeIds; поиск по основам не узнал форму слова';
+
 /**
- * Названия режимов в тексте раздела схемы без режима в её modeIds: `схема→режим`.
+ * Название в тексте записи без связи в поле: `вид:id→id`. Виды: schema и concern, phase — режим в
+ * modeIds; mode — схема, чей modeIds не содержит режим; technique:<вид>:<id> — техника в полях техник.
  * Здоровые режимы (theory в MODES_WITHOUT_SCHEMA) не ищутся: цель работы называют везде.
  */
 export const TEXT_MENTIONS_WITHOUT_LINK: Readonly<Record<string, KbGap>> = {
-  'entitlement→vulnerable_child': {
+  'schema:entitlement→vulnerable_child': {
     kind: 'theory',
     why: 'текст объясняет, что при «чистой» схеме режима нет, а при вторичной он принадлежит исходной схеме',
+  },
+  'mode:vulnerable_child→entitlement': {
+    kind: 'theory',
+    why: 'текст называет схему исключением: у Привилегированности своего Уязвимого Ребёнка нет',
+  },
+  'concern:narcissism→impulsive_child': {
+    kind: 'theory',
+    why: 'противопоставление: стратегическую ложь Манипулятора отличают от спонтанной лжи Импульсивного Ребёнка',
+  },
+  'concern:depression→overcontroller': { kind: 'theory', why: SUBTYPE },
+  'concern:anxiety→overcontroller': { kind: 'theory', why: SUBTYPE },
+  'mode:lonely_child→mistrust': {
+    kind: 'theory',
+    why: 'различение: Недоверие проверяют отдельно, чтобы не спутать его с одиночеством',
+  },
+  'mode:undisciplined_child→unrelenting_standards': {
+    kind: 'theory',
+    why: 'текст о слове «недисциплинированный»: оно может отражать Жёсткие стандарты терапевта',
+  },
+  'mode:compliant_surrenderer→social_isolation': {
+    kind: 'theory',
+    why: 'схема названа в пункте про Избегающего Защитника, а не про Капитулянта',
+  },
+  'mode:helpless_surrenderer→vulnerability': { kind: 'theory', why: WORD },
+  'mode:helpless_surrenderer→self_sacrifice': {
+    kind: 'theory',
+    why: THERAPIST,
+  },
+  'mode:detached_protector→failure': { kind: 'theory', why: THERAPIST },
+  'mode:angry_protector→subjugation': { kind: 'theory', why: THERAPIST },
+  'mode:self_aggrandiser→vulnerability': { kind: 'theory', why: WORD },
+  'mode:self_aggrandiser→subjugation': { kind: 'theory', why: THERAPIST },
+  'mode:self_aggrandiser→self_sacrifice': { kind: 'theory', why: THERAPIST },
+  'technique:concern:neurodivergence→healthy_adult_imagery': {
+    kind: 'theory',
+    why: '«нейронормативный образ Здорового Взрослого» — представление о норме, а не техника в воображении',
   },
 };

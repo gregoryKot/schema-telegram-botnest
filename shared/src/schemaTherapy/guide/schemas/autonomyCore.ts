@@ -14,6 +14,7 @@ export const buildDependenceGuide = (tr: Tr): SchemaGuide => ({
     'helpless_surrenderer',
     'compliant_surrenderer',
     'invincible_oc',
+    'vulnerable_child',
   ],
   inSession:
     '«А что мне делать?», «а так правильно?» про домашнее задание — и терапевт уже в роли спасателя. Приходят обычно за избавлением от тревоги или телесных симптомов и за специалистом, который скажет, как жить; самостоятельности в запросе нет. Помогают только там, где без этого правда не обойтись, и каждый шаг, сделанный самостоятельно, отмечают вслух [Янг, гл. 7]. Схема может проявиться не сразу: клиент дружелюбен, с энтузиазмом берёт любое предложение терапевта, а продвижения нет. Такая картина, особенно после нескольких терапий без результата, — повод заподозрить зависимость [Арнтц, 1.1.2].',
@@ -110,7 +111,7 @@ export const buildVulnerabilityGuide = (tr: Tr): SchemaGuide => ({
     'flashcards',
     'exposure',
   ],
-  moreTechniques: ['future_imagery'],
+  moreTechniques: ['future_imagery', 'behavioral_experiment'],
   betweenSessions: [
     {
       kind: 'task',
