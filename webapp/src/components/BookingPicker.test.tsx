@@ -197,7 +197,7 @@ describe('BookingPicker — выбор слота и обязательные п
     fireEvent.click(screen.getByText(timeLabel(SLOT_A.startsAt)));
     expect(screen.getByLabelText('Имя *').className).toContain('ym-disable-keys');
     expect(screen.getByLabelText('Где вам удобнее отвечать *').className).toContain('ym-disable-keys');
-    expect(screen.getByPlaceholderText('Пара слов о том, с чем хотите разобраться').className).toContain('ym-disable-keys');
+    expect(screen.getByPlaceholderText('С чем хотите разобраться').className).toContain('ym-disable-keys');
   });
 });
 
