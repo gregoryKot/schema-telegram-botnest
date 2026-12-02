@@ -166,7 +166,7 @@ export const PATTERNS = [
 export const EXCLUDE = [
   // Маркетинг сайта — не привязан к addressForm (CLAUDE.md: «Лендинг/статьи/
   // игра сайта — маркетинг, не привязаны к addressForm, их не трогаем»).
-  /webapp\/src\/pages\/(LandingPage|ProductLandingPage|ArticlesPage|GamePage|ReviewsPage|articleDiagrams)/,
+  /webapp\/src\/pages\/(LandingPage|ProductLandingPage|ArticlesPage|articleData|GamePage|ReviewsPage|articleDiagrams)/,
   // Публичный лендинг психолога (запись на сессию до входа) — тот же
   // маркетинг, просто в отдельной папке/компоненте. Проверено: ни один файл
   // папки, ни BookingPicker не импортируют useTr/useAddressForm — форма там
