@@ -107,11 +107,13 @@ export const PRACTICE_NOTE_LINKS_3: Record<string, NoteLinks> = {
       'defectiveness',
       'vulnerability',
       'subjugation',
+      'mistrust',
     ],
     techniques: ['empathic_confrontation'],
   },
   parent_child_collusion: {
     modeIds: [
+      'punitive_critic',
       'vulnerable_child',
       'lonely_child',
       'dependent_child',

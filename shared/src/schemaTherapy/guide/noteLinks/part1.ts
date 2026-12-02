@@ -213,7 +213,7 @@ export const PRACTICE_NOTE_LINKS_1: Record<string, NoteLinks> = {
       'angry_protector',
       'punitive_critic',
     ],
-    schemaIds: ['abandonment'],
+    schemaIds: ['abandonment', 'defectiveness'],
     techniques: ['empathic_confrontation'],
   },
   romance_and_partner: {

@@ -3,6 +3,14 @@ import type { KbGap } from './gaps';
 
 export const NOTE_TEXT_MENTIONS_WITHOUT_LINK: Readonly<Record<string, KbGap>> =
   {
+    'note:questionnaires→emotional_inhibition': {
+      kind: 'theory',
+      why: 'перечень шкал YSQ-R: заметка объясняет нумерацию опросника, а не работу со схемой',
+    },
+    'note:questionnaires→emotion_inhibition_fear': {
+      kind: 'theory',
+      why: 'перечень шкал YSQ-R: заметка объясняет нумерацию опросника, а не работу со схемой',
+    },
     'technique:note:therapist_wellbeing→mindfulness': {
       kind: 'theory',
       why: '«Осознанность самого терапевта» — бытовое слово о внимательности, а не отсылка к технике',

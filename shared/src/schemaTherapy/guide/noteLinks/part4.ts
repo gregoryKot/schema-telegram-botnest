@@ -132,6 +132,7 @@ export const PRACTICE_NOTE_LINKS_4: Record<string, NoteLinks> = {
       'demanding_critic',
       'overcontroller',
     ],
+    schemaIds: ['abandonment'],
     techniques: ['healthy_adult_plan'],
   },
   healthy_adult_messages: {
