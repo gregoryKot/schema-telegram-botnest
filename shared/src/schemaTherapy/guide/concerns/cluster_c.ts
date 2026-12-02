@@ -28,6 +28,7 @@ export const buildClusterCGuide: ConcernGuideBuilder = (tr) => ({
     'defectiveness',
     'emotional_inhibition',
     'unrelenting_standards',
+    'emotion_inhibition_fear',
   ],
   ...CLUSTER_C_SECTIONS,
   evidence: clusterCEvidence,

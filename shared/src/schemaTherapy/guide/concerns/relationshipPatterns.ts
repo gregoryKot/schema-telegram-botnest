@@ -12,6 +12,12 @@ export const buildRelationshipPatternsGuide: ConcernGuideBuilder = (tr) => ({
   comorbidity: [
     'Расстройство у одного из партнёров — зависимость, ПТСР, депрессия, пограничное расстройство, анорексия, биполярное расстройство — влияет на близость и усложняет случай. Это требует более тщательной подготовки терапевта, а не меньшей [Симеоне-ДиФранческо, гл. 4].',
   ],
+  modeIds: [
+    'vulnerable_child',
+    'compliant_surrenderer',
+    'avoidant_protector',
+    'healthy_adult',
+  ],
   schemaIds: [
     'mistrust',
     'punitiveness_others',
