@@ -2,7 +2,7 @@
 // режим, названный «схемой», строчное имя схемы после «схема», «Карающий режим родителя».
 // Каждое правило — образец и контрольный образец (правило №15 CLAUDE.md).
 import { runGate } from './gate-sandbox';
-import { loadRegexList } from './pattern-loader';
+import { importExport, loadRegexList } from './pattern-loader';
 
 const OK_PREFIX = '✓ терминология схема-терапии:';
 
@@ -85,5 +85,16 @@ describe('check-schema-terms.mjs: имя схемы после «схема» �
     expectGreen('готовой формулировкой «у меня схема покинутости»');
     // Контроль: та же фраза вне цитаты по-прежнему красная.
     expectRed('у меня схема покинутости', 'с заглавной');
+  });
+});
+
+describe('schema-terms-book.mjs: правила входят в общий RULES', () => {
+  it('каждый id из BOOK_RULES есть в RULES schema-terms-rules.mjs', () => {
+    const ids = (file: string, name: string) =>
+      JSON.parse(importExport(file, name, '(list) => list.map((r) => r.id)')) as string[];
+    const book = ids('schema-terms-book.mjs', 'BOOK_RULES');
+    expect(book.length).toBeGreaterThanOrEqual(9);
+    const all = new Set(ids('schema-terms-rules.mjs', 'RULES'));
+    for (const id of book) expect(all.has(id)).toBe(true);
   });
 });
