@@ -70,7 +70,7 @@
 .tb-task.cp-task--done .tb-task-text { color: var(--text-sub); font-weight: 500; }
 .tb-task.cp-task--done .pp-row-art { opacity: .7; }
 .tb-task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; }
-/* Список уже 340px (320/360, r2): срок и ярлык статуса не помещаются в одну строку рядом с корзиной у всех строк —
+/* Список уже 340px (320/360, r2): срок и ярлык статуса не помещаются в одну строку рядом с меню «···» у всех строк —
    ярлык прыгал (у одной строки рядом со сроком, у пяти — под ним). Ярлык всегда под сроком — одно место. */
 @container cp-task-list (max-width: 340px) {
   .tb-task-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -262,12 +262,9 @@
 .pl-advice-head { min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
 .pl-advice-head::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
 .pl-advice-head[aria-expanded='true']::after { transform: rotate(-135deg); }
-/* «Из плана» в форме итогов: строка пункта между линиями — слева текст и ярлык, справа тихие «Сделано» / «Отложить». */
+/* «Из плана» в форме итогов: строка пункта между линиями — слева отметка «работали» с текстом, справа меню «···». */
 .spb-group { display: flex; flex-direction: column; gap: 4px; }
 .spb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; border-top: 1px solid var(--panel-line); }
 .spb-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.spb-acts { display: flex; flex-direction: column; align-items: flex-end; }
-.spb-acts .ds-btn.is-on { color: var(--accent); text-decoration-color: currentColor; font-weight: 700; }
-@media (min-width: 641px) { .spb-acts { flex-direction: row; gap: 8px; } }
 .ds-link.pl-work { color: var(--text-sub); font-weight: 400; font-size: 13px; text-decoration: none; }
 .spb-note { margin-top: 6px; color: var(--text-sub); }

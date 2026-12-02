@@ -56,20 +56,20 @@ describe('ClientTasksTab', () => {
   // QA 2026-11: квадрат 22×22 с рамкой акцента слева выглядел чекбоксом, но
   // на нажатие не отвечал — терапевт задание клиента не отмечает. Статус — один
   // тихий ярлык на бумаге (pp-tag, b31) под названием, нажимаемого на вид квадрата нет.
-  it('статус задания — один ярлык pp-tag, квадрата-«чекбокса» нет', () => {
+  it('статус задания — ярлык pp-tag только у отличного от «В работе», квадрата-«чекбокса» нет', () => {
     const detail = detailOf({ clientTasks: [task(1, {}), task(2, { done: true, completedAt: '2026-10-05T10:00:00Z' })], setShowAssign: vi.fn() });
     const { container } = render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
     expect(container.querySelector('.tb-check')).toBeNull();
     const rows = [...container.querySelectorAll('.tb-task')];
     expect(rows).toHaveLength(2);
+    expect(rows.map((row) => row.querySelectorAll('.pp-tag').length)).toEqual([0, 1]);
     for (const row of rows) {
-      expect(row.querySelectorAll('.pp-tag')).toHaveLength(1);
       expect(row.querySelector('.ds-badge')).toBeNull();
       expect(row.querySelector('[role="checkbox"], input[type="checkbox"]')).toBeNull();
       expect(row.firstElementChild?.className).toBe('pp-row-art'); // знак задания, дальше основной блок
       expect(row.querySelector('.cp-task-body')).not.toBeNull();
     }
-    expect(rows.map(r => r.querySelector('.pp-tag')?.textContent)).toEqual(['В работе', 'Выполнено']);
+    expect(rows.map(r => r.querySelector('.pp-tag')?.textContent)).toEqual([undefined, 'Выполнено']);
   });
 
   // Регрессия: терапевт видел сырой id режима «invincible_oc» вместо
