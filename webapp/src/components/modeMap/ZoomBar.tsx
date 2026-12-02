@@ -1,4 +1,4 @@
-import { useReactFlow, useStore } from '@xyflow/react';
+import { useReactFlow, useViewportStore } from '@xyflow/react';
 import { MMIcon } from '../modeMapIcons';
 import { TbBtn } from './ToolbarControls';
 import { useHandleZoomVar } from './handleZoom';
@@ -9,7 +9,7 @@ import { useHandleZoomVar } from './handleZoom';
 // возвращает 100%. Здесь же зум держит зону ручек связи под пальцем (handleZoom.ts).
 export function ZoomBar({ onFit }: { onFit: () => void }) {
   const { zoomIn, zoomOut, zoomTo } = useReactFlow();
-  const pct = useStore(s => Math.round(s.transform[2] * 100));
+  const pct = useViewportStore(s => Math.round(s.transform[2] * 100));
   useHandleZoomVar();
   return (
     <div className="ds-card mm2-toolbar mm2-zoombar">
