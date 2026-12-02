@@ -17,7 +17,7 @@ describe('метка «у клиента» в списке справочник�
   it('у режимов и схем клиента есть, у остальных нет', () => {
     const { container } = render(
       <GuideClientScope client={client} modeIds={['vulnerable_child']} schemaIds={['failure']} concernIds={['bpd']}>
-        <GuideReferenceList groups={groups} layout="groups" onOpen={() => {}} />
+        <GuideReferenceList groups={groups} layout="tiles" onOpen={() => {}} />
       </GuideClientScope>,
     );
     const tagged = [...container.querySelectorAll('button')].filter((b) => b.querySelector('.gd-client-tag')).map((b) => b.textContent);
@@ -25,7 +25,7 @@ describe('метка «у клиента» в списке справочник�
   });
 
   it('без клиента меток нет', () => {
-    const { container } = render(<GuideReferenceList groups={groups} layout="groups" onOpen={() => {}} />);
+    const { container } = render(<GuideReferenceList groups={groups} layout="tiles" onOpen={() => {}} />);
     expect(container.querySelector('.gd-client-tag')).toBeNull();
   });
 });

@@ -40,7 +40,7 @@ export function GuideReference({ onRetry, client, openAddress }: {
 
 /**
  * Поиск по названиям и текстам листов, вкладки разделов на линии (LineTabs; у «Схем» справа — вид)
- * и список. Пустой раздел в переключатель не попадает. Листы — useReferenceSheets.
+ * и список: вкладка — карточки групп, тап раскрывает её записи на месте (смена вкладки сворачивает). Пустой раздел в переключатель не попадает. Листы — useReferenceSheets.
  */
 function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { texts: Guide; client?: GuideMarkClient; openAddress?: string }) {
   const form = useAddressForm();
@@ -81,7 +81,7 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
       {schemaTable && <GuideSchemaTable groups={ref.schemas} guides={schemaGuides} onOpen={open} onMark={markCoping} />}
       {!schemaTable && (searching && found.length === 0
         ? <p className="ds-empty">Ничего не нашлось</p>
-        : <GuideReferenceList groups={searching ? found : ref[tab]} layout={referenceLayout(tab, searching)} onOpen={open} />)}
+        : <GuideReferenceList key={searching ? 'search' : tab} groups={searching ? found : ref[tab]} layout={referenceLayout(tab, searching)} onOpen={open} />)}
       {sheets}
     </div>
   );
