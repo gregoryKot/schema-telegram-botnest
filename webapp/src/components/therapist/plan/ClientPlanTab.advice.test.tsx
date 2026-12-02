@@ -80,4 +80,20 @@ describe('ClientPlanTab — «Справочник советует»', () => {
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(h.trackEvent).toHaveBeenCalledWith('guide_client_context_open', { from: 'plan_advice', kind: 'schema' });
   });
+
+  it('клиент с режимом: строка заметки «Для терапевта» открывает её лист, событие kind note', async () => {
+    h.getTherapyPlan.mockResolvedValue([]);
+    view(makeClientDetail({ selectedClient: client, localConcept: {}, activeModeIds: ['vulnerable_child'] }));
+    const note = (await screen.findAllByText('Для терапевта'))[0].closest('button')!;
+    fireEvent.click(note);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(h.trackEvent).toHaveBeenCalledWith('guide_client_context_open', { from: 'plan_advice', kind: 'note' });
+  });
+
+  it('клиент без режимов и схем: заметок нет', async () => {
+    h.getTherapyPlan.mockResolvedValue([]);
+    view(makeClientDetail({ selectedClient: client, localConcept: {}, activeConcernIds: ['bpd'] }));
+    await screen.findByRole('button', { name: /Пограничное расстройство/ });
+    expect(screen.queryByText('Для терапевта')).toBeNull();
+  });
 });

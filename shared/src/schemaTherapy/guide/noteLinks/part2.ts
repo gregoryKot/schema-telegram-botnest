@@ -1,0 +1,237 @@
+import type { NoteLinks } from './types';
+
+/** Связи заметок «Для терапевта» с режимами, схемами и техниками: часть 2. */
+export const PRACTICE_NOTE_LINKS_2: Record<string, NoteLinks> = {
+  group_techniques: {
+    modeIds: [
+      'vulnerable_child',
+      'abandoned_child',
+      'detached_protector',
+      'avoidant_protector',
+      'punitive_critic',
+    ],
+    techniques: ['safety_bubble'],
+  },
+  group_plan_vs_mode: {
+    modeIds: ['vulnerable_child', 'angry_child', 'demanding_critic'],
+    schemaIds: ['social_isolation'],
+    techniques: ['safety_bubble'],
+  },
+  self_practice_group_day: {
+    modeIds: ['vulnerable_child'],
+    techniques: ['good_parent_script', 'safety_bubble'],
+  },
+  group_aggressor_limits: {
+    modeIds: [
+      'vulnerable_child',
+      'angry_child',
+      'compliant_surrenderer',
+      'angry_protector',
+      'bully_attack',
+    ],
+    schemaIds: ['mistrust'],
+    techniques: ['empathic_confrontation'],
+  },
+  group_witnessed_confrontation: {
+    modeIds: ['vulnerable_child', 'self_aggrandiser', 'bully_attack'],
+    schemaIds: ['defectiveness'],
+  },
+  therapist_schemas_in_group: {
+    modeIds: ['vulnerable_child'],
+    schemaIds: ['approval_seeking', 'defectiveness', 'failure', 'subjugation'],
+  },
+  naming_modes_with_client: { modeIds: ['self_aggrandiser'] },
+  lying_in_therapy: {
+    modeIds: ['impulsive_child', 'manipulative'],
+    schemaIds: ['mistrust'],
+  },
+  group_formats: { techniques: ['empathic_confrontation'] },
+  group_inpatient: {
+    schemaIds: ['abandonment', 'mistrust', 'defectiveness', 'subjugation'],
+    techniques: ['empathic_confrontation'],
+  },
+  group_brief_cbt: {
+    modeIds: [
+      'vulnerable_child',
+      'angry_child',
+      'compliant_surrenderer',
+      'demanding_critic',
+    ],
+    schemaIds: ['insufficient_self_control', 'self_sacrifice'],
+    techniques: ['empathic_confrontation'],
+  },
+  group_psychodynamic: {
+    schemaIds: [
+      'social_isolation',
+      'unrelenting_standards',
+      'abandonment',
+      'defectiveness',
+      'failure',
+      'self_sacrifice',
+    ],
+    techniques: ['behavioral_experiment', 'socratic_dialogue'],
+  },
+  group_mode_roleplay: {
+    modeIds: ['vulnerable_child', 'angry_child', 'punitive_critic'],
+  },
+  deliberate_practice: {
+    modeIds: ['punitive_critic'],
+    techniques: ['empathic_confrontation'],
+  },
+  online_format: {
+    modeIds: ['vulnerable_child'],
+    schemaIds: [
+      'emotional_deprivation',
+      'approval_seeking',
+      'abandonment',
+      'mistrust',
+      'failure',
+      'entitlement',
+      'subjugation',
+    ],
+    techniques: ['limit_setting'],
+  },
+  first_session: {
+    modeIds: [
+      'vulnerable_child',
+      'compliant_surrenderer',
+      'helpless_surrenderer',
+      'detached_protector',
+      'angry_protector',
+      'punitive_critic',
+      'self_aggrandiser',
+      'overcontroller',
+    ],
+    schemaIds: [
+      'emotional_deprivation',
+      'approval_seeking',
+      'emotional_inhibition',
+      'unrelenting_standards',
+      'abandonment',
+      'mistrust',
+      'defectiveness',
+      'dependence',
+      'failure',
+      'entitlement',
+      'self_sacrifice',
+      'negativity',
+    ],
+    techniques: ['window_of_tolerance'],
+  },
+  complaint_to_mode: { modeIds: ['vulnerable_child', 'punitive_critic'] },
+  story_as_mode_signal: {
+    modeIds: [
+      'guilt_critic',
+      'vulnerable_child',
+      'compliant_surrenderer',
+      'detached_protector',
+      'angry_protector',
+      'suspicious_oc',
+      'punitive_critic',
+      'self_aggrandiser',
+      'overcontroller',
+      'pollyanna',
+    ],
+    schemaIds: ['emotional_deprivation', 'subjugation', 'self_sacrifice'],
+  },
+  sexuality_and_modes: {
+    modeIds: [
+      'vulnerable_child',
+      'compliant_surrenderer',
+      'detached_protector',
+      'detached_self_soother',
+      'punitive_critic',
+    ],
+    schemaIds: [
+      'emotional_deprivation',
+      'mistrust',
+      'entitlement',
+      'self_sacrifice',
+    ],
+  },
+  questionnaires: {
+    modeIds: ['detached_protector'],
+    schemaIds: [
+      'emotional_deprivation',
+      'approval_seeking',
+      'unrelenting_standards',
+      'mistrust',
+      'defectiveness',
+      'vulnerability',
+      'enmeshment',
+      'failure',
+      'entitlement',
+      'subjugation',
+      'self_sacrifice',
+    ],
+  },
+  temperament: { modeIds: ['compliant_surrenderer', 'bully_attack'] },
+  positive_patterns_in_session: {
+    modeIds: ['detached_protector'],
+    schemaIds: ['mistrust'],
+    techniques: ['limited_reparenting'],
+  },
+  history_interview: { schemaIds: ['emotional_deprivation'] },
+  case_conceptualization: {
+    modeIds: [
+      'attention_seeker',
+      'guilt_critic',
+      'vulnerable_child',
+      'dependent_child',
+      'compliant_surrenderer',
+      'detached_protector',
+      'bully_attack',
+    ],
+    schemaIds: [
+      'social_isolation',
+      'unrelenting_standards',
+      'abandonment',
+      'mistrust',
+      'defectiveness',
+      'dependence',
+      'vulnerability',
+      'enmeshment',
+      'failure',
+      'entitlement',
+      'subjugation',
+    ],
+    techniques: ['empathic_confrontation'],
+  },
+  childhood_experience_types: {
+    schemaIds: ['emotional_deprivation', 'abandonment'],
+  },
+  coping_style_in_session: {
+    modeIds: ['bully_attack'],
+    schemaIds: ['mistrust', 'failure', 'subjugation'],
+  },
+  mode_family_by_feeling: {
+    modeIds: [
+      'vulnerable_child',
+      'impulsive_child',
+      'compliant_surrenderer',
+      'punitive_critic',
+    ],
+  },
+  schema_vs_mode_vs_belief: { modeIds: ['punitive_critic'] },
+  therapy_aims: {
+    modeIds: ['vulnerable_child', 'impulsive_child', 'punitive_critic'],
+    schemaIds: ['unrelenting_standards'],
+    techniques: ['empathic_confrontation'],
+  },
+  evidence_limits: {
+    modeIds: [
+      'vulnerable_child',
+      'impulsive_child',
+      'avoidant_protector',
+      'self_aggrandiser',
+    ],
+  },
+  session_structure: {
+    modeIds: ['vulnerable_child', 'detached_protector', 'self_aggrandiser'],
+    techniques: ['chairwork', 'empathic_confrontation'],
+  },
+  self_disclosure: {
+    modeIds: ['vulnerable_child', 'detached_protector', 'demanding_critic'],
+    schemaIds: ['mistrust', 'defectiveness', 'dependence'],
+  },
+};
