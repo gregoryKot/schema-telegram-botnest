@@ -44,10 +44,9 @@ export const betweenSeed = (item: BetweenSessionsItem): PlanSeed =>
 /** Пункт «Что делать» листа схемы: рубрика — канал метода по смыслу пункта, текст по предложениям. */
 export const interventionSeed = (text: string): PlanSeed => seedFor('schema', 'interventions', splitSentences(text));
 
-/** Техника с её листа — пунктом «На сессии»: название; адрес — её «Как проводить». */
-export const techniqueDraft = (t: Pick<TechniqueGuide, 'id' | 'name'>): PlanDraft => ({
-  rubric: 'session', field: 'steps', label: t.name, parts: [t.name], sourceAddress: articleAddress('technique', t.id)('steps'),
-});
+/** Техника с её листа — пунктом «На сессии» по реестру (`technique.summary`): название, адрес — её «Суть». */
+export const techniqueDraft = (t: Pick<TechniqueGuide, 'id' | 'name'>): PlanDraft =>
+  planDraft(seedFor('technique', 'summary', [t.name], { label: t.name }), { kind: 'technique', id: t.id });
 
 /** Запись любого вида, из которой берут пункт. */
 export interface PlanFrom { kind: GuideArticleKind; id: string }
