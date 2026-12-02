@@ -70,9 +70,13 @@ describe('PracticesService — practice read-after-write', () => {
 
     await svc.deletePractice(1n, first.id);
 
-    expect(await svc.getPractices(1n, 'attachment')).toHaveLength(1);
+    const [second] = await svc.getPractices(1n, 'attachment');
     const [plan] = await svc.getPlanHistory(1n, 100000);
     expect(plan.practiceText).toBe('позвонить другу');
+
+    await svc.deletePractice(1n, second.id);
+    const [scrubbed] = await svc.getPlanHistory(1n, 100000);
+    expect(scrubbed.practiceText).toBe('Практика удалена');
   });
 
   it('deletePractice чужим userId не удаляет запись', async () => {
