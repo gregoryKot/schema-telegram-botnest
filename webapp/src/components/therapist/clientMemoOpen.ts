@@ -14,5 +14,8 @@ export function memoStartsOpen(client: Pick<TherapyClientSummary, 'telegramId' |
 /** Раскрыта ли «О клиенте» на «Обзоре» и как её раскрыть из ряда действий; раскрытие помнится за клиентом. */
 export function useMemoOpen(client: Pick<TherapyClientSummary, 'telegramId' | 'memo'>): [boolean, () => void] {
   const [openedFor, setOpenedFor] = useState<UserId | null>(null);
-  return [openedFor === client.telegramId || memoStartsOpen(client), () => setOpenedFor(client.telegramId)];
+  const open = openedFor === client.telegramId || memoStartsOpen(client);
+  // Раскрытая остаётся раскрытой: стёрли текст и сохранили — поле и «Сохранено» на месте, а не сворачиваются в ряд.
+  if (open && openedFor !== client.telegramId) setOpenedFor(client.telegramId);
+  return [open, () => setOpenedFor(client.telegramId)];
 }

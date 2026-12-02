@@ -74,6 +74,14 @@ describe('ClientOverviewTab', () => {
     expect(within(acts).queryByRole('button', { name: '+ Добавить о клиенте' })).toBeNull();
   });
 
+  it('заметку стёрли и сохранили — поле остаётся раскрытым, «+ Добавить о клиенте» не возвращается', () => {
+    const withMemo = { ...client, memo: 'Работает врачом' } as unknown as TherapyClientSummary;
+    const { rerender } = render(<ClientOverviewTab selectedClient={withMemo} detail={detailOf()} />);
+    rerender(<ClientOverviewTab selectedClient={{ ...withMemo, memo: null } as unknown as TherapyClientSummary} detail={detailOf()} />);
+    expect(screen.getByLabelText('О клиенте')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '+ Добавить о клиенте' })).toBeNull();
+  });
+
   it('ряд действий: онлайн-клиенту — тест на схемы, офлайн — нет; пустой концепт — без экспорта; заметка есть — без «Добавить»', () => {
     const setClientTab = vi.fn();
     const online = { ...client, telegramId: 7, memo: 'Работает врачом' } as unknown as TherapyClientSummary;
