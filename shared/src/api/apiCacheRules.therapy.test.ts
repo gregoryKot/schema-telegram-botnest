@@ -254,6 +254,7 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
         '/api/therapy/tasks/client/57',
         '/api/therapy/tasks/all',
         '/api/therapy/clients',
+        '/api/therapy/plan/57',
       ]);
       applyMutationInvalidation(method, path, undefined);
       expect(await refetched(f)).toEqual({
@@ -261,6 +262,7 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
         '/api/therapy/tasks/client/57': 2,
         '/api/therapy/tasks/all': 2,
         '/api/therapy/clients': 1,
+        '/api/therapy/plan/57': 2, // пункт плана теряет «выдано заданием»
       });
     }
   });

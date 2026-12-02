@@ -70,6 +70,8 @@ export interface PlanItem {
   source: PlanSource | null;
   /** Задание, которым пункт выдан клиенту; задание удалили — null. */
   taskId: number | null;
+  /** Выданное задание сделано (true), «не вышло» (false); null — открыто. Старый ответ без поля — как null. */
+  taskDone?: boolean | null;
   /** Фаза пути клиента (pathModel.ts), к которой отнесён пункт; null — вне фаз. */
   phaseId: number | null;
   createdAt: string;
