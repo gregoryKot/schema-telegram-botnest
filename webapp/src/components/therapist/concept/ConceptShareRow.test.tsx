@@ -81,8 +81,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     await openTab(null);
     expect(toggle().getAttribute('aria-checked')).toBe('false');
     const hint = document.getElementById(toggle().getAttribute('aria-describedby')!)!;
-    expect(hint.textContent).toMatch(/убеждением.*проявлением.*потребности/);
-    expect(hint.textContent).toMatch(/Истоки и задачи терапии клиент не увидит/);
+    expect(hint.textContent).toMatch(/Клиент увидит схему случая в «Мой терапевт», без истоков и задач терапии/);
   });
 
   it('включение зовёт PATCH и отражает ответ: тумблер включён, подпись с днём показа, событие { on: true }', async () => {
