@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 vi.mock('../../api', () => ({ api: { trackEvent: vi.fn() } }));
 import { api, type TherapyClientSummary } from '../../api';
 import { ClientMemoCard } from './ClientMemoCard';
+import { memoStartsOpen } from './clientMemoOpen';
 import { describeCrisisField } from '../../test-support/crisisCardHarness';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
@@ -13,19 +14,27 @@ afterEach(() => { cleanup(); localStorage.clear(); });
 const clientWith = (memo: string | null) => ({ telegramId: 5, memo }) as unknown as TherapyClientSummary;
 const setup = (memo: string | null, ok = true) => {
   const saveSessionInfo = vi.fn().mockResolvedValue(ok);
-  render(<ClientMemoCard client={clientWith(memo)} detail={{ saveSessionInfo }} />);
-  if (!memo) fireEvent.click(screen.getByRole('button', { name: '+ Добавить о клиенте' }));
+  render(<ClientMemoCard client={clientWith(memo)} detail={{ saveSessionInfo }} open />);
   return { saveSessionInfo, field: screen.getByRole('textbox') as HTMLTextAreaElement };
 };
 
 describe('ClientMemoCard', () => {
-  it('пустая заметка свёрнута в строку «Добавить о клиенте»; тап раскрывает поле', () => {
-    render(<ClientMemoCard client={clientWith(null)} detail={{ saveSessionInfo: vi.fn() }} />);
-    expect(screen.queryByRole('textbox')).toBeNull();
-    expect(screen.queryByRole('heading')).toBeNull(); // подпись «О клиенте» над строкой «+ Добавить о клиенте» — дубль
-    fireEvent.click(screen.getByRole('button', { name: '+ Добавить о клиенте' }));
+  it('свёрнутая заметка не рисуется вовсе; раскрыли снаружи — поле с фокусом', () => {
+    const detail = { saveSessionInfo: vi.fn() };
+    const { container, rerender } = render(<ClientMemoCard client={clientWith(null)} detail={detail} open={false} />);
+    expect(container.innerHTML).toBe('');
+    rerender(<ClientMemoCard client={clientWith(null)} detail={detail} open />);
     expect(screen.getByRole('textbox')).toBe(document.activeElement);
     expect(screen.getByRole('heading', { name: 'О клиенте' })).toBeTruthy();
+  });
+
+  it('memoStartsOpen: раскрыта с порога при сохранённом тексте или черновике, иначе свёрнута', () => {
+    expect(memoStartsOpen(clientWith(null))).toBe(false);
+    expect(memoStartsOpen(clientWith('любит рисовать'))).toBe(true);
+    render(<ClientMemoCard client={clientWith(null)} detail={{ saveSessionInfo: vi.fn() }} open />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'черновик' } });
+    cleanup(); // размонтирование сбрасывает черновик в хранилище
+    expect(memoStartsOpen(clientWith(null))).toBe(true);
   });
 
   it('показывает сохранённый текст; «Сохранить» появляется только при правке и пропадает, если вернули прежний', () => {

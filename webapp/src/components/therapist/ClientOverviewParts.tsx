@@ -1,4 +1,4 @@
-// Части «Обзора» карточки клиента (b30), вынесенные из ClientOverviewTab: «Последние записи» и пустой «Обзор».
+// Части «Обзора» карточки клиента (b30), вынесенные из ClientOverviewTab: «Последние записи».
 import { fmtDate } from '../../utils/format';
 import { SignArt } from '../art/SignArt';
 import { noteLook } from './noteLook';
@@ -27,16 +27,6 @@ export function OverviewEntries({ entries, onAll }: { entries: DiaryPreviewRow[]
           <span className="ds-sub tk-entry-date">{fmtDate(e.date)}</span>
         </div>
       ))}
-    </section>
-  );
-}
-
-/** Пустой «Обзор» нового клиента — строка-ссылка на вкладку концептуализации (#2047): сцена и крупная кнопка
- *  дублировали вкладку «Концептуализация» рядом. */
-export function OverviewEmpty({ onOpen }: { onOpen: () => void }) {
-  return (
-    <section className="pp-block tk-leaf">
-      <button type="button" className="ds-link tk-add-row" onClick={onOpen}>+ Заполнить концептуализацию</button>
     </section>
   );
 }

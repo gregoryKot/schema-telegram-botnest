@@ -1,6 +1,7 @@
 import { MODE_GROUPS } from '../../../schemaTherapyData';
 import { modeLook } from '../../../../../shared/src/theme/entityLook';
 import { groupSchemasByDomain } from '../clientOverviewModel';
+import '../../../styles/therapist-concept.css'; // tcp-sch-*: строки схем берёт и «Обзор»
 import { DigestChips } from '../../../../../shared/src/therapy/conceptGraph/DigestChips';
 
 // Спокойный вид карточек «Поля»: только выбранное, без кнопок-переключателей. Схемы — по строке на домен: тихая подпись
@@ -19,7 +20,6 @@ export function SelectedSchemas({ ids }: { ids: string[] }) {
     </div>
   );
 }
-
 export function SelectedModes({ ids }: { ids: string[] }) {
   if (ids.length === 0) return null;
   const items = MODE_GROUPS.flatMap((group) =>

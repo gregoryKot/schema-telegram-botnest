@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Лист клиента «Всех клиентов» (#1840, П1): оттенок и знак по состоянию, встреча, схемы «ещё N»,
+// Лист клиента «Всех клиентов» (#1840, П1): оттенок по состоянию, без знака-картинки, встреча, схемы «ещё N»,
 // полоски за 14 дней или «нет отметок»; у пропавшего — сколько молчит, у офлайн — приглашение.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
@@ -21,13 +21,13 @@ const text = (root: HTMLElement, sel: string) => root.querySelector(sel)?.textCo
 const hue = (root: HTMLElement) => (root.querySelector('.tc-paper') as HTMLElement).style.getPropertyValue('--h');
 
 describe('ClientCard — лист клиента', () => {
-  it('отмечается: шалфей, знак, схемы «две · ещё 4», полоски вместо «нет отметок»', () => {
+  it('отмечается: шалфей без знака, схемы «две · ещё 4», полоски вместо «нет отметок»', () => {
     const root = card(client({
       todayIndex: 6, daysSinceActive: 0, streak: 12, schemaIds: schemas.map((s) => s.id),
       recentIndexHistory: [6, 5, null, 7],
     }));
     expect(hue(root)).toBe('135');
-    expect(root.querySelector('.tc-paper-sign svg')).not.toBeNull();
+    expect(root.querySelector('svg')).toBeNull();
     expect(text(root, '.tc-schemas')).toMatch(/^[^·]+\u00a0· [^·]+\u00a0· ещё\u00a04$/);
     expect(text(root, '.tc-paper-sub')).toBe('активность сегодня · 12 дней подряд');
     expect(root.querySelectorAll('.tc-spark > i')).toHaveLength(4);
@@ -41,12 +41,14 @@ describe('ClientCard — лист клиента', () => {
     expect(root.querySelector('.tc-spark')).toBeNull();
   });
 
-  it('офлайн: солома, «Встреча не назначена», приглашение тихим текстом без полосок', () => {
+  it('офлайн: солома, «Встреча не назначена», статус и приглашение одной строкой, без полосок', () => {
     const root = card(client({ telegramId: -3 }));
     expect(hue(root)).toBe('70');
     expect(text(root, '.tc-when')).toBe('Встреча не назначена');
+    expect(text(root, '.tc-paper-sub')).toBe('Офлайн · Пригласить в приложение');
     expect(text(root, '.tc-invite-cta')).toBe('Пригласить в приложение');
-    expect(root.querySelector('.tc-spark, .tc-paper-sub')).toBeNull();
+    expect(root.textContent).not.toContain('записи только в кабинете');
+    expect(root.querySelector('.tc-spark, .tc-schemas')).toBeNull();
   });
 
   it('отметка о заданиях — рядом с активностью; без пропа её нет', () => {
