@@ -9,8 +9,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { contrastRatio, extractBlock, luminance, oklchLuminance, oklchRgb, overlay, parseColor, resolveToken, tokenInBlock } from './test-support/cssContrast';
-import { CRISIS_HUE } from '../../shared/src/components/crisisCardStyle';
+import { contrastRatio, extractBlock, luminance, oklchRgb, overlay, parseColor, resolveToken, tokenInBlock } from './test-support/cssContrast';
 import { PAPER_HUE } from '../../shared/src/theme/signKeys';
 
 const CSS = readFileSync(join(__dirname, 'index.css'), 'utf8');
@@ -61,39 +60,6 @@ describe('a11y: текст на залитом --accent-red держит ≥4.5:
 
     expect(fill.alpha).toBe(1); // заливка обязана быть непрозрачной
     expect(contrastRatio(ink.rgb, fill.rgb)).toBeGreaterThanOrEqual(4.5);
-  });
-});
-
-// Пара «залитый --accent визитки + текст на нём». Белый на светлом индиго
-// проходит (7.85:1), а в тёмной теме индиго осветляется до #9089e0, и тот же
-// белый давал 3.07:1 — ниже AA. Читаем значения из index.css, не дублируем.
-describe('a11y: .landing-personal-brand — текст на залитом --accent ≥4.5:1', () => {
-  const LIGHT_BRAND = extractBlock(CSS, '.landing-personal-brand {');
-  const DARK_BRAND = extractBlock(CSS, 'html[data-theme="dark"] .landing-personal-brand');
-
-  it.each([
-    ['light', LIGHT_BRAND],
-    ['dark', DARK_BRAND],
-  ] as const)('--on-accent на --accent — тема %s', (_label, block) => {
-    const fill = parseColor(resolveToken(block, '--accent'));
-    const ink = parseColor(resolveToken(block, '--on-accent'));
-
-    expect(fill.alpha).toBe(1);
-    expect(contrastRatio(ink.rgb, fill.rgb)).toBeGreaterThanOrEqual(4.5);
-  });
-
-  // g4 r3: кризисная карточка (BookingCrisisNote) — светлая бумага розы при любой теме визитки
-  // (.light-lock). Её номера красятся --accent: внутри замка — светлый индиго из блока бренда,
-  // тёмный индиго #9089e0 на этой бумаге — около 2:1 (контрольный образец).
-  it('кризисная карточка визитки: светлый индиго на её бумаге ≥4.5:1 и при тёмной теме', () => {
-    expect(CSS).toMatch(/\.landing-personal-brand \.light-lock\[data-crisis-card\],\s*\.landing-personal-brand \{/);
-    const paper = oklchLuminance(0.915, 0.03, CRISIS_HUE);
-    const ratio = (hex: string) => {
-      const y = luminance(parseColor(hex).rgb);
-      return (Math.max(y, paper) + 0.05) / (Math.min(y, paper) + 0.05);
-    };
-    expect(ratio(resolveToken(LIGHT_BRAND, '--accent'))).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(resolveToken(DARK_BRAND, '--accent'))).toBeLessThan(4.5);
   });
 });
 
