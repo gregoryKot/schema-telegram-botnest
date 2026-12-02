@@ -5,9 +5,6 @@
 // карточка считала активным и «В работе», а доска — «Не вышло»: одно задание
 // жило у терапевта в двух статусах (QA-проход 2026-10-26).
 import type { UserTask } from '../apiTypes';
-import { fmtDateFull } from '../utils/format';
-import { momentDayKey } from '../utils/momentDate';
-import { taskProgressLabel } from './taskProgress';
 
 export type TaskStatus = 'done' | 'failed' | 'overdue' | 'soon' | 'active';
 
@@ -63,20 +60,4 @@ export function orderTasks<T extends Pick<UserTask, 'done' | 'dueDate'>>(
     .map((x) => x.t);
 }
 
-/**
- * Подпись под заданием: у закрытых — когда закрыто (срок уже не важен, «до
- * …» у выполненного путало), у открытых — срок или дата назначения; у серии
- * — прогресс «1 из 7 дней», который клиент видит у себя полосой.
- */
-export function taskMeta(t: UserTask, status: TaskStatus): string {
-  const closedOn = t.completedAt ? momentDayKey(t.completedAt) : '';
-  let head: string;
-  if (status === 'done')
-    head = closedOn ? `выполнено ${fmtDateFull(closedOn)}` : 'выполнено';
-  else if (status === 'failed')
-    head = closedOn ? `закрыто ${fmtDateFull(closedOn)}` : 'закрыто';
-  else if (t.dueDate) head = `до ${fmtDateFull(t.dueDate)}`;
-  else head = `назначено ${fmtDateFull(momentDayKey(t.createdAt))}`;
-  const progress = taskProgressLabel(t);
-  return progress ? `${head} · ${progress}` : head;
-}
+export { taskMeta } from './taskMeta';

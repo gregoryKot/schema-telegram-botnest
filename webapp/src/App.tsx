@@ -13,11 +13,11 @@ import { KeepStateRedirect } from './components/KeepStateRedirect';
 import { ScrollLock } from './hooks/ScrollLock';
 import { ScrollToTop } from './hooks/ScrollToTop';
 import { RouteErrorScreen } from './components/RouteErrorScreen';
-import { PracticeBrand } from './components/PracticeBrand'; import { PlaqueShell } from './pages/landing/PlaqueShell';
+import { PlaqueShell } from './pages/landing/PlaqueShell';
 import { RequireAuth } from './components/RequireAuth';
 import { LandingPage } from './pages/LandingPage';
 import { ProductLandingPage } from './pages/ProductLandingPage';
-import { ArticlesListPage, ArticlePage } from './pages/ArticlesPage';
+import { ArticlesListPage, ArticlePage } from './pages/ArticlesPage'; import { PlaqueArticlesList, PlaqueArticle } from './pages/landing/PlaqueArticles';
 import { TestsPage } from './pages/tests/TestsPage';
 import { QuizPage } from './pages/tests/QuizPage';
 import { ReviewsPage } from './pages/ReviewsPage';
@@ -66,11 +66,10 @@ function Root({ personal }: { personal: boolean }) {
 // ── Router ─────────────────────────────────────────────────────────────────────
 const personalRoutes = [
   { path: '/',               element: <LandingPage /> },
-  // Статьи — под прежним брендом (PracticeBrand, решение владельца); остальное — в оболочке «Таблички» (PlaqueShell).
-  { element: <PracticeBrand />, children: [{ path: '/articles', element: <ArticlesListPage /> }, { path: '/articles/:slug', element: <ArticlePage /> }] },
   {
     element: <PlaqueShell />,
     children: [
+      { path: '/articles', element: <PlaqueArticlesList /> }, { path: '/articles/:slug', element: <PlaqueArticle /> }, // статьи продукта — ArticlesPage (appRoutes)
       { path: '/reviews',        element: <ReviewsPage /> },
       { path: '/book',           element: <Suspense fallback={null}><BookingLinkPage /></Suspense> }, // ссылка для клиентов: расписание сразу
       { path: '/booking/paid',   element: <BookingPaidRoute /> },
@@ -80,6 +79,7 @@ const personalRoutes = [
       { path: '/booking/manage', element: <BookingPaidRoute /> },
       { path: '/privacy',        element: <Suspense fallback={null}><PrivacyPage /></Suspense> },
       { path: '/offer',          element: <Suspense fallback={null}><OfferPage /></Suspense> },
+      { path: '/booking/consent', lazy: async () => ({ Component: (await import('./pages/BookingConsentPage')).BookingConsentPage }) },
     ],
   },
   { path: '/privet', lazy: linksRoute }, ...LINKS_PAGE_ALIASES.map((path) => ({ path, lazy: linksMovedRoute })), // страница ссылок — свой вид; синонимы → /privet с query и хешем
@@ -106,6 +106,7 @@ const appRoutes = [
   // Юрстраницы — на обоих хостах (инцидент 2026-10-22); сверка: sitemap.middleware.spec.ts.
   { path: '/privacy',        element: <PrivacyPage /> },
   { path: '/consent',        element: <ConsentPage /> },
+  { path: '/booking/consent', lazy: async () => ({ Component: (await import('./pages/BookingConsentPage')).BookingConsentPage }) },
   { path: '/offer',          element: <OfferPage /> },
   // Admin panel is gated by its own key (not the app login), so it's reachable
   // on the app domain too — otherwise /admin here falls through to the login/app.

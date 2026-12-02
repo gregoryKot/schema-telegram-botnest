@@ -1,6 +1,5 @@
 {
   "shared/src/build/requireBotUsername.ts": "Сборочный плагин vite: подключается из webapp/vite.config.ts — конфиг вне деревьев гейта. Что конфиг его импортирует, держит src/test-support/gates/bot-username-sources.spec.ts; тест плагина — shared/src/build/requireBotUsername.test.ts.",
-  "shared/src/schemaTherapy/kb/gaps.ts": "Реестр сторожа базы знаний (.claude/rules/knowledge-base.md): читают только спеки-сверки shared/src/schemaTherapy/kb/*.test.ts; в прод не тянется — чанк справочника берёт лишь kb/links.ts (через guide/backlinks.ts).",
   "shared/src/schemaTherapy/kb/mentions.ts": "Реестр сторожа базы знаний (.claude/rules/knowledge-base.md): читают только спеки-сверки shared/src/schemaTherapy/kb/*.test.ts; в прод не тянется — чанк справочника берёт лишь kb/links.ts (через guide/backlinks.ts).",
   "shared/src/schemaTherapy/kb/tables.ts": "Реестр сторожа базы знаний (.claude/rules/knowledge-base.md): читают только спеки-сверки shared/src/schemaTherapy/kb/*.test.ts; в прод не тянется — чанк справочника берёт лишь kb/links.ts (через guide/backlinks.ts).",
   "shared/src/therapy/links/cabinetLinks.ts": "Реестр связей кабинета (правило №31, .claude/rules/undo-parity.md): читает только спек-сверка cabinetLinks.test.ts; в прод не тянется.",

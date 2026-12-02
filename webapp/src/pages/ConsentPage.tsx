@@ -1,12 +1,13 @@
-import { OPERATOR_NAME, OPERATOR_INN, OPERATOR_EMAIL, OPERATOR_PD_REGISTRY_NO } from '../legal/operator';
-import { Doc, Chapter, P, Ul, Table } from '../legal/LegalLayout';
+import { OPERATOR_EMAIL } from '../legal/operator';
+import { Doc, Chapter, P, Ul } from '../legal/LegalLayout';
+import { ConsentNotPublicChapter, ConsentOperatorChapter } from '../legal/ConsentParts';
+import { editionLabel } from '../legal/consentTexts';
 import { LegalPage } from '../legal/LegalPage';
 import { inlineLink } from '../legal/legalStyles';
 import { CONSENT_VERSION } from '../../../shared/src/onboarding/consents';
 
 // «Редакция от» — из той же константы, что версия, которую хранит сервис: дата и версия разойтись не могут.
-const EDITION = new Date(`${CONSENT_VERSION}T00:00:00Z`)
-  .toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + ' г.';
+const EDITION = editionLabel(CONSENT_VERSION);
 
 // Согласие на обработку ПДн — отдельный документ (ч. 1 ст. 9 152-ФЗ): его не встраивают в Политику
 // и оферту. Состав — ч. 4 ст. 9. Слова — только здесь; оформление — legal/LegalPage.
@@ -17,15 +18,7 @@ export function ConsentPage() {
       оферту: согласие даётся своей отметкой, и подтверждается оно отдельно от них.
     </>}>
       <Doc>
-        <Chapter n="1" title="Кому я даю согласие">
-          <P>Я даю согласие оператору персональных данных:</P>
-          <Table rows={[
-            ['ФИО', OPERATOR_NAME],
-            ['ИНН', OPERATOR_INN],
-            ['Номер в реестре операторов персональных данных', OPERATOR_PD_REGISTRY_NO],
-            ['Электронная почта', OPERATOR_EMAIL],
-          ]} />
-        </Chapter>
+        <ConsentOperatorChapter />
 
         <Chapter n="2" title="Для чего">
           <P>Я даю согласие на обработку моих персональных данных, чтобы работало приложение «Всё по схеме»:</P>
@@ -70,11 +63,7 @@ export function ConsentPage() {
           </P>
         </Chapter>
 
-        <Chapter n="6" title="Распространение">
-          <P>
-            Это согласие не на распространение: мои данные не делаются общедоступными (ст. 10.1 152-ФЗ).
-          </P>
-        </Chapter>
+        <ConsentNotPublicChapter n="6" />
 
         <Chapter n="7" title="Как согласие даётся">
           <P>

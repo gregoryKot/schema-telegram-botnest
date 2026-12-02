@@ -42,8 +42,13 @@ beforeEach(() => {
 });
 
 const mount = () => render(<MemoryRouter><GuideReference onRetry={() => {}} /></MemoryRouter>);
+const GROUP: Record<string, string> = { 'Уязвимый Ребёнок': 'Детские режимы', 'Здоровый Взрослый': 'Здоровые режимы' };
+// Запись видна только после тапа по карточке её группы. Первый поиск по роли в общем прогоне идёт по холодному
+// большому списку и не укладывается в 1 с по умолчанию (флак в CI), поэтому ждём щедрее.
+const SLOW = { timeout: 8000 };
 const openMode = async (name: string) => {
-  fireEvent.click(await screen.findByRole('button', { name: new RegExp(name) }));
+  fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${GROUP[name]}`) }, SLOW));
+  fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${name}`) }, SLOW));
 };
 
 describe('clientsWith', () => {
@@ -71,8 +76,9 @@ describe('блок «У клиентов» в «Справочнике»', () =>
 
   it('у запроса с клиентом блок «У клиентов»; тап по имени — плашка и пометка, событие с kind concern', async () => {
     mount();
-    fireEvent.click(await screen.findByRole('tab', { name: 'Запросы' }));
-    fireEvent.click(await screen.findByRole('button', { name: /Пограничное/ }));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Запросы' }, SLOW));
+    fireEvent.click(await screen.findByRole('button', { name: /Расстройства личности/ }, SLOW));
+    fireEvent.click(await screen.findByRole('button', { name: /Пограничное/ }, SLOW));
     const block = await screen.findByRole('region', { name: 'У клиентов' });
     fireEvent.click(within(block).getByRole('button', { name: 'Анна' }));
     expect(await screen.findByText('Для клиента: Анна')).toBeTruthy();

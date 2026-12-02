@@ -16,6 +16,7 @@ import { SCHEMA_DOMAIN_BUILDERS } from './schemas/domains';
 import { buildProposedSchemaGuides } from './schemas/proposed';
 import { TECHNIQUE_BUILDERS } from './techniques/allSimpson';
 import { buildPracticeNotes } from './practiceArntzAll';
+import { withNoteLinks } from './practiceNoteLinks';
 
 /** Все разделы режимов в порядке групп. */
 export function buildModeGuides(tr: Tr): ModeGuide[] {
@@ -70,7 +71,7 @@ export function schemaGuide(
 
 /** Раздел «Для терапевта» «Справочника». */
 export function practiceNotes(tr: Tr): PracticeNote[] {
-  return buildPracticeNotes(tr);
+  return withNoteLinks(buildPracticeNotes(tr));
 }
 
 export function techniqueGuide(tr: Tr, id: TechniqueId): TechniqueGuide | null {

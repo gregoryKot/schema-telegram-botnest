@@ -34,6 +34,8 @@ export const buildPtsdGuide: ConcernGuideBuilder = (tr) => ({
     'punitive_critic',
     'angry_child',
     'healthy_adult',
+    // Неофициальные режимы (вне ALL_MODES): сводка Эдвардса (2022) относит их к этому расстройству.
+    'threat_image_ruminator',
   ],
   schemaIds: [
     'defectiveness',

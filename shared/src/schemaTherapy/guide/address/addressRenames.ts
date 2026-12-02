@@ -3,7 +3,10 @@
 // иначе тест-сторож `address.test.ts` красный, а отметки клиентов теряются.
 // Ключ с `*` вместо id статьи переименовывает поле у всех статей вида:
 // `'mode:*/experiential': 'mode:*/feelings'`.
+import { SMI3_COPY_RENAMES } from './addressRenamesSmi3';
+
 export const GUIDE_ADDRESS_RENAMES: Readonly<Record<string, string>> = {
+  ...SMI3_COPY_RENAMES,
   // Действия сквозных тем «Пути терапии» переехали из «Главное» в «Что делать».
   'phase:mode_order/points': 'phase:mode_order/tasks',
   'phase:session_frame/points': 'phase:session_frame/tasks',

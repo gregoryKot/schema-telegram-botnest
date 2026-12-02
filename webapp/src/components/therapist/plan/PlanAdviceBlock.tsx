@@ -7,9 +7,10 @@ import { Skeleton } from '../../Skeleton';
 import { ConceptGuideBlock } from '../concept/ConceptGuideBlock';
 import { useGuideClient } from '../guide/guideClientContext';
 import { planAdviceCount } from './planAdviceCount';
+import { PlanAdviceNoteRows } from './PlanAdviceNoteRows';
 
 /**
- * Блок «Справочник советует» вкладки «План работы»: схемы, режимы и запросы клиента строками, тап — лист записи («В план» там);
+ * Блок «Справочник советует» вкладки «План работы»: схемы, режимы и запросы клиента строками (под ними — заметки «Для терапевта» про его режимы и схемы), тап — лист записи («В план» там);
  * у строки «в плане: N» — сколько пунктов плана взято из этой записи. По первой загрузке: план пуст — раскрыт, есть пункты — свёрнут; дальше только рукой («Справочник советует · N», N — записи-советы). Сам ничего не добавляет; `items` null — план грузится.
  */
 export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
@@ -45,6 +46,7 @@ export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
           extra={({ kind, id }) => { const n = planAdviceCount(items, kind, id); return n > 0 ? <span className="ds-sub">в плане: {n}</span> : null; }}
         />
       )}
+      {expanded && <PlanAdviceNoteRows openSource={openSource} extra={(id) => { const n = planAdviceCount(items, 'note', id); return n > 0 ? <span className="ds-sub">в плане: {n}</span> : null; }} />}
     </section>
   );
 }

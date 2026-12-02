@@ -12,37 +12,31 @@ export const buildProposedSmi3ChildMoreGuides: ModeGuideBuilder = (tr) =>
   smi3Sections(tr, [
     {
       modeId: 'inhibited_child',
-      schemaIds: ['emotional_inhibition'],
       kind: KIND,
       more: [PLAY],
     },
     {
       modeId: 'panicking_child',
-      schemaIds: ['emotion_inhibition_fear'],
       kind: KIND,
       more: [PLAY],
     },
     {
       modeId: 'bad_child',
-      schemaIds: ['punitiveness_self'],
       kind: KIND,
       more: [PLAY],
     },
     {
       modeId: 'over_diligent_child',
-      schemaIds: ['unrelenting_standards'],
       kind: KIND,
       more: [PLAY, STANDARDS_PAIR],
     },
     {
       modeId: 'short_falling_child',
-      schemaIds: ['unrelenting_standards'],
       kind: KIND,
       more: [PLAY, STANDARDS_PAIR],
     },
     {
       modeId: 'grandiose_child',
-      schemaIds: ['entitlement'],
       kind: 'внешний несердитый детский режим',
       more: [
         'В табл. 1 стоит рядом с Избалованным Ребёнком: оба связаны с Привилегированностью. Уязвимого детского режима у этой схемы статья не называет [Мамали, 2026].',
