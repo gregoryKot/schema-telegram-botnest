@@ -7,6 +7,10 @@ import { SMI3_COPY_RENAMES } from './addressRenamesSmi3';
 
 export const GUIDE_ADDRESS_RENAMES: Readonly<Record<string, string>> = {
   ...SMI3_COPY_RENAMES,
+  // Действия сквозных тем «Пути терапии» переехали из «Главное» в «Что делать».
+  'phase:mode_order/points': 'phase:mode_order/tasks',
+  'phase:session_frame/points': 'phase:session_frame/tasks',
+  'phase:novice_checklist/points': 'phase:novice_checklist/tasks',
 };
 
 const MAX_HOPS = 16;
