@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { classifyNodeChanges } from './modeMap/nodeChanges';
 import {
   ReactFlow, Background, BackgroundVariant, Panel,
   addEdge, useReactFlow, useNodesInitialized, ConnectionMode,
@@ -140,25 +141,15 @@ export function ModeMapCanvas({ clientId, mapId, kind, nodes, edges, setNodes, s
 
   // Apply changes; snapshot history at drag/resize start, save at end.
   const draggingRef = useRef(false);
-  const onNodesChangeWithSave = useCallback((changes: Parameters<typeof onNodesChange>[0]) => {
-    const startMove = changes.some(c =>
-      (c.type === 'position' && c.dragging === true) ||
-      (c.type === 'dimensions' && c.resizing === true)
-    );
+  const onNodesChangeWithSave = useCallback((changeset: Parameters<typeof onNodesChange>[0]) => {
+    const { startMove, endMove, resizedIds } = classifyNodeChanges(changeset.toArray()); // v13: changeset, не массив
     if (startMove && !draggingRef.current) { draggingRef.current = true; pushHistory(); }
-    onNodesChange(changes);
+    onNodesChange(changeset);
     // Mark nodes that were manually resized so rect nodes switch off auto-fit
-    const resizedIds = changes
-      .filter(c => c.type === 'dimensions' && c.resizing === true)
-      .map(c => (c as { id: string }).id);
     if (resizedIds.length) {
       setNodes(prev => prev.map(n => resizedIds.includes(n.id) && !(n.data as { _resized?: boolean })._resized
         ? { ...n, data: { ...n.data, _resized: true } } : n));
     }
-    const endMove = changes.some(c =>
-      (c.type === 'position' && c.dragging === false) ||
-      (c.type === 'dimensions' && c.resizing === false)
-    );
     if (endMove) {
       draggingRef.current = false;
       // nodesRef updates on next render — defer save to read fresh positions
