@@ -10,6 +10,7 @@ import { getProposedModeById, PROPOSED_MODES } from './modeProposed';
 
 const tr = (ty: string) => ty;
 const guides = buildProposedModeGuides(tr);
+const BARE = new Set(['pretender']);
 
 describe('неофициальные режимы справочника (#2079)', () => {
   it('id уникальны и не пересекаются с базовыми режимами', () => {
@@ -28,6 +29,12 @@ describe('неофициальные режимы справочника (#2079)
   it('раздел по форме: техник 2–5, заданий 1–4, источник на полке', () => {
     const shelf = new Set(GUIDE_SOURCES.map((s) => s.key));
     for (const g of guides) {
+      // Режим только на неофициальных схемах без базового режима: работы источник не даёт.
+      if (BARE.has(g.modeId)) {
+        expect(g.techniques, g.modeId).toEqual([]);
+        expect(g.sources, g.modeId).toBe('[Мамали, 2026]');
+        continue;
+      }
       expect(g.techniques.length, g.modeId).toBeGreaterThanOrEqual(2);
       expect(g.techniques.length, g.modeId).toBeLessThanOrEqual(5);
       expect(g.betweenSessions.length, g.modeId).toBeGreaterThanOrEqual(1);

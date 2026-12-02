@@ -219,3 +219,14 @@ describe('неофициальные режимы (#2079)', () => {
     expect(buildReferenceBody(t, tr).has('mode:rebel')).toBe(true);
   });
 });
+
+describe('неофициальные схемы (#2079)', () => {
+  it('последний лист вкладки «Схемы», свёрнут, строки в порядке реестра; тексты — в поиске; без разделов листа нет', () => {
+    const t = texts({ buildProposedSchemaGuides: () => [schema('incomprehensible_world'), schema('unfairness')] });
+    const last = buildReference(t, tr).schemas.at(-1);
+    expect(last).toMatchObject({ key: 'proposed', title: 'Неофициальные схемы', fold: true });
+    expect(last?.items.map((i) => i.id)).toEqual(['unfairness', 'incomprehensible_world']);
+    expect(buildReference(texts(), tr).schemas.some((g) => g.key === 'proposed')).toBe(false);
+    expect(buildReferenceBody(t, tr).has('schema:unfairness')).toBe(true);
+  });
+});
