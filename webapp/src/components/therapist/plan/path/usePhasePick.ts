@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, type UserId } from '../../../../api';
 import type { TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
 import { buildPathTemplates } from '../../../../../../shared/src/therapy/path/templates';
-import { guidePhaseWeights } from '../../../../../../shared/src/therapy/path/phaseLinks';
 import { useTr } from '../../../../utils/addressForm';
 import { suggestPhaseId } from './pathView';
 
@@ -28,7 +27,16 @@ export function usePhasePick(clientId: string | null, sourceAddress: string) {
   }, [clientId]);
   const path = loaded && loaded.clientId === clientId ? loaded.path : null;
   const templates = useMemo(() => buildPathTemplates(tr), [tr]);
-  const weights = useMemo(() => guidePhaseWeights(sourceAddress, tr), [sourceAddress, tr]);
+  // Веса этапов по связям записи — отдельным чанком: листы пути не едут в чанк справочника.
+  const [linked, setLinked] = useState<{ address: string; weights: Map<string, number> } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void import('../../../../../../shared/src/therapy/path/phaseLinks').then(({ guidePhaseWeights }) => {
+      if (alive) setLinked({ address: sourceAddress, weights: guidePhaseWeights(sourceAddress, tr) });
+    });
+    return () => { alive = false; };
+  }, [sourceAddress, tr]);
+  const weights = linked?.address === sourceAddress ? linked.weights : undefined;
   const suggested = useMemo(
     () => (path ? suggestPhaseId(path, templates.find((t) => t.id === path.templateId) ?? null, sourceAddress, weights) : null),
     [path, templates, sourceAddress, weights],
