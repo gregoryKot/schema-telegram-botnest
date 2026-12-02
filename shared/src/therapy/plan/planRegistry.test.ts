@@ -55,8 +55,12 @@ describe('реестр «В план»', () => {
 
   it('неофициальные режимы и схемы в сверке', () => {
     expect(buildProposedModeGuides(tr).length).toBeGreaterThan(0);
-    expect(RECORDS.mode().length).toBe(buildModeGuides(tr).length + buildProposedModeGuides(tr).length);
-    expect(RECORDS.schema().length).toBe(buildSchemaGuides(tr).length + buildProposedSchemaGuides(tr).length);
+    expect(RECORDS.mode().length).toBe(
+      buildModeGuides(tr).length + buildProposedModeGuides(tr).length,
+    );
+    expect(RECORDS.schema().length).toBe(
+      buildSchemaGuides(tr).length + buildProposedSchemaGuides(tr).length,
+    );
   });
 
   it('контрольный образец: запись с новым полем краснит сверку', () => {
