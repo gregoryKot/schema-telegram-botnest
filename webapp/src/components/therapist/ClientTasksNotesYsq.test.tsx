@@ -160,7 +160,7 @@ describe('вкладки без заголовков, пустые состоя�
 
   it('«Записи клиента» без единой записи — ds-empty', () => {
     render(<ClientNotesTab clientDiary={[]} clientModeNotesData={[]} clientSchemaNotesData={[]} />);
-    expect(screen.getByText('Клиент ещё не заполнял дневник').classList.contains('ds-empty')).toBe(true);
+    expect(screen.getByText(/Записи, которыми он поделился/).classList.contains('ds-empty')).toBe(true);
   });
 
   it('YSQ с прохождениями: h2 «Тест на схемы» для компьютера, строка прохождений и действия остаются', () => {

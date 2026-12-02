@@ -116,7 +116,8 @@
 }
 
 /* ── YSQ ──────────────────────────────────────────────────────────────── */
-.tb-ysq-paper { max-width: 640px; align-items: flex-start; }
+.tb-empty-paper { max-width: 640px; align-items: flex-start; border-top: 0; padding-top: 8px; } /* верхняя линия — двойник линии вкладок */
+.ds-btn.ds-btn--secondary.tb-sent:disabled, .ds-btn.ds-btn--secondary.tb-sent:disabled:hover { color: var(--text-sub); }
 .tb-ysq-card { padding: 0; }
 .tb-ysq-row {
   display: grid; grid-template-columns: minmax(110px, 240px) 1fr 56px 48px 48px; gap: 16px;
