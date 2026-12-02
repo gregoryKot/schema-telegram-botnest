@@ -44,7 +44,9 @@ describe('срок обезличивания броней: код ↔ обещ�
     const text = read(PRIVACY_PAGE);
     // Строка таблицы «Сроки хранения» про данные формы записи — она и обещает
     // срок человеку, который записался на консультацию.
-    expect(text).toContain("['Данные формы записи: имя, контакт, текст запроса', BOOKING_RETENTION]");
+    expect(text).toContain(
+      "['Данные формы записи: имя, контакт, текст запроса', BOOKING_RETENTION]",
+    );
     expect(read(RETENTION_TEXT)).toContain(TERM);
   });
 
