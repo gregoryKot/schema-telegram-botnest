@@ -1,6 +1,7 @@
 import type { ConcernGuide, TechniqueGuide, TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
 import { CONCERN_TITLES } from '../../../../../shared/src/schemaTherapy/guide/address/addressTitlesConcern';
 import { getModeById, getSchemaById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
+import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/content/modeProposed';
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
 import { GuideClientBadge } from './GuideClientBadge';
 import { GuideRelated, type RelatedGroup } from './GuideRelated';
@@ -44,7 +45,7 @@ export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpen
   const named = (ids: string[] = [], find: (id: string) => { name: string } | undefined) =>
     ids.flatMap((id) => { const x = find(id); return x ? [{ id, name: x.name }] : []; });
   const groups: RelatedGroup[] = [
-    { kind: 'mode', address: at('modeIds'), items: named(concern.modeIds, getModeById), look: modeGuideLook, onOpen: onOpenMode },
+    { kind: 'mode', address: at('modeIds'), items: named(concern.modeIds, (id) => getModeById(id) ?? getProposedModeById(id)), look: modeGuideLook, onOpen: onOpenMode },
     { kind: 'schema', address: at('schemaIds'), items: named(concern.schemaIds, getSchemaById), look: schemaGuideLook, onOpen: onOpenSchema },
   ];
   return (
