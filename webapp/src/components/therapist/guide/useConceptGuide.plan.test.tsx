@@ -47,7 +47,7 @@ describe('useConceptGuide — «В план» с плашки', () => {
     }));
   });
 
-  it('лист техники: «В план клиента» кладёт технику пунктом «На сессии» с адресом её шагов', async () => {
+  it('лист техники: «В план клиента» кладёт технику пунктом «На сессии» с адресом её сути', async () => {
     show(7 as UserId);
     fireEvent.click(screen.getByRole('button', { name: 'техника' }));
     fireEvent.click(await screen.findByRole('button', { name: 'В план клиента' }));

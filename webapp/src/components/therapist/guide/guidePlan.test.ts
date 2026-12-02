@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TechniqueGuide } from '../../../../../shared/src/schemaTherapy/guide';
-import { betweenRubricSeed, betweenSeed, channelSeed, interventionSeed, planDraft, pointLabel, seedFor, sessionSeed, techniqueDraft } from './guidePlan';
 import { planFieldRule } from '../../../../../shared/src/therapy/plan/planRegistry';
+import { betweenRubricSeed, betweenSeed, channelSeed, interventionSeed, planDraft, pointLabel, seedFor, sessionSeed, techniqueDraft } from './guidePlan';
 
 describe('guidePlan — заготовка пункта плана из статьи справочника', () => {
   it('направление «Как работать»: рубрика и поле — ключ направления, текст по предложениям', () => {
@@ -53,10 +53,9 @@ describe('guidePlan — заготовка пункта плана из стат
     expect(() => seedFor('note', 'text', ['x'], { group: 'therapist' })).toThrow('нет рубрики');
   });
 
-  it('техника с листа идёт по реестру: поле и рубрика — из planFieldRule, адрес — её раздел', () => {
-    const d = techniqueDraft({ id: 'chairwork', name: 'Работа со стульями' });
-    const rule = planFieldRule('technique', d.field);
-    expect(rule && 'rubric' in rule ? rule.rubric : null).toBe(d.rubric);
-    expect(d).toMatchObject({ label: 'Работа со стульями', parts: ['Работа со стульями'], sourceAddress: `technique:chairwork/${d.field}` });
+  it('техника с её листа: рубрика и поле — по реестру «В план», расхождение краснит', () => {
+    const draft = techniqueDraft({ id: 'chairwork', name: 'Работа со стульями' });
+    expect(planFieldRule('technique', draft.field)).toEqual({ rubric: draft.rubric });
+    expect(draft).toMatchObject({ label: 'Работа со стульями', parts: ['Работа со стульями'], sourceAddress: 'technique:chairwork/summary' });
   });
 });
