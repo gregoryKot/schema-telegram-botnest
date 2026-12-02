@@ -164,6 +164,12 @@ export interface PracticeNote extends GuideVoiceFields {
   summary: string;
   /** «Что делать»: 3–5 коротких пунктов, у каждого первая фраза — действие. */
   points: string[];
+  /** Режимы, о которых заметка (id из ALL_MODES). */
+  modeIds?: string[];
+  /** Схемы, о которых заметка. */
+  schemaIds?: string[];
+  /** Техники, на которые заметка ссылается. */
+  techniques?: TechniqueId[];
   sources: string;
 }
 

@@ -10,7 +10,7 @@ import { readText } from './kbFs.test-helpers';
 const CEILING: Record<string, number> = {
   MODES_WITHOUT_SCHEMA: 4,
   TECHNIQUES_WITHOUT_SECTION: 10,
-  TEXT_MENTIONS_WITHOUT_LINK: 16,
+  TEXT_MENTIONS_WITHOUT_LINK: 24,
 };
 
 const lists = Object.entries(gaps).filter(

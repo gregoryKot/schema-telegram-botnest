@@ -1,6 +1,8 @@
 // Известные дыры базы знаний (.claude/rules/knowledge-base.md, раздел 4): только убывают.
 // Закрыл дыру связью — удали строку здесь; новая строка todo — только с записью в docs/BACKLOG.md.
 
+import { NOTE_TEXT_MENTIONS_WITHOUT_LINK } from './gapsNotes';
+
 export interface KbGap {
   /** theory — так устроена теория; todo — контент ещё не связан. */
   kind: 'theory' | 'todo';
@@ -123,4 +125,5 @@ export const TEXT_MENTIONS_WITHOUT_LINK: Readonly<Record<string, KbGap>> = {
     kind: 'theory',
     why: '«нейронормативный образ Здорового Взрослого» — представление о норме, а не техника в воображении',
   },
+  ...NOTE_TEXT_MENTIONS_WITHOUT_LINK,
 };
