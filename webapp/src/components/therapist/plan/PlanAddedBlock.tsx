@@ -21,7 +21,7 @@ export function PlanAddedBlock({ rubric, clientIds, error, busy, canUndo, onDone
   return (
     <div className="pa-block" role="status">
       <h2 className="pp-hero-title">{info.title}</h2>
-      <p className="ds-sub">Пункт стоит во вкладке «План работы» карточки клиента, в рубрике «{PLAN_RUBRIC_LABEL[rubric]}».</p>
+      <p className="ds-sub">Добавленное стоит во вкладке «План работы» карточки клиента, в рубрике «{PLAN_RUBRIC_LABEL[rubric]}».</p>
       {error && <div className="tb-error" role="alert">{error}</div>}
       <div className="gd-acts">
         {info.planPath && <button type="button" className="ds-btn" onClick={() => onOpen(info.planPath!)}>Открыть план</button>}
