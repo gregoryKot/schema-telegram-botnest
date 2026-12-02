@@ -10,8 +10,9 @@
 .tt-counts .tt-count-warn, .tt-counts .tt-count-warn b { color: var(--warn-ink); }
 .tt-short { display: none; }
 
-.tt-grid { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
-.tt-block { gap: 10px; padding: 18px 0 4px; border-bottom: 0; }
+.tt-grid { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+.tt-block { gap: 10px; padding: 18px 0 4px; border-top: 0; border-bottom: 0; }
+.tt-block--empty { padding-top: 6px; }
 .tt-rows { display: flex; flex-direction: column; }
 .tt-reset { font: inherit; color: inherit; text-align: left; width: 100%; appearance: none; border: 0; cursor: pointer; }
 
@@ -33,7 +34,7 @@
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .ds-btn.ds-btn--lg.tt-open { width: auto; } }
 
 /* Колонка «имя + подпись» в сетке строки: min-width: 0, иначе имя распирает трек. */
-.tt-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tt-who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* Имя — до двух строк по словам: многоточие только на третьей. */
 .tt-name {
   font-size: 16px; font-weight: 600; line-height: 1.3;
@@ -46,16 +47,18 @@
 .tt-row:first-child { border-top: 1px solid var(--paper-sunk); }
 .tt-row .ds-avatar { width: 36px; height: 36px; font-size: 12px; }
 .tt-attn .tt-row-sub { color: var(--warn-ink); font-size: 12px; }
-.tt-act { grid-template-columns: 36px minmax(0, 1fr) minmax(48px, 120px) 56px; }
+.tt-act { grid-template-columns: 36px minmax(0, 1fr) minmax(48px, 120px) 72px; }
 .tt-act .tt-row-sub { font-size: 12px; }
-.tt-idx { font-family: var(--serif); font-size: 20px; text-align: right; color: var(--text); }
+.tt-idx { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-family: var(--serif); font-size: 20px; text-align: right; color: var(--text); }
 .tt-idx.is-none { color: var(--text-sub); }
+.tt-idx-cap { font: 400 11px/1.2 var(--sans); color: var(--text-sub); white-space: nowrap; }
 .tt-row:focus-visible, .tt-session:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) { .tt-session:hover .tt-name { color: var(--accent); } }
 
 /* Компьютер ≥1024: сессии слева, внимание справа, «Активность» ниже на всю ширину; без «внимания» сессии — на всю. */
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
-  .tt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; align-items: start; }
+  .tt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; align-items: start; }
+  .tt-grid:not(.tt-grid--attn) { max-width: 760px; }
   .tt-grid > .tt-wide, .tt-grid:not(.tt-grid--attn) > * { grid-column: 1 / -1; }
   .tt-grid > .tt-block:not(.tt-wide) { padding-top: 0; border-top: 0; }
 }

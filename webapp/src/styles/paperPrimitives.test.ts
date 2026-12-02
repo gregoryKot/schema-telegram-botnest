@@ -271,7 +271,7 @@ describe('заметка между линиями (.pp-block--note)', () => {
   const NOTES = ['sb-today', 'th-card', 'tk-goal', 'tk-meet', 'cpf-tile', 'aa-head-sign'];
   const FILES = [
     'components/therapy/TherapyCardFrame.tsx', 'components/appShell/SidebarFoot.tsx', 'components/therapist/plan/PlanGoals.tsx',
-    'components/therapist/ClientOverviewTab.tsx', 'components/therapist/ClientOverviewSidebar.tsx',
+    'components/therapist/ClientOverviewTab.tsx', 'components/therapist/ClientMeetings.tsx',
     'pages/AccountPage.tsx', 'sections/profile/ShelfTile.tsx',
   ];
   /** Плашка из списка нарисована цветной бумагой: в одном className с её классом стоит pp-paper. */

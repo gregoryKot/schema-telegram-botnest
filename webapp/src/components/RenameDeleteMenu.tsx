@@ -21,7 +21,7 @@ export function RenameDeleteMenu({ label, deleteLabel, onRename, onDelete, delet
       {open && (
         <Dropdown anchorRef={wrapRef} onClose={() => setOpen(false)} role="menu" label={label}>
           <button type="button" role="menuitem" className="ds-menu-item" onClick={pick(onRename)}>Переименовать</button>
-          {onDelete && <button type="button" role="menuitem" className="ds-menu-item is-danger" disabled={deleteBusy} onClick={pick(onDelete)}>{deleteLabel}</button>}
+          {onDelete && <><div role="separator" className="ds-menu-sep" /><button type="button" role="menuitem" className="ds-menu-item is-danger" disabled={deleteBusy} onClick={pick(onDelete)}>{deleteLabel}</button></>}
         </Dropdown>
       )}
     </div>

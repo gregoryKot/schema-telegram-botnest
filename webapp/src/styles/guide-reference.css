@@ -10,7 +10,6 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .gr-head { padding-bottom: 0; }
   .gr-head .pp-hero { grid-template-columns: minmax(0, 1fr); }
-  .gr-head .pp-art--hero { display: none; }
   .gr-head .pp-hero-body { gap: 6px; }
   .gr-head .pp-hero-title { font-size: 28px; }
   .gr-head .pp-hero-text { font-size: 14px; line-height: 1.4; }
@@ -33,19 +32,19 @@
    контейнере строка таблицы — карточка: название с описанием, под ним три подписанные строки копингов;
    с 640 — колонки, подписи уходят в шапку таблицы. */
 .gst-list { display: flex; flex-direction: column; gap: 16px; }
-/* Шапка таблицы (GuideSchemaIntro): лид serif, три копинга — блоки с линией цвета стиля и знаком, свёрнутая
-   врезка с линией слева, тихая подсказка. Текст для чтения — не шире 65ch (правило frontend-visual.md). */
+/* Шапка таблицы (GuideSchemaIntro): лид обычным текстом, три копинга — легенда со знаком, свёрнутая
+   врезка с нижней линией. Текст для чтения — не шире 65ch (правило frontend-visual.md). */
 .gst-intro { display: flex; flex-direction: column; gap: 14px; }
-.gst-lede { margin: 0; max-width: 65ch; font-family: var(--serif); font-size: 20px; line-height: 1.3; color: var(--text); }
+.gst-lede { margin: 0; max-width: 65ch; font-size: 15px; line-height: 1.45; color: var(--text-sub); }
 .gst-styles { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .gst-style {
   display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: 'sign name' 'sign gist'; gap: 2px 12px;
-  padding: 4px 0 4px 12px; border-left: 3px solid var(--gst-c);
+  padding: 4px 0;
 }
 .gst-style-sign { grid-area: sign; padding-top: 2px; }
 .gst-style-name { grid-area: name; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gst-ink); }
 .gst-style-gist { grid-area: gist; font-size: 14px; line-height: 1.4; color: var(--text); }
-.gst-about { max-width: 65ch; border-top: 1px solid var(--paper-sunk); border-bottom: 1px solid var(--paper-sunk); }
+.gst-about { max-width: 65ch; border-bottom: 1px solid var(--paper-sunk); }
 .gst-about-btn {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0;
   border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer;
@@ -56,7 +55,6 @@
 .gst-about-body p:last-child { margin-bottom: 0; }
 .gst-levels { margin: 0 0 8px; padding-left: 18px; }
 .gst-levels li + li { margin-top: 2px; }
-.gst-how { margin: 0; max-width: 65ch; font-size: 13px; line-height: 1.45; color: var(--text-muted); }
 .gst-table, .gst-table tbody, .gst-table tr, .gst-table th, .gst-table td { display: block; }
 .gst-table { width: 100%; border-collapse: collapse; }
 .gst-table thead { display: none; }
@@ -101,6 +99,7 @@
   .gst-label { display: none; }
   .gst-schema { min-height: 0; padding: 0; }
   .gst-styles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .gst-cell { border-left: none; border-radius: 8px; }
 }
 
 /* Карточка-ответ над выдачей поиска (GuideAnswerCard.tsx): название листа, текст из него и переходы. */
@@ -123,16 +122,16 @@
 /* Номер фазы «Пути терапии» на месте знака строки: тихая цифра Literata, как номер шага на листе техники (.gd-steps). */
 .gr-step { font-family: var(--serif); font-size: 24px; line-height: 1.2; color: var(--text-sub); }
 /* Строка с оттенком — бумажная карточка своего оттенка (.pp-paper, --h): карточка группы и запись группы; группа стоит без
-   общей бумаги (SignGroup plain). Знак 64px, номер фазы — над ним, суть — не длиннее трёх строк. Селектор в 3 класса:
+   общей бумаги (SignGroup plain). Знак 44px, номер фазы — над ним, суть — не длиннее трёх строк. Селектор в 3 класса:
    button.ds-list-row (0,1,1) иначе стирает бумагу. */
 .gr-list .gr-rows { display: grid; gap: 12px; border-radius: 0; background: none; overflow: visible; }
 .gr-list .gr-rows > .gr-row.gr-row--paper {
-  grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: var(--r-16);
+  grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: var(--r-16);
   background: oklch(0.915 0.03 var(--h));
 }
 .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: oklch(0.895 0.04 var(--h)); }
 .gr-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.gr-mark .pp-art--row { width: 64px; height: auto; }
+.gr-mark .pp-art--row { width: 44px; height: auto; }
 .gr-row--paper .ds-list-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--text-sub); }
 .gr-row--paper .ds-list-sub::first-letter { text-transform: uppercase; }
 /* Вкладки с листами сразу («Потребности», «Путь терапии»): между группами воздух, подпись группы над карточками. */
@@ -146,16 +145,19 @@
 .gr-fold > .gr-card { flex: 1 1 auto; }
 .gr-fold.is-open > .gr-card { flex: none; }
 .gr-fold > .gr-row.gr-row--paper {
-  grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: var(--r-16); background: none;
+  grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: var(--r-16); background: none;
 }
 .gr-fold > .gr-row.gr-row--paper:hover { background: oklch(0.895 0.04 var(--h)); }
-.gr-card > .gr-count { align-self: center; margin-right: -6px; font-size: 13px; color: var(--text-sub); }
+.gr-card > .gr-count { align-self: center; font-size: 12px; color: var(--text-faint); }
+.gr-card .ds-list-title { font: 400 18px/1.25 var(--serif); }
+.gr-card .ds-list-sub { -webkit-line-clamp: 1; }
 .gr-card > .ds-fold-chev { align-self: center; color: var(--text-sub); }
 .gr-fold-body { padding: 0 16px 8px; }
 .gr-fold-about { margin: 0 0 12px; max-width: 65ch; font-size: 13px; line-height: 1.45; color: var(--text-sub); }
 .gr-leafs { border-bottom: 1px solid var(--gr-rule); }
 .gr-fold-body .gr-leaf { min-height: 48px; padding: 10px 4px; border-bottom: none; background: none; border-top: 1px solid var(--gr-rule); break-inside: avoid; }
 .gr-fold-body .gr-leaf:hover { background: none; }
+.gr-fold-body .gr-leaf { grid-template-columns: minmax(0, 1fr); }
 .gr-fold-body .gr-leaf:hover .ds-list-title { color: var(--accent); }
 @container (min-width: 640px) {
   .gr-leafs { columns: 2; column-gap: 28px; }
