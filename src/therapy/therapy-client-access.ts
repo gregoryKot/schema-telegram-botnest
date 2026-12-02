@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { requireAffected } from '../utils/require-affected';
+import { deleteNoteRevertingPlan } from './note-plan-link';
 import { encryptName } from './client-name';
 import { activeRelationWhere } from './relation-where';
 
@@ -55,12 +55,14 @@ export async function deleteOwnNote(
   therapistId: bigint,
   noteId: number,
 ): Promise<void> {
-  const where = { id: noteId, therapistId };
   const note = await prisma.therapistNote.findFirst({
-    where,
+    where: { id: noteId, therapistId },
     select: { clientId: true },
   });
   if (!note) throw new NotFoundException('Note not found');
   await assertClientCard(prisma, therapistId, note.clientId);
-  await requireAffected(prisma.therapistNote.deleteMany({ where }));
+  await deleteNoteRevertingPlan(prisma, therapistId, {
+    id: noteId,
+    clientId: note.clientId,
+  });
 }
