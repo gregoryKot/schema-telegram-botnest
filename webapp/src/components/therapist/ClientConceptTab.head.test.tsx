@@ -180,12 +180,12 @@ describe('раскрывашки под содержанием', () => {
     const hist = screen.getByRole('button', { name: 'История версий · 2' });
     expect(ysq.getAttribute('aria-expanded')).toBe('false');
     expect(hist.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByText('+ добавить?')).toBeNull();
+    expect(screen.queryByText('+ добавить')).toBeNull();
     expect(screen.queryByText('Версия 2')).toBeNull();
 
     fireEvent.click(ysq);
     expect(ysq.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getAllByText('+ добавить?')).toHaveLength(2);
+    expect(screen.getAllByText('+ добавить')).toHaveLength(2);
     expect(screen.getByText('Покинутость / Нестабильность')).toBeTruthy();
 
     fireEvent.click(hist);
@@ -196,7 +196,7 @@ describe('раскрывашки под содержанием', () => {
 
     fireEvent.click(ysq);
     expect(ysq.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByText('+ добавить?')).toBeNull();
+    expect(screen.queryByText('+ добавить')).toBeNull();
   });
 
   it('все схемы теста уже в концептуализации — «всё учтено»; теста нет — сверки нет', async () => {

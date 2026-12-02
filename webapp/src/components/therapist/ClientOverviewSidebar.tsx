@@ -2,6 +2,7 @@ import type { TherapyClientSummary } from '../../api';
 import { NextSessionCard, StartDateCard } from './ClientSessionInfoCards';
 import { OfflineInviteCard } from './OfflineInviteCard';
 import { MeetingDaysCard } from './MeetingDaysCard';
+import { ClientOverviewLinks } from './ClientOverviewLinks';
 import { ClientTrackerSheet } from './ClientTrackerSheet';
 import { needBars } from './clientOverviewModel';
 import type { ClientDetail } from './clientSheetTypes';
@@ -16,9 +17,7 @@ interface Props {
 // (ClientTrackerSheet) со строками на бумаге; действия внизу — тихие, без карточки.
 export function ClientOverviewSidebar({ selectedClient, detail }: Props) {
   const { clientHistory, setClientTab, exportCopied, exportEmpty, handleExport } = detail;
-  // «+ Задание» и «+ Заметка» — в шапке (ноутбук) или первой строкой «Обзора» (телефон,
-  // ClientQuickActions); здесь только остальные. Пустой концепт — экспорта нет (нечего выгружать);
-  // офлайн-клиенту YSQ не запросить (нет Telegram) — кнопки нет, а не путь в «YSQ недоступен».
+  // «+ Задание/Заметка» — в шапке или на «Обзоре»; здесь остальные. Пустой концепт — без экспорта; офлайн-клиенту YSQ не запросить.
   const btn = 'ds-btn ds-btn--secondary ds-btn--sm';
   return (
     <aside className="tk-side">
@@ -28,6 +27,7 @@ export function ClientOverviewSidebar({ selectedClient, detail }: Props) {
         <MeetingDaysCard key={String(selectedClient.telegramId)} selectedClient={selectedClient} detail={detail} />
         <StartDateCard selectedClient={selectedClient} detail={detail} />
       </section>
+      <ClientOverviewLinks clientId={selectedClient.telegramId} setClientTab={setClientTab} />
       {isVirtualClient(selectedClient) && <OfflineInviteCard selectedClient={selectedClient} />}
       <ClientTrackerSheet todayIndex={selectedClient.todayIndex} history={clientHistory} needs={needBars(clientHistory[0]?.ratings)} />
 
