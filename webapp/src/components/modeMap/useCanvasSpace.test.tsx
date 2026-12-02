@@ -12,7 +12,10 @@ const fitView = vi.fn();
 let state: { domNode: HTMLElement | null; transform: [number, number, number] };
 
 vi.mock('@xyflow/react', () => ({
-  useStoreApi: () => ({ getState: () => state }),
+  useReactFlowStoreApi: () => ({
+    optionsStore: { getState: () => ({ domNode: state.domNode }) },
+    viewportStore: { getState: () => ({ transform: state.transform }) },
+  }),
   useReactFlow: () => ({ fitView }),
 }));
 

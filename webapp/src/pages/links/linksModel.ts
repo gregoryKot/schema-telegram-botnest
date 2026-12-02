@@ -1,35 +1,29 @@
-// Модель страницы ссылок: пункт — название, подпись, основная ссылка и значки
-// площадок-зеркал. Ссылка без адреса не рисуется; пункт без ссылок скрыт.
+// Модель страницы ссылок: строка таблицы — подпись, название, основная ссылка и площадки-зеркала.
+// Ссылка без адреса не рисуется; строка без ссылок скрыта.
 import type { LinksPageTarget } from '../../../../shared/src/analytics/linksPageTargets';
 
 type Linked = { id: LinksPageTarget; href: string | null };
 
-/** Значок площадки: по названию выбирается знак, цель клика своя. */
+/** Площадка-зеркало: название — текст ссылки, цель клика своя. */
 export interface PlaceLink extends Linked {
   title: 'Telegram' | 'MAX' | 'Threads' | 'ВКонтакте';
 }
 
-/** Раскрытие «?» у названия: о чём (для имени кнопки «Подробнее о …»), абзац и цитаты-примеры. */
-export interface LinkMore {
-  about: string;
-  text: string;
-  quotes?: readonly string[];
-}
-
 export interface LinkItem {
-  /** primary — кнопка записи, secondary — кнопка под ней, feature — карточка проекта, note — жёлтая записка, plain — список. */
-  kind: 'primary' | 'secondary' | 'feature' | 'note' | 'plain';
+  /** Серая подпись слева: что это. */
+  label: string;
   title: string;
-  /** Вторая строка — что это. */
-  note?: string;
-  /** Карточка проекта: подпись кнопки-действия. */
-  cta?: string;
-  /** Основная ссылка пункта; нет поля — пункт ведёт только значками. null — адреса пока нет. */
+  /** Основная ссылка; без text строка ведёт по ней, с text — ссылка внутри раскрытой строки. null — адреса пока нет. */
   main?: Linked;
-  /** Что открывают значки, для их доступного имени («… в Telegram»); по умолчанию — название. */
+  /** Подпись основной ссылки внутри раскрытой строки. */
+  cta?: string;
+  /** Что открывают площадки, для их доступного имени («… в Telegram»); по умолчанию — название. */
   placesName?: string;
   places?: readonly PlaceLink[];
-  more?: LinkMore;
+  /** Абзацы раскрытой строки. */
+  text?: readonly string[];
+  /** Цитаты-примеры под абзацами. */
+  quotes?: readonly string[];
 }
 
 type Ready<T extends Linked> = T & { href: string };
@@ -37,7 +31,7 @@ export type ReadyLink = Omit<LinkItem, 'main' | 'places'> & { main?: Ready<Linke
 
 const hasHref = <T extends Linked>(l: T): l is Ready<T> => l.href !== null;
 
-/** То, что рисует страница: ссылки с адресом; пункт, которому некуда вести, скрыт. */
+/** То, что рисует страница: ссылки с адресом; строка, которой некуда вести, скрыта. */
 export const readyLinks = (links: readonly LinkItem[]): ReadyLink[] =>
   links.flatMap((l): ReadyLink[] => {
     const { main, places = [], ...rest } = l;
@@ -46,5 +40,11 @@ export const readyLinks = (links: readonly LinkItem[]): ReadyLink[] =>
     return item.main || item.places.length ? [item] : [];
   });
 
-/** Все ссылки пункта в порядке показа: основная, затем значки. */
+/** Все ссылки строки в порядке показа: основная, затем площадки. */
 export const itemLinks = (l: ReadyLink): Ready<Linked>[] => [...(l.main ? [l.main] : []), ...l.places];
+
+/** Строка раскрывается, если ей есть что рассказать или вести она может только площадками. */
+export const isFold = (l: ReadyLink): boolean => !l.main || Boolean(l.text?.length);
+
+/** Ключ строки — цель её первой ссылки. */
+export const rowKey = (l: ReadyLink): string => itemLinks(l)[0].id;

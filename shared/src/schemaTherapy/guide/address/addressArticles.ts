@@ -1,9 +1,11 @@
 import { getModeById, getSchemaById } from '../../schemaTherapyData';
 import { getProposedModeById } from '../../content/modeProposed';
+import { getProposedSchemaById } from '../../content/schemaProposed';
 import {
   buildConcernGuides,
   buildModeGuides,
   buildProposedModeGuides,
+  buildProposedSchemaGuides,
   buildSchemaDomainGuides,
   buildTechniqueGuides,
   practiceNotes,
@@ -38,11 +40,18 @@ const modeName = (id: string) =>
 /** Вид статьи → её статьи. Тип требует источник у каждого вида из GUIDE_ARTICLE_KINDS. */
 const SOURCES: Record<GuideArticleKind, ArticleSource> = {
   schema: (tr, techniqueName) =>
-    buildSchemaDomainGuides(tr).flatMap((d) =>
+    [
+      ...buildSchemaDomainGuides(tr),
+      // Неофициальные схемы (#2079): домена нет, «общее для домена» пустое.
+      { note: '', schemas: buildProposedSchemaGuides(tr) },
+    ].flatMap((d) =>
       d.schemas.map((g) => ({
         kind: 'schema' as const,
         id: g.schemaId,
-        title: getSchemaById(g.schemaId)?.name ?? g.schemaId,
+        title:
+          getSchemaById(g.schemaId)?.name ??
+          getProposedSchemaById(g.schemaId)?.name ??
+          g.schemaId,
         // Лист рисует фразу репарентинга и реплики одним разделом «Что сказать клиенту».
         sections: sectionsOf({
           ...g,

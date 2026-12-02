@@ -21,6 +21,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { generateSync } from 'otplib';
+import * as totpCode from './totp-code';
 import { TOTP_OPTIONS } from './totp-code';
 import { TotpService } from './totp.service';
 import * as cryptoUtils from '../utils/crypto';
@@ -33,6 +34,11 @@ const FIXED_TIME = new Date('2026-07-16T12:00:00.000Z').getTime();
 // отказался бы генерировать для 10-байтового секрета). Время — из Date.now().
 const codeFor = (secret: string): string =>
   generateSync({ secret, guardrails: TOTP_OPTIONS.guardrails });
+
+// Секрет enroll закреплён: со случайным шестизначный код шага вне окна изредка
+// совпадает с кодом шага в окне (три кода из 10⁶), и «вне окна — отвергается»
+// краснел. Коды этого секрета в шагах −4…+4 от FIXED_TIME различны — тест ниже.
+const PINNED_SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
 
 function makeFakePrisma(seed: Record<string, Record<string, unknown>> = {}) {
   const users = new Map<string, Record<string, unknown>>(Object.entries(seed));
@@ -144,6 +150,7 @@ async function enroll(prisma: ReturnType<typeof makeFakePrisma>) {
   // Включение — за три шага до FIXED_TIME: confirmSetup пишет totpLastStep
   // (анти-повтор), и код его шага verifyCode больше не примет. Тесты ниже
   // меряют вход в FIXED_TIME и соседних шагах — они должны быть «после».
+  jest.spyOn(totpCode, 'newTotpSecret').mockReturnValueOnce(PINNED_SECRET);
   dateNowSpy.mockReturnValue(FIXED_TIME - 90_000);
   const { otpauthUrl } = await service.startSetup(USER_ID, 'user@test');
   const secret = extractSecret(otpauthUrl);
@@ -296,6 +303,16 @@ describe('TotpService — verifyCode', () => {
     dateNowSpy.mockReturnValue(FIXED_TIME);
 
     expect(await service.verifyCode(USER_ID, aheadCode)).toBe(true);
+  });
+
+  it('у закреплённого секрета коды соседних шагов различны — совпадение не подменит исход', async () => {
+    const { secret } = await enroll(makeFakePrisma());
+    expect(secret).toBe(PINNED_SECRET);
+    const codes = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((step) => {
+      dateNowSpy.mockReturnValue(FIXED_TIME + step * 30_000);
+      return codeFor(secret);
+    });
+    expect(new Set(codes).size).toBe(codes.length);
   });
 
   it.each([-60_000, 60_000])(

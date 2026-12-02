@@ -8,6 +8,7 @@ import {
 } from '../../../../../shared/src/theme/entityLook';
 import { getModeById, getSchemaById } from '../../../schemaTherapyData';
 import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/content/modeProposed';
+import { getProposedSchemaById } from '../../../../../shared/src/schemaTherapy/content/schemaProposed';
 import { practiceNoteSign, TECHNIQUE_SIGN } from '../../art/guideSignsModel';
 
 /** Нейтральная бумага листа без своей группы (персик). */
@@ -36,8 +37,10 @@ export const PRACTICE_GROUP_HUE: Record<PracticeGroupId, PaperHue> = {
 export const modeGuideLook = (modeId: string): SheetLook =>
   modeLook(modeId, getModeById(modeId)?.groupId ?? getProposedModeById(modeId)?.groupId);
 
-/** Схема: бумага и знак домена; неизвестная схема — null (лист без картинки). */
-export const schemaGuideLook = (schemaId: string): SheetLook | null => domainLook(getSchemaById(schemaId)?.domainId ?? '');
+/** Схема: бумага и знак домена; неофициальная (#2079) — сирень, как её лист в списке; неизвестная — null (лист без картинки). */
+export const schemaGuideLook = (schemaId: string): SheetLook | null =>
+  domainLook(getSchemaById(schemaId)?.domainId ?? '') ??
+  (getProposedSchemaById(schemaId) ? { hue: PAPER_HUE.lilac, sign: 'cluster' } : null);
 
 export const techniqueGuideLook = (t: Pick<TechniqueGuide, 'id' | 'group'>): SheetLook => ({
   hue: TECHNIQUE_GROUP_HUE[t.group] ?? TECHNIQUES_HUE, sign: TECHNIQUE_SIGN[t.id],

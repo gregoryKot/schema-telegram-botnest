@@ -64,6 +64,8 @@ function shown(node: ReactNode): string[] {
 const sheet = { onOpenTechnique: noop, onClose: noop };
 
 describe('адрес каждого раздела на листе находит свой текст', () => {
+  // Один искатель на все виды: статьи вида собираются один раз, а не на каждый адрес.
+  const resolve = guide.createAddressResolver(tr);
   it.each([
     ['schema', () => guide.buildSchemaGuides(tr).map((g) => <SchemaGuideSheet key="s" schemaName="x" view={resolveSchemaGuide(guide, tr, g.schemaId)!} {...sheet} />)],
     ['mode', () => guide.buildModeGuides(tr).map((g) => <ModeGuideSheet key="m" modeName="x" view={resolveModeGuide(guide, tr, g.modeId)!} {...sheet} />)],
@@ -75,7 +77,8 @@ describe('адрес каждого раздела на листе находи�
   ] as const)('%s', (_kind, build) => {
     const addresses = build().flatMap(shown);
     expect(addresses.length).toBeGreaterThan(0);
-    const broken = addresses.filter((a) => !guide.resolveAddress(a, tr));
+    const broken = addresses.filter((a) => !resolve(a));
     expect(broken).toEqual([]);
+    // Запас — на рендер всех листов вида; поиск адресов быстрый.
   }, 60_000);
 });

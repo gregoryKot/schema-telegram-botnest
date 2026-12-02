@@ -12,6 +12,38 @@ export const MORE_SOURCES: GuideSource[] = [
       'Using Schema Modes for Case Conceptualization in Schema Therapy: An Applied Clinical Approach. Frontiers in Psychology, 12',
   },
   {
+    key: 'Якын, 2023',
+    author: 'D. Yakın, A. Arntz',
+    title:
+      'Understanding the reparative effects of schema modes: an in-depth analysis of the healthy adult mode. Frontiers in Psychiatry, 14',
+  },
+  {
+    key: 'Миклоши, 2024',
+    author: 'M. Miklósi, K. Vajsz, S. Oláh, V. Nagy, B. Szabó и соавт.',
+    title:
+      'An investigation of the Bernstein’s strengths Scale: factorial validity and network analysis of attention-deficit/hyperactivity symptoms, mental health, and the strengths of the healthy adult self. BMC Psychiatry, 24',
+  },
+  {
+    key: 'Фассбиндер, 2016',
+    author:
+      'E. Fassbinder, U. Schweiger, D. Martius, O. Brand-de Wilde, A. Arntz',
+    title:
+      'Emotion Regulation in Schema Therapy and Dialectical Behavior Therapy. Frontiers in Psychology, 7',
+  },
+  {
+    key: 'Лэйси, 2024',
+    author: 'E. Lacy',
+    title:
+      'STAT: schema therapy for addiction treatment, a proposal for the integrative treatment of addictive disorders. Frontiers in Psychology, 15',
+  },
+  {
+    key: 'Мамали, 2026',
+    author:
+      'F. C. Mamali, M. M. Rijkeboer, D. Molenaar, S. Rameckers, A. Panzeri, A. Arntz и соавт.',
+    title:
+      'A next generation of the schema therapy model of personality pathology: A cross-cultural and international study protocol. PLoS One, 21(6), табл. 1',
+  },
+  {
     key: 'Филипсен, 2017',
     author:
       'A. Philipsen, A. P. Lam, S. Breit, C. Lücke, H. H. Müller, S. Matthies',
