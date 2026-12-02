@@ -74,7 +74,7 @@ describe('неофициальные режимы справочника (#2079)
     expect(schema.modeIds).toContain('alienated_child');
     expect(mode.techniques).toEqual([]);
     expect(mode.betweenSessions).toEqual([]);
-    expect(mode.voice).toEqual([]);
+    expect(mode.voice).toBeUndefined();
     expect(mode.relationship).toBeUndefined();
     expect(mode.what).toContain('«Социальная отчуждённость»');
     expect(mode.what).toContain('«Связано»');

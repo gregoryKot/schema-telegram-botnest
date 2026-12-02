@@ -12,6 +12,8 @@ export const PROPOSED_MODE_SCHEMAS: Readonly<Record<string, readonly string[]>> 
   reassurance_seeker: ['dependence'],
   strong_independent: ['dependence', 'defectiveness', 'emotional_deprivation'],
   catastrophiser: ['vulnerability'],
+  depressive_ruminator: ['defectiveness', 'abandonment', 'social_isolation', 'failure', 'dependence'],
+  social_comparison_ruminator: ['defectiveness', 'failure', 'dependence'],
   // Табл. 1 [Мамали, 2026]: первая схема — та, по которой назван режим.
   alienated_child: ['social_isolation'],
   anxious_child: ['vulnerability'],

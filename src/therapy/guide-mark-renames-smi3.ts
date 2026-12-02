@@ -25,11 +25,8 @@ const FIELD: Readonly<Record<string, string>> = {
   stuck: 'stuck',
 };
 
-// Этих полей не было и в копии: у схемы нет такого раздела.
-const ABSENT = new Set([
-  'parentified_child/moreTechniques',
-  'pessimistic_child/experiential',
-]);
+// Этого поля не было и в копии: у схемы Негативизм нет образа в «Что делать».
+const ABSENT = new Set(['pessimistic_child/experiential']);
 
 export const SMI3_COPY_RENAMES: Readonly<Record<string, string>> =
   Object.fromEntries(

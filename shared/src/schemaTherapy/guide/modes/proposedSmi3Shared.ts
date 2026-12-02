@@ -44,7 +44,6 @@ type Work = Omit<ModeGuide, 'modeId' | 'what' | 'more'>;
 // Без базового режима раздел короткий: суть, потребность и переход к схеме в «Связано».
 const NO_WORK: Work = {
   goal: '',
-  voice: [],
   techniques: [],
   betweenSessions: [],
   sources: '',

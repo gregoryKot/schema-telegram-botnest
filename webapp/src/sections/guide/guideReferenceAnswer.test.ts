@@ -68,8 +68,9 @@ describe('referenceAnswer', () => {
     expect(a.links.every((l) => l.items.length > 0 && l.items.length <= 6)).toBe(true);
   });
   it('у каждого листа справочника есть текст и для работы, и для сути', () => {
-    // Неофициальные записи (#2079), для которых источник работы не описывает: только суть.
-    const bare = new Set(['mode:pretender', 'schema:incoherent_identity', 'schema:incomprehensible_world']);
+    // Неофициальные записи (#2079) без своей работы: схемы без неё в источнике и короткие режимы SMI-3 (работа — в разделе схемы).
+    const shortModes = guide.buildProposedModeGuides(tr).filter((g) => g.sources === '[Мамали, 2026]').map((g) => `mode:${g.modeId}`);
+    const bare = new Set([...shortModes, 'schema:incoherent_identity', 'schema:incomprehensible_world']);
     for (const [key, s] of sources) expect([key, s.work.length > 0, s.essence.length > 0]).toEqual([key, !bare.has(key), true]);
   });
   it('лист не распознан — ответа нет', () => expect(answer('клиент молчит')).toBeNull());

@@ -2,7 +2,12 @@
 // существующий id; режим без схемы и техника без раздела — только строкой в kb/gaps.ts.
 import { describe, expect, it } from 'vitest';
 import { danglingEdges, gapProblems, KB_KIND_LABEL } from './check';
-import { MODES_WITHOUT_SCHEMA, TECHNIQUES_WITHOUT_SECTION } from './gaps';
+import {
+  MODES_WITHOUT_SCHEMA,
+  PROPOSED_MODES_WITHOUT_LINKS,
+  TECHNIQUES_WITHOUT_SECTION,
+} from './gaps';
+import { PROPOSED_MODES } from '../content/modeProposed';
 import { concernsOfMode, concernsOfSchema } from './concernLinks';
 import { KB_LINKS, schemasOfMode, usagesOfTechnique } from './links';
 import { kbIds } from './tables';
@@ -10,6 +15,7 @@ import {
   buildConcernGuides,
   buildModeGuides,
   buildPhaseGuides,
+  buildProposedSchemaGuides,
   buildSchemaGuides,
 } from '../guide/index';
 import type { TechniqueId, Tr } from '../guide/types';
@@ -46,7 +52,12 @@ describe('рёбра справочника (kb/links.ts)', () => {
   it.each(KB_LINKS.map((l) => [`${l.from}.${l.field} → ${l.to}`, l]))(
     '%s ведёт в существующий id',
     (_, l) => {
-      const bad = danglingEdges(l.pairs(), kbIds(l.to)).map(
+      // Неофициальные режимы (вне ALL_MODES) — законная цель связи из схемы и запроса.
+      const targets =
+        l.to === 'mode'
+          ? [...kbIds('mode'), ...PROPOSED_MODES.map((m) => m.id)]
+          : kbIds(l.to);
+      const bad = danglingEdges(l.pairs(), targets).map(
         ([src, dst]) =>
           `${l.from} ${src}: в поле ${l.field} нет ${KB_KIND_LABEL[l.to]} ${dst} — исправь id`,
       );
@@ -138,9 +149,30 @@ describe('известные дыры (kb/gaps.ts) только убывают',
     );
   });
 
+  it('неофициальный режим без схемы и запроса — только из PROPOSED_MODES_WITHOUT_LINKS', () => {
+    const ids = PROPOSED_MODES.map((m) => m.id);
+    const fromProposedSchemas = new Set(
+      buildProposedSchemaGuides((t) => t).flatMap((g) => g.modeIds),
+    );
+    const holes = ids.filter(
+      (id) =>
+        schemasOfMode(id).length === 0 &&
+        !fromProposedSchemas.has(id) &&
+        concernsOfMode(id).length === 0,
+    );
+    const r = gapProblems(holes, Object.keys(PROPOSED_MODES_WITHOUT_LINKS), ids);
+    expect(
+      r.unlisted,
+      'свяжи режим со схемой (content/modeProposedSchemas.ts) или запросом по источнику, иначе строка в kb/gaps.ts',
+    ).toEqual([]);
+    expect(r.stale, 'у режима уже есть связь — удали строку из kb/gaps.ts').toEqual([]);
+    expect(r.unknown, 'такого режима нет — удали строку из kb/gaps.ts').toEqual([]);
+  });
+
   it('у каждой строки есть причина', () => {
     const all = [
       ...Object.values(MODES_WITHOUT_SCHEMA),
+      ...Object.values(PROPOSED_MODES_WITHOUT_LINKS),
       ...Object.values(TECHNIQUES_WITHOUT_SECTION),
     ];
     expect(all.filter((g) => g.why.trim().length < 20)).toEqual([]);
