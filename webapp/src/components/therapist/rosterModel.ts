@@ -10,6 +10,7 @@ import {
 } from './clientSheetHelpers';
 import { clientActivityLabel } from '../../../../shared/src/therapy/clientActivity';
 import { fmtDateFull } from '../../../../shared/src/utils/format';
+import { moreLabel } from '../../../../shared/src/utils/moreLabel';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { hasSessionToday, needsAttention, sessionTime } from '../../sections/therapistTodayModel';
 import { matchesRosterSearch, plannedSession } from './rosterOrder';
@@ -80,5 +81,5 @@ export function rosterSilence(c: TherapyClientSummary): string {
 export function rosterSchemas(schemaIds: string[]): string {
   const ids = new Set(schemaIds);
   const names = SCHEMA_DOMAINS.flatMap((d) => d.schemas.filter((s) => ids.has(s.id)).map((s) => s.name.split(' / ')[0]));
-  return (names.length <= 2 ? names : [...names.slice(0, 2), `ещё\u00a0${names.length - 2}`]).join('\u00a0· ');
+  return (names.length <= 2 ? names : [...names.slice(0, 2), moreLabel(names.length - 2)]).join('\u00a0· ');
 }

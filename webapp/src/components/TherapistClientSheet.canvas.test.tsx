@@ -11,6 +11,7 @@ import { TherapistClientSheet } from './TherapistClientSheet';
 
 vi.mock('../api', () => ({
   api: {
+    getTherapyPlan: vi.fn(() => Promise.resolve([])), listModeMaps: vi.fn(() => Promise.resolve([])),
     getGuideMarks: () => Promise.resolve({ marks: [] }),
     getTherapyClients: vi.fn(),
     getTherapyInvites: vi.fn(() => Promise.resolve([])),
