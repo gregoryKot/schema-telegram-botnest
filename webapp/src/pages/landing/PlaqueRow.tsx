@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { SumText } from './PlaqueSum';
 
 // Строка таблицы визитки: кнопка с aria-expanded, панель скрыта атрибутом hidden (из табуляции выпадает сама).
 export function PlaqueRow({ id, label, answer, open, onToggle, children }: {
@@ -8,10 +9,7 @@ export function PlaqueRow({ id, label, answer, open, onToggle, children }: {
   return (
     <div className="pq-row" id={id}>
       <button type="button" className="pq-sum" aria-expanded={open} aria-controls={panelId} onClick={onToggle}>
-        <span className="pq-sum-text">
-          <span className="pq-label">{label}</span>
-          <span className="pq-answer">{answer}</span>
-        </span>
+        <SumText label={label} answer={answer} />
         <span className="pq-sign" aria-hidden>{open ? '–' : '+'}</span>
       </button>
       <div id={panelId} className="pq-panel" hidden={!open}>{children}</div>
