@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react';
-import { useReactFlow, useStoreApi, type FitViewOptions, type Node } from '@xyflow/react';
+import { useReactFlow, useReactFlowStoreApi, type FitViewOptions, type Node } from '@xyflow/react';
 import { findFreeSpots, fitInsets, insideView, NEW_NODE_SIZE, type Rect, type Size } from './canvasSpace';
 
 type Pos = { x: number; y: number };
@@ -18,11 +18,11 @@ const nodeRect = (n: Node): Rect => ({
  * увеличения сверх 100%. Нужен ReactFlowProvider выше по дереву.
  */
 export function useCanvasSpace() {
-  const store = useStoreApi();
+  const { optionsStore, viewportStore } = useReactFlowStoreApi();
   const { fitView } = useReactFlow();
 
   const measure = useCallback(() => {
-    const { domNode, transform: [tx, ty, zoom] } = store.getState();
+    const { domNode } = optionsStore.getState(), [tx, ty, zoom] = viewportStore.getState().transform;
     const pane = domNode?.getBoundingClientRect();
     if (!domNode || !pane || pane.width === 0 || pane.height === 0) return null;
     const screen: Rect[] = [...domNode.querySelectorAll('.react-flow__panel'), ...(domNode.parentElement?.querySelectorAll('.mm2-statusbar') ?? [])].map(el => { // плашка статуса лежит поверх холста рядом с панелями
@@ -31,7 +31,7 @@ export function useCanvasSpace() {
     });
     const toFlow = (r: Rect): Rect => ({ x: (r.x - tx) / zoom, y: (r.y - ty) / zoom, w: r.w / zoom, h: r.h / zoom });
     return { pane: { w: pane.width, h: pane.height }, screen, view: toFlow({ x: 0, y: 0, w: pane.width, h: pane.height }), panels: screen.map(toFlow) };
-  }, [store]);
+  }, [optionsStore, viewportStore]);
 
   const fitOptions = useCallback((): FitViewOptions => {
     const m = measure();

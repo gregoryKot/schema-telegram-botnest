@@ -33,3 +33,18 @@
 .plaque .pa-outcome-card { margin: 0; max-width: 640px; }
 .plaque .pa-outcome-title { font-weight: 800; letter-spacing: -0.02em; }
 .plaque .ds-eyebrow { font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--pq-grey); }
+
+/* Страница ссылок /privet: строка-ссылка, площадки словами, на телефоне — маленькое фото у заголовка вместо большого. */
+a.pq-sum { box-sizing: border-box; text-decoration: none; }
+.pq-hi { display: flex; align-items: flex-end; gap: 16px; padding: 44px 0 36px; }
+.pq-hi .pq-name { padding: 0; }
+.pq-hi-photo { display: none; flex: 0 0 88px; width: 88px; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 18%; filter: grayscale(1) contrast(1.08); }
+.pq-links .pq-mark { white-space: nowrap; }
+.pq-quotes { margin: 0 0 12px; padding: 0; list-style: none; max-width: 620px; font-size: 17px; line-height: 1.5; color: var(--pq-grey); }
+.pq-out { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 0; font-size: 17px; font-weight: 500; }
+.pq-out a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .pq-hi-photo { display: block; }
+  .pq-links .pq-lead { font-size: 21px; }
+  .pq-links .pq-photo { display: none; }
+}

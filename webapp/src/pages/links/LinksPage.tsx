@@ -1,30 +1,30 @@
-// Страница ссылок визитки (kotlarewski.gr/privet) — одна ссылка для шапок соцсетей:
-// фотокарточка, кнопка записи, проект, записка и список. Статична, данных не грузит.
-// Ссылки — обычные <a href> в той же вкладке: так предсказуемо во встроенных браузерах.
-import { ThemeIcon } from '../../components/landing-kit';
-import { useTheme } from '../../components/landing-kit-hooks';
-import { LINKS } from './linksData';
-import { readyLinks } from './linksModel';
-import { LinkRow } from './LinkRow';
-import { LinksHero } from './LinksHero';
-import '../../styles/links-page.css';
+// Страница ссылок визитки (kotlarewski.gr/privet) — одна ссылка для шапок соцсетей, вид «Табличка на двери»:
+// приветствие, кнопка записи и таблица строк. Статична, данных не грузит; ссылки — <a href> в той же вкладке.
+import { PlaqueFrame } from '../landing/PlaqueShell';
+import { AUTHOR_NAME, AUTHOR_PHOTO, PlaquePhoto } from '../landing/PlaquePhoto';
+import { BOOKING, LINKS } from './linksData';
+import { LinkRows } from './LinkRow';
+import { trackLinksClick } from './trackLinksClick';
 
 export function LinksPage() {
-  const { theme, toggle } = useTheme();
-  const dark = theme === 'dark';
   return (
-    <main className="links-page">
-      <div className="links-col">
-        <button type="button" className="links-theme" onClick={toggle} aria-label={dark ? 'Светлая тема' : 'Тёмная тема'}>
-          <ThemeIcon dark={dark} />
-        </button>
-        <LinksHero />
-        <nav aria-label="Ссылки">
-          <ul className="links-list">
-            {readyLinks(LINKS).map((link) => <LinkRow key={link.title} link={link} />)}
-          </ul>
-        </nav>
+    <PlaqueFrame>
+      <div className="pq-hi">
+        <img className="pq-hi-photo" src={AUTHOR_PHOTO} alt={AUTHOR_NAME} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+        <h1 className="pq-name">Привет<span className="pq-dot">.</span></h1>
       </div>
-    </main>
+      <div className="pq-rule" />
+      <main className="pq-main pq-links">
+        <div className="pq-col">
+          <p className="pq-lead">Я {AUTHOR_NAME}. Работаю в подходе <span className="pq-mark">схема-терапия</span>.</p>
+          <div className="pq-cta">
+            <a className="pq-btn" href={BOOKING.main.href} onClick={() => trackLinksClick(BOOKING.main.id)}>{BOOKING.title}</a>
+            <span>{BOOKING.note}</span>
+          </div>
+          <LinkRows links={LINKS} />
+        </div>
+        <PlaquePhoto />
+      </main>
+    </PlaqueFrame>
   );
 }
