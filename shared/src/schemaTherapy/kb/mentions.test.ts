@@ -9,6 +9,7 @@ import {
   buildPhaseGuides,
   buildSchemaGuides,
   buildTechniqueGuides,
+  practiceNotes,
 } from '../guide/index';
 import type { Tr } from '../guide/types';
 import { gapProblems } from './check';
@@ -50,6 +51,7 @@ describe('названия в текстах записей стоят и в п�
   const schemaGuides = buildSchemaGuides(tr);
   const concerns = buildConcernGuides(tr);
   const phases = buildPhaseGuides(tr);
+  const notes = practiceNotes(tr);
 
   const withModes: MentionSource[] = [
     ...schemaGuides.map((g) => ({
@@ -67,6 +69,11 @@ describe('названия в текстах записей стоят и в п�
       text: recordText(g),
       linked: g.modeIds ?? [],
     })),
+    ...notes.map((n) => ({
+      key: `note:${n.id}`,
+      text: recordText(n),
+      linked: n.modeIds ?? [],
+    })),
   ];
   const withSchemas: MentionSource[] = modeGuides
     .filter((g) => sick(g.modeId))
@@ -75,6 +82,11 @@ describe('названия в текстах записей стоят и в п�
       text: recordText(g),
       linked: schemasOfMode(g.modeId),
     }));
+  const noteSchemas: MentionSource[] = notes.map((n) => ({
+    key: `note:${n.id}`,
+    text: recordText(n),
+    linked: n.schemaIds ?? [],
+  }));
   const withTechniques: MentionSource[] = [
     ...modeGuides.map((g) => ({
       key: `technique:mode:${g.modeId}`,
@@ -96,11 +108,17 @@ describe('названия в текстах записей стоят и в п�
       text: recordText(g),
       linked: g.techniques ?? [],
     })),
+    ...notes.map((n) => ({
+      key: `technique:note:${n.id}`,
+      text: recordText(n),
+      linked: n.techniques ?? [],
+    })),
   ];
 
   const found = [
     ...unlinkedMentions(withModes, modes),
     ...unlinkedMentions(withSchemas, schemas),
+    ...unlinkedMentions(noteSchemas, schemas),
     ...unlinkedMentions(withTechniques, techniques),
   ];
 
