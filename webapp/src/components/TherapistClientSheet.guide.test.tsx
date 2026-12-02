@@ -34,6 +34,7 @@ vi.mock('../../../shared/src/schemaTherapy/guide', async () => {
     buildTechniqueGuides: () => f.FIXTURE_TECHNIQUES,
     buildModeGuides: () => [],
     buildProposedModeGuides: () => [],
+    buildProposedSchemaGuides: () => [],
     buildSchemaGuides: () => [],
     techniqueGuide: (_tr: unknown, id: string) => f.FIXTURE_TECHNIQUES.find((t) => t.id === id) ?? null,
   };

@@ -183,3 +183,25 @@ describe('SchemaGuideSheet — «Про клиента» на стиле коп�
     expect(onPlan).toHaveBeenCalledWith(expect.objectContaining({ field: 'interventions', pickRubric: true, parts: expect.any(Array) }));
   });
 });
+
+describe('SchemaGuideSheet — неофициальная схема (#2079)', () => {
+  it('подпись «Неофициальная схема»; в «Связано» и неофициальные режимы; пустые разделы не рисуются', async () => {
+    const { buildProposedSchemaGuides } = await import('../../../../../shared/src/schemaTherapy/guide');
+    const guide = buildProposedSchemaGuides((ty) => ty).find((g) => g.schemaId === 'incoherent_identity')!;
+    render(
+      <MemoryRouter>
+        <SchemaGuideSheet
+          schemaName="Несвязная идентичность" label="Неофициальная схема"
+          view={{ ...FIXTURE_SCHEMA_VIEW, guide, domainNote: '', techniques: [], moreTechniques: [], concerns: [] }}
+          onOpenTechnique={vi.fn()} onOpenMode={vi.fn()} onClose={() => {}}
+        />
+      </MemoryRouter>,
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Несвязная идентичность' });
+    expect(within(dialog).getByText('Неофициальная схема')).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: /Растерянный Ребёнок/ })).toBeTruthy();
+    expect(within(dialog).getByRole('button', { name: /Притворщик/ })).toBeTruthy();
+    expect(regions()).not.toContain('В кабинете');
+    expect(regions()).not.toContain('Копинг');
+  });
+});
