@@ -1,6 +1,6 @@
 // Правило №4: allowlist серверного санитайзера статьи
 // (article-html-allowlist.ts) обязан совпадать с allowlist'ом DOMPurify на
-// клиенте (webapp/src/pages/ArticlesPage.tsx). Бэкенд не импортирует webapp,
+// клиенте (webapp/src/pages/ArticleBody.tsx). Бэкенд не импортирует webapp,
 // поэтому сверка — по тексту файла: тег, добавленный на одной стороне без
 // другой, роняет jest.
 import { readFileSync } from 'fs';
@@ -10,12 +10,12 @@ import {
   ARTICLE_ALLOWED_TAGS,
 } from './article-html-allowlist';
 
-const CLIENT = join(__dirname, '../../webapp/src/pages/ArticlesPage.tsx');
+const CLIENT = join(__dirname, '../../webapp/src/pages/ArticleBody.tsx');
 
 /** Строковые литералы массива `KEY: [ … ]` из исходника клиента. */
 function clientList(src: string, key: string): string[] {
   const m = new RegExp(`${key}:\\s*\\[([\\s\\S]*?)\\]`).exec(src);
-  if (!m) throw new Error(`${key} не найден в ArticlesPage.tsx`);
+  if (!m) throw new Error(`${key} не найден в ArticleBody.tsx`);
   const body = m[1].replace(/\/\/.*$/gm, '');
   return [...body.matchAll(/'([^']+)'/g)].map((x) => x[1]);
 }
