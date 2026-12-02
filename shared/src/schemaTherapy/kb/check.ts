@@ -136,3 +136,15 @@ export function gapProblems(
     unknown: listed.filter((l) => !known.has(l)),
   };
 }
+
+/** Храповик дыр (kb/gaps.ts): списки, выросшие выше потолка, и списки, ушедшие ниже (потолок опустить). */
+export function gapsGrowth(
+  ceiling: Readonly<Record<string, number>>,
+  current: Readonly<Record<string, number>>,
+): { grown: string[]; shrunk: string[] } {
+  const keys = [...new Set([...Object.keys(ceiling), ...Object.keys(current)])];
+  return {
+    grown: keys.filter((k) => (current[k] ?? 0) > (ceiling[k] ?? 0)),
+    shrunk: keys.filter((k) => (current[k] ?? 0) < (ceiling[k] ?? 0)),
+  };
+}

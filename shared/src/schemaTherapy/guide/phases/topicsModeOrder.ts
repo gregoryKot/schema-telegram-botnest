@@ -21,6 +21,7 @@ export const MODE_ORDER_MODE_IDS: string[] = [
   'perfectionistic_oc',
   'suspicious_oc',
   'avoidant_protector',
+  'overcontroller',
 ];
 
 export const modeOrderVariants: string[] = [

@@ -44,6 +44,8 @@ export const buildPunitiveCriticGuide = (tr: Tr): ModeGuide => ({
     'cognitive_work',
     'empathic_confrontation',
     'creative_mode_work',
+    'good_parent_script',
+    'safety_bubble',
   ],
   betweenSessions: [
     {

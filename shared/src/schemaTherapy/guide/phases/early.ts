@@ -24,6 +24,7 @@ const buildAssessment: PhaseGuideBuilder = () => ({
     'mode_map',
     'schema_diary',
     'mode_interview',
+    'life_line',
   ],
   noteIds: [
     'first_session',
@@ -72,6 +73,9 @@ const buildSafety: PhaseGuideBuilder = () => ({
     'transitional_objects',
     'distress_tolerance',
     'limit_setting',
+    'stop_rewind_explore',
+    'validation_levels',
+    'chain_analysis',
   ],
   noteIds: ['method_errors', 'suicidal_thoughts', 'complex_trauma'],
   transition: [
@@ -119,6 +123,7 @@ const buildAwareness: PhaseGuideBuilder = () => ({
     'schema_diary',
     'chairwork',
     'pros_cons',
+    'guess_the_mode',
   ],
   noteIds: ['mode_work_when', 'mode_work_steps', 'story_as_mode_signal'],
   transition: [

@@ -95,7 +95,6 @@ describe('buildConceptBrief', () => {
       {
         text: 'Неуспешность',
         hue: 70,
-        sign: 'domain_autonomy',
         ref: { kind: 'schema', id: 'failure' },
       },
     ]);
