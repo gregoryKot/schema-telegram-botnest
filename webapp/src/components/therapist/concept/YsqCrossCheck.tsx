@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import type { YsqHistoryEntry } from '../../../../../shared/src/apiTypes';
 import { crossCheckItems } from './ysqCrossCheckModel';
+import { YsqCrossAction } from './YsqCrossAction';
 
 const SHOWN = 6;
 
 // «Сверка с YSQ» в раскрывашке под концептуализацией (ConceptFoldouts — она же
 // несёт заголовок): выраженные по YSQ схемы по убыванию выраженности; больше
 // шести — «ещё N», а не молчаливая обрезка.
-export function YsqCrossCheck({ ysqActiveIds, latest, conceptSchemaIds }: {
-  ysqActiveIds: string[];
-  latest: YsqHistoryEntry | undefined;
-  conceptSchemaIds: string[];
+type Change = (schemaId: string) => Promise<void>;
+export function YsqCrossCheck({ ysqActiveIds, latest, conceptSchemaIds, onAdd, onRemove }: {
+  ysqActiveIds: string[]; latest: YsqHistoryEntry | undefined; conceptSchemaIds: string[]; onAdd?: Change; onRemove?: Change;
 }) {
   const [all, setAll] = useState(false);
   const items = crossCheckItems(ysqActiveIds, latest, conceptSchemaIds);
@@ -22,7 +22,7 @@ export function YsqCrossCheck({ ysqActiveIds, latest, conceptSchemaIds }: {
         <div key={it.id} className="u-ac8">
           <span className="u-fill">{it.name}</span>
           <span className="ds-sub">{it.valueLabel}</span>
-          {!it.inConcept && <span className="ds-badge ds-badge--warn">+ добавить?</span>}
+          <YsqCrossAction id={it.id} name={it.name} inConcept={it.inConcept} onAdd={onAdd} onRemove={onRemove} />
         </div>
       ))}
       {items.length > SHOWN && (
