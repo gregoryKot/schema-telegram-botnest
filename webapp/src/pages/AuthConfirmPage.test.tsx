@@ -20,6 +20,10 @@ import { resetRefreshLockForTests } from '../auth/refreshSession';
 import { AddressFormContext, type AddressForm } from '../utils/addressForm';
 import { AuthConfirmPage } from './AuthConfirmPage';
 import { isOwnPendingTicket, rememberPendingTicket } from '../auth/pendingLoginTicket';
+import { trackConfirmOpen, trackConfirmResult } from './service/loginConfirmTracking';
+
+// События сверки для /stats — мок: сеть событий не мешает сверке «последнего запроса» ниже.
+vi.mock('./service/loginConfirmTracking', () => ({ trackConfirmOpen: vi.fn(), trackConfirmResult: vi.fn() }));
 
 function jsonResponse(status: number, body: unknown): Response {
   return {
@@ -37,6 +41,8 @@ let previewReply: () => Response;
 
 beforeEach(() => {
   localStorage.clear();
+  vi.mocked(trackConfirmOpen).mockClear();
+  vi.mocked(trackConfirmResult).mockClear();
   previewReply = () => jsonResponse(200, PREVIEW);
   fetchMock = vi.fn((url: string) =>
     Promise.resolve(String(url).endsWith('/login-preview') ? previewReply() : jsonResponse(200, { ok: true })),
@@ -326,6 +332,64 @@ describe('AuthConfirmPage — билет выписан приложением �
     fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(200, { ok: false })));
     renderAt('/auth/confirm?code=K7M2QX94');
     expect(await screen.findByText('Код не найден')).toBeTruthy();
+  });
+});
+
+// Брошенную сверку владелец нашёл руками (INCIDENTS 2026-12-01): открытие и
+// каждый исход экрана уходят событием, «бросили» = открыли без исхода.
+describe('AuthConfirmPage: события для /stats', () => {
+  const results = () => vi.mocked(trackConfirmResult).mock.calls.map((c) => c[0]);
+
+  it('открыли сверку с ручным кодом — open/manual, исхода ещё нет', () => {
+    renderAt('/auth/confirm?code=K7M2QX94');
+    expect(trackConfirmOpen).toHaveBeenCalledWith('manual');
+    expect(trackConfirmResult).not.toHaveBeenCalled();
+  });
+
+  it('впустили — confirmed', async () => {
+    renderAt('/auth/confirm?code=K7M2QX94');
+    await typeMatching('K7M2QX94');
+    fireEvent.click(confirmButton());
+    await waitFor(() => expect(screen.getByText('today-page')).toBeTruthy());
+    expect(results()).toEqual(['confirmed']);
+  });
+
+  it('«Это не я» — denied, даже если запрос не долетел', async () => {
+    fetchMock.mockImplementation(() => Promise.reject(new Error('offline')));
+    renderAt('/auth/confirm?code=K7M2QX94');
+    fireEvent.click(screen.getByText('Это не я'));
+    await waitFor(() => expect(screen.getByText(/доступ никто не получил/i)).toBeTruthy());
+    expect(results()).toEqual(['denied']);
+  });
+
+  it('тупик «код не найден» — notfound один раз на показ', async () => {
+    previewReply = () => jsonResponse(404, { message: 'Not Found' });
+    renderAt('/auth/confirm?code=ZZZZZZZZ');
+    typeCode('ZZZZZZZZ');
+    await waitFor(() => expect(screen.getByText(/Код не найден/)).toBeTruthy());
+    expect(results()).toEqual(['notfound']);
+  });
+
+  it('свой билет — open/own и confirmed; не найден — notfound', async () => {
+    rememberPendingTicket('K7M2QX94');
+    renderAt('/auth/confirm?code=K7M2QX94');
+    await waitFor(() => expect(screen.getByText('today-page')).toBeTruthy());
+    expect(trackConfirmOpen).toHaveBeenCalledWith('own');
+    expect(results()).toEqual(['confirmed']);
+
+    cleanup();
+    vi.mocked(trackConfirmResult).mockClear();
+    rememberPendingTicket('K7M2QX94');
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse(200, { ok: false })));
+    renderAt('/auth/confirm?code=K7M2QX94');
+    expect(await screen.findByText('Код не найден')).toBeTruthy();
+    await waitFor(() => expect(results()).toEqual(['notfound']));
+  });
+
+  it('без кода — ни открытия, ни исхода', async () => {
+    renderAt('/auth/confirm');
+    await waitFor(() => expect(screen.getByText('today-page')).toBeTruthy());
+    expect(trackConfirmOpen).not.toHaveBeenCalled();
   });
 });
 
