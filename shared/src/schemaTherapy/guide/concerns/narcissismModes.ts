@@ -8,6 +8,7 @@ export const NARCISSISM_MODE_IDS = [
   'attention_seeker',
   'perfectionistic_oc',
   'demanding_critic',
+  'vulnerable_child',
 ];
 
 export const NARCISSISM_MODE_MODEL =

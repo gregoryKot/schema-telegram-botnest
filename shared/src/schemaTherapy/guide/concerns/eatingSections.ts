@@ -69,6 +69,10 @@ export const EATING_SECTIONS: Pick<
     'pattern_breaking',
     'imagery_rescripting',
     'chairwork',
+    'body_grounding',
+    'schema_diary',
+    'healthy_adult_imagery',
+    'historical_role_play',
   ],
   stuck:
     'Терапевт начинает глубинную работу при опасном весе. Борется с копингом как с врагом, и тот срывает посещения. Ищет только явную травму и упускает «нехватку». Торопит обвинение родителей. Зовёт Критика на собрание режимов [Кембридж, гл. 15].',

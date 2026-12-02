@@ -39,10 +39,10 @@ describe('плашка «Для клиента» в листах справоч�
 
 describe('метка «у клиента» в «Связано»', () => {
   it('помечена только схема, которая есть у клиента', async () => {
-    render(<MemoryRouter><GuideClientScope client={client} modeIds={[]} schemaIds={['failure']}>{sheet('mode', 'vulnerable_child')}</GuideClientScope></MemoryRouter>);
+    render(<MemoryRouter><GuideClientScope client={client} modeIds={[]} schemaIds={['emotional_deprivation']}>{sheet('mode', 'vulnerable_child')}</GuideClientScope></MemoryRouter>);
     const schemas = within(await screen.findByRole('region', { name: 'Связано' })).getByRole('region', { name: 'Схемы' });
     const tags = within(schemas).getAllByText('у клиента');
     expect(tags).toHaveLength(1);
-    expect(tags[0].closest('button')?.textContent).toContain('Неуспешность');
+    expect(tags[0].closest('button')?.textContent).toContain('Эмоциональная депривация');
   });
 });

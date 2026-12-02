@@ -35,7 +35,7 @@ const FILES = ROOTS.flatMap(walk);
 
 // Единственное осознанное использование: рендер статьи (админский контент),
 // прогнанный через DOMPurify.sanitize. Ключ — суффикс пути.
-const DSIH_ALLOWLIST = ['pages/ArticlesPage.tsx'];
+const DSIH_ALLOWLIST = ['pages/ArticleBody.tsx'];
 
 describe('XSS-трипваер по обоим фронтендам', () => {
   it('dangerouslySetInnerHTML — только в allowlist', () => {
