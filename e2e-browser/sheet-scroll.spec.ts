@@ -8,6 +8,7 @@
 import { test, expect } from './support/test';
 import { asTherapist } from './support/therapistCabinet';
 import { localDateStr } from '../shared/src/utils/format';
+import { PROPOSED_MODES } from '../shared/src/schemaTherapy/content/modeProposed';
 
 const NEEDS = ['attachment', 'autonomy', 'expression', 'play', 'limits'];
 const PHONES = [
@@ -123,7 +124,9 @@ for (const size of WIDE) {
     await expect(
       page.getByRole('heading', { name: 'Справочник' }),
     ).toBeVisible();
-    const last = page.getByRole('button', { name: 'Мечтатель' }); // последняя строка листа «Неофициальные режимы»
+    const last = page.getByRole('button', {
+      name: PROPOSED_MODES.at(-1)!.name,
+    }); // последняя строка листа «Неофициальные режимы»
     await expect(last).toBeAttached();
 
     const scroller = page.locator('.canvas .page');
