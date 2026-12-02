@@ -1,7 +1,7 @@
 import type { Tr } from '../../../../shared/src/needs/types';
 import { normalizeSearchText } from '../../../../shared/src/utils/searchNormalize';
 import type { ReferenceItem, ReferenceTexts } from './guideReferenceModel';
-import { allModeGuides, allSchemaGuides } from './guideReferenceProposed';
+import { allModeGuides, allSchemaGuides } from './guideReferenceModes';
 import { buildNeedGuides, needBody } from './guideReferenceNeeds';
 
 /** Тексты листов для поиска: ключ строки списка → абзацы её листа в порядке полей. */

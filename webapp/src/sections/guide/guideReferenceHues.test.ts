@@ -12,10 +12,10 @@ import type { SignKey } from '../../../../shared/src/theme/signKeys';
 
 interface SheetView { id: string; hue: PaperHue; sign?: SignKey }
 
-/** Листы вкладки, как они нарисованы: оттенок и знак строки, а без своих — листа группы (подгруппы). */
+/** Листы вкладки, как они нарисованы: оттенок и знак строки, а без своих — карточки её группы. */
 const tabSheets = (groups: ReferenceGroup[]): SheetView[] =>
-  groups.flatMap((g) => (g.parts ?? [g]).flatMap((p) =>
-    p.items.map((i) => ({ id: i.id, hue: i.hue ?? p.look.hue, sign: i.sign ?? p.look.sign }))));
+  groups.flatMap((g) =>
+    g.items.map((i) => ({ id: i.id, hue: i.hue ?? g.look.hue, sign: i.sign ?? g.look.sign })));
 
 /** Сколько разных оттенков вкладке нужно: по числу смысловых групп, но не меньше трёх (на короткой вкладке — по числу листов, не больше палитры). */
 const huesNeeded = (sheets: number, semanticGroups: number): number =>
@@ -35,9 +35,9 @@ function tabLookProblems(groups: ReferenceGroup[], semanticGroups: number): stri
 const tr = (ty: string) => ty;
 const ref = buildReference(guide, tr);
 
-/** Смысловые группы вкладки: группа режимов (копинги — одна), домен, потребность, канал, статья, стадия, раздел. */
+/** Смысловые группы вкладки: группа режимов, домен, потребность, канал, статья, стадия, раздел. */
 const SEMANTIC_GROUPS: Record<ReferenceTab, number> = {
-  modes: new Set(Object.values(MODE_GROUP_HUE)).size,
+  modes: Object.keys(MODE_GROUP_HUE).length,
   schemas: Object.keys(DOMAIN_HUE).length,
   needs: Object.keys(NEED_HUE).length,
   techniques: TECHNIQUE_GROUPS.length,

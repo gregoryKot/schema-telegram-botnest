@@ -64,7 +64,7 @@ describe('ClientBookingSheet', () => {
     expect(btn().disabled).toBe(true);
     fireEvent.click(screen.getByRole('checkbox', { name: /публичной оферты/ }));
     expect(btn().disabled).toBe(true);
-    expect(screen.getByRole('link', { name: 'Политике конфиденциальности' }).getAttribute('href')).toBe('/privacy');
+    expect(screen.getByRole('link', { name: 'согласие на обработку персональных данных' }).getAttribute('href')).toBe('/booking/consent');
     fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
     expect(btn().disabled).toBe(false);
     fireEvent.click(btn());
