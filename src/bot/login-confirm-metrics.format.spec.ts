@@ -63,5 +63,11 @@ describe('loadLoginConfirm', () => {
       notFound: 2,
     });
     expect(count).toHaveBeenCalledTimes(4);
+    const wheres = count.mock.calls.map((c) => c[0].where);
+    expect(wheres[1]).toMatchObject({
+      name: 'login_confirm_result',
+      meta: { path: ['outcome'], equals: 'confirmed' },
+    });
+    expect(wheres[3].meta).toEqual({ path: ['outcome'], equals: 'notfound' });
   });
 });
