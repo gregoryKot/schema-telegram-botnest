@@ -8,7 +8,7 @@ import { trackLinksClick } from './trackLinksClick';
 
 export function LinksPage() {
   return (
-    <PlaqueFrame>
+    <PlaqueFrame footer={false}>
       <div className="pq-hi">
         <img className="pq-hi-photo" src={AUTHOR_PHOTO} alt={AUTHOR_NAME} onError={(e) => { e.currentTarget.style.display = 'none'; }} />
         <h1 className="pq-name">Привет<span className="pq-dot">.</span></h1>

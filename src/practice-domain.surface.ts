@@ -16,6 +16,7 @@ export const PRACTICE_PAGES: readonly string[] = [
   '/donate',
   '/privacy',
   '/offer',
+  '/booking/consent', // согласие на ПДн формы записи; в robots визитки закрыт префиксом /book
   '/privet', // страница ссылок для шапок соцсетей, не для поиска; синонимы — practice-domain.redirects.ts
 ];
 /** Префиксы страниц с параметром (`/articles/:slug`). */

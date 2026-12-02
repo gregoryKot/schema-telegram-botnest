@@ -43,7 +43,7 @@ export function BookingConsents({ value, onChange, invalid = null, refs, paid = 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {row('offer', <>Принимаю условия <ExternalLink href="/offer" className="u-link">публичной оферты</ExternalLink>{paid ? ' (договора оказания услуг)' : ''}</>)}
-      {row('pdn', <>Даю согласие на обработку персональных данных по <ExternalLink href="/privacy" className="u-link">Политике конфиденциальности</ExternalLink></>)}
+      {row('pdn', <>Даю <ExternalLink href="/booking/consent" className="u-link">согласие на обработку персональных данных</ExternalLink></>)}
     </div>
   );
 }

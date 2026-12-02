@@ -4,9 +4,10 @@
 // поиск — по названиям во всех разделах, без учёта регистра и «ё», найденное
 // лежит на листе своей группы — знак группы один раз на серию.
 import { describe, it, expect } from 'vitest';
+import * as guide from '../../../../shared/src/schemaTherapy/guide';
 import { REFERENCE_TABS, buildReference, referenceLayout, type ReferenceTexts } from './guideReferenceModel';
 import { buildReferenceBody } from './guideReferenceBody';
-import { CONCERNS_HINT, CONCERNS_TITLE } from './guideReferenceConcerns';
+import { CONCERN_GROUPS } from './guideReferenceConcerns';
 import { PHASES_HINT, PHASES_TITLE } from './guideReferencePhases';
 import { searchReference } from './guideReferenceSearch';
 import type { ConcernGuide, ModeGuide, PhaseGuide, SchemaGuide } from '../../../../shared/src/schemaTherapy/guide';
@@ -44,9 +45,8 @@ describe('buildReference', () => {
     const { modes } = buildReference(texts(), tr);
     expect(modes.map((g) => g.title)).toEqual(['Детские режимы', 'Здоровые режимы']);
     expect(modes[0].items.map((i) => i.id)).toEqual(['vulnerable_child', 'angry_child']);
-    expect(modes[0].items[0]).toEqual({
-      kind: 'mode', id: 'vulnerable_child', name: 'Уязвимый Ребёнок', sign: 'child_care',
-    });
+    expect(modes[0].items[0]).toMatchObject({ kind: 'mode', id: 'vulnerable_child', name: 'Уязвимый Ребёнок', sign: 'child_care', hue: 28 });
+    expect(modes.every((g) => g.hint)).toBe(true);
     expect(modes[0].items[1].sign).toBe('flare');
     expect(modes.map((g) => g.look)).toEqual([{ hue: 28, sign: 'child_care' }, { hue: 145, sign: 'together' }]);
   });
@@ -72,9 +72,8 @@ describe('buildReference', () => {
       { kind: 'note', id: 'group_therapy', name: 'Групповой формат', sub: FIXTURE_PRACTICE_NOTE.summary, sign: 'cluster', hue: practice[0].look.hue },
       { kind: 'note', id: 'свой_раздел', name: 'Свой раздел', sub: FIXTURE_PRACTICE_NOTE.summary, sign: undefined, hue: practice[0].look.hue },
     ]);
-    // у листа техник и «Для терапевта» знака нет — он у каждой строки свой; бумага — своей группы
-    expect(techniques[0].look).toEqual({ hue: 310 });
-    expect(practice[0].look.sign).toBeUndefined();
+        expect(techniques[0].look).toEqual({ hue: 310, sign: 'rescript' });
+    expect(practice[0].look.sign).toBeDefined(); // у группы свой знак (карточка), у строк — свои
   });
 
   it('раздел без текстов — пустой список, а не группа без строк', () => {
@@ -82,21 +81,20 @@ describe('buildReference', () => {
     expect(buildReference(texts({ buildConcernGuides: () => [] }), tr).concerns).toEqual([]);
   });
 
-  it('«Запросы» — одна группа с подписью «что это и зачем», строки с целью и своим знаком на бирюзе', () => {
-    const [group, ...rest] = buildReference(texts(), tr).concerns;
-    expect(rest).toEqual([]);
-    expect(group).toMatchObject({ title: CONCERNS_TITLE, hint: CONCERNS_HINT, look: { hue: 195 } });
-    expect(group.items).toEqual([
+  it('«Запросы» — группы по типу запроса со знаком и подписью; строки с целью, своим знаком и бумагой', () => {
+    const { concerns } = buildReference(texts(), tr);
+    expect(concerns.map((g) => g.key)).toEqual(['personality', 'other']); // статья вне ids уходит в последнюю группу
+    expect(concerns[0]).toMatchObject({ title: CONCERN_GROUPS[0].title, hint: CONCERN_GROUPS[0].hint, look: CONCERN_GROUPS[0].look });
+    expect(concerns[0].items).toEqual([
       { kind: 'concern', id: 'bpd', name: 'Пограничное расстройство', sub: 'Вырастить Здорового Взрослого', sign: 'ribbon', hue: 195 },
-      { kind: 'concern', id: 'свой_запрос', name: 'Свой запрос', sub: 'Вырастить Здорового Взрослого', sign: undefined, hue: 195 },
     ]);
+    expect(concerns[1].items.map((i) => i.id)).toEqual(['свой_запрос']);
   });
 
   it('«Путь терапии» — одна раскрытая группа с подписью «что это и зачем»: обзор без номера, фазы — по порядку с номерами', () => {
     const [group, ...rest] = buildReference(texts(), tr).path;
     expect(rest).toEqual([]);
     expect(group).toMatchObject({ title: PHASES_TITLE, hint: PHASES_HINT, look: { hue: 290 } });
-    expect(group.fold).toBeUndefined();
     expect(group.items).toEqual([
       { kind: 'phase', id: 'overview', name: 'Как устроен путь', sub: 'Карта, а не расписание', step: undefined, sign: 'path_overview', hue: 290 },
       { kind: 'phase', id: 'bonding', name: 'Связь', sub: 'Карта, а не расписание', step: 1, hue: 290 }, // лист без своего вида — сирень без знака
@@ -112,13 +110,12 @@ describe('buildReference', () => {
 });
 
 describe('referenceLayout', () => {
-  it('режимы и схемы — группами, техники и «Для терапевта» — карточками, поиск — строками', () => {
-    expect(referenceLayout('modes', false)).toBe('groups');
-    expect(referenceLayout('schemas', false)).toBe('groups');
-    expect(referenceLayout('techniques', false)).toBe('tiles');
-    expect(referenceLayout('practice', false)).toBe('tiles');
+  it('режимы, схемы, техники, запросы и «Для терапевта» — карточки групп; потребности и путь — листы сразу; поиск — строки', () => {
+    for (const tab of ['modes', 'schemas', 'techniques', 'concerns', 'practice'] as const) expect(referenceLayout(tab, false)).toBe('cards');
+    expect(referenceLayout('needs', false)).toBe('tiles');
+    expect(referenceLayout('path', false)).toBe('tiles');
     expect(referenceLayout('modes', true)).toBe('rows');
-    expect(referenceLayout('practice', true)).toBe('rows');
+    expect(referenceLayout('needs', true)).toBe('rows');
   });
 });
 
@@ -165,66 +162,79 @@ describe('searchReference', () => {
   });
 });
 
-// Ревью вкуса r1: три листа копингов одного неба 240 стояли соседями — сплошное голубое поле.
-// Теперь лист один, подгрупп три: подписи, знаки и порядок строк — прежние.
-describe('копинги — один лист с тремя подгруппами', () => {
+describe('копинговые режимы — три классические группы', () => {
   const coping = buildReference(texts({
     buildModeGuides: () => [
       mode('vulnerable_child'), mode('compliant_surrenderer'), mode('detached_protector'), mode('angry_protector'),
-      mode('overcontroller'), mode('self_aggrandiser'), mode('healthy_adult'),
+      mode('overcontroller'), mode('self_aggrandiser'), mode('punitive_critic'), mode('healthy_adult'),
     ],
   }), tr);
 
-  it('три группы копингов сведены в один лист неба без общей подписи и знака; соседние группы — как были', () => {
-    expect(coping.modes.map((g) => g.key)).toEqual(['child', 'coping', 'healthy']);
-    const sheet = coping.modes[1];
-    expect(sheet.title).toBeUndefined();
-    expect(sheet.look).toEqual({ hue: 240 });
-    expect(coping.modes[0].parts).toBeUndefined();
-  });
-
-  it('у подгруппы — прежняя подпись группы и её знак; строки в порядке реестра, общий список — те же строки подряд', () => {
-    const sheet = coping.modes[1];
-    expect(sheet.parts!.map((p) => [p.title, p.look.sign])).toEqual([
-      ['Копинг: Капитуляция', 'yield'], ['Копинг: Избегание', 'shelter'], ['Копинг: Гиперкомпенсация', 'shield'],
+  it('шесть карточек: капитуляция, избегающие и гиперкомпенсаторные — отдельно, подпись словами официальной группы, свои бумага и знак', () => {
+    expect(coping.modes.map((g) => [g.key, g.title])).toEqual([
+      ['child', 'Детские режимы'], ['coping_surrender', 'Капитуляция'], ['coping_avoidance', 'Избегающие'],
+      ['coping_overcompensation', 'Гиперкомпенсаторные'], ['critic', 'Критикующие режимы'], ['healthy', 'Здоровые режимы'],
     ]);
-    expect(sheet.parts!.map((p) => p.items.map((i) => i.id))).toEqual([
-      ['compliant_surrenderer'], ['detached_protector', 'angry_protector'], ['self_aggrandiser', 'overcontroller'],
+    expect(coping.modes.slice(1, 4).map((g) => g.hint?.split(':')[0])).toEqual([
+      'копинговые режимы капитуляции', 'избегающие копинговые режимы', 'гиперкомпенсаторные копинговые режимы',
     ]);
-    expect(sheet.items).toEqual(sheet.parts!.flatMap((p) => p.items));
+    expect(coping.modes.slice(1, 4).map((g) => g.items.map((i) => [i.id, i.sign, i.hue === g.look.hue]))).toEqual([
+      [['compliant_surrenderer', 'yield', true]],
+      [['detached_protector', 'shelter', true], ['angry_protector', 'shelter', true]],
+      [['self_aggrandiser', 'shield', true], ['overcontroller', 'shield', true]],
+    ]);
+    expect(new Set(coping.modes.map((g) => g.look.hue)).size).toBe(6);
+    expect(new Set(coping.modes.map((g) => g.look.sign)).size).toBe(6);
+    expect(coping.modes.map((g) => g.title).join(' ')).not.toMatch(/гиперкомпенсатор(?!н)/i);
   });
 
-  it('копинг одного стиля — тоже лист с подгруппой (подпись стиля не теряется); без копингов листа нет', () => {
-    const one = buildReference(texts({ buildModeGuides: () => [mode('detached_protector')] }), tr).modes;
-    expect(one.map((g) => g.key)).toEqual(['coping']);
-    expect(one[0].parts!.map((p) => p.title)).toEqual(['Копинг: Избегание']);
-    expect(buildReference(texts(), tr).modes.some((g) => g.parts)).toBe(false);
-  });
-
-  it('поиск: найденный копинг остаётся на листе с подписью и знаком своей подгруппы', () => {
+  it('поиск: найденный копинг остаётся на листе с подписью и знаком своей группы', () => {
     const found = searchReference(coping, 'защитник');
-    expect(found.map((g) => [g.key, g.title, g.look.sign, g.look.hue])).toEqual([['modes:coping_avoidance', 'Копинг: Избегание', 'shelter', 240]]);
+    expect(found.map((g) => [g.key, g.title, g.look.hue])).toEqual([['modes:coping_avoidance', 'Избегающие', 240]]);
     expect(found[0].items.map((i) => i.id)).toEqual(['detached_protector', 'angry_protector']);
-    expect(found[0].parts).toBeUndefined();
   });
 });
 
 describe('неофициальные режимы (#2079)', () => {
-  it('последний лист вкладки «Режимы», свёрнут, строки в порядке реестра; без разделов листа нет', () => {
-    const t = texts({ buildProposedModeGuides: () => [mode('rebel'), mode('over_analyzer')] });
-    const last = buildReference(t, tr).modes.at(-1);
-    expect(last).toMatchObject({ key: 'proposed', title: 'Неофициальные режимы', fold: true });
-    expect(last?.items.map((i) => i.id)).toEqual(['rebel', 'over_analyzer']);
+  it('одна карточка после официальных: подпись, «откуда», подгруппы по группам режимов, руминация — своя; без разделов карточки нет', () => {
+    const t = texts({ buildProposedModeGuides: () => [mode('over_analyzer'), mode('rebel'), mode('rejected_child')] });
+    const modes = buildReference(t, tr).modes;
+    const proposed = modes.filter((g) => g.sections);
+    expect(proposed.map((g) => [g.key, g.title, modes.indexOf(g) === modes.length - 1])).toEqual([['proposed', 'Неофициальные режимы', true]]);
+    const [card] = proposed;
+    expect(card.hint && card.about && card.look.sign).toBeTruthy();
+    expect(modes.filter((g) => g.look.hue === card.look.hue)).toEqual([card]);
+    expect(card.sections!.flatMap((s) => s.items)).toEqual(card.items);
+    expect(card.sections!.map((s) => s.title)).not.toContain('Здоровые');
+    expect(card.sections!.find((s) => s.items.some((i) => i.id === 'over_analyzer'))?.title).toBe('Руминация');
+    expect(card.sections!.find((s) => s.items.some((i) => i.id === 'rejected_child'))?.title).toBe('Детские');
     expect(buildReference(texts(), tr).modes.some((g) => g.key === 'proposed')).toBe(false);
     expect(buildReferenceBody(t, tr).has('mode:rebel')).toBe(true);
+    expect(searchReference(buildReference(t, tr), 'Отвергнутый')[0]).toMatchObject({ key: 'modes:proposed', title: 'Неофициальные режимы' });
+  });
+});
+
+describe('карточки групп на настоящих текстах', () => {
+  const real = buildReference(guide, tr);
+
+  it('у каждой группы вкладок-карточек есть название, подпись и знак', () => {
+    for (const tab of ['modes', 'schemas', 'techniques', 'concerns', 'practice'] as const) {
+      expect(real[tab].length, tab).toBeGreaterThan(0);
+      for (const g of real[tab]) {
+        expect(g.title, `${tab}:${g.key}`).toBeTruthy();
+        expect(g.hint, `${tab}:${g.key} hint`).toBeTruthy();
+        expect(g.look.sign, `${tab}:${g.key} sign`).toBeDefined();
+      }
+    }
   });
 });
 
 describe('неофициальные схемы (#2079)', () => {
-  it('последний лист вкладки «Схемы», свёрнут, строки в порядке реестра; тексты — в поиске; без разделов листа нет', () => {
+  it('последняя карточка вкладки «Схемы», строки в порядке реестра; тексты — в поиске; без разделов листа нет', () => {
     const t = texts({ buildProposedSchemaGuides: () => [schema('incomprehensible_world'), schema('unfairness')] });
     const last = buildReference(t, tr).schemas.at(-1);
-    expect(last).toMatchObject({ key: 'proposed', title: 'Неофициальные схемы', fold: true });
+    expect(last).toMatchObject({ key: 'proposed', title: 'Неофициальные схемы' });
+    expect(last?.hint && last.about).toBeTruthy();
     expect(last?.items.map((i) => i.id)).toEqual(['unfairness', 'incomprehensible_world']);
     expect(buildReference(texts(), tr).schemas.some((g) => g.key === 'proposed')).toBe(false);
     expect(buildReferenceBody(t, tr).has('schema:unfairness')).toBe(true);

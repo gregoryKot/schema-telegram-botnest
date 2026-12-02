@@ -10,19 +10,19 @@ import '../../styles/plaque-pages.css';
 
 interface FrameProps {
   children: ReactNode;
-  /** Главная раскрывает запись на месте; у остальных страниц «Записаться» — ссылка на главную. */
-  booking?: { onBook: () => void; open: boolean };
+  /** Главная раскрывает запись на месте; у остальных — ссылка на главную. Страница ссылок — без футера (целиком на экране телефона). */
+  booking?: { onBook: () => void; open: boolean }; footer?: boolean;
 }
 
 // Оболочка страницы визитки «Табличка на двери»: токены .plaque, шапка, футер, тема по системе.
-export function PlaqueFrame({ children, booking }: FrameProps) {
+export function PlaqueFrame({ children, booking, footer = true }: FrameProps) {
   const { theme, toggle } = useTheme(true);
   const phone = useIsMobile();
   return (
     <div className="plaque" style={{ flex: '1 1 0%', minWidth: 0, alignSelf: 'flex-start' }}>
       <PlaqueHeader phone={phone} theme={theme} onToggleTheme={toggle} booking={booking} />
       {children}
-      <PlaqueFooter phone={phone} theme={theme} onToggleTheme={toggle} />
+      {footer && <PlaqueFooter phone={phone} theme={theme} onToggleTheme={toggle} />}
     </div>
   );
 }

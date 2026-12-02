@@ -1,8 +1,6 @@
-/* Список «Справочника» терапевта (sections/guide/GuideReferenceList.tsx). Группа — лист бумаги своего
-   оттенка (SignGroup, sheet-schemas.css — тот же, что у справочника клиента): знак у подписи, под ним
-   строки прямо на листе между линиями. На широком контейнере (контейнерный запрос: у кабинета бывает свёрнутое
-   и развёрнутое меню) листы режимов и доменов встают в две колонки, а остальные вкладки — плитками по две
-   в ряд на своём листе. Знаки строк — pp-art--row (paper.css). */
+/* Список «Справочника» терапевта (sections/guide/GuideReferenceList.tsx). Вкладка открывается сеткой карточек групп:
+   бумага оттенка группы, знак, название, подпись и число записей; тап раскрывает записи группы в самой карточке. На широком контейнере (контейнерный запрос: у кабинета бывает свёрнутое и развёрнутое
+   меню) карточки встают по две и по три в ряд. Знаки — pp-art--row (paper.css). */
 .gr-wrap { container-type: inline-size; }
 .gr-list { display: flex; flex-direction: column; gap: 16px; }
 .gr-column { display: flex; flex-direction: column; gap: var(--space-16); }
@@ -22,54 +20,13 @@
 .gr-row > .pp-row-art { padding-top: 1px; }
 .gr-row > .ds-chev { align-self: center; }
 .gr-row .ds-list-sub { line-height: 1.45; }
-/* Лист с подгруппами (три копинга на одном листе неба): общий список снят, у подгруппы своя шапка
-   (знак 44, как у трёх знаков копингов справочника клиента) и свои строки. */
-.sg-rows.gr-parts { gap: 28px; border-radius: 0; background: none; overflow: visible; }
-.gr-part-head.sg-head { margin-bottom: 8px; }
-/* Знак у подписи листа — 44, как у подгрупп: шапки соседних листов одной высоты, строки начинаются на одной линии. */
-.gr-list .sg-head .sg-sign, .gr-list .sg-head .sg-sign .pp-art--square { width: 44px; }
-/* Строки лежат прямо на листе группы между линиями: белый список SignGroup снят, наведение красит
-   название, а не фон (решение В1 #1674; гейт guideLeafRows.test.ts). Линии — чернилом поверх оттенка листа:
-   светлая --paper-sunk на цветном листе пропадала, колонка сливалась в плашку. Под подписью группы — линия плотнее. */
-.gr-list .pp-paper { --gr-rule: color-mix(in srgb, var(--text) 13%, transparent); --gr-rule-head: color-mix(in srgb, var(--text) 38%, transparent); }
-.gr-list .pp-paper .sg-rows.gr-rows { border-top: 1px solid var(--gr-rule-head); border-radius: 0; background: none; overflow: visible; }
-.gr-list .pp-paper .gr-rows > .ds-list-row { padding-left: 4px; padding-right: 4px; border-bottom-color: var(--gr-rule); }
-.gr-list .pp-paper .gr-rows > .ds-list-row--hover:hover { background: none; }
-.gr-list .pp-paper .gr-rows > .ds-list-row--hover:hover .ds-list-title { color: var(--accent); }
-/* Силуэт загрузки: подпись и строки группы — в тех же колонках, что листы. */
-.gr-skel-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-
 @container (min-width: 640px) {
-  /* Режимы и схемы: листы сеткой по рядам — колонки (columns) WebKit делил неровно: последняя группа вставала
-     на середине высоты, под ней — пустая колонка (как у .sg-cols--rows в sheet-schemas.css). */
-  .gr-list--groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-  /* Лист с подгруппами (копинги) выше соседей в разы: в ряду с ним под коротким листом оставалась пустота.
-     Он занимает вторую колонку на все ряды, остальные листы встают рядом; последний из них — в ряду 1fr и тянется
-     до низа: колонки кончаются вровень. На колонке подгруппы — отдельные листы: на одном листе их подписи тонули. */
-  .gr-list--groups.has-tall { grid-template-rows: repeat(var(--gr-rows), auto) 1fr; }
-  .gr-list--groups.has-tall > .sg-group { align-self: stretch; }
-  .gr-list--groups > .sg-group:has(> .gr-parts) { grid-column: 2; grid-row: 1 / -1; padding: 0; border-radius: 0; background: none; }
-  .gr-list--groups .sg-rows.gr-parts { gap: 16px; }
-  .gr-list--groups .gr-parts > .gr-part { padding: 12px; border-radius: var(--r-16); background: oklch(0.915 0.03 var(--h)); }
-
-  /* Плитки по две в ряд на листе — знак, название, суть; каждая под линией, без белой заливки. */
-  .gr-list--tiles .gr-rows {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px;
-    background: none; border-radius: 0; overflow: visible;
-  }
-  .gr-list--tiles .pp-paper .sg-rows.gr-rows { border-top: none; }
-  .gr-list--tiles .gr-rows > .gr-row {
-    grid-template-columns: 44px minmax(0, 1fr); align-items: start; gap: 8px 14px;
-    padding: 16px 4px; border: none; border-top: 1px solid var(--gr-rule); border-radius: 0; background: none;
-  }
-  .gr-list--tiles .gr-row .ds-list-title { font-size: 15px; }
-  .gr-list--tiles .gr-row > .ds-chev { display: none; }
+  .gr-list .gr-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gr-list--rows .gr-rows { grid-template-columns: minmax(0, 1fr); } /* выдача поиска — столбиком */
 }
-/* Широкий монитор: колонка кабинета до 1440 — листы и карточки встают по три, строки не растягиваются. */
+/* Широкий монитор: колонка кабинета до 1440 — карточки встают по три, строки не растягиваются. */
 @container (min-width: 1080px) {
-  .gr-list--groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .gr-list--groups.has-tall > .sg-group { align-self: start; } /* по три в ряд короткий лист встал бы рядом с длинным */
-  .gr-list--tiles .gr-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gr-list--cards .gr-rows, .gr-list--tiles .gr-rows { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* «Схемы» → «Таблицей» (sections/guide/GuideSchemaTable.tsx): лист домена с таблицей его схем. На узком
@@ -165,15 +122,44 @@
 .ds-link.gst-mark { margin: 4px 12px 10px; }
 /* Номер фазы «Пути терапии» на месте знака строки: тихая цифра Literata, как номер шага на листе техники (.gd-steps). */
 .gr-step { font-family: var(--serif); font-size: 24px; line-height: 1.2; color: var(--text-sub); }
-/* Строки с оттенком («Путь терапии»): каждая — бумажная карточка своего оттенка (.pp-paper, --h), группа стоит без общей бумаги
-   (SignGroup plain). Знак крупнее обычного (64px), номер фазы — над ним. Селектор в 3 класса: button.ds-list-row (0,1,1) иначе
-   стирает бумагу. */
-.gr-rows:has(> .gr-row--paper) { gap: 10px; }
+/* Строка с оттенком — бумажная карточка своего оттенка (.pp-paper, --h): карточка группы и запись группы; группа стоит без
+   общей бумаги (SignGroup plain). Знак 64px, номер фазы — над ним, суть — не длиннее трёх строк. Селектор в 3 класса:
+   button.ds-list-row (0,1,1) иначе стирает бумагу. */
+.gr-list .gr-rows { display: grid; gap: 12px; border-radius: 0; background: none; overflow: visible; }
 .gr-list .gr-rows > .gr-row.gr-row--paper {
-  grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: 16px;
+  grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: var(--r-16);
   background: oklch(0.915 0.03 var(--h));
 }
 .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: oklch(0.895 0.04 var(--h)); }
 .gr-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .gr-mark .pp-art--row { width: 64px; height: auto; }
-.gr-row--paper .ds-list-sub { color: var(--text-sub); }
+.gr-row--paper .ds-list-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--text-sub); }
+.gr-row--paper .ds-list-sub::first-letter { text-transform: uppercase; }
+/* Вкладки с листами сразу («Потребности», «Путь терапии»): между группами воздух, подпись группы над карточками. */
+.gr-list--tiles { gap: 28px; }
+.gr-list--tiles .sg-group--plain > .sg-head { margin: 0 4px 12px; }
+/* Карточка группы (вкладки с группами) — та же карточка: бумага оттенка — на обёртке (.pp-paper), кнопка-шапка прозрачная,
+   справа число записей и шеврон. Раскрытая занимает весь ряд, записи — строки на той же бумаге между тонкими линиями. */
+.gr-list--cards .gr-rows { grid-auto-flow: dense; }
+.gr-fold { display: flex; flex-direction: column; min-width: 0; --gr-rule: color-mix(in srgb, var(--text) 13%, transparent); }
+.gr-fold.is-open { grid-column: 1 / -1; }
+.gr-fold > .gr-card { flex: 1 1 auto; }
+.gr-fold.is-open > .gr-card { flex: none; }
+.gr-fold > .gr-row.gr-row--paper {
+  grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: var(--r-16); background: none;
+}
+.gr-fold > .gr-row.gr-row--paper:hover { background: oklch(0.895 0.04 var(--h)); }
+.gr-card > .gr-count { align-self: center; margin-right: -6px; font-size: 13px; color: var(--text-sub); }
+.gr-card > .ds-fold-chev { align-self: center; color: var(--text-sub); }
+.gr-fold-body { padding: 0 16px 8px; }
+.gr-fold-about { margin: 0 0 12px; max-width: 65ch; font-size: 13px; line-height: 1.45; color: var(--text-sub); }
+.gr-leafs { border-bottom: 1px solid var(--gr-rule); }
+.gr-fold-body .gr-leaf { min-height: 48px; padding: 10px 4px; border-bottom: none; background: none; border-top: 1px solid var(--gr-rule); break-inside: avoid; }
+.gr-fold-body .gr-leaf:hover { background: none; }
+.gr-fold-body .gr-leaf:hover .ds-list-title { color: var(--accent); }
+@container (min-width: 640px) {
+  .gr-leafs { columns: 2; column-gap: 28px; }
+}
+/* Подзаголовок подгруппы (неофициальные режимы): тихая капитель над линией первой строки, в колонке от неё не отрывается. */
+.gr-leaf-head { margin: 0; padding: 18px 4px 8px; color: var(--text-sub); break-after: avoid; break-inside: avoid; }
+.gr-leaf-head:first-child { padding-top: 6px; }

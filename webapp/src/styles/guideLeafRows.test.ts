@@ -7,13 +7,13 @@ import { parseRules, readCss, type Rule } from './cssRules.test-helpers';
 const ROW = /\.(gr-rows?|gd-rows?|gd-cards?)\b(?!-)/;
 const WHITE = /background(-color)?:[^;]*var\(--surface\)/;
 const SHADOW = /box-shadow:[^;]*var\(--shadow/;
-const LEAF_ROWS = '.gr-list .pp-paper .sg-rows.gr-rows';
+const LEAF_ROWS = '.gr-fold-body .gr-leaf';
 
 /** Правила строк справочника с белым фоном или мягкой тенью; бумажные строки (`--paper`) красятся своим оттенком. */
 const whiteRows = (rules: Rule[]): string[] => rules
   .filter((r) => r.selectors.some((s) => ROW.test(s) && !s.includes('--paper')) && (WHITE.test(r.body) || SHADOW.test(r.body)))
   .map((r) => r.selectors.join(', '));
-/** Белый список примитива SignGroup (.sg-rows) на листе группы снят правилом справочника. Линия — не светлая
+/** Строка раскрытой карточки группы лежит на её бумаге без своей подложки, отделена линией. Линия — не светлая
  *  --paper-sunk: на цветном листе её не видно, колонка сливалась в сплошную плашку (жалоба 2026-11-26). */
 const leafCleared = (rules: Rule[]): boolean =>
   rules.some((r) => r.selectors.includes(LEAF_ROWS) && /background:\s*none/.test(r.body) && /border-top:/.test(r.body) && !/paper-sunk/.test(r.body));
@@ -23,7 +23,7 @@ describe('справочник: строки на листе группы без
   it('ни одно правило строк не красит фон белым и не даёт тень', () => {
     expect(whiteRows(rules)).toEqual([]);
   });
-  it('белый список SignGroup на листе снят, строки отделены линией', () => {
+  it('строка раскрытой карточки без подложки, строки отделены линией', () => {
     expect(leafCleared(rules)).toBe(true);
   });
   it('красный образец: белая коробка с тенью и линия --paper-sunk на цветном листе', () => {

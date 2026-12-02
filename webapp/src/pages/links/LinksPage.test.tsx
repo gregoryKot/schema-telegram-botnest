@@ -117,10 +117,12 @@ describe('LinksPage', () => {
     expect(api.trackPublicEvent).toHaveBeenCalledWith('links_page_click', { target: 'articles', from: 'instagram' }, { keepalive: true });
   });
 
-  it('оболочка визитки: домен в шапке ведёт на главную, фото с подписью — как на главной', () => {
+  it('оболочка визитки: домен в шапке ведёт на главную, фото с подписью — как на главной, футера нет', () => {
     render(<LinksPage />);
     expect(screen.getByRole('link', { name: 'kotlarewski.gr' }).getAttribute('href')).toBe('/');
     expect(document.querySelector('.pq-photo figcaption')!.textContent).toContain('Принимаю онлайн');
     expect(document.querySelector('.pq-hi-photo')!.getAttribute('src')).toBe('/gregory.jpg');
+    expect(document.querySelector('.pq-top')).toBeTruthy();
+    expect(document.querySelector('.pq-foot')).toBeNull();
   });
 });

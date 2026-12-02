@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildReference, type ReferenceTexts } from './guideReferenceModel';
 import { buildReferenceBody, snippet } from './guideReferenceBody';
-import { searchReference } from './guideReferenceSearch';
+import { rankReference, searchReference } from './guideReferenceSearch';
 import {
   FIXTURE_GUIDE,
   FIXTURE_PRACTICE_NOTE,
@@ -44,9 +44,10 @@ describe('поиск по текстам листов', () => {
   });
 
   it('совпадение в названии — строка как была, без куска текста', () => {
-    const hit = only('сердитый');
-    expect(hit.id).toBe('angry_child');
-    expect(hit.sub).toBeUndefined();
+    const [hit] = rankReference(ref, 'сердитый', body);
+    expect(hit.item.id).toBe('angry_child');
+    expect(hit.snippet).toBeUndefined();
+    expect(hit.item).toBe(ref.modes.flatMap((g) => g.items).find((i) => i.id === 'angry_child'));
   });
 
   it('несколько слов: лист, где нашлись оба, — первым; где одно — ниже; ни одного — нет в выдаче', () => {
@@ -66,7 +67,7 @@ describe('поиск по текстам листов', () => {
 
   it('слово из подписи группы находит её листы — выше листов, где оно только в тексте', () => {
     expect(ids('детских').slice(0, 2)).toEqual(['vulnerable_child', 'angry_child']);
-    expect(only('детских').sub).toBeUndefined();
+    expect(rankReference(ref, 'детских', body)[0].snippet).toBeUndefined();
   });
 
   it('слово короче трёх букв в тексте не ищется; идентификаторы — не текст', () => {
