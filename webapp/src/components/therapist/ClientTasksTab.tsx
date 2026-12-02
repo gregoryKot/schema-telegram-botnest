@@ -19,6 +19,7 @@ import { TaskStatusBadge } from '../TaskStatusBadge';
 import type { AssignPreset } from './assignTemplates';
 import { AssignTemplateTiles } from './AssignTemplateTiles';
 import { TechniqueJournalBlock } from './TechniqueJournalBlock';
+import { useTaskPlanItems } from './useTaskPlanItems';
 
 interface Props {
   detail: ClientDetail;
@@ -32,7 +33,8 @@ interface Props {
 
 // Задания — то, что клиент делает между сессиями; ниже «На сессиях» — журнал техник (TechniqueJournalBlock).
 export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFocus, onOpenSession }: Props) {
-  const { clientTasks, setClientTasks, selectedClient } = detail;
+  const { clientTasks, setClientTasks, selectedClient, setClientTab } = detail;
+  const planItems = useTaskPlanItems(selectedClient?.telegramId, clientTasks);
   const today = todayStr();
   const actions = useTherapistTaskActions(api, setClientTasks, onTasksChanged); // успех перечитывает доску «Задания»
   // Одна кнопка назначения: на компьютере — «+ Задание» в шапке (ClientHeader), на вкладке своей нет; на телефоне — здесь.
@@ -75,6 +77,11 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFo
                     <div className="tb-task-meta">
                       <span className="tb-meta">{taskMeta(t, status)}</span>
                       <TaskStatusBadge status={status} paper />
+                      {planItems.has(t.id) && (
+                        <button type="button" className="ds-link pl-source" onClick={() => setClientTab('plan')}>
+                          из плана: {planItems.get(t.id)} →
+                        </button>
+                      )}
                     </div>
                   </div>
                   <div className="cp-task-acts">

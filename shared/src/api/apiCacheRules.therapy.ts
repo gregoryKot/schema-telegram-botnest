@@ -94,11 +94,12 @@ export const THERAPY_RULES: Rule[] = [
   },
   // completeTask(id) — clientId владельца задачи неизвестен из одного id.
   // Задание офлайн-клиента закрывает терапевт — меняется и доска (tasks/all).
-  simple('POST', /^\/api\/therapy\/tasks\/\d+\/complete$/, ...TASK_KEYS),
+  simple('POST', /^\/api\/therapy\/tasks\/\d+\/complete$/, ...TASK_KEYS, PLANS),
   // deleteTherapyTask(id) — терапевт удаляет задание; клиент задания из id
   // неизвестен (офлайн-клиент — отрицательный id), сбрасываем задания всех
   // клиентов кабинета, доску и списки самого клиента.
-  simple('DELETE', /^\/api\/therapy\/tasks\/\d+(\/former)?$/, ...TASK_KEYS),
+  // Пункт плана, выданный этим заданием, теряет отметку «выдано заданием».
+  simple('DELETE', /^\/api\/therapy\/tasks\/\d+(\/former)?$/, ...TASK_KEYS, PLANS),
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/notes\/(-?\d+)$/,

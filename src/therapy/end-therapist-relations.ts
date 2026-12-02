@@ -37,6 +37,13 @@ export async function endTherapistRelations(
     where: { ...live, clientId: null, virtualClientName: null },
     data,
   });
+  // Зеркало ухода клиента (end-client-relations.ts): открытые задания терапевта
+  // у клиентов с аккаунтом становятся личными целями; офлайн-клиенты (userId < 0)
+  // остаются у него, как и их активные связи.
+  await tx.userTask.updateMany({
+    where: { assignedBy: therapistId, done: null, userId: { gt: 0n } },
+    data: { assignedBy: null },
+  });
   return clients.count;
 }
 
