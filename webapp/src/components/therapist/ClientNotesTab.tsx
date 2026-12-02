@@ -4,7 +4,7 @@ import { buildNoteItems, countByFilter, filterNotes, FILTERS, type DiaryEntry, t
 import { NoteCard } from './NoteCard';
 import { TabTitle } from './TabTitle';
 import { PaperEmpty } from '../art/PaperEmpty';
-import { Pebbles } from '../art/PaperArt';
+import { ClientEmptyPaper } from './ClientEmptyPaper';
 import { LineTabs } from '../LineTabs';
 
 interface Props { clientSchemaNotesData: SchemaNoteData[]; clientModeNotesData: ModeNoteData[]; clientDiary: DiaryEntry[] }
@@ -17,7 +17,7 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
   if (all.length === 0) {
     return (
       <div className="ds-page">
-        <PaperEmpty art={Pebbles}>Клиент ещё не заполнял дневник</PaperEmpty>
+        <ClientEmptyPaper kind="diary" title="Клиент ещё не заполнял дневник" text="Клиент ведёт дневники у себя. Записи, которыми он поделился, появятся здесь" />
       </div>
     );
   }
