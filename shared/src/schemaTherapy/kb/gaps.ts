@@ -125,5 +125,4 @@ export const TEXT_MENTIONS_WITHOUT_LINK: Readonly<Record<string, KbGap>> = {
   },
 };
 
-
 export { PROPOSED_MODES_WITHOUT_LINKS } from './gapsProposedModes';

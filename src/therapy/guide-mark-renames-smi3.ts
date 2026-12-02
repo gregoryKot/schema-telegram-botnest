@@ -33,6 +33,9 @@ export const SMI3_COPY_RENAMES: Readonly<Record<string, string>> =
     Object.entries(MODE_SCHEMA).flatMap(([mode, schema]) =>
       Object.entries(FIELD)
         .filter(([from]) => !ABSENT.has(`${mode}/${from}`))
-        .map(([from, to]) => [`mode:${mode}/${from}`, `schema:${schema}/${to}`]),
+        .map(([from, to]) => [
+          `mode:${mode}/${from}`,
+          `schema:${schema}/${to}`,
+        ]),
     ),
   );

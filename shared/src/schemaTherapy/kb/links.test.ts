@@ -160,13 +160,22 @@ describe('известные дыры (kb/gaps.ts) только убывают',
         !fromProposedSchemas.has(id) &&
         concernsOfMode(id).length === 0,
     );
-    const r = gapProblems(holes, Object.keys(PROPOSED_MODES_WITHOUT_LINKS), ids);
+    const r = gapProblems(
+      holes,
+      Object.keys(PROPOSED_MODES_WITHOUT_LINKS),
+      ids,
+    );
     expect(
       r.unlisted,
       'свяжи режим со схемой (content/modeProposedSchemas.ts) или запросом по источнику, иначе строка в kb/gaps.ts',
     ).toEqual([]);
-    expect(r.stale, 'у режима уже есть связь — удали строку из kb/gaps.ts').toEqual([]);
-    expect(r.unknown, 'такого режима нет — удали строку из kb/gaps.ts').toEqual([]);
+    expect(
+      r.stale,
+      'у режима уже есть связь — удали строку из kb/gaps.ts',
+    ).toEqual([]);
+    expect(r.unknown, 'такого режима нет — удали строку из kb/gaps.ts').toEqual(
+      [],
+    );
   });
 
   it('у каждой строки есть причина', () => {
@@ -186,7 +195,8 @@ describe('техника достижима из подсказок (E-5)', () =
     );
     const lost = kbIds('technique').filter(
       (id) =>
-        usagesOfTechnique(id).length === 0 && !phaseTechniques.includes(id as TechniqueId),
+        usagesOfTechnique(id).length === 0 &&
+        !phaseTechniques.includes(id as TechniqueId),
     );
     expect(
       lost,

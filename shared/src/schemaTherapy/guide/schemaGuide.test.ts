@@ -14,9 +14,7 @@ import { PROPOSED_MODES } from '../content/modeProposed';
 
 const ty: Tr = (t) => t;
 const vy: Tr = (_t, v) => v;
-const modeIds = new Set(
-  [...ALL_MODES, ...PROPOSED_MODES].map((m) => m.id),
-);
+const modeIds = new Set([...ALL_MODES, ...PROPOSED_MODES].map((m) => m.id));
 
 describe.each([
   ['ты', ty],

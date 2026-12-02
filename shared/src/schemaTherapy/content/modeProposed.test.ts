@@ -83,16 +83,26 @@ describe('неофициальные режимы справочника (#2079)
 
   it('ни один неофициальный режим не несёт текст раздела схемы', () => {
     const schemaTexts = new Set(
-      buildSchemaGuides(tr).flatMap((s) => [
-        s.inSession,
-        s.reparenting,
-        s.stuck ?? '',
-        ...s.interventions,
-      ]).filter((t) => t.length > 0),
+      buildSchemaGuides(tr)
+        .flatMap((s) => [
+          s.inSession,
+          s.reparenting,
+          s.stuck ?? '',
+          ...s.interventions,
+        ])
+        .filter((t) => t.length > 0),
     );
     for (const g of guides) {
-      const texts = [g.relationship, g.experiential, g.stuck, ...(g.voice ?? []), ...(g.more ?? [])];
-      const copied = texts.filter((t) => t && [...schemaTexts].some((x) => t.includes(x)));
+      const texts = [
+        g.relationship,
+        g.experiential,
+        g.stuck,
+        ...(g.voice ?? []),
+        ...(g.more ?? []),
+      ];
+      const copied = texts.filter(
+        (t) => t && [...schemaTexts].some((x) => t.includes(x)),
+      );
       expect(copied, g.modeId).toEqual([]);
       expect(g.relationship ?? '', g.modeId).not.toMatch(/^По разделу схемы/);
     }

@@ -3,10 +3,7 @@ import { smi3Sections, type Smi3Spec } from './proposedSmi3Shared';
 
 // Копинг-инверсии SMI-3, пачка 4 (#2079): по одной на схему, табл. 1 [Мамали, 2026]. Инверсия живёт так,
 // будто верно обратное схеме; работа — в разделе схемы, её гиперкомпенсация — пунктом «Подробнее».
-const inversion = (
-  modeId: string,
-  more: string[] = [],
-): Smi3Spec => ({
+const inversion = (modeId: string, more: string[] = []): Smi3Spec => ({
   modeId,
   kind: 'копинг-инверсия',
   more,

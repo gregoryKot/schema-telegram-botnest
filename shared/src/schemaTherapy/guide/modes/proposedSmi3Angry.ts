@@ -46,8 +46,6 @@ export const buildProposedSmi3AngryGuides: ModeGuideBuilder = (tr) =>
     {
       modeId: 'idealizer',
       kind: 'копинг-инверсия',
-      more: [
-        'Цель — реалистичное доверие, а не подозрительность.',
-      ],
+      more: ['Цель — реалистичное доверие, а не подозрительность.'],
     },
   ]);
