@@ -9,7 +9,10 @@ import {
   parseAddress,
   type GuideArticleKind,
 } from './addressFormat';
-import { guideAddressArticles } from './addressArticles';
+import {
+  guideAddressArticles,
+  type GuideAddressArticle,
+} from './addressArticles';
 import { SECTION_TITLES } from './addressTitles';
 import { normalizeAddress } from './addressRenames';
 
@@ -56,25 +59,44 @@ export function sectionTitle(kind: GuideArticleKind, path: string): string {
   return SECTION_TITLES[kind][path] ?? path;
 }
 
+/**
+ * Поиск разделов в одной форме обращения: статьи вида собираются один раз на
+ * искатель, а не на каждый адрес — обход многих адресов идёт через него.
+ */
+export function createAddressResolver(
+  tr: Tr = vyTr,
+): (address: string) => ResolvedGuideAddress | null {
+  const byKind = new Map<GuideArticleKind, Map<string, GuideAddressArticle>>();
+  const articlesOf = (kind: GuideArticleKind) => {
+    let articles = byKind.get(kind);
+    if (!articles) {
+      articles = new Map(guideAddressArticles(tr, kind).map((a) => [a.id, a]));
+      byKind.set(kind, articles);
+    }
+    return articles;
+  };
+  return (address) => {
+    const normalized = normalizeAddress(address);
+    const parts = parseAddress(normalized);
+    if (!parts) return null;
+    const article = articlesOf(parts.kind).get(parts.articleId);
+    const text = article?.sections.get(parts.path);
+    if (!article || !text) return null;
+    return {
+      address: normalized,
+      kind: parts.kind,
+      articleId: article.id,
+      articleTitle: article.title,
+      sectionTitle: sectionTitle(parts.kind, parts.path),
+      text,
+    };
+  };
+}
+
 /** Раздел по адресу (старый адрес проводится через реестр); null — раздела нет или он пуст. */
 export function resolveAddress(
   address: string,
   tr: Tr = vyTr,
 ): ResolvedGuideAddress | null {
-  const normalized = normalizeAddress(address);
-  const parts = parseAddress(normalized);
-  if (!parts) return null;
-  const article = guideAddressArticles(tr, parts.kind).find(
-    (a) => a.id === parts.articleId,
-  );
-  const text = article?.sections.get(parts.path);
-  if (!article || !text) return null;
-  return {
-    address: normalized,
-    kind: parts.kind,
-    articleId: article.id,
-    articleTitle: article.title,
-    sectionTitle: sectionTitle(parts.kind, parts.path),
-    text,
-  };
+  return createAddressResolver(tr)(address);
 }

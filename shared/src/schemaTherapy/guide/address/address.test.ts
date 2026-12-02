@@ -8,6 +8,7 @@ import {
   GUIDE_ADDRESS_RENAMES,
   GUIDE_ARTICLE_KINDS,
   addressTarget,
+  createAddressResolver,
   formatAddress,
   listAddresses,
   normalizeAddress,
@@ -29,14 +30,24 @@ const ty: Tr = (t) => t;
 describe('адреса разделов справочника', () => {
   const all = listAddresses();
 
-  // Справочник вырос: обход всех адресов в двух формах не укладывается в 5 с по умолчанию и в CI доходит до 20 с.
+  // Искатель собирает статьи вида один раз: поадресный resolveAddress пересобирал
+  // их на каждый адрес, и обход рос квадратично вместе со справочником.
   it('адреса уникальны, каждый находит непустой текст в обеих формах обращения', () => {
     expect(new Set(all).size).toBe(all.length);
-    for (const a of all) {
-      expect(resolveAddress(a)?.text.trim(), a).toBeTruthy();
-      expect(resolveAddress(a, ty)?.text.trim(), a).toBeTruthy();
+    for (const resolve of [
+      createAddressResolver(),
+      createAddressResolver(ty),
+    ]) {
+      for (const a of all) expect(resolve(a)?.text.trim(), a).toBeTruthy();
     }
-  }, 60_000);
+  });
+
+  it('resolveAddress и искатель отдают один и тот же раздел в обеих формах', () => {
+    const a = 'schema:subjugation/coping.surrender';
+    expect(resolveAddress(a)).toEqual(createAddressResolver()(a));
+    expect(resolveAddress(a, ty)).toEqual(createAddressResolver(ty)(a));
+    expect(createAddressResolver()('schema:subjugation/нет-такого')).toBeNull();
+  });
 
   it.each(GUIDE_ARTICLE_KINDS)(
     'вид «%s» перечисляет адреса, у каждого раздела есть заголовок',
