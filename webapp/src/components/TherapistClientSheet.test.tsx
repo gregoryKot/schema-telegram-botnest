@@ -511,9 +511,9 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
-    await screen.findByText('Не установлена');
+    await screen.findByText('Встречи не настроены');
 
-    fireEvent.click(within(screen.getByText('Следующая сессия').closest('.tk-meet-row') as HTMLElement).getByText('Указать →'));
+    fireEvent.click(screen.getByRole('button', { name: 'Указать →' })); // пустые «Встречи» — одна строка; «Указать» сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     fireEvent.click(screen.getByText('Сохранить'));
@@ -529,9 +529,9 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
-    await screen.findByText('Не установлена');
+    await screen.findByText('Встречи не настроены');
 
-    fireEvent.click(within(screen.getByText('Следующая сессия').closest('.tk-meet-row') as HTMLElement).getByText('Указать →'));
+    fireEvent.click(screen.getByRole('button', { name: 'Указать →' })); // пустые «Встречи» — одна строка; «Указать» сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.click(screen.getByText('Сохранить'));
 
@@ -543,9 +543,9 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
-    await screen.findByText('Не установлена');
+    await screen.findByText('Встречи не настроены');
 
-    fireEvent.click(within(screen.getByText('Следующая сессия').closest('.tk-meet-row') as HTMLElement).getByText('Указать →'));
+    fireEvent.click(screen.getByRole('button', { name: 'Указать →' })); // пустые «Встречи» — одна строка; «Указать» сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     expect((screen.getByText('Сохранить') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole('alert').textContent).toMatch(/день встречи/);
@@ -563,9 +563,9 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
-    await screen.findByText('Не установлена');
+    await screen.findByText('Встречи не настроены');
 
-    fireEvent.click(within(screen.getByText('Следующая сессия').closest('.tk-meet-row') as HTMLElement).getByText('Указать →'));
+    fireEvent.click(screen.getByRole('button', { name: 'Указать →' })); // пустые «Встречи» — одна строка; «Указать» сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     fireEvent.click(screen.getByText('Сохранить'));

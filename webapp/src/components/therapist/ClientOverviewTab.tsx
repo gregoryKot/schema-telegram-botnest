@@ -5,11 +5,14 @@ import { fmtDate } from '../../utils/format';
 import { ClientOverviewSidebar } from './ClientOverviewSidebar';
 import { SignHead } from './SignArt';
 import { ClientMemoCard } from './ClientMemoCard';
+import { useMemoOpen } from './clientMemoOpen';
+import { ClientOverviewActions } from './ClientOverviewActions';
+import { OverviewSchemas } from './ClientOverviewSchemas';
 import { PaperGroups } from './ClientOverviewGroups';
-import { OverviewEmpty, OverviewEntries } from './ClientOverviewParts';
+import { OverviewEntries } from './ClientOverviewParts';
 import { ClientWorkSummary } from './ClientWorkSummary';
-import { diaryPreview, groupSchemasByDomain, summarizeModes } from './clientOverviewModel';
-import { domainLook, ENTITY_LOOK, modeGroupLook } from '../../../../shared/src/theme/entityLook';
+import { diaryPreview, summarizeModes } from './clientOverviewModel';
+import { modeGroupLook } from '../../../../shared/src/theme/entityLook';
 import type { ClientDetail } from './clientSheetTypes';
 import '../../styles/therapist-card.css';
 
@@ -19,14 +22,13 @@ interface Props {
 }
 
 // «Обзор» карточки клиента (#906, #1840 П3): слева блоки через одну линию — цель терапии (serif), «О клиенте»,
-// группы схем и режимов на бумаге своего оттенка (PaperGroups → SignGroup), заметка сессии, записи; справа —
-// сайдбар. Пустой «Обзор» — одна сцена (OverviewEmpty). «+ Задание / + Заметка» — в шапке карточки.
+// схемы строкой на домен (SelectedSchemas — как в «Концептуализации»), группы режимов на бумаге, заметка сессии,
+// записи; внизу — один тихий ряд редких действий (ClientOverviewActions). «+ Задание / + Заметка» — в шапке.
 export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const { localConcept, concept, activeSchemaIds, activeModeIds, notes, clientDiary, setClientTab } = detail;
   const goals = (localConcept.goals || concept?.goals) as string | undefined;
-  const domains = groupSchemasByDomain(activeSchemaIds).map(d => ({ id: d.id, name: d.name, look: domainLook(d.id) ?? ENTITY_LOOK.schemas, items: d.schemas }));
   const groups = summarizeModes(activeModeIds).filter(g => g.modes.length > 0).map(g => ({ id: g.id, name: g.name, look: modeGroupLook(g.id), items: g.modes }));
-  const entries = diaryPreview(clientDiary);
+  const [memoOpen, openMemo] = useMemoOpen(selectedClient);
   const isEmpty = !goals && activeSchemaIds.length === 0 && activeModeIds.length === 0 && notes.length === 0 && clientDiary.length === 0;
 
   return (
@@ -40,10 +42,9 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
           </section>
         )}
 
-        <ClientMemoCard key={String(selectedClient.telegramId)} client={selectedClient} detail={detail} />
+        <ClientMemoCard key={String(selectedClient.telegramId)} client={selectedClient} detail={detail} open={memoOpen} />
 
-        {domains.length > 0 && <PaperGroups label="Активные схемы" sub={`${activeSchemaIds.length} в работе`} groups={domains} />}
-
+        <OverviewSchemas ids={activeSchemaIds} />
         {groups.length > 0 && (
           <PaperGroups label="Карта режимов" groups={groups}
             action={<button className="ds-link" onClick={() => setClientTab('concept')}>Редактировать →</button>} />
@@ -63,9 +64,8 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
 
         {!isEmpty && <ClientWorkSummary detail={detail} />}
 
-        {entries.length > 0 && <OverviewEntries entries={entries} onAll={() => setClientTab('client_notes')} />}
-
-        {isEmpty && <OverviewEmpty onOpen={() => setClientTab('concept')} />}
+        {clientDiary.length > 0 && <OverviewEntries entries={diaryPreview(clientDiary)} onAll={() => setClientTab('client_notes')} />}
+        <ClientOverviewActions selectedClient={selectedClient} detail={detail} onFillConcept={isEmpty ? () => setClientTab('concept') : undefined} onAddMemo={memoOpen ? undefined : openMemo} />
       </div>
 
       <ClientOverviewSidebar selectedClient={selectedClient} detail={detail} />

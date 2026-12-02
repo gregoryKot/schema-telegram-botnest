@@ -60,7 +60,7 @@ const PAGES: Spec[] = [
     // Карточка клиента: колонка вкладки и сайдбар сессии рядом с боковой навигацией.
     name: '«Обзор» клиента',
     path: `/cabinet/${OFFLINE_CLIENT.urlCode}`,
-    ready: (p) => p.getByRole('heading', { name: 'Встречи' }),
+    ready: (p) => p.getByText(/^Встречи/).first(),
     therapist: true,
   },
 ];

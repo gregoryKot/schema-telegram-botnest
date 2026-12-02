@@ -12,6 +12,7 @@ import { CONCEPT_EXPORT_EMPTY } from '../../../../shared/src/therapy/conceptExpo
 import { buildYsqRows, YSQ_TOP_N } from './ysqRows';
 import { TabTitle } from './TabTitle';
 import { PaperEmpty } from '../art/PaperEmpty';
+import { ClientEmptyPaper } from './ClientEmptyPaper';
 import { Layers } from '../art/PaperArt';
 import { YSQTable } from './YSQTable';
 import { YSQDynamics } from './YSQDynamics';
@@ -42,15 +43,13 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
     return (
       <div className="ds-page tb-page--ysq">
         {/* Пустой YSQ — между линиями на бумаге страницы; знак Layers — тоном схем (ENTITY_LOOK «Схемы вообще»). */}
-        <div className="u-col8 pp-block tb-ysq-paper" style={{ '--h': ENTITY_LOOK.ysq.hue } as CSSProperties}>
-          <PaperEmpty art={Layers} title="Тест на схемы ещё не пройден">
-            {tr('Запроси тест – у клиента появится задание «Пройти тест на схемы», а в Telegram придёт сообщение, если он привязан', 'Запросите тест – у клиента появится задание «Пройти тест на схемы», а в Telegram придёт сообщение, если он привязан')}
-          </PaperEmpty>
-          <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--sm ds-btn--secondary u-self-start">
+        <ClientEmptyPaper kind="ysq" title="Тест на схемы ещё не пройден"
+          text={tr('Запроси тест – у клиента появится задание «Пройти тест на схемы», а в Telegram придёт сообщение, если он привязан', 'Запросите тест – у клиента появится задание «Пройти тест на схемы», а в Telegram придёт сообщение, если он привязан')}>
+          <button onClick={handleRequestYsq} disabled={ysqRequested} className={`ds-btn ds-btn--sm ds-btn--secondary u-self-start${ysqRequested ? ' tb-sent' : ''}`}>
             {ysqRequested ? '✓ Запрос отправлен' : 'Запросить тест на схемы'}
           </button>
           {ysqError && <div className="tb-error">{ysqError}</div>}
-        </div>
+        </ClientEmptyPaper>
         {selfSchemaIds.length > 0 && (
           <div>
             <div className="ds-label tb-archive-label">Схемы, отмеченные клиентом самостоятельно</div>

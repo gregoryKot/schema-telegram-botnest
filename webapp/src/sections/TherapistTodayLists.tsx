@@ -26,7 +26,7 @@ function ActivityRow({ client, onOpen }: RowProps) {
             style={{ height: p.height ? `${p.height}%` : undefined }} />
         ))}
       </span>
-      <span className={idx == null ? 'tt-idx is-none' : 'tt-idx'}>{fmtIndex(idx)}</span>
+      <span className={idx == null ? 'tt-idx is-none' : 'tt-idx'}>{fmtIndex(idx)}<span className="tt-idx-cap">индекс дня</span></span>
     </button>
   );
 }

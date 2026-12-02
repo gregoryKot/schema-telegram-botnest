@@ -31,10 +31,6 @@ export const PRIVACY_TILE_LOOK: readonly { key: PrivacyTile; hue: PaperHue; sign
 export const INVITE_SIGN: SignKey = 'talk';
 export const CLAIM_SIGN: SignKey = 'join';
 
-/** «Все клиенты»: лист клиента по состоянию (rosterTone) — шалфей с Strokes (отмечается), роза с Heart
- *  (молчит, «Требуют внимания»), солома с Sheets (офлайн: записи только в кабинете). */
-export const ROSTER_LOOK = {
-  active: { hue: 135, sign: 'strokes' },
-  attention: { hue: 25, sign: 'heart' },
-  offline: { hue: 70, sign: 'sheets' },
-} as const satisfies Record<string, Look>;
+/** «Все клиенты»: оттенок листа клиента — его состояние (rosterTone): шалфей — отмечается, роза — молчит
+ *  («Требуют внимания»), солома — офлайн (записи только в кабинете). Знака у листа нет: состояние несёт цвет. */
+export const ROSTER_HUE = { active: 135, attention: 25, offline: 70 } as const satisfies Record<string, PaperHue>;
