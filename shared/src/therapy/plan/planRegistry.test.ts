@@ -6,6 +6,8 @@ import {
   buildConcernGuides,
   buildModeGuides,
   buildPhaseGuides,
+  buildProposedModeGuides,
+  buildProposedSchemaGuides,
   buildSchemaGuides,
   buildTechniqueGuides,
   needGuides,
@@ -22,8 +24,9 @@ import {
 
 const tr = (ty: string) => ty;
 const RECORDS: Record<GuideArticleKind, () => readonly object[]> = {
-  mode: () => buildModeGuides(tr),
-  schema: () => buildSchemaGuides(tr),
+  // Неофициальные режимы и схемы — те же листы и кнопки «В план», сверяются вместе с официальными.
+  mode: () => [...buildModeGuides(tr), ...buildProposedModeGuides(tr)],
+  schema: () => [...buildSchemaGuides(tr), ...buildProposedSchemaGuides(tr)],
   technique: () => buildTechniqueGuides(tr),
   concern: () => buildConcernGuides(tr),
   need: () => needGuides(),
@@ -49,6 +52,16 @@ describe('реестр «В план»', () => {
       expect(unclassified(kind, records)).toEqual([]);
     },
   );
+
+  it('неофициальные режимы и схемы в сверке', () => {
+    expect(buildProposedModeGuides(tr).length).toBeGreaterThan(0);
+    expect(RECORDS.mode().length).toBe(
+      buildModeGuides(tr).length + buildProposedModeGuides(tr).length,
+    );
+    expect(RECORDS.schema().length).toBe(
+      buildSchemaGuides(tr).length + buildProposedSchemaGuides(tr).length,
+    );
+  });
 
   it('контрольный образец: запись с новым полем краснит сверку', () => {
     const [first] = RECORDS.concern();
