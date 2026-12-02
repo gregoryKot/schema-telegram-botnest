@@ -122,6 +122,7 @@ export function releaseLagProbe(): Probe {
     id: 'releaseLag',
     title: 'Выкатка на прод по срезу 20:00 UTC',
     reportInHealth: false,
+    retryOnce: true, // живой запрос к стороннему хосту (Probe.retryOnce)
     async run() {
       try {
         const prod = parseProduction(

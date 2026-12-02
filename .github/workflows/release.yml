@@ -36,6 +36,8 @@ jobs:
   release:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
+    outputs:
+      mainRed: ${{ steps.pick.outputs.mainRed }}
     permissions:
       contents: write
       actions: read
@@ -90,16 +92,18 @@ jobs:
         if: steps.pick.outputs.action == 'none'
         run: echo "Без выкатки — ${{ steps.pick.outputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
       # Красный main не выкатывается; джоба краснеет после пуша, чтобы alarm
-      # завёл issue ci-alarm, а зелёная выкатка её закрыла.
+      # завёл issue ci-alarm, а зелёная выкатка её закрыла. Запуски от CI идут
+      # десятками в сутки и о красном main молчат: сигналит расписание и ручной.
       - name: main красный — сигнал
-        if: steps.pick.outputs.mainRed == 'true'
+        if: steps.pick.outputs.mainRed == 'true' && github.event_name != 'workflow_run'
         run: |
           echo "::error::последний завершённый прогон CI в main красный — он на прод не уходит"
           exit 1
 
   alarm:
     needs: [release]
-    if: always()
+    # Запуск от CI при красном main issue не трогает: ни DM на каждый прогон, ни ложного закрытия.
+    if: always() && !(github.event_name == 'workflow_run' && needs.release.result == 'success' && needs.release.outputs.mainRed == 'true')
     permissions:
       issues: write
     uses: ./.github/workflows/alarm.yml

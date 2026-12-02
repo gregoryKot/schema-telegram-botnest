@@ -220,6 +220,19 @@ describe('release-pick.mjs', () => {
     expect(ciName).toBe('CI');
   });
 
+  it('запуск от CI о красном main молчит — сигналит расписание и ручной (№14)', () => {
+    const yml = readFileSync(
+      join(__dirname, '../../../.github/workflows/release.yml'),
+      'utf8',
+    );
+    expect(yml).toContain(
+      "if: steps.pick.outputs.mainRed == 'true' && github.event_name != 'workflow_run'",
+    );
+    expect(yml).toMatch(
+      /if: always\(\) && !\(github\.event_name == 'workflow_run' && [^\n]*mainRed == 'true'\)/,
+    );
+  });
+
   it('release-pick-live: даты коммитов берутся из commit.committer.date', () => {
     const live = join(__dirname, '../../../scripts/release-pick-live.mjs');
     const code = `
