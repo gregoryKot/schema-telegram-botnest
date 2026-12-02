@@ -35,6 +35,7 @@ vi.mock('../api', () => ({
     createTherapyInvite: vi.fn(),
     createTherapistNote: vi.fn(),
     getTherapyPlan: vi.fn(() => Promise.resolve([])),
+    listModeMaps: vi.fn(() => Promise.resolve([])),
     getTherapyPath: vi.fn(() => Promise.resolve({ path: null })),
     getPlanWork: vi.fn(() => Promise.resolve({ entries: [] })),
     deleteTherapistNote: vi.fn(),

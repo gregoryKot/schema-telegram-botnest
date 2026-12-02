@@ -20,9 +20,25 @@ export async function findNotePlanWork(
     orderBy: [{ date: 'desc' }, { id: 'desc' }],
     take: SESSION_WORK_NOTES_MAX,
   });
+  const all = [...new Set(rows.flatMap((r) => r.planItemIds))];
+  // Страховка от id удалённых пунктов, оставшихся в записях до чистки при удалении.
+  const alive = new Set(
+    all.length === 0
+      ? []
+      : (
+          await prisma.therapyPlanItem.findMany({
+            where: { id: { in: all }, therapistId, clientId },
+            select: { id: true },
+          })
+        ).map((p) => p.id),
+  );
   return {
     entries: rows
-      .filter((r) => r.planItemIds.length > 0)
-      .map((r) => ({ noteId: r.id, date: r.date, planItemIds: r.planItemIds })),
+      .map((r) => ({
+        noteId: r.id,
+        date: r.date,
+        planItemIds: r.planItemIds.filter((id) => alive.has(id)),
+      }))
+      .filter((e) => e.planItemIds.length > 0),
   };
 }
