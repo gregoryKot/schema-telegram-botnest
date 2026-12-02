@@ -1,7 +1,6 @@
 import type { TherapyClientSummary } from '../../api';
 import { hueStyle } from '../../lib/tone';
-import { SignArt } from '../art/SignArt';
-import { ROSTER_LOOK } from './cabinetLook';
+import { ROSTER_HUE } from './cabinetLook';
 import { rosterActivityLine, rosterMeeting, rosterSchemas, rosterSilence, rosterTone } from './rosterModel';
 import { sparkPoints } from '../../sections/therapistTodayModel';
 import { clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
@@ -26,23 +25,20 @@ function Activity({ history }: { history: (number | null)[] }) {
   );
 }
 
-// Лист клиента «Всех клиентов» (#1840, П1): бумага по состоянию со знаком, встреча — pp-meta,
+// Лист клиента «Всех клиентов» (#1840, П1): оттенок бумаги — состояние (ROSTER_HUE), без знака; встреча — pp-meta,
 // имя serif, схемы через «·», внизу активность и полоски; лист целиком — кнопка в карточку.
 export function ClientCard({ client, today, onOpen, tasksMark }: Props) {
   const tone = rosterTone(client);
-  const look = ROSTER_LOOK[tone];
   const meeting = rosterMeeting(client, today);
   const schemas = rosterSchemas(client.schemaIds);
   return (
-    <button type="button" className="pp-paper tc-paper" data-tone={tone} style={hueStyle(look.hue)} onClick={() => onOpen(client)}>
-      <span className="tc-paper-sign" aria-hidden="true"><SignArt sign={look.sign} size="row" /></span>
+    <button type="button" className="pp-paper tc-paper" data-tone={tone} style={hueStyle(ROSTER_HUE[tone])} onClick={() => onOpen(client)}>
       <span className={meeting.today ? 'pp-meta tc-when' : 'pp-meta tc-when is-later'}>{meeting.text}</span>
       <span className="tc-name">{clientDisplayName(client)}</span>
       {schemas && <span className="tc-schemas">{schemas}</span>}
-      {tone === 'offline' && <span className="tc-schemas">Офлайн: записи только в кабинете</span>}
       <span className="tc-paper-foot">
         {tone === 'offline' ? (
-          <><span className="tc-invite-cta">Пригласить в приложение</span><span className="pp-arrow" aria-hidden="true">→</span></>
+          <><span className="tc-paper-sub">Офлайн · <span className="tc-invite-cta">Пригласить в приложение</span></span><span className="pp-arrow" aria-hidden="true">→</span></>
         ) : (
           <>
             <span className={tone === 'attention' ? 'tc-paper-sub tc-silence' : 'tc-paper-sub'}>

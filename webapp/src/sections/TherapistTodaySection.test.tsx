@@ -108,7 +108,7 @@ describe('TherapistTodaySection — реальные данные клиенто
     expect(screen.getByText('активность вчера')).toBeTruthy();
     // Счётчики — одна строка под заголовком, без знаков и плиток; «Активность» — строки между линиями, без листа.
     const counts = document.querySelector('.tt-counts') as HTMLElement;
-    expect(counts.textContent!.replace(/\u00a0/g, ' ')).toBe('1 из 2 активны сегодня');
+    expect(counts.textContent!.replace(/\u00a0/g, ' ')).toBe('Отметились сегодня: 1 из 2');
     expect(counts.querySelector('svg')).toBeNull();
     const rows = screen.getByText('Активность клиентов').parentElement!.querySelector('.tt-rows')!;
     expect(rows.getAttribute('style')).toBeNull();
@@ -343,7 +343,7 @@ describe('TherapistTodaySection — офлайн-клиенты', () => {
     await screen.findByText('Иван');
     expect(screen.queryByRole('heading', { name: 'Требуют внимания' })).toBeNull();
     const counts = document.querySelector('.tt-counts')!.textContent!;
-    expect(counts).toContain('1 из 1 активны');
+    expect(counts).toContain('Отметились сегодня: 1 из 1');
     expect(counts).not.toMatch(/внимани/);
     expect(screen.queryByText('Ольга офлайн')).toBeNull();
   });
