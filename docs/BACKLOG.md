@@ -213,7 +213,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **Колесо потребностей затирается при сбое расшифровки** — снято при разборе 2026-12-02: `saveConceptNeeds` зовёт `assertNeedLinksWritable` (`src/therapy/concept-need-links-guard.ts`) — запись поверх нечитаемого колеса 409, шифротекст на месте; тест `src/therapy/concept-store.spec.ts:129`. Запись через историю не нужна: колесо вне истории намеренно (`concept-need-links.ts`).
+- ✅ **Колесо потребностей затирается при сбое расшифровки** (PR #2110) — снято при разборе 2026-12-02: `saveConceptNeeds` зовёт `assertNeedLinksWritable` (`src/therapy/concept-need-links-guard.ts`) — запись поверх нечитаемого колеса 409, шифротекст на месте; тест `src/therapy/concept-store.spec.ts:129`. Запись через историю не нужна: колесо вне истории намеренно (`concept-need-links.ts`).
 - ✅ **Неофициальные схемы Арнтца 2021 и четыре режима SMI-3 на них** (#2079, PR #2104) — реестр `content/schemaProposed.ts` (Несправедливость, Несвязная идентичность, Непостижимый мир; вне 20 схем YSQ-R), тексты `guide/schemas/proposed.ts` по Mamali 2026, лист «Неофициальные схемы» во вкладке «Схемы»; Ребёнок-Жертва, Растерянный и Оторванный Ребёнок, инверсия Притворщик — `guide/modes/proposedSmi3Coherence.ts`, связь режим↔схема — полем `modeIds`.
 - ✅ **Тест `technique` справочника на грани таймаута** — снято при разборе 2026-12-02: лимит уже 60 с (`webapp/src/components/therapist/guide/guideSectionOnly.test.tsx:80`).
 - ✅ **CI красный на `main`: critical в `cross-spawn`** — #2026 (cross-spawn 7.1.2).
