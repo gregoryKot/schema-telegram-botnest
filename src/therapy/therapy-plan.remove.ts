@@ -1,8 +1,9 @@
 import { PrismaService } from '../prisma/prisma.service';
+import { dropPlanItemFromNotes } from './note-plan-link';
 
 /**
  * Удаляет пункт плана; невыполненное задание, которым он выдан, снимается у
- * клиента в той же транзакции. Выполненное остаётся историей клиента.
+ * клиента в той же транзакции, id пункта уходит из записей сессий. Выполненное остаётся историей клиента.
  */
 export async function removePlanItemWithTask(
   prisma: PrismaService,
@@ -19,6 +20,7 @@ export async function removePlanItemWithTask(
           done: null,
         },
       });
+    await dropPlanItemFromNotes(tx, therapistId, item.clientId, item.id);
     await tx.therapyPlanItem.delete({ where: { id: item.id } });
   });
 }

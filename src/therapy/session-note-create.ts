@@ -41,6 +41,21 @@ export async function createSessionNote(
     body.planItemIds,
   );
   const note = await prisma.$transaction(async (tx) => {
+    // Что перевела именно эта запись — по ним удаление вернёт пункты (note-plan-link.ts).
+    const activated =
+      planItemIds.length === 0
+        ? []
+        : (
+            await tx.therapyPlanItem.findMany({
+              where: {
+                id: { in: planItemIds },
+                therapistId,
+                clientId,
+                status: 'planned',
+              },
+              select: { id: true },
+            })
+          ).map((r) => r.id);
     const created = await tx.therapistNote.create({
       data: {
         therapistId,
@@ -48,16 +63,17 @@ export async function createSessionNote(
         date: body.date,
         text: encrypt(body.text) ?? body.text,
         planItemIds,
+        activatedPlanItemIds: activated,
         // Пункты — шифротекст-строка в Json-колонке, как связи концептуализации; нет пунктов — [].
         ...(work.length > 0 && {
           work: encryptJson(work) ?? JSON.stringify(work),
         }),
       },
     });
-    if (planItemIds.length > 0)
+    if (activated.length > 0)
       await tx.therapyPlanItem.updateMany({
         where: {
-          id: { in: planItemIds },
+          id: { in: activated },
           therapistId,
           clientId,
           status: 'planned',
