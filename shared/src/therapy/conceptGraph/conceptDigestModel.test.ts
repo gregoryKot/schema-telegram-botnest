@@ -187,13 +187,11 @@ describe('buildConceptDigest: плашки', () => {
         text: 'Покинутость / Нестабильность',
         ref: { kind: 'schema', id: 'abandonment' },
         hue: 28,
-        sign: 'domain_rejection',
       },
       {
         text: 'Неуспешность',
         ref: { kind: 'schema', id: 'failure' },
         hue: 70,
-        sign: 'domain_autonomy',
       },
     ]);
     const modes = row(rows, 'modes').items;
