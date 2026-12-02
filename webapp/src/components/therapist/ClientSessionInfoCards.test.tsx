@@ -64,6 +64,13 @@ describe('ближайшая сессия в карточке клиента', (
     expect(setLocal).toHaveBeenCalledWith('2026-01-15');
   });
 
+  it('«Начало терапии» моментом ISO — правка начинается с того же дня, сохранение шлёт YYYY-MM-DD', () => {
+    const setLocal = vi.fn();
+    render(<StartDateCard selectedClient={client({ therapyStartDate: '2026-09-03T00:00:00.000Z' })} detail={makeClientDetail({ setLocalStartDate: setLocal })} />);
+    fireEvent.click(screen.getByText('Изменить →'));
+    expect(setLocal).toHaveBeenCalledWith('2026-09-03');
+  });
+
   it('«Начало терапии» в правке — поле даты с lang="ru"; значение — ISO, как и без lang', () => {
     const d = makeClientDetail({ editingStartDate: true, localStartDate: '2026-01-15' });
     render(<StartDateCard selectedClient={client({ therapyStartDate: '2026-01-15' })} detail={d} />);
