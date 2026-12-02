@@ -12,10 +12,10 @@
     "<rootDir>/../src/test-support/exit-code-leak.setup.ts"
   ],
   "transform": {
-    "/node_modules/(@nestjs/(common|core|testing|platform-express|config|schedule|serve-static)|@noble/hashes|@otplib/[a-z-]+|@scure/base)/.+\\.js$": "<rootDir>/../src/test-support/esm-to-cjs.transform.cjs",
+    "/node_modules/(@nestjs/(common|core|testing|platform-express|config|schedule|serve-static)|@noble/hashes|@otplib/[a-z-]+|@scure/base|web-push|https-proxy-agent|agent-base|proxy-agent-negotiate)/.+\\.js$": "<rootDir>/../src/test-support/esm-to-cjs.transform.cjs",
     "^.+\\.(t|j)s$": "ts-jest"
   },
   "transformIgnorePatterns": [
-    "/node_modules/(?!(@nestjs/(common|core|testing|platform-express|config|schedule|serve-static)|@noble/hashes|@otplib/[a-z-]+|@scure/base)/)"
+    "/node_modules/(?!(@nestjs/(common|core|testing|platform-express|config|schedule|serve-static)|@noble/hashes|@otplib/[a-z-]+|@scure/base|web-push|https-proxy-agent|agent-base|proxy-agent-negotiate)/)"
   ]
 }

@@ -228,3 +228,15 @@ describe('карточки групп на настоящих текстах', (
     }
   });
 });
+
+describe('неофициальные схемы (#2079)', () => {
+  it('последняя карточка вкладки «Схемы», строки в порядке реестра; тексты — в поиске; без разделов листа нет', () => {
+    const t = texts({ buildProposedSchemaGuides: () => [schema('incomprehensible_world'), schema('unfairness')] });
+    const last = buildReference(t, tr).schemas.at(-1);
+    expect(last).toMatchObject({ key: 'proposed', title: 'Неофициальные схемы' });
+    expect(last?.hint && last.about).toBeTruthy();
+    expect(last?.items.map((i) => i.id)).toEqual(['unfairness', 'incomprehensible_world']);
+    expect(buildReference(texts(), tr).schemas.some((g) => g.key === 'proposed')).toBe(false);
+    expect(buildReferenceBody(t, tr).has('schema:unfairness')).toBe(true);
+  });
+});

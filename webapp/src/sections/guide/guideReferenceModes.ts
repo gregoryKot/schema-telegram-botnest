@@ -1,8 +1,10 @@
 // «Справочник», вкладка «Режимы»: шесть классических групп режимов (docs/TERMINOLOGY.md) и одна карточка неофициальных
 // (#2079 — реестр PROPOSED_MODES, тексты buildProposedModeGuides) с подгруппами по тем же группам и руминацией.
+// Здесь же карточка неофициальных схем вкладки «Схемы» (реестр PROPOSED_SCHEMAS, тексты buildProposedSchemaGuides).
 import type { Tr } from '../../../../shared/src/needs/types';
 import { MODE_GROUPS } from '../../../../shared/src/schemaTherapy/content/modeGroups';
 import { PROPOSED_MODES } from '../../../../shared/src/schemaTherapy/content/modeProposed';
+import { PROPOSED_SCHEMAS } from '../../../../shared/src/schemaTherapy/content/schemaProposed';
 import { PAPER_HUE, modeGroupLook, type PaperHue, type SheetLook } from '../../../../shared/src/theme/entityLook';
 import { modeGuideLook } from '../../components/therapist/guide/guideLook';
 import type { ReferenceGroup, ReferenceItem, ReferenceTexts } from './guideReferenceModel';
@@ -64,4 +66,22 @@ export function modeGroups(texts: ReferenceTexts, tr: Tr): ReferenceGroup[] {
     })),
     { key: 'proposed', title: PROPOSED_TITLE, hint: PROPOSED_HINT, about: PROPOSED_ABOUT, look: PROPOSED_LOOK, sections, items: sections.flatMap((s) => s.items) },
   ];
+}
+
+/** Разделы схем вместе с неофициальными (#2079): поиск и ответ ищут по всем. */
+export const allSchemaGuides = (texts: ReferenceTexts, tr: Tr) => [
+  ...texts.buildSchemaDomainGuides(tr).flatMap((d) => d.schemas),
+  ...(texts.buildProposedSchemaGuides?.(tr) ?? []),
+];
+
+const PROPOSED_SCHEMAS_ABOUT = 'Не входят в 20 схем YSQ-R: предложены рабочей группой Arntz и соавт., 2021, вместе с потребностями «справедливость» и «связность Я»';
+
+/** Неофициальные схемы — своей карточкой после доменов, той же сиренью, что неофициальные режимы. */
+export function proposedSchemaGroup(texts: ReferenceTexts, tr: Tr): ReferenceGroup {
+  const ids = new Set((texts.buildProposedSchemaGuides?.(tr) ?? []).map((g) => g.schemaId));
+  return {
+    key: 'proposed', title: 'Неофициальные схемы', hint: 'предложены после 20 схем YSQ-R', about: PROPOSED_SCHEMAS_ABOUT, look: PROPOSED_LOOK,
+    items: PROPOSED_SCHEMAS.filter((s) => ids.has(s.id))
+      .map((s) => ({ kind: 'schema' as const, id: s.id, name: s.name, sub: s.short, hue: PROPOSED_LOOK.hue, sign: PROPOSED_LOOK.sign })),
+  };
 }

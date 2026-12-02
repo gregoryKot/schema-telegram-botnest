@@ -2,6 +2,7 @@ import type { MutableRefObject } from 'react';
 import { useTr } from '../../../utils/addressForm';
 import { getModeById, getSchemaById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
 import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/content/modeProposed';
+import { getProposedSchemaById } from '../../../../../shared/src/schemaTherapy/content/schemaProposed';
 import type { BetweenSessionsItem, TechniqueGuide, TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
 import {
   useModeGuide, useSchemaGuide, type ConceptGuideActions, type GuideFrom,
@@ -96,7 +97,8 @@ export function ConceptGuideSheets({ open, actions, journal, backRefs, onPlan, o
           label={getProposedModeById(sheet.id) ? 'Неофициальный режим' : undefined} view={modeView} onOpenSchema={openSchema} onOpenConcern={openConcern} {...sheetProps(sheet)} />
       )}
       {sheet?.kind === 'schema' && schemaView && (
-        <SchemaGuideSheet schemaName={getSchemaById(sheet.id)?.name ?? ''} view={schemaView} coping={copingFor?.(sheet.id)} onOpenMode={openMode} onOpenConcern={openConcern} {...sheetProps(sheet)} />
+        <SchemaGuideSheet schemaName={getSchemaById(sheet.id)?.name ?? getProposedSchemaById(sheet.id)?.name ?? ''}
+          label={getProposedSchemaById(sheet.id) ? 'Неофициальная схема' : undefined} view={schemaView} coping={copingFor?.(sheet.id)} onOpenMode={openMode} onOpenConcern={openConcern} {...sheetProps(sheet)} />
       )}
       {technique && (
         <TechniqueSheet technique={technique} usages={usages} mark={mark || undefined} onPlan={onPlanTechnique && (() => onPlanTechnique(technique))} onOpenMode={openMode} onOpenSchema={openSchema} onClose={onCloseTechnique} backRef={backRefs?.technique} />
