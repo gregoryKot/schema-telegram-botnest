@@ -109,18 +109,22 @@ describe('«В план» у видов справочника на настоя
     for (const n of therapist) expect(pressAll((onPlan) => <PracticeNoteSheet note={n} onPlan={onPlan} onClose={noop} />)).toMatchObject({ taken: [], without: true });
   });
 
-  it('режим и схема: у каждого поля реестра с рубрикой есть кнопка', () => {
+  // Обход всех листов вида под покрытием CI идёт дольше 10 с.
+  it('режим: у каждого поля реестра с рубрикой есть кнопка', () => {
     const modes = guide.buildModeGuides(tr).flatMap((g) => pressAll((onPlan) => (
       <ModeGuideSheet modeName="x" view={resolveModeGuide(guide, tr, g.modeId)!} onOpenTechnique={noop} onPlan={(seed) => onPlan(seed, { kind: 'mode', id: g.modeId })} onClose={noop} />
     )).taken);
     expectByRegistry('mode', modes);
     expectAllFields('mode', modes);
+  }, 30_000);
+
+  it('схема: у каждого поля реестра с рубрикой есть кнопка', () => {
     const schemas = guide.buildSchemaGuides(tr).flatMap((g) => pressAll((onPlan) => (
       <SchemaGuideSheet schemaName="x" view={resolveSchemaGuide(guide, tr, g.schemaId)!} onOpenTechnique={noop} onPlan={(seed) => onPlan(seed, { kind: 'schema', id: g.schemaId })} onClose={noop} />
     )).taken);
     expectByRegistry('schema', schemas);
     expectAllFields('schema', schemas);
-  });
+  }, 30_000);
 
   it('техника: кнопка на каждом листе, заготовка — по реестру', () => {
     const all = guide.buildTechniqueGuides(tr).map((t) => {
