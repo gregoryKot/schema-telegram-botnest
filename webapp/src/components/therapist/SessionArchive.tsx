@@ -13,12 +13,14 @@ import type { NamedMode } from './useCustomModeNames';
 
 // Архив заметок сессий. Удаление — через подтверждение: до 2026-10-26 заметку
 // стирал один клик по «✕» рядом с датой (QA-проход), вернуть её было нельзя.
-export function SessionArchive({ page, removeNote, takeFocus, customModes, clientId }: {
+export function SessionArchive({ page, removeNote, takeFocus, customModes, clientId, onOpenPlan }: {
   /** true — заметка удалена. */
   page: TherapistNotesPage; removeNote: (id: number) => boolean | Promise<boolean>;
   /** Запись, к которой пришли из журнала «На сессиях»: прокручивается в вид и подсвечена. */
   takeFocus?: () => number | null;
   customModes?: NamedMode[];
+  /** Строка «Из плана» в записи ведёт во вкладку «План работы». */
+  onOpenPlan?: () => void;
   /** Клиент — чтобы догрузить запись из журнала, которой нет среди показанных. */
   clientId?: UserId;
 }) {
@@ -49,7 +51,7 @@ export function SessionArchive({ page, removeNote, takeFocus, customModes, clien
         notes.map(note => (
           <SessionNoteRow
             key={note.id} note={note} number={numbers.get(note.id)} focus={note.id === focusId} rowRef={note.id === focusId ? focusRef : undefined}
-            onDelete={() => setConfirmNote({ id: note.id, date: note.date, number: numbers.get(note.id) })} customModes={customModes} planTitles={planTitles}
+            onDelete={() => setConfirmNote({ id: note.id, date: note.date, number: numbers.get(note.id) })} customModes={customModes} planTitles={planTitles} onOpenPlan={onOpenPlan}
           />
         ))
       )}
