@@ -141,7 +141,8 @@ describe('Яндекс', () => {
     expect(screen.getByRole('link', { name: VK }).getAttribute('href')).toBe('/api/auth/vk?ticket=K7M2QX94');
     expect(startMock).toHaveBeenCalledTimes(1);
     // Браузер с общим хранилищем узнает этот билет на /auth/confirm и не спросит код.
-    expect(isOwnPendingTicket('K7M2QX94')).toBe(true);
+    // Код запоминает эффект после отрисовки ссылки — его исход ждём, а не читаем сразу.
+    await waitFor(() => expect(isOwnPendingTicket('K7M2QX94')).toBe(true));
   });
 
   // Билет выписан до нажатия, поэтому сервис ожидания — тот, чью кнопку нажали:
