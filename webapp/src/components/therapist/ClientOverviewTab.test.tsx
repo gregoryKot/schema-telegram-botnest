@@ -133,4 +133,10 @@ describe('ClientOverviewTab', () => {
     expect(setClientTab).toHaveBeenCalledWith('concept');
     expect(setClientTab).not.toHaveBeenCalledWith('mode_map');
   });
+
+  it('режимов нет — «Карты режимов» нет, схемы на месте', () => {
+    render(<ClientOverviewTab selectedClient={client} detail={detailOf({ activeSchemaIds: ['abandonment'], activeModeIds: [] })} />);
+    expect(screen.getByText('Активные схемы')).toBeTruthy();
+    expect(screen.queryByText('Карта режимов')).toBeNull();
+  });
 });
