@@ -40,16 +40,17 @@ beforeEach(() => {
 });
 
 describe('PlanAddSheet — «В план» из справочника', () => {
-  it('клиент известен: списка клиентов нет, рубрика уходит целиком со статьёй-источником', async () => {
+  it('клиент известен: списка клиентов нет, каждая часть уходит отдельным пунктом со статьёй-источником', async () => {
     const onAdded = vi.fn();
     show(7, onAdded);
     expect(screen.queryByText('Кому в план')).toBeNull();
     expect(h.getTherapyClients).not.toHaveBeenCalled();
     add();
     await waitFor(() => expect(screen.getByText('Добавлено в план')).toBeTruthy());
-    expect(h.createPlanItems).toHaveBeenCalledWith({
-      clientIds: ['7'], rubric: 'cognitive', text: 'Оценить риск [Арнтц, 5.1.1]. Потом — за и против.', sourceAddress: draft.sourceAddress,
-    });
+    expect(h.createPlanItems.mock.calls.map((c) => c[0])).toEqual([
+      { clientIds: ['7'], rubric: 'cognitive', text: 'Оценить риск [Арнтц, 5.1.1].', sourceAddress: draft.sourceAddress },
+      { clientIds: ['7'], rubric: 'cognitive', text: 'Потом — за и против.', sourceAddress: draft.sourceAddress },
+    ]);
     expect(h.trackEvent).toHaveBeenCalledWith('therapy_plan_item_added', { rubric: 'cognitive', fromGuide: true, sourceKind: 'mode' });
     expect(onAdded).toHaveBeenCalled();
   });
@@ -81,14 +82,29 @@ describe('PlanAddSheet — «В план» из справочника', () => {
     await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/cabinet/abcdefgh/plan|REPLACE|0'));
   });
 
-  it('снятая галочка убирает часть из текста; правка текста уходит как есть', async () => {
+  it('снятая галочка убирает часть: уходит только отмеченная', async () => {
     show(7);
     fireEvent.click(screen.getByLabelText('Оценить риск [Арнтц, 5.1.1].'));
-    const area = screen.getByLabelText('Текст пункта') as HTMLTextAreaElement;
-    expect(area.value).toBe('Потом — за и против.');
-    fireEvent.change(area, { target: { value: 'Разобрать за и против нападения' } });
+    expect(screen.queryByLabelText('Текст пункта')).toBeNull();
     add();
-    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith(expect.objectContaining({ text: 'Разобрать за и против нападения' })));
+    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledTimes(1));
+    expect(h.createPlanItems).toHaveBeenCalledWith(expect.objectContaining({ text: 'Потом — за и против.' }));
+  });
+
+  it('все галочки сняты: кнопка закрыта', () => {
+    show(7);
+    fireEvent.click(screen.getByLabelText('Оценить риск [Арнтц, 5.1.1].'));
+    fireEvent.click(screen.getByLabelText('Потом — за и против.'));
+    expect((screen.getByRole('button', { name: 'Добавить в план' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('сбой на второй части: первая осталась, итог с числом недобавленных и «Отменить» для добавленного', async () => {
+    h.createPlanItems.mockResolvedValueOnce({ items: [{ id: 41 }] }).mockRejectedValueOnce(new Error('boom'));
+    show(7);
+    add();
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Не удалось добавить 1 из 2/);
+    fireEvent.click(screen.getByRole('button', { name: 'Отменить' }));
+    await waitFor(() => expect(h.deletePlanItem).toHaveBeenCalledWith(41));
   });
 
   it('общий справочник: без выбранного клиента кнопка закрыта, выбранным — по пункту', async () => {
@@ -123,30 +139,36 @@ describe('PlanAddSheet — «В план» из справочника', () => {
     expect(await screen.findByText(/в рубрике «Поведенческие \(в жизни\)»/)).toBeTruthy();
   });
 
-  it('такой пункт уже в плане: второй раз не добавляется, изменённый текст — добавляется', async () => {
-    const text = 'Оценить риск [Арнтц, 5.1.1]. Потом — за и против.';
+  it('такая часть уже в плане: второй раз не добавляется, остальные — добавляются', async () => {
+    const text = 'Оценить риск [Арнтц, 5.1.1].';
     h.getTherapyPlan.mockResolvedValue([{ id: 3, text, sourceAddress: draft.sourceAddress, source: null }]);
     show(7);
+    expect(await screen.findByText(/Часть пунктов уже стоит/)).toBeTruthy();
+    add();
+    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledTimes(1));
+    expect(h.createPlanItems).toHaveBeenCalledWith(expect.objectContaining({ text: 'Потом — за и против.' }));
+  });
+
+  it('обе части уже в плане: кнопка закрыта', async () => {
+    h.getTherapyPlan.mockResolvedValue(draft.parts.map((text, id) => ({ id, text, sourceAddress: draft.sourceAddress, source: null })));
+    show(7);
     expect(await screen.findByText(/уже стоит в плане/)).toBeTruthy();
-    const button = screen.getByRole('button', { name: 'Добавить в план' }) as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText('Текст пункта'), { target: { value: 'Оценить риск вместе' } });
-    expect(button.disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Добавить в план' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('общий справочник: пункт уходит только тем, у кого его ещё нет', async () => {
-    const text = 'Оценить риск [Арнтц, 5.1.1]. Потом — за и против.';
-    h.getTherapyPlan.mockImplementation((id: string) => Promise.resolve(id === '11' ? [{ id: 3, text, sourceAddress: draft.sourceAddress, source: null }] : []));
+    h.getTherapyPlan.mockImplementation((id: string) => Promise.resolve(id === '11' ? draft.parts.map((text, n) => ({ id: n, text, sourceAddress: draft.sourceAddress, source: null })) : []));
     show();
     fireEvent.click(await screen.findByLabelText('Анна'));
     fireEvent.click(screen.getByLabelText('Борис'));
     expect(await screen.findByText(/у 1 из 2/)).toBeTruthy();
     add();
-    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith(expect.objectContaining({ clientIds: ['12'] })));
+    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledTimes(2));
+    expect(h.createPlanItems.mock.calls.every((c) => c[0].clientIds.join() === '12')).toBe(true);
   });
 
   it('«Отменить» на итоге убирает добавленное и возвращает лист', async () => {
-    h.createPlanItems.mockResolvedValue({ items: [{ id: 41 }, { id: 42 }] });
+    h.createPlanItems.mockResolvedValueOnce({ items: [{ id: 41 }] }).mockResolvedValueOnce({ items: [{ id: 42 }] });
     const onAdded = vi.fn();
     show(7, onAdded);
     add();
@@ -157,7 +179,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
   });
 
   it('отмена убрала не всё: ошибка видна, повтор убирает только оставшееся', async () => {
-    h.createPlanItems.mockResolvedValue({ items: [{ id: 41 }, { id: 42 }] });
+    h.createPlanItems.mockResolvedValueOnce({ items: [{ id: 41 }] }).mockResolvedValueOnce({ items: [{ id: 42 }] });
     h.deletePlanItem.mockImplementation((id: number) => (id === 42 ? Promise.reject(new Error('boom')) : Promise.resolve()));
     show(7);
     add();
