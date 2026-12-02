@@ -10,7 +10,6 @@ import { MODE_GROUPS } from '../../../../shared/src/schemaTherapy/content/modeGr
 import { SCHEMA_DOMAINS } from '../../../../shared/src/schemaTherapy/content/schemaDomains';
 import { domainLook, modeGroupLook, type PaperHue, type SheetLook, type SignKey } from '../../../../shared/src/theme/entityLook';
 import { modeGuideLook, schemaGuideLook, TECHNIQUES_HUE } from '../../components/therapist/guide/guideLook';
-import { mergeCoping } from './guideReferenceCoping';
 import { practiceGroups, techniqueGroups } from './guideReferenceTechniques';
 import { buildNeedGuides, needGroups } from './guideReferenceNeeds';
 import { concernGroups } from './guideReferenceConcerns';
@@ -97,7 +96,7 @@ export function buildReference(texts: ReferenceTexts, tr: Tr): Reference {
       look: domainLook(d.id) ?? { hue: PLAIN_HUE },
       items: d.schemas
         .filter((s) => schemaIds.has(s.id))
-        .map((s) => ({ kind: 'schema' as const, id: s.id, name: s.name, sub: s.short, hue: (domainLook(d.id) ?? { hue: PLAIN_HUE }).hue, sign: schemaGuideLook(s.id)?.sign ?? domainLook(d.id)?.sign })),
+        .map((s) => ({ kind: 'schema' as const, id: s.id, name: s.name, hue: (domainLook(d.id) ?? { hue: PLAIN_HUE }).hue, sign: schemaGuideLook(s.id)?.sign ?? domainLook(d.id)?.sign })),
     }))),
     needs: nonEmpty(needGroups(buildNeedGuides(texts, tr))),
     techniques: nonEmpty(techniqueGroups(texts.buildTechniqueGuides(tr))),
