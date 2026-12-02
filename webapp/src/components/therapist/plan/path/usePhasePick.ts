@@ -27,9 +27,19 @@ export function usePhasePick(clientId: string | null, sourceAddress: string) {
   }, [clientId]);
   const path = loaded && loaded.clientId === clientId ? loaded.path : null;
   const templates = useMemo(() => buildPathTemplates(tr), [tr]);
+  // Веса этапов по связям записи — отдельным чанком: листы пути не едут в чанк справочника.
+  const [linked, setLinked] = useState<{ address: string; weights: Map<string, number> } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void import('../../../../../../shared/src/therapy/path/phaseLinks').then(({ guidePhaseWeights }) => {
+      if (alive) setLinked({ address: sourceAddress, weights: guidePhaseWeights(sourceAddress, tr) });
+    }, () => {}); // чанк не загрузился — подсказка по текущей фазе, как без связей
+    return () => { alive = false; };
+  }, [sourceAddress, tr]);
+  const weights = linked?.address === sourceAddress ? linked.weights : undefined;
   const suggested = useMemo(
-    () => (path ? suggestPhaseId(path, templates.find((t) => t.id === path.templateId) ?? null, sourceAddress) : null),
-    [path, templates, sourceAddress],
+    () => (path ? suggestPhaseId(path, templates.find((t) => t.id === path.templateId) ?? null, sourceAddress, weights) : null),
+    [path, templates, sourceAddress, weights],
   );
   const phases = path ? [...path.phases].sort((a, b) => a.position - b.position) : [];
   return { phases, phaseId: path ? (chosen === undefined ? suggested : chosen) : null, setPhaseId: setChosen };
