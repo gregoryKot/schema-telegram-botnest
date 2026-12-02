@@ -5,7 +5,7 @@ import { PlanItemForm } from './PlanItemForm';
 import type { PlanSourceLink } from './planSource';
 import { RowMoreMenu } from './RowMoreMenu';
 import { StatusMenu } from './PlanRowMenus';
-import { canAssign, type PhaseOption } from './planModel';
+import { canAssign, taskBadgeText, type PhaseOption } from './planModel';
 import { rowClass, rowDragProps } from './planRowProps';
 
 interface Props {
@@ -52,7 +52,7 @@ export function PlanItemRow({ item, busy, sourceLink, work, onSetStatus, onOpenS
           <StatusMenu status={item.status} busy={busy} onPick={onSetStatus} />
           {sourceLink?.open && <button type="button" className="ds-link pl-source" onClick={onOpenSource}>Из справочника: {sourceLink.title} →</button>}
           {sourceLink && !sourceLink.open && <span className="ds-sub">Из справочника: {sourceLink.title}{sourceLink.changed && ' · раздел изменился'}</span>}
-          {item.taskId != null && <span className="ds-badge ds-badge--line">выдано заданием</span>}
+          {taskBadgeText(item) && <span className="ds-badge ds-badge--line">{taskBadgeText(item)}</span>}
         </div>
       </div>
       {!editing && (
