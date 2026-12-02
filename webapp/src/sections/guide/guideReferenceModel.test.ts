@@ -4,6 +4,7 @@
 // поиск — по названиям во всех разделах, без учёта регистра и «ё», найденное
 // лежит на листе своей группы — знак группы один раз на серию.
 import { describe, it, expect } from 'vitest';
+import * as guide from '../../../../shared/src/schemaTherapy/guide';
 import { REFERENCE_TABS, buildReference, referenceLayout, type ReferenceTexts } from './guideReferenceModel';
 import { buildReferenceBody } from './guideReferenceBody';
 import { CONCERN_GROUPS } from './guideReferenceConcerns';
@@ -201,5 +202,20 @@ describe('неофициальные режимы (#2079)', () => {
     expect(proposed.flatMap((g) => g.items.map((i) => i.id)).sort()).toEqual(['over_analyzer', 'rebel']);
     expect(buildReference(texts(), tr).modes.some((g) => g.key.startsWith('proposed_'))).toBe(false);
     expect(buildReferenceBody(t, tr).has('mode:rebel')).toBe(true);
+  });
+});
+
+describe('карточки групп на настоящих текстах', () => {
+  const real = buildReference(guide, tr);
+
+  it('у каждой группы вкладок-карточек есть название, подпись и знак', () => {
+    for (const tab of ['modes', 'schemas', 'techniques', 'concerns', 'practice'] as const) {
+      expect(real[tab].length, tab).toBeGreaterThan(0);
+      for (const g of real[tab]) {
+        expect(g.title, `${tab}:${g.key}`).toBeTruthy();
+        expect(g.hint, `${tab}:${g.key} hint`).toBeTruthy();
+        expect(g.look.sign, `${tab}:${g.key} sign`).toBeDefined();
+      }
+    }
   });
 });
