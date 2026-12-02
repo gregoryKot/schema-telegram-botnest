@@ -6,8 +6,8 @@ import { readPlan, readPractice } from './encrypted-rows';
 
 export const DELETED_PRACTICE_TEXT = 'Практика удалена';
 
-/** Планы хранят копию текста без ссылки на практику: стираем копии, строки
- *  планов остаются (счёт «Моего пути»), текст клиента — нет. */
+/** Планы хранят копию текста без ссылки на практику: стираем копии (строки
+ *  остаются для счёта «Моего пути»), если нет живого двойника с тем же текстом. */
 export async function deletePracticeAndScrubPlans(
   prisma: PrismaService,
   userId: bigint,
@@ -18,13 +18,13 @@ export async function deletePracticeAndScrubPlans(
   const text = readPractice(row).text;
   await prisma.$transaction(async (tx) => {
     await deleteOwned(tx.userPractice, id, userId);
-    const plans = await tx.practicePlan.findMany({
-      where: { userId, needId: row.needId },
-    });
+    const same = { where: { userId, needId: row.needId } };
+    const twins = await tx.userPractice.findMany(same);
+    if (twins.some((p) => readPractice(p).text === text)) return;
+    const plans = await tx.practicePlan.findMany(same);
     const ids = plans
       .filter((p) => readPlan(p).practiceText === text)
       .map((p) => p.id);
-    if (!ids.length) return;
     await tx.practicePlan.updateMany({
       where: { userId, id: { in: ids } },
       data: {
