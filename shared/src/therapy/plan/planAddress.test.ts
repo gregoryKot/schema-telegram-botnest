@@ -2,8 +2,11 @@ import { describe, it, expect } from 'vitest';
 import {
   listAddresses,
   parseAddress,
-  resolveAddress,
+  createAddressResolver,
 } from '../../schemaTherapy/guide/address';
+
+// Один искатель на файл: статьи вида собираются один раз, а не на каждый адрес.
+const resolveAddress = createAddressResolver();
 import { GUIDE_CHANNELS } from './planItem';
 import { legacyPlanSourceAddress, planItemAddress } from './planAddress';
 
@@ -32,7 +35,6 @@ describe('legacyPlanSourceAddress: старый источник → адрес 
         expect(resolveAddress(address!)).not.toBeNull();
       }
     },
-    30_000,
   );
 
   it('всё, что писали кнопки «В план» режима и схемы, находит раздел', () => {

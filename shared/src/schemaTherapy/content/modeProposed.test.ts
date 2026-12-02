@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_MODES } from '../schemaTherapyData';
-import { buildProposedModeGuides, modeGuide } from '../guide';
+import {
+  buildProposedModeGuides,
+  buildSchemaGuides,
+  modeGuide,
+} from '../guide';
 import { GUIDE_SOURCES } from '../guide/sources';
 import { getProposedModeById, PROPOSED_MODES } from './modeProposed';
 
@@ -34,8 +38,12 @@ describe('неофициальные режимы справочника (#2079)
         ),
         g.modeId,
       ).toBe(false);
-      expect(shelf.has('Эдвардс, 2022')).toBe(true);
-      expect(g.sources).toContain('[Эдвардс, 2022]');
+      const keys = ['Эдвардс, 2022', 'Мамали, 2026', 'Лэйси, 2024'];
+      expect(keys.every((k) => shelf.has(k))).toBe(true);
+      expect(
+        keys.some((k) => g.sources.includes(`[${k}]`)),
+        g.modeId,
+      ).toBe(true);
     }
   });
 
@@ -46,5 +54,52 @@ describe('неофициальные режимы справочника (#2079)
     );
     expect(getProposedModeById('catastrophiser')?.groupId).toBeUndefined();
     expect(getProposedModeById('vulnerable_child')).toBeUndefined();
+    expect(getProposedModeById('rejected_child')?.groupId).toBe('child');
+    expect(getProposedModeById('authentic_child')?.groupId).toBe('healthy');
+    expect(getProposedModeById('shaming_critic')?.groupId).toBe('critic');
+  });
+
+  it('режим SMI-3 берёт работу из раздела связанной схемы', () => {
+    const schema = buildSchemaGuides(tr).find(
+      (s) => s.schemaId === 'social_isolation',
+    )!;
+    const mode = modeGuide(tr, 'alienated_child')!;
+    expect(mode.techniques).toEqual(schema.techniques);
+    expect(mode.betweenSessions).toEqual(schema.betweenSessions);
+    expect(mode.voice).toEqual([schema.reparenting]);
+    expect(mode.relationship).toContain(schema.inSession);
+    expect(mode.what).toContain('«Социальная отчуждённость»');
+    expect(mode.sources).toMatch(/^\[Мамали, 2026\], /);
+  });
+
+  it('сердитый режим SMI-3 берёт работу из раздела Сердитого Ребёнка, без его карточки', () => {
+    const angry = modeGuide(tr, 'angry_child')!;
+    const mode = modeGuide(tr, 'sulking_child')!;
+    expect(mode.techniques).toEqual(angry.techniques);
+    expect(mode.what).toContain('связанные схемы');
+    expect(mode.what).toContain('Сердитый Ребёнок');
+    expect(
+      mode.betweenSessions.some(
+        (b) => b.kind === 'task' && b.type === 'mode_intro',
+      ),
+    ).toBe(false);
+  });
+
+  it('имя режима в SMI-3 — пунктом «Подробнее» и у базового, и у неофициального', () => {
+    expect(modeGuide(tr, 'humiliated_child')?.more?.at(-1)).toContain(
+      'Inferior/Ashamed Child',
+    );
+    expect(modeGuide(tr, 'comic_protector')?.sources).toContain(
+      '[Мамали, 2026]',
+    );
+  });
+
+  it('функции здоровых режимов из статей — пунктами и метками без повторов', () => {
+    const ha = modeGuide(tr, 'healthy_adult')!;
+    expect(ha.more?.some((l) => l.includes('Bond'))).toBe(true);
+    expect(ha.sources.match(/\[Якын, 2023\]/g)).toHaveLength(1);
+    expect(modeGuide(tr, 'good_parent')?.sources).toContain(
+      '[Фассбиндер, 2016]',
+    );
   });
 });

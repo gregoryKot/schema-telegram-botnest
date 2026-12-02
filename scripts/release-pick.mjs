@@ -4,11 +4,22 @@
 // main её довести». Не гейт: печатает решение строками `ключ=значение`.
 //
 //   node scripts/release-pick.mjs                 # живой GitHub API (GITHUB_TOKEN, GITHUB_REPOSITORY)
-//   node scripts/release-pick.mjs --input=f.json  # образец: {commits, runs, deployed}
+//   node scripts/release-pick.mjs --input=f.json  # образец: {commits, dates, runs, deployed, now}
 //   … --sha=<коммит main>                         # срочная выкатка или откат на этот коммит
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+
+/** Час среза, UTC: уходит последний зелёный коммит main не новее последней прошедшей границы.
+ * Тот же час — в src/infra/self-check/probe-release-lag.ts (сверка — release-pick.spec.ts). */
+export const RELEASE_CUT_HOUR_UTC = 20;
+
+/** ms последней прошедшей границы среза (не позже `now`). */
+export function lastCutoff(now, hourUtc = RELEASE_CUT_HOUR_UTC) {
+  const d = new Date(now);
+  const cut = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), hourUtc);
+  return cut > d.getTime() ? cut - 86_400_000 : cut;
+}
 
 /** Трейлер коммита ветки production: какой коммит main в нём лежит. */
 export const MAIN_TRAILER = 'Main-Commit';
@@ -26,8 +37,10 @@ export function deployedFromMessage(message) {
  * Берётся самый новый зелёный коммит новее выкаченного. `mainRed` — последний
  * ЗАВЕРШЁННЫЙ прогон красный: идущий прогон свежего мержа сигналом не считается.
  * Коммит без прогона в окне (100 последних) считается идущим и не выкатывается.
+ * dates — {sha: ISO}, now — ms/ISO: не ручной запуск берёт коммиты с датой ≤ среза
+ * (без даты — проходит срез).
  */
-export function pickRelease({ commits, runs, deployed, forced, hold, manual }) {
+export function pickRelease({ commits, dates = {}, now, runs, deployed, forced, hold, manual }) {
   // Откат (--sha) ставит замок: расписание не вернёт на прод то, с чего ушли.
   // Снимает замок ручной запуск без sha — после починки main.
   if (!forced && hold && !manual) {
@@ -49,10 +62,15 @@ export function pickRelease({ commits, runs, deployed, forced, hold, manual }) {
     }
   }
 
-  const fresh = [];
+  const cut = manual || now === undefined ? Infinity : lastCutoff(new Date(now).getTime());
+  const newer = [];
   for (const sha of commits) {
     if (sha === deployed) break;
-    fresh.push(sha);
+    newer.push(sha);
+  }
+  const fresh = newer.filter((sha) => !(Date.parse(dates[sha]) > cut));
+  if (newer.length > 0 && fresh.length === 0) {
+    return { action: 'none', reason: 'новые коммиты main ждут среза 20:00 UTC', mainRed: false };
   }
   const lastDone = fresh.find((sha) => (verdict.get(sha) ?? 'pending') !== 'pending');
   const mainRed = lastDone !== undefined && verdict.get(lastDone) !== 'success';
@@ -67,40 +85,13 @@ export function pickRelease({ commits, runs, deployed, forced, hold, manual }) {
   return { action: 'release', sha: green, skipped: fresh.indexOf(green), mainRed };
 }
 
-async function api(path) {
-  const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${path}`, {
-    headers: {
-      authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
-      accept: 'application/vnd.github+json',
-    },
-    signal: AbortSignal.timeout(30_000),
-  });
-  // Ветки нет: GitHub отвечает 422 на /commits/<ветка>, а не 404.
-  if (res.status === 404 || res.status === 422) return null;
-  if (!res.ok) throw new Error(`GitHub API ${path}: ${res.status}`);
-  return res.json();
-}
-
-async function loadLive() {
-  const [commits, runs, tip] = await Promise.all([
-    api('/commits?sha=main&per_page=100'),
-    api('/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=100'),
-    api('/commits/production'),
-  ]);
-  return {
-    commits: commits.map((c) => c.sha),
-    runs: runs.workflow_runs.map((r) => ({ sha: r.head_sha, status: r.status, conclusion: r.conclusion })),
-    deployed: deployedFromMessage(tip?.commit?.message),
-    hold: /^Release-Hold: true$/m.test(tip?.commit?.message ?? ''),
-  };
-}
-
 async function main() {
   const arg = (name) =>
     process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) || undefined;
   const input = arg('input');
-  const data = input ? JSON.parse(readFileSync(input, 'utf8')) : await loadLive();
+  const data = input ? JSON.parse(readFileSync(input, 'utf8')) : await (await import('./release-pick-live.mjs')).loadLive();
   const decision = pickRelease({
+    now: Date.now(),
     ...data,
     forced: arg('sha'),
     manual: process.argv.includes('--manual'),
