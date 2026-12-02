@@ -10,9 +10,9 @@ import { buildOvercontrolGuides } from './overcontrol';
 import { buildAttackGuides } from './attack';
 import { buildHealthyGuides } from './healthy';
 import { withBooks } from './simpsonModesWrap';
-import { withSmi3Names } from './smi3SynonymsWrap';
+import { withModeLiteratures } from './modeLiteratureWrap';
 /** Сборщики разделов режимов в порядке групп справочника. */
-export const MODE_BUILDERS: ModeGuideBuilder[] = withSmi3Names(
+export const MODE_BUILDERS: ModeGuideBuilder[] = withModeLiteratures(
   withBooks([
     buildVulnerableChildGuides,
     buildAngryChildGuides,

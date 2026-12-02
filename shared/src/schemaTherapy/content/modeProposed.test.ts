@@ -93,4 +93,13 @@ describe('неофициальные режимы справочника (#2079)
       '[Мамали, 2026]',
     );
   });
+
+  it('функции здоровых режимов из статей — пунктами и метками без повторов', () => {
+    const ha = modeGuide(tr, 'healthy_adult')!;
+    expect(ha.more?.some((l) => l.includes('Bond'))).toBe(true);
+    expect(ha.sources.match(/\[Якын, 2023\]/g)).toHaveLength(1);
+    expect(modeGuide(tr, 'good_parent')?.sources).toContain(
+      '[Фассбиндер, 2016]',
+    );
+  });
 });

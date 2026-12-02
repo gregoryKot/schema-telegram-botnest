@@ -16,7 +16,7 @@ import { buildProposedSmi3ChildMoreGuides } from './proposedSmi3ChildMore';
 import { buildProposedSmi3AngryGuides } from './proposedSmi3Angry';
 import { buildProposedSmi3InversionGuides } from './proposedSmi3Inversion';
 import { buildProposedLacyGuides } from './proposedLacy';
-import { withSmi3Name } from './smi3SynonymsWrap';
+import { withModeLiterature } from './modeLiteratureWrap';
 
 /** Разделы неофициальных режимов (#2079) в порядке PROPOSED_MODES. */
 export const buildProposedModeGuides = (tr: Tr): ModeGuide[] =>
@@ -40,4 +40,4 @@ export const buildProposedModeGuides = (tr: Tr): ModeGuide[] =>
     buildProposedLacyGuides,
   ]
     .flatMap((build) => build(tr))
-    .map(withSmi3Name);
+    .map(withModeLiterature);
