@@ -12,6 +12,11 @@ import { buildProposedCriticGuides } from './proposedCritic';
 import { buildProposedCriticAttuneGuides } from './proposedCriticAttune';
 import { buildProposedCriticHarshGuides } from './proposedCriticHarsh';
 import { buildProposedSmi3ChildGuides } from './proposedSmi3Child';
+import { buildProposedSmi3ChildMoreGuides } from './proposedSmi3ChildMore';
+import { buildProposedSmi3AngryGuides } from './proposedSmi3Angry';
+import { buildProposedSmi3InversionGuides } from './proposedSmi3Inversion';
+import { buildProposedLacyGuides } from './proposedLacy';
+import { withModeLiterature } from './modeLiteratureWrap';
 
 /** Разделы неофициальных режимов (#2079) в порядке PROPOSED_MODES. */
 export const buildProposedModeGuides = (tr: Tr): ModeGuide[] =>
@@ -29,4 +34,10 @@ export const buildProposedModeGuides = (tr: Tr): ModeGuide[] =>
     buildProposedCriticAttuneGuides,
     buildProposedCriticHarshGuides,
     buildProposedSmi3ChildGuides,
-  ].flatMap((build) => build(tr));
+    buildProposedSmi3ChildMoreGuides,
+    buildProposedSmi3AngryGuides,
+    buildProposedSmi3InversionGuides,
+    buildProposedLacyGuides,
+  ]
+    .flatMap((build) => build(tr))
+    .map(withModeLiterature);

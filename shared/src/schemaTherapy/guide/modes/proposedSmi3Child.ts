@@ -14,7 +14,7 @@ export const buildProposedSmi3ChildGuides: ModeGuideBuilder = (tr) =>
   smi3Sections(tr, [
     {
       modeId: 'alienated_child',
-      schemaId: 'social_isolation',
+      schemaIds: ['social_isolation'],
       kind: KIND,
       more: [
         SAFETY,
@@ -23,37 +23,37 @@ export const buildProposedSmi3ChildGuides: ModeGuideBuilder = (tr) =>
     },
     {
       modeId: 'anxious_child',
-      schemaId: 'vulnerability',
+      schemaIds: ['vulnerability'],
       kind: KIND,
       more: [AUTONOMY],
     },
     {
       modeId: 'non_individualized_child',
-      schemaId: 'enmeshment',
+      schemaIds: ['enmeshment'],
       kind: KIND,
       more: [AUTONOMY],
     },
     {
       modeId: 'failed_child',
-      schemaId: 'failure',
+      schemaIds: ['failure'],
       kind: KIND,
       more: [AUTONOMY],
     },
     {
       modeId: 'intimidated_child',
-      schemaId: 'subjugation',
+      schemaIds: ['subjugation'],
       kind: KIND,
       more: [FREEDOM],
     },
     {
       modeId: 'parentified_child',
-      schemaId: 'self_sacrifice',
+      schemaIds: ['self_sacrifice'],
       kind: KIND,
       more: [FREEDOM],
     },
     {
       modeId: 'attention_demanding_child',
-      schemaId: 'approval_seeking',
+      schemaIds: ['approval_seeking'],
       kind: KIND,
       more: [
         FREEDOM,
@@ -62,7 +62,7 @@ export const buildProposedSmi3ChildGuides: ModeGuideBuilder = (tr) =>
     },
     {
       modeId: 'pessimistic_child',
-      schemaId: 'negativity',
+      schemaIds: ['negativity'],
       kind: KIND,
       more: [PLAY],
     },

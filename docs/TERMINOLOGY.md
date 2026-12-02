@@ -109,7 +109,15 @@
 Мамали и др., 2026) — Отчуждённый (Alienated/Misunderstood), Тревожный (Anxious),
 Неотделившийся (Non-Individualized), Неуспешный (Failed), Запуганный (Intimidated),
 Требующий Внимания (Attention Demanding), Пессимистичный (Pessimistic) Ребёнок,
-Ребёнок-Опекун (Parentified). Перевод — проектный:
+Ребёнок-Опекун (Parentified), Скованный (Inhibited), Паникующий (Frightened/Panicking),
+Плохой (Bad), Сверхстарательный (Over-Diligent), Не Дотягивающий (Disappointing/Short-Falling),
+Грандиозный (Grandiose) Ребёнок; сердитые — Обиженный (Aggrieved), Протестующий (Protesting),
+Бунтующий (Rebellious), Дующийся (Sulking) Ребёнок; Обличающий Критик (Punitive Lecturer),
+Идеализатор (Idealizer); инверсии — Сорвиголова (Daredevil), Эмоциональный Сорвиголова
+(Emotional Daredevil), Обломов (Slacker/Oblomov), Всепрощающий (Over-Merciful), Позволяющий
+Себе Всё (Overly Self-Permissive), Сверхскромный (Over-Humble), Чрезмерно Эмоциональный
+(Emotional Excessiveness), Победитель (Winner); зависимость (Лэйси, 2024) — Зависимый Защитник
+(Addictive Protector), Покрывающий Защитник (Avoidant Colluding). Перевод — проектный:
 в документе и у МИСТ этих режимов нет.
 
 «Дисфункциональные родители» как название группы не пишем — только
