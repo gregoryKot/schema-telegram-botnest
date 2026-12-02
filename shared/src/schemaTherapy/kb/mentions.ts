@@ -1,7 +1,5 @@
-// Названия режимов в тексте раздела (.claude/rules/knowledge-base.md, «Название в тексте —
-// значит, и связь в поле»): поиск по основам слов, без морфологии.
-import type { SchemaGuide } from '../guide/types';
-
+// Названия режимов, схем и техник в тексте записи (.claude/rules/knowledge-base.md, «Название в тексте —
+// значит, и связь в поле»): поиск по основам слов, без морфологии, в записях любого вида.
 const norm = (s: string) => s.replace(/ё/g, 'е').replace(/Ё/g, 'Е');
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -41,19 +39,55 @@ export function mentionedModes(
   return found;
 }
 
-/** Текстовые поля раздела схемы, где может стоять название режима. */
-export function schemaGuideText(g: SchemaGuide): string {
-  return [
-    g.essence,
-    g.need,
-    g.coping.surrender,
-    g.coping.avoidance,
-    g.coping.overcompensation,
-    g.inSession,
-    g.reparenting,
-    ...g.interventions,
-    g.stuck ?? '',
-    ...(g.voice ?? []),
-    ...(g.more ?? []),
-  ].join('\n');
+// Поля связей и служебные поля: их значения — id и метки, не текст для чтения.
+const NOT_TEXT = new Set([
+  'id',
+  'modeId',
+  'schemaId',
+  'name',
+  'group',
+  'modeIds',
+  'schemaIds',
+  'techniques',
+  'moreTechniques',
+  'noteIds',
+  'sources',
+  'task',
+]);
+
+/** Весь читаемый текст записи любого вида: строки полей, кроме id, связей и источников. */
+export function recordText(record: object): string {
+  const out: string[] = [];
+  const walk = (v: unknown): void => {
+    if (typeof v === 'string') out.push(v);
+    else if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === 'object')
+      for (const [k, x] of Object.entries(v)) if (!NOT_TEXT.has(k)) walk(x);
+  };
+  walk(record);
+  return out.join('\n');
+}
+
+/** Название схемы для поиска в тексте: первая часть до «/», как пишут в тексте («схема Покинутости»). */
+export function schemaSearchName(name: string): string {
+  return name.split(' / ')[0];
+}
+
+/** Запись для сверки «текст ↔ поле»: ключ пары, текст и id, уже стоящие в поле связи. */
+export interface MentionSource {
+  key: string;
+  text: string;
+  linked: readonly string[];
+}
+
+/** Пары `ключ→id`: название есть в тексте записи, а id в поле связи нет. */
+export function unlinkedMentions(
+  sources: readonly MentionSource[],
+  names: readonly { id: string; name: string }[],
+): string[] {
+  return sources.flatMap((s) =>
+    mentionedModes(s.text, names)
+      .filter((id) => !s.linked.includes(id))
+      .map((id) => `${s.key}→${id}`),
+  );
 }

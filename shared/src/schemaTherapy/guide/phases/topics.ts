@@ -23,6 +23,7 @@ const buildModeOrder: PhaseGuideBuilder = () => ({
   more: [
     'Навыки из контекстуальной схема-терапии — позиция наблюдателя, принятие боли детских режимов с самосостраданием, дистанция от голоса Критика и от импульсов копинга — строят Здорового Взрослого [Рёдигер]. Практический вывод: вводить их удобно с фазы осознания режимов.',
   ],
+  techniques: ['empathic_confrontation'],
   sources:
     '[Кембридж, гл. 2, 11], [Арнтц, 2.3], [Арнтц ПРЛ], [Фаррелл], [Рёдигер]',
 });
@@ -95,7 +96,7 @@ const buildProgressMarkers: PhaseGuideBuilder = (tr) => ({
     ),
   ],
   modeIds: ['healthy_adult'],
-  techniques: ['mode_map'],
+  techniques: ['mode_map', 'progress_by_mode'],
   sources: '[Кембридж, гл. 1], [Hu et al., 2023]',
 });
 

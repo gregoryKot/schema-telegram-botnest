@@ -38,7 +38,11 @@ export const buildPunitivenessGuides = (tr: Tr): SchemaGuide[] => [
       'pros_cons',
       'pattern_breaking',
     ],
-    moreTechniques: ['schema_dialogue', 'current_role_play'],
+    moreTechniques: [
+      'schema_dialogue',
+      'current_role_play',
+      'empathic_confrontation',
+    ],
     betweenSessions: [
       {
         kind: 'custom',

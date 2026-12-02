@@ -18,6 +18,8 @@ export const buildEmotionalDeprivationGuide = (tr: Tr): SchemaGuide => ({
     'detached_self_soother',
     'angry_child',
     'compliant_surrenderer',
+    'vulnerable_child',
+    'helpless_surrenderer',
   ],
   inSession:
     'Тепло терапевта клиент не замечает или обесценивает: «за это же платят». Охотно говорит о чужой жизни и молчит о своей. Такие моменты называют вслух и вместе ищут, какой режим не пускает заботу. Терапевт нарочно показывает включённость мелочами, например помнит важные даты. Клиент учится говорить о нехватке в самой терапии без вспышки и без молчания и выдерживать пределы терапевта: часть нехватки останется [Янг, гл. 6, 7].',
@@ -51,6 +53,7 @@ export const buildEmotionalDeprivationGuide = (tr: Tr): SchemaGuide => ({
     'transitional_objects',
     'rupture_repair',
     'historical_life_review',
+    'empathic_confrontation',
   ],
   betweenSessions: [
     {
@@ -88,6 +91,13 @@ export const buildDefectivenessGuide = (tr: Tr): SchemaGuide => ({
     'flagellating_oc',
     'perfectionistic_oc',
     'attention_seeker',
+    'vulnerable_child',
+    'lonely_child',
+    'compliant_surrenderer',
+    'detached_protector',
+    'avoidant_protector',
+    'suspicious_oc',
+    'invincible_oc',
   ],
   inSession:
     'Стыд прячется за благополучным фасадом: приходят с депрессией или трудностями в отношениях, а до стыда доходят поздно. Мягкое замечание терапевта звучит как приговор [Касьяник]. Клиент избегает взгляда и отмахивается от похвалы, а нейтральную деталь кабинета читает как намёк на свой изъян; на такой вопрос отвечают прямо [Янг, гл. 2, 6]. Терапевт хвалит часто, но только за то, что видит на самом деле, и не изображает безупречность: признаёт свои ошибки и мелкие слабости [Янг, гл. 6, 7].',
@@ -128,6 +138,7 @@ export const buildDefectivenessGuide = (tr: Tr): SchemaGuide => ({
     'future_imagery',
     'limited_reparenting',
     'play_and_joy',
+    'empathic_confrontation',
   ],
   betweenSessions: defectivenessBetweenSessions,
   stuck: `Эмпатическая конфронтация звучит для клиента как доказательство дефективности, поэтому мотив называют вслух: ${tr(
