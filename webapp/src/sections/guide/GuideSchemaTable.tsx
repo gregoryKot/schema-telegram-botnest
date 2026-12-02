@@ -63,7 +63,7 @@ export function GuideSchemaTable({ groups, guides, onOpen, onMark }: Props) {
   return (
     <div className="gr-wrap">
       <div className="gst-list">
-        <GuideSchemaIntro canMark={!!onMark} />
+        <GuideSchemaIntro />
         <GuideSchemaTableBar filter={filter} depth={depth} onFilter={setFilter} onDepth={setDepth} />
         {table.map((g) => (
           <SignGroup key={g.key} look={g.look} title={g.title} label={g.title} headAs="h2" rowsClassName="gst-rows">
