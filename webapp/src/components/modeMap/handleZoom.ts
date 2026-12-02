@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useStore } from '@xyflow/react';
+import { useOptionsStore, useViewportStore } from '@xyflow/react';
 
 // Ручки связи на карте режимов живут в координатах холста и масштабируются вместе с ним: на
 // фит-зуме ~0,5 зона 28px под пальцем (index.css, @media (hover: none)) на экране была ≈14.
@@ -19,8 +19,8 @@ export function handleHitPx(zoom: number): number {
 
 /** Держит переменную зоны ручки на корне холста в ногу с зумом. Звать внутри <ReactFlow>. */
 export function useHandleZoomVar(): void {
-  const zoom = useStore((s) => s.transform[2]);
-  const root = useStore((s) => s.domNode);
+  const zoom = useViewportStore((s) => s.transform[2]);
+  const root = useOptionsStore((s) => s.domNode);
   useEffect(() => {
     root?.style.setProperty(HANDLE_HIT_VAR, `${handleHitPx(zoom).toFixed(1)}px`);
   }, [root, zoom]);

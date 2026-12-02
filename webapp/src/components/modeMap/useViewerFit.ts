@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { useNodesInitialized, useReactFlow, useStoreApi } from '@xyflow/react';
+import { useNodesInitialized, useReactFlow, useReactFlowStoreApi } from '@xyflow/react';
 import { FIT_PADDING, READABLE_ZOOM, mainNodeId, viewerFitPlan } from './viewerFit';
 
 /**
@@ -8,7 +8,7 @@ import { FIT_PADDING, READABLE_ZOOM, mainNodeId, viewerFitPlan } from './viewerF
  */
 export function useViewerFit(): { showAll: () => void } {
   const { fitView, getNodes, getEdges, getNodesBounds, setCenter } = useReactFlow();
-  const store = useStoreApi();
+  const { optionsStore } = useReactFlowStoreApi();
   const ready = useNodesInitialized();
   const opened = useRef(false);
 
@@ -18,14 +18,14 @@ export function useViewerFit(): { showAll: () => void } {
     if (!ready || opened.current) return;
     opened.current = true;
     const nodes = getNodes();
-    const pane = store.getState().domNode?.getBoundingClientRect();
+    const pane = optionsStore.getState().domNode?.getBoundingClientRect();
     if (!pane || nodes.length === 0) return;
     const bounds = getNodesBounds(nodes);
     const main = nodes.find((n) => n.id === mainNodeId(nodes, getEdges()));
     if (!main || viewerFitPlan({ w: pane.width, h: pane.height }, { w: bounds.width, h: bounds.height }) === 'all') { showAll(); return; }
     const box = getNodesBounds([main]);
     void setCenter(box.x + box.width / 2, box.y + box.height / 2, { zoom: READABLE_ZOOM });
-  }, [ready, getNodes, getEdges, getNodesBounds, setCenter, store, showAll]);
+  }, [ready, getNodes, getEdges, getNodesBounds, setCenter, optionsStore, showAll]);
 
   return { showAll };
 }
