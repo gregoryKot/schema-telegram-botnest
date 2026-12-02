@@ -3,14 +3,13 @@ import type { ConceptTextField } from '../../../../../shared/src/therapy/clientS
 import type { BriefBlockId } from '../../../../../shared/src/therapy/conceptBrief/conceptBrief';
 
 // Знаки разделов концептуализации (docs/archive/APP_2026-11.md, b33): раздел вида «Поля» и блок экрана
-// «Главное» одной сущности несут один знак. Стили совладания — три знака копингов (один назвал бы все
-// копинги капитуляцией), на бумаге неба 240.
+// «Главное» одной сущности несут один знак. Стили совладания — один знак (три подряд читались шумом).
 export const SECTION_SIGNS: Record<ConceptTextField, readonly SignKey[]> = {
   goals: ['leaf'],
   earlyExperience: ['wheel'],
   unmetNeeds: ['strokes'],
   triggers: ['ribbon'],
-  copingStyles: ['yield', 'shelter', 'shield'],
+  copingStyles: ['yield'],
   modeTransitions: ['cluster'],
   currentProblems: ['pebbles'],
 };
