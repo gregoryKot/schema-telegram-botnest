@@ -4,14 +4,15 @@ import type { Mode } from '../types';
 // ALL_MODES, поэтому их нет в выборе режима клиентом, карточках и тестах режимов. Сводка — [Эдвардс, 2022].
 
 /** Вид режима по сводке Эдвардса: детский (`child` — уязвимые и сердитые, `healthy` — здоровые), копинг;
- *  `rumination` — повторяющееся непродуктивное мышление. Вид, совпавший с группой MODE_GROUPS, — её бумага и знак. */
+ *  `rumination` — повторяющееся непродуктивное мышление; `critic` — режимы Критика (табл. 1 Эдвардса). Вид, совпавший с группой MODE_GROUPS, — её бумага и знак. */
 export type ProposedModeStyle =
   | 'child'
   | 'healthy'
   | 'coping_surrender'
   | 'coping_avoidance'
   | 'coping_overcompensation'
-  | 'rumination';
+  | 'rumination'
+  | 'critic';
 
 export type ProposedMode = Mode & {
   style: ProposedModeStyle;
@@ -72,6 +73,19 @@ export const PROPOSED_MODES: ProposedMode[] = [
   m('rumination', 'body_checker', 'Проверяющий Тело', '🪞', 'Часами проверяет внешность в зеркале'),
   m('rumination', 'threat_image_ruminator', 'Руминатор Образов Угрозы', '🚨', 'Застревает на образах-сигналах опасности'),
   m('coping_overcompensation', 'eating_disordered_oc', 'Гиперконтролёр Еды и Веса', '📏', 'Жёсткие правила еды и цель веса любой ценой'),
+  m('critic', 'neglectful_critic', 'Пренебрегающий Критик', '🫥', 'Рядом, но недосягаем: потребности будто неважны'),
+  m('critic', 'indulgent_critic', 'Потакающий Критик', '🍭', 'Разрешает всё и не ставит пределов'),
+  m('critic', 'naive_critic', 'Наивный Критик', '🎈', 'Не учит, что хорошо и что плохо, и не даёт опоры'),
+  m('critic', 'overanxious_critic', 'Сверхтревожный Критик', '⚠️', 'Внушает, что мир опасен'),
+  m('critic', 'overprotective_critic', 'Гиперопекающий Критик', '🧸', 'Внушает: без него не справиться и не понять своих чувств'),
+  m('critic', 'invalidating_critic', 'Обесценивающий Критик', '🙈', 'Внушает, что чувства и опыт не отражают реальность'),
+  m('critic', 'rejecting_critic', 'Отвергающий Критик', '✋', 'Отталкивает в ответ на тягу к близости'),
+  m('critic', 'abandoning_critic', 'Покидающий Критик', '🚶', 'Внезапно исчезает и оставляет в одиночестве'),
+  m('critic', 'blaming_critic', 'Обвиняющий Критик', '👉', 'Винит за поступки и за «плохую натуру»'),
+  m('critic', 'shaming_critic', 'Стыдящий Критик', '🫣', 'Раз за разом стыдит и унижает'),
+  m('critic', 'controlling_critic', 'Контролирующий Критик', '🎛️', 'Отдаёт приказы и не терпит возражений'),
+  m('critic', 'abusive_critic', 'Жестокий Критик', '⛓️', 'Нападает и причиняет боль'),
+  m('critic', 'chaotic_critic', 'Хаотичный Критик', '🌀', 'Непредсказуем и пугает: всё время настороже'),
 ];
 
 export function getProposedModeById(id: string): ProposedMode | undefined {

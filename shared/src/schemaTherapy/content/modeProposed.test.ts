@@ -48,5 +48,6 @@ describe('неофициальные режимы справочника (#2079)
     expect(getProposedModeById('vulnerable_child')).toBeUndefined();
     expect(getProposedModeById('rejected_child')?.groupId).toBe('child');
     expect(getProposedModeById('authentic_child')?.groupId).toBe('healthy');
+    expect(getProposedModeById('shaming_critic')?.groupId).toBe('critic');
   });
 });

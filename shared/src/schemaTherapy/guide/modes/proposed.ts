@@ -8,6 +8,9 @@ import { buildProposedOvercompensationMoreGuides } from './proposedOvercompensat
 import { buildProposedRuminationGuides } from './proposedRumination';
 import { buildProposedRuminationMoreGuides } from './proposedRuminationMore';
 import { buildProposedOvercontrolGuides } from './proposedOvercontrol';
+import { buildProposedCriticGuides } from './proposedCritic';
+import { buildProposedCriticAttuneGuides } from './proposedCriticAttune';
+import { buildProposedCriticHarshGuides } from './proposedCriticHarsh';
 
 /** Разделы неофициальных режимов (#2079) в порядке PROPOSED_MODES. */
 export const buildProposedModeGuides = (tr: Tr): ModeGuide[] =>
@@ -21,4 +24,7 @@ export const buildProposedModeGuides = (tr: Tr): ModeGuide[] =>
     buildProposedRuminationGuides,
     buildProposedRuminationMoreGuides,
     buildProposedOvercontrolGuides,
+    buildProposedCriticGuides,
+    buildProposedCriticAttuneGuides,
+    buildProposedCriticHarshGuides,
   ].flatMap((build) => build(tr));
