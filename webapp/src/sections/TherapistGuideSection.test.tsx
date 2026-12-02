@@ -11,7 +11,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { TherapistGuideSection } from './TherapistGuideSection';
 import { CABINET_GUIDE_OPEN_EVENT, CABINET_GUIDE_SHEET_EVENTS, CABINET_GUIDE_TABLE_EVENT } from '../../../shared/src/share/analytics';
 import { getSchemaById } from '../../../shared/src/schemaTherapy/schemaTherapyData';
-import { CONCERNS_HINT } from './guide/guideReferenceConcerns';
+import { CONCERN_GROUPS } from './guide/guideReferenceConcerns';
 import { PHASES_HINT } from './guide/guideReferencePhases';
 import { FIXTURE_PRACTICE_NOTE as NOTE } from '../../../shared/src/therapy/conceptGraph/conceptGuide.fixture';
 
@@ -60,6 +60,9 @@ async function mount() {
   return view;
 }
 
+/** Тап по карточке группы: записи вкладки видны только после него. */
+const openGroup = (title: string) => fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${title}`) }));
+
 /** Лист без клиента: ни «Дать заданием», ни отметки техники. */
 function expectNoClientControls() {
   expect(screen.queryByRole('button', { name: /Дать заданием/ })).toBeNull();
@@ -72,9 +75,12 @@ describe('TherapistGuideSection', () => {
     const { container } = render(<MemoryRouter><TherapistGuideSection /></MemoryRouter>);
     expect(container.querySelector('.skel')).not.toBeNull();
     expect(screen.queryByRole('tablist')).toBeNull();
-    const group = await screen.findByRole('region', { name: 'Детские режимы' });
+    const card = await screen.findByRole('button', { name: /^Детские режимы/ });
     expect(container.querySelector('.skel')).toBeNull();
-    expect(within(group).getByRole('button', { name: 'Уязвимый Ребёнок' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Уязвимый Ребёнок/ })).toBeNull(); // записей до тапа по группе нет
+    fireEvent.click(card);
+    const group = screen.getByRole('region', { name: 'Детские режимы' });
+    expect(within(group).getByRole('button', { name: /^Уязвимый Ребёнок/ })).toBeTruthy();
     // режим без своего раздела в справочнике в список не попадает
     expect(screen.queryByRole('button', { name: 'Одинокий Ребёнок' })).toBeNull();
     expect(screen.getByText(/Что делают со схемами и режимами — по книгам/)).toBeTruthy();
@@ -87,8 +93,9 @@ describe('TherapistGuideSection', () => {
 
   it('лист режима — без заданий и истории; техника из него — без отметки', async () => {
     await mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Уязвимый Ребёнок' }));
-    const sheet = screen.getByRole('dialog', { name: 'Уязвимый Ребёнок' });
+    openGroup('Детские режимы');
+    fireEvent.click(screen.getByRole('button', { name: /^Уязвимый Ребёнок/ }));
+    const sheet = screen.getByRole('dialog', { name: /^Уязвимый Ребёнок/ });
     expect(within(sheet).getByText('Письмо себе')).toBeTruthy();
     expectNoClientControls();
     fireEvent.click(within(sheet).getByRole('tab', { name: 'На сессии' }));
@@ -101,6 +108,7 @@ describe('TherapistGuideSection', () => {
   it('схемы по доменам; лист схемы — без «Дать заданием»', async () => {
     await mount();
     fireEvent.click(screen.getByRole('tab', { name: 'Схемы' }));
+    openGroup('Нарушение связи и отвержение');
     const domain = screen.getByRole('region', { name: 'Нарушение связи и отвержение' });
     fireEvent.click(within(domain).getByRole('button', { name: SCHEMA_NAME }));
     const sheet = screen.getByRole('dialog', { name: SCHEMA_NAME });
@@ -135,11 +143,9 @@ describe('TherapistGuideSection', () => {
   it('техники — с описанием; лист техники из списка — без отметки', async () => {
     await mount();
     fireEvent.click(screen.getByRole('tab', { name: 'Техники' }));
+    expect(screen.queryByRole('button', { name: /^Рескриптинг образов/ })).toBeNull(); // запись — после тапа по группе
+    openGroup('Эмпирические'); // группа по полю group
     expect(screen.getByText('Возвращаемся в детскую сцену и меняем её конец.')).toBeTruthy();
-    const head = screen.getByRole('button', { name: /^Эмпирические/ }); // группа по полю group, раскрыта
-    fireEvent.click(head);
-    expect(screen.queryByRole('button', { name: /^Рескриптинг образов/ })).toBeNull();
-    fireEvent.click(head);
     fireEvent.click(screen.getByRole('button', { name: /^Рескриптинг образов/ }));
     const sheet = screen.getByRole('dialog', { name: 'Рескриптинг образов' });
     expect(within(sheet).getByText('Найти сцену')).toBeTruthy();
@@ -168,6 +174,7 @@ describe('TherapistGuideSection', () => {
   it('«Для терапевта»: раздел с сутью, тап — лист с пунктами и источниками; «Закрыть» — обратно', async () => {
     await mount();
     fireEvent.click(screen.getByRole('tab', { name: 'Для терапевта' }));
+    openGroup('Терапевт и формат');
     const row = screen.getByRole('button', { name: new RegExp(`^${NOTE.title}`) });
     expect(within(row).getByText(NOTE.summary)).toBeTruthy();
     fireEvent.click(row);
@@ -184,7 +191,8 @@ describe('TherapistGuideSection', () => {
   it('«Запросы»: подпись «что это и зачем», строка с целью, тап — лист с сутью и критериями; «Закрыть» — обратно', async () => {
     await mount();
     fireEvent.click(screen.getByRole('tab', { name: 'Запросы' }));
-    expect(screen.getByText(CONCERNS_HINT)).toBeTruthy();
+    expect(screen.getByRole('button', { name: new RegExp(`^${CONCERN_GROUPS[0].title}`) }).textContent).toContain(CONCERN_GROUPS[0].hint);
+    openGroup(CONCERN_GROUPS[0].title);
     const row = screen.getByRole('button', { name: /^Пограничное расстройство личности/ });
     expect(within(row).getByText('Вырастить Здорового Взрослого')).toBeTruthy();
     fireEvent.click(row);
@@ -238,9 +246,10 @@ describe('TherapistGuideSection', () => {
 
   it('лист — панель над затемнённым списком: тап по затемнению закрывает её', async () => {
     const { container } = await mount();
-    fireEvent.click(screen.getByRole('button', { name: 'Уязвимый Ребёнок' }));
+    openGroup('Детские режимы');
+    fireEvent.click(screen.getByRole('button', { name: /^Уязвимый Ребёнок/ }));
     const scrim = container.querySelector('.cfs-layer > .cfs-scrim')!;
-    expect(screen.getByRole('dialog', { name: 'Уязвимый Ребёнок' }).className).toBe('cfs-panel');
+    expect(screen.getByRole('dialog', { name: /^Уязвимый Ребёнок/ }).className).toBe('cfs-panel');
     fireEvent.click(scrim);
     expect(screen.queryByRole('dialog')).toBeNull();
     // список под листом на месте: лист открывается поверх, а не вместо

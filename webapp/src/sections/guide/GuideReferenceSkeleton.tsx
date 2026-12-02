@@ -1,4 +1,4 @@
-import { Skeleton, SkeletonList } from '../../components/Skeleton';
+import { Skeleton } from '../../components/Skeleton';
 
 /** Силуэт «Справочника»: строка поиска, переключатель и сетка карточек групп — в те же колонки, что карточки. */
 export function GuideReferenceSkeleton() {

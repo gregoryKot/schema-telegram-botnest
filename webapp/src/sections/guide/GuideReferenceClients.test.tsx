@@ -42,7 +42,10 @@ beforeEach(() => {
 });
 
 const mount = () => render(<MemoryRouter><GuideReference onRetry={() => {}} /></MemoryRouter>);
+const GROUP: Record<string, string> = { 'Уязвимый Ребёнок': 'Детские режимы', 'Здоровый Взрослый': 'Здоровые режимы' };
+// Запись видна только после тапа по карточке её группы
 const openMode = async (name: string) => {
+  fireEvent.click(await screen.findByRole('button', { name: new RegExp(GROUP[name]) }));
   fireEvent.click(await screen.findByRole('button', { name: new RegExp(name) }));
 };
 
@@ -72,6 +75,7 @@ describe('блок «У клиентов» в «Справочнике»', () =>
   it('у запроса с клиентом блок «У клиентов»; тап по имени — плашка и пометка, событие с kind concern', async () => {
     mount();
     fireEvent.click(await screen.findByRole('tab', { name: 'Запросы' }));
+    fireEvent.click(await screen.findByRole('button', { name: /Расстройства личности/ }));
     fireEvent.click(await screen.findByRole('button', { name: /Пограничное/ }));
     const block = await screen.findByRole('region', { name: 'У клиентов' });
     fireEvent.click(within(block).getByRole('button', { name: 'Анна' }));

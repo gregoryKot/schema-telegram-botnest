@@ -92,7 +92,7 @@ export function buildReference(texts: ReferenceTexts, tr: Tr): Reference {
       };
     }), ...proposedGroups(texts, tr)]),
     schemas: nonEmpty(SCHEMA_DOMAINS.map((d) => {
-      const look = domainLook(d.id) ?? { hue: PLAIN_HUE }, need = domainNeed(d.id);
+      const look: SheetLook = domainLook(d.id) ?? { hue: PLAIN_HUE }, need = domainNeed(d.id);
       return {
         key: d.id, title: d.domain, hint: need && `потребность: ${need}`, look,
         items: d.schemas.filter((s) => schemaIds.has(s.id))
