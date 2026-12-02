@@ -19,9 +19,8 @@ import {
   normalizeAddressForm,
   t,
 } from '../notification/address-form';
-import { buildWelcomeKeyboard, WELCOME_TEXT } from './telegram.service';
-
-const WELCOME_TEXT_VY = WELCOME_TEXT.replace('Привет!', 'Здравствуйте!');
+import { buildWelcomeKeyboard } from './telegram.service';
+import { addressAckWelcome } from './telegram.consent-text';
 
 const MONTHS = [
   'января',
@@ -114,13 +113,8 @@ export class TelegramNotifyActionsService implements OnModuleInit {
         await this.botService.updateUserSettings(userId, {
           addressForm: form,
         });
-        const ack = t(
-          form,
-          'Договорились, на «ты». Поменять можно в любой момент в /settings.',
-          'Договорились, на «вы». Поменять можно в любой момент в /settings.',
-        );
         await ctx.editMessageText(
-          `${ack}\n\n${t(form, WELCOME_TEXT, WELCOME_TEXT_VY)}`,
+          addressAckWelcome(form),
           buildWelcomeKeyboard(),
         );
       } catch (err) {

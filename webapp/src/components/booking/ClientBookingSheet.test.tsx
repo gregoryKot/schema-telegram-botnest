@@ -50,7 +50,27 @@ function renderSheet(form: 'ty' | 'vy' = 'vy', writeUrl: string | null = 'tg://u
   return { onBooked };
 }
 
+/** Оферта и согласие на ПДн — две отдельные отметки; без обеих кнопка записи неактивна. */
+function tickConsents() {
+  fireEvent.click(screen.getByRole('checkbox', { name: /публичной оферты/ }));
+  fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
+}
+
 describe('ClientBookingSheet', () => {
+  it('без обеих отметок (оферта, ПДн) «Записаться» неактивна; каждая со своей ссылкой', async () => {
+    renderSheet();
+    fireEvent.click(await screen.findByRole('button', { name: '16:00' }));
+    const btn = () => screen.getByRole('button', { name: 'Записаться на 16:00' }) as HTMLButtonElement;
+    expect(btn().disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox', { name: /публичной оферты/ }));
+    expect(btn().disabled).toBe(true);
+    expect(screen.getByRole('link', { name: 'Политике конфиденциальности' }).getAttribute('href')).toBe('/privacy');
+    fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
+    expect(btn().disabled).toBe(false);
+    fireEvent.click(btn());
+    await waitFor(() => expect(mockApi.clientBook).toHaveBeenCalledTimes(1));
+  });
+
   it('открытие — событие client_booking_opened и объяснение «откуда и что после оплаты»', async () => {
     renderSheet('ty');
     expect(mockApi.trackEvent).toHaveBeenCalledWith('client_booking_opened');
@@ -87,8 +107,8 @@ describe('ClientBookingSheet', () => {
     const { onBooked } = renderSheet();
     expect(screen.queryByRole('button', { name: /^Записаться на/ })).toBeNull();
     fireEvent.click(await screen.findByRole('button', { name: '16:00' }));
-    expect(screen.getByText(/Нажимая «Записаться», вы принимаете условия/)).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'оферты' }).getAttribute('href')).toBe('/offer');
+    expect(screen.getByRole('link', { name: 'публичной оферты' }).getAttribute('href')).toBe('/offer');
+    tickConsents();
     fireEvent.click(screen.getByRole('button', { name: 'Записаться на 16:00' }));
     await waitFor(() => expect(mockApi.clientBook).toHaveBeenCalledWith({
       startsAt: SLOT.startsAt, durationMin: 50, clientTimeZone: 'Europe/Moscow',
@@ -109,6 +129,7 @@ describe('ClientBookingSheet', () => {
     });
     renderSheet();
     fireEvent.click(await screen.findByRole('button', { name: '16:00' }));
+    tickConsents();
     fireEvent.click(screen.getByRole('button', { name: 'Записаться на 16:00' }));
     expect((await screen.findByRole('heading', { level: 2 })).textContent).toBe('Записано: Завтра · 16:00');
     expect(screen.queryByRole('link', { name: 'Перейти к оплате' })).toBeNull();
@@ -135,6 +156,7 @@ describe('ClientBookingSheet', () => {
     fireEvent.click(screen.getByRole('button', { name: 'в евро €' }));
     expect(screen.getByText('Сессия — 65 €, запись подтвердится сразу: об оплате терапевт напишет перед встречей.')).toBeTruthy();
     fireEvent.click(await screen.findByRole('button', { name: '13:00' }));
+    tickConsents();
     fireEvent.click(screen.getByRole('button', { name: 'Записаться на 13:00' }));
     await waitFor(() => expect(mockApi.clientBook).toHaveBeenCalledWith({
       startsAt: SLOT.startsAt, durationMin: 50, clientTimeZone: 'UTC', currency: 'EUR',
@@ -163,6 +185,7 @@ describe('ClientBookingSheet', () => {
     mockApi.clientBook.mockRejectedValue(new ApiError(409, 'Slot taken'));
     renderSheet('ty');
     fireEvent.click(await screen.findByRole('button', { name: '16:00' }));
+    tickConsents();
     fireEvent.click(screen.getByRole('button', { name: 'Записаться на 16:00' }));
     expect((await screen.findByRole('alert')).textContent?.replace(/\u00a0/g, ' ')).toBe('Это время только что заняли — выбери другое.');
     fireEvent.click(screen.getByRole('button', { name: '16:00' }));

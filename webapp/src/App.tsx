@@ -13,11 +13,11 @@ import { KeepStateRedirect } from './components/KeepStateRedirect';
 import { ScrollLock } from './hooks/ScrollLock';
 import { ScrollToTop } from './hooks/ScrollToTop';
 import { RouteErrorScreen } from './components/RouteErrorScreen';
-import { PracticeBrand } from './components/PracticeBrand'; import { PlaqueShell } from './pages/landing/PlaqueShell';
+import { PlaqueShell } from './pages/landing/PlaqueShell';
 import { RequireAuth } from './components/RequireAuth';
 import { LandingPage } from './pages/LandingPage';
 import { ProductLandingPage } from './pages/ProductLandingPage';
-import { ArticlesListPage, ArticlePage } from './pages/ArticlesPage';
+import { ArticlesListPage, ArticlePage } from './pages/ArticlesPage'; import { PlaqueArticlesList, PlaqueArticle } from './pages/landing/PlaqueArticles';
 import { TestsPage } from './pages/tests/TestsPage';
 import { QuizPage } from './pages/tests/QuizPage';
 import { ReviewsPage } from './pages/ReviewsPage';
@@ -66,11 +66,10 @@ function Root({ personal }: { personal: boolean }) {
 // ── Router ─────────────────────────────────────────────────────────────────────
 const personalRoutes = [
   { path: '/',               element: <LandingPage /> },
-  // Статьи — под прежним брендом (PracticeBrand, решение владельца); остальное — в оболочке «Таблички» (PlaqueShell).
-  { element: <PracticeBrand />, children: [{ path: '/articles', element: <ArticlesListPage /> }, { path: '/articles/:slug', element: <ArticlePage /> }] },
   {
     element: <PlaqueShell />,
     children: [
+      { path: '/articles', element: <PlaqueArticlesList /> }, { path: '/articles/:slug', element: <PlaqueArticle /> }, // статьи продукта — ArticlesPage (appRoutes)
       { path: '/reviews',        element: <ReviewsPage /> },
       { path: '/book',           element: <Suspense fallback={null}><BookingLinkPage /></Suspense> }, // ссылка для клиентов: расписание сразу
       { path: '/booking/paid',   element: <BookingPaidRoute /> },

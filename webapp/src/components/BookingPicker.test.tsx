@@ -82,6 +82,7 @@ async function fillAndSelectSlot() {
   fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@anya' } });
   tickConfirmNotice();
   fireEvent.click(screen.getByRole('checkbox', { name: /оферты/ }));
+  fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
 }
 
 /** Галочка «Понятно…» есть только у знакомства (INTRO_15) — у платного формата её нет. */
@@ -181,7 +182,10 @@ describe('BookingPicker — выбор слота и обязательные п
     fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@anya' } });
     tickConfirmNotice();
     fireEvent.click(screen.getByRole('button', { name: /Записаться на/ }));
-
+    await screen.findByText('Нужно принять условия оферты');
+    // Оферта отдельно от согласия на ПДн (ч. 1 ст. 9 152-ФЗ): одной отметки мало.
+    fireEvent.click(screen.getByRole('checkbox', { name: /оферты/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Записаться на/ }));
     await screen.findByText('Нужно согласие на обработку данных');
     expect(mockApi.bookSlot).not.toHaveBeenCalled();
   });
@@ -227,6 +231,7 @@ describe('BookingPicker — сабмит записи', () => {
     fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '+79990001122' } });
     tickConfirmNotice();
     fireEvent.click(screen.getByRole('checkbox', { name: /оферты/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
     fireEvent.click(screen.getByRole('button', { name: /Записаться на/ }));
     await act(async () => {});
 
@@ -282,6 +287,7 @@ describe('BookingPicker — сабмит записи', () => {
     fireEvent.change(screen.getByLabelText('Имя *'), { target: { value: 'Аня' } });
     fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@anya' } });
     fireEvent.click(screen.getByRole('checkbox', { name: /оферты/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
     fireEvent.click(screen.getByRole('button', { name: /Записаться на/ }));
 
     await screen.findByText('Время забронировано');
@@ -447,6 +453,7 @@ describe('BookingPicker — цели Метрики', () => {
     fireEvent.change(screen.getByLabelText('Имя *'), { target: { value: 'Аня' } });
     fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@anya' } });
     fireEvent.click(screen.getByRole('checkbox', { name: /оферты/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
     fireEvent.click(screen.getByRole('button', { name: /Записаться на|Оплатить/ }));
     await act(async () => {});
     expect(goalHits('booking_submit').length).toBe(1);
@@ -570,6 +577,7 @@ describe('BookingPicker — часовой пояс посетителя', () =>
     fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@anya' } });
     tickConfirmNotice();
     fireEvent.click(screen.getByRole('checkbox', { name: /оферты/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
     fireEvent.click(screen.getByRole('button', { name: /Записаться на/ }));
     await act(async () => {});
     expect(mockApi.bookSlot).toHaveBeenCalledWith(
@@ -637,6 +645,7 @@ describe('BookingPicker — галочка «понятно про подтве�
     fireEvent.change(screen.getByLabelText('Имя *'), { target: { value: 'Аня' } });
     fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@anya' } });
     fireEvent.click(screen.getByRole('checkbox', { name: /оферты/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
   }
 
   it('без галочки: booking_error validation/confirmNotice, фокус на галочку, запроса нет', async () => {
