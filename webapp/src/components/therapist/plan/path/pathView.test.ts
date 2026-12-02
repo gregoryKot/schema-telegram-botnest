@@ -112,4 +112,12 @@ describe('suggestPhaseId', () => {
     expect(suggestPhaseId(path(phases), null, 'technique:mode_map/summary')).toBe(11);
     expect(suggestPhaseId(path([phase({ id: 10 })]), general, undefined)).toBeNull();
   });
+  it('адреса нет в шаблоне — фаза по связям записи; при равенстве — текущая', () => {
+    const three = [...phases, phase({ id: 12, position: 2, templatePhaseId: 'change' })];
+    expect(suggestPhaseId(path(three), general, 'mode:x/goal', new Map([['healing', 3], ['safety', 1]]))).toBe(12);
+    expect(suggestPhaseId(path(three), general, 'mode:x/goal', new Map([['safety', 2]]))).toBe(11);
+    expect(suggestPhaseId(path(three), general, 'mode:x/goal', new Map([['assessment', 1], ['managing', 1]]))).toBe(12);
+    expect(suggestPhaseId(path(three), general, 'mode:x/goal', new Map([['assessment', 1], ['safety', 1]]))).toBe(11);
+  });
 });
+
