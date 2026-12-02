@@ -20,6 +20,8 @@ export type Smi3Spec = {
   baseModeId?: string;
   /** Своё из табл. 1: категория по потребности, соседние режимы той же схемы. */
   more?: string[];
+  /** Ещё источник, на который ссылается `more`, кроме табл. 1. */
+  cite?: string;
 };
 
 const schemaName = (id: string): string => {
@@ -80,44 +82,47 @@ export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
   const modes = new Map(
     MODE_BUILDERS.flatMap((b) => b(tr)).map((m) => [m.modeId, m]),
   );
-  return specs.map(({ modeId, schemaIds, kind, baseModeId, more = [] }) => {
-    const names = schemaIds.map((id) => `«${schemaName(id)}»`).join(', ');
-    const base = baseModeId ? modes.get(baseModeId) : undefined;
-    const schema = schemas.get(schemaIds[0]);
-    const bare = !base && !schema && !!getProposedSchemaById(schemaIds[0]);
-    if (baseModeId ? !base : !schema && !bare)
-      throw new Error(`нет раздела для ${modeId}`);
-    const work = base
-      ? fromMode(base)
-      : schema
-        ? fromSchema(schema, schemaName(schemaIds[0]))
-        : NO_WORK;
-    const from = base
-      ? `работа — как с режимом ${getModeById(base.modeId)?.name}`
-      : bare
-        ? 'работы для него источник не описывает'
-        : 'суть и работа выводятся из раздела схемы';
-    const linked = schemaIds.length > 1 ? 'связанные схемы' : 'связанная схема';
-    const what = `${kind[0].toUpperCase()}${kind.slice(1)} в переформулированной модели Арнтца и соавторов (2021), ${linked} — ${names}; вошёл в опросник SMI-3 [Мамали, 2026]. Определения статья не даёт: ${from}.${kind.includes('инверсия') ? ' Работа — с лежащей под режимом схемой, не с поведением инверсии.' : ''}`;
-    const needLine =
-      !base && schema
-        ? [
-            `Потребность за режимом — та же, что у схемы: ${schema.need.toLowerCase()}.`,
-          ]
-        : [];
-    // Инверсия — гиперкомпенсация: живёт так, будто верно обратное схеме; её копинг уже описан в разделе схемы.
-    if (!base && schema && kind.includes('инверсия'))
-      needLine.unshift(
-        `Гиперкомпенсация по разделу схемы «${schemaName(schemaIds[0])}»: ${schema.coping.overcompensation}`,
-      );
-    return {
-      modeId,
-      ...work,
-      what,
-      more: [...more, ...needLine],
-      sources: work.sources
-        ? `[Мамали, 2026], ${work.sources}`
-        : '[Мамали, 2026]',
-    };
-  });
+  return specs.map(
+    ({ modeId, schemaIds, kind, baseModeId, more = [], cite }) => {
+      const names = schemaIds.map((id) => `«${schemaName(id)}»`).join(', ');
+      const base = baseModeId ? modes.get(baseModeId) : undefined;
+      const schema = schemas.get(schemaIds[0]);
+      const bare = !base && !schema && !!getProposedSchemaById(schemaIds[0]);
+      if (baseModeId ? !base : !schema && !bare)
+        throw new Error(`нет раздела для ${modeId}`);
+      const work = base
+        ? fromMode(base)
+        : schema
+          ? fromSchema(schema, schemaName(schemaIds[0]))
+          : NO_WORK;
+      const from = base
+        ? `работа — как с режимом ${getModeById(base.modeId)?.name}`
+        : bare
+          ? 'работы для него источник не описывает'
+          : 'суть и работа выводятся из раздела схемы';
+      const linked =
+        schemaIds.length > 1 ? 'связанные схемы' : 'связанная схема';
+      const what = `${kind[0].toUpperCase()}${kind.slice(1)} в переформулированной модели Арнтца и соавторов (2021), ${linked} — ${names}; вошёл в опросник SMI-3 [Мамали, 2026]. Определения в табл. 1 нет: ${from}.${kind.includes('инверсия') ? ' Работа — с лежащей под режимом схемой, не с поведением инверсии.' : ''}`;
+      const needLine =
+        !base && schema
+          ? [
+              `Потребность за режимом — та же, что у схемы: ${schema.need.toLowerCase()}.`,
+            ]
+          : [];
+      // Инверсия — гиперкомпенсация: живёт так, будто верно обратное схеме; её копинг уже описан в разделе схемы.
+      if (!base && schema && kind.includes('инверсия'))
+        needLine.unshift(
+          `Гиперкомпенсация по разделу схемы «${schemaName(schemaIds[0])}»: ${schema.coping.overcompensation}`,
+        );
+      return {
+        modeId,
+        ...work,
+        what,
+        more: [...more, ...needLine],
+        sources: ['[Мамали, 2026]', cite, work.sources]
+          .filter(Boolean)
+          .join(', '),
+      };
+    },
+  );
 }

@@ -32,7 +32,7 @@ describe('неофициальные режимы справочника (#2079)
       // Режим только на неофициальных схемах без базового режима: работы источник не даёт.
       if (BARE.has(g.modeId)) {
         expect(g.techniques, g.modeId).toEqual([]);
-        expect(g.sources, g.modeId).toBe('[Мамали, 2026]');
+        expect(g.sources, g.modeId).toBe('[Мамали, 2026], [Арнтц, 2021]');
         continue;
       }
       expect(g.techniques.length, g.modeId).toBeGreaterThanOrEqual(2);
