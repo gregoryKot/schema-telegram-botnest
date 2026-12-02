@@ -14,20 +14,25 @@ export function buildWelcomeKeyboard(): ReturnType<
   ]);
 }
 
-// Онбординг −1 шаг (аудит 2026-07, этап 4.3): согласие и выбор ты/вы — один
-// экран с двумя кнопками вместо двух последовательных сообщений.
+// Согласие на ПДн — отдельной кнопкой (ч. 1 ст. 9 152-ФЗ): 18+ и форма
+// обращения спрашиваются следующим экраном.
 export function buildConsentKeyboard() {
   return Markup.inlineKeyboard([
-    [Markup.button.callback('✅ Принять — общаемся на «ты»', 'accept:ty')],
-    [Markup.button.callback('✅ Принять — на «вы»', 'accept:vy')],
+    [
+      Markup.button.callback(
+        '✅ Даю согласие на обработку персональных данных',
+        'consent:accept',
+      ),
+    ],
   ]);
 }
 
-export function buildAddressKeyboard() {
+/** Шаг после согласия: accept:(ty|vy) ещё и подхватывает отложенный код пары. */
+export function buildAddressKeyboard(action: 'accept' | 'addr' = 'addr') {
   return Markup.inlineKeyboard([
     [
-      Markup.button.callback('На «ты»', 'addr:ty'),
-      Markup.button.callback('На «вы»', 'addr:vy'),
+      Markup.button.callback('Мне есть 18 — на «ты»', `${action}:ty`),
+      Markup.button.callback('Мне есть 18 — на «вы»', `${action}:vy`),
     ],
   ]);
 }
