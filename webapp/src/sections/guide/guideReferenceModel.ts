@@ -15,7 +15,7 @@ import { practiceGroups, techniqueGroups } from './guideReferenceTechniques';
 import { buildNeedGuides, needGroups } from './guideReferenceNeeds';
 import { concernGroups } from './guideReferenceConcerns';
 import { phaseGroups } from './guideReferencePhases';
-import { proposedGroup } from './guideReferenceProposed';
+import { proposedGroups } from './guideReferenceProposed';
 
 export type ReferenceTab = 'modes' | 'schemas' | 'needs' | 'techniques' | 'concerns' | 'path' | 'practice';
 
@@ -49,6 +49,7 @@ export interface ReferenceGroup {
   hint?: string;
   /** Группа сворачивается тапом по шапке (группы «Техник» и «Для терапевта»); по умолчанию раскрыта. */
   fold?: boolean;
+  closed?: boolean;
   /** Бумага листа группы и её знак (группа режимов, домен схем): знак стоит у подписи один раз,
    *  строки группы его не повторяют. Без знака (техники, «Для терапевта») — знак у каждой строки свой. */
   look: SheetLook;
@@ -64,7 +65,7 @@ export type ReferenceLayout = 'groups' | 'tiles' | 'rows';
 
 /** Режимы и схемы — группами, остальные разделы — карточками, поиск — листами в столбик. */
 export const referenceLayout = (tab: ReferenceTab, searching: boolean): ReferenceLayout =>
-  searching ? 'rows' : tab === 'modes' || tab === 'schemas' ? 'groups' : 'tiles';
+  searching ? 'rows' : tab ? 'tiles' : 'groups';
 
 export type ReferenceTexts = Pick<
   Guide,
@@ -82,21 +83,21 @@ export function buildReference(texts: ReferenceTexts, tr: Tr): Reference {
     texts.buildSchemaDomainGuides(tr).flatMap((d) => d.schemas.map((s) => s.schemaId)),
   );
   return {
-    modes: nonEmpty([...mergeCoping(nonEmpty(MODE_GROUPS.map((g) => ({
+    modes: nonEmpty([...(nonEmpty(MODE_GROUPS.map((g) => ({
       key: g.id,
       title: g.group,
       look: modeGroupLook(g.id),
       items: g.items
         .filter((m) => modeIds.has(m.id))
-        .map((m) => ({ kind: 'mode' as const, id: m.id, name: m.name, sign: modeGuideLook(m.id).sign })),
-    })))), proposedGroup(texts, tr)]),
+        .map((m) => ({ kind: 'mode' as const, id: m.id, name: m.name, sub: m.short, hue: modeGroupLook(g.id).hue, sign: modeGuideLook(m.id).sign })),
+    })))), ...proposedGroups(texts, tr)]),
     schemas: nonEmpty(SCHEMA_DOMAINS.map((d) => ({
       key: d.id,
       title: d.domain,
       look: domainLook(d.id) ?? { hue: PLAIN_HUE },
       items: d.schemas
         .filter((s) => schemaIds.has(s.id))
-        .map((s) => ({ kind: 'schema' as const, id: s.id, name: s.name, sign: schemaGuideLook(s.id)?.sign })),
+        .map((s) => ({ kind: 'schema' as const, id: s.id, name: s.name, sub: s.short, hue: (domainLook(d.id) ?? { hue: PLAIN_HUE }).hue, sign: schemaGuideLook(s.id)?.sign ?? domainLook(d.id)?.sign })),
     }))),
     needs: nonEmpty(needGroups(buildNeedGuides(texts, tr))),
     techniques: nonEmpty(techniqueGroups(texts.buildTechniqueGuides(tr))),

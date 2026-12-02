@@ -13,8 +13,8 @@ import type { ReferenceGroup, ReferenceItem } from './guideReferenceModel';
 export function byGroup<Id extends string, T extends { group: Id }>(
   groups: readonly GuideGroup<Id>[], records: T[], toItem: (r: T) => ReferenceItem, hues: Record<Id, PaperHue>,
 ): ReferenceGroup[] {
-  return groups.map((g) => ({
-    key: g.id, title: g.title, hint: g.hint, fold: true, look: { hue: hues[g.id] },
+  return groups.map((g, i) => ({
+    key: g.id, title: g.title, hint: g.hint, fold: true, closed: i > 0, look: { hue: hues[g.id] },
     items: records.filter((r) => r.group === g.id).map(toItem),
   }));
 }

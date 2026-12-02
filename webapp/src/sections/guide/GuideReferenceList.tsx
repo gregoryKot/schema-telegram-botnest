@@ -17,7 +17,7 @@ const paperMark = (item: ReferenceItem) => (
 const rows = (g: Pick<ReferenceGroup, 'look' | 'items'>, onOpen: Open, client: GuideClientContextValue | null) => g.items.map((item) => (
   <button
     key={`${item.kind}:${item.id}`} type="button"
-    className={`ds-list-row ds-list-row--hover ${g.look.sign ? 'ds-list-row--nav' : 'gr-row'}${item.hue === undefined ? '' : ' pp-paper gr-row--paper'}`}
+    className={`ds-list-row ds-list-row--hover ${g.look.sign && item.hue === undefined ? 'ds-list-row--nav' : 'gr-row'}${item.hue === undefined ? '' : ' pp-paper gr-row--paper'}`}
     style={item.hue === undefined ? undefined : ({ '--h': item.hue } as CSSProperties)} onClick={() => onOpen(item)}
   >
     {item.hue !== undefined ? paperMark(item) : !g.look.sign && <span className={`pp-row-art${item.step ? ' gr-step' : ''}`}>{item.step ?? (item.sign && <SignArt sign={item.sign} size="row" />)}</span>}
@@ -47,7 +47,7 @@ export function GuideReferenceList({ groups, layout, onOpen }: { groups: Referen
           </SignGroup>
         ) : (
           <SignGroup
-            key={g.key} look={g.look} title={g.title} hint={g.hint} fold={g.fold} label={g.title} headAs="h2"
+            key={g.key} look={g.look} title={g.title} hint={g.hint} fold={g.fold} closed={g.closed} aside={g.items.length} label={g.title} headAs="h2"
             plain={g.items.some((i) => i.hue !== undefined)} rowsClassName="gr-rows"
           >{rows(g, onOpen, client)}</SignGroup>
         ))}
