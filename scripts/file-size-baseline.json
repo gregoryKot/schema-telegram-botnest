@@ -4328,7 +4328,7 @@
   "webapp/src/pages/authCallback/dropUrlFragment.ts": 9,
   "webapp/src/pages/authCallback/EmailTokenConsume.tsx": 37,
   "webapp/src/pages/authCallback/HashCallback.tsx": 41,
-  "webapp/src/pages/AuthConfirmPage.tsx": 105,
+  "webapp/src/pages/AuthConfirmPage.tsx": 103,
   "webapp/src/pages/AuthErrorPage.tsx": 45,
   "webapp/src/pages/BookingConsentPage.tsx": 77,
   "webapp/src/pages/BookingLinkPage.tsx": 53,
