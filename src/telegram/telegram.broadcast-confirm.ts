@@ -1,6 +1,5 @@
-// /broadcast в два шага: команда показывает предпросмотр и пишет прогон в
-// BroadcastRun (pending); кнопка «Отправить» переводит его в running одним
-// условным UPDATE — второе нажатие и рестарт не шлют повторно, а итог виден.
+// /broadcast в два шага: предпросмотр пишет BroadcastRun (pending); «Отправить»
+// переводит его в running условным UPDATE — повтор и рестарт не шлют дважды.
 import type { Logger } from '@nestjs/common';
 import { Markup, type Context, type Telegraf } from 'telegraf';
 import type { AccountService } from '../bot/account.service';
@@ -24,13 +23,14 @@ interface Deps {
 
 const STATUS_RU: Record<string, string> = {
   pending: 'ждёт подтверждения',
-  running: 'уже запущена (если итога нет, процесс мог перезапуститься)',
+  running: 'уже запущена, итог придёт сюда',
+  interrupted: 'прервана перезапуском, итог неизвестен', // broadcast-reaper
   done: 'уже отправлена',
   failed: 'оборвалась с ошибкой',
   cancelled: 'отменена',
 };
 
-function runSummary(r: {
+export function runSummary(r: {
   status: string;
   sent: number;
   failed: number;
