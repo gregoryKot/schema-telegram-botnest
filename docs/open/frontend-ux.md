@@ -39,8 +39,8 @@
   только там, где API есть, текст через `detectCrisisAny`, строка в политике приватности.
 
 **Дизайн-система визитки kotlarewski — что осталось после выравнивания бренда** (аудит
-2026-10-21; `.landing-personal-brand` теперь на всех страницах визитки через `PracticeBrand`
-в `webapp/src/App.tsx`). Не сделано осознанно, каждое меняет вид или упирается в решение владельца:
+2026-10-21; `.landing-personal-brand` стоял на страницах визитки через `PracticeBrand` — удалён,
+визитка целиком в `.plaque`). Не сделано осознанно, каждое меняет вид или упирается в решение владельца:
 - **Шкалы размера шрифта на визитке нет.** В `pages/LandingPage.tsx`, `pages/landing/*`
   (кроме Product*/AppInstall*/AppPreview/BrandKit/productContent — продуктовый лендинг, он на классах `styles/product-landing.css`) и
   `components/booking/*` около 200 числовых `fontSize` и 16–17 разных значений (11…56):
