@@ -3,7 +3,7 @@ import { modeWorkStepsAllMore } from './techniques/creativeModeWorkChild';
 import { modeWorkWhenMore } from './practiceMoreArntzJacob';
 import { therapistScenariosAll } from './practiceTherapistCare';
 import { sameMoreYoung, sameVoiceYoung } from './practiceSameBehaviorYoung';
-import { buildPracticeChannelsYoung } from './practiceChannelsYoung';
+import { buildPracticeChannelsHandbook as buildPracticeChannelsYoung } from './practiceHandbookWrap';
 import { buildPracticeReparentingForms } from './practiceReparentingForms';
 /**
  * «Для терапевта» по гл. 6 и 8 Янга: схемы клиента и терапевта на сессии, одно поведение

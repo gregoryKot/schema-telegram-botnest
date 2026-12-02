@@ -45,19 +45,35 @@ async function open() {
 }
 
 describe('ClientPlanTab: по фазам', () => {
-  it('«В фазу…» открывает меню фаз и «Без фазы» с отметкой текущей; выбор шлёт phaseId', async () => {
+  it('«···» открывает меню: фазы и «Без фазы» с отметкой текущей; выбор шлёт phaseId', async () => {
     h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: 2 }));
     await open();
-    fireEvent.click(screen.getByRole('button', { name: 'Перенести пункт в фазу' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
     expect(screen.getAllByRole('menuitemradio').map((n) => n.textContent)).toEqual(['✓Оценка', 'Работа', 'Без фазы']);
     expect(screen.getByRole('menuitemradio', { name: /Оценка/ }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Работа' }));
     await waitFor(() => expect(h.updatePlanItem).toHaveBeenCalledWith(1, { phaseId: 2 }));
   });
 
+  it('«Без фазы» в меню снимает фазу: phaseId null', async () => {
+    h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: null }));
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
+    fireEvent.click(screen.getByRole('menuitemradio', { name: 'Без фазы' }));
+    await waitFor(() => expect(h.updatePlanItem).toHaveBeenCalledWith(1, { phaseId: null }));
+  });
+
+  it('«Изменить текст» в меню открывает правку пункта', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Изменить текст' }));
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByDisplayValue('Дневник')).toBeTruthy();
+  });
+
   it('Esc закрывает меню без запроса', async () => {
     await open();
-    fireEvent.click(screen.getByRole('button', { name: 'Перенести пункт в фазу' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('menu')).toBeNull();
     expect(h.updatePlanItem).not.toHaveBeenCalled();

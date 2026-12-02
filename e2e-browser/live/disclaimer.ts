@@ -4,8 +4,8 @@ import { expect, type Page } from '@playwright/test';
 export async function dismissReminderHint(p: Page) {
   const ok = p
     .getByRole('status')
-    .filter({ hasText: 'Вечером в' })
-    .getByRole('button', { name: 'Хорошо' });
+    .filter({ hasText: 'Вечернее напоминание' })
+    .getByRole('button', { name: /Хорошо|Не сейчас/ });
   if (
     await ok.waitFor({ state: 'visible', timeout: 6_000 }).then(
       () => true,

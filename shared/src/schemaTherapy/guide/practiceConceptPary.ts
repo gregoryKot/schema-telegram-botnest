@@ -1,7 +1,7 @@
 import {
   caseConceptMoreAll as caseConceptMoreBase,
   historyInterviewMoreAll,
-} from './practiceRafaeliAssess';
+} from './practiceHandbookWrap';
 
 export { historyInterviewMoreAll };
 

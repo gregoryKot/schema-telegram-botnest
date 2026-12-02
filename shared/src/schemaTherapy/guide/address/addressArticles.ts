@@ -1,7 +1,9 @@
 import { getModeById, getSchemaById } from '../../schemaTherapyData';
+import { getProposedModeById } from '../../content/modeProposed';
 import {
   buildConcernGuides,
   buildModeGuides,
+  buildProposedModeGuides,
   buildSchemaDomainGuides,
   buildTechniqueGuides,
   practiceNotes,
@@ -30,7 +32,8 @@ type ArticleSource = (
   techniqueName: (id: string) => string,
 ) => GuideAddressArticle[];
 
-const modeName = (id: string) => getModeById(id)?.name ?? '';
+const modeName = (id: string) =>
+  getModeById(id)?.name ?? getProposedModeById(id)?.name ?? '';
 
 /** Вид статьи → её статьи. Тип требует источник у каждого вида из GUIDE_ARTICLE_KINDS. */
 const SOURCES: Record<GuideArticleKind, ArticleSource> = {
@@ -53,18 +56,20 @@ const SOURCES: Record<GuideArticleKind, ArticleSource> = {
     ),
   mode: (tr, techniqueName) => {
     const schemas = modeSchemaLinksAll();
-    return buildModeGuides(tr).map((g) => ({
-      kind: 'mode' as const,
-      id: g.modeId,
-      title: modeName(g.modeId) || g.modeId,
-      sections: sectionsOf({
-        ...g,
-        techniques: g.techniques.map(techniqueName),
-        moreTechniques: g.moreTechniques?.map(techniqueName),
-        // Обратная сторона SchemaGuide.modeIds: «Типичен для схем».
-        schemas: (schemas.get(g.modeId) ?? []).map((s) => s.name),
+    return [...buildModeGuides(tr), ...buildProposedModeGuides(tr)].map(
+      (g) => ({
+        kind: 'mode' as const,
+        id: g.modeId,
+        title: modeName(g.modeId) || g.modeId,
+        sections: sectionsOf({
+          ...g,
+          techniques: g.techniques.map(techniqueName),
+          moreTechniques: g.moreTechniques?.map(techniqueName),
+          // Обратная сторона SchemaGuide.modeIds: «Типичен для схем».
+          schemas: (schemas.get(g.modeId) ?? []).map((s) => s.name),
+        }),
       }),
-    }));
+    );
   },
   technique: (tr) => {
     const usages = techniqueUsageGroupsAll(tr);

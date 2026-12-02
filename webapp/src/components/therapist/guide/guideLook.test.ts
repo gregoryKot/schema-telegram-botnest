@@ -8,6 +8,8 @@ describe('guideLook', () => {
   it('режим — бумага группы и её знак; у «Сердитого Ребёнка» знак свой, бумага группы', () => {
     expect(modeGuideLook('punitive_critic')).toEqual({ hue: MODE_GROUP_HUE.critic, sign: 'looming' });
     expect(modeGuideLook('vulnerable_child')).toEqual({ hue: MODE_GROUP_HUE.child, sign: 'child_care' });
+    // неофициальный режим (#2079) — бумага своего копинга из реестра PROPOSED_MODES
+    expect(modeGuideLook('rebel').hue).toBe(MODE_GROUP_HUE.coping_overcompensation);
     expect(modeGuideLook('angry_child')).toEqual({ hue: MODE_GROUP_HUE.child, sign: 'flare' });
   });
 

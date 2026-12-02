@@ -25,7 +25,9 @@ describe('GuideSchemaTable', () => {
     renderTable();
     expect(bodyRows()).toHaveLength(20);
     expect(document.querySelectorAll('.gst-head')).toHaveLength(60);
-    expect(screen.getByText(SCHEMA_COPING_HEADLINES.abandonment.avoidance)).toBeTruthy();
+    expect(
+      screen.getByText(SCHEMA_COPING_HEADLINES.abandonment.avoidance),
+    ).toBeTruthy();
     expect(fullTexts()).toHaveLength(0);
   });
 
@@ -34,15 +36,23 @@ describe('GuideSchemaTable', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Избегание' }));
     expect(bodyRows()).toHaveLength(20);
     expect(document.querySelectorAll('tbody td')).toHaveLength(20);
-    expect(screen.getByText(SCHEMA_COPING_HEADLINES.failure.avoidance)).toBeTruthy();
-    expect(screen.queryByText(SCHEMA_COPING_HEADLINES.failure.surrender)).toBeNull();
+    expect(
+      screen.getByText(SCHEMA_COPING_HEADLINES.failure.avoidance),
+    ).toBeTruthy();
+    expect(
+      screen.queryByText(SCHEMA_COPING_HEADLINES.failure.surrender),
+    ).toBeNull();
   });
 
   it('«Подробно» показывает полные тексты во всех клетках', () => {
     renderTable();
     fireEvent.click(screen.getByRole('tab', { name: 'Подробно' }));
     expect(fullTexts()).toHaveLength(60);
-    expect(screen.getByText(SCHEMA_COPING.mistrust.overcompensation)).toBeTruthy();
+    expect(
+      screen.getByText(SCHEMA_COPING.mistrust.overcompensation, {
+        exact: false,
+      }),
+    ).toBeTruthy();
   });
 
   it('тап раскрывает клетку, тап по другой сменяет её, повторный сворачивает', () => {
@@ -51,10 +61,16 @@ describe('GuideSchemaTable', () => {
     fireEvent.click(cell(SCHEMA_COPING_HEADLINES.failure.surrender));
     expect(fullTexts()).toHaveLength(1);
     expect(screen.getByText(SCHEMA_COPING.failure.surrender)).toBeTruthy();
-    expect(cell(SCHEMA_COPING_HEADLINES.failure.surrender).getAttribute('aria-expanded')).toBe('true');
+    expect(
+      cell(SCHEMA_COPING_HEADLINES.failure.surrender).getAttribute(
+        'aria-expanded',
+      ),
+    ).toBe('true');
     fireEvent.click(cell(SCHEMA_COPING_HEADLINES.failure.avoidance));
     expect(fullTexts()).toHaveLength(1);
-    expect(screen.getByText(SCHEMA_COPING.failure.avoidance)).toBeTruthy();
+    expect(
+      screen.getByText(SCHEMA_COPING.failure.avoidance, { exact: false }),
+    ).toBeTruthy();
     fireEvent.click(cell(SCHEMA_COPING_HEADLINES.failure.avoidance));
     expect(fullTexts()).toHaveLength(0);
   });
@@ -62,6 +78,8 @@ describe('GuideSchemaTable', () => {
   it('тап по имени схемы открывает её лист', () => {
     const onOpen = renderTable();
     fireEvent.click(screen.getByText('Покинутость / Нестабильность'));
-    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ kind: 'schema', id: 'abandonment' }));
+    expect(onOpen).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'schema', id: 'abandonment' }),
+    );
   });
 });

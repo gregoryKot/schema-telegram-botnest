@@ -46,8 +46,8 @@ export function ClientSessionsTab({ detail, takeFocus }: Props) {
             {newNoteText.trim() && (
               <button onClick={() => setNewNoteText('')} className="ds-btn ds-btn--sm ds-btn--secondary">Отмена</button>
             )}
-            <button onClick={save} disabled={!canSave} className="ds-btn ds-btn--sm">
-              {noteSaving ? '...' : 'Сохранить'}
+            <button onClick={save} disabled={!canSave} aria-busy={noteSaving || undefined} className="ds-btn ds-btn--lg tb-save">
+              {noteSaving ? 'Сохраняю…' : 'Сохранить итог сессии'}
             </button>
           </div>
         </div>

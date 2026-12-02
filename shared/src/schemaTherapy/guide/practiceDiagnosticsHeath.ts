@@ -1,7 +1,7 @@
 import type { PracticeNotesBuilder } from './types';
 import { positivePatternsNote } from './practicePatternsHeath';
 import { temperamentCh34 as temperamentYoung } from './temperamentCh34';
-import { questionnairesMoreAll } from './questionnairesMore';
+import { questionnairesMoreAll } from './practiceHandbookWrap';
 
 /** «Для терапевта»: опросники, темперамент, семь паттернов заботы [Хис, гл. 1, 4]. Собирает practiceAssessAll.ts. */
 export const buildPracticeDiagnosticsHeath: PracticeNotesBuilder = (tr) => [
@@ -37,7 +37,7 @@ export const buildPracticeDiagnosticsHeath: PracticeNotesBuilder = (tr) => [
       'С 17–23-летними опросники подбирают под случай: полный набор утомляет и отбивает охоту [Луз, гл. 8]. YSQ молодые обычно заполняют сами; YCI добавляют при склонности к гиперкомпенсации, YRAI — при сильном избегании. Перед YPI предупреждают о конфликте лояльности к родителям. Заранее прикидывают, как копинг исказит самоотчёт.',
     ].concat(questionnairesMoreAll),
     sources:
-      '[Хис, гл. 1], [Янг, гл. 2], [Рёдигер, гл. 4], [Рафаэли, гл. 16, 25], [Луз, гл. 8]',
+      '[Хис, гл. 1], [Янг, гл. 2], [Рёдигер, гл. 4], [Рафаэли, гл. 16, 25], [Луз, гл. 8], [Хендбук, гл. II.1]',
   },
   {
     id: 'temperament',

@@ -17,6 +17,7 @@ vi.mock('../../../shared/src/schemaTherapy/guide', async () => {
     schemaConcernLinks: () => [],
     techniqueUsageGroups: () => [],
     buildModeGuides: () => [f.FIXTURE_GUIDE],
+    buildProposedModeGuides: () => [],
     buildSchemaGuides: () => [],
     buildSchemaDomainGuides: () => [{ domainId: 'rejection', note: f.FIXTURE_DOMAIN_NOTE, schemas: [f.FIXTURE_SCHEMA_GUIDE] }],
     buildTechniqueGuides: () => f.FIXTURE_TECHNIQUES,

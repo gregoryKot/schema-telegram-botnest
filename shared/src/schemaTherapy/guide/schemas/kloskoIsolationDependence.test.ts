@@ -3,6 +3,7 @@ import type { SchemaDomainGuide, SchemaGuide } from '../types';
 import { entitlementKlosko } from './kloskoEntitlement';
 import { withKloskoPatch } from './kloskoIsolationDependence';
 import { socialIsolationKlosko } from './kloskoSocialIsolation';
+import { failureKlosko } from './kloskoFailure';
 import { dependenceKlosko } from './kloskoDependence';
 import { standardsKlosko } from './kloskoStandards';
 import { KLOSKO_REJECTION } from './kloskoRejectionMore';
@@ -65,6 +66,39 @@ describe('withKloskoPatch', () => {
       domain(schema('dependence', { moreTechniques: ['exposure'] })),
     ).schemas[0];
     expect(again.moreTechniques).toEqual(['exposure']);
+  });
+
+  it('приёмов на плашке не больше шести, остальные уходят в «Подробнее»', () => {
+    const f = withKloskoPatch(
+      domain(schema('failure', { interventions: ['a', 'b', 'c', 'd', 'e'] })),
+    ).schemas[0];
+    expect(f.interventions).toHaveLength(6);
+    expect(f.more).toEqual(
+      expect.arrayContaining(failureKlosko.interventions!.slice(1)),
+    );
+  });
+
+  it('заданий «Между сессиями» не больше четырёх, хвост уходит в «Подробнее»', () => {
+    const bs = [1, 2, 3, 4].map((n) => ({
+      kind: 'custom' as const,
+      title: `t${n}`,
+      text: `x${n}`,
+    }));
+    const f = withKloskoPatch(
+      domain(schema('failure', { betweenSessions: bs })),
+    ).schemas[0];
+    expect(f.betweenSessions).toHaveLength(4);
+    const dropped = failureKlosko.betweenSessions!.map((b) =>
+      b.kind === 'custom' ? `${b.title}. ${b.text}` : b.title,
+    );
+    expect(f.more).toEqual(expect.arrayContaining(dropped));
+  });
+
+  it('патчи гл. 13–14 применяются к failure, subjugation, self_sacrifice', () => {
+    for (const id of ['failure', 'subjugation', 'self_sacrifice']) {
+      const built = withKloskoPatch(domain(schema(id))).schemas[0];
+      expect(built.sources, id).toMatch(/Янг-Клоско, гл\. 1[34]/);
+    }
   });
 
   it('жёсткие стандарты: добавка гл. 15 дописывается к схеме', () => {

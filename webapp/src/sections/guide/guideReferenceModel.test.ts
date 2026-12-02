@@ -5,6 +5,7 @@
 // лежит на листе своей группы — знак группы один раз на серию.
 import { describe, it, expect } from 'vitest';
 import { REFERENCE_TABS, buildReference, referenceLayout, type ReferenceTexts } from './guideReferenceModel';
+import { buildReferenceBody } from './guideReferenceBody';
 import { CONCERNS_HINT, CONCERNS_TITLE } from './guideReferenceConcerns';
 import { PHASES_HINT, PHASES_TITLE } from './guideReferencePhases';
 import { searchReference } from './guideReferenceSearch';
@@ -205,5 +206,16 @@ describe('копинги — один лист с тремя подгруппа�
     expect(found.map((g) => [g.key, g.title, g.look.sign, g.look.hue])).toEqual([['modes:coping_avoidance', 'Копинг: Избегание', 'shelter', 240]]);
     expect(found[0].items.map((i) => i.id)).toEqual(['detached_protector', 'angry_protector']);
     expect(found[0].parts).toBeUndefined();
+  });
+});
+
+describe('неофициальные режимы (#2079)', () => {
+  it('последний лист вкладки «Режимы», свёрнут, строки в порядке реестра; без разделов листа нет', () => {
+    const t = texts({ buildProposedModeGuides: () => [mode('rebel'), mode('over_analyzer')] });
+    const last = buildReference(t, tr).modes.at(-1);
+    expect(last).toMatchObject({ key: 'proposed', title: 'Неофициальные режимы', fold: true });
+    expect(last?.items.map((i) => i.id)).toEqual(['rebel', 'over_analyzer']);
+    expect(buildReference(texts(), tr).modes.some((g) => g.key === 'proposed')).toBe(false);
+    expect(buildReferenceBody(t, tr).has('mode:rebel')).toBe(true);
   });
 });

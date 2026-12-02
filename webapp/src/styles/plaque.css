@@ -1,6 +1,6 @@
-/* Главная визитки, вид «Табличка на двери» (вариант А). Токены бренда — только в области .plaque:
-   статьи, отзывы, запись и юридические страницы остаются под .landing-personal-brand (index.css). */
-/* Баннер куки живёт вне .plaque (App.tsx): на главной визитки он берёт те же токены. */
+/* Визитка, вид «Табличка на двери» (вариант А). Токены бренда — только в области .plaque (оболочка PlaqueFrame):
+   главная, отзывы, запись, юридические; статьи остаются под .landing-personal-brand (index.css). */
+/* Баннер куки живёт вне .plaque (App.tsx): на страницах в оболочке он берёт те же токены. */
 .plaque, body:has(.plaque) .cookie-banner-wrap {
   --pq-paper: #ffffff;
   --pq-ink: #111111;
@@ -26,7 +26,9 @@
   --serif: 'Unbounded', system-ui, sans-serif; --font-serif: var(--serif);
   --ta-resize: none; --label-size: 18px; --label-weight: 400; --label-spacing: 0; --label-transform: none;
   --r-2: 0; --r-4: 0; --r-6: 0; --r-8: 0; --r-10: 0; --r-12: 0; --r-14: 0; --r-16: 0; --r-20: 0; --r-pill: 0;
-  box-sizing: border-box; padding: 0 5%;
+  /* Широкий экран: содержимое не шире 1200 по центру, фон — на всю ширину и высоту окна, футер прижат к низу. */
+  box-sizing: border-box; padding: 0 max(5%, calc((100% - 1200px) / 2));
+  display: flex; flex-direction: column; min-height: 100dvh;
   background: var(--pq-paper); color: var(--pq-ink); font-family: var(--font-sans);
   -webkit-text-size-adjust: 100%;
 }
@@ -96,12 +98,14 @@ html[data-theme="dark"] .plaque, html[data-theme="dark"] body:has(.plaque) .cook
 .pq-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 18%; filter: grayscale(1) contrast(1.08); }
 .pq-photo figcaption { background: var(--pq-red); color: var(--pq-on-red); padding: 16px 20px; font-size: 16px; line-height: 1.4; font-weight: 500; }
 
-.pq-book { border-top: 3px solid var(--pq-ink); padding-top: 28px; scroll-margin-top: 12px; }
+/* Высота — чтобы «Запись» доезжала до верха окна, а футер ложился на его низ: ссылка #booking открывает экран записи, а не середину таблицы. */
+.pq-book { border-top: 3px solid var(--pq-ink); padding-top: 28px; scroll-margin-top: 12px; min-height: calc(100dvh - 164px); box-sizing: border-box; }
 .pq-book[hidden] { display: none; }
 .pq-book h2 { margin: 0 0 14px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
 .pq-book-lead { margin: 0 0 20px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }
 .pq-foot nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
-.pq-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 28px; border-top: 3px solid var(--pq-ink); padding: 8px 0 32px; font-size: 15px; color: var(--pq-grey); }
+.pq-foot-req { order: -1; margin-right: auto; } /* компьютер: реквизиты слева, ссылки справа одной строкой */
+.pq-foot { margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 20px; border-top: 3px solid var(--pq-ink); padding: 8px 0 32px; font-size: 15px; color: var(--pq-grey); }
 
 /* Телефон: условие — PHONE_MEDIA (utils/phoneLayout.ts), буквально; строки плотнее, кнопки на всю ширину. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
@@ -109,10 +113,15 @@ html[data-theme="dark"] .plaque, html[data-theme="dark"] body:has(.plaque) .cook
   .pq-label { font-size: 14px; line-height: 1.25; }
   .pq-answer { font-size: 17px; line-height: 1.3; }
   .pq-cta .pq-btn { width: 100%; text-align: center; }
-  .pq-foot nav { column-gap: 20px; }
+  /* Футер телефона — три яруса: разделы и тема, документы, реквизиты мелко. */
+  .pq-foot { flex-direction: column; align-items: stretch; gap: 0; padding-top: 4px; }
+  .pq-foot-nav { color: var(--pq-ink); font-weight: 500; }
+  .pq-foot-nav button { margin-left: auto; }
+  .pq-foot-legal, .pq-foot-req { font-size: 13px; }
+  .pq-foot-req { order: 0; margin: 6px 0 0; line-height: 1.4; }
 }
 
-/* Баннер куки на главной визитки: чёрная полоса (в тёмной теме белая), без бумаги старого бренда. */
+/* Баннер куки на страницах визитки в оболочке: чёрная полоса (в тёмной теме белая), без бумаги старого бренда. */
 body:has(.plaque) .cookie-banner.cookie-banner { background: var(--pq-ink); background-image: none; color: var(--pq-paper); border: 0; box-shadow: none; font-family: 'Golos Text', system-ui, sans-serif; }
 body:has(.plaque) .cookie-banner .cookie-title { font-family: 'Unbounded', system-ui, sans-serif; font-weight: 500; font-size: 15px; color: var(--pq-paper); }
 body:has(.plaque) .cookie-banner .cookie-text { font-size: 14px; color: var(--pq-paper); }

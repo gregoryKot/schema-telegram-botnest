@@ -149,7 +149,10 @@ test.describe.serial('связь: жизненный цикл', () => {
     await login(t, USERS.T);
     await openCabinetDisclaimerFree(t);
     await t.locator('.tc-name', { hasText: /Мария/ }).first().click();
-    await t.getByRole('button', { name: 'Изменить →' }).first().click();
+    await t
+      .getByRole('button', { name: /Изменить →|Указать →/ })
+      .first()
+      .click();
     await t.getByLabel('День сессии').fill(tomorrow());
     await t
       .getByRole('button', { name: 'Сохранить', exact: true })
