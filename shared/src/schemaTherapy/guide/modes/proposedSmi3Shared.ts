@@ -88,6 +88,11 @@ export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
             `Потребность за режимом — та же, что у схемы: ${schema.need.toLowerCase()}.`,
           ]
         : [];
+    // Инверсия — гиперкомпенсация: живёт так, будто верно обратное схеме; её копинг уже описан в разделе схемы.
+    if (!base && schema && kind.includes('инверсия'))
+      needLine.unshift(
+        `Гиперкомпенсация по разделу схемы «${schemaName(schemaIds[0])}»: ${schema.coping.overcompensation}`,
+      );
     return {
       modeId,
       ...work,

@@ -113,7 +113,10 @@
 Плохой (Bad), Сверхстарательный (Over-Diligent), Не Дотягивающий (Disappointing/Short-Falling),
 Грандиозный (Grandiose) Ребёнок; сердитые — Обиженный (Aggrieved), Протестующий (Protesting),
 Бунтующий (Rebellious), Дующийся (Sulking) Ребёнок; Обличающий Критик (Punitive Lecturer),
-Идеализатор (Idealizer). Перевод — проектный:
+Идеализатор (Idealizer); инверсии — Сорвиголова (Daredevil), Эмоциональный Сорвиголова
+(Emotional Daredevil), Обломов (Slacker/Oblomov), Всепрощающий (Over-Merciful), Позволяющий
+Себе Всё (Overly Self-Permissive), Сверхскромный (Over-Humble), Чрезмерно Эмоциональный
+(Emotional Excessiveness), Победитель (Winner). Перевод — проектный:
 в документе и у МИСТ этих режимов нет.
 
 «Дисфункциональные родители» как название группы не пишем — только

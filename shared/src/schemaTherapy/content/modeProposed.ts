@@ -106,6 +106,14 @@ export const PROPOSED_MODES: ProposedMode[] = [
   m('child', 'sulking_child', 'Дующийся Ребёнок', '🌩️', 'Злость молча: обида и надутое молчание'),
   m('critic', 'punitive_lecturer', 'Обличающий Критик', '☝️', 'Указывает другим на недостатки и ждёт кары'),
   m('coping_overcompensation', 'idealizer', 'Идеализатор', '💐', 'Видит в людях только хорошее вопреки недоверию'),
+  m('coping_overcompensation', 'daredevil', 'Сорвиголова', '🏍️', 'Рискует так, будто опасности нет'),
+  m('coping_overcompensation', 'emotional_daredevil', 'Эмоциональный Сорвиголова', '🌊', 'Нарочно отпускает чувства, будто контроль не нужен'),
+  m('coping_overcompensation', 'slacker', 'Обломов', '🛌', 'Никаких планок: будто стараться незачем'),
+  m('coping_overcompensation', 'over_merciful', 'Всепрощающий', '🤲', 'Прощает всем всё, даже то, что прощать нельзя'),
+  m('coping_overcompensation', 'self_permissive', 'Позволяющий Себе Всё', '🍰', 'Ни в чём себя не упрекает и не ограничивает'),
+  m('coping_overcompensation', 'over_humble', 'Сверхскромный', '🙇', 'Принижает себя и свои заслуги'),
+  m('coping_overcompensation', 'emotional_excessiveness', 'Чрезмерно Эмоциональный', '🎇', 'Чувства напоказ и через край'),
+  m('coping_overcompensation', 'winner', 'Победитель', '🏆', 'Должен выигрывать, проигрыш — чужая вина'),
 ];
 
 export function getProposedModeById(id: string): ProposedMode | undefined {
