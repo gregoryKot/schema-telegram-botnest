@@ -18,6 +18,8 @@ import { EntitySheet } from '../paper/EntitySheet';
 import { PaperAlert } from '../paper/PaperAlert';
 import { PaperEmpty } from '../art/PaperEmpty';
 import { buildClientBookingCopy } from './clientBookingCopy';
+import { BookingConsents } from './BookingConsents';
+import { NO_CONSENTS, missingConsent } from './bookingConsentsModel';
 import '../../styles/client-booking.css';
 
 type Phase =
@@ -30,8 +32,8 @@ type Phase =
  * Лист «Запись на сессию» из «Мой терапевт» (#546): свободные окна календаря
  * терапевта (тот же GET /api/booking/slots и тот же выбор дня и времени, что
  * у записи на визитке), одно действие «Записаться на HH:mm», затем оплата или
- * «Записано». Без формы: имя и контакт сервер берёт из аккаунта, оферта
- * принимается нажатием — строка с условиями стоит прямо у кнопки.
+ * «Записано». Без формы: имя и контакт сервер берёт из аккаунта; у кнопки —
+ * две отметки (оферта и согласие на ПДн), без обеих кнопка неактивна.
  */
 export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
   onClose: () => void;
@@ -50,13 +52,14 @@ export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
   const [pickedDay, setDay] = useState('');
   const [slot, setSlot] = useState<BookingSlot | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: 'pick' });
+  const [consents, setConsents] = useState(NO_CONSENTS);
   useEffect(() => { api.trackEvent('client_booking_opened'); }, []);
   const day = pickedDay || firstSlotDay(slots, tz);
   // Новый выбор времени снимает прошлую ошибку («время заняли» относилось к другому слоту).
   const pick = (s: BookingSlot) => { setSlot(s); setPhase({ kind: 'pick' }); };
 
   const submit = async () => {
-    if (!slot) return;
+    if (!slot || missingConsent(consents)) return;
     setPhase({ kind: 'sending' });
     try {
       const res = await api.clientBook({ startsAt: slot.startsAt, durationMin: slot.durationMin, clientTimeZone: tz, currency: explicit });
@@ -97,13 +100,10 @@ export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
         {phase.kind === 'failed' && phase.why === 'error' && write}
         {slot ? (
           <div className="cbk-actions">
-            <button type="button" className="ds-btn ds-btn--lg" disabled={phase.kind === 'sending'} onClick={() => void submit()}>
+            <BookingConsents idPrefix="cbk" value={consents} paid={(price?.amount ?? 0) > 0} onChange={(k, v) => setConsents((c) => ({ ...c, [k]: v }))} />
+            <button type="button" className="ds-btn ds-btn--lg" disabled={phase.kind === 'sending' || missingConsent(consents) !== null} onClick={() => void submit()}>
               {phase.kind === 'sending' ? copy.sending : copy.submit(localTimeLabel(slot.startsAt, tz))}
             </button>
-            <p className="cbk-offer">
-              {glue(copy.offerLead)}<ExternalLink href="/offer" className="u-link">оферты</ExternalLink> и{' '}
-              <ExternalLink href="/privacy" className="u-link">политики конфиденциальности</ExternalLink>.
-            </p>
           </div>
         ) : (
           <p className="cbk-note">{glue(copy.pickTime)}</p>

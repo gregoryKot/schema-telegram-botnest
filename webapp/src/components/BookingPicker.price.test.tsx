@@ -56,6 +56,7 @@ async function openSessionForm(tz: string) {
   fireEvent.change(screen.getByLabelText('Имя *'), { target: { value: 'Аня' } });
   fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@anya' } });
   fireEvent.click(screen.getByRole('checkbox', { name: /оферты/ }));
+  fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
 }
 
 describe('BookingPicker — цена в валюте посетителя', () => {
