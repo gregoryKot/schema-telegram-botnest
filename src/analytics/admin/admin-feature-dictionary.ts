@@ -1,7 +1,5 @@
-// Словарь «событие аналитики → фича продукта» для админки. Названия — как у
-// блоков /stats (stats-sections.ts), без имён событий. Сверка с реестром —
-// admin-feature-dictionary.spec.ts (№4): новое событие красит тест, пока его
-// нет здесь или в OTHER_EVENTS.
+// Словарь «событие аналитики → фича продукта» для админки. Названия — как у блоков /stats (stats-sections.ts), без имён
+// событий. Сверка — admin-feature-dictionary.spec.ts (№4): новое событие красит тест, пока его нет здесь или в OTHER_EVENTS.
 import type { AnalyticsEventName } from '../analytics.constants';
 
 export interface FeatureDef {
@@ -66,6 +64,8 @@ export const FEATURES: readonly FeatureDef[] = [
       'account_link_confirmed',
       'account_link_failed',
       'login_ticket_step',
+      'login_confirm_open',
+      'login_confirm_result',
       'login_one_tap',
       'login_oauth',
       'messenger_launch',

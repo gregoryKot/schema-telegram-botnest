@@ -110,7 +110,8 @@ describe('LoginTicketMetricsService.getMetrics', () => {
     expect(text).toContain('Вход через Яндекс: вошли 4 раза');
     // И строка приглашения добавить почту или VK ID (login_method_offer).
     expect(text).toContain('Приглашение увидели: 3');
-    expect(count).toHaveBeenCalledTimes(3);
+    // 3 — приглашение добавить почту, 4 — сверка входа (login-confirm-metrics.ts).
+    expect(count).toHaveBeenCalledTimes(3 + 4);
     const sql = (queryRaw.mock.calls[1][0] as string[]).join('?');
     expect(sql).toContain('"userId" IS NULL');
     expect(sql).toContain(`"name" = 'login_one_tap'`);
