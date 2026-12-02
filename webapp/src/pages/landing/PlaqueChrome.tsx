@@ -23,11 +23,9 @@ export function PlaqueHeader({ phone, theme, onToggleTheme, booking }: ChromePro
 export function PlaqueFooter({ phone, theme, onToggleTheme }: ChromeProps) {
   return (
     <footer className="pq-foot">
-      <span>© {new Date().getFullYear()} {OPERATOR_NAME} · {OPERATOR_STATUS} · ИНН {OPERATOR_INN}</span>
-      <nav aria-label="Ссылки">
-        {phone && <><ThemeBtn theme={theme} onToggleTheme={onToggleTheme} /><TgA /></>}
-        <a href="/articles">Статьи</a><a href="/reviews">Отзывы</a><a href="/privacy">Политика конфиденциальности</a><a href="/offer">Оферта</a>
-      </nav>
+      <nav aria-label="Разделы" className="pq-foot-nav"><a href="/articles">Статьи</a><a href="/reviews">Отзывы</a>{phone && <><TgA /><ThemeBtn theme={theme} onToggleTheme={onToggleTheme} /></>}</nav>
+      <nav aria-label="Документы" className="pq-foot-legal"><a href="/privacy">Политика конфиденциальности</a><a href="/offer">Оферта</a></nav>
+      <span className="pq-foot-req">© {new Date().getFullYear()} {OPERATOR_NAME} · {OPERATOR_STATUS} · ИНН {OPERATOR_INN}</span>
     </footer>
   );
 }
