@@ -3,8 +3,11 @@ import type { Mode } from '../types';
 // Неофициальные (предложенные позже) режимы — только для справочника терапевта (#2079): не входят в MODE_GROUPS и
 // ALL_MODES, поэтому их нет в выборе режима клиентом, карточках и тестах режимов. Сводка — [Эдвардс, 2022].
 
-/** Стиль копинга по сводке Эдвардса; `rumination` — повторяющееся непродуктивное мышление. */
+/** Вид режима по сводке Эдвардса: детский (`child` — уязвимые и сердитые, `healthy` — здоровые), копинг;
+ *  `rumination` — повторяющееся непродуктивное мышление. Вид, совпавший с группой MODE_GROUPS, — её бумага и знак. */
 export type ProposedModeStyle =
+  | 'child'
+  | 'healthy'
   | 'coping_surrender'
   | 'coping_avoidance'
   | 'coping_overcompensation'
@@ -33,6 +36,15 @@ const m = (
 
 // prettier-ignore
 export const PROPOSED_MODES: ProposedMode[] = [
+  m('child', 'rejected_child', 'Отвергнутый Ребёнок', '🚪', 'Чувствует, что он не нужен и его чувства неважны'),
+  m('child', 'terrified_child', 'Охваченный Ужасом Ребёнок', '😱', 'Ужас после угроз, нападений, страшных ссор'),
+  m('child', 'abused_child', 'Подвергшийся Насилию Ребёнок', '🩻', 'Ждёт нового насилия и предательства'),
+  m('child', 'desperate_child', 'Отчаявшийся Ребёнок', '🕳️', 'Невыносимая боль и нет надежды, что станет легче'),
+  m('child', 'spoiled_child', 'Избалованный Ребёнок', '👑', 'Уверен, что ему положено всё и без усилий'),
+  m('healthy', 'authentic_child', 'Подлинный Ребёнок', '🧭', 'Живёт и чувствует по-настоящему, от себя'),
+  m('healthy', 'contented_child', 'Довольный Ребёнок', '🛋️', 'Тихий покой: потребности сейчас удовлетворены'),
+  m('healthy', 'playful_child', 'Играющий Ребёнок', '🪁', 'Спонтанная игра и веселье'),
+  m('healthy', 'creative_child', 'Творческий Ребёнок', '🎨', 'Природное любопытство и творчество'),
   m('coping_surrender', 'self_pity_victim', 'Жалеющий Себя', '😔', 'Страдание и обида на судьбу вместо действия'),
   m('coping_surrender', 'self_sacrificer', 'Жертвенный Спасатель', '🛟', 'Спасает других ценой себя'),
   m('coping_surrender', 'reassurance_seeker', 'Ищущий Заверений', '🔁', 'Снова и снова спрашивает, что всё в порядке'),
@@ -56,6 +68,10 @@ export const PROPOSED_MODES: ProposedMode[] = [
   m('rumination', 'social_comparison_ruminator', 'Сравнивающий Себя', '⚖️', 'Сравнивает себя с другими не в свою пользу'),
   m('rumination', 'angry_ruminator', 'Злопамятный', '🔥', 'Снова и снова переживает обиду и месть'),
   m('rumination', 'overcompensatory_daydreamer', 'Мечтатель', '☁️', 'Грёзы об успехе вместо шагов к нему'),
+  m('rumination', 'covert_compulsive_oc', 'Скрытый Компульсивный Гиперконтролёр', '🔢', 'Мысленный ритуал гасит «плохую» мысль'),
+  m('rumination', 'body_checker', 'Проверяющий Тело', '🪞', 'Часами проверяет внешность в зеркале'),
+  m('rumination', 'threat_image_ruminator', 'Руминатор Образов Угрозы', '🚨', 'Застревает на образах-сигналах опасности'),
+  m('coping_overcompensation', 'eating_disordered_oc', 'Гиперконтролёр Еды и Веса', '📏', 'Жёсткие правила еды и цель веса любой ценой'),
 ];
 
 export function getProposedModeById(id: string): ProposedMode | undefined {
