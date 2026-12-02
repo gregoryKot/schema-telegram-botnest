@@ -27,6 +27,8 @@ const buildManaging: PhaseGuideBuilder = () => ({
     'healthy_adult_three_chairs',
     'behavioral_experiment',
     'empathic_confrontation',
+    'two_axis_check',
+    'need_cycle',
   ],
   noteIds: ['change_blocks', 'stages_of_change', 'life_decisions'],
   transition: [
@@ -72,6 +74,8 @@ const buildHealing: PhaseGuideBuilder = () => ({
     'anger_expression',
     'historical_role_play',
     'letters',
+    'mode_dialogue_imagery',
+    'online_chairwork',
   ],
   noteIds: [
     'experiential_avoidance',
