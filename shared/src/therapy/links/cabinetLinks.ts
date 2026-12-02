@@ -44,14 +44,14 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
   },
   TherapistNote: {
     add: at('src/therapy/session-note-create.ts'),
-    remove: hole('CL4'),
-    openSource: hole('CL15'),
+    remove: at('src/therapy/note-plan-link.ts'),
+    openSource: at('webapp/src/components/therapist/SessionNoteExtras.tsx'),
     onParentDelete: REMOVE_CLIENT,
     extra: { assignTask: hole('CL16') },
   },
   TherapyPlanItem: {
     add: at('src/therapy/therapy-plan.service.ts'),
-    remove: hole('CL3'),
+    remove: at('src/therapy/therapy-plan.remove.ts'),
     openSource: at('webapp/src/components/therapist/plan/planSource.ts'),
     onParentDelete: REMOVE_CLIENT,
     extra: {
@@ -145,7 +145,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
   sessions: {
     add: at('webapp/src/components/therapist/ClientSessionsTab.tsx'),
     remove: at('webapp/src/components/therapist/SessionArchive.tsx'),
-    openSource: hole('CL15'),
+    openSource: at('webapp/src/components/therapist/SessionNoteExtras.tsx'),
     extra: { deepLink: hole('CL19') },
   },
   tasks: {
