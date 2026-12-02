@@ -113,7 +113,7 @@ export const PROPOSED_MODES: ProposedMode[] = [
   m('coping_overcompensation', 'self_permissive', 'Позволяющий Себе Всё', '🍰', 'Ни в чём себя не упрекает и не ограничивает'),
   m('coping_overcompensation', 'over_humble', 'Сверхскромный', '🙇', 'Принижает себя и свои заслуги'),
   m('coping_overcompensation', 'emotional_excessiveness', 'Чрезмерно Эмоциональный', '🎇', 'Чувства напоказ и через край'),
-  m('coping_overcompensation', 'winner', 'Победитель', '🏆', 'Должен выигрывать, проигрыш — чужая вина'),
+  m('coping_overcompensation', 'winner', 'Победитель', '🏆', 'Нужно выигрывать, проигрыш — всегда чужая вина'),
   m('coping_avoidance', 'addictive_protector', 'Зависимый Защитник', '💊', 'Глушит боль веществом или поведением'),
   m('coping_avoidance', 'avoidant_colluding', 'Покрывающий Защитник', '🧱', 'Прячет зависимость от других и от себя'),
 ];
