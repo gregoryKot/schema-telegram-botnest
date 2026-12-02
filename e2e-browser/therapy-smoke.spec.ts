@@ -156,7 +156,7 @@ test.describe('браузерный smoke: связь с терапевтом', 
         expect(b.rowRight).toBeLessThanOrEqual(width);
       }
       await expect(
-        rows.first().getByRole('button', { name: 'Выполнено' }),
+        rows.first().getByRole('button', { name: 'Отметить выполненным' }),
       ).toBeInViewport();
     });
   }
