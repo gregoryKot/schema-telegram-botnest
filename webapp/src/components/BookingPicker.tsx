@@ -15,6 +15,8 @@ import { ReturningVisitField } from './booking/ReturningVisitField';
 import { RequestField } from './booking/RequestField';
 import { BOOKING_SLOT_MESSAGE_MAX } from '../../../shared/src/limits/textLimits';
 import { FIELD_HINTS, type InvalidField } from './booking/fieldHints';
+import { BookingConsents } from './booking/BookingConsents';
+import { NO_CONSENTS, missingConsent } from './booking/bookingConsentsModel';
 import { ContactChannelField } from './booking/ContactChannelField';
 import type { ContactChannel } from '../../../shared/src/booking/contactChannel';
 import { BookingSlotsSection } from './booking/BookingSlotsSection';
@@ -41,7 +43,7 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
   const [contact, setContact] = useState('');
   const [channel, setChannel] = useState<ContactChannel>('telegram');
   const [message, setMessage] = useState('');
-  const [consent, setConsent] = useState(false);
+  const [consents, setConsents] = useState(NO_CONSENTS); // оферта и ПДн — две отметки (ч. 1 ст. 9 152-ФЗ)
   const [confirmNotice, setConfirmNotice] = useState(false); // переживает переключение формата: ответ на тот же текст
   const [returning, setReturning] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error' | 'taken' | 'payment_fail' | 'await_payment'>(() => {
@@ -63,7 +65,8 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
   const [invalidField, setInvalidField] = useState<InvalidField | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const contactRef = useRef<HTMLInputElement>(null);
-  const consentRef = useRef<HTMLInputElement>(null);
+  const offerRef = useRef<HTMLInputElement>(null);
+  const pdnRef = useRef<HTMLInputElement>(null);
   const confirmRef = useRef<HTMLInputElement>(null);
 
   // Возврат с Robokassa (?payment=ok / ?payment=fail): из адреса уходит только
@@ -114,11 +117,11 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
     trackGoalOnce('booking_submit_click');
     if (!slot) return; // форма скрыта без выбранного слота — сюда не дойти
     const needConfirm = sessionType === 'INTRO_15' && !confirmNotice;
-    const missing: InvalidField | null = !name.trim() ? 'name' : !contact.trim() ? 'contact' : needConfirm ? 'confirmNotice' : !consent ? 'consent' : null;
+    const missing: InvalidField | null = !name.trim() ? 'name' : !contact.trim() ? 'contact' : needConfirm ? 'confirmNotice' : missingConsent(consents);
     if (missing) {
       trackGoal('booking_error', { reason: 'validation', field: missing });
       setInvalidField(missing);
-      ({ name: nameRef, contact: contactRef, confirmNotice: confirmRef, consent: consentRef })[missing].current?.focus();
+      ({ name: nameRef, contact: contactRef, confirmNotice: confirmRef, offer: offerRef, pdn: pdnRef })[missing].current?.focus();
       return;
     }
     setInvalidField(null);
@@ -127,7 +130,7 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
       const res = await api.bookSlot({
         startsAt: slot.startsAt, durationMin: slot.durationMin, type: sessionType,
         clientName: name.trim(), clientContact: contact.trim(), message: message.trim() || undefined,
-        returning: sessionType === 'SESSION_50' && returning, acceptedOffer: consent, website, source: leadSource(), clientTimeZone: tz, clientChannel: channel, currency: explicit,
+        returning: sessionType === 'SESSION_50' && returning, acceptedOffer: consents.offer, website, source: leadSource(), clientTimeZone: tz, clientChannel: channel, currency: explicit,
       });
       setBooked({ cancelToken: res.cancelToken, eventDurationMin: res.eventDurationMin });
       trackBookingSubmit(sessionType);
@@ -218,19 +221,11 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
             <ReturningVisitField returning={returning} onChange={setReturning} />
           )}
           {!compact && <RequestField value={message} onChange={setMessage} labelStyle={labelSt} max={BOOKING_SLOT_MESSAGE_MAX} />}
-          <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-10)', cursor: 'pointer' }}>
-            <input
-              type="checkbox" ref={consentRef} checked={consent}
-              onChange={(e) => { setConsent(e.target.checked); if (invalidField === 'consent') setInvalidField(null); }}
-              style={{ marginTop: 3, flexShrink: 0, accentColor: 'var(--accent)', width: 16, height: 16 }}
-              aria-invalid={invalidField === 'consent' || undefined}
-              aria-describedby={invalidField === 'consent' ? 'bp-consent-hint' : undefined}
-            />
-            <span style={{ fontSize: 13, color: 'var(--text-faint)', lineHeight: 1.6 }}>
-              Я принимаю условия <a href="/offer" target="_blank" className="u-link">Публичной оферты</a>{view.paid ? ' (договора оказания услуг)' : ''} и <a href="/privacy" target="_blank" className="u-link">Политики конфиденциальности</a>, даю согласие на обработку данных
-            </span>
-          </label>
-          {invalidField === 'consent' && <p id="bp-consent-hint" style={{ ...hintSt, margin: '-8px 0 0' }}>{FIELD_HINTS.consent}</p>}
+          <BookingConsents
+            idPrefix="bp" value={consents} paid={view.paid} refs={{ offer: offerRef, pdn: pdnRef }}
+            invalid={invalidField === 'offer' || invalidField === 'pdn' ? invalidField : null}
+            onChange={(key, v) => { setConsents((c) => ({ ...c, [key]: v })); if (invalidField === key) setInvalidField(null); }}
+          />
           {(status === 'error' || status === 'taken') && <BookingErrorNote kind={status} />}
           {needsOnlinePayment(view) && (
             <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '-8px 0 0' }}>
@@ -240,7 +235,7 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
           <Btn type="submit" disabled={status === 'loading'} size="lg"
             style={{
               alignSelf: 'flex-start',
-              opacity: status === 'loading' ? 0.4 : (!name.trim() || !contact.trim() || !consent || (sessionType === 'INTRO_15' && !confirmNotice)) ? 0.7 : 1,
+              opacity: status === 'loading' ? 0.4 : (!name.trim() || !contact.trim() || missingConsent(consents) !== null || (sessionType === 'INTRO_15' && !confirmNotice)) ? 0.7 : 1,
             }}>
             {submitLabel(view, status === 'loading', `Записаться на ${localDayLabel(slot.startsAt, tz).toLowerCase()}, ${localTimeLabel(slot.startsAt, tz)} ${submitTimeSuffix(tz)} →`)}
           </Btn>
