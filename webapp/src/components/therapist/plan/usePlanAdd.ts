@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, reportClientError } from '../../../api';
-import { trackPlanItemAdded } from '../../../../../shared/src/share/planAnalytics';
+import { createPlanJobs, type PlanAddJob } from './planAddJobs';
 
-type NewItems = Parameters<typeof api.createPlanItems>[0];
 
-/** Действия листа «В план»: добавить пункт выбранным клиентам и отменить только что добавленное. */
+/** Действия листа «В план»: добавить пункты (по одному вызову на пункт) выбранным клиентам и отменить только что добавленное. */
 export function usePlanAdd({ added, setAdded, onAdded }: {
   /** id добавленных пунктов; null — ещё не добавляли. */
   added: number[] | null; setAdded: (ids: number[] | null) => void; onAdded?: () => void;
@@ -30,11 +29,10 @@ export function usePlanAdd({ added, setAdded, onAdded }: {
   };
   return {
     busy, error,
-    save: (body: NewItems) => (body.clientIds.length === 0 ? Promise.resolve() : run(async () => {
-      const { items } = await api.createPlanItems(body);
-      trackPlanItemAdded(api, body.rubric, body.sourceAddress);
-      return items.map((i) => i.id);
-    }, 'therapy plan add from guide failed', 'Не удалось добавить в план')),
+    save: (jobs: PlanAddJob[]) => (jobs.length === 0 ? Promise.resolve() : run(() => createPlanJobs(jobs, (left) => {
+      reportClientError({ message: 'therapy plan add from guide failed', section: 'therapist.plan' });
+      setError(`Не удалось добавить ${left} из ${jobs.length} — остальное уже в плане`);
+    }), 'therapy plan add from guide failed', 'Не удалось добавить в план')),
     undo: () => run(async () => {
       const ids = added ?? [];
       const done = await Promise.allSettled(ids.map((id) => api.deletePlanItem(id)));
