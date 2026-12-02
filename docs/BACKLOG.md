@@ -214,7 +214,7 @@
 
 ## Сделано
 - ✅ **Неофициальные схемы Арнтца 2021 и четыре режима SMI-3 на них** (#2079, PR #2104) — реестр `content/schemaProposed.ts` (Несправедливость, Несвязная идентичность, Непостижимый мир; вне 20 схем YSQ-R), тексты `guide/schemas/proposed.ts` по Mamali 2026, лист «Неофициальные схемы» во вкладке «Схемы»; Ребёнок-Жертва, Растерянный и Оторванный Ребёнок, инверсия Притворщик — `guide/modes/proposedSmi3Coherence.ts`, связь режим↔схема — полем `modeIds`.
-- ✅ **Удаление не доходит: заметка сессии и пункты плана** — удаление заметки возвращает пункты planned, удаление пункта чистит его id в заметках, кэш `plan/:id` сбрасывается (PR #NNN); К1, CL3, CL4 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
+- ✅ **Удаление не доходит: заметка сессии и пункты плана** — удаление заметки возвращает пункты planned, удаление пункта чистит его id в заметках, кэш `plan/:id` сбрасывается (PR #2119); К1, CL3, CL4 — опись [#1973](https://github.com/gregoryKot/schema-telegram-botnest/issues/1973).
 - ✅ **Тест `technique` справочника на грани таймаута** — снято при разборе 2026-12-02: лимит уже 60 с (`webapp/src/components/therapist/guide/guideSectionOnly.test.tsx:80`).
 - ✅ **CI красный на `main`: critical в `cross-spawn`** — #2026 (cross-spawn 7.1.2).
 - ✅ **`--panel-line` без значения тёмной темы** — снято при разборе 2026-12-02: значение есть в `html[data-theme="dark"]` (`webapp/src/index.css:266`).
