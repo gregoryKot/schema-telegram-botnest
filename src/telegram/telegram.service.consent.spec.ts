@@ -119,8 +119,12 @@ describe('TelegramService — consent:accept (согласие на ПДн от�
       from: { id: 1 },
       payload: 'pair_abc',
     });
-    await runAction(fakeBot, 'consent:accept', { from: { id: 1 } });
+    const ctx = await runAction(fakeBot, 'consent:accept', { from: { id: 1 } });
     expect(pairsService.joinPair).not.toHaveBeenCalled();
+    expect(ctx.editMessageText).toHaveBeenCalledWith(
+      expect.stringContaining('есть 18'),
+      expect.anything(),
+    );
   });
 
   it('ошибка внутри — логируется, не бросает, отвечает попыткой фолбэк-сообщения', async () => {
