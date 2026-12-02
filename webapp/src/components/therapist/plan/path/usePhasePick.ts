@@ -33,7 +33,7 @@ export function usePhasePick(clientId: string | null, sourceAddress: string) {
     let alive = true;
     void import('../../../../../../shared/src/therapy/path/phaseLinks').then(({ guidePhaseWeights }) => {
       if (alive) setLinked({ address: sourceAddress, weights: guidePhaseWeights(sourceAddress, tr) });
-    });
+    }, () => {}); // чанк не загрузился — подсказка по текущей фазе, как без связей
     return () => { alive = false; };
   }, [sourceAddress, tr]);
   const weights = linked?.address === sourceAddress ? linked.weights : undefined;
