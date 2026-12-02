@@ -292,7 +292,10 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
         const form = (ctx.match as RegExpMatchArray)[1] as AddressForm;
         const userId = await this.accountService.canonicalUserId(rawId);
         if (!(await this.botService.hasAcceptedDisclaimer(userId))) {
-          await ctx.editMessageText(CONSENT_TEXT, buildConsentKeyboard());
+          const kb = buildConsentKeyboard();
+          await ctx
+            .editMessageText(CONSENT_TEXT, kb)
+            .catch(() => ctx.reply(CONSENT_TEXT, kb));
           return;
         }
         await this.botService.updateUserSettings(userId, {
