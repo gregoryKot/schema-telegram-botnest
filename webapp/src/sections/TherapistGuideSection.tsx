@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import { Layers } from '../components/art/PaperArt';
 import { GuideReference } from './guide/GuideReference';
 import { useHostId } from '../host/useHostId';
 import { useTr } from '../../../shared/src/utils/addressForm';
@@ -30,7 +29,6 @@ export function TherapistGuideSection() {
             <h1 className="pp-hero-title">Справочник</h1>
             <p className="pp-hero-text">Что делают со схемами и режимами — по книгам</p>
           </div>
-          <Layers size="hero" />
         </div>
       </div>
       <p className="ds-sub gr-note">
