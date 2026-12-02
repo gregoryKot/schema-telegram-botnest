@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { getModeById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
+import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/content/modeProposed';
 import { COPING_STYLES, type CopingStyleId } from '../../../../../shared/src/schemaTherapy/guide/copingStyles';
 import type { SchemaGuideView } from '../../../../../shared/src/therapy/conceptGraph/conceptGuide';
 import { GuideSection } from './GuideSection';
@@ -20,19 +21,19 @@ export interface SchemaCopingMarks {
   marked?: (style: CopingStyleId) => boolean;
 }
 
-type Props = GuideSheetActions & { schemaName: string; view: SchemaGuideView; coping?: SchemaCopingMarks; onOpenMode?: (modeId: string) => void; onOpenConcern?: (concernId: string) => void };
+type Props = GuideSheetActions & { schemaName: string; label?: string; view: SchemaGuideView; coping?: SchemaCopingMarks; onOpenMode?: (modeId: string) => void; onOpenConcern?: (concernId: string) => void };
 
 /**
- * Лист схемы (#995) вкладками GuideSheet: герой со знаком домена (schemaGuideLook); «Кратко» — суть, потребность, типичные режимы строками (id без режима пропускается);
+ * Лист схемы (#995) вкладками GuideSheet: герой со знаком домена (schemaGuideLook); «Кратко» — суть, потребность, типичные режимы строками, и неофициальные (id без режима пропускается);
  * «На сессии» — фраза репарентинга и реплики `voice` (кавычки ставит лист), техники, «В кабинете», «Что делать» (у пункта — «В план»);
  * «Задания»; «Теория» — «Где застревают», под «Подробнее» копинг тремя стилями и общее для домена. Пустой раздел не рисуется.
  */
-export function SchemaGuideSheet({ schemaName, view, coping: marks, onOpenMode, onOpenConcern, ...actions }: Props) {
+export function SchemaGuideSheet({ schemaName, label = 'Схема', view, coping: marks, onOpenMode, onOpenConcern, ...actions }: Props) {
   const { guide, domainNote } = view;
   const at = articleAddress('schema', guide.schemaId);
   // Три стиля копинга — порядок справочника; пустая строка не показывается.
   const coping = COPING_STYLES.filter((s) => guide.coping[s.id].trim());
-  const modes = guide.modeIds.flatMap((id) => { const m = getModeById(id); return m ? [{ id, name: m.name }] : []; });
+  const modes = guide.modeIds.flatMap((id) => { const m = getModeById(id) ?? getProposedModeById(id); return m ? [{ id, name: m.name }] : []; });
   const interventions = guide.interventions.filter((i) => i.trim());
   const { onPlan } = actions;
   // «В план» у каждого пункта: пункты — разные действия, в план идут по одному.
@@ -62,7 +63,7 @@ export function SchemaGuideSheet({ schemaName, view, coping: marks, onOpenMode, 
   );
   return (
     <GuideSheet
-      label="Схема" title={schemaName} lede={guide.essence} voice={[guide.reparenting, ...(guide.voice ?? [])]} view={view} {...actions}
+      label={label} title={schemaName} lede={guide.essence} voice={[guide.reparenting, ...(guide.voice ?? [])]} view={view} {...actions}
       look={schemaGuideLook(guide.schemaId)} badge={<GuideClientBadge kind="schema" id={guide.schemaId} />} at={at} article={{ kind: 'schema', id: guide.schemaId }}
       moreParts={[
         { title: 'Копинг', children: copingList || undefined },

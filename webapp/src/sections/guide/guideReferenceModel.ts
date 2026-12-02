@@ -15,7 +15,7 @@ import { practiceGroups, techniqueGroups } from './guideReferenceTechniques';
 import { buildNeedGuides, needGroups } from './guideReferenceNeeds';
 import { concernGroups } from './guideReferenceConcerns';
 import { phaseGroups } from './guideReferencePhases';
-import { proposedGroup } from './guideReferenceProposed';
+import { proposedGroup, proposedSchemaGroup } from './guideReferenceProposed';
 
 export type ReferenceTab = 'modes' | 'schemas' | 'needs' | 'techniques' | 'concerns' | 'path' | 'practice';
 
@@ -69,7 +69,7 @@ export const referenceLayout = (tab: ReferenceTab, searching: boolean): Referenc
 export type ReferenceTexts = Pick<
   Guide,
   'buildModeGuides' | 'buildSchemaDomainGuides' | 'buildTechniqueGuides' | 'practiceNotes' | 'buildConcernGuides' | 'buildPhaseGuides'
-> & Partial<Pick<Guide, 'needGuides' | 'buildProposedModeGuides'>>;
+> & Partial<Pick<Guide, 'needGuides' | 'buildProposedModeGuides' | 'buildProposedSchemaGuides'>>;
 
 const nonEmpty = (groups: ReferenceGroup[]) => groups.filter((g) => g.items.length > 0);
 /** Лист без подписи и знака: домен, которого нет в таблице вида, не красится чужим оттенком. */
@@ -90,14 +90,14 @@ export function buildReference(texts: ReferenceTexts, tr: Tr): Reference {
         .filter((m) => modeIds.has(m.id))
         .map((m) => ({ kind: 'mode' as const, id: m.id, name: m.name, sign: modeGuideLook(m.id).sign })),
     })))), proposedGroup(texts, tr)]),
-    schemas: nonEmpty(SCHEMA_DOMAINS.map((d) => ({
+    schemas: nonEmpty([...SCHEMA_DOMAINS.map((d) => ({
       key: d.id,
       title: d.domain,
       look: domainLook(d.id) ?? { hue: PLAIN_HUE },
       items: d.schemas
         .filter((s) => schemaIds.has(s.id))
         .map((s) => ({ kind: 'schema' as const, id: s.id, name: s.name, sign: schemaGuideLook(s.id)?.sign })),
-    }))),
+    })), proposedSchemaGroup(texts, tr)]),
     needs: nonEmpty(needGroups(buildNeedGuides(texts, tr))),
     techniques: nonEmpty(techniqueGroups(texts.buildTechniqueGuides(tr))),
     concerns: nonEmpty(concernGroups(texts.buildConcernGuides(tr))),

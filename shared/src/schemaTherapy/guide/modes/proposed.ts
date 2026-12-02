@@ -16,6 +16,7 @@ import { buildProposedSmi3ChildMoreGuides } from './proposedSmi3ChildMore';
 import { buildProposedSmi3AngryGuides } from './proposedSmi3Angry';
 import { buildProposedSmi3InversionGuides } from './proposedSmi3Inversion';
 import { buildProposedLacyGuides } from './proposedLacy';
+import { buildProposedSmi3CoherenceGuides } from './proposedSmi3Coherence';
 import { withModeLiterature } from './modeLiteratureWrap';
 
 /** Разделы неофициальных режимов (#2079) в порядке PROPOSED_MODES. */
@@ -38,6 +39,7 @@ export const buildProposedModeGuides = (tr: Tr): ModeGuide[] =>
     buildProposedSmi3AngryGuides,
     buildProposedSmi3InversionGuides,
     buildProposedLacyGuides,
+    buildProposedSmi3CoherenceGuides,
   ]
     .flatMap((build) => build(tr))
     .map(withModeLiterature);

@@ -1,8 +1,7 @@
 import type { ModeGuideBuilder } from '../types';
 import { smi3Sections } from './proposedSmi3Shared';
 
-// Детские режимы SMI-3, пачка 2 (#2079), табл. 1 [Мамали, 2026]. Victimized, Confused, Disconnected Child ждут своих
-// схем (Несправедливость, Несвязная идентичность, Непостижимый мир) — в справочнике их нет, строка в docs/BACKLOG.md.
+// Детские режимы SMI-3, пачка 2 (#2079), табл. 1 [Мамали, 2026]. Режимы неофициальных схем — proposedSmi3Coherence.ts.
 const KIND = 'уязвимый детский режим';
 const PLAY =
   'В табл. 1 стоит среди уязвимых детских режимов потребности «спонтанность и игра» [Мамали, 2026].';
