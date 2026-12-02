@@ -61,8 +61,7 @@ export const concernGuideLook = (id: string): SheetLook => ({
   sign: Object.hasOwn(CONCERN_SIGN, id) ? CONCERN_SIGN[id] : undefined,
 });
 
-/** Группы вкладки по типу запроса, в порядке показа. Статья без строки в `ids` уходит в последнюю группу — сверка в
- *  guideReferenceConcerns.test.ts держит её пустой. */
+/** Группы вкладки по типу запроса, в порядке показа; статья без строки в `ids` уходит в последнюю (сверка — в тесте). */
 export const CONCERN_GROUPS: readonly { id: string; title: string; hint: string; look: SheetLook; ids: readonly string[] }[] = [
   { id: 'personality', title: 'Расстройства личности', hint: 'пограничное, нарциссическое, кластер C и другие',
     look: { hue: PAPER_HUE.teal, sign: 'ribbon' }, ids: ['bpd', 'narcissism', 'cluster_c', 'other_personality_disorders'] },

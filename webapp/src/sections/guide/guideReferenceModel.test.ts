@@ -162,46 +162,49 @@ describe('searchReference', () => {
   });
 });
 
-describe('копинги — три обычные группы', () => {
+describe('копинговые режимы — одна группа', () => {
   const coping = buildReference(texts({
     buildModeGuides: () => [
       mode('vulnerable_child'), mode('compliant_surrenderer'), mode('detached_protector'), mode('angry_protector'),
-      mode('overcontroller'), mode('self_aggrandiser'), mode('healthy_adult'),
+      mode('overcontroller'), mode('self_aggrandiser'), mode('punitive_critic'), mode('healthy_adult'),
     ],
   }), tr);
 
-  it('капитуляция, избегание и гиперкомпенсация — отдельные группы со своим знаком, подписью и строками в порядке реестра', () => {
-    expect(coping.modes.map((g) => g.key)).toEqual(['child', 'coping_surrender', 'coping_avoidance', 'coping_overcompensation', 'healthy']);
-    const sheets = coping.modes.slice(1, 4);
-    expect(sheets.map((g) => [g.title, g.look.sign])).toEqual([
-      ['Копинг: Капитуляция', 'yield'], ['Копинг: Избегание', 'shelter'], ['Копинг: Гиперкомпенсация', 'shield'],
+  it('четыре классические группы; капитуляция, избегание и гиперкомпенсация — в одной карточке, строки в порядке реестра со знаком своего стиля', () => {
+    expect(coping.modes.map((g) => [g.key, g.title])).toEqual([
+      ['child', 'Детские режимы'], ['coping', 'Копинговые режимы'], ['critic', 'Критикующие режимы'], ['healthy', 'Здоровые режимы'],
     ]);
-    expect(sheets.map((g) => g.items.map((i) => i.id))).toEqual([
-      ['compliant_surrenderer'], ['detached_protector', 'angry_protector'], ['self_aggrandiser', 'overcontroller'],
+    expect(coping.modes[1].items.map((i) => [i.id, i.sign])).toEqual([
+      ['compliant_surrenderer', 'yield'], ['detached_protector', 'shelter'], ['angry_protector', 'shelter'],
+      ['self_aggrandiser', 'shield'], ['overcontroller', 'shield'],
     ]);
+    expect(new Set(coping.modes.map((g) => g.look.hue)).size).toBe(4);
+    expect(new Set(coping.modes.map((g) => g.look.sign)).size).toBe(4);
   });
 
   it('поиск: найденный копинг остаётся на листе с подписью и знаком своей группы', () => {
     const found = searchReference(coping, 'защитник');
-    expect(found.map((g) => [g.key, g.title, g.look.sign, g.look.hue])).toEqual([['modes:coping_avoidance', 'Копинг: Избегание', 'shelter', 240]]);
+    expect(found.map((g) => [g.key, g.title, g.look.hue])).toEqual([['modes:coping', 'Копинговые режимы', 240]]);
     expect(found[0].items.map((i) => i.id)).toEqual(['detached_protector', 'angry_protector']);
   });
 });
 
 describe('неофициальные режимы (#2079)', () => {
-  it('группы по стилю после официальных, со знаком, подписью и «откуда»; без разделов групп нет', () => {
-    const t = texts({ buildProposedModeGuides: () => [mode('rebel'), mode('over_analyzer')] });
-    const proposed = buildReference(t, tr).modes.filter((g) => g.key.startsWith('proposed_'));
-    expect(proposed.length).toBeGreaterThan(0);
-    for (const g of proposed) {
-      expect(g.title).toMatch(/^Неофициальные · /);
-      expect(g.hint).toBeTruthy();
-      expect(g.about).toBeTruthy();
-      expect(g.look.sign).toBeDefined();
-    }
-    expect(proposed.flatMap((g) => g.items.map((i) => i.id)).sort()).toEqual(['over_analyzer', 'rebel']);
-    expect(buildReference(texts(), tr).modes.some((g) => g.key.startsWith('proposed_'))).toBe(false);
+  it('одна карточка после официальных: подпись, «откуда», подгруппы по группам режимов (руминация — копинговые); без разделов карточки нет', () => {
+    const t = texts({ buildProposedModeGuides: () => [mode('over_analyzer'), mode('rebel'), mode('rejected_child')] });
+    const modes = buildReference(t, tr).modes;
+    const proposed = modes.filter((g) => g.sections);
+    expect(proposed.map((g) => [g.key, g.title, modes.indexOf(g) === modes.length - 1])).toEqual([['proposed', 'Неофициальные режимы', true]]);
+    const [card] = proposed;
+    expect(card.hint && card.about && card.look.sign).toBeTruthy();
+    expect(modes.filter((g) => g.look.hue === card.look.hue)).toEqual([card]);
+    expect(card.sections!.flatMap((s) => s.items)).toEqual(card.items);
+    expect(card.sections!.map((s) => s.title)).not.toContain('Здоровые');
+    expect(card.sections!.find((s) => s.items.some((i) => i.id === 'over_analyzer'))?.title).toBe('Копинговые');
+    expect(card.sections!.find((s) => s.items.some((i) => i.id === 'rejected_child'))?.title).toBe('Детские');
+    expect(buildReference(texts(), tr).modes.some((g) => g.key === 'proposed')).toBe(false);
     expect(buildReferenceBody(t, tr).has('mode:rebel')).toBe(true);
+    expect(searchReference(buildReference(t, tr), 'Отвергнутый')[0]).toMatchObject({ key: 'modes:proposed', title: 'Неофициальные режимы' });
   });
 });
 

@@ -12,20 +12,14 @@ export interface GuideGroup<Id extends string> {
   hint?: string;
 }
 
+// prettier-ignore
 export const TECHNIQUE_GROUPS: readonly GuideGroup<TechniqueGroupId>[] = [
   ...GUIDE_CHANNELS,
-  {
-    id: 'formulation',
-    title: 'Концептуализация с клиентом',
-    hint: 'карта и история вместе',
-  },
-  {
-    id: 'borrowed',
-    title: 'Из других подходов',
-    hint: 'что сочетается со схема-терапией',
-  },
+  { id: 'formulation', title: 'Концептуализация с клиентом', hint: 'карта и история вместе' },
+  { id: 'borrowed', title: 'Из других подходов', hint: 'что сочетается со схема-терапией' },
 ];
 
+// prettier-ignore
 export const PRACTICE_GROUPS: readonly GuideGroup<PracticeGroupId>[] = [
   { id: 'start', title: 'Начало и концептуализация', hint: 'первая сессия, оценка, карта режимов' },
   { id: 'stuck', title: 'Когда буксует', hint: 'тупики, избегание, несделанные задания' },

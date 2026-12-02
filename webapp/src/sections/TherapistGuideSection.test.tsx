@@ -79,8 +79,8 @@ describe('TherapistGuideSection', () => {
     expect(container.querySelector('.skel')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Уязвимый Ребёнок/ })).toBeNull(); // записей до тапа по группе нет
     fireEvent.click(card);
-    const group = screen.getByRole('region', { name: 'Детские режимы' });
-    expect(within(group).getByRole('button', { name: /^Уязвимый Ребёнок/ })).toBeTruthy();
+    expect(card.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: /^Уязвимый Ребёнок/ })).toBeTruthy();
     // режим без своего раздела в справочнике в список не попадает
     expect(screen.queryByRole('button', { name: 'Одинокий Ребёнок' })).toBeNull();
     expect(screen.getByText(/Что делают со схемами и режимами — по книгам/)).toBeTruthy();
@@ -109,8 +109,7 @@ describe('TherapistGuideSection', () => {
     await mount();
     fireEvent.click(screen.getByRole('tab', { name: 'Схемы' }));
     openGroup('Нарушение связи и отвержение');
-    const domain = screen.getByRole('region', { name: 'Нарушение связи и отвержение' });
-    fireEvent.click(within(domain).getByRole('button', { name: SCHEMA_NAME }));
+    fireEvent.click(screen.getByRole('button', { name: SCHEMA_NAME }));
     const sheet = screen.getByRole('dialog', { name: SCHEMA_NAME });
     expect(within(sheet).getByText('Дневник разлук')).toBeTruthy();
     expectNoClientControls();
@@ -140,12 +139,11 @@ describe('TherapistGuideSection', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
-  it('техники — с описанием; лист техники из списка — без отметки', async () => {
+  it('техники — по группам; лист техники из списка — без отметки', async () => {
     await mount();
     fireEvent.click(screen.getByRole('tab', { name: 'Техники' }));
     expect(screen.queryByRole('button', { name: /^Рескриптинг образов/ })).toBeNull(); // запись — после тапа по группе
     openGroup('Эмпирические'); // группа по полю group
-    expect(screen.getByText('Возвращаемся в детскую сцену и меняем её конец.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Рескриптинг образов/ }));
     const sheet = screen.getByRole('dialog', { name: 'Рескриптинг образов' });
     expect(within(sheet).getByText('Найти сцену')).toBeTruthy();
@@ -171,12 +169,11 @@ describe('TherapistGuideSection', () => {
     expect(screen.getByRole('dialog', { name: 'Привязанность' })).toBeTruthy();
   });
 
-  it('«Для терапевта»: раздел с сутью, тап — лист с пунктами и источниками; «Закрыть» — обратно', async () => {
+  it('«Для терапевта»: раздел в группе, тап — лист с пунктами и источниками; «Закрыть» — обратно', async () => {
     await mount();
     fireEvent.click(screen.getByRole('tab', { name: 'Для терапевта' }));
     openGroup('Терапевт и формат');
     const row = screen.getByRole('button', { name: new RegExp(`^${NOTE.title}`) });
-    expect(within(row).getByText(NOTE.summary)).toBeTruthy();
     fireEvent.click(row);
     const sheet = screen.getByRole('dialog', { name: NOTE.title });
     expect(within(sheet).getByText('Для терапевта')).toBeTruthy();
@@ -188,13 +185,12 @@ describe('TherapistGuideSection', () => {
     expect(tracked()).toContain(CABINET_GUIDE_SHEET_EVENTS.note);
   });
 
-  it('«Запросы»: подпись «что это и зачем», строка с целью, тап — лист с сутью и критериями; «Закрыть» — обратно', async () => {
+  it('«Запросы»: подпись группы «что это и зачем», тап по строке — лист с сутью и критериями; «Закрыть» — обратно', async () => {
     await mount();
     fireEvent.click(screen.getByRole('tab', { name: 'Запросы' }));
     expect(screen.getByRole('button', { name: new RegExp(`^${CONCERN_GROUPS[0].title}`) }).textContent).toContain(CONCERN_GROUPS[0].hint);
     openGroup(CONCERN_GROUPS[0].title);
     const row = screen.getByRole('button', { name: /^Пограничное расстройство личности/ });
-    expect(within(row).getByText('Вырастить Здорового Взрослого')).toBeTruthy();
     fireEvent.click(row);
     const sheet = screen.getByRole('dialog', { name: 'Пограничное расстройство личности' });
     expect(within(sheet).getByText('Нестабильность почти во всём')).toBeTruthy();
@@ -253,7 +249,7 @@ describe('TherapistGuideSection', () => {
     fireEvent.click(scrim);
     expect(screen.queryByRole('dialog')).toBeNull();
     // список под листом на месте: лист открывается поверх, а не вместо
-    expect(screen.getByRole('region', { name: 'Детские режимы' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Детские режимы/ }).getAttribute('aria-expanded')).toBe('true');
   });
 
   it('поиск — по названиям во всех разделах сразу; без совпадений — так и сказано', async () => {

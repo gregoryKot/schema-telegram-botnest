@@ -142,13 +142,13 @@
    справа число записей и шеврон. Раскрытая занимает весь ряд, записи — строки на той же бумаге между тонкими линиями. */
 .gr-list--cards .gr-rows { grid-auto-flow: dense; }
 .gr-fold { display: flex; flex-direction: column; min-width: 0; --gr-rule: color-mix(in srgb, var(--text) 13%, transparent); }
-.gr-fold > h2 { display: flex; flex: 1 1 auto; margin: 0; font: inherit; }
 .gr-fold.is-open { grid-column: 1 / -1; }
-.gr-fold.is-open > h2 { flex: none; }
-.gr-fold > h2 > .gr-row.gr-row--paper {
+.gr-fold > .gr-card { flex: 1 1 auto; }
+.gr-fold.is-open > .gr-card { flex: none; }
+.gr-fold > .gr-row.gr-row--paper {
   grid-template-columns: 64px minmax(0, 1fr) auto auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: var(--r-16); background: none;
 }
-.gr-fold > h2 > .gr-row.gr-row--paper:hover { background: oklch(0.895 0.04 var(--h)); }
+.gr-fold > .gr-row.gr-row--paper:hover { background: oklch(0.895 0.04 var(--h)); }
 .gr-card > .gr-count { align-self: center; margin-right: -6px; font-size: 13px; color: var(--text-sub); }
 .gr-card > .ds-fold-chev { align-self: center; color: var(--text-sub); }
 .gr-fold-body { padding: 0 16px 8px; }
@@ -160,3 +160,6 @@
 @container (min-width: 640px) {
   .gr-leafs { columns: 2; column-gap: 28px; }
 }
+/* Подзаголовок подгруппы (неофициальные режимы): тихая капитель над линией первой строки, в колонке от неё не отрывается. */
+.gr-leaf-head { margin: 0; padding: 18px 4px 8px; color: var(--text-sub); break-after: avoid; break-inside: avoid; }
+.gr-leaf-head:first-child { padding-top: 6px; }

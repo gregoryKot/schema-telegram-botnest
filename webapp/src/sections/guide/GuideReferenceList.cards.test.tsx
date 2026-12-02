@@ -1,60 +1,72 @@
 // @vitest-environment jsdom
-// Раскладка «карточки групп»: сетка карточек, тап раскрывает группу на месте сетки, «назад» возвращает сетку.
+// Раскладка «карточки групп»: сетка карточек, тап раскрывает записи в самой карточке, открыта одна.
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
 import { PAPER_HUE } from '../../../../shared/src/theme/entityLook';
+import { GuideClientScope } from '../../components/therapist/guide/GuideClientScope';
 import { GuideReferenceList } from './GuideReferenceList';
 import type { ReferenceGroup, ReferenceItem } from './guideReferenceModel';
-import { useGroupDrill } from './useGroupDrill';
 
+const mode = (id: string, name: string): ReferenceItem => ({ kind: 'mode', id, name, sub: 'суть', hue: PAPER_HUE.peach });
+const rebel = mode('rebel', 'Бунтарь'), analyzer = mode('over_analyzer', 'Сверханализатор');
 const groups: ReferenceGroup[] = [
   {
     key: 'child', title: 'Детские режимы', hint: 'уязвимые и сердитые части', look: { hue: PAPER_HUE.peach, sign: 'child_care' },
-    items: [
-      { kind: 'mode', id: 'vulnerable_child', name: 'Уязвимый Ребёнок', sub: 'одиночество', hue: PAPER_HUE.peach },
-      { kind: 'mode', id: 'angry_child', name: 'Сердитый Ребёнок', hue: PAPER_HUE.peach },
-    ],
+    items: [mode('vulnerable_child', 'Уязвимый Ребёнок'), mode('angry_child', 'Сердитый Ребёнок')],
   },
-  { key: 'healthy', title: 'Здоровые режимы', hint: 'ресурсные состояния', look: { hue: PAPER_HUE.sky, sign: 'together' }, items: [{ kind: 'mode', id: 'healthy_adult', name: 'Здоровый Взрослый' }] },
+  { key: 'healthy', title: 'Здоровые режимы', hint: 'ресурсные состояния', look: { hue: PAPER_HUE.sky, sign: 'together' }, items: [mode('healthy_adult', 'Здоровый Взрослый')] },
+  {
+    key: 'proposed', title: 'Неофициальные режимы', about: 'Не входят в базовую модель', look: { hue: PAPER_HUE.lilac, sign: 'cluster' },
+    items: [rebel, analyzer], sections: [{ title: 'Детские', items: [rebel] }, { title: 'Копинговые', items: [analyzer] }],
+  },
 ];
 
-function Host({ onOpen }: { onOpen: (i: ReferenceItem) => void }) {
-  const drill = useGroupDrill();
-  return <GuideReferenceList groups={groups} layout="cards" onOpen={onOpen} drill={drill} back="Режимы" />;
-}
-const setup = (onOpen = vi.fn()) => ({ onOpen, ...render(<MemoryRouter><Host onOpen={onOpen} /></MemoryRouter>) });
+const setup = (onOpen = vi.fn()) => {
+  const view = render(
+    <GuideClientScope client={{ id: 7 as never, name: 'Анна' }} modeIds={['angry_child']} schemaIds={[]} concernIds={[]}>
+      <GuideReferenceList groups={groups} layout="cards" onOpen={onOpen} />
+    </GuideClientScope>,
+  );
+  const cards = () => [...view.container.querySelectorAll('button.gr-card')];
+  const leafs = () => [...view.container.querySelectorAll('button.gr-leaf')].map((b) => b.textContent);
+  return { onOpen, cards, leafs, ...view };
+};
 
 describe('сетка карточек групп', () => {
-  it('карточка на группу: название, подпись и число записей; самих записей не видно', () => {
-    const { container } = setup();
-    const cards = [...container.querySelectorAll('button.gr-card')];
-    expect(cards.map((c) => c.querySelector('.ds-list-title')?.textContent)).toEqual(['Детские режимы', 'Здоровые режимы']);
-    expect(cards[0].querySelector('.ds-list-sub')?.textContent).toBe('уязвимые и сердитые части');
-    expect(cards.map((c) => c.querySelector('.gr-count')?.textContent)).toEqual(['2', '1']);
-    expect(cards[0].querySelector('.gr-mark svg, .gr-mark *')).not.toBeNull(); // знак группы
-    expect(container.textContent).not.toContain('Уязвимый Ребёнок');
+  it('карточка на группу: название, подпись, знак и число записей; свёрнута, записей не видно', () => {
+    const { cards, leafs } = setup();
+    expect(cards().map((c) => c.querySelector('.ds-list-title')?.textContent)).toEqual(['Детские режимы', 'Здоровые режимы', 'Неофициальные режимы']);
+    expect(cards()[0].querySelector('.ds-list-sub')?.textContent).toBe('уязвимые и сердитые части');
+    expect(cards().map((c) => c.querySelector('.gr-count')?.textContent)).toEqual(['2', '1', '2']);
+    expect(cards()[0].querySelector('.gr-mark svg')).not.toBeNull();
+    expect(cards().map((c) => c.getAttribute('aria-expanded'))).toEqual(['false', 'false', 'false']);
+    expect(leafs()).toEqual([]);
   });
 
-  it('тап по карточке раскрывает группу: шапка и записи; «назад» с подписью вкладки возвращает сетку', () => {
-    const { container } = setup();
-    fireEvent.click(container.querySelector('button.gr-card')!);
-    expect(container.querySelector('.gr-card')).toBeNull();
-    expect(container.querySelector('.gr-group-name')?.textContent).toBe('Детские режимы');
-    expect(container.querySelector('.gr-group-hint')?.textContent).toBe('уязвимые и сердитые части');
-    expect([...container.querySelectorAll('.gr-rows > button.gr-row--paper')].map((r) => r.querySelector('.ds-list-title')?.textContent))
-      .toEqual(['Уязвимый Ребёнок', 'Сердитый Ребёнок']);
-    const back = container.querySelector('.ds-back.gr-back')!;
-    expect(back.textContent).toBe('Режимы');
-    fireEvent.click(back);
-    expect(container.querySelectorAll('button.gr-card')).toHaveLength(2);
-    expect(container.querySelector('.gr-group')).toBeNull();
+  it('тап раскрывает записи в карточке (метка «у клиента» — у его режима); открыта одна, повторный тап сворачивает', () => {
+    const { cards, leafs } = setup();
+    fireEvent.click(cards()[0]);
+    expect(cards().map((c) => c.getAttribute('aria-expanded'))).toEqual(['true', 'false', 'false']);
+    expect(leafs()).toEqual(['Уязвимый Ребёнок', 'Сердитый Ребёнок' + 'у клиента']);
+    fireEvent.click(cards()[1]);
+    expect(cards().map((c) => c.getAttribute('aria-expanded'))).toEqual(['false', 'true', 'false']);
+    expect(leafs()).toEqual(['Здоровый Взрослый']);
+    fireEvent.click(cards()[1]);
+    expect(leafs()).toEqual([]);
   });
 
   it('тап по записи открывает её лист', () => {
-    const { container, onOpen } = setup();
-    fireEvent.click(container.querySelectorAll('button.gr-card')[1]);
-    fireEvent.click(container.querySelector('.gr-rows > button.gr-row')!);
+    const { container, cards, onOpen } = setup();
+    fireEvent.click(cards()[1]);
+    fireEvent.click(container.querySelector('button.gr-leaf')!);
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ kind: 'mode', id: 'healthy_adult' }));
+  });
+
+  it('группа с подгруппами: «откуда», затем подзаголовок и под ним его записи', () => {
+    const { container, cards } = setup();
+    fireEvent.click(cards()[2]);
+    expect(container.querySelector('.gr-fold-about')?.textContent).toBe('Не входят в базовую модель');
+    expect([...container.querySelectorAll('.gr-leafs > *')].map((e) => `${e.tagName}:${e.textContent}`))
+      .toEqual(['H3:Детские', 'BUTTON:Бунтарь', 'H3:Копинговые', 'BUTTON:Сверханализатор']);
   });
 });

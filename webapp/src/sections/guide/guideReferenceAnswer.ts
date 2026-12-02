@@ -3,7 +3,7 @@ import { joinSentences, splitSentences } from '../../../../shared/src/schemaTher
 import { normalizeSearchText } from '../../../../shared/src/utils/searchNormalize';
 import { bodyKey } from './guideReferenceBody';
 import type { Reference, ReferenceItem, ReferenceTexts } from './guideReferenceModel';
-import { allModeGuides } from './guideReferenceProposed';
+import { allModeGuides } from './guideReferenceModes';
 import { parseSearchQuery, textTokens } from '../../../../shared/src/search/searchQuery';
 
 /**

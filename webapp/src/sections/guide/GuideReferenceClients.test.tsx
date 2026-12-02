@@ -45,8 +45,8 @@ const mount = () => render(<MemoryRouter><GuideReference onRetry={() => {}} /></
 const GROUP: Record<string, string> = { 'Уязвимый Ребёнок': 'Детские режимы', 'Здоровый Взрослый': 'Здоровые режимы' };
 // Запись видна только после тапа по карточке её группы
 const openMode = async (name: string) => {
-  fireEvent.click(await screen.findByRole('button', { name: new RegExp(GROUP[name]) }));
-  fireEvent.click(await screen.findByRole('button', { name: new RegExp(name) }));
+  fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${GROUP[name]}`) }));
+  fireEvent.click(await screen.findByRole('button', { name: new RegExp(`^${name}`) }));
 };
 
 describe('clientsWith', () => {

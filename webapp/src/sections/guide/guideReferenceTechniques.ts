@@ -1,11 +1,10 @@
 // Вкладки «Техники» и «Для терапевта» «Справочника» (#1484): записи раскладываются по своему полю `group` в порядке
 // закрытого списка групп (shared/…/guide/guideGroups.ts), внутри — порядок библиотеки; списков id здесь нет.
-// Группа — карточка своего оттенка со знаком (guideLook.ts), записи внутри несут тот же оттенок.
+// Группа — карточка своего оттенка со знаком (guideGroupSigns.ts), записи внутри несут тот же оттенок.
 import type { PracticeNote, TechniqueGuide } from '../../../../shared/src/schemaTherapy/guide';
 import { PRACTICE_GROUPS, TECHNIQUE_GROUPS, type GuideGroup } from '../../../../shared/src/schemaTherapy/guide/guideGroups';
-import {
-  practiceNoteLook, PRACTICE_GROUP_HUE, PRACTICE_GROUP_SIGN, techniqueGuideLook, TECHNIQUE_GROUP_HUE, TECHNIQUE_GROUP_SIGN,
-} from '../../components/therapist/guide/guideLook';
+import { practiceNoteLook, PRACTICE_GROUP_HUE, techniqueGuideLook, TECHNIQUE_GROUP_HUE } from '../../components/therapist/guide/guideLook';
+import { PRACTICE_GROUP_SIGN, TECHNIQUE_GROUP_SIGN } from './guideGroupSigns';
 import type { PaperHue, SignKey } from '../../../../shared/src/theme/entityLook';
 import type { ReferenceGroup, ReferenceItem } from './guideReferenceModel';
 

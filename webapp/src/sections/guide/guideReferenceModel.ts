@@ -1,22 +1,21 @@
 // «Справочник» терапевта (#995, шаг 4): разделы из REFERENCE_TABS и поиск по названиям и текстам листов сразу во всех
 // (guideReferenceSearch.ts). Чистая модель: тексты справочника (отдельный чанк, guideLoader) плюс названия групп и доменов
 // из реестров shared/src/schemaTherapy/content/. Режим или схема без своего раздела в список не попадает, пустая группа не
-// показывается. Вкладка открывается карточками групп (оттенок, знак, подпись, число записей), записи — после тапа по группе;
+// показывается. Вкладка открывается карточками групп (оттенок, знак, подпись, число записей), тап раскрывает записи в карточке;
 // «Потребности» и «Путь терапии» показывают листы сразу: их там мало, и каждый — своя карточка.
 import type { Guide } from '../../../../shared/src/therapy/conceptGraph/guideLoader';
 import type { NeedId, Tr } from '../../../../shared/src/needs/types';
 import { buildNeedData } from '../../../../shared/src/needs/needData';
 import { domainNeedId } from '../../../../shared/src/schemaTherapy/schemaNeed';
 import type { TechniqueId } from '../../../../shared/src/schemaTherapy/guide';
-import { MODE_GROUPS } from '../../../../shared/src/schemaTherapy/content/modeGroups';
 import { SCHEMA_DOMAINS } from '../../../../shared/src/schemaTherapy/content/schemaDomains';
-import { domainLook, modeGroupLook, type PaperHue, type SheetLook, type SignKey } from '../../../../shared/src/theme/entityLook';
-import { modeGuideLook, schemaGuideLook, TECHNIQUES_HUE } from '../../components/therapist/guide/guideLook';
+import { domainLook, type PaperHue, type SheetLook, type SignKey } from '../../../../shared/src/theme/entityLook';
+import { schemaGuideLook, TECHNIQUES_HUE } from '../../components/therapist/guide/guideLook';
 import { practiceGroups, techniqueGroups } from './guideReferenceTechniques';
 import { buildNeedGuides, needGroups } from './guideReferenceNeeds';
 import { concernGroups } from './guideReferenceConcerns';
 import { phaseGroups } from './guideReferencePhases';
-import { MODE_GROUP_HINT, proposedGroups } from './guideReferenceProposed';
+import { modeGroups } from './guideReferenceModes';
 
 export type ReferenceTab = 'modes' | 'schemas' | 'needs' | 'techniques' | 'concerns' | 'path' | 'practice';
 
@@ -48,9 +47,11 @@ export interface ReferenceGroup {
   title?: string;
   /** Под подписью — простыми словами (группы «Техник»: «через понимание»); она же — строка карточки группы. */
   hint?: string;
-  /** Откуда группа — абзац в шапке раскрытой группы (неофициальные режимы). */
+  /** Откуда группа — абзац над записями раскрытой карточки (неофициальные режимы). */
   about?: string;
-  /** Бумага группы и её знак: ими красится карточка группы и шапка раскрытой группы. */
+  /** Подгруппы раскрытой карточки (неофициальные режимы — по группам режимов): те же `items`, разложенные под подзаголовки. */
+  sections?: { title: string; items: ReferenceItem[] }[];
+  /** Бумага группы и её знак: ими красится карточка группы. */
   look: SheetLook;
   items: ReferenceItem[];
 }
@@ -76,21 +77,13 @@ const PLAIN_HUE = TECHNIQUES_HUE;
 
 /** Списки разделов в форме обращения `tr`. */
 export function buildReference(texts: ReferenceTexts, tr: Tr): Reference {
-  const modeIds = new Set(texts.buildModeGuides(tr).map((g) => g.modeId));
   const schemaIds = new Set(
     texts.buildSchemaDomainGuides(tr).flatMap((d) => d.schemas.map((s) => s.schemaId)),
   );
   const needs = buildNeedData(tr);
   const domainNeed = (id: string) => { const need = domainNeedId(id); return need ? needs[need].name : undefined; };
   return {
-    modes: nonEmpty([...MODE_GROUPS.map((g) => {
-      const look = modeGroupLook(g.id);
-      return {
-        key: g.id, title: g.group, hint: MODE_GROUP_HINT[g.id], look,
-        items: g.items.filter((m) => modeIds.has(m.id))
-          .map((m) => ({ kind: 'mode' as const, id: m.id, name: m.name, sub: m.short, hue: look.hue, sign: modeGuideLook(m.id).sign })),
-      };
-    }), ...proposedGroups(texts, tr)]),
+    modes: nonEmpty(modeGroups(texts, tr)),
     schemas: nonEmpty(SCHEMA_DOMAINS.map((d) => {
       const look: SheetLook = domainLook(d.id) ?? { hue: PLAIN_HUE }, need = domainNeed(d.id);
       return {

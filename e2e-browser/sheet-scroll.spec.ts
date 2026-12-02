@@ -123,10 +123,10 @@ for (const size of WIDE) {
     await expect(
       page.getByRole('heading', { name: 'Справочник' }),
     ).toBeVisible();
-    // Вкладка — карточки групп; раскрытая группа «Для терапевта» длиннее окна.
+    // Вкладка — карточки групп; раскрытая на месте группа «Для терапевта» длиннее окна.
     await page.getByRole('tab', { name: 'Для терапевта' }).click();
     await page.locator('.gr-card', { hasText: 'Терапевт и формат' }).click();
-    const last = page.locator('.gr-group .gr-rows > .gr-row').last();
+    const last = page.locator('.gr-fold.is-open .gr-leaf').last();
     await expect(last).toBeAttached();
 
     const scroller = page.locator('.canvas .page');

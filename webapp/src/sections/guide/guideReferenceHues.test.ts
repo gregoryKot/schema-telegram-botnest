@@ -35,7 +35,7 @@ function tabLookProblems(groups: ReferenceGroup[], semanticGroups: number): stri
 const tr = (ty: string) => ty;
 const ref = buildReference(guide, tr);
 
-/** Смысловые группы вкладки: группа режимов (три копинга — три группы), домен, потребность, канал, статья, стадия, раздел. */
+/** Смысловые группы вкладки: группа режимов (копинговые — одна), домен, потребность, канал, статья, стадия, раздел. */
 const SEMANTIC_GROUPS: Record<ReferenceTab, number> = {
   modes: new Set(Object.values(MODE_GROUP_HUE)).size,
   schemas: Object.keys(DOMAIN_HUE).length,

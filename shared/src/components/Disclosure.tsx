@@ -46,7 +46,6 @@ export function Disclosure({
   onToggle,
   keepMounted = false,
   chev,
-  headAs: Head,
   classes,
   className,
   style,
@@ -64,8 +63,6 @@ export function Disclosure({
   keepMounted?: boolean;
   /** Свой глиф в шевроне (SVG места); переворачивает CSS по aria-expanded, как ds-fold-chev. */
   chev?: ReactNode;
-  /** Кнопка — заголовок раздела: оборачивается в `h2`/`h3` (карточка группы «Справочника»). */
-  headAs?: 'h2' | 'h3';
   classes?: DisclosureClasses;
   /** Свой вид поверх classes.root (sd-why — тихая строка без карточки). */
   className?: string;
@@ -76,26 +73,23 @@ export function Disclosure({
   const bodyId = useId();
   const open = openProp ?? own;
   const root = [classes?.root, className].filter(Boolean).join(' ');
-  const button = (
-    <button
-      type="button"
-      aria-expanded={open}
-      aria-controls={keepMounted ? bodyId : undefined}
-      onClick={onToggle ?? (() => setOwn((v) => !v))}
-      className={classes?.btn}
-      style={classes ? undefined : INLINE_BTN}
-    >
-      {lead}
-      <span className={classes?.label || undefined}>{title}</span>
-      {sub}
-      <span className={classes?.chev} aria-hidden="true">
-        {classes ? chev : open ? '▴' : '▾'}
-      </span>
-    </button>
-  );
   return (
     <div className={root || undefined} style={style}>
-      {Head ? <Head>{button}</Head> : button}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={keepMounted ? bodyId : undefined}
+        onClick={onToggle ?? (() => setOwn((v) => !v))}
+        className={classes?.btn}
+        style={classes ? undefined : INLINE_BTN}
+      >
+        {lead}
+        <span className={classes?.label || undefined}>{title}</span>
+        {sub}
+        <span className={classes?.chev} aria-hidden="true">
+          {classes ? chev : open ? '▴' : '▾'}
+        </span>
+      </button>
       {(open || keepMounted) && (
         <div id={bodyId} className={classes?.body} hidden={!open}>
           {children}
