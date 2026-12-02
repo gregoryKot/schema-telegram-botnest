@@ -33,11 +33,17 @@ function Harness({ initial, clientId }: { initial: UserTask[]; clientId: number 
   return <ClientTasksTab detail={detail} onAssign={vi.fn()} />;
 }
 
+// Удаление живёт в меню «···» строки: открыть меню, выбрать пункт.
+function askDelete(row: number) {
+  fireEvent.click(screen.getAllByRole('button', { name: /^Действия с заданием/ })[row]);
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить задание' }));
+}
+
 describe('ClientTasksTab — удаление задания', () => {
-  it('✕ спрашивает подтверждение; «Удалить» убирает задание', async () => {
+  it('«Удалить задание» из меню спрашивает подтверждение; «Удалить» убирает задание', async () => {
     mockApi.deleteTherapyTask.mockResolvedValue({ ok: true });
     render(<Harness initial={[task(1), task(2)]} clientId={7} />);
-    fireEvent.click(screen.getAllByLabelText('Удалить задание')[0]);
+    askDelete(0);
     expect(mockApi.deleteTherapyTask).not.toHaveBeenCalled();
     expect(screen.getByText(/пропадёт у клиента и из карточки/)).toBeTruthy();
     fireEvent.click(screen.getByText('Удалить'));
@@ -49,7 +55,7 @@ describe('ClientTasksTab — удаление задания', () => {
 
   it('«Отмена» ничего не удаляет', () => {
     render(<Harness initial={[task(1)]} clientId={7} />);
-    fireEvent.click(screen.getByLabelText('Удалить задание'));
+    askDelete(0);
     fireEvent.click(screen.getByText('Отмена'));
     expect(mockApi.deleteTherapyTask).not.toHaveBeenCalled();
     expect(screen.getByText('задание 1')).toBeTruthy();
@@ -58,7 +64,7 @@ describe('ClientTasksTab — удаление задания', () => {
   it('сбой удаления виден в диалоге, задание на месте', async () => {
     mockApi.deleteTherapyTask.mockRejectedValue(new Error('403'));
     render(<Harness initial={[task(1)]} clientId={7} />);
-    fireEvent.click(screen.getByLabelText('Удалить задание'));
+    askDelete(0);
     fireEvent.click(screen.getByText('Удалить'));
     expect(await screen.findByText('Не удалось удалить задание')).toBeTruthy();
     expect(screen.getByText('задание 1')).toBeTruthy();
@@ -69,13 +75,14 @@ describe('ClientTasksTab — задание офлайн-клиента', () => 
   it('терапевт отмечает выполненным сам', async () => {
     mockApi.completeTask.mockResolvedValue({ ok: true });
     render(<Harness initial={[task(3, { userId: -5 })]} clientId={-5} />);
-    fireEvent.click(screen.getByText('Выполнено'));
+    expect(document.querySelector('.pp-tag')).toBeNull(); // «В работе» ярлыком не показывается
+    fireEvent.click(screen.getByRole('button', { name: 'Отметить выполненным' }));
     await waitFor(() => expect(mockApi.completeTask).toHaveBeenCalledWith(3, true));
-    await waitFor(() => expect(screen.getAllByText('Выполнено').some(n => n.className.includes('pp-tag'))).toBe(true));
+    await waitFor(() => expect(screen.getByText('Выполнено').className).toContain('pp-tag'));
   });
 
-  it('клиенту с аккаунтом кнопки «Выполнено» нет — закрывает он сам', () => {
+  it('клиенту с аккаунтом кнопки «Отметить выполненным» нет — закрывает он сам', () => {
     render(<Harness initial={[task(4)]} clientId={7} />);
-    expect(screen.queryByRole('button', { name: 'Выполнено' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Отметить выполненным' })).toBeNull();
   });
 });
