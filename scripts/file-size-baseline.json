@@ -2860,7 +2860,7 @@
   "src/telegram/telegram.menu-setup.ts": 37,
   "src/telegram/telegram.midnight-lease.ts": 44,
   "src/telegram/telegram.midnight-planner.ts": 126,
-  "src/telegram/telegram.module.ts": 49,
+  "src/telegram/telegram.module.ts": 51,
   "src/telegram/telegram.notify-actions.service.ts": 215,
   "src/telegram/telegram.notify-settings.service.ts": 140,
   "src/telegram/telegram.paced-sender.ts": 90,

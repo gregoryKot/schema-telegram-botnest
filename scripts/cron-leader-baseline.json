@@ -83,6 +83,10 @@
     "status": "leader",
     "reason": "Рекуррентные списания в Robokassa — второй инстанс на том же тике повторил бы выборку должников и pending-алерты владельцу; построчный захват UPDATE Subscription SET nextChargeAt (subscription.charges.ts) остаётся вторым барьером."
   },
+  "src/telegram/telegram.broadcast-reaper.ts::reap": {
+    "status": "exempt",
+    "reason": "Условный updateMany running→interrupted идемпотентен: второй инстанс на том же тике обновит 0 строк, наружу ничего не уходит."
+  },
   "src/telegram/telegram.schedule.service.ts::processQueue": {
     "status": "leader",
     "reason": "Обработка очереди отложенных сообщений бота — без лидера очередь разбирается дважды параллельно."
