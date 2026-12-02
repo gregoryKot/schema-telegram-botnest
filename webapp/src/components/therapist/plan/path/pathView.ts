@@ -120,16 +120,28 @@ const refKey = (address: string) => address.split('/')[0];
 
 /**
  * Фаза пути, куда по умолчанию встаёт пункт из справочника: та, чья фаза шаблона называет адрес среди
- * `recommended` (раздел целиком) или этап справочника среди `guidePhaseIds`; иначе текущая; иначе null.
+ * `recommended` (раздел целиком) или этап справочника среди `guidePhaseIds`; затем — по связям записи
+ * (`weights`: этап справочника → вес, shared/therapy/path/phaseLinks.ts), при равенстве текущая или первая
+ * незакрытая; иначе текущая; иначе null.
  */
-export function suggestPhaseId(path: TherapyPath, template: PathTemplate | null, sourceAddress: string | undefined): number | null {
+export function suggestPhaseId(
+  path: TherapyPath, template: PathTemplate | null, sourceAddress: string | undefined,
+  weights: ReadonlyMap<string, number> = new Map(),
+): number | null {
   const phases = [...path.phases].sort((a, b) => a.position - b.position);
+  const current = phases[currentPhaseIndex(phases)];
   if (sourceAddress && template) {
     const key = refKey(sourceAddress);
     const tpl = template.phases.find((p) => p.recommended.some((r) => refKey(r) === key)
       || (key.startsWith('phase:') && p.guidePhaseIds.includes(key.slice('phase:'.length))));
     const hit = tpl && phases.find((p) => p.templatePhaseId === tpl.id);
     if (hit) return hit.id;
+    const score = (p: PathPhase) => Math.max(0, ...(template.phases.find((t) => t.id === p.templatePhaseId)?.guidePhaseIds ?? [])
+      .map((g) => weights.get(g) ?? 0));
+    const best = Math.max(0, ...phases.map(score));
+    const top = phases.filter((p) => best > 0 && score(p) === best);
+    const linked = (current && top.includes(current) ? current : null) ?? top.find((p) => !p.endedAt) ?? top[0];
+    if (linked) return linked.id;
   }
-  return phases[currentPhaseIndex(phases)]?.id ?? null;
+  return current?.id ?? null;
 }
