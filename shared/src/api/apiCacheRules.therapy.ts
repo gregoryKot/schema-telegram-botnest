@@ -24,6 +24,7 @@ const TASK_KEYS: InvalidationTarget[] = [
 ];
 const MODE_MAPS = { prefix: `${T}/mode-maps/` };
 const PLANS = { prefix: `${T}/plan/` };
+const TASK_PLAN = [...TASK_KEYS, PLANS];
 const PATHS = { prefix: `${T}/path/` };
 const GUIDE_MARKS = { prefix: `${T}/guide-marks` };
 
@@ -94,11 +95,11 @@ export const THERAPY_RULES: Rule[] = [
   },
   // completeTask(id) — clientId владельца задачи неизвестен из одного id.
   // Задание офлайн-клиента закрывает терапевт — меняется и доска (tasks/all).
-  simple('POST', /^\/api\/therapy\/tasks\/\d+\/complete$/, ...TASK_KEYS),
+  simple('POST', /^\/api\/therapy\/tasks\/\d+\/complete$/, ...TASK_PLAN),
   // deleteTherapyTask(id) — терапевт удаляет задание; клиент задания из id
   // неизвестен (офлайн-клиент — отрицательный id), сбрасываем задания всех
-  // клиентов кабинета, доску и списки самого клиента.
-  simple('DELETE', /^\/api\/therapy\/tasks\/\d+(\/former)?$/, ...TASK_KEYS),
+  // клиентов кабинета, доску, списки клиента и план (пункт теряет «выдано заданием»).
+  simple('DELETE', /^\/api\/therapy\/tasks\/\d+(\/former)?$/, ...TASK_PLAN),
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/notes\/(-?\d+)$/,
