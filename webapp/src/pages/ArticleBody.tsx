@@ -1,4 +1,4 @@
-// Тело статьи: единственное место с dangerouslySetInnerHTML для статей (allowlist xss.invariants.test.ts), HTML всегда через DOMPurify.
+// Тело статьи: единственный dangerouslySetInnerHTML статей (allowlist xss.invariants.test.ts), HTML — через DOMPurify.
 import DOMPurify from 'dompurify';
 import type { Article } from '../api';
 import { withDiagram } from './articleData';
@@ -16,7 +16,7 @@ const sanitize = (html: string) =>
       'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'points',
       'transform', 'text-anchor', 'width', 'height', 'opacity', 'font-size',
     ],
-  });;
+  });
 
 export function ArticleBody({ article, className }: { article: Article; className: string }) {
   return <div className={className} dangerouslySetInnerHTML={{ __html: sanitize(withDiagram(article)) }} />;
