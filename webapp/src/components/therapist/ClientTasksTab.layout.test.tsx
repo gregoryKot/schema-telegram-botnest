@@ -37,11 +37,11 @@ describe('строка задания терапевта: раскладка', (
     }
   });
 
-  it('действия — в слоте: «Выполнено» (офлайн-клиент) и корзина 44; у выполненного — одна корзина', () => {
+  it('действия — в слоте: «Отметить выполненным» (офлайн-клиент) и меню «···»; у выполненного — одно меню', () => {
     const [open, done] = rows();
-    const acts = (r: Element) => [...r.querySelector('.cp-task-acts')!.children].map((b) => b.textContent || b.getAttribute('aria-label'));
-    expect(acts(open)).toEqual(['Выполнено', 'Удалить задание']);
-    expect(acts(done)).toEqual(['Удалить задание']);
+    const acts = (r: Element) => [...r.querySelector('.cp-task-acts')!.children].map((b) => b.textContent);
+    expect(acts(open)).toEqual(['Отметить выполненным', '···']);
+    expect(acts(done)).toEqual(['···']);
     expect(done.classList.contains('cp-task--done')).toBe(true);
   });
 
