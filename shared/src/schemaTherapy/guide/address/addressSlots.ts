@@ -116,7 +116,15 @@ export const SECTION_SLOT: Record<
     evidence: 'evidence',
     more: 'more',
   },
-  note: { summary: 'lede', points: 'do', voice: 'say', more: 'more' },
+  note: {
+    summary: 'lede',
+    points: 'do',
+    voice: 'say',
+    more: 'more',
+    modeIds: 'related',
+    schemaIds: 'related',
+    techniques: 'related',
+  },
   concern: {
     essence: 'lede',
     goal: 'goal',

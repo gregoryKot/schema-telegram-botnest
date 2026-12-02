@@ -97,7 +97,13 @@ const SOURCES: Record<GuideArticleKind, ArticleSource> = {
       kind: 'note' as const,
       id: n.id,
       title: n.title,
-      sections: sectionsOf({ ...n }),
+      // Поля связей на листе заметки не показаны: адресов у них нет.
+      sections: sectionsOf({
+        ...n,
+        modeIds: undefined,
+        schemaIds: undefined,
+        techniques: undefined,
+      }),
     })),
   concern: (tr, techniqueName) =>
     buildConcernGuides(tr).map((c) => ({
