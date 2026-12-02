@@ -16,6 +16,7 @@ describe('LoginTicketMetricsService.getMetrics', () => {
     const prisma = {
       $queryRaw: queryRaw,
       analyticsEvent: {
+        findMany: jest.fn().mockResolvedValue([]),
         count: jest.fn().mockResolvedValue(0),
         groupBy: jest.fn().mockResolvedValue([]),
       },
@@ -102,7 +103,11 @@ describe('LoginTicketMetricsService.getMetrics', () => {
     ]);
     const service = new LoginTicketMetricsService({
       $queryRaw: queryRaw,
-      analyticsEvent: { count, groupBy },
+      analyticsEvent: {
+        count,
+        groupBy,
+        findMany: jest.fn().mockResolvedValue([]),
+      },
     } as never);
     const text = await service.render();
     expect(text).toContain('Вошли одним касанием: 9');
@@ -110,8 +115,7 @@ describe('LoginTicketMetricsService.getMetrics', () => {
     expect(text).toContain('Вход через Яндекс: вошли 4 раза');
     // И строка приглашения добавить почту или VK ID (login_method_offer).
     expect(text).toContain('Приглашение увидели: 3');
-    // 3 — приглашение добавить почту, 4 — сверка входа (login-confirm-metrics.ts).
-    expect(count).toHaveBeenCalledTimes(3 + 4);
+    expect(count).toHaveBeenCalledTimes(3);
     const sql = (queryRaw.mock.calls[1][0] as string[]).join('?');
     expect(sql).toContain('"userId" IS NULL');
     expect(sql).toContain(`"name" = 'login_one_tap'`);

@@ -46,28 +46,25 @@ describe('abandonedConfirms', () => {
 });
 
 describe('loadLoginConfirm', () => {
-  it('открытия — по имени, исходы — по meta.outcome за неделю', async () => {
-    const count = jest.fn(
-      ({ where }: { where: { name: string; meta?: { equals: string } } }) =>
-        Promise.resolve(
-          where.name === 'login_confirm_open'
-            ? 10
-            : { confirmed: 6, denied: 1, notfound: 2 }[where.meta!.equals]!,
-        ),
-    );
-    const prisma = { analyticsEvent: { count } } as never;
+  it('один запрос за неделю; исходы раскладываются по meta.outcome, чужое не считается', async () => {
+    const findMany = jest.fn().mockResolvedValue([
+      { name: 'login_confirm_open', meta: { via: 'manual' } },
+      { name: 'login_confirm_open', meta: { via: 'own' } },
+      { name: 'login_confirm_result', meta: { outcome: 'confirmed' } },
+      { name: 'login_confirm_result', meta: { outcome: 'notfound' } },
+      { name: 'login_confirm_result', meta: { outcome: 'evil' } },
+      { name: 'login_confirm_result', meta: null },
+    ]);
+    const prisma = { analyticsEvent: { findMany } } as never;
     await expect(loadLoginConfirm(prisma)).resolves.toEqual({
-      opened: 10,
-      confirmed: 6,
-      denied: 1,
-      notFound: 2,
+      opened: 2,
+      confirmed: 1,
+      denied: 0,
+      notFound: 1,
     });
-    expect(count).toHaveBeenCalledTimes(4);
-    const wheres = count.mock.calls.map((c) => c[0].where);
-    expect(wheres[1]).toMatchObject({
-      name: 'login_confirm_result',
-      meta: { path: ['outcome'], equals: 'confirmed' },
+    expect(findMany).toHaveBeenCalledTimes(1);
+    expect(findMany.mock.calls[0][0].where.name).toEqual({
+      in: ['login_confirm_open', 'login_confirm_result'],
     });
-    expect(wheres[3].meta).toEqual({ path: ['outcome'], equals: 'notfound' });
   });
 });
