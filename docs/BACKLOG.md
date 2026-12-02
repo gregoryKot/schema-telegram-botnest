@@ -216,7 +216,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **Запись на консультацию: оферта и согласие на ПДн — две отдельные отметки** (PR #PRNUM) — общий `webapp/src/components/booking/BookingConsents.tsx` в `BookingPicker` и `ClientBookingSheet`; без обеих запись не уходит.
+- ✅ **Запись на консультацию: оферта и согласие на ПДн — две отдельные отметки** (PR #2116) — общий `webapp/src/components/booking/BookingConsents.tsx` в `BookingPicker` и `ClientBookingSheet`; без обеих запись не уходит.
 - ✅ **Неофициальные схемы Арнтца 2021 и четыре режима SMI-3 на них** (#2079, PR #2104) — реестр `content/schemaProposed.ts` (Несправедливость, Несвязная идентичность, Непостижимый мир; вне 20 схем YSQ-R), тексты `guide/schemas/proposed.ts` по Mamali 2026, лист «Неофициальные схемы» во вкладке «Схемы»; Ребёнок-Жертва, Растерянный и Оторванный Ребёнок, инверсия Притворщик — `guide/modes/proposedSmi3Coherence.ts`, связь режим↔схема — полем `modeIds`.
 - ✅ **Тест `technique` справочника на грани таймаута** — снято при разборе 2026-12-02: лимит уже 60 с (`webapp/src/components/therapist/guide/guideSectionOnly.test.tsx:80`).
 - ✅ **CI красный на `main`: critical в `cross-spawn`** — #2026 (cross-spawn 7.1.2).
