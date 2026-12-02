@@ -1,6 +1,6 @@
 // Какую разметку статьи пропускает серверный рендер для краулеров
 // (article-html-sanitize.ts). Копия allowlist'а DOMPurify на клиенте —
-// webapp/src/pages/ArticlesPage.tsx (`ALLOWED_TAGS` / `ALLOWED_ATTR`).
+// webapp/src/pages/ArticleBody.tsx (`ALLOWED_TAGS` / `ALLOWED_ATTR`).
 // Бэкенд не импортирует ни webapp, ни shared (rootDir — src), поэтому список
 // продублирован, а совпадение держит тест-сверка
 // article-html-allowlist.spec.ts (правило №4): тег, добавленный на клиенте,

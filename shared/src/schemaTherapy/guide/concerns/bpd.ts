@@ -37,6 +37,8 @@ export const buildBpdGuide: ConcernGuideBuilder = (tr) => ({
     'punitive_critic',
     'healthy_adult',
     'happy_child',
+    'vulnerable_child',
+    'angry_protector',
   ],
   schemaIds: ['abandonment', 'mistrust', 'defectiveness', 'dependence'],
   ...BPD_ALL_SECTIONS,

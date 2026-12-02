@@ -31,6 +31,7 @@ const buildNoviceChecklist: PhaseGuideBuilder = () => ({
     'Завершать терапию резко.',
   ],
   noteIds: ['method_errors', 'case_conceptualization', 'therapist_schemas'],
+  modeIds: ['vulnerable_child', 'detached_protector', 'punitive_critic'],
   sources: '[Кембридж, гл. 3, 5]',
 });
 

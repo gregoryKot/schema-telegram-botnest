@@ -29,6 +29,10 @@ export const buildBpdTail = (
     'downward_arrow',
     'current_role_play',
     'monitoring_cycle',
+    'historical_role_play',
+    'empathic_confrontation',
+    'behavioral_experiment',
+    'socratic_dialogue',
   ],
   voice: [
     tr(
