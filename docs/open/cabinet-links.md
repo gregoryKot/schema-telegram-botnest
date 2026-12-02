@@ -13,8 +13,8 @@
 
 | Код | Дыра | Где | Чем доказано | Приоритет | Статус |
 |---|---|---|---|---|---|
-| CL1 | Терапевт уходит из роли: открытые задания, выданные им клиентам, остаются у клиентов активными (уход клиента их отвязывает — асимметрия) | `src/therapy/end-therapist-relations.ts:25-43` против `src/therapy/end-client-relations.ts` | чтение кода: задания не трогаются | P1 | 🔧 |
-| CL2 | Удаление задания, выданного из пункта плана: `taskId` обнуляется (SetNull), статус пункта не откатывается, пункт молча теряет метку «выдано заданием» | `src/therapy/assigned-task.ts:38-49`, `prisma/schema.prisma` (`TherapyPlanItem.taskId`) | чтение кода | P2 | 🔧 |
+| CL1 | Терапевт уходит из роли: открытые задания, выданные им клиентам, остаются у клиентов активными (уход клиента их отвязывает — асимметрия) | `src/therapy/end-therapist-relations.ts:25-43` против `src/therapy/end-client-relations.ts` | чтение кода: задания не трогаются | P1 | ✅ (#2109) |
+| CL2 | Удаление задания, выданного из пункта плана: `taskId` обнуляется (SetNull), статус пункта не откатывается, пункт молча теряет метку «выдано заданием» | `src/therapy/assigned-task.ts:38-49`, `prisma/schema.prisma` (`TherapyPlanItem.taskId`) | чтение кода | P2 | ✅ (#2109) |
 | CL3 | Удаление пункта плана оставляет его id в `TherapistNote.planItemIds`; `note-plan-work.ts` отдаёт их без проверки | `src/therapy/therapy-plan.remove.ts`, `src/therapy/note-plan-work.ts:14-31` | чтение кода | P2 | 🔧 |
 | CL4 | Удаление заметки сессии не возвращает пункты из «в работе» (К1 описи #1973, уже в `BACKLOG.md`) | `src/therapy/therapy-notes.service.ts:52`, `src/therapy/session-note-create.ts:57` | опись #1973 | P2 | 🔧 |
 | CL5 | Сервер принимает любой `sourceAddress` пункта плана по форме, существование раздела не проверяет: битый адрес сохраняется и показывается «раздел изменился» без ссылки | `src/therapy/dto/plan.dto.ts:51-53`, `webapp/src/components/therapist/plan/planSource.ts:41` | чтение кода | P3 | ⏸ |
@@ -29,8 +29,8 @@
 |---|---|---|---|---|---|
 | CL7 | Кнопка «В план» у техники не берёт реестр: `techniqueDraft` хардкодит рубрику и поле `steps`, а `planRegistry` даёт `summary → session`, `steps → skip`; тест расхождение не ловит | `webapp/src/components/therapist/guide/guidePlan.ts:48-50`, `shared/src/therapy/plan/planRegistry.ts:75-90` | чтение кода | P2 | 🔧 |
 | CL8 | `planRegistry.test.ts` сверяет режимы только по `ALL_MODES`; неофициальные режимы (proposed) с той же кнопкой не проверяются | `shared/src/therapy/plan/planRegistry.test.ts:21-30` | чтение кода | P3 | 🔧 |
-| CL9 | Из вкладки «Задания» нет пути к пункту плана, из которого задание выдано; связь видна только со стороны пункта | `webapp/src/components/therapist/ClientTasksTab.tsx`, `PlanItemRow.tsx:55` | чтение кода | P2 | 🔧 |
-| CL10 | Выполнение задания клиентом не отражается на пункте плана | `src/therapy/therapy-tasks.controller.ts:116-120`, `src/therapy/assigned-task.ts:59-70` | чтение кода | P2 | 🔧 |
+| CL9 | Из вкладки «Задания» нет пути к пункту плана, из которого задание выдано; связь видна только со стороны пункта | `webapp/src/components/therapist/ClientTasksTab.tsx`, `PlanItemRow.tsx:55` | чтение кода | P2 | ✅ (#2109) |
+| CL10 | Выполнение задания клиентом не отражается на пункте плана | `src/therapy/therapy-tasks.controller.ts:116-120`, `src/therapy/assigned-task.ts:59-70` | чтение кода | P2 | ✅ (#2109) |
 | CL11 | Каталог заданий: у задания из справочника нет «открыть раздел, откуда оно» | `shared/src/tasks/catalog/taskCatalog.ts`, `TaskCatalogSection.tsx:39` | чтение кода | P3 | ⏸ |
 | CL12 | Лист справочника не показывает, у каких клиентов запись в плане (только в концептуализации) | `webapp/src/components/therapist/guide/guideClientsPick.ts:25-27` | чтение кода | P3 | ⏸ |
 | — | «Дать заданием» есть только у пунктов «Между сессиями» | `planModel.ts:57-58` | ⚖️ пункты сессии и безопасности делают на сессии, не дома | — | ⚖️ |
