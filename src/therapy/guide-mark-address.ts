@@ -4,6 +4,8 @@
 // guide-mark-address.sync.spec.ts (правило №4). Текст разделов сервер не знает:
 // «раздел изменился» (адрес не находит текста) решает сайт через resolveAddress.
 
+import { SMI3_COPY_RENAMES } from './guide-mark-renames-smi3';
+
 /** Виды статей справочника — первая часть адреса. */
 export const GUIDE_MARK_ARTICLE_KINDS = [
   'schema',
@@ -45,7 +47,9 @@ export function parseGuideAddress(raw: string): GuideMarkAddressParts | null {
 }
 
 /** Копия GUIDE_ADDRESS_RENAMES: старый адрес → новый (`*` — любая статья вида). */
-export const GUIDE_MARK_ADDRESS_RENAMES: Readonly<Record<string, string>> = {};
+export const GUIDE_MARK_ADDRESS_RENAMES: Readonly<Record<string, string>> = {
+  ...SMI3_COPY_RENAMES,
+};
 
 /** Адрес после реестра переименований (цепочка до конца, не больше 16 шагов). */
 export function normalizeGuideAddress(
