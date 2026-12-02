@@ -109,7 +109,9 @@
 Мамали и др., 2026) — Отчуждённый (Alienated/Misunderstood), Тревожный (Anxious),
 Неотделившийся (Non-Individualized), Неуспешный (Failed), Запуганный (Intimidated),
 Требующий Внимания (Attention Demanding), Пессимистичный (Pessimistic) Ребёнок,
-Ребёнок-Опекун (Parentified). Перевод — проектный:
+Ребёнок-Опекун (Parentified), Скованный (Inhibited), Паникующий (Frightened/Panicking),
+Плохой (Bad), Сверхстарательный (Over-Diligent), Не Дотягивающий (Disappointing/Short-Falling),
+Грандиозный (Grandiose) Ребёнок. Перевод — проектный:
 в документе и у МИСТ этих режимов нет.
 
 «Дисфункциональные родители» как название группы не пишем — только

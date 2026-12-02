@@ -94,6 +94,12 @@ export const PROPOSED_MODES: ProposedMode[] = [
   m('child', 'parentified_child', 'Ребёнок-Опекун', '🧺', 'Забота о других заменила заботу о себе'),
   m('child', 'attention_demanding_child', 'Требующий Внимания Ребёнок', '🔔', 'Ему нужно, чтобы заметили и одобрили'),
   m('child', 'pessimistic_child', 'Пессимистичный Ребёнок', '🌘', 'Ждёт, что всё пойдёт плохо'),
+  m('child', 'inhibited_child', 'Скованный Ребёнок', '🤐', 'Держит чувства при себе, спонтанность под замком'),
+  m('child', 'panicking_child', 'Паникующий Ребёнок', '🧨', 'Боится, что чувства вырвутся и всё рухнет'),
+  m('child', 'bad_child', 'Плохой Ребёнок', '🥀', 'Считает, что за ошибки заслуживает наказания'),
+  m('child', 'over_diligent_child', 'Сверхстарательный Ребёнок', '📚', 'Старается изо всех сил, отдыха нет'),
+  m('child', 'short_falling_child', 'Не Дотягивающий Ребёнок', '🪜', 'Всё время не дотягивает до планки'),
+  m('child', 'grandiose_child', 'Грандиозный Ребёнок', '🦚', 'Ставит себя выше других и правил'),
 ];
 
 export function getProposedModeById(id: string): ProposedMode | undefined {
