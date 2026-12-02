@@ -32,7 +32,7 @@ export function SessionsBlock({ sessions, focus, onOpen, plain, tasksLineOf }: {
 }) {
   if (plain || sessions.length === 0) {
     return (
-      <section className="pp-block tt-block">
+      <section className="pp-block tt-block tt-block--empty">
         <h2 className="ds-h3">Сессии сегодня</h2>
         <p className="ds-empty">Сессий не запланировано</p>
       </section>
