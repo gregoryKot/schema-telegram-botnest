@@ -3913,7 +3913,6 @@
   "webapp/src/components/therapist/clientNameFit.ts": 16,
   "webapp/src/components/therapist/ClientNotesTab.tsx": 42,
   "webapp/src/components/therapist/ClientOverviewActions.tsx": 28,
-  "webapp/src/components/therapist/ClientOverviewGroups.tsx": 42,
   "webapp/src/components/therapist/ClientOverviewLinks.tsx": 31,
   "webapp/src/components/therapist/clientOverviewModel.ts": 116,
   "webapp/src/components/therapist/ClientOverviewParts.tsx": 32,

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { weekDelta, groupSchemasByDomain, summarizeModes, needBars, indexSparkBars, diaryPreview } from './clientOverviewModel';
+import { weekDelta, groupSchemasByDomain, needBars, indexSparkBars, diaryPreview } from './clientOverviewModel';
 
 describe('groupSchemasByDomain', () => {
   it('пусто → нет плиток', () => expect(groupSchemasByDomain([])).toEqual([]));
@@ -9,16 +9,6 @@ describe('groupSchemasByDomain', () => {
     expect(tiles[0].id).toBe('rejection');
     expect(tiles[0].schemas.map((s) => s.id)).toEqual(['emotional_deprivation', 'abandonment']);
     expect(typeof tiles[0].hue).toBe('number');
-  });
-});
-
-describe('summarizeModes', () => {
-  it('возвращает все группы, пустые — с пустым списком', () => {
-    const cols = summarizeModes(['vulnerable_child']);
-    expect(cols.length).toBeGreaterThanOrEqual(4);
-    const child = cols.find((c) => c.id === 'child');
-    expect(child?.modes.map((m) => m.id)).toEqual(['vulnerable_child']);
-    expect(cols.filter((c) => c.modes.length === 0).length).toBe(cols.length - 1);
   });
 });
 

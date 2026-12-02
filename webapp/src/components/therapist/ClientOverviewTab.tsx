@@ -7,12 +7,10 @@ import { SignHead } from './SignArt';
 import { ClientMemoCard } from './ClientMemoCard';
 import { useMemoOpen } from './clientMemoOpen';
 import { ClientOverviewActions } from './ClientOverviewActions';
-import { OverviewSchemas } from './ClientOverviewSchemas';
-import { PaperGroups } from './ClientOverviewGroups';
+import { OverviewModes, OverviewSchemas } from './ClientOverviewSchemas';
 import { OverviewEntries } from './ClientOverviewParts';
 import { ClientWorkSummary } from './ClientWorkSummary';
-import { diaryPreview, summarizeModes } from './clientOverviewModel';
-import { modeGroupLook } from '../../../../shared/src/theme/entityLook';
+import { diaryPreview } from './clientOverviewModel';
 import type { ClientDetail } from './clientSheetTypes';
 import '../../styles/therapist-card.css';
 
@@ -22,12 +20,11 @@ interface Props {
 }
 
 // «Обзор» карточки клиента (#906, #1840 П3): слева блоки через одну линию — цель терапии (serif), «О клиенте»,
-// схемы строкой на домен (SelectedSchemas — как в «Концептуализации»), группы режимов на бумаге, заметка сессии,
+// схемы строкой на домен и режимы строкой (SelectedSchemas/SelectedModes — как в «Концептуализации»), заметка сессии,
 // записи; внизу — один тихий ряд редких действий (ClientOverviewActions). «+ Задание / + Заметка» — в шапке.
 export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const { localConcept, concept, activeSchemaIds, activeModeIds, notes, clientDiary, setClientTab } = detail;
   const goals = (localConcept.goals || concept?.goals) as string | undefined;
-  const groups = summarizeModes(activeModeIds).filter(g => g.modes.length > 0).map(g => ({ id: g.id, name: g.name, look: modeGroupLook(g.id), items: g.modes }));
   const [memoOpen, openMemo] = useMemoOpen(selectedClient);
   const isEmpty = !goals && activeSchemaIds.length === 0 && activeModeIds.length === 0 && notes.length === 0 && clientDiary.length === 0;
 
@@ -45,10 +42,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
         <ClientMemoCard key={String(selectedClient.telegramId)} client={selectedClient} detail={detail} open={memoOpen} />
 
         <OverviewSchemas ids={activeSchemaIds} />
-        {groups.length > 0 && (
-          <PaperGroups label="Карта режимов" groups={groups}
-            action={<button className="ds-link" onClick={() => setClientTab('concept')}>Редактировать →</button>} />
-        )}
+        <OverviewModes ids={activeModeIds} onEdit={() => setClientTab('concept')} />
 
         {notes.length > 0 && (
           <section className="pp-block tk-leaf">
