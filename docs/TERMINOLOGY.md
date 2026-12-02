@@ -111,7 +111,9 @@
 Требующий Внимания (Attention Demanding), Пессимистичный (Pessimistic) Ребёнок,
 Ребёнок-Опекун (Parentified), Скованный (Inhibited), Паникующий (Frightened/Panicking),
 Плохой (Bad), Сверхстарательный (Over-Diligent), Не Дотягивающий (Disappointing/Short-Falling),
-Грандиозный (Grandiose) Ребёнок. Перевод — проектный:
+Грандиозный (Grandiose) Ребёнок; сердитые — Обиженный (Aggrieved), Протестующий (Protesting),
+Бунтующий (Rebellious), Дующийся (Sulking) Ребёнок; Обличающий Критик (Punitive Lecturer),
+Идеализатор (Idealizer). Перевод — проектный:
 в документе и у МИСТ этих режимов нет.
 
 «Дисфункциональные родители» как название группы не пишем — только

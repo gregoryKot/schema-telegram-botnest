@@ -71,4 +71,17 @@ describe('неофициальные режимы справочника (#2079)
     expect(mode.what).toContain('«Социальная отчуждённость»');
     expect(mode.sources).toMatch(/^\[Мамали, 2026\], /);
   });
+
+  it('сердитый режим SMI-3 берёт работу из раздела Сердитого Ребёнка, без его карточки', () => {
+    const angry = modeGuide(tr, 'angry_child')!;
+    const mode = modeGuide(tr, 'sulking_child')!;
+    expect(mode.techniques).toEqual(angry.techniques);
+    expect(mode.what).toContain('связанные схемы');
+    expect(mode.what).toContain('Сердитый Ребёнок');
+    expect(
+      mode.betweenSessions.some(
+        (b) => b.kind === 'task' && b.type === 'mode_intro',
+      ),
+    ).toBe(false);
+  });
 });

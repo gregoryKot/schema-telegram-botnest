@@ -100,6 +100,12 @@ export const PROPOSED_MODES: ProposedMode[] = [
   m('child', 'over_diligent_child', 'Сверхстарательный Ребёнок', '📚', 'Старается изо всех сил, отдыха нет'),
   m('child', 'short_falling_child', 'Не Дотягивающий Ребёнок', '🪜', 'Всё время не дотягивает до планки'),
   m('child', 'grandiose_child', 'Грандиозный Ребёнок', '🦚', 'Ставит себя выше других и правил'),
+  m('child', 'aggrieved_child', 'Обиженный Ребёнок', '😒', 'Злится, что отдаёт больше, чем получает'),
+  m('child', 'protesting_child', 'Протестующий Ребёнок', '🪧', 'Злится в ответ на наказание и упрёки себе'),
+  m('child', 'rebellious_child', 'Бунтующий Ребёнок', '📢', 'Злится на давление и требования'),
+  m('child', 'sulking_child', 'Дующийся Ребёнок', '🌩️', 'Злость молча: обида и надутое молчание'),
+  m('critic', 'punitive_lecturer', 'Обличающий Критик', '☝️', 'Указывает другим на недостатки и ждёт кары'),
+  m('coping_overcompensation', 'idealizer', 'Идеализатор', '💐', 'Видит в людях только хорошее вопреки недоверию'),
 ];
 
 export function getProposedModeById(id: string): ProposedMode | undefined {
