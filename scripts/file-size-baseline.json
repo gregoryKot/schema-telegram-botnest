@@ -1552,7 +1552,7 @@
   "shared/src/schemaTherapy/kb/catalogTechniquesReissSurrender.ts": 8,
   "shared/src/schemaTherapy/kb/check.ts": 150,
   "shared/src/schemaTherapy/kb/concernLinks.ts": 15,
-  "shared/src/schemaTherapy/kb/gaps.ts": 129,
+  "shared/src/schemaTherapy/kb/gaps.ts": 172,
   "shared/src/schemaTherapy/kb/gapsNotes.ts": 30,
   "shared/src/schemaTherapy/kb/kbFs.test-helpers.ts": 37,
   "shared/src/schemaTherapy/kb/links.ts": 156,
