@@ -52,6 +52,7 @@ export const buildAdolescentsGuide: ConcernGuideBuilder = (tr) => ({
     'chairwork',
     'imagery_rescripting',
     'empathic_confrontation',
+    'behavioral_experiment',
   ],
   voice: [
     tr(

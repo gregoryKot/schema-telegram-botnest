@@ -5,6 +5,7 @@ import {
   buildConcernGuides,
   buildModeGuides,
   buildPhaseGuides,
+  buildProposedModeGuides,
   buildSchemaDomainGuides,
   buildTechniqueGuides,
   needGuides,
@@ -142,5 +143,18 @@ describe('данные справочника приведены к одному
         .map((s) => `${name(e)}: ${s.key}`);
     });
     expect(missing).toEqual([]);
+  });
+
+  it('в записи нет пустого массива: поле без значений не пишут вовсе', () => {
+    // Неофициальные режимы — только «Ещё техники»: остальные поля Притворщика — карточка K6 (docs/BACKLOG.md).
+    const proposed = collect(buildProposedModeGuides(ty), (o) =>
+      isEntry(o) ? [{ ...o, techniques: 1, voice: 1, betweenSessions: 1 }] : [],
+    );
+    const empty = [...entries, ...proposed].flatMap((e) =>
+      Object.entries(e)
+        .filter(([, v]) => Array.isArray(v) && v.length === 0)
+        .map(([k]) => `${name(e)}.${k}`),
+    );
+    expect(empty).toEqual([]);
   });
 });

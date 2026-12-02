@@ -39,7 +39,12 @@ export const buildEntitlementGuide = (tr: Tr): SchemaGuide => ({
     'pattern_breaking',
     'limit_setting',
   ],
-  moreTechniques: ['cognitive_work', 'downward_arrow', 'couple_mode_cycle'],
+  moreTechniques: [
+    'cognitive_work',
+    'downward_arrow',
+    'couple_mode_cycle',
+    'behavioral_experiment',
+  ],
   betweenSessions: [
     {
       kind: 'task',

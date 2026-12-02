@@ -9,6 +9,7 @@ import { kbIds } from './tables';
 import {
   buildConcernGuides,
   buildModeGuides,
+  buildPhaseGuides,
   buildSchemaGuides,
 } from '../guide/index';
 import type { TechniqueId, Tr } from '../guide/types';
@@ -143,5 +144,21 @@ describe('известные дыры (kb/gaps.ts) только убывают',
       ...Object.values(TECHNIQUES_WITHOUT_SECTION),
     ];
     expect(all.filter((g) => g.why.trim().length < 20)).toEqual([]);
+  });
+});
+
+describe('техника достижима из подсказок (E-5)', () => {
+  it('каждую технику зовёт режим, схема, запрос или фаза пути', () => {
+    const phaseTechniques = buildPhaseGuides((t) => t).flatMap(
+      (p) => p.techniques ?? [],
+    );
+    const lost = kbIds('technique').filter(
+      (id) =>
+        usagesOfTechnique(id).length === 0 && !phaseTechniques.includes(id as TechniqueId),
+    );
+    expect(
+      lost,
+      'техника не попадёт ни в «Справочник советует», ни в план: привяжи её к разделу или фазе пути',
+    ).toEqual([]);
   });
 });
