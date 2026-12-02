@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TechniqueGuide } from '../../../../../shared/src/schemaTherapy/guide';
-import { betweenRubricSeed, betweenSeed, channelSeed, interventionSeed, planDraft, pointLabel, seedFor, sessionSeed } from './guidePlan';
+import { planFieldRule } from '../../../../../shared/src/therapy/plan/planRegistry';
+import { betweenRubricSeed, betweenSeed, channelSeed, interventionSeed, planDraft, pointLabel, seedFor, sessionSeed, techniqueDraft } from './guidePlan';
 
 describe('guidePlan — заготовка пункта плана из статьи справочника', () => {
   it('направление «Как работать»: рубрика и поле — ключ направления, текст по предложениям', () => {
@@ -50,5 +51,11 @@ describe('guidePlan — заготовка пункта плана из стат
     expect(seedFor('schema', 'interventions', ['Рескриптинг сцен.'])).toMatchObject({ pickRubric: true });
     expect(() => seedFor('mode', 'sources', ['x'])).toThrow('нет рубрики');
     expect(() => seedFor('note', 'text', ['x'], { group: 'therapist' })).toThrow('нет рубрики');
+  });
+
+  it('техника с её листа: рубрика и поле — по реестру «В план», расхождение краснит', () => {
+    const draft = techniqueDraft({ id: 'chairwork', name: 'Работа со стульями' });
+    expect(planFieldRule('technique', draft.field)).toEqual({ rubric: draft.rubric });
+    expect(draft).toMatchObject({ label: 'Работа со стульями', parts: ['Работа со стульями'], sourceAddress: 'technique:chairwork/summary' });
   });
 });
