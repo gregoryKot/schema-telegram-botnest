@@ -57,7 +57,7 @@ const RANK: Record<string, number> = { none: 0, read: 1, write: 2 };
 /** Нарушения вызова alarm.yml одной джобой. */
 function alarmCallProblems(job: string, callee: string): string[] {
   const bad: string[] = [];
-  if (!/^ {4}if:[ \t]*always\(\)[ \t]*$/m.test(job))
+  if (!/^ {4}if:[ \t]*always\(\)( &&[^\n]+)?[ \t]*$/m.test(job))
     bad.push('нет if: always() — после красной джобы alarm не стартует');
   if (!/^ {4}secrets:[ \t]*inherit[ \t]*$/m.test(job))
     bad.push('нет secrets: inherit — DM-шагу нечем писать');
@@ -106,6 +106,16 @@ describe('вызов alarm.yml: образцы', () => {
 
   it('контроль: полный вызов — без замечаний', () => {
     expect(alarmCallProblems(GOOD, ALARM)).toEqual([]);
+  });
+
+  it('always() с условием-троттлингом — годится, условие без always() — нет', () => {
+    const throttled = GOOD.replace(
+      'if: always()',
+      "if: always() && !(a == 'b')",
+    );
+    expect(alarmCallProblems(throttled, ALARM)).toEqual([]);
+    const bare = GOOD.replace('if: always()', "if: a == 'b' && always()");
+    expect(alarmCallProblems(bare, ALARM).join()).toContain('if: always()');
   });
 
   it.each([

@@ -2,7 +2,7 @@ import { buildProbes } from './registry';
 import type { PrismaService } from '../../prisma/prisma.service';
 
 describe('buildProbes', () => {
-  it('собирает все 24 пробы с уникальными id', () => {
+  it('собирает все 25 проб с уникальными id', () => {
     const probes = buildProbes({} as unknown as PrismaService);
     const ids = probes.map((p) => p.id);
     expect(ids.sort()).toEqual(
@@ -12,6 +12,7 @@ describe('buildProbes', () => {
         'caldav',
         'clinicalLabels',
         'ciRuns',
+        'releaseLag',
         'clientIp',
         'cronLeases',
         'db',
@@ -37,7 +38,7 @@ describe('buildProbes', () => {
   });
 
   // Probe.retryOnce (types.ts): повтор — только живым запросам к стороннему
-  // хосту. ciRuns в списке нет намеренно: лимит REST GitHub без токена.
+  // хосту. ciRuns и releaseLag в списке нет намеренно: лимит REST GitHub без токена.
   it('повтор после вспышки связи — ровно у проб с живым внешним запросом', () => {
     const retried = buildProbes({} as unknown as PrismaService)
       .filter((p) => p.retryOnce)
