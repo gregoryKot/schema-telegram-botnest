@@ -8,7 +8,7 @@ export interface GuideGroup<Id extends string> {
   id: Id;
   /** Заголовок: у техник — книжный термин. */
   title: string;
-  /** Подпись простыми словами; у групп «Для терапевта» её нет — заголовок уже простой. */
+  /** Подпись простыми словами: у техник — канал метода, у «Для терапевта» — о чём записи группы. */
   hint?: string;
 }
 
@@ -27,9 +27,9 @@ export const TECHNIQUE_GROUPS: readonly GuideGroup<TechniqueGroupId>[] = [
 ];
 
 export const PRACTICE_GROUPS: readonly GuideGroup<PracticeGroupId>[] = [
-  { id: 'start', title: 'Начало и концептуализация' },
-  { id: 'stuck', title: 'Когда буксует' },
-  { id: 'hard', title: 'Трудные моменты' },
-  { id: 'therapist', title: 'Терапевт и формат' },
-  { id: 'method', title: 'О методе' },
+  { id: 'start', title: 'Начало и концептуализация', hint: 'первая сессия, оценка, карта режимов' },
+  { id: 'stuck', title: 'Когда буксует', hint: 'тупики, избегание, несделанные задания' },
+  { id: 'hard', title: 'Трудные моменты', hint: 'кризис, злость, риск, сложные решения' },
+  { id: 'therapist', title: 'Терапевт и формат', hint: 'свои схемы, супервизия, самопрактика' },
+  { id: 'method', title: 'О методе', hint: 'рамка метода, доказательства, смежные форматы' },
 ];

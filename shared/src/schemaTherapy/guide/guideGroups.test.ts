@@ -62,4 +62,9 @@ describe('группы справочника', () => {
   it('первые четыре группы техник — каналы метода, с теми же заголовками и подписями', () => {
     expect(TECHNIQUE_GROUPS.slice(0, 4)).toEqual(GUIDE_CHANNELS);
   });
+
+  it('у каждой группы есть подпись простыми словами — она стоит на карточке группы', () => {
+    for (const g of [...TECHNIQUE_GROUPS, ...PRACTICE_GROUPS])
+      expect(g.hint?.trim(), g.id).toBeTruthy();
+  });
 });

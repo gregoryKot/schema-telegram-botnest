@@ -8,7 +8,6 @@
 import { test, expect } from './support/test';
 import { asTherapist } from './support/therapistCabinet';
 import { localDateStr } from '../shared/src/utils/format';
-import { PROPOSED_MODES } from '../shared/src/schemaTherapy/content/modeProposed';
 
 const NEEDS = ['attachment', 'autonomy', 'expression', 'play', 'limits'];
 const PHONES = [
@@ -113,7 +112,7 @@ const WIDE = [
 ];
 
 for (const size of WIDE) {
-  test(`${size.name}: «Справочник» терапевта прокручивается до последней группы`, async ({
+  test(`${size.name}: «Справочник» терапевта прокручивается до последней записи группы`, async ({
     page,
     api,
     isMobile,
@@ -124,9 +123,10 @@ for (const size of WIDE) {
     await expect(
       page.getByRole('heading', { name: 'Справочник' }),
     ).toBeVisible();
-    const last = page.getByRole('button', {
-      name: PROPOSED_MODES.at(-1)!.name,
-    }); // последняя строка листа «Неофициальные режимы»
+    // Вкладка — карточки групп; раскрытая группа «Для терапевта» длиннее окна.
+    await page.getByRole('tab', { name: 'Для терапевта' }).click();
+    await page.locator('.gr-card', { hasText: 'Терапевт и формат' }).click();
+    const last = page.locator('.gr-group .gr-rows > .gr-row').last();
     await expect(last).toBeAttached();
 
     const scroller = page.locator('.canvas .page');
@@ -138,17 +138,12 @@ for (const size of WIDE) {
         clientHeight: el.clientHeight,
       }),
     );
-    // Группы встают сеткой по рядам и в WebKit: последняя — в нижнем ряду (колонками WebKit ставил её на середину).
-    const tops = await page
-      .locator('.gr-list--groups > .sg-group')
-      .evaluateAll((gs) => gs.map((g) => g.getBoundingClientRect().top));
-    expect(tops.at(-1)!).toBeGreaterThanOrEqual(Math.max(...tops) - 1);
-    // Режимов больше, чем входит в окно, — иначе проверка ничего не доказывает.
+    // Записей группы больше, чем входит в окно, — иначе проверка ничего не доказывает.
     expect(scrollHeight).toBeGreaterThan(clientHeight);
     expect(['auto', 'scroll']).toContain(overflowY);
 
-    // В мобильном WebKit колеса нет (Playwright бросает), а две колонки групп он делит иначе: последняя
-    // группа не внизу. Ставим её к нижнему краю списка и сверяем рамки строки, списка и окна.
+    // В мобильном WebKit колеса нет (Playwright бросает): ставим последнюю запись к нижнему краю списка
+    // и сверяем рамки строки, списка и окна.
     if (isMobile) {
       await last.evaluate((el) => {
         const list = el.closest('.page')!;
@@ -185,6 +180,7 @@ test('телефон: лист справочника — шапка на мес
   await asTherapist(page, api);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/cabinet/guide');
+  await page.locator('.gr-card', { hasText: 'Детские режимы' }).click(); // вкладка — карточки групп
   await page.getByRole('button', { name: 'Уязвимый Ребёнок' }).first().click();
   const body = page.locator('.cfs-body');
   await expect(body).toBeVisible();

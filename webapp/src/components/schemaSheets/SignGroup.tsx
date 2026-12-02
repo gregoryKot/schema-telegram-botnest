@@ -50,18 +50,18 @@ interface Props {
   /** Под подписью — простыми словами (группы «Техник» справочника). */
   hint?: string;
   /** Шапка — кнопка: тап сворачивает и разворачивает строки (общая Disclosure), по умолчанию раскрыто. */
-  fold?: boolean; closed?: boolean;
+  fold?: boolean;
   children: ReactNode;
 }
 
-export function SignGroup({ look, signs = look.sign ? [look.sign] : [], title, aside, label, headAs, rowsClassName, plain, hint, fold, closed, children }: Props) {
+export function SignGroup({ look, signs = look.sign ? [look.sign] : [], title, aside, label, headAs, rowsClassName, plain, hint, fold, children }: Props) {
   const rows = rowsClassName ? `sg-rows ${rowsClassName}` : 'sg-rows', root = plain ? 'sg-group sg-group--plain' : 'pp-paper sg-group';
   if (fold) {
     return (
       <Disclosure
-        defaultOpen={!closed} style={{ '--h': look.hue } as CSSProperties}
+        defaultOpen style={{ '--h': look.hue } as CSSProperties}
         classes={{ root, btn: 'sg-head sg-fold-head', label: 'sg-name sg-fold-name', chev: 'ds-fold-chev', body: rows }}
-        title={<><span className="ds-label">{glueIf(title)}{aside !== undefined && <span className="sg-aside"> · {aside}</span>}</span>{hint && <span className="sg-hint">{hint}</span>}</>}
+        title={<><span className="ds-label">{glueIf(title)}</span>{hint && <span className="sg-hint">{hint}</span>}</>}
       >
         {children}
       </Disclosure>

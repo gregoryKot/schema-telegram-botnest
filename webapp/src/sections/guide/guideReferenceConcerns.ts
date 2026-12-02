@@ -1,5 +1,5 @@
-// Вкладка «Запросы»: статьи о том, с чем приходят клиенты (shared/…/guide/concerns/). Одна сворачиваемая группа, её подпись
-// и подсказка отвечают «что это и зачем» до первого тапа; бумага и знак — свои у статьи (CONCERN_HUE, CONCERN_SIGN).
+// Вкладка «Запросы»: статьи о том, с чем приходят клиенты (shared/…/guide/concerns/), группами по типу запроса
+// (CONCERN_GROUPS): у группы своя карточка со знаком и подписью; бумага и знак статьи — свои (CONCERN_HUE, CONCERN_SIGN).
 import type { ConcernGuide } from '../../../../shared/src/schemaTherapy/guide';
 import {
   PAPER_HUE,
@@ -61,26 +61,27 @@ export const concernGuideLook = (id: string): SheetLook => ({
   sign: Object.hasOwn(CONCERN_SIGN, id) ? CONCERN_SIGN[id] : undefined,
 });
 
-export const CONCERNS_TITLE = 'С чем приходят клиенты';
-export const CONCERNS_HINT =
-  'Как запрос выглядит в жизни, откуда берётся, с чем его путают и что о нём знают исследования';
+/** Группы вкладки по типу запроса, в порядке показа. Статья без строки в `ids` уходит в последнюю группу — сверка в
+ *  guideReferenceConcerns.test.ts держит её пустой. */
+export const CONCERN_GROUPS: readonly { id: string; title: string; hint: string; look: SheetLook; ids: readonly string[] }[] = [
+  { id: 'personality', title: 'Расстройства личности', hint: 'пограничное, нарциссическое, кластер C и другие',
+    look: { hue: PAPER_HUE.teal, sign: 'ribbon' }, ids: ['bpd', 'narcissism', 'cluster_c', 'other_personality_disorders'] },
+  { id: 'mood', title: 'Настроение, тревога, травма', hint: 'депрессия, тревога, ОКР, адаптация, ПТСР',
+    look: { hue: PAPER_HUE.sky, sign: 'leaf' }, ids: ['depression', 'anxiety', 'ocd', 'adjustment_disorder', 'ptsd'] },
+  { id: 'habits', title: 'Еда и зависимости', hint: 'расстройства пищевого поведения, зависимости',
+    look: { hue: PAPER_HUE.clay, sign: 'wheel' }, ids: ['eating_disorders', 'addictions'] },
+  { id: 'relations', title: 'Пары и отношения', hint: 'работа с парой, повторяющийся выбор партнёра',
+    look: { hue: PAPER_HUE.peach, sign: 'together' }, ids: ['couples', 'relationship_patterns'] },
+  { id: 'age', title: 'Возраст и особенности', hint: 'младенцы, дети и подростки, пожилые, нейроотличные клиенты',
+    look: { hue: PAPER_HUE.straw, sign: 'grown' }, ids: ['infant_regulation', 'adolescents', 'older_adults', 'neurodivergence'] },
+  { id: 'other', title: 'Другие запросы', hint: 'с чем ещё приходят клиенты', look: { hue: CONCERNS_HUE, sign: 'beads' }, ids: [] },
+];
+const groupOf = (id: string) => (CONCERN_GROUPS.find((g) => g.ids.includes(id)) ?? CONCERN_GROUPS[CONCERN_GROUPS.length - 1]).id;
 
-/** Статьи вкладки одной группой; пустую отсеет buildReference. */
+/** Статьи вкладки группами по типу запроса; пустую отсеет buildReference. */
 export function concernGroups(guides: ConcernGuide[]): ReferenceGroup[] {
-  return [
-    {
-      key: 'concerns',
-      title: CONCERNS_TITLE,
-      hint: CONCERNS_HINT,
-      fold: true,
-      look: { hue: CONCERNS_HUE },
-      items: guides.map((c) => ({
-        kind: 'concern',
-        id: c.id,
-        name: c.name,
-        sub: c.goal,
-        ...concernGuideLook(c.id),
-      })),
-    },
-  ];
+  return CONCERN_GROUPS.map((g) => ({
+    key: g.id, title: g.title, hint: g.hint, look: g.look,
+    items: guides.filter((c) => groupOf(c.id) === g.id).map((c) => ({ kind: 'concern' as const, id: c.id, name: c.name, sub: c.goal, ...concernGuideLook(c.id) })),
+  }));
 }

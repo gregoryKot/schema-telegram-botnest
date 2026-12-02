@@ -2,7 +2,6 @@ import type { Tr } from '../../../../shared/src/needs/types';
 import { joinSentences, splitSentences } from '../../../../shared/src/schemaTherapy/guide/sentences';
 import { normalizeSearchText } from '../../../../shared/src/utils/searchNormalize';
 import { bodyKey } from './guideReferenceBody';
-import { leafGroups } from './guideReferenceCoping';
 import type { Reference, ReferenceItem, ReferenceTexts } from './guideReferenceModel';
 import { allModeGuides } from './guideReferenceProposed';
 import { parseSearchQuery, textTokens } from '../../../../shared/src/search/searchQuery';
@@ -40,7 +39,7 @@ export function queryIntent(query: string): AnswerIntent {
 }
 
 const entities = (ref: Reference): Entity[] => (['modes', 'schemas', 'techniques'] as const)
-  .flatMap((tab) => leafGroups(ref[tab]).flatMap((g) => g.items))
+  .flatMap((tab) => ref[tab].flatMap((g) => g.items))
   .filter((i): i is Entity => i.kind !== 'note');
 
 /**

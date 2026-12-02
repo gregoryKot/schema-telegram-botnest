@@ -17,6 +17,7 @@ import { useRouteGuideSheet } from './guideSheetRoute';
 import { useAddressSheet } from './guideAddressSheet';
 import { useReferenceSheets } from './useReferenceSheets';
 import { useReferenceClient } from './useReferenceClient';
+import { useGroupDrill } from './useGroupDrill';
 import type { GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
 
 /**
@@ -40,7 +41,7 @@ export function GuideReference({ onRetry, client, openAddress }: {
 
 /**
  * Поиск по названиям и текстам листов, вкладки разделов на линии (LineTabs; у «Схем» справа — вид)
- * и список. Пустой раздел в переключатель не попадает. Листы — useReferenceSheets.
+ * и список: вкладка — карточки групп, тап раскрывает группу (useGroupDrill). Пустой раздел в переключатель не попадает. Листы — useReferenceSheets.
  */
 function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { texts: Guide; client?: GuideMarkClient; openAddress?: string }) {
   const form = useAddressForm();
@@ -52,6 +53,7 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
   const [schemaView, setSchemaView] = useState<SchemaView>('list');
   const { client, scope } = useReferenceClient(fixedClient);
   const { open, sheets, markCoping } = useReferenceSheets(texts, tr, client);
+  const drill = useGroupDrill(); // раскрытая группа вкладки: смена вкладки, поиск и таблица закрывают её
   const tabs = REFERENCE_TABS.filter((t) => ref[t.id].length > 0);
   const body = useMemo(() => buildReferenceBody(texts, tr), [texts, tr]);
   const found = useMemo(() => searchReference(ref, query, body), [ref, query, body]);
@@ -61,19 +63,19 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
   const schemaTable = tab === 'schemas' && !searching && schemaView === 'table';
   const pickSchemaView = (v: SchemaView) => {
     if (v === 'table' && schemaView !== 'table') api.trackEvent('cabinet_guide_table_open');
-    setSchemaView(v);
+    drill.leave(); setSchemaView(v);
   };
   useAddressSheet(ref, open, openAddress);
   useRouteGuideSheet(ref, open); // лист из общего поиска (⌘K): состояние маршрута → open
   return scope(
     <div className="gr-column">
       <input
-        type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80}
+        type="search" value={query} onChange={(e) => { drill.leave(); setQuery(e.target.value); }} maxLength={80}
         placeholder="Найти по названию или тексту" aria-label="Найти в справочнике" className="ds-input ds-input--search"
       />
       {!searching && (
         <LineTabs
-          tabs={tabs} value={tab} onPick={setTab} label="Разделы справочника" look="scroll"
+          tabs={tabs} value={tab} onPick={(t) => { drill.leave(); setTab(t); }} label="Разделы справочника" look="scroll"
           aside={tab === 'schemas' ? <SchemaViewSwitch view={schemaView} onPick={pickSchemaView} /> : undefined}
         />
       )}
@@ -81,7 +83,9 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
       {schemaTable && <GuideSchemaTable groups={ref.schemas} guides={schemaGuides} onOpen={open} onMark={markCoping} />}
       {!schemaTable && (searching && found.length === 0
         ? <p className="ds-empty">Ничего не нашлось</p>
-        : <GuideReferenceList groups={searching ? found : ref[tab]} layout={referenceLayout(tab, searching)} onOpen={open} />)}
+        : <GuideReferenceList groups={searching ? found : ref[tab]} layout={referenceLayout(tab, searching)} onOpen={open}
+            drill={drill} back={tabs.find((t) => t.id === tab)?.label}
+          />)}
       {sheets}
     </div>
   );

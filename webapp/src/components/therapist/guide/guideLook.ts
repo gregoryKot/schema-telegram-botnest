@@ -8,7 +8,7 @@ import {
 } from '../../../../../shared/src/theme/entityLook';
 import { getModeById, getSchemaById } from '../../../schemaTherapyData';
 import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/content/modeProposed';
-import { practiceNoteSign, TECHNIQUE_SIGN } from '../../art/guideSignsModel';
+import { practiceNoteSign, TECHNIQUE_SIGN, type GuideSign } from '../../art/guideSignsModel';
 
 /** Нейтральная бумага листа без своей группы (персик). */
 export const TECHNIQUES_HUE: PaperHue = PAPER_HUE.peach;
@@ -30,6 +30,14 @@ export const PRACTICE_GROUP_HUE: Record<PracticeGroupId, PaperHue> = {
   hard: PAPER_HUE.plum,
   therapist: PAPER_HUE.sky,
   method: PAPER_HUE.moss,
+};
+
+/** Знак карточки группы: канал техник и раздел «Для терапевта» на вкладке «Справочника». */
+export const TECHNIQUE_GROUP_SIGN: Record<TechniqueGroupId, GuideSign> = {
+  relationship: 'together', cognitive: 'pebbles', experiential: 'rescript', behavioral: 'pattern_steps', formulation: 'layers', borrowed: 'join',
+};
+export const PRACTICE_GROUP_SIGN: Record<PracticeGroupId, GuideSign> = {
+  start: 'sheets', stuck: 'pause', hard: 'flare', therapist: 'grounded', method: 'horizon',
 };
 
 /** Режим: бумага группы, знак — свой («Сердитый Ребёнок» — Flare) или группы; режим без группы — общий вид режимов. */
