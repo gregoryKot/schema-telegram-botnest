@@ -43,7 +43,7 @@ vi.mock('../api', () => ({
   api: Object.fromEntries([
     'getTherapyClients', 'getTherapyInvites', 'getCardClaims', 'getTherapyTasksForClient', 'getAllTherapyTasks', 'getTherapistNotes',
     'getConceptualization', 'getTherapyClientData', 'getClientSchemaNotes', 'getClientModeNotes',
-    'getTherapyClientHistory', 'getClientDiary', 'saveConceptualization', 'createTask', 'trackEvent', 'getGuideMarks',
+    'getTherapyClientHistory', 'getClientDiary', 'saveConceptualization', 'createTask', 'trackEvent', 'getGuideMarks', 'getTherapyPlan', 'listModeMaps',
   ].map((k) => [k, vi.fn()])),
   reportClientError: vi.fn(),
 }));
@@ -55,6 +55,7 @@ const mockApi = api as unknown as Record<string, Mock>;
 beforeEach(() => {
   vi.clearAllMocks();
   mockApi.getGuideMarks.mockResolvedValue({ marks: [] });
+  mockApi.getTherapyPlan.mockResolvedValue([]); mockApi.listModeMaps.mockResolvedValue([]);
   mockApi.getTherapyClients.mockResolvedValue([{
     telegramId: 7, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
     recentIndexHistory: [], relationCreatedAt: '2026-01-01T00:00:00.000Z', therapyStartDate: null,
