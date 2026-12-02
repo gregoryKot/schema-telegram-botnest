@@ -40,6 +40,9 @@ export const buildEatingDisordersGuide: ConcernGuideBuilder = (tr) => ({
     'abandoned_child',
     'angry_protector',
     'overcontroller',
+    // Неофициальные режимы (вне ALL_MODES): сводка Эдвардса (2022) относит их к этому расстройству.
+    'eating_disordered_oc',
+    'body_checker',
   ],
   schemaIds: [
     'emotional_deprivation',
