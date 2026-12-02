@@ -1,6 +1,6 @@
 // Продолжение telegram.service.onboarding.spec.ts (лимит ~300 строк на файл,
-// CLAUDE.md — вынесено в отдельный файл): accept_consent (легаси-кнопка
-// consent-сообщений, отправленных до слияния экранов согласия),
+// CLAUDE.md — вынесено в отдельный файл): consent:accept — отдельная кнопка
+// согласия на ПДн (и её легаси-имя accept_consent),
 // accept:(ty|vy)/cancel/back:welcome — их непокрытые ветки catch/фолбэк
 // (базовый happy-path уже покрыт telegram.service.spec.ts). treq — вынесен
 // на TelegramAdminService (правило №10 CLAUDE.md), см.
@@ -77,22 +77,30 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-describe('TelegramService — accept_consent (легаси-кнопка)', () => {
-  it('без ожидающей пары — сохраняет согласие и спрашивает форму обращения', async () => {
-    const { service, fakeBot, botService } = makeDeps();
-    service.onModuleInit();
-    const ctx = await runAction(fakeBot, 'accept_consent', { from: { id: 1 } });
-    expect(botService.acceptDisclaimer).toHaveBeenCalledWith(1n);
-    expect(ctx.editMessageText).toHaveBeenCalledWith(
-      expect.stringContaining('как удобнее общаться'),
-      expect.anything(),
-    );
-  });
+describe('TelegramService — consent:accept (согласие на ПДн отдельно)', () => {
+  it.each(['consent:accept', 'accept_consent'])(
+    '%s — сохраняет согласие, следующим шагом 18+ и форма (accept:ty|vy)',
+    async (data) => {
+      const { service, fakeBot, botService } = makeDeps();
+      service.onModuleInit();
+      const ctx = await runAction(fakeBot, data, { from: { id: 1 } });
+      expect(botService.acceptDisclaimer).toHaveBeenCalledWith(1n);
+      expect(botService.updateUserSettings).not.toHaveBeenCalled();
+      const [text, kb] = ctx.editMessageText.mock.calls[0];
+      expect(text).toContain('как удобнее общаться');
+      expect(text).toContain('есть 18');
+      const buttons = kb.reply_markup.inline_keyboard.flat();
+      expect(buttons.map((b: any) => b.callback_data)).toEqual([
+        'accept:ty',
+        'accept:vy',
+      ]);
+    },
+  );
 
   it('editMessageText падает (устаревшее сообщение) — фолбэк на reply', async () => {
     const { service, fakeBot } = makeDeps();
     service.onModuleInit();
-    const ctx = await runAction(fakeBot, 'accept_consent', {
+    const ctx = await runAction(fakeBot, 'consent:accept', {
       from: { id: 1 },
       editMessageText: jest
         .fn()
@@ -104,19 +112,15 @@ describe('TelegramService — accept_consent (легаси-кнопка)', () =>
     );
   });
 
-  it('с ожидающей pair-заявкой (после /start pair_XXX без согласия) — резолвит присоединение', async () => {
+  it('с ожидающей pair-заявкой — в пару не вступает до 18+ и формы', async () => {
     const { service, fakeBot, pairsService } = makeDeps();
     service.onModuleInit();
     await runCommand(fakeBot, 'start', {
       from: { id: 1 },
       payload: 'pair_abc',
     });
-    const ctx = await runAction(fakeBot, 'accept_consent', { from: { id: 1 } });
-    expect(pairsService.joinPair).toHaveBeenCalledWith(1n, 'ABC');
-    expect(ctx.editMessageText).toHaveBeenCalledWith(
-      expect.stringContaining('Вы в паре!'),
-      expect.anything(),
-    );
+    await runAction(fakeBot, 'consent:accept', { from: { id: 1 } });
+    expect(pairsService.joinPair).not.toHaveBeenCalled();
   });
 
   it('ошибка внутри — логируется, не бросает, отвечает попыткой фолбэк-сообщения', async () => {
@@ -127,7 +131,7 @@ describe('TelegramService — accept_consent (легаси-кнопка)', () =>
       },
     });
     service.onModuleInit();
-    const ctx = await runAction(fakeBot, 'accept_consent', { from: { id: 1 } });
+    const ctx = await runAction(fakeBot, 'consent:accept', { from: { id: 1 } });
     // acceptDisclaimer упал до editMessageText/reply — хендлер идёт в catch
     // и шлёт извинение НОВЫМ сообщением: правка стёрла бы кнопку согласия,
     // и «нажать ещё раз» было бы нечего. Ловим реальный вызов, а не «не бросило».
@@ -141,7 +145,7 @@ describe('TelegramService — accept_consent (легаси-кнопка)', () =>
   it('тост пустой и уходит до записи согласия, выбор обращения — после', async () => {
     const { service, fakeBot, botService } = makeDeps();
     service.onModuleInit();
-    const ctx = await runAction(fakeBot, 'accept_consent', { from: { id: 1 } });
+    const ctx = await runAction(fakeBot, 'consent:accept', { from: { id: 1 } });
     expect(ctx.answerCbQuery).toHaveBeenCalledWith();
     const [answered] = ctx.answerCbQuery.mock.invocationCallOrder;
     const [saved] = botService.acceptDisclaimer.mock.invocationCallOrder;
@@ -151,9 +155,26 @@ describe('TelegramService — accept_consent (легаси-кнопка)', () =>
   });
 });
 
+const consented = () => ({
+  botService: { hasAcceptedDisclaimer: jest.fn().mockResolvedValue(true) },
+});
+
 describe('TelegramService — accept:(ty|vy) катастрофические ветки', () => {
+  it('без согласия на ПДн (легаси-кнопка «Принять — на ты») — снова экран согласия, форма не пишется', async () => {
+    const { service, fakeBot, botService } = makeDeps();
+    service.onModuleInit();
+    const ctx = await runAction(fakeBot, 'accept:ty', { from: { id: 1 } });
+    expect(botService.acceptDisclaimer).not.toHaveBeenCalled();
+    expect(botService.updateUserSettings).not.toHaveBeenCalled();
+    const [text, kb] = ctx.editMessageText.mock.calls[0];
+    expect(text).toContain('Соглашение');
+    expect(kb.reply_markup.inline_keyboard.flat()[0].callback_data).toBe(
+      'consent:accept',
+    );
+  });
+
   it('editMessageText падает — фолбэк на reply с тем же текстом', async () => {
-    const { service, fakeBot } = makeDeps();
+    const { service, fakeBot } = makeDeps(consented());
     service.onModuleInit();
     const ctx = await runAction(fakeBot, 'accept:ty', {
       from: { id: 1 },
@@ -165,11 +186,12 @@ describe('TelegramService — accept:(ty|vy) катастрофические в
     );
   });
 
-  it('ошибка записи согласия — тост без текста, извинение новым сообщением, кнопки на месте', async () => {
+  it('ошибка записи формы — тост без текста, извинение новым сообщением, кнопки на месте', async () => {
     jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const { service, fakeBot } = makeDeps({
       botService: {
-        acceptDisclaimer: jest.fn().mockRejectedValue(new Error('db down')),
+        hasAcceptedDisclaimer: jest.fn().mockResolvedValue(true),
+        updateUserSettings: jest.fn().mockRejectedValue(new Error('db down')),
       },
     });
     service.onModuleInit();
@@ -181,16 +203,16 @@ describe('TelegramService — accept:(ty|vy) катастрофические в
     expect(ctx.editMessageText).not.toHaveBeenCalled();
   });
 
-  it('тост пустой и уходит до записи, приветствие — после записи формы', async () => {
-    const { service, fakeBot, botService } = makeDeps();
+  it('тост пустой и уходит до БД, приветствие — после записи формы', async () => {
+    const { service, fakeBot, botService } = makeDeps(consented());
     service.onModuleInit();
     const ctx = await runAction(fakeBot, 'accept:ty', { from: { id: 1 } });
     expect(ctx.answerCbQuery).toHaveBeenCalledWith();
     const [answered] = ctx.answerCbQuery.mock.invocationCallOrder;
-    const [consent] = botService.acceptDisclaimer.mock.invocationCallOrder;
+    const [read] = botService.hasAcceptedDisclaimer.mock.invocationCallOrder;
     const [form] = botService.updateUserSettings.mock.invocationCallOrder;
     const [edited] = ctx.editMessageText.mock.invocationCallOrder;
-    expect(answered).toBeLessThan(consent);
+    expect(answered).toBeLessThan(read);
     expect(form).toBeLessThan(edited);
   });
 });

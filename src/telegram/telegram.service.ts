@@ -20,7 +20,12 @@ import { AnalyticsService } from '../analytics/analytics.service';
 import { parseSourceSlug } from './start-source';
 import { readStartPayload } from './start-payload';
 import { sendStartWelcome } from './telegram.start-welcome';
-import { ADDRESS_PROMPT, WELCOME_TEXT } from './telegram.consent-text';
+import {
+  ADDRESS_PROMPT,
+  addressAckWelcome,
+  CONSENT_TEXT,
+  WELCOME_TEXT,
+} from './telegram.consent-text';
 import {
   handlePairStart,
   PAIR_PREFIX,
@@ -28,6 +33,7 @@ import {
 } from './telegram.pair-start';
 import {
   buildAddressKeyboard,
+  buildConsentKeyboard,
   buildWelcomeKeyboard,
 } from './telegram.keyboards';
 // Ре-экспорт: telegram.notify-actions.service импортирует клавиатуру отсюда.
@@ -276,38 +282,28 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       }
     });
 
-    // Единый экран согласия: кнопка = согласие + 18+ + форма обращения
-    // (этап 4.3 — на один шаг меньше до полезного контента).
+    // Шаг после согласия на ПДн: 18+ и форма обращения. Согласия кнопка не
+    // даёт — без него (легаси-экран «Принять — на ты») снова экран согласия.
     this.bot.action(/^accept:(ty|vy)$/, async (ctx) => {
       try {
-        // Без текста: тост уходит до записи согласия; итог — приветствие ниже.
-        await ctx.answerCbQuery();
+        await ctx.answerCbQuery(); // без текста: итог — приветствие ниже
         const rawId = ctx.from?.id;
         if (!rawId) return;
         const form = (ctx.match as RegExpMatchArray)[1] as AddressForm;
         const userId = await this.accountService.canonicalUserId(rawId);
-        await this.botService.acceptDisclaimer(userId);
+        if (!(await this.botService.hasAcceptedDisclaimer(userId))) {
+          await ctx.editMessageText(CONSENT_TEXT, buildConsentKeyboard());
+          return;
+        }
         await this.botService.updateUserSettings(userId, {
           addressForm: form,
         });
         if (await resumePendingPair(this.pairDeps(), ctx, rawId)) return;
-        const ack = t(
-          form,
-          'Договорились, на «ты». Поменять можно в любой момент в /settings.',
-          'Договорились, на «вы». Поменять можно в любой момент в /settings.',
-        );
-        const welcome = t(
-          form,
-          WELCOME_TEXT,
-          WELCOME_TEXT.replace('Привет!', 'Здравствуйте!'),
-        );
+        const text = addressAckWelcome(form);
         try {
-          await ctx.editMessageText(
-            `${ack}\n\n${welcome}`,
-            buildWelcomeKeyboard(),
-          );
+          await ctx.editMessageText(text, buildWelcomeKeyboard());
         } catch {
-          await ctx.reply(`${ack}\n\n${welcome}`, buildWelcomeKeyboard());
+          await ctx.reply(text, buildWelcomeKeyboard());
         }
       } catch (err) {
         this.logger.error('accept action failed', err);
@@ -318,25 +314,24 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       }
     });
 
-    // Легаси-кнопка старых consent-сообщений, уже отправленных в чаты до
-    // объединения экранов: принимаем согласие и спрашиваем форму отдельно.
-    this.bot.action('accept_consent', async (ctx) => {
+    // Согласие на ПДн — отдельная кнопка (ч. 1 ст. 9 152-ФЗ); accept_consent —
+    // легаси старых сообщений. Пару подхватит accept:(ty|vy) после 18+ и формы.
+    this.bot.action(/^(consent:accept|accept_consent)$/, async (ctx) => {
       try {
-        await ctx.answerCbQuery(); // без текста: итог — выбор обращения ниже
+        await ctx.answerCbQuery(); // без текста: итог — следующий шаг ниже
         const rawId = ctx.from?.id;
         if (rawId) {
           const userId = await this.accountService.canonicalUserId(rawId);
           await this.botService.acceptDisclaimer(userId);
-          if (await resumePendingPair(this.pairDeps(), ctx, rawId)) return;
         }
-        // После согласия — сразу выбор обращения, приветствие покажет addr-хендлер
+        const kb = buildAddressKeyboard('accept');
         try {
-          await ctx.editMessageText(ADDRESS_PROMPT, buildAddressKeyboard());
+          await ctx.editMessageText(ADDRESS_PROMPT, kb);
         } catch {
-          await ctx.reply(ADDRESS_PROMPT, buildAddressKeyboard());
+          await ctx.reply(ADDRESS_PROMPT, kb);
         }
       } catch (err) {
-        this.logger.error('accept_consent action failed', err);
+        this.logger.error('consent:accept action failed', err);
         // Форма ещё не выбрана — «ты», как весь флоу до выбора; кнопка остаётся.
         await ctx.reply(acceptRetryText()).catch(() => null);
       }
