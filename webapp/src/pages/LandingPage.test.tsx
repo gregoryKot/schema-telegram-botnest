@@ -291,7 +291,7 @@ describe('LandingPage — короткие ответы и данные', () => 
   it('«С чем приходят»: названные в ответе темы есть в данных', async () => {
     mockApi.getBookingOptions.mockResolvedValue([]);
     await act(async () => { renderPage(); });
-    expect(answerOf('work')).toBe('отношения, самооценка, тревога, эмиграция, СДВГ и другое');
+    expect(answerOf('work')).toBe('эмиграция, СДВГ и РАС, чувства, идентичность и другое');
     expect(WORK_THEMES.map((t) => t.id)).toEqual(expect.arrayContaining(['relationships', 'self-esteem', 'anxiety', 'emigration', 'neurodivergence']));
     expect(document.getElementById('work')!.textContent).toContain('я сам нейроотличный и с 2018 года живу в эмиграции');
   });
@@ -403,7 +403,7 @@ describe('LandingPage — шапка и футер на телефоне', () =>
     const head = document.querySelector('.pq-top')!;
     expect(Array.from(head.querySelectorAll('a, button')).map((e) => e.textContent)).toEqual(['Записаться']);
     const foot = document.querySelector('.pq-foot')!;
-    expect(Array.from(foot.querySelectorAll('a, button')).map((e) => e.textContent)).toEqual(['Тёмная', 'Telegram', 'Статьи', 'Отзывы', 'Политика конфиденциальности', 'Оферта']);
+    expect(Array.from(foot.querySelectorAll('a, button')).map((e) => e.textContent)).toEqual(['Статьи', 'Отзывы', 'Telegram', 'Тёмная', 'Политика конфиденциальности', 'Оферта']);
     fireEvent.click(screen.getByRole('button', { name: 'Переключить тему' }));
     expect(localStorage.getItem('app_theme')).toBe('dark');
   });

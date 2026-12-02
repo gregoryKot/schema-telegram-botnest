@@ -11,6 +11,8 @@ import { useLandingGoals } from './landing/useLandingGoals';
 import { useHashJump } from './landing/useHashJump';
 import { useSessionPrice } from './landing/useSessionPrice';
 import { PlaqueRows } from './landing/plaqueRows';
+import { toggleRow } from './landing/toggleRow';
+import { AUTHOR_PHOTO, PlaquePhoto } from './landing/PlaquePhoto';
 import { rowForHash } from './landing/plaqueMeta';
 
 // Главная визитки, вид «Табличка на двери»: таблица из восьми раскрывающихся строк, запись, футер.
@@ -26,7 +28,7 @@ export function LandingPage() {
   // Запись скрыта, пока человек не нажал «Записаться» (или не пришёл по ссылке с #booking); bookTick — «прокрути и поставь фокус».
   const [bookingOpen, setBookingOpen] = useState(() => window.location.hash === '#booking');
   const [bookTick, setBookTick] = useState(0);
-  const [photo, setPhoto] = useState('/gregory.jpg');
+  const [photo, setPhoto] = useState(AUTHOR_PHOTO);
   useEffect(() => { api.getSiteContent().then((c) => { if (c.heroPhoto) setPhoto(c.heroPhoto); }).catch(() => {}); }, []);
   useEffect(() => {
     const onHash = () => {
@@ -39,11 +41,7 @@ export function LandingPage() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  const toggle = (id: string) => setOpen((s) => {
-    const next = new Set(s);
-    if (!next.delete(id)) next.add(id);
-    return next;
-  });
+  const toggle = (id: string) => setOpen((s) => toggleRow(s, id));
 
   useEffect(() => {
     if (!bookTick) return;
@@ -79,11 +77,7 @@ export function LandingPage() {
             <BookingEntry />
           </section>
         </div>
-        <figure className="pq-photo">
-          {/* Не utils/hideOnError: импорт оттуда в главный поток сдвигает чанки CSS (check-css-link-order). */}
-          <img src={photo} alt="Григорий Котляревский" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
-          <figcaption>Принимаю онлайн. Камера включена, чай – на ваше усмотрение.</figcaption>
-        </figure>
+        <PlaquePhoto photo={photo} />
       </main>
     </PlaqueFrame>
   );
