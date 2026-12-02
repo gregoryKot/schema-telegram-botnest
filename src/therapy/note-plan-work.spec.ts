@@ -8,7 +8,12 @@ describe('findNotePlanWork', () => {
       { id: 2, date: '2026-11-05', planItemIds: [] },
       { id: 1, date: '2026-10-29', planItemIds: [7] },
     ]);
-    const prisma = { therapistNote: { findMany } } as unknown as PrismaService;
+    const prisma = {
+      therapistNote: { findMany },
+      therapyPlanItem: {
+        findMany: jest.fn().mockResolvedValue([{ id: 7 }, { id: 9 }]),
+      },
+    } as unknown as PrismaService;
 
     const result = await findNotePlanWork(prisma, 10n, -57n);
 

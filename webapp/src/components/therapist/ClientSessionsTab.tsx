@@ -53,7 +53,7 @@ export function ClientSessionsTab({ detail, takeFocus }: Props) {
         </div>
         {noteError && <div className="tb-error">{noteError}</div>}
       </div>
-      <SessionArchive page={notesPage} removeNote={removeNote} takeFocus={takeFocus} customModes={customModes} clientId={detail.selectedClient?.telegramId} />
+      <SessionArchive page={notesPage} removeNote={removeNote} takeFocus={takeFocus} customModes={customModes} clientId={detail.selectedClient?.telegramId} onOpenPlan={() => detail.setClientTab('plan')} />
     </div>
   );
 }

@@ -612,6 +612,7 @@ model TherapistNote {
   text        String
   work        Json     @default("[]") // «Что делали»: шифротекст-строка (SessionWorkItem[]), [] — пунктов нет
   planItemIds Int[]    @default([]) // пункты плана (TherapyPlanItem.id), над которыми работали; без FK, как clientId
+  activatedPlanItemIds Int[] @default([]) // из planItemIds: пункты, которые эта запись перевела planned → active; удаление записи вернёт их
   createdAt   DateTime @default(now())
 
   @@index([therapistId, clientId, createdAt])
