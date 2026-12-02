@@ -27,7 +27,7 @@ export function PlaqueFrame({ children, booking }: FrameProps) {
   );
 }
 
-/** Layout-маршрут внутренних страниц визитки (отзывы, запись, юридические). Статьи — под PracticeBrand. */
+/** Layout-маршрут внутренних страниц визитки (статьи, отзывы, запись, юридические). */
 export function PlaqueShell() {
   return <PlaqueFrame><div className="pq-page"><Outlet /></div></PlaqueFrame>;
 }
