@@ -20,6 +20,9 @@ import { BOOKING_PII_RETENTION_MONTHS } from '../../booking/booking-retention.se
 const ROOT = resolve(__dirname, '..', '..', '..');
 
 const PRIVACY_PAGE = 'webapp/src/pages/PrivacyPage.tsx';
+// Строка срока — общая константа Политики и согласия на запись (/booking/consent).
+const RETENTION_TEXT = 'webapp/src/legal/consentTexts.ts';
+const BOOKING_CONSENT_PAGE = 'webapp/src/pages/BookingConsentPage.tsx';
 const EXPORT_SERVICE = 'src/account/data-export.service.ts';
 const INTRO_LEAD_SERVICE = 'src/booking/intro-lead-retention.service.ts';
 
@@ -41,14 +44,18 @@ describe('срок обезличивания броней: код ↔ обещ�
     const text = read(PRIVACY_PAGE);
     // Строка таблицы «Сроки хранения» про данные формы записи — она и обещает
     // срок человеку, который записался на консультацию.
-    expect(text).toContain('Данные формы записи');
-    expect(text).toContain(TERM);
+    expect(text).toContain("['Данные формы записи: имя, контакт, текст запроса', BOOKING_RETENTION]");
+    expect(read(RETENTION_TEXT)).toContain(TERM);
+  });
+
+  it(`${BOOKING_CONSENT_PAGE}: согласие на запись берёт тот же срок`, () => {
+    expect(read(BOOKING_CONSENT_PAGE)).toContain('{BOOKING_RETENTION}');
   });
 
   it(`${PRIVACY_PAGE}: заявка без консультации — отсчёт от подачи, как в коде`, () => {
     // Заявка с формы знакомства (IntroLead) обезличивается тем же сроком, но
     // от createdAt: даты консультации у неё нет. Политика обязана это назвать.
-    expect(read(PRIVACY_PAGE).replace(/\s+/g, ' ')).toContain(
+    expect(read(RETENTION_TEXT).replace(/\s+/g, ' ')).toContain(
       'после даты консультации или подачи заявки, если консультации не было',
     );
     const leads = read(INTRO_LEAD_SERVICE);
@@ -71,7 +78,7 @@ describe('срок обезличивания броней: код ↔ обещ�
     // Иначе тест ничего не доказывает: проверяем, что совпадение не случайно,
     // а именно по числу из константы (правило №15 п.2).
     const other = `${BOOKING_PII_RETENTION_MONTHS + 1} месяц`;
-    expect(read(PRIVACY_PAGE)).not.toContain(other);
+    expect(read(RETENTION_TEXT)).not.toContain(other);
     expect(read(EXPORT_SERVICE)).not.toContain(other);
   });
 });
