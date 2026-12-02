@@ -4,7 +4,7 @@ import { normalizeSearchText } from '../../../../shared/src/utils/searchNormaliz
 import { bodyKey } from './guideReferenceBody';
 import { leafGroups } from './guideReferenceCoping';
 import type { Reference, ReferenceItem, ReferenceTexts } from './guideReferenceModel';
-import { allModeGuides } from './guideReferenceProposed';
+import { allModeGuides, allSchemaGuides } from './guideReferenceProposed';
 import { parseSearchQuery, textTokens } from '../../../../shared/src/search/searchQuery';
 
 /**
@@ -81,7 +81,7 @@ export function buildAnswerSources(texts: ReferenceTexts, tr: Tr): AnswerSources
       related: { technique: g.techniques },
     });
   });
-  texts.buildSchemaDomainGuides(tr).flatMap((d) => d.schemas).forEach((s) => {
+  allSchemaGuides(texts, tr).forEach((s) => {
     s.techniques.forEach((t) => use(bodyKey({ kind: 'technique', id: t }), 'schema', s.schemaId));
     s.modeIds.forEach((m) => use(bodyKey({ kind: 'mode', id: m }), 'schema', s.schemaId));
     sources.set(bodyKey({ kind: 'schema', id: s.schemaId }), {

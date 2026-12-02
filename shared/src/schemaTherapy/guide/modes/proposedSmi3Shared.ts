@@ -2,6 +2,7 @@ import type { ModeGuide, SchemaGuide, Tr } from '../types';
 import { SCHEMA_DOMAIN_BUILDERS } from '../schemas/domains';
 import { SCHEMA_DOMAINS } from '../../content/schemaDomains';
 import { getModeById } from '../../schemaTherapyData';
+import { getProposedSchemaById } from '../../content/schemaProposed';
 import { MODE_BUILDERS } from './all';
 
 // Режимы SMI-3 (#2079): табл. 1 [Мамали, 2026] даёт только название, вид и связанные схемы, определений нет.
@@ -24,10 +25,21 @@ export type Smi3Spec = {
 const schemaName = (id: string): string => {
   for (const d of SCHEMA_DOMAINS)
     for (const s of d.schemas) if (s.id === id) return s.name;
+  const proposed = getProposedSchemaById(id);
+  if (proposed) return proposed.name;
   throw new Error(`нет схемы ${id}`);
 };
 
 type Work = Omit<ModeGuide, 'modeId' | 'what' | 'more'>;
+
+// Неофициальная схема без базового режима: работы источник не даёт, раздел короче.
+const NO_WORK: Work = {
+  goal: '',
+  voice: [],
+  techniques: [],
+  betweenSessions: [],
+  sources: '',
+};
 
 const fromSchema = (s: SchemaGuide, name: string): Work => {
   const experiential = s.interventions.find((i) => EXPERIENTIAL.test(i));
@@ -72,14 +84,19 @@ export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
     const names = schemaIds.map((id) => `«${schemaName(id)}»`).join(', ');
     const base = baseModeId ? modes.get(baseModeId) : undefined;
     const schema = schemas.get(schemaIds[0]);
-    if (baseModeId ? !base : !schema)
+    const bare = !base && !schema && !!getProposedSchemaById(schemaIds[0]);
+    if (baseModeId ? !base : !schema && !bare)
       throw new Error(`нет раздела для ${modeId}`);
     const work = base
       ? fromMode(base)
-      : fromSchema(schema!, schemaName(schemaIds[0]));
+      : schema
+        ? fromSchema(schema, schemaName(schemaIds[0]))
+        : NO_WORK;
     const from = base
       ? `работа — как с режимом ${getModeById(base.modeId)?.name}`
-      : 'суть и работа выводятся из раздела схемы';
+      : bare
+        ? 'работы для него источник не описывает'
+        : 'суть и работа выводятся из раздела схемы';
     const linked = schemaIds.length > 1 ? 'связанные схемы' : 'связанная схема';
     const what = `${kind[0].toUpperCase()}${kind.slice(1)} в переформулированной модели Арнтца и соавторов (2021), ${linked} — ${names}; вошёл в опросник SMI-3 [Мамали, 2026]. Определения статья не даёт: ${from}.${kind.includes('инверсия') ? ' Работа — с лежащей под режимом схемой, не с поведением инверсии.' : ''}`;
     const needLine =
@@ -98,7 +115,9 @@ export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
       ...work,
       what,
       more: [...more, ...needLine],
-      sources: `[Мамали, 2026], ${work.sources}`,
+      sources: work.sources
+        ? `[Мамали, 2026], ${work.sources}`
+        : '[Мамали, 2026]',
     };
   });
 }
