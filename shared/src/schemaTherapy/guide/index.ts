@@ -13,6 +13,7 @@ import { MODE_BUILDERS } from './modes/all';
 import { withSessionSigns } from './modes/arntzModeMore';
 import { buildProposedModeGuides } from './modes/proposed';
 import { SCHEMA_DOMAIN_BUILDERS } from './schemas/domains';
+import { buildProposedSchemaGuides } from './schemas/proposed';
 import { TECHNIQUE_BUILDERS } from './techniques/allSimpson';
 import { buildPracticeNotes } from './practiceArntzAll';
 
@@ -49,7 +50,10 @@ export function buildSchemaGuides(tr: Tr): SchemaGuide[] {
   return buildSchemaDomainGuides(tr).flatMap((d) => d.schemas);
 }
 
-/** Раздел схемы и «общее для домена»; null — у схемы нет раздела. */
+/** Разделы неофициальных схем (#2079): только справочник, вне SCHEMA_DOMAINS. */
+export { buildProposedSchemaGuides };
+
+/** Раздел схемы, в том числе неофициальной (домена у неё нет), и «общее для домена»; null — раздела нет. */
 export function schemaGuide(
   tr: Tr,
   schemaId: string,
@@ -58,7 +62,10 @@ export function schemaGuide(
     const guide = d.schemas.find((g) => g.schemaId === schemaId);
     if (guide) return { guide, domainNote: d.note };
   }
-  return null;
+  const proposed = buildProposedSchemaGuides(tr).find(
+    (g) => g.schemaId === schemaId,
+  );
+  return proposed ? { guide: proposed, domainNote: '' } : null;
 }
 
 /** Раздел «Для терапевта» «Справочника». */
