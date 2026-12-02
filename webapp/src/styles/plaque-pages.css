@@ -48,3 +48,41 @@ a.pq-sum { box-sizing: border-box; text-decoration: none; }
   .pq-links .pq-lead { font-size: 21px; }
   .pq-links .pq-photo { display: none; }
 }
+
+/* Статьи: строка списка — ссылка целиком (дата слева серым, заголовок и описание справа), тело статьи — колонка не шире 65ch. */
+.pq-art { display: flex; flex-wrap: wrap; gap: 6px 28px; padding: 20px 0; min-height: 44px; box-sizing: border-box; text-decoration: none; }
+.pq-art-meta { flex: 0 0 150px; font-size: 15px; line-height: 1.5; color: var(--pq-grey); }
+.pq-art-body { flex: 1 1 300px; min-width: 0; display: block; }
+.pq-art h2 { margin: 0 0 6px; font-size: 20px; line-height: 1.3; font-weight: 700; }
+.pq-art p { margin: 0; max-width: 620px; font-size: 17px; line-height: 1.5; color: var(--pq-grey); }
+a.pq-art:hover h2, a.pq-art:focus-visible h2 { text-decoration: underline; text-underline-offset: 4px; }
+.pq-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.pq-back { margin-bottom: 12px; }
+.pq-alert { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin: 24px 0; }
+.pq-alert p { margin: 0; font-size: 17px; line-height: 1.5; }
+.pq-skel-head { margin: 18px 0 20px; }
+.pq-skel-rule { margin: 28px 0 32px; }
+.pq-h1--article { font-size: clamp(24px, 4.6vw, 44px); overflow-wrap: break-word; }
+.pq-page .pq-lead--article { font-size: clamp(18px, 4.4vw, 22px); line-height: 1.5; font-weight: 500; margin-bottom: 32px; }
+.pq-note + .pq-h1--article { margin-top: 12px; }
+
+.plaque .pq-prose { max-width: 65ch; margin-top: 32px; font-size: 18px; line-height: 1.6; color: var(--pq-ink); }
+.plaque .pq-prose p, .plaque .pq-prose li { margin: 0 0 16px; font-size: inherit; line-height: inherit; color: inherit; }
+.plaque .pq-prose li { margin-bottom: 8px; }
+.plaque .pq-prose h2, .plaque .pq-prose h3 { padding: 0; border: 0; color: inherit; text-transform: none; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; }
+.plaque .pq-prose h2 { margin: 48px 0 16px; font-size: clamp(21px, 5vw, 25px); line-height: 1.18; letter-spacing: -0.02em; }
+.plaque .pq-prose h3 { margin: 32px 0 12px; font-size: 19px; line-height: 1.25; letter-spacing: -0.01em; }
+.plaque .pq-prose h2:first-child { margin-top: 0; padding: 0; }
+.plaque .pq-prose strong { font-weight: 700; color: inherit; }
+.plaque .pq-prose a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.plaque .pq-prose ul, .plaque .pq-prose ol { margin: 0 0 16px; padding-left: 1.4em; }
+.plaque .pq-prose hr { border: 0; border-top: 1px solid var(--paper-sunk); margin: 32px 0; }
+.plaque .pq-prose table { display: block; overflow-x: auto; width: 100%; margin: 24px 0; border-collapse: collapse; font-size: 16px; color: inherit; }
+.plaque .pq-prose th, .plaque .pq-prose td { padding: 10px 16px 10px 0; text-align: left; font-size: inherit; color: inherit; }
+.plaque .pq-prose th { font-weight: 700; border-bottom: 3px solid var(--pq-ink); }
+.plaque .pq-prose td { border-bottom: 1px solid var(--paper-sunk); line-height: 1.5; }
+/* Схемы внутри текста: заливка и линии — на токенах «Таблички»; белый текст по залитому узлу уходит в цвет бумаги (в тёмной теме узел белый). */
+.plaque .pq-prose figure.dg { margin: 32px 0; padding: 20px 16px 16px; background: none; border: 1px solid var(--pq-ink); border-radius: 0; }
+.plaque .pq-prose figure.dg figcaption { color: var(--pq-grey); }
+.plaque .dg-t-on, .plaque .dg-s-on, .plaque .dg-cap-on { fill: var(--pq-paper); }
+.pq-nobr { white-space: nowrap; }
