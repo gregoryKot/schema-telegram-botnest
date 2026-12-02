@@ -49,6 +49,7 @@ export class TherapyPlanService {
     const rows = await this.prisma.therapyPlanItem.findMany({
       where: { therapistId, clientId },
       orderBy: [{ position: 'asc' }, { id: 'asc' }],
+      include: { task: { select: { done: true } } },
     });
     return rows.map(toView);
   }
@@ -137,6 +138,7 @@ export class TherapyPlanService {
     const row = await this.prisma.therapyPlanItem.update({
       where: { id: item.id },
       data,
+      include: { task: { select: { done: true } } },
     });
     return toView(row);
   }
