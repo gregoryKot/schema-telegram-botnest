@@ -1,5 +1,8 @@
 // Выбор коммита для суточной выкатки (scripts/release-pick.mjs): на прод уходит
 // только зелёный коммит main, красный main поднимает сигнал, повтор — без пуша.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { runGate } from './gate-sandbox';
 
 const sha = (c: string) => c.repeat(40);
@@ -125,6 +128,112 @@ describe('release-pick.mjs', () => {
     expect(pick(input, ['--manual'])).toMatchObject({
       action: 'release',
       sha: A,
+    });
+  });
+
+  describe('срез 20:00 UTC', () => {
+    const at = (iso: string) => Date.parse(iso);
+    const base = (dates: Record<string, string>, now: string) => ({
+      commits: [A, B, C],
+      dates,
+      runs: [done(A, 'success'), done(B, 'success')],
+      deployed: C,
+      now: at(now),
+    });
+
+    it('коммит до среза уходит, коммит после среза ждёт', () => {
+      const input = base(
+        { [A]: '2026-12-02T20:30:00Z', [B]: '2026-12-02T19:00:00Z' },
+        '2026-12-02T21:00:00Z',
+      );
+      expect(pick(input)).toMatchObject({ action: 'release', sha: B });
+    });
+
+    it('запуск в 19:59 берёт срез вчерашних 20:00', () => {
+      const dates = {
+        [A]: '2026-12-02T10:00:00Z',
+        [B]: '2026-12-01T19:00:00Z',
+      };
+      expect(pick(base(dates, '2026-12-02T19:59:00Z'))).toMatchObject({
+        action: 'release',
+        sha: B,
+      });
+      expect(pick(base(dates, '2026-12-02T20:01:00Z'))).toMatchObject({
+        action: 'release',
+        sha: A,
+      });
+    });
+
+    it('все новые после среза — none без сигнала; ручной запуск срез игнорирует', () => {
+      const input = base(
+        { [A]: '2026-12-02T20:30:00Z', [B]: '2026-12-02T20:10:00Z' },
+        '2026-12-02T21:00:00Z',
+      );
+      expect(pick(input)).toMatchObject({ action: 'none', mainRed: 'false' });
+      expect(pick(input, ['--manual'])).toMatchObject({
+        action: 'release',
+        sha: A,
+      });
+    });
+
+    it('зелёный до среза + красный после — выкатка зелёного, сигнала нет', () => {
+      const input = {
+        ...base(
+          { [A]: '2026-12-02T20:30:00Z', [B]: '2026-12-02T19:00:00Z' },
+          '2026-12-02T21:00:00Z',
+        ),
+        runs: [done(A, 'failure'), done(B, 'success')],
+      };
+      expect(pick(input)).toMatchObject({
+        action: 'release',
+        sha: B,
+        mainRed: 'false',
+      });
+    });
+  });
+
+  it('час среза в release-pick.mjs и в пробе releaseLag совпадает', () => {
+    const root = join(__dirname, '../../..');
+    const mjs = readFileSync(join(root, 'scripts/release-pick.mjs'), 'utf8');
+    const ts = readFileSync(
+      join(root, 'src/infra/self-check/probe-release-lag.ts'),
+      'utf8',
+    );
+    const hour = /RELEASE_CUT_HOUR_UTC = (\d+)/.exec(mjs)?.[1];
+    expect(hour).toBeDefined();
+    expect(/RELEASE_CUT_HOUR_UTC = (\d+)/.exec(ts)?.[1]).toBe(hour);
+  });
+
+  it('release.yml запускается от завершения CI (расписание GitHub ненадёжно)', () => {
+    const yml = readFileSync(
+      join(__dirname, '../../../.github/workflows/release.yml'),
+      'utf8',
+    );
+    const ci = readFileSync(
+      join(__dirname, '../../../.github/workflows/ci.yml'),
+      'utf8',
+    );
+    const ciName = /^name: (.+)$/m.exec(ci)![1].trim();
+    expect(yml).toMatch(
+      /workflow_run:\s+workflows: \[CI\]\s+types: \[completed\]/,
+    );
+    expect(ciName).toBe('CI');
+  });
+
+  it('release-pick-live: даты коммитов берутся из commit.committer.date', () => {
+    const live = join(__dirname, '../../../scripts/release-pick-live.mjs');
+    const code = `
+      const sha = 'a'.repeat(40);
+      globalThis.fetch = async (url) => ({ ok: true, status: 200, json: async () =>
+        url.includes('/commits?') ? [{ sha, commit: { committer: { date: '2026-12-02T10:00:00Z' } } }]
+        : url.includes('/runs') ? { workflow_runs: [] } : { commit: { message: 'x' } } });
+      const { loadLive } = await import(${JSON.stringify(live)});
+      console.log(JSON.stringify((await loadLive()).dates));`;
+    const res = spawnSync('node', ['--input-type=module', '-e', code], {
+      encoding: 'utf8',
+    });
+    expect(JSON.parse(res.stdout)).toEqual({
+      ['a'.repeat(40)]: '2026-12-02T10:00:00Z',
     });
   });
 });

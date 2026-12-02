@@ -164,6 +164,14 @@
     ],
     "spec": "src/infra/s3-sigv4.spec.ts"
   },
+  "src/infra/self-check/probe-release-lag.ts": {
+    "status": "recorded",
+    "fixtures": [
+      "github-production-commit.json",
+      "github-ci-push-runs.json"
+    ],
+    "spec": "src/infra/self-check/probe-release-lag.spec.ts"
+  },
   "src/infra/self-check/ci-runs-github.ts": {
     "status": "recorded",
     "fixtures": [
