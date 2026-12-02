@@ -11,21 +11,18 @@ export const buildProposedSmi3AngryGuides: ModeGuideBuilder = (tr) =>
   smi3Sections(tr, [
     {
       modeId: 'aggrieved_child',
-      schemaIds: ['self_sacrifice'],
       kind: ANGRY,
       baseModeId: 'angry_child',
       more: [CATEGORY],
     },
     {
       modeId: 'protesting_child',
-      schemaIds: ['punitiveness_self'],
       kind: ANGRY,
       baseModeId: 'angry_child',
       more: [CATEGORY],
     },
     {
       modeId: 'rebellious_child',
-      schemaIds: ['enmeshment', 'subjugation', 'unrelenting_standards'],
       kind: ANGRY,
       baseModeId: 'angry_child',
       more: [
@@ -35,20 +32,12 @@ export const buildProposedSmi3AngryGuides: ModeGuideBuilder = (tr) =>
     },
     {
       modeId: 'sulking_child',
-      schemaIds: [
-        'enmeshment',
-        'insufficient_self_control',
-        'approval_seeking',
-        'unrelenting_standards',
-        'punitiveness_self',
-      ],
       kind: ANGRY,
       baseModeId: 'angry_child',
       more: [CATEGORY],
     },
     {
       modeId: 'punitive_lecturer',
-      schemaIds: ['punitiveness_others'],
       kind: 'режим Критика (в табл. 1 — нормативный, «родительский» режим)',
       more: [
         'Пример пункта опросника — человек указывает другим на их недостатки. Карающий Критик в табл. 1 связан с Пунитивностью на себя, а этот — с Пунитивностью на других: строгость обращена наружу [Мамали, 2026].',
@@ -56,11 +45,7 @@ export const buildProposedSmi3AngryGuides: ModeGuideBuilder = (tr) =>
     },
     {
       modeId: 'idealizer',
-      schemaIds: ['mistrust'],
       kind: 'копинг-инверсия',
-      more: [
-        'Вторая связанная схема по табл. 1 — Несправедливость, неофициальная [Мамали, 2026].',
-        'Цель — реалистичное доверие, а не подозрительность.',
-      ],
+      more: ['Цель — реалистичное доверие, а не подозрительность.'],
     },
   ]);

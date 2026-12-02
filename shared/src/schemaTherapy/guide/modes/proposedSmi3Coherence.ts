@@ -15,7 +15,6 @@ export const buildProposedSmi3CoherenceGuides: ModeGuideBuilder = (tr) =>
   smi3Sections(tr, [
     {
       modeId: 'victimized_child',
-      schemaIds: ['unfairness'],
       kind: KIND,
       baseModeId: 'vulnerable_child',
       more: [
@@ -27,7 +26,6 @@ export const buildProposedSmi3CoherenceGuides: ModeGuideBuilder = (tr) =>
     },
     {
       modeId: 'confused_child',
-      schemaIds: ['incoherent_identity'],
       kind: KIND,
       baseModeId: 'vulnerable_child',
       more: [
@@ -39,7 +37,6 @@ export const buildProposedSmi3CoherenceGuides: ModeGuideBuilder = (tr) =>
     },
     {
       modeId: 'disconnected_child',
-      schemaIds: ['incomprehensible_world'],
       kind: KIND,
       baseModeId: 'vulnerable_child',
       more: [
@@ -51,7 +48,6 @@ export const buildProposedSmi3CoherenceGuides: ModeGuideBuilder = (tr) =>
     },
     {
       modeId: 'pretender',
-      schemaIds: ['incoherent_identity', 'incomprehensible_world'],
       kind: 'копинг-инверсия',
       more: [
         'Инверсия живёт так, будто верно обратное схеме: здесь — будто с тем, кто человек и как устроен мир, всё ясно.',

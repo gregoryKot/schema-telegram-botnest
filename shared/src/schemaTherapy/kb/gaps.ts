@@ -124,3 +124,5 @@ export const TEXT_MENTIONS_WITHOUT_LINK: Readonly<Record<string, KbGap>> = {
     why: '«нейронормативный образ Здорового Взрослого» — представление о норме, а не техника в воображении',
   },
 };
+
+export { PROPOSED_MODES_WITHOUT_LINKS } from './gapsProposedModes';

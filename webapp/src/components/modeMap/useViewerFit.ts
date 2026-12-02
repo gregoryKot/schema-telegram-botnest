@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNodesInitialized, useReactFlow, useReactFlowStoreApi } from '@xyflow/react';
 import { FIT_PADDING, READABLE_ZOOM, mainNodeId, viewerFitPlan } from './viewerFit';
 
+// В @xyflow/react 13 число в padding — пиксели (0.12 → 0px), доля холста — только процентом.
+const FIT_VIEW_PADDING: `${number}%` = `${Math.round(FIT_PADDING * 100)}%`;
+
 /**
  * Вид карты у клиента: при открытии — целиком или читаемым фрагментом вокруг главной фигуры
  * (viewerFit.ts); `showAll` — кнопка «показать всё». Ждёт, пока холст измерит фигуры.
@@ -12,7 +15,7 @@ export function useViewerFit(): { showAll: () => void } {
   const ready = useNodesInitialized();
   const opened = useRef(false);
 
-  const showAll = useCallback(() => { void fitView({ padding: FIT_PADDING }); }, [fitView]);
+  const showAll = useCallback(() => { void fitView({ padding: FIT_VIEW_PADDING }); }, [fitView]);
 
   useEffect(() => {
     if (!ready || opened.current) return;
