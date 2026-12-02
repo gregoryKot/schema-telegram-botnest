@@ -1,6 +1,6 @@
 import type { TherapyClientSummary } from '../../api';
 import { fmtDate, todayStr } from '../../utils/format'; import { DateField } from '../DateField';
-import { upcomingSession } from '../../../../shared/src/therapy/upcomingSession';
+import { utcCalendarDay } from '../../../../shared/src/utils/calendarDate'; import { upcomingSession } from '../../../../shared/src/therapy/upcomingSession';
 import { SessionDateTimeFields } from '../../../../shared/src/therapy/SessionDateTimeFields';
 import { sessionInputHint, sessionToSave, startDateHint } from '../../../../shared/src/therapy/sessionInput';
 import { nextSessionLabel } from './clientSheetHelpers';
@@ -52,7 +52,7 @@ export function StartDateCard({ selectedClient, detail }: Props) {
       ) : (
         <div className="tk-start">
           <span>{start ? fmtDate(start) : <span className="tk-meet-none">Не указана</span>}</span>
-          <button className="ds-link" onClick={() => { setEditingStartDate(true); setLocalStartDate(start ?? ''); }}>{start ? 'Изменить →' : 'Указать →'}</button>
+          <button className="ds-link" onClick={() => { setEditingStartDate(true); setLocalStartDate(start ? utcCalendarDay(start) : ''); }}>{start ? 'Изменить →' : 'Указать →'}</button>
         </div>
       )}
     </div>
