@@ -6,24 +6,24 @@ import {
 } from './login-ticket-metrics.format';
 import { OneTapMetrics, formatOneTap } from './one-tap-metrics.format';
 import { renderLoginMethods } from './oauth-login-metrics';
+import { renderLoginConfirm } from './login-confirm-metrics';
 
-// Счётчики пути входа по билету для /stats. Событие пишет только
-// LoginTicketService (src/auth/login-ticket/login-ticket.report.ts), всегда
-// с userId = null — фильтр ниже поэтому обязателен, а не декоративен:
-// /api/event открыт авторизованным клиентам, и без него отчёт о здоровье
-// входа мог бы накрутить любой из них. Образец — auth-health-metrics.service.
+// Счётчики пути входа по билету для /stats. Событие пишет только LoginTicketService (login-ticket.report.ts),
+// всегда с userId = null — фильтр ниже обязателен: /api/event открыт авторизованным клиентам, и без него отчёт
+// о здоровье входа мог бы накрутить любой из них. Образец — auth-health-metrics.service.
 @Injectable()
 export class LoginTicketMetricsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Блок /stats: вход по коду, окно Google (история), вход через VK и Яндекс, приглашение добавить почту. */
+  /** Блок /stats: вход по коду, сверка входа, окно Google (история), VK и Яндекс, приглашение добавить почту. */
   async render(): Promise<string> {
-    const [ticket, oneTap, methods] = await Promise.all([
+    const [ticket, confirm, oneTap, methods] = await Promise.all([
       this.getMetrics(),
+      renderLoginConfirm(this.prisma),
       this.getOneTap(),
       renderLoginMethods(this.prisma),
     ]);
-    return `${formatLoginTicket(ticket)}\n\n${formatOneTap(oneTap)}\n\n${methods}`;
+    return `${formatLoginTicket(ticket)}\n\n${confirm}\n\n${formatOneTap(oneTap)}\n\n${methods}`;
   }
 
   /** Входы через окно Google за неделю — те же правила: только userId IS NULL. */

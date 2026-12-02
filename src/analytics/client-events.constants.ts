@@ -1,7 +1,5 @@
-// События, которые вправе слать клиент через POST /api/event. Остальное из
-// ANALYTICS_EVENTS (вход, слияние, крон, бот, анонимные) пишет только сервер
-// или /api/public-event — иначе клиент подделал бы /stats. Новое событие
-// фронта — добавить сюда (сверка — client-events.spec.ts).
+// События, которые вправе слать клиент через POST /api/event. Остальное из ANALYTICS_EVENTS (вход, слияние, крон, бот,
+// анонимные) пишет только сервер или /api/public-event — иначе клиент подделал бы /stats. Сверка — client-events.spec.ts.
 import type { ANALYTICS_EVENTS } from './analytics.constants';
 
 export const CLIENT_ANALYTICS_EVENTS = [
@@ -15,6 +13,8 @@ export const CLIENT_ANALYTICS_EVENTS = [
   'onboarding_step',
   'home_screen_offer',
   'login_method_offer',
+  'login_confirm_open',
+  'login_confirm_result',
   'journey_open',
   'ysq_help_open',
   'mode_card_saved',
