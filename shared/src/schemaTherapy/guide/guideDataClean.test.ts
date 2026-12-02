@@ -149,7 +149,11 @@ describe('данные справочника приведены к одному
     // Короткий раздел режима SMI-3 (работа — в разделе схемы, переход в «Связано»): обязательные по типу
     // techniques и betweenSessions пусты; у остальных неофициальных режимов правило общее.
     const short = (o: object) =>
-      'sources' in o && o.sources === '[Мамали, 2026]';
+      'sources' in o &&
+      String(o.sources).startsWith('[Мамали, 2026]') &&
+      'techniques' in o &&
+      Array.isArray(o.techniques) &&
+      o.techniques.length === 0;
     const proposed = collect(buildProposedModeGuides(ty), (o) =>
       isEntry(o)
         ? [short(o) ? { ...o, techniques: 1, betweenSessions: 1 } : o]

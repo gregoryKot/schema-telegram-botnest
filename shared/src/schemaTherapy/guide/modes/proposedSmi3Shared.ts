@@ -17,6 +17,8 @@ export type Smi3Spec = {
   baseModeId?: string;
   /** Своё из табл. 1: категория по потребности, соседние режимы той же схемы. */
   more?: string[];
+  /** Ещё источник, на который ссылается `more`, кроме табл. 1. */
+  cite?: string;
 };
 
 const schemaName = (id: string): string => {
@@ -67,7 +69,7 @@ export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
   const modes = new Map(
     MODE_BUILDERS.flatMap((b) => b(tr)).map((m) => [m.modeId, m]),
   );
-  return specs.map(({ modeId, kind, baseModeId, more = [] }) => {
+  return specs.map(({ modeId, kind, baseModeId, more = [], cite }) => {
     const schemaIds = schemaIdsOf(tr, modeId);
     const names = schemaIds.map((id) => `«${schemaName(id)}»`).join(', ');
     const base = baseModeId ? modes.get(baseModeId) : undefined;
@@ -80,7 +82,7 @@ export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
         : 'работы для него источник не описывает';
     const linked = schemaIds.length > 1 ? 'связанные схемы' : 'связанная схема';
     const inversion = kind.includes('инверсия');
-    const what = `${kind[0].toUpperCase()}${kind.slice(1)} в переформулированной модели Арнтца и соавторов (2021), ${linked} — ${names}; вошёл в опросник SMI-3 [Мамали, 2026]. Определения статья не даёт: ${from}.${inversion ? ' Работа — с лежащей под режимом схемой, не с поведением инверсии.' : ''}`;
+    const what = `${kind[0].toUpperCase()}${kind.slice(1)} в переформулированной модели Арнтца и соавторов (2021), ${linked} — ${names}; вошёл в опросник SMI-3 [Мамали, 2026]. Определения в табл. 1 нет: ${from}.${inversion ? ' Работа — с лежащей под режимом схемой, не с поведением инверсии.' : ''}`;
     const first = `«${schemaName(schemaIds[0])}»`;
     const needLine =
       !base && official
@@ -98,9 +100,9 @@ export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
       ...(base ? fromMode(base) : NO_WORK),
       what,
       more: [...more, ...needLine],
-      sources: base?.sources
-        ? `[Мамали, 2026], ${base.sources}`
-        : '[Мамали, 2026]',
+      sources: ['[Мамали, 2026]', cite, base?.sources]
+        .filter(Boolean)
+        .join(', '),
     };
   });
 }

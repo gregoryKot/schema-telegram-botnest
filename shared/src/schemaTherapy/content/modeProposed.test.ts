@@ -11,7 +11,8 @@ import { getProposedModeById, PROPOSED_MODES } from './modeProposed';
 const tr = (ty: string) => ty;
 const guides = buildProposedModeGuides(tr);
 // Режим SMI-3 без базового режима: работа — в разделе схемы, сам раздел короткий.
-const isBare = (g: { sources: string }) => g.sources === '[Мамали, 2026]';
+const isBare = (g: { sources: string; techniques: unknown[] }) =>
+  g.sources.startsWith('[Мамали, 2026]') && g.techniques.length === 0;
 
 describe('неофициальные режимы справочника (#2079)', () => {
   it('id уникальны и не пересекаются с базовыми режимами', () => {
@@ -32,7 +33,9 @@ describe('неофициальные режимы справочника (#2079)
     for (const g of guides) {
       if (isBare(g)) {
         expect(g.techniques, g.modeId).toEqual([]);
-        expect(g.sources, g.modeId).toBe('[Мамали, 2026]');
+        expect(g.sources, g.modeId).toMatch(
+          /^\[Мамали, 2026\](, \[Арнтц, 2021\])?$/,
+        );
         continue;
       }
       expect(g.techniques.length, g.modeId).toBeGreaterThanOrEqual(2);
