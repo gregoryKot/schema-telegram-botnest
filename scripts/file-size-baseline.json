@@ -3909,7 +3909,7 @@
   "webapp/src/components/therapist/ClientMeetings.tsx": 32,
   "webapp/src/components/therapist/clientMeetingsModel.ts": 8,
   "webapp/src/components/therapist/ClientMemoCard.tsx": 63,
-  "webapp/src/components/therapist/clientMemoOpen.ts": 18,
+  "webapp/src/components/therapist/clientMemoOpen.ts": 21,
   "webapp/src/components/therapist/clientNameFit.ts": 16,
   "webapp/src/components/therapist/ClientNotesTab.tsx": 42,
   "webapp/src/components/therapist/ClientOverviewActions.tsx": 28,
