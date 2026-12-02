@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 const fitView = vi.fn();
@@ -32,8 +32,11 @@ import { useViewerFit } from './useViewerFit';
 
 describe('useViewerFit', () => {
   it('при открытии подгоняет карту с полями в процентах: в xyflow 13 число в padding — пиксели', () => {
-    renderHook(() => useViewerFit());
+    const { result } = renderHook(() => useViewerFit());
     expect(fitView).toHaveBeenCalledWith({ padding: '12%' });
     expect(setCenter).not.toHaveBeenCalled();
+    act(() => result.current.showAll()); // «Показать всё» — те же поля
+    expect(fitView).toHaveBeenCalledTimes(2);
+    expect(fitView).toHaveBeenLastCalledWith({ padding: '12%' });
   });
 });
