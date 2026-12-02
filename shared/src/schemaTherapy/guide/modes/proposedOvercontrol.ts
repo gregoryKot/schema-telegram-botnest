@@ -53,7 +53,12 @@ export const buildProposedOvercontrolGuides: ModeGuideBuilder = (tr) => [
     more: [
       'За проверкой часто идёт самобичевание: «посмотри на эти складки». Симпсон (2020) описывает это как связку с Самобичующим Гиперконтролёром [Эдвардс, 2022].',
     ],
-    techniques: ['empathic_confrontation', 'exposure', 'mindfulness', 'self_compassion'],
+    techniques: [
+      'empathic_confrontation',
+      'exposure',
+      'mindfulness',
+      'self_compassion',
+    ],
     betweenSessions: [
       {
         kind: 'custom',
@@ -82,7 +87,12 @@ export const buildProposedOvercontrolGuides: ModeGuideBuilder = (tr) => [
     more: [
       'Такие образы бывают и не про само событие, а про оценку травмы и её последствий (Элерс и соавторы, 2002). При расстройствах пищевого поведения это образы тела в складках жира; Симпсон (2020) связывает их с Карающим Критиком [Эдвардс, 2022].',
     ],
-    techniques: ['body_grounding', 'imagery_rescripting', 'window_of_tolerance', 'defusion'],
+    techniques: [
+      'body_grounding',
+      'imagery_rescripting',
+      'window_of_tolerance',
+      'defusion',
+    ],
     betweenSessions: [
       {
         kind: 'custom',
@@ -100,10 +110,8 @@ export const buildProposedOvercontrolGuides: ModeGuideBuilder = (tr) => [
     what: 'Развитие Перфекциониста-Гиперконтролёра: контроль массы тела и худоба любой ценой. Беспощадно держится нереальной цели веса и списка запретной еды. Другое название — Анорексический Гиперконтролёр [Эдвардс, 2022].',
     relationship:
       'Терапевт признаёт, что режим даёт чувство контроля и безопасности, и не воюет с ним в лоб.',
-    cognitive:
-      'Плюсы и минусы правил: что режим обещает и чего стоит.',
-    experiential:
-      'На стульях дать голос режиму и тому, кого он защищает.',
+    cognitive: 'Плюсы и минусы правил: что режим обещает и чего стоит.',
+    experiential: 'На стульях дать голос режиму и тому, кого он защищает.',
     voice: [
       tr(
         'Эти правила дают ощущение контроля. Давай посмотрим, от чего они защищают.',
@@ -113,7 +121,12 @@ export const buildProposedOvercontrolGuides: ModeGuideBuilder = (tr) => [
     more: [
       'Режим описывают Эдвардс (2017, 2020) и Симпсон (2020) [Эдвардс, 2022].',
     ],
-    techniques: ['mode_interview', 'pros_cons', 'chairwork', 'empathic_confrontation'],
+    techniques: [
+      'mode_interview',
+      'pros_cons',
+      'chairwork',
+      'empathic_confrontation',
+    ],
     betweenSessions: [
       {
         kind: 'custom',

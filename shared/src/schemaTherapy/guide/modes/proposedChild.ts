@@ -20,7 +20,12 @@ export const buildProposedChildGuides: ModeGuideBuilder = (tr) => [
     more: [
       'Отвергнутого Ребёнка называли ещё Янг и соавторы (2003) — среди четырёх уязвимых детских режимов. Отличие от Покинутого: тот переживает внезапную травматическую разлуку, а этот — эмоциональное отсечение и обесценивание [Эдвардс, 2022].',
     ],
-    techniques: ['limited_reparenting', 'imagery_rescripting', 'validation_levels', 'self_compassion'],
+    techniques: [
+      'limited_reparenting',
+      'imagery_rescripting',
+      'validation_levels',
+      'self_compassion',
+    ],
     betweenSessions: [
       {
         kind: 'custom',
@@ -49,7 +54,12 @@ export const buildProposedChildGuides: ModeGuideBuilder = (tr) => [
     more: [
       'Из этого режима растут образы-сигналы угрозы, на которых застревает Руминатор Образов Угрозы [Эдвардс, 2022].',
     ],
-    techniques: ['safe_place_imagery', 'imagery_rescripting', 'window_of_tolerance', 'body_grounding'],
+    techniques: [
+      'safe_place_imagery',
+      'imagery_rescripting',
+      'window_of_tolerance',
+      'body_grounding',
+    ],
     betweenSessions: [
       {
         kind: 'custom',
@@ -78,7 +88,12 @@ export const buildProposedChildGuides: ModeGuideBuilder = (tr) => [
     more: [
       'У Лобестаэль и соавторов (2007) он слит с Покинутым в одного Покинутого / Подвергшегося Насилию Ребёнка. Эдвардс разделяет их: здесь в центре предательство и ожидание нового насилия [Эдвардс, 2022].',
     ],
-    techniques: ['imagery_rescripting', 'chairwork', 'limited_reparenting', 'trauma_map'],
+    techniques: [
+      'imagery_rescripting',
+      'chairwork',
+      'limited_reparenting',
+      'trauma_map',
+    ],
     betweenSessions: [
       {
         kind: 'custom',
@@ -107,7 +122,12 @@ export const buildProposedChildGuides: ModeGuideBuilder = (tr) => [
     more: [
       'Желание умереть — пассивное или с планом — Эдвардс относит к копингу именно этого режима: путь отрезать боль, когда надежды нет [Эдвардс, 2022].',
     ],
-    techniques: ['coping_bypass', 'limited_reparenting', 'imagery_rescripting', 'distress_tolerance'],
+    techniques: [
+      'coping_bypass',
+      'limited_reparenting',
+      'imagery_rescripting',
+      'distress_tolerance',
+    ],
     betweenSessions: [
       {
         kind: 'custom',
