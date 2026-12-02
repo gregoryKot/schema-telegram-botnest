@@ -2,8 +2,8 @@
 // «Сверка с YSQ» (QA 2026-10-26): брались первые шесть схем по порядку списка,
 // а не по выраженности, остальные молча отрезались — «Самопожертвование
 // + добавить?» стояло рядом с серыми 0% в таблице терапевта.
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { crossCheckItems } from './ysqCrossCheckModel';
 import { YsqCrossCheck } from './YsqCrossCheck';
 
@@ -36,10 +36,25 @@ describe('YsqCrossCheck', () => {
   const eight = ['abandonment', 'mistrust', 'failure', 'defectiveness', 'subjugation', 'self_sacrifice', 'entitlement', 'negativity'];
 
   it('больше шести — «Ещё N» раскрывает остальные, без молчаливой обрезки', () => {
-    render(<YsqCrossCheck ysqActiveIds={eight} latest={undefined} conceptSchemaIds={[]} />);
-    expect(screen.getAllByText('+ добавить?')).toHaveLength(6);
+    render(<YsqCrossCheck ysqActiveIds={eight} latest={undefined} conceptSchemaIds={[]} onAdd={vi.fn()} />);
+    expect(screen.getAllByText('+ добавить')).toHaveLength(6);
     fireEvent.click(screen.getByText('Ещё 2'));
-    expect(screen.getAllByText('+ добавить?')).toHaveLength(8);
+    expect(screen.getAllByText('+ добавить')).toHaveLength(8);
+  });
+
+  it('тап «+ добавить» зовёт добавление с id схемы', async () => {
+    const onAdd = vi.fn().mockResolvedValue(undefined);
+    render(<YsqCrossCheck ysqActiveIds={['mistrust']} latest={undefined} conceptSchemaIds={[]} onAdd={onAdd} />);
+    fireEvent.click(screen.getByRole('button', { name: /^Добавить схему/ }));
+    await waitFor(() => expect(onAdd).toHaveBeenCalledWith('mistrust'));
+  });
+
+  it('схема уже в концептуализации: метка и «Убрать» с id схемы', async () => {
+    const onRemove = vi.fn().mockResolvedValue(undefined);
+    render(<YsqCrossCheck ysqActiveIds={['mistrust']} latest={undefined} conceptSchemaIds={['mistrust']} onAdd={vi.fn()} onRemove={onRemove} />);
+    expect(screen.getByText('в концептуализации')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Убрать схему/ }));
+    await waitFor(() => expect(onRemove).toHaveBeenCalledWith('mistrust'));
   });
 
   it('нет выраженных — блока нет', () => {

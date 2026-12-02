@@ -122,3 +122,5 @@
   .tcp-brief-pick { padding: 10px 16px 12px; }
   .tcp-brief-card { padding: 16px 16px 18px; }
 }
+.tcp-sch-doms { display: flex; flex-direction: column; gap: 10px; }
+.tcp-sch-dom { display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.5; }
