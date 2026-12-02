@@ -36,6 +36,10 @@ export const buildEatingDisordersGuide: ConcernGuideBuilder = (tr) => ({
     'vulnerable_child',
     'angry_child',
     'healthy_adult',
+    'lonely_child',
+    'abandoned_child',
+    'angry_protector',
+    'overcontroller',
   ],
   schemaIds: [
     'emotional_deprivation',

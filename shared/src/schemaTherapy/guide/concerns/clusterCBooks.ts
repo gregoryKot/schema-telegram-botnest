@@ -14,6 +14,8 @@ export const clusterCModeIds: string[] = [
   'healthy_adult',
   'happy_child',
   'detached_protector',
+  'vulnerable_child',
+  'overcontroller',
 ];
 
 /** Досбор «Сопутствующее»: Янг (гл. 1), Фаррелл (гл. 5.1), Арнтц ПРЛ (гл. 10). */

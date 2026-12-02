@@ -30,6 +30,8 @@ export const buildNeurodivergenceGuide: ConcernGuideBuilder = (tr) => ({
     'punitive_critic',
     'demanding_critic',
     'healthy_adult',
+    'undisciplined_child',
+    'impulsive_child',
   ],
   schemaIds: [
     'subjugation',
