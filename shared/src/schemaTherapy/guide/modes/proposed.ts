@@ -11,6 +11,7 @@ import { buildProposedOvercontrolGuides } from './proposedOvercontrol';
 import { buildProposedCriticGuides } from './proposedCritic';
 import { buildProposedCriticAttuneGuides } from './proposedCriticAttune';
 import { buildProposedCriticHarshGuides } from './proposedCriticHarsh';
+import { buildProposedSmi3ChildGuides } from './proposedSmi3Child';
 
 /** Разделы неофициальных режимов (#2079) в порядке PROPOSED_MODES. */
 export const buildProposedModeGuides = (tr: Tr): ModeGuide[] =>
@@ -27,4 +28,5 @@ export const buildProposedModeGuides = (tr: Tr): ModeGuide[] =>
     buildProposedCriticGuides,
     buildProposedCriticAttuneGuides,
     buildProposedCriticHarshGuides,
+    buildProposedSmi3ChildGuides,
   ].flatMap((build) => build(tr));

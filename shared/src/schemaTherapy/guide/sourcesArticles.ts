@@ -12,6 +12,13 @@ export const MORE_SOURCES: GuideSource[] = [
       'Using Schema Modes for Case Conceptualization in Schema Therapy: An Applied Clinical Approach. Frontiers in Psychology, 12',
   },
   {
+    key: 'Мамали, 2026',
+    author:
+      'F. C. Mamali, M. M. Rijkeboer, D. Molenaar, S. Rameckers, A. Panzeri, A. Arntz и соавт.',
+    title:
+      'A next generation of the schema therapy model of personality pathology: A cross-cultural and international study protocol. PLoS One, 21(6), табл. 1',
+  },
+  {
     key: 'Филипсен, 2017',
     author:
       'A. Philipsen, A. P. Lam, S. Breit, C. Lücke, H. H. Müller, S. Matthies',
