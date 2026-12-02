@@ -76,7 +76,7 @@ const technique: Rules<TechniqueGuide> = {
   id: ID,
   group: ID,
   name: ID,
-  /** Один пункт «Провести: <название>»; адрес — раздел с сутью техники. */
+  /** Один пункт — название техники; адрес — раздел с сутью техники (webapp: techniqueDraft). */
   summary: to('session'),
   when: skip('показания — условие, а не шаг'),
   approach: ABOUT,
@@ -134,7 +134,7 @@ const phase: Rules<PhaseGuide> = {
   essence: ABOUT,
   timing: skip('сроки этапа'),
   tasks: to('session'),
-  points: skip('пояснения к этапу — описание'),
+  points: skip('пояснения к сквозной теме — описание; её действия — в tasks'),
   stages: skip('шаги внутри этапа — описание хода'),
   stance: skip('позиция терапевта — описание'),
   modeIds: LINKS,

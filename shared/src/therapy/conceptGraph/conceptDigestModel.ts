@@ -89,12 +89,12 @@ export const modeName = (m: Pick<GraphModeCard, 'name' | 'alias'>): string =>
 export const modeHue = (modeId: string): number | undefined =>
   MODE_GROUP_HUE[getModeById(modeId)?.groupId ?? ''];
 
-/** Схемы в тоне домена, порядок модели (домены). */
+/** Схемы в порядке модели (домены): текстом, без знака домена — серия знаков у части схем читалась шумом. */
 export function schemaItems({ schemas }: ConceptGraphModel): DigestItem[] {
   return schemas.map((s) => ({
     text: s.name,
     ref: { kind: 'schema', id: s.id },
-    ...domainLook(getSchemaById(s.id)?.domainId ?? ''),
+    hue: domainLook(getSchemaById(s.id)?.domainId ?? '')?.hue,
   }));
 }
 

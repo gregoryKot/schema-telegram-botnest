@@ -165,13 +165,13 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
     expect(value('Режимы')).toBe(
       'Судья (Карающий Критик) arrow Здоровый Взрослый',
     );
-    // схема — ссылкой в справочник, текстом со знаком домена, без белого чипа
+    // схема — ссылкой в справочник, текстом без знака домена, без белого чипа
     expect(within(digest()).getByText('Неуспешность').className).toBe(
       'cg-link',
     );
     expect(
       within(digest()).getByText('Неуспешность').querySelector('.pp-art'),
-    ).toBeTruthy();
+    ).toBeNull();
     // у метки строки — знак раздела
     expect(
       within(digest()).getByText('Схемы').querySelector('.pp-art--row'),

@@ -44,6 +44,8 @@ export const buildVulnerableChildGuides: ModeGuideBuilder = (tr) => [
       'trauma_map',
       'healthy_modes_mindfulness',
       'perspective_change',
+      'empathic_confrontation',
+      'safety_bubble',
     ],
     betweenSessions: [
       {
@@ -110,6 +112,7 @@ export const buildVulnerableChildGuides: ModeGuideBuilder = (tr) => [
       'self_compassion',
       'flashcards',
     ],
+    moreTechniques: ['empathic_confrontation'],
     betweenSessions: [
       {
         kind: 'task',
