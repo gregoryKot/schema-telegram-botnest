@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTr } from '../../../utils/addressForm';
 import { useGuide } from '../../../../../shared/src/therapy/conceptGraph/guideLoader';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
@@ -7,10 +7,11 @@ import { Skeleton } from '../../Skeleton';
 import { ConceptGuideBlock } from '../concept/ConceptGuideBlock';
 import { useGuideClient } from '../guide/guideClientContext';
 import { planAdviceCount } from './planAdviceCount';
+import { PlanAdviceNoteRows } from './PlanAdviceNoteRows';
 
 /**
- * Блок «Справочник советует» вкладки «План работы»: схемы, режимы и запросы клиента строками, тап — лист записи («В план» там);
- * у строки «в плане: N» — сколько пунктов плана взято из этой записи. План пуст — раскрыт, есть пункты — свёрнут до заголовка. Сам ничего не добавляет; `items` null — план грузится.
+ * Блок «Справочник советует» вкладки «План работы»: схемы, режимы и запросы клиента строками (под ними — заметки «Для терапевта» про его режимы и схемы), тап — лист записи («В план» там);
+ * у строки «в плане: N» — сколько пунктов плана взято из этой записи. По первой загрузке: план пуст — раскрыт, есть пункты — свёрнут; дальше только рукой («Справочник советует · N», N — записи-советы). Сам ничего не добавляет; `items` null — план грузится.
  */
 export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
   items: readonly PlanItem[] | null; openSource: (open: NonNullable<PlanSourceLink['open']>) => void; onOpenConcept: () => void;
@@ -19,11 +20,13 @@ export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
   const ctx = useGuideClient();
   const texts = useGuide();
   const [open, setOpen] = useState<boolean | null>(null);
+  const initial = useRef<boolean | null>(null);
   if (!ctx) return null;
   if (items === null || texts === undefined) {
     return <div className="pl-advice" aria-hidden><Skeleton width={150} height={11} />{[70, 55].map((w) => <Skeleton key={w} width={`${w}%`} height={44} />)}</div>;
   }
-  if (ctx.modeIds.length + ctx.schemaIds.length + ctx.concernIds.length === 0) {
+  const total = ctx.modeIds.length + ctx.schemaIds.length + ctx.concernIds.length;
+  if (total === 0) {
     if (items.length === 0) return null; // у пустого плана своё пустое состояние со справочником
     return (
       <p className="ds-sub pl-advice">
@@ -32,12 +35,10 @@ export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
       </p>
     );
   }
-  const expanded = open ?? items.length === 0;
+  const expanded = open ?? (initial.current ??= items.length === 0); // по первой загрузке, дальше — рукой
   return (
     <section className="pl-advice" aria-label="Справочник советует">
-      <button type="button" className="ds-label gd-label pl-advice-head" aria-expanded={expanded} onClick={() => setOpen(!expanded)}>
-        Справочник советует
-      </button>
+      <button type="button" className="ds-label gd-label pl-advice-head" aria-expanded={expanded} onClick={() => setOpen(!expanded)}>Справочник советует · {total}</button>
       {expanded && (
         <ConceptGuideBlock
           from="plan_advice" onOpenConcern={(id) => openSource({ kind: 'concern', id })}
@@ -45,6 +46,7 @@ export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
           extra={({ kind, id }) => { const n = planAdviceCount(items, kind, id); return n > 0 ? <span className="ds-sub">в плане: {n}</span> : null; }}
         />
       )}
+      {expanded && <PlanAdviceNoteRows openSource={openSource} extra={(id) => { const n = planAdviceCount(items, 'note', id); return n > 0 ? <span className="ds-sub">в плане: {n}</span> : null; }} />}
     </section>
   );
 }

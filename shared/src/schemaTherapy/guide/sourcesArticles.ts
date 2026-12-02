@@ -37,6 +37,13 @@ export const MORE_SOURCES: GuideSource[] = [
       'STAT: schema therapy for addiction treatment, a proposal for the integrative treatment of addictive disorders. Frontiers in Psychology, 15',
   },
   {
+    key: 'Арнтц, 2021',
+    author:
+      'A. Arntz, M. Rijkeboer, E. Chan, E. Fassbinder, A. Karaosmanoglu, C. W. Lee, M. Panzeri',
+    title:
+      'Towards a Reformulated Theory Underlying Schema Therapy: Position Paper of an International Workgroup. Cognitive Therapy and Research, 45',
+  },
+  {
     key: 'Мамали, 2026',
     author:
       'F. C. Mamali, M. M. Rijkeboer, D. Molenaar, S. Rameckers, A. Panzeri, A. Arntz и соавт.',

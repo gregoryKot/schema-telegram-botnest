@@ -65,6 +65,11 @@ describe('справочник: текст для чтения не полотн
     expect(wallProblems(container)).toEqual([]);
   });
 
+  it.each(REFERENCE_TABS.map((t) => t.id))('подписи карточек и шапок групп (hint, about) вкладки %s не длиннее потолка', (tab) => {
+    const long = ref[tab].flatMap((g) => [g.hint, g.about]).filter((t): t is string => !!t && t.length > PARAGRAPH_MAX);
+    expect(long).toEqual([]);
+  });
+
   const box = (html: string) => Object.assign(document.createElement('div'), { innerHTML: html });
 
   it('красный образец: абзац в 400 знаков', () => {

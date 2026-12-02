@@ -40,7 +40,7 @@ describe('ClientPlanTab — «Справочник советует»', () => {
     expect(screen.queryByText(/здесь появятся советы справочника/)).toBeNull();
     expect(screen.queryByRole('tab', { name: 'По каналам' })).toBeNull();
     // цель пуста — плейсхолдер без ссылки на концептуализацию
-    expect(screen.queryByText(/Это поле концептуализации/)).toBeNull();
+    expect(screen.queryByText(/Поле из концептуализации/)).toBeNull();
   });
 
   it('концептуализация пуста, в плане есть пункты: подсказка со ссылкой на вкладку «Концептуализация»', async () => {
@@ -64,7 +64,7 @@ describe('ClientPlanTab — «Справочник советует»', () => {
   it('есть пункты: свёрнут до заголовка, раскрывается; «в плане: N» у своей строки', async () => {
     h.getTherapyPlan.mockResolvedValue([item(1, 'schema:failure/when'), item(2, 'schema:failure/coping.surrender'), item(3, null)]);
     view();
-    const head = await screen.findByRole('button', { name: 'Справочник советует' });
+    const head = await screen.findByRole('button', { name: 'Справочник советует · 3' });
     expect(head.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByText('Схема')).toBeNull();
     fireEvent.click(head);
@@ -73,11 +73,42 @@ describe('ClientPlanTab — «Справочник советует»', () => {
     expect(screen.getByRole('button', { name: /Уязвимый Ребёнок/ }).textContent).not.toContain('в плане');
   });
 
+  it('заголовок называет число записей-советов; раскрытый блок не схлопывается, когда в план добавили пункт', async () => {
+    const { GuideClientContext } = await import('../guide/guideClientContext');
+    const { PlanAdviceBlock } = await import('./PlanAdviceBlock');
+    const ctx = { client: { telegramId: 7 } as never, modeIds: ['vulnerable_child'], schemaIds: ['failure'], concernIds: ['bpd'] };
+    const block = (items: PlanItem[]) => (
+      <MemoryRouter><GuideClientContext.Provider value={ctx}><PlanAdviceBlock items={items} openSource={() => {}} onOpenConcept={() => {}} /></GuideClientContext.Provider></MemoryRouter>
+    );
+    const { rerender } = render(block([]));
+    const head = await screen.findByRole('button', { name: 'Справочник советует · 3' });
+    expect(head.getAttribute('aria-expanded')).toBe('true');
+    rerender(block([item(1, 'schema:failure/when')]));
+    expect(screen.getByRole('button', { name: 'Справочник советует · 3' }).getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('button', { name: /Неуспешность/ })).toBeTruthy();
+  });
+
   it('тап по строке открывает лист записи и шлёт событие с from plan_advice', async () => {
     h.getTherapyPlan.mockResolvedValue([]);
     view();
     fireEvent.click(await screen.findByRole('button', { name: /Неуспешность/ }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(h.trackEvent).toHaveBeenCalledWith('guide_client_context_open', { from: 'plan_advice', kind: 'schema' });
+  });
+
+  it('клиент с режимом: строка заметки «Для терапевта» открывает её лист, событие kind note', async () => {
+    h.getTherapyPlan.mockResolvedValue([]);
+    view(makeClientDetail({ selectedClient: client, localConcept: {}, activeModeIds: ['vulnerable_child'] }));
+    const note = (await screen.findAllByText('Для терапевта'))[0].closest('button')!;
+    fireEvent.click(note);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(h.trackEvent).toHaveBeenCalledWith('guide_client_context_open', { from: 'plan_advice', kind: 'note' });
+  });
+
+  it('клиент без режимов и схем: заметок нет', async () => {
+    h.getTherapyPlan.mockResolvedValue([]);
+    view(makeClientDetail({ selectedClient: client, localConcept: {}, activeConcernIds: ['bpd'] }));
+    await screen.findByRole('button', { name: /Пограничное расстройство/ });
+    expect(screen.queryByText('Для терапевта')).toBeNull();
   });
 });

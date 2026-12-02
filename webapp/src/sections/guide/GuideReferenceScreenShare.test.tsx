@@ -21,7 +21,10 @@ beforeEach(() => {
 afterEach(() => { localStorage.clear(); });
 
 const mount = () => render(<MemoryRouter><GuideReference onRetry={() => {}} /></MemoryRouter>);
-const openMode = async () => fireEvent.click(await screen.findByRole('button', { name: /Уязвимый Ребёнок/ }));
+const openMode = async () => {
+  fireEvent.click(await screen.findByRole('button', { name: /Детские режимы/ })); // запись — после тапа по группе
+  fireEvent.click(await screen.findByRole('button', { name: /Уязвимый Ребёнок/ }));
+};
 
 describe('«Справочник» при показе экрана', () => {
   it('лист режима без «У клиентов» и без имён; список клиентов не запрашивается', async () => {

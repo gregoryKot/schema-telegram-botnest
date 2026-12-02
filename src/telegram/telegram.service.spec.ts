@@ -208,12 +208,25 @@ describe('TelegramService — snooze_reminder', () => {
   });
 });
 
-describe('TelegramService — accept:(ty|vy) сохраняет согласие + форму', () => {
-  it('accept:vy: acceptDisclaimer + addressForm=vy, приветствие на «вы»', async () => {
-    const { service, fakeBot, botService } = makeDeps();
+// Согласие хранится между вызовами: consent:accept пишет, accept:(ty|vy) читает.
+function consentStore() {
+  let accepted = false;
+  return {
+    hasAcceptedDisclaimer: jest.fn(async () => accepted),
+    acceptDisclaimer: jest.fn(async () => {
+      accepted = true;
+    }),
+  };
+}
+
+describe('TelegramService — accept:(ty|vy) после согласия: 18+ и форма', () => {
+  it('accept:vy: addressForm=vy, согласия не пишет, приветствие на «вы»', async () => {
+    const { service, fakeBot, botService } = makeDeps({
+      botService: { hasAcceptedDisclaimer: jest.fn().mockResolvedValue(true) },
+    });
     service.onModuleInit();
     const ctx = await runAction(fakeBot, 'accept:vy');
-    expect(botService.acceptDisclaimer).toHaveBeenCalledWith(1n);
+    expect(botService.acceptDisclaimer).not.toHaveBeenCalled();
     expect(botService.updateUserSettings).toHaveBeenCalledWith(1n, {
       addressForm: 'vy',
     });
@@ -225,7 +238,7 @@ describe('TelegramService — accept:(ty|vy) сохраняет согласие
 
   it('accept:ty после /start по pair-ссылке резолвит присоединение вместо обычного приветствия', async () => {
     const { service, fakeBot, botService, pairsService } = makeDeps({
-      botService: { hasAcceptedDisclaimer: jest.fn().mockResolvedValue(false) },
+      botService: consentStore(),
     });
     service.onModuleInit();
     // /start pair_ABC123 без согласия — код кладётся в pendingPairCodes, ждём согласия
@@ -239,11 +252,21 @@ describe('TelegramService — accept:(ty|vy) сохраняет согласие
     );
     expect(pairsService.joinPair).not.toHaveBeenCalled();
 
-    // Согласие принято → accept:ty должен подхватить отложенный код пары
-    const acceptCtx = await runAction(fakeBot, 'accept:ty', {
+    // Согласие на ПДн — отдельный шаг: пара ждёт 18+ и формы обращения
+    const consentCtx = await runAction(fakeBot, 'consent:accept', {
       from: { id: 1 },
     });
     expect(botService.acceptDisclaimer).toHaveBeenCalledWith(1n);
+    expect(pairsService.joinPair).not.toHaveBeenCalled();
+    expect(consentCtx.editMessageText).toHaveBeenCalledWith(
+      expect.stringContaining('есть 18'),
+      expect.anything(),
+    );
+
+    // Форма выбрана → accept:ty подхватывает отложенный код пары
+    const acceptCtx = await runAction(fakeBot, 'accept:ty', {
+      from: { id: 1 },
+    });
     expect(pairsService.joinPair).toHaveBeenCalledWith(1n, 'ABC123');
     expect(acceptCtx.editMessageText).toHaveBeenCalledWith(
       expect.stringContaining('Вы в паре!'),
@@ -257,17 +280,14 @@ describe('TelegramService — accept:(ty|vy) сохраняет согласие
   describe('сбой вступления в пару после согласия', () => {
     const startThenFail = async () => {
       jest.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
-      const deps = makeDeps({
-        botService: {
-          hasAcceptedDisclaimer: jest.fn().mockResolvedValue(false),
-        },
-      });
+      const deps = makeDeps({ botService: consentStore() });
       deps.pairsService.joinPair.mockRejectedValueOnce(new Error('db down'));
       deps.service.onModuleInit();
       await runCommand(deps.fakeBot, 'start', {
         from: { id: 1 },
         payload: 'pair_abc123',
       });
+      await runAction(deps.fakeBot, 'consent:accept', { from: { id: 1 } });
       return deps;
     };
 
@@ -289,15 +309,14 @@ describe('TelegramService — accept:(ty|vy) сохраняет согласие
 
     it('двойной тап согласия — joinPair по коду один раз', async () => {
       const { service, fakeBot, pairsService } = makeDeps({
-        botService: {
-          hasAcceptedDisclaimer: jest.fn().mockResolvedValue(false),
-        },
+        botService: consentStore(),
       });
       service.onModuleInit();
       await runCommand(fakeBot, 'start', {
         from: { id: 1 },
         payload: 'pair_abc123',
       });
+      await runAction(fakeBot, 'consent:accept', { from: { id: 1 } });
       const taps = await Promise.all([
         runAction(fakeBot, 'accept:ty', { from: { id: 1 } }),
         runAction(fakeBot, 'accept:ty', { from: { id: 1 } }),

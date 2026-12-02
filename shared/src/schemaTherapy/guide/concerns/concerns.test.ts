@@ -2,6 +2,7 @@
 // схемы и техники ведут на существующие записи, у каждой статьи есть источник с книги на полке.
 import { describe, it, expect } from 'vitest';
 import { getModeById, getSchemaById } from '../../schemaTherapyData';
+import { getProposedModeById } from '../../content/modeProposed';
 import { buildConcernGuides, buildTechniqueGuides } from '../index';
 import { citedSources } from '../sources';
 import type { Tr } from '../types';
@@ -30,7 +31,7 @@ describe.each([
   it('режимы, схемы и техники статей существуют', () => {
     for (const c of concerns) {
       for (const id of c.modeIds ?? [])
-        expect(getModeById(id), id).toBeTruthy();
+        expect(getModeById(id) ?? getProposedModeById(id), id).toBeTruthy();
       for (const id of c.schemaIds ?? [])
         expect(getSchemaById(id), id).toBeTruthy();
       for (const id of c.techniques ?? [])

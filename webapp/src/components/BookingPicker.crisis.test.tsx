@@ -33,6 +33,7 @@ async function fillAndSubmit(text: string) {
   const notice = screen.queryByRole('checkbox', { name: /Понятно: встреча состоится только после подтверждения/ });
   if (notice) fireEvent.click(notice);
   fireEvent.click(screen.getByRole('checkbox', { name: /оферты/ }));
+  fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
   fireEvent.click(screen.getByRole('button', { name: /Записаться на/ }));
 }
 

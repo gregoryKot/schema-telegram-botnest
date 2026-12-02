@@ -41,7 +41,7 @@ paths:
 | Потребность | `needs/types.ts` (`NEED_ORDER`), текст — `needs/content/*` | лист потребности | ровно один домен |
 | Техника | `guide/techniqueIds.ts` | `TechniqueGuide` в `guide/techniques/*` | `group` из закрытого списка (`guideGroups.ts`), `summary`, `steps`, `sources`; знак (`webapp/src/components/art/techniqueSigns.ts`), поля «Что делали» (`therapy/sessionWork/techniqueWork*.ts` + серверная копия `src/therapy/session-work-technique-keys.ts`); хотя бы один раздел режима, схемы или запроса, который её зовёт (иначе — строка в `kb/gaps.ts`) |
 | Запрос, расстройство | `guide/concerns/all.ts` | `ConcernGuide` в `guide/concerns/*` | `modeIds`, `schemaIds`, `techniques` — существующие id |
-| «Для терапевта» | `guide/practice*.ts` | `PracticeNote` | `group` из закрытого списка, суть, 3–5 пунктов, источники |
+| «Для терапевта» | `guide/practice*.ts` | `PracticeNote` | `group` из закрытого списка, суть, 3–5 пунктов, источники; `modeIds`, `schemaIds`, `techniques` — существующие id (строка в `guide/noteLinks/part*.ts`, не в самой заметке) |
 | Задание из справочника | `betweenSessions` раздела | `BetweenSessionsItem` | `task` — тип из `GuideTaskType`; `custom` — попадает в каталог `tasks/catalog/taskCatalog.ts` |
 | Источник | `guide/sources.ts` (`GUIDE_SOURCES`) | — | каждая метка `[Метка, гл. N]` в тексте есть на полке |
 
@@ -67,6 +67,7 @@ paths:
 | схема → характерные режимы | `SchemaGuide.modeIds` | режим → схемы: `schemasOfMode()` |
 | режим, схема, запрос → техники | `ModeGuide.techniques`/`moreTechniques`, `SchemaGuide.techniques`/`moreTechniques`, `ConcernGuide.techniques` | техника → где применяется: `usagesOfTechnique()` |
 | запрос → режимы, схемы | `ConcernGuide.modeIds`, `schemaIds` | — |
+| заметка «Для терапевта» → режимы, схемы, техники | `PracticeNote.modeIds`/`schemaIds`/`techniques` (таблица `guide/noteLinks/`) | блок «Справочник советует» плана (`planAdviceNotes`) |
 | раздел → задание | `betweenSessions` | каталог заданий |
 | раздел → источник | метка в тексте + `sources` | — |
 | план, отметка «Про клиента» → раздел | адрес `<вид>:<id>/<поле>` (`guide/address/`) | отметка на разделе |
@@ -75,9 +76,12 @@ paths:
 **Название в тексте — значит, и связь в поле.** Если в тексте схемы назван режим
 («уходит в Отстранённого Защитника»), этот режим стоит в её `modeIds`. Если в тексте
 режима названа техника, она стоит в `techniques` или `moreTechniques`, или текст говорит о ней как о
-противопоказании. Тест `kb/mentions.test.ts` ищет названия режимов в текстах разделов
-схем (кроме здоровых режимов — цели работы); несовпадения, которые были до правила,
-перечислены в `kb/gaps.ts` (`TEXT_MENTIONS_WITHOUT_LINK`) и только убывают.
+противопоказании. Тест `kb/mentions.test.ts` ищет во всём тексте записи (`recordText`) названия
+режимов у схем, запросов и фаз, схем у режимов (симметрия режим↔схема) и техник у режимов, схем,
+запросов и фаз; здоровые режимы — цель работы — не ищутся. Ложное срабатывание (противопоставление,
+схема самого терапевта, слово в бытовом значении) — строка в `kb/gaps.ts`
+(`TEXT_MENTIONS_WITHOUT_LINK`) с причиной. Каждая техника достижима из подсказок: её зовёт раздел
+или фаза пути (`kb/links.test.ts`).
 
 ## 3. Где перечисляются записи: реестр `kb/tables.ts`
 
@@ -110,8 +114,10 @@ paths:
 - `todo` — контент ещё не связан; закрывается по книге, ссылка на главу — в поле
   `sources` раздела.
 
-Список только убывает: строка про уже связанную запись роняет тест (удали её). Новая
-строка `todo` появляется только с причиной и записью в `docs/BACKLOG.md`.
+Список только убывает: строка про уже связанную запись роняет тест (удали её), число строк
+каждого списка не выше потолка `CEILING` в `kb/gaps.test.ts` (закрыл дыру — опусти потолок). Новая
+строка `todo` появляется только с причиной и записью в `docs/BACKLOG.md`, где id стоит в обратных
+кавычках — это сверяет тот же тест.
 
 ## 5. Чек-листы: что сделать при добавлении
 
@@ -157,7 +163,8 @@ paths:
 
 ### Новая заметка «Для терапевта»
 Строка `written` в `kb/catalogPractice.ts`. Файл `guide/practice*.ts`, `group` из закрытого списка; режимы и схемы, о которых она,
-названы терминами (`check-schema-terms`).
+названы терминами (`check-schema-terms`), и стоят в строке `guide/noteLinks/part*.ts` (`modeIds`, `schemaIds`, `techniques`):
+название в тексте без связи ловит `kb/mentions.test.ts`.
 
 ### Переименование или удаление id
 Удалить id можно, только убрав его из всех таблиц реестра и связей (тест покажет где) и

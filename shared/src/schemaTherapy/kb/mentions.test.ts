@@ -1,32 +1,133 @@
-// «Название в тексте — значит, и связь в поле» (.claude/rules/knowledge-base.md, раздел 2): режим,
-// названный в тексте раздела схемы, стоит в её modeIds или записан в TEXT_MENTIONS_WITHOUT_LINK.
+// «Название в тексте — значит, и связь в поле» (.claude/rules/knowledge-base.md, раздел 2) для всех
+// видов записей: режим в тексте схемы, запроса и фазы; схема в тексте режима (симметрия режим↔схема);
+// техника в тексте режима, схемы, запроса и фазы. Несовпадение — связь в поле или строка в kb/gaps.ts.
 import { describe, expect, it } from 'vitest';
-import { ALL_MODES } from '../schemaTherapyData';
-import { buildSchemaGuides } from '../guide/index';
+import { ALL_MODES, ALL_SCHEMAS } from '../schemaTherapyData';
+import {
+  buildConcernGuides,
+  buildModeGuides,
+  buildPhaseGuides,
+  buildSchemaGuides,
+  buildTechniqueGuides,
+  practiceNotes,
+} from '../guide/index';
 import type { Tr } from '../guide/types';
 import { gapProblems } from './check';
 import { MODES_WITHOUT_SCHEMA, TEXT_MENTIONS_WITHOUT_LINK } from './gaps';
-import { mentionedModes, schemaGuideText } from './mentions';
+import { schemasOfMode } from './links';
+import {
+  recordText,
+  schemaSearchName,
+  unlinkedMentions,
+  type MentionSource,
+} from './mentions';
 
 const tr: Tr = (t) => t;
 
-describe('названия режимов в текстах разделов схем', () => {
-  // Здоровые режимы — цель работы: их называют в каждом разделе, связью схемы они не становятся.
-  const modes = ALL_MODES.filter(
-    (m) => MODES_WITHOUT_SCHEMA[m.id]?.kind !== 'theory',
-  );
-  const found = buildSchemaGuides(tr).flatMap((g) =>
-    mentionedModes(schemaGuideText(g), modes)
-      .filter((id) => !g.modeIds.includes(id))
-      .map((id) => `${g.schemaId}→${id}`),
-  );
+describe('unlinkedMentions', () => {
+  const names = [{ id: 'dp', name: 'Отстранённый Защитник' }];
+  const src = (linked: string[]): MentionSource[] => [
+    { key: 'schema:x', text: 'Уходит в Отстранённого Защитника.', linked },
+  ];
 
-  it('назван в тексте — стоит в modeIds схемы (или строка в kb/gaps.ts)', () => {
+  it('название без связи — пара, со связью — пусто', () => {
+    expect(unlinkedMentions(src([]), names)).toEqual(['schema:x→dp']);
+    expect(unlinkedMentions(src(['dp']), names)).toEqual([]);
+  });
+});
+
+describe('названия в текстах записей стоят и в полях связей', () => {
+  // Здоровые режимы и Хищник (theory в MODES_WITHOUT_SCHEMA) — не следствие схемы: их не ищут.
+  const sick = (id: string) => MODES_WITHOUT_SCHEMA[id]?.kind !== 'theory';
+  const modes = ALL_MODES.filter((m) => sick(m.id));
+  const schemas = ALL_SCHEMAS.map((s) => ({
+    id: s.id,
+    name: schemaSearchName(s.name),
+  }));
+  const techniques = buildTechniqueGuides(tr)
+    .filter((t) => t.name.length >= 12)
+    .map((t) => ({ id: t.id, name: t.name }));
+  const modeGuides = buildModeGuides(tr);
+  const schemaGuides = buildSchemaGuides(tr);
+  const concerns = buildConcernGuides(tr);
+  const phases = buildPhaseGuides(tr);
+  const notes = practiceNotes(tr);
+
+  const withModes: MentionSource[] = [
+    ...schemaGuides.map((g) => ({
+      key: `schema:${g.schemaId}`,
+      text: recordText(g),
+      linked: g.modeIds,
+    })),
+    ...concerns.map((g) => ({
+      key: `concern:${g.id}`,
+      text: recordText(g),
+      linked: g.modeIds ?? [],
+    })),
+    ...phases.map((g) => ({
+      key: `phase:${g.id}`,
+      text: recordText(g),
+      linked: g.modeIds ?? [],
+    })),
+    ...notes.map((n) => ({
+      key: `note:${n.id}`,
+      text: recordText(n),
+      linked: n.modeIds ?? [],
+    })),
+  ];
+  const withSchemas: MentionSource[] = modeGuides
+    .filter((g) => sick(g.modeId))
+    .map((g) => ({
+      key: `mode:${g.modeId}`,
+      text: recordText(g),
+      linked: schemasOfMode(g.modeId),
+    }));
+  const noteSchemas: MentionSource[] = notes.map((n) => ({
+    key: `note:${n.id}`,
+    text: recordText(n),
+    linked: n.schemaIds ?? [],
+  }));
+  const withTechniques: MentionSource[] = [
+    ...modeGuides.map((g) => ({
+      key: `technique:mode:${g.modeId}`,
+      text: recordText(g),
+      linked: [...g.techniques, ...(g.moreTechniques ?? [])],
+    })),
+    ...schemaGuides.map((g) => ({
+      key: `technique:schema:${g.schemaId}`,
+      text: recordText(g),
+      linked: [...g.techniques, ...(g.moreTechniques ?? [])],
+    })),
+    ...concerns.map((g) => ({
+      key: `technique:concern:${g.id}`,
+      text: recordText(g),
+      linked: g.techniques ?? [],
+    })),
+    ...phases.map((g) => ({
+      key: `technique:phase:${g.id}`,
+      text: recordText(g),
+      linked: g.techniques ?? [],
+    })),
+    ...notes.map((n) => ({
+      key: `technique:note:${n.id}`,
+      text: recordText(n),
+      linked: n.techniques ?? [],
+    })),
+  ];
+
+  const found = [
+    ...unlinkedMentions(withModes, modes),
+    ...unlinkedMentions(withSchemas, schemas),
+    ...unlinkedMentions(noteSchemas, schemas),
+    ...unlinkedMentions(withTechniques, techniques),
+  ];
+
+  it('назван в тексте — стоит в поле (или строка в kb/gaps.ts)', () => {
     const listed = Object.keys(TEXT_MENTIONS_WITHOUT_LINK);
     const r = gapProblems(found, listed, listed);
     expect(
       r.unlisted,
-      'добавь режим в modeIds схемы, перепиши текст без названия или внеси пару в TEXT_MENTIONS_WITHOUT_LINK',
+      'добавь id в поле связи (режим схемы — в modeIds этой схемы), перепиши текст без названия или внеси пару в TEXT_MENTIONS_WITHOUT_LINK',
     ).toEqual([]);
     expect(
       r.stale,

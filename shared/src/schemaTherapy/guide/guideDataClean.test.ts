@@ -5,6 +5,7 @@ import {
   buildConcernGuides,
   buildModeGuides,
   buildPhaseGuides,
+  buildProposedModeGuides,
   buildSchemaDomainGuides,
   buildTechniqueGuides,
   needGuides,
@@ -142,5 +143,27 @@ describe('данные справочника приведены к одному
         .map((s) => `${name(e)}: ${s.key}`);
     });
     expect(missing).toEqual([]);
+  });
+
+  it('в записи нет пустого массива: поле без значений не пишут вовсе', () => {
+    // Короткий раздел режима SMI-3 (работа — в разделе схемы, переход в «Связано»): обязательные по типу
+    // techniques и betweenSessions пусты; у остальных неофициальных режимов правило общее.
+    const short = (o: object) =>
+      'sources' in o &&
+      String(o.sources).startsWith('[Мамали, 2026]') &&
+      'techniques' in o &&
+      Array.isArray(o.techniques) &&
+      o.techniques.length === 0;
+    const proposed = collect(buildProposedModeGuides(ty), (o) =>
+      isEntry(o)
+        ? [short(o) ? { ...o, techniques: 1, betweenSessions: 1 } : o]
+        : [],
+    );
+    const empty = [...entries, ...proposed].flatMap((e) =>
+      Object.entries(e)
+        .filter(([, v]) => Array.isArray(v) && v.length === 0)
+        .map(([k]) => `${name(e)}.${k}`),
+    );
+    expect(empty).toEqual([]);
   });
 });

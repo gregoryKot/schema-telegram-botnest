@@ -3,6 +3,7 @@ import { FOREIGN_PROCESSORS, processorLine } from './privacy/processors';
 import { NotCrossBorder } from './privacy/NotCrossBorder';
 import { ANALYTICS_COOKIES, TECHNICAL_COOKIES } from './privacy/cookies';
 import { PURPOSES } from './privacy/purposes';
+import { BOOKING_RETENTION } from '../legal/consentTexts';
 import { Doc, Chapter, P, Ul, Table } from '../legal/LegalLayout';
 import { inlineLink } from '../legal/legalStyles';
 import { LegalPage } from '../legal/LegalPage';
@@ -111,7 +112,7 @@ export function PrivacyPage() {
 
           <Chapter n="6" title="Сроки хранения">
             <Table rows={[
-              ['Данные формы записи: имя, контакт, текст запроса', 'Обезличиваются через 12 месяцев после даты консультации или подачи заявки, если консультации не было: имя, контакт и текст запроса стираются автоматически, остаётся обезличенная запись о самом факте обращения. Раньше срока – по обращению субъекта данных'],
+              ['Данные формы записи: имя, контакт, текст запроса', BOOKING_RETENTION],
               ['Данные учётной записи в приложении «Всё по схеме»', 'До удаления учётной записи пользователем или до отзыва согласия'],
               ['Пользовательский контент (записи, дневники)', 'До удаления пользователем или до удаления учётной записи'],
               ['Данные бухгалтерского учёта (при оплате услуг)', '5 лет – в соответствии с законодательством РФ о бухгалтерском учёте'],
