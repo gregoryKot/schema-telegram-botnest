@@ -1,6 +1,8 @@
 // Обратная сторона связей на листах справочника: id — из kb/links.ts (правило базы знаний, раздел 2),
 // здесь только названия. Цикл импорта с ./index безопасен: функции зовутся при открытии листа.
 import { getModeById, getSchemaById } from '../schemaTherapyData';
+import { getProposedSchemaById } from '../content/schemaProposed';
+import { buildProposedSchemaGuides } from './schemas/proposed';
 import {
   modeSchemaIndex,
   techniqueUsageIndex,
@@ -37,12 +39,16 @@ const named = (
     return name ? [{ id, name }] : [];
   });
 
-/** Режим → схемы, для которых он типичен, сразу для всех режимов; id без схемы в реестре пропускается. */
+/** Режим → схемы, для которых он типичен, сразу для всех режимов; неофициальные схемы (#2079) — после
+ *  официальных; id без схемы в реестрах пропускается. */
 export function modeSchemaLinksAll(): Map<string, GuideBacklink[]> {
-  const schemaName = (id: string) => getSchemaById(id)?.name;
-  return new Map(
-    [...modeSchemaIndex()].map(([m, ids]) => [m, named(ids, schemaName)]),
-  );
+  const schemaName = (id: string) =>
+    getSchemaById(id)?.name ?? getProposedSchemaById(id)?.name;
+  const index = new Map(modeSchemaIndex());
+  for (const g of buildProposedSchemaGuides((ty) => ty))
+    for (const m of g.modeIds)
+      index.set(m, [...(index.get(m) ?? []), g.schemaId]);
+  return new Map([...index].map(([m, ids]) => [m, named(ids, schemaName)]));
 }
 
 export function modeSchemaLinks(modeId: string): GuideBacklink[] {

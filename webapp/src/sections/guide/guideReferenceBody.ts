@@ -1,7 +1,7 @@
 import type { Tr } from '../../../../shared/src/needs/types';
 import { normalizeSearchText } from '../../../../shared/src/utils/searchNormalize';
 import type { ReferenceItem, ReferenceTexts } from './guideReferenceModel';
-import { allModeGuides } from './guideReferenceProposed';
+import { allModeGuides, allSchemaGuides } from './guideReferenceProposed';
 import { buildNeedGuides, needBody } from './guideReferenceNeeds';
 
 /** Тексты листов для поиска: ключ строки списка → абзацы её листа в порядке полей. */
@@ -25,7 +25,7 @@ function strings(value: unknown, nested = false): string[] {
 export function buildReferenceBody(texts: ReferenceTexts, tr: Tr): ReferenceBody {
   const body: ReferenceBody = new Map();
   allModeGuides(texts, tr).forEach((g) => body.set(bodyKey({ kind: 'mode', id: g.modeId }), strings(g)));
-  texts.buildSchemaDomainGuides(tr).forEach((d) => d.schemas.forEach((s) => body.set(bodyKey({ kind: 'schema', id: s.schemaId }), strings(s))));
+  allSchemaGuides(texts, tr).forEach((s) => body.set(bodyKey({ kind: 'schema', id: s.schemaId }), strings(s)));
   texts.buildTechniqueGuides(tr).forEach((t) => body.set(bodyKey({ kind: 'technique', id: t.id }), strings(t)));
   buildNeedGuides(texts, tr).forEach((n) => body.set(bodyKey({ kind: 'need', id: n.id }), needBody(n)));
   texts.practiceNotes(tr).forEach((n) => body.set(bodyKey({ kind: 'note', id: n.id }), strings(n)));

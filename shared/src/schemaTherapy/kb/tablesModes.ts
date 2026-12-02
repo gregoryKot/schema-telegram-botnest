@@ -1,6 +1,6 @@
 // Реестр таблиц по id режимов (kb/tables.ts): полные и осознанно частичные.
 import { ALL_MODES } from '../schemaTherapyData';
-import { buildModeGuides } from '../guide/index';
+import { buildModeGuides, buildProposedSchemaGuides } from '../guide/index';
 import type { Tr } from '../guide/types';
 import { SESSION_SIGN_MODE_IDS } from '../guide/modes/sessionSigns';
 import { SEARCH_ALIASES } from '../searchAliases';
@@ -88,6 +88,16 @@ export const MODE_TABLES: readonly KbTable[] = [
     coverage: 'subset',
     why: 'признаки на сессии из табл. 3.3 Кембриджа: книга даёт их не для всех режимов',
     keys: () => SESSION_SIGN_MODE_IDS,
+  },
+  {
+    file: 'shared/src/schemaTherapy/guide/schemas/proposed.ts',
+    kind: 'mode',
+    coverage: 'subset',
+    why: 'неофициальные схемы: режимы, связанные с ними в табл. 1 Мамали; неофициальные режимы — вне ALL_MODES',
+    keys: () =>
+      buildProposedSchemaGuides(tr)
+        .flatMap((g) => g.modeIds)
+        .filter((id) => ALL_MODES.some((m) => m.id === id)),
   },
   {
     file: 'shared/src/schemaTherapy/searchAliases.ts',
