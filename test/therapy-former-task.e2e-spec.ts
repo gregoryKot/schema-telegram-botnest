@@ -81,6 +81,9 @@ describe('e2e: задание бывшего терапевта — клиент
     ).toBe(403);
     expect(await texts(C1)).toContain('задание от T1');
 
+    // Открытое задание при уходе терапевта становится личной целью; историей
+    // бывшего терапевта остаётся выполненное.
+    await prisma.userTask.update({ where: { id }, data: { done: true } });
     expect(
       (await agentAs(T1).delete('/api/therapy/therapist-role')).status,
     ).toBe(200);

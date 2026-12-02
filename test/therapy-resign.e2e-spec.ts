@@ -216,7 +216,7 @@ describe('e2e: отказ от роли терапевта завершает с
     );
   });
 
-  it('карты режимов и задания бывшего терапевта остаются у клиента как история', async () => {
+  it('карты режимов остаются у клиента как история, открытое задание бывшего терапевта становится его личной целью', async () => {
     const maps = await act(C).get('/api/therapy/my-mode-maps');
     expect(maps.status).toBe(200);
     expect(maps.body.map((m: { title: string }) => m.title)).toEqual(['карта']);
@@ -227,7 +227,7 @@ describe('e2e: отказ от роли терапевта завершает с
         t.text,
         t.assignedBy,
       ]),
-    ).toEqual([['задание терапевта', Number(T)]]);
+    ).toEqual([['задание терапевта', null]]);
   });
 
   // Карты клиенту видны только при связи с автором (client-map-authors.ts),

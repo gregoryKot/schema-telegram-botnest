@@ -37,10 +37,13 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
   },
   UserTask: {
     add: at('src/therapy/assigned-task.ts'),
-    remove: hole('CL2'),
-    openSource: hole('CL9'),
-    onParentDelete: hole('CL1'),
-    extra: { completeToPlan: hole('CL10'), catalogSource: hole('CL11') },
+    remove: at('src/therapy/assigned-task.ts'),
+    openSource: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
+    onParentDelete: at('src/therapy/end-therapist-relations.ts'),
+    extra: {
+      completeToPlan: at('src/therapy/assigned-task.ts'),
+      catalogSource: hole('CL11'),
+    },
   },
   TherapistNote: {
     add: at('src/therapy/session-note-create.ts'),
@@ -151,7 +154,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
   tasks: {
     add: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
     remove: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
-    openSource: hole('CL9'),
+    openSource: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
   },
   ysq: {
     add: at('webapp/src/components/therapist/concept/YsqCrossAction.tsx'),
