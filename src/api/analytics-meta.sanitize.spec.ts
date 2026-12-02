@@ -1054,6 +1054,12 @@ describe('guide_client_context_open', () => {
         kind: 'schema',
       }),
     ).toEqual({ from: 'plan_advice', kind: 'schema' });
+    expect(
+      sanitizeMeta('guide_client_context_open', {
+        from: 'plan_advice',
+        kind: 'note',
+      }),
+    ).toEqual({ from: 'plan_advice', kind: 'note' });
   });
 
   it('чужое значение или нет поля — meta отбрасывается целиком', () => {

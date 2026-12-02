@@ -102,6 +102,10 @@ const NOTE_TITLES: Titles<PracticeNote> = {
   more: COMMON.more,
   summary: 'Суть',
   points: S.DO_TITLE,
+  // Связи заметки на листе не показаны (адресов нет), заголовки нужны типу Titles.
+  modeIds: S.RELATED_GROUP_TITLE.mode,
+  schemaIds: S.RELATED_GROUP_TITLE.schema,
+  techniques: S.RELATED_GROUP_TITLE.technique,
 };
 
 /** Вид статьи → путь раздела → заголовок. */

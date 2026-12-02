@@ -45,8 +45,20 @@ a.pq-sum { box-sizing: border-box; text-decoration: none; }
 .pq-out a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .pq-hi-photo { display: block; }
-  .pq-links .pq-lead { font-size: 21px; }
   .pq-links .pq-photo { display: none; }
+  /* Вся страница — на одном экране айфона с панелями Safari (390×664): отступы плотнее, строка в одну линию. */
+  .plaque:has(.pq-links) .pq-top { padding: 6px 0; }
+  .pq-hi { gap: 14px; padding: 12px 0 10px; }
+  .pq-hi-photo { flex-basis: 56px; width: 56px; }
+  .pq-main.pq-links { padding: 12px 0 20px; }
+  .pq-links .pq-col { gap: 10px; }
+  .pq-links .pq-lead { font-size: 19px; line-height: 1.3; }
+  .pq-links .pq-cta { gap: 6px 26px; }
+  .pq-links .pq-btn { padding: 15px 20px; }
+  .pq-links .pq-sum { min-height: 44px; padding: 0; }
+  .pq-links .pq-sum-text { flex-wrap: nowrap; align-items: baseline; gap: 12px; }
+  .pq-links .pq-label { flex: 0 0 116px; }
+  .pq-links .pq-answer { flex: 1 1 0; }
 }
 
 /* Статьи: строка списка — ссылка целиком (дата слева серым, заголовок и описание справа), тело статьи — колонка не шире 65ch. */

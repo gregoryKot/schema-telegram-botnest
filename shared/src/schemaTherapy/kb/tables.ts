@@ -60,6 +60,10 @@ const PART = (table: string) =>
 /** Файлы, где обнаружитель видит ≥4 id, но своей таблицы по id нет. */
 export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
   {
+    file: 'shared/src/schemaTherapy/guide/noteLinks/',
+    why: 'поля связей заметок «Для терапевта» (modeIds, schemaIds, techniques): ключи — id заметки, сверка — guide/practiceNoteLinks.test.ts, kb/links.test.ts и kb/mentions.test.ts',
+  },
+  {
     file: 'shared/src/schemaTherapy/guide/address/addressRenamesSmi3.ts',
     why: 'замороженные пары переадресации отметок (старый адрес → новый), не перечень схем; цели сверяет address.test.ts',
   },
