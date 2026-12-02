@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { HEALTHY_ADULT_PHRASES } from './healthy-adult.data';
 import { prepareImport, type ImportPreparation } from './healthy-adult.import';
+import { poolDaysLeft } from './healthy-adult.pool-rate';
 import {
   blockingIssues,
   findIssues,
@@ -26,9 +27,6 @@ export interface HealthyAdultPhraseRow {
   enabled: boolean;
   sortOrder: number;
 }
-
-/** Канал публикует дважды в день — из этого считаем, на сколько хватит пула. */
-const POSTS_PER_DAY = 2;
 
 /** Что отдаём админке (одним объектом, чтобы поля не разъезжались по методам). */
 const PHRASE_FIELDS = {
@@ -126,14 +124,15 @@ export class HealthyAdultService {
    * владельцу надо следить, чтобы канал не начал повторяться.
    */
   async poolStatus(): Promise<HealthyAdultPoolStatus> {
-    const [enabled, unused] = await Promise.all([
+    const [enabled, unused, schedule] = await Promise.all([
       this.prisma.healthyAdultPhrase.count({ where: { enabled: true } }),
       this.prisma.healthyAdultPhrase.count({
         where: { enabled: true, lastPostedAt: null },
       }),
+      this.prisma.channelSchedule.findUnique({ where: { id: 1 } }),
     ]);
-    // Два поста в день — столько дней продержится запас неповторённого.
-    return { enabled, unused, daysLeft: Math.floor(unused / POSTS_PER_DAY) };
+    // Темп публикаций — из расписания админки (строки нет — по умолчанию).
+    return { enabled, unused, daysLeft: poolDaysLeft(unused, schedule) };
   }
 
   /** Время последней публикации (null — ещё ни одной). Для jitter-расписания. */

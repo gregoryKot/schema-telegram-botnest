@@ -2433,7 +2433,7 @@
   "src/bot/healthy-adult.pool-alert.ts": 47,
   "src/bot/healthy-adult.quality.ts": 184,
   "src/bot/healthy-adult.schedule.ts": 210,
-  "src/bot/healthy-adult.service.ts": 251,
+  "src/bot/healthy-adult.service.ts": 250,
   "src/bot/home-tiles.count.ts": 111,
   "src/bot/home-tiles.format.ts": 97,
   "src/bot/intro-lead-metrics.format.ts": 32,
