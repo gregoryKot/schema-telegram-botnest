@@ -41,8 +41,8 @@
 
 | Код | Дыра | Где | Чем доказано | Приоритет | Статус |
 |---|---|---|---|---|---|
-| CL13 | «Схемы»: в сверке YSQ с концептуализацией бейдж «+ добавить?» выглядит как действие, но ничего не делает | `webapp/src/components/therapist/concept/YsqCrossCheck.tsx:23` | чтение кода: `span` без обработчика | P1 | 🔧 |
-| CL14 | Обзор не ведёт в «План работы» и «Графические карты» | `webapp/src/components/therapist/ClientOverviewTab.tsx`, `ClientWorkSummary.tsx` | чтение кода | P2 | 🔧 |
+| CL13 | «Схемы»: в сверке YSQ с концептуализацией бейдж «+ добавить?» выглядит как действие, но ничего не делает | `webapp/src/components/therapist/concept/YsqCrossCheck.tsx:23` | чтение кода: `span` без обработчика | P1 | ✅ (PR #2115) |
+| CL14 | Обзор не ведёт в «План работы» и «Графические карты» | `webapp/src/components/therapist/ClientOverviewTab.tsx`, `ClientWorkSummary.tsx` | чтение кода | P2 | ✅ (PR #2115) |
 | CL15 | Сохранённое в заметке сессии «Из плана: …» — только текст, перехода к пункту нет | `webapp/src/components/therapist/SessionNoteExtras.tsx:8-11` | чтение кода | P3 | ✅ #2119 |
 | CL16 | Из итога сессии нельзя выдать задание («выдано на сессии») | `webapp/src/components/therapist/ClientSessionsTab.tsx:42-50` | чтение кода | P3 | ⏸ |
 | CL17 | Графическая карта: узел не открывает лист справочника | `webapp/src/components/modeMap/PaletteCatalog.tsx` | чтение кода | P3 | ⏸ |

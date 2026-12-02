@@ -122,7 +122,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
   overview: {
     add: why('сводка: своих записей не создаёт'),
     remove: why('сводка: своих записей не создаёт'),
-    openSource: hole('CL14'),
+    openSource: at('webapp/src/components/therapist/ClientOverviewLinks.tsx'),
     extra: { search: hole('CL18') },
   },
   concept: {
@@ -154,7 +154,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     openSource: hole('CL9'),
   },
   ysq: {
-    add: hole('CL13'),
+    add: at('webapp/src/components/therapist/concept/YsqCrossAction.tsx'),
     remove: CLIENT_WRITES,
     openSource: why('результат теста клиента — сам источник'),
   },
