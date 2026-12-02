@@ -283,6 +283,32 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
     });
   });
 
+  it('удаление пункта плана сбрасывает и журнал «Из плана» в заметках', async () => {
+    const f = await seed([
+      '/api/therapy/notes/57/plan-work',
+      '/api/therapy/clients',
+    ]);
+    applyMutationInvalidation('DELETE', '/api/therapy/plan/items/4', undefined);
+    expect(await refetched(f)).toEqual({
+      '/api/therapy/notes/57/plan-work': 2,
+      '/api/therapy/clients': 1,
+    });
+  });
+
+  it('запись и удаление заметки сессии сбрасывают план клиента (статусы пунктов)', async () => {
+    const f = await seed(['/api/therapy/plan/57', '/api/therapy/plan/58']);
+    applyMutationInvalidation('POST', '/api/therapy/notes/57', '{"text":"x"}');
+    expect(await refetched(f)).toEqual({
+      '/api/therapy/plan/57': 2,
+      '/api/therapy/plan/58': 1,
+    });
+    applyMutationInvalidation('DELETE', '/api/therapy/notes/9', undefined);
+    expect(await refetched(f)).toEqual({
+      '/api/therapy/plan/57': 3,
+      '/api/therapy/plan/58': 2,
+    });
+  });
+
   it('правка карты режимов (PATCH по mapId) сбрасывает карту и список карт клиента', async () => {
     const f = await seed([
       '/api/therapy/mode-maps/-57',

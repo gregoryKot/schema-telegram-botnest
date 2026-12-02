@@ -103,10 +103,17 @@ export const THERAPY_RULES: Rule[] = [
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/notes\/(-?\d+)$/,
-    targets: (m) => [`${T}/notes/${m[1]}`],
+    // Запись переводит отмеченные пункты плана planned → active.
+    targets: (m) => [`${T}/notes/${m[1]}`, `${T}/plan/${m[1]}`],
   },
-  // deleteTherapistNote(noteId) — clientId заметки неизвестен из noteId.
-  simple('DELETE', /^\/api\/therapy\/notes\/\d+$/, { prefix: `${T}/notes/` }),
+  // deleteTherapistNote(noteId) — clientId заметки неизвестен из noteId; пункты,
+  // которые она перевела в «в работе», возвращаются — сбрасываем и планы.
+  simple(
+    'DELETE',
+    /^\/api\/therapy\/notes\/\d+$/,
+    { prefix: `${T}/notes/` },
+    PLANS,
+  ),
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/session-info\/(-?\d+)$/,
@@ -152,8 +159,15 @@ export const THERAPY_RULES: Rule[] = [
   // знают только id пункта — сбрасываем планы кабинета целиком.
   simple('POST', /^\/api\/therapy\/plan$/, PLANS),
   simple('PATCH', /^\/api\/therapy\/plan\/items\/\d+$/, PLANS),
-  // Пункт, выданный заданием, уносит с собой невыполненное задание клиента.
-  simple('DELETE', /^\/api\/therapy\/plan\/items\/\d+$/, PLANS, ...TASK_KEYS),
+  // Пункт, выданный заданием, уносит с собой невыполненное задание клиента, а из
+  // заметок сессий (и «Из плана» там) — свой id.
+  simple(
+    'DELETE',
+    /^\/api\/therapy\/plan\/items\/\d+$/,
+    PLANS,
+    { prefix: `${T}/notes/` },
+    ...TASK_KEYS,
+  ),
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/plan\/order\/(-?\d+)$/,
