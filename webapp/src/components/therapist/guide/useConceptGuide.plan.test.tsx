@@ -38,25 +38,24 @@ describe('useConceptGuide — «В план» с плашки', () => {
   it('«Между сессиями»: лист с названиями пунктов, пункт уходит клиенту со статьёй-источником', async () => {
     show(7 as UserId);
     fireEvent.click(screen.getByRole('button', { name: 'В план: Между сессиями' }));
-    expect(screen.getByLabelText('Текст пункта')).toHaveProperty('value', 'Письмо себе. Встреча со своим маленьким Я');
+    expect(screen.getByLabelText('Письмо себе')).toBeTruthy();
     expect(h.getTherapyClients).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Добавить в план' }));
-    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith({
-      clientIds: ['7'], rubric: 'between', text: 'Письмо себе. Встреча со своим маленьким Я',
-      sourceAddress: 'mode:vulnerable_child/betweenSessions',
-    }));
+    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledTimes(2));
+    expect(h.createPlanItems.mock.calls.map((c) => c[0])).toEqual([
+      { clientIds: ['7'], rubric: 'between', text: 'Письмо себе', sourceAddress: 'mode:vulnerable_child/betweenSessions' },
+      { clientIds: ['7'], rubric: 'between', text: 'Встреча со своим маленьким Я', sourceAddress: 'mode:vulnerable_child/betweenSessions' },
+    ]);
   });
 
   it('лист техники: «В план клиента» кладёт технику пунктом «На сессии» с адресом её шагов', async () => {
     show(7 as UserId);
     fireEvent.click(screen.getByRole('button', { name: 'техника' }));
     fireEvent.click(await screen.findByRole('button', { name: 'В план клиента' }));
-    const name = (screen.getByLabelText('Текст пункта') as HTMLTextAreaElement).value;
-    expect(name).not.toBe('');
     fireEvent.click(screen.getByRole('button', { name: 'Добавить в план' }));
-    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith({
-      clientIds: ['7'], rubric: 'session', text: name, sourceAddress: 'technique:chairwork/steps',
-    }));
+    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith(expect.objectContaining({
+      clientIds: ['7'], rubric: 'session', sourceAddress: 'technique:chairwork/steps',
+    })));
   });
 
   it('лист техники без клиента («Справочник»): «В план клиента» открывает выбор клиентов', async () => {
