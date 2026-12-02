@@ -8,7 +8,7 @@ import '../../../styles/therapist-card.css';
 /**
  * Шапка «Плана работы» — цель терапии. Это поле `goals` концептуализации, а не копия: правка идёт тем же
  * `patchConcept` и тем же автосохранением (useConceptAutosave), поэтому видна и в «Концептуализации», и на
- * «Обзоре». Концептуализация не загрузилась — правка закрыта (сбой ≠ пусто), остаётся «Повторить». Пустое поле — плейсхолдер, ссылка «открыть её» — у заполненного.
+ * «Обзоре». Концептуализация не загрузилась — правка закрыта (сбой ≠ пусто), остаётся «Повторить». Пустое поле — плейсхолдер, ссылка «Поле из концептуализации» — у заполненного.
  */
 export function PlanGoals({ detail }: { detail: ClientDetail }) {
   const tr = useTr();
@@ -31,7 +31,7 @@ export function PlanGoals({ detail }: { detail: ClientDetail }) {
           placeholder={tr('К чему идёт работа: запиши, что должно измениться', 'К чему идёт работа: запишите, что должно измениться')}
         />
       )}
-      {goals.trim() !== '' && <button type="button" className="ds-link" onClick={() => setClientTab('concept')}>Это поле концептуализации — открыть её →</button>}
+      {goals.trim() !== '' && <button type="button" className="ds-link pl-work" onClick={() => setClientTab('concept')}>Поле из концептуализации →</button>}
     </section>
   );
 }
