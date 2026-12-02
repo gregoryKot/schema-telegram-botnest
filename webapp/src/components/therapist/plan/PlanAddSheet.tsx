@@ -2,14 +2,11 @@ import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { sheetStackOf } from '../../../hooks/historySheetStack';
 import type { UserId } from '../../../api';
-import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
-import { PLAN_ITEM_TEXT_MAX } from '../../../../../shared/src/limits/textLimits';
-import { joinSentences } from '../../../../../shared/src/schemaTherapy/guide/sentences';
 import { PLAN_RUBRICS, PLAN_RUBRIC_LABEL } from '../../../../../shared/src/therapy/plan/planItem';
 import { ConceptFullscreenSheet, type SheetBack } from '../ConceptFullscreenSheet';
 import { PlanClientPicker } from './PlanClientPicker';
 import type { PlanDraft } from '../guide/guidePlan';
-import { cleanText } from './planModel';
+import { planAddJobs } from './planAddJobs';
 import { usePhasePick } from './path/usePhasePick';
 import { usePlanAdd } from './usePlanAdd';
 import { usePlanTwins } from './usePlanTwins';
@@ -24,18 +21,15 @@ interface Props {
 }
 
 /**
- * Лист «В план» (#1337): текст рубрики справочника по частям (сняли галочку — часть ушла из текста), текст
- * правится, отмеченное уходит в план одним пунктом. Из общего справочника — выбор клиентов, можно нескольких.
- * Рубрику, подобранную по тексту (`pickRubric`), можно сменить; у кого такой пункт уже стоит — второй раз не
- * добавляется; «Отменить» на итоге убирает добавленное.
+ * Лист «В план» (#1337): рубрика справочника по частям, каждая отмеченная часть уходит в план отдельным пунктом
+ * (правится потом через «···» в строке). Из общего справочника — выбор клиентов, можно нескольких.
+ * Рубрику, подобранную по тексту (`pickRubric`), можно сменить; у кого такая часть уже стоит — второй раз не
+ * добавляется; «Отменить» на итоге убирает всё добавленное этим действием.
  * Ложится поверх листа статьи: та же панель, позже в DOM.
  */
 export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
   const back = useRef<SheetBack | null>(null);
   const [checked, setChecked] = useState(() => draft.parts.map(() => true));
-  // сервер длиннее предела не примет — собранный текст режется до него
-  const compose = (parts: string[]) => joinSentences(parts).slice(0, PLAN_ITEM_TEXT_MAX);
-  const [text, setText] = useState(() => compose(draft.parts));
   const [picked, setPicked] = useState<string[]>(clientId != null ? [String(clientId)] : []);
   const pick = usePhasePick(picked.length === 1 ? picked[0] : null, draft.sourceAddress);
   const [rubric, setRubric] = useState(draft.rubric);
@@ -47,16 +41,16 @@ export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
   const [addedFor, setAddedFor] = useState<string[]>([]); // клиенты, которым ушёл пункт
 
   const togglePart = (i: number) => {
-    const next = checked.map((c, j) => (j === i ? !c : c));
-    setChecked(next);
-    setText(compose(draft.parts.filter((_, j) => next[j])));
+    setChecked(checked.map((c, j) => (j === i ? !c : c)));
   };
   const toggleClient = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const clean = cleanText(text);
-  const fresh = clean ? picked.filter((id) => !twins.has(id, clean)) : [];
-  const skipped = picked.length - fresh.length;
+  const { jobs, done, partial } = planAddJobs(
+    draft.parts.filter((_, i) => checked[i]), picked, twins.has,
+    { rubric, sourceAddress: draft.sourceAddress, ...(pick.phaseId != null && { phaseId: pick.phaseId }) },
+  );
+  const skipped = done.length;
   const { busy, error, save, undo } = usePlanAdd({ added, setAdded, onAdded });
-  const add = () => { if (clean) { setAddedFor(fresh); void save({ clientIds: fresh, rubric, text: clean, sourceAddress: draft.sourceAddress, ...(pick.phaseId != null && { phaseId: pick.phaseId }) }); } };
+  const add = () => { if (jobs.length > 0) { setAddedFor([...new Set(jobs.flatMap((j) => j.clientIds))]); void save(jobs); } };
 
   return (
     <ConceptFullscreenSheet title={`В план: ${draft.label}`} label="В план" column={680} closeLabel="Закрыть" onClose={onClose} backRef={back} panel>
@@ -67,7 +61,7 @@ export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
           <>
             <div className="pa-block">
               <h2 className="pp-hero-title">{draft.label}</h2>
-              <p className="ds-sub">Пункт попадёт во вкладку «План работы» карточки клиента, в рубрику «{PLAN_RUBRIC_LABEL[rubric]}». Клиент план не видит.</p>
+              <p className="ds-sub">{draft.parts.length > 1 ? 'Каждая отмеченная часть станет отдельным пунктом' : 'Пункт попадёт'} во вкладку «План работы» карточки клиента, в рубрику «{PLAN_RUBRIC_LABEL[rubric]}». Клиент план не видит.</p>
             </div>
             {draft.parts.length > 1 && (
               <fieldset className="pa-block pa-set">
@@ -80,13 +74,6 @@ export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
                 ))}
               </fieldset>
             )}
-            <div className="pa-block">
-              <span className="ds-label" aria-hidden>Текст пункта</span>
-              <LimitedTextarea
-                max={PLAN_ITEM_TEXT_MAX} className="ds-textarea" rows={5} value={text}
-                aria-label="Текст пункта" onChange={(e) => setText(e.target.value)}
-              />
-            </div>
             {draft.pickRubric && (
               <label className="pa-block">
                 <span className="ds-label">Рубрика плана</span>
@@ -107,17 +94,17 @@ export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
                 </select>
               </label>
             )}
-            {skipped > 0 && (
+            {(skipped > 0 || partial.length > 0) && (
               <p className="ds-sub" role="status">
                 {clientId != null || picked.length === 1
-                  ? 'Такой пункт уже стоит в плане — второй раз не добавится. Изменённый текст добавится отдельным пунктом.'
-                  : `Такой пункт уже стоит в плане у ${skipped} из ${picked.length} — им второй раз не добавится.`}
+                  ? (jobs.length > 0 ? 'Часть пунктов уже стоит в плане — второй раз не добавятся.' : 'Такой пункт уже стоит в плане — второй раз не добавится.')
+                  : skipped > 0 ? `Такой пункт уже стоит в плане у ${skipped} из ${picked.length} — им второй раз не добавится.` : 'Часть пунктов уже стоит в плане у кого-то из выбранных — второй раз не добавятся.'}
               </p>
             )}
             {error && <div className="tb-error" role="alert">{error}</div>}
             <div>
               <button
-                type="button" className="ds-btn" disabled={!clean || fresh.length === 0 || busy}
+                type="button" className="ds-btn" disabled={jobs.length === 0 || busy}
                 aria-busy={busy || undefined} onClick={add}
               >
                 Добавить в план
