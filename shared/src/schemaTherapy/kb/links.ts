@@ -7,6 +7,8 @@ import {
   buildConcernGuides,
 } from '../guide/index';
 import type { KbKind } from './check';
+import { each } from './linksEach';
+import { NOTE_LINKS } from './linksNotes';
 
 // id не зависят от формы обращения: одна форма на все вычисления.
 const tr: Tr = (t) => t;
@@ -14,8 +16,8 @@ const tr: Tr = (t) => t;
 export type KbUsageKind = 'mode' | 'schema' | 'concern';
 
 export interface KbLink {
-  /** Вид раздела, где хранится связь. */
-  from: KbUsageKind;
+  /** Вид раздела, где хранится связь; заметка «Для терапевта» — не раздел, в обратных ссылках техник её нет. */
+  from: KbUsageKind | 'note';
   /** Поле раздела. */
   field: string;
   /** Вид записи, на которую ведёт связь. */
@@ -23,15 +25,6 @@ export interface KbLink {
   /** Пары [id раздела, id цели]. */
   pairs: () => [string, string][];
 }
-
-const each = <T>(
-  list: T[],
-  src: (g: T) => string,
-  dst: (g: T) => readonly string[] | undefined,
-): [string, string][] =>
-  list.flatMap((g) =>
-    (dst(g) ?? []).map((d) => [src(g), d] as [string, string]),
-  );
 
 export const KB_LINKS: readonly KbLink[] = [
   {
@@ -122,6 +115,7 @@ export const KB_LINKS: readonly KbLink[] = [
         (g) => g.techniques,
       ),
   },
+  ...NOTE_LINKS,
 ];
 
 /** Режим → схемы, где он характерен (обратная сторона SchemaGuide.modeIds), одним проходом. */
@@ -144,9 +138,11 @@ export function techniqueUsageIndex(): Map<
   { kind: KbUsageKind; id: string }[]
 > {
   const out = new Map<string, { kind: KbUsageKind; id: string }[]>();
-  for (const l of KB_LINKS.filter((x) => x.to === 'technique')) {
+  for (const l of KB_LINKS) {
+    if (l.to !== 'technique' || l.from === 'note') continue;
+    const kind = l.from;
     for (const [src, t] of l.pairs()) {
-      out.set(t, [...(out.get(t) ?? []), { kind: l.from, id: src }]);
+      out.set(t, [...(out.get(t) ?? []), { kind, id: src }]);
     }
   }
   return out;
