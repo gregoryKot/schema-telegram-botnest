@@ -1,0 +1,153 @@
+// Заметки сессий ↔ пункты плана: создание → удаление возвращает пункты как были,
+// удаление пункта чистит id в заметках, чтение отсекает удалённые.
+import { PrismaService } from '../prisma/prisma.service';
+import { findNotePlanWork } from './note-plan-work';
+import { createSessionNote } from './session-note-create';
+import { deleteOwnNote } from './therapy-client-access';
+import { removePlanItemWithTask } from './therapy-plan.remove';
+
+const T = 100n;
+const C = 555n;
+
+type Item = {
+  id: number;
+  therapistId: bigint;
+  clientId: bigint;
+  status: string;
+};
+type Note = {
+  id: number;
+  therapistId: bigint;
+  clientId: bigint;
+  date: string;
+  planItemIds: number[];
+  activatedPlanItemIds: number[];
+};
+
+function setup(statuses: Record<number, string>) {
+  const items: Item[] = Object.entries(statuses).map(([id, status]) => ({
+    id: Number(id),
+    therapistId: T,
+    clientId: C,
+    status,
+  }));
+  const notes: Note[] = [];
+  let seq = 0;
+  const inScope = (r: { therapistId: bigint; clientId: bigint }, w: any) =>
+    r.therapistId === w.therapistId && r.clientId === w.clientId;
+  const pick = (w: any) =>
+    items.filter(
+      (r) =>
+        w.id.in.includes(r.id) &&
+        inScope(r, w) &&
+        (!w.status || r.status === w.status),
+    );
+  const prisma: any = {
+    $transaction: (fn: (tx: unknown) => unknown) => fn(prisma),
+    therapyRelation: { findFirst: async () => ({ id: 1 }) },
+    userTask: { deleteMany: async () => ({ count: 0 }) },
+    therapyPlanItem: {
+      findMany: async ({ where }: any) => pick(where),
+      updateMany: async ({ where, data }: any) => {
+        const hit = pick(where);
+        hit.forEach((r) => Object.assign(r, data));
+        return { count: hit.length };
+      },
+      delete: async ({ where }: any) => {
+        items.splice(
+          items.findIndex((r) => r.id === where.id),
+          1,
+        );
+      },
+    },
+    therapistNote: {
+      create: async ({ data }: any) => {
+        const n = { id: ++seq, ...data };
+        notes.push(n);
+        return n;
+      },
+      findFirst: async ({ where: w }: any) =>
+        notes.find((n) => n.id === w.id && n.therapistId === w.therapistId) ??
+        null,
+      findMany: async ({ where: w }: any) =>
+        notes.filter((n) => {
+          if (!inScope(n, w)) return false;
+          if (w.planItemIds?.hasSome)
+            return n.planItemIds.some((x) => w.planItemIds.hasSome.includes(x));
+          if (w.OR) {
+            const id = w.OR[0].planItemIds.has;
+            return (
+              n.planItemIds.includes(id) || n.activatedPlanItemIds.includes(id)
+            );
+          }
+          return true;
+        }),
+      update: async ({ where, data }: any) => {
+        Object.assign(
+          notes.find((n) => n.id === where.id)!,
+          data,
+        );
+      },
+      deleteMany: async ({ where: w }: any) => {
+        const i = notes.findIndex(
+          (n) => n.id === w.id && n.therapistId === w.therapistId,
+        );
+        if (i >= 0) notes.splice(i, 1);
+        return { count: i >= 0 ? 1 : 0 };
+      },
+    },
+  };
+  const p = prisma as PrismaService;
+  const status = () => Object.fromEntries(items.map((r) => [r.id, r.status]));
+  const add = (planItemIds: number[], date = '2026-01-05') =>
+    createSessionNote(p, T, C, { date, text: 'x', planItemIds });
+  return { p, notes, items, status, add };
+}
+
+describe('удаление записи сессии возвращает пункты плана', () => {
+  it('создал → удалил: пункты как до записи; в работе до неё и done не трогаются', async () => {
+    const { p, status, add } = setup({ 1: 'planned', 2: 'active', 3: 'done' });
+    const before = status();
+    const note = await add([1, 2, 3]);
+    expect(status()).toEqual({ 1: 'active', 2: 'active', 3: 'done' });
+    await deleteOwnNote(p, T, note.id);
+    expect(status()).toEqual(before);
+  });
+
+  it('пункт, отмеченный в другой записи, остаётся в работе', async () => {
+    const { p, status, add } = setup({ 1: 'planned', 2: 'planned' });
+    const first = await add([1, 2]);
+    await add([1], '2026-01-12');
+    await deleteOwnNote(p, T, first.id);
+    expect(status()).toEqual({ 1: 'active', 2: 'planned' });
+  });
+
+  it('пункт, который за это время стал done, не откатывается', async () => {
+    const { p, items, status, add } = setup({ 1: 'planned' });
+    const note = await add([1]);
+    items[0].status = 'done';
+    await deleteOwnNote(p, T, note.id);
+    expect(status()).toEqual({ 1: 'done' });
+  });
+});
+
+describe('удаление пункта плана чистит заметки', () => {
+  it('id уходит из planItemIds и activatedPlanItemIds; чтение не отдаёт удалённое', async () => {
+    const { p, notes, add } = setup({ 1: 'planned', 2: 'planned' });
+    await add([1, 2]);
+    await removePlanItemWithTask(p, T, { id: 1, clientId: C, taskId: null });
+    expect(notes[0].planItemIds).toEqual([2]);
+    expect(notes[0].activatedPlanItemIds).toEqual([2]);
+    // Устаревшая запись, где id остался (данные до чистки): чтение его отсекает.
+    notes[0].planItemIds = [1, 2];
+    const { entries } = await findNotePlanWork(p, T, C);
+    expect(entries[0].planItemIds).toEqual([2]);
+  });
+
+  it('запись, где остались только удалённые пункты, из журнала уходит', async () => {
+    const { p, add } = setup({ 1: 'planned' });
+    await add([1]);
+    await removePlanItemWithTask(p, T, { id: 1, clientId: C, taskId: null });
+    expect((await findNotePlanWork(p, T, C)).entries).toEqual([]);
+  });
+});
