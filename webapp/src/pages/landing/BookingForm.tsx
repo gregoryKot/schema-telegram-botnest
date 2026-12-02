@@ -8,6 +8,7 @@ import { RequestField } from '../../components/booking/RequestField';
 import { BookingCrisisNote } from '../../components/booking/BookingCrisisNote';
 import { fieldLabel as labelSt } from '../../components/booking/fieldLabelStyle';
 import type { ContactChannel } from '../../../../shared/src/booking/contactChannel';
+import { LeadConsents } from './LeadConsents';
 import { BOOKING_MESSAGE_MAX, BOOKING_NAME_MAX } from '../../../../shared/src/limits/textLimits';
 // ─── Простая заявка «напишите мне» — основной путь записи на визитке ─────────
 export function BookingForm() {
@@ -15,7 +16,8 @@ export function BookingForm() {
   const [contact, setContact] = useState('');
   const [channel, setChannel] = useState<ContactChannel>('telegram');
   const [message, setMessage] = useState('');
-  const [consent, setConsent] = useState(false);
+  const [consents, setConsents] = useState({ policy: false, pdn: false });
+  const consent = consents.policy && consents.pdn;
   const [status, setStatus]   = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
 
   const submit = async (e: React.FormEvent) => {
@@ -45,10 +47,7 @@ export function BookingForm() {
       </div>
       <ContactChannelField id="booking-contact" channel={channel} onChannelChange={setChannel} value={contact} onChange={setContact} labelStyle={labelSt} />
       <RequestField value={message} onChange={setMessage} labelStyle={labelSt} minHeight={78} max={BOOKING_MESSAGE_MAX} />
-      <label className="bk-consent">
-        <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />
-        <span>Я принимаю <a href="/privacy" target="_blank">Политику конфиденциальности</a> и даю согласие на обработку данных</span>
-      </label>
+      <LeadConsents value={consents} onChange={setConsents} />
       {status === 'error' && <p className="bk-error">Что-то не отправилось. Напишите мне напрямую в Telegram – отвечу лично: <a href={TG_URL}>@kotlarewski</a></p>}
       <div className="pq-cta">
         <button type="submit" className="pq-btn" disabled={status === 'loading' || !name.trim() || !contact.trim() || !consent}>
