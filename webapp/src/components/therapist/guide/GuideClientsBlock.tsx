@@ -24,7 +24,7 @@ export function GuideClientsBlock({ kind, id }: { kind: GuideEntryKind; id: stri
           <button key={c.id} type="button" className="ds-btn ds-btn--secondary gd-clients-btn" onClick={() => ctx.pick(c, kind)}>{c.name}</button>
         ))}
         {free.length > 0 && <button type="button" className="ds-btn ds-btn--secondary gd-clients-btn" onClick={() => setSheet('add')}>+ Добавить клиенту</button>}
-        {holders.length > 0 && <button type="button" className="ds-btn ds-btn--secondary gd-clients-btn" onClick={() => setSheet('remove')}>Убрать у клиента</button>}
+        {holders.length > 0 && <button type="button" className="ds-link gd-clients-remove" onClick={() => setSheet('remove')}>Убрать у клиента</button>}
       </div>
       {sheet && (
         <GuideAddClientSheet
