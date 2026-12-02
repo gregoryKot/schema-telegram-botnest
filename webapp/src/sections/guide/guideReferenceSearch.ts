@@ -1,7 +1,6 @@
 import { runStarts } from '../../../../shared/src/utils/runStarts';
 import { REFERENCE_TABS, type Reference, type ReferenceGroup, type ReferenceItem } from './guideReferenceModel';
 import type { ReferenceBody } from './guideReferenceBody';
-import { leafGroups } from './guideReferenceCoping';
 import { parseSearchQuery } from '../../../../shared/src/search/searchQuery';
 import { rankItem } from './guideReferenceRank';
 
@@ -10,7 +9,7 @@ import { rankItem } from './guideReferenceRank';
  * Запрос разбирает parseSearchQuery (служебные слова выпадают, падеж не важен); лист подходит, когда нашлось
  * хотя бы одно слово. Выдача — по убыванию веса (rankItem), при равном весе — порядок реестра. Соседние строки
  * одной группы идут серией: у серии один лист со знаком у подписи (runStarts); у техник и «Для терапевта» подпись —
- * имя раздела. Пустой запрос и запрос из служебных слов — пустой список. Подгруппа листа (копинг) — своя группа.
+ * имя раздела. Пустой запрос и запрос из служебных слов — пустой список.
  */
 export interface ReferenceHit {
   /** Ключ группы листа в выдаче: раздел и группа. */
@@ -29,7 +28,7 @@ export interface ReferenceHit {
 
 /** Все листы справочника в порядке реестра, каждый — с подписью группы и именем раздела. */
 export function referenceLeaves(ref: Reference): (Pick<ReferenceHit, 'key' | 'title' | 'section' | 'look'> & { item: ReferenceItem })[] {
-  return REFERENCE_TABS.flatMap((tab) => leafGroups(ref[tab.id]).flatMap((group) => group.items.map((item) => (
+  return REFERENCE_TABS.flatMap((tab) => ref[tab.id].flatMap((group) => group.items.map((item) => (
     { item, key: `${tab.id}:${group.key}`, title: group.title ?? tab.label, section: tab.label, look: group.look }
   ))));
 }
