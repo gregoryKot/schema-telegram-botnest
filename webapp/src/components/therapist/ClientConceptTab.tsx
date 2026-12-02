@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ClientDetail } from './clientSheetTypes';
 import { ClientConceptFields } from './ClientConceptFields';
 import { ClientConceptGraph } from './ClientConceptGraph';
@@ -11,6 +11,7 @@ import { SceneConceptStart } from '../art/AppScenesMore';
 import '../../styles/therapist-concept.css';
 import { useConceptView } from '../../../../shared/src/therapy/conceptGraph/conceptView';
 import { useConceptDigest } from '../../../../shared/src/therapy/conceptGraph/ConceptDigest';
+import { condenseSchemasRow } from '../../../../shared/src/therapy/conceptGraph/condenseSchemas';
 import { ConceptLoadFailed } from './concept/ConceptLoadFailed';
 import type { AssignPreset } from './assignTemplates';
 import { DetailGuideScope } from './guide/GuideClientScope';
@@ -33,6 +34,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
   const [view, setView] = useConceptView(detail.activeModeIds.length); // раз при открытии (см. хук)
   const head = { detail, view, onView: setView };
   const digestRows = useConceptDigest(detail.concept, detail.localConcept);
+  const briefRows = useMemo(() => condenseSchemasRow(digestRows), [digestRows]);
   // «+ Схемы / + Режимы / + Запрос» в «Коротко» раскрывают пикер в полях ниже.
   const [pick, setPick] = useState<PickRequest | null>(null);
   const onAdd = (kind: PickKind) => setPick((p) => ({ kind, n: (p?.n ?? 0) + 1 }));
@@ -46,7 +48,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
       ) : (
         <>
           <ConceptTabHead {...head} />
-          <ConceptFieldsGuide detail={detail} digestRows={digestRows} onAssign={onAssign} onOpenJournal={onOpenJournal} onAdd={onAdd} />
+          <ConceptFieldsGuide detail={detail} digestRows={briefRows} onAssign={onAssign} onOpenJournal={onOpenJournal} onAdd={onAdd} />
           {/* Цепочка «Переключение режимов» — из режимов клиента (modeChain.ts). */}
           <ConceptModeIdsContext.Provider value={detail.activeModeIds}>
             <ClientConceptFields detail={detail} pick={pick} onGoToGraph={() => setView('graph')} />
