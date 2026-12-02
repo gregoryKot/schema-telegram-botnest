@@ -9,6 +9,7 @@ import { readText } from './kbFs.test-helpers';
 /** Потолок строк по спискам. Закрыл дыру — опусти число; поднимать нельзя. */
 const CEILING: Record<string, number> = {
   MODES_WITHOUT_SCHEMA: 4,
+  PROPOSED_MODES_WITHOUT_LINKS: 36,
   TECHNIQUES_WITHOUT_SECTION: 10,
   TEXT_MENTIONS_WITHOUT_LINK: 24,
 };

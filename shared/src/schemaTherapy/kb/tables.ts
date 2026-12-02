@@ -64,6 +64,14 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     why: 'поля связей заметок «Для терапевта» (modeIds, schemaIds, techniques): ключи — id заметки, сверка — guide/practiceNoteLinks.test.ts, kb/links.test.ts и kb/mentions.test.ts',
   },
   {
+    file: 'shared/src/schemaTherapy/guide/address/addressRenamesSmi3.ts',
+    why: 'замороженные пары переадресации отметок (старый адрес → новый), не перечень схем; цели сверяет address.test.ts',
+  },
+  {
+    file: 'src/therapy/guide-mark-renames-smi3.ts',
+    why: 'бэкенд-копия addressRenamesSmi3.ts, сверка — src/therapy/guide-mark-address.sync.spec.ts',
+  },
+  {
     file: 'src/notification/mode-names.ts',
     why: 'копия канонических имён режимов для бэкенда (rootDir src): сверка с modeClinicalName — mode/modeNamesSync.test.ts',
   },
