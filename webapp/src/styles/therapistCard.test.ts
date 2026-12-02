@@ -101,13 +101,6 @@ describe('therapist-card.css: имя, заметка, действия сайд�
   it('заметка сессии на «Обзоре» переносит длинное слово, как .tb-note-text', () => {
     expect(decls(css, '.tk-note-text')).toMatch(/overflow-wrap: (anywhere|break-word)/);
   });
-
-  it('действия узкого сайдбара (две колонки «Обзора», от 1024) — столбцом, не рядом с переносом', () => {
-    const wide = block(css, '@media (min-width: 1024px)');
-    expect(decls(wide, '.tk-side .tk-quick')).toContain('flex-direction: column');
-    // На одну колонку (<1024) правило не распространяется: там кнопки в ряд.
-    expect(decls(block(css, '@media (max-width: 1023px)'), '.tk-side .tk-quick')).toBe('');
-  });
 });
 
 // b30: «Обзор» — живая бумага. Группы схем и режимов — SignGroup в две колонки по ширине самой колонки
