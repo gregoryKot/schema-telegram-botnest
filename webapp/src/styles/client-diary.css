@@ -132,3 +132,12 @@ button.cd-tracker:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* Лист «Дневники» (DiariesOverlay): под шапкой с «Назад» — прокрутка, лента по центру листа. */
 .cd-sheet-scroll { min-height: 0; overflow-y: auto; }
 .cd-sheet-scroll .cd-page { margin: 0 auto; }
+
+/* Месяц над днями ленты: eyebrow с волосяной линией; плотный gap ленты (28) оставляет воздух сверху. */
+.cd-month { padding-top: 10px; border-top: 1px solid var(--panel-line); margin-top: 4px; }
+/* Тихая строка трекера дня: без плашки, мелким текстом, чтобы разборы и режимы читались первыми. */
+.cd-tracker { --strokes-edge: var(--bg); background: none; font: 400 12.5px/1 var(--sans); color: var(--text-sub); }
+button.cd-tracker { transition: color .12s ease; }
+@media (hover: hover) { button.cd-tracker:hover { background: none; color: var(--text); --strokes-edge: var(--bg); } }
+/* Черновик: бумага карточки с тонкой линией, без цветной подложки и рваного края. */
+.pp-paper.cd-draft { background: var(--surface); border: 1px solid var(--panel-line); border-radius: var(--r-16); clip-path: none; padding-bottom: 12px; }

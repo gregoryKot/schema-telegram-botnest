@@ -33,7 +33,7 @@ export function PortraitPatternRows({ kind, ids, freq, filled, statusFor, onOpen
               <span className="pp-row-art" aria-hidden="true">{look && <SignArt sign={look.sign} size="row" />}</span>
               <span className="ds-list-body">
                 <span className="ds-list-title">{kind === 'schema' ? shortName(r.meta.name) : r.meta.name}</span>
-                {statusFor && <span className="ds-list-sub">{statusFor(r.id)}</span>}
+                {statusFor?.(r.id) && <span className="ds-list-sub">{statusFor(r.id)}</span>}
               </span>
               {freq && <FreqMark freq={freq[r.id] ?? 0} />}
               <span className="ds-chev" aria-hidden="true" />
