@@ -5,7 +5,7 @@
 // нижний лист, закрывшийся сам в момент открытия верхнего, уносил верхний
 // вместе с собой («Поделиться» в карточке схемы закрывало всю карточку).
 // Здесь хост реально размонтирует нижний лист по его onClose.
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest';
 import { useEffect, useState } from 'react';
 import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router-dom';
@@ -23,6 +23,9 @@ vi.mock('../api', () => ({
     trackPublicEvent: vi.fn(),
   },
 }));
+
+// Прогрев ленивого листа: первый динамический import на нагруженном прогоне не укладывается в waitFor.
+beforeAll(async () => { await import('../components/YSQTestSheet'); });
 
 afterEach(() => {
   cleanup();
