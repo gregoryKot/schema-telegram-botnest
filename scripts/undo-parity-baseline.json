@@ -11,10 +11,6 @@
     "status": "overwrite",
     "reason": "фото на главной: следующая запись затирает прежнее"
   },
-  "PATCH /api/site-content/admin/marquee": {
-    "status": "overwrite",
-    "reason": "бегущая строка: следующая запись затирает прежнюю"
-  },
   "PATCH /api/therapy/conceptualization/:param/share": {
     "status": "overwrite",
     "reason": "флаг «показать клиенту»: следующая запись затирает прежний"
