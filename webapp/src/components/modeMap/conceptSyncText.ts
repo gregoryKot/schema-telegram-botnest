@@ -36,12 +36,12 @@ type ViewInput = Pick<ConceptSyncState, 'active' | 'couple' | 'compare' | 'conce
 // Над холстом: ошибка записи, загрузка, «Добавлено…» (гаснет после «Добавить на карту»), «Нет на карте N…» (обе
 // части в одну строку, если вместе), иначе «Совпадает». Число впереди: хвост режет многоточие.
 export function syncLineView(s: ViewInput): SyncLineView {
-  if (!s.active) return { state: 'off', text: '' };
+  if (!s.active || !(s.compare || s.couple)) return { state: 'off', text: '' }; // срез (режимы, ситуация, холст) с полями не связан
   if (s.couple) return { state: 'couple', text: 'Карта пары в концептуализацию не пишет' };
   if (s.status === 'failed') return { state: 'error', text: 'Не записалось в концептуализацию', action: 'retry' };
-  if (s.compare && s.concept === null) return { state: 'loading', text: '' };
-  if (s.compare && (s.concept === 'failed' || !s.missing)) return { state: 'failed', text: 'Концептуализация не загрузилась' };
-  const missing = s.compare && s.missing ? missingNames(s.missing) : []; // срез (не «Концептуализация») не сверяется
+  if (s.concept === null) return { state: 'loading', text: '' };
+  if (s.concept === 'failed' || !s.missing) return { state: 'failed', text: 'Концептуализация не загрузилась' };
+  const missing = missingNames(s.missing);
   const line = (max: number) => [
     s.lastAdded && `Добавлено в концептуализацию: ${listNames(addedNames(s.lastAdded), max)}`,
     missing.length && `Нет на карте ${missing.length} из концептуализации: ${listNames(missing, max)}`,
@@ -49,5 +49,5 @@ export function syncLineView(s: ViewInput): SyncLineView {
   const text = line(MAX_NAMES);
   if (missing.length) return { state: 'missing', text, full: line(Infinity), action: 'add' };
   if (s.lastAdded) return { state: 'added', text, full: line(Infinity) };
-  return s.compare ? { state: 'synced', text: 'Карта совпадает с концептуализацией' } : { state: 'off', text: '' };
+  return { state: 'synced', text: 'Карта совпадает с концептуализацией' };
 }

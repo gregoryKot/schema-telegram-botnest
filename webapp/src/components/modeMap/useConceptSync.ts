@@ -26,10 +26,10 @@ export function useConceptSync({ clientId, kind, nodes, edges }: Params): Concep
   const replaceConcept = useCallback((c: ConceptResponse) => setFresh({ id: clientId, value: toClientConcept(c) }), [clientId]);
 
   const active = clientId != null;
-  const [couple, compare] = [kind === 'couple', kind === 'concept']; // карта режимов, ситуации, холст — срез, не сверяется
+  const [couple, compare] = [kind === 'couple', kind === 'concept']; // режимы, ситуация, холст — срез: с полями не связан
   const canvas = useMemo(() => canvasConcept(nodes, edges), [nodes, edges]);
   const { status, lastAdded, retry, markToMap } = useConceptBackSync({
-    clientId, enabled: active && !couple, canvas, concept, onSaved: replaceConcept,
+    clientId, enabled: active && compare, canvas, concept, onSaved: replaceConcept,
   });
   const missing = useMemo(() => (concept && concept !== 'failed' ? missingOnCanvas(concept, canvas) : null), [concept, canvas]);
 

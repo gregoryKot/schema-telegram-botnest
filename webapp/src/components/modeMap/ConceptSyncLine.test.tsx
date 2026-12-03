@@ -45,13 +45,9 @@ describe('ConceptSyncLine — состояния', () => {
     expect(screen.getByRole('alert').textContent).toBe('Концептуализация не загрузилась');
   });
 
-  it('карта режимов, ситуации, холст — срез: «нет на карте» не сверяется, «Добавлено…» видно', () => {
+  it('карта режимов, ситуации, холст — срез: строки связи нет', () => {
     const missing = { modeIds: ['demanding_critic'], schemaIds: ['defectiveness'] };
     expect(renderLine(state({ compare: false, missing })).container.textContent).toBe('');
-    cleanup();
-    const { container } = renderLine(state({ compare: false, missing, lastAdded: { modeIds: ['demanding_critic'] } }));
-    expect(text(container)).toBe('Добавлено в концептуализацию: Требовательный Критик');
-    expect(screen.queryByRole('button', { name: 'Добавить на карту' })).toBeNull();
   });
 
   it('карта пары', () => {

@@ -10,7 +10,7 @@ export type BackSyncStatus = 'idle' | 'sending' | 'failed';
 export interface ConceptSyncState {
   /** Есть клиент: личная карта без клиента ни с чем не связана. */
   active: boolean;
-  /** couple: карта пары в поля не пишет (режимы двух людей); compare: «нет на карте» сверяет только «Концептуализация». */
+  /** couple: карта пары в поля не пишет (режимы двух людей); compare: с полями связана только «Концептуализация». */
   couple: boolean; compare: boolean;
   concept: ClientConceptState;
   /** null — концептуализация ещё не пришла или не загрузилась. */

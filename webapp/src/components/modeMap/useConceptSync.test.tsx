@@ -36,7 +36,7 @@ function Probe() {
   const c = useModeMapConcept();
   return <div data-testid="probe">{c && c !== 'failed' ? c.modeIds.join(',') : String(c)}</div>;
 }
-function Harness({ nodes, edges = [], kind = 'problem' }: { nodes: GraphNode[]; edges?: GraphEdge[]; kind?: ModeMapKind }) {
+function Harness({ nodes, edges = [], kind = 'concept' }: { nodes: GraphNode[]; edges?: GraphEdge[]; kind?: ModeMapKind }) {
   return (
     <ModeMapConceptProvider clientId={7} kind={kind} nodes={nodes} edges={edges}>
       <ConceptSyncLine onAddToMap={generate} />
@@ -145,6 +145,15 @@ describe('useConceptSync — холст → поля', () => {
     rerender(<Harness nodes={[CHILD]} />);
     await waitDelay();
     expect(appendConceptualization).not.toHaveBeenCalled();
+  });
+
+  it('карта режимов, ситуации, холст — срез: в поля не пишет, строки связи нет', async () => {
+    const { rerender, container } = render(<Harness nodes={[CHILD]} kind="personality" />);
+    await settle();
+    rerender(<Harness nodes={[CHILD, CRITIC]} kind="personality" />);
+    await waitDelay();
+    expect(appendConceptualization).not.toHaveBeenCalled();
+    expect(container.querySelector('.mm2-sync')).toBeNull();
   });
 
   it('карта пары в поля не пишет и говорит об этом', async () => {
