@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { LEAD_PD_CONSENT_DOC, LEAD_PRIVACY_DOC, leadConsentPayload } from './leadConsent';
+import {
+  LEAD_PD_CONSENT_DOC,
+  LEAD_PRIVACY_DOC,
+  leadConsentPayload,
+} from './leadConsent';
 
 describe('leadConsentPayload', () => {
   it('обе отметки — оба флага и идентификаторы документов', () => {
     expect(leadConsentPayload(true, true)).toEqual({
-      privacyAccepted: true, pdConsentAccepted: true,
-      privacyDoc: LEAD_PRIVACY_DOC, pdConsentDoc: LEAD_PD_CONSENT_DOC,
+      privacyAccepted: true,
+      pdConsentAccepted: true,
+      privacyDoc: LEAD_PRIVACY_DOC,
+      pdConsentDoc: LEAD_PD_CONSENT_DOC,
     });
   });
 

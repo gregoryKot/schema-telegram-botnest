@@ -12,7 +12,15 @@ export interface LeadConsentPayload {
 }
 
 /** Тело согласий для POST /api/booking; null — не стоят обе отметки, отправлять нельзя. */
-export function leadConsentPayload(policy: boolean, pdn: boolean): LeadConsentPayload | null {
+export function leadConsentPayload(
+  policy: boolean,
+  pdn: boolean,
+): LeadConsentPayload | null {
   if (!policy || !pdn) return null;
-  return { privacyAccepted: true, pdConsentAccepted: true, privacyDoc: LEAD_PRIVACY_DOC, pdConsentDoc: LEAD_PD_CONSENT_DOC };
+  return {
+    privacyAccepted: true,
+    pdConsentAccepted: true,
+    privacyDoc: LEAD_PRIVACY_DOC,
+    pdConsentDoc: LEAD_PD_CONSENT_DOC,
+  };
 }
