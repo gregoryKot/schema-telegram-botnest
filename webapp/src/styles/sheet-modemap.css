@@ -83,6 +83,9 @@
 .mm2-pal-chev { margin: 0 -2px 0 -4px; color: var(--text-faint); transition: transform .15s; }
 [aria-expanded="false"] > .mm2-pal-chev { transform: rotate(-90deg); }
 .mm2-sec + .mm2-sec { margin-top: 4px; }
+/* Сворачиваемый заголовок с тихим действием («+ все»): кнопка в кнопку не вкладывается — действие рядом. */
+.mm2-pal-headrow { display: flex; align-items: center; padding-right: 12px; }
+.mm2-pal-headrow > .mm2-pal-head { flex: 1; }
 .mm2-pal-link { flex-shrink: 0; min-height: 32px; padding: 0 2px; border: none; background: none; font: 500 13px/1 var(--sans); color: var(--accent); cursor: pointer; }
 .mm2-pal-link:hover { text-decoration: underline; }
 .mm2-pal-sub { margin: 0; padding: 4px 12px 10px calc(12px + var(--pal-mark) + 10px); font-size: 13px; line-height: 1.4; color: var(--text-faint); }
