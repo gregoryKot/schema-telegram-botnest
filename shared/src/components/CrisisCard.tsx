@@ -98,7 +98,11 @@ export function CrisisCardView({
             onClick={onHotlineTap}
             aria-label={`Позвонить на телефон доверия ${hotline.display}`}
             // Номер — текстом самой ссылки (getByText находит ссылку), подпись аудитории — рядом.
-            style={{ ...S.line, ...(i === 0 ? S.main : S.sub), ...(i === 0 ? null : S.lineSep) }}
+            style={{
+              ...S.line,
+              ...(i === 0 ? S.main : S.sub),
+              ...(i === 0 ? null : S.lineSep),
+            }}
           >
             {hotline.display}
             {hotline.audienceNote && (
