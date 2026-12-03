@@ -116,4 +116,22 @@ describe('JourneyTimeline', () => {
       'tracker_day',
     ]);
   });
+
+  it('трекеры подряд — одна строка «Трекер: N отметок»; тап раскрывает их', () => {
+    const run: JourneyItem[] = [3, 2, 1].map((d) => ({
+      type: 'tracker_day',
+      at: `2026-07-0${d}T10:00:00Z`,
+      id: d,
+    }));
+    render(
+      <JourneyTimeline
+        groups={groupJourneyByMonth(run, new Date('2026-07-21'))}
+        subtitle={() => null}
+        onOpenItem={vi.fn()}
+      />,
+    );
+    expect(screen.queryByText('Трекер потребностей')).toBeNull();
+    fireEvent.click(screen.getByText('Трекер: 3 отметки'));
+    expect(screen.getAllByText('Трекер потребностей')).toHaveLength(3);
+  });
 });

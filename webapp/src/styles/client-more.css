@@ -3,7 +3,7 @@
 .cm-page > .cm-head { gap: 10px; }
 /* Тело — колонкой с зазором страницы (на телефоне: дети были детьми .ds-page). */
 .cm-body { display: flex; flex-direction: column; gap: inherit; }
-@media (min-width: 1024px) { .cm-page { max-width: 1200px; } }
+@media (min-width: 1024px) { .cm-page { max-width: 1200px; } .cm-head .ds-h1 { font-size: 40px; } }
 /* Мост к терапевту в теле «Ещё» (уже 2/3 разворота): колонкой, как на телефоне. */
 @media (min-width: 1024px) { .cm-body .th-card.ds-spread { display: flex; } .cm-body .th-card .th-card-body { display: contents; } .cm-body .th-card > .pp-block-head { justify-content: space-between; } }
 /* Подпись строки: последняя строка — не из одного слова. Знак продукта у «Зачем это всё» — без плитки, в габарите
@@ -22,6 +22,7 @@
 
 /* «Мне очень плохо»: строка со знаком, роза текстом и линией слева — узнаётся без плашки. */
 .cm-crisis { --h: 28; width: 100%; box-sizing: border-box; font: inherit; border: 0; border-left: 3px solid oklch(0.58 0.12 var(--h)); background: none; text-align: left; cursor: pointer; color: oklch(0.38 0.1 var(--h)); }
+.cm-crisis { border-top: 1px solid var(--panel-line); }
 .cm-crisis .ds-list-title, .cm-crisis .ds-chev { color: inherit; }
 /* Компьютер: кризисный вход — контурная кнопка (вид до #907). */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {

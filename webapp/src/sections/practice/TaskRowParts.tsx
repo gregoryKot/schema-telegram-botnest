@@ -1,18 +1,18 @@
-// Части строки задания (TaskRow, b20): строка меты под названием — срок, «от терапевта» со знаком Talk (вместо
-// красной полосы и красной капители), статус только «Скоро срок» / «Просрочено»; кнопка «Готово» своего задания —
-// круг 44 с галочкой в правой колонке (раньше кнопка с текстом уходила под текст, и строка рвалась на шесть строк).
+// Части строки задания (TaskRow, b20): мета под названием — срок, «от терапевта», статус; «Готово» своего задания — круг 44
 import { useState } from 'react';
 import type { UserTask } from '../../api';
-import { fmtDate } from '../../utils/format';
+import { fmtDate, momentDayKey } from '../../utils/format';
 import { SignArt } from '../../components/art/SignArt';
 import { GlyphCheck } from '../../components/exercises/ExGlyphs';
 import { TaskStatusBadge } from '../../components/TaskStatusBadge';
 import type { TaskStatus } from '../../../../shared/src/tasks/taskStatus';
 
-export function TaskRowMeta({ task, from, status }: { task: UserTask; from: boolean; status: TaskStatus | null }) {
-  if (!task.dueDate && !from && !status) return null;
+export function TaskRowMeta({ task, from, status, own }: { task: UserTask; from: boolean; status: TaskStatus | null; own?: boolean }) {
+  const set = own ? momentDayKey(task.createdAt) : ''; // своя цель: «поставлена 7 ноября» — одинаковые названия различаются днём
+  if (!task.dueDate && !from && !status && !set) return null;
   return (
     <div className="cp-task-meta">
+      {set && <span>поставлена {fmtDate(set)}</span>}
       {task.dueDate && <span>до {fmtDate(task.dueDate)}</span>}
       {from && <span className="cp-task-from"><SignArt sign="talk" size="nav" />от терапевта</span>}
       {status && <TaskStatusBadge status={status} className="cp-task-status" />}
