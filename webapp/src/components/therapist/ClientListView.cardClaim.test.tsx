@@ -58,6 +58,7 @@ describe('ClientListView — сверка кода офлайн-карточки
     expect(cards()).toBe(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'Да, объединить' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Объединить навсегда' }));
     await waitFor(() => expect(mockApi.getTherapyClients).toHaveBeenCalledTimes(1));
     expect(mockApi.resolveCardClaim).toHaveBeenCalledWith(500, 9, true);
     await waitFor(() => expect(screen.queryByText(/использовал аккаунт/)).toBeNull());
@@ -76,6 +77,7 @@ describe('ClientListView — сверка кода офлайн-карточки
     mockApi.getTherapyClients.mockRejectedValue(new Error('offline'));
     render(<Host />);
     fireEvent.click(await screen.findByRole('button', { name: 'Да, объединить' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Объединить навсегда' }));
     await waitFor(() => expect(reportClientError).toHaveBeenCalledWith(
       expect.objectContaining({ section: 'therapist.clients' }),
     ));

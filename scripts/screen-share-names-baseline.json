@@ -1,4 +1,5 @@
 {
+  "shared/src/therapy/CardClaimAnswer.tsx": { "kind": "route", "reason": "подтверждение плашки сверки — только в «Все клиенты» (ClientListView): список закрыт гардом маршрута" },
   "shared/src/therapy/CardClaimBanner.tsx": { "kind": "route", "reason": "только в «Все клиенты» (ClientListView): список закрыт гардом маршрута" },
   "webapp/src/components/BookingPicker.tsx": { "kind": "not-cabinet", "reason": "публичная форма записи: человек вводит своё имя" },
   "webapp/src/components/TaskCreateSheet.tsx": { "kind": "open-client", "reason": "clientName — открытый клиент карточки, выбора клиента в листе нет" },
