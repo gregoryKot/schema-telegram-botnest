@@ -13,10 +13,8 @@ function SessionWorkPickerList({ onPick, chips }: { onPick: (o: WorkOption) => v
   const groups = filterWorkGroups(WORK_OPTION_GROUPS, q);
   return (
     <>
-      <input
-        className="ds-input" type="search" value={q} onChange={e => setQ(e.target.value)}
-        placeholder="Найти технику или упражнение" aria-label="Поиск"
-      />
+      <input className="ds-input" type="search" value={q} onChange={e => setQ(e.target.value)}
+             placeholder="Найти технику или упражнение" aria-label="Поиск" />
       {groups.length === 0 && <div className="tb-meta">Ничего не нашлось</div>}
       {groups.map(group => {
         const expanded = isWorkGroupExpanded(group, open, searching);

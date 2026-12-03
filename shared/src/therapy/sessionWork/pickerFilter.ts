@@ -8,15 +8,9 @@ const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').trim();
 export function filterWorkGroups(groups: Group[], query: string): Group[] {
   const q = norm(query);
   if (!q) return groups;
-  return groups
-    .map((g) => ({
-      ...g,
-      options: g.options.filter((o) => norm(o.name).includes(q)),
-    }))
-    .filter((g) => g.options.length > 0);
+  const found = groups.map((g) => ({ ...g, options: g.options.filter((o) => norm(o.name).includes(q)) }));
+  return found.filter((g) => g.options.length > 0);
 }
-
 /** Группа раскрыта: идёт поиск, её открыли или в ней один пункт (тогда без заголовка). */
-export function isWorkGroupExpanded(group: Group, openTitle: string | null, searching: boolean): boolean {
-  return searching || openTitle === group.title || group.options.length === 1;
-}
+export const isWorkGroupExpanded = (g: Group, open: string | null, searching: boolean) =>
+  searching || open === g.title || g.options.length === 1;
