@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 // «Обзор» карточки клиента (#906; живая бумага — b30): цель — заметка между линиями, схемы — строка на домен
-// текстом, режимы — строкой со знаком группы (SelectedModes) — оба как в «Концептуализации»; у записи — знак типа (noteLook) и тип тихой подписью вместо плашки; редкие действия — один ряд внизу.
+// текстом, режимы — строкой со знаком группы (SelectedModes) — оба как в «Концептуализации»; у записи — знак типа (noteLook) и тип тихой подписью вместо плашки; редкие действия — в «⋯» шапки.
 // «Карта режимов» показывает режимы из концептуализации, поэтому «Редактировать →»
 // ведёт туда, где их правят, — во вкладку «Концептуализация», а не на холст
 // (QA 2026-10-26: ссылка открывала пустой холст).
+import { useState } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, within, fireEvent } from '@testing-library/react';
 import { ClientOverviewTab } from './ClientOverviewTab';
@@ -59,44 +60,35 @@ describe('ClientOverviewTab', () => {
     expect(row.querySelector('.tk-entry-date')).toBeTruthy();
   });
 
-  it('пустой «Обзор» — один ряд действий без заголовков и сцены; «+ Добавить о клиенте» раскрывает поле и уходит из ряда', () => {
+  it('пустой «Обзор» — без заголовков и сцены, одна строка «Заполнить концептуализацию →»', () => {
     const setClientTab = vi.fn();
     const { container } = render(<ClientOverviewTab selectedClient={client} detail={detailOf({ setClientTab })} />);
     const col = container.querySelector('.tk-col') as HTMLElement;
-    // Заметку можно оставить до первой концептуализации; подпись «О клиенте» над строкой — дубль, её нет.
     expect(within(col).queryAllByRole('heading')).toEqual([]);
     expect(col.querySelector('svg')).toBeNull();
-    const acts = col.querySelector('.tk-acts') as HTMLElement;
     expect(col.children.length).toBe(1);
-    expect(within(acts).getAllByRole('button').map(b => b.textContent)).toEqual(['+ Заполнить концептуализацию', '+ Добавить о клиенте', 'Экспорт концепта']);
-    within(acts).getByRole('button', { name: '+ Заполнить концептуализацию' }).click();
+    fireEvent.click(within(col).getByRole('button', { name: 'Заполнить концептуализацию →' }));
     expect(setClientTab).toHaveBeenCalledWith('concept');
-    fireEvent.click(within(acts).getByRole('button', { name: '+ Добавить о клиенте' }));
-    expect(document.activeElement).toBe(screen.getByLabelText('О клиенте'));
-    expect(within(acts).queryByRole('button', { name: '+ Добавить о клиенте' })).toBeNull();
   });
 
-  it('заметку стёрли и сохранили — поле остаётся раскрытым, «+ Добавить о клиенте» не возвращается', () => {
+  // Раскрытие «О клиенте» живёт в detail (его пишет «⋯» шапки), поэтому здесь detail — с настоящим состоянием.
+  const Stateful = ({ c }: { c: TherapyClientSummary }) => {
+    const [opened, setOpened] = useState<ClientDetail['memoOpenedFor']>(null);
+    return <ClientOverviewTab selectedClient={c} detail={detailOf({ memoOpenedFor: opened, setMemoOpenedFor: setOpened })} />;
+  };
+
+  it('заметка раскрыта в detail — поле «О клиенте» есть; стёрли и сохранили — остаётся раскрытым', () => {
     const withMemo = { ...client, memo: 'Работает врачом' } as unknown as TherapyClientSummary;
-    const { rerender } = render(<ClientOverviewTab selectedClient={withMemo} detail={detailOf()} />);
-    rerender(<ClientOverviewTab selectedClient={{ ...withMemo, memo: null } as unknown as TherapyClientSummary} detail={detailOf()} />);
+    const { rerender } = render(<Stateful c={withMemo} />);
+    rerender(<Stateful c={{ ...withMemo, memo: null } as unknown as TherapyClientSummary} />);
     expect(screen.getByLabelText('О клиенте')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: '+ Добавить о клиенте' })).toBeNull();
   });
 
-  it('ряд действий: онлайн-клиенту — тест на схемы, офлайн — нет; пустой концепт — без экспорта; заметка есть — без «Добавить»', () => {
-    const setClientTab = vi.fn();
-    const online = { ...client, telegramId: 7, memo: 'Работает врачом' } as unknown as TherapyClientSummary;
-    const { container } = render(<ClientOverviewTab selectedClient={online} detail={detailOf({ setClientTab, exportEmpty: true, activeSchemaIds: ['abandonment'] })} />);
-    const names = () => within(container.querySelector('.tk-acts') as HTMLElement).getAllByRole('button').map(b => b.textContent);
-    expect(names()).toEqual(['Запросить тест на схемы']);
-    fireEvent.click(screen.getByRole('button', { name: 'Запросить тест на схемы' }));
-    expect(setClientTab).toHaveBeenCalledWith('ysq');
-    cleanup();
-    // Офлайн-клиент с заметкой и пустым концептом: пунктов нет — нет и ряда.
-    const offline = { ...client, memo: 'Работает врачом' } as unknown as TherapyClientSummary;
-    const empty = render(<ClientOverviewTab selectedClient={offline} detail={detailOf({ exportEmpty: true, activeSchemaIds: ['abandonment'] })} />);
-    expect(empty.container.querySelector('.tk-acts')).toBeNull();
+  it('заметка свёрнута — поля нет; шапка раскрыла её (memoOpenedFor = клиент) — поле на месте', () => {
+    const { rerender } = render(<ClientOverviewTab selectedClient={client} detail={detailOf()} />);
+    expect(screen.queryByLabelText('О клиенте')).toBeNull();
+    rerender(<ClientOverviewTab selectedClient={client} detail={detailOf({ memoOpenedFor: client.telegramId })} />);
+    expect(screen.getByLabelText('О клиенте')).toBeTruthy();
   });
 
   it('«Что было сделано»: пункт итогов и отметка «Делали сегодня» за тот же день — один раз; режим со словами клиента; «Журнал →» ведёт в «Задания»', () => {

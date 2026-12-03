@@ -1,0 +1,13 @@
+/* Eyebrow встречи в шапке карточки клиента и редактор под ней. Ссылка — тап-цель 44, без роста строки. */
+.tk-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.tk-eyebrow-rel { color: var(--text-sub); }
+.tk-eyebrow .tk-eyebrow-link, .tk-meet-editor .tk-eyebrow-link {
+  display: inline-flex; align-items: center; min-height: 44px; margin-block: -14px;
+  color: var(--text-sub); font-size: 13px; letter-spacing: 0; text-transform: none; text-underline-offset: 3px;
+}
+.tk-eyebrow .tk-eyebrow-link:hover, .tk-eyebrow .tk-eyebrow-link:focus-visible,
+.tk-meet-editor .tk-eyebrow-link:hover, .tk-meet-editor .tk-eyebrow-link:focus-visible { color: var(--text); text-decoration: underline; }
+.tk-meet-editor { max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.tk-meet-editor .tk-meet { align-self: stretch; }
+.tk-meet-editor .tk-eyebrow-link { margin-block: 0; }
+.tk-offline + .tk-meta::before { content: '· '; }

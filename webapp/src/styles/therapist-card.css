@@ -116,18 +116,15 @@
 .tk-entry-date { white-space: nowrap; align-self: start; padding-top: 2px; }
 /* ── Сайдбар Обзора ──────────────────────────────────────────────────────── */
 .tk-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-/* Встречи и переходы — один список: переходы встают вплотную под «Встречи» (минус шаг колонки), строки равной высоты
-   через одну линию, ссылка справа; у последней линии нет. */
-.tk-side > .pp-block.tk-links { gap: 0; padding: 0; border: 0; margin-top: -20px; }
+/* Переходы — список: строки равной высоты через одну линию, ссылка справа; у последней линии нет. */
+.tk-side > .pp-block.tk-links { gap: 0; padding: 0; border: 0; }
 .tk-meet-row.tk-link-row { flex-wrap: nowrap; align-items: center; justify-content: space-between; min-height: 48px; padding: 0; }
 .tk-link-text { min-width: 0; font-size: 15px; color: var(--text); overflow-wrap: break-word; }
 .tk-link-row > .ds-link { flex: none; display: inline-flex; align-items: center; min-height: 44px; }
 .tk-links > .tk-link-row:last-child { border-bottom: 0; }
-/* «Встречи» — заголовок и три строки «ключ · значение · тихая ссылка» в одну линию (#2047); под каждой тонкая линия. */
-.pp-block.tk-meet { gap: 0; padding: 0; border: 0; }
+/* Редактор «Встреч» в шапке — три строки «ключ · значение · тихая ссылка» в одну линию (#2047); под каждой тонкая линия. */
 /* Подписи — --text-sub (L6): --text-faint .ds-label на цветной бумаге «Трекера» 4.29:1. */
-.tk-meet .ds-label, .tk-goal .ds-label, .tk-track .ds-label { color: var(--text-sub); }
-.tk-meet > .ds-label { margin: 0 0 4px; }
+.tk-goal .ds-label, .tk-track .ds-label { color: var(--text-sub); }
 .tk-meet-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--paper-sunk); }
 .tk-meet-key { flex: 0 0 9.5em; font-size: 13px; color: var(--text-sub); }
 .tk-meet-row > .tk-start { flex: 1 1 10em; margin-top: 0; }
@@ -191,7 +188,6 @@
   .tk-ov { padding: 20px 16px 24px; gap: 16px; }
   .tk-col { gap: 0; }
   .tk-side { gap: 16px; }
-  .tk-side > .pp-block.tk-links { margin-top: -16px; }
   /* Ссылка строки «Встреч» на телефоне — тап-цель 44, она и задаёт высоту строки: свои поля не нужны. */
   .tk-meet-row { align-items: center; padding: 0; }
   .tk-card-head { margin-bottom: 8px; }
@@ -205,7 +201,3 @@
   .tk-side > .ds-card { box-shadow: 0 0 0 1px var(--panel-line); }
   .pa-outcome.tk-outcome { padding: 16px 16px 24px; }
 }
-/* Редкие действия «Обзора» (ClientOverviewActions) — тихие ссылки одним рядом внизу колонки. */
-.pp-block.tk-acts { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0 24px; }
-.tk-acts .ds-link { min-height: 44px; color: var(--text-sub); }
-.tk-acts .ds-link:hover, .tk-acts .ds-link:focus-visible { color: var(--text); text-decoration: underline; }

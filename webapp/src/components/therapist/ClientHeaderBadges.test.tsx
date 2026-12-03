@@ -58,4 +58,12 @@ describe('ClientHeaderBadges', () => {
     const { container } = render(<ClientHeaderBadges client={client({ telegramId: -5 })} />);
     expect(meta(container)).toBeNull();
   });
+
+  it('дни встреч идут после статуса и перед сроком терапии; у офлайна — после «офлайн ·»', () => {
+    const online = render(<ClientHeaderBadges client={client({ meetingDays: [2, 5], therapyStartDate: '2020-01-15', streak: 3 })} />);
+    expect(meta(online.container)).toMatch(/^в приложении · по вт и пт · в работе .+ · 3 дн\. подряд$/);
+    cleanup();
+    const off = render(<ClientHeaderBadges client={client({ telegramId: -5, meetingDays: [6] })} />);
+    expect(meta(off.container)).toBe('по субботам');
+  });
 });

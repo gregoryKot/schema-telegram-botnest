@@ -16,7 +16,7 @@ interface Props {
 }
 
 /** «О клиенте»: свободная заметка терапевта, клиент её не видит; «Сохранить» видна только при правке, пустой текст стирает заметку.
- *  Свёрнутая (open=false) не рисуется: её раскрывает «+ Добавить о клиенте» в ряду действий «Обзора» (useMemoOpen). */
+ *  Свёрнутая (open=false) не рисуется: её раскрывает «Добавить о клиенте» в «⋯» шапки (useMemoOpen). */
 export function ClientMemoCard({ client, detail, open }: Props) {
   const tr = useTr();
   const [stored, setStored] = useState(client.memo ?? '');
