@@ -3,7 +3,8 @@ import { requireAffected } from '../utils/require-affected';
 
 type Tx = Pick<PrismaService, 'therapistNote' | 'therapyPlanItem'>;
 
-/** Удаление записи сессии: пункты, которые она перевела в «в работе», возвращаются в «planned» — кроме отмеченных в другой записи пары. */
+/** Удаление записи сессии: пункт, который записи перевели в «в работе», возвращается в «planned»,
+ * когда удалена последняя живая запись с ним; до того память о переводе переходит к живым записям. */
 export async function deleteNoteRevertingPlan(
   prisma: PrismaService,
   therapistId: bigint,
@@ -25,8 +26,21 @@ export async function deleteNoteRevertingPlan(
         clientId: note.clientId,
         planItemIds: { hasSome: ids },
       },
-      select: { planItemIds: true },
+      select: { id: true, planItemIds: true, activatedPlanItemIds: true },
     });
+    for (const o of others) {
+      const inherit = ids.filter(
+        (id) =>
+          o.planItemIds.includes(id) && !o.activatedPlanItemIds.includes(id),
+      );
+      if (inherit.length > 0)
+        await tx.therapistNote.update({
+          where: { id: o.id },
+          data: {
+            activatedPlanItemIds: [...o.activatedPlanItemIds, ...inherit],
+          },
+        });
+    }
     const marked = new Set(others.flatMap((o) => o.planItemIds));
     const back = ids.filter((id) => !marked.has(id));
     if (back.length === 0) return;
@@ -40,34 +54,4 @@ export async function deleteNoteRevertingPlan(
       data: { status: 'planned' },
     });
   });
-}
-
-/** Удаление пункта плана: его id уходит из записей сессий пары (в транзакции удаления). */
-export async function dropPlanItemFromNotes(
-  tx: Pick<PrismaService, 'therapistNote'>,
-  therapistId: bigint,
-  clientId: bigint,
-  itemId: number,
-): Promise<void> {
-  const notes = await tx.therapistNote.findMany({
-    where: {
-      therapistId,
-      clientId,
-      OR: [
-        { planItemIds: { has: itemId } },
-        { activatedPlanItemIds: { has: itemId } },
-      ],
-    },
-    select: { id: true, planItemIds: true, activatedPlanItemIds: true },
-  });
-  for (const n of notes)
-    await tx.therapistNote.update({
-      where: { id: n.id },
-      data: {
-        planItemIds: n.planItemIds.filter((x) => x !== itemId),
-        activatedPlanItemIds: n.activatedPlanItemIds.filter(
-          (x) => x !== itemId,
-        ),
-      },
-    });
 }
