@@ -151,5 +151,8 @@
   },
   "src/auth/revoke-all.ts": {
     "reason": "Вынесен из auth.service.ts (правило №10): refresh-logout.ts в храповике размера и расти не может; в `mutate` не включён — долг волны, покрыт тестом шва в auth.service.spec.ts."
+  },
+  "src/booking/client-meeting-release.ts": {
+    "reason": "Чистка комнат клиентов (ClientMeeting) после отмены брони и обезличивания — защита ПДн, не деньги и не запись: в зону golden-payments не входит; поведение держит client-meeting-release.spec.ts (удаление проверяется чтением)."
   }
 }
