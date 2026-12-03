@@ -4,7 +4,7 @@
 // кусок с собственными исходами.
 //
 // Каналы: уведомление в приложение (веб-пуш, ...queue.push.ts), Telegram и,
-// если нет ни того ни другого, MAX (...queue.max.ts). Выбор push/Telegram —
+// если нет ни того ни другого, MAX (...queue.max.ts). Выбор канала —
 // notify-channel.ts (та же функция отвечает экрану настроек);
 // пауза, бюджет и тихие часы проверяются до выбора транспорта.
 import { Logger } from '@nestjs/common';
@@ -65,8 +65,8 @@ export async function runProcessQueue(deps: QueueDeps): Promise<void> {
     let claimed = false;
     try {
       const s = sendSettings.get(String(notif.userId));
-      const channel = s ? notifyChannel(s) : null;
-      if (!s || (channel === null && !s.maxUserId)) {
+      const channel = s ? notifyChannel(s, !!deps.max) : null;
+      if (!s || channel === null) {
         await nowhere.cancel(notif);
         continue;
       }

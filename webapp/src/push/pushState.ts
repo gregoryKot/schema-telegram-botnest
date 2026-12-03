@@ -55,7 +55,7 @@ export function pushDeviceState(env: PushEnv, publicKey: string | null, subscrib
  */
 export function reconcilePushState(
   state: PushDeviceState | null,
-  channel: 'push' | 'telegram' | null,
+  channel: 'push' | 'telegram' | 'max' | null,
   known: boolean | null,
 ): PushDeviceState | null {
   if (state !== 'on') return state;

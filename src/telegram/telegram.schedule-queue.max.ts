@@ -3,15 +3,15 @@
 // уведомления в приложении, ни Telegram (одно сообщение на человека).
 // Пауза, бюджет и тихие часы уже проверены (holdBeforeSend).
 //
-// В MAX уходят только типы из MAX_TYPES: шаблоны остальных собраны под
-// кнопки Telegram, расширение — строкой здесь. Текст — вариант Telegram
-// (без названий режимов и потребностей), кнопок нет. Исходы:
-//   нет адреса/канала/тип не наш → «некому доставить»;
+// В MAX уходит любой тип очереди. Текст — вариант Telegram (без названий
+// режимов и потребностей), кнопки-ссылки — строками с адресом (max-text.ts),
+// кнопки-действия бота отбрасываются. Исходы:
+//   нет адреса/канала → «некому доставить»;
 //   ушло   → markSent;
 //   ошибка → строка на следующий тик; после MAX_REJECTS подряд — снята.
 // markUserBlocked отсюда не зовётся: он про бота Telegram.
 import type { DueNotification } from '../notification/notification.service';
-import type { NotificationType } from '../notification/notification.types';
+import { toMaxText } from '../notification/max-text';
 import { describeHttpError } from '../channel/channel-http';
 import type { SendSettings } from '../bot/send-settings';
 import type { QueueDeps } from './telegram.schedule-queue';
@@ -20,8 +20,6 @@ import type { RowStep } from './telegram.schedule-queue.push';
 import { renderForQueue } from './telegram.schedule-queue.render';
 import { MAX_REJECTS } from './telegram.schedule-queue.rejects';
 import type { QueueTick } from './telegram.schedule-queue.tally';
-
-export const MAX_TYPES: readonly NotificationType[] = ['weekly_repeat'];
 
 export async function sendRowByMax(
   deps: QueueDeps,
@@ -32,8 +30,7 @@ export async function sendRowByMax(
   nowhere: NoAddressRows,
 ): Promise<RowStep> {
   const { max, notificationService, logger } = deps;
-  const type = notif.type as NotificationType;
-  if (!max || !s.maxUserId || !MAX_TYPES.includes(type)) {
+  if (!max || !s.maxUserId) {
     await nowhere.cancel(notif);
     return 'done';
   }
@@ -41,7 +38,7 @@ export async function sendRowByMax(
   const msg = await renderForQueue(deps, notif, s.form);
   if (!msg) return 'done';
   try {
-    await max(s.maxUserId, msg.text);
+    await max(s.maxUserId, toMaxText(msg.text, msg.extra?.reply_markup));
   } catch (err: unknown) {
     if (!deps.rejects.strike(notif.id)) {
       logger.warn(
