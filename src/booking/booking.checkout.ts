@@ -74,7 +74,7 @@ export async function completeCheckout(
     heldUntil: Date | null;
     startsAt: Date;
     clientContact: string;
-    adminNote?: string; // пометка админу в «ожидает оплаты», клиенту не видна
+    adminNote?: string; // пометка админу в уведомлении о брони, клиенту не видна
   },
 ): Promise<BookingResult> {
   const { isFree, manual, cancelToken, heldUntil } = opts;
