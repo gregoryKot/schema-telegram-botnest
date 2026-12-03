@@ -44,14 +44,14 @@ function GoalsForm(p: FieldProps) {
   return <ConceptArea {...p} rows={3} />;
 }
 
-export function ClientConceptFields({ detail, pick, onGoToGraph }: { detail: ClientDetail; pick?: PickRequest | null; onGoToGraph?: () => void }) {
+export function ClientConceptFields({ detail, pick }: { detail: ClientDetail; pick?: PickRequest | null }) {
   const { localConcept, patchConcept } = detail;
   const values = localConcept as ConceptValues;
   const meta = (key: string) => CONCEPT_FIELDS.find((f) => f.key === key);
 
   return (
     <div className="tcp-fields">
-      <ConceptPickers detail={detail} pick={pick} onGoToGraph={onGoToGraph} />
+      <ConceptPickers detail={detail} pick={pick} />
       {CONCEPT_SECTIONS.map((s, i) => {
         const m = meta(s.key);
         const Form = FORMS[s.key] ?? GoalsForm;

@@ -19,6 +19,7 @@ export function ConceptEditorShell({
   onClose,
   onRemove,
   removeLabel,
+  onOpenRef,
   children,
 }: {
   /** Бумага и знак; неизвестная группа или домен — солома без знака. */
@@ -31,6 +32,8 @@ export function ConceptEditorShell({
   /** «Убрать …»: снимает фигуру и закрывает редактор. */
   onRemove: () => void;
   removeLabel: string;
+  /** Явная ссылка в справочник на запись этой схемы или режима. */
+  onOpenRef?: () => void;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -60,6 +63,11 @@ export function ConceptEditorShell({
       </div>
       <div className="cg-editor-body">
         {children}
+        {onOpenRef && (
+          <button type="button" className="cg-link" onClick={onOpenRef}>
+            Справочник: {title} →
+          </button>
+        )}
         <button
           type="button"
           className="ds-btn ds-btn--secondary ds-btn--sm cg-remove"

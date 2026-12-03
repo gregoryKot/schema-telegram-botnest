@@ -142,3 +142,9 @@
 .tcp-sch-n { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-faint); }
 .tcp-sch-list { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .tcp-sch-list > li { overflow-wrap: break-word; }
+/* Записи клиента в «Полях»: группы друг под другом (редактор раскрывается во всю ширину), строка — название и превью. */
+.tcp-rec { display: flex; flex-direction: column; gap: 20px; }
+.tcp-rec-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; padding: 8px 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.tcp-rec-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.tcp-rec-name { font-weight: 600; }
+.tcp-rec-text { font-size: 13px; color: var(--text-sub); overflow-wrap: anywhere; }
