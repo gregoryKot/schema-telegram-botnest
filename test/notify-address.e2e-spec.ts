@@ -23,6 +23,7 @@ import { BotService } from '../src/bot/bot.service';
 import { TelegramScheduleService } from '../src/telegram/telegram.schedule.service';
 import { EmailService } from '../src/auth/email.service';
 import { TherapistRequestService } from '../src/therapy/therapist-request.service';
+import { unlinkProviderSafely } from '../src/auth/unlink-provider';
 
 const REAL_DB = process.env.E2E_REAL_DB === '1';
 const describeOnRealDb = REAL_DB ? describe : describe.skip;
@@ -141,6 +142,44 @@ describeOnRealDb('e2e: адресация уведомлений после сл
     (await app.get(AccountService).getAllUsersWithSettings()).map(
       (u: { id: bigint }) => String(u.id),
     );
+
+  // Б6 (#1973): старый номер бота сам себе адрес; после отвязки Telegram в
+  // кабинете очередь, рассылка и экран настроек его больше не видят.
+  it('отвязал Telegram у старого аккаунта → стоящее в очереди не уходит в этот чат', async () => {
+    await seedTelegramUser(TG, TG, true);
+    await prisma.authProvider.create({
+      data: { userId: TG, provider: 'vk', providerId: 'vk-770000001' },
+    });
+    const notif = await prisma.scheduledNotification.create({
+      data: {
+        userId: TG,
+        type: 'summary',
+        payload: {},
+        sendAt: new Date(Date.now() - 60_000),
+      },
+    });
+
+    await unlinkProviderSafely(prisma, TG, 'telegram');
+    await app.get(TelegramScheduleService).processQueue();
+
+    const callApi = app.get(TELEGRAF_BOT).telegram.callApi as jest.Mock;
+    expect(callApi).not.toHaveBeenCalledWith(
+      'sendMessage',
+      expect.objectContaining({ chat_id: Number(TG) }),
+      expect.anything(),
+    );
+    const row = await prisma.scheduledNotification.findUnique({
+      where: { id: notif.id },
+    });
+    expect(row?.sentAt).toBeNull();
+    const account = app.get(AccountService);
+    expect((await account.telegramIdsFor([TG])).has(String(TG))).toBe(false);
+    expect(await account.notifyRoute(TG)).toEqual({
+      channel: null,
+      telegramLinked: false,
+    });
+    expect(await plannerIds()).not.toContain(String(TG));
+  });
 
   it('планировщик даже не рассматривает аккаунт без входа в Telegram', async () => {
     await prisma.user.create({

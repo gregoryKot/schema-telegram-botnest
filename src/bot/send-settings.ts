@@ -1,5 +1,5 @@
 import { remindersOn } from '../notification/notify-toggles';
-import { isTelegramUserId } from '../auth/user-id-range';
+import { legacyChatId } from '../auth/telegram-identity';
 
 // Настройки отправки уведомления — вынесено из account.service.ts (правило
 // №10): очередь (telegram.schedule-queue.ts) читает их пачкой одним запросом
@@ -30,26 +30,19 @@ export interface SendSettings {
 
 /**
  * Куда писать этому аккаунту. Сначала — привязка AuthProvider (единственный
- * верный ответ для слитых аккаунтов и для входов через сайт). Если привязки
- * нет, а сам номер лежит в телеграмном диапазоне — это старый пользователь
- * бота, которому строку AuthProvider никогда не заводили (её создаёт вход в
- * мини-апп или на сайте). Таких большинство, и их адрес — сам userId.
- *
- * `null` остаётся только у веб-номеров без привязки: чата по такому номеру
- * не существует в принципе.
+ * верный ответ для слитых аккаунтов и для входов через сайт). Без привязки —
+ * legacyChatId: старый пользователь бота пишется по самому userId, если
+ * Telegram не отвязан в кабинете. `null` — писать некуда.
  */
 function resolveChatId(
   userId: bigint,
   providerId: string | undefined,
+  unlinked: boolean,
 ): bigint | null {
-  if (providerId !== undefined) {
-    try {
-      return BigInt(providerId);
-    } catch {
-      return isTelegramUserId(userId) ? userId : null;
-    }
+  if (providerId !== undefined && /^\d{1,20}$/.test(providerId)) {
+    return BigInt(providerId);
   }
-  return isTelegramUserId(userId) ? userId : null;
+  return legacyChatId(userId, unlinked);
 }
 
 /** Что очередь читает про человека — одним запросом с адресом. */
@@ -62,6 +55,7 @@ export const SEND_SETTINGS_SELECT = {
   notifyEnabled: true,
   notifyReminderEnabled: true,
   addressForm: true,
+  telegramUnlinkedAt: true,
   // Адрес берём тем же запросом, что и настройки: очередь читает и то и
   // другое на одном тике, второй роундтрип здесь был бы дублем механики.
   // Telegram и MAX — адреса очереди; у каждого берём последнюю привязку.
@@ -82,6 +76,7 @@ export function toSendSettings(
     notifyEnabled?: boolean;
     notifyReminderEnabled?: boolean;
     addressForm: string | null;
+    telegramUnlinkedAt?: Date | null;
     authProviders?: { provider?: string; providerId: string }[];
   },
   hasPush = false,
@@ -95,6 +90,7 @@ export function toSendSettings(
       r.id,
       r.authProviders?.find((p) => (p.provider ?? 'telegram') === 'telegram')
         ?.providerId,
+      !!r.telegramUnlinkedAt,
     ),
     maxUserId:
       r.authProviders?.find((p) => p.provider === 'max')?.providerId ?? null,
