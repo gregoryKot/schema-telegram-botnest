@@ -26,11 +26,10 @@ const ROOT = join(__dirname, '..', '..');
 // как и у остальных фронтендов.
 const FRONTEND_DIRS = ['webapp/src', 'shared/src', 'game/src'];
 
-// Литералы вида trackEvent('name'...) / api.trackEvent('name'...). НЕ ловит
-// вызовы через импортируемую константу (SHARE_CARD_EVENT и т.п.) и НЕ ловит
-// api.trackPublicEvent(...) — это осознанное ограничение грепа по литералам,
-// см. BACKEND_ONLY ниже с реальной причиной для каждого такого события.
-const TRACK_EVENT_RE = /trackEvent\(\s*['"]([^'"]+)['"]/g;
+// Литералы вида trackEvent('name'...) / api.trackPublicEvent('name'...). НЕ ловит
+// вызовы через импортируемую константу (SHARE_CARD_EVENT и т.п.) — это осознанное
+// ограничение грепа, см. BACKEND_ONLY ниже с реальной причиной для каждого такого события.
+const TRACK_EVENT_RE = /track(?:Public)?Event\(\s*['"]([^'"]+)['"]/g;
 
 function findTrackedEvents(): Set<string> {
   const names = new Set<string>();

@@ -13,8 +13,6 @@ export const CLIENT_ANALYTICS_EVENTS = [
   'onboarding_step',
   'home_screen_offer',
   'login_method_offer',
-  'login_confirm_open',
-  'login_confirm_result',
   'journey_open',
   'ysq_help_open',
   'mode_card_saved',

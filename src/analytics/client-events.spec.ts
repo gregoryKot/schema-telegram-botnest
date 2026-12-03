@@ -15,6 +15,8 @@ const ROOT = join(__dirname, '..', '..');
 const PUBLIC_ONLY = new Set([
   'game_app_arrive',
   'links_page_click',
+  'login_confirm_open',
+  'login_confirm_result',
   'practice_link_click',
 ]);
 
