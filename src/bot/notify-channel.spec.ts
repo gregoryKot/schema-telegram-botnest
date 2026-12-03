@@ -40,6 +40,27 @@ describe('notifyRouteOf — ответ экрану по тем же настр�
     expect(notifyRouteOf(s)).toEqual({ channel: 'push', telegramLinked: true });
   });
 
+  it('привязки Telegram и MAX вперемешку (новые первыми) — у каждого берётся самая новая', () => {
+    const s = toSendSettings({
+      ...base,
+      authProviders: [
+        { provider: 'max', providerId: '9002' },
+        { provider: 'telegram', providerId: '78' },
+        { provider: 'max', providerId: '9001' },
+        { provider: 'telegram', providerId: '77' },
+      ],
+    });
+    expect([s.chatId, s.maxUserId]).toEqual([78n, '9002']);
+  });
+
+  it('только MAX — адреса Telegram нет, MAX есть', () => {
+    const s = toSendSettings({
+      ...base,
+      authProviders: [{ provider: 'max', providerId: '9001' }],
+    });
+    expect([s.chatId, s.maxUserId]).toEqual([null, '9001']);
+  });
+
   it('строки нет — некуда', () => {
     expect(notifyRouteOf(undefined)).toEqual({
       channel: null,
