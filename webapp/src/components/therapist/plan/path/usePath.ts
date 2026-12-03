@@ -65,6 +65,7 @@ function usePathCore(clientId: UserId) {
     shiftPhase: (id: number, weeks: number) => patchPhase(id, { weeks }, 'Не удалось сдвинуть сроки'),
     advance: (id: number, date: string) => run('Не удалось перейти к следующей фазе', () => api.advancePathPhase(id, date)),
     addPhase: (draft: PathPhaseDraft) => run('Не удалось добавить фазу', () => api.addPathPhase(clientId, draft)),
+    removePath: () => run('Не удалось удалить путь', () => api.deleteTherapyPath(clientId).then(() => ({ path: null }))), // DELETE без тела: пути нет,
     removePhase: (id: number) => run('Не удалось удалить фазу', () => api.deletePathPhase(clientId, id)),
     /** Фаза меняется местами с соседом (dir: -1 — выше); сервер получает весь порядок. */
     movePhase: (id: number, dir: -1 | 1) => {
