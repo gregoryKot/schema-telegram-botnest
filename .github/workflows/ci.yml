@@ -721,6 +721,7 @@ jobs:
           test/raw-sql-live-stats.e2e-spec.ts test/raw-sql-live-infra.e2e-spec.ts
           test/raw-sql-live-admin-stats.e2e-spec.ts test/raw-sql-live-admin-analytics.e2e-spec.ts
           test/broadcast-reaper-live.e2e-spec.ts
+          test/raw-sql-live-meta-breakdown.e2e-spec.ts
       # Аудит 2026-10: statement_timeout пула — параметр доходит до каждой
       # сессии, база отвечает 57014, ожидание замка входит в лимит, SET LOCAL
       # исключения не протекает в пул. Свойства драйвера, мок их не видит.
