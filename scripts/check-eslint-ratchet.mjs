@@ -3,8 +3,7 @@
 //
 // Исторический долг (~11k ошибок, в основном unsafe-* и prettier в старом
 // коде) невозможно закрыть одним PR, поэтому — храповик: суммарный счётчик
-// ошибок+варнингов сравнивается
-// с закоммиченным бейслайном. Рост роняет CI; снижение приветствуется —
+// ошибок+варнингов сравнивается с закоммиченным бейслайном. Рост роняет CI; снижение приветствуется —
 // обнови бейслайн: node scripts/check-eslint-ratchet.mjs --update
 //
 // Режимы:
@@ -14,9 +13,7 @@
 //   --changed — локальный частичный: только файлы, отличающиеся от origin/main
 //     (плюс неотслеживаемые). Бейслайн тут не применим — красным считается
 //     любая находка в изменённом файле; полную сумму по дереву сверяет CI.
-//
-// Требует установленных node_modules во всех пакетах (корень, webapp, shared, game) и прогнанного prisma generate — иначе typed-линт
-// видит неразрешённые типы как any и счётчики уезжают вверх.
+// Требует node_modules во всех пакетах (eslint-ratchet-deps.mjs) и prisma generate.
 import { spawnSync } from 'child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
@@ -27,6 +24,7 @@ import {
   verdictChanged,
   verdictFull,
 } from './eslint-ratchet-rules.mjs';
+import { installHint, missingDeps } from './eslint-ratchet-deps.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const BASELINE_PATH = join(ROOT, 'scripts', 'eslint-baseline.json');
@@ -86,6 +84,8 @@ function git(...args) {
 }
 
 function collectReport() {
+  const missing = REPORT_FILE ? [] : missingDeps(ROOT);
+  if (missing.length) fail(installHint(missing));
   if (REPORT_FILE)
     return parseReport(
       { stdout: readFileSync(REPORT_FILE, 'utf8') },
