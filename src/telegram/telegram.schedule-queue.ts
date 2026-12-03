@@ -3,8 +3,9 @@
 // упёрся в лимит размера (правило №10), а тело очереди — самостоятельный
 // кусок с собственными исходами.
 //
-// Два канала: уведомление в приложение (веб-пуш, ...queue.push.ts) и Telegram.
-// Какой — решает notify-channel.ts (та же функция отвечает экрану настроек);
+// Каналы: уведомление в приложение (веб-пуш, ...queue.push.ts), Telegram и,
+// если нет ни того ни другого, MAX (...queue.max.ts). Выбор push/Telegram —
+// notify-channel.ts (та же функция отвечает экрану настроек);
 // пауза, бюджет и тихие часы проверяются до выбора транспорта.
 import { Logger } from '@nestjs/common';
 import type { Telegraf, Context } from 'telegraf';
@@ -13,6 +14,8 @@ import { notifyChannel } from '../bot/notify-channel';
 import type { PushService } from '../push/push.service';
 import { type RowStep, sendRowByPush } from './telegram.schedule-queue.push';
 import { sendRowByTelegram } from './telegram.schedule-queue.telegram';
+import { sendRowByMax } from './telegram.schedule-queue.max';
+import type { MaxDirectSend } from '../notification/max-direct';
 import { NotificationService } from '../notification/notification.service';
 import { holdBeforeSend } from './telegram.schedule-queue.gate';
 import { NoAddressRows } from './telegram.schedule-queue.nowhere';
@@ -41,6 +44,8 @@ export interface QueueDeps {
   rejects: RejectCounter;
   /** Уведомления в приложение; нет — канал push не используется. */
   push?: Pick<PushService, 'sendToUser'>;
+  /** Личные сообщения в MAX; нет — канал MAX не используется. */
+  max?: MaxDirectSend;
 }
 
 export async function runProcessQueue(deps: QueueDeps): Promise<void> {
@@ -61,7 +66,7 @@ export async function runProcessQueue(deps: QueueDeps): Promise<void> {
     try {
       const s = sendSettings.get(String(notif.userId));
       const channel = s ? notifyChannel(s) : null;
-      if (!s || channel === null) {
+      if (!s || (channel === null && !s.maxUserId)) {
         await nowhere.cancel(notif);
         continue;
       }
@@ -72,12 +77,15 @@ export async function runProcessQueue(deps: QueueDeps): Promise<void> {
       claimed = await notificationService.claim(notif.id);
       if (!claimed) continue;
       const left = due.length - i;
-      let step: RowStep = 'telegram';
+      let step: RowStep = channel === 'telegram' ? 'telegram' : 'max';
       if (channel === 'push')
         step = await sendRowByPush(deps, notif, s, tick, left, seen);
       // Подписок больше не осталось — в Telegram, если он привязан.
       if (step === 'telegram')
         step = await sendRowByTelegram(deps, notif, s, tick, left, nowhere);
+      // Ни подписки, ни Telegram — в MAX, если он есть.
+      if (step === 'max')
+        step = await sendRowByMax(deps, notif, s, tick, left, nowhere);
       if (step === 'done') continue;
       // Не ушло — отпускаем захват: повтор на следующем тике, а не через окно.
       await notificationService.releaseClaim(notif.id);
