@@ -1,6 +1,6 @@
 // Агрегат блока «Сверка входа» (/stats) — продолжение блока «Вход по коду»
-// (LoginTicketMetricsService.render). События шлёт сайт с входом, поэтому
-// фильтра userId IS NULL здесь нет. Окно — неделя, как у соседних блоков входа.
+// (LoginTicketMetricsService.render). События анонимные (userId = null) и
+// с входом — фильтра по userId здесь нет. Окно — неделя, как у соседних блоков входа.
 // Один запрос по индексу (name, createdAt) и подсчёт в коде: отчёт /stats на
 // пороге гейта планов (№28), четыре count читали бы индекс четырежды.
 import type { PrismaService } from '../prisma/prisma.service';
