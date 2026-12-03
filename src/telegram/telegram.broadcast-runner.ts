@@ -43,7 +43,7 @@ export class BroadcastRunner {
         await onFinish?.(null).catch((e: unknown) =>
           deps.logger.warn('broadcast: итог не записан', e),
         );
-        return reply('❌ Ошибка рассылки');
+        return reply('❌ Ошибка рассылки. Дослать: /broadcast_resume');
       })
       // и отчёт о сбое не ушёл (Telegram недоступен) — в лог, рассылка не висит
       .catch((err: unknown) =>

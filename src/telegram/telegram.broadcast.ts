@@ -1,13 +1,5 @@
-// Цикл рассылки /broadcast. Вынесен из telegram.admin.service.ts
-// (правило №10): цикл вырос на темп отправки и ответ 429.
-//
-// Аудит 2026-10: рассылка шла с зашитой паузой 50 мс, а ответ 429 («слишком
-// часто») засчитывала в ошибки и сразу слала следующему — под лимитом,
-// продлевая его. Теперь тот же PacedSender, что у очереди уведомлений: на 429
-// ждём retry_after и повторяем; если Telegram просит ждать дольше бюджета
-// или повтор снова 429 — рассылка останавливается, и в итоге видно, скольким
-// она не ушла. Заодно у отправки появился таймаут 15 с (sendBounded, #681):
-// раньше рассылка ждала ответа Telegram до таймаута клиента в 500 с.
+// Цикл рассылки /broadcast: темп и 429 — через PacedSender, как у очереди уведомлений;
+// срок ожидания дольше бюджета останавливает рассылку, остаток виден в итоге.
 import type { Logger } from '@nestjs/common';
 import type { Context, Telegraf } from 'telegraf';
 import type { AccountService } from '../bot/account.service';
@@ -26,6 +18,8 @@ export interface BroadcastDeps {
   accountService: Pick<AccountService, 'markUserBlocked'>;
   logger: Logger;
   pace?: PaceOptions;
+  /** После каждого адресата с чатом: курсор (его userId) и счёт на сейчас. */
+  onProgress?: (cursor: bigint, r: BroadcastResult) => Promise<unknown>;
 }
 
 export interface BroadcastResult {
@@ -77,6 +71,7 @@ export async function runBroadcast(
           .catch((e) => deps.logger.warn('markUserBlocked failed', e));
       }
     }
+    await deps.onProgress?.(uid, r);
   }
   return r;
 }
@@ -89,7 +84,7 @@ export function describeBroadcastResult(r: BroadcastResult): string {
     (r.skipped > 0 ? `, ${r.skipped} без чата в Telegram` : '') +
     (r.limited > 0
       ? `, ${r.limited} не отправлено: Telegram попросил подождать ` +
-        `дольше, чем рассчитана рассылка`
+        `дольше, чем рассчитана рассылка. Дослать: /broadcast_resume`
       : '')
   );
 }

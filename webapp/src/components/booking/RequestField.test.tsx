@@ -5,8 +5,8 @@
 // обрезанное поле.
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-import { RequestField, requestHint } from './RequestField';
-import { VY } from './slotsCopy';
+import { RequestField } from './RequestField';
+import { VY, requestHint } from './slotsCopy';
 import { BOOKING_MESSAGE_MAX, BOOKING_SLOT_MESSAGE_MAX } from '../../../../shared/src/limits/textLimits';
 
 afterEach(cleanup);

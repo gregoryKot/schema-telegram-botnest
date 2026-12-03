@@ -1264,6 +1264,8 @@ model BroadcastRun {
   failed     Int       @default(0)
   skipped    Int       @default(0)
   limited    Int       @default(0)
+  /// Последний обработанный userId (адресаты по возрастанию): /broadcast_resume шлёт тем, кто после него
+  cursor     BigInt?
   createdAt  DateTime  @default(now())
   startedAt  DateTime?
   finishedAt DateTime?

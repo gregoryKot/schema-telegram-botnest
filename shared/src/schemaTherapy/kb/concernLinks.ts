@@ -1,4 +1,4 @@
-// Запросы и заметки «Для терапевта» → режимы, схемы, техники: обратная сторона для их листов.
+// Запросы → режимы и схемы, заметки «Для терапевта» → режимы, схемы, техники и запросы: обратная сторона для их листов.
 import { KB_LINKS, type KbLink } from './links';
 
 function sourcesOf(
@@ -18,8 +18,8 @@ export const concernsOfMode = (modeId: string): string[] =>
 export const concernsOfSchema = (schemaId: string): string[] =>
   sourcesOf('concern', 'schema', schemaId);
 
-/** Заметки, которые называют режим, схему или технику (KbLink from: 'note'). */
-export const notesLinkingTo = (
-  to: 'mode' | 'schema' | 'technique',
-  id: string,
-): string[] => sourcesOf('note', to, id);
+export type NoteTarget = 'mode' | 'schema' | 'technique' | 'concern';
+
+/** Заметки, которые называют режим, схему, технику или запрос (KbLink from: 'note'). */
+export const notesLinkingTo = (to: NoteTarget, id: string): string[] =>
+  sourcesOf('note', to, id);
