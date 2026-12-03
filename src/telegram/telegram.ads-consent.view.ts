@@ -4,11 +4,6 @@ import { Markup } from 'telegraf';
 export const ADS_TOGGLE = 'settings:toggle_ads';
 export const ADS_OFF_COMMAND = 'ads_off';
 
-/** Пометка и способ отказа — в каждой рекламной рассылке. */
-export function adsBroadcastText(text: string): string {
-  return `Реклама\n\n${text}\n\nОтказаться от рекламных сообщений: /${ADS_OFF_COMMAND}`;
-}
-
 export function adsSettingsLine(on: boolean): string {
   return `Рекламные сообщения: ${on ? 'согласие дано' : 'не приходят'}`;
 }

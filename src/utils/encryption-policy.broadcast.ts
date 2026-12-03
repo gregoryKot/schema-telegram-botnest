@@ -5,10 +5,10 @@ import { Policy, plain, ID } from './encryption-policy';
 export const BROADCAST_FIELD_POLICY: Record<string, Record<string, Policy>> = {
   BroadcastRun: {
     id: ID,
-    text: plain(
-      'текст объявления админа всем пользователям, не данные клиента',
-    ),
+    text: plain('объявление админа пользователям, не данные клиента'),
     status: ID,
     kind: ID,
+    erid: ID,
+    advertiser: plain('рекламодатель, не данные клиента'),
   },
 };

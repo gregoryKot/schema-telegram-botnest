@@ -11,7 +11,7 @@ import {
   RUN_ID,
   type BroadcastCmdDeps,
 } from './telegram.broadcast-launch';
-import { adsBroadcastText } from './telegram.ads-consent.view';
+import { prepareBroadcast } from './telegram.ads-marking';
 
 export const BROADCAST_SEND = 'bc_send';
 export const BROADCAST_CANCEL = 'bc_cancel';
@@ -39,23 +39,23 @@ export function registerBroadcast(d: BroadcastCmdDeps): void {
         const raw = (ctx.message as { text?: string } | undefined)?.text
           ?.slice(`/${cmd} `.length)
           .trim();
-        if (!raw) {
-          await ctx.reply(`Текст пустой. Формат: /${cmd} <сообщение>`);
+        const prep = prepareBroadcast(kind, raw ?? '', cmd);
+        if (!prep.ok) {
+          await ctx.reply(prep.error);
           return;
         }
-        const text = kind === 'ads' ? adsBroadcastText(raw) : raw;
         const { userIds, chatIds } = await recipients(d, kind);
         const run = await d.prisma.broadcastRun.create({
           data: {
             adminId: await d.accountService.canonicalUserId(ctx.from.id),
-            text,
+            ...prep.row,
             kind,
             recipients: chatIds.size,
           },
           select: { id: true },
         });
         await ctx.reply(
-          `${KIND_TITLE[kind]}, предпросмотр:\n\n${text}\n\nПолучателей в Telegram: ${chatIds.size} из ${userIds.length}. Отправить?`,
+          `${KIND_TITLE[kind]}, предпросмотр:\n\n${prep.row.text}\n\nПолучателей в Telegram: ${chatIds.size} из ${userIds.length}. Отправить?`,
           Markup.inlineKeyboard([
             Markup.button.callback('Отправить', `${BROADCAST_SEND}:${run.id}`),
             Markup.button.callback('Отмена', `${BROADCAST_CANCEL}:${run.id}`),
