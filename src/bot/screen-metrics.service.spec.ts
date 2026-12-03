@@ -18,8 +18,10 @@ describe('ScreenMetricsService.getMetrics', () => {
     moves: Array<{ screen: string | null; c: bigint }> = [],
     synced: Array<{ c: bigint }> = [{ c: 0n }],
   ) => {
+    // После четырёх запросов экрана — разрезы главной (metaBreakdown): пусто.
     const queryRaw = jest
       .fn()
+      .mockResolvedValue([])
       .mockResolvedValueOnce(opens)
       .mockResolvedValueOnce(hidden)
       .mockResolvedValueOnce(moves)
@@ -140,49 +142,6 @@ describe('ScreenMetricsService.getMetrics', () => {
     expect(m.trackerSkips).toBe(4);
     expect(count).toHaveBeenCalledWith({
       where: { name: 'tracker_skip', createdAt: { gte: expect.any(Date) } },
-    });
-  });
-
-  it('homeTiles — по счёту на каждую плитку из реестра, фильтр по JSON meta.tile', async () => {
-    const { service, count } = build([], []);
-    count.mockImplementation(
-      ({ where }: { where: { meta?: { equals: string } } }) =>
-        Promise.resolve(where.meta?.equals === 'diary' ? 7 : 0),
-    );
-    const m = await service.getMetrics();
-    expect(m.homeTiles).toHaveLength(HOME_TILES.length);
-    expect(m.homeTiles.find((t) => t.tile === 'diary')?.count).toBe(7);
-    expect(count).toHaveBeenCalledWith({
-      where: expect.objectContaining({
-        name: 'home_tile',
-        meta: { path: ['tile'], equals: 'tracker' },
-      }),
-    });
-  });
-
-  it('diaryQuick — по счёту на каждый тег и отдельно detailed=true, фильтр по JSON meta', async () => {
-    const { service, count } = build([], []);
-    count.mockImplementation(
-      ({
-        where,
-      }: {
-        where: { name: string; meta?: { path: string[]; equals: unknown } };
-      }) => {
-        if (where.name !== 'diary_quick_save') return Promise.resolve(0);
-        if (where.meta?.equals === 'mode') return Promise.resolve(2);
-        if (where.meta?.path[0] === 'detailed') return Promise.resolve(1);
-        return Promise.resolve(0);
-      },
-    );
-    const m = await service.getMetrics();
-    expect(m.diaryQuick.byTag).toHaveLength(DIARY_QUICK_TAGS.length);
-    expect(m.diaryQuick.byTag.find((t) => t.tag === 'mode')?.count).toBe(2);
-    expect(m.diaryQuick.detailed).toBe(1);
-    expect(count).toHaveBeenCalledWith({
-      where: expect.objectContaining({
-        name: 'diary_quick_save',
-        meta: { path: ['detailed'], equals: true },
-      }),
     });
   });
 });

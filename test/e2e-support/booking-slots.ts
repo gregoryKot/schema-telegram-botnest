@@ -42,7 +42,7 @@ export async function closeSlots(
   });
 }
 
-/** Суточный лимит бесплатной брони (троттлер `intro`) копится в ThrottleHit между прогонами. */
+/** Суточный лимит бесплатной брони (`IntroBookQuota`) копится в ThrottleHit между прогонами. */
 export async function resetBookingThrottle(
   prisma: PrismaService,
 ): Promise<void> {

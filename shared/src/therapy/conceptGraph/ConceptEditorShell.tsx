@@ -20,6 +20,7 @@ export function ConceptEditorShell({
   onRemove,
   removeLabel,
   onOpenRef,
+  scrollOnOpen = true,
   children,
 }: {
   /** Бумага и знак; неизвестная группа или домен — солома без знака. */
@@ -34,12 +35,15 @@ export function ConceptEditorShell({
   removeLabel: string;
   /** Явная ссылка в справочник на запись этой схемы или режима. */
   onOpenRef?: () => void;
+  /** Подъехать к глазам при открытии; в листе записи (вкладка «Концептуализация») редактор и так под героем. */
+  scrollOnOpen?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
-    ref.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
-  }, []);
+    if (scrollOnOpen)
+      ref.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+  }, [scrollOnOpen]);
   return (
     <section
       ref={ref}
