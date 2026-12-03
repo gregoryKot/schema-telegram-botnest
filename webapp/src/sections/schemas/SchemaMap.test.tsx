@@ -20,6 +20,17 @@ describe('SchemaMap — домены аккордеонами', () => {
   });
 });
 
+describe('SchemaMap — по умолчанию свёрнута', () => {
+  it.each([[[]], [['abandonment']]])('mineIds=%j: все домены свёрнуты, тап раскрывает', (mine) => {
+    const { container } = render(<SchemaMap mineIds={mine} onOpenSchema={vi.fn()} />);
+    const heads = container.querySelectorAll<HTMLElement>('.cs-mapfold-head');
+    expect(heads).toHaveLength(SCHEMA_DOMAINS.length);
+    heads.forEach(h => expect(h.getAttribute('aria-expanded')).toBe('false'));
+    fireEvent.click(heads[0]);
+    expect(heads[0].getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
 describe('WeekPatternCard — герой паттерна недели', () => {
   it('схема: лист бумаги и знак домена; весь лист — тап-цель', () => {
     const open = vi.fn();
