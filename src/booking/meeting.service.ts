@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { requestZoomToken } from './zoom-token';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { SessionType } from '@prisma/client';
@@ -166,23 +167,13 @@ export class MeetingService {
   }
 
   async zoomToken(): Promise<string | null> {
-    const basic = Buffer.from(
-      `${this.zoomClientId}:${this.zoomClientSecret}`,
-    ).toString('base64');
-    const res = await fetch(
-      `https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${this.zoomAccountId}`,
-      {
-        method: 'POST',
-        headers: { Authorization: `Basic ${basic}` },
-        signal: AbortSignal.timeout(10_000),
-      },
-    );
-    if (!res.ok) {
-      const body = await res.text().catch(() => '');
-      this.logger.error(`Zoom token ${res.status}: ${body.slice(0, 300)}`);
-      return null;
-    }
-    const data = (await res.json()) as { access_token?: string };
-    return data.access_token ?? null;
+    const r = await requestZoomToken({
+      accountId: this.zoomAccountId,
+      clientId: this.zoomClientId,
+      clientSecret: this.zoomClientSecret,
+    });
+    if (r.token) return r.token;
+    this.logger.error(`Zoom token ${r.status ?? 'нет ответа'}: ${r.body}`);
+    return null;
   }
 }
