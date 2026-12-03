@@ -21,6 +21,7 @@ vi.mock('../../../shared/src/schemaTherapy/guide', async () => {
     modeSchemaLinks: () => [],
     modeConcernLinks: () => [],
     schemaConcernLinks: () => [],
+    noteBacklinks: () => [],
     techniqueUsageGroups: () => [],
     buildModeGuides: () => [f.FIXTURE_GUIDE],
     buildProposedModeGuides: () => [],
