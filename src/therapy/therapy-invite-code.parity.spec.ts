@@ -55,7 +55,11 @@ describe('код приглашения: бэкенд ↔ поле ввода ф
 
   it('выданный код ровно этой длины, hex в верхнем регистре — и им подключаются', async () => {
     const rels: Rel[] = [];
-    const prisma = makeRelationPrismaMock(rels) as unknown as PrismaService;
+    const mock = makeRelationPrismaMock(rels);
+    const prisma = Object.assign(mock, {
+      $transaction: (fn: (tx: unknown) => unknown) => fn(prisma),
+      $executeRaw: async () => 0,
+    }) as unknown as PrismaService;
     for (let i = 0; i < 10; i++) {
       const { code } = await createTherapyInvite(prisma, 100n);
       expect(code).toMatch(new RegExp(`^[0-9A-F]{${INVITE_CODE_LENGTH}}$`));

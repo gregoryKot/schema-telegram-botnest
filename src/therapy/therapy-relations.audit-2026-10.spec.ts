@@ -30,6 +30,7 @@ function make(rels: Rel[]) {
   const prisma: any = makeRelationPrismaMock(rels);
   // disconnect — транзакция с заданиями (end-client-relations.ts).
   prisma.$transaction = (fn: (tx: unknown) => unknown) => fn(prisma);
+  prisma.$executeRaw = async () => 0; // лок захвата кода (therapy-client-lock.ts)
   prisma.userTask = { updateMany: async () => ({ count: 0 }) };
   return { service: new TherapyRelationsService(prisma, {} as any), rels };
 }
@@ -188,6 +189,8 @@ describe('T5 — коды-приглашения', () => {
   it('захват атомарный: код, занятый между чтением и записью, не достаётся второму клиенту', async () => {
     const invite = pending();
     const prisma: any = makeRelationPrismaMock([invite]);
+    prisma.$transaction = (fn: (tx: unknown) => unknown) => fn(prisma);
+    prisma.$executeRaw = async () => 0;
     // Между findUnique и updateMany код уже занял другой клиент.
     const realFindUnique = prisma.therapyRelation.findUnique;
     prisma.therapyRelation.findUnique = async (args: any) => {
