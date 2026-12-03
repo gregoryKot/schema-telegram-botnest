@@ -7,7 +7,7 @@ import type { SessionWorkItem } from '../../../../../shared/src/therapy/sessionW
 import { TECHNIQUE_WORK } from '../../../../../shared/src/therapy/sessionWork/fields';
 import { workSummary } from '../../../../../shared/src/therapy/sessionWork/workSummary';
 import { NodeGuideLink } from '../../modeMap/NodeGuideLink';
-import { OverviewEntries } from '../ClientOverviewParts';
+import { OverviewEntryRows } from '../ClientOverviewParts';
 import { diaryPreview } from '../clientOverviewModel';
 import { NoteCard } from '../NoteCard';
 import { buildNoteItems } from '../notesModel';
@@ -76,7 +76,7 @@ describe('имена во вкладках карточки клиента — �
   });
 
   it('«Обзор»: заголовок последней записи — схема или режим', () => {
-    inCard(<OverviewEntries entries={diaryPreview([{ type: 'schema', date: '2026-11-01', schemaIds: ['failure', 'abandonment'], excerpt: '' }])} onAll={vi.fn()} />);
+    inCard(<OverviewEntryRows entries={diaryPreview([{ type: 'schema', date: '2026-11-01', schemaIds: ['failure', 'abandonment'], excerpt: '' }])} />);
     click('Неуспешность +1');
     expect(open).toHaveBeenCalledWith({ kind: 'schema', id: 'failure' });
   });

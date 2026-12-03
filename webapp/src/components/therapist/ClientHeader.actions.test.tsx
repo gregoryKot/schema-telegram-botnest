@@ -8,7 +8,6 @@ import { render, screen, fireEvent, cleanup, within, act } from '@testing-librar
 import { MemoryRouter, useLocation, useNavigate, type NavigateFunction } from 'react-router-dom';
 import { ClientHeader } from './ClientHeader';
 import { ClientOverviewTab } from './ClientOverviewTab';
-import { ClientOverviewSidebar } from './ClientOverviewSidebar';
 import type { ClientDetail, ClientTab } from './clientSheetTypes';
 import type { TherapyClientSummary } from '../../api';
 import { makeClientDetail } from './clientDetail.test-helpers';
@@ -55,13 +54,6 @@ describe('«+ Заметка / + Задание»', () => {
     cleanup();
     render(<ClientOverviewTab selectedClient={client} detail={detail} />);
     expect(quick()).toEqual([null, null]);
-  });
-
-  it('сайдбар «Обзора» не повторяет действия шапки', () => {
-    const online = { ...client, telegramId: 7 } as TherapyClientSummary;
-    render(<ClientOverviewSidebar selectedClient={online} detail={detailOf()} />);
-    expect(screen.queryByRole('button', { name: /Задание/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Заметка/ })).toBeNull();
   });
 });
 

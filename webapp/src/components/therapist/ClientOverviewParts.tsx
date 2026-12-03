@@ -1,20 +1,16 @@
-// Части «Обзора» карточки клиента (b30), вынесенные из ClientOverviewTab: «Последние записи».
+// Части «Обзора» карточки клиента, вынесенные из ClientOverviewTab: строки последних записей.
 import { fmtDate } from '../../utils/format';
 import { SignArt } from '../art/SignArt';
 import { GuideTerm } from './guide/GuideTerm';
 import { noteLook } from './noteLook';
 import type { DiaryPreviewRow } from './clientOverviewModel';
 
-/** «Последние записи» — блок между линиями; у строки знак типа (noteLook: как в ленте «Записи» клиента),
- *  тип — тихой подписью перед фрагментом (у благодарности его называет заголовок), без цветной плашки-«таблетки».
+/** Строки последних записей клиента: знак типа (noteLook: как в ленте «Записи» клиента), тип — тихой подписью
+ *  перед фрагментом (у благодарности его называет заголовок), без цветной плашки-«таблетки».
  *  Камешков благодарности в превью не знаем — знак целиком (все камешки легли). */
-export function OverviewEntries({ entries, onAll }: { entries: DiaryPreviewRow[]; onAll: () => void }) {
+export function OverviewEntryRows({ entries }: { entries: DiaryPreviewRow[] }) {
   return (
-    <section className="pp-block tk-leaf">
-      <div className="ds-head-row tk-card-head">
-        <h2 className="tk-sec-title">Последние записи</h2>
-        <button className="ds-link" onClick={onAll}>Все записи →</button>
-      </div>
+    <>
       {entries.map((e, i) => (
         <div key={i} className="tk-entry">
           <span className="pp-row-art" aria-hidden="true"><SignArt sign={noteLook(e.type).sign} size="row" /></span>
@@ -28,6 +24,6 @@ export function OverviewEntries({ entries, onAll }: { entries: DiaryPreviewRow[]
           <span className="ds-sub tk-entry-date">{fmtDate(e.date)}</span>
         </div>
       ))}
-    </section>
+    </>
   );
 }

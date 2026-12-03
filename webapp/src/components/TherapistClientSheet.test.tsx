@@ -501,8 +501,8 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
   });
 });
 
-describe('TherapistClientSheet — сайдбар «Обзор»: индекс и потребности из реальных данных', () => {
-  it('показывает todayIndex и потребности дня клиента, а не пустые заглушки', async () => {
+describe('TherapistClientSheet — «Обзор»: индекс между сессиями из реальных данных, встречи в шапке', () => {
+  it('«Между сессиями» показывает индекс из истории клиента (первый → последний), трекера потребностей на «Обзоре» нет', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, name: 'Анна', todayIndex: 7.4 })]);
     mockApi.getTherapyClientHistory.mockResolvedValue([
       { date: '2026-07-20', index: 7.4, ratings: { attachment: 8, autonomy: 6 } },
@@ -514,9 +514,8 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
 
-    await screen.findByText('7,4');
-    expect(screen.getByText('Привязанность')).toBeTruthy();
-    expect(screen.getByText('Автономия')).toBeTruthy();
+    await screen.findByText('Индекс: 5,5 → 7,4');
+    expect(screen.queryByText('Привязанность')).toBeNull();
   });
 
   it('редактирование «Следующая сессия» вызывает api.updateSessionInfo с новой датой', async () => {

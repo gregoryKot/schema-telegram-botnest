@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { groupModesByGroup } from './clientModeGroups';
-import { weekDelta, groupSchemasByDomain, needBars, indexSparkBars, diaryPreview } from './clientOverviewModel';
+import { groupSchemasByDomain, diaryPreview } from './clientOverviewModel';
 
 describe('groupSchemasByDomain', () => {
   it('пусто → нет плиток', () => expect(groupSchemasByDomain([])).toEqual([]));
@@ -25,36 +25,6 @@ describe('groupModesByGroup', () => {
   });
 });
 
-describe('needBars', () => {
-  it('нормирует оценку в %, пропускает отсутствующие; светофора «≤4» нет (b30: цвет — потребности)', () => {
-    const bars = needBars({ attachment: 4, autonomy: 7, limits: 12 });
-    expect(bars.map((b) => b.id)).toEqual(['attachment', 'autonomy', 'limits']);
-    expect(bars[0]).toEqual({ id: 'attachment', label: 'Привязанность', hue: 28, value: 4, widthPct: 40 });
-    expect(bars[1]).toMatchObject({ widthPct: 70 });
-    expect(bars[2].widthPct).toBe(100);
-  });
-  it('нет данных → пусто', () => {
-    expect(needBars(undefined)).toEqual([]);
-    expect(needBars({})).toEqual([]);
-  });
-});
-
-describe('indexSparkBars', () => {
-  it('разворачивает в хронологию, режет до 14, пропуск — пустой столбик', () => {
-    const hist = Array.from({ length: 20 }, (_, i) => ({ index: i === 1 ? null : 8 - (i % 3) }));
-    const bars = indexSparkBars(hist);
-    expect(bars).toHaveLength(14);
-    expect(bars[bars.length - 1]).toEqual({ heightPct: 80, level: 'ok' });
-    expect(bars[bars.length - 2]).toEqual({ heightPct: 0, level: 'none' });
-  });
-  it('уровни: warn и err', () => {
-    expect(indexSparkBars([{ index: 5 }, { index: 3 }])).toEqual([
-      { heightPct: 30, level: 'err' },
-      { heightPct: 50, level: 'warn' },
-    ]);
-  });
-});
-
 describe('diaryPreview', () => {
   it('резолвит заголовки, считает «+N», ограничивает лимитом', () => {
     const rows = diaryPreview([
@@ -74,11 +44,4 @@ describe('diaryPreview', () => {
     expect(rows[0].title).toBe('Схема');
     expect(rows[1].title).toBe('Режим');
   });
-});
-
-describe('weekDelta', () => {
-  const h = (xs: (number | null)[]) => xs.map((index) => ({ index }));
-  it('мало истории → null', () => expect(weekDelta(h([7, 6, 6]), 7)).toBeNull());
-  it('нет оценок до сегодня → null', () => expect(weekDelta(h([7, null, null, null, null, null, null, null]), 7)).toBeNull());
-  it('разница со средним предыдущих дней', () => expect(weekDelta(h([7, 6, 6, 6, 6, 6, 6, 6]), 7)).toBeCloseTo(1));
 });

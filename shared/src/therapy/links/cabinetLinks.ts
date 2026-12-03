@@ -127,7 +127,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
   overview: {
     add: why('сводка: своих записей не создаёт'),
     remove: why('сводка: своих записей не создаёт'),
-    openSource: at('webapp/src/components/therapist/ClientOverviewLinks.tsx'),
+    openSource: at('webapp/src/components/therapist/OverviewPlan.tsx'),
     extra: { search: hole('CL18'), guideTerms: GUIDE_TERMS },
   },
   concept: {
