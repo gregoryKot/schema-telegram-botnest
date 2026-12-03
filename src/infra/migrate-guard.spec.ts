@@ -92,12 +92,14 @@ describe('prepareMigrate', () => {
     applied: string[] | null,
     backupOk: boolean | null,
     env: Record<string, string>,
+    lock = 'held',
   ) =>
     node(`import { prepareMigrate } from ${JSON.stringify(join(DEPLOY, 'migrate-backup.mjs'))};
 let backups = 0; const notes = [];
 const psql = async () => ${applied === null ? "({ code: 1, stdout: '', stderr: 'boom' })" : `({ code: 0, stdout: ${JSON.stringify(applied.join('\n'))}, stderr: '' })`};
 const runBackup = async () => { backups++; return ${backupOk ? "{ ok: true, okLine: '[backup] ok f' }" : "{ ok: false, reason: 'нет' }"}; };
-const r = await prepareMigrate({ env: ${JSON.stringify(env)}, dir: ${JSON.stringify(dir)}, timeoutMs: 1, log() {}, notify: async (t) => notes.push(t), psql, runBackup });
+const acquireLock = async ({ wait }) => ({ state: wait ? 'held' : ${JSON.stringify(lock)}, release() {} });
+const r = await prepareMigrate({ env: ${JSON.stringify(env)}, dir: ${JSON.stringify(dir)}, timeoutMs: 1, log() {}, notify: async (t) => notes.push(t), psql, runBackup, acquireLock });
 process.stdout.write(JSON.stringify({ ...r, backups, notes: notes.length }));`);
 
   it('нет неприменённых → бэкапа нет', () => {
@@ -136,6 +138,21 @@ process.stdout.write(JSON.stringify({ ...r, backups, notes: notes.length }));`);
       action: 'migrate',
       backups: 0,
       notes: 1,
+    });
+  });
+  it('копию снимает другой инстанс: безопасная → своей нет, миграция', () => {
+    expect(run(['001_init', '003_drop'], false, FULL, 'busy')).toMatchObject({
+      action: 'migrate',
+      backed: false,
+      backups: 0,
+      notes: 0,
+    });
+  });
+  it('копию снимает другой инстанс: разрушающая → ждёт лок, своя копия', () => {
+    expect(run(['001_init', '002_safe'], true, FULL, 'busy')).toMatchObject({
+      action: 'migrate',
+      backed: true,
+      backups: 1,
     });
   });
   it('разрушающая, бэкап упал → парковка', () => {
