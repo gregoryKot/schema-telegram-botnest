@@ -17,11 +17,26 @@
   .tk-ov { gap: 0; }
   .ov2-top:not(:empty) ~ .ov2-work > :first-child, .ov2-work ~ .ov2-formula > :first-child { border-top-width: 1px; padding-top: 18px; }
 }
-/* Сайдбар не имеет линии: отступ от блоков над ним. */
-.ov2-work > .tk-side:not(:first-child) { margin-top: 24px; }
-.tk-sec > .tk-sec-label { margin-bottom: 12px; color: var(--text-sub); }
+.tk-sec > .tk-sec-label { margin-bottom: 12px; }
+.tk-col .tk-sec-label { color: var(--text-sub); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tk-ov { padding: 20px 16px 24px; }
   .ov2-top:not(:empty) ~ .ov2-work > :first-child, .ov2-work ~ .ov2-formula > :first-child, .ov2-top:not(:empty) ~ .ov2-formula > :first-child { padding-top: 14px; }
-  .ov2-work > .tk-side:not(:first-child) { margin-top: 16px; }
 }
+
+/* Правая колонка — работа: текст заметки, строки «название · статус», тихие строки-ответы, приглашение. */
+.ov2-note { margin: 0; max-width: 65ch; font: 400 15px/1.6 var(--sans); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ov2-note.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; }
+.ov2-did { margin: 8px 0 0; max-width: 65ch; }
+.ov2-quiet { margin: 0; }
+.ov2-did, .ov2-quiet, .ov2-shift, .ov2-row-side, .ov2-line > .ds-sub { color: var(--text-sub); }
+.ov2-shift { margin: 0 0 4px; }
+.ov2-rows { margin: 0; padding: 0; list-style: none; }
+.ov2-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; padding: 8px 0; }
+.ov2-row + .ov2-row { border-top: 1px solid var(--paper-sunk); }
+.ov2-row-side { white-space: nowrap; }
+/* Кнопка-ссылка с тап-целью 44: «ещё N», «Показать целиком», «Пригласить →». */
+.ds-link.ov2-act { display: inline-flex; align-items: center; min-height: 44px; }
+.ov2-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0; min-height: 44px; }
+.ov2-line > .ds-sub { font-size: 14px; }
+.ov2-invite { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }

@@ -18,7 +18,7 @@ interface Props {
   selectedClient: TherapyClientSummary;
 }
 
-// Карточка «Приложение» в сайдбаре «Обзора» офлайн-клиента: пригласить его в
+// Раскрытое приглашение офлайн-клиента под строкой «Не в приложении» на «Обзоре»: пригласить его в
 // приложение; записи карточки переедут на аккаунт после сверки (S8, CardClaimBanner).
 export function OfflineInviteCard({ selectedClient }: Props) {
   const tr = useTr();
@@ -44,8 +44,7 @@ export function OfflineInviteCard({ selectedClient }: Props) {
     });
 
   return (
-    <div className="pp-block tk-leaf">
-      <h2 className="ds-label">Приложение</h2>
+    <div className="ov2-invite">
       {pending.invites !== undefined && !invite && (
         <>
           <p className="ds-sub">Клиент подключится по коду — кабинет спросит, тот ли это человек; после «Да» записи карточки переедут на его аккаунт.</p>
