@@ -2,13 +2,11 @@
 // аккаунт. Имя — так, как клиента видит терапевт: алиас в связи (clientAlias,
 // шифрован), иначе имя аккаунта. Контакт — Telegram-ссылка по id (ника в БД
 // нет: initData его не хранит), иначе e-mail аккаунта; нет ни того ни другого —
-// номер аккаунта, по которому владелец найдёт клиента в кабинете.
-// Telegram-адрес — по AuthProvider, а для старого пользователя бота без
-// привязки — сам userId (тот же порядок, что resolveChatId в bot/send-settings.ts).
+// номер аккаунта. Telegram-адрес — AuthProvider, иначе legacyChatId (как resolveChatId).
 import type { PrismaService } from '../prisma/prisma.service';
 import { decryptName } from '../therapy/client-name';
 import { decryptAuthProviderRow } from '../utils/auth-provider-crypto';
-import { isTelegramUserId } from '../auth/user-id-range';
+import { legacyChatId } from '../auth/telegram-identity';
 import type { ContactChannel } from './contact-channel';
 
 export interface ClientIdentity {
@@ -41,6 +39,7 @@ export async function clientIdentity(
         firstName: true,
         recoveryEmail: true,
         recoveryEmailVerifiedAt: true,
+        telegramUnlinkedAt: true,
       },
     }),
     prisma.authProvider.findMany({
@@ -55,7 +54,8 @@ export async function clientIdentity(
     }),
   ]);
   const rows: ProviderRow[] = raw.map((r) => decryptAuthProviderRow(r));
-  const telegramId = telegramIdOf(userId, rows);
+  const telegramId =
+    telegramIdOf(rows) ?? legacyChatId(userId, !!user?.telegramUnlinkedAt);
   const name =
     [
       decryptName(clientAlias),
@@ -81,10 +81,9 @@ export function telegramLink(telegramId: bigint): string {
   return `tg://user?id=${telegramId}`;
 }
 
-function telegramIdOf(userId: bigint, rows: ProviderRow[]): bigint | null {
+function telegramIdOf(rows: ProviderRow[]): bigint | null {
   const tg = rows.find((r) => r.provider === 'telegram');
-  if (tg && /^\d{1,20}$/.test(tg.providerId)) return BigInt(tg.providerId);
-  return isTelegramUserId(userId) ? userId : null;
+  return tg && /^\d{1,20}$/.test(tg.providerId) ? BigInt(tg.providerId) : null;
 }
 
 function emailOf(rows: ProviderRow[]): string | null {

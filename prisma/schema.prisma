@@ -117,6 +117,8 @@ model User {
   therapistMode            Boolean  @default(false)
   uiPrefs                  Json?    // серверное зеркало кастомизации экранов (SYNCED_PREF_KEYS), src/api/ui-prefs.sanitize.ts
   botBlockedAt           DateTime?
+  /// Telegram отвязан в кабинете: телеграмный userId больше не сам себе адрес (src/auth/telegram-identity.ts, legacyChatId)
+  telegramUnlinkedAt     DateTime?
   deletedAt              DateTime?
 
   notifications          ScheduledNotification[]

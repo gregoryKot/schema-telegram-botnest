@@ -2,8 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { isNotifyTimezone } from '../notification/notify-timezones';
 import { adoptDeviceTimezone } from './device-timezone';
-import { canonicalUserId, telegramIdsFor } from '../auth/telegram-identity';
-import { isTelegramUserId } from '../auth/user-id-range';
+import {
+  canonicalUserId,
+  legacyChatId,
+  telegramIdsFor,
+} from '../auth/telegram-identity';
 import { deleteAllUserData } from './account.delete';
 import { ADS_AUDIENCE, type BroadcastKind } from './ads-consent.service';
 // Реестр живёт отдельным файлом (им пользуется и account.delete.ts);
@@ -154,12 +157,7 @@ export class AccountService {
     return loadSendSettings(this.prisma, ids);
   }
 
-  /**
-   * Куда очередь отправит уведомление прямо сейчас — тот же загрузчик и та же
-   * функция выбора, что у очереди (notify-channel.ts). QA 2026-11 (З5):
-   * веб-клиент без Telegram видел включённые тумблеры, а очередь снимала его
-   * уведомления как «доставить некому».
-   */
+  /** Куда очередь отправит уведомление сейчас — её же загрузчик и выбор (notify-channel.ts). */
   async notifyRoute(userId: bigint): Promise<NotifyRoute> {
     const s = await this.getSendSettingsFor([userId]);
     return notifyRouteOf(s.get(String(userId)));
@@ -179,25 +177,26 @@ export class AccountService {
   }
 
   /**
-   * Чей это аккаунт по адресу в Telegram. Хендлеры бота знают только
-   * `ctx.from.id`, а после слияния аккаунтов он уже НЕ равен userId — данные
-   * человека лежат под веб-номером, и запись по сырому telegramId создала бы
-   * второй, пустой аккаунт. Единственная реализация — auth/telegram-identity.
+   * Чей это аккаунт по адресу в Telegram: после слияния `ctx.from.id` НЕ равен
+   * userId, запись по сырому telegramId создала бы второй, пустой аккаунт.
    */
   async canonicalUserId(telegramId: number | bigint): Promise<bigint> {
     return canonicalUserId(this.prisma, telegramId);
   }
 
-  /**
-   * Адреса в Telegram для пачки аккаунтов (рассылка). Тот же фолбэк, что и у
-   * очереди: телеграмный номер без привязки — сам себе адрес, иначе рассылка
-   * перестала бы доходить до старых пользователей бота.
-   */
+  /** Адреса для рассылки; номер бота без привязки — legacyChatId, как у очереди. */
   async telegramIdsFor(userIds: bigint[]): Promise<Map<string, bigint>> {
-    const linked = await telegramIdsFor(this.prisma, userIds);
+    const [linked, unlinked] = await Promise.all([
+      telegramIdsFor(this.prisma, userIds),
+      this.prisma.user.findMany({
+        where: { id: { in: userIds }, telegramUnlinkedAt: { not: null } },
+        select: { id: true, telegramUnlinkedAt: true },
+      }),
+    ]);
+    const off = new Set(unlinked.map((u) => u.telegramUnlinkedAt && `${u.id}`));
     for (const id of userIds) {
-      const key = id.toString();
-      if (!linked.has(key) && isTelegramUserId(id)) linked.set(key, id);
+      const own = legacyChatId(id, off.has(String(id)));
+      if (own !== null && !linked.has(String(id))) linked.set(String(id), own);
     }
     return linked;
   }

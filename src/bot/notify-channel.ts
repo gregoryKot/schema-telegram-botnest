@@ -43,8 +43,8 @@ export function notifyRouteOf(s: SendSettings | undefined): NotifyRoute {
  * Кого планировщик вообще рассматривает (условие OR для User): тот же
  * выбор адреса, но в форме фильтра Prisma (getAllUsersWithSettings).
  *   * Telegram: бот не заблокирован и есть привязка к Telegram, либо номер
- *     сам телеграмный (старый пользователь бота без строки AuthProvider).
- *     Веб-номер без привязки отсекается: чата по нему нет.
+ *     сам телеграмный и Telegram не отвязан (legacyChatId). Веб-номер без
+ *     привязки отсекается: чата по нему нет.
  *   * Подписка на уведомления в приложении — свой адрес: с ней человек в
  *     выборке и без Telegram, и с заблокированным ботом. Без ключей VAPID
  *     слать в неё нечем — тогда ветки нет.
@@ -54,7 +54,7 @@ export function notifyAudience(): Prisma.UserWhereInput[] {
     botBlockedAt: null,
     OR: [
       { authProviders: { some: { provider: 'telegram' } } },
-      { id: { lt: WEB_USER_ID_MIN } },
+      { id: { lt: WEB_USER_ID_MIN }, telegramUnlinkedAt: null },
     ],
   };
   const push: Prisma.UserWhereInput = { pushSubscriptions: { some: {} } };

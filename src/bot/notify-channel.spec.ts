@@ -53,6 +53,16 @@ describe('notifyRouteOf — ответ экрану по тем же настр�
     expect([s.chatId, s.maxUserId]).toEqual([78n, '9002']);
   });
 
+  it('старый номер бота сам себе адрес, пока Telegram не отвязан в кабинете', () => {
+    const tg = { ...base, id: 77n };
+    expect(notifyRouteOf(toSendSettings(tg)).telegramLinked).toBe(true);
+    const unlinked = toSendSettings({ ...tg, telegramUnlinkedAt: new Date() });
+    expect(notifyRouteOf(unlinked)).toEqual({
+      channel: null,
+      telegramLinked: false,
+    });
+  });
+
   it('только MAX — адреса Telegram нет, MAX есть', () => {
     const s = toSendSettings({
       ...base,
