@@ -26,7 +26,7 @@ export function pastLabel(day: string, today: string): string {
 }
 
 const NOTE_LINE_CHARS = 70;
-export const NOTE_CLAMP_LINES = 8;
+const NOTE_CLAMP_LINES = 8; // то же число — в line-clamp у .ov2-note.is-clamped
 
 /** Заметка длиннее восьми строк: строку считаем по переносам и ~70 знакам (jsdom строк не меряет). */
 export function isLongNote(text: string): boolean {
