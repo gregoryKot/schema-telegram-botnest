@@ -25,7 +25,7 @@ import { LINKS_PAGE_ALIASES } from './pages/links/linksAliases';
 import { LoginRoute } from './pages/login/LoginRoute'; // вход и служебные — после прочих: их PaperOutcome (sceneKit) иначе переставляет CSS-чанки (b26)
 import { AuthCallback } from './pages/AuthCallback';
 import { TwoFactorChallengePage } from './pages/TwoFactorChallengePage'; // не ленивый: ячейки кода общие с /account (главный поток) — иначе auth-login.css уезжает в общий чанк раньше index.css (check-css-link-order)
-import { ScreenShareHidden } from './components/appShell/ScreenShareHidden';
+import { ScreenShareHidden } from './components/appShell/ScreenShareHidden'; import { FindInPage } from './components/findInPage/FindInPage';
 const AdminPage = lazy(() => import('./pages/AdminPage').then(m => ({ default: m.AdminPage }))); // lazy: тянет редактор TipTap, главному бандлу он не нужен
 // Админка с календарём и деньгами; на «Показе экрана» — заглушка.
 const adminElement = <Suspense fallback={null}><ScreenShareHidden stub><AdminPage /></ScreenShareHidden></Suspense>;
@@ -58,7 +58,7 @@ function Root({ personal }: { personal: boolean }) {
       <Outlet />
       <CookieBanner />
       <ScrollLock />
-      <ScrollToTop />
+      <ScrollToTop /><FindInPage />{/* найденное поиском на открытом листе */}
     </AuthProvider>
   );
 }
