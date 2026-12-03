@@ -91,7 +91,7 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('ClientConceptTab: экран «Главное»', () => {
-  it('кнопка в шапке (не в меню «⋯»); лист с карточками набора по умолчанию, пустой блок — «—»', async () => {
+  it('кнопка в шапке (не в меню «⋯»); лист с блоками набора по умолчанию, пустой блок — строкой «Пока пусто»', async () => {
     await openTab();
     expect(sheet()).toBeNull();
     expect(briefBtn().closest('.tcp-head-actions')).toBeTruthy();
@@ -100,26 +100,24 @@ describe('ClientConceptTab: экран «Главное»', () => {
     // литерал в кнопке (трипваер analytics-sync) совпадает с константой shared
     expect(CONCEPT_BRIEF_OPEN_EVENT).toBe('concept_brief_open');
     expect(mockApi.trackEvent.mock.calls.filter((c) => c[0] === CONCEPT_BRIEF_OPEN_EVENT)).toHaveLength(1);
+    // пустой блок («Актуальные проблемы») колонку не занимает — он назван тихой строкой внизу
     const names = within(sheet()!).getAllByRole('region').map((r) => r.getAttribute('aria-label'));
-    expect(names).toEqual(['Схемы', 'Режимы', 'Потребности', 'Переключение режимов', 'Цели терапии', 'Актуальные проблемы']);
-    expect(within(card('Схемы')).getByText('Неуспешность').className).toBe('cg-item');
-    // бумагой — только листы свободного текста (не больше трёх-четырёх цветных на экране, соседние не ближе 40°);
-    // схемы, режимы, потребности — белые карточки со знаком раздела у подписи
-    for (const n of ['Схемы', 'Режимы', 'Потребности']) expect(card(n).className).toBe('tcp-brief-card tcp-brief-card--plain');
-    const hues = ['Переключение режимов', 'Цели терапии', 'Актуальные проблемы'].map((n) => {
-      expect(card(n).className).toBe('pp-paper tcp-brief-card');
-      return Number(card(n).style.getPropertyValue('--h'));
-    });
-    expect(hues).toEqual([240, 145, 70]);
+    expect(names).toEqual(['Схемы', 'Режимы', 'Потребности', 'Переключение режимов', 'Цели терапии']);
+    expect(within(sheet()!).getByText('Пока пусто: Актуальные проблемы')).toBeTruthy();
+    expect(within(sheet()!).queryByText('—')).toBeNull();
+    // схемы — группами по доменам с чертой оттенка, как на «Обзоре» (SelectedSchemas)
+    expect(within(card('Схемы')).getByText('Неуспешность').closest('.tcp-sch-dom.tone-border')).toBeTruthy();
+    // ни подложек, ни знаков разделов: цвет — только черта группы (у режима — оттенок его группы)
+    for (const r of within(sheet()!).getAllByRole('region')) {
+      expect(r.className).toBe('tcp-brief-card');
+      expect(r.querySelector('.pp-art')).toBeNull();
+    }
     expect(briefBtn().querySelector('svg[aria-hidden="true"]')).toBeTruthy();
-    // у режима — знак группы на плашке бумаги группы
-    expect(card('Режимы').querySelector<HTMLElement>('.tcp-brief-mode-sign')!.style.getPropertyValue('--h')).not.toBe('');
-    for (const r of within(sheet()!).getAllByRole('region')) expect(r.querySelector('.tcp-brief-label .pp-art--row')).toBeTruthy();
+    expect(card('Режимы').querySelector<HTMLElement>('.tcp-brief-mode.tone-border')!.style.getPropertyValue('--h')).not.toBe('');
     expect(within(card('Режимы')).getByText('Судья (Карающий Критик)')).toBeTruthy();
     expect(within(card('Режимы')).getByText('Ты опять всё испортил')).toBeTruthy();
     expect(within(card('Режимы')).getByText('Схемы: Неуспешность')).toBeTruthy();
     expect(within(card('Цели терапии')).getByText('Снизить тревогу перед работой')).toBeTruthy();
-    expect(within(card('Актуальные проблемы')).getByText('—')).toBeTruthy();
     // ранний опыт по умолчанию не показан, хотя заполнен
     expect(within(sheet()!).queryByText('Отец сравнивал с братом')).toBeNull();
     // только чтение: кнопки — чипы выбора и «Закрыть»
@@ -133,7 +131,7 @@ describe('ClientConceptTab: экран «Главное»', () => {
     fireEvent.click(chip('Ранний опыт'));
     fireEvent.click(chip('Актуальные проблемы'));
     expect(within(card('Ранний опыт')).getByText('Отец сравнивал с братом')).toBeTruthy();
-    expect(within(sheet()!).queryByRole('region', { name: 'Актуальные проблемы' })).toBeNull();
+    expect(within(sheet()!).queryByText(/Пока пусто/)).toBeNull();
     expect(JSON.parse(localStorage.getItem(BRIEF_BLOCKS_KEY)!)).toEqual(['schemas', 'modes', 'needs', 'cycle', 'goals', 'early']);
 
     fireEvent.click(within(sheet()!).getByRole('button', { name: 'Закрыть' }));

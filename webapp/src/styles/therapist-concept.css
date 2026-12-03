@@ -94,33 +94,42 @@
 
 /* ── «Главное»: кнопка в шапке и экран с самым важным (2026-11) ── */
 .tcp-brief-btn { height: 44px; padding: 0 16px; }
-.tcp-brief-pick { display: flex; flex-direction: column; gap: 10px; padding: 12px 20px 14px; border-bottom: 1px solid var(--paper-sunk); } /* разделитель — --paper-sunk, не --line (oneStyle.test) */
-/* Тихий фильтр «Что показывать»: невыбранный чип — приглушённый текст без рамки и подложки, выбранный — бумага с галочкой. */
-.ds-chip.pa-chip.tcp-brief-chip:not(.is-on) { background: transparent; border-color: transparent; color: var(--text-sub); }
-.ds-chip.pa-chip.tcp-brief-chip:not(.is-on):hover { background: var(--paper-sunk); }
-/* Бенто: карточки колонками — три на компьютере, две на планшете, одна на телефоне; по колонкам их раскладывает
-   briefColumns.ts (следующая — в самую короткую), поэтому под коротким листом нет пустоты во всю высоту соседа. */
-.tcp-brief-grid { display: flex; align-items: flex-start; gap: 16px; max-width: 1400px; }
-.tcp-brief-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.tcp-brief-card { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; min-width: 0; padding: 18px 20px 20px; border-radius: var(--r-16); }
-/* Блок без бумаги: тонкая линия сверху, без белой коробки. */
-.tcp-brief-card--plain { padding-inline: 0; border-top: 1px solid var(--panel-line); border-radius: 0; }
-.ds-label.tcp-brief-label { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--text-sub); }
+/* Выбор блоков стоит в прокручиваемой колонке листа: одна ось с содержимым при любой полосе прокрутки. */
+.tcp-brief-page { margin: 0 auto; } /* ширина — COLUMN в ConceptBriefSheet, та же, что у шапки */
+.tcp-brief-pick { margin-bottom: 28px; padding-bottom: 6px; border-bottom: 1px solid var(--paper-sunk); } /* разделитель — --paper-sunk, не --line (oneStyle.test) */
+/* «Что показывать» — строка слов, не пилюли: выбранное — цвет текста и линия под словом, остальное — приглушённый текст. */
+.tcp-brief-opts { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.tcp-brief-opt { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--text-sub); cursor: pointer; }
+.tcp-brief-opt > span { padding-bottom: 4px; border-bottom: 2px solid transparent; }
+.tcp-brief-opt:hover { color: var(--text); }
+.tcp-brief-opt.is-on { color: var(--text); }
+.tcp-brief-opt.is-on > span { border-bottom-color: currentColor; }
+.tcp-brief-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* Блоки колонками по центру листа — три на компьютере, две на планшете, одна на телефоне; по колонкам их раскладывает
+   briefColumns.ts (следующий — в самую короткую). Колонка не шире строки для чтения; блок — линия сверху, без подложки. */
+.tcp-brief-grid { display: flex; align-items: flex-start; gap: 48px; }
+.tcp-brief-col { flex: 1 1 0; min-width: 0; max-width: 560px; display: flex; flex-direction: column; gap: 32px; }
+.tcp-brief-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+.ds-label.tcp-brief-label { margin: 0; color: var(--text-sub); }
 .tcp-brief-text { font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.tcp-brief-empty, .tcp-brief-none { color: var(--text-sub); }
-.tcp-brief-card .cg-line { font-size: 16px; }
+.tcp-brief-none { color: var(--text-sub); }
+/* Пустые блоки — одной тихой строкой под заполненными, а не «—» в каждом. */
+.tcp-brief-quiet { margin: 0; color: var(--text-sub); }
+.tcp-brief-grid + .tcp-brief-quiet { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+.tcp-brief-card .cg-line, .tcp-brief-card .tcp-sch-dom { font-size: 17px; }
 .tcp-brief-card .cg-caption { font-size: 15px; }
-.tcp-brief-modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; font-size: 17px; line-height: 1.45; }
-/* Знак группы — на плашке бумаги группы в строке имени: имя переносится следом, вид режима — за ним. */
+.tcp-brief-card .tcp-sch-doms { grid-template-columns: 1fr; gap: 18px; }
+.tcp-brief-modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+/* Режим — та же черта оттенка группы, что у домена схем. */
+.tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; padding: 1px 0 1px 14px; border-left: 3px solid var(--panel-line); font-size: 17px; line-height: 1.45; }
 .tcp-brief-mode-head > b { margin-right: 8px; }
-.tcp-brief-mode-sign { --h: 70; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 24px; margin-right: 8px; border-radius: 8px; background: oklch(0.915 0.03 var(--h)); vertical-align: -6px; }
 .tcp-brief-mode-text { color: var(--text-sub); }
-.tcp-brief-mode .ds-sub { color: var(--text-sub); }
+.tcp-brief-mode .ds-sub { font-size: 15px; color: var(--text-sub); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-brief-btn { padding: 0 12px; }
-  .tcp-brief-pick { padding: 10px 16px 12px; }
-  .tcp-brief-card { padding: 16px 16px 18px; }
+  .tcp-brief-pick { margin-bottom: 20px; }
+  .tcp-brief-opts { gap: 0 18px; }
+  .tcp-brief-grid { gap: 28px; }
 }
 /* Выбранное группами (домен схем, группа режимов): сетка в две колонки, где хватает ширины; у группы — черта своего
    оттенка (.tone-border), подпись со счётчиком и имена списком. Цвет — только в черте. */
