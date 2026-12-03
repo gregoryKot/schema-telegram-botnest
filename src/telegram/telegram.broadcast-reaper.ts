@@ -1,15 +1,15 @@
-// Рассылка идёт в памяти процесса (telegram.broadcast-runner.ts): рестарт
-// посреди прогона оставлял BroadcastRun в running навсегда. Крон помечает такие
-// прогоны interrupted. Без leader-election (cron-leader-baseline.json — exempt):
+// Рестарт посреди прогона (он в памяти процесса) оставлял BroadcastRun в running
+// навсегда; крон помечает такие interrupted. Без leader-election (cron-leader-baseline.json — exempt):
 // условный updateMany идемпотентен, наружу ничего не уходит.
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
+import { BROADCAST_BUDGET_MS } from './telegram.broadcast';
 
-/** Дольше рассылка не идёт: 50 мс на адресата — это 400 тыс. человек. */
-export const BROADCAST_STALE_MS = 6 * 3_600_000;
+/** Живой прогон пишет курсор после каждого адресата; дольше бюджета 429 он не молчит. */
+export const BROADCAST_STALE_MS = BROADCAST_BUDGET_MS + 5 * 60_000;
 
-/** Пометить прервавшимися прогоны, начатые раньше окна; вернуть их число. */
+/** Пометить прервавшимися прогоны, молчащие дольше окна; вернуть их число. */
 export async function reapStaleBroadcasts(
   prisma: Pick<PrismaService, 'broadcastRun'>,
   now: Date,
@@ -17,7 +17,7 @@ export async function reapStaleBroadcasts(
   const r = await prisma.broadcastRun.updateMany({
     where: {
       status: 'running',
-      startedAt: { lt: new Date(now.getTime() - BROADCAST_STALE_MS) },
+      updatedAt: { lt: new Date(now.getTime() - BROADCAST_STALE_MS) },
     },
     data: { status: 'interrupted', finishedAt: now },
   });
@@ -30,7 +30,7 @@ export class BroadcastReaperService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  @Cron('17 * * * *')
+  @Cron('*/5 * * * *')
   async reap(): Promise<void> {
     try {
       const n = await reapStaleBroadcasts(this.prisma, new Date());
