@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import type { TherapyClientSummary } from '../../api';
+import { useEffect, useRef, useState } from 'react';
+import type { TherapyClientSummary, UserId } from '../../api';
 import { ClientHeaderBadges } from './ClientHeaderBadges';
 import { RenameDeleteMenu } from '../RenameDeleteMenu';
 import { ClientQuickActions } from './ClientQuickActions';
@@ -10,14 +10,16 @@ import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
 import { CLIENT_NAME_MAX } from '../../../../shared/src/limits/textLimits';
 import { removeClientConfirmCopy } from '../../../../shared/src/therapy/removeClientConfirm';
 import { clientNameClass } from './clientNameFit';
-import { clientNextSession } from './clientHeaderMeta';
+import { ClientHeaderMeeting, ClientMeetingEditor } from './ClientHeaderMeeting';
+import { clientMenuItems } from './clientHeaderMenu';
+import { useMemoOpen } from './clientMemoOpen';
 import '../../styles/therapist-card.css';
 
 interface Props { selectedClient: TherapyClientSummary; detail: ClientDetail; switchView: (v: 'list' | 'client') => void }
 
-// Шапка карточки клиента (#1840, П3): ссылка назад, eyebrow с ближайшей встречей, имя serif, строка-подпись; справа
-// «+ Задание» (залитая), «+ Заметка» (тихая) и «⋯» (переименовать, удалить). На телефоне действия — строкой под именем,
-// над вкладками, «⋯» — в углу у «← Все клиенты».
+// Шапка карточки клиента (#1840, П3): ссылка назад, eyebrow «Встреча · дата · через сколько» со ссылкой «Изменить» (под
+// строкой раскрывается редактор), имя serif, подпись (в т. ч. дни встреч); справа «+ Заметка» (залитая), «+ Задание» и «⋯»
+// (редкие действия, переименовать, удалить). На телефоне действия — строкой под именем, «⋯» — в углу у «← Все клиенты».
 export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const {
     renamingAlias, setRenamingAlias, aliasInput, setAliasInput, aliasSaving, aliasError,
@@ -27,7 +29,9 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const aliasInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (renamingAlias) aliasInputRef.current?.focus(); }, [renamingAlias]);
   const displayName = clientDisplayName(selectedClient);
-  const next = clientNextSession(selectedClient);
+  const [editorFor, setEditorFor] = useState<UserId | null>(null); // раскрыт у этого клиента: смена клиента сворачивает
+  const editing = editorFor === selectedClient.telegramId;
+  const [memoOpen, openMemo] = useMemoOpen(selectedClient, detail);
   const startRename = () => { setRenamingAlias(true); setAliasInput(selectedClient.clientAlias ?? selectedClient.name ?? ''); };
 
   return (
@@ -35,7 +39,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
       <button className="ds-back" onClick={() => switchView('list')}>← Все клиенты</button>
       <div className="tk-head-row">
         <div className="tk-ident">
-          {next && <div className="ds-eyebrow">Встреча · {next}</div>}
+          <ClientHeaderMeeting client={selectedClient} detail={detail} editing={editing} onEdit={() => setEditorFor(selectedClient.telegramId)} />
           {renamingAlias ? (
             <div className="tk-alias-form">
               <input ref={aliasInputRef} className="tk-alias-input" value={aliasInput} onChange={e => setAliasInput(e.target.value)}
@@ -53,10 +57,12 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
         <div className="tk-actions">
           <ClientQuickActions detail={detail} />
           <div className="tk-more">
-            <RenameDeleteMenu label="Действия с карточкой" deleteLabel="Удалить клиента" onRename={startRename} onDelete={requestDeleteClient} deleteBusy={deleteLoading} />
+            <RenameDeleteMenu label="Действия с карточкой" deleteLabel="Удалить клиента" onRename={startRename} onDelete={requestDeleteClient} deleteBusy={deleteLoading}
+              extraItems={clientMenuItems(selectedClient, detail, { open: memoOpen, openMemo })} />
           </div>
         </div>
       </div>
+      {editing && <ClientMeetingEditor client={selectedClient} detail={detail} onDone={() => setEditorFor(null)} />}
       <ClientTabs detail={detail} />
       {deleteError && <div className="tk-error" role="alert">{deleteError}</div>}
       {confirmingDelete && (

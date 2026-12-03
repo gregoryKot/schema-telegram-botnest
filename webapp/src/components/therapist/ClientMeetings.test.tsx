@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-// «Встречи» сайдбара «Обзора»: пока не задано ничего — одна строка вместо трёх «не указано»;
-// задано хоть одно поле — три строки ключ-значение, как раньше.
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+// Тело редактора «Встреч» в шапке: три строки ключ-значение; незаданное — «Указать →», заданное — «Изменить →».
+import { describe, it, expect, afterEach } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/react';
 import type { TherapyClientSummary } from '../../api';
 import { ClientMeetings } from './ClientMeetings';
 import { meetingsEmpty } from './clientMeetingsModel';
+import { sessionRelative } from './sessionRelative';
 import { makeClientDetail } from './clientDetail.test-helpers';
 
 afterEach(cleanup);
@@ -24,25 +24,34 @@ describe('meetingsEmpty', () => {
   });
 });
 
+describe('sessionRelative', () => {
+  const today = '2026-12-03';
+  it('сегодня, завтра, послезавтра, затем «через N дней» с верным склонением', () => {
+    expect(sessionRelative('2026-12-03T07:00', today)).toBe('сегодня');
+    expect(sessionRelative('2026-12-04', today)).toBe('завтра');
+    expect(sessionRelative('2026-12-05T07:00', today)).toBe('послезавтра');
+    expect(sessionRelative('2026-12-06', today)).toBe('через 3 дня');
+    expect(sessionRelative('2026-12-08', today)).toBe('через 5 дней');
+    expect(sessionRelative('2026-12-24', today)).toBe('через 21 день');
+    expect(sessionRelative('2026-12-25', today)).toBe('через 22 дня');
+    expect(sessionRelative('2026-12-14', today)).toBe('через 11 дней');
+  });
+  it('граница месяца и года — по календарю; прошедшая и мусор — пустая строка', () => {
+    expect(sessionRelative('2027-01-03', '2026-12-31')).toBe('через 3 дня');
+    expect(sessionRelative('2026-12-02T10:00', today)).toBe('');
+    expect(sessionRelative('', today)).toBe('');
+  });
+});
+
 describe('ClientMeetings', () => {
-  it('ничего не задано — одна строка; «Указать» раскрывает три строки и открывает дату сессии', () => {
-    const setEditingNextSession = vi.fn();
-    const setLocalNextSession = vi.fn();
-    const { container } = render(<ClientMeetings selectedClient={client()} detail={makeClientDetail({ setEditingNextSession, setLocalNextSession })} />);
-    expect(container.querySelectorAll('.tk-meet-row').length).toBe(1);
-    expect(screen.getByText('Встречи не настроены')).toBeTruthy();
-    expect(screen.queryByText('Не установлена')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Указать →' }));
-    expect(setEditingNextSession).toHaveBeenCalledWith(true);
-    expect(setLocalNextSession).toHaveBeenCalledWith('');
+  it('ничего не задано — три строки с «Указать →»', () => {
+    const { container } = render(<ClientMeetings selectedClient={client()} detail={makeClientDetail()} />);
     expect(container.querySelectorAll('.tk-meet-row').length).toBe(3);
-    expect(screen.getByRole('heading', { name: 'Встречи' })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Указать →' }).length).toBe(3);
   });
 
-  it('задано одно поле — три строки: заданное значением, остальные — «Указать →»', () => {
-    const { container } = render(<ClientMeetings selectedClient={client({ therapyStartDate: '2026-01-10' })} detail={makeClientDetail()} />);
-    expect(container.querySelectorAll('.tk-meet-row').length).toBe(3);
-    expect(screen.queryByText('Встречи не настроены')).toBeNull();
+  it('задано одно поле — оно с «Изменить →», остальные — «Указать →»', () => {
+    render(<ClientMeetings selectedClient={client({ therapyStartDate: '2026-01-10' })} detail={makeClientDetail()} />);
     expect(screen.getAllByRole('button', { name: 'Указать →' }).length).toBe(2);
     expect(screen.getByRole('button', { name: 'Изменить →' })).toBeTruthy();
   });

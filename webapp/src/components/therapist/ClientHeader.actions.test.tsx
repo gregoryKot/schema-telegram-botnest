@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Действия карточки клиента (#906, #1840 П3). «+ Задание» и «+ Заметка» — один компонент ClientQuickActions,
+// Действия карточки клиента (#906, #1840 П3). «+ Заметка» (залитая) и «+ Задание» — один компонент ClientQuickActions,
 // в шапке на любой ширине (на телефоне — строкой над вкладками); «Обзор» их не повторяет. Редкие действия —
 // переименовать и удалить — в меню «⋯», подтверждение удаления — прежний ConfirmDialog.
 import { useState } from 'react';
@@ -29,13 +29,13 @@ const renderHeader = (detail: ClientDetail) =>
   );
 const quick = () => [screen.queryByRole('button', { name: '+ Задание' }), screen.queryByRole('button', { name: '+ Заметка' })];
 
-describe('«+ Задание / + Заметка»', () => {
+describe('«+ Заметка / + Задание»', () => {
   it('ноутбук: кнопки в шапке — «+ Задание» открывает назначение, «+ Заметка» — вкладку сессий; «Обзор» их не повторяет', () => {
     const setShowAssign = vi.fn();
     const setClientTab = vi.fn();
     const detail = detailOf({ setShowAssign, setClientTab });
     renderHeader(detail);
-    expect(screen.getByRole('button', { name: '+ Задание' }).className).toBe('ds-btn ds-btn--sm');
+    expect(screen.getByRole('button', { name: '+ Заметка' }).className).toBe('ds-btn ds-btn--sm');
     fireEvent.click(screen.getByRole('button', { name: '+ Задание' }));
     expect(setShowAssign).toHaveBeenCalledWith(true);
     fireEvent.click(screen.getByRole('button', { name: '+ Заметка' }));
@@ -45,12 +45,13 @@ describe('«+ Задание / + Заметка»', () => {
     expect(quick()).toEqual([null, null]);
   });
 
-  it('телефон: те же кнопки в шапке (строка над вкладками), «Обзор» их не повторяет; «+ Задание» залитая, «+ Заметка» вторичная', () => {
+  it('телефон: те же кнопки в шапке (строка над вкладками), «Обзор» их не повторяет; «+ Задание» вторичная, «+ Заметка» залитая', () => {
     window.innerWidth = PHONE;
     const detail = detailOf();
     renderHeader(detail);
     const [assign, note] = quick();
-    expect([assign!.className, note!.className]).toEqual(['ds-btn ds-btn--sm', 'ds-btn ds-btn--sm ds-btn--secondary']);
+    expect([assign!.className, note!.className]).toEqual(['ds-btn ds-btn--sm ds-btn--secondary', 'ds-btn ds-btn--sm']);
+    expect(screen.getAllByRole('button').findIndex(b => b === note)).toBeLessThan(screen.getAllByRole('button').findIndex(b => b === assign));
     cleanup();
     render(<ClientOverviewTab selectedClient={client} detail={detail} />);
     expect(quick()).toEqual([null, null]);
@@ -65,16 +66,16 @@ describe('«+ Задание / + Заметка»', () => {
 });
 
 describe('меню «⋯» шапки', () => {
-  it('содержит «Переименовать» и «Удалить клиента»; пункт закрывает меню и зовёт прежний обработчик', () => {
+  it('содержит «Добавить о клиенте» (офлайн-клиент: без теста), «Переименовать» и «Удалить клиента»; пункт закрывает меню и зовёт прежний обработчик', () => {
     const setRenamingAlias = vi.fn();
     const setAliasInput = vi.fn();
     const requestDeleteClient = vi.fn();
-    renderHeader(detailOf({ setRenamingAlias, setAliasInput, requestDeleteClient }));
+    renderHeader(detailOf({ setRenamingAlias, setAliasInput, requestDeleteClient, exportEmpty: true }));
     expect(screen.queryByRole('menu')).toBeNull();
     const more = screen.getByRole('button', { name: 'Действия с карточкой' });
     expect(more.className).toContain('ds-btn--icon');
     fireEvent.click(more);
-    expect(screen.getAllByRole('menuitem').map(el => el.textContent)).toEqual(['Переименовать', 'Удалить клиента']);
+    expect(screen.getAllByRole('menuitem').map(el => el.textContent)).toEqual(['Добавить о клиенте', 'Переименовать', 'Удалить клиента']);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Переименовать' }));
     expect(setRenamingAlias).toHaveBeenCalledWith(true);
     expect(setAliasInput).toHaveBeenCalledWith('Анна');

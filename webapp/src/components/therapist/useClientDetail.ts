@@ -70,6 +70,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
   // UI
   const [tabLoading, setTabLoading] = useState(false); const [loadFailed, setLoadFailed] = useState(false); // сбой ≠ «данных нет»: экран «Повторить» (концептуализация — сама)
   const [clientTab, setClientTab] = useState<ClientTab>('overview');
+  const [memoOpenedFor, setMemoOpenedFor] = useState<UserId | null>(null); // «О клиенте» раскрыта: общее для шапки и «Обзора» (useMemoOpen)
 
   // ── Derived ────────────────────────────────────────────────────────────────────
   const ysqSchemaIds = clientData?.ysqActiveSchemaIds ?? [];
@@ -87,6 +88,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     setClientTasks([]);
     notes.resetNotes(); // черновик заметки (текст, дата) — только своему клиенту
     setShowAssign(false);
+    setMemoOpenedFor(null);
     setClientData(null);
     setClientHistory([]);
     setClientDiary([]);
@@ -176,7 +178,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     ysqRequested, ysqError,
     exportCopied, exportEmpty,
     deleteLoading, deleteError, confirmingDelete,
-    tabLoading, loadFailed, clientTab,
+    tabLoading, loadFailed, clientTab, memoOpenedFor, setMemoOpenedFor,
     retryLoad: () => { if (selectedClient) void openClient(selectedClient, clientTab); }, setClientTab,
     // Derived
     activeSchemaIds, activeModeIds, activeConcernIds: conceptSave.activeConcernIds, ysqSchemaIds, selfSchemaIds,
