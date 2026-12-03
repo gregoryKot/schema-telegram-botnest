@@ -6,7 +6,6 @@ import type { ConceptGraphMetrics } from './concept-graph-metrics.types';
 const IF_ANY: [keyof ConceptGraphMetrics, (n: number) => string][] = [
   ['schemaLinked30', (n) => `Убеждения и опыт схем записывали ${n} раз`],
   ['canvasOpen30', (n) => `Собирали карту из концептуализации ${n} раз`],
-  ['fullscreen30', (n) => `Разворачивали схему на весь экран ${n} раз`],
   ['saveRetry30', (n) => `Повторяли сохранение после ошибки ${n} раз`],
   ['brief30', (n) => `Открывали «Главное» на одном экране ${n} раз`],
   ['syncToMap30', (n) => `Дописывали на карту из полей: ${n} раз`],

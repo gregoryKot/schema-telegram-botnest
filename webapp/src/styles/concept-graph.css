@@ -117,13 +117,12 @@
 }
 /* Строка под шапкой: занятость или отказ действия из меню, «Текст скопирован». */
 .tcp-status { font-size: 13px; color: var(--text-sub); margin: -16px 0 20px; }
-.tcp-status.is-err { color: var(--err); }
 /* «Показать клиенту» под шапкой: подпись слева, тумблер справа (ConceptShareRow). */
 .tcp-share { display: flex; align-items: center; gap: 12px; margin: -16px 0 20px; }
 .tcp-share-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
 .tcp-share-title { font-size: 14px; font-weight: 600; color: var(--text); }
 .tcp-share-sub { font-size: 13px; line-height: 1.4; color: var(--text-sub); }
-/* Телефон (#902): «Схема · Поля» слева, «⋯» справа; статус сохранения — мелко, слева,
+/* Телефон (#902): «Схема» и «Главное» слева, «⋯» справа; статус сохранения — мелко, слева,
    в зазоре под рядом (абсолютом): пустой статус места не занимает, а появившийся ничего не двигает
    (своя строка с min-height давала дыру 47px, ревью g11 r1). Отказ (role="alert", текст с «Повторить»
    бывает в две строки) — обычной строкой во всю ширину. Пока под шапкой стоит строка действия
@@ -140,10 +139,9 @@
   .tcp-save { order: 1; min-width: 0; margin-left: 0; text-align: left; justify-content: flex-start !important; }
   .tcp-more { margin-left: auto; }
 }
-/* 320: ряд «Схема · Поля», «Главное», «⋯» держится одной строкой — поля и зазоры теснее. */
+/* 320: ряд «Схема», «Главное», «⋯» держится одной строкой — поля и зазоры теснее. */
 @media (max-width: 359px) {
   .tcp-head { gap: 6px; }
-  .tcp-head .lt-q { padding-inline: 2px; }
   .tcp-brief-btn { padding: 0 10px; }
 }
 
@@ -160,18 +158,6 @@
   .tcp-graph [data-export-skip] > .ds-fold { width: fit-content; max-width: 100%; border-color: transparent; }
   .tcp-graph [data-export-skip] > .ds-fold:has(> .ds-fold-btn[aria-expanded="true"]) { width: 100%; border-color: var(--line); }
   .tcp-graph [data-export-skip] > .ds-fold > .ds-fold-btn { width: auto; padding: 0 8px; }
-}
-/* Вид «Схема»: четыре колонки схеме нужны от 960px (WIDE_MIN). Ноутбук 1280 минус
-   сайдбар 240 — 1040; с отступами --tk-gutter (48px с каждой стороны) оставалось
-   944 и схема падала в столбик. Здесь отступ 20px: 1040 − 40 = 1000 ≥ 960.
-   max-width остаётся --tk-max: на широком мониторе колонка стоит по центру,
-   как остальные экраны кабинета. Селектор специфичнее therapist-card.css. */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .tk-tabs-body > .page-inner-wide.tcp--graph { padding-inline: 20px; }
-  /* Шире становится только схема: шапка, «Показать клиенту», «Коротко» и раскрывашки стоят в том же поле
-     (--tk-gutter), что в виде «Поля» и у шапки карточки, — при смене вида ничего не прыгает вбок (ревью g11 r1). */
-  .tcp--graph > .tcp-head, .tcp--graph > .tcp-status, .tcp--graph > .tcp-share,
-  .tcp--graph > .tcp-digest, .tcp--graph > .tcp-extra { margin-inline: calc(var(--tk-gutter) - 20px); }
 }
 /* 320: узкой раскладке схемы нужно 320px (MIN_WIDTH), а в полях страницы остаётся 288 — схема встаёт
    во всю ширину экрана (по бокам у неё и так дорожки линий), правый край не срезается. */

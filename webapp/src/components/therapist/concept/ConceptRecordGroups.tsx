@@ -6,7 +6,8 @@ import '../../../styles/therapist-concept.css';
 export interface RecordFocus { kind: 'schema' | 'mode'; id: string; n: number }
 const rowId = (kind: string, id: string) => `tcp-rec-${kind}-${id}`;
 
-// Группа (домен, группа режимов) — тихая подпись; запись — строка: название, превью, тап раскрывает редактор на месте.
+// Группа (домен, группа режимов) — тихая подпись; запись — строка: название, превью и шеврон справа (вниз — свёрнуто,
+// вверх — раскрыто, как у ds-fold); тап раскрывает редактор на месте.
 export function RecordGroups({ kind, focus, groups, preview, editor }: {
   kind: RecordFocus['kind'];
   focus?: RecordFocus | null;
@@ -42,8 +43,11 @@ export function RecordGroups({ kind, focus, groups, preview, editor }: {
               return (
                 <li key={s.id} id={rowId(kind, s.id)}>
                   <button type="button" className="tcp-rec-row" aria-expanded={open} onClick={() => setOpenId(open ? null : s.id)}>
-                    <span className="tcp-rec-name">{s.name}</span>
-                    {text && <span className="tcp-rec-text">{text}</span>}
+                    <span className="tcp-rec-main">
+                      <span className="tcp-rec-name">{s.name}</span>
+                      {text && <span className="tcp-rec-text">{text}</span>}
+                    </span>
+                    <span className="ds-fold-chev" aria-hidden />
                   </button>
                   {open && editor(s.id, () => setOpenId(null))}
                 </li>
