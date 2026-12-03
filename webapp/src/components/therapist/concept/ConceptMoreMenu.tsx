@@ -4,7 +4,7 @@ import { ConceptMenuItem as MenuItem } from './ConceptMenuItem';
 import { useMenuPick } from '../../useMenuPick';
 import type { ConceptExtra } from './conceptExtras';
 import { CONCEPT_EXPORT_EMPTY } from '../../../../../shared/src/therapy/conceptExport';
-import type { ConceptShare } from './useConceptShare';
+import type { ConceptShare } from './useClientConceptShare';
 import { CONCEPT_SHARE_TITLE, conceptShareHint } from './conceptShareText';
 
 // Меню «⋯» шапки вкладки «Концептуализация» (#879): показ клиенту (флажок), экспорт, сверка с YSQ и история версий — редкие действия

@@ -4,11 +4,10 @@ import { SaveStatusLine } from '../../../../../shared/src/therapy/SaveStatusLine
 import { ConceptMoreMenu } from './ConceptMoreMenu';
 import { ConceptBriefButton } from './ConceptBriefButton';
 import { ConceptShareLine } from './ConceptShareRow';
-import { useClientConceptShare } from './useConceptShare';
+import { useClientConceptShare } from './useClientConceptShare';
 import { availableExtras, extraTitle, type ConceptExtra } from './conceptExtras';
 
-// Шапка вкладки (#879) в облике справочника: serif-заголовок и тихая строка «клиент видит / не видит» под ним; справа статус
-// сохранения, «Схема» (главная кнопка: схема случая листом поверх), «Главное» и «⋯» — показ клиенту и редкие действия.
+// Шапка вкладки: serif-заголовок, строка «клиент видит / не видит», справа статус сохранения, «Схема», «Главное» и «⋯».
 export interface ConceptTabHeadProps {
   detail: ClientDetail;
   /** Открыть сверку с YSQ или историю версий (панель под вкладкой). */

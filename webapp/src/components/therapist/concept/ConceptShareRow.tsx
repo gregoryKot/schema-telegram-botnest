@@ -1,5 +1,5 @@
 import { useTr } from '../../../utils/addressForm';
-import type { ConceptShare } from './useConceptShare';
+import type { ConceptShare } from './useClientConceptShare';
 import { conceptShareError, conceptShareStatus } from './conceptShareText';
 
 // Тихая строка под заголовком вкладки: видит ли клиент схему случая. Переключатель — пункт меню «⋯» (ConceptMoreMenu).
