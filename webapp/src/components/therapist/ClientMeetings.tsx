@@ -14,7 +14,7 @@ export function ClientMeetings({ selectedClient, detail }: Props) {
   if (meetingsEmpty(selectedClient) && !opened) {
     return (
       <section className="pp-block pp-block--note tk-meet">
-        <div className="tk-meet-row">
+        <div className="tk-meet-row tk-link-row">
           <span className="tk-meet-none">Встречи не настроены</span>
           <button className="ds-link" onClick={() => { setOpened(true); detail.setLocalNextSession(''); detail.setEditingNextSession(true); }}>Указать →</button>
         </div>
