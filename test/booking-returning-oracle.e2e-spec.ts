@@ -68,7 +68,7 @@ describe('e2e: returning=true не отличает клиента от не-к�
     await prisma.clientMeeting.create({
       data: {
         clientKey: clientKey(CLIENT),
-        meetingUrl: 'https://meet.jit.si/oracle-e2e',
+        meetingUrl: 'https://meet.jit.si/e2e-room',
         zoomMeetingId: null,
       },
     });
