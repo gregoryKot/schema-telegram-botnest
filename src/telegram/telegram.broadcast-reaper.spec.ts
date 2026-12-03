@@ -2,7 +2,7 @@ import {
   BROADCAST_STALE_MS,
   reapStaleBroadcasts,
 } from './telegram.broadcast-reaper';
-import { runSummary } from './telegram.broadcast-confirm';
+import { runSummary } from './telegram.broadcast-launch';
 
 describe('reapStaleBroadcasts', () => {
   it('помечает interrupted только running, начатые раньше окна', async () => {

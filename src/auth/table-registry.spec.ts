@@ -222,6 +222,8 @@ const PERSON_REF_COLUMNS: Record<string, string> = {
     'удаление — обнуляется в account.delete.ts вместе с userId; слияние не нужно: это адрес того же человека в Telegram, пишет его только запись из приложения из проверенной подписи (C-9), анонимная форма — нет',
   'BroadcastRun.adminId':
     'удаление и слияние не нужны: журнал рассылок админа, это id админа (ADMIN_ID) и счётчики, данных клиента нет; пишется через canonicalUserId',
+  'BroadcastRun.cursor':
+    'удаление и слияние не нужны: курсор досылки — позиция в списке адресатов по возрастанию userId, а не ссылка на данные; удалённый или слитый id лишь граница «кому уже ушло»',
   'LoginTicket.approvedUserId':
     'удаление — deleteMany по этой оси в account.delete.ts (L3); слияние — remapAssignerRefs переназначает на target',
   'LoginTicket.shownToTelegramId':

@@ -15,7 +15,17 @@ import { AccountService } from '../bot/account.service';
 import { createFakeTable } from '../test-support/fake-prisma.spec-helper';
 import { PII, expectNoMarkers } from '../test-support/pii-markers';
 
-/** Мини-фейк BroadcastRun: updateMany с условием по status, как условный UPDATE. */
+/** Условие where фейка: status (строка или in), limited.gt, OR. */
+function matches(r: Record<string, any>, w: any): boolean {
+  if (w.OR && !w.OR.some((o: any) => matches(r, o))) return false;
+  const st = w.status;
+  if (typeof st === 'string' && r.status !== st) return false;
+  if (st?.in && !st.in.includes(r.status)) return false;
+  if (w.limited?.gt !== undefined && !(r.limited > w.limited.gt)) return false;
+  return true;
+}
+
+/** Мини-фейк BroadcastRun: updateMany с условием, как условный UPDATE. */
 function makeRunsPrisma() {
   const rows = new Map<string, Record<string, any>>();
   let n = 0;
@@ -29,14 +39,14 @@ function makeRunsPrisma() {
         failed: 0,
         skipped: 0,
         limited: 0,
+        cursor: null,
         ...data,
       });
       return { id };
     }),
     updateMany: jest.fn(async ({ where, data }: any) => {
       const r = rows.get(where.id);
-      if (!r || (where.status && r.status !== where.status))
-        return { count: 0 };
+      if (!r || !matches(r, where)) return { count: 0 };
       Object.assign(r, data);
       return { count: 1 };
     }),
@@ -45,6 +55,10 @@ function makeRunsPrisma() {
     ),
     findUnique: jest.fn(async ({ where }: any) => rows.get(where.id) ?? null),
     findUniqueOrThrow: jest.fn(async ({ where }: any) => rows.get(where.id)!),
+    findFirst: jest.fn(
+      async ({ where }: any) =>
+        [...rows.values()].reverse().find((r) => matches(r, where)) ?? null,
+    ),
   };
   return { prisma: { broadcastRun } as never, rows, broadcastRun };
 }
@@ -435,5 +449,112 @@ describe('TelegramAdminService — /broadcast с подтверждением', 
     });
     expect(fakeBot.telegram.callApi).not.toHaveBeenCalled();
     expect([...runs.rows.values()][0].status).toBe('pending');
+  });
+});
+
+describe('TelegramAdminService — /broadcast_resume дошлёт остаток без дублей', () => {
+  const limited = Object.assign(new Error('429'), {
+    response: { error_code: 429, parameters: { retry_after: 3600 } },
+  });
+  const admin = { from: { id: 999 } };
+
+  /** Адресаты вразнобой: курсор держится на сортировке по userId. */
+  function setup() {
+    process.env.ADMIN_ID = '999';
+    const t = makeDeps({
+      accountService: {
+        getBroadcastUserIds: jest.fn().mockResolvedValue([3n, 1n, 4n, 2n]),
+      },
+    });
+    t.service.onModuleInit();
+    return t;
+  }
+  async function resume(fakeBot: any) {
+    const c = await runCommand(fakeBot, 'broadcast_resume', admin);
+    const [text, opts] = c.reply.mock.calls[0];
+    return {
+      text,
+      data: opts?.reply_markup.inline_keyboard[0][0].callback_data,
+    };
+  }
+
+  it('прервали на середине → дослали → каждый получил ровно одно; повтор не шлёт', async () => {
+    const { service, fakeBot, runs } = setup();
+    const sent: number[] = [];
+    let block = true;
+    fakeBot.telegram.callApi.mockImplementation((_m: string, p: any) => {
+      // Третьему по порядку Telegram велит ждать час — рассылка встаёт.
+      if (block && p.chat_id === 3) return Promise.reject(limited);
+      sent.push(p.chat_id);
+      return Promise.resolve();
+    });
+    await sendBroadcast(fakeBot, 'привет');
+    await service.broadcast.current;
+    const run = [...runs.rows.values()][0];
+    expect(sent).toEqual([1, 2]);
+    expect(run).toMatchObject({
+      status: 'done',
+      sent: 2,
+      limited: 2,
+      cursor: 2n,
+    });
+
+    block = false;
+    const { text, data } = await resume(fakeBot);
+    expect(text).toContain('привет');
+    await runAction(fakeBot, data, admin);
+    await service.broadcast.current;
+    expect(sent).toEqual([1, 2, 3, 4]);
+    expect(run).toMatchObject({
+      status: 'done',
+      sent: 4,
+      limited: 0,
+      cursor: 4n,
+    });
+
+    const again = await runAction(fakeBot, data, admin);
+    await service.broadcast.current;
+    expect(sent).toEqual([1, 2, 3, 4]);
+    expect(again.reply.mock.calls[0][0]).toContain('уже отправлена');
+    expect((await resume(fakeBot)).text).toBe('Недосланных рассылок нет.');
+  }, 10_000);
+
+  it('прерванный рестартом прогон досылается с курсора', async () => {
+    const { service, fakeBot, runs } = setup();
+    await runCommand(fakeBot, 'broadcast', {
+      ...admin,
+      message: { text: '/broadcast привет' },
+    });
+    const run = [...runs.rows.values()][0];
+    // Как после рестарта: двоим ушло, курсор записан, крон пометил interrupted.
+    Object.assign(run, { status: 'interrupted', sent: 2, cursor: 2n });
+    await runAction(fakeBot, (await resume(fakeBot)).data, admin);
+    await service.broadcast.current;
+    expect(
+      fakeBot.telegram.callApi.mock.calls.map((c: any[]) => c[1].chat_id),
+    ).toEqual([3, 4]);
+    expect(run).toMatchObject({ status: 'done', sent: 4, cursor: 4n });
+  }, 10_000);
+
+  it('не-админ: команда и кнопка отказывают, прогон не тронут', async () => {
+    const { fakeBot, runs } = setup();
+    await runCommand(fakeBot, 'broadcast', {
+      ...admin,
+      message: { text: '/broadcast привет' },
+    });
+    const run = [...runs.rows.values()][0];
+    Object.assign(run, { status: 'interrupted', cursor: 2n });
+    const c = await runCommand(fakeBot, 'broadcast_resume', {
+      from: { id: 1 },
+    });
+    expect(c.reply).toHaveBeenCalledWith('⛔ Нет доступа');
+    const ctx = await runAction(fakeBot, `bc_resume:${run.id}`, {
+      from: { id: 1 },
+    });
+    expect(ctx.answerCbQuery).toHaveBeenCalledWith('⛔ Нет доступа', {
+      show_alert: true,
+    });
+    expect(fakeBot.telegram.callApi).not.toHaveBeenCalled();
+    expect(run.status).toBe('interrupted');
   });
 });
