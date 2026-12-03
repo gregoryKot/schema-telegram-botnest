@@ -166,6 +166,7 @@ paths:
 Строка `written` в `kb/catalogPractice.ts`. Файл `guide/practice*.ts`, `group` из закрытого списка; режимы и схемы, о которых она,
 названы терминами (`check-schema-terms`), и стоят в строке `guide/noteLinks/part*.ts` (`modeIds`, `schemaIds`, `techniques`):
 название в тексте без связи ловит `kb/mentions.test.ts`.
+Заметка без единой связи (режим, схема, техника, запрос) краснит `guide/practiceNoteLinks.test.ts`; общая по сути — строка с причиной в `guide/noteLinks/exempt.ts`.
 
 ### Переименование или удаление id
 Удалить id можно, только убрав его из всех таблиц реестра и связей (тест покажет где) и
