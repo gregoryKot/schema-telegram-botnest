@@ -32,9 +32,10 @@ describe('врезка .ds-aside', () => {
 
 describe('кризисные строки без плашек', () => {
   const style = read('../../../shared/src/components/crisisCardStyle.ts');
-  it('номера карточки — строки на линиях: без заливки, тени и радиуса', () => {
+  it('номера карточки — строки на линиях между телефонами: без заливки, тени и радиуса', () => {
     expect(style).not.toMatch(/boxShadow|borderRadius|background\s*:/);
-    expect(style).toContain("borderBottom: '1px solid var(--panel-line)'");
+    expect(style).toContain("borderTop: '1px solid var(--panel-line)'");
+    expect(style).not.toContain('borderBottom');
   });
   it('минимальная высота строки номера ≥44 (тап-цель)', () => {
     for (const m of style.matchAll(/minHeight:\s*(\d+)/g)) expect(Number(m[1])).toBeGreaterThanOrEqual(44);
