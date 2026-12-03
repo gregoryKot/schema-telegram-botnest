@@ -316,7 +316,7 @@
   "shared/src/beliefCheck/useBeliefCheckForm.ts": 87,
   "shared/src/booking/clientTimeZone.ts": 166,
   "shared/src/booking/contactChannel.ts": 52,
-  "shared/src/booking/leadConsent.ts": 18,
+  "shared/src/booking/leadConsent.ts": 26,
   "shared/src/booking/priceRegion.ts": 153,
   "shared/src/booking/useBookingSlots.ts": 62,
   "shared/src/case/caseBodyChips.ts": 117,
