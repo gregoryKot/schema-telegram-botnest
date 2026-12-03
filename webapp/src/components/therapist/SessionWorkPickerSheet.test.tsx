@@ -29,13 +29,17 @@ describe('лист выбора «Что делали» (телефон)', () =>
     expect(screen.getByRole('button', { name: 'Своё' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Своё\d/ })).toBeNull();
   });
-  it('телефон — лист с поиском, компьютер — лента без поиска', () => {
+  it('телефон — лист, компьютер — панель в форме; у обоих поиск и свёрнутые группы', () => {
     const { unmount } = render(<MemoryRouter><SessionWorkPicker onPick={vi.fn()} onClose={vi.fn()} /></MemoryRouter>);
-    expect(screen.getByLabelText('Поиск')).toBeTruthy();
+    expect(screen.getByRole('dialog')).toBeTruthy();
     unmount();
     vi.mocked(useIsMobile).mockReturnValue(false);
-    render(<MemoryRouter><SessionWorkPicker onPick={vi.fn()} onClose={vi.fn()} /></MemoryRouter>);
-    expect(screen.queryByLabelText('Поиск')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Работа со стульями' })).toBeTruthy();
+    const onPick = vi.fn();
+    render(<MemoryRouter><SessionWorkPicker onPick={onPick} onClose={vi.fn()} /></MemoryRouter>);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Работа со стульями' })).toBeNull();
+    fireEvent.change(screen.getByLabelText('Поиск'), { target: { value: 'стуль' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Работа со стульями' }));
+    expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ kind: 'technique' }));
   });
 });
