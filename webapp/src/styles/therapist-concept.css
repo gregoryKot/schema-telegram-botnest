@@ -104,6 +104,13 @@ span.tcp-need { cursor: default; }
 .tcp-sheet .cg-editor-head { display: none; }
 .tcp-sheet .cg-editor-body { padding: 16px 0 8px; }
 .tcp-sheet .cg-editor-body > .cg-method { display: none; }
+/* Поля листа записи — линией, как поля справочника (у макета рамки общего редактора остаются); inline-стиль поля перебит !important. */
+.tcp-sheet .cg-editor-body :is(textarea, input[type='text']) {
+  border: 0 !important; border-bottom: 1px solid var(--panel-line) !important; border-radius: 0 !important;
+  background: none !important; padding: 10px 0 !important;
+}
+.tcp-sheet .cg-editor-body :is(textarea, input[type='text']):focus { outline: none; border-bottom-color: var(--accent) !important; }
+.tcp-sheet .cg-editor-body :is(textarea, input[type='text']):focus-visible { box-shadow: 0 1px 0 var(--accent); }
 .tcp-quiet { color: var(--text-sub); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-tile-body { padding-left: 0; }
