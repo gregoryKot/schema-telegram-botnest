@@ -4,11 +4,13 @@ import { ConceptMenuItem as MenuItem } from './ConceptMenuItem';
 import { useMenuPick } from '../../useMenuPick';
 import type { ConceptExtra } from './conceptExtras';
 import { CONCEPT_EXPORT_EMPTY } from '../../../../../shared/src/therapy/conceptExport';
+import type { ConceptShare } from './ConceptShareRow';
+import { CONCEPT_SHARE_TITLE, conceptShareHint } from './conceptShareText';
 
-// Меню «⋯» шапки вкладки «Концептуализация» (#879): экспорт, сверка с YSQ и история версий — редкие действия
+// Меню «⋯» шапки вкладки «Концептуализация» (#879): показ клиенту (флажок), экспорт, сверка с YSQ и история версий — редкие действия
 // в одном меню, чтобы шапка не читалась как панель инструментов (картинка и холст — в листе схемы). Закрывается по выбору пункта.
-export function ConceptMoreMenu({ onExport, exportEmpty, extras = [], onExtra }: {
-  onExport: () => void; exportEmpty: boolean;
+export function ConceptMoreMenu({ onExport, exportEmpty, extras = [], onExtra, share }: {
+  onExport: () => void; exportEmpty: boolean; share?: ConceptShare | null;
   extras?: { key: ConceptExtra; label: string }[]; onExtra?: (k: ConceptExtra) => void;
 }) {
   const { open, setOpen, btnRef, pick } = useMenuPick();
@@ -27,6 +29,10 @@ export function ConceptMoreMenu({ onExport, exportEmpty, extras = [], onExtra }:
       </button>
       {open && (
         <Dropdown anchorRef={wrapRef} onClose={() => setOpen(false)} role="menu" label="Ещё действия" className="tcp-menu">
+          {share && (
+            <MenuItem role="menuitemcheckbox" aria-checked={share.shared} icon={share.shared ? 'check' : 'map'} hint={conceptShareHint(share.sharedAt)}
+              disabled={share.busy} onClick={pick(() => void share.toggle())}>{CONCEPT_SHARE_TITLE}</MenuItem>
+          )}
           <MenuItem icon="file" disabled={exportEmpty} hint={exportEmpty ? CONCEPT_EXPORT_EMPTY : undefined} onClick={pick(onExport)}>Экспорт текстом</MenuItem>
           {extras.map((x) => <MenuItem key={x.key} icon={x.key === 'ysq' ? 'check' : 'refresh'} onClick={pick(() => onExtra?.(x.key))}>{x.label}</MenuItem>)}
         </Dropdown>

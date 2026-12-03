@@ -42,11 +42,13 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
     <ConceptPaperProvider emptyScene={<SceneConceptStart />}>
     <DetailGuideScope detail={detail}>
     <div className="page-inner-wide tcp-page">
-      <ConceptUnreadableNote fields={detail.concept?.unreadable} />
-      <ConceptTabHead detail={detail} onExtra={setExtra} onSchema={() => setSchemaOpen(true)} />
-      <ConceptFieldsGuide detail={detail} digestRows={briefRows} onAssign={onAssign} onOpenJournal={onOpenJournal} onOpenRecord={onOpenRecord} />
-      <ClientConceptFields detail={detail} focus={focus} />
-      {extra && <ConceptExtraPanel detail={detail} which={extra} onClose={() => setExtra(null)} />}
+      <div className="tcp-col">
+        <ConceptUnreadableNote fields={detail.concept?.unreadable} />
+        <ConceptTabHead detail={detail} onExtra={setExtra} onSchema={() => setSchemaOpen(true)} />
+        <ConceptFieldsGuide detail={detail} digestRows={briefRows} onAssign={onAssign} onOpenJournal={onOpenJournal} onOpenRecord={onOpenRecord} />
+        <ClientConceptFields detail={detail} focus={focus} />
+        {extra && <ConceptExtraPanel detail={detail} which={extra} onClose={() => setExtra(null)} />}
+      </div>
       {schemaOpen && (
         <ConceptSchemaSheet detail={detail} onOpenCanvas={onOpenCanvas} onAssign={onAssign} onOpenJournal={onOpenJournal} onClose={() => setSchemaOpen(false)} />
       )}

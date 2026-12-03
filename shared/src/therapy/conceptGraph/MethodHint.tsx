@@ -29,11 +29,11 @@ export function MethodHint({
 }) {
   return (
     <div
+      className="cg-method"
       style={{
         margin: '0 0 var(--space-8)',
         padding: 'var(--space-12) var(--space-14)',
         borderRadius: 'var(--r-14)',
-        background: 'var(--paper-tint)', // тихая панель на белой форме редактора
       }}
     >
       <div style={labelStyle}>Обычно в методе</div>

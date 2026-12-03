@@ -1,9 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-
-// Задания бывшего терапевта остаются у клиента историей (решение владельца
-// 2026-10-22), но клиент может стереть любое из них насовсем (К5 #1973).
-// Бывший = есть завершённая связь с этим терапевтом и нет живой (active/pending):
-// у текущего терапевта задание клиент не стирает, его снимает терапевт.
+import { cancelTaskAssigned } from '../notification/cancel-task-assigned';
 
 async function hasEndedNoLive(
   prisma: PrismaService,
@@ -34,7 +30,7 @@ export async function formerTherapistIds(
   return new Set(ids.filter((_, i) => ok[i]));
 }
 
-/** Клиент стирает задание бывшего терапевта. false — чужое, своё или связь жива. */
+/** Клиент стирает задание бывшего терапевта (К5 #1973); false — чужое, своё или связь жива. */
 export async function removeFormerTherapistTask(
   prisma: PrismaService,
   clientId: bigint,
@@ -44,12 +40,16 @@ export async function removeFormerTherapistTask(
     where: { id: taskId, userId: clientId },
     select: { assignedBy: true },
   });
-  if (!task || task.assignedBy === null) return false;
+  if (task?.assignedBy == null) return false;
   if (!(await hasEndedNoLive(prisma, clientId, task.assignedBy))) return false;
-  const { count } = await prisma.userTask.deleteMany({
-    where: { id: taskId, userId: clientId },
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.userTask.deleteMany({
+      where: { id: taskId, userId: clientId },
+    });
+    if (count === 0) return false;
+    await cancelTaskAssigned(tx, clientId, taskId); // №31
+    return true;
   });
-  return count > 0;
 }
 
 /** id заданий клиента, которые он вправе стереть: от терапевта с закончившейся связью. */

@@ -1,31 +1,25 @@
-import { useId } from 'react';
 import { useTr } from '../../../utils/addressForm';
 import { isVirtualClient } from '../../../../../shared/src/therapy/clientSheetHelpers';
 import type { ClientDetail } from '../clientSheetTypes';
-import { Toggle } from '../../settingsSheet/ui';
 import { useConceptShare } from './useConceptShare';
-import { CONCEPT_SHARE_TITLE, conceptShareError, conceptShareHint } from './conceptShareText';
+import { conceptShareError, conceptShareStatus } from './conceptShareText';
 
-// Строка «Показать клиенту» под шапкой вкладки «Концептуализация» (оба вида): решение
-// показывать ли схему случая — у терапевта, по каждому клиенту; по умолчанию выключено.
-// Подпись говорит, что увидит клиент, а после включения — с какого дня он это видит.
-// Офлайн-клиенту (без аккаунта) показывать некому — строки нет. Тумблер — общий ds-switch
-// настроек (Toggle), зона нажатия 44×44 — из cabinet.css.
-export function ConceptShareRow({ detail }: { detail: ClientDetail }) {
-  const tr = useTr();
-  const id = useId();
+export type ConceptShare = ReturnType<typeof useConceptShare>;
+
+/** Показ схемы случая клиенту по выбранному клиенту; офлайн-клиенту (без аккаунта) показывать некому — null. */
+export function useClientConceptShare(detail: ClientDetail): ConceptShare | null {
   const client = detail.selectedClient;
   const share = useConceptShare(client?.telegramId, detail.concept?.sharedWithClientAt);
-  if (!client || isVirtualClient(client)) return null;
+  return !client || isVirtualClient(client) ? null : share;
+}
+
+// Тихая строка под заголовком вкладки: видит ли клиент схему случая. Переключатель — пункт меню «⋯» (ConceptMoreMenu).
+export function ConceptShareLine({ share }: { share: ConceptShare | null }) {
+  const tr = useTr();
+  if (!share) return null;
   return (
     <>
-      <div className="tcp-share">
-        <div className="tcp-share-text">
-          <span className="tcp-share-title">{CONCEPT_SHARE_TITLE}</span>
-          <span id={id} className="tcp-share-sub">{conceptShareHint(share.sharedAt)}</span>
-        </div>
-        <Toggle on={share.shared} label={CONCEPT_SHARE_TITLE} describedBy={id} onClick={() => void share.toggle()} />
-      </div>
+      <p className="tcp-share-line">{conceptShareStatus(share.sharedAt)}</p>
       {share.failed && <div role="alert" className="tcp-status is-err">{conceptShareError(tr)}</div>}
     </>
   );

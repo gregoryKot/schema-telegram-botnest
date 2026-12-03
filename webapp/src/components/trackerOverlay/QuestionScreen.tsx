@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NeedScale } from '../NeedScale';
 import { TrackerOriginNote } from './TrackerOriginNote';
+import { RemoveRatingButton } from './RemoveRatingButton';
 import { NeedExplainer } from './NeedExplainer';
 import { EntitySheet } from '../paper/EntitySheet';
 import { SpreadLayout } from '../paper/SpreadLayout';
@@ -26,6 +27,7 @@ export function QuestionScreen({
   showOriginNote,
   alert,
   onAnswer,
+  onRemove,
   onMore,
 }: {
   idx: number; total: number; name: string;
@@ -43,6 +45,8 @@ export function QuestionScreen({
   /** Сбой сохранения прошлого ответа — строкой над ответами. */
   alert?: ReactNode;
   onAnswer: (v: number) => void;
+  /** «Убрать оценку» — строка дня удаляется (кнопка видна, пока оценка есть). */
+  onRemove?: () => void;
   onMore: () => void;
 }) {
   const sheet = (
@@ -70,6 +74,7 @@ export function QuestionScreen({
           sublabels={useAnchorSublabels(needId)}
           onChange={onAnswer}
         />
+        <RemoveRatingButton value={value} onRemove={onRemove} />
         <p className="tq-hint">Выбор сохраняется сразу и сам открывает следующий вопрос.</p>
         <button type="button" className="tq-more" onClick={onMore}>Подробнее о потребности</button>
       </SpreadLayout>

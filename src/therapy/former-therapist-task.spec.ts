@@ -1,5 +1,6 @@
 // Шов К5 #1973: бывший терапевт выдал → клиент убрал → нигде нет.
 import type { PrismaService } from '../prisma/prisma.service';
+import { encryptPayload } from '../notification/notification-payload.crypto';
 import {
   formerTherapistIds,
   removeFormerTherapistTask,
@@ -27,7 +28,26 @@ function setup() {
         ? (v.in as unknown[]).includes((r as Record<string, unknown>)[k])
         : (r as Record<string, unknown>)[k] === v,
     );
+  const queue = [1, 2].map((taskId) => ({
+    id: taskId,
+    userId: CLIENT,
+    type: 'task_assigned',
+    sentAt: null as Date | null,
+    cancelledAt: null as Date | null,
+    payload: encryptPayload({ taskId }),
+  }));
   const prisma = {
+    scheduledNotification: {
+      findMany: () =>
+        Promise.resolve(queue.filter((q) => q.cancelledAt === null)),
+      updateMany: ({ where: w }: { where: { id: { in: number[] } } }) => {
+        queue
+          .filter((q) => w.id.in.includes(q.id))
+          .forEach((q) => (q.cancelledAt = new Date()));
+        return Promise.resolve({ count: w.id.in.length });
+      },
+    },
+    $transaction: (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
     therapyRelation: {
       count: ({ where: w }: { where: Record<string, unknown> }) =>
         Promise.resolve(rels.filter(where(w)).length),
@@ -42,7 +62,7 @@ function setup() {
       },
     },
   } as unknown as PrismaService;
-  return { prisma, tasks };
+  return { prisma, tasks, queue };
 }
 
 describe('задания бывшего терапевта', () => {
@@ -51,6 +71,12 @@ describe('задания бывшего терапевта', () => {
     expect(await removeFormerTherapistTask(prisma, CLIENT, 1)).toBe(true);
     expect(tasks.map((t) => t.id)).toEqual([2, 3, 4]);
     expect(await removeFormerTherapistTask(prisma, CLIENT, 1)).toBe(false);
+  });
+
+  it('убрал — task_assigned из очереди снято, чужое в очереди цело', async () => {
+    const { prisma, queue } = setup();
+    await removeFormerTherapistTask(prisma, CLIENT, 1);
+    expect(queue.map((q) => q.cancelledAt !== null)).toEqual([true, false]);
   });
 
   it('живого терапевта, свою цель и чужое задание не трогает', async () => {

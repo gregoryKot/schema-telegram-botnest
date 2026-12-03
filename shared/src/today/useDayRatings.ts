@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocalDay } from '../utils/useLocalDay';
 import { shiftCalendarDay } from '../utils/calendarDate';
-import { pendingRatingsFor } from '../utils/ratingOutbox';
+import { applyPending, pendingRatingsFor } from '../utils/ratingOutbox';
 import { markCelebrated } from '../utils/todayConstants';
 
 // Оценки потребностей «сегодня» и «вчера» для экрана дня — одна механика для
@@ -79,8 +79,8 @@ export function useDayRatings<N extends { id: string }>(
     Promise.all([a.needs(), a.ratings(today), a.ratings(yesterday)])
       .then(([n, r, yR]) => {
         if (!alive) return;
-        const day = { ...r, ...pendingToday };
-        const prevDay = { ...yR, ...pendingYesterday };
+        const day = applyPending(r, pendingToday);
+        const prevDay = applyPending(yR, pendingYesterday);
         setNeeds(n);
         // Ответы, данные пока шёл запрос, свежее ответа сервера.
         setRatings((prev) => ({ ...day, ...prev }));

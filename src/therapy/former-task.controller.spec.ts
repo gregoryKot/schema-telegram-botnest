@@ -10,6 +10,11 @@ function make(
   tasks: { id: number; userId: bigint; assignedBy: bigint | null }[],
 ) {
   const prisma = {
+    scheduledNotification: {
+      findMany: jest.fn(() => Promise.resolve([])),
+      updateMany: jest.fn(),
+    },
+    $transaction: (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
     therapyRelation: {
       count: jest.fn(({ where }: { where: { status: unknown } }) =>
         Promise.resolve(where.status === 'ended' ? 1 : 0),
