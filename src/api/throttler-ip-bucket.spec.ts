@@ -18,9 +18,15 @@ describe('ipBucket', () => {
     expect(ipBucket('64:ff9b::1.2.3.4')).toBe('64:ff9b:0:0::/64');
   });
 
-  it('IPv4 и IPv4-mapped остаются как были', () => {
+  it('IPv4-mapped и IPv4 — один бакет, регистр и hex-запись не важны', () => {
     expect(ipBucket('1.2.3.4')).toBe('1.2.3.4');
-    expect(ipBucket('::ffff:1.2.3.4')).toBe('::ffff:1.2.3.4');
+    expect(ipBucket('::ffff:1.2.3.4')).toBe('1.2.3.4');
+    expect(ipBucket('::FFFF:1.2.3.4')).toBe('1.2.3.4');
+    expect(ipBucket('::ffff:102:304')).toBe('1.2.3.4');
+  });
+
+  it('обычный IPv6 с похожим хвостом к IPv4 не сворачивается', () => {
+    expect(ipBucket('2001:db8::ffff:1.2.3.4')).toBe('2001:db8:0:0::/64');
   });
 
   it('мусор не бросает и возвращается как есть', () => {

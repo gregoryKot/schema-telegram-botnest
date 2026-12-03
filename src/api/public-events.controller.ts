@@ -7,14 +7,12 @@ import {
   isGameEvent,
   sanitizeGameMeta,
 } from '../analytics/game-events.constants';
-import {
-  PUBLIC_HOME_SCREEN_ACTIONS,
-  PUBLIC_HOME_SCREEN_SURFACES,
-} from './public-home-screen';
+import { sanitizePublicHomeScreenMeta } from './public-home-screen.sanitize';
 import { PublicEventDto } from './dto/public-event.dto';
 import { sanitizePublicCrisisMeta } from './public-crisis.sanitize';
 import { isQuizId, quizResultIdSet } from '../quiz/quiz-registry';
 import { sanitizeAssetRecoveredMeta } from '../analytics/asset-recovery.constants';
+import { sanitizeConfirmMeta } from '../analytics/login-confirm-events.constants';
 import { sanitizeLinksPageMeta } from '../analytics/links-page.sanitize';
 
 // Анонимная аналитика (правило №8): мини-тест, клик на сайт практики, блок
@@ -72,18 +70,9 @@ export class PublicEventsController {
     // Повтор файла сборки помог (public/asset-recovery.js, до входа).
     if (name === 'asset_recovered') return sanitizeAssetRecoveredMeta(meta);
     if (name === 'links_page_click') return sanitizeLinksPageMeta(meta);
-    if (name === 'home_screen_offer') {
-      const action = meta?.action;
-      const surface = meta?.surface;
-      // Публичный путь принимает ТОЛЬКО лендинг и страницу установки:
-      // остальные поверхности авторизованы — POST /api/event.
-      return typeof action === 'string' &&
-        PUBLIC_HOME_SCREEN_ACTIONS.has(action) &&
-        typeof surface === 'string' &&
-        PUBLIC_HOME_SCREEN_SURFACES.has(surface)
-        ? { action, surface }
-        : null;
-    }
+    if (name === 'login_confirm_open' || name === 'login_confirm_result')
+      return sanitizeConfirmMeta(name, meta ?? {}) ?? null;
+    if (name === 'home_screen_offer') return sanitizePublicHomeScreenMeta(meta);
     const quiz = meta?.quiz;
     if (typeof quiz !== 'string' || !isQuizId(quiz)) return null;
     if (name === 'quiz_started') return { quiz, src: 'web' };

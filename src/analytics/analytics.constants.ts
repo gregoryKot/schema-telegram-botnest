@@ -156,8 +156,7 @@ export const ANALYTICS_EVENTS = [
 ] as const;
 export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[number];
 
-// События БЕЗ авторизации (POST /api/public-event): мини-тесты, клики лендинга,
-// игра (правило №5/№14), кризисная карточка записи. Остальное — только с входом.
+// События БЕЗ авторизации (POST /api/public-event); остальное — только с входом.
 export const PUBLIC_ANALYTICS_EVENTS = [
   'quiz_started',
   'quiz_completed',
@@ -167,6 +166,7 @@ export const PUBLIC_ANALYTICS_EVENTS = [
   ...PUBLIC_CRISIS_EVENTS,
   ...ASSET_RECOVERY_EVENTS, // public/asset-recovery.js работает до входа
   ...LINKS_PAGE_EVENTS,
+  ...LOGIN_CONFIRM_EVENTS, // сверка входа: сессии может не быть
 ] as const;
 export type PublicAnalyticsEventName = (typeof PUBLIC_ANALYTICS_EVENTS)[number];
 
