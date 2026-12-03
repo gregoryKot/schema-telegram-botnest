@@ -34,7 +34,7 @@ export function MineGroupsList({ kind, groups, nameOf, addLabel, onAdd, onOpen, 
                 if (!name) return null;
                 return (
                   <button key={id} type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover cs-mine-row" onClick={() => onOpen(id)}>
-                    <span className="ds-list-body"><span className="ds-list-title">{name}</span>{statusFor && <span className="ds-list-sub">{statusFor(id)}</span>}</span>
+                    <span className="ds-list-body"><span className="ds-list-title">{name}</span>{statusFor?.(id) && <span className="ds-list-sub">{statusFor(id)}</span>}</span>
                     <span className="cs-grp-right">{freq && <FreqMark freq={freq[id] ?? 0} />}<span className="ds-chev" aria-hidden="true" /></span>
                   </button>
                 );
