@@ -43,7 +43,7 @@ export function ConceptBriefSheet({ detail, onClose }: { detail: ClientDetail; o
   );
   return (
     <ConceptFullscreenSheet title={who ? `${BRIEF_TITLE} · ${who}` : BRIEF_TITLE} closeLabel="Закрыть" onClose={onClose} column={COLUMN}>
-      <div ref={pageRef} className="tcp-brief-page">
+      <div ref={pageRef} className="tcp-brief-page" style={{ maxWidth: COLUMN }}>
         {picker}
         {sections.length === 0 && (
           <p className="ds-sub tcp-brief-none">{tr('Ни один блок не выбран — отметь выше, что показывать.', 'Ни один блок не выбран — отметьте выше, что показывать.')}</p>

@@ -95,7 +95,7 @@
 /* ── «Главное»: кнопка в шапке и экран с самым важным (2026-11) ── */
 .tcp-brief-btn { height: 44px; padding: 0 16px; }
 /* Выбор блоков стоит в прокручиваемой колонке листа: одна ось с содержимым при любой полосе прокрутки. */
-.tcp-brief-page { max-width: 1320px; margin: 0 auto; }
+.tcp-brief-page { margin: 0 auto; } /* ширина — COLUMN в ConceptBriefSheet, та же, что у шапки */
 .tcp-brief-pick { margin-bottom: 28px; padding-bottom: 6px; border-bottom: 1px solid var(--paper-sunk); } /* разделитель — --paper-sunk, не --line (oneStyle.test) */
 /* «Что показывать» — строка слов, не пилюли: выбранное — цвет текста и линия под словом, остальное — приглушённый текст. */
 .tcp-brief-opts { display: flex; flex-wrap: wrap; gap: 0 24px; }
