@@ -26,7 +26,7 @@ const edit = () => fireEvent.click(screen.getByRole('button', { name: 'Изме�
 describe('ConceptConcernCard', () => {
   it('ничего не отмечено: карточка с «Добавить»; тап раскрывает перечень, «Готово» его сворачивает', async () => {
     show([]);
-    expect(screen.getByText('не отмечен')).toBeTruthy();
+    expect(screen.getByText(/^Не отмечен\./)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Добавить: Запрос из справочника' }));
     await screen.findByText(BPD);
     fireEvent.click(screen.getByRole('button', { name: 'Готово: Запрос из справочника' }));
@@ -36,7 +36,7 @@ describe('ConceptConcernCard', () => {
   it('в покое — только отмеченные, по названиям статей', async () => {
     show(['bpd', 'ptsd']);
     expect(await screen.findByText(BPD)).toBeTruthy();
-    expect(screen.getByText('отмечено: 2')).toBeTruthy();
+    expect(screen.queryByText(/^Не отмечен/)).toBeNull();
     expect(screen.queryByText('Работа с парами')).toBeNull();
   });
 

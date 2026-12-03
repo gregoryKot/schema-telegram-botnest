@@ -67,7 +67,7 @@ const toggle = () => {
   if (!screen.queryByRole('menu')) fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
   return screen.getByRole('menuitemcheckbox', { name: 'Показать клиенту' });
 };
-const line = () => document.querySelector('.tcp-share-line')?.textContent;
+const line = () => document.querySelector('.tcp-status-line > span:nth-child(2)')?.textContent;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -87,7 +87,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     expect(toggle().getAttribute('aria-checked')).toBe('false');
     const hint = document.getElementById(toggle().getAttribute('aria-describedby')!)!;
     expect(hint.textContent).toMatch(/Клиент увидит схему случая в «Мой терапевт», без истоков и задач терапии/);
-    expect(line()).toBe('Клиент не видит схему случая');
+    expect(line()).toBe('Анна не видит схему');
   });
 
   it('включение зовёт PATCH и отражает ответ: тумблер включён, подпись с днём показа, событие { on: true }', async () => {
@@ -96,7 +96,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     fireEvent.click(toggle());
     await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('true'));
     expect(mockApi.shareConceptualization).toHaveBeenCalledWith(7, true);
-    expect(line()).toMatch(/^Клиент видит схему случая с 6 ноя/);
+    expect(line()).toMatch(/^Анна видит схему с 6 ноя/);
     expect(CONCEPT_SHARED_EVENT).toBe('concept_shared');
     expect(mockApi.trackEvent).toHaveBeenCalledWith(CONCEPT_SHARED_EVENT, { on: true });
   });
@@ -109,6 +109,15 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('false'));
     expect(mockApi.shareConceptualization).toHaveBeenCalledWith(7, false);
     expect(mockApi.trackEvent).toHaveBeenCalledWith(CONCEPT_SHARED_EVENT, { on: false });
+  });
+
+  it('«Показать» в строке статуса — тот же переключатель: PATCH true, строка «видит», кнопка «Скрыть»', async () => {
+    await openTab(null);
+    mockApi.shareConceptualization.mockResolvedValue({ sharedWithClientAt: '2026-11-06T10:00:00.000Z' });
+    fireEvent.click(screen.getByRole('button', { name: 'Показать' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Скрыть' })).toBeTruthy());
+    expect(mockApi.shareConceptualization).toHaveBeenCalledWith(7, true);
+    expect(line()).toMatch(/^Анна видит схему/);
   });
 
   it('отказ сети — строка ошибки, положение прежнее, события нет', async () => {
