@@ -3942,7 +3942,7 @@
   "webapp/src/components/therapist/clientTabLabels.ts": 14,
   "webapp/src/components/therapist/clientTabRoute.ts": 42,
   "webapp/src/components/therapist/ClientTabs.tsx": 15,
-  "webapp/src/components/therapist/ClientTasksTab.tsx": 111,
+  "webapp/src/components/therapist/ClientTasksTab.tsx": 121,
   "webapp/src/components/therapist/ClientTrackerSheet.tsx": 40,
   "webapp/src/components/therapist/ClientWorkSummary.tsx": 84,
   "webapp/src/components/therapist/ClientYSQTab.tsx": 96,
