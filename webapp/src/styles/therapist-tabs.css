@@ -221,7 +221,9 @@
    пунктов между тонкими линиями, как у заданий. Статус — ярлык pp-tag под текстом, тап открывает меню. */
 .pp-block.pl-goals { border: 0; }
 .pl-goals .ds-head-row { align-items: center; gap: 12px; }
-.pl-goal-area { margin-top: 10px; font: 400 17px/1.5 var(--serif); background: transparent; }
+.pl-goal-area { margin-top: 10px; font: 400 17px/1.5 var(--serif); background: transparent; field-sizing: content; }
+/* Цель читается целиком: поле растёт с текстом; без field-sizing — шесть строк и прокрутка, а не срез на третьей. */
+@supports not (field-sizing: content) { .pl-goal-area { min-height: calc(9em + 26px); } }
 .pl-group { display: flex; flex-direction: column; gap: 10px; }
 .pl-list { display: flex; flex-direction: column; container: pl / inline-size; }
 /* Строка: текст на всю ширину, под ним ярлык и источник слева, тихие действия справа (переносятся, когда тесно). */
