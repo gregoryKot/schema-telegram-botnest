@@ -9,5 +9,6 @@ export const BROADCAST_FIELD_POLICY: Record<string, Record<string, Policy>> = {
       'текст объявления админа всем пользователям, не данные клиента',
     ),
     status: ID,
+    kind: ID,
   },
 };
