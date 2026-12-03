@@ -102,6 +102,24 @@ describe('CardClaimBanner', () => {
     expect(screen.getByRole('button', { name: 'Нет' })).toBeTruthy();
   });
 
+  it('«Да» без подтверждения запрос не шлёт: сначала — что сольётся, кто увидит, что навсегда', async () => {
+    const api = makeApi();
+    render(<Harness api={api} />);
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Да, объединить' }),
+    );
+    expect(api.resolveCardClaim).not.toHaveBeenCalled();
+    const group = screen.getByRole('group', {
+      name: 'Подтверждение объединения',
+    });
+    expect(group.textContent).toMatch(/Карточка «Мария К.» исчезнет/);
+    expect(group.textContent).toMatch(/увидит владелец аккаунта «Борис»/);
+    expect(group.textContent).toMatch(/Отменить объединение нельзя/);
+    fireEvent.click(screen.getByRole('button', { name: 'Не сейчас' }));
+    expect(screen.getByRole('button', { name: 'Да, объединить' })).toBeTruthy();
+    expect(api.resolveCardClaim).not.toHaveBeenCalled();
+  });
+
   it('«Да» → ответ с id аккаунта и карточки, плашка уходит, список клиентов перечитан', async () => {
     const api = makeApi();
     const onMerged = vi.fn();
@@ -109,8 +127,11 @@ describe('CardClaimBanner', () => {
     fireEvent.click(
       await screen.findByRole('button', { name: 'Да, объединить' }),
     );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Объединить навсегда' }),
+    );
     await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Нет' })).toBeNull(),
+      expect(screen.queryByText(cardClaimQuestion(boris))).toBeNull(),
     );
     expect(api.resolveCardClaim).toHaveBeenCalledWith(boris.clientId, 9, true);
     expect(onMerged).toHaveBeenCalledTimes(1);
@@ -134,6 +155,9 @@ describe('CardClaimBanner', () => {
     render(<Harness api={api} />);
     fireEvent.click(
       await screen.findByRole('button', { name: 'Да, объединить' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Объединить навсегда' }),
     );
     expect((await screen.findByRole('alert')).textContent).toMatch(
       /Не удалось сохранить ответ/,

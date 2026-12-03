@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
 import { useTr } from '../utils/addressForm';
 import { cardClaimKey, type CardClaim, type CardClaims } from './cardClaims';
+import { CardClaimAnswer } from './CardClaimAnswer';
 
 // Плашки сверки «Это тот же человек?» над списком клиентов кабинета (S8,
 // cardClaims.ts). Объяснение — прямо на плашке: терапевт видит её впервые в
 // тот момент, когда надо ответить, и до ответа обязан понять, что будет по
 // каждой кнопке. Пока грузится или сверок нет — ничего: у большинства
 // терапевтов блок пуст, скелетон мигал бы на месте, где ничего не появится.
-// Вид (#1674): блок на бумаге между линиями — поля, линии и знак «тот же человек» (`art`,
-// `rowClassName`) даёт сайт, сбой — `failure` (PaperAlert сайта). Залитая на экране одна —
-// «Новый клиент», поэтому «Да» обводочная, «Нет» — тихая ссылка с зоной 44.
+// Вид (#1674): поля, линии и знак (`art`, `rowClassName`) даёт сайт, сбой — `failure`;
+// кнопки ответа и подтверждение «Да» — CardClaimAnswer.
 const muted = { fontSize: 12, lineHeight: 1.5, color: 'var(--text-sub)' };
 
 /** Вопрос плашки: имена в кавычках, пропавшее имя — словами, без «null». */
@@ -56,25 +56,7 @@ function ClaimRow({
         приложение, карточка останется одна. «Нет» — карточка останется офлайн,
         аккаунт — отдельным клиентом.
       </p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-        <button
-          type="button"
-          className="ds-btn ds-btn--sm ds-btn--secondary"
-          disabled={busy}
-          onClick={() => void claims.resolve(claim, true)}
-        >
-          Да, объединить
-        </button>
-        <button
-          type="button"
-          className="ds-link"
-          style={{ minHeight: 44, padding: '0 10px' }}
-          disabled={busy}
-          onClick={() => void claims.resolve(claim, false)}
-        >
-          Нет
-        </button>
-      </div>
+      <CardClaimAnswer claim={claim} claims={claims} busy={busy} />
       {claims.failed === key && (
         <div
           role="alert"
