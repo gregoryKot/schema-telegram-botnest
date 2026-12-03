@@ -7,6 +7,7 @@ import { useTr } from '../../../utils/addressForm';
 import { SkeletonLines } from '../../Skeleton';
 import type { ClientDetail } from '../clientSheetTypes';
 import { ConceptPickCard } from './ConceptPickCard';
+import { useGuideTermOpen } from '../guide/guideTermContext';
 
 export const CONCERN_CARD_TITLE = 'Запрос из справочника';
 export const CONCERN_CARD_HINT =
@@ -20,6 +21,7 @@ export function ConceptConcernCard({ detail, request }: { detail: Pick<ClientDet
   const { activeConcernIds, toggleConcernId } = detail;
   const tr = useTr();
   const guide = useGuide();
+  const open = useGuideTermOpen();
   const concerns = useMemo(
     () => (guide ? guide.buildConcernGuides(tr).map((c) => ({ id: c.id, name: c.name, ...concernGuideLook(c.id) })) : []),
     [guide, tr],
@@ -33,7 +35,7 @@ export function ConceptConcernCard({ detail, request }: { detail: Pick<ClientDet
       sub={countText(activeConcernIds.length)}
       empty={activeConcernIds.length === 0}
       request={request}
-      selected={pending ?? failed ?? (chosen.length > 0 ? <DigestChips items={chosen.map((c) => ({ text: c.name, sign: c.sign }))} /> : null)}
+      selected={pending ?? failed ?? (chosen.length > 0 ? <DigestChips items={chosen.map((c) => ({ text: c.name, sign: c.sign, ref: { kind: 'concern', id: c.id } }))} onOpen={open ?? undefined} /> : null)}
       editor={pending ?? failed ?? (
         <div className="cg-pick-rows cg-pick-rows--bare">
           {concerns.map((c) => (

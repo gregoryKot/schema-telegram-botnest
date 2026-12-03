@@ -17,6 +17,7 @@ export function formatGuideClientContextLines(
     m.guide_clients > 0 &&
       `по имени клиента из справочника — ${m.guide_clients}`,
     m.plan_advice > 0 && `из вкладки «План работы» — ${m.plan_advice}`,
+    m.card_term > 0 && `по названию в карточке клиента — ${m.card_term}`,
   ].filter(Boolean);
   return parts.length > 0
     ? [`Справочник для клиента, открывали: ${parts.join(', ')}`]
@@ -49,6 +50,7 @@ export async function getGuideClientContextMetrics(
     concept: byFrom.get('concept') ?? 0,
     guide_clients: byFrom.get('guide_clients') ?? 0,
     plan_advice: byFrom.get('plan_advice') ?? 0,
+    card_term: byFrom.get('card_term') ?? 0,
   };
 }
 
