@@ -17,7 +17,6 @@ import {
 } from '../notification/notification.types';
 import type { SendSettings } from '../bot/send-settings';
 import type { QueueDeps } from './telegram.schedule-queue';
-import type { NoAddressRows } from './telegram.schedule-queue.nowhere';
 import type { RowStep } from './telegram.schedule-queue.push';
 import { renderForQueue } from './telegram.schedule-queue.render';
 import type { QueueTick } from './telegram.schedule-queue.tally';
@@ -29,7 +28,6 @@ export async function sendRowByTelegram(
   s: SendSettings,
   tick: QueueTick,
   left: number,
-  nowhere: NoAddressRows,
 ): Promise<Extract<RowStep, 'done' | 'stop' | 'max'>> {
   if (s.chatId === null) return 'max';
   // Сюда приходят и строки, у которых пропала подписка (gone в ...queue.push.ts).

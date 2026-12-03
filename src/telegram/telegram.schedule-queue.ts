@@ -82,7 +82,7 @@ export async function runProcessQueue(deps: QueueDeps): Promise<void> {
         step = await sendRowByPush(deps, notif, s, tick, left, seen);
       // Подписок больше не осталось — в Telegram, если он привязан.
       if (step === 'telegram')
-        step = await sendRowByTelegram(deps, notif, s, tick, left, nowhere);
+        step = await sendRowByTelegram(deps, notif, s, tick, left);
       // Ни подписки, ни Telegram — в MAX, если он есть.
       if (step === 'max')
         step = await sendRowByMax(deps, notif, s, tick, left, nowhere);

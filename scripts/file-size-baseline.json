@@ -2888,7 +2888,7 @@
   "src/telegram/telegram.schedule-queue.rejects.ts": 48,
   "src/telegram/telegram.schedule-queue.render.ts": 61,
   "src/telegram/telegram.schedule-queue.tally.ts": 101,
-  "src/telegram/telegram.schedule-queue.telegram.ts": 50,
+  "src/telegram/telegram.schedule-queue.telegram.ts": 48,
   "src/telegram/telegram.schedule-queue.ts": 105,
   "src/telegram/telegram.schedule-reschedule.ts": 54,
   "src/telegram/telegram.schedule.service.ts": 198,
