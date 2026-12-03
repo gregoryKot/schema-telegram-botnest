@@ -3,7 +3,8 @@ import { MMIcon } from '../../modeMapIcons';
 import { SaveStatusLine } from '../../../../../shared/src/therapy/SaveStatusLine';
 import { ConceptMoreMenu } from './ConceptMoreMenu';
 import { ConceptBriefButton } from './ConceptBriefButton';
-import { ConceptShareLine, useClientConceptShare } from './ConceptShareRow';
+import { ConceptShareLine } from './ConceptShareRow';
+import { useClientConceptShare } from './useConceptShare';
 import { availableExtras, extraTitle, type ConceptExtra } from './conceptExtras';
 
 // Шапка вкладки (#879) в облике справочника: serif-заголовок и тихая строка «клиент видит / не видит» под ним; справа статус

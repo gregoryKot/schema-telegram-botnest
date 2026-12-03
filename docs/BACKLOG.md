@@ -191,6 +191,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **eslint-ратчет красный на `main` после #2219** — `useClientConceptShare` и тип `ConceptShare` вынесены из `ConceptShareRow.tsx` в `useConceptShare.ts` (`react-refresh/only-export-components`).
 - ✅ **Б4: пометка на DonatePage про 30 дней хранения email** — решение: информирующая пометка под полем email, без галочки согласия; срок 30 из `donation-retention.service.ts` совпадает с `docs/SECURITY.md`; поля комментария на странице нет.
 - ✅ **`entry_deleted` считает удаление оценки из офлайн-очереди** — событие шлёт выгрузка очереди (`shared/src/api/ratingApi.ts`) после успеха, онлайн — экран; ровно одно на удаление.
 - ✅ **Подсказка о напоминании закрывала кнопку дисклеймера терапевта** — `EntryFlows` не рисует `ReminderHint`, пока открыт `ov.showTherapistDisclaimer`; после закрытия подсказка появляется (тест в `EntryFlows.test.tsx`).
