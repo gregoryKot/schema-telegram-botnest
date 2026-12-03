@@ -484,6 +484,21 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
     // Список не обнулился: задача на месте, несмотря на упавший рефетч.
     expect(screen.getByText('Заполнить схема-карточку')).toBeTruthy();
   });
+
+  it.each([
+    ['псевдоним клиента, а не логин', 'Гриша', 'Задание · Гриша', 'Задание · gregory'],
+    ['без псевдонима — имя', null, 'Задание · gregory', null],
+  ])('«+ Задание» подписан: %s', async (_t, clientAlias, shown, hidden) => {
+    mockApi.getTherapyTasksForClient.mockResolvedValue([]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, name: 'gregory', clientAlias })]);
+    render(<MemoryRouter><Wrapper /></MemoryRouter>);
+    fireEvent.click(await screen.findByText(clientAlias ?? 'gregory'));
+    await screen.findByText('Обзор');
+    fireEvent.click(screen.getByText('+ Задание'));
+    await screen.findByText(shown);
+    if (hidden) expect(screen.queryByText(hidden)).toBeNull();
+    if (clientAlias) expect(screen.queryByText('gregory')).toBeNull();
+  });
 });
 
 describe('TherapistClientSheet — сайдбар «Обзор»: индекс и потребности из реальных данных', () => {
