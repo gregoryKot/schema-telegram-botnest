@@ -125,8 +125,7 @@ const OPTIONS_BY_CURRENCY = [
   { type: 'INTRO_15', label: 'Знакомство', durationMin: 15, price: 0, prices: { RUB: 0, ILS: 0, EUR: 0, USD: 0 }, note: '' },
   { type: 'SESSION_50', label: 'Сессия', durationMin: 50, price: 4000, prices: { RUB: 4000, ILS: 200, EUR: 65, USD: 70 }, note: '' },
 ];
-const FAQ_ROUBLES = /Оплата картой или СБП при записи/;
-const FAQ_ABROAD = /Об оплате договоримся после записи/;
+const FAQ_PAYMENT = /Об оплате договоримся после записи/;
 
 describe('LandingPage — цена по стране посетителя', () => {
   it.each([
@@ -165,22 +164,16 @@ describe('LandingPage — цена по стране посетителя', () =
     expect(screen.getByText('0 $')).toBeTruthy();
   });
 
-  it('FAQ в рублях: про СБП и чек, цена со знаком валюты', async () => {
+  it.each([
+    ['Europe/Moscow', '(50 минут) – ' + (4000).toLocaleString('ru-RU') + ' ₽.'],
+    ['Europe/Berlin', '(50 минут) – 65 €.'],
+  ])('FAQ %s: «об оплате договоримся», цена со знаком валюты, без Robokassa/СБП/чека', async (tz, priceText) => {
+    mockTz.mockReturnValue(tz);
     mockApi.getBookingOptions.mockResolvedValue(OPTIONS_BY_CURRENCY);
     await act(async () => { renderPage(); });
-    const answer = screen.getByText(FAQ_ROUBLES);
-    expect(answer.textContent).toContain('(50 минут) – ' + (4000).toLocaleString('ru-RU') + ' ₽.');
-    expect(screen.queryByText(FAQ_ABROAD)).toBeNull();
-  });
-
-  it('FAQ вне рублей: «об оплате договоримся», без Robokassa/СБП/чека', async () => {
-    mockTz.mockReturnValue('Europe/Berlin');
-    mockApi.getBookingOptions.mockResolvedValue(OPTIONS_BY_CURRENCY);
-    await act(async () => { renderPage(); });
-    const answer = screen.getByText(FAQ_ABROAD);
-    expect(answer.textContent).toContain('(50 минут) – 65 €.');
-    expect(screen.queryByText(FAQ_ROUBLES)).toBeNull();
-    expect(screen.queryByText(/Мой налог/)).toBeNull();
+    const answer = screen.getByText(FAQ_PAYMENT);
+    expect(answer.textContent).toContain(priceText);
+    expect(screen.queryByText(/СБП|Мой налог|Robokassa/)).toBeNull();
   });
 });
 

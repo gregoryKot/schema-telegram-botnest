@@ -31,7 +31,11 @@ const PRICE_KEY = 'price:SESSION_50';
 // на другом дне, чем у остальных спеков записи (booking-slots.ts).
 const DATE = slotDay(28);
 const DOW = new Date(`${DATE}T00:00:00Z`).getUTCDay();
-const SLOTS = [`${DATE}T09:00:00.000Z`, `${DATE}T11:00:00.000Z`];
+const SLOTS = [
+  `${DATE}T09:00:00.000Z`,
+  `${DATE}T11:00:00.000Z`,
+  `${DATE}T13:00:00.000Z`,
+];
 const CONTACT = 'e2e-booking-amount@example.com';
 
 describe('e2e: сумма счёта брони — цена на момент записи, платная сессия не за 0', () => {
@@ -116,9 +120,31 @@ describe('e2e: сумма счёта брони — цена на момент �
         pdConsentAccepted: true,
         pdConsentDoc: '/booking/consent',
       });
-    expect([res.status, res.body.status]).toEqual([200, 'HELD']);
-    return { id: String(res.body.id), url: res.body.paymentUrl as string };
+    // Предоплаты нет (решение 2026-12-03): сразу CONFIRMED, без ссылки на оплату.
+    expect([res.status, res.body.status]).toEqual([200, 'CONFIRMED']);
+    expect(res.body.paymentUrl).toBeNull();
+    return { id: String(res.body.id) };
   };
+  // Старая HELD-бронь со счётом в рублях: её ещё может оплатить вебхук.
+  const heldInvoice = async (slot: string, amount: number, token: string) =>
+    String(
+      (
+        await prisma.booking.create({
+          data: {
+            startsAt: new Date(slot),
+            durationMin: 50,
+            type: 'SESSION_50',
+            status: 'HELD',
+            heldUntil: new Date(Date.now() + 15 * 60_000),
+            amount,
+            currency: 'RUB',
+            clientName: 'E2E Тест',
+            clientContact: CONTACT,
+            cancelToken: token,
+          },
+        })
+      ).id,
+    );
   const webhook = (outSum: string, invId: string) =>
     request(app.getHttpServer())
       .post('/api/payment/result')
@@ -129,36 +155,34 @@ describe('e2e: сумма счёта брони — цена на момент �
         SignatureValue: md5(`${outSum}:${invId}:${PASS2}`),
       });
 
-  it('запись пишет сумму счёта; цену поменяли; вебхук со СТАРОЙ суммой подтверждает бронь, с новой — FAIL', async () => {
+  it('запись пишет сумму счёта и подтверждается сразу; вебхук старой HELD-брони со СТАРОЙ суммой подтверждает её, с новой — FAIL', async () => {
     expect((await setPrice(3000)).status).toBe(200);
-    const paid = await book(SLOTS[0]);
-    expect(
-      (await prisma.booking.findUnique({ where: { id: Number(paid.id) } }))
-        ?.amount,
-    ).toBe(3000);
-    // В Robokassa ушла сохранённая сумма.
-    expect(new URL(paid.url).searchParams.get('OutSum')).toBe('3000.00');
+    const booked = await book(SLOTS[0]);
+    const bookedRow = await prisma.booking.findUnique({
+      where: { id: Number(booked.id) },
+    });
+    expect([bookedRow?.amount, bookedRow?.status]).toEqual([3000, 'CONFIRMED']);
 
-    // Вторая бронь, чтобы проверить контроль на другой строке.
-    const other = await book(SLOTS[1]);
+    const paidId = await heldInvoice(SLOTS[1], 3000, 'e2e-amount-paid');
+    const otherId = await heldInvoice(SLOTS[2], 3000, 'e2e-amount-other');
 
     // Админ поменял цену, пока клиент на странице оплаты.
     expect((await setPrice(3500)).status).toBe(200);
     expect(await optionPrice()).toBe(3500);
 
-    const ok = await webhook('3000.00', paid.id);
-    expect(ok.text).toBe(`OK${paid.id}`);
+    const ok = await webhook('3000.00', paidId);
+    expect(ok.text).toBe(`OK${paidId}`);
     const row = await prisma.booking.findUnique({
-      where: { id: Number(paid.id) },
+      where: { id: Number(paidId) },
     });
     expect(row?.status).toBe('CONFIRMED');
     expect(row?.paidAt).toBeInstanceOf(Date);
 
     // Контроль: сумма по НОВОЙ цене не равна счёту второй брони — не подтверждаем.
-    const fail = await webhook('3500.00', other.id);
-    expect(fail.text).toBe(`FAIL${other.id}`);
+    const fail = await webhook('3500.00', otherId);
+    expect(fail.text).toBe(`FAIL${otherId}`);
     const stuck = await prisma.booking.findUnique({
-      where: { id: Number(other.id) },
+      where: { id: Number(otherId) },
     });
     expect([stuck?.status, stuck?.paidAt]).toEqual(['HELD', null]);
   });

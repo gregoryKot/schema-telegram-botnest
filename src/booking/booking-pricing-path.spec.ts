@@ -1,15 +1,13 @@
-// resolveBookingPrice: валюта по поясу, сумма из PricingService, холд и
-// признак «платная не в рублях» (manual). book() целиком — в
+// resolveBookingPrice: валюта по поясу, сумма из PricingService, признак
+// manual (платная — без предоплаты). book() целиком — в
 // booking.book.spec.ts («страна посетителя»), здесь — сама развилка.
 import { SessionType } from '@prisma/client';
 import {
-  HOLD_MINUTES,
   pathLabel,
   resolveBookingPrice,
   trackExplicitCurrency,
 } from './booking-pricing-path';
 
-const NOW = Date.parse('2026-10-20T12:00:00Z');
 const pricing = () => ({
   getPrice: jest.fn(async (_t: SessionType, c?: string) =>
     c === 'USD' ? 70 : 4000,
@@ -17,19 +15,28 @@ const pricing = () => ({
 });
 
 describe('resolveBookingPrice', () => {
-  it('рубли (Москва): сумма из getPrice, холд 15 минут, не manual', async () => {
+  it('РЕГРЕССИЯ 2026-12-03: Europe/Moscow + RUB + SESSION_50 — manual, heldUntil null', async () => {
+    const r = await resolveBookingPrice(pricing(), {
+      type: SessionType.SESSION_50,
+      clientTimeZone: 'Europe/Moscow',
+      currency: 'RUB',
+    });
+    expect(r).toMatchObject({ currency: 'RUB', manual: true, heldUntil: null });
+    expect(pathLabel(r)).toBe('CONFIRMED, manual payment RUB');
+  });
+
+  it('рубли (Москва): сумма из getPrice, manual, без холда (решение 2026-12-03)', async () => {
     const p = pricing();
-    const r = await resolveBookingPrice(
-      p,
-      { type: SessionType.SESSION_50, clientTimeZone: 'Europe/Moscow' },
-      NOW,
-    );
+    const r = await resolveBookingPrice(p, {
+      type: SessionType.SESSION_50,
+      clientTimeZone: 'Europe/Moscow',
+    });
     expect(r).toEqual({
       isFree: false,
       currency: 'RUB',
-      manual: false,
+      manual: true,
       amount: 4000,
-      heldUntil: new Date(NOW + HOLD_MINUTES * 60_000),
+      heldUntil: null,
       explicit: false,
     });
     expect(p.getPrice).toHaveBeenCalledWith(SessionType.SESSION_50, 'RUB');
@@ -37,11 +44,10 @@ describe('resolveBookingPrice', () => {
 
   it('доллары (Бангкок): manual, цена в долларах, без холда', async () => {
     const p = pricing();
-    const r = await resolveBookingPrice(
-      p,
-      { type: SessionType.SESSION_50, clientTimeZone: 'Asia/Bangkok' },
-      NOW,
-    );
+    const r = await resolveBookingPrice(p, {
+      type: SessionType.SESSION_50,
+      clientTimeZone: 'Asia/Bangkok',
+    });
     expect(r).toMatchObject({
       currency: 'USD',
       manual: true,
@@ -55,28 +61,26 @@ describe('resolveBookingPrice', () => {
   // неизвестен» (так его отдают браузеры с защитой от отпечатка), а не
   // заграница. Раньше UTC давал доллары и бронь без предоплаты.
   it.each(['UTC', 'Etc/UTC', 'Etc/GMT'])(
-    '%s — рубли с предоплатой: холд 15 минут, не manual',
+    '%s — рубли: manual, без холда',
     async (tz) => {
-      const r = await resolveBookingPrice(
-        pricing(),
-        { type: SessionType.SESSION_50, clientTimeZone: tz },
-        NOW,
-      );
+      const r = await resolveBookingPrice(pricing(), {
+        type: SessionType.SESSION_50,
+        clientTimeZone: tz,
+      });
       expect(r).toMatchObject({
         currency: 'RUB',
-        manual: false,
+        manual: true,
         amount: 4000,
-        heldUntil: new Date(NOW + HOLD_MINUTES * 60_000),
+        heldUntil: null,
       });
     },
   );
 
   it('КОНТРОЛЬ: пояс со смещением Etc/GMT-3 — по-прежнему заграница', async () => {
-    const r = await resolveBookingPrice(
-      pricing(),
-      { type: SessionType.SESSION_50, clientTimeZone: 'Etc/GMT-3' },
-      NOW,
-    );
+    const r = await resolveBookingPrice(pricing(), {
+      type: SessionType.SESSION_50,
+      clientTimeZone: 'Etc/GMT-3',
+    });
     expect(r).toMatchObject({ currency: 'USD', manual: true });
   });
 
@@ -86,17 +90,16 @@ describe('resolveBookingPrice', () => {
         type: SessionType.SESSION_50,
         clientTimeZone: tz,
       });
-      expect(r).toMatchObject({ currency: 'RUB', manual: false });
+      expect(r).toMatchObject({ currency: 'RUB', manual: true });
     }
   });
 
   it('знакомство: бесплатно, не manual даже из-за границы, цена не читается', async () => {
     const p = pricing();
-    const r = await resolveBookingPrice(
-      p,
-      { type: SessionType.INTRO_15, clientTimeZone: 'Asia/Jerusalem' },
-      NOW,
-    );
+    const r = await resolveBookingPrice(p, {
+      type: SessionType.INTRO_15,
+      clientTimeZone: 'Asia/Jerusalem',
+    });
     expect(r).toMatchObject({
       isFree: true,
       manual: false,
@@ -109,7 +112,7 @@ describe('resolveBookingPrice', () => {
 
 // Решение владельца Р5: заграница при неизвестном поясе — по явному выбору
 // валюты. Выбор действует только при поясе без места; при настоящем поясе он
-// игнорируется — иначе клиент из России выбрал бы евро и обошёл предоплату.
+// игнорируется — иначе цена определялась бы выбором, а не страной.
 describe('resolveBookingPrice — явный выбор валюты (Р5)', () => {
   const eurPricing = () => ({
     getPrice: jest.fn(async (_t: SessionType, c?: string) =>
@@ -121,11 +124,11 @@ describe('resolveBookingPrice — явный выбор валюты (Р5)', () 
     'пояс %s + EUR: евро, manual, без холда, explicit',
     async (tz) => {
       const p = eurPricing();
-      const r = await resolveBookingPrice(
-        p,
-        { type: SessionType.SESSION_50, clientTimeZone: tz, currency: 'EUR' },
-        NOW,
-      );
+      const r = await resolveBookingPrice(p, {
+        type: SessionType.SESSION_50,
+        clientTimeZone: tz,
+        currency: 'EUR',
+      });
       expect(r).toEqual({
         isFree: false,
         currency: 'EUR',
@@ -148,46 +151,42 @@ describe('resolveBookingPrice — явный выбор валюты (Р5)', () 
   ])(
     'настоящий или пустой пояс %p + EUR: выбор игнорируется → %s',
     async (tz, currency) => {
-      const r = await resolveBookingPrice(
-        eurPricing(),
-        { type: SessionType.SESSION_50, clientTimeZone: tz, currency: 'EUR' },
-        NOW,
-      );
+      const r = await resolveBookingPrice(eurPricing(), {
+        type: SessionType.SESSION_50,
+        clientTimeZone: tz,
+        currency: 'EUR',
+      });
       expect(r).toMatchObject({ currency, explicit: false });
-      expect(r.manual).toBe(currency !== 'RUB');
+      expect(r.manual).toBe(true);
     },
   );
 
-  it('Москва + EUR: рубли с предоплатой — холд 15 минут, не manual', async () => {
-    const r = await resolveBookingPrice(
-      eurPricing(),
-      {
-        type: SessionType.SESSION_50,
-        clientTimeZone: 'Europe/Moscow',
-        currency: 'EUR',
-      },
-      NOW,
-    );
+  it('Москва + EUR: рубли, manual, без холда', async () => {
+    const r = await resolveBookingPrice(eurPricing(), {
+      type: SessionType.SESSION_50,
+      clientTimeZone: 'Europe/Moscow',
+      currency: 'EUR',
+    });
     expect(r).toMatchObject({
       currency: 'RUB',
-      manual: false,
+      manual: true,
       amount: 4000,
-      heldUntil: new Date(NOW + HOLD_MINUTES * 60_000),
+      heldUntil: null,
     });
   });
 
-  it('UTC без выбора и с выбором RUB — рубли с предоплатой, как раньше', async () => {
+  it('UTC без выбора и с выбором RUB — рубли, manual', async () => {
     for (const currency of [undefined, 'RUB' as const]) {
-      const r = await resolveBookingPrice(
-        eurPricing(),
-        { type: SessionType.SESSION_50, clientTimeZone: 'UTC', currency },
-        NOW,
-      );
+      const r = await resolveBookingPrice(eurPricing(), {
+        type: SessionType.SESSION_50,
+        clientTimeZone: 'UTC',
+        currency,
+      });
       expect(r).toMatchObject({
         currency: 'RUB',
-        manual: false,
+        manual: true,
         explicit: false,
-        heldUntil: new Date(NOW + HOLD_MINUTES * 60_000),
+        heldUntil: null,
       });
     }
   });

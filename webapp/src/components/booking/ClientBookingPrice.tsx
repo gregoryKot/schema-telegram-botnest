@@ -10,11 +10,9 @@ import { glue } from '../../../../shared/src/utils/typo';
 import { fieldLabel } from './fieldLabelStyle';
 import type { Tr } from './slotsCopy';
 
-/** Строка цены: рубли — оплата онлайн после записи, другая валюта — без онлайн-оплаты. */
+/** Строка цены: запись подтверждается сразу, предоплаты нет. */
 function clientPriceNote(price: OptionPrice): string {
-  return price.online
-    ? `Сессия — ${price.text}, оплата картой или СБП сразу после записи.`
-    : `Сессия — ${price.text}, запись подтвердится сразу: об оплате терапевт напишет перед встречей.`;
+  return `Сессия — ${price.text}, запись подтвердится сразу: об оплате терапевт напишет перед встречей.`;
 }
 
 export function ClientBookingPrice({ tz, tr, price, when }: {

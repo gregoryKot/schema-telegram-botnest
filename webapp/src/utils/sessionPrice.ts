@@ -3,7 +3,6 @@
 // записи, поэтому показанная цена совпадает с той, что посчитает сервер.
 import {
   formatPrice,
-  isOnlinePaymentCurrency,
   type Currency,
 } from '../../../shared/src/booking/priceRegion';
 import type { SessionOption } from '../api.types';
@@ -13,12 +12,10 @@ export interface OptionPrice {
   currency: Currency;
   /** «4 000 ₽», «70 $» */
   text: string;
-  /** Онлайн-оплата (Robokassa) есть только в рублях. */
-  online: boolean;
 }
 
 export function makePrice(amount: number, currency: Currency): OptionPrice {
-  return { amount, currency, text: formatPrice(amount, currency), online: isOnlinePaymentCurrency(currency) };
+  return { amount, currency, text: formatPrice(amount, currency) };
 }
 
 /**
