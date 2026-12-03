@@ -41,6 +41,7 @@ export function DonatePage() {
       </div>
       <input type="number" className="ym-disable-keys ds-input" min={10} max={100000} value={amount} onChange={(e) => setAmount(Math.max(0, Math.round(Number(e.target.value))))} placeholder="Своя сумма, ₽" />
       <input type="email" className="ym-disable-keys ds-input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email для чека (необязательно)" />
+      <p className="ap-fine">Email нужен для чека и связи по платежу. Хранится 30 дней, затем удаляется.</p>
       <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} aria-hidden="true" className="ap-honey" />
       {status === 'unavailable' && <PaperAlert hue={45} className="ap-err" title="Оплата сейчас недоступна: сбой на стороне сайта, о нём уже знают. Повторять бесполезно, лучше вернуться позже." />}
       {status === 'error' && <PaperAlert className="ap-err" title="Не получилось. Попробовать ещё раз." />}

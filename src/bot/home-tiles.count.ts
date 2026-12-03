@@ -6,24 +6,15 @@ import {
 } from '../analytics/home-events.constants';
 import type { PrismaService } from '../prisma/prisma.service';
 import { countFirstTour } from './first-tour.count';
+import { metaBreakdown } from './meta-breakdown';
 
-/** Нажатия плиток главной за период, по плиткам. JSON-фильтр Prisma, без сырого SQL. */
+/** Нажатия плиток главной за период, по плиткам. */
 export async function countHomeTiles(
   prisma: PrismaService,
   since: Date,
 ): Promise<Array<{ tile: string; count: number }>> {
-  const counts = await Promise.all(
-    HOME_TILES.map((tile) =>
-      prisma.analyticsEvent.count({
-        where: {
-          name: 'home_tile',
-          createdAt: { gte: since },
-          meta: { path: ['tile'], equals: tile },
-        },
-      }),
-    ),
-  );
-  return HOME_TILES.map((tile, i) => ({ tile, count: counts[i] }));
+  const count = await metaBreakdown(prisma, 'home_tile', since, 'tile');
+  return HOME_TILES.map((tile) => ({ tile, count: count(tile) }));
 }
 
 /** «Пропустить» на вопросе трекера за период. Событие tracker_skip без meta. */
@@ -43,26 +34,23 @@ export interface DiaryQuickCounts {
   detailed: number;
 }
 
-/** Сохранения «Дневника одной страницей» за период. JSON-фильтр Prisma, без сырого SQL. */
+/** Сохранения «Дневника одной страницей» за период. */
 export async function countDiaryQuickSaves(
   prisma: PrismaService,
   since: Date,
 ): Promise<DiaryQuickCounts> {
-  const base = { name: 'diary_quick_save', createdAt: { gte: since } };
-  const [byTag, detailed] = await Promise.all([
-    Promise.all(
-      DIARY_QUICK_TAGS.map(async (tag) => ({
-        tag,
-        count: await prisma.analyticsEvent.count({
-          where: { ...base, meta: { path: ['tag'], equals: tag } },
-        }),
-      })),
-    ),
-    prisma.analyticsEvent.count({
-      where: { ...base, meta: { path: ['detailed'], equals: true } },
-    }),
-  ]);
-  return { byTag, detailed };
+  const count = await metaBreakdown(
+    prisma,
+    'diary_quick_save',
+    since,
+    'tag',
+    'detailed',
+  );
+  // Тег вне allow-list'а санитайзер не пропускает: сумма по тегам — все сохранения.
+  return {
+    byTag: DIARY_QUICK_TAGS.map((tag) => ({ tag, count: count(tag) })),
+    detailed: DIARY_QUICK_TAGS.reduce((n, tag) => n + count(tag, true), 0),
+  };
 }
 
 export interface NextStepCount {
@@ -71,29 +59,20 @@ export interface NextStepCount {
   count: number;
 }
 
-/** Переходы «Что дальше» за период, по парам from→to. JSON-фильтр Prisma, без сырого SQL. */
+/** Переходы «Что дальше» за период, по парам from→to. */
 export async function countDoneNextSteps(
   prisma: PrismaService,
   since: Date,
 ): Promise<NextStepCount[]> {
-  const pairs = NEXT_STEP_FROM.flatMap((from) =>
-    NEXT_STEP_TO.map((to) => ({ from, to })),
+  const count = await metaBreakdown(
+    prisma,
+    'done_next_step',
+    since,
+    'from',
+    'to',
   );
-  return Promise.all(
-    pairs.map(async ({ from, to }) => ({
-      from,
-      to,
-      count: await prisma.analyticsEvent.count({
-        where: {
-          name: 'done_next_step',
-          createdAt: { gte: since },
-          AND: [
-            { meta: { path: ['from'], equals: from } },
-            { meta: { path: ['to'], equals: to } },
-          ],
-        },
-      }),
-    })),
+  return NEXT_STEP_FROM.flatMap((from) =>
+    NEXT_STEP_TO.map((to) => ({ from, to, count: count(from, to) })),
   );
 }
 

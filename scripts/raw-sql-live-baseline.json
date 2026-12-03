@@ -91,6 +91,9 @@
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",
     "via": "test/e2e-support/stats-report.factory.ts"
   },
+  "src/bot/meta-breakdown.ts": {
+    "spec": "test/raw-sql-live-meta-breakdown.e2e-spec.ts"
+  },
   "src/bot/mode-card-metrics.service.ts": {
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",
     "via": "test/e2e-support/stats-report.factory.ts"
