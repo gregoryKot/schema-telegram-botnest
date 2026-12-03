@@ -1,11 +1,7 @@
 import { BookingCrisisNote } from './BookingCrisisNote';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
-import { VY, type Tr } from './slotsCopy';
+import { VY, requestHint, type Tr } from './slotsCopy';
 
-// Подсказка снижает сбор спецкатегории (сведения о здоровье, ст. 10 152-ФЗ): для записи хватит темы.
-export const requestHint = (tr: Tr) =>
-  tr('Хватит пары слов о теме. Диагнозы и подробности можно не писать — расскажешь на встрече.',
-    'Хватит пары слов о теме. Диагнозы и подробности можно не писать — расскажете на встрече.');
 /** Поле «Запрос» (необязательно) — общее для простой заявки (BookingForm) и слотов (BookingPicker); под ним кризисная карточка (правило №7). На /book не показывается: знакомому клиенту описывать проблему не нужно. Предел длины приходит от вызывающего: у двух ручек разные DTO (`BOOKING_MESSAGE_MAX` / `BOOKING_SLOT_MESSAGE_MAX`). ym-disable-keys: Вебвизор не пишет ввод — свободный текст клиента. */
 export function RequestField({ value, onChange, labelStyle, max, minHeight = 84, tr = VY }: { value: string; onChange: (v: string) => void; labelStyle: React.CSSProperties; max: number; minHeight?: number; tr?: Tr }) {
   return (

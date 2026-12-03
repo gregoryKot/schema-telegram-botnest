@@ -5,6 +5,7 @@ import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/con
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
 import { GuideClientBadge } from './GuideClientBadge';
 import { GuideRelated, type RelatedGroup } from './GuideRelated';
+import type { GuideLink } from './GuideLinkRows';
 import { GuideSection } from './GuideSection';
 import { GuideTechniques } from './GuideTechniques';
 import { modeGuideLook, schemaGuideLook } from './guideLook';
@@ -23,11 +24,11 @@ const WHOLE = new Set<string>(['goal', 'inSession']);
 /**
  * Лист статьи «Запросы и расстройства» на каркасе GuidePage с вкладками: «Кратко» — суть, цель, режимная модель и
  * типичные режимы со схемами строками (тап — их лист поверх); «Диагностика»; «На сессии» — что сказать клиенту, техники и работа в кабинете;
- * «Теория». Строка раздела — абзац, свёрнутый до первой фразы (кроме WHOLE), список — пунктами; пустой не рисуется.
+ * «Теория». В «Связано» под режимами и схемами — заметки «Для терапевта» о запросе (`notes`). Строка раздела — абзац, свёрнутый до первой фразы (кроме WHOLE), список — пунктами; пустой не рисуется.
  */
-export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpenSchema, onOpenTechnique, onPlan, onClose }: {
-  onPlan?: PlanFn; concern: ConcernGuide; techniques?: TechniqueGuide[]; onClose: () => void;
-  onOpenMode?: (id: string) => void; onOpenSchema?: (id: string) => void; onOpenTechnique?: (id: TechniqueId) => void;
+export function ConcernGuideSheet({ concern, techniques = [], notes = [], onOpenMode, onOpenSchema, onOpenTechnique, onOpenNote, onPlan, onClose }: {
+  onPlan?: PlanFn; concern: ConcernGuide; techniques?: TechniqueGuide[]; notes?: GuideLink[]; onClose: () => void;
+  onOpenMode?: (id: string) => void; onOpenSchema?: (id: string) => void; onOpenTechnique?: (id: TechniqueId) => void; onOpenNote?: (id: string) => void;
 }) {
   const at = articleAddress('concern', concern.id);
   const from = { kind: 'concern', id: concern.id } as const;
@@ -47,6 +48,7 @@ export function ConcernGuideSheet({ concern, techniques = [], onOpenMode, onOpen
   const groups: RelatedGroup[] = [
     { kind: 'mode', address: at('modeIds'), items: named(concern.modeIds, (id) => getModeById(id) ?? getProposedModeById(id)), look: modeGuideLook, onOpen: onOpenMode },
     { kind: 'schema', address: at('schemaIds'), items: named(concern.schemaIds, getSchemaById), look: schemaGuideLook, onOpen: onOpenSchema },
+    { kind: 'note', items: notes, onOpen: onOpenNote },
   ];
   return (
     <GuidePage

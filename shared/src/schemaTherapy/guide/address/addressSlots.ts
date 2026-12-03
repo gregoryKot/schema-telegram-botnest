@@ -124,6 +124,7 @@ export const SECTION_SLOT: Record<
     modeIds: 'related',
     schemaIds: 'related',
     techniques: 'related',
+    concernIds: 'related',
   },
   concern: {
     essence: 'lede',

@@ -6,7 +6,7 @@ import {
   MODE_GROUPS,
   SCHEMA_DOMAINS,
 } from '../schemaTherapyData';
-import { buildTechniqueGuides } from '../guide/index';
+import { buildConcernGuides, buildTechniqueGuides } from '../guide/index';
 import type { Tr } from '../guide/types';
 import { NEED_ORDER } from '../../needs/types';
 import type { KbIgnore, KbKind, KbTable } from './check';
@@ -27,6 +27,8 @@ export function kbIds(kind: KbKind): readonly string[] {
       return buildTechniqueGuides(tr).map((t) => t.id);
     case 'need':
       return NEED_ORDER;
+    case 'concern':
+      return buildConcernGuides(tr).map((c) => c.id);
   }
 }
 
@@ -61,7 +63,7 @@ const PART = (table: string) =>
 export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
   {
     file: 'shared/src/schemaTherapy/guide/noteLinks/',
-    why: 'поля связей заметок «Для терапевта» (modeIds, schemaIds, techniques): ключи — id заметки, сверка — guide/practiceNoteLinks.test.ts, kb/links.test.ts и kb/mentions.test.ts',
+    why: 'поля связей заметок «Для терапевта» (modeIds, schemaIds, techniques, concernIds): ключи — id заметки, сверка — guide/practiceNoteLinks.test.ts, kb/links.test.ts и kb/mentions.test.ts',
   },
   {
     file: 'shared/src/schemaTherapy/guide/address/addressRenamesSmi3.ts',

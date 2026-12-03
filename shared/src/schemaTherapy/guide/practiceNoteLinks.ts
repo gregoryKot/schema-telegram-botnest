@@ -4,6 +4,7 @@ import { PRACTICE_NOTE_LINKS_1 } from './noteLinks/part1';
 import { PRACTICE_NOTE_LINKS_2 } from './noteLinks/part2';
 import { PRACTICE_NOTE_LINKS_3 } from './noteLinks/part3';
 import { PRACTICE_NOTE_LINKS_4 } from './noteLinks/part4';
+import { PRACTICE_NOTE_CONCERNS } from './noteLinks/concerns';
 import type { NoteLinks } from './noteLinks/types';
 import type { PracticeNote } from './types';
 
@@ -14,10 +15,12 @@ export const PRACTICE_NOTE_LINKS: Readonly<Record<string, NoteLinks>> = {
   ...PRACTICE_NOTE_LINKS_4,
 };
 
-/** Заметки с полями связей из таблицы; заметка без строки остаётся как есть. */
+/** Заметки с полями связей из таблиц (режимы/схемы/техники и запросы); заметка без строки остаётся как есть. */
 export function withNoteLinks(notes: PracticeNote[]): PracticeNote[] {
   return notes.map((n) => {
     const links = PRACTICE_NOTE_LINKS[n.id];
-    return links ? { ...n, ...links } : n;
+    const concernIds = PRACTICE_NOTE_CONCERNS[n.id];
+    if (!links && !concernIds) return n;
+    return { ...n, ...links, ...(concernIds && { concernIds }) };
   });
 }
