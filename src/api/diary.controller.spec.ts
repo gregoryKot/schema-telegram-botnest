@@ -30,6 +30,12 @@ function makeController(overrides: Partial<DiaryService> = {}) {
   } as unknown as DiaryService;
   const tasksService = {
     checkStreakTasks: jest.fn().mockResolvedValue(undefined),
+    removeWithStreakRecount: jest.fn(
+      async (_u: bigint, remove: () => Promise<unknown>) => {
+        await remove();
+        return { ok: true };
+      },
+    ),
   } as unknown as TherapyTasksService;
   const notesRemoval = {
     withdrawCaseContribution: jest.fn().mockResolvedValue(undefined),
@@ -238,6 +244,19 @@ describe('DiaryController gratitude diary', () => {
     });
     expect(res).toEqual({ id: 3 });
     expect(tasksService.checkStreakTasks).toHaveBeenCalled();
+  });
+
+  it('удаление идёт через пересчёт заданий-серий с userId из req (№31)', async () => {
+    const { controller, diaryService, tasksService } = makeController();
+    const recount = tasksService.removeWithStreakRecount as jest.Mock;
+    await expect(
+      controller.deleteSchemaDiary(makeReq(8n), '15'),
+    ).resolves.toEqual({ ok: true });
+    await controller.deleteModeDiary(makeReq(8n), '16');
+    await controller.deleteGratitudeDiary(makeReq(8n), '17');
+    expect(recount).toHaveBeenCalledTimes(3);
+    expect(recount.mock.calls.every(([u]) => u === 8n)).toBe(true);
+    expect(diaryService.deleteGratitudeDiaryEntry).toHaveBeenCalledWith(8n, 17);
   });
 });
 

@@ -5,8 +5,9 @@ import { encrypt, decrypt } from '../utils/crypto';
 import { localDate, localMidnightUTC } from '../utils/tz';
 import { completeOfflineTask, deleteAssignedTask } from './assigned-task';
 import { streakProgress } from './streak-progress';
-import { STREAK_TASK_TYPES, tracksStreakProgress } from './streak-window';
+import { tracksStreakProgress } from './streak-window';
 import { closeExpiredStreaks, isOpenTask } from './streak-expire';
+import { closeFilledStreaks, removeWithStreakRecount } from './streak-sync';
 
 // Задачи пользователя (свои и назначенные терапевтом): создание, список,
 // завершение, стрик-прогресс и уведомление о назначении. Терапевтские
@@ -140,29 +141,22 @@ export class TherapyTasksService {
     return completeOfflineTask(this.prisma, therapistId, taskId, done);
   }
 
-  async checkStreakTasks(userId: bigint): Promise<void> {
-    const tasks = await this.prisma.userTask.findMany({
-      where: { userId, done: null, type: { in: [...STREAK_TASK_TYPES] } },
-    });
-    if (tasks.length === 0) return;
-    const now = new Date();
-    const tz = await this.clientTimezone(userId);
-    const progresses = await Promise.all(
-      tasks.map((t) => this.getStreakProgress(userId, t, tz)),
+  /** Отметка записана: набранные серии — «выполнено» (streak-sync.ts). */
+  checkStreakTasks(userId: bigint): Promise<void> {
+    return closeFilledStreaks(this.prisma, userId, () =>
+      this.clientTimezone(userId),
     );
-    const completed = tasks.filter(
-      (t, i) => progresses[i] >= (t.targetDays ?? 7),
+  }
+
+  /** Удаляет запись; набранные ею серии снова открыты (streak-sync.ts). */
+  removeWithStreakRecount(
+    userId: bigint,
+    remove: () => Promise<unknown>,
+  ): Promise<{ ok: true }> {
+    const tz = () => this.clientTimezone(userId);
+    return removeWithStreakRecount(this.prisma, userId, tz, remove).then(
+      () => ({ ok: true }),
     );
-    if (completed.length > 0) {
-      await Promise.all(
-        completed.map((t) =>
-          this.prisma.userTask.update({
-            where: { id: t.id },
-            data: { done: true, completedAt: now },
-          }),
-        ),
-      );
-    }
   }
 
   /** notifyTimezone клиента: в его днях лежат оценки и считаются серии. */

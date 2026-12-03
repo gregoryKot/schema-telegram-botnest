@@ -10,6 +10,7 @@
 // Серия с дня назначения (инцидент 2026-11-04, docs/INCIDENTS.md): окно
 // прогресса было «последние N суток», и клиент, отмечавшийся неделю до
 // назначения, закрывал задание на 7 дней первой оценкой в тот же день.
+import { Logger } from '@nestjs/common';
 import { TherapyTasksService } from './therapy-tasks.service';
 import { encrypt } from '../utils/crypto';
 import { renderTemplate } from '../notification/notification.templates';
@@ -333,6 +334,91 @@ describe('TherapyTasksService — авто-экспирация и авто-за
     await service.checkStreakTasks(CLIENT_A);
     expect(tasks[0].done).toBe(true); // прогресс(1) >= targetDays(1)
     expect(tasks[1].done).toBeNull(); // прогресс(1) < targetDays(5)
+  });
+});
+
+describe('TherapyTasksService — удаление записи пересчитывает серию (№31, П13 #1973)', () => {
+  const streak = (over: Record<string, unknown>) => ({
+    userId: CLIENT_A,
+    assignedBy: null,
+    type: 'diary_streak',
+    text: 't',
+    needId: null,
+    dueDate: null,
+    done: null,
+    completedAt: null,
+    createdAt: new Date(),
+    ...over,
+  });
+
+  it('засчитал → удалил → не сделано; закрытая руками и с вышедшим сроком не трогаются', async () => {
+    const { service, tasks, gratitudeDiary } = makeService();
+    const today = localDate('Europe/Moscow', new Date());
+    gratitudeDiary.push({ userId: CLIENT_A, date: today });
+    tasks.push(
+      streak({ id: 1, targetDays: 1 }),
+      // срок вышел — итог не переписывается
+      streak({
+        id: 2,
+        targetDays: 3,
+        done: true,
+        completedAt: new Date(),
+        createdAt: new Date(Date.now() - 10 * 86_400_000),
+      }),
+      // закрыта руками недобранной — удаление её не открывает
+      streak({ id: 3, targetDays: 5, done: true, completedAt: new Date() }),
+    );
+    await service.checkStreakTasks(CLIENT_A);
+    expect(tasks[0].done).toBe(true);
+
+    const remove = jest.fn(async () => {
+      gratitudeDiary.splice(0, 1);
+    });
+    await expect(
+      service.removeWithStreakRecount(CLIENT_A, remove),
+    ).resolves.toEqual({ ok: true });
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(tasks[0].done).toBeNull();
+    expect(tasks[0].completedAt).toBeNull();
+    expect(tasks[1].done).toBe(true);
+    expect(tasks[2].done).toBe(true);
+  });
+
+  it('удаление записи, без которой серия набрана, её не открывает', async () => {
+    const { service, tasks, gratitudeDiary, schemaDiary } = makeService();
+    const today = localDate('Europe/Moscow', new Date());
+    gratitudeDiary.push({ userId: CLIENT_A, date: today });
+    schemaDiary.push({ userId: CLIENT_A, createdAt: new Date() });
+    tasks.push(
+      streak({ id: 1, targetDays: 1, done: true, completedAt: new Date() }),
+    );
+    await service.removeWithStreakRecount(CLIENT_A, async () => {
+      schemaDiary.splice(0, 1);
+    });
+    expect(tasks[0].done).toBe(true);
+  });
+
+  it('сбой пересчёта не роняет удаление записи — только лог', async () => {
+    const { service, db, tasks, gratitudeDiary } = makeService();
+    const today = localDate('Europe/Moscow', new Date());
+    gratitudeDiary.push({ userId: CLIENT_A, date: today });
+    tasks.push(
+      streak({ id: 1, targetDays: 1, done: true, completedAt: new Date() }),
+    );
+    const remove = jest.fn(async () => undefined);
+    const findMany = db.userTask.findMany.getMockImplementation();
+    db.userTask.findMany
+      .mockImplementationOnce(findMany)
+      .mockRejectedValueOnce(new Error('db down'));
+    const log = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+    await expect(
+      service.removeWithStreakRecount(CLIENT_A, remove),
+    ).resolves.toEqual({ ok: true });
+    expect(remove).toHaveBeenCalled();
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
   });
 });
 

@@ -28,8 +28,6 @@ interface AuthRequest extends Request {
   webUser: { userId: bigint };
 }
 
-// uid()/parseId() — из request-utils (аудит 2026-07, 2в): «5abc» теперь 400, а не 5.
-
 @Controller('api/diary')
 @UseGuards(TelegramAuthGuard)
 export class DiaryController {
@@ -86,8 +84,9 @@ export class DiaryController {
 
   @Delete('schema/:id')
   async deleteSchemaDiary(@Req() req: AuthRequest, @Param('id') id: string) {
-    await this.diaryService.deleteSchemaDiaryEntry(uid(req), id32(id));
-    return { ok: true };
+    return this.tasksService.removeWithStreakRecount(uid(req), () =>
+      this.diaryService.deleteSchemaDiaryEntry(uid(req), id32(id)),
+    );
   }
 
   // ─── Mode Diary ───────────────────────────────────────────────────────────
@@ -117,16 +116,16 @@ export class DiaryController {
   @Delete('mode/:id')
   async deleteModeDiary(@Req() req: AuthRequest, @Param('id') id: string) {
     const entry = await this.diaryService.getModeDiaryEntry(uid(req), id32(id));
-    // Вклад разбора «Что случилось» уходит из карточки режима первым: упадёт
-    // вывод — запись цела, и удаление можно повторить.
+    // Вклад «Что случилось» уходит из карточки первым: упадёт — запись цела.
     if (entry.fromCase)
       await this.notesRemoval.withdrawCaseContribution(
         uid(req),
         entry.modeId,
         entry,
       );
-    await this.diaryService.deleteModeDiaryEntry(uid(req), id32(id));
-    return { ok: true };
+    return this.tasksService.removeWithStreakRecount(uid(req), () =>
+      this.diaryService.deleteModeDiaryEntry(uid(req), id32(id)),
+    );
   }
 
   // ─── Gratitude Diary ──────────────────────────────────────────────────────
@@ -162,7 +161,8 @@ export class DiaryController {
 
   @Delete('gratitude/:id')
   async deleteGratitudeDiary(@Req() req: AuthRequest, @Param('id') id: string) {
-    await this.diaryService.deleteGratitudeDiaryEntry(uid(req), id32(id));
-    return { ok: true };
+    return this.tasksService.removeWithStreakRecount(uid(req), () =>
+      this.diaryService.deleteGratitudeDiaryEntry(uid(req), id32(id)),
+    );
   }
 }
