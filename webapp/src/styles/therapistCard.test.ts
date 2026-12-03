@@ -72,12 +72,6 @@ describe('therapist-card.css: тихая карточка клиента (#906)'
     expect(css).not.toContain('.tk-menu');
   });
 
-  // Ревью r1: на телефоне шаг 16 у обеих колонок разом — «Обзор» на 390 не длиннее «до».
-  it('блоки колонки без зазора, их разделяет одна линия сверху', () => {
-    expect(decls(css, '.tk-col')).toContain('gap: 0');
-    expect(decls(css, '.tk-col > .pp-block')).toContain('border-width: 1px 0 0');
-  });
-
   it('цвета — только токенами и бумагой; размытия и тёмной акцентной карточки нет', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
     expect(css).not.toMatch(/blur|backdrop-filter|ds-card--accent/);

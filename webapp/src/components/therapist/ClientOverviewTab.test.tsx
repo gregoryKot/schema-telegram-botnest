@@ -46,7 +46,7 @@ describe('ClientOverviewTab', () => {
   it('совсем пустая карточка: «Заполнить концептуализацию →» слева; нет «Заданий нет» и «Плана работы нет»; приглашение офлайн-клиента остаётся', () => {
     const setClientTab = vi.fn();
     const { container } = render(<ClientOverviewTab selectedClient={client} detail={detailOf({ setClientTab })} />);
-    expect(heads(container as HTMLElement)).toEqual([]);
+    expect(heads(container as HTMLElement)).toEqual(['Не в приложении']);
     expect(screen.queryByText('Заданий нет')).toBeNull();
     expect(screen.queryByText('Плана работы нет')).toBeNull();
     expect(container.querySelector('.ov2-formula')!.childElementCount).toBe(0);
@@ -78,7 +78,8 @@ describe('ClientOverviewTab', () => {
     expect(Array.from(ov.children).map((c) => c.className.split(' ')[0])).toEqual(['ov2-top', 'ov2-work', 'ov2-formula']);
     expect(heads(ov.querySelector('.ov2-top') as HTMLElement)).toEqual(['Цель терапии']);
     const work = ov.querySelector('.ov2-work') as HTMLElement;
-    expect(heads(work)).toEqual([`Прошлая сессия · ${fmtDate(day(65))} · 2 месяца назад`, 'Задания · 1', 'План · в работе', 'Между сессиями', 'Что было сделано']);
+    expect(heads(work)).toEqual(['Прошлая сессия', 'Задания', 'План', 'Между сессиями', 'Что было сделано']);
+    expect([`${fmtDate(day(65))} · 2 месяца назад`, 'в работе'].map((t) => within(work).getByText(t).className)).toEqual(Array(2).fill('ds-list-sub ov2-sheet-sub'));
     expect(heads(ov.querySelector('.ov2-formula') as HTMLElement)).toEqual(['Схемы · 2', 'Режимы · 1']);
     expect(within(work).getByText('Текст заметки')).toBeTruthy();
     expect(within(work).getByText('Делали: Работа со стульями')).toBeTruthy();
@@ -90,6 +91,7 @@ describe('ClientOverviewTab', () => {
     expect(work.querySelector('.tk-entry .ds-list-title')!.textContent).toBe('Благодарность');
     expect(within(work).queryByText('Не в приложении')).toBeNull();
     expect(ov.querySelector('.ds-card, .ds-dot, .tone-tint, .tone-fill, .ds-chip')).toBeNull();
+    expect(work.querySelector('.ov2-sheet-count')!.textContent).toBe('1');
     expect(screen.queryByText('Заданий нет')).toBeNull();
   });
 
@@ -97,10 +99,10 @@ describe('ClientOverviewTab', () => {
     const setClientTab = vi.fn();
     const w = [{ id: 'w1', kind: 'technique', refId: 'chairwork', modeIds: [], schemaIds: [], needIds: [], fields: {} }];
     render(<ClientOverviewTab selectedClient={online} detail={detailOf({ setClientTab, notes: [note(1, day(0), '', w)] } as unknown as Partial<ClientDetail>)} />);
-    expect(screen.getByText(`Прошлая сессия · ${fmtDate(day(0))} · сегодня`)).toBeTruthy();
+    expect(screen.getByText(`${fmtDate(day(0))} · сегодня`)).toBeTruthy();
     expect(screen.getByText('Делали: Работа со стульями')).toBeTruthy();
     expect(screen.getByText('Заданий нет')).toBeTruthy();
-    expect(screen.queryByText(/^Задания · /)).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Задания' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Составить →' }));
     expect(setClientTab).toHaveBeenCalledWith('plan');
   });
@@ -122,7 +124,7 @@ describe('ClientOverviewTab', () => {
       notes: [note(1, day(3), long)],
       clientTasks: Array.from({ length: 7 }, (_, i) => task(i + 1)),
     } as unknown as Partial<ClientDetail>)} />);
-    const sec = screen.getByText('Задания · 7').closest('section') as HTMLElement;
+    const sec = screen.getByRole('heading', { name: 'Задания' }).closest('section') as HTMLElement;
     expect(sec.querySelectorAll('li')).toHaveLength(5);
     fireEvent.click(within(sec).getByRole('button', { name: 'ещё 2' }));
     expect(sec.querySelectorAll('li')).toHaveLength(7);

@@ -1,8 +1,9 @@
 /* Eyebrow встречи в шапке карточки клиента и редактор под ней. Ссылка — тап-цель 44, без роста строки. */
 .tk-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+/* Давность и ссылка переносятся вместе; точка-разделитель стоит в конце первой части, а не в начале строки. */
+.tk-eyebrow-tail { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
 .tk-eyebrow-rel { color: var(--text-sub); }
-.tk-eyebrow-rel::before { content: '· '; }
-.tk-eyebrow .tk-eyebrow-link { margin-left: 6px; }
+.tk-eyebrow:has(.tk-eyebrow-rel) > :first-child::after { content: ' ·'; }
 .tk-eyebrow .tk-eyebrow-link, .tk-meet-editor .tk-eyebrow-link {
   display: inline-flex; align-items: center; min-height: 44px; margin-block: -14px;
   color: var(--text-sub); font-size: 13px; letter-spacing: 0; text-transform: none; text-underline-offset: 3px;
