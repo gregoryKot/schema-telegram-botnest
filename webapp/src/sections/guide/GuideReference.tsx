@@ -13,7 +13,7 @@ import { buildReferenceBody } from './guideReferenceBody';
 import { buildAnswerSources, referenceAnswer } from './guideReferenceAnswer';
 import { GuideAnswerCard } from './GuideAnswerCard';
 import { GuideReferenceSkeleton } from './GuideReferenceSkeleton';
-import { useRouteGuideSheet } from './guideSheetRoute';
+import { useRouteGuideSheet } from './guideSheetRoute'; import { requestFind } from '../../components/findInPage/findRequest';
 import { useAddressSheet } from './guideAddressSheet';
 import { useReferenceSheets } from './useReferenceSheets';
 import { useReferenceClient } from './useReferenceClient';
@@ -48,8 +48,7 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
   const ref = useMemo(() => buildReference(texts, tr), [texts, tr]);
   const schemaGuides = useMemo(() => texts.buildSchemaDomainGuides(tr), [texts, tr]);
   const [tab, setTab] = useState<ReferenceTab>('modes');
-  const [query, setQuery] = useState('');
-  const [schemaView, setSchemaView] = useState<SchemaView>('list');
+  const [query, setQuery] = useState(''); const [schemaView, setSchemaView] = useState<SchemaView>('list');
   const { client, scope } = useReferenceClient(fixedClient);
   const { open, sheets, markCoping } = useReferenceSheets(texts, tr, client);
   const tabs = REFERENCE_TABS.filter((t) => ref[t.id].length > 0);
@@ -81,7 +80,8 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
       {schemaTable && <GuideSchemaTable groups={ref.schemas} guides={schemaGuides} onOpen={open} onMark={markCoping} />}
       {!schemaTable && (searching && found.length === 0
         ? <p className="ds-empty">Ничего не нашлось</p>
-        : <GuideReferenceList key={searching ? 'search' : tab} groups={searching ? found : ref[tab]} layout={referenceLayout(tab, searching)} onOpen={open} />)}
+        : <GuideReferenceList key={searching ? 'search' : tab} groups={searching ? found : ref[tab]} layout={referenceLayout(tab, searching)}
+            highlight={searching ? query : undefined} onOpen={searching ? (item) => { requestFind(query); open(item); } : open} />)}
       {sheets}
     </div>
   );
