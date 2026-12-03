@@ -26,7 +26,6 @@ function makeService(opts: {
   linked?: number;
   schemaLinked?: number;
   canvas?: number;
-  fullscreen?: number;
   saveRetry?: number;
   brief?: number;
   syncToMap?: number;
@@ -53,7 +52,6 @@ function makeService(opts: {
     concept_mode_linked: opts.linked ?? 0,
     concept_schema_linked: opts.schemaLinked ?? 0,
     concept_canvas_open: opts.canvas ?? 0,
-    concept_graph_fullscreen: opts.fullscreen ?? 0,
     concept_save_retry: opts.saveRetry ?? 0,
     concept_brief_open: opts.brief ?? 0,
     concept_sync_to_map: opts.syncToMap ?? 0,
@@ -120,7 +118,6 @@ describe('ConceptGraphMetricsService', () => {
       linked: 9,
       schemaLinked: 6,
       canvas: 4,
-      fullscreen: 5,
       groups: [{ userId: 1n }, { userId: 2n }, { userId: 3n }],
     });
     await expect(service.getMetrics()).resolves.toEqual({
@@ -129,7 +126,6 @@ describe('ConceptGraphMetricsService', () => {
       linked30: 9,
       schemaLinked30: 6,
       canvasOpen30: 4,
-      fullscreen30: 5,
       saveRetry30: 0,
       brief30: 0,
       syncToMap30: 0,
@@ -156,7 +152,6 @@ describe('ConceptGraphMetricsService', () => {
     expect(countedNames(groupBy)).toContain('concept_mode_linked');
     expect(countedNames(groupBy)).toContain('concept_schema_linked');
     expect(countedNames(groupBy)).toContain('concept_canvas_open');
-    expect(countedNames(groupBy)).toContain('concept_graph_fullscreen');
     expect(countedNames(groupBy)).toContain('concept_save_retry');
     expect(groupBy).toHaveBeenCalledTimes(3); // счётчики по имени, терапевты схемы и клиенты, открывшие свою
   });
@@ -169,7 +164,6 @@ describe('ConceptGraphMetricsService', () => {
       linked30: 0,
       schemaLinked30: 0,
       canvasOpen30: 7,
-      fullscreen30: 0,
       saveRetry30: 0,
       brief30: 0,
       syncToMap30: 0,
@@ -191,36 +185,6 @@ describe('ConceptGraphMetricsService', () => {
     );
   });
 
-  it('развороты на весь экран считаются отдельно: чужие события в их счёт не попадают', async () => {
-    const { service } = makeService({ fullscreen: 6 });
-    await expect(service.getMetrics()).resolves.toEqual({
-      opens30: 0,
-      therapists30: 0,
-      linked30: 0,
-      schemaLinked30: 0,
-      canvasOpen30: 0,
-      fullscreen30: 6,
-      saveRetry30: 0,
-      brief30: 0,
-      syncToMap30: 0,
-      syncFromMap30: 0,
-      needsRated30: 0,
-      sessionWork30: 0,
-      memoSaved30: 0,
-      guideModes30: 0,
-      guideSchemas30: 0,
-      guideTechniques30: 0,
-      guideAssign30: 0,
-      guideMarkDone30: 0,
-      guideJournalOpen30: 0,
-      guideJournalEntry30: 0,
-      ...NO_SHARE,
-    });
-    await expect(service.render()).resolves.toContain(
-      'Разворачивали схему на весь экран 6 раз',
-    );
-  });
-
   it('повторы сохранения после ошибки считаются отдельно и видны в /stats (#879)', async () => {
     const { service } = makeService({ saveRetry: 3 });
     await expect(service.getMetrics()).resolves.toEqual({
@@ -229,7 +193,6 @@ describe('ConceptGraphMetricsService', () => {
       linked30: 0,
       schemaLinked30: 0,
       canvasOpen30: 0,
-      fullscreen30: 0,
       saveRetry30: 3,
       brief30: 0,
       syncToMap30: 0,
@@ -335,7 +298,6 @@ describe('ConceptGraphMetricsService', () => {
       linked30: 0,
       schemaLinked30: 0,
       canvasOpen30: 0,
-      fullscreen30: 0,
       saveRetry30: 0,
       brief30: 0,
       syncToMap30: 0,
@@ -401,12 +363,10 @@ describe('ConceptGraphMetricsService', () => {
       linked: 2,
       schemaLinked: 3,
       canvas: 5,
-      fullscreen: 4,
       groups: [{ userId: 1n }, { userId: 2n }],
     });
     const text = await service.render();
     expect(text).toContain('Собирали карту из концептуализации 5 раз');
-    expect(text).toContain('Разворачивали схему на весь экран 4 раз');
     expect(text).not.toContain('Повторяли сохранение'); // 0 повторов — строки нет
     expect(text).toContain('Открывали 6 раз, терапевтов: 2');
     expect(text).toContain('Связи режимов заполняли 2 раз');

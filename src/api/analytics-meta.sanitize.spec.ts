@@ -740,7 +740,7 @@ describe('sanitizeMeta', () => {
 
   // Графическая концептуализация: текст связей режима — клиническая запись
   // (правило №7), в событие не попадает ни он, ни id клиента.
-  it('concept_graph_open/concept_mode_linked/concept_schema_linked/concept_canvas_open/concept_graph_fullscreen/concept_save_retry/concept_brief_open: meta игнорируется', () => {
+  it('concept_graph_open/concept_mode_linked/concept_schema_linked/concept_canvas_open/concept_save_retry/concept_brief_open: meta игнорируется', () => {
     const leak = {
       clientId: '555',
       origin: 'Голос отца',
@@ -751,7 +751,6 @@ describe('sanitizeMeta', () => {
     expect(sanitizeMeta('concept_mode_linked', leak)).toBeUndefined();
     expect(sanitizeMeta('concept_schema_linked', leak)).toBeUndefined();
     expect(sanitizeMeta('concept_canvas_open', leak)).toBeUndefined();
-    expect(sanitizeMeta('concept_graph_fullscreen', leak)).toBeUndefined();
     expect(sanitizeMeta('concept_save_retry', leak)).toBeUndefined();
     expect(sanitizeMeta('concept_brief_open', leak)).toBeUndefined();
   });

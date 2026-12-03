@@ -1,9 +1,7 @@
 // @vitest-environment jsdom
-// Шапка вкладки «Концептуализация» после теста с терапевтом (#879): одно главное —
-// статус сохранения и «Схема · Поля»; остальное в меню «⋯». Заголовка у вкладки
-// нет (#906): имя уже во вкладке шапки карточки. Сверка с YSQ и история версий —
-// свёрнутые раскрывашки под содержанием (общий ds-fold), а не правая колонка. В виде «Схема» корень вкладки несёт класс tcp--graph (узкие отступы,
-// чтобы на ноутбуке схеме хватило ширины на четыре колонки). Поверх НАСТОЯЩЕГО
+// Шапка вкладки «Концептуализация» (#879): статус сохранения, кнопки «Схема» и «Главное»;
+// остальное в меню «⋯». Заголовка у вкладки нет (#906): имя уже во вкладке шапки карточки.
+// Сверка с YSQ и история версий — свёрнутые раскрывашки под содержанием (общий ds-fold). Поверх НАСТОЯЩЕГО
 // useClientDetail, мок только сети.
 import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -31,7 +29,7 @@ vi.mock('../../api', () => ({
 import { api } from '../../api';
 import { ClientConceptTab } from './ClientConceptTab';
 import { useClientDetail } from './useClientDetail';
-import { ysqFoldTitle, actionStatusText } from './concept/conceptHeadText';
+import { ysqFoldTitle } from './concept/conceptHeadText';
 import { PHONE_MEDIA, DESKTOP_MEDIA } from '../../utils/phoneLayout';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
@@ -101,7 +99,7 @@ const itemLabel = (b: HTMLElement) => b.querySelector('.tcp-menu-text')!.firstEl
 describe('шапка: меню «⋯»', () => {
   it('до открытия второстепенных кнопок в документе нет; кнопка меню подписана и объявляет меню', async () => {
     await openTab();
-    for (const name of [/Экспорт/, /Скачать картинкой/, /На весь экран/, /холсте/]) {
+    for (const name of [/Экспорт/, /Скачать картинкой/, /холсте/]) {
       expect(screen.queryByRole('button', { name })).toBeNull();
     }
     expect(more().getAttribute('aria-haspopup')).toBe('menu');
@@ -109,28 +107,17 @@ describe('шапка: меню «⋯»', () => {
     expect(menu()).toBeNull();
   });
 
-  it('в виде «Схема» меню — экспорт, картинка, весь экран, холст; выбор закрывает меню', async () => {
+  it('меню — экспорт, сверка и история; картинки, экрана и холста в нём нет; выбор закрывает меню', async () => {
     await openTab();
     openMore();
     expect(more().getAttribute('aria-expanded')).toBe('true');
     const items = within(menu()!).getAllByRole('menuitem').map(itemLabel);
-    expect(items).toEqual(['Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2', 'Скачать картинкой', 'На весь экран', 'Открыть на холсте']);
+    expect(items).toEqual(['Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2']);
     // слева у каждого пункта — иконка-SVG (не глиф в подписи), для ридера скрыта
     for (const it of within(menu()!).getAllByRole('menuitem')) expect(it.firstElementChild!.matches('svg[aria-hidden="true"]')).toBe(true);
-    // Подсказки — строкой под названием, не в title: видны без наведения.
-    expect(within(menu()!).getByText(/четыре колонки/)).toBeTruthy();
-    expect(within(menu()!).getByText(/Новая графическая карта из этой схемы/)).toBeTruthy();
     expect(within(menu()!).queryAllByTitle(/./)).toEqual([]);
-    fireEvent.click(within(menu()!).getByRole('menuitem', { name: /На весь экран/ }));
+    fireEvent.click(within(menu()!).getByRole('menuitem', { name: /История версий/ }));
     expect(menu()).toBeNull();
-    expect(screen.getByRole('dialog', { name: 'Схема случая' })).toBeTruthy();
-    expect(mockApi.trackEvent).toHaveBeenCalledWith('concept_graph_fullscreen');
-  });
-
-  it('в виде «Поля» в меню экспорт, сверка и история (без картинки, экрана и холста)', async () => {
-    await openTab(concept({ modeIds: [], modeLinks: [] }));
-    openMore();
-    expect(within(menu()!).getAllByRole('menuitem').map(itemLabel)).toEqual(['Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2']);
   });
 
   // QA 2026-11: на пустом концепте экспорт молча ничего не делал.
@@ -214,51 +201,19 @@ describe('сверка и история — панели из меню «Ещё
   });
 });
 
-describe('actionStatusText: строка под шапкой', () => {
-  const tr = (ty: string) => ty;
-  const idle = { busy: false, failed: false };
-  const graph = (image = idle, canvas = idle) => ({ image: { ...image, download: () => {} }, canvas: { ...canvas, open: () => {} }, expand: () => {} });
-  it('отказ важнее занятости, занятость важнее «скопировано»; без событий — пусто', () => {
-    expect(actionStatusText(graph(), false, tr)).toBeNull();
-    expect(actionStatusText(undefined, true, tr)).toEqual({ err: false, text: 'Текст скопирован' });
-    expect(actionStatusText(graph({ busy: true, failed: false }), true, tr)).toEqual({ err: false, text: 'Готовлю картинку…' });
-    expect(actionStatusText(graph(idle, { busy: true, failed: false }), false, tr)).toEqual({ err: false, text: 'Переношу на холст…' });
-    expect(actionStatusText(graph({ busy: false, failed: true }, { busy: true, failed: false }), false, tr)?.err).toBe(true);
-    expect(actionStatusText(graph(idle, { busy: false, failed: true }), false, tr)?.text).toMatch(/перенести на холст/);
-  });
-  it('форма «вы» — через tr', () => {
-    const vy = (_: string, v: string) => v;
-    expect(actionStatusText(graph({ busy: false, failed: true }), false, vy)?.text).toBe('Не удалось сохранить картинку. Попробуйте ещё раз.');
-  });
-});
-
-describe('ширина под схему', () => {
-  it('корень вкладки несёт tcp--graph в виде «Схема» и теряет его в «Полях»', async () => {
+describe('шапка: кнопка «Схема»', () => {
+  it('«Схема» — кнопка-вызов диалога перед «Главное»; без клика листа нет', async () => {
     await openTab();
-    expect(root().classList.contains('tcp--graph')).toBe(true);
-    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
-    expect(root().classList.contains('tcp--graph')).toBe(false);
-    fireEvent.click(screen.getByRole('tab', { name: 'Схема' }));
-    expect(root().classList.contains('tcp--graph')).toBe(true);
+    expect(screen.queryByRole('tablist', { name: 'Вид концептуализации' })).toBeNull();
+    const btn = screen.getByRole('button', { name: 'Схема' });
+    expect(btn.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(btn.className).toBe('ds-btn ds-btn--secondary tcp-brief-btn');
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('провайдер сайта: вид — LineTabs quiet с чертой у выбранного, сводка — лист бумаги', async () => {
+  it('сводка «Коротко» — лист бумаги', async () => {
     await openTab();
-    const group = screen.getByRole('tablist', { name: 'Вид концептуализации' });
-    expect(group.className).toBe('lt-quiet lt-quiet--mark');
-    const active = within(group).getByRole('tab', { name: 'Схема' });
-    expect(active.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('region', { name: 'Коротко' }).className).toBe('pp-paper tcp-digest');
-  });
-
-  it('над схемой нет панели действий: кнопки только в листе «На весь экран»', async () => {
-    await openTab();
-    expect(screen.queryByRole('button', { name: /Скачать картинкой/ })).toBeNull();
-    openMore();
-    fireEvent.click(screen.getByRole('menuitem', { name: /На весь экран/ }));
-    const dialog = screen.getByRole('dialog', { name: 'Схема случая' });
-    expect(within(dialog).getByRole('button', { name: /Скачать картинкой/ })).toBeTruthy();
-    expect(within(dialog).getByRole('button', { name: 'Открыть на холсте' }).title).toMatch(/Новая графическая карта/);
   });
 });
 
@@ -296,16 +251,16 @@ describe('шапка: компьютер с заголовком, телефон
     expect(css).toMatch(/\.tcp-page \{[^}]*padding-top: 40px/);
   });
 
-  it('порядок в DOM шапки = видимому: заголовок, статус сохранения, «Схема · Поля», «Главное», «⋯» (Tab слева направо)', async () => {
+  it('порядок в DOM шапки = видимому: заголовок, статус сохранения, «Схема», «Главное», «⋯» (Tab слева направо)', async () => {
     await openTab();
     const head = root().querySelector('.tcp-head')!;
     expect(head.children[0].matches('.tcp-head-title')).toBe(true);
     const kids = Array.from(head.querySelector(':scope > .tcp-head-actions')!.children);
-    const idx = (sel: string) => kids.findIndex(k => k.matches(sel));
     expect(kids).toHaveLength(4);
-    expect(idx('.tcp-save')).toBe(0);
-    expect(idx('.lt-quiet')).toBe(1);
-    expect(idx('.tcp-brief-btn')).toBe(2);
-    expect(idx('.tcp-more')).toBe(3);
+    expect(kids[0].matches('.tcp-save')).toBe(true);
+    expect(kids[1].textContent).toBe('Схема');
+    expect(kids[2].matches('.tcp-brief-btn')).toBe(true);
+    expect(kids[2].textContent).not.toBe('Схема');
+    expect(kids[3].matches('.tcp-more')).toBe(true);
   });
 });

@@ -11,7 +11,6 @@ import type { AddSection } from './diagram/diagramTypes';
 import { ConceptGraphIntro } from './ConceptGraphIntro';
 import { ConceptGraphEmpty } from './ConceptGraphEmpty';
 import { openCards, type Open } from './conceptGraphOpen';
-import { useOpenRequest, type OpenRequest } from './useOpenRequest';
 import { ConceptGraphFooter } from './ConceptGraphFooter';
 import { ConceptModeEditor } from './ConceptModeEditor';
 import { ConceptSchemaEditor } from './ConceptSchemaEditor';
@@ -35,7 +34,6 @@ export function ConceptGraph({
   track,
   guide,
   markCounts,
-  focus,
 }: {
   source: ConceptGraphSource;
   onToggleMode: (modeId: string) => void;
@@ -47,13 +45,10 @@ export function ConceptGraph({
   guide?: ConceptGuideActions;
   /** Отметки «Про клиента» по статье (`schema:<id>`, `mode:<id>`) — счётчик на узле (#1484). */
   markCounts?: ReadonlyMap<string, number>;
-  /** Открыть редактор по просьбе снаружи (сводка «Коротко»). */
-  focus?: OpenRequest;
 }) {
   const tr = useTr();
   const [open, setOpen] = useState<Open>(null);
   const [add, setAdd] = useState<AddSection | null>(null);
-  useOpenRequest(focus, setOpen);
   const { markLinked, markSchemaLinked } = useConceptGraphTracking(track);
   const graph = buildConceptGraph(source, tr);
   const empty = graph.modeCount === 0 && graph.schemas.length === 0;

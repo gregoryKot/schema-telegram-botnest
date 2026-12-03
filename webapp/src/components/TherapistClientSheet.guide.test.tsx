@@ -36,6 +36,7 @@ vi.mock('../../../shared/src/schemaTherapy/guide', async () => {
     buildProposedModeGuides: () => [],
     buildProposedSchemaGuides: () => [],
     buildSchemaGuides: () => [],
+    buildConcernGuides: () => [],
     techniqueGuide: (_tr: unknown, id: string) => f.FIXTURE_TECHNIQUES.find((t) => t.id === id) ?? null,
   };
 });
@@ -89,6 +90,7 @@ async function openPlaque(figure = 'Уязвимый Ребёнок: связи'
   fireEvent.click(await screen.findByText('Анна'));
   await screen.findByText('Обзор');
   fireEvent.click(screen.getByText('Концептуализация'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Схема' })); // граф — только в листе «Схема случая»
   fireEvent.click(await screen.findByRole('button', { name: figure }));
   await screen.findByText('Обычно в методе');
 }
@@ -275,17 +277,6 @@ describe('TherapistClientSheet — журнал техник', () => {
     fireEvent.click(within(mode).getByRole('button', { name: 'Работа со стульями' }));
     const technique = screen.getByRole('dialog', { name: 'Работа со стульями' });
     fireEvent.click(within(technique).getByRole('button', { name: JOURNAL_LINK_LABEL }));
-    await journal();
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('из схемы «На весь экран»: лист схемы тоже закрывается', async () => {
-    await openPlaque();
-    fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /На весь экран/ }));
-    const full = await screen.findByRole('dialog', { name: 'Схема случая' });
-    fireEvent.click(within(full).getByRole('button', { name: 'Уязвимый Ребёнок: связи' }));
-    fireEvent.click(await within(full).findByRole('button', { name: JOURNAL_LINK_LABEL }));
     await journal();
     expect(screen.queryByRole('dialog')).toBeNull();
   });

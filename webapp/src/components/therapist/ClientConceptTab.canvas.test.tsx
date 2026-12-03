@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 // «Открыть на холсте» во вкладке «Концептуализация»: схема случая, которую видит
-// терапевт, становится новой картой режимов. Тест идёт по всей цепочке на
+// терапевт в листе «Схема», становится новой картой режимов. Тест идёт по всей цепочке на
 // НАСТОЯЩЕМ useClientDetail (мок только сети): кнопка → граф из живого источника
 // (с несохранёнными правками) → create → update с нодами → событие → переход.
 import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { AddressFormContext, type AddressForm } from '../../utils/addressForm';
 
@@ -30,6 +31,7 @@ vi.mock('../../api', () => ({
 import { api, reportClientError } from '../../api';
 import { ClientConceptTab } from './ClientConceptTab';
 import { useClientDetail } from './useClientDetail';
+import { openSchemaSheet } from './schemaSheet.test-helpers';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -69,20 +71,17 @@ function Harness({ withHandler = true }: { withHandler?: boolean }) {
 
 async function openTab(props: { withHandler?: boolean; form?: AddressForm } = {}) {
   render(
-    <AddressFormContext.Provider value={{ form: props.form ?? 'ty', setForm: vi.fn() }}>
-      <Harness withHandler={props.withHandler} />
-    </AddressFormContext.Provider>,
+    <MemoryRouter>
+      <AddressFormContext.Provider value={{ form: props.form ?? 'ty', setForm: vi.fn() }}>
+        <Harness withHandler={props.withHandler} />
+      </AddressFormContext.Provider>
+    </MemoryRouter>,
   );
   await screen.findByRole('button', { name: 'Ещё действия' }); // шапка вкладки без заголовка (#906)
 }
 
-// Действие живёт в меню «⋯ Ещё» шапки (#879); выбор пункта закрывает меню,
-// поэтому каждый вызов открывает его заново.
-const openMore = () => fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
-const canvasBtn = () => {
-  openMore();
-  return screen.getByRole('menuitem', { name: /холсте/ });
-};
+// Кнопка холста — в панели листа «Схема случая»; лист открывается кнопкой «Схема» в шапке.
+const canvasBtn = () => within(screen.getByRole('dialog', { name: 'Схема случая' })).getByRole('button', { name: /холст/ });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -102,34 +101,28 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('«Открыть на холсте»: где есть кнопка', () => {
-  it('в виде «Схема» в меню «⋯ Ещё», с подсказкой, что она делает', async () => {
+  it('в панели листа «Схема», с подсказкой; в меню «⋯ Ещё» её нет', async () => {
     await openTab();
+    fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
+    expect(screen.queryByRole('menuitem', { name: /холсте/ })).toBeNull();
+    fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('button', { name: /холсте/ })).toBeNull();
-    const btn = canvasBtn();
-    expect(btn.querySelector('.tcp-menu-text')!.firstElementChild!.textContent).toBe('Открыть на холсте');
-    // Подсказка — строкой под названием, видна без наведения (не в title).
-    expect(within(btn).getByText(/Новая графическая карта из этой схемы: можно двигать фигуры/)).toBeTruthy();
-    expect(btn.title).toBe('');
+    openSchemaSheet();
+    expect(canvasBtn().title).toMatch(/Новая графическая карта из этой схемы/);
   });
 
   it('вкладке некуда вести (нет onOpenCanvas) — кнопки нет, «Скачать картинкой» остаётся', async () => {
     await openTab({ withHandler: false });
-    openMore();
-    expect(screen.queryByRole('menuitem', { name: /холсте/ })).toBeNull();
-    expect(screen.getByRole('menuitem', { name: /Скачать картинкой/ })).toBeTruthy();
-  });
-
-  it('в виде «Поля» кнопки нет', async () => {
-    await openTab();
-    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
-    openMore();
-    expect(screen.queryByRole('menuitem', { name: /холсте/ })).toBeNull();
+    const dialog = openSchemaSheet();
+    expect(within(dialog).queryByRole('button', { name: /холсте/ })).toBeNull();
+    expect(within(dialog).getByRole('button', { name: /Скачать картинкой/ })).toBeTruthy();
   });
 });
 
 describe('«Открыть на холсте»: создание карты', () => {
   it('create → update с нодами схемы → событие → переход на созданную карту', async () => {
     await openTab();
+    openSchemaSheet();
     fireEvent.click(canvasBtn());
     await waitFor(() => expect(onOpenCanvas).toHaveBeenCalledWith(41));
 
@@ -150,8 +143,9 @@ describe('«Открыть на холсте»: создание карты', ()
 
   it('граф берётся из того, что видит терапевт: правка имени, ещё не доехавшая до сервера, попадает на карту', async () => {
     await openTab();
-    fireEvent.click(screen.getByRole('button', { name: 'Карающий Критик: связи' }));
-    fireEvent.change(screen.getByLabelText('Как называет клиент'), { target: { value: 'Судья Иванов' } });
+    const dialog = openSchemaSheet();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Карающий Критик: связи' }));
+    fireEvent.change(within(dialog).getByLabelText('Как называет клиент'), { target: { value: 'Судья Иванов' } });
     fireEvent.click(canvasBtn());
     await waitFor(() => expect(onOpenCanvas).toHaveBeenCalled());
 
@@ -160,17 +154,16 @@ describe('«Открыть на холсте»: создание карты', ()
     expect(critic.data.note).toBe('Ты опять всё испортил');
   });
 
-  it('пока карта создаётся, под шапкой строка словами, а пункт меню занят', async () => {
+  it('пока карта создаётся, кнопка в панели листа занята и говорит словами', async () => {
     let finish!: (v: unknown) => void;
     mockApi.createModeMap.mockReturnValue(new Promise((r) => { finish = r; }));
     await openTab();
+    openSchemaSheet();
     fireEvent.click(canvasBtn());
-    expect(await screen.findByText('Переношу на холст…')).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Переношу на холст…' })).toBeTruthy();
     expect((canvasBtn() as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.keyDown(document, { key: 'Escape' });
     finish({ id: 5 });
     await waitFor(() => expect(onOpenCanvas).toHaveBeenCalledWith(5));
-    expect((canvasBtn() as HTMLButtonElement).disabled).toBe(false);
   });
 });
 
@@ -178,6 +171,7 @@ describe('«Открыть на холсте»: отказ', () => {
   it('create упал — сообщение, переход не случился, события нет, отказ в телеметрии', async () => {
     mockApi.createModeMap.mockRejectedValue(new Error('500'));
     await openTab();
+    openSchemaSheet();
     fireEvent.click(canvasBtn());
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe('Не получилось перенести на холст. Попробуй ещё раз.');
@@ -193,6 +187,7 @@ describe('«Открыть на холсте»: отказ', () => {
   it('update упал — пустая карта удаляется, чтобы повтор не оставил вторую рядом', async () => {
     mockApi.updateModeMap.mockRejectedValue(new Error('500'));
     await openTab();
+    openSchemaSheet();
     fireEvent.click(canvasBtn());
     await screen.findByRole('alert');
     expect(mockApi.deleteModeMap).toHaveBeenCalledWith(41);
@@ -203,6 +198,7 @@ describe('«Открыть на холсте»: отказ', () => {
   it('форма «вы»: сообщение об отказе тоже на «вы»', async () => {
     mockApi.createModeMap.mockRejectedValue(new Error('500'));
     await openTab({ form: 'vy' });
+    openSchemaSheet();
     fireEvent.click(canvasBtn());
     expect((await screen.findByRole('alert')).textContent).toBe('Не получилось перенести на холст. Попробуйте ещё раз.');
   });
@@ -210,6 +206,7 @@ describe('«Открыть на холсте»: отказ', () => {
   it('повторная попытка после отказа снимает сообщение', async () => {
     mockApi.createModeMap.mockRejectedValueOnce(new Error('500'));
     await openTab();
+    openSchemaSheet();
     fireEvent.click(canvasBtn());
     await screen.findByRole('alert');
     fireEvent.click(canvasBtn());
