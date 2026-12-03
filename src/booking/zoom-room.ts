@@ -161,3 +161,12 @@ export async function listZoomMeetings(token: string): Promise<ZoomListed> {
   }
   return listFailed(`больше ${MAX_PAGES} страниц`);
 }
+
+/** Один живой GET того же списка, что у /scrub_foreign: хватает ли токену прав (page_size=1). */
+export async function checkZoomListAccess(token: string): Promise<ZoomListed> {
+  const res = await zoomCall(token, 'users/me/meetings?page_size=1', {
+    method: 'GET',
+  });
+  if (!res) return listFailed('нет ответа');
+  return res.ok ? { result: 'ok', meetings: [] } : failure(res);
+}
