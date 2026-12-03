@@ -122,6 +122,24 @@ describe('sortRoster', () => {
     expect(sortRoster([b, c, a], TODAY).map((x) => x.telegramId)).toEqual([3, 1, 2]);
   });
 
+  it('«Требуют внимания» — первой группой, внутри групп порядок прежний', () => {
+    const calmMeet = client({ telegramId: 1, name: 'Аня', daysSinceActive: 0, todayIndex: 5, nextSession: '2026-10-04T10:00' });
+    const calmA = client({ telegramId: 2, name: 'Борис', daysSinceActive: 1 });
+    const silentB = client({ telegramId: 3, name: 'Яна', daysSinceActive: 5 });
+    const silentMeet = client({ telegramId: 4, name: 'Юля', daysSinceActive: 4, nextSession: '2026-10-06T10:00' });
+    const neverA = client({ telegramId: 5, name: 'Вера' });
+    const off = offline({ telegramId: -6, name: 'Ада' });
+    const sorted = sortRoster([calmA, off, silentB, calmMeet, neverA, silentMeet], TODAY);
+    expect(sorted.map((c) => c.telegramId)).toEqual([4, 5, 3, 1, -6, 2]);
+  });
+
+  it('без «требуют внимания» порядок — встречи, затем имя', () => {
+    const b = client({ telegramId: 1, name: 'Борис', daysSinceActive: 0 });
+    const a = client({ telegramId: 2, name: 'Аня', daysSinceActive: 1 });
+    const meet = client({ telegramId: 3, name: 'Яна', daysSinceActive: 2, nextSession: '2026-10-05T09:00' });
+    expect(sortRoster([b, a, meet], TODAY).map((c) => c.telegramId)).toEqual([3, 2, 1]);
+  });
+
   it('сортирует по русскому алфавиту (ё и е рядом)', () => {
     const e = client({ telegramId: 1, name: 'Ева' });
     const yo = client({ telegramId: 2, name: 'Ёлка' });
