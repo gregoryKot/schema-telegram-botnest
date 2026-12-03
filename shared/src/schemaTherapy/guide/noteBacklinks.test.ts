@@ -11,11 +11,17 @@ describe('noteBacklinks: заметки «Для терапевта» на ли�
     ['mode', 'modeIds'],
     ['schema', 'schemaIds'],
     ['technique', 'techniques'],
-  ] as const)('%s: заметка, назвавшая запись в %s, есть в обратных ссылках', (to, field) => {
-    const note = notes.find((n) => (n[field]?.length ?? 0) > 0)!;
-    const target = note[field]![0];
-    expect(noteBacklinks(tr, to, target)).toContainEqual({ id: note.id, name: note.title });
-  });
+  ] as const)(
+    '%s: заметка, назвавшая запись в %s, есть в обратных ссылках',
+    (to, field) => {
+      const note = notes.find((n) => (n[field]?.length ?? 0) > 0)!;
+      const target = note[field]![0];
+      expect(noteBacklinks(tr, to, target)).toContainEqual({
+        id: note.id,
+        name: note.title,
+      });
+    },
+  );
 
   it('запись, на которую заметки не ссылаются, — пусто', () => {
     expect(noteBacklinks(tr, 'mode', 'no_such_mode')).toEqual([]);
