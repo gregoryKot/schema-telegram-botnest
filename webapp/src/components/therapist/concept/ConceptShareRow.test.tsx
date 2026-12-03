@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// «Показать клиенту» во вкладке «Концептуализация»: положение тумблера — с сервера
-// (концептуализация несёт sharedWithClientAt), нажатие зовёт PATCH и отражает ответ,
-// подпись говорит, что увидит клиент; отказ — строка ошибки, положение прежнее;
-// офлайн-клиенту строки нет. Поверх НАСТОЯЩЕГО useClientDetail, мок только сети.
+// «Показать клиенту» во вкладке «Концептуализация» — флажок в меню «⋯» и тихая строка под заголовком:
+// положение — с сервера (концептуализация несёт sharedWithClientAt), выбор пункта зовёт PATCH и отражает
+// ответ, подсказка пункта говорит, что увидит клиент; отказ — строка ошибки, положение прежнее;
+// офлайн-клиенту пункта и строки нет. Поверх НАСТОЯЩЕГО useClientDetail, мок только сети.
 import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -62,7 +62,12 @@ async function openTab(sharedAt: string | null, id = 7) {
   render(<MemoryRouter><Harness id={id} /></MemoryRouter>);
   await screen.findByRole('button', { name: 'Ещё действия' });
 }
-const toggle = () => screen.getByRole('switch', { name: 'Показать клиенту' });
+// Пункт живёт в меню «⋯»: меню открывается, если закрыто (выбор пункта его закрывает).
+const toggle = () => {
+  if (!screen.queryByRole('menu')) fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
+  return screen.getByRole('menuitemcheckbox', { name: 'Показать клиенту' });
+};
+const line = () => document.querySelector('.tcp-share-line')?.textContent;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -82,6 +87,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     expect(toggle().getAttribute('aria-checked')).toBe('false');
     const hint = document.getElementById(toggle().getAttribute('aria-describedby')!)!;
     expect(hint.textContent).toMatch(/Клиент увидит схему случая в «Мой терапевт», без истоков и задач терапии/);
+    expect(line()).toBe('Клиент не видит схему случая');
   });
 
   it('включение зовёт PATCH и отражает ответ: тумблер включён, подпись с днём показа, событие { on: true }', async () => {
@@ -90,7 +96,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     fireEvent.click(toggle());
     await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('true'));
     expect(mockApi.shareConceptualization).toHaveBeenCalledWith(7, true);
-    expect(screen.getByText(/Клиент видит схему случая с 6 ноя/)).toBeTruthy();
+    expect(line()).toMatch(/^Клиент видит схему случая с 6 ноя/);
     expect(CONCEPT_SHARED_EVENT).toBe('concept_shared');
     expect(mockApi.trackEvent).toHaveBeenCalledWith(CONCEPT_SHARED_EVENT, { on: true });
   });
@@ -117,6 +123,8 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
 
   it('офлайн-клиент (отрицательный id) — строки нет: показывать некому', async () => {
     await openTab(null, -57);
-    expect(screen.queryByRole('switch', { name: 'Показать клиенту' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
+    expect(screen.queryByRole('menuitemcheckbox', { name: 'Показать клиенту' })).toBeNull();
+    expect(line()).toBeUndefined();
   });
 });
