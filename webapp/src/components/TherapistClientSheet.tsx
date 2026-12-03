@@ -15,6 +15,7 @@ import { ClientListView } from './therapist/ClientListView';
 import { ClientHeader } from './therapist/ClientHeader';
 import { ClientOverviewTab } from './therapist/ClientOverviewTab';
 import { ClientConceptTab } from './therapist/ClientConceptTab';
+import { GuideTermScope } from './therapist/guide/GuideTermScope';
 import { ClientPlanTab } from './therapist/plan/ClientPlanTab';
 import { ClientSessionsTab } from './therapist/ClientSessionsTab';
 import { ClientTasksTab } from './therapist/ClientTasksTab';
@@ -142,7 +143,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
           <div className="therapist-scroll therapist-scroll--tabs tk-tabs-body" key={clientTab}>
             {tabLoading ? (
               <div aria-hidden><OverviewSkeleton tab={clientTab} /></div>
-            ) : detail.loadFailed ? <ClientLoadFailed onRetry={detail.retryLoad} /> : <>
+            ) : detail.loadFailed ? <ClientLoadFailed onRetry={detail.retryLoad} /> : <GuideTermScope detail={detail} onAssign={openAssign} onOpenJournal={openJournal}>
 
             {/* ── OVERVIEW ─────────────────────────────────────────────────────── */}
             {clientTab === 'overview' && (
@@ -199,7 +200,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
               />
             )}
 
-            </> /* end tabLoading ternary */}
+            </GuideTermScope> /* end tabLoading ternary */}
           </div>
         </div>
       )}
