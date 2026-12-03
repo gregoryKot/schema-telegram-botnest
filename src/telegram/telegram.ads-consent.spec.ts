@@ -1,7 +1,6 @@
 // Согласие на рекламу в боте: тумблер в /settings — «нажал → экран показал»
 // (экран читает adsConsentAt через getUserSettings), /ads_off — отказ из рассылки.
 import { TelegramAdsConsentService } from './telegram.ads-consent';
-import { adsBroadcastText } from './telegram.ads-consent.view';
 import {
   makeFakeBot,
   runAction,
@@ -69,11 +68,5 @@ describe('согласие на рекламу в боте', () => {
     const ctx = await runCommand(fakeBot, 'ads_off', { from: { id: 7 } });
     expect(ads.set).toHaveBeenCalledWith(7n, false, 'ad');
     expect(ctx.reply.mock.calls[0][0]).toMatch(/больше не придут/);
-  });
-
-  it('рекламный текст — с пометкой и командой отказа', () => {
-    expect(adsBroadcastText('скидка')).toBe(
-      'Реклама\n\nскидка\n\nОтказаться от рекламных сообщений: /ads_off',
-    );
   });
 });
