@@ -33,10 +33,14 @@ const PRACTICE_TAGS: readonly (readonly [string, string, string])[] = [
 /** index.html визитки: её карточка вместо продуктовой (ключ целиком: `og:image"`, не `og:image:alt`),
  *  без экрана загрузки продукта (`#boot`, внутри один свой `</div>`); тега нет — строка как есть. */
 export function practicePreviewHtml(html: string): string {
-  const titled = withoutProductBoot(html).replace(
-    /<title>[^<]*<\/title>/,
-    `<title>${PRACTICE_PREVIEW.title}</title>`,
-  );
+  const titled = withoutProductBoot(html)
+    // Цвет адресной строки — бумага визитки, как у theme.js (сверка: webapp/src/themeScript.test.ts).
+    .replace(/(<meta name="theme-color"[^>]*content=")#f6f2eb"/g, '$1#ffffff"')
+    .replace(/(<meta name="theme-color"[^>]*content=")#14141a"/g, '$1#111111"')
+    .replace(
+      /<title>[^<]*<\/title>/,
+      `<title>${PRACTICE_PREVIEW.title}</title>`,
+    );
   return PRACTICE_TAGS.reduce(
     (out, [attr, key, value]) =>
       out.replace(
