@@ -5,7 +5,7 @@ import { onFindRequest } from '../findInPage/findRequest';
 import { runPaletteRow } from './runPaletteRow';
 import type { CmdRow } from './cmdRow';
 
-const row = (kind: CmdRow['kind']): CmdRow => ({ key: `${kind}:1`, kind, group: 'g', label: 'Критик', action: vi.fn(), transient: true } as CmdRow);
+const row = (kind: CmdRow['kind']): CmdRow => ({ key: `${kind}:1`, kind, group: 'g', label: 'Критик', mark: { sign: 'sheets' }, search: 'Критик', action: vi.fn(), transient: true });
 
 describe('runPaletteRow и поиск на листе', () => {
   it('лист справочника по запросу — запрос уходит; раздел или пустой запрос — нет', () => {
