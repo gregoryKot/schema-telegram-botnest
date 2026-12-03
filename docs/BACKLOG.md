@@ -205,7 +205,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **«Повторы недели» доходят до MAX** (PR #PRNUM) — третий канал очереди после push и Telegram: личное сообщение ботом входа MAX (`src/notification/max-direct.ts`, `telegram.schedule-queue.max.ts`), адрес — привязка `AuthProvider` `max` в `SendSettings.maxUserId`.
+- ✅ **«Повторы недели» доходят до MAX** (PR #2171) — третий канал очереди после push и Telegram: личное сообщение ботом входа MAX (`src/notification/max-direct.ts`, `telegram.schedule-queue.max.ts`), адрес — привязка `AuthProvider` `max` в `SendSettings.maxUserId`.
 - ✅ **Справочник: заметки «Для терапевта» видны со статьи запроса** (PR #2169) — поле `PracticeNote.concernIds` (`guide/noteLinks/concerns.ts`, 26 заметок: РПП, ПРЛ, пары, дети, нейроотличие, ПТСР), ребро note→concern в `KB_LINKS`, группа «Для терапевта» в «Связано» листа запроса.
 - ✅ **Справочник: листы режима, схемы и техники показывают заметки «Для терапевта»** (PR #2168) — группа «Для терапевта» в «Связано» (`noteBacklinks`, `kb/concernLinks.ts` `notesLinkingTo`), тап — лист заметки поверх (`onOpenNote` в `useConceptGuide`); `usagesOfTechnique` не тронут: там разделы, которые зовут технику.
 - ✅ **Форма итогов сессии: облако ~100 капсул в «Что делали — добавить»** — на компьютере выбор вида пункта взял механику телефонного листа: поиск и свёрнутые группы, пункты капсулами (`SessionWorkPickerList` в `webapp/src/components/therapist/SessionWorkPickerSheet.tsx`) — #2165 (2026-12-03).
