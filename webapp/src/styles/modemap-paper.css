@@ -51,6 +51,18 @@
 .mm2-n--steps { min-width: 140px; min-height: 64px; max-width: 230px; }
 .mm2-n--steps > .mm2-n-text { padding: 28px 16px 12px; }
 
+/* Растянутая фигура (modeMap/nodeSize.ts): ширина — сохранённая, высота — не меньше сохранённой и текста. */
+.mm2-n.is-sized { max-width: none; }
+.mm2-n--box.is-sized { display: flex; flex-direction: column; }
+.mm2-n--box.is-sized > .mm2-n-face { flex: 1 1 auto; }
+/* Ручки размера у выбранной фигуры (NodeResizer): видимый кружок 12px, зона нажатия 44px. */
+.react-flow__resize-control.mm2-rs-handle {
+  width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box;
+  background: var(--bg-elev); border: 2px solid var(--accent); z-index: 5;
+}
+.react-flow__resize-control.mm2-rs-handle::before { content: ''; position: absolute; inset: -16px; }
+.react-flow__resize-control.mm2-rs-line { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+
 /* ── Таблетки схем в узле режима: тихая бумага домена, точка тона контура ── */
 .mm2-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 6px; }
 .mm2-pill {
