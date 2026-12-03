@@ -10,7 +10,6 @@
   display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 32px);
   padding: 4px 4px 4px 16px; border-radius: var(--r-16);
   background: var(--surface); color: var(--text); border: 1px solid var(--paper-sunk);
-  box-shadow: 4px 5px 0 var(--paper-sunk);
 }
 .find-bar-text { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 4px; }
 /* Кнопки — .ds-btn--icon (44 на телефоне); здесь только размер на компьютере и знак. */
