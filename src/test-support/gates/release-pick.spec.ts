@@ -117,6 +117,90 @@ describe('release-pick.mjs', () => {
     });
   });
 
+  // Инцидент 2026-12-03: выкатка вперёд с явным sha была принята за откат,
+  // замок молча заморозил прод на 15 часов.
+  describe('замок Release-Hold ставит только откат', () => {
+    const input = {
+      commits: [A, B, C],
+      runs: [done(A, 'success')],
+      deployed: B,
+    };
+
+    it('sha старее прода — откат: замок стоит', () => {
+      expect(pick(input, [`--sha=${C}`])).toMatchObject({
+        action: 'release',
+        sha: C,
+        hold: 'true',
+      });
+    });
+
+    it('sha новее прода — выкатка вперёд: замка нет', () => {
+      expect(pick(input, [`--sha=${A}`])).toMatchObject({
+        action: 'release',
+        sha: A,
+        hold: 'false',
+      });
+    });
+
+    it('прод вне окна коммитов или ветки ещё нет — это тоже вперёд, без замка', () => {
+      for (const deployed of [D, null]) {
+        expect(pick({ ...input, deployed }, [`--sha=${B}`]).hold).toBe('false');
+      }
+    });
+
+    it('выкатка вперёд стоящий замок не снимает — снимает только запуск без sha', () => {
+      const locked = { ...input, deployed: C, hold: true };
+      expect(pick(locked, [`--sha=${B}`])).toMatchObject({
+        action: 'release',
+        sha: B,
+        hold: 'true',
+      });
+      expect(pick(locked, ['--manual']).hold).toBeUndefined();
+    });
+  });
+
+  describe('замок пропускает срез — сигнал held', () => {
+    const locked = (holdSince: string, now: string) => ({
+      commits: [A, B, C],
+      dates: { [A]: '2026-12-03T10:00:00Z', [B]: '2026-12-02T10:00:00Z' },
+      runs: [done(A, 'success')],
+      deployed: C,
+      hold: true,
+      holdSince,
+      now: Date.parse(now),
+    });
+
+    it('после постановки замка прошёл срез и есть что выкатить — held', () => {
+      expect(
+        pick(locked('2026-12-03T08:11:00Z', '2026-12-03T20:05:00Z')),
+      ).toMatchObject({ action: 'none', held: 'true', mainRed: 'false' });
+    });
+
+    it('замок поставлен после последнего среза — откат свежий, тишина', () => {
+      expect(
+        pick(locked('2026-12-03T08:11:00Z', '2026-12-03T19:00:00Z')),
+      ).toMatchObject({ action: 'none', held: 'false' });
+    });
+
+    it('срез прошёл, но выкатывать нечего — тишина', () => {
+      const input = locked('2026-12-03T08:11:00Z', '2026-12-03T20:05:00Z');
+      expect(pick({ ...input, deployed: A }).held).toBe('false');
+      expect(pick({ ...input, runs: [done(A, 'failure')] }).held).toBe('false');
+    });
+
+    it('release.yml: held красит джобу при любом источнике, alarm напоминает с троттлингом', () => {
+      const yml = readFileSync(
+        join(__dirname, '../../../.github/workflows/release.yml'),
+        'utf8',
+      );
+      expect(yml).toContain("if: steps.pick.outputs.held == 'true'\n");
+      expect(yml).toContain('held: ${{ steps.pick.outputs.held }}');
+      expect(yml).toMatch(
+        /remind_hours: \$\{\{ needs\.release\.outputs\.held == 'true' && [1-9]\d* \|\| 0 \}\}/,
+      );
+    });
+  });
+
   it('после отката расписание молчит, ручной запуск без sha снимает замок', () => {
     const input = {
       commits: [A, B, C],
@@ -233,20 +317,24 @@ describe('release-pick.mjs', () => {
     );
   });
 
-  it('release-pick-live: даты коммитов берутся из commit.committer.date', () => {
+  it('release-pick-live: даты коммитов и дата замка берутся из commit.committer.date', () => {
     const live = join(__dirname, '../../../scripts/release-pick-live.mjs');
     const code = `
       const sha = 'a'.repeat(40);
       globalThis.fetch = async (url) => ({ ok: true, status: 200, json: async () =>
         url.includes('/commits?') ? [{ sha, commit: { committer: { date: '2026-12-02T10:00:00Z' } } }]
-        : url.includes('/runs') ? { workflow_runs: [] } : { commit: { message: 'x' } } });
+        : url.includes('/runs') ? { workflow_runs: [] }
+        : { commit: { message: 'x\\n\\nRelease-Hold: true', committer: { date: '2026-12-03T08:11:00Z' } } } });
       const { loadLive } = await import(${JSON.stringify(live)});
-      console.log(JSON.stringify((await loadLive()).dates));`;
+      const { dates, hold, holdSince } = await loadLive();
+      console.log(JSON.stringify({ dates, hold, holdSince }));`;
     const res = spawnSync('node', ['--input-type=module', '-e', code], {
       encoding: 'utf8',
     });
     expect(JSON.parse(res.stdout)).toEqual({
-      ['a'.repeat(40)]: '2026-12-02T10:00:00Z',
+      dates: { ['a'.repeat(40)]: '2026-12-02T10:00:00Z' },
+      hold: true,
+      holdSince: '2026-12-03T08:11:00Z',
     });
   });
 });
