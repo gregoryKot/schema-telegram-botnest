@@ -31,8 +31,8 @@ describe('BookingDto — рантайм-валидация публичного 
   it('без согласий — отказ по каждому из четырёх полей (152-ФЗ, ч. 1 ст. 9)', async () => {
     await expect(errorsFor({})).resolves.toEqual([
       'privacyAccepted',
-      'pdConsentAccepted',
       'privacyDoc',
+      'pdConsentAccepted',
       'pdConsentDoc',
     ]);
   });

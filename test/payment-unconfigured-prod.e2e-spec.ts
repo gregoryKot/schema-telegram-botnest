@@ -50,6 +50,8 @@ const bookBody = (type: string, startsAt: Date) => ({
   clientName: 'Проверка оплаты',
   clientContact: CONTACT,
   acceptedOffer: true,
+  pdConsentAccepted: true,
+  pdConsentDoc: '/booking/consent',
 });
 
 describe('e2e: прод без Robokassa не подтверждает платное без денег', () => {

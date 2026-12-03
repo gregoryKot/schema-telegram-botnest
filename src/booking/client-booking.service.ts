@@ -45,6 +45,7 @@ export interface ClientBookInput {
   durationMin: number;
   clientTimeZone?: string;
   currency?: Currency; // явный выбор (Р5): учитывается только при поясе без места
+  pdConsentDoc: string; // принятое согласие на ПДн (ClientBookDto требует отметку)
 }
 
 @Injectable()
@@ -132,6 +133,7 @@ export class ClientBookingService {
         clientChannel: who.channel,
         returning: false,
         acceptedOffer: true,
+        pdConsentDoc: input.pdConsentDoc,
         source: CLIENT_BOOKING_SOURCE,
         clientTimeZone: input.clientTimeZone,
         currency: input.currency,

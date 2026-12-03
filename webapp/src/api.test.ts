@@ -908,10 +908,11 @@ describe('бронирование / донаты / подписка — тел�
 
   it('bookSlot: POST с полным телом слота', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, { id: 1, cancelToken: 'tok', heldUntil: null, status: 'held' }));
-    await api.bookSlot({ startsAt: '2026-01-01T10:00:00Z', clientName: 'Аня', clientContact: '@anna' });
+    const body = { startsAt: '2026-01-01T10:00:00Z', clientName: 'Аня', clientContact: '@anna', pdConsentAccepted: true as const, pdConsentDoc: '/booking/consent' };
+    await api.bookSlot(body);
     const [url, init] = fetchMock.mock.calls[0];
     expect(String(url)).toContain('/api/booking/book');
-    expect(JSON.parse(init.body)).toEqual({ startsAt: '2026-01-01T10:00:00Z', clientName: 'Аня', clientContact: '@anna' });
+    expect(JSON.parse(init.body)).toEqual(body);
   });
 
   it('getBookingByToken: GET по токену', async () => {

@@ -49,7 +49,6 @@
 ## Следующее
 
 ### P1 — данные, деньги, вход, баг у пользователя
-- ⬜ **Согласие на ПДн из записи на консультацию не хранится отдельно** — `src/booking/book.dto.ts` (`acceptedOffer`), `src/booking/booking-data.ts` (`acceptedOfferAt`), `src/booking/client-booking.service.ts:134` (`acceptedOffer: true`); после двух отметок на экране сервер пишет одно поле, факт и дату согласия на ПДн не доказать отдельно. Схему не расширяли по брифу карточки. Доказано чтением кода.
 - ⬜ **Уведомления в приложении: проверить доставку на проде.** Владелец 2026-11-30: «уведомлений нет». Подсказка первого входа обещала напоминание без канала доставки и молчала о сбое включения — исправлено в `webapp/src/components/appShell/reminderHintCopy.ts`. Не проверено (облачной сессии прод недоступен): отвечает ли `GET /api/push/config` ключом (`VAPID_*`, `src/push/push-config.ts`) и что пишет строка веб-пушей в «Самопроверке» `/stats`. Попутно: кнопка «включить здесь» у подсказки для привязанных к Telegram убрана — осталась в «Настройках → Уведомления».
 
 ### P2 — заметно пользователю
@@ -209,6 +208,7 @@
 
 ## Сделано
 - ✅ **План работы на 375: цель терапии обрезана посреди строки** (PR #2163) — поле цели было `rows=2` без роста; теперь растёт с текстом (`field-sizing`, без него — шесть строк с прокруткой; `.pl-goal-area` в `webapp/src/styles/therapist-tabs.css`). Отступ заголовка фазы от номера на `main` уже есть (`.ph-head`, ~24px) — правки не понадобилось. Сверено снимками 375/1280.
+- ✅ **Согласие на ПДн из записи на слот хранится отдельно от оферты** (PR этой карточки) — `BookingPicker` и `ClientBookingSheet` шлют `pdConsentAccepted`/`pdConsentDoc` (`pdConsentPayload`), `BookDto` и `ClientBookDto` без них — 400 (общий `src/booking/pd-consent.dto.ts`), `Booking` пишет `pdConsentAt`, `pdConsentDoc`.
 - ✅ **Согласие на ПДн из формы «Написать» хранится на сервере** (PR #2164) — форма шлёт `privacyAccepted`/`pdConsentAccepted` и документы (`shared/src/booking/leadConsent.ts`), `BookingDto` без них — 400, `IntroLead` пишет `consentAt`, `privacyDoc`, `pdConsentDoc`.
 - ✅ **Одна залитая кнопка на пустых «Заданиях» на телефоне** (PR #2162) — назначение несёт только «+ Задание» шапки (`ClientQuickActions.tsx`, любая ширина); `ClientTasksTab.tsx` своих «Назначить первое задание» и «+ Назначить» больше не рисует; фиксирует `ClientTasksTab.primary.test.tsx`.
 - ✅ **Все клиенты: «требуют внимания» — выше остальных** — `sortRoster` (`webapp/src/components/therapist/rosterOrder.ts`) ставит их первой группой на всех ширинах (и в сайдбаре); внутри групп порядок прежний; тест — `rosterModel.test.ts`.
