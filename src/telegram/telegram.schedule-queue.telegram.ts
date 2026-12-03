@@ -3,7 +3,7 @@
 // Telegram — самостоятельный кусок, как шаг пуша (...queue.push.ts).
 //
 // Строка уже захвачена этим прогоном (notification-claim.ts). Исходы:
-//   нет адреса   → «некому доставить» (cancelledAt, telegram.schedule-queue.nowhere.ts);
+//   нет адреса   → шаг MAX (...queue.max.ts), там же «некому доставить»;
 //   только в приложение (PUSH_ONLY_TYPES) → снято, в Telegram не уходит;
 //   нет шаблона  → помечено отправленным в renderForQueue, причина в логе;
 //   ушло         → markSent;
@@ -17,7 +17,6 @@ import {
 } from '../notification/notification.types';
 import type { SendSettings } from '../bot/send-settings';
 import type { QueueDeps } from './telegram.schedule-queue';
-import type { NoAddressRows } from './telegram.schedule-queue.nowhere';
 import type { RowStep } from './telegram.schedule-queue.push';
 import { renderForQueue } from './telegram.schedule-queue.render';
 import type { QueueTick } from './telegram.schedule-queue.tally';
@@ -29,12 +28,8 @@ export async function sendRowByTelegram(
   s: SendSettings,
   tick: QueueTick,
   left: number,
-  nowhere: NoAddressRows,
-): Promise<Extract<RowStep, 'done' | 'stop'>> {
-  if (s.chatId === null) {
-    await nowhere.cancel(notif);
-    return 'done';
-  }
+): Promise<Extract<RowStep, 'done' | 'stop' | 'max'>> {
+  if (s.chatId === null) return 'max';
   // Сюда приходят и строки, у которых пропала подписка (gone в ...queue.push.ts).
   if (PUSH_ONLY_TYPES.includes(notif.type as NotificationType)) {
     await deps.notificationService.cancelOne(notif.id);
