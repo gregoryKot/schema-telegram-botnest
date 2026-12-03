@@ -4,6 +4,7 @@ import { getSchemaById } from '../../schemaTherapyData';
 import { needColor } from '../../../../shared/src/needs/needColors';
 import { NODE_PAPER_LC as P } from '../../../../shared/src/modeMap/nodePaperTone';
 import type { ModeNodeData } from './nodeStyle';
+import { nodeSize, sizeStyle } from './nodeSize';
 import { isPlainPaper, PLAIN_HUE, PLAIN_TONES } from './plainPaper';
 
 // Бумага фигуры холста (docs/archive/APP_2026-11.md, b34): заливка — бумага оттенка сущности,
@@ -75,6 +76,6 @@ export function nodePaper(type: string, d: ModeNodeData, selected?: boolean, ext
   const stroke = STROKE_PX[d.strokeWidth ?? 'normal'] ?? 1.5;
   const vars: Record<string, string | number> = { '--n-fill': ink.fill, '--n-line': ink.line, '--n-shade': ink.shade, '--n-sw': `${stroke}px` };
   if (hue !== null) vars['--h'] = hue;
-  const cls = ['mm2-n', extra, hue === null && 'is-own', d.fillFull ? 'is-full' : d.filled && 'is-filled', selected && 'is-selected'];
-  return { className: cls.filter(Boolean).join(' '), style: vars as CSSProperties, ink, stroke };
+  const cls = ['mm2-n', extra, hue === null && 'is-own', d.fillFull ? 'is-full' : d.filled && 'is-filled', selected && 'is-selected', nodeSize(d) && 'is-sized'];
+  return { className: cls.filter(Boolean).join(' '), style: { ...vars, ...sizeStyle(d) } as CSSProperties, ink, stroke };
 }
