@@ -250,6 +250,9 @@
 .pl-status:disabled { cursor: default; }
 .pl-text { max-width: 65ch; font-size: 15px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .pl-item.is-done .pl-text { color: var(--text-sub); }
+/* Пункт из справочника: его текст — кнопка к записи-источнику; тап-цель 44, подчёркивание — по наведению и фокусу. */
+.pl-text--link { display: block; min-height: 44px; padding: 0; border: 0; background: none; font-family: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--panel-line); text-underline-offset: 4px; }
+.pl-text--link:hover, .pl-text--link:focus-visible { text-decoration-color: currentColor; }
 .pl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
 .pl-tags { margin-top: 0; }
 .ds-link.pl-source { color: var(--text-sub); font-weight: 400; min-height: 44px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
@@ -265,6 +268,8 @@
 .pl-advice-head { min-height: 44px; display: flex; align-items: center; gap: 10px; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; }
 .pl-advice-head::after { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
 .pl-advice-head[aria-expanded='true']::after { transform: rotate(-135deg); }
+.pl-guide { display: flex; flex-direction: column; gap: 4px; }
+.ds-link.pl-guide-find { align-self: flex-start; min-height: 44px; }
 /* «Из плана» в форме итогов: строка пункта между линиями — слева отметка «работали» с текстом, справа меню «···». */
 .spb-group { display: flex; flex-direction: column; gap: 4px; }
 .spb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; border-top: 1px solid var(--panel-line); }
