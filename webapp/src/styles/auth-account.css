@@ -67,7 +67,7 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 .aa-secret { margin-top: 6px; padding: 10px; background: var(--paper-tint); border-radius: 8px; word-break: break-all; font-family: monospace; font-size: 11px; }
 
 /* Роль психолога — та же плоская группа, знак Talk строкой у подписи. */
-.aa-role-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-sub); }
+.aa-role-label { color: var(--text-sub); }
 .aa-role-note { font-size: 13px; line-height: 1.5; color: var(--text-sub); }
 .aa-role > .ds-btn { align-self: flex-start; }
 .aa-role-form { display: flex; flex-direction: column; gap: 8px; }
