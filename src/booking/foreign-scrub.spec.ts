@@ -372,4 +372,22 @@ describe('ForeignScrubCommand: комнаты Zoom вне базы', () => {
     );
     expect(text).toContain('Повтор безопасен: /scrub_foreign go');
   });
+
+  it('4711 на список: отчёт называет недостающие scopes приложения Zoom', async () => {
+    const message =
+      'Invalid access token, does not contain scopes:[meeting:read:list_meetings, meeting:read:list_meetings:admin].';
+    global.fetch = jest.fn((url: string, init?: RequestInit) =>
+      url.startsWith(LIST)
+        ? Promise.resolve({
+            ok: false,
+            status: 400,
+            json: () => Promise.resolve({ code: 4711, message }),
+          })
+        : fakeFetch(url, init),
+    );
+    const text = await makeCommand().report(true, NOW);
+    expect(text).toContain(
+      '(HTTP 400, код 4711: у приложения Zoom нет прав (scopes) meeting:read:list_meetings, meeting:read:list_meetings:admin)',
+    );
+  });
 });

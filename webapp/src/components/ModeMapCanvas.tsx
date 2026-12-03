@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { classifyNodeChanges } from './modeMap/nodeChanges';
+import { foldResized } from './modeMap/nodeSize';
 import {
   ReactFlow, Background, BackgroundVariant, Panel,
   addEdge, useReactFlow, useNodesInitialized, ConnectionMode,
@@ -145,11 +146,8 @@ export function ModeMapCanvas({ clientId, mapId, kind, nodes, edges, setNodes, s
     const { startMove, endMove, resizedIds } = classifyNodeChanges(changeset.toArray()); // v13: changeset, не массив
     if (startMove && !draggingRef.current) { draggingRef.current = true; pushHistory(); }
     onNodesChange(changeset);
-    // Mark nodes that were manually resized so rect nodes switch off auto-fit
-    if (resizedIds.length) {
-      setNodes(prev => prev.map(n => resizedIds.includes(n.id) && !(n.data as { _resized?: boolean })._resized
-        ? { ...n, data: { ...n.data, _resized: true } } : n));
-    }
+    // Ручка размера кладёт width/height в узел — переносим в data.size: лист растёт под текст (nodeSize.ts)
+    if (resizedIds.length) setNodes(prev => foldResized(prev, resizedIds));
     if (endMove) {
       draggingRef.current = false;
       // nodesRef updates on next render — defer save to read fresh positions

@@ -32,7 +32,7 @@ export function YsqTestCard({ progressAnswered, completedAt, onStart, onPaper, s
   const text = progressAnswered !== null
     ? 'Тест начат – прогресс сохранён, можно продолжить с того же места'
     : completedAt
-      ? 'Результаты, история прохождений и «поделиться» – внутри'
+      ? 'Тест схем: результаты'
       : tr('Определи схемы автоматически – 116 вопросов, 15–20 минут', 'Определите схемы автоматически – 116 вопросов, 15–20 минут');
   return (
     <div className="cs-test-box"><div className={`${onPaper ? 'pp-paper cs-test' : 'cs-test cs-test--white'}${solo ? ' cs-test--solo' : ''}`} style={{ '--h': YSQ.hue } as CSSProperties}>
