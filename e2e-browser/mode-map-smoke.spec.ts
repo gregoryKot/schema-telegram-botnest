@@ -115,4 +115,54 @@ test.describe('браузерный smoke: карта режимов', () => {
     expect(moved.position.x).toBeGreaterThan(0);
     expect(moved.position.y).toBeGreaterThan(0);
   });
+
+  test('у терапевта растянутая фигура сохраняет размер после перезагрузки', async ({
+    page,
+    api,
+  }) => {
+    await asTherapist(page, api);
+    api.overrides.set(
+      `GET /api/therapy/mode-maps/${OFFLINE_CLIENT.telegramId}`,
+      [META],
+    );
+    api.overrides.set(`GET /api/therapy/mode-maps/map/${META.id}`, MAP);
+    api.overrides.set(`PATCH /api/therapy/mode-maps/map/${META.id}`, MAP);
+    await page.goto(`/cabinet/${OFFLINE_CLIENT.urlCode}/maps`);
+    const figure = page.locator('.react-flow__node[data-id="c"]');
+    await expect(figure).toBeVisible();
+    const before = (await figure.boundingBox())!;
+    await figure.click();
+    const corner = figure.locator('.mm2-rs-handle.bottom.right');
+    await expect(corner).toBeVisible();
+    const saved = page.waitForRequest(
+      (r) =>
+        r.method() === 'PATCH' && r.url().endsWith(`/mode-maps/map/${META.id}`),
+    );
+    const h = (await corner.boundingBox())!;
+    await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(h.x + 120, h.y + 70, { steps: 8 });
+    await page.mouse.up();
+    const body = (await saved).postDataJSON() as typeof MAP;
+    const size = (
+      body.nodes.find((n) => n.id === 'c')!.data as {
+        size?: { w: number; h: number };
+      }
+    ).size;
+    expect(size?.w).toBeGreaterThan(0);
+    const after = (await figure.boundingBox())!;
+    expect(after.width).toBeGreaterThan(before.width + 40);
+    const k = await viewportScale(page); // после перезагрузки «Показать всё» может дать другой зум
+
+    api.overrides.set(`GET /api/therapy/mode-maps/map/${META.id}`, body); // сервер отдаёт то, что сохранили
+    await page.reload();
+    await expect(figure).toBeVisible();
+    await expect(page.locator('.react-flow__node')).toHaveCount(
+      MAP.nodes.length,
+    );
+    const k2 = await viewportScale(page);
+    const reopened = (await figure.boundingBox())!;
+    expect(reopened.width / k2).toBeCloseTo(after.width / k, -1);
+    expect(reopened.height / k2).toBeCloseTo(after.height / k, -1);
+  });
 });
