@@ -3,7 +3,8 @@ import { useIsMobile } from '../useIsMobile';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { BottomSheetShell } from '../BottomSheetShell';
 import { WORK_OPTION_GROUPS, type WorkOption } from '../../../../shared/src/therapy/sessionWork/names';
-import { filterWorkGroups, isWorkGroupExpanded } from '../../../../shared/src/therapy/sessionWork/pickerFilter';
+import { filterWorkGroups } from '../../../../shared/src/therapy/sessionWork/pickerFilter';
+import { isWorkGroupExpanded } from '../../../../shared/src/therapy/sessionWork/pickerGroups';
 
 /** Поиск и свёрнутые группы видов «Что делали» — общие для листа телефона и панели компьютера. */
 function SessionWorkPickerList({ onPick, chips }: { onPick: (o: WorkOption) => void; chips?: boolean }) {
