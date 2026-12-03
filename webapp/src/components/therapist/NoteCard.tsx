@@ -2,6 +2,7 @@ import { fmtDate } from '../../utils/format';
 import { pressable } from '../../utils/a11y';
 import { SignArt } from '../art/SignArt';
 import { Pebbles } from '../art/PaperArt';
+import { GuideTerm } from './guide/GuideTerm';
 import { noteLook } from './noteLook';
 import type { NoteItem } from './notesModel';
 
@@ -13,7 +14,7 @@ export function NoteCard({ item, expanded, onToggle }: { item: NoteItem; expande
       <div className="tb-note-head">
         <span className="pp-row-art" aria-hidden="true">{look.filled ? <Pebbles size="row" filled={3} /> : <SignArt sign={look.sign} size="row" />}</span>
         <div className="tb-note-main">
-          <span className="tb-note-title">{item.title}</span>
+          <span className="tb-note-title">{item.term ? <GuideTerm {...item.term} stop>{item.title}</GuideTerm> : item.title}</span>
           <span className="tb-note-type">{item.typeLabel}</span>
         </div>
         {item.date && <span className="tb-meta tb-nowrap tb-note-date">{fmtDate(item.date)}</span>}

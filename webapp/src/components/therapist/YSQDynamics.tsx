@@ -2,6 +2,7 @@ import { needDataColor } from '../needDataColor';
 import { fmtDate, momentDayKey } from '../../utils/format';
 import type { YsqHistoryEntry } from '../../../../shared/src/apiTypes';
 import type { YsqRow } from './ysqRows';
+import { GuideTerm } from './guide/GuideTerm';
 import { useIsMobile } from '../useIsMobile';
 import { seriesDashes, labelIndexes } from './ysqSeriesStyle';
 
@@ -57,7 +58,7 @@ export function YSQDynamics({ chronHist, top }: { chronHist: YsqHistoryEntry[]; 
             <svg width={26} height={8} aria-hidden="true">
               <line x1={0} x2={26} y1={4} y2={4} stroke={colorOf(r.id)} strokeWidth={2.5} strokeDasharray={dashOf[r.id] || undefined} />
             </svg>
-            <span>{r.name}</span>
+            <GuideTerm kind="schema" id={r.id}>{r.name}</GuideTerm>
           </div>
         ))}
       </div>

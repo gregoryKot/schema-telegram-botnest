@@ -215,6 +215,8 @@
 .sw-done-title { font-size: 15px; font-weight: 700; }
 .sw-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .sw-tag { background: var(--paper-sunk); color: var(--text-sub); }
+/* Метка-ссылка на запись справочника: чип линию не наследует — темнеет текст. */
+.cg-link:hover .sw-tag, .cg-link:focus-visible .sw-tag { color: var(--text); }
 .sw-done-field { font-size: 14px; line-height: 1.6; color: var(--text-sub); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* «План работы» (#1337, префикс pl-): цель — заметка «Обзора» (.tk-goal) с полем; рубрика — подпись и строки
