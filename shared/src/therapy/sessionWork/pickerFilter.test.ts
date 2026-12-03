@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { filterWorkGroups } from './pickerFilter';
+import { filterWorkGroups, isWorkGroupExpanded } from './pickerFilter';
 
 const groups = [
   {
@@ -25,5 +25,14 @@ describe('filterWorkGroups', () => {
     expect(r).toHaveLength(1);
     expect(r[0].options.map((o) => o.refId)).toEqual(['a']);
     expect(filterWorkGroups(groups, 'нет такого')).toEqual([]);
+  });
+});
+
+describe('isWorkGroupExpanded', () => {
+  it('свёрнута без поиска; раскрыта открытая, при поиске и из одного пункта', () => {
+    expect(isWorkGroupExpanded(groups[0], null, false)).toBe(false);
+    expect(isWorkGroupExpanded(groups[0], 'Техники', false)).toBe(true);
+    expect(isWorkGroupExpanded(groups[0], 'Своё', true)).toBe(true);
+    expect(isWorkGroupExpanded(groups[1], null, false)).toBe(true);
   });
 });

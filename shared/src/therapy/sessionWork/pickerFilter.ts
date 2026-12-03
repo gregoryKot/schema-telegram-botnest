@@ -15,3 +15,8 @@ export function filterWorkGroups(groups: Group[], query: string): Group[] {
     }))
     .filter((g) => g.options.length > 0);
 }
+
+/** Группа раскрыта: идёт поиск, её открыли или в ней один пункт (тогда без заголовка). */
+export function isWorkGroupExpanded(group: Group, openTitle: string | null, searching: boolean): boolean {
+  return searching || openTitle === group.title || group.options.length === 1;
+}

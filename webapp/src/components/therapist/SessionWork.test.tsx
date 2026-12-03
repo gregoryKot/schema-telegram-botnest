@@ -50,6 +50,11 @@ function Tab({ modeIds = ['vulnerable_child'] }: { modeIds?: string[] }) {
 }
 const click = (name: string | RegExp) =>
   fireEvent.click(screen.getByRole('button', { name }));
+// Вид пункта в выборе — через поиск: группы свёрнуты.
+const pick = (name: string) => {
+  fireEvent.change(screen.getByLabelText('Поиск'), { target: { value: name } });
+  click(name);
+};
 
 beforeEach(() => {
   create.mockClear();
@@ -58,7 +63,7 @@ beforeEach(() => {
 });
 
 describe('«Что делали» в форме итогов', () => {
-  it('пустое состояние — одна строка-кнопка; выбор вида тремя группами', () => {
+  it('пустое состояние — одна строка-кнопка; выбор вида свёрнутыми группами', () => {
     render(<Tab />);
     expect(
       screen.getByRole<HTMLButtonElement>('button', { name: 'Сохранить итог сессии' })
@@ -66,27 +71,20 @@ describe('«Что делали» в форме итогов', () => {
     ).toBe(true);
     click('Что делали на сессии — добавить');
     const picker = screen.getByRole('group', { name: 'Что делали: выбор' });
-    expect(
-      within(
-        within(picker).getByRole('group', { name: 'Техники' }),
-      ).getAllByRole('button'),
-    ).toHaveLength(113);
-    expect(
-      within(
-        within(picker).getByRole('group', { name: 'Упражнения' }),
-      ).getAllByRole('button'),
-    ).toHaveLength(8);
-    expect(
-      within(within(picker).getByRole('group', { name: 'Своё' })).getAllByRole(
-        'button',
-      ),
-    ).toHaveLength(1);
+    const options = (title: string) =>
+      within(within(picker).getByRole('group', { name: title })).getAllByRole('button');
+    expect(options('Техники')).toHaveLength(1); // только заголовок группы
+    fireEvent.click(within(picker).getByRole('button', { name: /^Техники/ }));
+    expect(options('Техники')).toHaveLength(1 + 113);
+    fireEvent.click(within(picker).getByRole('button', { name: /^Упражнения/ }));
+    expect(options('Упражнения')).toHaveLength(1 + 8);
+    expect(options('Своё')).toHaveLength(1);
   });
 
   it('пункт с режимом и полем сохраняется без текста и встаёт под записью', async () => {
     render(<Tab />);
     click('Что делали на сессии — добавить');
-    click('Рескриптинг в воображении');
+    pick('Рескриптинг в воображении');
     const item = screen.getByRole('group', {
       name: 'Рескриптинг в воображении',
     });
@@ -144,7 +142,7 @@ describe('«Что делали» в форме итогов', () => {
       target: { value: 'Песочница' },
     });
     click('Добавить ещё');
-    click('Безопасное место');
+    pick('Безопасное место');
     click('Убрать пункт «Безопасное место»');
     expect(
       screen.queryByRole('group', { name: 'Безопасное место' }),
@@ -180,7 +178,7 @@ describe('«Что делали» в форме итогов', () => {
     render(<Tab />);
     expect(listCustomModes).not.toHaveBeenCalled(); // пока пунктов нет, свои режимы не грузятся
     click('Что делали на сессии — добавить');
-    click('Работа со стульями');
+    pick('Работа со стульями');
     const item = screen.getByRole('group', { name: 'Работа со стульями' });
     fireEvent.click(within(item).getByRole('button', { name: /Режимы/ }));
     await act(async () => {});
