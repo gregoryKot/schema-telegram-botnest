@@ -12,8 +12,15 @@
   } catch (e) {
     t = null;
   }
+  // Визитка (kotlarewski.*): бумага белая/чёрная и тема системы, пока выбора нет (--pq-paper, useTheme(true)).
+  var card = /(^|\.)kotlarewski\./.test(location.hostname);
+  if (card && t !== 'dark' && t !== 'light') {
+    try {
+      t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    } catch (e) {}
+  }
   var root = document.documentElement;
   if (t === 'dark') root.setAttribute('data-theme', 'dark');
-  root.style.background = t === 'dark' ? '#14141a' : '#f6f2eb';
+  root.style.background = t === 'dark' ? (card ? '#111111' : '#14141a') : card ? '#ffffff' : '#f6f2eb';
   root.style.colorScheme = t === 'dark' ? 'dark' : 'light';
 })();

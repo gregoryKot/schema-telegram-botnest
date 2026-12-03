@@ -1,4 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
+import { lockTherapyClient } from './therapy-client-lock';
 import { resolveClaimConflict } from './therapy-invite-conflict';
 
 /**
@@ -17,14 +18,18 @@ export async function claimTherapyInvite(
 ): Promise<boolean> {
   const alias = dropAlias ? { clientAlias: null } : {};
   try {
-    const claimed = await prisma.therapyRelation.updateMany({
-      where: {
-        code,
-        status: 'pending',
-        clientId: null,
-        therapistId: { not: clientId },
-      },
-      data: { clientId, status: 'active', ...alias },
+    // Лок — общий со слиянием аккаунтов (merge-relations-client.ts).
+    const claimed = await prisma.$transaction(async (tx) => {
+      await lockTherapyClient(tx, clientId);
+      return tx.therapyRelation.updateMany({
+        where: {
+          code,
+          status: 'pending',
+          clientId: null,
+          therapistId: { not: clientId },
+        },
+        data: { clientId, status: 'active', ...alias },
+      });
     });
     return claimed.count === 1;
   } catch (e) {

@@ -307,3 +307,22 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
     );
   });
 });
+
+describe('theme-color визитки', () => {
+  it('бумага визитки вместо продуктовой, как в webapp/public/theme.js', () => {
+    const src = readFileSync(
+      join(__dirname, '..', 'webapp', 'index.html'),
+      'utf8',
+    );
+    expect(src).toContain('content="#f6f2eb"');
+    const page = practicePreviewHtml(src);
+    expect(page).toContain(
+      '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />',
+    );
+    expect(page).toContain(
+      '<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />',
+    );
+    expect(page).toContain('id="theme-color-meta" content="#ffffff"');
+    expect(page).not.toMatch(/theme-color[^>]*#(f6f2eb|14141a)/);
+  });
+});

@@ -20,13 +20,16 @@ const pending = {
 };
 
 function makeDb(updateMany: jest.Mock) {
-  return {
+  const db = {
+    $transaction: jest.fn((cb: (t: unknown) => unknown) => cb(db)),
+    $executeRaw: jest.fn().mockResolvedValue(0),
     therapyRelation: {
       findUnique: jest.fn().mockResolvedValue(pending),
       findFirst: jest.fn().mockResolvedValue(null),
       updateMany,
     },
-  } as unknown as PrismaService;
+  };
+  return db as unknown as PrismaService;
 }
 
 describe('joinTherapyAsClient — уникальность активной связи', () => {
@@ -93,10 +96,13 @@ describe('joinTherapyAsClient — уникальность активной св
 describe('joinTherapyAsClient — приглашение из офлайн-карточки', () => {
   const fromCard = { ...pending, id: 77, attachToId: 9 };
   const dbWith = (rel: unknown, alreadyConnected: unknown, count: number) => {
+    const updateMany = jest.fn().mockResolvedValue({ count });
     const tx = {
+      $executeRaw: jest.fn().mockResolvedValue(0),
       therapyRelation: {
         deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
         update: jest.fn().mockResolvedValue({}),
+        updateMany,
       },
     };
     const db = {
@@ -107,7 +113,7 @@ describe('joinTherapyAsClient — приглашение из офлайн-ка�
           .fn()
           .mockResolvedValueOnce(alreadyConnected)
           .mockResolvedValue(null),
-        updateMany: jest.fn().mockResolvedValue({ count }),
+        updateMany,
       },
     } as unknown as PrismaService;
     return { db, tx };
