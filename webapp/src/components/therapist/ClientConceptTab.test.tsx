@@ -146,21 +146,24 @@ afterEach(() => cleanup());
 describe('ClientConceptTab: поля — выбор режимов', () => {
   it('режим выбирается общим пикером и уходит в modeIds автосохранения', async () => {
     await openTab(concept({ modeIds: [], modeLinks: [] }));
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Карта режимов' })); // пустая карточка открывается кнопкой в «Коротко»
+    fireEvent.click(screen.getByRole('tab', { name: /^Режимы/ }));
+    fireEvent.click(screen.getByRole('button', { name: '+ Добавить режим' }));
     fireEvent.click(screen.getByRole('button', { name: /Уязвимый Ребёнок/ }));
     await waitFor(() => expect(saved()).toBeTruthy(), { timeout: 2500 });
     expect(saved().modeIds).toEqual(['vulnerable_child']);
-    expect(screen.getByText('Карта режимов')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Все режимы' })).toBeTruthy();
   });
 
-  it('с выбранными режимами: чипы только выбранных, «Изменить» открывает пикер, клик по режиму уходит в modeIds', async () => {
+  it('с выбранными режимами: перечня нет, пока не нажат «+ Добавить режим»; клик по режиму уходит в modeIds, «Готово» сворачивает', async () => {
     await openTab(concept());
+    fireEvent.click(screen.getByRole('tab', { name: /^Режимы/ }));
     expect(screen.queryByRole('button', { name: /Уязвимый Ребёнок/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Изменить: Карта режимов/ }));
+    fireEvent.click(screen.getByRole('button', { name: '+ Добавить режим' }));
     fireEvent.click(screen.getByRole('button', { name: /Уязвимый Ребёнок/ }));
     await waitFor(() => expect(saved()).toBeTruthy(), { timeout: 2500 });
     expect(saved().modeIds).toContain('vulnerable_child');
-    expect(screen.getByRole('button', { name: /Готово: Карта режимов/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
+    expect(screen.queryByRole('region', { name: 'Все режимы' })).toBeNull();
   });
 });
 

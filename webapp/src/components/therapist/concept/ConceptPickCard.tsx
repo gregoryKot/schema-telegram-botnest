@@ -1,44 +1,40 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import type { SignKey } from '../../../../../shared/src/theme/entityLook';
+import { PaperMark } from '../../../sections/guide/GuidePaperMark';
 
-// Карточка выбора вида «Поля»: в покое — заголовок, счётчик и только выбранное; полный перечень
-// (все схемы / все режимы / все запросы) раскрывает «Изменить», у пустой карточки — «Добавить».
+// Плитка «Запроса и целей» — бумажная карточка своего оттенка со знаком, как «Потребности» справочника: в покое — выбранное
+// или текст, «Изменить» (у пустой — «Добавить») раскрывает выбор или поле на месте, «Готово» сворачивает.
 // Открытый выбор сам не сворачивается: сняли последний чип — перечень остаётся под пальцем до «Готово».
-// Одна механика на все карточки («Актуальные схемы», «Карта режимов», «Запрос из справочника»).
 export function ConceptPickCard({
-  title, sub, selected, editor, children, empty = false,
+  title, hue, sign, selected, editor, children, empty = false,
 }: {
   title: string;
-  sub: string;
-  /** Ничего не выбрано: кнопка «Добавить» вместо «Изменить». */
+  hue: number;
+  sign: SignKey;
+  /** Ничего не выбрано или не написано: кнопка «Добавить» вместо «Изменить». */
   empty?: boolean;
-  /** Выбранное, только показать. */
+  /** Выбранное или текст, только показать. */
   selected: ReactNode;
-  /** Полный выбор. */
+  /** Выбор или поле. */
   editor: ReactNode;
-  /** Остаётся под выбранным в обоих видах. */
+  /** Под выбранным в обоих видах: откуда это. */
   children?: ReactNode;
 }) {
   const [editing, setEditing] = useState(false);
   const action = editing ? 'Готово' : empty ? 'Добавить' : 'Изменить';
   return (
-    <section className="tcp-pick">
-      <div className="ds-head-row tcp-pick-head">
-        <div className="tcp-pick-title">
-          <h3 className="ds-h3">{title}</h3>
-          <span className="ds-sub">{sub}</span>
-        </div>
-        <button
-          type="button"
-          className="ds-btn ds-btn--secondary"
-          aria-expanded={editing}
-          aria-label={`${action}: ${title}`}
-          onClick={() => setEditing((v) => !v)}
-        >
+    <section className="pp-paper tcp-tile" style={{ '--h': hue } as CSSProperties} aria-label={title}>
+      <div className="tcp-tile-head">
+        <PaperMark sign={sign} />
+        <h3 className="tcp-tile-title">{title}</h3>
+        <button type="button" className="ds-link tcp-tile-act" aria-expanded={editing} aria-label={`${action}: ${title}`} onClick={() => setEditing((v) => !v)}>
           {action}
         </button>
       </div>
-      {editing ? editor : selected}
-      {children}
+      <div className="tcp-tile-body">
+        {editing ? editor : selected}
+        {children}
+      </div>
     </section>
   );
 }

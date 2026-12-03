@@ -78,7 +78,7 @@ describe('ClientConceptTab: концептуализация не загрузи
   it('вместо пустых полей — плашка с «Повторить»; правка не уходит на сервер', async () => {
     render(<Harness />);
     expect((await screen.findByRole('alert')).textContent).toMatch(FAILED);
-    expect(screen.queryByText('Актуальные схемы')).toBeNull();
+    expect(screen.queryByRole('tablist', { name: 'Разделы концептуализации' })).toBeNull();
     expect(handle.current!.conceptLoad.failed).toBe(true); // handle — того же рендера, что плашка
 
     vi.useFakeTimers();
@@ -93,7 +93,7 @@ describe('ClientConceptTab: концептуализация не загрузи
     render(<Harness />);
     await screen.findByRole('alert');
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
-    await screen.findByText('Актуальные схемы');
+    await screen.findByRole('tablist', { name: 'Разделы концептуализации' });
     expect(screen.queryByText(FAILED)).toBeNull();
     expect(handle.current!.conceptLoad.failed).toBe(false); // handle — того же рендера, что поля
 

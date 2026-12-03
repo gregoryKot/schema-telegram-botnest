@@ -112,7 +112,7 @@ describe('шапка: меню «⋯»', () => {
     openMore();
     expect(more().getAttribute('aria-expanded')).toBe('true');
     const items = within(menu()!).getAllByRole('menuitem').map(itemLabel);
-    expect(items).toEqual(['Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2']);
+    expect(items).toEqual(['Главное на весь экран', 'Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2']);
     // слева у каждого пункта — иконка-SVG (не глиф в подписи), для ридера скрыта
     for (const it of within(menu()!).getAllByRole('menuitem')) expect(it.firstElementChild!.matches('svg[aria-hidden="true"]')).toBe(true);
     expect(within(menu()!).queryAllByTitle(/./)).toEqual([]);
@@ -202,18 +202,20 @@ describe('сверка и история — панели из меню «Ещё
 });
 
 describe('шапка: кнопка «Схема»', () => {
-  it('«Схема» — главная кнопка-вызов диалога перед «Главное»; без клика листа нет', async () => {
+  it('«Схема» — главная кнопка-вызов диалога; «Главное» — в меню «⋯»; без клика листа нет', async () => {
     await openTab();
     expect(screen.queryByRole('tablist', { name: 'Вид концептуализации' })).toBeNull();
     const btn = screen.getByRole('button', { name: 'Схема' });
     expect(btn.getAttribute('aria-haspopup')).toBe('dialog');
-    expect(btn.className).toBe('ds-btn ds-btn--primary tcp-brief-btn');
+    expect(btn.className).toBe('ds-btn ds-btn--primary tcp-schema-btn');
+    expect(screen.queryByRole('button', { name: 'Главное' })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('сводка «Коротко» — лист бумаги', async () => {
+  it('под шапкой — вкладки справочника: «Коротко», «Схемы», «Режимы», «Запрос и цели»', async () => {
     await openTab();
-    expect(screen.getByRole('region', { name: 'Коротко' }).className).toBe('pp-paper tcp-digest');
+    const tabs = within(screen.getByRole('tablist', { name: 'Разделы концептуализации' })).getAllByRole('tab');
+    expect(tabs.map((t) => t.textContent)).toEqual(['Коротко', 'Схемы1', 'Режимы1', 'Запрос и цели']);
   });
 });
 
@@ -223,43 +225,33 @@ describe('шапка: кнопка «Схема»', () => {
 /** Заголовок компьютерного блока для RegExp: скобки DESKTOP_MEDIA экранированы. */
 const DESK = `@media ${DESKTOP_MEDIA.replace(/[()]/g, '\\$&')}`;
 describe('шапка: заголовок на компьютере и телефоне', () => {
-  it('h2 «Концептуализация» виден везде, на телефоне 28px; меню — «⋯» без слова', async () => {
+  it('шапка справочника: eyebrow с именем, h2 «Концептуализация», подпись; на телефоне 28px; меню — «⋯» без слова', async () => {
     await openTab();
-    expect(root().querySelector('.tcp-head-title h2')?.textContent).toBe('Концептуализация');
-    expect(root().querySelector('.tcp-head-title .ds-sub')).toBeNull(); // подписи нет
+    const head = root().querySelector('.gr-head.tcp-head')!;
+    expect(head.querySelector('.ds-label')?.textContent).toMatch(/^Клиент · /);
+    expect(head.querySelector('h2')?.textContent).toBe('Концептуализация');
+    expect(head.querySelector('.pp-hero-text')?.textContent).toContain('одна карта случая');
     expect(more().classList.contains('ds-btn--icon')).toBe(true);
     expect(more().textContent?.trim()).toBe('⋯');
     expect(root().classList.contains('tcp-page')).toBe(true);
-    expect(root().classList.contains('u-pt40')).toBe(false);
     const css = readFileSync(join(__dirname, '../../styles/concept-graph.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const phoneAt = css.indexOf(`@media ${PHONE_MEDIA} {\n  .tcp-head`);
     expect(phoneAt).toBeGreaterThan(-1);
     const phone = css.slice(phoneAt);
     expect(phone.slice(0, phone.indexOf('\n}\n'))).toMatch(/\.pp-hero-title\.tcp-title \{ font-size: 28px; \}/);
-    // скрытия заголовка нет нигде
-    expect(css).not.toMatch(/\.tcp-head-title[^{]*\{[^}]*display: none/);
-    expect(css).toMatch(new RegExp(`${DESK} \\{\\s*\\.tcp-save \\{ margin-left: 0; \\}[\\s\\S]*?\\.tcp-more \\.ds-btn--icon \\{[^}]*width: auto`));
-    // на компьютере order не нужен: порядок в DOM = видимому (B1), order у статуса — только на телефоне
-    expect(css.slice(0, phoneAt)).not.toMatch(/\.tcp-(save|more)[^{]*\{[^}]*order:|\.tcp-head > \.lt-quiet \{[^}]*order/);
-    // группа действий: вне медиа растворена (телефон как раньше), на ≥768 неразрывная; принудительного переноса заголовка нет
-    expect(css).toMatch(/\n\.tcp-head-actions \{ display: contents; \}/);
-    expect(css).toMatch(new RegExp(`${DESK} \\{\\s*\\.tcp-head-actions \\{ display: inline-flex;[^}]*margin-left: auto`));
-    expect(css).not.toMatch(/\.tcp-head-title \{ flex-basis/);
+    expect(css).toMatch(/\.tcp-page \{[^}]*padding-top: 40px/);
     // раскрывашка «Как читать схему» на компьютере — по содержимому, не полоса
     expect(css).toMatch(new RegExp(`${DESK} \\{\\s*\\.tcp-graph \\[data-export-skip\\] > \\.ds-fold \\{ width: fit-content`));
-    expect(css).toMatch(/\.tcp-page \{[^}]*padding-top: 40px/);
   });
 
-  it('порядок в DOM шапки = видимому: заголовок, статус сохранения, «Схема», «Главное», «⋯» (Tab слева направо)', async () => {
+  it('порядок в DOM = видимому: заголовок, «Схема», «⋯»; под шапкой — строка статуса с сохранением справа', async () => {
     await openTab();
     const head = root().querySelector('.tcp-head')!;
-    expect(head.children[0].matches('.tcp-head-title')).toBe(true);
+    expect(head.children[0].matches('.pp-hero')).toBe(true);
     const kids = Array.from(head.querySelector(':scope > .tcp-head-actions')!.children);
-    expect(kids).toHaveLength(4);
-    expect(kids[0].matches('.tcp-save')).toBe(true);
-    expect(kids[1].textContent).toBe('Схема');
-    expect(kids[2].matches('.tcp-brief-btn')).toBe(true);
-    expect(kids[2].textContent).not.toBe('Схема');
-    expect(kids[3].matches('.tcp-more')).toBe(true);
+    expect(kids.map((k) => k.textContent)).toEqual(['Схема', '⋯']);
+    const line = head.nextElementSibling!;
+    expect(line.matches('.tcp-status-line')).toBe(true);
+    expect(line.lastElementChild!.matches('.tcp-status-saved')).toBe(true);
   });
 });

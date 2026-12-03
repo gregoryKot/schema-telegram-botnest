@@ -5,9 +5,6 @@ import { createContext, useContext } from 'react';
 export interface ConceptSkin {
   label: string;
   link: string;
-  card: string;
-  /** Раскладка сводки «Коротко» (ConceptDigest): заголовок и метка идут вместе с label. */
-  digest: Record<'head' | 'title' | 'list' | 'row' | 'term' | 'value', string>;
 }
 
 export const ConceptSkinContext = createContext<ConceptSkin | null>(null);

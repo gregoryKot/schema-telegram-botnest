@@ -165,8 +165,8 @@ describe('лист «Схема»: открытие и закрытие', () => 
   });
 });
 
-describe('лист «Схема»: правка видна в «Полях»', () => {
-  it('имя режима из листа после «Закрыть» — в превью строки записи и на сервере (сохранил → нашёл)', async () => {
+describe('лист «Схема»: правка видна во вкладке', () => {
+  it('имя режима из листа после «Закрыть» — в «Коротко» и на сервере (сохранил → нашёл)', async () => {
     await openTab();
     const dialog = openSheet();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Карающий Критик: связи' }));
@@ -174,8 +174,7 @@ describe('лист «Схема»: правка видна в «Полях»', (
     fireEvent.click(within(dialog).getByRole('button', { name: 'Закрыть' }));
     await waitFor(() => expect(sheet()).toBeNull());
 
-    const row = document.getElementById('tcp-rec-mode-punitive_critic')!.querySelector('.tcp-rec-row')!;
-    expect(row.textContent).toContain('Судья Иванов');
+    expect(within(document.querySelector('.tcp-brief') as HTMLElement).getByText('Судья Иванов')).toBeTruthy();
     await waitFor(() => expect(mockApi.saveConceptualization).toHaveBeenCalled(), { timeout: 4000 });
     expect((srv.state.modeLinks as { alias: string }[])[0].alias).toBe('Судья Иванов');
   });
