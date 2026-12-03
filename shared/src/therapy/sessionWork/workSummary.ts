@@ -10,6 +10,8 @@ export interface WorkSummaryRow {
   /** Устойчивый ключ строки: вид + id техники или упражнения, у «своего» — название. */
   key: string;
   kind: SessionWorkKind;
+  /** id техники или упражнения; у «своего» нет. */
+  refId?: string;
   title: string;
   /** Сколько дней это делали. */
   count: number;
@@ -96,7 +98,14 @@ export function workSummary(days: readonly SessionJournalDay[]): WorkSummary {
       done.add(key, day);
       const prev = rows.get(key);
       if (!prev)
-        rows.set(key, { key, kind: part.kind, title, count: 0, lastDay: day });
+        rows.set(key, {
+          key,
+          kind: part.kind,
+          refId: part.refId,
+          title,
+          count: 0,
+          lastDay: day,
+        });
       else if (day > prev.lastDay) prev.lastDay = day;
     }
   }

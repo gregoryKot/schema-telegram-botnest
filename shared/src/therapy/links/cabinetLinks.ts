@@ -21,6 +21,8 @@ const hole = (code: `CL${number}`): LinkRule => ({ hole: code });
 
 const REMOVE_CLIENT = at('src/therapy/remove-client.ts');
 const GUIDE_IS_SOURCE = why('справочник — сам источник');
+/** Имена схем, режимов, потребностей и техник из данных открывают запись справочника. */
+const GUIDE_TERMS = at('webapp/src/components/therapist/guide/GuideTerm.tsx');
 const CLIENT_WRITES = why(
   'пишет клиент в своём приложении: терапевт видит, но не правит',
 );
@@ -110,7 +112,7 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
   ModeMap: {
     add: at('src/therapy/mode-maps.service.ts'),
     remove: at('src/therapy/mode-maps.service.ts'),
-    openSource: hole('CL17'),
+    openSource: at('webapp/src/components/modeMap/NodeGuideLink.tsx'),
     onParentDelete: REMOVE_CLIENT,
     extra: {
       nodeRemove: why(
@@ -126,7 +128,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: why('сводка: своих записей не создаёт'),
     remove: why('сводка: своих записей не создаёт'),
     openSource: at('webapp/src/components/therapist/ClientOverviewLinks.tsx'),
-    extra: { search: hole('CL18') },
+    extra: { search: hole('CL18'), guideTerms: GUIDE_TERMS },
   },
   concept: {
     add: at('webapp/src/components/therapist/ClientConceptTab.tsx'),
@@ -134,9 +136,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     openSource: at(
       'webapp/src/components/therapist/concept/ConceptGuideBlock.tsx',
     ),
-    extra: {
-      guideTerms: at('webapp/src/components/therapist/guide/GuideTerm.tsx'),
-    },
+    extra: { guideTerms: GUIDE_TERMS },
   },
   plan: {
     add: at('webapp/src/components/therapist/plan/usePlanAdd.ts'),
@@ -146,28 +146,33 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
   mode_map: {
     add: at('webapp/src/components/modeMap/ModeMapTab.tsx'),
     remove: at('webapp/src/components/modeMap/ModeMapTab.tsx'),
-    openSource: hole('CL17'),
+    openSource: at('webapp/src/components/modeMap/NodeGuideLink.tsx'),
   },
   sessions: {
     add: at('webapp/src/components/therapist/ClientSessionsTab.tsx'),
     remove: at('webapp/src/components/therapist/SessionArchive.tsx'),
     openSource: at('webapp/src/components/therapist/SessionNoteExtras.tsx'),
-    extra: { deepLink: hole('CL19') },
+    extra: { deepLink: hole('CL19'), guideTerms: GUIDE_TERMS },
   },
   tasks: {
     add: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
     remove: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
     openSource: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
+    extra: {
+      guideTerms: at('webapp/src/components/therapist/TaskTitleText.tsx'),
+    },
   },
   ysq: {
     add: at('webapp/src/components/therapist/concept/YsqCrossAction.tsx'),
     remove: CLIENT_WRITES,
     openSource: why('результат теста клиента — сам источник'),
+    extra: { guideTerms: GUIDE_TERMS },
   },
   client_notes: {
     add: CLIENT_WRITES,
     remove: CLIENT_WRITES,
     openSource: hole('CL20'),
+    extra: { guideTerms: GUIDE_TERMS },
   },
 };
 

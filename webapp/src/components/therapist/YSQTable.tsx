@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { inkVars } from '../history/needInk';
+import { GuideTerm } from './guide/GuideTerm';
 import { deltaClass, fmtDelta, type YsqRow } from './ysqRows';
 
 // Таблица «Схемы» терапевта: средний балл, доля «5–6» и отметка «выражена» — как у клиента в «Выраженных схемах».
@@ -17,7 +18,7 @@ export function YSQTable({ rows, hasPrev }: { rows: YsqRow[]; hasPrev: boolean }
       {rows.map(r => (
         <div key={r.id} className={`tb-ysq-row${r.active ? ' is-active' : ''}`} style={inkVars(r.needId ?? '') as CSSProperties}>
           <span className="tb-ysq-name">
-            {r.name}
+            <GuideTerm kind="schema" id={r.id}>{r.name}</GuideTerm>
             {r.active && <span className="tb-ysq-mark">выражена</span>}
           </span>
           <div className="tb-bar">
