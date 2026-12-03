@@ -42,6 +42,8 @@ const GONE = [
   '.tk-card-label', '.tk-next-edit', '.tk-next-sub', '.tk-action', '.tk-actions-grid', '.tk-hint', '.tk-block', '.tk-day',
   // b30: цветные квадратики-буллеты, плитки доменов с подложкой и колонки режимов с чертой ушли в SignGroup.
   '.tk-group', '.tk-groups--tiles', '.tk-groups--cols', '.tk-missing', '.tk-missing-text',
+  // Режимы на «Обзоре» — строкой SelectedModes, как в «Концептуализации»: групп на бумаге нет.
+  '.tk-groups-box', '.tk-groups', '.tk-item',
 ];
 
 describe('therapist-card.css: тихая карточка клиента (#906)', () => {
@@ -103,14 +105,8 @@ describe('therapist-card.css: имя, заметка, действия сайд�
   });
 });
 
-// b30: «Обзор» — живая бумага. Группы схем и режимов — SignGroup в две колонки по ширине самой колонки
-// (контейнер), «Встречи» — лист неба, трекер — лист соломы; белые листы — тень сплошным слоем.
+// b30: «Обзор» — живая бумага: «Встречи» — лист неба, трекер — лист соломы; белые листы — тень сплошным слоем.
 describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
-  it('группы — колонки по контейнеру, а не по окну', () => {
-    expect(decls(css, '.tk-groups-box')).toContain('container: tk-groups / inline-size');
-    expect(css).toMatch(/@container tk-groups \(min-width: 520px\) \{ \.tk-groups \{ grid-template-columns: repeat\(2/);
-  });
-
   it('белый лист — тонкая линия, без тени (сдвинутая тень только у .pp-leaf--anchor)', () => {
     // Один лист на кабинет — .pp-leaf (paper.css, ревью r1); .tk-leaf задаёт только поля.
     expect(decls(paper, '.pp-leaf')).toMatch(/box-shadow: 0 0 0 1px var\(--panel-line\)/);

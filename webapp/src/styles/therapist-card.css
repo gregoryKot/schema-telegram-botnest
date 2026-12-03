@@ -85,21 +85,6 @@
 .pp-block.tk-goal { gap: 0; }
 .tk-text { margin: 8px 0 2px; font: 400 20px/1.35 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .tk-goal .ds-link { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; }
-/* Группы схем и режимов (PaperGroups → SignGroup): в колонку на узком, в две — с 520px самой колонки. */
-.tk-groups-box { container: tk-groups / inline-size; min-width: 0; }
-.tk-groups { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
-@container tk-groups (min-width: 520px) { .tk-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-/* Узкая колонка (телефон): группа компактнее (ревью r1, «Обзор» на 390 был на 11% длиннее «до») — знак 44 в строке
-   подписи, поля листа и строк меньше; строка схемы ≤56px. Вид SignGroup клиента не меняется (правило — здесь). */
-@container tk-groups (max-width: 519px) {
-  .tk-groups { gap: 8px; }
-  .tk-groups .sg-group { padding: 8px 10px 10px; border-radius: var(--r-16); }
-  .tk-groups .sg-head { margin: 2px 2px 6px; gap: 10px; }
-  .tk-groups .sg-sign, .tk-groups .sg-sign .pp-art--square { width: 44px; }
-  .tk-groups .tk-item { padding: 8px 2px; }
-}
-.tk-item { padding: 10px 2px; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
-.tk-item + .tk-item { border-top: 1px solid var(--sg-rule); }
 /* Блоки «Обзора» между линиями (.pp-block, #1674): заметка сессии, записи, «О клиенте», «Приложение». Линия — одна, сверху (.tk-col). */
 .pp-block.tk-leaf { gap: 10px; }
 .pp-block.tk-leaf > .ds-btn { align-self: flex-start; } /* колонка блока тянет детей; кнопка — по тексту */
