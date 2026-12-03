@@ -36,7 +36,7 @@ function Probe() {
   const c = useModeMapConcept();
   return <div data-testid="probe">{c && c !== 'failed' ? c.modeIds.join(',') : String(c)}</div>;
 }
-function Harness({ nodes, edges = [], kind = 'problem' }: { nodes: GraphNode[]; edges?: GraphEdge[]; kind?: ModeMapKind }) {
+function Harness({ nodes, edges = [], kind = 'concept' }: { nodes: GraphNode[]; edges?: GraphEdge[]; kind?: ModeMapKind }) {
   return (
     <ModeMapConceptProvider clientId={7} kind={kind} nodes={nodes} edges={edges}>
       <ConceptSyncLine onAddToMap={generate} />
@@ -59,13 +59,13 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 describe('useConceptSync — холст → поля', () => {
   it('пока концептуализация грузится — скелетон строки, без текста и кнопок', () => {
     getConceptualization.mockReturnValue(new Promise(() => {}));
-    const { container } = render(<Harness nodes={[CHILD]} />);
+    const { container } = render(<Harness nodes={[CHILD]} kind="concept" />);
     expect(container.querySelector('.mm2-sync[aria-busy="true"] .skel')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('открытие карты ничего не пишет, даже если на ней режим, которого нет в полях', async () => {
-    render(<Harness nodes={[CHILD, CRITIC]} />);
+    render(<Harness nodes={[CHILD, CRITIC]} kind="concept" />);
     await settle();
     await waitDelay();
     expect(appendConceptualization).not.toHaveBeenCalled();
@@ -145,6 +145,15 @@ describe('useConceptSync — холст → поля', () => {
     rerender(<Harness nodes={[CHILD]} />);
     await waitDelay();
     expect(appendConceptualization).not.toHaveBeenCalled();
+  });
+
+  it('карта режимов, ситуации, холст — срез: в поля не пишет, строки связи нет', async () => {
+    const { rerender, container } = render(<Harness nodes={[CHILD]} kind="personality" />);
+    await settle();
+    rerender(<Harness nodes={[CHILD, CRITIC]} kind="personality" />);
+    await waitDelay();
+    expect(appendConceptualization).not.toHaveBeenCalled();
+    expect(container.querySelector('.mm2-sync')).toBeNull();
   });
 
   it('карта пары в поля не пишет и говорит об этом', async () => {
