@@ -1,15 +1,13 @@
 // @vitest-environment jsdom
-// «Обзор» карточки клиента (#906; живая бумага — b30): цель — заметка между линиями, схемы — строка на домен
-// текстом, режимы — строкой со знаком группы (SelectedModes) — оба как в «Концептуализации»; у записи — знак типа (noteLook) и тип тихой подписью вместо плашки; редкие действия — в «⋯» шапки.
-// «Карта режимов» показывает режимы из концептуализации, поэтому «Редактировать →»
-// ведёт туда, где их правят, — во вкладку «Концептуализация», а не на холст
-// (QA 2026-10-26: ссылка открывала пустой холст).
+// «Обзор» карточки клиента: три группы (верх → работа → формула), схемы и режимы — строкой на группу (TermGroups,
+// как в «Главном»), у записи — знак типа и тип тихой подписью; ссылок на соседние вкладки нет.
 import { useState } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, within, fireEvent } from '@testing-library/react';
 import { ClientOverviewTab } from './ClientOverviewTab';
 import type { ClientDetail } from './clientSheetTypes';
 import type { TherapyClientSummary } from '../../api';
+import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
 import { makeClientDetail } from './clientDetail.test-helpers';
 
 afterEach(cleanup);
@@ -18,7 +16,7 @@ const client = { telegramId: -1, name: 'Анна', streak: 0, meetingDays: [], n
 const detailOf = makeClientDetail;
 
 describe('ClientOverviewTab', () => {
-  it('цель, схемы, режимы, заметка и записи — подписи-заголовки h2; схемы — строкой на домен, режимы — строкой без бумаги', () => {
+  it('цель, заметка, записи, схемы и режимы — h2; группы в DOM: верх → работа → формула; ссылок-дублей вкладок нет', () => {
     const { container } = render(
       <ClientOverviewTab selectedClient={client} detail={detailOf({
         localConcept: { goals: 'Меньше самокритики' },
@@ -28,31 +26,25 @@ describe('ClientOverviewTab', () => {
         clientDiary: [{ type: 'gratitude', date: '2026-10-21', excerpt: 'Спасибо за день' }],
       })} />,
     );
-    const col = container.querySelector('.tk-col') as HTMLElement;
-    expect(within(col).getAllByRole('heading', { level: 2 }).map(h => h.textContent)).toEqual(['Цель терапии', 'Активные схемы', 'Карта режимов', 'Заметка сессии', 'Что было сделано', 'Последние записи']);
-    // Белых карточек с рамкой и цветных точек больше нет.
-    expect(col.querySelector('.ds-card, .ds-dot, .tone-tint, .tone-fill, .ds-chip')).toBeNull();
+    const ov = container.querySelector('.tk-ov') as HTMLElement;
+    expect(Array.from(ov.children).map((c) => c.className.split(' ')[0])).toEqual(['ov2-top', 'ov2-work', 'ov2-formula']);
+    // Сайдбар (.tk-side) разберёт следующий PR — его заголовки здесь не считаются.
+    const heads = (sel: string) => within(ov.querySelector(sel) as HTMLElement).getAllByRole('heading', { level: 2 }).filter((h) => !h.closest('.tk-side')).map((h) => h.textContent);
+    expect(heads('.ov2-top')).toEqual(['Цель терапии']);
+    expect(heads('.ov2-work')).toEqual(['Заметка сессии', 'Что было сделано', 'Последние записи']);
+    expect(heads('.ov2-formula')).toEqual(['Схемы · 2', 'Режимы · 1']);
+    for (const name of ['Открыть концептуализацию →', 'Редактировать →', 'Все заметки →']) expect(screen.queryByText(name)).toBeNull();
+    expect(ov.querySelector('.ds-card, .ds-dot, .tone-tint, .tone-fill, .ds-chip')).toBeNull();
     // Цель — заметка между линиями, без листа бумаги.
     const goal = screen.getByText('Меньше самокритики');
     expect(goal.className).toBe('tk-text');
     expect(goal.closest('.pp-block--note')).not.toBeNull();
-    expect(goal.closest('.pp-paper')).toBeNull();
-    // Схемы: один домен — одна строка: тихая подпись и названия через «·», без листа и знака; счётчик — в шапке секции.
-    expect(screen.getByText('2 в работе').className).toBe('ds-sub');
-    const domain = screen.getByText('Нарушение связи и отвержение').closest('.tcp-sch-dom') as HTMLElement;
-    expect(Array.from(domain.querySelectorAll('li')).map(li => li.textContent)).toHaveLength(2);
-    expect(domain.querySelector('.tcp-sch-n')!.textContent).toBe('2');
-    expect(domain.textContent).not.toContain('·');
-    expect(domain.closest('section')!.querySelector('.sg-group, svg')).toBeNull();
-    // Режимы: строка SelectedModes (как в «Концептуализации»), групп на бумаге нет.
-    const modes = screen.getByText('Карта режимов').closest('section') as HTMLElement;
-    expect(modes.querySelector('.sg-group')).toBeNull();
-    expect(within(modes).getByText('Детские режимы').closest('.tcp-sch-dom')!.textContent).toContain('Уязвимый Ребёнок');
-    expect(screen.queryByText('—')).toBeNull();
-    expect(within(modes).getByRole('button', { name: 'Редактировать →' }).className).toBe('ds-link');
-    // Записи: знак типа, заголовок, фрагмент и дата; у благодарности тип называет заголовок — тихой подписи
-    // «Благодарность» под ним нет, иначе слово стоит дважды подряд.
-    const row = col.querySelector('.tk-entry') as HTMLElement;
+    // Схемы: строка на домен — подпись группы и названия, счётчика группы нет.
+    const domain = screen.getByText('Нарушение связи и отвержение').closest('.tg-row') as HTMLElement;
+    expect(domain.querySelectorAll('li')).toHaveLength(2);
+    expect(within(screen.getByText('Режимы · 1').closest('section') as HTMLElement).getByText('Детские режимы').closest('.tg-row')!.textContent).toContain('Уязвимый Ребёнок');
+    // Записи: знак типа, заголовок, фрагмент и дата.
+    const row = ov.querySelector('.tk-entry') as HTMLElement;
     expect(row.querySelector('.pp-row-art svg')).toBeTruthy();
     expect(row.querySelector('.ds-list-title')!.textContent).toBe('Благодарность');
     expect(row.querySelector('.tk-entry-type')).toBeNull();
@@ -63,10 +55,10 @@ describe('ClientOverviewTab', () => {
   it('пустой «Обзор» — без заголовков и сцены, одна строка «Заполнить концептуализацию →»', () => {
     const setClientTab = vi.fn();
     const { container } = render(<ClientOverviewTab selectedClient={client} detail={detailOf({ setClientTab })} />);
-    const col = container.querySelector('.tk-col') as HTMLElement;
-    expect(within(col).queryAllByRole('heading')).toEqual([]);
+    const col = container.querySelector('.ov2-work') as HTMLElement;
+    expect(within(col).queryAllByRole('heading').filter((h) => !h.closest('.tk-side'))).toEqual([]);
+    expect(container.querySelector('.ov2-top, .ov2-formula')!.childElementCount).toBe(0);
     expect(col.querySelector('svg')).toBeNull();
-    expect(col.children.length).toBe(1);
     fireEvent.click(within(col).getByRole('button', { name: 'Заполнить концептуализацию →' }));
     expect(setClientTab).toHaveBeenCalledWith('concept');
   });
@@ -121,17 +113,30 @@ describe('ClientOverviewTab', () => {
     expect(within(block).queryByRole('button')).toBeNull();
   });
 
-  it('«Карта режимов» → «Редактировать →» открывает концептуализацию, а не холст', () => {
-    const setClientTab = vi.fn();
-    render(<ClientOverviewTab selectedClient={client} detail={detailOf({ setClientTab, activeModeIds: ['vulnerable_child', 'punitive_critic'] })} />);
-    fireEvent.click(screen.getByText('Редактировать →'));
-    expect(setClientTab).toHaveBeenCalledWith('concept');
-    expect(setClientTab).not.toHaveBeenCalledWith('mode_map');
+  it('режим со словами клиента — «Судья (Карающий Критик)»; без слов — название', () => {
+    render(<ClientOverviewTab selectedClient={client} detail={detailOf({
+      activeModeIds: ['punitive_critic', 'vulnerable_child'],
+      localConcept: { modeLinks: [{ modeId: 'punitive_critic', alias: 'Судья' }] },
+    } as unknown as Partial<ClientDetail>)} />);
+    expect(screen.getByText('Судья (Карающий Критик)')).toBeTruthy();
+    expect(screen.getByText('Уязвимый Ребёнок')).toBeTruthy();
   });
 
-  it('режимов нет — «Карты режимов» нет, схемы на месте', () => {
+  it('больше десяти названий — «ещё N» раскрывает остальные', () => {
+    const ids = SCHEMA_DOMAINS.flatMap((d) => d.schemas.map((x) => x.id));
+    render(<ClientOverviewTab selectedClient={client} detail={detailOf({ activeSchemaIds: ids })} />);
+    const sec = screen.getByText(/^Схемы · /).closest('section') as HTMLElement;
+    const total = Number(screen.getByText(/^Схемы · /).textContent!.split('· ')[1]);
+    expect(total).toBeGreaterThan(10);
+    expect(sec.querySelectorAll('li')).toHaveLength(10);
+    fireEvent.click(within(sec).getByRole('button', { name: `ещё ${total - 10}` }));
+    expect(sec.querySelectorAll('li')).toHaveLength(total);
+    expect(within(sec).queryByRole('button', { name: /^ещё/ })).toBeNull();
+  });
+
+  it('режимов нет — секции «Режимы» нет, схемы на месте', () => {
     render(<ClientOverviewTab selectedClient={client} detail={detailOf({ activeSchemaIds: ['abandonment'], activeModeIds: [] })} />);
-    expect(screen.getByText('Активные схемы')).toBeTruthy();
-    expect(screen.queryByText('Карта режимов')).toBeNull();
+    expect(screen.getByText('Схемы · 1')).toBeTruthy();
+    expect(screen.queryByText(/^Режимы · /)).toBeNull();
   });
 });

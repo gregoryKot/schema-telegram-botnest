@@ -44,6 +44,8 @@ const GONE = [
   '.tk-group', '.tk-groups--tiles', '.tk-groups--cols', '.tk-missing', '.tk-missing-text',
   // Режимы на «Обзоре» — строкой SelectedModes, как в «Концептуализации»: групп на бумаге нет.
   '.tk-groups-box', '.tk-groups', '.tk-item',
+  // Заголовок секции «Обзора» — eyebrow (.ds-label), ссылки-дубли вкладок ушли.
+  '.tk-sec-head',
 ];
 
 describe('therapist-card.css: тихая карточка клиента (#906)', () => {
