@@ -33,7 +33,7 @@
       "msCeiling": 500
     },
     "stats-report": {
-      "blocks": 98097,
+      "blocks": 86400,
       "msCeiling": 10000
     },
     "therapist-client-data": {
