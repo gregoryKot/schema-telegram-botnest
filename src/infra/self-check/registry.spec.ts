@@ -2,7 +2,7 @@ import { buildProbes } from './registry';
 import type { PrismaService } from '../../prisma/prisma.service';
 
 describe('buildProbes', () => {
-  it('собирает все 25 проб с уникальными id', () => {
+  it('собирает все 26 проб с уникальными id', () => {
     const probes = buildProbes({} as unknown as PrismaService);
     const ids = probes.map((p) => p.id);
     expect(ids.sort()).toEqual(
@@ -32,6 +32,7 @@ describe('buildProbes', () => {
         'vkOAuth',
         'webPush',
         'yandexOAuth',
+        'zoom',
       ].sort(),
     );
     expect(new Set(ids).size).toBe(ids.length);
@@ -55,6 +56,7 @@ describe('buildProbes', () => {
         'vkOAuth',
         'webPush',
         'yandexOAuth',
+        'zoom',
       ].sort(),
     );
   });
