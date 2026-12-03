@@ -86,7 +86,7 @@ export function createRatingApi(
         // Удаление из очереди считается после успеха (онлайн — экран, при !queued).
         (item) =>
           rawSaveRating(item).then(() => {
-            if (item.value <= 0) trackEntryDeleted({ trackEvent }, 'rating');
+            if (item.value === 0) trackEntryDeleted({ trackEvent }, 'rating');
           }),
         (count) => trackEvent('outbox_flush', { count }),
         // Отказ насовсем снимает оценку; потеря данных видна админу (№14).
