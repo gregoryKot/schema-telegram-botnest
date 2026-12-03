@@ -4,8 +4,9 @@ import { describe, it, expect } from 'vitest';
 import { RULES } from './apiCacheRules.data';
 
 function targetsOf(method: string, url: string): unknown[] {
-  return RULES.filter((r) => r.method === method && r.pattern.test(url))
-    .flatMap((r) => r.targets?.(url.match(r.pattern)!, undefined) ?? []);
+  return RULES.filter(
+    (r) => r.method === method && r.pattern.test(url),
+  ).flatMap((r) => r.targets?.(url.match(r.pattern)!, undefined) ?? []);
 }
 
 const DERIVED = [
