@@ -122,5 +122,14 @@
   .tcp-brief-pick { padding: 10px 16px 12px; }
   .tcp-brief-card { padding: 16px 16px 18px; }
 }
-.tcp-sch-doms { display: flex; flex-direction: column; gap: 10px; }
-.tcp-sch-dom { display: flex; flex-direction: column; gap: 2px; font-size: 15px; line-height: 1.5; }
+/* Выбранное группами (домен схем, группа режимов): сетка в две колонки, где хватает ширины; у группы — черта своего
+   оттенка (.tone-border), подпись со счётчиком и имена списком. Цвет — только в черте. */
+.tcp-sch-doms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); align-items: start; gap: 20px 32px; }
+.tcp-sch-dom { min-width: 0; padding: 1px 0 1px 14px; border-left: 3px solid; font-size: 15px; line-height: 1.45; }
+.tcp-sch-head { display: flex; align-items: baseline; gap: 8px; }
+.tcp-sch-head .ds-label { color: var(--text-sub); }
+/* Подпись-ссылка: кнопка сама регистр и разрядку не наследует. */
+.tcp-sch-head .cg-link { text-transform: inherit; letter-spacing: inherit; text-align: left; }
+.tcp-sch-n { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-faint); }
+.tcp-sch-list { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.tcp-sch-list > li { overflow-wrap: break-word; }
