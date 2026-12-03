@@ -15,7 +15,6 @@ vi.mock('../api', () => ({
 vi.mock('./admin/BookingSection', () => ({ BookingSection: () => <div>Секция: Запись</div> }));
 vi.mock('./admin/ArticlesSection', () => ({ ArticlesSection: () => <div>Секция: Статьи</div> }));
 vi.mock('./admin/PhotoSection', () => ({ PhotoSection: () => <div>Секция: Фото</div> }));
-vi.mock('./admin/MarqueeSection', () => ({ MarqueeSection: () => <div>Секция: Бегущая строка</div> }));
 vi.mock('./admin/HealthyAdultSection', () => ({ HealthyAdultSection: () => <div>Секция: Канал ЗВ</div> }));
 
 beforeEach(() => {
