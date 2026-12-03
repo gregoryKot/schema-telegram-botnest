@@ -1,6 +1,7 @@
 // Части «Обзора» карточки клиента (b30), вынесенные из ClientOverviewTab: «Последние записи».
 import { fmtDate } from '../../utils/format';
 import { SignArt } from '../art/SignArt';
+import { GuideTerm } from './guide/GuideTerm';
 import { noteLook } from './noteLook';
 import type { DiaryPreviewRow } from './clientOverviewModel';
 
@@ -18,7 +19,7 @@ export function OverviewEntries({ entries, onAll }: { entries: DiaryPreviewRow[]
         <div key={i} className="tk-entry">
           <span className="pp-row-art" aria-hidden="true"><SignArt sign={noteLook(e.type).sign} size="row" /></span>
           <div className="tk-entry-body">
-            <div className="ds-list-title">{e.title}</div>
+            <div className="ds-list-title">{e.term ? <GuideTerm {...e.term}>{e.title}</GuideTerm> : e.title}</div>
             <div className="tk-entry-sub">
               {e.typeLabel && <span className="tk-entry-type">{e.typeLabel}</span>}
               {e.excerpt && <span className="tk-entry-excerpt">{e.excerpt}</span>}

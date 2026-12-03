@@ -9,6 +9,7 @@ import { nodeTexts } from './modeMap/nodeTexts';
 import { COLOR_PRESETS } from './modeMap/editorStyles';
 import { EditorHead, SegRow, Swatches } from './modeMap/EditorParts';
 import { MODE_MAP_NODE_TEXT_MAX } from '../../../shared/src/limits/textLimits';
+import { NodeGuideLink } from './modeMap/NodeGuideLink';
 import { NodeIdentityField, NodeMeaningFields } from './modeMap/NodeMeaningFields';
 import { isWheel } from './modeMap/needWheel';
 
@@ -97,6 +98,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
       )}
 
       <NodeIdentityField node={node} patchData={patchData} clientId={clientId} onToWheel={onToWheel} />
+      <NodeGuideLink node={node} />
 
       <ClinicalHint node={node}
         onPickNote={() => { noteRef.current?.focus(); }}
