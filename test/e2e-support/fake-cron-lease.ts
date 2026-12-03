@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 // Эмуляция сырых запросов смоука: захват аренды крона
 // (src/infra/cron-leader.service.ts) и замок строки пользователя.
 //
@@ -20,8 +21,9 @@ interface LeaseRow {
  * его отсутствие.
  */
 export function makeFakeExecuteRaw(rows: LeaseRow[]) {
-  return jest.fn((chunks: string[], ...values: unknown[]) => {
-    const sql = Array.isArray(chunks) ? chunks.join(' ') : String(chunks);
+  return jest.fn((chunks: string[] | Prisma.Sql, ...values: unknown[]) => {
+    // Тег-шаблон или Prisma.sql (therapy-client-lock.ts) — тот же текст.
+    const sql = (Array.isArray(chunks) ? chunks : chunks.strings).join(' ');
     // Замок строки пользователя (src/bot/notes-my-list.ts) и лок перепланировки
     // (src/notification/replace-pending.ts): в памяти один поток, ждать некого —
     // гонку проверяет живой Postgres.
