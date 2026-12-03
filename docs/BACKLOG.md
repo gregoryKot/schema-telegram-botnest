@@ -206,7 +206,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **Справочник: листы режима, схемы и техники показывают заметки «Для терапевта»** (PR #PRNUM) — группа «Для терапевта» в «Связано» (`noteBacklinks`, `kb/concernLinks.ts` `notesLinkingTo`), тап — лист заметки поверх (`onOpenNote` в `useConceptGuide`); `usagesOfTechnique` не тронут: там разделы, которые зовут технику.
+- ✅ **Справочник: листы режима, схемы и техники показывают заметки «Для терапевта»** (PR #2168) — группа «Для терапевта» в «Связано» (`noteBacklinks`, `kb/concernLinks.ts` `notesLinkingTo`), тап — лист заметки поверх (`onOpenNote` в `useConceptGuide`); `usagesOfTechnique` не тронут: там разделы, которые зовут технику.
 - ✅ **Форма итогов сессии: облако ~100 капсул в «Что делали — добавить»** — на компьютере выбор вида пункта взял механику телефонного листа: поиск и свёрнутые группы, пункты капсулами (`SessionWorkPickerList` в `webapp/src/components/therapist/SessionWorkPickerSheet.tsx`) — #2165 (2026-12-03).
 - ✅ **План работы на 375: цель терапии обрезана посреди строки** (PR #2163) — поле цели было `rows=2` без роста; теперь растёт с текстом (`field-sizing`, без него — шесть строк с прокруткой; `.pl-goal-area` в `webapp/src/styles/therapist-tabs.css`). Отступ заголовка фазы от номера на `main` уже есть (`.ph-head`, ~24px) — правки не понадобилось. Сверено снимками 375/1280.
 - ✅ **Согласие на ПДн из записи на слот хранится отдельно от оферты** (PR #2166) — `BookingPicker` и `ClientBookingSheet` шлют `pdConsentAccepted`/`pdConsentDoc` (`pdConsentPayload`), `BookDto` и `ClientBookDto` без них — 400 (общий `src/booking/pd-consent.dto.ts`), `Booking` пишет `pdConsentAt`, `pdConsentDoc`.
