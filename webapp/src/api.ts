@@ -3,7 +3,7 @@
 export type { TherapyClientSummary } from '../../shared/src/types';
 import type { QuizDto } from '../../shared/src/quiz/quizEngine'; export type { QuizDto } from '../../shared/src/quiz/quizEngine'; import type { ConceptAppendBody, ConceptRemoveBody } from '../../shared/src/therapy/conceptAppend'; import type { ClientSharedConcept } from '../../shared/src/therapy/clientConceptualization';
 export type { UserSchemaNote, UserModeNote } from '../../shared/src/notes/types';
-import type { ContactChannel } from '../../shared/src/booking/contactChannel'; import type { LeadConsentPayload } from '../../shared/src/booking/leadConsent'; import type { Currency } from '../../shared/src/booking/priceRegion'; import type { PhraseMarkId } from '../../shared/src/phraseCheck/criteria';
+import type { ContactChannel } from '../../shared/src/booking/contactChannel'; import type { LeadConsentPayload, PdConsentPayload } from '../../shared/src/booking/leadConsent'; import type { Currency } from '../../shared/src/booking/priceRegion'; import type { PhraseMarkId } from '../../shared/src/phraseCheck/criteria';
 import { buildSharedApi, type ApiTransport } from '../../shared/src/api/sharedApi';
 import { createRatingApi } from '../../shared/src/api/ratingApi';
 import { createFormerClientsApi } from '../../shared/src/therapy/formerClientsApi'; import { createFormerTaskApi } from '../../shared/src/api/formerTaskApi'; import { createPracticeSessionsApi } from '../../shared/src/api/practiceSessionsApi'; import { createPlanApi } from '../../shared/src/therapy/plan/planApi'; import { createPlanWorkApi } from '../../shared/src/therapy/plan/planWorkApi'; import { createPathApi } from '../../shared/src/therapy/path/pathApi'; import { createGuideMarksApi } from '../../shared/src/therapy/guideMarks/guideMarksApi';
@@ -193,13 +193,13 @@ export const api = {
     const qs = q.toString();
     return get<BookingSlot[]>(`/api/booking/slots${qs ? `?${qs}` : ''}`);
   },
-  bookSlot:             (body: { startsAt: string; durationMin?: number; type?: 'INTRO_15' | 'SESSION_50'; clientName: string; clientContact: string; message?: string; returning?: boolean; acceptedOffer?: boolean; website?: string; source?: string; clientTimeZone?: string; clientChannel?: ContactChannel; currency?: Currency }) =>
+  bookSlot:             (body: { startsAt: string; durationMin?: number; type?: 'INTRO_15' | 'SESSION_50'; clientName: string; clientContact: string; message?: string; returning?: boolean; acceptedOffer?: boolean; website?: string; source?: string; clientTimeZone?: string; clientChannel?: ContactChannel; currency?: Currency } & PdConsentPayload) =>
     postJson<{ id: number; cancelToken: string; heldUntil: string | null; status: string; paymentUrl?: string | null; eventDurationMin: number }>('/api/booking/book', body),
   getBookingByToken:    (token: string) => get<{ status: string; paid: boolean; type: 'INTRO_15' | 'SESSION_50'; startsAt: string; endsAt: string; durationMin: number }>(`/api/booking/by-token/${token}`),
   cancelBooking:        (token: string) => postJson<{ ok: true }>(`/api/booking/cancel/${token}`, {}),
   // Запись клиента из приложения (#546): имя, контакт и оферту сервер берёт из аккаунта и действия.
   getClientBooking:     () => get<ClientBookingOverview>('/api/client-booking'),
-  clientBook:           (body: { startsAt: string; durationMin?: number; clientTimeZone?: string; currency?: Currency }) => postJson<ClientBookResult>('/api/client-booking/book', body),
+  clientBook:           (body: { startsAt: string; durationMin?: number; clientTimeZone?: string; currency?: Currency } & PdConsentPayload) => postJson<ClientBookResult>('/api/client-booking/book', body),
   donate:               (body: { amount: number; source?: 'app' | 'game'; email?: string; comment?: string; website?: string }) =>
     postJson<{ id: number; paymentUrl: string | null }>('/api/donation', body),
   // Subscription (recurring support)

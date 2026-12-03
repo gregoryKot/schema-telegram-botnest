@@ -113,6 +113,8 @@ describe('e2e: экран после оплаты — success-redirect без в
         clientName: 'E2E Тест',
         clientContact: CONTACT,
         acceptedOffer: true,
+        pdConsentAccepted: true,
+        pdConsentDoc: '/booking/consent',
       });
     expect([book.status, book.body.status]).toEqual([200, 'HELD']);
     const invId = String(book.body.id);
@@ -164,6 +166,8 @@ describe('e2e: экран после оплаты — success-redirect без в
           clientName: 'E2E Тест',
           clientContact: CONTACT,
           acceptedOffer: true,
+          pdConsentAccepted: true,
+          pdConsentDoc: '/booking/consent',
         });
     const before = await metrics.getMetrics();
 

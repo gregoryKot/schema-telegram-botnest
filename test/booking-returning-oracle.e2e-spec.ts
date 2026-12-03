@@ -39,6 +39,8 @@ const body = (contact: string, startsAt: Date) => ({
   clientName: 'Проверка оракула',
   clientContact: contact,
   acceptedOffer: true,
+  pdConsentAccepted: true,
+  pdConsentDoc: '/booking/consent',
   returning: true,
 });
 

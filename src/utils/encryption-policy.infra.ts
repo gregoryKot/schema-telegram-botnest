@@ -21,6 +21,9 @@ export const INFRA_FIELD_POLICY: Record<string, Record<string, Policy>> = {
     ),
     clientTimeZone: plain('IANA-идентификатор пояса посетителя, не текст'),
     currency: plain('код валюты цены (RUB/ILS/EUR/USD), не PII'),
+    pdConsentDoc: plain(
+      'идентификатор принятого согласия на ПДн (путь страницы) — не PII',
+    ),
   },
   ClientMeeting: {
     clientKey: plain('HMAC контакта с серверным ключом — псевдоним'),

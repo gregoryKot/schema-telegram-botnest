@@ -12,6 +12,8 @@ const VALID = {
   clientName: 'Мария',
   clientContact: '@maria',
   acceptedOffer: true,
+  pdConsentAccepted: true,
+  pdConsentDoc: '/booking/consent',
 };
 
 async function errorsFor(body: Record<string, unknown>): Promise<string[]> {
@@ -61,6 +63,17 @@ describe('BookDto — рантайм-валидация платёжного э�
     expect(props).toEqual(
       expect.arrayContaining(['clientName', 'clientContact', 'acceptedOffer']),
     );
+  });
+
+  it('согласие на ПДн отдельно от оферты: без флага, с false или без документа — отказ', async () => {
+    const { pdConsentAccepted: _f, ...noFlag } = VALID;
+    await expect(errorsFor(noFlag)).resolves.toEqual(['pdConsentAccepted']);
+    await expect(
+      errorsFor({ ...VALID, pdConsentAccepted: false }),
+    ).resolves.toEqual(['pdConsentAccepted']);
+    await expect(errorsFor({ ...VALID, pdConsentDoc: '' })).resolves.toEqual([
+      'pdConsentDoc',
+    ]);
   });
 
   it('гигантское message — отказ (DoS/спам)', async () => {

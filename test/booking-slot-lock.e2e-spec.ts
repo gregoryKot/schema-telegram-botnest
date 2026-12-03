@@ -88,6 +88,8 @@ describe('e2e: запись на консультацию по HTTP на реа�
         clientName: 'Проверка e2e',
         clientContact: 'e2e-booking-lock@example.com',
         acceptedOffer: true,
+        pdConsentAccepted: true,
+        pdConsentDoc: '/booking/consent',
       });
 
     expect(res.status).toBe(200);
@@ -122,6 +124,8 @@ describe('e2e: запись на консультацию по HTTP на реа�
         clientName: 'Проверка e2e второй',
         clientContact: 'e2e-booking-lock-2@example.com',
         acceptedOffer: true,
+        pdConsentAccepted: true,
+        pdConsentDoc: '/booking/consent',
       });
 
     expect(res.status).toBe(409);

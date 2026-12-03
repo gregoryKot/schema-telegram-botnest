@@ -202,7 +202,7 @@ describe('BookingPicker — выбор слота и обязательные п
 });
 
 describe('BookingPicker — сабмит записи', () => {
-  it('вызывает api.bookSlot с выбранным временем, именем, контактом и acceptedOffer=true', async () => {
+  it('вызывает api.bookSlot с выбранным временем, именем, контактом, офертой и согласием на ПДн отдельно', async () => {
     mockApi.bookSlot.mockResolvedValue({ id: 1, cancelToken: 'tok1', heldUntil: null, status: 'confirmed', paymentUrl: null, eventDurationMin: 50 });
     await fillAndSelectSlot();
     fireEvent.click(screen.getByRole('button', { name: /Записаться на/ }));
@@ -216,6 +216,8 @@ describe('BookingPicker — сабмит записи', () => {
         clientName: 'Аня',
         clientContact: '@anya',
         acceptedOffer: true,
+        pdConsentAccepted: true,
+        pdConsentDoc: '/booking/consent',
         website: '',
         clientTimeZone: 'Europe/Moscow',
       }),

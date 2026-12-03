@@ -19,6 +19,8 @@ export const BOOKING_EXPORT_COLUMNS = {
     source: true,
     clientTimeZone: true,
     acceptedOfferAt: true,
+    pdConsentAt: true,
+    pdConsentDoc: true,
     anonymizedAt: true,
     paidAt: true,
     amount: true,

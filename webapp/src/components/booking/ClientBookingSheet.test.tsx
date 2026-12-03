@@ -112,6 +112,7 @@ describe('ClientBookingSheet', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Записаться на 16:00' }));
     await waitFor(() => expect(mockApi.clientBook).toHaveBeenCalledWith({
       startsAt: SLOT.startsAt, durationMin: 50, clientTimeZone: 'Europe/Moscow',
+      pdConsentAccepted: true, pdConsentDoc: '/booking/consent',
     }));
     const pay = await screen.findByRole('link', { name: 'Перейти к оплате' });
     expect(pay.getAttribute('href')).toBe('https://auth.robokassa.ru/pay?x=1');
@@ -160,6 +161,7 @@ describe('ClientBookingSheet', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Записаться на 13:00' }));
     await waitFor(() => expect(mockApi.clientBook).toHaveBeenCalledWith({
       startsAt: SLOT.startsAt, durationMin: 50, clientTimeZone: 'UTC', currency: 'EUR',
+      pdConsentAccepted: true, pdConsentDoc: '/booking/consent',
     }));
   });
 

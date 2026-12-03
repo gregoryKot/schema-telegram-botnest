@@ -41,6 +41,7 @@ export class ClientBookingController {
       durationMin: dto.durationMin ?? 50,
       clientTimeZone: dto.clientTimeZone?.trim() || undefined,
       currency: dto.currency,
+      pdConsentDoc: dto.pdConsentDoc,
     });
   }
 }

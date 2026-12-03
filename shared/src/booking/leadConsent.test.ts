@@ -3,6 +3,7 @@ import {
   LEAD_PD_CONSENT_DOC,
   LEAD_PRIVACY_DOC,
   leadConsentPayload,
+  pdConsentPayload,
 } from './leadConsent';
 
 describe('leadConsentPayload', () => {
@@ -19,5 +20,15 @@ describe('leadConsentPayload', () => {
     expect(leadConsentPayload(true, false)).toBeNull();
     expect(leadConsentPayload(false, true)).toBeNull();
     expect(leadConsentPayload(false, false)).toBeNull();
+  });
+});
+
+describe('pdConsentPayload', () => {
+  it('отметка ПДн — флаг и идентификатор документа; без неё — null', () => {
+    expect(pdConsentPayload(true)).toEqual({
+      pdConsentAccepted: true,
+      pdConsentDoc: LEAD_PD_CONSENT_DOC,
+    });
+    expect(pdConsentPayload(false)).toBeNull();
   });
 });
