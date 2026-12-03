@@ -4,6 +4,8 @@
 // назначено ЭТИМ терапевтом И связь с владельцем активна.
 import type { PrismaService } from '../prisma/prisma.service';
 import { completeOfflineTask, deleteAssignedTask } from './assigned-task';
+import { encryptPayload } from '../notification/notification-payload.crypto';
+import { isTherapistTaskLive } from '../notification/therapist-task-live';
 
 interface Task {
   id: number;
@@ -57,7 +59,36 @@ function setup() {
     { id: 1, therapistId: T, taskId: 1, status: 'planned' },
     { id: 2, therapistId: T, taskId: 4, status: 'active' },
   ];
+  const queue = [
+    { id: 1, userId: CLIENT, taskId: 1 },
+    { id: 2, userId: CLIENT, taskId: 3 },
+  ].map((q) => ({
+    id: q.id,
+    userId: q.userId,
+    type: 'task_assigned',
+    sentAt: null as Date | null,
+    cancelledAt: null as Date | null,
+    payload: encryptPayload({ taskId: q.taskId }),
+  }));
+  const pending = (row: (typeof queue)[number]) =>
+    row.sentAt === null && row.cancelledAt === null;
   const prisma = {
+    scheduledNotification: {
+      findMany: ({ where }: { where: { userId: bigint; type: string } }) =>
+        Promise.resolve(
+          queue.filter(
+            (q) =>
+              pending(q) && q.userId === where.userId && q.type === where.type,
+          ),
+        ),
+      updateMany: ({ where }: { where: { id: { in: number[] } } }) => {
+        const hit = queue.filter(
+          (q) => pending(q) && where.id.in.includes(q.id),
+        );
+        hit.forEach((q) => (q.cancelledAt = new Date()));
+        return Promise.resolve({ count: hit.length });
+      },
+    },
     $transaction: (fn: (tx: unknown) => Promise<unknown>) => fn(prisma),
     therapyPlanItem: {
       updateMany: ({
@@ -100,7 +131,7 @@ function setup() {
   } as unknown as PrismaService;
   const ids = () => tasks.map((t) => t.id);
   const doneOf = (id: number) => tasks.find((t) => t.id === id)?.done;
-  return { prisma, ids, doneOf, planItems };
+  return { prisma, ids, doneOf, planItems, queue, pending };
 }
 
 describe('deleteAssignedTask', () => {
@@ -109,6 +140,23 @@ describe('deleteAssignedTask', () => {
     await expect(deleteAssignedTask(prisma, T, 1)).resolves.toBe(true);
     await expect(deleteAssignedTask(prisma, T, 4)).resolves.toBe(true);
     expect(ids()).toEqual([2, 3, 5, 6]);
+  });
+
+  // Опись #1973 (К3): уведомление уходило на уже удалённое задание.
+  it('назначил → удалил → уведомление о задании не уходит', async () => {
+    const { prisma, queue, pending } = setup();
+    await expect(deleteAssignedTask(prisma, T, 1)).resolves.toBe(true);
+    expect(queue.filter(pending).map((q) => q.id)).toEqual([2]);
+    // Строку, взятую очередью до снятия, отсекает сверка при отправке.
+    await expect(
+      isTherapistTaskLive(prisma, CLIENT, { taskId: 1 }),
+    ).resolves.toBe(false);
+  });
+
+  it('отказ в удалении уведомление не снимает', async () => {
+    const { prisma, queue, pending } = setup();
+    await expect(deleteAssignedTask(prisma, OTHER_T, 1)).resolves.toBe(false);
+    expect(queue.filter(pending)).toHaveLength(2);
   });
 
   it('задание, выданное из пункта плана: пункт как до выдачи, статус не меняется', async () => {

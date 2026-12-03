@@ -5,6 +5,7 @@ import { findNotePlanWork } from './note-plan-work';
 import { createSessionNote } from './session-note-create';
 import { deleteOwnNote } from './therapy-client-access';
 import { removePlanItemWithTask } from './therapy-plan.remove';
+import { encryptPayload } from '../notification/notification-payload.crypto';
 
 const T = 100n;
 const C = 555n;
@@ -149,5 +150,20 @@ describe('удаление пункта плана чистит заметки',
     await add([1]);
     await removePlanItemWithTask(p, T, { id: 1, clientId: C, taskId: null });
     expect((await findNotePlanWork(p, T, C)).entries).toEqual([]);
+  });
+
+  it('с заданием: стоящее уведомление о нём снимается (№31)', async () => {
+    const { p } = setup({ 1: 'planned' });
+    const row = { id: 9, payload: encryptPayload({ taskId: 5 }) };
+    p.scheduledNotification = {
+      findMany: jest.fn().mockResolvedValue([row]),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+    };
+    await removePlanItemWithTask(p, T, { id: 1, clientId: C, taskId: 5 });
+    expect(p.scheduledNotification.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: { in: [9] } }),
+      }),
+    );
   });
 });
