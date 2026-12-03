@@ -53,7 +53,8 @@ export function pickRelease(input) {
     return { action: 'release', sha: forced, hold: rollback || Boolean(hold), mainRed: false };
   }
   // Замок отката: расписание не вернёт на прод то, с чего ушли; снимает ручной запуск без sha.
-  // held — замок пропустил срез (после его постановки прошла граница, и есть что выкатить): сигнал.
+  // held — замок пропустил срез (после его постановки прошла граница, и есть что выкатить): сигнал;
+  // дата замка неизвестна — тоже сигнал.
   if (hold && !manual) {
     const cut = now === undefined ? Infinity : lastCutoff(new Date(now).getTime());
     const held = pickGreen(input).action === 'release' && !(Date.parse(holdSince) > cut);

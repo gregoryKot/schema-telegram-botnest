@@ -232,7 +232,7 @@
   "scripts/persistent-throttle-parse.mjs": 191,
   "scripts/recorded-fixtures-patterns.mjs": 28,
   "scripts/release-pick-live.mjs": 32,
-  "scripts/release-pick.mjs": 116,
+  "scripts/release-pick.mjs": 117,
   "scripts/render-poison-patterns.mjs": 53,
   "scripts/robot-phrases-patterns.mjs": 66,
   "scripts/schema-terms-book.mjs": 62,

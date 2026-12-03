@@ -209,6 +209,8 @@ describe('release-pick.mjs', () => {
       hold: true,
     };
     expect(pick(input)).toMatchObject({ action: 'none', mainRed: 'false' });
+    // Дата замка неизвестна — сигнал громкий, а не немой.
+    expect(pick(input).held).toBe('true');
     expect(pick(input, ['--manual'])).toMatchObject({
       action: 'release',
       sha: A,
