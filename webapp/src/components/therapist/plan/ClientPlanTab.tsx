@@ -17,7 +17,7 @@ import { makeRenderPlanRow } from './planRows';
 import type { PlanSourceLink } from './planSource';
 import { usePlanItems } from './usePlanItems'; import { usePlanWork } from './usePlanWork';
 import { PlanSkeleton } from './PlanSkeleton'; import { isEmptyPlan } from './planModel';
-import { PlanAdviceBlock } from './PlanAdviceBlock';
+import { PlanGuide } from './PlanGuide';
 import { DetailGuideScope } from '../guide/GuideClientScope';
 import { PathLayout } from './path/PathLayout';
 import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide';
@@ -66,7 +66,7 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
         <>
           <div className="pl-cols">
             <div className="pl-main">
-              <PlanAdviceBlock items={items} openSource={openSource} onOpenConcept={() => detail.setClientTab('concept')} />
+              <PlanGuide client={guideMarkClient(selectedClient)} items={items} openSource={openSource} onOpenConcept={() => detail.setClientTab('concept')} onChanged={plan.reload} />
               {!isEmptyPlan(items) && <PlanLayoutSwitch value={shown} onChange={setLayout} />}
               {shown === 'phases' ? <PathLayout path={path} plan={plan} items={items} renderRow={renderRow} draft={{ clientId: selectedClient.telegramId, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: () => detail.setClientTab('concept'), onAdded: plan.reload }} /> : <PlanChannels items={items} plan={plan} renderRow={renderRow} />}
             </div>
