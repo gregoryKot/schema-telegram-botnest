@@ -456,7 +456,7 @@ describe('BookingPicker — цели Метрики', () => {
     fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@anya' } });
     fireEvent.click(screen.getByRole('checkbox', { name: /оферты/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /персональных данных/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Записаться на|Оплатить/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Записаться на/ }));
     await act(async () => {});
     expect(goalHits('booking_submit').length).toBe(1);
     expect(goalHits('booking_session').length).toBe(1);
@@ -588,32 +588,6 @@ describe('BookingPicker — часовой пояс посетителя', () =>
   });
 });
 
-// Проверка на проде нашла: у платной сессии на кнопке не было времени слота
-// вообще (только «Оплатить N ₽ и записаться →») — человек не видел, на какое
-// время записывается, пока не открывал оплату. Строка с датой/временем
-// вынесена мелким текстом над кнопкой (см. PR-описание почему не инлайн).
-describe('BookingPicker — время слота у платной сессии', () => {
-  it('над кнопкой оплаты показано время слота в поясе посетителя', async () => {
-    mockApi.getBookingOptions.mockResolvedValue([
-      { type: 'INTRO_15', label: 'Знакомство', durationMin: 15, price: 0, note: '' },
-      { type: 'SESSION_50', label: 'Сессия', durationMin: 50, price: 3000, note: '' },
-    ]);
-    await renderLoaded();
-    fireEvent.click(screen.getByText(timeLabel(SLOT_A.startsAt)));
-    fireEvent.click(screen.getByRole('button', { name: /Сессия/ }));
-
-    const btn = screen.getByRole('button', { name: /Оплатить/ });
-    expect(btn.textContent).toContain(`Оплатить ${(3000).toLocaleString('ru-RU')} ₽ и записаться →`);
-    // Дата/время — отдельной строкой перед кнопкой (маркер «МСК» встречается
-    // только там: в тексте кнопки его больше нет, а чип времени показывает
-    // голое «12:00» без суффикса).
-    const mskMentions = screen.getAllByText(/МСК/);
-    expect(mskMentions.length).toBe(1);
-    expect(mskMentions[0].tagName.toLowerCase()).toBe('p');
-    expect(mskMentions[0].textContent).toContain(timeLabel(SLOT_A.startsAt));
-  });
-});
-
 // Инцидент 2026-09-29: сервер отдал каждый слот дважды — в форме «13:00, 13:00».
 describe('BookingPicker — дубли startsAt в ответе сервера', () => {
   beforeEach(() => {
@@ -678,11 +652,11 @@ describe('BookingPicker — галочка «понятно про подтве�
 
   it('у SESSION_50 галочки нет и она не требуется', async () => {
     mockApi.getBookingOptions.mockResolvedValue(TWO_OPTIONS);
-    mockApi.bookSlot.mockResolvedValue({ id: 1, cancelToken: 't', heldUntil: null, status: 'held', paymentUrl: null, eventDurationMin: 50 });
+    mockApi.bookSlot.mockResolvedValue({ id: 1, cancelToken: 't', heldUntil: null, status: 'confirmed', paymentUrl: null, eventDurationMin: 50 });
     await fillEverythingButNotice();
     fireEvent.click(screen.getByRole('button', { name: /Сессия/ }));
     expect(screen.queryByRole('checkbox', { name: NOTICE })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Оплатить/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Записаться на/ }));
     await act(async () => {});
     expect(mockApi.bookSlot).toHaveBeenCalledWith(expect.objectContaining({ type: 'SESSION_50' }));
   });

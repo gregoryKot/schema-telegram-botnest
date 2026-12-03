@@ -5,11 +5,6 @@ import { BookingStatus, SessionType } from '@prisma/client';
 import { BookingService } from './booking.service';
 import { RULE, RULE_15 } from './booking.rules.fixture';
 
-// HOLD_MINUTES — приватная константа booking.service.ts (=15), не экспортируется.
-// Дублируем значение здесь намеренно: тест ловит именно арифметику
-// (Date.now() + HOLD_MINUTES*60_000), а не саму константу.
-const HOLD_MINUTES_FOR_TEST = 15;
-
 const FIXED_NOW = new Date('2026-07-13T00:00:00Z');
 const INSIDE_WINDOW = new Date(FIXED_NOW.getTime() + 13 * 3_600_000);
 
@@ -95,14 +90,14 @@ describe('BookingService.book — returning-check не блокирует НЕ-�
   });
 });
 
-describe('BookingService.book — heldUntil считается арифметически, не хардкодится', () => {
+describe('BookingService.book — платная бронь без холда (решение 2026-12-03)', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(FIXED_NOW);
   });
   afterEach(() => jest.useRealTimers());
 
-  it('heldUntil = now + HOLD_MINUTES (не now - X и не деление)', async () => {
+  it('платная SESSION_50: CONFIRMED, heldUntil null', async () => {
     const { service } = makeService({ robokassaEnabled: true });
     const res = await service.book({
       ...BASE_DTO,
@@ -110,9 +105,8 @@ describe('BookingService.book — heldUntil считается арифмети�
       durationMin: 50,
       type: SessionType.SESSION_50,
     });
-    expect(res.heldUntil).not.toBeNull();
-    const diffMin = (res.heldUntil!.getTime() - FIXED_NOW.getTime()) / 60_000;
-    expect(diffMin).toBe(HOLD_MINUTES_FOR_TEST);
+    expect(res.status).toBe(BookingStatus.CONFIRMED);
+    expect(res.heldUntil).toBeNull();
   });
 });
 

@@ -6,20 +6,19 @@ const WITH_PRICES = { price: 4000, prices: { RUB: 4000, ILS: 200, EUR: 65, USD: 
 
 describe('optionPrice — цена опции в валюте посетителя', () => {
   it.each([
-    ['RUB', 4000, true],
-    ['ILS', 200, false],
-    ['EUR', 65, false],
-    ['USD', 70, false],
-  ] as const)('%s: берётся prices[%s], онлайн-оплата только в рублях', (currency, amount, online) => {
+    ['RUB', 4000],
+    ['ILS', 200],
+    ['EUR', 65],
+    ['USD', 70],
+  ] as const)('%s: берётся prices[%s]', (currency, amount) => {
     const p = optionPrice(WITH_PRICES, currency);
-    expect(p).toEqual({ amount, currency, text: formatPrice(amount, currency), online });
+    expect(p).toEqual({ amount, currency, text: formatPrice(amount, currency) });
   });
 
   it('старый ответ без prices — рубли из price, какой бы валюта ни была', () => {
     const p = optionPrice({ price: 3000 }, 'USD');
     expect(p.currency).toBe('RUB');
     expect(p.amount).toBe(3000);
-    expect(p.online).toBe(true);
   });
 
   it('в prices нет нужной валюты — тоже рубли, а не NaN/undefined', () => {
