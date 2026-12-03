@@ -1,9 +1,9 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { activeRelationWhere } from './relation-where';
+import { cancelTaskAssigned } from '../notification/cancel-task-assigned';
 
-// Действия терапевта над заданием, которое он назначил (QA-проход 2026-10-26:
-// задание нельзя было удалить ни в интерфейсе, ни в API, а задание
-// офлайн-клиента — закрыть: выполнить его в приложении некому).
+// Действия терапевта над заданием, которое он назначил: удалить и закрыть
+// задание офлайн-клиента (выполнить его в приложении некому).
 //
 // Граница доступа — та же, что у всего therapy-контура: задание назначено
 // ЭТИМ терапевтом (assignedBy) И связь с его владельцем сейчас активна
@@ -42,19 +42,19 @@ export async function deleteAssignedTask(
 ): Promise<boolean> {
   const owner = await ownTaskOwner(prisma, therapistId, taskId, false);
   if (owner === null) return false;
-  // Выдача ставит пункту плана только taskId (статус не трогает), поэтому
-  // «как до выдачи» — снять taskId; то же делает SetNull, здесь это явно и
-  // в одной транзакции с удалением.
+  // Зеркало выдачи в одной транзакции: пункту плана — снять taskId (статус
+  // выдача не трогает), стоящее уведомление о задании — снять (№31).
   return prisma.$transaction(async (tx) => {
     const { count } = await tx.userTask.deleteMany({
       where: { id: taskId, assignedBy: therapistId, userId: owner },
     });
-    if (count > 0)
-      await tx.therapyPlanItem.updateMany({
-        where: { taskId, therapistId },
-        data: { taskId: null },
-      });
-    return count > 0;
+    if (count === 0) return false;
+    await tx.therapyPlanItem.updateMany({
+      where: { taskId, therapistId },
+      data: { taskId: null },
+    });
+    await cancelTaskAssigned(tx, owner, taskId);
+    return true;
   });
 }
 
