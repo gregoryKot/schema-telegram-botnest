@@ -28,7 +28,7 @@
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .ds-btn.jr-hero-cta { justify-self: start; width: auto; padding: 0 32px; } }
 
 /* ── Счётчики 2×3 на бумаге экрана (число над подписью, линия сверху), чипы ── */
-.jr-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; row-gap: 4px; }
+.jr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; row-gap: 4px; }
 .jr-stat {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'num sign' 'label label';
   align-items: center; row-gap: 2px; box-sizing: border-box; padding: 12px 0 10px; border-top: 1px solid var(--paper-sunk);
@@ -42,6 +42,7 @@
 .jr-filter.lt-q[aria-pressed="true"] {
   text-decoration: underline; text-decoration-color: var(--text); text-decoration-thickness: 1.5px; text-underline-offset: 8px;
 }
+.ds-chip.jr-sort--dir { margin-left: 0; }
 .ds-chip.jr-sort {
   margin-left: auto; min-height: 44px; border: 0; background: none; font: 600 13px var(--sans);
   color: var(--text-sub); cursor: pointer;
@@ -92,7 +93,6 @@
   .jr-stat-num { font-size: 30px; }
 }
 @media (min-width: 560px) {
-  .jr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .jr-hero:not(.jr-hero--empty) { grid-template-areas: 'label scene' 'num scene' 'text scene' 'link link'; grid-template-rows: auto auto 1fr auto; column-gap: 24px; }
   .jr-hero-scene { width: 200px; }
 }

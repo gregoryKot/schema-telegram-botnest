@@ -22,6 +22,7 @@
 
 /* «Мне очень плохо»: строка со знаком, роза текстом и линией слева — узнаётся без плашки. */
 .cm-crisis { --h: 28; width: 100%; box-sizing: border-box; font: inherit; border: 0; border-left: 3px solid oklch(0.58 0.12 var(--h)); background: none; text-align: left; cursor: pointer; color: oklch(0.38 0.1 var(--h)); }
+.cm-crisis { border-top: 1px solid var(--panel-line); }
 .cm-crisis .ds-list-title, .cm-crisis .ds-chev { color: inherit; }
 /* Компьютер: кризисный вход — контурная кнопка (вид до #907). */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {

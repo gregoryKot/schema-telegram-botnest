@@ -6,9 +6,9 @@ import type { ReactNode } from 'react';
 import {
   type JourneyItem,
   JOURNEY_FILTERS,
-  JOURNEY_PERIODS,
   groupJourneyByMonth,
 } from './journeyMeta';
+import { nextPeriod, periodLabel } from './journeyPeriodCycle';
 import type { JourneyState } from './useJourney';
 import { JourneyTimeline } from './JourneyTimeline';
 import { journeyStatLook } from './journeyLook';
@@ -32,8 +32,8 @@ export interface JourneyViewProps {
   onStart?: () => void;
 }
 
-/** Плиток счётчиков — 2×3: самые частые занятия; остальное видно в ленте и фильтрах. */
-export const JOURNEY_STAT_TILES = 6;
+/** Плиток счётчиков — три самых частых занятия; остальное видно в ленте и фильтрах. */
+export const JOURNEY_STAT_TILES = 3;
 
 export function JourneyView({
   tr,
@@ -95,27 +95,7 @@ export function JourneyView({
           ))}
         </div>
 
-        {/* Период (всё время/неделя/месяц) + сортировка по времени */}
-        <div className="jr-chips">
-          {JOURNEY_PERIODS.map((p) => (
-            <Chip
-              key={p.id}
-              label={p.label}
-              on={period === p.id}
-              onToggle={() => setPeriod(p.id)}
-            />
-          ))}
-          <button
-            type="button"
-            className="ds-chip jr-sort"
-            onClick={() => setSortDir(sortDir === 'desc' ? 'asc' : 'desc')}
-            aria-label={sortDir === 'desc' ? 'Сначала новые' : 'Сначала старые'}
-          >
-            {sortDir === 'desc' ? '↓ новые' : '↑ старые'}
-          </button>
-        </div>
-
-        {/* Фильтр по типу */}
+        {/* Один ряд: фильтр по типу, период и сортировка — кнопками-переключателями в конце ряда */}
         <div className="jr-chips">
           {JOURNEY_FILTERS.map((f) => (
             <Chip
@@ -125,6 +105,22 @@ export function JourneyView({
               onToggle={() => setGroup(f.id)}
             />
           ))}
+          <button
+            type="button"
+            className="ds-chip jr-sort"
+            onClick={() => setPeriod(nextPeriod(period))}
+            aria-label={`Период: ${periodLabel(period)}. Сменить`}
+          >
+            {periodLabel(period)}
+          </button>
+          <button
+            type="button"
+            className="ds-chip jr-sort jr-sort--dir"
+            onClick={() => setSortDir(sortDir === 'desc' ? 'asc' : 'desc')}
+            aria-label={sortDir === 'desc' ? 'Сначала новые' : 'Сначала старые'}
+          >
+            {sortDir === 'desc' ? '↓ новые' : '↑ старые'}
+          </button>
         </div>
 
         {items.length === 0 ? (
