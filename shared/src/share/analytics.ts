@@ -44,7 +44,7 @@ export const JOURNEY_OPEN_EVENT = 'journey_open';
 // (src/analytics/entry-delete.constants.ts), сверка — analytics-sync.invariants.spec.ts.
 export const ENTRY_DELETED_EVENT = 'entry_deleted';
 export type EntryDeleteType =
-  'belief_check' | 'letter' | 'flashcard' | 'phrase_check' | 'diary';
+  'belief_check' | 'letter' | 'flashcard' | 'phrase_check' | 'diary' | 'rating';
 export type JourneyDeletableType = 'belief_check' | 'letter' | 'flashcard';
 
 // Клик по ссылке на сайт практики автора (kotlarewski.gr) с публичного сайта:

@@ -6,9 +6,11 @@ import {
   IsOptional,
   IsString,
   Max,
+  MaxLength,
   Min,
 } from 'class-validator';
 import { NEED_IDS } from '../../bot/bot.service';
+import { IsCalendarDay } from '../../utils/calendar-day';
 
 /**
  * DTO для POST /api/rating (аудит 2026-07, 2г / правило №6 CLAUDE.md); date
@@ -28,6 +30,17 @@ export class SaveRatingDto {
   @IsOptional()
   @IsString()
   date?: string;
+}
+
+/** DTO для DELETE /api/rating: строка (день, потребность) удаляется целиком. */
+export class DeleteRatingDto {
+  @IsIn(NEED_IDS)
+  needId!: string;
+
+  @IsString()
+  @MaxLength(10)
+  @IsCalendarDay()
+  date!: string;
 }
 
 /**

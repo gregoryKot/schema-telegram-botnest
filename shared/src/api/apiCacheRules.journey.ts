@@ -8,6 +8,7 @@ export const JOURNEY_SOURCE_MUTATIONS: ReadonlyArray<
 > = [
   ['POST', '/api/note'],
   ['POST', '/api/rating'],
+  ['DELETE', '/api/rating'],
   ['POST', '/api/practices'],
   ['DELETE', '/api/practices/7'],
   ['POST', '/api/practice-session'],

@@ -6,6 +6,7 @@ import { PlanSheet } from './PlanSheet';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useTr } from '../utils/addressForm';
 import { NeedScale } from './NeedScale';
+import { RemoveRatingButton } from './trackerOverlay/RemoveRatingButton';
 import { NEED_HUE, hueStyle } from '../lib/tone';
 import { Disclosure, DS_FOLD } from '../../../shared/src/components/Disclosure';
 import { NeedTodayActions } from './NeedTodayActions';
@@ -76,6 +77,7 @@ export function NeedTodaySheet({ need, value, yesterdayValue, onChange, onClose,
             label={need.chartLabel}
             yesterday={yesterdayValue}
           />
+          <RemoveRatingButton value={value} onRemove={() => onChange(0)} />
           {rangeIdx === 2 && (
             <p className="pp-paper tk2-good">
               {glue(tr('Хороший день – заметь это', 'Хороший день – заметьте это'))}

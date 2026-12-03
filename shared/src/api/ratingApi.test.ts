@@ -86,6 +86,28 @@ describe('createRatingApi.saveRating', () => {
     expect((authedFetch.mock.calls[0][1] as RequestInit).method).toBe('POST');
   });
 
+  it('value 0 — DELETE /api/rating с днём и потребностью, без value', async () => {
+    authedFetch.mockResolvedValue({ ok: true, status: 200 });
+    const res = await makeApi().saveRating('safety', 0, '2026-08-16');
+    const [path, init] = authedFetch.mock.calls[0] as [string, RequestInit];
+    expect(path).toBe('/api/rating');
+    expect(init.method).toBe('DELETE');
+    expect(JSON.parse(init.body as string)).toEqual({
+      needId: 'safety',
+      date: '2026-08-16',
+    });
+    expect(res).toEqual({ ok: true, allDone: false });
+  });
+
+  it('удаление без сети ждёт в очереди и уходит DELETE при выгрузке', async () => {
+    authedFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    const res = await makeApi().saveRating('safety', 0, '2026-08-16');
+    expect(res.queued).toBe(true);
+    authedFetch.mockResolvedValue({ ok: true, status: 200 });
+    await makeApi().flushOutbox();
+    expect((authedFetch.mock.calls[1][1] as RequestInit).method).toBe('DELETE');
+  });
+
   it('HttpStatusError.message содержит код ответа (виден в логах)', async () => {
     authedFetch.mockResolvedValue({ ok: false, status: 418 });
     await expect(makeApi().saveRating('safety', 5)).rejects.toThrow(

@@ -6,7 +6,8 @@
 //   flashcard    — кризисная карточка (schema flashcard);
 //   phrase_check — разбор фразы («Прошлые разборы», PhraseHistoryCard);
 //   diary        — запись дневника схем/режимов/благодарности («Записи»,
-//                  экран паттерна; shared/src/diary/diaryDelete.ts).
+//                  экран паттерна; shared/src/diary/diaryDelete.ts);
+//   rating       — оценка потребности за день (трекер, «Убрать оценку»).
 // Первые три удаляются из «Моего пути» (JourneyDeletableType), остальные — на
 // своих экранах. Парный тип фронта — EntryDeleteType в
 // shared/src/share/analytics.ts, сверка — analytics-sync.invariants.spec.ts.
@@ -16,5 +17,6 @@ export const ENTRY_DELETE_TYPES = [
   'flashcard',
   'phrase_check',
   'diary',
+  'rating',
 ] as const;
 export type EntryDeleteType = (typeof ENTRY_DELETE_TYPES)[number];

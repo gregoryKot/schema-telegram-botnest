@@ -35,6 +35,7 @@ export const ENTRY_DELETE_TYPE_LABELS: Record<
   flashcard: 'флеш-карта «Мне плохо»',
   phrase_check: 'разбор фразы',
   diary: 'запись дневника',
+  rating: 'оценка дня',
 };
 
 // Стёртый тест выпадает из воронки теста в «Как пользуются продуктом» —

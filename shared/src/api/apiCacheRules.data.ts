@@ -38,19 +38,21 @@ const BASE_RULES: Rule[] = [
     ],
   },
   simple('DELETE', /^\/api\/note$/, { prefix: '/api/note' }, '/api/journey'),
-  // saveRating (tracker.controller.ts): апдейтит ratings дня, при закрытии
+  // save/deleteRating (tracker.controller.ts): меняет ratings дня, при закрытии
   // всех потребностей триггерит стрик/задачи-по-стрику; history/insights
   // читают эти же ratings посуточно — их query-параметры (?days=N) заранее
   // неизвестны, поэтому сбрасываем префиксом.
-  simple(
-    'POST',
-    /^\/api\/rating$/,
-    { prefix: '/api/ratings' },
-    { prefix: '/api/history' },
-    '/api/streak',
-    '/api/achievements',
-    '/api/insights',
-    '/api/therapy/tasks',
+  ...(['POST', 'DELETE'] as const).map((m) =>
+    simple(
+      m,
+      /^\/api\/rating$/,
+      { prefix: '/api/ratings' },
+      { prefix: '/api/history' },
+      '/api/streak',
+      '/api/achievements',
+      '/api/insights',
+      '/api/therapy/tasks',
+    ),
   ),
   // recordActivity (tracker.controller.ts) двигает стрик/активные дни истории.
   simple('POST', /^\/api\/activity$/, '/api/streak', {
