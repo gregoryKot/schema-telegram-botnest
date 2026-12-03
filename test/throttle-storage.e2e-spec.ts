@@ -15,6 +15,13 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { PostgresThrottleStorage } from '../src/api/postgres-throttle-storage';
 import { ThrottleHitCleanupService } from '../src/api/throttle-hit.cleanup';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
+import { ThrottlerException } from '@nestjs/throttler';
+import { resolveTracker } from '../src/api/throttler-identity';
+import { trackerSecrets } from '../src/api/throttler-tracker-secrets';
+import {
+  IntroBookQuota,
+  introQuotaKey,
+} from '../src/booking/intro-book-throttle';
 
 async function wipe(prisma: PrismaService) {
   await prisma.throttleHit.deleteMany({});
@@ -104,6 +111,23 @@ describe('PostgresThrottleStorage на реальном Postgres', () => {
     expect(afterBlock.isBlocked).toBe(false);
     expect(afterBlock.totalHits).toBe(1);
   });
+
+  it('IntroBookQuota: упавшая бронь возвращает резерв, созданные — копятся', async () => {
+    const quota = new IntroBookQuota(prisma);
+    const req = { ip: '198.51.100.9' };
+    const key = introQuotaKey(resolveTracker(req, trackerSecrets()));
+    const fail = () => Promise.reject(new Error('слот занят'));
+    for (let i = 0; i < 4; i++) {
+      await expect(quota.run(req, fail)).rejects.toThrow('слот занят');
+    }
+    expect(
+      (await prisma.throttleHit.findUnique({ where: { key } }))?.hits,
+    ).toBe(0);
+    for (let i = 0; i < 3; i++) await quota.run(req, () => Promise.resolve(i));
+    await expect(quota.run(req, () => Promise.resolve(9))).rejects.toThrow(
+      ThrottlerException,
+    );
+  });
 });
 
 describe('e2e HTTP: троттлинг booking/book через Postgres (модель двух инстансов)', () => {
@@ -124,7 +148,7 @@ describe('e2e HTTP: троттлинг booking/book через Postgres (мод�
     // Без auth-заголовков трекер падает на req.ip — supertest шлёт все семь с
     // одного и того же соединения, бакет стабильно один и тот же. Тип платный:
     // пустое тело считалось бы бесплатным знакомством и упёрлось бы раньше в
-    // суточный троттлер `intro` (3 в сутки, Б5) — здесь проверяется часовой.
+    // суточную квоту `IntroBookQuota` (3 в сутки) — здесь проверяется часовой.
     const statuses: number[] = [];
     for (let i = 0; i < 7; i++) {
       const res = await request(app.getHttpServer())

@@ -15,7 +15,18 @@ function makeController() {
     cancel: jest.fn(),
   };
   const pricing = { getOptions: jest.fn() };
-  const prisma = { booking: { findUnique: jest.fn() } };
+  const prisma = {
+    booking: { findUnique: jest.fn() },
+    // Квота бесплатной брони (intro-book-throttle.ts): первый резерв, без блока.
+    $queryRaw: jest.fn().mockResolvedValue([
+      {
+        hits: 1,
+        expiresAt: new Date(Date.now() + 60_000),
+        blockedUntil: null,
+      },
+    ]),
+    throttleHit: { updateMany: jest.fn() },
+  };
   const config = { get: jest.fn().mockReturnValue(undefined) };
   const controller = new BookingController(
     slots as any,
