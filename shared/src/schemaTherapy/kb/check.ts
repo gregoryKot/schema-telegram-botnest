@@ -1,13 +1,14 @@
 // Чистые функции сторожа базы знаний (.claude/rules/knowledge-base.md): проверки на
 // произвольных данных, чтобы тест гейта гонял их на фейках (оба исхода).
 
-export type KbKind = 'mode' | 'schema' | 'technique' | 'need';
+export type KbKind = 'mode' | 'schema' | 'technique' | 'need' | 'concern';
 
 export const KB_KIND_LABEL: Record<KbKind, string> = {
   mode: 'режима',
   schema: 'схемы',
   technique: 'техники',
   need: 'потребности',
+  concern: 'запроса',
 };
 
 export interface KbTable {

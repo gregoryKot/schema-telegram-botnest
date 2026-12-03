@@ -170,6 +170,8 @@ export interface PracticeNote extends GuideVoiceFields {
   schemaIds?: string[];
   /** Техники, на которые заметка ссылается. */
   techniques?: TechniqueId[];
+  /** Запросы и расстройства, о которых заметка (id статьи «Запросы»). */
+  concernIds?: string[];
   sources: string;
 }
 

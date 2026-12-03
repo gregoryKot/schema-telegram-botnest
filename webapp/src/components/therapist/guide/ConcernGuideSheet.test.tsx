@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Лист запроса вкладками: абзац раздела свёрнут до первой фразы («ещё»), «Цель» и «В кабинете» — целиком, пустой раздел
-// не рисуется; режимы, схемы и техники — переходами. Содержание — фикстура.
+// не рисуется; режимы, схемы, заметки «Для терапевта» и техники — переходами. Содержание — фикстура.
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -32,21 +32,24 @@ describe('ConcernGuideSheet', () => {
     expect(within(screen.getByRole('region', { name: 'В кабинете' })).queryByRole('button', { name: 'ещё' })).toBeNull();
   });
 
-  it('режимы и схемы — строками «Связано» на «Кратко», тап зовёт их лист; техники — на «На сессии»', () => {
-    const [onMode, onSchema, onTechnique] = [vi.fn(), vi.fn(), vi.fn()];
+  it('режимы, схемы и заметки — строками «Связано» на «Кратко», тап зовёт их лист; техники — на «На сессии»', () => {
+    const [onMode, onSchema, onTechnique, onNote] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
     const concern = { ...CONCERN, modeIds: ['detached_protector', 'нет_такого'], schemaIds: ['failure'], techniques: [FIXTURE_TECHNIQUES[0].id] };
     render(
       <MemoryRouter>
         <ConcernGuideSheet
-          concern={concern} techniques={[FIXTURE_TECHNIQUES[0]]} onOpenMode={onMode} onOpenSchema={onSchema} onOpenTechnique={onTechnique} onClose={() => {}}
+          concern={concern} techniques={[FIXTURE_TECHNIQUES[0]]} notes={[{ id: 'crisis_call', name: 'Клиент в кризисе' }]}
+          onOpenMode={onMode} onOpenSchema={onSchema} onOpenTechnique={onTechnique} onOpenNote={onNote} onClose={() => {}}
         />
       </MemoryRouter>,
     );
     const related = within(screen.getByRole('region', { name: 'Связано' }));
-    expect(related.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Режимы', 'Схемы']);
-    const [mode, schema] = related.getAllByRole('button');
+    expect(related.getAllByRole('region').map((r) => r.getAttribute('aria-label'))).toEqual(['Режимы', 'Схемы', 'Для терапевта']);
+    const [mode, schema, note] = related.getAllByRole('button');
     fireEvent.click(mode);
     fireEvent.click(schema);
+    fireEvent.click(note);
+    expect(onNote).toHaveBeenCalledWith('crisis_call');
     expect(onMode).toHaveBeenCalledWith('detached_protector');
     expect(onSchema).toHaveBeenCalledWith('failure');
     tab('На сессии');

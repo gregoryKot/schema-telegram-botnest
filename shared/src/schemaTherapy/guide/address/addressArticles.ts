@@ -103,6 +103,7 @@ const SOURCES: Record<GuideArticleKind, ArticleSource> = {
         modeIds: undefined,
         schemaIds: undefined,
         techniques: undefined,
+        concernIds: undefined,
       }),
     })),
   concern: (tr, techniqueName) =>

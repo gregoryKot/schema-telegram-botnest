@@ -1,4 +1,4 @@
-// Рёбра заметок «Для терапевта» (PracticeNote.modeIds/schemaIds/techniques): отдельно от links.ts, чтобы файл не пух.
+// Рёбра заметок «Для терапевта» (PracticeNote.modeIds/schemaIds/techniques/concernIds): отдельно от links.ts, чтобы файл не пух.
 import { practiceNotes } from '../guide/index';
 import type { Tr } from '../guide/types';
 import { each } from './linksEach';
@@ -38,6 +38,17 @@ export const NOTE_LINKS: readonly KbLink[] = [
         practiceNotes(tr),
         (g) => g.id,
         (g) => g.techniques,
+      ),
+  },
+  {
+    from: 'note',
+    field: 'concernIds',
+    to: 'concern',
+    pairs: () =>
+      each(
+        practiceNotes(tr),
+        (g) => g.id,
+        (g) => g.concernIds,
       ),
   },
 ];

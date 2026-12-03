@@ -1,4 +1,5 @@
-// Запросы → режимы и схемы (ConcernGuide.modeIds / schemaIds): обратная сторона для листов режима и схемы.
+// Запросы → режимы и схемы (ConcernGuide.modeIds / schemaIds): обратная сторона для листов режима и схемы;
+// заметки «Для терапевта» → запросы (PracticeNote.concernIds): обратная сторона для листа запроса.
 import { KB_LINKS } from './links';
 
 function concernsOf(field: 'modeIds' | 'schemaIds', id: string): string[] {
@@ -13,3 +14,10 @@ export const concernsOfMode = (modeId: string): string[] =>
 
 export const concernsOfSchema = (schemaId: string): string[] =>
   concernsOf('schemaIds', schemaId);
+
+/** Заметки «Для терапевта» о запросе (обратная сторона PracticeNote.concernIds). */
+export const notesOfConcern = (concernId: string): string[] =>
+  KB_LINKS.filter((l) => l.from === 'note' && l.to === 'concern')
+    .flatMap((l) => l.pairs())
+    .filter(([, target]) => target === concernId)
+    .map(([noteId]) => noteId);

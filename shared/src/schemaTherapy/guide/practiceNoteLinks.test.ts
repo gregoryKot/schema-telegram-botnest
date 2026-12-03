@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_MODES, ALL_SCHEMAS } from '../schemaTherapyData';
 import { PRACTICE_NOTE_LINKS, withNoteLinks } from './practiceNoteLinks';
+import { PRACTICE_NOTE_CONCERNS } from './noteLinks/concerns';
 import { buildPracticeNotes } from './practiceArntzAll';
-import { buildTechniqueGuides, practiceNotes } from './index';
+import {
+  buildTechniqueGuides,
+  concernNoteLinks,
+  practiceNotes,
+} from './index';
 
 const tr = (t: string) => t;
 
@@ -41,5 +46,17 @@ describe('связи заметок «Для терапевта»', () => {
         .map((x) => `${id}:${x}`),
     ]);
     expect(bad).toEqual([]);
+  });
+
+  it('заметка с concernIds видна со статьи запроса (сохранил → нашёл)', () => {
+    const ids = new Set(buildPracticeNotes(tr).map((n) => n.id));
+    expect(
+      Object.keys(PRACTICE_NOTE_CONCERNS).filter((k) => !ids.has(k)),
+    ).toEqual([]);
+    const of = (c: string) => concernNoteLinks(tr, c).map((l) => l.id);
+    expect(of('eating_disorders')).toContain('eating_assessment');
+    expect(of('bpd')).toContain('crisis_call');
+    expect(of('couples')).toContain('couple_therapy_stages');
+    expect(of('older_adults')).toEqual([]);
   });
 });
