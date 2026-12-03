@@ -252,3 +252,34 @@ describe('createRatingApi.flushOutbox — постоянный отказ', () =
     },
   );
 });
+
+describe('createRatingApi.flushOutbox — entry_deleted', () => {
+  it('удаление из очереди: одно событие после успешной выгрузки, не при постановке', async () => {
+    authedFetch.mockRejectedValue(new Error('offline'));
+    const res = await makeApi().saveRating('safety', 0, '2026-08-10');
+    expect(res.queued).toBe(true);
+    expect(trackEvent).not.toHaveBeenCalled();
+
+    authedFetch.mockReset();
+    authedFetch.mockResolvedValue({ ok: true });
+    await makeApi().flushOutbox();
+    await makeApi().flushOutbox();
+    const deleted = trackEvent.mock.calls.filter((c) => c[0] === 'entry_deleted');
+    expect(deleted).toEqual([['entry_deleted', { type: 'rating' }]]);
+  });
+
+  it('выгрузка не дошла — события нет; обычная оценка его не шлёт', async () => {
+    authedFetch.mockRejectedValue(new Error('offline'));
+    await makeApi().saveRating('safety', 0, '2026-08-10');
+    await makeApi().saveRating('love', 5, '2026-08-10');
+    await makeApi().flushOutbox();
+    expect(trackEvent).not.toHaveBeenCalled();
+
+    authedFetch.mockReset();
+    authedFetch.mockResolvedValue(okJson({ ok: true, allDone: false }));
+    await makeApi().flushOutbox();
+    expect(
+      trackEvent.mock.calls.filter((c) => c[0] === 'entry_deleted'),
+    ).toHaveLength(1);
+  });
+});
