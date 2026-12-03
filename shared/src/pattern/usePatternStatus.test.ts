@@ -35,9 +35,7 @@ describe('usePatternStatus', () => {
     );
     await waitFor(() => expect(result.current.loading).toBe(false));
     // Пробелы у «·» и между числом и словом — неразрывные (patternStatusText, glue).
-    expect(result.current.statusFor('abandonment')).toBe(
-      '3\u00a0записи',
-    );
+    expect(result.current.statusFor('abandonment')).toBe('3\u00a0записи');
   });
 
   it('нет заметки для id → «карточка пока пустая», даже если записи дневника есть', async () => {
@@ -69,8 +67,6 @@ describe('usePatternStatus', () => {
     ]);
     const { result } = renderHook(() => usePatternStatus('mode', {}, api));
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.statusFor('vulnerable_child')).toBe(
-      '',
-    );
+    expect(result.current.statusFor('vulnerable_child')).toBe('');
   });
 });

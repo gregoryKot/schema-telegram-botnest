@@ -31,9 +31,7 @@ describe('patternStatusText', () => {
   });
 
   it('число не отрывается от слова, «·» не начинает строку (ревью g5 r3: на 320 «· 1 / запись»)', () => {
-    expect(patternStatusText(true, 1)).toBe(
-      '1\u00a0запись',
-    );
+    expect(patternStatusText(true, 1)).toBe('1\u00a0запись');
     expect(patternStatusText(true, 21)).toContain('21\u00a0запись');
   });
 });
