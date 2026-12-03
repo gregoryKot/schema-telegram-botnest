@@ -9,6 +9,7 @@ import { BookingCrisisNote } from '../../components/booking/BookingCrisisNote';
 import { fieldLabel as labelSt } from '../../components/booking/fieldLabelStyle';
 import type { ContactChannel } from '../../../../shared/src/booking/contactChannel';
 import { LeadConsents } from './LeadConsents';
+import { leadConsentPayload } from '../../../../shared/src/booking/leadConsent';
 import { BOOKING_MESSAGE_MAX, BOOKING_NAME_MAX } from '../../../../shared/src/limits/textLimits';
 // ─── Простая заявка «напишите мне» — основной путь записи на визитке ─────────
 export function BookingForm() {
@@ -17,15 +18,16 @@ export function BookingForm() {
   const [channel, setChannel] = useState<ContactChannel>('telegram');
   const [message, setMessage] = useState('');
   const [consents, setConsents] = useState({ policy: false, pdn: false });
-  const consent = consents.policy && consents.pdn;
+  const consentBody = leadConsentPayload(consents.policy, consents.pdn);
+  const consent = consentBody !== null;
   const [status, setStatus]   = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !contact.trim() || !consent) return;
+    if (!name.trim() || !contact.trim() || !consentBody) return;
     setStatus('loading');
     try {
-      await api.submitBooking({ name: name.trim(), contact: contact.trim(), message: message.trim() || undefined, source: leadSource(), channel });
+      await api.submitBooking({ name: name.trim(), contact: contact.trim(), message: message.trim() || undefined, source: leadSource(), channel, ...consentBody });
       setStatus('done');
       trackGoal('booking_submit'); trackGoal('lead_submit', { channel }); // booking_submit — все заявки; lead_submit — только простая форма (слоты: booking_intro/session)
     } catch (err) { const st = (err as { status?: number } | null)?.status; reportClientError({ message: `lead submit failed: ${st ? `HTTP ${st}` : String(err)}`, section: 'booking' }); setStatus('error'); } // №14: тупик сообщает наверх

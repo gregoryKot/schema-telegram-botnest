@@ -117,6 +117,20 @@ describe('BookingForm — успешная отправка', () => {
     );
   });
 
+  it('шлёт оба флага согласия и идентификаторы документов (152-ФЗ, ч. 1 ст. 9)', async () => {
+    mockApi.submitBooking.mockResolvedValue({ ok: true });
+    render(<BookingForm />);
+    fillValid();
+    fireEvent.click(screen.getByRole('button', { name: /Написать/ }));
+    await screen.findByText('Заявка отправлена');
+    expect(mockApi.submitBooking).toHaveBeenCalledWith(
+      expect.objectContaining({
+        privacyAccepted: true, pdConsentAccepted: true,
+        privacyDoc: '/privacy', pdConsentDoc: '/booking/consent',
+      }),
+    );
+  });
+
   it('необязательное поле «Запрос» тоже уходит trim-нутым, если заполнено', async () => {
     mockApi.submitBooking.mockResolvedValue({ ok: true });
     render(<BookingForm />);

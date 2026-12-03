@@ -10,6 +10,8 @@ const lead = (over: Partial<Parameters<typeof introLeadMessages>[0]> = {}) => ({
   channel: null,
   message: null,
   source: null,
+  privacyDoc: null,
+  pdConsentDoc: null,
   ...over,
 });
 
@@ -48,6 +50,8 @@ describe('normalizeIntroLead', () => {
       channel: 'whatsapp',
       message: null,
       source: null,
+      privacyDoc: null,
+      pdConsentDoc: null,
     });
   });
 });

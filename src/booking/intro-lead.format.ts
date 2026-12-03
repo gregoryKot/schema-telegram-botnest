@@ -11,6 +11,8 @@ export interface IntroLeadInput {
   channel?: string;
   message?: string;
   source?: string;
+  privacyDoc?: string;
+  pdConsentDoc?: string;
 }
 
 /** Заявка после нормализации: trim, пустое = null. Длину не режем: предел — в DTO (400), тихая обрезка запрещена #671. */
@@ -20,6 +22,9 @@ export interface IntroLeadFields {
   channel: string | null;
   message: string | null;
   source: string | null;
+  /** Принятые документы; оба обязательны в DTO (400 без них). */
+  privacyDoc: string | null;
+  pdConsentDoc: string | null;
 }
 
 /** null — нет имени или контакта: молчаливый дроп (обязательность проверяет фронт). */
@@ -35,6 +40,8 @@ export function normalizeIntroLead(
     channel: dto.channel ?? null,
     message: dto.message?.trim() || null,
     source: dto.source?.trim() || null,
+    privacyDoc: dto.privacyDoc ?? null,
+    pdConsentDoc: dto.pdConsentDoc ?? null,
   };
 }
 
