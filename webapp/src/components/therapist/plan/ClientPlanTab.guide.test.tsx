@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Справочник на вкладке плана: вход в поиск есть при любом плане; текст пункта из справочника открывает запись-источник.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 import type { TherapyClientSummary } from '../../../api';
@@ -44,6 +44,8 @@ describe('ClientPlanTab — справочник при любом плане', 
     fireEvent.click(screen.getByRole('button', { name: 'Найти в справочнике →' }));
     expect(await screen.findByRole('searchbox', { name: 'Найти в справочнике' })).toBeTruthy();
     expect(h.getTherapyPlan).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' })); // закрыли справочник — план перечитан
+    await waitFor(() => expect(h.getTherapyPlan).toHaveBeenCalledTimes(2));
   });
 
   it('план пуст — тот же вход в поиск', async () => {
