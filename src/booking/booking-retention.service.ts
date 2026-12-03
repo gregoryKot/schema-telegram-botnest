@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
+import { pruneClientMeetings } from './client-meeting-release';
 
 // Обезличивание броней по сроку (находка L3 аудита 2026-07-20, решение
 // владельца 2026-10-08). У брони нет связи с аккаунтом (`clientTelegramId` не
@@ -16,11 +17,9 @@ import { PrismaService } from '../prisma/prisma.service';
 // это факт записи, а не данные человека. Список не расширять без решения
 // владельца: каждое новое поле — потеря учётной информации, которую не вернуть.
 //
-// Пустая строка вместо шифртекста: decrypt('') отдаёт '' без алерта
-// (src/utils/crypto.ts). Доказано: test/booking-pii-retention.e2e-spec.ts.
-//
-// Без leader-election (cron-leader-baseline.json — `exempt`): updateMany
-// идемпотентен, второй инстанс обновит 0 строк, наружу ничего не уходит.
+// Пустая строка вместо шифртекста читается как '' (booking-pii-retention.e2e).
+// Затем — комнаты клиентов без живой брони (client-meeting-release.ts). Без
+// leader-election (`exempt`): оба шага идемпотентны, наружу ничего не уходит.
 export const BOOKING_PII_RETENTION_MONTHS = 12;
 
 function shiftMonthsUtc(date: Date, months: number): Date {
@@ -65,6 +64,7 @@ export class BookingRetentionService {
         },
       });
       if (count > 0) this.logger.log(`ретеншен броней: обезличено ${count}`);
+      await pruneClientMeetings(this.prisma, now);
       return { anonymized: count };
     } catch (err) {
       // Ошибка в stdout вторым аргументом: первый уходит админу в DM.

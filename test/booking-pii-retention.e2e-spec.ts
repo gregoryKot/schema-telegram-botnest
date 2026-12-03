@@ -16,6 +16,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { BookingRetentionService } from '../src/booking/booking-retention.service';
 import { BOOKING_SCHEMA } from '../src/booking/booking.schema';
 import { decryptRecord, encryptRecord } from '../src/utils/crypto';
+import { clientKey } from '../src/booking/client-key';
 
 const MARK = 'e2e-pii-retention-';
 const DAY_MS = 86_400_000;
@@ -25,6 +26,8 @@ const CUTOFF = new Date('2000-06-15T04:41:00.000Z');
 const LATER = new Date('2001-06-16T04:41:00.000Z');
 
 const OFFER_AT = new Date('2000-03-01T10:00:00.000Z');
+// Комнаты клиентов (client-meeting-release.ts): созданы до NOW — их видит чистка.
+const roomKey = (tag: string) => clientKey(`contact-${tag}@example.com`);
 
 async function createBooking(
   prisma: PrismaService,
@@ -63,6 +66,9 @@ describe('обезличивание броней по сроку на реал�
     await prisma.booking.deleteMany({
       where: { cancelToken: { startsWith: MARK } },
     });
+    await prisma.clientMeeting.deleteMany({
+      where: { clientKey: { in: [roomKey('old'), roomKey('fresh')] } },
+    });
   }
 
   const row = (tag: string) =>
@@ -87,6 +93,14 @@ describe('обезличивание броней по сроку на реал�
     ids.fresh = (
       await createBooking(prisma, 'fresh', new Date('2001-05-15T10:00:00.000Z'))
     ).id; // 1 месяц до NOW
+    for (const tag of ['old', 'fresh'])
+      await prisma.clientMeeting.create({
+        data: {
+          clientKey: roomKey(tag),
+          meetingUrl: `e2e-${tag}`,
+          createdAt: OFFER_AT,
+        },
+      });
   });
 
   afterAll(async () => {
@@ -186,5 +200,12 @@ describe('обезличивание броней по сроку на реал�
     const after = await row('fresh');
     expect(after.updatedAt).toEqual(before.updatedAt);
     expect(after.anonymizedAt).toBeNull();
+  });
+
+  it('комната клиента: без живой брони удалена, у свежей брони осталась', async () => {
+    const rooms = await prisma.clientMeeting.findMany({
+      where: { clientKey: { in: [roomKey('old'), roomKey('fresh')] } },
+    });
+    expect(rooms.map((r) => r.clientKey)).toEqual([roomKey('fresh')]);
   });
 });
