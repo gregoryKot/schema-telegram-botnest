@@ -1,6 +1,6 @@
 // Гейтинг по x-admin-key + серверная валидация тела запроса: фронт сжимает
 // фото сам, но бэк — последний рубеж (правило: рантайм-валидация, не только
-// DTO-типы), и то, что мусорные topics/переразмеренное фото не долетают до БД.
+// DTO-типы), и то, что переразмеренное фото не долетают до БД.
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import {
   SiteContentAdminController,
@@ -18,7 +18,6 @@ function makeConfig(key: string | undefined = ADMIN_KEY) {
 function makeContent() {
   return {
     setHeroPhoto: jest.fn().mockResolvedValue({ ok: true }),
-    setMarqueeTopics: jest.fn().mockResolvedValue({ ok: true }),
   } as unknown as SiteContentService;
 }
 
@@ -31,11 +30,6 @@ function makeController(opts: { key?: string } = {}) {
   return { controller, content };
 }
 
-const validTopics = {
-  group: 'A' as const,
-  topics: [{ label: 'Тревога', href: '#booking' }],
-};
-
 describe('SiteContentAdminController — гейтинг по x-admin-key', () => {
   it('неверный ключ — ForbiddenException до какой-либо валидации тела', async () => {
     const { controller, content } = makeController();
@@ -43,14 +37,6 @@ describe('SiteContentAdminController — гейтинг по x-admin-key', () =>
       controller.setHeroPhoto({ dataUri: 'мусор' }, 'wrong'),
     ).rejects.toThrow(ForbiddenException);
     expect(content.setHeroPhoto).not.toHaveBeenCalled();
-  });
-
-  it('гейтинг применяется и к setMarquee', async () => {
-    const { controller, content } = makeController();
-    await expect(controller.setMarquee(validTopics, 'wrong')).rejects.toThrow(
-      ForbiddenException,
-    );
-    expect(content.setMarqueeTopics).not.toHaveBeenCalled();
   });
 
   it('ADMIN_BOOKING_KEY не задан на сервере — закрыто даже пустым ключом клиента', async () => {
@@ -116,40 +102,6 @@ describe('SiteContentAdminController.setHeroPhoto — серверная вал�
       controller.setHeroPhoto({ dataUri }, ADMIN_KEY),
     ).rejects.toThrow(BadRequestException);
     expect(content.setHeroPhoto).not.toHaveBeenCalled();
-  });
-});
-
-describe('SiteContentAdminController.setMarquee — серверная валидация', () => {
-  it('topic с пустым label — отказ', async () => {
-    const { controller, content } = makeController();
-    await expect(
-      controller.setMarquee(
-        { group: 'A', topics: [{ label: '  ', href: '#booking' }] },
-        ADMIN_KEY,
-      ),
-    ).rejects.toThrow(BadRequestException);
-    expect(content.setMarqueeTopics).not.toHaveBeenCalled();
-  });
-
-  it('topic с пустым href — отказ', async () => {
-    const { controller, content } = makeController();
-    await expect(
-      controller.setMarquee(
-        { group: 'B', topics: [{ label: 'Тревога', href: '' }] },
-        ADMIN_KEY,
-      ),
-    ).rejects.toThrow(BadRequestException);
-    expect(content.setMarqueeTopics).not.toHaveBeenCalled();
-  });
-
-  it('валидные topics передаются сервису с группой', async () => {
-    const { controller, content } = makeController();
-    const res = await controller.setMarquee(validTopics, ADMIN_KEY);
-    expect(content.setMarqueeTopics).toHaveBeenCalledWith(
-      'A',
-      validTopics.topics,
-    );
-    expect(res).toEqual({ ok: true });
   });
 });
 

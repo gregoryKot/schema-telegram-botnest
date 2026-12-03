@@ -37,7 +37,7 @@ export const PRACTICE_API_PREFIXES: readonly string[] = [
   // security#16). Единый ResultURL обслуживает и донаты с подписками — своих
   // вебхуков на других путях нет.
   '/api/payment',
-  '/api/site-content', // фото/бегущая строка лендинга + admin/*
+  '/api/site-content', // фото лендинга + admin/*
   '/api/articles', // статьи и их админка
   '/api/healthy-adult', // админка фраз канала (AdminPage)
   '/api/analytics/admin', // раздел «Аналитика» админки (analyticsApi.ts); остальная аналитика — продукт

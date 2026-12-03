@@ -63,7 +63,6 @@ export interface ArticleSummary {
 }
 export interface Article extends ArticleSummary { content: string; }
 export type ArticleDto = { slug: string; title: string; description: string; content: string; date: string; readMin: number; diagramKey?: string | null; };
-export interface MarqueeTopic { label: string; href: string; }
 export interface ChannelSchedule { paused: boolean; exact: boolean; days: number[]; times: string[]; }
 export interface ChannelScheduleView extends ChannelSchedule { nextPostAt: string | null; }
 export interface HealthyAdultPhrase { id: number; text: string; enabled: boolean; sortOrder: number; }
@@ -80,7 +79,7 @@ export interface AuditedPhrase extends HealthyAdultPhrase {
 }
 /** Остаток пула канала: на сколько дней хватит ещё не звучавших фраз. */
 export interface HealthyAdultPoolStatus { enabled: number; unused: number; daysLeft: number; }
-export interface SiteContent { heroPhoto: string | null; marqueeTopicsA: MarqueeTopic[]; marqueeTopicsB: MarqueeTopic[]; }
+export interface SiteContent { heroPhoto: string | null; }
 export interface TherapistCustomMode {
   id: number;
   therapistId: UserId;

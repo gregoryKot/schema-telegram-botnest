@@ -77,9 +77,9 @@ Telegram-бот на Telegraf (long polling): онбординг и соглас
 - Подводные камни: контент строится от формы «ты/вы» через `t(form, …)` из `notification/address-form.ts`; цитаты-реплики не разводятся. Подсчёт результата — только `shared/src/quiz/quizEngine.ts`: бот тест не проводит, а отправляет в приложение.
 
 ### `src/site-content/`
-Редактируемые из админки блоки лендинга: фото героя и темы бегущей строки.
-- Входы: `src/site-content/site-content.service.ts` — чтение/запись, дефолты marquee; `src/site-content/site-content-admin.controller.ts` — `PATCH hero-photo`/`marquee`, `x-admin-key`; `src/site-content/site-content.controller.ts` — публичный `GET /api/site-content`; `src/site-content/site-content-admin.dto.ts` — валидация тел.
-- Связи: `SiteContentModule` в `AppModule`; таблица `BookingSetting` (ключи `heroPhoto`, `marqueeTopicsA`, `marqueeTopicsB`); фронт админки `webapp/src/pages/admin/PhotoSection.tsx`.
+Редактируемое из админки фото героя на лендинге.
+- Входы: `src/site-content/site-content.service.ts` — чтение/запись; `src/site-content/site-content-admin.controller.ts` — `PATCH hero-photo`, `x-admin-key`; `src/site-content/site-content.controller.ts` — публичный `GET /api/site-content`; `src/site-content/site-content-admin.dto.ts` — валидация тел.
+- Связи: `SiteContentModule` в `AppModule`; таблица `BookingSetting` (ключ `heroPhoto`; старые `marqueeTopicsA/B` не читаются); фронт админки `webapp/src/pages/admin/PhotoSection.tsx`.
 - Подводные камни: `MAX_PHOTO_BYTES` (220 КБ) — самое длинное законное тело запроса и основа потолка парсера `BODY_LIMIT` (`src/infra/body-limit.ts`); спек сверяет. Фото принимается только как data-URI png/jpeg/webp, SVG отвергается.
 
 ### `src/account/`
