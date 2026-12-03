@@ -6,7 +6,6 @@ import { ClientOverviewSidebar } from './ClientOverviewSidebar';
 import { SignHead } from './SignArt';
 import { ClientMemoCard } from './ClientMemoCard';
 import { useMemoOpen } from './clientMemoOpen';
-import { ClientOverviewActions } from './ClientOverviewActions';
 import { OverviewModes, OverviewSchemas } from './ClientOverviewSchemas';
 import { OverviewEntries } from './ClientOverviewParts';
 import { ClientWorkSummary } from './ClientWorkSummary';
@@ -21,11 +20,11 @@ interface Props {
 
 // «Обзор» карточки клиента (#906, #1840 П3): слева блоки через одну линию — цель терапии (serif), «О клиенте»,
 // схемы по доменам и режимы по группам (SelectedSchemas/SelectedModes — как в «Концептуализации»), заметка сессии,
-// записи; внизу — один тихий ряд редких действий (ClientOverviewActions). «+ Задание / + Заметка» — в шапке.
+// записи. «+ Заметка / + Задание» и редкие действия («⋯») — в шапке.
 export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const { localConcept, concept, activeSchemaIds, activeModeIds, notes, clientDiary, setClientTab } = detail;
   const goals = (localConcept.goals || concept?.goals) as string | undefined;
-  const [memoOpen, openMemo] = useMemoOpen(selectedClient);
+  const [memoOpen] = useMemoOpen(selectedClient, detail);
   const isEmpty = !goals && activeSchemaIds.length === 0 && activeModeIds.length === 0 && notes.length === 0 && clientDiary.length === 0;
 
   return (
@@ -59,7 +58,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
         {!isEmpty && <ClientWorkSummary detail={detail} />}
 
         {clientDiary.length > 0 && <OverviewEntries entries={diaryPreview(clientDiary)} onAll={() => setClientTab('client_notes')} />}
-        <ClientOverviewActions selectedClient={selectedClient} detail={detail} onFillConcept={isEmpty ? () => setClientTab('concept') : undefined} onAddMemo={memoOpen ? undefined : openMemo} />
+        {isEmpty && <button type="button" className="ds-link" onClick={() => setClientTab('concept')}>Заполнить концептуализацию →</button>}
       </div>
 
       <ClientOverviewSidebar selectedClient={selectedClient} detail={detail} />

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// Одно главное действие на экран: назначение несёт только залитое «+ Задание» шапки карточки
-// (ClientQuickActions, любая ширина); вкладка «Задания» своей кнопки назначения не несёт.
+// Одно главное действие на экран: шапка карточки (ClientQuickActions, любая ширина) заливает только «+ Заметка»,
+// «+ Задание» вторичная; вкладка «Задания» своей кнопки назначения не несёт.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -22,10 +22,10 @@ describe('Задания клиента — одна залитая кнопка
   };
   const filled = () => screen.queryAllByRole('button').filter((b) => b.classList.contains('ds-btn') && !b.classList.contains('ds-btn--secondary') && !b.classList.contains('ds-btn--icon'));
 
-  it.each([true, false])('пустые задания (телефон: %s) — залита только «+ Задание» шапки', (isPhone) => {
+  it.each([true, false])('пустые задания (телефон: %s) — залита только «+ Заметка» шапки', (isPhone) => {
     phone.value = isPhone;
     renderScreen([]);
-    expect(filled().map((b) => b.textContent)).toEqual(['+ Задание']);
+    expect(filled().map((b) => b.textContent)).toEqual(['+ Заметка']);
     expect(screen.queryAllByRole('button', { name: /Назначить/ })).toHaveLength(0);
   });
 
@@ -33,6 +33,6 @@ describe('Задания клиента — одна залитая кнопка
     phone.value = true;
     renderScreen([task]);
     expect(screen.queryAllByRole('button', { name: /Назначить/ })).toHaveLength(0);
-    expect(filled().map((b) => b.textContent)).toEqual(['+ Задание']);
+    expect(filled().map((b) => b.textContent)).toEqual(['+ Заметка']);
   });
 });
