@@ -13,15 +13,15 @@ import type { ReferenceGroup } from './guideReferenceModel';
 /** Группа без своей бумаги: каждая строка — карточка оттенка своего листа. */
 const GROUP_LOOK: SheetLook = { hue: PAPER_HUE.lilac };
 export const PHASES_TITLE = 'Фазы по порядку';
-export const PHASES_HINT = 'Условная карта: фазы гибкие, клиент проходит их не по прямой и возвращается назад';
+export const PHASES_HINT = 'От оценки до автономии — шесть фаз';
 /** Обзорный лист пути: стоит первым и номера не получает. */
 export const PHASE_OVERVIEW_ID = 'overview';
 
 /** Группы вкладки в порядке показа: подпись и подсказка «что это и зачем». */
 export const PATH_GROUPS: readonly { id: PathSheetGroupId; title: string; hint: string; label: string }[] = [
   { id: 'path', title: PHASES_TITLE, hint: PHASES_HINT, label: 'Путь терапии' },
-  { id: 'topics', title: 'Сквозные темы', hint: 'Что идёт через все фазы: порядок режимов, техники, сессия, прогресс и застревание', label: 'Путь терапии' },
-  { id: 'templates', title: 'Шаблоны пути', hint: 'Готовые раскладки фаз по неделям: из протоколов исследований и сводной карты', label: 'Шаблон пути' },
+  { id: 'topics', title: 'Сквозные темы', hint: 'что идёт через все фазы', label: 'Путь терапии' },
+  { id: 'templates', title: 'Шаблоны пути', hint: 'раскладки фаз по неделям', label: 'Шаблон пути' },
 ];
 const groupOf = (p: PhaseGuide): PathSheetGroupId => p.group ?? 'path';
 

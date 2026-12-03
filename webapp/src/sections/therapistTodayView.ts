@@ -6,6 +6,8 @@ import { sessionTime, type TodayCounts } from './therapistTodayModel';
 
 export interface CountItem {
   key: 'sessions' | 'active' | 'attention';
+  /** Подпись перед числом («Отметились сегодня:»); у такой строки «сегодня» в конце не дописывается. */
+  lead?: string;
   num: number;
   /** Подпись целиком; на телефоне её заменяет `short`, а у не-`warn` «сегодня» прячется. */
   text: string;
@@ -13,11 +15,11 @@ export interface CountItem {
   warn?: boolean;
 }
 
-/** Нулевые «сессии» и «внимание» не выводятся; «из N активны» — только когда есть клиенты в приложении. */
+/** Нулевые «сессии» и «внимание» не выводятся; «Отметились сегодня: A из N» — только когда есть клиенты в приложении. */
 export function countItems(c: TodayCounts): CountItem[] {
   const items: CountItem[] = [];
   if (c.sessions > 0) items.push({ key: 'sessions', num: c.sessions, text: pluralRu(c.sessions, 'сессия', 'сессии', 'сессий') });
-  if (c.total > 0) items.push({ key: 'active', num: c.active, text: `из ${c.total} активны` });
+  if (c.total > 0) items.push({ key: 'active', num: c.active, lead: 'Отметились сегодня:', text: `из ${c.total}` });
   if (c.attention > 0) {
     items.push({ key: 'attention', num: c.attention, text: `${pluralRu(c.attention, 'требует', 'требуют', 'требуют')} внимания`, short: 'внимание', warn: true });
   }

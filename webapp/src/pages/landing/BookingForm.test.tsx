@@ -36,7 +36,7 @@ function fillValid() {
   fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), {
     target: { value: '@ira' },
   });
-  fireEvent.click(screen.getByRole('checkbox'));
+  screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
 }
 
 beforeEach(() => {
@@ -64,6 +64,23 @@ describe('BookingForm — валидация', () => {
     ).toHaveProperty('disabled', false);
   });
 
+  it('Политика и согласие на ПДн — две отметки: при одной кнопка неактивна', () => {
+    render(<BookingForm />);
+    fireEvent.change(screen.getByLabelText('Имя *'), { target: { value: 'Ира' } });
+    fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@ira' } });
+    const boxes = screen.getAllByRole('checkbox');
+    expect(boxes).toHaveLength(2);
+    expect(boxes.every((b) => !(b as HTMLInputElement).checked)).toBe(true);
+    const button = screen.getByRole('button', { name: /Написать/ });
+    for (const only of boxes) {
+      fireEvent.click(only);
+      expect(button).toHaveProperty('disabled', true);
+      fireEvent.click(only);
+    }
+    boxes.forEach((b) => fireEvent.click(b));
+    expect(button).toHaveProperty('disabled', false);
+  });
+
   it('без отметки согласия submit не вызывает api (даже если поля заполнены)', () => {
     render(<BookingForm />);
     fireEvent.change(screen.getByLabelText('Имя *'), {
@@ -89,7 +106,7 @@ describe('BookingForm — успешная отправка', () => {
     fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), {
       target: { value: '  @ira  ' },
     });
-    fireEvent.click(screen.getByRole('checkbox'));
+    screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
     fireEvent.click(
       screen.getByRole('button', { name: /Написать/ }),
     );
@@ -100,12 +117,26 @@ describe('BookingForm — успешная отправка', () => {
     );
   });
 
+  it('шлёт оба флага согласия и идентификаторы документов (152-ФЗ, ч. 1 ст. 9)', async () => {
+    mockApi.submitBooking.mockResolvedValue({ ok: true });
+    render(<BookingForm />);
+    fillValid();
+    fireEvent.click(screen.getByRole('button', { name: /Написать/ }));
+    await screen.findByText('Заявка отправлена');
+    expect(mockApi.submitBooking).toHaveBeenCalledWith(
+      expect.objectContaining({
+        privacyAccepted: true, pdConsentAccepted: true,
+        privacyDoc: '/privacy', pdConsentDoc: '/booking/consent',
+      }),
+    );
+  });
+
   it('необязательное поле «Запрос» тоже уходит trim-нутым, если заполнено', async () => {
     mockApi.submitBooking.mockResolvedValue({ ok: true });
     render(<BookingForm />);
     fillValid();
     fireEvent.change(
-      screen.getByPlaceholderText('Пара слов о том, с чем хотите разобраться'),
+      screen.getByPlaceholderText('С чем хотите разобраться'),
       {
         target: { value: '  тревога  ' },
       },
@@ -258,6 +289,6 @@ describe('BookingForm — Вебвизор не пишет ввод', () => {
     render(<BookingForm />);
     expect(screen.getByLabelText('Имя *').className).toContain('ym-disable-keys');
     expect(screen.getByLabelText('Где вам удобнее отвечать *').className).toContain('ym-disable-keys');
-    expect(screen.getByPlaceholderText('Пара слов о том, с чем хотите разобраться').className).toContain('ym-disable-keys');
+    expect(screen.getByPlaceholderText('С чем хотите разобраться').className).toContain('ym-disable-keys');
   });
 });

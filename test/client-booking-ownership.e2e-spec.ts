@@ -20,6 +20,8 @@ import { ClientBookingService } from '../src/booking/client-booking.service';
 
 const REAL_DB = process.env.E2E_REAL_DB === '1';
 const itOnRealDb = REAL_DB ? it : it.skip;
+// Отметка согласия на ПДн (ClientBookDto): без неё — 400.
+const PD = { pdConsentAccepted: true, pdConsentDoc: '/booking/consent' };
 
 describe('e2e smoke: запись клиента из приложения (ownership)', () => {
   let app: INestApplication;
@@ -132,6 +134,7 @@ describe('e2e smoke: запись клиента из приложения (owne
     expect(view.body).toEqual({ eligible: false, upcoming: [] });
     const post = await agentAs(id).post('/api/client-booking/book', {
       startsAt: SLOT.toISOString(),
+      ...PD,
     });
     expect(post.status).toBe(403);
     const rows = await prisma.booking.findMany({ where: { userId: id } });
@@ -141,6 +144,7 @@ describe('e2e smoke: запись клиента из приложения (owne
   it('тело не может подменить аккаунт: userId из тела срезается', async () => {
     const post = await agentAs(S).post('/api/client-booking/book', {
       startsAt: SLOT.toISOString(),
+      ...PD,
       userId: String(A),
     });
     expect(post.status).toBe(403);
@@ -162,6 +166,7 @@ describe('e2e smoke: запись клиента из приложения (owne
     try {
       const ok = await agentAs(A).post('/api/client-booking/book', {
         startsAt: SLOT.toISOString(),
+        ...PD,
         clientTimeZone: 'UTC',
         currency: 'EUR',
       });
@@ -172,10 +177,17 @@ describe('e2e smoke: запись клиента из приложения (owne
       );
       const bad = await agentAs(A).post('/api/client-booking/book', {
         startsAt: SLOT.toISOString(),
+        ...PD,
         currency: 'XXX',
       });
       expect(bad.status).toBe(400);
       expect(JSON.stringify(bad.body)).toContain('currency');
+      // Согласие на ПДн — отдельная отметка: без неё 400, до сервиса не доходит.
+      const noPd = await agentAs(A).post('/api/client-booking/book', {
+        startsAt: SLOT.toISOString(),
+      });
+      expect(noPd.status).toBe(400);
+      expect(JSON.stringify(noPd.body)).toContain('pdConsentAccepted');
       expect(spy).toHaveBeenCalledTimes(1);
     } finally {
       spy.mockRestore();
@@ -188,6 +200,7 @@ describe('e2e smoke: запись клиента из приложения (owne
       await openSlot(prisma, SLOT, 50);
       const post = await agentAs(A).post('/api/client-booking/book', {
         startsAt: SLOT.toISOString(),
+        ...PD,
         durationMin: 50,
         clientTimeZone: 'Europe/Moscow',
       });
@@ -201,6 +214,8 @@ describe('e2e smoke: запись клиента из приложения (owne
       });
       expect(row.userId).toBe(A);
       expect(row.clientTelegramId).toBe(A);
+      expect(row.pdConsentAt).toBeInstanceOf(Date);
+      expect(row.pdConsentDoc).toBe(PD.pdConsentDoc);
       const forB = await agentAs(B).get('/api/client-booking');
       expect(JSON.stringify(forB.body)).not.toContain(post.body.cancelToken);
     },

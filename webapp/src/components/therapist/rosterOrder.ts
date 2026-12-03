@@ -23,11 +23,32 @@ export const plannedSession = (c: TherapyClientSummary, today: string): string |
 export const matchesRosterSearch = (c: TherapyClientSummary, query: string): boolean =>
   matchesSearch(displayName(c), query);
 
-/** Сначала у кого скоро встреча (по возрастанию), затем остальные по имени. */
+/** С какого числа дней без активности клиент попадает в «Требуют внимания». */
+export const ATTENTION_DAYS = 3;
+
+/** Дней от последней оценки до сегодня клиента (его календарь); null — не было. */
+export function daysSinceActive(c: TherapyClientSummary): number | null {
+  return c.daysSinceActive ?? null;
+}
+
+/** Не заполнили сегодня и молчат 3+ дня (или записей не было вовсе); офлайн — никогда. */
+export function needsAttention(c: TherapyClientSummary): boolean {
+  if (isVirtualClient(c) || c.todayIndex != null) return false;
+  const days = daysSinceActive(c);
+  return days == null || days >= ATTENTION_DAYS;
+}
+
+/** «Требуют внимания» — первой группой; внутри группы сначала скорые встречи (по возрастанию), затем по имени. */
 export function sortRoster(
   clients: TherapyClientSummary[],
   today: string,
 ): TherapyClientSummary[] {
+  const attention = clients.filter(needsAttention);
+  const others = clients.filter((c) => !needsAttention(c));
+  return [...byMeetingThenName(attention, today), ...byMeetingThenName(others, today)];
+}
+
+function byMeetingThenName(clients: TherapyClientSummary[], today: string): TherapyClientSummary[] {
   const withMeeting: { c: TherapyClientSummary; at: string }[] = [];
   const rest: TherapyClientSummary[] = [];
   for (const c of clients) {

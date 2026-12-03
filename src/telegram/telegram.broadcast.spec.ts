@@ -52,7 +52,7 @@ describe('runBroadcast', () => {
     expect(accountService.markUserBlocked).not.toHaveBeenCalled();
     expect(describeBroadcastResult(r)).toBe(
       '✅ Готово: 1 доставлено, 0 ошибок, 2 не отправлено: Telegram ' +
-        'попросил подождать дольше, чем рассчитана рассылка',
+        'попросил подождать дольше, чем рассчитана рассылка. Дослать: /broadcast_resume',
     );
   });
 

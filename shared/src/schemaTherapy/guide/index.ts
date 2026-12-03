@@ -83,6 +83,7 @@ export type { NeedGuide } from './needTypes';
 export * from './address';
 export * from './backlinks';
 export * from './concernBacklinks';
+export * from './noteBacklinks';
 
 export type {
   BetweenSessionsItem,

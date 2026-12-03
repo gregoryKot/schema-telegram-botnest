@@ -18,6 +18,7 @@ function makeTx(relCounts: number[] = [3, 1]) {
     therapyRelation: {
       updateMany: jest.fn(() => Promise.resolve({ count: calls.shift() ?? 0 })),
     },
+    userTask: { updateMany: jest.fn(() => Promise.resolve({ count: 0 })) },
   };
 }
 

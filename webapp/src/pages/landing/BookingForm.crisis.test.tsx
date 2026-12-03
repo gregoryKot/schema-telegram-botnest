@@ -18,7 +18,7 @@ setMetrikaSessionPossible(false);
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const HOTLINE = '8-800-100-49-94';
-const PLACEHOLDER = 'Пара слов о том, с чем хотите разобраться';
+const PLACEHOLDER = 'С чем хотите разобраться';
 
 function typeRequest(text: string) {
   fireEvent.change(screen.getByPlaceholderText(PLACEHOLDER), { target: { value: text } });
@@ -27,7 +27,7 @@ async function submitWith(text: string) {
   fireEvent.change(screen.getByLabelText('Имя *'), { target: { value: 'Ира' } });
   fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@ira' } });
   typeRequest(text);
-  fireEvent.click(screen.getByRole('checkbox'));
+  screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
   fireEvent.click(screen.getByRole('button', { name: /Написать/ }));
   await screen.findByText('Заявка отправлена');
 }

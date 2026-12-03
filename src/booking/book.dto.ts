@@ -14,10 +14,11 @@ import {
 } from 'class-validator';
 import * as L from '../utils/text-limits';
 import { CONTACT_CHANNELS, type ContactChannel } from './contact-channel';
+import { PdConsentDto } from './pd-consent.dto';
 import { CURRENCIES, type Currency } from './price-region';
 
-/** Тело POST /api/booking/book — публичный эндпоинт с деньгами, рантайм-валидация (аудит 2026-07, правило №6). */
-export class BookDto {
+/** Тело POST /api/booking/book — публичный эндпоинт с деньгами, рантайм-валидация (аудит 2026-07, правило №6). Согласие на ПДн — в PdConsentDto. */
+export class BookDto extends PdConsentDto {
   @IsISO8601()
   startsAt!: string;
 

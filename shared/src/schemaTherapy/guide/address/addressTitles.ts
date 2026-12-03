@@ -106,6 +106,7 @@ const NOTE_TITLES: Titles<PracticeNote> = {
   modeIds: S.RELATED_GROUP_TITLE.mode,
   schemaIds: S.RELATED_GROUP_TITLE.schema,
   techniques: S.RELATED_GROUP_TITLE.technique,
+  concernIds: S.RELATED_GROUP_TITLE.concern,
 };
 
 /** Вид статьи → путь раздела → заголовок. */

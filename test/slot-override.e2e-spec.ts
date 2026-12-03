@@ -118,6 +118,8 @@ describe('e2e: календарь слотов в админке — SlotOverrid
         clientName: 'E2E Тест',
         clientContact: 'e2e-slot-override@example.com',
         acceptedOffer: true,
+        pdConsentAccepted: true,
+        pdConsentDoc: '/booking/consent',
       });
     expect(res.status).toBe(400);
     expect(JSON.stringify(res.body)).toContain('SLOT_BLOCKED');

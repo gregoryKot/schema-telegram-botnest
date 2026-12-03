@@ -6,7 +6,7 @@ import type { SheetBack } from '../ConceptFullscreenSheet';
 import { GuideSection } from './GuideSection';
 import { modeGuideLook, schemaGuideLook, techniqueGuideLook } from './guideLook';
 import { GuidePoints, GuideVoice } from './GuidePoints';
-import { GuideRelated } from './GuideRelated';
+import { GuideRelated, type NoteLinkProps, type RelatedGroup } from './GuideRelated';
 import { GuidePage } from './GuideSheet';
 import { GuideClientBadge } from './GuideClientBadge';
 import { TechniqueMarkRow, type TechniqueMarkProps } from './TechniqueMarkRow';
@@ -22,12 +22,15 @@ const LOOKS = { mode: modeGuideLook, schema: schemaGuideLook, concern: concernGu
  * «Делали сегодня» и «журнал →» (TechniqueMarkRow); `onPlan` — кнопка «В план клиента» первой на «Кратко», выше «Когда не делать»: из карточки — в план её
  * клиента, из «Справочника» — лист с выбором клиентов (PlanAddSheet); `backRef` — goBack листа для «журнал →» (useConceptGuide).
  */
-export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpenMode, onOpenSchema, onClose, backRef }: {
+export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpenMode, onOpenSchema, noteLinks = [], onOpenNote, onClose, backRef }: NoteLinkProps & {
   technique: TechniqueGuide; usages?: GuideUsageGroup[]; mark?: TechniqueMarkProps; onPlan?: () => void; onClose: () => void;
   onOpenMode?: (id: string) => void; onOpenSchema?: (id: string) => void; backRef?: MutableRefObject<SheetBack | null>;
 }) {
   const open = { mode: onOpenMode, schema: onOpenSchema, concern: undefined };
-  const used = usages.map((g) => ({ kind: g.kind, items: g.items, look: LOOKS[g.kind], onOpen: open[g.kind] }));
+  const used: RelatedGroup[] = [
+    ...usages.map((g) => ({ kind: g.kind, items: g.items, look: LOOKS[g.kind], onOpen: open[g.kind] })),
+    { kind: 'note', items: onOpenNote ? noteLinks : [], onOpen: onOpenNote },
+  ];
   const at = articleAddress('technique', t.id);
   return (
     <GuidePage

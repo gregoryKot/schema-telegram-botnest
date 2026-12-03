@@ -33,6 +33,8 @@ async function bookFreeSlot(app: INestApplication, startsAt: Date) {
       clientName: 'ICS e2e',
       clientContact: 'e2e-booking-ics@example.com',
       acceptedOffer: true,
+      pdConsentAccepted: true,
+      pdConsentDoc: '/booking/consent',
     });
   expect(res.status).toBe(200);
   return res.body.cancelToken as string;
@@ -92,5 +94,26 @@ describe('e2e: GET /api/booking/ics/:token', () => {
       `/api/booking/ics/${token}`,
     );
     expect(res.status).toBe(410);
+  });
+
+  // Согласие на ПДн хранится отдельно от оферты (152-ФЗ): без отметки — 400,
+  // с ней — время и документ в строке брони (сохранил → нашёл).
+  it('согласие на ПДн: без флага — 400, с флагом — время и документ в брони', async () => {
+    const noPd = await request(app.getHttpServer())
+      .post('/api/booking/book')
+      .send({
+        startsAt: CANCEL_STARTS_AT.toISOString(),
+        durationMin: 15,
+        type: 'INTRO_15',
+        clientName: 'ICS e2e',
+        clientContact: 'e2e-booking-ics@example.com',
+        acceptedOffer: true,
+      });
+    expect(noPd.status).toBe(400);
+    const row = await prisma.booking.findFirst({
+      where: { startsAt: STARTS_AT },
+    });
+    expect(row?.pdConsentAt).toBeInstanceOf(Date);
+    expect(row?.pdConsentDoc).toBe('/booking/consent');
   });
 });

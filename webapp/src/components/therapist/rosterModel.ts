@@ -21,7 +21,7 @@ export { clientStatus, sortRoster } from './rosterOrder';
 /** Фильтры «Все · Сегодня встреча · Требуют внимания · Офлайн» — те же признаки, что на «Сегодня» терапевта. */
 export type RosterStatus = 'all' | 'today' | 'attention' | 'virtual';
 
-/** Состояние листа клиента: от него оттенок бумаги и знак (ROSTER_LOOK). */
+/** Состояние листа клиента: от него оттенок бумаги (ROSTER_HUE). */
 export type RosterTone = 'active' | 'attention' | 'offline';
 export const rosterTone = (c: TherapyClientSummary): RosterTone =>
   isVirtualClient(c) ? 'offline' : needsAttention(c) ? 'attention' : 'active';

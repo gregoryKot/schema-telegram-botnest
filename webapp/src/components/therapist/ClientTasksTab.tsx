@@ -14,11 +14,11 @@ import { isOpenStatus, orderTasks, taskMeta, taskStatus } from './taskModel';
 import { TaskArt } from './TabTitle';
 import { PaperEmpty } from '../art/PaperEmpty';
 import { Check } from '../art/PaperArtSigns';
-import { useIsMobile } from '../useIsMobile';
 import { TaskStatusBadge } from '../TaskStatusBadge';
 import type { AssignPreset } from './assignTemplates';
 import { AssignTemplateTiles } from './AssignTemplateTiles';
 import { TechniqueJournalBlock } from './TechniqueJournalBlock';
+import { useTaskPlanItems } from './useTaskPlanItems';
 
 interface Props {
   detail: ClientDetail;
@@ -32,13 +32,13 @@ interface Props {
 
 // Задания — то, что клиент делает между сессиями; ниже «На сессиях» — журнал техник (TechniqueJournalBlock).
 export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFocus, onOpenSession }: Props) {
-  const { clientTasks, setClientTasks, selectedClient } = detail;
+  const { clientTasks, setClientTasks, selectedClient, setClientTab } = detail;
+  const planItems = useTaskPlanItems(selectedClient?.telegramId, clientTasks);
   const today = todayStr();
   const actions = useTherapistTaskActions(api, setClientTasks, onTasksChanged); // успех перечитывает доску «Задания»
-  // Одна кнопка назначения: на компьютере — «+ Задание» в шапке (ClientHeader), на вкладке своей нет; на телефоне — здесь.
-  const phone = useIsMobile();
+  // Одна кнопка назначения — «+ Задание» шапки (ClientQuickActions, любая ширина); на вкладке своей нет.
   const [confirmDelete, setConfirmDelete] = useState<UserTask | null>(null);
-  // Офлайн-клиенту шаблоны не подходят (shared/tasks/assignCopy): колонка — только кнопка на телефоне.
+  // Офлайн-клиенту шаблоны не подходят (shared/tasks/assignCopy): колонки шаблонов нет.
   const offline = !!selectedClient && isVirtualId(selectedClient.telegramId);
   // Активное — то, что ещё ждёт клиента; «не вышло» закрыто и не считается.
   const activeCount = clientTasks.filter(t => isOpenStatus(taskStatus(t, today))).length;
@@ -57,10 +57,7 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFo
         )}
 
         {clientTasks.length === 0 ? (
-          <div>
-            <PaperEmpty art={Check}>Нет назначенных заданий</PaperEmpty>
-            {phone && <button onClick={() => onAssign()} className="ds-btn tb-mt16">Назначить первое задание</button>}
-          </div>
+          <PaperEmpty art={Check}>Нет назначенных заданий</PaperEmpty>
         ) : (
           <div className="cp-task-list tb-task-list">
             {ordered.map(t => {
@@ -75,6 +72,11 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFo
                     <div className="tb-task-meta">
                       <span className="tb-meta">{taskMeta(t, status, today)}</span>
                       {status !== 'active' && <TaskStatusBadge status={status} paper />}
+                      {planItems.has(t.id) && (
+                        <button type="button" className="ds-link pl-source" onClick={() => setClientTab('plan')}>
+                          из плана: {planItems.get(t.id)} →
+                        </button>
+                      )}
                     </div>
                   </div>
                   <div className="cp-task-acts">
@@ -94,15 +96,10 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFo
         <TechniqueJournalBlock detail={detail} takeFocus={takeJournalFocus} onOpenSession={onOpenSession} />
       </div>
 
-      {(!offline || (phone && clientTasks.length > 0)) && (
+      {!offline && (
         <div className="tb-col tb-col--tight">
-          {!offline && (
-            <>
-              <div className="ds-h3">Назначить из шаблона</div>
-              <AssignTemplateTiles onAssign={onAssign} />
-            </>
-          )}
-          {phone && clientTasks.length > 0 && <button onClick={() => onAssign()} className="ds-btn ds-btn--secondary">+ Назначить</button>}
+          <div className="ds-h3">Назначить из шаблона</div>
+          <AssignTemplateTiles onAssign={onAssign} />
         </div>
       )}
 

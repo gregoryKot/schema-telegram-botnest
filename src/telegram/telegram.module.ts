@@ -19,6 +19,7 @@ import { AnalyticsModule } from '../analytics/analytics.module';
 import { AuthModule } from '../auth/auth.module';
 import { WeeklyRepeatScheduler } from '../notification/weekly-repeat.scheduler';
 import { PushModule } from '../push/push.module';
+import { BroadcastReaperService } from './telegram.broadcast-reaper';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { PushModule } from '../push/push.module';
     TelegramQuizService,
     TelegramLinkService,
     WeeklyRepeatScheduler,
+    BroadcastReaperService, // running → interrupted после рестарта
     ...TELEGRAM_PROVIDERS,
     ...CHANNEL_PROVIDERS, // канал «ЗВ»: площадки, рассылка, расписание
   ],

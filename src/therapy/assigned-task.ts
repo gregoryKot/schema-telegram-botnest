@@ -42,10 +42,20 @@ export async function deleteAssignedTask(
 ): Promise<boolean> {
   const owner = await ownTaskOwner(prisma, therapistId, taskId, false);
   if (owner === null) return false;
-  const { count } = await prisma.userTask.deleteMany({
-    where: { id: taskId, assignedBy: therapistId, userId: owner },
+  // Выдача ставит пункту плана только taskId (статус не трогает), поэтому
+  // «как до выдачи» — снять taskId; то же делает SetNull, здесь это явно и
+  // в одной транзакции с удалением.
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.userTask.deleteMany({
+      where: { id: taskId, assignedBy: therapistId, userId: owner },
+    });
+    if (count > 0)
+      await tx.therapyPlanItem.updateMany({
+        where: { taskId, therapistId },
+        data: { taskId: null },
+      });
+    return count > 0;
   });
-  return count > 0;
 }
 
 /**

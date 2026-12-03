@@ -159,6 +159,7 @@ const note: Rules<PracticeNote> = {
   modeIds: LINKS,
   schemaIds: LINKS,
   techniques: LINKS,
+  concernIds: LINKS,
   sources: SOURCES,
   voice: VOICE,
   more: VOICE,

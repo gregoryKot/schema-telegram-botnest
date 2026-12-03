@@ -134,7 +134,11 @@ const active = (clientId: bigint, alias: string | null = null): Relation => ({
   status: 'active',
   clientAlias: encryptName(alias),
 });
-const INPUT = { startsAt: SLOT, durationMin: 50 };
+const INPUT = {
+  startsAt: SLOT,
+  durationMin: 50,
+  pdConsentDoc: '/booking/consent',
+};
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -221,6 +225,9 @@ describe('ClientBookingService.book — та же цепочка, что у /boo
       source: CLIENT_BOOKING_SOURCE,
     });
     expect(row.acceptedOfferAt).toBeInstanceOf(Date);
+    // Согласие на ПДн — отдельно от оферты: время и документ.
+    expect(row.pdConsentAt).toBeInstanceOf(Date);
+    expect(row.pdConsentDoc).toBe('/booking/consent');
     // Владелец видит клиента так же, как в кабинете: по алиасу.
     const [plain] = notify.onAwaitingPayment.mock.calls[0] as unknown as [
       { clientName: string; clientContact: string },

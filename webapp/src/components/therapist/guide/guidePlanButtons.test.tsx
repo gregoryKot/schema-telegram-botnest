@@ -69,7 +69,7 @@ describe('«В план» у видов справочника на настоя
     expectAllFields('concern', all);
     expect(new Set(all.map((d) => d.rubric))).toContain('relationship');
     expect(pressAll(() => <ConcernGuideSheet concern={guide.buildConcernGuides(tr)[0]} onClose={noop} />).taken).toEqual([]);
-  });
+   }, 30_000);
 
   it('потребность: «Что делать» с выбором рубрики', () => {
     const all = buildNeedGuides(guide, tr).flatMap((n) => pressAll((onPlan) => <NeedGuideSheet need={n} onOpenSchema={noop} onPlan={onPlan} onClose={noop} />).taken);

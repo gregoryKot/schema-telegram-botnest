@@ -414,6 +414,8 @@ a { color: inherit; text-decoration: none; }
 .sb-item.sb-rail-item, .sb-account.sb-rail-account { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
 /* Знак в полоске крупнее, чем в строке с подписью: он один несёт пункт. */
 .sb-rail-item > .pp-art--nav { width: 30px; height: 18px; }
+/* Активный пункт полоски — тонкая черта слева, чтобы не путать с наведением (там только заливка). */
+.sb-rail-item.is-active { box-shadow: inset 2px 0 0 var(--on-panel); }
 /* Клиенты кабинета под пунктами полоски — буквы в кольце (.ds-avatar.sb-client-av), отделены линией. */
 .sb-rail-rule { width: 28px; height: 1px; margin: 8px auto; background: var(--panel-line); }
 

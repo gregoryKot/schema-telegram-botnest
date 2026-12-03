@@ -1,11 +1,11 @@
 // Чистые вычисления вкладки «Обзор» и шапки карточки клиента: группировка
-// схем по доменам, сводка режимов, бары потребностей, столбики индекса,
+// схем по доменам, бары потребностей, столбики индекса,
 // превью дневника. Цвета не здесь — только hue (lib/tone.ts), тип записи и уровни.
-import { SCHEMA_DOMAINS, MODE_GROUPS } from '../../schemaTherapyData';
+import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
 import { diaryTitle } from './diaryTitle';
 import { NEED_ORDER } from '../../../../shared/src/needs/types';
 import { NEED_NAMES } from '../../../../shared/src/needs/needNames';
-import { DOMAIN_HUE, MODE_GROUP_HUE, NEED_HUE, indexLevel, type IndexLevel } from '../../lib/tone';
+import { DOMAIN_HUE, NEED_HUE, indexLevel, type IndexLevel } from '../../lib/tone';
 
 export interface DomainTile {
   id: string;
@@ -22,23 +22,6 @@ export function groupSchemasByDomain(activeIds: readonly string[]): DomainTile[]
     if (schemas.length > 0) tiles.push({ id: d.id, name: d.domain, hue: DOMAIN_HUE[d.id], schemas });
   }
   return tiles;
-}
-
-export interface ModeColumn {
-  id: string;
-  name: string;
-  hue: number;
-  modes: { id: string; name: string }[];
-}
-
-/** Все группы режимов с их активными режимами (пустая группа остаётся колонкой). */
-export function summarizeModes(activeIds: readonly string[]): ModeColumn[] {
-  return MODE_GROUPS.map((g) => ({
-    id: g.id,
-    name: g.group,
-    hue: MODE_GROUP_HUE[g.id],
-    modes: g.items.filter((m) => activeIds.includes(m.id)).map((m) => ({ id: m.id, name: m.name })),
-  }));
 }
 
 export interface NeedBar {

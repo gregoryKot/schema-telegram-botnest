@@ -31,7 +31,14 @@ function matches(r: Row, where: Where): boolean {
   });
 }
 
-function makeTx(rows: Row[]) {
+type TaskRow = {
+  id: number;
+  userId: bigint;
+  assignedBy: bigint | null;
+  done: boolean | null;
+};
+
+function makeTx(rows: Row[], tasks: TaskRow[] = []) {
   const updateMany = jest.fn(
     ({ where, data }: { where: Where; data: object }) => {
       const hit = rows.filter((r) => matches(r, where));
@@ -42,6 +49,23 @@ function makeTx(rows: Row[]) {
   return {
     tx: {
       therapyRelation: { updateMany },
+      userTask: {
+        updateMany: ({ where, data }: { where: Where; data: object }) => {
+          const w = where as {
+            assignedBy: bigint;
+            done: null;
+            userId: { gt: bigint };
+          };
+          const hit = tasks.filter(
+            (t) =>
+              t.assignedBy === w.assignedBy &&
+              t.done === null &&
+              t.userId > w.userId.gt,
+          );
+          hit.forEach((t) => Object.assign(t, data));
+          return Promise.resolve({ count: hit.length });
+        },
+      },
     } as unknown as Prisma.TransactionClient,
     updateMany,
   };
@@ -104,5 +128,16 @@ describe('endTherapistRelations', () => {
 
   it('у терапевта без клиентов — 0', async () => {
     expect(await endTherapistRelations(makeTx([]).tx, T)).toBe(0);
+  });
+
+  it('открытые задания терапевта клиентам становятся личными целями; история и офлайн-клиент остаются', async () => {
+    const tasks: TaskRow[] = [
+      { id: 1, userId: 1n, assignedBy: T, done: null }, // открытое
+      { id: 2, userId: 1n, assignedBy: T, done: true }, // выполненное
+      { id: 3, userId: -4n, assignedBy: T, done: null }, // офлайн-клиент
+      { id: 4, userId: 1n, assignedBy: 99n, done: null }, // другой терапевт
+    ];
+    await endTherapistRelations(makeTx(fixture(), tasks).tx, T);
+    expect(tasks.map((t) => t.assignedBy)).toEqual([null, T, T, 99n]);
   });
 });

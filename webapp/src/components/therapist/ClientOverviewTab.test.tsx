@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
-// «Обзор» карточки клиента (#906; живая бумага — b30): цель — лист соломы, схемы и режимы — группы на бумаге
-// домена и группы режимов со своим знаком (SignGroup, как у клиента в «Моих паттернах»), без цветных
-// квадратиков-буллетов; пустые группы режимов не рисуются; заметка и записи — белые листы, у записи — знак
-// типа (noteLook) и тип тихой подписью вместо плашки; пустой «Обзор» — строки «+ …».
+// «Обзор» карточки клиента (#906; живая бумага — b30): цель — заметка между линиями, схемы — строка на домен
+// текстом, режимы — строкой со знаком группы (SelectedModes) — оба как в «Концептуализации»; у записи — знак типа (noteLook) и тип тихой подписью вместо плашки; редкие действия — один ряд внизу.
 // «Карта режимов» показывает режимы из концептуализации, поэтому «Редактировать →»
 // ведёт туда, где их правят, — во вкладку «Концептуализация», а не на холст
 // (QA 2026-10-26: ссылка открывала пустой холст).
@@ -19,7 +17,7 @@ const client = { telegramId: -1, name: 'Анна', streak: 0, meetingDays: [], n
 const detailOf = makeClientDetail;
 
 describe('ClientOverviewTab', () => {
-  it('цель, схемы, режимы, заметка и записи — подписи-заголовки h2; группы — бумага со знаком, без точек тона', () => {
+  it('цель, схемы, режимы, заметка и записи — подписи-заголовки h2; схемы — строкой на домен, режимы — строкой без бумаги', () => {
     const { container } = render(
       <ClientOverviewTab selectedClient={client} detail={detailOf({
         localConcept: { goals: 'Меньше самокритики' },
@@ -38,15 +36,15 @@ describe('ClientOverviewTab', () => {
     expect(goal.className).toBe('tk-text');
     expect(goal.closest('.pp-block--note')).not.toBeNull();
     expect(goal.closest('.pp-paper')).toBeNull();
-    // Схемы: один домен — лист его бумаги со знаком, две строки; счётчик — в шапке секции.
+    // Схемы: один домен — одна строка: тихая подпись и названия через «·», без листа и знака; счётчик — в шапке секции.
     expect(screen.getByText('2 в работе').className).toBe('ds-sub');
-    const domain = screen.getByText('Нарушение связи и отвержение').closest('.sg-group') as HTMLElement;
-    expect(domain.style.getPropertyValue('--h')).toBe('28');
-    expect(domain.querySelector('.sg-sign svg')).toBeTruthy();
-    expect(domain.querySelectorAll('.tk-item').length).toBe(2);
-    // Режимы: только группа с активными режимами, бумага группы.
+    const domain = screen.getByText('Нарушение связи и отвержение').closest('.tcp-sch-dom') as HTMLElement;
+    expect(domain.textContent).toMatch(/^Нарушение связи и отвержение[^·]+ · [^·]+$/);
+    expect(domain.closest('section')!.querySelector('.sg-group, svg')).toBeNull();
+    // Режимы: строка SelectedModes (как в «Концептуализации»), групп на бумаге нет.
     const modes = screen.getByText('Карта режимов').closest('section') as HTMLElement;
-    expect(modes.querySelectorAll('.sg-group').length).toBe(1);
+    expect(modes.querySelector('.sg-group')).toBeNull();
+    expect(modes.querySelector('.cg-line')!.textContent).toContain('Уязвимый Ребёнок');
     expect(screen.queryByText('—')).toBeNull();
     expect(within(modes).getByRole('button', { name: 'Редактировать →' }).className).toBe('ds-link');
     // Записи: знак типа, заголовок, фрагмент и дата; у благодарности тип называет заголовок — тихой подписи
@@ -59,16 +57,44 @@ describe('ClientOverviewTab', () => {
     expect(row.querySelector('.tk-entry-date')).toBeTruthy();
   });
 
-  it('пустой «Обзор» — две строки «+ …» без заголовков и сцены: «О клиенте» и концептуализация', () => {
+  it('пустой «Обзор» — один ряд действий без заголовков и сцены; «+ Добавить о клиенте» раскрывает поле и уходит из ряда', () => {
     const setClientTab = vi.fn();
     const { container } = render(<ClientOverviewTab selectedClient={client} detail={detailOf({ setClientTab })} />);
     const col = container.querySelector('.tk-col') as HTMLElement;
     // Заметку можно оставить до первой концептуализации; подпись «О клиенте» над строкой — дубль, её нет.
     expect(within(col).queryAllByRole('heading')).toEqual([]);
     expect(col.querySelector('svg')).toBeNull();
-    expect(within(col).getAllByRole('button').map(b => b.textContent)).toEqual(['+ Добавить о клиенте', '+ Заполнить концептуализацию']);
-    within(col).getByRole('button', { name: '+ Заполнить концептуализацию' }).click();
+    const acts = col.querySelector('.tk-acts') as HTMLElement;
+    expect(col.children.length).toBe(1);
+    expect(within(acts).getAllByRole('button').map(b => b.textContent)).toEqual(['+ Заполнить концептуализацию', '+ Добавить о клиенте', 'Экспорт концепта']);
+    within(acts).getByRole('button', { name: '+ Заполнить концептуализацию' }).click();
     expect(setClientTab).toHaveBeenCalledWith('concept');
+    fireEvent.click(within(acts).getByRole('button', { name: '+ Добавить о клиенте' }));
+    expect(document.activeElement).toBe(screen.getByLabelText('О клиенте'));
+    expect(within(acts).queryByRole('button', { name: '+ Добавить о клиенте' })).toBeNull();
+  });
+
+  it('заметку стёрли и сохранили — поле остаётся раскрытым, «+ Добавить о клиенте» не возвращается', () => {
+    const withMemo = { ...client, memo: 'Работает врачом' } as unknown as TherapyClientSummary;
+    const { rerender } = render(<ClientOverviewTab selectedClient={withMemo} detail={detailOf()} />);
+    rerender(<ClientOverviewTab selectedClient={{ ...withMemo, memo: null } as unknown as TherapyClientSummary} detail={detailOf()} />);
+    expect(screen.getByLabelText('О клиенте')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '+ Добавить о клиенте' })).toBeNull();
+  });
+
+  it('ряд действий: онлайн-клиенту — тест на схемы, офлайн — нет; пустой концепт — без экспорта; заметка есть — без «Добавить»', () => {
+    const setClientTab = vi.fn();
+    const online = { ...client, telegramId: 7, memo: 'Работает врачом' } as unknown as TherapyClientSummary;
+    const { container } = render(<ClientOverviewTab selectedClient={online} detail={detailOf({ setClientTab, exportEmpty: true, activeSchemaIds: ['abandonment'] })} />);
+    const names = () => within(container.querySelector('.tk-acts') as HTMLElement).getAllByRole('button').map(b => b.textContent);
+    expect(names()).toEqual(['Запросить тест на схемы']);
+    fireEvent.click(screen.getByRole('button', { name: 'Запросить тест на схемы' }));
+    expect(setClientTab).toHaveBeenCalledWith('ysq');
+    cleanup();
+    // Офлайн-клиент с заметкой и пустым концептом: пунктов нет — нет и ряда.
+    const offline = { ...client, memo: 'Работает врачом' } as unknown as TherapyClientSummary;
+    const empty = render(<ClientOverviewTab selectedClient={offline} detail={detailOf({ exportEmpty: true, activeSchemaIds: ['abandonment'] })} />);
+    expect(empty.container.querySelector('.tk-acts')).toBeNull();
   });
 
   it('«Что было сделано»: пункт итогов и отметка «Делали сегодня» за тот же день — один раз; режим со словами клиента; «Журнал →» ведёт в «Задания»', () => {
@@ -106,5 +132,11 @@ describe('ClientOverviewTab', () => {
     fireEvent.click(screen.getByText('Редактировать →'));
     expect(setClientTab).toHaveBeenCalledWith('concept');
     expect(setClientTab).not.toHaveBeenCalledWith('mode_map');
+  });
+
+  it('режимов нет — «Карты режимов» нет, схемы на месте', () => {
+    render(<ClientOverviewTab selectedClient={client} detail={detailOf({ activeSchemaIds: ['abandonment'], activeModeIds: [] })} />);
+    expect(screen.getByText('Активные схемы')).toBeTruthy();
+    expect(screen.queryByText('Карта режимов')).toBeNull();
   });
 });

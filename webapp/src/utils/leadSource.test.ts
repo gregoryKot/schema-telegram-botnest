@@ -65,7 +65,7 @@ describe('leadSource', () => {
 
   it('якоря разделов визитки доезжают', () => {
     stubReferrer('');
-    for (const hash of ['#about', '#approach', '#booking', '#faq', '#prices']) {
+    for (const hash of ['#about', '#approach', '#booking', '#faq', '#prices', '#trust']) {
       stubLocation('kotlarewski.gr', '/', hash);
       expect(leadSource(), hash).toBe(`kotlarewski.gr/${hash}`);
     }

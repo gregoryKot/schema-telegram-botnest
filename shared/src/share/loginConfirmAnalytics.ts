@@ -1,0 +1,8 @@
+// Экран сверки входа /auth/confirm: открыли (meta.via) и чем кончилось (meta.outcome).
+// Парный allow-list бэка — src/analytics/login-confirm-events.constants.ts; шлёт webapp/src/pages/service/loginConfirmTracking.ts.
+export const LOGIN_CONFIRM_OPEN_EVENT = 'login_confirm_open';
+export const LOGIN_CONFIRM_RESULT_EVENT = 'login_confirm_result';
+/** Код набирают руками или билет выписал этот же браузер (OwnTicketConfirm). */
+export type LoginConfirmVia = 'manual' | 'own';
+/** Впустили · «это не я» · «код не найден» (истёк, использован, сети или сессии нет). */
+export type LoginConfirmOutcome = 'confirmed' | 'denied' | 'notfound';

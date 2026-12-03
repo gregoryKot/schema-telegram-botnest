@@ -20,9 +20,9 @@ import { renderForQueue } from './telegram.schedule-queue.render';
 import { MAX_REJECTS } from './telegram.schedule-queue.rejects';
 import type { QueueTick } from './telegram.schedule-queue.tally';
 
-/** done — строка решена; telegram — слать в Telegram; stop — бюджет вышел;
+/** done — строка решена; telegram — слать в Telegram; max — в MAX; stop — бюджет вышел;
  * retry — не ушло, повтор на следующем тике (захват отпускает очередь). */
-export type RowStep = 'done' | 'telegram' | 'stop' | 'retry';
+export type RowStep = 'done' | 'telegram' | 'max' | 'stop' | 'retry';
 
 export async function sendRowByPush(
   deps: QueueDeps,

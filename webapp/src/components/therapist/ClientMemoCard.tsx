@@ -7,24 +7,25 @@ import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextar
 import { CLIENT_MEMO_MAX } from '../../../../shared/src/limits/textLimits';
 import { restoreDraft, useDraftAutosave } from '../../../../shared/src/utils/useDraftAutosave';
 import type { ClientDetail } from './clientSheetTypes';
+import { memoDraftKey } from './clientMemoOpen';
 
 interface Props {
   client: TherapyClientSummary;
   detail: Pick<ClientDetail, 'saveSessionInfo'>;
+  open: boolean;
 }
 
 /** «О клиенте»: свободная заметка терапевта, клиент её не видит; «Сохранить» видна только при правке, пустой текст стирает заметку.
- *  Пустая заметка — одна строка «+ Добавить о клиенте» без заголовка (К31, #2047). */
-export function ClientMemoCard({ client, detail }: Props) {
+ *  Свёрнутая (open=false) не рисуется: её раскрывает «+ Добавить о клиенте» в ряду действий «Обзора» (useMemoOpen). */
+export function ClientMemoCard({ client, detail, open }: Props) {
   const tr = useTr();
   const [stored, setStored] = useState(client.memo ?? '');
-  const draftKey = `therapist_memo_draft_${client.telegramId}`; // несохранённое переживает смену вкладки
+  const draftKey = memoDraftKey(client); // несохранённое переживает смену вкладки
   const [text, setText] = useState(() => restoreDraft<{ text: string }>(draftKey)?.text ?? stored);
   const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false); const [done, setDone] = useState(false);
-  const [open, setOpen] = useState(stored !== '' || text !== stored);
   const field = useRef<HTMLTextAreaElement>(null);
-  const [focusField, setFocusField] = useState(false); // раскрыли строку — фокус в поле
-  useEffect(() => { if (focusField) field.current?.focus(); }, [focusField]);
+  const openAtMount = useRef(open); // раскрыли строку — фокус в поле
+  useEffect(() => { if (open && !openAtMount.current) field.current?.focus(); }, [open]);
   const dirty = text.trim() !== stored; const clearDraft = useDraftAutosave(draftKey, { text: dirty ? text : '' });
 
   async function save() {
@@ -41,8 +42,7 @@ export function ClientMemoCard({ client, detail }: Props) {
     api.trackEvent('cabinet_client_memo_saved', { length: memo?.length ?? 0, cleared: memo === null });
   }
 
-  if (!open) return <section className="pp-block tk-leaf">
-    <button type="button" className="ds-link tk-add-row" onClick={() => { setOpen(true); setFocusField(true); }}>+ Добавить о клиенте</button></section>;
+  if (!open) return null;
 
   return (
     <section className="pp-block tk-leaf">

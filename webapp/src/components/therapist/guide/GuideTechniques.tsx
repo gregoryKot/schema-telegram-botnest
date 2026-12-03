@@ -44,7 +44,7 @@ function TechniqueList({ techniques, onOpen, notes, onOpenJournal }: Omit<Techni
     <ul className="tcp-guide-list">
       {techniques.map((t) => (
         <li key={t.id} className="gd-tech">
-          <span className="pp-row-art"><SignArt sign={TECHNIQUE_SIGN[t.id]} size="row" /></span>
+          <span className="pp-row-art"><SignArt sign={TECHNIQUE_SIGN[t.id]} size="nav" /></span>
           <div className="gd-min">
             <button type="button" className="tcp-guide-link" onClick={() => onOpen(t.id)}>{t.name}</button>
             <div className="ds-sub"><Cited text={t.summary} /></div>

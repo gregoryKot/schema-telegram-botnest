@@ -8,15 +8,17 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { PdConsentDto } from './pd-consent.dto';
 import { CURRENCIES, type Currency } from './price-region';
 
 /**
  * Тело POST /api/client-booking/book (запись клиента из приложения, #546;
  * правило №6). Имени, контакта и оферты здесь нет намеренно: имя и контакт
- * сервер берёт из аккаунта, оферта принимается действием на экране. Лишние
+ * сервер берёт из аккаунта, оферта принимается действием на экране, согласие на ПДн —
+ * отметкой (PdConsentDto). Лишние
  * поля (clientTelegramId, userId) режет ValidationPipe({ whitelist: true }).
  */
-export class ClientBookDto {
+export class ClientBookDto extends PdConsentDto {
   @IsISO8601()
   startsAt!: string;
 

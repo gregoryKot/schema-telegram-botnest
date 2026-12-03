@@ -20,6 +20,7 @@ import { PaperEmpty } from '../art/PaperEmpty';
 import { buildClientBookingCopy } from './clientBookingCopy';
 import { BookingConsents } from './BookingConsents';
 import { NO_CONSENTS, missingConsent } from './bookingConsentsModel';
+import { pdConsentPayload } from '../../../../shared/src/booking/leadConsent';
 import '../../styles/client-booking.css';
 
 type Phase =
@@ -59,10 +60,11 @@ export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
   const pick = (s: BookingSlot) => { setSlot(s); setPhase({ kind: 'pick' }); };
 
   const submit = async () => {
-    if (!slot || missingConsent(consents)) return;
+    const pdConsent = pdConsentPayload(consents.pdn);
+    if (!slot || missingConsent(consents) || !pdConsent) return;
     setPhase({ kind: 'sending' });
     try {
-      const res = await api.clientBook({ startsAt: slot.startsAt, durationMin: slot.durationMin, clientTimeZone: tz, currency: explicit });
+      const res = await api.clientBook({ startsAt: slot.startsAt, durationMin: slot.durationMin, clientTimeZone: tz, currency: explicit, ...pdConsent });
       onBooked();
       setPhase({ kind: bookOutcome(res), res, startsAt: slot.startsAt });
     } catch (err) {

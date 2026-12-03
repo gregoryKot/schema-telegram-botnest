@@ -71,6 +71,8 @@ const body = (contact: string, startsAt: Date) => ({
   clientName: 'Проверка ключа',
   clientContact: contact,
   acceptedOffer: true,
+  pdConsentAccepted: true,
+  pdConsentDoc: '/booking/consent',
 });
 
 describe('e2e: ключ комнаты клиента не склеивает разные ящики (аудит 2026-10)', () => {
