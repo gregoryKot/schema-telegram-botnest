@@ -367,7 +367,8 @@ describe('AuthConfirmPage: события для /stats', () => {
     renderAt('/auth/confirm?code=ZZZZZZZZ');
     typeCode('ZZZZZZZZ');
     await waitFor(() => expect(screen.getByText(/Код не найден/)).toBeTruthy());
-    expect(results()).toEqual(['notfound']);
+    // Событие шлёт эффект TicketNotFound, он может отстать от появления текста.
+    await waitFor(() => expect(results()).toEqual(['notfound']));
   });
 
   it('свой билет — open/own и confirmed; не найден — notfound', async () => {
