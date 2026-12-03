@@ -1,4 +1,5 @@
 import { fmtIndex } from '../../../../shared/src/needs/dayIndex';
+import { OverviewSheet } from './OverviewSheet';
 import { OverviewEntryRows } from './ClientOverviewParts';
 import { diaryPreview } from './clientOverviewModel';
 import type { ClientDetail } from './clientSheetTypes';
@@ -11,13 +12,12 @@ export function OverviewBetween({ detail, sinceDay }: { detail: ClientDetail; si
   const rows = diaryPreview(detail.clientDiary, 3);
   if (!shift && rows.length === 0) return null;
   return (
-    <section className="tk-sec">
-      <div className="ds-head-row tk-card-head">
-        <h2 className="ds-label tk-sec-label">Между сессиями</h2>
-        {rows.length > 0 && <button type="button" className="ds-link ov2-act" onClick={() => detail.setClientTab('client_notes')}>Все записи →</button>}
-      </div>
-      {shift && <p className="ds-sub ov2-shift">Индекс{sinceDay ? ' с прошлой сессии' : ''}: {fmtIndex(shift.from)} → {fmtIndex(shift.to)}</p>}
-      <OverviewEntryRows entries={rows} />
-    </section>
+    <OverviewSheet
+      kind="between" title="Между сессиями"
+      sub={shift && `Индекс${sinceDay ? ' с прошлой сессии' : ''}: ${fmtIndex(shift.from)} → ${fmtIndex(shift.to)}`}
+      aside={rows.length > 0 && <button type="button" className="ds-link ov2-act" onClick={() => detail.setClientTab('client_notes')}>Все записи →</button>}
+    >
+      {rows.length > 0 && <OverviewEntryRows entries={rows} />}
+    </OverviewSheet>
   );
 }

@@ -33,11 +33,11 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
 
   return (
     <div className="tk-ov">
-      <div className="ov2-top tk-col">
+      <div className="ov2-top">
         {goals && (
-          <section className="pp-block pp-block--note tk-goal">
-            <h2 className="ds-label tk-sec-label">Цель терапии</h2>
-            <p className="tk-text">{goals}</p>
+          <section className="ov2-goal">
+            <h2 className="ds-label ov2-sec-label">Цель терапии</h2>
+            <p className="ov2-goal-text">{goals}</p>
           </section>
         )}
 
@@ -45,7 +45,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
         {isEmpty && <button type="button" className="ds-link ov2-act" onClick={() => setClientTab('concept')}>Заполнить концептуализацию →</button>}
       </div>
 
-      <div className="ov2-work tk-col">
+      <div className="ov2-work">
         <OverviewLastSession notes={notes} />
         {!isEmpty && <OverviewTasks tasks={clientTasks} />}
         {!isEmpty && <OverviewPlan block={plan} onOpenPlan={() => setClientTab('plan')} />}
@@ -54,7 +54,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
         {offline && <OverviewInviteLine selectedClient={selectedClient} />}
       </div>
 
-      <div className="ov2-formula tk-col"><ClientOverviewFormula detail={detail} /></div>
+      <div className="ov2-formula"><ClientOverviewFormula detail={detail} /></div>
     </div>
   );
 }
