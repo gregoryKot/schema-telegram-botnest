@@ -32,7 +32,7 @@ const CONCEPT = {
   modeLinks: [{ modeId: 'vulnerable_child', alias: '', schemaIds: ['abandonment'], needIds: [], origin: '', manifest: '', strategy: '' }],
 };
 
-async function renderEditor(nodes: ModeMapNode[], kind: 'problem' | 'couple' = 'problem') {
+async function renderEditor(nodes: ModeMapNode[], kind: 'problem' | 'couple' | 'concept' = 'problem') {
   await act(async () => {
     render(<ModeMapEditor mapId={1} clientId={7} kind={kind} initialNodes={nodes} initialEdges={[]} />);
   });
@@ -99,7 +99,7 @@ describe('ModeMapEditor — схемы клиента', () => {
 describe('ModeMapEditor — собрать руками то же, что схема случая', () => {
   it('схема, добавленная в панели «Схемы режима», становится таблеткой на фигуре и уходит в сохранение', async () => {
     getConceptualization.mockResolvedValue(null);
-    await renderEditor([CHILD]);
+    await renderEditor([CHILD], 'concept');
     fireEvent.click(document.querySelector('.react-flow__node[data-id="n1"]')!);
     fireEvent.change(screen.getByLabelText('Схемы режима'), { target: { value: 'self_sacrifice' } });
     expect(childNodeText()).toContain('Самопожертвование');
