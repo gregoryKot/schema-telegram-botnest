@@ -203,6 +203,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Запись без предоплаты для всех** — решение владельца 2026-12-03 («всем без предоплаты»): платная сессия в любой валюте, включая рубли, подтверждается сразу, об оплате владелец договаривается сам (`src/booking/booking-pricing-path.ts`); обход предоплаты выбором пояса или валюты (R9 · остаток) потерял смысл и снят из `docs/open/backend.md`. Путь HELD-брони через Robokassa остаётся для старых броней. Заодно снят Р8 «Bucket lock в R2» — бэкапы в Yandex Object Storage, R2 удалён.
 - ✅ **Справочник: у записи-запроса ПРЛ есть связанные режимы и схемы** (PR #2092, #2122) — `concerns/bpd.ts`: `modeIds` (10 режимов из «Режимной модели») и `schemaIds` (`abandonment`, `mistrust`, `defectiveness`, `dependence`); лист рисует «Связано» через `ConcernGuideSheet.tsx`; тесты `shared/src/schemaTherapy/kb` зелёные.
 - ✅ **Справочник: связи у новых заметок из книг** (PR #2170) — 22 заметки без связей получили строки (`guide/noteLinks/part5.ts`, `concerns.ts`), 2 общие — в `guide/noteLinks/exempt.ts` с причиной; заметку без единой связи краснит `guide/practiceNoteLinks.test.ts`.
 - ✅ **«Повторы недели» доходят до MAX** (PR #2171) — третий канал очереди после push и Telegram: личное сообщение ботом входа MAX (`src/notification/max-direct.ts`, `telegram.schedule-queue.max.ts`), адрес — привязка `AuthProvider` `max` в `SendSettings.maxUserId`.
