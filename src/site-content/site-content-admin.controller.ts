@@ -8,7 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { SiteContentService } from './site-content.service';
 import { AdminThrottle, assertAdminKey } from '../booking/admin-key.util';
-import { HeroPhotoDto, MarqueeDto } from './site-content-admin.dto';
+import { HeroPhotoDto } from './site-content-admin.dto';
 
 // Самое длинное законное тело запроса по проекту — именно оно задаёт потолок
 // парсера (BODY_LIMIT, src/infra/body-limit.ts). Фронт жмёт фотографию в
@@ -29,7 +29,7 @@ const RASTER_PHOTO_PREFIXES = [
   'data:image/webp;',
 ];
 
-/** Admin endpoints for hero photo + marquee topics, guarded by ADMIN_BOOKING_KEY. */
+/** Admin endpoints for hero photo, guarded by ADMIN_BOOKING_KEY. */
 @AdminThrottle()
 @Controller('api/site-content/admin')
 export class SiteContentAdminController {
@@ -53,17 +53,5 @@ export class SiteContentAdminController {
     if (body.dataUri.length > MAX_PHOTO_BYTES)
       throw new BadRequestException('Photo too large');
     return this.content.setHeroPhoto(body.dataUri);
-  }
-
-  @Patch('marquee')
-  async setMarquee(
-    @Body() body: MarqueeDto,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
-    if (body.topics.some((t) => !t.label?.trim() || !t.href?.trim())) {
-      throw new BadRequestException('Invalid topics');
-    }
-    return this.content.setMarqueeTopics(body.group, body.topics);
   }
 }

@@ -309,8 +309,6 @@ const SHORT_INPUT_ALLOWLIST: Record<string, string> = {
     'карта режимов: название своего режима',
   'webapp/src/components/modeMap/ModeMapEdgeEditor.tsx':
     'карта режимов: подпись стрелки',
-  // Админка — текст пишет владелец проекта.
-  'webapp/src/pages/admin/MarqueeSection.tsx': 'админская бегущая строка',
 };
 
 describe('трипваер: кризисная детекция для <input> свободного текста (правило №7)', () => {
