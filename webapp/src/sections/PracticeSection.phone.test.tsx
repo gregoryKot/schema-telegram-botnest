@@ -84,7 +84,8 @@ describe('PracticeSection на телефоне', () => {
     expect(screen.queryByText(/Пять шагов: разобраться что происходит/)).toBeNull();
     expect(screen.queryByText('Помощь рядом')).toBeNull();
     fireEvent.click(screen.getByText('Мне очень плохо'));
-    expect(screen.getByText('Помощь рядом')).toBeTruthy();
+    expect(screen.queryByText('Помощь рядом')).toBeNull(); // строка «Мне очень плохо» уже подписывает блок
+    expect(screen.getByText('Если станет совсем тяжело')).toBeTruthy();
     expect(screen.getAllByText(/8-800-100-49-94/).length).toBeGreaterThan(0);
     await waitFor(() => expect(mockApi.getTasks).toHaveBeenCalled());
   });

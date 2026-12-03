@@ -31,7 +31,6 @@ export const CRISIS_CARD_STYLE = {
     flexDirection: 'column',
     marginTop: 14,
     maxWidth: 680,
-    borderTop: '1px solid var(--panel-line)',
   },
   line: {
     display: 'flex',
@@ -42,12 +41,13 @@ export const CRISIS_CARD_STYLE = {
     boxSizing: 'border-box',
     minWidth: 0,
     padding: '8px 2px',
-    borderBottom: '1px solid var(--panel-line)',
     textDecoration: 'none',
     fontFamily: 'var(--sans)',
     fontVariantNumeric: 'tabular-nums',
     color: 'var(--accent)',
   },
+  // Разделитель — только между телефонами, не по краям.
+  lineSep: { borderTop: '1px solid var(--panel-line)' },
   // Взрослая линия — главная цель нажатия в продукте: крупный номер первой строкой.
   main: {
     minHeight: 60,
