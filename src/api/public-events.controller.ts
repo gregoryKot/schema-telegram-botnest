@@ -15,6 +15,7 @@ import { PublicEventDto } from './dto/public-event.dto';
 import { sanitizePublicCrisisMeta } from './public-crisis.sanitize';
 import { isQuizId, quizResultIdSet } from '../quiz/quiz-registry';
 import { sanitizeAssetRecoveredMeta } from '../analytics/asset-recovery.constants';
+import { sanitizeConfirmMeta } from '../analytics/login-confirm-events.constants';
 import { sanitizeLinksPageMeta } from '../analytics/links-page.sanitize';
 
 // Анонимная аналитика (правило №8): мини-тест, клик на сайт практики, блок
@@ -72,6 +73,8 @@ export class PublicEventsController {
     // Повтор файла сборки помог (public/asset-recovery.js, до входа).
     if (name === 'asset_recovered') return sanitizeAssetRecoveredMeta(meta);
     if (name === 'links_page_click') return sanitizeLinksPageMeta(meta);
+    if (name === 'login_confirm_open' || name === 'login_confirm_result')
+      return sanitizeConfirmMeta(name, meta ?? {}) ?? null;
     if (name === 'home_screen_offer') {
       const action = meta?.action;
       const surface = meta?.surface;

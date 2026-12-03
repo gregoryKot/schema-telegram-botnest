@@ -2,11 +2,11 @@ import { api } from '../../api';
 import type { LoginConfirmOutcome, LoginConfirmVia } from '../../../../shared/src/share/analytics';
 
 // События экрана сверки входа (/auth/confirm) для /stats: открыли и чем кончилось.
-// Литералы — их сверяет analytics-sync; в meta только перечислимое, без кода билета (№7).
+// Анонимно (/api/public-event): сессии на экране может не быть. Литералы — их сверяет analytics-sync; в meta только перечислимое, без кода билета (№7).
 export function trackConfirmOpen(via: LoginConfirmVia): void {
-  api.trackEvent('login_confirm_open', { via });
+  api.trackPublicEvent('login_confirm_open', { via });
 }
 
 export function trackConfirmResult(outcome: LoginConfirmOutcome): void {
-  api.trackEvent('login_confirm_result', { outcome });
+  api.trackPublicEvent('login_confirm_result', { outcome });
 }

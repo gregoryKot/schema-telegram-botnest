@@ -161,6 +161,30 @@ describe('PublicEventsController', () => {
     expect(track).not.toHaveBeenCalled();
   });
 
+  it('login_confirm_*: анонимно, только via/outcome, чужое молча дропается', async () => {
+    await controller.track({
+      name: 'login_confirm_open',
+      meta: { via: 'manual', code: 'ABCD-1234' },
+    });
+    expect(track).toHaveBeenCalledWith(null, 'login_confirm_open', {
+      via: 'manual',
+    });
+    await controller.track({
+      name: 'login_confirm_result',
+      meta: { outcome: 'notfound', device: 'x' },
+    });
+    expect(track).toHaveBeenCalledWith(null, 'login_confirm_result', {
+      outcome: 'notfound',
+    });
+    track.mockClear();
+    await controller.track({
+      name: 'login_confirm_result',
+      meta: { outcome: 'x' },
+    });
+    await controller.track({ name: 'login_confirm_open' });
+    expect(track).not.toHaveBeenCalled();
+  });
+
   it('practice_link_click: лишние поля отрезаются, остаётся только place', async () => {
     await controller.track({
       name: 'practice_link_click',

@@ -167,6 +167,7 @@ export const PUBLIC_ANALYTICS_EVENTS = [
   ...PUBLIC_CRISIS_EVENTS,
   ...ASSET_RECOVERY_EVENTS, // public/asset-recovery.js работает до входа
   ...LINKS_PAGE_EVENTS,
+  ...LOGIN_CONFIRM_EVENTS, // сверка входа: сессии может не быть
 ] as const;
 export type PublicAnalyticsEventName = (typeof PUBLIC_ANALYTICS_EVENTS)[number];
 
