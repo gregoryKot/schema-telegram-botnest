@@ -5,7 +5,7 @@ import { PRACTICE_NOTE_NO_LINKS, unlinkedNotes } from './noteLinks/exempt';
 import type { PracticeNote } from './types';
 import { PRACTICE_NOTE_CONCERNS } from './noteLinks/concerns';
 import { buildPracticeNotes } from './practiceArntzAll';
-import { buildTechniqueGuides, concernNoteLinks, practiceNotes } from './index';
+import { buildTechniqueGuides, noteBacklinks, practiceNotes } from './index';
 
 const tr = (t: string) => t;
 
@@ -51,7 +51,7 @@ describe('связи заметок «Для терапевта»', () => {
     expect(
       Object.keys(PRACTICE_NOTE_CONCERNS).filter((k) => !ids.has(k)),
     ).toEqual([]);
-    const of = (c: string) => concernNoteLinks(tr, c).map((l) => l.id);
+    const of = (c: string) => noteBacklinks(tr, 'concern', c).map((l) => l.id);
     expect(of('eating_disorders')).toContain('eating_assessment');
     expect(of('bpd')).toContain('crisis_call');
     expect(of('couples')).toContain('couple_therapy_stages');

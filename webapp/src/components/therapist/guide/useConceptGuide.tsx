@@ -48,7 +48,7 @@ export const CONCEPT_TRACK: GuideOpenTrack = {
  * передаёт свои (`track`), чтобы открытия не смешивались. `plan` — кнопки «В план» у рубрик листа и плашки, лист
  * выбора частей поверх: с `clientId` — в план этого клиента, без — терапевт выбирает клиентов.
  */
-export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK, onOpenJournal, under, plan, pickClient, client, over, onOpenConcern }: {
+export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK, onOpenJournal, under, plan, pickClient, client, over, onOpenConcern, onOpenNote }: {
   onAssign?: (preset: AssignPreset) => void;
   tasks?: readonly GuideTask[];
   graph?: GuideGraph;
@@ -64,6 +64,8 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
   over?: (onPlan?: PlanFn) => ReactNode;
   /** Статья запроса из «Связано» режима и схемы («Справочник»); нет — группы «Запросы» на листах нет. */
   onOpenConcern?: (concernId: string) => void;
+  /** Лист заметки «Для терапевта» из «Связано» режима, схемы и техники (рисует `over`); нет — группы нет. */
+  onOpenNote?: (noteId: string) => void;
 } = {}) {
   const [open, setOpen] = useState<GuideOpen>(CLOSED);
   const [cell, setCell] = useState<CopingCell | null>(null);
@@ -93,6 +95,7 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
       setOpen({ sheet: { kind: 'schema', id }, technique: null });
     },
     onOpenConcern,
+    onOpenNote,
     onOpenTechnique: (id, from) => {
       track.technique();
       setOpen((o) => ({ ...o, technique: { id, from } }));

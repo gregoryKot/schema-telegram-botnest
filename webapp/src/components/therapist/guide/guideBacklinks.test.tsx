@@ -30,6 +30,17 @@ describe('ModeGuideSheet: схемы в «Связано»', () => {
     expect(within(screen.getByRole('region', { name: 'Схемы' })).getByText('Покинутость, Дефективность/Стыд')).toBeTruthy();
   });
 
+  it('заметки «Для терапевта» — своей группой, тап открывает заметку; без перехода группы нет', () => {
+    const onOpenNote = vi.fn();
+    const notes = [{ id: 'n1', name: 'Как держать паузу' }];
+    const { unmount } = render(<MemoryRouter><ModeGuideSheet modeName="Уязвимый Ребёнок" view={FIXTURE_VIEW} noteLinks={notes} onOpenNote={onOpenNote} onOpenTechnique={() => {}} onClose={() => {}} /></MemoryRouter>);
+    fireEvent.click(within(screen.getByRole('region', { name: 'Для терапевта' })).getByRole('button', { name: 'Как держать паузу' }));
+    expect(onOpenNote).toHaveBeenCalledWith('n1');
+    unmount();
+    show(<ModeGuideSheet modeName="Уязвимый Ребёнок" view={FIXTURE_VIEW} noteLinks={notes} onOpenTechnique={() => {}} onClose={() => {}} />);
+    expect(screen.queryByRole('region', { name: 'Для терапевта' })).toBeNull();
+  });
+
   it('схем нет — блока «Связано» нет', () => {
     show(<ModeGuideSheet modeName="Уязвимый Ребёнок" view={FIXTURE_VIEW} onOpenSchema={() => {}} onOpenTechnique={() => {}} onClose={() => {}} />);
     expect(screen.queryByRole('region', { name: 'Схемы' })).toBeNull();
