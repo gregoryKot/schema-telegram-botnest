@@ -1,4 +1,4 @@
-import { useId, useMemo, type ReactNode } from 'react';
+import { useId, useMemo } from 'react';
 import { useConceptSkin } from './conceptSkin';
 import { buildConceptGraph } from './conceptGraphModel';
 import {
@@ -45,23 +45,18 @@ export function useConceptDigest(
 }
 
 /**
- * Карточка сводки; без строк и без `footer` не рендерится. `onOpen` делает сущности со ссылкой на справочник нажимаемыми,
- * `aside` — справа от заголовка (счётчик), `footer` — под строками (с чего начать, «+ Схемы»).
+ * Карточка сводки; без строк не рендерится. `onOpen` делает сущности со ссылкой нажимаемыми.
  */
 export function ConceptDigest({
   rows,
   onOpen,
-  aside,
-  footer,
 }: {
   rows: DigestRow[];
   onOpen?: (ref: DigestRef) => void;
-  aside?: ReactNode;
-  footer?: ReactNode;
 }) {
   const id = useId();
   const skin = useConceptSkin();
-  if (rows.length === 0 && !footer) return null;
+  if (rows.length === 0) return null;
   const d = skin?.digest;
   const withLabel = (cls?: string) =>
     skin && cls ? `${skin.label} ${cls}` : undefined;
@@ -71,7 +66,6 @@ export function ConceptDigest({
         <h3 id={id} className={withLabel(d?.title)}>
           {DIGEST_TITLE}
         </h3>
-        {aside}
       </div>
       {rows.length > 0 && (
         <dl className={d?.list}>
@@ -92,7 +86,6 @@ export function ConceptDigest({
           ))}
         </dl>
       )}
-      {footer}
     </section>
   );
 }

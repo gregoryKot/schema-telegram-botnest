@@ -100,17 +100,6 @@ describe('один токен разделителя', () => {
   });
 });
 
-describe('цепочка режимов концептуализации', () => {
-  it('тело карточки узла объявлено для .tcp-node, а не только для первого; узел — лист бумаги группы без контура (b33)', () => {
-    const css = cssText('therapist-concept.css');
-    const body = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) => m[1].trim() === '.pp-paper.tcp-node')?.[2] ?? '';
-    expect(body).toMatch(/border-radius:/);
-    expect(body).not.toMatch(/border:/);
-    expect(body).toMatch(/padding:/);
-    expect(css).not.toMatch(/:first-child\s+\.tcp-node\s*\{[^}]*(border|padding|background)/);
-  });
-});
-
 describe('два кегля засечного', () => {
   it.each(cssFiles.filter((f) => f !== 'cabinet.css'))('%s: у правил ds-h1/h2/h3 нет font-size и font:', (f) => {
     const bad = rules(cssText(f)).filter((r) => r.subjects.some((s) => /\.ds-h[123](?![\w-])/.test(s)) && declares(r.body, ['font-size', 'font']));

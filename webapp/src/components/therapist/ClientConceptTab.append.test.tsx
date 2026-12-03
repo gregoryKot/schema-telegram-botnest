@@ -51,7 +51,7 @@ function Harness() {
 async function openTab() {
   mockApi.getConceptualization.mockResolvedValue(concept());
   render(<Harness />);
-  await screen.findByRole('button', { name: '+ Схемы' });
+  await screen.findByRole('button', { name: 'Добавить: Актуальные схемы' });
   vi.useFakeTimers();
 }
 const typeText = (value: string) => fireEvent.change(document.querySelector('textarea')!, { target: { value } });
@@ -86,7 +86,7 @@ describe('ClientConceptTab: дописанное холстом (#963)', () => {
 
   it('неотправленная правка схем не теряется и уходит вместе с режимом с холста', async () => {
     await openTab();
-    fireEvent.click(screen.getByRole('button', { name: '+ Схемы' })); // пустая карточка открывается кнопкой в «Коротко»
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Актуальные схемы' })); // пустая карточка открывается кнопкой в «Коротко»
     fireEvent.click(screen.getByText('Эмоциональная депривация')); // правка ждёт 700 мс
     act(() => announceConceptAppended({ clientId: 7, concept: APPENDED as never }));
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
@@ -99,6 +99,6 @@ describe('ClientConceptTab: дописанное холстом (#963)', () => {
   it('запись холста у другого клиента вкладку не трогает', async () => {
     await openTab();
     act(() => announceConceptAppended({ clientId: 8, concept: APPENDED as never }));
-    expect(screen.getByRole('button', { name: '+ Режимы' })).toBeTruthy(); // режим с холста чужого клиента не появился
+    expect(screen.getByRole('button', { name: 'Добавить: Карта режимов' })).toBeTruthy(); // режим с холста чужого клиента не появился
   });
 });

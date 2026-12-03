@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-// Карточки выбора вида «Поля»: в покое — выбранное, «Изменить» раскрывает весь перечень.
+// Карточки схем и режимов вида «Поля»: в покое — выбранное, «Изменить» (у пустой — «Добавить») раскрывает весь перечень.
 import { describe, it, expect, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { ConceptPickers as Pickers } from './concept/ConceptPickers';
+import { ConceptSchemaCard } from './concept/ConceptSchemaCard';
+import { ConceptModeCard } from './concept/ConceptModeCard';
 import { ConceptPaperProvider } from './concept/ConceptPaperProvider';
 import type { ClientDetail } from './clientSheetTypes';
 import { makeClientDetail, partialConcept } from './clientDetail.test-helpers';
@@ -10,7 +11,9 @@ import { makeClientDetail, partialConcept } from './clientDetail.test-helpers';
 afterEach(() => cleanup());
 
 // Вид сайта, как на вкладке: чипы и группы — детали живой бумаги (SignChip, SignGroup).
-const ConceptPickers = (p: Parameters<typeof Pickers>[0]) => <ConceptPaperProvider><Pickers {...p} /></ConceptPaperProvider>;
+const ConceptPickers = ({ detail }: { detail: ClientDetail }) => (
+  <ConceptPaperProvider><ConceptSchemaCard detail={detail} /><ConceptModeCard detail={detail} /></ConceptPaperProvider>
+);
 
 // «Поля»: в спокойном состоянии — только выбранное; «Изменить» раскрывает весь
 // перечень, «Готово» сворачивает обратно.
@@ -23,9 +26,9 @@ function selection(schemas: string[], modes: string[]): ClientDetail {
 }
 const SCHEMAS = ['failure', 'mistrust', 'emotional_deprivation', 'self_sacrifice'];
 const MODES = ['punitive_critic', 'vulnerable_child', 'healthy_adult', 'detached_protector'];
-const edit = (title: string) => screen.getByRole('button', { name: new RegExp(`Изменить: ${title}`) });
+const edit = (title: string) => screen.getByRole('button', { name: new RegExp(`(Изменить|Добавить): ${title}`) });
 
-describe('ConceptPickers: только выбранное', () => {
+describe('карточки схем и режимов: только выбранное', () => {
   it('4 схемы и 4 режима выбраны — видны только они, невыбранных нет, чипы режимов — не кнопки', () => {
     render(<ConceptPickers detail={selection(SCHEMAS, MODES)} />);
     expect(screen.getByText('Неуспешность')).toBeTruthy();
@@ -59,30 +62,20 @@ describe('ConceptPickers: только выбранное', () => {
     expect(screen.getByRole('button', { name: /Готово: Карта режимов/ })).toBeTruthy();
   });
 
-  it('ничего не выбрано — карточек нет; «+ …» из «Коротко» (pick) раскрывает перечень', () => {
-    const { rerender } = render(<ConceptPickers detail={selection([], [])} />);
+  it('ничего не выбрано — у карточек «Добавить»; тап раскрывает перечень', () => {
+    render(<ConceptPickers detail={selection([], [])} />);
     expect(screen.queryByRole('button', { name: /Изменить: Актуальные схемы/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Изменить: Карта режимов/ })).toBeNull();
-    rerender(<ConceptPickers detail={selection([], [])} pick={{ kind: 'schemas', n: 1 }} />);
+    fireEvent.click(edit('Актуальные схемы'));
     expect(screen.getByRole('button', { name: 'Неуспешность' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Сердитый Ребёнок/ })).toBeNull(); // режимы остались без карточки
+    expect(screen.queryByRole('button', { name: /Сердитый Ребёнок/ })).toBeNull();
   });
 
-  it('раскрытый выбор сам не сворачивается: первый выбор из пустого и снятие последнего чипа оставляют перечень под пальцем', () => {
-    const open = { kind: 'schemas', n: 1 } as const;
-    const { rerender } = render(<ConceptPickers detail={selection([], [])} pick={open} />);
-    rerender(<ConceptPickers detail={selection(['failure'], [])} pick={open} />);
-    expect(screen.getByRole('button', { name: 'Эмоциональная скованность' })).toBeTruthy();
-    rerender(<ConceptPickers detail={selection([], [])} pick={open} />);
+  it('раскрытый выбор сам не сворачивается: снятие последнего чипа оставляет перечень под пальцем', () => {
+    const { rerender } = render(<ConceptPickers detail={selection(['failure'], [])} />);
+    fireEvent.click(edit('Актуальные схемы'));
+    rerender(<ConceptPickers detail={selection([], [])} />);
     expect(screen.getByRole('button', { name: 'Эмоциональная скованность' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Готово: Актуальные схемы/ })).toBeTruthy();
-  });
-
-  it('выбор опустел, пока карточка свёрнута (восстановили версию без схем) — карточка исчезает', () => {
-    const { rerender } = render(<ConceptPickers detail={selection(['failure'], [])} />);
-    rerender(<ConceptPickers detail={selection([], [])} />);
-    expect(screen.queryByRole('button', { name: /Изменить: Актуальные схемы/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Эмоциональная скованность' })).toBeNull();
   });
 
   it('раскрытый выбор — тихие группы со знаком домена и группы режимов в шапке (SignGroup plain, без листа бумаги), цвет — у выбранного чипа', () => {

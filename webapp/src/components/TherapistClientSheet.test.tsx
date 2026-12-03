@@ -395,10 +395,10 @@ describe('TherapistClientSheet — вкладка «Концептуализац
     await screen.findByText('Обзор');
 
     fireEvent.click(screen.getByText('Концептуализация'));
-    await screen.findByRole('button', { name: '+ Схемы' });
+    await screen.findByRole('button', { name: 'Добавить: Актуальные схемы' });
 
     // Клик по чипу схемы включает patchConcept → debounce 700мс → autoSave.
-    fireEvent.click(screen.getByRole('button', { name: '+ Схемы' })); // пустая карточка открывается кнопкой в «Коротко»
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Актуальные схемы' })); // пустая карточка открывается кнопкой в «Коротко»
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
 
     await waitFor(
@@ -650,7 +650,8 @@ describe('TherapistClientSheet — насыщенная карточка кли�
     await openAnna();
     fireEvent.click(screen.getByText('Концептуализация'));
     // История — свёрнутая раскрывашка под содержанием (#879): заголовок с числом.
-    fireEvent.click(await screen.findByRole('button', { name: 'История версий · 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'История версий · 1' }));
 
     fireEvent.click(screen.getByText('Версия 1'));
     await screen.findByText('старая версия');

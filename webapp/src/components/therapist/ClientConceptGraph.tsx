@@ -14,6 +14,7 @@ import { GuideMarksBlock } from './guide/marks/GuideMarksBlock';
 import { guideMarkClient } from './guide/marks/useClientGuideMarks';
 import { markCounts } from './guide/marks/guideMarkModel';
 import { ConceptDigestGuide } from './concept/ConceptDigestGuide';
+import type { OpenRequest } from '../../../../shared/src/therapy/conceptGraph/useOpenRequest';
 import type { DigestRow } from '../../../../shared/src/therapy/conceptGraph/conceptDigestModel';
 
 // Вид «Схема»: схема случая в потоке или, по «На весь экран», в листе; данные и правки —
@@ -22,13 +23,16 @@ import type { DigestRow } from '../../../../shared/src/therapy/conceptGraph/conc
 // Подсказки терапевту (#995): листы режима и техники — после схемы, «Дать заданием» — onAssign,
 // история «давали …» — по заданиям клиента, «Делали сегодня» — правкой связей графа, «журнал →» —
 // onOpenJournal (вкладка «Задания»), листы до перехода закрываются, лист «На весь экран» — тоже.
-export function ClientConceptGraph({ detail, onOpenCanvas, onAssign, onOpenJournal, head, digestRows }: {
+export function ClientConceptGraph({ detail, onOpenCanvas, onAssign, onOpenJournal, head, digestRows, focus, onOpenRecord }: {
   detail: ClientDetail;
   onOpenCanvas?: (mapId: number) => void;
   onAssign?: (preset: AssignPreset) => void;
   onOpenJournal?: () => void;
   head: Omit<ConceptTabHeadProps, 'graph'>;
   digestRows: DigestRow[];
+  /** Тап по схеме или режиму в «Коротко»: открыть редактор узла. */
+  focus: OpenRequest;
+  onOpenRecord: (kind: 'schema' | 'mode', id: string) => void;
 }) {
   // Высота схемы в потоке, пока открыт лист (null — лист закрыт). Место держится
   // пустым, чтобы страница под листом не схлопнулась и после «Свернуть» не уехал скролл.
@@ -52,12 +56,12 @@ export function ClientConceptGraph({ detail, onOpenCanvas, onAssign, onOpenJourn
     setHeld(flowRef.current?.offsetHeight ?? 0);
   };
   const graph = (
-    <div ref={graphRef} className="tcp-graph"><ConceptGraph {...g.graphProps} guide={guide.actions} markCounts={counts} /></div>
+    <div ref={graphRef} className="tcp-graph"><ConceptGraph {...g.graphProps} guide={guide.actions} markCounts={counts} focus={focus} /></div>
   );
   return (
     <>
       <ConceptTabHead {...head} graph={{ image: g.image, canvas: g.canvas, expand }} />
-      <ConceptDigestGuide rows={digestRows} guide={guide.actions} onPlan={guide.planFrom} />
+      <ConceptDigestGuide rows={digestRows} guide={guide.actions} onPlan={guide.planFrom} onOpenRecord={onOpenRecord} />
       {held !== null ? (
         <>
           <div aria-hidden style={{ height: held }} />

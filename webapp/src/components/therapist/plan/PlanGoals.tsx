@@ -1,6 +1,6 @@
 import { SaveStatusLine } from '../../../../../shared/src/therapy/SaveStatusLine';
 import { useTr } from '../../../utils/addressForm';
-import { ConceptArea } from '../ClientConceptFields';
+import { ConceptArea } from '../concept/ConceptArea';
 import type { ClientDetail } from '../clientSheetTypes';
 import { SignHead } from '../SignArt';
 import '../../../styles/therapist-card.css';

@@ -102,7 +102,7 @@ const NON_THERAPEUTIC_ALLOWLIST: Record<string, string> = {
   // (правило №10): запись переехала за <textarea>, а не добавилась. Поля
   // связей режимов графической концептуализации — ConceptTextField (shared,
   // общий для обоих фронтендов): тот же класс «концептуализация терапевта».
-  'webapp/src/components/therapist/ClientConceptFields.tsx':
+  'webapp/src/components/therapist/concept/ConceptArea.tsx':
     'концептуализация терапевта, не текст клиента',
   'shared/src/therapy/conceptGraph/ConceptTextField.tsx':
     'концептуализация терапевта (связи режимов), не текст клиента',

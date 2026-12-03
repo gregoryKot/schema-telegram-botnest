@@ -114,7 +114,7 @@ describe('шапка: меню «⋯»', () => {
     openMore();
     expect(more().getAttribute('aria-expanded')).toBe('true');
     const items = within(menu()!).getAllByRole('menuitem').map(itemLabel);
-    expect(items).toEqual(['Экспорт текстом', 'Скачать картинкой', 'На весь экран', 'Открыть на холсте']);
+    expect(items).toEqual(['Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2', 'Скачать картинкой', 'На весь экран', 'Открыть на холсте']);
     // слева у каждого пункта — иконка-SVG (не глиф в подписи), для ридера скрыта
     for (const it of within(menu()!).getAllByRole('menuitem')) expect(it.firstElementChild!.matches('svg[aria-hidden="true"]')).toBe(true);
     // Подсказки — строкой под названием, не в title: видны без наведения.
@@ -127,10 +127,10 @@ describe('шапка: меню «⋯»', () => {
     expect(mockApi.trackEvent).toHaveBeenCalledWith('concept_graph_fullscreen');
   });
 
-  it('в виде «Поля» в меню только экспорт', async () => {
+  it('в виде «Поля» в меню экспорт, сверка и история (без картинки, экрана и холста)', async () => {
     await openTab(concept({ modeIds: [], modeLinks: [] }));
     openMore();
-    expect(within(menu()!).getAllByRole('menuitem').map(itemLabel)).toEqual(['Экспорт текстом']);
+    expect(within(menu()!).getAllByRole('menuitem').map(itemLabel)).toEqual(['Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2']);
   });
 
   // QA 2026-11: на пустом концепте экспорт молча ничего не делал.
@@ -173,46 +173,39 @@ describe('шапка: меню «⋯»', () => {
   });
 });
 
-describe('раскрывашки под содержанием', () => {
-  it('свёрнуты по умолчанию, заголовок с числом; клик открывает, aria-expanded меняется', async () => {
+const extra = (name: string) => {
+  openMore();
+  fireEvent.click(within(menu()!).getByRole('menuitem', { name }));
+};
+
+describe('сверка и история — панели из меню «Ещё действия»', () => {
+  it('под вкладкой их нет, пока не выбран пункт; пункт открывает панель с «Закрыть», повторный — другую', async () => {
     await openTab();
-    const ysq = screen.getByRole('button', { name: 'Сверка с тестом на схемы · 2 не в концептуализации' });
-    const hist = screen.getByRole('button', { name: 'История версий · 2' });
-    expect(ysq.getAttribute('aria-expanded')).toBe('false');
-    expect(hist.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByText('+ добавить')).toBeNull();
     expect(screen.queryByText('Версия 2')).toBeNull();
 
-    fireEvent.click(ysq);
-    expect(ysq.getAttribute('aria-expanded')).toBe('true');
+    extra('Сверка с тестом на схемы · 2 не в концептуализации');
+    expect(screen.getByRole('region', { name: /Сверка с тестом на схемы/ })).toBeTruthy();
     expect(screen.getAllByText('+ добавить')).toHaveLength(2);
     expect(screen.getByText('Покинутость / Нестабильность')).toBeTruthy();
 
-    fireEvent.click(hist);
-    expect(hist.getAttribute('aria-expanded')).toBe('true');
+    extra('История версий · 2');
     expect(screen.getByText('Версия 2')).toBeTruthy();
-    // внутри раскрывашки второго заголовка «История версий» нет
-    expect(screen.getAllByText(/История версий/)).toHaveLength(1);
+    expect(screen.queryByRole('region', { name: /Сверка с тестом на схемы/ })).toBeNull();
 
-    fireEvent.click(ysq);
-    expect(ysq.getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByText('+ добавить')).toBeNull();
+    fireEvent.click(within(screen.getByRole('region', { name: 'История версий · 2' })).getByRole('button', { name: 'Закрыть' }));
+    expect(screen.queryByText('Версия 2')).toBeNull();
   });
 
-  it('все схемы теста уже в концептуализации — «всё учтено»; теста нет — сверки нет', async () => {
+  it('все схемы теста уже в концептуализации — «всё учтено»; теста и версий нет — пунктов нет', async () => {
     await openTab(concept(), ['failure']);
-    expect(screen.getByRole('button', { name: 'Сверка с тестом на схемы · всё учтено' })).toBeTruthy();
+    openMore();
+    expect(within(menu()!).getByRole('menuitem', { name: 'Сверка с тестом на схемы · всё учтено' })).toBeTruthy();
     cleanup();
     await openTab(concept({ history: [] }), []);
-    expect(screen.queryByRole('button', { name: /Сверка с тестом на схемы/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: /История версий/ })).toBeNull();
-  });
-
-  it('раскрывашки есть и в виде «Поля»', async () => {
-    await openTab(concept({ modeIds: [], modeLinks: [] }));
-    expect(screen.getByRole('tab', { name: 'Поля' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('button', { name: /Сверка с тестом на схемы/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'История версий · 2' })).toBeTruthy();
+    openMore();
+    expect(within(menu()!).queryByRole('menuitem', { name: /Сверка с тестом на схемы/ })).toBeNull();
+    expect(within(menu()!).queryByRole('menuitem', { name: /История версий/ })).toBeNull();
   });
 
   it('ysqFoldTitle: число не учтённых или «всё учтено»', () => {
@@ -314,18 +307,5 @@ describe('шапка: компьютер с заголовком, телефон
     expect(idx('.lt-quiet')).toBe(1);
     expect(idx('.tcp-brief-btn')).toBe(2);
     expect(idx('.tcp-more')).toBe(3);
-  });
-
-  it('раскрывашки — общий ds-fold: кнопка ds-fold-btn с подписью ds-label, тело ds-fold-body только у открытой', async () => {
-    await openTab();
-    const hist = screen.getByRole('button', { name: 'История версий · 2' });
-    expect(hist.classList.contains('ds-fold-btn')).toBe(true);
-    expect(hist.parentElement?.classList.contains('ds-fold')).toBe(true);
-    expect(within(hist).getByText('История версий · 2').classList.contains('ds-label')).toBe(true);
-    expect(hist.parentElement?.querySelector('.ds-fold-body')).toBeNull();
-    fireEvent.click(hist);
-    expect(hist.parentElement?.querySelector('.ds-fold-body')).toBeTruthy();
-    // Поднятого до 14px ds-label у раскрывашек больше нет — кегль общий.
-    expect(readFileSync(join(__dirname, '../../styles/therapist-concept.css'), 'utf8')).not.toMatch(/\.tcp-folds \.ds-label/);
   });
 });

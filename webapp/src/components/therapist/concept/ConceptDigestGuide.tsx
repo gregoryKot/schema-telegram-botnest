@@ -6,23 +6,22 @@ import type { ConceptGuideActions } from '../../../../../shared/src/therapy/conc
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
 import { useGuideClient } from '../guide/guideClientContext';
 import type { PlanFn } from '../guide/guidePlanAction';
-import type { ReactNode } from 'react';
 import { useGuideOpen } from './useGuideOpen';
 
 /**
- * «Коротко» вкладки «Концептуализация» со ссылками в справочник: тап по схеме, режиму или запросу открывает его лист
- * (тот же путь и то же событие, что у строк плана). Весь справочник — в меню кабинета. Без клиента — обычная сводка.
- * `aside` и `footer` — счётчик и «с чего начать» вида «Поля» (ConceptFieldsGuide).
+ * «Коротко» вкладки «Концептуализация»: тап по схеме или режиму ведёт к записи клиента (`onOpenRecord`: раскрыть строку
+ * или редактор узла), справочник — явной ссылкой в этой записи. Запрос открывает лист справочника (то же событие, что у плана).
+ * Без клиента — обычная сводка.
  */
-export function ConceptDigestGuide({ rows, guide, onPlan, aside, footer }: {
-  rows: DigestRow[]; onPlan?: PlanFn; aside?: ReactNode; footer?: ReactNode;
+export function ConceptDigestGuide({ rows, guide, onPlan, onOpenRecord }: {
+  rows: DigestRow[]; onPlan?: PlanFn; onOpenRecord?: (kind: 'schema' | 'mode', id: string) => void;
   guide: Pick<ConceptGuideActions, 'onOpenMode' | 'onOpenSchema' | 'onOpenTechnique'>;
 }) {
   const ctx = useGuideClient();
   const tr = useTr();
   const texts = useGuide();
   const { open, sheets } = useGuideOpen(guide, { onPlan });
-  if (!ctx) return <ConceptDigest rows={rows} aside={aside} footer={footer} />;
+  if (!ctx) return <ConceptDigest rows={rows} />;
   const names = texts && ctx.concernIds.length > 0 ? new Map(texts.buildConcernGuides(tr).map((c) => [c.id, c.name])) : new Map<string, string>();
   const items = ctx.concernIds.flatMap((id): DigestItem[] => {
     const text = names.get(id);
@@ -31,7 +30,7 @@ export function ConceptDigestGuide({ rows, guide, onPlan, aside, footer }: {
   const all = items.length > 0 ? [...rows, { key: 'concerns', label: 'Запросы', kind: 'chips', items, text: '' } satisfies DigestRow] : rows;
   return (
     <>
-      <ConceptDigest rows={all} aside={aside} footer={footer} onOpen={(r) => open(r.kind, r.id)} />
+      <ConceptDigest rows={all} onOpen={(r) => (onOpenRecord && (r.kind === 'schema' || r.kind === 'mode') ? onOpenRecord(r.kind, r.id) : open(r.kind, r.id))} />
       {sheets}
     </>
   );
