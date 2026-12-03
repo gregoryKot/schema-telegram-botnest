@@ -7,14 +7,10 @@ import { upcomingSession } from '../../../shared/src/therapy/upcomingSession';
 import { clientActivityLabel } from '../../../shared/src/therapy/clientActivity';
 import { isVirtualClient } from '../../../shared/src/therapy/clientSheetHelpers';
 import { indexLevel, type IndexLevel } from '../lib/tone';
+import { daysSinceActive, needsAttention } from '../components/therapist/rosterOrder';
 
-/** С какого числа дней без активности клиент попадает в «Требуют внимания». */
-export const ATTENTION_DAYS = 3;
-
-/** Дней от последней оценки до сегодня клиента (его календарь); null — не было. */
-export function daysSinceActive(c: TherapyClientSummary): number | null {
-  return c.daysSinceActive ?? null;
-}
+// Признак «Требуют внимания» живёт в rosterOrder: им же упорядочен список клиентов.
+export { ATTENTION_DAYS, daysSinceActive, needsAttention } from '../components/therapist/rosterOrder';
 
 /** Встреча сегодня — по МЕСТНОМУ дню терапевта (правило №25): встреча — момент
  *  (datetime-local без зоны), по UTC в МСК 00–03 «сегодня» показывало вчерашние. */
@@ -38,13 +34,6 @@ export function sessionsTodaySorted(clients: TherapyClientSummary[]): TherapyCli
  *  в «Активны N / M», ни в «Требуют внимания», ни в «Активность клиентов» (QA 2026-11). */
 export const trackedClients = (clients: TherapyClientSummary[]): TherapyClientSummary[] =>
   clients.filter(c => !isVirtualClient(c));
-
-/** Не заполнили сегодня и молчат 3+ дня (или записей не было вовсе); офлайн — никогда. */
-export function needsAttention(c: TherapyClientSummary): boolean {
-  if (isVirtualClient(c) || c.todayIndex != null) return false;
-  const days = daysSinceActive(c);
-  return days == null || days >= ATTENTION_DAYS;
-}
 
 export interface TodayCounts { active: number; total: number; sessions: number; attention: number }
 

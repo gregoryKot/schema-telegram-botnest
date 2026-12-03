@@ -107,7 +107,7 @@ describe('SidebarClients', () => {
   });
 
   it('точка «заполнил сегодня» — только у клиента с индексом дня', () => {
-    renderSidebar([client({ name: 'Анна', todayIndex: 6.4 }), client({ name: 'Борис' })]);
+    renderSidebar([client({ name: 'Анна', todayIndex: 6.4 }), client({ name: 'Борис', daysSinceActive: 1 })]);
     const dots = Array.from(document.querySelectorAll('.sb-client-item'))
       .map((el) => el.querySelector('.sb-active-dot') !== null);
     expect(dots).toEqual([true, false]);

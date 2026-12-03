@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 // «Обзор» карточки клиента (#906; живая бумага — b30): цель — заметка между линиями, схемы — строка на домен
-// текстом (как в «Концептуализации»), режимы — группы на бумаге со знаком (SignGroup); пустые группы режимов не
-// рисуются; у записи — знак типа (noteLook) и тип тихой подписью вместо плашки; редкие действия — один ряд внизу.
+// текстом, режимы — строкой со знаком группы (SelectedModes) — оба как в «Концептуализации»; у записи — знак типа (noteLook) и тип тихой подписью вместо плашки; редкие действия — один ряд внизу.
 // «Карта режимов» показывает режимы из концептуализации, поэтому «Редактировать →»
 // ведёт туда, где их правят, — во вкладку «Концептуализация», а не на холст
 // (QA 2026-10-26: ссылка открывала пустой холст).
@@ -18,7 +17,7 @@ const client = { telegramId: -1, name: 'Анна', streak: 0, meetingDays: [], n
 const detailOf = makeClientDetail;
 
 describe('ClientOverviewTab', () => {
-  it('цель, схемы, режимы, заметка и записи — подписи-заголовки h2; схемы — строкой на домен, режимы — бумага со знаком', () => {
+  it('цель, схемы, режимы, заметка и записи — подписи-заголовки h2; схемы — строкой на домен, режимы — строкой без бумаги', () => {
     const { container } = render(
       <ClientOverviewTab selectedClient={client} detail={detailOf({
         localConcept: { goals: 'Меньше самокритики' },
@@ -42,9 +41,10 @@ describe('ClientOverviewTab', () => {
     const domain = screen.getByText('Нарушение связи и отвержение').closest('.tcp-sch-dom') as HTMLElement;
     expect(domain.textContent).toMatch(/^Нарушение связи и отвержение[^·]+ · [^·]+$/);
     expect(domain.closest('section')!.querySelector('.sg-group, svg')).toBeNull();
-    // Режимы: только группа с активными режимами, бумага группы.
+    // Режимы: строка SelectedModes (как в «Концептуализации»), групп на бумаге нет.
     const modes = screen.getByText('Карта режимов').closest('section') as HTMLElement;
-    expect(modes.querySelectorAll('.sg-group').length).toBe(1);
+    expect(modes.querySelector('.sg-group')).toBeNull();
+    expect(modes.querySelector('.cg-line')!.textContent).toContain('Уязвимый Ребёнок');
     expect(screen.queryByText('—')).toBeNull();
     expect(within(modes).getByRole('button', { name: 'Редактировать →' }).className).toBe('ds-link');
     // Записи: знак типа, заголовок, фрагмент и дата; у благодарности тип называет заголовок — тихой подписи
@@ -132,5 +132,11 @@ describe('ClientOverviewTab', () => {
     fireEvent.click(screen.getByText('Редактировать →'));
     expect(setClientTab).toHaveBeenCalledWith('concept');
     expect(setClientTab).not.toHaveBeenCalledWith('mode_map');
+  });
+
+  it('режимов нет — «Карты режимов» нет, схемы на месте', () => {
+    render(<ClientOverviewTab selectedClient={client} detail={detailOf({ activeSchemaIds: ['abandonment'], activeModeIds: [] })} />);
+    expect(screen.getByText('Активные схемы')).toBeTruthy();
+    expect(screen.queryByText('Карта режимов')).toBeNull();
   });
 });
