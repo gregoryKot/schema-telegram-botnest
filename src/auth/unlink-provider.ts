@@ -1,17 +1,10 @@
 // Отвязка способа входа без риска остаться совсем без входа (аудит 2026-10).
 //
-// Раньше: `findMany` → «больше одного?» → `deleteMany({ userId, provider })` без
-// транзакции. Две параллельные отвязки РАЗНЫХ провайдеров обе видели «два
-// способа» и обе удаляли — на выходе ноль, аккаунт недоступен. Тот же исход
-// у двух строк одного провайдера (`email`): `deleteMany` по имени уносил обе.
-//
-// Теперь одна транзакция уровня Serializable (Postgres SSI): из двух
-// конкурентных отвязок, читающих и пишущих одни и те же строки, ровно одна
-// проходит, вторая получает P2034 и перечитывает состояние — уже с одним
-// способом, то есть Conflict. READ COMMITTED здесь не годился: повторная
-// проверка внутри транзакции не видит чужого незакоммиченного удаления.
-// Внутри ещё два рубежа: удаляем по id конкретных строк и откатываемся
-// броском, если после удаления не осталось входа.
+// Одна транзакция Serializable (Postgres SSI): из двух конкурентных отвязок
+// проходит одна, вторая получает P2034, перечитывает и видит Conflict —
+// иначе обе видели «два способа» и аккаунт оставался без входа. READ COMMITTED
+// не годится: не видит чужого незакоммиченного удаления. Удаляем по id строк
+// и откатываемся броском, если входа не осталось.
 import { ConflictException } from '@nestjs/common';
 import type { PrismaService } from '../prisma/prisma.service';
 import { inSerializableTx } from '../prisma/serializable-retry';
@@ -63,6 +56,13 @@ export async function unlinkProviderSafely(
       const rest = all.filter((r) => r.provider !== provider);
       if (!keepsLogin(userId, rest)) {
         throw new ConflictException(LAST_METHOD_MESSAGE);
+      }
+      // Отметка для legacyChatId — и без строки; привязка её не снимает: строка сильнее фолбэка.
+      if (provider === 'telegram') {
+        await tx.user.update({
+          where: { id: userId },
+          data: { telegramUnlinkedAt: new Date() },
+        });
       }
       if (victims.length === 0) return;
       await tx.authProvider.deleteMany({
