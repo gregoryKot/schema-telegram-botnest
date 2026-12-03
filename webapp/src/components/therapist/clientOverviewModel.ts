@@ -8,19 +8,19 @@ import { NEED_ORDER } from '../../../../shared/src/needs/types';
 import { NEED_NAMES } from '../../../../shared/src/needs/needNames';
 import { DOMAIN_HUE, NEED_HUE, indexLevel, type IndexLevel } from '../../lib/tone';
 
-export interface DomainTile {
+export interface TermGroup {
   id: string;
   name: string;
   hue: number;
-  schemas: { id: string; name: string }[];
+  items: { id: string; name: string }[];
 }
 
 /** Активные схемы, сгруппированные по доменам (порядок доменов — как в справочнике; пустые домены опущены). */
-export function groupSchemasByDomain(activeIds: readonly string[]): DomainTile[] {
-  const tiles: DomainTile[] = [];
+export function groupSchemasByDomain(activeIds: readonly string[]): TermGroup[] {
+  const tiles: TermGroup[] = [];
   for (const d of SCHEMA_DOMAINS) {
-    const schemas = d.schemas.filter((s) => activeIds.includes(s.id)).map((s) => ({ id: s.id, name: s.name }));
-    if (schemas.length > 0) tiles.push({ id: d.id, name: d.domain, hue: DOMAIN_HUE[d.id], schemas });
+    const items = d.schemas.filter((s) => activeIds.includes(s.id)).map((s) => ({ id: s.id, name: s.name }));
+    if (items.length > 0) tiles.push({ id: d.id, name: d.domain, hue: DOMAIN_HUE[d.id], items });
   }
   return tiles;
 }

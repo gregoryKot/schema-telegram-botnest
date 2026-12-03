@@ -19,10 +19,10 @@ export function ClientOverviewLinks({ clientId, setClientTab }: { clientId: User
   ].flatMap(r => (r.row ? [{ tab: r.tab, ...r.row }] : []));
   if (rows.length === 0) return null;
   return (
-    <section className="pp-block tk-leaf" aria-label="Дальше по работе">
+    <section className="pp-block tk-leaf tk-links" aria-label="Дальше по работе">
       {rows.map(r => (
-        <div key={r.tab} className="ds-head-row tk-card-head">
-          <span className="ds-list-title">{r.text}</span>
+        <div key={r.tab} className="tk-meet-row tk-link-row">
+          <span className="tk-link-text">{r.text}</span>
           <button className="ds-link" style={{ minHeight: 44 }} onClick={() => setClientTab(r.tab)}>{r.link}</button>
         </div>
       ))}

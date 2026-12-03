@@ -20,7 +20,7 @@ interface Props {
 }
 
 // «Обзор» карточки клиента (#906, #1840 П3): слева блоки через одну линию — цель терапии (serif), «О клиенте»,
-// схемы строкой на домен и режимы строкой (SelectedSchemas/SelectedModes — как в «Концептуализации»), заметка сессии,
+// схемы по доменам и режимы по группам (SelectedSchemas/SelectedModes — как в «Концептуализации»), заметка сессии,
 // записи; внизу — один тихий ряд редких действий (ClientOverviewActions). «+ Задание / + Заметка» — в шапке.
 export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const { localConcept, concept, activeSchemaIds, activeModeIds, notes, clientDiary, setClientTab } = detail;
@@ -47,7 +47,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
         {notes.length > 0 && (
           <section className="pp-block tk-leaf">
             <div className="ds-head-row tk-card-head">
-              <SignHead kind="pebbles" className="ds-label">Заметка сессии</SignHead>
+              <SignHead kind="pebbles" className="tk-sec-title">Заметка сессии</SignHead>
               <button className="ds-link" onClick={() => setClientTab('sessions')}>Все заметки →</button>
             </div>
             {/* Запись без текста (#1330) — названия пунктов «Что делали». */}

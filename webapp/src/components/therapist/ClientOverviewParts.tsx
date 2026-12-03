@@ -12,7 +12,7 @@ export function OverviewEntries({ entries, onAll }: { entries: DiaryPreviewRow[]
   return (
     <section className="pp-block tk-leaf">
       <div className="ds-head-row tk-card-head">
-        <h2 className="ds-label tk-sec-label">Последние записи</h2>
+        <h2 className="tk-sec-title">Последние записи</h2>
         <button className="ds-link" onClick={onAll}>Все записи →</button>
       </div>
       {entries.map((e, i) => (
