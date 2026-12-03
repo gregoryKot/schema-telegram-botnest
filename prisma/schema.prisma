@@ -1264,6 +1264,9 @@ model BroadcastRun {
   recipients Int
   /// service — о самом сервисе, всем по BOT_WRITES_TO; ads — реклама, только с adsConsentAt
   kind       String    @default("service")
+  /// Маркировка рекламы (ст.18.1 38-ФЗ): токен ОРД и рекламодатель; у служебной — null
+  erid       String?
+  advertiser String?
   /// pending (ждёт подтверждения) | running | done | failed | cancelled | interrupted (рестарт посреди прогона, telegram.broadcast-reaper.ts)
   status     String    @default("pending")
   sent       Int       @default(0)
