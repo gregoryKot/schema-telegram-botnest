@@ -46,8 +46,6 @@ export const CRISIS_CARD_STYLE = {
     fontVariantNumeric: 'tabular-nums',
     color: 'var(--accent)',
   },
-  // Разделитель — только между телефонами, не по краям.
-  lineSep: { borderTop: '1px solid var(--panel-line)' },
   // Взрослая линия — главная цель нажатия в продукте: крупный номер первой строкой.
   main: {
     minHeight: 60,
@@ -55,8 +53,9 @@ export const CRISIS_CARD_STYLE = {
     fontWeight: 700,
     letterSpacing: '.01em',
   },
-  // Детская линия — второй строкой, тише: тот же ряд, номер мельче.
+  // Детская линия — второй строкой, тише: тот же ряд, номер мельче; линия — только между телефонами.
   sub: {
+    borderTop: '1px solid var(--panel-line)',
     minHeight: 52,
     fontSize: 18,
     fontWeight: 700,
