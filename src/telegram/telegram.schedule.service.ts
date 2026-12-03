@@ -31,6 +31,7 @@ import { AnalyticsService } from '../analytics/analytics.service';
 import { isConnectionError } from '../logger/db-outage';
 import { CronLeaderService, LEASE_WINDOW } from '../infra/cron-leader.service';
 import { PushService } from '../push/push.service';
+import { maxDirectSender } from '../notification/max-direct';
 
 @Injectable()
 export class TelegramScheduleService implements OnModuleInit, OnModuleDestroy {
@@ -152,6 +153,7 @@ export class TelegramScheduleService implements OnModuleInit, OnModuleDestroy {
       track: (t) => this.analytics?.track(null, 'notify_queue_tick', t),
       rejects: this.queueRejects,
       push: this.push,
+      max: maxDirectSender(),
     });
   }
 
