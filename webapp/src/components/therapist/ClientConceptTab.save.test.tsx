@@ -67,7 +67,7 @@ function Harness() {
 async function openTab() {
   mockApi.getConceptualization.mockResolvedValue(concept());
   render(<Harness />);
-  await screen.findByRole('button', { name: '+ Схемы' });
+  await screen.findByRole('button', { name: 'Добавить: Актуальные схемы' });
   vi.useFakeTimers();
 }
 
@@ -98,7 +98,7 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
     await openTab();
     expect(statusText()).toBe('');
 
-    fireEvent.click(screen.getByRole('button', { name: '+ Схемы' })); // пустая карточка открывается кнопкой в «Коротко»
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Актуальные схемы' })); // пустая карточка открывается кнопкой в «Коротко»
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
     expect(statusText()).toBe('Изменения ещё не сохранены');
 
@@ -117,7 +117,7 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
     mockApi.saveConceptualization.mockImplementation(async () => concept({ concernIds: ['bpd'] }));
     await openTab();
     vi.useRealTimers(); // названия запросов — ленивый чанк справочника
-    fireEvent.click(screen.getByRole('button', { name: '+ Запрос' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Запрос из справочника' }));
     fireEvent.click(await screen.findByText('Пограничное расстройство личности'));
     await waitFor(() => expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(1), { timeout: 3000 });
     const [clientId, body] = mockApi.saveConceptualization.mock.calls[0];
@@ -130,7 +130,7 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
     mockApi.saveConceptualization.mockRejectedValueOnce(new Error('network down'));
     await openTab();
 
-    fireEvent.click(screen.getByRole('button', { name: '+ Схемы' })); // пустая карточка открывается кнопкой в «Коротко»
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Актуальные схемы' })); // пустая карточка открывается кнопкой в «Коротко»
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
     expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(1);
@@ -159,7 +159,7 @@ describe('ClientConceptTab: причина отказа сохранения', (
   ])('%s — причина в строке статуса, «Повторить» на месте', async (_case, err, text) => {
     mockApi.saveConceptualization.mockRejectedValueOnce(err);
     await openTab();
-    fireEvent.click(screen.getByRole('button', { name: '+ Схемы' })); // пустая карточка открывается кнопкой в «Коротко»
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Актуальные схемы' })); // пустая карточка открывается кнопкой в «Коротко»
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
     expect(screen.getByRole('alert').textContent).toBe(`${text}Повторить`);

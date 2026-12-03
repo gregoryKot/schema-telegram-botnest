@@ -4,8 +4,8 @@ import { ClientConceptFields } from './ClientConceptFields';
 import { ClientConceptGraph } from './ClientConceptGraph';
 import { ConceptTabHead } from './concept/ConceptTabHead';
 import { ConceptUnreadableNote } from './concept/ConceptUnreadableNote';
-import { ConceptFoldouts } from './concept/ConceptFoldouts';
-import { ConceptModeIdsContext } from './concept/modeChain';
+import { ConceptExtraPanel } from './concept/ConceptExtraPanel';
+import type { ConceptExtra } from './concept/conceptExtras';
 import { ConceptPaperProvider } from './concept/ConceptPaperProvider';
 import { SceneConceptStart } from '../art/AppScenesMore';
 import '../../styles/therapist-concept.css';
@@ -16,14 +16,14 @@ import { ConceptLoadFailed } from './concept/ConceptLoadFailed';
 import type { AssignPreset } from './assignTemplates';
 import { DetailGuideScope } from './guide/GuideClientScope';
 import { ConceptFieldsGuide } from './concept/ConceptFieldsGuide';
-import type { PickKind, PickRequest } from './concept/conceptPicks';
+import type { RecordFocus } from './concept/ConceptRecordRows';
 
 interface Props {
   detail: ClientDetail; onOpenCanvas?: (mapId: number) => void; onAssign?: (preset: AssignPreset) => void;
   /** «журнал →» у «делали …» в подсказках: журнал техник во вкладке «Задания». */
   onOpenJournal?: () => void;
 }
-// Вкладка «Концептуализация»: шапка, сводка, вид «Схема» или «Поля», раскрывашки; вид — контекстом (ConceptPaperProvider).
+// Вкладка «Концептуализация»: шапка, сводка, вид «Схема» или «Поля», панель из меню «Ещё действия»; вид — контекстом (ConceptPaperProvider).
 // Загрузка упала — вместо полей плашка с «Повторить»; тело монтируется, когда ответ пришёл, и вид выбирает по нему.
 export function ClientConceptTab(props: Props) {
   const { conceptLoad, reloadConcept } = props.detail;
@@ -32,30 +32,28 @@ export function ClientConceptTab(props: Props) {
 
 function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props) {
   const [view, setView] = useConceptView(detail.activeModeIds.length); // раз при открытии (см. хук)
-  const head = { detail, view, onView: setView };
+  // Панель сверки или истории — из меню «Ещё действия»; тап по схеме или режиму в «Коротко» открывает их запись (focus).
+  const [extra, setExtra] = useState<ConceptExtra | null>(null);
+  const head = { detail, view, onView: setView, onExtra: setExtra };
   const digestRows = useConceptDigest(detail.concept, detail.localConcept);
   const briefRows = useMemo(() => condenseSchemasRow(digestRows), [digestRows]);
-  // «+ Схемы / + Режимы / + Запрос» в «Коротко» раскрывают пикер в полях ниже.
-  const [pick, setPick] = useState<PickRequest | null>(null);
-  const onAdd = (kind: PickKind) => setPick((p) => ({ kind, n: (p?.n ?? 0) + 1 }));
+  const [focus, setFocus] = useState<RecordFocus | null>(null);
+  const onOpenRecord = (kind: 'schema' | 'mode', id: string) => setFocus((f) => ({ kind, id, n: (f?.n ?? 0) + 1 }));
   return (
     <ConceptPaperProvider emptyScene={<SceneConceptStart />}>
     <DetailGuideScope detail={detail}>
     <div className={`page-inner-wide tcp-page${view === 'graph' ? ' tcp--graph' : ''}`}>
       <ConceptUnreadableNote fields={detail.concept?.unreadable} />
       {view === 'graph' ? (
-        <ClientConceptGraph detail={detail} onOpenCanvas={onOpenCanvas} onAssign={onAssign} onOpenJournal={onOpenJournal} head={head} digestRows={digestRows} />
+        <ClientConceptGraph detail={detail} onOpenCanvas={onOpenCanvas} onAssign={onAssign} onOpenJournal={onOpenJournal} head={head} digestRows={digestRows} focus={focus} onOpenRecord={onOpenRecord} />
       ) : (
         <>
           <ConceptTabHead {...head} />
-          <ConceptFieldsGuide detail={detail} digestRows={briefRows} onAssign={onAssign} onOpenJournal={onOpenJournal} onAdd={onAdd} />
-          {/* Цепочка «Переключение режимов» — из режимов клиента (modeChain.ts). */}
-          <ConceptModeIdsContext.Provider value={detail.activeModeIds}>
-            <ClientConceptFields detail={detail} pick={pick} />
-          </ConceptModeIdsContext.Provider>
+          <ConceptFieldsGuide detail={detail} digestRows={briefRows} onAssign={onAssign} onOpenJournal={onOpenJournal} onOpenRecord={onOpenRecord} />
+          <ClientConceptFields detail={detail} focus={focus} />
         </>
       )}
-      <ConceptFoldouts detail={detail} />
+      {extra && <ConceptExtraPanel detail={detail} which={extra} onClose={() => setExtra(null)} />}
     </div>
     </DetailGuideScope>
     </ConceptPaperProvider>

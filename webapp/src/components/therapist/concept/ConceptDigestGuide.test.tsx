@@ -25,7 +25,21 @@ const view = (r: DigestRow[], concernIds: string[] = []) => render(
 beforeEach(() => vi.clearAllMocks());
 
 describe('ConceptDigestGuide', () => {
-  it('тап по схеме и режиму зовёт открытие записи с её id и шлёт событие без клиента', () => {
+  it('с onOpenRecord тап по схеме и режиму ведёт к записи клиента, а не в справочник', () => {
+    const onOpenRecord = vi.fn();
+    render(
+      <GuideClientScope client={client} modeIds={['vulnerable_child']} schemaIds={['failure']} concernIds={[]}>
+        <ConceptDigestGuide rows={rows} guide={guide} onOpenRecord={onOpenRecord} />
+      </GuideClientScope>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Неуспешность/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Уязвимый Ребёнок/ }));
+    expect(onOpenRecord.mock.calls).toEqual([['schema', 'failure'], ['mode', 'vulnerable_child']]);
+    expect(guide.onOpenSchema).not.toHaveBeenCalled();
+    expect(guide.onOpenMode).not.toHaveBeenCalled();
+  });
+
+  it('без onOpenRecord тап по схеме и режиму зовёт открытие записи справочника с её id и шлёт событие', () => {
     view(rows);
     fireEvent.click(screen.getByRole('button', { name: /Неуспешность/ }));
     expect(guide.onOpenSchema).toHaveBeenCalledWith('failure');

@@ -74,7 +74,7 @@ describe('ConceptStrategy: плашка «Обычно в методе»', () =>
     expect(screen.queryByText('На сессии')).toBeNull();
     expect(screen.queryByRole('button', { name: /Дать заданием/ })).toBeNull();
     expect(
-      screen.queryByRole('button', { name: 'Подробнее о режиме' }),
+      screen.queryByRole('button', { name: /^Справочник: (?!Схема )/ }),
     ).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Взять за основу' }));
     expect(onChange).toHaveBeenCalledWith(card.strategyHint);
@@ -110,7 +110,7 @@ describe('ConceptStrategy: плашка «Обычно в методе»', () =>
     expect(screen.getByText(FIXTURE_GUIDE.goal)).toBeTruthy();
   });
 
-  it('«Дать заданием» зовёт колбэк с пунктом и режимом; техника и «Подробнее» — свои листы', () => {
+  it('«Дать заданием» зовёт колбэк с пунктом и режимом; техника — свой лист', () => {
     const a = actions();
     setup({ actions: a });
     fireEvent.click(
@@ -131,12 +131,9 @@ describe('ConceptStrategy: плашка «Обычно в методе»', () =>
     );
     fireEvent.click(screen.getByRole('button', { name: 'Работа со стульями' }));
     expect(a.onOpenTechnique).toHaveBeenCalledWith('chairwork', FROM);
-    fireEvent.click(screen.getByRole('button', { name: 'Подробнее о режиме' }));
-    expect(a.onOpenMode).toHaveBeenCalledWith('vulnerable_child');
-    expect(a.onOpenSchema).not.toHaveBeenCalled();
   });
 
-  it('без колбэков наружу — только текст: ни ссылок техник, ни «Дать заданием», ни «Подробнее»', () => {
+  it('без колбэков наружу — только текст: ни ссылок техник, ни «Дать заданием»', () => {
     setup({});
     expect(screen.getByText('Рескриптинг образов').tagName).toBe('SPAN');
     expect(screen.getByText('Письмо себе')).toBeTruthy();
@@ -149,7 +146,7 @@ describe('ConceptStrategy: плашка «Обычно в методе»', () =>
     setup({ actions: noAssign });
     expect(screen.queryByRole('button', { name: /Дать заданием/ })).toBeNull();
     expect(
-      screen.getByRole('button', { name: 'Подробнее о режиме' }),
+      screen.getByRole('button', { name: 'Работа со стульями' }),
     ).toBeTruthy();
   });
 });

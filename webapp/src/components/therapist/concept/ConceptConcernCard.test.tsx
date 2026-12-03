@@ -12,11 +12,11 @@ afterEach(() => cleanup());
 const ALL = buildConcernGuides((a) => a);
 const BPD = 'Пограничное расстройство личности';
 
-function show(activeConcernIds: string[], request?: number) {
+function show(activeConcernIds: string[]) {
   const toggleConcernId = vi.fn();
   render(
     <ConceptPaperProvider>
-      <ConceptConcernCard detail={{ activeConcernIds, toggleConcernId }} request={request} />
+      <ConceptConcernCard detail={{ activeConcernIds, toggleConcernId }} />
     </ConceptPaperProvider>,
   );
   return toggleConcernId;
@@ -24,12 +24,10 @@ function show(activeConcernIds: string[], request?: number) {
 const edit = () => fireEvent.click(screen.getByRole('button', { name: 'Изменить: Запрос из справочника' }));
 
 describe('ConceptConcernCard', () => {
-  it('ничего не отмечено: карточки нет; по запросу из «Коротко» открывается перечень, «Готово» его убирает не до конца выбора', async () => {
-    const { container } = render(<ConceptPaperProvider><ConceptConcernCard detail={{ activeConcernIds: [], toggleConcernId: vi.fn() }} /></ConceptPaperProvider>);
-    expect(container.querySelector('.tcp-pick')).toBeNull();
-    cleanup();
-    show([], 1);
+  it('ничего не отмечено: карточка с «Добавить»; тап раскрывает перечень, «Готово» его сворачивает', async () => {
+    show([]);
     expect(screen.getByText('не отмечен')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Запрос из справочника' }));
     await screen.findByText(BPD);
     fireEvent.click(screen.getByRole('button', { name: 'Готово: Запрос из справочника' }));
     expect(screen.queryByText(BPD)).toBeNull();

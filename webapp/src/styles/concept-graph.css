@@ -6,19 +6,6 @@
 .pp-paper.tcp-digest { --h: 70; margin-bottom: 20px; padding: 14px 22px 18px; }
 .tcp-dg-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 6px; }
 .ds-label.tcp-dg-title { margin: 0; color: var(--text-sub); }
-.tcp-dg-count { font-size: 13px; color: var(--text-sub); }
-/* Под строками: фраза «с чего начать» (только у пустой) и кнопки «+ Схемы / + Режимы / + Запрос» недостающего. */
-.tcp-dg-start { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
-.tcp-dg-row + .tcp-dg-start, .tcp-dg-list + .tcp-dg-start { border-top: 1px solid var(--panel-line); padding-top: 10px; }
-.tcp-dg-lede { margin: 0; max-width: 60ch; font-size: 15px; line-height: 1.5; color: var(--text-sub); }
-.tcp-dg-adds { display: flex; flex-wrap: wrap; gap: 8px; }
-/* «+ Схемы»: пунктирная капсула — место, которое ещё пустое; высота 44 — тап-цель. */
-.tcp-dg-add {
-  min-height: 44px; padding: 0 16px; border: 1px dashed var(--text-faint); border-radius: var(--r-12); background: none;
-  font: 500 14px var(--sans); color: var(--text); cursor: pointer;
-}
-.tcp-dg-add:hover { background: var(--paper-sunk); }
-.tcp-dg-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tcp-dg-list { margin: 0; display: grid; }
 .tcp-dg-row + .tcp-dg-row { border-top: 1px solid var(--panel-line); padding-top: 6px; }
 .tcp-dg-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2px 16px; padding-bottom: 6px; }
@@ -184,7 +171,7 @@
   /* Шире становится только схема: шапка, «Показать клиенту», «Коротко» и раскрывашки стоят в том же поле
      (--tk-gutter), что в виде «Поля» и у шапки карточки, — при смене вида ничего не прыгает вбок (ревью g11 r1). */
   .tcp--graph > .tcp-head, .tcp--graph > .tcp-status, .tcp--graph > .tcp-share,
-  .tcp--graph > .tcp-digest, .tcp--graph > .tcp-folds { margin-inline: calc(var(--tk-gutter) - 20px); }
+  .tcp--graph > .tcp-digest, .tcp--graph > .tcp-extra { margin-inline: calc(var(--tk-gutter) - 20px); }
 }
 /* 320: узкой раскладке схемы нужно 320px (MIN_WIDTH), а в полях страницы остаётся 288 — схема встаёт
    во всю ширину экрана (по бокам у неё и так дорожки линий), правый край не срезается. */

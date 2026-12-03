@@ -6,18 +6,10 @@
 .tcp-fields { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
 
 
-/* ── Раздел: одна колонка на любой ширине — строка «номер, знак, заголовок», под ней поле; строка чтения ≤ 800px ── */
+/* ── Раздел: одна колонка на любой ширине — заголовок, под ним поле; строка чтения ≤ 800px ── */
 .tcp-sec { display: flex; flex-direction: column; gap: 12px; max-width: 800px; scroll-margin-top: 16px; min-width: 0; }
 .tcp-sec-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.tcp-sec-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.tcp-sec-head > .ds-label { flex: none; }
-.tcp-sec-head > .ds-h3 { min-width: 0; overflow-wrap: break-word; }
-/* Знак раздела строчного размера; у «Стилей совладания» три знака копингов вплотную. */
-.tcp-sec-signs { display: inline-flex; align-items: center; flex: none; gap: 2px; min-height: 28px; }
-.tcp-sec-hint { font-size: 14px; color: var(--text-muted); margin-top: -4px; }
 .tcp-stack { display: flex; flex-direction: column; gap: 14px; }
-.tcp-pickers { display: flex; flex-direction: column; gap: 28px; }
-.tcp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Шапка карточки выбора: заголовок слева, «Изменить / Готово» справа. */
 /* Блок выбора на бумаге: тонкая линия сверху, без белой коробки (К14). */
 .tcp-pick { min-width: 0; border-top: 1px solid var(--panel-line); padding-top: 16px; }
@@ -27,65 +19,19 @@
 .tcp-pick-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
 .tcp-pick-head .ds-btn { flex-shrink: 0; }
 
-/* ── Таймлайн раннего опыта ── */
-.tcp-timeline { display: grid; grid-template-columns: repeat(3, 1fr); position: relative; margin-bottom: 14px; }
-.tcp-timeline::before { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 2px; background: var(--line-strong); }
-.tcp-period { position: relative; display: flex; flex-direction: column; gap: 2px; padding-right: 12px; font-size: 13px; }
-.tcp-period b { margin-top: 10px; }
-.tcp-period span { font-size: 12px; color: var(--text-faint); }
-.tcp-ring { width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; background: var(--bg); border: 2px solid var(--text-faint); }
-
-/* ── Потребности ── */
-.tcp-needs { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* ── Триггеры ── */
-.tcp-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* ── Совладание ── */
-/* Строки на линиях с маркером выбора (К25), а не цветные коробки: кольцо — как у таймлайна, выбранное — залито. */
-.tcp-coping { display: flex; flex-direction: column; }
-.tcp-cop {
-  display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 56px;
-  padding: 10px 0; border: none; border-bottom: 1px solid var(--paper-sunk); background: none; text-align: left; cursor: pointer; color: var(--text);
-}
-.tcp-cop:first-child { border-top: 1px solid var(--paper-sunk); }
-.tcp-cop > .tcp-ring { grid-row: span 2; }
-.tcp-cop > .ds-sub { grid-column: 2; }
-.tcp-cop[aria-pressed="true"] > .tcp-ring { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }
-.tcp-cop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* Чипы потребностей и триггеров — без белой заливки: на бумаге раздела остаётся только кромка. */
-.ds-chip.pa-chip.tcp-chip:not(.is-on) { background: none; }
-
-/* ── Режимы ── */
-.tcp-chain { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.tcp-chain-item { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
-.tcp-arrow { display: inline-flex; align-items: center; justify-content: center; width: 20px; flex-shrink: 0; }
-.tcp-chain-item:first-child .tcp-node { margin-left: 0; }
-.pp-paper.tcp-node { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; }
-.ds-label.tcp-node-kind { display: inline-flex; align-items: center; gap: 6px; color: var(--text-sub); }
-
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-fields { gap: 28px; }
-  .tcp-sec-head { gap: 8px; }
-  .tcp-timeline { grid-template-columns: 1fr; gap: 10px; }
-  .tcp-timeline::before { display: none; }
-  .tcp-period { flex-direction: row; align-items: center; gap: 10px; }
-  .tcp-period b { margin-top: 0; }
-  /* Одна колонка: в две стрелка «вниз» второго звена стояла справа от первого,
-     и цепочка читалась не по порядку (QA 2026-10-26). */
-  .tcp-chain { grid-template-columns: 1fr; }
-  .tcp-chain-item { flex-direction: column; align-items: stretch; }
-  .tcp-arrow { transform: rotate(90deg); align-self: center; }
 }
 /* Пункт меню: иконка действия слева, справа название и подсказка под ним (подсказка переносится): ширина 220 — у .ds-menu, тап-цель 44 — у .ds-menu-item. */
 .tcp-menu .ds-menu-item { align-items: flex-start; gap: 8px; padding: 8px 10px; line-height: 1.3; }
 .tcp-menu-icon { margin-top: 1px; color: var(--text-sub); }
 .tcp-menu-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tcp-menu-hint { font-size: 11px; line-height: 1.35; color: var(--text-faint); white-space: normal; }
-/* Раскрывашки — общий ds-fold (Disclosure) строками между линиями без карточки: между ними тонкая линия, своей рамки у строки нет. */
-.tcp-folds { margin-top: 40px; border-top: 1px solid var(--panel-line); border-bottom: 1px solid var(--panel-line); }
-.ds-fold.tcp-fold { background: none; border: 0; border-radius: 0; }
-.ds-fold.tcp-fold + .tcp-fold { border-top: 1px solid var(--paper-sunk); }
+/* Заметки прежнего вида — ds-fold без карточки, строка между линиями; поля внутри — подпись капителью над текстом. */
+.ds-fold.tcp-fold { background: none; border: 0; border-radius: 0; border-top: 1px solid var(--panel-line); border-bottom: 1px solid var(--panel-line); }
+.tcp-legacy { display: flex; flex-direction: column; gap: 8px; }
+/* Сверка с YSQ или история версий из меню «Ещё действия»: панель под вкладкой, сверху линия. */
+.tcp-extra { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--panel-line); display: flex; flex-direction: column; gap: 16px; }
 /* «Ещё N» сверки с YSQ: короткая ссылка, зона нажатия 44×44. */
 .ds-link.tcp-ysq-more { min-width: 44px; min-height: 44px; text-align: left; }
 /* Шеврон строки «Истории версий»: SVG из ExGlyphs, размер задаёт место. */

@@ -74,7 +74,8 @@ afterEach(() => cleanup());
 
 describe('поля концептуализации: предел сервера виден до отправки', () => {
   it('у каждого текстового поля maxLength = предел DTO (CONCEPT_FIELD_TEXT_MAX)', async () => {
-    await openFields(concept());
+    await openFields(concept({ earlyExperience: 'а', unmetNeeds: 'б', triggers: 'в', copingStyles: 'г', modeTransitions: 'д' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Заметки прежнего вида' }));
     for (const f of CONCEPT_FIELDS) expect([f.key, field(f.key).maxLength]).toEqual([f.key, CONCEPT_FIELD_TEXT_MAX]);
   });
 
@@ -85,21 +86,10 @@ describe('поля концептуализации: предел сервера
     expect(screen.getByText(/Достигнут предел/)).toBeTruthy();
   });
 
-  it('тег, дописанный кнопкой к полю на пределе, не выводит его за предел', async () => {
-    await openFields(concept({ triggers: 'т'.repeat(CONCEPT_FIELD_TEXT_MAX) }));
-    fireEvent.click(screen.getByRole('button', { name: 'Критика' }));
-    await new Promise((r) => setTimeout(r, 900)); // автосохранение уходит через 700 мс
-    // Тег не влез — поле не изменилось и в патч не ушло; ушло бы — не длиннее предела.
-    expect((field('triggers') as HTMLTextAreaElement).value.length).toBe(CONCEPT_FIELD_TEXT_MAX);
-    for (const [, body] of mockApi.saveConceptualization.mock.calls) {
-      expect(String(body.triggers ?? '').length).toBeLessThanOrEqual(CONCEPT_FIELD_TEXT_MAX);
-    }
-  });
-
   it('сервер отказал из-за длинного поля (сохранено до предела) — баннер называет поле', async () => {
     mockApi.saveConceptualization.mockRejectedValue(new Error('400'));
     await openFields(concept({ goals: 'ц'.repeat(CONCEPT_FIELD_TEXT_MAX + 1) }));
-    fireEvent.change(field('earlyExperience'), { target: { value: 'детство' } });
+    fireEvent.change(field('currentProblems'), { target: { value: 'детство' } });
     expect(await screen.findByText(/В поле «Цели схема-терапии» больше/, {}, { timeout: 2000 })).toBeTruthy();
   });
 });

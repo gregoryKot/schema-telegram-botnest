@@ -1,37 +1,21 @@
-import type { ReactElement } from 'react';
 import '../../styles/therapist-concept.css';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import { CONCEPT_FIELD_TEXT_MAX } from '../../../../shared/src/limits/textLimits';
+import type { ConceptTextField } from '../../../../shared/src/therapy/clientSheetHelpers';
 import { CONCEPT_FIELDS } from './clientSheetHelpers';
 import type { ClientDetail } from './clientSheetTypes';
-import { ConceptPickers } from './concept/ConceptPickers';
-import type { PickRequest } from './concept/conceptPicks';
+import { ConceptConcernCard } from './concept/ConceptConcernCard';
+import { ConceptLegacyNotes } from './concept/ConceptLegacyNotes';
+import { ConceptModeCard } from './concept/ConceptModeCard';
+import type { RecordFocus } from './concept/ConceptRecordRows';
+import { ConceptSchemaCard } from './concept/ConceptSchemaCard';
 import { ConceptSectionShell, type FieldProps } from './concept/ConceptSectionShell';
-import { CONCEPT_SECTIONS, sectionNumber, type ConceptValues } from './concept/conceptSections';
-import { SECTION_SIGNS } from './concept/conceptSectionSigns';
-import {
-  ConceptEarly, ConceptNeeds, ConceptTriggers, ConceptCoping, ConceptModes, ConceptProblems,
-} from './concept/ConceptSectionsText';
+import type { ConceptValues } from './concept/conceptSections';
 
-// Вид «Поля» вкладки концептуализации: схемы, режимы и запрос (только выбранное), затем
-// нумерованные разделы — у каждого своя форма над СВОИМ полем модели. Счётчик — в «Коротко».
-// Сохранение прежнее: patchConcept → автосохранение.
-// Подсказка — только там, где она говорит про форму, а не повторяет плейсхолдер поля.
-const HINTS: Record<string, string> = {
-  unmetNeeds: 'Фрустрированные потребности: клик добавляет название в текст',
-  triggers: 'Быстрые теги дописываются в текст поля',
-  copingStyles: 'Три типа реакции на активацию схемы',
-};
-const FORMS: Record<string, (p: FieldProps) => ReactElement> = {
-  earlyExperience: ConceptEarly,
-  unmetNeeds: ConceptNeeds,
-  triggers: ConceptTriggers,
-  copingStyles: ConceptCoping,
-  modeTransitions: ConceptModes,
-  currentProblems: ConceptProblems,
-};
+// Вид «Поля» вкладки концептуализации: запрос и актуальные проблемы → схемы → режимы → цели, затем прежние разделы
+// (ConceptLegacyNotes, только с текстом). Сохранение прежнее: patchConcept → автосохранение.
 
-// Единственное поле ввода концептуализации — его берут все формы разделов (concept/ConceptSectionsText.tsx).
+// Единственное поле ввода концептуализации — его берут разделы текста и заметки прежнего вида.
 // Предел — тот же, что `@MaxLength` сервера (инцидент 2026-10-26: без него
 // длинный текст молча не сохранялся и держал остальные поля).
 export function ConceptArea({ value, onChange, placeholder, rows = 4, className = 'ds-textarea' }: FieldProps & { rows?: number; className?: string }) {
@@ -40,37 +24,29 @@ export function ConceptArea({ value, onChange, placeholder, rows = 4, className 
   );
 }
 
-function GoalsForm(p: FieldProps) {
-  return <ConceptArea {...p} rows={3} />;
+function TextSection({ detail, field }: { detail: ClientDetail; field: ConceptTextField }) {
+  const m = CONCEPT_FIELDS.find((f) => f.key === field);
+  const value = (detail.localConcept as ConceptValues)[field] ?? '';
+  return (
+    <ConceptSectionShell title={m?.label ?? field}>
+      <ConceptArea
+        value={value}
+        placeholder={m?.placeholder ?? ''}
+        onChange={(v) => detail.patchConcept({ [field]: v.slice(0, CONCEPT_FIELD_TEXT_MAX) })}
+      />
+    </ConceptSectionShell>
+  );
 }
 
-export function ClientConceptFields({ detail, pick }: { detail: ClientDetail; pick?: PickRequest | null }) {
-  const { localConcept, patchConcept } = detail;
-  const values = localConcept as ConceptValues;
-  const meta = (key: string) => CONCEPT_FIELDS.find((f) => f.key === key);
-
+export function ClientConceptFields({ detail, focus }: { detail: ClientDetail; focus?: RecordFocus | null }) {
   return (
     <div className="tcp-fields">
-      <ConceptPickers detail={detail} pick={pick} />
-      {CONCEPT_SECTIONS.map((s, i) => {
-        const m = meta(s.key);
-        const Form = FORMS[s.key] ?? GoalsForm;
-        return (
-          <ConceptSectionShell
-            key={s.key}
-            id={s.key}
-            n={sectionNumber(i)}
-            title={m?.label ?? s.title}
-            hint={HINTS[s.key]} signs={SECTION_SIGNS[s.key]}
-          >
-            <Form
-              value={values[s.key] ?? ''}
-              onChange={(v) => patchConcept({ [s.key]: v.slice(0, CONCEPT_FIELD_TEXT_MAX) })} // теги дописываются программно, мимо maxLength
-              placeholder={m?.placeholder ?? ''}
-            />
-          </ConceptSectionShell>
-        );
-      })}
+      <ConceptConcernCard detail={detail} />
+      <TextSection detail={detail} field="currentProblems" />
+      <ConceptSchemaCard detail={detail} focus={focus} />
+      <ConceptModeCard detail={detail} focus={focus} />
+      <TextSection detail={detail} field="goals" />
+      <ConceptLegacyNotes detail={detail} />
     </div>
   );
 }
