@@ -156,8 +156,7 @@ export const ANALYTICS_EVENTS = [
 ] as const;
 export type AnalyticsEventName = (typeof ANALYTICS_EVENTS)[number];
 
-// События БЕЗ авторизации (POST /api/public-event): мини-тесты, клики лендинга,
-// игра (правило №5/№14), кризисная карточка записи. Остальное — только с входом.
+// События БЕЗ авторизации (POST /api/public-event); остальное — только с входом.
 export const PUBLIC_ANALYTICS_EVENTS = [
   'quiz_started',
   'quiz_completed',
