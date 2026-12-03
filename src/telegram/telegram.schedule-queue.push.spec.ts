@@ -28,6 +28,7 @@ const settings = (over: Partial<SendSettings> = {}): SendSettings => ({
   end: 8,
   form: 'ty',
   chatId: null,
+  maxUserId: null,
   hasPush: true,
   pausedUntil: null,
   remindersOn: true,

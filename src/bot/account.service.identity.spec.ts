@@ -276,7 +276,11 @@ describe('AccountService.getSendSettingsFor', () => {
         // Пауза едет в очередь вместе с адресом (R5): проактивные она снимает.
         notifyPausedUntil: new Date('2026-07-20T00:00:00Z'),
         addressForm: 'vy',
-        authProviders: [{ providerId: '777' }],
+        // Вход и через MAX: Telegram остаётся адресом, MAX — запасным.
+        authProviders: [
+          { provider: 'max', providerId: '9001' },
+          { provider: 'telegram', providerId: '777' },
+        ],
       },
     ]);
     const service = new AccountService(prisma);
@@ -294,6 +298,7 @@ describe('AccountService.getSendSettingsFor', () => {
       end: 8,
       form: 'ty',
       chatId: 1n,
+      maxUserId: null,
       hasPush: false,
       pausedUntil: null,
       remindersOn: true,
@@ -305,6 +310,7 @@ describe('AccountService.getSendSettingsFor', () => {
       end: 7,
       form: 'vy',
       chatId: 777n,
+      maxUserId: '9001',
       hasPush: false,
       pausedUntil: new Date('2026-07-20T00:00:00Z'),
       remindersOn: true,
@@ -321,10 +327,9 @@ describe('AccountService.getSendSettingsFor', () => {
         notifyReminderEnabled: true,
         addressForm: true,
         authProviders: {
-          where: { provider: 'telegram' },
-          select: { providerId: true },
+          where: { provider: { in: ['telegram', 'max'] } },
+          select: { provider: true, providerId: true },
           orderBy: { id: 'desc' },
-          take: 1,
         },
       },
     });
