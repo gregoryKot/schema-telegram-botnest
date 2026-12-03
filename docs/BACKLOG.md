@@ -201,7 +201,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **Политика: юрлица операторов VK ID и MAX** (PR #PRNUM) — глава 7: «VK ID (ООО «ВК»)» по id.vk.com/terms (ред. 18.12.2025, ОГРН 1027739850962), «Мессенджер MAX (ООО «МАХ»)» по legal.max.ru/ps (ред. 09.09.2026, ОГРН 1247700595230; поиск называл «Коммуникационную платформу» — первоисточник иначе); `webapp/src/pages/privacy/loginProcessors.ts`, `processors.test.ts`.
+- ✅ **Политика: юрлица операторов VK ID и MAX** (PR #2180) — глава 7: «VK ID (ООО «ВК»)» по id.vk.com/terms (ред. 18.12.2025, ОГРН 1027739850962), «Мессенджер MAX (ООО «МАХ»)» по legal.max.ru/ps (ред. 09.09.2026, ОГРН 1247700595230; поиск называл «Коммуникационную платформу» — первоисточник иначе); `webapp/src/pages/privacy/loginProcessors.ts`, `processors.test.ts`.
 - ✅ **Справочник: у записи-запроса ПРЛ есть связанные режимы и схемы** (PR #2092, #2122) — `concerns/bpd.ts`: `modeIds` (10 режимов из «Режимной модели») и `schemaIds` (`abandonment`, `mistrust`, `defectiveness`, `dependence`); лист рисует «Связано» через `ConcernGuideSheet.tsx`; тесты `shared/src/schemaTherapy/kb` зелёные.
 - ✅ **Справочник: связи у новых заметок из книг** (PR #2170) — 22 заметки без связей получили строки (`guide/noteLinks/part5.ts`, `concerns.ts`), 2 общие — в `guide/noteLinks/exempt.ts` с причиной; заметку без единой связи краснит `guide/practiceNoteLinks.test.ts`.
 - ✅ **«Повторы недели» доходят до MAX** (PR #2171) — третий канал очереди после push и Telegram: личное сообщение ботом входа MAX (`src/notification/max-direct.ts`, `telegram.schedule-queue.max.ts`), адрес — привязка `AuthProvider` `max` в `SendSettings.maxUserId`.
