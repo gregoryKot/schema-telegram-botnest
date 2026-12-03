@@ -5,7 +5,6 @@ import {
   REGION_CURRENCY,
   currencyFromTimeZone,
   formatPrice,
-  isOnlinePaymentCurrency,
   isPlacelessTimeZone,
   regionFromTimeZone,
   resolvePriceCurrency,
@@ -66,15 +65,6 @@ describe('currencyFromTimeZone и REGION_CURRENCY', () => {
       [...CURRENCIES].sort(),
     );
     for (const c of CURRENCIES) expect(CURRENCY_SYMBOL[c]).toBeTruthy();
-  });
-});
-
-describe('isOnlinePaymentCurrency — Robokassa только в рублях', () => {
-  it('рубли — да, остальное — нет', () => {
-    expect(isOnlinePaymentCurrency('RUB')).toBe(true);
-    expect(isOnlinePaymentCurrency('ILS')).toBe(false);
-    expect(isOnlinePaymentCurrency('EUR')).toBe(false);
-    expect(isOnlinePaymentCurrency('USD')).toBe(false);
   });
 });
 

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { SessionOption } from '../../api.types';
 import {
-  bookingPriceView, doneCostNote, formatPriceSuffix, needsOnlinePayment, submitLabel, submitNote,
+  bookingPriceView, doneCostNote, formatPriceSuffix, submitLabel, submitNote,
 } from './bookingPriceLabels';
 
 const INTRO: SessionOption = { type: 'INTRO_15', label: 'Знакомство', durationMin: 15, price: 0, prices: { RUB: 0, ILS: 0, EUR: 0, USD: 0 }, note: '' };
@@ -11,8 +11,8 @@ const rub4000 = (4000).toLocaleString('ru-RU') + ' ₽';
 
 describe('bookingPriceView и подпись формата', () => {
   it('платный формат: paid, цена в валюте посетителя', () => {
-    expect(bookingPriceView(SESSION, 'USD')).toMatchObject({ paid: true, online: false, text: '70 $' });
-    expect(bookingPriceView(SESSION, 'RUB')).toMatchObject({ paid: true, online: true, text: rub4000 });
+    expect(bookingPriceView(SESSION, 'USD')).toMatchObject({ paid: true, text: '70 $' });
+    expect(bookingPriceView(SESSION, 'RUB')).toMatchObject({ paid: true, text: rub4000 });
   });
 
   it('знакомство и ещё не загруженная опция — не платные', () => {
@@ -29,37 +29,36 @@ describe('bookingPriceView и подпись формата', () => {
 });
 
 describe('submitLabel и submitNote', () => {
-  it('рубли: оплата и Robokassa', () => {
+  it('рубли: без предоплаты — кнопка «Записаться», пояснение про договорённость об оплате', () => {
     const v = bookingPriceView(SESSION, 'RUB');
-    expect(needsOnlinePayment(v)).toBe(true);
-    expect(submitLabel(v, false, BOOK)).toBe(`Оплатить ${rub4000} и записаться →`);
-    expect(submitLabel(v, true, BOOK)).toBe('Перехожу к оплате…');
-    expect(submitNote(v)).toBe('Оплата картой или СБП через Robokassa. Чек придёт автоматически.');
+    expect(submitLabel(false, BOOK)).toBe(BOOK);
+    expect(submitLabel(true, BOOK)).toBe('Бронирую…');
+    expect(submitNote(v)).toBe(`Сессия – ${rub4000}. Об оплате договоримся после записи.`);
   });
 
-  it('не рубли: кнопка как у бесплатной, пояснение про договорённость об оплате', () => {
+  it('не рубли: то же самое', () => {
     const v = bookingPriceView(SESSION, 'USD');
-    expect(needsOnlinePayment(v)).toBe(false);
-    expect(submitLabel(v, false, BOOK)).toBe(BOOK);
-    expect(submitLabel(v, true, BOOK)).toBe('Бронирую…');
     expect(submitNote(v)).toBe('Сессия – 70 $. Об оплате договоримся после записи.');
   });
 
   it('бесплатная встреча: прежний текст про 15 минут', () => {
     const v = bookingPriceView(INTRO, 'USD');
-    expect(submitLabel(v, false, BOOK)).toBe(BOOK);
     expect(submitNote(v)).toBe('Первая встреча 15 минут — бесплатно. Никаких обязательств.');
   });
 });
 
 describe('doneCostNote — строка на экране «Время забронировано»', () => {
-  it('платная сессия не в рублях — стоимость и «напишу об оплате»', () => {
+  it('платная сессия в любой валюте — стоимость и «напишу об оплате»', () => {
     expect(doneCostNote(bookingPriceView(SESSION, 'EUR'), 'SESSION_50'))
       .toBe('Стоимость сессии – 65 €. Об оплате напишу вам перед встречей.');
   });
 
-  it('рубли (оплачено онлайн), знакомство и неизвестная цена — без строки', () => {
-    expect(doneCostNote(bookingPriceView(SESSION, 'RUB'), 'SESSION_50')).toBeNull();
+  it('рубли — тоже стоимость и «напишу об оплате»', () => {
+    expect(doneCostNote(bookingPriceView(SESSION, 'RUB'), 'SESSION_50'))
+      .toBe(`Стоимость сессии – ${rub4000}. Об оплате напишу вам перед встречей.`);
+  });
+
+  it('знакомство и неизвестная цена — без строки', () => {
     expect(doneCostNote(bookingPriceView(INTRO, 'EUR'), 'INTRO_15')).toBeNull();
     expect(doneCostNote(bookingPriceView(undefined, 'EUR'), 'SESSION_50')).toBeNull();
   });

@@ -28,16 +28,16 @@ async function priceFor(tz: string) {
 }
 
 describe('useSessionPrice — явный выбор валюты', () => {
-  it('UTC: рубли, после выбора евро — евро без онлайн-оплаты', async () => {
+  it('UTC: рубли, после выбора евро — евро', async () => {
     const { result } = await priceFor('UTC');
-    expect(result.current).toMatchObject({ currency: 'RUB', online: true });
+    expect(result.current).toMatchObject({ currency: 'RUB', amount: 4000 });
     act(() => setChosenCurrency('EUR'));
-    expect(result.current).toMatchObject({ currency: 'EUR', amount: 65, online: false });
+    expect(result.current).toMatchObject({ currency: 'EUR', amount: 65 });
   });
 
   it('настоящий пояс: выбор не действует', async () => {
     const { result } = await priceFor('Europe/Moscow');
     act(() => setChosenCurrency('EUR'));
-    expect(result.current).toMatchObject({ currency: 'RUB', amount: 4000, online: true });
+    expect(result.current).toMatchObject({ currency: 'RUB', amount: 4000 });
   });
 });

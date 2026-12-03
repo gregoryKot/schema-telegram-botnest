@@ -121,6 +121,19 @@ describe('TaskRow — мета и колонка действия (b20)', () => 
     expect(screen.queryByText('В работе')).toBeNull();
   });
 
+  it('своя цель — «поставлена <день>», у задания терапевта и без даты — нет', () => {
+    const own = { createdAt: '2026-11-07T10:00:00Z' };
+    const { container } = render(<TaskRow task={task(own)} cta="открыть →" onOpen={() => {}} />);
+    expect(container.querySelector('.cp-task-meta')?.textContent).toMatch(/^поставлена 7 ноя/);
+    cleanup();
+    const by = 7 as UserTask['assignedBy'];
+    render(<TaskRow task={task({ ...own, assignedBy: by })} mark cta="начать →" onOpen={() => {}} />);
+    expect(screen.queryByText(/поставлена/)).toBeNull();
+    cleanup();
+    render(<TaskRow task={task()} cta="открыть →" onOpen={() => {}} />);
+    expect(screen.queryByText(/поставлена/)).toBeNull();
+  });
+
   it('«Скоро срок» — в мете; «Готово» — круглая кнопка последней в ряду', () => {
     const { container } = render(<TaskRow task={task({ dueDate: '2026-11-12' })} status="soon" cta="открыть →" onOpen={() => {}} onComplete={() => {}} />);
     expect(screen.getByText('Скоро срок')).toBeTruthy();

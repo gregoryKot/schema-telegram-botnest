@@ -55,7 +55,7 @@ export class BookingNotifyService {
   ) {}
 
   /** On confirmation: meeting link + Apple Calendar + admin notify (идемпотентно, см. booking-confirm-run.ts). */
-  async onConfirmed(b: PlainBooking): Promise<void> {
+  async onConfirmed(b: PlainBooking, adminNote?: string): Promise<void> {
     await runConfirmEffects(
       {
         prisma: this.prisma,
@@ -64,6 +64,7 @@ export class BookingNotifyService {
         notifyAdminBoth: (html, subject) => this.notifyAdminBoth(html, subject),
       },
       b,
+      adminNote,
     );
   }
 

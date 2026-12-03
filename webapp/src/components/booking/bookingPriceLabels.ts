@@ -1,6 +1,6 @@
-// Подписи формы записи, зависящие от цены: рубли — онлайн-оплата (Robokassa),
-// другие валюты — бронь подтверждается сразу, об оплате договариваются после
-// записи (решение владельца 2026-10-20). Вынесено из BookingPicker (правило №10).
+// Подписи формы записи, зависящие от цены: предоплаты нет ни в одной валюте —
+// бронь подтверждается сразу, об оплате договариваются после записи (решение
+// владельца 2026-12-03). Вынесено из BookingPicker (правило №10).
 import { optionPrice, type OptionPrice } from '../../utils/sessionPrice';
 import type { Currency } from '../../../../shared/src/booking/priceRegion';
 import type { SessionOption } from '../../api.types';
@@ -22,24 +22,19 @@ export function formatPriceSuffix(opt: SessionOption, currency: Currency): strin
   return view.paid ? `· ${view.text}` : '· бесплатно';
 }
 
-/** Платный формат с онлайн-оплатой: после брони идёт экран «перейти к оплате». */
-export const needsOnlinePayment = (view: BookingPriceView): boolean => view.paid && view.online;
-
-/** Текст кнопки отправки; `bookLabel` — «Записаться на …» для бесплатного и безоплатного онлайн пути. */
-export function submitLabel(view: BookingPriceView, loading: boolean, bookLabel: string): string {
-  if (needsOnlinePayment(view)) return loading ? 'Перехожу к оплате…' : `Оплатить ${view.text} и записаться →`;
+/** Текст кнопки отправки; `bookLabel` — «Записаться на …». */
+export function submitLabel(loading: boolean, bookLabel: string): string {
   return loading ? 'Бронирую…' : bookLabel;
 }
 
 /** Пояснение под кнопкой отправки. */
 export function submitNote(view: BookingPriceView): string {
   if (!view.paid) return 'Первая встреча 15 минут — бесплатно. Никаких обязательств.';
-  if (view.online) return 'Оплата картой или СБП через Robokassa. Чек придёт автоматически.';
   return `Сессия – ${view.text}. Об оплате договоримся после записи.`;
 }
 
-/** Строка на экране «Время забронировано»: только платная сессия без онлайн-оплаты. */
+/** Строка на экране «Время забронировано»: платная сессия. */
 export function doneCostNote(view: BookingPriceView, type: SessionOption['type']): string | null {
-  if (type !== 'SESSION_50' || !view.paid || view.online) return null;
+  if (type !== 'SESSION_50' || !view.paid) return null;
   return `Стоимость сессии – ${view.text}. Об оплате напишу вам перед встречей.`;
 }

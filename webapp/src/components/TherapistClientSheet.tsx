@@ -25,6 +25,7 @@ import { ClientCardFallback } from './therapist/ClientCardFallback';
 import { clientCardState } from './therapist/clientCardState';
 import { useClientTabRoute } from './therapist/useClientTabRoute';
 import { findClientByRef, matchesClientRef } from '../../../shared/src/utils/clientRef';
+import { clientDisplayName } from '../../../shared/src/therapy/clientInitials';
 interface Props {
   view: 'list' | 'client';
   openClientRef?: string | null; // код карточки или старый числовой id из адреса
@@ -199,7 +200,6 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
                 clientDiary={clientDiary}
               />
             )}
-
             </GuideTermScope> /* end tabLoading ternary */}
           </div>
         </div>
@@ -209,7 +209,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
       {showAssign && selectedClient && (
         <TaskCreateSheet
           clientId={selectedClient.telegramId}
-          clientName={selectedClient.name ?? undefined}
+          clientName={clientDisplayName(selectedClient)}
           defaultType={assignPreset?.type}
           defaultText={assignPreset?.text} defaultCatalogId={assignPreset?.catalogId} assignOrigin={assignPreset?.origin}
           zIndex={clientTab === 'concept' ? CONCEPT_SHEET_Z : undefined}
