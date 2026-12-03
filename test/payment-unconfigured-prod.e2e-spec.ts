@@ -1,8 +1,8 @@
-// Аудит 2026-10-11: в проде со снятыми ROBOKASSA_* платные пути подтверждались
-// без денег: бронь SESSION_50 → CONFIRMED, донат → «оплачен» + DM «💛 Донат».
-// Теперь прод без Robokassa отвечает 503 PAYMENT_UNAVAILABLE ДО записи в БД, а
-// бесплатное знакомство работает как раньше. Не-прод без Robokassa — прежнее
-// автоподтверждение (контрольные случаи ниже).
+// Аудит 2026-10-11: в проде со снятыми ROBOKASSA_* донат подтверждался без
+// денег: «оплачен» + DM «💛 Донат». Теперь прод без Robokassa отвечает 503
+// PAYMENT_UNAVAILABLE ДО записи в БД. Бронь сессии с 2026-12-03 без предоплаты
+// и Robokassa не требует: подтверждается сразу и в проде. Не-прод без Robokassa —
+// прежнее автоподтверждение доната (контрольные случаи ниже).
 //
 // Только живой Postgres (CI-джоба `migrations`, правило №18): «в БД не появилось
 // ни брони, ни доната» и условия проб оплаты — свойства настоящих запросов, а не
@@ -102,24 +102,25 @@ describe('e2e: прод без Robokassa не подтверждает плат�
     await app.close();
   });
 
-  it('SESSION_50: 503 PAYMENT_UNAVAILABLE, брони в БД нет, заявка ушла владельцу лидом', async () => {
+  it('SESSION_50 в проде без Robokassa: предоплаты нет — 200 CONFIRMED, лида об отказе нет', async () => {
+    const leadsBefore = adminDms().filter((t) =>
+      t.includes('НЕ сохранилась'),
+    ).length;
     const res = await inProd(() =>
       request(app.getHttpServer())
         .post('/api/booking/book')
         .send(bookBody('SESSION_50', SLOT_REFUSED)),
     );
-    expect(res.status).toBe(503);
-    expect(res.body.message).toBe('PAYMENT_UNAVAILABLE');
-    expect(
-      await prisma.booking.count({ where: { startsAt: SLOT_REFUSED } }),
-    ).toBe(0);
-    // Лид в Telegram — без имени и контакта (они в письме): слот и причина.
-    const leads = adminDms().filter(
-      (t) => t.includes('НЕ сохранилась') && t.includes('оплата не настроена'),
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('CONFIRMED');
+    expect(res.body.paymentUrl).toBeNull();
+    const row = await prisma.booking.findFirst({
+      where: { startsAt: SLOT_REFUSED },
+    });
+    expect([row?.status, row?.heldUntil]).toEqual(['CONFIRMED', null]);
+    expect(adminDms().filter((t) => t.includes('НЕ сохранилась'))).toHaveLength(
+      leadsBefore,
     );
-    expect(leads).toHaveLength(1);
-    expect(leads[0]).not.toContain(CONTACT);
-    expect(leads[0]).not.toContain('Проверка оплаты');
   });
 
   it('контроль: INTRO_15 в том же окружении подтверждается как раньше', async () => {

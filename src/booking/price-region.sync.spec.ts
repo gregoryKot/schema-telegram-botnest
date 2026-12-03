@@ -11,7 +11,6 @@ import {
   REGION_CURRENCY,
   currencyFromTimeZone,
   formatPrice,
-  isOnlinePaymentCurrency,
   isPlacelessTimeZone,
   regionFromTimeZone,
   resolvePriceCurrency,
@@ -84,7 +83,7 @@ describe('regionFromTimeZone', () => {
   });
 });
 
-describe('currencyFromTimeZone / isOnlinePaymentCurrency', () => {
+describe('currencyFromTimeZone', () => {
   it.each([
     ['Europe/Moscow', 'RUB'],
     ['Asia/Jerusalem', 'ILS'],
@@ -93,10 +92,6 @@ describe('currencyFromTimeZone / isOnlinePaymentCurrency', () => {
     [undefined, 'RUB'],
   ])('%s → %s', (tz, currency) => {
     expect(currencyFromTimeZone(tz)).toBe(currency);
-  });
-
-  it('онлайн-оплата только в рублях', () => {
-    expect(CURRENCIES.filter(isOnlinePaymentCurrency)).toEqual(['RUB']);
   });
 
   it('у каждого региона есть валюта из списка, у каждой валюты — знак', () => {

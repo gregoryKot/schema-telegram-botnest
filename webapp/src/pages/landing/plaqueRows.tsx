@@ -105,7 +105,7 @@ function buildPlaqueRows(price: OptionPrice): PlaqueRowDef[] {
     {
       id: 'faq', label: 'Вопросы', answer: 'семь частых',
       panel: FAQ_ITEMS.map((f) => (
-        <PqPair key={f.q} variant="wide" term={f.q}>{faqAnswer(f.a, price.text, price.online)}</PqPair>
+        <PqPair key={f.q} variant="wide" term={f.q}>{faqAnswer(f.a, price.text)}</PqPair>
       )),
     },
   ];

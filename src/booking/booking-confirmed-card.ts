@@ -1,3 +1,4 @@
+import { escapeHtml } from '../utils/escape-html';
 import { subjectFromTitle } from './booking-notify.format';
 import { bookingNotice } from './booking-owner-card';
 import type { PlainBooking } from './booking-notify.service';
@@ -30,7 +31,9 @@ export function meetingDeliveryNote(
 export function confirmedNotice(
   b: PlainBooking,
   replaced: boolean,
+  adminNote?: string,
 ): OwnerNotice {
   const note = meetingDeliveryNote(b.meetingUrl, replaced);
-  return bookingNotice(CONFIRMED_TITLE, b, ['', ...note]);
+  const flag = adminNote ? [`⚠️ ${escapeHtml(adminNote)}`] : [];
+  return bookingNotice(CONFIRMED_TITLE, b, ['', ...flag, ...note]);
 }

@@ -103,7 +103,7 @@ describe('статические копии визитки ↔ источник�
     const faq = jsonLd().find((n) => n['@type'] === 'FAQPage');
     const answers = faq?.mainEntity?.map((q) => norm(q.acceptedAnswer.text));
     expect(answers).toEqual(
-      FAQ_ITEMS.map((i) => norm(faqAnswer(i.a, RUB(), true))),
+      FAQ_ITEMS.map((i) => norm(faqAnswer(i.a, RUB()))),
     );
   });
 

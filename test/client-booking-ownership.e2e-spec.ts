@@ -205,10 +205,9 @@ describe('e2e smoke: запись клиента из приложения (owne
         clientTimeZone: 'Europe/Moscow',
       });
       expect(post.status).toBe(200);
-      expect(post.body.status).toBe('HELD');
-      expect(post.body.paymentUrl).toEqual(
-        expect.stringContaining('robokassa'),
-      );
+      // Предоплаты нет (решение 2026-12-03): сразу CONFIRMED, без ссылки на оплату.
+      expect(post.body.status).toBe('CONFIRMED');
+      expect(post.body.paymentUrl).toBeNull();
       const [row] = await prisma.booking.findMany({
         where: { startsAt: SLOT },
       });

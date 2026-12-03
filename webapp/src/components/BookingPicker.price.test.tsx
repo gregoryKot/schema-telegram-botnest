@@ -73,16 +73,16 @@ describe('BookingPicker — цена в валюте посетителя', () =
     expect(screen.getByRole('button', { name: /^Знакомство · бесплатно/ })).toBeTruthy();
   });
 
-  it('рубли: «Оплатить 4 000 ₽ и записаться →», пояснение про Robokassa, запись ведёт к оплате', async () => {
+  it('рубли: кнопка «Записаться», пояснение про договорённость об оплате, бронь подтверждается сразу', async () => {
     await openSessionForm('Europe/Moscow');
-    const btn = screen.getByRole('button', { name: /Оплатить/ });
-    expect(flat(btn.textContent ?? '')).toContain(`Оплатить ${flat(RUB_4000)} и записаться →`);
-    expect(screen.getByText('Оплата картой или СБП через Robokassa. Чек придёт автоматически.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Оплатить/ })).toBeNull();
+    expect(flat(screen.getByText(/Об оплате договоримся после записи\./).textContent ?? '')).toBe(`Сессия – ${flat(RUB_4000)}. Об оплате договоримся после записи.`);
+    expect(screen.queryByText(/Robokassa/)).toBeNull();
 
-    mockApi.bookSlot.mockResolvedValue({ id: 2, cancelToken: 't', heldUntil: null, status: 'pending', paymentUrl: 'https://pay.example/x', eventDurationMin: 50 });
-    fireEvent.click(btn);
-    await screen.findByText('Время зарезервировано');
-    expect(flat(screen.getByText(/Для подтверждения нужна оплата/).textContent ?? '')).toBe(`Для подтверждения нужна оплата ${flat(RUB_4000)}.`);
+    mockApi.bookSlot.mockResolvedValue({ id: 2, cancelToken: 't', heldUntil: null, status: 'confirmed', paymentUrl: null, eventDurationMin: 50 });
+    fireEvent.click(screen.getByRole('button', { name: /^Записаться на/ }));
+    await screen.findByText('Время забронировано');
+    expect(flat(screen.getByText(/Стоимость сессии/).textContent ?? '')).toBe(`Стоимость сессии – ${flat(RUB_4000)}. Об оплате напишу вам перед встречей.`);
   });
 
   it('доллары: кнопка как у бесплатной, пояснение про договорённость, нет Robokassa', async () => {
@@ -102,14 +102,6 @@ describe('BookingPicker — цена в валюте посетителя', () =
     expect(screen.getByText('Стоимость сессии – 70 $. Об оплате напишу вам перед встречей.')).toBeTruthy();
   });
 
-  it('рубли с сервером без paymentUrl — строки про стоимость на экране «забронировано» нет', async () => {
-    await openSessionForm('Europe/Moscow');
-    mockApi.bookSlot.mockResolvedValue({ id: 4, cancelToken: 't4', heldUntil: null, status: 'confirmed', paymentUrl: null, eventDurationMin: 50 });
-    fireEvent.click(screen.getByRole('button', { name: /Оплатить/ }));
-    await screen.findByText('Время забронировано');
-    expect(screen.queryByText(/Стоимость сессии/)).toBeNull();
-  });
-
   it('знакомство вне рублей — только бесплатный текст, без стоимости', async () => {
     mockTz.mockReturnValue(['America/New_York', vi.fn()]);
     mockApi.bookSlot.mockResolvedValue({ id: 5, cancelToken: 't5', heldUntil: null, status: 'confirmed', paymentUrl: null, eventDurationMin: 50 });
@@ -126,11 +118,11 @@ describe('BookingPicker — цена в валюте посетителя', () =
       { type: 'SESSION_50', label: 'Сессия', durationMin: 50, price: 3000, note: '' },
     ]);
     await openSessionForm('America/New_York');
-    expect(flat(screen.getByRole('button', { name: /Оплатить/ }).textContent ?? '')).toContain(`Оплатить ${flat((3000).toLocaleString('ru-RU'))} ₽`);
+    expect(screen.getByRole('button', { name: (n) => flat(n) === `Сессия · ${flat((3000).toLocaleString('ru-RU'))} ₽` })).toBeTruthy();
   });
 });
 
-// Решение владельца Р5: пояс без места (UTC и т. п.) — рубли с предоплатой, а
+// Решение владельца Р5: пояс без места (UTC и т. п.) — рубли, а
 // заграничная цена — только по явному выбору валюты. Выбор виден только при
 // таком поясе, меняет показанную цену и уходит на сервер полем `currency`.
 describe('BookingPicker — явный выбор валюты при поясе без места', () => {
@@ -141,15 +133,14 @@ describe('BookingPicker — явный выбор валюты при поясе
     expect(screen.queryByText('Я не в России — показать цену')).toBeNull();
   });
 
-  it('UTC: по умолчанию рубли с оплатой онлайн; выбор евро меняет цену и путь оплаты', async () => {
+  it('UTC: по умолчанию рубли; выбор евро меняет цену', async () => {
     await openSessionForm('UTC');
     expect(screen.getByText('Я не в России — показать цену')).toBeTruthy();
     expect(screen.getByRole('button', { name: (n) => flat(n) === `Сессия · ${flat(RUB_4000)}` })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Оплатить/ })).toBeTruthy();
+    expect(screen.getByText((t) => flat(t) === `Сессия – ${flat(RUB_4000)}. Об оплате договоримся после записи.`)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'в евро €' }));
     expect(screen.getByRole('button', { name: (n) => flat(n) === 'Сессия · 65 €' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Оплатить/ })).toBeNull();
     expect(screen.getByText('Сессия – 65 €. Об оплате договоримся после записи.')).toBeTruthy();
   });
 
@@ -165,10 +156,10 @@ describe('BookingPicker — явный выбор валюты при поясе
   it('выбор, сделанный при UTC, не уходит с настоящим поясом: валюта по поясу, currency в запросе нет', async () => {
     act(() => setChosenCurrency('EUR'));
     await openSessionForm('Europe/Moscow');
-    expect(screen.getByRole('button', { name: /Оплатить/ })).toBeTruthy();
-    mockApi.bookSlot.mockResolvedValue({ id: 7, cancelToken: 't7', heldUntil: null, status: 'pending', paymentUrl: 'https://pay.example/y', eventDurationMin: 50 });
-    fireEvent.click(screen.getByRole('button', { name: /Оплатить/ }));
-    await screen.findByText('Время зарезервировано');
+    expect(screen.getByRole('button', { name: (n) => flat(n) === `Сессия · ${flat(RUB_4000)}` })).toBeTruthy();
+    mockApi.bookSlot.mockResolvedValue({ id: 7, cancelToken: 't7', heldUntil: null, status: 'confirmed', paymentUrl: null, eventDurationMin: 50 });
+    fireEvent.click(screen.getByRole('button', { name: /^Записаться на/ }));
+    await screen.findByText('Время забронировано');
     expect(mockApi.bookSlot.mock.calls[0][0].currency).toBeUndefined();
   });
 });

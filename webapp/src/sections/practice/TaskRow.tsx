@@ -30,7 +30,7 @@ export function TaskRow({ task, cta, mark, compact, status, onOpen, onComplete }
         <TaskRowTitle task={task} />
         {st.streakNote && <div className="cp-task-note">Сделано сегодня — завтра снова</div>}
         <TaskProgressBar task={task} />
-        <TaskRowMeta task={task} from={!!mark && !st.doneToday} status={rowStatus(status)} />
+        <TaskRowMeta task={task} from={!!mark && !st.doneToday} own={!mark} status={rowStatus(status)} />
       </div>
       {st.showComplete && <TaskDoneButton onComplete={onComplete} />}
       {st.doneToday && <span className="cp-task-check" aria-hidden="true"><GlyphCheck /></span>}

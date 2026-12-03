@@ -2,7 +2,7 @@
 // «Встреча подтверждена» по факту владения токеном, хотя SuccessURL приходит
 // раньше вебхука ResultURL (или вместо него). Юнит-спеки ловят каждую сторону
 // шва отдельно; здесь шов целиком, по HTTP через настоящий AppModule (правило
-// №14): настоящая бронь через POST /api/booking/book → подписанный
+// №14): HELD-бронь прежней записи (новые брони подтверждаются сразу) → подписанный
 // GET /api/payment/success (редирект с токеном) → GET /api/booking/by-token
 // по токену ИЗ ЭТОГО редиректа. Без вебхука проекция обязана отдавать HELD и
 // paid=false — страница по этому не имеет права писать «подтверждена»; после
@@ -100,14 +100,32 @@ describe('e2e: экран после оплаты — success-redirect без в
     await app.close();
   });
 
+  // Новые брони не бывают HELD (решение 2026-12-03), но старые ещё оплачиваются
+  // вебхуком: HELD-бронь создаём напрямую, как её оставила прежняя запись.
+  const heldBooking = (startsAt: string, token: string) =>
+    prisma.booking.create({
+      data: {
+        startsAt: new Date(startsAt),
+        durationMin: 50,
+        type: SessionType.SESSION_50,
+        status: BookingStatus.HELD,
+        heldUntil: new Date(Date.now() + 15 * 60_000),
+        amount: SESSION_DEFAULT_PRICE[SessionType.SESSION_50],
+        currency: 'RUB',
+        clientName: 'E2E Тест',
+        clientContact: CONTACT,
+        cancelToken: token,
+      },
+    });
+
   const byToken = (token: string) =>
     request(app.getHttpServer()).get(`/api/booking/by-token/${token}`);
 
-  it('book → success без вебхука → by-token: HELD и paid=false; после вебхука CONFIRMED и paid=true', async () => {
+  it('новая платная запись в рублях — сразу CONFIRMED, без ссылки на оплату и paidAt', async () => {
     const book = await request(app.getHttpServer())
       .post('/api/booking/book')
       .send({
-        startsAt: SLOT,
+        startsAt: `${DATE}T17:00:00.000Z`,
         durationMin: 50,
         type: 'SESSION_50',
         clientName: 'E2E Тест',
@@ -116,8 +134,21 @@ describe('e2e: экран после оплаты — success-redirect без в
         pdConsentAccepted: true,
         pdConsentDoc: '/booking/consent',
       });
-    expect([book.status, book.body.status]).toEqual([200, 'HELD']);
-    const invId = String(book.body.id);
+    expect([book.status, book.body.status]).toEqual([200, 'CONFIRMED']);
+    expect(book.body.paymentUrl).toBeNull();
+    const row = await prisma.booking.findUnique({
+      where: { id: book.body.id },
+    });
+    expect([row?.status, row?.paidAt, row?.heldUntil]).toEqual([
+      'CONFIRMED',
+      null,
+      null,
+    ]);
+  });
+
+  it('старая HELD-бронь → success без вебхука → by-token: HELD и paid=false; после вебхука CONFIRMED и paid=true', async () => {
+    const book = await heldBooking(SLOT, 'e2e-paid-page-held');
+    const invId = String(book.id);
 
     // Браузер вернулся с Robokassa раньше вебхука: подпись SuccessURL верна.
     const success = await request(app.getHttpServer())
@@ -177,14 +208,16 @@ describe('e2e: экран после оплаты — success-redirect без в
     expect([intro.status, intro.body.status]).toEqual([200, 'CONFIRMED']);
 
     // 2. Платная сессия, подтверждённая руками админа: CONFIRMED без paidAt.
-    const manual = await book('SESSION_50', 13, 50);
-    expect([manual.status, manual.body.status]).toEqual([200, 'HELD']);
+    const manual = await heldBooking(
+      `${DATE}T13:00:00.000Z`,
+      'e2e-paid-page-manual',
+    );
     const confirm = await request(app.getHttpServer())
-      .post(`/api/booking/admin/confirm/${manual.body.id}`)
+      .post(`/api/booking/admin/confirm/${manual.id}`)
       .set('x-admin-key', ADMIN_KEY);
     expect(confirm.status).toBe(200);
     const manualRow = await prisma.booking.findUnique({
-      where: { id: manual.body.id },
+      where: { id: manual.id },
     });
     expect([manualRow?.status, manualRow?.paidAt]).toEqual(['CONFIRMED', null]);
 
@@ -196,8 +229,11 @@ describe('e2e: экран после оплаты — success-redirect без в
     ]).toEqual([0, 0]);
 
     // 3. Платная сессия, оплаченная по подписанному вебхуку: ровно +1.
-    const paid = await book('SESSION_50', 15, 50);
-    const invId = String(paid.body.id);
+    const paid = await heldBooking(
+      `${DATE}T15:00:00.000Z`,
+      'e2e-paid-page-paid',
+    );
+    const invId = String(paid.id);
     const webhook = await request(app.getHttpServer())
       .post('/api/payment/result')
       .type('form')

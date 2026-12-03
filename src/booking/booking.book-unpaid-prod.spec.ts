@@ -1,7 +1,6 @@
-// Аудит 2026-10-11: в проде со снятыми ROBOKASSA_* платная сессия
-// подтверждалась без денег (booking.checkout: `!robokassa.enabled` → CONFIRMED).
-// Теперь book() отказывает 503 ДО INSERT и отдаёт заявку владельцу лидом;
-// бесплатное знакомство и не-прод работают как раньше.
+// Решение владельца 2026-12-03: платная бронь не требует предоплаты ни в одной
+// валюте — Robokassa для брони не нужна, 503 «оплата не настроена» невозможен.
+// 503 остаётся только для незаданной цены (отказ ДО INSERT, лид владельцу).
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { BookingStatus, SessionType } from '@prisma/client';
 import { BookingService } from './booking.service';
@@ -28,7 +27,7 @@ jest.mock('../utils/crypto', () => ({
 const FIXED_NOW = new Date('2026-07-13T00:00:00Z');
 const INSIDE_WINDOW = new Date(FIXED_NOW.getTime() + 13 * 3_600_000);
 
-function makeService(robokassaEnabled: boolean) {
+function makeService(robokassaEnabled: boolean, price = 4000) {
   const tx = {
     $executeRaw: jest.fn(async () => undefined),
     booking: {
@@ -58,13 +57,13 @@ function makeService(robokassaEnabled: boolean) {
       hasMeetingForContact: jest.fn(async () => true),
     } as unknown as MeetingService,
     robokassa as unknown as RobokassaService,
-    { getPrice: jest.fn(async () => 4000) } as unknown as PricingService,
+    { getPrice: jest.fn(async () => price) } as unknown as PricingService,
     { get: () => undefined } as unknown as ConfigService,
     {
       claimRun: jest.fn().mockResolvedValue(true),
     } as unknown as CronLeaderService,
   );
-  return { service, prisma, tx, notify };
+  return { service, prisma, tx, notify, robokassa };
 }
 
 const dto = (type: SessionType) => ({
@@ -76,7 +75,7 @@ const dto = (type: SessionType) => ({
   type,
 });
 
-describe('BookingService.book — Robokassa не настроена', () => {
+describe('BookingService.book — без предоплаты (Robokassa не нужна)', () => {
   const was = process.env.NODE_ENV;
   beforeEach(() => {
     jest.useFakeTimers();
@@ -89,9 +88,30 @@ describe('BookingService.book — Robokassa не настроена', () => {
     jest.restoreAllMocks();
   });
 
-  it('прод + SESSION_50: 503, транзакция и INSERT не вызваны, лид владельцу с именем и контактом', async () => {
+  it('РЕГРЕССИЯ 2026-12-03: прод без Robokassa, Europe/Moscow + RUB + SESSION_50 — CONFIRMED, manual, без 503 и Robokassa', async () => {
     process.env.NODE_ENV = 'production';
-    const { service, prisma, tx, notify } = makeService(false);
+    const { service, tx, notify, robokassa } = makeService(false);
+    const res = await service.book({
+      ...dto(SessionType.SESSION_50),
+      clientTimeZone: 'Europe/Moscow',
+      currency: 'RUB',
+    });
+    expect(res.status).toBe(BookingStatus.CONFIRMED);
+    expect(res.paymentUrl).toBeNull();
+    expect(res.heldUntil).toBeNull();
+    expect(tx.booking.create.mock.calls[0][0].data).toMatchObject({
+      currency: 'RUB',
+      amount: 4000,
+      heldUntil: null,
+    });
+    expect(robokassa.buildPaymentUrl).not.toHaveBeenCalled();
+    expect(notify.notifyAdminBoth).not.toHaveBeenCalled();
+    expect(notify.onAwaitingPayment).not.toHaveBeenCalled();
+  });
+
+  it('прод + SESSION_50 без заданной цены: 503, транзакция и INSERT не вызваны, лид владельцу с именем и контактом', async () => {
+    process.env.NODE_ENV = 'production';
+    const { service, prisma, tx, notify } = makeService(false, 0);
     await expect(service.book(dto(SessionType.SESSION_50))).rejects.toThrow(
       ServiceUnavailableException,
     );
@@ -122,12 +142,13 @@ describe('BookingService.book — Robokassa не настроена', () => {
     expect(res.status).toBe(BookingStatus.CONFIRMED);
   });
 
-  it('контроль: прод + настроенная Robokassa — HELD со ссылкой на оплату', async () => {
+  it('прод + настроенная Robokassa — всё равно CONFIRMED без ссылки на оплату', async () => {
     process.env.NODE_ENV = 'production';
-    const { service } = makeService(true);
+    const { service, robokassa } = makeService(true);
     const res = await service.book(dto(SessionType.SESSION_50));
-    expect(res.status).toBe(BookingStatus.HELD);
-    expect(res.paymentUrl).toBe('https://robokassa.test/pay');
+    expect(res.status).toBe(BookingStatus.CONFIRMED);
+    expect(res.paymentUrl).toBeNull();
+    expect(robokassa.buildPaymentUrl).not.toHaveBeenCalled();
   });
 
   it('прод без Robokassa + SESSION_50 из-за границы: Robokassa не нужна — CONFIRMED, лида об отказе нет', async () => {
