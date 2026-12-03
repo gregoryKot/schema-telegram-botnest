@@ -1,13 +1,19 @@
+import { useState } from 'react';
+import { api } from '../../../api';
+import { clientDisplayName } from '../../../../../shared/src/therapy/clientInitials';
 import type { ClientDetail } from '../clientSheetTypes';
 import { MMIcon } from '../../modeMapIcons';
+import { useScreenShare } from '../../appShell/screenShareMode';
 import { SaveStatusLine } from '../../../../../shared/src/therapy/SaveStatusLine';
 import { ConceptMoreMenu } from './ConceptMoreMenu';
-import { ConceptBriefButton } from './ConceptBriefButton';
-import { ConceptShareLine, useClientConceptShare } from './ConceptShareRow';
+import { ConceptBriefSheet } from './ConceptBriefSheet';
+import { ConceptStatusLine } from './ConceptShareRow';
+import { useClientConceptShare } from './useConceptShare';
 import { availableExtras, extraTitle, type ConceptExtra } from './conceptExtras';
 
-// Шапка вкладки (#879) в облике справочника: serif-заголовок и тихая строка «клиент видит / не видит» под ним; справа статус
-// сохранения, «Схема» (главная кнопка: схема случая листом поверх), «Главное» и «⋯» — показ клиенту и редкие действия.
+// Шапка вкладки в облике справочника (gr-head): eyebrow с именем клиента, serif-заголовок и подпись; справа «Схема»
+// (главная кнопка: схема случая листом поверх) и «⋯» — показ клиенту, «Главное», экспорт, сверка и история.
+// Под шапкой — строка статуса на месте поиска справочника: видит ли клиент схему и когда сохранено.
 export interface ConceptTabHeadProps {
   detail: ClientDetail;
   /** Открыть сверку с YSQ или историю версий (панель под вкладкой). */
@@ -17,26 +23,38 @@ export interface ConceptTabHeadProps {
 }
 
 export function ConceptTabHead({ detail, onExtra, onSchema }: ConceptTabHeadProps) {
-  const { saveStatus, savedAt, retrySave, conceptError, exportCopied, exportEmpty, handleExport } = detail;
+  const { saveStatus, savedAt, retrySave, conceptError, exportCopied, exportEmpty, handleExport, selectedClient } = detail;
   const share = useClientConceptShare(detail);
+  const [brief, setBrief] = useState(false);
+  // Пока идёт «Показ экрана», имени нет ни в шапке, ни в строке статуса.
+  const named = !useScreenShare() && selectedClient;
+  const who = named ? clientDisplayName(selectedClient) : 'Клиент';
+  const openBrief = () => {
+    api.trackEvent('concept_brief_open');
+    setBrief(true);
+  };
   return (
     <>
-      <div className="tcp-head">
-        <div className="tcp-head-title">
-          <h2 className="pp-hero-title tcp-title">Концептуализация</h2>
-          <ConceptShareLine share={share} />
+      <div className="pp-block pp-block--head gr-head tcp-head">
+        <div className="pp-hero">
+          <div className="pp-hero-body">
+            <div className="ds-label">{named ? `Клиент · ${who}` : 'Клиент'}</div>
+            <h2 className="pp-hero-title tcp-title">Концептуализация</h2>
+            <p className="pp-hero-text">Схемы, режимы и цели клиента — одна карта случая</p>
+          </div>
         </div>
         <div className="tcp-head-actions">
-          <SaveStatusLine className="tcp-save" status={saveStatus} savedAt={savedAt} onRetry={retrySave} errorText={conceptError || undefined} align="right" />
-          <button type="button" className="ds-btn ds-btn--primary tcp-brief-btn" aria-haspopup="dialog" onClick={onSchema}>
+          <button type="button" className="ds-btn ds-btn--primary tcp-schema-btn" aria-haspopup="dialog" onClick={onSchema}>
             <MMIcon name="map" size={16} />Схема
           </button>
-          <ConceptBriefButton detail={detail} />
-          <ConceptMoreMenu onExport={handleExport} exportEmpty={exportEmpty} share={share}
+          <ConceptMoreMenu onExport={handleExport} exportEmpty={exportEmpty} share={share} onBrief={openBrief}
             extras={availableExtras(detail).map((key) => ({ key, label: extraTitle(detail, key) }))} onExtra={onExtra} />
         </div>
       </div>
+      <ConceptStatusLine share={share} who={who}
+        save={<SaveStatusLine status={saveStatus} savedAt={savedAt ?? detail.concept?.updatedAt} onRetry={retrySave} errorText={conceptError || undefined} align="right" />} />
       {exportCopied && <div role="status" className="tcp-status">Текст скопирован</div>}
+      {brief && <ConceptBriefSheet detail={detail} onClose={() => setBrief(false)} />}
     </>
   );
 }
