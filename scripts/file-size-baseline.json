@@ -278,7 +278,7 @@
   "shared/src/analytics/trackEntryDeleted.ts": 21,
   "shared/src/analytics/useCrisisCardTracking.ts": 26,
   "shared/src/api/apiCache.ts": 205,
-  "shared/src/api/apiCacheRules.data.ts": 177,
+  "shared/src/api/apiCacheRules.data.ts": 162,
   "shared/src/api/apiCacheRules.journey.ts": 51,
   "shared/src/api/apiCacheRules.kit.ts": 28,
   "shared/src/api/apiCacheRules.practices.ts": 10,
