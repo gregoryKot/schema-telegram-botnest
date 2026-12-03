@@ -7,9 +7,11 @@ import { CronLeaderService, LEASE_WINDOW } from '../infra/cron-leader.service';
 import { TELEGRAF_BOT } from '../telegram/telegram.constants';
 import { NotificationService } from './notification.service';
 import { mondayStartUtc, pickWeeklyRepeat } from './weekly-repeat';
-
-const DAY_MS = 86_400_000;
-const WEEK_MS = 7 * DAY_MS;
+import {
+  localWeekWindow,
+  widestWindow,
+  withinWindow,
+} from './weekly-repeat-window';
 
 const BATCH = 200;
 
@@ -55,8 +57,7 @@ export class WeeklyRepeatScheduler {
 
   private async walk(now: Date): Promise<void> {
     const weekStart = mondayStartUtc(now);
-    const since = new Date(weekStart.getTime() - WEEK_MS);
-    const sinceDate = since.toISOString().slice(0, 10);
+    const { since, sinceDate } = widestWindow(now);
     let after: bigint | undefined;
     for (;;) {
       const users = await this.prisma.user.findMany({
@@ -70,7 +71,7 @@ export class WeeklyRepeatScheduler {
             { ratings: { some: { date: { gte: sinceDate } } } },
           ],
         },
-        select: { id: true },
+        select: { id: true, notifyTimezone: true },
         orderBy: { id: 'asc' },
         take: BATCH,
       });
@@ -87,14 +88,13 @@ export class WeeklyRepeatScheduler {
           select: { userId: true, needId: true, date: true, value: true },
         }),
       ]);
-      for (const { id } of users) {
-        await this.enqueue(
-          id,
-          weekStart,
-          now,
-          modes.filter((m) => m.userId === id),
-          ratings.filter((r) => r.userId === id),
+      for (const { id, notifyTimezone } of users) {
+        const [m, r] = withinWindow(
+          localWeekWindow(notifyTimezone, now),
+          modes.filter((x) => x.userId === id),
+          ratings.filter((x) => x.userId === id),
         );
+        await this.enqueue(id, weekStart, now, m, r);
       }
     }
   }
