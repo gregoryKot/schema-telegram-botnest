@@ -202,12 +202,12 @@ describe('сверка и история — панели из меню «Ещё
 });
 
 describe('шапка: кнопка «Схема»', () => {
-  it('«Схема» — кнопка-вызов диалога перед «Главное»; без клика листа нет', async () => {
+  it('«Схема» — главная кнопка-вызов диалога перед «Главное»; без клика листа нет', async () => {
     await openTab();
     expect(screen.queryByRole('tablist', { name: 'Вид концептуализации' })).toBeNull();
     const btn = screen.getByRole('button', { name: 'Схема' });
     expect(btn.getAttribute('aria-haspopup')).toBe('dialog');
-    expect(btn.className).toBe('ds-btn ds-btn--secondary tcp-brief-btn');
+    expect(btn.className).toBe('ds-btn ds-btn--primary tcp-brief-btn');
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -217,14 +217,13 @@ describe('шапка: кнопка «Схема»', () => {
   });
 });
 
-// Шапка вкладки: заголовок и подпись есть в разметке и показываются
-// на компьютере (DESKTOP_MEDIA, ≥768); на телефоне (#906) их прячет CSS под @media
-// PHONE_MEDIA (utils/phoneLayout.ts) — разметка общая, useIsMobile не нужен. Верхний отступ — класс tcp-page
+// Шапка вкладки: serif-заголовок виден везде, как у справочника (на телефоне — 28px под @media
+// PHONE_MEDIA, utils/phoneLayout.ts) — разметка общая, useIsMobile не нужен. Верхний отступ — класс tcp-page
 // (40 на ноутбуке, 20 на телефоне из .page-inner-wide), а не u-pt40.
 /** Заголовок компьютерного блока для RegExp: скобки DESKTOP_MEDIA экранированы. */
 const DESK = `@media ${DESKTOP_MEDIA.replace(/[()]/g, '\\$&')}`;
-describe('шапка: компьютер с заголовком, телефон без (#906)', () => {
-  it('h2 «Концептуализация» в разметке, прячется только под ≤767; меню — «⋯» без слова', async () => {
+describe('шапка: заголовок на компьютере и телефоне', () => {
+  it('h2 «Концептуализация» виден везде, на телефоне 28px; меню — «⋯» без слова', async () => {
     await openTab();
     expect(root().querySelector('.tcp-head-title h2')?.textContent).toBe('Концептуализация');
     expect(root().querySelector('.tcp-head-title .ds-sub')).toBeNull(); // подписи нет
@@ -236,9 +235,9 @@ describe('шапка: компьютер с заголовком, телефон
     const phoneAt = css.indexOf(`@media ${PHONE_MEDIA} {\n  .tcp-head`);
     expect(phoneAt).toBeGreaterThan(-1);
     const phone = css.slice(phoneAt);
-    expect(phone).toMatch(/\.tcp-head-title \{ display: none; \}/);
-    // вне телефонного блока скрытия нет
-    expect(css.replace(phone.slice(0, phone.indexOf('\n}\n') + 3), '')).not.toMatch(/\.tcp-head-title[^{]*\{[^}]*display: none/);
+    expect(phone.slice(0, phone.indexOf('\n}\n'))).toMatch(/\.pp-hero-title\.tcp-title \{ font-size: 28px; \}/);
+    // скрытия заголовка нет нигде
+    expect(css).not.toMatch(/\.tcp-head-title[^{]*\{[^}]*display: none/);
     expect(css).toMatch(new RegExp(`${DESK} \\{\\s*\\.tcp-save \\{ margin-left: 0; \\}[\\s\\S]*?\\.tcp-more \\.ds-btn--icon \\{[^}]*width: auto`));
     // на компьютере order не нужен: порядок в DOM = видимому (B1), order у статуса — только на телефоне
     expect(css.slice(0, phoneAt)).not.toMatch(/\.tcp-(save|more)[^{]*\{[^}]*order:|\.tcp-head > \.lt-quiet \{[^}]*order/);

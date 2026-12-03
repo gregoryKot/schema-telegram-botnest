@@ -4,10 +4,12 @@
    этого файла у них нет (сверка порядка — при раскрое). Порядок @import не менять. */
 @import './concept-graph.css';
 .tcp-fields { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
+/* Одна колонка вкладки, как у справочника: шапка, «Коротко», разделы и карточки кончаются на одной вертикали. */
+.tcp-col { max-width: 880px; min-width: 0; }
 
 
-/* ── Раздел: одна колонка на любой ширине — заголовок, под ним поле; строка чтения ≤ 800px ── */
-.tcp-sec { display: flex; flex-direction: column; gap: 12px; max-width: 800px; scroll-margin-top: 16px; min-width: 0; }
+/* ── Раздел: одна колонка на любой ширине — заголовок, под ним поле; ширина — колонки .tcp-col ── */
+.tcp-sec { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; min-width: 0; }
 .tcp-sec-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .tcp-stack { display: flex; flex-direction: column; gap: 14px; }
 /* Шапка карточки выбора: заголовок слева, «Изменить / Готово» справа. */
@@ -76,14 +78,31 @@
   .tcp-brief-opts { gap: 0 18px; }
   .tcp-brief-grid { gap: 28px; }
 }
-/* Записи клиента в «Полях»: группы друг под другом (редактор раскрывается во всю ширину), строка — название, превью и шеврон раскрытия справа. */
-.tcp-rec-dom { min-width: 0; padding: 1px 0 1px 14px; border-left: 3px solid; font-size: 15px; line-height: 1.45; }
-.tcp-rec-head .ds-label { color: var(--text-sub); }
-.tcp-rec-list { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-.tcp-rec-list > li { overflow-wrap: break-word; }
-.tcp-rec { display: flex; flex-direction: column; gap: 20px; }
-.tcp-rec-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+/* Записи клиента в «Полях» — карточки групп, как в справочнике: бумага оттенка домена или группы режимов, знак и serif-название;
+   записи — строки между тонкими линиями, шеврон у текста. Узко — столбиком, от двух карточек по 300 — по две в ряд;
+   карточка с раскрытой записью встаёт на весь ряд, редактор — тело записи на той же бумаге, без своей рамки и шапки. */
+.tcp-rec { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); grid-auto-flow: dense; align-items: start; gap: 12px; }
+.tcp-rec-dom { min-width: 0; padding: 14px 16px 6px; --gr-rule: color-mix(in srgb, var(--text) 13%, transparent); }
+.tcp-rec-dom.is-open { grid-column: 1 / -1; }
+.tcp-rec-head { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 44px; }
+.tcp-rec-head:not(:has(.tcp-rec-mark)) { grid-template-columns: minmax(0, 1fr); }
+.tcp-rec-mark { display: flex; }
+.tcp-rec-mark .pp-art--row { width: 44px; height: auto; }
+.tcp-rec-title { margin: 0; font: 400 18px/1.25 var(--serif); color: var(--text); text-wrap: balance; }
+.tcp-rec-list { margin: 10px 0 0; padding: 0; list-style: none; }
+.tcp-rec-list > li { border-top: 1px solid var(--gr-rule); overflow-wrap: break-word; }
+.tcp-rec-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 0; border: 0; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.tcp-rec-row:hover .tcp-rec-name { color: var(--accent); }
 .tcp-rec-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.tcp-rec-row > .ds-fold-chev { color: var(--text-sub); }
 .tcp-rec-main { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
-.tcp-rec-name { font-weight: 600; }
-.tcp-rec-text { font-size: 13px; color: var(--text-sub); overflow-wrap: anywhere; }
+.tcp-rec-name { font-size: 15px; font-weight: 500; line-height: 1.35; }
+.tcp-rec-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; font-size: 14px; line-height: 1.45; color: var(--text-sub); }
+.tcp-rec-list > li.is-open .tcp-rec-text { display: none; }
+.tcp-rec-list > li.is-open .tcp-rec-name { font-weight: 600; }
+/* Редактор в записи (только здесь: в листе «Схема» он остаётся листом-героем): без рамки, белой подложки и шапки —
+   название уже в строке, «Готово» — повторный тап по строке. Поля и врезки — тихо светлее бумаги. */
+.tcp-rec .cg-editor { border: 0; border-radius: 0; background: none; }
+.tcp-rec .cg-editor-head { display: none; }
+.tcp-rec .cg-editor-body { padding: 2px 0 18px; }
+.tcp-rec .cg-method { background: color-mix(in srgb, var(--surface) 45%, transparent); }

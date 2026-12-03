@@ -11,6 +11,13 @@ export function conceptShareHint(sharedAt: string | null): string {
   return `Клиент видит схему случая${day ? ` с ${fmtDate(day)}` : ''}, без истоков и задач терапии.`;
 }
 
+/** Тихая строка под заголовком вкладки: видит ли клиент схему случая сейчас. */
+export function conceptShareStatus(sharedAt: string | null): string {
+  if (!sharedAt) return 'Клиент не видит схему случая';
+  const day = momentDayKey(sharedAt);
+  return `Клиент видит схему случая${day ? ` с ${fmtDate(day)}` : ''}`;
+}
+
 /** Отказ PATCH: положение тумблера прежнее. */
 export function conceptShareError(tr: (ty: string, vy: string) => string): string {
   return tr('Не получилось переключить показ. Попробуй ещё раз.', 'Не получилось переключить показ. Попробуйте ещё раз.');
