@@ -39,12 +39,14 @@ describe('ClientOverviewTab', () => {
     // Схемы: один домен — одна строка: тихая подпись и названия через «·», без листа и знака; счётчик — в шапке секции.
     expect(screen.getByText('2 в работе').className).toBe('ds-sub');
     const domain = screen.getByText('Нарушение связи и отвержение').closest('.tcp-sch-dom') as HTMLElement;
-    expect(domain.textContent).toMatch(/^Нарушение связи и отвержение[^·]+ · [^·]+$/);
+    expect(Array.from(domain.querySelectorAll('li')).map(li => li.textContent)).toHaveLength(2);
+    expect(domain.querySelector('.tcp-sch-n')!.textContent).toBe('2');
+    expect(domain.textContent).not.toContain('·');
     expect(domain.closest('section')!.querySelector('.sg-group, svg')).toBeNull();
     // Режимы: строка SelectedModes (как в «Концептуализации»), групп на бумаге нет.
     const modes = screen.getByText('Карта режимов').closest('section') as HTMLElement;
     expect(modes.querySelector('.sg-group')).toBeNull();
-    expect(modes.querySelector('.cg-line')!.textContent).toContain('Уязвимый Ребёнок');
+    expect(within(modes).getByText('Детские режимы').closest('.tcp-sch-dom')!.textContent).toContain('Уязвимый Ребёнок');
     expect(screen.queryByText('—')).toBeNull();
     expect(within(modes).getByRole('button', { name: 'Редактировать →' }).className).toBe('ds-link');
     // Записи: знак типа, заголовок, фрагмент и дата; у благодарности тип называет заголовок — тихой подписи
@@ -121,7 +123,8 @@ describe('ClientOverviewTab', () => {
   it('«Что было сделано» без пунктов и отметок — тихая строка, без цифр и ссылки', () => {
     render(<ClientOverviewTab selectedClient={client} detail={detailOf({ notes: [{ id: 1, date: '2026-10-20', text: 'Текст' }] } as unknown as Partial<ClientDetail>)} />);
     const block = screen.getByText('Что было сделано').closest('section') as HTMLElement;
-    expect(block.textContent).toContain('Пока пусто');
+    expect(block.textContent).toContain('пока пусто');
+    expect(block.querySelector('.tk-card-head')).toBeNull();
     expect(block.querySelector('.tk-done-row, .tk-done-with')).toBeNull();
     expect(within(block).queryByRole('button')).toBeNull();
   });

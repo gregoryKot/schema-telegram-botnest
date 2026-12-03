@@ -81,6 +81,13 @@
 .tk-quick { display: flex; gap: 8px; flex-wrap: wrap; }
 .tk-card-head { margin-bottom: 12px; }
 .tk-sec-label { margin: 0; }
+/* Заголовок блока — Literata, на ступень выше подписи группы (.ds-label); счётчик стоит рядом, ссылка уходит вправо. */
+.tk-sec-title { margin: 0; font: 400 20px/1.25 var(--serif); color: var(--text); }
+.tk-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 16px; }
+.tk-sec-head > .ds-link { margin-left: auto; }
+/* Пустая сводка — тихая строка под предыдущим блоком, без своей линии; заголовок — словом в строке. */
+.tk-col > .pp-block.tk-done-empty { border-top-width: 0; padding-top: 0; }
+.tk-sec-inline { display: inline; margin: 0; font: inherit; font-weight: 600; color: var(--text-sub); }
 /* Цель терапии — текст Literata, ссылка на концептуализацию слева под ним. */
 .pp-block.tk-goal { gap: 0; }
 .tk-text { margin: 8px 0 2px; font: 400 20px/1.35 var(--serif); color: var(--text); overflow-wrap: anywhere; }
@@ -109,6 +116,13 @@
 .tk-entry-date { white-space: nowrap; align-self: start; padding-top: 2px; }
 /* ── Сайдбар Обзора ──────────────────────────────────────────────────────── */
 .tk-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+/* Встречи и переходы — один список: строки равной высоты через одну линию, ссылка справа; у последней линии нет. */
+.tk-side-list { display: flex; flex-direction: column; min-width: 0; }
+.tk-side-list > .pp-block { gap: 0; padding: 0; border: 0; }
+.tk-meet-row.tk-link-row { flex-wrap: nowrap; align-items: center; justify-content: space-between; min-height: 48px; padding: 0; }
+.tk-link-text { min-width: 0; font-size: 15px; color: var(--text); overflow-wrap: break-word; }
+.tk-link-row > .ds-link { flex: none; display: inline-flex; align-items: center; min-height: 44px; }
+.tk-side-list > :last-child .tk-link-row:last-child { border-bottom: 0; }
 /* «Встречи» — заголовок и три строки «ключ · значение · тихая ссылка» в одну линию (#2047); под каждой тонкая линия. */
 .pp-block.tk-meet { gap: 0; padding: 0; border: 0; }
 /* Подписи — --text-sub (L6): --text-faint .ds-label на цветной бумаге «Трекера» 4.29:1. */
