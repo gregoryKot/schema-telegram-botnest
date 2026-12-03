@@ -8,7 +8,7 @@ import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns
 import { articleAddress } from './marks/guideMarkModel';
 import { GuidePoints } from './GuidePoints';
 import { GuideClientBadge } from './GuideClientBadge';
-import { GuideRelated } from './GuideRelated';
+import { GuideRelated, type NoteLinkProps } from './GuideRelated';
 import { GuideSheet, type GuideSheetActions } from './GuideTabbedSheet';
 
 type Props = GuideSheetActions & {
@@ -19,14 +19,14 @@ type Props = GuideSheetActions & {
   onOpenSchema?: (schemaId: string) => void;
   /** Тап по запросу в «Связано» — статья запроса; нет — группы «Запросы» нет (без перехода это тупик). */
   onOpenConcern?: (concernId: string) => void;
-};
+} & NoteLinkProps;
 
 /**
  * Лист режима (#995) вкладками GuideSheet: герой со знаком группы (modeGuideLook); «Кратко» — суть, цель, схемы
  * строками (обратная сторона «Режимов» схемы); «На сессии» — что сказать клиенту, техники и «Что делать» карточками; «Задания»; «Теория».
  * Открывается «Подробнее о режиме» на плашке «Обычно в методе».
  */
-export function ModeGuideSheet({ modeName, view, label = 'Режим', onOpenSchema, onOpenConcern, ...actions }: Props) {
+export function ModeGuideSheet({ modeName, view, label = 'Режим', onOpenSchema, onOpenConcern, noteLinks = [], onOpenNote, ...actions }: Props) {
   const { guide } = view;
   const at = articleAddress('mode', guide.modeId);
   const channels = CHANNELS.flatMap(({ id: key, ...c }) => {
@@ -43,6 +43,7 @@ export function ModeGuideSheet({ modeName, view, label = 'Режим', onOpenSch
       related={<GuideRelated groups={[
         { kind: 'schema', address: at('schemas'), items: view.schemas, look: schemaGuideLook, onOpen: onOpenSchema },
         { kind: 'concern', items: onOpenConcern ? view.concerns : [], look: concernGuideLook, onOpen: onOpenConcern },
+        { kind: 'note', items: onOpenNote ? noteLinks : [], onOpen: onOpenNote },
       ]} />}
     >
       {channels.length > 0 && (

@@ -32,6 +32,8 @@ export interface ConceptGuideActions {
   onOpenSchema: (schemaId: string) => void;
   /** Тап по запросу в «Связано» листа режима и схемы — статья запроса; нет — группы «Запросы» нет. */
   onOpenConcern?: (concernId: string) => void;
+  /** Тап по заметке «Для терапевта» в «Связано» листа режима, схемы и техники; нет — группы нет. */
+  onOpenNote?: (noteId: string) => void;
   /** Техника «На сессии» — лист техники; без from — из списка техник «Справочника», вне раздела. */
   onOpenTechnique: (techniqueId: TechniqueId, from?: GuideFrom) => void;
   /** «Дать заданием» у пункта «Между сессиями». */
