@@ -135,7 +135,9 @@ describe('injectSeo', () => {
     expect(out).toContain(
       '<meta name="twitter:description" content="D &lt;d&gt;" />',
     );
-    expect(out).toContain('<div id="root"><p>тело $& </p></div>');
+    expect(out).toContain(
+      '<div id="root"><div class="seo-text"><p>тело $& </p></div></div>',
+    );
     expect(out).toContain('<script type="application/ld+json">');
     expect(out).not.toContain('</script><b>');
     expect(out).not.toContain('old');
@@ -189,8 +191,9 @@ describe('injectSeo', () => {
     it('тело статьи встаёт в #root на место экрана загрузки', () => {
       expect(source).toContain('<div id="root"><div id="boot">');
       const out = injectSeo(source, { ...page, bodyHtml: '<p>тело</p>' });
-      expect(out).toContain('<div id="root"><p>тело</p></div>');
-      expect(out).not.toContain('id="boot"');
+      expect(out).toContain('<div id="root"><div id="boot">');
+      expect(out).toContain('<div class="seo-text"><p>тело</p></div></div>');
+      expect(source).toMatch(/\.seo-text\s*\{\s*display:\s*none/);
     });
   });
 });

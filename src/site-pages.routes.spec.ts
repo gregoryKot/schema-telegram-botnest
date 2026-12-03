@@ -61,7 +61,7 @@ describe('configureSitePages', () => {
     expect(practice.text).toContain(`<title>${PRACTICE_PREVIEW.title}</title>`);
     expect(practice.text.endsWith(PRICED)).toBe(true);
     const product = await get(app, '/', 'schemehappens.ru');
-    expect(product.text).toContain('<div id="root"><main>');
+    expect(product.text).toContain('<div id="root"><div class="seo-text"><main>');
     expect(product.text.endsWith(PRICED)).toBe(true);
   });
 
