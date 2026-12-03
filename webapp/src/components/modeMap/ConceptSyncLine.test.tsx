@@ -14,7 +14,7 @@ const LOADED = { schemaIds: [], modeIds: [], modeLinks: [] };
 const NONE = { modeIds: [], schemaIds: [] };
 function state(over: Partial<ConceptSyncState> = {}): ConceptSyncState {
   return {
-    active: true, couple: false, concept: LOADED, missing: NONE, status: 'idle', lastAdded: null,
+    active: true, couple: false, compare: true, concept: LOADED, missing: NONE, status: 'idle', lastAdded: null,
     retry: vi.fn(), markToMap: vi.fn(), replaceConcept: vi.fn(), ...over,
   };
 }
@@ -43,6 +43,11 @@ describe('ConceptSyncLine — состояния', () => {
   it('не загрузилась', () => {
     renderLine(state({ concept: 'failed', missing: null }));
     expect(screen.getByRole('alert').textContent).toBe('Концептуализация не загрузилась');
+  });
+
+  it('карта режимов, ситуации, холст — срез: строки связи нет', () => {
+    const missing = { modeIds: ['demanding_critic'], schemaIds: ['defectiveness'] };
+    expect(renderLine(state({ compare: false, missing })).container.textContent).toBe('');
   });
 
   it('карта пары', () => {
