@@ -75,6 +75,7 @@
 - ⬜ **Б4: на DonatePage нет пометки, что email и комментарий хранятся 30 дней** — `webapp/…/DonatePage`, срок в `docs/SECURITY.md`, PR #2020.
 
 ### P3 — внутреннее, ждёт книг или владельца
+- ⬜ **Флейк `browser-smoke`: `e2e-browser/public-pages.spec.ts:128` (визитка 1280px, WebKit)** — `page.goto('/?site=personal#booking', { waitUntil: 'networkidle' })` не уложился в 30 с в PR #2186 (прогон 47054603300), дифф PR визитку не трогает; чинить — ждать `domcontentloaded` и видимости `.pq-sum` вместо `networkidle` (строки 93, 105, 120, 132).
 - ⬜ **Флейк `webapp-tz`: `AuthConfirmPage.test.tsx` «тупик „код не найден“ — notfound один раз на показ»** — `webapp/src/pages/AuthConfirmPage.test.tsx`; упал под `TZ=Australia/Sydney` в PR #2186 (`expected [] to deeply equal ['notfound']`, прогон 47049411884), дифф PR страницу не трогает, повторный прогон зелёный.
 - ⬜ **Нет пробы прав Zoom-приложения** — `/scrub_foreign` узнал о недостающих scopes (код 4711) только на боевом прогоне 2026-12-03; создание комнат работает, а чтение/правка/список нет. Проба в `src/infra/self-check/` на `GET users/me/meetings?page_size=1` показала бы это в «Самопроверке» (`docs/INCIDENTS.md`, строка 2026-12-03).
 - ⬜ **Правило «юридические развилки решает агент» не записано** — строка для `.claude/rules/process.md` (раздел «Ждёт владельца») из карточки дирижёра: автоклассификатор сессии отклонил правку как снятие надзора владельца; нужно подтверждение владельца в его чате, затем одна строка в правиле.
