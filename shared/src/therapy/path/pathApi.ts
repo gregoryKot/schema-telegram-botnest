@@ -42,6 +42,7 @@ export const createPathApi = (t: PathTransport) => ({
   /** Старт пути, день `YYYY-MM-DD`: плановые даты фаз пересчитываются. */
   setTherapyPathStart: (clientId: UserId, startDate: string) =>
     t.patchJson<PathResponse>(`${BASE}/${clientId}`, { startDate }),
+  deleteTherapyPath: (clientId: UserId) => t.del(`${BASE}/${clientId}`), // фазы — каскадом, пункты плана — без фазы
   addPathPhase: (clientId: UserId, draft: PathPhaseDraft) =>
     t.postJson<PathResponse>(`${BASE}/${clientId}/phases`, draft),
   /** Новый порядок: ровно все id фаз пути. */
