@@ -19,7 +19,6 @@ const COUNTED: [CountedKey, AnalyticsEventName][] = [
   ['linked30', 'concept_mode_linked'],
   ['schemaLinked30', 'concept_schema_linked'],
   ['canvasOpen30', 'concept_canvas_open'],
-  ['fullscreen30', 'concept_graph_fullscreen'],
   ['saveRetry30', 'concept_save_retry'],
   ['brief30', 'concept_brief_open'],
   ['syncToMap30', 'concept_sync_to_map'],

@@ -142,9 +142,8 @@ export type DiaryJumpTarget = 'pattern' | 'tracker' | 'case';
 export const CONCEPT_GRAPH_OPEN_EVENT = 'concept_graph_open';
 export const CONCEPT_MODE_LINKED_EVENT = 'concept_mode_linked';
 export const CONCEPT_SCHEMA_LINKED_EVENT = 'concept_schema_linked';
-// Только сайт: карта из концептуализации (useOpenConceptCanvas, выбор типа «Концептуализация») и разворот на весь экран.
+// Только сайт: карта из концептуализации (useOpenConceptCanvas, выбор типа «Концептуализация»).
 export const CONCEPT_CANVAS_OPEN_EVENT = 'concept_canvas_open';
-export const CONCEPT_GRAPH_FULLSCREEN_EVENT = 'concept_graph_fullscreen';
 // «Повторить» после ошибки сохранения (SaveStatusLine): вкладка сайта, холст, кнопка мини-аппа. «Главное» — ConceptBriefButton.
 export const CONCEPT_SAVE_RETRY_EVENT = 'concept_save_retry';
 export const CONCEPT_BRIEF_OPEN_EVENT = 'concept_brief_open';

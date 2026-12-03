@@ -7,7 +7,6 @@
 //     случая; заполнил связи режима (схемы, потребности, истоки); записал убеждение / опыт схемы.
 //   concept_canvas_open      — карта собрана из концептуализации: «Открыть на холсте» или создание
 //                              карты типа «Концептуализация» в выборе типа «Графических карт» (#963).
-//   concept_graph_fullscreen — развернул схему случая на весь экран («⤢ На весь экран»).
 //   concept_save_retry       — «Повторить» после ошибки сохранения (SaveStatusLine, #879); три
 //                              места на обоих фронтах: вкладка сайта, холст, кнопка мини-аппа.
 //   concept_brief_open       — открыл экран «Главное» (кнопка в шапке вкладки).
@@ -31,7 +30,6 @@ export const CONCEPT_EVENTS = [
   'concept_mode_linked',
   'concept_schema_linked',
   'concept_canvas_open',
-  'concept_graph_fullscreen',
   'concept_save_retry',
   'concept_brief_open',
   'concept_sync_to_map',
