@@ -37,7 +37,7 @@ describe('HereAndNowBlock compact', () => {
   it('headless (десктоп «Практик»): без своего заголовка, полный абзац', () => {
     renderBlock({ headless: true });
     expect(screen.queryByRole('heading', { name: 'Здесь и сейчас' })).toBeNull();
-    expect(screen.getByText(/счётчик покажет/)).toBeTruthy();
+    expect(screen.getByText(/для момента, когда накрыло/)).toBeTruthy();
   });
 
   it('extraRows идут после квадратов заземления и «Стопа»; «начать →» нет', () => {
