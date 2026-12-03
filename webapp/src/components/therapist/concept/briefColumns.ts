@@ -20,6 +20,7 @@ const lines = (text: string, perLine = PER_LINE) =>
 /** Оценка высоты листа в строках текста. */
 export function briefWeight(s: BriefSection): number {
   if (s.empty) return HEAD + 1;
+  if (s.id === 'schemas') return HEAD + s.items.length * 1.6; // имя в строку плюс подписи доменов
   if (s.kind === 'chips') {
     const chars = s.items.reduce((n, it) => n + it.text.length + 5, 0);
     return HEAD + Math.ceil(chars / PER_LINE) * 1.8;
