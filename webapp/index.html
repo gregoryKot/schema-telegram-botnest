@@ -69,6 +69,8 @@
     <style>
       #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding-bottom: 8vh; opacity: 0; animation: boot-in 0.4s ease-out 0.3s forwards; font: 600 20px/1.2 'Literata', Georgia, serif; color: #4a433b; }
       [data-theme='dark'] #boot { color: #eceae5; }
+      /* Текст для краулеров (сервер кладёт в #root): человеку скрыт, React заменит #root целиком. */
+      .seo-text { display: none; }
       @keyframes boot-in { to { opacity: 1; } }
       @media (prefers-reduced-motion: reduce) { #boot { animation-duration: 0s; } }
       /* Установленное на iOS: картинка запуска уже показала знак — без паузы и проявления, иначе кадр мигнёт. */

@@ -383,9 +383,8 @@ describe('merge-json-ratchet sum: счётчик, сдвинутый обеим�
     expect(merged).toEqual({ total: 5, byRule: { r1: 2, r2: 3 } });
   });
 
-  // Самый тяжёлый чанк — максимум по чанкам: сумма дельт приписала бы рост
-  // одного чанка другому. Исключение задано явно, по файлу (KEY_MODES в
-  // merge-json-ratchet-rules.mjs), а не по виду имени ключа.
+  // Самый тяжёлый чанк складывается как total-js: два PR справочника растят
+  // один чанк `guide-*.js`, слитое дерево весит базу плюс оба прироста.
   const BUNDLE = 'scripts/bundle-size-baseline.json';
   const bundle = [
     { 'webapp:largest-chunk': 450000, 'webapp:total-js': 3500000 },
@@ -393,29 +392,21 @@ describe('merge-json-ratchet sum: счётчик, сдвинутый обеим�
     { 'webapp:largest-chunk': 452000, 'webapp:total-js': 3508192 },
   ] as const;
 
-  it('бандл: total-js — сумма дельт, largest-chunk — max', () => {
+  it('бандл: total-js и largest-chunk — сумма дельт обеих сторон', () => {
     const { status, merged } = mergeJson('sum', ...bundle, BUNDLE);
     expect(status).toBe(0);
     expect(merged).toEqual({
-      'webapp:largest-chunk': 452000,
+      'webapp:largest-chunk': 452100,
       'webapp:total-js': 3508704,
     });
-    // контроль: прежний min оставлял total-js одной стороны — на 8 КБ ниже дерева
+    // контроль: прежние min и max брали чанк одной стороны — ниже дерева
     expect(mergeJson('min', ...bundle, BUNDLE).merged).toEqual({
       'webapp:largest-chunk': 450100,
       'webapp:total-js': 3500512,
     });
-  });
-
-  it('контроль: исключение привязано к файлу — тот же ключ в другом файле суммируется', () => {
-    const { merged } = mergeJson(
-      'sum',
-      ...bundle,
-      'scripts/other-baseline.json',
-    );
-    expect(merged).toEqual({
-      'webapp:largest-chunk': 452100,
-      'webapp:total-js': 3508704,
+    expect(mergeJson('max', ...bundle, BUNDLE).merged).toEqual({
+      'webapp:largest-chunk': 452000,
+      'webapp:total-js': 3508192,
     });
   });
 
@@ -452,7 +443,6 @@ describe('KEY_MODES сверен с настоящими бейслайнами 
       importExport(RULES, 'MODES', '(x) => x'),
     ) as string[];
     const attributes = readFileSync(join(REPO, '.gitattributes'), 'utf8');
-    expect(Object.keys(keyModes).length).toBeGreaterThan(0);
     for (const [file, keys] of Object.entries(keyModes)) {
       const line = attributes
         .split('\n')
@@ -989,11 +979,11 @@ describe('настоящее .gitattributes: рост двух веток в fil
     }
   }
 
-  it('с настоящими атрибутами: база плюс оба прироста, самый тяжёлый чанк — max', () => {
+  it('с настоящими атрибутами: база плюс оба прироста и в самом тяжёлом чанке', () => {
     const res = twoGrowths(readFileSync(join(REPO, '.gitattributes'), 'utf8'));
     expect(res.status).toBe(0);
     expect(res.sizes).toEqual({ 'src/a.ts': 48, [STATS]: 130 });
-    expect(res.bundle).toEqual(chunks(452000, 3508704));
+    expect(res.bundle).toEqual(chunks(452100, 3508704));
   });
 
   it('контроль: прежний ratchet-min на той же паре веток оставлял меньшее', () => {
