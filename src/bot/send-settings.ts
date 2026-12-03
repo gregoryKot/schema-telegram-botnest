@@ -18,6 +18,8 @@ export interface SendSettings {
   end: number;
   form: string | null;
   chatId: bigint | null;
+  /** user_id в MAX (вход через мини-апп MAX); null — входа нет. */
+  maxUserId: string | null;
   /** Есть подписка на уведомления в приложении и VAPID-ключи заданы. */
   hasPush: boolean;
   /** Пауза уведомлений (R5): очередь снимает проактивные, пока она идёт. */
@@ -62,11 +64,11 @@ export const SEND_SETTINGS_SELECT = {
   addressForm: true,
   // Адрес берём тем же запросом, что и настройки: очередь читает и то и
   // другое на одном тике, второй роундтрип здесь был бы дублем механики.
+  // Telegram и MAX — адреса очереди; у каждого берём последнюю привязку.
   authProviders: {
-    where: { provider: 'telegram' },
-    select: { providerId: true },
+    where: { provider: { in: ['telegram', 'max'] as string[] } },
+    select: { provider: true, providerId: true },
     orderBy: { id: 'desc' },
-    take: 1,
   },
 } as const;
 
@@ -80,7 +82,7 @@ export function toSendSettings(
     notifyEnabled?: boolean;
     notifyReminderEnabled?: boolean;
     addressForm: string | null;
-    authProviders?: { providerId: string }[];
+    authProviders?: { provider?: string; providerId: string }[];
   },
   hasPush = false,
 ): SendSettings {
@@ -89,7 +91,13 @@ export function toSendSettings(
     start: r.notifyQuietStart,
     end: r.notifyQuietEnd,
     form: r.addressForm,
-    chatId: resolveChatId(r.id, r.authProviders?.[0]?.providerId),
+    chatId: resolveChatId(
+      r.id,
+      r.authProviders?.find((p) => (p.provider ?? 'telegram') === 'telegram')
+        ?.providerId,
+    ),
+    maxUserId:
+      r.authProviders?.find((p) => p.provider === 'max')?.providerId ?? null,
     hasPush,
     pausedUntil: r.notifyPausedUntil ?? null,
     remindersOn: remindersOn(r),
