@@ -9,7 +9,6 @@ const base: ConceptGraphMetrics = {
   linked30: 0,
   schemaLinked30: 0,
   canvasOpen30: 0,
-  fullscreen30: 0,
   saveRetry30: 0,
   brief30: 0,
   syncToMap30: 0,
@@ -50,13 +49,11 @@ describe('formatConceptGraphMetrics', () => {
       linked30: 9,
       schemaLinked30: 6,
       canvasOpen30: 2,
-      fullscreen30: 8,
     });
     expect(text).toContain('Открывали 14 раз, терапевтов: 3');
     expect(text).toContain('Связи режимов заполняли 9 раз');
     expect(text).toContain('Убеждения и опыт схем записывали 6 раз');
     expect(text).toContain('Собирали карту из концептуализации 2 раз');
-    expect(text).toContain('Разворачивали схему на весь экран 8 раз');
     expect(text).not.toContain('Пока никто');
     expect(text).not.toMatch(/NaN|undefined/);
   });
@@ -75,7 +72,6 @@ describe('formatConceptGraphMetrics', () => {
     // Так же с холстом: нет переносов — нет строки, а не «переносили 0 раз».
     expect(text).not.toContain('холст');
     // И с полным экраном: не разворачивали — строки нет, а не «разворачивали 0 раз».
-    expect(text).not.toContain('весь экран');
   });
 
   it('связи заполняли, а открытий в окне нет — блок не пустой и не теряет связи', () => {
@@ -106,18 +102,6 @@ describe('formatConceptGraphMetrics', () => {
   it('пустая БД не упоминает холст', () => {
     const text = formatConceptGraphMetrics({ ...base });
     expect(text).not.toContain('холст');
-  });
-
-  it('только разворот на весь экран: блок не пустой, строка про него стоит, мусора нет', () => {
-    const text = formatConceptGraphMetrics({ ...base, fullscreen30: 3 });
-    expect(text).not.toContain('Пока никто');
-    expect(text).toContain('Разворачивали схему на весь экран 3 раз');
-    expect(text).not.toMatch(/NaN|undefined|null/);
-  });
-
-  it('пустая БД не упоминает полный экран', () => {
-    const text = formatConceptGraphMetrics({ ...base });
-    expect(text).not.toContain('весь экран');
   });
 
   it('только «Главное» (2026-11): блок не пустой, строка про экран стоит, мусора нет', () => {

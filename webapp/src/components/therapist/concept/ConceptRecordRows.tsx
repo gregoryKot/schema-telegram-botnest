@@ -15,7 +15,7 @@ export type { RecordFocus };
 const PREVIEW_MAX = 90;
 const cut = (s: string) => (s.length > PREVIEW_MAX ? `${s.slice(0, PREVIEW_MAX).trimEnd()}…` : s);
 
-// Записи клиента про схемы и режимы в виде «Поля»: те же редакторы и тот же путь правки (patchConcept), что в виде «Схема».
+// Записи клиента про схемы и режимы в «Полях»: те же редакторы и тот же путь правки (patchConcept), что у листа «Схема случая».
 export function ConceptRecordRows({ detail, kind, focus }: { detail: ClientDetail; kind: 'schema' | 'mode'; focus?: RecordFocus | null }) {
   const tr = useTr();
   const openRef = useGuideTermOpen();
