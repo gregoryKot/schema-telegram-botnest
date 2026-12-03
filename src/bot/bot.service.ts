@@ -141,6 +141,7 @@ export class BotService {
         notifyTimezone: true,
         notifyReminderEnabled: true,
         notifySummaryEnabled: true,
+        adsConsentAt: true,
         notifyWeeklyRepeatEnabled: true,
         notifyFrequency: true,
         notifyQuietStart: true,

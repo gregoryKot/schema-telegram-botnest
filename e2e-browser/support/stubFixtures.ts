@@ -88,6 +88,7 @@ const SETTINGS = {
   notifyTimezone: 'Europe/Moscow',
   notifyReminderEnabled: true,
   notifySummaryEnabled: true,
+  adsConsent: false,
   notifyWeeklyRepeatEnabled: true,
   notifyFrequency: 0,
   notifyQuietStart: 22,

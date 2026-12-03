@@ -8,6 +8,8 @@ import { TelegramSettingsService } from './telegram.settings.service';
 import { TelegramNotifyActionsService } from './telegram.notify-actions.service';
 import { TelegramNotifySettingsService } from './telegram.notify-settings.service';
 import { TelegramSummaryToggleService } from './telegram.summary-toggle.service';
+import { TelegramAdsConsentService } from './telegram.ads-consent';
+import { AdsConsentService } from '../bot/ads-consent.service';
 import { TelegramQuizService } from './telegram.quiz.service';
 import { TelegramLinkService } from './telegram.link.service';
 import { TELEGRAM_PROVIDERS } from './telegram.providers';
@@ -39,6 +41,8 @@ import { BroadcastReaperService } from './telegram.broadcast-reaper';
     TelegramNotifyActionsService,
     TelegramNotifySettingsService,
     TelegramSummaryToggleService,
+    TelegramAdsConsentService,
+    AdsConsentService, // согласие на рекламу: бот и POST /api/settings
     TelegramQuizService,
     TelegramLinkService,
     WeeklyRepeatScheduler,
@@ -46,6 +50,11 @@ import { BroadcastReaperService } from './telegram.broadcast-reaper';
     ...TELEGRAM_PROVIDERS,
     ...CHANNEL_PROVIDERS, // канал «ЗВ»: площадки, рассылка, расписание
   ],
-  exports: [TelegramService, TelegramScheduleService, TELEGRAF_BOT],
+  exports: [
+    TelegramService,
+    TelegramScheduleService,
+    TELEGRAF_BOT,
+    AdsConsentService,
+  ],
 })
 export class TelegramModule {}

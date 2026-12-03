@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  type AdsConsentTotals,
   type NotifyQueueMetrics,
   type QueueTotals,
   type SnoozeTotals,
@@ -55,7 +56,7 @@ export class NotifyQueueMetricsService {
     // userId: null — строки пишет только сервер, без userId. POST /api/event
     // открыт авторизованным клиентам и пишет с их userId (и без meta: у
     // события нет ветки в sanitizeMeta), так что накрутить отчёт нельзя.
-    const [rows, snooze] = await Promise.all([
+    const [rows, snooze, ads] = await Promise.all([
       this.prisma.analyticsEvent.findMany({
         where: {
           name: 'notify_queue_tick',
@@ -65,6 +66,7 @@ export class NotifyQueueMetricsService {
         select: { meta: true, createdAt: true },
       }),
       this.snoozeTotals(since7),
+      this.adsTotals(since7),
     ]);
     const day = emptyTotals();
     const week = emptyTotals();
@@ -72,7 +74,27 @@ export class NotifyQueueMetricsService {
       add(week, r.meta);
       if (r.createdAt >= since1) add(day, r.meta);
     }
-    return { day, week, snooze };
+    return { day, week, snooze, ads };
+  }
+
+  /** Согласие на рекламу: сейчас — по User, движение — по событию ads_consent
+   * (meta с клиента отбрасывается, считаются только строки с булевым on). */
+  private async adsTotals(since: Date): Promise<AdsConsentTotals> {
+    const [now, events] = await Promise.all([
+      this.prisma.user.count({ where: { adsConsentAt: { not: null } } }),
+      this.prisma.analyticsEvent.findMany({
+        where: { name: 'ads_consent', createdAt: { gte: since } },
+        select: { meta: true },
+      }),
+    ]);
+    let given = 0;
+    let revoked = 0;
+    for (const { meta } of events) {
+      const on = (meta as { on?: unknown } | null)?.on;
+      if (on === true) given++;
+      else if (on === false) revoked++;
+    }
+    return { now, given, revoked };
   }
 
   /**

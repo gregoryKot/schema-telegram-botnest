@@ -10,9 +10,17 @@ function makeService(
   rows: Row[],
   snoozes: Array<{ meta: unknown }> = [],
   counts = { sent: 0, cancelled: 0 },
+  ads: { consented: number; events: Array<{ meta: unknown }> } = {
+    consented: 0,
+    events: [],
+  },
 ) {
   const findMany = jest.fn(async ({ where }: { where: { name: string } }) =>
-    where.name === 'reminder_snoozed' ? snoozes : rows,
+    where.name === 'reminder_snoozed'
+      ? snoozes
+      : where.name === 'ads_consent'
+        ? ads.events
+        : rows,
   );
   const count = jest.fn(async ({ where }: { where: { sentAt?: unknown } }) =>
     where.sentAt ? counts.sent : counts.cancelled,
@@ -20,6 +28,7 @@ function makeService(
   const prisma = {
     analyticsEvent: { findMany },
     scheduledNotification: { count },
+    user: { count: jest.fn(async () => ads.consented) },
   } as never;
   return { service: new NotifyQueueMetricsService(prisma), findMany, count };
 }
@@ -144,5 +153,19 @@ describe('NotifyQueueMetricsService — «Напомню через час»', (
         cancelledAt: { not: null },
       },
     });
+  });
+
+  it('согласие на рекламу: сейчас — по User, движение — только строки с булевым on', async () => {
+    const { service } = makeService([], [], undefined, {
+      consented: 3,
+      events: [
+        { meta: { on: true, source: 'site' } },
+        { meta: { on: true, source: 'bot' } },
+        { meta: { on: false, source: 'ad' } },
+        { meta: null }, // с клиента meta не принимается
+      ],
+    });
+    const m = await service.getMetrics();
+    expect(m.ads).toEqual({ now: 3, given: 2, revoked: 1 });
   });
 });

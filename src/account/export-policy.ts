@@ -223,6 +223,7 @@ export const USER_EXPORT_SELECT = {
   notifyTimezoneChosen: true,
   notifyReminderEnabled: true,
   notifySummaryEnabled: true,
+  adsConsentAt: true,
   notifyWeeklyRepeatEnabled: true,
   notifyFrequency: true,
   notifyAdaptiveLevel: true,

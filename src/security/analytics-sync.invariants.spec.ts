@@ -245,6 +245,9 @@ const BACKEND_ONLY: Record<string, string> = {
     '(решение Р5), userId = null, meta — валюта. Выбор уходит полем currency ' +
     'в POST /api/booking/book, а не событием: форма записи анонимная, ' +
     'POST /api/event её не принял бы; /stats считает только строки с userId = null',
+  ads_consent:
+    'серверное событие: пишет только AdsConsentService при смене согласия на ' +
+    'рекламу (бот, POST /api/settings, /ads_off); с клиента meta отбрасывается',
   reminder_snoozed:
     'серверное событие: пишет только бот после постановки отложенного ' +
     'напоминания в очередь (src/telegram/telegram.snooze.ts), meta — булев ' +
@@ -417,7 +420,8 @@ describe('трипваер: имена событий фронта ⊆ allow-lis
     // 57 — weekly_repeat_queued («Повторы недели»): серверное, ставит крон в очередь.
     // 58 — case_need_tracker (CASE_NEED_TRACKER_EVENT, мост «в трекере» быстрого разбора): константа, как home_tile.
     // 59 — cabinet_former_clients_open (CABINET_FORMER_CLIENTS_OPEN_EVENT): константа, как home_tile.
-    expect(Object.keys(BACKEND_ONLY).length).toBeLessThanOrEqual(59);
+    // 60 — ads_consent: серверное, пишет AdsConsentService при смене согласия на рекламу.
+    expect(Object.keys(BACKEND_ONLY).length).toBeLessThanOrEqual(60);
   });
 });
 
