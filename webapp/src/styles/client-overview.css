@@ -1,0 +1,27 @@
+/* «Обзор» карточки клиента: три группы в DOM (верх → работа → формула). Широко — две равные колонки:
+   верх и формула слева, работа справа на обе строки; узко — одна колонка в порядке DOM. Пустая группа не занимает места. */
+.tk-ov {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 32px;
+  padding: 40px var(--tk-gutter) 64px; max-width: var(--tk-max); box-sizing: border-box;
+}
+.ov2-top:empty, .ov2-formula:empty { display: none; }
+@media (min-width: 1024px) {
+  .tk-ov { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 40px; }
+  .ov2-top { grid-column: 1; grid-row: 1; }
+  .ov2-work { grid-column: 2; grid-row: 1 / span 2; }
+  .ov2-formula { grid-column: 1; grid-row: 2; }
+  /* Верхняя линия первого блока — только если над ним в колонке что-то есть. */
+  .ov2-top:not(:empty) ~ .ov2-formula > :first-child { border-top-width: 1px; padding-top: 18px; }
+}
+@media (max-width: 1023px) {
+  .tk-ov { gap: 0; }
+  .ov2-top:not(:empty) ~ .ov2-work > :first-child, .ov2-work ~ .ov2-formula > :first-child { border-top-width: 1px; padding-top: 18px; }
+}
+/* Сайдбар не имеет линии: отступ от блоков над ним. */
+.ov2-work > .tk-side:not(:first-child) { margin-top: 24px; }
+.tk-sec > .tk-sec-label { margin-bottom: 12px; color: var(--text-sub); }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .tk-ov { padding: 20px 16px 24px; }
+  .ov2-top:not(:empty) ~ .ov2-work > :first-child, .ov2-work ~ .ov2-formula > :first-child, .ov2-top:not(:empty) ~ .ov2-formula > :first-child { padding-top: 14px; }
+  .ov2-work > .tk-side:not(:first-child) { margin-top: 16px; }
+}
