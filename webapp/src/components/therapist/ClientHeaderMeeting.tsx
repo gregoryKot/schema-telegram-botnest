@@ -23,8 +23,7 @@ export function ClientHeaderMeeting({ client, detail, editing, onEdit }: Props) 
   return (
     <div className="ds-eyebrow tk-eyebrow">
       <span>{empty ? 'Встречи не настроены' : label ? `Встреча · ${label}` : 'Встречи'}</span>
-      {rel && <span className="tk-eyebrow-rel">{rel}</span>}
-      {!editing && <button type="button" className="ds-link tk-eyebrow-link" onClick={open}>{empty ? 'Указать' : 'Изменить'}</button>}
+      <span className="tk-eyebrow-tail">{rel && <span className="tk-eyebrow-rel">{rel}</span>}{!editing && <button type="button" className="ds-link tk-eyebrow-link" onClick={open}>{empty ? 'Указать' : 'Изменить'}</button>}</span>
     </div>
   );
 }

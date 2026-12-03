@@ -69,10 +69,6 @@
 
 /* ── Обзор ───────────────────────────────────────────────────────────────── */
 /* Раскладка групп «Обзора» (.tk-ov, .ov2-*) — client-overview.css. */
-.tk-col { display: flex; flex-direction: column; gap: 0; min-width: 0; }
-/* Блоки колонки — через одну линию сверху: у блока нижней линии нет, у первого нет и верхней. */
-.tk-col > .pp-block, .tk-col > .tk-sec { border-width: 1px 0 0; padding: 18px 0 20px; }
-.tk-col > :first-child { border-top-width: 0; padding-top: 0; }
 .tk-quick { display: flex; gap: 8px; flex-wrap: wrap; }
 .tk-card-head { margin-bottom: 12px; }
 .tk-sec-label { margin: 0; }
@@ -80,9 +76,8 @@
 .tk-sec-title { margin: 0; font: 400 20px/1.25 var(--serif); color: var(--text); }
 /* Цель терапии — текст Literata. */
 .pp-block.tk-goal { gap: 0; }
-.tk-text { margin: 8px 0 2px; font: 400 20px/1.35 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .tk-goal .ds-link { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; }
-/* Блоки «Обзора» между линиями (.pp-block, #1674): сводка сделанного, «О клиенте». Линия — одна, сверху (.tk-col). */
+/* Блоки «Обзора» между линиями (.pp-block): сводка сделанного, «О клиенте». Линия — одна, сверху (client-overview.css). */
 .pp-block.tk-leaf { gap: 10px; }
 .pp-block.tk-leaf > .ds-btn { align-self: flex-start; } /* колонка блока тянет детей; кнопка — по тексту */
 /* «Что было сделано»: строка — название слева, «сколько раз · когда» справа; ниже — с чем работали. */
@@ -140,15 +135,10 @@
      («Константинопольский-/Задунайский») и видна целиком; обычное — две строки ds-h2, шапка не растёт. */
   .tk-name--long { -webkit-line-clamp: 4; }
   .tk-badges { gap: 6px; }
-  /* «Обзор» на 390 — не длиннее «до» (ревью r1: было +11%): плотнее промежутки, строки списков и «Встречи». */
-  .tk-col { gap: 0; }
   /* Ссылка строки «Встреч» на телефоне — тап-цель 44, она и задаёт высоту строки: свои поля не нужны. */
   .tk-meet-row { align-items: center; padding: 0; }
   .tk-card-head { margin-bottom: 8px; }
   .tk-entry { padding: 9px 0; }
   .tk-alias-input { font-size: 22px; width: 100%; }
-  .tk-text { font-size: 16px; }
-  .tk-col > .pp-block, .tk-col > .tk-sec { padding: 14px 0 16px; }
-  .tk-col > :first-child { padding-top: 0; }
   .pa-outcome.tk-outcome { padding: 16px 16px 24px; }
 }

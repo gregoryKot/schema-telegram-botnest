@@ -2,21 +2,19 @@ import { useState } from 'react';
 import { api, type TherapyClientSummary } from '../../api';
 import { offlineClientInvite, usePendingInvites } from '../../../../shared/src/therapy/therapyInvites';
 import { OfflineInviteCard } from './OfflineInviteCard';
-import { OverviewLine } from './OverviewLine';
+import { OverviewSheet } from './OverviewSheet';
 
-/** Офлайн-клиент: строка «Не в приложении · Пригласить →» (есть живое приглашение — «ждёт подключения · Показать →»);
- *  по клику под ней раскрывается ссылка-приглашение. */
+/** Офлайн-клиент: лист «Не в приложении» с «Пригласить →» (есть живое приглашение — «ждёт подключения», «Показать →»);
+ *  по клику в нём раскрывается ссылка-приглашение. */
 export function OverviewInviteLine({ selectedClient }: { selectedClient: TherapyClientSummary }) {
   const [open, setOpen] = useState(false);
   const invite = offlineClientInvite(usePendingInvites(api).invites, selectedClient.telegramId);
   return (
-    <section className="tk-sec">
-      <OverviewLine
-        text={invite ? 'Приглашение ждёт подключения' : 'Не в приложении'}
-        action={invite ? 'Показать →' : 'Пригласить →'}
-        onAction={() => setOpen((v) => !v)}
-      />
+    <OverviewSheet
+      kind="invite" title={invite ? 'Приглашение ждёт подключения' : 'Не в приложении'}
+      aside={<button type="button" className="ds-link ov2-act" aria-expanded={open} onClick={() => setOpen((v) => !v)}>{invite ? 'Показать →' : 'Пригласить →'}</button>}
+    >
       {open && <OfflineInviteCard selectedClient={selectedClient} />}
-    </section>
+    </OverviewSheet>
   );
 }
