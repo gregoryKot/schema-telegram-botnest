@@ -47,7 +47,7 @@ export const PUBLIC_FIXTURES: Record<string, unknown> = {
       ['Отзывы', '/reviews'],
     ]),
     marqueeTopicsB: topics([
-      ['Безопасная среда', '#about'],
+      ['Безопасная среда', '#trust'],
       ['Глубинная работа', '#approach'],
       ['Ранние убеждения', '#approach'],
       ['Режимы и схемы', '#approach'],
