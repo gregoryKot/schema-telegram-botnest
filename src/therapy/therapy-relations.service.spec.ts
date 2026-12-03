@@ -39,6 +39,9 @@ jest.mock('crypto', () => {
 
 function makeService(rels: Rel[]) {
   const prisma: any = makeRelationPrismaMock(rels);
+  // Захват кода — транзакция под advisory-lock (therapy-client-lock.ts).
+  prisma.$transaction = (fn: (tx: unknown) => unknown) => fn(prisma);
+  prisma.$executeRaw = async () => 0;
   const service = new TherapyRelationsService(prisma, {} as any);
   return { service, prisma };
 }

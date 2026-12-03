@@ -59,7 +59,10 @@ export const MORE_SOURCES: GuideSource[] = [
   },
   {
     key: 'Тиль, 2016',
-    author: 'N. Thiel и соавт.',
+    author:
+      'N. Thiel, G. A. Jacob, B. Tuschen-Caffier, N. Herbst, A. K. Külz, E. Hertenstein, C. Nissen, U. Voderholzer',
+    title:
+      'Schema therapy augmented exposure and response prevention in patients with obsessive–compulsive disorder: Feasibility and efficacy of a pilot study. Journal of Behavior Therapy and Experimental Psychiatry, 52, doi:10.1016/j.jbtep.2016.03.006',
   },
   {
     key: 'Крувис, 2014',
