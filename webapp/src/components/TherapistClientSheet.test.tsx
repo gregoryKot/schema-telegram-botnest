@@ -395,10 +395,10 @@ describe('TherapistClientSheet — вкладка «Концептуализац
     await screen.findByText('Обзор');
 
     fireEvent.click(screen.getByText('Концептуализация'));
-    await screen.findByRole('button', { name: 'Добавить: Актуальные схемы' });
+    await screen.findByRole('button', { name: 'Добавить первую схему' });
 
     // Клик по чипу схемы включает patchConcept → debounce 700мс → autoSave.
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Актуальные схемы' })); // пустая карточка открывается кнопкой в «Коротко»
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить первую схему' })); // пустая вкладка: выбор схем открывается сразу
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
 
     await waitFor(

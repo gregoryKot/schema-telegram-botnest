@@ -31,7 +31,6 @@ export const CRISIS_CARD_STYLE = {
     flexDirection: 'column',
     marginTop: 14,
     maxWidth: 680,
-    borderTop: '1px solid var(--panel-line)',
   },
   line: {
     display: 'flex',
@@ -42,7 +41,6 @@ export const CRISIS_CARD_STYLE = {
     boxSizing: 'border-box',
     minWidth: 0,
     padding: '8px 2px',
-    borderBottom: '1px solid var(--panel-line)',
     textDecoration: 'none',
     fontFamily: 'var(--sans)',
     fontVariantNumeric: 'tabular-nums',
@@ -55,8 +53,9 @@ export const CRISIS_CARD_STYLE = {
     fontWeight: 700,
     letterSpacing: '.01em',
   },
-  // Детская линия — второй строкой, тише: тот же ряд, номер мельче.
+  // Детская линия — второй строкой, тише: тот же ряд, номер мельче; линия — только между телефонами.
   sub: {
+    borderTop: '1px solid var(--panel-line)',
     minHeight: 52,
     fontSize: 18,
     fontWeight: 700,
