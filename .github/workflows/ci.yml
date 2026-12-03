@@ -151,7 +151,7 @@ jobs:
           test/body-limit test/login-csrf test/payment-webhook-practice-host
           test/text-limits test/therapy-ownership.e2e-spec.ts
           test/client-booking-ownership
-          test/booking-admin-cancel test/healthy-adult-schedule test/analytics-admin test/exercise-delete-ownership test/max-auth
+          test/booking-admin-cancel test/healthy-adult-schedule test/analytics-admin test/exercise-delete-ownership test/rating-delete-ownership test/max-auth
           test/diary-mode-from-case
           test/journey-entry-ownership
           test/therapy-task-delete
@@ -775,6 +775,7 @@ jobs:
           test/therapy-resign.e2e-spec.ts
           test/booking-admin-cancel.e2e-spec.ts
           test/exercise-delete-ownership.e2e-spec.ts
+          test/rating-delete-ownership.e2e-spec.ts
           test/max-auth.e2e-spec.ts
           test/diary-mode-from-case.e2e-spec.ts
           test/journey-entry-ownership.e2e-spec.ts

@@ -43,16 +43,26 @@ export function createRatingApi(
   trackEvent: (name: string, meta?: Record<string, unknown>) => void,
   reportError: (p: { section: string; message: string }) => void,
 ) {
+  // value 0 в очереди — «убрать оценку» (DELETE строки дня, повтор не ошибка).
   async function rawSaveRating(item: OutboxItem): Promise<SaveRatingResult> {
-    const res = await authedFetch('/api/rating', {
-      method: 'POST',
-      body: JSON.stringify(item),
-    });
+    const { needId, date } = item;
+    const res =
+      item.value > 0
+        ? await authedFetch('/api/rating', {
+            method: 'POST',
+            body: JSON.stringify(item),
+          })
+        : await authedFetch('/api/rating', {
+            method: 'DELETE',
+            body: JSON.stringify({ needId, date }),
+          });
     if (!res.ok) throw new HttpStatusError(res.status);
+    if (item.value <= 0) return { ok: true, allDone: false };
     return res.json() as Promise<SaveRatingResult>;
   }
 
   return {
+    /** value 0 — убрать оценку дня; без сети удаление ждёт в той же очереди. */
     saveRating: async (
       needId: string,
       value: number,
