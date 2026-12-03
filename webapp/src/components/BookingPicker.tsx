@@ -17,6 +17,7 @@ import { BOOKING_SLOT_MESSAGE_MAX } from '../../../shared/src/limits/textLimits'
 import { FIELD_HINTS, type InvalidField } from './booking/fieldHints';
 import { BookingConsents } from './booking/BookingConsents';
 import { NO_CONSENTS, missingConsent } from './booking/bookingConsentsModel';
+import { pdConsentPayload } from '../../../shared/src/booking/leadConsent';
 import { ContactChannelField } from './booking/ContactChannelField';
 import type { ContactChannel } from '../../../shared/src/booking/contactChannel';
 import { BookingSlotsSection } from './booking/BookingSlotsSection';
@@ -124,13 +125,15 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
       ({ name: nameRef, contact: contactRef, confirmNotice: confirmRef, offer: offerRef, pdn: pdnRef })[missing].current?.focus();
       return;
     }
+    const pdConsent = pdConsentPayload(consents.pdn);
+    if (!pdConsent) return; // missingConsent выше уже проверил отметку ПДн
     setInvalidField(null);
     setStatus('loading');
     try {
       const res = await api.bookSlot({
         startsAt: slot.startsAt, durationMin: slot.durationMin, type: sessionType,
         clientName: name.trim(), clientContact: contact.trim(), message: message.trim() || undefined,
-        returning: sessionType === 'SESSION_50' && returning, acceptedOffer: consents.offer, website, source: leadSource(), clientTimeZone: tz, clientChannel: channel, currency: explicit,
+        returning: sessionType === 'SESSION_50' && returning, acceptedOffer: consents.offer, website, source: leadSource(), clientTimeZone: tz, clientChannel: channel, currency: explicit, ...pdConsent,
       });
       setBooked({ cancelToken: res.cancelToken, eventDurationMin: res.eventDurationMin });
       trackBookingSubmit(sessionType);

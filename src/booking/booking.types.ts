@@ -14,6 +14,8 @@ export interface CreateBookingDto {
   returning?: boolean;
   /** Client ticked the public-offer consent checkbox. Required to take payment. */
   acceptedOffer?: boolean;
+  /** Принятое согласие на ПДн (идентификатор документа); DTO без него — 400. */
+  pdConsentDoc?: string;
   /** Атрибуция лида (страница + referrer). Не PII, хранится открыто. */
   source?: string;
   /** IANA-пояс посетителя из Intl. Невалидный — игнорируется (не 400). */

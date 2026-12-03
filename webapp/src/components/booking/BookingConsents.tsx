@@ -1,5 +1,6 @@
 import type { Ref } from 'react';
 import { ExternalLink } from '../../host/ExternalLink';
+import { LEAD_PD_CONSENT_DOC } from '../../../../shared/src/booking/leadConsent';
 import { CONSENT_HINTS, type BookingConsentKey, type BookingConsentValue } from './bookingConsentsModel';
 
 interface Props {
@@ -43,7 +44,7 @@ export function BookingConsents({ value, onChange, invalid = null, refs, paid = 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
       {row('offer', <>Принимаю условия <ExternalLink href="/offer" className="u-link">публичной оферты</ExternalLink>{paid ? ' (договора оказания услуг)' : ''}</>)}
-      {row('pdn', <>Даю <ExternalLink href="/booking/consent" className="u-link">согласие на обработку персональных данных</ExternalLink></>)}
+      {row('pdn', <>Даю <ExternalLink href={LEAD_PD_CONSENT_DOC} className="u-link">согласие на обработку персональных данных</ExternalLink></>)}
     </div>
   );
 }

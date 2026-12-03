@@ -97,6 +97,8 @@ describe('e2e: слоты последнего дня окна на живом P
         clientName: 'Проверка слотов',
         clientContact: 'slot-last-day-client@example.com',
         acceptedOffer: true,
+        pdConsentAccepted: true,
+        pdConsentDoc: '/booking/consent',
       });
     expect(book.status).toBe(200);
 

@@ -32,6 +32,8 @@ const BASE_DTO = {
   clientName: 'Иван',
   clientContact: '+79990000000',
   acceptedOffer: true,
+  pdConsentAccepted: true as const,
+  pdConsentDoc: '/booking/consent',
 };
 
 describe('BookingController.getOptions', () => {
@@ -157,9 +159,12 @@ describe('BookingController.bookSlot', () => {
       clientName: BASE_DTO.clientName,
       clientContact: BASE_DTO.clientContact,
       acceptedOffer: true,
+      pdConsentAccepted: true,
+      pdConsentDoc: '/booking/consent',
     });
 
     const dto = booking.book.mock.calls[0][0];
+    expect(dto.pdConsentDoc).toBe('/booking/consent');
     expect(dto.durationMin).toBe(50);
     expect(dto.type).toBe(SessionType.INTRO_15);
     expect(dto.returning).toBe(false);

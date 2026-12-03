@@ -113,6 +113,8 @@ describe('e2e: сумма счёта брони — цена на момент �
         clientName: 'E2E Тест',
         clientContact: CONTACT,
         acceptedOffer: true,
+        pdConsentAccepted: true,
+        pdConsentDoc: '/booking/consent',
       });
     expect([res.status, res.body.status]).toEqual([200, 'HELD']);
     return { id: String(res.body.id), url: res.body.paymentUrl as string };

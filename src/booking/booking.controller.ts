@@ -83,6 +83,7 @@ export class BookingController {
       message: dto.message?.trim(),
       returning: dto.returning ?? false,
       acceptedOffer: dto.acceptedOffer ?? false,
+      pdConsentDoc: dto.pdConsentDoc,
       source: dto.source?.trim() || undefined,
       clientTimeZone: dto.clientTimeZone?.trim() || undefined,
       currency: dto.currency,

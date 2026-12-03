@@ -61,6 +61,8 @@ const body = (
   clientName: 'Проверка ссылки',
   clientContact: contact,
   acceptedOffer: true,
+  pdConsentAccepted: true,
+  pdConsentDoc: '/booking/consent',
   ...(clientTimeZone ? { clientTimeZone } : {}),
 });
 

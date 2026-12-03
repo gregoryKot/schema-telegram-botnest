@@ -5,7 +5,11 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { ClientBookDto } from './client-book.dto';
 
-const VALID = { startsAt: '2026-07-13T13:00:00.000Z' };
+const VALID = {
+  startsAt: '2026-07-13T13:00:00.000Z',
+  pdConsentAccepted: true,
+  pdConsentDoc: '/booking/consent',
+};
 
 async function errorsFor(body: Record<string, unknown>): Promise<string[]> {
   const dto = plainToInstance(ClientBookDto, body);
@@ -30,10 +34,16 @@ describe('ClientBookDto', () => {
       ]);
   });
 
+  it('без отметки согласия на ПДн — отказ', async () => {
+    await expect(
+      errorsFor({ startsAt: VALID.startsAt, pdConsentDoc: '/booking/consent' }),
+    ).resolves.toEqual(['pdConsentAccepted']);
+  });
+
   it('мусор вместо даты и пустое тело — отказ', async () => {
-    await expect(errorsFor({ startsAt: 'завтра' })).resolves.toContain(
-      'startsAt',
-    );
+    await expect(
+      errorsFor({ ...VALID, startsAt: 'завтра' }),
+    ).resolves.toContain('startsAt');
     await expect(errorsFor({})).resolves.toContain('startsAt');
   });
 

@@ -979,6 +979,10 @@ model Booking {
   // Legal: when the client accepted the public offer (consent checkbox) — proof
   // of the basis on which payment is taken. Not encrypted (a timestamp only).
   acceptedOfferAt  DateTime?
+  // Согласие на ПДн (ч. 1 ст. 9 152-ФЗ) — отдельно от оферты: когда и какой
+  // документ принят. Брони до миграции — NULL. Не ПДн, обезличивание не трогает.
+  pdConsentAt      DateTime?
+  pdConsentDoc     String?
   // Обезличивание по сроку (решение владельца 2026-10-08, находка L3 аудита
   // 2026-07-20): через 12 месяцев после даты сессии имя, контакт и текст
   // запроса затираются кроном (booking-retention.service.ts), а факт записи —
@@ -1046,6 +1050,10 @@ model IntroLead {
   deliveryAttempts Int       @default(0)
   // Обезличено по сроку (12 месяцев от createdAt): имя, контакт и текст затёрты.
   anonymizedAt     DateTime?
+  // Согласие из формы (152-ФЗ): когда и какие документы приняты; не ПДн — обезличивание не трогает.
+  consentAt        DateTime?
+  privacyDoc       String?
+  pdConsentDoc     String?
 
   @@index([createdAt])
 }

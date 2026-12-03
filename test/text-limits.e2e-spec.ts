@@ -330,6 +330,13 @@ describe('e2e: лимиты текста — один в DTO, превышени
   });
 
   describe('заявка с сайта (POST /api/booking, публичный)', () => {
+    // Согласия обязательны (иначе 400 по ним, а не по длине поля).
+    const CONSENT = {
+      privacyAccepted: true,
+      pdConsentAccepted: true,
+      privacyDoc: '/privacy',
+      pdConsentDoc: '/booking/consent',
+    };
     it.each([
       ['name', BOOKING_NAME_MAX],
       ['contact', BOOKING_CONTACT_MAX],
@@ -340,7 +347,12 @@ describe('e2e: лимиты текста — один в DTO, превышени
       async (field, max) => {
         const res = await request(app.getHttpServer())
           .post('/api/booking')
-          .send({ name: 'Имя', contact: '@c', [field]: ofLen(max + 1) });
+          .send({
+            name: 'Имя',
+            contact: '@c',
+            ...CONSENT,
+            [field]: ofLen(max + 1),
+          });
         expect(res.status).toBe(400);
       },
     );

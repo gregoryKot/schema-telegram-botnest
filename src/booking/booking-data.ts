@@ -33,6 +33,8 @@ export function buildBookingData(
       currency: opts.currency,
       cancelToken: opts.cancelToken,
       acceptedOfferAt: new Date(),
+      pdConsentAt: dto.pdConsentDoc ? new Date() : null,
+      pdConsentDoc: dto.pdConsentDoc ?? null,
       source: dto.source ?? null,
       clientTimeZone:
         dto.clientTimeZone && isValidTimeZone(dto.clientTimeZone)

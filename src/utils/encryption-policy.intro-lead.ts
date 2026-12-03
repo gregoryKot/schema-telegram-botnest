@@ -13,5 +13,11 @@ export const INTRO_LEAD_FIELD_POLICY: Record<string, Record<string, Policy>> = {
     source: plain(
       'страница + referrer при отправке формы — структурная атрибуция лида, не PII',
     ),
+    privacyDoc: plain(
+      'идентификатор принятой Политики (путь страницы) — доказательство согласия, не PII',
+    ),
+    pdConsentDoc: plain(
+      'идентификатор принятого согласия на ПДн (путь страницы) — не PII',
+    ),
   },
 };
