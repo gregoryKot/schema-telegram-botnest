@@ -4,7 +4,7 @@ import { CONCEPT_FIELD_TEXT_MAX } from '../../../../../shared/src/limits/textLim
 import type { ConceptTextField } from '../../../../../shared/src/therapy/clientSheetHelpers';
 import { CONCEPT_FIELDS } from '../clientSheetHelpers';
 import type { ClientDetail } from '../clientSheetTypes';
-import { ConceptArea } from '../ClientConceptFields';
+import { ConceptArea } from './ConceptArea';
 import { legacyWithText, type ConceptValues } from './conceptSections';
 
 // «Заметки прежнего вида»: пять прежних разделов, одним свёрнутым блоком в конце; рисуются только те, где есть текст.
