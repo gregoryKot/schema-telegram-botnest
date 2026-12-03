@@ -331,12 +331,12 @@ describe('SchemasSection — экран паттерна (этап 3А план�
     id, createdAt: '2026-01-0' + id + 'T10:00:00.000Z', trigger: 'Т' + id, emotions: [], schemaIds: ['abandonment'],
   });
 
-  it('строка «Мои схемы» показывает статус словами: заполнена и число записей', async () => {
+  it('строка «Мои схемы» с заполненной карточкой показывает только число записей', async () => {
     mockApi.getProfile.mockResolvedValue(profile({ mySchemaIds: ['abandonment'] }));
     mockApi.getSchemaNotes.mockResolvedValue([note({ triggers: 'Когда не отвечают' })]);
     mockApi.getSchemaDiary.mockResolvedValue([entry(1), entry(2)]);
     renderSection();
-    expect(await screen.findByText('карточка заполнена · 2 записи')).toBeTruthy();
+    expect(await screen.findByText('2 записи')).toBeTruthy();
   });
 
   it('без заметки статус — «карточка пока пустая» (не выдуманное «заполнена»)', async () => {
@@ -348,8 +348,9 @@ describe('SchemasSection — экран паттерна (этап 3А план�
   it('тап по схеме открывает экран паттерна с карточкой, а не справку', async () => {
     mockApi.getProfile.mockResolvedValue(profile({ mySchemaIds: ['abandonment'] }));
     mockApi.getSchemaNotes.mockResolvedValue([note({ triggers: 'Когда не отвечают' })]);
+    mockApi.getSchemaDiary.mockResolvedValue([entry(1), entry(2)]);
     renderSection();
-    fireEvent.click(await screen.findByText(/карточка заполнена/));
+    fireEvent.click(await screen.findByText('2 записи'));
     expect(await screen.findByText('Когда не отвечают')).toBeTruthy();
     expect(screen.getByText('Дополнить')).toBeTruthy();
     expect(screen.queryByText('Познакомиться →')).toBeNull();

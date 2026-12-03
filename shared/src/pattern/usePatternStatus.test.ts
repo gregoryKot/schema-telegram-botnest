@@ -36,7 +36,7 @@ describe('usePatternStatus', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     // Пробелы у «·» и между числом и словом — неразрывные (patternStatusText, glue).
     expect(result.current.statusFor('abandonment')).toBe(
-      'карточка заполнена\u00a0· 3\u00a0записи',
+      '3\u00a0записи',
     );
   });
 
@@ -70,7 +70,7 @@ describe('usePatternStatus', () => {
     const { result } = renderHook(() => usePatternStatus('mode', {}, api));
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.statusFor('vulnerable_child')).toBe(
-      'карточка заполнена',
+      '',
     );
   });
 });
