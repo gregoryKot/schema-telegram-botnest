@@ -14,6 +14,13 @@ export type MaxDirectSend = (maxUserId: string, text: string) => Promise<void>;
 
 type Post = typeof postJson;
 
+/** Есть ли токен бота MAX — без него канал выключен (экран и планировщик). */
+export function maxDirectReady(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return MAX_TOKEN_ENVS.some((k) => !!env[k]?.trim());
+}
+
 /** Отправитель в MAX или undefined, если токена нет — канал выключен. */
 export function maxDirectSender(
   env: Record<string, string | undefined> = process.env,
