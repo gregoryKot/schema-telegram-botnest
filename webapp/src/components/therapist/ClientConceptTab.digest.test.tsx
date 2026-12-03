@@ -158,9 +158,8 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('ClientConceptTab: сводка «Коротко»', () => {
-  it('вид «Схема»: сводка под шапкой и до первой фигуры, строки из данных концептуализации', async () => {
+  it('сводка под шапкой и до карточек полей; строки из данных концептуализации, строки «Цель» нет', async () => {
     await openTab(concept());
-    expect(screen.getByRole('tab', { name: 'Схема' }).getAttribute('aria-selected')).toBe('true');
     expect(value('Схемы')).toBe('Неуспешность');
     expect(value('Режимы')).toBe(
       'Судья (Карающий Критик) arrow Здоровый Взрослый',
@@ -180,45 +179,23 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
     expect(value('Потребности')).toBe(
       'block блокированы: Автономия meet есть опора: Самоконтроль',
     ); // плашки через пробел (value)
-    expect(value('Цель')).toBe('Снизить тревогу перед работой');
-    const figure = screen.getByRole('button', {
-      name: 'Карающий Критик: связи',
-    });
     expect(isBefore(head(), digest())).toBe(true);
-    expect(isBefore(digest(), figure)).toBe(true);
+    expect(isBefore(digest(), screen.getByText('Актуальные схемы'))).toBe(true);
     // сводка ничего не правит: кнопки в ней — только ссылки в справочник; в картинку схемы не идёт
     within(digest()).getAllByRole('button').forEach((b) => expect(b.matches('.cg-link, .cg-guide-all')).toBe(true));
     expect(digest().hasAttribute('data-export-skip')).toBe(true);
   });
 
-  it('вид «Поля»: та же сводка под шапкой и до карточек полей', async () => {
+  it('цель заполнена — в «Коротко» строки «Цель» нет, текст остаётся в поле «Цели схема-терапии»', async () => {
     await openTab(concept());
-    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
-    expect(value('Режимы')).toBe('Судья (Карающий Критик) arrow Здоровый Взрослый');
-    expect(isBefore(head(), digest())).toBe(true);
-    expect(isBefore(digest(), screen.getByText('Актуальные схемы'))).toBe(true);
+    expect(within(digest()).queryByText('Цель')).toBeNull();
+    expect(within(digest()).queryByText('Снизить тревогу перед работой')).toBeNull();
+    expect(screen.getByText('Цели схема-терапии')).toBeTruthy();
+    expect((screen.getByPlaceholderText(/Что должно измениться/) as HTMLTextAreaElement).value).toBe('Снизить тревогу перед работой');
   });
 
-  it('черновик сильнее сервера: правка цели в «Полях» меняет строку «Цель»', async () => {
+  it('тап по схеме в «Коротко» раскрывает её строку в «Полях»; ни справочник, ни лист «Схема» не открываются', async () => {
     await openTab(concept());
-    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
-    fireEvent.change(screen.getByPlaceholderText(/Что должно измениться/), { target: { value: 'Вернуть злость' } });
-    expect(value('Цель')).toBe('Вернуть злость');
-  });
-
-  it('тап по схеме в «Коротко» (вид «Схема») открывает запись клиента — редактор узла, не справочник', async () => {
-    await openTab(concept());
-    fireEvent.click(within(digest()).getByText('Неуспешность'));
-    const editor = screen.getByRole('region', { name: 'Схема Неуспешность: редактор' });
-    expect(within(editor).getByText('Во что человек верит')).toBeTruthy();
-    // справочник — только явной ссылкой в редакторе
-    expect(within(editor).getByRole('button', { name: /^Справочник: Схема Неуспешность/ })).toBeTruthy();
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('тап по схеме в «Коротко» (вид «Поля») раскрывает её строку, справочник не открывается', async () => {
-    await openTab(concept());
-    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     const row = () => document.getElementById('tcp-rec-schema-failure')!.querySelector('.tcp-rec-row')!;
     expect(row().getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(within(digest()).getByText('Неуспешность'));
@@ -238,7 +215,6 @@ describe('ClientConceptTab: сводка «Коротко»', () => {
         modeTransitions: null,
       }),
     );
-    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
     expect(screen.queryByRole('region', { name: 'Коротко' })).toBeNull();
     expect(screen.queryByText(/Заполнено/)).toBeNull();
     expect(screen.queryByRole('button', { name: '+ Схемы' })).toBeNull();

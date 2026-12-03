@@ -12,7 +12,7 @@ import { ConceptSchemaCard } from './concept/ConceptSchemaCard';
 import { ConceptSectionShell } from './concept/ConceptSectionShell';
 import type { ConceptValues } from './concept/conceptSections';
 
-// Вид «Поля» вкладки концептуализации: запрос и актуальные проблемы → схемы → режимы → цели, затем прежние разделы
+// «Поля» вкладки концептуализации: запрос и актуальные проблемы → схемы → режимы → цели, затем прежние разделы
 // (ConceptLegacyNotes, только с текстом). Сохранение прежнее: patchConcept → автосохранение.
 
 function TextSection({ detail, field }: { detail: ClientDetail; field: ConceptTextField }) {

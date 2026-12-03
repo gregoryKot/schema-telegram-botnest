@@ -2,11 +2,8 @@ import { useTr } from '../../utils/addressForm';
 import { CANVAS_HINT, type GraphActions } from './concept/conceptHeadText';
 import { MMIcon } from '../modeMapIcons';
 
-// Панель действий в шапке листа «На весь экран»: «Скачать картинкой» и «Открыть
-// на холсте». В потоке те же действия лежат в меню «⋯ Ещё» шапки вкладки
-// (ConceptTabHead), но лист закрывает шапку — здесь они стоят кнопками. Холст
-// есть, лишь когда вкладке есть куда вести — canvas не передан, кнопки нет. Пояснение к холсту —
-// в подсказке кнопки: лист открывают из меню, где подсказка та же.
+// Панель действий в шапке листа схемы случая: «Скачать картинкой» и «Открыть на холсте».
+// Холст есть, лишь когда вкладке есть куда вести — canvas не передан, кнопки нет.
 export function ConceptGraphToolbar({ image, canvas }: Pick<GraphActions, 'image' | 'canvas'>) {
   const tr = useTr();
   const alert = (text: string) => (

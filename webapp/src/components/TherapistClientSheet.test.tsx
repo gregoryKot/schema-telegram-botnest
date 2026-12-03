@@ -433,7 +433,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
-    fireEvent.click(screen.getByText('Задания'));
+    fireEvent.click(screen.getByRole('tab', { name: /^Задания/ }));
   }
 
   // QA 2026-10-26: любой шаблон открывал лист с «Трекером потребностей».

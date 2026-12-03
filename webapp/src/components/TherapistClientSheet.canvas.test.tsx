@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Проводка «Открыть на холсте» в кабинете терапевта: пункт меню «⋯ Ещё» на вкладке
+// Проводка «Открыть на холсте» в кабинете терапевта: кнопка в листе «Схема» вкладки
 // «Концептуализация» создаёт карту, кабинет переключается на «Карту режимов» и
 // просит селектор открыть именно её (initialMapId). Сам селектор — стаб с
 // печатью пропсов: его выбор карты проверен в ModeMapSelector.test.tsx.
@@ -81,8 +81,9 @@ describe('TherapistClientSheet — «Открыть на холсте»', () => 
     fireEvent.click(await screen.findByText('Анна'));
     await screen.findByText('Обзор');
     fireEvent.click(screen.getByText('Концептуализация'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Ещё действия' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Открыть на холсте' }));
+    await screen.findByRole('button', { name: 'Ещё действия' });
+    fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть на холсте' }));
 
     const stub = await screen.findByTestId('selector-stub');
     expect(stub.textContent).toBe('client:7 initial:55');
@@ -97,8 +98,9 @@ describe('TherapistClientSheet — «Открыть на холсте»', () => 
     fireEvent.click(await screen.findByText('Анна'));
     await screen.findByText('Обзор');
     fireEvent.click(screen.getByText('Концептуализация'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Ещё действия' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Открыть на холсте' }));
+    await screen.findByRole('button', { name: 'Ещё действия' });
+    fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Открыть на холсте' }));
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
     expect(screen.queryByTestId('selector-stub')).toBeNull();

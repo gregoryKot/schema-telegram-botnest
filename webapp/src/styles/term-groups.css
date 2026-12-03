@@ -6,7 +6,6 @@
 .tg-name .cg-link { text-align: left; }
 .tg-items { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 .tg-items > li { overflow-wrap: break-word; }
-.tg-list .tg-more { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; }
 @container (max-width: 26em) { .tg-row { grid-template-columns: minmax(0, 1fr); row-gap: 4px; } }
 /* «Главное»: крупнее кегль, подпись остаётся тихой. */
 .tcp-brief-card .tg-row { font-size: 17px; }

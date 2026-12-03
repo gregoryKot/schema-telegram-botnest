@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Колесо потребностей на вкладке «Концептуализация»: оценки концептуализации
-// (`needLinks`, их ставят на холсте) доходят до вида «Схема» — таблетка круга
+// (`needLinks`, их ставят на холсте) доходят до листа «Схема» — таблетка круга
 // залита на процент и несёт число, период переключается над подписью круга.
 // Без колеса (старый кэш, ничего не оценено) схема прежняя, а в «Как читать
 // схему» стоит строка, где проценты ставят. Поверх НАСТОЯЩЕГО useClientDetail.
@@ -29,6 +29,7 @@ import { api } from '../../api';
 import { NEED_PCT_EMPTY } from '../../../../shared/src/therapy/conceptGraph/NeedPctHint';
 import { ClientConceptTab } from './ClientConceptTab';
 import { useClientDetail } from './useClientDetail';
+import { openSchemaSheet } from './schemaSheet.test-helpers';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -68,7 +69,7 @@ async function openTab(server: unknown) {
   mockApi.getConceptualization.mockResolvedValue(server);
   render(<MemoryRouter><Harness /></MemoryRouter>);
   await screen.findByRole('button', { name: 'Ещё действия' });
-  expect(screen.getByRole('tab', { name: 'Схема' }).getAttribute('aria-selected')).toBe('true');
+  openSchemaSheet();
 }
 
 const pill = (needId: string) => document.querySelector<HTMLElement>(`[data-node="need:${needId}"]`)!;
@@ -87,7 +88,7 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
-describe('ClientConceptTab: проценты колеса потребностей в виде «Схема»', () => {
+describe('ClientConceptTab: проценты колеса потребностей в листе «Схема»', () => {
   it('оценки концептуализации доходят до таблеток круга: заливка и число за «Сейчас»', async () => {
     await openTab(concept({ needLinks: WHEEL }));
     expect(pct('attachment')).toBe('50%');

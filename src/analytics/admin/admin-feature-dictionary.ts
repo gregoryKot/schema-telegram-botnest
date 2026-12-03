@@ -131,7 +131,6 @@ export const FEATURES: readonly FeatureDef[] = [
       'concept_mode_linked',
       'concept_schema_linked',
       'concept_canvas_open',
-      'concept_graph_fullscreen',
       'concept_save_retry',
       'concept_brief_open',
       'concept_sync_to_map',

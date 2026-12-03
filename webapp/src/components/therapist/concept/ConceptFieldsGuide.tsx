@@ -6,8 +6,8 @@ import { ConceptDigestGuide } from './ConceptDigestGuide';
 import type { DigestRow } from '../../../../../shared/src/therapy/conceptGraph/conceptDigestModel';
 
 /**
- * «Коротко» в виде «Поля»: свой useConceptGuide (в виде «Схема» он у графа) — план, отметки «Про клиента» и
- * «Дать заданием» те же. Журнала «Делали сегодня» нет: он правит связи схемы случая, а в этом виде её нет.
+ * «Коротко» вкладки: свой useConceptGuide (у листа «Схема случая» — свой) — план, отметки «Про клиента» и
+ * «Дать заданием» те же. Журнала «Делали сегодня» нет: он правит связи схемы случая, а на вкладке схемы случая нет.
  * Тап по схеме или режиму раскрывает их запись ниже (onOpenRecord).
  */
 export function ConceptFieldsGuide({ detail, digestRows, onAssign, onOpenJournal, onOpenRecord }: {
