@@ -17,10 +17,11 @@ on:
     # с опозданием на часы, поэтому основным оно быть не может.
     - cron: '17 * * * *'
   # «Выкатить сейчас» — только починка инцидента (правило №20) и откат.
+  # Выкатка вперёд — пустое поле; sha нужен для отката (docs/RUNBOOKS.md, «Выкатка»).
   workflow_dispatch:
     inputs:
       sha:
-        description: Коммит main (40 знаков) для отката; пусто — последний зелёный
+        description: Пусто — последний зелёный main. Коммит main (40 знаков) старее прода — откат с замком
         type: string
         default: ''
 
@@ -38,6 +39,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       mainRed: ${{ steps.pick.outputs.mainRed }}
+      held: ${{ steps.pick.outputs.held }}
     permissions:
       contents: write
       actions: read
@@ -82,15 +84,26 @@ jobs:
           git rm -r -q --cached -f --ignore-unmatch .github/workflows
           tree=$(git write-tree)
           trailers="Main-Commit: $SHA"
-          # Откат ставит замок: расписание молчит до ручного запуска без sha.
+          # Замок: расписание молчит до ручного запуска без sha. Ставить ли — решает release-pick.
           if [ "$HOLD" = true ]; then trailers="$trailers"$'\n'"Release-Hold: true"; fi
           commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} \
             -m "Выкатка main ${SHA:0:7}" -m "$trailers")
           git push origin "$commit:refs/heads/production"
           echo "На прод уходит main $SHA" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$HOLD" = true ]; then
+            echo "::warning::На проде замок отката (Release-Hold): плановые выкатки стоят до ручного запуска с пустым полем sha"
+            echo "Замок отката (Release-Hold) стоит: плановые выкатки не идут, пока не будет ручного запуска с пустым полем sha." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: выкатывать нечего
         if: steps.pick.outputs.action == 'none'
         run: echo "Без выкатки — ${{ steps.pick.outputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
+      # Замок отката пропустил срез: зелёный пропуск молчал бы (2026-12-03, 15 ч).
+      # Краснеет при любом источнике запуска — частоту держит remind_hours у alarm.
+      - name: срез пропущен из-за замка отката — сигнал
+        if: steps.pick.outputs.held == 'true'
+        run: |
+          echo "::error::прод под замком отката (Release-Hold), срез 20:00 UTC не выкачен — снимет ручной запуск с пустым полем sha"
+          exit 1
       # Красный main не выкатывается; джоба краснеет после пуша, чтобы alarm
       # завёл issue ci-alarm, а зелёная выкатка её закрыла. Запуски от CI идут
       # десятками в сутки и о красном main молчат: сигналит расписание и ручной.
@@ -109,6 +122,7 @@ jobs:
     uses: ./.github/workflows/alarm.yml
     with:
       needs: ${{ toJSON(needs) }}
-      title: 'Выкатка на прод — main красный или выкатка упала'
-      dm: 'Суточная выкатка на прод не прошла чисто'
+      title: 'Выкатка на прод — main красный, замок отката или выкатка упала'
+      dm: ${{ needs.release.outputs.held == 'true' && 'Прод под замком отката, срез не выкачен — снимет ручной запуск «Выкатка на прод» с пустым полем sha' || 'Суточная выкатка на прод не прошла чисто' }}
+      remind_hours: ${{ needs.release.outputs.held == 'true' && 12 || 0 }}
     secrets: inherit

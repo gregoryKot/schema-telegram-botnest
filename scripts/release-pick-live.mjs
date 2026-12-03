@@ -27,5 +27,6 @@ export async function loadLive() {
     runs: runs.workflow_runs.map((r) => ({ sha: r.head_sha, status: r.status, conclusion: r.conclusion })),
     deployed: deployedFromMessage(tip?.commit?.message),
     hold: /^Release-Hold: true$/m.test(tip?.commit?.message ?? ''),
+    holdSince: tip?.commit?.committer?.date,
   };
 }
