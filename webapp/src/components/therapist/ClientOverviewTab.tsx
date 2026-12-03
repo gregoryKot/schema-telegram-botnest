@@ -35,7 +35,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
     <div className="tk-ov">
       <div className="ov2-top">
         {goals && (
-          <section className="ov2-goal">
+          <section>
             <h2 className="ds-label ov2-sec-label">Цель терапии</h2>
             <p className="ov2-goal-text">{goals}</p>
           </section>

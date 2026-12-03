@@ -1,4 +1,4 @@
-import { ModeSheets, SchemaSheets } from './concept/TermSheets';
+import { ModeSheets, SchemaSheets } from './concept/FormulaSheets';
 import type { ClientDetail } from './clientSheetTypes';
 import { clientConceptLinks } from './useClientConceptGraph';
 

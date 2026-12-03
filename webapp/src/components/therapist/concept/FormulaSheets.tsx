@@ -23,7 +23,7 @@ interface Props {
 
 // Формула «Обзора» листами «Справочника»: лист оттенка домена или группы со знаком, названия — крупно,
 // группа — тихой подписью под ними. Имя — тихая ссылка на запись справочника (GuideTerm).
-function TermSheets({ groups, kind, look, head, limit, label }: Props) {
+function FormulaSheets({ groups, kind, look, head, limit, label }: Props) {
   const [all, setAll] = useState(false);
   const shown = limitTermGroups(groups, all ? undefined : limit);
   return (
@@ -50,7 +50,7 @@ function TermSheets({ groups, kind, look, head, limit, label }: Props) {
 /** Схемы клиента по доменам; домен ведёт на лист своей потребности. */
 export function SchemaSheets({ ids, limit }: { ids: string[]; limit: number }) {
   return (
-    <TermSheets groups={groupSchemasByDomain(ids)} kind="schema" limit={limit} look={(g) => domainLook(g.id)}
+    <FormulaSheets groups={groupSchemasByDomain(ids)} kind="schema" limit={limit} look={(g) => domainLook(g.id)}
       head={(g) => ({ kind: 'need', id: domainNeedId(g.id) ?? '' })} />
   );
 }
@@ -58,7 +58,7 @@ export function SchemaSheets({ ids, limit }: { ids: string[]; limit: number }) {
 /** Режимы клиента по группам; `aliases` — слова клиента по id режима: «Судья (Карающий Критик)». */
 export function ModeSheets({ ids, limit, aliases }: { ids: string[]; limit: number; aliases: Record<string, string> }) {
   return (
-    <TermSheets groups={groupModesByGroup(ids)} kind="mode" limit={limit} look={(g) => modeGroupLook(g.id)}
+    <FormulaSheets groups={groupModesByGroup(ids)} kind="mode" limit={limit} look={(g) => modeGroupLook(g.id)}
       label={(m) => modeName({ name: m.name, alias: aliases[m.id] ?? '' })} />
   );
 }

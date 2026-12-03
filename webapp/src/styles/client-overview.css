@@ -55,7 +55,7 @@
 .ds-link.ov2-act { display: inline-flex; align-items: center; min-height: 44px; }
 .ov2-invite { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; }
 
-/* Формула листами (TermSheets): лист оттенка домена или группы, знак слева, названия — serif, группа — тихой подписью.
+/* Формула листами (FormulaSheets): лист оттенка домена или группы, знак слева, названия — serif, группа — тихой подписью.
    В широкой колонке — по два листа в ряд. */
 .ov2-terms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 @container (min-width: 600px) { .ov2-terms { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
