@@ -1,9 +1,7 @@
 // @vitest-environment jsdom
-// Карточка «Карта режимов» вида «Поля»: под чипами режимов читаются схемы,
-// привязанные к ним в виде «Схема» (issue #879). Ссылка «привязать» зовёт
-// переключение вида, которое вкладка прокидывает через onGoToGraph.
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+// Карточки выбора вида «Поля»: в покое — выбранное, «Изменить» раскрывает весь перечень.
+import { describe, it, expect, afterEach } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ConceptPickers as Pickers } from './concept/ConceptPickers';
 import { ConceptPaperProvider } from './concept/ConceptPaperProvider';
 import type { ClientDetail } from './clientSheetTypes';
@@ -14,64 +12,13 @@ afterEach(() => cleanup());
 // Вид сайта, как на вкладке: чипы и группы — детали живой бумаги (SignChip, SignGroup).
 const ConceptPickers = (p: Parameters<typeof Pickers>[0]) => <ConceptPaperProvider><Pickers {...p} /></ConceptPaperProvider>;
 
-const LINK = {
-  modeId: 'punitive_critic',
-  alias: '',
-  schemaIds: ['failure'],
-  needIds: [],
-  origin: '',
-  manifest: '',
-  strategy: '',
-};
-
-type Links = ClientDetail['localConcept']['modeLinks'];
-function detailWith(modeLinks: Links, localLinks?: Links): ClientDetail {
-  return makeClientDetail({
-    activeSchemaIds: ['failure'],
-    activeModeIds: ['punitive_critic'],
-    localConcept: localLinks === undefined ? {} : { modeLinks: localLinks },
-    concept: partialConcept({ modeLinks }),
-  });
-}
-
-// Имена схем есть и в чипах карточки «Актуальные схемы» — ищем внутри списка.
-const list = () => within(screen.getByText('Схемы за режимами').parentElement!);
-
-describe('ConceptPickers: схемы за режимами', () => {
-  it('связи из концептуализации сервера → имена схем под чипами режимов', () => {
-    render(<ConceptPickers detail={detailWith([LINK])} />);
-    expect(list().getByText('Неуспешность')).toBeTruthy();
-    expect(list().getByText('Карающий Критик')).toBeTruthy();
-  });
-
-  it('черновик localConcept сильнее ответа сервера', () => {
-    render(
-      <ConceptPickers
-        detail={detailWith([LINK], [{ ...LINK, schemaIds: ['mistrust'] }])}
-      />,
-    );
-    expect(list().getByText(/Недоверие/)).toBeTruthy();
-    expect(list().queryByText('Неуспешность')).toBeNull();
-  });
-
-  it('связей нет → «схемы не привязаны», ссылка зовёт onGoToGraph', () => {
-    const onGoToGraph = vi.fn();
-    render(<ConceptPickers detail={detailWith([])} onGoToGraph={onGoToGraph} />);
-    expect(screen.getByText('схемы не привязаны')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /привязать в виде «Схема»/ }));
-    expect(onGoToGraph).toHaveBeenCalledTimes(1);
-  });
-});
-
 // «Поля»: в спокойном состоянии — только выбранное; «Изменить» раскрывает весь
 // перечень, «Готово» сворачивает обратно.
 function selection(schemas: string[], modes: string[]): ClientDetail {
   return makeClientDetail({
     activeSchemaIds: schemas,
     activeModeIds: modes,
-    // Свои имена у режимов: тогда «Схемы за режимами» показывает их, и название
-    // режима на экране может прийти только из чипа выбранного режима.
-    concept: partialConcept({ modeLinks: modes.map((modeId, i) => ({ modeId, alias: `Часть ${i + 1}`, schemaIds: [], needIds: [], origin: '', manifest: '', strategy: '' })) }),
+    concept: partialConcept({ schemaIds: schemas, modeIds: modes }),
   });
 }
 const SCHEMAS = ['failure', 'mistrust', 'emotional_deprivation', 'self_sacrifice'];
@@ -87,8 +34,6 @@ describe('ConceptPickers: только выбранное', () => {
       expect(screen.getAllByText(name)).toHaveLength(1);
     }
     expect(screen.queryByText(/Сердитый Ребёнок/)).toBeNull();
-    expect(screen.queryByRole('button', { name: /Карающий Критик/ })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Неуспешность' })).toBeNull();
     expect(edit('Актуальные схемы').getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -104,13 +49,11 @@ describe('ConceptPickers: только выбранное', () => {
     expect(screen.queryByText('Эмоциональная скованность')).toBeNull();
   });
 
-  it('«Изменить» у режимов раскрывает все режимы; клик зовёт toggleModeId; «Схемы за режимами» остаются в обоих состояниях', () => {
+  it('«Изменить» у режимов раскрывает все режимы; клик зовёт toggleModeId', () => {
     const detail = selection(SCHEMAS, MODES);
     render(<ConceptPickers detail={detail} />);
-    expect(screen.getByText('Схемы за режимами')).toBeTruthy();
     expect(screen.queryByText(/Сердитый Ребёнок/)).toBeNull();
     fireEvent.click(edit('Карта режимов'));
-    expect(screen.getByText('Схемы за режимами')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Сердитый Ребёнок/ }));
     expect(detail.toggleModeId).toHaveBeenCalledWith('angry_child');
     expect(screen.getByRole('button', { name: /Готово: Карта режимов/ })).toBeTruthy();

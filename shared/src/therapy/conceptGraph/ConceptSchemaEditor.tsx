@@ -25,6 +25,7 @@ export function ConceptSchemaEditor({
   onRemove,
   onClose,
   guide,
+  onOpenRef,
 }: {
   card: GraphSchemaCard;
   link: ConceptSchemaLink;
@@ -32,6 +33,7 @@ export function ConceptSchemaEditor({
   onRemove: (schemaId: string) => void;
   onClose: () => void;
   guide?: ConceptGuideActions;
+  onOpenRef?: () => void;
 }) {
   const set = (patch: Partial<ConceptSchemaLink>) =>
     onChangeLink({ ...link, ...patch });
@@ -45,6 +47,7 @@ export function ConceptSchemaEditor({
       onClose={onClose}
       onRemove={() => onRemove(card.id)}
       removeLabel="Убрать схему из концептуализации"
+      onOpenRef={onOpenRef}
     >
       <ConceptTextField
         label="Во что человек верит"

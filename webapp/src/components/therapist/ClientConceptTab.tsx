@@ -51,7 +51,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
           <ConceptFieldsGuide detail={detail} digestRows={briefRows} onAssign={onAssign} onOpenJournal={onOpenJournal} onAdd={onAdd} />
           {/* Цепочка «Переключение режимов» — из режимов клиента (modeChain.ts). */}
           <ConceptModeIdsContext.Provider value={detail.activeModeIds}>
-            <ClientConceptFields detail={detail} pick={pick} onGoToGraph={() => setView('graph')} />
+            <ClientConceptFields detail={detail} pick={pick} />
           </ConceptModeIdsContext.Provider>
         </>
       )}
