@@ -90,21 +90,25 @@ describe('очередь: канал MAX', () => {
   it('есть Telegram — ушло в Telegram, в MAX не ушло', async () => {
     const t = deps(settings({ chatId: 777n }));
     await runProcessQueue(t.d);
-    expect(t.bot.telegram.callApi).toHaveBeenCalled();
+    expect(t.bot.telegram.callApi).toHaveBeenCalledWith(
+      'sendMessage',
+      expect.objectContaining({ chat_id: 777 }),
+      expect.anything(),
+    );
     expect(t.max).not.toHaveBeenCalled();
   });
 
   it('есть подписка — ушло пушем, в MAX не ушло', async () => {
     const t = deps(settings({ hasPush: true }));
     await runProcessQueue(t.d);
-    expect(t.d.push!.sendToUser).toHaveBeenCalled();
+    expect(t.d.push!.sendToUser).toHaveBeenCalledWith(5n, expect.any(Object));
     expect(t.max).not.toHaveBeenCalled();
   });
 
   it('подписок не осталось, Telegram нет — в этом же проходе MAX', async () => {
     const t = deps(settings({ hasPush: true }), { push: 'gone' });
     await runProcessQueue(t.d);
-    expect(t.max).toHaveBeenCalledTimes(1);
+    expect(t.max).toHaveBeenCalledWith('9001', expect.any(String));
     expect(t.notificationService.markSent).toHaveBeenCalledWith(1);
   });
 
