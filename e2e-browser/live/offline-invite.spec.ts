@@ -77,6 +77,7 @@ test.describe.serial('офлайн-клиент: приглашение из к�
 
     await t.locator('.tc-name', { hasText: NAME }).first().click();
     await expect(t.locator('h1.tk-name')).toHaveText(NAME);
+    await t.getByRole('button', { name: 'Пригласить →' }).click();
     await t.getByRole('button', { name: 'Пригласить в приложение' }).click();
     const codeEl = t
       .locator('code')
