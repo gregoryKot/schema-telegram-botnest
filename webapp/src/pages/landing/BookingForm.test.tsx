@@ -36,7 +36,7 @@ function fillValid() {
   fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), {
     target: { value: '@ira' },
   });
-  fireEvent.click(screen.getByRole('checkbox'));
+  screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
 }
 
 beforeEach(() => {
@@ -64,6 +64,23 @@ describe('BookingForm — валидация', () => {
     ).toHaveProperty('disabled', false);
   });
 
+  it('Политика и согласие на ПДн — две отметки: при одной кнопка неактивна', () => {
+    render(<BookingForm />);
+    fireEvent.change(screen.getByLabelText('Имя *'), { target: { value: 'Ира' } });
+    fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), { target: { value: '@ira' } });
+    const boxes = screen.getAllByRole('checkbox');
+    expect(boxes).toHaveLength(2);
+    expect(boxes.every((b) => !(b as HTMLInputElement).checked)).toBe(true);
+    const button = screen.getByRole('button', { name: /Написать/ });
+    for (const only of boxes) {
+      fireEvent.click(only);
+      expect(button).toHaveProperty('disabled', true);
+      fireEvent.click(only);
+    }
+    boxes.forEach((b) => fireEvent.click(b));
+    expect(button).toHaveProperty('disabled', false);
+  });
+
   it('без отметки согласия submit не вызывает api (даже если поля заполнены)', () => {
     render(<BookingForm />);
     fireEvent.change(screen.getByLabelText('Имя *'), {
@@ -89,7 +106,7 @@ describe('BookingForm — успешная отправка', () => {
     fireEvent.change(screen.getByLabelText('Где вам удобнее отвечать *'), {
       target: { value: '  @ira  ' },
     });
-    fireEvent.click(screen.getByRole('checkbox'));
+    screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
     fireEvent.click(
       screen.getByRole('button', { name: /Написать/ }),
     );
