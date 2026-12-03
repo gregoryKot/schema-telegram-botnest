@@ -165,3 +165,20 @@ describe('EntryFlows — очередь: вопрос «ты/вы» первым
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
+
+describe('EntryFlows — подсказка о напоминании и дисклеймер терапевта', () => {
+  it('пока открыт дисклеймер терапевта подсказки нет; после закрытия появляется', async () => {
+    m.getSettings.mockResolvedValue({ addressForm: 'ty', notifyEnabled: true, notifyReminderEnabled: true });
+    const ov = { setTrackerNeedId: vi.fn(), setShowTrackerOverlay: vi.fn(), openSchema: vi.fn(), showTherapistDisclaimer: true };
+    const ui = (o: typeof ov) => (
+      <MemoryRouter initialEntries={['/today?startapp=x']}><EntryFlows ov={o as never} onDone={vi.fn()} /></MemoryRouter>
+    );
+    const { rerender } = render(ui(ov));
+    await act(async () => {});
+    await waitFor(() => expect(m.getSettings).toHaveBeenCalled());
+    await act(async () => {});
+    expect(screen.queryByText('Хорошо')).toBeNull();
+    rerender(ui({ ...ov, showTherapistDisclaimer: false }));
+    expect(await screen.findByText('Хорошо')).toBeTruthy();
+  });
+});
