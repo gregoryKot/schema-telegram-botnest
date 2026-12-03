@@ -43,7 +43,7 @@ describe('ModeMapEditor — поля → холст', () => {
     // и дописанное ею холст не принимает за правку терапевта.
     getConceptualization.mockResolvedValueOnce(CONCEPT).mockResolvedValueOnce({ ...CONCEPT, schemaIds: ['failure'] });
     await act(async () => {
-      render(<ModeMapEditor mapId={1} clientId={7} kind="problem" initialNodes={[CHILD]} initialEdges={[]} />);
+      render(<ModeMapEditor mapId={1} clientId={7} kind="concept" initialNodes={[CHILD]} initialEdges={[]} />);
     });
     const line = await screen.findByText('Нет на карте 1 из концептуализации: Требовательный Критик');
     expect(line).toBeTruthy();
