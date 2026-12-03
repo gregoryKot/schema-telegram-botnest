@@ -3,11 +3,7 @@ import { ALL_MODES, ALL_SCHEMAS } from '../schemaTherapyData';
 import { PRACTICE_NOTE_LINKS, withNoteLinks } from './practiceNoteLinks';
 import { PRACTICE_NOTE_CONCERNS } from './noteLinks/concerns';
 import { buildPracticeNotes } from './practiceArntzAll';
-import {
-  buildTechniqueGuides,
-  concernNoteLinks,
-  practiceNotes,
-} from './index';
+import { buildTechniqueGuides, concernNoteLinks, practiceNotes } from './index';
 
 const tr = (t: string) => t;
 
