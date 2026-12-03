@@ -1,6 +1,8 @@
 import { WeeklyRepeatScheduler } from './weekly-repeat.scheduler';
 
-const at = new Date();
+// Разборы — позавчера: «сегодня» в окно не входит.
+const at = new Date(Date.now() - 2 * 86_400_000);
+const tz = 'Europe/Moscow';
 function build(opts: {
   claim?: boolean;
   pending?: boolean;
@@ -12,7 +14,7 @@ function build(opts: {
   const user = {
     findMany: jest
       .fn()
-      .mockResolvedValueOnce([{ id: 1n }])
+      .mockResolvedValueOnce([{ id: 1n, notifyTimezone: tz }])
       .mockResolvedValue([]),
   };
   const prisma = {
@@ -92,12 +94,13 @@ describe('WeeklyRepeatScheduler', () => {
 
   it('сбой на одном пользователе: остальным ставит, а повтор в неделю дошлёт только им', async () => {
     const queued = new Set<bigint>();
+    const three = [1n, 2n, 3n].map((id) => ({ id, notifyTimezone: tz }));
     const t = build({ modes: [] });
     t.prisma.user.findMany = jest
       .fn()
-      .mockResolvedValueOnce([{ id: 1n }, { id: 2n }, { id: 3n }])
+      .mockResolvedValueOnce(three)
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce([{ id: 1n }, { id: 2n }, { id: 3n }])
+      .mockResolvedValueOnce(three)
       .mockResolvedValue([]);
     t.prisma.modeDiaryEntry.findMany.mockImplementation(async () =>
       [1n, 2n, 3n].flatMap((userId) => twoModes.map((m) => ({ ...m, userId }))),
@@ -116,5 +119,43 @@ describe('WeeklyRepeatScheduler', () => {
     t.notifications.schedule.mockClear();
     await t.sched.run();
     expect(t.notifications.schedule.mock.calls.map((c) => c[0])).toEqual([2n]);
+  });
+
+  describe('окно — календарные дни в поясе человека', () => {
+    // Понедельник 09:23 UTC: в Сиднее уже вечер понедельника, в Гонолулу ещё воскресенье.
+    beforeEach(() => {
+      jest.useFakeTimers({ now: new Date('2026-11-30T09:23:00Z') });
+    });
+    afterEach(() => jest.useRealTimers());
+
+    const lowOn = (dates: string[]) =>
+      dates.map((date) => ({ userId: 1n, needId: 'play', date, value: 2 }));
+    async function queuedFor(notifyTimezone: string, dates: string[]) {
+      const t = build({ ratings: lowOn(dates) });
+      t.prisma.user.findMany = jest
+        .fn()
+        .mockResolvedValueOnce([{ id: 1n, notifyTimezone }])
+        .mockResolvedValue([]);
+      await t.sched.run();
+      return t.notifications.schedule.mock.calls.map((c) => c[3]);
+    }
+
+    it('Сидней: прошлая неделя пн–вс, сегодняшний понедельник не считается', async () => {
+      expect(
+        await queuedFor('Australia/Sydney', ['2026-11-23', '2026-11-29']),
+      ).toEqual([{ kind: 'need', key: 'play', count: 2 }]);
+      expect(
+        await queuedFor('Australia/Sydney', ['2026-11-29', '2026-11-30']),
+      ).toEqual([]);
+    });
+
+    it('Гонолулу: у человека ещё воскресенье — оно сегодня и не считается, а 22-е входит', async () => {
+      expect(
+        await queuedFor('Pacific/Honolulu', ['2026-11-22', '2026-11-28']),
+      ).toEqual([{ kind: 'need', key: 'play', count: 2 }]);
+      expect(
+        await queuedFor('Pacific/Honolulu', ['2026-11-28', '2026-11-29']),
+      ).toEqual([]);
+    });
   });
 });
