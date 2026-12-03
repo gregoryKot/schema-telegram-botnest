@@ -16,6 +16,9 @@ import { tmpdir } from 'os';
 import { dirname, join } from 'path';
 import { importExport } from './pattern-loader';
 
+// Реальный git на медленном раннере CI не укладывается в 5 с по умолчанию.
+jest.setTimeout(60_000);
+
 const ROOT = process.cwd();
 const REPO = 'o/r';
 const BOT = 'github-actions[bot]';
