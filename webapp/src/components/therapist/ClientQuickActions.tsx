@@ -1,6 +1,6 @@
 import type { ClientDetail } from './clientSheetTypes';
 
-// «+ Задание» (залитая главная) и «+ Заметка» (тихая) — строка действий шапки карточки на любой ширине (#1840, П3).
+// «+ Задание» (залитая главная, единственная кнопка назначения — вкладка «Задания» своей не несёт) и «+ Заметка» (тихая) — шапка карточки на любой ширине.
 export function ClientQuickActions({ detail }: { detail: ClientDetail }) {
   const { setShowAssign, setClientTab } = detail;
   return (
