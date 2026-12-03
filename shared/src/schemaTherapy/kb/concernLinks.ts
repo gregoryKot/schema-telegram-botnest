@@ -1,23 +1,25 @@
-// Запросы → режимы и схемы (ConcernGuide.modeIds / schemaIds): обратная сторона для листов режима и схемы;
-// заметки «Для терапевта» → запросы (PracticeNote.concernIds): обратная сторона для листа запроса.
-import { KB_LINKS } from './links';
+// Запросы → режимы и схемы, заметки «Для терапевта» → режимы, схемы, техники и запросы: обратная сторона для их листов.
+import { KB_LINKS, type KbLink } from './links';
 
-function concernsOf(field: 'modeIds' | 'schemaIds', id: string): string[] {
-  return KB_LINKS.filter((l) => l.from === 'concern' && l.field === field)
+function sourcesOf(
+  from: KbLink['from'],
+  to: KbLink['to'],
+  id: string,
+): string[] {
+  return KB_LINKS.filter((l) => l.from === from && l.to === to)
     .flatMap((l) => l.pairs())
     .filter(([, target]) => target === id)
-    .map(([concernId]) => concernId);
+    .map(([source]) => source);
 }
 
 export const concernsOfMode = (modeId: string): string[] =>
-  concernsOf('modeIds', modeId);
+  sourcesOf('concern', 'mode', modeId);
 
 export const concernsOfSchema = (schemaId: string): string[] =>
-  concernsOf('schemaIds', schemaId);
+  sourcesOf('concern', 'schema', schemaId);
 
-/** Заметки «Для терапевта» о запросе (обратная сторона PracticeNote.concernIds). */
-export const notesOfConcern = (concernId: string): string[] =>
-  KB_LINKS.filter((l) => l.from === 'note' && l.to === 'concern')
-    .flatMap((l) => l.pairs())
-    .filter(([, target]) => target === concernId)
-    .map(([noteId]) => noteId);
+export type NoteTarget = 'mode' | 'schema' | 'technique' | 'concern';
+
+/** Заметки, которые называют режим, схему, технику или запрос (KbLink from: 'note'). */
+export const notesLinkingTo = (to: NoteTarget, id: string): string[] =>
+  sourcesOf('note', to, id);

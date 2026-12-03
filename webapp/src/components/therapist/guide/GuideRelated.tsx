@@ -18,6 +18,9 @@ export interface RelatedGroup {
   onOpen?: (id: string) => void;
 }
 
+/** Заметки «Для терапевта», которые ссылаются на лист (noteBacklinks): тап — лист заметки; без перехода группы нет. */
+export interface NoteLinkProps { noteLinks?: GuideLink[]; onOpenNote?: (noteId: string) => void }
+
 /**
  * Блок «Связано» — один на лист справочника: соседние листы строками со знаком, группы всегда в порядке таблицы
  * (addressSlots.ts) и под её именами. В группе видно первые пять, остальное — «Показать все (N)». Адрес — у группы или

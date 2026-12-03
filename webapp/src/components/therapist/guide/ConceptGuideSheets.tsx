@@ -79,6 +79,9 @@ export function ConceptGuideSheets({ open, actions, journal, backRefs, onPlan, o
   };
   const [openSchema, openMode] = [swapTo(actions.onOpenSchema), swapTo(actions.onOpenMode)];
   const openConcern = actions.onOpenConcern && swapTo(actions.onOpenConcern);
+  // Заметка «Для терапевта» встаёт поверх листа (`over` в useConceptGuide): назад — к нему.
+  const onOpenNote = actions.onOpenNote;
+  const noteLinks = (kind: 'mode' | 'schema' | 'technique', id: string) => (texts && onOpenNote ? texts.noteBacklinks(tr, kind, id) : []);
   const markFrom = openTechnique?.from;
   // Строка журнала за сегодня — та же кнопка «сегодня», что из схемы случая.
   const day = journal && openTechnique?.day !== journal.today() ? openTechnique?.day : undefined;
@@ -94,14 +97,14 @@ export function ConceptGuideSheets({ open, actions, journal, backRefs, onPlan, o
       {sheet?.kind === 'mode' && modeView && (
         <ModeGuideSheet
           modeName={getModeById(sheet.id)?.name ?? getProposedModeById(sheet.id)?.name ?? ''}
-          label={getProposedModeById(sheet.id) ? 'Неофициальный режим' : undefined} view={modeView} onOpenSchema={openSchema} onOpenConcern={openConcern} {...sheetProps(sheet)} />
+          label={getProposedModeById(sheet.id) ? 'Неофициальный режим' : undefined} view={modeView} onOpenSchema={openSchema} onOpenConcern={openConcern} noteLinks={noteLinks('mode', sheet.id)} onOpenNote={onOpenNote} {...sheetProps(sheet)} />
       )}
       {sheet?.kind === 'schema' && schemaView && (
         <SchemaGuideSheet schemaName={getSchemaById(sheet.id)?.name ?? getProposedSchemaById(sheet.id)?.name ?? ''}
-          label={getProposedSchemaById(sheet.id) ? 'Неофициальная схема' : undefined} view={schemaView} coping={copingFor?.(sheet.id)} onOpenMode={openMode} onOpenConcern={openConcern} {...sheetProps(sheet)} />
+          label={getProposedSchemaById(sheet.id) ? 'Неофициальная схема' : undefined} view={schemaView} coping={copingFor?.(sheet.id)} onOpenMode={openMode} onOpenConcern={openConcern} noteLinks={noteLinks('schema', sheet.id)} onOpenNote={onOpenNote} {...sheetProps(sheet)} />
       )}
       {technique && (
-        <TechniqueSheet technique={technique} usages={usages} mark={mark || undefined} onPlan={onPlanTechnique && (() => onPlanTechnique(technique))} onOpenMode={openMode} onOpenSchema={openSchema} onClose={onCloseTechnique} backRef={backRefs?.technique} />
+        <TechniqueSheet technique={technique} usages={usages} mark={mark || undefined} onPlan={onPlanTechnique && (() => onPlanTechnique(technique))} onOpenMode={openMode} onOpenSchema={openSchema} noteLinks={noteLinks('technique', technique.id)} onOpenNote={onOpenNote} onClose={onCloseTechnique} backRef={backRefs?.technique} />
       )}
     </>
   );

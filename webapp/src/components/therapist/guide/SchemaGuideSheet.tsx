@@ -5,7 +5,7 @@ import { COPING_STYLES, type CopingStyleId } from '../../../../../shared/src/sch
 import type { SchemaGuideView } from '../../../../../shared/src/therapy/conceptGraph/conceptGuide';
 import { GuideSection } from './GuideSection';
 import { GuidePoints } from './GuidePoints';
-import { GuideRelated } from './GuideRelated';
+import { GuideRelated, type NoteLinkProps } from './GuideRelated';
 import { GuideSheet, type GuideSheetActions } from './GuideTabbedSheet';
 import { modeGuideLook, schemaGuideLook } from './guideLook';
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
@@ -21,14 +21,14 @@ export interface SchemaCopingMarks {
   marked?: (style: CopingStyleId) => boolean;
 }
 
-type Props = GuideSheetActions & { schemaName: string; label?: string; view: SchemaGuideView; coping?: SchemaCopingMarks; onOpenMode?: (modeId: string) => void; onOpenConcern?: (concernId: string) => void };
+type Props = GuideSheetActions & { schemaName: string; label?: string; view: SchemaGuideView; coping?: SchemaCopingMarks; onOpenMode?: (modeId: string) => void; onOpenConcern?: (concernId: string) => void } & NoteLinkProps;
 
 /**
  * Лист схемы (#995) вкладками GuideSheet: герой со знаком домена (schemaGuideLook); «Кратко» — суть, потребность, типичные режимы строками, и неофициальные (id без режима пропускается);
  * «На сессии» — фраза репарентинга и реплики `voice` (кавычки ставит лист), техники, «В кабинете», «Что делать» (у пункта — «В план»);
  * «Задания»; «Теория» — «Где застревают», под «Подробнее» копинг тремя стилями и общее для домена. Пустой раздел не рисуется.
  */
-export function SchemaGuideSheet({ schemaName, label = 'Схема', view, coping: marks, onOpenMode, onOpenConcern, ...actions }: Props) {
+export function SchemaGuideSheet({ schemaName, label = 'Схема', view, coping: marks, onOpenMode, onOpenConcern, noteLinks = [], onOpenNote, ...actions }: Props) {
   const { guide, domainNote } = view;
   const at = articleAddress('schema', guide.schemaId);
   // Три стиля копинга — порядок справочника; пустая строка не показывается.
@@ -73,6 +73,7 @@ export function SchemaGuideSheet({ schemaName, label = 'Схема', view, copin
       related={<GuideRelated groups={[
         { kind: 'mode', address: at('modeIds'), items: modes, look: modeGuideLook, onOpen: onOpenMode },
         { kind: 'concern', items: onOpenConcern ? view.concerns : [], look: concernGuideLook, onOpen: onOpenConcern },
+        { kind: 'note', items: onOpenNote ? noteLinks : [], onOpen: onOpenNote },
       ]} />}
     >
       <GuideSection title="В кабинете" text={guide.inSession} address={at('inSession')} />

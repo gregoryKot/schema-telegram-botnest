@@ -39,7 +39,7 @@ export function useListSheets(texts: Guide | null, tr: Tr) {
       {need && <NeedGuideSheet need={need} onOpenSchema={links.onOpenSchema} onPlan={links.onPlan} onClose={() => setNeedId(null)} />}
       {concern && (
         <ConcernGuideSheet
-          concern={concern} techniques={techniques} notes={texts?.concernNoteLinks(tr, concern.id)} onOpenMode={links.onOpenMode}
+          concern={concern} techniques={techniques} notes={texts?.noteBacklinks(tr, 'concern', concern.id)} onOpenMode={links.onOpenMode}
           onOpenSchema={links.onOpenSchema} onOpenTechnique={links.onOpenTechnique} onOpenNote={links.onOpenNote} onPlan={links.onPlan}
           onClose={() => setConcernId(null)}
         />

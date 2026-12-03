@@ -67,8 +67,8 @@ paths:
 | схема → характерные режимы | `SchemaGuide.modeIds` | режим → схемы: `schemasOfMode()` |
 | режим, схема, запрос → техники | `ModeGuide.techniques`/`moreTechniques`, `SchemaGuide.techniques`/`moreTechniques`, `ConcernGuide.techniques` | техника → где применяется: `usagesOfTechnique()` |
 | запрос → режимы, схемы | `ConcernGuide.modeIds`, `schemaIds` | — |
-| заметка «Для терапевта» → режимы, схемы, техники | `PracticeNote.modeIds`/`schemaIds`/`techniques` (таблица `guide/noteLinks/`) | блок «Справочник советует» плана (`planAdviceNotes`) |
-| заметка «Для терапевта» → запросы | `PracticeNote.concernIds` (`guide/noteLinks/concerns.ts`) | запрос → заметки: `notesOfConcern()`, группа «Для терапевта» в «Связано» листа запроса |
+| заметка «Для терапевта» → режимы, схемы, техники | `PracticeNote.modeIds`/`schemaIds`/`techniques` (таблица `guide/noteLinks/`) | блок «Справочник советует» плана (`planAdviceNotes`); режим, схема, техника → заметки: `noteBacklinks()`, группа «Для терапевта» в «Связано» их листов |
+| заметка «Для терапевта» → запросы | `PracticeNote.concernIds` (`guide/noteLinks/concerns.ts`) | запрос → заметки: `noteBacklinks(tr, 'concern', id)`, группа «Для терапевта» в «Связано» листа запроса |
 | раздел → задание | `betweenSessions` | каталог заданий |
 | раздел → источник | метка в тексте + `sources` | — |
 | план, отметка «Про клиента» → раздел | адрес `<вид>:<id>/<поле>` (`guide/address/`) | отметка на разделе |

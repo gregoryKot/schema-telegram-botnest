@@ -17,7 +17,7 @@ export function ConceptConcernSheet({ texts, id, guide, onPlan, onClose }: {
   if (!concern) return null;
   return (
     <ConcernGuideSheet
-      concern={concern} techniques={techniques} notes={texts.concernNoteLinks(tr, concern.id)} onClose={onClose} onPlan={onPlan}
+      concern={concern} techniques={techniques} notes={texts.noteBacklinks(tr, 'concern', concern.id)} onClose={onClose} onPlan={onPlan}
       onOpenMode={guide.onOpenMode} onOpenSchema={guide.onOpenSchema} onOpenTechnique={guide.onOpenTechnique}
     />
   );
