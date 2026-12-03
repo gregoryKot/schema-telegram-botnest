@@ -126,13 +126,13 @@ describe('ProfileSection — чистый аккаунт (без хардкод-
     await screen.findByTestId('journey-sheet');
   });
 
-  it('серия прервалась — настоящий ноль серии, а не прочерк и не выдуманная цифра', async () => {
+  it('серия 0 — настоящий ноль и нейтральная подпись без упрёка', async () => {
     activeMocks();
     await act(async () => { renderSection(); });
     expect(screen.getByText('Прогресс')).toBeTruthy();
     expect(document.querySelector('.cpf-streak-num')?.textContent).toBe('0');
     // В исходнике текст с литеральным '\n' — testing-library нормализует пробелы.
-    expect(screen.getByText('серия прервалась')).toBeTruthy();
+    expect(screen.getByText('новая серия начнётся с первой отметки')).toBeTruthy();
   });
 
   it('без достижений блок показывает «0 из 0» и подсказку про первую запись, а не выдуманный прогресс', async () => {

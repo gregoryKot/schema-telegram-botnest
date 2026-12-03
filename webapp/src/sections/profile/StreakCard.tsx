@@ -10,7 +10,7 @@ export function StreakCard({ streak, onOpenTracker }: Props) {
   const todayIdx = mondayIndexOf(useLocalDay()); // местный день; сменится в полночь и у открытой вкладки
   const caption = currentStreak > 0
     ? `${daysWord(currentStreak)}\nподряд`
-    : totalDays === 0 ? 'пока\nне начато' : 'серия\nпрервалась';
+    : 'новая серия начнётся\nс первой отметки';
   return (
     <div className="cpf-streak-card">
       <h2 className="ds-h3 cpf-streak-title">Стрик</h2>

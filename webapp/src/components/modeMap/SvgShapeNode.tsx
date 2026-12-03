@@ -3,6 +3,7 @@ import { scalePath } from '../../../../shared/src/modeMap/modeShapes';
 import type { ModeNodeData } from './nodeStyle';
 import { nodePaper } from './nodePaper';
 import { AllHandles, NodeLabel, NodeTools, SideBadge } from './nodeParts';
+import { NodeSizer } from './NodeSizer';
 
 interface Props {
   id: string; type: string; data: ModeNodeData; selected?: boolean;
@@ -37,6 +38,7 @@ export function SvgShapeNode({ id, type, data, selected, shape, viewBox = [100, 
   return (
     <div ref={ref} className={paper.className} style={paper.style}>
       <NodeTools id={id} selected={selected} data={data} />
+      <NodeSizer selected={selected} />
       <SideBadge side={data.side} />
       <AllHandles />
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="mm2-n-svg">
