@@ -53,6 +53,7 @@ export default defineConfig({
         'telegram-dark.spec.ts',
         'first-tour.spec.ts',
         'mode-map-smoke.spec.ts',
+        'first-frame.spec.ts',
       ],
       use: { ...commonUse, baseURL: 'http://127.0.0.1:4173' },
     },

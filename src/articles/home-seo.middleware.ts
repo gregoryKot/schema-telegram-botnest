@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { requestHost } from '../infra/request-host';
 import type { LandingText } from '../booking/landing-price';
-import { SPA_ROOT } from '../infra/spa-root';
+import { SPA_ROOT, seoRoot } from '../infra/spa-root';
 import { REVALIDATE } from '../infra/static-cache';
 import { PRACTICE_ALIAS_HOSTS } from '../practice-domain.middleware';
 import { buildHomeBody } from './home-seo.render';
@@ -25,10 +25,7 @@ import { buildHomeBody } from './home-seo.render';
  *  в #root чужое (сборка поменяла разметку — отдаём как есть, без вложения). */
 export function homeSeoHtml(html: string | null): string | null {
   if (!html || !SPA_ROOT.test(html)) return null;
-  return html.replace(
-    SPA_ROOT,
-    () => `<div id="root">${buildHomeBody()}</div>`,
-  );
+  return html.replace(SPA_ROOT, seoRoot(buildHomeBody()));
 }
 
 /** GET `/` на хосте приложения → index.html с текстом лендинга; любой другой
