@@ -44,6 +44,8 @@
 /* Телефон без наведения: ссылка видна в покое тонкой линией. */
 @media (hover: none) { .cg-link { text-decoration-color: var(--panel-line); } }
 .cg-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* Чип внутри ссылки подчёркивание не наследует — признак кликабельности у него кромка. */
+.cg-link:hover .cg-tag, .cg-link:focus-visible .cg-tag { border-color: var(--text-sub); }
 .cg-sep { display: inline-block; margin-inline: 0.35em 0.1em; color: var(--text-faint); }
 /* Чип «только показать»: белая поверхность с тонкой кромкой, слева знак сущности. */
 .cg-tag {
