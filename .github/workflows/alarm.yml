@@ -26,6 +26,11 @@ on:
         description: 'Начало DM владельцу: «<dm>: <джобы>.»'
         required: true
         type: string
+      remind_hours:
+        description: 'Троттлинг (№14): по открытой issue голос не чаще раза в N часов; 0 — каждый красный прогон'
+        required: false
+        type: number
+        default: 0
     # Секреты бота (BOT_TOKEN, ADMIN_ID) приходят через secrets: inherit.
 
 jobs:
@@ -59,6 +64,7 @@ jobs:
           FAILED: ${{ steps.collect.outputs.failed }}
           TITLE: ${{ inputs.title }}
           LABEL: ${{ inputs.label }}
+          REMIND_HOURS: ${{ inputs.remind_hours }}
         with:
           script: |
             const title = process.env.TITLE;
@@ -72,6 +78,13 @@ jobs:
               labels: label,
             });
             const existing = openIssues.find((i) => i.title === title);
+            // Троттлинг: issue уже открыта и обновлялась меньше remind_hours назад —
+            // ни комментария, ни DM (шаг DM смотрит на выход quiet).
+            const remindMs = Number(process.env.REMIND_HOURS || 0) * 3600 * 1000;
+            const quiet =
+              Boolean(existing) && failed.length > 0 && Date.now() - Date.parse(existing.updated_at) < remindMs;
+            core.setOutput('quiet', String(quiet));
+            if (quiet) return;
             // Новые джобы — те, что не значились в прошлом отчёте (последний
             // комментарий бота «Упали джобы: …», нет комментариев — тело issue).
             // Не разобрался отчёт — строки «Новые» нет, шаг не падает.
@@ -139,7 +152,7 @@ jobs:
               });
             }
       - name: DM владельцу в Telegram (только если есть провалы и настроены секреты)
-        if: steps.collect.outputs.has_failures == 'true'
+        if: steps.collect.outputs.has_failures == 'true' && steps.issue.outputs.quiet != 'true'
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           ADMIN_ID: ${{ secrets.ADMIN_ID }}

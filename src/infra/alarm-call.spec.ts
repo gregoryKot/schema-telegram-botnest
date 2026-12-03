@@ -149,6 +149,7 @@ describe('вызов alarm.yml: настоящие воркфлоу', () => {
       title: { required: true },
       label: { required: false, default: 'ci-alarm' },
       dm: { required: true },
+      remind_hours: { required: false, default: '0' },
     });
   });
 
