@@ -27,4 +27,10 @@ export const PRACTICE_NOTE_CONCERNS: Record<string, string[]> = {
   demand_avoidance_stance: ['neurodivergence'],
   rejection_sensitivity: ['neurodivergence'],
   complex_trauma: ['ptsd'],
+  chatting: ['cluster_c', 'narcissism'],
+  body_cues_therapist: ['ptsd'],
+  group_orientation: ['bpd'],
+  taboo_topics: ['addictions', 'eating_disorders'],
+  emdr: ['ptsd'],
+  schema_therapy_fit: ['bpd', 'depression', 'anxiety', 'ptsd'],
 };
