@@ -2,7 +2,7 @@ import { requestZoomToken } from './zoom-token';
 
 const creds = { accountId: 'a', clientId: 'b', clientSecret: 'c' };
 const mockFetch = (impl: () => Promise<unknown>) =>
-  jest.spyOn(global, 'fetch').mockImplementation(impl as never);
+  jest.spyOn(global, 'fetch').mockImplementation(impl);
 const res = (status: number, body: string) => new Response(body, { status });
 
 afterEach(() => jest.restoreAllMocks());
