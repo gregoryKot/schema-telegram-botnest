@@ -90,7 +90,8 @@ test.describe('браузерный smoke: публичные страницы �
 // прокрутки, тап-цели не меньше 44. jsdom раскладку не считает — только браузер.
 test.describe('визитка практики: таблица строк', () => {
   test('после прокрутки window.scrollY > 0', async ({ page }) => {
-    await page.goto('/?site=personal', { waitUntil: 'networkidle' });
+    await page.goto('/?site=personal', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.pq-sum').first()).toBeVisible();
     const viewport = page.viewportSize()!;
     await page.mouse.move(viewport.width / 2, viewport.height / 2);
     await page.mouse.wheel(0, viewport.height);
@@ -102,7 +103,7 @@ test.describe('визитка практики: таблица строк', () =
   test('строка раскрывается с клавиатуры и закрывается обратно', async ({
     page,
   }) => {
-    await page.goto('/?site=personal', { waitUntil: 'networkidle' });
+    await page.goto('/?site=personal', { waitUntil: 'domcontentloaded' });
     const row = page.getByRole('button', { name: /^Подход/ });
     await expect(row).toHaveAttribute('aria-expanded', 'false');
     await row.focus();
@@ -117,9 +118,12 @@ test.describe('визитка практики: таблица строк', () =
   test('запись скрыта, пока не нажали «Записаться»; #booking раскрывает её сразу', async ({
     page,
   }) => {
-    await page.goto('/?site=personal', { waitUntil: 'networkidle' });
+    await page.goto('/?site=personal', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.pq-sum').first()).toBeVisible();
     await expect(page.locator('#booking')).toBeHidden();
-    await page.goto('/?site=personal#booking', { waitUntil: 'networkidle' });
+    await page.goto('/?site=personal#booking', {
+      waitUntil: 'domcontentloaded',
+    });
     await expect(page.locator('#booking')).toBeVisible();
     await expect(page.locator('#booking-name')).toBeVisible();
   });
@@ -129,8 +133,11 @@ test.describe('визитка практики: таблица строк', () =
       page,
     }) => {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto('/?site=personal#booking', { waitUntil: 'networkidle' });
+      await page.goto('/?site=personal#booking', {
+        waitUntil: 'domcontentloaded',
+      });
       const rows = page.locator('.pq-sum');
+      await expect(rows.first()).toBeVisible();
       for (let i = 0; i < (await rows.count()); i++) await rows.nth(i).click();
       const m = await page.evaluate(() => ({
         overflow:

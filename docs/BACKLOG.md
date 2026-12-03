@@ -61,7 +61,6 @@
 
 ### P3 — внутреннее, ждёт книг или владельца
 - ⬜ **Концептуализация, вид «Поля»: вернуть цепочку режимов и «с чего начать», если понадобятся** — убраны `modeChain` (раздел «Переключение режимов») и блок «с чего начать»; вернуть отдельной задачей по запросу терапевтов (`webapp/src/components/therapist/concept/`; основание — PR [#2201](https://github.com/gregoryKot/schema-telegram-botnest/pull/2201)).
-- ⬜ **Флейк `browser-smoke`: `e2e-browser/public-pages.spec.ts:128` (визитка 1280px, WebKit)** — `page.goto('/?site=personal#booking', { waitUntil: 'networkidle' })` не уложился в 30 с в PR #2186 (прогон 47054603300), дифф PR визитку не трогает; чинить — ждать `domcontentloaded` и видимости `.pq-sum` вместо `networkidle` (строки 93, 105, 120, 132).
 - ⬜ **Флак в джобе `webapp-tz`** — `webapp/src/hooks/useHistorySheet.nested.test.tsx` («Назад» закрывает тест, затем справочник) упирается в `waitFor` 8000 мс на нагруженном прогоне — доказано прогоном 47038994986 PR #2175 (1 из 9421, код PR листы не трогает).
 - ⬜ **Правило «юридические развилки решает агент» не записано** — строка для `.claude/rules/process.md` (раздел «Ждёт владельца») из карточки дирижёра: автоклассификатор сессии отклонил правку как снятие надзора владельца; нужно подтверждение владельца в его чате, затем одна строка в правиле.
 - ⬜ **Сверка входа без сессии не попадает в /stats** — события `login_confirm_*` идут через `POST /api/event` (нужен вход): если сессии в браузере нет (`useTicketAction` → «код не найден»), открытие и тупик теряются 401; анонимного пути для них нет (`/api/public-event` принимает только свои события). Видно по `webapp/src/pages/service/loginConfirmTracking.ts`.
@@ -188,6 +187,7 @@
 
 ## Сделано
 - ✅ **Флейк `AuthConfirmPage.test.tsx` «тупик „код не найден“»** (`webapp`, `webapp-tz`) — гонка в тесте: событие `notfound` шлёт эффект `TicketNotFound` уже после появления текста, утверждение шло сразу за `waitFor` по тексту; теперь ждёт и событие. Страница верна.
+- ✅ **Флейк `browser-smoke`: `e2e-browser/public-pages.spec.ts:128` (визитка 1280px, WebKit)** — `page.goto('/?site=personal#booking', { waitUntil: 'networkidle' })` не уложился в 30 с в PR #2186 (прогон 47054603300), дифф PR визитку не трогает; чинить — ждать `domcontentloaded` и видимости `.pq-sum` вместо `networkidle` (строки 93, 105, 120, 132). Сделано: `networkidle` → `domcontentloaded` + ожидание `.pq-sum`.
 - ✅ **Проба прав Zoom-приложения** — `src/infra/self-check/probe-zoom.ts`: токен тот же (`src/booking/zoom-token.ts`), живой `GET users/me/meetings?page_size=1`; 400 код 4711 / 403 — «нет прав» со scopes, нет env — «не настроено»; не в `/health`.
 - ✅ **Б4: пометка на DonatePage про 30 дней хранения email** — решение: информирующая пометка под полем email, без галочки согласия; срок 30 из `donation-retention.service.ts` совпадает с `docs/SECURITY.md`; поля комментария на странице нет.
 - ✅ **«Концептуализация» в облике справочника** — шапка `gr-head`, вкладки «Коротко · Схемы · Режимы · Запрос и цели», запись — боковым листом; в «Коротко» схемы и режимы — строками со значками, а не через «·» (`webapp/src/components/therapist/concept/`).
