@@ -6,21 +6,21 @@ import { ClientOverviewSidebar } from './ClientOverviewSidebar';
 import { SignHead } from './SignArt';
 import { ClientMemoCard } from './ClientMemoCard';
 import { useMemoOpen } from './clientMemoOpen';
-import { OverviewModes, OverviewSchemas } from './ClientOverviewSchemas';
+import { ClientOverviewFormula } from './ClientOverviewFormula';
 import { OverviewEntries } from './ClientOverviewParts';
 import { ClientWorkSummary } from './ClientWorkSummary';
 import { diaryPreview } from './clientOverviewModel';
 import type { ClientDetail } from './clientSheetTypes';
 import '../../styles/therapist-card.css';
+import '../../styles/client-overview.css';
 
 interface Props {
   selectedClient: TherapyClientSummary;
   detail: ClientDetail;
 }
 
-// «Обзор» карточки клиента (#906, #1840 П3): слева блоки через одну линию — цель терапии (serif), «О клиенте»,
-// схемы по доменам и режимы по группам (SelectedSchemas/SelectedModes — как в «Концептуализации»), заметка сессии,
-// записи. «+ Заметка / + Задание» и редкие действия («⋯») — в шапке.
+// «Обзор» карточки клиента: три группы блоков через одну линию — верх (цель, «О клиенте»), работа (заметка сессии,
+// сводка, записи, сайдбар), формула (схемы, режимы). Раскладка групп — client-overview.css.
 export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const { localConcept, concept, activeSchemaIds, activeModeIds, notes, clientDiary, setClientTab } = detail;
   const goals = (localConcept.goals || concept?.goals) as string | undefined;
@@ -29,25 +29,22 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
 
   return (
     <div className="tk-ov">
-      <div className="tk-col">
+      <div className="ov2-top tk-col">
         {goals && (
           <section className="pp-block pp-block--note tk-goal">
             <h2 className="ds-label tk-sec-label">Цель терапии</h2>
             <p className="tk-text">{goals}</p>
-            <button className="ds-link" onClick={() => setClientTab('concept')}>Открыть концептуализацию →</button>
           </section>
         )}
 
         <ClientMemoCard key={String(selectedClient.telegramId)} client={selectedClient} detail={detail} open={memoOpen} />
+      </div>
 
-        <OverviewSchemas ids={activeSchemaIds} />
-        <OverviewModes ids={activeModeIds} onEdit={() => setClientTab('concept')} />
-
+      <div className="ov2-work tk-col">
         {notes.length > 0 && (
           <section className="pp-block tk-leaf">
             <div className="ds-head-row tk-card-head">
               <SignHead kind="pebbles" className="tk-sec-title">Заметка сессии</SignHead>
-              <button className="ds-link" onClick={() => setClientTab('sessions')}>Все заметки →</button>
             </div>
             {/* Запись без текста (#1330) — названия пунктов «Что делали». */}
             <div className="tk-note-text">{notes[0].text || normalizeSessionWork(notes[0].work).map(workTitle).join(' · ')}</div>
@@ -59,9 +56,10 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
 
         {clientDiary.length > 0 && <OverviewEntries entries={diaryPreview(clientDiary)} onAll={() => setClientTab('client_notes')} />}
         {isEmpty && <button type="button" className="ds-link" onClick={() => setClientTab('concept')}>Заполнить концептуализацию →</button>}
+        <ClientOverviewSidebar selectedClient={selectedClient} detail={detail} />
       </div>
 
-      <ClientOverviewSidebar selectedClient={selectedClient} detail={detail} />
+      <div className="ov2-formula tk-col"><ClientOverviewFormula detail={detail} /></div>
     </div>
   );
 }

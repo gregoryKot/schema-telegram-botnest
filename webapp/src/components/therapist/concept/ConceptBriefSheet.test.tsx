@@ -106,7 +106,7 @@ describe('ClientConceptTab: экран «Главное»', () => {
     expect(within(sheet()!).getByText('Пока пусто: Актуальные проблемы')).toBeTruthy();
     expect(within(sheet()!).queryByText('—')).toBeNull();
     // схемы — группами по доменам с чертой оттенка, как на «Обзоре» (SelectedSchemas)
-    expect(within(card('Схемы')).getByText('Неуспешность').closest('.tcp-sch-dom.tone-border')).toBeTruthy();
+    expect(within(card('Схемы')).getByText('Неуспешность').closest('.tg-row.tone-border')).toBeTruthy();
     // ни подложек, ни знаков разделов: цвет — только черта группы (у режима — оттенок его группы)
     for (const r of within(sheet()!).getAllByRole('region')) {
       expect(r.className).toBe('tcp-brief-card');

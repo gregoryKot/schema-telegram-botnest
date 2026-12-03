@@ -1,0 +1,12 @@
+/* Выбранное группами (домен схем, группа режимов): строка на группу — тихая подпись слева, названия справа,
+   черта оттенка группы (.tone-border). Узкий контейнер — подпись над названиями. Цвет только в черте. */
+.tg-list { container-type: inline-size; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tg-row { display: grid; grid-template-columns: 11em minmax(0, 1fr); column-gap: 12px; align-items: baseline; min-width: 0; padding: 1px 0 1px 14px; border-left: 3px solid; font-size: 15px; line-height: 1.45; }
+.tg-name { font-size: 13px; color: var(--text-sub); overflow-wrap: break-word; }
+.tg-name .cg-link { text-align: left; }
+.tg-items { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.tg-items > li { overflow-wrap: break-word; }
+.tg-list .tg-more { align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; }
+@container (max-width: 26em) { .tg-row { grid-template-columns: minmax(0, 1fr); row-gap: 4px; } }
+/* «Главное»: крупнее кегль, подпись остаётся тихой. */
+.tcp-brief-card .tg-row { font-size: 17px; }

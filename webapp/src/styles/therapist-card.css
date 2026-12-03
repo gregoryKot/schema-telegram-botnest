@@ -68,12 +68,7 @@
    выше: на телефоне холста нет). Сверка полей — therapistCard.test.ts. */
 
 /* ── Обзор ───────────────────────────────────────────────────────────────── */
-/* Две колонки 1.6fr / 1fr: слева блоки, справа встречи, трекер и тихие действия. Узко — одна колонка. */
-.tk-ov {
-  display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start;
-  gap: 40px; padding: 40px var(--tk-gutter) 64px; max-width: var(--tk-max); box-sizing: border-box;
-}
-@media (max-width: 1023px) { .tk-ov { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+/* Раскладка групп «Обзора» (.tk-ov, .ov2-*) — client-overview.css. */
 .tk-col { display: flex; flex-direction: column; gap: 0; min-width: 0; }
 /* Блоки колонки — через одну линию сверху: у блока нижней линии нет, у первого нет и верхней. */
 .tk-col > .pp-block, .tk-col > .tk-sec { border-width: 1px 0 0; padding: 18px 0 20px; }
@@ -81,14 +76,12 @@
 .tk-quick { display: flex; gap: 8px; flex-wrap: wrap; }
 .tk-card-head { margin-bottom: 12px; }
 .tk-sec-label { margin: 0; }
-/* Заголовок блока — Literata, на ступень выше подписи группы (.ds-label); счётчик стоит рядом, ссылка уходит вправо. */
+/* Заголовок блока — Literata, на ступень выше подписи (.ds-label). */
 .tk-sec-title { margin: 0; font: 400 20px/1.25 var(--serif); color: var(--text); }
-.tk-sec-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 16px; }
-.tk-sec-head > .ds-link { margin-left: auto; }
 /* Пустая сводка — тихая строка под предыдущим блоком, без своей линии; заголовок — словом в строке. */
 .tk-col > .pp-block.tk-done-empty { border-top-width: 0; padding-top: 0; }
 .tk-sec-inline { display: inline; margin: 0; font: inherit; font-weight: 600; color: var(--text-sub); }
-/* Цель терапии — текст Literata, ссылка на концептуализацию слева под ним. */
+/* Цель терапии — текст Literata. */
 .pp-block.tk-goal { gap: 0; }
 .tk-text { margin: 8px 0 2px; font: 400 20px/1.35 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .tk-goal .ds-link { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; }
@@ -185,7 +178,6 @@
   .tk-name--long { -webkit-line-clamp: 4; }
   .tk-badges { gap: 6px; }
   /* «Обзор» на 390 — не длиннее «до» (ревью r1: было +11%): плотнее промежутки, строки списков и «Встречи». */
-  .tk-ov { padding: 20px 16px 24px; gap: 16px; }
   .tk-col { gap: 0; }
   .tk-side { gap: 16px; }
   /* Ссылка строки «Встреч» на телефоне — тап-цель 44, она и задаёт высоту строки: свои поля не нужны. */

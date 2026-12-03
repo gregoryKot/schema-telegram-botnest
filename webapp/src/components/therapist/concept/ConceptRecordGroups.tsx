@@ -33,9 +33,9 @@ export function RecordGroups({ kind, focus, groups, preview, editor }: {
   return (
     <div className="tcp-rec">
       {groups.map((g) => (
-        <div key={g.id} className="tcp-sch-dom tone-border" style={{ '--h': g.hue } as CSSProperties}>
-          <div className="tcp-sch-head"><span className="ds-label">{g.name}</span></div>
-          <ul className="tcp-sch-list">
+        <div key={g.id} className="tcp-rec-dom tone-border" style={{ '--h': g.hue } as CSSProperties}>
+          <div className="tcp-rec-head"><span className="ds-label">{g.name}</span></div>
+          <ul className="tcp-rec-list">
             {g.items.map((s) => {
               const open = openId === s.id;
               const text = preview(s.id);
