@@ -209,7 +209,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **Согласие на ПДн из формы «Написать» хранится на сервере** (PR #TBD) — форма шлёт `privacyAccepted`/`pdConsentAccepted` и документы (`shared/src/booking/leadConsent.ts`), `BookingDto` без них — 400, `IntroLead` пишет `consentAt`, `privacyDoc`, `pdConsentDoc`.
+- ✅ **Согласие на ПДн из формы «Написать» хранится на сервере** (PR #2164) — форма шлёт `privacyAccepted`/`pdConsentAccepted` и документы (`shared/src/booking/leadConsent.ts`), `BookingDto` без них — 400, `IntroLead` пишет `consentAt`, `privacyDoc`, `pdConsentDoc`.
 - ✅ **Одна залитая кнопка на пустых «Заданиях» на телефоне** (PR #2162) — назначение несёт только «+ Задание» шапки (`ClientQuickActions.tsx`, любая ширина); `ClientTasksTab.tsx` своих «Назначить первое задание» и «+ Назначить» больше не рисует; фиксирует `ClientTasksTab.primary.test.tsx`.
 - ✅ **Все клиенты: «требуют внимания» — выше остальных** — `sortRoster` (`webapp/src/components/therapist/rosterOrder.ts`) ставит их первой группой на всех ширинах (и в сайдбаре); внутри групп порядок прежний; тест — `rosterModel.test.ts`.
 - ✅ **«Карта режимов» на «Обзоре» клиента — строкой, как в «Концептуализации»** (PR #2159) — `OverviewModes` в `webapp/src/components/therapist/ClientOverviewSchemas.tsx` берёт `SelectedModes`; `PaperGroups` и его стили удалены.
