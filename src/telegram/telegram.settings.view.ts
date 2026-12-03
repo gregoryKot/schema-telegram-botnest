@@ -10,6 +10,10 @@ import { utcOffsetLabel } from '../notification/tz-offset';
 import { NOTIFY_TIMEZONES } from '../notification/notify-timezones';
 import { remindersOn, summaryOn } from '../notification/notify-toggles';
 import { cityLabel } from '../booking/client-timezone';
+import {
+  adsSettingsButton,
+  adsSettingsLine,
+} from './telegram.ads-consent.view';
 
 // Кнопки пояса — общий список выбора (src/notification/notify-timezones.ts).
 export const TIMEZONES = NOTIFY_TIMEZONES;
@@ -57,6 +61,7 @@ export async function buildSettingsView(
     `Тихие часы: ${quietLine}`,
     `Часовой пояс: ${tz} (${utcLabel})`,
     `Обращение: на «${isVy ? 'вы' : 'ты'}»`,
+    adsSettingsLine(s.adsConsentAt != null),
   ];
   const keyboard = Markup.inlineKeyboard([
     [
@@ -87,6 +92,7 @@ export async function buildSettingsView(
         `settings:addr:${isVy ? 'ty' : 'vy'}`,
       ),
     ],
+    [adsSettingsButton(s.adsConsentAt != null)],
   ]);
   return { text: lines.join('\n'), keyboard };
 }

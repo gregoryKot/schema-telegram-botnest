@@ -55,6 +55,8 @@
 //                   GuideMarksService.trackAdded при создании (не при правке),
 //                   meta.kind — GUIDE_MARK_KINDS (src/therapy/guide-mark-address.ts),
 //                   meta.fragment: true — выделенный фрагмент, а не раздел.
+//   ads_consent   — согласие на рекламные рассылки дано или отозвано (meta.on,
+//                   meta.source: bot|site|ad), пишет AdsConsentService.
 export const SERVER_EVENTS = [
   'auth_rejected',
   'client_error',
@@ -71,6 +73,7 @@ export const SERVER_EVENTS = [
   'messenger_launch_failed',
   'ysq_data_deleted',
   'guide_mark_added',
+  'ads_consent',
 ] as const;
 
 // meta этих событий пишет только сервер: «Напомню через час» — бот, запуск в
@@ -83,4 +86,5 @@ export const SERVER_META_EVENTS: ReadonlySet<string> = new Set([
   'reminder_snoozed',
   'ysq_data_deleted',
   'guide_mark_added',
+  'ads_consent',
 ]);

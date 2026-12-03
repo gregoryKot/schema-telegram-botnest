@@ -4,6 +4,7 @@ import type { Logger } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { Markup, type Context, type Telegraf } from 'telegraf';
 import type { AccountService } from '../bot/account.service';
+import type { BroadcastKind } from '../bot/ads-consent.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import { isAdminSender } from '../utils/admin-alert';
 import { failCallback } from './callback-failure';
@@ -40,6 +41,10 @@ const STATUS_RU: Record<string, string> = {
 
 type RunCounts = { status: string } & BroadcastResult;
 
+/** Неизвестный тип — рекламный: узкий круг надёжнее широкого. */
+export const asKind = (k: string): BroadcastKind =>
+  k === 'service' ? 'service' : 'ads';
+
 export function runSummary(r: RunCounts): string {
   const base = `Эта рассылка ${STATUS_RU[r.status] ?? r.status}`;
   const counts = ['done', 'failed', 'interrupted'].includes(r.status)
@@ -52,8 +57,8 @@ export function runSummary(r: RunCounts): string {
   return `${base}${counts}. ${resumable ? 'Дослать оставшимся: /broadcast_resume' : 'Повторно не отправляется.'}`;
 }
 
-export async function recipients(d: BroadcastCmdDeps) {
-  const ids = await d.accountService.getBroadcastUserIds();
+export async function recipients(d: BroadcastCmdDeps, kind: BroadcastKind) {
+  const ids = await d.accountService.getBroadcastUserIds(kind);
   // Порядок по userId — на нём держится курсор продолжения.
   const userIds = [...ids].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   // Адрес в Telegram — не userId: у входа через Google, почту и MAX он в веб-диапазоне.
@@ -94,7 +99,7 @@ export async function claimAndLaunch(
     const run = await d.prisma.broadcastRun.findUniqueOrThrow({
       where: { id },
     });
-    const { userIds, chatIds } = await recipients(d);
+    const { userIds, chatIds } = await recipients(d, asKind(run.kind));
     const { cursor, sent, failed, skipped } = run; // снимок до записи хода
     const todo = userIds.filter((u) => cursor === null || u > cursor);
     // Счёт прогона = уже записанное + эта часть; limited — только свежий.

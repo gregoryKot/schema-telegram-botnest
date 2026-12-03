@@ -89,6 +89,8 @@ model User {
   notifyTimezoneChosen   Boolean  @default(false) // пояс выбран руками; false — следует за поясом устройства (/api/init)
   notifyReminderEnabled  Boolean  @default(true)
   notifySummaryEnabled   Boolean  @default(true) // «Итоги дня»: сводка после заполнения, вехи, «с возвращением» (R2, решение Р1)
+  /// Отдельное согласие на рекламные рассылки (ч.1 ст.18 38-ФЗ): null — нет; дата — доказательство (src/bot/ads-consent.service.ts)
+  adsConsentAt           DateTime?
   notifyWeeklyRepeatEnabled Boolean @default(true) // «Повторы недели»: раз в неделю — что чаще всего повторялось
   // ── Adaptive notification cadence ────────────────────────────────────────
   notifyFrequency        Int      @default(0)  // выбор юзера: 0=каждый день,1=через день,2=2×/нед,3=раз/нед — потолок для адаптации
@@ -1258,6 +1260,8 @@ model BroadcastRun {
   adminId    BigInt
   text       String
   recipients Int
+  /// service — о самом сервисе, всем по BOT_WRITES_TO; ads — реклама, только с adsConsentAt
+  kind       String    @default("service")
   /// pending (ждёт подтверждения) | running | done | failed | cancelled | interrupted (рестарт посреди прогона, telegram.broadcast-reaper.ts)
   status     String    @default("pending")
   sent       Int       @default(0)

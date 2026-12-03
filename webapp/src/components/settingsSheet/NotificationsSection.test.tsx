@@ -120,4 +120,34 @@ describe('NotificationsSection (сайт)', () => {
       expect(openSubView).toHaveBeenCalledWith('tz');
     });
   });
+
+  // Реклама — только с отдельного согласия (38-ФЗ ст.18): по умолчанию выключено.
+  describe('«Рекламные сообщения»', () => {
+    it('по умолчанию выключено; включение шлёт adsConsent: true', () => {
+      const patch = vi.fn();
+      renderSection(settings({ telegramLinked: true }), vi.fn(), patch);
+      expect(switchOf('Рекламные сообщения').getAttribute('aria-checked')).toBe('false');
+      fireEvent.click(switchOf('Рекламные сообщения'));
+      expect(patch).toHaveBeenCalledWith({ adsConsent: true });
+    });
+
+    it('согласие дано — отзыв одним нажатием', () => {
+      const patch = vi.fn();
+      renderSection(settings({ telegramLinked: true, adsConsent: true }), vi.fn(), patch);
+      fireEvent.click(switchOf('Рекламные сообщения'));
+      expect(patch).toHaveBeenCalledWith({ adsConsent: false });
+    });
+
+    it('без Telegram тумблера нет: рассылка идёт только туда', () => {
+      renderSection(settings({ telegramLinked: false }));
+      expect(screen.queryByText('Рекламные сообщения')).toBeNull();
+    });
+
+    it('Telegram отвязан, а согласие осталось — отозвать всё равно можно', () => {
+      const patch = vi.fn();
+      renderSection(settings({ telegramLinked: false, adsConsent: true }), vi.fn(), patch);
+      fireEvent.click(switchOf('Рекламные сообщения'));
+      expect(patch).toHaveBeenCalledWith({ adsConsent: false });
+    });
+  });
 });

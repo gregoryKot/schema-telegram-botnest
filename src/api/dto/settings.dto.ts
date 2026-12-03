@@ -24,6 +24,10 @@ export class UpdateSettingsDto {
   notifyEnabled?: boolean;
 
   @IsOptional()
+  @IsBoolean()
+  adsConsent?: boolean; // отдельное согласие на рекламу (AdsConsentService)
+
+  @IsOptional()
   @IsInt()
   @Min(0)
   @Max(23)

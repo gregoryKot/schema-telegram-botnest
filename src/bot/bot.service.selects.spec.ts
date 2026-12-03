@@ -98,6 +98,7 @@ describe('BotService.getUserSettings — набор полей', () => {
         notifyTimezone: true,
         notifyReminderEnabled: true,
         notifySummaryEnabled: true,
+        adsConsentAt: true,
         notifyWeeklyRepeatEnabled: true,
         notifyFrequency: true,
         notifyQuietStart: true,

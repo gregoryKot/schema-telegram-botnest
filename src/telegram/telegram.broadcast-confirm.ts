@@ -11,46 +11,62 @@ import {
   RUN_ID,
   type BroadcastCmdDeps,
 } from './telegram.broadcast-launch';
+import { adsBroadcastText } from './telegram.ads-consent.view';
 
 export const BROADCAST_SEND = 'bc_send';
 export const BROADCAST_CANCEL = 'bc_cancel';
+// Служебная — о самом сервисе, всем; рекламная (платные услуги, сторонние
+// предложения) — только давшим согласие, с пометкой и отказом (38-ФЗ ст.18).
+export const BROADCAST_COMMAND = {
+  service: 'broadcast',
+  ads: 'broadcast_ads',
+} as const;
+const KIND_TITLE = {
+  service: 'Служебная рассылка (всем)',
+  ads: 'Рекламная рассылка (только с согласием)',
+} as const;
 
 export function registerBroadcast(d: BroadcastCmdDeps): void {
   registerBroadcastResume(d);
-  d.bot.command('broadcast', async (ctx) => {
-    try {
-      if (!isAdminSender(ctx.from)) {
-        await ctx.reply('⛔ Нет доступа');
-        return;
+  for (const kind of ['service', 'ads'] as const) {
+    const cmd = BROADCAST_COMMAND[kind];
+    d.bot.command(cmd, async (ctx) => {
+      try {
+        if (!isAdminSender(ctx.from)) {
+          await ctx.reply('⛔ Нет доступа');
+          return;
+        }
+        const raw = (ctx.message as { text?: string } | undefined)?.text
+          ?.slice(`/${cmd} `.length)
+          .trim();
+        if (!raw) {
+          await ctx.reply(`Текст пустой. Формат: /${cmd} <сообщение>`);
+          return;
+        }
+        const text = kind === 'ads' ? adsBroadcastText(raw) : raw;
+        const { userIds, chatIds } = await recipients(d, kind);
+        const run = await d.prisma.broadcastRun.create({
+          data: {
+            adminId: await d.accountService.canonicalUserId(ctx.from.id),
+            text,
+            kind,
+            recipients: chatIds.size,
+          },
+          select: { id: true },
+        });
+        await ctx.reply(
+          `${KIND_TITLE[kind]}, предпросмотр:\n\n${text}\n\nПолучателей в Telegram: ${chatIds.size} из ${userIds.length}. Отправить?`,
+          Markup.inlineKeyboard([
+            Markup.button.callback('Отправить', `${BROADCAST_SEND}:${run.id}`),
+            Markup.button.callback('Отмена', `${BROADCAST_CANCEL}:${run.id}`),
+          ]),
+        );
+      } catch (err) {
+        d.logger.error('broadcast command failed', err);
+        await ctx.reply('❌ Ошибка рассылки').catch(() => null);
       }
-      const text = (ctx.message as { text?: string } | undefined)?.text
-        ?.slice('/broadcast '.length)
-        .trim();
-      if (!text) {
-        await ctx.reply('Текст пустой. Формат: /broadcast <сообщение>');
-        return;
-      }
-      const { userIds, chatIds } = await recipients(d);
-      const run = await d.prisma.broadcastRun.create({
-        data: {
-          adminId: await d.accountService.canonicalUserId(ctx.from.id),
-          text,
-          recipients: chatIds.size,
-        },
-        select: { id: true },
-      });
-      await ctx.reply(
-        `Предпросмотр рассылки:\n\n${text}\n\nПолучателей в Telegram: ${chatIds.size} из ${userIds.length}. Отправить?`,
-        Markup.inlineKeyboard([
-          Markup.button.callback('Отправить', `${BROADCAST_SEND}:${run.id}`),
-          Markup.button.callback('Отмена', `${BROADCAST_CANCEL}:${run.id}`),
-        ]),
-      );
-    } catch (err) {
-      d.logger.error('broadcast command failed', err);
-      await ctx.reply('❌ Ошибка рассылки').catch(() => null);
-    }
-  });
+    });
+  }
 
   d.bot.action(
     new RegExp(`^(${BROADCAST_SEND}|${BROADCAST_CANCEL}):(.+)$`),
