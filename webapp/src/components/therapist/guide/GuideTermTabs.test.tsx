@@ -45,7 +45,7 @@ describe('имена во вкладках карточки клиента — �
   });
 
   it('сводка «Что было сделано» несёт id техники для ссылки', () => {
-    const { done } = workSummary([{ day: '2026-11-01', rows: [{ source: 'work', noteId: 1, item: work({ kind: 'technique', refId: TECHNIQUE, customName: undefined }) }] }]);
+    const { done } = workSummary([{ day: '2026-11-01', rows: [{ source: 'work', day: '2026-11-01', noteId: 1, item: work({ kind: 'technique', refId: TECHNIQUE, customName: undefined }) }] }]);
     expect(done[0]).toMatchObject({ kind: 'technique', refId: TECHNIQUE });
   });
 
