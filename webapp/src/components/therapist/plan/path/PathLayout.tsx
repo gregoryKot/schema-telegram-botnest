@@ -11,6 +11,7 @@ import { PathCreateSheet } from './PathCreateSheet';
 import { PathDraftSheet } from './PathDraftSheet';
 import type { DraftRow } from './pathDraftView';
 import { PathEmpty } from './PathEmpty';
+import { PathRemove } from './PathRemove';
 import type { PlanItems } from '../usePlanItems';
 import { PathTimeline } from './PathTimeline';
 import type { PathState } from './usePath';
@@ -55,6 +56,7 @@ export function PathLayout({ path, plan, items, renderRow, draft }: Props) {
   const templates = useMemo(() => buildPathTemplates(tr), [tr]);
   const [creating, setCreating] = useState(false);
   const [drafting, setDrafting] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const current = path.path;
 
   let content;
@@ -75,7 +77,8 @@ export function PathLayout({ path, plan, items, renderRow, draft }: Props) {
         <div><button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={() => setDrafting(true)}>Предложить по концептуализации</button></div>
       )}
       {content}
-      {path.error && !creating && <div className="tb-error" role="alert">{path.error}</div>}
+      {current && <PathRemove path={path} onRemoved={plan.reload} onOpenChange={setRemoving} />}
+      {path.error && !creating && !removing && <div className="tb-error" role="alert">{path.error}</div>}
       {creating && (
         <PathCreateSheet
           templates={templates} busy={path.busy} error={path.error}

@@ -12,7 +12,7 @@ import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planIte
 
 const h = vi.hoisted(() => ({
   getTherapyPath: vi.fn(), createTherapyPath: vi.fn(), updatePathPhase: vi.fn(), advancePathPhase: vi.fn(),
-  addPathPhase: vi.fn(), setTherapyPathStart: vi.fn(), deletePathPhase: vi.fn(), reorderPathPhases: vi.fn(), trackEvent: vi.fn(),
+  addPathPhase: vi.fn(), setTherapyPathStart: vi.fn(), deletePathPhase: vi.fn(), deleteTherapyPath: vi.fn(), reorderPathPhases: vi.fn(), trackEvent: vi.fn(),
 }));
 vi.mock('../../../../api', () => ({ api: h, reportClientError: vi.fn() }));
 
@@ -28,10 +28,11 @@ const path = (phases: PathPhase[]): TherapyPath => ({
   id: 1, clientId: '7', startDate: '2026-11-02', templateId: 'general', phases, createdAt: '', updatedAt: '',
 });
 const items: PlanItem[] = [];
+const planReload = vi.fn();
 
 function Harness() {
   const state = usePath(7);
-  return <PathLayout path={state} plan={{ busyId: null } as PlanItems} items={items} renderRow={(i) => <div key={i.id}>{i.text}</div>} />;
+  return <PathLayout path={state} plan={{ busyId: null, reload: planReload } as unknown as PlanItems} items={items} renderRow={(i) => <div key={i.id}>{i.text}</div>} />;
 }
 const renderLayout = () => render(<MemoryRouter><Harness /></MemoryRouter>);
 
@@ -139,6 +140,21 @@ describe('PathLayout', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
       await waitFor(() => expect(h.addPathPhase).toHaveBeenCalledWith(7, { name: 'Поддержка', goal: null, weeks: 4, templatePhaseId: null }));
     });
+  });
+
+  it('«Удалить путь»: только после подтверждения; дальше — пустое состояние и перечитанный план', async () => {
+    h.getTherapyPath.mockResolvedValue({ path: path([phase({ id: 1 })]) });
+    h.deleteTherapyPath.mockResolvedValue(undefined);
+    renderLayout();
+    fireEvent.click(await screen.findByRole('button', { name: 'Удалить путь' }));
+    expect(screen.getByText(/Это нельзя отменить/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+    expect(h.deleteTherapyPath).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить путь' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
+    await waitFor(() => expect(h.deleteTherapyPath).toHaveBeenCalledWith(7));
+    await screen.findByRole('button', { name: 'Собрать путь' });
+    expect(planReload).toHaveBeenCalledTimes(1);
   });
 
   it('текущая фаза дольше плана: тихая строка и «Сдвинуть сроки» шлёт один PATCH с новым сроком', async () => {
