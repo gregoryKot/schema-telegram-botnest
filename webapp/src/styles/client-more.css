@@ -3,7 +3,7 @@
 .cm-page > .cm-head { gap: 10px; }
 /* Тело — колонкой с зазором страницы (на телефоне: дети были детьми .ds-page). */
 .cm-body { display: flex; flex-direction: column; gap: inherit; }
-@media (min-width: 1024px) { .cm-page { max-width: 1200px; } .cm-head .ds-h1 { font-size: 40px; } }
+@media (min-width: 1024px) { .cm-page { max-width: 1200px; } }
 /* Мост к терапевту в теле «Ещё» (уже 2/3 разворота): колонкой, как на телефоне. */
 @media (min-width: 1024px) { .cm-body .th-card.ds-spread { display: flex; } .cm-body .th-card .th-card-body { display: contents; } .cm-body .th-card > .pp-block-head { justify-content: space-between; } }
 /* Подпись строки: последняя строка — не из одного слова. Знак продукта у «Зачем это всё» — без плитки, в габарите
