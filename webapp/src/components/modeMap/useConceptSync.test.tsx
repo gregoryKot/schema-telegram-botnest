@@ -59,13 +59,13 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 describe('useConceptSync — холст → поля', () => {
   it('пока концептуализация грузится — скелетон строки, без текста и кнопок', () => {
     getConceptualization.mockReturnValue(new Promise(() => {}));
-    const { container } = render(<Harness nodes={[CHILD]} />);
+    const { container } = render(<Harness nodes={[CHILD]} kind="concept" />);
     expect(container.querySelector('.mm2-sync[aria-busy="true"] .skel')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('открытие карты ничего не пишет, даже если на ней режим, которого нет в полях', async () => {
-    render(<Harness nodes={[CHILD, CRITIC]} />);
+    render(<Harness nodes={[CHILD, CRITIC]} kind="concept" />);
     await settle();
     await waitDelay();
     expect(appendConceptualization).not.toHaveBeenCalled();
