@@ -25,7 +25,7 @@ const DEFAULT_TOPICS_A: MarqueeTopic[] = [
   { label: 'Отзывы', href: '/reviews' },
 ];
 const DEFAULT_TOPICS_B: MarqueeTopic[] = [
-  { label: 'Безопасная среда', href: '#about' },
+  { label: 'Безопасная среда', href: '#trust' },
   { label: 'Глубинная работа', href: '#approach' },
   { label: 'Ранние убеждения', href: '#approach' },
   { label: 'Режимы и схемы', href: '#approach' },

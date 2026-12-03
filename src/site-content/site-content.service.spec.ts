@@ -143,7 +143,7 @@ describe('SiteContentService — сохранение (set) и read-after-write'
     expect(content.marqueeTopicsA).toEqual(topicsA);
     expect(content.marqueeTopicsB[0]).toEqual({
       label: 'Безопасная среда',
-      href: '#about',
+      href: '#trust',
     }); // дефолт B не тронут
   });
 
