@@ -109,8 +109,8 @@ export class BookingService {
     await assertWithinAvailability(this.prisma, dto.startsAt, dto.durationMin);
     const price = await resolveBookingPrice(this.pricing, dto);
     const { isFree, manual, amount, heldUntil } = price;
-    // Прод без Robokassa или платная цена не задана: отказ ДО INSERT (иначе
-    // HELD держит слот 15 минут). Вне рублей Robokassa не нужна (manual).
+    // Платная цена не задана: отказ ДО INSERT. Robokassa для брони не нужна
+    // (manual, решение 2026-12-03).
     await assertBookingPayable(
       this.robokassa,
       this.notify,

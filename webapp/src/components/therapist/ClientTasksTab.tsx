@@ -12,6 +12,7 @@ import { therapistClosesTask, useTherapistTaskActions } from '../../../../shared
 import type { ClientDetail } from './clientSheetTypes';
 import { isOpenStatus, orderTasks, taskMeta, taskStatus } from './taskModel';
 import { TaskArt } from './TabTitle';
+import { TaskTitleText } from './TaskTitleText';
 import { PaperEmpty } from '../art/PaperEmpty';
 import { Check } from '../art/PaperArtSigns';
 import { TaskStatusBadge } from '../TaskStatusBadge';
@@ -68,7 +69,7 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFo
                 <div key={t.id} className={`ds-card ds-card--row cp-task tb-task${status === 'done' ? ' cp-task--done' : ''}`}>
                   <TaskArt task={t} pending={status !== 'done'} />
                   <div className="cp-task-body">
-                    <div className="cp-task-title tb-task-text">{resolveTaskDisplayText(t, 'full')}</div>
+                    <div className="cp-task-title tb-task-text"><TaskTitleText task={t} /></div>
                     <div className="tb-task-meta">
                       <span className="tb-meta">{taskMeta(t, status, today)}</span>
                       {status !== 'active' && <TaskStatusBadge status={status} paper />}

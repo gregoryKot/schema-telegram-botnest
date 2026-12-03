@@ -151,7 +151,7 @@ describe('JourneyView — герой от площадки', () => {
     };
     render(view(7, kit));
     expect(screen.getByText('свой герой 7')).toBeTruthy();
-    expect(screen.getByText('Неделя')).toBeTruthy();
+    expect(screen.getByText('Всё время')).toBeTruthy();
     cleanup();
     render(view(0, kit));
     expect(screen.getByText(/свой пустой: Всё, чт/)).toBeTruthy();
@@ -210,7 +210,7 @@ describe('JourneyView — заполненный путь', () => {
     );
     fireEvent.click(screen.getByText('Дневники'));
     expect(setGroup).toHaveBeenCalledWith('diary');
-    fireEvent.click(screen.getByText('Неделя'));
+    fireEvent.click(screen.getByText('Всё время'));
     expect(setPeriod).toHaveBeenCalledWith('week');
   });
 
@@ -277,8 +277,8 @@ describe('JourneyView — заполненный путь', () => {
   });
 });
 
-describe('JourneyView — плитки счётчиков 2×3', () => {
-  it('показывает не больше шести самых частых занятий, без эмодзи на экране', () => {
+describe('JourneyView — плитки счётчиков', () => {
+  it('показывает не больше трёх самых частых занятий, без эмодзи на экране', () => {
     const stats: JourneyStatRow[] = Array.from({ length: 8 }, (_, i) => ({
       type: `t${i}`,
       emoji: '🌱',
@@ -302,7 +302,7 @@ describe('JourneyView — плитки счётчиков 2×3', () => {
       />,
     );
     expect(screen.getAllByTestId('stat').map((n) => n.textContent)).toEqual(
-      stats.slice(0, 6).map((s) => `${s.count} ${s.label}`),
+      stats.slice(0, 3).map((s) => `${s.count} ${s.label}`),
     );
     expect(container.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
   });
@@ -328,6 +328,7 @@ describe('JourneyView — плитки счётчиков 2×3', () => {
     const on = screen
       .getAllByRole('button', { pressed: true })
       .map((b) => b.textContent);
-    expect(on).toEqual(['Неделя', 'Дневники']);
+    expect(on).toEqual(['Дневники']);
+    expect(screen.getByLabelText(/Период: Неделя/)).toBeTruthy();
   });
 });

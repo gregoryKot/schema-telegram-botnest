@@ -123,7 +123,7 @@ describe('ClientBookingSheet', () => {
     expect(onBooked).toHaveBeenCalledTimes(1);
   });
 
-  it('без оплаты (не рубли) — сразу «Записано» и управление записью', async () => {
+  it('без предоплаты — сразу «Записано» и управление записью', async () => {
     mockApi.clientBook.mockResolvedValue({
       cancelToken: 'tok', status: 'CONFIRMED', heldUntil: null, paymentUrl: null,
       manageUrl: 'https://kotlarewski.gr/booking/manage?token=tok',
@@ -137,9 +137,9 @@ describe('ClientBookingSheet', () => {
   });
 
   // R9: цена видна до «Записаться» — раньше лист её не показывал вовсе.
-  it('цена до записи: пояс России — рубли с оплатой онлайн, выбора валюты нет', async () => {
+  it('цена до записи: пояс России — рубли, запись подтвердится сразу, выбора валюты нет', async () => {
     renderSheet();
-    expect(await screen.findByText('Сессия — 4 000 ₽, оплата картой или СБП сразу после записи.')).toBeTruthy();
+    expect(await screen.findByText('Сессия — 4 000 ₽, запись подтвердится сразу: об оплате терапевт напишет перед встречей.')).toBeTruthy();
     expect(screen.queryByText('Я не в России — показать цену')).toBeNull();
   });
 

@@ -6,24 +6,20 @@ import { BOOKING_CURRENCY_CHOSEN_EVENT } from '../analytics/booking-events.const
 import {
   Currency,
   currencyFromTimeZone,
-  isOnlinePaymentCurrency,
   resolvePriceCurrency,
 } from './price-region';
 
-/** Сколько минут HELD-бронь держит слот в ожидании оплаты. */
-export const HOLD_MINUTES = 15;
-
 /**
- * Путь оплаты записи (решение владельца 2026-10-20): валюта берётся из пояса
- * посетителя; вне рублей онлайн-оплаты нет — бронь платной сессии подтверждается
- * сразу, а об оплате владелец договаривается сам (`manual`). При поясе без
- * места валюту может выбрать сам посетитель (Р5, resolvePriceCurrency).
+ * Путь оплаты записи (решение владельца 2026-12-03): предоплаты нет ни в одной
+ * валюте — платная бронь подтверждается сразу, об оплате владелец договаривается
+ * сам (`manual`). Валюта берётся из пояса посетителя; при поясе без места её
+ * может выбрать сам посетитель (Р5, resolvePriceCurrency).
  */
 export interface BookingPricePath {
   /** Бесплатное знакомство. */
   isFree: boolean;
   currency: Currency;
-  /** Платная сессия не в рублях: без Robokassa, подтверждена сразу. */
+  /** Платная сессия: без предоплаты, подтверждена сразу. */
   manual: boolean;
   /** Сумма счёта в `currency`; null у бесплатного знакомства. */
   amount: number | null;
@@ -36,22 +32,20 @@ export interface BookingPricePath {
 export async function resolveBookingPrice(
   pricing: Pick<PricingService, 'getPrice'>,
   dto: { type: SessionType; clientTimeZone?: string; currency?: Currency },
-  now = Date.now(),
 ): Promise<BookingPricePath> {
   const isFree = dto.type === SessionType.INTRO_15;
   // Невалидный пояс игнорируется, как при записи в Booking.clientTimeZone.
   const raw = dto.clientTimeZone;
   const tz = raw && isValidTimeZone(raw) ? raw : null;
   // Выбор валюты действует только при поясе без места: при настоящем поясе
-  // клиент из России не обойдёт предоплату, выбрав евро.
+  // цена по стране, а не по выбору.
   const currency = resolvePriceCurrency(tz, dto.currency);
   const explicit = currency !== currencyFromTimeZone(tz);
-  const manual = !isFree && !isOnlinePaymentCurrency(currency);
-  // Сумма фиксируется в брони сейчас: оплата сверяется с ней, а не с ценой на
-  // момент вебхука; та же сумма уходит в Robokassa (booking.checkout).
+  const manual = !isFree;
+  // Сумма фиксируется в брони сейчас, а не по цене на момент оплаты.
   const amount = isFree ? null : await pricing.getPrice(dto.type, currency);
-  const heldUntil =
-    isFree || manual ? null : new Date(now + HOLD_MINUTES * 60_000);
+  // HELD больше не создаётся (старые HELD-брони закрывает вебхук оплаты).
+  const heldUntil: Date | null = null;
   return { isFree, currency, manual, amount, heldUntil, explicit };
 }
 

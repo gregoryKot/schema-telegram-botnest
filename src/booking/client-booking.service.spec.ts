@@ -203,22 +203,22 @@ describe('ClientBookingService — кто может записаться', () =
 });
 
 describe('ClientBookingService.book — та же цепочка, что у /book', () => {
-  it('телеграм-клиент: имя из алиаса связи, контакт — ссылка по id; HELD + оплата', async () => {
+  it('телеграм-клиент: имя из алиаса связи, контакт — ссылка по id; сразу CONFIRMED, без оплаты', async () => {
     const { svc, created, notify, analytics } = make({
       relations: [active(TG_CLIENT, 'Аня (вторник)')],
       users: { [String(TG_CLIENT)]: { firstName: 'Anna' } },
     });
     const res = await svc.book(TG_CLIENT, INPUT);
 
-    expect(res.status).toBe('HELD');
-    expect(res.paymentUrl).toContain('robokassa');
+    expect(res.status).toBe('CONFIRMED');
+    expect(res.paymentUrl).toBeNull();
     expect(res.manageUrl).toBe(
       `https://kotlarewski.gr/booking/manage?token=${res.cancelToken}`,
     );
     const row = created[0];
     expect(row).toMatchObject({
       type: SessionType.SESSION_50,
-      status: 'HELD',
+      status: 'CONFIRMED',
       userId: TG_CLIENT,
       clientTelegramId: TG_CLIENT,
       clientChannel: 'telegram',
@@ -229,7 +229,7 @@ describe('ClientBookingService.book — та же цепочка, что у /boo
     expect(row.pdConsentAt).toBeInstanceOf(Date);
     expect(row.pdConsentDoc).toBe('/booking/consent');
     // Владелец видит клиента так же, как в кабинете: по алиасу.
-    const [plain] = notify.onAwaitingPayment.mock.calls[0] as unknown as [
+    const [plain] = notify.onConfirmed.mock.calls[0] as unknown as [
       { clientName: string; clientContact: string },
     ];
     expect(plain.clientName).toBe('Аня (вторник)');
@@ -237,7 +237,7 @@ describe('ClientBookingService.book — та же цепочка, что у /boo
     expect(analytics.track).toHaveBeenCalledWith(
       TG_CLIENT,
       'client_booking_created',
-      { status: 'held' },
+      { status: 'confirmed' },
     );
   });
 
@@ -261,7 +261,7 @@ describe('ClientBookingService.book — та же цепочка, что у /boo
       clientTelegramId: null,
       clientChannel: 'email',
     });
-    const [plain] = notify.onAwaitingPayment.mock.calls[0] as unknown as [
+    const [plain] = notify.onConfirmed.mock.calls[0] as unknown as [
       { clientName: string; clientContact: string },
     ];
     expect(plain).toMatchObject({
@@ -306,8 +306,7 @@ describe('ClientBookingService.book — та же цепочка, что у /boo
   });
 
   // R9 (хвост волны 7): выбор валюты при поясе без места — то же правило, что
-  // у /book. Раньше выбор до сервиса не доходил: UTC оставался в рублях с
-  // предоплатой, даже если человек не в России.
+  // у /book. Раньше выбор до сервиса не доходил: UTC оставался в рублях, даже если человек не в России.
   it('пояс без места + выбранные евро → бронь в евро, подтверждена сразу', async () => {
     const { svc, created } = make({ relations: [active(TG_CLIENT)] });
     const res = await svc.book(TG_CLIENT, {
@@ -319,16 +318,16 @@ describe('ClientBookingService.book — та же цепочка, что у /boo
     expect(created[0]).toMatchObject({ currency: 'EUR', status: 'CONFIRMED' });
   });
 
-  it('настоящий пояс России: выбор евро не действует — рубли и оплата', async () => {
+  it('настоящий пояс России: выбор евро не действует — рубли, подтверждена сразу', async () => {
     const { svc, created } = make({ relations: [active(TG_CLIENT)] });
     const res = await svc.book(TG_CLIENT, {
       ...INPUT,
       clientTimeZone: 'Europe/Moscow',
       currency: 'EUR',
     });
-    expect(res.status).toBe('HELD');
-    expect(res.paymentUrl).toContain('robokassa');
-    expect(created[0]).toMatchObject({ currency: 'RUB', status: 'HELD' });
+    expect(res.status).toBe('CONFIRMED');
+    expect(res.paymentUrl).toBeNull();
+    expect(created[0]).toMatchObject({ currency: 'RUB', status: 'CONFIRMED' });
   });
 });
 

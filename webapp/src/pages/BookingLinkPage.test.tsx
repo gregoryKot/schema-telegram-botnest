@@ -87,11 +87,11 @@ describe('BookingLinkPage — только сессия 50 минут', () => {
     expect(screen.queryByRole('button', { name: /^Сессия/ })).toBeNull();
   });
 
-  it('бронь идёт как платная сессия: кнопка «Оплатить … и записаться», без галочки знакомства', async () => {
+  it('бронь идёт как платная сессия: кнопка «Записаться», без галочки знакомства', async () => {
     render(<BookingLinkPage />);
     await screen.findByText('Выберите день');
     fireEvent.click(screen.getByText('12:00'));
-    expect(screen.getByRole('button', { name: /Оплатить .* и записаться/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Записаться на/ })).toBeTruthy();
     expect(screen.queryByRole('checkbox', { name: /Напишу вам/ })).toBeNull();
   });
 
@@ -111,7 +111,8 @@ describe('BookingLinkPage — только сессия 50 минут', () => {
     render(<BookingLinkPage />);
     await screen.findByText('Выберите день');
     fireEvent.click(screen.getByText('12:00'));
-    expect(screen.getByRole('button', { name: /Оплатить/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Записаться на/ })).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /Напишу вам/ })).toBeNull();
   });
 });
 

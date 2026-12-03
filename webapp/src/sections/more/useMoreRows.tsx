@@ -56,7 +56,7 @@ export function useMoreRows(d: MoreRowsDeps): { rows: Row[]; sheet: ReactNode; c
       : []),
     // Служебное — одной строкой внизу (compact): подписи не показываются.
     { id: 'profile', title: 'Профиль', sub: 'Портрет, терапевт, ближайшая встреча', onClick: () => d.onNavigate('profile'), phoneOnly: true },
-    { id: 'settings', title: 'Настройки', sub: 'Напоминания, обращение, данные', onClick: d.onOpenAdvanced },
+    { id: 'settings', title: 'Настройки', sub: 'Напоминания, обращение, данные', onClick: d.onOpenAdvanced, phoneOnly: true }, // на компьютере «Настройки» — в подвале левого меню
     { id: 'why', title: 'Зачем это всё', sub: 'Откуда это и что даёт каждое действие', onClick: d.onOpenWhy },
   ];
   return { rows, sheet: target.sheet, connected: target.connected };

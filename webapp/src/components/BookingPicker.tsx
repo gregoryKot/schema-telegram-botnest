@@ -28,7 +28,7 @@ import { CurrencyChoice } from './booking/CurrencyChoice';
 import { Chip } from './booking/Chip';
 import { fieldLabel as labelSt } from './booking/fieldLabelStyle';
 import { firstSlotDay, useBookingSlots } from '../../../shared/src/booking/useBookingSlots';
-import { bookingPriceView, doneCostNote, formatPriceSuffix, needsOnlinePayment, submitLabel, submitNote } from './booking/bookingPriceLabels';
+import { bookingPriceView, doneCostNote, formatPriceSuffix, submitLabel, submitNote } from './booking/bookingPriceLabels';
 
 const hintSt: React.CSSProperties = { fontSize: 12, color: 'var(--accent-red)', margin: '6px 0 0' };
 
@@ -230,17 +230,12 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
             onChange={(key, v) => { setConsents((c) => ({ ...c, [key]: v })); if (invalidField === key) setInvalidField(null); }}
           />
           {(status === 'error' || status === 'taken') && <BookingErrorNote kind={status} />}
-          {needsOnlinePayment(view) && (
-            <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '-8px 0 0' }}>
-              {localDayLabel(slot.startsAt, tz)}, {localTimeLabel(slot.startsAt, tz)} {submitTimeSuffix(tz)}
-            </p>
-          )}
           <Btn type="submit" disabled={status === 'loading'} size="lg"
             style={{
               alignSelf: 'flex-start',
               opacity: status === 'loading' ? 0.4 : (!name.trim() || !contact.trim() || missingConsent(consents) !== null || (sessionType === 'INTRO_15' && !confirmNotice)) ? 0.7 : 1,
             }}>
-            {submitLabel(view, status === 'loading', `Записаться на ${localDayLabel(slot.startsAt, tz).toLowerCase()}, ${localTimeLabel(slot.startsAt, tz)} ${submitTimeSuffix(tz)} →`)}
+            {submitLabel(status === 'loading', `Записаться на ${localDayLabel(slot.startsAt, tz).toLowerCase()}, ${localTimeLabel(slot.startsAt, tz)} ${submitTimeSuffix(tz)} →`)}
           </Btn>
           <p style={{ fontSize: 13, color: 'var(--text-faint)', margin: 0 }}>
             {submitNote(view)}
