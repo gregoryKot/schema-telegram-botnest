@@ -1,6 +1,5 @@
 // Реестр решений о выгрузке данных (право на переносимость, 152-ФЗ / GDPR
-// art.15,20). Парный к src/bot/user-data-tables.ts (удаление) и
-// src/auth/merge.service.ts (merge) — но с ДРУГИМ разрезом: не «какую таблицу
+// art.15,20). Парный к user-data-tables.ts и merge.service.ts — с ДРУГИМ разрезом: не «какую таблицу
 // зачистить», а «что человек ДОЛЖЕН увидеть в файле, а что осознанно
 // withhold». Гейт (export-policy.spec.ts) требует классификации КАЖДОЙ модели
 // с userId (то же множество, что в auth/table-registry.spec.ts), а не ищет
@@ -223,6 +222,7 @@ export const USER_EXPORT_SELECT = {
   notifyTimezoneChosen: true,
   notifyReminderEnabled: true,
   notifySummaryEnabled: true,
+  adsConsentAt: true,
   notifyWeeklyRepeatEnabled: true,
   notifyFrequency: true,
   notifyAdaptiveLevel: true,
@@ -250,6 +250,7 @@ export const USER_EXPORT_SELECT = {
   recoveryEmailVerifiedAt: true,
   totpEnabledAt: true,
   botBlockedAt: true,
+  telegramUnlinkedAt: true,
   deletedAt: true,
 } as const;
 

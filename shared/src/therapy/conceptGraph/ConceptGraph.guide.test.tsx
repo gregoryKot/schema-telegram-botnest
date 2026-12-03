@@ -92,7 +92,9 @@ describe('ConceptGraph: подсказки терапевту', () => {
       FIXTURE_GUIDE.betweenSessions[0],
       from,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Подробнее о режиме' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: /^Справочник: (?!Схема )/ }),
+    );
     expect(guide.onOpenMode).toHaveBeenCalledWith('vulnerable_child');
   });
 
@@ -102,7 +104,7 @@ describe('ConceptGraph: подсказки терапевту', () => {
     await screen.findByText(FIXTURE_GUIDE.goal);
     expect(screen.queryByRole('button', { name: /Дать заданием/ })).toBeNull();
     expect(
-      screen.queryByRole('button', { name: 'Подробнее о режиме' }),
+      screen.queryByRole('button', { name: /^Справочник: (?!Схема )/ }),
     ).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
     fireEvent.click(modeFigure('Карающий Критик'));
@@ -122,10 +124,10 @@ describe('ConceptGraph: подсказки терапевту по схеме', 
     expect(screen.getByText('Карточка схемы')).toBeTruthy();
     expect(screen.getByText('Дневник разлук')).toBeTruthy();
     expect(
-      screen.getByRole('button', { name: 'Подробнее о схеме' }),
+      screen.getByRole('button', { name: /^Справочник: Схема / }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole('button', { name: 'Подробнее о режиме' }),
+      screen.queryByRole('button', { name: /^Справочник: (?!Схема )/ }),
     ).toBeNull();
     expect(
       screen.queryByRole('button', { name: 'Взять за основу' }),
@@ -149,7 +151,7 @@ describe('ConceptGraph: подсказки терапевту по схеме', 
     renderGraph(guide);
     fireEvent.click(schemaFigure(ABANDONMENT));
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Подробнее о схеме' }),
+      await screen.findByRole('button', { name: /^Справочник: Схема / }),
     );
     expect(guide.onOpenSchema).toHaveBeenCalledWith('abandonment');
     expect(guide.onOpenMode).not.toHaveBeenCalled();
@@ -171,7 +173,7 @@ describe('ConceptGraph: подсказки терапевту по схеме', 
     expect(screen.getByText('Работа со стульями').tagName).toBe('SPAN');
     expect(screen.queryByRole('button', { name: /Дать заданием/ })).toBeNull();
     expect(
-      screen.queryByRole('button', { name: 'Подробнее о схеме' }),
+      screen.queryByRole('button', { name: /^Справочник: Схема / }),
     ).toBeNull();
   });
 });

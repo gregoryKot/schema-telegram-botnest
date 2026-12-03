@@ -54,6 +54,7 @@ export function NotificationsSection({ settings, tzLabel, patch, openSubView, le
           <button type="button" className="ds-link st-act st-go" onClick={() => leaveTo('/account')}>{unreachable.linkButton}</button>
         </div>
       )}
+      {(settings.telegramLinked || settings.adsConsent) && <SRow title="Рекламные сообщения" sub="Изредка в Telegram — о платных консультациях, с пометкой «Реклама». Выключено, пока не включено вручную" right={<Toggle label="Рекламные сообщения" on={settings.adsConsent === true} onClick={() => patch({ adsConsent: !settings.adsConsent })} />} />}
       {channel && (reminders || summary) && (
         <NotifyScheduleRows settings={settings} patch={patch} openSubView={openSubView} />
       )}

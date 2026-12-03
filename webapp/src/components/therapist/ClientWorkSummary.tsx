@@ -44,12 +44,12 @@ export function ClientWorkSummary({ detail }: { detail: ClientDetail }) {
     { label: 'Потребности', items: named('need', summary.needs, (id) => needData[id]?.name) },
   ].filter((row) => row.items.length > 0);
 
-  // Пусто — одна тихая строка без шапки и линии.
-  if (isEmptySummary(summary) && !work.failed && !marksFailed) return <section className="pp-block tk-leaf tk-done-empty"><div className="ds-sub"><h2 className="tk-sec-inline">Что было сделано</h2> — пока пусто. Сводка собирается из «Что делали» в итогах сессий и отметок «Делали сегодня» в концептуализации.</div></section>;
+  // Пусто — блока нет (объяснять нечего); сбой загрузки показываем.
+  if (isEmptySummary(summary) && !work.failed && !marksFailed) return null;
   return (
     <section className="pp-block tk-leaf">
       <div className="ds-head-row tk-card-head">
-        <h2 className="tk-sec-title">Что было сделано</h2>
+        <h2 className="ds-label tk-sec-label">Что было сделано</h2>
         {!isEmptySummary(summary) && <button className="ds-link" onClick={() => detail.setClientTab('tasks')}>Журнал →</button>}
       </div>
       {summary.done.length > 0 && (

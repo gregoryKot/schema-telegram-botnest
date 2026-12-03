@@ -5,6 +5,7 @@ import { findNotePlanWork } from './note-plan-work';
 import { createSessionNote } from './session-note-create';
 import { deleteOwnNote } from './therapy-client-access';
 import { removePlanItemWithTask } from './therapy-plan.remove';
+import { encryptPayload } from '../notification/notification-payload.crypto';
 
 const T = 100n;
 const C = 555n;
@@ -122,6 +123,36 @@ describe('удаление записи сессии возвращает пун
     expect(status()).toEqual({ 1: 'active', 2: 'planned' });
   });
 
+  it('удалил первую при живой второй — в работе; удалил и вторую — откат', async () => {
+    const { p, status, add } = setup({ 1: 'planned' });
+    const first = await add([1]);
+    const second = await add([1], '2026-01-12');
+    await deleteOwnNote(p, T, first.id);
+    expect(status()).toEqual({ 1: 'active' });
+    await deleteOwnNote(p, T, second.id);
+    expect(status()).toEqual({ 1: 'planned' });
+  });
+
+  it('удалил вторую, затем первую — откат после последней', async () => {
+    const { p, status, add } = setup({ 1: 'planned' });
+    const first = await add([1]);
+    const second = await add([1], '2026-01-12');
+    await deleteOwnNote(p, T, second.id);
+    expect(status()).toEqual({ 1: 'active' });
+    await deleteOwnNote(p, T, first.id);
+    expect(status()).toEqual({ 1: 'planned' });
+  });
+
+  it('терапевт сменил статус после активации — последняя запись его не трогает', async () => {
+    const { p, items, status, add } = setup({ 1: 'planned' });
+    const first = await add([1]);
+    const second = await add([1], '2026-01-12');
+    await deleteOwnNote(p, T, first.id);
+    items[0].status = 'postponed';
+    await deleteOwnNote(p, T, second.id);
+    expect(status()).toEqual({ 1: 'postponed' });
+  });
+
   it('пункт, который за это время стал done, не откатывается', async () => {
     const { p, items, status, add } = setup({ 1: 'planned' });
     const note = await add([1]);
@@ -149,5 +180,20 @@ describe('удаление пункта плана чистит заметки',
     await add([1]);
     await removePlanItemWithTask(p, T, { id: 1, clientId: C, taskId: null });
     expect((await findNotePlanWork(p, T, C)).entries).toEqual([]);
+  });
+
+  it('с заданием: стоящее уведомление о нём снимается (№31)', async () => {
+    const { p } = setup({ 1: 'planned' });
+    const row = { id: 9, payload: encryptPayload({ taskId: 5 }) };
+    p.scheduledNotification = {
+      findMany: jest.fn().mockResolvedValue([row]),
+      updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+    };
+    await removePlanItemWithTask(p, T, { id: 1, clientId: C, taskId: 5 });
+    expect(p.scheduledNotification.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: { in: [9] } }),
+      }),
+    );
   });
 });

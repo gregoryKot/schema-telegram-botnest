@@ -1,5 +1,7 @@
 import {
+  adsConsentLine,
   formatNotifyQueueMetrics,
+  type AdsConsentTotals,
   type QueueTotals,
   type SnoozeTotals,
 } from './notify-queue-metrics.format';
@@ -22,15 +24,19 @@ const noSnooze: SnoozeTotals = {
   cancelled: 0,
 };
 
+const noAds: AdsConsentTotals = { now: 0, given: 0, revoked: 0 };
+
 describe('formatNotifyQueueMetrics', () => {
   it('пустая база — одна понятная строка, без нулей и NaN', () => {
     const out = formatNotifyQueueMetrics({
       day: totals(),
       week: totals(),
       snooze: noSnooze,
+      ads: noAds,
     });
     expect(out).toBe(
-      '📬 <b>Напоминания из бота</b>\nЗа неделю напоминаний из очереди не было.',
+      '📬 <b>Напоминания из бота</b>\nЗа неделю напоминаний из очереди не было.\n' +
+        'Рекламные рассылки: пока никто не согласился.',
     );
     expect(out).not.toMatch(/NaN|undefined|\b0\b/);
   });
@@ -40,6 +46,7 @@ describe('formatNotifyQueueMetrics', () => {
       day: totals({ ticks: 4, sent: 12 }),
       week: totals({ ticks: 30, sent: 90 }),
       snooze: noSnooze,
+      ads: noAds,
     });
     expect(out).toContain('За сутки ушло 12, сбоев не было.');
     expect(out).toContain('Telegram ни разу не просил подождать.');
@@ -60,6 +67,7 @@ describe('formatNotifyQueueMetrics', () => {
       }),
       week: totals({ ticks: 40, sent: 300, transient: 3, waited: 1 }),
       snooze: noSnooze,
+      ads: noAds,
     });
     expect(out).toContain('За сутки ушло 97, не ушло из-за сбоя 3 (3%).');
     expect(out).toContain(
@@ -75,6 +83,7 @@ describe('formatNotifyQueueMetrics', () => {
       day: totals(),
       week: totals({ ticks: 2, sent: 5 }),
       snooze: noSnooze,
+      ads: noAds,
     });
     expect(out).toContain('За сутки напоминаний не было.');
     expect(out).toContain('За неделю ушло 5');
@@ -88,6 +97,7 @@ describe('formatNotifyQueueMetrics', () => {
       day: totals({ ticks: 3, sent: 10, unknown: 2 }),
       week: totals({ ticks: 9, sent: 40, unknown: 5 }),
       snooze: noSnooze,
+      ads: noAds,
     });
     expect(out).toContain(
       'За сутки ушло 10, сбоев не было. Ответа не дождались у 2 — могло дойти, повтор не слали.',
@@ -102,6 +112,7 @@ describe('formatNotifyQueueMetrics', () => {
       day: totals({ ticks: 3, sent: 10 }),
       week: totals({ ticks: 9, sent: 40 }),
       snooze: noSnooze,
+      ads: noAds,
     });
     expect(out).not.toContain('не дождались');
   });
@@ -111,6 +122,7 @@ describe('formatNotifyQueueMetrics', () => {
       day: totals({ ticks: 1, transient: 4 }),
       week: totals({ ticks: 1, transient: 4 }),
       snooze: noSnooze,
+      ads: noAds,
     });
     expect(out).toContain('За сутки ушло 0, не ушло из-за сбоя 4 (100%).');
   });
@@ -122,7 +134,11 @@ describe('formatNotifyQueueMetrics — «Напомню через час»', ()
   const busyWeek = { day: totals(), week: totals({ ticks: 3, sent: 9 }) };
 
   it('очередь работала, кнопкой не пользовались — словами, без нулей', () => {
-    const out = formatNotifyQueueMetrics({ ...busyWeek, snooze: noSnooze });
+    const out = formatNotifyQueueMetrics({
+      ...busyWeek,
+      snooze: noSnooze,
+      ads: noAds,
+    });
     expect(out).toContain(
       'Кнопкой «⏰ Напомню через час» за неделю не пользовались.',
     );
@@ -132,6 +148,7 @@ describe('formatNotifyQueueMetrics — «Напомню через час»', ()
     const out = formatNotifyQueueMetrics({
       ...busyWeek,
       snooze: { snoozed: 5, quietShift: 2, delivered: 3, cancelled: 1 },
+      ads: noAds,
     });
     expect(out).toContain(
       'Кнопкой «⏰ Напомню через час» за неделю отложили 5 раз, из них 2 — к ' +
@@ -143,6 +160,7 @@ describe('formatNotifyQueueMetrics — «Напомню через час»', ()
     const out = formatNotifyQueueMetrics({
       ...busyWeek,
       snooze: { snoozed: 2, quietShift: 0, delivered: 0, cancelled: 0 },
+      ads: noAds,
     });
     expect(out).toContain('отложили 2 раза. Пришло 0.');
     expect(out).not.toContain('тихих часов');
@@ -153,6 +171,7 @@ describe('formatNotifyQueueMetrics — «Напомню через час»', ()
       day: totals(),
       week: totals(),
       snooze: { snoozed: 1, quietShift: 0, delivered: 1, cancelled: 0 },
+      ads: noAds,
     });
     expect(out).toContain('За неделю напоминаний из очереди не было.');
     expect(out).toContain('отложили 1 раз. Пришло 1.');
@@ -166,13 +185,29 @@ describe('formatNotifyQueueMetrics — «Напомню через час»', ()
       day: totals(),
       week,
       snooze: noSnooze,
+      ads: noAds,
     });
     expect(out).toContain('За неделю ушло 40 (из них в приложение 12),');
     const none = formatNotifyQueueMetrics({
       day: totals(),
       week: totals({ ticks: 10, sent: 40 }),
       snooze: noSnooze,
+      ads: noAds,
     });
     expect(none).not.toContain('в приложение');
+  });
+});
+
+describe('adsConsentLine', () => {
+  it('пусто — без нулей', () => {
+    expect(adsConsentLine(noAds)).toBe(
+      'Рекламные рассылки: пока никто не согласился.',
+    );
+  });
+
+  it('согласны сейчас и движение за неделю', () => {
+    expect(adsConsentLine({ now: 4, given: 3, revoked: 1 })).toBe(
+      'Рекламные рассылки: согласны 4. За неделю согласились 3, отказались 1.',
+    );
   });
 });

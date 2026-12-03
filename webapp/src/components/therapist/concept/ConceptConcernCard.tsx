@@ -8,16 +8,15 @@ import { SkeletonLines } from '../../Skeleton';
 import type { ClientDetail } from '../clientSheetTypes';
 import { ConceptPickCard } from './ConceptPickCard';
 import { useGuideTermOpen } from '../guide/guideTermContext';
+import { PAPER_HUE } from '../../../../../shared/src/theme/entityLook';
 
 export const CONCERN_CARD_TITLE = 'Запрос из справочника';
 export const CONCERN_CARD_HINT =
   'Из вкладки справочника «С чем приходят клиенты». Клиент эти отметки не видит.';
 
-const countText = (n: number) => (n === 0 ? 'не отмечен' : `отмечено: ${n}`);
-
 // Запросы и расстройства клиента — отметки терапевта по статьям справочника (свободный текст
 // остаётся в разделе «Текущие проблемы»). Названия — из ленивого чанка справочника (guideLoader).
-export function ConceptConcernCard({ detail, request }: { detail: Pick<ClientDetail, 'activeConcernIds' | 'toggleConcernId'>; request?: number }) {
+export function ConceptConcernCard({ detail }: { detail: Pick<ClientDetail, 'activeConcernIds' | 'toggleConcernId'> }) {
   const { activeConcernIds, toggleConcernId } = detail;
   const tr = useTr();
   const guide = useGuide();
@@ -32,9 +31,9 @@ export function ConceptConcernCard({ detail, request }: { detail: Pick<ClientDet
   return (
     <ConceptPickCard
       title={CONCERN_CARD_TITLE}
-      sub={countText(activeConcernIds.length)}
+      hue={PAPER_HUE.straw}
+      sign="path_assessment"
       empty={activeConcernIds.length === 0}
-      request={request}
       selected={pending ?? failed ?? (chosen.length > 0 ? <DigestChips items={chosen.map((c) => ({ text: c.name, sign: c.sign, ref: { kind: 'concern', id: c.id } }))} onOpen={open ?? undefined} /> : null)}
       editor={pending ?? failed ?? (
         <div className="cg-pick-rows cg-pick-rows--bare">
@@ -52,7 +51,7 @@ export function ConceptConcernCard({ detail, request }: { detail: Pick<ClientDet
         </div>
       )}
     >
-      <p className="ds-sub">{CONCERN_CARD_HINT}</p>
+      {activeConcernIds.length === 0 && <p className="tcp-tile-empty">Не отмечен. {CONCERN_CARD_HINT}</p>}
     </ConceptPickCard>
   );
 }

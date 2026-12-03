@@ -1,8 +1,6 @@
 // @vitest-environment jsdom
-// Сводка «Коротко» на вкладке «Концептуализация» (#902): первое, что видно, — что
-// с клиентом. Стоит под шапкой и над содержанием в обоих видах (до фигур схемы и
-// до карточек «Полей»), строится из тех же данных, что и схема; при пустой
-// концептуализации её нет. Поверх НАСТОЯЩЕГО useClientDetail, мок только сети.
+// «Коротко» вкладки «Концептуализация» в облике справочника: первое, что видно, — что с клиентом; запись открывается
+// листом с редактором; пустая концептуализация — подсказка и одно действие. Поверх НАСТОЯЩЕГО useClientDetail, мок только сети.
 import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
@@ -113,34 +111,8 @@ async function openTab(server: unknown) {
   await screen.findByRole('button', { name: 'Ещё действия' }); // шапка вкладки без заголовка (#906)
 }
 
-const digest = () => screen.getByRole('region', { name: 'Коротко' });
-const head = () => document.querySelector('.tcp-head')!;
-const isBefore = (a: Element, b: Element) =>
-  Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-// Строка сводки словами: плашки (2026-11) — через пробел, текст — как есть.
-const value = (label: string) => {
-  const dd = within(digest()).getByText(label).nextElementSibling!;
-  const chips = Array.from(
-    dd.querySelectorAll('.cg-item, .cg-caption, .cg-line > .cg-mark'),
-  );
-  // значок-путь (✗, ✓, →) читается своим видом (data-mark): в тексте глифа нет
-  const mark = (c: Element) =>
-    (c.matches('.cg-mark') ? c : c.querySelector('.cg-mark'))?.getAttribute(
-      'data-mark',
-    );
-  return chips.length
-    ? chips
-        .map((c) =>
-          (c.matches('.cg-item')
-            ? [c.textContent?.replace(/\u2060/g, '').replace(/·$/, ''), mark(c)]
-            : [mark(c), c.textContent]
-          )
-            .filter(Boolean)
-            .join(' '),
-        )
-        .join(' ')
-    : dd.textContent;
-};
+const brief = () => document.querySelector('.tcp-brief') as HTMLElement;
+const section = (title: string) => within(brief()).getByRole('region', { name: title });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -157,74 +129,54 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
-describe('ClientConceptTab: сводка «Коротко»', () => {
-  it('вид «Схема»: сводка под шапкой и до первой фигуры, строки из данных концептуализации', async () => {
-    await openTab(concept());
-    expect(screen.getByRole('tab', { name: 'Схема' }).getAttribute('aria-selected')).toBe('true');
-    expect(value('Схемы')).toBe('Неуспешность');
-    expect(value('Режимы')).toBe(
-      'Судья (Карающий Критик) arrow Здоровый Взрослый',
-    );
-    // схема — ссылкой в справочник, текстом без знака домена, без белого чипа
-    expect(within(digest()).getByText('Неуспешность').className).toBe(
-      'cg-link',
-    );
-    expect(
-      within(digest()).getByText('Неуспешность').querySelector('.pp-art'),
-    ).toBeNull();
-    // у метки строки — знак раздела
-    expect(
-      within(digest()).getByText('Схемы').querySelector('.pp-art--row'),
-    ).toBeTruthy();
-    expect(value('Цикл')).toBe('Критика → Судья → уход в себя');
-    expect(value('Потребности')).toBe(
-      'block блокированы: Автономия meet есть опора: Самоконтроль',
-    ); // плашки через пробел (value)
-    expect(value('Цель')).toBe('Снизить тревогу перед работой');
-    const figure = screen.getByRole('button', {
-      name: 'Карающий Критик: связи',
-    });
-    expect(isBefore(head(), digest())).toBe(true);
-    expect(isBefore(digest(), figure)).toBe(true);
-    // сводка ничего не правит: кнопки в ней — только ссылки в справочник; в картинку схемы не идёт
-    within(digest()).getAllByRole('button').forEach((b) => expect(b.matches('.cg-link, .cg-guide-all')).toBe(true));
-    expect(digest().hasAttribute('data-export-skip')).toBe(true);
+describe('ClientConceptTab: «Коротко»', () => {
+  it('схемы и режимы строками-переходами со словами клиента, цикл шагами, потребности колонками, цель', async () => {
+    await openTab(concept({ currentProblems: 'Тревога перед встречами' }));
+    expect(within(brief()).getByText('Тревога перед встречами').className).toBe('tcp-lede');
+    expect(within(section('Схемы')).getByRole('button', { name: 'Все 1' })).toBeTruthy();
+    expect(within(section('Схемы')).getByText('Неуспешность')).toBeTruthy();
+    // режим с alias: названием — слова клиента, под ним — режим
+    const judge = within(section('Режимы')).getByText('Судья').closest('button')!;
+    expect(judge.textContent).toContain('Карающий Критик');
+    expect(Array.from(section('Цикл').querySelectorAll('li')).map((li) => li.textContent)).toEqual(['Критика', 'Судья', 'уход в себя']);
+    expect(section('Потребности').textContent).toMatch(/Блокированы.*Автономия.*Есть опора.*Самоконтроль/);
+    expect(section('Цель').textContent).toContain('Снизить тревогу перед работой');
+    expect(brief().hasAttribute('data-export-skip')).toBe(true);
   });
 
-  it('вид «Поля»: та же сводка под шапкой и до карточек полей', async () => {
+  it('«Все N» и «Запрос и цели» переключают вкладку', async () => {
     await openTab(concept());
-    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
-    expect(value('Режимы')).toBe('Судья (Карающий Критик) arrow Здоровый Взрослый');
-    expect(isBefore(head(), digest())).toBe(true);
-    expect(isBefore(digest(), screen.getByText('Актуальные схемы'))).toBe(true);
+    fireEvent.click(within(section('Схемы')).getByRole('button', { name: 'Все 1' }));
+    expect(screen.getByRole('tab', { name: /^Схемы/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('button', { name: '+ Добавить схему' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Коротко' }));
+    fireEvent.click(within(section('Цель')).getByRole('button', { name: 'Запрос и цели' }));
+    expect(screen.getByRole('region', { name: 'Цели схема-терапии' })).toBeTruthy();
   });
 
-  it('черновик сильнее сервера: правка цели в «Полях» меняет строку «Цель»', async () => {
+  it('тап по схеме открывает её лист: герой, редактор «У клиента», правка уходит патчем schemaLinks; «Закрыть» снимает лист', async () => {
     await openTab(concept());
-    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
-    fireEvent.change(screen.getByPlaceholderText(/Что должно измениться/), { target: { value: 'Вернуть злость' } });
-    expect(value('Цель')).toBe('Вернуть злость');
+    fireEvent.click(within(section('Схемы')).getByText('Неуспешность'));
+    const sheet = screen.getByRole('dialog', { name: 'Неуспешность' });
+    expect(within(sheet).getByRole('heading', { name: 'Неуспешность' })).toBeTruthy();
+    expect(within(sheet).getByRole('tab', { name: 'У клиента' }).getAttribute('aria-selected')).toBe('true');
+    fireEvent.change(within(sheet).getByLabelText('Во что человек верит'), { target: { value: 'Я хуже других' } });
+    const sent = () => mockApi.saveConceptualization.mock.calls.flatMap((c) => (c[1] as { schemaLinksPatch?: { upsert: { belief: string }[] } }).schemaLinksPatch?.upsert ?? []);
+    await vi.waitFor(() => expect(sent().map((l) => l.belief)).toContain('Я хуже других'), { timeout: 3000 });
+    // связанный режим — строкой «Связано · режимы»
+    expect(within(sheet).getByRole('region', { name: 'Связано · режимы' }).textContent).toContain('Судья');
+    fireEvent.click(within(sheet).getByRole('button', { name: 'Закрыть' }));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('пустая концептуализация — «Коротко» с «Заполнено 0 из 7» и тремя кнопками «+ …»; «+ Схемы» открывает перечень схем', async () => {
-    await openTab(
-      concept({
-        schemaIds: [],
-        modeIds: [],
-        modeLinks: [],
-        schemaLinks: [],
-        goals: null,
-        modeTransitions: null,
-      }),
-    );
-    const region = screen.getByRole('region', { name: 'Коротко' });
-    expect(region.textContent).toContain('Заполнено 0 из 7');
-    for (const n of ['+ Схемы', '+ Режимы', '+ Запрос']) expect(screen.getByRole('button', { name: n })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Эмоциональная депривация' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '+ Схемы' }));
+  it('пустая концептуализация: вместо «Коротко» — подсказка и «Добавить первую схему», он открывает выбор схем', async () => {
+    await openTab(concept({ schemaIds: [], modeIds: [], modeLinks: [], schemaLinks: [], goals: null, modeTransitions: null }));
+    expect(brief()).toBeNull();
+    const empty = screen.getByRole('region', { name: 'Концептуализация пуста' });
+    expect(empty.textContent).toContain('одну карту случая');
+    expect(within(empty).getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(within(empty).getByRole('button', { name: 'Добавить первую схему' }));
+    expect(screen.getByRole('tab', { name: /^Схемы/ }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('button', { name: 'Эмоциональная депривация' })).toBeTruthy();
-    cleanup();
-    await openTab(null); // отсутствующая серверная — то же начало
-    expect(screen.getByRole('region', { name: 'Коротко' }).textContent).toContain('Заполнено 0 из 7');
   });
 });

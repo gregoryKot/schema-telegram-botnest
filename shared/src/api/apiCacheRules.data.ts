@@ -10,27 +10,12 @@
 // содержит родительский ключ (needId/clientId) кешированного GET — тогда
 // сбрасываются все варианты ресурса. Это тоже явное решение, а не догадка.
 // Данные вынесены из apiCacheRules.ts (движок) — правило №10.
-// Ручки /api/therapy/* — в .therapy.ts, кирпичи — в .kit.ts, «Мой путь» — .journey.ts.
+// Ручки /api/therapy/* — в .therapy.ts, дневник — в .diary.ts, кирпичи — в .kit.ts, «Мой путь» — .journey.ts.
 import { simple, str, type Rule } from './apiCacheRules.kit';
 import { PRACTICE_DELETE_TARGETS } from './apiCacheRules.practices';
 import { THERAPY_RULES } from './apiCacheRules.therapy';
 import { withJourney } from './apiCacheRules.journey';
-
-// Дневник: список, запись по id («Мой путь») и страницы «Записей» (R6).
-function diaryRules(kind: 'schema' | 'mode' | 'gratitude'): Rule[] {
-  const all = [
-    { prefix: `/api/diary/${kind}` },
-    { prefix: `/api/diary/page/${kind}` },
-  ];
-  const write = new RegExp(`^/api/diary/${kind}$`);
-  const del = new RegExp(`^/api/diary/${kind}/\\d+$`);
-  // Удаление разбора «Что случилось» забирает его вклад из карточки режима.
-  const extra = kind === 'mode' ? ['/api/mode-notes'] : [];
-  return [
-    simple('POST', write, ...all),
-    simple('DELETE', del, ...all, ...extra),
-  ];
-}
+import { diaryRules } from './apiCacheRules.diary';
 
 const SLOTS = { prefix: '/api/booking/slots' };
 const CLIENT_BOOKING = '/api/client-booking';
@@ -53,19 +38,21 @@ const BASE_RULES: Rule[] = [
     ],
   },
   simple('DELETE', /^\/api\/note$/, { prefix: '/api/note' }, '/api/journey'),
-  // saveRating (tracker.controller.ts): апдейтит ratings дня, при закрытии
+  // save/deleteRating (tracker.controller.ts): меняет ratings дня, при закрытии
   // всех потребностей триггерит стрик/задачи-по-стрику; history/insights
   // читают эти же ratings посуточно — их query-параметры (?days=N) заранее
   // неизвестны, поэтому сбрасываем префиксом.
-  simple(
-    'POST',
-    /^\/api\/rating$/,
-    { prefix: '/api/ratings' },
-    { prefix: '/api/history' },
-    '/api/streak',
-    '/api/achievements',
-    '/api/insights',
-    '/api/therapy/tasks',
+  ...(['POST', 'DELETE'] as const).map((m) =>
+    simple(
+      m,
+      /^\/api\/rating$/,
+      { prefix: '/api/ratings' },
+      { prefix: '/api/history' },
+      '/api/streak',
+      '/api/achievements',
+      '/api/insights',
+      '/api/therapy/tasks',
+    ),
   ),
   // recordActivity (tracker.controller.ts) двигает стрик/активные дни истории.
   simple('POST', /^\/api\/activity$/, '/api/streak', {

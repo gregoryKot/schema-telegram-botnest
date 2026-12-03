@@ -18,6 +18,9 @@ import { join } from 'path';
 import { importExport } from './pattern-loader';
 import { jobBlocks, triggerBlocks } from './workflow-yaml';
 
+// Реальный git на медленном раннере CI не укладывается в 5 с по умолчанию.
+jest.setTimeout(60_000);
+
 const ROOT = process.cwd();
 const SCRIPT = join(ROOT, 'scripts', 'merge-queue.mjs');
 const REPO = 'o/r';

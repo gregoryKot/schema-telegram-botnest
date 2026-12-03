@@ -86,6 +86,28 @@ describe('createRatingApi.saveRating', () => {
     expect((authedFetch.mock.calls[0][1] as RequestInit).method).toBe('POST');
   });
 
+  it('value 0 — DELETE /api/rating с днём и потребностью, без value', async () => {
+    authedFetch.mockResolvedValue({ ok: true, status: 200 });
+    const res = await makeApi().saveRating('safety', 0, '2026-08-16');
+    const [path, init] = authedFetch.mock.calls[0] as [string, RequestInit];
+    expect(path).toBe('/api/rating');
+    expect(init.method).toBe('DELETE');
+    expect(JSON.parse(init.body as string)).toEqual({
+      needId: 'safety',
+      date: '2026-08-16',
+    });
+    expect(res).toEqual({ ok: true, allDone: false });
+  });
+
+  it('удаление без сети ждёт в очереди и уходит DELETE при выгрузке', async () => {
+    authedFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    const res = await makeApi().saveRating('safety', 0, '2026-08-16');
+    expect(res.queued).toBe(true);
+    authedFetch.mockResolvedValue({ ok: true, status: 200 });
+    await makeApi().flushOutbox();
+    expect((authedFetch.mock.calls[1][1] as RequestInit).method).toBe('DELETE');
+  });
+
   it('HttpStatusError.message содержит код ответа (виден в логах)', async () => {
     authedFetch.mockResolvedValue({ ok: false, status: 418 });
     await expect(makeApi().saveRating('safety', 5)).rejects.toThrow(
@@ -229,4 +251,35 @@ describe('createRatingApi.flushOutbox — постоянный отказ', () =
       expect(reportError).not.toHaveBeenCalled();
     },
   );
+});
+
+describe('createRatingApi.flushOutbox — entry_deleted', () => {
+  it('удаление из очереди: одно событие после успешной выгрузки, не при постановке', async () => {
+    authedFetch.mockRejectedValue(new Error('offline'));
+    const res = await makeApi().saveRating('safety', 0, '2026-08-10');
+    expect(res.queued).toBe(true);
+    expect(trackEvent).not.toHaveBeenCalled();
+
+    authedFetch.mockReset();
+    authedFetch.mockResolvedValue({ ok: true });
+    await makeApi().flushOutbox();
+    await makeApi().flushOutbox();
+    const deleted = trackEvent.mock.calls.filter((c) => c[0] === 'entry_deleted');
+    expect(deleted).toEqual([['entry_deleted', { type: 'rating' }]]);
+  });
+
+  it('выгрузка не дошла — события нет; обычная оценка его не шлёт', async () => {
+    authedFetch.mockRejectedValue(new Error('offline'));
+    await makeApi().saveRating('safety', 0, '2026-08-10');
+    await makeApi().saveRating('love', 5, '2026-08-10');
+    await makeApi().flushOutbox();
+    expect(trackEvent).not.toHaveBeenCalled();
+
+    authedFetch.mockReset();
+    authedFetch.mockResolvedValue(okJson({ ok: true, allDone: false }));
+    await makeApi().flushOutbox();
+    expect(
+      trackEvent.mock.calls.filter((c) => c[0] === 'entry_deleted'),
+    ).toHaveLength(1);
+  });
 });

@@ -75,14 +75,9 @@ export class BotService {
     return this.needs;
   }
 
-  // Единый источник — utils/tz.localDate: свой Intl.DateTimeFormat здесь не заводить.
-  private localDateString(tz: string, base = new Date()): string {
-    return localDate(tz, base);
-  }
-
   /** Сегодня юзера — в его поясе уведомлений (у сайта и мини-аппа это пояс устройства). */
   async userToday(userId: bigint): Promise<string> {
-    return this.localDateString(await this.userTimezone(userId));
+    return localDate(await this.userTimezone(userId));
   }
 
   private async userTimezone(userId: bigint): Promise<string> {
@@ -141,6 +136,7 @@ export class BotService {
         notifyTimezone: true,
         notifyReminderEnabled: true,
         notifySummaryEnabled: true,
+        adsConsentAt: true,
         notifyWeeklyRepeatEnabled: true,
         notifyFrequency: true,
         notifyQuietStart: true,
@@ -213,7 +209,7 @@ export class BotService {
     if (!Number.isInteger(value) || value < 0 || value > 10) {
       throw new Error('Rating must be integer 0..10');
     }
-    const dt = date ?? this.localDateString(await this.userTimezone(userId));
+    const dt = date ?? (await this.userToday(userId));
     await this.prisma.rating.upsert({
       where: { userId_date_needId: { userId, date: dt, needId } },
       update: { value },
@@ -221,8 +217,13 @@ export class BotService {
     });
   }
 
+  /** Оценка дня убирается строкой целиком; нет строки — не ошибка (повтор из очереди). */
+  async deleteRating(userId: bigint, needId: NeedId, date: string) {
+    await this.prisma.rating.deleteMany({ where: { userId, date, needId } });
+  }
+
   async getRatings(userId: bigint, date?: string) {
-    const dt = date ?? this.localDateString(await this.userTimezone(userId));
+    const dt = date ?? (await this.userToday(userId));
     const rows = await this.prisma.rating.findMany({
       where: { userId, date: dt },
     });

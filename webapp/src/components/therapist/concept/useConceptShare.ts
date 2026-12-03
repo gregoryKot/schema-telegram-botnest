@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { api, type UserId } from '../../../api';
 import { sameId } from '../../../../../shared/src/utils/sameId';
+import { isVirtualClient } from '../../../../../shared/src/therapy/clientSheetHelpers';
+import type { ClientDetail } from '../clientSheetTypes';
 
 interface Override { clientId: UserId; at: string | null }
 
@@ -35,4 +37,13 @@ export function useConceptShare(clientId: UserId | undefined, serverAt: string |
   }
 
   return { shared: sharedAt != null, sharedAt, busy, failed, toggle };
+}
+
+export type ConceptShare = ReturnType<typeof useConceptShare>;
+
+/** Показ схемы случая клиенту по выбранному клиенту; офлайн-клиенту (без аккаунта) показывать некому — null. */
+export function useClientConceptShare(detail: ClientDetail): ConceptShare | null {
+  const client = detail.selectedClient;
+  const share = useConceptShare(client?.telegramId, detail.concept?.sharedWithClientAt);
+  return !client || isVirtualClient(client) ? null : share;
 }

@@ -9,7 +9,7 @@ import { EditFormActions } from './EditFormActions';
 
 interface Props { selectedClient: TherapyClientSummary; detail: ClientDetail }
 
-/** Строки блока «Встречи» (ClientOverviewSidebar): ключ, значение и тихая ссылка одной строкой (#2047); незаполненное —
+/** Строки блока «Встречи» (шапка карточки): ключ, значение и тихая ссылка одной строкой (#2047); незаполненное —
  *  тихо (tk-meet-none, --text-sub), без красного — «Не установлена» читалась тревогой. Правка — на месте строки. */
 export function NextSessionCard({ selectedClient, detail }: Props) {
   const { editingNextSession, setEditingNextSession, localNextSession, setLocalNextSession, saveSessionInfo, sessionInfoSaving, sessionInfoError } = detail;

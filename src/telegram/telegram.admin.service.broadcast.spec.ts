@@ -558,3 +558,70 @@ describe('TelegramAdminService — /broadcast_resume дошлёт остаток
     expect(run.status).toBe('interrupted');
   });
 });
+
+// Реклама — только с отдельного согласия (ч.1 ст.18 38-ФЗ): /broadcast_ads
+// берёт адресатов с adsConsentAt, помечает «Реклама» и даёт отказ /ads_off.
+describe('TelegramAdminService — /broadcast_ads (рекламная)', () => {
+  it('адресаты — только давшие согласие; текст с пометкой и отказом', async () => {
+    process.env.ADMIN_ID = '999';
+    const { service, fakeBot, accountService, runs } = makeDeps({
+      accountService: {
+        getBroadcastUserIds: jest.fn().mockResolvedValue([5n]),
+      },
+    });
+    service.onModuleInit();
+    const cmd = await runCommand(fakeBot, 'broadcast_ads', {
+      from: { id: 999 },
+      message: {
+        text: '/broadcast_ads T0ken1 | ИП Котов, ИНН 7701234567 | консультации со скидкой',
+      },
+    });
+    expect(accountService.getBroadcastUserIds).toHaveBeenCalledWith('ads');
+    const [row] = [...runs.rows.values()];
+    expect(row.kind).toBe('ads');
+    expect(row).toMatchObject({
+      erid: 'T0ken1',
+      advertiser: 'ИП Котов, ИНН 7701234567',
+    });
+    expect(row.text).toMatch(
+      /^Реклама\. ИП Котов, ИНН 7701234567\. erid: T0ken1\n\nконсультации со скидкой\n\n/,
+    );
+    expect(row.text).toContain('/ads_off');
+    const kb = cmd.reply.mock.calls[0][1].reply_markup.inline_keyboard[0];
+    accountService.getBroadcastUserIds.mockClear();
+    await runAction(fakeBot, kb[0].callback_data, { from: { id: 999 } });
+    await service.broadcast.current;
+    // Отправка пересобирает адресатов тем же фильтром, а не служебным.
+    expect(accountService.getBroadcastUserIds).toHaveBeenCalledWith('ads');
+    expect(fakeBot.telegram.callApi).toHaveBeenCalledWith(
+      'sendMessage',
+      expect.objectContaining({ chat_id: 5, text: row.text }),
+      expect.anything(),
+    );
+  }, 10_000);
+
+  it('без ERID и рекламодателя рассылка не создаётся, админ видит формат', async () => {
+    process.env.ADMIN_ID = '999';
+    const { service, fakeBot, runs } = makeDeps();
+    service.onModuleInit();
+    const cmd = await runCommand(fakeBot, 'broadcast_ads', {
+      from: { id: 999 },
+      message: { text: '/broadcast_ads консультации со скидкой' },
+    });
+    expect(runs.rows.size).toBe(0);
+    expect(cmd.reply.mock.calls[0][0]).toMatch(/Нет ERID[\s\S]*Формат/);
+  });
+
+  it('/broadcast — служебная: всем по BOT_WRITES_TO, текст как есть', async () => {
+    process.env.ADMIN_ID = '999';
+    const { service, fakeBot, accountService, runs } = makeDeps();
+    service.onModuleInit();
+    await runCommand(fakeBot, 'broadcast', {
+      from: { id: 999 },
+      message: { text: '/broadcast новая функция' },
+    });
+    expect(accountService.getBroadcastUserIds).toHaveBeenCalledWith('service');
+    const [row] = [...runs.rows.values()];
+    expect(row).toMatchObject({ kind: 'service', text: 'новая функция' });
+  });
+});

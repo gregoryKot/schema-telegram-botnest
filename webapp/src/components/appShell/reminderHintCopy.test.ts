@@ -10,6 +10,7 @@ describe('reminderHintCopy', () => {
       text: 'В 09:00 напомню о дне в Telegram. Время и выключение — в настройках.', canEnable: false,
     });
     expect(reminderHintCopy(ty, 21, 'push', 'on').text).toMatch(/В 21:00 напомню о дне уведомлением/);
+    expect(reminderHintCopy(ty, 9, 'max', 'off').text).toMatch(/^В 09:00 напомню о дне в MAX./);
   });
 
   it('подписка только что встала, настройки ещё старые — уже обещает', () => {

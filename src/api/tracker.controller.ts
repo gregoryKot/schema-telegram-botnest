@@ -18,7 +18,7 @@ import { PairsService } from '../bot/pairs.service';
 import { TelegramScheduleService } from '../telegram/telegram.schedule.service';
 import { TherapyTasksService } from '../therapy/therapy-tasks.service';
 import { TelegramAuthGuard } from './telegram-auth.guard';
-import { SaveRatingDto } from './dto/ratings.dto';
+import { DeleteRatingDto, SaveRatingDto } from './dto/ratings.dto';
 import { SaveNoteDto } from './dto/notes.dto';
 import { historyDays, HistoryQueryDto } from './dto/history-query.dto';
 import { buildExportSummary, EXPORT_DAYS } from './export-summary';
@@ -28,8 +28,7 @@ interface AuthRequest extends Request {
   webUser: { userId: bigint };
 }
 
-// Трекер потребностей: оценки дня, история/стрик/аналитика, дневная
-// заметка и «детский» опросник (childhood wheel).
+// Трекер потребностей: оценки дня, история/стрик, заметка дня, колесо детства.
 @Controller('api')
 @UseGuards(TelegramAuthGuard)
 export class TrackerController {
@@ -68,15 +67,10 @@ export class TrackerController {
     this.tasksService
       .checkStreakTasks(uid(req))
       .catch((err) => this.logger.error('checkStreakTasks failed', err));
-
-    // Сайт и мини-апп всегда шлют дату (день устройства — она же уходит в
-    // офлайн-очередь), поэтому бэкфилл — это не «дата есть», а «день не
-    // сегодняшний». Раньше любая дата считалась бэкфиллом, и заполненный на
-    // сайте день не снимал напоминание и не давал серию (QA 2026-11-03).
+    // Дата есть всегда (день устройства): бэкфилл — «день не сегодняшний».
     const today = await this.botService.userToday(uid(req));
     if (body.date && body.date !== today) return { ok: true, allDone: false };
 
-    // Check if all needs are now rated today → trigger diary-complete logic
     const ratings = await this.botService.getRatings(uid(req), today);
     const allDone = NEED_IDS.every((id) => ratings[id] !== undefined);
     if (allDone) {
@@ -93,6 +87,14 @@ export class TrackerController {
     }
 
     return { ok: true, allDone: false };
+  }
+
+  // Правило №31: набранные оценкой серии снова открыты; стрик и «Рост» — из оценок.
+  @Delete('rating')
+  deleteRating(@Req() req: AuthRequest, @Body() body: DeleteRatingDto) {
+    return this.tasksService.removeWithStreakRecount(uid(req), () =>
+      this.botService.deleteRating(uid(req), body.needId as NeedId, body.date),
+    );
   }
 
   @Get('history')
@@ -124,7 +126,6 @@ export class TrackerController {
   @Get('insights')
   async getInsights(@Req() req: AuthRequest) {
     const id = uid(req);
-    // Один скан истории на best+worst (аудит 2026-08, H4) вместо двух.
     const [weeklyStats, dow, streak] = await Promise.all([
       this.analyticsService.getWeeklyStats(id),
       this.analyticsService.getDayOfWeekExtremes(id),
@@ -181,8 +182,7 @@ export class TrackerController {
   @Post('childhood-ratings')
   async saveChildhoodRatings(
     @Req() req: AuthRequest,
-    // Не DTO: map needId→value, ключи и значения валидируются ниже вручную
-    // (сервис saveChildhoodRatings принимает их как есть, без проверки).
+    // Не DTO: map needId→value проверяется ниже вручную, сервис берёт как есть.
     @Body() body: Record<string, number>,
   ) {
     const ratings: Record<string, number> = {};

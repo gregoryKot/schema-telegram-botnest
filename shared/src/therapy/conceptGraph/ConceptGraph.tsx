@@ -114,6 +114,7 @@ export function ConceptGraph({
           onToggleMode={toggleMode}
           onClose={() => setOpen(null)}
           guide={guide}
+          onOpenRef={guide && (() => guide.onOpenMode(modeCard.modeId))}
         />
       )}
       {schemaCard && (
@@ -128,6 +129,7 @@ export function ConceptGraph({
           onRemove={toggleSchema}
           onClose={() => setOpen(null)}
           guide={guide}
+          onOpenRef={guide && (() => guide.onOpenSchema(schemaCard.id))}
         />
       )}
       <ConceptGraphFooter graph={graph} />

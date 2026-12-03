@@ -5,9 +5,9 @@ import type { Tr } from '../needs/types';
 // QA 2026-11 (З5): у веб-клиента без Telegram тумблеры стояли включёнными, а
 // очередь снимала каждое уведомление как «доставить некому». Канал считает
 // сервер тем же правилом, по которому шлёт очередь: веб-пуш, если подписано
-// хоть одно устройство, иначе Telegram, если привязан (`notifyChannel`).
+// хоть одно устройство, иначе Telegram, если привязан, иначе MAX (`notifyChannel`).
 
-export type NotifyChannel = 'push' | 'telegram';
+export type NotifyChannel = 'push' | 'telegram' | 'max';
 
 /** Нет ответа сервера (старый ответ, дефолты при сбое) — не пугаем зря. */
 export function notifyReachable(
@@ -32,6 +32,7 @@ export function notifyChannelHint(
 ): string {
   if (channel === 'push') return 'Приходят в приложение';
   if (channel === 'telegram') return `Приходят через Telegram — ${botHandle}`;
+  if (channel === 'max') return 'Приходят в MAX';
   return 'Пока не приходят';
 }
 

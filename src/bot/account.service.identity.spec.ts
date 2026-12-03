@@ -229,6 +229,24 @@ describe('AccountService.getBroadcastUserIds', () => {
   });
 });
 
+describe('AccountService.getBroadcastUserIds — рекламная', () => {
+  it('ads — тот же круг плюс отдельное согласие (adsConsentAt не null)', async () => {
+    const prisma = makePrisma();
+    prisma.user.findMany.mockResolvedValue([]);
+    await new AccountService(prisma).getBroadcastUserIds('ads');
+    expect(prisma.user.findMany).toHaveBeenCalledWith({
+      where: {
+        deletedAt: null,
+        botBlockedAt: null,
+        disclaimerAccepted: true,
+        notifyEnabled: true,
+        adsConsentAt: { not: null },
+      },
+      select: { id: true },
+    });
+  });
+});
+
 describe('AccountService.setAdaptiveLevel', () => {
   it('явный выбор частоты сбрасывает notifyIgnoredCount, а не только меняет уровень', async () => {
     const prisma = makePrisma();
@@ -326,6 +344,7 @@ describe('AccountService.getSendSettingsFor', () => {
         notifyEnabled: true,
         notifyReminderEnabled: true,
         addressForm: true,
+        telegramUnlinkedAt: true,
         authProviders: {
           where: { provider: { in: ['telegram', 'max'] } },
           select: { provider: true, providerId: true },
@@ -365,7 +384,7 @@ describe('AccountService.getAllUsersWithSettings', () => {
             botBlockedAt: null,
             OR: [
               { authProviders: { some: { provider: 'telegram' } } },
-              { id: { lt: 1_000_000_000_000_000n } },
+              { id: { lt: 1_000_000_000_000_000n }, telegramUnlinkedAt: null },
             ],
           },
         ],
@@ -420,6 +439,7 @@ describe('AccountService.getAllUsersWithSettings', () => {
 describe('AccountService — адрес в Telegram', () => {
   function makeIdentityPrisma(
     rows: Array<{ userId: bigint; providerId: string }> = [],
+    unlinked: bigint[] = [],
   ) {
     return {
       authProvider: {
@@ -432,6 +452,11 @@ describe('AccountService — адрес в Telegram', () => {
           const ids: bigint[] = args.where.userId.in;
           return rows.filter((r) => ids.some((id) => id === r.userId));
         }),
+      },
+      user: {
+        findMany: jest.fn(async () =>
+          unlinked.map((id) => ({ id, telegramUnlinkedAt: new Date() })),
+        ),
       },
     } as any;
   }
@@ -457,6 +482,12 @@ describe('AccountService — адрес в Telegram', () => {
     const service = new AccountService(makeIdentityPrisma());
     const map = await service.telegramIdsFor([42n]);
     expect(map.get('42')).toBe(42n);
+  });
+
+  it('telegramIdsFor: отвязал Telegram в кабинете — номер бота рассылке не адрес', async () => {
+    const service = new AccountService(makeIdentityPrisma([], [42n]));
+    const map = await service.telegramIdsFor([42n]);
+    expect(map.has('42')).toBe(false);
   });
 
   it('telegramIdsFor: веб-номер без привязки в карту не попадает', async () => {

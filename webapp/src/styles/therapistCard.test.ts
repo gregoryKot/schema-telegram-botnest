@@ -11,6 +11,7 @@ import { PHONE_MEDIA, DESKTOP_MEDIA } from '../utils/phoneLayout';
 const strip = (f: string) => readFileSync(join(__dirname, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const css = strip('therapist-card.css');
 const paper = strip('paper.css');
+const overview = strip('client-overview.css');
 
 /** Тело первого блока, начинающегося с `head` (по балансу скобок). */
 function block(src: string, head: string): string {
@@ -44,6 +45,8 @@ const GONE = [
   '.tk-group', '.tk-groups--tiles', '.tk-groups--cols', '.tk-missing', '.tk-missing-text',
   // Режимы на «Обзоре» — строкой SelectedModes, как в «Концептуализации»: групп на бумаге нет.
   '.tk-groups-box', '.tk-groups', '.tk-item',
+  // Заголовок секции «Обзора» — eyebrow (.ds-label), ссылки-дубли вкладок ушли.
+  '.tk-sec-head',
 ];
 
 describe('therapist-card.css: тихая карточка клиента (#906)', () => {
@@ -69,14 +72,6 @@ describe('therapist-card.css: тихая карточка клиента (#906)'
     expect(css).not.toContain('.tk-menu');
   });
 
-  // Ревью r1: на телефоне шаг 16 у обеих колонок разом — «Обзор» на 390 не длиннее «до».
-  it('блоки левой колонки без зазора, их разделяет одна линия сверху; сайдбар — шаг 20, на телефоне 16', () => {
-    expect(decls(css, '.tk-col')).toContain('gap: 0');
-    expect(decls(css, '.tk-col > .pp-block')).toContain('border-width: 1px 0 0');
-    expect(decls(css, '.tk-side')).toContain('gap: 20px');
-    expect(decls(phone, '.tk-side')).toBe('gap: 16px;');
-  });
-
   it('цвета — только токенами и бумагой; размытия и тёмной акцентной карточки нет', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
     expect(css).not.toMatch(/blur|backdrop-filter|ds-card--accent/);
@@ -84,9 +79,8 @@ describe('therapist-card.css: тихая карточка клиента (#906)'
 });
 
 // QA 2026-11: длинное имя клиента рвалось посреди слова («Константинопо/льская»),
-// длинное слово заметки сессии уезжало за правый край карточки на телефоне,
-// две кнопки сайдбара на 1280 падали в два ряда разной ширины.
-describe('therapist-card.css: имя, заметка, действия сайдбара (QA 2026-11)', () => {
+// длинное слово заметки сессии уезжало за правый край карточки на телефоне.
+describe('therapist-card.css, client-overview.css: имя и заметка (QA 2026-11)', () => {
   // b30: одной строкой с многоточием длинное имя не было видно целиком нигде — теперь перенос.
   it('имя не рвётся посреди слова и переносится: ноутбук — две строки, телефон — длинное до четырёх', () => {
     for (const d of [decls(css, '.tk-name'), decls(phone, '.tk-name--long')]) {
@@ -100,8 +94,10 @@ describe('therapist-card.css: имя, заметка, действия сайд�
     expect(decls(css, '.tk-actions')).toContain('flex: none');
   });
 
-  it('заметка сессии на «Обзоре» переносит длинное слово, как .tb-note-text', () => {
-    expect(decls(css, '.tk-note-text')).toMatch(/overflow-wrap: (anywhere|break-word)/);
+  it('прошлая сессия на «Обзоре»: длинное слово переносится, строка ≤65ch, длинный текст — восемь строк', () => {
+    expect(decls(overview, '.ov2-note')).toMatch(/overflow-wrap: (anywhere|break-word)/);
+    expect(decls(overview, '.ov2-note')).toContain('max-width: 65ch');
+    expect(decls(overview, '.ov2-note.is-clamped')).toContain('-webkit-line-clamp: 8');
   });
 });
 
@@ -116,12 +112,6 @@ describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
   it('незаполненное во «Встречах» — тихо (--text-sub), без красного', () => {
     expect(decls(css, '.tk-meet-none')).toContain('color: var(--text-sub)');
     expect(decls(css, '.tk-meet-none')).not.toMatch(/err|red|accent/);
-  });
-
-  it('потребность — полоска цветом данных (--need-ink), число на бумаге --text; красного «≤4» нет', () => {
-    expect(decls(css, '.tk-need-bar > span')).toContain('var(--need-ink)');
-    expect(decls(css, '.tk-need b')).toContain('var(--text)');
-    expect(css).not.toContain('is-low');
   });
 
   it('вкладки — общие LineTabs: своей маски и счётчика у карточки нет, линия во всю ширину шапки', () => {

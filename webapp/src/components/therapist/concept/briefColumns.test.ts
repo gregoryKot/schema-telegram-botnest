@@ -27,6 +27,9 @@ describe('briefWeight', () => {
     const many = sec({ kind: 'modes', modes: [mode, mode, mode, mode] });
     expect(briefWeight(one)).toBeLessThan(briefWeight(many));
     expect(briefWeight(sec({ kind: 'chips', items: [{ text: 'Неуспешность' }] }))).toBeGreaterThan(3);
+    // схемы стоят списком по доменам: вес растёт с числом схем, а не с длиной строки
+    const sch = (n: number) => sec({ id: 'schemas', kind: 'chips', items: Array.from({ length: n }, () => ({ text: 'Я' })) });
+    expect(briefWeight(sch(8))).toBeGreaterThan(briefWeight(sch(2)) + 8);
   });
 });
 

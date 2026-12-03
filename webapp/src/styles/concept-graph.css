@@ -1,29 +1,5 @@
-/* Вкладка «Концептуализация»: шапка (ConceptTabHead, «Схема · Поля», «⋯»), строка
-   статуса, «Показать клиенту», «Коротко», вид «Схема». Поля и «Главное» — в
-   therapist-concept.css, откуда этот файл и подключается. */
-/* Сводка «Коротко»: лист соломы; у метки строки слева знак раздела 44×24, сущности — текст через «·»
-   со знаком. Раскладка строк — классами skin.digest (ConceptDigest): метка слева, на узком — сверху. */
-.pp-paper.tcp-digest { --h: 70; margin-bottom: 20px; padding: 14px 22px 18px; }
-.tcp-dg-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 6px; }
-.ds-label.tcp-dg-title { margin: 0; color: var(--text-sub); }
-.tcp-dg-count { font-size: 13px; color: var(--text-sub); }
-/* Под строками: фраза «с чего начать» (только у пустой) и кнопки «+ Схемы / + Режимы / + Запрос» недостающего. */
-.tcp-dg-start { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
-.tcp-dg-row + .tcp-dg-start, .tcp-dg-list + .tcp-dg-start { border-top: 1px solid var(--panel-line); padding-top: 10px; }
-.tcp-dg-lede { margin: 0; max-width: 60ch; font-size: 15px; line-height: 1.5; color: var(--text-sub); }
-.tcp-dg-adds { display: flex; flex-wrap: wrap; gap: 8px; }
-/* «+ Схемы»: пунктирная капсула — место, которое ещё пустое; высота 44 — тап-цель. */
-.tcp-dg-add {
-  min-height: 44px; padding: 0 16px; border: 1px dashed var(--text-faint); border-radius: var(--r-12); background: none;
-  font: 500 14px var(--sans); color: var(--text); cursor: pointer;
-}
-.tcp-dg-add:hover { background: var(--paper-sunk); }
-.tcp-dg-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tcp-dg-list { margin: 0; display: grid; }
-.tcp-dg-row + .tcp-dg-row { border-top: 1px solid var(--panel-line); padding-top: 6px; }
-.tcp-dg-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2px 16px; padding-bottom: 6px; }
-.ds-label.tcp-dg-term { flex: 0 0 172px; display: flex; align-items: center; gap: 10px; min-height: 28px; color: var(--text-sub); }
-.tcp-dg-value { flex: 1 1 260px; min-width: 0; margin: 0; padding-top: 3px; font-size: 15px; line-height: 1.5; }
+/* Вкладка «Концептуализация»: шапка (ConceptTabHead, «Схема», «⋯»), строка статуса, вид «Схема».
+   Разделы вкладки и «Главное» — в therapist-concept.css, откуда этот файл и подключается. */
 
 /* ── Живая бумага схемы случая (shared/conceptGraph, классы cg-*) ── */
 .cg-sign { display: inline-flex; flex: none; }
@@ -80,6 +56,8 @@
 .cg-editor-head > .ds-btn { flex: none; }
 .cg-editor-body { display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 20px; }
 .ds-btn.cg-remove { align-self: flex-start; }
+/* «Обычно в методе» (MethodHint): тихая панель на белой форме редактора; в записи вкладки — светлее бумаги группы. */
+.cg-method { background: var(--paper-tint); }
 /* «Все схемы» — текстовая ссылка (ds-link) с зоной нажатия 44, не чип. */
 .cg-all { min-height: 44px; margin-top: 2px; padding: 0 2px; }
 /* Пустая схема: сцена и одна главная кнопка вместо пунктирных заготовок. */
@@ -92,9 +70,6 @@
 .cg-my-lede { margin: 0; max-width: 78ch; font-size: 15px; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .cg-my-dates { margin: 0 0 12px; font-size: 13px; color: var(--text-sub); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .pp-paper.tcp-digest { padding: 12px 16px 14px; }
-  .ds-label.tcp-dg-term { flex-basis: 100%; }
-  .tcp-dg-value { padding-top: 0; }
   .pp-paper.cg-editor-head { padding: 12px 14px; }
   .cg-editor-body { padding: 16px 14px 18px; }
   .cg-groups .sg-sign, .cg-groups .sg-sign .pp-art--square { width: 44px; }
@@ -104,60 +79,24 @@
   .cg-my-hero > .pp-art--square { width: 44px; }
 }
 
-/* ── Шапка вкладки ── */
-/* Компьютер (≥768): слева заголовок и подпись, справа статус, «Схема · Поля» и
-   «⋯ Ещё»; узко заголовок уходит отдельной строкой (перенос flex, без порога). Телефон
-   (#906): заголовка нет — вкладка над шапкой уже называется «Концептуализация»;
-   одна строка управления: «Схема · Поля» слева, «⋯» (ds-btn--icon с aria-label)
-   справа. */
-.tcp-head { position: relative; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
-.tcp-save { margin-left: auto; min-width: 110px; }
-.tcp-head-title { flex: 1 1 320px; min-width: 0; }
-/* В DOM порядок = видимому (заголовок, статус, «Схема · Поля», «⋯»), order нет:
-   Tab идёт слева направо. */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .tcp-save { margin-left: 0; }
-  .tcp-more .ds-btn--icon { width: auto; min-width: 44px; padding: 0 16px; border-radius: var(--r-12); }
-}
-/* Группа действий (статус, «Схема · Поля», «⋯»): на телефоне растворена
-   (display: contents) — дети лежат прямо в .tcp-head, как раньше. На ≥768 —
-   одна неразрывная группа справа; не хватило места — заголовок остаётся
-   строкой выше, а группа уходит вниз целиком, даже со статусом
-   «Не сохранилось · Повторить». */
-.tcp-head-actions { display: contents; }
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .tcp-head-actions { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; flex: 0 0 auto; }
-}
-/* Строка под шапкой: занятость или отказ действия из меню, «Текст скопирован». */
-.tcp-status { font-size: 13px; color: var(--text-sub); margin: -16px 0 20px; }
-.tcp-status.is-err { color: var(--err); }
-/* «Показать клиенту» под шапкой: подпись слева, тумблер справа (ConceptShareRow). */
-.tcp-share { display: flex; align-items: center; gap: 12px; margin: -16px 0 20px; }
-.tcp-share-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
-.tcp-share-title { font-size: 14px; font-weight: 600; color: var(--text); }
-.tcp-share-sub { font-size: 13px; line-height: 1.4; color: var(--text-sub); }
-/* Телефон (#902): «Схема · Поля» слева, «⋯» справа; статус сохранения — мелко, слева,
-   в зазоре под рядом (абсолютом): пустой статус места не занимает, а появившийся ничего не двигает
-   (своя строка с min-height давала дыру 47px, ревью g11 r1). Отказ (role="alert", текст с «Повторить»
-   бывает в две строки) — обычной строкой во всю ширину. Пока под шапкой стоит строка действия
-   (.tcp-status), статус сохранения ей место уступает. justify-content с !important: SaveStatusLine
-   (shared) ставит выравнивание инлайн по пропу align="right", нужному ноутбуку. */
+/* ── Шапка вкладки: как у справочника (gr-head) — eyebrow, serif-заголовок, подпись; справа «Схема» и «⋯». ── */
+.tcp-head.pp-block--head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; padding-bottom: 0; }
+.tcp-head-actions { display: flex; align-items: center; gap: 4px; padding-top: 22px; }
+.ds-btn.tcp-schema-btn { min-height: 44px; gap: 8px; }
+.tcp-more .ds-btn--icon { width: 44px; height: 44px; font-size: 20px; }
+/* Строка статуса на месте поиска справочника: видит ли клиент схему, «Показать/Скрыть»; справа — сохранение. */
+.tcp-status-line { display: flex; margin: 28px 0 4px; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-bottom: 4px; border-bottom: 1px solid var(--panel-line); font-size: 14px; color: var(--text-sub); }
+.tcp-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); }
+.tcp-status-dot.is-on { background: var(--accent); }
+.ds-link.tcp-status-act { min-height: 44px; font-size: 14px; }
+.tcp-status-saved { display: flex; align-items: center; min-height: 44px; margin-left: auto; }
+/* Строка под статусом: «Текст скопирован», отказ показа. */
+.tcp-status { margin: 8px 0 0; font-size: 13px; color: var(--text-sub); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tcp-head { margin-bottom: 26px; }
-  .tcp-save[role="status"] { position: absolute; left: 0; top: 100%; }
-  .tcp-save[role="alert"] { width: 100%; }
-  .tcp-head:has(+ .tcp-status) > .tcp-head-actions > .tcp-save[role="status"] { display: none; }
-  .tcp-head-title { display: none; }
-  .tcp-status { margin: -4px 0 16px; } /* на телефоне шапка ниже на 16px: отрицательный отступ строки статуса не должен съедать весь зазор */
-  .tcp-share { margin: -4px 0 16px; }
-  .tcp-save { order: 1; min-width: 0; margin-left: 0; text-align: left; justify-content: flex-start !important; }
-  .tcp-more { margin-left: auto; }
-}
-/* 320: ряд «Схема · Поля», «Главное», «⋯» держится одной строкой — поля и зазоры теснее. */
-@media (max-width: 359px) {
-  .tcp-head { gap: 6px; }
-  .tcp-head .lt-q { padding-inline: 2px; }
-  .tcp-brief-btn { padding: 0 10px; }
+  .tcp-head.pp-block--head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .tcp-head-actions { justify-content: space-between; padding-top: 0; }
+  .tcp-status-line { margin-top: 16px; }
+  .pp-hero-title.tcp-title { font-size: 28px; }
 }
 
 /* ── Схема и раскрывашки под содержанием ── */
@@ -173,18 +112,6 @@
   .tcp-graph [data-export-skip] > .ds-fold { width: fit-content; max-width: 100%; border-color: transparent; }
   .tcp-graph [data-export-skip] > .ds-fold:has(> .ds-fold-btn[aria-expanded="true"]) { width: 100%; border-color: var(--line); }
   .tcp-graph [data-export-skip] > .ds-fold > .ds-fold-btn { width: auto; padding: 0 8px; }
-}
-/* Вид «Схема»: четыре колонки схеме нужны от 960px (WIDE_MIN). Ноутбук 1280 минус
-   сайдбар 240 — 1040; с отступами --tk-gutter (48px с каждой стороны) оставалось
-   944 и схема падала в столбик. Здесь отступ 20px: 1040 − 40 = 1000 ≥ 960.
-   max-width остаётся --tk-max: на широком мониторе колонка стоит по центру,
-   как остальные экраны кабинета. Селектор специфичнее therapist-card.css. */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .tk-tabs-body > .page-inner-wide.tcp--graph { padding-inline: 20px; }
-  /* Шире становится только схема: шапка, «Показать клиенту», «Коротко» и раскрывашки стоят в том же поле
-     (--tk-gutter), что в виде «Поля» и у шапки карточки, — при смене вида ничего не прыгает вбок (ревью g11 r1). */
-  .tcp--graph > .tcp-head, .tcp--graph > .tcp-status, .tcp--graph > .tcp-share,
-  .tcp--graph > .tcp-digest, .tcp--graph > .tcp-folds { margin-inline: calc(var(--tk-gutter) - 20px); }
 }
 /* 320: узкой раскладке схемы нужно 320px (MIN_WIDTH), а в полях страницы остаётся 288 — схема встаёт
    во всю ширину экрана (по бокам у неё и так дорожки линий), правый край не срезается. */

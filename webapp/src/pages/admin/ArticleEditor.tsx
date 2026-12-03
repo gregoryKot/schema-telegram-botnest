@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { api } from '../../api';
-import type { Article, ArticleDto } from '../../api';
+import { api, type Article, type ArticleDto } from '../../api';
 import { card, btn, btnGhost, input } from './shared';
 import { DIAGRAM_OPTIONS } from '../articleDiagrams';
 import { ArticleCover } from '../../components/art/ArticleCover';
+import { DateField } from '../../components/DateField';
 
 /** Create/edit form for a single article, with a TipTap WYSIWYG editor for the body. */
 export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
@@ -57,7 +57,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
         <textarea style={{ ...input, minHeight: 70, resize: 'vertical', fontFamily: 'inherit' }} value={description} onChange={e => setDescription(e.target.value)} />
       </Field>
       <div style={{ display: 'flex', gap: 'var(--space-12)', marginBottom: 14 }}>
-        <Field label="Дата" style={{ flex: 1 }}><input style={input} type="date" value={date} onChange={e => setDate(e.target.value)} /></Field>
+        <Field label="Дата" style={{ flex: 1 }}><DateField label="Дата" value={date} onChange={setDate} /></Field>
         <Field label="Время чтения (мин)" style={{ width: 140 }}><input style={input} type="number" min={1} value={readMin} onChange={e => setReadMin(Number(e.target.value))} /></Field>
       </div>
 

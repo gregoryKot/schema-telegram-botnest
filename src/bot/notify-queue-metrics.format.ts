@@ -39,10 +39,30 @@ export interface SnoozeTotals {
   cancelled: number;
 }
 
+/** Отдельное согласие на рекламные рассылки (/broadcast_ads). */
+export interface AdsConsentTotals {
+  /** Согласны сейчас. */
+  now: number;
+  /** За неделю дали и отозвали. */
+  given: number;
+  revoked: number;
+}
+
 export interface NotifyQueueMetrics {
   day: QueueTotals;
   week: QueueTotals;
   snooze: SnoozeTotals;
+  ads: AdsConsentTotals;
+}
+
+/** Строка о согласии на рекламу; пустая база — «никто». */
+export function adsConsentLine(a: AdsConsentTotals): string {
+  const who = a.now > 0 ? `согласны ${a.now}` : 'пока никто не согласился';
+  const moves =
+    a.given + a.revoked > 0
+      ? ` За неделю согласились ${a.given}, отказались ${a.revoked}.`
+      : '';
+  return `Рекламные рассылки: ${who}.${moves}`;
 }
 
 const times = (n: number) => `${n} ${plural(n, 'раз', 'раза', 'раз')}`;
@@ -77,6 +97,7 @@ export function formatNotifyQueueMetrics(m: NotifyQueueMetrics): string {
   if (m.week.ticks === 0) {
     lines.push('За неделю напоминаний из очереди не было.');
     if (snoozeUsed(m.snooze)) lines.push(snoozeLine(m.snooze));
+    lines.push(adsConsentLine(m.ads));
     return lines.join('\n');
   }
   const d = m.day;
@@ -101,5 +122,6 @@ export function formatNotifyQueueMetrics(m: NotifyQueueMetrics): string {
       `отложено ${w.deferred}.${unanswered(w)}`,
   );
   lines.push(snoozeLine(m.snooze));
+  lines.push(adsConsentLine(m.ads));
   return lines.join('\n');
 }

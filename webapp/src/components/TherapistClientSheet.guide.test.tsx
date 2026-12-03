@@ -36,6 +36,7 @@ vi.mock('../../../shared/src/schemaTherapy/guide', async () => {
     buildProposedModeGuides: () => [],
     buildProposedSchemaGuides: () => [],
     buildSchemaGuides: () => [],
+    buildConcernGuides: () => [],
     techniqueGuide: (_tr: unknown, id: string) => f.FIXTURE_TECHNIQUES.find((t) => t.id === id) ?? null,
   };
 });
@@ -89,6 +90,7 @@ async function openPlaque(figure = 'Уязвимый Ребёнок: связи'
   fireEvent.click(await screen.findByText('Анна'));
   await screen.findByText('Обзор');
   fireEvent.click(screen.getByText('Концептуализация'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Схема' })); // граф — только в листе «Схема случая»
   fireEvent.click(await screen.findByRole('button', { name: figure }));
   await screen.findByText('Обычно в методе');
 }
@@ -117,7 +119,7 @@ describe('TherapistClientSheet — подсказки терапевту', () =>
 
   it('«Подробнее» → лист режима, техника → лист техники поверх, «Закрыть» возвращает к режиму', async () => {
     await openPlaque();
-    fireEvent.click(screen.getByRole('button', { name: 'Подробнее о режиме' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Справочник: (?!Схема )/ }));
     const mode = screen.getByRole('dialog', { name: 'Уязвимый Ребёнок' });
     expect(tracked(CONCEPT_GUIDE_MODE_OPEN_EVENT)).toBe(1);
     fireEvent.click(within(mode).getByRole('tab', { name: 'На сессии' }));
@@ -134,7 +136,7 @@ describe('TherapistClientSheet — подсказки терапевту', () =>
 
   it('«Дать заданием» из листа режима: «Новое задание» с типом упражнения встаёт над листом', async () => {
     await openPlaque();
-    fireEvent.click(screen.getByRole('button', { name: 'Подробнее о режиме' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Справочник: (?!Схема )/ }));
     const mode = screen.getByRole('dialog', { name: 'Уязвимый Ребёнок' });
     fireEvent.click(within(mode).getByRole('tab', { name: 'Задания' }));
     fireEvent.click(within(mode).getByRole('button', { name: 'Дать заданием: Письмо себе' }));
@@ -151,7 +153,7 @@ describe('TherapistClientSheet — подсказки терапевту', () =>
 
   it('схема: «Подробнее о схеме» → лист схемы, техника из него — поверх, «Закрыть» возвращает к схеме', async () => {
     await openSchemaPlaque();
-    fireEvent.click(screen.getByRole('button', { name: 'Подробнее о схеме' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Справочник: Схема / }));
     const schema = screen.getByRole('dialog', { name: SCHEMA });
     expect(tracked(CONCEPT_GUIDE_SCHEMA_OPEN_EVENT)).toBe(1);
     expect(tracked(CONCEPT_GUIDE_MODE_OPEN_EVENT)).toBe(0);
@@ -177,7 +179,7 @@ describe('TherapistClientSheet — подсказки терапевту', () =>
 
   it('схема: «Дать заданием» из листа схемы — «Новое задание» с типом упражнения над листом', async () => {
     await openSchemaPlaque();
-    fireEvent.click(screen.getByRole('button', { name: 'Подробнее о схеме' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Справочник: Схема / }));
     const schema = screen.getByRole('dialog', { name: SCHEMA });
     fireEvent.click(within(schema).getByRole('tab', { name: 'Задания' }));
     fireEvent.click(within(schema).getByRole('button', { name: 'Дать заданием: Карточка схемы' }));
@@ -208,7 +210,7 @@ describe('TherapistClientSheet — история подсказок', () => {
     }]);
     await openPlaque();
     expect(screen.getByText('давали 12 окт · выполнено')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Подробнее о режиме' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Справочник: (?!Схема )/ }));
     const mode = screen.getByRole('dialog', { name: 'Уязвимый Ребёнок' });
     expect(within(mode).getByText('давали 12 окт · выполнено')).toBeTruthy();
   });
@@ -269,23 +271,12 @@ describe('TherapistClientSheet — журнал техник', () => {
 
   it('из листа техники поверх листа режима: оба листа закрываются, затем журнал', async () => {
     await openPlaque();
-    fireEvent.click(screen.getByRole('button', { name: 'Подробнее о режиме' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Справочник: (?!Схема )/ }));
     const mode = screen.getByRole('dialog', { name: 'Уязвимый Ребёнок' });
     fireEvent.click(within(mode).getByRole('tab', { name: 'На сессии' }));
     fireEvent.click(within(mode).getByRole('button', { name: 'Работа со стульями' }));
     const technique = screen.getByRole('dialog', { name: 'Работа со стульями' });
     fireEvent.click(within(technique).getByRole('button', { name: JOURNAL_LINK_LABEL }));
-    await journal();
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('из схемы «На весь экран»: лист схемы тоже закрывается', async () => {
-    await openPlaque();
-    fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /На весь экран/ }));
-    const full = await screen.findByRole('dialog', { name: 'Схема случая' });
-    fireEvent.click(within(full).getByRole('button', { name: 'Уязвимый Ребёнок: связи' }));
-    fireEvent.click(await within(full).findByRole('button', { name: JOURNAL_LINK_LABEL }));
     await journal();
     expect(screen.queryByRole('dialog')).toBeNull();
   });

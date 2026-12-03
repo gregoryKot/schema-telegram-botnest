@@ -109,6 +109,10 @@
     "status": "exempt",
     "reason": "Записи с прода нет: токен Zoom живёт только в env прода (Amvera), разовая команда. List meetings — фикстура zoom-list-meetings.json, пример ответа из документации Zoom API (её читает foreign-scrub.spec.ts); Get/Update/Delete Meeting (topic, 403, 404, 429) — авторская форма по той же документации, как у meeting.service.ts."
   },
+  "src/booking/zoom-token.ts": {
+    "status": "exempt",
+    "reason": "Читает только access_token из ответа zoom.us/oauth/token; записи с прода нет — токен живёт в env прода, тот же разбор был в meeting.service.ts."
+  },
   "src/channel/channel-http.ts": {
     "status": "exempt",
     "reason": "Общий JSON-клиент для адаптеров канала (VK/MAX/Threads/Pinterest) — тела ответов и ошибок в тестах синтетические на каждую площадку отдельно, ни один настоящий ответ площадки не записан."

@@ -5,6 +5,7 @@
 // jsdom-localStorage — тот же паттерн, что у drafts.test.ts в этом каталоге.
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import {
+  applyPending,
   enqueueRating,
   flushRatingOutbox,
   pendingRatingsFor,
@@ -364,5 +365,29 @@ describe('хранилище недоступно', () => {
       spy.mockRestore();
     }
     expect(enqueueRating(item('safety', 5, '2026-07-17'))).toBe(true);
+  });
+});
+
+describe('удаление оценки в очереди (value 0)', () => {
+  it('applyPending: 0 из очереди убирает оценку сервера, прочее кладётся поверх', () => {
+    expect(applyPending({ play: 6, care: 4 }, { play: 0, limits: 8 })).toEqual({
+      care: 4,
+      limits: 8,
+    });
+  });
+
+  it('удаление после оценки того же дня побеждает в выгрузке, и наоборот', async () => {
+    enqueueRating(item('play', 6, '2026-08-10'));
+    enqueueRating(item('play', 0, '2026-08-10'));
+    enqueueRating(item('care', 0, '2026-08-10'));
+    enqueueRating(item('care', 4, '2026-08-10'));
+    expect(pendingRatingsFor('2026-08-10')).toEqual({ play: 0, care: 4 });
+    const post = vi.fn(() => Promise.resolve());
+    await flushRatingOutbox(post);
+    expect(post.mock.calls.map((c) => (c as unknown[])[0])).toEqual([
+      item('play', 0, '2026-08-10'),
+      item('care', 4, '2026-08-10'),
+    ]);
+    expect(localStorage.getItem(OUTBOX_KEY)).toBeNull();
   });
 });

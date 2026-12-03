@@ -5,6 +5,7 @@ import {
   Body,
   Param,
   Query,
+  Req,
   Res,
   HttpCode,
   HttpStatus,
@@ -22,11 +23,14 @@ import { buildBookingIcsText } from './booking-ics';
 import { SessionType } from '@prisma/client';
 import { BookDto } from './book.dto';
 import { resolveSlotRange } from './slot-range';
+import { IntroBookQuota } from './intro-book-throttle';
+import type { TrackerRequest } from '../api/throttler-identity';
 
 /** Public booking endpoints: browse slots, book one, self-cancel. */
 @Controller('api/booking')
 export class BookingController {
   private readonly siteUrl: string;
+  private readonly introQuota: IntroBookQuota;
 
   constructor(
     private readonly slots: SlotService,
@@ -41,6 +45,7 @@ export class BookingController {
     this.siteUrl = (
       config.get<string>('SITE_URL') ?? 'https://kotlarewski.gr'
     ).replace(/\/$/, '');
+    this.introQuota = new IntroBookQuota(prisma);
   }
 
   /** GET /api/booking/options — session types, durations and prices for the UI. */
@@ -71,7 +76,7 @@ export class BookingController {
   @HttpCode(HttpStatus.OK)
   @Throttle({ long: { limit: 6, ttl: 3_600_000 } })
   @PersistentThrottle()
-  async bookSlot(@Body() dto: BookDto) {
+  async bookSlot(@Body() dto: BookDto, @Req() req: TrackerRequest = {}) {
     if (dto.website) throw new BadRequestException('rejected'); // honeypot tripped
     const payload: CreateBookingDto = {
       startsAt: new Date(dto.startsAt),
@@ -88,7 +93,9 @@ export class BookingController {
       clientTimeZone: dto.clientTimeZone?.trim() || undefined,
       currency: dto.currency,
     };
-    return this.booking.book(payload);
+    if (payload.type !== SessionType.INTRO_15)
+      return this.booking.book(payload);
+    return this.introQuota.run(req, () => this.booking.book(payload));
   }
 
   /** GET /api/booking/by-token/:token — public booking view (no PII) for the post-payment page. */

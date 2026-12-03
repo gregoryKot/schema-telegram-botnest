@@ -28,6 +28,8 @@ export function ConceptModeEditor({
   onToggleMode,
   onClose,
   guide,
+  onOpenRef,
+  scrollOnOpen,
 }: {
   card: GraphModeCard;
   link: ConceptModeLink;
@@ -37,6 +39,8 @@ export function ConceptModeEditor({
   onToggleMode: (modeId: string) => void;
   onClose: () => void;
   guide?: ConceptGuideActions;
+  onOpenRef?: () => void;
+  scrollOnOpen?: boolean;
 }) {
   const set = (patch: Partial<ConceptModeLink>) =>
     onChangeLink({ ...link, ...patch });
@@ -51,6 +55,8 @@ export function ConceptModeEditor({
       onClose={onClose}
       onRemove={() => onToggleMode(card.modeId)}
       removeLabel="Убрать режим с карты"
+      onOpenRef={onOpenRef}
+      scrollOnOpen={scrollOnOpen}
     >
       <ConceptAliasField
         value={link.alias}

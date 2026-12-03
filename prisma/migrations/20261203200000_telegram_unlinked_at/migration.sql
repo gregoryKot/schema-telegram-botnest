@@ -1,0 +1,1 @@
+ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "telegramUnlinkedAt" TIMESTAMP(3);

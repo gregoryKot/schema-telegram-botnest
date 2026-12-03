@@ -12,7 +12,7 @@ import {
 import { LAST_METHOD_MESSAGE, unlinkProviderSafely } from './unlink-provider';
 import { WEB_USER_ID_MIN } from './user-id-range';
 
-function makeRacingPrisma(initial: Row[]) {
+function makeRacingPrisma(initial: Row[], users: Row[] = []) {
   const store: Row[] = [...initial];
   let version = 0;
   const levels: Array<string | undefined> = [];
@@ -25,7 +25,10 @@ function makeRacingPrisma(initial: Row[]) {
       levels.push(opts?.isolationLevel);
       const startVersion = version;
       const snapshot: Row[] = store.map((r) => ({ ...r }));
-      const tx = { authProvider: createFakeTable(snapshot) };
+      const tx = {
+        authProvider: createFakeTable(snapshot),
+        user: createFakeTable(users),
+      };
       await fn(tx);
       if (opts?.isolationLevel === 'Serializable' && version !== startVersion) {
         throw Object.assign(new Error('serialization failure'), {
@@ -36,7 +39,7 @@ function makeRacingPrisma(initial: Row[]) {
       version++;
     },
   };
-  return { prisma: prisma as never, store, levels };
+  return { prisma: prisma as never, store, levels, users };
 }
 
 // Веб-аккаунт: без строки входа войти нечем. Номер из Telegram (TG) входит через бота и без строки.
@@ -147,6 +150,28 @@ describe('unlinkProviderSafely', () => {
     ]);
     await unlinkProviderSafely(prisma, TG, 'email');
     expect(store).toHaveLength(0);
+  });
+
+  it('отвязка Telegram метит аккаунт: очередь больше не берёт номер бота адресом', async () => {
+    const { prisma, store, users } = makeRacingPrisma(
+      [
+        { id: 1, userId: TG, provider: 'telegram', providerId: '7' },
+        { id: 2, userId: TG, provider: 'vk' },
+      ],
+      [{ id: TG, telegramUnlinkedAt: null }],
+    );
+    await unlinkProviderSafely(prisma, TG, 'telegram');
+    expect(store.map((r) => r.provider)).toEqual(['vk']);
+    expect(users[0].telegramUnlinkedAt).toBeInstanceOf(Date);
+  });
+
+  it('номер бота без строки Telegram: отвязка всё равно ставит отметку', async () => {
+    const { prisma, users } = makeRacingPrisma(
+      [{ id: 2, userId: TG, provider: 'vk' }],
+      [{ id: TG, telegramUnlinkedAt: null }],
+    );
+    await unlinkProviderSafely(prisma, TG, 'telegram');
+    expect(users[0].telegramUnlinkedAt).toBeInstanceOf(Date);
   });
 
   it('чужие провайдеры не считаются способами входа этого пользователя', async () => {

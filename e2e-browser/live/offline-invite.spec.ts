@@ -7,8 +7,8 @@ import { openCabinetDisclaimerFree } from './disclaimer';
 // концептуализацию, карту режимов и задание, потом позвал человека в
 // приложение из этой карточки (OfflineInviteCard). Подключение по коду само
 // ничего не переносит (S8, therapy-invite-card-claim.ts): терапевт отвечает на
-// плашку «Это тот же человек?», и только «Да, объединить» оставляет в кабинете
-// одну карточку с именем из офлайн-карточки и открывает всё записанное по id
+// плашку «Это тот же человек?», и только «Да, объединить» с подтверждением
+// оставляет в кабинете одну карточку с именем из офлайн-карточки и открывает всё записанное по id
 // аккаунта (therapy-invite-attach.ts). Не зависит от link*.spec: свои клиент
 // (C2) и карточка; C2 отвязывается на старте.
 test.describe.serial('офлайн-клиент: приглашение из карточки', () => {
@@ -77,6 +77,7 @@ test.describe.serial('офлайн-клиент: приглашение из к�
 
     await t.locator('.tc-name', { hasText: NAME }).first().click();
     await expect(t.locator('h1.tk-name')).toHaveText(NAME);
+    await t.getByRole('button', { name: 'Пригласить →' }).click();
     await t.getByRole('button', { name: 'Пригласить в приложение' }).click();
     const codeEl = t
       .locator('code')
@@ -121,6 +122,7 @@ test.describe.serial('офлайн-клиент: приглашение из к�
     const claim = t.getByRole('listitem').filter({ hasText: `«${NAME}»` });
     await expect(claim.getByText(/Это тот же человек\?/)).toBeVisible();
     await claim.getByRole('button', { name: 'Да, объединить' }).click();
+    await claim.getByRole('button', { name: 'Объединить навсегда' }).click();
     await expect(claim).toHaveCount(0);
   });
 

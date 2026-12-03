@@ -15,13 +15,11 @@ const WIDE = /(^|;|\s)width:\s*100%/;
 const PHONE_ONLY: [string, RegExp][] = [['.ds-btn--lg', WIDE]];
 /** Примитивы и раскладки, у которых на ≥768 обязано быть своё правило; ':файл' — искать только в нём, по точному селектору. */
 const NEED_DESKTOP = ['.ds-sheet-head--page:cabinet.css', '.cw-thing', '.cm-body > .cm-group', '.pa-spread.ap-main'];
-/** Скрытие телефонных элементов: display: none только под точным ≤767. */
-const PHONE_HIDDEN: [string, string][] = [['concept-graph.css', '.tcp-head-title']];
 /** Обёртки и правила компьютера, при которых телефон обязан остаться как в main: [селектор, вне медиа, только под ≥768]. */
 const C = /display:\s*contents/;
 const PHONE_SAME: [string, RegExp | null, RegExp | null][] = [
   ['.cp-open-card', C, null], // дыхание: обёртка не в flex-gap (внутри — лист .qb, правила для .ds-card в ней нет)
-  ['.tcp-head-actions', C, /display:\s*inline-flex/], ['.tb-tab-title .ds-sub', null, /margin/],
+  ['.tb-tab-title .ds-sub', null, /margin/],
   ['.ap-home', /display:\s*none/, /display:\s*inline-flex/],
 ];
 
@@ -76,11 +74,6 @@ describe('компьютер ≥768 не наследует телефонную
   it.each(NEED_DESKTOP)('%s: есть правило под @media (min-width: 768px)', (spec) => {
     const [sel, file] = spec.split(':');
     expect(hasDesktopRule(file ? readCss(file) : all, sel, !!file)).toBe(true);
-  });
-  it.each(PHONE_HIDDEN)('%s: %s скрыт только под точным ≤767', (file, sel) => {
-    const hid = readCss(file).filter((r) => r.selectors.includes(sel) && /display:\s*none/.test(r.body));
-    expect(hid.length).toBeGreaterThan(0);
-    expect(hid.filter((r) => !isPhone(r.media))).toEqual([]);
   });
   it.each(PHONE_SAME)('%s: телефон как в main, компьютерное — только под ≥768', (sel, base, desk) => {
     expect(phoneBaseDesk(all, sel, base, desk)).toEqual([]);

@@ -3,133 +3,115 @@
    начале файла, поэтому их правила идут раньше здешних; общих элементов с правилами
    этого файла у них нет (сверка порядка — при раскрое). Порядок @import не менять. */
 @import './concept-graph.css';
-.tcp-fields { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
-
-
-/* ── Раздел: одна колонка на любой ширине — строка «номер, знак, заголовок», под ней поле; строка чтения ≤ 800px ── */
-.tcp-sec { display: flex; flex-direction: column; gap: 12px; max-width: 800px; scroll-margin-top: 16px; min-width: 0; }
-.tcp-sec-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.tcp-sec-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.tcp-sec-head > .ds-label { flex: none; }
-.tcp-sec-head > .ds-h3 { min-width: 0; overflow-wrap: break-word; }
-/* Знак раздела строчного размера; у «Стилей совладания» три знака копингов вплотную. */
-.tcp-sec-signs { display: inline-flex; align-items: center; flex: none; gap: 2px; min-height: 28px; }
-.tcp-sec-hint { font-size: 14px; color: var(--text-muted); margin-top: -4px; }
-.tcp-stack { display: flex; flex-direction: column; gap: 14px; }
-.tcp-pickers { display: flex; flex-direction: column; gap: 28px; }
-.tcp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-/* Шапка карточки выбора: заголовок слева, «Изменить / Готово» справа. */
-/* Блок выбора на бумаге: тонкая линия сверху, без белой коробки (К14). */
-.tcp-pick { min-width: 0; border-top: 1px solid var(--panel-line); padding-top: 16px; }
-.tcp-pick-head { align-items: center; flex-wrap: nowrap; }
-/* Свёрнутая пустая карточка — только шапка; выбранное или выбор встают под ней с отступом. */
-.tcp-pick > .tcp-pick-head ~ * { margin-top: 16px; }
-.tcp-pick-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; min-width: 0; }
-.tcp-pick-head .ds-btn { flex-shrink: 0; }
-
-/* ── Таймлайн раннего опыта ── */
-.tcp-timeline { display: grid; grid-template-columns: repeat(3, 1fr); position: relative; margin-bottom: 14px; }
-.tcp-timeline::before { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 2px; background: var(--line-strong); }
-.tcp-period { position: relative; display: flex; flex-direction: column; gap: 2px; padding-right: 12px; font-size: 13px; }
-.tcp-period b { margin-top: 10px; }
-.tcp-period span { font-size: 12px; color: var(--text-faint); }
-.tcp-ring { width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; background: var(--bg); border: 2px solid var(--text-faint); }
-
-/* ── Потребности ── */
-.tcp-needs { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* ── Триггеры ── */
-.tcp-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-
-/* ── Совладание ── */
-/* Строки на линиях с маркером выбора (К25), а не цветные коробки: кольцо — как у таймлайна, выбранное — залито. */
-.tcp-coping { display: flex; flex-direction: column; }
-.tcp-cop {
-  display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 56px;
-  padding: 10px 0; border: none; border-bottom: 1px solid var(--paper-sunk); background: none; text-align: left; cursor: pointer; color: var(--text);
-}
-.tcp-cop:first-child { border-top: 1px solid var(--paper-sunk); }
-.tcp-cop > .tcp-ring { grid-row: span 2; }
-.tcp-cop > .ds-sub { grid-column: 2; }
-.tcp-cop[aria-pressed="true"] > .tcp-ring { background: var(--accent); border-color: var(--accent); box-shadow: inset 0 0 0 3px var(--bg); }
-.tcp-cop:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* Чипы потребностей и триггеров — без белой заливки: на бумаге раздела остаётся только кромка. */
-.ds-chip.pa-chip.tcp-chip:not(.is-on) { background: none; }
-
-/* ── Режимы ── */
-.tcp-chain { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.tcp-chain-item { display: flex; align-items: stretch; gap: 8px; min-width: 0; }
-.tcp-arrow { display: inline-flex; align-items: center; justify-content: center; width: 20px; flex-shrink: 0; }
-.tcp-chain-item:first-child .tcp-node { margin-left: 0; }
-.pp-paper.tcp-node { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; }
-.ds-label.tcp-node-kind { display: inline-flex; align-items: center; gap: 6px; color: var(--text-sub); }
-
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tcp-fields { gap: 28px; }
-  .tcp-sec-head { gap: 8px; }
-  .tcp-timeline { grid-template-columns: 1fr; gap: 10px; }
-  .tcp-timeline::before { display: none; }
-  .tcp-period { flex-direction: row; align-items: center; gap: 10px; }
-  .tcp-period b { margin-top: 0; }
-  /* Одна колонка: в две стрелка «вниз» второго звена стояла справа от первого,
-     и цепочка читалась не по порядку (QA 2026-10-26). */
-  .tcp-chain { grid-template-columns: 1fr; }
-  .tcp-chain-item { flex-direction: column; align-items: stretch; }
-  .tcp-arrow { transform: rotate(90deg); align-self: center; }
-}
+/* Колонка вкладки — ширина списка справочника (.gr-column): шапка, статус, вкладки и содержимое кончаются на одной вертикали. */
+.tcp-col { width: 690px; max-width: 100%; min-width: 0; }
+.tcp-panel { padding-top: 16px; }
 /* Пункт меню: иконка действия слева, справа название и подсказка под ним (подсказка переносится): ширина 220 — у .ds-menu, тап-цель 44 — у .ds-menu-item. */
 .tcp-menu .ds-menu-item { align-items: flex-start; gap: 8px; padding: 8px 10px; line-height: 1.3; }
 .tcp-menu-icon { margin-top: 1px; color: var(--text-sub); }
 .tcp-menu-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tcp-menu-hint { font-size: 11px; line-height: 1.35; color: var(--text-faint); white-space: normal; }
-/* Раскрывашки — общий ds-fold (Disclosure) строками между линиями без карточки: между ними тонкая линия, своей рамки у строки нет. */
-.tcp-folds { margin-top: 40px; border-top: 1px solid var(--panel-line); border-bottom: 1px solid var(--panel-line); }
-.ds-fold.tcp-fold { background: none; border: 0; border-radius: 0; }
-.ds-fold.tcp-fold + .tcp-fold { border-top: 1px solid var(--paper-sunk); }
+/* Сверка с YSQ или история версий из меню «Ещё действия»: панель под вкладкой, сверху линия. */
+.tcp-extra { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--panel-line); display: flex; flex-direction: column; gap: 16px; }
 /* «Ещё N» сверки с YSQ: короткая ссылка, зона нажатия 44×44. */
 .ds-link.tcp-ysq-more { min-width: 44px; min-height: 44px; text-align: left; }
 /* Шеврон строки «Истории версий»: SVG из ExGlyphs, размер задаёт место. */
 .tcp-ver-chev { display: inline-flex; flex-shrink: 0; margin-left: 4px; color: var(--text-ghost); }
 .tcp-ver-chev svg { width: 10px; height: 10px; }
 
-/* ── «Главное»: кнопка в шапке и экран с самым важным (2026-11) ── */
-.tcp-brief-btn { height: 44px; padding: 0 16px; }
-.tcp-brief-pick { display: flex; flex-direction: column; gap: 10px; padding: 12px 20px 14px; border-bottom: 1px solid var(--paper-sunk); } /* разделитель — --paper-sunk, не --line (oneStyle.test) */
-/* Тихий фильтр «Что показывать»: невыбранный чип — приглушённый текст без рамки и подложки, выбранный — бумага с галочкой. */
-.ds-chip.pa-chip.tcp-brief-chip:not(.is-on) { background: transparent; border-color: transparent; color: var(--text-sub); }
-.ds-chip.pa-chip.tcp-brief-chip:not(.is-on):hover { background: var(--paper-sunk); }
-/* Бенто: карточки колонками — три на компьютере, две на планшете, одна на телефоне; по колонкам их раскладывает
-   briefColumns.ts (следующая — в самую короткую), поэтому под коротким листом нет пустоты во всю высоту соседа. */
-.tcp-brief-grid { display: flex; align-items: flex-start; gap: 16px; max-width: 1400px; }
-.tcp-brief-col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.tcp-brief-card { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; min-width: 0; padding: 18px 20px 20px; border-radius: var(--r-16); }
-/* Блок без бумаги: тонкая линия сверху, без белой коробки. */
-.tcp-brief-card--plain { padding-inline: 0; border-top: 1px solid var(--panel-line); border-radius: 0; }
-.ds-label.tcp-brief-label { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--text-sub); }
+/* ── «Главное»: экран с самым важным (2026-11), открывается из «⋯» ── */
+/* Выбор блоков стоит в прокручиваемой колонке листа: одна ось с содержимым при любой полосе прокрутки. */
+.tcp-brief-page { margin: 0 auto; } /* ширина — COLUMN в ConceptBriefSheet, та же, что у шапки */
+.tcp-brief-pick { margin-bottom: 28px; padding-bottom: 6px; border-bottom: 1px solid var(--paper-sunk); } /* разделитель — --paper-sunk, не --line (oneStyle.test) */
+/* «Что показывать» — строка слов, не пилюли: выбранное — цвет текста и линия под словом, остальное — приглушённый текст. */
+.tcp-brief-opts { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.tcp-brief-opt { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--text-sub); cursor: pointer; }
+.tcp-brief-opt > span { padding-bottom: 4px; border-bottom: 2px solid transparent; }
+.tcp-brief-opt:hover { color: var(--text); }
+.tcp-brief-opt.is-on { color: var(--text); }
+.tcp-brief-opt.is-on > span { border-bottom-color: currentColor; }
+.tcp-brief-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+/* Блоки колонками по центру листа — три на компьютере, две на планшете, одна на телефоне; по колонкам их раскладывает
+   briefColumns.ts (следующий — в самую короткую). Колонка не шире строки для чтения; блок — линия сверху, без подложки. */
+.tcp-brief-grid { display: flex; align-items: flex-start; gap: 48px; }
+.tcp-brief-col { flex: 1 1 0; min-width: 0; max-width: 560px; display: flex; flex-direction: column; gap: 32px; }
+.tcp-brief-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+.ds-label.tcp-brief-label { margin: 0; color: var(--text-sub); }
 .tcp-brief-text { font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.tcp-brief-empty, .tcp-brief-none { color: var(--text-sub); }
-.tcp-brief-card .cg-line { font-size: 16px; }
+.tcp-brief-none { color: var(--text-sub); }
+/* Пустые блоки — одной тихой строкой под заполненными, а не «—» в каждом. */
+.tcp-brief-quiet { margin: 0; color: var(--text-sub); }
+.tcp-brief-grid + .tcp-brief-quiet { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+.tcp-brief-card .cg-line { font-size: 17px; }
 .tcp-brief-card .cg-caption { font-size: 15px; }
-.tcp-brief-modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; font-size: 17px; line-height: 1.45; }
-/* Знак группы — на плашке бумаги группы в строке имени: имя переносится следом, вид режима — за ним. */
+.tcp-brief-modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+/* Режим — та же черта оттенка группы, что у домена схем. */
+.tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; padding: 1px 0 1px 14px; border-left: 3px solid var(--panel-line); font-size: 17px; line-height: 1.45; }
 .tcp-brief-mode-head > b { margin-right: 8px; }
-.tcp-brief-mode-sign { --h: 70; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 24px; margin-right: 8px; border-radius: 8px; background: oklch(0.915 0.03 var(--h)); vertical-align: -6px; }
 .tcp-brief-mode-text { color: var(--text-sub); }
-.tcp-brief-mode .ds-sub { color: var(--text-sub); }
+.tcp-brief-mode .ds-sub { font-size: 15px; color: var(--text-sub); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tcp-brief-btn { padding: 0 12px; }
-  .tcp-brief-pick { padding: 10px 16px 12px; }
-  .tcp-brief-card { padding: 16px 16px 18px; }
+  .tcp-brief-pick { margin-bottom: 20px; }
+  .tcp-brief-opts { gap: 0 18px; }
+  .tcp-brief-grid { gap: 28px; }
 }
-/* Выбранное группами (домен схем, группа режимов): сетка в две колонки, где хватает ширины; у группы — черта своего
-   оттенка (.tone-border), подпись со счётчиком и имена списком. Цвет — только в черте. */
-.tcp-sch-doms { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); align-items: start; gap: 20px 32px; }
-.tcp-sch-dom { min-width: 0; padding: 1px 0 1px 14px; border-left: 3px solid; font-size: 15px; line-height: 1.45; }
-.tcp-sch-head { display: flex; align-items: baseline; gap: 8px; }
-.tcp-sch-head .ds-label { color: var(--text-sub); }
-/* Подпись-ссылка: кнопка сама регистр и разрядку не наследует. */
-.tcp-sch-head .cg-link { text-transform: inherit; letter-spacing: inherit; text-align: left; }
-.tcp-sch-n { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--text-faint); }
-.tcp-sch-list { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
-.tcp-sch-list > li { overflow-wrap: break-word; }
+/* «Схемы», «Режимы»: карточки групп справочника; строка записи — название и слова клиента одной строкой. */
+.gr-fold-body .gr-leaf.gr-leaf--record { min-height: 56px; }
+.gr-leaf--record .ds-list-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; font-size: 13px; line-height: 1.4; color: var(--text-sub); }
+.ds-link.tcp-add, .ds-link.tcp-guide-link { align-self: flex-start; min-height: 44px; font-size: 14px; color: var(--text-sub); }
+.tcp-picker { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+.ds-btn.tcp-picker-done { align-self: flex-start; min-height: 44px; }
+
+/* «Коротко» — лист справочника про клиента: лид, подписи над содержимым, строки-переходы со знаком. */
+.tcp-brief { display: flex; flex-direction: column; gap: 28px; padding-top: 4px; }
+.tcp-lede { margin: 0; max-width: 65ch; font-size: 17px; line-height: 1.6; color: var(--text); }
+.tcp-brief-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.tcp-brief-cols:empty { display: none; }
+@container (min-width: 600px) { .tcp-brief-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ds-link.tcp-more { min-height: 44px; font-size: 13px; color: var(--text-sub); }
+.tcp-brief .gd-row .ds-list-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
+.tcp-cycle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin: 0; padding: 0; list-style: none; font-size: 16px; line-height: 1.5; color: var(--text); }
+.tcp-cycle > li + li::before { content: '→'; margin: 0 10px; color: var(--text-faint); }
+.tcp-needs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 28px; }
+.tcp-needs-col { display: flex; flex-direction: column; gap: 6px; }
+.tcp-needs-head { font-size: 13px; color: var(--text-sub); }
+.tcp-need { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--text); text-align: left; cursor: pointer; }
+span.tcp-need { cursor: default; }
+.tcp-need .pp-art--row { width: 36px; height: auto; }
+
+/* Пустая концептуализация: сцена, одна подсказка и одно действие. */
+.tcp-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding-top: 8px; }
+.tcp-empty-art { display: block; width: 160px; }
+.ds-btn.tcp-empty-btn { min-height: 44px; }
+
+/* «Запрос и цели» — плитки сразу (как «Потребности» справочника): бумага своего оттенка, знак, serif-название. */
+.tcp-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pp-paper.tcp-tile { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 18px; border-radius: var(--r-16); }
+.tcp-tile-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.tcp-tile-title { margin: 0; font: 400 18px/1.25 var(--serif); color: var(--text); }
+.ds-link.tcp-tile-act { min-height: 44px; font-size: 14px; }
+.tcp-tile-body { display: flex; flex-direction: column; gap: 10px; padding-left: 58px; }
+.tcp-tile-text { margin: 0; max-width: 65ch; font-size: 16px; line-height: 1.55; color: var(--text); white-space: pre-wrap; }
+.tcp-tile-empty { margin: 0; max-width: 65ch; font-size: 14px; line-height: 1.5; color: var(--text-sub); }
+
+/* «Заметки» — прежние разделы: подпись капителью над полем. */
+.tcp-notes { display: flex; flex-direction: column; gap: 20px; }
+.tcp-legacy { display: flex; flex-direction: column; gap: 8px; }
+
+/* Лист записи: каркас листа справочника; у редактора нет своей шапки и рамки — герой и «Закрыть» у листа,
+   «Обычно в методе» схемы — во вкладке «В методе». */
+.tcp-sheet .cg-editor { border: 0; border-radius: 0; background: none; }
+.tcp-sheet .cg-editor-head { display: none; }
+.tcp-sheet .cg-editor-body { padding: 16px 0 8px; }
+.tcp-sheet .cg-editor-body > .cg-method { display: none; }
+/* Поля листа записи — линией, как поля справочника (у макета рамки общего редактора остаются); inline-стиль поля перебит !important. */
+.tcp-sheet .cg-editor-body :is(textarea, input[type='text']) {
+  border: 0 !important; border-bottom: 1px solid var(--panel-line) !important; border-radius: 0 !important;
+  background: none !important; padding: 10px 0 !important;
+}
+.tcp-sheet .cg-editor-body :is(textarea, input[type='text']):focus { outline: none; border-bottom-color: var(--accent) !important; }
+.tcp-sheet .cg-editor-body :is(textarea, input[type='text']):focus-visible { box-shadow: 0 1px 0 var(--accent); }
+.tcp-quiet { color: var(--text-sub); }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .tcp-tile-body { padding-left: 0; }
+}

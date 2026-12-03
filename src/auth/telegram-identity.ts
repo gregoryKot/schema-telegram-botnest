@@ -2,20 +2,10 @@
 // ответ на вопрос «кому из наших принадлежит этот telegramId» и обратный
 // «куда писать этому аккаунту».
 //
-// Зачем понадобилось. Исторически userId для телеграм-входа РАВЕН telegramId
-// (auth.service.ts, findOrCreateUserByProvider), и код разошёлся по этому
-// допущению: планировщик подставлял userId прямо в sendMessage как чат-адрес,
-// а бот при /start заводил строку User с id = telegramId. Допущение верно
-// только для телеграм-провайдера: у входа через Google, почту и MAX userId
-// лежит в веб-диапазоне, а после слияния аккаунтов строка User источника
-// физически удаляется (merge.service.ts) — telegramId остаётся жить только в
-// AuthProvider. С этого момента оба направления обязаны спрашивать AuthProvider,
-// а не считать одно число двумя разными вещами.
-//
-// Функции, а не сервис: тем же соответствием пользуются и внутри транзакции
-// удаления аккаунта, и в батче рассылки, и в хендлерах бота — инжектить туда
-// ещё один провайдер незачем, достаточно передать клиента Prisma (подойдёт и
-// `tx` внутри $transaction).
+// userId телеграм-входа исторически РАВЕН telegramId, но у веб-входов и после
+// слияния (merge.service.ts) это не так — оба направления спрашивают AuthProvider.
+// Функции, а не сервис: ими пользуются и внутри $transaction (`tx`).
+import { isTelegramUserId } from './user-id-range';
 
 const TELEGRAM = 'telegram';
 
@@ -115,4 +105,9 @@ export async function telegramIdsFor(
     if (id !== null) out.set(r.userId.toString(), id);
   }
   return out;
+}
+
+/** Адрес без строки AuthProvider: номер бота сам себе адрес, пока Telegram не отвязан в кабинете. */
+export function legacyChatId(userId: bigint, unlinked: boolean): bigint | null {
+  return isTelegramUserId(userId) && !unlinked ? userId : null;
 }

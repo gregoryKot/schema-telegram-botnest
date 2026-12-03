@@ -1,6 +1,6 @@
 // Экран сверки входа /auth/confirm (webapp/src/pages/AuthConfirmPage.tsx):
-// открыли и чем кончилось. Шлёт сайт литералами (loginConfirmTracking.ts), с
-// входом — userId есть. Тупик «код не найден» нашёл владелец руками: без
+// открыли и чем кончилось. Шлёт сайт литералами (loginConfirmTracking.ts), анонимно
+// (/api/public-event). Тупик «код не найден» нашёл владелец руками: без
 // событий брошенную сверку не видно. Блок /stats — login-confirm-metrics.ts.
 // Отдельным файлом: analytics.constants.ts сверх лимита и обязан таять (№10).
 export const LOGIN_CONFIRM_EVENTS = [

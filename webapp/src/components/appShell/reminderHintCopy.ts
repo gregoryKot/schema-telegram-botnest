@@ -19,6 +19,7 @@ export function reminderHintCopy(
   const at = reminderTime(hour);
   const tail = 'Время и выключение — в настройках.';
   if (channel === 'telegram') return { text: `В ${at} напомню о дне в Telegram. ${tail}`, canEnable: false };
+  if (channel === 'max') return { text: `В ${at} напомню о дне в MAX. ${tail}`, canEnable: false };
   if (channel === 'push' || push === 'on') return { text: `В ${at} напомню о дне уведомлением. ${tail}`, canEnable: false };
   const lead = `Напоминание в ${at} пока некуда прислать.`;
   if (push === 'off') {

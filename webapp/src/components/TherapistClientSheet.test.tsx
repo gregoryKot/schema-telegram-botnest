@@ -193,13 +193,13 @@ describe('TherapistClientSheet — открытие карточки клиен�
     expect(screen.getByText('Обзор')).toBeTruthy();
   });
 
-  it('пустая карточка (без концептуализации/заметок/дневника) во вкладке «Обзор» ведёт строкой «+ Заполнить концептуализацию»', async () => {
+  it('пустая карточка (без концептуализации/заметок/дневника) во вкладке «Обзор» ведёт строкой «Заполнить концептуализацию →»', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, name: 'Анна' })]);
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
 
-    await screen.findByRole('button', { name: '+ Заполнить концептуализацию' });
+    await screen.findByRole('button', { name: 'Заполнить концептуализацию →' });
   });
 
   // РЕГРЕССИЯ (TZ-класс, инцидент 2026-09-17, QA 2026-10-26): бейдж
@@ -395,10 +395,10 @@ describe('TherapistClientSheet — вкладка «Концептуализац
     await screen.findByText('Обзор');
 
     fireEvent.click(screen.getByText('Концептуализация'));
-    await screen.findByRole('button', { name: '+ Схемы' });
+    await screen.findByRole('button', { name: 'Добавить первую схему' });
 
     // Клик по чипу схемы включает patchConcept → debounce 700мс → autoSave.
-    fireEvent.click(screen.getByRole('button', { name: '+ Схемы' })); // пустая карточка открывается кнопкой в «Коротко»
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить первую схему' })); // пустая вкладка: выбор схем открывается сразу
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
 
     await waitFor(
@@ -433,7 +433,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
-    fireEvent.click(screen.getByText('Задания'));
+    fireEvent.click(screen.getByRole('tab', { name: /^Задания/ }));
   }
 
   // QA 2026-10-26: любой шаблон открывал лист с «Трекером потребностей».
@@ -501,8 +501,8 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
   });
 });
 
-describe('TherapistClientSheet — сайдбар «Обзор»: индекс и потребности из реальных данных', () => {
-  it('показывает todayIndex и потребности дня клиента, а не пустые заглушки', async () => {
+describe('TherapistClientSheet — «Обзор»: индекс между сессиями из реальных данных, встречи в шапке', () => {
+  it('«Между сессиями» показывает индекс из истории клиента (первый → последний), трекера потребностей на «Обзоре» нет', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, name: 'Анна', todayIndex: 7.4 })]);
     mockApi.getTherapyClientHistory.mockResolvedValue([
       { date: '2026-07-20', index: 7.4, ratings: { attachment: 8, autonomy: 6 } },
@@ -514,9 +514,8 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
 
-    await screen.findByText('7,4');
-    expect(screen.getByText('Привязанность')).toBeTruthy();
-    expect(screen.getByText('Автономия')).toBeTruthy();
+    await screen.findByText('Индекс: 5,5 → 7,4');
+    expect(screen.queryByText('Привязанность')).toBeNull();
   });
 
   it('редактирование «Следующая сессия» вызывает api.updateSessionInfo с новой датой', async () => {
@@ -528,7 +527,7 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     await screen.findByText('Обзор');
     await screen.findByText('Встречи не настроены');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Указать →' })); // пустые «Встречи» — одна строка; «Указать» сразу открывает дату сессии
+    fireEvent.click(screen.getByRole('button', { name: 'Указать' })); // пустые «Встречи» — eyebrow шапки; «Указать» сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     fireEvent.click(screen.getByText('Сохранить'));
@@ -546,7 +545,7 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Встречи не настроены');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Указать →' })); // пустые «Встречи» — одна строка; «Указать» сразу открывает дату сессии
+    fireEvent.click(screen.getByRole('button', { name: 'Указать' })); // пустые «Встречи» — eyebrow шапки; «Указать» сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.click(screen.getByText('Сохранить'));
 
@@ -560,7 +559,7 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Встречи не настроены');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Указать →' })); // пустые «Встречи» — одна строка; «Указать» сразу открывает дату сессии
+    fireEvent.click(screen.getByRole('button', { name: 'Указать' })); // пустые «Встречи» — eyebrow шапки; «Указать» сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     expect((screen.getByText('Сохранить') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole('alert').textContent).toMatch(/день встречи/);
@@ -580,7 +579,7 @@ describe('TherapistClientSheet — сайдбар «Обзор»: индекс �
     await screen.findByText('Обзор');
     await screen.findByText('Встречи не настроены');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Указать →' })); // пустые «Встречи» — одна строка; «Указать» сразу открывает дату сессии
+    fireEvent.click(screen.getByRole('button', { name: 'Указать' })); // пустые «Встречи» — eyebrow шапки; «Указать» сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     fireEvent.click(screen.getByText('Сохранить'));
@@ -651,7 +650,8 @@ describe('TherapistClientSheet — насыщенная карточка кли�
     await openAnna();
     fireEvent.click(screen.getByText('Концептуализация'));
     // История — свёрнутая раскрывашка под содержанием (#879): заголовок с числом.
-    fireEvent.click(await screen.findByRole('button', { name: 'История версий · 1' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'История версий · 1' }));
 
     fireEvent.click(screen.getByText('Версия 1'));
     await screen.findByText('старая версия');

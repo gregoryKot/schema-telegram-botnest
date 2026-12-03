@@ -7,6 +7,7 @@
 // или экспорт в exports — сервис зарегистрирован, но недоступен зависящим
 // модулям (DI бросит только в рантайме, а не на этом тесте — здесь фиксируем
 // состав списка).
+import { AdsConsentService } from '../bot/ads-consent.service';
 import { MODULE_METADATA } from '@nestjs/common/constants';
 import { TelegramModule } from './telegram.module';
 import { TelegramService } from './telegram.service';
@@ -29,6 +30,7 @@ describe('TelegramModule — метаданные @Module', () => {
       TelegramService,
       TelegramScheduleService,
       TELEGRAF_BOT,
+      AdsConsentService, // согласие на рекламу: POST /api/settings
     ]);
   });
 

@@ -263,7 +263,7 @@ describe('saveSessionInfo', () => {
     expect(updater([{ telegramId: 3, nextSession: null }])).toEqual([{ telegramId: 3, nextSession: '2026-08-01' }]);
   });
   // РЕГРЕССИЯ (check-silent-catch): catch раньше был `{ /* ignore */ }`, и
-  // обе кнопки в ClientOverviewSidebar делали `await saveSessionInfo(...);
+  // обе кнопки редактора «Встреч» делали `await saveSessionInfo(...);
   // setEditingNextSession(false)` без проверки исхода — поле редактирования
   // закрывалось, будто дата сохранилась, хотя api упал и selectedClient не
   // обновился. Теперь функция возвращает false и заполняет sessionInfoError,

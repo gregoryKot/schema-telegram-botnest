@@ -1,50 +1,60 @@
-import { useTr } from '../../../utils/addressForm';
+import { useState } from 'react';
+import { api } from '../../../api';
+import { clientDisplayName } from '../../../../../shared/src/therapy/clientInitials';
 import type { ClientDetail } from '../clientSheetTypes';
-import { TabTitle } from '../TabTitle';
-import type { ConceptView } from '../../../../../shared/src/therapy/conceptGraph/conceptView';
-import { LineTabs } from '../../LineTabs';
+import { MMIcon } from '../../modeMapIcons';
+import { useScreenShare } from '../../appShell/screenShareMode';
 import { SaveStatusLine } from '../../../../../shared/src/therapy/SaveStatusLine';
-import { actionStatusText, type GraphActions } from './conceptHeadText';
 import { ConceptMoreMenu } from './ConceptMoreMenu';
-import { ConceptBriefButton } from './ConceptBriefButton';
-import { ConceptShareRow } from './ConceptShareRow';
+import { ConceptBriefSheet } from './ConceptBriefSheet';
+import { ConceptStatusLine } from './ConceptShareRow';
+import { useClientConceptShare } from './useConceptShare';
+import { availableExtras, extraTitle, type ConceptExtra } from './conceptExtras';
 
-const VIEW_TABS = [{ id: 'graph', label: 'Схема' }, { id: 'fields', label: 'Поля' }] as const;
-// Шапка вкладки (#879): вид «Схема · Поля» (LineTabs quiet), статус сохранения, «Главное» — своя кнопка (главный путь
-// перед сессией), редкие действия — меню «⋯» (занятость и отказ — строкой ActionStatus). Заголовок — на ≥768,
-// группа tcp-head-actions. Под шапкой — «Показать клиенту» (ConceptShareRow), видна в обоих видах.
+// Шапка вкладки в облике справочника (gr-head): eyebrow с именем клиента, serif-заголовок и подпись; справа «Схема»
+// (главная кнопка: схема случая листом поверх) и «⋯» — показ клиенту, «Главное», экспорт, сверка и история.
+// Под шапкой — строка статуса на месте поиска справочника: видит ли клиент схему и когда сохранено.
 export interface ConceptTabHeadProps {
   detail: ClientDetail;
-  view: ConceptView;
-  onView: (v: ConceptView) => void;
-  /** Есть только в виде «Схема»; ClientConceptGraph добавляет сам. */
-  graph?: GraphActions;
+  /** Открыть сверку с YSQ или историю версий (панель под вкладкой). */
+  onExtra: (k: ConceptExtra) => void;
+  /** Открыть схему случая поверх вкладки. */
+  onSchema: () => void;
 }
 
-export function ConceptTabHead({ detail, view, onView, graph }: ConceptTabHeadProps) {
-  const { saveStatus, savedAt, retrySave, conceptError, exportCopied, exportEmpty, handleExport } = detail;
+export function ConceptTabHead({ detail, onExtra, onSchema }: ConceptTabHeadProps) {
+  const { saveStatus, savedAt, retrySave, conceptError, exportCopied, exportEmpty, handleExport, selectedClient } = detail;
+  const share = useClientConceptShare(detail);
+  const [brief, setBrief] = useState(false);
+  // Пока идёт «Показ экрана», имени нет ни в шапке, ни в строке статуса.
+  const named = !useScreenShare() && selectedClient;
+  const who = named ? clientDisplayName(selectedClient) : 'Клиент';
+  const openBrief = () => {
+    api.trackEvent('concept_brief_open');
+    setBrief(true);
+  };
   return (
     <>
-      <div className="tcp-head">
-        <TabTitle title="Концептуализация" motif="layers" className="tcp-head-title tb-tab-title--desk" />
+      <div className="pp-block pp-block--head gr-head tcp-head">
+        <div className="pp-hero">
+          <div className="pp-hero-body">
+            <div className="ds-label">{named ? `Клиент · ${who}` : 'Клиент'}</div>
+            <h2 className="pp-hero-title tcp-title">Концептуализация</h2>
+            <p className="pp-hero-text">Схемы, режимы и цели клиента — одна карта случая</p>
+          </div>
+        </div>
         <div className="tcp-head-actions">
-          <SaveStatusLine className="tcp-save" status={saveStatus} savedAt={savedAt} onRetry={retrySave} errorText={conceptError || undefined} align="right" />
-          <LineTabs look="quiet" className="lt-quiet--mark" label="Вид концептуализации" tabs={VIEW_TABS} value={view} onPick={onView} />
-          <ConceptBriefButton detail={detail} />
-          <ConceptMoreMenu onExport={handleExport} exportEmpty={exportEmpty} graph={graph} />
+          <button type="button" className="ds-btn ds-btn--primary tcp-schema-btn" aria-haspopup="dialog" onClick={onSchema}>
+            <MMIcon name="map" size={16} />Схема
+          </button>
+          <ConceptMoreMenu onExport={handleExport} exportEmpty={exportEmpty} share={share} onBrief={openBrief}
+            extras={availableExtras(detail).map((key) => ({ key, label: extraTitle(detail, key) }))} onExtra={onExtra} />
         </div>
       </div>
-      <ActionStatus graph={graph} exportCopied={exportCopied} />
-      <ConceptShareRow key={String(detail.selectedClient?.telegramId)} detail={detail} />
+      <ConceptStatusLine share={share} who={who}
+        save={<SaveStatusLine status={saveStatus} savedAt={savedAt ?? detail.concept?.updatedAt} onRetry={retrySave} errorText={conceptError || undefined} align="right" />} />
+      {exportCopied && <div role="status" className="tcp-status">Текст скопирован</div>}
+      {brief && <ConceptBriefSheet detail={detail} onClose={() => setBrief(false)} />}
     </>
-  );
-}
-
-function ActionStatus({ graph, exportCopied }: { graph?: GraphActions; exportCopied: boolean }) {
-  const tr = useTr();
-  const s = actionStatusText(graph, exportCopied, tr);
-  if (!s) return null;
-  return (
-    <div role={s.err ? 'alert' : 'status'} className={`tcp-status${s.err ? ' is-err' : ''}`}>{s.text}</div>
   );
 }

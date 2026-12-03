@@ -22,6 +22,8 @@ const AUTH_PREFIX = '/api/auth/';
 const RAW_ALLOWED: Record<string, string> = {
   'POST /api/rating':
     'outbox оценок (ratingApi.ts) разбирает ответ сам; authedFetch сбрасывает кеш по карте, правило в ней есть',
+  'DELETE /api/rating':
+    'та же очередь оценок: «убрать оценку» ждёт в outbox рядом с POST, правило кеша на DELETE есть',
   'POST /api/client-errors':
     'отчёт о сбое (clientErrorReport.ts) уходит без сессии, keepalive и тогда, когда сломан сам api-слой; GET у него нет',
 };

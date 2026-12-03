@@ -56,6 +56,11 @@ async function openFields(server: unknown) {
   render(<Harness />);
   await screen.findByRole('button', { name: 'Ещё действия' }); // шапка вкладки без заголовка (#906)
 }
+// Поле открывается «Изменить/Добавить» своей плитки во вкладке «Запрос и цели»; прежние — во вкладке «Заметки».
+const openTile = (title: string) => {
+  fireEvent.click(screen.getByRole('tab', { name: 'Запрос и цели' }));
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`(Изменить|Добавить): ${title}`) }));
+};
 const field = (key: string) =>
   screen.getByPlaceholderText(CONCEPT_FIELDS.find(f => f.key === key)!.placeholder) as HTMLTextAreaElement;
 
@@ -74,32 +79,27 @@ afterEach(() => cleanup());
 
 describe('поля концептуализации: предел сервера виден до отправки', () => {
   it('у каждого текстового поля maxLength = предел DTO (CONCEPT_FIELD_TEXT_MAX)', async () => {
-    await openFields(concept());
-    for (const f of CONCEPT_FIELDS) expect([f.key, field(f.key).maxLength]).toEqual([f.key, CONCEPT_FIELD_TEXT_MAX]);
+    await openFields(concept({ earlyExperience: 'а', unmetNeeds: 'б', triggers: 'в', copingStyles: 'г', modeTransitions: 'д' }));
+    openTile('Актуальные проблемы и симптомы');
+    fireEvent.click(screen.getByRole('button', { name: /(Изменить|Добавить): Цели схема-терапии/ }));
+    for (const k of ['currentProblems', 'goals']) expect([k, field(k).maxLength]).toEqual([k, CONCEPT_FIELD_TEXT_MAX]);
+    fireEvent.click(screen.getByRole('tab', { name: 'Заметки' }));
+    for (const f of CONCEPT_FIELDS.filter((x) => !['currentProblems', 'goals'].includes(x.key))) expect([f.key, field(f.key).maxLength]).toEqual([f.key, CONCEPT_FIELD_TEXT_MAX]);
   });
 
   it('у границы показывает остаток, на пределе — «Достигнут предел»', async () => {
     await openFields(concept({ goals: 'ц'.repeat(CONCEPT_FIELD_TEXT_MAX - 100) }));
+    openTile('Цели схема-терапии');
     expect(screen.getByText(/Осталось знаков: 100/)).toBeTruthy();
     fireEvent.change(field('goals'), { target: { value: 'ц'.repeat(CONCEPT_FIELD_TEXT_MAX) } });
     expect(screen.getByText(/Достигнут предел/)).toBeTruthy();
   });
 
-  it('тег, дописанный кнопкой к полю на пределе, не выводит его за предел', async () => {
-    await openFields(concept({ triggers: 'т'.repeat(CONCEPT_FIELD_TEXT_MAX) }));
-    fireEvent.click(screen.getByRole('button', { name: 'Критика' }));
-    await new Promise((r) => setTimeout(r, 900)); // автосохранение уходит через 700 мс
-    // Тег не влез — поле не изменилось и в патч не ушло; ушло бы — не длиннее предела.
-    expect((field('triggers') as HTMLTextAreaElement).value.length).toBe(CONCEPT_FIELD_TEXT_MAX);
-    for (const [, body] of mockApi.saveConceptualization.mock.calls) {
-      expect(String(body.triggers ?? '').length).toBeLessThanOrEqual(CONCEPT_FIELD_TEXT_MAX);
-    }
-  });
-
   it('сервер отказал из-за длинного поля (сохранено до предела) — баннер называет поле', async () => {
     mockApi.saveConceptualization.mockRejectedValue(new Error('400'));
     await openFields(concept({ goals: 'ц'.repeat(CONCEPT_FIELD_TEXT_MAX + 1) }));
-    fireEvent.change(field('earlyExperience'), { target: { value: 'детство' } });
+    openTile('Актуальные проблемы и симптомы');
+    fireEvent.change(field('currentProblems'), { target: { value: 'детство' } });
     expect(await screen.findByText(/В поле «Цели схема-терапии» больше/, {}, { timeout: 2000 })).toBeTruthy();
   });
 });

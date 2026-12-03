@@ -1,42 +1,24 @@
+import { useState } from 'react';
 import type { ConceptTextField } from '../../../../../shared/src/therapy/clientSheetHelpers';
 
-// Разделы текстовой части концептуализации: порядок, номер и короткое имя для
-// чипа-якоря. Каждый раздел пишет в своё существующее поле модели.
-export const CONCEPT_SECTIONS: { key: ConceptTextField; title: string }[] = [
-  { key: 'goals', title: 'Цели' },
-  { key: 'earlyExperience', title: 'Ранний опыт' },
-  { key: 'unmetNeeds', title: 'Потребности' },
-  { key: 'triggers', title: 'Триггеры' },
-  { key: 'copingStyles', title: 'Совладание' },
-  { key: 'modeTransitions', title: 'Режимы' },
-  { key: 'currentProblems', title: 'Проблемы' },
-];
+// Текстовые поля концептуализации: два живых раздела («Запрос и цели») и пять прежних. Пять прежних — вкладка «Заметки»:
+// видны, только если в поле уже есть текст (поля модели те же, сервер, экспорт и «Мой концепт» клиента их читают).
+export const LEGACY_SECTIONS: ConceptTextField[] = ['earlyExperience', 'unmetNeeds', 'triggers', 'copingStyles', 'modeTransitions'];
 
 export type ConceptValues = Partial<Record<ConceptTextField, string | null | undefined>>;
 
-export const sectionNumber = (i: number) => String(i + 1).padStart(2, '0');
-export const sectionAnchor = (key: string) => `tcp-sec-${key}`;
-
-/** Какие разделы заполнены (непустой текст после trim) — по реальным полям. */
-export function filledSections(values: ConceptValues): boolean[] {
-  return CONCEPT_SECTIONS.map((s) => !!values[s.key]?.trim());
+/** Прежние поля с текстом (непустой после trim), в порядке LEGACY_SECTIONS. */
+export function legacyWithText(values: ConceptValues): ConceptTextField[] {
+  return LEGACY_SECTIONS.filter((k) => !!values[k]?.trim());
 }
 
-export function filledCount(values: ConceptValues): number {
-  return filledSections(values).filter(Boolean).length;
-}
-
-const norm = (s: string) => s.trim().toLowerCase();
-
-/** Тег уже есть в тексте как отдельный элемент списка (запятая/перенос строки). */
-export function hasTag(text: string, tag: string): boolean {
-  return text.split(/[,\n;]/).some((p) => norm(p) === norm(tag));
-}
-
-/** Дописывает тег в конец текста: через «, » к строке или с новой строки. */
-export function appendTag(text: string, tag: string): string {
-  if (hasTag(text, tag)) return text;
-  const t = text.replace(/\s+$/, '');
-  if (!t) return tag;
-  return /[.!?]$/.test(t) ? `${t}\n${tag}` : `${t}, ${tag}`;
+/**
+ * Прежние разделы с текстом — они и решают, есть ли вкладка «Заметки». Раздел, который очистили, остаётся до ухода
+ * с вкладки концептуализации — иначе поле (и вкладка) исчезли бы из-под курсора.
+ */
+export function useLegacyKeys(values: ConceptValues): ConceptTextField[] {
+  const [shown, setShown] = useState<ConceptTextField[]>([]);
+  const fresh = legacyWithText(values).filter((k) => !shown.includes(k));
+  if (fresh.length > 0) setShown([...shown, ...fresh]);
+  return [...shown, ...fresh];
 }

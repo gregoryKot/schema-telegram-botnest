@@ -33,6 +33,7 @@ function setup() {
       { id: 3, pathId: 3 },
     ]),
     therapistNote: { findMany: async () => [], update: async () => ({}) },
+    scheduledNotification: { findMany: async () => [] },
     userTask: createFakeTable([
       { id: 1, userId: C1, assignedBy: T },
       { id: 2, userId: C2, assignedBy: T },

@@ -72,7 +72,7 @@
   - В `webapp/src/api.ts`: `export const api = { ...buildSharedApi(transport), ...ratingApi, ...createPracticeSessionsApi(transport), …локальные методы }`.
   - Локальное: booking, articles, admin, therapy и др.
   - Метод, нужный и сайту, и игре, добавляется в `sharedApi.ts`.
-- **Вокруг API:** кеш GET (`shared/src/api/apiCache.ts`, `shared/src/api/apiCacheRules.ts`, `shared/src/api/apiCacheRules.data.ts`; ручки `/api/therapy/*` — `shared/src/api/apiCacheRules.therapy.ts`, id офлайн-клиента в пути отрицательный), `readJsonBody`, `readErrorBody`, `humanizeError` (текст ошибки для экрана: лимит, авария, сеть, служебный английский → запасной текст), `clientErrorReport`.
+- **Вокруг API:** кеш GET (`shared/src/api/apiCache.ts`, `shared/src/api/apiCacheRules.ts`, `shared/src/api/apiCacheRules.data.ts`; ручки `/api/therapy/*` — `shared/src/api/apiCacheRules.therapy.ts`, дневник — `shared/src/api/apiCacheRules.diary.ts`, id офлайн-клиента в пути отрицательный), `readJsonBody`, `readErrorBody`, `humanizeError` (текст ошибки для экрана: лимит, авария, сеть, служебный английский → запасной текст), `clientErrorReport`.
 
 **`shared/src/*` — подкаталоги (44):**
 

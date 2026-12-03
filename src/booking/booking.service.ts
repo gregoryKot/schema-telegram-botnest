@@ -46,6 +46,7 @@ import type { BookingAccount, CreateBookingDto } from './booking.types';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { CalendarBusyService } from './calendar-busy.service';
 import { calendarGuard } from './booking-calendar-guard';
+import { releaseClientMeeting } from './client-meeting-release';
 
 export type { CreateBookingDto };
 export { PaymentAmountMismatchError } from './booking-amount';
@@ -240,10 +241,9 @@ export class BookingService {
     const claimed = await claimCancel(this.prisma, cancelToken, booking);
     if (!claimed) return { ok: true };
 
-    await this.notify.onCancelled(
-      decryptRecord(claimed.row, BOOKING_SCHEMA),
-      claimed.eventUid,
-    );
+    const plain = decryptRecord(claimed.row, BOOKING_SCHEMA);
+    await releaseClientMeeting(this.prisma, plain.clientContact);
+    await this.notify.onCancelled(plain, claimed.eventUid);
     this.logger.log(`Booking ${booking.id} CANCELLED`);
     return { ok: true };
   }

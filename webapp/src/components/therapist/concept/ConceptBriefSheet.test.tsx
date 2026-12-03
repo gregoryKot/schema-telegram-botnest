@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Экран «Главное» (2026-11): кнопка в шапке вкладки «Концептуализация» открывает лист с
+// Экран «Главное» (2026-11): пункт меню «⋯» вкладки «Концептуализация» открывает лист с
 // самым важным на одном экране; блоки выбирает терапевт чипами, выбор живёт в localStorage
 // и переживает закрытие листа (сохранил → нашёл); «Закрыть» идёт через goBack
 // (useHistorySheet); открытие считает concept_brief_open. Поверх НАСТОЯЩЕГО useClientDetail,
@@ -71,7 +71,11 @@ async function openTab() {
   render(<MemoryRouter><Harness /></MemoryRouter>);
   await screen.findByRole('button', { name: 'Ещё действия' });
 }
-const briefBtn = () => screen.getByRole('button', { name: 'Главное' }); // имя — слово; иконка — SVG, не глиф
+// «Главное» — пункт меню «⋯» шапки вкладки.
+const openBrief = () => {
+  fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Главное на весь экран' }));
+};
 const sheet = () => screen.queryByRole('dialog', { name: 'Главное · Анна' });
 const card = (name: string) => within(sheet()!).getByRole('region', { name });
 const chip = (name: string) => within(within(sheet()!).getByRole('group', { name: 'Что показывать' })).getByRole('button', { name });
@@ -91,35 +95,32 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('ClientConceptTab: экран «Главное»', () => {
-  it('кнопка в шапке (не в меню «⋯»); лист с карточками набора по умолчанию, пустой блок — «—»', async () => {
+  it('пункт меню «⋯»; лист с блоками набора по умолчанию, пустой блок — строкой «Пока пусто»', async () => {
     await openTab();
     expect(sheet()).toBeNull();
-    expect(briefBtn().closest('.tcp-head-actions')).toBeTruthy();
-    fireEvent.click(briefBtn());
+    expect(screen.queryByRole('button', { name: 'Главное' })).toBeNull();
+    openBrief();
     expect(sheet()).toBeTruthy();
     // литерал в кнопке (трипваер analytics-sync) совпадает с константой shared
     expect(CONCEPT_BRIEF_OPEN_EVENT).toBe('concept_brief_open');
     expect(mockApi.trackEvent.mock.calls.filter((c) => c[0] === CONCEPT_BRIEF_OPEN_EVENT)).toHaveLength(1);
+    // пустой блок («Актуальные проблемы») колонку не занимает — он назван тихой строкой внизу
     const names = within(sheet()!).getAllByRole('region').map((r) => r.getAttribute('aria-label'));
-    expect(names).toEqual(['Схемы', 'Режимы', 'Потребности', 'Переключение режимов', 'Цели терапии', 'Актуальные проблемы']);
-    expect(within(card('Схемы')).getByText('Неуспешность').className).toBe('cg-item');
-    // бумагой — только листы свободного текста (не больше трёх-четырёх цветных на экране, соседние не ближе 40°);
-    // схемы, режимы, потребности — белые карточки со знаком раздела у подписи
-    for (const n of ['Схемы', 'Режимы', 'Потребности']) expect(card(n).className).toBe('tcp-brief-card tcp-brief-card--plain');
-    const hues = ['Переключение режимов', 'Цели терапии', 'Актуальные проблемы'].map((n) => {
-      expect(card(n).className).toBe('pp-paper tcp-brief-card');
-      return Number(card(n).style.getPropertyValue('--h'));
-    });
-    expect(hues).toEqual([240, 145, 70]);
-    expect(briefBtn().querySelector('svg[aria-hidden="true"]')).toBeTruthy();
-    // у режима — знак группы на плашке бумаги группы
-    expect(card('Режимы').querySelector<HTMLElement>('.tcp-brief-mode-sign')!.style.getPropertyValue('--h')).not.toBe('');
-    for (const r of within(sheet()!).getAllByRole('region')) expect(r.querySelector('.tcp-brief-label .pp-art--row')).toBeTruthy();
+    expect(names).toEqual(['Схемы', 'Режимы', 'Потребности', 'Переключение режимов', 'Цели терапии']);
+    expect(within(sheet()!).getByText('Пока пусто: Актуальные проблемы')).toBeTruthy();
+    expect(within(sheet()!).queryByText('—')).toBeNull();
+    // схемы — группами по доменам с чертой оттенка, как на «Обзоре» (SelectedSchemas)
+    expect(within(card('Схемы')).getByText('Неуспешность').closest('.tg-row.tone-border')).toBeTruthy();
+    // ни подложек, ни знаков разделов: цвет — только черта группы (у режима — оттенок его группы)
+    for (const r of within(sheet()!).getAllByRole('region')) {
+      expect(r.className).toBe('tcp-brief-card');
+      expect(r.querySelector('.pp-art')).toBeNull();
+    }
+    expect(card('Режимы').querySelector<HTMLElement>('.tcp-brief-mode.tone-border')!.style.getPropertyValue('--h')).not.toBe('');
     expect(within(card('Режимы')).getByText('Судья (Карающий Критик)')).toBeTruthy();
     expect(within(card('Режимы')).getByText('Ты опять всё испортил')).toBeTruthy();
     expect(within(card('Режимы')).getByText('Схемы: Неуспешность')).toBeTruthy();
     expect(within(card('Цели терапии')).getByText('Снизить тревогу перед работой')).toBeTruthy();
-    expect(within(card('Актуальные проблемы')).getByText('—')).toBeTruthy();
     // ранний опыт по умолчанию не показан, хотя заполнен
     expect(within(sheet()!).queryByText('Отец сравнивал с братом')).toBeNull();
     // только чтение: кнопки — чипы выбора и «Закрыть»
@@ -128,17 +129,17 @@ describe('ClientConceptTab: экран «Главное»', () => {
 
   it('выбор блоков чипами запоминается: закрыл, открыл — тот же набор (сохранил → нашёл)', async () => {
     await openTab();
-    fireEvent.click(briefBtn());
+    openBrief();
     expect(chip('Ранний опыт').getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(chip('Ранний опыт'));
     fireEvent.click(chip('Актуальные проблемы'));
     expect(within(card('Ранний опыт')).getByText('Отец сравнивал с братом')).toBeTruthy();
-    expect(within(sheet()!).queryByRole('region', { name: 'Актуальные проблемы' })).toBeNull();
+    expect(within(sheet()!).queryByText(/Пока пусто/)).toBeNull();
     expect(JSON.parse(localStorage.getItem(BRIEF_BLOCKS_KEY)!)).toEqual(['schemas', 'modes', 'needs', 'cycle', 'goals', 'early']);
 
     fireEvent.click(within(sheet()!).getByRole('button', { name: 'Закрыть' }));
     expect(sheet()).toBeNull();
-    fireEvent.click(briefBtn());
+    openBrief();
     expect(chip('Ранний опыт').getAttribute('aria-pressed')).toBe('true');
     expect(within(sheet()!).queryByRole('region', { name: 'Актуальные проблемы' })).toBeNull();
   });
@@ -146,16 +147,17 @@ describe('ClientConceptTab: экран «Главное»', () => {
   it('сняты все блоки — лист говорит об этом словами, а не пустотой', async () => {
     localStorage.setItem(BRIEF_BLOCKS_KEY, '[]');
     await openTab();
-    fireEvent.click(briefBtn());
+    openBrief();
     expect(within(sheet()!).queryAllByRole('region')).toHaveLength(0);
     expect(within(sheet()!).getByText(/Ни один блок не выбран/)).toBeTruthy();
   });
 
-  it('черновик сильнее сервера: правка цели в «Полях» видна в «Главном»', async () => {
+  it('черновик сильнее сервера: правка цели во вкладке видна в «Главном»', async () => {
     await openTab();
-    fireEvent.click(screen.getByRole('tab', { name: 'Поля' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Запрос и цели' }));
+    fireEvent.click(screen.getByRole('button', { name: /(Изменить|Добавить): Цели схема-терапии/ }));
     fireEvent.change(screen.getByPlaceholderText(/Что должно измениться/), { target: { value: 'Вернуть злость' } });
-    fireEvent.click(briefBtn());
+    openBrief();
     expect(within(card('Цели терапии')).getByText('Вернуть злость')).toBeTruthy();
   });
 });

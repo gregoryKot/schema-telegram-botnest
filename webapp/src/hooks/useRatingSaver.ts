@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { api, reportClientError } from '../api';
 import type { StreakData } from '../api';
 import { todayStr } from '../../../shared/src/utils/format';
+import { trackEntryDeleted } from '../../../shared/src/analytics/trackEntryDeleted';
 
 export const RATING_SAVE_DELAY_MS = 500;
 
@@ -9,7 +10,7 @@ type Pending = { value: number; day: string; prev: number | undefined };
 
 // Сохранение оценки потребности — одно на сайт (правило «одна механика — один
 // компонент»). Серия быстрых кликов по одной потребности даёт один запрос;
-// 0 — «не оценено», не сохраняется. День оценки — день касания, а не отправки
+// 0 — «убрать оценку» (DELETE, entry_deleted; из очереди — shared/api/ratingApi). День оценки — день касания, а не отправки
 // (QA 2026-11-03, К3). Без сети запрос всё равно уходит и, упав, кладёт оценку
 // в офлайн-очередь (shared/api/ratingApi) — `onQueued`: экран говорит
 // «отправится позже», а не молча «готово» (QA B-З9). Сервер отказал насовсем
@@ -34,10 +35,10 @@ export function useRatingSaver(opts: {
   });
 
   const send = useCallback(async (needId: string, { value, day, prev }: Pending) => {
-    if (value === 0) return;
     const c = latest.current;
     try {
       const res = await api.saveRating(needId, value, day);
+      if (value === 0 && !res.queued) trackEntryDeleted(api, 'rating');
       c.onSaved?.(needId, res.allDone ? res.streak : undefined);
       c.onSavedAt?.();
       if (res.queued) c.onQueued?.();

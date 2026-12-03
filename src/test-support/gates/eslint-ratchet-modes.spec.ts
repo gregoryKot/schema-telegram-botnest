@@ -21,6 +21,8 @@ const GATE = 'check-eslint-ratchet.mjs';
 // скопировать его вместе с гейтом, иначе прогон падал бы ERR_MODULE_NOT_FOUND.
 const RULES_MODULE = 'eslint-ratchet-rules.mjs';
 const BASELINE = 'scripts/eslint-baseline.json';
+// Проверка node_modules до запуска eslint — тоже локальный модуль движка.
+const DEPS_MODULE = 'eslint-ratchet-deps.mjs';
 
 /** Поддельный eslint: цели — всё до `--format`; пишет их строкой в calls.log,
  * на каждую цель из FAKE_HITS отдаёт одно нарушение, при FAKE_BROKEN_FOR в
@@ -218,5 +220,43 @@ describe('гейт: eslint-храповик, --changed — только файл
     } finally {
       cleanupTmp(res.tmp);
     }
+  });
+});
+
+describe('гейт: eslint-храповик — зависимости не установлены', () => {
+  const pkgTree = {
+    ...tree,
+    [BASELINE]: baseline(0),
+    'package.json': '{}',
+    'webapp/package.json': '{}',
+  };
+
+  it('нет webapp/node_modules — однострочная подсказка, eslint не запускается', () => {
+    const res = runGate(GATE, pkgTree, {
+      args: ['--changed'],
+      env: fakeEnv(),
+      setup: gitHistory,
+      keepTmp: true,
+    });
+    try {
+      expect(res.status).toBe(1);
+      expect(res.stderr.trim().split('\n')).toHaveLength(1);
+      expect(res.stderr).toContain('npm ci --prefix webapp --silent');
+      expect(res.stderr).not.toContain('npm ci --silent');
+      expect(existsSync(join(res.tmp, 'scripts', DEPS_MODULE))).toBe(true);
+      expect(existsSync(join(res.tmp, 'calls.log'))).toBe(false);
+    } finally {
+      cleanupTmp(res.tmp);
+    }
+  });
+
+  it('node_modules на месте — гейт идёт дальше к eslint', () => {
+    const res = runGate(
+      GATE,
+      { ...pkgTree, 'webapp/node_modules/dep/index.js': '1;\n' },
+      { args: ['--changed'], env: fakeEnv(), setup: gitHistory },
+    );
+    expect(res.status).toBe(0);
+    expect(res.stdout).toContain('находок нет');
   });
 });

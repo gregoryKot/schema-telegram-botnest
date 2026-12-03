@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// «Показать клиенту» во вкладке «Концептуализация»: положение тумблера — с сервера
-// (концептуализация несёт sharedWithClientAt), нажатие зовёт PATCH и отражает ответ,
-// подпись говорит, что увидит клиент; отказ — строка ошибки, положение прежнее;
-// офлайн-клиенту строки нет. Поверх НАСТОЯЩЕГО useClientDetail, мок только сети.
+// «Показать клиенту» во вкладке «Концептуализация» — флажок в меню «⋯» и тихая строка под заголовком:
+// положение — с сервера (концептуализация несёт sharedWithClientAt), выбор пункта зовёт PATCH и отражает
+// ответ, подсказка пункта говорит, что увидит клиент; отказ — строка ошибки, положение прежнее;
+// офлайн-клиенту пункта и строки нет. Поверх НАСТОЯЩЕГО useClientDetail, мок только сети.
 import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -62,7 +62,12 @@ async function openTab(sharedAt: string | null, id = 7) {
   render(<MemoryRouter><Harness id={id} /></MemoryRouter>);
   await screen.findByRole('button', { name: 'Ещё действия' });
 }
-const toggle = () => screen.getByRole('switch', { name: 'Показать клиенту' });
+// Пункт живёт в меню «⋯»: меню открывается, если закрыто (выбор пункта его закрывает).
+const toggle = () => {
+  if (!screen.queryByRole('menu')) fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
+  return screen.getByRole('menuitemcheckbox', { name: 'Показать клиенту' });
+};
+const line = () => document.querySelector('.tcp-status-line > span:nth-child(2)')?.textContent;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -82,6 +87,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     expect(toggle().getAttribute('aria-checked')).toBe('false');
     const hint = document.getElementById(toggle().getAttribute('aria-describedby')!)!;
     expect(hint.textContent).toMatch(/Клиент увидит схему случая в «Мой терапевт», без истоков и задач терапии/);
+    expect(line()).toBe('Анна не видит схему');
   });
 
   it('включение зовёт PATCH и отражает ответ: тумблер включён, подпись с днём показа, событие { on: true }', async () => {
@@ -90,7 +96,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     fireEvent.click(toggle());
     await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('true'));
     expect(mockApi.shareConceptualization).toHaveBeenCalledWith(7, true);
-    expect(screen.getByText(/Клиент видит схему случая с 6 ноя/)).toBeTruthy();
+    expect(line()).toMatch(/^Анна видит схему с 6 ноя/);
     expect(CONCEPT_SHARED_EVENT).toBe('concept_shared');
     expect(mockApi.trackEvent).toHaveBeenCalledWith(CONCEPT_SHARED_EVENT, { on: true });
   });
@@ -105,6 +111,15 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     expect(mockApi.trackEvent).toHaveBeenCalledWith(CONCEPT_SHARED_EVENT, { on: false });
   });
 
+  it('«Показать» в строке статуса — тот же переключатель: PATCH true, строка «видит», кнопка «Скрыть»', async () => {
+    await openTab(null);
+    mockApi.shareConceptualization.mockResolvedValue({ sharedWithClientAt: '2026-11-06T10:00:00.000Z' });
+    fireEvent.click(screen.getByRole('button', { name: 'Показать' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Скрыть' })).toBeTruthy());
+    expect(mockApi.shareConceptualization).toHaveBeenCalledWith(7, true);
+    expect(line()).toMatch(/^Анна видит схему/);
+  });
+
   it('отказ сети — строка ошибки, положение прежнее, события нет', async () => {
     await openTab(null);
     mockApi.shareConceptualization.mockRejectedValue(new Error('offline'));
@@ -117,6 +132,8 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
 
   it('офлайн-клиент (отрицательный id) — строки нет: показывать некому', async () => {
     await openTab(null, -57);
-    expect(screen.queryByRole('switch', { name: 'Показать клиенту' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
+    expect(screen.queryByRole('menuitemcheckbox', { name: 'Показать клиенту' })).toBeNull();
+    expect(line()).toBeUndefined();
   });
 });

@@ -56,9 +56,6 @@
   "src/auth/unlink-provider.ts": {
     "reason": "Вынесен из auth.service.ts (правило №10) до появления гейта мутационной зоны; в `mutate` не включён, мутации отвязки способа входа не измеряются — долг волны, а не решение."
   },
-  "src/auth/user-id-range.ts": {
-    "reason": "Две константы диапазона userId и два сравнения; импортёров в зоне столько же, сколько вне (auth.service, account.service, send-settings против parse-user-id, notify-channel, client-id.decorator), — кандидатом стал, когда ушёл вне-зонный email-only-accounts.ts. В `mutate` не включён, прогона Stryker по нему не было; границу с MIN пинят user-id-range.spec.ts и user-id-range.parity.spec.ts — долг волны, а не решение."
-  },
   "src/auth/user-owned-tables.ts": {
     "reason": "Реестр имён таблиц без логики: сверку со schema.prisma держит table-registry.spec.ts, мутации по строковым литералам списка дали бы шум, а не сигнал."
   },
@@ -154,5 +151,8 @@
   },
   "src/auth/revoke-all.ts": {
     "reason": "Вынесен из auth.service.ts (правило №10): refresh-logout.ts в храповике размера и расти не может; в `mutate` не включён — долг волны, покрыт тестом шва в auth.service.spec.ts."
+  },
+  "src/booking/client-meeting-release.ts": {
+    "reason": "Чистка комнат клиентов (ClientMeeting) после отмены брони и обезличивания — защита ПДн, не деньги и не запись: в зону golden-payments не входит; поведение держит client-meeting-release.spec.ts (удаление проверяется чтением)."
   }
 }

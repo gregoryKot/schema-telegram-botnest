@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
 vi.mock('../api', () => ({
-  api: { saveRating: vi.fn() },
+  api: { saveRating: vi.fn(), trackEvent: vi.fn() },
   reportClientError: vi.fn(),
 }));
 import { api, reportClientError } from '../api';
@@ -80,11 +80,28 @@ describe('useRatingSaver', () => {
     expect(save).toHaveBeenCalledWith('play', 4, '2026-10-14');
   });
 
-  it('0 («не оценено») не сохраняется', async () => {
-    const { result } = renderHook(() => useRatingSaver({ ...base }));
-    act(() => { result.current('play', 0); });
+  it('0 — «убрать оценку»: уходит удаление, событие entry_deleted с типом rating', async () => {
+    const track = api.trackEvent as unknown as ReturnType<typeof vi.fn>;
+    track.mockClear();
+    save.mockResolvedValue({ ok: true, allDone: false });
+    const onSaved = vi.fn();
+    const { result } = renderHook(() => useRatingSaver({ ...base, onSaved }));
+    act(() => { result.current('play', 6, undefined); result.current('play', 0, 6); });
     await flush();
-    expect(save).not.toHaveBeenCalled();
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith('play', 0, todayStr());
+    expect(track).toHaveBeenCalledWith('entry_deleted', { type: 'rating' });
+    expect(onSaved).toHaveBeenCalledWith('play', undefined);
+  });
+
+  it('удаление ушло в очередь — событие не шлётся до выгрузки', async () => {
+    const track = api.trackEvent as unknown as ReturnType<typeof vi.fn>;
+    track.mockClear();
+    save.mockResolvedValue({ ok: true, allDone: false, queued: true });
+    const { result } = renderHook(() => useRatingSaver({ ...base }));
+    act(() => { result.current('play', 0, 6); });
+    await flush();
+    expect(track).not.toHaveBeenCalled();
   });
 
   // QA 2026-11-03, К3: тап в последние полсекунды дня уезжал в завтра —
