@@ -1,5 +1,4 @@
-// Офлайн-надёжность оценки потребности — единственная реализация (правило №3;
-// до 2026-08 сайт глушил сетевой сбой, и оценка терялась без следа).
+// Офлайн-надёжность оценки потребности — единственная реализация (правило №3).
 // Транспорт (authedFetch/trackEvent) приходит снаружи.
 import type { StreakData } from '../apiTypes';
 import {
@@ -8,6 +7,7 @@ import {
   flushRatingOutbox,
 } from '../utils/ratingOutbox';
 import { todayStr } from '../utils/format';
+import { trackEntryDeleted } from '../analytics/trackEntryDeleted';
 
 export type SaveRatingResult = {
   ok: boolean;
@@ -17,8 +17,7 @@ export type SaveRatingResult = {
   queued?: boolean;
 };
 
-// Статус ответа сервера (не сетевая ошибка) — отдельный класс, чтобы
-// различать «сервер ответил 4xx» и «ответа не было вообще».
+// Статус ответа сервера (не сетевая ошибка): отличает «ответил 4xx» от «ответа не было».
 export class HttpStatusError extends Error {
   status: number;
   constructor(status: number) {
@@ -75,19 +74,20 @@ export function createRatingApi(
       try {
         return await rawSaveRating(item);
       } catch (err) {
-        // Сеть/таймаут/5xx/401/408/429 — оффлайн-путь: кладём в outbox и
-        // отвечаем успехом (upsert на сервере идемпотентен). Прочие 4xx и
-        // недоступное хранилище — бросок: оценка не сохранена нигде.
+        // Сеть/таймаут/5xx/401/408/429 — в outbox с ответом-успехом (upsert идемпотентен).
+        // Прочие 4xx и недоступное хранилище — бросок: оценка нигде не сохранена.
         if (isPermanent(err) || !enqueueRating(item)) throw err;
         return { ok: true, allDone: false, queued: true };
       }
     },
-    // Отправляет отложенные оценки (см. ../utils/ratingOutbox.ts). Вызывается
-    // один раз на старте (useBootstrapLoad.ts).
+    // Отправляет отложенные оценки (../utils/ratingOutbox.ts); зовётся на старте.
     flushOutbox: () =>
       flushRatingOutbox(
-        (item) => rawSaveRating(item).then(() => undefined),
-        // Спасли записи, сделанные без интернета (правило №8), fire-and-forget.
+        // Удаление из очереди считается после успеха (онлайн — экран, при !queued).
+        (item) =>
+          rawSaveRating(item).then(() => {
+            if (item.value === 0) trackEntryDeleted({ trackEvent }, 'rating');
+          }),
         (count) => trackEvent('outbox_flush', { count }),
         // Отказ насовсем снимает оценку; потеря данных видна админу (№14).
         (item, err) => {
