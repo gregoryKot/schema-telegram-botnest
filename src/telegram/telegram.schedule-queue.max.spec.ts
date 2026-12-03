@@ -1,5 +1,5 @@
 // Канал MAX в очереди (...queue.max.ts): третий после push и Telegram, одно
-// сообщение на человека. Только MAX-вход → «Повторы недели» уходят в MAX;
+// сообщение на человека. Только MAX-вход → любой тип уходит в MAX;
 // есть Telegram или подписка — MAX не зовётся.
 import { Logger } from '@nestjs/common';
 import { runProcessQueue, type QueueDeps } from './telegram.schedule-queue';
@@ -40,6 +40,7 @@ function deps(
     cancelOne: jest.fn().mockResolvedValue(undefined),
     defer: jest.fn().mockResolvedValue(undefined),
     countProactiveInDay: jest.fn().mockResolvedValue(0),
+    isTherapistTaskLive: jest.fn().mockResolvedValue(true),
   };
   const bot = {
     telegram: { callApi: jest.fn().mockResolvedValue({ message_id: 1 }) },
@@ -112,12 +113,24 @@ describe('очередь: канал MAX', () => {
     expect(t.notificationService.markSent).toHaveBeenCalledWith(1);
   });
 
-  it('тип не из MAX_TYPES — «некому доставить», MAX не зовётся', async () => {
+  it('задание терапевта — в MAX текстом со ссылкой на задание, без «некому доставить»', async () => {
+    const t = deps(settings());
+    t.notificationService.getDue.mockResolvedValue([
+      { ...row(1, 'task_assigned'), payload: { taskId: 42, title: 'Дневник' } },
+    ]);
+    await runProcessQueue(t.d);
+    expect(t.max.mock.calls[0][1]).toContain('/today?startapp=tasks_42');
+    expect(t.notificationService.markSent).toHaveBeenCalledWith(1);
+    expect(t.notificationService.cancelOne).not.toHaveBeenCalled();
+  });
+
+  it('напоминание — ссылка на сайт есть, кнопок-действий бота нет', async () => {
     const t = deps(settings());
     t.notificationService.getDue.mockResolvedValue([row(1, 'reminder')]);
     await runProcessQueue(t.d);
-    expect(t.max).not.toHaveBeenCalled();
-    expect(t.notificationService.cancelOne).toHaveBeenCalledWith(1);
+    const text: string = t.max.mock.calls[0][1];
+    expect(text).toMatch(/: https:\/\/\S+\/today/);
+    expect(text).not.toContain('Через час');
   });
 
   it('без токена MAX — «некому доставить»', async () => {

@@ -34,7 +34,7 @@ export class NoAddressRows {
     if (ids.length === 0) return;
     logger.warn(
       `Очередь: ${ids.length} уведомлений некому доставить — у аккаунта ` +
-        `нет ни входа в Telegram, ни уведомлений в приложении. userId: ` +
+        `нет ни уведомлений в приложении, ни Telegram, ни MAX. userId: ` +
         `${ids.slice(0, NO_ADDRESS_SAMPLE).join(', ')}` +
         `${ids.length > NO_ADDRESS_SAMPLE ? ' …' : ''}` +
         undeliveredFromOther(this.types),

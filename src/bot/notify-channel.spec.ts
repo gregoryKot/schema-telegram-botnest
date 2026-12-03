@@ -22,6 +22,15 @@ describe('notifyChannel', () => {
   ] as const)('hasPush=%s chatId=%s → %s', (hasPush, chatId, channel) => {
     expect(notifyChannel({ hasPush, chatId })).toBe(channel);
   });
+
+  it.each([
+    [{ hasPush: false, chatId: null }, true, 'max'],
+    [{ hasPush: false, chatId: null }, false, null], // токена бота MAX нет
+    [{ hasPush: false, chatId: 42n }, true, 'telegram'], // приоритет прежний
+    [{ hasPush: true, chatId: null }, true, 'push'],
+  ] as const)('MAX привязан: %o, бот MAX есть=%s → %s', (s, ready, ch) => {
+    expect(notifyChannel({ ...s, maxUserId: '9001' }, ready)).toBe(ch);
+  });
 });
 
 describe('notifyRouteOf — ответ экрану по тем же настройкам, что у очереди', () => {
@@ -87,7 +96,7 @@ describe('notifyAudience — кого рассматривает планиро�
 
   it('без ключей VAPID — только Telegram-ветка', () => {
     process.env = { ...env, VAPID_PUBLIC_KEY: '', VAPID_PRIVATE_KEY: '' };
-    const audience = notifyAudience();
+    const audience = notifyAudience(false);
     expect(audience).toHaveLength(1);
     expect(audience[0]).toMatchObject({ botBlockedAt: null });
   });
@@ -99,9 +108,18 @@ describe('notifyAudience — кого рассматривает планиро�
       VAPID_PUBLIC_KEY: k.publicKey,
       VAPID_PRIVATE_KEY: k.privateKey,
     };
-    const audience = notifyAudience();
+    const audience = notifyAudience(false);
     expect(audience).toHaveLength(2);
     expect(audience[1]).toEqual({ pushSubscriptions: { some: {} } });
     expect(audience[1]).not.toHaveProperty('botBlockedAt');
+  });
+
+  it('с токеном бота MAX — привязавшие MAX в выборке без Telegram и подписки', () => {
+    process.env = { ...env, VAPID_PUBLIC_KEY: '', VAPID_PRIVATE_KEY: '' };
+    const audience = notifyAudience(true);
+    expect(audience).toEqual([
+      expect.objectContaining({ botBlockedAt: null }),
+      { authProviders: { some: { provider: 'max' } } },
+    ]);
   });
 });

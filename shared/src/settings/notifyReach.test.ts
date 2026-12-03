@@ -43,6 +43,7 @@ describe('notifyChannelHint — подпись раздела', () => {
       'Приходят через Telegram — @bot',
     );
     expect(notifyChannelHint(null, '@bot')).toBe('Пока не приходят');
+    expect(notifyChannelHint('max', '@bot')).toBe('Приходят в MAX');
   });
 });
 
