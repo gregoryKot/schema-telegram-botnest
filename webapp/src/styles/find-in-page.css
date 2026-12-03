@@ -1,0 +1,17 @@
+/* Найденное поиском: подсветка в выдаче, на открытом листе (components/findInPage) и полоса «2 из 5» над листами. */
+/* Совпадение в строке выдачи (commandPalette/Hit.tsx): палитра и список «Справочника». */
+.cmd-hit { background: color-mix(in srgb, var(--c-amber) 34%, transparent); color: inherit; border-radius: 4px; }
+::highlight(find-hit) { background-color: color-mix(in srgb, var(--c-amber) 34%, transparent); }
+::highlight(find-current) { background-color: color-mix(in srgb, var(--c-amber) 70%, transparent); }
+
+.find-bar {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 500;
+  display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 32px);
+  padding: 4px 4px 4px 16px; border-radius: var(--r-16);
+  background: var(--surface); color: var(--text); border: 1px solid var(--paper-sunk);
+  box-shadow: 0 6px 24px rgba(var(--fg-rgb), 0.16);
+}
+.find-bar-text { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 4px; }
+/* Кнопки — .ds-btn--icon (44 на телефоне); здесь только размер на компьютере и знак. */
+.find-bar-btn { min-width: 44px; min-height: 44px; font-size: 18px; }

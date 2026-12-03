@@ -1,4 +1,4 @@
-// Текст строки общего поиска с подсвеченным совпадением (диапазоны — shared/src/search/highlight.ts).
+// Текст строки выдачи поиска (палитра, список «Справочника») с подсвеченным совпадением; стиль — find-in-page.css.
 import type { ReactNode } from 'react';
 import { highlightRanges } from '../../../../shared/src/search/highlight';
 

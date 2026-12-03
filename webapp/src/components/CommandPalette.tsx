@@ -7,7 +7,7 @@ import { CMD_LIST_ID, cmdOptionId } from './commandPalette/listIds';
 import { searchPalette } from './commandPalette/paletteRows';
 import { readRecent } from './commandPalette/paletteRecent';
 import { paletteExamples, paletteHelp, palettePlaceholder } from './commandPalette/paletteTexts';
-import { runPaletteRow, usePaletteActions } from './commandPalette/usePaletteActions';
+import { usePaletteActions } from './commandPalette/usePaletteActions'; import { runPaletteRow } from './commandPalette/runPaletteRow';
 import { usePaletteClientData } from './commandPalette/usePaletteClientData';
 import { usePaletteGuide } from './commandPalette/usePaletteGuide';
 import { useDialogA11y } from '../../../shared/src/utils/dialogA11y';
@@ -72,7 +72,7 @@ export function CommandPalette({ onNavigate, onClose, userRole, therapistMode, o
   const rows = found.rows;
   const examples = useMemo(() => paletteExamples(guide, cabinet), [guide, cabinet]);
   const typed = q.trim() !== '';
-  const run = (row: CmdRow | undefined) => runPaletteRow(row, typed, goBack);
+  const run = (row: CmdRow | undefined) => runPaletteRow(row, typed ? found.query : '', goBack);
   const runRef = useRef(run);
   useEffect(() => { runRef.current = run; });
 
