@@ -201,7 +201,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **Ruleset: `merge-train/wait` обязательна; копия и фикстура после неё** (PR #NNN) — владелец добавил проверку в живой ruleset `main`; строка в `.github/rulesets/main.json`, перезаписана `test/fixtures/recorded/github-rules-branch-main.json` (+ `.meta.json`) живым ответом 2026-12-03; гейты `live-ruleset`/`main-ruleset` зелёные.
+- ✅ **Ruleset: `merge-train/wait` обязательна; копия и фикстура после неё** (PR #2181) — владелец добавил проверку в живой ruleset `main`; строка в `.github/rulesets/main.json`, перезаписана `test/fixtures/recorded/github-rules-branch-main.json` (+ `.meta.json`) живым ответом 2026-12-03; гейты `live-ruleset`/`main-ruleset` зелёные.
 - ✅ **Справочник: у записи-запроса ПРЛ есть связанные режимы и схемы** (PR #2092, #2122) — `concerns/bpd.ts`: `modeIds` (10 режимов из «Режимной модели») и `schemaIds` (`abandonment`, `mistrust`, `defectiveness`, `dependence`); лист рисует «Связано» через `ConcernGuideSheet.tsx`; тесты `shared/src/schemaTherapy/kb` зелёные.
 - ✅ **Справочник: связи у новых заметок из книг** (PR #2170) — 22 заметки без связей получили строки (`guide/noteLinks/part5.ts`, `concerns.ts`), 2 общие — в `guide/noteLinks/exempt.ts` с причиной; заметку без единой связи краснит `guide/practiceNoteLinks.test.ts`.
 - ✅ **«Повторы недели» доходят до MAX** (PR #2171) — третий канал очереди после push и Telegram: личное сообщение ботом входа MAX (`src/notification/max-direct.ts`, `telegram.schedule-queue.max.ts`), адрес — привязка `AuthProvider` `max` в `SendSettings.maxUserId`.
