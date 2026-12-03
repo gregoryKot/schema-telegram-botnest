@@ -47,7 +47,7 @@ export function ClientMemoCard({ client, detail, open }: Props) {
   return (
     <section className="pp-block tk-leaf">
       <div className="ds-head-row tk-card-head">
-        <h2 className="ds-label tk-sec-label">О клиенте</h2>
+        <h2 className="tk-sec-title">О клиенте</h2>
         <span className="ds-sub">{tr('видишь только ты', 'видите только вы')}</span>
       </div>
       <LimitedTextarea max={CLIENT_MEMO_MAX} className="ds-textarea" rows={4} value={text}

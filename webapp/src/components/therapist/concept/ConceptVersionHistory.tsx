@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { fmtDate, momentDayKey } from '../../../utils/format';
+import { GuideTerm } from '../guide/GuideTerm';
 import { SCHEMA_DOMAINS, MODE_GROUPS, getModeById } from '../../../schemaTherapyData';
 import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
 import type { ClientDetail } from '../clientSheetTypes';
@@ -59,7 +60,7 @@ export function ConceptVersionHistory({ detail }: { detail: ClientDetail }) {
                           return (
                             <span key={id} className="tag-mini">
                               <span className="swatch" style={{ background: domain?.color ?? 'var(--accent)' }} />
-                              {s?.name ?? id}
+                              <GuideTerm kind="schema" id={id}>{s?.name ?? id}</GuideTerm>
                             </span>
                           );
                         })}
@@ -77,7 +78,7 @@ export function ConceptVersionHistory({ detail }: { detail: ClientDetail }) {
                           return (
                             <span key={id} className="tag-mini">
                               <span className="swatch" style={{ background: group?.color ?? 'var(--c-plum)' }} />
-                              {m?.name ?? id}
+                              <GuideTerm kind="mode" id={id}>{m?.name ?? id}</GuideTerm>
                             </span>
                           );
                         })}

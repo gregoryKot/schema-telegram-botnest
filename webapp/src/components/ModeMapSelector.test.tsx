@@ -315,16 +315,19 @@ describe('ModeMapSelector — переименование и удаление �
     expect(screen.queryByDisplayValue('Карта А')).toBeNull();
   });
 
-  it('единственная карта: в меню нет пункта «Удалить карту»', async () => {
+  it('единственную карту можно удалить — остаётся выбор типа первой карты', async () => {
     listModeMaps.mockResolvedValue([meta(1, 'Единственная')]);
     getModeMap.mockResolvedValue(full(1, 'Единственная'));
+    deleteModeMap.mockResolvedValue(undefined);
     await act(async () => {
       render(<ModeMapSelector clientId={5} />);
     });
-    expect(screen.getByTestId('mm-editor-stub')).toBeTruthy();
     openMenu();
-    expect(screen.getByRole('menuitem', { name: 'Переименовать' })).toBeTruthy();
-    expect(screen.queryByRole('menuitem', { name: 'Удалить карту' })).toBeNull();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить карту' }));
+    await act(async () => { fireEvent.click(within(screen.getByRole('dialog')).getByText('Удалить')); });
+    expect(deleteModeMap).toHaveBeenCalledWith(1);
+    expect(screen.queryByTestId('mm-editor-stub')).toBeNull();
+    expect(screen.getByText('Пока нет графических карт')).toBeTruthy();
   });
 });
 

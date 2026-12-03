@@ -11,6 +11,7 @@ describe('formatGuideClientContextLines', () => {
         concept: 0,
         guide_clients: 0,
         plan_advice: 0,
+        card_term: 0,
       }),
     ).toEqual([]);
   });
@@ -21,6 +22,7 @@ describe('formatGuideClientContextLines', () => {
         concept: 3,
         guide_clients: 0,
         plan_advice: 0,
+        card_term: 0,
       }),
     ).toEqual([
       'Справочник для клиента, открывали: из вкладки «Концептуализация» — 3',
@@ -33,6 +35,7 @@ describe('formatGuideClientContextLines', () => {
         concept: 3,
         guide_clients: 2,
         plan_advice: 0,
+        card_term: 0,
       }),
     ).toEqual([
       'Справочник для клиента, открывали: из вкладки «Концептуализация» — 3, по имени клиента из справочника — 2',
@@ -47,6 +50,7 @@ describe('formatGuideClientContextLines: план', () => {
         concept: 0,
         guide_clients: 0,
         plan_advice: 5,
+        card_term: 0,
       }),
     ).toEqual([
       'Справочник для клиента, открывали: из вкладки «План работы» — 5',
@@ -78,7 +82,7 @@ describe('withGuideClientContextLines', () => {
     ({
       $queryRaw: () =>
         Promise.resolve(
-          ['concept', 'guide_clients', 'plan_advice', 'вне_списка']
+          ['concept', 'guide_clients', 'plan_advice', 'card_term', 'вне_списка']
             .filter((f) => byFrom[f])
             .map((f) => ({ f, n: byFrom[f] })),
         ),
@@ -113,6 +117,14 @@ describe('withGuideClientContextLines', () => {
     await expect(
       withGuideClientContextLines(prisma({ вне_списка: 5 }), 'блок'),
     ).resolves.toBe('блок');
+  });
+
+  it('открытия по названию в карточке клиента — своя часть строки (f = card_term)', async () => {
+    await expect(
+      withGuideClientContextLines(prisma({ card_term: 4 }), 'блок'),
+    ).resolves.toBe(
+      'блок\nСправочник для клиента, открывали: по названию в карточке клиента — 4',
+    );
   });
 
   it('открытия из плана читаются из строки результата с f = plan_advice', async () => {

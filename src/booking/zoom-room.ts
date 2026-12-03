@@ -104,18 +104,12 @@ function toRow(raw: unknown): ZoomMeetingRow | null {
   return { id, topic, type: typeof m.type === 'number' ? m.type : null };
 }
 
-/** Тело ответа объектом; не JSON — null, и вызывающий сам отчитывается о сбое. */
+/** Тело ответа объектом; не JSON — {}, и вызывающий сам отчитывается о сбое. */
 async function jsonBody(
   res: Response,
 ): Promise<Record<string, unknown> | null> {
-  try {
-    const data: unknown = await res.json();
-    return typeof data === 'object' && data
-      ? (data as Record<string, unknown>)
-      : null;
-  } catch {
-    return null;
-  }
+  const data: unknown = await res.json().catch(() => ({}));
+  return typeof data === 'object' ? (data as Record<string, unknown>) : null;
 }
 
 const listFailed = (detail: string): ZoomListed => ({
@@ -124,13 +118,19 @@ const listFailed = (detail: string): ZoomListed => ({
   detail,
 });
 
+// 4711 — у токена нет прав: Zoom перечисляет недостающие scopes в message.
 async function failure(res: Response): Promise<ZoomListed> {
-  const code = (await jsonBody(res))?.code;
+  const body = await jsonBody(res);
+  let detail = `HTTP ${res.status}`;
+  if (typeof body?.code === 'number') detail += `, код ${body.code}`;
+  const scopes = (typeof body?.message === 'string' ? body.message : '').match(
+    /[a-z_]+(?::[a-z_]+)+/g,
+  );
+  if (body?.code === 4711)
+    detail += `: у приложения Zoom нет прав (scopes) ${scopes?.join(', ') ?? ''}`;
   return {
+    ...listFailed(detail.trim()),
     result: LIST_REFUSAL[res.status] ?? 'failed',
-    meetings: [],
-    detail:
-      `HTTP ${res.status}` + (typeof code === 'number' ? `, код ${code}` : ''),
   };
 }
 

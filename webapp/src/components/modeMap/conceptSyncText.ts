@@ -31,12 +31,12 @@ export function addedNames(body: ConceptAppendBody): string[] {
 
 export const missingNames = (m: ConceptMissing): string[] => [...m.modeIds.map(modeName), ...m.schemaIds.map(schemaName)];
 
-type ViewInput = Pick<ConceptSyncState, 'active' | 'couple' | 'concept' | 'missing' | 'status' | 'lastAdded'>;
+type ViewInput = Pick<ConceptSyncState, 'active' | 'couple' | 'compare' | 'concept' | 'missing' | 'status' | 'lastAdded'>;
 
 // Над холстом: ошибка записи, загрузка, «Добавлено…» (гаснет после «Добавить на карту»), «Нет на карте N…» (обе
 // части в одну строку, если вместе), иначе «Совпадает». Число впереди: хвост режет многоточие.
 export function syncLineView(s: ViewInput): SyncLineView {
-  if (!s.active) return { state: 'off', text: '' };
+  if (!s.active || !(s.compare || s.couple)) return { state: 'off', text: '' }; // срез (режимы, ситуация, холст) с полями не связан
   if (s.couple) return { state: 'couple', text: 'Карта пары в концептуализацию не пишет' };
   if (s.status === 'failed') return { state: 'error', text: 'Не записалось в концептуализацию', action: 'retry' };
   if (s.concept === null) return { state: 'loading', text: '' };
