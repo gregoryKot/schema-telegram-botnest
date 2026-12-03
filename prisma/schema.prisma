@@ -1267,6 +1267,8 @@ model BroadcastRun {
   /// Последний обработанный userId (адресаты по возрастанию): /broadcast_resume шлёт тем, кто после него
   cursor     BigInt?
   createdAt  DateTime  @default(now())
+  /// Пульс прогона: курсор пишется после каждого адресата (telegram.broadcast-reaper.ts)
+  updatedAt  DateTime  @default(now()) @updatedAt
   startedAt  DateTime?
   finishedAt DateTime?
 }

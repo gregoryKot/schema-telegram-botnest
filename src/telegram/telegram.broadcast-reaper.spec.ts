@@ -5,7 +5,7 @@ import {
 import { runSummary } from './telegram.broadcast-launch';
 
 describe('reapStaleBroadcasts', () => {
-  it('помечает interrupted только running, начатые раньше окна', async () => {
+  it('помечает interrupted только running, молчащие дольше окна', async () => {
     const updateMany = jest.fn().mockResolvedValue({ count: 2 });
     const now = new Date('2026-12-02T12:00:00Z');
     const n = await reapStaleBroadcasts(
@@ -16,7 +16,7 @@ describe('reapStaleBroadcasts', () => {
     expect(updateMany).toHaveBeenCalledWith({
       where: {
         status: 'running',
-        startedAt: { lt: new Date(now.getTime() - BROADCAST_STALE_MS) },
+        updatedAt: { lt: new Date(now.getTime() - BROADCAST_STALE_MS) },
       },
       data: { status: 'interrupted', finishedAt: now },
     });
