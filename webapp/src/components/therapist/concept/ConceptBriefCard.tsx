@@ -1,32 +1,27 @@
 import { DigestChips } from '../../../../../shared/src/therapy/conceptGraph/DigestChips';
 import type { BriefSection } from '../../../../../shared/src/therapy/conceptBrief/conceptBrief';
 import { hueStyle } from '../../../lib/tone';
-import { SignArt } from '../../art/SignArt';
-import { modeSign } from '../../art/guideSignsModel';
-import { BRIEF_LOOK } from './conceptSectionSigns';
+import { GuideTerm } from '../guide/GuideTerm';
+import { useGuideTermOpen } from '../guide/guideTermContext';
+import { SelectedSchemas } from './ConceptSelected';
 
-// Блок экрана «Главное» — карточка со знаком раздела у подписи (BRIEF_LOOK). Бумагой — только три листа свободного
-// текста (переключение режимов, цели, проблемы), остальные — блоки между линиями: цветные листы всех блоков спорили друг
-// с другом (ревью g11 r1). У режима — знак его группы на плашке бумаги группы; схемы и потребности — строкой «Коротко» через «·».
+// Блок экрана «Главное»: подпись над линией и содержимое, без подложки и знака раздела (цветные листы и картинки спорили
+// с текстом). Цвет — только черта группы: схемы — тем же SelectedSchemas, что «Обзор», режим — чертой своей группы.
 export function ConceptBriefCard({ section: s }: { section: BriefSection }) {
-  const look = BRIEF_LOOK[s.id];
+  const open = useGuideTermOpen();
   return (
-    <section className={look.hue === undefined ? 'tcp-brief-card tcp-brief-card--plain' : 'pp-paper tcp-brief-card'} style={look.hue === undefined ? undefined : hueStyle(look.hue)} aria-label={s.label}>
-      <h3 className="ds-label tcp-brief-label">
-        <span className="tcp-sec-signs" aria-hidden="true">{look.signs.map((k) => <SignArt key={k} sign={k} size="row" />)}</span>
-        {s.label}
-      </h3>
-      {s.empty ? (
-        <div className="tcp-brief-empty">—</div>
+    <section className="tcp-brief-card" aria-label={s.label}>
+      <h3 className="ds-label tcp-brief-label">{s.label}</h3>
+      {s.id === 'schemas' ? (
+        <SelectedSchemas ids={s.items.flatMap((it) => (it.ref ? [it.ref.id] : []))} />
       ) : s.kind === 'chips' ? (
-        <DigestChips items={s.items} />
+        <DigestChips items={s.items.map((it) => ({ ...it, sign: undefined }))} onOpen={open ?? undefined} />
       ) : s.kind === 'modes' ? (
         <ul className="tcp-brief-modes">
           {s.modes.map((m) => (
-            <li key={m.modeId} className="tcp-brief-mode">
+            <li key={m.modeId} className={m.hue === undefined ? 'tcp-brief-mode' : 'tcp-brief-mode tone-border'} style={m.hue === undefined ? undefined : hueStyle(m.hue)}>
               <span className="tcp-brief-mode-head">
-                <span className="tcp-brief-mode-sign" style={m.hue === undefined ? undefined : hueStyle(m.hue)} aria-hidden="true"><SignArt sign={modeSign(m.modeId)} size="nav" /></span>
-                <b>{m.name}</b>
+                <b><GuideTerm kind="mode" id={m.modeId}>{m.name}</GuideTerm></b>
                 <span className="ds-sub">{m.lane}</span>
               </span>
               {m.manifest && <div className="tcp-brief-mode-text">{m.manifest}</div>}
