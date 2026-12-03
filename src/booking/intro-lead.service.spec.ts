@@ -70,6 +70,8 @@ const DTO = {
   contact: '@maria',
   message: 'Тревога',
   source: '/x',
+  privacyDoc: '/privacy',
+  pdConsentDoc: '/booking/consent',
 };
 
 beforeEach(() => {
@@ -86,7 +88,7 @@ describe('IntroLeadService.submit', () => {
     expect(calls.slice(1).sort()).toEqual(['email', 'tg']);
   });
 
-  it('в БД уходит шифртекст, расшифровка возвращает исходное; канал и source — открыто', async () => {
+  it('в БД уходит шифртекст, расшифровка возвращает исходное; канал, source и согласие — открыто', async () => {
     const { service, prisma } = make();
     await service.submit({ ...DTO, channel: 'whatsapp' });
     const [{ data }] = prisma.introLead.create.mock.calls[0] as unknown as [
@@ -98,6 +100,9 @@ describe('IntroLeadService.submit', () => {
       message: 'enc:Тревога',
       clientChannel: 'whatsapp',
       source: '/x',
+      consentAt: expect.any(Date),
+      privacyDoc: '/privacy',
+      pdConsentDoc: '/booking/consent',
     });
   });
 

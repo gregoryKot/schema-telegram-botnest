@@ -1,4 +1,11 @@
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  Equals,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 import { CONTACT_CHANNELS } from '../../booking/contact-channel';
 import * as L from '../../utils/text-limits';
 
@@ -30,4 +37,22 @@ export class BookingDto {
   @IsString()
   @MaxLength(L.BOOKING_SOURCE_MAX)
   source?: string;
+
+  // Согласие (ч. 1 ст. 9 152-ФЗ): без обеих отметок — 400. Документ — идентификатор
+  // принятой редакции (shared/src/booking/leadConsent.ts), пишется в IntroLead.
+  @Equals(true)
+  privacyAccepted!: true;
+
+  @Equals(true)
+  pdConsentAccepted!: true;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(L.CONSENT_DOC_MAX)
+  privacyDoc!: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(L.CONSENT_DOC_MAX)
+  pdConsentDoc!: string;
 }

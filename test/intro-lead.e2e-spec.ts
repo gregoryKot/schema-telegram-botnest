@@ -53,11 +53,17 @@ describe('e2e: заявка с формы знакомства пишется в
     });
   };
 
-  const post = (body: object) =>
+  const CONSENT = {
+    privacyAccepted: true,
+    pdConsentAccepted: true,
+    privacyDoc: '/privacy',
+    pdConsentDoc: '/booking/consent',
+  };
+  const post = (body: object, consent: object = CONSENT) =>
     request(app.getHttpServer())
       .post('/api/booking')
       .set('Host', PRACTICE)
-      .send(body);
+      .send({ ...consent, ...body });
 
   const rowBySource = (source: string) =>
     prisma.introLead.findFirstOrThrow({ where: { source } });
@@ -114,6 +120,34 @@ describe('e2e: заявка с формы знакомства пишется в
       message: 'Тревожно по вечерам',
     });
     expect(row.anonymizedAt).toBeNull();
+  });
+
+  it('согласие (152-ФЗ): с отметками — в строке время и принятые документы; без них — 400 и строки нет', async () => {
+    const before = Date.now();
+    const ok = await post({
+      name: 'Ада',
+      contact: '@ada',
+      source: `${MARK}consent`,
+    });
+    expect(ok.status).toBe(200);
+    const row = await rowBySource(`${MARK}consent`);
+    expect(row.consentAt!.getTime()).toBeGreaterThanOrEqual(before - 1000);
+    expect(row.privacyDoc).toBe('/privacy');
+    expect(row.pdConsentDoc).toBe('/booking/consent');
+
+    const noFlags = await post(
+      { name: 'Ада', contact: '@ada', source: `${MARK}no-consent` },
+      {},
+    );
+    expect(noFlags.status).toBe(400);
+    const halfFlags = await post(
+      { name: 'Ада', contact: '@ada', source: `${MARK}no-consent` },
+      { ...CONSENT, pdConsentAccepted: false },
+    );
+    expect(halfFlags.status).toBe(400);
+    await expect(
+      prisma.introLead.count({ where: { source: `${MARK}no-consent` } }),
+    ).resolves.toBe(0);
   });
 
   it('доставка отмечена по факту каждого канала: бот ответил — tgDeliveredAt, ключей почты нет — emailDeliveredAt пуст', async () => {
