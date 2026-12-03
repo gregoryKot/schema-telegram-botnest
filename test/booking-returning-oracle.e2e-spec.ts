@@ -1,15 +1,13 @@
 // security#19 (глобальный аудит 2026-10-11): публичная ручка записи не должна
 // подтверждать, что контакт — клиент. `POST /api/booking/book` с returning=true
-// отвечал 400 CLIENT_NOT_FOUND (контакта нет в ClientMeeting) или 200 HELD
-// (есть) — анонимный оракул «этот человек ходит к психологу», заодно занимавший
-// слот и славший админу «ожидает оплаты».
+// отвечал 400 CLIENT_NOT_FOUND (контакта нет в ClientMeeting) или 200 (есть) —
+// анонимный оракул «этот человек ходит к психологу», заодно занимавший слот.
 //
 // Только живой Postgres (CI-джоба `migrations`): запись берёт advisory-lock
 // через $executeRaw, а ClientMeeting ищется по clientKey — это свойства БД,
-// фейковая Prisma их не воспроизводит (правило №18). Robokassa включена
-// env.setup.ts: именно этот путь в проде оставляет бронь HELD и шлёт админу
-// «ожидает оплаты» (без неё бронь подтверждается сразу). ADMIN_ID нужен, чтобы
-// notifyAdmin дошёл до (фейкового) бота.
+// фейковая Prisma их не воспроизводит (правило №18). Предоплаты нет (решение
+// 2026-12-03): платная бронь сразу CONFIRMED, пометка идёт в «Запись
+// подтверждена». ADMIN_ID нужен, чтобы уведомление дошло до (фейкового) бота.
 process.env.ADMIN_ID = '424242';
 
 import { INestApplication } from '@nestjs/common';
@@ -100,8 +98,8 @@ describe('e2e: returning=true не отличает клиента от не-к�
       Object.keys(asClient.body).sort(),
     );
     for (const res of [asClient, asStranger]) {
-      expect(res.body.status).toBe('HELD');
-      expect(res.body.paymentUrl).toEqual(expect.stringContaining('robokassa'));
+      expect(res.body.status).toBe('CONFIRMED');
+      expect(res.body.paymentUrl).toBeNull();
       expect(res.body).not.toHaveProperty('meetingUrl');
     }
     expect(JSON.stringify(asStranger.body)).not.toContain('CLIENT_NOT_FOUND');
@@ -110,7 +108,7 @@ describe('e2e: returning=true не отличает клиента от не-к�
     const rows = await prisma.booking.findMany({
       where: { startsAt: { in: [SLOT_CLIENT, SLOT_STRANGER] } },
     });
-    expect(rows.map((r) => r.status)).toEqual(['HELD', 'HELD']);
+    expect(rows.map((r) => r.status)).toEqual(['CONFIRMED', 'CONFIRMED']);
   });
 
   it('пометку «контакт не найден среди клиентов» получает только админ и только про не-клиента', async () => {
@@ -120,7 +118,13 @@ describe('e2e: returning=true не отличает клиента от не-к�
     });
     const card = (at: Date) =>
       `бронь #${rows.find((r) => r.startsAt.getTime() === at.getTime())?.id}`;
-    const awaiting = adminDms().filter((t) => t.includes('ожидает оплаты'));
+    // Эффекты подтверждения идут после ответа — ждём оба DM.
+    const confirmedDms = () =>
+      adminDms().filter((t) => t.includes('Запись подтверждена'));
+    for (let i = 0; i < 50 && confirmedDms().length < 2; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    const awaiting = confirmedDms();
     expect(awaiting).toHaveLength(2);
     expect(awaiting.join('\n').toLowerCase()).not.toContain('oracle-');
     const forStranger = awaiting.find((t) => t.includes(card(SLOT_STRANGER)));

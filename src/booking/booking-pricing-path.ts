@@ -9,9 +9,6 @@ import {
   resolvePriceCurrency,
 } from './price-region';
 
-/** Сколько минут HELD-бронь держит слот в ожидании оплаты. */
-export const HOLD_MINUTES = 15;
-
 /**
  * Путь оплаты записи (решение владельца 2026-12-03): предоплаты нет ни в одной
  * валюте — платная бронь подтверждается сразу, об оплате владелец договаривается
@@ -47,7 +44,7 @@ export async function resolveBookingPrice(
   const manual = !isFree;
   // Сумма фиксируется в брони сейчас, а не по цене на момент оплаты.
   const amount = isFree ? null : await pricing.getPrice(dto.type, currency);
-  // HELD больше не создаётся; HOLD_MINUTES нужен старым HELD-броням.
+  // HELD больше не создаётся (старые HELD-брони закрывает вебхук оплаты).
   const heldUntil: Date | null = null;
   return { isFree, currency, manual, amount, heldUntil, explicit };
 }

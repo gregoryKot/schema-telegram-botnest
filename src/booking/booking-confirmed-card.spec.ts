@@ -83,3 +83,17 @@ describe('confirmedNotice — карточка «Запись подтвержд
     }
   });
 });
+
+describe('confirmedNotice — пометка админу', () => {
+  it('с пометкой — строка ⚠️ в обоих каналах; без — её нет', () => {
+    const note = 'клиент указал повторную встречу <контакт не найден>';
+    const withNote = confirmedNotice(booking(null), false, note);
+    for (const text of [withNote.telegram, withNote.email]) {
+      expect(text).toContain(
+        '⚠️ клиент указал повторную встречу &lt;контакт не найден&gt;',
+      );
+    }
+    const plain = confirmedNotice(booking(null), false);
+    expect(plain.telegram).not.toContain('⚠️ клиент указал');
+  });
+});

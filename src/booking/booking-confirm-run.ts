@@ -36,6 +36,7 @@ export interface ConfirmRunDeps {
 export async function runConfirmEffects(
   d: ConfirmRunDeps,
   b: PlainBooking,
+  adminNote?: string,
 ): Promise<void> {
   if (b.confirmEffectsDoneAt) return;
   // Комната клиента сменилась — об этом скажет DM. Признак живёт в строке
@@ -88,7 +89,10 @@ export async function runConfirmEffects(
   });
   // 0 строк: параллельный проход уже довёл и уведомил, либо бронь отменена.
   if (claimed.count === 0) return;
-  await d.notifyAdminBoth(confirmedNotice(b, replaced), CONFIRMED_SUBJECT);
+  await d.notifyAdminBoth(
+    confirmedNotice(b, replaced, adminNote),
+    CONFIRMED_SUBJECT,
+  );
   // CalDAV настроен, но запись не удалась — тоже событие брони: оба канала.
   if (d.calDav.enabled && !uid) {
     const title = '⚠ <b>Подтверждена, но НЕ попала в Apple Calendar</b>';

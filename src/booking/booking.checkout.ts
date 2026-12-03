@@ -44,10 +44,11 @@ function confirmNow(
   deps: CheckoutDeps,
   booking: Booking,
   cancelToken: string,
+  adminNote?: string,
 ): BookingResult {
   const plain = decryptRecord(booking, deps.schema);
   void deps.notify
-    .onConfirmed(plain)
+    .onConfirmed(plain, adminNote)
     .catch((e: unknown) =>
       deps.logger.error(
         `Booking confirm effects failed, retry cron finishes: #${booking.id} ${(e as Error)?.message ?? e}`,
@@ -77,7 +78,8 @@ export async function completeCheckout(
   },
 ): Promise<BookingResult> {
   const { isFree, manual, cancelToken, heldUntil } = opts;
-  if (isFree || manual) return confirmNow(deps, booking, cancelToken);
+  if (isFree || manual)
+    return confirmNow(deps, booking, cancelToken, opts.adminNote);
 
   // Вторая линия обороны: book() отказывает раньше, до INSERT (payment-guard).
   assertPaymentAvailable(deps.robokassa, 'booking');

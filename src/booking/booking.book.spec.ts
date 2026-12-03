@@ -9,6 +9,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { BookingStatus, SessionType } from '@prisma/client';
+import { RETURNING_NOT_FOUND_NOTE } from './booking-admin-note';
 import { BookingService } from './booking.service';
 import { RULE, RULE_15 } from './booking.rules.fixture';
 import { MIN_BOOK_LEAD_HOURS, MIN_CANCEL_LEAD_HOURS } from './booking.config';
@@ -164,7 +165,7 @@ describe('BookingService.book — валидация до транзакции',
     type: SessionType.SESSION_50,
   };
 
-  it('returning=true без личной встречи — бронь создаётся как первая, ответ тот же, что у найденного контакта; админу уходит пометка', async () => {
+  it('returning=true без личной встречи — бронь создаётся как первая, ответ тот же, что у найденного контакта; пометка в уведомлении при платной брони в рублях', async () => {
     const stranger = makeService({ robokassaEnabled: true });
     stranger.meeting.hasMeetingForContact.mockResolvedValue(false);
     const known = makeService({ robokassaEnabled: true });
@@ -180,11 +181,14 @@ describe('BookingService.book — валидация до транзакции',
       SessionType.SESSION_50,
       'RUB',
     );
+    // Пометка доходит владельцу и при платной брони в рублях (сразу CONFIRMED).
     expect(stranger.notify.onConfirmed).toHaveBeenCalledWith(
       expect.objectContaining({ clientContact: BASE_DTO.clientContact }),
+      RETURNING_NOT_FOUND_NOTE,
     );
     expect(known.notify.onConfirmed).toHaveBeenCalledWith(
       expect.objectContaining({ clientContact: BASE_DTO.clientContact }),
+      undefined,
     );
   });
 
@@ -1043,6 +1047,7 @@ describe('BookingService.book — страна посетителя (валют�
       await service.book({ ...CURRENCY_DTO, clientTimeZone: 'Asia/Jerusalem' });
       expect(notify.onConfirmed).toHaveBeenCalledWith(
         expect.objectContaining({ amount: 200, currency: 'ILS' }),
+        undefined,
       );
     });
 
@@ -1152,6 +1157,7 @@ describe('BookingService.book — страна посетителя (валют�
       // Карточка владельцу: пояс UTC + евро — по ней видна пометка (priceLine).
       expect(notify.onConfirmed).toHaveBeenCalledWith(
         expect.objectContaining({ currency: 'EUR', clientTimeZone: 'UTC' }),
+        undefined,
       );
       expect(analytics.track).toHaveBeenCalledWith(
         null,
