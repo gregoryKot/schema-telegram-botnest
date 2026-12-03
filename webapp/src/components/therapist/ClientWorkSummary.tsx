@@ -40,14 +40,8 @@ export function ClientWorkSummary({ detail }: { detail: ClientDetail }) {
     ['Потребности', named(summary.needs, (id) => needData[id]?.name)],
   ] satisfies [string, string][]).filter(([, text]) => text);
 
-  // Пусто — одна тихая строка без шапки и линии: блок не занимает места, пока сводке не из чего собраться.
-  if (isEmptySummary(summary) && !work.failed && !marksFailed) {
-    return (
-      <section className="pp-block tk-leaf tk-done-empty">
-        <div className="ds-sub"><h2 className="tk-sec-inline">Что было сделано</h2> — пока пусто. Сводка собирается из «Что делали» в итогах сессий и отметок «Делали сегодня» в концептуализации.</div>
-      </section>
-    );
-  }
+  // Пусто — одна тихая строка без шапки и линии.
+  if (isEmptySummary(summary) && !work.failed && !marksFailed) return <section className="pp-block tk-leaf tk-done-empty"><div className="ds-sub"><h2 className="tk-sec-inline">Что было сделано</h2> — пока пусто. Сводка собирается из «Что делали» в итогах сессий и отметок «Делали сегодня» в концептуализации.</div></section>;
   return (
     <section className="pp-block tk-leaf">
       <div className="ds-head-row tk-card-head">

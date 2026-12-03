@@ -1,12 +1,12 @@
 import type { CSSProperties } from 'react';
-import { groupModesByGroup, groupSchemasByDomain, type TermGroup } from '../clientOverviewModel';
+import { groupModesByGroup } from '../clientModeGroups';
+import { groupSchemasByDomain, type TermGroup } from '../clientOverviewModel';
 import '../../../styles/therapist-concept.css'; // tcp-sch-*: группы схем и режимов берёт и «Обзор»
 import { domainNeedId } from '../../../../../shared/src/schemaTherapy/schemaNeed';
 import { GuideTerm } from '../guide/GuideTerm';
 import type { GuideTermRef } from '../guide/guideTermContext';
 
-// Спокойный вид карточек «Поля» и «Обзора»: только выбранное, без кнопок-переключателей. Группа (домен схем, группа
-// режимов) — черта своего оттенка, подпись со счётчиком и имена списком, по одному на строку; цвет — только в черте.
+// Выбранное в «Полях» и «Обзоре»: группа (домен, группа режимов) — черта оттенка, подпись со счётчиком, имена списком.
 // Имя — тихая ссылка на запись справочника (GuideTerm); домен ведёт на лист своей потребности.
 function TermGroups({ groups, kind, head }: { groups: TermGroup[]; kind: GuideTermRef['kind']; head?: (g: TermGroup) => GuideTermRef | null }) {
   if (groups.length === 0) return null;
@@ -29,10 +29,7 @@ function TermGroups({ groups, kind, head }: { groups: TermGroup[]; kind: GuideTe
     </div>
   );
 }
-const domainNeed = (g: TermGroup): GuideTermRef | null => {
-  const id = domainNeedId(g.id);
-  return id ? { kind: 'need', id } : null;
-};
+const domainNeed = (g: TermGroup): GuideTermRef => ({ kind: 'need', id: domainNeedId(g.id) ?? '' });
 export function SelectedSchemas({ ids }: { ids: string[] }) {
   return <TermGroups groups={groupSchemasByDomain(ids)} kind="schema" head={domainNeed} />;
 }

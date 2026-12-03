@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { weekDelta, groupModesByGroup, groupSchemasByDomain, needBars, indexSparkBars, diaryPreview } from './clientOverviewModel';
+import { groupModesByGroup } from './clientModeGroups';
+import { weekDelta, groupSchemasByDomain, needBars, indexSparkBars, diaryPreview } from './clientOverviewModel';
 
 describe('groupSchemasByDomain', () => {
   it('пусто → нет плиток', () => expect(groupSchemasByDomain([])).toEqual([]));

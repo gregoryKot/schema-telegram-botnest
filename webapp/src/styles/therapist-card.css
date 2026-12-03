@@ -116,13 +116,13 @@
 .tk-entry-date { white-space: nowrap; align-self: start; padding-top: 2px; }
 /* ── Сайдбар Обзора ──────────────────────────────────────────────────────── */
 .tk-side { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-/* Встречи и переходы — один список: строки равной высоты через одну линию, ссылка справа; у последней линии нет. */
-.tk-side-list { display: flex; flex-direction: column; min-width: 0; }
-.tk-side-list > .pp-block { gap: 0; padding: 0; border: 0; }
+/* Встречи и переходы — один список: переходы встают вплотную под «Встречи» (минус шаг колонки), строки равной высоты
+   через одну линию, ссылка справа; у последней линии нет. */
+.tk-side > .pp-block.tk-links { gap: 0; padding: 0; border: 0; margin-top: -20px; }
 .tk-meet-row.tk-link-row { flex-wrap: nowrap; align-items: center; justify-content: space-between; min-height: 48px; padding: 0; }
 .tk-link-text { min-width: 0; font-size: 15px; color: var(--text); overflow-wrap: break-word; }
 .tk-link-row > .ds-link { flex: none; display: inline-flex; align-items: center; min-height: 44px; }
-.tk-side-list > :last-child .tk-link-row:last-child { border-bottom: 0; }
+.tk-links > .tk-link-row:last-child { border-bottom: 0; }
 /* «Встречи» — заголовок и три строки «ключ · значение · тихая ссылка» в одну линию (#2047); под каждой тонкая линия. */
 .pp-block.tk-meet { gap: 0; padding: 0; border: 0; }
 /* Подписи — --text-sub (L6): --text-faint .ds-label на цветной бумаге «Трекера» 4.29:1. */
@@ -191,6 +191,7 @@
   .tk-ov { padding: 20px 16px 24px; gap: 16px; }
   .tk-col { gap: 0; }
   .tk-side { gap: 16px; }
+  .tk-side > .pp-block.tk-links { margin-top: -16px; }
   /* Ссылка строки «Встреч» на телефоне — тап-цель 44, она и задаёт высоту строки: свои поля не нужны. */
   .tk-meet-row { align-items: center; padding: 0; }
   .tk-card-head { margin-bottom: 8px; }

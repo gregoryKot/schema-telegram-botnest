@@ -1,13 +1,12 @@
 // Чистые вычисления вкладки «Обзор» и шапки карточки клиента: группировка
 // схем по доменам, бары потребностей, столбики индекса,
 // превью дневника. Цвета не здесь — только hue (lib/tone.ts), тип записи и уровни.
-import { MODE_GROUPS, SCHEMA_DOMAINS } from '../../schemaTherapyData';
+import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
 import { diaryTitle } from './diaryTitle';
 import { NEED_ORDER } from '../../../../shared/src/needs/types';
 import { NEED_NAMES } from '../../../../shared/src/needs/needNames';
-import { DOMAIN_HUE, MODE_GROUP_HUE, NEED_HUE, indexLevel, type IndexLevel } from '../../lib/tone';
+import { DOMAIN_HUE, NEED_HUE, indexLevel, type IndexLevel } from '../../lib/tone';
 
-/** Группа выбранного: домен со схемами или группа режимов со своими режимами; `hue` — оттенок черты. */
 export interface TermGroup {
   id: string;
   name: string;
@@ -23,16 +22,6 @@ export function groupSchemasByDomain(activeIds: readonly string[]): TermGroup[] 
     if (items.length > 0) tiles.push({ id: d.id, name: d.domain, hue: DOMAIN_HUE[d.id], items });
   }
   return tiles;
-}
-
-/** Активные режимы по группам (порядок — как в справочнике; пустые группы опущены). */
-export function groupModesByGroup(activeIds: readonly string[]): TermGroup[] {
-  const groups: TermGroup[] = [];
-  for (const g of MODE_GROUPS) {
-    const items = g.items.filter((m) => activeIds.includes(m.id)).map((m) => ({ id: m.id, name: m.name }));
-    if (items.length > 0) groups.push({ id: g.id, name: g.group, hue: MODE_GROUP_HUE[g.id], items });
-  }
-  return groups;
 }
 
 export interface NeedBar {
