@@ -95,6 +95,7 @@ export function TrackerOverlay({
     const to = nextUnrated(ids, { ...effectiveRatings, [need.id]: v }, idx, true);
     schedule(() => goNextOrDone(to));
   };
+  const handleRemove = () => { cancelAdvance(); handleChange(need.id, 0); }; // вопрос остаётся открытым
   const handleSkip = () => {
     cancelAdvance();
     trackTrackerSkip();
@@ -157,6 +158,7 @@ export function TrackerOverlay({
           showOriginNote={firstTime && idx === startIdx}
           alert={rejected && <SaveErrorNote ty="Эта оценка не сохранилась. Попробуй ответить ещё раз." vy="Эта оценка не сохранилась. Попробуйте ответить ещё раз." />}
           onAnswer={handleAnswer}
+          onRemove={handleRemove}
           onMore={() => setDetailNeed(need)}
         />
       </div>

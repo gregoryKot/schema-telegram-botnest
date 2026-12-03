@@ -50,6 +50,7 @@ function makeController(overrides: Record<string, any> = {}) {
     getRatings: jest.fn(() => Promise.resolve({})),
     userToday: jest.fn(() => Promise.resolve(TODAY)),
     saveRating: jest.fn(() => Promise.resolve(undefined)),
+    deleteRating: jest.fn(() => Promise.resolve(undefined)),
     getNote: jest.fn(() => Promise.resolve({ text: '' })),
     saveNote: jest.fn(() => Promise.resolve(undefined)),
     deleteNote: jest.fn(() => Promise.resolve(undefined)),
@@ -81,6 +82,12 @@ function makeController(overrides: Record<string, any> = {}) {
   };
   const tasksService = {
     checkStreakTasks: jest.fn(() => Promise.resolve(undefined)),
+    removeWithStreakRecount: jest.fn(
+      async (_id: bigint, remove: () => Promise<unknown>) => {
+        await remove();
+        return { ok: true as const };
+      },
+    ),
     ...overrides.tasksService,
   };
   const controller = new TrackerController(
@@ -281,6 +288,26 @@ describe('TrackerController — несуществующий день → 400', 
       '2028-02-29',
       'день',
       undefined,
+    );
+  });
+});
+
+describe('TrackerController.deleteRating', () => {
+  it('удаляет оценку своего userId через пересчёт серий', async () => {
+    const { controller, botService, tasksService } = makeController();
+    const res = await controller.deleteRating(makeReq(7n), {
+      needId: 'play',
+      date: '2026-07-17',
+    });
+    expect(res).toEqual({ ok: true });
+    expect(tasksService.removeWithStreakRecount).toHaveBeenCalledWith(
+      7n,
+      expect.any(Function),
+    );
+    expect(botService.deleteRating).toHaveBeenCalledWith(
+      7n,
+      'play',
+      '2026-07-17',
     );
   });
 });

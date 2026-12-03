@@ -11,6 +11,7 @@ import { readLocal, removeLocal, writeLocal } from './safeLocalStorage';
 
 export interface OutboxItem {
   needId: string;
+  /** 0 — «убрать оценку» (DELETE), повтор так же идемпотентен. */
   value: number;
   date: string;
 }
@@ -70,6 +71,16 @@ export function pendingRatingsFor(date: string): Record<string, number> {
   const out: Record<string, number> = {};
   for (const it of readOutbox())
     if (it.date === date) out[it.needId] = it.value;
+  return out;
+}
+
+/** Ответ сервера с очередью поверх: 0 из очереди — оценка убрана, ключа нет. */
+export function applyPending(
+  server: Record<string, number>,
+  pending: Record<string, number>,
+): Record<string, number> {
+  const out = { ...server, ...pending };
+  for (const [id, v] of Object.entries(pending)) if (v <= 0) delete out[id];
   return out;
 }
 
