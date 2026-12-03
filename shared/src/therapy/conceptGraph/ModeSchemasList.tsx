@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ConceptModeLink } from '../../apiTypes';
 import {
   getModeById,
@@ -5,6 +6,7 @@ import {
 } from '../../schemaTherapy/schemaTherapyData';
 import { domainLook, modeLook } from '../../theme/entityLook';
 import { ConceptSign, ConceptTag } from './conceptPaper';
+import type { DigestRef } from './conceptDigestModel';
 import { useConceptSkin } from './conceptSkin';
 import { findModeLink, normalizeModeLinks } from './modeLinks';
 
@@ -21,17 +23,32 @@ const MODE_NAME = {
  * здесь только ЧИТАЮТСЯ — редактируются они в одном месте, в виде «Схема»
  * (правило «одна механика — один компонент»); без связей — честное «схемы не
  * привязаны» и ссылка туда. Режим с неизвестным id пропускается, имя — alias
- * из связи, иначе из реестра.
+ * из связи, иначе из реестра. `onOpen` — тап по режиму или схеме открывает запись справочника.
  */
 export function ModeSchemasList({
   activeModeIds,
   modeLinks,
   onGoToGraph,
+  onOpen,
 }: {
   activeModeIds: string[];
   modeLinks: ConceptModeLink[] | undefined;
   onGoToGraph?: () => void;
+  onOpen?: (ref: DigestRef) => void;
 }) {
+  const link = (ref: DigestRef, node: ReactNode) =>
+    onOpen ? (
+      <button
+        key={ref.id}
+        type="button"
+        className="cg-link"
+        onClick={() => onOpen(ref)}
+      >
+        {node}
+      </button>
+    ) : (
+      node
+    );
   const skin = useConceptSkin();
   if (activeModeIds.length === 0) return null;
   const links = normalizeModeLinks(modeLinks);
@@ -73,16 +90,22 @@ export function ModeSchemasList({
               lineHeight: 1.4,
             }}
           >
-            <span style={MODE_NAME}>
-              <ConceptSign sign={modeLook(mode.id, mode.groupId).sign} />
-              {label}
-            </span>
+            {link(
+              { kind: 'mode', id: mode.id },
+              <span style={MODE_NAME}>
+                <ConceptSign sign={modeLook(mode.id, mode.groupId).sign} />
+                {label}
+              </span>,
+            )}
             {schemas.length > 0 ? (
-              schemas.map((s) => (
-                <ConceptTag key={s.id} sign={domainLook(s.domainId)?.sign}>
-                  {s.name}
-                </ConceptTag>
-              ))
+              schemas.map((s) =>
+                link(
+                  { kind: 'schema', id: s.id },
+                  <ConceptTag key={s.id} sign={domainLook(s.domainId)?.sign}>
+                    {s.name}
+                  </ConceptTag>,
+                ),
+              )
             ) : (
               <>
                 <span className="u-sub">схемы не привязаны</span>

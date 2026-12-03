@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { YsqHistoryEntry } from '../../../../../shared/src/apiTypes';
 import { crossCheckItems } from './ysqCrossCheckModel';
 import { YsqCrossAction } from './YsqCrossAction';
+import { GuideTerm } from '../guide/GuideTerm';
 
 const SHOWN = 6;
 
@@ -20,7 +21,7 @@ export function YsqCrossCheck({ ysqActiveIds, latest, conceptSchemaIds, onAdd, o
     <div className="u-col8">
       {shown.map(it => (
         <div key={it.id} className="u-ac8">
-          <span className="u-fill">{it.name}</span>
+          <span className="u-fill"><GuideTerm kind="schema" id={it.id}>{it.name}</GuideTerm></span>
           <span className="ds-sub">{it.valueLabel}</span>
           <YsqCrossAction id={it.id} name={it.name} inConcept={it.inConcept} onAdd={onAdd} onRemove={onRemove} />
         </div>

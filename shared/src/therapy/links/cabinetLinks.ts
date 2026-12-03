@@ -134,6 +134,9 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     openSource: at(
       'webapp/src/components/therapist/concept/ConceptGuideBlock.tsx',
     ),
+    extra: {
+      guideTerms: at('webapp/src/components/therapist/guide/GuideTerm.tsx'),
+    },
   },
   plan: {
     add: at('webapp/src/components/therapist/plan/usePlanAdd.ts'),

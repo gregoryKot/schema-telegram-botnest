@@ -17,9 +17,9 @@ import type { ConceptGraphModel, GraphModeCard } from './conceptGraphTypes';
 export type DigestKey =
   'schemas' | 'modes' | 'cycle' | 'needs' | 'goal' | 'concerns';
 
-/** Запись справочника за плашкой: по тапу открывается её лист (id схемы, режима или запроса). */
+/** Запись справочника за плашкой: по тапу открывается её лист (id схемы, режима, запроса или потребности). */
 export interface DigestRef {
-  kind: 'schema' | 'mode' | 'concern';
+  kind: 'schema' | 'mode' | 'concern' | 'need';
   id: string;
 }
 
@@ -117,6 +117,7 @@ export function needItems({ schemas, lanes }: ConceptGraphModel): DigestItem[] {
   const chips = (ids: Set<string>): DigestItem[] =>
     NEED_ORDER.filter((id) => ids.has(id)).map((id) => ({
       text: data[id].name,
+      ref: { kind: 'need', id },
       ...needLook(id),
     }));
   const caption = (text: string): DigestItem => ({ text, plain: 'caption' });
