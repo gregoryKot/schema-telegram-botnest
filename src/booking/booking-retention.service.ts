@@ -11,7 +11,7 @@ import { PrismaService } from '../prisma/prisma.service';
 //
 // Затираются РОВНО пять полей: clientName, clientContact, message, userId,
 // clientTelegramId (после сессии их не читает никто, О4). Остальное —
-// дата, тип, статус, согласие с офертой (acceptedOfferAt), cancelToken,
+// дата, тип, статус, согласие с офертой (acceptedOfferAt) и на ПДн (pdConsentAt/Doc), cancelToken,
 // calDavUid, source, clientChannel, clientTimeZone, meetingUrl — остаётся:
 // это факт записи, а не данные человека. Список не расширять без решения
 // владельца: каждое новое поле — потеря учётной информации, которую не вернуть.
