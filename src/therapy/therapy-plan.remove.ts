@@ -1,5 +1,5 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { dropPlanItemFromNotes } from './note-plan-link';
+import { dropPlanItemFromNotes } from './note-plan-drop';
 import { cancelTaskAssigned } from '../notification/cancel-task-assigned';
 
 // Удаляет пункт плана, его невыполненное задание и уведомление о нём; id пункта уходит из записей.
