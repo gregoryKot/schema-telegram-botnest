@@ -1,5 +1,5 @@
 // Способы входа как получатели данных (глава 7 политики), по
-// `src/auth/providers/{yandex,vk,max}.provider.ts`. Юрлица VK ID и MAX не подтверждены — `docs/open/owner.md`.
+// `src/auth/providers/{yandex,vk,max}.provider.ts`. Юрлица — по соглашениям id.vk.com/terms и legal.max.ru/ps.
 import type { Processor } from './processors';
 
 export const YANDEX_ID_PROCESSOR: Processor = {
@@ -9,13 +9,13 @@ export const YANDEX_ID_PROCESSOR: Processor = {
 };
 
 export const VK_ID_PROCESSOR: Processor = {
-  name: 'VK ID',
+  name: 'VK ID (ООО «ВК»)',
   purpose: 'вход на сайт через аккаунт VK – только у тех, кто сам выбирает этот способ входа',
   data: 'сервис узнаёт о входе на сайт Оператора; Оператор получает от него идентификатор аккаунта, адрес электронной почты и имя',
 };
 
 export const MAX_PROCESSOR: Processor = {
-  name: 'Мессенджер MAX',
+  name: 'Мессенджер MAX (ООО «МАХ»)',
   purpose: 'работа приложения внутри MAX и вход в него, а также вход на сайт через MAX, который подтверждается в приложении внутри MAX, – только у тех, кто сам открывает приложение в этом мессенджере или выбирает этот способ входа на сайте',
   data: 'сервис узнаёт об открытии приложения Оператора, в том числе для подтверждения входа на сайт; Оператор получает от него идентификатор пользователя MAX и имя',
 };

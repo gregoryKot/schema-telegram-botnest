@@ -1,6 +1,4 @@
-import { normalizeSearchText } from '../utils/searchNormalize';
-import { parseSearchQuery, stemRu, textTokens } from './searchQuery';
-import { typoWord } from './typo';
+import { normalized, wordRanges } from './wordRanges';
 
 /**
  * Что в строке выдачи совпало с запросом: полуинтервалы в исходном тексте, по возрастанию и без
@@ -21,38 +19,30 @@ function phraseRange(text: string, q: string): HitRange | null {
   return first === -1 ? null : [first, first + q.length];
 }
 
-function commonPrefix(a: string, b: string): number {
-  let i = 0;
-  while (i < a.length && a[i] === b[i]) i++;
-  return i;
+export function highlightRanges(text: string, query: string): HitRange[] {
+  const n = normalized(text, query);
+  if (!n) return [];
+  const phrase = phraseRange(n.norm, n.q);
+  return phrase ? [phrase] : wordRanges(n.norm, query);
 }
 
-export function highlightRanges(text: string, query: string): HitRange[] {
-  const norm = normalizeSearchText(text);
-  const q = normalizeSearchText(query.trim());
-  // Нормализация изменила длину — индексы разъехались бы с исходным текстом.
-  if (q === '' || norm.length !== text.length) return [];
-  const phrase = phraseRange(norm, q);
-  if (phrase) return [phrase];
-  const parsed = parseSearchQuery(query);
-  const terms = parsed.length > 0 ? parsed : textTokens(query);
-  const ranges: HitRange[] = [];
-  for (const match of norm.matchAll(/[a-zа-я0-9]+/g)) {
-    const word = match[0];
-    const stem = stemRu(word);
-    let length = 0;
-    for (const term of terms) {
-      if (stem.startsWith(term.stem)) {
-        // Беглая гласная («ребёнка» → «ребёнок»): стем не начало слова — слово целиком.
-        const shared = word.startsWith(term.stem)
-          ? Math.max(term.stem.length, commonPrefix(word, term.word))
-          : word.length;
-        length = Math.max(length, Math.min(word.length, shared));
-      } else if (typoWord(term.word, word)) {
-        length = word.length;
-      }
-    }
-    if (length > 0) ranges.push([match.index, match.index + length]);
+/**
+ * Все совпадения в тексте страницы (лист, статья): `phrase` — каждое вхождение запроса целиком,
+ * `words` — слова запроса по стему, как в highlightRanges. Что брать, решает вызывающий по всему тексту сразу.
+ */
+export function findRanges(
+  text: string,
+  query: string,
+): { phrase: HitRange[]; words: HitRange[] } {
+  const n = normalized(text, query);
+  if (!n) return { phrase: [], words: [] };
+  const phrase: HitRange[] = [];
+  for (
+    let at = n.norm.indexOf(n.q);
+    at !== -1;
+    at = n.norm.indexOf(n.q, at + n.q.length)
+  ) {
+    phrase.push([at, at + n.q.length]);
   }
-  return ranges;
+  return { phrase, words: wordRanges(n.norm, query) };
 }

@@ -34,7 +34,6 @@ describe('processors', () => {
     expect(all).not.toMatch(/resend|plus five five/i);
   });
 
-  // Юрлица VK ID и MAX не подтверждены владельцем (docs/open/owner.md) — пока без них.
   it('российские получатели — Postbox, Object Storage и все способы входа: Яндекс ID, VK ID, MAX', () => {
     expect(DOMESTIC_PROCESSORS).toEqual([
       POSTBOX_PROCESSOR, OBJECT_STORAGE_PROCESSOR, YANDEX_ID_PROCESSOR, VK_ID_PROCESSOR, MAX_PROCESSOR,
@@ -43,8 +42,8 @@ describe('processors', () => {
       'Yandex Cloud Postbox (ООО «Яндекс.Облако»)',
       'Yandex Object Storage (ООО «Яндекс.Облако»)',
       'Яндекс ID (ООО «Яндекс»)',
-      'VK ID',
-      'Мессенджер MAX',
+      'VK ID (ООО «ВК»)',
+      'Мессенджер MAX (ООО «МАХ»)',
     ]);
   });
 

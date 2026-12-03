@@ -66,14 +66,14 @@ describe('ModeMapPalette — по умолчанию только клиент �
     expect(catalogRow().getAttribute('aria-expanded')).toBe('false');
     expect(catalogRow().textContent).toContain('56');
     expect(screen.queryByText('Детские')).toBeNull();
-    expect(document.querySelector('[data-group]')).toBeNull();
+    expect(document.querySelector('.mm2-cat [data-group]')).toBeNull();
   });
 
   it('каталог раскрывается: группы свёрнуты, клик по группе показывает режимы; выбор запоминается', async () => {
     const { onAdd } = await renderPalette();
     openCatalog();
     expect(localStorage.getItem('modemap_catalog')).toBe('1');
-    expect(document.querySelectorAll('[data-group]')).toHaveLength(11);
+    expect(document.querySelectorAll('.mm2-cat [data-group]')).toHaveLength(11);
     expect(screen.queryByText('Одинокий Ребёнок')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Детские/ }));
     fireEvent.click(screen.getByText('Одинокий Ребёнок'));
@@ -127,6 +127,22 @@ describe('ModeMapPalette — блок «Этот клиент»', () => {
     fireEvent.click(all);
     expect(onAddMany).toHaveBeenCalledTimes(1);
     expect(onAddMany.mock.calls[0][0]).toHaveLength(2);
+  });
+
+  it('режимы и схемы клиента раскрыты и сворачиваются одинаково — заголовком с шевроном; «+ все» рядом, не в кнопке', async () => {
+    await renderPalette();
+    const modes = screen.getByRole('button', { name: /^Режимы/ });
+    const schemas = screen.getByRole('button', { name: /^Схемы/ });
+    expect([modes, schemas].map(h => h.getAttribute('aria-expanded'))).toEqual(['true', 'true']);
+    expect(modes.querySelector('[aria-label="Вынести все режимы клиента на карту"]')).toBeNull();
+    fireEvent.click(schemas);
+    expect(schemas.getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByText('Покинутость / Нестабильность')).toBeNull();
+    expect(screen.getByText('Уязвимый Ребёнок')).toBeTruthy();
+    fireEvent.click(modes);
+    expect(screen.queryByText('Уязвимый Ребёнок')).toBeNull();
+    fireEvent.click(schemas);
+    expect(screen.getByText('Покинутость / Нестабильность')).toBeTruthy();
   });
 
   it('клик по схеме клиента кладёт узел schema с schemaId и названием; имя целиком в подсказке', async () => {

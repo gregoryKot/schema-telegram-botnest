@@ -9,11 +9,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { BookingStatus, SessionType } from '@prisma/client';
+import { RETURNING_NOT_FOUND_NOTE } from './booking-admin-note';
 import { BookingService } from './booking.service';
 import { RULE, RULE_15 } from './booking.rules.fixture';
 import { MIN_BOOK_LEAD_HOURS, MIN_CANCEL_LEAD_HOURS } from './booking.config';
 import { LEASE_WINDOW } from '../infra/cron-leader.service';
-import { RETURNING_NOT_FOUND_NOTE } from './booking-admin-note';
 import { bookingEventUid } from './caldav-owner-event';
 import {
   BookingConfirmRetryService,
@@ -165,7 +165,7 @@ describe('BookingService.book — валидация до транзакции',
     type: SessionType.SESSION_50,
   };
 
-  it('returning=true без личной встречи — бронь создаётся как первая, ответ тот же, что у найденного контакта; админу уходит пометка', async () => {
+  it('returning=true без личной встречи — бронь создаётся как первая, ответ тот же, что у найденного контакта; пометка в уведомлении при платной брони в рублях', async () => {
     const stranger = makeService({ robokassaEnabled: true });
     stranger.meeting.hasMeetingForContact.mockResolvedValue(false);
     const known = makeService({ robokassaEnabled: true });
@@ -181,11 +181,12 @@ describe('BookingService.book — валидация до транзакции',
       SessionType.SESSION_50,
       'RUB',
     );
-    expect(stranger.notify.onAwaitingPayment).toHaveBeenCalledWith(
+    // Пометка доходит владельцу и при платной брони в рублях (сразу CONFIRMED).
+    expect(stranger.notify.onConfirmed).toHaveBeenCalledWith(
       expect.objectContaining({ clientContact: BASE_DTO.clientContact }),
       RETURNING_NOT_FOUND_NOTE,
     );
-    expect(known.notify.onAwaitingPayment).toHaveBeenCalledWith(
+    expect(known.notify.onConfirmed).toHaveBeenCalledWith(
       expect.objectContaining({ clientContact: BASE_DTO.clientContact }),
       undefined,
     );
@@ -284,9 +285,8 @@ describe('BookingService.book — advisory-lock и TOCTOU (P-1)', () => {
     expect(created.startsAt).toEqual(INSIDE_WINDOW);
     expect(created.durationMin).toBe(50);
     expect(created.type).toBe(SessionType.SESSION_50);
-    // Платная сессия заходит в БД со статусом HELD — CONFIRMED выставляется
-    // отдельным update() уже после транзакции (auto-confirm без Robokassa).
-    expect(created.status).toBe(BookingStatus.HELD);
+    // Платная бронь подтверждается сразу (решение 2026-12-03): в БД — CONFIRMED.
+    expect(created.status).toBe(BookingStatus.CONFIRMED);
   });
 
   it('слот уже занят другой HELD/CONFIRMED бронью — ConflictException, вторая бронь не создаётся', async () => {
@@ -441,7 +441,7 @@ describe('BookingService.book — создание и side-effects', () => {
     );
   });
 
-  it('SESSION_50 + Robokassa включена — остаётся HELD, возвращает paymentUrl, admin уведомлён об ожидании оплаты', async () => {
+  it('SESSION_50 + Robokassa включена — всё равно CONFIRMED без paymentUrl, об оплате никто не ждёт', async () => {
     const { service, notify, robokassa, pricing } = makeService({
       rules: [RULE, RULE_15],
       robokassaEnabled: true,
@@ -452,21 +452,21 @@ describe('BookingService.book — создание и side-effects', () => {
       durationMin: 50,
       type: SessionType.SESSION_50,
     });
-    expect(res.status).toBe(BookingStatus.HELD);
-    expect(res.paymentUrl).toBeTruthy();
+    expect(res.status).toBe(BookingStatus.CONFIRMED);
+    expect(res.paymentUrl).toBeNull();
     expect(pricing.getPrice).toHaveBeenCalledWith(
       SessionType.SESSION_50,
       'RUB',
     );
-    expect(robokassa.buildPaymentUrl).toHaveBeenCalledTimes(1);
-    expect(notify.onAwaitingPayment).toHaveBeenCalledTimes(1);
-    expect(notify.onConfirmed).not.toHaveBeenCalled();
+    expect(robokassa.buildPaymentUrl).not.toHaveBeenCalled();
+    expect(notify.onAwaitingPayment).not.toHaveBeenCalled();
+    expect(notify.onConfirmed).toHaveBeenCalledTimes(1);
   });
 
   // Аудит 2026-10-11: сумма счёта нигде не сохранялась, а checkout читал цену
   // второй раз, отдельно от INSERT. Теперь книга читает цену один раз, кладёт её
   // в строку, и в Robokassa уходит именно сохранённая сумма.
-  it('SESSION_50: цена читается один раз, пишется в строку (amount) и уходит в Robokassa как есть', async () => {
+  it('SESSION_50: цена читается один раз и пишется в строку (amount), в Robokassa не уходит', async () => {
     const { service, tx, robokassa, pricing } = makeService({
       rules: [RULE, RULE_15],
       robokassaEnabled: true,
@@ -482,9 +482,7 @@ describe('BookingService.book — создание и side-effects', () => {
     expect(tx.booking.create).toHaveBeenCalledWith({
       data: expect.objectContaining({ amount: 4200 }),
     });
-    expect(robokassa.buildPaymentUrl).toHaveBeenCalledWith(
-      expect.objectContaining({ amount: 4200 }),
-    );
+    expect(robokassa.buildPaymentUrl).not.toHaveBeenCalled();
   });
 
   it('INTRO_15: сумма не выставляется — amount null, цена не читается', async () => {
@@ -529,8 +527,8 @@ describe('BookingService.book — создание и side-effects', () => {
     },
   );
 
-  it('SESSION_50 + Robokassa выключена (dev) — авто-подтверждение, notify.onConfirmed вызван', async () => {
-    const { service, notify, prisma } = makeService({
+  it('SESSION_50 + Robokassa выключена — CONFIRMED сразу, notify.onConfirmed вызван', async () => {
+    const { service, notify } = makeService({
       rules: [RULE, RULE_15],
       robokassaEnabled: false,
     });
@@ -541,12 +539,6 @@ describe('BookingService.book — создание и side-effects', () => {
       type: SessionType.SESSION_50,
     });
     expect(res.status).toBe(BookingStatus.CONFIRMED);
-    // Аудит 2026-10-11 (booking-cas): переход HELD→CONFIRMED только с
-    // предикатом статуса, иначе dev-ветка перекрасила бы чужой переход.
-    expect(prisma.booking.updateMany).toHaveBeenCalledWith({
-      where: { id: 100, status: BookingStatus.HELD },
-      data: { status: BookingStatus.CONFIRMED, heldUntil: null },
-    });
     expect(notify.onConfirmed).toHaveBeenCalledTimes(1);
   });
 });
@@ -975,8 +967,8 @@ describe('BookingService.expireHolds', () => {
 });
 
 // Цена и путь оплаты по стране посетителя (решение владельца 2026-10-20):
-// Россия — рубли и Robokassa; Израиль, Европа, остальной мир — валюта страны,
-// онлайн-оплаты нет, бронь платной сессии подтверждается сразу (manual), а
+// Россия — рубли; Израиль, Европа, остальной мир — валюта страны. С 2026-12-03
+// предоплаты нет нигде: бронь платной сессии подтверждается сразу (manual), а
 // владелец получает цену в валюте и договаривается об оплате сам. Страна —
 // часовой пояс, который фронт шлёт в `clientTimeZone`.
 describe('BookingService.book — страна посетителя (валюта и путь оплаты)', () => {
@@ -1055,6 +1047,7 @@ describe('BookingService.book — страна посетителя (валют�
       await service.book({ ...CURRENCY_DTO, clientTimeZone: 'Asia/Jerusalem' });
       expect(notify.onConfirmed).toHaveBeenCalledWith(
         expect.objectContaining({ amount: 200, currency: 'ILS' }),
+        undefined,
       );
     });
 
@@ -1104,7 +1097,7 @@ describe('BookingService.book — страна посетителя (валют�
     });
   });
 
-  describe('BookingService.book — рубли: прежний путь', () => {
+  describe('BookingService.book — рубли: тоже без предоплаты', () => {
     it.each([
       ['Europe/Moscow'],
       ['Asia/Yekaterinburg'],
@@ -1112,56 +1105,35 @@ describe('BookingService.book — страна посетителя (валют�
       ['мусор'],
       ['Europe/Nonexistent'],
     ])(
-      'пояс %p → рубли: HELD, paymentUrl, холд 15 минут, Robokassa вызвана',
+      'пояс %p → рубли: CONFIRMED, без paymentUrl и холда, Robokassa не вызвана',
       async (tz) => {
         const { service, tx, notify, robokassa, pricing } = setupCurrency();
         const res = await service.book({ ...CURRENCY_DTO, clientTimeZone: tz });
-        expect(res.status).toBe(BookingStatus.HELD);
-        expect(res.paymentUrl).toBeTruthy();
+        expect(res.status).toBe(BookingStatus.CONFIRMED);
+        expect(res.paymentUrl).toBeNull();
+        expect(res.heldUntil).toBeNull();
         expect(pricing.getPrice).toHaveBeenCalledWith(
           SessionType.SESSION_50,
           'RUB',
         );
         expect(tx.booking.create).toHaveBeenCalledWith({
           data: expect.objectContaining({
-            status: BookingStatus.HELD,
+            status: BookingStatus.CONFIRMED,
             amount: 4000,
             currency: 'RUB',
-            heldUntil: new Date(FIXED_NOW.getTime() + 15 * 60_000),
+            heldUntil: null,
           }),
         });
-        expect(robokassa.buildPaymentUrl).toHaveBeenCalledWith(
-          expect.objectContaining({ amount: 4000 }),
-        );
-        expect(notify.onAwaitingPayment).toHaveBeenCalledTimes(1);
-        expect(notify.onConfirmed).not.toHaveBeenCalled();
+        expect(robokassa.buildPaymentUrl).not.toHaveBeenCalled();
+        expect(notify.onAwaitingPayment).not.toHaveBeenCalled();
+        expect(notify.onConfirmed).toHaveBeenCalledTimes(1);
       },
     );
-
-    it('рубли без Robokassa в проде — по-прежнему отказ 503', async () => {
-      const was = process.env.NODE_ENV;
-      process.env.NODE_ENV = 'production';
-      const errorSpy = jest
-        .spyOn(Logger.prototype, 'error')
-        .mockImplementation();
-      try {
-        const { service, notify } = setupCurrency(false);
-        Object.assign(notify, {
-          notifyAdminBoth: jest.fn(async () => undefined),
-        });
-        await expect(
-          service.book({ ...CURRENCY_DTO, clientTimeZone: 'Europe/Moscow' }),
-        ).rejects.toThrow('PAYMENT_UNAVAILABLE');
-      } finally {
-        process.env.NODE_ENV = was;
-        errorSpy.mockRestore();
-      }
-    });
   });
 
-  // Решение владельца Р5: пояс без места (UTC) — рубли с предоплатой, а
-  // заграница — только по явному выбору валюты. При настоящем поясе выбор
-  // игнорируется: иначе клиент из России выбрал бы евро и обошёл предоплату.
+  // Решение владельца Р5: пояс без места (UTC) — рубли, а заграница — только
+  // по явному выбору валюты. При настоящем поясе выбор игнорируется: цена по
+  // стране, а не по выбору.
   describe('BookingService.book — явный выбор валюты (Р5)', () => {
     it('UTC + EUR: CONFIRMED в евро без Robokassa; событие для /stats', async () => {
       const { service, tx, notify, robokassa, analytics } = setupCurrency();
@@ -1185,6 +1157,7 @@ describe('BookingService.book — страна посетителя (валют�
       // Карточка владельцу: пояс UTC + евро — по ней видна пометка (priceLine).
       expect(notify.onConfirmed).toHaveBeenCalledWith(
         expect.objectContaining({ currency: 'EUR', clientTimeZone: 'UTC' }),
+        undefined,
       );
       expect(analytics.track).toHaveBeenCalledWith(
         null,
@@ -1193,24 +1166,24 @@ describe('BookingService.book — страна посетителя (валют�
       );
     });
 
-    it('Europe/Moscow + EUR: выбор игнорируется — рубли, HELD, Robokassa', async () => {
+    it('Europe/Moscow + EUR: выбор игнорируется — рубли, CONFIRMED, Robokassa не вызвана', async () => {
       const { service, tx, robokassa, analytics } = setupCurrency();
       const res = await service.book({
         ...CURRENCY_DTO,
         clientTimeZone: 'Europe/Moscow',
         currency: 'EUR',
       });
-      expect(res.status).toBe(BookingStatus.HELD);
-      expect(res.paymentUrl).toBeTruthy();
+      expect(res.status).toBe(BookingStatus.CONFIRMED);
+      expect(res.paymentUrl).toBeNull();
       expect(tx.booking.create).toHaveBeenCalledWith({
         data: expect.objectContaining({ currency: 'RUB', amount: 4000 }),
       });
-      expect(robokassa.buildPaymentUrl).toHaveBeenCalledTimes(1);
+      expect(robokassa.buildPaymentUrl).not.toHaveBeenCalled();
       expect(analytics.track).not.toHaveBeenCalled();
     });
 
     it.each([[undefined], ['RUB' as const]])(
-      'UTC, выбор %p — рубли с предоплатой, как раньше',
+      'UTC, выбор %p — рубли, подтверждена сразу',
       async (currency) => {
         const { service, tx, analytics } = setupCurrency();
         const res = await service.book({
@@ -1218,7 +1191,7 @@ describe('BookingService.book — страна посетителя (валют�
           clientTimeZone: 'UTC',
           currency,
         });
-        expect(res.status).toBe(BookingStatus.HELD);
+        expect(res.status).toBe(BookingStatus.CONFIRMED);
         expect(tx.booking.create).toHaveBeenCalledWith({
           data: expect.objectContaining({ currency: 'RUB' }),
         });

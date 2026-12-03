@@ -1,29 +1,38 @@
-import { MODE_GROUPS } from '../../../schemaTherapyData';
-import { modeLook } from '../../../../../shared/src/theme/entityLook';
-import { groupSchemasByDomain } from '../clientOverviewModel';
-import '../../../styles/therapist-concept.css'; // tcp-sch-*: строки схем берёт и «Обзор»
-import { DigestChips } from '../../../../../shared/src/therapy/conceptGraph/DigestChips';
+import type { CSSProperties } from 'react';
+import { groupModesByGroup } from '../clientModeGroups';
+import { groupSchemasByDomain, type TermGroup } from '../clientOverviewModel';
+import '../../../styles/therapist-concept.css'; // tcp-sch-*: группы схем и режимов берёт и «Обзор»
+import { domainNeedId } from '../../../../../shared/src/schemaTherapy/schemaNeed';
+import { GuideTerm } from '../guide/GuideTerm';
+import type { GuideTermRef } from '../guide/guideTermContext';
 
-// Спокойный вид карточек «Поля»: только выбранное, без кнопок-переключателей. Схемы — по строке на домен: тихая подпись
-// и названия через «·» текстом, без знаков и плашек. Режимы — строкой «Коротко» (DigestChips) со знаком группы.
-export function SelectedSchemas({ ids }: { ids: string[] }) {
-  const domains = groupSchemasByDomain(ids);
-  if (domains.length === 0) return null;
+// Выбранное в «Полях» и «Обзоре»: группа (домен, группа режимов) — черта оттенка, подпись со счётчиком, имена списком.
+// Имя — тихая ссылка на запись справочника (GuideTerm); домен ведёт на лист своей потребности.
+function TermGroups({ groups, kind, head }: { groups: TermGroup[]; kind: GuideTermRef['kind']; head?: (g: TermGroup) => GuideTermRef | null }) {
+  if (groups.length === 0) return null;
   return (
     <div className="tcp-sch-doms">
-      {domains.map((d) => (
-        <div key={d.id} className="tcp-sch-dom">
-          <span className="ds-label">{d.name}</span>
-          <span>{d.schemas.map((s) => s.name).join(' · ')}</span>
-        </div>
-      ))}
+      {groups.map((g) => {
+        const ref = head?.(g);
+        return (
+          <div key={g.id} className="tcp-sch-dom tone-border" style={{ '--h': g.hue } as CSSProperties}>
+            <div className="tcp-sch-head">
+              <span className="ds-label">{ref ? <GuideTerm {...ref}>{g.name}</GuideTerm> : g.name}</span>
+              <span className="tcp-sch-n" aria-label={`в группе: ${g.items.length}`}>{g.items.length}</span>
+            </div>
+            <ul className="tcp-sch-list">
+              {g.items.map((s) => <li key={s.id}><GuideTerm kind={kind} id={s.id}>{s.name}</GuideTerm></li>)}
+            </ul>
+          </div>
+        );
+      })}
     </div>
   );
 }
+const domainNeed = (g: TermGroup): GuideTermRef => ({ kind: 'need', id: domainNeedId(g.id) ?? '' });
+export function SelectedSchemas({ ids }: { ids: string[] }) {
+  return <TermGroups groups={groupSchemasByDomain(ids)} kind="schema" head={domainNeed} />;
+}
 export function SelectedModes({ ids }: { ids: string[] }) {
-  if (ids.length === 0) return null;
-  const items = MODE_GROUPS.flatMap((group) =>
-    group.items.filter((m) => ids.includes(m.id)).map((m) => ({ text: m.name, sign: modeLook(m.id, group.id).sign })),
-  );
-  return <DigestChips items={items} />;
+  return <TermGroups groups={groupModesByGroup(ids)} kind="mode" />;
 }

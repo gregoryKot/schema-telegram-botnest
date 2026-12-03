@@ -29,7 +29,7 @@ interface HeadProps {
   hint?: string; // полное имя группы, если подпись короче
   count?: number;
   open?: boolean; onToggle?: () => void; // есть onToggle — заголовок сворачивает группу (кнопка с шевроном)
-  children?: ReactNode; // тихое действие справа (только у заголовка без сворачивания: кнопку в кнопку не вложить)
+  children?: ReactNode; // тихое действие справа; у сворачиваемого — рядом с кнопкой, а не в ней
 }
 
 /** Заголовок секции палитры: знак, подпись, серое число и тонкий шеврон. */
@@ -42,9 +42,7 @@ export function PaletteHead({ art, title, hint, count, open, onToggle, children 
     </>
   );
   if (!onToggle) return <div className="mm2-pal-head is-static" title={hint}>{body}{children}</div>;
-  return (
-    <button onClick={onToggle} aria-expanded={!!open} className="mm2-pal-head" title={hint ?? title}>
-      {body}<MMIcon name="caret" size={12} stroke={1.6} className="mm2-pal-chev" />
-    </button>
-  );
+  const head = <button onClick={onToggle} aria-expanded={!!open} className="mm2-pal-head" title={hint ?? title}>
+    {body}<MMIcon name="caret" size={12} stroke={1.6} className="mm2-pal-chev" /></button>;
+  return children ? <div className="mm2-pal-headrow">{head}{children}</div> : head;
 }

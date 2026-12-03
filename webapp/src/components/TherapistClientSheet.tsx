@@ -15,6 +15,7 @@ import { ClientListView } from './therapist/ClientListView';
 import { ClientHeader } from './therapist/ClientHeader';
 import { ClientOverviewTab } from './therapist/ClientOverviewTab';
 import { ClientConceptTab } from './therapist/ClientConceptTab';
+import { GuideTermScope } from './therapist/guide/GuideTermScope';
 import { ClientPlanTab } from './therapist/plan/ClientPlanTab';
 import { ClientSessionsTab } from './therapist/ClientSessionsTab';
 import { ClientTasksTab } from './therapist/ClientTasksTab';
@@ -24,6 +25,7 @@ import { ClientCardFallback } from './therapist/ClientCardFallback';
 import { clientCardState } from './therapist/clientCardState';
 import { useClientTabRoute } from './therapist/useClientTabRoute';
 import { findClientByRef, matchesClientRef } from '../../../shared/src/utils/clientRef';
+import { clientDisplayName } from '../../../shared/src/therapy/clientInitials';
 interface Props {
   view: 'list' | 'client';
   openClientRef?: string | null; // код карточки или старый числовой id из адреса
@@ -142,7 +144,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
           <div className="therapist-scroll therapist-scroll--tabs tk-tabs-body" key={clientTab}>
             {tabLoading ? (
               <div aria-hidden><OverviewSkeleton tab={clientTab} /></div>
-            ) : detail.loadFailed ? <ClientLoadFailed onRetry={detail.retryLoad} /> : <>
+            ) : detail.loadFailed ? <ClientLoadFailed onRetry={detail.retryLoad} /> : <GuideTermScope detail={detail} onAssign={openAssign} onOpenJournal={openJournal}>
 
             {/* ── OVERVIEW ─────────────────────────────────────────────────────── */}
             {clientTab === 'overview' && (
@@ -198,8 +200,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
                 clientDiary={clientDiary}
               />
             )}
-
-            </> /* end tabLoading ternary */}
+            </GuideTermScope> /* end tabLoading ternary */}
           </div>
         </div>
       )}
@@ -208,7 +209,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
       {showAssign && selectedClient && (
         <TaskCreateSheet
           clientId={selectedClient.telegramId}
-          clientName={selectedClient.name ?? undefined}
+          clientName={clientDisplayName(selectedClient)}
           defaultType={assignPreset?.type}
           defaultText={assignPreset?.text} defaultCatalogId={assignPreset?.catalogId} assignOrigin={assignPreset?.origin}
           zIndex={clientTab === 'concept' ? CONCEPT_SHEET_Z : undefined}

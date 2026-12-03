@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { PlanItem, PlanStatus } from '../../../../../shared/src/therapy/plan/planItem';
 import { MMIcon } from '../../modeMapIcons';
-import { PlanItemForm } from './PlanItemForm';
+import { PlanItemForm } from './PlanItemForm'; import { PlanItemText } from './PlanItemText';
 import type { PlanSourceLink } from './planSource';
 import { RowMoreMenu } from './RowMoreMenu';
 import { StatusMenu } from './PlanRowMenus';
@@ -39,7 +39,7 @@ export function PlanItemRow({ item, busy, sourceLink, work, onSetStatus, onOpenS
         {editing ? (
           <PlanItemForm initial={item.text} busy={busy} onSave={onSaveText} onClose={() => setEditing(false)} />
         ) : (
-          <div className="pl-text">{item.text}</div>
+          <PlanItemText text={item.text} onOpen={sourceLink?.open ? onOpenSource : undefined} />
         )}
         {!editing && work}
         {linkPending && (

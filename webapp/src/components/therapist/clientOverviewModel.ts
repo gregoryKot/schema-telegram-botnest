@@ -2,24 +2,25 @@
 // схем по доменам, бары потребностей, столбики индекса,
 // превью дневника. Цвета не здесь — только hue (lib/tone.ts), тип записи и уровни.
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
+import type { GuideTermRef } from './guide/guideTermContext';
 import { diaryTitle } from './diaryTitle';
 import { NEED_ORDER } from '../../../../shared/src/needs/types';
 import { NEED_NAMES } from '../../../../shared/src/needs/needNames';
 import { DOMAIN_HUE, NEED_HUE, indexLevel, type IndexLevel } from '../../lib/tone';
 
-export interface DomainTile {
+export interface TermGroup {
   id: string;
   name: string;
   hue: number;
-  schemas: { id: string; name: string }[];
+  items: { id: string; name: string }[];
 }
 
 /** Активные схемы, сгруппированные по доменам (порядок доменов — как в справочнике; пустые домены опущены). */
-export function groupSchemasByDomain(activeIds: readonly string[]): DomainTile[] {
-  const tiles: DomainTile[] = [];
+export function groupSchemasByDomain(activeIds: readonly string[]): TermGroup[] {
+  const tiles: TermGroup[] = [];
   for (const d of SCHEMA_DOMAINS) {
-    const schemas = d.schemas.filter((s) => activeIds.includes(s.id)).map((s) => ({ id: s.id, name: s.name }));
-    if (schemas.length > 0) tiles.push({ id: d.id, name: d.domain, hue: DOMAIN_HUE[d.id], schemas });
+    const items = d.schemas.filter((s) => activeIds.includes(s.id)).map((s) => ({ id: s.id, name: s.name }));
+    if (items.length > 0) tiles.push({ id: d.id, name: d.domain, hue: DOMAIN_HUE[d.id], items });
   }
   return tiles;
 }
@@ -75,6 +76,8 @@ export interface DiaryPreviewRow {
   type: DiaryEntryLike['type'];
   typeLabel: string | null;
   title: string;
+  /** Запись справочника за заголовком: схема или режим записи. */
+  term?: GuideTermRef;
   excerpt: string;
   date: string;
 }
@@ -82,8 +85,8 @@ export interface DiaryPreviewRow {
 /** Последние записи клиента для строк превью: у благодарности тип и есть заголовок — без подписи. */
 export function diaryPreview(entries: readonly DiaryEntryLike[], limit = 5): DiaryPreviewRow[] {
   return entries.slice(0, limit).map((e) => {
-    const { title, typeLabel } = diaryTitle(e);
-    return { type: e.type, typeLabel: e.type === 'gratitude' ? null : typeLabel, title, excerpt: e.excerpt, date: e.date };
+    const { title, typeLabel, term } = diaryTitle(e);
+    return { type: e.type, typeLabel: e.type === 'gratitude' ? null : typeLabel, title, term, excerpt: e.excerpt, date: e.date };
   });
 }
 

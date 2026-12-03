@@ -101,7 +101,7 @@
 .ds-link.gd-plan { position: relative; flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 0; line-height: 18px; }
 .ds-link.gd-plan::before { content: ''; position: absolute; inset: -13px -10px; }
 .gd-acts { display: flex; align-items: center; gap: 16px; }
-.ds-btn.gd-plan-main { display: inline-flex; align-items: center; gap: 6px; width: fit-content; }
+.ds-btn.gd-plan-main { display: inline-flex; align-items: center; gap: 6px; width: fit-content; margin-top: -16px; }
 .pa-page { padding: 8px 20px 32px; }
 .pa-block { display: flex; flex-direction: column; gap: 10px; }
 .pa-set { border: 0; margin: 0; padding: 0; min-width: 0; }
