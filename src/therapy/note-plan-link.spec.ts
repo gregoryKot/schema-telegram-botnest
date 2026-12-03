@@ -123,6 +123,36 @@ describe('удаление записи сессии возвращает пун
     expect(status()).toEqual({ 1: 'active', 2: 'planned' });
   });
 
+  it('удалил первую при живой второй — в работе; удалил и вторую — откат', async () => {
+    const { p, status, add } = setup({ 1: 'planned' });
+    const first = await add([1]);
+    const second = await add([1], '2026-01-12');
+    await deleteOwnNote(p, T, first.id);
+    expect(status()).toEqual({ 1: 'active' });
+    await deleteOwnNote(p, T, second.id);
+    expect(status()).toEqual({ 1: 'planned' });
+  });
+
+  it('удалил вторую, затем первую — откат после последней', async () => {
+    const { p, status, add } = setup({ 1: 'planned' });
+    const first = await add([1]);
+    const second = await add([1], '2026-01-12');
+    await deleteOwnNote(p, T, second.id);
+    expect(status()).toEqual({ 1: 'active' });
+    await deleteOwnNote(p, T, first.id);
+    expect(status()).toEqual({ 1: 'planned' });
+  });
+
+  it('терапевт сменил статус после активации — последняя запись его не трогает', async () => {
+    const { p, items, status, add } = setup({ 1: 'planned' });
+    const first = await add([1]);
+    const second = await add([1], '2026-01-12');
+    await deleteOwnNote(p, T, first.id);
+    items[0].status = 'postponed';
+    await deleteOwnNote(p, T, second.id);
+    expect(status()).toEqual({ 1: 'postponed' });
+  });
+
   it('пункт, который за это время стал done, не откатывается', async () => {
     const { p, items, status, add } = setup({ 1: 'planned' });
     const note = await add([1]);
