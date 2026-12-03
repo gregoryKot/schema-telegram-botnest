@@ -3143,7 +3143,7 @@
   "test/e2e-support/e2e-site-static.ts": 33,
   "test/e2e-support/env.setup.ts": 29,
   "test/e2e-support/fake-bot.ts": 30,
-  "test/e2e-support/fake-cron-lease.ts": 53,
+  "test/e2e-support/fake-cron-lease.ts": 55,
   "test/e2e-support/fake-find-many-order.ts": 39,
   "test/e2e-support/fake-path-tables.ts": 27,
   "test/e2e-support/fake-prisma-engine.ts": 148,
