@@ -9,6 +9,7 @@ import { isNotifyTimezone } from '../notification/notify-timezones';
 import { UpdateSettingsDto } from './dto/settings.dto';
 import { sanitizeUiPrefs } from './ui-prefs.sanitize';
 import { BOOLEAN_SETTINGS, RESCHEDULE_ON } from './settings-fields';
+import { AdsConsentService } from '../bot/ads-consent.service';
 
 interface AuthRequest extends Request {
   webUser: { userId: bigint };
@@ -23,6 +24,7 @@ export class SettingsController {
     private readonly botService: BotService,
     private readonly accountService: AccountService,
     private readonly scheduleService: TelegramScheduleService,
+    private readonly adsConsent: AdsConsentService,
   ) {}
 
   @Get('settings')
@@ -37,6 +39,7 @@ export class SettingsController {
       notifyTimezone: s?.notifyTimezone ?? 'Europe/Moscow',
       notifyReminderEnabled: s?.notifyReminderEnabled ?? true,
       notifySummaryEnabled: s?.notifySummaryEnabled ?? true,
+      adsConsent: s?.adsConsentAt != null, // согласие на рекламу: по умолчанию нет
       notifyWeeklyRepeatEnabled: s?.notifyWeeklyRepeatEnabled ?? true,
       notifyFrequency: s?.notifyFrequency ?? 0,
       notifyQuietStart: s?.notifyQuietStart ?? 22,
@@ -119,6 +122,8 @@ export class SettingsController {
       if (prefs) clean.uiPrefs = prefs;
     }
     await this.botService.updateUserSettings(uid(req), clean);
+    if (typeof body.adsConsent === 'boolean')
+      await this.adsConsent.set(uid(req), body.adsConsent, 'site');
 
     // Явный выбор частоты сбрасывает адаптацию на выбранный уровень
     if ('notifyFrequency' in clean) {

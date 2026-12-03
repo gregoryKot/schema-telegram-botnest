@@ -229,6 +229,24 @@ describe('AccountService.getBroadcastUserIds', () => {
   });
 });
 
+describe('AccountService.getBroadcastUserIds — рекламная', () => {
+  it('ads — тот же круг плюс отдельное согласие (adsConsentAt не null)', async () => {
+    const prisma = makePrisma();
+    prisma.user.findMany.mockResolvedValue([]);
+    await new AccountService(prisma).getBroadcastUserIds('ads');
+    expect(prisma.user.findMany).toHaveBeenCalledWith({
+      where: {
+        deletedAt: null,
+        botBlockedAt: null,
+        disclaimerAccepted: true,
+        notifyEnabled: true,
+        adsConsentAt: { not: null },
+      },
+      select: { id: true },
+    });
+  });
+});
+
 describe('AccountService.setAdaptiveLevel', () => {
   it('явный выбор частоты сбрасывает notifyIgnoredCount, а не только меняет уровень', async () => {
     const prisma = makePrisma();

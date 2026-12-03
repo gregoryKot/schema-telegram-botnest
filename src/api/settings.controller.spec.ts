@@ -36,12 +36,20 @@ function makeController(
     rescheduleForUser: jest.fn().mockResolvedValue(undefined),
     ...overrides.scheduleService,
   } as unknown as TelegramScheduleService;
+  const adsConsent = { set: jest.fn().mockResolvedValue(undefined) };
   const controller = new SettingsController(
     botService,
     accountService,
     scheduleService,
+    adsConsent as never,
   );
-  return { controller, botService, accountService, scheduleService };
+  return {
+    controller,
+    botService,
+    accountService,
+    scheduleService,
+    adsConsent,
+  };
 }
 
 describe('SettingsController.getSettings', () => {
@@ -49,6 +57,7 @@ describe('SettingsController.getSettings', () => {
     const { controller } = makeController();
     const res = await controller.getSettings(makeReq());
     expect(res).toEqual({
+      adsConsent: false,
       notifyEnabled: true,
       notifyLocalHour: 21,
       notifyTimezone: 'Europe/Moscow',
@@ -371,5 +380,31 @@ describe('SettingsController.updateSettings — побочные эффекты'
     await expect(controller.updateSettings(makeReq(), {})).resolves.toEqual({
       ok: true,
     });
+  });
+});
+
+describe('SettingsController.updateSettings — согласие на рекламу', () => {
+  it('adsConsent идёт в AdsConsentService с источником site, не в updateUserSettings', async () => {
+    const { controller, adsConsent, botService } = makeController();
+    await controller.updateSettings(makeReq(), { adsConsent: true });
+    expect(adsConsent.set).toHaveBeenCalledWith(
+      expect.any(BigInt),
+      true,
+      'site',
+    );
+    expect(botService.updateUserSettings).toHaveBeenCalledWith(
+      expect.any(BigInt),
+      {},
+    );
+  });
+
+  it('без поля согласие не трогается', async () => {
+    const { controller, adsConsent, botService } = makeController();
+    await controller.updateSettings(makeReq(), { notifyEnabled: false });
+    expect(botService.updateUserSettings).toHaveBeenCalledWith(
+      expect.any(BigInt),
+      { notifyEnabled: false },
+    );
+    expect(adsConsent.set).not.toHaveBeenCalled();
   });
 });

@@ -5,6 +5,7 @@ import { adoptDeviceTimezone } from './device-timezone';
 import { canonicalUserId, telegramIdsFor } from '../auth/telegram-identity';
 import { isTelegramUserId } from '../auth/user-id-range';
 import { deleteAllUserData } from './account.delete';
+import { ADS_AUDIENCE, type BroadcastKind } from './ads-consent.service';
 // Реестр живёт отдельным файлом (им пользуется и account.delete.ts);
 // ре-экспорт — чтобы импорты соседей и спек продолжали работать.
 export { USER_DATA_TABLES } from './user-data-tables';
@@ -99,10 +100,16 @@ export class AccountService {
     });
   }
 
-  /** Кому рассылка адресована: BOT_WRITES_TO, не заблокировавшим бота. bigint как есть: номер не округляется. */
-  async getBroadcastUserIds(): Promise<bigint[]> {
+  /** Кому рассылка адресована: BOT_WRITES_TO, не заблокировавшим бота; рекламная — ещё и с согласием (ADS_AUDIENCE). */
+  async getBroadcastUserIds(
+    kind: BroadcastKind = 'service',
+  ): Promise<bigint[]> {
     const users = await this.prisma.user.findMany({
-      where: { ...BOT_WRITES_TO, botBlockedAt: null },
+      where: {
+        ...BOT_WRITES_TO,
+        botBlockedAt: null,
+        ...(kind === 'ads' ? ADS_AUDIENCE : {}),
+      },
       select: { id: true },
     });
     return users.map((u) => u.id);

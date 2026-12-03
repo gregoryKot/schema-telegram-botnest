@@ -111,6 +111,7 @@ export const FEATURES: readonly FeatureDef[] = [
     title: 'Уведомления',
     events: [
       'reminder_snoozed',
+      'ads_consent',
       'push_subscribed',
       'push_unsubscribed',
       'push_gone',
