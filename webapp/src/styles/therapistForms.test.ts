@@ -12,10 +12,8 @@ const rule = (src: string, sel: string) => {
 };
 
 describe('формы терапевта и сопутствующие экраны: локальные копии удалены (#906)', () => {
-  it('therapist-clients.css: у .tc-search нет рамки, высоты и радиуса', () => {
-    const body = rule(css('therapist-clients.css'), '.tc-search');
-    expect(body).not.toBe('');
-    expect(body).not.toMatch(/border|height|border-radius/);
+  it('therapist-clients.css: у поиска клиентов нет своей копии стиля — только ds-input--search', () => {
+    expect(rule(css('therapist-clients.css'), '.tc-search')).toBe('');
   });
   it('therapist-tabs.css: нет .tb-date-pill, .tb-ysq-empty, .tb-seg-n, .tb-filter', () => {
     const src = css('therapist-tabs.css');
