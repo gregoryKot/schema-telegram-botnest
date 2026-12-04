@@ -89,6 +89,15 @@
 .tcp-head-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .ds-btn.tcp-schema-btn { min-height: 44px; gap: 8px; }
 .tcp-more .ds-btn--icon { width: 44px; height: 44px; font-size: 20px; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  /* Телефон: «Схема» и «⋯» справа в той же строке, статус переносится слева без пустых строк по 44px. */
+  .tcp-status-line { flex-wrap: nowrap; align-items: flex-start; }
+  .tcp-status-info { flex: 1 1 0; padding-top: 12px; line-height: 1.5; }
+  .tcp-status-saved { min-height: 0; }
+  /* «Показать» — в строку с текстом; зона нажатия 44 — невидимым ::before. */
+  .ds-link.tcp-status-act { position: relative; min-height: 0; }
+  .ds-link.tcp-status-act::before { content: ''; position: absolute; inset: -12px -8px; }
+}
 /* Строка под статусом: «Текст скопирован», отказ показа. */
 .tcp-status { margin: 8px 0 0; font-size: 13px; color: var(--text-sub); }
 

@@ -94,7 +94,7 @@
 /* Лист вкладки без обводки (заметки, задания) — белый, как .pp-leaf экрана. */
 .sks-leaf { border-radius: var(--r-16); background: var(--surface); }
 /* «Концептуализация» (ConceptTabSkeleton): форма «Коротко» — строка статуса, запрос, цикл в ряд, потребности, свёрнутые строки. */
-.sks-ov--concept { max-width: 1120px; }
+.sks-ov--concept { max-width: calc(1120px + 2 * var(--tk-gutter)); }
 .sks-tcp-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; }
 .sks-tcp-lead { display: flex; flex-direction: column; gap: 10px; }
 .sks-tcp-cycle { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
