@@ -195,11 +195,15 @@ describe('check-color-drift.mjs', () => {
       'webapp/src/styles/card.css': '.c { color: #ef4444; --mine: #22c55e; }\n',
     });
     expect(red.status).toBe(1);
-    expect(red.stderr).toContain('webapp/src/styles/card.css: новый файл с 2 цветовыми литералами');
+    expect(red.stderr).toContain(
+      'webapp/src/styles/card.css: новый файл с 2 цветовыми литералами',
+    );
     const green = runGate('check-color-drift.mjs', {
       'scripts/color-drift-baseline.json': JSON.stringify({}),
-      'shared/src/theme/tokens.css': ':root { --on-dark: #eceae5; --red: rgb(239, 68, 68); }\n',
-      'webapp/src/styles/auth-login.css': '.al-max { background: linear-gradient(135deg, #3D7BFF, #8A3FFC); }\n',
+      'shared/src/theme/tokens.css':
+        ':root { --on-dark: #eceae5; --red: rgb(239, 68, 68); }\n',
+      'webapp/src/styles/auth-login.css':
+        '.al-max { background: linear-gradient(135deg, #3D7BFF, #8A3FFC); }\n',
     });
     expect(green.status).toBe(0);
   });
@@ -207,10 +211,13 @@ describe('check-color-drift.mjs', () => {
   it('.css палитры: литерал вне объявления токена — дрейф', () => {
     const res = runGate('check-color-drift.mjs', {
       'scripts/color-drift-baseline.json': JSON.stringify({}),
-      'webapp/src/index.css': ':root { --ok: #22c55e; } .x { border-color: #ef4444; }\n',
+      'webapp/src/index.css':
+        ':root { --ok: #22c55e; } .x { border-color: #ef4444; }\n',
     });
     expect(res.status).toBe(1);
-    expect(res.stderr).toContain('webapp/src/index.css: новый файл с 1 цветовыми литералами');
+    expect(res.stderr).toContain(
+      'webapp/src/index.css: новый файл с 1 цветовыми литералами',
+    );
   });
 });
 
