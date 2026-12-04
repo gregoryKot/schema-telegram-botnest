@@ -181,6 +181,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Мягкий 404 и canonical `/install` (Яндекс Вебмастер)** — путь вне `appRoutes` без файла в сборке отвечает 404 с тем же index.html (`src/infra/spa-not-found.ts`, сверка с App.tsx в спеке), как и неизвестные статья и тест; `/install` (каталог роликов в сборке давал 301 на `/install/` с canonical главной) — свои title, description и canonical (`src/infra/install-seo.ts`).
 - ✅ **Флак `ClientMemoCard.test.tsx:82`: черновик не стёрт после «Сохранено»** (#2004) — гонка была с пассивным эффектом, не с таймером: `save()` стирает черновик синхронно (`clearDraft()`), снимок после сохранения пуст; проверено по `main` 2026-12-04.
 - ✅ **Флейк `e2e-browser/first-frame.spec.ts` (визитка): `route.fetch: getaddrinfo ENOTFOUND kotlarewski.localhost`** — `route.fetch` идёт из Node, не из Chromium; теперь шлёт на 127.0.0.1 с заголовком Host визитки. Доказано: в контейнере без резолва `*.localhost` 4 из 4 зелёные.
 - ✅ **`pathLabel` в `src/booking/booking-pricing-path.ts`: ветка `'HELD'` мёртвая** — единственный вызов (`booking.service.ts`) берёт путь из `resolveBookingPrice`, где `manual = !isFree`; ветка удалена, ассерт недостижимого входа из спека снят.
