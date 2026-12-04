@@ -27,12 +27,12 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
   const [selectedClient, setSelectedClient] = useState<TherapyClientSummary | null>(null);
   const [clientSchemaNotesData, setClientSchemaNotesData] = useState<Array<{
     schemaId: string; triggers: string; feelings: string; thoughts: string;
-    origins: string; reality: string; healthyView: string; behavior: string;
+    origins: string; reality: string; healthyView: string; behavior: string; updatedAt?: string;
   }>>([]);
   const [clientModeNotesData, setClientModeNotesData] = useState<Array<{
     modeId: string; triggers: string; feelings: string; thoughts: string;
     needs: string; behavior: string; origins: string; healthyView: string;
-    modeFunction: string; needsMet: string;
+    modeFunction: string; needsMet: string; updatedAt?: string;
   }>>([]);
   const [clientTasks, setClientTasks] = useState<UserTask[]>([]);
   const notes = useNoteComposer(openClientIdRef, {

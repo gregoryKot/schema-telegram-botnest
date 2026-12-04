@@ -665,7 +665,7 @@ describe('TherapistClientSheet — насыщенная карточка кли�
     expect(screen.getByText('+0.4')).toBeTruthy();
     expect(screen.getByText('4.6/6')).toBeTruthy();
     expect(screen.getByText('70%')).toBeTruthy();
-    expect(screen.getByText('выражена')).toBeTruthy();
+    expect(screen.getByText(/^Выражены · \d/)).toBeTruthy(); // выраженные — в листе с подписью над ним
   });
 
   it('«Записи клиента» показывает схема- и режим-карточки терапевта', async () => {
