@@ -23,12 +23,16 @@ const ysqData: ClientData = {
   name: null, mySchemaIds: [], myModeIds: [], ysqActiveSchemaIds: [], ysqHistory: [YSQ_RUN], ysqCompletedAt: YSQ_RUN.completedAt,
 };
 
+/** «Сделанные и закрытые» свёрнуты: раскрыть, чтобы увидеть их строки. */
+const openClosed = () => fireEvent.click(screen.getByRole('button', { name: /Сделанные и закрытые/ }));
+
 describe('ClientTasksTab', () => {
   it('считает активные, склоняет подпись', () => {
     const detail = detailOf({ clientTasks: [task(1, {}), task(2, {}), task(3, { done: true, completedAt: '2026-10-05T10:00:00Z' })] });
     render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
-    expect(screen.getByText('2')).toBeTruthy();
-    expect(screen.getByText('активных домашних задания')).toBeTruthy();
+    expect(screen.getByText('2 активных')).toBeTruthy();
+    expect(screen.queryByText('Выполнено')).toBeNull(); // сделанные — в свёртке
+    openClosed();
     expect(screen.getByText('Выполнено')).toBeTruthy();
   });
 
@@ -56,6 +60,7 @@ describe('ClientTasksTab', () => {
   it('статус задания — ярлык pp-tag только у отличного от «В работе», квадрата-«чекбокса» нет', () => {
     const detail = detailOf({ clientTasks: [task(1, {}), task(2, { done: true, completedAt: '2026-10-05T10:00:00Z' })], setShowAssign: vi.fn() });
     const { container } = render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
+    openClosed();
     expect(container.querySelector('.tb-check')).toBeNull();
     const rows = [...container.querySelectorAll('.tb-task')];
     expect(rows).toHaveLength(2);
@@ -91,7 +96,8 @@ describe('ClientTasksTab — «не вышло» и прогресс серии'
       setShowAssign: vi.fn(),
     });
     render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
-    expect(screen.getByText('активное домашнее задание')).toBeTruthy();
+    expect(screen.getByText('1 активное')).toBeTruthy();
+    openClosed();
     expect(screen.getByText('Не вышло')).toBeTruthy();
     expect(screen.getByText('закрыто 5 октября · 1 из 3 дней')).toBeTruthy();
     const rows = screen.getAllByText(/открытое|Отмечать потребности/).map(n => n.textContent);

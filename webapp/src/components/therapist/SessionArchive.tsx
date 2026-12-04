@@ -8,6 +8,7 @@ import type { TherapistNotesPage } from '../../../../shared/src/therapy/notesPag
 import { Sign } from './SignArt';
 import { SessionNoteRow } from './SessionNoteRow'; import { useSessionPlanTitles } from './useSessionPlanTitles';
 import { EarlySessionNote } from './EarlySessionNote';
+import { latestNote } from './sessionArchiveModel';
 import type { UserId } from '../../../../shared/src/userId';
 import type { NamedMode } from './useCustomModeNames';
 
@@ -29,6 +30,8 @@ export function SessionArchive({ page, removeNote, takeFocus, customModes, clien
   useEffect(() => { focusRef.current?.scrollIntoView?.({ block: 'center' }); }, []);
   const { notes, total } = page; const planTitles = useSessionPlanTitles(clientId, notes);
   const numbers = sessionNumbers(notes, total);
+  // Свежая запись раскрыта, если не пришли к другой из журнала; остальные — свёрнутые строки.
+  const openId = focusId ?? latestNote(notes)?.id;
   const early = focusId !== null && clientId != null && !notes.some(n => n.id === focusId);
   // Одно подтверждение на показанные записи и на раннюю (её в `notes` нет — номер приходит с ней).
   const [confirmNote, setConfirmNote] = useState<{ id: number; date: string; number?: number } | null>(null);
@@ -41,8 +44,8 @@ export function SessionArchive({ page, removeNote, takeFocus, customModes, clien
     return true;
   };
   return (
-    <div>
-      {total > 0 && /* пусто — одна строка «Заметок пока нет» без «Архив · 0» */ <div className="ds-label tb-archive-label">Архив · {total} {pluralRu(total, 'заметка', 'заметки', 'заметок')}</div>}
+    <div className="tsd-archive">
+      {total > 0 && /* пусто — одна строка «Заметок пока нет» без «Архив · 0» */ <div className="ds-label tsd-archive-label">Архив · {total} {pluralRu(total, 'заметка', 'заметки', 'заметок')}</div>}
       <NotesTruncationHint page={page} />
       {notes.length === 0 ? (
         // Пусто — тихо: знак строкой и текст; знак — Pebbles, как у формы и «Заметки сессии» на «Обзоре» (r1).
@@ -50,7 +53,7 @@ export function SessionArchive({ page, removeNote, takeFocus, customModes, clien
       ) : (
         notes.map(note => (
           <SessionNoteRow
-            key={note.id} note={note} number={numbers.get(note.id)} focus={note.id === focusId} rowRef={note.id === focusId ? focusRef : undefined}
+            key={note.id} note={note} number={numbers.get(note.id)} focus={note.id === focusId} open={note.id === openId} rowRef={note.id === focusId ? focusRef : undefined}
             onDelete={() => setConfirmNote({ id: note.id, date: note.date, number: numbers.get(note.id) })} customModes={customModes} planTitles={planTitles} onOpenPlan={onOpenPlan}
           />
         ))

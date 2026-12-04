@@ -1,25 +1,28 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import '../../styles/client-practice.css'; // строка задания .cp-task и task-row.css — общие с клиентом
 import '../../styles/therapist-tabs.css';
+import '../../styles/therapist-sessions-tasks.css';
 import { api, type UserTask } from '../../api';
 import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
-import { RowMenu, RowMenuItem } from '../RowMenu';
-import { todayStr } from '../../utils/format';
+import { fmtDate, todayStr } from '../../utils/format';
+import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
+import { Disclosure } from '../../../../shared/src/components/Disclosure';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { resolveTaskDisplayText } from '../../../../shared/src/tasks/taskTitle';
 import { isVirtualId } from '../../../../shared/src/utils/sameId';
-import { therapistClosesTask, useTherapistTaskActions } from '../../../../shared/src/therapy/useTherapistTaskActions';
 import type { ClientDetail } from './clientSheetTypes';
-import { isOpenStatus, orderTasks, taskMeta, taskStatus } from './taskModel';
-import { TaskArt } from './TabTitle';
-import { TaskTitleText } from './TaskTitleText';
+import { splitTasks } from './tasksTabModel';
 import { PaperEmpty } from '../art/PaperEmpty';
 import { Check } from '../art/PaperArtSigns';
-import { TaskStatusBadge } from '../TaskStatusBadge';
-import type { AssignPreset } from './assignTemplates';
+import { ASSIGN_TEMPLATES, type AssignPreset } from './assignTemplates';
 import { AssignTemplateTiles } from './AssignTemplateTiles';
 import { TechniqueJournalBlock } from './TechniqueJournalBlock';
 import { useTaskPlanItems } from './useTaskPlanItems';
+import { ClientTaskRow } from './ClientTaskRow';
+import { useTherapistTaskActions } from '../../../../shared/src/therapy/useTherapistTaskActions';
+
+/** Свёртка вкладки — строка ≥44 с шевроном, как «Коротко» концептуализации (стиль D). */
+const FOLD = { root: 'tsd-fold', btn: 'ds-list-row ds-list-row--hover tsd-fold-head', label: 'tsd-fold-label', chev: 'ds-fold-chev tsd-chev', body: 'tsd-fold-body' };
 
 interface Props {
   detail: ClientDetail;
@@ -42,66 +45,52 @@ export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFo
   // Офлайн-клиенту шаблоны не подходят (shared/tasks/assignCopy): колонки шаблонов нет.
   const offline = !!selectedClient && isVirtualId(selectedClient.telegramId);
   // Активное — то, что ещё ждёт клиента; «не вышло» закрыто и не считается.
-  const activeCount = clientTasks.filter(t => isOpenStatus(taskStatus(t, today))).length;
-  const ordered = orderTasks(clientTasks, today);
+  const { open, closed, doneMonth, lastClosed } = splitTasks(clientTasks, today);
+
+  const row = (t: UserTask) => (
+    <ClientTaskRow key={t.id} task={t} today={today} planItem={planItems.get(t.id)} onOpenPlan={() => setClientTab('plan')}
+      busy={actions.busyId === t.id} onMarkDone={() => void actions.markDone(t.id)} onDelete={() => setConfirmDelete(t)} />
+  );
 
   return (
     <div className="ds-page tb-tasks">
-      <div className="tb-col">
-        {clientTasks.length > 0 && (
-          <div className="tb-big">
-            <span className="ds-num tb-big-num">{activeCount}</span>
-            <span className="tb-big-cap">
-              {pluralRu(activeCount, 'активное домашнее задание', 'активных домашних задания', 'активных домашних заданий')}
-            </span>
-          </div>
+      {clientTasks.length > 0 && (
+        <div className="tsd-status ttd-status">
+          <span>{open.length} {pluralRu(open.length, 'активное', 'активных', 'активных')}</span>
+          <i aria-hidden="true" />
+          <span>сделано за месяц: {doneMonth}</span>
+        </div>
+      )}
+      <div className="tb-col ttd-col">
+        {clientTasks.length === 0 && <PaperEmpty art={Check}>Нет назначенных заданий</PaperEmpty>}
+        {open.length > 0 && (
+          // Цветной лист вкладки — только у заданий, которые ждут клиента.
+          <section className="tsd-sheet ttd-sheet" aria-label="Активные задания" style={{ '--h': ENTITY_LOOK.task.hue } as CSSProperties}>
+            <div className="cp-task-list tb-task-list ttd-list">{open.map(row)}</div>
+          </section>
         )}
-
-        {clientTasks.length === 0 ? (
-          <PaperEmpty art={Check}>Нет назначенных заданий</PaperEmpty>
-        ) : (
-          <div className="cp-task-list tb-task-list">
-            {ordered.map(t => {
-              const status = taskStatus(t, today);
-              // Общая строка задания (task-row.css): знак, название со сроком (ярлык статуса — только у отличного от «В работе»), действия в слоте .cp-task-acts (узко —
-              // второй строкой, ClientTasksTab.layout.test.tsx); список — строки между линиями на фоне страницы.
-              return (
-                <div key={t.id} className={`ds-card ds-card--row cp-task tb-task${status === 'done' ? ' cp-task--done' : ''}`}>
-                  <TaskArt task={t} pending={status !== 'done'} />
-                  <div className="cp-task-body">
-                    <div className="cp-task-title tb-task-text"><TaskTitleText task={t} /></div>
-                    <div className="tb-task-meta">
-                      <span className="tb-meta">{taskMeta(t, status, today)}</span>
-                      {status !== 'active' && <TaskStatusBadge status={status} paper />}
-                      {planItems.has(t.id) && (
-                        <button type="button" className="ds-link pl-source" onClick={() => setClientTab('plan')}>
-                          из плана: {planItems.get(t.id)} →
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <div className="cp-task-acts">
-                    {therapistClosesTask(t) && (
-                      <button className="ds-btn ds-btn--sm ds-btn--secondary" disabled={actions.busyId === t.id} aria-busy={actions.busyId === t.id || undefined} onClick={() => void actions.markDone(t.id)}>
-                        Отметить выполненным
-                      </button>
-                    )}
-                    <RowMenu label={`Действия с заданием «${resolveTaskDisplayText(t, 'full')}»`} menuLabel="Действия с заданием" busy={actions.busyId === t.id}>{(pick) => <RowMenuItem onClick={pick(() => setConfirmDelete(t))}>Удалить задание</RowMenuItem>}</RowMenu>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+        {closed.length > 0 && (
+          <Disclosure
+            classes={FOLD}
+            title={<><span className="tsd-fold-title">Сделанные и закрытые</span><span className="tsd-fold-count">{closed.length}</span></>}
+            sub={lastClosed ? <span className="tsd-fold-sub">последнее {fmtDate(lastClosed)}</span> : undefined}
+          >
+            <div className="cp-task-list tb-task-list ttd-list">{closed.map(row)}</div>
+          </Disclosure>
         )}
         {actions.error && !confirmDelete && <div className="tb-error" role="alert">{actions.error}</div>}
         <TechniqueJournalBlock detail={detail} takeFocus={takeJournalFocus} onOpenSession={onOpenSession} />
       </div>
 
       {!offline && (
-        <div className="tb-col tb-col--tight">
-          <div className="ds-h3">Назначить из шаблона</div>
-          <AssignTemplateTiles onAssign={onAssign} />
-        </div>
+        <aside className="tb-col tb-col--tight ttd-side">
+          <Disclosure
+            classes={FOLD} className="ttd-tpls" defaultOpen
+            title={<><span className="tsd-fold-title">Назначить из шаблона</span><span className="tsd-fold-count">{ASSIGN_TEMPLATES.length}</span></>}
+          >
+            <AssignTemplateTiles onAssign={onAssign} />
+          </Disclosure>
+        </aside>
       )}
 
       {confirmDelete && (
