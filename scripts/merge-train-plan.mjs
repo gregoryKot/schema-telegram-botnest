@@ -58,14 +58,14 @@ export function squashTitle(cars, number) {
 
 /**
  * Что делать с открытым поездом: dissolve — распустить; rebuild — пересобрать
- * (main ушёл, пассажир изменился, красный: `red`); merge — зелёный и свежий;
+ * (main ушёл, пассажир изменился, красный: `red`); merge — зелёный и свежий (даже за TTL: не хватает только мержа);
  * ride — ждать CI. `gone` — пассажиры, которых нет в очереди с той же головой.
  */
 export function trainVerdict(train, cars, prs, now, on) {
   const gone = cars.filter((c) => !prs.some((p) => p.number === c.number && p.sha === c.sha));
   if (!on) return { act: 'dissolve', why: 'поезда выключены', gone };
   if (!cars.length) return { act: 'dissolve', why: 'в теле PR нет состава', gone };
-  if (now - train.created > TRAIN_TTL_MS) return { act: 'dissolve', why: 'не доехал за три часа', gone };
+  if (now - train.created > TRAIN_TTL_MS && !(train.checks.state === 'green' && !gone.length && !train.behind)) return { act: 'dissolve', why: 'не доехал за три часа', gone };
   if (gone.length) return { act: 'rebuild', why: `изменился пассажир ${nums(gone)}`, gone };
   if (train.behind > 0) return { act: 'rebuild', why: 'main ушёл вперёд', gone };
   if (train.checks.state === 'red') return { act: 'rebuild', why: 'CI красный', gone, red: true };
