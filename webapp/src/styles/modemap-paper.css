@@ -102,9 +102,3 @@
 .mm2-lane-input { width: 140px; text-align: center; border-radius: 0; padding: 6px 4px; font-size: 12.5px; font-weight: 600; border-color: oklch(0.72 0.07 var(--h)); }
 .mm2-lane-sep { color: var(--text-faint); }
 @media (pointer: coarse), (max-width: 767px) { .mm2-lane-chip { min-height: 44px; } }
-
-/* ── Телефон: вместо холста — тихая строка на бумаге страницы с маленьким знаком режимов (ModeMapTab).
-   Лист неба со знаком 72px подавал ограничение как приглашение (ревью вкуса r1). ── */
-.mm2-center.mm2-center--note { justify-content: flex-start; align-items: stretch; min-height: 0; padding: 20px 16px; text-align: left; }
-.mm2-center--note .pp-empty { align-items: flex-start; gap: 12px; max-width: 420px; }
-.mm2-center--note .pp-empty .pp-art--empty { flex: none; width: 36px; height: 20px; margin-top: 2px; }
