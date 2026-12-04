@@ -180,6 +180,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Мягкий 404 и canonical `/install` (Яндекс Вебмастер)** — путь вне `appRoutes` без файла в сборке отвечает 404 с тем же index.html (`src/infra/spa-not-found.ts`, сверка с App.tsx в спеке), как и неизвестные статья и тест; `/install` (каталог роликов в сборке давал 301 на `/install/` с canonical главной) — свои title, description и canonical (`src/infra/install-seo.ts`).
 - ✅ **Флак `ClientMemoCard.test.tsx:82`: черновик не стёрт после «Сохранено»** (#2004) — гонка была с пассивным эффектом, не с таймером: `save()` стирает черновик синхронно (`clearDraft()`), снимок после сохранения пуст; проверено по `main` 2026-12-04.
 - ✅ **Справочник: регистр терминов, который гейт не видит (аудит K3, A-3/A-6)** — PR #2277: вычитаны строчные имена схем и режимов в `shared/src/schemaTherapy/guide/`, 40 мест приведены к `docs/TERMINOLOGY.md`, 567 строчных вхождений остались бытовыми («страх покинутости», «уязвимость», «зависимость от веществ»); названные схемы получили связи в `guide/noteLinks/part4.ts`. Список предложенных режимов `TERMINOLOGY.md` сверяет с `modeProposed.ts` в обе стороны `content/terminologyParity.test.ts`.
 - ✅ **Флейк `e2e-browser/first-frame.spec.ts` (визитка): `route.fetch: getaddrinfo ENOTFOUND kotlarewski.localhost`** — `route.fetch` идёт из Node, не из Chromium; теперь шлёт на 127.0.0.1 с заголовком Host визитки. Доказано: в контейнере без резолва `*.localhost` 4 из 4 зелёные.

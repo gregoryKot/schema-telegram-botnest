@@ -76,6 +76,7 @@ function mockReqRes(
   let sent: string | null = null;
   const res = {
     setHeader: jest.fn(),
+    status: jest.fn(),
     send: jest.fn((body: string) => {
       sent = body;
     }),
@@ -142,7 +143,7 @@ describe('ArticleSeoMiddleware', () => {
     expect(getSent()).toContain('частного специалиста — 4 000 ₽.');
   });
 
-  it('falls through to the SPA for an unknown slug', async () => {
+  it('unknown slug → status 404, the SPA fallback renders the page', async () => {
     const mw = makeMiddleware(ARTICLE);
     const { req, res } = mockReqRes('/articles/does-not-exist');
     const next = jest.fn();
@@ -150,6 +151,7 @@ describe('ArticleSeoMiddleware', () => {
     // next() зовётся без аргументов (не next(err)) — это «пропусти дальше», а не ошибка.
     expect(next).toHaveBeenCalledWith();
     expect(res.send).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(404); // мягкий 404 для поисковика
     // SEO-заголовок не проставлен — раздача уходит ServeStatic как есть.
     expect(res.setHeader).not.toHaveBeenCalled();
   });
