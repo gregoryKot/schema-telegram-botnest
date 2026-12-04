@@ -49,10 +49,9 @@ export async function resolveBookingPrice(
   return { isFree, currency, manual, amount, heldUntil, explicit };
 }
 
-/** Состояние новой брони для лога: «CONFIRMED», «HELD», «CONFIRMED, manual payment USD». */
+/** Состояние новой брони для лога: «CONFIRMED» или «CONFIRMED, manual payment USD». */
 export function pathLabel(p: BookingPricePath): string {
-  if (p.manual) return `CONFIRMED, manual payment ${p.currency}`;
-  return p.isFree ? 'CONFIRMED' : 'HELD';
+  return p.manual ? `CONFIRMED, manual payment ${p.currency}` : 'CONFIRMED';
 }
 
 /** Бронь с валютой по явному выбору — серверное событие для /stats (Р5).

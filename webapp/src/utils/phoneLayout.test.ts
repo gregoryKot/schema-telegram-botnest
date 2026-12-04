@@ -147,6 +147,13 @@ describe('визитка: на телефоне подпись над ответ
     expect(basis('.pq-photo')).toBeLessThanOrEqual(PHONE_CONTENT);
   });
 
+  it('высота «Записи» в экран выключается ровно там, где фото переносится под колонку', () => {
+    const columnGap = Number(/gap:\s*\d+px\s+(\d+)px/.exec(body('.pq-main'))?.[1]);
+    const wrapBelow = (basis('.pq-col') + columnGap + basis('.pq-photo')) / 0.9; // 5% полей с каждой стороны
+    const off = Number(/min-height:\s*min\(.*\(100vw - (\d+)px\) \* 9999/.exec(body('.pq-book'))?.[1]);
+    expect(off).toBe(wrapBelow);
+  });
+
   it('подпись строки (170) и ответ (200) вместе не влезают в телефон, значит подпись встаёт над ответом', () => {
     expect(body('.pq-sum-text')).toMatch(/flex-wrap:\s*wrap/);
     const gap = 24;
