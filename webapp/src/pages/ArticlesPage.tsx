@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
-import { PRACTICE_BOOKING_URL } from './landing/constants';
 import { ARTICLE_BOOK, ARTICLE_FAILED, LIST_BOOK, LIST_FAILED, LIST_LEDE, useArticle, useArticleList } from './articleData';
 import { ArticleBody } from './ArticleBody';
+import { ArticleByline, BookCta } from './ArticleParts';
 import { Btn } from '../components/landing-kit';
 import { ArticleCover } from '../components/art/ArticleCover';
 import { ArticleCard } from './landing/ArticleCard';
@@ -12,20 +12,6 @@ import { formatDateString, utcCalendarDay } from '../../../shared/src/utils/cale
 import '../styles/article-card.css';
 import '../styles/article-body.css';
 // Шапки и лист записи — бумажные примитивы (pp-block, ds-eyebrow, ds-h1), раскладка — styles/article-card.css.
-
-/** Лист записи под списком и под статьёй: блок между линиями — главное действие страницы. */
-function BookCta({ label, text, more = false }: { label: string; text: string; more?: boolean }) {
-  return (
-    <section className="pp-block art-cta">
-      <div className="ds-eyebrow">{label}</div>
-      <p className="art-text">{text}</p>
-      <div className="art-cta-actions">
-        <Btn href={PRACTICE_BOOKING_URL} newTab={false}>Записаться →</Btn>
-        {more && <Btn variant="ghost" href="/articles">Читать ещё</Btn>}
-      </div>
-    </section>
-  );
-}
 
 // ─── Article list page ────────────────────────────────────────────────────────
 export function ArticlesListPage() {
@@ -109,6 +95,7 @@ export function ArticlePage() {
         </p>
         <h1 className="ds-h1">{article.title}</h1>
         <p className="art-text">{article.description}</p>
+        <ArticleByline />
       </header>
 
       <ArticleCover slug={article.slug} className="ac-cover ac-cover--hero" />
