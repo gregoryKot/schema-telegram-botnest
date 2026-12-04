@@ -11,35 +11,11 @@
 .tb-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ── Сессии ───────────────────────────────────────────────────────────── */
-.tb-composer { display: flex; flex-direction: column; gap: 14px; padding: 18px 0 0; border-top: 1px solid var(--panel-line); }
-.tb-composer-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.tb-composer-area { line-height: 1.65; min-height: 120px; }
-.tb-composer-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .tb-composer-foot .tb-actions { flex: 1; } .ds-btn.tb-save { flex: 1; } }
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .ds-btn.tb-save { width: auto; } }
 .tb-archive-label { margin-bottom: 20px; }
-.tb-tl-row { display: grid; grid-template-columns: 80px 1fr; gap: 24px; }
-.tb-tl-rail { display: flex; flex-direction: column; align-items: center; }
-/* Номер сессии — круг бумаги неба (встречи терапевта, ENTITY_LOOK «Кабинет терапевта»), тёмная цифра;
-   линия между кругами — тихая, цвета утопленной бумаги. */
-.tb-tl-dot {
-  --h: 240; width: 52px; height: 52px; border-radius: 50%; background: oklch(0.915 0.03 var(--h)); color: var(--text);
-  font-family: var(--serif); font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
-.tb-tl-line { flex: 1; width: 2px; background: var(--paper-sunk); margin: 8px 0; }
 .tb-empty-row { display: flex; align-items: center; gap: 10px; margin: 0; }
-.tb-tl-row:last-child .tb-tl-line { visibility: hidden; }
-.tb-tl-body { padding-bottom: 36px; min-width: 0; }
-.tb-tl-head { display: flex; gap: 12px; align-items: center; }
 /* Корзина — знак 44, иконка --text-muted (r1): на каждой заметке она тише самой заметки. */
 .ds-btn--icon.tb-del { color: var(--text-muted); }
 @media (hover: hover) { .ds-btn--icon.tb-del:hover { background: var(--paper-sunk); color: var(--text); } }
-.tb-tl-date { font-size: 16px; font-weight: 700; }
-.tb-tl-text { font-size: 15px; line-height: 1.7; color: var(--text-sub); margin-top: 8px; max-width: 640px; white-space: pre-wrap; overflow-wrap: anywhere; }
-/* «Удалить заметку» — ds-btn--icon + .tb-del (знак 44 на любой ширине, виден всегда). Отрицательные
-   поля по вертикали не дают кругу растянуть строку даты — та же идея, что у
-   hitboxStyle: зона нажатия ≥44 без роста разметки. */
-.tb-tl-del { margin-left: auto; margin-block: -8px; }
 
 /* ── Задания ──────────────────────────────────────────────────────────── */
 .tb-tasks { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 30%, 340px); align-items: start; column-gap: 48px; max-width: var(--tk-max); }
@@ -47,10 +23,6 @@
 .tb-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 .tb-col--tight { gap: 12px; }
 
-/* Счётчик — тихий заголовок без картинки: знак задания стоит у каждой строки ниже. */
-.tb-big { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.tb-big-num { font-family: var(--serif); font-size: 32px; line-height: 1; }
-.tb-big-cap { font-size: 15px; color: var(--text-sub); }
 /* Список — строки между тонкими линиями прямо на фоне страницы, без листа и тени; строка внутри — без своей бумаги. */
 .tb-task-list { gap: 0; border-bottom: 1px solid var(--panel-line); }
 .tb-task-list > .ds-card.tb-task { background: none; border: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--panel-line); }
@@ -99,12 +71,10 @@
 }
 .tb-journal-row--static { cursor: default; }
 .tb-journal-row--static .tb-journal-tech { text-decoration: none; }
-/* Подсветка шире текста на 8px: тень того же цвета вместо отступа, строка не сдвигается. */
-.tb-tl-row--focus .tb-tl-body { --focus: color-mix(in srgb, var(--paper-sunk) 60%, transparent); background: var(--focus); box-shadow: 0 0 0 8px var(--focus); border-radius: 2px; padding-bottom: 8px; margin-bottom: 28px; }
 .tb-journal-tech { font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .tb-journal-from { color: var(--text-sub); }
 .tb-journal-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.tb-journal-link, .sw-add, .sw-pick-all {
+.tb-journal-link, .sw-pick-all {
   min-height: 44px; padding: 0; border: none; background: none; cursor: pointer;
   font: 600 14px/1.4 var(--sans); color: var(--text);
   text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px;
@@ -119,11 +89,6 @@
 .tb-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
 .tb-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-sub); }
 
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tb-tl-row { grid-template-columns: 52px 1fr; gap: 14px; }
-  .tb-tl-dot { width: 44px; height: 44px; font-size: 18px; }
-}
-
 /* ── «Что делали» в итогах сессии (#1330) ─────────────────────────────── */
 .sw-block, .sw-item, .sw-picker, .sw-with { display: flex; flex-direction: column; gap: 12px; }
 .sw-picker { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-tint); }
@@ -134,7 +99,7 @@
 .sw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .sw-opt { min-height: 44px; padding-inline: 14px; font-size: 14px; color: var(--text); }
 /* Вид строки-ссылки — общий с .tb-journal-link (правило выше). */
-.sw-add, .sw-pick-all { align-self: flex-start; }
+.sw-pick-all { align-self: flex-start; }
 .sw-sheet, .sw-sheet-group { display: flex; flex-direction: column; gap: 8px; }
 .sw-sheet-head, .sw-sheet-row {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px;
@@ -220,9 +185,5 @@ p.pl-advice { margin: 0; }
   .pl-status-line { flex-wrap: wrap; }
   .pl-status-line > .tcp-status-info { flex: 1 1 100%; }
 }
-/* «Из плана» в форме итогов: строка пункта между линиями — слева отметка «работали» с текстом, справа меню «···». */
-.spb-group { display: flex; flex-direction: column; gap: 4px; }
-.spb-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 14px; border-top: 1px solid var(--panel-line); }
-.spb-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .ds-link.pl-work { color: var(--text-sub); font-weight: 400; font-size: 13px; text-decoration: none; }
 .spb-note { margin-top: 6px; color: var(--text-sub); }

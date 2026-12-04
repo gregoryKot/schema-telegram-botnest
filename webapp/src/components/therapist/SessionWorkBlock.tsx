@@ -29,8 +29,8 @@ export function SessionWorkBlock({ detail, customModes }: { detail: Detail; cust
       {picking
         ? <SessionWorkPicker onPick={add} onClose={() => setPicking(false)} />
         : work.length < WORK_ITEMS_MAX && (
-        <button type="button" className="sw-add" onClick={() => setPicking(true)}>
-          {work.length === 0 ? 'Что делали на сессии — добавить' : 'Добавить ещё'}
+        <button type="button" className="ds-chip ds-chip--toggle tsd-chip tsd-add" onClick={() => setPicking(true)}>
+          {work.length === 0 ? '+ что делали на сессии' : '+ добавить ещё'}
         </button>
       )}
     </section>
