@@ -71,7 +71,8 @@ describe('статика сайта через AppModule', () => {
       ['/reviews', 'kotlarewski.gr'], // страница визитки
     ]) {
       const { text } = await page(path, host);
-      expect([path, text.includes('"price": "4500"')]).toEqual([path, true]);
+      // JSON-LD визитки собран JSON.stringify — без пробела после двоеточия.
+      expect([path, /"price":\s*"4500"/.test(text)]).toEqual([path, true]);
       expect([path, text.includes('(50 минут) – 4 500 ₽.')]).toEqual([
         path,
         true,
