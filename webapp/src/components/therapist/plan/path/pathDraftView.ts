@@ -51,9 +51,10 @@ export function pathDraftView(guide: Guide, tr: Tr, src: DraftSource): DraftGrou
       schemaTechniques: (id) => guide.schemaGuide(tr, id)?.guide.techniques ?? [],
     },
   });
+  const resolve = guide.createAddressResolver(tr);
   return draft.flatMap((group) => {
     const rows = group.items.flatMap((item): DraftRow[] => {
-      const found = guide.resolveAddress(item.address, tr);
+      const found = resolve(item.address);
       if (!found || (found.kind !== 'mode' && found.kind !== 'technique')) return [];
       // статья самого режима: причина — он сам, стрелка вела бы к тому же названию
       const own = found.kind === 'mode';
