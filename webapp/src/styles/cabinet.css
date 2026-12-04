@@ -42,6 +42,10 @@
   display: flex; flex-direction: column; gap: 32px;
   max-width: 1200px; box-sizing: border-box; width: 100%;
 }
+:root { --tk-tab-top: 4px; }
+/* Верх вкладки карточки клиента — одно поле на все вкладки (кроме «Обзора»): первая строка встаёт под полосой вкладок,
+   текст в ней — на высоте подвкладок «Графических карт». */
+.tk-tabs-body > .ds-page, .tk-tabs-body > .page-inner-wide { padding-top: var(--tk-tab-top); }
 .ds-eyebrow {
   font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
   color: var(--accent); font-weight: 600;

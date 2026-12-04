@@ -29,5 +29,5 @@
   .ty-head > .ty-barcol { display: none; }
   .ty-head.ty-row { padding-top: 0; }
   .tcp-status-line.ty-status { flex-wrap: wrap; }
-  .ty-status > .tcp-status-info { flex: 1 1 100%; padding-top: 0; }
+  .ty-status > .tcp-status-info { flex: 1 1 100%; }
 }
