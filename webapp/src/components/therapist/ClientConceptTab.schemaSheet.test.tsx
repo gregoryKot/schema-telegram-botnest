@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Лист «Схема случая» во вкладке «Концептуализация»: кнопка «Схема» в шапке. Цепочка на НАСТОЯЩЕМ
 // useClientDetail и useHistorySheet (MemoryRouter; мок только сети и html-to-image):
-// кнопка → лист → правка → «Закрыть» → правка видна в «Полях».
+// кнопка → окно → правка → «Закрыть» (✕) → правка видна в «Полях».
 import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -179,7 +179,8 @@ describe('лист «Схема»: окно поверх экрана', () => {
     await openTab();
     fireEvent.click(within(openSheet()).getByRole('button', { name: 'На весь экран' }));
     const full = sheet()!;
-    expect(full.className).not.toBe('cfs-window');
+    expect(full.classList.contains('cfs-window')).toBe(false);
+    expect(full.style.position).toBe('fixed'); // полный лист на весь экран
     expect(within(full).queryByRole('button', { name: 'На весь экран' })).toBeNull();
     expect(history()).toBe('лист в истории');
     fireEvent.click(within(full).getByRole('button', { name: 'Закрыть' }));
