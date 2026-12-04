@@ -1,18 +1,21 @@
 import { isVirtualClient } from '../../../../shared/src/therapy/clientSheetHelpers';
 import type { TherapyClientSummary } from '../../api';
+import { PaperEmpty } from '../art/PaperEmpty';
+import { Talk } from '../art/PaperArtSigns';
 import { ClientMemoCard } from './ClientMemoCard';
 import { useMemoOpen } from './clientMemoOpen';
-import { ClientOverviewFormula } from './ClientOverviewFormula';
-import { ClientWorkSummary } from './ClientWorkSummary';
 import type { ClientDetail } from './clientSheetTypes';
+import { OverviewAside } from './OverviewAside';
 import { OverviewBetween } from './OverviewBetween';
-import { OverviewInviteLine } from './OverviewInviteLine';
 import { OverviewLastSession } from './OverviewLastSession';
-import { OverviewPlan } from './OverviewPlan';
+import { OverviewStatus } from './OverviewStatus';
 import { OverviewTasks } from './OverviewTasks';
-import { isOverviewEmpty, latestNote, planBlock } from './overviewWorkModel';
+import { isOverviewEmpty, planBlock } from './overviewWorkModel';
 import { usePlanItems } from './plan/usePlanItems';
+import '../../styles/therapist-tabs.css';
+import '../../styles/therapist-sessions-tasks.css';
 import '../../styles/therapist-card.css';
+import '../../styles/therapist-guide.css';
 import '../../styles/client-overview.css';
 
 interface Props {
@@ -20,41 +23,35 @@ interface Props {
   detail: ClientDetail;
 }
 
-// «Обзор» карточки клиента: слева формула случая (цель, «О клиенте», схемы и режимы), справа работа (прошлая сессия,
-// задания, план, между сессиями, сделанное). Блок без данных не рисуется. Раскладка — client-overview.css.
+// «Обзор» карточки клиента (стиль D) — брифинг перед встречей: строка статуса, слева работа (лист «Прошлая сессия»,
+// задания), справа записи клиента и справка (цель, план, свёртки). Блок без данных не рисуется. Раскладка — client-overview.css.
 export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const { localConcept, concept, activeSchemaIds, activeModeIds, notes, clientDiary, clientTasks, setClientTab } = detail;
   const goals = (localConcept.goals || concept?.goals) as string | undefined;
   const [memoOpen] = useMemoOpen(selectedClient, detail);
   const planItems = usePlanItems(selectedClient.telegramId);
   const plan = planBlock(planItems.items, planItems.failed);
-  const offline = isVirtualClient(selectedClient);
   const isEmpty = isOverviewEmpty({ goals: !!goals, schemas: activeSchemaIds.length, modes: activeModeIds.length, notes: notes.length, diary: clientDiary.length, tasks: clientTasks.length, plan });
+  const memo = <ClientMemoCard key={String(selectedClient.telegramId)} client={selectedClient} detail={detail} open={memoOpen} />;
 
   return (
-    <div className="tk-ov">
-      <div className="ov2-top">
-        {goals && (
-          <section>
-            <h2 className="ds-label ov2-sec-label">Цель терапии</h2>
-            <p className="ov2-goal-text">{goals}</p>
-          </section>
-        )}
-
-        <ClientMemoCard key={String(selectedClient.telegramId)} client={selectedClient} detail={detail} open={memoOpen} />
-        {isEmpty && <button type="button" className="ds-link ov2-act" onClick={() => setClientTab('concept')}>Заполнить концептуализацию →</button>}
-      </div>
-
-      <div className="ov2-work">
-        <OverviewLastSession notes={notes} />
-        {!isEmpty && <OverviewTasks tasks={clientTasks} />}
-        {!isEmpty && <OverviewPlan block={plan} onOpenPlan={() => setClientTab('plan')} />}
-        {!offline && <OverviewBetween detail={detail} sinceDay={latestNote(notes)?.date ?? null} />}
-        {!isEmpty && <ClientWorkSummary detail={detail} />}
-        {offline && <OverviewInviteLine selectedClient={selectedClient} />}
-      </div>
-
-      <div className="ov2-formula"><ClientOverviewFormula detail={detail} /></div>
+    <div className="ds-page tk-ov">
+      <OverviewStatus selectedClient={selectedClient} detail={detail} />
+      {isEmpty ? (
+        <div className="tb-col">
+          <PaperEmpty art={Talk}>Сюда попадут прошлая сессия, задания и записи клиента.</PaperEmpty>
+          <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setClientTab('concept')}>Заполнить концептуализацию</button>
+          {memoOpen && <div className="tcp-folds">{memo}</div>}
+        </div>
+      ) : (
+        <>
+          <div className="tb-col">
+            <OverviewLastSession notes={notes} />
+            <OverviewTasks tasks={clientTasks} onAll={() => setClientTab('tasks')} />
+          </div>
+          <OverviewAside detail={detail} goals={goals} plan={plan} memo={memo} between={!isVirtualClient(selectedClient) && <OverviewBetween detail={detail} />} />
+        </>
+      )}
     </div>
   );
 }

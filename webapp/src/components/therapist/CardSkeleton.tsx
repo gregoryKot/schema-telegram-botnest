@@ -1,5 +1,5 @@
 // Силуэт карточки клиента по форме экрана (r1, L5): шапка той же высоты, что tk-head (телефон 219, компьютер 232),
-// и тело вкладки по сетке «Обзора» (tk-ov: колонка и сайдбар clamp(260px, 30%, 340px), с 1024). Одна форма на
+// и тело вкладки по сетке «Обзора» (tk-ov: колонки 7fr/5fr с 1024). Одна форма на
 // загрузку раздела (ClientCardSkeleton оболочки), на загрузку списка (ClientCardFallback) и на загрузку данных
 // вкладки (TherapistClientSheet, бывший .tk-load с контурными прямоугольниками) — силуэт не меняется третьей формой.
 // Стили — styles/shell-skeletons.css (главный чанк: CSS карточки к силуэту ещё не приехал).
@@ -27,22 +27,21 @@ export function CardHeadSkeleton() {
   );
 }
 
-/** Тело «Обзора»: кнопки (на телефоне — первой строкой), цель — солома, подпись и группа схем; сайдбар —
- *  «Встречи» (небо) и трекер (солома). «Концептуализация» — силуэт «Коротко», другие вкладки — белые листы без обводки. */
+/** Тело «Обзора»: слева лист «Прошлая сессия» и строки заданий, справа цель и три свёртки.
+ *  «Концептуализация» — силуэт «Коротко», другие вкладки — белые листы без обводки. */
 export function OverviewSkeleton({ tab = 'overview' }: { tab?: string }) {
   if (tab === 'concept') return <ConceptTabSkeleton />;
   if (tab !== 'overview') return <div className="sks-ov sks-ov--tab"><div className="sks-col">{[96, 160].map((h) => <div key={h} className="sks-leaf" style={{ height: h }} />)}</div></div>;
   return (
     <div className="sks-ov">
       <div className="sks-col">
-        <div className="sks-ov-quick"><Skeleton width={104} height={44} radius={12} /><Skeleton width={104} height={44} radius={12} /></div>
-        <Sheet h={70} cls="sks-ov-goal"><Skeleton width="86%" height={20} /><Skeleton width="72%" height={20} /><Skeleton width="58%" height={20} /></Sheet>
+        <Sheet h={70} cls="sks-ov-note"><Skeleton width="50%" height={22} /><Skeleton width="92%" height={14} /><Skeleton width="84%" height={14} /><Skeleton width="60%" height={14} /></Sheet>
         <Skeleton width={120} height={12} />
-        <Sheet h={28} cls="sks-ov-group"><div className="sks-card"><div className="sks-rows">{[0, 1, 2].map((i) => <div key={i} className="sks-row sks-row--tight"><Skeleton width={`${70 - i * 12}%`} height={14} /></div>)}</div></div></Sheet>
+        <div className="sks-rows">{[0, 1, 2].map((i) => <div key={i} className="sks-row sks-row--tight"><Skeleton width={`${70 - i * 12}%`} height={14} /></div>)}</div>
       </div>
       <div className="sks-col">
-        <Sheet h={240} cls="sks-ov-meet"><Skeleton width="70%" height={22} /><Skeleton width="50%" height={14} /></Sheet>
-        <Sheet h={70} cls="sks-ov-track"><Skeleton width={64} height={40} radius={8} /></Sheet>
+        <Skeleton width={120} height={12} /><Skeleton width="86%" height={18} />
+        {[96, 104, 168].map((w) => <div key={w} className="sks-tcp-fold"><Skeleton width={w} height={18} /></div>)}
       </div>
     </div>
   );
