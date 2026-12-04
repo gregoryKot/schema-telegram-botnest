@@ -1,0 +1,6 @@
+{
+  "source": "Bing Webmaster API, GetUserSites — https://learn.microsoft.com/en-us/bingwebmaster/iwebmasterapi.getusersites",
+  "recordedAt": "2026-12-04",
+  "how": "взято из документации площадки (ссылка в source), числа и запросы подставлены; записи с прода нет — ключей на момент написания не было",
+  "redacted": "access_token и коды подтверждения заменены на REDACTED"
+}

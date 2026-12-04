@@ -8,6 +8,7 @@ import { oauthProbes } from './registry.oauth';
 import { deliveryProbes } from './registry.delivery';
 import { maxProbe } from './probe-max';
 import { indexNowProbe } from './probe-indexnow';
+import { searchConsoleProbes } from './probe-search-console';
 
 /** Пробы с живым запросом во внешние площадки — не про нашу БД и конфигурацию. */
 export function liveIntegrationProbes(): Probe[] {
@@ -21,5 +22,6 @@ export function liveIntegrationProbes(): Probe[] {
     backupFreshnessProbe(),
     ...deliveryProbes(),
     indexNowProbe(),
+    ...searchConsoleProbes(),
   ];
 }

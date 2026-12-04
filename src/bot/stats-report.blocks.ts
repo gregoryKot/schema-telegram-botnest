@@ -43,6 +43,7 @@ export interface StatsBlockDeps {
   clientBooking: Renderable;
   therapistExit: Renderable;
   crawlers: Renderable;
+  searchEngines: Renderable;
   push: Renderable;
   diaryJump: Renderable;
 }
@@ -90,6 +91,7 @@ export function statsBlocks(d: StatsBlockDeps): StatsBlock[] {
     { name: 'Запись из приложения', svc: d.clientBooking },
     { name: 'Терапевты уходят', svc: d.therapistExit },
     { name: 'Роботы нейросетей', svc: d.crawlers },
+    { name: 'Поисковики', svc: d.searchEngines },
     { name: 'Переходы из Записей', svc: d.diaryJump },
   ];
 }

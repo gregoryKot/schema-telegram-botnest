@@ -1,0 +1,6 @@
+{
+  "source": "Google Search Console API, POST …/searchAnalytics/query (без dimensions) — https://developers.google.com/webmaster-tools/v1/searchanalytics/query",
+  "recordedAt": "2026-12-04",
+  "how": "взято из документации площадки (ссылка в source), числа и запросы подставлены; записи с прода нет — ключей на момент написания не было",
+  "redacted": "ничего секретного: пример из документации, не с прода"
+}

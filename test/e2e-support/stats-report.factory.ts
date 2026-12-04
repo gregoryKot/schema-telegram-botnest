@@ -47,6 +47,7 @@ import { ClientBookingMetricsService } from '../../src/bot/client-booking-metric
 import { NotifyQueueMetricsService } from '../../src/bot/notify-queue-metrics.service';
 import { TherapistExitMetricsService } from '../../src/bot/therapist-exit-metrics.service';
 import { CrawlerMetricsService } from '../../src/bot/crawler-metrics.service';
+import { SearchEnginesMetricsService } from '../../src/bot/search-engines-metrics.service';
 import { PushMetricsService } from '../../src/bot/push-metrics.service';
 
 /** Продуктовый блок /stats (второе сообщение команды). */
@@ -95,6 +96,7 @@ export function buildStatsReport(prisma: PrismaService): StatsReportService {
     new NotifyQueueMetricsService(prisma),
     new TherapistExitMetricsService(prisma),
     new CrawlerMetricsService(prisma),
+    new SearchEnginesMetricsService(prisma),
     new PushMetricsService(prisma),
     new DiaryJumpMetricsService(prisma),
   );

@@ -92,6 +92,9 @@ jest `rootDir`. См. `src/booking/caldav-discovery.spec.ts` и
 | `vk-id-authorize-state.json` | VK ID, `GET id.vk.com/authorize` → `redirect_state` | Живой curl 2026-10-03 со `state` в форме JWT: VK вырезает точки и `~+=/` — на этом держится `src/auth/providers/vk-state.ts` (`vk-state.spec.ts`) |
 | `s3-sigv4-reference.json` | Подпись S3 SigV4: пример из документации S3 и подпись botocore | Эталоны для `src/infra/s3-sigv4.ts` (`s3-sigv4.spec.ts`) |
 | `zoom-list-meetings.json` | Zoom Meetings API, `GET /v2/users/me/meetings` (List meetings) | Пример ответа из документации Zoom: `id` числом, `type`, `topic`, `next_page_token`. Первой страницей его отдаёт поддельный Zoom в `foreign-scrub.spec.ts` — так проверяется разбор списка в `src/booking/zoom-room.ts` для поиска комнат вне базы. С прода не записан: токена Zoom у агента нет, см. `.meta.json` |
+| `yandex-webmaster-*.json` (`user`, `hosts`, `summary`, `popular`, `history`) | Яндекс.Вебмастер API v4: `/v4/user`, список сайтов, сводка, популярные запросы, история запросов | Примеры ответов из документации (yandex.ru/dev/webmaster), с прода записи нет — ключа пока не было; читает `yandex-webmaster.client.spec.ts` |
+| `google-search-console-*.json` (`oauth-token`, `sites`, `query-top`, `query-total`) | Google OAuth сервисного аккаунта и Search Console API: список сайтов, `searchAnalytics/query` с запросами и без | Примеры из документации Google, с прода записи нет; читает `google-search-console.client.spec.ts` |
+| `bing-webmaster-*.json` (`user-sites`, `traffic`, `query-stats`, `crawl-stats`) | Bing Webmaster API: `GetUserSites`, `GetRankAndTrafficStats`, `GetQueryStats`, `GetCrawlStats` | Примеры из документации Microsoft (даты `/Date(мс-зона)/`), с прода записи нет; читает `bing-webmaster.client.spec.ts` |
 
 Новый парсер внешнего формата → см. `scripts/check-recorded-fixtures.mjs`
 (требует записи в `scripts/recorded-fixtures-baseline.json`) прежде, чем PR
