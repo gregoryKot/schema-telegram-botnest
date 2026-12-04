@@ -21,7 +21,19 @@ import * as S from './addressSlots';
 export const MORE_TECHNIQUES_TITLE = 'Ещё техники';
 
 // Заголовки — как на листах справочника (therapist/guide/*Sheet.tsx); у каждого поля статьи, кроме служебных, он обязан быть (красный tsc).
-const META = ['schemaId', 'modeId', 'id', 'name', 'title', 'sources', 'approach', 'group', 'reparenting', 'subtitle', 'divergenceIds'] as const;
+const META = [
+  'schemaId',
+  'modeId',
+  'id',
+  'name',
+  'title',
+  'sources',
+  'approach',
+  'group',
+  'reparenting',
+  'subtitle',
+  'divergenceIds',
+] as const;
 type Meta = (typeof META)[number];
 export type Titles<A, Extra extends string = never> = Record<
   Exclude<keyof A, Meta> | Extra,

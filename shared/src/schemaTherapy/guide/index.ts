@@ -1,6 +1,14 @@
 // Сборка подсказок терапевту (#995): тексты — guide/modes/*, guide/techniques/*, типы — guide/types.ts,
 // сверка полноты — guide/guide.test.ts. Адреса разделов (#1484) — ./address: цикл импорта безопасен, функции зовутся при обходе.
-import type { ModeGuide, PracticeNote, SchemaDomainGuide, SchemaGuide, TechniqueGuide, TechniqueId, Tr } from './types';
+import type {
+  ModeGuide,
+  PracticeNote,
+  SchemaDomainGuide,
+  SchemaGuide,
+  TechniqueGuide,
+  TechniqueId,
+  Tr,
+} from './types';
 import { MODE_BUILDERS } from './modes/all';
 import { withSessionSigns } from './modes/arntzModeMore';
 import { buildProposedModeGuides } from './modes/proposed';

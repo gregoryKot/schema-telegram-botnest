@@ -53,37 +53,56 @@ describe('расхождения авторов', () => {
     expect(ids.size).toBe(divergences.length);
     for (const d of divergences) {
       expect(d.positions.length, d.id).toBeGreaterThanOrEqual(2);
-      const parts = [d.question, d.practice ?? '', ...d.positions.map((p) => p.stance)];
-      for (const p of parts) expect(noCites(p).length, d.id).toBeLessThanOrEqual(300);
+      const parts = [
+        d.question,
+        d.practice ?? '',
+        ...d.positions.map((p) => p.stance),
+      ];
+      for (const p of parts)
+        expect(noCites(p).length, d.id).toBeLessThanOrEqual(300);
     }
   });
 
   it('каждый id в divergenceIds существует', () => {
-    const bad = records.flatMap((r) => r.ids.filter((i) => !ids.has(i)).map((i) => `${r.key}→${i}`));
+    const bad = records.flatMap((r) =>
+      r.ids.filter((i) => !ids.has(i)).map((i) => `${r.key}→${i}`),
+    );
     expect(bad).toEqual([]);
   });
 
   it('на каждое расхождение ссылается хотя бы одна запись', () => {
-    for (const d of divergences) expect(recordsOfDivergence(d.id), d.id).not.toEqual([]);
+    for (const d of divergences)
+      expect(recordsOfDivergence(d.id), d.id).not.toEqual([]);
   });
 
   it('текст по теме спора есть только у записей, которые на него ссылаются', () => {
     const loose = divergences.flatMap((d) =>
-      records.filter((r) => d.marker.test(r.text) && !r.ids.includes(d.id)).map((r) => `${r.key}→${d.id}`),
+      records
+        .filter((r) => d.marker.test(r.text) && !r.ids.includes(d.id))
+        .map((r) => `${r.key}→${d.id}`),
     );
     expect(loose).toEqual([]);
   });
 
   it('спор прозой в записях не растёт', () => {
     const prose = records.flatMap((r) =>
-      r.text.split(/(?<=[.!?»\]])\s+/).filter((s) => PROSE_DIVERGENCE.test(s)).map((s) => `${r.key}: ${s.slice(0, 50)}`),
+      r.text
+        .split(/(?<=[.!?»\]])\s+/)
+        .filter((s) => PROSE_DIVERGENCE.test(s))
+        .map((s) => `${r.key}: ${s.slice(0, 50)}`),
     );
     expect(prose.length, prose.join('\n')).toBeLessThanOrEqual(PROSE_CEILING);
   });
 
   it('красный и контрольный образцы оборота', () => {
-    expect(PROSE_DIVERGENCE.test('Противоречие источников: Арнтц против Симпсон.')).toBe(true);
-    expect(PROSE_DIVERGENCE.test('Книги расходятся в одном вопросе.')).toBe(true);
-    expect(PROSE_DIVERGENCE.test('Ответы расходятся с выводом терапевта.')).toBe(false);
+    expect(
+      PROSE_DIVERGENCE.test('Противоречие источников: Арнтц против Симпсон.'),
+    ).toBe(true);
+    expect(PROSE_DIVERGENCE.test('Книги расходятся в одном вопросе.')).toBe(
+      true,
+    );
+    expect(
+      PROSE_DIVERGENCE.test('Ответы расходятся с выводом терапевта.'),
+    ).toBe(false);
   });
 });

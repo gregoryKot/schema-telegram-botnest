@@ -1,7 +1,15 @@
 import { getModeById, getSchemaById } from '../../schemaTherapyData';
 import { getProposedModeById } from '../../content/modeProposed';
 import { getProposedSchemaById } from '../../content/schemaProposed';
-import { buildConcernGuides, buildModeGuides, buildProposedModeGuides, buildProposedSchemaGuides, buildSchemaDomainGuides, buildTechniqueGuides, practiceNotes } from '../index';
+import {
+  buildConcernGuides,
+  buildModeGuides,
+  buildProposedModeGuides,
+  buildProposedSchemaGuides,
+  buildSchemaDomainGuides,
+  buildTechniqueGuides,
+  practiceNotes,
+} from '../index';
 import { divergencesText } from '../divergences';
 import type { Tr } from '../types';
 import { GUIDE_ARTICLE_KINDS, type GuideArticleKind } from './addressFormat';

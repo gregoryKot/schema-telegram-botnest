@@ -2,7 +2,8 @@ import type { TechniqueGuideBuilder } from '../types';
 import * as kel from './chairworkKelloggPolarities';
 export const buildChairworkTechniques: TechniqueGuideBuilder = (tr) => [
   {
-    id: 'chairwork', divergenceIds: ['critic_chair'],
+    id: 'chairwork',
+    divergenceIds: ['critic_chair'],
     group: 'experiential',
     name: 'Работа со стульями',
     summary:

@@ -5,7 +5,11 @@ import type { ConcernGuide } from '../../schemaTherapy/guide/concerns/types';
 import type { NeedGuide } from '../../schemaTherapy/guide/needTypes';
 import type { PhaseGuide } from '../../schemaTherapy/guide/phases/types';
 import type {
-  ModeGuide, PracticeGroupId, PracticeNote, SchemaGuide, TechniqueGuide,
+  ModeGuide,
+  PracticeGroupId,
+  PracticeNote,
+  SchemaGuide,
+  TechniqueGuide,
 } from '../../schemaTherapy/guide/types';
 import type { PlanRubric } from './planItem';
 

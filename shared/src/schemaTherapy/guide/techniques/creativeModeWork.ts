@@ -27,7 +27,8 @@ const objectsMore: string[] = [
 /** Техника: creative_mode_work — креативная работа с режимами по Хис и Стартап. */
 export const buildCreativeModeWorkTechniques: TechniqueGuideBuilder = (tr) => [
   {
-    id: 'creative_mode_work', divergenceIds: ['critic_chair'],
+    id: 'creative_mode_work',
+    divergenceIds: ['critic_chair'],
     group: 'experiential',
     name: 'Креативная работа с режимами',
     summary:

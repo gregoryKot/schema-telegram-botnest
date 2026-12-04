@@ -55,7 +55,8 @@ const NO_WORK: Work = {
 const fromMode = ({
   modeId: _id,
   what: _w,
-  more: _m, divergenceIds: _d,
+  more: _m,
+  divergenceIds: _d,
   ...work
 }: ModeGuide): Work => ({
   ...work,

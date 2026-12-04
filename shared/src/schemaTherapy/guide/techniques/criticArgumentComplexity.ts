@@ -5,7 +5,8 @@ export const buildCriticArgumentComplexityTechniques: TechniqueGuideBuilder = (
   tr,
 ) => [
   {
-    id: 'critic_argument_complexity', divergenceIds: ['critic_chair'],
+    id: 'critic_argument_complexity',
+    divergenceIds: ['critic_chair'],
     group: 'experiential',
     name: 'Спор с Критиком и сложное Я',
     summary:
