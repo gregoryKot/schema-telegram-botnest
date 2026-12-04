@@ -98,6 +98,7 @@ export type {
   TechniqueGroupId,
   PracticeGroupId,
 } from './types';
+export { buildDivergences, divergencesOf } from './divergences';
 export * from './guideGroups';
 export * from './concerns/all';
 export * from './phases/all';

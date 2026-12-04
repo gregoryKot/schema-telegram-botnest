@@ -6,6 +6,8 @@ export const SAY_TITLE = 'Что сказать клиенту';
 /** Речь самого режима или клиента (изнутри) — отдельный смысл от реплик терапевта; поля такого вида пока нет. */
 export const SPEECH_TITLE = 'Как это звучит';
 export const STUCK_TITLE = 'Где застревают';
+import { DIVERGENCE_TITLE } from '../divergenceTypes';
+export { DIVERGENCE_TITLE };
 export const EVIDENCE_TITLE = 'Исследования';
 /** И подпись вкладки, и заголовок раздела: на узком экране «Между сессиями» в ряд из четырёх вкладок не влезает. */
 export const BETWEEN_TITLE = 'Задания';
@@ -30,7 +32,7 @@ export const RELATED_GROUP_TITLE: Record<RelatedKind, string> = {
 /** Сколько строк группы видно до «Показать все (N)». */
 export const RELATED_VISIBLE = 5;
 
-/** Смыслы по порядку листа: суть → цель → речь → что делать → что сказать → где застревают → связанные → «Подробнее». */
+/** Смыслы по порядку листа: суть → цель → речь → что делать → что сказать → расхождение авторов → где застревают → связанные → «Подробнее». */
 export const GUIDE_SLOTS = [
   'lede',
   'caution',
@@ -39,6 +41,7 @@ export const GUIDE_SLOTS = [
   'diagnosis',
   'say',
   'do',
+  'divergence',
   'between',
   'stuck',
   'related',
@@ -82,6 +85,7 @@ export const SECTION_SLOT: Record<
     techniques: 'do',
     moreTechniques: 'do',
     ...FOUR_WAYS,
+    divergences: 'divergence',
     betweenSessions: 'between',
     stuck: 'stuck',
     more: 'more',
@@ -113,6 +117,7 @@ export const SECTION_SLOT: Record<
     usages: 'related',
     voice: 'say',
     steps: 'do',
+    divergences: 'divergence',
     evidence: 'evidence',
     more: 'more',
   },
@@ -120,6 +125,7 @@ export const SECTION_SLOT: Record<
     summary: 'lede',
     points: 'do',
     voice: 'say',
+    divergences: 'divergence',
     more: 'more',
     modeIds: 'related',
     schemaIds: 'related',
@@ -180,6 +186,7 @@ export const SECTION_SLOT: Record<
 /** Заголовки вне полей статьи: «Что делать» режима (обёртка над четырьмя направлениями), блок «Связано», «Подробнее», «Источники». */
 export const EXTRA_SLOT: Readonly<Record<string, GuideSlot>> = {
   [DO_TITLE]: 'do',
+  [DIVERGENCE_TITLE]: 'divergence',
   [RELATED_TITLE]: 'related',
   ...Object.fromEntries(
     Object.values(RELATED_GROUP_TITLE).map((t) => [t, 'related' as const]),
