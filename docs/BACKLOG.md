@@ -181,6 +181,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Мягкий 404 и canonical `/install` (Яндекс Вебмастер)** — путь вне `appRoutes` без файла в сборке отвечает 404 с тем же index.html (`src/infra/spa-not-found.ts`, сверка с App.tsx в спеке), как и неизвестные статья и тест; `/install` (каталог роликов в сборке давал 301 на `/install/` с canonical главной) — свои title, description и canonical (`src/infra/install-seo.ts`).
 - ✅ **Флак `ClientMemoCard.test.tsx:82`: черновик не стёрт после «Сохранено»** (#2004) — гонка была с пассивным эффектом, не с таймером: `save()` стирает черновик синхронно (`clearDraft()`), снимок после сохранения пуст; проверено по `main` 2026-12-04.
 - ✅ **JSON-LD продукта на schemehappens.ru** — в `webapp/index.html` граф продукта (`WebSite`, `SoftwareApplication`, автор по `@id` визитки) и его description; граф визитки с FAQ и ценами — `src/practice-jsonld.ts`, ставит `practicePreviewHtml`; сверка — `src/practice-jsonld.spec.ts` (#2267).
 - ✅ **Ночной `mutation-golden-payments` красный: `src/booking/booking-data.ts` 100% → 93.75% (1 выживший мутант)** — файл правил #2177; доказано: ручной nightly 47232795976 на ветке #2250 (дифф booking не трогает). Чинить — ассерт на ветку в `booking-data` спеке, не `--update`. Сделано: ветка HELD в `buildBookingData` мёртвая (`manual = !isFree`) — удалена, новая бронь всегда CONFIRMED (#2255).

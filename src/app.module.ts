@@ -40,6 +40,7 @@ import { configureSitePages } from './site-pages.routes';
 import { SiteContentModule } from './site-content/site-content.module';
 import { SearchConsoleModule } from './search-console/search-console.module';
 import { DbOutageMonitorService } from './infra/db-outage.service';
+import { configureSpaNotFound } from './infra/spa-not-found';
 import { SelfCheckService } from './infra/self-check/self-check.service';
 
 @Module({
@@ -86,8 +87,7 @@ export class AppModule implements NestModule {
     private readonly pricing: PricingService,
   ) {}
 
-  // configure() runs before ServeStaticModule.onModuleInit(), so this
-  // middleware intercepts GET of practice pages before serve-static.
+  // configure() runs before ServeStaticModule.onModuleInit(): middleware go first.
   configure(consumer: MiddlewareConsumer) {
     // Первым: 301 kotlarewski.ru → .gr + sitemap/robots практики. Метод ALL,
     // не GET: правило №19 («визитка отдаёт только себя») касается и записи —
@@ -108,7 +108,7 @@ export class AppModule implements NestModule {
       this.pricing.landingText(text),
     );
 
-    // SEO для /articles* и sitemap.xml — после practiceDomainMiddleware.
-    configureArticleSeo(consumer);
+    configureArticleSeo(consumer); // /articles* и sitemap.xml
+    configureSpaNotFound(consumer, this.site[0]?.rootPath); // последним
   }
 }
