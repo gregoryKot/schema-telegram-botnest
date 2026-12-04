@@ -18,7 +18,7 @@ export const GRAM = 8;
 export const MAX_QUOTE_WORDS = 15;
 const QUOTE = /«([^«»]+)»/g;
 
-/** Слова без регистра, «ё» и меток источников: «вы» и «ты» остаются разными словами. */
+/** Слова без регистра, «ё» и меток источников; формы обращения остаются разными словами. */
 export function words(text: string): string[] {
   const plain = text
     .toLowerCase()
@@ -123,7 +123,7 @@ export function guideEntries(tr: Tr): GuideEntry[] {
 export const guideFields = (tr: Tr): GuideField[] =>
   guideEntries(tr).flatMap((e) => e.fields);
 
-/** Поля в обеих формах: книга говорит «вы», справочник по умолчанию — «ты». */
+/** Поля в обеих формах обращения: книга обращается иначе, чем справочник по умолчанию. */
 export function guideFieldsBothForms(): GuideField[] {
   return [...guideFields((ty) => ty), ...guideFields((_ty, vy) => vy)];
 }
