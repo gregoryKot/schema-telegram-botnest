@@ -14,8 +14,8 @@ import '../styles/sheet-modemap.css';
 interface Props { onAdd: (node: Omit<ModeMapNode, 'position'>) => void; onAddMany?: (nodes: Omit<ModeMapNode, 'position'>[]) => void }
 
 /**
- * Палитра холста. По умолчанию — только то, что кладут на карту почти всегда: «Этот клиент»
- * (режимы и схемы из концептуализации, свои режимы терапевта) и фигуры. Весь каталог —
+ * Палитра холста. По умолчанию — только то, что кладут на карту почти всегда: режимы и схемы клиента
+ * из концептуализации, свои режимы терапевта и фигуры — свёртками (раскрыты только режимы). Весь каталог —
  * одной строкой внизу (PaletteCatalog). Поиск идёт по всему, включая закрытый каталог,
  * и показывает найденное плоским списком. Язык знаков — docs/design/PAPER_2026-11.md.
  */
@@ -42,10 +42,8 @@ export function ModeMapPalette({ onAdd, onAddMany }: Props) {
             : <p className="ds-empty mm2-pal-empty">Ничего не найдено</p>
         ) : (
           <>
-            <h3 className="mm2-pal-block">Этот клиент</h3>
             <PaletteClient onAdd={onAdd} onAddMany={onAddMany} />
             {mine.length > 0 && custom}
-            <h3 className="mm2-pal-block">Фигуры</h3>
             <PaletteFigures onAdd={onAdd} />
             <PaletteCatalog clientEmpty={clientEmpty} onAdd={onAdd}>{mine.length === 0 && custom}</PaletteCatalog>
           </>

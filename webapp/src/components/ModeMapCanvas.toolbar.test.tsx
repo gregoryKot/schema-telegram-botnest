@@ -164,12 +164,12 @@ describe('ModeMapCanvas — легенда и подсказки', () => {
     }
   });
 
-  it('подсказки (гайд) показаны по умолчанию и скрываются по кнопке', () => {
+  it('в тулбаре нет переключателя подсказок: их чипы стоят на холсте сами', () => {
     const { container } = renderCanvas({ initialNodes: [] });
-    expect(screen.getByText('Советы')).toBeTruthy();
-    clickToolbarButton(container, 'Подсказки: клиническая цепочка и советы');
-    expect(screen.queryByText('Советы')).toBeNull();
+    expect(container.querySelector('[aria-label="Подсказки: клиническая цепочка и советы"]')).toBeNull();
+    expect(container.querySelectorAll('.mm2-guide-chip')).toHaveLength(2);
   });
+
 });
 
 describe('ModeMapCanvas — шаблоны', () => {
