@@ -46,7 +46,6 @@
 
 
 ## Следующее
-- ⬜ **Ночной `browser-live` красный: `e2e-browser/live/link2.spec.ts:153` ищет кнопку `/Изменить →|Указать →/`** — #2200 вынес «Встречи» в шапку карточки, пустое состояние теперь «Указать» без стрелки; сценарий 6 ждёт 90 с (nightly 47219405927 на ветке #2244). Чинить — локатор под новую шапку.
 - ⬜ **Флейк `test/notify-from-other.e2e-spec.ts:119` (джоба `migrations`, живой Postgres)** — «два одновременных запроса теста»: один из параллельных `POST /api/therapy/request-ysq/:id` вернул ≥300 (run 47227764755 на #2244, дифф PR — только workflow); на main те же прогоны зелёные. Разобрать гонку создания `UserTask` `ysq_test`.
 - ⬜ **Концептуализация в облике справочника: имя клиента** — имя не склоняется, поэтому «цели клиента», «У клиента» вместо «Анны»; склонение имени — отдельно.
 - ⬜ **Убрать путь HELD-брони «ожидает оплаты»** — с 2026-12-03 новые брони его не получают (`heldUntil` всегда null в `src/booking/booking-pricing-path.ts`), код оставлен для броней, созданных до мержа: `booking.checkout.ts` (ветка Robokassa), `BookingPaidPage`, HELD-опрос. Удалять, когда в БД не останется HELD-броней с `heldUntil` в прошлом месяце; Robokassa для донатов и подписки не трогать.
@@ -176,6 +175,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Ночной `browser-live`: сценарий 6 `link2.spec.ts` искал «Изменить →/Указать →» после #2200** — локатор идёт через ссылку шапки «Встреч» (`.tk-eyebrow`, имя без стрелки), при «Изменить» — кнопка строки «Следующая сессия».
 - ✅ **Merge-драйвер бейслайна бандла не сводит `webapp:largest-chunk`** — `scripts/merge-json-ratchet-rules.mjs`: исключение `max` снято, самый тяжёлый чанк сводится суммой дельт, как `webapp:total-js`; тест `src/test-support/gates/merge-drivers.spec.ts` (сумма и контроль min/max).
 - ✅ **Удалить вкладку бегущих строк в админке** — `MarqueeSection` и `PATCH /api/site-content/admin/marquee` удалены, `GET /api/site-content` отдаёт только `heroPhoto`; строки `marqueeTopicsA/B` в `BookingSetting` остались мёртвыми (не читаются, колонки Prisma нет).
 - ✅ **Ночная `browser-smoke` ставит браузеры через apt** — `.github/workflows/nightly.yml` всё ещё зовёт `scripts/playwright-install-retry.sh`; в `ci.yml` джоба уже в контейнере `mcr.microsoft.com/playwright` (#1770), ночная падает на том же медленном зеркале. Сделано: `browser-smoke` и `browser-live` в `nightly.yml` — в том же образе, скрипт apt-установки удалён, тег образа во всех джобах держит `playwright-image.spec.ts`.
