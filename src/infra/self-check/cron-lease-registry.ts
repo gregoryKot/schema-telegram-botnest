@@ -30,4 +30,5 @@ export const CRON_LEASE_REGISTRY: Record<
   midnightPlanner: { window: 'hourly', cron: '0 0 * * *' },
   subscriptionChargeDue: { window: 'hourly', cron: '0 * * * *' },
   donationPiiRetention: { window: 'daily', cron: '17 4 * * *' },
+  searchConsoleSnapshot: { window: 'daily', cron: '40 4 * * *' },
 };

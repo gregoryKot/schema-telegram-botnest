@@ -1,0 +1,26 @@
+{
+  "d": [
+    {
+      "__type": "CrawlStats:#Microsoft.Bing.Webmaster.Api",
+      "Code2xx": 9998,
+      "Code4xx": 1,
+      "Code5xx": 1,
+      "CrawlErrors": 2,
+      "CrawledPages": 0,
+      "Date": "/Date(1796169600000-0700)/",
+      "InIndex": 1000,
+      "InLinks": 2048
+    },
+    {
+      "__type": "CrawlStats:#Microsoft.Bing.Webmaster.Api",
+      "Code2xx": 10,
+      "Code4xx": 50,
+      "Code5xx": 50,
+      "CrawlErrors": 50,
+      "CrawledPages": 0,
+      "Date": "/Date(1795132800000-0700)/",
+      "InIndex": 5,
+      "InLinks": 1
+    }
+  ]
+}

@@ -38,6 +38,7 @@ import { indexNowKeyMiddleware } from './indexnow/indexnow-key.middleware';
 import { configureUnifiedFrontend } from './unified-frontend.middleware';
 import { configureSitePages } from './site-pages.routes';
 import { SiteContentModule } from './site-content/site-content.module';
+import { SearchConsoleModule } from './search-console/search-console.module';
 import { DbOutageMonitorService } from './infra/db-outage.service';
 import { SelfCheckService } from './infra/self-check/self-check.service';
 
@@ -68,6 +69,7 @@ import { SelfCheckService } from './infra/self-check/self-check.service';
     BookingModule,
     ArticlesModule,
     SiteContentModule,
+    SearchConsoleModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: UserThrottlerGuard },
