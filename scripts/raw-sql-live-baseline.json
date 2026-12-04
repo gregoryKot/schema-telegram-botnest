@@ -168,5 +168,8 @@
   },
   "src/therapy/therapy-client-lock.ts": {
     "spec": "test/merge-client-join-race.e2e-spec.ts"
+  },
+  "src/therapy/ysq-request.ts": {
+    "spec": "test/notify-from-other.e2e-spec.ts"
   }
 }
