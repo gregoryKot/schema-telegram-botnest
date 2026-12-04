@@ -37,6 +37,17 @@ describe('SessionArchive', () => {
     expect(screen.queryByText('Сессия 1')).toBeNull();
   });
 
+  it('архив — свёрнутые строки с первой фразой; раскрыта свежая запись', () => {
+    const notes = rows(2).map((n, i) => ({ ...n, text: i ? 'Свежая. Вторая фраза' : 'Старая запись. Ещё' }));
+    render(<SessionArchive page={{ notes, total: 2 }} removeNote={vi.fn()} />);
+    const [older, fresh] = screen.getAllByRole('button', { expanded: undefined }).filter((b) => b.hasAttribute('aria-expanded'));
+    expect(older.getAttribute('aria-expanded')).toBe('false');
+    expect(older.textContent).toContain('Старая запись.');
+    expect(fresh.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('Свежая. Вторая фраза')).toBeTruthy();
+    expect(screen.queryByText('Старая запись. Ещё')).toBeNull();
+  });
+
   it('показано всё: строки о срезе нет, номера с единицы', () => {
     render(<SessionArchive page={{ notes: rows(3), total: 3 }} removeNote={vi.fn()} />);
     expect(screen.queryByRole('note')).toBeNull();
@@ -64,6 +75,8 @@ describe('SessionArchive', () => {
   it('«✕» спрашивает подтверждение; «Отмена» не удаляет, «Удалить» удаляет', async () => {
     const removeNote = vi.fn().mockResolvedValue(undefined);
     render(<SessionArchive page={{ notes: rows(2), total: 2 }} removeNote={removeNote} />);
+    expect(screen.getAllByLabelText('Удалить заметку')).toHaveLength(1); // раскрыта только свежая
+    for (const b of screen.getAllByRole('button', { expanded: false })) fireEvent.click(b);
     fireEvent.click(screen.getAllByLabelText('Удалить заметку')[0]);
     expect(removeNote).not.toHaveBeenCalled();
     expect(screen.getByText('Удалить заметку?')).toBeTruthy();
@@ -83,7 +96,7 @@ describe('SessionArchive', () => {
     const takeFocus = vi.fn(() => 2);
     const { container } = render(<SessionArchive page={{ notes: rows(3), total: 3 }} removeNote={vi.fn()} takeFocus={takeFocus} />);
     expect(scroll).toHaveBeenCalledTimes(1);
-    expect(container.querySelector('.tb-tl-row--focus')?.textContent).toContain('заметка 2');
+    expect(container.querySelector('.tsd-fold--focus')?.textContent).toContain('заметка 2');
     expect(takeFocus).toHaveBeenCalledTimes(1);
   });
 
@@ -92,7 +105,7 @@ describe('SessionArchive', () => {
     const open = (removeNote = vi.fn()) => render(<SessionArchive page={{ notes: rows(100), total: 105 }} removeNote={removeNote} takeFocus={() => 900} clientId={42} />);
     const confirmDelete = async (container: HTMLElement) => {
       await screen.findByText('ранняя заметка');
-      fireEvent.click(container.querySelector('.tb-tl-row--focus [aria-label="Удалить заметку"]')!);
+      fireEvent.click(container.querySelector('.tsd-fold--focus [aria-label="Удалить заметку"]')!);
       expect(screen.getByText(/^Заметка о сессии 3 от 4 .+ 2025 удалится насовсем\.$/)).toBeTruthy();
       fireEvent.click(screen.getByText('Удалить'));
     };
@@ -124,9 +137,9 @@ describe('SessionArchive', () => {
       const { container } = open();
       expect(await screen.findByText('ранняя заметка')).toBeTruthy();
       expect(api.getTherapistNote).toHaveBeenCalledWith(42, 900);
-      const row = container.querySelector('.tb-tl-row--focus')!;
+      const row = container.querySelector('.tsd-fold--focus')!;
       expect(row.textContent).toContain('Сессия 3');
-      expect(row.nextElementSibling).toBeNull(); // раньше всех показанных — в конце
+      expect(row.parentElement!.nextElementSibling).toBeNull(); // раньше всех показанных — в конце
       expect(scroll).toHaveBeenCalled();
     });
 

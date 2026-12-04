@@ -20,19 +20,21 @@ describe('Задания клиента — одна залитая кнопка
     const d = makeClientDetail({ selectedClient: makeClient({ telegramId: 7 }), clientTasks: clientTasks as never });
     render(<MemoryRouter><ClientQuickActions detail={d} /><ClientTasksTab detail={d} onAssign={vi.fn()} /></MemoryRouter>);
   };
+  // Свёртка «Назначить из шаблона» — раскрытие списка (aria-expanded), а не кнопка назначения.
+  const assignButtons = () => screen.queryAllByRole('button', { name: /Назначить/ }).filter((b) => !b.hasAttribute('aria-expanded'));
   const filled = () => screen.queryAllByRole('button').filter((b) => b.classList.contains('ds-btn') && !b.classList.contains('ds-btn--secondary') && !b.classList.contains('ds-btn--icon'));
 
   it.each([true, false])('пустые задания (телефон: %s) — залита только «+ Заметка» шапки', (isPhone) => {
     phone.value = isPhone;
     renderScreen([]);
     expect(filled().map((b) => b.textContent)).toEqual(['+ Заметка']);
-    expect(screen.queryAllByRole('button', { name: /Назначить/ })).toHaveLength(0);
+    expect(assignButtons()).toHaveLength(0);
   });
 
   it('телефон, есть задания — вкладка своей кнопки назначения не несёт', () => {
     phone.value = true;
     renderScreen([task]);
-    expect(screen.queryAllByRole('button', { name: /Назначить/ })).toHaveLength(0);
+    expect(assignButtons()).toHaveLength(0);
     expect(filled().map((b) => b.textContent)).toEqual(['+ Заметка']);
   });
 });
