@@ -14,7 +14,7 @@ export const PRACTICE_PREVIEW = {
   description:
     'Онлайн-консультации в подходе схема-терапии. Работа с тем, что мешает жить: ' +
     'тревогой, самооценкой, отношениями. Первая встреча бесплатно.',
-  image: 'https://kotlarewski.gr/og-cover-v4.jpg',
+  image: 'https://kotlarewski.gr/og-cover-v5.jpg',
   imageAlt: 'Григорий Котляревский – схема-терапия онлайн',
 } as const;
 

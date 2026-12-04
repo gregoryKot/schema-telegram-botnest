@@ -62,17 +62,17 @@ describe('главная визитки kotlarewski.gr', () => {
 
   it('og:image и twitter:image — с собственного домена, не с CDN', () => {
     expect(meta('property', 'og:image')).toBe(
-      'https://kotlarewski.gr/og-cover-v4.jpg',
+      'https://kotlarewski.gr/og-cover-v5.jpg',
     );
     expect(meta('name', 'twitter:image')).toBe(
-      'https://kotlarewski.gr/og-cover-v4.jpg',
+      'https://kotlarewski.gr/og-cover-v5.jpg',
     );
     expect(html).not.toContain('jsdelivr');
   });
 
   it('файл обложки лежит в public и его размер совпадает с og:image:width/height', () => {
     const size = jpegSize(
-      readFileSync(join(WEBAPP, 'public', 'og-cover-v4.jpg')),
+      readFileSync(join(WEBAPP, 'public', 'og-cover-v5.jpg')),
     );
     expect(size).toEqual({ width: 1200, height: 630 });
     expect(meta('property', 'og:image:width')).toBe(String(size.width));
@@ -288,7 +288,7 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
 
   it('каждая страница визитки — с карточкой визитки', async () => {
     expect(PRACTICE_PREVIEW_PAGES).toEqual(
-      expect.arrayContaining(['/', '/reviews', '/book', '/donate', '/privacy']),
+      expect.arrayContaining(['/', '/privet', '/reviews', '/book', '/donate', '/privacy']),
     );
     for (const path of PRACTICE_PREVIEW_PAGES) {
       expect([path, (await run('kotlarewski.gr', path)).image]).toEqual([
