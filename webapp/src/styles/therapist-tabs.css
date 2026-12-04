@@ -125,7 +125,7 @@
 
 /* «План работы» (#1337, префикс pl-), стиль D: цель — тихая serif-строка правой колонки; пункт — строка между линиями:
    serif-текст и тихая строка под ним, справа статус точкой и словом (тап — меню), «⋯». */
-.pl-status-line { margin-bottom: 0; }
+.pl-status-line { margin-bottom: -16px; } /* до колонок — 16, а не зазор страницы 32 */
 .pp-block.pl-goals { display: flex; flex-direction: column; padding: 0; border: 0; background: none; }
 .pl-goals-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 24px; }
 .pl-goal-area { width: 100%; margin-top: 4px; padding: 2px 0; box-sizing: border-box; border: 0; border-radius: 0; resize: none; font: 400 22px/1.3 var(--serif); color: var(--text); background: transparent; field-sizing: content; }

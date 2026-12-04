@@ -80,7 +80,7 @@
 }
 
 /* ── Шапка вкладки — одна тихая строка: «Сохранено…», видит ли клиент схему, «Показать/Скрыть»; справа «Схема» и «⋯». ── */
-.tcp-status-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 52px; margin-bottom: 4px; font-size: 13px; color: var(--text-sub); }
+.tcp-status-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 44px; margin-bottom: 4px; font-size: 13px; color: var(--text-sub); }
 .tcp-status-info { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-width: 0; }
 .tcp-status-saved { display: flex; align-items: center; min-height: 44px; }
 .tcp-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); }
@@ -104,9 +104,6 @@
 /* ── Схема и раскрывашки под содержанием ── */
 .tcp-graph { padding: var(--space-8) 0; }
 /* Пустая схема: сцена и кнопка стоят сразу под сводкой — «Как читать схему» приходит вместе с диаграммой. */
-/* Верхний отступ вкладки — как у ds-page: 40 на ноутбуке, на телефоне 20 из
-   .page-inner-wide (index.css); u-pt40 из shared/utilities.css держал 40 и там. */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .page-inner-wide.tcp-page { padding-top: 40px; } }
 /* Компьютер: «Как читать схему» — не полоса во всю ширину, а компактная
    раскрывашка по содержимому без рамки (как до волны #906: маленькая ссылка);
    открытая — на ширину колонки, чтобы читался текст. */
