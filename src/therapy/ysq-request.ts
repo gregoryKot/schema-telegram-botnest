@@ -1,29 +1,20 @@
-import { ConflictException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { inSerializableTx } from '../prisma/serializable-retry';
 import { NotificationService } from '../notification/notification.service';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { encrypt } from '../utils/crypto';
 
-// Запрос терапевта «пройдите тест на схемы» (YSQ) — это задание клиенту
-// (`UserTask`, type `ysq_test`, assignedBy = терапевт). QA 2026-11 (К1): раньше
-// запрос был только сообщением Telegram-бота, у аккаунта без Telegram очередь
-// его отменяла, а терапевт видел «✓ Запрос отправлен». Задание видно клиенту на
-// обеих площадках (блок «От терапевта»), ведёт в тест и закрывается само, когда
-// тест сохранён (`YsqService.saveYsqResult`, та же транзакция). Сообщение в
-// Telegram осталось вторым каналом — кому есть куда его доставить.
+// Запрос терапевта «пройдите тест на схемы» (YSQ) — задание клиенту
+// (`UserTask`, type `ysq_test`, assignedBy = терапевт): видно на обеих
+// площадках (блок «От терапевта»), ведёт в тест и закрывается само, когда тест
+// сохранён (`YsqService.saveYsqResult`). Сообщение в Telegram — второй канал.
 //
 // Один источник правды о запросе — открытое задание пары «терапевт → клиент»:
 // по нему и дедуп (повтор, пока тест не пройден, — тихий no-op), и признак
-// `ysqRequestPending` в карточке клиента. Второй терапевт клиента чужого
-// задания не видит: фильтр по assignedBy. Терапевт снимает запрос, удалив
-// задание (assigned-task.ts).
-//
-// Сообщение в личку дедуплицируется по клиенту: пока предыдущее не отправлено,
-// второе не ставится (аудит 2026-10: на каждый тап уходило новое DM).
-// «Проверка + вставка» задания — одна Serializable-транзакция с ретраем
-// (`inSerializableTx`): из двух параллельных запросов второй получает P2034,
-// перечитывает и видит задание первого — второго задания и DM нет.
+// `ysqRequestPending` в карточке; чужого задания второй терапевт не видит,
+// снимают запрос удалением задания (assigned-task.ts). DM — дедуп по клиенту.
+// «Проверка + вставка» — под advisory-локом пары: второй запрос ждёт коммита
+// первого и видит его задание (SSI-ретрай исчерпывался раньше коммита → 409).
 
 /** UserTask.type задания «пройти тест на схемы». */
 export const YSQ_TASK_TYPE = 'ysq_test';
@@ -47,6 +38,18 @@ export async function isOwnYsqRequestPending(
   return open > 0;
 }
 
+/** Лок пары «терапевт → клиент» до конца транзакции; `$executeRaw`: `void` драйвер не читает. */
+export async function lockYsqRequest(
+  tx: Pick<Prisma.TransactionClient, '$executeRaw'>,
+  therapistId: bigint,
+  clientId: bigint,
+): Promise<void> {
+  const key = `ysq-request:${therapistId}:${clientId}`;
+  await tx.$executeRaw(
+    Prisma.sql`SELECT pg_advisory_xact_lock(hashtext(${key}))`,
+  );
+}
+
 export interface YsqRequestDeps {
   prisma: PrismaService;
   notifications: NotificationService;
@@ -61,17 +64,14 @@ export async function requestYsq(
   await relations.assertHasClient(therapistId, clientId);
   if (clientId < 0n) return; // Офлайн-клиент: аккаунта нет, тест пройти негде
   const text = encrypt(YSQ_TASK_TEXT) ?? YSQ_TASK_TEXT;
-  const created = await inSerializableTx(
-    prisma,
-    async (tx) => {
-      if (await isOwnYsqRequestPending(tx, therapistId, clientId)) return false;
-      await tx.userTask.create({
-        data: { ...pair(therapistId, clientId), text },
-      });
-      return true;
-    },
-    () => new ConflictException('Запрос уже отправляется из другого окна'),
-  );
+  const created = await prisma.$transaction(async (tx) => {
+    await lockYsqRequest(tx, therapistId, clientId);
+    if (await isOwnYsqRequestPending(tx, therapistId, clientId)) return false;
+    await tx.userTask.create({
+      data: { ...pair(therapistId, clientId), text },
+    });
+    return true;
+  });
   if (!created) return;
   if (await notifications.hasPending(clientId, NOTIFY_TYPE)) return;
   const therapist = await prisma.user.findUnique({

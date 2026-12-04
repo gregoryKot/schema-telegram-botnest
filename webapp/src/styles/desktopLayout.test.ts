@@ -19,7 +19,6 @@ const NEED_DESKTOP = ['.ds-sheet-head--page:cabinet.css', '.cw-thing', '.cm-body
 const C = /display:\s*contents/;
 const PHONE_SAME: [string, RegExp | null, RegExp | null][] = [
   ['.cp-open-card', C, null], // дыхание: обёртка не в flex-gap (внутри — лист .qb, правила для .ds-card в ней нет)
-  ['.tb-tab-title .ds-sub', null, /margin/],
   ['.ap-home', /display:\s*none/, /display:\s*inline-flex/],
 ];
 
@@ -55,7 +54,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'pages/InstallPage.tsx': ['own', '.ds-btn.ip-cta'], // во всю колонку шагов /install
   'sections/today/AllTasksOverlay.tsx': ['own', '.sk-wide-btn'], // «+ Поставить цель» во всю колонку листа «задания» (b20)
   'components/plans/PlanConfirm.tsx': ['own', '.sk-ics'], // «Сохранить план» и календарь — во всю колонку разворота (b20)
-  'components/therapist/ClientSessionsTab.tsx': ['content', '.ds-btn.tb-save'], // «Сохранить итог сессии»: на телефоне во всю ширину, на ≥768 по тексту
+  'components/therapist/ClientSessionsTab.tsx': ['content', '.ds-btn.tsd-save'], // «Сохранить итог сессии»: на телефоне во всю ширину, на ≥768 по тексту
   'components/TaskCreateSheet.tsx': ['content', '.sk-submit .ds-btn'], // полоса внизу листа: справа по содержимому (b20)
   'components/journey/WebJourneyHero.tsx': ['content', '.ds-btn.jr-hero-cta'], // пустой «Мой путь»: «Оценить день» по тексту на ≥768
   'journey/JourneyItemDetail.tsx': ['content', '.ds-btn.jr-share'], // shared: «Поделиться карточкой» — на телефоне во всю ширину, на ≥768 по тексту

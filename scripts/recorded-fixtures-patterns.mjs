@@ -12,6 +12,7 @@ export const PARSER_PATH_PATTERNS = [
   /^src\/auth\/providers\/(?!types\.ts$|registry\.ts$)[^/]+\.ts$/,
   /^src\/channel\/targets\/[^/]+\.ts$/,
   /\/[^/]*webhook[^/]*\.ts$/,
+  /^src\/search-console\/[^/]+\.client\.ts$/,
   // Точечные добавления: парсеры, которых сигналы содержимого (fetch(/.json()/
   // createHmac()) не видят по форме кода:
   // - robokassa.service.ts: подпись md5(outSum:invId:pass), не HMAC и не JSON;

@@ -1,0 +1,16 @@
+{
+  "siteEntry": [
+    {
+      "siteUrl": "sc-domain:schemehappens.ru",
+      "permissionLevel": "siteFullUser"
+    },
+    {
+      "siteUrl": "https://kotlarewski.gr/",
+      "permissionLevel": "siteOwner"
+    },
+    {
+      "siteUrl": "https://old.example.com/",
+      "permissionLevel": "siteUnverifiedUser"
+    }
+  ]
+}

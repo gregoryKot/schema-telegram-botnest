@@ -12,7 +12,7 @@ afterEach(() => cleanup());
 
 const GROUPS: RecordGroup[] = [{
   id: 'impaired_autonomy', title: 'Нарушенная автономия', hint: 'Неуспешность',
-  items: [{ kind: 'schema', id: 'failure', name: 'Неуспешность', title: 'Неуспешность', sub: 'Я хуже других', note: 'Я хуже других', group: 'Нарушенная автономия', alias: '', filled: true }],
+  items: [{ kind: 'schema', id: 'failure', term: 'Неуспешность', name: 'Неуспешность', title: 'Неуспешность', sub: 'Я хуже других', note: 'Я хуже других', group: 'Нарушенная автономия', alias: '', filled: true }],
 }];
 const detail = () => makeClientDetail({ activeSchemaIds: ['failure'], concept: partialConcept({ schemaIds: ['failure'] }) });
 

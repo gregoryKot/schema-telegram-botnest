@@ -1,0 +1,23 @@
+{
+  "rows": [
+    {
+      "keys": [
+        "схема терапия"
+      ],
+      "clicks": 12,
+      "impressions": 340,
+      "ctr": 0.035,
+      "position": 8.2
+    },
+    {
+      "keys": [
+        "режимы <схем>"
+      ],
+      "clicks": 0,
+      "impressions": 90,
+      "ctr": 0,
+      "position": 21
+    }
+  ],
+  "responseAggregationType": "auto"
+}

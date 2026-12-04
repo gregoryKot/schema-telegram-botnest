@@ -2,12 +2,15 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { practicePreviewHtml } from '../practice-preview';
 import {
-  buildArticleBody,
-  buildArticleJsonLd,
   buildArticlesListBody,
   injectSeo,
   lastModified,
 } from './article-seo.render';
+import {
+  buildArticleBody,
+  buildArticleByline,
+  buildArticleJsonLd,
+} from './article-seo.page';
 
 const ARTICLE = {
   slug: 'a-b',
@@ -17,11 +20,16 @@ const ARTICLE = {
   date: new Date('2025-05-10T00:00:00.000Z'),
 };
 
+const articleNode = (ld: ReturnType<typeof buildArticleJsonLd>) =>
+  ld['@graph'][0] as { datePublished?: string; dateModified?: string };
+
 describe('lastModified / buildArticleJsonLd', () => {
   it('берёт более позднюю дату: updatedAt после date', () => {
     const updatedAt = new Date('2026-09-01T00:00:00.000Z');
     expect(lastModified({ ...ARTICLE, updatedAt })).toEqual(updatedAt);
-    const ld = buildArticleJsonLd({ ...ARTICLE, updatedAt }, 'https://x/y');
+    const ld = articleNode(
+      buildArticleJsonLd({ ...ARTICLE, updatedAt }, 'https://x/y'),
+    );
     expect(ld.datePublished).toBe('2025-05-10T00:00:00.000Z');
     expect(ld.dateModified).toBe('2026-09-01T00:00:00.000Z');
   });
@@ -34,9 +42,9 @@ describe('lastModified / buildArticleJsonLd', () => {
   it('без updatedAt или с null → дата публикации', () => {
     expect(lastModified(ARTICLE)).toEqual(ARTICLE.date);
     expect(lastModified({ ...ARTICLE, updatedAt: null })).toEqual(ARTICLE.date);
-    expect(buildArticleJsonLd(ARTICLE, 'https://x/y').dateModified).toBe(
-      '2025-05-10T00:00:00.000Z',
-    );
+    expect(
+      articleNode(buildArticleJsonLd(ARTICLE, 'https://x/y')).dateModified,
+    ).toBe('2025-05-10T00:00:00.000Z');
   });
 
   it('date строкой тоже работает', () => {
@@ -46,10 +54,73 @@ describe('lastModified / buildArticleJsonLd', () => {
   });
 });
 
+describe('автор и путь статьи', () => {
+  const ld = buildArticleJsonLd(
+    ARTICLE,
+    'https://schemehappens.ru/articles/a-b',
+  );
+  const json = JSON.stringify(ld);
+
+  it('автор и издатель — один Person с @id визитки, как в index.html', () => {
+    const html = readFileSync(
+      join(__dirname, '../../webapp/index.html'),
+      'utf8',
+    );
+    expect(html).toContain('"@id": "https://kotlarewski.gr/#person"');
+    expect(json).toContain(
+      '"author":{"@type":"Person","@id":"https://kotlarewski.gr/#person"',
+    );
+    expect(json).toContain(
+      '"publisher":{"@id":"https://kotlarewski.gr/#person"}',
+    );
+    expect(json).toContain('https://t.me/SchemeHappens');
+  });
+
+  it('хлебные крошки: Главная → Статьи → статья', () => {
+    const crumbs = (
+      ld['@graph'][1] as { itemListElement: { name: string; item: string }[] }
+    ).itemListElement;
+    expect(crumbs.map((c) => c.item)).toEqual([
+      'https://schemehappens.ru/',
+      'https://schemehappens.ru/articles',
+      'https://schemehappens.ru/articles/a-b',
+    ]);
+    expect(crumbs[2].name).toBe('Заголовок');
+  });
+});
+
+describe('buildArticleByline', () => {
+  it('автор со ссылкой на визитку и дата публикации', () => {
+    const html = buildArticleByline(ARTICLE);
+    expect(html).toContain(
+      '<a href="https://kotlarewski.gr">Григорий Котляревский</a>',
+    );
+    expect(html).toContain('работает в подходе схема-терапия');
+    expect(html).toContain('<time datetime="2025-05-10">10 мая 2025');
+    expect(html).not.toContain('Обновлено');
+  });
+
+  it('правка в другой день → «Обновлено» с её датой; в тот же день — нет', () => {
+    const later = {
+      ...ARTICLE,
+      updatedAt: new Date('2026-09-01T12:00:00.000Z'),
+    };
+    expect(buildArticleByline(later)).toContain(
+      'Обновлено: <time datetime="2026-09-01">',
+    );
+    const same = {
+      ...ARTICLE,
+      updatedAt: new Date('2025-05-10T18:00:00.000Z'),
+    };
+    expect(buildArticleByline(same)).not.toContain('Обновлено');
+  });
+});
+
 describe('buildArticleBody', () => {
   it('заголовок, лид, текст; <script> вырезан', () => {
     const html = buildArticleBody(ARTICLE);
     expect(html).toContain('<h1>Заголовок</h1>');
+    expect(html).toContain('Автор — <a href="https://kotlarewski.gr">');
     expect(html).toContain('<p>Текст</p>');
     expect(html).not.toContain('alert(1)');
   });
@@ -135,7 +206,9 @@ describe('injectSeo', () => {
     expect(out).toContain(
       '<meta name="twitter:description" content="D &lt;d&gt;" />',
     );
-    expect(out).toContain('<div id="root"><p>тело $& </p></div>');
+    expect(out).toContain(
+      '<div id="root"><div class="seo-text"><p>тело $& </p></div></div>',
+    );
     expect(out).toContain('<script type="application/ld+json">');
     expect(out).not.toContain('</script><b>');
     expect(out).not.toContain('old');
@@ -189,8 +262,9 @@ describe('injectSeo', () => {
     it('тело статьи встаёт в #root на место экрана загрузки', () => {
       expect(source).toContain('<div id="root"><div id="boot">');
       const out = injectSeo(source, { ...page, bodyHtml: '<p>тело</p>' });
-      expect(out).toContain('<div id="root"><p>тело</p></div>');
-      expect(out).not.toContain('id="boot"');
+      expect(out).toContain('<div id="root"><div id="boot">');
+      expect(out).toContain('<div class="seo-text"><p>тело</p></div></div>');
+      expect(source).toMatch(/\.seo-text\s*\{\s*display:\s*none/);
     });
   });
 });

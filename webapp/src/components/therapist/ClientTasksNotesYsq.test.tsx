@@ -5,9 +5,6 @@ import { ClientTasksTab } from './ClientTasksTab';
 import { ClientNotesTab } from './ClientNotesTab';
 import { ClientYSQTab } from './ClientYSQTab';
 import type { ClientData, TherapyClientSummary, UserTask } from '../../api';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { PHONE_MEDIA } from '../../utils/phoneLayout';
 import { makeClientDetail } from './clientDetail.test-helpers';
 
 afterEach(cleanup);
@@ -26,12 +23,16 @@ const ysqData: ClientData = {
   name: null, mySchemaIds: [], myModeIds: [], ysqActiveSchemaIds: [], ysqHistory: [YSQ_RUN], ysqCompletedAt: YSQ_RUN.completedAt,
 };
 
+/** «Сделанные и закрытые» свёрнуты: раскрыть, чтобы увидеть их строки. */
+const openClosed = () => fireEvent.click(screen.getByRole('button', { name: /Сделанные и закрытые/ }));
+
 describe('ClientTasksTab', () => {
   it('считает активные, склоняет подпись', () => {
     const detail = detailOf({ clientTasks: [task(1, {}), task(2, {}), task(3, { done: true, completedAt: '2026-10-05T10:00:00Z' })] });
     render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
-    expect(screen.getByText('2')).toBeTruthy();
-    expect(screen.getByText('активных домашних задания')).toBeTruthy();
+    expect(screen.getByText('2 активных')).toBeTruthy();
+    expect(screen.queryByText('Выполнено')).toBeNull(); // сделанные — в свёртке
+    openClosed();
     expect(screen.getByText('Выполнено')).toBeTruthy();
   });
 
@@ -59,6 +60,7 @@ describe('ClientTasksTab', () => {
   it('статус задания — ярлык pp-tag только у отличного от «В работе», квадрата-«чекбокса» нет', () => {
     const detail = detailOf({ clientTasks: [task(1, {}), task(2, { done: true, completedAt: '2026-10-05T10:00:00Z' })], setShowAssign: vi.fn() });
     const { container } = render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
+    openClosed();
     expect(container.querySelector('.tb-check')).toBeNull();
     const rows = [...container.querySelectorAll('.tb-task')];
     expect(rows).toHaveLength(2);
@@ -94,7 +96,8 @@ describe('ClientTasksTab — «не вышло» и прогресс серии'
       setShowAssign: vi.fn(),
     });
     render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
-    expect(screen.getByText('активное домашнее задание')).toBeTruthy();
+    expect(screen.getByText('1 активное')).toBeTruthy();
+    openClosed();
     expect(screen.getByText('Не вышло')).toBeTruthy();
     expect(screen.getByText('закрыто 5 октября · 1 из 3 дней')).toBeTruthy();
     const rows = screen.getAllByText(/открытое|Отмечать потребности/).map(n => n.textContent);
@@ -133,29 +136,42 @@ describe('ClientNotesTab', () => {
 // вкладке шапки (решение #902 для «Концептуализации» распространено на все);
 // пустые состояния — общий ds-empty, а не свой курсив/центровка.
 describe('вкладки без заголовков, пустые состояния — ds-empty (#906)', () => {
-  it('«Записи клиента»: h2 для компьютера, рядом фильтр; пустая категория — ds-empty', () => {
+  it('«Записи клиента»: без заголовка, фильтр подвкладками; пустая категория — ds-empty', () => {
     const { container } = render(<ClientNotesTab
       clientDiary={[{ type: 'gratitude', date: '2026-10-02', excerpt: 'спасибо за день' }]}
       clientModeNotesData={[]}
       clientSchemaNotesData={[]}
     />);
-    // h2 в разметке (на ≥768 виден, на телефоне его прячет CSS); фильтр — в одной строке с ним
-    const head = container.querySelector('.ds-page > .tb-notes-head')!;
-    expect(head.children[0].querySelector('h2.tb-tab-h')?.textContent).toBe('Записи клиента');
-    expect(head.children[0].classList.contains('tb-tab-title--desk')).toBe(true);
-    expect(head.children[1].matches('[role="tablist"].lt-quiet')).toBe(true);
+    expect(container.querySelector('h2')).toBeNull();
+    expect(container.querySelector('.ds-page > .lt [role="tablist"]')).not.toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: /Схемы/ }));
     expect(screen.getByText('В этой категории записей нет').classList.contains('ds-empty')).toBe(true);
   });
 
-  it('therapist-tabs.css: заголовок вкладки скрыт только под PHONE_MEDIA (≤767 и телефон в альбомной)', () => {
-    const css = readFileSync(join(__dirname, '../../styles/therapist-tabs.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const at = css.indexOf(`@media ${PHONE_MEDIA}`);
-    expect(at).toBeGreaterThan(-1);
-    const phone = css.slice(at);
-    expect(phone).toMatch(/\.tb-tab-h, \.tb-tab-title--desk \{ display: none; \}/);
-    expect(phone).toMatch(/\.tb-notes-head \{ display: contents; \}/);
-    expect(css.slice(0, at)).not.toMatch(/\.tb-(tab-h|tab-title--desk|notes-head)[^{]*\{[^}]*display/);
+  it('«Записи клиента»: после встречи — цветной лист с датой встречи, раньше — тихий список, карточки — свёрткой', () => {
+    const { container } = render(<ClientNotesTab meetingDay="2026-11-27"
+      clientDiary={[
+        { type: 'gratitude', date: '2026-11-29', excerpt: 'после встречи' },
+        { type: 'gratitude', date: '2026-11-18', excerpt: 'до встречи' },
+      ]}
+      clientModeNotesData={[{ modeId: 'x', triggers: 'шум', feelings: '', thoughts: '', needs: '', behavior: '', origins: '', healthyView: '', modeFunction: '', needsMet: '' }]}
+      clientSchemaNotesData={[]}
+    />);
+    expect(container.querySelector('.tn-eyebrow')!.textContent).toMatch(/^После встречи 27 ноя\S* · 1$/);
+    expect(container.querySelector('.tn-sheet')!.textContent).toContain('после встречи');
+    expect(container.querySelector('.tn-quiet')!.textContent).toContain('до встречи');
+    expect(screen.getByRole('button', { name: /Карточки/ }).getAttribute('aria-expanded')).toBe('true');
+    expect(container.querySelector('.tn-side')!.textContent).toContain('Режим-карточка');
+  });
+
+  it('«Записи клиента» без встречи — листа нет, всё тихим списком', () => {
+    const { container } = render(<ClientNotesTab
+      clientDiary={[{ type: 'gratitude', date: '2026-11-29', excerpt: 'спасибо' }]}
+      clientModeNotesData={[]} clientSchemaNotesData={[]}
+    />);
+    expect(container.querySelector('.tn-sheet')).toBeNull();
+    expect(screen.queryByText(/После встречи/)).toBeNull();
+    expect(container.querySelector('.tn-quiet')!.textContent).toContain('спасибо');
   });
 
   it('«Записи клиента» без единой записи — ds-empty', () => {
@@ -163,17 +179,33 @@ describe('вкладки без заголовков, пустые состоя�
     expect(screen.getByText(/Записи, которыми он поделился/).classList.contains('ds-empty')).toBe(true);
   });
 
-  it('YSQ с прохождениями: h2 «Тест на схемы» для компьютера, строка прохождений и действия остаются', () => {
+  it('YSQ с прохождениями: без заголовка — тихая строка «Опросник Янга · пройден … · 1 раз», действия остаются', () => {
     const { container } = render(<ClientYSQTab
       clientData={ysqData} selectedClient={client(7)} selfSchemaIds={[]} ysqSchemaIds={['failure']}
       ysqRequested={false} ysqError="" exportCopied={false} handleRequestYsq={vi.fn()} handleExport={vi.fn()}
     />);
-    expect(container.querySelector('h2.tb-tab-h')?.textContent).toBe('Тест на схемы');
-    // подпись видна и на телефоне: wrapper заголовка целиком не прячется
-    expect(container.querySelector('.tb-tab-title')!.classList.contains('tb-tab-title--desk')).toBe(false);
-    expect(screen.getByText(/1 прохождение · последнее/)).toBeTruthy();
+    expect(container.querySelector('h2')).toBeNull();
+    const parts = [...container.querySelectorAll('.tcp-status-info > span:not(.tcp-status-dot)')].map(e => e.textContent);
+    expect(parts[0]).toBe('Опросник Янга');
+    expect(parts[1]).toMatch(/^пройден 1 окт/);
+    expect(parts[2]).toBe('1 раз');
     expect(screen.getByRole('button', { name: 'Экспорт' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Запросить повтор' })).toBeTruthy();
     expect(screen.queryByText(/экспортировать нечего/)).toBeNull();
+  });
+
+  it('YSQ: выраженные — в листе, невыраженные — свёрнутой строкой «Не выражены N»', () => {
+    const data: ClientData = { ...ysqData, ysqHistory: [{ ...YSQ_RUN, scores: [{ id: 'failure', pct5plus: 70 }, { id: 'mistrust', pct5plus: 10, avg: 2 }] }] };
+    const { container } = render(<ClientYSQTab
+      clientData={data} selectedClient={client(7)} selfSchemaIds={[]} ysqSchemaIds={[]}
+      ysqRequested={false} ysqError="" exportCopied={false} handleRequestYsq={vi.fn()} handleExport={vi.fn()}
+    />);
+    expect(container.querySelectorAll('.ty-sheet > .ty-row')).toHaveLength(1);
+    const fold = screen.getByRole('button', { name: /Не выражены/ });
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    expect(container.querySelector('.tab-fold-body')).toBeNull();
+    fireEvent.click(fold);
+    expect(container.querySelector('.tab-fold-body .ty-row:not(.is-active)')).not.toBeNull();
   });
 
   it('YSQ с прохождениями, пустой концепт: «Экспорт» недоступен, причина строкой', () => {

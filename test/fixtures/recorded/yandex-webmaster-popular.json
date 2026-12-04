@@ -1,0 +1,22 @@
+{
+  "queries": [
+    {
+      "query_id": "a08b",
+      "query_text": "схема-терапия",
+      "indicators": {
+        "TOTAL_SHOWS": 120.0,
+        "TOTAL_CLICKS": 7.0
+      }
+    },
+    {
+      "query_id": "b19c",
+      "query_text": "режимы <схем>",
+      "indicators": {
+        "TOTAL_SHOWS": 40.5
+      }
+    }
+  ],
+  "date_from": "2026-11-06",
+  "date_to": "2026-12-03",
+  "count": "300"
+}

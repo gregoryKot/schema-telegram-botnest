@@ -64,7 +64,6 @@ import type {
   ArticleSummary,
   Article,
   ArticleDto,
-  MarqueeTopic,
   AuditedPhrase,
   HealthyAdultPhrase,
   ChannelSchedule,
@@ -98,7 +97,6 @@ export type {
   ArticleSummary,
   Article,
   ArticleDto,
-  MarqueeTopic,
   AuditedPhrase,
   HealthyAdultPhrase,
   ChannelSchedule,
@@ -230,10 +228,9 @@ export const api = {
   adminCreateArticle: (key: string, dto: ArticleDto) => adminReq<Article>('POST', '/api/articles/admin', key, dto),
   adminUpdateArticle: (key: string, id: number, dto: Partial<ArticleDto>) => adminReq<Article>('PATCH', `/api/articles/admin/${id}`, key, dto),
   adminDeleteArticle: (key: string, id: number) => adminReq<void>('DELETE', `/api/articles/admin/${id}`, key),
-  // Site content (hero photo, marquee topics)
+  // Site content (hero photo)
   getSiteContent:    () => get<SiteContent>('/api/site-content'),
   adminSetHeroPhoto: (key: string, dataUri: string) => adminReq<{ ok: true }>('PATCH', '/api/site-content/admin/hero-photo', key, { dataUri }),
-  adminSetMarquee:   (key: string, group: 'A' | 'B', topics: MarqueeTopic[]) => adminReq<{ ok: true }>('PATCH', '/api/site-content/admin/marquee', key, { group, topics }),
   // Healthy-adult channel phrases
   adminListPhrases:  (key: string) => adminReq<HealthyAdultPhrase[]>('GET', '/api/healthy-adult/admin/list', key),
   adminCreatePhrase: (key: string, text: string) => adminReq<HealthyAdultPhrase>('POST', '/api/healthy-adult/admin', key, { text }),

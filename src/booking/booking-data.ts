@@ -6,9 +6,8 @@ import type { BookingAccount, CreateBookingDto } from './booking.types';
 import type { BookingPricePath } from './booking-pricing-path';
 
 /**
- * Строка новой брони для INSERT: бесплатная сессия и платная не в рублях
- * подтверждены сразу, платная в рублях держится HELD до `heldUntil`; PII
- * зашифрована. Вынесено из booking.service.ts (правило №10).
+ * Строка новой брони для INSERT: новая бронь всегда CONFIRMED (HELD больше не
+ * создаётся, см. resolveBookingPrice); PII зашифрована.
  */
 export function buildBookingData(
   dto: CreateBookingDto,
@@ -24,10 +23,7 @@ export function buildBookingData(
       clientContact: dto.clientContact,
       clientChannel: dto.clientChannel ?? null,
       message: dto.message ?? null,
-      status:
-        opts.isFree || opts.manual
-          ? BookingStatus.CONFIRMED
-          : BookingStatus.HELD,
+      status: BookingStatus.CONFIRMED,
       heldUntil: opts.heldUntil,
       amount: opts.amount,
       currency: opts.currency,

@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import { hueStyle } from '../../lib/tone';
 import { Skeleton } from '../Skeleton';
+import { ConceptTabSkeleton } from './ConceptTabSkeleton';
 import '../../styles/shell-skeletons.css';
 
 const Sheet = ({ h, cls, children }: { h: number; cls: string; children: ReactNode }) => (
@@ -27,15 +28,10 @@ export function CardHeadSkeleton() {
 }
 
 /** Тело «Обзора»: кнопки (на телефоне — первой строкой), цель — солома, подпись и группа схем; сайдбар —
- *  «Встречи» (небо) и трекер (солома). Другие вкладки — тот же отступ колонки и белые листы без обводки. */
+ *  «Встречи» (небо) и трекер (солома). «Концептуализация» — силуэт «Коротко», другие вкладки — белые листы без обводки. */
 export function OverviewSkeleton({ tab = 'overview' }: { tab?: string }) {
-  if (tab !== 'overview') {
-    return (
-      <div className="sks-ov sks-ov--tab">
-        <div className="sks-col">{[96, 160].map((h) => <div key={h} className="sks-leaf" style={{ height: h }} />)}</div>
-      </div>
-    );
-  }
+  if (tab === 'concept') return <ConceptTabSkeleton />;
+  if (tab !== 'overview') return <div className="sks-ov sks-ov--tab"><div className="sks-col">{[96, 160].map((h) => <div key={h} className="sks-leaf" style={{ height: h }} />)}</div></div>;
   return (
     <div className="sks-ov">
       <div className="sks-col">

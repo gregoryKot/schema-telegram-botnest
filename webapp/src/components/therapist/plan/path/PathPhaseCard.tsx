@@ -1,19 +1,20 @@
 import type { ReactNode } from 'react';
 import { PAPER_HUE } from '../../../../../../shared/src/theme/signKeys';
 import { hueStyle } from '../../../../lib/tone';
-import { MMIcon } from '../../../modeMapIcons';
 import type { PhaseOption } from '../planModel';
 import type { RenderPlanRow } from '../planRows';
 import { PathOverdueNote } from './PathOverdueNote';
 import { PhaseAddItem } from './PhaseAddItem';
 import { usePhaseDrop } from './phaseDrop';
 import type { PhaseRow } from './pathView';
-import { phaseItemsLabel } from './phaseItemsLabel';
-import { phaseWhen } from './pathTerm';
+import { phaseFoldSub, phaseLeafMeta } from './pathHeadText';
+import { PhaseFoldHead } from './PhaseFoldHead';
 
 interface Props {
   row: PhaseRow;
-  /** Раскрыта на телефоне; в дорожках раскрыты все (CSS). */
+  /** Сколько фаз в пути — для «фаза 2 из 5». */
+  total: number;
+  /** Свёрнутая фаза раскрыта; лист текущей раскрыт всегда. */
   open: boolean;
   onToggle: () => void;
   busy: boolean;
@@ -21,11 +22,11 @@ interface Props {
   onCriterion: (n: number) => void;
   onAction: () => void;
   onShift: (weeks: number) => void;
-  /** Кнопки правки фазы — строкой в конце раскрытой фазы. */
+  /** Меню «⋯» правки фазы: у листа — справа сверху, у свёрнутой — внизу раскрытой. */
   tools?: ReactNode;
   /** Все фазы пути — для «В фазу…» у строк. */
   phases: PhaseOption[];
-  /** Строку плана бросили на карточку. */
+  /** Строку плана бросили на фазу. */
   onDropItem: (itemId: number) => void;
   onAddItem: (text: string) => Promise<boolean>;
   addBusy: boolean;
@@ -33,73 +34,75 @@ interface Props {
 
 const ACTION_LABEL = { start: 'Начать фазу', advance: 'Завершить и перейти к следующей', finish: 'Завершить фазу' } as const;
 
-/** Фаза на ленте: номер, срок с примерными датами, ярлык; выделена одна текущая (лист-опора с прогрессом), остальные — блоки между линиями. */
-export function PathPhaseCard({ row, open, onToggle, busy, renderRow, onCriterion, onAction, onShift, tools, phases, onDropItem, onAddItem, addBusy }: Props) {
-  const drop = usePhaseDrop(onDropItem);
-  const { phase, tpl, progress } = row;
+/** Содержимое фазы: пункты строками, «+ Свой пункт», критерии перехода, «Частые ошибки» и кнопка перехода. */
+function PhaseBody({ row, busy, renderRow, onCriterion, onAction, onShift, phases, onAddItem, addBusy, tools }: Omit<Props, 'total' | 'open' | 'onToggle' | 'onDropItem'>) {
+  const { phase, tpl } = row;
   const criteria = tpl?.transition ?? [];
-  const surface = row.current ? 'pp-leaf pp-leaf--anchor is-current' : 'pp-block';
-  const when = [phaseWhen(phase.weeks, row.dates, tpl?.sessionsHint), !open && row.items.length > 0 ? phaseItemsLabel(row.items.length) : ''].filter(Boolean).join(' · ');
   return (
-    <article className={`${surface} ph-card${row.done ? ' is-done' : ''}${open ? ' is-open' : ''}${drop.over ? ' is-drop' : ''}`} {...drop.props}>
-      <header className="ph-head">
-        <span className="ph-num" aria-hidden>{row.index + 1}</span>
-        <div className="ph-title">
-          <h3 className="ds-h3 ph-name">{phase.name}</h3>
-          <div className="ph-when">{when}</div>
-          {row.current && <span className="pp-tag ph-flag" style={hueStyle(PAPER_HUE.rose)}>мы здесь</span>}
-          {row.done && <span className="pp-tag ph-flag" style={hueStyle(PAPER_HUE.sage)}>пройдена</span>}
-        </div>
-        <div className="ph-tools">
-          <button
-            type="button" className="ds-btn ds-btn--icon tb-del ph-toggle" aria-expanded={open}
-            aria-label={open ? `Свернуть фазу «${phase.name}»` : `Раскрыть фазу «${phase.name}»`} onClick={onToggle}
-          >
-            <MMIcon name="caret" size={16} />
-          </button>
-        </div>
-      </header>
-      {progress && progress.total > 0 && (
-        <div className="ph-progress">
-          <span>сделано {progress.done} из {progress.total}</span>
-          {row.current && <div className="ph-bar" aria-hidden><span style={{ width: `${Math.round((progress.share ?? 0) * 100)}%` }} /></div>}
-        </div>
+    <>
+      {row.overdue && <PathOverdueNote overdue={row.overdue} busy={busy} onShift={onShift} />}
+      {phase.goal && <p className="ph-goal">{phase.goal}</p>}
+      {row.items.length > 0 && <div className="pl-list ph-items">{row.items.map((item) => renderRow(item, undefined, phases))}</div>}
+      <PhaseAddItem busy={addBusy} onAdd={onAddItem} />
+      {criteria.length > 0 && (
+        <fieldset className="ph-set">
+          <legend className="ds-label">Критерии перехода · {row.criteriaDone} из {criteria.length}</legend>
+          {criteria.map((text, n) => (
+            <label key={text} className="ph-check">
+              <input type="checkbox" checked={phase.criteriaDone.includes(n)} disabled={busy} onChange={() => onCriterion(n)} />
+              <span>{text}</span>
+            </label>
+          ))}
+        </fieldset>
       )}
-      <div className="ph-body">
-        {row.overdue && <PathOverdueNote overdue={row.overdue} busy={busy} onShift={onShift} />}
-        {phase.goal && <p className="ph-goal">{phase.goal}</p>}
-        {row.items.length > 0 && <div className="pl-list ph-items">{row.items.map((item) => renderRow(item, undefined, phases))}</div>}
-        <PhaseAddItem busy={addBusy} onAdd={onAddItem} />
-        {criteria.length > 0 && (
-          <fieldset className="ph-set">
-            <legend className="ds-label">Критерии перехода</legend>
-            {criteria.map((text, n) => (
-              <label key={text} className="ph-check">
-                <input type="checkbox" checked={phase.criteriaDone.includes(n)} disabled={busy} onChange={() => onCriterion(n)} />
-                <span>{text}</span>
-              </label>
-            ))}
-          </fieldset>
-        )}
-        {tpl && tpl.mistakes.length > 0 && (
-          <details className="ph-mistakes">
-            <summary>Частые ошибки</summary>
-            <ul>{tpl.mistakes.map((m) => <li key={m}>{m}</li>)}</ul>
-          </details>
-        )}
-        {row.action && (
-          <div className="ph-action">
+      {((tpl?.mistakes.length ?? 0) > 0 || row.action || tools) && (
+        <div className="ph-foot">
+          {tpl && tpl.mistakes.length > 0 && (
+            <details className="ph-mistakes">
+              <summary>Частые ошибки</summary>
+              <ul>{tpl.mistakes.map((m) => <li key={m}>{m}</li>)}</ul>
+            </details>
+          )}
+          {row.action && (
             <button
-              type="button" className={`ds-btn ds-btn--sm${row.action === 'start' ? '' : ' ds-btn--secondary'}`}
+              type="button" className={`ds-btn ds-btn--sm ph-action${row.action === 'start' ? '' : ' ds-btn--secondary'}`}
               disabled={busy} aria-busy={busy || undefined} onClick={onAction}
             >
               {ACTION_LABEL[row.action]}
             </button>
-            {row.action !== 'start' && criteria.length > 0 && <span className="ds-sub">отмечено {row.criteriaDone} из {criteria.length}</span>}
+          )}
+          {tools}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** Фаза пути: текущая — цветной лист «Мы здесь», остальные — свёрнутые строки с номером, шевроном и подписью. */
+export function PathPhaseCard({ total, open, onToggle, onDropItem, ...rest }: Props) {
+  const drop = usePhaseDrop(onDropItem);
+  const { row, tools } = rest;
+  const { phase } = row;
+  const dropCls = drop.over ? ' is-drop' : '';
+  if (row.current) {
+    return (
+      <article className={`ph-leaf ph-card is-current is-open${dropCls}`} style={hueStyle(PAPER_HUE.rose)} {...drop.props}>
+        <header className="ph-leaf-top">
+          <div className="ph-title">
+            <span className="ds-label">Мы здесь · фаза {row.index + 1} из {total}</span>
+            <h3 className="ph-name">{phase.name}</h3>
+            <div className="ph-when">{phaseLeafMeta(row)}</div>
           </div>
-        )}
-        {tools}
-      </div>
+          {tools}
+        </header>
+        <div className="ph-body"><PhaseBody {...rest} tools={undefined} /></div>
+      </article>
+    );
+  }
+  return (
+    <article className={`tcp-fold ph-fold ph-card${row.done ? ' is-done' : ''}${open ? ' is-open' : ''}${dropCls}`} {...drop.props}>
+      <PhaseFoldHead num={row.index + 1} name={phase.name} sub={phaseFoldSub(row)} open={open} onToggle={onToggle} what={`фазу «${phase.name}»`} />
+      <div className="ph-body"><PhaseBody {...rest} /></div>
     </article>
   );
 }

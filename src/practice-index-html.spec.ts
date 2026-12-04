@@ -62,17 +62,17 @@ describe('главная визитки kotlarewski.gr', () => {
 
   it('og:image и twitter:image — с собственного домена, не с CDN', () => {
     expect(meta('property', 'og:image')).toBe(
-      'https://kotlarewski.gr/og-cover-v4.jpg',
+      'https://kotlarewski.gr/og-cover-v5.jpg',
     );
     expect(meta('name', 'twitter:image')).toBe(
-      'https://kotlarewski.gr/og-cover-v4.jpg',
+      'https://kotlarewski.gr/og-cover-v5.jpg',
     );
     expect(html).not.toContain('jsdelivr');
   });
 
   it('файл обложки лежит в public и его размер совпадает с og:image:width/height', () => {
     const size = jpegSize(
-      readFileSync(join(WEBAPP, 'public', 'og-cover-v4.jpg')),
+      readFileSync(join(WEBAPP, 'public', 'og-cover-v5.jpg')),
     );
     expect(size).toEqual({ width: 1200, height: 630 });
     expect(meta('property', 'og:image:width')).toBe(String(size.width));
@@ -101,8 +101,10 @@ describe('главная визитки kotlarewski.gr', () => {
   // вопрос «Что такое «Всё по схеме»?» жил только в JSON-LD — Google требует,
   // чтобы разметка FAQ совпадала с текстом на странице.
   it('schemehappens — только канал в sameAs', () => {
-    const hits = html.match(/\S*schemehappens\S*/gi) ?? [];
-    expect(hits).toEqual(['"https://t.me/SchemeHappens"']);
+    // Текст для робота (.seo-text) ссылается на статьи продукта — это не sameAs.
+    const head = html.replace(/<div class="seo-text">[\s\S]*?<\/main>/, '');
+    const hits = head.match(/[\w:/.#-]*schemehappens[\w:/.#-]*/gi) ?? [];
+    expect(hits).toEqual(['https://t.me/SchemeHappens']);
   });
 
   it('нет самоназвания «психолог»/«терапевт» (правило №12)', () => {
@@ -111,7 +113,7 @@ describe('главная визитки kotlarewski.gr', () => {
     const REFERRAL = 'психотерапевту с медицинским дипломом';
     expect(html).toContain(REFERRAL);
     expect(html.split(REFERRAL).join('')).not.toMatch(/терапевт/i);
-    expect(html).not.toMatch(/психолог(?!ическ)/i);
+    expect(html).not.toMatch(/психолог(?!ическ|ия)/i);
     // Контроль: законная формула услуги по-прежнему на месте.
     expect(html).toMatch(/Психологическое консультирование/);
   });
@@ -125,6 +127,7 @@ describe('карточка ссылки: продукт в файле, визи�
     string,
     keyof typeof PRACTICE_PREVIEW,
   ][] = [
+    ['name', 'description', 'description'],
     ['property', 'og:site_name', 'siteName'],
     ['property', 'og:title', 'title'],
     ['property', 'og:description', 'description'],
@@ -273,8 +276,17 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
 
   it('цена сессии — из админки, а не из файла: оффер JSON-LD и ответ FAQ', async () => {
     const { body } = await run('kotlarewski.gr', '/');
-    expect(body).toContain('"price": "4500"');
+    expect(body).toContain('"price":"4500"');
     expect(body).toContain('(50 минут) – 4 500 ₽.');
+  });
+
+  it('/ — текст страницы в #root для робота, /reviews — без него', () => {
+    expect(html).toMatch(
+      /<div class="seo-text"><main><h1>Григорий Котляревский<\/h1>/,
+    );
+    expect(
+      practicePageHtml(source, 'kotlarewski.gr', '/reviews'),
+    ).not.toContain('class="seo-text"');
   });
 
   // Ссылку на /book отправляют клиентам в мессенджер: карточка — визитки, а
@@ -288,7 +300,14 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
 
   it('каждая страница визитки — с карточкой визитки', async () => {
     expect(PRACTICE_PREVIEW_PAGES).toEqual(
-      expect.arrayContaining(['/', '/reviews', '/book', '/donate', '/privacy']),
+      expect.arrayContaining([
+        '/',
+        '/privet',
+        '/reviews',
+        '/book',
+        '/donate',
+        '/privacy',
+      ]),
     );
     for (const path of PRACTICE_PREVIEW_PAGES) {
       expect([path, (await run('kotlarewski.gr', path)).image]).toEqual([
@@ -305,5 +324,24 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
     expect((await run('kotlarewski.gr', '/reviews', null)).nextCalled).toBe(
       true,
     );
+  });
+});
+
+describe('theme-color визитки', () => {
+  it('бумага визитки вместо продуктовой, как в webapp/public/theme.js', () => {
+    const src = readFileSync(
+      join(__dirname, '..', 'webapp', 'index.html'),
+      'utf8',
+    );
+    expect(src).toContain('content="#f6f2eb"');
+    const page = practicePreviewHtml(src);
+    expect(page).toContain(
+      '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />',
+    );
+    expect(page).toContain(
+      '<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)" />',
+    );
+    expect(page).toContain('id="theme-color-meta" content="#ffffff"');
+    expect(page).not.toMatch(/theme-color[^>]*#(f6f2eb|14141a)/);
   });
 });

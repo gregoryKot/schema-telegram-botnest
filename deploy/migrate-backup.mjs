@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 import scheduler from './backup-scheduler.cjs';
 import { decideMigrate, isDestructiveSql, pendingMigrations } from './migrate-guard.mjs';
+import { runLockedBackup } from './migrate-backup-lock.mjs';
 
 const APPLIED_SQL = 'SELECT migration_name FROM _prisma_migrations WHERE finished_at IS NOT NULL;';
 
@@ -28,7 +29,7 @@ function readMigrations(dir) {
  * → { action: 'migrate' | 'park', backed: boolean }. Не бросает: сбой самой
  * проверки не должен останавливать деплой — тогда миграция идёт как раньше.
  */
-export async function prepareMigrate({ env, dir, timeoutMs, log, notify, psql, runBackup }) {
+export async function prepareMigrate({ env, dir, timeoutMs, log, notify, psql, runBackup, acquireLock }) {
   try {
     const applied = await queryApplied(psql ?? scheduler.makePsql({ spawn, env }));
     if (applied === null) {
@@ -43,11 +44,10 @@ export async function prepareMigrate({ env, dir, timeoutMs, log, notify, psql, r
     let backup = 'unconfigured';
     if (scheduler.missingEnv(env).length === 0) {
       log(`[migrate-guard] неприменённых миграций: ${pending.length} — делаю бэкап перед migrate deploy`);
-      const res = await (runBackup ?? scheduler.runBackupScript)({ env, timeoutMs });
-      backup = res.ok ? 'ok' : 'fail';
-      log(res.ok ? res.okLine : `[migrate-guard] бэкап не удался: ${res.reason}`);
+      backup = await runLockedBackup({ env, timeoutMs, destructive, log, runBackup: runBackup ?? scheduler.runBackupScript, acquireLock });
     }
-    const d = decideMigrate({ destructive, backup, override: env.MIGRATE_WITHOUT_BACKUP === '1' });
+    const ok = backup === 'peer' ? 'ok' : backup; // копию снимает другой инстанс
+    const d = decideMigrate({ destructive, backup: ok, override: env.MIGRATE_WITHOUT_BACKUP === '1' });
     if (d.warn) {
       log(`[migrate-guard] ${d.warn}`);
       await notify(`⚠️ Перед миграцией: ${d.warn}.`);

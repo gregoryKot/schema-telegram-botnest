@@ -1,0 +1,6 @@
+{
+  "source": "Google OAuth 2.0, POST oauth2.googleapis.com/token (сервисный аккаунт) — https://developers.google.com/identity/protocols/oauth2/service-account#httprest",
+  "recordedAt": "2026-12-04",
+  "how": "взято из документации площадки (ссылка в source), числа и запросы подставлены; записи с прода нет — ключей на момент написания не было",
+  "redacted": "access_token и коды подтверждения заменены на REDACTED"
+}

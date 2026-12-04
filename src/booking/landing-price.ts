@@ -2,9 +2,9 @@ import { SessionType } from '@prisma/client';
 import { DEFAULT_PRICE } from './price-currency';
 import { CURRENCIES, Currency, formatPrice } from './price-region';
 
-// Цена сессии в статике визитки: JSON-LD webapp/index.html (офферы и ответ
-// FAQPage) и webapp/public/llms.txt. В файлах — дефолты кода по валютам
-// (сверка — staticCopies.sync.test.ts), при отдаче сервер ставит цены из
+// Цена сессии в статике визитки: JSON-LD (src/practice-jsonld.ts: офферы и ответ
+// FAQPage) и webapp/public/llms.txt. В них — дефолты кода по валютам
+// (сверка llms.txt — staticCopies.sync.test.ts), при отдаче сервер ставит цены из
 // админки: иначе правка в BookingSetting не доходит до поиска и нейросетей (№4).
 // Валюта без цены в статике не показывается: курс никто не считает.
 

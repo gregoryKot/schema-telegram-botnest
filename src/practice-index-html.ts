@@ -3,7 +3,7 @@
 // файле карточка продукта. Страницы в поиске (PRACTICE_INDEXED_PAGES: главная
 // и /reviews) получают ещё свои canonical и og:url — иначе поисковик и
 // Telegram склеивают визитку с продуктом, а /reviews — с главной. JSON-LD
-// указывает на kotlarewski.gr уже в самом файле.
+// визитки ставит practicePreviewHtml (src/practice-jsonld.ts).
 import { RequestMethod } from '@nestjs/common';
 import { requestHost } from './infra/request-host';
 import type { Request, Response } from 'express';
@@ -12,6 +12,10 @@ import { REVALIDATE } from './infra/static-cache';
 import { PRACTICE_PAGES } from './practice-domain.surface';
 import { PRACTICE_INDEXED_PAGES } from './practice-domain.seo';
 import { practicePreviewHtml } from './practice-preview';
+import { buildPracticeBody } from './practice-landing.render';
+import { SPA_ROOT, seoRoot } from './infra/spa-root';
+
+const PRACTICE_BODY = buildPracticeBody();
 
 const PRODUCT_ROOT = 'https://schemehappens.ru/';
 
@@ -47,9 +51,12 @@ export function practicePageHtml(
   path: string,
 ): string {
   const preview = practicePreviewHtml(html);
+  // Текст главной в #root для роботов без JS; остальные страницы — без него.
+  const page =
+    path === '/' ? preview.replace(SPA_ROOT, seoRoot(PRACTICE_BODY)) : preview;
   return PRACTICE_INDEXED_PAGES.includes(path)
-    ? practiceIndexHtml(preview, domain, path)
-    : preview;
+    ? practiceIndexHtml(page, domain, path)
+    : page;
 }
 
 /** GET страницы визитки на хосте-алиасе — index.html с её карточкой и ценой
