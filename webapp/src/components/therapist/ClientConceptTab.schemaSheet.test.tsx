@@ -165,6 +165,29 @@ describe('лист «Схема»: открытие и закрытие', () => 
   });
 });
 
+describe('лист «Схема»: окно поверх экрана', () => {
+  it('открывается окном с ✕; тап по затемнению закрывает и снимает запись истории', async () => {
+    await openTab();
+    const dialog = openSheet();
+    expect(dialog.className).toBe('cfs-window');
+    fireEvent.click(document.querySelector('.cfs-layer--window > .cfs-scrim')!);
+    await waitFor(() => expect(sheet()).toBeNull());
+    expect(history()).toBe('листа нет');
+  });
+
+  it('«На весь экран» — тот же лист на всю ширину, без второй записи истории; «Закрыть» закрывает', async () => {
+    await openTab();
+    fireEvent.click(within(openSheet()).getByRole('button', { name: 'На весь экран' }));
+    const full = sheet()!;
+    expect(full.className).not.toBe('cfs-window');
+    expect(within(full).queryByRole('button', { name: 'На весь экран' })).toBeNull();
+    expect(history()).toBe('лист в истории');
+    fireEvent.click(within(full).getByRole('button', { name: 'Закрыть' }));
+    await waitFor(() => expect(sheet()).toBeNull());
+    expect(history()).toBe('листа нет');
+  });
+});
+
 describe('лист «Схема»: правка видна во вкладке', () => {
   it('имя режима из листа после «Закрыть» — в «Коротко» и на сервере (сохранил → нашёл)', async () => {
     await openTab();
@@ -174,7 +197,9 @@ describe('лист «Схема»: правка видна во вкладке',
     fireEvent.click(within(dialog).getByRole('button', { name: 'Закрыть' }));
     await waitFor(() => expect(sheet()).toBeNull());
 
-    expect(within(document.querySelector('.tcp-brief') as HTMLElement).getByText('Судья Иванов')).toBeTruthy();
+    const brief = document.querySelector('.tcp-brief') as HTMLElement;
+    fireEvent.click(within(brief).getByRole('button', { name: /^Режимы/ }));
+    expect(within(brief.querySelector('.tcp-folds') as HTMLElement).getByText(/«Судья Иванов»/)).toBeTruthy();
     await waitFor(() => expect(mockApi.saveConceptualization).toHaveBeenCalled(), { timeout: 4000 });
     expect((srv.state.modeLinks as { alias: string }[])[0].alias).toBe('Судья Иванов');
   });

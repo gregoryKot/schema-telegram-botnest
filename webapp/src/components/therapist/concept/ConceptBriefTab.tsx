@@ -1,13 +1,11 @@
 import { clip, GOAL_CLIP } from '../../../../../shared/src/therapy/conceptGraph/conceptDigestModel';
-import { needLook } from '../../../../../shared/src/theme/entityLook';
-import type { NeedId } from '../../../../../shared/src/needs/types';
-import { SignArt } from '../../art/SignArt';
-import { GuideLinkRows } from '../guide/GuideLinkRows';
 import { GuideSection } from '../guide/GuideSection';
-import { modeGuideLook, schemaGuideLook } from '../guide/guideLook';
 import { useGuideTermOpen } from '../guide/guideTermContext';
 import type { ClientDetail } from '../clientSheetTypes';
-import { cycleSteps, needColumns, topRecords, type ConceptTabId, type NeedEntry, type RecordGroup, type RecordKind, type RecordRef } from './conceptTabModel';
+import { cycleSteps, needColumns, type ConceptTabId, type NeedEntry, type RecordRef } from './conceptTabModel';
+import { cycleCards } from './conceptCycleModel';
+import { ConceptCycle } from './ConceptCycle';
+import { ConceptBriefFold } from './ConceptBriefFold';
 import type { ConceptRecords } from './useConceptRecords';
 
 interface Props {
@@ -18,68 +16,64 @@ interface Props {
   notes: boolean;
 }
 
-// «Коротко» — лист справочника про этого клиента: актуальные проблемы лидом, по три схемы и режима строками-переходами
-// (тап открывает запись листом), цикл, потребности и цель. Пустой раздел не рисуется.
+const LEAD_CLIP = 220;
+
+// «Коротко» в одном акценте: запрос крупно и цель тихо, цикл плашками (единственный цвет вкладки), потребности
+// двумя колонками, схемы и режимы — свёрнутыми строками. Пустой раздел не рисуется.
 export function ConceptBriefTab({ detail, records, onOpen, onTab, notes }: Props) {
   const { schemas, modes, graph } = records;
   const values = detail.localConcept;
-  const problems = values.currentProblems?.trim() ?? '';
+  const problems = clip(values.currentProblems?.trim() ?? '', LEAD_CLIP);
   const goal = clip(values.goals ?? '', GOAL_CLIP);
-  const cycle = cycleSteps(graph.sequence);
+  const cycle = cycleCards(cycleSteps(graph.sequence), schemas, modes);
   const needs = needColumns(graph);
-  const column = (kind: RecordKind, title: string, groups: RecordGroup[]) => {
-    const count = groups.reduce((n, g) => n + g.items.length, 0);
-    if (count === 0) return null;
-    return (
-      <GuideSection title={title} action={<button type="button" className="ds-link tcp-more" onClick={() => onTab(kind === 'schema' ? 'schemas' : 'modes')}>Все {count}</button>}>
-        <GuideLinkRows
-          items={topRecords(groups).map((r) => ({ id: r.id, name: r.title, sub: r.sub }))}
-          look={kind === 'schema' ? schemaGuideLook : modeGuideLook}
-          onOpen={(id) => onOpen({ kind, id })}
-        />
-      </GuideSection>
-    );
-  };
+  const more = (label: string, tab: ConceptTabId) => <button type="button" className="ds-link tcp-more" onClick={() => onTab(tab)}>{label}</button>;
   return (
     <div className="tcp-brief" data-export-skip>
-      {problems && <p className="tcp-lede">{problems}</p>}
-      <div className="tcp-brief-cols">
-        {column('schema', 'Схемы', schemas)}
-        {column('mode', 'Режимы', modes)}
-      </div>
+      {(problems || goal) && (
+        <GuideSection title={problems ? 'Запрос' : 'Цель'} action={more('Запрос и цели', 'goals')}>
+          {problems && <p className="tcp-lede">{problems}</p>}
+          {goal && <p className="tcp-goal">{problems && <>Цель — </>}<b>{goal}</b></p>}
+        </GuideSection>
+      )}
       {cycle.length > 0 && (
-        <GuideSection title="Цикл" action={notes ? <button type="button" className="ds-link tcp-more" onClick={() => onTab('notes')}>Изменить</button> : undefined}>
-          <ol className="tcp-cycle">{cycle.map((c, i) => <li key={i}>{c}</li>)}</ol>
+        <GuideSection title="Цикл" action={notes ? more('Изменить', 'notes') : undefined}>
+          <ConceptCycle cards={cycle} onOpen={onOpen} />
         </GuideSection>
       )}
       {(needs.blocked.length > 0 || needs.met.length > 0) && (
-        <GuideSection title="Потребности">
-          <div className="tcp-needs">
-            <NeedColumn title="Блокированы" items={needs.blocked} />
-            <NeedColumn title="Есть опора" items={needs.met} />
-          </div>
-        </GuideSection>
+        <section className="tcp-needs" aria-label="Потребности">
+          <NeedColumn title="Потребности · блокированы" items={needs.blocked} />
+          <NeedColumn title="Есть опора" items={needs.met} />
+        </section>
       )}
-      {goal && (
-        <GuideSection title="Цель" text={goal} action={<button type="button" className="ds-link tcp-more" onClick={() => onTab('goals')}>Запрос и цели</button>} />
-      )}
+      <div className="tcp-folds">
+        <ConceptBriefFold kind="schema" groups={schemas} onOpen={onOpen} />
+        <ConceptBriefFold kind="mode" groups={modes} onOpen={onOpen} />
+      </div>
     </div>
   );
 }
 
-// Колонка потребностей: знак и название; тап открывает лист потребности в справочнике (если он доступен).
+// Колонка потребностей: тихая точка и serif-название; тап открывает лист потребности в справочнике (если он доступен).
 function NeedColumn({ title, items }: { title: string; items: NeedEntry[] }) {
   const open = useGuideTermOpen();
-  if (items.length === 0) return <div />;
+  if (items.length === 0) return null;
   return (
     <div className="tcp-needs-col">
-      <span className="tcp-needs-head">{title}</span>
-      {items.map((n) => {
-        const inner = <><SignArt sign={needLook(n.id as NeedId).sign} size="row" />{n.name}</>;
-        return open
-          ? <button key={n.id} type="button" className="tcp-need" onClick={() => open({ kind: 'need', id: n.id })}>{inner}</button>
-          : <span key={n.id} className="tcp-need">{inner}</span>;
-      })}
+      <h3 className="ds-label tcp-needs-head">{title}</h3>
+      <ul className="tcp-needs-list">
+        {items.map((n) => {
+          const inner = <><span className="tcp-need-dot" aria-hidden="true" />{n.name}</>;
+          return (
+            <li key={n.id}>
+              {open
+                ? <button type="button" className="tcp-need" onClick={() => open({ kind: 'need', id: n.id })}>{inner}</button>
+                : <span className="tcp-need">{inner}</span>}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

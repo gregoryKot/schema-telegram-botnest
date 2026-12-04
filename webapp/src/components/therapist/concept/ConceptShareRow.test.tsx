@@ -67,7 +67,7 @@ const toggle = () => {
   if (!screen.queryByRole('menu')) fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
   return screen.getByRole('menuitemcheckbox', { name: 'Показать клиенту' });
 };
-const line = () => document.querySelector('.tcp-status-line > span:nth-child(2)')?.textContent;
+const line = () => document.querySelector('.tcp-status-text')?.textContent;
 
 beforeEach(() => {
   vi.clearAllMocks();
