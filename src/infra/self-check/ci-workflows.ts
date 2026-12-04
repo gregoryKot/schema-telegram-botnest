@@ -1,6 +1,6 @@
 import { NIGHTLY_MAX_AGE_HOURS, SMOKE_MAX_AGE_HOURS } from './ci-run-age';
 
-/** Мутационный прогон идёт раз в неделю (вс 04:00 UTC): 8 суток — запас. */
+/** Мутационный прогон идёт раз в неделю (вс 04:23 UTC): 8 суток — запас. */
 export const MUTATION_MAX_AGE_HOURS = 8 * 24;
 
 export interface WorkflowSpec {
