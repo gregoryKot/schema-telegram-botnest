@@ -63,9 +63,9 @@ export interface GuideMarkEntry {
 
 /** Строки блока «Из справочника»: адрес не находит раздел — сохранённый текст с пометкой. */
 export function markEntries(marks: readonly GuideMark[], guide: Guide, tr: Tr): GuideMarkEntry[] {
+  const resolve = guide.createAddressResolver(tr);
   return marks.map((mark) => {
-    const found = guide.resolveAddress(mark.address, tr);
-    const fragment = !!mark.fragment;
+    const found = resolve(mark.address), fragment = !!mark.fragment;
     if (found) return { mark, title: `${found.articleTitle} · ${found.sectionTitle}`, text: fragment ? mark.snapshot : found.text, changed: false, fragment };
     const p = parseAddress(mark.address);
     return { mark, title: p ? guide.sectionTitle(p.kind, p.path) : mark.address, text: mark.snapshot, changed: !fragment, fragment };

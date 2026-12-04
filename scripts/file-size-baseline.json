@@ -4098,7 +4098,7 @@
   "webapp/src/components/therapist/plan/keepLayoutSearch.ts": 7,
   "webapp/src/components/therapist/plan/path/PathCreateSheet.tsx": 69,
   "webapp/src/components/therapist/plan/path/PathDraftSheet.tsx": 119,
-  "webapp/src/components/therapist/plan/path/pathDraftView.ts": 77,
+  "webapp/src/components/therapist/plan/path/pathDraftView.ts": 78,
   "webapp/src/components/therapist/plan/path/PathEmpty.tsx": 20,
   "webapp/src/components/therapist/plan/path/pathEvents.ts": 36,
   "webapp/src/components/therapist/plan/path/PathLayout.tsx": 98,
