@@ -19,14 +19,14 @@ const divergences = buildDivergences(tr);
 const ids = new Set(divergences.map((d) => d.id));
 
 type Rec = { key: string; ids: string[]; text: string };
-const rec = <T extends { divergenceIds?: string[] }>(
+const rec = <T extends object>(
   kind: string,
   all: T[],
   idOf: (r: T) => string,
 ): Rec[] =>
   all.map((r) => ({
     key: `${kind}:${idOf(r)}`,
-    ids: r.divergenceIds ?? [],
+    ids: (r as { divergenceIds?: string[] }).divergenceIds ?? [],
     text: recordText(r),
   }));
 

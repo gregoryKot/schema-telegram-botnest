@@ -5,11 +5,7 @@ import type { ConcernGuide } from '../../schemaTherapy/guide/concerns/types';
 import type { NeedGuide } from '../../schemaTherapy/guide/needTypes';
 import type { PhaseGuide } from '../../schemaTherapy/guide/phases/types';
 import type {
-  ModeGuide,
-  PracticeGroupId,
-  PracticeNote,
-  SchemaGuide,
-  TechniqueGuide,
+  ModeGuide, PracticeGroupId, PracticeNote, SchemaGuide, TechniqueGuide,
 } from '../../schemaTherapy/guide/types';
 import type { PlanRubric } from './planItem';
 
@@ -46,6 +42,7 @@ const mode: Rules<ModeGuide> = {
   behavioral: to('behavioral'),
   techniques: to('session'),
   moreTechniques: MORE_TECH,
+  divergenceIds: LINKS,
   betweenSessions: to('between'),
   stuck: STUCK,
   sources: SOURCES,
@@ -84,6 +81,7 @@ const technique: Rules<TechniqueGuide> = {
   steps: skip('шаги проведения: в план идёт техника целиком'),
   cautions: skip('предостережения'),
   evidence: skip('доказательная база'),
+  divergenceIds: LINKS,
   sources: SOURCES,
   voice: VOICE,
   more: VOICE,
@@ -160,6 +158,7 @@ const note: Rules<PracticeNote> = {
   schemaIds: LINKS,
   techniques: LINKS,
   concernIds: LINKS,
+  divergenceIds: LINKS,
   sources: SOURCES,
   voice: VOICE,
   more: VOICE,
