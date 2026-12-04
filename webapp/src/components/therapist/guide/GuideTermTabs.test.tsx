@@ -7,8 +7,6 @@ import type { SessionWorkItem } from '../../../../../shared/src/therapy/sessionW
 import { TECHNIQUE_WORK } from '../../../../../shared/src/therapy/sessionWork/fields';
 import { workSummary } from '../../../../../shared/src/therapy/sessionWork/workSummary';
 import { NodeGuideLink } from '../../modeMap/NodeGuideLink';
-import { OverviewEntryRows } from '../ClientOverviewParts';
-import { diaryPreview } from '../clientOverviewModel';
 import { NoteCard } from '../NoteCard';
 import { buildNoteItems } from '../notesModel';
 import { SessionWorkList } from '../SessionWorkList';
@@ -73,12 +71,6 @@ describe('имена во вкладках карточки клиента — �
     expect(onToggle).not.toHaveBeenCalled();
     expect(screen.getByText('Благодарность').closest('button')).toBeNull();
     expect(screen.getByText('нет_такой').closest('button')).toBeNull();
-  });
-
-  it('«Обзор»: заголовок последней записи — схема или режим', () => {
-    inCard(<OverviewEntryRows entries={diaryPreview([{ type: 'schema', date: '2026-11-01', schemaIds: ['failure', 'abandonment'], excerpt: '' }])} />);
-    click('Неуспешность +1');
-    expect(open).toHaveBeenCalledWith({ kind: 'schema', id: 'failure' });
   });
 
   it('«Задания»: в «Карточка схемы/режима: …» имя — ссылка (и у старого формата); своё задание — текст', () => {

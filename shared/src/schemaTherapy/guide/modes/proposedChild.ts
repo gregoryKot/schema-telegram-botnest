@@ -1,5 +1,5 @@
+import { ADULT_LINE } from '../crisisLines';
 import type { ModeGuideBuilder } from '../types';
-
 // Неофициальные уязвимые и сердитые детские режимы (#2079): описания — [Эдвардс, 2022]; работа — общая работа с
 // детским режимом, статье её не приписываем.
 export const buildProposedChildGuides: ModeGuideBuilder = (tr) => [
@@ -132,7 +132,7 @@ export const buildProposedChildGuides: ModeGuideBuilder = (tr) => [
       {
         kind: 'custom',
         title: 'План на тяжёлую минуту',
-        text: 'Вместе с терапевтом записать, кому позвонить и что сделать, когда отчаяние накрывает. Номер 8-800-100-49-94 — в этом же списке.',
+        text: `Вместе с терапевтом записать, кому позвонить и что сделать, когда отчаяние накрывает. Номер ${ADULT_LINE} — в этом же списке.`,
       },
     ],
     stuck:
