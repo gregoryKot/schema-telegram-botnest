@@ -61,6 +61,8 @@
 
 ### P3 — внутреннее, ждёт книг или владельца
 - ⬜ **Владельцу сделать самому: внести `INDEXNOW_KEY` в env Amvera** — без ключа сайт не сообщает Яндексу и Bing о новых и правленых страницах (код — `src/indexnow/`, проба `indexNow` в «Самопроверке»). Значение и шаги — `docs/open/owner.md`, абзац «IndexNow».
+- ⬜ **Владельцу сделать самому: внести `YANDEX_WEBMASTER_TOKEN`, `GOOGLE_SEARCH_CONSOLE_KEY`, `BING_WEBMASTER_API_KEY` в env Amvera** — без них блок «Поисковики» в `/stats` пустой (код — `src/search-console/`, пробы в «Самопроверке»). Шаги — `docs/open/owner.md`, абзац «Поисковики».
+- ⬜ **Google: страниц в индексе и ошибок обхода в «Поисковиках» нет** — Search Console API их не отдаёт (только `urlInspection` по одному адресу и ошибки sitemap); у Google в блоке «—». Сделать можно через `sitemaps.list` (errors/warnings) или выборочную проверку адресов, `src/search-console/google-search-console.client.ts`.
 - ⬜ **`pathLabel` в `src/booking/booking-pricing-path.ts`: ветка `'HELD'` мёртвая** — `manual = !isFree`, значит `isFree` там всегда true; найдено при #2255, файл вне мутационного списка.
 - ⬜ **Концептуализация, вид «Поля»: вернуть цепочку режимов и «с чего начать», если понадобятся** — убраны `modeChain` (раздел «Переключение режимов») и блок «с чего начать»; вернуть отдельной задачей по запросу терапевтов (`webapp/src/components/therapist/concept/`; основание — PR [#2201](https://github.com/gregoryKot/schema-telegram-botnest/pull/2201)).
 - ⬜ **Правило «юридические развилки решает агент» не записано** — строка для `.claude/rules/process.md` (раздел «Ждёт владельца») из карточки дирижёра: автоклассификатор сессии отклонил правку как снятие надзора владельца; нужно подтверждение владельца в его чате, затем одна строка в правиле.

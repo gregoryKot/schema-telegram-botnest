@@ -1,0 +1,11 @@
+{
+  "sqi": 1,
+  "excluded_pages_count": 1,
+  "searchable_pages_count": 120,
+  "site_problems": {
+    "FATAL": 1,
+    "CRITICAL": 0,
+    "POSSIBLE_PROBLEM": 2,
+    "RECOMMENDATION": 3
+  }
+}

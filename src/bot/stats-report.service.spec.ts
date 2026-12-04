@@ -104,6 +104,9 @@ describe('StatsReportService.render', () => {
     const crawlers = {
       render: jest.fn().mockResolvedValue('роботы нейросетей: 4'),
     };
+    const searchEngines = {
+      render: jest.fn().mockResolvedValue('поисковики: 5'),
+    };
     const diaryJump = {
       render: jest.fn().mockResolvedValue('переходы из записей: 2'),
     };
@@ -142,6 +145,7 @@ describe('StatsReportService.render', () => {
         notifyQueue,
         therapistExit,
         crawlers,
+        searchEngines,
         push,
         diaryJump,
       },
@@ -181,6 +185,7 @@ describe('StatsReportService.render', () => {
         notifyQueue as never,
         therapistExit as never,
         crawlers as never,
+        searchEngines as never,
         push as never,
         diaryJump as never,
       ),

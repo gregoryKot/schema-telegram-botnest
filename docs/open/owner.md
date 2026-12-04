@@ -16,6 +16,26 @@
 видит любой по адресу `https://schemehappens.ru/bc94f2af99b6cd0ae85281ad9334255d.txt`.
 Проверка: через час в `/stats`, блок «Самопроверка», строка «IndexNow» зелёная.
 
+**Блок «Поисковики» в `/stats` ждёт трёх ключей в Amvera** (2026-12-04). Раз в сутки (07:40 Мск)
+сервер забирает из Яндекс.Вебмастера, Google Search Console и Bing Webmaster страницы в индексе,
+показы и клики за 7 и 28 дней, топ запросов и ошибки обхода по schemehappens.ru и kotlarewski.gr.
+Нет ключа — в блоке «—» и имя переменной. Каждую добавлять: Amvera → приложение → «Переменные» → перезапустить.
+- **`YANDEX_WEBMASTER_TOKEN`** (Яндекс ID владельца сайтов в Вебмастере):
+  1. oauth.yandex.ru/client/new → название любое → «Веб-сервисы», Redirect URI `https://oauth.yandex.ru/verification_code`.
+  2. Права: «Яндекс.Вебмастер» → «Получение информации о сайтах» (`webmaster:hostinfo`) → «Создать приложение», скопировать ClientID.
+  3. Открыть `https://oauth.yandex.ru/authorize?response_type=token&client_id=<ClientID>` → «Разрешить» → скопировать токен со страницы.
+  Токен живёт 6 месяцев: когда проба «Яндекс.Вебмастер» в «Самопроверке» покраснеет, повторить шаг 3.
+- **`GOOGLE_SEARCH_CONSOLE_KEY`** (сервисный аккаунт Google):
+  1. console.cloud.google.com → создать проект (или взять имеющийся) → «APIs & Services» → «Library» → «Google Search Console API» → Enable.
+  2. «IAM & Admin» → «Service Accounts» → Create → имя любое, роли не нужны → Done.
+  3. Открыть аккаунт → «Keys» → Add key → JSON → скачается файл. Его содержимое целиком — значение переменной.
+  4. В Search Console у каждого ресурса (schemehappens.ru и kotlarewski.gr) → «Настройки» → «Пользователи и разрешения» →
+     «Добавить пользователя» → адрес `client_email` из файла → разрешение «Ограниченный».
+  Страниц в индексе и ошибок обхода API Google не отдаёт — у Google там «—».
+- **`BING_WEBMASTER_API_KEY`**: bing.com/webmasters → шестерёнка «Settings» → «API access» → «API Key» → Generate → скопировать. Ключ один на оба сайта.
+Проверка: через час в `/stats` → «Самопроверка» строки «Яндекс.Вебмастер», «Google Search Console», «Bing Webmaster» зелёные;
+цифры в «Вход и новички» → «Поисковики» — на следующее утро.
+
 **Живой ruleset `main` без `webapp-tz`** (2026-11-14, ci-alarm #1057): внести джобу `webapp-tz` (GitHub Actions) в Require status checks ruleset `main` через настройки репозитория — копия `.github/rulesets/main.json` её уже содержит, nightly `live-ruleset` красный до правки. Агент настройки безопасности не меняет.
 
 **Уведомления в приложении ждут ключей VAPID в Amvera** (2026-11-08). Код веб-пушей

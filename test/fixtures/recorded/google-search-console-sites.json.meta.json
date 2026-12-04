@@ -1,0 +1,6 @@
+{
+  "source": "Google Search Console API, GET /webmasters/v3/sites — https://developers.google.com/webmaster-tools/v1/sites/list",
+  "recordedAt": "2026-12-04",
+  "how": "взято из документации площадки (ссылка в source), числа и запросы подставлены; записи с прода нет — ключей на момент написания не было",
+  "redacted": "ничего секретного: пример из документации, не с прода"
+}

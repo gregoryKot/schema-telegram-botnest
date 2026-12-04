@@ -35,6 +35,7 @@ import { ClientBookingMetricsService } from './client-booking-metrics.service';
 import { TherapyNudgeMetricsService } from './therapy-nudge-metrics.service';
 import { TherapistExitMetricsService } from './therapist-exit-metrics.service';
 import { CrawlerMetricsService } from './crawler-metrics.service';
+import { SearchEnginesMetricsService } from './search-engines-metrics.service';
 import { PushMetricsService } from './push-metrics.service';
 import { statsBlocks } from './stats-report.blocks';
 import { findStatsSection } from './stats-sections';
@@ -83,6 +84,7 @@ export class StatsReportService {
     readonly notifyQueue: NotifyQueueMetricsService,
     readonly therapistExit: TherapistExitMetricsService,
     readonly crawlers: CrawlerMetricsService,
+    readonly searchEngines: SearchEnginesMetricsService,
     readonly push: PushMetricsService,
     readonly diaryJump: DiaryJumpMetricsService,
   ) {}
