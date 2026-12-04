@@ -43,6 +43,10 @@ function ViewBtn({ children, onClick, active }: { children: React.ReactNode; onC
   return <button onClick={onClick} className={`ds-btn ds-btn--icon mm2-tb-btn${active ? ' is-active' : ''}`}>{children}</button>;
 }
 
+/** Карта только для чтения: раздел клиента и список карт терапевта на телефоне (ModeMapPhoneList). */
+export const ModeMapReadOnly = ({ map }: { map: ClientModeMap }) => (
+  <ReactFlowProvider><ClientWheelProvider ratings={map.needRatings}><Canvas map={map} /></ClientWheelProvider></ReactFlowProvider>);
+
 const reportViewerFailure = (what: string) => reportClientError({ message: `mode map viewer: ${what} load failed`, section: 'modeMap.viewer' });
 
 /** Read-only viewer of the client's own mode maps. */
@@ -89,11 +93,7 @@ export function ModeMapViewer() {
       )}
       <div className="mm2-view-body">
         {loading && <div className="mm2-view-load"><ModeMapSkeleton /></div>}
-        {active && (
-          <ReactFlowProvider>
-            <ClientWheelProvider ratings={active.needRatings}><Canvas key={active.id} map={active} /></ClientWheelProvider>
-          </ReactFlowProvider>
-        )}
+        {active && <ModeMapReadOnly key={active.id} map={active} />}
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ interface Props {
   nodes: FlowNode[];
   canUndo: boolean; canRedo: boolean; onUndo: () => void; onRedo: () => void;
   onAutoLayout: () => void; onInsert: InsertGraph; onGenerate: () => void;
-  snap: Toggle; zones: Toggle; guide: Toggle; legend: Toggle;
+  snap: Toggle; zones: Toggle; legend: Toggle;
   onSelectAll: () => void; onClear: () => void;
 }
 
@@ -36,7 +36,6 @@ export function CanvasToolbar(p: Props) {
         </TbBtn>
         <TemplatesMenu onInsert={p.onInsert} onGenerate={p.onGenerate} />
         <TbSep />
-        <TbBtn label="Подсказки: клиническая цепочка и советы" onClick={p.guide.toggle} active={p.guide.on}><MMIcon name="bulb" size={17} /></TbBtn>
         <TbBtn label="Легенда: формы и цвета" onClick={p.legend.toggle} active={p.legend.on}><MMIcon name="info" size={17} /></TbBtn>
         <TbSep />
         <DownloadMenu nodes={p.nodes} open={dlOpen} onToggle={() => setDlOpen(o => !o)} onClose={() => setDlOpen(false)} />

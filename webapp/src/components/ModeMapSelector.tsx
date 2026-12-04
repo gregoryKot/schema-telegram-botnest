@@ -7,6 +7,7 @@ import { Dropdown } from './Dropdown';
 import { MMIcon } from './modeMapIcons';
 import { useTr } from '../utils/addressForm';
 import '../styles/sheet-modemap.css';
+import '../styles/modemap-d.css';
 import { HistoryConfirmDialog } from './HistoryConfirmDialog';
 import { RenameDeleteMenu } from './RenameDeleteMenu';
 import { MODE_MAP_TITLE_MAX } from '../../../shared/src/limits/textLimits';
@@ -115,7 +116,6 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
 
   return (
     <div className="mm2-fill">
-      {/* Map selector bar — pill-style tabs */}
       <div className="mm2-bar">
         <MapTabs maps={maps} activeId={activeId} editingId={editingId} onSelect={id => void selectMap(id)} renderEdit={m => (
           <input
@@ -155,7 +155,6 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
           {tr('Попробуй ещё раз.', 'Попробуйте ещё раз.')}
         </p>
       )}
-      {/* Editor area */}
       <div ref={bodyRef} className="mm2-body">
         {loading && <ModeMapSkeleton />}
         {!loading && maps.length === 0 && (
@@ -177,6 +176,7 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
             kind={activeMap.kind}
             initialNodes={activeMap.nodes}
             initialEdges={activeMap.edges}
+            updatedAt={activeMap.updatedAt}
           />
         )}
       </div>

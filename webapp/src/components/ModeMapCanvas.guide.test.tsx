@@ -23,11 +23,13 @@ beforeEach(() => {
   getConceptualization.mockResolvedValue(null);
 });
 afterEach(() => cleanup());
+const openSteps = () => fireEvent.click(document.querySelector('.mm2-guide-chip')!); // панель шагов — по первому чипу
 
 describe('ModeMapCanvas — добавление узла из подсказок (гайда)', () => {
   it('клик по невыполненному шагу гайда добавляет соответствующий узел на карту', () => {
     const { container } = renderCanvas({ initialNodes: [] });
     expect(readModel(container).nodes).toHaveLength(0);
+    openSteps();
     fireEvent.click(screen.getByText('1. Триггер').closest('button')!);
     const model = readModel(container);
     expect(model.nodes).toHaveLength(1);
@@ -43,6 +45,7 @@ describe('ModeMapCanvas — добавление узла из подсказо�
       const { container } = renderCanvas({
         initialNodes: [mmNode('n1', 'child', { label: 'Уязвимый Ребёнок' })],
       });
+      openSteps();
       const needBtn = screen
         .getByText('6. Потребность')
         .closest('button') as HTMLButtonElement;
@@ -196,46 +199,27 @@ describe('ModeMapCanvas — экспорт (клики не роняют хол�
   });
 });
 
-describe('ModeMapCanvas — подсказки не висят всегда', () => {
+describe('ModeMapCanvas — подсказки: чипы, панель по запросу', () => {
   const nodes = (n: number) => Array.from({ length: n }, (_, i) => mmNode(`n${i}`, 'trigger', { label: `Триггер ${i}` }));
   const guideOpen = () => screen.queryByText('1. Триггер') !== null;
+  const chipTexts = () => [...document.querySelectorAll('.mm2-guide-chip')].map(c => c.textContent);
 
-  it('без сохранённого выбора на карте из 3+ узлов подсказки закрыты', () => {
-    renderCanvas({ initialNodes: nodes(3) });
-    expect(guideOpen()).toBe(false);
-  });
-
-  it('без сохранённого выбора на карте меньше 3 узлов подсказки открыты', () => {
-    renderCanvas({ initialNodes: nodes(2) });
-    expect(guideOpen()).toBe(true);
-  });
-
-  it('сохранённое «1» держит подсказки открытыми даже на большой карте', () => {
-    localStorage.setItem('modemap_guide', '1');
-    renderCanvas({ initialNodes: nodes(5) });
-    expect(guideOpen()).toBe(true);
-  });
-
-  it('сохранённое «0» держит подсказки закрытыми даже на пустой карте', () => {
-    localStorage.setItem('modemap_guide', '0');
+  it('на любой карте и любом типе — два чипа, панель закрыта', () => {
     renderCanvas({ initialNodes: [] });
+    expect(chipTexts()).toEqual(['Цепочка цикла · 0 из 6', 'Советы']);
     expect(guideOpen()).toBe(false);
+    cleanup();
+    renderCanvas({ initialNodes: nodes(5) });
+    expect(guideOpen()).toBe(false);
+    cleanup();
+    renderCanvas({ initialNodes: [], kind: 'free' });
+    expect(chipTexts()).toEqual(['Группы режимов · 0 из 4', 'Советы']);
+    expect(screen.queryByText('1. Детские режимы')).toBeNull();
   });
 
-  it('свободный холст подсказки сам не открывает — даже пустой и с сохранённым «1» (#963)', () => {
-    renderCanvas({ initialNodes: [], kind: 'free' });
-    expect(screen.queryByText('1. Детские режимы')).toBeNull();
-    cleanup();
-    localStorage.setItem('modemap_guide', '1');
-    renderCanvas({ initialNodes: [], kind: 'free' });
-    expect(screen.queryByText('1. Детские режимы')).toBeNull();
-    cleanup();
-    renderCanvas({ initialNodes: [], kind: 'concept' }); // остальные типы — как раньше
-    expect(screen.getByText('1. Детские режимы')).toBeTruthy();
-  });
-
-  it('третий узел, добавленный при открытых подсказках, их не закрывает', () => {
+  it('третий узел, добавленный из открытой панели, её не закрывает', () => {
     const { container } = renderCanvas({ initialNodes: nodes(2) });
+    openSteps();
     fireEvent.click(screen.getByText('2. Уязвимый Ребёнок').closest('button')!);
     expect(readModel(container).nodes).toHaveLength(3);
     expect(guideOpen()).toBe(true);
