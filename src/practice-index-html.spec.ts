@@ -127,6 +127,7 @@ describe('карточка ссылки: продукт в файле, визи�
     string,
     keyof typeof PRACTICE_PREVIEW,
   ][] = [
+    ['name', 'description', 'description'],
     ['property', 'og:site_name', 'siteName'],
     ['property', 'og:title', 'title'],
     ['property', 'og:description', 'description'],
