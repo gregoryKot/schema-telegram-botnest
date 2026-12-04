@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// ModeMapPalette — левая панель холста. По умолчанию — только «Этот клиент» и фигуры;
+// ModeMapPalette — левая панель холста. По умолчанию — режимы и схемы клиента и фигуры свёртками;
 // весь каталог — одной строкой внизу; поиск идёт по всему и показывает плоский список.
 // Знаки — язык бумажной аппликации (docs/design/PAPER_2026-11.md). API — моки.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -52,17 +52,22 @@ async function renderPalette(onAdd = vi.fn(), onAddMany = vi.fn(), form: 'ty' | 
 const catalogRow = () => screen.getByRole('button', { name: /Все режимы и схемы/ });
 const openCatalog = () => fireEvent.click(catalogRow());
 const search = (v: string) => fireEvent.change(screen.getByPlaceholderText('Режим или схема…'), { target: { value: v } });
+const openGroup = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name })); // свёрнутая группа палитры
+const openFigures = () => openGroup(/^Фигуры/);
 const headSign = (group: string) => paperSignName(document.querySelector(`[data-group="${group}"] .mm2-pal-head .mm2-pal-mark svg`));
 const rowMark = (name: string) => screen.getByText(name).closest('button')!.querySelector('svg')!.getAttribute('data-mark');
 // Знак строки режима и схемы — тот же, что в «Справочнике»: группа режимов и домен схем (ревью вкуса r1).
 const rowSign = (name: string) => paperSignName(screen.getByText(name).closest('button')!.querySelector('.mm2-pal-mark svg'));
 
 describe('ModeMapPalette — по умолчанию только клиент и фигуры', () => {
-  it('видны «Этот клиент» и «Фигуры», каталог закрыт одной строкой с тихим счётчиком', async () => {
+  it('режимы клиента раскрыты, схемы и фигуры свёрнуты строками с числом; каталог закрыт одной строкой с тихим счётчиком', async () => {
     await renderPalette();
-    expect(screen.getAllByRole('heading').map(h => h.textContent)).toEqual(['Этот клиент', 'Фигуры']);
+    expect(screen.queryAllByRole('heading')).toHaveLength(0);
     expect(screen.getByText('Уязвимый Ребёнок')).toBeTruthy();
-    expect(screen.getByText('Покинутость / Нестабильность')).toBeTruthy();
+    expect(screen.queryByText('Покинутость / Нестабильность')).toBeNull();
+    const figures = screen.getByRole('button', { name: /^Фигуры/ });
+    expect([figures.getAttribute('aria-expanded'), figures.textContent]).toEqual(['false', 'Фигуры6']);
+    expect(screen.queryByText('Триггер')).toBeNull();
     expect(catalogRow().getAttribute('aria-expanded')).toBe('false');
     expect(catalogRow().textContent).toContain('56');
     expect(screen.queryByText('Детские')).toBeNull();
@@ -104,16 +109,18 @@ describe('ModeMapPalette — по умолчанию только клиент �
 describe('ModeMapPalette — блок «Этот клиент»', () => {
   it('режимы — со знаком своей группы и счётчиком, схемы — со знаком домена; неизвестная схема пропускается', async () => {
     await renderPalette();
+    openGroup(/^Схемы/);
     expect(screen.getByText('Режимы').closest('.mm2-pal-head')!.querySelector('.mm2-pal-head-n')!.textContent).toBe('2');
     expect(screen.getByText('Схемы').closest('.mm2-pal-head')!.querySelector('.mm2-pal-head-n')!.textContent).toBe('1');
     expect(rowSign('Требовательный Критик')).toBe('Looming');
     expect(rowSign('Покинутость / Нестабильность')).toBe('Domain1');
-    expect(paperSignName(screen.getByText('Режимы').closest('.mm2-pal-head')!.querySelector('svg'))).toBe('Cluster');
-    expect(paperSignName(screen.getByText('Схемы').closest('.mm2-pal-head')!.querySelector('svg'))).toBe('Layers');
+    // у заголовков свёрток знака нет: знаки — у строк, и те серые (modemap-d.css)
+    expect(screen.getByText('Режимы').closest('.mm2-pal-head')!.querySelector('.mm2-pal-mark svg')).toBeNull();
   });
 
   it('строка режима и схемы — бумажный знак 24×14, а не плоская точка цвета фигуры', async () => {
     await renderPalette();
+    openGroup(/^Схемы/);
     const row = screen.getByText('Требовательный Критик').closest('button')!;
     expect(row.querySelector('.mm2-mark')).toBeNull();
     expect(row.querySelector('.mm2-pal-mark svg')!.getAttribute('class')).toContain('pp-art--nav');
@@ -129,11 +136,13 @@ describe('ModeMapPalette — блок «Этот клиент»', () => {
     expect(onAddMany.mock.calls[0][0]).toHaveLength(2);
   });
 
-  it('режимы и схемы клиента раскрыты и сворачиваются одинаково — заголовком с шевроном; «+ все» рядом, не в кнопке', async () => {
+  it('режимы и схемы клиента сворачиваются одинаково — заголовком с шевроном; раскрыты сразу режимы; «+ все» рядом, не в кнопке', async () => {
     await renderPalette();
     const modes = screen.getByRole('button', { name: /^Режимы/ });
     const schemas = screen.getByRole('button', { name: /^Схемы/ });
-    expect([modes, schemas].map(h => h.getAttribute('aria-expanded'))).toEqual(['true', 'true']);
+    expect([modes, schemas].map(h => h.getAttribute('aria-expanded'))).toEqual(['true', 'false']);
+    fireEvent.click(schemas);
+    expect(screen.getByText('Покинутость / Нестабильность')).toBeTruthy();
     expect(modes.querySelector('[aria-label="Вынести все режимы клиента на карту"]')).toBeNull();
     fireEvent.click(schemas);
     expect(schemas.getAttribute('aria-expanded')).toBe('false');
@@ -147,6 +156,7 @@ describe('ModeMapPalette — блок «Этот клиент»', () => {
 
   it('клик по схеме клиента кладёт узел schema с schemaId и названием; имя целиком в подсказке', async () => {
     const { onAdd } = await renderPalette();
+    openGroup(/^Схемы/);
     const row = screen.getByText('Покинутость / Нестабильность').closest('button')!;
     expect(row.getAttribute('title')).toContain('Покинутость / Нестабильность');
     fireEvent.click(row);
@@ -162,6 +172,7 @@ describe('ModeMapPalette — фигуры сеткой', () => {
     ['Опыт детства', 'origin'], ['Потребность', 'need'], ['Круг потребностей', 'needs'],
   ])('«%s» — бумажный знак и подпись; клик кладёт узел %s', async (name, type) => {
     const { onAdd } = await renderPalette();
+    openFigures();
     const tile = screen.getByText(name).closest('button')!;
     expect(tile.className).toContain('mm2-fig');
     expect(tile.querySelector(`svg[data-mark="${type}"]`)).not.toBeNull();
@@ -171,6 +182,7 @@ describe('ModeMapPalette — фигуры сеткой', () => {
 
   it('перетаскивание кладёт заготовку в dataTransfer под тем же ключом, что читает холст', async () => {
     await renderPalette();
+    openFigures();
     const setData = vi.fn();
     fireEvent.dragStart(screen.getByText('Опыт детства'), { dataTransfer: { setData, effectAllowed: '' } });
     expect(setData).toHaveBeenCalledWith('application/modemap-node', expect.stringContaining('"type":"origin"'));
@@ -233,7 +245,7 @@ describe('ModeMapPalette — свои режимы терапевта', () => {
     listCustomModes.mockResolvedValue([MINE]);
     const { onAdd } = await renderPalette();
     const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(before(screen.getByText('Мои режимы'), screen.getByRole('heading', { name: 'Фигуры' }))).toBe(true);
+    expect(before(screen.getByText('Мои режимы'), screen.getByRole('button', { name: /^Фигуры/ }))).toBe(true);
     expect(paperSignName(screen.getByText('Мои режимы').closest('.mm2-pal-head')!.querySelector('svg'))).toBe('Cluster');
     expect(rowSign('Особый')).toBe('Together');
     fireEvent.click(screen.getByText('Особый'));
