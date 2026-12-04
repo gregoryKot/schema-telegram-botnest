@@ -18,7 +18,7 @@ interface Props {
   selectedClient: TherapyClientSummary;
 }
 
-// Раскрытое приглашение офлайн-клиента под строкой «Не в приложении» на «Обзоре»: пригласить его в
+// Раскрытое приглашение офлайн-клиента под строкой статуса «Обзора» («не в приложении»): пригласить его в
 // приложение; записи карточки переедут на аккаунт после сверки (S8, CardClaimBanner).
 export function OfflineInviteCard({ selectedClient }: Props) {
   const tr = useTr();

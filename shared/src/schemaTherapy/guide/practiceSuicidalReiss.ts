@@ -1,7 +1,6 @@
+import { ADULT_LINE, CHILD_LINE } from './crisisLines';
 import type { PracticeNote, Tr } from './types';
-
-const CARD =
-  'Рядом остаётся карточка кризисной линии: 8-800-100-49-94, для детей и подростков 8-800-2000-122.';
+const CARD = `Рядом остаётся карточка кризисной линии: ${ADULT_LINE}, для детей и подростков ${CHILD_LINE}.`;
 const CAVEAT =
   'Не для каждого клиента и не как давление: если клиент слит с режимом, приём бесполезен.';
 

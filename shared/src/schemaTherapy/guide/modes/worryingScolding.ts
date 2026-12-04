@@ -42,7 +42,7 @@ export const buildWorryingScoldingGuides: ModeGuideBuilder = (tr) => [
         kind: 'task',
         type: 'belief_check',
         title: 'Проверка убеждения',
-        note: 'Записать прогноз и потом сравнить его с тем, что случилось',
+        note: 'Прогноз на бумаге и сверка с тем, что случилось',
       },
     ],
     stuck:

@@ -34,7 +34,12 @@ test.describe('первый кадр без бандла', () => {
         await page.route('**/assets/*.js', (r) => r.abort());
         // Как сервер: текст для краулера внутри #root рядом с #boot.
         await page.route(`http://${f.host}:${PORT}/`, async (route) => {
-          const res = await route.fetch();
+          // route.fetch идёт из Node, а не из Chromium: резолв *.localhost на раннере ненадёжен —
+          // шлём на петлю, хост визитки — заголовком.
+          const res = await route.fetch({
+            url: `http://127.0.0.1:${PORT}/`,
+            headers: { ...route.request().headers(), host: `${f.host}:${PORT}` },
+          });
           const html = (await res.text()).replace(
             SPA_ROOT,
             seoRoot('<h1>Текст для робота</h1>'),
