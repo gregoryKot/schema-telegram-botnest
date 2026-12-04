@@ -288,7 +288,14 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
 
   it('каждая страница визитки — с карточкой визитки', async () => {
     expect(PRACTICE_PREVIEW_PAGES).toEqual(
-      expect.arrayContaining(['/', '/privet', '/reviews', '/book', '/donate', '/privacy']),
+      expect.arrayContaining([
+        '/',
+        '/privet',
+        '/reviews',
+        '/book',
+        '/donate',
+        '/privacy',
+      ]),
     );
     for (const path of PRACTICE_PREVIEW_PAGES) {
       expect([path, (await run('kotlarewski.gr', path)).image]).toEqual([
