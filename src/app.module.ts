@@ -34,6 +34,7 @@ import { BookingModule } from './booking/booking.module';
 import { ArticlesModule } from './articles/articles.module';
 import { configureArticleSeo } from './articles/article-seo.routes';
 import { practiceDomainMiddleware } from './practice-domain.middleware';
+import { indexNowKeyMiddleware } from './indexnow/indexnow-key.middleware';
 import { configureUnifiedFrontend } from './unified-frontend.middleware';
 import { configureSitePages } from './site-pages.routes';
 import { SiteContentModule } from './site-content/site-content.module';
@@ -90,8 +91,8 @@ export class AppModule implements NestModule {
     // не GET: правило №19 («визитка отдаёт только себя») касается и записи —
     // до аудита 2026-10 POST/PUT/PATCH/DELETE на kotlarewski.gr доходили до
     // любой ручки, включая /api/auth/** (CSRF-модель рассчитана на один хост).
-    consumer
-      .apply(practiceDomainMiddleware)
+    consumer // + файл ключа IndexNow на обоих хостах, до ServeStatic
+      .apply(practiceDomainMiddleware, indexNowKeyMiddleware)
       .forRoutes({ path: '{*path}', method: RequestMethod.ALL });
 
     configureUnifiedFrontend(consumer); // /app/* → /today за флагом

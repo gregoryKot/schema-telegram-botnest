@@ -7,6 +7,7 @@ import { backupFreshnessProbe } from './probe-backup-freshness';
 import { oauthProbes } from './registry.oauth';
 import { deliveryProbes } from './registry.delivery';
 import { maxProbe } from './probe-max';
+import { indexNowProbe } from './probe-indexnow';
 
 /** Пробы с живым запросом во внешние площадки — не про нашу БД и конфигурацию. */
 export function liveIntegrationProbes(): Probe[] {
@@ -19,5 +20,6 @@ export function liveIntegrationProbes(): Probe[] {
     dependabotPrsProbe(),
     backupFreshnessProbe(),
     ...deliveryProbes(),
+    indexNowProbe(),
   ];
 }

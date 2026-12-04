@@ -124,6 +124,7 @@
 | `src/push/` | Уведомления в приложении (веб-пуши): подписки браузеров, отправка, список push-сервисов; канал выбирает `src/bot/notify-channel.ts` | backend-core |
 | `src/analytics/` | Allow-list событий и запись `AnalyticsEvent`; счётчик заходов роботов нейросетей (`crawler-hits.ts`) | backend-core |
 | `src/articles/` | Статьи сайта, SEO для краулеров (статьи и главная: текст в `#root`), `sitemap.xml`; текст продуктового лендинга — `home-landing.content.ts` (читают сайт и сервер) | backend-core |
+| `src/indexnow/` | IndexNow: файл ключа `/<ключ>.txt` на обоих хостах, пинг Яндекса и Bing о правке статьи (`ArticlesService`) и о главных после деплоя; проба `indexNow` | ops |
 | `src/quiz/` | Публичные мини-тесты (бот и сайт) | backend-core |
 | `src/site-content/` | Редактируемые блоки лендинга | backend-core |
 | `src/account/` | Выгрузка всех данных пользователя | backend-core |
