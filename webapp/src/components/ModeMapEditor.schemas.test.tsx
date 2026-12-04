@@ -81,6 +81,7 @@ describe('ModeMapEditor — схемы клиента', () => {
 
   it('клик по схеме клиента в палитре ставит на холст узел «схема»', async () => {
     await renderEditor([]);
+    fireEvent.click(screen.getByRole('button', { name: /^Схемы/ })); // схемы клиента в палитре — свёрткой
     const item = screen.getAllByText('Недоверие / Ожидание жестокого обращения').find(el => el.closest('.mm2-pal-item'))!;
     fireEvent.click(item);
     expect(screen.getAllByText('Недоверие / Ожидание жестокого обращения').some(el => el.closest('.react-flow__node'))).toBe(true);
@@ -115,6 +116,7 @@ describe('ModeMapEditor — собрать руками то же, что схе
     getConceptualization.mockResolvedValue({ ...CONCEPT, needLinks: [{ needId: 'limits', ratings: { now: 7 }, notes: {} }] });
     saveConceptNeeds.mockImplementation(async (_id: unknown, needLinks: unknown) => ({ ...CONCEPT, needLinks }));
     await renderEditor([]);
+    fireEvent.click(screen.getByRole('button', { name: /^Фигуры/ }));
     fireEvent.click(screen.getByText('Круг потребностей').closest('button')!);
     const wheel = () => document.querySelector('.react-flow__node-needs')!;
     const label = (id: string) => wheel().querySelector(`button[data-need="${id}"]`)!;

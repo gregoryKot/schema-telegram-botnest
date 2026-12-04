@@ -53,7 +53,7 @@ test('кабинет терапевта: клиентов ещё нет', async 
 });
 
 // Кабинет с офлайн-клиентом (support/therapistCabinet.ts). «Графические карты» на телефоне —
-// строка «откройте на компьютере» вместо холста (modeMap/ModeMapTab.tsx).
+// список карт вместо холста (modeMap/ModeMapPhoneList.tsx); у клиента карт нет — тихая строка.
 const CARD = `/cabinet/${OFFLINE_CLIENT.urlCode}`;
 const CABINET = [
   {
@@ -73,8 +73,7 @@ const CABINET = [
     title: '«Графические карты»',
     shot: 'therapist-maps',
     path: `${CARD}/maps`,
-    ready: (p: Page) =>
-      p.getByText(/^Карты открываются на компьютере/),
+    ready: (p: Page) => p.getByText(/^Графических карт пока нет/),
   },
 ];
 

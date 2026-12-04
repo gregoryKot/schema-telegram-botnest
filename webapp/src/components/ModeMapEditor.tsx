@@ -22,14 +22,13 @@ import { useMapKeys } from './modeMap/useMapKeys';
 import { WHEEL_SIZE } from './modeMap/needWheel';
 import { useWheelConvert } from './modeMap/useWheelConvert';
 
-// ─── Public component ─────────────────────────────────────────────────────────
-
 interface Props {
   mapId: number;
   clientId: UserId;
   kind: ModeMapKind;
   initialNodes: ModeMapNode[];
   initialEdges: ModeMapEdge[];
+  updatedAt?: string; // день последней правки — в строке статуса, пока в этой сессии ничего не сохранялось
 }
 
 // Провайдер снаружи: добавлению фигур из палитры нужен вьюпорт холста (useCanvasSpace).
@@ -37,7 +36,7 @@ export function ModeMapEditor(props: Props) {
   return <ReactFlowProvider><EditorBody {...props} /></ReactFlowProvider>;
 }
 
-function EditorBody({ mapId, clientId, kind, initialNodes, initialEdges }: Props) {
+function EditorBody({ mapId, clientId, kind, initialNodes, initialEdges, updatedAt }: Props) {
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(toFlowNodes(initialNodes));
   const [edges, setEdges, onEdgesChange] = useEdgesState<FlowEdge>(toFlowEdges(initialEdges));
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
@@ -141,7 +140,7 @@ function EditorBody({ mapId, clientId, kind, initialNodes, initialEdges }: Props
     scheduleSave, pushHistory, undo, redo });
 
   // Палитра и боковой редактор — flex-колонки по бокам холста. Холст бывает только
-  // на компьютере и планшете: на телефоне вкладка показывает ModeMapTab без него.
+  // на компьютере и планшете: на телефоне вкладка показывает список карт (ModeMapPhoneList).
   const nodeEditor = selectedNode && (
     <ModeMapNodeEditor
       node={{ id: selectedNode.id, type: selectedNode.type as ModeMapNode['type'], position: selectedNode.position, data: selectedNode.data as unknown as ModeMapNode['data'] }}
@@ -171,7 +170,7 @@ function EditorBody({ mapId, clientId, kind, initialNodes, initialEdges }: Props
       <ModeMapCanvas clientId={clientId} mapId={mapId} kind={kind} nodes={nodes} edges={edges} setNodes={setNodes} setEdges={setEdges}
         onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
         setSelectedNodeId={setSelectedNodeId} setSelectedEdgeId={setSelectedEdgeId}
-        saveStatus={saveStatus} savedAt={savedAt} saveError={saveError} onRetrySave={retrySave} scheduleSave={scheduleSave}
+        saveStatus={saveStatus} savedAt={savedAt ?? updatedAt ?? null} saveError={saveError} onRetrySave={retrySave} scheduleSave={scheduleSave}
         pushHistory={pushHistory} nodesRef={nodesRef} edgesRef={edgesRef}
         onUndo={undo} onRedo={redo} canUndo={canUndo} canRedo={canRedo} />
 
