@@ -69,17 +69,18 @@ export async function syncArticleSeed(
   prisma: PrismaService,
   version: string,
   logger: Logger,
-): Promise<void> {
+): Promise<string[]> {
   const [storedVersion, storedHashes] = await Promise.all([
     prisma.bookingSetting.findUnique({ where: { key: SEED_VERSION_KEY } }),
     prisma.bookingSetting.findUnique({ where: { key: SEED_HASHES_KEY } }),
   ]);
   const versionChanged = storedVersion?.value !== version;
-  if (!versionChanged && storedHashes) return;
+  if (!versionChanged && storedHashes) return [];
   // Хешей ещё нет (первый старт с этой защитой): при смене версии ведём себя как раньше.
   const legacy = !storedHashes;
   const written = parseHashes(storedHashes?.value, logger);
   const skipped: string[] = [];
+  const changed: string[] = [];
 
   for (const a of builtinArticles()) {
     const target = articleFieldsHash(a);
@@ -89,6 +90,7 @@ export async function syncArticleSeed(
     if (!existing) {
       await prisma.article.create({ data: a });
       written[a.slug] = target;
+      changed.push(a.slug);
       continue;
     }
     const current = articleFieldsHash(existing);
@@ -107,6 +109,7 @@ export async function syncArticleSeed(
       data: { title, description, content, date, readMin, diagramKey },
     });
     written[a.slug] = target;
+    changed.push(a.slug);
   }
 
   const value = JSON.stringify(written);
@@ -127,4 +130,5 @@ export async function syncArticleSeed(
     );
   }
   logger.log(`Articles seeded/refreshed to version ${version}`);
+  return changed;
 }
