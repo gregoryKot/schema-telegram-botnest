@@ -20,7 +20,7 @@ export type TabbedKind = Extract<GuideArticleKind, 'mode' | 'schema' | 'techniqu
 const LAYOUT: Record<TabbedKind, [GuideTabId, string[]][]> = {
   mode: [
     ['brief', ['goal', 'schemas']],
-    ['session', ['voice', 'techniques', 'moreTechniques', 'relationship', 'cognitive', 'experiential', 'behavioral']],
+    ['session', ['voice', 'techniques', 'moreTechniques', 'relationship', 'cognitive', 'experiential', 'behavioral', 'divergences']],
     ['between', ['betweenSessions']],
     ['theory', ['stuck']],
   ],
@@ -32,7 +32,7 @@ const LAYOUT: Record<TabbedKind, [GuideTabId, string[]][]> = {
   ],
   technique: [
     ['brief', ['cautions', 'when', 'pairsWith', 'usages']],
-    ['steps', ['voice', 'steps']],
+    ['steps', ['voice', 'steps', 'divergences']],
     ['theory', ['evidence']],
   ],
   concern: [

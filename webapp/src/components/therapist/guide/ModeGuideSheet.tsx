@@ -1,6 +1,7 @@
 import type { ModeGuideView } from '../../../../../shared/src/therapy/conceptGraph/conceptGuide';
 import { GUIDE_CHANNELS as CHANNELS, channelLabel } from '../../../../../shared/src/therapy/plan/planItem'; // четыре канала работы с режимом, пустой не показывается
 import { GuideSection } from './GuideSection';
+import { GuideDivergences } from './GuideDivergences';
 import { channelSeed } from './guidePlan';
 import { PlanButton } from './PlanButton';
 import { modeGuideLook, schemaGuideLook } from './guideLook';
@@ -23,8 +24,7 @@ type Props = GuideSheetActions & {
 
 /**
  * Лист режима (#995) вкладками GuideSheet: герой со знаком группы (modeGuideLook); «Кратко» — суть, цель, схемы
- * строками (обратная сторона «Режимов» схемы); «На сессии» — что сказать клиенту, техники и «Что делать» карточками; «Задания»; «Теория».
- * Открывается «Подробнее о режиме» на плашке «Обычно в методе».
+ * строками (обратная сторона «Режимов» схемы); «На сессии» — что сказать клиенту, техники и «Что делать» карточками; «Задания»; «Теория». Открывается «Подробнее о режиме» на плашке «Обычно в методе».
  */
 export function ModeGuideSheet({ modeName, view, label = 'Режим', onOpenSchema, onOpenConcern, noteLinks = [], onOpenNote, ...actions }: Props) {
   const { guide } = view;
@@ -50,7 +50,7 @@ export function ModeGuideSheet({ modeName, view, label = 'Режим', onOpenSch
         <GuideSection title="Что делать">
           <GuidePoints items={channels} />
         </GuideSection>
-      )}
+      )}<GuideDivergences ids={guide.divergenceIds} address={at('divergences')} />
     </GuideSheet>
   );
 }
