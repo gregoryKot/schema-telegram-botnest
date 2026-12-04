@@ -60,7 +60,7 @@ describe('ClientPlanTab', () => {
 
     fireEvent.change(screen.getByDisplayValue('Меньше срывов'), { target: { value: 'Меньше срывов и больше опоры' } });
     expect(patchConcept).toHaveBeenCalledWith({ goals: 'Меньше срывов и больше опоры' });
-    expect(screen.getByText(/Поле из концептуализации/)).toBeTruthy(); // цель заполнена — ссылка есть
+    expect(screen.getByText('из концептуализации →')).toBeTruthy(); // цель заполнена — ссылка есть
   });
 
   it('пустой план: приглашение и «+ Свой пункт» — новый пункт уходит в рубрику «Своё» и встаёт в список', async () => {

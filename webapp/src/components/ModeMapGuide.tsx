@@ -11,8 +11,8 @@ interface Props {
   kind: ModeMapKind;
   onAdd: (node: Omit<ModeMapNode, 'position'>) => void;
   onOpenNeed: () => void;
-  onClose: () => void;
 }
+type Pane = 'steps' | 'tips' | null;
 
 function has(nodes: FlowNode[], type: string) {
   return nodes.some(n => n.type === type);
@@ -31,7 +31,7 @@ function mk(type: ModeMapNode['type'], label: string, extra: Partial<ModeMapNode
   return { id: `${type}_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`, type, data: { label, ...extra } };
 }
 
-export function ModeMapGuide({ nodes, kind, onAdd, onOpenNeed, onClose }: Props) {
+export function ModeMapGuide({ nodes, kind, onAdd, onOpenNeed }: Props) {
   const tr = useTr();
   const hasTrigger = has(nodes, 'trigger');
   const hasChild   = has(nodes, 'child');
@@ -87,10 +87,10 @@ export function ModeMapGuide({ nodes, kind, onAdd, onOpenNeed, onClose }: Props)
           add: mk('healthy', 'Здоровый Взрослый') },
       ];
 
-  // Свёрнутая панель — одна строка с прогрессом: развёрнутая закрывала фигуры и
-  // статус сохранения (QA 2026-10-26). На телефоне холст узкий — свёрнута сразу.
-  const [min, setMin] = useState(() => window.innerWidth < 768 || localStorage.getItem('modemap_guide_min') === '1');
-  const toggleMin = () => setMin(m => { localStorage.setItem('modemap_guide_min', m ? '0' : '1'); return !m; });
+  // Вместо постоянной панели — два чипа внизу справа холста; панель открывается над ними по чипу и закрывает её тот же чип или «×».
+  const [pane, setPane] = useState<Pane>(null);
+  const pick = (p: Pane) => setPane(cur => (cur === p ? null : p));
+  const title = kind === 'couple' ? 'Цикл-клэш пары' : kind === 'problem' ? 'Цепочка цикла' : kind === 'personality' ? 'Карта режимов' : 'Группы режимов';
 
   // ── Advice — contextual ALERTS (state-specific) kept apart from random tips ──
   type Alert = { text: string; level: 'warn' | 'info' };
@@ -101,17 +101,10 @@ export function ModeMapGuide({ nodes, kind, onAdd, onOpenNeed, onClose }: Props)
     alerts.push({ text: 'За копингом обычно прячется боль Уязвимого Ребёнка. Какую эмоцию он транслирует?', level: 'info' });
   if (kind === 'problem' && hasChild && hasCoping && !hasNeed)
     alerts.push({ text: tr('Назови потребность ребёнка — именно она становится целью терапии.', 'Назовите потребность ребёнка — именно она становится целью терапии.'), level: 'info' });
-  return (
-    <div className={`ds-card mm2-guide${min ? ' is-min' : ''}`}>
-      <div className="mm2-guide-head">
-        <button onClick={toggleMin} aria-expanded={!min} title={min ? 'Развернуть подсказки' : 'Свернуть подсказки'} className="mm2-guide-toggle">
-          <span className="ds-label">{kind === 'couple' ? 'Цикл-клэш пары' : kind === 'problem' ? 'Цепочка цикла' : kind === 'personality' ? 'Карта режимов' : 'Группы режимов'}</span>
-          <span className="mm2-guide-n">{steps.filter(s => s.ok).length}/{steps.length}</span>
-          <MMIcon name="caret" size={12} className={min ? 'mm2-guide-caret is-min' : 'mm2-guide-caret'} />
-        </button>
-        <button onClick={onClose} aria-label="Закрыть" className="mm2-x"><MMIcon name="close" size={14} /></button>
-      </div>
-      {!min && <>
+  const close = <button onClick={() => setPane(null)} aria-label="Закрыть" className="mm2-x"><MMIcon name="close" size={14} /></button>;
+  const stepsPane = (
+    <>
+      <div className="mm2-guide-head"><span className="ds-label">{title}</span>{close}</div>
       <div className="mm2-guide-lead">
         {kind === 'couple'
           ? tr('Копинг А ранит Б → копинг Б ранит А — порочный круг. Помечай режимы партнёром (А/Б). Нажми на шаг, чтобы добавить его.', 'Копинг А ранит Б → копинг Б ранит А — порочный круг. Помечайте режимы партнёром (А/Б). Нажмите на шаг, чтобы добавить его.')
@@ -119,8 +112,6 @@ export function ModeMapGuide({ nodes, kind, onAdd, onOpenNeed, onClose }: Props)
           ? tr('Триггер → боль → защита → последствия → потребность. Нажми на шаг, чтобы добавить его на холст.', 'Триггер → боль → защита → последствия → потребность. Нажмите на шаг, чтобы добавить его на холст.')
           : tr('Основные группы режимов клиента. Нажми, чтобы добавить недостающий.', 'Основные группы режимов клиента. Нажмите, чтобы добавить недостающий.')}
       </div>
-
-      {/* Numbered steps with clinical descriptions */}
       <div>
         {steps.map((s, i) => {
           const clickable = !s.ok && (!!s.add || (!!s.action && s.actionReady));
@@ -133,30 +124,33 @@ export function ModeMapGuide({ nodes, kind, onAdd, onOpenNeed, onClose }: Props)
                 {s.ok ? <MMIcon name="check" size={12} /> : clickable ? <MMIcon name={s.add ? 'plus' : 'edit'} size={11} /> : i + 1}
               </span>
               <span>
-                <span className={`mm2-step-t${s.ok ? ' is-done' : ''}`}>
-                  {i + 1}. {s.label}
-                </span>
+                <span className={`mm2-step-t${s.ok ? ' is-done' : ''}`}>{i + 1}. {s.label}</span>
                 <span className="mm2-step-d">{s.desc}</span>
               </span>
             </button>
           );
         })}
       </div>
-
-      {/* Contextual alerts — what THIS map needs right now (kept separate, colour-coded) */}
-      {alerts.length > 0 && (
+      {alerts.length > 0 && ( /* что нужно этой карте сейчас — отдельно от случайных советов */
         <div className="mm2-alerts">
           {alerts.map((a, i) => (
-            <div key={i} className={`mm2-alert${a.level === 'warn' ? ' is-warn' : ''}`}>
-              <b>{a.level === 'warn' ? '!' : 'i'}</b>
-              <span>{a.text}</span>
-            </div>
+            <div key={i} className={`mm2-alert${a.level === 'warn' ? ' is-warn' : ''}`}><b>{a.level === 'warn' ? '!' : 'i'}</b><span>{a.text}</span></div>
           ))}
         </div>
       )}
-
-      <GuideTips kind={kind} />
-      </>}
+    </>
+  );
+  const done = steps.filter(s => s.ok).length;
+  const chip = (p: Pane, label: string, hint: string) => (
+    <button type="button" aria-expanded={pane === p} onClick={() => pick(p)} title={hint} className={`mm2-guide-chip${pane === p ? ' is-on' : ''}`}>{label}</button>
+  );
+  return (
+    <div className="mm2-guide-dock">
+      {pane && <div className="ds-card mm2-guide">{pane === 'steps' ? stepsPane : <GuideTips kind={kind} close={close} />}</div>}
+      <div className="mm2-guide-chips">
+        {chip('steps', `${title} · ${done} из ${steps.length}`, `Шаги карты: на холсте ${done} из ${steps.length}`)}
+        {chip('tips', 'Советы', 'Советы из справочника')}
+      </div>
     </div>
   );
 }

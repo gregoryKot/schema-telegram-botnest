@@ -107,6 +107,20 @@ describe('ArticlesService.onModuleInit — сид и рефреш встроен
     expect(storedVersion.length).toBeGreaterThan(0);
   });
 
+  it('IndexNow: новые и обновлённые сидом статьи уходят в пинг, повтор — нет', async () => {
+    const db = makeDb();
+    const indexNow = { notify: jest.fn() };
+    const svc = new ArticlesService(db as any, indexNow as any);
+    await svc.onModuleInit();
+    await svc.onModuleInit();
+    expect(indexNow.notify).toHaveBeenCalledTimes(1);
+    expect(indexNow.notify.mock.calls[0][0]).toEqual([
+      'https://schemehappens.ru/articles/a-1',
+      'https://schemehappens.ru/articles/a-2',
+      'https://schemehappens.ru/articles',
+    ]);
+  });
+
   it('повторный вызов с той же версией — идемпотентен, ничего не пишет', async () => {
     const db = makeDb();
     const svc = new ArticlesService(db as any);

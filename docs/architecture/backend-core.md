@@ -66,7 +66,7 @@ Telegram-бот на Telegraf (long polling): онбординг и соглас
 
 ### `src/articles/`
 Блог сайта: публичное чтение, админ-CRUD, серверная подстановка SEO для краулеров и `sitemap.xml` из БД.
-- Входы: `src/articles/articles.service.ts` — CRUD + сид встроенных статей на старте (логика сида — `src/articles/articles.seed-sync.ts`); `src/articles/articles.seed.ts` — тексты встроенных статей; `src/articles/article-seo.middleware.ts` — title/OG/JSON-LD/текст в `index.html`; `src/articles/article-seo.routes.ts` — регистрация middleware (вызов из `AppModule`); `src/articles/sitemap.middleware.ts` — `sitemap.xml` из БД.
+- Входы: `src/articles/articles.service.ts` — CRUD + сид встроенных статей на старте (логика сида — `src/articles/articles.seed-sync.ts`); `src/articles/articles.seed.ts` — тексты встроенных статей; `src/articles/article-seo.middleware.ts` — title/OG/JSON-LD/текст в `index.html` (статья: JSON-LD и текст с автором — `article-seo.page.ts`, имя и строка автора, общие с `webapp/src/pages/ArticleParts.tsx`, — `article-author.ts`); `src/articles/article-seo.routes.ts` — регистрация middleware (вызов из `AppModule`); `src/articles/sitemap.middleware.ts` — `sitemap.xml` из БД.
 - Связи: `ArticlesModule` в `AppModule`; контроллеры `api/articles` и `api/articles/admin` (`x-admin-key`, `ADMIN_BOOKING_KEY`); читает webapp/dist/index.html; таблицы `Article`, `BookingSetting` (ключи `articlesSeedVersion`, `articlesSeedHashes`); SVG-диаграммы живут на фронте (`webapp/src/pages/articleDiagrams.ts`), в БД только `diagramKey`.
 - Подводные камни: тексты встроенных статей обновляются на старте только после повышения `SEED_VERSION` в `articles.service.ts` (пару с хешем сида сверяет `articles.seed.lock.spec.ts`), правленые в админке не затираются; статьи, созданные админом, сид не трогает. Картинок у статей в базе нет: обложки рисует сайт по slug (`webapp/src/components/art/articleCoverScenes.ts`), колонку `heroImage` со старыми фото удалила миграция `20261112140000_drop_article_hero_image`. SEO и sitemap — Express-middleware на путях без `/api`; хост `kotlarewski.gr` сюда не доходит (свой sitemap в `practice-domain.middleware.ts`).
 
@@ -77,9 +77,9 @@ Telegram-бот на Telegraf (long polling): онбординг и соглас
 - Подводные камни: контент строится от формы «ты/вы» через `t(form, …)` из `notification/address-form.ts`; цитаты-реплики не разводятся. Подсчёт результата — только `shared/src/quiz/quizEngine.ts`: бот тест не проводит, а отправляет в приложение.
 
 ### `src/site-content/`
-Редактируемые из админки блоки лендинга: фото героя и темы бегущей строки.
-- Входы: `src/site-content/site-content.service.ts` — чтение/запись, дефолты marquee; `src/site-content/site-content-admin.controller.ts` — `PATCH hero-photo`/`marquee`, `x-admin-key`; `src/site-content/site-content.controller.ts` — публичный `GET /api/site-content`; `src/site-content/site-content-admin.dto.ts` — валидация тел.
-- Связи: `SiteContentModule` в `AppModule`; таблица `BookingSetting` (ключи `heroPhoto`, `marqueeTopicsA`, `marqueeTopicsB`); фронт админки `webapp/src/pages/admin/PhotoSection.tsx`.
+Редактируемое из админки фото героя на лендинге.
+- Входы: `src/site-content/site-content.service.ts` — чтение/запись; `src/site-content/site-content-admin.controller.ts` — `PATCH hero-photo`, `x-admin-key`; `src/site-content/site-content.controller.ts` — публичный `GET /api/site-content`; `src/site-content/site-content-admin.dto.ts` — валидация тел.
+- Связи: `SiteContentModule` в `AppModule`; таблица `BookingSetting` (ключ `heroPhoto`; старые `marqueeTopicsA/B` не читаются); фронт админки `webapp/src/pages/admin/PhotoSection.tsx`.
 - Подводные камни: `MAX_PHOTO_BYTES` (220 КБ) — самое длинное законное тело запроса и основа потолка парсера `BODY_LIMIT` (`src/infra/body-limit.ts`); спек сверяет. Фото принимается только как data-URI png/jpeg/webp, SVG отвергается.
 
 ### `src/account/`

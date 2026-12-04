@@ -1,0 +1,23 @@
+{
+  "hosts": [
+    {
+      "host_id": "http:schemehappens.ru:80",
+      "ascii_host_url": "http://schemehappens.ru/",
+      "unicode_host_url": "http://schemehappens.ru/",
+      "verified": false,
+      "main_mirror": null
+    },
+    {
+      "host_id": "https:schemehappens.ru:443",
+      "ascii_host_url": "https://schemehappens.ru/",
+      "unicode_host_url": "https://schemehappens.ru/",
+      "verified": true
+    },
+    {
+      "host_id": "https:kotlarewski.gr:443",
+      "ascii_host_url": "https://kotlarewski.gr/",
+      "unicode_host_url": "https://kotlarewski.gr/",
+      "verified": true
+    }
+  ]
+}

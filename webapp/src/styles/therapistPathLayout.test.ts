@@ -23,20 +23,20 @@ describe('«По фазам»: раскладка', () => {
     expect(body(pathCss, '.ph-card:not(.is-open) .ph-body', (m) => m === '')).toMatch(/display:\s*none/);
   });
 
-  it('вкладка занимает рамку кабинета; с 1024 план и боковая колонка — 1.6fr и 1fr, без колонки — одна', () => {
+  it('вкладка занимает рамку кабинета; с 1024 план и боковая колонка — 7fr и 5fr', () => {
     expect(body(pathCss, '.ds-page.pl-page', (m) => m === '')).toMatch(/max-width:\s*var\(--tk-max\)/);
-    expect(body(pathCss, '.pl-cols:has(> .pl-side)', (m) => m.includes('min-width: 1024px'))).toMatch(/1\.6fr\)\s*minmax\(0,\s*1fr\)/);
+    expect(body(pathCss, '.pl-cols:has(> .pl-side)', (m) => m.includes('min-width: 1024px'))).toMatch(/7fr\)\s*minmax\(0,\s*5fr\)/);
   });
 
-  it('строка пункта: текст на всю ширину, ярлык слева и действия справа переносятся при тесноте', () => {
-    expect(body(tabsCss, '.pl-item', (m) => m === '')).toMatch(/flex-wrap:\s*wrap/);
-    expect(body(tabsCss, '.pl-body > *', (m) => m === '')).toMatch(/flex:\s*1 0 100%/);
+  it('строка пункта: текст сжимается, статус и действия справа', () => {
+    expect(body(tabsCss, '.pl-body', (m) => m === '')).toMatch(/min-width:\s*0/);
     expect(body(tabsCss, '.pl-acts', (m) => m === '')).toMatch(/margin-left:\s*auto/);
   });
 
-  it('ярлык статуса — тап-зона 44 через ::before, «В фазу…» не сжимается', () => {
-    expect(body(tabsCss, '.pl-status::before', (m) => m === '')).toMatch(/inset:\s*-10px/);
-    expect(body(tabsCss, '.pl-acts .ds-btn--secondary', (m) => m === '')).toMatch(/white-space:\s*nowrap/);
+  it('статус — тап-зона 44 через ::before; на телефоне точка скрыта, статус — в «⋯», на компьютере пунктов статуса в «⋯» нет', () => {
+    expect(body(tabsCss, '.pl-status::before', (m) => m === '')).toMatch(/inset:\s*-12px/);
+    expect(body(tabsCss, '.pl-status', (m) => m.includes('max-width: 767px'))).toMatch(/display:\s*none/);
+    expect(body(tabsCss, '.ds-menu.pl-menu .pl-menu-phone', (m) => m.includes('min-width: 768px'))).toMatch(/display:\s*none/);
   });
 
   it('меню «В фазу…» — по содержимому и не шире экрана', () => {

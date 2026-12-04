@@ -2,7 +2,7 @@ import { buildProbes } from './registry';
 import type { PrismaService } from '../../prisma/prisma.service';
 
 describe('buildProbes', () => {
-  it('собирает все 26 проб с уникальными id', () => {
+  it('собирает все 27 проб с уникальными id', () => {
     const probes = buildProbes({} as unknown as PrismaService);
     const ids = probes.map((p) => p.id);
     expect(ids.sort()).toEqual(
@@ -20,6 +20,10 @@ describe('buildProbes', () => {
         'email',
         'encryptionReadable',
         'googleCalendar',
+        'bing-webmaster',
+        'google-search-console',
+        'indexNow',
+        'yandex-webmaster',
         'max',
         'oauthRedirects',
         'paymentWebhooks',
@@ -50,6 +54,10 @@ describe('buildProbes', () => {
         'backupFreshness',
         'caldav',
         'googleCalendar',
+        'bing-webmaster',
+        'google-search-console',
+        'indexNow',
+        'yandex-webmaster',
         'max',
         'postbox',
         'telegram',

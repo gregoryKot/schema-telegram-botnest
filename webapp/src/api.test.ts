@@ -1029,18 +1029,14 @@ describe('админские эндпоинты — оставшиеся мет�
     expect(String(fetchMock.mock.calls[3][0])).toContain('/api/articles/admin/3');
   });
 
-  it('getSiteContent / adminSetHeroPhoto / adminSetMarquee', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(200, { heroPhoto: null, marqueeTopicsA: [], marqueeTopicsB: [] }));
+  it('getSiteContent / adminSetHeroPhoto', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, { heroPhoto: null }));
     await api.getSiteContent();
     expect(String(fetchMock.mock.calls[0][0])).toContain('/api/site-content');
 
     fetchMock.mockResolvedValue(jsonResponse(200, { ok: true }));
     await api.adminSetHeroPhoto('key', 'data:image/jpeg;base64,X');
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ dataUri: 'data:image/jpeg;base64,X' });
-
-    fetchMock.mockResolvedValue(jsonResponse(200, { ok: true }));
-    await api.adminSetMarquee('key', 'A', [{ label: 'Тревога', href: '/articles/anx' }]);
-    expect(JSON.parse(fetchMock.mock.calls[2][1].body)).toEqual({ group: 'A', topics: [{ label: 'Тревога', href: '/articles/anx' }] });
   });
 
   it('adminListPhrases / adminCreatePhrase / adminUpdatePhrase / adminDeletePhrase', async () => {

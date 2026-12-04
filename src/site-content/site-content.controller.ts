@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { SiteContentService } from './site-content.service';
 
-/** Public read-only endpoint for hero photo + marquee topics. */
+/** Public read-only endpoint for hero photo. */
 @Controller('api/site-content')
 export class SiteContentController {
   constructor(private readonly content: SiteContentService) {}

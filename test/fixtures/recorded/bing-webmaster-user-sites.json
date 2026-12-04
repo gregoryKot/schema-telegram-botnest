@@ -1,0 +1,16 @@
+{
+  "d": [
+    {
+      "__type": "Site:#Microsoft.Bing.Webmaster.Api",
+      "AuthenticationCode": "REDACTED",
+      "DnsVerificationCode": "REDACTED",
+      "IsVerified": true,
+      "Url": "https://schemehappens.ru/"
+    },
+    {
+      "__type": "Site:#Microsoft.Bing.Webmaster.Api",
+      "IsVerified": true,
+      "Url": "https://kotlarewski.gr/"
+    }
+  ]
+}

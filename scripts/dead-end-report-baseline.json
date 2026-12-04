@@ -54,6 +54,9 @@
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с формой или списком, палитра рабочая, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); введённое название остаётся в форме"
   },
+  "webapp/src/components/modeMap/ModeMapPhoneList.tsx::setFailed": {
+    "status": "reports"
+  },
   "webapp/src/components/modeMap/WheelProvider.tsx::setStatus": {
     "status": "reports"
   },
@@ -207,10 +210,6 @@
     "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },
   "webapp/src/pages/admin/HealthyAdultSection.tsx::setError": {
-    "status": "exempt",
-    "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
-  },
-  "webapp/src/pages/admin/MarqueeSection.tsx::setError": {
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },

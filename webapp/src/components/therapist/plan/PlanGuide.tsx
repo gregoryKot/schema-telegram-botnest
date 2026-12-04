@@ -16,15 +16,17 @@ interface Props {
 
 /**
  * Справочник на вкладке «План работы»: советы по концептуализации (PlanAdviceBlock) и вход в поиск по всему
- * справочнику. Вход не зависит ни от числа пунктов, ни от советов: «В план» из листа кладёт пункт этому клиенту.
+ * справочнику — в конце раскрытых советов, без советов — отдельной ссылкой: «В план» из листа кладёт пункт этому клиенту.
  */
 export function PlanGuide({ client, items, openSource, onOpenConcept, onChanged }: Props) {
   const [searching, setSearching] = useState(false);
   return (
-    <div className="pl-guide">
-      <PlanAdviceBlock items={items} openSource={openSource} onOpenConcept={onOpenConcept} />
-      {client && <button type="button" className="ds-link pl-guide-find" onClick={() => setSearching(true)}>Найти в справочнике →</button>}
+    <>
+      <PlanAdviceBlock
+        items={items} openSource={openSource} onOpenConcept={onOpenConcept}
+        footer={client && <button type="button" className="ds-link pl-guide-find" onClick={() => setSearching(true)}>Найти в справочнике →</button>}
+      />
       {client && searching && <GuideForClientSheet client={client} onClose={() => { setSearching(false); onChanged(); }} />}
-    </div>
+    </>
   );
 }

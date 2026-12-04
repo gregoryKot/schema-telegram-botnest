@@ -50,9 +50,9 @@ export function GuideMarksBlock({ marks, conceptEmpty, onRemove, client, onReloa
       </section>
     );
   }
+  const resolve = guide?.createAddressResolver();
   // Тексты справочника не загрузились — сохранённые тексты как есть.
-  const entries: GuideMarkEntry[] = guide
-    ? markEntries(marks, guide, tr)
+  const entries: GuideMarkEntry[] = guide ? markEntries(marks, guide, tr)
     : marks.map((mark) => ({ mark, title: 'Раздел справочника', text: mark.snapshot, changed: false, fragment: !!mark.fragment }));
   return (
     <section aria-label="Из справочника" className="gd-marks">
@@ -65,7 +65,7 @@ export function GuideMarksBlock({ marks, conceptEmpty, onRemove, client, onReloa
               {mark.note && <p className="gd-text">{mark.note}</p>}
               {fragment ? <blockquote className="gd-sel-quote">{text}</blockquote> : <p className="ds-sub gd-marks-text">{text}</p>}
               {changed && <span className="ds-sub gd-marks-changed">раздел изменился</span>}
-              {client && (guide?.resolveAddress(mark.address)
+              {client && (resolve?.(mark.address)
                 ? <button type="button" className="ds-link gd-mark-open" onClick={() => setAt(mark.address)}>Открыть в справочнике</button>
                 : <span className="ds-sub gd-marks-changed">раздела в справочнике больше нет</span>)}
             </div>

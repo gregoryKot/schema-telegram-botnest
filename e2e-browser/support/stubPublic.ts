@@ -6,9 +6,6 @@ import { buildQuizzes } from '../../src/quiz/quiz-registry';
 
 type Reply = (status: number, body: unknown) => Promise<void>;
 
-const topics = (pairs: [string, string][]) =>
-  pairs.map(([label, href]) => ({ label, href }));
-
 /** Неизменные ответы по «МЕТОД /путь»; у всех статус 200 (GET и @HttpCode(200)). */
 export const PUBLIC_FIXTURES: Record<string, unknown> = {
   // booking.controller.ts → PricingService.getOptions: SESSION_META
@@ -31,34 +28,8 @@ export const PUBLIC_FIXTURES: Record<string, unknown> = {
       prices: { RUB: 4000, ILS: 200, EUR: 65, USD: 70 },
     },
   ],
-  // site-content.service.ts: на пустой базе — DEFAULT_TOPICS_A/B, фото нет.
-  'GET /api/site-content': {
-    heroPhoto: null,
-    marqueeTopicsA: topics([
-      ['Схема-терапия', '#approach'],
-      ['Паттерны', '#approach'],
-      ['Отношения', '#booking'],
-      ['Самооценка', '#booking'],
-      ['Тревога', '#booking'],
-      ['Идентичность', '#approach'],
-      ['КПТ', '#approach'],
-      ['Бесплатное знакомство', '#booking'],
-      ['Онлайн-сессии', '#prices'],
-      ['Отзывы', '/reviews'],
-    ]),
-    marqueeTopicsB: topics([
-      ['Безопасная среда', '#trust'],
-      ['Глубинная работа', '#approach'],
-      ['Ранние убеждения', '#approach'],
-      ['Режимы и схемы', '#approach'],
-      ['Устойчивые изменения', '#approach'],
-      ['Первая встреча бесплатно', '#booking'],
-      ['Доказательный метод', '#approach'],
-      ['Индивидуально', '#prices'],
-      ['Работаю онлайн', '#prices'],
-      ['Почему нет отзывов', '/reviews'],
-    ]),
-  },
+  // site-content.service.ts: на пустой базе фото нет.
+  'GET /api/site-content': { heroPhoto: null },
   // subscription.controller.ts: автосписание выключено (SUBSCRIPTION_ENABLED), цены по умолчанию (booking.config.ts).
   'GET /api/subscription/options': {
     enabled: false,

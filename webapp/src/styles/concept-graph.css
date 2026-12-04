@@ -79,32 +79,31 @@
   .cg-my-hero > .pp-art--square { width: 44px; }
 }
 
-/* ── Шапка вкладки: как у справочника (gr-head) — eyebrow, serif-заголовок, подпись; справа «Схема» и «⋯». ── */
-.tcp-head.pp-block--head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 16px; padding-bottom: 0; }
-.tcp-head-actions { display: flex; align-items: center; gap: 4px; padding-top: 22px; }
+/* ── Шапка вкладки — одна тихая строка: «Сохранено…», видит ли клиент схему, «Показать/Скрыть»; справа «Схема» и «⋯». ── */
+.tcp-status-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 44px; margin-bottom: 4px; font-size: 13px; color: var(--text-sub); }
+.tcp-status-info { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-width: 0; }
+.tcp-status-saved { display: flex; align-items: center; min-height: 44px; }
+.tcp-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); }
+.tcp-status-dot.is-on { background: var(--accent); }
+.ds-link.tcp-status-act { min-height: 44px; font-size: 13px; }
+.tcp-head-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .ds-btn.tcp-schema-btn { min-height: 44px; gap: 8px; }
 .tcp-more .ds-btn--icon { width: 44px; height: 44px; font-size: 20px; }
-/* Строка статуса на месте поиска справочника: видит ли клиент схему, «Показать/Скрыть»; справа — сохранение. */
-.tcp-status-line { display: flex; margin: 28px 0 4px; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-bottom: 4px; border-bottom: 1px solid var(--panel-line); font-size: 14px; color: var(--text-sub); }
-.tcp-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); }
-.tcp-status-dot.is-on { background: var(--accent); }
-.ds-link.tcp-status-act { min-height: 44px; font-size: 14px; }
-.tcp-status-saved { display: flex; align-items: center; min-height: 44px; margin-left: auto; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  /* Телефон: «Схема» и «⋯» справа в той же строке, статус переносится слева без пустых строк по 44px. */
+  .tcp-status-line { flex-wrap: nowrap; align-items: flex-start; }
+  .tcp-status-info { flex: 1 1 0; padding-top: 12px; line-height: 1.5; }
+  .tcp-status-saved { min-height: 0; }
+  /* «Показать» — в строку с текстом; зона нажатия 44 — невидимым ::before. */
+  .ds-link.tcp-status-act { position: relative; min-height: 0; }
+  .ds-link.tcp-status-act::before { content: ''; position: absolute; inset: -12px -8px; }
+}
 /* Строка под статусом: «Текст скопирован», отказ показа. */
 .tcp-status { margin: 8px 0 0; font-size: 13px; color: var(--text-sub); }
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tcp-head.pp-block--head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .tcp-head-actions { justify-content: space-between; padding-top: 0; }
-  .tcp-status-line { margin-top: 16px; }
-  .pp-hero-title.tcp-title { font-size: 28px; }
-}
 
 /* ── Схема и раскрывашки под содержанием ── */
 .tcp-graph { padding: var(--space-8) 0; }
 /* Пустая схема: сцена и кнопка стоят сразу под сводкой — «Как читать схему» приходит вместе с диаграммой. */
-/* Верхний отступ вкладки — как у ds-page: 40 на ноутбуке, на телефоне 20 из
-   .page-inner-wide (index.css); u-pt40 из shared/utilities.css держал 40 и там. */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .page-inner-wide.tcp-page { padding-top: 40px; } }
 /* Компьютер: «Как читать схему» — не полоса во всю ширину, а компактная
    раскрывашка по содержимому без рамки (как до волны #906: маленькая ссылка);
    открытая — на ширину колонки, чтобы читался текст. */

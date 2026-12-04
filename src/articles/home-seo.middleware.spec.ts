@@ -34,7 +34,9 @@ function buildApp(html: string | null = BASE) {
 
 /** Содержимое #root (до закрывающего </div> перед скриптом сборки). */
 const rootOf = (html: string) =>
-  /<div id="root">([\s\S]*)<\/div><script/.exec(html)?.[1] ?? '';
+  /<div id="root"><div class="seo-text">([\s\S]*)<\/div><\/div><script/.exec(
+    html,
+  )?.[1] ?? '';
 
 describe('homeSeoMiddleware: GET / на хосте приложения', () => {
   const app = buildApp();
@@ -126,8 +128,12 @@ describe('homeSeoHtml: шов с настоящим index.html', () => {
     const out = homeSeoHtml(source);
     expect(out).not.toBeNull();
     expect(source).toContain('<div id="root"><div id="boot">');
-    expect(out).toContain(`<div id="root">${buildHomeBody()}</div>`);
-    expect(out).not.toContain('id="boot"');
+    // Текст для краулера скрыт от людей (.seo-text), экран загрузки на месте.
+    expect(out).toContain(`<div id="root"><div id="boot">`);
+    expect(out).toContain(
+      `<div class="seo-text">${buildHomeBody()}</div></div>`,
+    );
+    expect(source).toMatch(/\.seo-text\s*\{\s*display:\s*none/);
   });
 });
 

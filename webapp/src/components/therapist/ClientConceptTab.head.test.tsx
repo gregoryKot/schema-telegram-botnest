@@ -30,7 +30,7 @@ import { api } from '../../api';
 import { ClientConceptTab } from './ClientConceptTab';
 import { useClientDetail } from './useClientDetail';
 import { ysqFoldTitle } from './concept/conceptHeadText';
-import { PHONE_MEDIA, DESKTOP_MEDIA } from '../../utils/phoneLayout';
+import { DESKTOP_MEDIA } from '../../utils/phoneLayout';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -207,7 +207,7 @@ describe('шапка: кнопка «Схема»', () => {
     expect(screen.queryByRole('tablist', { name: 'Вид концептуализации' })).toBeNull();
     const btn = screen.getByRole('button', { name: 'Схема' });
     expect(btn.getAttribute('aria-haspopup')).toBe('dialog');
-    expect(btn.className).toBe('ds-btn ds-btn--primary tcp-schema-btn');
+    expect(btn.className).toBe('ds-btn ds-btn--secondary tcp-schema-btn'); // красная кнопка на экране одна — «+ Заметка»
     expect(screen.queryByRole('button', { name: 'Главное' })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -219,39 +219,31 @@ describe('шапка: кнопка «Схема»', () => {
   });
 });
 
-// Шапка вкладки: serif-заголовок виден везде, как у справочника (на телефоне — 28px под @media
-// PHONE_MEDIA, utils/phoneLayout.ts) — разметка общая, useIsMobile не нужен. Верхний отступ — класс tcp-page
-// (40 на ноутбуке, 20 на телефоне из .page-inner-wide), а не u-pt40.
+// Шапка вкладки — одна тихая строка (вариант «Один акцент», 2026-12): заголовка «Концептуализация» нет — он во вкладках
+// карточки. Верхний отступ — общий токен --tk-tab-top у всех вкладок карточки (cabinet.css), а не своё число.
 /** Заголовок компьютерного блока для RegExp: скобки DESKTOP_MEDIA экранированы. */
 const DESK = `@media ${DESKTOP_MEDIA.replace(/[()]/g, '\\$&')}`;
-describe('шапка: заголовок на компьютере и телефоне', () => {
-  it('шапка справочника: eyebrow с именем, h2 «Концептуализация», подпись; на телефоне 28px; меню — «⋯» без слова', async () => {
+describe('шапка: тихая строка', () => {
+  it('без заголовка и подписи; меню — «⋯» без слова; отступ вкладки — tcp-page', async () => {
     await openTab();
-    const head = root().querySelector('.gr-head.tcp-head')!;
-    expect(head.querySelector('.ds-label')?.textContent).toMatch(/^Клиент · /);
-    expect(head.querySelector('h2')?.textContent).toBe('Концептуализация');
-    expect(head.querySelector('.pp-hero-text')?.textContent).toContain('одна карта случая');
+    expect(root().querySelector('h2')).toBeNull();
+    expect(root().textContent).not.toContain('одна карта случая');
     expect(more().classList.contains('ds-btn--icon')).toBe(true);
     expect(more().textContent?.trim()).toBe('⋯');
     expect(root().classList.contains('tcp-page')).toBe(true);
     const css = readFileSync(join(__dirname, '../../styles/concept-graph.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    const phoneAt = css.indexOf(`@media ${PHONE_MEDIA} {\n  .tcp-head`);
-    expect(phoneAt).toBeGreaterThan(-1);
-    const phone = css.slice(phoneAt);
-    expect(phone.slice(0, phone.indexOf('\n}\n'))).toMatch(/\.pp-hero-title\.tcp-title \{ font-size: 28px; \}/);
-    expect(css).toMatch(/\.tcp-page \{[^}]*padding-top: 40px/);
+    expect(css).not.toMatch(/\.tcp-page \{[^}]*padding-top/);
+    const card = readFileSync(join(__dirname, '../../styles/cabinet.css'), 'utf8');
+    expect(card).toMatch(/\.tk-tabs-body > \.page-inner-wide \{ padding-top: var\(--tk-tab-top\); \}/);
     // раскрывашка «Как читать схему» на компьютере — по содержимому, не полоса
     expect(css).toMatch(new RegExp(`${DESK} \\{\\s*\\.tcp-graph \\[data-export-skip\\] > \\.ds-fold \\{ width: fit-content`));
   });
 
-  it('порядок в DOM = видимому: заголовок, «Схема», «⋯»; под шапкой — строка статуса с сохранением справа', async () => {
+  it('порядок в DOM = видимому: сохранение и показ клиенту слева, «Схема» и «⋯» справа', async () => {
     await openTab();
-    const head = root().querySelector('.tcp-head')!;
-    expect(head.children[0].matches('.pp-hero')).toBe(true);
-    const kids = Array.from(head.querySelector(':scope > .tcp-head-actions')!.children);
-    expect(kids.map((k) => k.textContent)).toEqual(['Схема', '⋯']);
-    const line = head.nextElementSibling!;
-    expect(line.matches('.tcp-status-line')).toBe(true);
-    expect(line.lastElementChild!.matches('.tcp-status-saved')).toBe(true);
+    const line = root().querySelector('.tcp-status-line')!;
+    expect(Array.from(line.children).map((k) => k.className)).toEqual(['tcp-status-info', 'tcp-head-actions']);
+    expect(line.firstElementChild!.firstElementChild!.matches('.tcp-status-saved')).toBe(true);
+    expect(Array.from(line.lastElementChild!.children).map((k) => k.textContent)).toEqual(['Схема', '⋯']);
   });
 });

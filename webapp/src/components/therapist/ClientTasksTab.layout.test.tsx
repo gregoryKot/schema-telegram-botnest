@@ -5,7 +5,7 @@
 // (сетка узкого списка с местом каждому ребёнку, слово не рвётся посередине). Живая геометрия 320/390 —
 // e2e-browser/therapy-smoke.spec.ts («терапевт, «Задания» на 320/390»).
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { ClientTasksTab } from './ClientTasksTab';
 import { readCss } from '../../styles/cssRules.test-helpers';
 import { makeClient, makeClientDetail } from './clientDetail.test-helpers';
@@ -20,7 +20,8 @@ const task = (id: number, over: Record<string, unknown> = {}) => ({
 
 function rows() {
   const detail = makeClientDetail({ clientTasks: [task(1), task(2, { done: true, completedAt: '2026-11-05T10:00:00Z' })], selectedClient: makeClient({ telegramId: -5 }) });
-  const { container } = render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
+  const { container, getByRole } = render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
+  fireEvent.click(getByRole('button', { name: /Сделанные и закрытые/ }));
   return [...container.querySelectorAll('.cp-task-list > .cp-task')];
 }
 

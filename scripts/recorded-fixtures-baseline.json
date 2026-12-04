@@ -194,6 +194,36 @@
     "status": "exempt",
     "reason": "Ответ Telegram Bot API getMe (ok/result.username) — синтетическое тело по документации Bot API в спеке, не захваченный с прода ответ площадки."
   },
+  "src/search-console/bing-webmaster.client.ts": {
+    "status": "recorded",
+    "fixtures": [
+      "bing-webmaster-crawl-stats.json",
+      "bing-webmaster-query-stats.json",
+      "bing-webmaster-traffic.json"
+    ],
+    "spec": "src/search-console/bing-webmaster.client.spec.ts"
+  },
+  "src/search-console/google-search-console.client.ts": {
+    "status": "recorded",
+    "fixtures": [
+      "google-search-console-oauth-token.json",
+      "google-search-console-query-top.json",
+      "google-search-console-query-total.json",
+      "google-search-console-sites.json"
+    ],
+    "spec": "src/search-console/google-search-console.client.spec.ts"
+  },
+  "src/search-console/yandex-webmaster.client.ts": {
+    "status": "recorded",
+    "fixtures": [
+      "yandex-webmaster-history.json",
+      "yandex-webmaster-hosts.json",
+      "yandex-webmaster-popular.json",
+      "yandex-webmaster-summary.json",
+      "yandex-webmaster-user.json"
+    ],
+    "spec": "src/search-console/yandex-webmaster.client.spec.ts"
+  },
   "src/telegram/telegram-rate-limit.ts": {
     "status": "recorded",
     "fixtures": [

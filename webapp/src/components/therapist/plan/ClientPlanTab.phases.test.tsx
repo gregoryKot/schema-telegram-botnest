@@ -49,7 +49,10 @@ describe('ClientPlanTab: по фазам', () => {
     h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: 2 }));
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
-    expect(screen.getAllByRole('menuitemradio').map((n) => n.textContent)).toEqual(['✓Оценка', 'Работа', 'Без фазы']);
+    // статус в «⋯» — только на телефоне (pl-menu-phone), фазы — всегда
+    const radios = screen.getAllByRole('menuitemradio');
+    expect(radios.filter((n) => n.classList.contains('pl-menu-phone')).map((n) => n.textContent)).toEqual(['✓намечено', 'в работе', 'сделано', 'отложено', 'не нужно']);
+    expect(radios.filter((n) => !n.classList.contains('pl-menu-phone')).map((n) => n.textContent)).toEqual(['✓Оценка', 'Работа', 'Без фазы']);
     expect(screen.getByRole('menuitemradio', { name: /Оценка/ }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Работа' }));
     await waitFor(() => expect(h.updatePlanItem).toHaveBeenCalledWith(1, { phaseId: 2 }));
@@ -103,6 +106,15 @@ describe('ClientPlanTab: по фазам', () => {
     expect(await within(card).findByText('Письмо себе')).toBeTruthy();
   });
 
+  it('на телефоне статус меняется из «···»: точка у строки там скрыта', async () => {
+    h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: 1, status: 'done' }));
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
+    const done = screen.getAllByRole('menuitemradio', { name: 'сделано' }).find((n) => n.classList.contains('pl-menu-phone'))!;
+    fireEvent.click(done);
+    await waitFor(() => expect(h.updatePlanItem).toHaveBeenCalledWith(1, { status: 'done' }));
+  });
+
   it('статус меняется через меню пяти статусов', async () => {
     h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: 1, status: 'done' }));
     await open();
@@ -128,7 +140,7 @@ describe('ClientPlanTab: по фазам', () => {
     expect(document.querySelector('.pl-item')!.getAttribute('draggable')).not.toBe('true');
   });
 
-  it('«Изменить старт» — в правой колонке: поле даты, «Сохранить» шлёт день и закрывает поле', async () => {
+  it('«Изменить старт» — в строке статуса: поле даты, «Сохранить» шлёт день и закрывает поле', async () => {
     h.setTherapyPathStart.mockResolvedValue({ path: { id: 1, clientId: '7', startDate: '2026-12-01', templateId: null, createdAt: '', updatedAt: '', phases: [phase({ id: 1 })] } });
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Изменить старт' }));

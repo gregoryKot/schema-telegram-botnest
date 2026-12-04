@@ -17,17 +17,12 @@ function node(type: string, data: Record<string, unknown> = {}): FlowNode {
   return { id: `${type}-${Math.random()}`, type, position: { x: 0, y: 0 }, data: { label: type, ...data } };
 }
 
-function renderGuide(props: Partial<Parameters<typeof ModeMapGuide>[0]> = {}) {
-  return render(
-    <ModeMapGuide
-      nodes={[]}
-      kind="problem"
-      onAdd={vi.fn()}
-      onOpenNeed={vi.fn()}
-      onClose={vi.fn()}
-      {...props}
-    />,
-  );
+// Панель открывается чипом: первый — шаги, второй — «Советы».
+const chips = () => document.querySelectorAll<HTMLButtonElement>('.mm2-guide-chip');
+function renderGuide(props: Partial<Parameters<typeof ModeMapGuide>[0]> = {}, pane: 'steps' | 'tips' | null = 'steps') {
+  const r = render(<ModeMapGuide nodes={[]} kind="problem" onAdd={vi.fn()} onOpenNeed={vi.fn()} {...props} />);
+  if (pane) fireEvent.click(chips()[pane === 'steps' ? 0 : 1]);
+  return r;
 }
 
 describe('ModeMapGuide — шаги «problem»', () => {
@@ -118,47 +113,35 @@ describe('ModeMapGuide — контекстные алерты', () => {
   });
 });
 
-describe('ModeMapGuide — советы и закрытие', () => {
-  it('показывает 3 случайных совета из базы знаний', () => {
-    renderGuide();
-    expect(screen.getByText('Советы')).toBeTruthy();
+describe('ModeMapGuide — чипы вместо постоянной панели', () => {
+  it('сначала только два чипа: шаги с прогрессом и «Советы»; панели нет', () => {
+    renderGuide({ kind: 'personality', nodes: [node('child')] }, null);
+    expect([...chips()].map(c => c.textContent)).toEqual(['Карта режимов · 1 из 4', 'Советы']);
+    expect(document.querySelector('.mm2-guide')).toBeNull();
+  });
+
+  it('чип «Советы» открывает 3 совета; тот же чип и «×» закрывают', () => {
+    renderGuide({}, 'tips');
+    expect(document.querySelectorAll('.mm2-tip-row')).toHaveLength(3);
+    expect(screen.queryByText('1. Триггер')).toBeNull();
+    fireEvent.click(chips()[1]);
+    expect(document.querySelector('.mm2-guide')).toBeNull();
+    fireEvent.click(chips()[1]);
+    fireEvent.click(screen.getByLabelText('Закрыть'));
+    expect(document.querySelector('.mm2-guide')).toBeNull();
   });
 
   it('кнопка «↻» перегенерирует советы без падений', () => {
-    renderGuide();
+    renderGuide({}, 'tips');
     expect(() => fireEvent.click(screen.getByLabelText('Другие советы'))).not.toThrow();
   });
 
-  it('кнопка закрытия зовёт onClose', () => {
-    const onClose = vi.fn();
-    renderGuide({ onClose });
-    fireEvent.click(screen.getByLabelText('Закрыть'));
-    expect(onClose).toHaveBeenCalled();
-  });
-});
-
-describe('ModeMapGuide — сворачивание (QA 2026-10-26: панель закрывала фигуры и статус)', () => {
-  afterEach(() => { localStorage.clear(); window.innerWidth = 1024; });
-
-  it('шапка сворачивает панель до строки с прогрессом и запоминает выбор', () => {
-    renderGuide({ kind: 'personality', nodes: [node('child')] });
-    expect(screen.getByText('Советы')).toBeTruthy();
-    fireEvent.click(screen.getByTitle('Свернуть подсказки'));
-    expect(screen.queryByText('Советы')).toBeNull();
-    expect(screen.getByText('1/4')).toBeTruthy();
-    expect(localStorage.getItem('modemap_guide_min')).toBe('1');
-    cleanup();
-    renderGuide({ kind: 'personality' });
-    expect(screen.queryByText('Советы')).toBeNull();
-    fireEvent.click(screen.getByTitle('Развернуть подсказки'));
-    expect(screen.getByText('Советы')).toBeTruthy();
-  });
-
-  it('на телефоне свёрнута сразу — узкий холст не закрыт', () => {
-    window.innerWidth = 390;
-    renderGuide({ kind: 'personality' });
-    expect(screen.queryByText('Советы')).toBeNull();
-    expect(screen.getByTitle('Развернуть подсказки')).toBeTruthy();
+  it('чип шагов переключает панель с советов на шаги', () => {
+    renderGuide({}, 'tips');
+    fireEvent.click(chips()[0]);
+    expect(screen.getByText('1. Триггер')).toBeTruthy();
+    expect(chips()[0].getAttribute('aria-expanded')).toBe('true');
+    expect(document.querySelectorAll('.mm2-tip-row')).toHaveLength(0);
   });
 });
 
@@ -171,10 +154,10 @@ describe('ModeMapGuide — обращение ты/вы (правило CLAUDE.m
           kind="problem"
           onAdd={vi.fn()}
           onOpenNeed={vi.fn()}
-          onClose={vi.fn()}
         />
       </AddressFormContext.Provider>,
     );
+    fireEvent.click(chips()[0]);
     expect(screen.getByText('Назовите потребность ребёнка — именно она становится целью терапии.')).toBeTruthy();
     expect(screen.queryByText(/Назови потребность/)).toBeNull();
   });

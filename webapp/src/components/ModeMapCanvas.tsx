@@ -40,7 +40,7 @@ export interface CanvasProps {
   onEdgesChange: ReturnType<typeof useEdgesState<FlowEdge>>[2];
   setSelectedNodeId: (id: string | null) => void;
   setSelectedEdgeId: (id: string | null) => void;
-  saveStatus: SaveStatus; savedAt: Date | null; saveError?: string; onRetrySave: () => void; // SaveStatusLine (#879)
+  saveStatus: SaveStatus; savedAt: Date | string | null; saveError?: string; onRetrySave: () => void; // SaveStatusLine (#879)
   scheduleSave: (ns: FlowNode[], es: FlowEdge[]) => void;
   pushHistory: () => void;
   nodesRef: React.MutableRefObject<FlowNode[]>;
@@ -57,21 +57,12 @@ export function ModeMapCanvas({ clientId, mapId, kind, nodes, edges, setNodes, s
 
   const [snap, setSnap] = useState(false);
   const [showLegend, setShowLegend] = useState(() => localStorage.getItem('modemap_legend') === '1');
-  // Сохранённый выбор — как есть; без него подсказки открыты только на почти пустой карте
-  // (карта приходит вместе с редактором, ключ — id карты: узлы известны на монтировании).
-  const [showGuide, setShowGuide] = useState(() => {
-    const saved = localStorage.getItem('modemap_guide');
-    return kind !== 'free' && (saved === null ? nodes.length < 3 : saved !== '0'); // свободный холст — без подсказок, пока их не позовут
-  });
   const [showZones, setShowZones] = useState(() => localStorage.getItem('modemap_zones') === '1');
   const [askClear, setAskClear] = useState(false); // «Очистить карту?» (ClearMapDialog)
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
 
   const toggleLegend = useCallback(() => {
     setShowLegend(s => { localStorage.setItem('modemap_legend', s ? '0' : '1'); return !s; });
-  }, []);
-  const toggleGuide = useCallback(() => {
-    setShowGuide(s => { localStorage.setItem('modemap_guide', s ? '0' : '1'); return !s; });
   }, []);
   const toggleZones = useCallback(() => {
     setShowZones(s => { localStorage.setItem('modemap_zones', s ? '0' : '1'); return !s; });
@@ -275,10 +266,10 @@ export function ModeMapCanvas({ clientId, mapId, kind, nodes, edges, setNodes, s
 
   return (
     <div className="mm2-canvas">
-      <div className="mm2-statusbar">{/* тихая плашка поверх холста: рядом с тулбаром или под ним (sheet-modemap.css) */}
-        <ConceptSyncLine onAddToMap={fromConcept.generate} />
+      <div className="mm2-statusbar">{/* тихая строка над холстом: сохранение · связь с концептуализацией */}
         {fromConcept.failed ? <span role="alert" className="mm2-save is-err">Не получилось собрать схему из концептуализации</span>
-          : <SaveStatusLine className="mm2-save" status={saveStatus} savedAt={savedAt} onRetry={onRetrySave} errorText={saveError} align="right" />}
+          : <SaveStatusLine className="mm2-save" status={saveStatus} savedAt={savedAt} onRetry={onRetrySave} errorText={saveError} />}
+        <ConceptSyncLine onAddToMap={fromConcept.generate} />
       </div>
       {nodes.length === 0 && <CanvasEmpty />}
       <NodeActionsContext.Provider value={nodeActions}>
@@ -308,17 +299,15 @@ export function ModeMapCanvas({ clientId, mapId, kind, nodes, edges, setNodes, s
         <CanvasToolbar nodes={nodes} canUndo={canUndo} canRedo={canRedo} onUndo={onUndo} onRedo={onRedo}
           onAutoLayout={onAutoLayout} onInsert={insertGraph} onGenerate={() => void fromConcept.generate()}
           snap={{ on: snap, toggle: () => setSnap(v => !v) }} zones={{ on: showZones, toggle: toggleZones }}
-          guide={{ on: showGuide, toggle: toggleGuide }} legend={{ on: showLegend, toggle: toggleLegend }}
+          legend={{ on: showLegend, toggle: toggleLegend }}
           onSelectAll={selectAll} onClear={() => setAskClear(true)} />
         <Panel position="bottom-left" className="mm2-corner">{/* легенда над масштабом — колонкой, не наезжают */}
           {showLegend && <ModeMapLegend onClose={toggleLegend} />}
           <ZoomBar onFit={() => space.fit()} />
         </Panel>
-        {showGuide && (
-          <Panel position="bottom-right">
-            <ModeMapGuide nodes={nodes} kind={kind} onAdd={addNodeFromGuide} onOpenNeed={onOpenNeed} onClose={toggleGuide} />
-          </Panel>
-        )}
+        <Panel position="bottom-right">{/* чипы «Группы режимов» и «Советы»; панель — над ними по чипу */}
+          <ModeMapGuide nodes={nodes} kind={kind} onAdd={addNodeFromGuide} onOpenNeed={onOpenNeed} />
+        </Panel>
       </ReactFlow>
       </NodeActionsContext.Provider>
 

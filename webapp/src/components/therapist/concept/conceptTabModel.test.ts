@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ConceptGraphModel, GraphModeCard, GraphSchemaCard } from '../../../../../shared/src/therapy/conceptGraph/conceptGraphTypes';
-import { conceptTabList, cycleSteps, isConceptEmpty, linkedRecords, needColumns, recordGroups, topRecords } from './conceptTabModel';
+import { conceptTabList, cycleSteps, isConceptEmpty, linkedRecords, needColumns, recordGroups } from './conceptTabModel';
 
 const schema = (id: string, belief = '', needIds: string[] = []) => ({ id, name: id, color: '', domain: '', belief, origin: '', needIds, coping: [], empty: !belief }) as GraphSchemaCard;
 const mode = (modeId: string, p: Partial<GraphModeCard> = {}) =>
@@ -24,13 +24,6 @@ describe('conceptTabModel', () => {
     expect(m.hint).toBe('Карающий Критик · Требовательный Критик');
     expect(m.items[0]).toMatchObject({ name: 'Карающий Критик «Судья»', title: 'Судья', sub: 'Карающий Критик', note: 'Голос', filled: true });
     expect(m.items[1]).toMatchObject({ title: 'Требовательный Критик', sub: 'Критики', filled: false });
-  });
-
-  it('топ-3: записи со словами клиента вперёд, показ — в порядке групп', () => {
-    const it = (id: string, filled: boolean) => ({ kind: 'schema' as const, id, name: id, title: id, sub: '', note: '', group: '', alias: '', filled });
-    const groups = [{ id: 'a', title: '', hint: '', items: [it('a1', false), it('a2', true)] }, { id: 'b', title: '', hint: '', items: [it('b1', false), it('b2', true), it('b3', true)] }];
-    expect(topRecords(groups).map((r) => r.id)).toEqual(['a2', 'b2', 'b3']);
-    expect(topRecords(groups.slice(0, 1)).map((r) => r.id)).toEqual(['a1', 'a2']);
   });
 
   it('пусто — нет ни схем, ни режимов, ни текста запроса и целей', () => {

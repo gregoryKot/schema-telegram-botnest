@@ -2,7 +2,7 @@ import { isIP } from 'node:net';
 
 /**
  * IP-бакет: IPv6 сворачивается до /64 (у клиента обычно вся подсеть, ротация
- * адреса внутри неё обходила бы лимит). IPv4, IPv4-mapped и мусор — как есть.
+ * адреса внутри неё обходила бы лимит). IPv4-mapped — к IPv4; IPv4 и мусор — как есть.
  */
 export function ipBucket(ip: string): string {
   const addr = ip.split('%')[0];
@@ -28,8 +28,8 @@ export function ipBucket(ip: string): string {
         ];
   const nums = groups.map((g) => parseInt(g, 16));
   if (nums.length !== 8 || nums.some(Number.isNaN)) return ip;
-  const mapped = nums.slice(0, 5).every((n) => n === 0) && nums[5] === 0xffff;
-  if (mapped) return ip;
+  if (nums.slice(0, 6).join() === '0,0,0,0,0,65535')
+    return [nums[6] >> 8, nums[6] & 255, nums[7] >> 8, nums[7] & 255].join('.');
   return `${nums
     .slice(0, 4)
     .map((n) => n.toString(16))
