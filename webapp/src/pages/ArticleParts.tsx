@@ -16,7 +16,7 @@ export function BookCta({ label, text, more = false }: { label: string; text: st
   );
 }
 
-/** Строка автора под лидом: тот же текст сервер отдаёт роботу в HTML статьи (src/articles/article-seo.render.ts). */
+/** Строка автора под лидом: тот же текст сервер отдаёт роботу в HTML статьи (src/articles/article-seo.page.ts). */
 export function ArticleByline() {
   const b = ARTICLE_BYLINE;
   return <p className="art-byline">{b.lead}<a href={AUTHOR_URL} className="u-accent">{b.name}</a>{b.note}</p>;
