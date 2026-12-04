@@ -1,24 +1,10 @@
 #!/usr/bin/env node
-// Храповик захардкоженных хроматических цветовых литералов во фронтендах.
-//
-// PR #516 перевёл ~40 захардкоженных цветов на токены/color-mix (в тёмной
-// теме белый на `rgba(239,68,68,0.08)` давал контраст 2.78:1 при норме
-// 4.5:1 — подложка была выверена на светлой бумаге и в тёмной осталась
-// светлой), но у класса не было механизма: следующий PR снова написал бы
-// hex/rgb мимо палитры. Гейт по образцу check-tiny-fonts.mjs — пофайловый
-// храповик, новый файл рождается с нулём, существующий может только
-// уменьшаться.
-//
-// Что считается «дрейфом»: голый hex (`#rgb`/`#rgba`/`#rrggbb`/`#rrggbbaa`)
-// или `rgb()`/`rgba()` с числовыми каналами вне комментариев/исключений.
-//
-// Ахроматика (r===g===b — оттенки серого и чёрный/белый с альфой) НЕ
-// считается: `rgba(0,0,0,…)`/`rgba(255,255,255,…)`/серые — тени и
-// затемняющие подложки, законный приём. Цвет ПРОДУКТА задают токены, а
-// серый цветом продукта не является.
-//
-// Снизил — зафиксируй: node scripts/check-color-drift.mjs --update
-// Что именно насчитано: node scripts/check-color-drift.mjs --verbose
+// Храповик захардкоженных хроматических цветовых литералов во фронтендах:
+// пофайловый, новый файл рождается с нулём, существующий только убывает.
+// Дрейф — голый hex (3/4/6/8 цифр) или rgb()/rgba() с числовыми каналами
+// вне комментариев; смотрит .ts/.tsx и .css. Ахроматика (r===g===b — тени,
+// затемнения) не считается: цвет продукта задают токены, серый им не является.
+// Снизил — зафиксируй: --update; что насчитано: --verbose.
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'fs';
 import { join, resolve } from 'path';
 import { fileURLToPath } from 'url';
@@ -31,20 +17,15 @@ const VERBOSE = process.argv.includes('--verbose');
 
 const SCAN_DIRS = ['webapp/src', 'shared/src'];
 
-// Ровно валидные CSS-hex длины (3/4/6/8 цифр) — 5 и 7 цифр цветом не бывают,
-// а номера PR (`#516`) гасит уже вырезание комментариев. Держим длины
-// валидными, чтобы случайное слово из hex-букв (`#faded`) не считалось
-// цветом.
+// Только валидные длины: слово из hex-букв (`#faded`) цветом не считается.
 const HEX_RE = /#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
-// Только числовые каналы: `rgba(var(--fg-rgb),0.1)` не матчится по
-// построению — это и нужно, переменная не литерал.
+// Только числовые каналы: `rgba(var(--fg-rgb),0.1)` — переменная, не литерал.
 const RGB_RE = /\brgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g;
 
 // Официальные брендовые цвета сторонних площадок (логотипы Google/Telegram/
 // VK в кнопках входа и в списке провайдеров) — бренд чужой площадки нельзя
-// заменить нашим токеном, он перестанет быть узнаваемым. Сравнение ниже —
-// ПО ЗНАЧЕНИЮ, а не по файлу: любой другой (не брендовый) литерал в этих же
-// файлах по-прежнему считается дрейфом.
+// заменить нашим токеном, он перестанет быть узнаваемым. Сравнение — по
+// значению, не по файлу: прочие литералы этих файлов — дрейф.
 export const ALLOW_BRAND_COLORS = [
   '#4285F4', // Google
   '#34A853', // Google
@@ -55,7 +36,24 @@ export const ALLOW_BRAND_COLORS = [
   '#29B6F6', // Telegram
   '#0077FF', // VK
   '#FC3F1D', // Яндекс
+  '#3D7BFF', // MAX (градиент знака)
+  '#8A3FFC', // MAX (градиент знака)
 ];
+
+// Палитры: здесь литерал — определение токена (`--x: #…`), ему и место.
+// Прощается только объявление кастомного свойства; литерал в обычном
+// свойстве этих же файлов — дрейф, как везде.
+export const PALETTE_FILES = [
+  'shared/src/theme/tokens.css',
+  'webapp/src/index.css',
+  'webapp/src/styles/plaque.css', // своя палитра визитки
+];
+
+// Литерал на позиции `at` стоит в объявлении `--имя: …` (от последней `;`/`{`).
+function inCustomProperty(line, at) {
+  const start = Math.max(line.lastIndexOf(';', at), line.lastIndexOf('{', at)) + 1;
+  return /^\s*--[\w-]+\s*:/.test(line.slice(start, at));
+}
 
 // Файлы, где hex приходит только значением, а не может прийти токеном.
 export const EXCLUDE_FILES = [
@@ -103,7 +101,7 @@ function walk(dir, acc = []) {
       if (name === 'node_modules' || name === 'dist') continue;
       walk(rel, acc);
     } else if (
-      /\.(ts|tsx)$/.test(name) &&
+      /\.(ts|tsx|css)$/.test(name) &&
       !/\.(spec|test)\.(ts|tsx)$/.test(name) &&
       !name.endsWith('.d.ts')
     ) {
@@ -113,9 +111,9 @@ function walk(dir, acc = []) {
   return acc;
 }
 
-function scanFile(src) {
+function scanFile(src, isCss, isPalette) {
   const hits = [];
-  stripComments(src, false)
+  stripComments(src, isCss)
     .split('\n')
     .forEach((line, i) => {
       HEX_RE.lastIndex = 0;
@@ -126,6 +124,7 @@ function scanFile(src) {
         const [r, g, b] = key.split(',').map(Number);
         if (r === g && g === b) continue; // ахроматика
         if (BRAND_COLOR_KEYS.has(key)) continue; // официальный бренд площадки
+        if (isPalette && inCustomProperty(line, m.index)) continue;
         hits.push(`  L${i + 1} ${literal} — ${line.trim().slice(0, 90)}`);
       }
 
@@ -137,6 +136,7 @@ function scanFile(src) {
         if (r === g && g === b) continue; // ахроматика
         const key = `${r},${g},${b}`;
         if (BRAND_COLOR_KEYS.has(key)) continue;
+        if (isPalette && inCustomProperty(line, m.index)) continue;
         // Регэксп кончается на третьем канале — в отчёт берём литерал
         // целиком, до закрывающей скобки: `rgba(239,68,68,0.08)` читается,
         // а обрубок `rgba(239,68,68` заставляет лезть в файл глазами.
@@ -160,7 +160,7 @@ function main() {
       } catch {
         continue;
       }
-      const hits = scanFile(src);
+      const hits = scanFile(src, file.endsWith('.css'), PALETTE_FILES.includes(file));
       if (hits.length > 0) {
         counts[file] = hits.length;
         details[file] = hits;
