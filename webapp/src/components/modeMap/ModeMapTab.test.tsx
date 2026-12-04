@@ -1,34 +1,84 @@
 // @vitest-environment jsdom
-// Вкладка «Графические карты»: на телефоне — строка «на компьютере» вместо холста,
-// на компьютере — селектор карт (владелец 2026-11-05).
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
-import { ModeMapTab, MODE_MAP_DESKTOP_ONLY } from './ModeMapTab';
-import { paperSignName } from '../../test-support/paperSign';
+// Вкладка «Графические карты»: на телефоне — список карт с превью и просмотр карты, на компьютере — селектор с холстом.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { ModeMapTab } from './ModeMapTab';
+import { MODE_MAP_PHONE_NOTE } from './ModeMapPhoneList';
 
+const listModeMaps = vi.fn();
+const getModeMap = vi.fn();
+const reportClientError = vi.fn();
+vi.mock('../../api', () => ({
+  api: { listModeMaps: (...a: unknown[]) => listModeMaps(...a), getModeMap: (...a: unknown[]) => getModeMap(...a) },
+  reportClientError: (...a: unknown[]) => reportClientError(...a),
+}));
 vi.mock('../ModeMapSelector', () => ({
   ModeMapSelector: ({ clientId }: { clientId: string }) => <div data-testid="selector">{clientId}</div>,
 }));
+vi.mock('../ModeMapViewer', () => ({
+  ModeMapReadOnly: ({ map }: { map: { title: string } }) => <div data-testid="viewer">{map.title}</div>,
+}));
 
-function renderAt(width: number) {
+const node = (id: string, type: string) => ({ id, type, position: { x: 0, y: 0 }, data: { label: id } });
+const MAPS = [
+  { id: 1, title: 'Режимы Анны', kind: 'concept', createdAt: '2020-11-01T10:00:00Z', updatedAt: '2020-11-27T10:00:00Z', nodes: [node('a', 'child'), node('b', 'critic')], edges: [] },
+  { id: 2, title: 'Ссора с начальником', kind: 'problem', createdAt: '2020-11-01T10:00:00Z', updatedAt: '2020-11-20T10:00:00Z', nodes: [], edges: [] },
+];
+
+async function renderAt(width: number, initialMapId?: number) {
   window.innerWidth = width;
-  return render(<ModeMapTab clientId={'42' as never} />);
+  await act(async () => { render(<ModeMapTab clientId={'42' as never} initialMapId={initialMapId} />); });
 }
 
-afterEach(() => cleanup());
+beforeEach(() => {
+  listModeMaps.mockResolvedValue(MAPS.map(({ nodes: _n, edges: _e, ...meta }) => meta));
+  getModeMap.mockImplementation(async (id: number) => MAPS.find(m => m.id === id));
+});
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
-describe('ModeMapTab', () => {
-  it('телефон: вместо холста — подсказка открыть на компьютере, селектор не монтируется', () => {
-    const { container } = renderAt(390);
-    expect(screen.getByText(MODE_MAP_DESKTOP_ONLY)).toBeTruthy();
-    expect(paperSignName(container.querySelector('.pp-empty svg'))).toBe('Cluster');
-    expect(MODE_MAP_DESKTOP_ONLY).toMatch(/^Карты открываются на компьютере или планшете/);
+describe('ModeMapTab — телефон', () => {
+  it('список карт с превью: название, день правки и число фигур; селектор с холстом не монтируется', async () => {
+    await renderAt(390);
+    expect(screen.getByText(MODE_MAP_PHONE_NOTE)).toBeTruthy();
+    const cards = document.querySelectorAll('.mmd-card');
+    expect(cards).toHaveLength(2);
+    expect(cards[0].querySelectorAll('.mmd-thumb > i')).toHaveLength(2);
+    expect(cards[0].querySelector('.mmd-card-meta')!.textContent).toMatch(/^сохранено 27 ноя.* · 2 фигуры$/);
+    expect(cards[1].querySelectorAll('.mmd-thumb > i')).toHaveLength(0);
     expect(screen.queryByTestId('selector')).toBeNull();
   });
 
-  it('компьютер: селектор карт, подсказки нет', () => {
-    renderAt(1200);
+  it('тап открывает карту только для чтения, «Все карты» возвращает к списку', async () => {
+    await renderAt(390);
+    fireEvent.click(screen.getByText('Ссора с начальником'));
+    expect(screen.getByTestId('viewer').textContent).toBe('Ссора с начальником');
+    fireEvent.click(screen.getByText('← Все карты'));
+    expect(screen.queryByTestId('viewer')).toBeNull();
+    expect(document.querySelectorAll('.mmd-card')).toHaveLength(2);
+  });
+
+  it('карта из ссылки (initialMapId) открывается сразу', async () => {
+    await renderAt(390, 1);
+    expect(screen.getByTestId('viewer').textContent).toBe('Режимы Анны');
+  });
+
+  it('карт нет — тихая строка; сбой — отказ словами, а не пустота', async () => {
+    listModeMaps.mockResolvedValue([]);
+    await renderAt(390);
+    expect(screen.getByText(/Графических карт пока нет/)).toBeTruthy();
+    cleanup();
+    listModeMaps.mockRejectedValue(new Error('offline'));
+    await renderAt(390);
+    expect(screen.getByRole('alert').textContent).toMatch(/Не получилось загрузить карты/);
+    expect(reportClientError).toHaveBeenCalledWith(expect.objectContaining({ section: 'modeMap.phoneList' })); // экран-тупик шлёт отчёт
+  });
+});
+
+describe('ModeMapTab — компьютер', () => {
+  it('селектор карт, списка нет', async () => {
+    await renderAt(1200);
     expect(screen.getByTestId('selector').textContent).toBe('42');
-    expect(screen.queryByText(MODE_MAP_DESKTOP_ONLY)).toBeNull();
+    expect(screen.queryByText(MODE_MAP_PHONE_NOTE)).toBeNull();
+    expect(listModeMaps).not.toHaveBeenCalled();
   });
 });

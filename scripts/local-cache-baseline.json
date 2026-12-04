@@ -137,14 +137,6 @@
       "owner": "webapp/src/components/ModeMapCoupleLanes.tsx",
       "kind": "local"
     },
-    "modemap_guide": {
-      "owner": "webapp/src/components/ModeMapCanvas.tsx",
-      "kind": "local"
-    },
-    "modemap_guide_min": {
-      "owner": "webapp/src/components/ModeMapGuide.tsx",
-      "kind": "local"
-    },
     "modemap_legend": {
       "owner": "webapp/src/components/ModeMapCanvas.tsx",
       "kind": "local"

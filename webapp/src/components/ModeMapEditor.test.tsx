@@ -76,6 +76,7 @@ afterEach(() => cleanup());
 describe('ModeMapEditor — палитра → холст', () => {
   it('клик по режиму в палитре добавляет узел на холст', () => {
     renderEditor();
+    fireEvent.click(screen.getByRole('button', { name: /^Фигуры/ })); // фигуры палитры — свёрткой
     fireEvent.click(screen.getByRole('button', { name: 'Триггер' }));
     expect(screen.getAllByText('Триггер').some(el => el.closest('.react-flow__node'))).toBe(true);
   });
@@ -83,6 +84,7 @@ describe('ModeMapEditor — палитра → холст', () => {
   it('два клика по палитре — две фигуры на разных местах, не друг на друге (QA 2026-10-26)', async () => {
     renderEditor();
     await act(async () => {});
+    fireEvent.click(screen.getByRole('button', { name: /^Фигуры/ }));
     vi.useFakeTimers();
     try {
       fireEvent.click(screen.getByRole('button', { name: 'Триггер' }));
@@ -167,8 +169,7 @@ describe('ModeMapEditor — выбор узла открывает редакт�
       screen.getByText('Уязвимый Ребёнок').closest('.react-flow__node')!,
     );
     expect(screen.getByLabelText('Название')).toBeTruthy();
-    // Индекс 0 — кнопка «Закрыть» гайда (открыт по умолчанию), индекс 1 — самого редактора узла.
-    fireEvent.click(screen.getAllByLabelText('Закрыть')[1]);
+    fireEvent.click(screen.getByLabelText('Закрыть')); // панель подсказок закрыта (чипы): «Закрыть» — только у редактора узла
     expect(screen.queryByLabelText('Название')).toBeNull();
   });
 });
