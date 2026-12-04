@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { HistoryConfirmDialog } from '../../../HistoryConfirmDialog';
+import { RowMenu, RowMenuItem } from '../../../RowMenu';
 import type { PathState } from './usePath';
 
 interface Props {
@@ -10,15 +11,15 @@ interface Props {
   onOpenChange: (open: boolean) => void;
 }
 
-/** «Удалить путь» под лентой: только через подтверждение, необратимо. */
+/** «⋯» в строке статуса с «Удалить путь»: только через подтверждение, необратимо. */
 export function PathRemove({ path, onRemoved, onOpenChange }: Props) {
   const [open, setOpen] = useState(false);
   const toggle = (next: boolean) => { setOpen(next); onOpenChange(next); };
   return (
     <>
-      <div>
-        <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary ph-quiet" disabled={path.busy} onClick={() => { path.clearError(); toggle(true); }}>Удалить путь</button>
-      </div>
+      <RowMenu label="Ещё действия с путём" menuLabel="Действия с путём" busy={path.busy}>
+        {(pick) => <RowMenuItem onClick={pick(() => { path.clearError(); toggle(true); })}>Удалить путь</RowMenuItem>}
+      </RowMenu>
       {open && (
         <HistoryConfirmDialog
           title="Удалить путь?"
