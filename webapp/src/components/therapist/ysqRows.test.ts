@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildYsqRows, fmtDelta, deltaClass } from './ysqRows';
+import { buildYsqRows, fmtDelta, deltaClass, splitYsqRows } from './ysqRows';
 
 type S = { id: string; pct5plus: number; avg?: number; active?: boolean };
 const run = (scores: S[]) => ({ id: 1, completedAt: '2026-10-01T10:00:00Z', scores });
@@ -58,6 +58,26 @@ describe('buildYsqRows', () => {
       ['punitiveness_others', 'Пунитивность (направленная на других)'],
       ['failure', 'Неуспешность'],
     ]);
+  });
+});
+
+describe('splitYsqRows', () => {
+  it('выраженные (флаг бэкенда или критерий клиента) — в лист, остальные — в свёртку, порядок сохраняется', () => {
+    const rows = buildYsqRows(run([
+      { id: 'mistrust', pct5plus: 8, avg: 1.9 },
+      { id: 'defectiveness', pct5plus: 51, avg: 3.9 },
+      { id: 'abandonment', pct5plus: 72, avg: 4.6, active: true },
+      { id: 'subjugation', pct5plus: 33, avg: 3.1, active: false },
+    ]), null);
+    const { on, off } = splitYsqRows(rows);
+    expect(on.map(r => r.id)).toEqual(['abandonment', 'defectiveness']);
+    expect(off.map(r => r.id)).toEqual(['subjugation', 'mistrust']);
+  });
+
+  it('ни одной выраженной — лист пуст, всё в свёртке', () => {
+    const { on, off } = splitYsqRows(buildYsqRows(run([{ id: 'failure', pct5plus: 10, avg: 2 }]), null));
+    expect(on).toEqual([]);
+    expect(off).toHaveLength(1);
   });
 });
 
