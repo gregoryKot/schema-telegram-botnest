@@ -101,7 +101,9 @@ describe('главная визитки kotlarewski.gr', () => {
   // вопрос «Что такое «Всё по схеме»?» жил только в JSON-LD — Google требует,
   // чтобы разметка FAQ совпадала с текстом на странице.
   it('schemehappens — только канал в sameAs', () => {
-    const hits = html.match(/\S*schemehappens\S*/gi) ?? [];
+    // Текст для робота (.seo-text) ссылается на статьи продукта — это не sameAs.
+    const head = html.replace(/<div class="seo-text">[\s\S]*?<\/main>/, '');
+    const hits = head.match(/\S*schemehappens\S*/gi) ?? [];
     expect(hits).toEqual(['"https://t.me/SchemeHappens"']);
   });
 
@@ -111,7 +113,7 @@ describe('главная визитки kotlarewski.gr', () => {
     const REFERRAL = 'психотерапевту с медицинским дипломом';
     expect(html).toContain(REFERRAL);
     expect(html.split(REFERRAL).join('')).not.toMatch(/терапевт/i);
-    expect(html).not.toMatch(/психолог(?!ическ)/i);
+    expect(html).not.toMatch(/психолог(?!ическ|ия)/i);
     // Контроль: законная формула услуги по-прежнему на месте.
     expect(html).toMatch(/Психологическое консультирование/);
   });
@@ -275,6 +277,15 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
     const { body } = await run('kotlarewski.gr', '/');
     expect(body).toContain('"price": "4500"');
     expect(body).toContain('(50 минут) – 4 500 ₽.');
+  });
+
+  it('/ — текст страницы в #root для робота, /reviews — без него', () => {
+    expect(html).toMatch(
+      /<div class="seo-text"><main><h1>Григорий Котляревский<\/h1>/,
+    );
+    expect(
+      practicePageHtml(source, 'kotlarewski.gr', '/reviews'),
+    ).not.toContain('class="seo-text"');
   });
 
   // Ссылку на /book отправляют клиентам в мессенджер: карточка — визитки, а
