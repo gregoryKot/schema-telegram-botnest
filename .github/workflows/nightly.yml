@@ -226,6 +226,11 @@ jobs:
   browser-smoke:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
+    # Браузеры и системные библиотеки — из образа, как в ci.yml; тег = версия
+    # @playwright/test из package-lock.json (playwright-image.spec.ts).
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -243,12 +248,6 @@ jobs:
       # Игра — проект game в playwright.config.ts (e2e-browser/game-smoke.spec.ts).
       - run: npm ci --prefix game
       - run: npm run build --prefix game
-      # На раннере GitHub предустановленных браузеров нет — ставим Chromium и
-      # WebKit с системными зависимостями. Путь к Chromium конфиг выбирает сам по
-      # факту наличия файла: предустановленного нет, берётся скачанный.
-      - name: браузеры Playwright (потолок времени и одна повторная попытка)
-        timeout-minutes: 12
-        run: bash scripts/playwright-install-retry.sh chromium webkit
       - name: браузерный smoke прод-сборки (Chromium и WebKit)
         run: npx playwright test
       - name: трейс упавшего смока артефактом
@@ -275,23 +274,24 @@ jobs:
   # шаг ждёт закрытия их stdout), стенд останавливает стоп-файл
   # STAND_STOP_FILE, по которому он сам чистит своих пользователей и закрывает
   # приложение. Бот подменён фейком в build-test-app.ts, ADMIN_ID не нужен —
-  # тот же AppModule гоняет джоба `migrations` в ci.yml. Chromium — тот, что
-  # ставит playwright install: PW_CHROMIUM_PATH на раннере не задан.
+  # тот же AppModule гоняет джоба `migrations` в ci.yml. Chromium — из образа
+  # Playwright (как browser-smoke); Postgres — по имени сервиса `postgres`.
   browser-live:
     runs-on: ubuntu-26.04
     # Замер первого прогона (2026-11-05, ран 42037717484, 11 сценариев): вся
     # джоба 2 мин 11 с, из них Playwright — 17 с; стенд успевает подняться,
-    # пока собирается сайт и ставится Chromium. 30 — запас на холодный кэш и
+    # пока собирается сайт. 30 — запас на холодный кэш и
     # медленный раннер, не на зависший шаг.
     timeout-minutes: 30
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
     services:
       postgres:
         image: mirror.gcr.io/library/postgres:17
         env:
           POSTGRES_PASSWORD: ci
           POSTGRES_DB: ci
-        ports:
-          - 5432:5432
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s
@@ -300,7 +300,7 @@ jobs:
     # Пути в /tmp литералами: контекст runner.temp в env уровня джобы
     # недоступен (dispatch отказал на разборе файла).
     env:
-      DATABASE_URL: postgresql://postgres:ci@localhost:5432/ci
+      DATABASE_URL: postgresql://postgres:ci@postgres:5432/ci
       STAND_STOP_FILE: /tmp/stand.stop
       STAND_LOG: /tmp/stand.log
       PREVIEW_LOG: /tmp/preview.log
@@ -318,14 +318,17 @@ jobs:
       # чужого сервера в самих сценариях.
       - name: порты стенда свободны (3000 бэкенд, 3001 вход, 5174 сайт)
         run: |
-          busy=$(ss -ltnH | awk '{print $4}' | grep -E ':(3000|3001|5174)$' || true)
+          busy=""
+          for p in 3000 3001 5174; do
+            if (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null; then busy="$busy $p"; fi
+          done
           if [ -n "$busy" ]; then
             echo "::error::порт стенда занят: $busy"
             exit 1
           fi
       # Стенд — jest-спек без `.e2e-spec` (--testRegex, джоба `backend` его не
       # подхватывает); компиляция AppModule через ts-jest идёт в фоне, пока
-      # собирается сайт и ставится Chromium.
+      # собирается сайт.
       - name: стенд в фоне — настоящий AppModule на живом Postgres
         env:
           E2E_REAL_DB: '1'
@@ -338,9 +341,6 @@ jobs:
         run: npm run build --prefix webapp
         env:
           VITE_BOT_USERNAME: SchemeHappensBot
-      - name: браузеры Playwright (потолок времени и одна повторная попытка)
-        timeout-minutes: 12
-        run: bash scripts/playwright-install-retry.sh chromium
       # Готовность — по факту ответа: /health отвечает после app.listen(3000),
       # вход :3001 поднимается следом (404 на чужой путь — сервер уже слушает).
       # Строку «STAND READY» jest буферизует до конца теста, на неё не опереться.
