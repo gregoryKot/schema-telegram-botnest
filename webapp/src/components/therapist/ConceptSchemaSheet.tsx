@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ConceptGraph } from '../../../../shared/src/therapy/conceptGraph/ConceptGraph';
 import type { ClientDetail } from './clientSheetTypes';
 import { useClientConceptGraph } from './useClientConceptGraph';
@@ -12,9 +12,8 @@ import { GuideMarksBlock } from './guide/marks/GuideMarksBlock';
 import { guideMarkClient } from './guide/marks/useClientGuideMarks';
 import { markCounts } from './guide/marks/guideMarkModel';
 
-// Схема случая поверх вкладки «Концептуализация» (кнопка «Схема» в шапке): лист на весь экран, данные и правки —
-// useClientConceptGraph, те же detail.localConcept и patchConcept, что у полей под листом: закрыли — поля уже новые.
-// Картинка и холст — панель листа. Подсказки терапевту (#995): листы режима и техники встают после листа схемы,
+// Схема случая поверх вкладки (кнопка «Схема»): окном, «На весь экран» — листом; правки — useClientConceptGraph, тот же
+// patchConcept, что у полей под листом: закрыли — поля уже новые. Картинка и холст — панель листа. Подсказки терапевту (#995): листы режима и техники встают после листа схемы,
 // «Дать заданием» — onAssign, «Делали сегодня» — правкой связей графа, «журнал →» и холст закрывают лист (backRef).
 export function ConceptSchemaSheet({ detail, onOpenCanvas, onAssign, onOpenJournal, onClose }: {
   detail: ClientDetail;
@@ -24,6 +23,7 @@ export function ConceptSchemaSheet({ detail, onOpenCanvas, onAssign, onOpenJourn
   onClose: () => void;
 }) {
   const graphRef = useRef<HTMLDivElement>(null);
+  const [full, setFull] = useState(false);
   const backRef = useRef<SheetBack | null>(null);
   const g = useClientConceptGraph(detail, graphRef, onOpenCanvas && ((id) => { backRef.current?.(); onOpenCanvas(id); }));
   const work = useSessionWork(detail);
@@ -39,8 +39,8 @@ export function ConceptSchemaSheet({ detail, onOpenCanvas, onAssign, onOpenJourn
   return (
     <>
       <ConceptFullscreenSheet
-        title="Схема случая" closeLabel="Закрыть" onClose={onClose} backRef={backRef}
-        toolbar={<ConceptGraphToolbar image={g.image} canvas={g.canvas} />}
+        title="Схема случая" closeLabel="Закрыть" onClose={onClose} backRef={backRef} floating={!full}
+        toolbar={<ConceptGraphToolbar image={g.image} canvas={g.canvas} onFull={full ? undefined : () => setFull(true)} />}
       >
         <div ref={graphRef} className="tcp-graph"><ConceptGraph {...g.graphProps} guide={guide.actions} markCounts={counts} /></div>
         <GuideMarksBlock

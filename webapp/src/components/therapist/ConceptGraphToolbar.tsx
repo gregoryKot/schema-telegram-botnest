@@ -2,9 +2,8 @@ import { useTr } from '../../utils/addressForm';
 import { CANVAS_HINT, type GraphActions } from './concept/conceptHeadText';
 import { MMIcon } from '../modeMapIcons';
 
-// Панель действий в шапке листа схемы случая: «Скачать картинкой» и «Открыть на холсте».
-// Холст есть, лишь когда вкладке есть куда вести — canvas не передан, кнопки нет.
-export function ConceptGraphToolbar({ image, canvas }: Pick<GraphActions, 'image' | 'canvas'>) {
+// Панель шапки схемы случая: «Скачать картинкой», «Открыть на холсте» (если canvas передан), у окна — «На весь экран».
+export function ConceptGraphToolbar({ image, canvas, onFull }: Pick<GraphActions, 'image' | 'canvas'> & { onFull?: () => void }) {
   const tr = useTr();
   const alert = (text: string) => (
     <span role="alert" className="cfs-tools-err">{text}</span>
@@ -23,6 +22,7 @@ export function ConceptGraphToolbar({ image, canvas }: Pick<GraphActions, 'image
           {canvas.failed && alert(tr('Не получилось перенести на холст. Попробуй ещё раз.', 'Не получилось перенести на холст. Попробуйте ещё раз.'))}
         </>
       )}
+      {onFull && <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={onFull}>На весь экран</button>}
     </div>
   );
 }

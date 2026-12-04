@@ -1,5 +1,6 @@
 import { useEffect, type MutableRefObject, type ReactNode } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
+import { MMIcon } from '../modeMapIcons';
 import '../../styles/concept-panel.css';
 
 interface Props {
@@ -18,12 +19,10 @@ interface Props {
   column?: number;
   /** Подпись в шапке вместо заголовка: заголовок рисует само содержимое (герой листа подсказок). */
   label?: string;
-  /**
-   * Панель справа на компьютере (листы подсказок, concept-panel.css): с 1024px лист ~600px во всю
-   * высоту, слева виден затемнённый контекст, тап по затемнению — goBack; уже — весь экран.
-   * Лист-панель поверх листа-панели ложится той же ширины поверх (техника из листа режима).
-   */
+  /** Панель справа на компьютере (листы подсказок, concept-panel.css): с 1024px ~600px во всю высоту, уже — весь экран. */
   panel?: boolean;
+  /** Окно поверх экрана (схема случая): на компьютере ~920×640 по центру, на телефоне нижний лист 88%; закрытие — ✕. */
+  floating?: boolean;
   children: ReactNode;
 }
 
@@ -34,15 +33,11 @@ export type SheetBack = (then?: () => void) => void;
 export const CONCEPT_SHEET_Z = 250;
 
 /**
- * Лист концептуализации на весь экран — один на схему случая (кнопка «Схема» в шапке вкладки), экран
- * «Главное», листы подсказок терапевту (guide/) и схему у клиента (MyConceptSheet). В кабинете
- * вокруг содержания стоят меню и список клиентов, и на ноутбуке четыре колонки схемы в поток не
- * помещаются; лист отдаёт всю ширину окна, ничего не прячет в самом кабинете и закрывается
- * кнопкой, Escape или «Назад» браузера (useHistorySheet). Правки в нём идут теми же
- * обработчиками, что поля вкладки под листом. Листам подсказок вся ширина не нужна —
- * они встают панелью справа (`panel`), и терапевт видит, откуда открыл лист.
+ * Лист концептуализации: схема случая (окном, «На весь экран» — на всю ширину), экран «Главное», листы подсказок (`panel`)
+ * и схема у клиента (MyConceptSheet). Закрывается кнопкой, затемнением, Escape или «Назад» браузера (useHistorySheet);
+ * правки идут теми же обработчиками, что поля вкладки под листом.
  */
-export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, toolbar, sub, column, label, panel, children }: Props) {
+export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, toolbar, sub, column, label, panel, floating, children }: Props) {
   const goBack = useHistorySheet(onClose);
   useEffect(() => {
     if (!backRef) return;
@@ -50,22 +45,23 @@ export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, to
     return () => { backRef.current = null; };
   });
 
-  // Вид шапки — concept-panel.css: отступы панели (на компьютере шире) и листа на весь экран (cfs-head--full);
-  // на телефоне кнопка закрытия стоит в строке с заголовком, панель действий — строкой под ними.
+  // Вид шапки — concept-panel.css; на телефоне закрытие в строке с заголовком, панель действий — строкой под ними.
   const content = (
     <>
       <div className={`cfs-head${panel ? '' : ' cfs-head--full'}${sub || column ? '' : ' cfs-head--line'}`}>
         <div className="cfs-head-row" style={column ? { maxWidth: column, margin: '0 auto' } : undefined}>
           {label
             ? <div className="ds-label cfs-title">{label}</div>
-            : <h2 className="ds-h2 cfs-title">{title}</h2>}
+            : <h2 className={`${floating ? 'ds-label' : 'ds-h2'} cfs-title`}>{title}</h2>}
           {toolbar}
-          <button type="button" className="ds-btn ds-btn--secondary cfs-close" onClick={goBack}>{closeLabel}</button>
+          {floating
+            ? <button type="button" className="ds-btn ds-btn--icon cfs-x" aria-label={closeLabel} onClick={goBack}><MMIcon name="close" size={18} /></button>
+            : <button type="button" className="ds-btn ds-btn--secondary cfs-close" onClick={goBack}>{closeLabel}</button>}
         </div>
       </div>
       {sub}
       <div className="cfs-body" style={{
-        flex: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain', padding: panel ? undefined : 'var(--space-20)',
+        flex: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain', padding: panel || floating ? undefined : 'var(--space-20)',
         // колонка по центру и с полосой прокрутки стоит там же, где шапка без неё
         ...(column && { scrollbarGutter: 'stable both-edges' }),
       }}>
@@ -74,11 +70,11 @@ export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, to
     </>
   );
 
-  if (panel) {
+  if (panel || floating) {
     return (
-      <div className="cfs-layer" style={{ zIndex: CONCEPT_SHEET_Z }}>
+      <div className={`cfs-layer${floating ? ' cfs-layer--window' : ''}`} style={{ zIndex: CONCEPT_SHEET_Z }}>
         <div role="presentation" className="cfs-scrim" onClick={goBack} />
-        <div role="dialog" aria-modal="true" aria-label={title} className="cfs-panel">{content}</div>
+        <div role="dialog" aria-modal="true" aria-label={title} className={floating ? 'cfs-window' : 'cfs-panel'}>{content}</div>
       </div>
     );
   }
