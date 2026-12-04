@@ -330,6 +330,58 @@ describe('alarm.yml с входами nightly.yml: шаг issue ci-alarm — с�
   });
 });
 
+// Троттлинг (№14): пропуск среза из-за замка отката краснит release.yml на
+// каждом запуске от CI — десятки в сутки; голос подаётся не чаще remind_hours.
+describe('alarm.yml: троттлинг remind_hours', () => {
+  const RELEASE = withInputs(alarmJob(read('release.yml')));
+  const ago = (hours: number) =>
+    new Date(Date.now() - hours * 3600 * 1000).toISOString();
+  const exec = (opts: { failed: string; remind: string; quietHours: number }) =>
+    execIssueStep('alarm.yml', {
+      env: {
+        FAILED: opts.failed,
+        TITLE: RELEASE.title,
+        LABEL: 'ci-alarm',
+        REMIND_HOURS: opts.remind,
+      },
+      issue: {
+        number: 5,
+        title: RELEASE.title,
+        body: 'Упали джобы: release.',
+        updated_at: ago(opts.quietHours),
+      },
+    });
+
+  it('release.yml передаёт remind_hours, DM-шаг смотрит на quiet', () => {
+    expect(RELEASE.remind_hours).toContain("held == 'true'");
+    expect(dmStep('alarm.yml')).toContain(
+      "if: steps.collect.outputs.has_failures == 'true' && steps.issue.outputs.quiet != 'true'",
+    );
+  });
+
+  it('issue обновлялась недавно — ни комментария, ни DM', async () => {
+    const r = await exec({ failed: 'release', remind: '12', quietHours: 1 });
+    expect(r.calls).toEqual([]);
+    expect(r.outputs.quiet).toBe('true');
+  });
+
+  it('тишина дольше порога — напоминание', async () => {
+    const r = await exec({ failed: 'release', remind: '12', quietHours: 13 });
+    expect(r.calls.map((c) => c.kind)).toEqual(['comment']);
+    expect(r.outputs.quiet).toBe('false');
+  });
+
+  it('контроль: без remind_hours каждый красный прогон подаёт голос', async () => {
+    const r = await exec({ failed: 'release', remind: '0', quietHours: 1 });
+    expect(r.calls.map((c) => c.kind)).toEqual(['comment']);
+  });
+
+  it('контроль: зелёный прогон закрывает issue, троттлинг его не глушит', async () => {
+    const r = await exec({ failed: '', remind: '12', quietHours: 1 });
+    expect(r.calls.map((c) => c.kind)).toEqual(['comment', 'update']);
+  });
+});
+
 // Issue без исполнителя не приходит владельцу ни уведомлением, ни в «Assigned
 // to me» (аудит 2026-10, «Красный смок не говорит, что именно лежит»): пока
 // нет секретов DM, это единственный канал, который GitHub доставляет сам.

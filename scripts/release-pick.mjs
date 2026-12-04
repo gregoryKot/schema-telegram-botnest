@@ -5,7 +5,7 @@
 //
 //   node scripts/release-pick.mjs                 # живой GitHub API (GITHUB_TOKEN, GITHUB_REPOSITORY)
 //   node scripts/release-pick.mjs --input=f.json  # образец: {commits, dates, runs, deployed, now}
-//   … --sha=<коммит main>                         # срочная выкатка или откат на этот коммит
+//   … --sha=<коммит main>                         # старее прода — откат с замком, новее — выкатка вперёд
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -38,23 +38,32 @@ export function deployedFromMessage(message) {
  * ЗАВЕРШЁННЫЙ прогон красный: идущий прогон свежего мержа сигналом не считается.
  * Коммит без прогона в окне (100 последних) считается идущим и не выкатывается.
  * dates — {sha: ISO}, now — ms/ISO: не ручной запуск берёт коммиты с датой ≤ среза
- * (без даты — проходит срез).
+ * (без даты — проходит срез). hold — на проде замок отката, holdSince — ISO его постановки.
  */
-export function pickRelease({ commits, dates = {}, now, runs, deployed, forced, hold, manual }) {
-  // Откат (--sha) ставит замок: расписание не вернёт на прод то, с чего ушли.
-  // Снимает замок ручной запуск без sha — после починки main.
-  if (!forced && hold && !manual) {
-    return { action: 'none', reason: 'прод держит откат — снимет ручной запуск без sha', mainRed: false };
-  }
+export function pickRelease(input) {
+  const { commits, now, deployed, forced, hold, holdSince, manual } = input;
   if (forced) {
     if (!commits.includes(forced)) {
       return { action: 'error', reason: `коммита ${forced} нет среди последних ${commits.length} коммитов main` };
     }
-    return forced === deployed
-      ? { action: 'none', reason: 'этот коммит уже на проде', mainRed: false }
-      : { action: 'release', sha: forced, hold: true, mainRed: false };
+    if (forced === deployed) return { action: 'none', reason: 'этот коммит уже на проде', mainRed: false };
+    // Замок ставит только откат: sha старее прода (main линеен — позже в списке значит предок).
+    // Выкатка вперёд по sha замка не ставит, а уже стоящий не снимает.
+    const rollback = commits.includes(deployed) && commits.indexOf(forced) > commits.indexOf(deployed);
+    return { action: 'release', sha: forced, hold: rollback || Boolean(hold), mainRed: false };
   }
+  // Замок отката: расписание не вернёт на прод то, с чего ушли; снимает ручной запуск без sha.
+  // held — замок пропустил срез (после его постановки прошла граница, и есть что выкатить): сигнал;
+  // дата замка неизвестна — тоже сигнал.
+  if (hold && !manual) {
+    const cut = now === undefined ? Infinity : lastCutoff(new Date(now).getTime());
+    const held = pickGreen(input).action === 'release' && !(Date.parse(holdSince) > cut);
+    return { action: 'none', reason: 'прод держит откат — снимет ручной запуск без sha', mainRed: false, held };
+  }
+  return pickGreen(input);
+}
 
+function pickGreen({ commits, dates = {}, now, runs, deployed, manual }) {
   const verdict = new Map();
   for (const run of runs) {
     if (!verdict.has(run.sha)) {

@@ -1203,7 +1203,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     # Браузеры и системные библиотеки внутри образа: apt-зеркало раннера не нужно.
-    # Тег = версия @playwright/test из package-lock.json (playwright-install-retry.spec.ts).
+    # Тег = версия @playwright/test из package-lock.json (playwright-image.spec.ts).
     container:
       image: mcr.microsoft.com/playwright:v1.65.1-noble
       options: --ipc=host
