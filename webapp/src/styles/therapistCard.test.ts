@@ -12,6 +12,7 @@ const strip = (f: string) => readFileSync(join(__dirname, f), 'utf8').replace(/\
 const css = strip('therapist-card.css');
 const paper = strip('paper.css');
 const overview = strip('client-overview.css');
+const sessions = strip('therapist-sessions-tasks.css');
 
 /** Тело первого блока, начинающегося с `head` (по балансу скобок). */
 function block(src: string, head: string): string {
@@ -95,9 +96,9 @@ describe('therapist-card.css, client-overview.css: имя и заметка (QA 
   });
 
   it('прошлая сессия на «Обзоре»: длинное слово переносится, строка ≤65ch, длинный текст — восемь строк', () => {
-    expect(decls(overview, '.ov2-note')).toMatch(/overflow-wrap: (anywhere|break-word)/);
-    expect(decls(overview, '.ov2-note')).toContain('max-width: 65ch');
-    expect(decls(overview, '.ov2-note.is-clamped')).toContain('-webkit-line-clamp: 8');
+    expect(decls(sessions, '.tsd-text')).toMatch(/overflow-wrap: (anywhere|break-word)/);
+    expect(decls(sessions, '.tsd-text')).toContain('max-width: 65ch');
+    expect(decls(overview, '.ov-note.is-clamped')).toContain('-webkit-line-clamp: 8');
   });
 });
 
