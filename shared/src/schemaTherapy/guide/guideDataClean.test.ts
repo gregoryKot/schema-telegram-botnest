@@ -135,6 +135,19 @@ describe('данные справочника приведены к одному
     expect(dangling).toEqual([]);
   });
 
+  it('в тексте нет следа правки («Прежняя запись», «в прежней версии», «Было:»)', () => {
+    const TRACE =
+      /прежняя запись|в прежней версии|ранее здесь|в старой версии|(^|[.!?]\s+)Было:/i;
+    expect(TRACE.test('Прежняя запись: открыто поощрять')).toBe(true);
+    expect(TRACE.test('Боли не было: клиент рос один')).toBe(false);
+    const traces = entries.flatMap((e) =>
+      bodyText(e)
+        .filter((t) => TRACE.test(t))
+        .map((t) => `${name(e)}: ${t.slice(0, 60)}`),
+    );
+    expect(traces).toEqual([]);
+  });
+
   it('книга каждой метки из текста записи есть в её `sources`', () => {
     const missing = entries.flatMap((e) => {
       const listed = new Set(citedSources(e.sources).map((s) => s.key));

@@ -105,7 +105,7 @@
 | `shared/` | Общий код обоих фронтендов: типы, логика, хуки, контент, компоненты, CSS-токены (не npm-пакет) |
 | `prisma/` | `prisma/schema.prisma`, миграции, `prisma/recover-p3009.sql` |
 | `test/` | e2e бэкенда (`test/*.e2e-spec.ts`), `test/e2e-support/`, записанные ответы площадок `test/fixtures/recorded/`, замер планов `test/perf/` |
-| `e2e-browser/` | Playwright-смоки (nightly) |
+| `e2e-browser/` | Playwright-смоки (nightly); `e2e-browser/live/` — живой стенд связи клиент↔терапевт (джоба `browser-live`: Postgres + `test/e2e-support/live-stand.ts` + прод-сборка сайта, пользователи и вход — `live/helpers.ts`; как поднять — [data-deploy-ci.md](architecture/data-deploy-ci.md)) |
 | `scripts/` | Гейты CI `scripts/check-*.mjs`, их бейслайны, merge-драйверы, хуки git (`scripts/git-hooks/`, ставит `scripts/setup-git-hooks.mjs`), бэкапы |
 | `deploy/` | Супервизор контейнера, бэкапы (`backup-scheduler.cjs`), Cloudflare Worker (`deploy/threads-relay/`) |
 | `docs/` | Документация: индекс — [docs/README.md](README.md), открытое — `docs/open/`, архив — `docs/archive/` |
