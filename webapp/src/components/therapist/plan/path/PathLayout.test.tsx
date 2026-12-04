@@ -18,6 +18,7 @@ vi.mock('../../../../api', () => ({ api: h, reportClientError: vi.fn() }));
 
 import type { PlanItems } from '../usePlanItems';
 import { PathLayout } from './PathLayout';
+import { PathRemove } from './PathRemove';
 import { usePath } from './usePath';
 
 const phase = (over: Partial<PathPhase>): PathPhase => ({
@@ -32,7 +33,12 @@ const planReload = vi.fn();
 
 function Harness() {
   const state = usePath(7);
-  return <PathLayout path={state} plan={{ busyId: null, reload: planReload } as unknown as PlanItems} items={items} renderRow={(i) => <div key={i.id}>{i.text}</div>} />;
+  return (
+    <>
+      {state.path && <PathRemove path={state} onRemoved={planReload} onOpenChange={() => {}} />}
+      <PathLayout path={state} plan={{ busyId: null, reload: planReload } as unknown as PlanItems} items={items} renderRow={(i) => <div key={i.id}>{i.text}</div>} />
+    </>
+  );
 }
 const renderLayout = () => render(<MemoryRouter><Harness /></MemoryRouter>);
 
@@ -72,8 +78,8 @@ describe('PathLayout', () => {
     h.updatePathPhase.mockResolvedValue({ path: current });
     h.advancePathPhase.mockResolvedValue({ path: current });
     renderLayout();
-    await screen.findByText('мы здесь');
-    expect(screen.getByText('отмечено 0 из 2')).toBeTruthy();
+    await screen.findByText('Мы здесь · фаза 1 из 2');
+    expect(screen.getByText('Критерии перехода · 0 из 2')).toBeTruthy();
     fireEvent.click(screen.getByRole('checkbox', { name: 'Клиент согласен на курс' }));
     await waitFor(() => expect(h.updatePathPhase).toHaveBeenCalledWith(1, { criteriaDone: [1] }));
     fireEvent.click(screen.getByRole('button', { name: 'Завершить и перейти к следующей' }));
@@ -84,15 +90,18 @@ describe('PathLayout', () => {
     ]));
   });
 
-  it('лист-опора и ярлык «мы здесь» — только у текущей фазы, остальные блоки между линиями', async () => {
+  it('цветной лист «Мы здесь» — только у текущей фазы и первым; остальные — свёрнутые строки, пройденная подписана', async () => {
     const started = phase({ id: 2, position: 1, name: 'Начало работы', templatePhaseId: null, startedAt: '2026-11-02' });
     h.getTherapyPath.mockResolvedValue({ path: path([phase({ id: 1, startedAt: '2026-10-01', endedAt: '2026-11-01' }), started, phase({ id: 3, position: 2, name: 'Позже' })]) });
     const { container } = renderLayout();
     await screen.findByRole('heading', { name: 'Начало работы' });
-    const cards = [...container.querySelectorAll('.ph-card')];
-    expect(cards.map((c) => c.classList.contains('pp-leaf--anchor'))).toEqual([false, true, false]);
-    expect(cards.map((c) => c.classList.contains('pp-block'))).toEqual([true, false, true]);
-    expect(cards.map((c) => c.querySelector('.pp-tag')?.textContent ?? null)).toEqual(['пройдена', 'мы здесь', null]);
+    const cards = [...container.querySelectorAll('article.ph-card')];
+    expect(cards.map((c) => c.querySelector('.ph-name')?.textContent)).toEqual(['Начало работы', 'Оценка и концептуализация', 'Позже']);
+    expect(cards.map((c) => c.classList.contains('ph-leaf'))).toEqual([true, false, false]);
+    expect(cards.map((c) => c.classList.contains('ph-fold'))).toEqual([false, true, true]);
+    expect(cards[0].textContent).toContain('Мы здесь · фаза 2 из 3');
+    expect(cards[1].querySelector('.ph-when')?.textContent).toMatch(/^пройдена/);
+    expect(screen.getByRole('list', { name: 'Фазы пути' }).querySelector('[aria-current="step"]')?.textContent).toBe('Начало работы');
   });
 
   it('текущей нет — «Начать фазу» ставит startedAt; путь не загрузился — «Повторить»', async () => {
@@ -110,10 +119,15 @@ describe('PathLayout', () => {
     const two = path([phase({ id: 1, startedAt: '2026-11-02' }), phase({ id: 2, position: 1, name: 'Начало работы', goal: null, weeks: 8, templatePhaseId: null })]);
     beforeEach(() => { h.getTherapyPath.mockResolvedValue({ path: two }); });
 
-    it('карандаш — форма фазы; новый срок уходит PATCH-ем вместе с названием и целью', async () => {
+    const phaseMenu = async (name: string, action: string) => {
+      fireEvent.click(await screen.findByRole('button', { name: `Действия с фазой «${name}»` }));
+      fireEvent.click(screen.getByRole('menuitem', { name: action }));
+    };
+
+    it('«⋯» → «Изменить фазу» — форма фазы; новый срок уходит PATCH-ем вместе с названием и целью', async () => {
       h.updatePathPhase.mockResolvedValue({ path: two });
       renderLayout();
-      fireEvent.click(await screen.findByRole('button', { name: 'Изменить фазу «Оценка и концептуализация»' }));
+      await phaseMenu('Оценка и концептуализация', 'Изменить фазу');
       fireEvent.change(screen.getByLabelText('Срок, недель (можно без срока)'), { target: { value: '9' } });
       fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
       await waitFor(() => expect(h.updatePathPhase).toHaveBeenCalledWith(1, { name: 'Оценка и концептуализация', goal: 'Понять схемы', weeks: 9 }));
@@ -123,9 +137,9 @@ describe('PathLayout', () => {
       h.reorderPathPhases.mockResolvedValue({ path: two });
       h.deletePathPhase.mockResolvedValue({ path: path([two.phases[1]]) });
       renderLayout();
-      fireEvent.click((await screen.findAllByRole('button', { name: 'Фазу ниже' }))[0]);
+      await phaseMenu('Оценка и концептуализация', 'Фазу ниже');
       await waitFor(() => expect(h.reorderPathPhases).toHaveBeenCalledWith(7, [2, 1]));
-      fireEvent.click(screen.getByRole('button', { name: 'Удалить фазу «Оценка и концептуализация»' }));
+      await phaseMenu('Оценка и концептуализация', 'Удалить фазу');
       expect(h.deletePathPhase).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
       await waitFor(() => expect(h.deletePathPhase).toHaveBeenCalledWith(7, 1));
@@ -146,11 +160,15 @@ describe('PathLayout', () => {
     h.getTherapyPath.mockResolvedValue({ path: path([phase({ id: 1 })]) });
     h.deleteTherapyPath.mockResolvedValue(undefined);
     renderLayout();
-    fireEvent.click(await screen.findByRole('button', { name: 'Удалить путь' }));
+    const removeItem = async () => {
+      fireEvent.click(await screen.findByRole('button', { name: 'Ещё действия с путём' }));
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить путь' }));
+    };
+    await removeItem();
     expect(screen.getByText(/Это нельзя отменить/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
     expect(h.deleteTherapyPath).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Удалить путь' }));
+    await removeItem();
     fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
     await waitFor(() => expect(h.deleteTherapyPath).toHaveBeenCalledWith(7));
     await screen.findByRole('button', { name: 'Собрать путь' });

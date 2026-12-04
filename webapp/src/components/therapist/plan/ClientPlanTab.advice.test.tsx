@@ -40,7 +40,7 @@ describe('ClientPlanTab — «Справочник советует»', () => {
     expect(screen.queryByText(/здесь появятся советы справочника/)).toBeNull();
     expect(screen.queryByRole('tab', { name: 'По каналам' })).toBeNull();
     // цель пуста — плейсхолдер без ссылки на концептуализацию
-    expect(screen.queryByText(/Поле из концептуализации/)).toBeNull();
+    expect(screen.queryByText('из концептуализации →')).toBeNull();
   });
 
   it('концептуализация пуста, в плане есть пункты: подсказка со ссылкой на вкладку «Концептуализация»', async () => {
