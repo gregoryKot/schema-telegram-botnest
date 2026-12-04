@@ -70,6 +70,10 @@
   content: ''; position: absolute; left: 5px; top: .68em; width: 6px; height: 6px; border-radius: 50%;
   background: var(--line-strong);
 }
+.gd-divergence { display: flex; flex-direction: column; gap: 12px; }
+.gd-divergence + .gd-divergence { margin-top: 20px; }
+.gd-divergence-title { margin: 0; font: 600 16px/1.4 var(--sans); color: var(--text); }
+.gd-divergence-who { font-weight: 600; }
 .gd-lead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 16px; line-height: 1.55; font-weight: 600; color: var(--text); }
 
 /* Техники и задания в листе; переехали из therapist-concept.css: «Справочник» открывает

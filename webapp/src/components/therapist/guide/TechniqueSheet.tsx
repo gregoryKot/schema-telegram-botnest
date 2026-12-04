@@ -4,6 +4,7 @@ import type { GuideUsageGroup } from '../../../../../shared/src/schemaTherapy/gu
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
 import type { SheetBack } from '../ConceptFullscreenSheet';
 import { GuideSection } from './GuideSection';
+import { GuideDivergences } from './GuideDivergences';
 import { modeGuideLook, schemaGuideLook, techniqueGuideLook } from './guideLook';
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuideRelated, type NoteLinkProps, type RelatedGroup } from './GuideRelated';
@@ -19,8 +20,7 @@ const LOOKS = { mode: modeGuideLook, schema: schemaGuideLook, concern: concernGu
  * Лист техники (#995) вкладками: «Кратко» — «Когда не делать» жёлтой плашкой, остаток сути, когда применять,
  * «Связано» (режимы и схемы строками, тап — их лист; запросы — текстом); «Как проводить» — «Что сказать клиенту» и шаги крупными
  * номерами; «Теория» — исследования, `more` и источники. `mark` — лист открыт из схемы случая или журнала:
- * «Делали сегодня» и «журнал →» (TechniqueMarkRow); `onPlan` — кнопка «В план клиента» первой на «Кратко», выше «Когда не делать»: из карточки — в план её
- * клиента, из «Справочника» — лист с выбором клиентов (PlanAddSheet); `backRef` — goBack листа для «журнал →» (useConceptGuide).
+ * «Делали сегодня» и «журнал →» (TechniqueMarkRow); `onPlan` — кнопка «В план клиента» первой на «Кратко», выше «Когда не делать»: из карточки — в план её клиента, из «Справочника» — лист с выбором клиентов (PlanAddSheet); `backRef` — goBack листа для «журнал →» (useConceptGuide).
  */
 export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpenMode, onOpenSchema, noteLinks = [], onOpenNote, onClose, backRef }: NoteLinkProps & {
   technique: TechniqueGuide; usages?: GuideUsageGroup[]; mark?: TechniqueMarkProps; onPlan?: () => void; onClose: () => void;
@@ -58,7 +58,7 @@ export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpen
         steps: (
           <>
             <GuideVoice lines={t.voice} address={at('voice')} />
-            <GuideSection title="Как проводить" address={at('steps')}>{t.steps.length > 0 && <GuidePoints items={t.steps} ordered />}</GuideSection>
+            <GuideSection title="Как проводить" address={at('steps')}>{t.steps.length > 0 && <GuidePoints items={t.steps} ordered />}</GuideSection><GuideDivergences ids={t.divergenceIds} address={at('divergences')} />
           </>
         ),
         theory: <GuideSection title="Исследования" text={t.evidence} address={at('evidence')} />,

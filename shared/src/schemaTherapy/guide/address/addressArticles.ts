@@ -1,15 +1,8 @@
 import { getModeById, getSchemaById } from '../../schemaTherapyData';
 import { getProposedModeById } from '../../content/modeProposed';
 import { getProposedSchemaById } from '../../content/schemaProposed';
-import {
-  buildConcernGuides,
-  buildModeGuides,
-  buildProposedModeGuides,
-  buildProposedSchemaGuides,
-  buildSchemaDomainGuides,
-  buildTechniqueGuides,
-  practiceNotes,
-} from '../index';
+import { buildConcernGuides, buildModeGuides, buildProposedModeGuides, buildProposedSchemaGuides, buildSchemaDomainGuides, buildTechniqueGuides, practiceNotes } from '../index';
+import { divergencesText } from '../divergences';
 import type { Tr } from '../types';
 import { GUIDE_ARTICLE_KINDS, type GuideArticleKind } from './addressFormat';
 import { phaseArticles } from './addressArticlesPhase';
@@ -76,6 +69,7 @@ const SOURCES: Record<GuideArticleKind, ArticleSource> = {
           moreTechniques: g.moreTechniques?.map(techniqueName),
           // Обратная сторона SchemaGuide.modeIds: «Типичен для схем».
           schemas: (schemas.get(g.modeId) ?? []).map((s) => s.name),
+          divergences: divergencesText(tr, g.divergenceIds),
         }),
       }),
     );
@@ -89,6 +83,7 @@ const SOURCES: Record<GuideArticleKind, ArticleSource> = {
       sections: sectionsOf({
         ...t,
         usages: usageLines(usages.get(t.id) ?? []),
+        divergences: divergencesText(tr, t.divergenceIds),
       }),
     }));
   },
@@ -104,6 +99,7 @@ const SOURCES: Record<GuideArticleKind, ArticleSource> = {
         schemaIds: undefined,
         techniques: undefined,
         concernIds: undefined,
+        divergences: divergencesText(tr, n.divergenceIds),
       }),
     })),
   concern: (tr, techniqueName) =>

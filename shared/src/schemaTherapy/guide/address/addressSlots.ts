@@ -6,19 +6,14 @@ export const SAY_TITLE = 'Что сказать клиенту';
 /** Речь самого режима или клиента (изнутри) — отдельный смысл от реплик терапевта; поля такого вида пока нет. */
 export const SPEECH_TITLE = 'Как это звучит';
 export const STUCK_TITLE = 'Где застревают';
+export const DIVERGENCE_TITLE = 'Авторы расходятся'; // один блок на лист, тексты — guide/divergences.ts
 export const EVIDENCE_TITLE = 'Исследования';
 /** И подпись вкладки, и заголовок раздела: на узком экране «Между сессиями» в ряд из четырёх вкладок не влезает. */
 export const BETWEEN_TITLE = 'Задания';
 
 /** Блок «Связано» — один на лист; группы всегда в этом порядке и под этими именами, пустая не рисуется. */
 export const RELATED_TITLE = 'Связано';
-export const RELATED_KINDS = [
-  'mode',
-  'schema',
-  'concern',
-  'technique',
-  'note',
-] as const;
+export const RELATED_KINDS = ['mode', 'schema', 'concern', 'technique', 'note'] as const;
 export type RelatedKind = (typeof RELATED_KINDS)[number];
 export const RELATED_GROUP_TITLE: Record<RelatedKind, string> = {
   mode: 'Режимы',
@@ -30,7 +25,7 @@ export const RELATED_GROUP_TITLE: Record<RelatedKind, string> = {
 /** Сколько строк группы видно до «Показать все (N)». */
 export const RELATED_VISIBLE = 5;
 
-/** Смыслы по порядку листа: суть → цель → речь → что делать → что сказать → где застревают → связанные → «Подробнее». */
+/** Смыслы по порядку листа: суть → цель → речь → что делать → что сказать → расхождение авторов → где застревают → связанные → «Подробнее». */
 export const GUIDE_SLOTS = [
   'lede',
   'caution',
@@ -39,6 +34,7 @@ export const GUIDE_SLOTS = [
   'diagnosis',
   'say',
   'do',
+  'divergence',
   'between',
   'stuck',
   'related',
@@ -62,12 +58,7 @@ const AFTER_DO = GUIDE_SLOTS.flatMap((s) =>
 export const slotRank = (kind: GuideArticleKind, slot: GuideSlot): number =>
   (SAY_AFTER_DO.has(kind) ? AFTER_DO : GUIDE_SLOTS).indexOf(slot);
 
-const FOUR_WAYS = {
-  relationship: 'do',
-  cognitive: 'do',
-  experiential: 'do',
-  behavioral: 'do',
-} as const;
+const FOUR_WAYS = { relationship: 'do', cognitive: 'do', experiential: 'do', behavioral: 'do' } as const;
 
 /** Вид статьи → путь поля → смысл. Раздел без записи здесь не должен быть на листе (сверка проверяет полноту по SECTION_TITLES). */
 export const SECTION_SLOT: Record<
@@ -82,6 +73,7 @@ export const SECTION_SLOT: Record<
     techniques: 'do',
     moreTechniques: 'do',
     ...FOUR_WAYS,
+    divergences: 'divergence',
     betweenSessions: 'between',
     stuck: 'stuck',
     more: 'more',
@@ -113,6 +105,7 @@ export const SECTION_SLOT: Record<
     usages: 'related',
     voice: 'say',
     steps: 'do',
+    divergences: 'divergence',
     evidence: 'evidence',
     more: 'more',
   },
@@ -120,6 +113,7 @@ export const SECTION_SLOT: Record<
     summary: 'lede',
     points: 'do',
     voice: 'say',
+    divergences: 'divergence',
     more: 'more',
     modeIds: 'related',
     schemaIds: 'related',
@@ -180,6 +174,7 @@ export const SECTION_SLOT: Record<
 /** Заголовки вне полей статьи: «Что делать» режима (обёртка над четырьмя направлениями), блок «Связано», «Подробнее», «Источники». */
 export const EXTRA_SLOT: Readonly<Record<string, GuideSlot>> = {
   [DO_TITLE]: 'do',
+  [DIVERGENCE_TITLE]: 'divergence',
   [RELATED_TITLE]: 'related',
   ...Object.fromEntries(
     Object.values(RELATED_GROUP_TITLE).map((t) => [t, 'related' as const]),

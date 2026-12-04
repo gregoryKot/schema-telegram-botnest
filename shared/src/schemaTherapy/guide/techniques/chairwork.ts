@@ -2,7 +2,7 @@ import type { TechniqueGuideBuilder } from '../types';
 import * as kel from './chairworkKelloggPolarities';
 export const buildChairworkTechniques: TechniqueGuideBuilder = (tr) => [
   {
-    id: 'chairwork',
+    id: 'chairwork', divergenceIds: ['critic_chair'],
     group: 'experiential',
     name: 'Работа со стульями',
     summary:
@@ -23,7 +23,7 @@ export const buildChairworkTechniques: TechniqueGuideBuilder = (tr) => [
     voice: kel.chairworkVoiceAll(tr),
     more: kel.chairworkMoreAll(tr),
     cautions:
-      'При сильном Карающем Критике клиента на его стул не сажают: так клиент сольётся с Критиком ещё крепче. Пусть со своего места пересказывает, что тот говорит [Арнтц, 8.3].' +
+      'По Арнтц, при сильном Карающем Критике клиента на его стул не сажают: так клиент сольётся с Критиком ещё крепче. Пусть со своего места пересказывает, что тот говорит [Арнтц, 8.3].' +
       kel.chairworkCautions +
       ' Конфронтацию с обидчиком на пустом стуле вести бережно: в исследовании Пайвио и соавторов с таким диалогом терапию бросали 20% против 7% без него, и слишком напористо поднимать чувства рискованно [Кембридж, гл. 2].',
     evidence:

@@ -21,18 +21,7 @@ import * as S from './addressSlots';
 export const MORE_TECHNIQUES_TITLE = 'Ещё техники';
 
 // Заголовки — как на листах справочника (therapist/guide/*Sheet.tsx); у каждого поля статьи, кроме служебных, он обязан быть (красный tsc).
-const META = [
-  'schemaId',
-  'modeId',
-  'id',
-  'name',
-  'title',
-  'sources',
-  'approach',
-  'group',
-  'reparenting',
-  'subtitle',
-] as const;
+const META = ['schemaId', 'modeId', 'id', 'name', 'title', 'sources', 'approach', 'group', 'reparenting', 'subtitle', 'divergenceIds'] as const;
 type Meta = (typeof META)[number];
 export type Titles<A, Extra extends string = never> = Record<
   Exclude<keyof A, Meta> | Extra,
@@ -75,7 +64,7 @@ const SCHEMA_TITLES: Titles<
   domainNote: 'Общее для домена',
 };
 
-const MODE_TITLES: Titles<ModeGuide, 'schemas'> = {
+const MODE_TITLES: Titles<ModeGuide, 'schemas' | 'divergences'> = {
   ...COMMON,
   ...(Object.fromEntries(
     GUIDE_CHANNELS.map((c) => [c.id, channelLabel(c)]),
@@ -83,9 +72,10 @@ const MODE_TITLES: Titles<ModeGuide, 'schemas'> = {
   what: 'Что это',
   goal: 'Цель',
   schemas: S.RELATED_GROUP_TITLE.schema,
+  divergences: S.DIVERGENCE_TITLE,
 };
 
-const TECHNIQUE_TITLES: Titles<TechniqueGuide, 'usages'> = {
+const TECHNIQUE_TITLES: Titles<TechniqueGuide, 'usages' | 'divergences'> = {
   voice: COMMON.voice,
   more: COMMON.more,
   summary: 'Суть',
@@ -95,13 +85,15 @@ const TECHNIQUE_TITLES: Titles<TechniqueGuide, 'usages'> = {
   cautions: 'Когда не делать',
   evidence: S.EVIDENCE_TITLE,
   usages: S.RELATED_TITLE,
+  divergences: S.DIVERGENCE_TITLE,
 };
 
-const NOTE_TITLES: Titles<PracticeNote> = {
+const NOTE_TITLES: Titles<PracticeNote, 'divergences'> = {
   voice: COMMON.voice,
   more: COMMON.more,
   summary: 'Суть',
   points: S.DO_TITLE,
+  divergences: S.DIVERGENCE_TITLE,
   // Связи заметки на листе не показаны (адресов нет), заголовки нужны типу Titles.
   modeIds: S.RELATED_GROUP_TITLE.mode,
   schemaIds: S.RELATED_GROUP_TITLE.schema,
