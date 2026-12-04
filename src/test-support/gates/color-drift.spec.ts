@@ -188,6 +188,37 @@ describe('check-color-drift.mjs', () => {
       '✓ Храповик цветовых литералов: 0 (без роста)',
     );
   });
+
+  it('.css: литерал в обычном свойстве — дрейф, в объявлении токена палитры — нет', () => {
+    const red = runGate('check-color-drift.mjs', {
+      'scripts/color-drift-baseline.json': JSON.stringify({}),
+      'webapp/src/styles/card.css': '.c { color: #ef4444; --mine: #22c55e; }\n',
+    });
+    expect(red.status).toBe(1);
+    expect(red.stderr).toContain(
+      'webapp/src/styles/card.css: новый файл с 2 цветовыми литералами',
+    );
+    const green = runGate('check-color-drift.mjs', {
+      'scripts/color-drift-baseline.json': JSON.stringify({}),
+      'shared/src/theme/tokens.css':
+        ':root { --on-dark: #eceae5; --red: rgb(239, 68, 68); }\n',
+      'webapp/src/styles/auth-login.css':
+        '.al-max { background: linear-gradient(135deg, #3D7BFF, #8A3FFC); }\n',
+    });
+    expect(green.status).toBe(0);
+  });
+
+  it('.css палитры: литерал вне объявления токена — дрейф', () => {
+    const res = runGate('check-color-drift.mjs', {
+      'scripts/color-drift-baseline.json': JSON.stringify({}),
+      'webapp/src/index.css':
+        ':root { --ok: #22c55e; } .x { border-color: #ef4444; }\n',
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain(
+      'webapp/src/index.css: новый файл с 1 цветовыми литералами',
+    );
+  });
 });
 
 // Пиннинг трёх списков-исключений по имени — того требует check-gate-
@@ -207,6 +238,8 @@ describe('списки-исключения check-color-drift.mjs запинен
         '#EA4335',
         '#0077FF',
         '#FC3F1D',
+        '#3D7BFF',
+        '#8A3FFC',
       ]),
     );
   });
@@ -218,6 +251,14 @@ describe('списки-исключения check-color-drift.mjs запинен
     expect(files).toEqual([
       'shared/src/share/',
       'shared/src/hooks/useConfetti.ts',
+    ]);
+  });
+
+  it('PALETTE_FILES — только файлы палитр', () => {
+    expect(loadStringList('check-color-drift.mjs', 'PALETTE_FILES')).toEqual([
+      'shared/src/theme/tokens.css',
+      'webapp/src/index.css',
+      'webapp/src/styles/plaque.css',
     ]);
   });
 });
