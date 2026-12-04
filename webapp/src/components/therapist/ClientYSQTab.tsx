@@ -1,4 +1,5 @@
 import '../../styles/therapist-tabs.css';
+import '../../styles/therapist-concept.css'; // tcp-status-* — тихая строка статуса, как у концептуализации
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
 import { useTr } from '../../utils/addressForm';
 import type { CSSProperties } from 'react';
@@ -10,7 +11,6 @@ import { isVirtualId } from '../../../../shared/src/utils/sameId';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { CONCEPT_EXPORT_EMPTY } from '../../../../shared/src/therapy/conceptExport';
 import { buildYsqRows, YSQ_TOP_N } from './ysqRows';
-import { TabTitle } from './TabTitle';
 import { PaperEmpty } from '../art/PaperEmpty';
 import { ClientEmptyPaper } from './ClientEmptyPaper';
 import { Layers } from '../art/PaperArt';
@@ -71,16 +71,21 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
 
   return (
     <div className="ds-page tb-page--ysq">
-      <div className="ds-head-row">
-        <TabTitle title="Тест на схемы" motif="layers">
-          <div className="ds-sub">{hist.length} {pluralRu(hist.length, 'прохождение', 'прохождения', 'прохождений')} · последнее {clientData.ysqCompletedAt ? fmtDate(momentDayKey(clientData.ysqCompletedAt)) : '–'}</div>
-        </TabTitle>
-        <div className="tb-actions">
-          <button onClick={handleExport} disabled={exportEmpty} className="ds-btn ds-btn--sm ds-btn--secondary">
+      {/* Заголовок — во вкладке карточки; здесь тихая строка статуса, справа действия. */}
+      <div className="tcp-status-line ty-status">
+        <span className="tcp-status-info">
+          <span>Опросник Янга</span>
+          <span className="tcp-status-dot" aria-hidden="true" />
+          <span>пройден {clientData.ysqCompletedAt ? fmtDate(momentDayKey(clientData.ysqCompletedAt)) : '–'}</span>
+          <span className="tcp-status-dot" aria-hidden="true" />
+          <span>{hist.length} {pluralRu(hist.length, 'раз', 'раза', 'раз')}</span>
+        </span>
+        <div className="tcp-head-actions">
+          <button onClick={handleExport} disabled={exportEmpty} className="ds-btn ds-btn--secondary">
             {exportCopied ? '✓ Скопировано' : 'Экспорт'}
           </button>
           {!virtual && (
-            <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--sm ds-btn--secondary">
+            <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--secondary">
               {ysqRequested ? '✓ Запрос отправлен' : 'Запросить повтор'}
             </button>
           )}
