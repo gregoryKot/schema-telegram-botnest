@@ -8,8 +8,8 @@ export type RecordKind = 'schema' | 'mode';
 /** Запись клиента, открытая листом. */
 export interface RecordRef { kind: RecordKind; id: string }
 
-/** Строка записи: `name` — в карточке группы (с alias в кавычках), `title`/`sub` — в «Коротко» и на листе. */
-export interface RecordItem { kind: RecordKind; id: string; name: string; title: string; sub: string; note: string; group: string; alias: string; filled: boolean }
+/** Строка записи: `name` — в карточке группы (с alias в кавычках), `title`/`sub` — на листе; `term` — название из справочника. */
+export interface RecordItem { kind: RecordKind; id: string; term: string; name: string; title: string; sub: string; note: string; group: string; alias: string; filled: boolean }
 export interface RecordGroup { id: string; title: string; hint: string; items: RecordItem[] }
 
 export function conceptTabList(counts: { schemas: number; modes: number; notes: boolean }) {
@@ -24,14 +24,14 @@ export function conceptTabList(counts: { schemas: number; modes: number; notes: 
 
 const schemaItem = (id: string, name: string, card: GraphSchemaCard | undefined, group: string): RecordItem => {
   const belief = card?.belief.trim() ?? '';
-  return { kind: 'schema', id, name, title: name, sub: belief || group, note: belief, group, alias: '', filled: belief !== '' };
+  return { kind: 'schema', id, term: name, name, title: name, sub: belief || group, note: belief, group, alias: '', filled: belief !== '' };
 };
 
 const modeItem = (id: string, name: string, card: GraphModeCard | undefined, group: string): RecordItem => {
   const alias = card?.alias.trim() ?? '';
   const manifest = card?.manifest.trim() ?? '';
   return {
-    kind: 'mode', id, name: alias ? `${name} «${alias}»` : name, title: alias || name,
+    kind: 'mode', id, term: name, name: alias ? `${name} «${alias}»` : name, title: alias || name,
     sub: alias ? name : manifest || group, note: manifest, group, alias, filled: alias !== '' || manifest !== '',
   };
 };
@@ -44,13 +44,6 @@ export function recordGroups(kind: RecordKind, groups: TermGroup[], graph: Conce
     id: g.id, title: g.name, hint: g.items.map((s) => s.name).join(' · '),
     items: g.items.map((s) => (kind === 'schema' ? schemaItem(s.id, s.name, schemas.get(s.id), g.name) : modeItem(s.id, s.name, modes.get(s.id), g.name))),
   }));
-}
-
-/** Три записи для «Коротко»: сначала со словами клиента, затем остальные; показ — в порядке групп. */
-export function topRecords(groups: RecordGroup[], n = 3): RecordItem[] {
-  const all = groups.flatMap((g) => g.items);
-  const chosen = new Set([...all.filter((r) => r.filled), ...all.filter((r) => !r.filled)].slice(0, n));
-  return all.filter((r) => chosen.has(r));
 }
 
 /** Пусто, если нет ни схем, ни режимов, ни текста запроса и целей: вместо «Коротко» — подсказка и одно действие. */
