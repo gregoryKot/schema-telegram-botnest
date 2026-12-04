@@ -1,23 +1,21 @@
-import { fmtIndex } from '../../../../shared/src/needs/dayIndex';
-import { OverviewSheet } from './OverviewSheet';
-import { OverviewEntryRows } from './ClientOverviewParts';
-import { diaryPreview } from './clientOverviewModel';
+import { useState } from 'react';
 import type { ClientDetail } from './clientSheetTypes';
-import { indexShift } from './overviewWorkModel';
+import { GuideSection } from './guide/GuideSection';
+import { NoteCard } from './NoteCard';
+import { buildNoteItems } from './notesModel';
+import '../../styles/therapist-notes.css';
 
-/** «Между сессиями» (клиент с приложением): индекс «было → стало» с даты прошлой заметки и три последние записи.
- *  Нет ни того, ни другого — блока нет. */
-export function OverviewBetween({ detail, sinceDay }: { detail: ClientDetail; sinceDay: string | null }) {
-  const shift = indexShift(detail.clientHistory, sinceDay);
-  const rows = diaryPreview(detail.clientDiary, 3);
-  if (!shift && rows.length === 0) return null;
+/** «Между сессиями» (клиент с приложением): три последние записи клиента теми же строками, что во вкладке «Записи».
+ *  Записей нет — блока нет. */
+export function OverviewBetween({ detail }: { detail: Pick<ClientDetail, 'clientDiary' | 'setClientTab'> }) {
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const items = buildNoteItems(detail.clientDiary, [], []).slice(0, 3);
+  if (items.length === 0) return null;
   return (
-    <OverviewSheet
-      kind="between" title="Между сессиями"
-      sub={shift && `Индекс${sinceDay ? ' с прошлой сессии' : ''}: ${fmtIndex(shift.from)} → ${fmtIndex(shift.to)}`}
-      aside={rows.length > 0 && <button type="button" className="ds-link ov2-act" onClick={() => detail.setClientTab('client_notes')}>Все записи →</button>}
-    >
-      {rows.length > 0 && <OverviewEntryRows entries={rows} />}
-    </OverviewSheet>
+    <GuideSection title="Между сессиями" action={<button type="button" className="ds-link tcp-more" onClick={() => detail.setClientTab('client_notes')}>Все записи</button>}>
+      <div className="tn-quiet">
+        {items.map((item) => <NoteCard key={item.key} item={item} expanded={openKey === item.key} onToggle={() => setOpenKey(openKey === item.key ? null : item.key)} />)}
+      </div>
+    </GuideSection>
   );
 }
