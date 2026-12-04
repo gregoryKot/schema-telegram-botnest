@@ -46,7 +46,6 @@
 
 
 ## Следующее
-- ⬜ **Флейк `e2e-browser/first-frame.spec.ts:30` (browser-smoke, «визитка»): `route.fetch: getaddrinfo ENOTFOUND kotlarewski.localhost`** — раннер не разрешил `*.localhost`; run 47235235733 на #2252 (дифф — только бэкенд), на main зелёно. Разобрать: резолв хоста визитки в смоке (`--host-resolver-rules` или 127.0.0.1 + заголовок Host).
 - ⬜ **Концептуализация в облике справочника: имя клиента** — имя не склоняется, поэтому «цели клиента», «У клиента» вместо «Анны»; склонение имени — отдельно.
 - ⬜ **Убрать путь HELD-брони «ожидает оплаты»** — с 2026-12-03 новые брони его не получают (`heldUntil` всегда null в `src/booking/booking-pricing-path.ts`), код оставлен для броней, созданных до мержа: `booking.checkout.ts` (ветка Robokassa), `BookingPaidPage`, HELD-опрос. Удалять, когда в БД не останется HELD-броней с `heldUntil` в прошлом месяце; Robokassa для донатов и подписки не трогать.
 - ⬜ **Удалить tmp-ветку `tmp/shots-2165`** — снимки до/после для описания #2165; после мержа не нужна.
@@ -181,6 +180,7 @@
 
 ## Сделано
 - ✅ **Флак `ClientMemoCard.test.tsx:82`: черновик не стёрт после «Сохранено»** (#2004) — гонка была с пассивным эффектом, не с таймером: `save()` стирает черновик синхронно (`clearDraft()`), снимок после сохранения пуст; проверено по `main` 2026-12-04.
+- ✅ **Флейк `e2e-browser/first-frame.spec.ts` (визитка): `route.fetch: getaddrinfo ENOTFOUND kotlarewski.localhost`** — `route.fetch` идёт из Node, не из Chromium; теперь шлёт на 127.0.0.1 с заголовком Host визитки. Доказано: в контейнере без резолва `*.localhost` 4 из 4 зелёные.
 - ✅ **`pathLabel` в `src/booking/booking-pricing-path.ts`: ветка `'HELD'` мёртвая** — единственный вызов (`booking.service.ts`) берёт путь из `resolveBookingPrice`, где `manual = !isFree`; ветка удалена, ассерт недостижимого входа из спека снят.
 - ✅ **JSON-LD продукта на schemehappens.ru** — в `webapp/index.html` граф продукта (`WebSite`, `SoftwareApplication`, автор по `@id` визитки) и его description; граф визитки с FAQ и ценами — `src/practice-jsonld.ts`, ставит `practicePreviewHtml`; сверка — `src/practice-jsonld.spec.ts` (#2267).
 - ✅ **Ночной `mutation-golden-payments` красный: `src/booking/booking-data.ts` 100% → 93.75% (1 выживший мутант)** — файл правил #2177; доказано: ручной nightly 47232795976 на ветке #2250 (дифф booking не трогает). Чинить — ассерт на ветку в `booking-data` спеке, не `--update`. Сделано: ветка HELD в `buildBookingData` мёртвая (`manual = !isFree`) — удалена, новая бронь всегда CONFIRMED (#2255).
