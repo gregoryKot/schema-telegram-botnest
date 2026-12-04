@@ -5,12 +5,11 @@ import { join } from 'path';
 import { ArticlesService } from './articles.service';
 import {
   SITE_URL,
-  buildArticleBody,
-  buildArticleJsonLd,
   buildArticlesListBody,
   injectSeo,
   type SeoPage,
 } from './article-seo.render';
+import { buildArticleBody, buildArticleJsonLd } from './article-seo.page';
 import { PricingService } from '../booking/pricing.service';
 import { requestHost } from '../infra/request-host';
 import { REVALIDATE } from '../infra/static-cache';

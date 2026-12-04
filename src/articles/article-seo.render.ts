@@ -1,9 +1,7 @@
 import { CANONICAL_HOST } from '../infra/canonical-host';
 import { SPA_ROOT, seoRoot } from '../infra/spa-root';
-import { sanitizeArticleHtml } from './article-html-sanitize';
 
 export const SITE_URL = `https://${CANONICAL_HOST}`;
-const AUTHOR_NAME = 'Котляревский Григорий Юрьевич';
 
 type DateLike = Date | string;
 
@@ -46,36 +44,6 @@ export function lastModified(article: Dated): Date {
   return updated && updated.getTime() > published.getTime()
     ? updated
     : published;
-}
-
-export function buildArticleJsonLd(article: SeoArticle, url: string) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: article.title,
-    description: article.description,
-    datePublished: new Date(article.date).toISOString(),
-    dateModified: lastModified(article).toISOString(),
-    author: { '@type': 'Person', name: AUTHOR_NAME, url: SITE_URL },
-    publisher: { '@type': 'Person', name: AUTHOR_NAME },
-    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-    inLanguage: 'ru',
-  };
-}
-
-/**
- * Текст для краулера: заголовок, лид и тело статьи. Тело — через тот же
- * allowlist, что DOMPurify на клиенте (article-html-sanitize.ts, аудит 2026-11
- * S19): контент пишет админ, но ответ отдаётся с нашего домена всем.
- */
-export function buildArticleBody(article: SeoArticle): string {
-  return (
-    `<article>` +
-    `<h1>${esc(article.title)}</h1>` +
-    `<p>${esc(article.description)}</p>` +
-    sanitizeArticleHtml(article.content) +
-    `</article>`
-  );
 }
 
 export function buildArticlesListBody(articles: SeoArticleListItem[]): string {
