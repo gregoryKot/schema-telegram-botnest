@@ -3753,7 +3753,7 @@
   "webapp/src/components/ModeMapFloatingEdge.test-helpers.tsx": 94,
   "webapp/src/components/ModeMapFloatingEdge.tsx": 64,
   "webapp/src/components/modeMapFlow.ts": 76,
-  "webapp/src/components/ModeMapGuide.tsx": 155,
+  "webapp/src/components/ModeMapGuide.tsx": 156,
   "webapp/src/components/modeMapIcons.tsx": 66,
   "webapp/src/components/modeMapLayout.ts": 87,
   "webapp/src/components/ModeMapLegend.tsx": 52,

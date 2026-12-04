@@ -140,15 +140,16 @@ export function ModeMapGuide({ nodes, kind, onAdd, onOpenNeed }: Props) {
       )}
     </>
   );
-  const chip = (p: Pane, label: string) => (
-    <button type="button" aria-expanded={pane === p} onClick={() => pick(p)} className={`mm2-guide-chip${pane === p ? ' is-on' : ''}`}>{label}</button>
+  const done = steps.filter(s => s.ok).length;
+  const chip = (p: Pane, label: string, hint: string) => (
+    <button type="button" aria-expanded={pane === p} onClick={() => pick(p)} title={hint} className={`mm2-guide-chip${pane === p ? ' is-on' : ''}`}>{label}</button>
   );
   return (
     <div className="mm2-guide-dock">
       {pane && <div className="ds-card mm2-guide">{pane === 'steps' ? stepsPane : <GuideTips kind={kind} close={close} />}</div>}
       <div className="mm2-guide-chips">
-        {chip('steps', `${title} · ${steps.filter(s => s.ok).length} из ${steps.length}`)}
-        {chip('tips', 'Советы')}
+        {chip('steps', `${title} · ${done} из ${steps.length}`, `Шаги карты: на холсте ${done} из ${steps.length}`)}
+        {chip('tips', 'Советы', 'Советы из справочника')}
       </div>
     </div>
   );
