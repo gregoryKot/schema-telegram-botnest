@@ -149,11 +149,19 @@ test.describe.serial('связь: жизненный цикл', () => {
     await login(t, USERS.T);
     await openCabinetDisclaimerFree(t);
     await t.locator('.tc-name', { hasText: /Мария/ }).first().click();
+    // Шапка карточки: «Указать» сразу открывает дату, «Изменить» — редактор «Встреч».
     await t
-      .getByRole('button', { name: /Изменить →|Указать →/ })
-      .first()
+      .locator('.tk-eyebrow')
+      .getByRole('button', { name: /^(Изменить|Указать)$/ })
       .click();
-    await t.getByLabel('День сессии').fill(tomorrow());
+    const day = t.getByLabel('День сессии');
+    const nextEdit = t
+      .getByRole('region', { name: 'Встречи' })
+      .locator('.tk-meet-row', { hasText: 'Следующая сессия' })
+      .getByRole('button', { name: /^(Изменить|Указать)/ });
+    await expect(day.or(nextEdit)).toBeVisible();
+    if (!(await day.isVisible())) await nextEdit.click();
+    await day.fill(tomorrow());
     await t
       .getByRole('button', { name: 'Сохранить', exact: true })
       .first()
