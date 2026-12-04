@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { getModeById, getSchemaById } from '../../../../shared/src/schemaTherapy/schemaTherapyData';
 import { useNeedData } from '../../../../shared/src/needs/needData';
 import { modeName } from '../../../../shared/src/therapy/conceptGraph/conceptDigestModel';
@@ -11,6 +10,7 @@ import type { ClientDetail } from './clientSheetTypes';
 import { GuideTerm } from './guide/GuideTerm';
 import type { GuideTermRef } from './guide/guideTermContext';
 import { clientConceptLinks } from './useClientConceptGraph';
+import { TabFold } from './TabFold';
 import { hasCustomMode, useCustomModeNames } from './useCustomModeNames';
 import { useSessionWork } from './useSessionWork';
 
@@ -46,38 +46,30 @@ export function ClientWorkSummary({ detail }: { detail: ClientDetail }) {
 
   // Пусто — блока нет (объяснять нечего); сбой загрузки показываем.
   if (isEmptySummary(summary) && !work.failed && !marksFailed) return null;
+  const last = summary.done.reduce((max, row) => (row.lastDay > max ? row.lastDay : max), '');
   return (
-    <section className="pp-block tk-leaf">
-      <div className="ds-head-row tk-card-head">
-        <h2 className="ds-label tk-sec-label">Что было сделано</h2>
-        {!isEmptySummary(summary) && <button className="ds-link" onClick={() => detail.setClientTab('tasks')}>Журнал →</button>}
+    <TabFold title="Что было сделано" count={summary.done.length || undefined} sub={last ? `последнее ${fmtDate(last)}` : undefined} defaultOpen={work.failed || marksFailed}>
+      <div className="ov-fold-stack">
+        {summary.done.length > 0 && (
+          <ul className="tk-done">
+            {summary.done.map((row) => (
+              <li key={row.key} className="tk-done-row">
+                <span className="ds-list-title">{row.kind === 'technique' && row.refId ? <GuideTerm kind="technique" id={row.refId}>{row.title}</GuideTerm> : row.title}</span>
+                <span className="ds-sub tk-done-meta">{times(row.count)} · {row.count > 1 ? 'последний — ' : ''}{fmtDate(row.lastDay)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {withRows.map(({ label, items }) => (
+          <div key={label}>
+            <div className="ds-label">{label}</div>
+            <ul className="tk-done-with">{items.map((t) => <li key={t.id}><GuideTerm kind={t.kind} id={t.id}>{t.name}</GuideTerm> — {times(t.count)}</li>)}</ul>
+          </div>
+        ))}
+        {work.failed && <div className="ds-sub" role="status">Пункты из ранних записей сессий не загрузились — сводка неполная.</div>}
+        {marksFailed && <div className="ds-sub" role="status">Отметки «Делали сегодня» не загрузились вместе с концептуализацией.</div>}
+        {!isEmptySummary(summary) && <button type="button" className="ds-link tcp-more" onClick={() => detail.setClientTab('tasks')}>Журнал</button>}
       </div>
-      {summary.done.length > 0 && (
-        <ul className="tk-done">
-          {summary.done.map((row) => (
-            <li key={row.key} className="tk-done-row">
-              <span className="ds-list-title">{row.kind === 'technique' && row.refId ? <GuideTerm kind="technique" id={row.refId}>{row.title}</GuideTerm> : row.title}</span>
-              <span className="ds-sub tk-done-meta">{times(row.count)} · {row.count > 1 ? 'последний — ' : ''}{fmtDate(row.lastDay)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {withRows.length > 0 && (
-        <dl className="tk-done-with">
-          {withRows.map(({ label, items }) => (
-            <div key={label}>
-              <dt className="ds-sub">{label}</dt>
-              <dd>
-                {items.map((t, i) => (
-                  <Fragment key={t.id}>{i > 0 && ', '}<GuideTerm kind={t.kind} id={t.id}>{t.name}</GuideTerm> — {times(t.count)}</Fragment>
-                ))}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {work.failed && <div className="ds-sub" role="status">Пункты из ранних записей сессий не загрузились — сводка неполная.</div>}
-      {marksFailed && <div className="ds-sub" role="status">Отметки «Делали сегодня» не загрузились вместе с концептуализацией.</div>}
-    </section>
+    </TabFold>
   );
 }

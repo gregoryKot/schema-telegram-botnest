@@ -1,27 +1,27 @@
 import { useState } from 'react';
 import type { UserTask } from '../../api';
-import { resolveTaskDisplayText } from '../../../../shared/src/tasks/taskTitle';
 import { todayStr } from '../../utils/format';
-import { OverviewSheet } from './OverviewSheet';
-import { TASK_ROWS, overviewTasks, taskStatusText } from './overviewTasksModel';
+import { ClientTaskRow } from './ClientTaskRow';
+import { GuideSection } from './guide/GuideSection';
+import { TASK_ROWS, overviewTasks } from './overviewTasksModel';
+import '../../styles/client-practice.css';
+import '../../styles/therapist-notes.css';
 
-/** Лист «Задания», справа число несделанных: строка на задание со статусом; сверх пяти — «ещё N». Нечего показать — «Заданий нет». */
-export function OverviewTasks({ tasks }: { tasks: readonly UserTask[] }) {
+/** «Задания» без листа: те же строки, что на вкладке «Задания», но без действий; сверх пяти — «ещё N». Нечего показать — «Заданий нет». */
+export function OverviewTasks({ tasks, onAll }: { tasks: readonly UserTask[]; onAll: () => void }) {
   const [all, setAll] = useState(false);
-  const { openCount, rows } = overviewTasks(tasks, todayStr());
-  if (rows.length === 0) return <OverviewSheet kind="tasks" title="Заданий нет" />;
+  const today = todayStr();
+  const { openCount, rows } = overviewTasks(tasks, today);
+  const done = rows.length - openCount;
   const hidden = all ? 0 : Math.max(0, rows.length - TASK_ROWS);
   return (
-    <OverviewSheet kind="tasks" title="Задания" aside={<span className="ov2-sheet-count">{openCount}</span>}>
-      <ul className="ov2-rows">
-        {rows.slice(0, rows.length - hidden).map((t) => (
-          <li key={t.id} className="ov2-row">
-            <span className="ds-list-title">{resolveTaskDisplayText(t, 'compact')}</span>
-            <span className="ds-sub ov2-row-side">{taskStatusText(t)}</span>
-          </li>
-        ))}
-      </ul>
-      {hidden > 0 && <button type="button" className="ds-link ov2-act" onClick={() => setAll(true)}>ещё {hidden}</button>}
-    </OverviewSheet>
+    <GuideSection title={rows.length === 0 ? 'Задания' : `Задания · ${openCount}${done > 0 ? ` · сделано за неделю: ${done}` : ''}`}
+      action={<button type="button" className="ds-link tcp-more" onClick={onAll}>Все задания</button>}>
+      {rows.length === 0 && <p className="ds-empty">Заданий нет</p>}
+      {rows.length > 0 && (
+        <div className="tn-quiet"><div className="cp-task-list tb-task-list ttd-list">{rows.slice(0, rows.length - hidden).map((t) => <ClientTaskRow key={t.id} task={t} today={today} />)}</div></div>
+      )}
+      {hidden > 0 && <button type="button" className="ds-link tcp-more" onClick={() => setAll(true)}>ещё {hidden}</button>}
+    </GuideSection>
   );
 }

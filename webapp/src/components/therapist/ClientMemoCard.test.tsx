@@ -12,9 +12,12 @@ import { describeCrisisField } from '../../test-support/crisisCardHarness';
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 const clientWith = (memo: string | null) => ({ telegramId: 5, memo }) as unknown as TherapyClientSummary;
+const fold = () => screen.getByRole('button', { name: /О клиенте/ });
+// Сохранённая заметка без черновика свёрнута: поле появляется после клика по шапке свёртки.
 const setup = (memo: string | null, ok = true) => {
   const saveSessionInfo = vi.fn().mockResolvedValue(ok);
   render(<ClientMemoCard client={clientWith(memo)} detail={{ saveSessionInfo }} open />);
+  if (fold().getAttribute('aria-expanded') === 'false') fireEvent.click(fold());
   return { saveSessionInfo, field: screen.getByRole('textbox') as HTMLTextAreaElement };
 };
 
@@ -25,7 +28,23 @@ describe('ClientMemoCard', () => {
     expect(container.innerHTML).toBe('');
     rerender(<ClientMemoCard client={clientWith(null)} detail={detail} open />);
     expect(screen.getByRole('textbox')).toBe(document.activeElement);
-    expect(screen.getByRole('heading', { name: 'О клиенте' })).toBeTruthy();
+    expect(fold().getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('свёртка: сохранённая без черновика — закрыта, пустая и с черновиком — открыта', () => {
+    const detail = { saveSessionInfo: vi.fn() };
+    render(<ClientMemoCard client={clientWith('любит рисовать')} detail={detail} open />);
+    expect(fold().getAttribute('aria-expanded')).toBe('false');
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(fold());
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'любит рисовать и бегать' } });
+    cleanup(); // черновик остался в хранилище
+    render(<ClientMemoCard client={clientWith('любит рисовать')} detail={detail} open />);
+    expect(fold().getAttribute('aria-expanded')).toBe('true');
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('любит рисовать и бегать');
+    cleanup(); localStorage.clear();
+    render(<ClientMemoCard client={clientWith(null)} detail={detail} open />);
+    expect(fold().getAttribute('aria-expanded')).toBe('true');
   });
 
   it('memoStartsOpen: раскрыта с порога при сохранённом тексте или черновике, иначе свёрнута', () => {

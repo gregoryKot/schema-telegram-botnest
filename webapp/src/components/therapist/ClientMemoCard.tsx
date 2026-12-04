@@ -8,6 +8,7 @@ import { CLIENT_MEMO_MAX } from '../../../../shared/src/limits/textLimits';
 import { restoreDraft, useDraftAutosave } from '../../../../shared/src/utils/useDraftAutosave';
 import type { ClientDetail } from './clientSheetTypes';
 import { memoDraftKey } from './clientMemoOpen';
+import { TabFold } from './TabFold';
 
 interface Props {
   client: TherapyClientSummary;
@@ -16,7 +17,7 @@ interface Props {
 }
 
 /** «О клиенте»: свободная заметка терапевта, клиент её не видит; «Сохранить» видна только при правке, пустой текст стирает заметку.
- *  Свёрнутая (open=false) не рисуется: её раскрывает «Добавить о клиенте» в «⋯» шапки (useMemoOpen). */
+ *  Без open не рисуется: её показывает «Добавить о клиенте» в «⋯» шапки (useMemoOpen). Свёртка: сохранённая без черновика — закрыта. */
 export function ClientMemoCard({ client, detail, open }: Props) {
   const tr = useTr();
   const [stored, setStored] = useState(client.memo ?? '');
@@ -45,19 +46,18 @@ export function ClientMemoCard({ client, detail, open }: Props) {
   if (!open) return null;
 
   return (
-    <section className="pp-block tk-leaf">
-      <div className="ds-head-row tk-card-head">
-        <h2 className="tk-sec-title">О клиенте</h2>
+    <TabFold title="О клиенте" defaultOpen={stored === '' || dirty}>
+      <div className="ov-fold-stack">
         <span className="ds-sub">{tr('видишь только ты', 'видите только вы')}</span>
+        <LimitedTextarea max={CLIENT_MEMO_MAX} className="ds-textarea tsd-area" rows={4} value={text}
+          aria-label="О клиенте" ref={field} onChange={(e) => { setText(e.target.value); setDone(false); }} />
+        {detectCrisisAny(text) && <CrisisCard surface="note" compact />}
+        <div className="gd-acts">
+          {(dirty || busy) && <button type="button" className="ds-btn ds-btn--secondary" disabled={busy} aria-busy={busy || undefined} onClick={() => void save()}>Сохранить</button>}
+          {done && !dirty && <span className="ds-sub" role="status">Сохранено</span>}
+          {failed && <span className="tb-error" role="alert">{tr('Не удалось сохранить. Текст остался в поле, попробуй ещё раз.', 'Не удалось сохранить. Текст остался в поле, попробуйте ещё раз.')}</span>}
+        </div>
       </div>
-      <LimitedTextarea max={CLIENT_MEMO_MAX} className="ds-textarea" rows={4} value={text}
-        aria-label="О клиенте" ref={field} onChange={(e) => { setText(e.target.value); setDone(false); }} />
-      {detectCrisisAny(text) && <CrisisCard surface="note" compact />}
-      <div className="gd-acts">
-        {(dirty || busy) && <button type="button" className="ds-btn ds-btn--secondary" disabled={busy} aria-busy={busy || undefined} onClick={() => void save()}>Сохранить</button>}
-        {done && !dirty && <span className="ds-sub" role="status">Сохранено</span>}
-        {failed && <span className="tb-error" role="alert">{tr('Не удалось сохранить. Текст остался в поле, попробуй ещё раз.', 'Не удалось сохранить. Текст остался в поле, попробуйте ещё раз.')}</span>}
-      </div>
-    </section>
+    </TabFold>
   );
 }
