@@ -718,6 +718,7 @@
   "shared/src/schemaTherapy/guide/diagnosticsYoung.ts": 25,
   "shared/src/schemaTherapy/guide/divergences.ts": 106,
   "shared/src/schemaTherapy/guide/divergenceTypes.ts": 22,
+  "shared/src/schemaTherapy/guide/guideEntries.test-helpers.ts": 141,
   "shared/src/schemaTherapy/guide/guideGroups.ts": 29,
   "shared/src/schemaTherapy/guide/heathDosborMore.ts": 162,
   "shared/src/schemaTherapy/guide/index.ts": 104,
