@@ -2,10 +2,10 @@
 // веткой. Состояние — сам PR-поезд (ветка merge-train/*, автор — бот, состав в теле):
 //   собран   — auto-merge пассажиров снят; бейслайны пересчитывает вторая джоба, отправляет третья;
 //   в пути   — очередь ждёт только его (PR «в полёте» сели в него же, прочие ждут на стоянке -park.mjs); main ушёл, пассажир
-//              изменился (вливание main не в счёт) или CI красный — поезд распускается и собирается заново без выпавших;
+//              изменился или CI красный — поезд распускается и собирается заново без выпавших;
 //   приехал  — зелёный и свежий: squash, пассажиры закрыты комментарием.
-// Зовётся из merge-queue.mjs (MERGE_TRAIN=on); правила — merge-train-plan.mjs, сборка ветки — merge-train-build.mjs,
-// зелёный по предку — -proof.mjs, тот же груз после вливания main — -cargo.mjs, посадка летящих, прибытие и разбор красного — -stops.mjs.
+// Из merge-queue.mjs (MERGE_TRAIN=on); правила — merge-train-plan.mjs, сборка — -build.mjs, зелёный по предку — -proof.mjs,
+// груз после вливания main — -cargo.mjs, посадка летящих, прибытие и разбор красного — -stops.mjs, будильник CI — -wake.mjs.
 import { appendFileSync } from 'fs';
 import { trainApi } from './merge-train-api.mjs';
 import { buildTrain, pushTrain } from './merge-train-build.mjs';
@@ -13,6 +13,7 @@ import { cargoCheck } from './merge-train-cargo.mjs';
 import { markProven } from './merge-train-proof.mjs';
 import { keepers, parking } from './merge-train-park.mjs';
 import { seat, trainStops } from './merge-train-stops.mjs';
+import { stirTrain } from './merge-train-wake.mjs';
 import { planQueue } from './merge-queue-plan.mjs';
 import { NO_TRAIN, TRAIN_PREFIX, blame, carsOf, isTrain, nums, pickCars, squashTitle, trainBody, trainTitle, trainVerdict } from './merge-train-plan.mjs';
 
@@ -23,6 +24,7 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
   const same = cargoCheck({ repoDir, scriptsDir });
   const { arrive, failures, cancelRuns } = trainStops({ api, call, get, R, same });
   const { park, unpark, signal } = parking({ api, call, R });
+  const stir = stirTrain({ call, get, R });
 
   /** Пассажир возвращается в обычную очередь: auto-merge, комментарий, виновному — метка. */
   const release = async (car, text, guilty) => {
@@ -38,12 +40,10 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
     const built = buildTrain({ repoDir, scriptsDir, cars: picked });
     for (const s of built.skipped) console.log(`#${s.number}: в поезд не вошёл (${s.why})`);
     if (built.reason) console.log(`::warning::поезд не собран: ${built.reason}`);
-    // Первый по очереди не вошёл — его ведёт обычный путь, поезд его не обгоняет;
-    // не вошёл PR «в полёте» — он смержится раньше и сорвёт поезд: ждём его.
+    // Первый по очереди не вошёл — идёт обычным путём; не вошёл PR «в полёте» — смержится раньше и сорвёт поезд: ждём.
     if (!built.head || must.some((c) => !built.cars.includes(c))) return [];
     const branch = TRAIN_PREFIX + Date.now().toString(36);
-    const cars = built.cars;
-    const off = [];
+    const [cars, off] = [built.cars, []];
     let number = 0;
     try {
       pushTrain(repoDir, built.head, branch);
@@ -80,6 +80,7 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
     if (!train) return dryRun ? null : ((await unpark(open, prs)) ?? null);
     const cars = carsOf(train.body).map((c) => ({ ...c, ...prs.find((p) => p.number === c.number && (p.sha === c.sha || same(c, p))) }));
     const v = trainVerdict(train, cars, prs, Date.now(), on);
+    if (v.act === 'ride' && !dryRun) await stir(train.sha);
     if (v.act === 'ride') return dryRun ? 'ride' : ((await park(open, riding)) ?? 'ride');
     if (dryRun) return console.log(`dry-run: поезд #${train.number} — ${v.act}${v.why ? ` (${v.why})` : ''}`) ?? 'done';
     const alive = cars.filter((c) => !v.gone.includes(c));
@@ -88,8 +89,7 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
       if (!r.ok) return console.log(`::warning::поезд #${train.number}: мерж HTTP ${r.status} — следующий прогон повторит`) ?? 'done';
       console.log(`Поезд #${train.number} смержен: ${nums(cars)}`);
       await arrive({ number: train.number, body: train.body, merged_at: true }, open, new Set());
-      // Мерж от GITHUB_TOKEN событие push не порождает — следующий круг очереди зовём сами.
-      await call('POST', `${R}/actions/workflows/merge-queue.yml/dispatches`, { ref: 'main' });
+      await call('POST', `${R}/actions/workflows/merge-queue.yml/dispatches`, { ref: 'main' }); // мерж от GITHUB_TOKEN push не порождает
       return 'done';
     }
     let [out, names] = [{ guilty: [], split: [] }, ''];

@@ -1,9 +1,7 @@
 #!/usr/bin/env node
-// Отправление поезда — третья джоба merge-queue.yml. Вторая (без права записи)
-// собрала дерево поезда и пересчитала бейслайны штатным `--update`; сюда
-// приходит её патч. Он коммитится в ветку поезда, прогон CI на итоговой голове
-// получает одобрение. Патча нет (сборка упала) — поезд уходит как есть: CI скажет сам.
-//
+// Отправление поезда — третья джоба merge-queue.yml. Патч бейслайнов второй джобы (без права записи)
+// коммитится в ветку поезда, прогон CI на итоговой голове получает одобрение, ставится будильник.
+// Патча нет (сборка упала) — поезд уходит как есть: CI скажет сам.
 //   TRAIN_PR=123 TRAIN_PATCH=<base64 git diff> node scripts/merge-train-depart.mjs
 import { dirname } from 'path';
 import { fileURLToPath } from 'url';
@@ -12,6 +10,7 @@ import { queueSteps } from './merge-queue-steps.mjs';
 import { applyBaselines } from './merge-train-build.mjs';
 import { isTrain } from './merge-train-plan.mjs';
 import { WAIT, setWait } from './merge-train-park.mjs';
+import { ensureWake } from './merge-train-wake.mjs';
 
 const PATCH_MAX = 200_000;
 
@@ -36,10 +35,11 @@ async function main() {
     if (r.head) head = r.head;
     else console.log(`::warning::поезд #${number}: бейслайны не пересчитаны (${r.reason})`);
   }
-  // Коммит бейслайнов — новая голова без статуса: поезду проверка WAIT зелёная.
+  // Новая голова без статуса: поезду проверка WAIT зелёная.
   await setWait(call, R, head, 'success', 'Поезд — мержит очередь');
   console.log(`Поезд #${number}: ${WAIT} зелёный`);
   await settle({ number, sha: pr.head.sha, behind: 0 }, head, 'поезд отправлен');
+  await ensureWake({ call, get, R }); // конец CI от бота `workflow_run` не будит
 }
 
 main().catch((e) => {
