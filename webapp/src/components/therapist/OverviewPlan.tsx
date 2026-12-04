@@ -1,15 +1,14 @@
-import { OverviewSheet } from './OverviewSheet';
+import { GuideSection } from './guide/GuideSection';
 import type { PlanBlock } from './overviewWorkModel';
 
-/** Лист «План» с подписью «в работе»: до трёх активных пунктов; плана нет вовсе — лист с «Составить →». Остальное — листа нет. */
+/** «План · в работе»: до трёх активных пунктов; плана нет вовсе — «Плана работы нет» с «Составить». Остальное — блока нет. */
 export function OverviewPlan({ block, onOpenPlan }: { block: PlanBlock; onOpenPlan: () => void }) {
-  if (block.kind === 'empty') return <OverviewSheet kind="plan" title="Плана работы нет" aside={<button type="button" className="ds-link ov2-act" onClick={onOpenPlan}>Составить →</button>} />;
+  const act = (label: string) => <button type="button" className="ds-link tcp-more" onClick={onOpenPlan}>{label}</button>;
+  if (block.kind === 'empty') return <GuideSection title="План" action={act('Составить')}><p className="ds-empty">Плана работы нет</p></GuideSection>;
   if (block.kind !== 'active') return null;
   return (
-    <OverviewSheet kind="plan" title="План" sub="в работе">
-      <ul className="ov2-rows">
-        {block.items.map((i) => <li key={i.id} className="ov2-row"><span className="ds-list-title">{i.text}</span></li>)}
-      </ul>
-    </OverviewSheet>
+    <GuideSection title="План · в работе" action={act('Открыть план')}>
+      <ul className="tcp-needs-list ov-plan">{block.items.map((i) => <li key={i.id}><span className="tcp-need"><span className="tcp-need-dot" aria-hidden="true" />{i.text}</span></li>)}</ul>
+    </GuideSection>
   );
 }
