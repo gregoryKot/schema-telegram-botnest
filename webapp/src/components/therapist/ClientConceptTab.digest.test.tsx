@@ -130,33 +130,40 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('ClientConceptTab: «Коротко»', () => {
-  it('схемы и режимы строками-переходами со словами клиента, цикл шагами, потребности колонками, цель', async () => {
+  it('запрос крупно и цель тихо, цикл плашками, потребности колонками, схемы и режимы свёрнуты', async () => {
     await openTab(concept({ currentProblems: 'Тревога перед встречами' }));
     expect(within(brief()).getByText('Тревога перед встречами').className).toBe('tcp-lede');
-    expect(within(section('Схемы')).getByRole('button', { name: 'Все 1' })).toBeTruthy();
-    expect(within(section('Схемы')).getByText('Неуспешность')).toBeTruthy();
-    // режим с alias: названием — слова клиента, под ним — режим
-    const judge = within(section('Режимы')).getByText('Судья').closest('button')!;
-    expect(judge.textContent).toContain('Карающий Критик');
-    expect(Array.from(section('Цикл').querySelectorAll('li')).map((li) => li.textContent)).toEqual(['Критика', 'Судья', 'уход в себя']);
-    expect(section('Потребности').textContent).toMatch(/Блокированы.*Автономия.*Есть опора.*Самоконтроль/);
-    expect(section('Цель').textContent).toContain('Снизить тревогу перед работой');
+    expect(section('Запрос').textContent).toContain('Цель — Снизить тревогу перед работой');
+    // цикл: «Судья» — слова клиента у Карающего Критика, плашка на бумаге группы; остальные шаги — тихие
+    const cards = Array.from(section('Цикл').querySelectorAll('.tcp-cycle-card'));
+    expect(cards.map((c) => c.querySelector('.tcp-cycle-label')!.textContent)).toEqual(['Триггер', 'Режим', 'Реакция']);
+    expect(cards.map((c) => c.querySelector('.tcp-cycle-title')!.textContent)).toEqual(['Критика', 'Карающий Критик', 'уход в себя']);
+    expect(cards.map((c) => c.classList.contains('pp-paper'))).toEqual([false, true, false]);
+    expect(section('Потребности').textContent).toMatch(/блокированы.*Автономия.*Есть опора.*Самоконтроль/);
+    // свёрнуто: строка с числом, записей не видно до клика
+    const schemas = within(brief()).getByRole('button', { name: /^Схемы/ });
+    expect(schemas.getAttribute('aria-expanded')).toBe('false');
+    expect(within(brief()).queryByText('Неуспешность')).toBeNull();
+    fireEvent.click(schemas);
+    expect(within(brief()).getByText('Неуспешность')).toBeTruthy();
+    fireEvent.click(within(brief()).getByRole('button', { name: /^Режимы/ }));
+    expect(within(brief().querySelector('.tcp-folds') as HTMLElement).getByText('«Судья»')).toBeTruthy();
     expect(brief().hasAttribute('data-export-skip')).toBe(true);
   });
 
-  it('«Все N» и «Запрос и цели» переключают вкладку', async () => {
+  it('«Запрос и цели» переключает вкладку; плашка режима в цикле открывает его лист', async () => {
     await openTab(concept());
-    fireEvent.click(within(section('Схемы')).getByRole('button', { name: 'Все 1' }));
-    expect(screen.getByRole('tab', { name: /^Схемы/ }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('button', { name: '+ Добавить схему' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Коротко' }));
     fireEvent.click(within(section('Цель')).getByRole('button', { name: 'Запрос и цели' }));
     expect(screen.getByRole('region', { name: 'Цели схема-терапии' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Коротко' }));
+    fireEvent.click(within(section('Цикл')).getByRole('button', { name: /Карающий Критик/ }));
+    expect(screen.getByRole('dialog', { name: 'Судья' })).toBeTruthy();
   });
 
   it('тап по схеме открывает её лист: герой, редактор «У клиента», правка уходит патчем schemaLinks; «Закрыть» снимает лист', async () => {
     await openTab(concept());
-    fireEvent.click(within(section('Схемы')).getByText('Неуспешность'));
+    fireEvent.click(within(brief()).getByRole('button', { name: /^Схемы/ }));
+    fireEvent.click(within(brief()).getByText('Неуспешность'));
     const sheet = screen.getByRole('dialog', { name: 'Неуспешность' });
     expect(within(sheet).getByRole('heading', { name: 'Неуспешность' })).toBeTruthy();
     expect(within(sheet).getByRole('tab', { name: 'У клиента' }).getAttribute('aria-selected')).toBe('true');
