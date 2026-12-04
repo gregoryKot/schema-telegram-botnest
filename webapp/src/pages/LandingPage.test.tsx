@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, act, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { LandingPage } from './LandingPage';
-import { EDUCATION_GROUPS } from './landing/education';
+import { EDUCATION_GROUPS } from '../../../src/practice-landing.content';
 import { FAQ_ITEMS, WORK_THEMES } from './landing/constants';
 
 vi.mock('../api', () => ({
