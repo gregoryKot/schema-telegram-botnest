@@ -31,16 +31,18 @@ export function PlanPickMenu<T extends string | number | null>({ options, curren
       </button>
       {open && (
         <Dropdown anchorRef={wrapRef} onClose={() => setOpen(false)} role="menu" label={label} className="pl-menu" portal>
-          {options.map((o) => (
-            <button
-              key={String(o.value)} type="button" role="menuitemradio" aria-checked={o.value === current}
-              className={`ds-menu-item pl-menu-item${o.value === current ? ' is-current' : ''}`} onClick={pick(() => onPick(o.value))}
-            >
-              <span className="pl-menu-mark" aria-hidden>{o.value === current ? '✓' : ''}</span>{o.label}
-            </button>
-          ))}
+          {options.map((o) => <PlanRadioItem key={String(o.value)} checked={o.value === current} onClick={pick(() => onPick(o.value))}>{o.label}</PlanRadioItem>)}
         </Dropdown>
       )}
     </span>
+  );
+}
+
+/** Пункт-выбор меню (menuitemradio): галочка у отмеченного; `className` — свой вид (pl-menu-phone — только на телефоне). */
+export function PlanRadioItem({ checked, onClick, className = '', children }: { checked: boolean; onClick: () => void; className?: string; children: ReactNode }) {
+  return (
+    <button type="button" role="menuitemradio" aria-checked={checked} className={`ds-menu-item pl-menu-item${checked ? ' is-current' : ''}${className}`} onClick={onClick}>
+      <span className="pl-menu-mark" aria-hidden>{checked ? '✓' : ''}</span>{children}
+    </button>
   );
 }

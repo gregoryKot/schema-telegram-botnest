@@ -1,0 +1,31 @@
+import '../../../styles/therapist-concept.css';
+import { PlanLayoutSwitch, type PlanLayout } from './PlanLayoutSwitch';
+import { PathRemove } from './path/PathRemove';
+import { PathStartEdit } from './path/PathStartEdit';
+import type { PathState } from './path/usePath';
+
+interface Props {
+  /** Переключатель раскладки; null — план пуст, переключать нечего. */
+  layout: { value: PlanLayout; onChange: (v: PlanLayout) => void } | null;
+  /** Путь в раскладке «По фазам»: статус пути слева и «⋯» с «Удалить путь»; null — без них. */
+  path: PathState | null;
+  onPathRemoved: () => void;
+  onRemoveOpen: (open: boolean) => void;
+}
+
+/** Тихая строка вместо шапки вкладки (как у «Концептуализации»): слева статус пути, справа «По фазам · По каналам» и «⋯». */
+export function PlanStatusLine({ layout, path, onPathRemoved, onRemoveOpen }: Props) {
+  const current = path?.path ?? null;
+  if (!layout && !current) return null;
+  return (
+    <div className="tcp-status-line pl-status-line">
+      <span className="tcp-status-info">
+        {path && current && <PathStartEdit startDate={current.startDate} phases={current.phases} busy={path.busy} onSave={path.setStartDate} />}
+      </span>
+      <div className="tcp-head-actions">
+        {layout && <PlanLayoutSwitch value={layout.value} onChange={layout.onChange} />}
+        {path && current && <PathRemove path={path} onRemoved={onPathRemoved} onOpenChange={onRemoveOpen} />}
+      </div>
+    </div>
+  );
+}
