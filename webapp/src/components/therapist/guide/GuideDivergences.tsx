@@ -1,5 +1,5 @@
-import { divergencesOf } from '../../../../../shared/src/schemaTherapy/guide';
-import { DIVERGENCE_TITLE } from '../../../../../shared/src/schemaTherapy/guide/address/addressSlots';
+import { divergencesOf } from '../../../../../shared/src/schemaTherapy/guide/divergences';
+import { DIVERGENCE_TITLE } from '../../../../../shared/src/schemaTherapy/guide/divergenceTypes';
 import { useTr } from '../../../utils/addressForm';
 import { GuideSection } from './GuideSection';
 import { Cited } from './GuideText';

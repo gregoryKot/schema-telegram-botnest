@@ -6,7 +6,7 @@ export const SAY_TITLE = 'Что сказать клиенту';
 /** Речь самого режима или клиента (изнутри) — отдельный смысл от реплик терапевта; поля такого вида пока нет. */
 export const SPEECH_TITLE = 'Как это звучит';
 export const STUCK_TITLE = 'Где застревают';
-export const DIVERGENCE_TITLE = 'Авторы расходятся'; // один блок на лист, тексты — guide/divergences.ts
+import { DIVERGENCE_TITLE } from '../divergenceTypes'; export { DIVERGENCE_TITLE };
 export const EVIDENCE_TITLE = 'Исследования';
 /** И подпись вкладки, и заголовок раздела: на узком экране «Между сессиями» в ряд из четырёх вкладок не влезает. */
 export const BETWEEN_TITLE = 'Задания';

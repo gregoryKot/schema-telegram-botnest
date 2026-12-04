@@ -17,3 +17,6 @@ export interface AuthorDivergence {
 export interface DivergenceLinks {
   divergenceIds?: string[];
 }
+
+/** Заголовок блока на листе: один блок на лист, тексты — guide/divergences.ts. */
+export const DIVERGENCE_TITLE = 'Авторы расходятся';
