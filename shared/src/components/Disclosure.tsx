@@ -18,6 +18,15 @@ export const DS_FOLD: DisclosureClasses = {
   body: 'ds-fold-body',
 };
 
+/** Свёртка вкладок карточки клиента в кабинете (стиль D; therapist-concept.css): строка ≥44, serif-название, тихое число, шеврон. */
+export const TAB_FOLD: DisclosureClasses = {
+  root: 'tcp-fold',
+  btn: 'ds-list-row ds-list-row--hover tcp-fold-head',
+  label: 'tcp-fold-label',
+  chev: 'ds-fold-chev tcp-fold-chev',
+  body: 'tcp-fold-body',
+};
+
 const INLINE_BTN: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
