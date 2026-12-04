@@ -6,6 +6,7 @@ import { ClientLoadFailed } from './therapist/ClientLoadFailed';
 import { OverviewSkeleton } from './therapist/CardSkeleton';
 import { ClientNotesTab } from './therapist/ClientNotesTab';
 import { ClientYSQTab } from './therapist/ClientYSQTab';
+import { latestNote } from './therapist/overviewWorkModel';
 import { useClientDetail } from './therapist/useClientDetail';
 import { useAddClient } from './therapist/useAddClient';
 import type { RosterStatus } from './therapist/rosterModel';
@@ -198,6 +199,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
                 clientSchemaNotesData={clientSchemaNotesData}
                 clientModeNotesData={clientModeNotesData}
                 clientDiary={clientDiary}
+                meetingDay={latestNote(detail.notes)?.date ?? null}
               />
             )}
             </GuideTermScope> /* end tabLoading ternary */}
