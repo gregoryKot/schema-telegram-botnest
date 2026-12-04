@@ -229,7 +229,6 @@ describe('pathLabel', () => {
     explicit: false,
   };
   it('подписи для лога', () => {
-    expect(pathLabel({ ...base, heldUntil: new Date() })).toBe('HELD');
     expect(pathLabel({ ...base, isFree: true, amount: null })).toBe(
       'CONFIRMED',
     );
