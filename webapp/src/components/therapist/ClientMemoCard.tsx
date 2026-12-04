@@ -46,7 +46,7 @@ export function ClientMemoCard({ client, detail, open }: Props) {
   if (!open) return null;
 
   return (
-    <TabFold title="О клиенте" defaultOpen={stored === '' || dirty}>
+    <TabFold title="О клиенте" sub={stored ? 'есть заметка' : undefined} defaultOpen={stored === '' || dirty}>
       <div className="ov-fold-stack">
         <span className="ds-sub">{tr('видишь только ты', 'видите только вы')}</span>
         <LimitedTextarea max={CLIENT_MEMO_MAX} className="ds-textarea tsd-area" rows={4} value={text}

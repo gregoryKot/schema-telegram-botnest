@@ -52,8 +52,9 @@ describe('ClientOverviewTab', () => {
     expect(ov.classList.contains('ds-page')).toBe(true);
     expect(Array.from(ov.children).map((c) => `${c.tagName.toLowerCase()}.${c.className.split(' ')[0]}`)).toEqual(['div.tsd-status', 'div.tb-col', 'aside.tb-col']);
     const [main, aside] = Array.from(ov.querySelectorAll(':scope > .tb-col')) as HTMLElement[];
-    expect(sections(main)).toEqual(['Прошлая сессия', 'Задания · 2 · сделано за неделю: 1', 'Между сессиями']);
-    expect(sections(aside)).toEqual(['Цель терапии', 'План · в работе']);
+    // «Между сессиями» в DOM — первой в правой колонке: на телефоне идёт сразу за заданиями, в сетке — сверху.
+    expect(sections(main)).toEqual(['Прошлая сессия', 'Задания · 2']);
+    expect(sections(aside)).toEqual(['Между сессиями', 'Цель терапии', 'План · в работе']);
     expect(ov.querySelectorAll('.tsd-sheet')).toHaveLength(1);
     expect(ov.querySelector('.pp-paper, .pp-leaf, .tone-tint, .tone-fill, .ds-chip')).toBeNull();
     expect(Array.from(ov.querySelectorAll('button')).filter((b) => b.textContent!.includes('→'))).toEqual([]);
@@ -78,7 +79,7 @@ describe('ClientOverviewTab', () => {
     fireEvent.click(within(tasks).getByRole('button', { name: 'Все задания' }));
     expect(setClientTab).toHaveBeenLastCalledWith('tasks');
 
-    const between = within(main).getByRole('region', { name: 'Между сессиями' });
+    const between = within(aside).getByRole('region', { name: 'Между сессиями' });
     expect(between.querySelector('.tn-quiet .tb-note-title')!.textContent).toBe('Благодарность');
     expect(within(between).getByText('Спасибо за день')).toBeTruthy();
     fireEvent.click(within(between).getByRole('button', { name: 'Все записи' }));
@@ -122,7 +123,7 @@ describe('ClientOverviewTab', () => {
     expect(screen.getByText('Уязвимый Ребёнок')).toBeTruthy();
 
     // Пункт итогов и отметка «Делали сегодня» за тот же день — один раз.
-    expect(fold(/^Что было сделано/).textContent).toContain(`последнее ${fmtDate('2026-11-08')}`);
+    expect(fold(/^Что было сделано/).querySelector('.tcp-fold-sub')!.textContent).toBe(fmtDate('2026-11-08'));
     fireEvent.click(fold(/^Что было сделано/));
     const block = fold(/^Что было сделано/).closest('.tcp-fold') as HTMLElement;
     const row = block.querySelector('.tk-done-row') as HTMLElement;

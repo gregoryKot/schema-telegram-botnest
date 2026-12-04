@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { UserTask } from '../../../../shared/src/apiTypes';
-import { overviewTasks } from './overviewTasksModel';
+import { moreLabel, overviewTasks } from './overviewTasksModel';
 
 const today = '2026-12-03';
 const task = (id: number, over: Partial<UserTask> = {}) =>
@@ -22,5 +22,15 @@ describe('overviewTasks', () => {
   });
   it('все сделаны давно — строк нет', () => {
     expect(overviewTasks([task(1, { done: true, completedAt: '2026-10-01T10:00:00Z' })], today)).toEqual({ openCount: 0, overdueCount: 0, rows: [] });
+  });
+});
+
+describe('moreLabel', () => {
+  it('скрыты одни сделанные — «ещё N сделанных»; среди скрытых есть несделанные — просто «ещё N»', () => {
+    expect(moreLabel(2, 2)).toBe('ещё 2 сделанных');
+    expect(moreLabel(1, 3)).toBe('ещё 1 сделанное');
+    expect(moreLabel(5, 6)).toBe('ещё 5 сделанных');
+    expect(moreLabel(2, 0)).toBe('ещё 2');
+    expect(moreLabel(4, 3)).toBe('ещё 4');
   });
 });

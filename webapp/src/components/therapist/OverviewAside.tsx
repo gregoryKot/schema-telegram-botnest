@@ -12,14 +12,17 @@ interface Props {
   plan: PlanBlock;
   /** «О клиенте» — последняя свёртка стопки. */
   memo: ReactNode;
+  /** «Между сессиями» — первым в колонке: на телефоне идёт сразу после заданий. */
+  between: ReactNode;
 }
 
-/** Правая колонка «Обзора» — справка: цель терапии целиком, план в работе и стопка свёрток (схемы, режимы, сделанное,
- *  «О клиенте»). Блок без данных не рисуется. */
-export function OverviewAside({ detail, goals, plan, memo }: Props) {
+/** Правая колонка «Обзора»: записи клиента и справка — цель терапии целиком, план в работе и стопка свёрток (схемы,
+ *  режимы, сделанное, «О клиенте»). Блок без данных не рисуется. */
+export function OverviewAside({ detail, goals, plan, memo, between }: Props) {
   const { setClientTab } = detail;
   return (
     <aside className="tb-col">
+      {between}
       {goals && (
         <GuideSection title="Цель терапии" action={<button type="button" className="ds-link tcp-more" onClick={() => setClientTab('concept')}>Концептуализация</button>}>
           <p className="ov-goal">{goals}</p>

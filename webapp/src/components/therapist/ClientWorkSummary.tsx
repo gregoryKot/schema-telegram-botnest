@@ -48,7 +48,7 @@ export function ClientWorkSummary({ detail }: { detail: ClientDetail }) {
   if (isEmptySummary(summary) && !work.failed && !marksFailed) return null;
   const last = summary.done.reduce((max, row) => (row.lastDay > max ? row.lastDay : max), '');
   return (
-    <TabFold title="Что было сделано" count={summary.done.length || undefined} sub={last ? `последнее ${fmtDate(last)}` : undefined} defaultOpen={work.failed || marksFailed}>
+    <TabFold title="Что было сделано" count={summary.done.length || undefined} sub={last ? fmtDate(last) : undefined} defaultOpen={work.failed || marksFailed}>
       <div className="ov-fold-stack">
         {summary.done.length > 0 && (
           <ul className="tk-done">

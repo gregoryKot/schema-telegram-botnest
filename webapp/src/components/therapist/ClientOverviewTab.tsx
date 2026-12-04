@@ -24,7 +24,7 @@ interface Props {
 }
 
 // «Обзор» карточки клиента (стиль D) — брифинг перед встречей: строка статуса, слева работа (лист «Прошлая сессия»,
-// задания, записи клиента), справа справка (цель, план, свёртки). Блок без данных не рисуется. Раскладка — client-overview.css.
+// задания), справа записи клиента и справка (цель, план, свёртки). Блок без данных не рисуется. Раскладка — client-overview.css.
 export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const { localConcept, concept, activeSchemaIds, activeModeIds, notes, clientDiary, clientTasks, setClientTab } = detail;
   const goals = (localConcept.goals || concept?.goals) as string | undefined;
@@ -48,9 +48,8 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
           <div className="tb-col">
             <OverviewLastSession notes={notes} />
             <OverviewTasks tasks={clientTasks} onAll={() => setClientTab('tasks')} />
-            {!isVirtualClient(selectedClient) && <OverviewBetween detail={detail} />}
           </div>
-          <OverviewAside detail={detail} goals={goals} plan={plan} memo={memo} />
+          <OverviewAside detail={detail} goals={goals} plan={plan} memo={memo} between={!isVirtualClient(selectedClient) && <OverviewBetween detail={detail} />} />
         </>
       )}
     </div>

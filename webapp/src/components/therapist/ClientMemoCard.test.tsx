@@ -36,6 +36,7 @@ describe('ClientMemoCard', () => {
     render(<ClientMemoCard client={clientWith('любит рисовать')} detail={detail} open />);
     expect(fold().getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('textbox')).toBeNull();
+    expect(fold().querySelector('.tcp-fold-sub')!.textContent).toBe('есть заметка'); // тихая подпись в шапке свёртки
     fireEvent.click(fold());
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'любит рисовать и бегать' } });
     cleanup(); // черновик остался в хранилище
@@ -45,6 +46,7 @@ describe('ClientMemoCard', () => {
     cleanup(); localStorage.clear();
     render(<ClientMemoCard client={clientWith(null)} detail={detail} open />);
     expect(fold().getAttribute('aria-expanded')).toBe('true');
+    expect(fold().querySelector('.tcp-fold-sub')).toBeNull();
   });
 
   it('memoStartsOpen: раскрыта с порога при сохранённом тексте или черновике, иначе свёрнута', () => {
