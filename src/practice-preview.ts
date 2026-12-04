@@ -1,10 +1,9 @@
-// Карточка ссылки (og:*, twitter:*) и <title>: оба хоста отдают один
-// webapp/dist/index.html, краулер превью JS не исполняет. В файле — продукт
-// (schemehappens.ru, правило №19), визитка kotlarewski.gr подменяет на своё на
-// каждой своей странице: practiceIndexMiddleware (PRACTICE_PAGES) и
-// ArticleSeoMiddleware (статьи на алиасе). Имя автора во вкладке — только у
-// визитки. Description и JSON-LD не трогаем (docs/open/owner.md, «Автор описан на двух хостах»).
+// Карточка ссылки (og:*, twitter:*), <title>, description и JSON-LD (practice-jsonld.ts): оба хоста
+// отдают один webapp/dist/index.html, краулер JS не исполняет. В файле — продукт (правило №19), визитка
+// подменяет на своё на каждой своей странице: practiceIndexMiddleware (PRACTICE_PAGES) и
+// ArticleSeoMiddleware (статьи на алиасе). Имя автора во вкладке — только у визитки.
 import { withoutProductBoot } from './practice-boot';
+import { withPracticeJsonLd } from './practice-jsonld';
 
 /** Карточка визитки. Обложка того же размера, что у продукта (1200×630):
  *  og:image:width/height в файле общие — сверка в practice-index-html.spec. */
@@ -20,6 +19,7 @@ export const PRACTICE_PREVIEW = {
 
 /** Теги карточки: [атрибут, ключ, значение визитки]. */
 const PRACTICE_TAGS: readonly (readonly [string, string, string])[] = [
+  ['name', 'description', PRACTICE_PREVIEW.description],
   ['property', 'og:site_name', PRACTICE_PREVIEW.siteName],
   ['property', 'og:title', PRACTICE_PREVIEW.title],
   ['property', 'og:description', PRACTICE_PREVIEW.description],
@@ -33,7 +33,7 @@ const PRACTICE_TAGS: readonly (readonly [string, string, string])[] = [
 /** index.html визитки: её карточка вместо продуктовой (ключ целиком: `og:image"`, не `og:image:alt`),
  *  без экрана загрузки продукта (`#boot`, внутри один свой `</div>`); тега нет — строка как есть. */
 export function practicePreviewHtml(html: string): string {
-  const titled = withoutProductBoot(html)
+  const titled = withPracticeJsonLd(withoutProductBoot(html))
     // Цвет адресной строки — бумага визитки, как у theme.js (сверка: webapp/src/themeScript.test.ts).
     .replace(/(<meta name="theme-color"[^>]*content=")#f6f2eb"/g, '$1#ffffff"')
     .replace(/(<meta name="theme-color"[^>]*content=")#14141a"/g, '$1#111111"')

@@ -18,6 +18,7 @@
 // Правило — CLAUDE.md, раздел №12 («самоназвание») и docs/VOICE.md.
 import { readFileSync } from 'fs';
 import { join, resolve } from 'path';
+import { PRACTICE_GRAPH, PRACTICE_JOB_TITLE } from '../../practice-jsonld';
 
 const ROOT = resolve(__dirname, '..', '..', '..');
 
@@ -38,6 +39,13 @@ describe('самоописание автора в статике', () => {
     const m = /"jobTitle":\s*"([^"]*)"/.exec(read(INDEX_HTML));
     expect(m).not.toBeNull();
     expect(m?.[1]).toBe(APPROVED_JOB_TITLE);
+  });
+
+  it('src/practice-jsonld.ts: jobTitle визитки — та же формула', () => {
+    expect(PRACTICE_JOB_TITLE).toBe(APPROVED_JOB_TITLE);
+    const text = JSON.stringify(PRACTICE_GRAPH);
+    expect(text).not.toMatch(/схема-?терапевт/i);
+    expect(text).not.toMatch(/(?:консультант|специалист)[а-я]*\s+по\s/i);
   });
 
   it(`${LLMS_TXT}: первая строка-описание — та же формула`, () => {

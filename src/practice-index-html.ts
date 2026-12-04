@@ -3,7 +3,7 @@
 // файле карточка продукта. Страницы в поиске (PRACTICE_INDEXED_PAGES: главная
 // и /reviews) получают ещё свои canonical и og:url — иначе поисковик и
 // Telegram склеивают визитку с продуктом, а /reviews — с главной. JSON-LD
-// указывает на kotlarewski.gr уже в самом файле.
+// визитки ставит practicePreviewHtml (src/practice-jsonld.ts).
 import { RequestMethod } from '@nestjs/common';
 import { requestHost } from './infra/request-host';
 import type { Request, Response } from 'express';

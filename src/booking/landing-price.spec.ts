@@ -1,12 +1,15 @@
-// Цена визитки в статике (JSON-LD index.html, llms.txt) — из админки, а не из
+// Цена визитки в статике (JSON-LD визитки, llms.txt) — из админки, а не из
 // файла: подстановка, шов с настоящими файлами и кэш с TTL (правило №4).
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { landingPriceText, LandingPrices } from './landing-price';
 import { LANDING_PRICE_TTL_MS, LandingPriceCache } from './landing-price-cache';
+import { withPracticeJsonLd } from '../practice-jsonld';
 
 const WEBAPP = join(__dirname, '..', '..', 'webapp');
 const read = (rel: string) => readFileSync(join(WEBAPP, rel), 'utf8');
+/** index.html визитки: граф с ценами ставит practicePreviewHtml. */
+const practiceHtml = () => withPracticeJsonLd(read('index.html'));
 
 const ALL = { RUB: 4500, ILS: 250, EUR: 80, USD: 90 };
 
@@ -42,7 +45,7 @@ describe('landingPriceText', () => {
 
 // Шов с настоящими файлами: правка вёрстки, после которой подстановка молча
 // перестала бы находить цену, краснеет здесь, а не в поисковой выдаче.
-describe('landingPriceText на настоящих webapp/index.html и llms.txt', () => {
+describe('landingPriceText на настоящих JSON-LD визитки и llms.txt', () => {
   interface LdNode {
     '@type': string;
     name?: string;
@@ -58,8 +61,8 @@ describe('landingPriceText на настоящих webapp/index.html и llms.txt
     return (JSON.parse(m?.[1] ?? '{}') as { '@graph': LdNode[] })['@graph'];
   };
 
-  it('index.html: оффер «Онлайн-сессия» и ответ FAQPage — с новой ценой', () => {
-    const out = landingPriceText(read('index.html'), ALL);
+  it('JSON-LD визитки: оффер «Онлайн-сессия» и ответ FAQPage — с новой ценой', () => {
+    const out = landingPriceText(practiceHtml(), ALL);
     const nodes = graph(out);
     const service = nodes.find((n) => n['@type'] === 'ProfessionalService');
     const offer = service?.offers?.find((o) => o.name === 'Онлайн-сессия');
@@ -81,7 +84,7 @@ describe('landingPriceText на настоящих webapp/index.html и llms.txt
     expect(out).not.toMatch(/4\s000\s₽/);
   });
   it('валюты без цены нет — её нет ни в JSON-LD, ни в тексте (курс не считаем)', () => {
-    const html = landingPriceText(read('index.html'), { RUB: 4500, EUR: 80 });
+    const html = landingPriceText(practiceHtml(), { RUB: 4500, EUR: 80 });
     const service = graph(html).find(
       (n) => n['@type'] === 'ProfessionalService',
     );

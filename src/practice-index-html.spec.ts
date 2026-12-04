@@ -103,8 +103,8 @@ describe('главная визитки kotlarewski.gr', () => {
   it('schemehappens — только канал в sameAs', () => {
     // Текст для робота (.seo-text) ссылается на статьи продукта — это не sameAs.
     const head = html.replace(/<div class="seo-text">[\s\S]*?<\/main>/, '');
-    const hits = head.match(/\S*schemehappens\S*/gi) ?? [];
-    expect(hits).toEqual(['"https://t.me/SchemeHappens"']);
+    const hits = head.match(/[\w:/.#-]*schemehappens[\w:/.#-]*/gi) ?? [];
+    expect(hits).toEqual(['https://t.me/SchemeHappens']);
   });
 
   it('нет самоназвания «психолог»/«терапевт» (правило №12)', () => {
@@ -275,7 +275,7 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
 
   it('цена сессии — из админки, а не из файла: оффер JSON-LD и ответ FAQ', async () => {
     const { body } = await run('kotlarewski.gr', '/');
-    expect(body).toContain('"price": "4500"');
+    expect(body).toContain('"price":"4500"');
     expect(body).toContain('(50 минут) – 4 500 ₽.');
   });
 
