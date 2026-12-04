@@ -1,77 +1,17 @@
-/* Экран «Сегодня» кабинета терапевта. Префикс tt-. Как главный экран клиента: счётчики строкой под заголовком,
-   «Сессии сегодня» — один лист неба со знаком, остальное — строки на бумаге между линиями. */
+/* Экран «Сегодня» кабинета терапевта. Префикс tt-. Язык Справочника: «Сессии сегодня» — крупные плитки
+   «время + имя» цветом состояния клиента, ниже группы плиток (guide-reference.css: gr-*). */
 .tt-page { max-width: 1200px; }
 /* Колонка кабинета — та же, что у списка и карточки клиента (index.css). */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .tt-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); } }
-
 .tt-head { gap: 10px; }
-.tt-counts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-sub); }
-.tt-counts b { margin-right: 2px; font: 400 18px/1 var(--serif); color: var(--text); }
-.tt-counts .tt-count-warn, .tt-counts .tt-count-warn b { color: var(--warn-ink); }
-.tt-short { display: none; }
 
-.tt-grid { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
-.tt-block { gap: 10px; padding: 18px 0 4px; border-top: 0; border-bottom: 0; }
-.tt-block--empty { padding-top: 6px; }
-.tt-rows { display: flex; flex-direction: column; }
-.tt-reset { font: inherit; color: inherit; text-align: left; width: 100%; appearance: none; border: 0; cursor: pointer; }
-
-/* ── «Сессии сегодня»: лист неба, строки прямо на бумаге через тонкую линию ── */
-.tt-sessions { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 20px; min-width: 0; }
-.tt-sessions-sign { position: absolute; top: 18px; right: 18px; }
-.tt-sessions-sign .pp-art { width: 54px; height: 30px; }
-.ds-label.tt-sessions-title { margin: 0; padding-right: 64px; color: var(--text-sub); }
-.tt-session-list { display: flex; flex-direction: column; margin-top: 6px; }
-.tt-session {
-  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; align-items: center;
-  min-height: 56px; padding: 10px 0; background: none; border-radius: 0;
-  border-top: 1px solid var(--panel-line); border-top-color: color-mix(in oklch, var(--text) 14%, transparent);
+.tt-sess-wrap { display: flex; flex-direction: column; gap: 14px; margin-bottom: 8px; }
+.tt-h2 { margin: 0; font: 400 26px/1.2 var(--serif); color: var(--text); }
+/* Плитка сессии: время слева, имя справа; на два класса больше, чем у .gr-row--paper справочника. */
+.gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper {
+  grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; min-height: 0; padding: 20px 20px 18px;
 }
-.tt-session:last-child { border-bottom: 1px solid var(--panel-line); border-bottom-color: color-mix(in oklch, var(--text) 14%, transparent); }
-.tt-time { font-family: var(--serif); font-size: 24px; }
-.ds-btn.ds-btn--lg.tt-open { margin-top: 8px; align-self: flex-start; max-width: 100%; }
-.tt-open-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .ds-btn.ds-btn--lg.tt-open { width: auto; } }
-
-/* Колонка «имя + подпись» в сетке строки: min-width: 0, иначе имя распирает трек. */
-.tt-who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-/* Имя — до двух строк по словам: многоточие только на третьей. */
-.tt-name {
-  font-size: 16px; font-weight: 600; line-height: 1.3;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis;
-}
-.tt-row-sub { font-size: 13px; color: var(--text-sub); }
-
-/* ── Строки внимания и активности: между линиями, без белых коробок ── */
-.tt-row { grid-template-columns: 36px minmax(0, 1fr) auto; min-height: 56px; padding: 10px 4px; border-bottom: 1px solid var(--paper-sunk); }
-.tt-row:first-child { border-top: 1px solid var(--paper-sunk); }
-.tt-row .ds-avatar { width: 36px; height: 36px; font-size: 12px; }
-.tt-attn .tt-row-sub { color: var(--warn-ink); font-size: 12px; }
-.tt-act { grid-template-columns: 36px minmax(0, 1fr) minmax(48px, 120px) 72px; }
-.tt-act .tt-row-sub { font-size: 12px; }
-.tt-idx { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-family: var(--serif); font-size: 20px; text-align: right; color: var(--text); }
-.tt-idx.is-none { color: var(--text-sub); }
-.tt-idx-cap { font: 400 11px/1.2 var(--sans); color: var(--text-sub); white-space: nowrap; }
-.tt-row:focus-visible, .tt-session:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (hover: hover) { .tt-session:hover .tt-name { color: var(--accent); } }
-
-/* Компьютер ≥1024: сессии слева, внимание справа, «Активность» ниже на всю ширину; без «внимания» сессии — на всю. */
-@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
-  .tt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 32px; align-items: start; }
-  .tt-grid:not(.tt-grid--attn) { max-width: 760px; }
-  .tt-grid > .tt-wide, .tt-grid:not(.tt-grid--attn) > * { grid-column: 1 / -1; }
-  .tt-grid > .tt-block:not(.tt-wide) { padding-top: 0; border-top: 0; }
-}
-
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tt-long { display: none; }
-  .tt-short { display: inline; }
-  .tt-sessions { padding: 16px 18px 14px; }
-  .tt-sessions-sign .pp-art { width: 40px; height: 22px; }
-  .tt-session { grid-template-columns: 52px minmax(0, 1fr) auto; }
-  .tt-time { font-size: 21px; }
-  .tt-name { font-size: 15px; font-weight: 700; }
-  /* Упрощённая строка активности: аватар, имя, индекс. */
-  .tt-act { grid-template-columns: 36px minmax(0, 1fr) auto; }
-  .tt-act .ds-spark, .tt-act-status { display: none; }
-}
+.tt-sess .ds-list-title { font: 400 22px/1.25 var(--serif); padding-top: 2px; }
+.tt-time { display: block; font: 400 30px/1 var(--serif); color: var(--text); }
+.tt-done { display: block; margin-top: 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-sub); }
+.tt-sess .gr-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

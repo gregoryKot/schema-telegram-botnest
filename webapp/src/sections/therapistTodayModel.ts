@@ -1,13 +1,11 @@
 // Чистые вычисления экрана «Сегодня» кабинета терапевта из TherapyClientSummary:
-// счётчики, статус активности (по календарю КЛИЕНТА — daysSinceActive и todayIndex
-// считает сервер), спарклайн; сессии — по местному дню терапевта (QA 2026-10-26).
+// счётчики (активность — по календарю КЛИЕНТА: daysSinceActive и todayIndex
+// считает сервер); сессии — по местному дню терапевта (QA 2026-10-26).
 import type { TherapyClientSummary } from '../api';
 import { momentDayKey, momentTime, todayStr } from '../utils/format';
 import { upcomingSession } from '../../../shared/src/therapy/upcomingSession';
-import { clientActivityLabel } from '../../../shared/src/therapy/clientActivity';
 import { isVirtualClient } from '../../../shared/src/therapy/clientSheetHelpers';
-import { indexLevel, type IndexLevel } from '../lib/tone';
-import { daysSinceActive, needsAttention } from '../components/therapist/rosterOrder';
+import { needsAttention } from '../components/therapist/rosterOrder';
 
 // Признак «Требуют внимания» живёт в rosterOrder: им же упорядочен список клиентов.
 export { ATTENTION_DAYS, daysSinceActive, needsAttention } from '../components/therapist/rosterOrder';
@@ -46,30 +44,4 @@ export function todayCounts(clients: TherapyClientSummary[]): TodayCounts {
     sessions: clients.filter(hasSessionToday).length,
     attention: tracked.filter(needsAttention).length,
   };
-}
-
-export interface ActivityStatus { text: string; tone: 'ok' | 'warn' | 'none' }
-
-/** Текст — общая подпись кабинета (clientActivityLabel), тон — сегодня / требует внимания. */
-export function activityStatus(c: TherapyClientSummary): ActivityStatus {
-  const text = clientActivityLabel(c) ?? '';
-  if (c.todayIndex != null || daysSinceActive(c) === 0) return { text, tone: 'ok' };
-  return { text, tone: needsAttention(c) ? 'warn' : 'none' };
-}
-
-export interface SparkPoint { height: number; level: IndexLevel }
-
-/** 14 точек от старой к новой (recentIndexHistory: index 0 = сегодня). Высота — % от 10. */
-export function sparkPoints(history: (number | null)[]): SparkPoint[] {
-  const pts = history.slice(0, 14).map((v): SparkPoint => ({
-    height: v == null ? 0 : Math.max(8, Math.min(100, Math.round(v * 10))),
-    level: indexLevel(v),
-  }));
-  return pts.reverse();
-}
-
-/** Последний известный индекс: сегодняшний, иначе самый свежий из истории. */
-export function latestIndex(c: TherapyClientSummary): number | null {
-  if (c.todayIndex != null) return c.todayIndex;
-  return c.recentIndexHistory.find(v => v != null) ?? null;
 }

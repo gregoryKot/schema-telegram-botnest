@@ -3,18 +3,18 @@ import { api } from '../api';
 import type { TherapyClientSummary, UserId } from '../api';
 import { useTr } from '../utils/addressForm';
 import '../styles/therapist-today.css';
-import { ActivityBlock, AttentionBlock } from './TherapistTodayLists';
+import { ClientGroup } from './TherapistTodayLists';
 import { SessionsBlock } from './TherapistSessionRow';
-import { TherapistTodayCounters } from './TherapistTodayCounters';
-import { needsAttention, sessionsTodaySorted, todayCounts, trackedClients } from './therapistTodayModel';
-import { focusSession } from './therapistTodayView';
+import { needsAttention, sessionsTodaySorted } from './therapistTodayModel';
 import { TherapistTodayHead } from './TherapistTodayHead';
+import { todayRest } from '../components/therapist/clientTileModel';
+import { momentTime, todayStr } from '../utils/format';
+import { pluralRu } from '../../../shared/src/utils/pluralRu';
+import '../styles/guide-reference.css';
 import { TodaySkeletonBody } from '../components/therapist/TodaySkeletonBody';
 import { PaperAlert } from '../components/paper/PaperAlert';
 import { CabinetEmpty } from '../components/therapist/CabinetEmpty';
 import { asArray } from './today/safeData';
-import { useClientTaskDigests } from '../components/therapist/useClientTaskDigests';
-import { sessionTasksLine } from '../../../shared/src/tasks/taskDigest';
 
 interface Props {
   displayName: string | null;
@@ -34,7 +34,6 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
   const tr = useTr();
   const [clients, setClients] = useState<TherapyClientSummary[]>([]);
   const [status, setStatus] = useState<Status>('loading');
-  const { digestOf } = useClientTaskDigests(); // статус заданий у строки сессии — к встрече
 
   const fetchClients = useCallback(() => api.getTherapyClients()
     .then(c => { setClients(asArray(c)); setStatus('ready'); })
@@ -61,29 +60,31 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
     );
   }
 
-  const counts = todayCounts(clients);
   const sessions = sessionsTodaySorted(clients);
   const attention = clients.filter(needsAttention);
   const empty = clients.length === 0;
+  const today = todayStr();
   return (
-    <div className="ds-page tt-page animate-fade">
+    <div className="ds-page gr-page tt-page animate-fade">
       <TherapistTodayHead displayName={displayName}>
-        {!empty && <TherapistTodayCounters counts={counts} />}
+        {!empty && <p className="pp-hero-text">{sessions.length > 0
+          ? `${sessions.length} ${pluralRu(sessions.length, 'сессия', 'сессии', 'сессий')} сегодня` : 'Сегодня сессий нет'}</p>}
       </TherapistTodayHead>
 
-      {empty && (
+      {empty ? (
         <CabinetEmpty title="Клиентов пока нет"
           text={tr('Добавь первого: карточку для своих записей или приглашение в приложение', 'Добавьте первого: карточку для своих записей или приглашение в приложение')}>
           {onAddClient && <button type="button" className="ds-btn" onClick={onAddClient}>Добавить клиента</button>}
         </CabinetEmpty>
+      ) : (
+        <div className="gr-column">
+          <SessionsBlock sessions={sessions} nowTime={momentTime(new Date().toISOString())} onOpen={onOpenClient} />
+          <div className="gr-wrap"><div className="gr-list gr-list--tiles">
+            <ClientGroup title="Требуют внимания" clients={attention} today={today} onOpen={onOpenClient} />
+            <ClientGroup title="Остальные клиенты" clients={todayRest(clients)} today={today} onOpen={onOpenClient} />
+          </div></div>
+        </div>
       )}
-
-      <div className={attention.length > 0 ? 'tt-grid tt-grid--attn' : 'tt-grid'}>
-        <SessionsBlock sessions={sessions} focus={focusSession(sessions, new Date())} onOpen={onOpenClient} plain={empty}
-          tasksLineOf={(c) => { const d = digestOf(c); return d ? sessionTasksLine(d) : null; }} />
-        {attention.length > 0 && <AttentionBlock clients={attention} onOpen={onOpenClient} />}
-        <ActivityBlock clients={trackedClients(clients)} empty={empty} onOpen={onOpenClient} />
-      </div>
     </div>
   );
 }

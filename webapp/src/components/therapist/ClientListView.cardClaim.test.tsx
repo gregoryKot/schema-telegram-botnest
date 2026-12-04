@@ -53,7 +53,7 @@ afterEach(cleanup);
 describe('ClientListView — сверка кода офлайн-карточки', () => {
   it('плашка видна над списком; «Да» → список перечитан, карточка ушла', async () => {
     const { container } = render(<Host />);
-    const cards = () => container.querySelectorAll('.tc-paper').length;
+    const cards = () => container.querySelectorAll('.tc-tile').length;
     expect(await screen.findByText(/использовал аккаунт «Борис»/)).toBeTruthy();
     expect(cards()).toBe(2);
 

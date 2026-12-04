@@ -1,18 +1,17 @@
 import { LineTabs } from '../LineTabs';
-import { useIsMobile } from '../useIsMobile';
 import type { RosterStatus } from './rosterModel';
 
-// Подписи на телефоне короче: четыре длинные не влезают в 343px одной линией.
-const FILTERS: readonly { id: RosterStatus; label: string; short: string }[] = [
-  { id: 'all', label: 'Все', short: 'Все' },
-  { id: 'today', label: 'Сегодня встреча', short: 'Сегодня' },
-  { id: 'attention', label: 'Требуют внимания', short: 'Внимание' },
-  { id: 'virtual', label: 'Офлайн', short: 'Офлайн' },
+const FILTERS: readonly { id: RosterStatus; label: string }[] = [
+  { id: 'all', label: 'Все' },
+  { id: 'attention', label: 'Внимание' },
+  { id: 'today', label: 'Сегодня' },
+  { id: 'virtual', label: 'Без приложения' },
 ];
 
-/** Фильтр по состоянию — тихий текстовый переключатель «Все · Сегодня встреча · …»: выбранный — основным цветом с линией снизу. */
-export function StatusFilter({ value, onChange }: { value: RosterStatus; onChange: (s: RosterStatus) => void }) {
-  const phone = useIsMobile();
-  const tabs = FILTERS.map((f) => ({ id: f.id, label: phone ? f.short : f.label }));
-  return <LineTabs look="quiet" label="Состояние клиента" className="lt-quiet--mark" tabs={tabs} value={value} onPick={onChange} />;
+/** Фильтр по состоянию — вкладки с числом клиентов, лента прокручивается на телефоне (как вкладки Справочника). */
+export function StatusFilter({ value, onChange, counts }: {
+  value: RosterStatus; onChange: (s: RosterStatus) => void; counts: Record<RosterStatus, number>;
+}) {
+  const tabs = FILTERS.map((f) => ({ id: f.id, label: f.label, count: counts[f.id] }));
+  return <LineTabs look="scroll" label="Состояние клиента" tabs={tabs} value={value} onPick={onChange} />;
 }

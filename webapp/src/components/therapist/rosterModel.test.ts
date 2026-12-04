@@ -1,10 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { TherapyClientSummary } from '../../api';
-import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
-import {
-  filterRoster, sortRoster, meetingLabel, clientStatus, rosterActivity, rosterActivityLine, rosterMeeting, rosterSchemas,
-  rosterSilence, rosterTone,
-} from './rosterModel';
+import { filterRoster, sortRoster, meetingLabel, clientStatus, rosterActivity, rosterCounts } from './rosterModel';
 
 const TODAY = '2026-10-03';
 
@@ -194,36 +190,6 @@ describe('rosterActivity', () => {
   });
 });
 
-describe('rosterMeeting', () => {
-  afterEach(() => vi.useRealTimers());
-  it('сегодня — «Встреча сегодня · 15:00» акцентом; позже — подпись; нет — «Встреча не назначена»', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 9, 3, 9, 0));
-    expect(rosterMeeting(client({ nextSession: `${TODAY}T15:00` }), TODAY)).toEqual({ text: 'Встреча сегодня\u00a0· 15:00', today: true });
-    expect(rosterMeeting(client({ meetingDays: [4] }), TODAY)).toEqual({ text: 'по Чт', today: false });
-    expect(rosterMeeting(client({}), TODAY)).toEqual({ text: 'Встреча не назначена', today: false });
-  });
-});
-
-describe('rosterTone, rosterActivityLine, rosterSilence', () => {
-  it('оттенок по состоянию: офлайн → offline, молчит 3+ дня → attention, отмечается → active', () => {
-    expect(rosterTone(offline())).toBe('offline');
-    expect(rosterTone(client({ lastActiveDate: '2026-09-24', daysSinceActive: 9 }))).toBe('attention');
-    expect(rosterTone(client({}))).toBe('attention'); // записей не было вовсе
-    expect(rosterTone(client({ lastActiveDate: '2026-10-02', daysSinceActive: 1 }))).toBe('active');
-    expect(rosterTone(client({ todayIndex: 6, daysSinceActive: 0 }))).toBe('active');
-  });
-  it('серия от двух дней дописывается к активности', () => {
-    expect(rosterActivityLine(client({ todayIndex: 6, streak: 12 }))).toBe('активность сегодня\u00a0· 12\u00a0дней подряд');
-    expect(rosterActivityLine(client({ todayIndex: 6, streak: 1 }))).toBe('активность сегодня');
-  });
-  it('молчание — с какой даты и сколько дней; без записей — «отметок пока нет»', () => {
-    expect(rosterSilence(client({ lastActiveDate: '2026-11-20', daysSinceActive: 9 }))).toBe('не заходит с 20 ноября\u00a0· 9\u00a0дней');
-    expect(rosterSilence(client({ lastActiveDate: '2026-11-20', daysSinceActive: 3 }))).toBe('не заходит с 20 ноября\u00a0· 3\u00a0дня');
-    expect(rosterSilence(client({}))).toBe('отметок пока нет');
-  });
-});
-
 describe('clientStatus', () => {
   // Аудит 2026-11, U11: клиент сайта в боте не бывает — метка по факту.
   it('клиент с аккаунтом — в приложении', () => {
@@ -234,19 +200,9 @@ describe('clientStatus', () => {
   });
 });
 
-describe('rosterSchemas', () => {
-  const names = SCHEMA_DOMAINS.flatMap((d) => d.schemas).slice(0, 5);
-  const short = (n: string) => n.split(' / ')[0];
-  it('пусто — пустая строка; до двух — обе коротким именем', () => {
-    expect(rosterSchemas([])).toBe('');
-    expect(rosterSchemas([names[1].id, 'unknown'])).toBe(short(names[1].name));
-    expect(rosterSchemas([names[2].id, names[1].id])).toBe(`${short(names[1].name)}\u00a0· ${short(names[2].name)}`);
-  });
-  it('больше двух — две по порядку доменов и «ещё N»', () => {
-    expect(rosterSchemas(names.slice(0, 3).map((s) => s.id))).toBe(`${short(names[0].name)}\u00a0· ${short(names[1].name)}\u00a0· ещё\u00a01`);
-    expect(rosterSchemas(names.map((s) => s.id))).toMatch(/\u00a0· ещё\u00a03$/);
-  });
-  it('короткое имя без хвоста через «/»', () => {
-    expect(rosterSchemas(['mistrust'])).toBe('Недоверие');
+describe('rosterCounts', () => {
+  it('число на вкладке — те же признаки, что у фильтра', () => {
+    const list = [client({ telegramId: 1 }), client({ telegramId: 2, lastActiveDate: TODAY, daysSinceActive: 0 }), offline()];
+    expect(rosterCounts(list)).toEqual({ all: 3, attention: 1, today: 0, virtual: 1 });
   });
 });
