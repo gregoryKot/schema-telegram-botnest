@@ -1,4 +1,4 @@
-import { MMIcon } from '../../../modeMapIcons';
+import { RowMenu, RowMenuItem } from '../../../RowMenu';
 
 interface Props {
   name: string;
@@ -10,14 +10,18 @@ interface Props {
   onDelete: () => void;
 }
 
-/** Правка фазы: изменить, переставить, удалить — строкой под содержимым раскрытой фазы. */
+/** Правка фазы — меню «⋯»: изменить, переставить, удалить; редкие действия не теснят лист. */
 export function PathPhaseTools({ name, busy, canUp, canDown, onEdit, onMove, onDelete }: Props) {
   return (
-    <div className="ph-edit">
-      <button type="button" className="ds-btn ds-btn--icon tb-del" aria-label={`Изменить фазу «${name}»`} disabled={busy} onClick={onEdit}><MMIcon name="edit" size={16} /></button>
-      <button type="button" className="ds-btn ds-btn--icon tb-del" aria-label="Фазу выше" disabled={busy || !canUp} onClick={() => onMove(-1)}><MMIcon name="caret" size={16} style={{ transform: 'rotate(180deg)' }} /></button>
-      <button type="button" className="ds-btn ds-btn--icon tb-del" aria-label="Фазу ниже" disabled={busy || !canDown} onClick={() => onMove(1)}><MMIcon name="caret" size={16} /></button>
-      <button type="button" className="ds-btn ds-btn--icon tb-del" aria-label={`Удалить фазу «${name}»`} disabled={busy} onClick={onDelete}><MMIcon name="trash" size={16} /></button>
-    </div>
+    <RowMenu label={`Действия с фазой «${name}»`} menuLabel="Действия с фазой" busy={busy}>
+      {(pick) => (
+        <>
+          <RowMenuItem onClick={pick(onEdit)}>Изменить фазу</RowMenuItem>
+          {canUp && <RowMenuItem onClick={pick(() => onMove(-1))}>Фазу выше</RowMenuItem>}
+          {canDown && <RowMenuItem onClick={pick(() => onMove(1))}>Фазу ниже</RowMenuItem>}
+          <RowMenuItem onClick={pick(onDelete)}>Удалить фазу</RowMenuItem>
+        </>
+      )}
+    </RowMenu>
   );
 }
