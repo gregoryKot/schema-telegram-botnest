@@ -32,6 +32,20 @@ describe('статика сайта через AppModule', () => {
     expect(res.text).toContain('data-e2e-site="1"');
   });
 
+  // Мягкий 404 (Вебмастер): чужой путь — 404 с тем же index.html, SPA покажет заглушку.
+  it('чужой путь — 404 с index.html; /install — своя страница 200', async () => {
+    const miss = await http()
+      .get('/nonexistent-xyz')
+      .set('Host', APP_HOST)
+      .expect(404);
+    expect(miss.text).toContain('data-e2e-site="1"');
+    const install = await http()
+      .get('/install')
+      .set('Host', APP_HOST)
+      .expect(200);
+    expect(install.text).toContain('<title>Установить приложение на телефон');
+  });
+
   it('файл сборки — сам файл с годовым кэшем', async () => {
     // .css, а не .js: правило .gitignore `test/**/*.js` не пустило бы фикстуру в git.
     const res = await http().get('/assets/app-E2eFixt1.css').expect(200);
