@@ -10,11 +10,11 @@ import {
   sumTraffic,
 } from './bing-webmaster.client';
 
-const fx = (n: string) => JSON.parse(loadRecordedFixture(`${n}.json`));
-const userSites = fx('bing-webmaster-user-sites');
-const traffic = fx('bing-webmaster-traffic');
-const queries = fx('bing-webmaster-query-stats');
-const crawl = fx('bing-webmaster-crawl-stats');
+const fx = (n: string) => JSON.parse(loadRecordedFixture(n));
+const userSites = fx('bing-webmaster-user-sites.json');
+const traffic = fx('bing-webmaster-traffic.json');
+const queries = fx('bing-webmaster-query-stats.json');
+const crawl = fx('bing-webmaster-crawl-stats.json');
 const now = () => new Date('2026-12-04T12:00:00Z');
 const ms = (d: string) => new Date(d).getTime();
 

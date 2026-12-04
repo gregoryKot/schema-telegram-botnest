@@ -10,11 +10,11 @@ import {
   signJwt,
 } from './google-search-console.client';
 
-const fx = (n: string) => JSON.parse(loadRecordedFixture(`${n}.json`));
-const token = fx('google-search-console-oauth-token');
-const sites = fx('google-search-console-sites');
-const top = fx('google-search-console-query-top');
-const total = fx('google-search-console-query-total');
+const fx = (n: string) => JSON.parse(loadRecordedFixture(n));
+const token = fx('google-search-console-oauth-token.json');
+const sites = fx('google-search-console-sites.json');
+const top = fx('google-search-console-query-top.json');
+const total = fx('google-search-console-query-total.json');
 const now = () => new Date('2026-12-04T12:00:00Z');
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {

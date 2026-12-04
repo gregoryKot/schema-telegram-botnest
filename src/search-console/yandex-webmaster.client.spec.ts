@@ -9,12 +9,12 @@ import {
   sumHistory,
 } from './yandex-webmaster.client';
 
-const fx = (n: string) => JSON.parse(loadRecordedFixture(`${n}.json`));
-const user = fx('yandex-webmaster-user');
-const hosts = fx('yandex-webmaster-hosts');
-const summary = fx('yandex-webmaster-summary');
-const popular = fx('yandex-webmaster-popular');
-const history = fx('yandex-webmaster-history');
+const fx = (n: string) => JSON.parse(loadRecordedFixture(n));
+const user = fx('yandex-webmaster-user.json');
+const hosts = fx('yandex-webmaster-hosts.json');
+const summary = fx('yandex-webmaster-summary.json');
+const popular = fx('yandex-webmaster-popular.json');
+const history = fx('yandex-webmaster-history.json');
 const now = () => new Date('2026-12-04T12:00:00Z');
 
 describe('парсеры Яндекс.Вебмастера (фикстуры из документации)', () => {

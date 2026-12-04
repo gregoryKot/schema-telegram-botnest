@@ -33,7 +33,7 @@
      «Добавить пользователя» → адрес `client_email` из файла → разрешение «Ограниченный».
   Страниц в индексе и ошибок обхода API Google не отдаёт — у Google там «—».
 - **`BING_WEBMASTER_API_KEY`**: bing.com/webmasters → шестерёнка «Settings» → «API access» → «API Key» → Generate → скопировать. Ключ один на оба сайта.
-Проверка: через час в `/stats` → «Самопроверка» строки «Яндекс.Вебмастер», «Google Search Console», «Bing Webmaster» зелёные;
+Проверка: через час в `/stats` → «Самопроверка» строки «Яндекс.Вебмастер: токен», «Google Search Console: доступ…», «Bing Webmaster: ключ» зелёные;
 цифры в «Вход и новички» → «Поисковики» — на следующее утро.
 
 **Живой ruleset `main` без `webapp-tz`** (2026-11-14, ci-alarm #1057): внести джобу `webapp-tz` (GitHub Actions) в Require status checks ruleset `main` через настройки репозитория — копия `.github/rulesets/main.json` её уже содержит, nightly `live-ruleset` красный до правки. Агент настройки безопасности не меняет.
