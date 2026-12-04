@@ -1,26 +1,32 @@
 import { useState } from 'react'; import { DateField } from '../../../DateField';
-import { formatDateString, isCalendarDate } from '../../../../../../shared/src/utils/calendarDate';
+import { isCalendarDate } from '../../../../../../shared/src/utils/calendarDate';
+import { todayStr } from '../../../../../../shared/src/utils/format';
+import type { PathPhase } from '../../../../../../shared/src/therapy/path/pathModel';
+import { pathSince, pathWeekText } from './pathHeadText';
 
 interface Props {
   startDate: string;
+  phases: readonly PathPhase[];
   busy: boolean;
   /** true — сохранено, поле закрывается. */
   onSave: (startDate: string) => Promise<boolean>;
 }
 
-/** Старт пути в шапке ленты: «Изменить старт» раскрывает поле даты; сроки фаз пересчитываются от него. */
-export function PathStartEdit({ startDate, busy, onSave }: Props) {
+/** Статус пути в тихой строке: «Путь с 1 сент · 14-я неделя из 40 · Изменить старт»; «Изменить старт» раскрывает поле даты. */
+export function PathStartEdit({ startDate, phases, busy, onSave }: Props) {
   const [value, setValue] = useState<string | null>(null);
   const save = async () => {
     if (value == null || !isCalendarDate(value) || busy) return;
     if (value === startDate || (await onSave(value))) setValue(null);
   };
   if (value == null) {
+    const week = pathWeekText(startDate, phases, todayStr());
     return (
-      <div className="ph-start">
-        <span className="ds-sub">Старт пути: {formatDateString(startDate, { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-        <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary ph-quiet" onClick={() => setValue(startDate)}>Изменить старт</button>
-      </div>
+      <>
+        <span>{pathSince(startDate)}</span>
+        {week && <><span className="tcp-status-dot" aria-hidden /><span>{week}</span></>}
+        <button type="button" className="ds-link tcp-status-act" onClick={() => setValue(startDate)}>Изменить старт</button>
+      </>
     );
   }
   return (

@@ -8,10 +8,11 @@ import { HistoryConfirmDialog } from '../../../HistoryConfirmDialog';
 import { PathPhaseCard } from './PathPhaseCard';
 import { PathPhaseForm } from './PathPhaseForm';
 import { PathPhaseTools } from './PathPhaseTools';
+import { PathRoad } from './PathRoad';
 import { buildPathView, toggleCriterion, type PhaseRow } from './pathView';
+import { phaseTrackOrder } from './pathHeadText';
 import type { PlanItems } from '../usePlanItems';
-import { PhaseAddItem } from './PhaseAddItem';
-import { usePhaseDrop } from './phaseDrop';
+import { PhaseUnphased } from './PhaseUnphased';
 import type { PathState } from './usePath';
 
 interface Props {
@@ -23,11 +24,12 @@ interface Props {
   renderRow: RenderPlanRow;
 }
 
-/** Лента фаз с правкой и группа «Без фазы». Раскрытая на телефоне — выбранная руками, до выбора — из модели. */
+/** Полоса фаз, лист текущей фазы, свёрнутые остальные и «Без фазы». Без текущей раскрыта первая незаконченная, дальше — рукой. */
 export function PathTimeline({ path, plan, current, items, templates, renderRow }: Props) {
   const view = buildPathView(current, items, templates);
-  const [picked, setPicked] = useState<number | null>(null);
-  const openId = picked ?? view.rows[view.openIndex]?.phase.id ?? null;
+  const [opened, setOpened] = useState<ReadonlySet<number> | null>(null);
+  const openIds = opened ?? new Set(view.rows[view.openIndex] ? [view.rows[view.openIndex].phase.id] : []);
+  const toggle = (id: number) => { const next = new Set(openIds); if (!next.delete(id)) next.add(id); setOpened(next); };
   // открытая форма: id фазы или 'new'; одна за раз
   const [editing, setEditing] = useState<number | 'new' | null>(null);
   const [removing, setRemoving] = useState<PhaseRow | null>(null);
@@ -38,7 +40,6 @@ export function PathTimeline({ path, plan, current, items, templates, renderRow 
     const item = items.find((i) => i.id === itemId);
     if (item) void plan.setPhase(item, phaseId);
   };
-  const unphasedDrop = usePhaseDrop(moveTo(null));
   const addTo = (phaseId: number | null) => (text: string) => plan.addToPhase(phaseId, 'custom', text);
 
   const act = (row: PhaseRow) => {
@@ -51,10 +52,11 @@ export function PathTimeline({ path, plan, current, items, templates, renderRow 
 
   return (
     <>
+      <PathRoad rows={view.rows} />
       <div className="ph-track">
         {view.rows.length === 0 && <p className="ds-sub">В пути пока нет фаз.</p>}
-        {view.rows.map((row) => (editing === row.phase.id ? (
-          <div key={row.phase.id} className="pp-block ph-card">
+        {phaseTrackOrder(view.rows).map((row) => (editing === row.phase.id ? (
+          <div key={row.phase.id} className="ph-card ph-edit-card">
             <PathPhaseForm
               initial={row.phase} busy={path.busy} onClose={() => setEditing(null)}
               onSave={(body) => path.patchPhase(row.phase.id, body)}
@@ -62,9 +64,8 @@ export function PathTimeline({ path, plan, current, items, templates, renderRow 
           </div>
         ) : (
           <PathPhaseCard
-            key={row.phase.id} row={row} busy={path.busy} renderRow={renderRow}
-            open={openId === row.phase.id}
-            onToggle={() => setPicked(openId === row.phase.id ? -1 : row.phase.id)}
+            key={row.phase.id} row={row} total={view.rows.length} busy={path.busy} renderRow={renderRow}
+            open={row.current || openIds.has(row.phase.id)} onToggle={() => toggle(row.phase.id)}
             onCriterion={(n) => void path.patchPhase(row.phase.id, { criteriaDone: toggleCriterion(row.phase.criteriaDone, n) }, 'Не удалось отметить критерий')}
             onAction={() => act(row)}
             onShift={(weeks) => void path.shiftPhase(row.phase.id, weeks)}
@@ -79,21 +80,17 @@ export function PathTimeline({ path, plan, current, items, templates, renderRow 
             )}
           />
         )))}
+        {view.rows.length > 0 && (
+          <PhaseUnphased items={view.unphased} phases={phases} renderRow={renderRow} addBusy={plan.busyId === 'new'} onAdd={addTo(null)} onDropItem={moveTo(null)} />
+        )}
         {editing === 'new' ? (
-          <div className="pp-block ph-card">
+          <div className="ph-card ph-edit-card">
             <PathPhaseForm busy={path.busy} onClose={() => setEditing(null)} onSave={(body) => path.addPhase({ ...body, templatePhaseId: null })} />
           </div>
         ) : view.rows.length < PATH_PHASES_MAX && (
-          <div><button type="button" className="ds-btn ds-btn--secondary" onClick={() => { path.clearError(); setEditing('new'); }}>+ Добавить фазу</button></div>
+          <div><button type="button" className="ds-link ph-add-btn" onClick={() => { path.clearError(); setEditing('new'); }}>+ Добавить фазу</button></div>
         )}
       </div>
-      {view.rows.length > 0 && (
-        <section className={`ph-unphased${unphasedDrop.over ? ' is-drop' : ''}`} {...unphasedDrop.props}>
-          <h3 className="ds-label">Без фазы</h3>
-          {view.unphased.length > 0 && <div className="pl-list">{view.unphased.map((item) => renderRow(item, undefined, phases))}</div>}
-          <PhaseAddItem busy={plan.busyId === 'new'} onAdd={addTo(null)} />
-        </section>
-      )}
       {removing && (
         <HistoryConfirmDialog
           title="Удалить фазу?"

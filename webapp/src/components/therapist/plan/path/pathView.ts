@@ -80,7 +80,7 @@ export function buildPathView(path: TherapyPath, items: readonly PlanItem[], tem
   };
 }
 
-const dayMonth = (day: string) => formatDateString(day, { day: 'numeric', month: 'short' }).replace('.', '');
+export const dayMonth = (day: string) => formatDateString(day, { day: 'numeric', month: 'short' }).replace('.', '');
 
 /** «12 янв — 9 фев»: последний день фазы — накануне старта следующей; через год — с годом у конца. */
 export function formatPhaseRange({ start, end }: PhaseDates): string {
