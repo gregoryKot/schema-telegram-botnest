@@ -220,7 +220,7 @@ describe('шапка: кнопка «Схема»', () => {
 });
 
 // Шапка вкладки — одна тихая строка (вариант «Один акцент», 2026-12): заголовка «Концептуализация» нет — он во вкладках
-// карточки. Верхний отступ — класс tcp-page (40 на ноутбуке, 20 на телефоне из .page-inner-wide), а не u-pt40.
+// карточки. Верхний отступ — общий токен --tk-tab-top у всех вкладок карточки (cabinet.css), а не своё число.
 /** Заголовок компьютерного блока для RegExp: скобки DESKTOP_MEDIA экранированы. */
 const DESK = `@media ${DESKTOP_MEDIA.replace(/[()]/g, '\\$&')}`;
 describe('шапка: тихая строка', () => {
@@ -232,7 +232,9 @@ describe('шапка: тихая строка', () => {
     expect(more().textContent?.trim()).toBe('⋯');
     expect(root().classList.contains('tcp-page')).toBe(true);
     const css = readFileSync(join(__dirname, '../../styles/concept-graph.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-    expect(css).toMatch(/\.tcp-page \{[^}]*padding-top: 40px/);
+    expect(css).not.toMatch(/\.tcp-page \{[^}]*padding-top/);
+    const card = readFileSync(join(__dirname, '../../styles/cabinet.css'), 'utf8');
+    expect(card).toMatch(/\.tk-tabs-body > \.page-inner-wide \{ padding-top: var\(--tk-tab-top\); \}/);
     // раскрывашка «Как читать схему» на компьютере — по содержимому, не полоса
     expect(css).toMatch(new RegExp(`${DESK} \\{\\s*\\.tcp-graph \\[data-export-skip\\] > \\.ds-fold \\{ width: fit-content`));
   });
