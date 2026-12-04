@@ -19,7 +19,6 @@ const NEED_DESKTOP = ['.ds-sheet-head--page:cabinet.css', '.cw-thing', '.cm-body
 const C = /display:\s*contents/;
 const PHONE_SAME: [string, RegExp | null, RegExp | null][] = [
   ['.cp-open-card', C, null], // дыхание: обёртка не в flex-gap (внутри — лист .qb, правила для .ds-card в ней нет)
-  ['.tb-tab-title .ds-sub', null, /margin/],
   ['.ap-home', /display:\s*none/, /display:\s*inline-flex/],
 ];
 

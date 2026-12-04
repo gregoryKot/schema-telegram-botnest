@@ -55,6 +55,11 @@ export function buildYsqRows(latest: YsqHistoryEntry, prev: YsqHistoryEntry | nu
   });
 }
 
+/** Деление таблицы: выраженные — в листе, невыраженные — в свёртке; порядок buildYsqRows сохраняется. */
+export function splitYsqRows(rows: readonly YsqRow[]): { on: YsqRow[]; off: YsqRow[] } {
+  return { on: rows.filter((r) => r.active), off: rows.filter((r) => !r.active) };
+}
+
 export function fmtDelta(delta: number | null): string {
   if (delta == null) return '–';
   return delta > 0 ? `+${delta}` : String(delta);
