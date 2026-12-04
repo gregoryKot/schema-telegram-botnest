@@ -91,8 +91,11 @@ export class AppModule implements NestModule {
     // не GET: правило №19 («визитка отдаёт только себя») касается и записи —
     // до аудита 2026-10 POST/PUT/PATCH/DELETE на kotlarewski.gr доходили до
     // любой ручки, включая /api/auth/** (CSRF-модель рассчитана на один хост).
-    consumer // + файл ключа IndexNow на обоих хостах, до ServeStatic
-      .apply(practiceDomainMiddleware, indexNowKeyMiddleware)
+    consumer
+      .apply(practiceDomainMiddleware)
+      .forRoutes({ path: '{*path}', method: RequestMethod.ALL });
+    consumer // файл ключа IndexNow на обоих хостах, до ServeStatic
+      .apply(indexNowKeyMiddleware)
       .forRoutes({ path: '{*path}', method: RequestMethod.ALL });
 
     configureUnifiedFrontend(consumer); // /app/* → /today за флагом
