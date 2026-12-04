@@ -15,7 +15,7 @@ export function PlanGoals({ detail }: { detail: ClientDetail }) {
   const { localConcept, concept, conceptLoad, patchConcept, setClientTab } = detail;
   const goals = (localConcept.goals ?? concept?.goals ?? '') as string;
   return (
-    <section className="pl-goals" aria-label="Цель терапии">
+    <section className="pp-block pp-block--note tk-goal pl-goals" aria-label="Цель терапии">
       <div className="pl-goals-head">
         <span className="ds-label">Цель терапии</span>
         <SaveStatusLine status={detail.saveStatus} savedAt={detail.savedAt} onRetry={detail.retrySave} errorText={detail.conceptError || undefined} align="right" />
