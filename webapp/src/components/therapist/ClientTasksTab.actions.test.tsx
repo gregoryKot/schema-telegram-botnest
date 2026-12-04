@@ -78,6 +78,7 @@ describe('ClientTasksTab — задание офлайн-клиента', () => 
     expect(document.querySelector('.pp-tag')).toBeNull(); // «В работе» ярлыком не показывается
     fireEvent.click(screen.getByRole('button', { name: 'Отметить выполненным' }));
     await waitFor(() => expect(mockApi.completeTask).toHaveBeenCalledWith(3, true));
+    fireEvent.click(await screen.findByRole('button', { name: /Сделанные и закрытые/ })); // выполненное ушло в свёртку
     await waitFor(() => expect(screen.getByText('Выполнено').className).toContain('pp-tag'));
   });
 
