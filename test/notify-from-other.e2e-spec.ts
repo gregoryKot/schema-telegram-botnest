@@ -17,6 +17,7 @@ import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 import { NEED_IDS } from '../src/bot/bot.service';
+import { YSQ_TASK_TYPE } from '../src/therapy/ysq-request';
 
 const T = 4_800_000_000_001n; // терапевт
 const C = 1_000_000_000_480_002n; // клиент с входом через сайт
@@ -105,21 +106,20 @@ describe('e2e: уведомление от другого человека ос�
 
   // docs/open/therapy.md «Гонка двух параллельных запросов»: оба запроса видели
   // «открытого задания нет» и создавали по строке. «Проверка + вставка» идут
-  // Serializable-транзакцией с ретраем (src/prisma/serializable-retry.ts) —
-  // свойство Postgres SSI и маппинга 40001 → P2034 драйвером: фейк транзакций
-  // не изолирует, поэтому только на живой базе.
+  // под advisory-локом пары (src/therapy/ysq-request.ts): второй ждёт коммита
+  // первого — свойство Postgres и `$executeRaw` драйвера, только на живой базе.
   itOnRealDb(
     'два одновременных запроса теста — одно задание, оба ответа 2xx',
     async () => {
       await prisma.userTask.deleteMany({
-        where: { userId: C, assignedBy: T, type: 'ysq_test' },
+        where: { userId: C, assignedBy: T, type: YSQ_TASK_TYPE },
       });
       const url = `/api/therapy/request-ysq/${String(C)}`;
       const [a, b] = await Promise.all([act(T).post(url), act(T).post(url)]);
       expect([a.status, b.status].every((s) => s < 300)).toBe(true);
       expect(
         await prisma.userTask.count({
-          where: { userId: C, assignedBy: T, type: 'ysq_test', done: null },
+          where: { userId: C, assignedBy: T, type: YSQ_TASK_TYPE, done: null },
         }),
       ).toBe(1);
     },

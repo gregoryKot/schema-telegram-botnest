@@ -154,6 +154,7 @@ function makeDb(rels: Rel[]) {
         return Promise.resolve({ count: before - tasks.length });
       }),
     },
+    $executeRaw: jest.fn(() => Promise.resolve(0)),
     $transaction: jest.fn((arg: any) =>
       Array.isArray(arg) ? Promise.all(arg) : arg(db),
     ),
