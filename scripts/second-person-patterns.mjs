@@ -193,7 +193,7 @@ export const EXCLUDE = [
   // webapp/src/pages/landing/ выше: страница публичная, гость формы не
   // выбирал. В src/ он лежит только затем, чтобы его читал и сервер (HTML для
   // робота без JS, home-seo.middleware.ts), — бэкенд не импортирует shared/.
-  /^src\/articles\/home-landing\.content\.ts$/,
+  /^src\/(articles\/home-landing|practice-landing)\.content\.ts$/, // + текст визитки
   // Канал «Здоровый Взрослый» — вещание разом всем подписчикам, у поста нет
   // конкретного userId и его формы; HEALTHY_ADULT.md прямо фиксирует «ты»
   // для всего канала.

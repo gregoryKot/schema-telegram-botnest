@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { api } from '../api';
 import { scrollIntoViewSafe } from '../../../shared/src/utils/scrollIntoView';
 import { PRACTICE_BOOKING_URL } from './landing/constants';
+import { PRACTICE_NAME, PRACTICE_LEAD, PRACTICE_CTA_NOTE } from '../../../src/practice-landing.content';
 import { glueSpaces } from '../../../shared/src/utils/typo';
 import { isPracticeHost } from '../utils/domainChrome';
 import { PlaqueFrame } from './landing/PlaqueShell';
@@ -59,17 +60,17 @@ export function LandingPage() {
 
   return (
     <PlaqueFrame booking={{ onBook: book, open: bookingOpen }}>
-      <h1 className="pq-name">Григорий<br />Котляревский<span className="pq-dot">.</span></h1>
+      <h1 className="pq-name">{PRACTICE_NAME[0]}<br />{PRACTICE_NAME[1]}<span className="pq-dot">.</span></h1>
       <div className="pq-rule" />
       <main className="pq-main">
         <div className="pq-col">
           <p className="pq-lead">
-            Ко мне приходят, когда один и тот же сценарий <span className="pq-mark">повторяется годами</span> – в отношениях, в самооценке, в тревоге.
+            {PRACTICE_LEAD.before}<span className="pq-mark">{PRACTICE_LEAD.mark}</span>{PRACTICE_LEAD.after}
           </p>
           <PlaqueRows price={price} open={open} onToggle={toggle} />
           <div className="pq-cta">
             <button type="button" className="pq-btn" aria-controls="booking" aria-expanded={bookingOpen} onClick={book}>Записаться на знакомство</button>
-            <span>Первая встреча – бесплатно, 15 минут. Отвечаю в течение дня</span>
+            <span>{PRACTICE_CTA_NOTE}</span>
           </div>
           <section id="booking" className="pq-book" hidden={!bookingOpen}>
             <h2>Запись</h2>

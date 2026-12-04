@@ -4,8 +4,10 @@ import { formatPrice } from '../../../../shared/src/booking/priceRegion';
 import { CRISIS_HOTLINES } from '../../../../shared/src/utils/crisisMarkers';
 import type { OptionPrice } from '../../utils/sessionPrice';
 import { PlaqueRow, PqP, PqPair } from './PlaqueRow';
-import { WORK_THEMES, BOUNDARIES, TRUST, FAQ_ITEMS } from './constants';
-import { EDUCATION_GROUPS } from './education';
+import {
+  WORK_THEMES, BOUNDARIES, TRUST, FAQ_ITEMS, EDUCATION_GROUPS, APPROACH, STEPS, BOUNDARY_TERMS,
+  INTRO_FEATURES, SESSION_FEATURES, PRACTICE_ROWS as R,
+} from '../../../../src/practice-landing.content';
 import { faqAnswer } from './faqAnswer';
 
 interface PlaqueRowDef {
@@ -15,44 +17,28 @@ interface PlaqueRowDef {
   panel: ReactNode;
 }
 
-const APPROACH: [string, string][] = [
-  ['Схема-терапия', 'Работаем со схемами и режимами, которые сформировались ещё в детстве – и тихо управляют сегодняшними выборами.'],
-  ['Тёплый контакт', 'Наши отношения – не нейтральный экран, а инструмент изменений. В сессии я живой человек и использую этот контакт как часть терапии.'],
-  ['Доказательная база', 'У схема-терапии есть рандомизированные исследования при расстройствах личности и депрессии. Где данных меньше – скажу прямо.'],
-  ['Работа вглубь', 'Работаем не с одним симптомом, а с тем, как вы воспринимаете себя. Медленнее, зато с прицелом на устойчивые перемены.'],
-];
-const STEPS: [string, string][] = [
-  ['Оставьте заявку', 'Имя и контакт – этого достаточно. Можно добавить пару слов о запросе.'],
-  ['Знакомство 15 минут', 'Бесплатная встреча: расскажете о ситуации, я – о подходе. Без давления.'],
-  ['Начинаем работу', 'Если подходим друг другу – назначаем регулярные сессии и двигаемся вглубь.'],
-];
-const BOUNDARY_TERMS = ['Острое состояние', 'Нужен врач', 'Зависимость'];
-const INTRO_FEATURES = ['15 минут онлайн', 'Рассказываете о запросе', 'Я рассказываю о подходе', 'Никаких обязательств'];
-const SESSION_FEATURES = ['50 минут онлайн (видео)', 'Индивидуальная работа', 'Схема-терапия и КПТ', 'Регулярные встречи'];
-
 const Lines = ({ items }: { items: string[] }) => <ul>{items.map((f) => <li key={f}>{f}</li>)}</ul>;
 
 function buildPlaqueRows(price: OptionPrice): PlaqueRowDef[] {
   return [
     {
-      id: 'work', label: 'С чем приходят', answer: 'эмиграция, СДВГ и РАС, чувства, идентичность и другое',
+      id: 'work', label: R.work.label, answer: R.work.answer,
       panel: (<>
-        <PqP>Эти темы чаще всего приносят на сессии. Не обязательно формулировать запрос идеально – достаточно ощущения «это про меня».</PqP>
-        <PqP>Часть из них знаю по себе: я сам нейроотличный и с 2018 года живу в эмиграции. Переезд, маскинг и выгорание знакомы мне изнутри.</PqP>
+        {R.work.intro.map((t) => <PqP key={t}>{t}</PqP>)}
         {WORK_THEMES.map((t) => <PqPair key={t.title} id={t.id} term={t.title}>{t.text}</PqPair>)}
       </>),
     },
     {
-      id: 'approach', label: 'Подход', answer: 'схема-терапия и КПТ',
+      id: 'approach', label: R.approach.label, answer: R.approach.answer,
       panel: (<>
-        <PqP>Меня интересует «что» происходит с человеком и «почему» – какие ранние убеждения и режимы стоят за сегодняшними трудностями. Работаю онлайн.</PqP>
+        <PqP>{R.approach.intro[0]}</PqP>
         {APPROACH.map(([t, text]) => <PqPair key={t} term={t}>{text}</PqPair>)}
       </>),
     },
     {
-      id: 'education', label: 'Обучение', answer: 'схема-терапия, КПТ, майндфулнесс, нейроотличия',
+      id: 'education', label: R.education.label, answer: R.education.answer,
       panel: (<>
-        <PqP>Учусь постоянно. Ниже – то, на что опираюсь в работе с вами.</PqP>
+        <PqP>{R.education.intro[0]}</PqP>
         {EDUCATION_GROUPS.map((g) => (
           <div key={g.title}>
             <p className="pq-group">{g.title}</p>
@@ -70,31 +56,31 @@ function buildPlaqueRows(price: OptionPrice): PlaqueRowDef[] {
       </>),
     },
     {
-      id: 'trust', label: 'Опора', answer: 'работаю под супервизией (разбираю свою работу с опытным коллегой) и сам шестой год прохожу личную терапию',
+      id: 'trust', label: R.trust.label, answer: R.trust.answer,
       panel: (<>
-        <PqP>Веду частную практику с 2025 года. Вот что помогает мне работать точно и в ваших интересах.</PqP>
+        <PqP>{R.trust.intro[0]}</PqP>
         {TRUST.map((t) => <PqPair key={t.title} term={t.title}>{t.text}</PqPair>)}
       </>),
     },
     {
-      id: 'process', label: 'Первая встреча', answer: '15 минут, бесплатно',
+      id: 'process', label: R.process.label, answer: R.process.answer,
       panel: STEPS.map(([title, sub], i) => (
         <PqPair key={title} variant="num" term={`0${i + 1}`}><b>{title}</b><br />{sub}</PqPair>
       )),
     },
     {
-      id: 'prices', label: 'Сессия', answer: `50 минут онлайн, ${price.text}`,
+      id: 'prices', label: R.prices.label, answer: `50 минут онлайн, ${price.text}`,
       panel: (<>
         <PqPair term="Знакомство"><b>{formatPrice(0, price.currency)}</b><Lines items={INTRO_FEATURES} /></PqPair>
         <PqPair term="Сессия"><b>{price.text}</b> · основной формат<Lines items={SESSION_FEATURES} /></PqPair>
       </>),
     },
     {
-      id: 'boundaries', label: 'Границы', answer: 'когда нужен другой специалист',
+      id: 'boundaries', label: R.boundaries.label, answer: R.boundaries.answer,
       panel: (<>
-        <PqP>Это психологическое консультирование, а не медицинская психотерапия по ФЗ-323. Есть ситуации, где эффективнее и безопаснее другая помощь – и я сразу об этом скажу.</PqP>
+        <PqP>{R.boundaries.intro[0]}</PqP>
         {BOUNDARIES.map((b, i) => <PqPair key={b} term={BOUNDARY_TERMS[i]}>{glueSpaces(b)}</PqPair>)}
-        <PqP>Если на знакомстве станет ясно, что вам нужен врач, – помогу сориентироваться.</PqP>
+        <PqP>{R.boundaries.outro}</PqP>
         <div className="pq-sos">
           <span>Бесплатные телефоны доверия в кризисной ситуации</span>
           <a href={CRISIS_HOTLINES[0].tel} style={{ fontSize: 20 }}>{CRISIS_HOTLINES[0].display}</a>
@@ -103,7 +89,7 @@ function buildPlaqueRows(price: OptionPrice): PlaqueRowDef[] {
       </>),
     },
     {
-      id: 'faq', label: 'Вопросы', answer: 'семь частых',
+      id: 'faq', label: R.faq.label, answer: R.faq.answer,
       panel: FAQ_ITEMS.map((f) => (
         <PqPair key={f.q} variant="wide" term={f.q}>{faqAnswer(f.a, price.text)}</PqPair>
       )),
