@@ -101,3 +101,25 @@ describe('inviteExpiryLabel', () => {
     );
   });
 });
+
+describe('PendingInvitesList — плитка кабинета', () => {
+  it('знак слева, заголовок с числом, строки с кнопками; без пояснения блока', () => {
+    const { container } = render(
+      <PendingInvitesList
+        pending={pending([maria])}
+        className="tile"
+        art={<i data-testid="sign" />}
+        tile={{ style: { color: 'red' } }}
+      />,
+    );
+    const section = screen.getByRole('region', { name: 'Ждут подключения' });
+    expect(
+      section.firstElementChild?.querySelector('[data-testid="sign"]'),
+    ).toBeTruthy();
+    expect(screen.getByText('Ждут подключения · 1')).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Скопировать код' }),
+    ).toBeTruthy();
+    expect(container.textContent).not.toContain('Карточка появится');
+  });
+});

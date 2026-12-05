@@ -1,36 +1,31 @@
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 
 interface Props {
-  /** Всего клиентов, встреч сегодня, требуют внимания — счётчики строкой; 0 у двух последних не пишется. */
-  counts: { total: number; sessions: number; attention: number };
+  /** Всего клиентов и встреч сегодня — одной строкой под заголовком; ноль встреч не пишется. */
+  counts: { total: number; sessions: number };
   formVisible: boolean;
   onToggle: () => void;
 }
 
-/** Шапка «Клиенты» (#1840, П1) — как у «Сегодня» клиента: eyebrow, serif-заголовок, счётчики строкой
- *  и одна залитая «+ Новый клиент»; на телефоне и при открытой форме (у неё своя «Создать») — тихая. */
+/** Шапка «Клиенты»: eyebrow, serif-заголовок, строка «6 в работе · 3 встречи сегодня»
+ *  и компактная акцентная «+ Новый»; при открытой форме (у неё своя «Создать») — тихая. */
 export function ClientListHero({ counts, formVisible, onToggle }: Props) {
-  const { total, sessions, attention } = counts;
+  const { total, sessions } = counts;
+  const text = [total > 0 && `${total} в работе`, sessions > 0 && `${sessions} ${pluralRu(sessions, 'встреча', 'встречи', 'встреч')} сегодня`]
+    .filter(Boolean).join('\u00a0· ');
   return (
     <div className="pp-block pp-block--head tc-hero">
       <div className="tc-hero-line">
-        <div className="tc-hero-title">
+        <div className="pp-hero-body tc-hero-title">
           <div className="ds-eyebrow">Практика</div>
           <h1 className="pp-hero-title">Клиенты</h1>
+          {text && <p className="pp-hero-text tc-counts">{text}</p>}
         </div>
-        <button className={formVisible ? 'ds-btn ds-btn--secondary tc-hero-add' : 'ds-btn ds-btn--lg tc-hero-add'}
+        <button type="button" className={formVisible ? 'ds-btn ds-btn--secondary tc-hero-add' : 'ds-btn tc-hero-add'}
           aria-label="Новый клиент" aria-expanded={formVisible} onClick={onToggle}>
-          {/* одна обёртка: gap флекса ds-btn не встаёт между «Новый» и «клиент» */}
-          <span>+ Новый<span className="tc-hero-add-tail"> клиент</span></span>
+          + Новый
         </button>
       </div>
-      {total > 0 && (
-        <div className="tc-counts">
-          <span className="tc-count-total"><b>{total}</b> в работе</span>
-          {sessions > 0 && <span><b>{sessions}</b> {pluralRu(sessions, 'встреча', 'встречи', 'встреч')} сегодня</span>}
-          {attention > 0 && <span className="tc-count-warn"><b>{attention}</b> {pluralRu(attention, 'требует', 'требуют', 'требуют')} внимания</span>}
-        </div>
-      )}
     </div>
   );
 }

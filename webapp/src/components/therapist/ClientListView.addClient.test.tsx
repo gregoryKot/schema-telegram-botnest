@@ -61,7 +61,7 @@ describe('ClientListView — добавление клиента', () => {
     await act(async () => { fireEvent.click(screen.getByText('Создать карточку')); });
     fireEvent.click(screen.getByText('к списку'));
     expect(nameInput()).toBeNull();
-    expect(screen.getByText('Офлайн')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Анна К\./ }).getAttribute('data-state')).toBe('offline');
   });
 
   it('двойной Enter в поле имени — один запрос, один клиент', async () => {

@@ -130,7 +130,6 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
           loadFailed={loadFailed} onRetry={() => { setLoading(true); loadRoster(); }}
           searchQuery={searchQuery} setSearchQuery={setSearchQuery}
           filterStatus={filterStatus} setFilterStatus={setFilterStatus}
-          digestOf={digests.digestOf}
           openClient={detail.openClient}
           addClient={addClient}
         />
