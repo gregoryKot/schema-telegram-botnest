@@ -103,6 +103,8 @@ let createStatus = 201;
 /** Живых прогонов будильника (merge-train-wake.yml). */
 let wakeLive = 1;
 let gqlFail = 0;
+/** PR, чей update-branch проходит (по умолчанию — 422): голова сменилась, отставания нет. */
+let updateOk = new Set<number>();
 let server: Server;
 let base = '';
 let tmp = '';
@@ -194,6 +196,7 @@ function setup(list: Pull[]): void {
   createStatus = 201;
   wakeLive = 1;
   gqlFail = 0;
+  updateOk = new Set();
 }
 
 const raw = (x: Pull) => ({
@@ -311,8 +314,12 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
         200,
         (files[Number(m[1])] ?? []).map((filename) => ({ filename })),
       );
-    if ((m = p.match(/^\/pulls\/(\d+)\/update-branch$/)))
-      return send(422, { message: 'конфликт' });
+    if ((m = p.match(/^\/pulls\/(\d+)\/update-branch$/))) {
+      if (!updateOk.has(Number(m[1])))
+        return send(422, { message: 'конфликт' });
+      Object.assign(pr(m[1]), { sha: `${pr(m[1]).sha}-m`, behind: 0 });
+      return send(202, {});
+    }
     if ((m = p.match(/^\/pulls\/(\d+)\/merge$/)))
       return send(200, { merged: (pr(m[1]).merged = true) });
     if ((m = p.match(/^\/pulls\/(\d+)$/))) {
@@ -430,7 +437,7 @@ describe('поезд: сборка', () => {
     ).toEqual([
       'failure: Едет в поезде #77, мержит очередь',
       'failure: Едет в поезде #77, мержит очередь',
-      'success: Поезд не ждёт',
+      'failure: Ждёт поезд #77, руками не мержить',
       'success: Поезд не ждёт',
     ]);
   });
@@ -594,7 +601,8 @@ describe('поезд: в пути и на конечной', () => {
       [50, 'success: Поезд не ждёт'],
       [4, parkedNow],
       [5, parkedNow],
-      [6, 'success: Поезд не ждёт'],
+      // Без auto-merge и метки — тоже закрыт: ручной мерж снёс бы поезд.
+      [6, parkedNow],
       [7, parkedNow],
     ]);
   });
@@ -762,6 +770,78 @@ describe('поезд: в пути и на конечной', () => {
     expect(writes.filter((w) => w.includes('/cancel'))).toEqual([
       'POST /actions/runs/501/cancel',
     ]);
+  });
+
+  it('мерж мимо поезда: в тот же поезд влит main, CI и бейслайны заново; не влился — пересборка', async () => {
+    const cars = [car(1), car(2)];
+    setup([...cars, train(cars, { behind: 1 }), car(4)]);
+    updateOk = new Set([50]);
+    runs = { 'sha-50': [{ id: 501, status: 'in_progress' }] };
+    const { out } = await queue();
+    expect(out).toContain('Поезд #50 перезапущен: main ушёл вперёд');
+    expect(touched('PUT ', 'update-branch')).toEqual([50]);
+    expect(touched('PATCH /pulls/')).toEqual([]);
+    expect(created()).toBe(0);
+    expect(touched('POST /issues/', 'перезапущен')).toEqual([50]);
+    expect(writes).toContain('POST /actions/runs/501/cancel');
+    expect(readFileSync(join(tmp, 'output'), 'utf8')).toContain(
+      'train_pr=50\ntrain_ref=merge-train/t',
+    );
+    expect(autoMerge(true)).toEqual([]);
+    expect(autoMerge(false)).toEqual([4]);
+    // Контроль: update-branch отказал — прежний путь, поезд распущен и собран заново.
+    repo({ 1: {}, 2: {} });
+    const again = [car(1), car(2)];
+    setup([...again, train(again, { behind: 1 })]);
+    const { out: rebuilt } = await queue();
+    expect(rebuilt).toContain('свежий main не влился (update-branch HTTP 422)');
+    expect(touched('PATCH /pulls/')).toEqual([50]);
+    expect(created()).toBe(1);
+  });
+
+  it('no-train первым зелёным в ожидании: распущенный поезд не пересобран, PR подтянут один, остальные на стоянке', async () => {
+    repo({ 1: {}, 2: {}, 3: {}, 8: {} });
+    const old = new Date(Date.now() - 7_200_000).toISOString();
+    const cars = [car(1), car(2), car(3)];
+    const solo = car(8, {
+      labels: ['no-train'],
+      checks: checks('success', old),
+    });
+    setup([...cars, train(cars, { checks: red() }), solo]);
+    files = { 1: ['f1.ts'], 2: ['f2.ts'], 3: ['f3.ts'] };
+    notes = { 9001: [{ path: 'f2.ts' }] };
+    updateOk = new Set([8]);
+    const { out } = await queue();
+    expect(out).toContain(
+      '#8 первый в очереди и едет один — поезд не пересобран',
+    );
+    expect(created()).toBe(0);
+    expect(touched('PUT ', 'update-branch')).toEqual([8]);
+    expect(out).toContain('#8 едет отдельным вагоном');
+    expect(autoMerge(true)).toEqual([2, 1, 3]);
+    // Следующий прогон: он в полёте — вышедшие из поезда ждут на стоянке.
+    pulls.find((p) => p.n === 8)!.checks = pending();
+    writes = [];
+    const { out: held } = await queue();
+    expect(held).toContain('#8 в полёте');
+    expect(autoMerge(false)).toEqual([1, 2, 3]);
+    // Контроль: no-train позеленел позже пассажиров — поезд собран заново без него.
+    const later = [car(1), car(2), car(3)];
+    setup([
+      ...later,
+      train(later, { checks: red() }),
+      car(8, {
+        labels: ['no-train'],
+        checks: checks('success', new Date().toISOString()),
+      }),
+    ]);
+    files = { 1: ['f1.ts'], 2: ['f2.ts'], 3: ['f3.ts'] };
+    notes = { 9001: [{ path: 'f2.ts' }] };
+    const { out: next } = await queue();
+    expect(next).not.toContain('едет один');
+    expect(pulls.find((p) => p.n === 77)!.body).toContain(
+      mark(later[0], later[2]),
+    );
   });
 
   /** В ветку b-N пассажира влит свежий main (как делают рабочие сессии); `extra` — ещё и свой коммит сверху. */
@@ -1010,6 +1090,7 @@ describe('поезд: правила', () => {
       ['merge-train.mjs', 'merge-train-park.mjs'],
       ['merge-train.mjs', 'merge-train-proof.mjs'],
       ['merge-train.mjs', 'merge-train-stops.mjs'],
+      ['merge-train.mjs', 'merge-train-restart.mjs'],
       ['merge-train-build.mjs', 'merge-queue-git.mjs'],
       ['merge-train-depart.mjs', 'merge-train-build.mjs'],
     ])
