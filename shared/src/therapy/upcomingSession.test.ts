@@ -1,10 +1,7 @@
 // Прошедшая nextSession не должна жить «следующей сессией»: при днях встреч
 // она переезжает на ближайший такой день с тем же временем.
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import {
-  isSessionToday,
-  upcomingSession,
-} from './upcomingSession';
+import { isSessionToday, upcomingSession } from './upcomingSession';
 import { forEachTimeZone, withTimeZone } from '../utils/timeZone.test-helpers';
 
 // 2026-10-26 — понедельник, 2026-10-17 и 2026-10-31 — субботы.

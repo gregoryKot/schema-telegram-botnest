@@ -26,10 +26,7 @@ const task = (id: number, over: Partial<UserTask> = {}): UserTask => ({
   ...over,
 });
 
-function setup(
-  api: TherapistTaskApi,
-  initial: UserTask[],
-) {
+function setup(api: TherapistTaskApi, initial: UserTask[]) {
   return renderHook(() => {
     const [tasks, setTasks] = useState(initial);
     return { tasks, ...useTherapistTaskActions(api, setTasks) };
