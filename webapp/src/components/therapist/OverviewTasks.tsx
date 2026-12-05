@@ -5,7 +5,7 @@ import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { BlankChip, BlankRow, BlankRows } from './blank/BlankRow';
 import { BlankSection } from './blank/BlankSection';
 import { TASK_ROWS, moreLabel, overviewTasks } from './overviewTasksModel';
-import { isOpenStatus, taskMeta, taskStatus } from './taskModel';
+import { isOpenStatus, taskStatus } from './taskModel'; import { taskDueLabel } from './tasksTabModel';
 import { TaskArt } from './TabTitle';
 import { TaskTitleText } from './TaskTitleText';
 
@@ -23,7 +23,7 @@ export function OverviewTasks({ tasks, onAll }: { tasks: readonly UserTask[]; on
         {rows.slice(0, rows.length - hidden).map((t) => {
           const status = taskStatus(t, today);
           return <BlankRow key={t.id} lead={<BlankChip hue={ENTITY_LOOK.task.hue}><TaskArt task={t} pending={status !== 'done'} /></BlankChip>} title={<TaskTitleText task={t} />}
-            right={status === 'overdue' ? `срок прошёл ${taskMeta(t, status, today).replace(/^до /, '')}` : taskMeta(t, status, today)} att={status === 'overdue'} done={!isOpenStatus(status)} />;
+            right={taskDueLabel(t, status, today)} att={status === 'overdue'} done={!isOpenStatus(status)} />;
         })}
       </BlankRows>
       {hidden > 0 && <button type="button" className="ds-link tcp-more tcp-blank-more" onClick={() => setAll(true)}>{moreLabel(hidden, done)}</button>}

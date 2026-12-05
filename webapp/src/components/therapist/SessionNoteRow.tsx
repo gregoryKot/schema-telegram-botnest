@@ -7,7 +7,7 @@ import { SessionNoteExtras } from './SessionNoteExtras';
 import { notePreview } from './sessionArchiveModel';
 import type { NamedMode } from './useCustomModeNames';
 
-const CLASSES = { root: 'tsd-fold', btn: 'ds-list-row ds-list-row--hover tsd-fold-head', label: 'tsd-date', chev: 'ds-fold-chev tsd-chev', body: 'tsd-fold-body' };
+const CLASSES = { root: 'tb-sn', btn: 'ds-list-row ds-list-row--hover tb-sn-head', label: 'tb-sn-date', chev: 'ds-fold-chev tb-sn-chev', body: 'tb-sn-body' };
 
 interface Props {
   note: TherapistNote;
@@ -33,8 +33,8 @@ export function SessionNoteRow({ note, number, focus, open, rowRef, onDelete, cu
         classes={CLASSES} className={focus ? 'tsd-fold--focus' : undefined} open={shown} onToggle={() => setShown(!shown)}
         title={fmtDate(note.date)}
         sub={<>
-          {number !== undefined && <span className="tsd-num">Сессия {number}</span>}
-          {!shown && <span className="tsd-preview">{notePreview(note.text ?? '')}</span>}
+          {!shown && <span className="tb-sn-prev">{notePreview(note.text ?? '')}</span>}
+          {number !== undefined && <span className="tb-sn-num">Сессия {number}</span>}
         </>}
       >
         {note.text && <div className="tsd-text">{note.text}</div>}

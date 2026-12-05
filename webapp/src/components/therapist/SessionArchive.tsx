@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { fmtDate } from '../../utils/format';
 import { sessionNumbers } from './sessionNumbers';
 import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
-import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { NotesTruncationHint } from '../../../../shared/src/therapy/NotesTruncationHint';
 import type { TherapistNotesPage } from '../../../../shared/src/therapy/notesPage';
 import { Sign } from './SignArt';
+import { BlankSection } from './blank/BlankSection';
 import { SessionNoteRow } from './SessionNoteRow'; import { useSessionPlanTitles } from './useSessionPlanTitles';
 import { EarlySessionNote } from './EarlySessionNote';
 import { latestNote } from './sessionArchiveModel';
@@ -44,19 +44,18 @@ export function SessionArchive({ page, removeNote, takeFocus, customModes, clien
     return true;
   };
   return (
-    <div className="tsd-archive">
-      {total > 0 && /* пусто — одна строка «Заметок пока нет» без «Архив · 0» */ <div className="ds-label tsd-archive-label">Архив · {total} {pluralRu(total, 'заметка', 'заметки', 'заметок')}</div>}
+    <BlankSection sign="talk_past" title="Прошлые сессии" meta={total > 0 ? total : undefined /* пусто — одна строка «Заметок пока нет» без «0» */}>
       <NotesTruncationHint page={page} />
       {notes.length === 0 ? (
         // Пусто — тихо: знак строкой и текст; знак — Pebbles, как у формы и «Заметки сессии» на «Обзоре» (r1).
         <p className="ds-empty tb-empty-row"><Sign kind="pebbles" />Заметок пока нет</p>
       ) : (
-        notes.map(note => (
+        <div className="tcp-rows">{notes.map(note => (
           <SessionNoteRow
             key={note.id} note={note} number={numbers.get(note.id)} focus={note.id === focusId} open={note.id === openId} rowRef={note.id === focusId ? focusRef : undefined}
             onDelete={() => setConfirmNote({ id: note.id, date: note.date, number: numbers.get(note.id) })} customModes={customModes} planTitles={planTitles} onOpenPlan={onOpenPlan}
           />
-        ))
+        ))}</div>
       )}
       {early && <EarlySessionNote clientId={clientId} noteId={focusId} onDelete={f => setConfirmNote({ id: f.note.id, date: f.note.date, number: f.number })} />}
       {confirmNote && (
@@ -70,6 +69,6 @@ export function SessionArchive({ page, removeNote, takeFocus, customModes, clien
           onCancel={() => setConfirmNote(null)}
         />
       )}
-    </div>
+    </BlankSection>
   );
 }

@@ -74,7 +74,7 @@ describe('ClientSessionsTab — композер и таймлайн', () => {
         total: 2,
       },
     });
-    expect(screen.getByText('Архив · 2 заметки')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Прошлые сессии' }).querySelector('.tcp-blank-h small')?.textContent).toBe('2');
     expect(screen.getByText('Сессия 2')).toBeTruthy();
     expect(screen.getByText('Сессия 1')).toBeTruthy();
   });
