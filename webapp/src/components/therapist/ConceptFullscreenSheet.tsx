@@ -26,8 +26,8 @@ interface Props {
   children: ReactNode;
 }
 
-/** goBack листа (useHistorySheet): закрыть лист и всё, что над ним; `then` — когда запись снята. */
-export type SheetBack = (then?: () => void) => void;
+/** goBack листа (useHistorySheet): закрыть лист и всё, что над ним; `then` — когда запись снята; `whole` — и все листы под ним. */
+export type SheetBack = (then?: () => void, opts?: { whole?: boolean }) => void;
 
 /** Слой листов концептуализации; «Новое задание» из подсказок встаёт на него же, позже в DOM. */
 export const CONCEPT_SHEET_Z = 250;
