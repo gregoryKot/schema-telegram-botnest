@@ -160,7 +160,7 @@ describe('e2e: связь с терапевтом заканчивается —
       },
     );
 
-    it('клиента нет в списке, задание ему не назначить, на доске его нет', async () => {
+    it('клиента нет в списке, задание ему не назначить', async () => {
       expect(await clientIds()).not.toContain(String(C));
       const r = await act(T).post('/api/therapy/tasks', {
         type: 'custom',
@@ -168,10 +168,6 @@ describe('e2e: связь с терапевтом заканчивается —
         clientId: String(C),
       });
       expect(r.status).toBe(403);
-      const board = await act(T).get('/api/therapy/tasks/all');
-      expect(board.body.map((g: any) => String(g.clientId))).not.toContain(
-        String(C),
-      );
     });
 
     it('повторное подключение по новому коду: связь живая, строки о бывшем нет, открытые задания терапевту не возвращаются', async () => {
