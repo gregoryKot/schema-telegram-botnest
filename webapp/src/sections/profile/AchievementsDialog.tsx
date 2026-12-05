@@ -19,12 +19,12 @@ export function AchievementsDialog({ achievements, currentStreak, totalDays, onS
   const select = (id: string) => goBack(() => onSelect(id));
   const earned = achievements.filter(a => a.earned).length;
   return (
-    <Dialog label="Достижения" maxWidth={680} closeOnEscape onClose={goBack}>
-      <div className="cpf-paper-dlg cpf-paper-dlg--list">
+    <Dialog label="Достижения" maxWidth={680} closeOnEscape onClose={goBack}><div className="cpf-paper-dlg cpf-paper-dlg--list">
         <div className="ds-head-row cpf-dlg-head">
           <h2 className="dialog-title cpf-dlg-title">Достижения</h2>
           <span className="ds-sub cpf-dlg-count">{earned} из {achievements.length}</span>
           <AchievementsShare achievements={achievements} />
+          <button type="button" className="ds-link cpf-dlg-close" onClick={() => goBack()}>Закрыть</button>
         </div>
         <div className="cpf-dlg-grid">
           {achievements.map(a => <AchievementTile key={a.id} achievement={a} currentStreak={currentStreak} totalDays={totalDays} onSelect={select} />)}

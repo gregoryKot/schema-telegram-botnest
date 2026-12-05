@@ -30,6 +30,7 @@
   .cm-body > .cm-crisis { justify-content: center; min-height: 48px; }
   .cm-body > .cm-crisis .ds-chev { display: none; }
   /* Список и кризисная кнопка — колонкой 720 у левого края рамки; на 1344 стрелка уезжала от текста (#925). */
+  .cm-body { max-width: 720px; width: 100%; box-sizing: border-box; }
   .cm-body > .cm-group, .cm-body > .cm-crisis, .cm-body > .cm-service { max-width: 720px; width: 100%; box-sizing: border-box; }
   /* Мои паттерны, Практики, Профиль дублируют левое меню. */
   .cm-phone-only { display: none; }
