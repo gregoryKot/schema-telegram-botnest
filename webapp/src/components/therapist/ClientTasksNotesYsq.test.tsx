@@ -23,17 +23,21 @@ const ysqData: ClientData = {
   name: null, mySchemaIds: [], myModeIds: [], ysqActiveSchemaIds: [], ysqHistory: [YSQ_RUN], ysqCompletedAt: YSQ_RUN.completedAt,
 };
 
-/** «Сделанные и закрытые» свёрнуты: раскрыть, чтобы увидеть их строки. */
-const openClosed = () => fireEvent.click(screen.getByRole('button', { name: /Сделанные и закрытые/ }));
 
 describe('ClientTasksTab', () => {
   it('считает активные, склоняет подпись', () => {
     const detail = detailOf({ clientTasks: [task(1, {}), task(2, {}), task(3, { done: true, completedAt: '2026-10-05T10:00:00Z' })] });
     render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
-    expect(screen.getByText('2 активных')).toBeTruthy();
-    expect(screen.queryByText('Выполнено')).toBeNull(); // сделанные — в свёртке
-    openClosed();
-    expect(screen.getByText('Выполнено')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Задания' }).querySelector('.tcp-blank-h small')?.textContent).toBe('2'); // число — активные, без сделанных
+    expect(screen.getByText(/^выполнено 5 октября/)).toBeTruthy(); // сделанное — строкой под активными, статус в правой подписи
+  });
+
+  it('закрытых больше трёх — остальные за «Ещё N», по тапу показываются', () => {
+    const closed = [1, 2, 3, 4, 5].map((i) => task(i, { done: true, completedAt: `2026-10-0${i}T10:00:00Z` }));
+    const { container } = render(<ClientTasksTab detail={detailOf({ clientTasks: closed })} onAssign={vi.fn()} />);
+    expect(container.querySelectorAll('.tcp-row')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: /Ещё 2 сделанных и закрытых/ }));
+    expect(container.querySelectorAll('.tcp-row')).toHaveLength(5);
   });
 
   // QA 2026-10-26: все четыре шаблона открывали лист с «Трекером потребностей».
@@ -54,24 +58,22 @@ describe('ClientTasksTab', () => {
     expect(screen.getByText('Нет назначенных заданий')).toBeTruthy();
   });
 
-  // QA 2026-11: квадрат 22×22 с рамкой акцента слева выглядел чекбоксом, но
-  // на нажатие не отвечал — терапевт задание клиента не отмечает. Статус — один
-  // тихий ярлык на бумаге (pp-tag, b31) под названием, нажимаемого на вид квадрата нет.
-  it('статус задания — ярлык pp-tag только у отличного от «В работе», квадрата-«чекбокса» нет', () => {
+  // QA 2026-11: квадрат 22×22 с рамкой акцента слева выглядел чекбоксом, но на нажатие не отвечал — терапевт задание
+  // клиента не отмечает. Статус — срок или «выполнено …» справа, нажимаемого на вид квадрата нет.
+  it('строка задания — знак слева, срок справа; ярлыка статуса и квадрата-«чекбокса» нет', () => {
     const detail = detailOf({ clientTasks: [task(1, {}), task(2, { done: true, completedAt: '2026-10-05T10:00:00Z' })], setShowAssign: vi.fn() });
     const { container } = render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
-    openClosed();
     expect(container.querySelector('.tb-check')).toBeNull();
-    const rows = [...container.querySelectorAll('.tb-task')];
+    const rows = [...container.querySelectorAll('.tcp-row')];
     expect(rows).toHaveLength(2);
-    expect(rows.map((row) => row.querySelectorAll('.pp-tag').length)).toEqual([0, 1]);
     for (const row of rows) {
-      expect(row.querySelector('.ds-badge')).toBeNull();
+      expect(row.querySelector('.pp-tag, .ds-badge')).toBeNull();
       expect(row.querySelector('[role="checkbox"], input[type="checkbox"]')).toBeNull();
-      expect(row.firstElementChild?.className).toBe('pp-row-art'); // знак задания, дальше основной блок
-      expect(row.querySelector('.cp-task-body')).not.toBeNull();
+      expect(row.firstElementChild?.className).toBe('tcp-row-lead');
     }
-    expect(rows.map(r => r.querySelector('.pp-tag')?.textContent)).toEqual([undefined, 'Выполнено']);
+    const right = rows.map(r => r.querySelector('.tcp-row-r')?.textContent ?? '');
+    expect(right[0]).toMatch(/^назначено 1 октября/);
+    expect(right[1]).toBe('выполнено 5 октября');
   });
 
   // Регрессия: терапевт видел сырой id режима «invincible_oc» вместо
@@ -96,8 +98,7 @@ describe('ClientTasksTab — «не вышло» и прогресс серии'
       setShowAssign: vi.fn(),
     });
     render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
-    expect(screen.getByText('1 активное')).toBeTruthy();
-    openClosed();
+    expect(screen.getByRole('region', { name: 'Задания' }).querySelector('.tcp-blank-h small')?.textContent).toBe('1');
     expect(screen.getByText('Не вышло')).toBeTruthy();
     expect(screen.getByText('закрыто 5 октября · 1 из 3 дней')).toBeTruthy();
     const rows = screen.getAllByText(/открытое|Отмечать потребности/).map(n => n.textContent);

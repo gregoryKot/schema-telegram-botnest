@@ -1,6 +1,5 @@
 /* Вкладки карточки клиента: Сессии, Задания, YSQ (префикс tb-). Заголовка вкладки нет — имя уже во вкладке шапки.
    Пустые состояния — ds-empty, иконочные кнопки — ds-btn--icon (cabinet.css); здесь только раскладка. */
-.tb-page--narrow { max-width: 900px; }
 .tb-page--ysq { max-width: 1000px; }
 .tb-hint { font-size: 12px; color: var(--text-sub); }
 .tb-meta { font-size: 12px; color: var(--text-faint); }
@@ -17,47 +16,10 @@
 .ds-btn--icon.tb-del { color: var(--text-muted); }
 @media (hover: hover) { .ds-btn--icon.tb-del:hover { background: var(--paper-sunk); color: var(--text); } }
 
-/* ── Задания ──────────────────────────────────────────────────────────── */
-.tb-tasks { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 30%, 340px); align-items: start; column-gap: 48px; max-width: var(--tk-max); }
-@media (max-width: 1023px) { .tb-tasks { grid-template-columns: minmax(0, 1fr); } }
 .tb-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
-.tb-col--tight { gap: 12px; }
 
-/* Список — строки между тонкими линиями прямо на фоне страницы, без листа и тени; строка внутри — без своей бумаги. */
-.tb-task-list { gap: 0; border-bottom: 1px solid var(--panel-line); }
-.tb-task-list > .ds-card.tb-task { background: none; border: 0; border-radius: 0; box-shadow: none; border-top: 1px solid var(--panel-line); }
-/* Строка задания — общая .cp-task (task-row.css, слот .cp-task-acts); здесь только своё терапевта:
-   название полным текстом, срок и тихий ярлык статуса (TaskStatusBadge paper) строкой под ним. Квадрат-«чекбокс»
-   слева убран давно: он выглядел нажимаемым, а терапевт задание клиента не отмечает. */
-.tb-task-text { font-weight: 600; line-height: 1.4; }
-.cp-task--done .tb-task-text { text-decoration: line-through; }
-/* Выполненное у терапевта приглушено цветом текста, а не opacity (L6): .cp-task--done { opacity: .6 } клиента
-   роняла «выполнено 9 ноя» до 2.42:1. Строка клиента (task-row.css) не меняется. */
-.tb-task.cp-task--done { opacity: 1; }
-.tb-task.cp-task--done .tb-task-text { color: var(--text-sub); font-weight: 500; }
-.tb-task.cp-task--done .pp-row-art { opacity: .7; }
-.tb-task-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; }
-/* Список уже 340px (320/360, r2): срок и ярлык статуса не помещаются в одну строку рядом с меню «···» у всех строк —
-   ярлык прыгал (у одной строки рядом со сроком, у пяти — под ним). Ярлык всегда под сроком — одно место. */
-@container cp-task-list (max-width: 340px) {
-  .tb-task-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
-}
 /* Корзина — 44 и на компьютере (ds-btn--icon там 40): тап-цель ≥44. */
 .ds-btn--icon.tb-del { width: 44px; height: 44px; }
-/* Шаблоны (AssignTemplateTiles) — строки между линиями: знак, заголовок, подпись под ним; вся строка — кнопка ≥44. */
-.tb-tpls { display: flex; flex-direction: column; border-bottom: 1px solid var(--panel-line); }
-.tb-tpl {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "art title" "art sub";
-  align-items: center; column-gap: 12px; row-gap: 2px; min-height: 44px; box-sizing: border-box;
-  padding: 12px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; text-align: left; cursor: pointer; font-family: var(--sans);
-}
-.tb-tpl-art { grid-area: art; justify-content: flex-start; }
-.tb-tpl-title { grid-area: title; }
-.tb-tpl-sub { grid-area: sub; }
-@media (hover: hover) { .tb-tpl:hover .tb-tpl-title { text-decoration: underline; text-underline-offset: 3px; } }
-.tb-tpl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tb-tpl-title { font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--text); overflow-wrap: break-word; text-wrap: balance; }
-.tb-tpl-sub { font-size: 13px; line-height: 1.45; color: var(--text-sub); overflow-wrap: break-word; }
 /* «На сессиях» — журнал техник (#995, TechniqueJournalBlock): день слева один раз,
    справа строки-кнопки «Техника — Режим» (зона 44 по высоте); подчёркнутое
    название — как техника в листе подсказок (.tcp-guide-link). */

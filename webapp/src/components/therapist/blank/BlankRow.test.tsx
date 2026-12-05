@@ -34,4 +34,9 @@ describe('BlankRow', () => {
     expect(screen.getByText('вчера').className).toContain('is-att');
     expect(container.querySelector('.tcp-row')?.className).toContain('is-done');
   });
+
+  it('actions — отдельная ячейка после правого значения', () => {
+    const { container } = render(<BlankRow title="Т" right="до 8 дек" actions={<button type="button">Готово</button>} />);
+    expect(container.querySelector('.tcp-row--acts > .tcp-row-r + .tcp-row-acts button')?.textContent).toBe('Готово');
+  });
 });
