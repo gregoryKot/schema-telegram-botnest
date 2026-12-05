@@ -34,7 +34,7 @@ function setup() {
     {} as BotAdminStatsService,
     {} as StatsReportService,
     {} as HealthyAdultService,
-    searchEngines as unknown as SearchEnginesMetricsService,
+    searchEngines,
     config,
   );
   return { controller, analytics, searchEngines };
