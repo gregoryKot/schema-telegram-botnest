@@ -11,6 +11,9 @@
 .tcp-row--nolead { grid-template-columns: minmax(0, 1fr) auto; }
 .tcp-row--tap { cursor: pointer; }
 .tcp-row--acts { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.tcp-row--acts { align-items: start; } /* срок и «···» — на уровне первой строки названия */
+.tcp-row--acts > .tcp-row-r { padding-top: 5px; }
+.tcp-row--acts > .tcp-row-acts { margin-top: -10px; }
 .tcp-row-acts { display: flex; align-items: center; gap: var(--space-8); }
 .tcp-row b { display: block; font: 400 18px/1.3 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .tcp-row.is-done b { color: var(--text-faint); }
@@ -36,7 +39,8 @@
   .tcp-row { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; }
   .tcp-row > .tcp-row-r { grid-column: 2; white-space: normal; }
   .tcp-row--acts { grid-template-columns: auto minmax(0, 1fr); }
-  .tcp-row--acts > .tcp-row-acts { grid-column: 2; flex-wrap: wrap; }
+  .tcp-row--acts > .tcp-row-r { padding-top: 0; }
+  .tcp-row--acts > .tcp-row-acts { grid-column: 2; flex-wrap: wrap; margin-top: 0; }
   .tcp-row--nolead { grid-template-columns: minmax(0, 1fr) auto; }
   .tcp-row--nolead > .tcp-row-r { grid-column: 2; white-space: nowrap; }
   .tcp-sheet-text p { font-size: 18px; }

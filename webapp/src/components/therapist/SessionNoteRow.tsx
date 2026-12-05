@@ -24,7 +24,7 @@ interface Props {
   onOpenPlan?: () => void;
 }
 
-/** Строка архива заметок — свёртка: дата, номер сессии и первая фраза; раскрытая — текст, «Что делали», «Из плана» и удаление. */
+/** Строка архива заметок — свёртка: дата, первая фраза и номер сессии; раскрытая — полный текст на месте фразы, под ним «Что делали», «Из плана» и удаление. */
 export function SessionNoteRow({ note, number, focus, open, rowRef, onDelete, customModes, planTitles, onOpenPlan }: Props) {
   const [shown, setShown] = useState(!!(open || focus));
   return (
@@ -33,11 +33,10 @@ export function SessionNoteRow({ note, number, focus, open, rowRef, onDelete, cu
         classes={CLASSES} className={focus ? 'tsd-fold--focus' : undefined} open={shown} onToggle={() => setShown(!shown)}
         title={fmtDate(note.date)}
         sub={<>
-          {!shown && <span className="tb-sn-prev">{notePreview(note.text ?? '')}</span>}
+          <span className={shown ? 'tb-sn-prev tsd-text' : 'tb-sn-prev'}>{shown ? note.text : notePreview(note.text ?? '')}</span>
           {number !== undefined && <span className="tb-sn-num">Сессия {number}</span>}
         </>}
       >
-        {note.text && <div className="tsd-text">{note.text}</div>}
         <SessionNoteExtras note={note} customModes={customModes} planTitles={planTitles} onOpenPlan={onOpenPlan} />
         {onDelete && (
           <div className="tsd-row-acts">
