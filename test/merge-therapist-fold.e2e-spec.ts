@@ -97,4 +97,29 @@ describeOnRealDb('e2e: слияние терапевта не теряет за�
       'этап source',
     ]);
   });
+  it('колесо и карта режимов source при конфликте пары не теряются', async () => {
+    const wheel = [{ needId: 'attachment', ratings: { now: 3 }, notes: {} }];
+    const nodes = [{ id: 'n-src' }];
+    await prisma.clientConceptualization.create({
+      data: {
+        therapistId: S,
+        clientId: X,
+        needLinks: wheel,
+        modeMapNodes: nodes,
+      },
+    });
+    await prisma.clientConceptualization.create({
+      data: { therapistId: T, clientId: X, modeMapNodes: [{ id: 'n-tgt' }] },
+    });
+    await merge();
+
+    const [row] = await prisma.clientConceptualization.findMany({
+      where: { therapistId: T, clientId: X },
+    });
+    expect(row.needLinks).toEqual(wheel); // у target колеса не было — переехало
+    expect(row.modeMapNodes).toEqual([{ id: 'n-tgt' }]);
+    expect(
+      (row.history as { modeMapNodes?: unknown }[])[0].modeMapNodes,
+    ).toEqual(nodes);
+  });
 });
