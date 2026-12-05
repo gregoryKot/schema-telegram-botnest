@@ -14,6 +14,7 @@
 .tcp-row--acts { align-items: start; } /* срок и «···» — на уровне первой строки названия */
 .tcp-row--acts > .tcp-row-r { padding-top: 5px; }
 .tcp-row--acts > .tcp-row-acts { margin-top: -10px; }
+.tcp-row--nolead.tcp-row--acts { grid-template-columns: minmax(0, 1fr) auto auto; }
 .tcp-row-acts { display: flex; align-items: center; gap: var(--space-8); }
 .tcp-row b { display: block; font: 400 18px/1.3 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .tcp-row.is-done b { color: var(--text-faint); }
@@ -46,6 +47,11 @@
   .tcp-row--acts > .tcp-row-acts { grid-column: 3; margin-block: -10px; flex-wrap: wrap; justify-content: flex-end; }
   .tcp-row--nolead { grid-template-columns: minmax(0, 1fr) auto; }
   .tcp-row--nolead > .tcp-row-r { grid-column: 2; white-space: nowrap; }
+  /* строка без знака слева: название на всю ширину, ниже справа налево — срок и действия */
+  .tcp-row--nolead.tcp-row--acts { grid-template-columns: minmax(0, 1fr) auto; }
+  .tcp-row--nolead.tcp-row--acts > :first-child { grid-column: 1 / -1; }
+  .tcp-row--nolead.tcp-row--acts > .tcp-row-r { grid-column: 1; white-space: nowrap; }
+  .tcp-row--nolead.tcp-row--acts > .tcp-row-acts { grid-column: 2; margin-block: -10px; }
   .tcp-sheet-text p { font-size: 18px; }
   .tcp-sheet-text p.tcp-sheet-big { font-size: 23px; }
 }

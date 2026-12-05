@@ -1,22 +1,21 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 
 export interface BlankRowProps {
-  /** Слева: знак, плашка-знак, дата со знаком. */
-  lead?: ReactNode;
+  lead?: ReactNode; // слева: знак, плашка-знак, дата со знаком
   title: ReactNode;
   sub?: ReactNode;
-  /** Справа мелким: срок, тип записи, число. */
-  right?: ReactNode;
+  right?: ReactNode; // справа мелким: срок, тип записи, число
   att?: boolean; // внимание (просрочено): правое значение акцентным цветом
   done?: boolean; // сделано: заголовок бледнее
   actions?: ReactNode; // кнопки строки: ячейка после `right`, на узком экране — строкой под текстом; без `onClick`
-  /** Строка ведёт куда-то — это кнопка с зоной нажатия ≥44. */
-  onClick?: () => void;
+  onClick?: () => void; // строка ведёт куда-то — это кнопка с зоной нажатия ≥44
+  className?: string;
+  rowProps?: HTMLAttributes<HTMLElement>; // у кнопки — aria-*, у обычной строки — перетаскивание
 }
 
 /** Строка «бланка»: волосяной разделитель сверху, lead · заголовок с подписью · правое значение. */
-export function BlankRow({ lead, title, sub, right, att, done, actions, onClick }: BlankRowProps) {
-  const cls = ['tcp-row', done && 'is-done', !lead && 'tcp-row--nolead', actions && 'tcp-row--acts'].filter(Boolean).join(' ');
+export function BlankRow({ lead, title, sub, right, att, done, actions, onClick, className, rowProps }: BlankRowProps) {
+  const cls = ['tcp-row', className, done && 'is-done', !lead && 'tcp-row--nolead', actions && 'tcp-row--acts'].filter(Boolean).join(' ');
   const body = (
     <>
       {lead && <span className="tcp-row-lead">{lead}</span>}
@@ -26,8 +25,8 @@ export function BlankRow({ lead, title, sub, right, att, done, actions, onClick 
     </>
   );
   return onClick
-    ? <button type="button" className={`${cls} tcp-row--tap`} onClick={onClick}>{body}</button>
-    : <div className={cls}>{body}</div>;
+    ? <button type="button" {...rowProps} className={`${cls} tcp-row--tap`} onClick={onClick}>{body}</button>
+    : <div {...rowProps} className={cls}>{body}</div>;
 }
 
 export const BlankRows = ({ children }: { children: ReactNode }) => <div className="tcp-rows">{children}</div>;
