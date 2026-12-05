@@ -5,6 +5,7 @@ import { AnalyticsAdminController } from './analytics-admin.controller';
 import type { AdminAnalyticsService } from '../analytics/admin/admin-analytics.service';
 import type { BotAdminStatsService } from '../bot/bot.admin-stats.service';
 import type { HealthyAdultService } from '../bot/healthy-adult.service';
+import type { SearchEnginesMetricsService } from '../bot/search-engines-metrics.service';
 import type { StatsReportService } from '../bot/stats-report.service';
 import { STATS_SECTIONS } from '../bot/stats-sections';
 import { collectMainStats, collectStatsSection } from './stats-screens';
@@ -24,15 +25,19 @@ function setup() {
   } as unknown as jest.Mocked<
     Pick<AdminAnalyticsService, 'overview' | 'therapists' | 'people'>
   >;
+  const searchEngines = {
+    data: jest.fn().mockResolvedValue({ s: 1 }),
+  } as unknown as jest.Mocked<Pick<SearchEnginesMetricsService, 'data'>>;
   const config = { get: jest.fn(() => KEY) } as unknown as ConfigService;
   const controller = new AnalyticsAdminController(
     analytics,
     {} as BotAdminStatsService,
     {} as StatsReportService,
     {} as HealthyAdultService,
+    searchEngines as unknown as SearchEnginesMetricsService,
     config,
   );
-  return { controller, analytics };
+  return { controller, analytics, searchEngines };
 }
 
 describe('AnalyticsAdminController', () => {
@@ -41,12 +46,13 @@ describe('AnalyticsAdminController', () => {
   it.each(['wrong-key', '', undefined])(
     'ключ %p отвергается на всех ручках, сервисы не вызваны',
     async (bad) => {
-      const { controller, analytics } = setup();
+      const { controller, analytics, searchEngines } = setup();
       const k = bad as string;
       const calls = [
         () => controller.overview({}, k),
         () => controller.therapists({}, k),
         () => controller.people({}, k),
+        () => controller.searchEngineStats(k),
         () => controller.sections(k),
         () => controller.section('main', k),
       ];
@@ -55,6 +61,7 @@ describe('AnalyticsAdminController', () => {
       expect(analytics.overview).not.toHaveBeenCalled();
       expect(analytics.therapists).not.toHaveBeenCalled();
       expect(analytics.people).not.toHaveBeenCalled();
+      expect(searchEngines.data).not.toHaveBeenCalled();
       expect(collectMainStats).not.toHaveBeenCalled();
       expect(collectStatsSection).not.toHaveBeenCalled();
     },
@@ -70,6 +77,12 @@ describe('AnalyticsAdminController', () => {
       expect(analytics[name]).toHaveBeenLastCalledWith(30);
     },
   );
+
+  it('search-engines: с верным ключом отдаёт data() сервиса', async () => {
+    const { controller, searchEngines } = setup();
+    await expect(controller.searchEngineStats(KEY)).resolves.toEqual({ s: 1 });
+    expect(searchEngines.data).toHaveBeenCalledTimes(1);
+  });
 
   it('sections: сначала main, затем разделы только с id и title', () => {
     const { controller } = setup();
