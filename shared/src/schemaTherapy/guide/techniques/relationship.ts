@@ -9,6 +9,7 @@ import * as camb from './limitSettingCambridge';
 export const buildRelationshipTechniques: TechniqueGuideBuilder = (tr) => [
   {
     id: 'limit_setting',
+    divergenceIds: ['limits_or_confrontation'],
     group: 'relationship',
     name: 'Установление границ',
     summary:

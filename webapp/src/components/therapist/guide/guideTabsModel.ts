@@ -38,7 +38,7 @@ const LAYOUT: Record<TabbedKind, [GuideTabId, string[]][]> = {
   concern: [
     ['brief', ['goal', 'modeModel', 'modeIds', 'schemaIds']],
     ['diagnosis', ['criteria', 'origins', 'comorbidity', 'differential', 'bodyImage']],
-    ['session', ['voice', 'techniques', 'inSession', 'relationship', 'crisis', 'psychoeducation', 'formats', 'course']],
+    ['session', ['voice', 'techniques', 'inSession', 'relationship', 'crisis', 'psychoeducation', 'formats', 'course', 'divergences']],
     ['theory', ['stuck', 'evidence']],
   ],
 };
