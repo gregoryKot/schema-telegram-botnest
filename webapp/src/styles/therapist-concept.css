@@ -57,9 +57,7 @@
   .tcp-brief-opts { gap: 0 18px; }
   .tcp-brief-grid { gap: 28px; }
 }
-/* Выбор схем и режимов бланка и тихие «+»; строка записи справочника — название и слова клиента одной строкой. */
-.gr-fold-body .gr-leaf.gr-leaf--record { min-height: 56px; }
-.gr-leaf--record .ds-list-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; font-size: 13px; line-height: 1.4; color: var(--text-sub); }
+/* Выбор схем и режимов бланка и тихие «+». */
 .ds-link.tcp-add, .ds-link.tcp-guide-link { align-self: flex-start; min-height: 44px; font-size: 14px; color: var(--text-sub); }
 .tcp-picker { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
 .ds-btn.tcp-picker-done { align-self: flex-start; min-height: 44px; }
