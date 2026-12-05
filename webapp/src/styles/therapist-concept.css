@@ -8,6 +8,10 @@
 .tcp-panel { padding-top: 16px; }
 /* «Коротко» — во всю колонку (цикл в ряд); остальные разделы и панели «⋯» — шириной списка справочника. */
 .tcp-panel > :not(.tcp-brief), .tcp-col > .tcp-extra { max-width: 690px; }
+/* Список зажат 690px, а контейнерный запрос ≥1080 считается по широкому предку: три плитки по ~220px рвут заголовок — здесь две. */
+@container (min-width: 1080px) {
+  .tcp-panel .gr-list--cards .gr-rows, .tcp-panel .gr-list--tiles .gr-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 /* Пункт меню: иконка действия слева, справа название и подсказка под ним (подсказка переносится): ширина 220 — у .ds-menu, тап-цель 44 — у .ds-menu-item. */
 .tcp-menu .ds-menu-item { align-items: flex-start; gap: 8px; padding: 8px 10px; line-height: 1.3; }
 .tcp-menu-icon { margin-top: 1px; color: var(--text-sub); }

@@ -38,7 +38,7 @@
 .tk-head > .ds-back { align-self: flex-start; margin-bottom: -8px; }
 .tk-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
 .tk-ident { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 4px; }
-.tk-head .tk-name:not(.tk-name--long) { font-size: clamp(30px, 3.4vw, 36px); line-height: 1.05; }
+.tk-head .tk-name:not(.tk-name--long) { font-size: clamp(30px, 3.4vw, 36px); line-height: 1.2; }
 /* Кегль имени — ds-h2; здесь только перенос: до двух строк по пробелам и дефису, целиком. Одной строкой с
    многоточием длинное имя («Константин Константинопольский-Задунайский») не было видно нигде (b30). */
 .tk-name {
