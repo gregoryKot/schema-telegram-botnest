@@ -5,6 +5,7 @@ import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns
 import type { SheetBack } from '../ConceptFullscreenSheet';
 import { GuideSection } from './GuideSection';
 import { GuideDivergences } from './GuideDivergences';
+import { GuideCautions } from './GuideCautions';
 import { modeGuideLook, schemaGuideLook, techniqueGuideLook } from './guideLook';
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuideRelated, type NoteLinkProps, type RelatedGroup } from './GuideRelated';
@@ -43,7 +44,7 @@ export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpen
               <MMIcon name="plus" size={16} />В план клиента
             </button>
           )}
-          {t.cautions?.trim() && <div className="gd-caution"><GuideSection title="Когда не делать" text={t.cautions} address={at('cautions')} /></div>}
+          {t.cautions?.trim() && <div className="gd-caution"><GuideCautions title="Когда не делать" text={t.cautions} address={at('cautions')} /></div>}
         </>
       )}
       tabs={{ kind: 'technique', articleId: t.id, panels: {
