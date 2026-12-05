@@ -26,18 +26,17 @@ interface Props {
   detail: ClientDetail;
   /** Открыть лист назначения; шаблон передаёт тип и текст. */
   onAssign: (preset?: AssignPreset) => void;
-  onTasksChanged?: () => void;
   /** См. TechniqueJournalBlock. */
   takeJournalFocus?: () => boolean;
   onOpenSession?: (noteId: number) => void;
 }
 
 // Задания — то, что клиент делает между сессиями; ниже «На сессиях» — журнал техник (TechniqueJournalBlock).
-export function ClientTasksTab({ detail, onAssign, onTasksChanged, takeJournalFocus, onOpenSession }: Props) {
+export function ClientTasksTab({ detail, onAssign, takeJournalFocus, onOpenSession }: Props) {
   const { clientTasks, setClientTasks, selectedClient, setClientTab } = detail;
   const planItems = useTaskPlanItems(selectedClient?.telegramId, clientTasks);
   const today = todayStr();
-  const actions = useTherapistTaskActions(api, setClientTasks, onTasksChanged); // успех перечитывает доску «Задания»
+  const actions = useTherapistTaskActions(api, setClientTasks);
   // Одна кнопка назначения — «+ Задание» шапки (ClientQuickActions, любая ширина); на вкладке своей нет.
   const [confirmDelete, setConfirmDelete] = useState<UserTask | null>(null);
   // Офлайн-клиенту шаблоны не подходят (shared/tasks/assignCopy): колонки шаблонов нет.

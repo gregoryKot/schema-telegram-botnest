@@ -239,7 +239,6 @@ describe('check-next-session-reads.mjs', () => {
         'src/therapy/therapy-client-side.ts#clientSide:1',
         'src/therapy/therapy-invite-attach.ts#attachOfflineCard:2',
         'src/therapy/session-info-data.ts#sessionInfoData:2',
-        'shared/src/tasks/taskDigest.ts#taskDigest:1',
       ]);
     });
   });
