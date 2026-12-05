@@ -154,8 +154,7 @@ describe('ClientConceptTab: экран «Главное»', () => {
 
   it('черновик сильнее сервера: правка цели во вкладке видна в «Главном»', async () => {
     await openTab();
-    fireEvent.click(screen.getByRole('tab', { name: 'Запрос и цели' }));
-    fireEvent.click(screen.getByRole('button', { name: /(Изменить|Добавить): Цели схема-терапии/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^(Изменить|Добавить): Цель$/ }));
     fireEvent.change(screen.getByPlaceholderText(/Что должно измениться/), { target: { value: 'Вернуть злость' } });
     openBrief();
     expect(within(card('Цели терапии')).getByText('Вернуть злость')).toBeTruthy();

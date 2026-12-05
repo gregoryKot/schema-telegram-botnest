@@ -87,7 +87,6 @@
 .tcp-status-dot.is-on { background: var(--accent); }
 .ds-link.tcp-status-act { min-height: 44px; font-size: 13px; }
 .tcp-head-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-.ds-btn.tcp-schema-btn { min-height: 44px; gap: 8px; }
 .tcp-more .ds-btn--icon { width: 44px; height: 44px; font-size: 20px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   /* Телефон: «Схема» и «⋯» справа в той же строке, статус переносится слева без пустых строк по 44px. */
