@@ -53,6 +53,11 @@ export function planBlock(items: readonly PlanItem[] | null, failed: boolean): P
   return active.length > 0 ? { kind: 'active', items: active } : { kind: 'idle' };
 }
 
+/** В «Картине» есть что показать: схемы, режимы или строка плана (активный или «плана нет»). */
+export function pictureHasRows(schemas: number, modes: number, plan: PlanBlock): boolean {
+  return schemas > 0 || modes > 0 || plan.kind === 'active' || plan.kind === 'empty';
+}
+
 /** Индекс «было → стало»: самый ранний и самый поздний оценённый день начиная с `sinceDay` (null — вся история);
  *  нужны два разных дня, иначе null. */
 export function indexShift(

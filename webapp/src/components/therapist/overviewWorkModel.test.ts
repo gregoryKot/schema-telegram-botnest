@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { TherapistNote } from '../../../../shared/src/apiTypes';
 import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
-import { indexShift, isLongNote, isOverviewEmpty, latestNote, pastLabel, planBlock } from './overviewWorkModel';
+import { indexShift, isLongNote, isOverviewEmpty, latestNote, pastLabel, pictureHasRows, planBlock } from './overviewWorkModel';
 
 const today = '2026-12-03';
 const note = (id: number, date: string, createdAt = `${date}T10:00:00Z`) => ({ id, date, createdAt, text: '' }) as unknown as TherapistNote;
@@ -86,5 +86,15 @@ describe('isOverviewEmpty', () => {
     for (const k of ['goals', 'schemas', 'modes', 'notes', 'diary', 'tasks'] as const) {
       expect(isOverviewEmpty({ ...base, [k]: k === 'goals' ? true : 1 })).toBe(false);
     }
+  });
+});
+
+describe('pictureHasRows', () => {
+  it('схемы, режимы, активный план или «плана нет» — строки есть; остальное — нет', () => {
+    expect(pictureHasRows(1, 0, { kind: 'pending' })).toBe(true);
+    expect(pictureHasRows(0, 2, { kind: 'failed' })).toBe(true);
+    expect(pictureHasRows(0, 0, { kind: 'empty' })).toBe(true);
+    expect(pictureHasRows(0, 0, planBlock([item(1, 'active')], false))).toBe(true);
+    for (const kind of ['pending', 'failed', 'idle'] as const) expect(pictureHasRows(0, 0, { kind })).toBe(false);
   });
 });
