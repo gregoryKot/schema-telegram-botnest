@@ -1,11 +1,8 @@
 import { useViewport } from '@xyflow/react';
 import { ZONES_BOTTOM } from './modeMap/zonesLayout';
 
-// Clinical spatial grammar of a mode map (Schema Therapy with Couples, Roediger):
-//   Healthy Adult — hovers above the system
-//   Coping modes — front stage (observable behaviour)
-//   Child + Critic(parent) modes — backstage (hidden motivation)
-// Rendered in flow coordinates so the bands pan/zoom with the canvas.
+// Пространственная грамматика карты (Roediger): Здоровый Взрослый над системой, копинги на сцене, дети и критики за кулисами.
+// Полосы — в координатах холста (панорама и зум), подписи — в экранных.
 // tint — палитровый оттенок полосы (заливка, пунктир), ink — читаемый текст того же тона (--accent-*).
 const BANDS = [
   { y0: -460, y1: 60,  label: 'Здоровый Взрослый — над системой',      tint: 'var(--c-moss)',  ink: 'var(--accent-green)' },
@@ -24,17 +21,16 @@ export function ModeMapZones() {
             position: 'absolute', left: LEFT, width: WIDTH, top: b.y0, height: b.y1 - b.y0,
             background: `color-mix(in srgb, ${b.tint} 7%, transparent)`,
             borderTop: `1px dashed color-mix(in srgb, ${b.tint} 38%, transparent)`,
-          }}>
-            <span style={{
-              position: 'absolute', left: 3010, top: 8,
-              fontSize: 12, fontWeight: 600, color: b.ink,
-              letterSpacing: '0.01em', whiteSpace: 'nowrap',
-            }}>
-              {b.label}
-            </span>
-          </div>
+          }} />
         ))}
       </div>
+      {/* Подписи — в экранных координатах: у левого края видимой области, не уезжают с панорамой. */}
+      {BANDS.map((b, i) => (
+        <span key={i} style={{
+          position: 'absolute', left: 12, top: Math.min(Math.max(y + b.y0 * zoom + 8, 8), y + b.y1 * zoom - 24),
+          fontSize: 12, fontWeight: 600, color: b.ink, letterSpacing: '0.01em', whiteSpace: 'nowrap',
+        }}>{b.label}</span>
+      ))}
     </div>
   );
 }

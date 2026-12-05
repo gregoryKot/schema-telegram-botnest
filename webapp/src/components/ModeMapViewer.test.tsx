@@ -69,6 +69,15 @@ describe('ModeMapViewer — пустое состояние', () => {
     });
     expect(screen.getByText('Карты режимов пока нет')).toBeTruthy();
   });
+
+  it('карта без фигур — «Карта пока пуста», а не голый холст', async () => {
+    listMyModeMaps.mockResolvedValue([meta(1, 'Пустая')]);
+    getMyModeMap.mockResolvedValue({ ...full(1, 'Пустая'), nodes: [] });
+    await act(async () => {
+      render(<ModeMapViewer />);
+    });
+    expect(screen.getByText('Карта пока пуста')).toBeTruthy();
+  });
 });
 
 describe('ModeMapViewer — загрузка и отображение карты', () => {
