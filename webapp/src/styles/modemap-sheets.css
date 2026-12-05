@@ -1,6 +1,6 @@
 /* Список карт клиента в языке «Бланка случая»: листы со знаком и пунктирная плитка «+ Новая карта». Холст — modemap-d.css. */
 .mm2-sheets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
-@media (min-width: 768px) { .mm2-sheets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .mm2-sheets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .pp-paper.mm2-sheet { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 44px; padding: 20px 22px 22px; border: 0; border-radius: var(--r-16); font: inherit; color: inherit; text-align: left; }
 button.mm2-sheet { cursor: pointer; }
 .mm2-sheet.is-active { box-shadow: inset 0 0 0 2px var(--accent); }
