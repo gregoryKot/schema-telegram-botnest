@@ -104,7 +104,7 @@ export function ConceptGuideSheets({ open, actions, journal, backRefs, onPlan, o
           label={getProposedSchemaById(sheet.id) ? 'Неофициальная схема' : undefined} view={schemaView} coping={copingFor?.(sheet.id)} onOpenMode={openMode} onOpenConcern={openConcern} noteLinks={noteLinks('schema', sheet.id)} onOpenNote={onOpenNote} {...sheetProps(sheet)} />
       )}
       {technique && (
-        <TechniqueSheet technique={technique} usages={usages} mark={mark || undefined} onPlan={onPlanTechnique && (() => onPlanTechnique(technique))} onOpenMode={openMode} onOpenSchema={openSchema} noteLinks={noteLinks('technique', technique.id)} onOpenNote={onOpenNote} onClose={onCloseTechnique} backRef={backRefs?.technique} />
+        <TechniqueSheet technique={technique} usages={usages} mark={mark || undefined} onPlan={onPlanTechnique && (() => onPlanTechnique(technique))} onOpenMode={openMode} onOpenSchema={openSchema} onOpenConcern={openConcern} noteLinks={noteLinks('technique', technique.id)} onOpenNote={onOpenNote} onClose={onCloseTechnique} backRef={backRefs?.technique} />
       )}
     </>
   );

@@ -18,15 +18,15 @@ import { articleAddress } from './marks/guideMarkModel';
 const LOOKS = { mode: modeGuideLook, schema: schemaGuideLook, concern: concernGuideLook };
 
 /**
- * Лист техники (#995) вкладками: «Кратко» — «Когда не делать» жёлтой плашкой (GuideCautions), остаток сути, когда применять, «Связано» (режимы и схемы строками, тап — их лист; запросы — текстом); «Как проводить» — «Что сказать клиенту» и шаги крупными
+ * Лист техники (#995) вкладками: «Кратко» — «Когда не делать» жёлтой плашкой (GuideCautions), остаток сути, когда применять, «Связано» (режимы, схемы и запросы чипами, тап — их лист); «Как проводить» — «Что сказать клиенту» и шаги крупными
  * номерами; «Теория» — исследования, `more` и источники. `mark` — лист открыт из схемы случая или журнала:
  * «Делали сегодня» и «журнал →» (TechniqueMarkRow); `onPlan` — кнопка «В план клиента» первой на «Кратко», выше «Когда не делать»: из карточки — в план её клиента, из «Справочника» — лист с выбором клиентов (PlanAddSheet); `backRef` — goBack листа для «журнал →» (useConceptGuide).
  */
-export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpenMode, onOpenSchema, noteLinks = [], onOpenNote, onClose, backRef }: NoteLinkProps & {
+export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpenMode, onOpenSchema, onOpenConcern, noteLinks = [], onOpenNote, onClose, backRef }: NoteLinkProps & {
   technique: TechniqueGuide; usages?: GuideUsageGroup[]; mark?: TechniqueMarkProps; onPlan?: () => void; onClose: () => void;
-  onOpenMode?: (id: string) => void; onOpenSchema?: (id: string) => void; backRef?: MutableRefObject<SheetBack | null>;
+  onOpenMode?: (id: string) => void; onOpenSchema?: (id: string) => void; onOpenConcern?: (id: string) => void; backRef?: MutableRefObject<SheetBack | null>;
 }) {
-  const open = { mode: onOpenMode, schema: onOpenSchema, concern: undefined };
+  const open = { mode: onOpenMode, schema: onOpenSchema, concern: onOpenConcern };
   const used: RelatedGroup[] = [
     ...usages.map((g) => ({ kind: g.kind, items: g.items, look: LOOKS[g.kind], onOpen: open[g.kind] })),
     { kind: 'note', items: onOpenNote ? noteLinks : [], onOpen: onOpenNote },
