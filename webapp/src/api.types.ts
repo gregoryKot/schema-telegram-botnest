@@ -138,6 +138,11 @@ export interface ModeMapMeta {
   updatedAt: string;
 }
 
+/** Строка списка карт терапевта: число фигур — для превью без загрузки карты. */
+export interface ModeMapListItem extends ModeMapMeta {
+  nodeCount: number;
+}
+
 export interface ModeMapFull extends ModeMapMeta {
   nodes: ModeMapNode[];
   edges: ModeMapEdge[];

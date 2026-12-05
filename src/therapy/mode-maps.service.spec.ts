@@ -170,6 +170,28 @@ describe('ModeMapsService — listModeMaps/createModeMap требуют акти
     expect(listA.map((m: any) => m.title)).toEqual(['A']);
     expect(listB.map((m: any) => m.title)).toEqual(['B']);
   });
+
+  it('listModeMaps: строка отдаёт число фигур для превью без самих фигур; пустая карта — 0', async () => {
+    const { service, maps } = makeService([relA]);
+    const base = {
+      therapistId: T1,
+      clientId: CLIENT_A,
+      kind: 'problem',
+      edges: [],
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    maps.push(
+      { ...base, id: 1, title: 'Полная', nodes: [{ id: 'a' }, { id: 'b' }] },
+      { ...base, id: 2, title: 'Пустая', nodes: [] },
+    );
+    const list: any[] = await service.listModeMaps(T1, CLIENT_A);
+    expect(list.map((m) => [m.title, m.nodeCount])).toEqual([
+      ['Полная', 2],
+      ['Пустая', 0],
+    ]);
+    expect(list[0]).not.toHaveProperty('nodes');
+  });
 });
 
 describe('ModeMapsService — кастомные режимы терапевта', () => {
