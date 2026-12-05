@@ -243,7 +243,7 @@
 
 ## Сделано
 
-- ✅ **Заметка «О клиенте» в общем поиске ⌘K** — слово из заметки находит клиента, подзаголовок — кусок заметки; ищется в памяти по `memo` из списка клиентов, на сервер и в localStorage ничего не уходит (`commandPalette/clientRows.ts`, `shared/src/search/snippet.ts`).
+- ✅ **Заметка «О клиенте» в общем поиске ⌘K** (#2333) — слово из заметки находит клиента, подзаголовок — кусок заметки; ищется в памяти по `memo` из списка клиентов, на сервер и в localStorage ничего не уходит (`commandPalette/clientRows.ts`, `shared/src/search/snippet.ts`).
 - ✅ **Обход: «Когда не делать» у техник — 5–6 абзацев подряд без структуры** — `G-phone-12-tech-when-not.png`. Сделано: раздел рисуется списком по фразе-условию, одна фраза — абзацем (`webapp/src/components/therapist/guide/GuideCautions.tsx`); контент не менялся.
 - ✅ **«Открыть план» после «В план»: при двух и более листах-родителях оставалось пустое «Назад»** — `useHistorySheet` получил `goBack(then, { whole: true })`: снимаются записи всех листов страницы; `PlanAddSheet` уходит на план так, «Назад» ведёт туда, откуда открыт первый лист (тест на стек из двух листов в `PlanAddSheet.test.tsx`).
 - ✅ **Слияние: колесо потребностей и карта режимов source не теряются при конфликте концептуализации** — `foldConceptConflicts` (`src/auth/merge-therapist-fold.ts`): пустые у target `needLinks` и `modeMapNodes`/`modeMapEdges` переезжают в target, занятые — в снимок истории; шифротекст байт в байт; колесо в снимке `conceptView` отдаёт расшифрованным. Тесты `merge-therapist-fold.spec.ts`, `concept-store.spec.ts`, `test/merge-therapist-fold.e2e-spec.ts`.
