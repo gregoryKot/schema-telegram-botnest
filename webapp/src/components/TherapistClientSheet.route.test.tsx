@@ -20,7 +20,7 @@ vi.mock('../api', () => ({
     getTherapyClients: vi.fn(), getTherapyInvites: vi.fn(() => Promise.resolve([])), getCardClaims: vi.fn(() => Promise.resolve([])), getTherapyTasksForClient: vi.fn(),
     getTherapistNotes: vi.fn(), getConceptualization: vi.fn(), getTherapyClientData: vi.fn(),
     getClientSchemaNotes: vi.fn(), getClientModeNotes: vi.fn(), getTherapyClientHistory: vi.fn(),
-    getClientDiary: vi.fn(), getAllTherapyTasks: vi.fn(), trackEvent: vi.fn(),
+    getClientDiary: vi.fn(), trackEvent: vi.fn(),
   },
   reportClientError: vi.fn(),
 }));
@@ -36,7 +36,6 @@ const anna = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockApi.getTherapyClients.mockResolvedValue([anna]);
-  mockApi.getAllTherapyTasks.mockResolvedValue([]);
   mockApi.getTherapyTasksForClient.mockResolvedValue([]);
   mockApi.getTherapistNotes.mockResolvedValue({ notes: [], total: 0 });
   mockApi.getConceptualization.mockResolvedValue(null);

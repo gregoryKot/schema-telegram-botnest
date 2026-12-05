@@ -19,7 +19,7 @@ vi.mock('../api', () => ({
     getTherapyClients: vi.fn(), getTherapyTasksForClient: vi.fn(), getTherapistNotes: vi.fn(),
     getConceptualization: vi.fn(), getTherapyClientData: vi.fn(), getClientSchemaNotes: vi.fn(),
     getClientModeNotes: vi.fn(), getTherapyClientHistory: vi.fn(), getClientDiary: vi.fn(),
-    getAllTherapyTasks: vi.fn(), removeClient: vi.fn(), renameClient: vi.fn(), trackEvent: vi.fn(),
+    removeClient: vi.fn(), renameClient: vi.fn(), trackEvent: vi.fn(),
   },
   reportClientError: vi.fn(),
 }));
@@ -35,7 +35,6 @@ const offline = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockApi.getTherapyTasksForClient.mockResolvedValue([]);
-  mockApi.getAllTherapyTasks.mockResolvedValue([]);
   mockApi.getTherapistNotes.mockResolvedValue({ notes: [], total: 0 });
   mockApi.getConceptualization.mockResolvedValue(null);
   mockApi.getTherapyClientData.mockResolvedValue(null);

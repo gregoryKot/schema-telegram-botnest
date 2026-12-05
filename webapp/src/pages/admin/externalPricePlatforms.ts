@@ -14,6 +14,7 @@ export interface ExternalPricePlatform {
 export const EXTERNAL_PRICE_PLATFORMS: readonly ExternalPricePlatform[] = [
   { name: 'Яндекс Бизнес', where: 'прайс-лист, услуга «Онлайн-консультация в подходе схема-терапия»', url: 'https://yandex.ru/sprav/100527956315/p/edit/price-lists/', currency: 'RUB' },
   { name: 'Яндекс Исполнители', where: 'профиль исполнителя, услуги и цены', url: 'https://uslugi.yandex.ru/cab/personal', currency: 'RUB' },
+  { name: 'Авито', where: 'объявление «Онлайн-консультации в подходе схема-терапия», «Редактировать»', url: 'https://www.avito.ru/moskva/predlozheniya_uslug/onlayn-konsultatsii_v_podhode_shema-terapiya_8541363296', currency: 'RUB' },
 ];
 
 /** Площадки, где цену надо поменять вручную после сохранения; цена не изменилась — никуда. */
