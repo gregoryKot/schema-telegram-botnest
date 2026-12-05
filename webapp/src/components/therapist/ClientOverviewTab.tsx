@@ -44,13 +44,14 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
           {memoOpen && <div className="tcp-folds">{memo}</div>}
         </div>
       ) : (
-        <>
-          <div className="tb-col">
+        <div className="tcp-blank tcp-blank--lead">
+          <div className="tcp-blank-col">
             <OverviewLastSession notes={notes} />
             <OverviewTasks tasks={clientTasks} onAll={() => setClientTab('tasks')} />
+            {!isVirtualClient(selectedClient) && <OverviewBetween detail={detail} />}
           </div>
-          <OverviewAside detail={detail} goals={goals} plan={plan} memo={memo} between={!isVirtualClient(selectedClient) && <OverviewBetween detail={detail} />} />
-        </>
+          <OverviewAside detail={detail} goals={goals} plan={plan} memo={memo} />
+        </div>
       )}
     </div>
   );

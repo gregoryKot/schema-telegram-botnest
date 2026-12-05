@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react';
-import { domainLook, type SignKey } from '../../../../../shared/src/theme/entityLook';
+import { useState } from 'react';
+import { domainLook } from '../../../../../shared/src/theme/entityLook';
 import { SignArt } from '../../art/SignArt';
+import { BlankSection as Section } from '../blank/BlankSection';
 import type { ClientDetail } from '../clientSheetTypes';
 import { useGuideTermOpen } from '../guide/guideTermContext';
 import { ConceptBlankText } from './ConceptBlankText';
@@ -12,13 +13,6 @@ import { blankNeeds, modeSheets } from './conceptBlankModel';
 import type { RecordKind, RecordRef } from './conceptTabModel';
 import type { ConceptRecords } from './useConceptRecords';
 import type { ConceptTextField } from '../../../../../shared/src/therapy/clientSheetHelpers';
-
-const Section = ({ sign, title, children }: { sign: SignKey; title: string; children: ReactNode }) => (
-  <section aria-label={title}>
-    <div className="tcp-blank-h"><SignArt sign={sign} size="row" /><h3>{title}</h3></div>
-    {children}
-  </section>
-);
 
 // «Бланк случая»: весь случай на одном экране. Слева запрос, ранний опыт, потребности, схемы; справа триггеры, режимы, цель.
 // Править можно тапом по разделу; пустое — тихий «+». Ниже слева — прежние разделы с текстом.

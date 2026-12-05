@@ -1,0 +1,37 @@
+/* Общий слой «бланка» для вкладок карточки клиента: подпись в заголовке, строки, лист с текстом, вариант сетки 1.5fr/1fr.
+   Сетка, заголовок раздела и тихая строка — в therapist-concept.css (.tcp-blank*). */
+.tcp-blank--lead { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.tcp-blank-h small { margin-left: auto; font-size: 13px; color: var(--text-faint); white-space: nowrap; }
+.tcp-rows { display: flex; flex-direction: column; }
+.tcp-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; align-items: center; width: 100%; min-height: 52px; padding: 11px 0; border: 0; border-top: 1px solid var(--paper-sunk); background: none; font: inherit; color: inherit; text-align: left; }
+.tcp-row:first-child { border-top: 0; padding-top: 0; }
+.tcp-row--nolead { grid-template-columns: minmax(0, 1fr) auto; }
+.tcp-row--tap { cursor: pointer; }
+.tcp-row b { display: block; font: 400 18px/1.3 var(--serif); color: var(--text); overflow-wrap: anywhere; }
+.tcp-row.is-done b { color: var(--text-faint); }
+.tcp-row-sub { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.4; color: color-mix(in srgb, var(--text) 70%, transparent); overflow-wrap: anywhere; }
+.tcp-row--tap .tcp-row-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.tcp-row-r { font-size: 13px; color: var(--text-faint); white-space: nowrap; }
+.tcp-row-r.is-att { color: var(--accent-red); font-weight: 600; }
+.tcp-row-lead { display: flex; align-items: center; gap: 12px; }
+.tcp-row-lead .pp-art { width: 30px; height: 20px; }
+.tcp-row-date { min-width: 56px; font: 400 16px/1.3 var(--serif); color: var(--text-faint); white-space: nowrap; }
+.tcp-row-num { font: 400 28px/1 var(--serif); color: var(--text); }
+.pp-paper.tcp-chip { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; }
+.tcp-chip .pp-row-art, .tcp-chip .pp-art { width: 28px; height: auto; }
+/* Лист с текстом: мягкая бумага оттенка раздела. */
+.pp-paper.tcp-sheet-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 20px 22px 22px; border-radius: var(--r-16); }
+.tcp-sheet-text p { margin: 0; max-width: 52ch; font: 400 20px/1.45 var(--serif); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.tcp-sheet-text p.tcp-sheet-big { font-size: 28px; line-height: 1.25; max-width: 26ch; }
+.tcp-sheet-text .tcp-sheet-foot { font-size: 13.5px; line-height: 1.5; color: color-mix(in srgb, var(--text) 70%, transparent); }
+.tcp-sheet-text > .ds-link { align-self: flex-start; }
+.tcp-blank-more { align-self: flex-start; margin-top: 4px; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .tcp-blank--lead { grid-template-columns: minmax(0, 1fr); }
+  .tcp-row { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; }
+  .tcp-row > .tcp-row-r { grid-column: 2; white-space: normal; }
+  .tcp-row--nolead { grid-template-columns: minmax(0, 1fr) auto; }
+  .tcp-row--nolead > .tcp-row-r { grid-column: 2; white-space: nowrap; }
+  .tcp-sheet-text p { font-size: 18px; }
+  .tcp-sheet-text p.tcp-sheet-big { font-size: 23px; }
+}

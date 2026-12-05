@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { PAPER_HUE } from '../../../../shared/src/theme/entityLook';
 import { ClientWorkSummary } from './ClientWorkSummary';
 import type { ClientDetail } from './clientSheetTypes';
-import { GuideSection } from './guide/GuideSection';
-import { OverviewFormulaFolds } from './OverviewFormulaFolds';
+import { BlankRow, BlankRows } from './blank/BlankRow';
+import { BlankSection } from './blank/BlankSection';
 import { OverviewPlan } from './OverviewPlan';
-import type { PlanBlock } from './overviewWorkModel';
+import { pictureHasRows, type PlanBlock } from './overviewWorkModel';
 
 interface Props {
   detail: ClientDetail;
@@ -12,25 +13,31 @@ interface Props {
   plan: PlanBlock;
   /** «О клиенте» — последняя свёртка стопки. */
   memo: ReactNode;
-  /** «Между сессиями» — первым в колонке: на телефоне идёт сразу после заданий. */
-  between: ReactNode;
 }
 
-/** Правая колонка «Обзора»: записи клиента и справка — цель терапии целиком, план в работе и стопка свёрток (схемы,
- *  режимы, сделанное, «О клиенте»). Блок без данных не рисуется. */
-export function OverviewAside({ detail, goals, plan, memo, between }: Props) {
-  const { setClientTab } = detail;
+/** Правая колонка «Обзора»: цель терапии листом, «Картина» (число схем и режимов, план) и свёртки «Что было сделано» и «О клиенте».
+ *  Блок без данных не рисуется. */
+export function OverviewAside({ detail, goals, plan, memo }: Props) {
+  const { setClientTab, activeSchemaIds, activeModeIds } = detail;
+  const toConcept = () => setClientTab('concept');
+  const num = (n: number) => <span className="tcp-row-num">{n}</span>;
   return (
-    <aside className="tb-col">
-      {between}
+    <aside className="tcp-blank-col">
       {goals && (
-        <GuideSection title="Цель терапии" action={<button type="button" className="ds-link tcp-more" onClick={() => setClientTab('concept')}>Концептуализация</button>}>
-          <p className="ov-goal">{goals}</p>
-        </GuideSection>
+        <BlankSection sign="horizon" title="Цель терапии">
+          <div className="pp-paper tcp-sheet-text" style={{ '--h': PAPER_HUE.moss } as CSSProperties}><p className="tcp-sheet-big ov-goal">{goals}</p></div>
+        </BlankSection>
       )}
-      <OverviewPlan block={plan} onOpenPlan={() => setClientTab('plan')} />
+      {pictureHasRows(activeSchemaIds.length, activeModeIds.length, plan) && (
+        <BlankSection sign="cluster" title="Картина">
+          <BlankRows>
+            {activeSchemaIds.length > 0 && <BlankRow title="Схемы" right={num(activeSchemaIds.length)} onClick={toConcept} />}
+            {activeModeIds.length > 0 && <BlankRow title="Режимы" right={num(activeModeIds.length)} onClick={toConcept} />}
+            <OverviewPlan block={plan} onOpenPlan={() => setClientTab('plan')} />
+          </BlankRows>
+        </BlankSection>
+      )}
       <div className="tcp-folds">
-        <OverviewFormulaFolds detail={detail} />
         <ClientWorkSummary detail={detail} />
         {memo}
       </div>
