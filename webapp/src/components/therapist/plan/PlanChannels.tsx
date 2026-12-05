@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import type { PlanItem, PlanRubric } from '../../../../../shared/src/therapy/plan/planItem';
 import { useTr } from '../../../utils/addressForm';
 import { PaperEmpty } from '../../art/PaperEmpty';
+import { BlankRows } from '../blank/BlankRow';
+import { BlankSection } from '../blank/BlankSection';
 import { PlanItemForm } from './PlanItemForm';
 import { groupPlan, isEmptyPlan } from './planModel';
 import type { RenderPlanRow } from './planRows';
@@ -20,16 +22,13 @@ export function PlanChannels({ items, plan, renderRow }: Props) {
   const navigate = useNavigate();
   const [adding, setAdding] = useState(false);
   const [rubric, setRubric] = useState<PlanRubric>('custom');
-  const addButton = <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setAdding(true)}>+ Свой пункт</button>;
+  const addButton = (cls: string) => <button type="button" className={cls} onClick={() => setAdding(true)}>+ Свой пункт</button>;
   return (
     <>
       {groupPlan(items).map((g) => (
-        <section key={g.rubric} className="pl-group">
-          <h3 className="ds-label">{g.label}</h3>
-          <div className="pl-list">
-            {g.items.map((item, idx) => renderRow(item, { canUp: idx > 0, canDown: idx < g.items.length - 1 }))}
-          </div>
-        </section>
+        <BlankSection key={g.rubric} sign="scales" title={g.label} meta={g.items.length}>
+          <BlankRows>{g.items.map((item, idx) => renderRow(item, { canUp: idx > 0, canDown: idx < g.items.length - 1 }))}</BlankRows>
+        </BlankSection>
       ))}
 
       {adding ? (
@@ -46,10 +45,10 @@ export function PlanChannels({ items, plan, renderRow }: Props) {
           </PaperEmpty>
           <div className="tb-actions tb-mt16">
             <button type="button" className="ds-btn" onClick={() => navigate('/cabinet/guide')}>Открыть справочник</button>
-            {addButton}
+            {addButton('ds-btn ds-btn--secondary')}
           </div>
         </div>
-      ) : <div>{addButton}</div>}
+      ) : addButton('ds-link tcp-blank-more')}
     </>
   );
 }

@@ -1,5 +1,5 @@
-// Тихие строки раскладки «По фазам»: статус пути над лентой и подписи фаз — у листа текущей и у свёрнутых.
-import { dateStringMs } from '../../../../../../shared/src/utils/calendarDate';
+// Тихие строки раскладки «По фазам»: статус пути над лентой и подписи листов фаз.
+import { dateStringMs, shiftCalendarDay } from '../../../../../../shared/src/utils/calendarDate';
 import type { PathPhase } from '../../../../../../shared/src/therapy/path/pathModel';
 import { dayMonth, formatPhaseRange, type PhaseRow } from './pathView';
 import { phaseItemsLabel } from './phaseItemsLabel';
@@ -18,27 +18,19 @@ export function pathWeekText(startDate: string, phases: readonly Pick<PathPhase,
   return total != null && week <= total ? `${week}-я неделя из ${total}` : `${week}-я неделя`;
 }
 
-/** Порядок ленты: лист текущей фазы первым, остальные свёрнутые — по порядку пути. */
-export const phaseTrackOrder = (rows: readonly PhaseRow[]): PhaseRow[] =>
-  [...rows.filter((r) => r.current), ...rows.filter((r) => !r.current)];
+/** Слово статуса фазы в подписи листа: «Фаза 2 · идёт сейчас». */
+export const phaseStatusWord = (row: PhaseRow): string => (row.done ? 'пройдена' : row.current ? 'идёт сейчас' : 'впереди');
 
-const done = (row: PhaseRow, prefix: string) =>
-  row.progress && row.progress.total > 0 ? `${prefix}${row.progress.done} из ${row.progress.total}` : null;
+const doneOf = (row: PhaseRow) => (row.progress && row.progress.total > 0 ? `сделано ${row.progress.done} из ${row.progress.total}` : null);
 
-/** Мета листа текущей фазы: «12 нед. · 29 сент — 21 дек · сделано 0 из 2». */
-export function phaseLeafMeta(row: PhaseRow): string {
-  return [row.phase.weeks != null ? `${row.phase.weeks} нед.` : null, row.dates ? formatPhaseRange(row.dates) : null, done(row, 'сделано ')]
-    .filter(Boolean).join(' · ');
-}
-
-/** Подпись свёрнутой фазы: пройденная — «пройдена · даты · 2 из 2», впереди — «с 22 дек · 24 нед. · 1 пункт». */
-export function phaseFoldSub(row: PhaseRow): string {
-  const parts = row.done
-    ? ['пройдена', row.dates ? formatPhaseRange(row.dates) : null, done(row, '')]
-    : [
-      row.dates ? `с ${dayMonth(row.dates.start)}` : null,
-      row.phase.weeks != null ? `${row.phase.weeks} нед.` : null,
-      row.items.length > 0 ? phaseItemsLabel(row.items.length) : null,
-    ];
-  return parts.filter(Boolean).join(' · ');
+/** Подпись листа фазы: пройденная — «1 — 28 сент · сделано 2 из 2», текущая — «до 21 дек», впереди — «с 22 дек · 24 нед. · 1 пункт». */
+export function phaseSheetSub(row: PhaseRow): string {
+  const { dates } = row;
+  if (row.done) return [dates ? formatPhaseRange(dates) : null, doneOf(row)].filter(Boolean).join(' · ');
+  if (row.current) return [dates ? `до ${dayMonth(shiftCalendarDay(dates.end, -1))}` : null, doneOf(row)].filter(Boolean).join(' · ');
+  return [
+    dates ? `с ${dayMonth(dates.start)}` : null,
+    row.phase.weeks != null ? `${row.phase.weeks} нед.` : null,
+    row.items.length > 0 ? phaseItemsLabel(row.items.length) : null,
+  ].filter(Boolean).join(' · ');
 }
