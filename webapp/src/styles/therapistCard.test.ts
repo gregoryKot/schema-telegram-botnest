@@ -131,10 +131,10 @@ describe('therapist-card.css: шапка не прыгает между вкла
     expect(css).not.toMatch(/\.tk-head--/);
   });
 
-  it('полоса карт и строка ошибки создания — поле шапки, только под ≥768', () => {
+  it('строка ошибки создания карты — поле шапки, только под ≥768', () => {
     const field = decls(css, '.tk-head').match(/padding:\s*28px\s+(calc\(.+?\))\s+0;/)?.[1];
     expect(field).toBe('calc(var(--tk-center) + var(--tk-gutter))');
-    for (const sel of ['.tk-tabs-body .mm2-bar', '.tk-tabs-body .mm2-create-err']) {
+    for (const sel of ['.tk-tabs-body .mm2-create-err']) {
       expect(decls(col, sel)).toBe(`padding-inline: ${field};`);
       expect(decls(phone, sel)).toBe('');
     }

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Вкладка «Графические карты»: на телефоне — список карт с превью и просмотр карты, на компьютере — селектор с холстом.
+// Вкладка «Графические карты»: на телефоне — список листов-карт и просмотр карты, на компьютере — селектор с холстом.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ModeMapTab } from './ModeMapTab';
@@ -37,14 +37,14 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('ModeMapTab — телефон', () => {
-  it('список карт с превью: название, день правки и число фигур; селектор с холстом не монтируется', async () => {
+  it('список листов-карт: тип, название, день правки и число фигур; селектор с холстом не монтируется', async () => {
     await renderAt(390);
     expect(screen.getByText(MODE_MAP_PHONE_NOTE)).toBeTruthy();
-    const cards = document.querySelectorAll('.mmd-card');
+    const cards = document.querySelectorAll('.mm2-sheet');
     expect(cards).toHaveLength(2);
-    expect(cards[0].querySelectorAll('.mmd-thumb > i')).toHaveLength(2);
-    expect(cards[0].querySelector('.mmd-card-meta')!.textContent).toMatch(/^сохранено 27 ноя.* · 2 фигуры$/);
-    expect(cards[1].querySelectorAll('.mmd-thumb > i')).toHaveLength(0);
+    expect(cards[0].querySelector('.mm2-sheet-sub')!.textContent).toMatch(/^сохранено 27 ноя.* · 2 фигуры$/);
+    expect(cards[1].querySelector('.mm2-sheet-eye')!.textContent).toBe('Карта ситуации');
+    expect(document.querySelector('.mm2-sheet-new')).toBeNull(); // на телефоне карты только смотрят
     expect(screen.queryByTestId('selector')).toBeNull();
   });
 
@@ -54,7 +54,7 @@ describe('ModeMapTab — телефон', () => {
     expect(screen.getByTestId('viewer').textContent).toBe('Ссора с начальником');
     fireEvent.click(screen.getByText('← Все карты'));
     expect(screen.queryByTestId('viewer')).toBeNull();
-    expect(document.querySelectorAll('.mmd-card')).toHaveLength(2);
+    expect(document.querySelectorAll('.mm2-sheet')).toHaveLength(2);
   });
 
   it('карта из ссылки (initialMapId) открывается сразу', async () => {

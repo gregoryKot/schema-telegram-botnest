@@ -1,0 +1,20 @@
+/* Список карт клиента в языке «Бланка случая»: листы со знаком и пунктирная плитка «+ Новая карта». Холст — modemap-d.css. */
+.mm2-sheets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 768px) { .mm2-sheets { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pp-paper.mm2-sheet { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 44px; padding: 20px 22px 22px; border: 0; border-radius: var(--r-16); font: inherit; color: inherit; text-align: left; }
+button.mm2-sheet { cursor: pointer; }
+.mm2-sheet.is-active { box-shadow: inset 0 0 0 2px var(--accent); }
+.mm2-sheet-eye { display: flex; align-items: center; gap: 12px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--text) 70%, transparent); }
+.mm2-sheet-eye .pp-art { width: 40px; height: auto; flex: none; }
+.mm2-sheet-title { font: 400 20px/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
+.mm2-sheet-sub { font-size: 13.5px; color: color-mix(in srgb, var(--text) 70%, transparent); }
+.mm2-sheet .mm2-rename { width: 100%; }
+.mm2-sheet-new { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 88px; padding: 12px; border: 1px dashed var(--line-strong); border-radius: var(--r-16); background: none; font: 600 13px var(--sans); color: var(--text); cursor: pointer; }
+.mm2-sheet-new.is-active:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.mm2-sheet-new:focus-visible, button.mm2-sheet:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Колонка бланка над холстом: холст — во всю ширину, поэтому поле колонки задаём здесь (≥768 — как у вкладок карточки). */
+.mm2-maps { display: flex; flex-direction: column; gap: 36px; flex-shrink: 0; box-sizing: border-box; padding: 16px 16px 28px; }
+.mm2-maps .tcp-blank-h { margin-bottom: 14px; }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .mm2-maps { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
+}
