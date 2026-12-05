@@ -13,13 +13,13 @@ const MEMO = 'Пришла после развода, долго говорил�
   + 'особенно в выходные; на сессиях часто уходит в Отстранённого Защитника и шутит.';
 const CLIENTS = [client(1, 'Анна', MEMO), client(2, 'Борис', ''), client(3, 'Вера', null), client(4, 'Глеб')];
 const runClient = vi.fn();
-const input = (query: string, clients = CLIENTS): PaletteInput => ({
-  query, tr: (ty: string) => ty, therapist: true, therapistMode: true, screenShare: false, clients, guide: null,
+const input = (query: string, clients = CLIENTS, screenShare = false): PaletteInput => ({
+  query, tr: (ty: string) => ty, therapist: true, therapistMode: true, screenShare, clients, guide: null,
   own: { tasks: [], plans: [] }, articles: [], recent: [], assign: null,
   run: { client: runClient } as unknown as PaletteInput['run'],
 });
-const clientRowsOf = (query: string, clients?: TherapyClientSummary[]) =>
-  buildPaletteRows(input(query, clients)).filter((r) => r.kind === 'client');
+const clientRowsOf = (query: string, clients?: TherapyClientSummary[], screenShare?: boolean) =>
+  buildPaletteRows(input(query, clients, screenShare)).filter((r) => r.kind === 'client');
 
 describe('заметка «О клиенте» в общем поиске', () => {
   it('слово из заметки находит клиента; строка ведёт на карточку, подзаголовок — кусок заметки', () => {
@@ -43,6 +43,11 @@ describe('заметка «О клиенте» в общем поиске', () =
     expect(clientRowsOf('борис').map((r) => r.label)).toEqual(['Борис']);
     expect(clientRowsOf('вера').map((r) => r.label)).toEqual(['Вера']);
     expect(clientRowsOf('развод', [client(2, 'Борис', ''), client(3, 'Вера', null)])).toEqual([]);
+  });
+
+  it('«Показ экрана»: слово из заметки клиента не находит и заметку не показывает', () => {
+    const rows = buildPaletteRows(input('выходные', CLIENTS, true));
+    expect(rows.some((r) => r.kind === 'client' || r.sub?.includes('выходные'))).toBe(false);
   });
 
   it('переносы строк заметки в подзаголовке — пробелы', () => {
