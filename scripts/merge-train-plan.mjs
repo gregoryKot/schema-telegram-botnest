@@ -6,6 +6,8 @@ export const TRAIN_PREFIX = 'merge-train/';
 // Метка виновного в красном поезде: в следующий поезд PR не берут, идёт обычным путём.
 export const NO_TRAIN = 'no-train';
 export const MAX_CARS = 5;
+// Правку workflow GITHUB_TOKEN в ветку поезда не запушит: такой PR едет один (`hold` в -park.mjs).
+export const WORKFLOWS = '.github/workflows/';
 // Поезд, не доехавший за три круга CI, распускается: застрявший не держит очередь.
 export const TRAIN_TTL_MS = 3 * 60 * 60_000;
 // Бейслайны, которые пересчитывает штатный `--update` на сведённом дереве:
@@ -26,7 +28,7 @@ export const nums = (cars) => cars.map((c) => `#${c.number}`).join(', ');
  */
 export function pickCars(candidates) {
   const green = candidates.filter((p) => (p.checks.state === 'green' || p.proven) && !p.flagged);
-  const fit = green.filter((p) => !p.train && !p.noTrain && p.author !== DEPENDABOT);
+  const fit = green.filter((p) => !p.train && !p.noTrain && !p.workflows && p.author !== DEPENDABOT);
   return fit.length >= 2 && fit[0] === green[0] ? fit.slice(0, MAX_CARS) : [];
 }
 
