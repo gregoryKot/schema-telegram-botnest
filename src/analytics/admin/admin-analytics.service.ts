@@ -10,7 +10,6 @@ import type {
 import { AdminAnalyticsQueries, windowStart } from './admin-analytics.queries';
 import {
   REPORT_TZ,
-  bucketByDay,
   buildDaily,
   buildFeatures,
   windowDates,
@@ -30,12 +29,12 @@ export class AdminAnalyticsService {
 
   async overview(days: AdminAnalyticsDays): Promise<AdminOverview> {
     const { today, dates, since } = this.window(days);
-    const [active, newMoments, events, byNameUser, totals, a1, a7, a30] =
+    const [active, newUsers, events, features, totals, a1, a7, a30] =
       await Promise.all([
         this.q.activePerDay(dates[0], today),
-        this.q.newUserMoments(since),
+        this.q.newUsersPerDay(since),
         this.q.eventsPerDay(since),
-        this.q.eventsByNameUser(since),
+        this.q.featureCounts(since),
         this.q.totals(),
         this.q.distinctActiveSince(today),
         this.q.distinctActiveSince(windowDates(7, today)[0]),
@@ -48,14 +47,14 @@ export class AdminAnalyticsService {
         activeToday: a1,
         active7: a7,
         active30: a30,
-        newInPeriod: newMoments.length,
+        newInPeriod: [...newUsers.values()].reduce((a, b) => a + b, 0),
       },
       daily: buildDaily(dates, {
         active,
-        newUsers: bucketByDay(dates, newMoments),
+        newUsers: dates.map((d) => newUsers.get(d) ?? 0),
         events,
       }),
-      features: buildFeatures(byNameUser),
+      features: buildFeatures(features),
     };
   }
 
