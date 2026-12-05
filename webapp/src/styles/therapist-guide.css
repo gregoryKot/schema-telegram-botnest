@@ -140,7 +140,6 @@
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 400;
   padding: 10px 16px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 15px;
 }
-.gd-mark-hint { margin: 12px 0 0; }
 /* «Про клиента» для выделенного текста (marks/GuideSelectionBar.tsx): у нижнего края, не рядом с системным меню выделения. */
 .gd-sel-bar { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 395; }
 .gd-sel-btn { min-width: 44px; min-height: 48px; }
