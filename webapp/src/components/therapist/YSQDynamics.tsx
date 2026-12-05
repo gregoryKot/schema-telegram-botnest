@@ -4,6 +4,7 @@ import type { YsqHistoryEntry } from '../../../../shared/src/apiTypes';
 import type { YsqRow } from './ysqRows';
 import { GuideTerm } from './guide/GuideTerm';
 import { useIsMobile } from '../useIsMobile';
+import { BlankSection } from './blank/BlankSection';
 import { seriesDashes, labelIndexes } from './ysqSeriesStyle';
 
 // Холст — в тех пикселях, в которых виден: viewBox 820 на телефоне ужимал подписи до ~4px (QA 2026-11, T-7); узкий — 300/12.
@@ -22,8 +23,7 @@ export function YSQDynamics({ chronHist, top }: { chronHist: YsqHistoryEntry[]; 
   const dashOf = seriesDashes(top.map(r => r.id), colorOf);
   const labelAt = new Set(labelIndexes(chronHist.length, compact ? 3 : 8));
   return (
-    <div className="tb-ysq-dyn">
-      <div className="ds-label tb-chart-label">Динамика топ-5 схем · средний балл</div>
+    <BlankSection sign="horizon" title="Динамика топ-5" meta="средний балл">
       <svg viewBox={`0 0 ${VW} 230`} className="tb-chart" role="img" aria-label="Динамика топ-5 схем по прохождениям">
         {[1, 2, 3, 4, 5, 6].map(v => (
           <g key={v}>
@@ -62,6 +62,6 @@ export function YSQDynamics({ chronHist, top }: { chronHist: YsqHistoryEntry[]; 
           </div>
         ))}
       </div>
-    </div>
+    </BlankSection>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildYsqRows, fmtDelta, deltaClass, splitYsqRows } from './ysqRows';
+import { buildYsqRows, fmtDelta, splitYsqRows } from './ysqRows';
 
 type S = { id: string; pct5plus: number; avg?: number; active?: boolean };
 const run = (scores: S[]) => ({ id: 1, completedAt: '2026-10-01T10:00:00Z', scores });
@@ -16,7 +16,7 @@ describe('buildYsqRows', () => {
     expect(rows.map(r => [r.id, r.active])).toEqual([
       ['abandonment', true], ['self_sacrifice', true], ['mistrust', false],
     ]);
-    expect(rows[1]).toMatchObject({ pct: 0, avg: 4, avgLabel: '4/6', barPct: 60 });
+    expect(rows[1]).toMatchObject({ pct: 0, avg: 4, avgText: '4', barPct: 60 });
   });
 
   it('флаг бэкенда главнее: невыраженная схема не поднимается над выраженной', () => {
@@ -43,7 +43,12 @@ describe('buildYsqRows', () => {
   });
 
   it('нет ответов — «–», а не «0/6»', () => {
-    expect(buildYsqRows(run([{ id: 'failure', pct5plus: 0, avg: 0 }]), null)[0].avgLabel).toBe('–');
+    expect(buildYsqRows(run([{ id: 'failure', pct5plus: 0, avg: 0 }]), null)[0].avgText).toBe('–');
+  });
+
+  it('средний балл — с запятой; у схемы домен: название и вид (бумага, знак)', () => {
+    const [row] = buildYsqRows(run([{ id: 'abandonment', pct5plus: 80, avg: 4.6, active: true }]), null);
+    expect(row).toMatchObject({ avgText: '4,6', domainName: 'Нарушение связи и отвержение', look: { sign: 'domain_rejection' } });
   });
 
   // Сводка docs/TERMINOLOGY.md называет пару YSQ-R полностью; короткое «(на себя)» реестра — для тесных мест.
@@ -81,15 +86,11 @@ describe('splitYsqRows', () => {
   });
 });
 
-describe('fmtDelta / deltaClass', () => {
+describe('fmtDelta', () => {
   it('формат и класс', () => {
-    expect(fmtDelta(0.4)).toBe('+0.4');
+    expect(fmtDelta(0.4)).toBe('+0,4');
     expect(fmtDelta(-3)).toBe('-3');
     expect(fmtDelta(0)).toBe('0');
     expect(fmtDelta(null)).toBe('–');
-    expect(deltaClass(-1)).toBe('is-down');
-    expect(deltaClass(1)).toBe('is-up');
-    expect(deltaClass(0)).toBe('is-zero');
-    expect(deltaClass(null)).toBe('is-zero');
   });
 });

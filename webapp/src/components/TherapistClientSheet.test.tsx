@@ -660,12 +660,12 @@ describe('TherapistClientSheet — насыщенная карточка кли�
   it('«Схемы» с двумя прохождениями рисует график динамики и таблицу с дельтой', async () => {
     await openAnna();
     fireEvent.click(screen.getByRole('tab', { name: /^Схемы/ }));
-    await screen.findByText('Динамика топ-5 схем · средний балл');
-    // Средний балл 4.6 (текущее) против 4.2 (предыдущее) — дельта +0.4; обе меры критерия видны.
-    expect(screen.getByText('+0.4')).toBeTruthy();
-    expect(screen.getByText('4.6/6')).toBeTruthy();
-    expect(screen.getByText('70%')).toBeTruthy();
-    expect(screen.getByText(/^Выражены · \d/)).toBeTruthy(); // выраженные — в листе с подписью над ним
+    await screen.findByText('Динамика топ-5');
+    // Средний балл 4,6 (текущее) против 4,2 (предыдущее) — дельта +0,4; обе меры критерия видны.
+    expect(screen.getByText('+0,4 к прошлому разу')).toBeTruthy();
+    expect(screen.getByText('4,6')).toBeTruthy();
+    expect(screen.getByText('«5–6»: 70%')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Выражены' })).toBeTruthy(); // выраженные — раздел плиток
   });
 
   it('«Записи клиента» показывает схема- и режим-карточки терапевта', async () => {
