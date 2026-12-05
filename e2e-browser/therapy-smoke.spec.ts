@@ -139,9 +139,7 @@ test.describe('браузерный smoke: связь с терапевтом', 
       const boxes = await rows.evaluateAll((els) =>
         els.map((row) => {
           const r = row.getBoundingClientRect();
-          const title = row
-            .querySelector('b')!
-            .getBoundingClientRect();
+          const title = row.querySelector('b')!.getBoundingClientRect();
           const right = Math.max(
             ...[...row.querySelectorAll('*')].map(
               (e) => e.getBoundingClientRect().right,
