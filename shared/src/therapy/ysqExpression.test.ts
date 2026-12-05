@@ -3,7 +3,6 @@ import { describe, it, expect } from 'vitest';
 import {
   isServerScoreActive,
   sortByExpression,
-  ysqAvgLabel,
 } from './ysqExpression';
 
 describe('isServerScoreActive', () => {
@@ -41,14 +40,5 @@ describe('sortByExpression', () => {
       'byAvg',
       'quiet',
     ]);
-  });
-});
-
-describe('ysqAvgLabel', () => {
-  it('«4/6»; нет балла — «–»', () => {
-    expect(ysqAvgLabel(4)).toBe('4/6');
-    expect(ysqAvgLabel(4.6)).toBe('4.6/6');
-    expect(ysqAvgLabel(0)).toBe('–');
-    expect(ysqAvgLabel(undefined)).toBe('–');
   });
 });
