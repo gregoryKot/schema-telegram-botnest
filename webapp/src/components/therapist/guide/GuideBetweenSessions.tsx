@@ -1,6 +1,8 @@
 import type { BetweenSessionsItem } from '../../../../../shared/src/schemaTherapy/guide';
 import type { GuideNotes } from '../../../../../shared/src/therapy/conceptGraph/guideHistory';
 import { BETWEEN_TITLE } from '../../../../../shared/src/schemaTherapy/guide/address/addressSlots';
+import { SAMPLE_WORDING_NOTE } from '../../../../../shared/src/schemaTherapy/guide/guideNotes';
+import { GuideNote } from './GuideNote';
 import { GuideCard } from './GuideCard';
 import { GuideSection } from './GuideSection';
 import { betweenSeed, type PlanSeed } from './guidePlan';
@@ -39,6 +41,7 @@ export function GuideBetweenSessions({ items, address, onAssign, onPlan, notes }
           );
         })}
       </ul>
+      <GuideNote text={SAMPLE_WORDING_NOTE} />
     </GuideSection>
   );
 }
