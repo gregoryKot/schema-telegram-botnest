@@ -9,6 +9,7 @@ import { hueStyle } from '../../lib/tone';
 import { useAnchorSublabels } from '../../../../shared/src/needs/anchorPools';
 import { needLook } from '../../../../shared/src/theme/entityLook';
 import { glue } from '../../../../shared/src/utils/typo';
+import { pastDayQuestion } from '../../../../shared/src/needs/pastDayQuestion';
 import type { NeedExtra, NeedId } from '../../../../shared/src/needs/types';
 
 /**
@@ -54,8 +55,7 @@ export function QuestionScreen({
       look={needLook(needId)}
       label={`Потребность ${idx + 1} из ${total}${caption ? ` · ${caption}` : ''}`}
       title={name}
-      titleAs="h1"
-      className="tq-sheet"
+      titleAs="h1" className="tq-sheet"
     >
       <NeedExplainer data={data} />
     </EntitySheet>
@@ -63,7 +63,7 @@ export function QuestionScreen({
   return (
     <div className="tq-ask" style={hueStyle(hue)}>
       <SpreadLayout side={<><TrackerOriginNote eligible={showOriginNote} />{sheet}</>}>
-        <p className="tq-question">{glue(data?.question ?? '')}</p>
+        <p className="tq-question">{glue(caption ? pastDayQuestion(data?.question ?? '') : (data?.question ?? ''))}</p>
         {alert}
         <NeedScale
           value={value > 0 ? value : undefined}

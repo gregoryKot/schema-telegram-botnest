@@ -61,7 +61,7 @@ export function PlanCard({ plan, onUpdate }: { plan: PracticePlan; onUpdate: Dis
             <button onClick={() => checkin(false)} className="ds-btn ds-btn--sm ds-btn--secondary">
               Не вышло
             </button>
-            <button onClick={() => setAsking(true)} className="ds-btn ds-btn--sm ds-link pa-quiet">
+            <button onClick={() => setAsking(true)} className="ds-link pa-quiet pa-quiet--pad">
               Убрать
             </button>
           </div>
