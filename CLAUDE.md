@@ -78,7 +78,6 @@ scripts/check-agent-docs.mjs (CI, джоба checks). Новое правило:
 - **Фон панели — сплошной цвет, свечение — градиент** (`check-render-poison`).
 - **Вкладка справочника:** листы разного оттенка, со знаком (`guideReferenceHues.test.ts`).
 - **Текст для чтения:** абзац ≤300 знаков, ≤65ch, перечисление — списком (`guideReadableText.test.tsx`).
-- **Шрифт кабинета — токены `--fs-*`** (5 размеров), раскладка — от ширины колонки (`desktop-layout.spec.ts`).
 - **Цвет — из токенов**, не литералом (`check-color-drift`); прозрачный — `color-mix(…, transparent)` (`check-var-alpha-suffix`); `--c-*` — заливка, текст — `--accent-*`/`*-strong` (`accentTextContrast.test.ts`).
 
 ### Тексты для пользователя → [.claude/rules/texts.md](.claude/rules/texts.md)
