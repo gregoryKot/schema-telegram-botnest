@@ -7,7 +7,7 @@ describe('pastDayQuestion', () => {
     expect(pastDayQuestion('Хватало ли тебе сегодня тепла?')).toBe('Хватало ли тебе в тот день тепла?');
   });
   it('после замены в вопросах всех потребностей нет «сегодня»', () => {
-    for (const form of ['ты', 'вы'] as const)
+    for (const form of ['ty', 'vy'] as const)
       for (const d of Object.values(getNeedData(form))) expect(pastDayQuestion(d.question)).not.toMatch(/сегодня/);
   });
 });
