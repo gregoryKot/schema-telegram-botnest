@@ -8,7 +8,7 @@ type Mode = Pick<PaletteInput, 'therapist' | 'therapistMode' | 'screenShare'>;
 /** Подсказка в поле; на втором шаге — вопрос шага. */
 export function palettePlaceholder({ therapist, therapistMode, screenShare }: Mode, assigning: boolean): string {
   if (assigning) return 'Кому дать задание?';
-  if (therapist && therapistMode) return screenShare ? 'Лист справочника, раздел…' : 'Клиент, вкладка, задание, лист справочника…';
+  if (therapist && therapistMode) return screenShare ? 'Лист справочника, раздел…' : 'Клиент, вкладка, задание, справочник…';
   return therapist && !screenShare ? 'Клиент, схема, упражнение, раздел…' : 'Схема, упражнение, задание, раздел…';
 }
 
