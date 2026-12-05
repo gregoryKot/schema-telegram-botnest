@@ -2216,7 +2216,7 @@
   "src/auth/merge-relations.ts": 125,
   "src/auth/merge-subscriptions.ts": 93,
   "src/auth/merge-summary.types.ts": 18,
-  "src/auth/merge-therapist-fold.ts": 115,
+  "src/auth/merge-therapist-fold.ts": 77,
   "src/auth/merge-therapist-side.ts": 58,
   "src/auth/merge-two-factor.ts": 25,
   "src/auth/merge-user-fields.ts": 90,
