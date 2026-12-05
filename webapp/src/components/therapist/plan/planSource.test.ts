@@ -38,6 +38,12 @@ describe('planSourceLink', () => {
     }
   });
 
+  it('раздел и путь больше не существуют — не сырой ключ, а «Раздел справочника»', () => {
+    expect(planSourceLink(guide, tr, { ...own, sourceAddress: 'mode:removed_article/no_such_section' })).toEqual({
+      title: 'Раздел справочника', changed: true, open: null,
+    });
+  });
+
   it('раздела больше нет — заголовок по адресу и «раздел изменился», ссылки нет', () => {
     expect(planSourceLink(guide, tr, { ...own, sourceAddress: 'mode:removed_article/cognitive' })).toEqual({
       title: guide.sectionTitle('mode', 'cognitive'), changed: true, open: null,
