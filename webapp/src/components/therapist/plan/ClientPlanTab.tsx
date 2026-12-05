@@ -27,8 +27,6 @@ import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide';
 interface Props {
   selectedClient: TherapyClientSummary;
   detail: ClientDetail;
-  /** Задание создано из пункта — доска «Задания» перечитывается. */
-  onTasksChanged?: () => void;
   onOpenSession?: (noteId: number) => void;
 }
 
@@ -37,7 +35,7 @@ interface Props {
  * «Подсказки», цель терапии (поле концептуализации), «Что делали на сессиях». Пункт со ссылкой на статью открывает её тем же листом, что схема случая
  * (useReferenceSheets); «Дать заданием» — лист «Новое задание» с текстом пункта, задание запоминается в пункте. Монтируется с ключом клиента.
  */
-export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSession }: Props) {
+export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) {
   const tr = useTr();
   const plan = usePlanItems(selectedClient.telegramId);
   const path = usePath(selectedClient.telegramId);
@@ -99,7 +97,7 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
         <TaskCreateSheet
           clientId={selectedClient.telegramId} clientName={selectedClient.name ?? undefined}
           defaultType="custom" defaultText={assignItem.text}
-          onCreated={(task) => { void plan.linkTask(assignItem.id, task.id); detail.onTaskAssigned(); onTasksChanged?.(); }}
+          onCreated={(task) => { void plan.linkTask(assignItem.id, task.id); detail.onTaskAssigned(); }}
           onClose={() => setAssignItem(null)}
         />
       )}
