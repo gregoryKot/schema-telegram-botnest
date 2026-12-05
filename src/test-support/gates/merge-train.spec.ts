@@ -100,6 +100,8 @@ let writes: string[] = [];
 /** Статус merge-train/wait по голове — отдельно от `writes`. */
 let statuses: Record<string, Json> = {};
 let createStatus = 201;
+/** Живых прогонов будильника (merge-train-wake.yml). */
+let wakeLive = 1;
 let gqlFail = 0;
 let server: Server;
 let base = '';
@@ -190,6 +192,7 @@ function setup(list: Pull[]): void {
   writes = [];
   statuses = {};
   createStatus = 201;
+  wakeLive = 1;
   gqlFail = 0;
 }
 
@@ -288,6 +291,10 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
       });
     if ((m = p.match(/^\/check-runs\/(\d+)\/annotations$/)))
       return send(200, notes[Number(m[1])] ?? []);
+    if (p === '/actions/workflows/merge-train-wake.yml/runs')
+      return send(200, {
+        total_count: url.searchParams.get('status') === 'queued' ? 0 : wakeLive,
+      });
     if (p === '/actions/runs')
       return send(200, {
         workflow_runs: runs[url.searchParams.get('head_sha') ?? ''] ?? [],
@@ -809,6 +816,76 @@ describe('поезд: в пути и на конечной', () => {
   });
 });
 
+/** Прогон CI на голове поезда: чужой актёр, не бот очереди. */
+const ci = (more: Json = {}): Json => ({
+  id: 801,
+  path: CI,
+  event: 'pull_request',
+  status: 'completed',
+  conclusion: 'success',
+  head_repository: { full_name: REPO },
+  triggering_actor: { login: 'gregoryKot' },
+  ...more,
+});
+
+describe('поезд: будильник (merge-train-wake.mjs)', () => {
+  const wake = (ms = '2000') =>
+    run('merge-train-wake.mjs', { WAKE_POLL_MS: '0', WAKE_MAX_MS: ms });
+
+  it('в пути с прогоном на одобрении от любого актёра: одобрен очередью, будильник запущен один раз', async () => {
+    const cars = [car(1), car(2)];
+    setup([...cars, train(cars)]);
+    runs['sha-50'] = [ci({ conclusion: 'action_required' })];
+    wakeLive = 0;
+    const { out } = await queue();
+    expect(out).toContain('одобрено прогонов CI — 1');
+    expect(
+      writes.some((w) => w.startsWith('POST /actions/runs/801/approve')),
+    ).toBe(true);
+    const wakes = () =>
+      writes.filter((w) => w.includes('merge-train-wake.yml/dispatches'));
+    expect(wakes()).toHaveLength(1);
+
+    setup([...cars, train(cars)]);
+    await queue();
+    expect(wakes()).toHaveLength(0);
+  });
+
+  it('CI поезда закончился: будильник запускает очередь', async () => {
+    const cars = [car(1), car(2)];
+    setup([...cars, train(cars)]);
+    runs['sha-50'] = [ci()];
+    const { code, out } = await wake();
+    expect(code).toBe(0);
+    expect(out).toContain('CI закончился — очередь запущена');
+    expect(writes.some((w) => w.includes('merge-queue.yml/dispatches'))).toBe(
+      true,
+    );
+  });
+
+  it('CI идёт или ждёт одобрения: очередь не будят, одобрение дано; поезда нет — выход', async () => {
+    const cars = [car(1), car(2)];
+    for (const run1 of [
+      ci({ status: 'in_progress', conclusion: null }),
+      ci({ conclusion: 'action_required' }),
+    ]) {
+      setup([...cars, train(cars)]);
+      runs['sha-50'] = [run1];
+      const { out } = await wake('300');
+      expect(out).toContain('CI поезда не закончился');
+      expect(writes.some((w) => w.includes('merge-queue.yml/dispatches'))).toBe(
+        false,
+      );
+    }
+    expect(
+      writes.some((w) => w.startsWith('POST /actions/runs/801/approve')),
+    ).toBe(true);
+
+    setup([car(1)]);
+    expect((await wake()).out).toContain('Поезда нет');
+  });
+});
+
 describe('поезд: отправление (merge-train-depart.mjs)', () => {
   const diff = (extra: Record<string, number>) => {
     const work = join(tmp, 'seed');
@@ -869,6 +946,29 @@ describe('поезд: отправление (merge-train-depart.mjs)', () => {
 });
 
 describe('поезд: правила', () => {
+  it('зелёный свежий поезд мержится даже за TTL; красный, отставший или чужой — распускается', () => {
+    const old = Date.now() - 4 * 3_600_000;
+    const green = { created: old, behind: 0, checks: { state: 'green' } };
+    const prs = [{ number: 1, sha: 's1' }];
+    const cars = [{ number: 1, sha: 's1' }];
+    const verdict = (t: object, c = cars) =>
+      rule<{ act: string; why?: string }>(
+        'trainVerdict',
+        t,
+        c,
+        prs,
+        Date.now(),
+        true,
+      );
+    expect(verdict(green).act).toBe('merge');
+    expect(verdict({ ...green, checks: { state: 'pending' } })).toMatchObject({
+      act: 'dissolve',
+      why: 'не доехал за три часа',
+    });
+    expect(verdict({ ...green, behind: 2 }).act).toBe('dissolve');
+    expect(verdict(green, [{ number: 1, sha: 'старая' }]).act).toBe('dissolve');
+  });
+
   const cars = [1, 2, 3, 4, 5].map((n) => ({
     number: n,
     sha: `s${n}`,

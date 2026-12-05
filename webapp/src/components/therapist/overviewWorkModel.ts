@@ -26,7 +26,7 @@ export function pastLabel(day: string, today: string): string {
 }
 
 const NOTE_LINE_CHARS = 70;
-const NOTE_CLAMP_LINES = 8; // то же число — в line-clamp у .ov2-note.is-clamped
+const NOTE_CLAMP_LINES = 8; // то же число — в line-clamp у .ov-note.is-clamped
 
 /** Заметка длиннее восьми строк: строку считаем по переносам и ~70 знакам (jsdom строк не меряет). */
 export function isLongNote(text: string): boolean {
@@ -51,6 +51,11 @@ export function planBlock(items: readonly PlanItem[] | null, failed: boolean): P
   if (live.length === 0) return { kind: 'empty' };
   const active = live.filter((i) => i.status === 'active').slice(0, PLAN_ROWS);
   return active.length > 0 ? { kind: 'active', items: active } : { kind: 'idle' };
+}
+
+/** В «Картине» есть что показать: схемы, режимы или строка плана (активный или «плана нет»). */
+export function pictureHasRows(schemas: number, modes: number, plan: PlanBlock): boolean {
+  return schemas > 0 || modes > 0 || plan.kind === 'active' || plan.kind === 'empty';
 }
 
 /** Индекс «было → стало»: самый ранний и самый поздний оценённый день начиная с `sinceDay` (null — вся история);

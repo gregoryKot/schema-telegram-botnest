@@ -38,10 +38,10 @@ export function PlanPickMenu<T extends string | number | null>({ options, curren
   );
 }
 
-/** Пункт-выбор меню (menuitemradio): галочка у отмеченного; `className` — свой вид (pl-menu-phone — только на телефоне). */
-export function PlanRadioItem({ checked, onClick, className = '', children }: { checked: boolean; onClick: () => void; className?: string; children: ReactNode }) {
+/** Пункт-выбор меню (menuitemradio): галочка у отмеченного. */
+export function PlanRadioItem({ checked, onClick, children }: { checked: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" role="menuitemradio" aria-checked={checked} className={`ds-menu-item pl-menu-item${checked ? ' is-current' : ''}${className}`} onClick={onClick}>
+    <button type="button" role="menuitemradio" aria-checked={checked} className={`ds-menu-item pl-menu-item${checked ? ' is-current' : ''}`} onClick={onClick}>
       <span className="pl-menu-mark" aria-hidden>{checked ? '✓' : ''}</span>{children}
     </button>
   );

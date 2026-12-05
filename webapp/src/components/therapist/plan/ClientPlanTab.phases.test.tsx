@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Раскладка «По фазам»: перенос пункта между фазами (меню и перетаскивание), свой пункт внутри фазы.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { PathPhase } from '../../../../../shared/src/therapy/path/pathModel';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
@@ -49,10 +49,8 @@ describe('ClientPlanTab: по фазам', () => {
     h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: 2 }));
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
-    // статус в «⋯» — только на телефоне (pl-menu-phone), фазы — всегда
     const radios = screen.getAllByRole('menuitemradio');
-    expect(radios.filter((n) => n.classList.contains('pl-menu-phone')).map((n) => n.textContent)).toEqual(['✓намечено', 'в работе', 'сделано', 'отложено', 'не нужно']);
-    expect(radios.filter((n) => !n.classList.contains('pl-menu-phone')).map((n) => n.textContent)).toEqual(['✓Оценка', 'Работа', 'Без фазы']);
+    expect(radios.map((n) => n.textContent)).toEqual(['✓Оценка', 'Работа', 'Без фазы']);
     expect(screen.getByRole('menuitemradio', { name: /Оценка/ }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Работа' }));
     await waitFor(() => expect(h.updatePlanItem).toHaveBeenCalledWith(1, { phaseId: 2 }));
@@ -60,6 +58,7 @@ describe('ClientPlanTab: по фазам', () => {
 
   it('«Без фазы» в меню снимает фазу: phaseId null', async () => {
     h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: null }));
+    h.getTherapyPlan.mockResolvedValue([item({ id: 1, text: 'Дневник', phaseId: 1 }), item({ id: 2, text: 'Свободный', phaseId: null, position: 1 })]);
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Без фазы' }));
@@ -85,7 +84,7 @@ describe('ClientPlanTab: по фазам', () => {
   it('строку можно бросить на другую фазу', async () => {
     h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: 2 }));
     await open();
-    const target = screen.getByRole('heading', { name: 'Работа' }).closest('article')!;
+    const target = screen.getByRole('button', { name: /Работа/ }).closest('article')!;
     const data: Record<string, string> = { 'application/plan-item': '1' };
     const dataTransfer = { types: Object.keys(data), getData: (t: string) => data[t], dropEffect: '' };
     fireEvent.dragOver(target, { dataTransfer });
@@ -97,22 +96,13 @@ describe('ClientPlanTab: по фазам', () => {
   it('«+ Свой пункт» в фазе: один запрос создания с phaseId', async () => {
     h.createPlanItems.mockResolvedValue({ items: [item({ id: 9, text: 'Письмо себе', phaseId: 2 })] });
     await open();
-    const card = screen.getByRole('heading', { name: 'Работа' }).closest('article')!;
-    fireEvent.click(within(card).getByText('+ Свой пункт'));
+    fireEvent.click(screen.getByRole('button', { name: /Работа/ })); // фаза выбрана — пункты и «+ Свой пункт» её
+    fireEvent.click(screen.getByText('+ Свой пункт'));
     fireEvent.change(screen.getByLabelText('Текст пункта'), { target: { value: 'Письмо себе' } });
     fireEvent.click(screen.getByText('Сохранить'));
     await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith({ clientIds: ['7'], rubric: 'custom', text: 'Письмо себе', phaseId: 2 }));
     expect(h.updatePlanItem).not.toHaveBeenCalled();
-    expect(await within(card).findByText('Письмо себе')).toBeTruthy();
-  });
-
-  it('на телефоне статус меняется из «···»: точка у строки там скрыта', async () => {
-    h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: 1, status: 'done' }));
-    await open();
-    fireEvent.click(screen.getByRole('button', { name: 'Действия с пунктом «Дневник»' }));
-    const done = screen.getAllByRole('menuitemradio', { name: 'сделано' }).find((n) => n.classList.contains('pl-menu-phone'))!;
-    fireEvent.click(done);
-    await waitFor(() => expect(h.updatePlanItem).toHaveBeenCalledWith(1, { status: 'done' }));
+    expect(await screen.findByText('Письмо себе')).toBeTruthy();
   });
 
   it('статус меняется через меню пяти статусов', async () => {
@@ -126,6 +116,7 @@ describe('ClientPlanTab: по фазам', () => {
 
   it('строку можно бросить на «Без фазы»: phaseId null', async () => {
     h.updatePlanItem.mockResolvedValue(item({ id: 1, text: 'Дневник', phaseId: null }));
+    h.getTherapyPlan.mockResolvedValue([item({ id: 1, text: 'Дневник', phaseId: 1 }), item({ id: 2, text: 'Свободный', phaseId: null, position: 1 })]);
     await open();
     const target = document.querySelector('.ph-unphased')!;
     const data: Record<string, string> = { 'application/plan-item': '1' };

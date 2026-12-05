@@ -77,12 +77,12 @@ export class ArticleSeoMiddleware implements NestMiddleware {
       res.setHeader('Cache-Control', REVALIDATE); // как index.html из ServeStatic
       res.send(out);
     } catch (err) {
-      // Unknown slug (findBySlug throws) or DB error → SPA renders as before.
-      if (!(err instanceof ArticleLookupError)) {
+      // Неизвестный slug — 404 (index.html отдаст фолбэк); сбой БД — 200.
+      if (err instanceof ArticleLookupError) res.status(404);
+      else
         this.logger.warn(
           `SEO injection failed for ${path}: ${(err as Error).message}`,
         );
-      }
       next();
     }
   }
@@ -118,5 +118,5 @@ export class ArticleSeoMiddleware implements NestMiddleware {
   }
 }
 
-/** Неизвестный slug — штатный случай (SPA покажет 404), в лог не пишем. */
+/** Неизвестный slug — штатный случай (ответ 404, SPA покажет заглушку), в лог не пишем. */
 class ArticleLookupError extends Error {}

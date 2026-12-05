@@ -10,12 +10,11 @@ import type { GuideMarkClient } from './useClientGuideMarks';
 /**
  * Блок «Из справочника» под схемой случая (#1484): разделы, отмеченные «Про клиента», с заметкой и
  * крестиком-снятием. Раздел переписан — сохранённый при отметке текст с пометкой «раздел изменился».
- * Отметок нет — блока нет; в пустой схеме случая — строка, откуда он берётся (`conceptEmpty`).
+ * Отметок нет — блока нет (в пустой схеме случая подсказку рисует сам граф).
  */
-export function GuideMarksBlock({ marks, conceptEmpty, onRemove, client, onReload }: {
+export function GuideMarksBlock({ marks, onRemove, client, onReload }: {
   /** undefined — грузятся, null — не загрузились (блока нет: схема случая работает и без него). */
   marks: GuideMark[] | null | undefined;
-  conceptEmpty: boolean;
   onRemove: (mark: GuideMark) => void;
   /** Клиент карточки: есть — кнопка «Добавить из справочника» и «Открыть в справочнике» у отметок. */
   client?: GuideMarkClient;
@@ -34,10 +33,9 @@ export function GuideMarksBlock({ marks, conceptEmpty, onRemove, client, onReloa
   );
   if (marks === null) return null;
   if (marks?.length === 0) {
-    if (!add) return conceptEmpty ? <p className="ds-sub gd-mark-hint">{tr('Отмечай', 'Отмечайте')} в Справочнике «Про клиента» — это появится здесь</p> : null;
+    if (!add) return null;
     return (
       <section aria-label="Из справочника" className="gd-marks">
-        {conceptEmpty && <p className="ds-sub gd-mark-hint">{tr('Отмечай', 'Отмечайте')} в Справочнике «Про клиента» — это появится здесь</p>}
         {add}{sheet}
       </section>
     );

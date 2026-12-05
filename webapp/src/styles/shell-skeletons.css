@@ -70,7 +70,7 @@
   .sks-grid > .sks-wide { grid-column: 1 / -1; }
 }
 /* Карточка клиента (CardSkeleton.tsx, r1 L5): шапка — те же поля и высоты, что .tk-head (therapist-card.css):
-   компьютер 232px, телефон 219px; тело — сетка .tk-ov (колонка и сайдбар clamp(260px, 30%, 340px) с 1024). */
+   компьютер 232px, телефон 219px; тело — сетка .tk-ov (колонки 7fr/5fr с 1024). */
 .sks-card-top {
   display: flex; flex-direction: column; gap: 22px; background: var(--paper-tint); border-bottom: 1px solid var(--line);
   padding: 28px calc(var(--tk-center) + var(--tk-gutter)) 0;
@@ -80,28 +80,21 @@
 .sks-card-head > .sks-col { gap: 8px; }
 .sks-tabs { display: flex; align-items: center; gap: 22px; height: 35px; overflow: hidden; }
 .sks-ov {
-  display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 30%, 340px); align-items: start; gap: 48px;
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: 40px;
   margin-left: var(--tk-center); max-width: var(--tk-max); padding: 40px var(--tk-gutter) 64px; box-sizing: border-box;
 }
 .sks-ov > .sks-col { gap: 20px; }
 .sks-ov--tab { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
-.sks-ov-quick { display: none; gap: 8px; }
-.sks-ov-goal { min-height: 181px; }
-.sks-ov-group { min-height: 220px; }
-.sks-ov-meet { min-height: 322px; }
-.sks-ov-track { min-height: 300px; }
+.sks-ov-note { min-height: 240px; }
 .sks-row--tight { min-height: 44px; }
 /* Лист вкладки без обводки (заметки, задания) — белый, как .pp-leaf экрана. */
 .sks-leaf { border-radius: var(--r-16); background: var(--surface); }
-/* «Концептуализация» (ConceptTabSkeleton): форма «Коротко» — строка статуса, запрос, цикл в ряд, потребности, свёрнутые строки. */
+/* «Концептуализация» (ConceptTabSkeleton): форма «Бланка случая» — строка статуса и две колонки разделов (сетка — .tcp-blank). */
 .sks-ov--concept { max-width: calc(1120px + 2 * var(--tk-gutter)); }
 .sks-tcp-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; }
-.sks-tcp-lead { display: flex; flex-direction: column; gap: 10px; }
-.sks-tcp-cycle { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
-.sks-tcp-card { display: flex; flex-direction: column; gap: 10px; min-height: 124px; padding: 14px; box-sizing: border-box; border-radius: var(--r-12); }
+.sks-tcp-part { display: flex; flex-direction: column; gap: 12px; }
+.sks-tcp-card { display: flex; flex-direction: column; gap: 10px; min-height: 84px; padding: 14px; box-sizing: border-box; border-radius: var(--r-12); }
 .pp-paper.sks-tcp-card { border-radius: var(--r-12); }
-.sks-tcp-card--plain { background: var(--paper-tint); }
-.sks-tcp-needs { display: flex; gap: 20%; padding: 16px 0; border-block: 1px solid var(--panel-line); }
 .sks-tcp-fold { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 0 18px; border: 1px solid var(--panel-line); border-radius: var(--r-12); }
 @media (max-width: 1023px) { .sks-ov { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
@@ -113,10 +106,7 @@
   .sks-tabs { gap: 20px; height: 44px; }
   .sks-ov { padding: 20px 16px 24px; gap: 16px; margin-left: 0; }
   .sks-ov > .sks-col { gap: 16px; }
-  .sks-ov-quick { display: flex; }
-  .sks-ov-goal { min-height: 244px; }
   .sks-row { padding: 10px 14px; }
-  .sks-tcp-cycle { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
 
 /* Нижняя панель телефона в силуэте — та же полоса .mobile-nav, место пункта той же высоты. */

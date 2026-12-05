@@ -87,7 +87,7 @@ html:has(.plaque) #root { height: auto; min-height: 100dvh; }
 .pq-desc { flex: 1 1 260px; min-width: 0; margin: 0; }
 .pq-desc ul { margin: 0; padding: 0; list-style: none; }
 .pq-note { color: var(--pq-grey); }
-.pq-note a { display: inline-flex; align-items: center; min-height: 44px; }
+.pq-note a { padding: 12px 0; } /* тап-зона 44 без влияния на межстрочный */
 .pq-group { margin: 14px 0 0; font-weight: 700; font-size: 15px; color: var(--pq-grey); }
 .pq-sos { margin-top: 10px; background: var(--pq-red); color: var(--pq-on-red); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 500; }
 .pq-sos a { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; color: inherit; }
@@ -103,8 +103,9 @@ html:has(.plaque) #root { height: auto; min-height: 100dvh; }
 .pq-photo img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 18%; filter: grayscale(1) contrast(1.08); }
 .pq-photo figcaption { background: var(--pq-red); color: var(--pq-on-red); padding: 16px 20px; font-size: 16px; line-height: 1.4; font-weight: 500; }
 
-/* Высота — чтобы «Запись» доезжала до верха окна, а футер ложился на его низ: ссылка #booking открывает экран записи, а не середину таблицы. */
-.pq-book { border-top: 3px solid var(--pq-ink); padding-top: 28px; scroll-margin-top: 12px; min-height: calc(100dvh - 164px); box-sizing: border-box; }
+/* Высота — чтобы «Запись» доезжала до верха окна, а футер ложился на его низ. Уже 960px фото стоит под колонкой,
+   и высота давала бы дыру перед ним: второй аргумент min() там отрицательный, min-height обнуляется. */
+.pq-book { border-top: 3px solid var(--pq-ink); padding-top: 28px; scroll-margin-top: 12px; min-height: min(calc(100dvh - 164px), calc((100vw - 960px) * 9999)); box-sizing: border-box; }
 .pq-book[hidden] { display: none; }
 .pq-book h2 { margin: 0 0 14px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
 .pq-book-lead { margin: 0 0 20px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }

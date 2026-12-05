@@ -33,6 +33,7 @@ import { api } from '../../api';
 import { ClientConceptTab } from './ClientConceptTab';
 import { useClientDetail } from './useClientDetail';
 import { conceptServer } from './conceptServer.test-helpers';
+import { openSchemaSheet } from './schemaSheet.test-helpers';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 let srv = conceptServer(null); // строка на «сервере»: сайт шлёт патч, проверяем итог
@@ -103,7 +104,7 @@ async function openTab(withHandler = true) {
  */
 const flushEffects = () => act(async () => {});
 
-const openSheet = () => { fireEvent.click(screen.getByRole('button', { name: 'Схема' })); return sheet()!; };
+const openSheet = () => { openSchemaSheet(); return sheet()!; };
 const sheet = () => screen.queryByRole('dialog', { name: 'Схема случая' });
 const trackedCount = (name: string) => mockApi.trackEvent.mock.calls.filter((c) => c[0] === name).length;
 const history = () => screen.getByTestId('history').textContent;
@@ -190,7 +191,7 @@ describe('лист «Схема»: окно поверх экрана', () => {
 });
 
 describe('лист «Схема»: правка видна во вкладке', () => {
-  it('имя режима из листа после «Закрыть» — в «Коротко» и на сервере (сохранил → нашёл)', async () => {
+  it('имя режима из листа после «Закрыть» — в бланке и на сервере (сохранил → нашёл)', async () => {
     await openTab();
     const dialog = openSheet();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Карающий Критик: связи' }));
@@ -198,9 +199,8 @@ describe('лист «Схема»: правка видна во вкладке',
     fireEvent.click(within(dialog).getByRole('button', { name: 'Закрыть' }));
     await waitFor(() => expect(sheet()).toBeNull());
 
-    const brief = document.querySelector('.tcp-brief') as HTMLElement;
-    fireEvent.click(within(brief).getByRole('button', { name: /^Режимы/ }));
-    expect(within(brief.querySelector('.tcp-folds') as HTMLElement).getByText(/«Судья Иванов»/)).toBeTruthy();
+    const modes = screen.getByRole('region', { name: 'Режимы' });
+    expect(within(modes).getByText(/«Судья Иванов»/)).toBeTruthy();
     await waitFor(() => expect(mockApi.saveConceptualization).toHaveBeenCalled(), { timeout: 4000 });
     expect((srv.state.modeLinks as { alias: string }[])[0].alias).toBe('Судья Иванов');
   });

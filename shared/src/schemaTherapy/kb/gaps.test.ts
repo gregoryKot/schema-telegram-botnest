@@ -11,7 +11,7 @@ const CEILING: Record<string, number> = {
   MODES_WITHOUT_SCHEMA: 4,
   PROPOSED_MODES_WITHOUT_LINKS: 36,
   TECHNIQUES_WITHOUT_SECTION: 10,
-  TEXT_MENTIONS_WITHOUT_LINK: 24,
+  TEXT_MENTIONS_WITHOUT_LINK: 23,
 };
 
 const lists = Object.entries(gaps).filter(

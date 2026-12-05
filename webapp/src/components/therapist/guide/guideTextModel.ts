@@ -7,7 +7,7 @@ export { PARAGRAPH_MAX, splitParagraphs } from './guideSentences';
  *  в конце абзаца (Cited), расшифровка — на вкладке «Теория» (sources.ts). */
 export function liftCites(text: string): { text: string; cites: string[] } {
   const cites = [...new Set([...text.matchAll(/\[([^[\]]+)\]/g)].map((m) => m[1].trim()))];
-  return { text: text.replace(/[ \t]*\[[^[\]]+\]/g, ''), cites };
+  return { text: text.replace(/[ \t]*\[[^[\]]+\]/g, '').replace(/,(?=[.!?…])/g, ''), cites };
 }
 
 /** Пункт короче — показывается целиком: свёртка ради одной строки только мешает. */

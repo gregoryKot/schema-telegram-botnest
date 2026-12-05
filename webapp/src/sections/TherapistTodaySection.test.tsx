@@ -46,19 +46,19 @@ afterEach(() => {
   cleanup();
 });
 
+const heroText = () => document.querySelector('.tt-head .pp-hero-text')?.textContent?.replace(/\u00a0/g, ' ');
+const tileOf = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}`) });
+const groupOf = (title: string) => screen.getByRole('heading', { name: title }).closest('section, .sg-group')!;
+
 describe('TherapistTodaySection — пустой аккаунт (без хардкод-заглушек)', () => {
-  it('на пустом списке клиентов показывает реальные пустые состояния и первое действие «Добавить клиента»', async () => {
+  it('на пустом списке клиентов — одна сцена кабинета и первое действие «Добавить клиента»', async () => {
     mockApi.getTherapyClients.mockResolvedValue([]);
     const onAddClient = vi.fn();
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} onAddClient={onAddClient} />);
 
-    await waitFor(() => expect(screen.getByText('Сессий не запланировано')).toBeTruthy());
-    expect(screen.getByText('Клиентов пока нет')).toBeTruthy();
-    // Пустые состояния — общий ds-empty (#906), не курсив в пунктирной рамке.
-    expect(screen.getByText('Сессий не запланировано').classList.contains('ds-empty')).toBe(true);
-    // Блок сводной статистики скрыт вовсе на пустом списке — не «0/0».
-    expect(document.querySelector('.tt-counts')).toBeNull();
-    // b29: одно состояние — одна сцена кабинета; пустые подсписки без своих картинок (было три чашки).
+    expect(await screen.findByText('Клиентов пока нет')).toBeTruthy();
+    // Строки «N сессий сегодня» на пустом кабинете нет — не «0».
+    expect(heroText()).toBeUndefined();
     expect(document.querySelectorAll('svg.scn')).toHaveLength(1);
     expect(document.querySelectorAll('.pp-empty')).toHaveLength(0);
     // Аудит 2026-11, U11: у нового терапевта пустой экран вёл в никуда.
@@ -66,7 +66,7 @@ describe('TherapistTodaySection — пустой аккаунт (без хард
     expect(onAddClient).toHaveBeenCalledTimes(1);
   });
 
-  it('пока грузится — силуэт счётчиков, а не «клиентов нет»', () => {
+  it('пока грузится — силуэт экрана, а не «клиентов нет»', () => {
     mockApi.getTherapyClients.mockReturnValue(new Promise(() => {}));
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
     expect(screen.getByRole('status', { name: 'Загружаются клиенты' })).toBeTruthy();
@@ -86,33 +86,27 @@ describe('TherapistTodaySection — пустой аккаунт (без хард
     expect(screen.queryByText(/Клиентов пока нет|Нет клиентов/)).toBeNull();
     expect(screen.queryByText('Сессий не запланировано')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
-    await waitFor(() => expect(document.querySelector('.tt-counts')).not.toBeNull());
+    expect(await screen.findByRole('button', { name: /^Иван/ })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 
-describe('TherapistTodaySection — реальные данные клиентов', () => {
-  it('показывает клиентов из api, точку "заполнил" для тех, у кого есть todayIndex сегодня', async () => {
+describe('TherapistTodaySection — плитки клиентов', () => {
+  it('клиенты — плитки с буквой, без индекса дня и полосок; «Остальные» — кого выше нет', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
       client({ telegramId: 1, name: 'Иван', todayIndex: 7.2 }),
-      // Давность — по календарю клиента от сервера (daysSinceActive), а не
-      // пересчёт от «сейчас»: так тест не стареет и не зависит от зоны.
-      client({ telegramId: 2, name: 'Мария', todayIndex: null, ...activeDaysAgo(1) }),
+      // Давность — по календарю клиента от сервера (daysSinceActive).
+      client({ telegramId: 2, name: 'Мария', ...activeDaysAgo(1) }),
     ]);
     render(<TherapistTodaySection displayName="Терапевт" onOpenClient={vi.fn()} />);
 
-    await waitFor(() => expect(screen.getAllByText('Иван').length).toBeGreaterThanOrEqual(1));
-    expect(screen.getByText('Мария')).toBeTruthy();
-    expect(screen.getByText('7,2')).toBeTruthy();
-    expect(screen.getByText('активность сегодня')).toBeTruthy();
-    expect(screen.getByText('активность вчера')).toBeTruthy();
-    // Счётчики — одна строка под заголовком, без знаков и плиток; «Активность» — строки между линиями, без листа.
-    const counts = document.querySelector('.tt-counts') as HTMLElement;
-    expect(counts.textContent!.replace(/\u00a0/g, ' ')).toBe('Отметились сегодня: 1 из 2');
-    expect(counts.querySelector('svg')).toBeNull();
-    const rows = screen.getByText('Активность клиентов').parentElement!.querySelector('.tt-rows')!;
-    expect(rows.getAttribute('style')).toBeNull();
-    expect(rows.querySelectorAll('.tt-act')).toHaveLength(2);
+    await screen.findByRole('button', { name: /^Иван/ });
+    expect(groupOf('Остальные клиенты').querySelectorAll('.tc-tile')).toHaveLength(2);
+    expect(tileOf('Иван').querySelector('svg.tc-letter')).toBeTruthy();
+    expect(screen.queryByText('7,2')).toBeNull();
+    expect(screen.queryByText(/индекс дня/)).toBeNull();
+    expect(document.querySelector('.ds-spark')).toBeNull();
+    expect(heroText()).toBe('Сегодня сессий нет');
   });
 
   it('клиента без clientAlias/name подписывает «Без имени · id» — не пустой строкой', async () => {
@@ -122,86 +116,45 @@ describe('TherapistTodaySection — реальные данные клиенто
     await waitFor(() => expect(screen.getAllByText('Без имени · 555').length).toBeGreaterThanOrEqual(1));
   });
 
-  // QA 2026-11: имя в сетке строки — в колонке .tt-who (min-width: 0,
-  // therapist-today.css), иначе одна строка с многоточием распирает трек.
-  it('имя в строках «Сессии» и «Активность» лежит в колонке .tt-who', async () => {
-    const today = localDateStr(new Date());
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, name: 'Вера', nextSession: `${today}T14:30` })]);
-    render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
-
-    await waitFor(() => expect(screen.getAllByText('Вера').length).toBeGreaterThanOrEqual(2));
-    const names = [...document.querySelectorAll('.tt-session .tt-name, .tt-act .tt-name')];
-    expect(names).toHaveLength(2);
-    for (const n of names) expect(n.closest('.tt-who')).not.toBeNull();
-  });
-
-  it('клик по клиенту вызывает onOpenClient с его telegramId', async () => {
+  it('клик по плитке вызывает onOpenClient с его telegramId', async () => {
     const onOpenClient = vi.fn();
     mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 42, name: 'Пётр' })]);
     render(<TherapistTodaySection displayName={null} onOpenClient={onOpenClient} />);
 
-    await waitFor(() => expect(screen.getAllByText('Пётр').length).toBeGreaterThanOrEqual(1));
-    const [row] = screen.getAllByText('Пётр');
-    fireEvent.click(row);
+    fireEvent.click(await screen.findByRole('button', { name: /^Пётр/ }));
     expect(onOpenClient).toHaveBeenCalledWith(42);
   });
 });
 
 describe('TherapistTodaySection — сессии сегодня', () => {
-  it('у сессии — строка заданий клиента; у клиента без заданий её нет', async () => {
-    const today = localDateStr(new Date());
-    const task = (id: number, done: boolean | null) => ({
-      id, userId: 1, assignedBy: 9, type: 'note', text: 'т', targetDays: null, needId: null, dueDate: null,
-      done, completedAt: done ? new Date().toISOString() : null, createdAt: '2026-07-01',
-    });
-    mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, name: 'Клиент А', nextSession: `${today}T14:30` }),
-      client({ telegramId: 2, name: 'Клиент Б', nextSession: `${today}T16:00` }),
-    ]);
-    mockApi.getAllTherapyTasks.mockResolvedValue([{ clientId: 1, clientName: 'Клиент А', tasks: [task(1, null), task(2, true)] }]);
-    render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
-
-    await screen.findByText('задания: 1 выполнено · 1 ждёт');
-    expect(screen.getAllByText(/задания:/)).toHaveLength(1);
-  });
-
-  it('сессия с nextSession = сегодня показывается во "Сессии сегодня" с временем', async () => {
+  it('сессия сегодня — крупная плитка «время + имя» цветом состояния; в шапке число сессий; ниже её нет', async () => {
     const today = localDateStr(new Date()); // встреча — стенные часы терапевта
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, name: 'Клиент А', nextSession: `${today}T14:30` }),
+      client({ telegramId: 1, name: 'Клиент А', nextSession: `${today}T14:30`, todayIndex: 6 }),
     ]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
-    await waitFor(() => expect(screen.getAllByText('Клиент А').length).toBeGreaterThanOrEqual(1));
-    expect(screen.getByText('14:30')).toBeTruthy();
-    // Один лист неба со знаком Talk; строки лежат на бумаге без своих коробок и знаков.
-    const sheet = document.querySelector('.tt-sessions') as HTMLElement;
-    expect(sheet.style.getPropertyValue('--h')).toBe('240');
-    expect(sheet.querySelectorAll('svg')).toHaveLength(1);
-    expect(sheet.querySelector('.tt-session svg')).toBeNull();
+    const tile = await screen.findByRole('button', { name: /^14:30/ });
+    expect(tile.textContent).toContain('Клиент А');
+    expect(tile.style.getPropertyValue('--h')).toBe('240');
+    expect(heroText()).toBe('1 сессия сегодня');
+    expect(screen.queryByRole('heading', { name: 'Остальные клиенты' })).toBeNull();
   });
 
-  it('одна залитая кнопка ведёт в карточку ближайшей ещё не прошедшей сессии', async () => {
+  it('прошедшая сессия подписана «прошла», будущая — нет', async () => {
     const today = localDateStr(new Date());
-    const onOpen = vi.fn();
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, name: 'Поздний', nextSession: `${today}T18:00` }),
-      client({ telegramId: 2, name: 'Ранний', nextSession: `${today}T09:00` }),
+      client({ telegramId: 1, name: 'Поздний', nextSession: `${today}T18:00`, todayIndex: 6 }),
+      client({ telegramId: 2, name: 'Ранний', nextSession: `${today}T09:00`, todayIndex: 6 }),
     ]);
     const at = (h: number) => { const d = new Date(); d.setHours(h, 0, 0, 0); return d; };
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
-      vi.setSystemTime(at(8));
-      const first = render(<TherapistTodaySection displayName={null} onOpenClient={onOpen} />);
-      fireEvent.click(await screen.findByRole('button', { name: 'Открыть карточку: Ранний' }));
-      expect(onOpen).toHaveBeenCalledWith(2);
-      expect(document.querySelectorAll('.tt-open')).toHaveLength(1);
-      first.unmount();
-
       vi.setSystemTime(at(12));
-      render(<TherapistTodaySection displayName={null} onOpenClient={onOpen} />);
-      fireEvent.click(await screen.findByRole('button', { name: 'Открыть карточку: Поздний' }));
-      expect(onOpen).toHaveBeenLastCalledWith(1);
+      render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
+      expect((await screen.findByRole('button', { name: /^09:00/ })).textContent).toContain('прошла');
+      expect(screen.getByRole('button', { name: /^18:00/ }).textContent).not.toContain('прошла');
+      expect(heroText()).toBe('2 сессии сегодня');
     } finally {
       vi.useRealTimers();
     }
@@ -228,7 +181,6 @@ describe('TherapistTodaySection — сессии сегодня', () => {
     await waitFor(() => expect(screen.getAllByText('Клиент В').length).toBeGreaterThanOrEqual(1));
     expect(screen.queryByText('Сессий не запланировано')).toBeNull();
   });
-
   // РЕГРЕССИЯ (TZ-класс): встреча — стенные часы терапевта (datetime-local без
   // зоны), «сегодня» — его местный день. До 2026-11 модель сверяла день с UTC,
   // и в МСК с 00:00 до 03:00 «Сессии сегодня» показывали вчерашние встречи.
@@ -280,15 +232,15 @@ describe('TherapistTodaySection — сессии сегодня', () => {
 });
 
 describe('TherapistTodaySection — требуют внимания', () => {
-  it('клиент без активности 3+ дня и без todayIndex попадает в "Требуют внимания"', async () => {
+  it('клиент без активности 3+ дня — в «Требуют внимания» с «Не заходит N дней», в «Остальных» его нет', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 9, name: 'Забытый клиент', ...activeDaysAgo(4), todayIndex: null }),
+      client({ telegramId: 9, name: 'Забытый клиент', ...activeDaysAgo(4) }),
     ]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
     await screen.findByRole('heading', { name: 'Требуют внимания' });
-    // Имя встречается и в общем списке активности, и в разделе "Требуют внимания".
-    expect(screen.getAllByText('Забытый клиент').length).toBeGreaterThanOrEqual(1);
+    expect(groupOf('Требуют внимания').textContent).toContain('Не заходит 4\u00a0дня');
+    expect(screen.queryByRole('heading', { name: 'Остальные клиенты' })).toBeNull();
   });
 
   it('клиент без единой записи (lastActiveDate = null) тоже требует внимания', async () => {
@@ -298,21 +250,7 @@ describe('TherapistTodaySection — требуют внимания', () => {
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
     await screen.findByRole('heading', { name: 'Требуют внимания' });
-    expect(screen.getAllByText('нет активности').length).toBeGreaterThanOrEqual(1);
-  });
-
-  // QA 2026-11: после недели тишины «Требуют внимания» писало «нет активности
-  // 12 дн.», а список клиентов — «активность 1 авг». Подпись одна на кабинет.
-  it('неделя без активности — та же подпись с датой, что и в списке клиентов', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 12, name: 'Давний клиент', ...activeDaysAgo(12) }),
-    ]);
-    render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
-
-    await screen.findByRole('heading', { name: 'Требуют внимания' });
-    // «Активность клиентов» и «Требуют внимания» — одна и та же строка.
-    expect(screen.getAllByText(/^активность 1 авг( 2026)?$/)).toHaveLength(2);
-    expect(screen.queryByText(/нет активности/)).toBeNull();
+    expect(screen.getByText('Отметок пока нет')).toBeTruthy();
   });
 
   it('активный сегодня клиент НЕ попадает в "Требуют внимания"', async () => {
@@ -321,52 +259,36 @@ describe('TherapistTodaySection — требуют внимания', () => {
     ]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
-    await waitFor(() => expect(screen.getAllByText('Активный').length).toBeGreaterThanOrEqual(1));
+    await screen.findByRole('button', { name: /^Активный/ });
     expect(screen.queryByRole('heading', { name: 'Требуют внимания' })).toBeNull();
   });
 });
 
 // QA 2026-11: офлайн-клиент (отрицательный id, без аккаунта) активности не
-// ведёт — daysSinceActive у него всегда null, и он вечно «требовал внимания»,
-// а в «Активны сегодня N / M» раздувал знаменатель. Встреча с ним — настоящая.
-describe('TherapistTodaySection — офлайн-клиенты', () => {
+// ведёт — daysSinceActive у него всегда null, и он вечно «требовал внимания».
+// Встреча с ним — настоящая.
+describe('TherapistTodaySection — клиенты без приложения', () => {
   const offline = (o: Parameters<typeof client>[0] = {}) =>
     client({ telegramId: -3, name: 'Ольга офлайн', ...o });
 
-  it('не требует внимания и не входит в «Активны» и список активности', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, name: 'Иван', todayIndex: 7 }),
-      offline(),
-    ]);
+  it('не требует внимания: плитка тёплой соломы в «Остальных», без слова «офлайн»', async () => {
+    mockApi.getTherapyClients.mockResolvedValue([offline()]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
-    await screen.findByText('Иван');
+    const tile = await screen.findByRole('button', { name: /^Ольга офлайн/ });
+    expect(tile.style.getPropertyValue('--h')).toBe('85');
     expect(screen.queryByRole('heading', { name: 'Требуют внимания' })).toBeNull();
-    const counts = document.querySelector('.tt-counts')!.textContent!;
-    expect(counts).toContain('Отметились сегодня: 1 из 1');
-    expect(counts).not.toMatch(/внимани/);
-    expect(screen.queryByText('Ольга офлайн')).toBeNull();
+    expect(groupOf('Остальные клиенты').contains(tile)).toBe(true);
   });
 
-  it('встреча с офлайн-клиентом — в «Сессиях сегодня», без подписи «нет активности»', async () => {
+  it('встреча с клиентом без приложения — в «Сессиях сегодня», без подписи «нет активности»', async () => {
     const todayDow = new Date().getDay(); // местный день терапевта, как в модели
     mockApi.getTherapyClients.mockResolvedValue([offline({ meetingDays: [todayDow] })]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
     await screen.findByText('Ольга офлайн');
-    expect(document.querySelector('.tt-counts')!.textContent).toMatch(/^1 сессия сегодня/);
+    expect(heroText()).toBe('1 сессия сегодня');
     expect(screen.queryByText(/нет активности|нет данных/)).toBeNull();
-  });
-
-  it('только офлайн-клиенты — список активности объясняет, почему он пуст', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([offline()]);
-    render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
-
-    // U11: клиент сайта к боту не подключён — подпись по факту, «к приложению».
-    const note = await screen.findByText('Активность видна у клиентов, подключённых к приложению');
-    expect(note.classList.contains('ds-empty')).toBe(true);
-    expect(screen.queryByText('Клиентов пока нет')).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Требуют внимания' })).toBeNull();
   });
 });
 

@@ -9,6 +9,7 @@
  * каждый файл содержания — билдер `(tr) => …`, а не константа.
  */
 import type { Tr } from '../../needs/types';
+import type { DivergenceLinks } from './divergenceTypes';
 import type { TechniqueId } from './techniqueIds';
 import type { GuideChannel } from '../../therapy/plan/planItem';
 
@@ -38,10 +39,7 @@ export type BetweenSessionsItem =
   | { kind: 'task'; type: GuideTaskType; title: string; note?: string }
   | { kind: 'custom'; title: string; text: string };
 
-/**
- * Пилот живого языка (2026-11): поля переписанного раздела. Необязательные —
- * раздел без них рисуется как раньше, пока его не переписали.
- */
+/** Пилот живого языка: поля переписанного раздела, необязательные; без них раздел рисуется как раньше. */
 export interface GuideVoiceFields {
   /** «Что сказать клиенту»: 1–2 реплики терапевта клиенту, через tr; кавычки ставит лист. */
   voice?: string[];
@@ -49,7 +47,7 @@ export interface GuideVoiceFields {
   more?: string[];
 }
 
-export interface ModeGuide extends GuideVoiceFields {
+export interface ModeGuide extends GuideVoiceFields, DivergenceLinks {
   modeId: string;
   /** Цель работы одной строкой: плашка «Обычно в методе» и «Взять за основу». */
   goal: string;
@@ -80,7 +78,7 @@ export type TechniqueGroupId = GuideChannel | 'formulation' | 'borrowed';
 export type PracticeGroupId =
   'start' | 'stuck' | 'hard' | 'therapist' | 'method';
 
-export interface TechniqueGuide extends GuideVoiceFields {
+export interface TechniqueGuide extends GuideVoiceFields, DivergenceLinks {
   id: TechniqueId;
   /** Ровно одна группа на вкладке «Техники». */
   group: TechniqueGroupId;
@@ -154,7 +152,7 @@ export interface SchemaDomainGuide {
  * Раздел «Для терапевта» в «Справочнике»: частые ошибки, тупики, свои
  * схемы терапевта, групповой формат, намеренная практика.
  */
-export interface PracticeNote extends GuideVoiceFields {
+export interface PracticeNote extends GuideVoiceFields, DivergenceLinks {
   /** Латиница, уникален: ключ раздела в списке и знак (guideSignsModel). */
   id: string;
   /** Группа на вкладке «Для терапевта». */

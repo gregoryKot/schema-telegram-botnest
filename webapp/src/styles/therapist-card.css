@@ -24,7 +24,7 @@
   .therapist-scroll--list > .ds-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
   .tk-tabs-body > .page-inner-wide { margin: 0 0 0 var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
   /* «Графические карты»: холст во всю ширину, полоса карт — в колонке, на одной вертикали с шапкой. */
-  .tk-tabs-body .mm2-bar, .tk-tabs-body .mm2-create-err { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); }
+  .tk-tabs-body .mm2-top, .tk-tabs-body .mm2-create-err { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); }
   /* Пустые «Графические карты» на узком окне: плитки типов 3 + 2 встают в поле шапки (sheet-modemap.css). */
   @media (max-width: 1023px) { .tk-tabs-body .mm2-center--kinds { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); } }
 }
@@ -38,7 +38,7 @@
 .tk-head > .ds-back { align-self: flex-start; margin-bottom: -8px; }
 .tk-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
 .tk-ident { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 4px; }
-.tk-head .tk-name:not(.tk-name--long) { font-size: clamp(30px, 3.4vw, 36px); line-height: 1.05; }
+.tk-head .tk-name:not(.tk-name--long) { font-size: clamp(30px, 3.4vw, 36px); line-height: 1.2; }
 /* Кегль имени — ds-h2; здесь только перенос: до двух строк по пробелам и дефису, целиком. Одной строкой с
    многоточием длинное имя («Константин Константинопольский-Задунайский») не было видно нигде (b30). */
 .tk-name {
@@ -63,40 +63,21 @@
    она уходила во всю ширину (поле 16px), и при переходе на любую другую
    вкладку или экран кабинета вся шапка прыгала вбок: на 32px на ноутбуке,
    на 152px на мониторе 1920 (владелец 2026-11-06). Теперь холст по-прежнему
-   во всю ширину, а полоса карт над ним (.mm2-bar) и строка ошибки создания
+   во всю ширину, а листы карт над ним (.mm2-top) и строка ошибки создания
    встают в колонку кабинета, под «← Все клиенты» (правило — в блоке ≥768
    выше: на телефоне холста нет). Сверка полей — therapistCard.test.ts. */
 
 /* ── Обзор ───────────────────────────────────────────────────────────────── */
-/* Раскладка групп «Обзора» (.tk-ov, .ov2-*) — client-overview.css. */
+/* Раскладка «Обзора» (.tk-ov, .ov-*) — client-overview.css. */
 .tk-quick { display: flex; gap: 8px; flex-wrap: wrap; }
-.tk-card-head { margin-bottom: 12px; }
-.tk-sec-label { margin: 0; }
-/* Заголовок блока — Literata, на ступень выше подписи (.ds-label). */
-.tk-sec-title { margin: 0; font: 400 20px/1.25 var(--serif); color: var(--text); }
 /* Цель терапии — текст Literata. */
 .pp-block.tk-goal { gap: 0; }
 .tk-goal .ds-link { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; }
-/* Блоки «Обзора» между линиями (.pp-block): сводка сделанного, «О клиенте». Линия — одна, сверху (client-overview.css). */
-.pp-block.tk-leaf { gap: 10px; }
-.pp-block.tk-leaf > .ds-btn { align-self: flex-start; } /* колонка блока тянет детей; кнопка — по тексту */
-/* «Что было сделано»: строка — название слева, «сколько раз · когда» справа; ниже — с чем работали. */
+/* «Что было сделано» (свёртка «Обзора»): строка — название слева, «сколько раз · когда» справа; ниже — с чем работали. */
 .tk-done, .tk-done-with { margin: 0; padding: 0; list-style: none; }
 .tk-done-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; padding: 8px 0; }
 .tk-done-row + .tk-done-row { border-top: 1px solid var(--paper-sunk); }
 .tk-done-meta { white-space: nowrap; }
-.tk-done + .tk-done-with { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--paper-sunk); }
-.tk-done-with > div + div { margin-top: 8px; }
-.tk-done-with dd { margin: 2px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-sub); overflow-wrap: anywhere; }
-/* Строка записи: знак типа 44×24, заголовок и тихая строка «тип + фрагмент», дата справа. */
-.tk-entry { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 11px 0; }
-.tk-entry + .tk-entry { border-top: 1px solid var(--paper-sunk); }
-.tk-entry:last-child { padding-bottom: 0; }
-.tk-entry-body { min-width: 0; }
-.tk-entry-sub { display: flex; gap: 8px; min-width: 0; margin-top: 2px; font-size: 13px; color: var(--text-sub); }
-.tk-entry-type { flex: none; font-weight: 600; }
-.tk-entry-excerpt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tk-entry-date { white-space: nowrap; align-self: start; padding-top: 2px; }
 /* Редактор «Встреч» в шапке — три строки «ключ · значение · тихая ссылка» в одну линию (#2047); под каждой тонкая линия. */
 /* Подписи — --text-sub (L6): --text-faint .ds-label на цветной бумаге «Трекера» 4.29:1. */
 .tk-goal .ds-label { color: var(--text-sub); }
@@ -137,8 +118,6 @@
   .tk-badges { gap: 6px; }
   /* Ссылка строки «Встреч» на телефоне — тап-цель 44, она и задаёт высоту строки: свои поля не нужны. */
   .tk-meet-row { align-items: center; padding: 0; }
-  .tk-card-head { margin-bottom: 8px; }
-  .tk-entry { padding: 9px 0; }
   .tk-alias-input { font-size: 22px; width: 100%; }
   .pa-outcome.tk-outcome { padding: 16px 16px 24px; }
 }

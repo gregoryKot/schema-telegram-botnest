@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 
-/** Кнопка «Схема» в шапке вкладки открывает лист «Схема случая»; граф рисуется только в нём. */
+/** «Схема случая» — пункт меню «⋯»; граф рисуется только в этом листе. */
 export const openSchemaSheet = () => {
-  fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+  for (const [role, name] of [['button', 'Ещё действия'], ['menuitem', /Схема случая/]] as const) fireEvent.click(screen.getByRole(role, { name }));
   return screen.getByRole('dialog', { name: 'Схема случая' });
 };

@@ -39,18 +39,15 @@ export function mentionedModes(
   return found;
 }
 
-// Поля связей и служебные поля: их значения — id и метки, не текст для чтения.
+// Поля связей (`*Ids`) и служебные поля: их значения — id и метки, не текст для чтения.
 const NOT_TEXT = new Set([
   'id',
   'modeId',
   'schemaId',
   'name',
   'group',
-  'modeIds',
-  'schemaIds',
   'techniques',
   'moreTechniques',
-  'noteIds',
   'sources',
   'task',
 ]);
@@ -62,7 +59,8 @@ export function recordText(record: object): string {
     if (typeof v === 'string') out.push(v);
     else if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === 'object')
-      for (const [k, x] of Object.entries(v)) if (!NOT_TEXT.has(k)) walk(x);
+      for (const [k, x] of Object.entries(v))
+        if (!NOT_TEXT.has(k) && !k.endsWith('Ids')) walk(x);
   };
   walk(record);
   return out.join('\n');

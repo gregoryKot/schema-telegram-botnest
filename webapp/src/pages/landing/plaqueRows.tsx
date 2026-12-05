@@ -46,7 +46,7 @@ function buildPlaqueRows(price: OptionPrice): PlaqueRowDef[] {
               <PqPair key={it.title} variant="year" term={it.year}>
                 <b>{it.title}</b><br />
                 <span className="pq-note">
-                  {it.placeUrl ? <a href={it.placeUrl} target="_blank" rel="noopener noreferrer">{it.place} ↗</a> : it.place}
+                  {it.placeUrl ? <a href={it.placeUrl} target="_blank" rel="noopener noreferrer">{it.place}&nbsp;↗</a> : it.place}
                   {' · '}{it.note}
                 </span>
               </PqPair>

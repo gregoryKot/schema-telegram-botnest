@@ -1,23 +1,26 @@
-import { fmtIndex } from '../../../../shared/src/needs/dayIndex';
-import { OverviewSheet } from './OverviewSheet';
-import { OverviewEntryRows } from './ClientOverviewParts';
-import { diaryPreview } from './clientOverviewModel';
 import type { ClientDetail } from './clientSheetTypes';
-import { indexShift } from './overviewWorkModel';
+import { BlankRow, BlankRows } from './blank/BlankRow';
+import { BlankSection } from './blank/BlankSection';
+import { noteLook } from './noteLook';
+import { buildNoteItems } from './notesModel';
+import { fmtDate } from '../../utils/format';
+import { SignArt } from '../art/SignArt';
 
-/** «Между сессиями» (клиент с приложением): индекс «было → стало» с даты прошлой заметки и три последние записи.
- *  Нет ни того, ни другого — блока нет. */
-export function OverviewBetween({ detail, sinceDay }: { detail: ClientDetail; sinceDay: string | null }) {
-  const shift = indexShift(detail.clientHistory, sinceDay);
-  const rows = diaryPreview(detail.clientDiary, 3);
-  if (!shift && rows.length === 0) return null;
+/** «Между сессиями» (клиент с приложением): три последние записи клиента строками; тап ведёт во вкладку «Записи клиента».
+ *  Записей нет — блока нет. */
+export function OverviewBetween({ detail }: { detail: Pick<ClientDetail, 'clientDiary' | 'setClientTab'> }) {
+  const items = buildNoteItems(detail.clientDiary, [], []).slice(0, 3);
+  if (items.length === 0) return null;
+  const open = () => detail.setClientTab('client_notes');
   return (
-    <OverviewSheet
-      kind="between" title="Между сессиями"
-      sub={shift && `Индекс${sinceDay ? ' с прошлой сессии' : ''}: ${fmtIndex(shift.from)} → ${fmtIndex(shift.to)}`}
-      aside={rows.length > 0 && <button type="button" className="ds-link ov2-act" onClick={() => detail.setClientTab('client_notes')}>Все записи →</button>}
-    >
-      {rows.length > 0 && <OverviewEntryRows entries={rows} />}
-    </OverviewSheet>
+    <BlankSection sign="sheets" title="Между сессиями" meta={items.length}>
+      <BlankRows>
+        {items.map((i) => (
+          <BlankRow key={i.key} onClick={open} title={i.title} sub={i.excerpt || undefined} right={i.typeLabel}
+            lead={<>{i.date && <span className="tcp-row-date">{fmtDate(i.date)}</span>}<SignArt sign={noteLook(i.kind).sign} size="nav" /></>} />
+        ))}
+      </BlankRows>
+      <button type="button" className="ds-link tcp-more tcp-blank-more" onClick={open}>Все записи</button>
+    </BlankSection>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { UserTask } from '../../../../shared/src/apiTypes';
-import { overviewTasks, taskStatusText } from './overviewTasksModel';
+import { moreLabel, overviewTasks } from './overviewTasksModel';
 
 const today = '2026-12-03';
 const task = (id: number, over: Partial<UserTask> = {}) =>
@@ -8,7 +8,7 @@ const task = (id: number, over: Partial<UserTask> = {}) =>
 
 describe('overviewTasks', () => {
   it('несделанные (просроченное выше), затем сделанные за неделю; «не вышло» и давно сделанные — нет', () => {
-    const { openCount, rows } = overviewTasks([
+    const { openCount, overdueCount, rows } = overviewTasks([
       task(1, { done: true, completedAt: '2026-12-01T10:00:00Z' }),
       task(2),
       task(3, { dueDate: '2026-11-30' }),
@@ -17,18 +17,20 @@ describe('overviewTasks', () => {
       task(6, { done: true, completedAt: '2026-12-02T10:00:00Z' }),
     ], today);
     expect(openCount).toBe(2);
+    expect(overdueCount).toBe(1);
     expect(rows.map((t) => t.id)).toEqual([3, 2, 6, 1]);
   });
   it('все сделаны давно — строк нет', () => {
-    expect(overviewTasks([task(1, { done: true, completedAt: '2026-10-01T10:00:00Z' })], today)).toEqual({ openCount: 0, rows: [] });
+    expect(overviewTasks([task(1, { done: true, completedAt: '2026-10-01T10:00:00Z' })], today)).toEqual({ openCount: 0, overdueCount: 0, rows: [] });
   });
 });
 
-describe('taskStatusText', () => {
-  it('сделано / серия с прогрессом / ждёт', () => {
-    expect(taskStatusText(task(1, { done: true }))).toBe('сделано');
-    expect(taskStatusText(task(2, { type: 'tracker', targetDays: 7, progress: 3 }))).toBe('3 из 7 дней');
-    expect(taskStatusText(task(3, { type: 'tracker', targetDays: 7 }))).toBe('ждёт');
-    expect(taskStatusText(task(4))).toBe('ждёт');
+describe('moreLabel', () => {
+  it('скрыты одни сделанные — «ещё N сделанных»; среди скрытых есть несделанные — просто «ещё N»', () => {
+    expect(moreLabel(2, 2)).toBe('ещё 2 сделанных');
+    expect(moreLabel(1, 3)).toBe('ещё 1 сделанное');
+    expect(moreLabel(5, 6)).toBe('ещё 5 сделанных');
+    expect(moreLabel(2, 0)).toBe('ещё 2');
+    expect(moreLabel(4, 3)).toBe('ещё 4');
   });
 });

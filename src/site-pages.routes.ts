@@ -7,6 +7,7 @@ import { join } from 'path';
 import type { LandingText } from './booking/landing-price';
 import { homeSeoMiddleware } from './articles/home-seo.middleware';
 import { quizSeoMiddleware } from './quiz/quiz-seo.middleware';
+import { configureInstallSeo } from './infra/install-seo';
 import { PRICE_FILE_ROUTES, priceFilesMiddleware } from './infra/price-files';
 import { PRACTICE_ALIAS_HOSTS } from './practice-domain.middleware';
 import {
@@ -43,6 +44,7 @@ export function configureSitePages(
       { path: 'tests', method: RequestMethod.GET },
       { path: 'tests/*path', method: RequestMethod.GET },
     );
+  configureInstallSeo(consumer, html, landingText);
   const files = { '/llms.txt': read('llms.txt'), '/index.html': html };
   consumer
     .apply(priceFilesMiddleware(files, landingText))

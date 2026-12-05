@@ -35,7 +35,6 @@ export function ConceptSchemaSheet({ detail, onOpenCanvas, onAssign, onOpenJourn
   // «Про клиента» (#1484): счётчик на узлах схемы и режима, блок «Из справочника» под схемой.
   const guideMarks = guide.marks?.marks;
   const counts = useMemo(() => markCounts(guideMarks ?? []), [guideMarks]);
-  const { source } = g.graphProps;
   return (
     <>
       <ConceptFullscreenSheet
@@ -45,7 +44,6 @@ export function ConceptSchemaSheet({ detail, onOpenCanvas, onAssign, onOpenJourn
         <div ref={graphRef} className="tcp-graph"><ConceptGraph {...g.graphProps} guide={guide.actions} markCounts={counts} /></div>
         <GuideMarksBlock
           marks={guideMarks} onRemove={guide.marking.remove} client={client} onReload={guide.marks?.reload}
-          conceptEmpty={source.modeIds.length === 0 && source.schemaIds.length === 0}
         />
       </ConceptFullscreenSheet>
       {guide.sheets}

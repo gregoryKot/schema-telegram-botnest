@@ -53,6 +53,8 @@
 
 /* «Как это звучит»: реплика терапевта, кавычки ставит лист. Бумага листа (--h от .gd-page). */
 .gd-voice { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 20px; margin: 0; }
+/* Оговорка под блоком («не цитаты из книг», «вывод составителей»): мелкий вторичный текст. */
+.gd-note { margin: 0; max-width: 65ch; line-height: 1.45; }
 .gd-voice-line { margin: 0; font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.45; color: var(--text); }
 
 /* Шаги: номер Literata слева, счётчик CSS — текст пункта остаётся текстом шага. */
@@ -70,6 +72,10 @@
   content: ''; position: absolute; left: 5px; top: .68em; width: 6px; height: 6px; border-radius: 50%;
   background: var(--line-strong);
 }
+.gd-divergence { display: flex; flex-direction: column; gap: 12px; }
+.gd-divergence + .gd-divergence { margin-top: 20px; }
+.gd-divergence-title { margin: 0; font: 600 16px/1.4 var(--sans); color: var(--text); }
+.gd-divergence-who { font-weight: 600; }
 .gd-lead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 16px; line-height: 1.55; font-weight: 600; color: var(--text); }
 
 /* Техники и задания в листе; переехали из therapist-concept.css: «Справочник» открывает
@@ -136,7 +142,6 @@
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 400;
   padding: 10px 16px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 15px;
 }
-.gd-mark-hint { margin: 12px 0 0; }
 /* «Про клиента» для выделенного текста (marks/GuideSelectionBar.tsx): у нижнего края, не рядом с системным меню выделения. */
 .gd-sel-bar { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 395; }
 .gd-sel-btn { min-width: 44px; min-height: 48px; }

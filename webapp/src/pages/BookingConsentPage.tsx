@@ -2,7 +2,7 @@ import { OPERATOR_EMAIL } from '../legal/operator';
 import { Doc, Chapter, P, Ul } from '../legal/LegalLayout';
 import { LegalPage } from '../legal/LegalPage';
 import { inlineLink } from '../legal/legalStyles';
-import { ConsentNotPublicChapter, ConsentOperatorChapter } from '../legal/ConsentParts';
+import { consentNotPublicChapter, consentOperatorChapter } from '../legal/ConsentParts';
 import { BOOKING_RETENTION, editionLabel } from '../legal/consentTexts';
 
 const EDITION = editionLabel('2026-12-02');
@@ -16,7 +16,7 @@ export function BookingConsentPage() {
       оферту: согласие даётся своей отметкой в форме записи.
     </>}>
       <Doc>
-        <ConsentOperatorChapter />
+        {consentOperatorChapter()}
 
         <Chapter n="2" title="Для чего">
           <P>Я даю согласие на обработку моих персональных данных, чтобы:</P>
@@ -67,7 +67,7 @@ export function BookingConsentPage() {
           </P>
         </Chapter>
 
-        <ConsentNotPublicChapter n="7" />
+        {consentNotPublicChapter("7")}
 
         <Chapter n="8" title="Как согласие даётся">
           <P>

@@ -193,13 +193,13 @@ describe('TherapistClientSheet — открытие карточки клиен�
     expect(screen.getByText('Обзор')).toBeTruthy();
   });
 
-  it('пустая карточка (без концептуализации/заметок/дневника) во вкладке «Обзор» ведёт строкой «Заполнить концептуализацию →»', async () => {
+  it('пустая карточка (без концептуализации/заметок/дневника) во вкладке «Обзор» ведёт кнопкой «Заполнить концептуализацию»', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, name: 'Анна' })]);
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
 
-    await screen.findByRole('button', { name: 'Заполнить концептуализацию →' });
+    await screen.findByRole('button', { name: 'Заполнить концептуализацию' });
   });
 
   // РЕГРЕССИЯ (TZ-класс, инцидент 2026-09-17, QA 2026-10-26): бейдж
@@ -459,11 +459,9 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
     ]);
     await openAnnaTasks();
     await screen.findByText('Заполнить схема-карточку');
-    expect(screen.queryByText('Дневник благодарности')).toBeNull(); // выполненные — в свёртке
-    fireEvent.click(screen.getByRole('button', { name: /Сделанные и закрытые/ }));
-    expect(screen.getByText('Дневник благодарности')).toBeTruthy();
+    expect(screen.getByText('Дневник благодарности')).toBeTruthy(); // выполненное — строкой под активными
     expect(screen.queryByText('В работе')).toBeNull(); // обычный статус ярлыком не показывается
-    expect(screen.getByText('Выполнено')).toBeTruthy();
+    expect(screen.getByText(/^выполнено /)).toBeTruthy();
   });
 
   // РЕГРЕССИЯ (правило №3): в мини-аппе этот баг починили, а webapp-двойник
@@ -503,8 +501,8 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
   });
 });
 
-describe('TherapistClientSheet — «Обзор»: индекс между сессиями из реальных данных, встречи в шапке', () => {
-  it('«Между сессиями» показывает индекс из истории клиента (первый → последний), трекера потребностей на «Обзоре» нет', async () => {
+describe('TherapistClientSheet — «Обзор»: индекс в строке статуса из реальных данных, встречи в шапке', () => {
+  it('строка статуса показывает индекс из истории клиента (первый → последний), трекера потребностей на «Обзоре» нет', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, name: 'Анна', todayIndex: 7.4 })]);
     mockApi.getTherapyClientHistory.mockResolvedValue([
       { date: '2026-07-20', index: 7.4, ratings: { attachment: 8, autonomy: 6 } },
@@ -516,7 +514,7 @@ describe('TherapistClientSheet — «Обзор»: индекс между се�
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
 
-    await screen.findByText('Индекс: 5,5 → 7,4');
+    await screen.findByText('индекс 5,5 → 7,4');
     expect(screen.queryByText('Привязанность')).toBeNull();
   });
 
@@ -650,7 +648,7 @@ describe('TherapistClientSheet — насыщенная карточка кли�
 
   it('«Концептуализация» показывает историю версий и сверку с YSQ', async () => {
     await openAnna();
-    fireEvent.click(screen.getByText('Концептуализация'));
+    fireEvent.click(screen.getByRole('tab', { name: /^Концептуализация/ }));
     // История — свёрнутая раскрывашка под содержанием (#879): заголовок с числом.
     fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
   fireEvent.click(await screen.findByRole('menuitem', { name: 'История версий · 1' }));
@@ -661,13 +659,13 @@ describe('TherapistClientSheet — насыщенная карточка кли�
 
   it('«Схемы» с двумя прохождениями рисует график динамики и таблицу с дельтой', async () => {
     await openAnna();
-    fireEvent.click(screen.getByText('Схемы'));
-    await screen.findByText('Динамика топ-5 схем · средний балл');
-    // Средний балл 4.6 (текущее) против 4.2 (предыдущее) — дельта +0.4; обе меры критерия видны.
-    expect(screen.getByText('+0.4')).toBeTruthy();
-    expect(screen.getByText('4.6/6')).toBeTruthy();
-    expect(screen.getByText('70%')).toBeTruthy();
-    expect(screen.getByText(/^Выражены · \d/)).toBeTruthy(); // выраженные — в листе с подписью над ним
+    fireEvent.click(screen.getByRole('tab', { name: /^Схемы/ }));
+    await screen.findByText('Динамика топ-5');
+    // Средний балл 4,6 (текущее) против 4,2 (предыдущее) — дельта +0,4; обе меры критерия видны.
+    expect(screen.getByText('+0,4 к прошлому разу')).toBeTruthy();
+    expect(screen.getByText('4,6')).toBeTruthy();
+    expect(screen.getByText('«5–6»: 70%')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Выражены' })).toBeTruthy(); // выраженные — раздел плиток
   });
 
   it('«Записи клиента» показывает схема- и режим-карточки терапевта', async () => {
@@ -811,7 +809,7 @@ describe('TherapistClientSheet — поиск и фильтр в списке к
     expect(screen.getByText('Ничего не найдено')).toBeTruthy();
   });
 
-  it('фильтр «Офлайн» показывает только клиентов без Telegram (name: null)', async () => {
+  it('фильтр «Без приложения» показывает только клиентов без Telegram (name: null)', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
       client({ telegramId: 1, name: 'Анна' }),
       client({ telegramId: -2, name: null, clientAlias: 'Офлайн-клиент' }),
@@ -819,7 +817,7 @@ describe('TherapistClientSheet — поиск и фильтр в списке к
     renderSheet();
     await screen.findByText('Анна');
 
-    fireEvent.click(screen.getByText('Офлайн'));
+    fireEvent.click(screen.getByRole('tab', { name: /^Без приложения/ }));
 
     expect(screen.queryByText('Анна')).toBeNull();
     expect(screen.getByText('Офлайн-клиент')).toBeTruthy();
@@ -842,7 +840,7 @@ describe('TherapistClientSheet — встречи в списке клиенто
     const boris = screen.getByText('Борис');
 
     expect(anna.compareDocumentPosition(boris) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByText(/^Встреча сегодня\s·\s15:00$/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Анна/ }).textContent).toMatch(/[Сс]егодня, 15:00$/);
     expect(screen.getAllByText('Встреча не назначена')).toHaveLength(1);
   });
 });

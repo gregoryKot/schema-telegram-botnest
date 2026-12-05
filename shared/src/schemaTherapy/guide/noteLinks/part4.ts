@@ -145,6 +145,9 @@ export const PRACTICE_NOTE_LINKS_4: Record<string, NoteLinks> = {
       'unrelenting_standards',
       'abandonment',
       'defectiveness',
+      'mistrust',
+      'subjugation',
+      'dependence',
     ],
   },
   eating_recovery_blocks: {
@@ -171,10 +174,11 @@ export const PRACTICE_NOTE_LINKS_4: Record<string, NoteLinks> = {
   },
   eating_group_stuck: {
     modeIds: ['vulnerable_child', 'demanding_critic', 'overcontroller'],
+    schemaIds: ['self_sacrifice', 'failure'],
   },
   therapist_chemistry_eating: {
     modeIds: ['vulnerable_child', 'angry_child', 'detached_protector'],
-    schemaIds: ['unrelenting_standards'],
+    schemaIds: ['unrelenting_standards', 'self_sacrifice'],
     techniques: ['empathic_confrontation'],
   },
   chairwork_dose: { modeIds: ['vulnerable_child', 'detached_protector'] },

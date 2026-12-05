@@ -6,6 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MODE_GROUPS } from './modeGroups';
+import { PROPOSED_MODES } from './modeProposed';
 import { SCHEMA_DOMAINS } from './schemaDomains';
 
 const DOC = readFileSync(
@@ -64,4 +65,45 @@ describe('TERMINOLOGY.md ↔ подписи на экране', () => {
       ).toBe(true);
     },
   );
+});
+
+/** Имена из абзаца «Предложенные режимы справочника»: общее слово («Ребёнок», «Критик») стоит раз в конце перечня. */
+function docProposedNames(): string[] {
+  const from = DOC.indexOf('modeProposed.ts`): ');
+  const to = DOC.indexOf('. Перевод — проектный');
+  expect(from >= 0 && to > from, 'абзац предложенных режимов').toBe(true);
+  return DOC.slice(DOC.indexOf(': ', from) + 2, to)
+    .replace(/\([^)]*\)/g, '')
+    .replace(/\s+/g, ' ')
+    .split(';')
+    .flatMap((part) => part.slice(part.indexOf(' — ') + 1).split(','))
+    .map((name) => name.replace(/^[^А-ЯЁ]*/, '').trim())
+    .filter(Boolean);
+}
+
+describe('TERMINOLOGY.md ↔ реестр предложенных режимов', () => {
+  const names = PROPOSED_MODES.map((p) => p.name);
+  const doc = docProposedNames();
+  const full = (short: string) =>
+    [short, `${short} Ребёнок`, `${short} Критик`].some((n) =>
+      names.includes(n),
+    );
+
+  it.each(names.map((n) => [n]))('режим «%s» назван в документе', (name) => {
+    const short = name.replace(/ (Ребёнок|Критик)$/, '');
+    expect(
+      doc.some(
+        (d) =>
+          d === name ||
+          d.split(' и ').some((part) => part === short || part === name),
+      ),
+    ).toBe(true);
+  });
+
+  it('в документе нет режима, которого нет в реестре', () => {
+    const extra = doc.filter(
+      (d) => !full(d) && !d.split(' и ').every((part) => full(part)),
+    );
+    expect(extra).toEqual([]);
+  });
 });

@@ -1,27 +1,33 @@
 import { useState } from 'react';
 import type { UserTask } from '../../api';
-import { resolveTaskDisplayText } from '../../../../shared/src/tasks/taskTitle';
 import { todayStr } from '../../utils/format';
-import { OverviewSheet } from './OverviewSheet';
-import { TASK_ROWS, overviewTasks, taskStatusText } from './overviewTasksModel';
+import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
+import { BlankChip, BlankRow, BlankRows } from './blank/BlankRow';
+import { BlankSection } from './blank/BlankSection';
+import { TASK_ROWS, moreLabel, overviewTasks } from './overviewTasksModel';
+import { isOpenStatus, taskStatus } from './taskModel'; import { taskDueLabel } from './tasksTabModel';
+import { TaskArt } from './TabTitle';
+import { TaskTitleText } from './TaskTitleText';
 
-/** Лист «Задания», справа число несделанных: строка на задание со статусом; сверх пяти — «ещё N». Нечего показать — «Заданий нет». */
-export function OverviewTasks({ tasks }: { tasks: readonly UserTask[] }) {
+/** «Задания»: знак, название и срок справа (просрочено — цветом внимания); сверх пяти — «ещё N»; пусто — «Заданий нет». */
+export function OverviewTasks({ tasks, onAll }: { tasks: readonly UserTask[]; onAll: () => void }) {
   const [all, setAll] = useState(false);
-  const { openCount, rows } = overviewTasks(tasks, todayStr());
-  if (rows.length === 0) return <OverviewSheet kind="tasks" title="Заданий нет" />;
+  const today = todayStr();
+  const { openCount, rows } = overviewTasks(tasks, today);
+  const done = rows.length - openCount;
   const hidden = all ? 0 : Math.max(0, rows.length - TASK_ROWS);
   return (
-    <OverviewSheet kind="tasks" title="Задания" aside={<span className="ov2-sheet-count">{openCount}</span>}>
-      <ul className="ov2-rows">
-        {rows.slice(0, rows.length - hidden).map((t) => (
-          <li key={t.id} className="ov2-row">
-            <span className="ds-list-title">{resolveTaskDisplayText(t, 'compact')}</span>
-            <span className="ds-sub ov2-row-side">{taskStatusText(t)}</span>
-          </li>
-        ))}
-      </ul>
-      {hidden > 0 && <button type="button" className="ds-link ov2-act" onClick={() => setAll(true)}>ещё {hidden}</button>}
-    </OverviewSheet>
+    <BlankSection sign="check" title="Задания" meta={rows.length > 0 ? openCount : undefined}>
+      {rows.length === 0 && <p className="tcp-blank-quiet">Заданий нет</p>}
+      <BlankRows>
+        {rows.slice(0, rows.length - hidden).map((t) => {
+          const status = taskStatus(t, today);
+          return <BlankRow key={t.id} lead={<BlankChip hue={ENTITY_LOOK.task.hue}><TaskArt task={t} pending={status !== 'done'} /></BlankChip>} title={<TaskTitleText task={t} />}
+            right={taskDueLabel(t, status, today)} att={status === 'overdue'} done={!isOpenStatus(status)} />;
+        })}
+      </BlankRows>
+      {hidden > 0 && <button type="button" className="ds-link tcp-more tcp-blank-more" onClick={() => setAll(true)}>{moreLabel(hidden, done)}</button>}
+      <button type="button" className="ds-link tcp-more tcp-blank-more" onClick={onAll}>Все задания</button>
+    </BlankSection>
   );
 }

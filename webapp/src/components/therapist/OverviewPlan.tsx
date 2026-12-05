@@ -1,15 +1,10 @@
-import { OverviewSheet } from './OverviewSheet';
+import { BlankRow } from './blank/BlankRow';
 import type { PlanBlock } from './overviewWorkModel';
 
-/** Лист «План» с подписью «в работе»: до трёх активных пунктов; плана нет вовсе — лист с «Составить →». Остальное — листа нет. */
+/** Строка «План» в «Картине»: активные пункты — «в работе» и первый из них; плана нет вовсе — «Плана работы нет» и «Составить».
+ *  Грузится, не загрузился, нет активных — строки нет. */
 export function OverviewPlan({ block, onOpenPlan }: { block: PlanBlock; onOpenPlan: () => void }) {
-  if (block.kind === 'empty') return <OverviewSheet kind="plan" title="Плана работы нет" aside={<button type="button" className="ds-link ov2-act" onClick={onOpenPlan}>Составить →</button>} />;
+  if (block.kind === 'empty') return <BlankRow title="План" sub="Плана работы нет" right="Составить" onClick={onOpenPlan} />;
   if (block.kind !== 'active') return null;
-  return (
-    <OverviewSheet kind="plan" title="План" sub="в работе">
-      <ul className="ov2-rows">
-        {block.items.map((i) => <li key={i.id} className="ov2-row"><span className="ds-list-title">{i.text}</span></li>)}
-      </ul>
-    </OverviewSheet>
-  );
+  return <BlankRow title="План" sub={block.items.map((i) => i.text).join(' · ')} right="в работе" onClick={onOpenPlan} />;
 }

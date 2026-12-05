@@ -6,7 +6,7 @@ import { hueStyle } from '../lib/tone';
 import { Limits } from '../components/art/NeedArt';
 import { HistoryConfirmDialog } from '../components/HistoryConfirmDialog';
 import { PaperAlert } from '../components/paper/PaperAlert';
-import { TherapistRequestSection } from './account/TherapistRequestSection';
+import { TherapistRoleGroup } from './account/TherapistRoleGroup';
 import { TwoFactorSection } from './account/TwoFactorSection';
 import { AccountLinkSection } from './account/AccountLinkSection';
 import { SignInMethods } from './account/SignInMethods';
@@ -73,7 +73,7 @@ export function AccountPage() {
           </div>
           <div className="aa-col">
             {!loadedOnce ? <GroupSkeleton /> : <TwoFactorSection accessToken={accessToken} totp={totp} onChanged={refresh} />}
-            <TherapistRequestSection />
+            <TherapistRoleGroup />
             <section className="aa-group"><Link to="/subscribe" className="aa-nav"><span className="aa-nav-body"><span className="aa-row-title">Подписка</span><span className="ds-sub">Регулярная поддержка проекта</span></span><span className="ds-chev" aria-hidden="true" /></Link></section>
           </div>
         </div>

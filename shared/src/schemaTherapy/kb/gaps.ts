@@ -107,10 +107,6 @@ export const TEXT_MENTIONS_WITHOUT_LINK: Readonly<Record<string, KbGap>> = {
     kind: 'theory',
     why: 'текст о слове «недисциплинированный»: оно может отражать Жёсткие стандарты терапевта',
   },
-  'mode:compliant_surrenderer→social_isolation': {
-    kind: 'theory',
-    why: 'схема названа в пункте про Избегающего Защитника, а не про Капитулянта',
-  },
   'mode:helpless_surrenderer→vulnerability': { kind: 'theory', why: WORD },
   'mode:helpless_surrenderer→self_sacrifice': {
     kind: 'theory',

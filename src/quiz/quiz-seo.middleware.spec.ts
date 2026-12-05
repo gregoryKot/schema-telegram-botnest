@@ -90,6 +90,20 @@ describe('quizSeoMiddleware', () => {
   });
 });
 
+describe('quizSeoMiddleware: мягкий 404', () => {
+  const app = buildApp();
+  const status = async (path: string, host = 'schemehappens.ru') =>
+    (await request(app).get(path).set('Host', host)).status;
+
+  it('неизвестный id → 404 c SPA; список, тест и чужой путь → 200', async () => {
+    expect(await status('/tests/nope')).toBe(404);
+    expect(await status('/tests')).toBe(200);
+    expect(await status(`/tests/${QUIZ_IDS[0]}`)).toBe(200);
+    expect(await status('/today')).toBe(200);
+    expect(await status('/tests/nope', 'kotlarewski.gr')).toBe(200);
+  });
+});
+
 describe('quizSeoMiddleware: хост', () => {
   it('подложный X-Forwarded-Host визитки не отключает SEO приложения', async () => {
     const app = buildApp();

@@ -119,6 +119,7 @@
 .cq-map-link { display: inline-flex; align-items: center; gap: 8px; }
 .cq-done-support { display: flex; justify-content: center; }
 .cq-done-therapy { text-align: center; }
+.cq-done-body .ex2-main > .cq-link { align-self: center; }
 /* Итог ровного дня — ровные полоски вместо ленты с петлёй (CaseDoneScreen steady). */
 .pa-done-scene > .cq-steady-done { width: 150px; margin-top: 6px; }
 

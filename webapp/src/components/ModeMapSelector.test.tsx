@@ -49,6 +49,9 @@ vi.mock('./ModeMapEditor', () => ({
   ),
 }));
 
+const sheet = (title: string) => screen.getByRole('button', { name: new RegExp(`${title}\\s*изменена`) });
+const openHead = (title: string) => screen.getByRole('heading', { name: title });
+
 function meta(
   id: number,
   title: string,
@@ -131,16 +134,18 @@ describe('ModeMapSelector — пустое состояние', () => {
 });
 
 describe('ModeMapSelector — список карт и переключение', () => {
-  it('вкладки карт — вкладки на линии (tab) с aria-selected у активной (#906)', async () => {
-    listModeMaps.mockResolvedValue([meta(1, 'Карта А'), meta(2, 'Карта Б')]);
+  it('листы карт: тип, название, число карт в заголовке; открытая помечена aria-current и названа в заголовке под листами', async () => {
+    listModeMaps.mockResolvedValue([meta(1, 'Карта А'), meta(2, 'Карта Б', 'couple')]);
     getModeMap.mockResolvedValue(full(1, 'Карта А'));
     await act(async () => {
       render(<ModeMapSelector clientId={5} />);
     });
-    const a = screen.getByRole('tab', { name: 'Карта А' });
-    expect(a.classList.contains('lt-tab')).toBe(true);
-    expect(a.getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('tab', { name: 'Карта Б' }).getAttribute('aria-selected')).toBe('false');
+    expect(screen.getByRole('region', { name: 'Карты' }).querySelector('.tcp-blank-h small')?.textContent).toBe('2');
+    expect(sheet('Карта А').getAttribute('aria-current')).toBe('true');
+    expect(sheet('Карта Б').getAttribute('aria-current')).toBeNull();
+    expect(sheet('Карта Б').textContent).toContain('Карта пары');
+    expect(sheet('Карта Б').textContent).toContain('изменена 1 янв');
+    expect(openHead('Карта А')).toBeTruthy();
   });
 
   it('загружает карты клиента и автоматически открывает первую', async () => {
@@ -152,8 +157,8 @@ describe('ModeMapSelector — список карт и переключение'
         'editor:1:problem',
       ),
     );
-    expect(screen.getByText('Карта А')).toBeTruthy();
-    expect(screen.getByText('Карта Б')).toBeTruthy();
+    expect(sheet('Карта А')).toBeTruthy();
+    expect(sheet('Карта Б')).toBeTruthy();
   });
 
   it('клик по вкладке другой карты подгружает и показывает её', async () => {
@@ -165,12 +170,14 @@ describe('ModeMapSelector — список карт и переключение'
       render(<ModeMapSelector clientId={5} />);
     });
     expect(screen.getByTestId('mm-editor-stub')).toBeTruthy();
-    fireEvent.click(screen.getByText('Карта Б'));
+    fireEvent.click(sheet('Карта Б'));
     await waitFor(() =>
       expect(screen.getByTestId('mm-editor-stub').textContent).toBe(
         'editor:2:problem',
       ),
     );
+    expect(sheet('Карта Б').getAttribute('aria-current')).toBe('true');
+    expect(sheet('Карта А').getAttribute('aria-current')).toBeNull();
   });
 });
 
@@ -215,7 +222,7 @@ describe('ModeMapSelector — создание новой карты через 
       render(<ModeMapSelector clientId={5} />);
     });
     expect(screen.getByTestId('mm-editor-stub')).toBeTruthy();
-    fireEvent.click(screen.getByText('Новая карта'));
+    fireEvent.click(screen.getByRole('button', { name: /Новая карта/ }));
     fireEvent.click(screen.getByText('Карта пары'));
     expect(createModeMap).toHaveBeenCalledWith(5, 'Пара 1', 'couple');
     await waitFor(() =>
@@ -246,7 +253,8 @@ describe('ModeMapSelector — переименование и удаление �
       fireEvent.keyDown(input, { key: 'Enter' });
     });
     expect(updateModeMap).toHaveBeenCalledWith(1, { title: 'Новое имя' });
-    expect(screen.getByText('Новое имя')).toBeTruthy();
+    expect(openHead('Новое имя')).toBeTruthy();
+    expect(sheet('Новое имя')).toBeTruthy();
   });
 
   // Ж4 (аудит 2026-08): нативный window.confirm() заменён на ConfirmDialog —
@@ -288,7 +296,7 @@ describe('ModeMapSelector — переименование и удаление �
     fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить карту' }));
     fireEvent.click(screen.getByText('Отмена'));
     expect(deleteModeMap).not.toHaveBeenCalled();
-    expect(screen.getByText('Карта А')).toBeTruthy();
+    expect(openHead('Карта А')).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -305,13 +313,13 @@ describe('ModeMapSelector — переименование и удаление �
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('двойной клик по вкладке не открывает поле переименования', async () => {
+  it('двойной клик по листу не открывает поле переименования', async () => {
     listModeMaps.mockResolvedValue([meta(1, 'Карта А')]);
     getModeMap.mockResolvedValue(full(1, 'Карта А'));
     await act(async () => {
       render(<ModeMapSelector clientId={5} />);
     });
-    fireEvent.doubleClick(screen.getByText('Карта А'));
+    fireEvent.doubleClick(sheet('Карта А'));
     expect(screen.queryByDisplayValue('Карта А')).toBeNull();
   });
 
@@ -343,13 +351,13 @@ describe('ModeMapSelector — смена клиента сбрасывает и 
     await act(async () => {
       ({ rerender } = render(<ModeMapSelector clientId={1} />));
     });
-    expect(screen.getByText('Карта клиента 1')).toBeTruthy();
+    expect(openHead('Карта клиента 1')).toBeTruthy();
     // Смена clientId запускает новый mount-эффект (новый listModeMaps) —
     // тот же промис вне act, тот же приём: оборачиваем rerender.
     await act(async () => {
       rerender(<ModeMapSelector clientId={2} />);
     });
-    expect(screen.getByText('Карта клиента 2')).toBeTruthy();
+    expect(openHead('Карта клиента 2')).toBeTruthy();
     expect(listModeMaps).toHaveBeenCalledWith(2);
   });
 });
@@ -377,19 +385,19 @@ describe('ModeMapSelector — загрузка', () => {
 // редакторе оставалась другая; удаление и переименование молча не происходили.
 describe('ModeMapSelector — отказ сервера виден', () => {
   const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Действия с картой' }));
-  const pressed = () => screen.getAllByRole('tab', { selected: true }).map((b) => b.textContent);
+  const pressed = () => [...document.querySelectorAll('[aria-current="true"] b')].map((b) => b.textContent);
 
-  it('карта не открылась — в редакторе прежняя, вкладка подсвечивает её же, на экране «Не получилось открыть»', async () => {
+  it('карта не открылась — в редакторе прежняя, лист подсвечивает её же, на экране «Не получилось открыть»', async () => {
     listModeMaps.mockResolvedValue([meta(1, 'Карта А'), meta(2, 'Карта Б')]);
     getModeMap.mockResolvedValueOnce(full(1, 'Карта А')).mockRejectedValueOnce(new Error('503'));
     await act(async () => { render(<ModeMapSelector clientId={5} />); });
-    await act(async () => { fireEvent.click(screen.getByText('Карта Б')); });
+    await act(async () => { fireEvent.click(sheet('Карта Б')); });
     expect(screen.getByRole('alert').textContent).toContain('Не получилось открыть карту');
     expect(screen.getByTestId('mm-editor-stub').textContent).toBe('editor:1:problem');
     expect(pressed()).toEqual(['Карта А']);
-    // Повтор тапом по той же вкладке работает: она не «залипла» активной.
+    // Повтор тапом по тому же листу работает: она не «залипла» активной.
     getModeMap.mockResolvedValueOnce(full(2, 'Карта Б'));
-    await act(async () => { fireEvent.click(screen.getByText('Карта Б')); });
+    await act(async () => { fireEvent.click(sheet('Карта Б')); });
     expect(screen.getByTestId('mm-editor-stub').textContent).toBe('editor:2:problem');
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -417,7 +425,7 @@ describe('ModeMapSelector — отказ сервера виден', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить карту' }));
     await act(async () => { fireEvent.click(within(screen.getByRole('dialog')).getByText('Удалить')); });
     expect(screen.getByRole('alert').textContent).toContain('Не получилось удалить карту');
-    expect(screen.getByText('Карта А')).toBeTruthy();
+    expect(openHead('Карта А')).toBeTruthy();
     expect(screen.getByTestId('mm-editor-stub').textContent).toBe('editor:1:problem');
   });
 

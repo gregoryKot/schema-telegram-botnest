@@ -50,6 +50,7 @@ vi.mock('../api', () => ({
 }));
 import { api } from '../api';
 import { applyConceptSave } from './therapist/conceptServer.test-helpers';
+import { openSchemaSheet } from './therapist/schemaSheet.test-helpers';
 
 const mockApi = api as unknown as Record<string, Mock>;
 
@@ -90,7 +91,8 @@ async function openPlaque(figure = 'Уязвимый Ребёнок: связи'
   fireEvent.click(await screen.findByText('Анна'));
   await screen.findByText('Обзор');
   fireEvent.click(screen.getByText('Концептуализация'));
-  fireEvent.click(await screen.findByRole('button', { name: 'Схема' })); // граф — только в листе «Схема случая»
+  await screen.findByRole('button', { name: 'Ещё действия' });
+  openSchemaSheet(); // граф — только в листе «Схема случая»
   fireEvent.click(await screen.findByRole('button', { name: figure }));
   await screen.findByText('Обычно в методе');
 }

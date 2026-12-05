@@ -35,6 +35,10 @@ const renderTab = () => render(<MemoryRouter><ClientPlanTab selectedClient={clie
 
 beforeEach(() => { vi.clearAllMocks(); h.getPlanWork.mockResolvedValue({ entries: [] }); });
 
+/** Заголовки рубрик: разделы «Подсказки», «Цель терапии» и «Что делали на сессиях» — не рубрики. */
+const rubrics = () => screen.getAllByRole('heading', { level: 3 }).map((n) => n.textContent)
+  .filter((t) => !['Подсказки', 'Цель терапии', 'Что делали на сессиях'].includes(t ?? ''));
+
 describe('ClientPlanTab', () => {
   it('пункты встают по рубрикам; тап по статусу шлёт следующий; цель правится полем концептуализации', async () => {
     h.getTherapyPlan.mockResolvedValue([
@@ -46,7 +50,7 @@ describe('ClientPlanTab', () => {
     renderTab();
     await screen.findByText('Дневник режима');
     expect(h.getTherapyPlan).toHaveBeenCalledWith(7);
-    expect(screen.getAllByRole('heading', { level: 3 }).map((n) => n.textContent)).toEqual(['Между сессиями', 'Своё']);
+    expect(rubrics()).toEqual(['Между сессиями', 'Своё']);
     // «Дать заданием» — только у невыданного пункта «Между сессиями»; выданный помечен.
     expect(screen.getAllByText('Дать заданием')).toHaveLength(1);
     expect(screen.getByText('выдано заданием')).toBeTruthy();
@@ -171,7 +175,7 @@ describe('ClientPlanTab', () => {
     expect(screen.getByText('Без фазы')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Опустить ниже' })).toBeNull();
     fireEvent.click(screen.getByRole('tab', { name: 'По каналам' }));
-    expect(screen.getAllByRole('heading', { level: 3 }).map((n) => n.textContent)).toEqual(['Между сессиями', 'Своё']);
+    expect(rubrics()).toEqual(['Между сессиями', 'Своё']);
   });
 
   it('шов «итоги → план»: ответ plan-work даёт строку «работали …», тап открывает последнюю запись', async () => {
@@ -181,11 +185,14 @@ describe('ClientPlanTab', () => {
     ] });
     const onOpenSession = vi.fn();
     render(<MemoryRouter><ClientPlanTab selectedClient={client} detail={detail} onOpenSession={onOpenSession} /></MemoryRouter>);
-    // строка под пунктом и тот же итог в правой колонке «Что делали на сессиях»
-    const lines = await screen.findAllByRole('button', { name: 'работали 2 раза, последний — 12 ноября' });
-    expect(lines).toHaveLength(2);
+    // строка под пунктом и тот же итог в разделе «Что делали на сессиях»
+    const line = await screen.findByRole('button', { name: 'работали 2 раза, последний — 12 ноября' });
+    const side = screen.getByRole('button', { name: /Диалог на стульях\s*работали 2 раза/ });
     expect(screen.getAllByText(/работали/)).toHaveLength(2);
-    fireEvent.click(lines[1]);
+    fireEvent.click(line);
+    expect(onOpenSession).toHaveBeenCalledWith(31);
+    onOpenSession.mockClear();
+    fireEvent.click(side);
     expect(onOpenSession).toHaveBeenCalledWith(31);
   });
 
