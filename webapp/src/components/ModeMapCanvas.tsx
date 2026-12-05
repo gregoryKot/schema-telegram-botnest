@@ -3,7 +3,7 @@ import { classifyNodeChanges } from './modeMap/nodeChanges';
 import { foldResized } from './modeMap/nodeSize';
 import {
   ReactFlow, Background, BackgroundVariant, Panel,
-  addEdge, useReactFlow, useNodesInitialized, ConnectionMode,
+  addEdge, useReactFlow, ConnectionMode,
   type Connection, type NodeTypes, type Viewport,
   type useNodesState, type useEdgesState,
 } from '@xyflow/react';
@@ -15,6 +15,7 @@ import '../styles/sheet-modemap.css';
 import { ModeMapContextMenu, type MenuItem } from './ModeMapContextMenu';
 import { ModeMapLegend } from './ModeMapLegend';
 import { ModeMapGuide } from './ModeMapGuide';
+import { useInitialViewport } from './modeMap/useInitialViewport';
 import { ModeMapZones } from './ModeMapZones';
 import { ModeMapCoupleLanes } from './ModeMapCoupleLanes';
 import { NodeActionsContext, type NodeActions } from './modeMapActions';
@@ -52,7 +53,7 @@ export interface CanvasProps {
 export function ModeMapCanvas({ clientId, mapId, kind, nodes, edges, setNodes, setEdges, onNodesChange, onEdgesChange,
   setSelectedNodeId, setSelectedEdgeId, saveStatus, savedAt, saveError, onRetrySave, scheduleSave,
   pushHistory, nodesRef, edgesRef, onUndo, onRedo, canUndo, canRedo }: CanvasProps) {
-  const { screenToFlowPosition, setViewport } = useReactFlow();
+  const { screenToFlowPosition } = useReactFlow();
   const space = useCanvasSpace(); // свободное место и «Показать всё» с учётом панелей
 
   const [snap, setSnap] = useState(false);
@@ -70,22 +71,10 @@ export function ModeMapCanvas({ clientId, mapId, kind, nodes, edges, setNodes, s
 
   // ── Viewport persistence (per map, localStorage) ────────────────────────────
   const vpKey = `modemap_vp_${mapId}`;
-  const restoredVp = useRef(false);
-  const nodesReady = useNodesInitialized();
   const onMoveEnd = useCallback((_: unknown, vp: Viewport) => {
     try { localStorage.setItem(vpKey, JSON.stringify(vp)); } catch { /* ignore */ }
   }, [vpKey]);
-  // Открытие карты: сохранённый вид, иначе «Показать всё» с отступами под панели
-  // (у fitView-пропа их нет — подсказки справа закрывали фигуры). Пустую карту
-  // не подгоняем: первая фигура ложится на свободное место без зума.
-  useEffect(() => {
-    if (restoredVp.current) return;
-    let saved: Viewport | null = null;
-    try { saved = JSON.parse(localStorage.getItem(vpKey) ?? 'null'); } catch { /* ignore */ }
-    if (saved) { const vp = saved; restoredVp.current = true; setTimeout(() => setViewport(vp), 0); }
-    else if (nodes.length === 0) restoredVp.current = true;
-    else if (nodesReady) { restoredVp.current = true; space.fit(0); }
-  }, [vpKey, setViewport, nodesReady, nodes.length, space]);
+  useInitialViewport(vpKey, kind, nodes.length, space.fit);
 
   const isValidConnection = useCallback((conn: Connection | FlowEdge) => {
     // Prevent self-connections

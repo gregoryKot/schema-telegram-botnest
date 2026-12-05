@@ -34,6 +34,7 @@ function Canvas({ map }: { map: ModeMapFull }) {
           <ViewBtn onClick={() => setLegend(l => !l)} active={legend}><MMIcon name="info" size={17} /></ViewBtn>
         </div>
       </Panel>
+      {map.nodes.length === 0 && <div className="mm2-canvas-empty"><PaperEmpty title="Карта пока пуста">Фигуры появятся здесь, когда карту наполнят.</PaperEmpty></div>}
       {legend && <Panel position="bottom-left"><ModeMapLegend onClose={() => setLegend(false)} /></Panel>}
     </ReactFlow>
   );
@@ -57,7 +58,6 @@ export function ModeMapViewer() {
   const [loading, setLoading] = useState(true);
   // Сбой ≠ пусто: отказ списка — не «Карты режимов пока нет», отказ карты — не пустой холст.
   const [failed, setFailed] = useState(false);
-
   useEffect(() => {
     api.listMyModeMaps()
       .then(list => { setMaps(list); if (list.length) void select(list[0].id); else setLoading(false); }) // select ловит сбой сам
