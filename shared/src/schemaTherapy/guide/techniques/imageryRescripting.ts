@@ -11,7 +11,13 @@ export const buildImageryRescriptingTechniques: TechniqueGuideBuilder = (
   {
     // Живой язык (2026-11): до пяти шагов, «Как это звучит», остальное — под «Подробнее».
     id: 'imagery_rescripting',
-    divergenceIds: ['rescripting_entry_permission', 'rescripting_trauma_timing', 'rescripting_past_helpers', 'rescripting_anger_at_perpetrator', 'rescripting_child_out_of_scene'],
+    divergenceIds: [
+      'rescripting_entry_permission',
+      'rescripting_trauma_timing',
+      'rescripting_past_helpers',
+      'rescripting_anger_at_perpetrator',
+      'rescripting_child_out_of_scene',
+    ],
     group: 'experiential',
     name: 'Рескриптинг в воображении',
     summary:

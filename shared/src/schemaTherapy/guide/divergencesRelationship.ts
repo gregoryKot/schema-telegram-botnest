@@ -145,7 +145,8 @@ export const relationshipDivergences: AuthorDivergence[] = [
   {
     id: 'self_aggrandiser_goal',
     title: 'Цель работы с Самовозвеличивателем',
-    question: 'Убирать режим Самовозвеличивателя целиком или ослаблять местами.',
+    question:
+      'Убирать режим Самовозвеличивателя целиком или ослаблять местами.',
     positions: [
       {
         authors: 'Хис и Арнтц',

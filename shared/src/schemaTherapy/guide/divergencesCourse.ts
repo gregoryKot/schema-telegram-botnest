@@ -63,7 +63,8 @@ export const courseDivergences: AuthorDivergence[] = [
   {
     id: 'schema_origin_paths',
     title: 'Сколько путей ведёт к схеме',
-    question: 'Из какого детского опыта растёт схема: всегда ли за ней дефицит.',
+    question:
+      'Из какого детского опыта растёт схема: всегда ли за ней дефицит.',
     positions: [
       {
         authors: 'Янг',
