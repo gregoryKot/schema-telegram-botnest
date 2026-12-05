@@ -116,7 +116,7 @@ describe('CommandPalette — подпись поля поиска', () => {
 
   it('в кабинете терапевта — с листами справочника; под полем — что ищется', () => {
     renderPalette({ userRole: 'THERAPIST', therapistMode: true });
-    expect(screen.getByPlaceholderText('Клиент, вкладка, задание, лист справочника…')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Клиент, вкладка, задание, справочник…')).toBeTruthy();
     expect(screen.getByText('Клиенты и их вкладки, задания, листы справочника, разделы и действия, статьи и настройки')).toBeTruthy();
   });
 
@@ -229,7 +229,7 @@ describe('CommandPalette — клиенты терапевта', () => {
     ]);
     renderPalette({ userRole: 'THERAPIST', therapistMode: true });
     await screen.findByText('Семён');
-    const search = screen.getByPlaceholderText('Клиент, вкладка, задание, лист справочника…');
+    const search = screen.getByPlaceholderText('Клиент, вкладка, задание, справочник…');
     fireEvent.change(search, { target: { value: 'семен' } });
     expect(screen.getAllByText('Семён')[0]).toBeTruthy(); // клиент и следом вкладки его карточки
     expect(screen.queryByText('Алена')).toBeNull();

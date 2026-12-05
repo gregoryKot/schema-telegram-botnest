@@ -40,8 +40,8 @@
 .cmd-empty { padding: 18px 16px 8px; }
 /* Приглушённая строка под последним из показанных клиентов — в колонке подписей, не выбирается. */
 .cmd-after { margin: 0; padding: 2px 12px 6px 64px; }
-/* Примеры запросов — текст через «·» с переносом, без капсул; каждый — цель под палец (44px). */
-.cmd-examples { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding: 4px 16px 6px; }
+/* Примеры запросов — подчёркнутый текст с переносом (разделитель — зазор, не «·»), без капсул; каждый — цель под палец (44px). */
+.cmd-examples { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; padding: 4px 16px 6px; }
 .cmd-example { min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 13.5px; color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; cursor: pointer; }
 .cmd-example:hover { text-decoration-color: currentColor; }
 
