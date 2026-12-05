@@ -4438,7 +4438,7 @@
   "webapp/src/pages/admin/PhotoSection.tsx": 87,
   "webapp/src/pages/admin/priceInput.ts": 17,
   "webapp/src/pages/admin/PriceRow.tsx": 29,
-  "webapp/src/pages/admin/PricesManager.tsx": 55,
+  "webapp/src/pages/admin/PricesManager.tsx": 49,
   "webapp/src/pages/admin/scheduleFormat.ts": 8,
   "webapp/src/pages/admin/ScheduleSection.tsx": 76,
   "webapp/src/pages/admin/shared.ts": 15,
