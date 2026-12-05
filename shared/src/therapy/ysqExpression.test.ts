@@ -1,9 +1,6 @@
 // Выраженность схем в данных с сервера для экранов терапевта (QA 2026-10-26).
 import { describe, it, expect } from 'vitest';
-import {
-  isServerScoreActive,
-  sortByExpression,
-} from './ysqExpression';
+import { isServerScoreActive, sortByExpression } from './ysqExpression';
 
 describe('isServerScoreActive', () => {
   it('флаг бэкенда главнее цифр', () => {
