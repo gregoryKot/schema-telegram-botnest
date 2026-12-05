@@ -1,6 +1,6 @@
 import { OPERATOR_EMAIL } from '../legal/operator';
 import { Doc, Chapter, P, Ul } from '../legal/LegalLayout';
-import { ConsentNotPublicChapter, ConsentOperatorChapter } from '../legal/ConsentParts';
+import { consentNotPublicChapter, consentOperatorChapter } from '../legal/ConsentParts';
 import { editionLabel } from '../legal/consentTexts';
 import { LegalPage } from '../legal/LegalPage';
 import { inlineLink } from '../legal/legalStyles';
@@ -18,7 +18,7 @@ export function ConsentPage() {
       оферту: согласие даётся своей отметкой, и подтверждается оно отдельно от них.
     </>}>
       <Doc>
-        <ConsentOperatorChapter />
+        {consentOperatorChapter()}
 
         <Chapter n="2" title="Для чего">
           <P>Я даю согласие на обработку моих персональных данных, чтобы работало приложение «Всё по схеме»:</P>
@@ -63,7 +63,7 @@ export function ConsentPage() {
           </P>
         </Chapter>
 
-        <ConsentNotPublicChapter n="6" />
+        {consentNotPublicChapter("6")}
 
         <Chapter n="7" title="Как согласие даётся">
           <P>

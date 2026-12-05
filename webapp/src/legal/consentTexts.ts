@@ -1,6 +1,6 @@
 /** «Редакция от …» из даты `YYYY-MM-DD` (полночь UTC, №25). */
 export const editionLabel = (iso: string): string =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) + ' г.';
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 // Срок хранения данных формы записи: одна строка на Политику (гл. 6) и согласие на запись (/booking/consent).
 export const BOOKING_RETENTION =
