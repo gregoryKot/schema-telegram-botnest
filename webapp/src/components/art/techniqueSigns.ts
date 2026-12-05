@@ -77,7 +77,7 @@ const BORROWED_TECHNIQUE_SIGN: Record<BorrowedTechniqueId, GuideSign> = {
   stop_rewind_explore: 'rewind',
   life_line: 'life_line',
   downward_arrow: 'layers',
-  problem_solving: 'check',
+  problem_solving: 'solve_paths',
   slow_breathing: 'slow_breath',
 };
 
