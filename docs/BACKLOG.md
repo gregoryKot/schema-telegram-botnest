@@ -254,7 +254,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **Сводка заданий клиента больше нигде не показывается** — убрана мёртвая сводка: `useClientTaskDigests`, `shared/src/tasks/taskDigest.ts`, `previousSessionDay`, `onTasksChanged`/`onChanged` в карточке клиента (PR —).
+- ✅ **Сводка заданий клиента больше нигде не показывается** — убрана мёртвая сводка: `useClientTaskDigests`, `shared/src/tasks/taskDigest.ts`, `previousSessionDay`, `onTasksChanged`/`onChanged` в карточке клиента (#2311).
 - ✅ **Справочник: пометки «не цитаты из книг» и «вывод составителей»** (C-1 и C-6 аудита, `docs/open/guide-audit.md`) — одна строка под «Что сказать клиенту» и «Задания» на каждом листе; у неофициального режима с каналами работы без ссылки — строка под «Что делать» (`isCompiledPractice`, `shared/src/schemaTherapy/guide/guideNotes.ts`; по данным таких 36 из 83). Метки `[Кембридж, прил.]` у режимов к моменту работы уже не было (grep по `guide/modes/` пуст) — менять нечего.
 - ✅ **`check-color-drift` смотрит и `.css`** — объявления токенов в палитрах (`PALETTE_FILES`: `tokens.css`, `index.css`, `plaque.css`) не считаются, градиент MAX в `auth-login.css` — бренд; вне палитр литералов не осталось, бейслайн 0 (`color-drift.spec.ts`).
 - ✅ **Мягкий 404 и canonical `/install` (Яндекс Вебмастер)** — путь вне `appRoutes` без файла в сборке отвечает 404 с тем же index.html (`src/infra/spa-not-found.ts`, сверка с App.tsx в спеке), как и неизвестные статья и тест; `/install` (каталог роликов в сборке давал 301 на `/install/` с canonical главной) — свои title, description и canonical (`src/infra/install-seo.ts`).
