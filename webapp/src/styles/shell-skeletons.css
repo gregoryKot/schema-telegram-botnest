@@ -89,15 +89,12 @@
 .sks-row--tight { min-height: 44px; }
 /* Лист вкладки без обводки (заметки, задания) — белый, как .pp-leaf экрана. */
 .sks-leaf { border-radius: var(--r-16); background: var(--surface); }
-/* «Концептуализация» (ConceptTabSkeleton): форма «Коротко» — строка статуса, запрос, цикл в ряд, потребности, свёрнутые строки. */
+/* «Концептуализация» (ConceptTabSkeleton): форма «Бланка случая» — строка статуса и две колонки разделов (сетка — .tcp-blank). */
 .sks-ov--concept { max-width: calc(1120px + 2 * var(--tk-gutter)); }
 .sks-tcp-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; }
-.sks-tcp-lead { display: flex; flex-direction: column; gap: 10px; }
-.sks-tcp-cycle { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
-.sks-tcp-card { display: flex; flex-direction: column; gap: 10px; min-height: 124px; padding: 14px; box-sizing: border-box; border-radius: var(--r-12); }
+.sks-tcp-part { display: flex; flex-direction: column; gap: 12px; }
+.sks-tcp-card { display: flex; flex-direction: column; gap: 10px; min-height: 84px; padding: 14px; box-sizing: border-box; border-radius: var(--r-12); }
 .pp-paper.sks-tcp-card { border-radius: var(--r-12); }
-.sks-tcp-card--plain { background: var(--paper-tint); }
-.sks-tcp-needs { display: flex; gap: 20%; padding: 16px 0; border-block: 1px solid var(--panel-line); }
 .sks-tcp-fold { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 0 18px; border: 1px solid var(--panel-line); border-radius: var(--r-12); }
 @media (max-width: 1023px) { .sks-ov { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
@@ -110,7 +107,6 @@
   .sks-ov { padding: 20px 16px 24px; gap: 16px; margin-left: 0; }
   .sks-ov > .sks-col { gap: 16px; }
   .sks-row { padding: 10px 14px; }
-  .sks-tcp-cycle { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
 
 /* Нижняя панель телефона в силуэте — та же полоса .mobile-nav, место пункта той же высоты. */
