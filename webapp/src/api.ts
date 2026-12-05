@@ -71,7 +71,6 @@ import type {
   HealthyAdultPoolStatus,
   PhraseIssue,
   SiteContent,
-  UserTask,
   UserId,
   TherapistCustomMode,
   ModeMapKind,
