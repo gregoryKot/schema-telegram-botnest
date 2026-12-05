@@ -87,7 +87,7 @@ html:has(.plaque) #root { height: auto; min-height: 100dvh; }
 .pq-desc { flex: 1 1 260px; min-width: 0; margin: 0; }
 .pq-desc ul { margin: 0; padding: 0; list-style: none; }
 .pq-note { color: var(--pq-grey); }
-.pq-note a { display: inline-flex; align-items: center; min-height: 44px; }
+.pq-note a { padding: 12px 0; } /* тап-зона 44 без влияния на межстрочный */
 .pq-group { margin: 14px 0 0; font-weight: 700; font-size: 15px; color: var(--pq-grey); }
 .pq-sos { margin-top: 10px; background: var(--pq-red); color: var(--pq-on-red); padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; font-weight: 500; }
 .pq-sos a { display: inline-flex; align-items: center; min-height: 44px; width: fit-content; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; color: inherit; }

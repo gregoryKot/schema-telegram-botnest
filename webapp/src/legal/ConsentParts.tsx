@@ -2,7 +2,7 @@ import { OPERATOR_NAME, OPERATOR_INN, OPERATOR_EMAIL, OPERATOR_PD_REGISTRY_NO } 
 import { Chapter, P, Table } from './LegalLayout';
 
 /** Глава «Кому я даю согласие» — общая у согласий на приложение и на запись. */
-export function ConsentOperatorChapter() {
+export function consentOperatorChapter() {
   return (
     <Chapter n="1" title="Кому я даю согласие">
       <P>Я даю согласие оператору персональных данных:</P>
@@ -17,7 +17,7 @@ export function ConsentOperatorChapter() {
 }
 
 /** Глава «Распространение»: согласие не на распространение (ст. 10.1 152-ФЗ). */
-export function ConsentNotPublicChapter({ n }: { n: string }) {
+export function consentNotPublicChapter(n: string) {
   return (
     <Chapter n={n} title="Распространение">
       <P>
