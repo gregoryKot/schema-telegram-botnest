@@ -57,6 +57,9 @@
   "webapp/src/components/modeMap/ModeMapPhoneList.tsx::setFailed": {
     "status": "reports"
   },
+  "webapp/src/components/modeMap/PhoneMapOpen.tsx::setFailed": {
+    "status": "reports"
+  },
   "webapp/src/components/modeMap/WheelProvider.tsx::setStatus": {
     "status": "reports"
   },
