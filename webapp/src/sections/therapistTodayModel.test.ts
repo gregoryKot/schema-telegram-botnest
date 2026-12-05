@@ -2,10 +2,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { localDateStr } from '../../../shared/src/utils/format';
 import { forEachTimeZone } from '../../../shared/src/utils/timeZone.test-helpers';
 import type { TherapyClientSummary } from '../api';
-import { rosterActivity } from '../components/therapist/rosterModel';
 import {
-  activityStatus, daysSinceActive, hasSessionToday, latestIndex, needsAttention,
-  sessionTime, sessionsTodaySorted, sparkPoints, todayCounts, trackedClients,
+  daysSinceActive, hasSessionToday, needsAttention, sessionTime, sessionsTodaySorted, todayCounts, trackedClients,
 } from './therapistTodayModel';
 
 // 12:00 UTC 15 октября 2026 — четверг (4) во всех зонах прогона CI.
@@ -57,44 +55,6 @@ describe('therapistTodayModel', () => {
     expect(trackedClients([c(), offline])).toEqual([c()]);
     expect(todayCounts([c({ todayIndex: 7 }), c(), offline]))
       .toEqual({ active: 1, total: 2, sessions: 1, attention: 1 });
-    expect(activityStatus(offline)).toEqual({ text: '', tone: 'none' });
-  });
-
-  it('статус активности: текст — давность, тон — сегодня / требует внимания', () => {
-    expect(activityStatus(c({ todayIndex: 6 }))).toEqual({ text: 'активность сегодня', tone: 'ok' });
-    expect(activityStatus(c())).toEqual({ text: 'нет активности', tone: 'warn' });
-    expect(activityStatus(c(ago(0)))).toEqual({ text: 'активность сегодня', tone: 'ok' });
-    expect(activityStatus(c(ago(1)))).toEqual({ text: 'активность вчера', tone: 'none' });
-    expect(activityStatus(c(ago(2)))).toEqual({ text: 'активность 2 дн. назад', tone: 'none' });
-    expect(activityStatus(c(ago(5)))).toEqual({ text: 'активность 5 дн. назад', tone: 'warn' });
-    expect(activityStatus(c(ago(14)))).toEqual({ text: 'активность 1 окт', tone: 'warn' });
-  });
-
-  // QA 2026-11: две функции подписывали одну давность по-разному — «Сегодня»
-  // «нет активности 12 дн.», список клиентов «активность 24 окт». Сверка
-  // (правило №4): строки совпадают.
-  it('«Сегодня» и список клиентов подписывают давность одной строкой', () => {
-    for (const o of [{}, { todayIndex: 6 }, ago(0), ago(1), ago(2), ago(5), ago(14)]) {
-      const client = c(o);
-      expect(activityStatus(client).text, JSON.stringify(o)).toBe(rosterActivity(client));
-    }
-  });
-
-  it('спарклайн: от старой к новой, пустые дни — нулевая высота', () => {
-    const pts = sparkPoints([8, null, 4]);
-    expect(pts).toEqual([
-      { height: 40, level: 'err' },
-      { height: 0, level: 'none' },
-      { height: 80, level: 'ok' },
-    ]);
-    expect(sparkPoints(Array(20).fill(5))).toHaveLength(14);
-    expect(sparkPoints([0.2])[0].height).toBe(8);
-  });
-
-  it('latestIndex: сегодняшний, иначе свежий из истории', () => {
-    expect(latestIndex(c({ todayIndex: 7 }))).toBe(7);
-    expect(latestIndex(c({ recentIndexHistory: [null, 6.5, 3] }))).toBe(6.5);
-    expect(latestIndex(c())).toBeNull();
   });
 
   // Встреча — стенные часы терапевта (datetime-local без зоны), «сегодня» —

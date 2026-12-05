@@ -43,14 +43,14 @@ function Host() {
 afterEach(cleanup);
 
 describe('ClientListView — фильтры', () => {
-  it('«Требуют внимания» — молчащие с аккаунтом; «Офлайн» — карточки без аккаунта; счётчик внимания в шапке', () => {
+  it('«Внимание» — молчащие с аккаунтом; «Без приложения» — карточки без аккаунта; число на вкладке', () => {
     render(<Host />);
-    expect(document.querySelector('.tc-count-warn')?.textContent).toBe('1 требует внимания');
-    fireEvent.click(screen.getByRole('tab', { name: 'Требуют внимания' }));
+    expect(screen.getByRole('tab', { name: /^Внимание/ }).textContent).toBe('Внимание1');
+    fireEvent.click(screen.getByRole('tab', { name: /^Внимание/ }));
     expect(screen.getByText('Тихий')).toBeTruthy();
     expect(screen.queryByText('Отмечалась')).toBeNull();
     expect(screen.queryByText('Без бота')).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: 'Офлайн' }));
+    fireEvent.click(screen.getByRole('tab', { name: /^Без приложения/ }));
     expect(screen.getByText('Без бота')).toBeTruthy();
     expect(screen.queryByText('Тихий')).toBeNull();
   });
