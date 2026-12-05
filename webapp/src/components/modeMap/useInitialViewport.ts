@@ -22,7 +22,7 @@ export function useInitialViewport(vpKey: string, kind: string, nodeCount: numbe
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (restored.current) return;
-    let saved: Viewport | null = null;
+    let saved: Viewport | null;
     try { saved = JSON.parse(localStorage.getItem(vpKey) ?? 'null'); } catch { saved = null; }
     if (saved) { const vp = saved; restored.current = true; timer.current = setTimeout(() => setViewport(vp), 0); }
     else if (nodeCount === 0) {
