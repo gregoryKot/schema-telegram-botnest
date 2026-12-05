@@ -6,7 +6,7 @@ import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 
 /** Ссылка «Из справочника» у пункта плана. */
 export interface PlanSourceLink {
-  /** «Уязвимый Ребёнок · Через понимание»; раздела нет — заголовок пути по адресу. */
+  /** «Уязвимый Ребёнок · Через понимание»; раздела нет — заголовок пути по адресу, а у неизвестного пути — «Раздел справочника». */
   title: string;
   /** Адрес не находит раздел: ссылки нет, пометка «раздел изменился»; текст пункта — сохранённый. */
   changed: boolean;
@@ -26,5 +26,6 @@ export function planSourceLink(guide: Guide | null | undefined, tr: Tr, item: Pi
     return { title: `${found.articleTitle} · ${found.sectionTitle}`, changed: false, open: { kind: found.kind, id: found.articleId } };
   }
   const p = guide.parseAddress(address);
-  return { title: p ? guide.sectionTitle(p.kind, p.path) : 'Раздел справочника', changed: true, open: null };
+  const known = p ? guide.sectionTitle(p.kind, p.path) : ''; // неизвестный путь возвращается как есть — не показываем
+  return { title: p && known !== p.path ? known : 'Раздел справочника', changed: true, open: null };
 }

@@ -149,7 +149,7 @@
 }
 .gr-fold > .gr-row.gr-row--paper:hover { background: oklch(0.895 0.04 var(--h)); }
 .gr-card > .gr-count { align-self: center; font-size: 12px; color: var(--text-faint); }
-.gr-card .ds-list-title { font: 400 18px/1.25 var(--serif); }
+.gr-card .ds-list-title { font: 400 18px/1.25 var(--serif); overflow-wrap: anywhere; }
 .gr-card .ds-list-sub { -webkit-line-clamp: 1; }
 .gr-card > .ds-fold-chev { align-self: center; color: var(--text-sub); }
 .gr-fold-body { padding: 0 16px 8px; }

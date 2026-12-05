@@ -158,7 +158,7 @@
    («…изменение / задания.» на 390, ревью g4 r6). */
 .pa-alert-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; color: var(--text); text-wrap: pretty; }
 .pa-alert-text { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
-.ds-btn.pa-alert-retry { flex: none; }
+.ds-btn.pa-alert-retry { flex: none; padding-inline: 16px; }
 .ds-btn.pa-alert-retry:not(:disabled) { background: var(--surface); }
 /* Ошибка у поля (FieldError): тот же лист, компактнее — строкой под полем кода, почты, формы. */
 .pa-alert.pa-alert--field { width: 100%; padding: 10px 14px; border-radius: 12px; }
