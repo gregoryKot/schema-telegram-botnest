@@ -811,7 +811,7 @@ describe('TherapistClientSheet — поиск и фильтр в списке к
     expect(screen.getByText('Ничего не найдено')).toBeTruthy();
   });
 
-  it('фильтр «Офлайн» показывает только клиентов без Telegram (name: null)', async () => {
+  it('фильтр «Без приложения» показывает только клиентов без Telegram (name: null)', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
       client({ telegramId: 1, name: 'Анна' }),
       client({ telegramId: -2, name: null, clientAlias: 'Офлайн-клиент' }),
@@ -819,7 +819,7 @@ describe('TherapistClientSheet — поиск и фильтр в списке к
     renderSheet();
     await screen.findByText('Анна');
 
-    fireEvent.click(screen.getByText('Офлайн'));
+    fireEvent.click(screen.getByRole('tab', { name: /^Без приложения/ }));
 
     expect(screen.queryByText('Анна')).toBeNull();
     expect(screen.getByText('Офлайн-клиент')).toBeTruthy();
@@ -842,7 +842,7 @@ describe('TherapistClientSheet — встречи в списке клиенто
     const boris = screen.getByText('Борис');
 
     expect(anna.compareDocumentPosition(boris) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByText(/^Встреча сегодня\s·\s15:00$/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Анна/ }).textContent).toMatch(/[Сс]егодня, 15:00$/);
     expect(screen.getAllByText('Встреча не назначена')).toHaveLength(1);
   });
 });

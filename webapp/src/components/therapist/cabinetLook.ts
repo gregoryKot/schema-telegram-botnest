@@ -31,6 +31,7 @@ export const PRIVACY_TILE_LOOK: readonly { key: PrivacyTile; hue: PaperHue; sign
 export const INVITE_SIGN: SignKey = 'talk';
 export const CLAIM_SIGN: SignKey = 'join';
 
-/** «Все клиенты»: оттенок листа клиента — его состояние (rosterTone): шалфей — отмечается, роза — молчит
- *  («Требуют внимания»), солома — офлайн (записи только в кабинете). Знака у листа нет: состояние несёт цвет. */
-export const ROSTER_HUE = { active: 135, attention: 25, offline: 70 } as const satisfies Record<string, PaperHue>;
+/** «Приглашения и архив» «Клиентов»: ждут подключения — Chatter на соломе, бывшие клиенты — Horizon на сливе.
+ *  Оттенок плитки клиента — clientStateLook.ts. */
+export const INVITES_LOOK = { hue: 70, sign: 'chatter' } as const satisfies Look;
+export const FORMER_LOOK = { hue: 310, sign: 'horizon' } as const satisfies Look;
