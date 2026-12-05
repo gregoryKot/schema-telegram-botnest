@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common';
+import { selfCheckState } from '../infra/self-check/state';
 import { PrismaService } from '../prisma/prisma.service';
 import {
+  SEARCH_PROBE_IDS,
   SNAPSHOT_KEY,
   SOURCE_ENV,
   searchKeys,
+  type AdminSearchEngines,
   type SearchSnapshot,
   type SearchSource,
 } from '../search-console/search-console.types';
@@ -24,19 +27,36 @@ export function parseSnapshot(
   }
 }
 
-// Блок «Поисковики»: снимок кладёт src/search-console, здесь только чтение.
+const PROBE_IDS: readonly string[] = SEARCH_PROBE_IDS;
+
+// «Поисковики» для /stats и админки сайта: снимок кладёт src/search-console,
+// здесь только чтение.
 @Injectable()
 export class SearchEnginesMetricsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async render(): Promise<string> {
+  async data(): Promise<AdminSearchEngines> {
     const row = await this.prisma.bookingSetting.findUnique({
       where: { key: SNAPSHOT_KEY },
     });
     const keys = searchKeys();
-    const missing = (Object.keys(keys) as SearchSource[])
+    const missingKeys = (Object.keys(keys) as SearchSource[])
       .filter((s) => !keys[s])
       .map((s) => SOURCE_ENV[s]);
-    return formatSearchEngines(parseSnapshot(row?.value), missing);
+    const checks = selfCheckState.get();
+    const probes = checks.results
+      .filter((r) => PROBE_IDS.includes(r.id))
+      .map(({ id, title, ok, detail }) => ({ id, title, ok, detail }));
+    return {
+      snapshot: parseSnapshot(row?.value),
+      missingKeys,
+      probes,
+      probesRanAt: checks.ranAt,
+    };
+  }
+
+  async render(): Promise<string> {
+    const { snapshot, missingKeys } = await this.data();
+    return formatSearchEngines(snapshot, missingKeys);
   }
 }

@@ -10,6 +10,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { BotAdminStatsService } from '../bot/bot.admin-stats.service';
 import { HealthyAdultService } from '../bot/healthy-adult.service';
+import { SearchEnginesMetricsService } from '../bot/search-engines-metrics.service';
 import { StatsReportService } from '../bot/stats-report.service';
 import {
   STATS_MAIN_ID,
@@ -26,6 +27,7 @@ import type {
   AdminStatsSectionInfo,
   AdminStatsSectionText,
 } from '../analytics/admin/admin-analytics.types';
+import type { AdminSearchEngines } from '../search-console/search-console.types';
 import {
   collectMainStats,
   collectStatsSection,
@@ -51,6 +53,7 @@ export class AnalyticsAdminController {
     adminStats: BotAdminStatsService,
     statsReport: StatsReportService,
     healthyAdult: HealthyAdultService,
+    private readonly searchEngines: SearchEnginesMetricsService,
     config: ConfigService,
   ) {
     this.adminKey = config.get<string>('ADMIN_BOOKING_KEY') ?? '';
@@ -82,6 +85,14 @@ export class AnalyticsAdminController {
   ) {
     assertAdminKey(key, this.adminKey);
     return this.analytics.people(q.days ?? DEFAULT_ADMIN_DAYS);
+  }
+
+  @Get('search-engines')
+  searchEngineStats(
+    @Headers('x-admin-key') key: string,
+  ): Promise<AdminSearchEngines> {
+    assertAdminKey(key, this.adminKey);
+    return this.searchEngines.data();
   }
 
   @Get('sections')
