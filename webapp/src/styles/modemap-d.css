@@ -23,7 +23,7 @@
 .mm2-tips-acts { display: flex; align-items: center; gap: 4px; }
 
 /* ── Листы карт («Бланк случая»): сетка в 3 колонки, на телефоне в одну; открытая карта — рамка токеном ── */
-.mm2-top { flex: none; padding: 8px 16px 0; }
+.mm2-top { flex: none; padding: 28px 16px 0; }
 .mm2-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 28px; }
 .mm2-sheet { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 124px; padding: 16px 18px; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .mm2-sheet[aria-current="true"] { box-shadow: 0 0 0 2px var(--line-strong); }
@@ -31,7 +31,7 @@
 .mm2-sheet-eye .pp-art { width: 34px; height: auto; flex: none; }
 .mm2-sheet b { font: 400 20px/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .mm2-sheet small { font-size: 13px; color: var(--text-sub); }
-.mm2-sheet--new { align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: var(--r-16); background: none; color: var(--text); font: 500 13px var(--sans); }
+.mm2-sheet--new { flex-direction: row; gap: 6px; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: var(--r-16); background: none; color: var(--text); font: 500 13px var(--sans); }
 .mm2-sheet--new.is-active { background: var(--paper-tint); }
 .mm2-open-h { margin-bottom: 0; }
 .mm2-open-h h3 { min-width: 0; overflow-wrap: anywhere; }
