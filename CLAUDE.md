@@ -89,7 +89,7 @@ scripts/check-agent-docs.mjs (CI, джоба checks). Новое правило:
 - **№29** Смысл теории — [чек-лист](.claude/rules/theory.md): схема → домен → потребность, режим → группа, без бытовых значений.
 
 ### База знаний → [.claude/rules/knowledge-base.md](.claude/rules/knowledge-base.md)
-- **№30** Запись справочника не живёт одна: связи — в полях, не только в тексте, строка во всех таблицах `shared/src/schemaTherapy/kb/tables.ts`; дыры — в `kb/gaps.ts` и убывают.
+- **№30** Запись справочника не одна: связи — в полях, строка во всех таблицах `kb/tables.ts`; дыры — в `kb/gaps.ts`, убывают; спор авторов — одной записью (`guide/divergences.ts`).
 
 ### Бэкенд: эндпоинты и хосты → [.claude/rules/backend-api.md](.claude/rules/backend-api.md)
 - **№5** Бакет rate-limit — только по проверенной подписи (иначе IP). Денежные, заявочные и кодовые ручки — `@PersistentThrottle()` (счётчик в Postgres, общий для инстансов); каждая ручка с `@Throttle` классифицирована (`check-persistent-throttle`).

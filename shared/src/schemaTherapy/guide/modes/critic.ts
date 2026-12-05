@@ -13,6 +13,7 @@ import * as stv from './criticKelloggOrigin';
 export const buildCriticGuides: ModeGuideBuilder = (tr) => [
   {
     modeId: 'demanding_critic',
+    divergenceIds: ['critic_chair'],
     goal: 'Сбавить напор до разумных ценностей: договориться с Критиком, оставить его пользу и убрать страх и «всё или ничего»',
     what: 'Давит и подгоняет: достижения и правильность важнее здоровья и радости. Требования по принципу «всё или ничего» — всё делать идеально, не выделяться, полностью держать себя под контролем [Кембридж, табл. 1.2].',
     relationship:

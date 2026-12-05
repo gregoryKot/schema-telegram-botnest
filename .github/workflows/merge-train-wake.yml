@@ -1,0 +1,33 @@
+# Будильник поезда очереди: ждёт конца CI поезда и запускает merge-queue.yml через
+# workflow_dispatch — завершение CI, перезапущенного ботом, `workflow_run` не будит.
+# Запускают очередь и отправление поезда; скрипт — scripts/merge-train-wake.mjs.
+name: Будильник поезда
+
+on:
+  workflow_dispatch:
+
+# Один будильник на поезд: новый запуск ждёт в очереди, а не отменяет идущий.
+concurrency:
+  group: merge-train-wake
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  wake:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Ждать CI поезда и запустить очередь
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/merge-train-wake.mjs

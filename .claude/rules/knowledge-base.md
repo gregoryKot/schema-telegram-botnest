@@ -43,6 +43,7 @@ paths:
 | Запрос, расстройство | `guide/concerns/all.ts` | `ConcernGuide` в `guide/concerns/*` | `modeIds`, `schemaIds`, `techniques` — существующие id |
 | «Для терапевта» | `guide/practice*.ts` | `PracticeNote` | `group` из закрытого списка, суть, 3–5 пунктов, источники; `modeIds`, `schemaIds`, `techniques` — существующие id (строка в `guide/noteLinks/part*.ts`, не в самой заметке); `concernIds` — только у заметки прямо про запрос (`guide/noteLinks/concerns.ts`) |
 | Задание из справочника | `betweenSessions` раздела | `BetweenSessionsItem` | `task` — тип из `GuideTaskType`; `custom` — попадает в каталог `tasks/catalog/taskCatalog.ts` |
+| Расхождение авторов | `guide/divergences.ts` (`buildDivergences`) | блок «Авторы расходятся» на листах режима, техники, «Для терапевта» | `question`, ≥2 `positions` (автор — позиция, метка в тексте), `sources`, `marker`; хотя бы одна запись со ссылкой |
 | Источник | `guide/sources.ts` (`GUIDE_SOURCES`) | — | каждая метка `[Метка, гл. N]` в тексте есть на полке |
 
 **Два уровня техник у режима и схемы.** `techniques` — 2–5 главных по важности: плашка «Обычно в
@@ -69,6 +70,7 @@ paths:
 | запрос → режимы, схемы | `ConcernGuide.modeIds`, `schemaIds` | — |
 | заметка «Для терапевта» → режимы, схемы, техники | `PracticeNote.modeIds`/`schemaIds`/`techniques` (таблица `guide/noteLinks/`) | блок «Справочник советует» плана (`planAdviceNotes`); режим, схема, техника → заметки: `noteBacklinks()`, группа «Для терапевта» в «Связано» их листов |
 | заметка «Для терапевта» → запросы | `PracticeNote.concernIds` (`guide/noteLinks/concerns.ts`) | запрос → заметки: `noteBacklinks(tr, 'concern', id)`, группа «Для терапевта» в «Связано» листа запроса |
+| запись → расхождение авторов | `ModeGuide`/`TechniqueGuide`/`PracticeNote.divergenceIds` | расхождение → записи: `recordsOfDivergence()`, блок на листе |
 | раздел → задание | `betweenSessions` | каталог заданий |
 | раздел → источник | метка в тексте + `sources` | — |
 | план, отметка «Про клиента» → раздел | адрес `<вид>:<id>/<поле>` (`guide/address/`) | отметка на разделе |
@@ -167,6 +169,11 @@ paths:
 названы терминами (`check-schema-terms`), и стоят в строке `guide/noteLinks/part*.ts` (`modeIds`, `schemaIds`, `techniques`):
 название в тексте без связи ловит `kb/mentions.test.ts`.
 Заметка без единой связи (режим, схема, техника, запрос) краснит `guide/practiceNoteLinks.test.ts`; общая по сути — строка с причиной в `guide/noteLinks/exempt.ts`.
+
+### Новое расхождение авторов
+1. Запись в `guide/divergences.ts`: вопрос, позиции «автор — позиция» только из текстов справочника с метками, `marker` — фраза, по которой запись считается касающейся спора.
+2. Записи, которых он касается, получают `divergenceIds`; чужая позиция в их тексте не пересказывается, остаётся инструкция своего автора.
+3. Спор прозой («Два взгляда», «книги расходятся») не пишется: потолок оборотов в `kb/divergences.test.ts` только убывает.
 
 ### Переименование или удаление id
 Удалить id можно, только убрав его из всех таблиц реестра и связей (тест покажет где) и
