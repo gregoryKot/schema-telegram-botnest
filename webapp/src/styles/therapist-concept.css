@@ -130,7 +130,8 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-blank-sch b { display: block; font: 400 var(--fs-body)/1.25 var(--serif); }
 .tcp-blank-sch span > span { display: block; font-size: var(--fs-small); margin-top: 2px; color: color-mix(in srgb, var(--text) 75%, transparent); }
 .tcp-blank-sch span > span.tcp-blank-quiet { color: var(--text-faint); }
-.tcp-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+/* не больше двух колонок: при 4 треках узкие группы оставляли пустую половину ряда */
+.tcp-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 5px))), 1fr)); gap: 10px; }
 .pp-paper.tcp-kg { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px; border-radius: 16px; }
 .tcp-kg--wide { grid-column: 1 / -1; }
 .tcp-kg-head { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--fs-caption); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--text) 70%, transparent); }
