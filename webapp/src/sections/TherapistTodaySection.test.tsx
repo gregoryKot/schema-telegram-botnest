@@ -12,12 +12,12 @@ import { forEachTimeZoneAsync, withTimeZone } from '../../../shared/src/utils/ti
 
 vi.mock('../api', () => ({
   api: {
-    getTherapyClients: vi.fn(), getAllTherapyTasks: vi.fn(),
+    getTherapyClients: vi.fn(),
   },
   reportClientError: vi.fn(),
 }));
 import { api } from '../api';
-const mockApi = api as unknown as { getTherapyClients: ReturnType<typeof vi.fn>; getAllTherapyTasks: ReturnType<typeof vi.fn> };
+const mockApi = api as unknown as { getTherapyClients: ReturnType<typeof vi.fn> };
 
 /** Последняя оценка N дней назад по календарю клиента — так её отдаёт
  *  сервер (daysSinceActive); дата для показа — любая прошедшая. */
@@ -39,7 +39,6 @@ function client(overrides: Partial<{
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockApi.getAllTherapyTasks.mockResolvedValue([]);
 });
 
 afterEach(() => {

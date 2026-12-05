@@ -59,13 +59,11 @@ describe('buildDaily', () => {
 });
 
 describe('buildFeatures', () => {
-  it('склеивает события одной фичи, люди — разные, анонимные без людей', () => {
+  it('подписывает фичи по словарю и сортирует по действиям', () => {
     const rows = [
-      { name: 'share_card', userId: 1n, count: 3 },
-      { name: 'share_result', userId: 1n, count: 1 },
-      { name: 'share_result', userId: 2n, count: 1 },
-      { name: 'crisis_card_shown', userId: null, count: 9 },
-      { name: 'client_error', userId: 3n, count: 2 },
+      { id: 'other', events: 2, users: 1 },
+      { id: 'share', events: 5, users: 2 },
+      { id: 'crisis', events: 9, users: 0 },
     ];
     expect(buildFeatures(rows)).toEqual([
       { id: 'crisis', title: 'Кризисная карточка', events: 9, users: 0 },

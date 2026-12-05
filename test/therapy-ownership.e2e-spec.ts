@@ -222,7 +222,6 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
       () => c1.get(`/api/therapy/notes/${C1_ID}`),
       () => c1.get(`/api/therapy/notes/${C1_ID}/work`),
       () => c1.get(`/api/therapy/mode-maps/${C1_ID}`),
-      () => c1.get('/api/therapy/tasks/all'),
       () => c1.get('/api/therapy/custom-modes'),
       () =>
         c1.post(`/api/therapy/conceptualization/${C1_ID}/append`, {
@@ -578,27 +577,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     );
   });
 
-  // ─── Сценарий 6: задачи не текут между терапевтами ────────────────────────
-
-  it('T2 не видит задачу T1→C1 ни через tasks/all, ни через tasks/client/:clientId', async () => {
-    const t2 = agentAs(T2);
-    const all = await t2.get('/api/therapy/tasks/all');
-    expect(all.status).toBe(200);
-    expect(all.body).toEqual([]); // у T2 вообще нет клиентов с задачами
-
-    const forClient = await t2.get(`/api/therapy/tasks/client/${C1_ID}`);
-    expect(forClient.status).toBe(403);
-  });
-
-  it('T1 видит задачу C1 через tasks/all', async () => {
-    const t1 = agentAs(T1);
-    const all = await t1.get('/api/therapy/tasks/all');
-    expect(all.status).toBe(200);
-    expect(all.body).toHaveLength(1);
-    expect(all.body[0].tasks.map((t: { text: string }) => t.text)).toContain(
-      'заполнить дневник схем',
-    );
-  });
+  // Сценарий 6 (задачи) покрыт сценарием 2: tasks/client/:clientId → 403.
 
   // ─── Сценарий 7: custom-modes терапевта не текут другому терапевту ───────
 

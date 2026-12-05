@@ -1,4 +1,7 @@
 {
+  "src/analytics/admin/admin-analytics.aggregates.ts": {
+    "spec": "test/raw-sql-live-admin-aggregates.e2e-spec.ts"
+  },
   "src/analytics/admin/admin-events-daily.ts": {
     "spec": "test/raw-sql-live-admin-analytics.e2e-spec.ts"
   },
