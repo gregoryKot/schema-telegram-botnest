@@ -40,6 +40,7 @@ vi.mock('./ModeMapSelector', () => ({
   ),
 }));
 import { api } from '../api';
+import { openSchemaSheet } from './therapist/schemaSheet.test-helpers';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -82,7 +83,7 @@ describe('TherapistClientSheet — «Открыть на холсте»', () => 
     await screen.findByText('Обзор');
     fireEvent.click(screen.getByText('Концептуализация'));
     await screen.findByRole('button', { name: 'Ещё действия' });
-    fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+    openSchemaSheet();
     fireEvent.click(screen.getByRole('button', { name: 'Открыть на холсте' }));
 
     const stub = await screen.findByTestId('selector-stub');
@@ -99,7 +100,7 @@ describe('TherapistClientSheet — «Открыть на холсте»', () => 
     await screen.findByText('Обзор');
     fireEvent.click(screen.getByText('Концептуализация'));
     await screen.findByRole('button', { name: 'Ещё действия' });
-    fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+    openSchemaSheet();
     fireEvent.click(screen.getByRole('button', { name: 'Открыть на холсте' }));
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());

@@ -112,7 +112,7 @@ describe('шапка: меню «⋯»', () => {
     openMore();
     expect(more().getAttribute('aria-expanded')).toBe('true');
     const items = within(menu()!).getAllByRole('menuitem').map(itemLabel);
-    expect(items).toEqual(['Главное на весь экран', 'Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2']);
+    expect(items).toEqual(['Схема случая', 'Главное на весь экран', 'Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2']);
     // слева у каждого пункта — иконка-SVG (не глиф в подписи), для ридера скрыта
     for (const it of within(menu()!).getAllByRole('menuitem')) expect(it.firstElementChild!.matches('svg[aria-hidden="true"]')).toBe(true);
     expect(within(menu()!).queryAllByTitle(/./)).toEqual([]);
@@ -201,21 +201,21 @@ describe('сверка и история — панели из меню «Ещё
   });
 });
 
-describe('шапка: кнопка «Схема»', () => {
-  it('«Схема» — главная кнопка-вызов диалога; «Главное» — в меню «⋯»; без клика листа нет', async () => {
+describe('шапка: «Схема случая» в меню', () => {
+  it('кнопки «Схема» в шапке нет; «Схема случая» — пункт меню «⋯», открывает диалог; без клика листа нет', async () => {
     await openTab();
-    expect(screen.queryByRole('tablist', { name: 'Вид концептуализации' })).toBeNull();
-    const btn = screen.getByRole('button', { name: 'Схема' });
-    expect(btn.getAttribute('aria-haspopup')).toBe('dialog');
-    expect(btn.className).toBe('ds-btn ds-btn--secondary tcp-schema-btn'); // красная кнопка на экране одна — «+ Заметка»
-    expect(screen.queryByRole('button', { name: 'Главное' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Схема' })).toBeNull();
     expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(more());
+    fireEvent.click(screen.getByRole('menuitem', { name: /Схема случая/ }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
-  it('под шапкой — вкладки справочника: «Коротко», «Схемы», «Режимы», «Запрос и цели»', async () => {
+  it('внутренних вкладок нет: разделы бланка стоят на одном экране', async () => {
     await openTab();
-    const tabs = within(screen.getByRole('tablist', { name: 'Разделы концептуализации' })).getAllByRole('tab');
-    expect(tabs.map((t) => t.textContent)).toEqual(['Коротко', 'Схемы1', 'Режимы1', 'Запрос и цели']);
+    expect(screen.queryByRole('tablist', { name: 'Разделы концептуализации' })).toBeNull();
+    const names = ['Запрос', 'Ранний опыт', 'Потребности', 'Схемы', 'Триггеры', 'Режимы', 'Цель'];
+    for (const n of names) expect(screen.getByRole('region', { name: n })).toBeTruthy();
   });
 });
 
@@ -239,11 +239,11 @@ describe('шапка: тихая строка', () => {
     expect(css).toMatch(new RegExp(`${DESK} \\{\\s*\\.tcp-graph \\[data-export-skip\\] > \\.ds-fold \\{ width: fit-content`));
   });
 
-  it('порядок в DOM = видимому: сохранение и показ клиенту слева, «Схема» и «⋯» справа', async () => {
+  it('порядок в DOM = видимому: сохранение и показ клиенту слева, «⋯» справа', async () => {
     await openTab();
     const line = root().querySelector('.tcp-status-line')!;
     expect(Array.from(line.children).map((k) => k.className)).toEqual(['tcp-status-info', 'tcp-head-actions']);
     expect(line.firstElementChild!.firstElementChild!.matches('.tcp-status-saved')).toBe(true);
-    expect(Array.from(line.lastElementChild!.children).map((k) => k.textContent)).toEqual(['Схема', '⋯']);
+    expect(Array.from(line.lastElementChild!.children).map((k) => k.textContent)).toEqual(['⋯']);
   });
 });
