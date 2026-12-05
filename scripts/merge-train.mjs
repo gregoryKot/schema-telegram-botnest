@@ -23,7 +23,7 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
   const api = trainApi({ call, R });
   const same = cargoCheck({ repoDir, scriptsDir });
   const { arrive, failures, cancelRuns } = trainStops({ api, call, get, R, same });
-  const { park, unpark, signal } = parking({ api, call, R });
+  const { park, unpark, hold, signal } = parking({ api, call, R });
   const stir = stirTrain({ call, get, R });
 
   /** Пассажир возвращается в обычную очередь: auto-merge, комментарий, виновному — метка. */
@@ -77,7 +77,12 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
     const riding = new Set(open.filter(isTrain).flatMap((t) => carsOf(t.body).map((c) => c.number)));
     if (!dryRun) for (const t of closed.filter(isTrain)) await arrive(t, open, keepers(open));
     const train = prs.find((p) => p.train);
-    if (!train) return dryRun ? null : ((await unpark(open, prs)) ?? null);
+    if (!train) {
+      if (dryRun) return null;
+      // PR с правкой workflow в полёте — отдельный вагон: стоянка держится, пока он не смержится.
+      const solo = planQueue(prs.filter((p) => !p.train), Date.now()).flying.find((p) => p.workflows);
+      return (solo ? await hold(open, solo) : await unpark(open, prs)) ?? null;
+    }
     const cars = carsOf(train.body).map((c) => ({ ...c, ...prs.find((p) => p.number === c.number && (p.sha === c.sha || same(c, p))) }));
     const v = trainVerdict(train, cars, prs, Date.now(), on);
     if (v.act === 'ride' && !dryRun) await stir(train.sha);
@@ -129,6 +134,7 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
       return open.map((p) => (keep.has(p.number) && !p.auto_merge ? { ...p, auto_merge: {}, kept: true } : p));
     },
     drive,
+    hold: (open, solo) => hold(open, solo),
     /** Статус `merge-train/wait` всем открытым PR по свежему списку (после всех записей прогона). */
     signal: async () => (dryRun ? undefined : signal(await get(`${R}/pulls?state=open&base=main&per_page=100`))),
     /** Отставших зелёных (и по предку) ≥2 — поезд вместо одиночного update-branch, с ним едут PR «в полёте»; true — прогон занят. */

@@ -26,7 +26,7 @@ import { CONFLICT_LABEL, resolveConflict } from './merge-queue-conflict.mjs';
 import { DEPENDABOT, checksState, planQueue, queuedPulls, requiredChecks } from './merge-queue-plan.mjs';
 import { queueSteps } from './merge-queue-steps.mjs';
 import { trainEngine } from './merge-train.mjs';
-import { NO_TRAIN, carsOf, isTrain } from './merge-train-plan.mjs';
+import { NO_TRAIN, WORKFLOWS, carsOf, isTrain } from './merge-train-plan.mjs';
 
 async function main() {
   const dryRun = process.argv.includes('--dry-run');
@@ -59,12 +59,13 @@ async function turn({ get, call, R, repo, repoDir, scriptsDir, dryRun, trains, a
   const prs = [];
   for (const p of pulls) {
     const sha = p.head.sha;
-    const { behind_by: behind } = await get(`${R}/compare/main...${sha}?per_page=1`);
+    // Первая страница compare несёт и файлы PR: правку workflow бот не запушит в поезд — PR едет отдельным вагоном.
+    const { behind_by: behind, files = [] } = await get(`${R}/compare/main...${sha}?per_page=1`);
     const { check_runs: runs } = await get(`${R}/commits/${sha}/check-runs?per_page=100`);
     const flagged = p.labels.some((l) => l.name === CONFLICT_LABEL);
     const pr = { number: p.number, sha, branch: p.head.ref, flagged, author: p.user.login, behind, checks: checksState(required, runs) };
     // Поля поезда: состав читается из тела PR-поезда, виновного ищут по его прогонам.
-    Object.assign(pr, { node: p.node_id, title: p.title, auto: !p.kept, noTrain: p.labels.some((l) => l.name === NO_TRAIN) });
+    Object.assign(pr, { node: p.node_id, title: p.title, auto: !p.kept, noTrain: p.labels.some((l) => l.name === NO_TRAIN), workflows: files.some((f) => f.filename.startsWith(WORKFLOWS)) });
     if (isTrain(p)) Object.assign(pr, { train: true, body: p.body, created: Date.parse(p.created_at), runs });
     // Автор свёл конфликт сам — метка больше не правда.
     if (flagged && behind === 0 && !dryRun) await call('DELETE', `${R}/issues/${p.number}/labels/${CONFLICT_LABEL}`);
@@ -117,6 +118,7 @@ async function turn({ get, call, R, repo, repoDir, scriptsDir, dryRun, trains, a
     }
     const head = await newHead(p);
     if (head === p.sha) throw new Error(`#${p.number}: голова не сменилась после update-branch`);
+    if (p.workflows) await trains.hold(open, p); // отдельный вагон: пока летит, мимо него не мержат
     return settle(p, head, 'подтянут');
   }
   console.log('Подтягивать некого');

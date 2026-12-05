@@ -1,7 +1,8 @@
 // Стоянка поезда: пока он в пути, PR снаружи не обгоняют его нативным auto-merge.
 // Сессия вливает main в свой PR сама, и GitHub мержит его, едва CI зелёный, —
 // поезд распускается «main ушёл вперёд». Поэтому у не-пассажиров auto-merge снят
-// и стоит метка; нет поезда — auto-merge возвращён, метка снята. Движок — merge-train.mjs.
+// и стоит метка; нет поезда — auto-merge возвращён, метка снята. Так же стоят, пока летит
+// отдельный вагон — PR с правкой workflow, которому в поезд нельзя. Движок — merge-train.mjs.
 import { QUEUE_STATUS } from './merge-queue-plan.mjs';
 import { carsOf, isTrain } from './merge-train-plan.mjs';
 
@@ -15,7 +16,7 @@ export function waitState(open) {
   const riders = new Set(train ? carsOf(train.body).map((c) => c.number) : []);
   return open.map((p) => {
     if (riders.has(p.number)) return { p, state: 'failure', description: `Едет в поезде #${train.number}, мержит очередь` };
-    if (has(p, PARKED)) return { p, state: 'failure', description: train ? `Ждёт поезд #${train.number}, руками не мержить` : 'Ждёт поезд, руками не мержить' };
+    if (has(p, PARKED)) return { p, state: 'failure', description: train ? `Ждёт поезд #${train.number}, руками не мержить` : 'Ждёт очередь мержа, руками не мержить' };
     return { p, state: 'success', description: 'Поезд не ждёт' };
   });
 }
@@ -69,5 +70,12 @@ export function parking({ api, call, R }) {
     for (const { p, state, description } of waitState(open)) await setWait(call, R, p.head.sha, state, description);
   };
 
-  return { park, unpark, signal };
+  /** Отдельный вагон (PR с правкой workflow) в полёте: ему свой auto-merge, остальные — на стоянку. */
+  const hold = async (open, solo) => {
+    await unpark(open.filter((p) => p.number === solo.number));
+    await park(open, new Set([solo.number]));
+    console.log(`#${solo.number} едет отдельным вагоном (правит workflow): остальные ждут его мержа`);
+  };
+
+  return { park, unpark, hold, signal };
 }

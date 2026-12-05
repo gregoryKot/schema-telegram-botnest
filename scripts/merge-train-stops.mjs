@@ -13,7 +13,7 @@ const RED = new Set(['failure', 'timed_out']);
  */
 export function seat(picked, flying) {
   const air = flying.filter((p) => !p.train);
-  const fits = air.every((p) => !p.noTrain && !p.flagged && p.author !== DEPENDABOT);
+  const fits = air.every((p) => !p.noTrain && !p.flagged && !p.workflows && p.author !== DEPENDABOT);
   if (picked.length < 2 || !fits || air.length >= MAX_CARS) return { cars: [], must: [] };
   return { cars: [...air, ...picked].slice(0, MAX_CARS), must: [...air, picked[0]] };
 }

@@ -281,10 +281,11 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
       target.auto = q.query.includes('enablePullRequestAutoMerge');
       return send(200, { data: {} });
     }
-    if ((m = p.match(/^\/compare\/main\.\.\.(.+)$/)))
-      return send(200, {
-        behind_by: pulls.find((x) => x.sha === m![1])!.behind,
-      });
+    if ((m = p.match(/^\/compare\/main\.\.\.(.+)$/))) {
+      const x = pulls.find((y) => y.sha === m![1])!;
+      const list = (files[x.n] ?? []).map((filename) => ({ filename }));
+      return send(200, { behind_by: x.behind, files: list });
+    }
     if ((m = p.match(/^\/commits\/(.+)\/check-runs$/)))
       return send(200, {
         check_runs: pulls.find((x) => x.sha === m![1])!.checks,
@@ -482,22 +483,45 @@ describe('поезд: сборка', () => {
     expect(touched('PUT ', 'update-branch')).toEqual([]);
   });
 
-  it('в полёте PR, которому в поезд нельзя (правит workflow, бот зависимостей): поезда нет, очередь ждёт его', async () => {
+  it('в полёте бот зависимостей: поезда нет, очередь ждёт его, стоянки нет', async () => {
+    repo({ 1: {}, 2: {}, 9: {} });
+    setup([
+      car(9, { behind: 0, checks: pending(), login: 'dependabot[bot]' }),
+      car(1),
+      car(2),
+    ]);
+    const { out } = await queue();
+    expect(out).toContain('#9 в полёте');
+    expect(created()).toBe(0);
+    expect(autoMerge(false)).toEqual([]);
+    expect(writes.filter((w) => w.startsWith('DELETE /git/refs/'))).toEqual([]);
+  });
+
+  it('в полёте PR с правкой workflow — отдельный вагон: поезда нет, остальные на стоянке, ему auto-merge свой', async () => {
     repo({ 1: {}, 2: {}, 9: { '.github/workflows/w.yml': 'on: push\n' } });
-    for (const more of [{}, { login: 'dependabot[bot]' }]) {
-      setup([
-        car(9, { behind: 0, checks: pending(), ...more }),
-        car(1),
-        car(2),
-      ]);
-      const { out } = await queue();
-      expect(out).toContain('#9 в полёте');
-      expect(created()).toBe(0);
-      expect(autoMerge(false)).toEqual([]);
-      expect(writes.filter((w) => w.startsWith('DELETE /git/refs/'))).toEqual(
-        [],
-      );
-    }
+    setup([
+      car(9, {
+        behind: 0,
+        checks: pending(),
+        auto: false,
+        labels: ['train-wait'],
+      }),
+      car(1),
+      car(2),
+    ]);
+    files = { 9: ['.github/workflows/w.yml', 'f9.ts'] };
+    const { out } = await queue();
+    expect(out).toContain('#9 едет отдельным вагоном');
+    expect(out).toContain('#9 в полёте');
+    expect(created()).toBe(0);
+    expect(autoMerge(true)).toEqual([9]);
+    expect(autoMerge(false)).toEqual([1, 2]);
+    const parked = 'failure: Ждёт очередь мержа, руками не мержить';
+    expect(pulls.map((p) => [p.n, wait(p)])).toEqual([
+      [9, 'success: Поезд не ждёт'],
+      [1, parked],
+      [2, parked],
+    ]);
   });
 
   it('PR-поезд не открылся: ветка убрана, auto-merge не тронут, очередь идёт обычным путём', async () => {
@@ -602,7 +626,7 @@ describe('поезд: в пути и на конечной', () => {
     expect(pulls.map(wait)).toEqual([
       'success: Поезд не ждёт',
       'success: Поезд не ждёт',
-      'failure: Ждёт поезд, руками не мержить',
+      'failure: Ждёт очередь мержа, руками не мержить',
     ]);
   });
 
@@ -1012,7 +1036,7 @@ describe('поезд: правила', () => {
     expect(rule('carsOf', 'просто PR')).toEqual([]);
   });
 
-  it('пассажиров не больше пяти; бот зависимостей и PR с конфликтом в поезд не идут', () => {
+  it('пассажиров не больше пяти; бот зависимостей, PR с конфликтом и с правкой workflow в поезд не идут', () => {
     const green = { state: 'green' };
     const many = [1, 2, 3, 4, 5, 6, 7].map((number) => ({
       number,
@@ -1024,9 +1048,12 @@ describe('поезд: правила', () => {
       { number: 2, checks: green },
       { number: 3, checks: green, author: 'dependabot[bot]' },
       { number: 4, checks: green },
+      { number: 5, checks: green, workflows: true },
     ];
     expect(
       rule<{ number: number }[]>('pickCars', mixed).map((p) => p.number),
     ).toEqual([2, 4]);
+    // Первый зелёный с правкой workflow: поезда нет — его подтягивают одного, иначе обгоняли бы.
+    expect(rule('pickCars', [mixed[4], mixed[1], mixed[3]])).toEqual([]);
   });
 });
