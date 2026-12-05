@@ -4009,7 +4009,7 @@
   "webapp/src/components/therapist/clientTabRoute.ts": 42,
   "webapp/src/components/therapist/ClientTabs.tsx": 15,
   "webapp/src/components/therapist/ClientTaskRow.tsx": 50,
-  "webapp/src/components/therapist/ClientTasksTab.tsx": 67,
+  "webapp/src/components/therapist/ClientTasksTab.tsx": 88,
   "webapp/src/components/therapist/clientTileModel.ts": 44,
   "webapp/src/components/therapist/ClientWorkSummary.tsx": 75,
   "webapp/src/components/therapist/ClientYSQTab.tsx": 101,
