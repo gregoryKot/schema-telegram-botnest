@@ -31,7 +31,7 @@ async function renderAt(width: number, initialMapId?: number) {
 }
 
 beforeEach(() => {
-  listModeMaps.mockResolvedValue(MAPS.map(({ nodes: _n, edges: _e, ...meta }) => meta));
+  listModeMaps.mockResolvedValue(MAPS.map(({ nodes, edges: _e, ...meta }) => ({ ...meta, nodeCount: nodes.length })));
   getModeMap.mockImplementation(async (id: number) => MAPS.find(m => m.id === id));
 });
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
@@ -44,13 +44,15 @@ describe('ModeMapTab — телефон', () => {
     expect(cards).toHaveLength(2);
     expect(screen.getByRole('region', { name: 'Карты' }).querySelector('.tcp-blank-h small')?.textContent).toBe('2');
     expect(cards[0].querySelector('small')!.textContent).toMatch(/^сохранено 27 ноя.* · 2 фигуры$/);
+    expect(getModeMap).not.toHaveBeenCalled(); // число фигур — из списка, без карты целиком на каждую строку
     expect(screen.queryByRole('button', { name: /Новая карта/ })).toBeNull();
     expect(screen.queryByTestId('selector')).toBeNull();
   });
 
   it('тап открывает карту только для чтения, «Все карты» возвращает к списку', async () => {
     await renderAt(390);
-    fireEvent.click(screen.getByText('Ссора с начальником'));
+    await act(async () => { fireEvent.click(screen.getByText('Ссора с начальником')); });
+    expect(getModeMap).toHaveBeenCalledWith(2);
     expect(screen.getByTestId('viewer').textContent).toBe('Ссора с начальником');
     expect(screen.getByRole('heading', { name: 'Ссора с начальником' })).toBeTruthy();
     fireEvent.click(screen.getByText('← Все карты'));
@@ -61,6 +63,14 @@ describe('ModeMapTab — телефон', () => {
   it('карта из ссылки (initialMapId) открывается сразу', async () => {
     await renderAt(390, 1);
     expect(screen.getByTestId('viewer').textContent).toBe('Режимы Анны');
+  });
+
+  it('карта не открылась — отказ словами и путь назад к списку', async () => {
+    getModeMap.mockRejectedValue(new Error('offline'));
+    await renderAt(390, 1);
+    expect(screen.getByRole('alert').textContent).toMatch(/Не получилось загрузить карты/);
+    fireEvent.click(screen.getByText('← Все карты'));
+    expect(document.querySelectorAll('.mm2-sheet')).toHaveLength(2);
   });
 
   it('карт нет — тихая строка; сбой — отказ словами, а не пустота', async () => {
