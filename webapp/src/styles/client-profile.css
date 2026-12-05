@@ -150,6 +150,7 @@
 .cpf-dlg-head { margin-bottom: 20px; }
 .cpf-dlg-title { margin: 0; }
 .cpf-dlg-count { margin-right: auto; }
+.cpf-dlg-close { min-height: 44px; padding: 0 8px; }
 .cpf-dlg-p { margin-bottom: 12px; }
 .cpf-dlg-p0 { margin-bottom: 0; }
 .cpf-ach-detail { display: flex; flex-direction: column; align-items: center; }

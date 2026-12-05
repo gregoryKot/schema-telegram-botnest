@@ -67,7 +67,7 @@ export function NeedTodaySheet({ need, value, yesterdayValue, onChange, onClose,
         <section className="tk2-today">
           <div className="tk2-today-head">
             <span className="ds-label">Сегодня</span>
-            <span className="tk2-today-word">{wordForValue(value)?.label ?? '—'}</span>
+            {value > 0 && <span className="tk2-today-word">{wordForValue(value)?.label}</span>}
           </div>
           <NeedScale
             value={value > 0 ? value : undefined}

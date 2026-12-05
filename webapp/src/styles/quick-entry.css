@@ -54,6 +54,7 @@
   .qe-acts--row > .ds-btn.qe-cta { width: 260px; }
   .qe-schemas { display: block; columns: 2; column-gap: 32px; }
   .qe-schemas > * { break-inside: avoid; }
+  .qe-schemas > .sd-show-all { column-span: all; }
 }
 /* «Сохранить / Заполнить подробно» колонкой справа — с 1024: на 768 колонка 260 сжимала теги в две строки
    («Благодарность» одна во второй), и подсказка кончалась висячим словом; там действия — под тегами той же
