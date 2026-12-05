@@ -23,7 +23,7 @@ const inCard = (node: React.ReactNode) => { open.mockClear(); return render(<Gui
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const TECHNIQUE = Object.keys(TECHNIQUE_WORK)[0];
 const work = (over: Partial<SessionWorkItem>): SessionWorkItem => ({ id: 'w1', kind: 'custom', customName: 'Своё дело', modeIds: [], schemaIds: [], needIds: [], fields: {}, ...over });
-const ysqRow = { id: 'failure', name: 'Неуспешность', needId: 'autonomy', active: true, barPct: 50, prevBarPct: null, avgLabel: '4,0', pct: 60, delta: null } as unknown as YsqRow;
+const ysqRow = { id: 'failure', name: 'Неуспешность', needId: 'autonomy', active: true, barPct: 50, prevBarPct: null, avgText: '4', pct: 60, delta: null } as unknown as YsqRow;
 
 describe('имена во вкладках карточки клиента — ссылки на справочник', () => {
   it('«Сессии»: метки режима, схемы и потребности и название техники; свой режим и «Своё» — текст', () => {

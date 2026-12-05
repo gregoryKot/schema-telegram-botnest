@@ -45,8 +45,6 @@
 /* ── YSQ ──────────────────────────────────────────────────────────────── */
 .tb-empty-paper { max-width: 640px; align-items: flex-start; border-top: 0; padding-top: 8px; } /* верхняя линия — двойник линии вкладок */
 .ds-btn.ds-btn--secondary.tb-sent:disabled, .ds-btn.ds-btn--secondary.tb-sent:disabled:hover { color: var(--text-sub); }
-.tb-ysq-dyn { padding-top: 20px; border-top: 1px solid var(--panel-line); }
-.tb-chart-label { margin-bottom: 16px; }
 .tb-chart { width: 100%; overflow: visible; display: block; }
 .tb-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
 .tb-legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-sub); }

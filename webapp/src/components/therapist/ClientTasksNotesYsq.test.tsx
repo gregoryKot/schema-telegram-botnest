@@ -149,7 +149,7 @@ describe('вкладки без заголовков, пустые состоя�
     expect(screen.getByText('В этой категории записей нет').classList.contains('ds-empty')).toBe(true);
   });
 
-  it('«Записи клиента»: после встречи — цветной лист с датой встречи, раньше — тихий список, карточки — свёрткой', () => {
+  it('«Записи клиента»: после встречи — раздел с датой встречи, раньше — свой раздел, карточки — раздел справа', () => {
     const { container } = render(<ClientNotesTab meetingDay="2026-11-27"
       clientDiary={[
         { type: 'gratitude', date: '2026-11-29', excerpt: 'после встречи' },
@@ -158,21 +158,21 @@ describe('вкладки без заголовков, пустые состоя�
       clientModeNotesData={[{ modeId: 'x', triggers: 'шум', feelings: '', thoughts: '', needs: '', behavior: '', origins: '', healthyView: '', modeFunction: '', needsMet: '' }]}
       clientSchemaNotesData={[]}
     />);
-    expect(container.querySelector('.tn-eyebrow')!.textContent).toMatch(/^После встречи 27 ноя\S* · 1$/);
-    expect(container.querySelector('.tn-sheet')!.textContent).toContain('после встречи');
-    expect(container.querySelector('.tn-quiet')!.textContent).toContain('до встречи');
-    expect(screen.getByRole('button', { name: /Карточки/ }).getAttribute('aria-expanded')).toBe('true');
-    expect(container.querySelector('.tn-side')!.textContent).toContain('Режим-карточка');
+    const section = (name: string) => container.querySelector<HTMLElement>(`section[aria-label^="${name}"]`)!;
+    expect(section('После встречи').getAttribute('aria-label')).toMatch(/^После встречи 27 ноя/);
+    expect(section('После встречи').textContent).toContain('после встречи');
+    expect(section('Раньше').textContent).toContain('до встречи');
+    expect(section('Карточки').textContent).toContain('Режим-карточка');
   });
 
-  it('«Записи клиента» без встречи — листа нет, всё тихим списком', () => {
+  it('«Записи клиента» без встречи — раздела «После встречи» нет, записи одним разделом', () => {
     const { container } = render(<ClientNotesTab
       clientDiary={[{ type: 'gratitude', date: '2026-11-29', excerpt: 'спасибо' }]}
       clientModeNotesData={[]} clientSchemaNotesData={[]}
     />);
-    expect(container.querySelector('.tn-sheet')).toBeNull();
     expect(screen.queryByText(/После встречи/)).toBeNull();
-    expect(container.querySelector('.tn-quiet')!.textContent).toContain('спасибо');
+    expect(screen.queryByText('Раньше')).toBeNull();
+    expect(container.querySelector('section[aria-label="Записи"]')!.textContent).toContain('спасибо');
   });
 
   it('«Записи клиента» без единой записи — ds-empty', () => {
@@ -195,18 +195,15 @@ describe('вкладки без заголовков, пустые состоя�
     expect(screen.queryByText(/экспортировать нечего/)).toBeNull();
   });
 
-  it('YSQ: выраженные — в листе, невыраженные — свёрнутой строкой «Не выражены N»', () => {
+  it('YSQ: выраженные — плитками, невыраженные — строками раздела «Не выражены»', () => {
     const data: ClientData = { ...ysqData, ysqHistory: [{ ...YSQ_RUN, scores: [{ id: 'failure', pct5plus: 70 }, { id: 'mistrust', pct5plus: 10, avg: 2 }] }] };
     const { container } = render(<ClientYSQTab
       clientData={data} selectedClient={client(7)} selfSchemaIds={[]} ysqSchemaIds={[]}
       ysqRequested={false} ysqError="" exportCopied={false} handleRequestYsq={vi.fn()} handleExport={vi.fn()}
     />);
-    expect(container.querySelectorAll('.ty-sheet > .ty-row')).toHaveLength(1);
-    const fold = screen.getByRole('button', { name: /Не выражены/ });
-    expect(fold.getAttribute('aria-expanded')).toBe('false');
-    expect(container.querySelector('.tab-fold-body')).toBeNull();
-    fireEvent.click(fold);
-    expect(container.querySelector('.tab-fold-body .ty-row:not(.is-active)')).not.toBeNull();
+    expect(container.querySelectorAll('.ty-card')).toHaveLength(1);
+    expect(container.querySelector('section[aria-label="Не выражены"] .ty-off')).not.toBeNull();
+    expect(container.querySelector('.ty-card')!.textContent).toContain('«5–6»: 70%');
   });
 
   it('YSQ с прохождениями, пустой концепт: «Экспорт» недоступен, причина строкой', () => {
