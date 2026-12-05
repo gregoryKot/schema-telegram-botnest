@@ -217,7 +217,7 @@ describe('practiceDomainMiddleware', () => {
       expect(nextCalled).toBe(false);
     });
 
-    it.each(['/api/me', '/api/needs', '/api/therapy/tasks/all'])(
+    it.each(['/api/me', '/api/needs', '/api/therapy/clients'])(
       '%s → 301 (продуктовый API, не в allow-list)',
       (path) => {
         const { sent, nextCalled } = run('kotlarewski.gr', path);

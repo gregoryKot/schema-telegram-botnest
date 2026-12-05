@@ -5,7 +5,8 @@ function emptyQueries(): AdminAnalyticsQueries {
   return {
     activePerDay: async () => new Map(),
     distinctActiveSince: async () => 0,
-    newUserMoments: async () => [],
+    newUsersPerDay: async () => new Map(),
+    featureCounts: async () => [],
     eventsPerDay: async () => new Map(),
     eventsByNameUser: async () => [],
     totals: async () => ({ users: 0, therapists: 0, clientsInTherapy: 0 }),

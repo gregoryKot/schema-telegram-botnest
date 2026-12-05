@@ -30,7 +30,6 @@ vi.mock('../api', () => ({
     getClientModeNotes: vi.fn(),
     getTherapyClientHistory: vi.fn(),
     getClientDiary: vi.fn(),
-    getAllTherapyTasks: vi.fn(),
     addVirtualClient: vi.fn(),
     createTherapyInvite: vi.fn(),
     createTherapistNote: vi.fn(),
@@ -75,7 +74,6 @@ function client(overrides: Partial<TherapyClientSummary>): TherapyClientSummary 
 // концептуализации, дневника. Переопределяется per-test через mockImplementation.
 function emptyClientDetailMocks() {
   mockApi.getTherapyTasksForClient.mockResolvedValue([]);
-  mockApi.getAllTherapyTasks.mockResolvedValue([]);
   mockApi.getTherapistNotes.mockResolvedValue({ notes: [], total: 0 });
   mockApi.getConceptualization.mockResolvedValue(null);
   mockApi.getTherapyClientData.mockResolvedValue({
