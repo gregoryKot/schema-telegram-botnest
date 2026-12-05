@@ -1000,19 +1000,19 @@ describe('поезд: отправление (merge-train-depart.mjs)', () => {
     git(work, 'checkout', '-q', '--', '.');
     return patch.toString('base64');
   };
-  const depart = (patch: string) => {
+  const depart = (patch: string, at = 'b-1') => {
     setup([
       {
         n: 50,
         ref: 'b-1',
-        sha: git(origin, 'rev-parse', 'b-1'),
+        sha: git(origin, 'rev-parse', at),
         login: BOT,
         behind: 0,
         checks: [],
       },
     ]);
     pulls[0].ref = 'merge-train/t';
-    git(origin, 'branch', '-f', 'merge-train/t', 'b-1');
+    git(origin, 'branch', '-f', 'merge-train/t', at);
     return run('merge-train-depart.mjs', {
       TRAIN_PR: '50',
       TRAIN_PATCH: patch,
@@ -1021,13 +1021,27 @@ describe('поезд: отправление (merge-train-depart.mjs)', () => {
 
   it('патч бейслайна закоммичен в ветку поезда, чужой файл из патча не взят', async () => {
     repo({ 1: {} });
-    const { code, out } = await depart(diff({ 'f1.ts': 7 }));
+    const patch = diff({ 'f1.ts': 7 });
+    // Голова поезда — слияние пассажира #1: рост его ключа подписан его номером.
+    const seed = join(tmp, 'seed');
+    git(seed, 'checkout', '-q', '-b', 'tt', 'b-1~1');
+    git(seed, 'merge', '-q', '--no-ff', '-m', 'Поезд: #1', 'b-1');
+    git(seed, 'push', '-q', 'origin', 'tt');
+    const { code, out } = await depart(patch, 'tt');
     expect(code).toBe(0);
     expect(out).toContain('поезд отправлен');
     expect(JSON.parse(show('merge-train/t', SIZES))['f1.ts']).toBe(7);
     expect(show('merge-train/t', 'y.ts')).toBe('y');
     expect(git(origin, 'log', '-1', '--format=%s', 'merge-train/t')).toBe(
       'Поезд: бейслайны пересчитаны на сведённом дереве',
+    );
+    // Рост бейслайна — строкой в описании поезда (правило №15).
+    const note = writes.find((w) => w.startsWith('PATCH /pulls/50 '))!;
+    const body = (JSON.parse(note.slice('PATCH /pulls/50 '.length)) as Json)
+      .body as string;
+    expect(body).toContain('### Бейслайны');
+    expect(body).toContain(
+      `- \`${SIZES}\`: вырос на 6 (записей: +0, −0); выросло: \`f1.ts\` +6 (#1)`,
     );
     // Новая голова поезда без статуса стояла бы перед ruleset «Expected».
     expect(wait(git(origin, 'rev-parse', 'merge-train/t'))).toBe(
@@ -1046,6 +1060,35 @@ describe('поезд: отправление (merge-train-depart.mjs)', () => {
     const none = await depart('');
     expect(none.out).toContain('бейслайны без изменений');
     expect(none.code).toBe(0);
+    expect(writes.some((w) => w.startsWith('PATCH /pulls/50 '))).toBe(false);
+  });
+
+  it('блок «Бейслайны»: рост и уменьшение с пассажиром, без изменений — блока нет, прежний блок заменяется', () => {
+    const ledger = <T>(name: string, ...args: unknown[]): T =>
+      JSON.parse(
+        importExport(
+          'merge-train-ledger.mjs',
+          name,
+          `(fn) => fn(...${JSON.stringify(args)}) ?? null`,
+        ),
+      ) as T;
+    expect(
+      ledger('baselineLine', 'b.json', '{"x":1,"y":5}', '{"x":3,"z":2}', {
+        x: [1],
+      }),
+    ).toBe(
+      '- `b.json`: уменьшился на 1 (записей: +1, −1); выросло: `x` +2 (#1), `z` +2; уменьшилось: `y` −5',
+    );
+    expect(ledger('baselineLine', 'b.json', '{"x":1}', '{"x":1}')).toBeNull();
+    const body = 'Поезд\n\n- #1 a\n\n<!-- merge-train: 1@s -->';
+    const once = ledger<string>('withLedger', body, ['- l1']);
+    expect(once).toMatch(
+      /### Бейслайны\n.*\n- l1\n\n<!-- merge-train: 1@s -->$/,
+    );
+    expect(ledger('withLedger', once, ['- l2'])).toBe(
+      ledger('withLedger', body, ['- l2']),
+    );
+    expect(ledger('withLedger', once, [])).toBe(body);
   });
 });
 
