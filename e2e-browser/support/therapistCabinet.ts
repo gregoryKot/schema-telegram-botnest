@@ -48,7 +48,6 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   'GET /api/therapy/clients': [OFFLINE_CLIENT],
   'GET /api/therapy/invites': [],
   'GET /api/therapy/card-claims': [],
-  'GET /api/therapy/tasks/all': [],
   'GET /api/therapy/custom-modes': [],
   [`GET /api/therapy/mode-maps/${id}`]: [],
   [`GET /api/therapy/tasks/client/${id}`]: [],

@@ -12,7 +12,6 @@ vi.mock('../api', () => ({
     getTherapyClients: vi.fn(),
     getTherapyInvites: vi.fn(() => Promise.resolve([])),
     getCardClaims: vi.fn(() => Promise.resolve([])),
-    getAllTherapyTasks: vi.fn(() => Promise.resolve([])),
     trackEvent: vi.fn(),
   },
   reportClientError: vi.fn(),
