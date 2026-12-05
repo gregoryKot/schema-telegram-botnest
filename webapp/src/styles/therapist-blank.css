@@ -38,9 +38,12 @@
   .tcp-blank--lead { grid-template-columns: minmax(0, 1fr); }
   .tcp-row { grid-template-columns: auto minmax(0, 1fr); row-gap: 2px; }
   .tcp-row > .tcp-row-r { grid-column: 2; white-space: normal; }
-  .tcp-row--acts { grid-template-columns: auto minmax(0, 1fr); }
+  /* название на всю ширину справа от знака; срок слева и действия справа — одной строкой под ним */
+  .tcp-row--acts { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .tcp-row--acts > .tcp-row-lead { grid-row: 1 / span 2; align-self: start; }
+  .tcp-row--acts > :nth-child(2) { grid-column: 2 / -1; }
   .tcp-row--acts > .tcp-row-r { padding-top: 0; }
-  .tcp-row--acts > .tcp-row-acts { grid-column: 2; flex-wrap: wrap; margin-top: 0; }
+  .tcp-row--acts > .tcp-row-acts { grid-column: 3; margin-block: -10px; flex-wrap: wrap; justify-content: flex-end; }
   .tcp-row--nolead { grid-template-columns: minmax(0, 1fr) auto; }
   .tcp-row--nolead > .tcp-row-r { grid-column: 2; white-space: nowrap; }
   .tcp-sheet-text p { font-size: 18px; }

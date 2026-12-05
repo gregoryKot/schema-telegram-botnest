@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TherapistNote } from '../../api';
-import { latestNote, notePreview, sessionsStatus } from './sessionArchiveModel';
+import { latestNote, notePreview } from './sessionArchiveModel';
 
 const note = (id: number, date: string, createdAt = '2026-01-01T00:00:00.000Z') =>
   ({ id, date, createdAt, text: '' }) as unknown as TherapistNote;
@@ -16,14 +16,12 @@ describe('notePreview', () => {
   });
 });
 
-describe('latestNote и sessionsStatus', () => {
+describe('latestNote', () => {
   it('свежая — по дате, при равной — по времени записи', () => {
     const a = note(1, '2026-11-20'), b = note(2, '2026-11-27'), c = note(3, '2026-11-27', '2026-11-27T10:00:00.000Z');
     expect(latestNote([b, a, c])?.id).toBe(3);
-    expect(sessionsStatus({ notes: [a, b], total: 5 })).toEqual({ total: 5, lastDate: '2026-11-27' });
   });
-  it('записей нет — строки статуса нет', () => {
+  it('записей нет — свежей нет', () => {
     expect(latestNote([])).toBeNull();
-    expect(sessionsStatus({ notes: [], total: 0 })).toBeNull();
   });
 });

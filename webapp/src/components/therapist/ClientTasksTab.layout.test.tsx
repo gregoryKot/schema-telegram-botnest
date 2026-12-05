@@ -40,11 +40,11 @@ describe('строка задания терапевта: раскладка', (
     expect(done.classList.contains('is-done')).toBe(true);
   });
 
-  it('узкий экран: действия строкой под текстом во втором столбце, слот переносится', () => {
+  it('узкий экран: срок слева и действия справа — одной строкой под названием, на всю ширину справа от знака', () => {
     const narrow = readCss('therapist-blank.css').filter((r) => /max-width: 767px/.test(r.media));
     const body = (sel: string) => narrow.find((r) => r.selectors.includes(sel))?.body;
-    expect(body('.tcp-row--acts')).toMatch(/grid-template-columns:\s*auto minmax\(0, 1fr\)/);
-    expect(body('.tcp-row--acts > .tcp-row-acts')).toMatch(/grid-column:\s*2/);
-    expect(body('.tcp-row--acts > .tcp-row-acts')).toMatch(/flex-wrap:\s*wrap/);
+    expect(body('.tcp-row--acts')).toMatch(/grid-template-columns:\s*auto minmax\(0, 1fr\) auto/);
+    expect(body('.tcp-row--acts > :nth-child(2)')).toMatch(/grid-column:\s*2 \/ -1/);
+    expect(body('.tcp-row--acts > .tcp-row-acts')).toMatch(/grid-column:\s*3/);
   });
 });

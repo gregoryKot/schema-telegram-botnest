@@ -1,6 +1,5 @@
 /* Вкладки карточки клиента: Сессии, Задания, YSQ (префикс tb-). Заголовка вкладки нет — имя уже во вкладке шапки.
    Пустые состояния — ds-empty, иконочные кнопки — ds-btn--icon (cabinet.css); здесь только раскладка. */
-.tb-page--narrow { max-width: 900px; }
 .tb-page--ysq { max-width: 1000px; }
 .tb-hint { font-size: 12px; color: var(--text-sub); }
 .tb-meta { font-size: 12px; color: var(--text-faint); }
