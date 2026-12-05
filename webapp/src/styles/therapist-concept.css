@@ -143,7 +143,7 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-kg-m b { font: 400 17.5px/1.25 var(--serif); }
 .tcp-kg-m em { font-style: normal; font-size: 15px; color: color-mix(in srgb, var(--text) 62%, transparent); }
 .tcp-kg-m span { margin-top: 2px; font-size: 14px; line-height: 1.4; color: color-mix(in srgb, var(--text) 78%, transparent); }
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-blank { grid-template-columns: minmax(0, 1fr); row-gap: 36px; }
   .tcp-modes, .tcp-kg--wide .tcp-kg-modes { grid-template-columns: minmax(0, 1fr); }
   .tcp-blank-big { font-size: 21px; }
