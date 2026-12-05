@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, reportClientError, type ModeMapFull, type UserId } from '../../api';
 import { Skeleton } from '../Skeleton';
-import { MMIcon } from '../modeMapIcons';
 import { ModeMapReadOnly } from '../ModeMapViewer';
-import { mapCardMeta, mapThumb } from './mapThumb';
+import { MapSheets, OpenMapHead } from './MapSheets';
+import { mapCardMeta } from './mapMeta';
 import { useCanvasTop } from './useCanvasTop';
 import { useTr } from '../../utils/addressForm';
 import '../../styles/sheet-modemap.css';
@@ -37,22 +37,9 @@ export function ModeMapPhoneList({ clientId, initialMapId }: { clientId: UserId;
     <div className="mmd-phone">
       <p className="mmd-phone-note">{MODE_MAP_PHONE_NOTE}</p>
       {maps === null
-        ? [0, 1].map(i => <div key={i} className="mmd-card" aria-hidden><Skeleton width={96} height={64} /><Skeleton width="55%" height={16} /></div>)
-        : maps.map(m => (
-          <button key={m.id} type="button" className="mmd-card" onClick={() => setOpenId(m.id)}>
-            <span className="mmd-thumb" aria-hidden>
-              {mapThumb(m.nodes).map(b => (
-                <i key={b.id} className={b.hue === null ? 'is-plain' : undefined}
-                  style={{ left: b.left, top: b.top, '--h': b.hue ?? undefined } as CSSProperties} />
-              ))}
-            </span>
-            <span className="mmd-card-body">
-              <span className="mmd-card-title">{m.title}</span>
-              <span className="mmd-card-meta">{mapCardMeta(m.updatedAt, m.nodes.length)}</span>
-            </span>
-            <MMIcon name="caret" size={14} className="mmd-card-chev" />
-          </button>
-        ))}
+        ? <div className="mm2-sheets" aria-hidden>{[0, 1].map(i => <Skeleton key={i} height={96} radius={16} />)}</div>
+        : <MapSheets maps={maps} activeId={null} onPick={setOpenId}
+          metaOf={id => { const m = maps.find(x => x.id === id); return m ? mapCardMeta(m.updatedAt, m.nodes.length) : ''; }} />}
     </div>
   );
 }
@@ -64,7 +51,7 @@ function PhoneMapView({ map, onBack }: { map: ModeMapFull; onBack: () => void })
     <div className="mm2-fill">
       <div className="mmd-phone-head">
         <button type="button" className="mmd-phone-back" onClick={onBack}>← Все карты</button>
-        <span className="mmd-phone-title">{map.title}</span>
+        <OpenMapHead kind={map.kind} title={map.title} />
       </div>
       <div ref={bodyRef} className="mm2-body"><div className="mm2-view-body mmd-phone-canvas"><ModeMapReadOnly map={map} /></div></div>
     </div>
