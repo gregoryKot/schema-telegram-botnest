@@ -18,7 +18,7 @@ import { useOpenConceptCanvas } from './useOpenConceptCanvas';
 describe('useOpenConceptCanvas', () => {
   it('вторая карта за день создаётся с номером, а не с тем же именем', async () => {
     const today = conceptMapTitle();
-    vi.mocked(api.listModeMaps).mockResolvedValue([{ id: 1, title: today, kind: 'personality', createdAt: '', updatedAt: '' }]);
+    vi.mocked(api.listModeMaps).mockResolvedValue([{ id: 1, title: today, kind: 'personality', createdAt: '', updatedAt: '', nodeCount: 0 }]);
     vi.mocked(api.createModeMap).mockResolvedValue({ id: 10 } as never);
     vi.mocked(api.updateModeMap).mockResolvedValue({} as never);
     const { result } = renderHook(() =>

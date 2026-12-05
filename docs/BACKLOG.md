@@ -54,7 +54,6 @@
 - ⬜ **Удалить tmp-ветку `tmp/shots-2165`** — снимки до/после для описания #2165; после мержа не нужна.
 
 ### P1 — данные, деньги, вход, баг у пользователя
-- ⬜ **Слияние: колесо потребностей и карта режимов source теряются при конфликте концептуализации** — `foldConceptConflicts` (`src/auth/merge-therapist-fold.ts`) кладёт в history target только поля снимка (`buildConceptSnapshot`), а `needLinks`, `modeMapNodes`, `modeMapEdges` строки source в снимок не входят и пропадают вместе со строкой source (блок 4c `merge.service.ts`, Step A). Найдено при разборе строки «без `assertWritable`».
 - ⬜ **Уведомления в приложении: проверить доставку на проде.** Владелец 2026-11-30: «уведомлений нет». Подсказка первого входа обещала напоминание без канала доставки и молчала о сбое включения — исправлено в `webapp/src/components/appShell/reminderHintCopy.ts`. Не проверено (облачной сессии прод недоступен): отвечает ли `GET /api/push/config` ключом (`VAPID_*`, `src/push/push-config.ts`) и что пишет строка веб-пушей в «Самопроверке» `/stats`. Попутно: кнопка «включить здесь» у подсказки для привязанных к Telegram убрана — осталась в «Настройках → Уведомления».
 
 ### P2 — заметно пользователю
@@ -134,7 +133,6 @@
 - ⬜ **Владельцу: профили на чужих площадках** — топ-7 без диплома (Дзен, vc.ru, Teletype, AlternativeTo, TGStat, Spark.ru, Ответы Mail.ru), черновики — `docs/GEO_OUTREACH.md`, порядок — `docs/open/owner.md`, п. 4; b17 и агрегаторы закрыты (нужен диплом).
 - ⬜ **Владельцу ежемесячно: видимость в нейросетях** — 10 вопросов из `docs/GEO.md` («Журнал») в ChatGPT, Perplexity и Алисе: есть ли ссылка на schemehappens.ru или kotlarewski.gr; плюс отчёты «Видимость в Алисе AI» (Вебмастер) и AI Performance (Bing); строка в журнал GEO.md.
 - ⬜ **Владельцу по желанию: Яндекс Бизнес и Wikidata** — карточка «специалист онлайн» влияет на Карты, не на Нейро; Wikidata — только после внешних публикаций об авторе (`docs/open/owner.md`, п. 5–6).
-- ⬜ **Список карт на телефоне грузит каждую карту целиком** — `webapp/src/components/modeMap/ModeMapPhoneList.tsx`: превью берёт узлы из `getModeMap` по каждой карте (N+1 запрос); если карт у клиента станет много — отдавать число и места фигур в `listModeMaps` (`src/therapy/mode-maps.service.ts`); найдено ревью правил при PR вкладки в стиле D.
 - ⬜ **Владельцу сделать самому: внести `INDEXNOW_KEY` в env Amvera** — без ключа сайт не сообщает Яндексу и Bing о новых и правленых страницах (код — `src/indexnow/`, проба `indexNow` в «Самопроверке»). Значение и шаги — `docs/open/owner.md`, абзац «IndexNow».
 - ⬜ **Владельцу сделать самому: внести `YANDEX_WEBMASTER_TOKEN`, `GOOGLE_SEARCH_CONSOLE_KEY`, `BING_WEBMASTER_API_KEY` в env Amvera** — без них блок «Поисковики» в `/stats` пустой (код — `src/search-console/`, пробы в «Самопроверке»). Шаги — `docs/open/owner.md`, абзац «Поисковики».
 - ⬜ **Google: страниц в индексе и ошибок обхода в «Поисковиках» нет** — Search Console API их не отдаёт (только `urlInspection` по одному адресу и ошибки sitemap); у Google в блоке «—». Сделать можно через `sitemaps.list` (errors/warnings) или выборочную проверку адресов, `src/search-console/google-search-console.client.ts`.
@@ -251,6 +249,8 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Слияние: колесо потребностей и карта режимов source не теряются при конфликте концептуализации** — `foldConceptConflicts` (`src/auth/merge-therapist-fold.ts`): пустые у target `needLinks` и `modeMapNodes`/`modeMapEdges` переезжают в target, занятые — в снимок истории; шифротекст байт в байт; колесо в снимке `conceptView` отдаёт расшифрованным. Тесты `merge-therapist-fold.spec.ts`, `concept-store.spec.ts`, `test/merge-therapist-fold.e2e-spec.ts`.
+- ✅ **Список карт на телефоне грузит каждую карту целиком** — `listModeMaps` отдаёт `nodeCount` (`src/therapy/mode-map-list.ts`), `ModeMapPhoneList` берёт его из списка и грузит карту только при открытии.
 - ✅ **Тест `bpdDosborB.test.ts` читает только одиночные метки источника** (Пары, #1810) — составная метка `[Арнтц ПРЛ, гл. 10; Пары, гл. 6]` его роняет, метки приходится писать отдельными скобками; где — `shared/src/schemaTherapy/guide/` (тест досбора ПРЛ); чем доказано — отчёт пачки 5. Сделано: разбор делит метку по «;» через общий `shelfCitations` (`guide/sourceRows.ts`), кейсы составной и кривой части — в тесте.
 - ✅ **Ночной `frontend-flaky` упирался во время** — три прогона webapp vitest теперь параллельные ячейки `strategy.matrix` (`run: [1,2,3]`, `fail-fast: false`), shared — только в ячейке 1 (`.github/workflows/nightly.yml`); доказано: прогон 47512954702 (22 из 45 мин подряд), issue #2270.
 - ✅ **#1317 web-push 3.6.7 → 4.0.0: пакет стал ESM-only** — устарела: уже 4.0.0 в main (`package.json`, `web-push` в regex `jest.transform`), CI зелёный.
