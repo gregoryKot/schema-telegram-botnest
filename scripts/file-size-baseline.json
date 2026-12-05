@@ -3006,7 +3006,6 @@
   "src/therapy/client-concept-view.ts": 120,
   "src/therapy/client-concept.controller.ts": 61,
   "src/therapy/client-diary-entries.ts": 87,
-  "src/therapy/client-display-name.ts": 13,
   "src/therapy/client-map-authors.ts": 34,
   "src/therapy/client-map-visibility.ts": 89,
   "src/therapy/client-mode-map.ts": 100,

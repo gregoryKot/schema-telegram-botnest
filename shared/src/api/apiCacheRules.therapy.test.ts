@@ -109,10 +109,9 @@ async function refetched(
 describe('applyMutationInvalidation: офлайн-клиент сохранил → кабинет видит новое', () => {
   beforeEach(() => clearApiCache());
 
-  it('DELETE клиента -57: список, канбан и данные -57 сброшены, соседний 57 цел', async () => {
+  it('DELETE клиента -57: список и данные -57 сброшены, соседний 57 цел', async () => {
     const f = await seed([
       '/api/therapy/clients',
-      '/api/therapy/tasks/all',
       '/api/therapy/notes/-57',
       '/api/therapy/client/-57/diary',
       '/api/therapy/notes/57',
@@ -120,7 +119,6 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
     applyMutationInvalidation('DELETE', '/api/therapy/clients/-57', undefined);
     expect(await refetched(f)).toEqual({
       '/api/therapy/clients': 2,
-      '/api/therapy/tasks/all': 2,
       '/api/therapy/notes/-57': 2,
       '/api/therapy/client/-57/diary': 2,
       '/api/therapy/notes/57': 1,
@@ -128,14 +126,13 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
   });
 
   // QA 2026-11, К1: запрос YSQ — задание клиенту, его видно в заданиях
-  // клиента и на доске сразу, а не через 15 секунд кеша.
-  it('запрос YSQ -57: данные и задания клиента -57 и доска сброшены, соседний 57 цел', async () => {
+  // клиента сразу, а не через 15 секунд кеша.
+  it('запрос YSQ -57: данные и задания клиента -57 сброшены, соседний 57 цел', async () => {
     const f = await seed([
       '/api/therapy/client-data/-57',
       '/api/therapy/client-data/57',
       '/api/therapy/tasks/client/-57',
       '/api/therapy/tasks/client/57',
-      '/api/therapy/tasks/all',
       '/api/therapy/clients',
     ]);
     applyMutationInvalidation('POST', '/api/therapy/request-ysq/-57', '{}');
@@ -144,13 +141,12 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
       '/api/therapy/client-data/57': 1,
       '/api/therapy/tasks/client/-57': 2,
       '/api/therapy/tasks/client/57': 1,
-      '/api/therapy/tasks/all': 2,
       '/api/therapy/clients': 1,
     });
   });
 
-  it('переименование -57 сбрасывает список клиентов и канбан', async () => {
-    const f = await seed(['/api/therapy/clients', '/api/therapy/tasks/all']);
+  it('переименование -57 сбрасывает список клиентов', async () => {
+    const f = await seed(['/api/therapy/clients']);
     applyMutationInvalidation(
       'POST',
       '/api/therapy/rename-client/-57',
@@ -158,7 +154,6 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
     );
     expect(await refetched(f)).toEqual({
       '/api/therapy/clients': 2,
-      '/api/therapy/tasks/all': 2,
     });
   });
 
@@ -225,11 +220,8 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
     });
   });
 
-  it('задание офлайн-клиенту (clientId: -57 в теле) сбрасывает его задания и канбан', async () => {
-    const f = await seed([
-      '/api/therapy/tasks/client/-57',
-      '/api/therapy/tasks/all',
-    ]);
+  it('задание офлайн-клиенту (clientId: -57 в теле) сбрасывает его задания', async () => {
+    const f = await seed(['/api/therapy/tasks/client/-57']);
     applyMutationInvalidation(
       'POST',
       '/api/therapy/tasks',
@@ -237,13 +229,12 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
     );
     expect(await refetched(f)).toEqual({
       '/api/therapy/tasks/client/-57': 2,
-      '/api/therapy/tasks/all': 2,
     });
   });
 
   // QA 2026-10-26: задание нельзя было удалить; удалённое не должно висеть в
-  // карточке клиента (в том числе офлайн, -57) и на доске до 2 минут.
-  it('удаление и отметка задания терапевтом сбрасывают задания клиентов и доску', async () => {
+  // карточке клиента (в том числе офлайн, -57) до 2 минут.
+  it('удаление и отметка задания терапевтом сбрасывают задания клиентов', async () => {
     for (const [method, path] of [
       ['DELETE', '/api/therapy/tasks/9'],
       ['POST', '/api/therapy/tasks/9/complete'],
@@ -252,7 +243,6 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
       const f = await seed([
         '/api/therapy/tasks/client/-57',
         '/api/therapy/tasks/client/57',
-        '/api/therapy/tasks/all',
         '/api/therapy/clients',
         '/api/therapy/plan/57',
       ]);
@@ -260,25 +250,22 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
       expect(await refetched(f)).toEqual({
         '/api/therapy/tasks/client/-57': 2,
         '/api/therapy/tasks/client/57': 2,
-        '/api/therapy/tasks/all': 2,
         '/api/therapy/clients': 1,
         '/api/therapy/plan/57': 2, // пункт плана теряет «выдано заданием»
       });
     }
   });
 
-  it('удаление пункта плана сбрасывает план, задания клиентов и доску', async () => {
+  it('удаление пункта плана сбрасывает план и задания клиентов', async () => {
     const f = await seed([
       '/api/therapy/plan/57',
       '/api/therapy/tasks/client/57',
-      '/api/therapy/tasks/all',
       '/api/therapy/clients',
     ]);
     applyMutationInvalidation('DELETE', '/api/therapy/plan/items/4', undefined);
     expect(await refetched(f)).toEqual({
       '/api/therapy/plan/57': 2,
       '/api/therapy/tasks/client/57': 2,
-      '/api/therapy/tasks/all': 2,
       '/api/therapy/clients': 1,
     });
   });
