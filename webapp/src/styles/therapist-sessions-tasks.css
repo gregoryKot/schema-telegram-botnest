@@ -1,16 +1,16 @@
 /* «Новая заметка» вкладки «Сессии» (лист — .pp-paper.tcp-sheet-text) и общая тихая строка статуса «Обзора». */
-.tsd-status { margin: 0 0 -12px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; font-size: 13px; color: var(--text-muted); }
+.tsd-status { margin: 0 0 -12px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; font-size: var(--fs-small); color: var(--text-muted); }
 .tsd-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-ghost); }
 .tsd-note .ds-label { color: var(--text-muted); }
 
 /* Новая заметка */
-.ds-textarea.tsd-area { min-height: 96px; padding: 0; border: 0; background: none; font: 400 17px/1.5 var(--serif); color: var(--text); }
+.ds-textarea.tsd-area { min-height: 96px; padding: 0; border: 0; background: none; font: 400 var(--fs-body)/1.5 var(--serif); color: var(--text); }
 .ds-textarea.tsd-area::placeholder { color: var(--text-muted); }
 .tsd-work-label { margin-top: 6px; }
 .tsd-plan-group { display: flex; flex-direction: column; gap: 4px; }
 .tsd-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .tsd-chip-item { display: inline-flex; align-items: center; }
-.ds-chip--toggle.tsd-chip { min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); border-color: oklch(0.84 0.035 var(--h)); background: var(--bg-elev); color: var(--text-sub); font-size: 13px; position: relative; }
+.ds-chip--toggle.tsd-chip { min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); border-color: oklch(0.84 0.035 var(--h)); background: var(--bg-elev); color: var(--text-sub); font-size: var(--fs-small); position: relative; }
 .ds-chip--toggle.tsd-chip::after { content: ''; position: absolute; inset: -6px 0; }
 .ds-chip--toggle.tsd-chip.is-on { border-color: var(--text-sub); background: var(--bg-elev); color: var(--text); font-weight: 500; }
 .tsd-chip:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -27,7 +27,7 @@
 
 /* Рамка карточки: приглашение офлайн-клиента на «Обзоре» (.tsd-fold) */
 .tsd-fold { border: 1px solid var(--panel-line); border-radius: var(--r-12); }
-.tsd-text { max-width: 65ch; padding: 12px 0 4px; font: 400 16px/1.55 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tsd-text { max-width: 65ch; padding: 12px 0 4px; font: 400 var(--fs-body)/1.55 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tsd-row-acts { display: flex; justify-content: flex-end; }
 
 .ttd-status { grid-column: 1 / -1; margin-bottom: -16px; }

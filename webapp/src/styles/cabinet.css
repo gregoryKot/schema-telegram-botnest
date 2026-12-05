@@ -364,3 +364,10 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
     padding: 24px var(--sheet-pad) 0; border-bottom: none; background: none;
   }
 }
+
+/* Кабинет терапевта: шкала шрифтов (--fs-* в index.css). Заголовок страницы — display, раздела — heading. */
+.main--cabinet .ds-h1 { font-size: var(--fs-display); line-height: 1.15; }
+.main--cabinet .ds-h2, .main--cabinet .ds-h3 { font-size: var(--fs-heading); line-height: 1.3; }
+.main--cabinet .ds-sub, .main--cabinet .ds-list-sub { font-size: var(--fs-small); }
+.main--cabinet .pp-hero-title { font-size: var(--fs-display); line-height: 1.15; }
+.main--cabinet :is(.ds-back, .ds-link, .ds-btn--lg) { font-size: var(--fs-small); }
