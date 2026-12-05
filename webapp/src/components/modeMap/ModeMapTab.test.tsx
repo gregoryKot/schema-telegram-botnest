@@ -37,14 +37,14 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('ModeMapTab — телефон', () => {
-  it('список карт с превью: название, день правки и число фигур; селектор с холстом не монтируется', async () => {
+  it('листы карт в одну колонку: тип, название, день правки и число фигур; селектор с холстом не монтируется', async () => {
     await renderAt(390);
     expect(screen.getByText(MODE_MAP_PHONE_NOTE)).toBeTruthy();
-    const cards = document.querySelectorAll('.mmd-card');
+    const cards = document.querySelectorAll('.mm2-sheet');
     expect(cards).toHaveLength(2);
-    expect(cards[0].querySelectorAll('.mmd-thumb > i')).toHaveLength(2);
-    expect(cards[0].querySelector('.mmd-card-meta')!.textContent).toMatch(/^сохранено 27 ноя.* · 2 фигуры$/);
-    expect(cards[1].querySelectorAll('.mmd-thumb > i')).toHaveLength(0);
+    expect(screen.getByRole('region', { name: 'Карты' }).querySelector('.tcp-blank-h small')?.textContent).toBe('2');
+    expect(cards[0].querySelector('small')!.textContent).toMatch(/^сохранено 27 ноя.* · 2 фигуры$/);
+    expect(screen.queryByRole('button', { name: /Новая карта/ })).toBeNull();
     expect(screen.queryByTestId('selector')).toBeNull();
   });
 
@@ -52,9 +52,10 @@ describe('ModeMapTab — телефон', () => {
     await renderAt(390);
     fireEvent.click(screen.getByText('Ссора с начальником'));
     expect(screen.getByTestId('viewer').textContent).toBe('Ссора с начальником');
+    expect(screen.getByRole('heading', { name: 'Ссора с начальником' })).toBeTruthy();
     fireEvent.click(screen.getByText('← Все карты'));
     expect(screen.queryByTestId('viewer')).toBeNull();
-    expect(document.querySelectorAll('.mmd-card')).toHaveLength(2);
+    expect(document.querySelectorAll('.mm2-sheet')).toHaveLength(2);
   });
 
   it('карта из ссылки (initialMapId) открывается сразу', async () => {
