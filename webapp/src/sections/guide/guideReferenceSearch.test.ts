@@ -2,7 +2,8 @@
 // название весит больше текста; сверка «собрал тексты → нашёл по ним» идёт через buildReferenceBody.
 import { describe, it, expect } from 'vitest';
 import { buildReference, type ReferenceTexts } from './guideReferenceModel';
-import { buildReferenceBody, snippet } from './guideReferenceBody';
+import { buildReferenceBody } from './guideReferenceBody';
+import { snippet } from '../../../../shared/src/search/snippet';
 import { rankReference, searchReference } from './guideReferenceSearch';
 import {
   FIXTURE_GUIDE,

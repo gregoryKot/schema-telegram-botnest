@@ -1,5 +1,6 @@
 import type { ReferenceItem } from './guideReferenceModel';
-import { bodyKey, snippet, type ReferenceBody } from './guideReferenceBody';
+import { bodyKey, type ReferenceBody } from './guideReferenceBody';
+import { snippet } from '../../../../shared/src/search/snippet';
 import { nameCovered, nameHas } from './guideReferenceName';
 import { findTerm, type QueryTerm } from '../../../../shared/src/search/searchQuery';
 
