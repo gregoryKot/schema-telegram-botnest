@@ -5,6 +5,7 @@ import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns
 import type { SheetBack } from '../ConceptFullscreenSheet';
 import { GuideSection } from './GuideSection';
 import { GuideDivergences } from './GuideDivergences';
+import { GuideCautions } from './GuideCautions';
 import { modeGuideLook, schemaGuideLook, techniqueGuideLook } from './guideLook';
 import { GuidePoints, GuideVoice } from './GuidePoints';
 import { GuideRelated, type NoteLinkProps, type RelatedGroup } from './GuideRelated';
@@ -17,8 +18,7 @@ import { articleAddress } from './marks/guideMarkModel';
 const LOOKS = { mode: modeGuideLook, schema: schemaGuideLook, concern: concernGuideLook };
 
 /**
- * Лист техники (#995) вкладками: «Кратко» — «Когда не делать» жёлтой плашкой, остаток сути, когда применять,
- * «Связано» (режимы, схемы и запросы чипами, тап — их лист); «Как проводить» — «Что сказать клиенту» и шаги крупными
+ * Лист техники (#995) вкладками: «Кратко» — «Когда не делать» жёлтой плашкой (GuideCautions), остаток сути, когда применять, «Связано» (режимы, схемы и запросы чипами, тап — их лист); «Как проводить» — «Что сказать клиенту» и шаги крупными
  * номерами; «Теория» — исследования, `more` и источники. `mark` — лист открыт из схемы случая или журнала:
  * «Делали сегодня» и «журнал →» (TechniqueMarkRow); `onPlan` — кнопка «В план клиента» первой на «Кратко», выше «Когда не делать»: из карточки — в план её клиента, из «Справочника» — лист с выбором клиентов (PlanAddSheet); `backRef` — goBack листа для «журнал →» (useConceptGuide).
  */
@@ -43,7 +43,7 @@ export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpen
               <MMIcon name="plus" size={16} />В план клиента
             </button>
           )}
-          {t.cautions?.trim() && <div className="gd-caution"><GuideSection title="Когда не делать" text={t.cautions} address={at('cautions')} /></div>}
+          {t.cautions?.trim() && <div className="gd-caution"><GuideCautions title="Когда не делать" text={t.cautions} address={at('cautions')} /></div>}
         </>
       )}
       tabs={{ kind: 'technique', articleId: t.id, panels: {
