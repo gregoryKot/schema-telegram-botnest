@@ -1,8 +1,8 @@
 // Связь TherapyRelation → User в фейковой Prisma: `include: { client /
 // therapist }` и фильтр по связанной записи в where (`therapist: { role: … }`).
 // Generic makeTable (fake-prisma-engine.ts) джойнов не умеет: без include
-// `rel.client` был бы `undefined`, и getAllTasksForTherapist молча терял бы
-// задачи; без фильтра по связи where `therapist: {…}` сравнивался бы как поле
+// `rel.client` был бы `undefined`, и список клиентов терапевта терял бы
+// имена; без фильтра по связи where `therapist: {…}` сравнивался бы как поле
 // строки и не находил ничего (former-therapist-info.ts, 2026-10-24).
 import { makeTable, matches, type Row } from './fake-prisma-engine';
 
