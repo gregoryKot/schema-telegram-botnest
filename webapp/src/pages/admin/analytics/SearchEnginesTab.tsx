@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react';
 import type { SiteStats } from '../../../../../shared/src/analytics/searchEngines';
-import { card } from '../shared';
+import { card, eyebrow } from '../shared';
 import { analyticsApi } from './analyticsApi';
 import { useAdminData } from './useAdminData';
 import {
   DASH, SOURCE_CARDS, numText, pairText, probeRows, probeTime, snapshotTime, sourceView,
 } from './searchEnginesView';
 import { CrawlersCard } from './CrawlersCard';
-import { CardsSkeleton, ErrorRetry, Hint, Tile, Title, eyebrow } from './ui';
+import { CardsSkeleton, ErrorRetry, Hint, Tile, Title } from './ui';
 
 const note: CSSProperties = { fontSize: 14, color: 'var(--text-sub)', margin: '4px 0' };
 

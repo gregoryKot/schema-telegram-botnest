@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react';
-import { card } from '../shared';
+import { card, eyebrow } from '../shared';
 import { analyticsApi } from './analyticsApi';
 import { crawlersView, filesWord, pagesWord } from './crawlersView';
 import { useAdminData } from './useAdminData';
-import { Bar, CardsSkeleton, EmptyNote, ErrorRetry, Tile, eyebrow } from './ui';
+import { Bar, CardsSkeleton, EmptyNote, ErrorRetry, Tile } from './ui';
 
 const note: CSSProperties = { fontSize: 14, color: 'var(--text-sub)', margin: '12px 0', lineHeight: 1.5, maxWidth: '65ch' };
 const list: CSSProperties = { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 14 };

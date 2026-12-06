@@ -20,11 +20,6 @@ export const EmptyNote = ({ children = 'Пока нет данных' }: { child
   <p style={{ color: 'var(--text-sub)', fontSize: 14, margin: '8px 0' }}>{children}</p>
 );
 
-/** Подпись карточки: мелкие заглавные. */
-export const eyebrow: CSSProperties = {
-  fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-sub)', margin: '0 0 12px',
-};
-
 /** Плитка с числом: serif-цифра и подпись под ней. */
 export function Tile({ value, label }: { value: string; label: string }) {
   return (

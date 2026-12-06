@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { AdminCrawlerBot } from '../../../../../shared/src/analytics/crawlers';
 import { crawlersView, filesWord, pagesWord } from './crawlersView';
 
-const bot = (over: Partial<AdminCrawlerBot> & { pages?: Partial<AdminCrawlerBot['pages']> }): AdminCrawlerBot => ({
+const bot = (over: Omit<Partial<AdminCrawlerBot>, 'pages'> & { pages?: Partial<AdminCrawlerBot['pages']> }): AdminCrawlerBot => ({
   bot: 'YandexBot', label: 'Яндекс: поиск и Алиса', hits: 0, practice: 0, redirect: 0, limited: 0, missing: 0, error: 0,
   ...over,
   pages: { home: 0, articles: 0, tests: 0, service: 0, render: 0, other: 0, ...over.pages },

@@ -1,6 +1,5 @@
 import { crawlerLabel, type CrawlerBotId } from '../analytics/crawler-bots';
 import {
-  CRAWLER_PAGES,
   type CrawlerPage,
   type CrawlerVisitMeta,
 } from '../analytics/crawler-visit.meta';

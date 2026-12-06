@@ -39,7 +39,7 @@ function setup() {
     {} as StatsReportService,
     {} as HealthyAdultService,
     searchEngines,
-    crawlers as unknown as CrawlerMetricsService,
+    crawlers,
     config,
   );
   return { controller, analytics, searchEngines, crawlers };

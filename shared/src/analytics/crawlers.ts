@@ -4,12 +4,7 @@
 
 /** Раздел сайта, куда пришёл робот; совпадает с CRAWLER_PAGES. */
 export type AdminCrawlerPage =
-  | 'home'
-  | 'articles'
-  | 'tests'
-  | 'service'
-  | 'render'
-  | 'other';
+  'home' | 'articles' | 'tests' | 'service' | 'render' | 'other';
 
 export interface AdminCrawlerBot {
   bot: string;

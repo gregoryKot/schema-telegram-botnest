@@ -100,7 +100,7 @@ describe('сохранил → нашёл: сброс крона виден в /
     counter.record('OAI-SearchBot', '/articles/a', 'schemehappens.ru', 200);
     await svc.flush();
     const text = await new CrawlerMetricsService(prisma as never).render();
-    expect(text).toContain('ChatGPT: поиск — 2 захода: главная 1, статьи 1');
+    expect(text).toContain('ChatGPT: поиск — 2 страницы (главная 1, статьи 1)');
   });
 
   it('строка с userId (с клиента) и мусорная meta в отчёт не попадают', async () => {
