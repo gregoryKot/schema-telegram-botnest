@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api, reportClientError } from '../api';
 import { takeLoginConsent } from '../auth/loginConsent';
 import { CONSENT_VERSION } from '../../../shared/src/onboarding/consents';
+import { describeFailure } from '../../../shared/src/api/describeFailure';
 
 // `renew` — согласие есть, но на старую редакцию текста: экран спрашивает заново, без приветствия.
 export type ConsentState = 'checking' | 'needed' | 'renew' | 'done';
@@ -28,8 +29,8 @@ export function useConsentGate() {
         }
         finish(d.accepted ? 'renew' : 'needed');
       })
-      .catch(() => {
-        reportClientError({ message: 'consent gate: проверка согласий не удалась', section: 'appshell.bootstrap' });
+      .catch((e: unknown) => {
+        reportClientError({ message: `consent gate: проверка согласий не удалась: ${describeFailure(e)}`, section: 'appshell.bootstrap' });
         finish('done');
       });
     return () => { alive = false; };
