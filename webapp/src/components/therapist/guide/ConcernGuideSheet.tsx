@@ -4,6 +4,7 @@ import { getModeById, getSchemaById } from '../../../../../shared/src/schemaTher
 import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/content/modeProposed';
 import { concernGuideLook } from '../../../sections/guide/guideReferenceConcerns';
 import { GuideClientBadge } from './GuideClientBadge';
+import { GuideDivergences } from './GuideDivergences';
 import { GuideRelated, type RelatedGroup } from './GuideRelated';
 import type { GuideLink } from './GuideLinkRows';
 import { GuideSection } from './GuideSection';
@@ -62,6 +63,7 @@ export function ConcernGuideSheet({ concern, techniques = [], notes = [], onOpen
             <GuideVoice lines={concern.voice} address={at('voice')} />
             {onOpenTechnique && <GuideTechniques techniques={techniques} address={at('techniques')} onOpen={onOpenTechnique} onPlan={onPlan && ((seed) => onPlan(seed, from))} />}
             {(['inSession', 'relationship', 'crisis', 'psychoeducation', 'formats', 'course'] as const).map(part)}
+            <GuideDivergences ids={concern.divergenceIds} address={at('divergences')} />
           </>
         ),
         theory: <>{part('stuck')}{part('evidence')}</>,
