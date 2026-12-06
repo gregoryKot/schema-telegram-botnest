@@ -109,6 +109,9 @@
   "webapp/src/components/therapist/plan/path/PathSaveTemplate.tsx::setError": {
     "status": "reports"
   },
+  "webapp/src/components/therapist/plan/path/useOwnTemplates.ts::setError": {
+    "status": "reports"
+  },
   "webapp/src/components/therapist/plan/path/usePath.ts::setError": {
     "status": "reports"
   },

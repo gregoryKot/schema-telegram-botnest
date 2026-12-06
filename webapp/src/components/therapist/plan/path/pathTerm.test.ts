@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { formatPhaseRange } from './pathView';
 import { buildPathTemplates } from '../../../../../../shared/src/therapy/path/templates';
-import { parseOptionalWeeks, phaseWhen, templateSize } from './pathTerm';
+import { parseOptionalWeeks, phaseWhen } from './pathTerm';
+import { templateSize } from './templateSize';
 
 describe('фаза без срока', () => {
   it('phaseWhen: срок, даты и подсказка — только то, что есть', () => {
