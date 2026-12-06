@@ -39,7 +39,11 @@ describe('check-screen-registry.mjs', () => {
   });
 
   it('лист без записи — красный, с путём', () => {
-    const res = run({ 'webapp/src/Sheet.tsx': SHEET, [REG]: registry(), [BASE]: '{}' });
+    const res = run({
+      'webapp/src/Sheet.tsx': SHEET,
+      [REG]: registry(),
+      [BASE]: '{}',
+    });
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('листы без записи');
     expect(res.stderr).toContain('webapp/src/Sheet.tsx');
@@ -50,7 +54,9 @@ describe('check-screen-registry.mjs', () => {
       'webapp/src/Sheet.tsx': SHEET,
       'webapp/src/Card.tsx': PLAIN,
       [REG]: registry(),
-      [BASE]: JSON.stringify({ 'webapp/src/Sheet.tsx': 'сценарий открытия не разобран' }),
+      [BASE]: JSON.stringify({
+        'webapp/src/Sheet.tsx': 'сценарий открытия не разобран',
+      }),
     });
     expect(res.status).toBe(0);
   });
@@ -59,14 +65,18 @@ describe('check-screen-registry.mjs', () => {
     const inReg = run({
       'webapp/src/Sheet.tsx': SHEET,
       [REG]: registry(rec('webapp/src/Sheet.tsx')),
-      [BASE]: JSON.stringify({ 'webapp/src/Sheet.tsx': 'сценарий открытия не разобран' }),
+      [BASE]: JSON.stringify({
+        'webapp/src/Sheet.tsx': 'сценарий открытия не разобран',
+      }),
     });
     expect(inReg.status).toBe(1);
     expect(inReg.stderr).toContain('уже в реестре');
     const notSheet = run({
       'webapp/src/Card.tsx': PLAIN,
       [REG]: registry(),
-      [BASE]: JSON.stringify({ 'webapp/src/Card.tsx': 'сценарий открытия не разобран' }),
+      [BASE]: JSON.stringify({
+        'webapp/src/Card.tsx': 'сценарий открытия не разобран',
+      }),
     });
     expect(notSheet.status).toBe(1);
     expect(notSheet.stderr).toContain('больше не лист');
