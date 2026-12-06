@@ -48,8 +48,8 @@
 }
 
 /* ── Поле и подсказка шага 1 ─────────────────────────────────────────────── */
-/* Вид — общий поле-лист .pa-field (paper-app.css), как у заметки; тень — шалфей разбора (ENTITY_LOOK.case). */
-.pa-field.cq-field { --h: 135; min-height: 140px; }
+/* Вид — общее поле .ds-textarea--prose (paper-app.css), как у заметки. */
+.ds-textarea.cq-field { min-height: 140px; }
 .cq-faint { margin: 10px 2px 0; font-size: 13px; line-height: 1.5; color: var(--text-sub); }
 
 /* ── Чипы: вид — общий SignChip (paper-app.css: белые, выбранный — бумага с галочкой); здесь размер ── */
@@ -135,7 +135,7 @@
   .cq-help { padding: 16px 16px 16px 18px; }
   .cq-help-title { font-size: 20px; }
   .cq-help-art .pp-art--square { width: 80px; }
-  .pa-field.cq-field { min-height: 128px; }
+  .ds-textarea.cq-field { min-height: 128px; }
 }
 .cq-mode-intro { margin: 0 0 8px; font-size: 15px; line-height: 1.5; color: var(--text-muted); text-wrap: pretty; }
 .cq-agree-note { margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-muted); text-wrap: pretty; }

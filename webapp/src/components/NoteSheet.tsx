@@ -91,7 +91,7 @@ export function NoteSheet({ date, onClose }: Props) {
           placeholder="Что происходило сегодня? Любая мысль…"
           aria-label="Запись"
           rows={6}
-          className="pa-field sd-note-area"
+          className="ds-textarea ds-textarea--prose sd-note-area"
         />
         {detectCrisisAny(text) && <CrisisCard surface="note" />}
         <NoteTagsPicker selectedTags={selectedTags} onToggle={toggleTag} />
