@@ -163,8 +163,8 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
         {!loading && maps.length === 0 && (
           <div className="mm2-center mm2-center--kinds">{/* без знака у заголовка: Cluster уже стоит в плитке «Карта режимов» */}
             <div className="mm2-kinds-head">
-              <p className="ds-list-title">Пока нет графических карт</p>
-              <p className="ds-empty">{tr('Выбери тип первой карты', 'Выберите тип первой карты')}</p>
+              <h2 className="mm2-kinds-title">Пока нет графических карт</h2>
+              <p className="ds-sub">{tr('Выбери тип первой карты', 'Выберите тип первой карты')}</p>
             </div>
             <div className="mm2-kinds">
               <MapKindPicker variant="cards" concept={newMap.concept} disabled={creating} onPick={createMap} />

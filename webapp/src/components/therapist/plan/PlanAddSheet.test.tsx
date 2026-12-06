@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useEffect, useState } from 'react';
-import { act, cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useHistorySheet } from '../../../hooks/useHistorySheet';
 import { sheetStackOf } from '../../../hooks/historySheetStack';
 import type { PlanDraft } from '../guide/guidePlan';
 import { PlanAddSheet } from './PlanAddSheet';
+import { PLAN_RUBRIC_LABEL } from '../../../../../shared/src/therapy/plan/planItem';
 
 const h = vi.hoisted(() => ({
   createPlanItems: vi.fn(),
@@ -143,9 +144,9 @@ describe('PlanAddSheet — «В план» из справочника', () => {
     expect(screen.queryByLabelText('Рубрика плана')).toBeNull();
     cleanup();
     render(<MemoryRouter><PlanAddSheet draft={{ ...draft, pickRubric: true }} clientId={7} onClose={() => {}} /></MemoryRouter>);
-    const select = screen.getByLabelText('Рубрика плана') as HTMLSelectElement;
-    expect(select.value).toBe('cognitive');
-    fireEvent.change(select, { target: { value: 'behavioral' } });
+    const group = screen.getByRole('radiogroup', { name: 'Рубрика плана' });
+    expect(within(group).getByRole('radio', { checked: true }).textContent).toBe(PLAN_RUBRIC_LABEL.cognitive);
+    fireEvent.click(within(group).getByRole('radio', { name: PLAN_RUBRIC_LABEL.behavioral }));
     add();
     await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith(expect.objectContaining({ rubric: 'behavioral' })));
     expect(await screen.findByText(/в рубрике «Поведенческие \(в жизни\)»/)).toBeTruthy();

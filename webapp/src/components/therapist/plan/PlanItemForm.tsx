@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
 import { PLAN_ITEM_TEXT_MAX } from '../../../../../shared/src/limits/textLimits';
-import { PLAN_RUBRICS, PLAN_RUBRIC_LABEL, type PlanRubric } from '../../../../../shared/src/therapy/plan/planItem';
+import type { PlanRubric } from '../../../../../shared/src/therapy/plan/planItem';
+import { PlanRubricPick } from './PlanRubricPick';
 import { cleanText } from './planModel';
 
 interface Props {
@@ -28,15 +29,8 @@ export function PlanItemForm({ initial = '', rubric, onRubric, busy, onSave, onC
         max={PLAN_ITEM_TEXT_MAX} className="ds-textarea" rows={3} ref={area} value={text}
         aria-label="Текст пункта" placeholder="Что планируется делать" onChange={(e) => setText(e.target.value)}
       />
-      {rubric && onRubric && (
-        <label className="pl-form-rubric">
-          <span className="tb-meta">Рубрика</span>
-          <select className="ds-input ds-input--sm" value={rubric} onChange={(e) => onRubric(e.target.value as PlanRubric)}>
-            {PLAN_RUBRICS.map((r) => <option key={r} value={r}>{PLAN_RUBRIC_LABEL[r]}</option>)}
-          </select>
-        </label>
-      )}
-      <div className="tb-actions">
+      {rubric && onRubric && <PlanRubricPick label="Рубрика" value={rubric} onChange={onRubric} />}
+      <div className="tb-actions pl-form-acts">
         <button type="button" className="ds-btn ds-btn--sm" disabled={!clean || busy} aria-busy={busy || undefined} onClick={save}>Сохранить</button>
         <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={onClose}>Отмена</button>
       </div>
