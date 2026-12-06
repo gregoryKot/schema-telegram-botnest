@@ -9,8 +9,8 @@ import { isOpenStatus, taskStatus } from './taskModel'; import { taskDueLabel } 
 import { TaskArt } from './TabTitle';
 import { TaskTitleText } from './TaskTitleText';
 
-/** «Задания»: знак, название и срок справа (просрочено — цветом внимания); сверх пяти — «ещё N»; пусто — «Заданий нет». */
-export function OverviewTasks({ tasks, onAll }: { tasks: readonly UserTask[]; onAll: () => void }) {
+/** «Задания»: знак, название, срок справа (просрочено — цветом внимания); сверх пяти — «ещё N»; пусто — «Заданий нет»; тап — задание (`?task=`). */
+export function OverviewTasks({ tasks, onAll, onOpen }: { tasks: readonly UserTask[]; onAll: () => void; onOpen?: (id: number) => void }) {
   const [all, setAll] = useState(false);
   const today = todayStr();
   const { openCount, rows } = overviewTasks(tasks, today);
@@ -23,7 +23,7 @@ export function OverviewTasks({ tasks, onAll }: { tasks: readonly UserTask[]; on
         {rows.slice(0, rows.length - hidden).map((t) => {
           const status = taskStatus(t, today);
           return <BlankRow key={t.id} lead={<BlankChip hue={ENTITY_LOOK.task.hue}><TaskArt task={t} pending={status !== 'done'} /></BlankChip>} title={<TaskTitleText task={t} />}
-            right={taskDueLabel(t, status, today)} att={status === 'overdue'} done={!isOpenStatus(status)} />;
+            right={taskDueLabel(t, status, today)} att={status === 'overdue'} done={!isOpenStatus(status)} onClick={onOpen && (() => onOpen(t.id))} />;
         })}
       </BlankRows>
       {hidden > 0 && <button type="button" className="ds-link tcp-more tcp-blank-more" onClick={() => setAll(true)}>{moreLabel(hidden, done)}</button>}

@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 // Вкладка «Графические карты»: на телефоне — список карт с превью и просмотр карты, на компьютере — селектор с холстом.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render as rtlRender, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { ModeMapTab } from './ModeMapTab';
 import { MODE_MAP_PHONE_NOTE } from './ModeMapPhoneList';
+const render = (ui: Parameters<typeof rtlRender>[0]) => rtlRender(ui, { wrapper: MemoryRouter }); // вкладки пишут объект в адрес (clientObjectParam)
 
 const listModeMaps = vi.fn();
 const getModeMap = vi.fn();

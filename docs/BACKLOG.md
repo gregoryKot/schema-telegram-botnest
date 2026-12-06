@@ -177,7 +177,6 @@
 - ⬜ **Удалить ветку `p4-plan-sessions`** — вторая реализация П4 #1840 (меню «···», `PlanWorkAside`), в `main` та же карточка приехала из `claude/th-plan-p4` (`PlanSide`, `planStatusTone`); из ветки взят только силуэт; доказано: `git diff origin/main origin/p4-plan-sessions -- webapp/src/components/therapist/plan`.
 - ⬜ **Карта ван Фресвайк: сдвиг страниц противоречит сам себе** — `docs/guide-sources/ван-Фресвайк.md`, строка 3: «страница PDF ≈ страница книги + 2» и ниже «+ 1»; сверить по PDF и оставить одно.
 - ⬜ **Связи кабинета, CL18:** поиск кабинета не находит пункты плана, заметки, выданные задания, карты (`commandPalette/paletteRows.ts`) — отложено: обход есть, данных не теряет (опись [cabinet-links](open/cabinet-links.md)).
-- ⬜ **Связи кабинета, CL19-хвост:** в адресе карточки нет открытой карты (`?map=`) и задания — сессия и пункт плана уже в адресе (`webapp/src/components/therapist/clientObjectParam.ts`); карта открывается вкладкой «Графические карты» (опись [cabinet-links](open/cabinet-links.md)).
 
 - ⬜ **Реестр экранов и гейт-сверка: как система узнала бы о сломанном листе сама** — причина явления: дизайн-проход шёл по карте маршрутов и вкладок, а листы, диалоги, режимы показа и пустые состояния, открываемые кнопкой, в карту не входили и глазами не смотрелись (аудит 2026-12-05: 316 экранов, 31 поломка). Предложение: реестр экранов в репозитории (маршрут/лист/диалог/пустое состояние → файл компонента → сценарий открытия на стенде) + гейт: каждый компонент с `useHistorySheet` или `position: fixed; inset: 0` обязан стоять в реестре; ночная джоба `browser-live` снимает реестр на 1920/1440/390 и кладёт снимки артефактом, а PR, меняющий `webapp/src/styles/**` или общий компонент, получает в описание список экранов-потребителей из реестра. Заготовка реестра и сценарии съёмки — вне репозитория, у дирижёра (`audit-registry.md`, `screens/audit/_scenarios/`). Заодно: `test/e2e-support/live-stand.ts` живёт 12 ч (`jest.setTimeout`) и умирает молча с «db down».
 
@@ -226,6 +225,7 @@
 
 ## Сделано
 
+- ✅ **Связи кабинета, CL19-хвост:** открытая карта (`?map=`) и задание (`?task=`) в адресе карточки — `webapp/src/components/therapist/clientObjectParam.ts`; задание из адреса подсвечено, на «Обзоре» строка задания ведёт к нему (`ModeMapTab.url.test.tsx`, `ClientTasksTab.url.test.tsx`).
 - ✅ **Связи кабинета, CL19:** открытая запись сессии (`?session=<id>`) и пункт плана (`?item=<id>`) в адресе карточки — `clientObjectParam.ts`, `sessionFocus.ts`, `plan/usePlanItemFocus.ts`; «Из плана» в записи ведёт к пункту; нет объекта — просто вкладка; тесты `clientObjectParam.test.ts`, `clientObjectParam.open.test.tsx` (#2358).
 
 - ✅ **Свои кнопки в инлайне и в записи/оплате** — `check-own-button` видит и `<button style={{…}}>` с фоном и скруглением в .tsx (`scripts/own-button-inline.mjs`); «Да, отменить»/«Оставить» в `BookingCancelControl.tsx` — `ds-btn sk-btn-danger` / `ds-btn--secondary`; заливка `.sd-btn-ok`, `.sd-wide.is-ok` — с `:not(:disabled)`.

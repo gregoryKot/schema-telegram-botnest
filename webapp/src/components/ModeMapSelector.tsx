@@ -16,9 +16,9 @@ import { MapSheets, OpenMapHead } from './modeMap/MapSheets';
 import { mapEditedLabel } from './modeMap/mapMeta';
 import { useNewMap } from './modeMap/useNewMap';
 
-interface Props { clientId: UserId; initialMapId?: number }  // initialMapId: карта, которую открыть первой (иначе первая в списке)
+interface Props { clientId: UserId; initialMapId?: number; onPick?: (id: number | null) => void }  // initialMapId: открыть первой (иначе первая в списке); onPick: открытая сменилась
 
-export function ModeMapSelector({ clientId, initialMapId }: Props) {
+export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
   const tr = useTr();
   const [maps, setMaps] = useState<ModeMapMeta[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -49,6 +49,7 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
         if (!alive) return;
         setMaps(list);
         const first = list.find(m => m.id === initialMapId) ?? list[0];
+        if (initialMapId !== undefined && first?.id !== initialMapId) onPick?.(null);
         if (first) {
           const full = await api.getModeMap(first.id);
           if (!alive) return;
@@ -59,7 +60,7 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
       })
       .catch(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [clientId, initialMapId]);
+  }, [clientId, initialMapId]); // eslint-disable-line react-hooks/exhaustive-deps -- onPick не перезагружает список
 
   // back — карта, которая остаётся в редакторе при отказе: вкладка подсвечивает то, что открыто, а не то, что не загрузилось.
   async function selectMap(id: number, back: ModeMapFull | null = activeMap) {
@@ -69,16 +70,16 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
     setMapFail(null);
     try {
       const full = await api.getModeMap(id);
-      setActiveMap(full);
+      setActiveMap(full); onPick?.(id);
     } catch {
-      setActiveId(back?.id ?? null); setActiveMap(back); setMapFail('open');
+      setActiveId(back?.id ?? null); setActiveMap(back); setMapFail('open'); onPick?.(back?.id ?? null);
     } finally { setLoading(false); }
   }
 
   const newMap = useNewMap(clientId, maps, (m) => {
     setMaps(prev => [...prev, { id: m.id, title: m.title, kind: m.kind, createdAt: m.createdAt, updatedAt: m.updatedAt }]);
     setActiveId(m.id);
-    setActiveMap(m);
+    setActiveMap(m); onPick?.(m.id);
   });
   const createMap = (kind: ModeMapKind) => { setPickKind(false); void newMap.create(kind); };
   const creating = newMap.creating;
@@ -95,7 +96,7 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
     setMaps(newMaps);
     if (activeId === id) {
       if (newMaps.length > 0) void selectMap(newMaps[0].id, null); // сбой ловит сам: mapFail; удалённую карту не возвращает
-      else { setActiveId(null); setActiveMap(null); }
+      else { setActiveId(null); setActiveMap(null); onPick?.(null); }
     }
   }
 
