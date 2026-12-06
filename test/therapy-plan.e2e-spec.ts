@@ -135,6 +135,7 @@ describe('e2e smoke: план работы с клиентом — ownership', (
       { ...item, clientIds: [] },
       { ...item, rubric: 'unknown', clientIds: [String(C1)] },
       { ...item, text: '   ', clientIds: [String(C1)] },
+      { ...item, sourceAddress: 'tab:safety/text', clientIds: [String(C1)] },
     ];
     for (const body of bad)
       expect((await t1.post('/api/therapy/plan', body)).status).toBe(400);
