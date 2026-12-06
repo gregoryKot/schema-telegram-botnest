@@ -23,6 +23,7 @@ function makePrisma() {
     'userPhraseCheck',
     'userLetter',
     'userSafePlace',
+    'therapistPathTemplate',
     'userFlashcard',
     'userPractice',
     'practicePlan',

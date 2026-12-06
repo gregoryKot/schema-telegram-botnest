@@ -48,6 +48,21 @@ export function trackPathPrinted(api: PathTracker, phases: number): void {
   api.trackEvent('therapy_path_printed', { phases });
 }
 
+/** Путь сохранён как личный шаблон; phases — сколько в нём фаз. */
+export function trackPathTemplateSaved(api: PathTracker, phases: number): void {
+  api.trackEvent('therapy_path_template_saved', { phases });
+}
+
+/** Путь собран из личного шаблона. */
+export function trackPathTemplateUsed(api: PathTracker): void {
+  api.trackEvent('therapy_path_template_used');
+}
+
+/** Личный шаблон удалён. */
+export function trackPathTemplateDeleted(api: PathTracker): void {
+  api.trackEvent('therapy_path_template_deleted');
+}
+
 /** В итогах сессии сохранены отметки пунктов плана; 0 не шлётся. */
 export function trackPlanSessionMarked(api: PathTracker, items: number): void {
   if (items > 0) api.trackEvent('therapy_plan_session_marked', { items });
