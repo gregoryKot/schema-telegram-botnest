@@ -231,7 +231,7 @@
 
 ## Сделано
 
-- ✅ **Связи кабинета, CL20:** «Записи клиента» без ссылок в концептуализацию и план — сделано в PR #PRNUM: раскрытая запись показывает чипы своих схем и режима (`NoteCard.tsx`, `noteTerms` в `notesModel.ts`), чип открывает лист справочника через `GuideTermScope`; «В план» — с рубрик листа (у записи клиента своего в planRegistry нет); тест `ClientNotesTab.links.test.tsx`.
+- ✅ **Связи кабинета, CL20:** «Записи клиента» без ссылок в концептуализацию и план — сделано в PR #2354: раскрытая запись показывает чипы своих схем и режима (`NoteCard.tsx`, `noteTerms` в `notesModel.ts`), чип открывает лист справочника через `GuideTermScope`; «В план» — с рубрик листа (у записи клиента своего в planRegistry нет); тест `ClientNotesTab.links.test.tsx`.
 
 - ✅ **Связи кабинета, CL11: у задания каталога нет «открыть раздел справочника»** — `TaskCatalogSection.tsx`: режим или схема в «Когда давать» открывает лист раздела (`useConceptGuide`), источник — `catalogTaskSources`; тест — `TaskCreateSheet.catalog.test.tsx` (#2352).
 - ✅ **Связи кабинета, CL5:** `sourceAddress` пункта плана проверяет DTO (`IsGuideAddress` на `parseGuideAddress`, `src/therapy/dto/guide-address.validator.ts`): неизвестный вид или кривая форма — 400; путь внутри статьи сервер не знает, «раздел изменился» решает сайт.
