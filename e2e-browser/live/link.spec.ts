@@ -47,7 +47,7 @@ test.describe.serial('связь клиент↔терапевт', () => {
     if (!(await name.isVisible().catch(() => false)))
       await t.getByRole('button', { name: /Новый клиент/ }).click();
     await name.fill('Мария К.');
-    await t.getByRole('checkbox', { name: /Пригласить в приложение/ }).check();
+    await t.getByRole('radio', { name: /Пригласить в приложение/ }).click();
     console.log('step: form filled');
     await t
       .getByRole('button', { name: 'Создать приглашение' })
@@ -58,7 +58,7 @@ test.describe.serial('связь клиент↔терапевт', () => {
       .first();
     await expect(codeEl).toBeVisible();
     code = (await codeEl.textContent())!.trim();
-    await t.getByRole('button', { name: 'к списку' }).click();
+    await t.getByRole('button', { name: 'Готово' }).click();
     await expect(t.getByText('Ждут подключения')).toBeVisible();
     await expect(t.getByText('Мария К.').first()).toBeVisible();
   });

@@ -118,7 +118,7 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
       await t.getByRole('button', { name: /Новый клиент/ }).click();
     await name.fill('Вера О.');
     await t.getByRole('button', { name: 'Создать карточку' }).click();
-    await t.getByRole('button', { name: 'к списку' }).click();
+    await t.getByRole('button', { name: 'Готово' }).click();
     await expect(t.locator('.tc-name', { hasText: 'Вера О.' })).toHaveCount(1);
     const tApi = await apiAs(USERS.T);
     const clients = await (await tApi.get('/api/therapy/clients')).json();
