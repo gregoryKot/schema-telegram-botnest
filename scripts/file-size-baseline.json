@@ -4888,7 +4888,7 @@
   "webapp/src/utils/AddressFormProvider.tsx": 18,
   "webapp/src/utils/apiBase.ts": 4,
   "webapp/src/utils/botConfig.ts": 19,
-  "webapp/src/utils/chunkReload.ts": 59,
+  "webapp/src/utils/chunkReload.ts": 64,
   "webapp/src/utils/crisisMarkers.ts": 2,
   "webapp/src/utils/domainChrome.ts": 47,
   "webapp/src/utils/drafts.ts": 2,

@@ -20,6 +20,11 @@ export function isStaleChunkError(message: string | undefined | null): boolean {
   return reloadStarted || isChunkLoadError(message);
 }
 
+/** Тесты с подменённым reload: страница не перезагрузилась, флаг снимается руками. */
+export function resetChunkReloadState(): void {
+  reloadStarted = false;
+}
+
 const RELOAD_KEY = 'chunk-reload-at';
 /** Не чаще раза в минуту: если и свежая версия не грузится, не уходим в цикл. */
 const RELOAD_COOLDOWN_MS = 60_000;
