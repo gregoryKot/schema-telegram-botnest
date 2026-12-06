@@ -11,6 +11,7 @@ import {
   type ScreenEntry,
 } from '../webapp/src/screens/screenRegistry';
 import { SKIP } from './support/screenRegistrySkip';
+import { SCREEN_DATA } from './support/screenRegistryData';
 
 const FULL = process.env.SCREEN_WALK === 'full';
 const STEP = FULL ? 1 : 4;
@@ -43,6 +44,7 @@ async function runStep(page: Page, step: OpenStep): Promise<void> {
     return;
   }
   if (kind === 'key') return page.keyboard.press(value);
+  if (kind === 'type') return page.keyboard.type(value);
   const target =
     kind === 'btn'
       ? page.getByRole('button', { name: value })
@@ -65,6 +67,7 @@ async function setup(
 ): Promise<void> {
   if (s.who === 'therapist' || s.who === 'therapist-new')
     await asTherapist(page, api);
+  SCREEN_DATA[s.id]?.(api);
   const seen = s.who !== 'new' && s.who !== 'therapist-new';
   await page.addInitScript((tourSeen) => {
     try {
@@ -99,8 +102,11 @@ runnable.forEach((s, i) => {
       await page.goto(s.route.replace(':clientId', OFFLINE_CLIENT.urlCode));
       await page.locator('#root > *').first().waitFor();
       await page.waitForLoadState('networkidle');
+      // Слои считаются перед последним шагом: под-лист обязан встать поверх родителя.
+      const steps = s.steps ?? [];
+      for (const step of steps.slice(0, -1)) await runStep(page, step);
       const before = s.see ? 0 : await countLayers(page);
-      for (const step of s.steps ?? []) await runStep(page, step);
+      for (const step of steps.slice(-1)) await runStep(page, step);
       if (s.see) {
         const [kind, value] = [
           s.see.slice(0, s.see.indexOf(':')),
