@@ -20,6 +20,9 @@ describe('PathMetricsService', () => {
       shifted30: 0,
       drafts30: 0,
       printed30: 0,
+      templatesSaved30: 0,
+      templatesUsed30: 0,
+      templatesDeleted30: 0,
     });
     expect(groupBy).toHaveBeenCalledTimes(1);
   });

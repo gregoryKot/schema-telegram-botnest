@@ -45,6 +45,8 @@ const mods = loadWithKeys({ key: 'c4'.repeat(32) }, () => ({
     require('../therapy/therapy-tasks.service') as typeof import('../therapy/therapy-tasks.service'),
   plan: require('../therapy/therapy-plan.service') as typeof import('../therapy/therapy-plan.service'),
   path: require('../therapy/therapy-path.service') as typeof import('../therapy/therapy-path.service'),
+  templates:
+    require('../therapy/path-templates.service') as typeof import('../therapy/path-templates.service'),
   marks:
     require('../therapy/guide-marks.service') as typeof import('../therapy/guide-marks.service'),
 }));
@@ -81,6 +83,7 @@ function makeServices() {
     therapyPath: table(),
     therapyPathPhase: table({ criteriaDone: [] }),
     guideMark: table(),
+    therapistPathTemplate: table(),
     modeMap: table({ nodes: [], edges: [] }),
     therapistCustomMode: table(),
     clientConceptualization: table(),
@@ -107,6 +110,7 @@ function makeServices() {
     tasks: new mods.tasks.TherapyTasksService(db, {} as never),
     plan: new mods.plan.TherapyPlanService(db, relations),
     path: new mods.path.TherapyPathService(db, relations),
+    templates: new mods.templates.PathTemplatesService(db, relations),
     marks: new mods.marks.GuideMarksService(db, relations, {
       track: async () => undefined,
     } as never),
@@ -323,6 +327,18 @@ const CASES: Case[] = [
         phases: [{ name: 'Оценка', goal: 'собрать картину', weeks: 4 }],
       }),
     read: (s) => s.path.get(THERAPIST, USER),
+  },
+  {
+    model: 'TherapistPathTemplate',
+    route: 'POST /api/therapy/path-templates',
+    write: async (s) => {
+      await s.path.create(THERAPIST, USER, {
+        startDate: '2026-11-02',
+        phases: [{ name: 'Оценка', weeks: 4 }],
+      });
+      return s.templates.createFromPath(THERAPIST, USER, 'Мой шаблон');
+    },
+    read: (s, w) => s.templates.list(THERAPIST).then(byId(w)),
   },
   {
     model: 'GuideMark',

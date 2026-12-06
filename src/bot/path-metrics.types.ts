@@ -6,4 +6,7 @@ export interface PathMetrics {
   shifted30: number; // раз сдвигали сроки
   drafts30: number; // черновиков пути собрано
   printed30: number; // раз печатали путь для супервизии
+  templatesSaved30: number; // путей сохранено как личный шаблон
+  templatesUsed30: number; // путей собрано из личного шаблона
+  templatesDeleted30: number; // личных шаблонов удалено
 }
