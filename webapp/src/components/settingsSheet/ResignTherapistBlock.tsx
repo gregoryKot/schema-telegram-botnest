@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useTr } from '../../utils/addressForm';
-import { SRow } from './ui';
 
-// «Перестать быть специалистом» с подтверждением — тихая опасная строка раздела «Данные»
+// «Перестать быть специалистом» с подтверждением — тихая опасная ссылка под листами
 // (DataSection), перед «Удалить аккаунт»: опасные действия стоят вместе внизу листа (b25).
 // Раньше была первой заметной кнопкой листа, в «Режиме». После «Снять роль» родитель
 // закрывает лист и уводит в /today.
@@ -11,7 +10,7 @@ export function ResignTherapistBlock({ onResign }: { onResign: () => Promise<voi
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  if (!confirm) return <SRow title="Перестать быть специалистом" danger onClick={() => setConfirm(true)} />;
+  if (!confirm) return <button type="button" className="ds-link ds-link--danger st-act" onClick={() => setConfirm(true)}>Перестать быть специалистом</button>;
   return (
     <div className="st-body-block">
       <div className="st-text">

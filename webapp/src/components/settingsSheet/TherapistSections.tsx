@@ -63,17 +63,18 @@ export function MyTherapistSection({ rel, settings, patch }: {
   );
 }
 
-// Раздел «Кабинет терапевта» (специалист).
+// Лист «Кабинет» (специалист): первый и крупнее прочих — главное действие листа у терапевта.
 export function CabinetSection({ rel, onOpenTherapistCabinet }: { rel: Relation; onOpenTherapistCabinet?: () => void }) {
   const { createInvite, invite, inviteCopied, inviteError } = rel;
   return (
-    <SSection id="s-cabinet" label="Кабинет терапевта">
-      <SRow title="Открыть кабинет" sub="Клиенты, задания, приглашения" onClick={onOpenTherapistCabinet} />
-      <div className="st-body-block">
+    <SSection id="s-cabinet" label="Кабинет">
+      <div className="st-body-block st-cab">
+        <div className="ds-list-title">Клиенты, задания, приглашения</div>
         <div className="st-actions">
-          <button type="button" className="ds-link st-act st-go" onClick={createInvite}>Создать приглашение клиенту</button>
+          <button type="button" className="ds-btn" onClick={onOpenTherapistCabinet}>Открыть кабинет</button>
+          <button type="button" className="ds-link st-act st-go" onClick={createInvite}>Пригласить клиента</button>
         </div>
-        {/* Раньше «Скопировано ✓» показывалось всегда, даже если navigator.clipboard упал — теперь только при реальном успехе, иначе видна ссылка для ручного копирования. */}
+        {/* «Скопировано» — только при реальном успехе clipboard, иначе видна ссылка для ручного копирования. */}
         {invite && (inviteCopied
           ? <div className="st-text st-text--ok st-copied" role="status"><Tick />Ссылка скопирована</div>
           : <div className="st-invite-field">{invite.url}</div>)}

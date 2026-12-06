@@ -29,17 +29,17 @@ describe('тумблер .ds-switch — журнальная отметка, н�
   });
 });
 
-describe('лист «Настройки» на компьютере — во всю ширину холста, секция — разворот', () => {
+describe('лист «Настройки» на компьютере — колонка листов рядом с оглавлением, раздел — цветной лист', () => {
   const css = read('settings-nav.css') + read('sheet-settings.css');
-  it('колонка не 680/560: потолок ≥1000 на ≥1024, вне компьютера потолка нет', () => {
+  it('колонка не 680/560: на ≥1024 потолок не уже 760 (макет v2 пачки 3), вне компьютера потолка нет', () => {
     expect(css).not.toMatch(/max-width:\s*(680|560)px/);
     const cap = body(css, '.settings-content-inner', 'min-width: 1024px').match(/max-width:\s*(\d+)px/);
-    expect(Number(cap?.[1])).toBeGreaterThanOrEqual(1000);
+    expect(Number(cap?.[1])).toBeGreaterThanOrEqual(760);
   });
-  it('секция на ≥1024 — две колонки 1:2 с линией во всю ширину', () => {
-    const sec = body(css, '.settings-content-inner.st-inner:not(.st-inner--sub) > .st-section', 'min-width: 1024px');
-    expect(read('ds-spread.css')).toContain('grid-template-columns: minmax(0, 1fr) minmax(0, 2fr)');
-    expect(sec).toContain('border-top: 1px solid var(--panel-line)');
+  it('раздел — лист бумаги своего оттенка со скруглением по шкале, без разворота 1:2', () => {
+    expect(body(css, '.pp-paper.st-section')).toContain('border-radius: var(--r-16)');
+    expect(read('../components/settingsSheet/ui.tsx')).toContain('st-section pp-paper');
+    expect(read('../components/settingsSheet/ui.tsx')).not.toContain('ds-spread');
   });
   it('оглавление без плашек: активный пункт — черта акцента, наведение не красит фон', () => {
     expect(body(css, '.settings-sidenav-item[aria-current]')).toContain('var(--accent)');
@@ -61,8 +61,7 @@ describe('разворот ds-spread — один примитив для «На
   it('текст для чтения — не шире 65ch', () => {
     expect(body(spread, '.ds-prose')).toContain('max-width: 65ch');
   });
-  it('«Настройки», «Ещё», «Терапия» и вход в тест на схемы берут примитив, своей сетки 1fr/2fr не держат', () => {
-    expect(read('../components/settingsSheet/ui.tsx')).toContain('st-section ds-spread');
+  it('«Ещё», «Терапия» и вход в тест на схемы берут примитив, своей сетки 1fr/2fr не держат', () => {
     expect(read('../sections/MoreSection.tsx')).toContain('cm-page ds-spread');
     expect(read('../components/therapy/TherapyCardFrame.tsx')).toContain('th-card ds-spread');
     expect(read('../components/ysq/YsqIntro.tsx')).toContain('ss-intro ds-spread');
