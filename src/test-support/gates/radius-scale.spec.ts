@@ -70,7 +70,9 @@ describe('check-radius-scale.mjs', () => {
   });
 
   it('визитка и админка больше не исключены: литерал 100 в админке — exit 1', () => {
-    const res = runGate(GATE, { 'webapp/src/pages/admin/List.tsx': 'const s = { borderRadius: 100 };\n' });
+    const res = runGate(GATE, {
+      'webapp/src/pages/admin/List.tsx': 'const s = { borderRadius: 100 };\n',
+    });
     expect(res.status).toBe(1);
   });
 
