@@ -3,6 +3,7 @@ import type { Tr } from '../../../../shared/src/needs/types';
 import { isActiveToday } from '../../../../shared/src/therapy/clientSheetHelpers';
 import { clientAvatarInitials, clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
 import { ROW_SCORE, rowScore } from '../../../../shared/src/search/rankRows';
+import { memoSnippet } from './clientMemoSnippet';
 import type { TherapyClientSummary } from '../../api';
 import { clientStatus } from '../therapist/rosterOrder';
 import type { CmdMark, CmdRow } from './cmdRow';
@@ -18,13 +19,12 @@ export function clientMark(c: TherapyClientSummary): CmdMark {
   return { initials: clientAvatarInitials(c) };
 }
 
-export function clientRows({ clients, run }: PaletteInput): CmdRow[] {
+export function clientRows({ clients, run, query }: PaletteInput): CmdRow[] {
   return clients.map((c) => ({
     key: `client:${c.telegramId}`, kind: 'client', group: CLIENTS_GROUP, label: clientDisplayName(c),
-    sub: isActiveToday(c) ? 'Активность сегодня' : clientStatus(c).label,
-    hint: 'Открыть карточку',
-    mark: clientMark(c),
-    search: clientDisplayName(c),
+    sub: memoSnippet(clientDisplayName(c), c.memo, query) ?? (isActiveToday(c) ? 'Активность сегодня' : clientStatus(c).label),
+    hint: 'Открыть карточку', mark: clientMark(c),
+    search: c.memo ? `${clientDisplayName(c)} ${c.memo}` : clientDisplayName(c),
     action: () => run.client(c.telegramId),
   }));
 }

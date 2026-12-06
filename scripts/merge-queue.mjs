@@ -41,7 +41,7 @@ async function main() {
   const R = `/repos/${repo}`;
   const scriptsDir = dirname(fileURLToPath(import.meta.url));
   const { approve, recreate, settle, newHead } = queueSteps({ call, get, R, repo, pollMs });
-  const trains = trainEngine({ call, get, R, on: process.env.MERGE_TRAIN === 'on', dryRun, repoDir, scriptsDir });
+  const trains = trainEngine({ call, get, R, on: process.env.MERGE_TRAIN === 'on', dryRun, repoDir, scriptsDir, newHead });
 
   // Ранний выход прогона не отменяет статус: ruleset держит по нему ручной мерж.
   try {
@@ -118,7 +118,7 @@ async function turn({ get, call, R, repo, repoDir, scriptsDir, dryRun, trains, a
     }
     const head = await newHead(p);
     if (head === p.sha) throw new Error(`#${p.number}: голова не сменилась после update-branch`);
-    if (p.workflows) await trains.hold(open, p); // отдельный вагон: пока летит, мимо него не мержат
+    if (p.workflows || p.noTrain) await trains.hold(open, p); // отдельный вагон: пока летит, мимо него не мержат
     return settle(p, head, 'подтянут');
   }
   console.log('Подтягивать некого');
