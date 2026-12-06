@@ -633,7 +633,7 @@ describe('поезд: в пути и на конечной', () => {
     expect(touched('DELETE /issues/', 'train-wait')).toEqual([4, 5]);
     expect(pulls.map(wait)).toEqual([
       'success: Поезд не ждёт',
-      'success: Поезд не ждёт',
+      'failure: Стоп: do-not-merge или «не мержить» в описании',
       'failure: Ждёт очередь мержа, руками не мержить',
     ]);
   });
