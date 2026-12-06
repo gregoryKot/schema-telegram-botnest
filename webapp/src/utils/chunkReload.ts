@@ -11,6 +11,20 @@ export function isChunkLoadError(message: string | undefined | null): boolean {
   return !!message && CHUNK_ERROR_RE.test(message);
 }
 
+// Погашенный vite:preloadError (ниже) отдаёт ленивому import() undefined, и React
+// падает уже своим текстом («e._result.default»): пока идёт перезагрузка, любая ошибка — от чанка.
+let reloadStarted = false;
+
+/** Ошибка от устаревшего чанка: по тексту или потому, что перезагрузка уже идёт. */
+export function isStaleChunkError(message: string | undefined | null): boolean {
+  return reloadStarted || isChunkLoadError(message);
+}
+
+/** Тесты с подменённым reload: страница не перезагрузилась, флаг снимается руками. */
+export function resetChunkReloadState(): void {
+  reloadStarted = false;
+}
+
 const RELOAD_KEY = 'chunk-reload-at';
 /** Не чаще раза в минуту: если и свежая версия не грузится, не уходим в цикл. */
 const RELOAD_COOLDOWN_MS = 60_000;
@@ -24,6 +38,7 @@ export function reloadForFreshChunks(now = Date.now()): boolean {
   } catch {
     return false;
   }
+  reloadStarted = true;
   window.location.reload();
   return true;
 }

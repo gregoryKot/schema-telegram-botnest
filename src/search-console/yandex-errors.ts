@@ -30,8 +30,8 @@ export function yandexErrorText(
     return `${at}: токен отклонён (истёк? живёт 6 мес.) — нужен новый`;
   if (e.status === 403)
     return (
-      `${at}: Яндекс не пускает (${e.message}) — у токена нет права ` +
-      `«Получение информации о сайтах» или он от другого аккаунта — нужен новый`
+      `${at}: Яндекс не пускает (${e.message}) — приложению нужны оба права ` +
+      `Вебмастера, webmaster:hostinfo и webmaster:verify: добавить и выпустить токен заново`
     );
   return `${at}: ${describeError(e, [token])}`;
 }

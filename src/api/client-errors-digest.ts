@@ -1,50 +1,31 @@
 import { Logger } from '@nestjs/common';
 import { notifyAdminWithFallback } from '../utils/admin-alert';
-import { SECTION_LABELS } from '../bot/client-error-metrics.format';
-import type { ClientErrorSection } from './client-error-section';
+import type { ClientErrorCause } from './client-error-side';
+import {
+  formatClientErrorDigest,
+  type ClientErrorReport,
+  type DigestGroup,
+} from './client-errors-digest.format';
 
-// Сводка отчётов фронтенда владельцу — одним DM не чаще раза в час (аудит
-// 2026-11, S13). Раньше каждый отчёт шёл logger.error → AlertLogger → DM, а
-// POST /api/client-errors открыт без входа: 24 разных текста (раздел ×
-// площадка), раз на IP в 5 минут — и ~5 IP каждую минуту выбирали общий
-// бюджет DM (15/мин), настоящие ошибки сервера уходили в «подавлено ещё N».
-// Теперь отчёт пишется warn (только лог), а сюда приходит счётчиком.
-//
-// Окно открывает первый отчёт: таймер на час, по нему — одна сводка, дальше
-// окно открывает следующий отчёт. Пустой час — без сообщения. Инстансов может
-// быть несколько — у каждого своя сводка (до одной в час на инстанс); точные
-// числа за сутки и неделю — в /stats, блок «Поломки на клиенте» (из БД).
-// Таймер unref: процесс не ждёт его при остановке, недосланное окно теряется
-// (те же отчёты уже лежат в AnalyticsEvent).
+// Сводка отчётов фронтенда владельцу — одним DM не чаще раза в час на инстанс
+// (аудит 2026-11, S13: DM на каждый отчёт выжигал бюджет алертов). Будит только
+// «наша сторона» (client-error-side.ts), и по каждому её отчёту — раздел,
+// причина, текст, место в стеке, страница, площадка и время; одинаковые
+// отчёты склеены в строку «×N». «Не наша» (сеть, таймаут, 4xx, старая вкладка)
+// личку не открывает: одной строкой в сводке, если она и так идёт, и в /stats.
+// Текст и его объём — client-errors-digest.format.ts. Окно открывает первый отчёт;
+// таймер unref — при остановке недосланное окно теряется (отчёты уже в логах).
 
 export const DIGEST_PERIOD_MS = 3_600_000;
-const TOP = 3;
-const SUBJECT = '🧯 Сбои на сайте за час — SchemeHappens';
-
-const label = (s: ClientErrorSection) =>
-  s === 'auth' ? 'Вход в мессенджере' : SECTION_LABELS[s];
-
-/** Текст сводки. Чистая функция: всего отчётов и счётчики по разделам. */
-export function formatClientErrorDigest(
-  total: number,
-  bySection: ReadonlyMap<ClientErrorSection, number>,
-): string {
-  const top = [...bySection]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, TOP)
-    .map(([s, n]) => `${label(s)} — ${n}`)
-    .join(', ');
-  return (
-    `🧯 Сайт сообщил о сбоях: ${total} за час.\n` +
-    `Чаще всего: ${top}.\n` +
-    'Подробности — в логах (ClientError) и в /stats, блок «Поломки на клиенте».'
-  );
-}
+/** Сколько разных групп держать в памяти за окно; дальше — только счёт. */
+const MAX_GROUPS = 50;
+const SUBJECT = '🧯 Сбой на нашей стороне — SchemeHappens';
 
 export class ClientErrorDigest {
   private readonly logger = new Logger(ClientErrorDigest.name);
-  private total = 0;
-  private readonly bySection = new Map<ClientErrorSection, number>();
+  private oursTotal = 0;
+  private readonly groups = new Map<string, DigestGroup>();
+  private readonly theirs = new Map<ClientErrorCause, number>();
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
@@ -55,20 +36,37 @@ export class ClientErrorDigest {
   ) {}
 
   /** Учесть отчёт; первый в окне заводит таймер сводки. */
-  note(section: ClientErrorSection): void {
-    this.total += 1;
-    this.bySection.set(section, (this.bySection.get(section) ?? 0) + 1);
+  note(report: ClientErrorReport): void {
+    if (report.side.ours) this.noteOurs(report);
+    else {
+      const c = report.side.cause;
+      this.theirs.set(c, (this.theirs.get(c) ?? 0) + 1);
+    }
     if (this.timer) return;
     this.timer = setTimeout(() => this.flush(), DIGEST_PERIOD_MS);
     this.timer.unref?.();
   }
 
+  private noteOurs(r: ClientErrorReport): void {
+    this.oursTotal += 1;
+    const key = `${r.section}|${r.side.cause}|${r.side.status ?? ''}|${r.entry.rawSection ?? ''}|${r.entry.message}`;
+    const group = this.groups.get(key);
+    if (group) group.count += 1;
+    else if (this.groups.size < MAX_GROUPS)
+      this.groups.set(key, { ...r, count: 1 });
+  }
+
   private flush(): void {
     this.timer = null;
-    if (this.total === 0) return;
-    const text = formatClientErrorDigest(this.total, this.bySection);
-    this.total = 0;
-    this.bySection.clear();
+    const text = formatClientErrorDigest(
+      [...this.groups.values()],
+      this.oursTotal,
+      this.theirs,
+    );
+    this.oursTotal = 0;
+    this.groups.clear();
+    this.theirs.clear();
+    if (!text) return;
     // Telegram, при отказе — письмо. Не доставилось — warn в лог (не error:
     // error ушёл бы в AlertLogger тем же каналом, что сейчас не работает).
     void this.send(text, SUBJECT).catch((e: unknown) =>

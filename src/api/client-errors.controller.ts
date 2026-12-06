@@ -6,6 +6,8 @@ import { ClientErrorLogGate } from './client-error-log-gate';
 import { ClientErrorDigest } from './client-errors-digest';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { classifyClientErrorSection } from './client-error-section';
+import { classifyClientErrorSide } from './client-error-side';
+import { buildClientErrorDmEntry } from './client-error-dm-entry';
 
 // Приём ошибок фронтендов (best-practice «видимость прода», 2026-07).
 // БЕЗ auth-гарда: краш возможен и до/во время авторизации, тогда токена нет.
@@ -17,7 +19,9 @@ import { classifyClientErrorSection } from './client-error-section';
 // Раньше отчёт шёл logger.error → AlertLogger → DM владельцу, и аноним с
 // нескольких IP выжигал общий бюджет DM: настоящие ошибки сервера уходили в
 // «подавлено ещё N». Теперь отчёт — warn (только лог), а владельцу раз в час
-// приходит сводка: сколько отчётов и какие разделы (client-errors-digest.ts).
+// приходит сводка (client-errors-digest.ts) — только по отчётам «нашей
+// стороны» (client-error-side.ts), с очищенными подробностями
+// (client-error-dm-entry.ts); сеть и прочее «не наше» — только счётчик.
 //
 // ─── Инвариант после аудита 2026-07-20 (H0/H6) ─────────────────────────────
 // Первый аргумент лога постоянен и не содержит НИЧЕГО клиентского: (H0) живой
@@ -27,7 +31,7 @@ import { classifyClientErrorSection } from './client-error-section';
 //
 // ─── Волна 9 щита покрытия (docs/SHIELD_PROMPT.md) ─────────────────────────
 // Отчёт ещё и СЧИТАЕТСЯ — событие 'client_error' в AnalyticsEvent (userId =
-// null), видно в /stats. meta — source, бакет section и числа
+// null), видно в /stats. meta — source, бакет section, side/cause (закрытые списки) и числа
 // suppressed/unlogged (правило №7: свободного текста нет). Лог и счётчик
 // решает ОДИН вердикт ClientErrorLogGate (client-error-log-gate.ts): detail
 // пишется раз в 5 мин на `source|section|ip` и не чаще общего бюджета в
@@ -50,7 +54,16 @@ export class ClientErrorsController {
     // списка (инвариант H0/H6 выше не нарушен): лог сразу отличает «упал вход»
     // от «упал дневник».
     const section = classifyClientErrorSection(body.section);
-    this.digest.note(section);
+    const side = classifyClientErrorSide({
+      section,
+      message: body.message,
+      hasStack: !!(body.stack || body.componentStack),
+    });
+    this.digest.note({
+      section,
+      side,
+      entry: buildClientErrorDmEntry(body, new Date()),
+    });
     const verdict = this.gate.take(
       `${body.source}|${section}|${req.ip ?? 'no-ip'}`,
     );
@@ -65,6 +78,8 @@ export class ClientErrorsController {
     void this.analytics.track(null, 'client_error', {
       source: body.source,
       section,
+      side: side.ours ? 'ours' : 'theirs',
+      cause: side.cause,
       ...(repeats > 0 && { suppressed: repeats }),
       ...(verdict.kind === 'unlogged' && { unlogged: true }),
     });

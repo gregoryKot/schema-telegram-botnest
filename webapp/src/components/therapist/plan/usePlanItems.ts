@@ -3,6 +3,7 @@ import { api, reportClientError, type UserId } from '../../../api';
 import type { PlanItemPatch } from '../../../../../shared/src/therapy/plan/planApi';
 import type { PlanItem, PlanRubric, PlanStatus } from '../../../../../shared/src/therapy/plan/planItem';
 import { trackPlanItemAdded, trackPlanItemStatus } from '../../../../../shared/src/share/planAnalytics';
+import { describeFailure } from '../../../../../shared/src/api/describeFailure';
 import { movePlanItem } from './planModel';
 import { phaseActions } from './planPhaseActions';
 
@@ -26,10 +27,10 @@ export function usePlanItems(clientId: UserId) {
   const fetchPlan = () => {
     api.getTherapyPlan(clientId).then(
       (list) => { if (alive.current) setItems(list); },
-      () => {
+      (e: unknown) => {
         if (!alive.current) return;
         setFailed(true);
-        reportClientError({ message: 'therapy plan load failed', section: 'therapist.plan' });
+        reportClientError({ message: `therapy plan load failed: ${describeFailure(e)}`, section: 'therapist.plan' });
       },
     );
   };

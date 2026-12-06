@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useRouteError } from 'react-router-dom';
 import { reportClientError } from '../api';
-import { isChunkLoadError, reloadForFreshChunks } from '../utils/chunkReload';
+import { isStaleChunkError, reloadForFreshChunks } from '../utils/chunkReload';
 import { PaperOutcome } from './paper/PaperOutcome';
 import '../styles/sheet-tasks.css';
 
@@ -22,7 +22,7 @@ function messageOf(error: unknown): string {
 export function RouteErrorScreen() {
   const error = useRouteError();
   const message = messageOf(error);
-  const chunk = isChunkLoadError(message);
+  const chunk = isStaleChunkError(message);
 
   useEffect(() => {
     if (chunk) {
