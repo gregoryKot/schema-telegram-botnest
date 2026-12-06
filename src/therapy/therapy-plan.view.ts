@@ -15,6 +15,16 @@ const PLAN_SCHEMA: EncryptSchema = {
 export const encryptPlan = <T extends Record<string, unknown>>(data: T): T =>
   encryptRecord(data, PLAN_SCHEMA);
 
+// Старый источник пункта (до адресов) — тремя полями или null; адрес из него строит shared (planAddress.ts).
+export const planSource = (r: {
+  sourceKind: string | null;
+  sourceId: string | null;
+  sourceField: string | null;
+}): PlanItemView['source'] =>
+  r.sourceKind && r.sourceId && r.sourceField
+    ? { kind: r.sourceKind, id: r.sourceId, field: r.sourceField }
+    : null;
+
 // Одна расшифровка на все ответы: список, создание и правка отдают одну форму.
 export function toView(
   row: TherapyPlanItem & { task?: { done: boolean | null } | null },
@@ -28,10 +38,7 @@ export function toView(
     status: r.status,
     position: r.position,
     sourceAddress: r.sourceAddress,
-    source:
-      r.sourceKind && r.sourceId && r.sourceField
-        ? { kind: r.sourceKind, id: r.sourceId, field: r.sourceField }
-        : null,
+    source: planSource(r),
     taskId: r.taskId,
     taskDone: row.task ? row.task.done : null,
     phaseId: r.phaseId,
