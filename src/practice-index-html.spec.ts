@@ -107,6 +107,13 @@ describe('главная визитки kotlarewski.gr', () => {
     expect(hits).toEqual(['https://t.me/SchemeHappens']);
   });
 
+  it('коды подтверждения сайта (Дзен, Вебмастер) — те же, что в файле', () => {
+    for (const key of ['zen-verification', 'yandex-verification']) {
+      expect(productMeta('name', key)).toBeTruthy();
+      expect(meta('name', key)).toBe(productMeta('name', key));
+    }
+  });
+
   it('нет самоназвания «психолог»/«терапевт» (правило №12)', () => {
     // Направление к ДРУГОМУ врачу из ответа FAQ законно (правило №12:
     // слово про других — можно); вырезаем ровно эту фразу, остальное — запрет.
