@@ -5,9 +5,8 @@
 // «Паттерны» — в «mode-map count load failed»: экраны с «Настроить экран»
 // нельзя было открыть в браузере вовсе (#922). Форму сверяет с сервером
 // test/browser-stub-contract.e2e-spec.ts (через FIXTURES).
-
 import { JOURNEY_COUNTS_ZERO } from './clientData';
-
+import { WRITE_FIXTURES } from './stubWrites';
 // NEED_IDS (src/bot/bot.service.ts) — те же id, что у STUB_NEEDS; не импортом из
 // stubFixtures.ts: тот сам импортирует этот файл, и цикл отдал бы undefined.
 const NEED_IDS = ['attachment', 'autonomy', 'expression', 'play', 'limits'];
@@ -28,6 +27,7 @@ const ACHIEVEMENT_IDS = [
 ];
 
 export const SCREEN_FIXTURES: Record<string, unknown> = {
+  ...WRITE_FIXTURES,
   'GET /api/achievements': ACHIEVEMENT_IDS.map((id) => ({ id, earned: false })),
   // tracker.controller.ts getInsights: по строке на потребность (NEED_IDS),
   // оценок за две недели нет — avg null, тренда нет (null); дней недели меньше трёх.

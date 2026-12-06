@@ -4,6 +4,12 @@
 // (clientDataSeed), время и производное от дня недели сравниваются по типу.
 import type { StubApiHandle } from './stubApi';
 import { dayBack, ratingReply } from './stubRating';
+import { allFixtures, allVolatile, type DataPart } from './clientDataPart';
+import { YSQ } from './clientDataYsq';
+import { PLANS } from './clientDataPlans';
+import { CHILDHOOD } from './clientDataChildhood';
+
+const PARTS: DataPart[] = [YSQ, PLANS, CHILDHOOD];
 
 const DAYS = 14;
 const NEED = 'attachment';
@@ -76,6 +82,8 @@ export function clientDataSeed(key: string): { path: string; body: object }[] {
     }));
   if (RATED.includes(key))
     return clientDataRatings().map((body) => ({ path: '/api/rating', body }));
+  const part = PARTS.find((p) => key in p.seed);
+  if (part) return part.seed[key];
   return [{ path: '/api/phrase-checks', body: PHRASE }];
 }
 
@@ -130,6 +138,7 @@ export function clientDataFixtures(): Record<string, unknown> {
       counts: { ...JOURNEY_COUNTS_ZERO, trackerDays: DAYS },
       items: ratings.map((r) => ({ type: 'tracker_day', at: r.date })),
     },
+    ...allFixtures(PARTS),
     // phrase-check.controller.ts: разбор с ответом Здорового Взрослого, не в «Тёплых словах».
     'GET /api/phrase-checks': [
       {
@@ -150,6 +159,7 @@ export const CLIENT_DATA_VOLATILE: Record<string, Record<string, string>> = {
   'POST /api/rating': { 'streak.weekDots': dow },
   'GET /api/insights': { bestDayOfWeek: dow, worstDayOfWeek: dow },
   'GET /api/journey': { 'items.*.at': day },
+  ...allVolatile(PARTS),
   'GET /api/phrase-checks': {
     '*.id': 'id строки: его выдаёт база',
     '*.createdAt': 'время записи',

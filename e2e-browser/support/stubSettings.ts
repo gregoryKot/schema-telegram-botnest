@@ -1,10 +1,6 @@
-// Настройки пользователя для браузерных смоков: uiPrefs (настройка экранов —
-// скрытые блоки, порядок, инструменты) живут в памяти теста, а не в
-// фикстуре-константе. Так «скрыл → перезагрузил → скрыто» проходит через
-// «сервер» с его настоящими правилами: POST чистится тем же sanitizeUiPrefs,
-// что у SettingsController, и ЗАМЕНЯЕТ uiPrefs целиком; GET отдаёт сохранённое,
-// а сайт применяет его по «server wins» (shared/src/prefs/uiPrefsSync.ts).
-// Остальные поля настроек — фикстура SETTINGS (stubFixtures.ts).
+// Настройки для браузерных смоков: uiPrefs живут в памяти теста, не в фикстуре: «скрыл → перезагрузил →
+// скрыто» идёт через «сервер» с настоящим sanitizeUiPrefs (POST заменяет uiPrefs целиком, сайт берёт
+// «server wins», shared/src/prefs/uiPrefsSync.ts). Остальное — SETTINGS (stubFixtures.ts).
 import type { Route } from '@playwright/test';
 import { sanitizeUiPrefs } from '../../src/api/ui-prefs.sanitize';
 import { FIXTURES } from './stubFixtures';
@@ -12,6 +8,7 @@ import { FIXTURES } from './stubFixtures';
 export interface StubSettingsHandle {
   /** User.uiPrefs «на сервере»: спек задаёт его заранее (настройка с другого устройства). */
   uiPrefs: Record<string, string>;
+  fields: Record<string, unknown>; // поля «на сервере» поверх SETTINGS (форма обращения ещё не выбрана)
   /** Тела POST /api/settings с uiPrefs — что сайт отправил, в порядке отправки. */
   uiPrefsPosts: Record<string, unknown>[];
   /** true — сервер не принимает запись (500, как Nest на сбое БД): правка не сохранена. */
@@ -19,7 +16,7 @@ export interface StubSettingsHandle {
 }
 
 export function createSettingsState(): StubSettingsHandle {
-  return { uiPrefs: {}, uiPrefsPosts: [], failWrites: false };
+  return { uiPrefs: {}, fields: {}, uiPrefsPosts: [], failWrites: false };
 }
 
 /** GET/POST `/api/settings`; true — путь обработан. */
@@ -37,7 +34,10 @@ export async function handleSettingsRoute(
     });
   if (req.method() === 'GET') {
     // SettingsController.getSettings: `sanitizeUiPrefs(s?.uiPrefs) ?? {}`.
-    const base = FIXTURES['GET /api/settings'] as Record<string, unknown>;
+    const base = {
+      ...(FIXTURES['GET /api/settings'] as object),
+      ...state.fields,
+    };
     await json(200, { ...base, uiPrefs: sanitizeUiPrefs(state.uiPrefs) ?? {} });
     return true;
   }
