@@ -4,6 +4,7 @@ import {
   PATH_TEMPLATE_IDS,
 } from '../analytics/path-events.constants';
 import { PLAN_STATUSES } from '../therapy/therapy-plan.types';
+import { PATH_PHASES_MAX } from '../therapy/therapy-path.types';
 
 type Meta = Record<string, unknown>;
 
@@ -11,8 +12,8 @@ const TEMPLATE_SET = new Set<string>(PATH_TEMPLATE_IDS);
 const STATUS_SET = new Set<string>(PLAN_STATUSES);
 const PHASE_SET = new Set<string>(PATH_PHASE_KEYS);
 
-const count = (v: unknown, min: number): number | undefined =>
-  Number.isInteger(v) && (v as number) >= min && (v as number) <= PATH_ITEMS_MAX
+const count = (v: unknown, min: number, max = PATH_ITEMS_MAX) =>
+  Number.isInteger(v) && (v as number) >= min && (v as number) <= max
     ? (v as number)
     : undefined;
 
@@ -42,6 +43,10 @@ export function sanitizePathMeta(name: string, meta: Meta): Meta | undefined {
   if (name === 'therapy_path_draft_built') {
     const picked = count(meta.picked, 0);
     return picked === undefined ? undefined : { picked };
+  }
+  if (name === 'therapy_path_printed') {
+    const phases = count(meta.phases, 0, PATH_PHASES_MAX);
+    return phases === undefined ? undefined : { phases };
   }
   if (name === 'therapy_plan_session_marked') {
     const items = count(meta.items, 1);

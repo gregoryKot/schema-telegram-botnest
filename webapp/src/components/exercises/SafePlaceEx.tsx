@@ -117,7 +117,7 @@ export function SafePlaceEx({
             max={SAFE_PLACE_FIELD_MAX}
             ref={overviewRef}
             rows={2}
-            className="pa-field ex2-place-input"
+            className="ds-textarea ds-textarea--prose ex2-place-input"
             value={overview}
             onChange={(e) => setOverview(e.target.value)}
             placeholder="Например: небольшая полянка в лесу, где было спокойно в детстве…"

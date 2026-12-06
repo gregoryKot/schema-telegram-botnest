@@ -40,7 +40,7 @@
 .ex2-ask { margin-bottom: 22px; }
 .ex2-ask-n { display: block; margin-bottom: 2px; font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--text-sub); }
 .ex2-ask .ex2-prompt-hint { margin-bottom: 12px; }
-.pa-field.ex2-place-input { font-size: 18px; padding: 14px 18px; }
+.ds-textarea.ds-textarea--prose.ex2-place-input { font-size: 18px; }
 .ex2-senses {
   display: flex; flex-direction: column; margin: 0 7px 8px 0; padding: 4px 20px; border-radius: var(--r-16);
   border: 1px solid var(--line); background: var(--surface); box-shadow: 0 0 0 1px var(--panel-line);
@@ -50,7 +50,7 @@
 .ex2-sense-head { display: flex; align-items: center; gap: 10px; }
 .ex2-sense-head .ds-label { color: var(--text-sub); }
 .ex2-sense-mark { display: block; flex: none; width: 34px; height: 22px; overflow: visible; }
-/* Поле чувства растёт с текстом от одной до трёх строк (field-sizing, как .pa-field); без поддержки — две строки
+/* Поле чувства растёт с текстом от одной до трёх строк (field-sizing, как .ds-textarea--prose); без поддержки — две строки
    (rows). Без многоточия: подсказка «…мхом покрытый камень» и длинный ответ видны целиком (ревью g6). */
 .ex2-sense-input {
   box-sizing: border-box; display: block; width: 100%; min-height: 44px; max-height: calc(3 * 1.4em + 12px); padding: 6px 0 6px 44px;

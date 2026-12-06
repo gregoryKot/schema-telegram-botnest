@@ -75,6 +75,7 @@ export const CLIENT_ANALYTICS_EVENTS = [
   'therapy_path_phase_finished',
   'therapy_path_dates_shifted',
   'therapy_path_draft_built',
+  'therapy_path_printed',
   'therapy_plan_session_marked',
   'task_assign_source',
   'search_result_open',

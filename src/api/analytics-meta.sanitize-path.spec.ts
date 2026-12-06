@@ -46,6 +46,15 @@ describe('sanitizeMeta: путь клиента', () => {
     }
   });
 
+  it('therapy_path_printed: число фаз в границах пути', () => {
+    expect(sanitizeMeta('therapy_path_printed', { phases: 4 })).toEqual({
+      phases: 4,
+    });
+    for (const meta of [{ phases: 21 }, { phases: -1 }, { phases: '4' }, {}]) {
+      expect(sanitizeMeta('therapy_path_printed', meta)).toBeUndefined();
+    }
+  });
+
   it('therapy_plan_item_status: inPhase необязателен и только булев', () => {
     expect(
       sanitizeMeta('therapy_plan_item_status', {

@@ -70,7 +70,7 @@ export function StepResponse({ tr, response, reflection, setReflection, onNext, 
         onChange={e => setReflection(e.target.value)}
         placeholder="Что хочется сказать себе…"
         rows={3}
-        className="pa-field sk-fc-field"
+        className="ds-textarea ds-textarea--prose sk-fc-field"
       />
       {detectCrisisAny(reflection) && <CrisisCard surface="flashcard" />}
       <button onClick={onNext} className="ds-btn sk-fc-wide">Дальше →</button>
@@ -130,7 +130,7 @@ export function StepAction({ tr, need, action, setAction, onSave, ...c }: Common
         onChange={e => setAction(e.target.value)}
         placeholder="Написать другу, выйти подышать, обнять подушку…"
         rows={3}
-        className="pa-field sk-fc-field"
+        className="ds-textarea ds-textarea--prose sk-fc-field"
       />
       {detectCrisisAny(action) && <CrisisCard surface="flashcard" />}
       <button onClick={onSave} disabled={!action.trim()} className="ds-btn sk-fc-wide">Сохранить</button>
