@@ -17,6 +17,7 @@ const COUNTED: [keyof PathMetrics, AnalyticsEventName][] = [
   ['templatesSaved30', 'therapy_path_template_saved'],
   ['templatesUsed30', 'therapy_path_template_used'],
   ['templatesDeleted30', 'therapy_path_template_deleted'],
+  ['clientOpened30', 'therapy_path_client_opened'],
 ];
 
 // Счётчики пути клиента для /stats (смысл событий — src/analytics/path-events.constants.ts): один groupBy.

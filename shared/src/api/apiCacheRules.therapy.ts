@@ -175,7 +175,7 @@ export const THERAPY_RULES: Rule[] = [
   },
   {
     method: 'PATCH',
-    pattern: /^\/api\/therapy\/path\/(-?\d+)$/,
+    pattern: /^\/api\/therapy\/path\/(-?\d+)(?:\/shown)?$/,
     targets: (m) => [`${T}/path/${m[1]}`],
   },
   {

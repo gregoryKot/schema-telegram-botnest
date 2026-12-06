@@ -108,6 +108,23 @@ export class TherapyPathService {
     return pathView(this.prisma, path);
   }
 
+  /** «Показать клиенту»: фазы и «мы здесь» в его «Мой терапевт» (client-path.ts). */
+  async setShown(
+    therapistId: bigint,
+    clientId: bigint,
+    shown: boolean,
+  ): Promise<TherapyPathView> {
+    const { id } = await this.mine(therapistId, clientId);
+    // Офлайн-клиент (отрицательный id) без аккаунта: показывать некому.
+    if (clientId < 0n && shown)
+      throw new BadRequestException('Offline client has no account');
+    const path = await this.prisma.therapyPath.update({
+      where: { id },
+      data: { shownToClient: shown },
+    });
+    return pathView(this.prisma, path);
+  }
+
   /** Нет пути — тоже успех: повторное удаление не ошибка. */
   async remove(therapistId: bigint, clientId: bigint): Promise<void> {
     await this.relationsService.assertHasClient(therapistId, clientId);

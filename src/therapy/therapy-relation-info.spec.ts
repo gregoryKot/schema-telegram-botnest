@@ -8,6 +8,7 @@ function prismaFor(role: 'THERAPIST' | 'CLIENT') {
   return {
     user: { findUnique: async () => ({ role }) },
     clientConceptualization: { findUnique: async () => null },
+    therapyPath: { findUnique: async () => null },
     therapyRelation: {
       findFirst: async () => ({
         code: 'AS-THERAPIST',

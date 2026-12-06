@@ -56,6 +56,7 @@ export async function pathView(
     clientId: String(path.clientId),
     startDate: path.startDate,
     templateId: path.templateId,
+    shownToClient: path.shownToClient,
     phases: phases.map(phaseView),
     createdAt: path.createdAt.toISOString(),
     updatedAt: path.updatedAt.toISOString(),

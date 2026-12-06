@@ -8,7 +8,7 @@ const h = vi.hoisted(() => ({ trackEvent: vi.fn() }));
 vi.mock('../../../../api', () => ({ api: h }));
 
 const path: TherapyPath = {
-  id: 1, clientId: '7', startDate: '2026-01-12', templateId: null, createdAt: '', updatedAt: '',
+  id: 1, clientId: '7', startDate: '2026-01-12', templateId: null, shownToClient: false, createdAt: '', updatedAt: '',
   phases: [{ id: 1, position: 0, name: 'Оценка', goal: null, weeks: 4, templatePhaseId: null, startedAt: null, endedAt: null, criteriaDone: [], note: 'заметка' }],
 };
 

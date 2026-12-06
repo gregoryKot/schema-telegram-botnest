@@ -11,6 +11,7 @@
 //   therapy_path_template_saved — путь сохранён как личный шаблон; meta { phases }: число фаз 0..20.
 //   therapy_path_template_used  — путь собран из личного шаблона; без meta.
 //   therapy_path_template_deleted — личный шаблон удалён; без meta.
+//   therapy_path_client_opened — клиент открыл свой путь в «Мой терапевт» (показ включил терапевт); без meta.
 //   therapy_plan_session_marked — в итогах сессии сохранены отметки пунктов плана; meta { items }: 1..50.
 // Парный список фронта — shared/src/therapy/path/templates/*.ts (сверка — path-events.sync.spec.ts).
 // prettier-ignore
@@ -36,6 +37,7 @@ export const PATH_EVENTS = [
   'therapy_path_template_saved',
   'therapy_path_template_used',
   'therapy_path_template_deleted',
+  'therapy_path_client_opened',
   'therapy_plan_session_marked',
 ] as const;
 

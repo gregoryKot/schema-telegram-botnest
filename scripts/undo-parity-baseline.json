@@ -270,6 +270,10 @@
   "POST /api/therapy/mode-maps/:param": {
     "undo": "DELETE /api/therapy/mode-maps/map/:param"
   },
+  "PATCH /api/therapy/path/:param/shown": {
+    "status": "overwrite",
+    "reason": "флаг «показать клиенту путь»: следующая запись затирает прежний"
+  },
   "POST /api/therapy/path/:param/phases": {
     "undo": "DELETE /api/therapy/path/phases/:param"
   },

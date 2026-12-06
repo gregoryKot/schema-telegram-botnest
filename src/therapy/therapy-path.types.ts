@@ -29,6 +29,7 @@ export interface TherapyPathView {
   clientId: string;
   startDate: string;
   templateId: string | null;
+  shownToClient: boolean;
   phases: PathPhaseView[];
   createdAt: string;
   updatedAt: string;
@@ -50,4 +51,12 @@ export interface PathPhasePatch {
   criteriaDone?: number[];
   startedAt?: string | null;
   endedAt?: string | null;
+}
+
+/** Путь глазами клиента (GET /api/therapy/my-path): только фазы по порядку и «мы здесь». */
+export interface ClientPathView {
+  phases: string[];
+  current: number;
+  week: number | null;
+  weeks: number | null;
 }

@@ -9,4 +9,5 @@ export interface PathMetrics {
   templatesSaved30: number; // путей сохранено как личный шаблон
   templatesUsed30: number; // путей собрано из личного шаблона
   templatesDeleted30: number; // личных шаблонов удалено
+  clientOpened30: number; // раз клиенты открыли свой путь
 }

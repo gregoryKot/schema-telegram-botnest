@@ -35,6 +35,10 @@ export const SCREEN_DATA: Record<string, (api: StubApiHandle) => void> = {
   'therapist-sections': (api) => {
     api.therapy.connected = true;
   },
+  'my-path-sheet': (api) => {
+    api.therapy.connected = true;
+    api.therapy.pathShown = true;
+  },
   'history-sheet': rated,
   'need-history-sheet': rated,
   'index-info-sheet': rated,
