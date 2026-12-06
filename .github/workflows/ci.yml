@@ -244,6 +244,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/check-book-pr-topic.mjs
+      # Одна карточка issue — один открытый PR (process.md): #1840 — четыре карточки сделаны дважды.
+      - name: карточка — один PR
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-issue-card-pr.mjs
       # Один маршрут — один контроллер (аудит: найдены живые дубли маршрутов
       # с разъехавшейся privacy-логикой).
       - run: node scripts/check-route-collisions.mjs
