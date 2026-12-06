@@ -1,6 +1,7 @@
 import type { GuideConceptAddFrom } from '../../../../shared/src/share/analyticsCabinetGuide';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, type ClientConceptualization, type UserId } from '../../api';
+import { planAddressArticle } from '../../../../shared/src/therapy/plan/planAddress';
 import { announceConceptAppended } from '../../components/modeMap/conceptAppendedEvent';
 import { useTherapyClientList } from '../../components/therapist/useTherapyClientList';
 import { useScreenShare } from '../../components/appShell/screenShareMode';
@@ -11,7 +12,8 @@ import { guideMarkClient, type GuideMarkClient } from '../../components/therapis
 
 const NONE: readonly string[] = [];
 type ConceptLists = Partial<Pick<ClientConceptualization, 'modeIds' | 'schemaIds' | 'concernIds'>>;
-type Row = { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[] };
+type Row = { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[]; planAddresses?: string[] };
+const planArticles = (addresses: readonly string[] = []) => [...new Set(addresses.flatMap((a) => planAddressArticle(a) ?? []))];
 
 /** Клиенты терапевта и их записи концептуализации; грузится/ошибка/пусто — пустой список, раздел не страдает. */
 function useConceptClients(skip: boolean) {
@@ -26,12 +28,14 @@ function useConceptClients(skip: boolean) {
   const clients = useMemo<ClientConcept[]>(() => (list ?? []).flatMap((c) => {
     const row = index.find((i) => String(i.clientId) === String(c.telegramId));
     const who = guideMarkClient(c);
-    return row && who ? [{ ...who, modeIds: row.modeIds, schemaIds: row.schemaIds, concernIds: row.concernIds }] : [];
+    return row && who ? [{ ...who, modeIds: row.modeIds, schemaIds: row.schemaIds, concernIds: row.concernIds, planArticles: planArticles(row.planAddresses) }] : [];
   }), [list, index]);
   // Ответ сервера после «Добавить» или «Убрать»: индекс берёт его списки, имя в «У клиентов» меняется сразу.
   const changed = useCallback((clientId: UserId, saved: ConceptLists) => setIndex((rows) => {
-    const next = { clientId: String(clientId), modeIds: saved.modeIds ?? [], schemaIds: saved.schemaIds ?? [], concernIds: saved.concernIds ?? [] };
-    return [...rows.filter((r) => r.clientId !== next.clientId), next];
+    const id = String(clientId);
+    const planAddresses = rows.find((r) => r.clientId === id)?.planAddresses;
+    const next = { clientId: id, modeIds: saved.modeIds ?? [], schemaIds: saved.schemaIds ?? [], concernIds: saved.concernIds ?? [], planAddresses };
+    return [...rows.filter((r) => r.clientId !== id), next];
   }), []);
   return { clients, roster: useMemo(() => list ?? [], [list]), changed };
 }
