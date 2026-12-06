@@ -23,7 +23,7 @@ function QuickSchemaEntry({ onClose }: { onClose: () => void }) {
   const [activeSchemaIds, setIds] = useState<string[] | undefined>();
   useEffect(() => {
     let alive = true;
-    api.getProfile().then((p) => { if (alive) setIds(p.ysq.activeSchemaIds); }).catch(() => reportClientError({ message: 'quick schema entry: профиль не загрузился', section: 'quickActions' }));
+    api.getProfile().then((p) => { if (alive) setIds(p.ysq.activeSchemaIds); }).catch((e: unknown) => reportClientError({ message: 'quick schema entry: профиль не загрузился', section: 'quickActions', error: e }));
     return () => { alive = false; };
   }, []);
   return (

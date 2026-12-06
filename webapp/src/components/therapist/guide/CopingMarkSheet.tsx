@@ -87,8 +87,8 @@ function CopingNoteForm({ target, onDone }: { target: CopingTarget; onDone: () =
     try {
       await target.apply(action);
       setDone(action.kind === 'mark' ? `Отмечено у ${target.name}` : `Отметка у ${target.name} снята`);
-    } catch {
-      reportClientError({ message: 'guide coping mark failed', section: 'therapist.guide' });
+    } catch (e) {
+      reportClientError({ message: 'guide coping mark failed', section: 'therapist.guide', error: e });
       setError('Не удалось сохранить — отметка осталась как была');
     } finally {
       setBusy(false);

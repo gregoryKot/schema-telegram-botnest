@@ -12,7 +12,7 @@ export function useFormerTasks() {
   const load = useCallback(
     () => (inflight ??= Promise.resolve().then(() => api.getRemovableTaskIds()).finally(() => { inflight = null; }))
       .then(list => setIds(new Set(Array.isArray(list) ? list : [])))
-      .catch(() => reportClientError({ message: 'former tasks load failed', section: 'tasks.former' })),
+      .catch((e: unknown) => reportClientError({ message: 'former tasks load failed', section: 'tasks.former', error: e })),
     [],
   );
   useEffect(() => { void load(); }, [load]);

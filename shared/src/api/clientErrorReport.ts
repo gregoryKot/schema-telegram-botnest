@@ -1,21 +1,10 @@
 import { telemetryUrl } from '../utils/telemetryUrl';
 import { describeFailure } from './describeFailure';
 
-// Отправка пойманной ErrorBoundary ошибки на бэкенд (best-practice «видимость
-// прода», 2026-07) — единственная копия для обоих фронтендов (правило №3,
-// раньше жила дословным дублем в webapp).
-// Без auth, fire-and-forget, keepalive — долетает даже при краше на выгрузке;
-// сама никогда не бросает: телеметрия не мешает UI.
-//
-// H0 (аудит 2026-07-20): в url — ТОЛЬКО путь, без query/fragment. Во фрагменте
-// живут секреты: у сайта после логина
-// `/auth/callback#access_token=<JWT>` до 2026-11 (TTL 15 мин, хеш чистился в
-// useEffect), в удалённом мини-аппе был initData (`#tgWebAppData=…&hash=…`, реплей 1 ч =
-// имперсонация). Краш на фазе рендера успевал отправить секрет в логи сервера
-// и в DM админа — поэтому срезает telemetryUrl, а не сами фронтенды.
-// Отчёт без причины сервер считает «нашим» и будит владельца даже при обрыве
-// сети (src/api/client-error-side.ts), поэтому тип требует одно из трёх:
-// пойманное исключение, уже описанную причину или стек краша.
+// Отчёт о сбое на бэкенд, один на все фронтенды (№3): без auth, keepalive, не бросает.
+// H0: в url только путь — во фрагменте бывают секреты (JWT, initData), их режет telemetryUrl.
+// Причина обязательна по типу: без неё сервер считает отчёт нашим и будит владельца
+// даже при обрыве сети (src/api/client-error-side.ts).
 type ClientErrorWhere = { message: string; section: string };
 export type ClientErrorPayload =
   | (ClientErrorWhere & { error: unknown })

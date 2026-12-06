@@ -36,7 +36,7 @@ export function BookingSaveBlock({ cancelToken, startsAt, durationMin, type, tz 
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   const { copied, failed, copy } = useCopyToClipboard({
-    onError: () => reportClientError({ message: 'booking manage link copy failed', section: 'booking' }),
+    onError: (e: unknown) => reportClientError({ message: 'booking manage link copy failed', section: 'booking', error: e }),
   });
 
   const onCopy = () => { void copy(manageUrl).then((ok) => { if (ok) trackGoal('booking_link_saved', { via: 'copy' }); }); };
@@ -46,7 +46,7 @@ export function BookingSaveBlock({ cancelToken, startsAt, durationMin, type, tz 
       .then(() => trackGoal('booking_link_saved', { via: 'share' }))
       .catch((err: unknown) => {
         if (err instanceof Error && err.name === 'AbortError') return; // отменили шторку — не сбой
-        reportClientError({ message: `booking share failed: ${err instanceof Error ? err.message : String(err)}`, section: 'booking' });
+        reportClientError({ message: 'booking share failed', section: 'booking', error: err });
       });
   };
 

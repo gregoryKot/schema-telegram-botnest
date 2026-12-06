@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 
 vi.mock('../../api', () => ({ reportClientError: vi.fn() }));
+import { clientErrorMessage } from '../../../../shared/src/api/clientErrorReport';
 import { reportClientError } from '../../api';
 import { parseMergePreview, useMergePreview } from './useMergePreview';
 
@@ -56,7 +57,9 @@ describe('useMergePreview — отказ шлёт отчёт наверх', () =
     const { result } = renderHook(() => useMergePreview('merge-token', 'tok'));
     await waitFor(() => expect(result.current.kind).toBe('failed'));
     expect(reportClientError).toHaveBeenCalledTimes(1);
-    expect(reportClientError).toHaveBeenCalledWith({ message: `merge preview failed: ${detail}`, section: 'account.merge' });
+    const [payload] = vi.mocked(reportClientError).mock.calls[0];
+    expect(payload.section).toBe('account.merge');
+    expect(clientErrorMessage(payload)).toBe(`merge preview failed: ${detail}`);
   });
 
   it('сводка пришла — ok, отчёта нет', async () => {

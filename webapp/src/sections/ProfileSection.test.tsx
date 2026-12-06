@@ -485,7 +485,7 @@ describe('ProfileSection — портрет и тёплые слова', () => {
     mockApi.getProfile.mockRejectedValue(new Error('net'));
     await act(async () => { renderSection(); });
     await screen.findByText(/Здесь соберётся твой портрет/);
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'getProfile failed', section: 'profile-about' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'getProfile failed', section: 'profile-about', error: expect.anything() });
   });
 });
 
@@ -505,7 +505,7 @@ describe('ProfileSection — история теста', () => {
     mockApi.getYsqHistory.mockRejectedValue(new Error('net'));
     await act(async () => { renderSection(); });
     expect(plainText(await screen.findByRole('alert'))).toMatch(/Не удалось загрузить часть данных/);
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'getYsqHistory failed', section: 'profile-about' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'getYsqHistory failed', section: 'profile-about', error: expect.anything() });
   });
 });
 

@@ -259,7 +259,10 @@ describe('useAboutMe — сбои уходят в reportError, а не в кон
     mockApi.getModeDiary.mockRejectedValue(new Error('x'));
     const bad = renderHook(() => useAboutMe(api, { reportError }));
     await waitFor(() => expect(bad.result.current.diaries).toBe('failed'));
-    expect(reportError).toHaveBeenCalledWith('getModeDiary failed');
+    expect(reportError).toHaveBeenCalledWith(
+      'getModeDiary failed',
+      expect.any(Error),
+    );
   });
 
   // История теста — тоже единственное чтение профиля: счётчик прохождений берёт её длину,
@@ -278,7 +281,10 @@ describe('useAboutMe — сбои уходят в reportError, а не в кон
     await waitFor(() => expect(result.current.portraitReady).toBe(true));
     expect(result.current.ysqHistoryFailed).toBe(true);
     expect(result.current.ysqCount).toBe(0);
-    expect(reportError).toHaveBeenCalledWith('getYsqHistory failed');
+    expect(reportError).toHaveBeenCalledWith(
+      'getYsqHistory failed',
+      expect.any(Error),
+    );
 
     mockApi.getYsqHistory.mockResolvedValue(
       [1, 2].map((id) => ({

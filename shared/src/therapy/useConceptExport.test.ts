@@ -72,6 +72,7 @@ describe('useConceptExport', () => {
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(report).toHaveBeenCalledWith(
       expect.stringContaining('share failed'),
+      expect.any(Error),
     );
   });
 

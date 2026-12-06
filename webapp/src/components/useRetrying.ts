@@ -13,7 +13,7 @@ export function useRetrying(run: () => Promise<unknown>): [boolean, () => void] 
     setRetrying(true);
     void (async () => {
       try { await run(); } catch (e) {
-        reportClientError({ message: `retry failed: ${e instanceof Error ? e.message : String(e)}`, section: 'useRetrying' });
+        reportClientError({ message: 'retry failed', section: 'useRetrying', error: e });
       } finally { setRetrying(false); }
     })();
   }, [retrying, run]);

@@ -117,7 +117,7 @@ describe('openClient', () => {
     expect(mockReport).toHaveBeenCalledTimes(1);
     expect(mockReport.mock.calls[0][0]).toMatchObject({
       section: 'therapist.clientDetail',
-      message: expect.stringContaining('заметки'),
+      cause: expect.stringContaining('заметки Error'),
     });
   });
   it('при успехе всех источников reportClientError не вызывается', async () => {

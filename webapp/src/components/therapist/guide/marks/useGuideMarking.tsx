@@ -41,9 +41,9 @@ export function useGuideMarking(store?: ClientGuideMarks) {
     say(`Отмечено у ${client.name}`);
     api.saveGuideMark(client.id, { address, snapshot, note: note.trim(), ...(picked ? { fragment: true } : {}) }).then(
       ({ mark }) => { if (own(client)) store?.setMarks((l) => upsertMark(l ?? [], mark)); },
-      () => {
+      (e: unknown) => {
         if (own(client)) store?.setMarks(before);
-        reportClientError({ message: 'guide mark save failed', section: 'therapist.guide' });
+        reportClientError({ message: 'guide mark save failed', section: 'therapist.guide', error: e });
         say('Не удалось сохранить отметку');
       },
     );
@@ -56,9 +56,9 @@ export function useGuideMarking(store?: ClientGuideMarks) {
     if (mine) store?.setMarks((l) => dropMark(l ?? [], mark.id));
     select(null);
     say('Отметка снята');
-    api.deleteGuideMark(mark.id).catch(() => {
+    api.deleteGuideMark(mark.id).catch((e: unknown) => {
       if (mine) store?.setMarks(before);
-      reportClientError({ message: 'guide mark remove failed', section: 'therapist.guide' });
+      reportClientError({ message: 'guide mark remove failed', section: 'therapist.guide', error: e });
       say('Не удалось снять отметку');
     });
   };

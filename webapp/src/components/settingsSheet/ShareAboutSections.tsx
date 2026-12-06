@@ -33,7 +33,7 @@ export function ShareSection() {
     let shared = false;
     try { if (navigator.share) { await navigator.share({ text }); shared = true; } }
     catch (e) { // отказ от системного шаринга (AbortError) — штатный путь, текст ниже копируется сам
-      if (!(e instanceof Error && e.name === 'AbortError')) reportClientError({ message: `settings export share failed: ${String(e)}`, section: 'settings' });
+      if (!(e instanceof Error && e.name === 'AbortError')) reportClientError({ message: 'settings export share failed', section: 'settings', error: e });
     }
     if (!shared) { await exportAutoCopy.copy(text); setExportText(text); }
   }

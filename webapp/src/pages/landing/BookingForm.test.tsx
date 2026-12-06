@@ -181,8 +181,9 @@ describe('BookingForm — отказ сети виден пользовател�
     await screen.findByText(/Что-то не отправилось/);
     expect(screen.getByRole('link', { name: '@kotlarewski' })).toBeTruthy();
     expect(reportClientError).toHaveBeenCalledWith({
-      message: 'lead submit failed: HTTP 503',
+      message: 'lead submit failed',
       section: 'booking',
+      error: expect.objectContaining({ status: 503 }),
     });
   });
 

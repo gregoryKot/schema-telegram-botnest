@@ -8,7 +8,6 @@ import { WheelContext, type WheelSaveStatus, type WheelState } from './wheelCont
 
 /** Пауза перед записью колеса: протяжка ползунка и набор текста уходят одним запросом. */
 export const WHEEL_SAVE_DELAY_MS = 700;
-const why = (e: unknown) => (e instanceof Error ? e.message : 'unknown');
 
 /**
  * Колесо потребностей клиента на холсте. Источник — концептуализация
@@ -54,10 +53,10 @@ export function WheelProvider({ clientId, children }: { clientId: UserId | null 
         .catch((e: unknown) => {
           if (human) byHuman.current = true; // «Повторить» дошлёт ту же правку — событие уйдёт с ней
           setStatus('failed');
-          reportClientError({ message: `needs wheel save failed: ${why(e)}`, section: 'therapist.modeMap' });
+          reportClientError({ message: 'needs wheel save failed', section: 'therapist.modeMap', error: e });
         });
     },
-    onLeaveError: (e) => reportClientError({ message: `needs wheel save on leave failed: ${why(e)}`, section: 'therapist.modeMap' }),
+    onLeaveError: (e) => reportClientError({ message: 'needs wheel save on leave failed', section: 'therapist.modeMap', error: e }),
   });
 
   const save = useCallback((links: ConceptNeedLink[], opts?: { auto?: boolean }) => {

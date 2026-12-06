@@ -19,7 +19,7 @@ describe('buildAuthFailureMessage', () => {
     });
     expect(msg).toContain('хост=max');
     expect(msg).toContain('подпись ПУСТАЯ');
-    expect(msg).toContain('401');
+    expect(msg).not.toContain('401'); // причина уходит отдельным cause
   });
 
   it('различает «подпись есть» — тогда ломается не клиент, а проверка', () => {
@@ -32,13 +32,16 @@ describe('buildAuthFailureMessage', () => {
     ).toContain('подпись есть');
   });
 
-  it('длинный текст ошибки обрезается — в DM не уедет простыня', () => {
-    const msg = buildAuthFailureMessage({
-      hostId: 'telegram',
-      signaturePresent: true,
-      error: 'x'.repeat(1000),
-    });
-    expect(msg.length).toBeLessThan(300);
+  it('длинный текст ошибки обрезается в cause — в DM не уедет простыня', () => {
+    const report = vi.fn();
+    renderHook(() =>
+      useAuthFailureReport(report, {
+        hostId: 'telegram',
+        signaturePresent: true,
+        error: 'x'.repeat(1000),
+      }),
+    );
+    expect(report.mock.calls[0][0].cause).toHaveLength(200);
   });
 
   it('секция постоянна — по ней отчёты группируются', () => {
@@ -61,6 +64,7 @@ describe('useAuthFailureReport', () => {
     expect(report).toHaveBeenCalledTimes(1);
     expect(report.mock.calls[0][0].section).toBe(AUTH_FAILURE_SECTION);
     expect(report.mock.calls[0][0].message).toContain('подпись ПУСТАЯ');
+    expect(report.mock.calls[0][0].cause).toBe('401');
   });
 
   it('входу ничего не мешает (null) — отчёта нет', () => {

@@ -28,6 +28,6 @@ describe('useRetrying', () => {
     const { result } = renderHook(() => useRetrying(run));
     await act(async () => { result.current[1](); });
     expect(result.current[0]).toBe(false);
-    expect(report).toHaveBeenCalledWith({ message: 'retry failed: сеть упала', section: 'useRetrying' });
+    expect(report).toHaveBeenCalledWith({ message: 'retry failed', section: 'useRetrying', error: expect.objectContaining({ message: 'сеть упала' }) });
   });
 });

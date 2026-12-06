@@ -9,7 +9,7 @@
 // билета вход оттуда был невозможен в принципе (разбор 2026-08-28).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LoginProvider, LoginTicketApi } from './loginTicketApi';
-import { describeFailure } from '../api/describeFailure';
+import type { ClientErrorPayload } from '../api/clientErrorReport';
 import { settlePoll } from './ticketOutcome';
 
 export interface LoginTicketDeps {
@@ -43,7 +43,7 @@ export interface LoginTicketDeps {
    * «не получилось», и без отчёта такая авария невидима (правило №14:
    * обработанная авария невидимее необработанной).
    */
-  reportError?: (payload: { message: string; section: string }) => void;
+  reportError?: (payload: ClientErrorPayload) => void;
 }
 
 /**
@@ -136,8 +136,9 @@ export function useLoginTicket(deps: LoginTicketDeps) {
         // адрес с секретом во фрагменте (правило №7 и разбор H0). Причина —
         // из закрытого списка describeFailure: код ответа или тип сбоя.
         d.reportError?.({
-          message: `login ticket start failed: ${describeFailure(err)}`,
+          message: 'login ticket start failed',
           section: LOGIN_TICKET_SECTION,
+          error: err,
         });
         if (alive.current && gen.current === myGen)
           setState({ kind: 'failed' });

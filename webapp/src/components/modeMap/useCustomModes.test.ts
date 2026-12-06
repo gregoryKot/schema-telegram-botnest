@@ -19,7 +19,7 @@ describe('useCustomModes', () => {
     const { result } = renderHook(() => useCustomModes());
     await waitFor(() => expect(result.current[0]).toBe('failed'));
     expect(reportClientError).toHaveBeenCalledTimes(1);
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'custom modes load failed: HTTP 403', section: 'therapist.modeMap' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'custom modes load failed', section: 'therapist.modeMap', error: expect.objectContaining({ status: 403 }) });
   });
 
   it('успех — свои режимы, отчёта нет', async () => {

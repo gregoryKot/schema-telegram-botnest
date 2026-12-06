@@ -30,7 +30,7 @@ export function useTaskActions(refreshKey: number | undefined, section = 'today.
 
   const reload = useCallback(
     () => load()
-      .catch(() => reportClientError({ message: 'tasks background load failed', section }))
+      .catch((e: unknown) => reportClientError({ message: 'tasks background load failed', section, error: e }))
       .finally(() => setLoaded(true)),
     [load, section],
   );

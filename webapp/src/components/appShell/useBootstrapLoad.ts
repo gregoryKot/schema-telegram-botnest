@@ -44,7 +44,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
     onLoaded: () => dayLoad.resolve(null),
     onError: (e, initial) => {
       if (!initial) {
-        reportClientError({ message: `appshell: оценки нового дня не загрузились [${describeFailure(e)}]`, section: 'appshell.bootstrap' });
+        reportClientError({ message: 'appshell: оценки нового дня не загрузились', section: 'appshell.bootstrap', error: e });
         return;
       }
       setError(humanizeThrown(e, 'Не удалось загрузить потребности и оценки'));
@@ -144,7 +144,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
     void Promise.allSettled([initPromise, activityPromise, outboxPromise, needsRatingsPromise, plansPromise, childhoodPromise, ysqPromise, profilePromise])
       .then(() => { // allSettled не отклоняется, источники пойманы выше; отчёт сам не бросает
         if (failed.length) {
-          reportClientError({ message: `appshell bootstrap fail: ${failed.join(', ')}`, section: 'appshell.bootstrap' });
+          reportClientError({ message: 'appshell bootstrap fail', section: 'appshell.bootstrap', cause: failed.join(', ') });
         }
       });
   // eslint-disable-next-line react-hooks/exhaustive-deps -- намеренно неполные зависимости (mount-only / стабильные ссылки); добавление рискует ре-фетч-циклами

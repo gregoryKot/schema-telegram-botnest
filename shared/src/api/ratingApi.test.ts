@@ -230,7 +230,8 @@ describe('createRatingApi.flushOutbox — постоянный отказ', () =
     expect(reportError).toHaveBeenCalledTimes(1);
     expect(reportError.mock.calls[0][0]).toEqual({
       section: 'rating_outbox',
-      message: expect.stringMatching(/404 \(needId=gone, 2026-08-10\)/),
+      message: expect.stringMatching(/\(needId=gone, 2026-08-10\)/),
+      error: expect.objectContaining({ status: 404 }),
     });
     expect(trackEvent).toHaveBeenCalledWith('outbox_flush', { count: 1 });
   });
@@ -264,7 +265,9 @@ describe('createRatingApi.flushOutbox — entry_deleted', () => {
     authedFetch.mockResolvedValue({ ok: true });
     await makeApi().flushOutbox();
     await makeApi().flushOutbox();
-    const deleted = trackEvent.mock.calls.filter((c) => c[0] === 'entry_deleted');
+    const deleted = trackEvent.mock.calls.filter(
+      (c) => c[0] === 'entry_deleted',
+    );
     expect(deleted).toEqual([['entry_deleted', { type: 'rating' }]]);
   });
 
