@@ -243,30 +243,16 @@
 .pa-voice-text { font: 400 16px/1.5 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .pa-voice--example .pa-voice-text { font-style: italic; }
 
-/* ── Поле-лист: свободный текст пользователя ─────────────────────────────── */
-/* Одно поле «написать, что было» на всё приложение: заметка к дню (NoteSheet), «Что случилось?» в разборе
-   (CaseSceneStep), быстрая запись (QuickWriteStep) и тетрадь благодарности (GratitudeEntrySheet: лист — поле,
-   строки внутри без рамок). Белый лист Literata без тени (опора экрана — не поле),
-   растёт с текстом (field-sizing) без системного уголка. Высота — у экрана. Вместо .ds-textarea, а не
-   вместе с ним: системное поле (гротеск 16, кольцо фокуса) и лист спорили (ревью g2 r2). */
-.pa-field {
-  box-sizing: border-box; display: block; width: 100%; resize: none; field-sizing: content; -webkit-appearance: none; appearance: none;
-  padding: 18px 20px; border-radius: var(--r-16); border: 1px solid var(--line); background: var(--surface); color: var(--text);
+/* ── Поле свободного текста пользователя ─────────────────────────────────── */
+/* Заметка к дню, «Что случилось?», быстрая запись, разбор фразы, карточки: общее поле .ds-textarea (строка на бумаге
+   с линией снизу) крупным шрифтом Literata; растёт с текстом (field-sizing). Высоту задаёт экран.
+   Линия — чернилами, а не --panel-line: на цветном листе героя тонкая линия панели терялась. */
+.ds-textarea.ds-textarea--prose {
+  display: block; field-sizing: content; -webkit-appearance: none; appearance: none;
+  padding: 8px 0 12px; border-bottom: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent);
   font: 400 19px/1.5 var(--serif);
 }
-.pa-field::placeholder { color: var(--text-faint); }
-/* Фокус — кромка --accent, как у полей ds-input, а не кольцо поверх листа: «Что случилось?» в фокусе с
-   первого кадра (автофокус), и кольцо рамкой спорило с тенью-слоем. Кромку даёт только само поле (textarea);
-   у тетради благодарности (лист — div, поля строк внутри) фокус показывает строка — акцентной линейкой
-   (.sd-grat-row:focus-within, diary-gratitude.css): с кромкой листа знаков фокуса было два (ревью g3 r6). */
-.pa-field:focus { outline: none; border-color: var(--accent); }
-/* Линия ввода: то же поле без белой коробки — текст прямо на цветном листе героя, снизу линия чернилами
-   (быстрая запись дневника). Фокус — та же кромка --accent, только снизу. */
-.pa-field.pa-field--line {
-  padding: 6px 0 10px; border: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent);
-  border-radius: 0; background: transparent;
-}
-.pa-field.pa-field--line:focus { border-color: var(--accent); }
+.ds-textarea.ds-textarea--prose:focus { border-bottom-color: var(--accent); }
 
 /* ── Телефон ─────────────────────────────────────────────────────────────── */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {

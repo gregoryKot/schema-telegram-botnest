@@ -1,4 +1,4 @@
-// Первый шаг разбора: записать фразу дословно (b18). Поле — реплика-лист (pa-field, тень сливы, Literata):
+// Первый шаг разбора: записать фразу дословно (b18). Поле — общее .ds-textarea--prose (Literata):
 // фраза сразу выглядит сказанной. Номера «01.» колонкой больше нет — ход разбора показывают бусины на листе
 // героя. Свободный текст — через кризисный гейт до перехода к приметам (правило №7).
 import type { RefObject } from 'react';
@@ -25,7 +25,7 @@ export function PhraseStartStep({ phrase, setPhrase, fieldRef, onNext }: {
           id="phrase-check-phrase"
           max={EXERCISE_TEXT_MAX}
           ref={fieldRef}
-          className="pa-field"
+          className="ds-textarea ds-textarea--prose"
           rows={3}
           value={phrase}
           onChange={(e) => setPhrase(e.target.value)}
