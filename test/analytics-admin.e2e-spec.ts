@@ -30,6 +30,7 @@ describe('e2e: /api/analytics/admin', () => {
     '/overview',
     '/therapists',
     '/people',
+    '/search-engines',
     '/sections',
     '/sections/main',
   ])('%s без ключа и с чужим ключом — 403', async (path) => {
@@ -42,6 +43,17 @@ describe('e2e: /api/analytics/admin', () => {
     expect(res.status).toBe(200);
     expect(res.body[0]).toEqual({ id: 'main', title: 'Главные цифры' });
     expect(res.body.map((s: { id: string }) => s.id)).toContain('system');
+  });
+
+  it('search-engines с ключом: контракт ответа', async () => {
+    const res = await get('/search-engines', KEY);
+    expect(res.status).toBe(200);
+    expect(Object.keys(res.body).sort()).toEqual([
+      'missingKeys',
+      'probes',
+      'probesRanAt',
+      'snapshot',
+    ]);
   });
 
   it('неизвестный раздел — 404', async () => {

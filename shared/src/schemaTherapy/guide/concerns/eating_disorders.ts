@@ -4,6 +4,7 @@ import type { ConcernGuideBuilder } from './types';
 /** РПП: Кембридж гл. 15 (случай анорексии) плюс гл. 2, 3, 9, Янг, Хис гл. 18; работа — eatingSections.ts, eatingMore.ts. */
 export const buildEatingDisordersGuide: ConcernGuideBuilder = (tr) => ({
   id: 'eating_disorders',
+  divergenceIds: ['st_for_eating_disorders'],
   name: 'Расстройства пищевого поведения',
   goal: 'Понять, чему служит симптом, и найти этой потребности другой путь — под наблюдением врача, не отнимая симптом силой',
   essence:

@@ -115,7 +115,7 @@ export const PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   emdr: 'window',
   ending_phase: 'horizon',
   teen_parent_triangle: 'family_tree',
-  child_imagery_precautions: 'activation',
+  child_imagery_precautions: 'guarded_image',
   parent_work: 'parent_voice',
   parent_child_collusion: 'mutual_hold',
   school_work: 'skill_ladder',

@@ -7,6 +7,7 @@ import { requireAffected } from '../utils/require-affected';
 import { clientModeMap, MODE_MAP_SCHEMA } from './client-mode-map';
 import { listClientMaps } from './client-map-visibility';
 import { normalizeModeMapKind } from './mode-map-kinds';
+import { MODE_MAP_LIST_SELECT, toModeMapListItem } from './mode-map-list';
 
 // Declarative encryption schemas — single source of truth, so a newly added
 // free-text field can't silently end up in plaintext (just add it here).
@@ -28,15 +29,9 @@ export class ModeMapsService {
     const rows = await this.prisma.modeMap.findMany({
       where: { therapistId, clientId },
       orderBy: { createdAt: 'asc' },
-      select: {
-        id: true,
-        title: true,
-        kind: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: MODE_MAP_LIST_SELECT,
     });
-    return rows.map((r) => decryptRecord(r, MODE_MAP_SCHEMA));
+    return rows.map(toModeMapListItem);
   }
 
   async getModeMap(therapistId: bigint, mapId: number, former = false) {

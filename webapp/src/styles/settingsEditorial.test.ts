@@ -73,14 +73,37 @@ describe('разворот ds-spread — один примитив для «На
 
 describe('разделы листа без iOS-примет', () => {
   const dir = join(__dirname, '../components/settingsSheet');
-  const sources = readdirSync(dir).filter((f) => f.endsWith('.tsx') && !f.includes('.test') && !/Modal|Ysq|AboutSheet/.test(f));
-  it.each(sources)('%s: ни шеврона «›», ни контурной кнопки-коробки, ни чипа выбора', (f) => {
+  const sources = readdirSync(dir).filter((f) => f.endsWith('.tsx') && !f.includes('.test') && !/AboutSheet/.test(f));
+  it.each(sources)('%s: ни шеврона «›», ни кнопки-коробки во всю ширину, ни чипа выбора', (f) => {
     const src = readFileSync(join(dir, f), 'utf8');
     expect(src).not.toMatch(/ds-chev\b/);
-    expect(src).not.toMatch(/ds-btn--secondary(?! (st-btn-danger is-solid|st-block st-modal-close))/); // исключения — залитая «опасная» и «Закрыть» окна
-    expect(src).not.toMatch(/<SignChip\b/);
+    expect(src).not.toMatch(/ds-btn--secondary(?! st-btn-danger is-solid)/); // исключение — залитая «опасная»
+    expect(src).not.toMatch(/st-btn-danger(?! is-solid)|\bst-block\b/);
+    expect(src).not.toMatch(/<SignChip\b|ds-chip/);
   });
-  it('контроль: список не пуст и включает разделы с кнопками', () => {
-    expect(sources).toEqual(expect.arrayContaining(['PartnerSection.tsx', 'NotificationsSection.tsx', 'ui.tsx']));
+  it('контроль: список включает разделы с кнопками, окна и подэкраны выбора', () => {
+    expect(sources).toEqual(expect.arrayContaining(['PartnerSection.tsx', 'NotificationsSection.tsx', 'ui.tsx',
+      'SubViews.tsx', 'ExportSummaryModal.tsx', 'YsqDataDeleteButton.tsx', 'DataSection.tsx']));
+  });
+  it('контроль: шаблон ловит прежнюю коробку окна и чип часа', () => {
+    expect('ds-btn ds-btn--secondary st-block st-modal-close').toMatch(/ds-btn--secondary(?! st-btn-danger is-solid)/);
+    expect('ds-chip ds-chip--toggle pa-chip').toMatch(/<SignChip\b|ds-chip/);
+  });
+});
+
+describe('подэкран «Время уведомления» — сетка подписей между линиями', () => {
+  const css = read('sheet-settings.css');
+  it('ячейка часа без рамки-коробки и фона, только линия снизу; зона ≥44', () => {
+    const cell = body(css, '.st-hours-cell');
+    expect(cell).toContain('border: none');
+    expect(cell).toContain('background: none');
+    expect(cell).toContain('border-bottom: 1px solid var(--panel-line)');
+    expect(cell).not.toMatch(/border-radius/);
+    expect(Number(cell.match(/min-height:\s*(\d+)px/)?.[1])).toBeGreaterThanOrEqual(44);
+  });
+  it('выбранный час — начертание, не заливка', () => {
+    const on = body(css, ".st-hours-cell[aria-pressed='true']");
+    expect(on).toContain('font-weight: 700');
+    expect(on).not.toMatch(/background/);
   });
 });

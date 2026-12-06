@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useEffect, useState } from 'react';
-import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter, useLocation, useNavigationType } from 'react-router-dom';
+import { act, cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { useHistorySheet } from '../../../hooks/useHistorySheet';
 import { sheetStackOf } from '../../../hooks/historySheetStack';
 import type { PlanDraft } from '../guide/guidePlan';
@@ -67,19 +67,31 @@ describe('PlanAddSheet — «В план» из справочника', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it('есть лист-родитель: его запись истории заменяется страницей, листов в истории не остаётся', async () => {
+  it('стек из двух листов-родителей: «Открыть план» снимает все листы, один «Назад» — туда, откуда открыт первый', async () => {
     h.getTherapyClients.mockResolvedValue([{ telegramId: 11, name: 'Анна', clientAlias: null, urlCode: 'abcdefgh' }]);
-    const Where = () => { const l = useLocation(); return <span data-testid="where">{l.pathname}|{useNavigationType()}|{sheetStackOf(l.state).length}</span>; };
-    const Parent = () => { // как в справочнике: дочерний лист открывается позже родителя
+    const nav: { back: () => void } = { back: () => {} };
+    const Where = () => {
+      const l = useLocation(), navigate = useNavigate();
+      useEffect(() => { nav.back = () => navigate(-1); });
+      return <span data-testid="where">{l.pathname}|{sheetStackOf(l.state).length}</span>;
+    };
+    // Листы открываются по очереди, как в справочнике: статья → связанная статья → «В план».
+    const Sheet = ({ depth }: { depth: number }) => {
       useHistorySheet(() => {});
       const [open, setOpen] = useState(false);
-      useEffect(() => { const t = setTimeout(() => setOpen(true), 50); return () => clearTimeout(t); }, []);
-      return open ? <PlanAddSheet draft={draft} clientId={11} onClose={() => {}} /> : null;
+      useEffect(() => { const t = setTimeout(() => setOpen(true), 30); return () => clearTimeout(t); }, []);
+      if (!open) return null;
+      return depth > 1 ? <Sheet depth={depth - 1} /> : <PlanAddSheet draft={draft} clientId={11} onClose={() => {}} />;
     };
-    render(<MemoryRouter><Parent /><Where /></MemoryRouter>);
+    let opened = false; // по возвращении на /guide листы заново не открываются
+    const Page = () => { const [first] = useState(() => !opened); opened = true; return first ? <Sheet depth={2} /> : <span>GUIDE</span>; };
+    render(<MemoryRouter initialEntries={['/guide']}><Routes><Route path="/guide" element={<Page />} /><Route path="*" element={null} /></Routes><Where /></MemoryRouter>);
     fireEvent.click(await screen.findByRole('button', { name: 'Добавить в план' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Открыть план' }));
-    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/cabinet/abcdefgh/plan|REPLACE|0'));
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/cabinet/abcdefgh/plan|0'));
+    act(() => nav.back());
+    await waitFor(() => expect(screen.getByTestId('where').textContent).toBe('/guide|0'));
+    expect(screen.getByText('GUIDE')).toBeTruthy();
   });
 
   it('снятая галочка убирает часть: уходит только отмеченная', async () => {

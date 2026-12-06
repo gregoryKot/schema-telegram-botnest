@@ -106,8 +106,8 @@
 .ds-label.pl-menu-label { padding: 10px 12px 2px; }
 .pl-menu-mark { flex: none; width: 16px; color: var(--accent); }
 .pl-more { font-weight: 700; letter-spacing: .08em; }
-.pl-item[draggable="true"] { cursor: grab; }
-.pl-status:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pl-item[draggable="true"] { cursor: grab; } .pl-item--focus { background: var(--paper-tint); } /* пункт из адреса (?item=) */
+.pl-status:focus-visible { outline: 2px solid var(--accent); outline-offset: var(--space-6); } /* полей нет: в 2px кольцо по буквам */
 .pl-status:disabled { cursor: default; }
 /* Текст пункта наследует serif строки «бланка». Пункт из справочника: его текст — кнопка к записи-источнику; тап-цель 44, подчёркивание — по наведению и фокусу. */
 .pl-text { max-width: 65ch; white-space: pre-wrap; overflow-wrap: anywhere; }

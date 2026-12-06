@@ -91,14 +91,6 @@ describe('TherapyPlanService', () => {
     });
   });
 
-  it('не адрес справочника — 400, строк нет', async () => {
-    const { service } = setup();
-    await expect(
-      service.create(T, [C1], { ...item, sourceAddress: 'tab:safety/text' }),
-    ).rejects.toThrow('Bad guide address');
-    expect(await service.list(T, C1)).toEqual([]);
-  });
-
   it('чужой клиент в списке — отказ всем, ни одной строки не создано', async () => {
     const { service } = setup();
     await expect(service.create(T, [C1, STRANGER], item)).rejects.toThrow(

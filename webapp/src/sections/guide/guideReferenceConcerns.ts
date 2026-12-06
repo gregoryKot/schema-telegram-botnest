@@ -35,25 +35,25 @@ export const CONCERN_SIGN: Record<string, GuideSign> = {
   older_adults: 'horizon',
 };
 
-/** Оттенок статьи; новая статья без строки здесь остаётся бирюзой — сверку держит guideReferenceHues.test.ts. */
+/** Оттенок статьи — у каждой свой (сверку держит guideReferenceHues.test.ts); новая статья без строки здесь остаётся бирюзой. */
 export const CONCERN_HUE: Record<string, PaperHue> = {
   bpd: PAPER_HUE.teal,
   narcissism: PAPER_HUE.lilac,
   depression: PAPER_HUE.sky,
   anxiety: PAPER_HUE.rose,
-  ocd: PAPER_HUE.clay,
+  ocd: PAPER_HUE.iris,
   adjustment_disorder: PAPER_HUE.moss,
   cluster_c: PAPER_HUE.sage,
   other_personality_disorders: PAPER_HUE.plum,
   adolescents: PAPER_HUE.straw,
   couples: PAPER_HUE.peach,
-  ptsd: PAPER_HUE.sage,
-  eating_disorders: PAPER_HUE.sky,
-  neurodivergence: PAPER_HUE.lilac,
-  relationship_patterns: PAPER_HUE.clay,
-  infant_regulation: PAPER_HUE.peach,
-  addictions: PAPER_HUE.plum,
-  older_adults: PAPER_HUE.moss,
+  ptsd: PAPER_HUE.lagoon,
+  eating_disorders: PAPER_HUE.olive,
+  neurodivergence: PAPER_HUE.mint,
+  relationship_patterns: PAPER_HUE.mauve,
+  infant_regulation: PAPER_HUE.clay,
+  addictions: PAPER_HUE.berry,
+  older_adults: PAPER_HUE.fern,
 };
 
 export const concernGuideLook = (id: string): SheetLook => ({

@@ -9,7 +9,7 @@ afterEach(cleanup);
 
 const item: NoteItem = {
   key: 'g-1', kind: 'gratitude', typeLabel: 'Дневник', title: 'Благодарность', date: '2026-10-02',
-  excerpt: 'спасибо за день', fields: [],
+  excerpt: 'спасибо за день', fields: [], terms: [],
 };
 
 describe('NoteCard', () => {

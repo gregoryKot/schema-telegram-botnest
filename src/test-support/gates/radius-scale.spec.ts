@@ -1,7 +1,7 @@
 // Тест гейта check-radius-scale.mjs (#1619, решение 3): оба исхода — регресс
 // краснеет, шкала и исключения зеленеют.
 import { runGate } from './gate-sandbox';
-import { loadNamedPatterns, loadStringList } from './pattern-loader';
+import { loadStringList } from './pattern-loader';
 
 const GATE = 'check-radius-scale.mjs';
 
@@ -69,26 +69,11 @@ describe('check-radius-scale.mjs', () => {
     expect(res.stdout).toContain('радиусы по шкале');
   });
 
-  it('визитка и админка — вне шкалы с причиной, не красные', () => {
+  it('визитка и админка больше не исключены: литерал 100 в админке — exit 1', () => {
     const res = runGate(GATE, {
-      'webapp/src/pages/landing/Hero.tsx': 'const s = { borderRadius: 24 };\n',
       'webapp/src/pages/admin/List.tsx': 'const s = { borderRadius: 100 };\n',
     });
-    expect(res.status).toBe(0);
-    expect(res.stdout).toContain('до PR визитки');
-    expect(res.stdout).toContain('админка');
-  });
-  it('EXEMPT гасит визитку и админку, но не стили лендинга и не соседний экран', () => {
-    const ex = loadNamedPatterns('check-radius-scale-rules.mjs', 'EXEMPT').map(
-      (p) => new RegExp(p.source, p.flags),
-    );
-    const hit = (f: string) => ex.some((re) => re.test(f));
-    expect(hit('webapp/src/pages/landing/HeroSection.tsx')).toBe(true);
-    expect(hit('webapp/src/styles/product-landing-hero.css')).toBe(false);
-    expect(hit('webapp/src/styles/product-tests.css')).toBe(false);
-    expect(hit('webapp/src/pages/admin/BookingsManager.tsx')).toBe(true);
-    expect(hit('webapp/src/pages/ReviewsPage.tsx')).toBe(false);
-    expect(hit('webapp/src/styles/paper.css')).toBe(false);
+    expect(res.status).toBe(1);
   });
 
   it('селектор без чипа в имени (бывший .ds-seg) не гасится — exit 1', () => {

@@ -238,6 +238,12 @@ jobs:
       - name: размер PR
         if: github.event_name == 'pull_request'
         run: node scripts/check-pr-size.mjs
+      # Одна книга — один открытый PR (book-to-guide): пачки одной книги в двух PR сбивали очередь мержа.
+      - name: книга — один PR
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-book-pr-topic.mjs
       # Один маршрут — один контроллер (аудит: найдены живые дубли маршрутов
       # с разъехавшейся privacy-логикой).
       - run: node scripts/check-route-collisions.mjs
@@ -720,6 +726,7 @@ jobs:
           npx jest --config ./test/jest-e2e.json --runInBand
           test/raw-sql-live-stats.e2e-spec.ts test/raw-sql-live-infra.e2e-spec.ts
           test/raw-sql-live-admin-stats.e2e-spec.ts test/raw-sql-live-admin-analytics.e2e-spec.ts
+          test/raw-sql-live-admin-aggregates.e2e-spec.ts
           test/broadcast-reaper-live.e2e-spec.ts
           test/raw-sql-live-meta-breakdown.e2e-spec.ts
       # Аудит 2026-10: statement_timeout пула — параметр доходит до каждой
@@ -1238,6 +1245,7 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
       - run: npm run build --prefix game
         if: steps.scope.outputs.docs_only != 'true'
+      # Справочник: выборка листов (каждый 6-й и первый каждой вкладки) — e2e-browser/guide-walk.spec.ts; полный обход — nightly.yml.
       - name: браузерный smoke прод-сборки (Chromium и WebKit)
         if: steps.scope.outputs.docs_only != 'true'
         run: npx playwright test
