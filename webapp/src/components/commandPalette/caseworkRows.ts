@@ -1,11 +1,13 @@
 // Пункты плана, выданные задания и карты режимов в общем поиске кабинета: по заголовку из concept-index
-// (src/therapy/casework-titles.ts — только первая строка, без полного текста). Строка ведёт на вкладку карточки.
+// (src/therapy/casework-titles.ts — только первая строка, без полного текста). Строка ведёт на вкладку карточки,
+// пункт плана — сразу к пункту (`?item=`, clientObjectParam.ts); у карт и заданий своего адреса пока нет.
 import { ROW_SCORE, rowScore } from '../../../../shared/src/search/rankRows';
 import { clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
 import { clientRef } from '../../../../shared/src/utils/clientRef';
 import type { api } from '../../api';
 import type { ClientTab } from '../therapist/clientSheetTypes';
 import { CLIENT_TAB_LABELS } from '../therapist/clientTabLabels';
+import { TAB_OBJECT, withObjectId } from '../therapist/clientObjectParam';
 import { clientCardPath } from '../therapist/clientTabRoute';
 import { clientMark } from './clientRows';
 import type { CmdRow } from './cmdRow';
@@ -18,6 +20,11 @@ export const CASEWORK_SHOWN = 8;
 
 const TAB: Record<CaseworkTitle['kind'], ClientTab> = { plan: 'plan', task: 'tasks', map: 'mode_map' };
 const tabLabel = (tab: ClientTab) => CLIENT_TAB_LABELS.find(([t]) => t === tab)?.[1] ?? '';
+
+function objectPath(ref: string, tab: ClientTab, id: number): string {
+  const param = TAB_OBJECT[tab];
+  return clientCardPath(ref, tab) + (param ? withObjectId('', param, id) : '');
+}
 
 /** Только по запросу и не при «Показе экрана»; заголовок клиента вне списка — без строки. */
 export function caseworkRows({ casework, clients, screenShare, query, run }: PaletteInput): { row: CmdRow; score: number }[] {
@@ -32,7 +39,7 @@ export function caseworkRows({ casework, clients, screenShare, query, run }: Pal
       const row: CmdRow = {
         key: `casework:${t.kind}:${t.id}`, kind: 'client_tab', group: CASEWORK_GROUP, label: t.title,
         sub: `${clientDisplayName(c)} · ${tabLabel(tab)}`, mark: clientMark(c), search: t.title,
-        action: () => run.path(clientCardPath(clientRef(c), tab)),
+        action: () => run.path(objectPath(clientRef(c), tab, t.id)),
       };
       return [{ row, score }];
     })

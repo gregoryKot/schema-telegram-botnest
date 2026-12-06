@@ -26,12 +26,12 @@ const found = (query: string, over?: Partial<PaletteInput>) =>
   buildPaletteRows(input(query, over)).filter((r) => r.group === CASEWORK_GROUP);
 
 describe('пункты плана, задания и карты в общем поиске', () => {
-  it('пункт плана находится по названию и ведёт на «План работы» клиента', () => {
+  it('пункт плана находится по названию и ведёт сразу к пункту в «Плане работы» клиента', () => {
     const [row, ...rest] = found('критик');
     expect(rest).toEqual([]);
     expect(row).toMatchObject({ label: 'Ослабить Карающего Критика', sub: 'Анна · План работы', key: 'casework:plan:10' });
     row.action();
-    expect(path).toHaveBeenCalledWith('/cabinet/abcdefgh/plan');
+    expect(path).toHaveBeenCalledWith('/cabinet/abcdefgh/plan?item=10');
   });
 
   it('выданное задание офлайн-клиента — на вкладку «Задания», карта — на «Графические карты»', () => {
