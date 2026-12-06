@@ -24,4 +24,12 @@ export interface ClientErrorMetricsRow {
   miniapp_week: bigint;
   repeats_week: bigint;
   unlogged_week: bigint;
+  ours_day: bigint;
+  ours_week: bigint;
+  network_week: bigint;
+  timeout_week: bigint;
+  http4xx_theirs_week: bigint;
+  stale_chunk_week: bigint;
+  auth_user_week: bigint;
+  server_reported_week: bigint;
 }
