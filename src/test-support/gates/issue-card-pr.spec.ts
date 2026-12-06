@@ -16,21 +16,34 @@ function api(pulls: Pull[], status: number): Promise<Server> {
     res.writeHead(status, { 'content-type': 'application/json' });
     res.end(
       JSON.stringify(
-        pulls.map((p) => ({ number: p.number, body: p.body, head: { ref: p.ref } })),
+        pulls.map((p) => ({
+          number: p.number,
+          body: p.body,
+          head: { ref: p.ref },
+        })),
       ),
     );
   });
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
 }
 
-async function gate(pulls: Pull[], self: number, status = 200, eventBody?: string) {
+async function gate(
+  pulls: Pull[],
+  self: number,
+  status = 200,
+  eventBody?: string,
+) {
   const server = await api(pulls, status);
   const event = join(mkdtempSync(join(tmpdir(), 'card-pr-')), 'event.json');
   const pr = pulls.find((p) => p.number === self)!;
   writeFileSync(
     event,
     JSON.stringify({
-      pull_request: { number: self, body: eventBody ?? pr.body, head: { ref: pr.ref } },
+      pull_request: {
+        number: self,
+        body: eventBody ?? pr.body,
+        head: { ref: pr.ref },
+      },
     }),
   );
   const { port } = server.address() as AddressInfo;
@@ -59,7 +72,11 @@ describe('check-issue-card-pr: одна карточка — один откры
     const r = await gate(
       [
         { number: 10, ref: 'claude/a', body: 'Шаг П2.\n\nКарточка: #1840 П2' },
-        { number: 12, ref: 'claude/b', body: 'Карточка: #1840 п2, второй заход' },
+        {
+          number: 12,
+          ref: 'claude/b',
+          body: 'Карточка: #1840 п2, второй заход',
+        },
       ],
       12,
     );
