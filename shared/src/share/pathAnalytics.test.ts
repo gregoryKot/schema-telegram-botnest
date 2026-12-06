@@ -5,6 +5,7 @@ import {
   trackPathDraftBuilt,
   trackPathPhaseFinished,
   trackPathPhaseStarted,
+  trackPathPrinted,
   trackPlanSessionMarked,
   withPlanMarkTracking,
 } from './pathAnalytics';
@@ -19,6 +20,7 @@ describe('pathAnalytics', () => {
     trackPathDatesShifted(api);
     trackPathDraftBuilt(api, 4);
     trackPlanSessionMarked(api, 2);
+    trackPathPrinted(api, 3);
     expect(api.trackEvent.mock.calls).toEqual([
       ['therapy_path_created', { template: 'general' }],
       ['therapy_path_created', { template: 'empty' }],
@@ -27,6 +29,7 @@ describe('pathAnalytics', () => {
       ['therapy_path_dates_shifted'],
       ['therapy_path_draft_built', { picked: 4 }],
       ['therapy_plan_session_marked', { items: 2 }],
+      ['therapy_path_printed', { phases: 3 }],
     ]);
   });
 

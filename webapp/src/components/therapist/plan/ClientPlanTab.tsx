@@ -22,7 +22,7 @@ import { PlanSkeleton } from './PlanSkeleton'; import { isEmptyPlan } from './pl
 import { PlanGuide } from './PlanGuide';
 import { DetailGuideScope } from '../guide/GuideClientScope';
 import { PathLayout } from './path/PathLayout'; import { PathDraftEntry } from './path/PathDraftEntry';
-import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide'; import { usePlanItemFocus } from './usePlanItemFocus';
+import { usePath } from './path/usePath'; import { PathPrint } from './path/PathPrint'; import { PlanSide } from './PlanSide'; import { usePlanItemFocus } from './usePlanItemFocus';
 
 interface Props {
   selectedClient: TherapyClientSummary;
@@ -62,6 +62,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
         <PlanStatusLine
           layout={isEmptyPlan(items) ? null : { value: shown, onChange: setLayout }}
           path={shown === 'phases' ? path : null} onPathRemoved={plan.reload} onRemoveOpen={setRemovingPath}
+          print={path.path && <PathPrint client={selectedClient} path={path.path} items={items} work={work} />}
         />
       )}
       <div className="tcp-blank-col pl-stack">
