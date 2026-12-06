@@ -15,7 +15,7 @@ import { openClientRoute } from './appShell/navigation';
 
 vi.mock('../api', () => ({
   api: {
-    getTherapyPlan: vi.fn(() => Promise.resolve([])), listModeMaps: vi.fn(() => Promise.resolve([])),
+    getTherapyPlan: vi.fn(() => Promise.resolve([])), getTherapyPath: vi.fn(() => Promise.resolve({ path: null })), listModeMaps: vi.fn(() => Promise.resolve([])),
     getTherapyClients: vi.fn(), getTherapyTasksForClient: vi.fn(), getTherapistNotes: vi.fn(),
     getConceptualization: vi.fn(), getTherapyClientData: vi.fn(), getClientSchemaNotes: vi.fn(),
     getClientModeNotes: vi.fn(), getTherapyClientHistory: vi.fn(), getClientDiary: vi.fn(),
