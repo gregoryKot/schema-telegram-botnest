@@ -95,9 +95,9 @@ describe('buildTaskCatalog на данных справочника', () => {
     /«Практик|«Паттерн|«Сегодня»|«Мой путь»|в приложени|в кабинет|на сайте|в боте|в (этом )?разделе|во вкладк|откр[оы][йт][а-я]* (в|упражнение|раздел|экран)|наж[аи]?[мт]/i;
 
   it('ни один текст и ни одно «зачем» не отсылает к экранам приложения', () => {
-    expect(
-      'Открыть в «Практиках» упражнение «Критик или забота?».',
-    ).toMatch(APP_REFERENCE);
+    expect('Открыть в «Практиках» упражнение «Критик или забота?».').toMatch(
+      APP_REFERENCE,
+    );
     expect('Когда тянет к еде, экрану или покупкам').not.toMatch(APP_REFERENCE);
     for (const form of [(ty: string) => ty, (_: string, vy: string) => vy]) {
       for (const task of buildTaskCatalog(guide, form)) {
@@ -128,7 +128,11 @@ describe('buildTaskCatalog на данных справочника', () => {
       { kind: 'schema', id: schema.schemaId },
     ]);
     expect(
-      catalogTaskSources({ text: 'x', forModes: ['no-such-mode'], forSchemas: [] }),
+      catalogTaskSources({
+        text: 'x',
+        forModes: ['no-such-mode'],
+        forSchemas: [],
+      }),
     ).toEqual([]);
   });
 });
