@@ -175,8 +175,8 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
   client_notes: {
     add: CLIENT_WRITES,
     remove: CLIENT_WRITES,
-    openSource: hole('CL20'),
-    extra: { guideTerms: GUIDE_TERMS },
+    openSource: at('webapp/src/components/therapist/NoteCard.tsx'),
+    extra: { guideTerms: GUIDE_TERMS, inPlan: why('в план — с рубрик листа режима и схемы') },
   },
 };
 
