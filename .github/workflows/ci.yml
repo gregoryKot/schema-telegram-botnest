@@ -238,6 +238,12 @@ jobs:
       - name: размер PR
         if: github.event_name == 'pull_request'
         run: node scripts/check-pr-size.mjs
+      # Одна книга — один открытый PR (book-to-guide): пачки одной книги в двух PR сбивали очередь мержа.
+      - name: книга — один PR
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-book-pr-topic.mjs
       # Один маршрут — один контроллер (аудит: найдены живые дубли маршрутов
       # с разъехавшейся privacy-логикой).
       - run: node scripts/check-route-collisions.mjs
