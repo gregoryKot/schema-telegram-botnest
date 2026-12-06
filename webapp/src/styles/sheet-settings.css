@@ -285,9 +285,6 @@
 .st-step-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
   font: 700 11px/1 var(--sans); color: var(--on-accent); background: var(--c-moss-strong); }
 .is-fail .st-step-badge { background: var(--err); }
-.st-reason { padding: 10px 14px; border-radius: var(--r-12); border-left: 2px solid color-mix(in oklch, var(--err) 55%, transparent);
-  background: color-mix(in oklch, var(--bg) 60%, transparent); color: var(--text); font-size: 15px; line-height: 1.5; }
-.st-reason > .ds-label { display: block; margin-bottom: 2px; color: var(--err); }
 .st-form--become { gap: 20px; max-width: 600px; }
 .st-labeled { display: flex; flex-direction: column; gap: 6px; }
 .st-form--become :is(.ds-input, .ds-textarea) { background: oklch(0.965 0.012 var(--h)); }

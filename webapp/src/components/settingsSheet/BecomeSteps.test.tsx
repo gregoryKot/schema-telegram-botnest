@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { BecomeSteps, stepStates } from './BecomeSteps';
+import { BecomeSteps } from './BecomeSteps';
+import { stepStates } from './becomeStepsModel';
 
 describe('BecomeSteps — шаги заявки по статусу', () => {
   it('статус → состояния трёх шагов', () => {

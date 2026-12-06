@@ -1,23 +1,15 @@
 import { SignArt } from '../art/SignArt';
 import { hueStyle } from '../../lib/tone';
 import type { SignKey } from '../../../../shared/src/theme/entityLook';
+import { stepStates } from './becomeStepsModel';
 
 // Линия шагов заявки специалиста: кружок со знаком на бумаге своего оттенка; текущий — кольцо акцента,
 // пройденный — бейдж ✓, отказ — кольцо ошибки и «!». Статус — с сервера (api.getTherapistRequest).
-export type StepState = 'todo' | 'now' | 'done' | 'fail';
 const STEPS: { label: string; sign: SignKey; hue: number }[] = [
   { label: 'Заявка', sign: 'chatter', hue: 70 },
   { label: 'Проверка', sign: 'pause', hue: 240 },
   { label: 'Доступ к кабинету', sign: 'talk', hue: 145 },
 ];
-
-/** Состояния трёх шагов по статусу заявки (null — заявки нет). */
-export function stepStates(status: string | null | undefined): StepState[] {
-  if (status === 'pending') return ['done', 'now', 'todo'];
-  if (status === 'approved') return ['done', 'done', 'now'];
-  if (status === 'rejected') return ['fail', 'todo', 'todo'];
-  return ['now', 'todo', 'todo'];
-}
 
 export function BecomeSteps({ status }: { status: string | null | undefined }) {
   const states = stepStates(status);
