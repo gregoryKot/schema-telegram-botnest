@@ -28,7 +28,7 @@ export function EarlySessionNote({ clientId, noteId, onDelete, onMissing }: {
       (e: unknown) => { if (!live) return; if (onMissing && (e as { status?: unknown } | null)?.status === 404 /* ApiError */) onMissing(); else setFound(null); },
     );
     return () => { live = false; };
-  }, [clientId, noteId, attempt]);
+  }, [clientId, noteId, attempt]); // eslint-disable-line react-hooks/exhaustive-deps -- onMissing: новая функция на каждый рендер, перезапрос не нужен
   useEffect(() => { ref.current?.scrollIntoView?.({ block: 'center' }); }, [found]);
 
   if (found) return <SessionNoteRow rowRef={ref} note={found.note} number={found.number} focus customModes={customModes} onDelete={onDelete && (() => onDelete(found))} />;

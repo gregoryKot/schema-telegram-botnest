@@ -18,21 +18,27 @@ export type ModelLinks = Links<
 const at = (where: string): LinkRule => ({ where });
 const why = (intended: string): LinkRule => ({ intended });
 const hole = (code: `CL${number}`): LinkRule => ({ hole: code });
+const cab = (file: string): LinkRule =>
+  at(`webapp/src/components/therapist/${file}`);
 
 const REMOVE_CLIENT = at('src/therapy/remove-client.ts');
 /** Открытая запись сессии и пункт плана — в адресе карточки (?session=, ?item=). */
-const CARD_OBJECT_URL = at('webapp/src/components/therapist/clientObjectParam.ts');
+const CARD_OBJECT_URL = cab('clientObjectParam.ts');
 const GUIDE_IS_SOURCE = why('справочник — сам источник');
 /** Имена схем, режимов, потребностей и техник из данных открывают запись справочника. */
 const GUIDE_TERMS = at('webapp/src/components/therapist/guide/GuideTerm.tsx');
-const CLIENT_WRITES = why('пишет клиент в своём приложении: терапевт видит, но не правит');
+const CLIENT_WRITES = why(
+  'пишет клиент в своём приложении: терапевт видит, но не правит',
+);
 
 /** Модели Prisma связи терапевт↔клиент (поле therapistId или assignedBy). */
 export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
   TherapyRelation: {
     add: at('src/therapy/therapy-invite.service.ts'),
     remove: REMOVE_CLIENT,
-    openSource: why('связь и есть источник: карточка клиента открывается из списка'),
+    openSource: why(
+      'связь и есть источник: карточка клиента открывается из списка',
+    ),
     onParentDelete: at('src/therapy/end-therapist-relations.ts'),
   },
   UserTask: {
@@ -74,27 +80,19 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
   TherapyPath: {
     add: at('src/therapy/therapy-path.service.ts'),
     remove: at('src/therapy/therapy-path.service.ts'),
-    openSource: at(
-      'webapp/src/components/therapist/plan/path/PathDraftSheet.tsx',
-    ),
+    openSource: cab('plan/path/PathDraftSheet.tsx'),
     onParentDelete: REMOVE_CLIENT,
   },
   GuideMark: {
     add: at('webapp/src/components/therapist/guide/marks/useGuideMarking.tsx'),
-    remove: at(
-      'webapp/src/components/therapist/guide/marks/GuideMarksBlock.tsx',
-    ),
-    openSource: at(
-      'webapp/src/components/therapist/guide/marks/GuideMarksBlock.tsx',
-    ),
+    remove: cab('guide/marks/GuideMarksBlock.tsx'),
+    openSource: cab('guide/marks/GuideMarksBlock.tsx'),
     onParentDelete: REMOVE_CLIENT,
   },
   ClientConceptualization: {
     add: at('src/therapy/concept-append.ts'),
     remove: at('src/therapy/concept-remove.ts'),
-    openSource: at(
-      'webapp/src/components/therapist/concept/ConceptGuideBlock.tsx',
-    ),
+    openSource: cab('concept/ConceptGuideBlock.tsx'),
     onParentDelete: REMOVE_CLIENT,
     extra: {
       therapistLeaves: why(
@@ -135,9 +133,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
   concept: {
     add: at('webapp/src/components/therapist/ClientConceptTab.tsx'),
     remove: at('webapp/src/components/therapist/ClientConceptTab.tsx'),
-    openSource: at(
-      'webapp/src/components/therapist/concept/ConceptGuideBlock.tsx',
-    ),
+    openSource: cab('concept/ConceptGuideBlock.tsx'),
     extra: { guideTerms: GUIDE_TERMS },
   },
   plan: {
@@ -175,7 +171,10 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: CLIENT_WRITES,
     remove: CLIENT_WRITES,
     openSource: at('webapp/src/components/therapist/NoteCard.tsx'),
-    extra: { guideTerms: GUIDE_TERMS, inPlan: why('в план — с рубрик листа режима и схемы') },
+    extra: {
+      guideTerms: GUIDE_TERMS,
+      inPlan: why('в план — с рубрик листа режима и схемы'),
+    },
   },
 };
 
