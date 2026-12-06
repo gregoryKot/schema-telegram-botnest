@@ -54,7 +54,7 @@ export default defineConfig({
         'mode-map-smoke.spec.ts',
         'first-frame.spec.ts',
         'guide-walk.spec.ts',
-        'focus-gap.spec.ts',
+        'focus-gap.spec.ts', 'screen-registry.spec.ts',
       ],
       use: { ...commonUse, baseURL: 'http://127.0.0.1:4173' },
     },
