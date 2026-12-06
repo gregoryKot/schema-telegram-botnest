@@ -54,7 +54,9 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
     remove: at('src/therapy/note-plan-link.ts'),
     openSource: at('webapp/src/components/therapist/SessionNoteExtras.tsx'),
     onParentDelete: REMOVE_CLIENT,
-    extra: { assignTask: hole('CL16') },
+    extra: {
+      assignTask: at('webapp/src/components/therapist/ClientSessionsTab.tsx'),
+    },
   },
   TherapyPlanItem: {
     add: at('src/therapy/therapy-plan.service.ts'),

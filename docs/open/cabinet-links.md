@@ -44,7 +44,7 @@
 | CL13 | «Схемы»: в сверке YSQ с концептуализацией бейдж «+ добавить?» выглядит как действие, но ничего не делает | `webapp/src/components/therapist/concept/YsqCrossCheck.tsx:23` | чтение кода: `span` без обработчика | P1 | ✅ (PR #2115) |
 | CL14 | Обзор не ведёт в «План работы» и «Графические карты» | `webapp/src/components/therapist/ClientOverviewTab.tsx`, `ClientWorkSummary.tsx` | чтение кода | P2 | ✅ (PR #2115) |
 | CL15 | Сохранённое в заметке сессии «Из плана: …» — только текст, перехода к пункту нет | `webapp/src/components/therapist/SessionNoteExtras.tsx:8-11` | чтение кода | P3 | ✅ #2119 |
-| CL16 | Из итога сессии нельзя выдать задание («выдано на сессии») | `webapp/src/components/therapist/ClientSessionsTab.tsx:42-50` | чтение кода | P3 | ⏸ |
+| CL16 | Из итога сессии нельзя выдать задание («выдано на сессии») | `webapp/src/components/therapist/ClientSessionsTab.tsx:42-50` | чтение кода | P3 | ✅ #2353 |
 | CL17 | Графическая карта: узел не открывает лист справочника | `webapp/src/components/modeMap/PaletteCatalog.tsx` | чтение кода | P3 | ✅ (панель фигуры: `NodeGuideLink.tsx`) |
 | CL18 | Поиск по кабинету не находит пункты плана, заметки сессий, выданные задания, карты, записи клиента | `webapp/src/components/commandPalette/paletteRows.ts:88` | чтение кода | P3 | ⏸ |
 | CL19 | В адресе только вкладка: сессию, пункт плана, карту, задание ссылкой не открыть | `webapp/src/components/therapist/clientTabRoute.ts:10-11` | чтение кода | P3 | ⏸ |
