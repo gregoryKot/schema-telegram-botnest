@@ -442,6 +442,10 @@ a { color: inherit; text-decoration: none; }
   transition: background .1s, color .1s;
 }
 .sb-item:hover { background: var(--panel-2); color: var(--on-panel); }
+/* «Перейти к… ⌘K» в меню кабинета (SidebarSearch): строка-пункт, лупа на месте знака раздела, клавиша у края. */
+.sb-search { min-height: 44px; border: none; background: none; font-family: inherit; cursor: pointer; }
+.sb-search-ic { flex: none; width: 30px; height: 18px; }
+.sb-search-kbd { margin-left: auto; }
 .sb-item.is-active { background: var(--panel-3); color: var(--on-panel); font-weight: 600; }
 /* Знак раздела у пункта (NavSign, navLook.ts): неактивный тише, активный и под мышью — в полную силу.
    Подпись рядом — смысл пункта, знак декор (aria-hidden). */
@@ -565,14 +569,15 @@ a { color: inherit; text-decoration: none; }
   --tk-max: 1440px; --tk-gutter: clamp(20px, 4vw, 48px);
   --tk-center: max(0px, (100vw - var(--sidebar-w) - var(--tk-max)) / 2);
 }
-/* Cabinet mode: topbar (search) + canvas, same as client mode.
+/* Cabinet mode.
    Все экраны кабинета («Сегодня», «Все клиенты», карточка клиента) стоят в
    одной колонке --tk-max по центру рабочей области (экран минус сайдбар):
    на широком экране они не прижимаются влево с пустой половиной справа, и
    переход между ними не сдвигает содержимое. --tk-center — отступ колонки
    слева; уже рабочей области — ноль. Те же переменные — у клиентских страниц
    (styles/client-frame.css), поэтому живут на .main, а не только в кабинете. */
-.main--cabinet { grid-template-rows: auto 1fr; }
+/* Верхней строки в кабинете нет (поиск — в боковом меню, SidebarSearch): холст — единственная строка сетки. */
+.main--cabinet { grid-template-rows: 1fr; }
 
 .topbar {
   height: 56px;
@@ -638,6 +643,7 @@ a { color: inherit; text-decoration: none; }
 .offline-banner-art::before { content: ''; position: absolute; inset: -3px -2px; border-radius: 9px; background: oklch(0.85 0.05 var(--h)); transform: rotate(-6deg); }
 .offline-banner-art > .pp-art { position: relative; width: 34px; height: 29px; }
 .main:has(> .offline-banner) { grid-template-rows: auto auto 1fr; }
+.main--cabinet:has(> .offline-banner) { grid-template-rows: auto 1fr; }
 
 .canvas {
   overflow: hidden; min-height: 0;

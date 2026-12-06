@@ -13,8 +13,8 @@ export function AppShellSkeleton({ section, therapistMode, pathname }: { section
   return (
     <div className="app-shell light-lock" aria-busy="true" data-testid="app-shell-skeleton">
       <SidebarSkeleton therapist={therapistMode} today={section === 'today'} />
-      <div className="main">
-        <div className="topbar" aria-hidden="true" />
+      <div className={`main${therapistMode ? ' main--cabinet' : ''}`}>
+        {!therapistMode && <div className="topbar" aria-hidden="true" />}
         <div className="canvas">
           <div className="page">
             <SectionSkeleton pathname={pathname ?? (therapistMode ? '/cabinet' : '/' + section)} therapistMode={therapistMode} />

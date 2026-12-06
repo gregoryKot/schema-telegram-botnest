@@ -10,7 +10,7 @@ import { useSidebarCollapsed } from './sidebarCollapse';
 import { useNewTasksCount } from '../../sections/tasks/newTasks';
 import { NavSign } from './NavSign';
 import { SECTION_LOOK, THERAPIST_NAV, type TherapistNavItem } from './navLook';
-import { SidebarFoot } from './SidebarFoot';
+import { SidebarFoot } from './SidebarFoot'; import { SidebarSearch } from './SidebarSearch';
 
 const itemClass = ({ isActive }: { isActive: boolean }) => `sb-item${isActive ? ' is-active' : ''}`;
 const therapistLink = (i: TherapistNavItem) => (
@@ -28,6 +28,7 @@ interface Props {
   displayName: string | null;
   onOpenTracker: () => void;
   onOpenSettings: () => void;
+  onSearch?: () => void; // «Перейти к…»: в кабинете терапевта поиск стоит в меню, верхней строки там нет
 }
 
 // Сайдбар десктопа — вынесен из AppShell.tsx (правило №10). На телефоне скрыт
@@ -36,12 +37,12 @@ interface Props {
 // в полную силу на плашке --panel-3. Карточка дня и подвал — SidebarFoot.
 export function Sidebar({
   items, therapistMode, userRole, onSwitchMode, therapistClients,
-  needs, ratings, displayName, onOpenTracker, onOpenSettings,
+  needs, ratings, displayName, onOpenTracker, onOpenSettings, onSearch,
 }: Props) {
   const screenShare = useScreenShare();
   const collapsed = useSidebarCollapsed();
   const newTasks = useNewTasksCount(!therapistMode); // «Задания» лежат в «Ещё» (U2)
-  if (collapsed) return <SidebarRail items={items} therapistMode={therapistMode} displayName={displayName} clients={therapistClients} />;
+  if (collapsed) return <SidebarRail items={items} therapistMode={therapistMode} displayName={displayName} clients={therapistClients} onSearch={onSearch} />;
   const { today, guide, clients } = THERAPIST_NAV;
   return (
     <aside className="sidebar">
@@ -52,6 +53,7 @@ export function Sidebar({
       )}
 
       <nav className="sb-nav">
+        {therapistMode && onSearch && <SidebarSearch onSearch={onSearch} />}
         {!therapistMode && items.map(item => (
           <NavLink key={item.id} to={'/' + item.id} className={itemClass}>
             <NavSign sign={SECTION_LOOK[item.id].sign} />{item.label}
