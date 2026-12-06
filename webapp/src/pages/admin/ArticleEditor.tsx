@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { api, type Article, type ArticleDto } from '../../api';
-import { card, btn, btnGhost, input } from './shared';
+import { card, btn, btnGhost } from './shared';
 import { DIAGRAM_OPTIONS } from '../articleDiagrams';
 import { ArticleCover } from '../../components/art/ArticleCover';
 import { DateField } from '../../components/DateField';
@@ -51,14 +51,14 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
         {article ? 'Редактировать статью' : 'Новая статья'}
       </h2>
 
-      <Field label="Заголовок"><input style={input} value={title} onChange={e => setTitle(e.target.value)} /></Field>
-      <Field label="Slug (латиницей, для URL /articles/...)"><input style={input} value={slug} onChange={e => setSlug(e.target.value)} placeholder="moya-statya" /></Field>
+      <Field label="Заголовок"><input className="ds-input" value={title} onChange={e => setTitle(e.target.value)} /></Field>
+      <Field label="Slug (латиницей, для URL /articles/...)"><input className="ds-input" value={slug} onChange={e => setSlug(e.target.value)} placeholder="moya-statya" /></Field>
       <Field label="Описание (для карточки и превью)">
-        <textarea style={{ ...input, minHeight: 70, resize: 'vertical', fontFamily: 'inherit' }} value={description} onChange={e => setDescription(e.target.value)} />
+        <textarea className="ds-textarea" style={{ resize: 'vertical' }} value={description} onChange={e => setDescription(e.target.value)} />
       </Field>
       <div style={{ display: 'flex', gap: 'var(--space-12)', marginBottom: 14 }}>
         <Field label="Дата" style={{ flex: 1 }}><DateField label="Дата" value={date} onChange={setDate} /></Field>
-        <Field label="Время чтения (мин)" style={{ width: 140 }}><input style={input} type="number" min={1} value={readMin} onChange={e => setReadMin(Number(e.target.value))} /></Field>
+        <Field label="Время чтения (мин)" style={{ width: 140 }}><input className="ds-input" type="number" min={1} value={readMin} onChange={e => setReadMin(Number(e.target.value))} /></Field>
       </div>
 
       {/* Фото-обложек больше нет: обложка — иллюстрация стиля сайта по slug (articleCoverModel.ts);
@@ -70,7 +70,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
       </Field>
 
       <Field label="Диаграмма (рисуется после первого абзаца, вне текста)">
-        <select style={input} value={diagramKey} onChange={e => setDiagramKey(e.target.value)}>
+        <select className="ds-input" value={diagramKey} onChange={e => setDiagramKey(e.target.value)}>
           <option value="">— без диаграммы —</option>
           {DIAGRAM_OPTIONS.map(o => <option key={o.key} value={o.key}>{o.label}</option>)}
         </select>
