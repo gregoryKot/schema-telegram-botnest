@@ -230,6 +230,7 @@
 
 ## Сделано
 
+- ✅ **concept-index: пункты плана без кучи** — PR #2357 поднял планку perf `concept-index` со 104 до 711 страниц: пункты плана шли по `(therapistId, clientId, position)` и дочитывались из кучи. Частичный покрывающий индекс `TherapyPlanItem_source_idx` (миграция `20261206120000_plan_item_source_index`) — Index Only Scan; планка 112 (`scripts/query-plan-baseline.json`).
 - ✅ **Связи кабинета, CL20:** «Записи клиента» без ссылок в концептуализацию и план — сделано в PR #2354: раскрытая запись показывает чипы своих схем и режима (`NoteCard.tsx`, `noteTerms` в `notesModel.ts`), чип открывает лист справочника через `GuideTermScope`; «В план» — с рубрик листа (у записи клиента своего в planRegistry нет); тест `ClientNotesTab.links.test.tsx`.
 
 - ✅ **Мастера дневника и трекер без ловушки фокуса** — `SchemaEntrySheet`, `ModeEntrySheet`, `GratitudeEntrySheet`, выбор режима (`ModeSelectScreen` в листе записи) и `TrackerOverlay` держат Tab внутри и возвращают фокус на открыватель: общий `webapp/src/components/FocusTrap.tsx` (бывший `QuickEntryFocusTrap`) корнем каждой ветки рендера; доказано `e2e-browser/focus-gap.spec.ts` (шаги «держит фокус») и `FocusTrap.test.tsx` (PR #2356).
