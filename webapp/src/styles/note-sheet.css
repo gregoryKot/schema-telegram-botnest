@@ -1,9 +1,9 @@
 /* Заметка к дню (NoteSheet, NoteTagsPicker, NoteLoadState, NoteWhy). Подключается сборником
    sheet-diary.css. Раскладка быстрой записи (редизайн 2026-11, b08): лист заметки героем
-   (ExScreen look="note", на ≥1024 — разворот), поле — общий поле-лист .pa-field с тенью тоном бумаги
+   (ExScreen look="note", на ≥1024 — разворот), поле — общее .ds-textarea--prose (линия на бумаге)
    заметки (солома, ENTITY_LOOK.note), темы дня — SignChip под полем, «Сохранить» во всю колонку. */
 .sd-note-form { --h: 70; display: flex; flex-direction: column; gap: 18px; }
-.pa-field.sd-note-area { min-height: 200px; } /* вид поля — общий .pa-field (paper-app.css), тень — солома (--h 70) */
+.ds-textarea.sd-note-area { min-height: 200px; } /* вид — общее .ds-textarea--prose (paper-app.css) */
 /* Счётчик «N/предел» (CharCounter) — под полем справа, с отступом от тени поля. */
 .sd-note-area + * { margin-top: -8px; align-self: flex-end; }
 .sd-note-tags { display: flex; flex-direction: column; gap: 10px; }
