@@ -9,14 +9,14 @@
 .mm2-sec + .mm2-sec { margin-top: 0; }
 .mm2-sec > .mm2-pal-head, .mm2-sec > div > .mm2-pal-head, .mm2-sec > div > .mm2-pal-headrow > .mm2-pal-head { min-height: 48px; }
 .mm2-sec > .mm2-pal-head .mm2-pal-head-name, .mm2-sec > div > .mm2-pal-head .mm2-pal-head-name,
-.mm2-sec > div > .mm2-pal-headrow .mm2-pal-head-name { font: 500 16px/1.2 var(--serif); }
+.mm2-sec > div > .mm2-pal-headrow .mm2-pal-head-name { font: 500 var(--fs-body)/1.2 var(--serif); }
 
 /* ── Подсказки: чипы и панель над ними ── */
 .mm2-guide-dock { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .mm2-guide-chips { display: flex; gap: 8px; }
 .mm2-guide-chip {
   min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-pill);
-  background: var(--bg-elev); color: var(--text-sub); font: 400 13px var(--sans); white-space: nowrap; cursor: pointer;
+  background: var(--bg-elev); color: var(--text-sub); font: 400 var(--fs-small) var(--sans); white-space: nowrap; cursor: pointer;
 }
 .mm2-guide-chip.is-on { border-color: var(--line-strong); color: var(--text); }
 @media (hover: hover) { .mm2-guide-chip:hover { color: var(--text); } }
@@ -27,11 +27,11 @@
 .mm2-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 28px; }
 .mm2-sheet { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 124px; padding: 16px 18px; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .mm2-sheet[aria-current="true"] { box-shadow: 0 0 0 2px var(--line-strong); }
-.mm2-sheet-eye { display: flex; align-items: center; gap: 10px; font: 600 11px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-sub); }
+.mm2-sheet-eye { display: flex; align-items: center; gap: 10px; font: 600 var(--fs-caption) var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-sub); }
 .mm2-sheet-eye .pp-art { width: 34px; height: auto; flex: none; }
-.mm2-sheet b { font: 400 20px/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
-.mm2-sheet small { font-size: 13px; color: var(--text-sub); }
-.mm2-sheet--new { flex-direction: row; gap: 6px; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: var(--r-16); background: none; color: var(--text); font: 500 13px var(--sans); }
+.mm2-sheet b { font: 400 var(--fs-heading)/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
+.mm2-sheet small { font-size: var(--fs-small); color: var(--text-sub); }
+.mm2-sheet--new { flex-direction: row; gap: 6px; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: var(--r-16); background: none; color: var(--text); font: 500 var(--fs-small) var(--sans); }
 .mm2-sheet--new.is-active { background: var(--paper-tint); }
 .mm2-open-h { margin-bottom: 0; }
 .mm2-open-h h3 { min-width: 0; overflow-wrap: anywhere; }
@@ -44,10 +44,10 @@
 
 /* ── Телефон: список карт ── */
 .mmd-phone { padding: 4px 16px 24px; }
-.mmd-phone-note { margin: 0; padding: 16px; font-size: 14px; line-height: 1.45; color: var(--text-sub); }
+.mmd-phone-note { margin: 0; padding: 16px; font-size: var(--fs-small); line-height: 1.45; color: var(--text-sub); }
 .mmd-phone > .mmd-phone-note { padding: 12px 0 8px; }
 .mmd-phone-note.is-err { color: var(--err); }
 .mmd-phone-head { display: flex; flex-direction: column; align-items: stretch; padding: 0 16px; }
 .mmd-phone-head > .tcp-blank-h { margin-bottom: 12px; }
-.mmd-phone-back { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: 500 14px var(--sans); cursor: pointer; }
+.mmd-phone-back { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: 500 var(--fs-small) var(--sans); cursor: pointer; }
 .mmd-phone-canvas { height: 100%; }

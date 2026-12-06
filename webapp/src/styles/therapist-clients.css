@@ -16,14 +16,14 @@
 /* Форма — блок между линиями (.pp-block, #1674): поля по краям колонки; свойства .pp-block — на два класса. */
 .pp-block.tc-add { display: grid; gap: 16px 24px; padding: 20px 0 24px; }
 .tc-add-name {
-  font: 26px var(--serif); color: var(--text); min-width: 0; width: 100%;
+  font: var(--fs-heading) var(--serif); color: var(--text); min-width: 0; width: 100%;
   border: none; border-bottom: 1.5px solid var(--line-input); background: transparent; padding: 6px 0;
 }
 .tc-add-name:focus { outline: none; border-bottom-color: var(--accent); }
 .tc-add-name::placeholder { color: var(--text-ghost); }
-.tc-add-check { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-sub); min-height: 44px; cursor: pointer; }
+.tc-add-check { display: flex; align-items: center; gap: 10px; font-size: var(--fs-small); color: var(--text-sub); min-height: 44px; cursor: pointer; }
 .tc-add-check input { width: 18px; height: 18px; accent-color: var(--accent); }
-.tc-add-note { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--text-sub); }
+.tc-add-note { grid-column: 1 / -1; margin: 0; font-size: var(--fs-caption); color: var(--text-sub); }
 .pa-alert.tc-add-err { grid-column: 1 / -1; } /* сбой «Создать» — тихий лист соломы на всю ширину формы */
 /* Итог — лист неба терапевта (pp-paper), без тени: он уже бумага, не лист на бумаге. */
 .pp-paper.tc-add--done { background: oklch(0.915 0.03 var(--h)); box-shadow: none; border-radius: var(--r-16); }
@@ -35,7 +35,7 @@
 .tc-add--done .ds-sub, .tc-add--done .ds-label { color: var(--text-sub); } /* на небе --text-faint 4.33:1 (L6) */
 .tc-invite { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .tc-invite code {
-  flex: 1; min-width: 200px; font: 12.5px monospace; color: var(--text-sub);
+  flex: 1; min-width: 200px; font: var(--fs-caption) monospace; color: var(--text-sub);
   background: var(--paper-sunk); padding: 9px 13px; border-radius: 8px; word-break: break-all;
 }
 .tc-add--done .tc-invite code { background: var(--surface); }
@@ -50,17 +50,17 @@
 .tc-tile .ds-list-body { gap: 3px; }
 /* Имя — до двух строк по словам; многоточие — только на третьей. overflow-wrap: anywhere рвал имя посреди слова. */
 .tc-name {
-  min-width: 0; font: 400 19px/1.25 var(--serif); color: var(--text);
+  min-width: 0; font: 400 var(--fs-body)/1.25 var(--serif); color: var(--text);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis;
 }
-.tc-line { font-size: 13px; line-height: 1.4; color: var(--text-sub); }
+.tc-line { font-size: var(--fs-small); line-height: 1.4; color: var(--text-sub); }
 .tc-alert, .tc-alert b { font-weight: 600; color: var(--err); } /* на розе: --err 4.54:1, --accent-red 4.35:1 */
 /* Легенда цветов над списком: квадратик бумаги состояния и подпись. */
-.tc-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-sub); }
+.tc-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); color: var(--text-sub); }
 .tc-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .tc-legend i { width: 14px; height: 14px; border-radius: 4px; }
 /* «Приглашения и архив»: заголовок плитки serif, как у клиента; плитки не тянутся под высокую соседку. */
-.tc-archive .ds-list-title { font: 400 19px/1.25 var(--serif); color: var(--text); }
+.tc-archive .ds-list-title { font: 400 var(--fs-body)/1.25 var(--serif); color: var(--text); }
 .tc-archive .gr-rows { align-items: start; }
 /* «Ждут подключения» плиткой: строки приглашений под заголовком. */
 .gr-list .gr-rows > .gr-row.gr-row--paper.tc-invites { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
@@ -71,10 +71,10 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tc-add { grid-template-columns: 1fr; padding: 20px; }
   .pp-block.tc-add { padding: 16px 0 20px; }
-  .tc-add-name { font-size: 20px; } /* подсказка «Имя клиента, например Анна К.» целиком в 343px */
-  .ds-btn.tc-hero-add { min-height: 44px; padding: 0 14px; font-size: 14px; }
+  .tc-add-name { font-size: var(--fs-heading); } /* подсказка «Имя клиента, например Анна К.» целиком в 343px */
+  .ds-btn.tc-hero-add { min-height: 44px; padding: 0 14px; font-size: var(--fs-small); }
   .tc-papers { grid-template-columns: minmax(0, 1fr); }
   .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile { min-height: 64px; padding-top: 10px; padding-bottom: 10px; }
-  .tc-name { font-size: 17px; }
+  .tc-name { font-size: var(--fs-body); }
   .tc-letter { width: 40px; height: 40px; }
 }
