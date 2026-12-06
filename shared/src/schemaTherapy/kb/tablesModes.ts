@@ -19,6 +19,7 @@ import { FLASHCARD_MODE_GROUP } from '../../flashcard/modeView';
 import { buildModes } from '../../flashcard/modes';
 import { IMPULSE_SECOND_DOOR } from '../../case/caseImpulses';
 import type { KbTable } from './check';
+import { EXTENDED_MODE_IDS } from '../guide/modeExtended';
 
 const tr: Tr = (t) => t;
 const modeIds = () => ALL_MODES.map((m) => m.id);
@@ -81,6 +82,13 @@ export const MODE_TABLES: readonly KbTable[] = [
       modeIds().filter(
         (id) => laneOfMode(id) !== null && strategyGroupOf(id) !== null,
       ),
+  },
+  {
+    file: 'shared/src/schemaTherapy/guide/modeExtended.ts',
+    kind: 'mode',
+    coverage: 'subset',
+    why: 'EXTENDED_MODE_IDS — 18 режимов вне базового списка Янга 2003 и SMI 2007, пометка «Расширенный список» на листе',
+    keys: () => EXTENDED_MODE_IDS,
   },
   {
     file: 'shared/src/schemaTherapy/guide/modes/sessionSigns.ts',
