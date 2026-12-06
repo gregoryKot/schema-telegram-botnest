@@ -11,7 +11,7 @@ import { BlankRow } from '../blank/BlankRow';
 
 interface Props {
   item: PlanItem;
-  busy: boolean;
+  busy: boolean; focus?: boolean; // пункт из адреса (?item=): подсвечен
   /** Откуда пункт (planSourceLink); null — пункт свой или тексты справочника не приехали. */
   sourceLink: PlanSourceLink | null;
   work?: ReactNode;
@@ -31,7 +31,7 @@ interface Props {
 }
 
 /** Пункт плана строкой «бланка»: serif-текст, тихая строка под ним (откуда, задание, работали), справа статус словом (тап — меню из пяти) и тихие действия. */
-export function PlanItemRow({ item, busy, sourceLink, work, onSetStatus, onOpenSource, onAssign, linkPending, onRetryLink, onSaveText, onDelete, canUp, canDown, onMove, phases, onSetPhase }: Props) {
+export function PlanItemRow({ item, busy, focus, sourceLink, work, onSetStatus, onOpenSource, onAssign, linkPending, onRetryLink, onSaveText, onDelete, canUp, canDown, onMove, phases, onSetPhase }: Props) {
   const [editing, setEditing] = useState(false);
   const assignable = !editing && canAssign(item) && !linkPending, badge = taskBadgeText(item);
   if (editing) return <div className="pl-item pl-item--edit"><PlanItemForm initial={item.text} busy={busy} onSave={onSaveText} onClose={() => setEditing(false)} /></div>;
@@ -56,7 +56,7 @@ export function PlanItemRow({ item, busy, sourceLink, work, onSetStatus, onOpenS
   );
   return (
     <BlankRow
-      className="pl-item" rowProps={rowDragProps(item.id, !!phases)} done={item.status === 'done' || isQuietStatus(item.status)}
+      className={focus ? 'pl-item pl-item--focus' : 'pl-item'} rowProps={rowDragProps(item.id, !!phases)} done={item.status === 'done' || isQuietStatus(item.status)}
       title={<PlanItemText text={item.text} onOpen={sourceLink?.open ? onOpenSource : undefined} />} sub={sub || undefined}
       right={<StatusMenu status={item.status} busy={busy} onPick={onSetStatus} />}
       actions={(
