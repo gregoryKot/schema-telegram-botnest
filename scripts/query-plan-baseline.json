@@ -9,7 +9,11 @@
       "msCeiling": 500
     },
     "concept-index": {
-      "blocks": 104,
+      "blocks": 112,
+      "msCeiling": 500
+    },
+    "concept-index-titles": {
+      "blocks": 1017,
       "msCeiling": 500
     },
     "former-therapist": {

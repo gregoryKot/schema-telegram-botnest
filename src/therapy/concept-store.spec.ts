@@ -70,6 +70,15 @@ describe('decryptConceptFields — сбой расшифровки', () => {
     expect(v.unreadable).toEqual(['goals']);
     expect(JSON.stringify(v)).not.toContain(BROKEN);
   });
+  it('колесо в снимке истории (после слияния) отдаётся расшифрованным', () => {
+    const wheel = [{ needId: 'attachment', ratings: { now: 3 }, notes: {} }];
+    const cipher = m.encryptJson(wheel) as string;
+    const v = conceptView({ id: 1, history: [] } as any, [
+      { savedAt: 'x', needLinks: cipher },
+    ]) as any;
+    expect(v.history[0].needLinks).toEqual(wheel);
+    expect(JSON.stringify(v)).not.toContain(cipher);
+  });
 });
 
 describe('запись поверх нечитаемого', () => {

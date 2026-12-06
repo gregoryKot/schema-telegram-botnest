@@ -4,10 +4,12 @@
 // экране действия встают под текст. jsdom раскладку не считает — сверяем порядок детей и правила therapist-blank.css;
 // живая геометрия 320/390 — e2e-browser/therapy-smoke.spec.ts («терапевт, «Задания» на 320/390»).
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render as rtlRender, cleanup } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { ClientTasksTab } from './ClientTasksTab';
 import { readCss } from '../../styles/cssRules.test-helpers';
 import { makeClient, makeClientDetail } from './clientDetail.test-helpers';
+const render = (ui: Parameters<typeof rtlRender>[0]) => rtlRender(ui, { wrapper: MemoryRouter }); // вкладки пишут объект в адрес (clientObjectParam)
 
 afterEach(cleanup);
 

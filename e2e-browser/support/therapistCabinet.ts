@@ -1,7 +1,6 @@
 // Кабинет терапевта в браузерном смоке: тот же стаб формы сервера (stubApi), поверх — ответы
 // терапевту с одним офлайн-клиентом через `api.overrides` (ключ — метод и путь, как в FIXTURES).
-// Список клиентов, карточка и «Графические карты»; каждую ручку сверяет с сервером
-// test/browser-stub-contract.e2e-spec.ts: терапевт и офлайн-клиент там заводятся настоящими ручками.
+// Каждую ручку сверяет test/browser-stub-contract.e2e-spec.ts: терапевт и клиент заводятся настоящими ручками.
 import type { Page } from '@playwright/test';
 import type { StubApiHandle } from './stubApi';
 import { FIXTURES } from './stubFixtures';
@@ -29,10 +28,8 @@ export const OFFLINE_CLIENT = {
 };
 const id = OFFLINE_CLIENT.telegramId;
 
-/**
- * Ответы терапевту поверх FIXTURES чистого клиента: роль, список из офлайн-клиента, ручки его
- * карточки и «Графические карты» без карт. Номер клиента в пути сверка заменяет настоящим.
- */
+// Ответы терапевту поверх FIXTURES чистого клиента: роль, список из офлайн-клиента, ручки его
+// карточки, «Графические карты» и Справочник без данных. Номер клиента в пути сверка заменяет настоящим.
 export const CABINET_FIXTURES: Record<string, unknown> = {
   'GET /api/profile': {
     ...(FIXTURES['GET /api/profile'] as object),
@@ -47,9 +44,10 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   'POST /api/therapy/therapist-view': { ok: true },
   'GET /api/therapy/clients': [OFFLINE_CLIENT],
   'GET /api/therapy/invites': [],
+  'GET /api/therapy/former-clients': { clients: [] }, // former-clients.controller.ts: связь с офлайн-клиентом не кончилась
   'GET /api/therapy/card-claims': [],
-  'GET /api/therapy/tasks/all': [],
   'GET /api/therapy/custom-modes': [],
+  'GET /api/therapy/concept-index': { clients: [], titles: [] }, // офлайн-клиент в сводке Справочника не виден; пунктов, заданий и карт нет
   [`GET /api/therapy/mode-maps/${id}`]: [],
   [`GET /api/therapy/tasks/client/${id}`]: [],
   [`GET /api/therapy/notes/${id}`]: { notes: [], total: 0 },

@@ -38,7 +38,7 @@
 .tk-head > .ds-back { align-self: flex-start; margin-bottom: -8px; }
 .tk-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
 .tk-ident { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 4px; }
-.tk-head .tk-name:not(.tk-name--long) { font-size: clamp(30px, 3.4vw, 36px); line-height: 1.2; }
+.tk-head .tk-name:not(.tk-name--long) { font-size: var(--fs-display); line-height: 1.2; }
 /* Кегль имени — ds-h2; здесь только перенос: до двух строк по пробелам и дефису, целиком. Одной строкой с
    многоточием длинное имя («Константин Константинопольский-Задунайский») не было видно нигде (b30). */
 .tk-name {
@@ -47,13 +47,13 @@
 }
 .tk-alias-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tk-alias-input {
-  font: 400 28px/1.2 var(--serif); color: var(--text); background: transparent;
+  font: 400 var(--fs-display)/1.2 var(--serif); color: var(--text); background: transparent;
   border: none; border-bottom: 2px solid var(--accent); outline: none; width: 260px; max-width: 100%; padding: 1px 0;
 }
-.tk-error { font-size: 12px; color: var(--err); }
+.tk-error { font-size: var(--fs-caption); color: var(--err); }
 .tk-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; white-space: nowrap; }
-.tk-meta { font-size: 13px; color: var(--text-sub); white-space: normal; }
-.tk-offline { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--text-sub); }
+.tk-meta { font-size: var(--fs-small); color: var(--text-sub); white-space: normal; }
+.tk-offline { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--text-sub); }
 /* Действия справа от имени: «+ Задание» залитая, «+ Заметка» тихая, «⋯». Тап-цель ≥44. */
 .tk-actions { display: flex; gap: 14px; align-items: center; white-space: nowrap; flex: none; }
 .tk-actions .tk-quick { flex-wrap: nowrap; align-items: center; gap: 14px; }
@@ -82,11 +82,11 @@
 /* Подписи — --text-sub (L6): --text-faint .ds-label на цветной бумаге «Трекера» 4.29:1. */
 .tk-goal .ds-label { color: var(--text-sub); }
 .tk-meet-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--paper-sunk); }
-.tk-meet-key { flex: 0 0 9.5em; font-size: 13px; color: var(--text-sub); }
+.tk-meet-key { flex: 0 0 9.5em; font-size: var(--fs-small); color: var(--text-sub); }
 .tk-meet-row > .tk-start { flex: 1 1 10em; margin-top: 0; }
 .tk-meet-row > .tk-edit-form { flex-basis: 100%; }
-.tk-next { font: 400 17px/1.3 var(--serif); color: var(--text); overflow-wrap: anywhere; }
-.tk-meet-none { font-size: 15px; color: var(--text-sub); }
+.tk-next { font: 400 var(--fs-body)/1.3 var(--serif); color: var(--text); overflow-wrap: anywhere; }
+.tk-meet-none { font-size: var(--fs-small); color: var(--text-sub); }
 .tk-edit-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .tk-edit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .tk-start { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; margin-top: 8px; }
@@ -118,6 +118,7 @@
   .tk-badges { gap: 6px; }
   /* Ссылка строки «Встреч» на телефоне — тап-цель 44, она и задаёт высоту строки: свои поля не нужны. */
   .tk-meet-row { align-items: center; padding: 0; }
-  .tk-alias-input { font-size: 22px; width: 100%; }
+  .tk-alias-input { font-size: var(--fs-heading); width: 100%; }
   .pa-outcome.tk-outcome { padding: 16px 16px 24px; }
 }
+.tk-head .lt-strip--scroll { --lt-fade: 56px; } /* затухание у края видно: за ним ещё вкладки */

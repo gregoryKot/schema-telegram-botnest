@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { api } from '../../api';
 import type { HealthyAdultPhrase } from '../../api';
-import { card, btn, btnGhost, input } from './shared';
+import { card, btn, btnGhost } from './shared';
 import { HealthyAdultImport } from './HealthyAdultImport';
 import { HealthyAdultCheck } from './HealthyAdultCheck';
 import { HealthyAdultSchedule } from './HealthyAdultSchedule';
@@ -104,7 +104,7 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
         </h3>
         <div style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'flex-start' }}>
           <textarea
-            style={{ ...input, flex: 1, minHeight: 60, resize: 'vertical', lineHeight: 1.5 }}
+            className="ds-textarea" style={{ flex: 1, resize: 'vertical' }}
             placeholder="Безличная поддерживающая фраза (без «ты/вы»)…"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -175,7 +175,7 @@ function PhraseRow({ adminKey, row, onPatch, onDrop }: {
     <>
       <section style={{ ...card, marginBottom: 10, opacity: row.enabled ? 1 : 0.55 }}>
         <textarea
-          style={{ ...input, minHeight: 52, resize: 'vertical', lineHeight: 1.5 }}
+          className="ds-textarea" style={{ resize: 'vertical' }}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />

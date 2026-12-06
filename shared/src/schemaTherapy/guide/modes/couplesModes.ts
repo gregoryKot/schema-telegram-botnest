@@ -5,14 +5,12 @@ import { vulnerableChildMore as vulnerableBase } from './vulnerableChildRoediger
 import { angryChildMoreBpd as angryBase } from './angryChildBpd';
 import { undisciplinedMore as undisciplinedBase } from './undisciplinedChildMore';
 import { demandingCriticFarrell as demandingBase } from './criticFarrell';
+import { CRITIC_HEALTHY_PART, CRITIC_HEALTHY_REF } from './modeGroupShared';
 
 /** Дополнения из книги о парах к разделам режимов: вынесено, чтобы файлы разделов не росли. */
 export { healthyAdultBetween } from './healthyAdultArntz';
 export { punitiveVoice } from './punitiveCriticArntz';
 export { angryChildMoreTechniques } from './angryChildBpd';
-
-const criticHealthyPart =
-  'В Критике есть и здоровая часть — нравственные ценности. Её приписывают Здоровому Взрослому: клиент не теряется, когда терапевт занят только негативным посланием, и учится смягчать Требовательного Критика и оспаривать Карающего [Симеоне-ДиФранческо, гл. 6].';
 
 export const healthyAdultMore: string[] = [
   ...healthyAdultBase,
@@ -25,11 +23,11 @@ export const detachedMore: string[] = [
   'Отличить от Здорового Взрослого [Симеоне-ДиФранческо, гл. 6]: оба выглядят разумно, но Здоровый Взрослый остаётся в контакте с базовыми эмоциями и не закрывается, а отстранённый разум их отключает.',
 ];
 
-export const punitiveMore: string[] = [...punitiveBase, criticHealthyPart];
+export const punitiveMore: string[] = [...punitiveBase, CRITIC_HEALTHY_REF];
 
 export const demandingCriticFarrell: string[] = [
   ...demandingBase,
-  criticHealthyPart,
+  CRITIC_HEALTHY_PART,
 ];
 
 export const vulnerableChildMore: string[] = [

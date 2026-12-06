@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
   buildTaskCatalog,
-  catalogTaskWhen,
   collectTaskCatalog,
   customTaskText,
   searchTaskCatalog,
 } from './taskCatalog';
+import { catalogTaskSources } from './catalogSources';
 import * as guide from '../../schemaTherapy/guide';
 import { TASK_TEXT_MAX } from '../../limits/textLimits';
 
@@ -79,10 +79,10 @@ describe('buildTaskCatalog на данных справочника', () => {
     expect(new Set(catalog.map((t) => t.id)).size).toBe(catalog.length);
     for (const task of catalog) {
       for (const variant of task.variants) {
-        expect(catalogTaskWhen(variant).length).toBe(
+        expect(catalogTaskSources(variant).length).toBe(
           variant.forModes.length + variant.forSchemas.length,
         );
-        expect(catalogTaskWhen(variant).length).toBeGreaterThan(0);
+        expect(catalogTaskSources(variant).length).toBeGreaterThan(0);
         expect(
           customTaskText({ title: task.title, text: variant.text }).length,
         ).toBeLessThanOrEqual(TASK_TEXT_MAX);
@@ -95,9 +95,9 @@ describe('buildTaskCatalog на данных справочника', () => {
     /«Практик|«Паттерн|«Сегодня»|«Мой путь»|в приложени|в кабинет|на сайте|в боте|в (этом )?разделе|во вкладк|откр[оы][йт][а-я]* (в|упражнение|раздел|экран)|наж[аи]?[мт]/i;
 
   it('ни один текст и ни одно «зачем» не отсылает к экранам приложения', () => {
-    expect(
-      'Открыть в «Практиках» упражнение «Критик или забота?».',
-    ).toMatch(APP_REFERENCE);
+    expect('Открыть в «Практиках» упражнение «Критик или забота?».').toMatch(
+      APP_REFERENCE,
+    );
     expect('Когда тянет к еде, экрану или покупкам').not.toMatch(APP_REFERENCE);
     for (const form of [(ty: string) => ty, (_: string, vy: string) => vy]) {
       for (const task of buildTaskCatalog(guide, form)) {
@@ -109,9 +109,31 @@ describe('buildTaskCatalog на данных справочника', () => {
     }
   });
 
-  it('у семи названий тексты в режимах и схемах разные — видны все варианты', () => {
+  it('у восьми названий тексты в режимах и схемах разные — видны все варианты', () => {
     const many = catalog.filter((t) => t.variants.length > 1);
     expect(many.map((t) => t.title)).toContain('Прямая просьба');
-    expect(many).toHaveLength(7);
+    expect(many.map((t) => t.title)).toContain('Критик или забота?');
+    expect(many).toHaveLength(8);
+  });
+
+  it('раздел справочника — у режимов и схем с записью; неизвестного id нет', () => {
+    const [mode] = guide.buildModeGuides(tr);
+    const [schema] = guide.buildSchemaGuides(tr);
+    const sources = catalogTaskSources({
+      text: 'x',
+      forModes: [mode.modeId, 'no-such-mode'],
+      forSchemas: [schema.schemaId],
+    });
+    expect(sources.map(({ kind, id }) => ({ kind, id }))).toEqual([
+      { kind: 'mode', id: mode.modeId },
+      { kind: 'schema', id: schema.schemaId },
+    ]);
+    expect(
+      catalogTaskSources({
+        text: 'x',
+        forModes: ['no-such-mode'],
+        forSchemas: [],
+      }),
+    ).toEqual([]);
   });
 });

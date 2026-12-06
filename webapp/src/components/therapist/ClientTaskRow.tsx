@@ -19,13 +19,13 @@ interface Props {
   onOpenPlan?: () => void;
   busy?: boolean;
   onMarkDone?: () => void;
-  /** Нет — строка без действий. */
-  onDelete?: () => void;
+  /** Нет — строка без действий. focus — задание из адреса (`?task=`): подсвечено. */
+  onDelete?: () => void; focus?: boolean;
 }
 
 /** Строка задания вкладки «Задания» в языке «бланка»: плашка со знаком, название, срок справа (просрочено — цветом внимания;
  *  закрытое — когда закрыто), под названием «из плана», полоска дней серии и ярлык «Не вышло» (остальное статусы говорит срок справа), действия — ячейка после срока. */
-export function ClientTaskRow({ task: t, today, planItem, onOpenPlan, busy = false, onMarkDone, onDelete }: Props) {
+export function ClientTaskRow({ task: t, today, planItem, onOpenPlan, busy = false, onMarkDone, onDelete, focus = false }: Props) {
   const status = taskStatus(t, today);
   const sub = (planItem !== undefined || isOpenStatus(status) || status === 'failed') && (
     <span className="tb-task-sub">
@@ -41,7 +41,7 @@ export function ClientTaskRow({ task: t, today, planItem, onOpenPlan, busy = fal
     </>
   );
   return (
-    <BlankRow
+    <BlankRow className={focus ? 'tb-task--focus' : undefined}
       lead={<BlankChip hue={ENTITY_LOOK.task.hue}><TaskArt task={t} pending={status !== 'done'} /></BlankChip>}
       title={<TaskTitleText task={t} />} sub={sub || undefined}
       right={taskDueLabel(t, status, today)} att={status === 'overdue'} done={!isOpenStatus(status)} actions={actions || undefined}

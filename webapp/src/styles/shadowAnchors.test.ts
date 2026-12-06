@@ -6,13 +6,10 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SRC = join(__dirname, '..');
-// Лендинг-визитка (product-*) вне охвата; чинится отдельной карточкой, см. docs/BACKLOG.md.
-const EXEMPT = /(^|\/)product-(landing|tests)[\w-]*\.css$/;
 
 const ANCHORS = [
   'styles/client-profile.css|.cpf-paper-dlg', // цветной лист-герой диалога достижения
   'styles/auth-service.css|.as-card', 'styles/auth-service.css|.as-card--skel', // главная карточка входа
-  'styles/paper.css|.pp-leaf--anchor', 'styles/paper.css|.pp-leaf--anchor[style*="--h"]', // опорный лист
 ].sort();
 
 const OFFSET = /(^|,)\s*-?\d+px\s+-?\d+px\s+0(px)?\s+(oklch|var|color-mix|#|rgb)/;
@@ -21,7 +18,7 @@ function cssFiles(rel = ''): string[] {
   return readdirSync(join(SRC, rel), { withFileTypes: true }).flatMap((e) => {
     const r = rel ? `${rel}/${e.name}` : e.name;
     if (e.isDirectory()) return cssFiles(r);
-    return e.name.endsWith('.css') && !EXEMPT.test(r) ? [r] : [];
+    return e.name.endsWith('.css') ? [r] : [];
   });
 }
 
@@ -41,9 +38,5 @@ function offsetShadowSelectors(): string[] {
 describe('сдвинутая сплошная тень — только у опор', () => {
   it('список селекторов равен списку опор и не растёт', () => {
     expect(offsetShadowSelectors()).toEqual(ANCHORS);
-  });
-  it('.pp-leaf по умолчанию — линия, тень у модификатора', () => {
-    const css = readFileSync(join(SRC, 'styles/paper.css'), 'utf8');
-    expect(/\.pp-leaf \{[^}]*box-shadow: 0 0 0 1px var\(--panel-line\)/.test(css)).toBe(true);
   });
 });

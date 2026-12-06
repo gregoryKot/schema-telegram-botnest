@@ -22,13 +22,11 @@ import { PlanSkeleton } from './PlanSkeleton'; import { isEmptyPlan } from './pl
 import { PlanGuide } from './PlanGuide';
 import { DetailGuideScope } from '../guide/GuideClientScope';
 import { PathLayout } from './path/PathLayout'; import { PathDraftEntry } from './path/PathDraftEntry';
-import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide';
+import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide'; import { usePlanItemFocus } from './usePlanItemFocus';
 
 interface Props {
   selectedClient: TherapyClientSummary;
   detail: ClientDetail;
-  /** Задание создано из пункта — доска «Задания» перечитывается. */
-  onTasksChanged?: () => void;
   onOpenSession?: (noteId: number) => void;
 }
 
@@ -37,7 +35,7 @@ interface Props {
  * «Подсказки», цель терапии (поле концептуализации), «Что делали на сессиях». Пункт со ссылкой на статью открывает её тем же листом, что схема случая
  * (useReferenceSheets); «Дать заданием» — лист «Новое задание» с текстом пункта, задание запоминается в пункте. Монтируется с ключом клиента.
  */
-export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSession }: Props) {
+export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) {
   const tr = useTr();
   const plan = usePlanItems(selectedClient.telegramId);
   const path = usePath(selectedClient.telegramId);
@@ -47,11 +45,11 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
   const [layout, setLayout] = useState<PlanLayout | null>(useLayoutFromUrl());
   const [assignItem, setAssignItem] = useState<PlanItem | null>(null); const [confirmDelete, setConfirmDelete] = useState<PlanItem | null>(null);
   const [removingPath, setRemovingPath] = useState(false);
-  const { items } = plan;
+  const { items } = plan; const focusId = usePlanItemFocus(items);
 
   // Источник пункта — те же листы, что в «Справочнике»; лист находит запись по kind+id, имя строки ему не нужно
   const openSource = (open: NonNullable<PlanSourceLink['open']>) => guide.open({ ...open, name: '' } as ReferenceItem);
-  const renderRow = makeRenderPlanRow({ plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, work, onOpenSession });
+  const renderRow = makeRenderPlanRow({ plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, work, onOpenSession, focusId });
   // Раскладку выбирают руками; до выбора — по фазам, если путь есть. Ждём путь, чтобы раскладка не прыгала.
   const shown: PlanLayout = layout ?? (path.path ? 'phases' : 'channels');
   const ready = items !== null && !plan.failed;
@@ -99,7 +97,7 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
         <TaskCreateSheet
           clientId={selectedClient.telegramId} clientName={selectedClient.name ?? undefined}
           defaultType="custom" defaultText={assignItem.text}
-          onCreated={(task) => { void plan.linkTask(assignItem.id, task.id); detail.onTaskAssigned(); onTasksChanged?.(); }}
+          onCreated={(task) => { void plan.linkTask(assignItem.id, task.id); detail.onTaskAssigned(); }}
           onClose={() => setAssignItem(null)}
         />
       )}

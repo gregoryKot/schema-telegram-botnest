@@ -20,7 +20,7 @@ export function YsqDataDeleteButton({ onDeleted }: { onDeleted: () => void }) {
 
   return (
     <>
-      <button className="ds-btn ds-btn--secondary st-btn-danger st-block st-mb10" onClick={del.ask}>
+      <button className="ds-link ds-link--danger st-act st-mb10" onClick={del.ask}>
         {copy.button}
       </button>
       {del.confirming && (

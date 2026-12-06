@@ -9,6 +9,7 @@ import { ModeSelectScreen } from './ModeSelectScreen';
 import { QuickWriteStep } from './quickEntry/QuickWriteStep';
 import { QuickSchemaStep } from './quickEntry/QuickSchemaStep';
 import { QuickDone } from './quickEntry/QuickDone';
+import { FocusTrap } from '../FocusTrap';
 import { detectCrisisAny } from '../../utils/crisisMarkers';
 import { useQuickEntry } from './quickEntry/useQuickEntry';
 import { useActiveSchemaIds } from './quickEntry/useActiveSchemaIds';
@@ -67,35 +68,35 @@ export function QuickEntrySheet({ onClose, onSaved }: Props) {
       onSave={async (date, items, base) => { await api.createGratitudeDiary(date, items, base); onWizardSaved(); }}
     />
   );
-  if (q.stage === 'mode') {
-    return <ModeSelectScreen modeId="" crisis={crisis} onPick={q.saveMode} onBack={() => q.setStage('write')} />;
-  }
+  if (q.stage === 'mode') return <FocusTrap label="Дневник режимов"><ModeSelectScreen modeId="" crisis={crisis} onPick={q.saveMode} onBack={() => q.setStage('write')} /></FocusTrap>;
 
   return (
     <div className="tk2-overlay qe-sheet" role="dialog" aria-modal="true" aria-label="Дневник">
-      {q.stage === 'write' && (
-        <QuickWriteStep
-          text={q.text}
-          tag={q.tag}
-          saving={q.saving}
-          error={q.error}
-          onText={q.setText}
-          onTag={(t) => { q.setTag(t); q.setError(null); }}
-          onSubmit={q.submit}
-          onDetailed={() => setWizard(q.tag)}
-          onClose={goBack}
-        />
-      )}
-      {q.stage === 'schema' && (
-        <QuickSchemaStep
-          activeSchemaIds={activeSchemaIds}
-          saving={q.saving}
-          crisis={crisis}
-          onBack={() => q.setStage('write')}
-          onSave={q.saveSchema}
-        />
-      )}
-      {q.stage === 'done' && <QuickDone saved={q.saved} crisis={q.crisis} onHome={goBack} onAgain={q.restart} />}
+      <FocusTrap>
+        {q.stage === 'write' && (
+          <QuickWriteStep
+            text={q.text}
+            tag={q.tag}
+            saving={q.saving}
+            error={q.error}
+            onText={q.setText}
+            onTag={(t) => { q.setTag(t); q.setError(null); }}
+            onSubmit={q.submit}
+            onDetailed={() => setWizard(q.tag)}
+            onClose={goBack}
+          />
+        )}
+        {q.stage === 'schema' && (
+          <QuickSchemaStep
+            activeSchemaIds={activeSchemaIds}
+            saving={q.saving}
+            crisis={crisis}
+            onBack={() => q.setStage('write')}
+            onSave={q.saveSchema}
+          />
+        )}
+        {q.stage === 'done' && <QuickDone saved={q.saved} crisis={q.crisis} onHome={goBack} onAgain={q.restart} />}
+      </FocusTrap>
     </div>
   );
 }

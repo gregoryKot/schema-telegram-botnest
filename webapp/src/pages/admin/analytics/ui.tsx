@@ -39,7 +39,7 @@ export function Pills<T extends string | number>({ items, value, onChange, label
         const on = it.id === value;
         const style: CSSProperties = {
           minHeight: 44, minWidth: 44, padding: '0 14px', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
-          borderRadius: 100, background: on ? 'var(--accent)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-sub)',
+          borderRadius: 'var(--r-8)', background: on ? 'var(--accent)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-sub)',
           border: `1.5px solid ${on ? 'var(--accent)' : 'var(--line-strong)'}`,
         };
         return <button key={it.id} type="button" aria-pressed={on} style={style} onClick={() => onChange(it.id)}>{it.label}</button>;

@@ -32,6 +32,7 @@ import {
 import { buildSchemaDiaryExplainer } from '../../../../shared/src/schema/schemaFlowExplainers';
 import { collectFilledFields } from '../../../../shared/src/utils/diaryFields';
 import { glue } from '../../../../shared/src/utils/typo';
+import { FocusTrap } from '../FocusTrap';
 
 // Визард дневника схем (одно главное действие на экран, низкий порог для СДВГ)
 // — стиль ModeEntryForm: ExScreen, tick-strip, один вопрос на экран. Обязательна
@@ -117,74 +118,76 @@ export function SchemaEntrySheet({ activeSchemaIds, initialTrigger, onClose, onS
   const goNext = () => setStepIdx((s) => Math.min(TOTAL - 1, s + 1));
 
   return (
-    <ExScreen
-      onBack={goBack}
-      backLabel="Назад к дневнику"
-      look="diary_schema" spread compact={!isFirst}
-      eyebrow={hasSchemaDiaryDraft(saved) ? 'Дневник схем · продолжаем с того места' : 'Дневник схем · с чего начнём?'}
-      title="Записать момент"
-      lede={isFirst ? tr(
-        'Что-то задело — приходи сюда. Обязательна только ситуация, остальное можно дополнить по шагам.',
-        'Что-то задело — приходите сюда. Обязательна только ситуация, остальное можно дополнить по шагам.',
-      ) : undefined}
-      aside={isFirst ? <><p className="sd-explainer">{glue(buildSchemaDiaryExplainer(tr))}</p><SchemaEntryAside hue={HUE} /></> : undefined}
-    >
-      <DiaryTicks filled={tickFilled} active={stepIdx} hue={HUE} onJump={setStepIdx} />
+    <FocusTrap label="Дневник схем">
+      <ExScreen
+        onBack={goBack}
+        backLabel="Назад к дневнику"
+        look="diary_schema" spread compact={!isFirst}
+        eyebrow={hasSchemaDiaryDraft(saved) ? 'Дневник схем · продолжаем с того места' : 'Дневник схем · с чего начнём?'}
+        title="Записать момент"
+        lede={isFirst ? tr(
+          'Что-то задело — приходи сюда. Обязательна только ситуация, остальное можно дополнить по шагам.',
+          'Что-то задело — приходите сюда. Обязательна только ситуация, остальное можно дополнить по шагам.',
+        ) : undefined}
+        aside={isFirst ? <><p className="sd-explainer">{glue(buildSchemaDiaryExplainer(tr))}</p><SchemaEntryAside hue={HUE} /></> : undefined}
+      >
+        <DiaryTicks filled={tickFilled} active={stepIdx} hue={HUE} onJump={setStepIdx} />
 
-      <DiaryStepCard hue={HUE} stepIdx={stepIdx} total={TOTAL} required={curRequired} filled={curFilled} filledCount={filledCount}>
-        {kind === 'emotions' && (
-          <>
-            <DiaryStepQ title={chipLabels.emotions.title} hint={chipLabels.emotions.hint} />
-            <SchemaEmotionsStep emotions={emotions} onToggle={toggleEmotion} onSetIntensity={setIntensity} />
-          </>
-        )}
-        {kind === 'schemas' && (
-          <>
-            <DiaryStepQ id="schema-entry-question" title={chipLabels.schemas.title} hint={chipLabels.schemas.hint} />
-            <SchemaChipsStep
-              schemaIds={schemaIds}
-              onToggle={toggleSchema}
-              activeSchemaIds={activeSchemaIds}
-              showAllSchemas={showAllSchemas}
-              onToggleShowAll={() => { haptic.tap(); setShowAllSchemas((v) => !v); }}
-            />
-            {/* Свободный текст — здесь, а не в SchemaChipsStep: detectCrisisAny ниже
-                прогоняет его вместе с остальными полями (правило №7). */}
-            <label className="sd-field-label" htmlFor="schema-origin">{stepByKey.schemaOrigin.title}</label>
-            <LimitedTextarea max={DIARY_FIELD_MAX} id="schema-origin" className="ds-textarea sd-area" rows={4}
-              value={values.schemaOrigin}
-              onChange={(e) => setField('schemaOrigin', e.target.value)}
-              placeholder={stepByKey.schemaOrigin.example}
-            />
-          </>
-        )}
-        {textStep && (
-          <>
-            <DiaryStepQ id="schema-entry-question" title={textStep.title} hint={textStep.hint} />
-            <LimitedTextarea max={DIARY_FIELD_MAX} ref={areaRef} className="ds-textarea sd-area" rows={4}
-              value={values[textStep.key]}
-              onChange={(e) => setField(textStep.key, e.target.value)}
-              placeholder={textStep.example}
-              aria-labelledby="schema-entry-question"
-            />
-          </>
-        )}
-      </DiaryStepCard>
+        <DiaryStepCard hue={HUE} stepIdx={stepIdx} total={TOTAL} required={curRequired} filled={curFilled} filledCount={filledCount}>
+          {kind === 'emotions' && (
+            <>
+              <DiaryStepQ title={chipLabels.emotions.title} hint={chipLabels.emotions.hint} />
+              <SchemaEmotionsStep emotions={emotions} onToggle={toggleEmotion} onSetIntensity={setIntensity} />
+            </>
+          )}
+          {kind === 'schemas' && (
+            <>
+              <DiaryStepQ id="schema-entry-question" title={chipLabels.schemas.title} hint={chipLabels.schemas.hint} />
+              <SchemaChipsStep
+                schemaIds={schemaIds}
+                onToggle={toggleSchema}
+                activeSchemaIds={activeSchemaIds}
+                showAllSchemas={showAllSchemas}
+                onToggleShowAll={() => { haptic.tap(); setShowAllSchemas((v) => !v); }}
+              />
+              {/* Свободный текст — здесь, а не в SchemaChipsStep: detectCrisisAny ниже
+                  прогоняет его вместе с остальными полями (правило №7). */}
+              <label className="sd-field-label" htmlFor="schema-origin">{stepByKey.schemaOrigin.title}</label>
+              <LimitedTextarea max={DIARY_FIELD_MAX} id="schema-origin" className="ds-textarea sd-area" rows={4}
+                value={values.schemaOrigin}
+                onChange={(e) => setField('schemaOrigin', e.target.value)}
+                placeholder={stepByKey.schemaOrigin.example}
+              />
+            </>
+          )}
+          {textStep && (
+            <>
+              <DiaryStepQ id="schema-entry-question" title={textStep.title} hint={textStep.hint} />
+              <LimitedTextarea max={DIARY_FIELD_MAX} ref={areaRef} className="ds-textarea sd-area" rows={4}
+                value={values[textStep.key]}
+                onChange={(e) => setField(textStep.key, e.target.value)}
+                placeholder={textStep.example}
+                aria-labelledby="schema-entry-question"
+              />
+            </>
+          )}
+        </DiaryStepCard>
 
-      {detectCrisisAny(...Object.values(values)) && <CrisisCard surface="schema" />}
-      {saveError && <PaperAlert sign="layers" className="sd-alert" title="Не удалось сохранить." text="Текст остался черновиком — можно повторить" />}
+        {detectCrisisAny(...Object.values(values)) && <CrisisCard surface="schema" />}
+        {saveError && <PaperAlert sign="layers" className="sd-alert" title="Не удалось сохранить." text="Текст остался черновиком — можно повторить" />}
 
-      <DiaryWizardFoot
-        onBack={goPrev}
-        backDisabled={isFirst}
-        canSave={canSave}
-        isLast={isLast}
-        saving={saving}
-        onSave={handleSave}
-        curFilled={curFilled}
-        curRequired={curRequired}
-        onNext={goNext}
-      />
-    </ExScreen>
+        <DiaryWizardFoot
+          onBack={goPrev}
+          backDisabled={isFirst}
+          canSave={canSave}
+          isLast={isLast}
+          saving={saving}
+          onSave={handleSave}
+          curFilled={curFilled}
+          curRequired={curRequired}
+          onNext={goNext}
+        />
+      </ExScreen>
+    </FocusTrap>
   );
 }

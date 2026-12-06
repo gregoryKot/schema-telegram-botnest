@@ -16,10 +16,11 @@ interface Props {
   detail: ClientDetail;
   /** Вкладку открыли строкой журнала «На сессиях»: id записи, которую показать (один раз). */
   takeFocus?: () => number | null;
+  onAssign?: () => void; // общий лист выдачи, как у «+ Задание» шапки
 }
 
 // «Бланк»: цветной лист — только у новой заметки, прошлые сессии — строки (дата, первая фраза, номер), раскрываются по тапу.
-export function ClientSessionsTab({ detail, takeFocus }: Props) {
+export function ClientSessionsTab({ detail, takeFocus, onAssign }: Props) {
   const { newNoteDate, setNewNoteDate, newNoteText, setNewNoteText, addNote, noteSaving, noteError, notesPage, removeNote } = detail;
   const canSave = (!!newNoteText.trim() || detail.newNoteWork.length > 0 || detail.newNotePlanIds.length > 0) && !noteSaving; // с пунктами «Что делали» или плана текст не обязателен
   // Свои режимы нужны выбору в открытом пункте и подписям записей, где они отмечены.
@@ -47,6 +48,7 @@ export function ClientSessionsTab({ detail, takeFocus }: Props) {
         <div className="tsd-note-foot">
           <span className="tb-hint kbd-hint">⌘ + Enter — сохранить</span>
           <div className="tb-actions">
+            {onAssign && <button type="button" onClick={onAssign} className="ds-btn ds-btn--lg ds-btn--secondary">Выдать задание</button>}
             {newNoteText.trim() && (
               <button onClick={() => setNewNoteText('')} className="ds-btn ds-btn--sm ds-btn--secondary">Отмена</button>
             )}

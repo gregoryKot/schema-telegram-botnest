@@ -645,6 +645,7 @@ model TherapyPlanItem {
   updatedAt   DateTime  @updatedAt
 
   @@index([therapistId, clientId, position])
+  // concept-index читает пункты с источником частичным индексом TherapyPlanItem_source_idx (миграция)
 }
 
 // «Путь клиента»: план работы по фазам во времени, один на пару терапевт–клиент.
