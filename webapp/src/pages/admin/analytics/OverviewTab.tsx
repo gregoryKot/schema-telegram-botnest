@@ -24,7 +24,7 @@ export function OverviewTab({ adminKey, days }: { adminKey: string; days: AdminA
   if (error) return <ErrorRetry message={error} onRetry={retry} />;
   return (
     <div>
-      <Hint>Сколько людей пользуется приложением, как это меняется по дням и чем именно.</Hint>
+      <Hint>Сколько людей пользуется приложением, как это меняется по дням и чем именно. День захода — по часам самого человека.</Hint>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, marginBottom: 16 }}>
         {loading || !data
           ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={84} radius={14} />)

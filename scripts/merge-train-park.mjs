@@ -1,8 +1,7 @@
-// Стоянка поезда: пока он в пути, PR снаружи не обгоняют его нативным auto-merge.
-// Сессия вливает main в свой PR сама, и GitHub мержит его, едва CI зелёный, —
-// поезд распускается «main ушёл вперёд». Поэтому у не-пассажиров auto-merge снят
-// и стоит метка; нет поезда — auto-merge возвращён, метка снята. Так же стоят, пока летит
-// отдельный вагон — PR с правкой workflow или меткой `no-train`, которому в поезд нельзя. Движок — merge-train.mjs.
+// Стоянка поезда: пока он в пути, у не-пассажиров снят auto-merge и стоит метка — иначе GitHub
+// мержит их мимо поезда и тот распускается «main ушёл вперёд»; нет поезда — auto-merge возвращён.
+// Так же стоят, пока летит отдельный вагон (правка workflow или `no-train`). Движок — merge-train.mjs.
+import { holdsMerge } from './merge-hold.mjs';
 import { QUEUE_STATUS } from './merge-queue-plan.mjs';
 import { carsOf, isTrain } from './merge-train-plan.mjs';
 
@@ -15,6 +14,7 @@ export function waitState(open) {
   const train = open.find(isTrain);
   const riders = new Set(train ? carsOf(train.body).map((c) => c.number) : []);
   return open.map((p) => {
+    if (holdsMerge(p)) return { p, state: 'failure', description: 'Стоп: do-not-merge или «не мержить» в описании' };
     if (riders.has(p.number)) return { p, state: 'failure', description: `Едет в поезде #${train.number}, мержит очередь` };
     // Поезд в пути — ручной мерж закрыт всем снаружи, не только стоянке: он стоит поезду круга CI.
     if (train && !isTrain(p)) return { p, state: 'failure', description: `Ждёт поезд #${train.number}, руками не мержить` };
@@ -55,7 +55,7 @@ export function parking({ api, call, R }) {
   /** Поезда нет: стоянка пустеет; `prs` — разобранные очередью, их пассажирский auto-merge снова свой. */
   const unpark = async (open, prs = []) => {
     for (const p of open.filter((x) => has(x, PARKED))) {
-      if (!p.auto_merge && !p.draft && !has(p, 'do-not-merge')) {
+      if (!p.auto_merge && !p.draft && !holdsMerge(p)) {
         // Не вернулся — метка остаётся, следующий прогон повторит.
         if (!(await api.autoMerge({ number: p.number, node: p.node_id }, true))) continue;
         p.auto_merge = {};

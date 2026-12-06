@@ -1,11 +1,11 @@
 // Правила очереди мержа — чистые функции без сети; движок и порядок шагов —
 // scripts/merge-queue.mjs, тест — src/test-support/gates/merge-queue.spec.ts.
-
+import { holdsMerge } from './merge-hold.mjs';
 export const BOT = 'github-actions[bot]';
 export const DEPENDABOT = 'dependabot[bot]';
 const GREEN = new Set(['success', 'skipped', 'neutral']);
 const RED = new Set(['failure', 'timed_out', 'startup_failure']);
-// Свежий зелёный PR GitHub мержит за секунды; дольше — что-то держит, очередь идёт дальше.
+// Свежий зелёный PR мержится за секунды; дольше — что-то держит, очередь идёт дальше.
 export const GREEN_GRACE_MS = 10 * 60_000;
 // Идущий CI на свежей голове держит очередь, пока не завис: полный круг CI короче.
 export const PENDING_GRACE_MS = 45 * 60_000;
@@ -24,7 +24,7 @@ export function requiredChecks(rules) {
     .map((c) => ({ context: c.context, app: c.integration_id ?? null }));
 }
 
-/** PR в очереди: открыт в main, не черновик, auto-merge включён, не из форка, без `do-not-merge`; старые первыми. */
+/** PR в очереди: открыт в main, не черновик, auto-merge включён, не из форка, без стопа (merge-hold.mjs); старые первыми. */
 export function queuedPulls(pulls, repo) {
   return pulls
     .filter(
@@ -33,7 +33,7 @@ export function queuedPulls(pulls, repo) {
         p.auto_merge &&
         p.base.ref === 'main' &&
         p.head.repo?.full_name === repo &&
-        !p.labels.some((l) => l.name === 'do-not-merge'),
+        !holdsMerge(p),
     )
     .sort((a, b) => a.number - b.number);
 }
