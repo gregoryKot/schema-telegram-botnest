@@ -128,6 +128,7 @@
   - `08.6-maria` — На вкладках «Режимы»/«Схемы» концептуализации справа от колонки 690px на 1920 пустое поле.
 
 ### P3 — внутреннее, ждёт книг или владельца
+- ⬜ **Bing: какие адреса «не найдено» (17)** — снимок `src/search-console/bing-webmaster.client.ts` отдаёт только число. Проверка прода 06.12: 45 адресов sitemap, 140 внутренних ссылок, manifest, sw, иконки, start_url `/today` — 200 без редиректов (и с UA bingbot). Список нужен из Bing Webmaster → «Ошибки обхода»; вероятно, старые адреса.
 - ⬜ **Справочник: 23 ссылки на исследования без строки в `sources` записи** — `bpd` (15), `protocols` (3), `techniques_timeline` (2), `vulnerable_child`, `limited_reparenting`, `self_disclosure`: исследование названо по книге, библиографии у читателя нет; дописать по книге (книги — на Mac владельца), список и потолок — `VIA_BOOK` в `shared/src/schemaTherapy/guide/citationYears.test.ts` (аудит справочника, C-4).
 - ⬜ **Справочник: у шаблона пути `brief50` в `sources` одни метки `[Bamelis et al., 2014]`, `[Bamelis et al., 2012]` без названий статей** — `shared/src/therapy/path/templates/brief50.ts:136`; название ставится только сверенным с источником (аудит справочника, C-3).
 - ⬜ **Владельцу: отправить сайт в Brave Search** — search.brave.com/submit-url: `schemehappens.ru/`, `kotlarewski.gr/`, `schemehappens.ru/articles` (поиск Claude идёт через Brave); шаги — `docs/open/owner.md`, «Видимость в ответах нейросетей», п. 2.

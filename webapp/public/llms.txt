@@ -40,7 +40,7 @@
 
 ## Статьи о схема-терапии
 
-Список статей: https://schemehappens.ru/articles. Полная карта с датами правок — https://schemehappens.ru/sitemap.xml. Каждая статья отвечает на один вопрос, ответ стоит в первом абзаце раздела.
+Список статей — <https://schemehappens.ru/articles>, полная карта с датами правок — <https://schemehappens.ru/sitemap.xml>. Каждая статья отвечает на один вопрос, ответ стоит в первом абзаце раздела.
 
 - [Что такое схема-терапия: как она работает и кому подходит](https://schemehappens.ru/articles/chto-takoe-schema-terapiya)
 - [18 схем Янга: полный список с описаниями](https://schemehappens.ru/articles/skhemy-yanga-spisok)

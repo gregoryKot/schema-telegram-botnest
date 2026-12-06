@@ -1,26 +1,15 @@
 import type { CSSProperties } from 'react';
 import type { SiteStats } from '../../../../../shared/src/analytics/searchEngines';
-import { card } from '../shared';
+import { card, eyebrow } from '../shared';
 import { analyticsApi } from './analyticsApi';
 import { useAdminData } from './useAdminData';
 import {
   DASH, SOURCE_CARDS, numText, pairText, probeRows, probeTime, snapshotTime, sourceView,
 } from './searchEnginesView';
-import { CardsSkeleton, ErrorRetry, Hint, Title } from './ui';
+import { CrawlersCard } from './CrawlersCard';
+import { CardsSkeleton, ErrorRetry, Hint, Tile, Title } from './ui';
 
-const eyebrow: CSSProperties = {
-  fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-sub)', margin: '0 0 12px',
-};
 const note: CSSProperties = { fontSize: 14, color: 'var(--text-sub)', margin: '4px 0' };
-
-function Tile({ value, label }: { value: string; label: string }) {
-  return (
-    <div style={{ padding: '10px 12px', borderRadius: 'var(--r-12)', border: '1px solid var(--line-strong)' }}>
-      <div style={{ fontSize: 22, fontWeight: 600, color: 'var(--text)', fontFamily: 'var(--serif)' }}>{value}</div>
-      <div className="u-sub13">{label}</div>
-    </div>
-  );
-}
 
 function SiteBlock({ s }: { s: SiteStats }) {
   if (s.missing) return <p style={note}>{s.site} — {s.note ?? 'нет данных'}</p>;
@@ -54,7 +43,7 @@ export function SearchEnginesTab({ adminKey }: { adminKey: string }) {
   const when = data.snapshot ? `Снимок от ${snapshotTime(data.snapshot.fetchedAt)} (Мск), обновляется раз в сутки.` : `${DASH} снимок появится после ночного обновления.`;
   return (
     <div>
-      <Hint>Как сайты видят Яндекс, Google и Bing. {when} Показ — сайт увидели в выдаче, клик — по нему перешли.</Hint>
+      <Hint>Как сайты видят Яндекс, Google и Bing и кто из роботов их читает. {when} Показ — сайт увидели в выдаче, клик — по нему перешли.</Hint>
       {SOURCE_CARDS.map(({ id, label }) => {
         const v = sourceView(data, id);
         return (
@@ -64,6 +53,7 @@ export function SearchEnginesTab({ adminKey }: { adminKey: string }) {
           </div>
         );
       })}
+      <CrawlersCard adminKey={adminKey} />
       <div style={card}>
         <Title>Проверки подключения{data.probesRanAt !== null ? ` · последняя в ${probeTime(data.probesRanAt)}` : ''}</Title>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
