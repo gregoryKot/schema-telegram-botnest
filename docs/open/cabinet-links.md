@@ -31,7 +31,7 @@
 | CL8 | `planRegistry.test.ts` сверяет режимы только по `ALL_MODES`; неофициальные режимы (proposed) с той же кнопкой не проверяются | `shared/src/therapy/plan/planRegistry.test.ts:21-30` | чтение кода | P3 | ✅ #2113 |
 | CL9 | Из вкладки «Задания» нет пути к пункту плана, из которого задание выдано; связь видна только со стороны пункта | `webapp/src/components/therapist/ClientTasksTab.tsx`, `PlanItemRow.tsx:55` | чтение кода | P2 | ✅ #2109 |
 | CL10 | Выполнение задания клиентом не отражается на пункте плана | `src/therapy/therapy-tasks.controller.ts:116-120`, `src/therapy/assigned-task.ts:59-70` | чтение кода | P2 | ✅ #2109 |
-| CL11 | Каталог заданий: у задания из справочника нет «открыть раздел, откуда оно» | `shared/src/tasks/catalog/taskCatalog.ts`, `TaskCatalogSection.tsx:39` | чтение кода | P3 | ⏸ |
+| CL11 | Каталог заданий: у задания из справочника нет «открыть раздел, откуда оно» | `shared/src/tasks/catalog/taskCatalog.ts`, `TaskCatalogSection.tsx:39` | чтение кода | P3 | ✅ |
 | CL12 | Лист справочника не показывает, у каких клиентов запись в плане (только в концептуализации) | `webapp/src/components/therapist/guide/guideClientsPick.ts:25-27` | чтение кода | P3 | ⏸ |
 | — | «Дать заданием» есть только у пунктов «Между сессиями» | `planModel.ts:57-58` | ⚖️ пункты сессии и безопасности делают на сессии, не дома | — | ⚖️ |
 | — | У техники, фазы, «Для терапевта» нет «Дать заданием» | `TechniqueSheet.tsx` | ⚖️ задания из справочника — раздел «Между сессиями» режима и схемы | — | ⚖️ |

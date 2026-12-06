@@ -44,7 +44,7 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
     onParentDelete: at('src/therapy/end-therapist-relations.ts'),
     extra: {
       completeToPlan: at('src/therapy/assigned-task.ts'),
-      catalogSource: hole('CL11'),
+      catalogSource: at('webapp/src/components/taskCreate/TaskCatalogSection.tsx'),
     },
   },
   TherapistNote: {
