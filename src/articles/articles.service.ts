@@ -19,7 +19,7 @@ export const articleUrls = (...slugs: string[]): string[] => [
 
 // Поднимается вместе с правкой articles.seed.ts: пару «версия, хеш сида»
 // сверяет articles.seed.lock.spec.ts с articles.seed.lock.json.
-export const SEED_VERSION = '24';
+export const SEED_VERSION = '25';
 
 /** CRUD for blog articles. Public reads, admin-only writes. */
 @Injectable()

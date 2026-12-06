@@ -1,9 +1,9 @@
 import type { ArticleSeed } from './article-seed.type';
 import { ARTICLE_SEED_2026_11 } from './articles.seed.2026-11';
-// Встроенные статьи. Правка = бамп SEED_VERSION (articles.service.ts) и пара в articles.seed.lock.json (сверяет .lock.spec.ts).
-// Бамп перезаписывает статью по slug, только если её не правили в админке; правленая остаётся, slug в warn (articles.seed-sync.ts).
-
+import { ARTICLE_SEED_ADHD } from './articles.seed.2026-12-adhd';
+// Правка = бамп SEED_VERSION (articles.service.ts) и пара в .lock.json; правленая в админке статья остаётся (articles.seed-sync.ts).
 export const ARTICLE_SEED: ArticleSeed[] = [
+  ...ARTICLE_SEED_ADHD,
   ...ARTICLE_SEED_2026_11,
   {
     slug: 'schema-terapiya-pri-nizkoy-samootsenke',
