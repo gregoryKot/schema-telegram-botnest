@@ -1,6 +1,7 @@
 // №21: ключи Яндекс.Вебмастера, Google Search Console и Bing Webmaster — живой
 // лёгкий вызов; без ключа проба молчит («не настроено»). Не про доступность.
 import { yandexUserId } from '../../search-console/yandex-webmaster.client';
+import { yandexErrorText } from '../../search-console/yandex-errors';
 import {
   googleAccessToken,
   listGoogleSites,
@@ -49,7 +50,10 @@ export function yandexWebmasterProbe(env?: Env, deps: ClientDeps = {}): Probe {
     'yandex-webmaster',
     'Яндекс.Вебмастер: токен',
     async () => {
-      const uid = await yandexUserId(key() as string, deps);
+      const token = key() as string;
+      const uid = await yandexUserId(token, deps).catch((e: unknown) => {
+        throw new Error(yandexErrorText(e, 'user', token));
+      });
       return uid === null
         ? { ok: false, detail: 'Яндекс не вернул user_id' }
         : { ok: true, detail: 'токен принят (живёт 6 месяцев)' };

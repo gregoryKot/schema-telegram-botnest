@@ -47,7 +47,7 @@ describe('BecomeTherapistSection — статусы заявки', () => {
     renderWithForm();
     expect(await screen.findByText('Не загрузилось.')).toBeTruthy();
     expect(screen.queryByText('Я психолог — подать заявку')).toBeNull();
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'therapist request load failed: network', section: 'settings' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'therapist request load failed', section: 'settings', error: expect.anything() });
     mockApi.getTherapistRequest.mockResolvedValue({ status: 'pending', rejectReason: null });
     fireEvent.click(screen.getByText('Повторить'));
     await screen.findByText(THERAPIST_REQUEST_PENDING);
@@ -129,7 +129,7 @@ describe('BecomeTherapistSection — отправка заявки', () => {
       }),
     );
     await screen.findByText('Заявка на рассмотрении.', { exact: false });
-    expect(screen.queryByPlaceholderText('ФИО')).toBeNull();
+    expect(screen.queryByLabelText('ФИО')).toBeNull();
   });
 
   it('ошибка сервера: текст ошибки показан, форма остаётся открытой', async () => {
@@ -140,7 +140,7 @@ describe('BecomeTherapistSection — отправка заявки', () => {
     fireEvent.click(screen.getByText('Отправить заявку'));
 
     await screen.findByText('уже подана заявка');
-    expect(screen.getByPlaceholderText('ФИО')).toBeTruthy();
+    expect(screen.getByLabelText('ФИО')).toBeTruthy();
   });
 
   it('отмена формы очищает ошибку и возвращает к кнопке «Я психолог — подать заявку»', async () => {
@@ -195,7 +195,7 @@ describe('BecomeTherapistSection — текст ошибки отправки ч
     );
     await screen.findByText(SERVER_DOWN_TEXT);
     expect(screen.queryByText(/Internal server error/)).toBeNull();
-    expect(screen.getByPlaceholderText('ФИО')).toBeTruthy();
+    expect(screen.getByLabelText('ФИО')).toBeTruthy();
   });
 
   it('обрыв сети — «Нет связи с сервером», а не «TypeError: Failed to fetch»', async () => {
@@ -211,10 +211,10 @@ describe('BecomeTherapistSection — пределы длины (один ист�
     renderWithForm();
     fireEvent.click(await screen.findByText('Я психолог — подать заявку'));
     const max = (placeholder: string) =>
-      screen.getByPlaceholderText<HTMLInputElement>(placeholder).maxLength;
+      screen.getByLabelText<HTMLInputElement>(placeholder).maxLength;
     expect(max('ФИО')).toBe(LIM.THERAPIST_REQUEST_NAME_MAX);
-    expect(max('Квалификация: образование, направление, опыт, сертификаты')).toBe(LIM.THERAPIST_REQUEST_QUAL_MAX);
-    expect(max('Контакты: сайт, @telegram')).toBe(LIM.THERAPIST_REQUEST_CONTACTS_MAX);
-    expect(max('Сообщение (необязательно)')).toBe(LIM.THERAPIST_REQUEST_MESSAGE_MAX);
+    expect(max('Квалификация')).toBe(LIM.THERAPIST_REQUEST_QUAL_MAX);
+    expect(max('Контакты')).toBe(LIM.THERAPIST_REQUEST_CONTACTS_MAX);
+    expect(max('Сообщение — необязательно')).toBe(LIM.THERAPIST_REQUEST_MESSAGE_MAX);
   });
 });

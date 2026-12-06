@@ -1,10 +1,13 @@
 // Чистые вычисления правой колонки «Обзора» (работа): прошлая сессия, план, «между сессиями», пустая карточка.
 import type { TherapistNote } from '../../../../shared/src/apiTypes';
 import { compareNotesAsc } from '../../../../shared/src/therapy/notesPage';
+import type { TherapyPath } from '../../../../shared/src/therapy/path/pathModel';
+import { currentPhaseIndex } from '../../../../shared/src/therapy/path/pathPlan';
 import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
 import { calendarDaysAgo } from '../../../../shared/src/utils/calendarAgo';
 import { LONG_AGO_DAYS, longAgoLabel } from '../../../../shared/src/utils/longAgo';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
+import { pathWeekText } from './plan/path/pathHeadText';
 
 /** Самая поздняя заметка сессии (дата, затем время создания): порядок массива не обещан. */
 export function latestNote(notes: readonly TherapistNote[]): TherapistNote | null {
@@ -53,9 +56,19 @@ export function planBlock(items: readonly PlanItem[] | null, failed: boolean): P
   return active.length > 0 ? { kind: 'active', items: active } : { kind: 'idle' };
 }
 
-/** В «Картине» есть что показать: схемы, режимы или строка плана (активный или «плана нет»). */
-export function pictureHasRows(schemas: number, modes: number, plan: PlanBlock): boolean {
-  return schemas > 0 || modes > 0 || plan.kind === 'active' || plan.kind === 'empty';
+/** Строка пути в «Картине»: «Фаза 2 · 14-я неделя из 40»; ни одна фаза не идёт — только неделя.
+ *  Пути нет, он грузится или ещё не стартовал — null. */
+export function overviewPathText(path: TherapyPath | null | undefined, today: string): string | null {
+  if (!path) return null;
+  const week = pathWeekText(path.startDate, path.phases, today);
+  if (!week) return null;
+  const current = currentPhaseIndex(path.phases);
+  return current >= 0 ? `Фаза ${current + 1} · ${week}` : week;
+}
+
+/** В «Картине» есть что показать: схемы, режимы, строка пути или строка плана (активный или «плана нет»). */
+export function pictureHasRows(schemas: number, modes: number, plan: PlanBlock, path: string | null = null): boolean {
+  return schemas > 0 || modes > 0 || path != null || plan.kind === 'active' || plan.kind === 'empty';
 }
 
 /** Индекс «было → стало»: самый ранний и самый поздний оценённый день начиная с `sinceDay` (null — вся история);

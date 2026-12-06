@@ -45,28 +45,31 @@
 /* ── YSQ ──────────────────────────────────────────────────────────────── */
 .tb-empty-paper { max-width: 640px; align-items: flex-start; border-top: 0; padding-top: 8px; } /* верхняя линия — двойник линии вкладок */
 .ds-btn.ds-btn--secondary.tb-sent:disabled, .ds-btn.ds-btn--secondary.tb-sent:disabled:hover { color: var(--text-sub); }
-.tb-chart { width: 100%; overflow: visible; display: block; }
-.tb-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
-.tb-legend-item { display: flex; align-items: center; gap: 6px; font-size: var(--fs-caption); color: var(--text-sub); }
 
 /* ── «Что делали» в итогах сессии (#1330) ─────────────────────────────── */
 .sw-block, .sw-item, .sw-picker, .sw-with { display: flex; flex-direction: column; gap: 12px; }
-.sw-picker { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-tint); }
+/* Панель выбора на компьютере — без заливки и рамки: линия сверху, группы — свёртки на линиях, как в справочнике. */
+.sw-picker { gap: 4px; padding-top: 12px; border-top: 1px solid var(--panel-line); }
 /* Пункт «Что делали» — строка между линиями, не коробка. */
 .sw-item { padding: 14px 0 6px; }
 .sw-item + .sw-item { border-top: 1px solid var(--panel-line); }
 .sw-item-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.sw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-.sw-opt { min-height: 44px; padding-inline: 14px; font-size: var(--fs-small); color: var(--text); }
 /* Вид строки-ссылки — общий с .tb-journal-link (правило выше). */
 .sw-pick-all { align-self: flex-start; }
-.sw-sheet, .sw-sheet-group { display: flex; flex-direction: column; gap: 8px; }
+.sw-sheet { display: flex; flex-direction: column; gap: 8px; }
+.sw-sheet-group { display: flex; flex-direction: column; }
 .sw-sheet-head, .sw-sheet-row {
-  display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px;
-  border: 1px solid var(--line); border-radius: 12px; background: var(--paper-tint); color: var(--text);
-  font: 500 var(--fs-small)/1.35 var(--sans); text-align: left; cursor: pointer;
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 0; box-sizing: border-box;
+  border: 0; border-bottom: 1px solid var(--panel-line); border-radius: 0; background: none; color: var(--text);
+  font: 400 var(--fs-small)/1.35 var(--sans); text-align: left; cursor: pointer; break-inside: avoid;
 }
-.sw-sheet-head { font-weight: 600; }
+.sw-sheet-title { flex: 1 1 auto; font: 400 var(--fs-body)/1.3 var(--serif); }
+.sw-sheet-head:disabled { cursor: default; }
+.sw-sheet-head .ds-fold-chev { color: var(--text-sub); }
+.sw-sheet-head + .sw-sheet-opts { padding-left: 14px; border-left: 2px solid var(--panel-line); }
+@media (hover: hover) { .sw-sheet-head:hover .sw-sheet-title, .sw-sheet-row:hover { color: var(--accent); } }
+.sw-picker .sw-sheet-head + .sw-sheet-opts { columns: 2 220px; column-gap: 28px; }
+.ds-btn.sw-close { align-self: flex-start; }
 .sw-pick { display: flex; flex-direction: column; gap: 8px; }
 .sw-pick-head {
   display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-height: 44px; padding: 0; border: none; background: none;
@@ -122,8 +125,11 @@
 /* Стрелка без соседа — бледная иконка, без кольца простаивающей кнопки. */
 .tcp-row-acts .ds-btn--icon.tb-del:disabled { background: transparent; opacity: .35; }
 .pl-form { display: flex; flex-direction: column; gap: 10px; }
-.pl-form-rubric { display: flex; align-items: center; gap: 10px; }
-.pl-add { padding: 16px 20px; }
+/* Рубрика — eyebrow над капсулами; «Сохранить» заливкой, «Отмена» текстом. */
+.pl-form-rubric { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.pl-rubrics { display: flex; flex-wrap: wrap; gap: 6px; }
+.pl-form-acts { margin-top: 6px; gap: 16px; }
+.pl-add { padding: 16px 0; border-top: 1px solid var(--paper-sunk); }
 .pl-fail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 /* «Справочник советует» — строка раздела «Подсказки»: тело — строки записей одной колонкой. */
 .pl-advice-body { display: flex; flex-direction: column; gap: 4px; padding: 0 0 10px; }

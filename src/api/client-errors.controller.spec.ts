@@ -179,6 +179,8 @@ describe('ClientErrorsController', () => {
       expect(track).toHaveBeenCalledWith(null, 'client_error', {
         source: 'webapp',
         section: 'diary',
+        side: 'ours',
+        cause: 'unknown',
       });
     });
 
@@ -191,6 +193,8 @@ describe('ClientErrorsController', () => {
       expect(track).toHaveBeenCalledWith(null, 'client_error', {
         source: 'miniapp',
         section: 'other',
+        side: 'ours',
+        cause: 'unknown',
       });
     });
 
@@ -212,6 +216,8 @@ describe('ClientErrorsController', () => {
       expect(track).toHaveBeenCalledWith(null, 'client_error', {
         source: 'miniapp',
         section: 'profile',
+        side: 'ours',
+        cause: 'unknown',
       });
     });
 
@@ -223,10 +229,14 @@ describe('ClientErrorsController', () => {
       expect(track).toHaveBeenNthCalledWith(1, null, 'client_error', {
         source: 'webapp',
         section: 'diary',
+        side: 'ours',
+        cause: 'unknown',
       });
       expect(track).toHaveBeenNthCalledWith(2, null, 'client_error', {
         source: 'webapp',
         section: 'schemas',
+        side: 'ours',
+        cause: 'unknown',
       });
     });
 
@@ -238,10 +248,14 @@ describe('ClientErrorsController', () => {
       expect(track).toHaveBeenNthCalledWith(1, null, 'client_error', {
         source: 'webapp',
         section: 'schemas',
+        side: 'ours',
+        cause: 'unknown',
       });
       expect(track).toHaveBeenNthCalledWith(2, null, 'client_error', {
         source: 'miniapp',
         section: 'schemas',
+        side: 'ours',
+        cause: 'unknown',
       });
     });
 
@@ -249,8 +263,16 @@ describe('ClientErrorsController', () => {
       report({ message: 'a', section: 'auth', source: 'webapp' }, '9.9.9.9');
       report({ message: 'b', section: 'auth', source: 'webapp' }, '8.8.8.8');
       expect(track.mock.calls).toEqual([
-        [null, 'client_error', { source: 'webapp', section: 'auth' }],
-        [null, 'client_error', { source: 'webapp', section: 'auth' }],
+        [
+          null,
+          'client_error',
+          { source: 'webapp', section: 'auth', side: 'ours', cause: 'unknown' },
+        ],
+        [
+          null,
+          'client_error',
+          { source: 'webapp', section: 'auth', side: 'ours', cause: 'unknown' },
+        ],
       ]);
     });
   });
@@ -282,6 +304,8 @@ describe('ClientErrorsController', () => {
       expect(track).toHaveBeenLastCalledWith(null, 'client_error', {
         source: 'miniapp',
         section: 'profile',
+        side: 'ours',
+        cause: 'unknown',
         suppressed: 19,
       });
     });
@@ -295,6 +319,8 @@ describe('ClientErrorsController', () => {
       expect(track.mock.calls[0][2]).toEqual({
         source: 'miniapp',
         section: 'profile',
+        side: 'ours',
+        cause: 'unknown',
       });
     });
 
@@ -311,6 +337,8 @@ describe('ClientErrorsController', () => {
       expect(track.mock.calls[20][2]).toEqual({
         source: 'miniapp',
         section: 'profile',
+        side: 'ours',
+        cause: 'unknown',
         unlogged: true,
       });
     });

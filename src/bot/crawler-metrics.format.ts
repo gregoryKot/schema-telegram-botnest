@@ -1,12 +1,11 @@
 import { crawlerLabel, type CrawlerBotId } from '../analytics/crawler-bots';
 import {
-  CRAWLER_PAGES,
   type CrawlerPage,
   type CrawlerVisitMeta,
 } from '../analytics/crawler-visit.meta';
 import { plural } from './plural';
 
-// Блок «Роботы нейросетей» для /stats (правило №8; GEO.md — «кто из краулеров
+// Блок «Роботы нейросетей и поисковиков» для /stats (правило №8; GEO.md — «кто из краулеров
 // приходит и что получает»). Строки — событие crawler_visits, раз в час с
 // каждого инстанса (src/analytics/crawler-hits.ts). Чистые функции: сводка и
 // текст, покрыты тестом, включая пустую БД.
@@ -26,7 +25,7 @@ export interface CrawlerBotSummary {
 }
 
 export interface CrawlerMetrics {
-  /** По убыванию заходов. */
+  /** По убыванию прочитанных страниц, затем всех заходов. */
   bots: CrawlerBotSummary[];
 }
 
@@ -63,31 +62,58 @@ export function aggregateCrawlerVisits(
     s.error += r.error;
     by.set(r.bot, s);
   }
-  return { bots: [...by.values()].sort((a, b) => b.hits - a.hits) };
+  const bots = [...by.values()].sort(
+    (a, b) => pagesRead(b) - pagesRead(a) || b.hits - a.hits,
+  );
+  return { bots };
 }
+
+// Страница — то, что читает человек; файл — то, что браузер (и робот, как
+// браузер) догружает, чтобы её нарисовать, плюс robots.txt и sitemap.
+export const CRAWLER_READ_PAGES: readonly CrawlerPage[] = [
+  'home',
+  'articles',
+  'tests',
+  'other',
+];
+
+const sumOf = (s: CrawlerBotSummary, pages: readonly CrawlerPage[]) =>
+  pages.reduce((a, p) => a + s.pages[p], 0);
+export const pagesRead = (s: CrawlerBotSummary) => sumOf(s, CRAWLER_READ_PAGES);
+export const filesFetched = (s: CrawlerBotSummary) =>
+  s.pages.render + s.pages.service;
 
 const PAGE_LABEL: Record<CrawlerPage, string> = {
   home: 'главная',
   articles: 'статьи',
   tests: 'тесты',
-  service: 'служебные файлы для роботов',
-  render: 'файлы для отрисовки страниц',
+  service: 'robots.txt и карта сайта',
+  render: 'файлы оформления',
   other: 'другие страницы',
 };
 
-const times = (n: number) => `${n} ${plural(n, 'заход', 'захода', 'заходов')}`;
+const pagesText = (n: number) =>
+  `${n} ${plural(n, 'страница', 'страницы', 'страниц')}`;
+const pagesAcc = (n: number) =>
+  `${n} ${plural(n, 'страницу', 'страницы', 'страниц')}`;
+const filesText = (n: number) => `${n} ${plural(n, 'файл', 'файла', 'файлов')}`;
 
 function botLine(s: CrawlerBotSummary): string {
-  const pages = CRAWLER_PAGES.filter((p) => s.pages[p] > 0)
+  const read = CRAWLER_READ_PAGES.filter((p) => s.pages[p] > 0)
     .map((p) => `${PAGE_LABEL[p]} ${s.pages[p]}`)
     .join(', ');
+  const files = filesFetched(s);
+  const head = [
+    pagesText(pagesRead(s)) + (read ? ` (${read})` : ''),
+    files > 0 ? `+ ${filesText(files)}` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
   const site = s.practice > 0 ? `; на визитке ${s.practice}` : '';
-  const lines = [
-    `• ${crawlerLabel(s.bot)} — ${times(s.hits)}: ${pages}${site}`,
-  ];
+  const lines = [`• ${crawlerLabel(s.bot)} — ${head}${site}`];
   const notes = [
     s.redirect > 0 ? `переадресовано ${s.redirect}` : '',
-    s.missing > 0 ? `страница не найдена ${s.missing}` : '',
+    s.missing > 0 ? `не найдено ${s.missing}` : '',
     s.limited > 0 ? `отказ «слишком часто» ${s.limited}` : '',
     s.error > 0 ? `ошибка сервера ${s.error}` : '',
   ].filter(Boolean);
@@ -97,7 +123,7 @@ function botLine(s: CrawlerBotSummary): string {
 
 /** Текстовый блок для /stats. Чистая функция. */
 export function formatCrawlerMetrics(m: CrawlerMetrics): string {
-  const lines = ['🤖 <b>Роботы нейросетей</b>'];
+  const lines = ['🤖 <b>Роботы нейросетей и поисковиков</b>'];
   const days = `${CRAWLER_WINDOW_DAYS} ${plural(CRAWLER_WINDOW_DAYS, 'день', 'дня', 'дней')}`;
   if (m.bots.length === 0) {
     lines.push(
@@ -106,11 +132,18 @@ export function formatCrawlerMetrics(m: CrawlerMetrics): string {
     );
     return lines.join('\n');
   }
-  const total = m.bots.reduce((a, b) => a + b.hits, 0);
+  const pages = m.bots.reduce((a, b) => a + pagesRead(b), 0);
+  const files = m.bots.reduce((a, b) => a + filesFetched(b), 0);
   const n = m.bots.length;
   lines.push(
-    `За ${days}: ${times(total)} от ${n} ${plural(n, 'робота', 'роботов', 'роботов')}.`,
+    `За ${days} ${n} ${plural(n, 'робот прочитал', 'робота прочитали', 'роботов прочитали')} ${pagesAcc(pages)} сайта.`,
   );
+  if (files > 0) {
+    lines.push(
+      `Ещё ${filesText(files)} — служебные: картинки, стили, код, robots.txt и карта сайта. ` +
+        'Робот, как браузер, догружает их вместе со страницей — это норма.',
+    );
+  }
   for (const s of m.bots) lines.push(botLine(s));
   if (m.bots.some((s) => s.limited > 0 || s.error > 0)) {
     lines.push(

@@ -3,6 +3,7 @@
 // мокается — образец auth-health-metrics.service.spec.ts.
 import { ClientErrorMetricsService } from './client-error-metrics.service';
 import { CLIENT_ERROR_SECTIONS } from '../api/client-error-section';
+import { THEIRS_CAUSES } from '../api/client-error-side';
 
 describe('ClientErrorMetricsService.getMetrics', () => {
   const build = (rows: Array<Record<string, unknown>>) => {
@@ -34,6 +35,15 @@ describe('ClientErrorMetricsService.getMetrics', () => {
         miniapp_week: 18n,
         repeats_week: 57n,
         unlogged_week: 4n,
+        ours_day: 2n,
+        ours_week: 7n,
+        network_week: 20n,
+        timeout_week: 3n,
+        http4xx_theirs_week: 5n,
+        stale_chunk_week: 1n,
+        auth_user_week: 2n,
+        server_reported_week: 2n,
+        unknown_week: 3n,
       },
     ]);
     await expect(service.getMetrics()).resolves.toEqual({
@@ -58,6 +68,17 @@ describe('ClientErrorMetricsService.getMetrics', () => {
       bySource: { webapp: 22, miniapp: 18 },
       repeatsWeek: 57,
       unloggedWeek: 4,
+      oursDay: 2,
+      oursWeek: 7,
+      unknownWeek: 3,
+      theirsWeek: {
+        network: 20,
+        timeout: 3,
+        http4xx: 5,
+        stale_chunk: 1,
+        auth_user: 2,
+        server_reported: 2,
+      },
     });
   });
 
@@ -85,6 +106,17 @@ describe('ClientErrorMetricsService.getMetrics', () => {
       bySource: { webapp: 0, miniapp: 0 },
       repeatsWeek: 0,
       unloggedWeek: 0,
+      oursDay: 0,
+      oursWeek: 0,
+      unknownWeek: 0,
+      theirsWeek: {
+        network: 0,
+        timeout: 0,
+        http4xx: 0,
+        stale_chunk: 0,
+        auth_user: 0,
+        server_reported: 0,
+      },
     });
   });
 
@@ -131,6 +163,22 @@ describe('ClientErrorMetricsService.getMetrics', () => {
     for (const s of expected) {
       expect(sql).toContain(`meta->>'section' = '${s}')::bigint AS ${s}_week`);
     }
+  });
+
+  // Правило №4: причина «не нашей стороны» без колонки здесь пропала бы из
+  // /stats — а личку она не будит, то есть не была бы видна нигде.
+  it('причины «не нашей стороны» — ровно THEIRS_CAUSES, у каждой свой FILTER', async () => {
+    const { service, queryRaw } = build([]);
+    const metrics = await service.getMetrics();
+    expect(Object.keys(metrics.theirsWeek).sort()).toEqual(
+      [...THEIRS_CAUSES].sort(),
+    );
+    const sql = (queryRaw.mock.calls[0][0] as string[]).join('?');
+    for (const c of THEIRS_CAUSES) {
+      expect(sql).toContain(`meta->>'cause' = '${c}'`);
+    }
+    // Вход считается без «не нашей» стороны: обрыв сети при входе — не авария.
+    expect(sql).toContain(`COALESCE(meta->>'side', 'ours') = 'ours'`);
   });
 });
 

@@ -8,38 +8,59 @@
 /* Знак блока сверки — строчный 44×24 у заголовка. */
 .tc-block-sign { display: flex; flex: none; }
 
-/* ── Форма «Новый клиент» и итог ─────────────────────────────────────────── */
-.tc-add {
-  --h: 240; padding: 24px 28px;
-  display: grid; grid-template-columns: 1fr auto; gap: 16px 24px; align-items: center;
-}
-/* Форма — блок между линиями (.pp-block, #1674): поля по краям колонки; свойства .pp-block — на два класса. */
-.pp-block.tc-add { display: grid; gap: 16px 24px; padding: 20px 0 24px; }
+/* ── Форма «Новый клиент»: имя serif и две плитки-переключателя; итог — квитанция ──────────── */
+.tc-add { display: flex; flex-direction: column; gap: 22px; padding: 8px 0 30px; border-bottom: 1px solid var(--paper-sunk); }
 .tc-add-name {
-  font: var(--fs-heading) var(--serif); color: var(--text); min-width: 0; width: 100%;
-  border: none; border-bottom: 1.5px solid var(--line-input); background: transparent; padding: 6px 0;
+  font: 400 var(--fs-display)/1.25 var(--serif); color: var(--text); min-width: 0; width: 100%;
+  border: none; border-bottom: 1.5px solid var(--line-input); background: transparent; padding: 8px 0 10px;
 }
 .tc-add-name:focus { outline: none; border-bottom-color: var(--accent); }
 .tc-add-name::placeholder { color: var(--text-ghost); }
-.tc-add-check { display: flex; align-items: center; gap: 10px; font-size: var(--fs-small); color: var(--text-sub); min-height: 44px; cursor: pointer; }
-.tc-add-check input { width: 18px; height: 18px; accent-color: var(--accent); }
-.tc-add-note { grid-column: 1 / -1; margin: 0; font-size: var(--fs-caption); color: var(--text-sub); }
-.pa-alert.tc-add-err { grid-column: 1 / -1; } /* сбой «Создать» — тихий лист соломы на всю ширину формы */
-/* Итог — лист неба терапевта (pp-paper), без тени: он уже бумага, не лист на бумаге. */
-.pp-paper.tc-add--done { background: oklch(0.915 0.03 var(--h)); box-shadow: none; border-radius: var(--r-16); }
-.tc-add-done { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.tc-add-done-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.tc-add-done-title { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.tc-add-done-sign .pp-art { width: 60px; height: 32px; }
-.tc-add-done-name { margin: 0; font: 400 clamp(28px, 5vw, 44px)/1.1 var(--serif); overflow-wrap: break-word; }
-.tc-add--done .ds-sub, .tc-add--done .ds-label { color: var(--text-sub); } /* на небе --text-faint 4.33:1 (L6) */
+.tc-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+/* Невыбранная — обводка и светлый тон оттенка, выбранная — заливка плитки (pp-paper) и галочка. */
+.tc-opt {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 84px; padding: 16px 20px;
+  text-align: left; cursor: pointer; font: inherit; color: var(--text);
+  border-radius: var(--r-16); border: 1.5px solid oklch(0.86 0.045 var(--h)); background: oklch(0.965 0.012 var(--h));
+}
+.tc-opt.pp-paper { background: oklch(0.915 0.03 var(--h)); }
+.tc-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tc-opt .gr-mark .pp-art--row { width: 44px; height: auto; }
+.tc-opt-text b { display: block; font: 400 var(--fs-heading)/1.2 var(--serif); }
+.tc-opt-text .ds-sub { display: block; margin-top: 3px; color: var(--text-sub); }
+.tc-radio { position: relative; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--text-sub); box-sizing: border-box; }
+.tc-opt[aria-checked="true"] .tc-radio { border: 0; background: var(--accent); }
+.tc-opt[aria-checked="true"] .tc-radio::after {
+  content: ''; position: absolute; left: 7px; top: 4px; width: 6px; height: 11px;
+  border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.tc-add-note { margin: -8px 0 0; font-size: var(--fs-small); color: var(--text-sub); max-width: 65ch; }
+.tc-add-actions { display: flex; align-items: center; gap: 22px; }
+.tc-add-actions .ds-link, .tc-receipt .ds-link { min-height: 44px; }
+/* Квитанция: лист оттенка (солома — приглашение), крупный знак слева, тело под заголовком. */
+.pp-paper.tc-receipt {
+  --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); /* линия на листе оттенка, как у SignGroup */
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 20px; max-width: 640px; box-sizing: border-box;
+  padding: 26px 30px 24px; margin: 4px 0 30px; border-radius: var(--r-16); background: oklch(0.915 0.03 var(--h));
+}
+.tc-receipt-sign { grid-row: span 2; align-self: start; padding-top: 4px; }
+.tc-receipt-sign .pp-art--row { width: 76px; height: auto; }
+.tc-receipt-name { margin: 2px 0 0; font: 400 var(--fs-display)/1.15 var(--serif); overflow-wrap: break-word; }
+.tc-receipt-body { grid-column: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 10px; min-width: 0; }
+.tc-receipt .ds-sub, .tc-receipt .ds-label { color: var(--text-sub); } /* на бумаге --text-faint ниже 4.5:1 (L6) */
+.tc-code-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tc-code { font: 30px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .12em; color: var(--text); user-select: all; word-break: break-all; }
+.tc-code-url { overflow-wrap: anywhere; }
+.tc-receipt-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+.tc-receipt-note { margin: 0; max-width: 65ch; }
+.tc-receipt-foot { display: flex; align-items: center; gap: 22px; align-self: stretch; padding-top: 14px; border-top: 1px solid var(--sg-rule); }
+.pa-alert.tc-add-err { margin: 0; } /* сбой «Создать» — тихий лист соломы на всю ширину формы */
+/* Ссылка-приглашение строкой (OfflineInviteCard): адрес и кнопки рядом. */
 .tc-invite { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .tc-invite code {
   flex: 1; min-width: 200px; font: var(--fs-caption) monospace; color: var(--text-sub);
   background: var(--paper-sunk); padding: 9px 13px; border-radius: 8px; word-break: break-all;
 }
-.tc-add--done .tc-invite code { background: var(--surface); }
-.tc-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 /* Сверка «Это тот же человек?» (shared/src/therapy/CardClaimBanner.tsx) — блок .pp-block между линиями, знак у заголовка. */
 .pp-block.tc-claim { gap: 0; padding: 16px 0; }
 .tc-claim + .tc-claim { border-top: 0; }
@@ -69,9 +90,17 @@
 .tc-error { margin-top: 4px; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tc-add { grid-template-columns: 1fr; padding: 20px; }
-  .pp-block.tc-add { padding: 16px 0 20px; }
   .tc-add-name { font-size: var(--fs-heading); } /* подсказка «Имя клиента, например Анна К.» целиком в 343px */
+  .tc-choice { gap: 10px; }
+  .tc-opt { min-height: 72px; padding: 14px 16px; }
+  .tc-add-actions { justify-content: space-between; }
+  .tc-add-actions .ds-btn { flex: 1; min-height: 48px; }
+  .pp-paper.tc-receipt { padding: 20px 18px; gap: 4px 14px; }
+  .tc-receipt-sign .pp-art--row { width: 60px; }
+  .tc-receipt-name { font-size: var(--fs-heading); }
+  .tc-receipt-body { grid-column: 1 / -1; }
+  .tc-code { font-size: 26px; }
+  .ds-btn.tc-receipt-send { width: 100%; min-height: 48px; }
   .ds-btn.tc-hero-add { min-height: 44px; padding: 0 14px; font-size: var(--fs-small); }
   .tc-papers { grid-template-columns: minmax(0, 1fr); }
   .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile { min-height: 64px; padding-top: 10px; padding-bottom: 10px; }

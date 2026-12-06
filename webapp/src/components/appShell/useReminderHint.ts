@@ -20,8 +20,8 @@ export function useReminderHint(active: boolean): { state: ReminderHintState; se
         setSettings(s);
         setState(shouldShowReminderHint(hasReminderHintSeen(), s) ? 'show' : 'skip');
       })
-      .catch(() => {
-        reportClientError({ message: 'reminder hint: настройки не загрузились', section: 'appshell.bootstrap' });
+      .catch((e: unknown) => {
+        reportClientError({ message: 'reminder hint: настройки не загрузились', section: 'appshell.bootstrap', error: e });
         if (alive) setState('skip');
       });
     return () => { alive = false; };

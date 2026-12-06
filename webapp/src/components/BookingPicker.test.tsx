@@ -404,7 +404,7 @@ describe('BookingPicker — занятый слот и ошибки API', () => 
     // Форма для INTRO_15 несёт свою ссылку на @kotlarewski (PR C) — берём
     // ссылку именно из текста ошибки, не первую попавшуюся на странице.
     expect(within(errorNote).getByRole('link', { name: '@kotlarewski' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'booking submit failed: HTTP 500', section: 'booking' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'booking submit failed', section: 'booking', error: expect.objectContaining({ status: 500 }) });
   });
 });
 

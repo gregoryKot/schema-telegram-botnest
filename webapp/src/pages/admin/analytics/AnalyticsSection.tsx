@@ -10,7 +10,7 @@ import { Pills } from './ui';
 type Sub = 'main' | 'therapists' | 'people' | 'search' | 'report';
 const SUBS: { id: Sub; label: string }[] = [
   { id: 'main', label: 'Главное' }, { id: 'therapists', label: 'Терапевты' },
-  { id: 'people', label: 'Люди' }, { id: 'search', label: 'Поисковики' }, { id: 'report', label: 'Все цифры' },
+  { id: 'people', label: 'Люди' }, { id: 'search', label: 'Поиск и роботы' }, { id: 'report', label: 'Все цифры' },
 ];
 const WINDOWS = ADMIN_ANALYTICS_DAYS.map((d) => ({ id: d, label: `${d} дней` }));
 

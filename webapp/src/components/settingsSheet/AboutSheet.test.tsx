@@ -15,14 +15,14 @@ const setup = () => render(<MemoryRouter><AboutSection /></MemoryRouter>);
 describe('AboutSection', () => {
   it('в списке настроек — только строка, развёрнутого текста нет', () => {
     setup();
-    expect(screen.getByRole('button', { name: /О приложении/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Зачем это всё/ })).toBeTruthy();
     expect(screen.queryByText(WHY_TERM)).toBeNull();
     expect(screen.queryByText('Пять потребностей')).toBeNull();
   });
 
   it('нажатие открывает лист: «зачем», все пять потребностей, ссылки, оговорка', () => {
     setup();
-    fireEvent.click(screen.getByRole('button', { name: /О приложении/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Зачем это всё/ }));
     expect(screen.getByText(WHY_TERM)).toBeTruthy();
     for (const n of NEEDS_EXPLAINER) expect(screen.getByText(new RegExp(n.name))).toBeTruthy();
     expect(screen.getByText(/@SchemeHappens/)).toBeTruthy();
@@ -31,9 +31,9 @@ describe('AboutSection', () => {
 
   it('«Закрыть» убирает лист, строка остаётся', async () => {
     setup();
-    fireEvent.click(screen.getByRole('button', { name: /О приложении/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Зачем это всё/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Закрыть' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(screen.getByRole('button', { name: /О приложении/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Зачем это всё/ })).toBeTruthy();
   });
 });

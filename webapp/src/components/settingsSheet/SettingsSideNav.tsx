@@ -1,6 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 import type { SettingsNavItem } from './settingsNav';
 import { activeSectionId } from './activeSection';
+import { hueStyle } from '../../lib/tone';
 
 /** Линия чтения от верха прокрутки: пункт оглавления кладёт заголовок раздела на 16px (scroll-margin-top). */
 const READ_LINE = 48;
@@ -24,7 +25,8 @@ function useActiveSection(ids: readonly string[], scrollRef: RefObject<HTMLEleme
   return active;
 }
 
-/** Оглавление листа на ≥1024: пункты текстом, у раздела под линией чтения — черта акцента (aria-current). */
+/** Оглавление листа: на ≥1024 колонка слева, уже — полоса вкладок над листами; у пункта метка оттенка его листа,
+ *  у раздела под линией чтения — черта акцента (aria-current). */
 export function SettingsSideNav({ items, onPick, scrollRef }: {
   items: readonly SettingsNavItem[]; onPick: (id: string) => void; scrollRef: RefObject<HTMLElement | null>;
 }) {
@@ -33,8 +35,8 @@ export function SettingsSideNav({ items, onPick, scrollRef }: {
     <nav className="settings-sidenav" aria-label="Разделы настроек">
       {items.map((n) => (
         <button key={n.id} type="button" data-target={n.id} onClick={() => onPick(n.id)}
-          aria-current={n.id === active ? 'location' : undefined} className="settings-sidenav-item st-navitem">
-          {n.label}
+          aria-current={n.id === active ? 'location' : undefined} className="settings-sidenav-item st-navitem" style={hueStyle(n.hue)}>
+          <i className="st-nav-mark" aria-hidden="true" />{n.label}
         </button>
       ))}
     </nav>

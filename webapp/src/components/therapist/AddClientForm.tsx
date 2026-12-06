@@ -1,93 +1,67 @@
-import { TherapistInviteShare } from '../../share/TherapistInviteShare';
+import type { ReactNode } from 'react';
 import { CLIENT_NAME_MAX } from '../../../../shared/src/limits/textLimits';
-import { CopyFailedHint } from '../../../../shared/src/components/CopyFailedHint';
-import { InviteCodeBox } from '../../../../shared/src/therapy/InviteCodeBox';
 import type { useAddClient } from './useAddClient';
 import { SignArt } from '../art/SignArt';
 import { BrandMark } from '../art/BrandMark';
 import { PaperAlert } from '../paper/PaperAlert';
-import { INVITE_SIGN } from './cabinetLook';
+import { hueStyle } from '../../lib/tone';
+import { INVITE_SIGN, INVITES_LOOK } from './cabinetLook';
+import { CLIENT_STATE_HUE } from './clientStateLook';
+import { AddClientReceipt } from './AddClientReceipt';
 import '../../styles/therapist-clients.css';
 
 interface Props {
   addClient: ReturnType<typeof useAddClient>;
+  /** «Отмена» — только когда под формой есть список; при пустом списке форма и есть экран. */
+  cancelable?: boolean;
 }
 
-// Открыта ли форма, решает useAddClient (`open`). Вид (b29): форма — светлый лист с тенью слоем неба, сбой — PaperAlert
-// без «Повторить» (повтор — та же «Создать»); итог — лист неба, у имени знак: приглашение — Talk, офлайн-карточка — BrandMark.
-export function AddClientForm({ addClient }: Props) {
-  const {
-    name: addName, setName: setAddName,
-    withInvite, setWithInvite,
-    created: addCreated, submitting: addSubmitting, error: addError, copied: addCopied, copyFailed: addCopyFailed, valid: addValid,
-    inputRef: addInputRef,
-    submit: submitAddClient, reset: resetAddClient, close: closeAddClient, copyInvite: copyAddInvite,
-  } = addClient;
+function Choice({ on, hue, sign, title, sub, onPick }: { on: boolean; hue: number; sign: ReactNode; title: string; sub: string; onPick: () => void }) {
+  return (
+    <button type="button" role="radio" aria-checked={on} className={on ? 'tc-opt pp-paper' : 'tc-opt'} style={hueStyle(hue)} onClick={onPick}>
+      <span className="gr-mark" aria-hidden="true">{sign}</span>
+      <span className="tc-opt-text"><b>{title}</b><span className="ds-sub">{sub}</span></span>
+      <span className="tc-radio" aria-hidden="true" />
+    </button>
+  );
+}
 
-  if (addCreated) {
-    const invite = addCreated.invite;
-    return (
-      <div className="pp-paper tc-add tc-add--done">
-        <div className="tc-add-done">
-          <div className="tc-add-done-head">
-            <div className="tc-add-done-title">
-              <div className="ds-eyebrow">{invite ? 'Приглашение создано' : 'Клиент добавлен'}</div>
-              <h2 className="tc-add-done-name">{addCreated.name}</h2>
-            </div>
-            <span className="tc-block-sign tc-add-done-sign" aria-hidden="true">
-              {invite ? <SignArt sign={INVITE_SIGN} size="row" /> : <BrandMark size={40} simple bare />}
-            </span>
-          </div>
-          {invite ? (
-            <div>
-              <div className="ds-label">Ссылка-приглашение</div>
-              <div className="tc-invite">
-                <code>{invite.url}</code>
-                <button className="ds-btn ds-btn--sm" onClick={copyAddInvite}>
-                  {addCopied ? '✓ Скопировано' : 'Скопировать'}
-                </button>
-                <TherapistInviteShare invite={invite} />
-              </div>
-              <CopyFailedHint show={addCopyFailed} />
-              <InviteCodeBox code={invite.code} />
-              <p className="ds-sub">Карточка с этим именем появится в списке, когда клиент подключится. До этого — в блоке «Ждут подключения».</p>
-            </div>
-          ) : (
-            <p className="ds-sub">Добавлен как офлайн-клиент — записи и концептуализация без аккаунта в приложении.</p>
-          )}
-          <div className="tc-actions">
-            <button className={`ds-btn ds-btn--sm${invite ? ' ds-btn--secondary' : ''}`} onClick={resetAddClient}>Добавить ещё</button>
-            <button className="ds-btn ds-btn--sm ds-btn--secondary" onClick={closeAddClient}>к списку</button>
-          </div>
-        </div>
-      </div>
-    );
-  }
+// Открыта ли форма, решает useAddClient (`open`). Форма — имя и две плитки-переключателя (приглашение на соломе,
+// карточка без аккаунта — оттенком «без приложения»); итог — квитанция (AddClientReceipt).
+export function AddClientForm({ addClient, cancelable = false }: Props) {
+  const { name, setName, withInvite, setWithInvite, created, submitting, error, valid, inputRef, submit, close } = addClient;
+  if (created) return <AddClientReceipt addClient={addClient} />;
 
   return (
-    <div className="pp-block tc-add">
+    <section className="tc-add" aria-label="Новый клиент">
+      <div className="ds-eyebrow">Новый клиент</div>
       <input
         className="tc-add-name"
-        id="add-client-name" ref={addInputRef}
+        id="add-client-name" ref={inputRef}
         aria-label="Имя клиента"
-        value={addName}
-        onChange={e => setAddName(e.target.value)}
-        onKeyDown={e => e.key === 'Enter' && submitAddClient()}
+        value={name}
+        onChange={e => setName(e.target.value)}
+        onKeyDown={e => e.key === 'Enter' && submit()}
         placeholder="Имя клиента, например Анна К."
         autoComplete="off"
         maxLength={CLIENT_NAME_MAX}
       />
-      <button className="ds-btn ds-btn--accent" onClick={submitAddClient} disabled={!addValid || addSubmitting}>
-        {addSubmitting ? '...' : withInvite ? 'Создать приглашение' : 'Создать карточку'}
-      </button>
-      <label className="tc-add-check">
-        <input type="checkbox" checked={withInvite} onChange={e => setWithInvite(e.target.checked)} />
-        Пригласить в приложение (ссылка и код)
-      </label>
+      <div className="tc-choice" role="radiogroup" aria-label="Как вести клиента">
+        <Choice on={withInvite} hue={INVITES_LOOK.hue} sign={<SignArt sign={INVITE_SIGN} size="row" />}
+          title="Пригласить в приложение" sub="Клиент получит ссылку и код" onPick={() => setWithInvite(true)} />
+        <Choice on={!withInvite} hue={CLIENT_STATE_HUE.offline} sign={<BrandMark size={34} simple bare />}
+          title="Только карточка" sub="Записи без аккаунта клиента" onPick={() => setWithInvite(false)} />
+      </div>
       {withInvite && (
-        <p className="tc-add-note">Офлайн-карточка не создаётся: карточка с этим именем появится, когда клиент подключится по ссылке или коду</p>
+        <p className="tc-add-note">Карточка с этим именем появится, когда клиент подключится по ссылке или коду</p>
       )}
-      {addError && <PaperAlert className="tc-add-err" title={addError} />}
-    </div>
+      {error && <PaperAlert className="tc-add-err" title={error} />}
+      <div className="tc-add-actions">
+        <button type="button" className="ds-btn" onClick={submit} disabled={!valid || submitting}>
+          {submitting ? '...' : withInvite ? 'Создать приглашение' : 'Создать карточку'}
+        </button>
+        {cancelable && <button type="button" className="ds-link" onClick={close}>Отмена</button>}
+      </div>
+    </section>
   );
 }

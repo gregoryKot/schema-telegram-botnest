@@ -26,10 +26,10 @@ export function usePlanItems(clientId: UserId) {
   const fetchPlan = () => {
     api.getTherapyPlan(clientId).then(
       (list) => { if (alive.current) setItems(list); },
-      () => {
+      (e: unknown) => {
         if (!alive.current) return;
         setFailed(true);
-        reportClientError({ message: 'therapy plan load failed', section: 'therapist.plan' });
+        reportClientError({ message: 'therapy plan load failed', section: 'therapist.plan', error: e });
       },
     );
   };
@@ -47,8 +47,8 @@ export function usePlanItems(clientId: UserId) {
     try {
       await work();
       return true;
-    } catch {
-      reportClientError({ message: 'therapy plan change failed', section: 'therapist.plan' });
+    } catch (e) {
+      reportClientError({ message: 'therapy plan change failed', section: 'therapist.plan', error: e });
       if (alive.current) setError(failText);
       return false;
     } finally {

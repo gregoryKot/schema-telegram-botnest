@@ -12,8 +12,8 @@ export function SafePlaceRemove({ onRemoved }: { onRemoved: () => void }) {
     setFailed(false);
     try {
       await api.deleteSafePlace();
-    } catch {
-      reportClientError({ message: 'safe place: удаление не прошло', section: 'exercises' });
+    } catch (e) {
+      reportClientError({ message: 'safe place: удаление не прошло', section: 'exercises', error: e });
       setFailed(true);
       return false;
     }

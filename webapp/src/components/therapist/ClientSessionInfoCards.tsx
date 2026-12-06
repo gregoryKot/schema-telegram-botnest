@@ -6,8 +6,8 @@ import { sessionInputHint, sessionToSave, startDateHint } from '../../../../shar
 import { nextSessionLabel } from './clientSheetHelpers';
 import type { ClientDetail } from './clientSheetTypes';
 import { EditFormActions } from './EditFormActions';
-
 interface Props { selectedClient: TherapyClientSummary; detail: ClientDetail }
+const Key = ({ k }: { k: string }) => <span className="tk-field-key" aria-hidden="true">{k}</span>; // подпись строки-поля в сетке .tk-fields
 
 /** Строки блока «Встречи» (шапка карточки): ключ, значение и тихая ссылка одной строкой (#2047); незаполненное —
  *  тихо (tk-meet-none, --text-sub), без красного — «Не установлена» читалась тревогой. Правка — на месте строки. */
@@ -17,11 +17,11 @@ export function NextSessionCard({ selectedClient, detail }: Props) {
   const upcoming = upcomingSession(selectedClient.nextSession, days);
   const hint = sessionInputHint(localNextSession);
   return (
-    <div className="tk-meet-row">
+    <div className={editingNextSession ? 'tk-meet-row tk-meet-row--edit' : 'tk-meet-row'}>
       <span className="tk-meet-key">Следующая сессия</span>
       {editingNextSession ? (
         <div className="tk-edit-form">
-          <SessionDateTimeFields className="ds-input" value={localNextSession} onChange={setLocalNextSession} renderDate={(d) => <DateField {...d} />} />
+          <div className="tk-fields"><SessionDateTimeFields className="ds-input" value={localNextSession} onChange={setLocalNextSession} renderDate={(d) => <><Key k="День" /><DateField {...d} /><Key k="Время" /></>} /></div>
           <EditFormActions saving={sessionInfoSaving} error={sessionInfoError} hint={hint} onCancel={() => setEditingNextSession(false)}
             onSave={async () => { if (await saveSessionInfo({ nextSession: sessionToSave(localNextSession) })) setEditingNextSession(false); }} />
         </div>
@@ -41,11 +41,11 @@ export function StartDateCard({ selectedClient, detail }: Props) {
   const start = selectedClient.therapyStartDate;
   const hint = startDateHint(localStartDate);
   return (
-    <div className="tk-meet-row">
+    <div className={editingStartDate ? 'tk-meet-row tk-meet-row--edit' : 'tk-meet-row'}>
       <span className="tk-meet-key">Начало терапии</span>
       {editingStartDate ? (
         <div className="tk-edit-form">
-          <DateField label="Начало терапии" max={todayStr()} value={localStartDate} onChange={setLocalStartDate} />
+          <div className="tk-fields"><Key k="День" /><DateField label="Начало терапии" max={todayStr()} value={localStartDate} onChange={setLocalStartDate} /></div>
           <EditFormActions saving={sessionInfoSaving} error={sessionInfoError} hint={hint} onCancel={() => setEditingStartDate(false)}
             onSave={async () => { if (await saveSessionInfo({ therapyStartDate: localStartDate || null })) setEditingStartDate(false); }} />
         </div>

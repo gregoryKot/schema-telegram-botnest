@@ -9,7 +9,7 @@ import type { PaletteInput } from './paletteInput';
 const PLAN_SEARCH_DAYS = 365;
 const EMPTY: PaletteInput['own'] = { tasks: [], plans: [] };
 /** Сбой загрузки строк не показывается (их просто нет), но уходит отчётом наверх. */
-const failed = (what: string) => () => reportClientError({ message: `search: ${what} не загрузились`, section: 'commandPalette' });
+const failed = (what: string) => (e: unknown) => reportClientError({ message: `search: ${what} не загрузились`, section: 'commandPalette', error: e });
 
 export function usePaletteClientData(therapist: boolean, cabinet: boolean): { clients: TherapyClientSummary[]; casework: CaseworkTitle[]; own: PaletteInput['own']; articles: ArticleSummary[] } {
   const [clients, setClients] = useState<TherapyClientSummary[]>([]);

@@ -12,5 +12,16 @@
 .tk-meet-editor .tk-eyebrow-link:hover, .tk-meet-editor .tk-eyebrow-link:focus-visible { color: var(--text); text-decoration: underline; }
 .tk-meet-editor { max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
 .tk-meet-editor .tk-meet { align-self: stretch; }
-.tk-meet-editor .tk-eyebrow-link { margin-block: 0; }
+.tk-meet-editor .tk-eyebrow-link { align-self: flex-end; margin-block: 4px 0; }
+/* Открытая строка — форма: подпись строки eyebrow-ом, поля — строки на линиях «подпись слева тихо, значение справа». */
+.tk-meet-row.tk-meet-row--edit { flex-direction: column; align-items: stretch; gap: 0; padding: 14px 0 16px; }
+.tk-meet-row--edit > .tk-meet-key { flex: none; font-size: var(--fs-caption); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-sub); }
+.tk-meet-row--edit > .tk-edit-form { flex: none; gap: 0; margin-top: 4px; }
+.tk-fields { display: grid; grid-template-columns: calc(9.5em + 12px) minmax(0, 1fr); align-items: center; font-size: var(--fs-small); } /* подпись — как .tk-meet-key + зазор */
+.tk-fields > * { box-sizing: border-box; min-height: 48px; border-bottom: 1px solid var(--paper-sunk); }
+.tk-field-key { display: flex; align-items: center; font-size: var(--fs-small); color: var(--text-sub); }
+.tk-fields > .ds-date, .tk-fields > .ds-input { width: 100%; height: 48px; padding: 0; font-size: var(--fs-body); }
+.tk-fields > .ds-input:focus { border-bottom-color: var(--accent); }
+.tk-meet-row--edit .tk-edit-actions { align-items: center; gap: 16px; margin-top: 14px; }
+.tk-meet-row--edit .tk-days { margin-top: 10px; }
 .tk-offline + .tk-meta::before { content: '· '; }

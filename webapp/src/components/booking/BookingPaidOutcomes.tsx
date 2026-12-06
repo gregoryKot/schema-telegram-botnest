@@ -25,7 +25,7 @@ export function BookingPaidAccepted() {
  */
 export function BookingManageLinkIncomplete() {
   useEffect(() => {
-    reportClientError({ message: 'booking manage page: ссылка управления открыта без токена', section: 'booking' });
+    reportClientError({ message: 'booking manage page: ссылка управления открыта без токена', section: 'booking', cause: 'invariant' });
   }, []);
   return (
     <OutcomeBody

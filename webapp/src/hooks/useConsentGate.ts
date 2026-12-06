@@ -28,8 +28,8 @@ export function useConsentGate() {
         }
         finish(d.accepted ? 'renew' : 'needed');
       })
-      .catch(() => {
-        reportClientError({ message: 'consent gate: проверка согласий не удалась', section: 'appshell.bootstrap' });
+      .catch((e: unknown) => {
+        reportClientError({ message: 'consent gate: проверка согласий не удалась', section: 'appshell.bootstrap', error: e });
         finish('done');
       });
     return () => { alive = false; };

@@ -1,4 +1,8 @@
 import { type ClientErrorFlood, floodLines } from './client-error-flood.format';
+import {
+  type ClientErrorSideCounts,
+  sideLines,
+} from './client-error-side.format';
 
 // Блок «Поломки на клиенте» для /stats (правило №8). Чистый форматтер, тест
 // с пустой БД. Отчёт клиента о поломке (POST /api/client-errors) — событие
@@ -7,7 +11,8 @@ import { type ClientErrorFlood, floodLines } from './client-error-flood.format';
 // Раздел auth — отдельная явная строка, а не просто пункт списка по разделам:
 // это единственный клиентский свидетель для «вход сломан ДО того, как запрос
 // вообще дошёл до guard'а» (инцидент 2026-08-08, auth-health-metrics.format.ts).
-export interface ClientErrorMetrics extends ClientErrorFlood {
+export interface ClientErrorMetrics
+  extends ClientErrorFlood, ClientErrorSideCounts {
   totalDay: number;
   totalWeek: number;
   authDay: number;
@@ -63,11 +68,13 @@ export function formatClientErrorMetrics(m: ClientErrorMetrics): string {
       `${m.totalWeek} за неделю.`,
   );
 
+  lines.push(...sideLines(m));
+
   // Вход — всегда отдельной строкой, даже при нуле: иначе он теряется среди
   // остальных разделов ровно тогда, когда это важнее всего заметить.
   lines.push(
     m.authWeek > 0
-      ? `Вход не срабатывал на телефоне у пользователя: ${m.authDay} раз ` +
+      ? `Вход не срабатывал у пользователя по нашей причине: ${m.authDay} раз ` +
           `за сутки, ${m.authWeek} за неделю — это значит, что вход ` +
           'сломан на стороне приложения, а не у конкретного человека.'
       : 'Вход ни разу не ломался на стороне приложения.',

@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { TherapistNote } from '../../../../shared/src/apiTypes';
 import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
-import { indexShift, isLongNote, isOverviewEmpty, latestNote, pastLabel, pictureHasRows, planBlock } from './overviewWorkModel';
+import { indexShift, isLongNote, isOverviewEmpty, latestNote, overviewPathText, pastLabel, pictureHasRows, planBlock } from './overviewWorkModel';
+import type { TherapyPath } from '../../../../shared/src/therapy/path/pathModel';
 
 const today = '2026-12-03';
 const note = (id: number, date: string, createdAt = `${date}T10:00:00Z`) => ({ id, date, createdAt, text: '' }) as unknown as TherapistNote;
@@ -96,5 +97,25 @@ describe('pictureHasRows', () => {
     expect(pictureHasRows(0, 0, { kind: 'empty' })).toBe(true);
     expect(pictureHasRows(0, 0, planBlock([item(1, 'active')], false))).toBe(true);
     for (const kind of ['pending', 'failed', 'idle'] as const) expect(pictureHasRows(0, 0, { kind })).toBe(false);
+    expect(pictureHasRows(0, 0, { kind: 'idle' }, 'Фаза 1 · 1-я неделя')).toBe(true);
+  });
+});
+
+describe('overviewPathText', () => {
+  const ph = (weeks: number | null, startedAt: string | null, endedAt: string | null = null) =>
+    ({ weeks, startedAt, endedAt }) as TherapyPath['phases'][number];
+  const pathOf = (startDate: string, phases: TherapyPath['phases']) => ({ startDate, phases }) as TherapyPath;
+  it('идёт вторая фаза — номер фазы и неделя из срока пути', () => {
+    const p = pathOf('2026-09-01', [ph(8, '2026-09-01', '2026-10-27'), ph(32, '2026-10-27')]);
+    expect(overviewPathText(p, '2026-12-01')).toBe('Фаза 2 · 14-я неделя из 40');
+  });
+  it('у фазы нет срока — неделя без «из N»; ни одна фаза не идёт — только неделя', () => {
+    expect(overviewPathText(pathOf('2026-09-01', [ph(null, '2026-09-01')]), '2026-09-08')).toBe('Фаза 1 · 2-я неделя');
+    expect(overviewPathText(pathOf('2026-09-01', [ph(4, null)]), '2026-09-01')).toBe('1-я неделя из 4');
+  });
+  it('пути нет, грузится или старт впереди — строки нет', () => {
+    expect(overviewPathText(null, '2026-09-01')).toBeNull();
+    expect(overviewPathText(undefined, '2026-09-01')).toBeNull();
+    expect(overviewPathText(pathOf('2026-09-10', [ph(4, null)]), '2026-09-01')).toBeNull();
   });
 });

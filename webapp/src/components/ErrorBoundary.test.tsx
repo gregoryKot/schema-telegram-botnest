@@ -7,6 +7,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { ErrorBoundary } from './ErrorBoundary';
 import { allowCrashScreen } from '../test-support/crashScreenGuard';
+import { resetChunkReloadState } from '../utils/chunkReload';
 
 const reportClientError = vi.fn();
 vi.mock('../api', () => ({
@@ -24,6 +25,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   allowCrashScreen(); // экран падения здесь рисуется намеренно
   sessionStorage.clear();
+  resetChunkReloadState();
   // React логирует краш в консоль ошибками — глушим шум теста, но не мешаем.
   consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   reloadSpy = vi.fn();
@@ -37,6 +39,7 @@ afterEach(() => {
   cleanup();
   consoleErrorSpy.mockRestore();
   sessionStorage.clear();
+  resetChunkReloadState();
 });
 
 describe('ErrorBoundary — обычный краш', () => {

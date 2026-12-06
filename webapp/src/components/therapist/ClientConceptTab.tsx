@@ -19,7 +19,7 @@ import { isConceptEmpty, type RecordRef } from './concept/conceptTabModel';
 import { useConceptRecords } from './concept/useConceptRecords';
 import { ConceptBlank } from './concept/ConceptBlank';
 import { ConceptRecordSheet } from './concept/ConceptRecordSheet';
-import { useLegacyKeys, type ConceptValues } from './concept/conceptSections';
+import { BLANK_FIELDS, useLegacyKeys, type ConceptValues } from './concept/conceptSections';
 
 interface Props {
   detail: ClientDetail; onOpenCanvas?: (mapId: number) => void; onAssign?: (preset: AssignPreset) => void;
@@ -40,11 +40,11 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
   const [record, setRecord] = useState<RecordRef | null>(null);
   const records = useConceptRecords(detail);
   const values = detail.localConcept as ConceptValues;
-  const notes = useLegacyKeys(values).filter((k) => k !== 'earlyExperience' && k !== 'triggers');
+  const notes = useLegacyKeys(values).filter((k) => !BLANK_FIELDS.includes(k));
   const guide = useConceptGuide({
     onAssign, tasks: detail.clientTasks, onOpenJournal, plan: { clientId: detail.selectedClient?.telegramId }, client: guideMarkClient(detail.selectedClient),
   });
-  const empty = isConceptEmpty({ schemaIds: detail.activeSchemaIds, modeIds: detail.activeModeIds, currentProblems: values.currentProblems, goals: values.goals, earlyExperience: values.earlyExperience, triggers: values.triggers })
+  const empty = isConceptEmpty({ schemaIds: detail.activeSchemaIds, modeIds: detail.activeModeIds, currentProblems: values.currentProblems, goals: values.goals, earlyExperience: values.earlyExperience, triggers: values.triggers, modeTransitions: values.modeTransitions })
     && notes.length === 0;
   return (
     <ConceptPaperProvider emptyScene={<SceneConceptStart />}>
@@ -79,8 +79,8 @@ function ConceptEmpty({ onAdd }: { onAdd: () => void }) {
     <section className="tcp-empty" aria-label="Концептуализация пуста">
       <span className="tcp-empty-art" aria-hidden="true"><SceneConceptStart /></span>
       <p className="tcp-empty-text">
-        Здесь схемы, режимы и цели клиента собираются в одну карту случая: видно, что включается, откуда это и над чем работать.
-        Начать удобнее со схем — по YSQ или по рассказу клиента.
+        Здесь схемы, режимы и цели собираются в одну карту случая: видно, что включается, откуда это и над чем работать.
+        Начать удобнее со схем — по YSQ или по рассказу на сессии.
       </p>
       <button type="button" className="ds-btn ds-btn--primary tcp-empty-btn" onClick={onAdd}>Добавить первую схему</button>
     </section>

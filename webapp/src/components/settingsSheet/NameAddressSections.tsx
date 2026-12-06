@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { api, type UserSettings } from '../../api';
 import { useSetAddressForm, useTr } from '../../utils/addressForm';
-import { SSection } from './ui';
+import { SField } from './ui';
 import { stepTab } from '../lineTabsModel';
 
 interface NameProps {
   value: string; onChange: (v: string) => void; displayName?: string | null; onNameChanged?: (name: string) => void; onSaved: () => void;
 }
 
-// Раздел «Имя».
+// Строка «Имя» листа «Профиль».
 export function NameSection({ value, onChange, displayName, onNameChanged, onSaved }: NameProps) {
   const tr = useTr();
   const [saving, setSaving] = useState(false);
@@ -20,7 +20,7 @@ export function NameSection({ value, onChange, displayName, onNameChanged, onSav
     catch { setError(true); } finally { setSaving(false); }
   }
   return (
-    <SSection id="s-name" label="Имя">
+    <SField id="s-name" title="Имя">
       <div className="st-row-name">
         <input className="ds-input" aria-label="Имя" value={value} onChange={e => onChange(e.target.value)}
           placeholder={tr('Твоё имя', 'Ваше имя')} maxLength={50} />
@@ -29,13 +29,14 @@ export function NameSection({ value, onChange, displayName, onNameChanged, onSav
         )}
       </div>
       {error && <div role="alert" className="st-err">Не удалось сохранить имя</div>}
-    </SSection>
+    </SField>
   );
 }
 
-// Раздел «Обращение» (ты/вы).
+// Строка «Обращение» (ты/вы) листа «Профиль».
 const FORMS = ['ty', 'vy'] as const;
 export function AddressSection({ settings, patch }: { settings: UserSettings; patch: (u: Partial<UserSettings>) => Promise<boolean> }) {
+  const tr = useTr();
   const setAddressForm = useSetAddressForm();
   const cur = settings.addressForm ?? 'ty';
   // Форма ставится сразу (интерфейс говорит по-новому без ожидания), а на отказе откатывается: patch возвращает исход.
@@ -50,7 +51,7 @@ export function AddressSection({ settings, patch }: { settings: UserSettings; pa
     e.currentTarget.parentElement?.querySelector<HTMLElement>(`[data-form="${next}"]`)?.focus();
   };
   return (
-    <SSection id="s-address" label="Обращение">
+    <SField id="s-address" title="Обращение" sub={tr('Как приложение говорит с тобой', 'Как приложение говорит с вами')}>
       {/* Выбор значения, а не раздел: варианты текстом на линии, у выбранного — черта акцента (как вкладки), без коробок и галки. */}
       <div className="st-pick" role="radiogroup" aria-label="Обращение">
         {FORMS.map(form => (
@@ -58,6 +59,6 @@ export function AddressSection({ settings, patch }: { settings: UserSettings; pa
             tabIndex={cur === form ? 0 : -1} onClick={() => pick(form)} onKeyDown={onKey}>{form === 'ty' ? 'На «ты»' : 'На «вы»'}</button>
         ))}
       </div>
-    </SSection>
+    </SField>
   );
 }

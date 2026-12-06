@@ -227,11 +227,6 @@
 .cpf-prow { grid-template-columns: 44px minmax(0, 1fr) auto auto; column-gap: 12px; }
 .cpf-prow > .ds-chev { grid-column: -1; }
 
-/* Компьютер: у секции достижений справа «→», как до волн; телефон — «›». */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .cpf-sec > .ds-head-row .ds-chev:empty::before { content: '→'; width: auto; height: auto; background: none; -webkit-mask: none; mask: none; }
-}
-
 /* «Активность» на компьютере (#925): клетка — квадрат 22px, сетка и подписи месяцев стоят у левого края в тех же
    22px-колонках (иначе клетки раздувались до ~68px на 1920). Телефон — своя сетка в client-profile-mobile.css. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {

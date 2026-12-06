@@ -33,6 +33,12 @@ describe('настройки', () => {
     }
   });
 
+  it('лист «Профиль» ищется частями, без своей строки', () => {
+    const keys = inGroup(GROUP.settings, { query: 'имя', ...CABINET }).map((r) => r.key);
+    expect(keys).toContain('setting:s-name');
+    expect(keys).not.toContain('setting:s-profile');
+  });
+
   it('«настройки» — первым весь лист, в группе не больше лимита', () => {
     const handlers = run();
     const rows = inGroup(GROUP.settings, { query: 'настройки', run: handlers });

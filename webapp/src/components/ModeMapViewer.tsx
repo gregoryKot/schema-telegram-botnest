@@ -48,7 +48,7 @@ function ViewBtn({ children, onClick, active }: { children: React.ReactNode; onC
 export const ModeMapReadOnly = ({ map }: { map: ClientModeMap }) => (
   <ReactFlowProvider><ClientWheelProvider ratings={map.needRatings}><Canvas map={map} /></ClientWheelProvider></ReactFlowProvider>);
 
-const reportViewerFailure = (what: string) => reportClientError({ message: `mode map viewer: ${what} load failed`, section: 'modeMap.viewer' });
+const reportViewerFailure = (what: string, error: unknown) => reportClientError({ message: `mode map viewer: ${what} load failed`, section: 'modeMap.viewer', error });
 
 /** Read-only viewer of the client's own mode maps. */
 export function ModeMapViewer() {
@@ -61,13 +61,13 @@ export function ModeMapViewer() {
   useEffect(() => {
     api.listMyModeMaps()
       .then(list => { setMaps(list); if (list.length) void select(list[0].id); else setLoading(false); }) // select ловит сбой сам
-      .catch(() => { setFailed(true); setLoading(false); reportViewerFailure('list'); });
+      .catch((e: unknown) => { setFailed(true); setLoading(false); reportViewerFailure('list', e); });
   }, []);
 
   async function select(id: number) {
     setLoading(true);
     setFailed(false);
-    try { setActive(await api.getMyModeMap(id)); } catch { setFailed(true); reportViewerFailure('map'); } finally { setLoading(false); }
+    try { setActive(await api.getMyModeMap(id)); } catch (e) { setFailed(true); reportViewerFailure('map', e); } finally { setLoading(false); }
   }
 
   if (!loading && !failed && maps.length === 0) {

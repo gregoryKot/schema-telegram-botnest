@@ -48,9 +48,12 @@ export function DataSection({ onResign }: { onResign?: () => Promise<void> | voi
         </div>
       )}
       <MySubscriptionRow />
-      {onResign && <ResignTherapistBlock onResign={onResign} />}
-      <SRow title={deleteCopy.row} sub={deleteCopy.rowSub} danger onClick={() => setShowDelete(true)} />
       </SSection>
+      {/* Опасные действия — тихими ссылками под листами, не внутри цветного листа. */}
+      <div className="st-danger">
+        {onResign && <ResignTherapistBlock onResign={onResign} />}
+        <button type="button" className="ds-link ds-link--danger st-act" onClick={() => setShowDelete(true)}>{deleteCopy.row}</button>
+      </div>
       {showPrivacy && (
         <InfoModal title="Данные и конфиденциальность" onClose={() => setShowPrivacy(false)}>
           {[

@@ -11,6 +11,10 @@ import { ConfigService } from '@nestjs/config';
 import { BotAdminStatsService } from '../bot/bot.admin-stats.service';
 import { HealthyAdultService } from '../bot/healthy-adult.service';
 import { SearchEnginesMetricsService } from '../bot/search-engines-metrics.service';
+import {
+  CrawlerMetricsService,
+  type AdminCrawlers,
+} from '../bot/crawler-metrics.service';
 import { StatsReportService } from '../bot/stats-report.service';
 import {
   STATS_MAIN_ID,
@@ -54,6 +58,7 @@ export class AnalyticsAdminController {
     statsReport: StatsReportService,
     healthyAdult: HealthyAdultService,
     private readonly searchEngines: SearchEnginesMetricsService,
+    private readonly crawlers: CrawlerMetricsService,
     config: ConfigService,
   ) {
     this.adminKey = config.get<string>('ADMIN_BOOKING_KEY') ?? '';
@@ -93,6 +98,12 @@ export class AnalyticsAdminController {
   ): Promise<AdminSearchEngines> {
     assertAdminKey(key, this.adminKey);
     return this.searchEngines.data();
+  }
+
+  @Get('crawlers')
+  crawlerStats(@Headers('x-admin-key') key: string): Promise<AdminCrawlers> {
+    assertAdminKey(key, this.adminKey);
+    return this.crawlers.adminData();
   }
 
   @Get('sections')

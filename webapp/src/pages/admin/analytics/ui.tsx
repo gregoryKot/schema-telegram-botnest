@@ -20,6 +20,16 @@ export const EmptyNote = ({ children = 'Пока нет данных' }: { child
   <p style={{ color: 'var(--text-sub)', fontSize: 14, margin: '8px 0' }}>{children}</p>
 );
 
+/** Плитка с числом: serif-цифра и подпись под ней. */
+export function Tile({ value, label }: { value: string; label: string }) {
+  return (
+    <div style={{ padding: '10px 12px', borderRadius: 'var(--r-12)', border: '1px solid var(--line-strong)' }}>
+      <div style={{ fontSize: 22, fontWeight: 600, color: 'var(--text)', fontFamily: 'var(--serif)' }}>{value}</div>
+      <div className="u-sub13">{label}</div>
+    </div>
+  );
+}
+
 export function Title({ children }: { children: ReactNode }) {
   return <h3 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 600, color: 'var(--text)' }}>{children}</h3>;
 }

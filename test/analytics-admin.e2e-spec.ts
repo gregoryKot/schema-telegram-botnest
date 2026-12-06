@@ -31,6 +31,7 @@ describe('e2e: /api/analytics/admin', () => {
     '/therapists',
     '/people',
     '/search-engines',
+    '/crawlers',
     '/sections',
     '/sections/main',
   ])('%s без ключа и с чужим ключом — 403', async (path) => {
@@ -54,6 +55,13 @@ describe('e2e: /api/analytics/admin', () => {
       'probesRanAt',
       'snapshot',
     ]);
+  });
+
+  it('crawlers с ключом: окно в днях и список роботов', async () => {
+    const res = await get('/crawlers', KEY);
+    expect(res.status).toBe(200);
+    expect(res.body.days).toBe(7);
+    expect(Array.isArray(res.body.bots)).toBe(true);
   });
 
   it('неизвестный раздел — 404', async () => {

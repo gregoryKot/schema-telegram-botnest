@@ -20,7 +20,7 @@ export function useTodayData(refreshKey: number | undefined) {
   useEffect(() => {
     let ignore = false;
     api.getProfile().then(p => { if (!ignore) setProfile(p); })
-      .catch(() => reportClientError({ message: 'today profile background load failed', section: 'today' }));
+      .catch((e: unknown) => reportClientError({ message: 'today profile background load failed', section: 'today', error: e }));
     return () => { ignore = true; };
   }, [refreshKey]);
 

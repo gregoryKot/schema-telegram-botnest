@@ -9,3 +9,8 @@ export const btn: React.CSSProperties = {
 export const btnGhost: React.CSSProperties = {
   ...btn, background: 'transparent', color: 'var(--text-sub)', border: '1.5px solid var(--line-strong)',
 };
+
+/** Подпись карточки: мелкие заглавные. */
+export const eyebrow: React.CSSProperties = {
+  fontSize: 12, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-sub)', margin: '0 0 12px',
+};

@@ -44,7 +44,7 @@ export function useNewTasksCount(enabled = true): number {
     let alive = true;
     api.getTasks()
       .then(t => { if (alive) setTasks(Array.isArray(t) ? t : []); })
-      .catch(() => reportClientError({ message: 'new tasks count load failed', section: 'more.tasks' }));
+      .catch((e: unknown) => reportClientError({ message: 'new tasks count load failed', section: 'more.tasks', error: e }));
     return () => { alive = false; };
   }, [enabled, reloadKey]);
   useEffect(() => {

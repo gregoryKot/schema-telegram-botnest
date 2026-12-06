@@ -6,6 +6,7 @@ import type { AdminAnalyticsService } from '../analytics/admin/admin-analytics.s
 import type { BotAdminStatsService } from '../bot/bot.admin-stats.service';
 import type { HealthyAdultService } from '../bot/healthy-adult.service';
 import type { SearchEnginesMetricsService } from '../bot/search-engines-metrics.service';
+import type { CrawlerMetricsService } from '../bot/crawler-metrics.service';
 import type { StatsReportService } from '../bot/stats-report.service';
 import { STATS_SECTIONS } from '../bot/stats-sections';
 import { collectMainStats, collectStatsSection } from './stats-screens';
@@ -28,6 +29,9 @@ function setup() {
   const searchEngines = {
     data: jest.fn().mockResolvedValue({ s: 1 }),
   } as unknown as jest.Mocked<Pick<SearchEnginesMetricsService, 'data'>>;
+  const crawlers = {
+    adminData: jest.fn().mockResolvedValue({ c: 1 }),
+  } as unknown as jest.Mocked<Pick<CrawlerMetricsService, 'adminData'>>;
   const config = { get: jest.fn(() => KEY) } as unknown as ConfigService;
   const controller = new AnalyticsAdminController(
     analytics,
@@ -35,9 +39,10 @@ function setup() {
     {} as StatsReportService,
     {} as HealthyAdultService,
     searchEngines,
+    crawlers,
     config,
   );
-  return { controller, analytics, searchEngines };
+  return { controller, analytics, searchEngines, crawlers };
 }
 
 describe('AnalyticsAdminController', () => {
@@ -46,13 +51,14 @@ describe('AnalyticsAdminController', () => {
   it.each(['wrong-key', '', undefined])(
     'ключ %p отвергается на всех ручках, сервисы не вызваны',
     async (bad) => {
-      const { controller, analytics, searchEngines } = setup();
+      const { controller, analytics, searchEngines, crawlers } = setup();
       const k = bad as string;
       const calls = [
         () => controller.overview({}, k),
         () => controller.therapists({}, k),
         () => controller.people({}, k),
         () => controller.searchEngineStats(k),
+        () => controller.crawlerStats(k),
         () => controller.sections(k),
         () => controller.section('main', k),
       ];
@@ -62,6 +68,7 @@ describe('AnalyticsAdminController', () => {
       expect(analytics.therapists).not.toHaveBeenCalled();
       expect(analytics.people).not.toHaveBeenCalled();
       expect(searchEngines.data).not.toHaveBeenCalled();
+      expect(crawlers.adminData).not.toHaveBeenCalled();
       expect(collectMainStats).not.toHaveBeenCalled();
       expect(collectStatsSection).not.toHaveBeenCalled();
     },
@@ -82,6 +89,12 @@ describe('AnalyticsAdminController', () => {
     const { controller, searchEngines } = setup();
     await expect(controller.searchEngineStats(KEY)).resolves.toEqual({ s: 1 });
     expect(searchEngines.data).toHaveBeenCalledTimes(1);
+  });
+
+  it('crawlers: с верным ключом отдаёт adminData() сервиса', async () => {
+    const { controller, crawlers } = setup();
+    await expect(controller.crawlerStats(KEY)).resolves.toEqual({ c: 1 });
+    expect(crawlers.adminData).toHaveBeenCalledTimes(1);
   });
 
   it('sections: сначала main, затем разделы только с id и title', () => {

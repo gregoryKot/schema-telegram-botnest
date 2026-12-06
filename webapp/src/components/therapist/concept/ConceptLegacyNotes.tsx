@@ -5,7 +5,7 @@ import type { ClientDetail } from '../clientSheetTypes';
 import { ConceptArea } from './ConceptArea';
 import type { ConceptValues } from './conceptSections';
 
-// Вкладка «Заметки»: прежние разделы (ранний опыт, потребности, триггеры, копинг, смена режимов), только с текстом.
+// Вкладка «Заметки»: прежние разделы без своего раздела в бланке (потребности, копинг), только с текстом.
 export function ConceptLegacyNotes({ detail, keys }: { detail: ClientDetail; keys: ConceptTextField[] }) {
   const values = detail.localConcept as ConceptValues;
   return (

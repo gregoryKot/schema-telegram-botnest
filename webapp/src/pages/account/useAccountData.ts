@@ -4,7 +4,6 @@ import { reportClientError } from '../../api';
 import { ApiError } from '../../apiClient';
 import type { AccountProvider } from './ProviderRows';
 import { humanizeThrown, readHumanError } from '../../../../shared/src/api/humanizeError';
-import { describeFailure } from '../../../../shared/src/api/describeFailure';
 
 export interface TotpState { enabled: boolean; recoveryCodesLeft: number }
 interface AccountData { userId?: string; providers: AccountProvider[]; totp?: TotpState }
@@ -12,7 +11,7 @@ const LOAD_FAILED = 'Не удалось загрузить способы вх�
 
 /** Способы входа не загрузились — экран-тупик шлёт отчёт наверх (№14): статус или тип сбоя, без текста ответа. */
 function reportLoadFailure(e: unknown) {
-  reportClientError({ message: `account load failed: ${describeFailure(e)}`, section: 'account' });
+  reportClientError({ message: 'account load failed', section: 'account', error: e });
 }
 
 /** Загрузка /api/auth/me: номер аккаунта (правило отвязки), способы входа и состояние 2FA. */

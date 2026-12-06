@@ -7,7 +7,7 @@ import { filterWorkGroups } from '../../../../shared/src/therapy/sessionWork/pic
 import { isWorkGroupExpanded } from '../../../../shared/src/therapy/sessionWork/pickerGroups';
 
 /** Поиск и свёрнутые группы видов «Что делали» — общие для листа телефона и панели компьютера. */
-function SessionWorkPickerList({ onPick, chips }: { onPick: (o: WorkOption) => void; chips?: boolean }) {
+function SessionWorkPickerList({ onPick }: { onPick: (o: WorkOption) => void }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const searching = q.trim() !== '';
@@ -20,18 +20,18 @@ function SessionWorkPickerList({ onPick, chips }: { onPick: (o: WorkOption) => v
       {groups.map(group => {
         const expanded = isWorkGroupExpanded(group, open, searching);
         const options = expanded && group.options.map(o => (
-          <button key={o.refId ?? o.kind} type="button" onClick={() => onPick(o)}
-                  className={chips ? 'ds-chip ds-chip--toggle sw-opt' : 'sw-sheet-row'}>{o.name}</button>
+          <button key={o.refId ?? o.kind} type="button" onClick={() => onPick(o)} className="sw-sheet-row">{o.name}</button>
         ));
         return (
           <div key={group.title} role="group" aria-label={group.title} className="sw-sheet-group">
             {group.options.length > 1 && (
               <button type="button" className="sw-sheet-head" aria-expanded={expanded} disabled={searching}
                       onClick={() => setOpen(open === group.title ? null : group.title)}>
-                <span>{group.title}</span><span className="tb-meta">{group.options.length}</span>
+                <span className="sw-sheet-title">{group.title}</span><span className="tb-meta">{group.options.length}</span>
+                <span className="ds-fold-chev" aria-hidden="true" />
               </button>
             )}
-            {chips && options ? <div className="sw-chips">{options}</div> : options}
+            {options && <div className="sw-sheet-opts">{options}</div>}
           </div>
         );
       })}
@@ -47,19 +47,19 @@ export function SessionWorkPickerSheet({ onPick, onClose }: { onPick: (o: WorkOp
       <div className="sw-sheet">
         <div className="ds-label">Что делали</div>
         <SessionWorkPickerList onPick={onPick} />
-        <button type="button" className="ds-btn ds-btn--secondary" onClick={goBack}>Закрыть</button>
+        <button type="button" className="ds-btn ds-btn--secondary sw-close" onClick={goBack}>Закрыть</button>
       </div>
     </BottomSheetShell>
   );
 }
 
-/** Телефон — лист; компьютер — та же механика панелью в форме, пункты капсулами. */
+/** Телефон — лист; компьютер — та же механика панелью в форме (строки в две колонки). */
 export function SessionWorkPicker({ onPick, onClose }: { onPick: (o: WorkOption) => void; onClose: () => void }) {
   if (useIsMobile()) return <SessionWorkPickerSheet onPick={onPick} onClose={onClose} />;
   return (
     <div className="sw-picker" role="group" aria-label="Что делали: выбор">
-      <SessionWorkPickerList onPick={onPick} chips />
-      <div><button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={() => onClose()}>Отмена</button></div>
+      <SessionWorkPickerList onPick={onPick} />
+      <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary sw-close" onClick={() => onClose()}>Отмена</button>
     </div>
   );
 }

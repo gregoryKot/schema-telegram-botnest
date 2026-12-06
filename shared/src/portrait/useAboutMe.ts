@@ -37,7 +37,7 @@ export interface AboutMeApi {
 export interface AboutMeOptions {
   refreshKey?: number;
   /** Отчёт наверх о сбое источника; текст без персональных данных. */
-  reportError?: (message: string) => void;
+  reportError?: (message: string, error: unknown) => void;
 }
 
 export type AboutMeState = ReturnType<typeof useAboutMe>;
@@ -69,7 +69,8 @@ export function useAboutMe(api: AboutMeApi, options: AboutMeOptions = {}) {
 
   useEffect(() => {
     const a = apiRef.current;
-    const fail = (what: string) => () => reportRef.current?.(`${what} failed`);
+    const fail = (what: string) => (e: unknown) =>
+      reportRef.current?.(`${what} failed`, e);
     // Только ready, не данные: провал повтора не подменяет показанное пустотой.
     setPortraitReady(false);
     setWarmWordsReady(false);
@@ -95,9 +96,9 @@ export function useAboutMe(api: AboutMeApi, options: AboutMeOptions = {}) {
       a
         .getYsqHistory()
         .then(setYsqHistory)
-        .catch(() => {
+        .catch((e: unknown) => {
           setYsqHistoryFailed(true);
-          fail('getYsqHistory')();
+          fail('getYsqHistory')(e);
         }),
     ]).finally(() => setPortraitReady(true));
 

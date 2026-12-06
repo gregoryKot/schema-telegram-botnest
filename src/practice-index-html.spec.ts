@@ -62,17 +62,17 @@ describe('главная визитки kotlarewski.gr', () => {
 
   it('og:image и twitter:image — с собственного домена, не с CDN', () => {
     expect(meta('property', 'og:image')).toBe(
-      'https://kotlarewski.gr/og-cover-v5.jpg',
+      'https://kotlarewski.gr/og-cover-v6.jpg',
     );
     expect(meta('name', 'twitter:image')).toBe(
-      'https://kotlarewski.gr/og-cover-v5.jpg',
+      'https://kotlarewski.gr/og-cover-v6.jpg',
     );
     expect(html).not.toContain('jsdelivr');
   });
 
   it('файл обложки лежит в public и его размер совпадает с og:image:width/height', () => {
     const size = jpegSize(
-      readFileSync(join(WEBAPP, 'public', 'og-cover-v5.jpg')),
+      readFileSync(join(WEBAPP, 'public', 'og-cover-v6.jpg')),
     );
     expect(size).toEqual({ width: 1200, height: 630 });
     expect(meta('property', 'og:image:width')).toBe(String(size.width));
@@ -105,6 +105,13 @@ describe('главная визитки kotlarewski.gr', () => {
     const head = html.replace(/<div class="seo-text">[\s\S]*?<\/main>/, '');
     const hits = head.match(/[\w:/.#-]*schemehappens[\w:/.#-]*/gi) ?? [];
     expect(hits).toEqual(['https://t.me/SchemeHappens']);
+  });
+
+  it('коды подтверждения сайта (Дзен, Вебмастер) — те же, что в файле', () => {
+    for (const key of ['zen-verification', 'yandex-verification']) {
+      expect(productMeta('name', key)).toBeTruthy();
+      expect(meta('name', key)).toBe(productMeta('name', key));
+    }
   });
 
   it('нет самоназвания «психолог»/«терапевт» (правило №12)', () => {

@@ -112,6 +112,25 @@ const ANON_EVENTS: Array<{ name: string; meta: Record<string, unknown> }> = [
   { name: 'client_error', meta: { section: 'booking', source: 'webapp' } },
   { name: 'client_error', meta: { section: 'auth', source: 'miniapp' } },
   { name: 'client_error', meta: { section: 'assets', source: 'webapp' } },
+  // Чья сторона (client-error-side.ts): FILTER по meta->>'side' и 'cause'.
+  {
+    name: 'client_error',
+    meta: {
+      section: 'today',
+      source: 'webapp',
+      side: 'theirs',
+      cause: 'network',
+    },
+  },
+  {
+    name: 'client_error',
+    meta: {
+      section: 'cabinet',
+      source: 'webapp',
+      side: 'ours',
+      cause: 'http5xx',
+    },
+  },
   // Сработавший повтор asset-recovery.js (#928): FILTER по meta->>'kind'.
   { name: 'asset_recovered', meta: { kind: 'css', attempts: 1 } },
   // Шквал (находка аудита 2026-10-11): meta.suppressed суммируется приведением
@@ -215,6 +234,10 @@ describe('/stats на реальном Postgres: каждый сырой зап�
     // Секция 'assets' (asset-recovery.js, инцидент 2026-11-04) — свой FILTER.
     expect(product).toContain('Файлы сайта не загрузились');
     expect(product).toMatch(/повтор помог: стиль — [1-9]\d* раз/);
+    expect(product).toMatch(
+      /На нашей стороне \(сводка в личку раз в час\): [1-9]\d* за сутки/,
+    );
+    expect(product).toMatch(/обрыв сети у пользователя — [1-9]\d*/);
     // Сумма meta.suppressed и счёт meta.unlogged: сырой SQL приводит jsonb-текст
     // к int на живой базе (мок $queryRaw этого не доказывает, правило №18).
     expect(product).toMatch(

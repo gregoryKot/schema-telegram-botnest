@@ -15,12 +15,14 @@ const render = (ui: Parameters<typeof rtlRender>[0]) => rtlRender(ui, { wrapper:
 
 const plan = vi.hoisted(() => ({ state: { items: [] as unknown[] | null, failed: false } }));
 vi.mock('./plan/usePlanItems', () => ({ usePlanItems: () => plan.state }));
+const path = vi.hoisted(() => ({ state: null as unknown }));
+vi.mock('./plan/path/usePath', () => ({ usePath: () => ({ path: path.state }) }));
 vi.mock('../../api', async (orig) => {
   const mod = await orig<typeof import('../../api')>();
   return { ...mod, api: { ...mod.api, getTherapyInvites: vi.fn().mockResolvedValue([]) } };
 });
 
-beforeEach(() => { plan.state = { items: [], failed: false }; });
+beforeEach(() => { plan.state = { items: [], failed: false }; path.state = null; });
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 const client = { telegramId: -1, name: 'Анна', streak: 0, meetingDays: [], nextSession: null } as unknown as TherapyClientSummary;
@@ -146,6 +148,20 @@ describe('ClientOverviewTab', () => {
     expect(within(screen.getByRole('region', { name: 'Картина' })).getByText('Плана работы нет')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^План/ }));
     expect(setClientTab).toHaveBeenCalledWith('plan');
+  });
+
+  it('путь идёт — строка «Путь» с фазой и неделей ведёт в «План»; пути нет — строки нет', () => {
+    const setClientTab = vi.fn();
+    const phase = (startedAt: string | null) => ({ weeks: 4, startedAt, endedAt: null });
+    path.state = { startDate: day(13 * 7), phases: [{ ...phase(day(13 * 7)), endedAt: day(7) }, phase(day(7)), phase(null)] };
+    render(<ClientOverviewTab selectedClient={online} detail={detailOf({ setClientTab, localConcept: { goals: 'Цель' } } as unknown as Partial<ClientDetail>)} />);
+    fireEvent.click(within(screen.getByRole('region', { name: 'Картина' })).getByRole('button', { name: /^Путь/ }));
+    expect(screen.getByText('Фаза 2 · 14-я неделя')).toBeTruthy();
+    expect(setClientTab).toHaveBeenCalledWith('plan');
+    cleanup();
+    path.state = null;
+    render(<ClientOverviewTab selectedClient={online} detail={detailOf({ localConcept: { goals: 'Цель' } })} />);
+    expect(screen.queryByText(/^Путь/)).toBeNull();
   });
 
   it('пункты плана есть, но активных нет, и сбой загрузки плана — блока «План» нет', () => {

@@ -69,12 +69,9 @@ export function fillTherapistRequestForm(overrides: {
   contacts?: string;
 } = {}) {
   const { fio = 'Иван Иванов', qualification = 'Психолог', contacts = '@ivan' } = overrides;
-  fireEvent.change(screen.getByPlaceholderText('ФИО'), { target: { value: fio } });
-  fireEvent.change(
-    screen.getByPlaceholderText('Квалификация: образование, направление, опыт, сертификаты'),
-    { target: { value: qualification } },
-  );
-  fireEvent.change(screen.getByPlaceholderText('Контакты: сайт, @telegram'), {
-    target: { value: contacts },
-  });
+  // Лист настроек подписывает поля (ФИО, Квалификация, Контакты), /account — плейсхолдерами.
+  const field = (label: string, placeholder: string) => screen.queryByLabelText(label) ?? screen.getByPlaceholderText(placeholder);
+  fireEvent.change(field('ФИО', 'ФИО'), { target: { value: fio } });
+  fireEvent.change(field('Квалификация', 'Квалификация: образование, направление, опыт, сертификаты'), { target: { value: qualification } });
+  fireEvent.change(field('Контакты', 'Контакты: сайт, @telegram'), { target: { value: contacts } });
 }

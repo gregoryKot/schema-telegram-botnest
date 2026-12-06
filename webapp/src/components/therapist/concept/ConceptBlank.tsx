@@ -10,12 +10,13 @@ import { ConceptLegacyNotes } from './ConceptLegacyNotes';
 import { ConceptModeSheets } from './ConceptModeSheets';
 import { ConceptPicker } from './ConceptPicker';
 import { blankNeeds, modeSheets } from './conceptBlankModel';
+import { cycleLines } from './conceptCycleModel';
 import type { RecordKind, RecordRef } from './conceptTabModel';
 import type { ConceptRecords } from './useConceptRecords';
 import type { ConceptTextField } from '../../../../../shared/src/therapy/clientSheetHelpers';
 
 // «Бланк случая»: весь случай на одном экране. Слева запрос, ранний опыт, потребности, схемы; справа триггеры, режимы, цель.
-// Править можно тапом по разделу; пустое — тихий «+». Ниже слева — прежние разделы с текстом.
+// Под режимами — цикл: какой режим включает какой. Править можно тапом по разделу; пустое — тихий «+». Ниже слева — прежние разделы с текстом.
 export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtStart = null }: {
   detail: ClientDetail; records: ConceptRecords; onOpen: (ref: RecordRef) => void; notes: ConceptTextField[];
   /** Выбор раскрыт сразу: «Добавить первую схему» пустого состояния. */
@@ -43,12 +44,12 @@ export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtS
               {needs.map((n) => (
                 <li key={n.id}>
                   {openTerm
-                    ? <button type="button" className="tcp-blank-line tcp-blank-need" onClick={() => openTerm({ kind: 'need', id: n.id })}>{n.name}</button>
-                    : <span className="tcp-blank-line">{n.name}</span>}
+                    ? <button type="button" className="tcp-blank-line tcp-blank-need" onClick={() => openTerm({ kind: 'need', id: n.id })}>{n.name}<span className="tcp-blank-status"> · {n.statusLabel}</span></button>
+                    : <span className="tcp-blank-line">{n.name}<span className="tcp-blank-status"> · {n.statusLabel}</span></span>}
                 </li>
               ))}
             </ul>
-          )}
+          )}{needs.length > 0 && <p className="tcp-blank-quiet">Статус виден по связям: схема блокирует потребность, здоровый режим даёт опору.</p>}
         </Section>
         <Section sign="layers" title="Схемы">
           {schemas.map((s) => (
@@ -71,6 +72,10 @@ export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtS
         <Section sign="cluster" title="Режимы">
           <ConceptModeSheets sheets={modeSheets(records.modes)} onOpen={onOpen} onAdd={() => setPicker('mode')} />
           {picked('mode') || <button type="button" className="ds-link tcp-add" onClick={() => setPicker('mode')}>+ режим</button>}
+        </Section>
+        <Section sign="wheel" title="Цикл режимов">
+          <ConceptBlankText detail={detail} field="modeTransitions" title="Цикл режимов" add="+ переход: Режим → Режим"
+            toLines={(t) => cycleLines(t, [...records.schemas, ...records.modes])} />
         </Section>
         <Section sign="horizon" title="Цель">{text('goals', 'Цель', '+ цель', true)}</Section>
       </div>

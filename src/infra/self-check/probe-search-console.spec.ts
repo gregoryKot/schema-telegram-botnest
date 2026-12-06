@@ -38,6 +38,12 @@ describe('пробы поисковиков', () => {
     const r = await yandexWebmasterProbe(env, { fetchImpl: bad }).run();
     expect(r.ok).toBe(false);
     expect(r.detail).not.toContain('tok-secret');
+    const forbidden = fakeFetch([
+      ['/v4/user', 403, { error_code: 'ACCESS_FORBIDDEN' }],
+    ]);
+    const f = await yandexWebmasterProbe(env, { fetchImpl: forbidden }).run();
+    expect(f.ok).toBe(false);
+    expect(f.detail).toContain('webmaster:verify');
   });
 
   it('Google: оба сайта видны — ok; иначе подсказка добавить client_email', async () => {
