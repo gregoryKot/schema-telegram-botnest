@@ -2,7 +2,8 @@
 // «Справочника» и действий. Каждая строка — в группе с подписью. Пустой запрос — обзор: первые клиенты,
 // разделы, действия. Запрос — вес строки (shared/src/search/rankRows.ts): внутри группы по убыванию
 // веса, группы — по лучшему весу, при равенстве — в порядке GROUP_ORDER. Только в кабинете терапевта:
-// листы справочника (guideRows.ts), вкладки карточки клиента (clientTabRows.ts), задания (taskRows.ts) и действия
+// листы справочника (guideRows.ts), вкладки карточки клиента (clientTabRows.ts), пункты плана, выданные задания
+// и карты по заголовку (caseworkRows.ts), задания (taskRows.ts) и действия
 // кабинета (cabinetActionRows.ts); шаг «Кому дать задание?» — одни клиенты (clientRows.ts). Только в режиме клиента:
 // своё, упражнения, схемы и режимы (clientModeRows.ts). У всех по запросу — настройки и статьи (commonRows.ts). Без запроса первой — «Недавнее» (recentRows.ts).
 import { buildPlusActions } from '../../../../shared/src/quickActions/quickActions';
@@ -12,6 +13,7 @@ import { SECTION_LOOK, THERAPIST_NAV } from '../appShell/navLook';
 import type { Section } from '../appShell/navigation';
 import { quickActionSign } from '../quickActionSign';
 import { cabinetActionRows } from './cabinetActionRows';
+import { CASEWORK_GROUP, caseworkRows } from './caseworkRows';
 import { ASSIGN_GROUP, CLIENTS_GROUP, assigneeRows, clientRows, clientsPreview } from './clientRows';
 import { allClientModeRows, clientModeRows } from './clientModeRows';
 import { ARTICLE_GROUP, SETTINGS_GROUP, allCommonRows, commonRows } from './commonRows';
@@ -25,12 +27,12 @@ import { RECENT_GROUP, recentRows } from './recentRows';
 import { TASK_GROUP, allTaskRows, taskRows } from './taskRows';
 
 export const GROUP = {
-  recent: RECENT_GROUP, clients: CLIENTS_GROUP, clientTabs: CLIENT_TAB_GROUP, sections: 'Разделы', guide: GUIDE_GROUP,
+  recent: RECENT_GROUP, clients: CLIENTS_GROUP, clientTabs: CLIENT_TAB_GROUP, casework: CASEWORK_GROUP, sections: 'Разделы', guide: GUIDE_GROUP,
   tasks: TASK_GROUP, actions: 'Действия', assign: ASSIGN_GROUP, settings: SETTINGS_GROUP, articles: ARTICLE_GROUP,
   ownTasks: OWN_TASK_GROUP, exercises: EXERCISE_GROUP, schemas: SCHEMA_GROUP, modes: MODE_GROUP, plans: PLAN_GROUP,
 } as const;
 const GROUP_ORDER: string[] = [
-  GROUP.clients, GROUP.clientTabs, GROUP.sections, GROUP.ownTasks, GROUP.exercises, GROUP.schemas, GROUP.modes, GROUP.plans,
+  GROUP.clients, GROUP.clientTabs, GROUP.casework, GROUP.sections, GROUP.ownTasks, GROUP.exercises, GROUP.schemas, GROUP.modes, GROUP.plans,
   GROUP.guide, GROUP.tasks, GROUP.actions, GROUP.settings, GROUP.articles,
 ];
 export type { PaletteGuide, PaletteInput } from './paletteInput';
@@ -91,7 +93,7 @@ export function buildPaletteRows(input: PaletteInput): CmdRow[] {
   const scored = rows
     .map((row) => ({ row, score: rowScore(row.label, row.search, query) }))
     .filter((r) => r.score > ROW_SCORE.none);
-  scored.push(...(cabinet ? [...guideRows(input), ...clientTabRows(input), ...taskRows(input)] : clientModeRows(input)), ...commonRows(input));
+  scored.push(...(cabinet ? [...guideRows(input), ...clientTabRows(input), ...caseworkRows(input), ...taskRows(input)] : clientModeRows(input)), ...commonRows(input));
   const best = new Map<string, number>();
   for (const { row, score } of scored) best.set(row.group, Math.max(best.get(row.group) ?? 0, score));
   const order = (group: string) => GROUP_ORDER.indexOf(group);

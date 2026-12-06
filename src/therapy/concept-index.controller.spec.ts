@@ -8,8 +8,11 @@ function make(role: string) {
   const index = jest.fn(async () => [
     { clientId: '7', modeIds: ['m'], schemaIds: ['s'], concernIds: ['c'] },
   ]);
+  const titles = jest.fn(async () => [
+    { clientId: '7', kind: 'plan', id: 1, title: 'Карающий Критик' },
+  ]);
   const ctrl = new ConceptIndexController(
-    { index } as never,
+    { index, titles } as never,
     { getUserRole: jest.fn(async () => role) } as never,
   );
   return { ctrl, index };
@@ -21,6 +24,9 @@ describe('ConceptIndexController', () => {
     await expect(ctrl.get(req)).resolves.toEqual({
       clients: [
         { clientId: '7', modeIds: ['m'], schemaIds: ['s'], concernIds: ['c'] },
+      ],
+      titles: [
+        { clientId: '7', kind: 'plan', id: 1, title: 'Карающий Критик' },
       ],
     });
     expect(index).toHaveBeenCalledWith(42n);
