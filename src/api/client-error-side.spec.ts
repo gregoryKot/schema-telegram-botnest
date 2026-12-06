@@ -122,6 +122,14 @@ describe('classifyClientErrorSide: наша сторона — будит', () =
     });
   });
 
+  it('invariant — клиент в невозможном состоянии, наш; слово в середине не в счёт', () => {
+    expect(side('booking manage page: нет токена: invariant')).toEqual({
+      ours: true,
+      cause: 'invariant',
+    });
+    expect(side('invariant broken here').cause).toBe('unknown');
+  });
+
   it('краш со стеком и отчёт без причины — наши', () => {
     expect(
       side("Cannot read properties of undefined (reading 'x')", {

@@ -43,6 +43,7 @@ describe('ClientErrorMetricsService.getMetrics', () => {
         stale_chunk_week: 1n,
         auth_user_week: 2n,
         server_reported_week: 2n,
+        unknown_week: 3n,
       },
     ]);
     await expect(service.getMetrics()).resolves.toEqual({
@@ -69,6 +70,7 @@ describe('ClientErrorMetricsService.getMetrics', () => {
       unloggedWeek: 4,
       oursDay: 2,
       oursWeek: 7,
+      unknownWeek: 3,
       theirsWeek: {
         network: 20,
         timeout: 3,
@@ -106,6 +108,7 @@ describe('ClientErrorMetricsService.getMetrics', () => {
       unloggedWeek: 0,
       oursDay: 0,
       oursWeek: 0,
+      unknownWeek: 0,
       theirsWeek: {
         network: 0,
         timeout: 0,

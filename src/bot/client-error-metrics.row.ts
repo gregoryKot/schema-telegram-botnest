@@ -26,6 +26,7 @@ export interface ClientErrorMetricsRow {
   unlogged_week: bigint;
   ours_day: bigint;
   ours_week: bigint;
+  unknown_week: bigint;
   network_week: bigint;
   timeout_week: bigint;
   http4xx_theirs_week: bigint;
