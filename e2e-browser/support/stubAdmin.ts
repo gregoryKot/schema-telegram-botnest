@@ -90,6 +90,7 @@ const overview: AdminOverview = {
     activeToday: 4,
     active7: 7,
     active30: 10,
+    onlyBot30: 3,
     newInPeriod: 5,
   },
   daily: [{ date: '2026-11-01', active: 4, newUsers: 1, events: 20 }],
