@@ -41,11 +41,8 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
       <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Записи</h2>
       <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
         {FILTERS.map(f => (
-          <button key={f.id} onClick={() => setFilter(f.id)} style={{
-            padding: '6px 14px', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', borderRadius: 'var(--r-8)',
-            background: filter === f.id ? 'var(--accent)' : 'transparent', color: filter === f.id ? 'var(--on-accent)' : 'var(--text-sub)',
-            border: `1.5px solid ${filter === f.id ? 'var(--accent)' : 'var(--line-strong)'}`,
-          }}>{f.label}</button>
+          <button key={f.id} onClick={() => setFilter(f.id)}
+            className={`ds-btn ds-btn--sm${filter === f.id ? '' : ' ds-btn--secondary'}`}>{f.label}</button>
         ))}
       </div>
       {feedback}
