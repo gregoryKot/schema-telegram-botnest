@@ -1612,7 +1612,7 @@
   "shared/src/schemaTherapy/kb/linksNotes.ts": 54,
   "shared/src/schemaTherapy/kb/mentions.ts": 91,
   "shared/src/schemaTherapy/kb/tables.ts": 225,
-  "shared/src/schemaTherapy/kb/tablesModes.ts": 152,
+  "shared/src/schemaTherapy/kb/tablesModes.ts": 160,
   "shared/src/schemaTherapy/kb/tablesNeeds.ts": 67,
   "shared/src/schemaTherapy/kb/tablesSchemas.ts": 97,
   "shared/src/schemaTherapy/schemaNeed.ts": 23,
