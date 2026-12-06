@@ -1058,6 +1058,10 @@ jobs:
       # shared/src.
       - run: node scripts/check-history-sheet.mjs
         if: steps.scope.outputs.docs_only != 'true'
+      # Каждый полноэкранный лист стоит в реестре экранов webapp/src/screens/screenRegistry.ts
+      # (сценарий открытия для дизайн-прохода); долг — scripts/screen-registry-baseline.json, убывает.
+      - run: node scripts/check-screen-registry.mjs
+        if: steps.scope.outputs.docs_only != 'true'
       # «Показ экрана» в кабинете: .tsx с именем клиента или списком клиентов импортирует
       # примитив (appShell/screenShareMode, ScreenShareHidden) или классифицирован в
       # scripts/screen-share-names-baseline.json (route | open-client | not-cabinet). Без --update.

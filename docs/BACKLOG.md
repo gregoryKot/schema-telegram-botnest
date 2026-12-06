@@ -176,7 +176,7 @@
 - ⬜ **Карта ван Фресвайк: сдвиг страниц противоречит сам себе** — `docs/guide-sources/ван-Фресвайк.md`, строка 3: «страница PDF ≈ страница книги + 2» и ниже «+ 1»; сверить по PDF и оставить одно.
 - ⬜ **Связи кабинета, CL18:** поиск кабинета не находит пункты плана, заметки, выданные задания, карты (`commandPalette/paletteRows.ts`) — отложено: обход есть, данных не теряет (опись [cabinet-links](open/cabinet-links.md)).
 
-- ⬜ **Реестр экранов и гейт-сверка: как система узнала бы о сломанном листе сама** — причина явления: дизайн-проход шёл по карте маршрутов и вкладок, а листы, диалоги, режимы показа и пустые состояния, открываемые кнопкой, в карту не входили и глазами не смотрелись (аудит 2026-12-05: 316 экранов, 31 поломка). Предложение: реестр экранов в репозитории (маршрут/лист/диалог/пустое состояние → файл компонента → сценарий открытия на стенде) + гейт: каждый компонент с `useHistorySheet` или `position: fixed; inset: 0` обязан стоять в реестре; ночная джоба `browser-live` снимает реестр на 1920/1440/390 и кладёт снимки артефактом, а PR, меняющий `webapp/src/styles/**` или общий компонент, получает в описание список экранов-потребителей из реестра. Заготовка реестра и сценарии съёмки — вне репозитория, у дирижёра (`audit-registry.md`, `screens/audit/_scenarios/`). Заодно: `test/e2e-support/live-stand.ts` живёт 12 ч (`jest.setTimeout`) и умирает молча с «db down».
+- ⬜ **Реестр экранов: сценарии открытия на стенде и связь со спеками** — реестр `webapp/src/screens/screenRegistry.ts` и гейт `check-screen-registry` есть (поле `open` — текстом). Остаток: долг `scripts/screen-registry-baseline.json` разобрать до нуля; сценарий открытия — исполняемым шагом на стенде; guide-walk/focus-gap спеки брать сценарии из реестра, а не держать свои; ночная джоба `browser-live` снимает реестр на 1920/1440/390 и кладёт снимки артефактом; PR, меняющий `webapp/src/styles/**` или общий компонент, получает в описание список экранов-потребителей из реестра. Заготовка сценариев съёмки — у дирижёра (`audit-registry.md`, `screens/audit/_scenarios/`). Заодно: `test/e2e-support/live-stand.ts` живёт 12 ч (`jest.setTimeout`) и умирает молча с «db down».
 
 ## Идеи
 
@@ -223,6 +223,7 @@
 
 ## Сделано
 
+- ✅ **Реестр экранов и гейт-сверка** — `webapp/src/screens/screenRegistry.ts` (запись на каждый полноэкранный лист: файл, маршрут, действие), гейт `scripts/check-screen-registry.mjs` (поиск общий с `check-history-sheet`: `scripts/history-sheet-scan.mjs`), долг — `scripts/screen-registry-baseline.json`.
 - ✅ **Свои кнопки инлайном вне записи** — `AdminPage.tsx`, `admin/BookingsManager.tsx` (вкладки/фильтры: `ds-btn--sm`, неактивные `--secondary`), `SharePillButton.tsx` (`ds-btn` + `share-pill.css`), `DeleteAccountConfirm.tsx` (`ds-btn sk-btn-danger`), `PracticeDoneFooter.tsx` (`ds-btn--secondary`); бейслайн `own-button-baseline.json` 7→2.
 
 - ✅ **Хвост белых листов `pp-leaf` у терапевта (#1674, К5)** — `.tsx` переведены в #2304/#2305; CSS `.pp-leaf`/`--anchor` удалён из `webapp/src/styles/paper.css`, `MAX_LEAF_FILES` 1 → 0 (`webapp/src/styles/dsPrimitives.test.ts`).
