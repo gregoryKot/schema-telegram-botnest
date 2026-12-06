@@ -42,9 +42,9 @@ const SECTIONS = CLASSES.flatMap((c) => [{ id: c.id, title: c.section, hint: c.h
 const HUE_OF = new Map<string, PaperHue>(CLASSES.map((c) => [c.id, c.look.hue]));
 
 export const PROPOSED_TITLE = 'Неофициальные режимы';
-const PROPOSED_HINT = 'предложены после базовой модели Янга'; // второй абзац: переименование стилей (карта docs/guide-sources)
-const PROPOSED_ABOUT = ['Не входят в базовую модель Янга: предложены позже — сводка Edwards, 2022 и опросник SMI-3 (Mamali, 2026)',
-  'У Arntz и соавт., 2021 копинг-стили названы иначе: капитуляция — смирение (Resignation), гиперкомпенсация — инверсия (Inversion). Здесь — названия Янга.'];
+const PROPOSED_HINT = 'предложены после базовой модели Янга';
+const PROPOSED_ABOUT = [ // второй абзац — Arntz 2021, полный текст (Неофициальные-режимы-литература.md, раздел 1)
+  'Не входят в базовую модель Янга: предложены позже — сводка Edwards, 2022 и опросник SMI-3 (Mamali, 2026)', 'У Arntz и соавт., 2021 копинг-стили названы иначе: капитуляция — смирение (Resignation), гиперкомпенсация — инверсия (Inversion). Здесь — названия Янга.'];
 const PROPOSED_LOOK: SheetLook = { hue: PAPER_HUE.lilac, sign: 'cluster' };
 
 /** Группы вкладки «Режимы»: режим без своего раздела в текстах в список не попадает. */
