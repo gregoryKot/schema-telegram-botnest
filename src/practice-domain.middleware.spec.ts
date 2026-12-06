@@ -372,7 +372,7 @@ describe('practiceDomainMiddleware', () => {
       '/assets/index-abc.js',
       '/favicon-personal-96.png',
       '/fonts/a.woff2',
-      '/og-cover-v5.jpg', // og:image главной визитки
+      '/og-cover-v6.jpg', // og:image главной визитки
       '/gregory.jpg', // image в JSON-LD Person
     ])('статика %s → next', (path) => {
       const { sent, nextCalled } = run('kotlarewski.gr', path);
