@@ -272,8 +272,8 @@
 .mm2-kind-menu .ds-menu-item { align-items: flex-start; gap: 10px; padding: 10px 12px; border-radius: 12px; }
 .mm2-kind-menu .pp-art--nav { margin-top: 2px; } /* знак типа 24×14 — на строке названия */
 .mm2-kind-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; text-align: left; }
-.mm2-kind-name { font: 700 13px var(--sans); }
-.mm2-kind-hint { font-size: 11.5px; line-height: 1.35; color: var(--text-sub); }
+.mm2-kind-name { font: 700 var(--fs-small) var(--sans); }
+.mm2-kind-hint { font-size: var(--fs-caption); line-height: 1.35; color: var(--text-sub); }
 /* Строка о связи карт с концептуализацией под типами (MapKindPicker, #963): в карточках — во всю ширину ряда, в меню — последней строкой. */
 .mm2-kinds-note { max-width: 640px; margin: 6px 0 0; text-align: center; color: var(--text-faint); }
 .mm2-kind-menu .mm2-kinds-note { padding: 8px 12px 4px; text-align: left; }
@@ -281,8 +281,8 @@
 /* Типы первой карты — строки на линии со знаком на бумаге типа (MapKindButton cards, К31), колонкой до 640 по центру. */
 .mm2-kinds { display: flex; flex-direction: column; width: 100%; max-width: 640px; margin-top: 8px; border-top: 1px solid var(--paper-sunk); text-align: left; }
 .ds-list-row.mm2-kind-row { min-height: 64px; padding-block: 10px; cursor: pointer; }
-.mm2-kind-row .mm2-kind-name { font: 400 17px/1.25 var(--serif); }
-.mm2-kind-row .mm2-kind-hint { font-size: 13px; line-height: 1.4; }
+.mm2-kind-row .mm2-kind-name { font: 400 var(--fs-body)/1.25 var(--serif); }
+.mm2-kind-row .mm2-kind-hint { font-size: var(--fs-small); line-height: 1.4; }
 .pp-row-art.mm2-kind-sign { height: 36px; border-radius: 10px; background: oklch(0.915 0.03 var(--h)); }
 .mm2-kind-row:disabled { cursor: default; }
 .mm2-kind-row:disabled > * { opacity: .5; }

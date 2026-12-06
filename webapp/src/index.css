@@ -68,6 +68,8 @@
    Хук не пишет сам --safe-top: инлайн-0px перекрывал бы env(), и в
    установленном приложении содержимое уходило под статус-бар. */
 :root {
+  /* Шкала шрифтов кабинета: подпись, вторичное, текст, заголовок раздела, главный акцент страницы. */
+  --fs-caption: 12px; --fs-small: 14px; --fs-body: 16px; --fs-heading: 20px; --fs-display: 28px;
   --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
   --host-safe-top: 0px; /* инлайн на <html> от useHostSafeTop сильнее этого объявления */
   --safe-top: max(env(safe-area-inset-top, 0px), var(--host-safe-top));
