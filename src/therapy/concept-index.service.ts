@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { caseworkTitles, type CaseworkTitle } from './casework-titles';
 import { decryptConceptFields } from './concept-store';
 
 export interface ConceptIndexEntry {
@@ -56,5 +57,9 @@ export class ConceptIndexService {
         });
     }
     return result;
+  }
+
+  titles(therapistId: bigint): Promise<CaseworkTitle[]> {
+    return caseworkTitles(this.prisma, therapistId);
   }
 }

@@ -61,13 +61,13 @@ export function CommandPalette({ onNavigate, onClose, userRole, therapistMode, o
 
   const therapist = userRole === 'THERAPIST';
   const cabinet = therapist && !!therapistMode;
-  const { clients, own, articles } = usePaletteClientData(therapist, cabinet);
+  const { clients, casework, own, articles } = usePaletteClientData(therapist, cabinet);
   const guide = usePaletteGuide(cabinet, tr);
   const { assign, run: actions, leaveAssign } = usePaletteActions({ onNavigate, onOpenClient, onToggleMode, onQuickAction, clients, guide, setQuery: setQ, inputRef });
   const mode = { therapist, therapistMode: cabinet, screenShare };
   const found = useMemo(
-    () => searchPalette({ query: q, tr, therapist, therapistMode: !!therapistMode, screenShare, clients, own, articles, guide, recent, assign, run: actions }),
-    [q, tr, therapist, therapistMode, screenShare, clients, own, articles, guide, recent, assign, actions],
+    () => searchPalette({ query: q, tr, therapist, therapistMode: !!therapistMode, screenShare, clients, casework, own, articles, guide, recent, assign, run: actions }),
+    [q, tr, therapist, therapistMode, screenShare, clients, casework, own, articles, guide, recent, assign, actions],
   );
   const rows = found.rows;
   const examples = useMemo(() => paletteExamples(guide, cabinet), [guide, cabinet]);

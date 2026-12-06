@@ -115,6 +115,24 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     );
   });
 
+  it('concept-index: заголовок пункта плана — своему терапевту, чужому — нет', async () => {
+    const made = await agentAs(T1).post('/api/therapy/plan', {
+      clientIds: [String(C1)],
+      rubric: 'cognitive',
+      text: 'Карающий Критик\nподробности',
+    });
+    expect(made.status).toBe(201);
+    const mine = await agentAs(T1).get('/api/therapy/concept-index');
+    expect(mine.body.titles).toContainEqual({
+      clientId: String(C1),
+      kind: 'plan',
+      id: made.body.items[0].id,
+      title: 'Карающий Критик',
+    });
+    const other = await agentAs(T2).get('/api/therapy/concept-index');
+    expect(other.body.titles).toEqual([]);
+  });
+
   it('дописал запрос из справочника → concept-index его видит; повтор без дубля; чужой терапевт — 403', async () => {
     const url = `/api/therapy/conceptualization/${C1}/append`;
     expect((await agentAs(T1).post(url, { concernIds: ['bpd'] })).status).toBe(
