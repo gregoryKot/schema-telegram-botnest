@@ -79,8 +79,8 @@ function ConceptEmpty({ onAdd }: { onAdd: () => void }) {
     <section className="tcp-empty" aria-label="Концептуализация пуста">
       <span className="tcp-empty-art" aria-hidden="true"><SceneConceptStart /></span>
       <p className="tcp-empty-text">
-        Здесь схемы, режимы и цели клиента собираются в одну карту случая: видно, что включается, откуда это и над чем работать.
-        Начать удобнее со схем — по YSQ или по рассказу клиента.
+        Здесь схемы, режимы и цели собираются в одну карту случая: видно, что включается, откуда это и над чем работать.
+        Начать удобнее со схем — по YSQ или по рассказу на сессии.
       </p>
       <button type="button" className="ds-btn ds-btn--primary tcp-empty-btn" onClick={onAdd}>Добавить первую схему</button>
     </section>
