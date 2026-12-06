@@ -56,9 +56,15 @@ describe('e2e smoke: личные шаблоны пути — ownership', () => 
   });
 
   it('чужой шаблон: переименование и удаление — 404, свой остаётся', async () => {
-    const url = `/api/therapy/path-templates/${templateId}`;
-    expect((await agentAs(T2).patch(url, { name: 'Взлом' })).status).toBe(404);
-    expect((await agentAs(T2).delete(url)).status).toBe(404);
+    const patched = await agentAs(T2).patch(
+      `/api/therapy/path-templates/${templateId}`,
+      { name: 'Взлом' },
+    );
+    expect(patched.status).toBe(404);
+    const removed = await agentAs(T2).delete(
+      `/api/therapy/path-templates/${templateId}`,
+    );
+    expect(removed.status).toBe(404);
     const mine = await agentAs(T1).get('/api/therapy/path-templates');
     expect(mine.body.templates[0].name).toBe('Мой шаблон');
   });
@@ -75,8 +81,10 @@ describe('e2e smoke: личные шаблоны пути — ownership', () => 
   });
 
   it('удалил → нет в списке', async () => {
-    const url = `/api/therapy/path-templates/${templateId}`;
-    expect((await agentAs(T1).delete(url)).status).toBeLessThan(300);
+    const res = await agentAs(T1).delete(
+      `/api/therapy/path-templates/${templateId}`,
+    );
+    expect(res.status).toBeLessThan(300);
     const mine = await agentAs(T1).get('/api/therapy/path-templates');
     expect(mine.body.templates).toEqual([]);
   });
