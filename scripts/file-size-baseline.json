@@ -4072,7 +4072,7 @@
   "webapp/src/components/therapist/concept/briefColumns.ts": 46,
   "webapp/src/components/therapist/concept/ConceptArea.tsx": 13,
   "webapp/src/components/therapist/concept/ConceptBlank.tsx": 79,
-  "webapp/src/components/therapist/concept/conceptBlankModel.ts": 44,
+  "webapp/src/components/therapist/concept/conceptBlankModel.ts": 54,
   "webapp/src/components/therapist/concept/ConceptBlankText.tsx": 37,
   "webapp/src/components/therapist/concept/ConceptBriefCard.tsx": 37,
   "webapp/src/components/therapist/concept/ConceptBriefSheet.tsx": 62,

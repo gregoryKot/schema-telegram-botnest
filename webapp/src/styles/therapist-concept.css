@@ -112,6 +112,7 @@
 .tcp-blank-tap > .tcp-blank-line:first-child, .tcp-blank-needs li:first-child > .tcp-blank-line { border-top: 0; padding-top: 0; }
 .tcp-blank-needs { list-style: none; margin: 0; padding: 0; }
 button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-right: 0; border-bottom: 0; background: none; font-family: inherit; color: inherit; text-align: left; cursor: pointer; }
+.tcp-blank-status { font-size: var(--fs-small); color: var(--text-faint); }
 .tcp-blank-quiet { margin: 0; font-size: var(--fs-small); color: var(--text-faint); }
 .tcp-blank-edit { display: flex; flex-direction: column; gap: 12px; }
 .tcp-blank-concern { margin-top: 14px; }
