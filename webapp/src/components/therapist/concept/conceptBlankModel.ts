@@ -1,4 +1,4 @@
-// Модель «Бланка случая»: строки из текста, потребности без статуса, четыре листа режимов.
+// Модель «Бланка случая»: строки из текста, потребности со статусом из связей, четыре листа режимов.
 import { MODE_GROUPS } from '../../../schemaTherapyData';
 import { NEED_ORDER } from '../../../../../shared/src/needs/needData';
 import type { ConceptGraphModel } from '../../../../../shared/src/therapy/conceptGraph/conceptGraphTypes';
@@ -9,11 +9,21 @@ export function textLines(text: string | null | undefined): string[] {
   return (text ?? '').split('\n').map((s) => s.trim()).filter(Boolean);
 }
 
-/** Потребности, которые вывели схемы или здоровые режимы, в порядке NEED_ORDER, без «блокирована / есть опора». */
-export function blankNeeds(graph: ConceptGraphModel): NeedEntry[] {
+export type NeedStatus = 'blocked' | 'met' | 'both';
+export interface BlankNeed extends NeedEntry { status: NeedStatus; statusLabel: string }
+
+const STATUS_LABEL: Record<NeedStatus, string> = { blocked: 'блокирована', met: 'есть опора', both: 'блокирована, есть опора' };
+
+/** Потребности из связей в порядке NEED_ORDER; статус выведен тем же правилом, что колонки вкладки (`needColumns`): схема блокирует, здоровый режим даёт опору. */
+export function blankNeeds(graph: ConceptGraphModel): BlankNeed[] {
   const { blocked, met } = needColumns(graph);
-  const ids = new Set([...blocked, ...met].map((n) => n.id));
-  return NEED_ORDER.filter((id) => ids.has(id)).map((id) => [...blocked, ...met].find((n) => n.id === id)!);
+  const b = new Set(blocked.map((n) => n.id));
+  const m = new Set(met.map((n) => n.id));
+  const all = [...blocked, ...met];
+  return NEED_ORDER.filter((id) => b.has(id) || m.has(id)).map((id) => {
+    const status: NeedStatus = b.has(id) && m.has(id) ? 'both' : b.has(id) ? 'blocked' : 'met';
+    return { ...all.find((n) => n.id === id)!, status, statusLabel: STATUS_LABEL[status] };
+  });
 }
 
 export interface ModeSheet {

@@ -23,6 +23,16 @@ describe('conceptBlankModel', () => {
     expect(sheets.map((s) => s.wide)).toEqual([false, false, true, true]);
   });
 
+  it('blankNeeds: статус только у потребности со связью; без связей её в бланке нет', () => {
+    const graph = {
+      schemas: [{ needIds: ['autonomy'] }],
+      lanes: { healthy: [], child: [], critic: [], coping: [] },
+    } as unknown as ConceptGraphModel;
+    const needs = blankNeeds(graph);
+    expect(needs).toEqual([expect.objectContaining({ id: 'autonomy', status: 'blocked', statusLabel: 'блокирована' })]);
+    expect(needs.find((n) => n.id === 'play')).toBeUndefined();
+  });
+
   it('blankNeeds: потребности из схем и здоровых режимов вместе, без повторов, в порядке NEED_ORDER', () => {
     const graph = {
       schemas: [{ needIds: ['autonomy', 'attachment'] }],
@@ -31,6 +41,7 @@ describe('conceptBlankModel', () => {
     const ids = blankNeeds(graph).map((n) => n.id);
     expect(ids).toHaveLength(3);
     expect(new Set(ids).size).toBe(3);
+    expect(blankNeeds(graph).map((n) => [n.id, n.status])).toEqual(expect.arrayContaining([['autonomy', 'blocked'], ['attachment', 'both'], ['play', 'met']]));
     expect(blankNeeds({ schemas: [], lanes: { healthy: [], child: [], critic: [], coping: [] } } as unknown as ConceptGraphModel)).toEqual([]);
   });
 });
