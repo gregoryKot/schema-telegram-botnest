@@ -1,7 +1,6 @@
 import { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { GuideArticleKind } from '../../../../../shared/src/schemaTherapy/guide/address/addressFormat';
-import { GUIDE_PLAN_CLIENT_OPEN_EVENT } from '../../../../../shared/src/share/analyticsCabinetGuide';
 import { clientRef } from '../../../../../shared/src/utils/clientRef';
 import { api } from '../../../api';
 import { useScreenShare } from '../../appShell/screenShareMode';
@@ -29,7 +28,7 @@ function PlanHolders({ ctx, kind, id }: { ctx: GuideClientsPick; kind: GuideArti
   });
   if (holders.length === 0) return null;
   const open = (path: string) => {
-    api.trackEvent(GUIDE_PLAN_CLIENT_OPEN_EVENT);
+    api.trackEvent('guide_plan_client_open');
     if (back) back(() => navigate(path), { whole: true });
     else navigate(path);
   };
