@@ -164,7 +164,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
 
             {/* ── SESSIONS ─────────────────────────────────────────────────────── */}
             {clientTab === 'sessions' && (
-              <ClientSessionsTab detail={detail} takeFocus={takeSessionFocus} />
+              <ClientSessionsTab detail={detail} takeFocus={takeSessionFocus} onAssign={() => openAssign()} />
             )}
 
             {/* ── TASKS ────────────────────────────────────────────────────────── */}
