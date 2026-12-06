@@ -1,11 +1,11 @@
 // Запросы админской аналитики. Без N+1: каждая таблица читается одним
 // запросом на всех терапевтов, дальше считают чистые сборщики.
 import { Injectable } from '@nestjs/common';
+import { countActiveChannelsSince } from '../../bot/app-activity';
 import { PrismaService } from '../../prisma/prisma.service';
 import { decrypt } from '../../utils/crypto';
 import { localMidnightUTC } from '../../utils/tz';
 import {
-  countActiveChannelsSince,
   countDistinctActiveSince,
   featureCounts,
   newUsersPerDay,

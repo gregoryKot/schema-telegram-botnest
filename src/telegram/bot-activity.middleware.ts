@@ -2,9 +2,9 @@
 // удержания в /stats и админки, как открытие сайта. Наши рассылки апдейтов не
 // рождают, поэтому сюда не попадают.
 import { Logger } from '@nestjs/common';
-import type { Context, Middleware } from 'telegraf';
+import type { Context, Middleware, Telegraf } from 'telegraf';
 import { canonicalUserId } from '../auth/telegram-identity';
-import { upsertAppActivity } from '../bot/bot.activity-streak';
+import { upsertAppActivity } from '../bot/app-activity';
 import type { PrismaService } from '../prisma/prisma.service';
 import { localDate } from '../utils/tz';
 
@@ -62,4 +62,12 @@ export function botActivityMiddleware(
     }
     return next();
   };
+}
+
+/** После предохранителей апдейтов, до хендлеров. */
+export function installBotActivity(
+  bot: Telegraf<Context>,
+  prisma: PrismaService,
+): void {
+  bot.use(botActivityMiddleware(prismaBotActivityRecorder(prisma)));
 }

@@ -1,5 +1,5 @@
 import { BotAnalyticsService } from './bot.analytics.service';
-import { upsertAppActivity } from './bot.activity-streak';
+import { upsertAppActivity } from './app-activity';
 import { NEED_IDS as NEED_ID_LIST } from './bot.service';
 
 // Fixed "today" = 2025-06-11 (Wednesday), UTC noon

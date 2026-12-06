@@ -1,11 +1,8 @@
 // Тест когортного retention и воронки онбординга (аудит 2026-07, этап 4.6).
 // SQL мокается — проверяем сборку структуры и форматирование блока /stats.
 import { BotAdminStatsService } from './bot.admin-stats.service';
-import {
-  formatChannelsLine,
-  formatRetentionBlock,
-  RetentionStats,
-} from './retention.format';
+import { formatChannelsLine } from './app-activity';
+import { formatRetentionBlock, RetentionStats } from './retention.format';
 
 describe('getRetentionStats', () => {
   it('собирает точки D1/D7/D30 и воронку из запросов', async () => {

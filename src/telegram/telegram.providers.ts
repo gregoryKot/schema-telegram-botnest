@@ -5,10 +5,7 @@ import { TELEGRAF_BOT } from './telegram.constants';
 import { telegramAgent } from './telegram-agent';
 import { installUpdateSafety } from './telegram.bot-catch';
 import { PrismaService } from '../prisma/prisma.service';
-import {
-  botActivityMiddleware,
-  prismaBotActivityRecorder,
-} from './bot-activity.middleware';
+import { installBotActivity } from './bot-activity.middleware';
 
 const logger = new Logger('TelegramProviders');
 
@@ -25,10 +22,10 @@ export const TELEGRAM_PROVIDERS: Provider[] = [
       const bot = new Telegraf(token, {
         telegram: { agent: telegramAgent() },
       });
-      // До хендлеров: группы не обслуживаем, хвост очереди режем, ошибки ловим.
+      // До хендлеров: группы не обслуживаем, хвост очереди режем, ошибки
+      // ловим; действие человека в боте засчитываем заходом.
       installUpdateSafety(bot);
-      // Действие в боте — тоже заход для удержания (в фоне, раз в день).
-      bot.use(botActivityMiddleware(prismaBotActivityRecorder(prisma)));
+      installBotActivity(bot, prisma);
       try {
         const me = await bot.telegram.getMe();
         logger.log(`Bot authorized: @${me.username ?? me.id}`);

@@ -34,7 +34,7 @@ describe('botActivityMiddleware', () => {
     await flush();
     await mw(msg(7), next);
     await flush();
-    expect(record).toHaveBeenCalledTimes(2);
+    expect(record.mock.calls).toEqual([[7], [7]]);
   });
 
   it('не апдейт от человека (бот, смена статуса чата, без from) — не пишет', async () => {
@@ -43,8 +43,8 @@ describe('botActivityMiddleware', () => {
     await mw({ from: { id: 2 }, myChatMember: {} }, next);
     await mw({ message: {} }, next);
     await flush();
-    expect(record).not.toHaveBeenCalled();
-    expect(next).toHaveBeenCalledTimes(3);
+    expect(record.mock.calls).toEqual([]);
+    expect(next.mock.calls).toHaveLength(3);
   });
 
   it('ответ не ждёт записи, ошибка записи — в warn, а не наверх', async () => {
@@ -54,7 +54,8 @@ describe('botActivityMiddleware', () => {
     }) as unknown as Mw;
     const next = jest.fn(async () => undefined);
     await mw(msg(3), next);
-    expect(next).toHaveBeenCalledTimes(1);
+    expect(record).toHaveBeenCalledWith(3);
+    expect(next.mock.calls).toHaveLength(1);
 
     const failing = jest.fn(async () => {
       throw new Error('db down');

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { localDate } from '../utils/tz';
-import { countActiveChannelsSince } from '../analytics/admin/admin-analytics.aggregates';
+import { countActiveChannelsSince } from './app-activity';
 import { formatStatsHeader } from './admin-stats.sections';
 import { adminStatsBlocks } from './admin-stats.blocks';
 import { settleBlocks } from './stats-settle';

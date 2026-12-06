@@ -41,7 +41,6 @@ export interface AdminOverview {
     activeToday: number;
     active7: number;
     active30: number;
-    /** Из active30 — ни разу не открывали сайт, только бот. */
     onlyBot30: number;
     newInPeriod: number;
   };
