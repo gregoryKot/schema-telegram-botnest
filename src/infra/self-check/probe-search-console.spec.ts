@@ -43,7 +43,7 @@ describe('пробы поисковиков', () => {
     ]);
     const f = await yandexWebmasterProbe(env, { fetchImpl: forbidden }).run();
     expect(f.ok).toBe(false);
-    expect(f.detail).toContain('нет права «Получение информации о сайтах»');
+    expect(f.detail).toContain('webmaster:verify');
   });
 
   it('Google: оба сайта видны — ok; иначе подсказка добавить client_email', async () => {

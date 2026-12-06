@@ -100,15 +100,16 @@ describe('мягкий 404 через ServeStatic', () => {
     expect(res.text).toContain(MARKER);
   });
 
-  it.each(['/nonexistent-xyz', '/today/extra', '/favicon.ico'])(
-    'чужой путь %s → 404 с тем же index.html',
-    async (path) => {
-      const res = await get(path);
-      expect(res.status).toBe(404);
-      expect(res.headers['content-type']).toMatch(/text\/html/);
-      expect(res.text).toContain(MARKER);
-    },
-  );
+  it.each([
+    '/nonexistent-xyz',
+    '/today/extra',
+    '/apple-touch-icon-precomposed.png',
+  ])('чужой путь %s → 404 с тем же index.html', async (path) => {
+    const res = await get(path);
+    expect(res.status).toBe(404);
+    expect(res.headers['content-type']).toMatch(/text\/html/);
+    expect(res.text).toContain(MARKER);
+  });
 
   it('файл сборки и визитка — 200', async () => {
     expect((await get('/robots.txt')).status).toBe(200);

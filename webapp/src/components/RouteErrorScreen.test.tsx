@@ -7,6 +7,7 @@ import { render, screen, cleanup } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { RouteErrorScreen } from './RouteErrorScreen';
 import { allowCrashScreen } from '../test-support/crashScreenGuard';
+import { resetChunkReloadState } from '../utils/chunkReload';
 
 const reportClientError = vi.fn();
 vi.mock('../api', () => ({
@@ -35,6 +36,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   allowCrashScreen(); // экран падения здесь рисуется намеренно
   sessionStorage.clear();
+  resetChunkReloadState();
   consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   Object.defineProperty(window, 'location', {
