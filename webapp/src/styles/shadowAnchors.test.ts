@@ -10,7 +10,6 @@ const SRC = join(__dirname, '..');
 const ANCHORS = [
   'styles/client-profile.css|.cpf-paper-dlg', // цветной лист-герой диалога достижения
   'styles/auth-service.css|.as-card', 'styles/auth-service.css|.as-card--skel', // главная карточка входа
-  'styles/paper.css|.pp-leaf--anchor', 'styles/paper.css|.pp-leaf--anchor[style*="--h"]', // опорный лист
 ].sort();
 
 const OFFSET = /(^|,)\s*-?\d+px\s+-?\d+px\s+0(px)?\s+(oklch|var|color-mix|#|rgb)/;
@@ -39,9 +38,5 @@ function offsetShadowSelectors(): string[] {
 describe('сдвинутая сплошная тень — только у опор', () => {
   it('список селекторов равен списку опор и не растёт', () => {
     expect(offsetShadowSelectors()).toEqual(ANCHORS);
-  });
-  it('.pp-leaf по умолчанию — линия, тень у модификатора', () => {
-    const css = readFileSync(join(SRC, 'styles/paper.css'), 'utf8');
-    expect(/\.pp-leaf \{[^}]*box-shadow: 0 0 0 1px var\(--panel-line\)/.test(css)).toBe(true);
   });
 });

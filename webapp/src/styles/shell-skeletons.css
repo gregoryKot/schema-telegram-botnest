@@ -87,7 +87,7 @@
 .sks-ov--tab { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
 .sks-ov-note { min-height: 240px; }
 .sks-row--tight { min-height: 44px; }
-/* Лист вкладки без обводки (заметки, задания) — белый, как .pp-leaf экрана. */
+/* Лист вкладки без обводки (заметки, задания) — белый. */
 .sks-leaf { border-radius: var(--r-16); background: var(--surface); }
 /* «Концептуализация» (ConceptTabSkeleton): форма «Бланка случая» — строка статуса и две колонки разделов (сетка — .tcp-blank). */
 .sks-ov--concept { max-width: calc(1120px + 2 * var(--tk-gutter)); }

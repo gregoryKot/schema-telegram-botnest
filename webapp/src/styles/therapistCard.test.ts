@@ -10,7 +10,6 @@ import { PHONE_MEDIA, DESKTOP_MEDIA } from '../utils/phoneLayout';
 
 const strip = (f: string) => readFileSync(join(__dirname, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const css = strip('therapist-card.css');
-const paper = strip('paper.css');
 const overview = strip('client-overview.css');
 const sessions = strip('therapist-sessions-tasks.css');
 
@@ -104,9 +103,7 @@ describe('therapist-card.css, client-overview.css: имя и заметка (QA 
 
 // b30: «Обзор» — живая бумага: «Встречи» — лист неба, трекер — лист соломы; белые листы — тень сплошным слоем.
 describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
-  it('белый лист — тонкая линия, без тени (сдвинутая тень только у .pp-leaf--anchor)', () => {
-    // Один лист на кабинет — .pp-leaf (paper.css, ревью r1); .tk-leaf задаёт только поля.
-    expect(decls(paper, '.pp-leaf')).toMatch(/box-shadow: 0 0 0 1px var\(--panel-line\)/);
+  it('лист .tk-leaf задаёт только поля, без тени', () => {
     expect(decls(css, '.tk-leaf')).not.toContain('box-shadow');
   });
 

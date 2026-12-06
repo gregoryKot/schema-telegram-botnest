@@ -17,7 +17,7 @@ vi.mock('../api', () => ({
   reportClientError: (...a: unknown[]) => reportClientError(...a),
   api: {
     trackEvent: (...a: unknown[]) => trackEvent(...a), listArticles: () => listArticles(),
-    getTherapyClients: () => Promise.resolve([]), getTasks: () => Promise.resolve([]), getPlanHistory: () => Promise.resolve([]),
+    getConceptIndex: () => Promise.resolve({ clients: [], titles: [] }), getTherapyClients: () => Promise.resolve([]), getTasks: () => Promise.resolve([]), getPlanHistory: () => Promise.resolve([]),
   },
 }));
 

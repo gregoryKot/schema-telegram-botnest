@@ -20,7 +20,7 @@ const trackEvent = vi.fn();
 vi.mock('../auth/authContext', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
 vi.mock('../api', () => ({
   api: {
-    getTherapyClients: (...a: unknown[]) => getTherapyClients(...a), trackEvent: (...a: unknown[]) => trackEvent(...a), listArticles: () => Promise.resolve([]),
+    getConceptIndex: () => Promise.resolve({ clients: [], titles: [] }), getTherapyClients: (...a: unknown[]) => getTherapyClients(...a), trackEvent: (...a: unknown[]) => trackEvent(...a), listArticles: () => Promise.resolve([]),
     getTasks: () => Promise.resolve([]), getPlanHistory: () => Promise.resolve([]),
   },
 }));
