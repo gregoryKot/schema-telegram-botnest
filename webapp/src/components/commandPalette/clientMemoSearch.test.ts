@@ -15,7 +15,7 @@ const CLIENTS = [client(1, 'Анна', MEMO), client(2, 'Борис', ''), clien
 const runClient = vi.fn();
 const input = (query: string, clients = CLIENTS, screenShare = false): PaletteInput => ({
   query, tr: (ty: string) => ty, therapist: true, therapistMode: true, screenShare, clients, guide: null,
-  own: { tasks: [], plans: [] }, articles: [], recent: [], assign: null,
+  own: { tasks: [], plans: [] }, casework: [], articles: [], recent: [], assign: null,
   run: { client: runClient } as unknown as PaletteInput['run'],
 });
 const clientRowsOf = (query: string, clients?: TherapyClientSummary[], screenShare?: boolean) =>

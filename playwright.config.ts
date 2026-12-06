@@ -1,6 +1,5 @@
-// Playwright — только браузерный smoke (docs/TEST_TRUST_PLAN.md, п.4).
-// Страховка от класса «собралось, но не работает»: битый бандл, сломанный SPA-fallback,
-// ошибка рантайма до первого рендера. Гоняется в PR-CI (джоба browser-smoke) и в nightly.
+// Playwright — только браузерный smoke (docs/TEST_TRUST_PLAN.md, п.4), PR-CI (browser-smoke) и nightly.
+// Страховка от «собралось, но не работает»: битый бандл, SPA-fallback, падение до первого рендера.
 import { existsSync } from 'fs';
 import { defineConfig, devices } from '@playwright/test';
 
@@ -27,7 +26,7 @@ export default defineConfig({
   fullyParallel: false,
   reporter: [['list']],
   use: commonUse,
-  // Проекты за одним CI-прогоном `npx playwright test` (ci.yml и nightly.yml, джоба browser-smoke, без фильтра):
+  // Проекты за одним `npx playwright test` (ci.yml и nightly.yml, джоба browser-smoke, без фильтра):
   //  - webapp — сайт schemehappens.ru, десктопный Chromium (a11y-smoke.spec.ts тоже: ему нужен baseURL 4173);
   //  - webkit-iphone — замеры телефона и снимки экранов в WebKit на iPhone 13.
   projects: [
@@ -55,6 +54,7 @@ export default defineConfig({
         'first-frame.spec.ts',
         'guide-walk.spec.ts',
         'focus-gap.spec.ts',
+        'screen-registry.spec.ts',
       ],
       use: { ...commonUse, baseURL: 'http://127.0.0.1:4173' },
     },

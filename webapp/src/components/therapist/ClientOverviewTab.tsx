@@ -9,7 +9,7 @@ import { OverviewAside } from './OverviewAside';
 import { OverviewBetween } from './OverviewBetween';
 import { OverviewLastSession } from './OverviewLastSession';
 import { OverviewStatus } from './OverviewStatus';
-import { OverviewTasks } from './OverviewTasks';
+import { OverviewTasks } from './OverviewTasks'; import { useOpenCardObject } from './clientObjectParam';
 import { isOverviewEmpty, planBlock } from './overviewWorkModel';
 import { usePlanItems } from './plan/usePlanItems';
 import '../../styles/therapist-tabs.css';
@@ -27,6 +27,7 @@ interface Props {
 // задания), справа записи клиента и справка (цель, план, свёртки). Блок без данных не рисуется. Раскладка — client-overview.css.
 export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const { localConcept, concept, activeSchemaIds, activeModeIds, notes, clientDiary, clientTasks, setClientTab } = detail;
+  const openObject = useOpenCardObject();
   const goals = (localConcept.goals || concept?.goals) as string | undefined;
   const [memoOpen] = useMemoOpen(selectedClient, detail);
   const planItems = usePlanItems(selectedClient.telegramId);
@@ -47,7 +48,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
         <div className="tcp-blank tcp-blank--lead">
           <div className="tcp-blank-col">
             <OverviewLastSession notes={notes} />
-            <OverviewTasks tasks={clientTasks} onAll={() => setClientTab('tasks')} />
+            <OverviewTasks tasks={clientTasks} onAll={() => setClientTab('tasks')} onOpen={(id) => { openObject('tasks', id); setClientTab('tasks'); }} />
             {!isVirtualClient(selectedClient) && <OverviewBetween detail={detail} />}
           </div>
           <OverviewAside detail={detail} goals={goals} plan={plan} memo={memo} />

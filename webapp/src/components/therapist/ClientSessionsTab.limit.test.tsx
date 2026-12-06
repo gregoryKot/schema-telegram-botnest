@@ -3,11 +3,14 @@
 // сервер молча резал хвост, а поле предела не показывало. Предел теперь один
 // (SESSION_NOTE_MAX = @MaxLength в DTO), и поле показывает его до отправки.
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, cleanup, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { ClientSessionsTab } from './ClientSessionsTab';
 import type { ClientDetail } from './clientSheetTypes';
 import { SESSION_NOTE_MAX } from '../../../../shared/src/limits/textLimits';
 import { makeClientDetail } from './clientDetail.test-helpers';
+// Архив сессий держит открытую запись в адресе (?session=) — нужен роутер.
+const render = (ui: React.ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 afterEach(() => {
   cleanup();

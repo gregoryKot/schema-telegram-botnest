@@ -250,10 +250,12 @@ jobs:
       - run: npm ci --prefix game
       - run: npm run build --prefix game
       # Справочник — полный обход всех листов (e2e-browser/guide-walk.spec.ts); в PR-CI — выборка.
+      # Реестр экранов — все записи (e2e-browser/screen-registry.spec.ts, SCREEN_WALK=full).
       - name: браузерный smoke прод-сборки (Chromium и WebKit)
         run: npx playwright test
         env:
           GUIDE_WALK: full
+          SCREEN_WALK: full
       - name: трейс упавшего смока артефактом
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

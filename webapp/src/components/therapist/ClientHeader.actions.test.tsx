@@ -40,7 +40,7 @@ describe('«+ Заметка / + Задание»', () => {
     fireEvent.click(screen.getByRole('button', { name: '+ Заметка' }));
     expect(setClientTab).toHaveBeenCalledWith('sessions');
     cleanup();
-    render(<ClientOverviewTab selectedClient={client} detail={detail} />);
+    render(<ClientOverviewTab selectedClient={client} detail={detail} />, { wrapper: MemoryRouter });
     expect(quick()).toEqual([null, null]);
   });
 
@@ -52,7 +52,7 @@ describe('«+ Заметка / + Задание»', () => {
     expect([assign!.className, note!.className]).toEqual(['ds-btn ds-btn--sm ds-btn--secondary', 'ds-btn ds-btn--sm']);
     expect(screen.getAllByRole('button').findIndex(b => b === note)).toBeLessThan(screen.getAllByRole('button').findIndex(b => b === assign));
     cleanup();
-    render(<ClientOverviewTab selectedClient={client} detail={detail} />);
+    render(<ClientOverviewTab selectedClient={client} detail={detail} />, { wrapper: MemoryRouter });
     expect(quick()).toEqual([null, null]);
   });
 });

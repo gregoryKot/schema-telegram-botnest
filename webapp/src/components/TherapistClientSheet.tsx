@@ -23,7 +23,7 @@ import { useCabinetRouteActions } from './therapist/cabinetRouteActions';
 import { CONCEPT_SHEET_Z } from './therapist/ConceptFullscreenSheet';
 import { ClientCardFallback } from './therapist/ClientCardFallback';
 import { clientCardState } from './therapist/clientCardState';
-import { useClientTabRoute } from './therapist/useClientTabRoute';
+import { useClientTabRoute } from './therapist/useClientTabRoute'; import { useOpenSession } from './therapist/sessionFocus'; import { useOpenCardObject } from './therapist/clientObjectParam';
 import { findClientByRef, matchesClientRef } from '../../../shared/src/utils/clientRef';
 import { clientDisplayName } from '../../../shared/src/therapy/clientInitials';
 interface Props {
@@ -110,9 +110,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
   const journalFocus = useRef(false);
   const openJournal = () => { journalFocus.current = true; detail.setClientTab('tasks'); };
   const takeJournalFocus = () => { const f = journalFocus.current; journalFocus.current = false; return f; };
-  const sessionFocus = useRef<number | null>(null); // строка журнала «На сессиях» → запись на вкладке «Сессии»
-  const openSession = (noteId: number) => { sessionFocus.current = noteId; detail.setClientTab('sessions'); };
-  const takeSessionFocus = () => { const id = sessionFocus.current; sessionFocus.current = null; return id; };
+  const { openSession, takeSessionFocus } = useOpenSession(detail.setClientTab); const openObject = useOpenCardObject(); // строка журнала «На сессиях» → запись на вкладке «Сессии»
   const cardState = clientCardState({ loading, loadFailed, clients, selected: selectedClient, openClientRef });
 
   // ─── Render ───────────────────────────────────────────────────────────────────
@@ -151,7 +149,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
 
             {/* ── CONCEPT ──────────────────────────────────────────────────────── */}
             {clientTab === 'concept' && (
-              <ClientConceptTab detail={detail} onOpenCanvas={(id) => { setCanvasMapId(id); detail.setClientTab('mode_map'); }} onAssign={openAssign} onOpenJournal={openJournal} />
+              <ClientConceptTab detail={detail} onOpenCanvas={(id) => { setCanvasMapId(id); openObject('mode_map', id); detail.setClientTab('mode_map'); }} onAssign={openAssign} onOpenJournal={openJournal} />
             )}
 
             {clientTab === 'plan' && <ClientPlanTab key={String(selectedClient.telegramId)} selectedClient={selectedClient} detail={detail} onOpenSession={openSession} />}

@@ -11,5 +11,12 @@ export const EXTRA_SCENARIOS: Scenario[] = [
     run: ({ prisma, therapistId }) =>
       new ConceptIndexService(prisma).index(therapistId),
   },
+  {
+    name: 'concept-index-titles',
+    title:
+      'Заголовки пунктов плана, заданий и карт для поиска (GET /api/therapy/concept-index)',
+    run: ({ prisma, therapistId }) =>
+      new ConceptIndexService(prisma).titles(therapistId),
+  },
   ...PATH_SCENARIOS,
 ];
