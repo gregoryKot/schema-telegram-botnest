@@ -4,22 +4,20 @@ import { BlankSection } from '../../blank/BlankSection';
 import type { PhaseOption } from '../planModel';
 import type { RenderPlanRow } from '../planRows';
 import { usePhaseDrop } from './phaseDrop';
+import { usePlanDragActive } from './planDragActive';
 
-interface Props {
-  items: PlanItem[];
-  phases: PhaseOption[];
-  renderRow: RenderPlanRow;
-  onDropItem: (itemId: number) => void;
-}
+type Props = { items: PlanItem[]; phases: PhaseOption[]; renderRow: RenderPlanRow; onDropItem: (itemId: number) => void };
 
-/** «Без фазы»: пункты, которых нет ни в одной фазе; пока таких нет, раздела нет. Сюда тоже можно бросить строку. */
+/** «Без фазы»: пункты вне фаз; пока их нет — только на время перетаскивания, пунктирной строкой-приёмником. */
 export function PhaseUnphased({ items, phases, renderRow, onDropItem }: Props) {
   const drop = usePhaseDrop(onDropItem);
-  if (items.length === 0) return null;
+  const dragging = usePlanDragActive();
+  if (items.length === 0 && !dragging) return null;
   return (
     <div className={`ph-unphased${drop.over ? ' is-drop' : ''}`} {...drop.props}>
-      <BlankSection sign="sheets" title="Без фазы" meta={items.length}>
-        <BlankRows>{items.map((item) => renderRow(item, undefined, phases))}</BlankRows>
+      <BlankSection sign="sheets" title="Без фазы" meta={items.length || undefined}>
+        {items.length > 0 ? <BlankRows>{items.map((item) => renderRow(item, undefined, phases))}</BlankRows>
+          : <div className="ph-unphased-slot">Отпустить здесь — пункт выйдет из фазы</div>}
       </BlankSection>
     </div>
   );

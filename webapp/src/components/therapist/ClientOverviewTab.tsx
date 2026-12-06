@@ -10,8 +10,10 @@ import { OverviewBetween } from './OverviewBetween';
 import { OverviewLastSession } from './OverviewLastSession';
 import { OverviewStatus } from './OverviewStatus';
 import { OverviewTasks } from './OverviewTasks'; import { useOpenCardObject } from './clientObjectParam';
-import { isOverviewEmpty, planBlock } from './overviewWorkModel';
+import { isOverviewEmpty, overviewPathText, planBlock } from './overviewWorkModel';
+import { usePath } from './plan/path/usePath';
 import { usePlanItems } from './plan/usePlanItems';
+import { todayStr } from '../../utils/format';
 import '../../styles/therapist-tabs.css';
 import '../../styles/therapist-sessions-tasks.css';
 import '../../styles/therapist-card.css';
@@ -32,6 +34,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const [memoOpen] = useMemoOpen(selectedClient, detail);
   const planItems = usePlanItems(selectedClient.telegramId);
   const plan = planBlock(planItems.items, planItems.failed);
+  const path = overviewPathText(usePath(selectedClient.telegramId).path, todayStr());
   const isEmpty = isOverviewEmpty({ goals: !!goals, schemas: activeSchemaIds.length, modes: activeModeIds.length, notes: notes.length, diary: clientDiary.length, tasks: clientTasks.length, plan });
   const memo = <ClientMemoCard key={String(selectedClient.telegramId)} client={selectedClient} detail={detail} open={memoOpen} />;
 
@@ -51,7 +54,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
             <OverviewTasks tasks={clientTasks} onAll={() => setClientTab('tasks')} onOpen={(id) => { openObject('tasks', id); setClientTab('tasks'); }} />
             {!isVirtualClient(selectedClient) && <OverviewBetween detail={detail} />}
           </div>
-          <OverviewAside detail={detail} goals={goals} plan={plan} memo={memo} />
+          <OverviewAside detail={detail} goals={goals} plan={plan} path={path} memo={memo} />
         </div>
       )}
     </div>

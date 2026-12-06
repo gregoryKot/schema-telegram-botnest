@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { UserId } from '../../../api';
-import { PLAN_RUBRICS, PLAN_RUBRIC_LABEL } from '../../../../../shared/src/therapy/plan/planItem';
+import { PLAN_RUBRIC_LABEL } from '../../../../../shared/src/therapy/plan/planItem';
 import { ConceptFullscreenSheet, type SheetBack } from '../ConceptFullscreenSheet';
 import { PlanClientPicker } from './PlanClientPicker';
 import type { PlanDraft } from '../guide/guidePlan';
@@ -10,6 +10,7 @@ import { usePhasePick } from './path/usePhasePick';
 import { usePlanAdd } from './usePlanAdd';
 import { usePlanTwins } from './usePlanTwins';
 import { PlanAddedBlock } from './PlanAddedBlock';
+import { PlanRubricPick } from './PlanRubricPick';
 
 interface Props {
   draft: PlanDraft;
@@ -74,12 +75,7 @@ export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
               </fieldset>
             )}
             {draft.pickRubric && (
-              <label className="pa-block">
-                <span className="ds-label">Рубрика плана</span>
-                <select className="ds-input" value={rubric} onChange={(e) => setRubric(e.target.value as typeof rubric)}>
-                  {PLAN_RUBRICS.map((r) => <option key={r} value={r}>{PLAN_RUBRIC_LABEL[r]}</option>)}
-                </select>
-              </label>
+              <div className="pa-block"><PlanRubricPick label="Рубрика плана" value={rubric} onChange={setRubric} /></div>
             )}
             {clientId == null && (
               <PlanClientPicker picked={picked} onToggle={toggleClient} />
