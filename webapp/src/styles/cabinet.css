@@ -118,7 +118,8 @@
 }
 .ds-list-row:last-child { border-bottom: none; }
 .ds-list-row--hover { cursor: pointer; }
-.ds-list-row--hover:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); }
+/* Подсветка строки — только у мыши: на тач-экране :hover залипает после тапа. */
+@media (hover: hover) { .ds-list-row--hover:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); } }
 .ds-list-title { font-size: 14px; font-weight: 600; color: var(--text); }
 .ds-list-row--danger .ds-list-title { color: var(--accent-red); }
 .ds-list-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }

@@ -18,8 +18,12 @@ export type ModelLinks = Links<
 const at = (where: string): LinkRule => ({ where });
 const why = (intended: string): LinkRule => ({ intended });
 const hole = (code: `CL${number}`): LinkRule => ({ hole: code });
+const cab = (file: string): LinkRule =>
+  at(`webapp/src/components/therapist/${file}`);
 
 const REMOVE_CLIENT = at('src/therapy/remove-client.ts');
+/** Открытая запись сессии и пункт плана — в адресе карточки (?session=, ?item=). */
+const CARD_OBJECT_URL = cab('clientObjectParam.ts');
 const GUIDE_IS_SOURCE = why('справочник — сам источник');
 /** Имена схем, режимов, потребностей и техник из данных открывают запись справочника. */
 const GUIDE_TERMS = at('webapp/src/components/therapist/guide/GuideTerm.tsx');
@@ -76,27 +80,19 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
   TherapyPath: {
     add: at('src/therapy/therapy-path.service.ts'),
     remove: at('src/therapy/therapy-path.service.ts'),
-    openSource: at(
-      'webapp/src/components/therapist/plan/path/PathDraftSheet.tsx',
-    ),
+    openSource: cab('plan/path/PathDraftSheet.tsx'),
     onParentDelete: REMOVE_CLIENT,
   },
   GuideMark: {
     add: at('webapp/src/components/therapist/guide/marks/useGuideMarking.tsx'),
-    remove: at(
-      'webapp/src/components/therapist/guide/marks/GuideMarksBlock.tsx',
-    ),
-    openSource: at(
-      'webapp/src/components/therapist/guide/marks/GuideMarksBlock.tsx',
-    ),
+    remove: cab('guide/marks/GuideMarksBlock.tsx'),
+    openSource: cab('guide/marks/GuideMarksBlock.tsx'),
     onParentDelete: REMOVE_CLIENT,
   },
   ClientConceptualization: {
     add: at('src/therapy/concept-append.ts'),
     remove: at('src/therapy/concept-remove.ts'),
-    openSource: at(
-      'webapp/src/components/therapist/concept/ConceptGuideBlock.tsx',
-    ),
+    openSource: cab('concept/ConceptGuideBlock.tsx'),
     onParentDelete: REMOVE_CLIENT,
     extra: {
       therapistLeaves: why(
@@ -140,15 +136,14 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
   concept: {
     add: at('webapp/src/components/therapist/ClientConceptTab.tsx'),
     remove: at('webapp/src/components/therapist/ClientConceptTab.tsx'),
-    openSource: at(
-      'webapp/src/components/therapist/concept/ConceptGuideBlock.tsx',
-    ),
+    openSource: cab('concept/ConceptGuideBlock.tsx'),
     extra: { guideTerms: GUIDE_TERMS },
   },
   plan: {
     add: at('webapp/src/components/therapist/plan/usePlanAdd.ts'),
     remove: at('webapp/src/components/therapist/plan/usePlanItems.ts'),
     openSource: at('webapp/src/components/therapist/plan/planSource.ts'),
+    extra: { deepLink: CARD_OBJECT_URL },
   },
   mode_map: {
     add: at('webapp/src/components/modeMap/ModeMapTab.tsx'),
@@ -159,7 +154,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: at('webapp/src/components/therapist/ClientSessionsTab.tsx'),
     remove: at('webapp/src/components/therapist/SessionArchive.tsx'),
     openSource: at('webapp/src/components/therapist/SessionNoteExtras.tsx'),
-    extra: { deepLink: hole('CL19'), guideTerms: GUIDE_TERMS },
+    extra: { deepLink: CARD_OBJECT_URL, guideTerms: GUIDE_TERMS },
   },
   tasks: {
     add: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
@@ -179,7 +174,10 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: CLIENT_WRITES,
     remove: CLIENT_WRITES,
     openSource: at('webapp/src/components/therapist/NoteCard.tsx'),
-    extra: { guideTerms: GUIDE_TERMS, inPlan: why('в план — с рубрик листа режима и схемы') },
+    extra: {
+      guideTerms: GUIDE_TERMS,
+      inPlan: why('в план — с рубрик листа режима и схемы'),
+    },
   },
 };
 

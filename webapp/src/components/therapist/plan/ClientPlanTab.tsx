@@ -22,7 +22,7 @@ import { PlanSkeleton } from './PlanSkeleton'; import { isEmptyPlan } from './pl
 import { PlanGuide } from './PlanGuide';
 import { DetailGuideScope } from '../guide/GuideClientScope';
 import { PathLayout } from './path/PathLayout'; import { PathDraftEntry } from './path/PathDraftEntry';
-import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide';
+import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide'; import { usePlanItemFocus } from './usePlanItemFocus';
 
 interface Props {
   selectedClient: TherapyClientSummary;
@@ -45,11 +45,11 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
   const [layout, setLayout] = useState<PlanLayout | null>(useLayoutFromUrl());
   const [assignItem, setAssignItem] = useState<PlanItem | null>(null); const [confirmDelete, setConfirmDelete] = useState<PlanItem | null>(null);
   const [removingPath, setRemovingPath] = useState(false);
-  const { items } = plan;
+  const { items } = plan; const focusId = usePlanItemFocus(items);
 
   // Источник пункта — те же листы, что в «Справочнике»; лист находит запись по kind+id, имя строки ему не нужно
   const openSource = (open: NonNullable<PlanSourceLink['open']>) => guide.open({ ...open, name: '' } as ReferenceItem);
-  const renderRow = makeRenderPlanRow({ plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, work, onOpenSession });
+  const renderRow = makeRenderPlanRow({ plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, work, onOpenSession, focusId });
   // Раскладку выбирают руками; до выбора — по фазам, если путь есть. Ждём путь, чтобы раскладка не прыгала.
   const shown: PlanLayout = layout ?? (path.path ? 'phases' : 'channels');
   const ready = items !== null && !plan.failed;
