@@ -13,6 +13,7 @@ const ROWS: [keyof PathMetrics, string][] = [
   ['templatesSaved30', 'Своих шаблонов сохранено'],
   ['templatesUsed30', 'Путей из своего шаблона'],
   ['templatesDeleted30', 'Своих шаблонов удалено'],
+  ['clientOpened30', 'Клиенты открыли свой путь, раз'],
 ];
 
 /** Текстовый блок для /stats. Чистая функция. */

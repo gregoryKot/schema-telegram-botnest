@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   trackPathCreated,
+  trackPathClientOpened,
   trackPathDatesShifted,
   trackPathDraftBuilt,
   trackPathPhaseFinished,
@@ -27,6 +28,7 @@ describe('pathAnalytics', () => {
     trackPathTemplateSaved(api, 2);
     trackPathTemplateUsed(api);
     trackPathTemplateDeleted(api);
+    trackPathClientOpened(api);
     expect(api.trackEvent.mock.calls).toEqual([
       ['therapy_path_created', { template: 'general' }],
       ['therapy_path_created', { template: 'empty' }],
@@ -39,6 +41,7 @@ describe('pathAnalytics', () => {
       ['therapy_path_template_saved', { phases: 2 }],
       ['therapy_path_template_used'],
       ['therapy_path_template_deleted'],
+      ['therapy_path_client_opened'],
     ]);
   });
 

@@ -205,6 +205,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'therapy_path_template_saved',
       'therapy_path_template_used',
       'therapy_path_template_deleted',
+      'therapy_path_client_opened',
     ],
   },
   { id: 'tasks', title: 'Задания клиентам', events: ['task_assign_source'] },
