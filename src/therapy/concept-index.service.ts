@@ -1,33 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { decryptConceptFields } from './concept-store';
+import type { PlanItemView } from './therapy-plan.types';
+import { planSource } from './therapy-plan.view';
 
 export interface ConceptIndexEntry {
   clientId: string;
   modeIds: string[];
   schemaIds: string[];
   concernIds: string[];
-  /** Адреса справочника, из которых взяты пункты плана (кроме снятых); разбирает фронт (planAddress.ts). */
-  planAddresses: string[];
+  /** Источники пунктов плана (кроме снятых), без повторов; адрес записи из них строит фронт (planItemAddress). */
+  planSources: Pick<PlanItemView, 'sourceAddress' | 'source'>[];
 }
 
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-
-type PlanSourceRow = {
-  clientId: bigint;
-  sourceAddress: string | null;
-  sourceKind: string | null;
-  sourceId: string | null;
-  sourceField: string | null;
-};
-
-// Пункт до адресов — тем же форматом `вид:id/поле`, что formatAddress в shared.
-const planAddress = (r: PlanSourceRow): string | null =>
-  r.sourceAddress ??
-  (r.sourceKind && r.sourceId && r.sourceField
-    ? `${r.sourceKind}:${r.sourceId}/${r.sourceField}`
-    : null);
 
 // Какие режимы, схемы и запросы случая отмечены у каждого клиента терапевта и из каких записей
 // справочника взяты пункты его плана: «у кого из клиентов это есть» в Справочнике. Клиенты — только
@@ -81,7 +68,7 @@ export class ConceptIndexService {
           modeIds: [],
           schemaIds: [],
           concernIds: [],
-          planAddresses: [],
+          planSources: [],
         };
         byClient.set(key, e);
       }
@@ -95,11 +82,16 @@ export class ConceptIndexService {
       if (modeIds.length || schemaIds.length || concernIds.length)
         Object.assign(entry(row.clientId), { modeIds, schemaIds, concernIds });
     }
+    const seen = new Set<string>();
     for (const item of plan) {
-      const address = planAddress(item);
-      const e = address ? entry(item.clientId) : null;
-      if (e && address && !e.planAddresses.includes(address))
-        e.planAddresses.push(address);
+      const one = {
+        sourceAddress: item.sourceAddress,
+        source: planSource(item),
+      };
+      const key = `${item.clientId} ${JSON.stringify(one)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      entry(item.clientId).planSources.push(one);
     }
     return [...byClient.values()];
   }

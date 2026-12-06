@@ -154,21 +154,28 @@ describe('ConceptIndexService', () => {
         modeIds: ['vulnerable_child'],
         schemaIds: ['abandonment'],
         concernIds: ['bpd'],
-        planAddresses: ['mode:vulnerable_child/cognitive'],
+        planSources: [
+          { sourceAddress: 'mode:vulnerable_child/cognitive', source: null },
+        ],
       },
       {
         clientId: '24',
         modeIds: [],
         schemaIds: [],
         concernIds: ['anxiety'],
-        planAddresses: [],
+        planSources: [],
       },
       {
         clientId: '22',
         modeIds: [],
         schemaIds: [],
         concernIds: [],
-        planAddresses: ['technique:chairwork/when'],
+        planSources: [
+          {
+            sourceAddress: null,
+            source: { kind: 'technique', id: 'chairwork', field: 'when' },
+          },
+        ],
       },
     ]);
   });
@@ -179,9 +186,14 @@ describe('ConceptIndexService', () => {
     expect(ids).toEqual(['21', '24', '22']);
   });
 
-  it('снятый пункт плана адреса не даёт, повтор адреса — без дубля', async () => {
+  it('снятый пункт плана источника не даёт, повтор — без дубля', async () => {
     const c2 = (await make().index(T1)).find((e) => e.clientId === '22');
-    expect(c2?.planAddresses).toEqual(['technique:chairwork/when']);
+    expect(c2?.planSources).toEqual([
+      {
+        sourceAddress: null,
+        source: { kind: 'technique', id: 'chairwork', field: 'when' },
+      },
+    ]);
   });
 
   it('чужой терапевт не видит клиентов другого', async () => {

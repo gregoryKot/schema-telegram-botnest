@@ -106,7 +106,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
         modeIds: ['vulnerable_child'],
         schemaIds: ['abandonment'],
         concernIds: ['anxiety'],
-        planAddresses: [],
+        planSources: [],
       },
     ]);
     const other = await agentAs(T2).get('/api/therapy/concept-index');
@@ -125,8 +125,8 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     });
     expect(created.status).toBe(201);
     const mine = await agentAs(T1).get('/api/therapy/concept-index');
-    expect(mine.body.clients[0].planAddresses).toEqual([
-      'technique:chairwork/when',
+    expect(mine.body.clients[0].planSources).toEqual([
+      { sourceAddress: 'technique:chairwork/when', source: null },
     ]);
     const other = await agentAs(T2).get('/api/therapy/concept-index');
     expect(other.body.clients).toEqual([]);

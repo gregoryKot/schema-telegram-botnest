@@ -15,10 +15,12 @@ vi.mock('../../api', () => ({ api: h, reportClientError: vi.fn() }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.getTherapyClients.mockResolvedValue([{ telegramId: 7, name: 'Анна', urlCode: 'abcdefgh' }, { telegramId: 8, name: 'Борис' }]);
+  h.getTherapyClients.mockResolvedValue([{ telegramId: 7, name: 'Анна', urlCode: 'abcdefgh' }, { telegramId: 8, name: 'Борис' }, { telegramId: 9, name: 'Вера' }]);
   h.getConceptIndex.mockResolvedValue({ clients: [
-    { clientId: '7', modeIds: [], schemaIds: [], concernIds: [], planAddresses: ['mode:vulnerable_child/cognitive'] },
-    { clientId: '8', modeIds: ['vulnerable_child'], schemaIds: [], concernIds: [], planAddresses: [] },
+    { clientId: '7', modeIds: [], schemaIds: [], concernIds: [], planSources: [{ sourceAddress: 'mode:vulnerable_child/cognitive', source: null }] },
+    { clientId: '8', modeIds: ['vulnerable_child'], schemaIds: [], concernIds: [], planSources: [] },
+    // Пункт до адресов: источник тремя полями переводит shared (planItemAddress).
+    { clientId: '9', modeIds: [], schemaIds: [], concernIds: [], planSources: [{ sourceAddress: null, source: { kind: 'mode', id: 'vulnerable_child', field: 'cognitive' } }] },
   ] });
 });
 
@@ -52,7 +54,7 @@ describe('«В плане у» в «Справочнике»', () => {
     mount();
     await openMode('Детские режимы', 'Уязвимый Ребёнок');
     const row = await screen.findByRole('region', { name: 'В плане у' }, SLOW);
-    expect(within(row).getAllByRole('button').map((b) => b.textContent)).toEqual(['Анна']);
+    expect(within(row).getAllByRole('button').map((b) => b.textContent)).toEqual(['Анна', 'Вера']);
     fireEvent.click(within(row).getByRole('button', { name: 'Анна' }));
     expect((await screen.findByTestId('where', {}, SLOW)).textContent).toBe('/cabinet/abcdefgh/plan');
     expect(h.trackEvent).toHaveBeenCalledWith('guide_plan_client_open');
