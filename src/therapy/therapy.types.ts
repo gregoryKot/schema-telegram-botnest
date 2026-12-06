@@ -10,6 +10,7 @@ export interface TherapyRelationInfo {
   nextSession: string | null;
   meetingDays: number[]; // клиенту — дни встреч связи, терапевту — []
   conceptSharedAt?: Date | null; // клиенту — когда терапевт показал схему случая
+  pathShown?: boolean; // клиенту — терапевт показал путь терапии (фазы и «мы здесь»)
   asClient?: TherapyRelationInfo; // role 'therapist': его собственный терапевт, если он сам чей-то клиент
 }
 

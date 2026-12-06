@@ -21,6 +21,9 @@ export async function clientSide(
     conceptSharedAt: therapistId
       ? await conceptSharedAt(prisma, therapistId, uid)
       : null,
+    pathShown: therapistId
+      ? await pathShownToClient(prisma, therapistId, uid)
+      : false,
   };
 }
 
@@ -35,6 +38,19 @@ async function conceptSharedAt(
     select: { sharedWithClientAt: true },
   });
   return row?.sharedWithClientAt ?? null;
+}
+
+// Показал ли терапевт путь терапии (строка «Путь терапии» в «Мой терапевт»).
+async function pathShownToClient(
+  prisma: PrismaService,
+  therapistId: bigint,
+  clientId: bigint,
+): Promise<boolean> {
+  const row = await prisma.therapyPath.findUnique({
+    where: { therapistId_clientId: { therapistId, clientId } },
+    select: { shownToClient: true },
+  });
+  return row?.shownToClient ?? false;
 }
 
 /**

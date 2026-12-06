@@ -124,6 +124,7 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'achievements-dialog', file: 'webapp/src/sections/profile/AchievementsDialog.tsx', kind: 'dialog', route: '/profile', open: 'Профиль → «Достижения»', steps: ['btn:Достижения'] },
   { id: 'best-day-dialog', file: 'webapp/src/sections/profile/BestDayDialog.tsx', kind: 'dialog', route: '/profile', open: 'Профиль → блок паттернов → «?» у «Лучший день»', steps: ['btn:Что такое лучший день'] },
   { id: 'portrait-sheet', file: 'webapp/src/sections/profile/PortraitSheet.tsx', kind: 'sheet', route: '/profile', open: 'Профиль → «Мой портрет»', steps: ['btn:Мой портрет'] },
+  { id: 'my-path-sheet', file: 'webapp/src/sections/profile/MyPathSheet.tsx', kind: 'sheet', route: '/profile', open: 'Профиль → карточка «Терапевт» → «Путь терапии» (терапевт включил показ)', steps: ['btn:Путь терапии'], see: 'css:[aria-label="Путь терапии"]' },
   { id: 'mode-ex-overlay', file: 'webapp/src/sections/schemas/ModeExOverlay.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → режим в карте (телефон: карточка «Познакомься с Критиком»)', steps: ['btn:Детские режимы', 'btn:Уязвимый Ребёнок'] },
   { id: 'mode-map-banner', file: 'webapp/src/sections/schemas/ModeMapBanner.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → «Графические карты» (если карты есть)' },
   { id: 'all-tasks-overlay', file: 'webapp/src/sections/today/AllTasksOverlay.tsx', kind: 'sheet', route: '/practice', open: 'Практики → «Задания и цели»', steps: ['btn:Задания и цели'] },

@@ -88,10 +88,10 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(decls(phone, '.ds-sheet-head')).toContain('padding: 0 16px');
   });
 
-  it('.ds-back — ссылка 13/600 цветом --accent, тап-цель 44, без рамки и фона', () => {
+  it('.ds-back — ссылка --fs-small/600 цветом --accent, тап-цель 44, без рамки и фона', () => {
     const d = decls(css, '.ds-back');
     expect(d).toContain('min-height: 44px');
-    expect(d).toContain('font: 600 13px var(--sans)');
+    expect(d).toContain('font: 600 var(--fs-small) var(--sans)');
     expect(d).toContain('color: var(--accent)');
     expect(d).toContain('border: none');
     expect(d).toContain('background: none');

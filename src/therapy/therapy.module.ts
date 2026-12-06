@@ -14,6 +14,7 @@ import { TherapyTasksController } from './therapy-tasks.controller';
 import { TherapyPlanController } from './therapy-plan.controller';
 import { TherapyPlanService } from './therapy-plan.service';
 import { TherapyPathController } from './therapy-path.controller';
+import { ClientPathController } from './client-path.controller';
 import { TherapyPathService } from './therapy-path.service';
 import { PathTemplatesController } from './path-templates.controller';
 import { PathTemplatesService } from './path-templates.service';
@@ -42,6 +43,7 @@ import { AuthModule } from '../auth/auth.module';
     TherapyPlanController,
     TherapyPathController,
     PathTemplatesController,
+    ClientPathController,
     TherapyNotesController,
     NotePlanWorkController,
     ModeMapsController,
