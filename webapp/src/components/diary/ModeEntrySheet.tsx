@@ -6,6 +6,7 @@ import { MODE_GROUP_HUE } from '../../lib/tone';
 import { haptic } from '../../haptic';
 import { api } from '../../api';
 import { ModeSelectScreen } from './ModeSelectScreen';
+import { FocusTrap } from '../FocusTrap';
 import { ModeEntryForm, type ModeFormFields } from './ModeEntryForm';
 import { ModeEntryDone } from './ModeEntryDone';
 import {
@@ -161,6 +162,7 @@ export function ModeEntrySheet({ initialSituation, onClose, onSave }: Props) {
   // ── Итог: запись сохранена + карточка/шеринг ──
   if (done) {
     return (
+      <FocusTrap label="Дневник режимов">
       <ModeEntryDone
         modeId={modeId}
         healthyResponse={healthyResponse}
@@ -168,18 +170,18 @@ export function ModeEntrySheet({ initialSituation, onClose, onSave }: Props) {
         goBack={goBack}
         onPickChain={handleChainPick}
       />
+      </FocusTrap>
     );
   }
 
   // ── Step 1: picker (вынесено в ModeSelectScreen, правило №10) ──
   if (!modeId || showPicker) {
-    return (
-      <ModeSelectScreen modeId={modeId} onPick={pickMode} onBack={goBack} />
-    );
+    return <FocusTrap label="Дневник режимов"><ModeSelectScreen modeId={modeId} onPick={pickMode} onBack={goBack} /></FocusTrap>;
   }
 
   // ── Step 2: form ──
   return (
+    <FocusTrap label="Дневник режимов">
     <ModeEntryForm
       selectedMode={selectedMode ?? null}
       modeId={modeId}
@@ -195,5 +197,6 @@ export function ModeEntrySheet({ initialSituation, onClose, onSave }: Props) {
       onChangeMode={() => setShowPicker(true)}
       onSwitchMode={setModeId}
     />
+    </FocusTrap>
   );
 }
