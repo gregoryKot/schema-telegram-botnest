@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { TaskCreateSheet } from './TaskCreateSheet';
 import * as guide from '../../../shared/src/schemaTherapy/guide';
 import { buildTaskCatalog, customTaskText } from '../../../shared/src/tasks/catalog/taskCatalog';
+import { catalogTaskSources } from '../../../shared/src/tasks/catalog/catalogSources';
 import type { UserId } from '../api';
 
 vi.mock('../api', () => ({ api: { createTask: vi.fn(), trackEvent: vi.fn() } }));
@@ -101,5 +102,17 @@ describe('TaskCreateSheet — «Из справочника»', () => {
     cleanup();
     renderSheet();
     expect(screen.queryByText('Из справочника')).toBeNull();
+  });
+
+  it('режим «Когда давать» открывает свой раздел справочника — лист режима', async () => {
+    const task = catalog.find((t) => t.variants.length === 1 && t.variants[0].forModes.length > 0)!;
+    const [mode] = catalogTaskSources(task.variants[0]);
+    renderSheet(42);
+    fireEvent.click(await screen.findByText(task.title));
+    const links = screen.getAllByRole('button', { name: /^Открыть в справочнике: / });
+    expect(links).toHaveLength(catalogTaskSources(task.variants[0]).length);
+    fireEvent.click(screen.getByRole('button', { name: `Открыть в справочнике: ${mode.name}` }));
+    expect(mockApi.trackEvent).toHaveBeenCalledWith('concept_guide_mode_open');
+    expect(await screen.findByRole('heading', { name: new RegExp(mode.name) })).toBeTruthy();
   });
 });
