@@ -5,7 +5,7 @@ import { GUIDE_PLAN_CLIENT_OPEN_EVENT } from '../../../../../shared/src/share/an
 import { clientRef } from '../../../../../shared/src/utils/clientRef';
 import { api } from '../../../api';
 import { useScreenShare } from '../../appShell/screenShareMode';
-import { SheetBackContext } from '../ConceptFullscreenSheet';
+import { SheetBackContext } from '../sheetBackContext';
 import { clientCardPath } from '../clientTabRoute';
 import { GuideClientsPickContext, clientsWithPlan, type GuideClientsPick } from './guideClientsPick';
 

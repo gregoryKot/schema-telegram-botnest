@@ -1,6 +1,7 @@
-import { createContext, useEffect, type MutableRefObject, type ReactNode } from 'react';
+import { useEffect, type MutableRefObject, type ReactNode } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { MMIcon } from '../modeMapIcons';
+import { SheetBackContext } from './sheetBackContext';
 import '../../styles/concept-panel.css';
 
 interface Props {
@@ -28,9 +29,6 @@ interface Props {
 
 /** goBack листа (useHistorySheet): закрыть лист и всё, что над ним; `then` — когда запись снята; `whole` — и все листы под ним. */
 export type SheetBack = (then?: () => void, opts?: { whole?: boolean }) => void;
-
-/** goBack ближайшего листа для содержимого: уход на другой экран сначала снимает записи листов (`{ whole: true }`). */
-export const SheetBackContext = createContext<SheetBack | null>(null);
 
 /** Слой листов концептуализации; «Новое задание» из подсказок встаёт на него же, позже в DOM. */
 export const CONCEPT_SHEET_Z = 250;
