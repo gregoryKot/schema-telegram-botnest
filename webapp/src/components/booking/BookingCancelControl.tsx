@@ -68,12 +68,10 @@ export function BookingCancelControl({ cancelToken, startsAt, onCancelled }: {
         <div style={{ marginTop: 4 }}>
           <p style={{ color: 'var(--text-sub)', fontSize: 14, margin: '0 0 12px' }}>Точно отменить эту встречу?</p>
           <div style={{ display: 'flex', gap: 'var(--space-10)', justifyContent: 'center' }}>
-            <button type="button" onClick={doCancel}
-              style={{ minHeight: 44, padding: '10px 18px', fontSize: 14, fontFamily: 'inherit', cursor: 'pointer', borderRadius: 'var(--r-10)', border: '1.5px solid var(--accent-red)', background: 'transparent', color: 'var(--accent-red)' }}>
+            <button type="button" className="ds-btn sk-btn-danger" onClick={doCancel}>
               Да, отменить
             </button>
-            <button type="button" onClick={() => setPhase('idle')}
-              style={{ minHeight: 44, padding: '10px 18px', fontSize: 14, fontFamily: 'inherit', cursor: 'pointer', borderRadius: 'var(--r-10)', border: '1.5px solid var(--line-strong)', background: 'transparent', color: 'var(--text-sub)' }}>
+            <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setPhase('idle')}>
               Оставить
             </button>
           </div>

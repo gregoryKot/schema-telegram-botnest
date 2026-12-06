@@ -22,5 +22,5 @@
 }
 .sd-wide { width: 100%; }
 .sd-wide-gap { margin-top: 10px; }
-.sd-wide.is-ok, .sd-btn-ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-bg); }
+.ds-btn.sd-wide.is-ok:not(:disabled), .ds-btn.sd-btn-ok:not(:disabled) { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-bg); }
 .sd-wide.is-err { color: var(--err); }
