@@ -47,7 +47,7 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   'GET /api/therapy/invites': [],
   'GET /api/therapy/card-claims': [],
   'GET /api/therapy/custom-modes': [],
-  'GET /api/therapy/concept-index': { clients: [] }, // офлайн-клиент (без clientId) в сводке Справочника не виден
+  'GET /api/therapy/concept-index': { clients: [], titles: [] }, // офлайн-клиент в сводке Справочника не виден; пунктов, заданий и карт нет
   [`GET /api/therapy/mode-maps/${id}`]: [],
   [`GET /api/therapy/tasks/client/${id}`]: [],
   [`GET /api/therapy/notes/${id}`]: { notes: [], total: 0 },

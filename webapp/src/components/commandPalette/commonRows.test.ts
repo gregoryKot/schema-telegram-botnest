@@ -12,7 +12,7 @@ const ARTICLES = [article(1, 'Что такое схема', 'Откуда бе�
 const run = () => ({ section: vi.fn(), path: vi.fn(), setting: vi.fn(), logout: vi.fn(), quick: vi.fn(), toggleMode: vi.fn() });
 const input = (over: object = {}) => ({
   query: '', tr, therapist: false, therapistMode: false, screenShare: false, clients: [], guide: null,
-  own: { tasks: [], plans: [] }, articles: ARTICLES, recent: [], assign: null, run: run(), ...over,
+  own: { tasks: [], plans: [] }, casework: [], articles: ARTICLES, recent: [], assign: null, run: run(), ...over,
 }) as unknown as PaletteInput;
 const CABINET = { therapist: true, therapistMode: true };
 const inGroup = (group: string, over: object) => buildPaletteRows(input(over)).filter((r) => r.group === group);

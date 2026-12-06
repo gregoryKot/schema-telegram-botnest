@@ -17,7 +17,6 @@ export type ModelLinks = Links<
 
 const at = (where: string): LinkRule => ({ where });
 const why = (intended: string): LinkRule => ({ intended });
-const hole = (code: `CL${number}`): LinkRule => ({ hole: code });
 const cab = (file: string): LinkRule =>
   at(`webapp/src/components/therapist/${file}`);
 
@@ -128,7 +127,10 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: why('сводка: своих записей не создаёт'),
     remove: why('сводка: своих записей не создаёт'),
     openSource: at('webapp/src/components/therapist/ClientOverviewTab.tsx'),
-    extra: { search: hole('CL18'), guideTerms: GUIDE_TERMS },
+    extra: {
+      search: at('webapp/src/components/commandPalette/caseworkRows.ts'),
+      guideTerms: GUIDE_TERMS,
+    },
   },
   concept: {
     add: at('webapp/src/components/therapist/ClientConceptTab.tsx'),
