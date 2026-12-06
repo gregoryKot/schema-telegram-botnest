@@ -97,11 +97,8 @@ const overview: AdminOverview = {
     { id: 'tracker', title: 'Трекер потребностей', events: 20, users: 4 },
   ],
 };
-const article: Article & {
-  createdAt: string;
-  updatedAt: string;
-  practiceVkAnnouncedAt: string | null;
-} = {
+type AdminArticle = Article & Record<'createdAt' | 'updatedAt', string>;
+const article: AdminArticle & { practiceVkAnnouncedAt: null } = {
   id: 1,
   slug: 'kritik',
   title: 'Внутренний Критик',
