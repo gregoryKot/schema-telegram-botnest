@@ -132,7 +132,10 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: why('сводка: своих записей не создаёт'),
     remove: why('сводка: своих записей не создаёт'),
     openSource: at('webapp/src/components/therapist/ClientOverviewTab.tsx'),
-    extra: { search: at('webapp/src/components/commandPalette/caseworkRows.ts'), guideTerms: GUIDE_TERMS },
+    extra: {
+      search: at('webapp/src/components/commandPalette/caseworkRows.ts'),
+      guideTerms: GUIDE_TERMS,
+    },
   },
   concept: {
     add: at('webapp/src/components/therapist/ClientConceptTab.tsx'),
@@ -176,7 +179,10 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: CLIENT_WRITES,
     remove: CLIENT_WRITES,
     openSource: at('webapp/src/components/therapist/NoteCard.tsx'),
-    extra: { guideTerms: GUIDE_TERMS, inPlan: why('в план — с рубрик листа режима и схемы') },
+    extra: {
+      guideTerms: GUIDE_TERMS,
+      inPlan: why('в план — с рубрик листа режима и схемы'),
+    },
   },
 };
 
