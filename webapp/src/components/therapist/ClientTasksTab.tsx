@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import '../../styles/client-practice.css'; // .cp-task-* и task-row.css — общие с клиентом (строки практик, оверлеи)
 import '../../styles/therapist-tabs.css';
@@ -19,7 +19,7 @@ import { AssignTemplateTiles } from './AssignTemplateTiles';
 import type { AssignPreset } from './assignTemplates';
 import { TechniqueJournalBlock } from './TechniqueJournalBlock';
 import { useTaskPlanItems } from './useTaskPlanItems';
-import { ClientTaskRow } from './ClientTaskRow';
+import { ClientTaskRow } from './ClientTaskRow'; import { useCardObjectFocus } from './useCardObjectFocus';
 import { useTherapistTaskActions } from '../../../../shared/src/therapy/useTherapistTaskActions';
 
 interface Props {
@@ -44,11 +44,13 @@ export function ClientTasksTab({ detail, onAssign, takeJournalFocus, onOpenSessi
   // Активное — то, что ещё ждёт клиента; «не вышло» закрыто и не считается.
   const { open, closed } = splitTasks(clientTasks, today);
   const [allClosed, setAllClosed] = useState(false);
-  const hidden = allClosed ? 0 : Math.max(0, closed.length - CLOSED_SHOWN);
+  // Задание из адреса (`?task=`) подсвечено; спрятано среди закрытых — закрытые раскрыты.
+  const focusId = useCardObjectFocus('task', useMemo(() => clientTasks.map((t) => t.id), [clientTasks]), '.tb-task--focus');
+  const hidden = allClosed || closed.findIndex((t) => t.id === focusId) >= CLOSED_SHOWN ? 0 : Math.max(0, closed.length - CLOSED_SHOWN);
   const shownClosed = closed.slice(0, closed.length - hidden);
 
   const row = (t: UserTask) => (
-    <ClientTaskRow key={t.id} task={t} today={today} planItem={planItems.get(t.id)} onOpenPlan={() => setClientTab('plan')}
+    <ClientTaskRow key={t.id} task={t} today={today} focus={t.id === focusId} planItem={planItems.get(t.id)} onOpenPlan={() => setClientTab('plan')}
       busy={actions.busyId === t.id} onMarkDone={() => void actions.markDone(t.id)} onDelete={() => setConfirmDelete(t)} />
   );
 
