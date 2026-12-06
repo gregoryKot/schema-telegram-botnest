@@ -128,7 +128,6 @@
 ### P3 — внутреннее, ждёт книг или владельца
 - ⬜ **Справочник: 23 ссылки на исследования без строки в `sources` записи** — `bpd` (15), `protocols` (3), `techniques_timeline` (2), `vulnerable_child`, `limited_reparenting`, `self_disclosure`: исследование названо по книге, библиографии у читателя нет; дописать по книге (книги — на Mac владельца), список и потолок — `VIA_BOOK` в `shared/src/schemaTherapy/guide/citationYears.test.ts` (аудит справочника, C-4).
 - ⬜ **Справочник: у шаблона пути `brief50` в `sources` одни метки `[Bamelis et al., 2014]`, `[Bamelis et al., 2012]` без названий статей** — `shared/src/therapy/path/templates/brief50.ts:136`; название ставится только сверенным с источником (аудит справочника, C-3).
-- ⬜ **Силуэт «Сегодня» терапевта не по форме нового экрана** — `webapp/src/components/therapist/TodaySkeletonBody.tsx` рисует счётчики и строки активности, а экран с 04.12 — плитки сессий и групп; переделать под плитки.
 - ⬜ **Владельцу: отправить сайт в Brave Search** — search.brave.com/submit-url: `schemehappens.ru/`, `kotlarewski.gr/`, `schemehappens.ru/articles` (поиск Claude идёт через Brave); шаги — `docs/open/owner.md`, «Видимость в ответах нейросетей», п. 2.
 - ⬜ **Владельцу: профили на чужих площадках** — топ-7 без диплома (Дзен, vc.ru, Teletype, AlternativeTo, TGStat, Spark.ru, Ответы Mail.ru), черновики — `docs/GEO_OUTREACH.md`, порядок — `docs/open/owner.md`, п. 4; b17 и агрегаторы закрыты (нужен диплом).
 - ⬜ **Владельцу ежемесячно: видимость в нейросетях** — 10 вопросов из `docs/GEO.md` («Журнал») в ChatGPT, Perplexity и Алисе: есть ли ссылка на schemehappens.ru или kotlarewski.gr; плюс отчёты «Видимость в Алисе AI» (Вебмастер) и AI Performance (Bing); строка в журнал GEO.md.
@@ -221,6 +220,7 @@
 
 ## Сделано
 
+- ✅ **Силуэт «Сегодня» терапевта по форме нового экрана** — `webapp/src/components/therapist/TodaySkeletonBody.tsx`: строка «N сессий», плитки «Сессии сегодня», группы плиток клиентов той же сетки (2/3 в ряд по ширине контейнера); сверено снимками 390 и 1280.
 - ✅ **Отметка «взято» в чек-листе issue до первой правки** — `.claude/rules/process.md`, шаблон ТЗ `grill-me`. Сделано: строка «Карточка: #<issue> <метка>» в описании PR, гейт `scripts/check-issue-card-pr.mjs` (CI, «карточка — один PR») краснит второй открытый PR на ту же карточку; тест `issue-card-pr.spec.ts`.
 
 - ✅ **Свои кнопки инлайном вне записи** — `AdminPage.tsx`, `admin/BookingsManager.tsx` (вкладки/фильтры: `ds-btn--sm`, неактивные `--secondary`), `SharePillButton.tsx` (`ds-btn` + `share-pill.css`), `DeleteAccountConfirm.tsx` (`ds-btn sk-btn-danger`), `PracticeDoneFooter.tsx` (`ds-btn--secondary`); бейслайн `own-button-baseline.json` 7→2.
