@@ -42,7 +42,7 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
       <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
         {FILTERS.map(f => (
           <button key={f.id} onClick={() => setFilter(f.id)} style={{
-            padding: '6px 14px', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', borderRadius: 100,
+            padding: '6px 14px', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', borderRadius: 'var(--r-8)',
             background: filter === f.id ? 'var(--accent)' : 'transparent', color: filter === f.id ? 'var(--on-accent)' : 'var(--text-sub)',
             border: `1.5px solid ${filter === f.id ? 'var(--accent)' : 'var(--line-strong)'}`,
           }}>{f.label}</button>
@@ -56,7 +56,7 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
         <div key={b.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--line)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', flexWrap: 'wrap' }}>
             <strong style={{ color: 'var(--text)', fontSize: 14 }}>{fmtTime.format(new Date(b.startsAt))} МСК</strong>
-            <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 100, background: statusBg(b.status), color: '#fff' }}>{statusLabel(b.status)}</span>
+            <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 'var(--r-4)', background: statusBg(b.status), color: '#fff' }}>{statusLabel(b.status)}</span>
             <span className="u-flex1" />
             {b.status === 'HELD' && <button style={{ ...btn, padding: '5px 12px', fontSize: 13 }} onClick={() => act('Не удалось подтвердить запись', () => api.adminConfirm(adminKey, b.id))}>Подтвердить</button>}
             {needsConfirmFinish(b) && <button style={{ ...btn, padding: '5px 12px', fontSize: 13 }} onClick={() => act('Не удалось доделать запись', () => api.adminConfirm(adminKey, b.id))}>Доделать</button>}

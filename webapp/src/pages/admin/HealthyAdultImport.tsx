@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { api } from '../../api';
 import type { HealthyAdultPhrase, HealthyAdultPoolStatus } from '../../api';
-import { card, btn, input } from './shared';
+import { card, btn } from './shared';
 
 /**
  * Массовое добавление фраз в пул канала + остаток пула.
@@ -65,7 +65,7 @@ export function HealthyAdultImport({
       <PoolMeter status={status} />
 
       <textarea
-        style={{ ...input, width: '100%', minHeight: 160, resize: 'vertical', lineHeight: 1.6, marginTop: 12 }}
+        className="ds-textarea" style={{ minHeight: 160, resize: 'vertical', marginTop: 12 }}
         placeholder={'Нет сил – значит нет сил.\nОшибка не делает человека плохим.\n…'}
         value={draft}
         onChange={(e) => setDraft(e.target.value)}
