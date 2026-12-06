@@ -44,12 +44,12 @@ export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtS
               {needs.map((n) => (
                 <li key={n.id}>
                   {openTerm
-                    ? <button type="button" className="tcp-blank-line tcp-blank-need" onClick={() => openTerm({ kind: 'need', id: n.id })}>{n.name}</button>
-                    : <span className="tcp-blank-line">{n.name}</span>}
+                    ? <button type="button" className="tcp-blank-line tcp-blank-need" onClick={() => openTerm({ kind: 'need', id: n.id })}>{n.name}<span className="tcp-blank-status"> · {n.statusLabel}</span></button>
+                    : <span className="tcp-blank-line">{n.name}<span className="tcp-blank-status"> · {n.statusLabel}</span></span>}
                 </li>
               ))}
             </ul>
-          )}
+          )}{needs.length > 0 && <p className="tcp-blank-quiet">Статус виден по связям: схема блокирует потребность, здоровый режим даёт опору.</p>}
         </Section>
         <Section sign="layers" title="Схемы">
           {schemas.map((s) => (
