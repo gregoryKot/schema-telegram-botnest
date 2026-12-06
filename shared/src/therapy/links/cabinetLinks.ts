@@ -22,7 +22,7 @@ const cab = (file: string): LinkRule =>
   at(`webapp/src/components/therapist/${file}`);
 
 const REMOVE_CLIENT = at('src/therapy/remove-client.ts');
-/** Открытая запись сессии и пункт плана — в адресе карточки (?session=, ?item=). */
+/** Открытый объект карточки — в адресе (?session=, ?item=, ?map=, ?task=). */
 const CARD_OBJECT_URL = cab('clientObjectParam.ts');
 const GUIDE_IS_SOURCE = why('справочник — сам источник');
 /** Имена схем, режимов, потребностей и техник из данных открывают запись справочника. */
@@ -149,6 +149,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: at('webapp/src/components/modeMap/ModeMapTab.tsx'),
     remove: at('webapp/src/components/modeMap/ModeMapTab.tsx'),
     openSource: at('webapp/src/components/modeMap/NodeGuideLink.tsx'),
+    extra: { deepLink: CARD_OBJECT_URL },
   },
   sessions: {
     add: at('webapp/src/components/therapist/ClientSessionsTab.tsx'),
@@ -161,6 +162,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     remove: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
     openSource: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
     extra: {
+      deepLink: CARD_OBJECT_URL,
       guideTerms: at('webapp/src/components/therapist/TaskTitleText.tsx'),
     },
   },

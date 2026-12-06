@@ -38,11 +38,11 @@ describe('пункты плана, задания и карты в общем п
     const [task] = found('дневник режимов');
     expect(task.sub).toBe('Борис · Задания');
     task.action();
-    expect(path).toHaveBeenLastCalledWith('/cabinet/ccccdddd/tasks');
+    expect(path).toHaveBeenLastCalledWith('/cabinet/ccccdddd/tasks?task=11');
     const [map] = found('конфликт');
     expect(map.sub).toBe('Анна · Графические карты');
     map.action();
-    expect(path).toHaveBeenLastCalledWith('/cabinet/abcdefgh/maps');
+    expect(path).toHaveBeenLastCalledWith('/cabinet/abcdefgh/maps?map=12');
   });
 
   it('заголовок клиента не из списка, «Показ экрана» и пустой запрос строк не дают', () => {

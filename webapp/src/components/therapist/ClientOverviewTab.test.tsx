@@ -3,13 +3,15 @@
 // справа справка (цель, план, свёртки). Блок без данных не рисуется; цветной лист на вкладке один.
 import { useState } from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, cleanup, within, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, cleanup, within, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { ClientOverviewTab } from './ClientOverviewTab';
 import type { ClientDetail } from './clientSheetTypes';
 import type { TherapyClientSummary } from '../../api';
 import { shiftCalendarDay } from '../../../../shared/src/utils/calendarDate';
 import { fmtDate, todayStr } from '../../utils/format';
 import { makeClientDetail } from './clientDetail.test-helpers';
+const render = (ui: Parameters<typeof rtlRender>[0]) => rtlRender(ui, { wrapper: MemoryRouter }); // вкладки пишут объект в адрес (clientObjectParam)
 
 const plan = vi.hoisted(() => ({ state: { items: [] as unknown[] | null, failed: false } }));
 vi.mock('./plan/usePlanItems', () => ({ usePlanItems: () => plan.state }));

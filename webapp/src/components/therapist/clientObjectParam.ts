@@ -1,16 +1,15 @@
-// Открытый объект карточки в адресе: запись сессии (`?session=<id>`) на вкладке
-// «Сессии», пункт плана (`?item=<id>`) на «Плане работы» — ссылка и перезагрузка
-// ведут к нему. Вкладка — в пути (clientTabRoute.ts); смена вкладки снимает параметр.
+// Открытый объект карточки в адресе: запись сессии (`?session=`), пункт плана (`?item=`),
+// карта (`?map=`), задание (`?task=`) — ссылка и перезагрузка ведут к нему. Вкладка — в пути (clientTabRoute.ts); смена вкладки снимает параметр.
 import { useLocation, useNavigate } from 'react-router-dom';
 import { parseClientRef } from '../../../../shared/src/utils/clientRef';
 import type { ClientTab } from './clientSheetTypes';
 import { clientCardPath } from './clientTabRoute';
 import { keepLayoutSearch } from './plan/keepLayoutSearch';
 
-export type CardObjectParam = 'session' | 'item';
+export type CardObjectParam = 'session' | 'item' | 'map' | 'task';
 
 /** Вкладка → параметр её объекта; у остальных вкладок объекта в адресе нет. */
-export const TAB_OBJECT: Partial<Record<ClientTab, CardObjectParam>> = { sessions: 'session', plan: 'item' };
+export const TAB_OBJECT: Partial<Record<ClientTab, CardObjectParam>> = { sessions: 'session', plan: 'item', mode_map: 'map', tasks: 'task' };
 
 const ID = /^[1-9]\d{0,15}$/;
 

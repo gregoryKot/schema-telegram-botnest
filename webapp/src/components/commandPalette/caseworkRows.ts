@@ -1,6 +1,6 @@
 // Пункты плана, выданные задания и карты режимов в общем поиске кабинета: по заголовку из concept-index
-// (src/therapy/casework-titles.ts — только первая строка, без полного текста). Строка ведёт на вкладку карточки,
-// пункт плана — сразу к пункту (`?item=`, clientObjectParam.ts); у карт и заданий своего адреса пока нет.
+// (src/therapy/casework-titles.ts — только первая строка, без полного текста). Строка ведёт на вкладку карточки
+// сразу к объекту (`?item=`, `?map=`, `?task=` — clientObjectParam.ts).
 import { ROW_SCORE, rowScore } from '../../../../shared/src/search/rankRows';
 import { clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
 import { clientRef } from '../../../../shared/src/utils/clientRef';
