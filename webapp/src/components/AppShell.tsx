@@ -196,7 +196,7 @@ export function AppShell() {
         ratings={ratings}
         displayName={displayName}
         onOpenTracker={() => { ov.setTrackerNeedId(null); ov.setShowTrackerOverlay(true); }}
-        onOpenSettings={() => ov.setShowSettings(true)}
+        onOpenSettings={() => ov.setShowSettings(true)} onSearch={() => ov.setCmdOpen(true)}
       />
 
       {/* ── Main ─────────────────────────────────────────────────────────────── */}

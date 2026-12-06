@@ -10,6 +10,7 @@ import { NavSign, type NavSignKey } from './NavSign';
 import { SECTION_LOOK, THERAPIST_NAV } from './navLook';
 import type { Section } from './navigation';
 import { useScreenShare } from './screenShareMode';
+import { SidebarSearch } from './SidebarSearch';
 import { setSidebarCollapsed } from './sidebarCollapse';
 import { Avatar } from '../Avatar';
 import { avatarInitial } from '../../sections/profile/profileModel';
@@ -72,10 +73,11 @@ interface RailProps {
   displayName: string | null;
   /** Клиенты кабинета — бледными кружками под пунктами; в «Показе экрана» их нет. */
   clients?: TherapyClientSummary[];
+  onSearch?: () => void;
 }
 
 /** Свёрнутое меню: полоска со знаками разделов (те же, что в развёрнутом, navLook.ts) и аватаром профиля. */
-export function SidebarRail({ items, therapistMode, displayName, clients = [] }: RailProps) {
+export function SidebarRail({ items, therapistMode, displayName, clients = [], onSearch }: RailProps) {
   const account = displayName || 'Профиль';
   const screenShare = useScreenShare();
   const { today, guide, clients: all } = THERAPIST_NAV;
@@ -84,6 +86,7 @@ export function SidebarRail({ items, therapistMode, displayName, clients = [] }:
     <aside className="sidebar is-collapsed">
       <RailHead menu={{ therapistMode }} />
       <nav className="sb-nav">
+        {therapistMode && onSearch && <SidebarSearch rail onSearch={onSearch} />}
         {therapistMode
           ? [today, guide, all].map(railLink)
           : items.map((i) => railLink({ to: '/' + i.id, sign: SECTION_LOOK[i.id].sign, label: i.label }))}
