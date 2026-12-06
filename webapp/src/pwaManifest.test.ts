@@ -64,6 +64,12 @@ describe('корневой manifest.webmanifest', () => {
     expect(indexHtml).toContain('<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />');
     expect(png('/favicon-96.png')).toMatchObject({ w: 96, h: 96 });
   });
+
+  // Bing и Яндекс берут /favicon.ico без ссылки в index.html: без файла робот копил 404.
+  it('favicon.ico — настоящий ICO в корне сайта', () => {
+    const ico = readFileSync(resolve(__dirname, '../public/favicon.ico'));
+    expect([...ico.subarray(0, 4)]).toEqual([0, 0, 1, 0]);
+  });
 });
 
 describe('цвет оболочки PWA — один на все места', () => {

@@ -10,6 +10,7 @@ export const CRAWLER_EVENT = 'crawler_visits';
 type CounterPort = {
   drain(): CrawlerVisitMeta[];
   absorb(rows: CrawlerVisitMeta[]): void;
+  drainMisses(): string[];
 };
 
 // Раз в час — счётчики заходов роботов из памяти процесса в AnalyticsEvent
@@ -29,6 +30,9 @@ export class CrawlerHitsService {
 
   @Cron('7 * * * *')
   async flush(): Promise<void> {
+    const misses = this.counter.drainMisses();
+    if (misses.length > 0)
+      this.logger.log(`роботы получили 4xx: ${misses.join('; ')}`);
     const rows = this.counter.drain();
     if (rows.length === 0) return;
     try {
