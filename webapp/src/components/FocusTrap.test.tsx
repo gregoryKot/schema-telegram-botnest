@@ -62,9 +62,13 @@ describe('FocusTrap', () => {
 
   it('после смены шага «Закрыть» возвращает фокус на открыватель', () => {
     const opener = openWizard();
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Дальше' })));
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Дальше' }));
+    });
     expect(screen.getByRole('button', { name: 'Сохранить' })).toBeTruthy();
-    act(() => fireEvent.click(screen.getByRole('button', { name: 'Закрыть' })));
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
+    });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(document.activeElement).toBe(opener);
   });

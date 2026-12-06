@@ -78,14 +78,20 @@ for (const width of [390, 1280]) {
     });
 
     for (const [tag, label, detailed] of DIARY_WIZARDS) {
-      test(`${label} (${detailed ? 'мастер' : 'выбор режима'}) держит фокус`, async ({ page }) => {
+      test(`${label} (${detailed ? 'мастер' : 'выбор режима'}) держит фокус`, async ({
+        page,
+      }) => {
         await page.goto('/diary');
         await page.getByRole('button', { name: 'Записать' }).first().click();
         await page.getByRole('radio', { name: tag }).click();
         if (detailed) {
-          await page.getByRole('button', { name: 'Заполнить подробно →' }).click();
+          await page
+            .getByRole('button', { name: 'Заполнить подробно →' })
+            .click();
         } else {
-          await page.getByPlaceholder(/Можно одним предложением/).fill('Тяжёлый разговор с коллегой');
+          await page
+            .getByPlaceholder(/Можно одним предложением/)
+            .fill('Тяжёлый разговор с коллегой');
           await page.getByRole('button', { name: 'Дальше' }).click();
         }
         await expect(page.getByRole('dialog', { name: label })).toBeVisible();
@@ -96,7 +102,9 @@ for (const width of [390, 1280]) {
     test('трекер потребностей держит фокус', async ({ page }) => {
       await page.goto('/today');
       await page.getByRole('button', { name: /^Трекер/ }).click();
-      await expect(page.getByRole('dialog', { name: 'Трекер потребностей' })).toBeVisible();
+      await expect(
+        page.getByRole('dialog', { name: 'Трекер потребностей' }),
+      ).toBeVisible();
       expect(await tabsOutside(page, 'Трекер потребностей')).toEqual([]);
     });
 
