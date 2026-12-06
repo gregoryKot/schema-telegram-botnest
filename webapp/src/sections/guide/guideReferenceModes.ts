@@ -36,15 +36,15 @@ const CLASSES: { id: ModeClass; title: string; hint: string; section: string; lo
   { id: 'critic', title: 'Критикующие режимы', hint: 'усвоенные голоса требований, наказания и вины', section: 'Критикующие', look: modeGroupLook('critic') },
   { id: 'healthy', title: 'Здоровые режимы', hint: 'Здоровый Взрослый и Счастливый Ребёнок', section: 'Здоровые', look: modeGroupLook('healthy') },
 ];
-/** Подгруппы неофициальных: те же группы, руминация (вид без официальной группы) — после копинговых. */
-const SECTIONS: { id: string; title: string }[] = CLASSES.flatMap((c) => [
-  { id: c.id, title: c.section }, ...(c.id === 'coping_overcompensation' ? [{ id: 'rumination', title: 'Руминация' }] : []),
-]);
+/** Подгруппы неофициальных: те же группы с их подписью, руминация (вид без официальной группы) — после копинговых. */
+const RUMINATION = { id: 'rumination', title: 'Руминация', hint: 'повторяющееся непродуктивное мышление' };
+const SECTIONS = CLASSES.flatMap((c) => [{ id: c.id, title: c.section, hint: c.hint }, ...(c.id === 'coping_overcompensation' ? [RUMINATION] : [])]);
 const HUE_OF = new Map<string, PaperHue>(CLASSES.map((c) => [c.id, c.look.hue]));
 
 export const PROPOSED_TITLE = 'Неофициальные режимы';
-const PROPOSED_HINT = 'предложены после базовой модели Янга';
-const PROPOSED_ABOUT = 'Не входят в базовую модель Янга: предложены позже — сводка Edwards, 2022 и опросник SMI-3 (Mamali, 2026)';
+const PROPOSED_HINT = 'предложены после базовой модели Янга'; // второй абзац: переименование стилей (карта docs/guide-sources)
+const PROPOSED_ABOUT = ['Не входят в базовую модель Янга: предложены позже — сводка Edwards, 2022 и опросник SMI-3 (Mamali, 2026)',
+  'У Arntz и соавт., 2021 копинг-стили названы иначе: капитуляция — смирение (Resignation), гиперкомпенсация — инверсия (Inversion). Здесь — названия Янга.'];
 const PROPOSED_LOOK: SheetLook = { hue: PAPER_HUE.lilac, sign: 'cluster' };
 
 /** Группы вкладки «Режимы»: режим без своего раздела в текстах в список не попадает. */
@@ -57,7 +57,7 @@ export function modeGroups(texts: ReferenceTexts, tr: Tr): ReferenceGroup[] {
     return { kind: 'mode', id: m.id, name: m.name, sub: m.short, hue: HUE_OF.get(group) ?? look.hue, sign: look.sign };
   };
   const sections = SECTIONS.map((s) => ({
-    title: s.title, items: PROPOSED_MODES.filter((m) => proposed.has(m.id) && m.style === s.id).map((m) => item(m, m.style)),
+    title: s.title, hint: s.hint, items: PROPOSED_MODES.filter((m) => proposed.has(m.id) && m.style === s.id).map((m) => item(m, m.style)),
   })).filter((s) => s.items.length > 0);
   return [
     ...CLASSES.map((c) => ({
@@ -74,7 +74,7 @@ export const allSchemaGuides = (texts: ReferenceTexts, tr: Tr) => [
   ...(texts.buildProposedSchemaGuides?.(tr) ?? []),
 ];
 
-const PROPOSED_SCHEMAS_ABOUT = 'Не входят в 20 схем YSQ-R: предложены рабочей группой Arntz и соавт., 2021, вместе с потребностями «справедливость» и «связность Я»';
+const PROPOSED_SCHEMAS_ABOUT = ['Не входят в 20 схем YSQ-R: предложены рабочей группой Arntz и соавт., 2021, вместе с потребностями «справедливость» и «связность Я»'];
 
 /** Неофициальные схемы — своей карточкой после доменов, той же сиренью, что неофициальные режимы. */
 export function proposedSchemaGroup(texts: ReferenceTexts, tr: Tr): ReferenceGroup {
