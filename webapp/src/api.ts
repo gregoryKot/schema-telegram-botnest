@@ -6,7 +6,7 @@ export type { UserSchemaNote, UserModeNote } from '../../shared/src/notes/types'
 import type { ContactChannel } from '../../shared/src/booking/contactChannel'; import type { LeadConsentPayload, PdConsentPayload } from '../../shared/src/booking/leadConsent'; import type { Currency } from '../../shared/src/booking/priceRegion'; import type { PhraseMarkId } from '../../shared/src/phraseCheck/criteria';
 import { buildSharedApi, type ApiTransport } from '../../shared/src/api/sharedApi';
 import { createRatingApi } from '../../shared/src/api/ratingApi';
-import { createFormerClientsApi } from '../../shared/src/therapy/formerClientsApi'; import { createFormerTaskApi } from '../../shared/src/api/formerTaskApi'; import { createPracticeSessionsApi } from '../../shared/src/api/practiceSessionsApi'; import { createPlanApi } from '../../shared/src/therapy/plan/planApi'; import { createPlanWorkApi } from '../../shared/src/therapy/plan/planWorkApi'; import { createPathApi } from '../../shared/src/therapy/path/pathApi'; import { createGuideMarksApi } from '../../shared/src/therapy/guideMarks/guideMarksApi';
+import { createFormerClientsApi } from '../../shared/src/therapy/formerClientsApi'; import { createFormerTaskApi } from '../../shared/src/api/formerTaskApi'; import { createPracticeSessionsApi } from '../../shared/src/api/practiceSessionsApi'; import { createPlanApi } from '../../shared/src/therapy/plan/planApi'; import { createPlanWorkApi } from '../../shared/src/therapy/plan/planWorkApi'; import { createPathApi } from '../../shared/src/therapy/path/pathApi'; import { createPathTemplatesApi } from '../../shared/src/therapy/path/pathTemplatesApi'; import { createGuideMarksApi } from '../../shared/src/therapy/guideMarks/guideMarksApi';
 import { createEntryApi } from '../../shared/src/api/entryApi';
 import { createClientErrorReporter } from '../../shared/src/api/clientErrorReport';
 import {
@@ -140,7 +140,7 @@ export const api = {
   ...buildSharedApi(transport),
   ...ratingApi,
   // Быстрые практики «Здесь и сейчас» — тоже общие (правило №3).
-  ...createPracticeSessionsApi(transport), ...createFormerTaskApi(transport), ...createFormerClientsApi(transport), ...createPlanApi({ ...transport, patchJson }), ...createPlanWorkApi(transport), ...createPathApi({ ...transport, patchJson }), ...createGuideMarksApi({ ...transport, putJson }), // план (#1337), путь (#1522), «Про клиента» (#1484)
+  ...createPracticeSessionsApi(transport), ...createFormerTaskApi(transport), ...createFormerClientsApi(transport), ...createPlanApi({ ...transport, patchJson }), ...createPlanWorkApi(transport), ...createPathApi({ ...transport, patchJson }), ...createPathTemplatesApi({ ...transport, patchJson }), ...createGuideMarksApi({ ...transport, putJson }), // план (#1337), путь (#1522), «Про клиента» (#1484)
   ...createEntryApi(transport), // запись по id для «Моего пути», страницы «Записей»
   // Публичные вызовы БЕЗ auth (лид-магнит): контент тестов из quiz-registry и анонимная аналитика (userId = null).
   getQuizzes: (form?: 'ty' | 'vy') => get<{ quizzes: QuizDto[] }>(`/api/quizzes${form === 'vy' ? '?form=vy' : ''}`),

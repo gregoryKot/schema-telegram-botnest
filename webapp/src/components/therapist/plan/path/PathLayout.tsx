@@ -60,7 +60,7 @@ export function PathLayout({ path, plan, items, renderRow, quietError }: Props) 
       {creating && (
         <PathCreateSheet
           templates={templates} busy={path.busy} error={path.error}
-          onCreate={(startDate, t) => path.create(startDate, t?.id ?? null, t ? phaseDraftsFromTemplate(t) : [])}
+          onCreate={(d, c) => (c.kind === 'own' ? path.create(d, null, [], c.ownTemplateId) : path.create(d, c.template?.id ?? null, c.template ? phaseDraftsFromTemplate(c.template) : []))}
           onClose={() => setCreating(false)}
         />
       )}

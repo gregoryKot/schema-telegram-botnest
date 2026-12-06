@@ -2,37 +2,33 @@ import { useRef, useState } from 'react'; import { DateField } from '../../../Da
 import { isCalendarDate } from '../../../../../../shared/src/utils/calendarDate';
 import { todayStr } from '../../../../../../shared/src/utils/format';
 import type { PathTemplate } from '../../../../../../shared/src/therapy/path/templates';
-import { templateSize } from './pathTerm';
+import { builtInOptions, emptyOption, EMPTY_ID, pickedAfterDelete, resolveChoice, type CreateChoice } from './pathCreateOptions';
+import { PathTemplateRadio } from './PathTemplateRadio';
+import { PathOwnTemplates } from './PathOwnTemplates';
+import { useOwnTemplates } from './useOwnTemplates';
 import { ConceptFullscreenSheet, type SheetBack } from '../../ConceptFullscreenSheet';
 
 interface Props {
   templates: PathTemplate[];
   busy: boolean;
   error: string;
-  /** null — пустой путь без фаз; true — путь собран, лист закрывается. */
-  onCreate: (startDate: string, template: PathTemplate | null) => Promise<boolean>;
+  /** Встроенный шаблон (null — пустой путь без фаз) или личный; true — путь собран, лист закрывается. */
+  onCreate: (startDate: string, choice: CreateChoice) => Promise<boolean>;
   onClose: () => void;
 }
-
-const EMPTY = '';
 
 /** Лист «Собрать путь»: шаблон (или пустой путь) и день старта; собранный путь сразу встаёт лентой. */
 export function PathCreateSheet({ templates, busy, error, onCreate, onClose }: Props) {
   const back = useRef<SheetBack | null>(null);
-  const [picked, setPicked] = useState(templates[0]?.id ?? EMPTY);
+  const [picked, setPicked] = useState(templates[0]?.id ?? EMPTY_ID);
   // день старта — местный день терапевта: он и вводит даты сам
   const [start, setStart] = useState(todayStr);
   const valid = isCalendarDate(start);
-  const options = [
-    ...templates.map((t) => ({
-      id: t.id, name: t.name,
-      sub: [t.summary, t.timing, templateSize(t)],
-    })),
-    { id: EMPTY, name: 'Пустой путь', sub: ['Без фаз: каждую фазу добавляют вручную'] },
-  ];
+  const own = useOwnTemplates();
+  const options = [...builtInOptions(templates), emptyOption];
   const save = async () => {
     if (!valid || busy) return;
-    const ok = await onCreate(start, templates.find((t) => t.id === picked) ?? null);
+    const ok = await onCreate(start, resolveChoice(picked, templates, own.list ?? []));
     if (ok) back.current?.();
   };
 
@@ -44,17 +40,10 @@ export function PathCreateSheet({ templates, busy, error, onCreate, onClose }: P
           <p className="ds-sub">Шаблон даёт фазы со сроками и критериями перехода из книг по схема-терапии. Названия, цели и сроки потом правятся. Клиент путь не видит.</p>
         </div>
         <fieldset className="ph-set ph-tpls">
-          <legend className="ds-label">Шаблон</legend>
-          {options.map((o) => (
-            <label key={o.id || 'empty'} className={`ph-tpl${picked === o.id ? ' is-picked' : ''}`}>
-              <input type="radio" name="path-template" checked={picked === o.id} onChange={() => setPicked(o.id)} />
-              <span className="ph-tpl-text">
-                <span className="ph-tpl-name">{o.name}</span>
-                {o.sub.map((s) => <span key={s} className="ph-tpl-sub">{s}</span>)}
-              </span>
-            </label>
-          ))}
+          <legend className="ds-label">Готовые шаблоны</legend>
+          {options.map((o) => <PathTemplateRadio key={o.id || 'empty'} option={o} picked={picked} onPick={setPicked} />)}
         </fieldset>
+        <PathOwnTemplates own={own} picked={picked} onPick={setPicked} onDeleted={(id) => setPicked((p) => pickedAfterDelete(p, id, templates))} />
         <div className="ph-date">
           <span className="ds-label">Старт пути</span>
           <DateField label="Старт пути" value={start} onChange={setStart} />

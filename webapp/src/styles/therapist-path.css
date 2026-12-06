@@ -42,6 +42,9 @@
 .ph-tpls { gap: 10px; }
 .ph-tpls > legend { margin-bottom: 10px; }
 .ph-tpl { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 14px; cursor: pointer; }
+.ph-tpl-row { display: flex; align-items: center; gap: 8px; }
+.ph-tpl-row > .ph-tpl { flex: 1; min-width: 0; }
+.ph-tpl-del { flex: none; margin: 0; font-size: 20px; line-height: 1; color: var(--text-sub); }
 .ph-tpl.is-picked { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); }
 .ph-tpl > input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
 .ph-tpl-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -52,3 +55,4 @@
 .ph-overdue { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 8px; font-size: var(--fs-small); line-height: 1.45; color: var(--text-sub); }
 .ph-start { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 12px; padding: 8px 0; }
 .ph-quiet { min-height: 44px; }
+.ph-saved { font-size: 14px; color: var(--text-sub); }

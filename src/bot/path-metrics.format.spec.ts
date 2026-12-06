@@ -9,6 +9,9 @@ const EMPTY: PathMetrics = {
   shifted30: 0,
   drafts30: 0,
   printed30: 0,
+  templatesSaved30: 0,
+  templatesUsed30: 0,
+  templatesDeleted30: 0,
   clientOpened30: 0,
 };
 
@@ -27,6 +30,8 @@ describe('formatPathMetrics', () => {
       phasesStarted30: 5,
       shifted30: 1,
       printed30: 2,
+      templatesSaved30: 4,
+      templatesUsed30: 1,
       clientOpened30: 2,
     });
     expect(text).toContain('Путей собрано: 3');
@@ -34,6 +39,10 @@ describe('formatPathMetrics', () => {
     expect(text).toContain('Раз сдвигали сроки: 1');
     expect(text).toContain('Раз печатали путь: 2');
     expect(text).toContain('Клиенты открыли свой путь, раз: 2');
-    expect(text).not.toMatch(/Этапов завершено|Черновиков|NaN|: 0/);
+    expect(text).toContain('Своих шаблонов сохранено: 4');
+    expect(text).toContain('Путей из своего шаблона: 1');
+    expect(text).not.toMatch(
+      /Своих шаблонов удалено|Этапов завершено|Черновиков|NaN|: 0/,
+    );
   });
 });

@@ -56,7 +56,7 @@ export function planBlock(items: readonly PlanItem[] | null, failed: boolean): P
   return active.length > 0 ? { kind: 'active', items: active } : { kind: 'idle' };
 }
 
-/** Строка пути в «Картине»: «Фаза 2 · 14-я неделя из 40»; ни одна фаза не идёт — только неделя.
+/** Строка пути в «Плане работы»: «Фаза 2 · 14-я неделя из 40»; ни одна фаза не идёт — только неделя.
  *  Пути нет, он грузится или ещё не стартовал — null. */
 export function overviewPathText(path: TherapyPath | null | undefined, today: string): string | null {
   if (!path) return null;
@@ -66,9 +66,10 @@ export function overviewPathText(path: TherapyPath | null | undefined, today: st
   return current >= 0 ? `Фаза ${current + 1} · ${week}` : week;
 }
 
-/** В «Картине» есть что показать: схемы, режимы, строка пути или строка плана (активный или «плана нет»). */
-export function pictureHasRows(schemas: number, modes: number, plan: PlanBlock, path: string | null = null): boolean {
-  return schemas > 0 || modes > 0 || path != null || plan.kind === 'active' || plan.kind === 'empty';
+/** План на «Обзоре»: раздел (идёт путь или есть пункты в работе), тихая строка «Плана работы нет» или ничего. */
+export function planView(plan: PlanBlock, path: string | null): 'section' | 'empty' | 'none' {
+  if (path != null || plan.kind === 'active') return 'section';
+  return plan.kind === 'empty' ? 'empty' : 'none';
 }
 
 /** Индекс «было → стало»: самый ранний и самый поздний оценённый день начиная с `sinceDay` (null — вся история);

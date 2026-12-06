@@ -66,6 +66,14 @@ export class CreatePathDto {
   @Matches(SLUG)
   templateId?: string | null;
 
+  // Личный шаблон терапевта: фазы берутся из него, `phases` игнорируются.
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(INT32_MAX)
+  ownTemplateId?: number;
+
+  @ValidateIf((o: CreatePathDto) => o.ownTemplateId == null)
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(PATH_PHASES_MAX)

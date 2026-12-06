@@ -32,6 +32,16 @@ import {
   clientDataFixtures,
   clientDataSeed,
 } from '../e2e-browser/support/clientData';
+
+// Сервер считает дни клиента по Москве (поясу по умолчанию), сид — по поясу
+// раннера: с 21:00 UTC окно недели съезжало на день. Дни сида — московские.
+jest.mock('../e2e-browser/support/stubRating', () => ({
+  ...jest.requireActual<object>('../e2e-browser/support/stubRating'),
+  dayBack: (back: number) =>
+    new Date(Date.now() - back * 86_400_000).toLocaleDateString('en-CA', {
+      timeZone: 'Europe/Moscow',
+    }),
+}));
 import { FIRST_ENTRY } from '../e2e-browser/support/firstEntryData';
 import { ADMIN_FIXTURES } from '../e2e-browser/support/stubAdmin';
 import * as admin from './e2e-support/stub-contract-admin';
