@@ -47,6 +47,8 @@
 
 
 ## Следующее
+- **Свёртка `TabFold` без стилей** — классы `tcp-fold-*` удалены вместе со старой концептуализацией, «Что было сделано» в Обзоре и `ClientMemoCard` рисуются голым `ds-list-row` (`webapp/src/components/therapist/TabFold.tsx`; grep `tcp-fold` по css пуст).
+- **Рубрики плана на 390 — по одной в строку**, «Сохранить» уходит ниже сгиба (`webapp/src/components/therapist/plan/PlanRubricPick.tsx`; снимок плана «+ Свой пункт» 390).
 - ⬜ **Шаг `alarm` недельного mutation красный из-за пустых секретов** — `BOT_TOKEN` и `ADMIN_ID` не доходят до `.github/workflows/alarm.yml` через `secrets: inherit` из `.github/workflows/mutation-bot.yml`: issue `ci-alarm` создаётся, DM владельцу не уходит (доказано прогоном 47656563170).
 - ⬜ **llms.txt не знает четыре статьи ноября** — в `webapp/public/llms.txt` нет `tipy-privyazannosti-i-schema-terapiya`, `emotsionalnoe-vygoranie-i-schema-terapiya`, `pochemu-ya-ne-umeyu-govorit-net`, `sindrom-samozvantsa` (есть в `src/articles/articles.seed.2026-11.ts`); гейта сверки сида с llms.txt нет. Найдено при добавлении статей о СДВГ · 2026-12-06
 - ⬜ **«Схемы» в «Бланке случая»: график динамики остался прежним, раздел назван «Динамика топ-5»** — в макете графика нет; линии и легенда те же, что были, обёрнуты в `BlankSection` (`webapp/src/components/therapist/YSQDynamics.tsx`); вид графика в языке «бланка» — решить с макетом. Невыраженные схемы теперь всегда строками (раньше свёртка).
