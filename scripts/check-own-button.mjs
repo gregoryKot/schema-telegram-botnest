@@ -1,14 +1,13 @@
 #!/usr/bin/env node
-// Храповик «своя кнопка» (аудит дизайна 2026-11, Г6): CSS-правило, в селекторе которого
-// btn|cta|submit, задаёт и фон, и скругление вне .ds-btn… — это новая кнопка рядом с
-// примитивом (cabinet.css). Кнопка — `ds-btn` + модификатор; класс страницы отвечает
-// только за раскладку. Пофайловый храповик, новый файл рождается с нулём.
-// Снизил — `--update`; что насчитано — `--verbose`. Тест — src/test-support/gates/own-button.spec.ts.
+// Храповик «своя кнопка» (аудит дизайна 2026-11, Г6): CSS-правило с btn|cta|submit, задающее фон и скругление
+// вне .ds-btn…, и `<button style={{…}}>` с ними же в .tsx (own-button-inline.mjs). Кнопка — `ds-btn` + модификатор.
+// Пофайловый храповик; `--update`, `--verbose`. Тест — src/test-support/gates/own-button.spec.ts.
 import { readFileSync, writeFileSync, readdirSync } from 'fs';
 import { join, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { stripComments } from './gate-strip-comments.mjs';
 import { parseCssRules } from './css-rules-parse.mjs';
+import { findInlineOwnButtons } from './own-button-inline.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const BASELINE_PATH = join(ROOT, 'scripts', 'own-button-baseline.json');
@@ -29,18 +28,19 @@ export function findOwnButtons(css) {
   return hits;
 }
 
-const cssFiles = (dir) =>
+const srcFiles = (dir) =>
   readdirSync(join(ROOT, dir), { withFileTypes: true })
     .filter((e) => !e.name.startsWith('.') && e.name !== 'node_modules')
-    .flatMap((e) => (e.isDirectory() ? cssFiles(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
-    .filter((f) => f.endsWith('.css'))
+    .flatMap((e) => (e.isDirectory() ? srcFiles(`${dir}/${e.name}`) : [`${dir}/${e.name}`]))
+    .filter((f) => f.endsWith('.css') || (f.endsWith('.tsx') && !/\.(test|spec)\.tsx$/.test(f)))
     .sort();
 
 function main() {
   const counts = {};
   const details = {};
-  for (const file of SCAN_DIRS.flatMap(cssFiles)) {
-    const hits = findOwnButtons(readFileSync(join(ROOT, file), 'utf8'));
+  for (const file of SCAN_DIRS.flatMap(srcFiles)) {
+    const src = readFileSync(join(ROOT, file), 'utf8');
+    const hits = file.endsWith('.css') ? findOwnButtons(src) : findInlineOwnButtons(src);
     if (!hits.length) continue;
     counts[file] = hits.length;
     details[file] = hits.map((h) => `  L${h.line} ${h.selector}`);
@@ -56,7 +56,7 @@ function main() {
   if (process.argv.includes('--verbose')) for (const f of Object.keys(details)) console.log(`${f}\n${details[f].join('\n')}`);
   const grown = Object.keys(counts).filter((f) => counts[f] > (baseline[f] ?? 0));
   if (grown.length) {
-    console.error('❌ Своя кнопка (фон и скругление в правиле с btn|cta|submit вне .ds-btn):\n');
+    console.error('❌ Своя кнопка (фон и скругление в правиле с btn|cta|submit вне .ds-btn или в style у <button>):\n');
     for (const f of grown) console.error(`  ${f}: ${counts[f]} (допустимо ${baseline[f] ?? 0})\n${details[f].join('\n')}`);
     console.error(
       '\nВозьми примитив: className="ds-btn" (+ --secondary, --icon, --sm, --lg), класс страницы — только раскладка.\n' +
