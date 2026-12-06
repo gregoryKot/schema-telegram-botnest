@@ -60,11 +60,8 @@ export function AdminPage() {
 
       <div style={{ display: 'flex', gap: 6, marginBottom: 24, flexWrap: 'wrap' }}>
         {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)} style={{
-            padding: '8px 16px', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', borderRadius: 'var(--r-8)',
-            background: tab === t.id ? 'var(--accent)' : 'transparent', color: tab === t.id ? 'var(--on-accent)' : 'var(--text-sub)',
-            border: `1.5px solid ${tab === t.id ? 'var(--accent)' : 'var(--line-strong)'}`,
-          }}>{t.label}</button>
+          <button key={t.id} onClick={() => setTab(t.id)}
+            className={`ds-btn ds-btn--sm${tab === t.id ? '' : ' ds-btn--secondary'}`}>{t.label}</button>
         ))}
       </div>
 
