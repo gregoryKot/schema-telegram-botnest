@@ -18,7 +18,7 @@ export function FormerClientsSheet({ list, onRetry, onClose }: { list: FormerLis
   const goBack = useHistorySheet(onClose);
   const dialogA11y = useDialogA11y();
   const [open, setOpen] = useState<FormerClient | null>(null);
-  const count = list.state === 'ready' && list.clients.length > 0 ? ` · ${list.clients.length}` : '';
+  const count = list.state === 'ready' && list.clients.length > 0 ? `\u00a0· ${list.clients.length}` : '';
   return (
     <>
       <div {...dialogA11y} className="fc-page" aria-label="Бывшие клиенты">
