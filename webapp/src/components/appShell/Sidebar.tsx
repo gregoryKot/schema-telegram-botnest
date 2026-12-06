@@ -10,7 +10,8 @@ import { useSidebarCollapsed } from './sidebarCollapse';
 import { useNewTasksCount } from '../../sections/tasks/newTasks';
 import { NavSign } from './NavSign';
 import { SECTION_LOOK, THERAPIST_NAV, type TherapistNavItem } from './navLook';
-import { SidebarFoot } from './SidebarFoot'; import { SidebarSearch } from './SidebarSearch';
+import { SidebarFoot } from './SidebarFoot';
+import { SidebarSearch } from './SidebarSearch';
 
 const itemClass = ({ isActive }: { isActive: boolean }) => `sb-item${isActive ? ' is-active' : ''}`;
 const therapistLink = (i: TherapistNavItem) => (
