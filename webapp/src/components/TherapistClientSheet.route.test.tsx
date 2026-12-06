@@ -15,7 +15,7 @@ import { parseClientRef } from '../../../shared/src/utils/clientRef';
 
 vi.mock('../api', () => ({
   api: {
-    getTherapyPlan: vi.fn(() => Promise.resolve([])), listModeMaps: vi.fn(() => Promise.resolve([])),
+    getTherapyPlan: vi.fn(() => Promise.resolve([])), getTherapyPath: vi.fn(() => Promise.resolve({ path: null })), listModeMaps: vi.fn(() => Promise.resolve([])),
     getGuideMarks: () => Promise.resolve({ marks: [] }),
     getTherapyClients: vi.fn(), getTherapyInvites: vi.fn(() => Promise.resolve([])), getCardClaims: vi.fn(() => Promise.resolve([])), getTherapyTasksForClient: vi.fn(),
     getTherapistNotes: vi.fn(), getConceptualization: vi.fn(), getTherapyClientData: vi.fn(),
