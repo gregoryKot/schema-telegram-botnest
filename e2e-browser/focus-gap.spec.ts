@@ -49,6 +49,19 @@ for (const width of [390, 1280]) {
         page.getByPlaceholder(/Можно одним предложением/),
       ).toBeVisible();
       expect(await tabWalkGaps(page)).toEqual([]);
+      // Лист держит фокус: ни один Tab не уводит в фон (навигация, «Поговорить →»).
+      const outside: string[] = [];
+      for (let i = 0; i < 15; i += 1) {
+        await page.keyboard.press('Tab');
+        const where = await page.evaluate(() => {
+          const el = document.activeElement;
+          return el?.closest('[role="dialog"][aria-label="Дневник"]')
+            ? null
+            : (el?.textContent ?? '').trim().slice(0, 30) || el?.tagName || '';
+        });
+        if (where !== null) outside.push(where);
+      }
+      expect(outside).toEqual([]);
     });
 
     test('форма нового задания', async ({ page, api }) => {
