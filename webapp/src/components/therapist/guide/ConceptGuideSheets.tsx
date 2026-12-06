@@ -97,7 +97,7 @@ export function ConceptGuideSheets({ open, actions, journal, backRefs, onPlan, o
       {sheet?.kind === 'mode' && modeView && (
         <ModeGuideSheet
           modeName={getModeById(sheet.id)?.name ?? getProposedModeById(sheet.id)?.name ?? ''}
-          label={getProposedModeById(sheet.id) ? 'Неофициальный режим' : undefined} view={modeView} onOpenSchema={openSchema} onOpenConcern={openConcern} noteLinks={noteLinks('mode', sheet.id)} onOpenNote={onOpenNote} {...sheetProps(sheet)} />
+          label={getProposedModeById(sheet.id) ? 'Неофициальный режим' : texts?.extendedModeLabel(sheet.id, modeView.guide.sources)} view={modeView} onOpenSchema={openSchema} onOpenConcern={openConcern} noteLinks={noteLinks('mode', sheet.id)} onOpenNote={onOpenNote} {...sheetProps(sheet)} />
       )}
       {sheet?.kind === 'schema' && schemaView && (
         <SchemaGuideSheet schemaName={getSchemaById(sheet.id)?.name ?? getProposedSchemaById(sheet.id)?.name ?? ''}

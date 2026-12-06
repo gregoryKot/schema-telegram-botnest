@@ -19,6 +19,7 @@ vi.mock('../../../shared/src/schemaTherapy/guide', async () => {
   const f = await import('../../../shared/src/therapy/conceptGraph/conceptGuide.fixture');
   return {
     modeSchemaLinks: () => [],
+    extendedModeLabel: () => undefined,
     modeConcernLinks: () => [],
     schemaConcernLinks: () => [],
     noteBacklinks: () => [],

@@ -24,6 +24,7 @@ describe('conceptTabModel', () => {
     expect(isConceptEmpty({ schemaIds: [], modeIds: [], goals: 'цель' })).toBe(false);
     expect(isConceptEmpty({ schemaIds: [], modeIds: [], earlyExperience: 'отец ушёл' })).toBe(false);
     expect(isConceptEmpty({ schemaIds: [], modeIds: [], triggers: 'критика' })).toBe(false);
+    expect(isConceptEmpty({ schemaIds: [], modeIds: [], modeTransitions: 'Судья → Аня' })).toBe(false);
     expect(isConceptEmpty({ schemaIds: ['failure'], modeIds: [] })).toBe(false);
   });
 
