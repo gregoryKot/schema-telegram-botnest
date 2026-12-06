@@ -71,3 +71,19 @@ describe('installChunkReloadListener', () => {
     expect(event.defaultPrevented).toBe(true);
   });
 });
+
+describe('isStaleChunkError', () => {
+  it('после начатой перезагрузки ошибка React от пустого import() — тоже чанк', async () => {
+    vi.resetModules();
+    const m = await import('./chunkReload');
+    const message = "undefined is not an object (evaluating 'e._result.default')";
+    expect(m.isStaleChunkError(message)).toBe(false);
+    Object.defineProperty(window, 'location', {
+      value: { ...window.location, reload: vi.fn() },
+      writable: true,
+    });
+    sessionStorage.clear();
+    expect(m.reloadForFreshChunks()).toBe(true);
+    expect(m.isStaleChunkError(message)).toBe(true);
+  });
+});

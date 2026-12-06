@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, reportClientError } from '../../api';
 import type { SessionOption } from '../../api';
+import { describeFailure } from '../../../../shared/src/api/describeFailure';
 import { resolveClientTimeZone } from '../../../../shared/src/booking/clientTimeZone';
 import { usePriceCurrency } from '../../components/booking/priceCurrency';
 import { DEFAULT_SESSION_PRICE, makePrice, optionPrice, type OptionPrice } from '../../utils/sessionPrice';
@@ -17,7 +18,7 @@ export function useSessionPrice(): OptionPrice {
     api.getBookingOptions()
       .then((o) => setOption(o.find((x) => x.type === 'SESSION_50') ?? null))
       // Сбой не прячем (правило №14): цена остаётся дефолтной, а отчёт уходит наверх.
-      .catch(() => reportClientError({ message: 'landing: цена сессии не загрузилась', section: 'landing' }));
+      .catch((e: unknown) => reportClientError({ message: `landing: цена сессии не загрузилась: ${describeFailure(e)}`, section: 'landing' }));
   }, []);
   return option ? optionPrice(option, currency) : makePrice(DEFAULT_SESSION_PRICE[currency], currency);
 }
