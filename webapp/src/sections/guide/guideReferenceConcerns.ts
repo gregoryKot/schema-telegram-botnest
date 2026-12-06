@@ -11,7 +11,7 @@ import type { ReferenceGroup } from './guideReferenceModel';
 
 export const CONCERNS_HUE: PaperHue = PAPER_HUE.teal;
 
-/** Знак статьи: ПРЛ — Ribbon (из крайности в крайность), нарциссизм — Spotlight (видимость вместо связи), депрессия — Leaf,
+/** Знак статьи: ПРЛ — Ribbon (из крайности в крайность), нарциссизм — Spotlight (видимость вместо связи), депрессия — Leaf, ОКР — Wheel (мысль и ритуал по кругу),
  *  кластер C — знак капитуляции (чужое впереди своего), истерическое и параноидное — знак гиперкомпенсации (копинг заслоняет уязвимость), дети и подростки — Grown (рост к Здоровому Взрослому),
  *  пары — Together (двое рядом), ПТСР — Shield (защита, которой не дали), РПП — Wheel (замкнутый круг),
  *  нейроотличные клиенты — Beads (разные бусины на одной нити), паттерны в отношениях — Roots (корни выбора партнёра), родитель и младенец — ChildCare (забота рядом), зависимости — Scales (две стороны на весах). */
@@ -20,7 +20,7 @@ export const CONCERN_SIGN: Record<string, GuideSign> = {
   narcissism: 'spotlight',
   depression: 'leaf',
   anxiety: 'looming',
-  ocd: 'check',
+  ocd: 'wheel',
   adjustment_disorder: 'pause',
   cluster_c: 'coping_surrender',
   other_personality_disorders: 'coping_overcompensation',
@@ -63,7 +63,7 @@ export const concernGuideLook = (id: string): SheetLook => ({
 
 /** Группы вкладки по типу запроса, в порядке показа; статья без строки в `ids` уходит в последнюю (сверка — в тесте). */
 export const CONCERN_GROUPS: readonly { id: string; title: string; hint: string; look: SheetLook; ids: readonly string[] }[] = [
-  { id: 'personality', title: 'Расстройства личности', hint: 'пограничное, нарциссическое, кластер C и другие',
+  { id: 'personality', title: 'Расстройства личности', hint: 'пограничное, нарциссическое, избегающее, зависимое и другие',
     look: { hue: PAPER_HUE.teal, sign: 'ribbon' }, ids: ['bpd', 'narcissism', 'cluster_c', 'other_personality_disorders'] },
   { id: 'mood', title: 'Настроение, тревога, травма', hint: 'депрессия, тревога, ОКР, адаптация, ПТСР',
     look: { hue: PAPER_HUE.sky, sign: 'leaf' }, ids: ['depression', 'anxiety', 'ocd', 'adjustment_disorder', 'ptsd'] },
