@@ -59,6 +59,7 @@ export const buildHomeworkTechniques: TechniqueGuideBuilder = (tr) => [
   },
   {
     id: 'letters',
+    divergenceIds: ['letter_sending'],
     group: 'experiential',
     name: 'Письма, которые не отправляют',
     summary:

@@ -95,7 +95,7 @@ export function InfoModal({ title, children, onClose }: { title: string; childre
         {children}
         {/* Закрыть можно было только кликом мимо или Escape — у «Сводки для
             терапевта» и пояснений не было кнопки (QA 2026-11, М11). */}
-        <button type="button" className="ds-btn ds-btn--secondary st-block st-modal-close" onClick={close}>
+        <button type="button" className="ds-link st-act st-modal-close" onClick={close}>
           Закрыть
         </button>
       </div>

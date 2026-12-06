@@ -9,6 +9,7 @@ import {
 export const buildPracticeGroupEcReiss: PracticeNotesBuilder = (tr) => [
   {
     id: 'group_aggressor_limits',
+    divergenceIds: ['group_aggression_safety'],
     group: 'hard',
     title: 'Агрессор в группе: условия, обратная связь, граница',
     summary:
