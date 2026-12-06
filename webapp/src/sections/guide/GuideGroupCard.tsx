@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react';
 import { Disclosure } from '../../../../shared/src/components/Disclosure';
+import { SignGroup } from '../../components/schemaSheets/SignGroup';
 import { hasEntry, useGuideClient } from '../../components/therapist/guide/guideClientContext';
 import { PaperMark } from './GuidePaperMark';
 import type { ReferenceGroup, ReferenceItem } from './guideReferenceModel';
 
 /**
  * Карточка группы «Справочника» — та же бумажная карточка, что у потребности, плюс число записей и шеврон; тап раскрывает
- * записи на месте: простые строки на бумаге группы (только название), у группы с подгруппами — под тихими подзаголовками.
+ * записи на месте: простые строки на бумаге группы (только название), у группы с подгруппами — под сворачиваемыми подзаголовками (SignGroup fold).
  */
 export function GuideGroupCard({ group: g, open, onToggle, onOpen }: { group: ReferenceGroup; open: boolean; onToggle: () => void; onOpen: (item: ReferenceItem) => void }) {
   const client = useGuideClient();
@@ -23,12 +24,10 @@ export function GuideGroupCard({ group: g, open, onToggle, onOpen }: { group: Re
       title={<><span className="ds-list-title">{g.title}</span>{g.hint && <span className="ds-list-sub">{g.hint}</span>}</>}
       sub={<span className="gr-count" aria-label={`записей: ${g.items.length}`}>{g.items.length}</span>}
     >
-      {g.about && <p className="gr-fold-about">{g.about}</p>}
-      <div className="gr-leafs">
-        {g.sections
-          ? g.sections.map((s) => [<h3 key={s.title} className="ds-label gr-leaf-head">{s.title}</h3>, ...leafs(s.items)])
-          : leafs(g.items)}
-      </div>
+      {g.about?.map((p) => <p key={p} className="gr-fold-about">{p}</p>)}
+      {g.sections
+        ? g.sections.map((s) => <SignGroup key={s.title} look={{ hue: g.look.hue }} title={s.title} hint={s.hint} fold plain rowsClassName="gr-leafs">{leafs(s.items)}</SignGroup>)
+        : <div className="gr-leafs">{leafs(g.items)}</div>}
     </Disclosure>
   );
 }
