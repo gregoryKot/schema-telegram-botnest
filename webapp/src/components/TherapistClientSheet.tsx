@@ -10,7 +10,6 @@ import { latestNote } from './therapist/overviewWorkModel';
 import { useClientDetail } from './therapist/useClientDetail';
 import { useAddClient } from './therapist/useAddClient';
 import type { RosterStatus } from './therapist/rosterModel';
-import { useClientTaskDigests } from './therapist/useClientTaskDigests';
 import { ModeMapTab } from './modeMap/ModeMapTab';
 import { ClientListView } from './therapist/ClientListView';
 import { ClientHeader } from './therapist/ClientHeader';
@@ -46,7 +45,6 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<RosterStatus>('all');
   // Сводки заданий в списке клиентов: любое изменение заданий в карточке их перечитывает.
-  const digests = useClientTaskDigests();
   const [animKey, setAnimKey] = useState(0);
   const [canvasMapId, setCanvasMapId] = useState<number | null>(null); // карта, созданная кнопкой «Открыть на холсте»
 
@@ -156,7 +154,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
               <ClientConceptTab detail={detail} onOpenCanvas={(id) => { setCanvasMapId(id); detail.setClientTab('mode_map'); }} onAssign={openAssign} onOpenJournal={openJournal} />
             )}
 
-            {clientTab === 'plan' && <ClientPlanTab key={String(selectedClient.telegramId)} selectedClient={selectedClient} detail={detail} onTasksChanged={digests.invalidate} onOpenSession={openSession} />}
+            {clientTab === 'plan' && <ClientPlanTab key={String(selectedClient.telegramId)} selectedClient={selectedClient} detail={detail} onOpenSession={openSession} />}
             {/* ── MODE MAP — keep mounted to preserve React Flow state across tab switches */}
             {selectedClient != null && clientTab === 'mode_map' && (
               <div style={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -172,7 +170,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
             {/* ── TASKS ────────────────────────────────────────────────────────── */}
             {clientTab === 'tasks' && (
               <ClientTasksTab
-                detail={detail} onAssign={openAssign} onTasksChanged={digests.invalidate}
+                detail={detail} onAssign={openAssign}
                 takeJournalFocus={takeJournalFocus} onOpenSession={openSession}
               />
             )}
@@ -214,7 +212,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
           defaultType={assignPreset?.type}
           defaultText={assignPreset?.text} defaultCatalogId={assignPreset?.catalogId} assignOrigin={assignPreset?.origin}
           zIndex={clientTab === 'concept' ? CONCEPT_SHEET_Z : undefined}
-          onCreated={() => { setAssignPreset(undefined); detail.onTaskAssigned(); digests.invalidate(); }}
+          onCreated={() => { setAssignPreset(undefined); detail.onTaskAssigned(); }}
           onClose={() => { setShowAssign(false); setAssignPreset(undefined); }}
         />
       )}

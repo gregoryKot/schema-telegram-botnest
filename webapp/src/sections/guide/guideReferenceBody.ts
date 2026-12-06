@@ -1,5 +1,4 @@
 import type { Tr } from '../../../../shared/src/needs/types';
-import { normalizeSearchText } from '../../../../shared/src/utils/searchNormalize';
 import type { ReferenceItem, ReferenceTexts } from './guideReferenceModel';
 import { allModeGuides, allSchemaGuides } from './guideReferenceModes';
 import { buildNeedGuides, needBody } from './guideReferenceNeeds';
@@ -32,15 +31,4 @@ export function buildReferenceBody(texts: ReferenceTexts, tr: Tr): ReferenceBody
   texts.buildConcernGuides(tr).forEach((c) => body.set(bodyKey({ kind: 'concern', id: c.id }), strings(c)));
   texts.buildPhaseGuides(tr).forEach((p) => body.set(bodyKey({ kind: 'phase', id: p.id }), strings(p)));
   return body;
-}
-const [BEFORE, AFTER] = [30, 90]; // символов до и после найденного слова в куске абзаца
-
-/** Кусок абзаца вокруг найденного слова: по границам слов, обрезанный край — с «…». */
-export function snippet(paragraph: string, word: string): string {
-  const at = normalizeSearchText(paragraph).indexOf(word);
-  let from = Math.max(0, at - BEFORE);
-  let to = Math.min(paragraph.length, at + word.length + AFTER);
-  if (from > 0) from = paragraph.indexOf(' ', from) + 1 || from;
-  if (to < paragraph.length) to = Math.max(paragraph.lastIndexOf(' ', to), at + word.length);
-  return `${from > 0 ? '…' : ''}${paragraph.slice(from, to).trim()}${to < paragraph.length ? '…' : ''}`;
 }

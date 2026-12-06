@@ -1,5 +1,5 @@
-// Остановки поезда очереди мержа: посадка PR «в полёте», прибытие закрытого
-// поезда, разбор красного, отмена прогонов распущенного. Движок — merge-train.mjs.
+// Остановки поезда: посадка «в полёте», прибытие, разбор красного, отмена прогонов. Движок — merge-train.mjs.
+import { holdsMerge } from './merge-hold.mjs';
 import { DEPENDABOT } from './merge-queue-plan.mjs';
 import { MAX_CARS, carsOf } from './merge-train-plan.mjs';
 
@@ -13,7 +13,7 @@ const RED = new Set(['failure', 'timed_out']);
  */
 export function seat(picked, flying) {
   const air = flying.filter((p) => !p.train);
-  const fits = air.every((p) => !p.noTrain && !p.flagged && p.author !== DEPENDABOT);
+  const fits = air.every((p) => !p.noTrain && !p.flagged && !p.workflows && p.author !== DEPENDABOT);
   if (picked.length < 2 || !fits || air.length >= MAX_CARS) return { cars: [], must: [] };
   return { cars: [...air, ...picked].slice(0, MAX_CARS), must: [...air, picked[0]] };
 }
@@ -31,7 +31,7 @@ export function trainStops({ api, call, get, R, same }) {
       if (train.merged_at && (raw.head.sha === c.sha || (!raw.auto_merge && same(c, { sha: raw.head.sha, branch: raw.head.ref })))) {
         await api.comment(c.number, `Смержено в составе поезда #${train.number}.`);
         if (await api.close(c.number)) await api.dropBranch(raw.head.ref);
-      } else if (!raw.auto_merge && !raw.draft && !raw.labels.some((l) => l.name === 'do-not-merge') && (await api.autoMerge({ number: c.number, node: raw.node_id }, true))) {
+      } else if (!raw.auto_merge && !raw.draft && !holdsMerge(raw) && (await api.autoMerge({ number: c.number, node: raw.node_id }, true))) {
         const why = train.merged_at ? `вошла голова ${c.sha.slice(0, 7)}, коммиты после неё не смержены` : 'PR не вошёл';
         await api.comment(c.number, `Поезд #${train.number} закрыт: ${why} — PR идёт обычным путём, auto-merge возвращён.`);
       }

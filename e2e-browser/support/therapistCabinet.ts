@@ -29,10 +29,8 @@ export const OFFLINE_CLIENT = {
 };
 const id = OFFLINE_CLIENT.telegramId;
 
-/**
- * Ответы терапевту поверх FIXTURES чистого клиента: роль, список из офлайн-клиента, ручки его
- * карточки и «Графические карты» без карт. Номер клиента в пути сверка заменяет настоящим.
- */
+// Ответы терапевту поверх FIXTURES чистого клиента: роль, список из офлайн-клиента, ручки его
+// карточки, «Графические карты» и Справочник без данных. Номер клиента в пути сверка заменяет настоящим.
 export const CABINET_FIXTURES: Record<string, unknown> = {
   'GET /api/profile': {
     ...(FIXTURES['GET /api/profile'] as object),
@@ -48,8 +46,8 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   'GET /api/therapy/clients': [OFFLINE_CLIENT],
   'GET /api/therapy/invites': [],
   'GET /api/therapy/card-claims': [],
-  'GET /api/therapy/tasks/all': [],
   'GET /api/therapy/custom-modes': [],
+  'GET /api/therapy/concept-index': { clients: [] }, // офлайн-клиент (без clientId) в сводке Справочника не виден
   [`GET /api/therapy/mode-maps/${id}`]: [],
   [`GET /api/therapy/tasks/client/${id}`]: [],
   [`GET /api/therapy/notes/${id}`]: { notes: [], total: 0 },

@@ -6,8 +6,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SRC = join(__dirname, '..');
-// Лендинг-визитка (product-*) вне охвата; чинится отдельной карточкой, см. docs/BACKLOG.md.
-const EXEMPT = /(^|\/)product-(landing|tests)[\w-]*\.css$/;
 
 const ANCHORS = [
   'styles/client-profile.css|.cpf-paper-dlg', // цветной лист-герой диалога достижения
@@ -21,7 +19,7 @@ function cssFiles(rel = ''): string[] {
   return readdirSync(join(SRC, rel), { withFileTypes: true }).flatMap((e) => {
     const r = rel ? `${rel}/${e.name}` : e.name;
     if (e.isDirectory()) return cssFiles(r);
-    return e.name.endsWith('.css') && !EXEMPT.test(r) ? [r] : [];
+    return e.name.endsWith('.css') ? [r] : [];
   });
 }
 
