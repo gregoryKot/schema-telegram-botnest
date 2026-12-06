@@ -60,7 +60,7 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
     openSource: at('webapp/src/components/therapist/plan/planSource.ts'),
     onParentDelete: REMOVE_CLIENT,
     extra: {
-      sourceExists: hole('CL5'),
+      sourceExists: at('src/therapy/dto/guide-address.validator.ts'),
       conceptRemoved: why(
         'пункт живёт сам: адрес ведёт в справочник, а не в концептуализацию',
       ),
