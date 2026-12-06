@@ -3,8 +3,12 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { ARTICLE_SEED } from './articles.seed';
 
-const LLMS = readFileSync(join(__dirname, '../../webapp/public/llms.txt'), 'utf8');
-const ARTICLE_LINK = /\]\(https:\/\/schemehappens\.ru\/articles\/([a-z0-9-]+)\)/g;
+const LLMS = readFileSync(
+  join(__dirname, '../../webapp/public/llms.txt'),
+  'utf8',
+);
+const ARTICLE_LINK =
+  /\]\(https:\/\/schemehappens\.ru\/articles\/([a-z0-9-]+)\)/g;
 
 function llmsArticleSlugs(text: string): string[] {
   return [...text.matchAll(ARTICLE_LINK)].map((m) => m[1]);
@@ -24,7 +28,8 @@ describe('llms.txt ↔ сид статей', () => {
   });
 
   it('разбор ссылок ловит и пропуск, и лишнюю ссылку', () => {
-    const sample = '- [A](https://schemehappens.ru/articles/a-b)\n- [Статьи](https://schemehappens.ru/articles)';
+    const sample =
+      '- [A](https://schemehappens.ru/articles/a-b)\n- [Статьи](https://schemehappens.ru/articles)';
     expect(llmsArticleSlugs(sample)).toEqual(['a-b']);
   });
 });
