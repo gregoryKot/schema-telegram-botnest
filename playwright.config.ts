@@ -54,6 +54,7 @@ export default defineConfig({
         'mode-map-smoke.spec.ts',
         'first-frame.spec.ts',
         'guide-walk.spec.ts',
+        'focus-gap.spec.ts',
       ],
       use: { ...commonUse, baseURL: 'http://127.0.0.1:4173' },
     },
@@ -71,8 +72,7 @@ export default defineConfig({
         trace: 'retain-on-failure',
         ...devices['iPhone 13'],
         baseURL: 'http://127.0.0.1:4173',
-        // Пусто: иначе проект унаследует путь к Chromium из общего `use`.
-        launchOptions: {},
+        launchOptions: {}, // пусто: иначе проект унаследует путь к Chromium из общего `use`
       },
     },
     //  - game — тоже под этим прогоном: прод-сборка игры game/ (база /game/, сборка `npm run build --prefix game`).
