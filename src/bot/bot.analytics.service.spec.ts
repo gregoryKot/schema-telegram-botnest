@@ -1,4 +1,5 @@
 import { BotAnalyticsService } from './bot.analytics.service';
+import { upsertAppActivity } from './bot.activity-streak';
 import { NEED_IDS as NEED_ID_LIST } from './bot.service';
 
 // Fixed "today" = 2025-06-11 (Wednesday), UTC noon
@@ -548,6 +549,19 @@ describe('BotAnalyticsService', () => {
       expect(prisma.appActivity.upsert).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { userId_date: { userId: 1, date: d(0) } },
+          create: { userId: 1, date: d(0), source: 'app' },
+          update: { source: 'app' },
+        }),
+      );
+    });
+
+    it('заход из бота не перетирает сайт: source bot только при создании', async () => {
+      const prisma = makePrisma();
+      await upsertAppActivity(prisma, 1 as unknown as bigint, 'bot');
+      expect(prisma.appActivity.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          create: { userId: 1, date: d(0), source: 'bot' },
+          update: {},
         }),
       );
     });

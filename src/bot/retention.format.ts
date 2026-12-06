@@ -11,6 +11,8 @@ export interface RetentionStats {
   d7: RetentionPoint;
   d30: RetentionPoint;
   funnel: { registered30: number; consented30: number; filledOnce30: number };
+  /** Заходившие за 30 дней; из них ни разу не открывали сайт — только бот. */
+  channels30: { active: number; onlyBot: number };
 }
 
 /** Блок для /stats — чистая функция, покрыта тестом. */
@@ -31,5 +33,14 @@ export function formatRetentionBlock(s: RetentionStats): string {
     `Регистрация: ${f.registered30}`,
     `→ Приняли согласие: ${f.consented30}${fp(f.consented30)}`,
     `→ Заполнили трекер хоть раз: ${f.filledOnce30}${fp(f.filledOnce30)}`,
+    '',
+    formatChannelsLine(s.channels30),
   ].join('\n');
+}
+
+/** Сколько людей за месяц пользуются только ботом, не открывая сайт. */
+export function formatChannelsLine(c: RetentionStats['channels30']): string {
+  const share =
+    c.active === 0 ? '' : ` (${Math.round((c.onlyBot / c.active) * 100)}%)`;
+  return `🤖 Заходили за месяц: ${c.active}, из них только через бота: ${c.onlyBot}${share}`;
 }

@@ -4,13 +4,18 @@ import { Telegraf } from 'telegraf';
 import { TELEGRAF_BOT } from './telegram.constants';
 import { telegramAgent } from './telegram-agent';
 import { installUpdateSafety } from './telegram.bot-catch';
+import { PrismaService } from '../prisma/prisma.service';
+import {
+  botActivityMiddleware,
+  prismaBotActivityRecorder,
+} from './bot-activity.middleware';
 
 const logger = new Logger('TelegramProviders');
 
 export const TELEGRAM_PROVIDERS: Provider[] = [
   {
     provide: TELEGRAF_BOT,
-    useFactory: async (config: ConfigService) => {
+    useFactory: async (config: ConfigService, prisma: PrismaService) => {
       const token = config.get<string>('BOT_TOKEN');
       if (!token) {
         logger.error('BOT_TOKEN is missing');
@@ -22,6 +27,8 @@ export const TELEGRAM_PROVIDERS: Provider[] = [
       });
       // До хендлеров: группы не обслуживаем, хвост очереди режем, ошибки ловим.
       installUpdateSafety(bot);
+      // Действие в боте — тоже заход для удержания (в фоне, раз в день).
+      bot.use(botActivityMiddleware(prismaBotActivityRecorder(prisma)));
       try {
         const me = await bot.telegram.getMe();
         logger.log(`Bot authorized: @${me.username ?? me.id}`);
@@ -34,6 +41,6 @@ export const TELEGRAM_PROVIDERS: Provider[] = [
       }
       return bot;
     },
-    inject: [ConfigService],
+    inject: [ConfigService, PrismaService],
   },
 ];

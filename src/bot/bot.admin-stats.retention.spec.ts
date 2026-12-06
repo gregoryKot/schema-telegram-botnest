@@ -1,7 +1,11 @@
 // Тест когортного retention и воронки онбординга (аудит 2026-07, этап 4.6).
 // SQL мокается — проверяем сборку структуры и форматирование блока /stats.
 import { BotAdminStatsService } from './bot.admin-stats.service';
-import { formatRetentionBlock, RetentionStats } from './retention.format';
+import {
+  formatChannelsLine,
+  formatRetentionBlock,
+  RetentionStats,
+} from './retention.format';
 
 describe('getRetentionStats', () => {
   it('собирает точки D1/D7/D30 и воронку из запросов', async () => {
@@ -10,6 +14,7 @@ describe('getRetentionStats', () => {
       [{ cohort: 8n, retained: 2n }], // D7
       [{ cohort: 5n, retained: 1n }], // D30
       [{ c: 6n }], // filledOnce30
+      [{ active: 9n, only_bot: 3n }], // channels30
     ];
     let rawCall = 0;
     const prisma: any = {
@@ -34,6 +39,7 @@ describe('getRetentionStats', () => {
       consented30: 15,
       filledOnce30: 6,
     });
+    expect(s.channels30).toEqual({ active: 9, onlyBot: 3 });
   });
 });
 
@@ -43,6 +49,7 @@ describe('formatRetentionBlock', () => {
     d7: { cohort: 8, retained: 2 },
     d30: { cohort: 0, retained: 0 },
     funnel: { registered30: 20, consented30: 15, filledOnce30: 6 },
+    channels30: { active: 9, onlyBot: 3 },
   };
 
   it('проценты и абсолюты; пустая когорта — прочерк', () => {
@@ -62,5 +69,19 @@ describe('formatRetentionBlock', () => {
     });
     expect(empty).toContain('Регистрация: 0');
     expect(empty).not.toContain('NaN');
+  });
+});
+
+describe('formatChannelsLine', () => {
+  it('доля только бота от заходивших за месяц', () => {
+    expect(formatChannelsLine({ active: 9, onlyBot: 3 })).toContain(
+      'только через бота: 3 (33%)',
+    );
+  });
+
+  it('пустая БД — нули без процента и NaN', () => {
+    const line = formatChannelsLine({ active: 0, onlyBot: 0 });
+    expect(line).toContain('Заходили за месяц: 0, из них только через бота: 0');
+    expect(line).not.toMatch(/NaN|%/);
   });
 });

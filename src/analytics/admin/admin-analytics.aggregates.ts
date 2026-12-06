@@ -23,6 +23,28 @@ export async function countDistinctActiveSince(
   return Number(row?.n ?? 0);
 }
 
+/** Заходившие с дня `from`; «только бот» — ни одного дня с открытием сайта. */
+export async function countActiveChannelsSince(
+  prisma: PrismaService,
+  from: string,
+): Promise<{ active: number; onlyBot: number }> {
+  const [row] = await prisma.$queryRaw<
+    Array<{ active: bigint; only_bot: bigint }>
+  >`
+    SELECT count(*)::bigint AS active,
+           count(*) FILTER (WHERE NOT t.has_app)::bigint AS only_bot
+    FROM (
+      SELECT bool_or("source" = 'app') AS has_app
+      FROM "AppActivity"
+      WHERE "date" >= ${from}
+      GROUP BY "userId"
+    ) t`;
+  return {
+    active: Number(row?.active ?? 0),
+    onlyBot: Number(row?.only_bot ?? 0),
+  };
+}
+
 /** Новые люди по календарным дням МСК с момента `since`. */
 export async function newUsersPerDay(
   prisma: PrismaService,

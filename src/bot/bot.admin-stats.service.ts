@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { localDate } from '../utils/tz';
+import { countActiveChannelsSince } from '../analytics/admin/admin-analytics.aggregates';
 import { formatStatsHeader } from './admin-stats.sections';
 import { adminStatsBlocks } from './admin-stats.blocks';
 import { settleBlocks } from './stats-settle';
@@ -62,7 +63,7 @@ export class BotAdminStatsService {
       };
     };
     const since30 = new Date(nowMs - 30 * 86_400_000);
-    const [d1, d7, d30, registered30, consented30, filledRows] =
+    const [d1, d7, d30, registered30, consented30, filledRows, channels30] =
       await Promise.all([
         point(1),
         point(7),
@@ -76,6 +77,7 @@ export class BotAdminStatsService {
           WHERE u."createdAt" >= ${since30}
             AND EXISTS (SELECT 1 FROM "Rating" r WHERE r."userId" = u.id)
         `,
+        countActiveChannelsSince(this.prisma, localDate(REPORT_TZ, since30)),
       ]);
     return {
       d1,
@@ -86,6 +88,7 @@ export class BotAdminStatsService {
         consented30,
         filledOnce30: Number(filledRows[0]?.c ?? 0),
       },
+      channels30,
     };
   }
 

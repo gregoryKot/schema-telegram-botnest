@@ -88,13 +88,7 @@ export class ActivityStreakMetrics {
 
   /** Визит в приложение — для удержания в /stats; в серию не идёт. */
   async recordActivity(userId: bigint): Promise<{ ok: boolean }> {
-    const tz = await userTimezone(this.prisma, userId);
-    const date = localDate(tz);
-    await this.prisma.appActivity.upsert({
-      where: { userId_date: { userId, date } },
-      create: { userId, date },
-      update: {},
-    });
+    await upsertAppActivity(this.prisma, userId, 'app');
     return { ok: true };
   }
 
@@ -133,4 +127,23 @@ export class ActivityStreakMetrics {
       weekDots,
     };
   }
+}
+
+export type ActivitySource = 'app' | 'bot';
+
+/** Заход за сегодняшний день в поясе человека. Сайт перекрывает бот
+ * ('app' — открывал сайт в этот день), бот сайт — нет. */
+export async function upsertAppActivity(
+  prisma: PrismaService,
+  userId: bigint,
+  source: ActivitySource,
+): Promise<{ tz: string; date: string }> {
+  const tz = await userTimezone(prisma, userId);
+  const date = localDate(tz);
+  await prisma.appActivity.upsert({
+    where: { userId_date: { userId, date } },
+    create: { userId, date, source },
+    update: source === 'app' ? { source } : {},
+  });
+  return { tz, date };
 }
