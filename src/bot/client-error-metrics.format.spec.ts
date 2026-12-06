@@ -27,6 +27,16 @@ const empty: ClientErrorMetrics = {
   bySource: { webapp: 0, miniapp: 0 },
   repeatsWeek: 0,
   unloggedWeek: 0,
+  oursDay: 0,
+  oursWeek: 0,
+  theirsWeek: {
+    network: 0,
+    timeout: 0,
+    http4xx: 0,
+    stale_chunk: 0,
+    auth_user: 0,
+    server_reported: 0,
+  },
 };
 
 describe('formatClientErrorMetrics', () => {
@@ -62,9 +72,12 @@ describe('formatClientErrorMetrics', () => {
       bySource: { webapp: 0, miniapp: 90 },
       repeatsWeek: 0,
       unloggedWeek: 0,
+      oursDay: 35,
+      oursWeek: 80,
+      theirsWeek: empty.theirsWeek,
     });
     expect(text).toContain(
-      'Вход не срабатывал на телефоне у пользователя: 35 раз за сутки, 80 за неделю',
+      'Вход не срабатывал у пользователя по нашей причине: 35 раз за сутки, 80 за неделю',
     );
     expect(text).toContain(
       'сломан на стороне приложения, а не у конкретного человека',
@@ -127,6 +140,24 @@ describe('formatClientErrorMetrics', () => {
     });
     expect(text).toContain('приложение в мессенджере — 5');
     expect(text).not.toContain('сайт —');
+  });
+
+  it('чья сторона: наша — сводкой в личку, не наша — по причинам, нули не выводятся', () => {
+    const text = formatClientErrorMetrics({
+      ...empty,
+      totalDay: 3,
+      totalWeek: 12,
+      oursDay: 1,
+      oursWeek: 2,
+      theirsWeek: { ...empty.theirsWeek, network: 7, http4xx: 3 },
+    });
+    expect(text).toContain(
+      'На нашей стороне (сводка в личку раз в час): 1 за сутки, 2 за неделю.',
+    );
+    expect(text).toContain(
+      'Не на нашей стороне (личку не будят): 10 за неделю — обрыв сети у пользователя — 7, отказ сервера 4xx — 3.',
+    );
+    expect(text).not.toContain('таймаут');
   });
 
   it('язык простой: без англицизмов и служебных имён события', () => {

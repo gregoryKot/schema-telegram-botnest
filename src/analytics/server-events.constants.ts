@@ -9,7 +9,8 @@
 //   client_error  — поломка фронтенда, meta.source + meta.section (бакет, см.
 //                   client-error-section.ts). Пишет ClientErrorsController,
 //                   userId = null; строка на source+section+ip за 5 мин, плюс
-//                   числа meta.suppressed/unlogged (client-error-log-gate.ts).
+//                   числа meta.suppressed/unlogged (client-error-log-gate.ts),
+//                   meta.side (ours|theirs) и meta.cause (client-error-side.ts).
 //   signup_source — атрибуция посева, meta.src — слаг из SIGNUP_SOURCES. Пишет
 //                   только бот в /start, когда payload — deep-link `src_<slug>`
 //                   (parseSourceSlug, src/telegram/start-source.ts), один раз —
