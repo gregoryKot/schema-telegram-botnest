@@ -17,7 +17,9 @@ export function allSettingRows({ therapist, run }: PaletteInput): CmdRow[] {
   const sections = settingsNav({ therapist, modeSwitch: therapist, homeIcon: !!homeIconMode() });
   return [
     row('main', SETTINGS_GROUP, 'Напоминания, обращение, данные', '', () => run.setting(null)),
-    ...sections.map((s) => row(s.id, s.label, s.find, '', () => run.setting(s.id))),
+    // Лист с частями («Профиль») ищется по частям, у «Оформления» часть — довесок к листу.
+    ...sections.flatMap((s) => (s.parts && s.id === 's-profile' ? s.parts : [s, ...(s.parts ?? [])]))
+      .map((s) => row(s.id, s.label, s.find, '', () => run.setting(s.id))),
     row('account', 'Аккаунт и способы входа', 'Привязки, двухфакторная защита', 'вход почта телеграм пароль', () => run.path('/account')),
     row('logout', 'Выйти', 'Выход из аккаунта на этом устройстве', '', () => run.logout()),
   ];

@@ -8,19 +8,17 @@ import { useInstallPrompt } from '../../hooks/useInstallPrompt';
 import { subscribeAppInstalled } from '../../utils/pwaInstall';
 import { visitorInstallGuide } from '../installGuide/installSteps';
 import { glue } from '../../../../shared/src/utils/typo';
-import { SSection } from './ui';
 import type { HomeIconMode } from './homeIconMode';
 
-// Раздел «Значок на экране» в настройках — постоянный путь к тому, что на
+// Блок «Значок на экране» листа «Оформление» — постоянный путь к тому, что на
 // «Сегодня» предлагает карточка. В мессенджере — та же кнопка (открывает
 // /install в браузере); в браузере — установка PWA на месте.
 export function HomeScreenSection({ mode }: { mode: Exclude<HomeIconMode, null> }) {
   return (
-    <SSection id="s-home" label="Значок на экране">
-      <div className="st-body-block">
-        {mode === 'messenger' ? <MessengerBody /> : <BrowserBody />}
-      </div>
-    </SSection>
+    <div id="s-home" className="st-body-block">
+      <div className="ds-list-title">Значок на экране</div>
+      {mode === 'messenger' ? <MessengerBody /> : <BrowserBody />}
+    </div>
   );
 }
 

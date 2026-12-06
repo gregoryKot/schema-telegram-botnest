@@ -69,12 +69,12 @@ export function fillTherapistRequestForm(overrides: {
   contacts?: string;
 } = {}) {
   const { fio = 'Иван Иванов', qualification = 'Психолог', contacts = '@ivan' } = overrides;
-  fireEvent.change(screen.getByPlaceholderText('ФИО'), { target: { value: fio } });
+  fireEvent.change(screen.getByLabelText('ФИО'), { target: { value: fio } });
   fireEvent.change(
-    screen.getByPlaceholderText('Квалификация: образование, направление, опыт, сертификаты'),
+    screen.getByLabelText('Квалификация'),
     { target: { value: qualification } },
   );
-  fireEvent.change(screen.getByPlaceholderText('Контакты: сайт, @telegram'), {
+  fireEvent.change(screen.getByLabelText('Контакты'), {
     target: { value: contacts },
   });
 }

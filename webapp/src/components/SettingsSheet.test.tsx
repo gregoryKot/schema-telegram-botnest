@@ -140,11 +140,11 @@ describe('SettingsSheet — диалог (К4)', () => {
 describe('SettingsSheet — оглавление совпадает с разделами', () => {
   it.each(['CLIENT', 'THERAPIST'] as const)('%s: у каждого раздела есть строка в оглавлении', async (role) => {
     await renderSheet(role);
-    const sections = document.querySelectorAll('.settings-content-inner [id^="s-"]');
+    const sections = document.querySelectorAll('.settings-content-inner .st-section[id]');
     const nav = document.querySelectorAll('.settings-sidenav .settings-sidenav-item');
     expect(sections.length).toBeGreaterThan(5);
     expect([...nav].map((n) => n.getAttribute('data-target'))).toEqual([...sections].map((el) => el.id)); // и состав, и порядок
-    expect(screen.getByRole('button', { name: 'Обращение' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Профиль' })).toBeTruthy();
   });
 });
 
@@ -390,8 +390,7 @@ describe('SettingsSheet — переключение вида «Время ув�
 // отдельно, приглашение в приложение/кабинет терапевта) — скоуп через блок
 // секции «Партнёр» (id="s-partner"), чтобы клик не попадал в чужой обработчик.
 function partnerSectionContent(): HTMLElement {
-  return document.getElementById('s-partner')!
-    .nextElementSibling as HTMLElement;
+  return document.querySelector('#s-partner .st-rows') as HTMLElement;
 }
 
 describe('SettingsSheet — пара: создание приглашения', () => {
@@ -573,7 +572,7 @@ describe('SettingsSheet — приглашение клиенту (терапе�
   it('ошибка api.createTherapyInvite показывает сообщение', async () => {
     mockApi.createTherapyInvite.mockRejectedValue(new Error('network down'));
     await renderSheet('THERAPIST');
-    fireEvent.click(screen.getByText('Создать приглашение клиенту'));
+    fireEvent.click(screen.getByText('Пригласить клиента'));
     await screen.findByText(/Не удалось создать приглашение/);
   });
 
@@ -583,7 +582,7 @@ describe('SettingsSheet — приглашение клиенту (терапе�
       value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) }, configurable: true, writable: true,
     });
     await renderSheet('THERAPIST');
-    fireEvent.click(screen.getByText('Создать приглашение клиенту'));
+    fireEvent.click(screen.getByText('Пригласить клиента'));
 
     await screen.findByText('https://t.me/bot?start=abc');
     expect(screen.queryByText('Скопировано ✓')).toBeNull();
@@ -593,7 +592,7 @@ describe('SettingsSheet — приглашение клиенту (терапе�
     mockApi.createTherapyInvite.mockResolvedValue({ url: 'https://t.me/bot?start=abc', code: '7F3A9C21B04E' });
     mockClipboard();
     await renderSheet('THERAPIST');
-    fireEvent.click(screen.getByText('Создать приглашение клиенту'));
+    fireEvent.click(screen.getByText('Пригласить клиента'));
     await screen.findByText('Ссылка скопирована');
     // Код — отдельной строкой, для клиента на сайте (инцидент 2026-10-26).
     expect(screen.getByText('7F3A9C21B04E')).toBeTruthy();
@@ -701,7 +700,7 @@ describe('SettingsSheet — заявка на специалиста: отказ
 
     await screen.findByText('уже подана заявка');
     // Форма всё ещё открыта — поля никуда не делись.
-    expect(screen.getByPlaceholderText('ФИО')).toBeTruthy();
+    expect(screen.getByLabelText('ФИО')).toBeTruthy();
   });
 
   it('успех: заявка уходит на сервер, форма закрывается, статус — «на рассмотрении»', async () => {
@@ -717,7 +716,7 @@ describe('SettingsSheet — заявка на специалиста: отказ
       }),
     );
     await screen.findByText('Заявка на рассмотрении.', { exact: false });
-    expect(screen.queryByPlaceholderText('ФИО')).toBeNull();
+    expect(screen.queryByLabelText('ФИО')).toBeNull();
   });
 });
 
@@ -846,15 +845,14 @@ describe('SettingsSheet — режим терапевта (userRole=THERAPIST): 
   }
   const modeGroup = () => screen.getByRole('tablist', { name: 'Режим' });
 
-  it('первым блоком главного вида — группа «Режим» с «Клиент»/«Терапевт», нажат текущий режим', async () => {
+  it('строка «Режим» в «Профиле» с «Клиент»/«Терапевт», нажат текущий режим; первым листом — «Кабинет»', async () => {
     await renderTherapist(true);
     const group = modeGroup();
     expect(within(group).getByRole('tab', { name: 'Клиент' }).getAttribute('aria-selected')).toBe('false');
     expect(within(group).getByRole('tab', { name: 'Терапевт' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText(/Кабинет терапевта — клиенты и концептуализации/)).toBeTruthy();
-    const firstSection = document.querySelector('.st-inner .st-section')!;
-    expect(firstSection.contains(group)).toBe(true);
-    expect(screen.getByText('Режим', { selector: 'button' })).toBeTruthy(); // пункт бокового оглавления
+    expect(screen.getByText(/Кабинет — клиенты и концептуализации/)).toBeTruthy();
+    expect(document.getElementById('s-profile')!.contains(group)).toBe(true); // строка листа «Профиль»
+    expect(document.querySelector('.st-inner .st-section')!.id).toBe('s-cabinet'); // первым — «Кабинет»
   });
 
   it('«Клиент» зовёт обработчик с false и закрывает лист — сначала закрытие, затем переключение', async () => {
@@ -1149,7 +1147,7 @@ describe('SettingsSheet — заявка на специалиста: необя
     await renderSheet();
     fireEvent.click(await screen.findByText('Я психолог — подать заявку'));
     fillTherapistRequestForm({ fio: 'Иван' });
-    fireEvent.change(screen.getByPlaceholderText('Сообщение (необязательно)'), { target: { value: 'Работаю со схема-терапией' } });
+    fireEvent.change(screen.getByLabelText('Сообщение — необязательно'), { target: { value: 'Работаю со схема-терапией' } });
     fireEvent.click(screen.getByText('Отправить заявку'));
 
     await waitFor(() =>

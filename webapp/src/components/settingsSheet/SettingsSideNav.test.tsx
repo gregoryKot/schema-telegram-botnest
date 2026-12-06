@@ -23,7 +23,7 @@ describe('activeSectionId — какой раздел сейчас читают'
 });
 
 describe('SettingsSideNav', () => {
-  const items = [{ id: 's-a', label: 'Имя', find: '' }, { id: 's-b', label: 'Данные', find: '' }];
+  const items = [{ id: 's-a', label: 'Имя', find: '', hue: 240, sign: 'leaf' as const }, { id: 's-b', label: 'Данные', find: '', hue: 310, sign: 'limits' as const }];
   it('до прокрутки отмечен первый раздел; нажатие зовёт прокрутку к разделу', () => {
     const onPick = vi.fn();
     render(<SettingsSideNav items={items} onPick={onPick} scrollRef={createRef<HTMLElement>()} />);
