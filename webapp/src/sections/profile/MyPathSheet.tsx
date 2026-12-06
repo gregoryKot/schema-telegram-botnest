@@ -5,8 +5,7 @@ import { BottomSheetShell } from '../../components/BottomSheetShell';
 import { Skeleton } from '../../components/Skeleton';
 import { SignArt } from '../../components/art/SignArt';
 import type { ClientPathView } from '../../../../shared/src/therapy/path/pathModel';
-import { useMyPath } from './useMyPath';
-import { myPathStates, myPathWeek } from './myPathModel';
+import { myPathStates, myPathWeek, useMyPath } from './useMyPath';
 
 function PathSteps({ path }: { path: ClientPathView }) {
   const states = myPathStates(path);

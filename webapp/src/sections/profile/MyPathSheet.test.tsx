@@ -27,7 +27,7 @@ vi.mock('../../api', () => ({
 }));
 
 import { TherapistCard } from './TherapistCard';
-import { myPathStates, myPathWeek } from './myPathModel';
+import { myPathStates, myPathWeek } from './useMyPath';
 
 const relation = (pathShown: boolean): TherapyRelationInfo => ({
   role: 'client', status: 'active', partnerName: 'Мария', partnerId: 9, code: 'ABC',
@@ -80,7 +80,7 @@ describe('TherapistCard → «Путь терапии»', () => {
   });
 });
 
-describe('myPathModel', () => {
+describe('подписи пути (useMyPath)', () => {
   it('ничего не идёт — статусов нет; неделя за сроком или без срока — без «из»; до старта — нет', () => {
     expect(myPathStates({ ...view, current: -1 })).toEqual([null, null, null]);
     expect(myPathStates(view)).toEqual(['Пройден', 'Идёт сейчас', 'Впереди']);
