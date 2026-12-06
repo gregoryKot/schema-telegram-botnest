@@ -7,6 +7,7 @@
 //   therapy_path_phase_finished — фаза завершена; meta { phase }. phase — ключ фазы шаблона или 'custom'.
 //   therapy_path_dates_shifted — «Сдвинуть сроки» у фазы, что идёт дольше плана; без meta.
 //   therapy_path_draft_built   — из листа черновика собран путь; meta { picked }: сколько пунктов выбрано (0..50).
+//   therapy_path_printed       — лист пути открыт на печать (супервизия); meta { phases }: число фаз 0..20.
 //   therapy_path_client_opened — клиент открыл свой путь в «Мой терапевт» (показ включил терапевт); без meta.
 //   therapy_plan_session_marked — в итогах сессии сохранены отметки пунктов плана; meta { items }: 1..50.
 // Парный список фронта — shared/src/therapy/path/templates/*.ts (сверка — path-events.sync.spec.ts).
@@ -29,6 +30,7 @@ export const PATH_EVENTS = [
   'therapy_path_phase_finished',
   'therapy_path_dates_shifted',
   'therapy_path_draft_built',
+  'therapy_path_printed',
   'therapy_path_client_opened',
   'therapy_plan_session_marked',
 ] as const;

@@ -1,4 +1,5 @@
 import '../../../styles/therapist-concept.css';
+import type { ReactNode } from 'react';
 import { PlanLayoutSwitch, type PlanLayout } from './PlanLayoutSwitch';
 import { PathRemove } from './path/PathRemove';
 import { PathStartEdit } from './path/PathStartEdit';
@@ -12,10 +13,12 @@ interface Props {
   path: PathState | null;
   onPathRemoved: () => void;
   onRemoveOpen: (open: boolean) => void;
+  /** «Печать» пути: рядом с «⋯», есть только при пути. */
+  print?: ReactNode;
 }
 
 /** Тихая строка вместо шапки вкладки (как у «Концептуализации»): слева статус пути, справа «По фазам · По каналам» и «⋯». */
-export function PlanStatusLine({ layout, path, onPathRemoved, onRemoveOpen }: Props) {
+export function PlanStatusLine({ layout, path, onPathRemoved, onRemoveOpen, print }: Props) {
   const current = path?.path ?? null;
   if (!layout && !current) return null;
   return (
@@ -26,6 +29,7 @@ export function PlanStatusLine({ layout, path, onPathRemoved, onRemoveOpen }: Pr
       </span>
       <div className="tcp-head-actions">
         {layout && <PlanLayoutSwitch value={layout.value} onChange={layout.onChange} />}
+        {path && current && print}
         {path && current && <PathRemove path={path} onRemoved={onPathRemoved} onOpenChange={onRemoveOpen} />}
       </div>
     </div>
