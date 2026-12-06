@@ -61,6 +61,7 @@
 | check-undo-parity.mjs | пишущая ручка без парного удаления и без решения; событие `announce*Appended` без `announce*Removed` (.claude/rules/undo-parity.md) | `scripts/undo-parity-baseline.json` | нет | checks |
 | check-pool-sync.mjs | фразы `healthy-adult.data.ts`, не доехавшие миграциями до БД | — | нет | checks |
 | check-book-pr-topic.mjs | Одна книга — один открытый PR: PR правит карту `docs/guide-sources/<метка>.md`, которую уже правит открытый PR с меньшим номером; поезд `merge-train/*` не проверяется, сбой GitHub API — предупреждение; только событие `pull_request` | — | нет | checks |
+| check-issue-card-pr.mjs | Одна карточка issue — один открытый PR: описание PR называет «Карточка: #<issue> <метка>», которую уже называет открытый PR с меньшим номером; поезд `merge-train/*` не проверяется, сбой GitHub API — предупреждение; только событие `pull_request` | — | нет | checks |
 | check-pr-size.mjs | PR больше 60 файлов или 1500 изменённых строк (дифф `origin/main...HEAD`; не считаются `*-baseline.json`, `package-lock.json`, `test/fixtures/**`, чистые переименования); обход — метка PR `big-pr`; только событие `pull_request`, в precheck пропускается | — | нет | checks |
 | check-public-scripts.mjs | `public/**/*.js` без теста, инлайн-`<script>` без хеша | `scripts/public-scripts-baseline.json` | да | checks |
 | check-query-plans.mjs | Seq Scan и рост страниц в EXPLAIN горячих запросов | `scripts/query-plan-baseline.json` | да | perf |
