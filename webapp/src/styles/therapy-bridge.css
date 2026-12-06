@@ -13,7 +13,7 @@
 }
 .th-link::after { content: ''; position: absolute; inset: -14px -8px; }
 .th-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.th-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.th-link:focus-visible { outline: 2px solid var(--accent); outline-offset: var(--space-6); border-radius: 4px; }
 
 /* Карточка моста (TherapyCardFrame): заметка между линиями (pp-block--note в paper.css), знак — справа от
    надзаголовка. Надзаголовок — тоном текста. Раскладка — разворот ds-spread (ярлык слева, текст и действие справа); в «Ещё» (тело уже в 2/3) — колонкой.

@@ -9,24 +9,27 @@
 // кроме STATUS (там статусы). Карта с ANON/PUBLIC в имени уходит без токена —
 // так сверяются и ответы гостю (e2e-browser/support/stubPublic.ts). Кабинет
 // (CABINET_FIXTURES, e2e-browser/support/therapistCabinet.ts) уходит от имени
-// терапевта с офлайн-клиентом — оба заводятся так же, свежими на каждую ручку.
+// терапевта с офлайн-клиентом — оба заводятся так же, свежими на каждую ручку;
+// карточку с данными (CABINET_DATA_FIXTURES, cabinetData.ts) — записи заводятся её ручками.
 // Живая база (buildRealDbTestApp, джоба `migrations`). Фейковая Prisma тут не
 // годится: на ней часть ручек отвечает не так, как сервер.
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import * as stubFixtures from '../e2e-browser/support/stubFixtures';
 import { PUBLIC_FIXTURES } from '../e2e-browser/support/stubPublic';
-import {
-  CABINET_FIXTURES,
-  OFFLINE_CLIENT,
-  THERAPIST_NAME,
-} from '../e2e-browser/support/therapistCabinet';
+import { CABINET_FIXTURES } from '../e2e-browser/support/therapistCabinet';
 import { CONSENT_VERSION } from '../e2e-browser/support/consentVersion';
+import {
+  CABINET_DATA_FIXTURES,
+  CABINET_DATA_SEED,
+  CABINET_DATA_VOLATILE,
+} from '../e2e-browser/support/cabinetData';
 import { ANALYTICS_EVENTS } from '../src/analytics/analytics.constants';
 import { LoginTicketService } from '../src/auth/login-ticket/login-ticket.service';
 import { TestApp } from './e2e-support/build-test-app';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
+import { therapistWithClient } from './e2e-support/stub-contract-cabinet';
 import { signAccessToken } from './e2e-support/jwt';
 
 const KEY_RE = /^(GET|POST|PUT|PATCH|DELETE) \/\S*$/;
@@ -67,6 +70,7 @@ const VOLATILE: Record<string, Record<string, string>> = {
     '*.urlCode': 'случайный код адреса карточки',
     '*.relationCreatedAt': 'время создания связи',
   },
+  ...CABINET_DATA_VOLATILE,
 };
 
 // Валидные тела POST по DTO. Ручки без записи здесь — красное, не пропуск.
@@ -131,7 +135,14 @@ describe('заглушка браузерного смока ↔ настоящ�
     ([key, fixture], i) =>
       [key, fixture, BASE + 1_000n + BigInt(i + 1)] as const,
   );
-  const allIds = [...ids, ...cabinet.map(([, , id]) => id)];
+  const cabinetData = Object.entries(CABINET_DATA_FIXTURES).map(
+    ([key, fixture], i) =>
+      [key, fixture, BASE + 2_000n + BigInt(i + 1)] as const,
+  );
+  const allIds = [
+    ...ids,
+    ...[...cabinet, ...cabinetData].map(([, , id]) => id),
+  ];
 
   beforeAll(async () => {
     // Всегда живая база, не по флагу окружения: на фейке спек ничего не доказывает.
@@ -250,30 +261,21 @@ describe('заглушка браузерного смока ↔ настоящ�
   // и офлайн-клиент, заведённый ручкой «Новый клиент». Номер клиента выдаёт база: он встаёт в
   // путь вместо номера фикстуры, а в теле номер, код и время связи сверяются по типу (VOLATILE).
   it.each(cabinet)('кабинет: %s', async (key, fixture, therapistId) => {
-    await prisma.user.create({
-      data: {
-        id: therapistId,
-        role: 'THERAPIST',
-        therapistMode: true,
-        firstName: THERAPIST_NAME,
-        addressForm: 'ty',
-        disclaimerAccepted: true,
-      },
-    });
-    const token = signAccessToken(therapistId, secret());
-    const added = await request(app.getHttpServer())
-      .post('/api/therapy/clients/virtual')
-      .set('Authorization', `Bearer ${token}`)
-      .set('x-requested-with', 'webapp')
-      .send({ name: OFFLINE_CLIENT.name });
-    expect(added.status).toBe(201);
-    const [{ telegramId }] = added.body as { telegramId: number }[];
-    const path = key
-      .split(' ')[1]
-      .replace(
-        new RegExp(`/${OFFLINE_CLIENT.telegramId}(?=/|$)`),
-        `/${telegramId}`,
-      );
-    await expectLikeStub(key, fixture, { path, token });
+    const { token, pathOf } = await therapistWithClient(
+      app,
+      prisma,
+      therapistId,
+      secret(),
+    );
+    await expectLikeStub(key, fixture, { path: pathOf(key), token });
+  });
+
+  // Карточка с данными: те же записи заводятся настоящими ручками (CABINET_DATA_SEED).
+  it.each(cabinetData)('кабинет с данными: %s', async (key, fixture, tid) => {
+    const c = await therapistWithClient(app, prisma, tid, secret());
+    const seed = CABINET_DATA_SEED[key](c.clientId);
+    const made = await c.post(seed.path, seed.body);
+    expect({ key, status: made.status }).toEqual({ key, status: 201 });
+    await expectLikeStub(key, fixture, { path: c.pathOf(key), token: c.token });
   });
 });

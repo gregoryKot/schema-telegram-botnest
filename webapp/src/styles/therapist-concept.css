@@ -126,6 +126,8 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .ds-label.tcp-blank-notes { margin: 0 0 8px; color: var(--text-sub); }
 .tcp-blank-sch { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; align-items: start; width: 100%; min-height: 44px; padding: 10px 0; border: 0; border-top: 1px solid var(--paper-sunk); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .tcp-blank-sch:first-of-type { border-top: 0; padding-top: 0; }
+/* Засечный заголовок выше своей строки, а у первой нет поля сверху: кольцо в 4px — по буквам. */
+.tcp-blank-sch:focus-visible { outline-offset: var(--space-8); }
 .tcp-blank-sch .pp-art { width: 30px; height: 20px; margin-top: 1px; }
 .tcp-blank-sch b { display: block; font: 400 19px/1.25 var(--serif); }
 .tcp-blank-sch span > span { display: block; font-size: 14px; margin-top: 2px; color: color-mix(in srgb, var(--text) 75%, transparent); }
