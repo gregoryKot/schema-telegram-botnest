@@ -20,21 +20,19 @@ const why = (intended: string): LinkRule => ({ intended });
 const hole = (code: `CL${number}`): LinkRule => ({ hole: code });
 
 const REMOVE_CLIENT = at('src/therapy/remove-client.ts');
+/** Открытая запись сессии и пункт плана — в адресе карточки (?session=, ?item=). */
+const CARD_OBJECT_URL = at('webapp/src/components/therapist/clientObjectParam.ts');
 const GUIDE_IS_SOURCE = why('справочник — сам источник');
 /** Имена схем, режимов, потребностей и техник из данных открывают запись справочника. */
 const GUIDE_TERMS = at('webapp/src/components/therapist/guide/GuideTerm.tsx');
-const CLIENT_WRITES = why(
-  'пишет клиент в своём приложении: терапевт видит, но не правит',
-);
+const CLIENT_WRITES = why('пишет клиент в своём приложении: терапевт видит, но не правит');
 
 /** Модели Prisma связи терапевт↔клиент (поле therapistId или assignedBy). */
 export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
   TherapyRelation: {
     add: at('src/therapy/therapy-invite.service.ts'),
     remove: REMOVE_CLIENT,
-    openSource: why(
-      'связь и есть источник: карточка клиента открывается из списка',
-    ),
+    openSource: why('связь и есть источник: карточка клиента открывается из списка'),
     onParentDelete: at('src/therapy/end-therapist-relations.ts'),
   },
   UserTask: {
@@ -146,6 +144,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: at('webapp/src/components/therapist/plan/usePlanAdd.ts'),
     remove: at('webapp/src/components/therapist/plan/usePlanItems.ts'),
     openSource: at('webapp/src/components/therapist/plan/planSource.ts'),
+    extra: { deepLink: CARD_OBJECT_URL },
   },
   mode_map: {
     add: at('webapp/src/components/modeMap/ModeMapTab.tsx'),
@@ -156,7 +155,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: at('webapp/src/components/therapist/ClientSessionsTab.tsx'),
     remove: at('webapp/src/components/therapist/SessionArchive.tsx'),
     openSource: at('webapp/src/components/therapist/SessionNoteExtras.tsx'),
-    extra: { deepLink: hole('CL19'), guideTerms: GUIDE_TERMS },
+    extra: { deepLink: CARD_OBJECT_URL, guideTerms: GUIDE_TERMS },
   },
   tasks: {
     add: at('webapp/src/components/therapist/ClientTasksTab.tsx'),
