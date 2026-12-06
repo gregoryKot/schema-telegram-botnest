@@ -1,5 +1,3 @@
-import { pluralRu } from '../../../../../../shared/src/utils/pluralRu';
-import { pathTemplateWeeks, type PathTemplate } from '../../../../../../shared/src/therapy/path/templates';
 import { formatPhaseRange, parseWeeks } from './pathView';
 import type { PhaseDates } from '../../../../../../shared/src/therapy/path/pathPlan';
 
@@ -14,10 +12,4 @@ export function parseOptionalWeeks(value: string): { valid: boolean; weeks: numb
   if (value.trim() === '') return { valid: true, weeks: null };
   const weeks = parseWeeks(value);
   return { valid: weeks != null, weeks };
-}
-
-/** Строка шаблона в выборе: число фаз и, если у каждой есть срок, недели целиком. */
-export function templateSize(t: PathTemplate): string {
-  const weeks = pathTemplateWeeks(t);
-  return `${t.phases.length} ${pluralRu(t.phases.length, 'фаза', 'фазы', 'фаз')}${weeks == null ? '' : ` · ${weeks} нед.`}`;
 }

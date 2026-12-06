@@ -48,6 +48,10 @@ export function sanitizePathMeta(name: string, meta: Meta): Meta | undefined {
     const phases = count(meta.phases, 0, PATH_PHASES_MAX);
     return phases === undefined ? undefined : { phases };
   }
+  if (name === 'therapy_path_template_saved') {
+    const phases = count(meta.phases, 0, PATH_PHASES_MAX);
+    return phases === undefined ? undefined : { phases };
+  }
   if (name === 'therapy_plan_session_marked') {
     const items = count(meta.items, 1);
     return items === undefined ? undefined : { items };

@@ -13,6 +13,10 @@ import {
   type PathPhasePatch,
   type TherapyPathView,
 } from './therapy-path.types';
+import {
+  fillPathFromOwnTemplate,
+  loadOwnTemplate,
+} from './therapy-path.from-own';
 import { pathView, phaseData, phasesInOrder } from './therapy-path.view';
 import {
   assertDatesInOrder,
@@ -24,6 +28,8 @@ export interface PathInput {
   startDate: string;
   templateId?: string | null;
   phases: PathPhaseDraft[];
+  /** Личный шаблон терапевта: тогда `phases` не читаются. */
+  ownTemplateId?: number | null;
 }
 
 // Путь клиента: фазы терапии со сроками, клиенту не показывается. Доступ —
@@ -59,18 +65,31 @@ export class TherapyPathService {
         select: { id: true },
       });
       if (taken) throw new ConflictException('Path already exists');
+      const own =
+        input.ownTemplateId != null
+          ? await loadOwnTemplate(tx, therapistId, input.ownTemplateId)
+          : null;
       const path = await tx.therapyPath.create({
         data: {
           therapistId,
           clientId,
           startDate: input.startDate,
-          templateId: input.templateId ?? null,
+          templateId:
+            input.ownTemplateId != null ? null : (input.templateId ?? null),
         },
       });
-      for (const [position, draft] of input.phases.entries()) {
-        await tx.therapyPathPhase.create({
-          data: phaseData(path.id, position, draft),
-        });
+      if (own) {
+        await fillPathFromOwnTemplate(
+          tx,
+          { therapistId, clientId, pathId: path.id },
+          own,
+        );
+      } else {
+        for (const [position, draft] of input.phases.entries()) {
+          await tx.therapyPathPhase.create({
+            data: phaseData(path.id, position, draft),
+          });
+        }
       }
       return pathView(tx, path);
     });

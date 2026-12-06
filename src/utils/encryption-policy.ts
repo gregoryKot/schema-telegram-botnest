@@ -229,6 +229,10 @@ export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
       'контейнер снапшотов; чувствительные поля снапшота шифруются попольно (encryptConceptFields)',
     ),
   },
+  TherapistPathTemplate: {
+    name: enc(`${TH}/path-templates.service.ts`),
+    body: enc(`${TH}/path-templates.service.ts`),
+  },
   TherapistCustomMode: {
     name: enc(`${TH}/mode-maps.service.ts`),
     emoji: ID,

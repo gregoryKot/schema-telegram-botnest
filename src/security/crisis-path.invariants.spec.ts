@@ -266,6 +266,8 @@ describe('трипваер: кризисная детекция для своб�
 const SHORT_INPUT_ALLOWLIST: Record<string, string> = {
   'webapp/src/components/therapist/plan/path/PathPhaseForm.tsx':
     'терапевт: название фазы пути и срок в неделях',
+  'webapp/src/components/therapist/plan/path/PathSaveTemplate.tsx':
+    'терапевт: название своего шаблона пути',
   // Имя, контакт, код — у поля свой формат, о себе там не пишут.
   'webapp/src/pages/login/RecoveryCodeField.tsx':
     'резервный код входа 2FA (hex), о переживаниях там не пишут',

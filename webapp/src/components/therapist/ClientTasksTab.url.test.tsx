@@ -44,7 +44,7 @@ describe('?task= на вкладке «Задания»', () => {
 describe('«Обзор» → задание', () => {
   it('тап по строке — вкладка «Задания» с заданием в адресе', () => {
     const setTab = vi.fn();
-    function Overview() { const open = useOpenCardObject(); return <OverviewTasks tasks={tasks} onAll={vi.fn()} onOpen={(id) => { open('tasks', id); setTab('tasks'); }} />; }
+    function Overview() { const open = useOpenCardObject(); return <OverviewTasks onAssign={vi.fn()} tasks={tasks} onAll={vi.fn()} onOpen={(id) => { open('tasks', id); setTab('tasks'); }} />; }
     render(<Overview />, { wrapper: at('/cabinet/abcdefgh') });
     fireEvent.click(screen.getByText('Задание 1'));
     expect(href()).toBe('/cabinet/abcdefgh/tasks?task=1');
