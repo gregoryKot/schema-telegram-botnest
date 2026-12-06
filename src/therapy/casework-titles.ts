@@ -11,6 +11,8 @@ export interface CaseworkTitle {
   title: string;
 }
 
+/** Потолок строк каждого вида (свежие первыми): ответ при каждом открытии палитры не растёт без границы. */
+export const TITLES_PER_KIND = 300;
 /** Длина заголовка: первая строка пункта или задания, не весь текст. */
 export const TITLE_MAX = 80;
 
@@ -38,14 +40,20 @@ export async function caseworkTitles(
     prisma.therapyPlanItem.findMany({
       where: { therapistId, clientId: { in: ids }, status: { not: 'dropped' } },
       select: { id: true, clientId: true, text: true },
+      orderBy: { id: 'desc' },
+      take: TITLES_PER_KIND,
     }),
     prisma.userTask.findMany({
       where: { assignedBy: therapistId, userId: { in: ids } },
       select: { id: true, userId: true, text: true },
+      orderBy: { id: 'desc' },
+      take: TITLES_PER_KIND,
     }),
     prisma.modeMap.findMany({
       where: { therapistId, clientId: { in: ids } },
       select: { id: true, clientId: true, title: true },
+      orderBy: { id: 'desc' },
+      take: TITLES_PER_KIND,
     }),
   ]);
   const out: CaseworkTitle[] = [
