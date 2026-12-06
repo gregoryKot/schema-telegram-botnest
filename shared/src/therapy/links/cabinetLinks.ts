@@ -54,7 +54,9 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
     remove: at('src/therapy/note-plan-link.ts'),
     openSource: at('webapp/src/components/therapist/SessionNoteExtras.tsx'),
     onParentDelete: REMOVE_CLIENT,
-    extra: { assignTask: hole('CL16') },
+    extra: {
+      assignTask: at('webapp/src/components/therapist/ClientSessionsTab.tsx'),
+    },
   },
   TherapyPlanItem: {
     add: at('src/therapy/therapy-plan.service.ts'),
@@ -173,8 +175,8 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
   client_notes: {
     add: CLIENT_WRITES,
     remove: CLIENT_WRITES,
-    openSource: hole('CL20'),
-    extra: { guideTerms: GUIDE_TERMS },
+    openSource: at('webapp/src/components/therapist/NoteCard.tsx'),
+    extra: { guideTerms: GUIDE_TERMS, inPlan: why('в план — с рубрик листа режима и схемы') },
   },
 };
 
