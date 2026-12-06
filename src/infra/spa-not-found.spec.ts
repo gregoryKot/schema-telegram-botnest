@@ -100,7 +100,7 @@ describe('мягкий 404 через ServeStatic', () => {
     expect(res.text).toContain(MARKER);
   });
 
-  it.each(['/nonexistent-xyz', '/today/extra', '/favicon.ico'])(
+  it.each(['/nonexistent-xyz', '/today/extra', '/apple-touch-icon-precomposed.png'])(
     'чужой путь %s → 404 с тем же index.html',
     async (path) => {
       const res = await get(path);
