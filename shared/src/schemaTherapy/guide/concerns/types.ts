@@ -1,7 +1,8 @@
+import type { DivergenceLinks } from '../divergenceTypes';
 import type { GuideVoiceFields, TechniqueId, Tr } from '../types';
 
 /** Статья вкладки «Запросы и расстройства»: обязательны ключ, название, цель, суть и источники; пустой раздел лист не рисует. */
-export interface ConcernGuide extends GuideVoiceFields {
+export interface ConcernGuide extends GuideVoiceFields, DivergenceLinks {
   /** Латиница, уникален: ключ листа, адрес раздела и знак. */
   id: string;
   name: string;
