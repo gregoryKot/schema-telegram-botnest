@@ -145,7 +145,6 @@
 - ⬜ **Неофициальные режимы: решить, помечать ли 18 уже имеющихся расширенных режимов как «расширенный список»** (#2079) — остаток карточки «хвост Edwards 2022»; режимы Критика и «зачем и почему» в 23 разделах сделаны.
 - ⬜ **Синонимы режимов из карты #2079, раздел 3** — Rescuer, Help-rejecting Complainer, Shamed Child, Scared Child, Vengeful Ruminator, Obsessive-Compulsive / Paranoid / Eating Disorder OC, Healthy Adolescent, Victim parent: в карте источники названы, но тексты не перечитаны (сниппеты), поэтому в `more` не пошли. Сделаны только синонимы из табл. 1 Mamali 2026 (`guide/modes/modeLiteratureWrap.ts`).
 - ⬜ **Идея: подзаголовки на листе «Неофициальные режимы»** — 36 строк одним списком; у `ReferenceGroup.parts` нет `fold`/`hint` (`webapp/src/sections/guide/GuideReferenceList.tsx`), поэтому деление по видам (детские, копинг, мышление) требует свёртки у листа с подгруппами. Плюс абзац в подсказке: у Арнтца 2021 Surrender → Resignation, Overcompensation → Inversion (карта `docs/guide-sources/Неофициальные-режимы.md`).
-- ⬜ **Тёмная тема визитки без переключателя** — на главной нет кнопки темы (в наброске её нет): тёмная включается только сохранённым `app_theme=dark` (`webapp/public/theme.js`); решение владельца: нужен ли переключатель.
 - ⬜ **Владельцу: прислать одну живую строку initData из MAX** (для записанной фикстуры `test/fixtures/recorded/`, правило №23) — единицы `auth_date` (с/мс) не подтверждены; вход защищён для обоих вариантов (`src/auth/max-init-data.ts`), фикстура снимет догадку. Из аудита 11-29, В3.
 - ⬜ **Аудит 11-29, Т8: связь терапевт ↔ клиент** — Т8 (числовой id терапевта и клиента = Telegram ID — непрозрачный идентификатор меняет контракт по всему фронту, отдельным PR). Пути по каждому — [AUDIT_2026-11-29.md](AUDIT_2026-11-29.md).
 - ⬜ **Владельцу сделать самому: удалить в Amvera ручные копии БД старше 30 дней** — политика обещает бэкапы до 30 дней; ручные копии из панели Amvera под этот срок не подпадают. Доказано: `docs/AUDIT_2026-11-29.md`, О4.
@@ -222,6 +221,7 @@
 
 ## Сделано
 
+- ✅ **Тёмная тема визитки без переключателя** — снято: переключатель уже есть (`webapp/src/pages/landing/PlaqueChrome.tsx`: шапка на компьютере, подвал на телефоне; `useTheme(true)` → `applyTheme` в `utils/theme.ts`, по умолчанию тема системы); тесты `LandingPage.test.tsx` «тема». Обе темы сняты на 390/1280 — дефектов нет.
 - ✅ **Концептуализация в облике справочника: имя клиента** — `webapp/src/components/therapist/concept/conceptClientName.ts`. Сделано: склонения нет — имя в именительном падеже («Анна», «Схема · Анна», «так режим называет Анна»), без имени — «В карточке»; в пустом состоянии без «клиента»; тест `conceptClientName.test.ts`.
 - ✅ **Стаб POST /api/rating отдаёт `streak` при allDone** — `e2e-browser/support/stubRating.ts` считает серию по правилу `getStreakData`, сверка — `POST /api/rating` в `clientData.ts`; `celebration-dialog` открывается в реестре.
 - ✅ **Фикстуры `GET /api/flashcards` и `GET /api/therapy/former-clients`** — в `stubFixtures.ts` и `therapistCabinet.ts` (сверка `browser-stub-contract`); полный обход реестра без «нет фикстуры».
