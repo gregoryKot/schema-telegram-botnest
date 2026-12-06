@@ -105,6 +105,7 @@ const article: Article & { createdAt: string; updatedAt: string } = {
   date: '2026-11-01',
   readMin: 5,
   diagramKey: null,
+  practiceVkAnnouncedAt: null,
   content: 'Текст статьи.',
   createdAt: '2026-11-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',
