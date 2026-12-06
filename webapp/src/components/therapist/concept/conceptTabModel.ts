@@ -36,8 +36,8 @@ export function recordGroups(kind: RecordKind, groups: TermGroup[], graph: Conce
 }
 
 /** Пусто, если нет ни схем, ни режимов, ни текста запроса, раннего опыта, триггеров и целей: вместо бланка — подсказка и одно действие. */
-export function isConceptEmpty(d: { schemaIds: readonly string[]; modeIds: readonly string[]; currentProblems?: string | null; goals?: string | null; earlyExperience?: string | null; triggers?: string | null }): boolean {
-  return d.schemaIds.length === 0 && d.modeIds.length === 0 && ![d.currentProblems, d.goals, d.earlyExperience, d.triggers].some((t) => t?.trim());
+export function isConceptEmpty(d: { schemaIds: readonly string[]; modeIds: readonly string[]; currentProblems?: string | null; goals?: string | null; earlyExperience?: string | null; triggers?: string | null; modeTransitions?: string | null }): boolean {
+  return d.schemaIds.length === 0 && d.modeIds.length === 0 && ![d.currentProblems, d.goals, d.earlyExperience, d.triggers, d.modeTransitions].some((t) => t?.trim());
 }
 
 export interface NeedEntry { id: string; name: string }
