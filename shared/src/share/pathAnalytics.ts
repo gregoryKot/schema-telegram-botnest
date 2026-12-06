@@ -33,6 +33,11 @@ export function trackPathPhaseFinished(
   });
 }
 
+/** Клиент открыл свой путь в «Мой терапевт»; без meta. */
+export function trackPathClientOpened(api: PathTracker): void {
+  api.trackEvent('therapy_path_client_opened');
+}
+
 /** «Сдвинуть сроки» у фазы, что идёт дольше плана. */
 export function trackPathDatesShifted(api: PathTracker): void {
   api.trackEvent('therapy_path_dates_shifted');

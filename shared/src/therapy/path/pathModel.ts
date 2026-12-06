@@ -32,6 +32,8 @@ export interface TherapyPath {
   startDate: string;
   /** id шаблона, из которого путь собран; null — собран с нуля. */
   templateId: string | null;
+  /** Клиент видит фазы и «мы здесь» в «Мой терапевт»; по умолчанию — нет. */
+  shownToClient: boolean;
   phases: PathPhase[];
   createdAt: string;
   updatedAt: string;
@@ -42,3 +44,15 @@ export type PathPhaseDraft = Pick<
   PathPhase,
   'name' | 'goal' | 'weeks' | 'templatePhaseId'
 >;
+
+/**
+ * Путь глазами клиента (GET /api/therapy/my-path): названия фаз по порядку и «мы здесь». Пунктов, статусов,
+ * заметок, целей и дат нет — это рабочее терапевта. current — индекс идущей фазы, -1 — ни одна не идёт;
+ * week — неделя от старта (до старта — null); weeks — срок пути, если он есть у каждой фазы.
+ */
+export interface ClientPathView {
+  phases: string[];
+  current: number;
+  week: number | null;
+  weeks: number | null;
+}

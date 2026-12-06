@@ -2,6 +2,7 @@ import '../../../styles/therapist-concept.css';
 import { PlanLayoutSwitch, type PlanLayout } from './PlanLayoutSwitch';
 import { PathRemove } from './path/PathRemove';
 import { PathStartEdit } from './path/PathStartEdit';
+import { PathShownToggle } from './path/PathShownToggle';
 import type { PathState } from './path/usePath';
 
 interface Props {
@@ -21,6 +22,7 @@ export function PlanStatusLine({ layout, path, onPathRemoved, onRemoveOpen }: Pr
     <div className="tcp-status-line pl-status-line">
       <span className="tcp-status-info">
         {path && current && <PathStartEdit startDate={current.startDate} phases={current.phases} busy={path.busy} onSave={path.setStartDate} />}
+        {path && current && <PathShownToggle path={current} busy={path.busy} onToggle={(shown) => void path.setShown(shown)} />}
       </span>
       <div className="tcp-head-actions">
         {layout && <PlanLayoutSwitch value={layout.value} onChange={layout.onChange} />}

@@ -1,7 +1,7 @@
-// Ручки пути клиента (#1522, только терапевт). Отдельным модулем, как planApi.ts: api.ts сайта упирается
+// Ручки пути клиента (#1522; все, кроме `my-path`, — терапевта). Отдельным модулем, как planApi.ts: api.ts сайта упирается
 // в лимит размера файла (правило №10). Ответ каждой ручки — путь целиком: экран просто заменяет его.
 import type { UserId } from '../../userId';
-import type { PathPhaseDraft, TherapyPath } from './pathModel';
+import type { ClientPathView, PathPhaseDraft, TherapyPath } from './pathModel';
 
 interface PathTransport {
   get<T>(path: string): Promise<T>;
@@ -42,6 +42,11 @@ export const createPathApi = (t: PathTransport) => ({
   /** Старт пути, день `YYYY-MM-DD`: плановые даты фаз пересчитываются. */
   setTherapyPathStart: (clientId: UserId, startDate: string) =>
     t.patchJson<PathResponse>(`${BASE}/${clientId}`, { startDate }),
+  /** «Показать клиенту»: фазы и «мы здесь» в его «Мой терапевт». */
+  setTherapyPathShown: (clientId: UserId, shown: boolean) =>
+    t.patchJson<PathResponse>(`${BASE}/${clientId}/shown`, { shown }),
+  /** Клиент: свой путь, если терапевт его показал; иначе 404. */
+  getMyTherapyPath: () => t.get<ClientPathView>('/api/therapy/my-path'),
   deleteTherapyPath: (clientId: UserId) => t.del(`${BASE}/${clientId}`), // фазы — каскадом, пункты плана — без фазы
   addPathPhase: (clientId: UserId, draft: PathPhaseDraft) =>
     t.postJson<PathResponse>(`${BASE}/${clientId}/phases`, draft),

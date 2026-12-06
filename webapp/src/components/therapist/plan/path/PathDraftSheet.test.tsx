@@ -16,7 +16,7 @@ vi.mock('../../../../api', () => ({ api: h, reportClientError: vi.fn() }));
 const tr = (ty: string) => ty;
 const template = pathTemplate(tr, 'general')!;
 const path = {
-  id: 1, clientId: '7', startDate: '2026-01-05', templateId: 'general', createdAt: '', updatedAt: '',
+  id: 1, clientId: '7', startDate: '2026-01-05', templateId: 'general', shownToClient: false, createdAt: '', updatedAt: '',
   phases: phaseDraftsFromTemplate(template).map((d, i) => ({
     ...d, id: i + 1, position: i, startedAt: null, endedAt: null, criteriaDone: [], note: '',
   })),

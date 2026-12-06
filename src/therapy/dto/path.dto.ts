@@ -4,6 +4,7 @@ import {
   ArrayMinSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsInt,
   IsOptional,
   IsString,
@@ -78,6 +79,12 @@ export class UpdatePathDto {
   @MaxLength(10)
   @IsCalendarDay()
   startDate!: string;
+}
+
+/** «Показать клиенту» путь: строка «true» или пустое тело — 400 (правило №6). */
+export class PathShownDto {
+  @IsBoolean()
+  shown!: boolean;
 }
 
 export class UpdatePathPhaseDto {

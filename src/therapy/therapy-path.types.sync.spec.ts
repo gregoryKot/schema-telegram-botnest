@@ -51,6 +51,12 @@ describe('путь клиента — бэкенд и сайт знают одн
     ).toEqual(fields(site, 'TherapyPath'));
   });
 
+  it('путь глазами клиента — те же поля', () => {
+    expect(fields(server, 'ClientPathView')).toEqual(
+      fields(site, 'ClientPathView'),
+    );
+  });
+
   it('фаза к созданию — те же четыре поля, что берёт сайт', () => {
     const picked = [
       ...(

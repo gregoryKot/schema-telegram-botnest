@@ -31,6 +31,12 @@ describe('sanitizeMeta: путь клиента', () => {
     }
   });
 
+  it('therapy_path_client_opened: без meta', () => {
+    expect(
+      sanitizeMeta('therapy_path_client_opened', { phase: 'bonding' }),
+    ).toBeUndefined();
+  });
+
   it('therapy_path_draft_built и therapy_plan_session_marked: целое в границах', () => {
     expect(sanitizeMeta('therapy_path_draft_built', { picked: 0 })).toEqual({
       picked: 0,

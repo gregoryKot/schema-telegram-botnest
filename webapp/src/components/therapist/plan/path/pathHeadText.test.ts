@@ -13,7 +13,7 @@ const item = (over: Partial<PlanItem>): PlanItem => ({
   sourceAddress: null, source: null, taskId: null, phaseId: null, createdAt: '', updatedAt: '', ...over,
 });
 const path = (phases: PathPhase[]): TherapyPath => ({
-  id: 1, clientId: '7', startDate: '2026-09-01', templateId: null, phases, createdAt: '', updatedAt: '',
+  id: 1, clientId: '7', startDate: '2026-09-01', templateId: null, shownToClient: false, phases, createdAt: '', updatedAt: '',
 });
 
 describe('статус пути', () => {

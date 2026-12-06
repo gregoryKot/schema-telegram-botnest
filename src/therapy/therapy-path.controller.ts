@@ -24,6 +24,7 @@ import {
   AdvancePathPhaseDto,
   CreatePathDto,
   PathPhaseDraftDto,
+  PathShownDto,
   ReorderPathPhasesDto,
   UpdatePathDto,
   UpdatePathPhaseDto,
@@ -107,6 +108,17 @@ export class TherapyPathController {
   ) {
     return this.asTherapist(req, (tid) =>
       this.pathService.setStart(tid, parseClientId(clientId), body.startDate),
+    );
+  }
+
+  @Patch(':clientId/shown')
+  setShown(
+    @Req() req: AuthRequest,
+    @Param('clientId') clientId: string,
+    @Body() body: PathShownDto,
+  ) {
+    return this.asTherapist(req, (tid) =>
+      this.pathService.setShown(tid, parseClientId(clientId), body.shown),
     );
   }
 

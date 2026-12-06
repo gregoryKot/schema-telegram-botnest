@@ -8,6 +8,10 @@
       "blocks": 12,
       "msCeiling": 500
     },
+    "client-path": {
+      "blocks": 30,
+      "msCeiling": 500
+    },
     "concept-index": {
       "blocks": 112,
       "msCeiling": 500
