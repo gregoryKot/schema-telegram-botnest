@@ -117,7 +117,8 @@ describe('useConceptGraphImage', () => {
     expect(mockReport).toHaveBeenCalledWith(
       expect.objectContaining({
         section: 'therapist.conceptGraph',
-        message: expect.stringContaining('canvas tainted'),
+        message: 'concept graph image failed',
+        error: expect.objectContaining({ message: 'canvas tainted' }),
       }),
     );
   });

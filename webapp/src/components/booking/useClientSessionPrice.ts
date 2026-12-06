@@ -22,10 +22,10 @@ export function useClientSessionPrice(tz: string): ClientSessionPrice {
     let alive = true;
     api.getBookingOptions()
       .then((all) => { if (alive) setOption(all.find((o) => o.type === 'SESSION_50') ?? null); })
-      .catch(() => {
+      .catch((e: unknown) => {
         // Запись работает и без строки цены (сумму считает сервер), но сбой не прячем (№14).
         if (alive) setOption(null);
-        reportClientError({ message: 'client booking: цена сессии не загрузилась', section: 'client-booking' });
+        reportClientError({ message: 'client booking: цена сессии не загрузилась', section: 'client-booking', error: e });
       });
     return () => { alive = false; };
   }, []);

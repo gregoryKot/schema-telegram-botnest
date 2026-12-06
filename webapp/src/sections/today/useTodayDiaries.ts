@@ -43,7 +43,7 @@ export function useTodayDiaries(refreshKey: number | undefined) {
           modeEntries: mode,
         });
       })
-      .catch(() => reportClientError({ message: 'today diaries background load failed', section: 'today' }))
+      .catch((e: unknown) => reportClientError({ message: 'today diaries background load failed', section: 'today', error: e }))
       .finally(() => { if (!ignore) setDiariesLoaded(true); });
     return () => { ignore = true; };
   }, [refreshKey, tick]);

@@ -1,6 +1,5 @@
 import { ApiError } from '../apiClient';
 import { reportClientError } from '../api';
-import { failureDetail } from './failureDetail';
 
 // Исход неудачной отправки формы записи. Инцидент 2026-09-13: сервер падал на
 // каждой попытке, а под формой висело «возможно, время только что заняли.
@@ -22,7 +21,7 @@ export function classifyBookingFailure(err: unknown): BookingFailure {
 export function handleBookingFailure(err: unknown): BookingFailure {
   const kind = classifyBookingFailure(err);
   if (kind === 'error') {
-    reportClientError({ message: `booking submit failed: ${failureDetail(err)}`, section: 'booking' });
+    reportClientError({ message: 'booking submit failed', section: 'booking', error: err });
   }
   return kind;
 }

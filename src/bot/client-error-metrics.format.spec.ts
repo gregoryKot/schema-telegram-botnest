@@ -29,6 +29,7 @@ const empty: ClientErrorMetrics = {
   unloggedWeek: 0,
   oursDay: 0,
   oursWeek: 0,
+  unknownWeek: 0,
   theirsWeek: {
     network: 0,
     timeout: 0,
@@ -158,6 +159,21 @@ describe('formatClientErrorMetrics', () => {
       'Не на нашей стороне (личку не будят): 10 за неделю — обрыв сети у пользователя — 7, отказ сервера 4xx — 3.',
     );
     expect(text).not.toContain('таймаут');
+    expect(text).not.toContain('причина в отчёте не указана');
+  });
+
+  it('доля наших отчётов без причины — с процентом', () => {
+    const text = formatClientErrorMetrics({
+      ...empty,
+      totalDay: 4,
+      totalWeek: 4,
+      oursDay: 4,
+      oursWeek: 4,
+      unknownWeek: 1,
+    });
+    expect(text).toContain(
+      'Из них причина в отчёте не указана: 1 (25%) — сайт не сказал, сеть это или поломка.',
+    );
   });
 
   it('язык простой: без англицизмов и служебных имён события', () => {

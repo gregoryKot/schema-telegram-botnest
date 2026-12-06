@@ -39,8 +39,8 @@ export function useConceptGraphImage(target: RefObject<HTMLElement | null>) {
     } catch (e) {
       setFailed(true);
       reportClientError({
-        message: `concept graph image failed: ${e instanceof Error ? e.message : 'unknown'}`,
-        section: 'therapist.conceptGraph',
+        message: 'concept graph image failed',
+        section: 'therapist.conceptGraph', error: e,
       });
     } finally {
       setBusy(false);

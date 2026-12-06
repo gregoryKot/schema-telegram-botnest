@@ -17,7 +17,7 @@ export function usePastDays(enabled: boolean): DayHistory[] {
       .then((h) => { if (alive) setDays(h.filter((d) => d.date !== todayStr())); })
       .catch((e: unknown) => {
         // без истории — без строки «не первый день», но сбой виден в отчётах
-        reportClientError({ message: `history failed: ${e instanceof Error ? e.message : String(e)}`, section: 'usePastDays' });
+        reportClientError({ message: 'history failed', section: 'usePastDays', error: e });
       });
     return () => { alive = false; };
   }, [enabled]);

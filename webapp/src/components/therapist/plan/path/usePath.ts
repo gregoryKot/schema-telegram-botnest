@@ -22,10 +22,10 @@ function usePathCore(clientId: UserId) {
   const fetchPath = () => {
     api.getTherapyPath(clientId).then(
       (res) => { if (alive.current) setPath(res.path); },
-      () => {
+      (e: unknown) => {
         if (!alive.current) return;
         setFailed(true);
-        reportClientError({ message: 'therapy path load failed', section: 'therapist.path' });
+        reportClientError({ message: 'therapy path load failed', section: 'therapist.path', error: e });
       },
     );
   };
@@ -41,8 +41,8 @@ function usePathCore(clientId: UserId) {
       const res = await work();
       if (alive.current) setPath(res.path);
       return true;
-    } catch {
-      reportClientError({ message: 'therapy path change failed', section: 'therapist.path' });
+    } catch (e) {
+      reportClientError({ message: 'therapy path change failed', section: 'therapist.path', error: e });
       if (alive.current) setError(failText);
       return false;
     } finally {

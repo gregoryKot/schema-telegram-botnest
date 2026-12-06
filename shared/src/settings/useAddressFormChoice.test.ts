@@ -46,6 +46,7 @@ describe('useAddressFormChoice', () => {
     expect(report).toHaveBeenCalledWith({
       section: ADDRESS_FORM_SAVE_SECTION,
       message: 'address form save failed',
+      error: expect.anything(),
     });
   });
 

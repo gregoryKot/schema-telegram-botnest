@@ -49,8 +49,8 @@ export function PathDraftSheet({ clientId, onOpen, onOpenConcept, onAdded, onClo
         await api.createPlanItems({ clientIds: [String(clientId)], rubric: 'session', text: row.title, sourceAddress: row.address, phaseId: row.phaseId });
         ok += 1;
       }
-    } catch {
-      reportClientError({ message: 'therapy path draft add failed', section: 'therapist.plan' });
+    } catch (e) {
+      reportClientError({ message: 'therapy path draft add failed', section: 'therapist.plan', error: e });
       if (alive.current) setError(tr(`Добавлено ${ok} из ${chosen.length}. Остальное осталось в списке — попробуй ещё раз.`, `Добавлено ${ok} из ${chosen.length}. Остальное осталось в списке — попробуйте ещё раз.`));
     } finally {
       if (ok > 0) { onAdded(); trackPathDraftBuilt(api, chosen.length); }

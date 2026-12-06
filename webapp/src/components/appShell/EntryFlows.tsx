@@ -50,7 +50,7 @@ export function EntryFlows({ ov, onDone }: { ov: ReturnType<typeof useOverlays>;
     // листом настроек при каждом открытии, держать копию негде.
     if (kind === 'therapy') {
       api.getTherapyRelation().then(r => cacheClientRelation(ownTherapistRelation(r)))
-        .catch(() => reportClientError({ message: 'join therapy: связь не обновилась', section: 'appshell.bootstrap' }));
+        .catch((e: unknown) => reportClientError({ message: 'join therapy: связь не обновилась', section: 'appshell.bootstrap', error: e }));
     }
   }, []);
 

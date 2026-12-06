@@ -71,7 +71,7 @@ export function useConceptAutosave(openClientIdRef: { readonly current: UserId |
       setSaveStatus('saved'); // не гаснет: «✓ Сохранено в ЧЧ:ММ» висит до следующей правки (issue #879, шаг A)
     } catch (e) {
       // Карточка уже другого клиента или закрыта — показать отказ негде, но молчать нельзя.
-      if (leaving || !isOpen(clientId)) reportClientError({ message: 'concept save failed after leaving the client', section: SECTION });
+      if (leaving || !isOpen(clientId)) reportClientError({ message: 'concept save failed after leaving the client', section: SECTION, error: e });
       if (!isOpen(clientId)) return;
       if (how.restore) { restoreFor.current = clientId; restoreSavedAt.current = how.restoreSavedAt; } // откат не дошёл: «Повторить»
       setSaveStatus('error'); // «Не сохранилось» и «Повторить» рисует SaveStatusLine
@@ -84,7 +84,7 @@ export function useConceptAutosave(openClientIdRef: { readonly current: UserId |
     delayMs: 700,
     send,
     isSameKey: sameId,
-    onLeaveError: () => reportClientError({ message: 'concept leave save failed', section: SECTION }),
+    onLeaveError: (e: unknown) => reportClientError({ message: 'concept leave save failed', section: SECTION, error: e }),
   });
 
   // Холст «Графических карт» дописал в поля (#963): списки — из ответа сервера, неотправленные правки — поверх.
@@ -152,10 +152,10 @@ export function useConceptAutosave(openClientIdRef: { readonly current: UserId |
     const clientId = openClientIdRef.current;
     if (clientId == null) return;
     setLoad({ failed: true, reloading: true });
-    const fetched = await api.getConceptualization(clientId).then((c) => ({ c }), () => null);
+    const fetched = await api.getConceptualization(clientId).then((c) => ({ ok: true as const, c }), (error: unknown) => ({ ok: false as const, error }));
     if (!isOpen(clientId)) return; // поздний ответ прежнего клиента новую карточку не трогает
-    if (fetched) loadConcept(fetched.c);
-    else { setLoad({ failed: true, reloading: false }); reportClientError({ message: 'concept reload failed', section: SECTION }); }
+    if (fetched.ok) loadConcept(fetched.c);
+    else { setLoad({ failed: true, reloading: false }); reportClientError({ message: 'concept reload failed', section: SECTION, error: fetched.error }); }
   }
 
   return {

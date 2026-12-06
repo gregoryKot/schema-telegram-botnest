@@ -11,8 +11,8 @@ import { api, reportClientError } from '../api';
 export function useOutboxFlushOnOnline(): void {
   useEffect(() => {
     const onOnline = () => {
-      api.flushOutbox().catch(() =>
-        reportClientError({ message: 'outbox flush on online failed', section: 'outbox' }),
+      api.flushOutbox().catch((e: unknown) =>
+        reportClientError({ message: 'outbox flush on online failed', section: 'outbox', error: e }),
       );
     };
     window.addEventListener('online', onOnline);

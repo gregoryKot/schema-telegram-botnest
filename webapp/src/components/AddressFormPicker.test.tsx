@@ -137,6 +137,7 @@ describe('AddressFormPicker — выбор', () => {
     expect(reportClientError).toHaveBeenCalledWith({
       message: 'address form save failed',
       section: 'addressForm',
+      error: expect.anything(),
     });
   });
 

@@ -47,7 +47,7 @@ export function useModeMapAutosave(
       await api.updateModeMap(id, { nodes: fromFlowNodes(ns), edges: fromFlowEdges(es) });
       if (isMounted.current) { setSavedAt(new Date()); setSaveStatus('saved'); }
     } catch (e) {
-      reportClientError({ message: 'mode map save failed', section: 'modeMap' });
+      reportClientError({ message: 'mode map save failed', section: 'modeMap', error: e });
       if (isMounted.current) { setSaveError(saveFailureText(e)); setSaveStatus('error'); }
     }
   }
@@ -55,7 +55,7 @@ export function useModeMapAutosave(
   const saver = usePendingSave<number, Scheduled>({
     delayMs: 1200,
     send,
-    onLeaveError: () => reportClientError({ message: 'mode map unmount save failed', section: 'modeMap' }),
+    onLeaveError: (e: unknown) => reportClientError({ message: 'mode map unmount save failed', section: 'modeMap', error: e }),
   });
 
   const scheduleSave = useCallback((ns: FlowNode[], es: FlowEdge[]) => {

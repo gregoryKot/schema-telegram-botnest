@@ -47,7 +47,7 @@ describe('createConceptMap', () => {
     vi.mocked(api.updateModeMap).mockRejectedValue(new Error('500'));
     await expect(createConceptMap({ clientId: 7, source, form: 'ty', taken: [] })).rejects.toThrow('500');
     expect(api.deleteModeMap).toHaveBeenCalledWith(21);
-    expect(reportClientError).toHaveBeenCalledWith(expect.objectContaining({ message: 'concept canvas open failed: 500' }));
+    expect(reportClientError).toHaveBeenCalledWith(expect.objectContaining({ message: 'concept canvas open failed', error: expect.objectContaining({ message: '500' }) }));
     expect(api.trackEvent).not.toHaveBeenCalled();
   });
 

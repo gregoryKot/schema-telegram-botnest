@@ -1,6 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
 import { reportClientError } from '../../api';
-import { failureDetail } from '../failureDetail';
 
 /**
  * Отказ повторной проверки брони, когда она уже на экране (опрос HELD,
@@ -17,7 +16,7 @@ export function useRefreshFailure() {
     setRefreshFailed(true);
     if (reported.current) return;
     reported.current = true;
-    reportClientError({ message: `booking paid page: не удалось обновить показанную бронь по токену: ${failureDetail(err)}`, section: 'booking' });
+    reportClientError({ message: 'booking paid page: не удалось обновить показанную бронь по токену', section: 'booking', error: err });
   }, []);
   const clear = useCallback(() => setRefreshFailed(false), []);
 

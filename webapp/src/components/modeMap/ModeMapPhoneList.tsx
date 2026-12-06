@@ -21,7 +21,7 @@ export function ModeMapPhoneList({ clientId, initialMapId, onPick }: { clientId:
     // Число фигур приходит в списке — карта целиком грузится только при открытии.
     api.listModeMaps(clientId)
       .then(list => { if (!alive) return; setMaps(list); if (initialMapId !== undefined && !list.some(m => m.id === initialMapId)) open(null); })
-      .catch(() => { if (!alive) return; setFailed(true); reportClientError({ message: 'mode map phone list: load failed', section: 'modeMap.phoneList' }); });
+      .catch((e: unknown) => { if (!alive) return; setFailed(true); reportClientError({ message: 'mode map phone list: load failed', section: 'modeMap.phoneList', error: e }); });
     return () => { alive = false; };
   }, [clientId]); // eslint-disable-line react-hooks/exhaustive-deps -- initialMapId сверяется с первым списком
 

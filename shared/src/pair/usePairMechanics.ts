@@ -24,7 +24,7 @@ export interface PairApi {
 
 export interface PairOptions {
   onInviteCreated?: (code: string, url: string) => void;
-  reportError?: (message: string) => void;
+  reportError?: (message: string, error: unknown) => void;
   reloadKey?: unknown;
 }
 
@@ -51,8 +51,8 @@ export function usePairMechanics(api: PairApi, options: PairOptions = {}) {
     try {
       setData(await apiRef.current.getPair());
       setLoadError(false);
-    } catch {
-      opts.current.reportError?.('pair load failed');
+    } catch (e) {
+      opts.current.reportError?.('pair load failed', e);
       setLoadError(true);
     }
   }, []);
@@ -75,8 +75,8 @@ export function usePairMechanics(api: PairApi, options: PairOptions = {}) {
       setInviteCode(code);
       opts.current.onInviteCreated?.(code, url);
       await load();
-    } catch {
-      opts.current.reportError?.('pair create invite failed');
+    } catch (e) {
+      opts.current.reportError?.('pair create invite failed', e);
       setCreateError(true);
     }
     setLoading(false);
@@ -103,8 +103,8 @@ export function usePairMechanics(api: PairApi, options: PairOptions = {}) {
     try {
       await apiRef.current.leavePair(code);
       await load();
-    } catch {
-      opts.current.reportError?.('pair leave failed');
+    } catch (e) {
+      opts.current.reportError?.('pair leave failed', e);
       setLeaveError(code);
     }
     setConfirmLeaveCode(null);

@@ -6,6 +6,7 @@ import {
   enqueueRating,
   flushRatingOutbox,
 } from '../utils/ratingOutbox';
+import type { ClientErrorPayload } from './clientErrorReport';
 import { todayStr } from '../utils/format';
 import { trackEntryDeleted } from '../analytics/trackEntryDeleted';
 
@@ -40,7 +41,7 @@ const isPermanent = (err: unknown): err is HttpStatusError =>
 export function createRatingApi(
   authedFetch: (path: string, init: RequestInit) => Promise<Response>,
   trackEvent: (name: string, meta?: Record<string, unknown>) => void,
-  reportError: (p: { section: string; message: string }) => void,
+  reportError: (p: ClientErrorPayload) => void,
 ) {
   // value 0 в очереди — «убрать оценку» (DELETE строки дня, повтор не ошибка).
   async function rawSaveRating(item: OutboxItem): Promise<SaveRatingResult> {
@@ -95,7 +96,8 @@ export function createRatingApi(
           const what = `needId=${item.needId}, ${item.date}`;
           reportError({
             section: 'rating_outbox',
-            message: `оценка снята с очереди: сервер ответил ${err.status} (${what})`,
+            message: `оценка снята с очереди (${what})`,
+            error: err,
           });
           return true;
         },

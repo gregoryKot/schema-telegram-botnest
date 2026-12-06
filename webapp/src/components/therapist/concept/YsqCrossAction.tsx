@@ -14,7 +14,7 @@ export function YsqCrossAction({ id, name, inConcept, onAdd, onRemove }: {
   async function run() {
     if (!fn) return;
     setBusy(true);
-    try { await fn(id); } catch { reportClientError({ message: 'ysq cross-check: концептуализация не изменилась', section: 'therapist' }); }
+    try { await fn(id); } catch (e) { reportClientError({ message: 'ysq cross-check: концептуализация не изменилась', section: 'therapist', error: e }); }
     finally { setBusy(false); }
   }
   const label = inConcept ? `Убрать схему «${name}» из концептуализации` : `Добавить схему «${name}» в концептуализацию`;
