@@ -154,6 +154,8 @@ export function MySheet({ onClose }: { onClose: () => void }) {
 поддерживает — запись истории несёт стек; `goBack()` закрывает СВОЙ лист вместе
 со всем, что лежит над ним (снимает столько записей, сколько нужно).
 
+**Реестр экранов.** Каждый полноэкранный лист (тот же поиск, что у `check-history-sheet`, плюс любой вызов `useHistorySheet`) — запись `{ id, file, kind, route, open }` в `webapp/src/screens/screenRegistry.ts`: так лист попадает в дизайн-проход и съёмку; долг — `scripts/screen-registry-baseline.json`, только убывает (`scripts/check-screen-registry.mjs`, CI, джоба `webapp`).
+
 **Под-лист стоит не ниже родителя (инцидент 2026-11-05, экран паттерна).**
 `PatternSheet` стоял на `zIndex={205}`, а опросник «Дополнить» (`.ex2-screen`,
 200) и «О схеме» (`SsSheet`, 200) рисовались ПОД ним: кнопка «не работает», в
