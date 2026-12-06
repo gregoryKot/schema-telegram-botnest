@@ -11,10 +11,10 @@ import { hasCustomMode, useCustomModeNames } from './useCustomModeNames';
  * к ней пришли из журнала «На сессиях», поэтому она грузится по id и встаёт
  * под архивом, в конце — она раньше всех показанных.
  */
-export function EarlySessionNote({ clientId, noteId, onDelete }: {
+export function EarlySessionNote({ clientId, noteId, onDelete, onMissing }: {
   clientId: UserId; noteId: number;
   /** «Удалить» в строке: подтверждение и само удаление — у архива, общие с показанными записями. */
-  onDelete?: (found: TherapistNoteOne) => void;
+  onDelete?: (found: TherapistNoteOne) => void; onMissing?: () => void; // 404 — записи нет: архив молча снимает фокус
 }) {
   // undefined — грузится, null — не загрузилась.
   const [found, setFound] = useState<TherapistNoteOne | null>();
@@ -25,10 +25,10 @@ export function EarlySessionNote({ clientId, noteId, onDelete }: {
     let live = true;
     api.getTherapistNote(clientId, noteId).then(
       (r) => { if (live) setFound(r); },
-      () => { if (live) setFound(null); },
+      (e: unknown) => { if (!live) return; if (onMissing && (e as { status?: unknown } | null)?.status === 404 /* ApiError */) onMissing(); else setFound(null); },
     );
     return () => { live = false; };
-  }, [clientId, noteId, attempt]);
+  }, [clientId, noteId, attempt]); // eslint-disable-line react-hooks/exhaustive-deps -- onMissing: новая функция на каждый рендер, перезапрос не нужен
   useEffect(() => { ref.current?.scrollIntoView?.({ block: 'center' }); }, [found]);
 
   if (found) return <SessionNoteRow rowRef={ref} note={found.note} number={found.number} focus customModes={customModes} onDelete={onDelete && (() => onDelete(found))} />;
