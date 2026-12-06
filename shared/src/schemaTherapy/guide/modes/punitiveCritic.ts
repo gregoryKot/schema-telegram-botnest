@@ -1,14 +1,8 @@
-import type { BetweenSessionsItem, ModeGuide, Tr } from '../types';
+import type { ModeGuide, Tr } from '../types';
+import { PHRASE_CHECK } from './modeGroupShared';
 import { punitiveMore, punitiveVoice } from './punitiveKellogg';
 import * as cc from './modesCambridgeC';
 import { punitiveSkillsTechniques } from './punitiveKellogg';
-
-/** Текст выполним на бумаге: задание из каталога получает и клиент без аккаунта, у него «Практик» нет. */
-export const PHRASE_CHECK: BetweenSessionsItem = {
-  kind: 'custom',
-  title: 'Критик или забота?',
-  text: 'Записать дословно одну фразу Критика, которая звучала на этой неделе. Проверить её по приметам: она про поступок или про человека целиком; называет факты или стыдит и вешает ярлык; замечает то, что получилось, или ей всегда мало; говорит точно или словами «всегда», «никогда», «опять». Переписать фразу так, как сказал бы заботливый взрослый.',
-};
 
 /** Критикующие режимы: Карающий Критик. */
 export const buildPunitiveCriticGuide = (tr: Tr): ModeGuide => ({

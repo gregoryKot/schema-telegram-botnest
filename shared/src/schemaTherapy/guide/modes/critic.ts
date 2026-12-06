@@ -1,13 +1,13 @@
 import type { ModeGuideBuilder } from '../types';
 import { guiltCriticMore } from './criticMore';
 import * as cambB from './criticCambridgeB';
-import { buildPunitiveCriticGuide, PHRASE_CHECK } from './punitiveCritic';
+import { buildPunitiveCriticGuide } from './punitiveCritic';
+import { GUILT_PHRASE_CHECK } from './modeGroupShared';
 import { demandingCriticFarrell } from './couplesModes';
 import { demandingCriticFarrellShaw } from './criticRoediger';
 import * as stv from './criticKelloggOrigin';
-// Критикующие режимы. Главное правило справочника: чем больше в режиме
-// наказания, тем решительнее с ним борются. Карающего Критика ограничивают и
-// вытесняют, с Требовательным и Внушающим Вину договариваются [Арнтц, гл. 8].
+// Чем больше в режиме наказания, тем решительнее с ним борются: Карающего Критика ограничивают
+// и вытесняют, с Требовательным и Внушающим Вину договариваются [Арнтц, гл. 8].
 
 /** Режимы: demanding_critic, punitive_critic, guilt_critic. */
 export const buildCriticGuides: ModeGuideBuilder = (tr) => [
@@ -99,7 +99,7 @@ export const buildCriticGuides: ModeGuideBuilder = (tr) => [
         title: 'Проверка убеждения',
         note: 'Вину — к фактам: был реальный вред или задето чужое ожидание',
       },
-      PHRASE_CHECK,
+      GUILT_PHRASE_CHECK,
       {
         kind: 'custom',
         title: 'Отказ без оправданий',

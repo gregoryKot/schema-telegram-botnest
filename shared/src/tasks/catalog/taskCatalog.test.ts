@@ -109,10 +109,11 @@ describe('buildTaskCatalog на данных справочника', () => {
     }
   });
 
-  it('у семи названий тексты в режимах и схемах разные — видны все варианты', () => {
+  it('у восьми названий тексты в режимах и схемах разные — видны все варианты', () => {
     const many = catalog.filter((t) => t.variants.length > 1);
     expect(many.map((t) => t.title)).toContain('Прямая просьба');
-    expect(many).toHaveLength(7);
+    expect(many.map((t) => t.title)).toContain('Критик или забота?');
+    expect(many).toHaveLength(8);
   });
 
   it('раздел справочника — у режимов и схем с записью; неизвестного id нет', () => {
