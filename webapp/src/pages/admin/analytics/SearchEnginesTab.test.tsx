@@ -4,16 +4,20 @@ import { render, screen, cleanup } from '@testing-library/react';
 import type { AdminSearchEngines, SiteStats } from '../../../../../shared/src/analytics/searchEngines';
 import { SearchEnginesTab } from './SearchEnginesTab';
 
-vi.mock('./analyticsApi', () => ({ analyticsApi: { searchEngines: vi.fn() } }));
+vi.mock('./analyticsApi', () => ({ analyticsApi: { searchEngines: vi.fn(), crawlers: vi.fn() } }));
 import { analyticsApi } from './analyticsApi';
 const load = analyticsApi.searchEngines as unknown as ReturnType<typeof vi.fn>;
+const loadBots = analyticsApi.crawlers as unknown as ReturnType<typeof vi.fn>;
 
 const site = (over: Partial<SiteStats>): SiteStats => ({
   site: 'schemehappens.ru', indexed: null, crawlErrors: null, shows7: null, clicks7: null, shows28: null, clicks28: null, top: [], ...over,
 });
 const EMPTY: AdminSearchEngines = { snapshot: null, missingKeys: [], probes: [], probesRanAt: null };
 
-beforeEach(() => load.mockReset());
+beforeEach(() => {
+  load.mockReset();
+  loadBots.mockReset().mockResolvedValue({ days: 7, bots: [] });
+});
 afterEach(cleanup);
 
 describe('SearchEnginesTab', () => {
@@ -70,6 +74,26 @@ describe('SearchEnginesTab', () => {
     expect(screen.getByLabelText('сбой')).toBeTruthy();
     expect(screen.getByText('HTTP 401')).toBeTruthy();
     expect(screen.getAllByLabelText('ещё не проверялось')).toHaveLength(2);
+  });
+
+  it('роботы: пусто — честная фраза; есть — страницы отдельно от файлов, робот словами', async () => {
+    load.mockResolvedValue(EMPTY);
+    const { unmount } = render(<SearchEnginesTab adminKey="k" />);
+    expect(await screen.findByText(/ни один робот не заходил/)).toBeTruthy();
+    expect(loadBots).toHaveBeenCalledWith('k');
+    unmount();
+    loadBots.mockResolvedValue({ days: 7, bots: [{
+      bot: 'YandexBot', label: 'Яндекс: поиск и Алиса', hits: 1300, practice: 0, redirect: 0, limited: 0, missing: 17, error: 0,
+      pages: { home: 105, articles: 18, tests: 0, other: 0, render: 1000, service: 177 },
+    }] });
+    const again = render(<SearchEnginesTab adminKey="k" />);
+    expect(await again.findByText('страниц прочитали')).toBeTruthy();
+    const text = again.container.textContent ?? '';
+    expect(text).toContain('123страниц прочитали');
+    expect(text).toContain('1\u00a0177служебных файлов догрузили');
+    expect(text).toContain('Яндекс · поиск и Алиса');
+    expect(text).toContain('главная 105 · статьи 18 · ещё 1\u00a0177 файлов');
+    expect(text).toContain('не найдено 17');
   });
 
   it('ошибка загрузки — «Повторить»', async () => {

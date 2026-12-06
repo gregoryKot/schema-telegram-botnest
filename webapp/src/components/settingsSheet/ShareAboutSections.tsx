@@ -51,14 +51,14 @@ export function ShareSection() {
   );
 }
 
-// Раздел «О приложении»: одна строка, как в мини-аппе. Длинный текст («зачем
+// Лист «О приложении»: одна строка. Длинный текст («зачем
 // это всё», пять потребностей, ссылки) — в отдельном листе по нажатию.
 export function AboutSection() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <SSection id="s-about">
-        <SRow title="О приложении" sub="Зачем это всё, пять потребностей, об авторе" onClick={() => setOpen(true)} />
+      <SSection id="s-about" label="О приложении">
+        <SRow title="Зачем это всё" sub="Пять потребностей, об авторе" onClick={() => setOpen(true)} />
       </SSection>
       {open && <AboutSheet onClose={() => setOpen(false)} />}
     </>
