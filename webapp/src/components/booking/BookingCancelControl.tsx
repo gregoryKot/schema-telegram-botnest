@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { api } from '../../api';
-import { ApiError } from '../../apiClient';
 import { reportClientError } from '../../api';
 import { trackGoal } from '../../lib/metrika';
 import { CANCEL_LEAD_HOURS, CANCEL_SUPPORT_LINK, CANCEL_SUPPORT_HANDLE, isPastCancelWindow } from './cancelPolicy';
@@ -48,8 +47,7 @@ export function BookingCancelControl({ cancelToken, startsAt, onCancelled }: {
       const tooLate = err instanceof Error && err.message === 'CANCEL_TOO_LATE';
       trackGoal('booking_cancel_error', { reason: tooLate ? 'too_late' : 'server' });
       if (!tooLate) {
-        const detail = err instanceof ApiError ? `HTTP ${err.status}` : err instanceof Error ? err.message : String(err);
-        reportClientError({ message: `booking cancel failed: ${detail}`, section: 'booking' });
+        reportClientError({ message: 'booking cancel failed', section: 'booking', error: err });
       }
       setErrorText(tooLate ? 'too_late' : 'server');
       setPhase('idle');

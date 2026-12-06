@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 
 vi.mock('../../api', () => ({ reportClientError: vi.fn() }));
+import { clientErrorMessage } from '../../../../shared/src/api/clientErrorReport';
 import { reportClientError } from '../../api';
 import { useLoginPreview } from './useLoginPreview';
 
@@ -26,14 +27,17 @@ describe('useLoginPreview — отчёт наверх', () => {
     const { result } = renderHook(() => useLoginPreview('K7M2QX94', ownSession));
     await waitFor(() => expect(result.current.kind).toBe('failed'));
     expect(reportClientError).toHaveBeenCalledTimes(1);
-    expect(reportClientError).toHaveBeenCalledWith({ message: `login preview failed: ${detail}`, section: 'login.preview' });
+    const [payload] = vi.mocked(reportClientError).mock.calls[0];
+    expect(payload.section).toBe('login.preview');
+    expect(clientErrorMessage(payload)).toBe(`login preview failed: ${detail}`);
   });
 
   it('сессии нет — запрос не уходит, failed и отчёт NoSession', async () => {
     const { result } = renderHook(() => useLoginPreview('K7M2QX94', () => Promise.resolve(null)));
     await waitFor(() => expect(result.current.kind).toBe('failed'));
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'login preview failed: NoSession', section: 'login.preview' });
+    const [payload] = vi.mocked(reportClientError).mock.calls[0];
+    expect(clientErrorMessage(payload)).toBe('login preview failed: NoSession');
   });
 
   it.each([

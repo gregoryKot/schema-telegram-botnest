@@ -47,7 +47,7 @@ describe('BecomeTherapistSection — статусы заявки', () => {
     renderWithForm();
     expect(await screen.findByText('Не загрузилось.')).toBeTruthy();
     expect(screen.queryByText('Я психолог — подать заявку')).toBeNull();
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'therapist request load failed: network', section: 'settings' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'therapist request load failed', section: 'settings', error: expect.anything() });
     mockApi.getTherapistRequest.mockResolvedValue({ status: 'pending', rejectReason: null });
     fireEvent.click(screen.getByText('Повторить'));
     await screen.findByText(THERAPIST_REQUEST_PENDING);

@@ -13,10 +13,10 @@ import {
 
 export function useConceptExport(
   input: ConceptExportInput,
-  report: (message: string) => void,
+  report: (message: string, error: unknown) => void,
 ) {
   const { copied, copy } = useCopyToClipboard({
-    onError: () => report('concept export clipboard write failed'),
+    onError: (e) => report('concept export clipboard write failed', e),
   });
   const exportEmpty = isConceptEmpty(
     { ...input.concept, ...input.localConcept },
@@ -35,7 +35,7 @@ export function useConceptExport(
       }
     } catch (e) {
       // Отмена шторки (AbortError) — штатный путь: текст ниже уходит в буфер.
-      if (!isShareAbort(e)) report(`concept export share failed: ${String(e)}`);
+      if (!isShareAbort(e)) report('concept export share failed', e);
     }
     if (!shared) await copy(text);
   }

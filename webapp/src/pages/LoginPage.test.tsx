@@ -30,6 +30,7 @@ const mockGetHost = getHost as unknown as ReturnType<typeof vi.fn>;
 
 vi.mock('../api', () => ({ reportClientError: vi.fn() }));
 import { reportClientError } from '../api';
+import { clientErrorMessage } from '../../../shared/src/api/clientErrorReport';
 
 function jsonResponse(status: number, body: unknown): Response {
   return {
@@ -242,8 +243,8 @@ describe('LoginPage — провал OAuth (?error=no_token)', () => {
     await waitFor(() => expect(reportClientError).toHaveBeenCalledTimes(1));
     const payload = vi.mocked(reportClientError).mock.calls[0][0];
     expect(payload.section).toBe('auth');
-    expect(payload.message).toContain('хост=web');
-    expect(payload.message).toContain('Вход не получился');
+    expect(clientErrorMessage(payload)).toContain('хост=web');
+    expect(clientErrorMessage(payload)).toContain('Вход не получился');
   });
 });
 
@@ -303,8 +304,8 @@ describe('LoginPage — внутри Telegram (авто-вход не удалс
     await waitFor(() => expect(reportClientError).toHaveBeenCalledTimes(1));
     const payload = vi.mocked(reportClientError).mock.calls[0][0];
     expect(payload.section).toBe('auth');
-    expect(payload.message).toContain('хост=telegram');
-    expect(payload.message).toContain('подпись ПУСТАЯ');
+    expect(clientErrorMessage(payload)).toContain('хост=telegram');
+    expect(clientErrorMessage(payload)).toContain('подпись ПУСТАЯ');
   });
 
   it('«Попробовать снова» с ошибкой сервера показывает код ответа, не роняет экран', async () => {
@@ -341,7 +342,7 @@ describe('LoginPage — «Попробовать снова» в мессенд�
     await screen.findByText('Ошибка 429');
     expect(container.textContent).not.toMatch(/Throttler/);
     await waitFor(() => expect(reportClientError).toHaveBeenCalled());
-    expect(vi.mocked(reportClientError).mock.calls[0][0].message).toContain('Ошибка 429: Слишком много попыток подряд. Повторить можно чуть позже');
+    expect(clientErrorMessage(vi.mocked(reportClientError).mock.calls[0][0])).toContain('Ошибка 429: Слишком много попыток подряд. Повторить можно чуть позже');
   });
 
   it('502 HTML прокси — код ответа и «сервер не ответил», без разметки', async () => {
@@ -352,7 +353,7 @@ describe('LoginPage — «Попробовать снова» в мессенд�
     await screen.findByText('Ошибка 502');
     expect(container.textContent).not.toMatch(/<html|Bad Gateway/);
     await waitFor(() => expect(reportClientError).toHaveBeenCalled());
-    expect(vi.mocked(reportClientError).mock.calls[0][0].message).toContain('Ошибка 502: Сервер не ответил');
+    expect(clientErrorMessage(vi.mocked(reportClientError).mock.calls[0][0])).toContain('Ошибка 502: Сервер не ответил');
   });
 
   it('обрыв сети — «Нет связи с сервером», не «TypeError: Failed to fetch»', async () => {
@@ -374,7 +375,7 @@ describe('LoginPage — «Попробовать снова» в мессенд�
     await screen.findByText('Не удалось войти (SyntaxError)');
     expect(container.textContent).not.toMatch(/Unexpected token|<html|is not valid JSON/);
     await waitFor(() => expect(reportClientError).toHaveBeenCalledTimes(1));
-    expect(vi.mocked(reportClientError).mock.calls[0][0].message).toContain('SyntaxError');
+    expect(clientErrorMessage(vi.mocked(reportClientError).mock.calls[0][0])).toContain('SyntaxError');
   });
 
   it('контроль: русский текст исключения проходит как есть', async () => {
@@ -393,6 +394,6 @@ describe('LoginPage — «Попробовать снова» в мессенд�
     await screen.findByText('Ошибка 401');
     expect(container.textContent).not.toMatch(/Missing authentication|statusCode/);
     await waitFor(() => expect(reportClientError).toHaveBeenCalled());
-    expect(vi.mocked(reportClientError).mock.calls[0][0].message).toMatch(/Ошибка 401: .*Missing authentication/);
+    expect(clientErrorMessage(vi.mocked(reportClientError).mock.calls[0][0])).toMatch(/Ошибка 401: .*Missing authentication/);
   });
 });

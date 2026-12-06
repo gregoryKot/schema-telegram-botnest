@@ -82,6 +82,7 @@ export class ClientErrorMetricsService {
         count(*) FILTER (WHERE COALESCE(meta->>'side', 'ours') = 'ours'
                            AND "createdAt" >= ${since1})::bigint AS ours_day,
         count(*) FILTER (WHERE COALESCE(meta->>'side', 'ours') = 'ours')::bigint AS ours_week,
+        count(*) FILTER (WHERE meta->>'cause' = 'unknown')::bigint AS unknown_week,
         count(*) FILTER (WHERE meta->>'cause' = 'network')::bigint AS network_week,
         count(*) FILTER (WHERE meta->>'cause' = 'timeout')::bigint AS timeout_week,
         count(*) FILTER (WHERE meta->>'cause' = 'http4xx'
@@ -121,6 +122,7 @@ export class ClientErrorMetricsService {
       unloggedWeek: n(row?.unlogged_week),
       oursDay: n(row?.ours_day),
       oursWeek: n(row?.ours_week),
+      unknownWeek: n(row?.unknown_week),
       theirsWeek: {
         network: n(row?.network_week),
         timeout: n(row?.timeout_week),

@@ -9,6 +9,7 @@
 // наружу не отдаём: только площадка, пустая ли подпись и короткий текст
 // ошибки — по ним видно, что именно сломалось, и не видно, кто пользователь.
 import { useEffect, useRef } from 'react';
+import type { ClientErrorPayload } from '../api/clientErrorReport';
 import type { HostId } from './types';
 
 export interface AuthFailureInput {
@@ -22,10 +23,10 @@ export interface AuthFailureInput {
 /** Строка `section` для POST /api/client-errors. */
 export const AUTH_FAILURE_SECTION = 'auth';
 
-/** Сообщение для отчёта. Чистая функция — тестируется без React и без сети. */
+/** Сообщение для отчёта (причина уходит отдельным `cause`). Чистая функция — тестируется без React и без сети. */
 export function buildAuthFailureMessage(input: AuthFailureInput): string {
   const signature = input.signaturePresent ? 'подпись есть' : 'подпись ПУСТАЯ';
-  return `вход не удался: хост=${input.hostId}, ${signature}, ${input.error.slice(0, 200)}`;
+  return `вход не удался: хост=${input.hostId}, ${signature}`;
 }
 
 /**
@@ -38,7 +39,7 @@ export function buildAuthFailureMessage(input: AuthFailureInput): string {
  * своя `reportClientError` каждого пакета.
  */
 export function useAuthFailureReport(
-  report: (payload: { section: string; message: string }) => void,
+  report: (payload: ClientErrorPayload) => void,
   input: AuthFailureInput | null,
 ): void {
   const reported = useRef(false);
@@ -55,6 +56,7 @@ export function useAuthFailureReport(
         signaturePresent: !!signaturePresent,
         error: error ?? '',
       }),
+      cause: (error ?? '').slice(0, 200),
     });
     // Полный список зависимостей безопасен: от повторной отправки защищает
     // не он, а `reported` — иначе перерендер экрана слал бы отчёт заново.

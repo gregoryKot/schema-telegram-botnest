@@ -30,7 +30,7 @@ export function useTrackerHistory(trackerTab: string, historyDays: number) {
       .then(h => { if (alive) setHistory(fillHistoryGaps(h)); })
       .catch((e: unknown) => {
         if (alive) setHistoryFailed(true);
-        reportClientError({ message: `tracker history load failed: ${e instanceof Error ? e.message : String(e)}`, section: 'tracker.history' });
+        reportClientError({ message: 'tracker history load failed', section: 'tracker.history', error: e });
       })
       .finally(() => { if (alive) setHistoryLoading(false); });
     return () => { alive = false; };

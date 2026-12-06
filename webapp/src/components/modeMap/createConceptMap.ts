@@ -31,9 +31,9 @@ export async function createConceptMap({ clientId, source, form, taken }: {
     api.trackEvent('concept_canvas_open');
     return { ...created, nodes, edges };
   } catch (e) {
-    reportClientError({ message: `concept canvas open failed: ${e instanceof Error ? e.message : 'unknown'}`, section: SECTION });
+    reportClientError({ message: 'concept canvas open failed', section: SECTION, error: e });
     if (created !== null) {
-      api.deleteModeMap(created.id).catch(() => reportClientError({ message: 'concept canvas cleanup failed', section: SECTION }));
+      api.deleteModeMap(created.id).catch((e: unknown) => reportClientError({ message: 'concept canvas cleanup failed', section: SECTION, error: e }));
     }
     throw e;
   }

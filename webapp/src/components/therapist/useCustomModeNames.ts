@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { api, reportClientError } from '../../api';
-import { describeFailure } from '../../../../shared/src/api/describeFailure';
 import type { SessionWorkItem } from '../../../../shared/src/therapy/sessionWork/types';
 import { customModeId, isCustomModeId } from '../modeMap/useCustomModes';
 
@@ -23,7 +22,7 @@ export function useCustomModeNames(needed: boolean): NamedMode[] {
     let live = true;
     api.listCustomModes().then(
       (list) => { if (live) setModes(list.map((m) => ({ id: customModeId(m), name: m.name }))); },
-      (e: unknown) => reportClientError({ message: `session work custom modes load failed: ${describeFailure(e)}`, section: 'therapist.clientDetail' }),
+      (e: unknown) => reportClientError({ message: 'session work custom modes load failed', section: 'therapist.clientDetail', error: e }),
     );
     return () => { live = false; };
   }, [needed]);

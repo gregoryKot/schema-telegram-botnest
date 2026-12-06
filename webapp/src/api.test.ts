@@ -559,7 +559,7 @@ describe('reportClientError', () => {
   it('не бросает и не отклоняет промис вызывающего, если сеть недоступна (fire-and-forget)', () => {
     fetchMock.mockRejectedValue(new Error('network down'));
     expect(() =>
-      reportClientError({ message: 'краш', section: 'today' }),
+      reportClientError({ message: 'краш', section: 'today', stack: undefined }),
     ).not.toThrow();
   });
 
@@ -568,7 +568,7 @@ describe('reportClientError', () => {
       throw new Error('sync boom');
     });
     expect(() =>
-      reportClientError({ message: 'краш', section: 'today' }),
+      reportClientError({ message: 'краш', section: 'today', stack: undefined }),
     ).not.toThrow();
   });
 });
@@ -712,7 +712,7 @@ describe('reportClientError — окружение без location', () => {
     delete globalThis.location;
     fetchMock.mockResolvedValue(jsonResponse(200, {}));
 
-    reportClientError({ message: 'краш без окна', section: 'ssr' });
+    reportClientError({ message: 'краш без окна', section: 'ssr', stack: undefined });
 
     const [, init] = fetchMock.mock.calls[0];
     const body = JSON.parse(init.body);

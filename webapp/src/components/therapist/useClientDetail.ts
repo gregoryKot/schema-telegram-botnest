@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { describeFailure } from '../../../../shared/src/api/describeFailure';
 import { api, reportClientError, type TherapyClientSummary, type UserTask, type ClientData, type UserId } from '../../api';
 import { useNoteComposer } from '../../../../shared/src/therapy/useNoteComposer';
 import { useSessionAliasEditing } from '../../../../shared/src/therapy/useSessionAliasEditing';
@@ -59,7 +60,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
   // Экспорт концепта — общий с мини-аппом (shared/src/therapy/useConceptExport.ts).
   const { exportCopied, exportEmpty, handleExport } = useConceptExport(
     { client: selectedClient, concept, localConcept, activeSchemaIds, activeModeIds },
-    (message) => reportClientError({ message: `client detail ${message}`, section: 'therapist.clientDetail' }),
+    (message, error) => reportClientError({ message: `client detail ${message}`, section: 'therapist.clientDetail', error }),
   );
 
   // Delete — Ж4 (аудит 2026-08): нативный confirm() заменён на ConfirmDialog
@@ -100,16 +101,18 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     onOpenClient?.(clientId);
     switchView('client');
     // Ловим каждый источник отдельно (тест «не роняя остальные»); фолбэк [] неотличим от «данных нет» — копим упавшие, шлём одним отчётом.
-    const failed: string[] = []; const [tasks, fetchedNotes, fetchedConcept, fetchedData, sn, mn, hist, diary] = await Promise.all([
-      api.getTherapyTasksForClient(clientId).catch(() => { failed.push('задачи'); return []; }),
-      api.getTherapistNotes(clientId).catch(() => { failed.push('заметки'); return null; }),
-      api.getConceptualization(clientId).catch(() => { failed.push('концептуализация'); return null; }),
-      api.getTherapyClientData(clientId).catch(() => { failed.push('данные клиента'); return null; }),
-      api.getClientSchemaNotes(clientId).catch(() => { failed.push('карточки схем'); return []; }),
-      api.getClientModeNotes(clientId).catch(() => { failed.push('карточки режимов'); return []; }),
-      api.getTherapyClientHistory(clientId).catch(() => { failed.push('история'); return []; }),
-      api.getClientDiary(clientId).catch(() => { failed.push('дневник'); return []; }),
-    ]); if (failed.length) reportClientError({ message: `client detail partial load fail: ${failed.join(', ')}`, section: 'therapist.clientDetail' });
+    const failed: string[] = []; const causes: string[] = [];
+    const fail = (what: string, e: unknown) => { failed.push(what); causes.push(`${what} ${describeFailure(e)}`); };
+    const [tasks, fetchedNotes, fetchedConcept, fetchedData, sn, mn, hist, diary] = await Promise.all([
+      api.getTherapyTasksForClient(clientId).catch((e: unknown) => { fail('задачи', e); return []; }),
+      api.getTherapistNotes(clientId).catch((e: unknown) => { fail('заметки', e); return null; }),
+      api.getConceptualization(clientId).catch((e: unknown) => { fail('концептуализация', e); return null; }),
+      api.getTherapyClientData(clientId).catch((e: unknown) => { fail('данные клиента', e); return null; }),
+      api.getClientSchemaNotes(clientId).catch((e: unknown) => { fail('карточки схем', e); return []; }),
+      api.getClientModeNotes(clientId).catch((e: unknown) => { fail('карточки режимов', e); return []; }),
+      api.getTherapyClientHistory(clientId).catch((e: unknown) => { fail('история', e); return []; }),
+      api.getClientDiary(clientId).catch((e: unknown) => { fail('дневник', e); return []; }),
+    ]); if (failed.length) reportClientError({ message: 'client detail partial load fail', section: 'therapist.clientDetail', cause: causes.join(', ') });
 
     if (!sameId(openClientIdRef.current, clientId)) return;
 

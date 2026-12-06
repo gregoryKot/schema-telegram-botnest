@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { API_BASE } from '../../utils/apiBase';
 import { reportClientError } from '../../api';
 import { ApiError } from '../../apiClient';
-import { describeFailure } from '../../../../shared/src/api/describeFailure';
 
 export interface MergePreview {
   provider: string;
@@ -66,7 +65,7 @@ export function useMergePreview(token: string, accessToken: string | null): Merg
       } catch (e) {
         // Сеть, отказ сервера, чужая форма — нейтральный текст вместо имён и цифр и отчёт наверх (№14).
         settle({ kind: 'failed' });
-        if (alive) reportClientError({ message: `merge preview failed: ${describeFailure(e)}`, section: 'account.merge' });
+        if (alive) reportClientError({ message: 'merge preview failed', section: 'account.merge', error: e });
       }
     })();
     return () => { alive = false; };

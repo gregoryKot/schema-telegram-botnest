@@ -32,7 +32,7 @@ describe('ClientBookingLink', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Скопировать' }));
     await screen.findByText(/Не скопировалось/);
     expect(screen.queryByText('Скопировано ✓')).toBeNull();
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'admin link copy failed', section: 'admin' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'admin link copy failed', section: 'admin', error: expect.anything() });
   });
 
   it('подпись исхода гаснет сама, а не висит до перезагрузки (сброс общего хука)', async () => {

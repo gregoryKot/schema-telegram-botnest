@@ -10,7 +10,6 @@ import { EMPTY_CANVAS, appendBody, keepOnCanvas, unionCanvas, type CanvasConcept
 /** Пауза перед записью: фигура из палитры и линия к ней следом уходят одним запросом. */
 export const BACK_SYNC_DELAY_MS = 800;
 const SECTION = 'therapist.modeMap';
-const why = (e: unknown) => (e instanceof Error ? e.message : 'unknown');
 
 export interface AppendLive { canvas: CanvasConcept; concept: ClientConceptState; onSaved: (c: ConceptResponse) => void }
 type Flight = { kept: CanvasConcept; done: Promise<void> };
@@ -62,7 +61,7 @@ export function useAppendQueue(live: RefObject<AppendLive>) {
       .catch((e: unknown) => {
         pending.current = unionCanvas(pending.current, kept);
         setStatus('failed');
-        reportClientError({ message: `concept append from map failed${leaving ? ' on leave' : ''}: ${why(e)}`, section: SECTION });
+        reportClientError({ message: `concept append from map failed${leaving ? ' on leave' : ''}`, section: SECTION, error: e });
       })
       .finally(() => {
         if (flight.current?.done === done) flight.current = null;
@@ -77,7 +76,7 @@ export function useAppendQueue(live: RefObject<AppendLive>) {
   const saver = usePendingSave<UserId, CanvasConcept>({
     delayMs: BACK_SYNC_DELAY_MS,
     send: (id, _all, { leaving }) => post(id, leaving), // накопленное — в pending, отказ ловит сам post
-    onLeaveError: (e) => reportClientError({ message: `concept append on leave failed: ${why(e)}`, section: SECTION }),
+    onLeaveError: (e) => reportClientError({ message: 'concept append on leave failed', section: SECTION, error: e }),
   });
 
   const add = useCallback((id: UserId, added: CanvasConcept) => {

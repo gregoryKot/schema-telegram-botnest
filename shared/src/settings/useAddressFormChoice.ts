@@ -13,6 +13,7 @@
 // центр экрана, miniapp — bottom sheet), а состояние «сохраняем/не удалось»
 // одно. `updateSettings`/`setForm`/`report` — свои для каждого пакета.
 import { useCallback, useState } from 'react';
+import type { ClientErrorPayload } from '../api/clientErrorReport';
 
 export type AddressForm = 'ty' | 'vy';
 
@@ -33,7 +34,7 @@ export interface AddressFormChoiceState {
 export function useAddressFormChoice(
   setForm: (form: AddressForm) => void,
   updateSettings: (body: { addressForm: AddressForm }) => Promise<unknown>,
-  report: (payload: { section: string; message: string }) => void,
+  report: (payload: ClientErrorPayload) => void,
   onSaved: (form: AddressForm) => void,
 ): AddressFormChoiceState {
   const [failed, setFailed] = useState(false);
@@ -46,10 +47,11 @@ export function useAddressFormChoice(
       setFailed(false);
       void updateSettings({ addressForm: form }).then(
         () => onSaved(form),
-        () => {
+        (e: unknown) => {
           report({
             section: ADDRESS_FORM_SAVE_SECTION,
             message: 'address form save failed',
+            error: e,
           });
           setFailed(true);
         },

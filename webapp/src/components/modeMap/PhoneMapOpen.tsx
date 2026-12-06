@@ -19,7 +19,7 @@ export function PhoneMapLoader({ mapId, onBack }: { mapId: number; onBack: () =>
     let alive = true;
     api.getModeMap(mapId)
       .then(m => { if (alive) setMap(m); })
-      .catch(() => { if (!alive) return; setFailed(true); reportClientError({ message: 'mode map phone list: open failed', section: 'modeMap.phoneList' }); });
+      .catch((e: unknown) => { if (!alive) return; setFailed(true); reportClientError({ message: 'mode map phone list: open failed', section: 'modeMap.phoneList', error: e }); });
     return () => { alive = false; };
   }, [mapId]);
   if (failed) return <div><button type="button" className="mmd-phone-back" onClick={onBack}>← Все карты</button><LoadFailed /></div>;

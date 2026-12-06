@@ -26,7 +26,7 @@ export function useAdminData<T>(load: () => Promise<T>, deps: unknown[]) {
 // Обрыв сети сервер не видит (ответа не было) — отчёт наверх с клиента, правило №14.
 function failureText(e: unknown): string {
   if (isNetworkError(e)) {
-    reportClientError({ message: `admin analytics: ${(e as Error).message}`, section: 'admin-analytics' });
+    reportClientError({ message: 'admin analytics load failed', section: 'admin-analytics', error: e });
     return NO_CONNECTION_TEXT;
   }
   return e instanceof Error ? e.message : 'Не удалось загрузить данные';

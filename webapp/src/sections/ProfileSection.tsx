@@ -46,7 +46,7 @@ export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey, disp
   const bridge = useTherapyBridgeTexts();
   const blocks = useScreenBlocks('profile');
   // Дневники схем и режимов и историю теста читает только useAboutMe — счётчики, портрет и его лист берут их оттуда.
-  const aboutMe = useAboutMe(api, { refreshKey, reportError: (message) => reportClientError({ message, section: 'profile-about' }) });
+  const aboutMe = useAboutMe(api, { refreshKey, reportError: (message, error) => reportClientError({ message, section: 'profile-about', error }) });
 
   const [streak, setStreak]             = useState<StreakData | null>(null);
   const [achievements, setAchievements] = useState<Achievement[] | null>(null);

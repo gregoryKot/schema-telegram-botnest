@@ -64,9 +64,9 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
       setClients(cl); setLoadFailed(false);
       const c = findClientByRef(cl, openClientRef);
       if (c) void detail.openClient(c, routeTab ?? 'overview'); // openClient не отклоняется: каждый источник ловит сам и шлёт отчёт
-    }).catch(() => {
+    }).catch((e: unknown) => {
       setLoadFailed(true);
-      reportClientError({ message: 'therapy clients load failed', section: 'therapist.clients' });
+      reportClientError({ message: 'therapy clients load failed', section: 'therapist.clients', error: e });
     }).finally(() => setLoading(false));
   };
   useEffect(() => { loadRoster(); }, []); // eslint-disable-line react-hooks/exhaustive-deps

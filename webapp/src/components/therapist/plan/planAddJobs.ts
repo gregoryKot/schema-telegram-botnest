@@ -32,8 +32,8 @@ export function planAddJobs(
   };
 }
 
-/** Вызовы по очереди; сбой после первого успеха не откатывает добавленное: `onPartial(сколько не добавлено)`, id добавленных возвращаются. */
-export async function createPlanJobs(jobs: readonly PlanAddJob[], onPartial: (left: number) => void): Promise<number[]> {
+/** Вызовы по очереди; сбой после первого успеха не откатывает добавленное: `onPartial(сколько не добавлено, ошибка)`, id добавленных возвращаются. */
+export async function createPlanJobs(jobs: readonly PlanAddJob[], onPartial: (left: number, error: unknown) => void): Promise<number[]> {
   const ids: number[] = [];
   for (const [i, body] of jobs.entries()) {
     try {
@@ -42,7 +42,7 @@ export async function createPlanJobs(jobs: readonly PlanAddJob[], onPartial: (le
       ids.push(...items.map((it) => it.id));
     } catch (e) {
       if (ids.length === 0) throw e;
-      onPartial(jobs.length - i);
+      onPartial(jobs.length - i, e);
       return ids;
     }
   }

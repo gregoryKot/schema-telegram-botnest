@@ -110,7 +110,7 @@ describe('useTherapyRelationSettings — сбой загрузки связи', 
     const { result } = renderHook(() => useTherapyRelationSettings('CLIENT'), { wrapper });
     await waitFor(() => expect(result.current.load.failed).toBe(true));
     expect(result.current.therapyRelation).toBeUndefined();
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'therapy relation load failed: network', section: 'settings' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'therapy relation load failed', section: 'settings', error: expect.anything() });
     mockApi.getTherapyRelation.mockResolvedValue(REL);
     act(() => result.current.load.retry());
     expect(result.current.load.failed).toBe(false);
