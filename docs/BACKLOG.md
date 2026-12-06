@@ -122,6 +122,7 @@
   - `08.6-maria` — На вкладках «Режимы»/«Схемы» концептуализации справа от колонки 690px на 1920 пустое поле.
 
 ### P3 — внутреннее, ждёт книг или владельца
+- ⬜ **Удержание в `/stats` и «заходы» в админке не видят тех, кто пользуется только ботом** — «заход» (`AppActivity`) пишет только открытие сайта/мини-аппа (`webapp/src/components/appShell/useBootstrapLoad.ts:71` → `src/bot/bot.activity-streak.ts:90`); бот его не пишет. Вход через сайт считается наравне с Telegram (фильтра по `telegramId` в `src/bot/admin-stats.blocks.ts`, `src/analytics/admin/` нет) — проверено по коду 2026-12-06 на вопрос владельца; цифрами прода не сверено.
 - ⬜ **Справочник: 23 ссылки на исследования без строки в `sources` записи** — `bpd` (15), `protocols` (3), `techniques_timeline` (2), `vulnerable_child`, `limited_reparenting`, `self_disclosure`: исследование названо по книге, библиографии у читателя нет; дописать по книге (книги — на Mac владельца), список и потолок — `VIA_BOOK` в `shared/src/schemaTherapy/guide/citationYears.test.ts` (аудит справочника, C-4).
 - ⬜ **Справочник: у шаблона пути `brief50` в `sources` одни метки `[Bamelis et al., 2014]`, `[Bamelis et al., 2012]` без названий статей** — `shared/src/therapy/path/templates/brief50.ts:136`; название ставится только сверенным с источником (аудит справочника, C-3).
 - ⬜ **Владельцу: отправить сайт в Brave Search** — search.brave.com/submit-url: `schemehappens.ru/`, `kotlarewski.gr/`, `schemehappens.ru/articles` (поиск Claude идёт через Brave); шаги — `docs/open/owner.md`, «Видимость в ответах нейросетей», п. 2.
