@@ -10,7 +10,8 @@
 // так сверяются и ответы гостю (e2e-browser/support/stubPublic.ts). Кабинет
 // (CABINET_FIXTURES, e2e-browser/support/therapistCabinet.ts) уходит от имени
 // терапевта с офлайн-клиентом — оба заводятся так же, свежими на каждую ручку;
-// карточку с данными (CABINET_DATA_FIXTURES, cabinetData.ts) — записи заводятся её ручками.
+// карточку с данными (CABINET_DATA_FIXTURES, cabinetData.ts) — записи заводятся её ручками;
+// клиента с оценками (clientData.ts) — оценки заводятся POST /api/rating.
 // Админку (ADMIN_FIXTURES, stubAdmin.ts) — по ключу x-admin-key, сверка по форме (shapeDiff).
 // Живая база (buildRealDbTestApp, джоба `migrations`). Фейковая Prisma тут не
 // годится: на ней часть ручек отвечает не так, как сервер.
@@ -25,6 +26,11 @@ import {
   CABINET_DATA_SEED,
   CABINET_DATA_VOLATILE,
 } from '../e2e-browser/support/cabinetData';
+import {
+  CLIENT_DATA_VOLATILE,
+  clientDataFixtures,
+  clientDataSeed,
+} from '../e2e-browser/support/clientData';
 import { ADMIN_FIXTURES } from '../e2e-browser/support/stubAdmin';
 import * as admin from './e2e-support/stub-contract-admin';
 import { ANALYTICS_EVENTS } from '../src/analytics/analytics.constants';
@@ -117,8 +123,12 @@ function mask(value: unknown, path: string[]): unknown {
   }
   return value;
 }
-function masked(key: string, body: unknown): unknown {
-  return Object.keys(VOLATILE[key] ?? {}).reduce(
+function masked(
+  key: string,
+  body: unknown,
+  volatile: Record<string, Record<string, string>> = VOLATILE,
+): unknown {
+  return Object.keys(volatile[key] ?? {}).reduce(
     (acc, p) => mask(acc, p.split('.')),
     body,
   );
@@ -142,9 +152,13 @@ describe('заглушка браузерного смока ↔ настоящ�
     ([key, fixture], i) =>
       [key, fixture, BASE + 2_000n + BigInt(i + 1)] as const,
   );
+  const clientData = Object.entries(clientDataFixtures()).map(
+    ([key, fixture], i) =>
+      [key, fixture, BASE + 3_000n + BigInt(i + 1)] as const,
+  );
   const allIds = [
     ...ids,
-    ...[...cabinet, ...cabinetData].map(([, , id]) => id),
+    ...[...cabinet, ...cabinetData, ...clientData].map(([, , id]) => id),
   ];
 
   beforeAll(async () => {
@@ -193,6 +207,7 @@ describe('заглушка браузерного смока ↔ настоящ�
       body?: unknown;
       cookie?: string | null;
       status?: number;
+      volatile?: Record<string, Record<string, string>>;
     },
   ): Promise<void> {
     const method = key.split(' ')[0];
@@ -218,9 +233,9 @@ describe('заглушка браузерного смока ↔ настоящ�
     if (fixture === null) {
       expect({ key, body: res.text }).toEqual({ key, body: '' });
     } else {
-      expect({ key, body: masked(key, res.body) }).toEqual({
+      expect({ key, body: masked(key, res.body, opts.volatile) }).toEqual({
         key,
-        body: masked(key, fixture),
+        body: masked(key, fixture, opts.volatile),
       });
     }
   }
@@ -282,6 +297,38 @@ describe('заглушка браузерного смока ↔ настоящ�
     expect({ key, status: made.status }).toEqual({ key, status: 201 });
     await expectLikeStub(key, fixture, { path: c.pathOf(key), token: c.token });
   });
+
+  // Клиент с данными: те же записи заводятся настоящими ручками (лимит — 10 запросов в секунду).
+  it.each(clientData)(
+    'клиент с данными: %s',
+    async (key, fixture, userId) => {
+      await prisma.user.create({
+        data: {
+          id: userId,
+          role: 'CLIENT',
+          addressForm: 'ty',
+          disclaimerAccepted: true,
+          consentVersion: CONSENT_VERSION,
+        },
+      });
+      const token = signAccessToken(userId, secret());
+      for (const { path, body } of clientDataSeed(key)) {
+        const made = await request(app.getHttpServer())
+          .post(path)
+          .set('Authorization', `Bearer ${token}`)
+          .set('x-requested-with', 'webapp')
+          .send(body);
+        expect({ key, status: made.status }).toEqual({ key, status: 201 });
+        await new Promise((ok) => setTimeout(ok, 120));
+      }
+      await expectLikeStub(key, fixture, {
+        path: key.split(' ')[1],
+        token,
+        volatile: CLIENT_DATA_VOLATILE,
+      });
+    },
+    30_000,
+  );
 
   // Админка: значения зависят от env и сида базы — сверяются ключи и типы полей.
   it.each(Object.entries(ADMIN_FIXTURES))('админка: %s', async (key, stub) => {

@@ -6,6 +6,8 @@
 // нельзя было открыть в браузере вовсе (#922). Форму сверяет с сервером
 // test/browser-stub-contract.e2e-spec.ts (через FIXTURES).
 
+import { JOURNEY_COUNTS_ZERO } from './clientData';
+
 // NEED_IDS (src/bot/bot.service.ts) — те же id, что у STUB_NEEDS; не импортом из
 // stubFixtures.ts: тот сам импортирует этот файл, и цикл отдал бы undefined.
 const NEED_IDS = ['attachment', 'autonomy', 'expression', 'play', 'limits'];
@@ -13,18 +15,15 @@ const NEED_IDS = ['attachment', 'autonomy', 'expression', 'play', 'limits'];
 // InsightMetrics.getAchievements (src/bot/bot.insight-metrics.ts) + значок пары
 // (tracker.controller.ts getAchievements): ни один не заработан.
 const ACHIEVEMENT_IDS = [
-  'first_day',
-  'streak_3',
-  'streak_7',
-  'streak_14',
-  'streak_30',
-  'streak_100',
-  'total_10',
-  'total_50',
-  'high_day',
-  'all_above7',
-  'comeback',
-  'growth',
+  ...[
+    'first_day',
+    'streak_3',
+    'streak_7',
+    'streak_14',
+    'streak_30',
+    'streak_100',
+  ],
+  ...['total_10', 'total_50', 'high_day', 'all_above7', 'comeback', 'growth'],
   'pair_connected',
 ];
 
@@ -40,4 +39,5 @@ export const SCREEN_FIXTURES: Record<string, unknown> = {
   },
   'GET /api/ysq-history': [], // ysq.controller.ts: пройденных тестов нет
   'GET /api/therapy/my-mode-maps': [], // mode-maps.controller.ts: карт от терапевта нет
+  'GET /api/journey': { counts: JOURNEY_COUNTS_ZERO, items: [] }, // «Мой путь»: записей нет
 };
