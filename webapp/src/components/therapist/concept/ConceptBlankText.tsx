@@ -9,8 +9,8 @@ import type { ConceptValues } from './conceptSections';
 
 // Текстовый раздел бланка: в покое — текст (`big` — крупным serif, иначе строками), тап раскрывает поле на месте, «Готово» сворачивает;
 // пусто — тихий «+». Поле — то же, что и прежде: ConceptArea с пределом сервера.
-export function ConceptBlankText({ detail, field, title, big = false, add }: {
-  detail: ClientDetail; field: ConceptTextField; title: string; big?: boolean; add: string;
+export function ConceptBlankText({ detail, field, title, big = false, add, toLines = textLines }: {
+  detail: ClientDetail; field: ConceptTextField; title: string; big?: boolean; add: string; toLines?: (text: string) => string[];
 }) {
   const [editing, setEditing] = useState(false);
   const placeholder = CONCEPT_FIELDS.find((f) => f.key === field)?.placeholder ?? '';
@@ -23,7 +23,7 @@ export function ConceptBlankText({ detail, field, title, big = false, add }: {
       </div>
     );
   }
-  const lines = textLines(value);
+  const lines = toLines(value);
   if (lines.length === 0) {
     return <button type="button" className="ds-link tcp-add" aria-label={`Добавить: ${title}`} onClick={() => setEditing(true)}>{add}</button>;
   }

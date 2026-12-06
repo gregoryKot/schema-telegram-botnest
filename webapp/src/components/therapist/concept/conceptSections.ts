@@ -4,6 +4,8 @@ import type { ConceptTextField } from '../../../../../shared/src/therapy/clientS
 // Текстовые поля концептуализации: два живых раздела («Запрос и цели») и пять прежних. Пять прежних — вкладка «Заметки»:
 // видны, только если в поле уже есть текст (поля модели те же, сервер, экспорт и «Мой концепт» клиента их читают).
 export const LEGACY_SECTIONS: ConceptTextField[] = ['earlyExperience', 'unmetNeeds', 'triggers', 'copingStyles', 'modeTransitions'];
+/** Прежние поля со своим разделом в «Бланке случая»: в «Заметки» не попадают. */
+export const BLANK_FIELDS: ConceptTextField[] = ['earlyExperience', 'triggers', 'modeTransitions'];
 
 export type ConceptValues = Partial<Record<ConceptTextField, string | null | undefined>>;
 

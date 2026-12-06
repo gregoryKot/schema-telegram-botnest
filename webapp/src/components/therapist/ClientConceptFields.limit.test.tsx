@@ -77,7 +77,7 @@ afterEach(() => cleanup());
 describe('поля концептуализации: предел сервера виден до отправки', () => {
   it('у каждого текстового поля maxLength = предел DTO (CONCEPT_FIELD_TEXT_MAX)', async () => {
     await openFields(concept({ earlyExperience: 'а', unmetNeeds: 'б', triggers: 'в', copingStyles: 'г', modeTransitions: 'д' }));
-    for (const t of ['Запрос', 'Ранний опыт', 'Триггеры', 'Цель']) openTile(t);
+    for (const t of ['Запрос', 'Ранний опыт', 'Триггеры', 'Цикл режимов', 'Цель']) openTile(t);
     for (const f of CONCEPT_FIELDS) expect([f.key, field(f.key).maxLength]).toEqual([f.key, CONCEPT_FIELD_TEXT_MAX]);
   });
 
