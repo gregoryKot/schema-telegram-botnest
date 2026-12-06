@@ -157,7 +157,11 @@ const day = 'день сервера пользователя может отл�
 export const CLIENT_DATA_VOLATILE: Record<string, Record<string, string>> = {
   'GET /api/streak': { currentStreak: day, todayDone: day, weekDots: day },
   'POST /api/rating': { 'streak.weekDots': dow },
-  'GET /api/insights': { bestDayOfWeek: dow, worstDayOfWeek: dow },
+  'GET /api/insights': {
+    bestDayOfWeek: dow,
+    worstDayOfWeek: dow,
+    'weeklyStats.*.avg': day,
+  },
   'GET /api/journey': { 'items.*.at': day },
   ...allVolatile(PARTS),
   'GET /api/phrase-checks': {
