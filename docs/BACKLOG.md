@@ -171,7 +171,6 @@
   Мелкие хвосты нынешней игры — строки «Игра: …» ниже в этом разделе.
 - ⬜ **Яндекс ID и Postbox: записать зелёный ответ проб в фикстуры (#1100)** — ждёт владельца: открыть в боте `/stats` и прислать блок «Самопроверка» (после выкладки в нём строка «Ответы новых площадок» с detail проб `postbox` и `yandexOAuth`). Из сессии не снять: нужен секрет приложения Яндекса и ключ Postbox, анонимные ответы уже записаны. По присланному — дозаписать `test/fixtures/recorded/postbox-send-email-denied.json` и `yandex-id-oauth.json`, сверить `judgePostbox`/`judgeYandexToken`, убрать id из `UNRECORDED_GREEN` (`src/infra/self-check/unrecorded-green.ts`).
 - ⬜ **Снять снос пары до CHIPS после 2026-12-16** — `setRefreshCookie` (`src/auth/auth-http.util.ts`) по метке `refresh_cross=1` стирает непартиционированную пару кросс-сайтовой сессии (иначе браузер держит две refresh-куки и шлёт старую). Кука старого образца живёт не дольше 30 дней после деплоя — дальше ветка мёртвая: убрать её и `LEGACY_CROSS_SITE_MARK` с тестами.
-- ⬜ **Свои кнопки инлайном вне записи** — `<button style={{…}}>` с фоном и скруглением: `AdminPage.tsx`, `admin/BookingsManager.tsx`, `share/SharePillButton.tsx`, `shared/…/DeleteAccountConfirm.tsx`, `shared/…/PracticeDoneFooter.tsx` — перевести на `ds-btn`, бейслайн убывает. Доказано: `node scripts/check-own-button.mjs --verbose`.
 - ⬜ **Вернуть комментарий над `TECHNIQUE_BUILDERS`** — `shared/src/schemaTherapy/guide/techniques/all.ts`: строка «Вся библиотека техник в порядке показа» убрана в #1839, не влезла в бейслайн размера (`scripts/file-size-baseline.json`); вернуть, когда файл уменьшится.
 - ⬜ **Удалить ветку `p4-plan-sessions`** — вторая реализация П4 #1840 (меню «···», `PlanWorkAside`), в `main` та же карточка приехала из `claude/th-plan-p4` (`PlanSide`, `planStatusTone`); из ветки взят только силуэт; доказано: `git diff origin/main origin/p4-plan-sessions -- webapp/src/components/therapist/plan`.
 - ⬜ **Карта ван Фресвайк: сдвиг страниц противоречит сам себе** — `docs/guide-sources/ван-Фресвайк.md`, строка 3: «страница PDF ≈ страница книги + 2» и ниже «+ 1»; сверить по PDF и оставить одно.
@@ -223,6 +222,8 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+
+- ✅ **Свои кнопки инлайном вне записи** — `AdminPage.tsx`, `admin/BookingsManager.tsx` (вкладки/фильтры: `ds-btn--sm`, неактивные `--secondary`), `SharePillButton.tsx` (`ds-btn` + `share-pill.css`), `DeleteAccountConfirm.tsx` (`ds-btn sk-btn-danger`), `PracticeDoneFooter.tsx` (`ds-btn--secondary`); бейслайн `own-button-baseline.json` 7→2.
 
 - ✅ **Хвост белых листов `pp-leaf` у терапевта (#1674, К5)** — `.tsx` переведены в #2304/#2305; CSS `.pp-leaf`/`--anchor` удалён из `webapp/src/styles/paper.css`, `MAX_LEAF_FILES` 1 → 0 (`webapp/src/styles/dsPrimitives.test.ts`).
 - ✅ **Связи кабинета, CL19-хвост:** открытая карта (`?map=`) и задание (`?task=`) в адресе карточки — `webapp/src/components/therapist/clientObjectParam.ts`; задание из адреса подсвечено, на «Обзоре» строка задания ведёт к нему (`ModeMapTab.url.test.tsx`, `ClientTasksTab.url.test.tsx`).

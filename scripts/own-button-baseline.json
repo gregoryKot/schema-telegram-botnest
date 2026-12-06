@@ -1,9 +1,4 @@
 {
-  "shared/src/components/DeleteAccountConfirm.tsx": 1,
-  "shared/src/practices/PracticeDoneFooter.tsx": 1,
-  "webapp/src/pages/admin/BookingsManager.tsx": 1,
-  "webapp/src/pages/AdminPage.tsx": 1,
-  "webapp/src/share/SharePillButton.tsx": 1,
   "webapp/src/styles/flow-frame.css": 1,
   "webapp/src/styles/schema-library.css": 1
 }
