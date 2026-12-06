@@ -11,6 +11,7 @@ vi.mock('../../../shared/src/host', () => ({
 vi.mock('../api', () => ({ reportClientError: vi.fn() }));
 
 import { reportClientError } from '../api';
+import { clientErrorMessage } from '../../../shared/src/api/clientErrorReport';
 import type { ReactElement } from 'react';
 import { AddressFormContext, type AddressForm } from '../utils/addressForm';
 import { AuthErrorPage, AuthErrorView } from './AuthErrorPage';
@@ -26,7 +27,7 @@ function renderAt(search: string, form?: AddressForm, ui: ReactElement = <AuthEr
 }
 
 const reportedMessages = () =>
-  vi.mocked(reportClientError).mock.calls.map(([p]) => (p as { message: string }).message);
+  vi.mocked(reportClientError).mock.calls.map(([p]) => clientErrorMessage(p));
 
 beforeEach(() => vi.mocked(reportClientError).mockClear());
 afterEach(() => {
@@ -44,14 +45,14 @@ describe('AuthErrorPage — чужой текст из адреса', () => {
     expect(screen.getByText('Вход не удался')).toBeTruthy();
     expect(screen.getByText(GENERIC_LEAD)).toBeTruthy();
     expect(reportedMessages()).toHaveLength(1);
-    expect(reportedMessages()[0]).toMatch(/, unknown$/);
+    expect(reportedMessages()[0]).toMatch(/: unknown$/);
     expect(reportedMessages()[0]).not.toContain('8-900');
   });
 
   it('похожее на код, но не из словаря (telegram_mismatch) — тоже общий текст', () => {
     const { container } = renderAt('?reason=telegram_mismatch');
     expect(container.textContent).not.toContain('telegram_mismatch');
-    expect(reportedMessages()[0]).toMatch(/, unknown$/);
+    expect(reportedMessages()[0]).toMatch(/: unknown$/);
   });
 });
 
@@ -60,14 +61,14 @@ describe('AuthErrorPage — известные коды', () => {
     const { container } = renderAt('?reason=vk_failed');
     expect(screen.getByText(/Вход через ВКонтакте не прошёл/)).toBeTruthy();
     expect(container.querySelector('.pa-outcome-code')?.textContent).toBe('vk_failed');
-    expect(reportedMessages()[0]).toMatch(/хост=web, .*, vk_failed$/);
+    expect(reportedMessages()[0]).toMatch(/хост=web, .*: vk_failed$/);
   });
 
   it('yandex_failed: называет Яндекс, код для поддержки и в отчёте', () => {
     const { container } = renderAt('?reason=yandex_failed');
     expect(screen.getByText(/Вход через Яндекс не прошёл\. Можно повторить попытку или выбрать другой способ/)).toBeTruthy();
     expect(container.querySelector('.pa-outcome-code')?.textContent).toBe('yandex_failed');
-    expect(reportedMessages()[0]).toMatch(/, yandex_failed$/);
+    expect(reportedMessages()[0]).toMatch(/: yandex_failed$/);
   });
 
   it('http_429 — про частые попытки; прочий http-статус — общий текст с кодом', () => {
@@ -110,7 +111,7 @@ describe('AuthErrorPage — ссылка из письма', () => {
     expect(container.querySelector('.pa-outcome-code')).toBeNull();
     const link = screen.getByText('Запросить новую ссылку') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/account');
-    expect(reportedMessages()[0]).toMatch(/, email_link_expired$/);
+    expect(reportedMessages()[0]).toMatch(/: email_link_expired$/);
   });
 
   it('обрыв сети: «Нет связи» и свой текст, а не «ссылка устарела»', () => {
@@ -118,7 +119,7 @@ describe('AuthErrorPage — ссылка из письма', () => {
     expect(screen.getByRole('heading').textContent).toBe('Нет связи');
     expect(screen.getByText('Запрос не дошёл до сервера, ссылка из письма цела. Когда интернет вернётся, её можно открыть ещё раз.')).toBeTruthy();
     expect(container.textContent).not.toContain('устарел');
-    expect(reportedMessages()[0]).toMatch(/, email_network$/);
+    expect(reportedMessages()[0]).toMatch(/: email_network$/);
   });
 });
 
@@ -132,7 +133,7 @@ describe('AuthErrorPage — провайдер выключен', () => {
     const link = screen.getByText('Другой способ входа') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/login');
     expect(container.querySelector('.pa-outcome-code')).toBeNull();
-    expect(reportedMessages()[0]).toMatch(/, vk_disabled$/);
+    expect(reportedMessages()[0]).toMatch(/: vk_disabled$/);
   });
 
   it('yandex_disabled: свой заголовок, безличный текст, кнопка на /login', () => {
@@ -142,7 +143,7 @@ describe('AuthErrorPage — провайдер выключен', () => {
     expect((screen.getByText('Другой способ входа') as HTMLAnchorElement).getAttribute('href')).toBe('/login');
     expect(container.querySelector('.pa-outcome-code')).toBeNull();
     expect(container.textContent).not.toMatch(/Попробуй|напиши/);
-    expect(reportedMessages()[0]).toMatch(/, yandex_disabled$/);
+    expect(reportedMessages()[0]).toMatch(/: yandex_disabled$/);
   });
 
   // Вход через Google убран (2026-11): его кодов сервер больше не ставит.
