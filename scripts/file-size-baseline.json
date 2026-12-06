@@ -2772,7 +2772,7 @@
   "src/infra/self-check/process-lives.ts": 76,
   "src/infra/self-check/registry.config.ts": 22,
   "src/infra/self-check/registry.db.ts": 16,
-  "src/infra/self-check/registry.delivery.ts": 12,
+  "src/infra/self-check/registry.delivery.ts": 10,
   "src/infra/self-check/registry.github.ts": 8,
   "src/infra/self-check/registry.live.ts": 27,
   "src/infra/self-check/registry.oauth.ts": 11,
