@@ -16,8 +16,8 @@ const groups: ReferenceGroup[] = [
   },
   { key: 'healthy', title: 'Здоровые режимы', hint: 'ресурсные состояния', look: { hue: PAPER_HUE.sky, sign: 'together' }, items: [mode('healthy_adult', 'Здоровый Взрослый')] },
   {
-    key: 'proposed', title: 'Неофициальные режимы', about: 'Не входят в базовую модель', look: { hue: PAPER_HUE.lilac, sign: 'cluster' },
-    items: [rebel, analyzer], sections: [{ title: 'Детские', items: [rebel] }, { title: 'Копинговые', items: [analyzer] }],
+    key: 'proposed', title: 'Неофициальные режимы', about: ['Не входят в базовую модель', 'У Arntz иначе'], look: { hue: PAPER_HUE.lilac, sign: 'cluster' },
+    items: [rebel, analyzer], sections: [{ title: 'Детские', hint: 'уязвимые части', items: [rebel] }, { title: 'Копинговые', items: [analyzer] }],
   },
 ];
 
@@ -62,11 +62,17 @@ describe('сетка карточек групп', () => {
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ kind: 'mode', id: 'healthy_adult' }));
   });
 
-  it('группа с подгруппами: «откуда», затем подзаголовок и под ним его записи', () => {
-    const { container, cards } = setup();
+  it('группа с подгруппами: абзацы «откуда», подзаголовки с подписью раскрыты, тап сворачивает свою подгруппу', () => {
+    const { container, cards, leafs } = setup();
     fireEvent.click(cards()[2]);
-    expect(container.querySelector('.gr-fold-about')?.textContent).toBe('Не входят в базовую модель');
-    expect([...container.querySelectorAll('.gr-leafs > *')].map((e) => `${e.tagName}:${e.textContent}`))
-      .toEqual(['H3:Детские', 'BUTTON:Бунтарь', 'H3:Копинговые', 'BUTTON:Сверханализатор']);
+    expect([...container.querySelectorAll('.gr-fold-about')].map((p) => p.textContent)).toEqual(['Не входят в базовую модель', 'У Arntz иначе']);
+    const heads = () => [...container.querySelectorAll('button.sg-fold-head')];
+    expect(heads().map((h) => `${h.textContent}:${h.getAttribute('aria-expanded')}`)).toEqual(['Детскиеуязвимые части:true', 'Копинговые:true']);
+    expect(leafs()).toEqual(['Бунтарь', 'Сверханализатор']);
+    fireEvent.click(heads()[0]);
+    expect(heads().map((h) => h.getAttribute('aria-expanded'))).toEqual(['false', 'true']);
+    expect(leafs()).toEqual(['Сверханализатор']);
+    fireEvent.click(heads()[0]);
+    expect(leafs()).toEqual(['Бунтарь', 'Сверханализатор']);
   });
 });

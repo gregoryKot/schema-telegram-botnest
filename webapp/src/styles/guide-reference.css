@@ -162,6 +162,6 @@
 @container (min-width: 640px) {
   .gr-leafs { columns: 2; column-gap: 28px; }
 }
-/* Подзаголовок подгруппы (неофициальные режимы): тихая капитель над линией первой строки, в колонке от неё не отрывается. */
-.gr-leaf-head { margin: 0; padding: 18px 4px 8px; color: var(--text-sub); break-after: avoid; break-inside: avoid; }
-.gr-leaf-head:first-child { padding-top: 6px; }
+/* Подгруппа (неофициальные режимы, SignGroup fold): тихая шапка-кнопка с подписью над линией первой строки. */
+.gr-fold-body .sg-group + .sg-group { margin-top: 10px; }
+.gr-fold-body .sg-fold-head { padding: 6px 4px; }
