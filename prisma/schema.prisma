@@ -128,6 +128,7 @@ model User {
   beliefChecks           UserBeliefCheck[]
   phraseChecks           UserPhraseCheck[]
   achievements           UserAchievement[]
+  pathTemplates          TherapistPathTemplate[]
   letters                UserLetter[]
   safePlace              UserSafePlace?
   flashcards             UserFlashcard[]
@@ -661,6 +662,19 @@ model TherapyPath {
   updatedAt   DateTime @updatedAt
 
   @@unique([therapistId, clientId])
+}
+
+// Личный шаблон «Пути» терапевта: структура фаз и пунктов без данных клиента.
+model TherapistPathTemplate {
+  id        Int      @id @default(autoincrement())
+  userId    BigInt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String   // шифруется
+  body      String   // шифруется: JSON структуры (shared/src/therapy/path/ownTemplate.ts)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 model TherapyPathPhase {
