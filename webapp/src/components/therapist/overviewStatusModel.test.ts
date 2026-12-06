@@ -13,8 +13,8 @@ describe('overviewStatus', () => {
     expect(overviewStatus({ notes: [], tasks: [], history: [], today })).toEqual([]);
   });
 
-  it('только заметка — давность самой поздней сессии', () => {
-    expect(texts({ notes: [note(1, '2026-11-01'), note(2, '2026-11-28')] })).toEqual(['прошлая сессия 6 дней назад']);
+  it('только заметка — частей нет: давность сессии говорит заголовок блока «Прошлая сессия»', () => {
+    expect(texts({ notes: [note(1, '2026-11-01'), note(2, '2026-11-28')] })).toEqual([]);
   });
 
   it('сессия с будущей датой — части о ней нет', () => {
@@ -35,9 +35,9 @@ describe('overviewStatus', () => {
 
   it('индекс — «было → стало» с даты прошлой сессии; без истории (офлайн) и с одним днём — части нет', () => {
     const history = [{ date: '2026-11-10', index: 2 }, { date: '2026-11-28', index: 4.4 }, { date: '2026-12-03', index: 6.8 }];
-    expect(texts({ notes: [note(1, '2026-11-28')], history })).toEqual(['прошлая сессия 6 дней назад', 'индекс 4,4 → 6,8']);
+    expect(texts({ notes: [note(1, '2026-11-28')], history })).toEqual(['индекс 4,4 → 6,8']);
     expect(texts({ history })).toEqual(['индекс 2,0 → 6,8']);
-    expect(texts({ notes: [note(1, '2026-11-28')], history: null })).toEqual(['прошлая сессия 6 дней назад']);
+    expect(texts({ notes: [note(1, '2026-11-28')], history: null })).toEqual([]);
     expect(texts({ history: [{ date: '2026-12-03', index: 6.8 }] })).toEqual([]);
   });
 });

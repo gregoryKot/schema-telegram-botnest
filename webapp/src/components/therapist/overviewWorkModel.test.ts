@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { TherapistNote } from '../../../../shared/src/apiTypes';
 import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
-import { indexShift, isLongNote, isOverviewEmpty, latestNote, overviewPathText, pastLabel, pictureHasRows, planBlock } from './overviewWorkModel';
+import { indexShift, isLongNote, isOverviewEmpty, latestNote, overviewPathText, pastLabel, planBlock, planView } from './overviewWorkModel';
 import type { TherapyPath } from '../../../../shared/src/therapy/path/pathModel';
 
 const today = '2026-12-03';
@@ -90,14 +90,13 @@ describe('isOverviewEmpty', () => {
   });
 });
 
-describe('pictureHasRows', () => {
-  it('схемы, режимы, активный план или «плана нет» — строки есть; остальное — нет', () => {
-    expect(pictureHasRows(1, 0, { kind: 'pending' })).toBe(true);
-    expect(pictureHasRows(0, 2, { kind: 'failed' })).toBe(true);
-    expect(pictureHasRows(0, 0, { kind: 'empty' })).toBe(true);
-    expect(pictureHasRows(0, 0, planBlock([item(1, 'active')], false))).toBe(true);
-    for (const kind of ['pending', 'failed', 'idle'] as const) expect(pictureHasRows(0, 0, { kind })).toBe(false);
-    expect(pictureHasRows(0, 0, { kind: 'idle' }, 'Фаза 1 · 1-я неделя')).toBe(true);
+describe('planView', () => {
+  it('пункты в работе или идёт путь — раздел; плана нет вовсе — тихая строка; остальное — ничего', () => {
+    expect(planView(planBlock([item(1, 'active')], false), null)).toBe('section');
+    expect(planView({ kind: 'idle' }, 'Фаза 1 · 1-я неделя')).toBe('section');
+    expect(planView({ kind: 'empty' }, 'Фаза 1 · 1-я неделя')).toBe('section');
+    expect(planView({ kind: 'empty' }, null)).toBe('empty');
+    for (const kind of ['pending', 'failed', 'idle'] as const) expect(planView({ kind }, null)).toBe('none');
   });
 });
 
