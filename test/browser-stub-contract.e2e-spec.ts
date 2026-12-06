@@ -275,6 +275,9 @@ describe('заглушка браузерного смока ↔ настоящ�
           addressForm: 'ty',
           disclaimerAccepted: true,
           consentVersion: CONSENT_VERSION,
+          // Дни сида (dayBack) — по поясу раннера, сервер считает по поясу
+          // пользователя (без него — Москва): с 21:00 UTC неделя съезжала на день.
+          notifyTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
         },
       });
       // Куку выдаём ДО построения запроса: supertest держит один сервер на запрос.
