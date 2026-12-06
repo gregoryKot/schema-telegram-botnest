@@ -60,7 +60,7 @@ describe('BookingMeetingLink', () => {
     await screen.findByText(/Не скопировалось/);
     expect(screen.queryByText('Скопировано ✓')).toBeNull();
     // сбой уходит наверх общим useCopyToClipboard, а не глотается молча
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'admin link copy failed', section: 'admin' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'admin link copy failed', section: 'admin', error: expect.anything() });
   });
 
   it('без ссылки не рендерит ничего', () => {

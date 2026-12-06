@@ -69,6 +69,6 @@ describe('CommandPalette — режим клиента', () => {
     expect(JSON.stringify(trackEvent.mock.calls)).not.toContain('тёплых');
     expect(getPlanHistory).toHaveBeenCalledWith(365); // планы ищутся за год (потолок ручки), а не за 30 дней по умолчанию
     // планы не загрузились: группы нет, сбой ушёл отчётом
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'search: планы не загрузились', section: 'commandPalette' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'search: планы не загрузились', section: 'commandPalette', error: expect.anything() });
   });
 });

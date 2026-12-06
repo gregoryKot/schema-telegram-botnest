@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { reportClientError } from '../../api';
 import { get, postJson } from '../../apiClient';
 import { useTr } from '../../utils/addressForm';
-import { describeFailure } from '../../../../shared/src/api/describeFailure';
 import { ConfirmDialog } from '../ConfirmDialog';
 import { SRow } from './ui';
 
@@ -20,7 +19,7 @@ export function MySubscriptionRow() {
     get<{ subscription: { status: string } | null }>('/api/subscription/mine')
       .then(({ subscription: s }) => alive && setActive(!!s && (s.status === 'active' || s.status === 'past_due')))
       .catch((err) =>
-        reportClientError({ message: `my subscription load failed: ${describeFailure(err)}`, section: 'subscription' }),
+        reportClientError({ message: 'my subscription load failed', section: 'subscription', error: err }),
       );
     return () => {
       alive = false;
@@ -37,7 +36,7 @@ export function MySubscriptionRow() {
       setActive(false);
       setConfirm(false);
     } catch (err) {
-      reportClientError({ message: `my subscription cancel failed: ${describeFailure(err)}`, section: 'subscription' });
+      reportClientError({ message: 'my subscription cancel failed', section: 'subscription', error: err });
       setFailed(true);
     } finally {
       setBusy(false);

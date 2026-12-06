@@ -81,7 +81,7 @@ describe('useBootstrapLoad — сбои фоновых источников не
     await flush();
     expect(mockReport).toHaveBeenCalledTimes(1);
     expect(mockReport.mock.calls[0][0]).toMatchObject({ section: 'appshell.bootstrap' });
-    expect(mockReport.mock.calls[0][0].message).toContain('профиль');
+    expect(mockReport.mock.calls[0][0].cause).toContain('профиль');
   });
 
   it('несколько упавших источников разом — всё равно один отчёт с обоими именами (троттлинг)', async () => {
@@ -90,7 +90,7 @@ describe('useBootstrapLoad — сбои фоновых источников не
     setup();
     await flush();
     expect(mockReport).toHaveBeenCalledTimes(1);
-    const message = mockReport.mock.calls[0][0].message as string;
+    const message = mockReport.mock.calls[0][0].cause as string;
     expect(message).toContain('профиль');
     expect(message).toContain('задания');
   });
@@ -110,7 +110,7 @@ describe('useBootstrapLoad — сбои фоновых источников не
     setup();
     await flush();
     expect(mockReport).toHaveBeenCalledTimes(1);
-    expect(mockReport.mock.calls[0][0].message).toContain('отложенные оценки');
+    expect(mockReport.mock.calls[0][0].cause).toContain('отложенные оценки');
   });
 
   it('flushOutbox() зовётся ровно один раз на монтировании', async () => {
@@ -128,7 +128,7 @@ describe('useBootstrapLoad — сбои фоновых источников не
     await flush();
     expect(result.current.error).toBeTruthy();
     expect(mockReport).toHaveBeenCalledTimes(1);
-    expect(mockReport.mock.calls[0][0].message).toContain('needs/ratings');
+    expect(mockReport.mock.calls[0][0].cause).toContain('needs/ratings');
   });
 
   // docs/open/backend.md: отчёт нёс только имена — сеть, лимит, авария сервера
@@ -140,7 +140,7 @@ describe('useBootstrapLoad — сбои фоновых источников не
     setup();
     await flush();
     expect(mockReport).toHaveBeenCalledTimes(1);
-    const message = mockReport.mock.calls[0][0].message as string;
+    const message = mockReport.mock.calls[0][0].cause as string;
     expect(message).toContain('профиль [HTTP 503]');
     expect(message).toContain('needs/ratings [network]');
     expect(message).toContain('YSQ [parse]');
@@ -150,8 +150,9 @@ describe('useBootstrapLoad — сбои фоновых источников не
     mockApi.getPendingPlans.mockRejectedValue(new Error('fetch /auth#access_token=СЕКРЕТ'));
     setup();
     await flush();
-    const message = mockReport.mock.calls[0][0].message as string;
-    expect(message).toBe('appshell bootstrap fail: задания [Error]');
+    const message = mockReport.mock.calls[0][0].cause as string;
+    expect(message).toBe('задания [Error]');
+    expect(mockReport.mock.calls[0][0].message).toBe('appshell bootstrap fail');
   });
 });
 

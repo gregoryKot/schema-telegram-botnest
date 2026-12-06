@@ -5,6 +5,7 @@
 // инженерией («введите код для проверки безопасности»). Поэтому тесты держат
 // главное — до нажатия человеку сказано, ЧЕЙ аккаунт и ЧТО именно переедет.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { clientErrorMessage } from '../../../shared/src/api/clientErrorReport';
 import {
   act,
   cleanup,
@@ -202,8 +203,9 @@ describe('сводка не загрузилась', () => {
     renderAt('/link?code=ABCD2345');
     await screen.findByRole('button', { name: 'Повторить' });
     expect(reportClientError).toHaveBeenCalledTimes(1);
-    const sent = JSON.stringify(vi.mocked(reportClientError).mock.calls[0][0]);
-    expect(sent).toContain('link preview failed: HTTP 502');
+    const payload = vi.mocked(reportClientError).mock.calls[0][0];
+    const sent = JSON.stringify(payload) + clientErrorMessage(payload);
+    expect(clientErrorMessage(payload)).toBe('link preview failed: HTTP 502');
     expect(sent).not.toContain('ABCD2345');
   });
 

@@ -41,9 +41,9 @@ export function useSessionPlan(clientId: UserId, reloadKey?: number) {
     try {
       await api.updatePlanItem(item.id, { status: next });
       setData((d) => d && { ...d, statuses: { ...d.statuses, [item.id]: next } });
-    } catch {
+    } catch (e) {
       setError('Не удалось сохранить статус пункта');
-      reportClientError({ message: 'session plan status save failed', section: 'therapist.sessionPlan' });
+      reportClientError({ message: 'session plan status save failed', section: 'therapist.sessionPlan', error: e });
     } finally {
       setBusyId(null);
     }

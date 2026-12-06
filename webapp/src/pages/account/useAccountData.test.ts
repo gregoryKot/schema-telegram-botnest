@@ -23,7 +23,7 @@ describe('useAccountData — отчёт наверх', () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.error).toBe(SERVER_DOWN_TEXT);
     expect(reportClientError).toHaveBeenCalledTimes(1);
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'account load failed: HTTP 500', section: 'account' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'account load failed', section: 'account', error: expect.objectContaining({ status: 500 }) });
   });
 
   it('загрузка прошла — отчёта нет; повторная (refresh) упала — один отчёт', async () => {
@@ -34,6 +34,6 @@ describe('useAccountData — отчёт наверх', () => {
     await act(async () => { await result.current.refresh(); });
     expect(result.current.error).toBe(NO_CONNECTION_TEXT);
     expect(reportClientError).toHaveBeenCalledTimes(1);
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'account load failed: network', section: 'account' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'account load failed', section: 'account', error: expect.anything() });
   });
 });

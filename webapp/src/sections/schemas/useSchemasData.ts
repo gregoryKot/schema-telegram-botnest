@@ -27,8 +27,8 @@ export function useSchemasData() {
       api.getProfile(),
       api.getYsqHistory(),
       // Прогресс теста — необязательная подпись карточки: без него экран работает, сбой — в отчётах.
-      api.getYsqProgress().catch(() => {
-        reportClientError({ message: 'schemas ysq progress load failed', section: 'schemas' });
+      api.getYsqProgress().catch((e: unknown) => {
+        reportClientError({ message: 'schemas ysq progress load failed', section: 'schemas', error: e });
         return null;
       }),
     ]).then(([p, history, progress]) => {
@@ -52,7 +52,7 @@ export function useSchemasData() {
       setLoading(false);
     }).catch(() => setLoading(false));
     api.listMyModeMaps().then(list => setMyMapCount(list.length))
-      .catch(() => reportClientError({ message: 'schemas mode-map count load failed', section: 'schemas' }));
+      .catch((e: unknown) => reportClientError({ message: 'schemas mode-map count load failed', section: 'schemas', error: e }));
   }, [ysqVersion]);
 
   function saveSchemas(ids: string[]) {

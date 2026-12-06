@@ -10,6 +10,6 @@ export function useSitePair(
   return usePairMechanics(api, {
     reloadKey: userRole,
     onInviteCreated,
-    reportError: (message) => reportClientError({ message, section: 'pair' }),
+    reportError: (message, error) => reportClientError({ message, section: 'pair', error }),
   });
 }

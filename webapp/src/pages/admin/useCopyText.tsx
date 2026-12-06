@@ -1,7 +1,7 @@
 import { reportClientError } from '../../api';
 import { useCopyToClipboard } from '../../../../shared/src/utils/useCopyToClipboard';
 
-const reportCopyFail = () => reportClientError({ message: 'admin link copy failed', section: 'admin' });
+const reportCopyFail = (e: unknown) => reportClientError({ message: 'admin link copy failed', section: 'admin', error: e });
 
 /**
  * «Скопировать» в админке: подпись исхода поверх общего useCopyToClipboard

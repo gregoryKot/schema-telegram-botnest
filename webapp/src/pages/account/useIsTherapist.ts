@@ -8,7 +8,7 @@ export function useIsTherapist(): boolean | null {
     let alive = true;
     api.getProfile()
       .then((p) => { if (alive) setIsTherapist(p.role === 'THERAPIST'); })
-      .catch(() => { reportClientError({ message: 'account role load failed', section: 'account' }); if (alive) setIsTherapist(false); });
+      .catch((e: unknown) => { reportClientError({ message: 'account role load failed', section: 'account', error: e }); if (alive) setIsTherapist(false); });
     return () => { alive = false; };
   }, []);
   return isTherapist;

@@ -47,7 +47,10 @@ describe('загрузка', () => {
     const { result } = renderHook(() => usePairMechanics(api, { reportError }));
     await waitFor(() => expect(result.current.loadError).toBe(true));
     expect(result.current.data).toBeNull();
-    expect(reportError).toHaveBeenCalledWith('pair load failed');
+    expect(reportError).toHaveBeenCalledWith(
+      'pair load failed',
+      expect.any(Error),
+    );
   });
 
   it('retryLoad после сбоя подтягивает данные и снимает ошибку', async () => {
@@ -97,7 +100,10 @@ describe('создание приглашения', () => {
     expect(result.current.createError).toBe(true);
     expect(result.current.inviteUrl).toBe('');
     expect(onInviteCreated).not.toHaveBeenCalled();
-    expect(reportError).toHaveBeenCalledWith('pair create invite failed');
+    expect(reportError).toHaveBeenCalledWith(
+      'pair create invite failed',
+      expect.any(Error),
+    );
     expect(result.current.loading).toBe(false);
   });
 });
@@ -162,7 +168,10 @@ describe('выход из пары', () => {
     });
     expect(result.current.leaveError).toBe('CODE1');
     expect(result.current.confirmLeaveCode).toBeNull();
-    expect(reportError).toHaveBeenCalledWith('pair leave failed');
+    expect(reportError).toHaveBeenCalledWith(
+      'pair leave failed',
+      expect.any(Error),
+    );
     expect(api.getPair).toHaveBeenCalledTimes(1);
   });
 

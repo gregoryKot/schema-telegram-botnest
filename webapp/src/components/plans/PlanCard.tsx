@@ -36,8 +36,8 @@ export function PlanCard({ plan, onUpdate }: { plan: PracticePlan; onUpdate: Dis
       await api.deletePlan(plan.id);
       onUpdate(prev => prev?.filter(p => p.id !== plan.id) ?? null);
       return true;
-    } catch {
-      reportClientError({ message: 'plan: не удалось убрать', section: 'plans' });
+    } catch (e) {
+      reportClientError({ message: 'plan: не удалось убрать', section: 'plans', error: e });
       setRemoveFailed(true);
       return false;
     }

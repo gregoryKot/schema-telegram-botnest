@@ -9,6 +9,7 @@ import { render, screen, cleanup, act, fireEvent } from '@testing-library/react'
 import { BookingPaidPage } from './BookingPaidPage';
 import { ApiError } from '../apiClient';
 import { POLL_LIMIT_MS, POLL_INTERVAL_MS } from '../components/booking/paidPageModel';
+import { clientErrorMessage } from '../../../shared/src/api/clientErrorReport';
 
 const getBookingByToken = vi.fn();
 const reportClientError = vi.fn();
@@ -56,9 +57,9 @@ describe('BookingPaidPage — отказ загрузки брони по вид
     expect(screen.queryByText('Оплата принята')).toBeNull();
     expect(screen.queryByText(/подтверждена/)).toBeNull();
     expect(reportClientError).toHaveBeenCalledTimes(1);
-    const arg = reportClientError.mock.calls[0][0] as { section: string; message: string };
+    const arg = reportClientError.mock.calls[0][0] as { section: string };
     expect(arg.section).toBe('booking');
-    expect(arg.message).not.toContain(TOKEN);
+    expect(clientErrorMessage(arg as never)).not.toContain(TOKEN);
   });
 
   it('404 и сбой рисуют разные экраны: у «не найдена» нет «Обновить», у сбоя есть', async () => {
@@ -81,7 +82,7 @@ describe('BookingPaidPage — отказ загрузки брони по вид
     getBookingByToken.mockRejectedValue(new ApiError(502, 'Bad Gateway'));
     render(<BookingPaidPage />);
     await screen.findByText(CHECK_FAILED);
-    expect(reportClientError).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('HTTP 502') }));
+    expect(clientErrorMessage(reportClientError.mock.calls[0][0])).toContain('HTTP 502');
   });
 });
 
@@ -173,7 +174,7 @@ describe('BookingPaidPage — отказ повторной проверки н�
     await tick(0);
     expect(screen.getByText(REFRESH_FAILED)).toBeTruthy();
     await tick(POLL_INTERVAL_MS * 3);
-    const reports = reportClientError.mock.calls.map(([a]) => a as { message: string; section: string });
+    const reports = reportClientError.mock.calls.map(([a]) => ({ section: a.section as string, message: clientErrorMessage(a) }));
     const refreshReports = reports.filter((r) => r.message.includes('обновить'));
     expect(refreshReports).toHaveLength(1);
     expect(refreshReports[0].section).toBe('booking');

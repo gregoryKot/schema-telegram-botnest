@@ -16,7 +16,7 @@ export function useListSave(send: (ids: string[]) => Promise<unknown>, failMessa
   const last = useRef<string[] | null>(null);
   const run = (ids: string[]) => {
     last.current = ids;
-    save.track(send(ids), () => reportClientError({ message: failMessage, section: 'schemas' }));
+    save.track(send(ids), (e: unknown) => reportClientError({ message: failMessage, section: 'schemas', error: e }));
   };
   const retry = () => { if (last.current) run(last.current); };
   return { run, retry, failed: save.failed, blocked: save.failed && isUnwritableError(save.error) };

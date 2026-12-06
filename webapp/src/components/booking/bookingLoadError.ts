@@ -1,6 +1,5 @@
 import { ApiError } from '../../apiClient';
 import { reportClientError } from '../../api';
-import { failureDetail } from '../failureDetail';
 import { POLL_LIMIT_MS } from './paidPageModel';
 
 /** Почему бронь не загрузилась: сервер её не знает (404) или проверить не вышло. */
@@ -20,7 +19,7 @@ export function classifyLoadError(err: unknown): BookingLoadError {
 export function handleLoadFailure(err: unknown, reported: { current: boolean }): BookingLoadError {
   if (!reported.current) {
     reported.current = true;
-    reportClientError({ message: `booking paid page: не удалось загрузить бронь по токену: ${failureDetail(err)}`, section: 'booking' });
+    reportClientError({ message: 'booking paid page: не удалось загрузить бронь по токену', section: 'booking', error: err });
   }
   return classifyLoadError(err);
 }
@@ -30,5 +29,6 @@ export function reportHeldTimeout(): void {
   reportClientError({
     message: `booking paid page: бронь осталась HELD через ${POLL_LIMIT_MS / 1000} с после возврата с оплаты`,
     section: 'booking',
+    cause: 'invariant',
   });
 }

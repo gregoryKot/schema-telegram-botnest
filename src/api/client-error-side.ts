@@ -19,6 +19,7 @@ export const CLIENT_ERROR_CAUSES = [
   'parse',
   'auth_config',
   'auth_signature',
+  'invariant',
   'crash',
   'unknown',
 ] as const;
@@ -66,6 +67,8 @@ const NETWORK =
   /\bnetwork\b|\bemail_network\b|Нет связи с сервером|(?:^|: |\[)(?:failed to fetch|load failed|networkerror|network request failed)/i;
 const TIMEOUT = /\btimeout\b|\bAbortError\b|\bTimeoutError\b/;
 const PARSE = /\bparse\b|\bSyntaxError\b/;
+// Клиент оказался в невозможном состоянии (`cause: 'invariant'` в репортёре).
+const INVARIANT = /: invariant$/;
 
 /** Чистая функция: отчёт → чья сторона и почему. */
 export function classifyClientErrorSide(
@@ -86,6 +89,7 @@ export function classifyClientErrorSide(
   if (NETWORK.test(message)) return { ours: false, cause: 'network' };
   if (TIMEOUT.test(message)) return { ours: false, cause: 'timeout' };
   if (PARSE.test(message)) return { ours: true, cause: 'parse' };
+  if (INVARIANT.test(message)) return { ours: true, cause: 'invariant' };
   return { ours: true, cause: input.hasStack ? 'crash' : 'unknown' };
 }
 
@@ -119,6 +123,7 @@ export const CAUSE_LABELS: Record<ClientErrorCause, string> = {
   parse: 'ответ сервера не разобрался',
   auth_config: 'вход выключен в настройках сервера',
   auth_signature: 'мессенджер открыл сайт без подписи',
+  invariant: 'клиент в невозможном состоянии',
   crash: 'краш интерфейса',
   unknown: 'причина в отчёте не указана',
 };

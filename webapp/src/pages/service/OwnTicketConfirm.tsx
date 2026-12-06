@@ -5,7 +5,6 @@ import { ServiceLoading } from './ServiceLoading';
 import { TicketNotFound } from './TicketNotFound';
 import { useTicketAction } from './useTicketAction';
 import { reportClientError } from '../../api';
-import { describeFailure } from '../../../../shared/src/api/describeFailure';
 import { trackConfirmResult } from './loginConfirmTracking';
 
 // Билет выписало установленное приложение этого же браузера (общее хранилище, pendingLoginTicket):
@@ -24,7 +23,7 @@ export function OwnTicketConfirm({ code }: { code: string }) {
     call('confirm-login', code).then(
       (ok) => { if (!ok) return setFailed(true); trackConfirmResult('confirmed'); navigate('/today', { replace: true }); },
       (err: unknown) => {
-        reportClientError({ message: `own ticket confirm failed: ${describeFailure(err)}`, section: 'login.confirm' });
+        reportClientError({ message: 'own ticket confirm failed', section: 'login.confirm', error: err });
         setFailed(true);
       },
     );

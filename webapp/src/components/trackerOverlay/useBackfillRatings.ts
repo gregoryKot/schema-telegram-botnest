@@ -13,9 +13,9 @@ export function useBackfillRatings(date: string | undefined) {
     api
       .ratings(date)
       .then((r) => setRatings(r))
-      .catch(() => {
+      .catch((e: unknown) => {
         setRatings({});
-        reportClientError({ message: 'tracker backfill ratings load failed', section: 'tracker' });
+        reportClientError({ message: 'tracker backfill ratings load failed', section: 'tracker', error: e });
       })
       .finally(() => setLoading(false));
   }, [date]);

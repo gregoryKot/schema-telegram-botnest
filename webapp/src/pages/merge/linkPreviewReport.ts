@@ -1,5 +1,4 @@
 import { reportClientError } from '../../api';
-import { describeFailure } from '../../../../shared/src/api/describeFailure';
 import { linkFailOutcome, type LinkFailOutcome } from './linkFailModel';
 
 const LINK_SECTION = 'link-device';
@@ -14,7 +13,7 @@ export function reportLinkPreviewFailure(e: unknown, now = Date.now()): LinkFail
   const outcome = linkFailOutcome(e);
   if (outcome === 'our_side' && now - lastReportAt >= REPORT_WINDOW_MS) {
     lastReportAt = now;
-    reportClientError({ message: `link preview failed: ${describeFailure(e)}`, section: LINK_SECTION });
+    reportClientError({ message: 'link preview failed', section: LINK_SECTION, error: e });
   }
   return outcome;
 }

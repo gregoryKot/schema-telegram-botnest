@@ -41,8 +41,8 @@ async function request(): Promise<Issued | null> {
   } catch (err) {
     // Страница установки откроется и без кода, но авария не немая (№14).
     reportClientError({
-      message: `install handoff: не получен код передачи сессии: ${err instanceof Error ? err.message : String(err)}`,
-      section: 'install.handoff',
+      message: 'install handoff: не получен код передачи сессии',
+      section: 'install.handoff', error: err,
     });
     return null;
   }

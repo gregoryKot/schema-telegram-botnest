@@ -125,7 +125,6 @@
   - `08.6-maria` — На вкладках «Режимы»/«Схемы» концептуализации справа от колонки 690px на 1920 пустое поле.
 
 ### P3 — внутреннее, ждёт книг или владельца
-- ⬜ **Отчёты сайта о сбое без причины будят владельца и при обрыве сети** — ~60 вызовов `reportClientError` шлют текст без `describeFailure` (напр. `webapp/src/sections/today/useTodayDiaries.ts`, `useTaskActions.ts`): сервер не видит причину и считает отчёт «нашим» (`src/api/client-error-side.ts`, `unknown`). Дописать `: ${describeFailure(e)}` в каждый catch; доля `причина в отчёте не указана` — в сводке владельцу.
 - ⬜ **Справочник: 23 ссылки на исследования без строки в `sources` записи** — `bpd` (15), `protocols` (3), `techniques_timeline` (2), `vulnerable_child`, `limited_reparenting`, `self_disclosure`: исследование названо по книге, библиографии у читателя нет; дописать по книге (книги — на Mac владельца), список и потолок — `VIA_BOOK` в `shared/src/schemaTherapy/guide/citationYears.test.ts` (аудит справочника, C-4).
 - ⬜ **Справочник: у шаблона пути `brief50` в `sources` одни метки `[Bamelis et al., 2014]`, `[Bamelis et al., 2012]` без названий статей** — `shared/src/therapy/path/templates/brief50.ts:136`; название ставится только сверенным с источником (аудит справочника, C-3).
 - ⬜ **Владельцу: отправить сайт в Brave Search** — search.brave.com/submit-url: `schemehappens.ru/`, `kotlarewski.gr/`, `schemehappens.ru/articles` (поиск Claude идёт через Brave); шаги — `docs/open/owner.md`, «Видимость в ответах нейросетей», п. 2.
@@ -217,6 +216,7 @@
 
 ## Сделано
 
+- ✅ **Отчёты сайта о сбое без причины будят владельца и при обрыве сети** — PR #2401: `reportClientError` принимает только ошибку, готовую причину или стек (`ClientErrorPayload`, `shared/src/api/clientErrorReport.ts`, гейт типов в его тесте), все вызовы переведены; причина `invariant` в `src/api/client-error-side.ts`; доля «причина не указана» — в /stats (`src/bot/client-error-side.format.ts`).
 - ✅ **Неофициальные режимы: 18 режимов расширенного списка помечены** (#2079) — `guide/modeExtended.ts`: подпись «Расширенный список · автор, год» над названием листа, источник — первая книга полки с годом из `sources` записи; у всех 18 он есть, базовые 18 без пометки.
 - ✅ **«Схемы» в «Бланке случая»: график динамики заменён строками «Было → стало»** — `webapp/src/components/therapist/YSQDynamics.tsx`. Сделано: по каждой из топ-5 схем — первый и последний средний балл с датами и изменение стрелкой (рост — акцентом); вычисление — `ysqDynamicsRows.ts` с тестом; график и `ysqSeriesStyle` удалены (потребитель был один).
 - ✅ **«План работы»: пустой «Без фазы» как место для броска** — `webapp/src/components/therapist/plan/path/PhaseUnphased.tsx`. Сделано: пока пунктов без фазы нет, раздел появляется только во время перетаскивания строки плана — пунктирной строкой-приёмником (`usePlanDragActive` в `planDragActive.ts`); тест `PhaseUnphased.test.tsx`.

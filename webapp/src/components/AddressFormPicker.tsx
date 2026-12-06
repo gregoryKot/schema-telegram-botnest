@@ -28,9 +28,9 @@ export function AddressFormPicker({ onDone }: { onDone?: () => void } = {}) {
   useEffect(() => {
     api.getSettings()
       .then(s => { if (shouldAskAddressForm(s.addressForm)) setShow(true); else onDone?.(); })
-      .catch(() => {
+      .catch((e: unknown) => {
         // Вопрос не запирает вход: очередь идёт дальше, сбой уходит наверх (№14).
-        reportClientError({ message: 'address picker: настройки не загрузились', section: 'appshell.bootstrap' });
+        reportClientError({ message: 'address picker: настройки не загрузились', section: 'appshell.bootstrap', error: e });
         onDone?.();
       });
   }, [onDone]);

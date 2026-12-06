@@ -30,7 +30,7 @@ export function BookingForm() {
       await api.submitBooking({ name: name.trim(), contact: contact.trim(), message: message.trim() || undefined, source: leadSource(), channel, ...consentBody });
       setStatus('done');
       trackGoal('booking_submit'); trackGoal('lead_submit', { channel }); // booking_submit — все заявки; lead_submit — только простая форма (слоты: booking_intro/session)
-    } catch (err) { const st = (err as { status?: number } | null)?.status; reportClientError({ message: `lead submit failed: ${st ? `HTTP ${st}` : String(err)}`, section: 'booking' }); setStatus('error'); } // №14: тупик сообщает наверх
+    } catch (err) { reportClientError({ message: 'lead submit failed', section: 'booking', error: err }); setStatus('error'); } // №14: тупик сообщает наверх
   };
 
   if (status === 'done') return (
