@@ -11,6 +11,7 @@
 // (CABINET_FIXTURES, e2e-browser/support/therapistCabinet.ts) уходит от имени
 // терапевта с офлайн-клиентом — оба заводятся так же, свежими на каждую ручку;
 // карточку с данными (CABINET_DATA_FIXTURES, cabinetData.ts) — записи заводятся её ручками.
+// Админку (ADMIN_FIXTURES, stubAdmin.ts) — по ключу x-admin-key, сверка по форме (shapeDiff).
 // Живая база (buildRealDbTestApp, джоба `migrations`). Фейковая Prisma тут не
 // годится: на ней часть ручек отвечает не так, как сервер.
 import { INestApplication } from '@nestjs/common';
@@ -24,6 +25,8 @@ import {
   CABINET_DATA_SEED,
   CABINET_DATA_VOLATILE,
 } from '../e2e-browser/support/cabinetData';
+import { ADMIN_FIXTURES } from '../e2e-browser/support/stubAdmin';
+import * as admin from './e2e-support/stub-contract-admin';
 import { ANALYTICS_EVENTS } from '../src/analytics/analytics.constants';
 import { LoginTicketService } from '../src/auth/login-ticket/login-ticket.service';
 import { TestApp } from './e2e-support/build-test-app';
@@ -146,6 +149,7 @@ describe('заглушка браузерного смока ↔ настоящ�
 
   beforeAll(async () => {
     // Всегда живая база, не по флагу окружения: на фейке спек ничего не доказывает.
+    process.env.ADMIN_BOOKING_KEY = admin.ADMIN_KEY; // ConfigService читает env при сборке
     ({ app, prisma } = await buildRealDbTestApp());
     await cleanupOwnershipFixtures(prisma, allIds);
   });
@@ -277,5 +281,16 @@ describe('заглушка браузерного смока ↔ настоящ�
     const made = await c.post(seed.path, seed.body);
     expect({ key, status: made.status }).toEqual({ key, status: 201 });
     await expectLikeStub(key, fixture, { path: c.pathOf(key), token: c.token });
+  });
+
+  // Админка: значения зависят от env и сида базы — сверяются ключи и типы полей.
+  it.each(Object.entries(ADMIN_FIXTURES))('админка: %s', async (key, stub) => {
+    const res = await admin.getAsAdmin(app, key);
+    const got = [key, res.status, admin.shapeDiff(res.body, stub)];
+    expect(got).toEqual([key, 200, []]);
+  });
+  it('сверка формы ловит расхождение', () => {
+    expect(admin.shapeDiff({}, [])).toHaveLength(1);
+    expect(admin.shapeDiff([{ a: 1, b: 2 }], [{ a: '1' }])).toHaveLength(2);
   });
 });

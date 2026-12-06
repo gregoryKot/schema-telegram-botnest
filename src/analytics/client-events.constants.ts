@@ -67,6 +67,7 @@ export const CLIENT_ANALYTICS_EVENTS = [
   'guide_client_context_open',
   'guide_concept_add',
   'guide_concept_remove',
+  'guide_plan_client_open',
   'therapy_plan_item_added',
   'therapy_plan_item_status',
   'therapy_path_created',

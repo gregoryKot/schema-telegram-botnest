@@ -165,6 +165,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'guide_client_context_open',
       'guide_concept_add',
       'guide_concept_remove',
+      'guide_plan_client_open',
       'guide_mark_added',
     ],
   },

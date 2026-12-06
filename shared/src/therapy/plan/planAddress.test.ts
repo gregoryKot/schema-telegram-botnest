@@ -8,7 +8,11 @@ import {
 // Один искатель на файл: статьи вида собираются один раз, а не на каждый адрес.
 const resolveAddress = createAddressResolver();
 import { GUIDE_CHANNELS } from './planItem';
-import { legacyPlanSourceAddress, planItemAddress } from './planAddress';
+import {
+  legacyPlanSourceAddress,
+  planAddressArticle,
+  planItemAddress,
+} from './planAddress';
 
 // Поля, которые кнопки «В план» писали в старый источник (guidePlan.ts до адресов).
 const OLD_FIELDS = [
@@ -103,5 +107,21 @@ describe('planItemAddress', () => {
       'mode:vulnerable_child/cognitive',
     );
     expect(planItemAddress({ sourceAddress: null, source: null })).toBeNull();
+  });
+});
+
+describe('planAddressArticle: адрес пункта → запись справочника', () => {
+  it('адрес раздела — вид и id записи', () => {
+    expect(planAddressArticle('technique:chairwork/when')).toBe(
+      'technique:chairwork',
+    );
+    expect(planAddressArticle('schema:subjugation/coping.surrender')).toBe(
+      'schema:subjugation',
+    );
+  });
+
+  it('не адрес — null', () => {
+    expect(planAddressArticle('chairwork')).toBeNull();
+    expect(planAddressArticle('alien:x/y')).toBeNull();
   });
 });
