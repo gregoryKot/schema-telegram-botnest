@@ -231,7 +231,7 @@
 
 ## Сделано
 
-- ✅ **Связи кабинета, CL19:** открытая запись сессии (`?session=<id>`) и пункт плана (`?item=<id>`) в адресе карточки — `clientObjectParam.ts`, `sessionFocus.ts`, `plan/usePlanItemFocus.ts`; «Из плана» в записи ведёт к пункту; нет объекта — просто вкладка; тесты `clientObjectParam.test.ts`, `clientObjectParam.open.test.tsx`.
+- ✅ **Связи кабинета, CL19:** открытая запись сессии (`?session=<id>`) и пункт плана (`?item=<id>`) в адресе карточки — `clientObjectParam.ts`, `sessionFocus.ts`, `plan/usePlanItemFocus.ts`; «Из плана» в записи ведёт к пункту; нет объекта — просто вкладка; тесты `clientObjectParam.test.ts`, `clientObjectParam.open.test.tsx` (#2358).
 
 - ✅ **Связи кабинета, CL20:** «Записи клиента» без ссылок в концептуализацию и план — сделано в PR #2354: раскрытая запись показывает чипы своих схем и режима (`NoteCard.tsx`, `noteTerms` в `notesModel.ts`), чип открывает лист справочника через `GuideTermScope`; «В план» — с рубрик листа (у записи клиента своего в planRegistry нет); тест `ClientNotesTab.links.test.tsx`.
 
