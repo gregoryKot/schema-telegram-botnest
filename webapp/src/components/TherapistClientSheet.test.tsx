@@ -655,10 +655,11 @@ describe('TherapistClientSheet — насыщенная карточка кли�
     await screen.findByText('старая версия');
   });
 
-  it('«Схемы» с двумя прохождениями рисует график динамики и таблицу с дельтой', async () => {
+  it('«Схемы» с двумя прохождениями показывает «было → стало» и таблицу с дельтой', async () => {
     await openAnna();
     fireEvent.click(screen.getByRole('tab', { name: /^Схемы/ }));
-    await screen.findByText('Динамика топ-5');
+    await screen.findByText('Было → стало');
+    expect(screen.getByText('↑ +0,4')).toBeTruthy(); // строка топ-5: изменение к первому замеру
     // Средний балл 4,6 (текущее) против 4,2 (предыдущее) — дельта +0,4; обе меры критерия видны.
     expect(screen.getByText('+0,4 к прошлому разу')).toBeTruthy();
     expect(screen.getByText('4,6')).toBeTruthy();
