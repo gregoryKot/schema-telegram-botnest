@@ -230,7 +230,7 @@
 
 ## Сделано
 
-- ✅ **Связи кабинета, CL18:** поиск кабинета ⌘K находит пункты плана, выданные задания и карты режимов по заголовку (`webapp/src/components/commandPalette/caseworkRows.ts`, заголовки — в ответе concept-index, `src/therapy/casework-titles.ts`); строка ведёт на вкладку карточки. Сделано: PR #PRNUM. Адрес до самого объекта — за CL19.
+- ✅ **Связи кабинета, CL18:** поиск кабинета ⌘K находит пункты плана, выданные задания и карты режимов по заголовку (`webapp/src/components/commandPalette/caseworkRows.ts`, заголовки — в ответе concept-index, `src/therapy/casework-titles.ts`); строка ведёт на вкладку карточки. Сделано: PR #2359. Адрес до самого объекта — за CL19.
 - ✅ **Связи кабинета, CL20:** «Записи клиента» без ссылок в концептуализацию и план — сделано в PR #2354: раскрытая запись показывает чипы своих схем и режима (`NoteCard.tsx`, `noteTerms` в `notesModel.ts`), чип открывает лист справочника через `GuideTermScope`; «В план» — с рубрик листа (у записи клиента своего в planRegistry нет); тест `ClientNotesTab.links.test.tsx`.
 
 - ✅ **Мастера дневника и трекер без ловушки фокуса** — `SchemaEntrySheet`, `ModeEntrySheet`, `GratitudeEntrySheet`, выбор режима (`ModeSelectScreen` в листе записи) и `TrackerOverlay` держат Tab внутри и возвращают фокус на открыватель: общий `webapp/src/components/FocusTrap.tsx` (бывший `QuickEntryFocusTrap`) корнем каждой ветки рендера; доказано `e2e-browser/focus-gap.spec.ts` (шаги «держит фокус») и `FocusTrap.test.tsx` (PR #2356).
