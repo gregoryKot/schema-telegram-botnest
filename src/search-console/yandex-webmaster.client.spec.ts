@@ -117,7 +117,7 @@ describe('fetchYandexSnapshot', () => {
     const snap = await fetchYandexSnapshot('tok', { fetchImpl: f, now });
     expect(snap.status).toBe('error');
     expect(snap.error).toMatch(/^шаг «список сайтов»: Яндекс не пускает/);
-    expect(snap.error).toContain('«Получение информации о сайтах»');
+    expect(snap.error).toContain('webmaster:verify');
   });
 
   it('HOST_NOT_VERIFIED с 403 у сайта — пометка у сайта, источник жив', async () => {
