@@ -4,8 +4,6 @@
 export const SKIP: Record<string, string> = {
   'address-form-picker':
     'первый вход: стаб отдаёт уже выбранную форму обращения',
-  'celebration-dialog':
-    'стаб POST /api/rating не отдаёт streak при allDone (сервер отдаёт): праздник не наступает',
   'check-in-sheet':
     'нужен просроченный план в GET /api/plan/pending: в clientData.ts планов нет',
   'consent-screen': 'первый вход: стаб отдаёт принятые согласия',
@@ -40,8 +38,10 @@ export const SKIP: Record<string, string> = {
   'ysq-data-delete-button':
     'нужен пройденный тест: GET /api/ysq-result в стабе null',
   'step-up-dialog': 'нужен аккаунт с 2FA',
+  'former-clients-sheet':
+    'нужен бывший клиент: без него плитки «Бывшие клиенты» в кабинете нет (former-clients пуст)',
   'former-client-card':
-    'нет фикстуры GET /api/therapy/former-clients: стаб отвечает 404',
+    'открывается из листа «Бывшие клиенты» (см. former-clients-sheet)',
   'mode-map-banner':
     'нужна карта от терапевта: GET /api/therapy/my-mode-maps в стабе пуст',
   'share-pick-sheet':

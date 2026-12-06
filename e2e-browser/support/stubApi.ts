@@ -14,7 +14,8 @@
 // смок принимал за страницу.
 import type { Page } from '@playwright/test';
 import { localDateStr, todayStr } from '../../shared/src/utils/format';
-import { FIXTURES, STATUS, STUB_NEEDS } from './stubFixtures';
+import { FIXTURES, STATUS } from './stubFixtures';
+import { ratingReply, type RatingBody } from './stubRating';
 import { handlePublicRoute } from './stubPublic';
 import { handleTherapyRoute, type StubTherapyHandle } from './stubTherapy';
 import {
@@ -100,19 +101,11 @@ export async function stubApi(
       const day = url.searchParams.get('date') ?? todayStr();
       return reply(200, ratingsByDay.get(day) ?? {});
     }
-    if (key === 'POST /api/rating') {
-      const body = req.postDataJSON() as {
-        needId: string;
-        value: number;
-        date?: string;
-      };
-      const date = body.date ?? todayStr();
-      const day = { ...ratingsByDay.get(date), [body.needId]: body.value };
-      ratingsByDay.set(date, day);
-      const allDone =
-        date === todayStr() && Object.keys(day).length === STUB_NEEDS.length;
-      return reply(201, { ok: true, allDone });
-    }
+    if (key === 'POST /api/rating')
+      return reply(
+        201,
+        ratingReply(ratingsByDay, req.postDataJSON() as RatingBody),
+      );
     // src/bot/bot.rating-history.ts getHistoryRatings: дни окна `days`
     // (по умолчанию 7), только с оценками, свежие первыми.
     if (key === 'GET /api/history') {

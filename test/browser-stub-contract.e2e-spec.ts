@@ -28,6 +28,7 @@ import {
 } from '../e2e-browser/support/cabinetData';
 import {
   CLIENT_DATA_VOLATILE,
+  LAST_RATING,
   clientDataFixtures,
   clientDataSeed,
 } from '../e2e-browser/support/clientData';
@@ -102,6 +103,7 @@ const BODIES: Record<string, unknown> = {
   // deviceCode подставляется из настоящего старта: на неизвестный код сервер
   // отвечает expired, а стаб изображает билет, который ещё никто не подтвердил.
   'POST /api/auth/ticket/poll': {},
+  'POST /api/rating': LAST_RATING, // финал дня клиента с данными (clientData.ts)
   'POST /api/therapy/therapist-view': { on: true }, // переключатель «Клиент / Терапевт»
 };
 
