@@ -35,7 +35,7 @@ export function TechniqueSheet({ technique: t, usages = [], mark, onPlan, onOpen
   return (
     <GuidePage
       label={t.approach ? `Из другого подхода · ${t.approach}` : 'Техника'} title={t.name} lede={t.summary} onClose={onClose} backRef={backRef}
-      look={techniqueGuideLook(t)} badge={<GuideClientBadge />} more={t.more} sources={t.sources}
+      look={techniqueGuideLook(t)} badge={<GuideClientBadge technique={t.id} />} more={t.more} sources={t.sources}
       alert={(
         <>
           {onPlan && (

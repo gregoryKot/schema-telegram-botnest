@@ -35,6 +35,30 @@ async function openCardWithData(page: Page, api: StubApiHandle): Promise<void> {
   await expect(page.getByText(DATA_TASK_TEXT).first()).toBeVisible();
 }
 
+/** Куда уходит фокус за 15 нажатий Tab вне листа с этим aria-label (пусто — трап держит). */
+async function tabsOutside(page: Page, label: string): Promise<string[]> {
+  const outside: string[] = [];
+  for (let i = 0; i < 15; i += 1) {
+    await page.keyboard.press('Tab');
+    const where = await page.evaluate((l) => {
+      const el = document.activeElement;
+      return el?.closest(`[role="dialog"][aria-label="${l}"]`)
+        ? null
+        : (el?.textContent ?? '').trim().slice(0, 30) || el?.tagName || '';
+    }, label);
+    if (where !== null) outside.push(where);
+  }
+  return outside;
+}
+
+// Мастера дневника из листа записи: тег → «Заполнить подробно →»; выбор режима — тег «Режим» → «Дальше».
+const DIARY_WIZARDS: [string, string, boolean][] = [
+  ['Схема', 'Дневник схем', true],
+  ['Режим', 'Дневник режимов', true],
+  ['Благодарность', 'Дневник благодарности', true],
+  ['Режим', 'Дневник режимов', false],
+];
+
 for (const width of [390, 1280]) {
   test.describe(`рамка фокуса не вплотную к тексту, ${width}px`, () => {
     test.use({ viewport: { width, height: 844 } });
@@ -50,18 +74,38 @@ for (const width of [390, 1280]) {
       ).toBeVisible();
       expect(await tabWalkGaps(page)).toEqual([]);
       // Лист держит фокус: ни один Tab не уводит в фон (навигация, «Поговорить →»).
-      const outside: string[] = [];
-      for (let i = 0; i < 15; i += 1) {
-        await page.keyboard.press('Tab');
-        const where = await page.evaluate(() => {
-          const el = document.activeElement;
-          return el?.closest('[role="dialog"][aria-label="Дневник"]')
-            ? null
-            : (el?.textContent ?? '').trim().slice(0, 30) || el?.tagName || '';
-        });
-        if (where !== null) outside.push(where);
-      }
-      expect(outside).toEqual([]);
+      expect(await tabsOutside(page, 'Дневник')).toEqual([]);
+    });
+
+    for (const [tag, label, detailed] of DIARY_WIZARDS) {
+      test(`${label} (${detailed ? 'мастер' : 'выбор режима'}) держит фокус`, async ({
+        page,
+      }) => {
+        await page.goto('/diary');
+        await page.getByRole('button', { name: 'Записать' }).first().click();
+        await page.getByRole('radio', { name: tag }).click();
+        if (detailed) {
+          await page
+            .getByRole('button', { name: 'Заполнить подробно →' })
+            .click();
+        } else {
+          await page
+            .getByPlaceholder(/Можно одним предложением/)
+            .fill('Тяжёлый разговор с коллегой');
+          await page.getByRole('button', { name: 'Дальше' }).click();
+        }
+        await expect(page.getByRole('dialog', { name: label })).toBeVisible();
+        expect(await tabsOutside(page, label)).toEqual([]);
+      });
+    }
+
+    test('трекер потребностей держит фокус', async ({ page }) => {
+      await page.goto('/today');
+      await page.getByRole('button', { name: /^Трекер/ }).click();
+      await expect(
+        page.getByRole('dialog', { name: 'Трекер потребностей' }),
+      ).toBeVisible();
+      expect(await tabsOutside(page, 'Трекер потребностей')).toEqual([]);
     });
 
     test('форма нового задания', async ({ page, api }) => {

@@ -182,12 +182,16 @@ const CONCEPT_KIND: ViewLinks = {
   add: at('webapp/src/components/therapist/guide/useDetailConceptAdd.ts'),
   remove: at('webapp/src/components/therapist/guide/GuideClientsBlock.tsx'),
   openSource: GUIDE_IS_SOURCE,
-  extra: { inPlan: hole('CL12') },
+  extra: {
+    inPlan: at('webapp/src/components/therapist/guide/GuidePlanClients.tsx'),
+  },
 };
-/** Виды, которые из справочника идут только в план: снять можно в «Плане работы», лист не знает, у кого запись. */
+/** Виды, которые из справочника идут только в план: снимают в «Плане работы», туда ведёт «В плане у» листа. */
 const PLAN_KIND: ViewLinks = {
   add: at('webapp/src/components/therapist/guide/guidePlanAction.tsx'),
-  remove: hole('CL12'),
+  remove: why(
+    'пункт снимают в «Плане работы» клиента: туда ведёт «В плане у» на листе (GuidePlanClients.tsx)',
+  ),
   openSource: GUIDE_IS_SOURCE,
   extra: {
     concept: why(
