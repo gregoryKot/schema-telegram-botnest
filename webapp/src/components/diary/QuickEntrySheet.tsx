@@ -9,7 +9,7 @@ import { ModeSelectScreen } from './ModeSelectScreen';
 import { QuickWriteStep } from './quickEntry/QuickWriteStep';
 import { QuickSchemaStep } from './quickEntry/QuickSchemaStep';
 import { QuickDone } from './quickEntry/QuickDone';
-import { QuickEntryFocusTrap } from './quickEntry/QuickEntryFocusTrap';
+import { FocusTrap } from '../FocusTrap';
 import { detectCrisisAny } from '../../utils/crisisMarkers';
 import { useQuickEntry } from './quickEntry/useQuickEntry';
 import { useActiveSchemaIds } from './quickEntry/useActiveSchemaIds';
@@ -68,11 +68,11 @@ export function QuickEntrySheet({ onClose, onSaved }: Props) {
       onSave={async (date, items, base) => { await api.createGratitudeDiary(date, items, base); onWizardSaved(); }}
     />
   );
-  if (q.stage === 'mode') return <ModeSelectScreen modeId="" crisis={crisis} onPick={q.saveMode} onBack={() => q.setStage('write')} />;
+  if (q.stage === 'mode') return <FocusTrap label="Дневник режимов"><ModeSelectScreen modeId="" crisis={crisis} onPick={q.saveMode} onBack={() => q.setStage('write')} /></FocusTrap>;
 
   return (
     <div className="tk2-overlay qe-sheet" role="dialog" aria-modal="true" aria-label="Дневник">
-      <QuickEntryFocusTrap>
+      <FocusTrap>
         {q.stage === 'write' && (
           <QuickWriteStep
             text={q.text}
@@ -96,7 +96,7 @@ export function QuickEntrySheet({ onClose, onSaved }: Props) {
           />
         )}
         {q.stage === 'done' && <QuickDone saved={q.saved} crisis={q.crisis} onHome={goBack} onAgain={q.restart} />}
-      </QuickEntryFocusTrap>
+      </FocusTrap>
     </div>
   );
 }
