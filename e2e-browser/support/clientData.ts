@@ -3,19 +3,12 @@
 // Сверку держит test/browser-stub-contract.e2e-spec.ts: те же записи заводятся настоящими ручками
 // (clientDataSeed), время и производное от дня недели сравниваются по типу.
 import type { StubApiHandle } from './stubApi';
+import { dayBack, ratingReply } from './stubRating';
 
 const DAYS = 14;
 const NEED = 'attachment';
 /** Значение по дню недели: средние дней недели различаются, «лучший день» у сервера есть. */
 const VALUES = [2, 4, 6, 8, 10, 6, 4];
-
-/** День устройства `back` дней назад, YYYY-MM-DD (сайт шлёт оценку днём устройства). */
-export function dayBack(back: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() - back);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 /** Тела POST /api/rating, которыми заводятся данные: свежие первыми. */
 export function clientDataRatings(): {
@@ -65,8 +58,22 @@ const RATED = [
   'GET /api/journey',
 ];
 
+// Финал дня: четыре оценки сегодня заведены, пятая (LAST_RATING) — ответ с серией.
+const FOUR = ['attachment', 'autonomy', 'expression', 'play'];
+export const LAST_RATING = { needId: 'limits', value: 6 };
+const dayDone = () => {
+  const byDay = new Map<string, Record<string, number>>();
+  for (const needId of FOUR) ratingReply(byDay, { needId, value: 6 });
+  return ratingReply(byDay, LAST_RATING);
+};
+
 /** Вызовы настоящих ручек, которыми сверка заводит данные ручки чтения `key`. */
 export function clientDataSeed(key: string): { path: string; body: object }[] {
+  if (key === 'POST /api/rating')
+    return FOUR.map((needId) => ({
+      path: '/api/rating',
+      body: { needId, value: 6 },
+    }));
   if (RATED.includes(key))
     return clientDataRatings().map((body) => ({ path: '/api/rating', body }));
   return [{ path: '/api/phrase-checks', body: PHRASE }];
@@ -102,6 +109,7 @@ export function clientDataFixtures(): Record<string, unknown> {
       weekDots: Array<boolean>(7).fill(true),
     },
     'GET /api/achievements': ACHIEVEMENTS,
+    'POST /api/rating': dayDone(),
     'GET /api/insights': {
       weeklyStats: [
         'attachment',
@@ -139,6 +147,7 @@ const day = 'день сервера пользователя может отл�
 /** Поля, которые сверка сравнивает по типу (путь: `*` — элемент массива). */
 export const CLIENT_DATA_VOLATILE: Record<string, Record<string, string>> = {
   'GET /api/streak': { currentStreak: day, todayDone: day, weekDots: day },
+  'POST /api/rating': { 'streak.weekDots': dow },
   'GET /api/insights': { bestDayOfWeek: dow, worstDayOfWeek: dow },
   'GET /api/journey': { 'items.*.at': day },
   'GET /api/phrase-checks': {

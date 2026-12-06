@@ -103,8 +103,7 @@ const SETTINGS = {
   therapistShareProfile: true,
   uiPrefs: {},
   notifyReachable: false,
-  // Куда уходят уведомления (src/bot/notify-channel.ts): у нового аккаунта
-  // без Telegram и без подписки в приложении — никуда.
+  // Куда уходят уведомления (src/bot/notify-channel.ts): у нового аккаунта без Telegram и подписки — никуда.
   notifyChannel: null,
   telegramLinked: false,
 };
@@ -155,6 +154,7 @@ export const FIXTURES: Record<string, unknown> = {
   'GET /api/diary/page/schema': { items: [], hasMore: false },
   'GET /api/diary/schema': [],
   'GET /api/disclaimer': { accepted: true, version: CONSENT_VERSION }, // согласие текущей редакции уже дано
+  'GET /api/flashcards': [], // exercises.controller.ts: карточек «Мне плохо» нет
   'GET /api/flashcards/count': { count: 0 }, // exercises.controller.ts: мета квадрата «Мне плохо» в «Практиках» (b14)
   'GET /api/letters': [], // exercises.controller.ts
   'GET /api/mode-notes': [], // notes.controller.ts

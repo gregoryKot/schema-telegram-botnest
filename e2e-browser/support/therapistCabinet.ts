@@ -1,7 +1,6 @@
 // Кабинет терапевта в браузерном смоке: тот же стаб формы сервера (stubApi), поверх — ответы
 // терапевту с одним офлайн-клиентом через `api.overrides` (ключ — метод и путь, как в FIXTURES).
-// Список клиентов, карточка и «Графические карты»; каждую ручку сверяет с сервером
-// test/browser-stub-contract.e2e-spec.ts: терапевт и офлайн-клиент там заводятся настоящими ручками.
+// Каждую ручку сверяет test/browser-stub-contract.e2e-spec.ts: терапевт и клиент заводятся настоящими ручками.
 import type { Page } from '@playwright/test';
 import type { StubApiHandle } from './stubApi';
 import { FIXTURES } from './stubFixtures';
@@ -45,6 +44,7 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   'POST /api/therapy/therapist-view': { ok: true },
   'GET /api/therapy/clients': [OFFLINE_CLIENT],
   'GET /api/therapy/invites': [],
+  'GET /api/therapy/former-clients': { clients: [] }, // former-clients.controller.ts: связь с офлайн-клиентом не кончилась
   'GET /api/therapy/card-claims': [],
   'GET /api/therapy/custom-modes': [],
   'GET /api/therapy/concept-index': { clients: [], titles: [] }, // офлайн-клиент в сводке Справочника не виден; пунктов, заданий и карт нет

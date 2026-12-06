@@ -28,5 +28,6 @@ export const SCREEN_DATA: Record<string, (api: StubApiHandle) => void> = {
   'phrase-history-card': withPhraseCheck,
   'note-sheet': fourToday,
   'tracker-completion': fourToday,
+  'celebration-dialog': fourToday,
   'share-card-sheet': fourToday,
 };
