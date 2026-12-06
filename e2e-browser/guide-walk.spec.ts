@@ -146,7 +146,12 @@ for (const size of SIZES) {
           const id = (await row.getAttribute('data-id')) ?? name;
           await row.click();
           const shot = fileSafe(`${size.width}-${sectionName}-${id}`);
-          await walkSheet(page, `${sectionName}${group} › ${name}`, found, shot);
+          await walkSheet(
+            page,
+            `${sectionName}${group} › ${name}`,
+            found,
+            shot,
+          );
           opened++;
         }
       }
