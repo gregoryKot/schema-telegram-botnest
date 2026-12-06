@@ -1,7 +1,5 @@
-// Админка в браузерном смоке (/admin, вход по ключу ADMIN_BOOKING_KEY в заголовке x-admin-key):
-// ответы ручек вкладок поверх FIXTURES через `api.overrides` (e2e-browser/focus-gap.spec.ts).
-// Форма — типы, которыми эти ответы читает сайт. Сверки с сервером, как у FIXTURES, нет: ответы
-// зависят от env (status) и от сида базы (фразы канала, статьи) — значение не воспроизвести.
+// Админка в смоке (/admin, ключ ADMIN_BOOKING_KEY в x-admin-key) поверх FIXTURES (focus-gap.spec.ts).
+// Ответы зависят от env и сида базы: сверка с сервером по форме (test/browser-stub-contract.e2e-spec.ts).
 import type {
   AdminBooking,
   AdminBookingStatus,
@@ -50,6 +48,7 @@ const prices: SessionOption[] = [
     label: 'Знакомство',
     durationMin: 15,
     price: 0,
+    prices: { RUB: 0, ILS: 0, EUR: 0, USD: 0 },
     note: '',
   },
   {
@@ -57,6 +56,7 @@ const prices: SessionOption[] = [
     label: 'Сессия',
     durationMin: 50,
     price: 5000,
+    prices: { RUB: 5000, ILS: 200, EUR: 50, USD: 55 },
     note: '',
   },
 ];
@@ -97,7 +97,7 @@ const overview: AdminOverview = {
     { id: 'tracker', title: 'Трекер потребностей', events: 20, users: 4 },
   ],
 };
-const article: Article = {
+const article: Article & { createdAt: string; updatedAt: string } = {
   id: 1,
   slug: 'kritik',
   title: 'Внутренний Критик',
@@ -106,6 +106,8 @@ const article: Article = {
   readMin: 5,
   diagramKey: null,
   content: 'Текст статьи.',
+  createdAt: '2026-11-01T00:00:00.000Z',
+  updatedAt: '2026-11-01T00:00:00.000Z',
 };
 const phrase: HealthyAdultPhrase = {
   id: 1,
