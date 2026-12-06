@@ -149,12 +149,12 @@ describe('ClientConceptTab: «Бланк случая»', () => {
     expect(screen.getByRole('dialog', { name: 'Судья' })).toBeTruthy();
   });
 
-  it('тап по схеме открывает её лист: герой, редактор «У клиента», правка уходит патчем schemaLinks; «Закрыть» снимает лист', async () => {
+  it('тап по схеме открывает её лист: герой, вкладка с именем «Анна», правка уходит патчем schemaLinks; «Закрыть» снимает лист', async () => {
     await openTab(concept());
     fireEvent.click(within(section('Схемы')).getByText('Неуспешность'));
     const sheet = screen.getByRole('dialog', { name: 'Неуспешность' });
     expect(within(sheet).getByRole('heading', { name: 'Неуспешность' })).toBeTruthy();
-    expect(within(sheet).getByRole('tab', { name: 'У клиента' }).getAttribute('aria-selected')).toBe('true');
+    expect(within(sheet).getByRole('tab', { name: 'Анна' }).getAttribute('aria-selected')).toBe('true');
     fireEvent.change(within(sheet).getByLabelText('Во что человек верит'), { target: { value: 'Я хуже других' } });
     const sent = () => mockApi.saveConceptualization.mock.calls.flatMap((c) => (c[1] as { schemaLinksPatch?: { upsert: { belief: string }[] } }).schemaLinksPatch?.upsert ?? []);
     await vi.waitFor(() => expect(sent().map((l) => l.belief)).toContain('Я хуже других'), { timeout: 3000 });

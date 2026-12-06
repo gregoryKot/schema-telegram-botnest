@@ -16,6 +16,7 @@ import { GuideLinkRows } from '../guide/GuideLinkRows';
 import { GuideSection } from '../guide/GuideSection';
 import { modeGuideLook, schemaGuideLook } from '../guide/guideLook';
 import { useGuideTermOpen } from '../guide/guideTermContext';
+import { conceptClientName, modeAliasNote, recordParts, recordSheetLabel } from './conceptClientName';
 import { linkedRecords, type RecordRef } from './conceptTabModel';
 import type { ConceptRecords } from './useConceptRecords';
 
@@ -25,12 +26,11 @@ interface Props {
 }
 
 type Part = 'client' | 'method';
-const PARTS = [{ id: 'client' as const, label: 'У клиента' }, { id: 'method' as const, label: 'В методе' }];
 
-// Запись клиента листом справочника (панель справа, на телефоне — весь экран): герой со знаком, вкладки «У клиента»
-// (прежний редактор полей записи — тот же путь правки, что у листа «Схема») и «В методе» (что обычно делают в методе).
+// Запись клиента листом справочника: вкладка с именем клиента (редактор полей, путь правки листа «Схема») и «В методе».
 export function ConceptRecordSheet({ record, detail, records, onOpen, onClose, guide }: Props) {
   const [part, setPart] = useState<Part>('client');
+  const name = conceptClientName(detail.selectedClient);
   const backRef = useRef<SheetBack | null>(null);
   const openRef = useGuideTermOpen();
   // Справочник и соседняя запись открываются, когда этот лист уже снят: лист не остаётся в истории и не ложится поверх.
@@ -47,15 +47,15 @@ export function ConceptRecordSheet({ record, detail, records, onOpen, onClose, g
   const linkKind = isSchema ? 'mode' : 'schema';
   const linked = linkedRecords(record, graph).flatMap((id) => all.filter((r) => r.kind === linkKind && r.id === id));
   return (
-    <ConceptFullscreenSheet title={item.title} label={isSchema ? 'Схема · у клиента' : 'Режим · у клиента'} column={680} closeLabel="Закрыть" onClose={onClose} backRef={backRef} panel>
+    <ConceptFullscreenSheet title={item.title} label={recordSheetLabel(record.kind, name)} column={680} closeLabel="Закрыть" onClose={onClose} backRef={backRef} panel>
       <div className="gd-page tcp-sheet" style={look ? { '--h': look.hue } as CSSProperties : undefined}>
         <div className="gd-hero">
           <h2 className="pp-hero-title">{item.title}</h2>
           {look?.sign && <span className="pp-paper gd-hero-art"><SignHero sign={look.sign} /></span>}
-          <p className="pp-hero-text">{isSchema ? schemaLede(record.id, item.group) : item.alias ? `${item.sub} · так режим называет клиент` : item.group}</p>
+          <p className="pp-hero-text">{isSchema ? schemaLede(record.id, item.group) : item.alias ? `${item.sub} · ${modeAliasNote(name)}` : item.group}</p>
         </div>
         <div className="gd-tabs">
-          <LineTabs tabs={PARTS} value={part} onPick={setPart} label="Разделы записи" look="fill" />
+          <LineTabs tabs={recordParts(name)} value={part} onPick={setPart} label="Разделы записи" look="fill" />
         </div>
         {part === 'client' ? (
           <>
