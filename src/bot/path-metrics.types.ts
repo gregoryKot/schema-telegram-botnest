@@ -5,4 +5,5 @@ export interface PathMetrics {
   sessionsMarked30: number; // записей итогов сессии с отмеченными пунктами плана
   shifted30: number; // раз сдвигали сроки
   drafts30: number; // черновиков пути собрано
+  printed30: number; // раз печатали путь для супервизии
 }

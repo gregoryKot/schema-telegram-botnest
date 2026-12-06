@@ -1,0 +1,19 @@
+/* Лист пути клиента для печати (префикс prt-, PathPrint.tsx): на экране не виден, при печати остаётся один он. */
+.prt-sheet { display: none; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body > :not(.prt-sheet) { display: none !important; }
+  .prt-sheet { display: block; color: var(--text); font-size: 11pt; line-height: 1.4; }
+  .prt-head h1 { font-size: 16pt; margin: 0 0 2pt; }
+  .prt-head p, .prt-term, .prt-work, .prt-state, .prt-empty { color: var(--text-sub); font-size: 9.5pt; }
+  .prt-head { margin-bottom: 10pt; }
+  .prt-phase { break-inside: avoid; margin: 0 0 10pt; }
+  .prt-phase h2 { font-size: 12.5pt; margin: 0; }
+  .prt-state { font-weight: 400; margin-left: 6pt; }
+  .prt-term, .prt-goal, .prt-empty { margin: 1pt 0; }
+  .prt-items { margin: 3pt 0 0; padding-left: 14pt; }
+  .prt-items li { margin: 1.5pt 0; }
+  .prt-status { font-weight: 600; }
+  .prt-work { display: block; }
+}

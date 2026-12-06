@@ -43,6 +43,11 @@ export function trackPathDraftBuilt(api: PathTracker, picked: number): void {
   api.trackEvent('therapy_path_draft_built', { picked });
 }
 
+/** Лист пути открыт на печать; phases — сколько в пути фаз. */
+export function trackPathPrinted(api: PathTracker, phases: number): void {
+  api.trackEvent('therapy_path_printed', { phases });
+}
+
 /** В итогах сессии сохранены отметки пунктов плана; 0 не шлётся. */
 export function trackPlanSessionMarked(api: PathTracker, items: number): void {
   if (items > 0) api.trackEvent('therapy_plan_session_marked', { items });
