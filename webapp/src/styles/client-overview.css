@@ -3,9 +3,8 @@
 .ov-wide { grid-column: 1 / -1; }
 /* Действие пустой карточки — по тексту: колонка .tb-col тянет детей. */
 .tk-ov > .tb-col > .ds-link { align-self: flex-start; min-height: 44px; }
-/* Ссылка-действие на «Обзоре» одна: .ds-link акцентом, кегль --fs-small; «Показать целиком», «Все записи» — она же.
+/* Ссылка-действие на «Обзоре» одна: .ds-link акцентом (кегль — из cabinet.css); «Показать целиком», «Все записи» — она же.
    Подписи заголовков и правое значение строк — --text-sub: --text-faint мелким кеглем читался с трудом. */
-.tk-ov .ds-link { font-size: var(--fs-small); }
 .tk-ov .ds-link.tcp-more { color: var(--accent); }
 .tk-ov .ds-link.tcp-more:hover { color: var(--accent-hi); }
 .tk-ov .tcp-blank-h small, .tk-ov .tcp-row-r:not(.is-att) { color: var(--text-sub); }
