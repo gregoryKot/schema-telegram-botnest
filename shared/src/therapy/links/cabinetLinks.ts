@@ -179,10 +179,7 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
     add: CLIENT_WRITES,
     remove: CLIENT_WRITES,
     openSource: at('webapp/src/components/therapist/NoteCard.tsx'),
-    extra: {
-      guideTerms: GUIDE_TERMS,
-      inPlan: why('в план — с рубрик листа режима и схемы'),
-    },
+    extra: { guideTerms: GUIDE_TERMS, inPlan: why('в план — с рубрик листа режима и схемы') },
   },
 };
 
