@@ -147,3 +147,64 @@ describe('агрегаты админки в базе = прежний расч�
     expect(await countDistinctActiveSince(prisma, '2999-01-01')).toBe(0);
   });
 });
+
+// Окна админки — дни МСК строкой, `AppActivity.date` — день человека строкой
+// (так пишет recordActivity): сравнение строк, момент времени не участвует.
+describe('заходы на границе суток считаются по дню человека', () => {
+  const V = 999_000_710_011n; // Владивосток, UTC+10
+  const W = 999_000_710_012n; // Богота, UTC−5
+  let prisma: PrismaService;
+  let q: AdminAnalyticsQueries;
+  // 15:30Z — в МСК 18:30 9-го, во Владивостоке уже 01:30 10-го.
+  const atV = new Date('2037-03-09T15:30:00Z');
+  // 02:00Z — в МСК 05:00 10-го, в Боготе ещё 21:00 9-го.
+  const atW = new Date('2037-03-10T02:00:00Z');
+
+  beforeAll(async () => {
+    prisma = new PrismaService();
+    await prisma.$connect();
+    q = new AdminAnalyticsQueries(prisma);
+    await prisma.user.deleteMany({ where: { id: { in: [V, W] } } });
+    await prisma.user.createMany({ data: [{ id: V }, { id: W }] });
+    await prisma.appActivity.createMany({
+      data: [
+        { userId: V, date: localDate('Asia/Vladivostok', atV) },
+        { userId: W, date: localDate('America/Bogota', atW) },
+      ],
+    });
+  });
+
+  afterAll(async () => {
+    await prisma.user.deleteMany({ where: { id: { in: [V, W] } } });
+    await prisma.$disconnect();
+  });
+
+  it('день в окне — день человека, а не МСК', async () => {
+    expect(localDate(REPORT_TZ, atV)).toBe('2037-03-09');
+    expect(localDate(REPORT_TZ, atW)).toBe('2037-03-10');
+    const perDay = await q.activePerDay('2037-03-09', '2037-03-10');
+    expect(Object.fromEntries(perDay)).toEqual({
+      '2037-03-09': 1,
+      '2037-03-10': 1,
+    });
+    const info = await q.activityOf([V, W], '2037-03-10');
+    expect(info.get(String(V))).toEqual({
+      activeDays: 1,
+      lastActive: '2037-03-10',
+    });
+    expect(info.get(String(W))).toEqual({
+      activeDays: 0,
+      lastActive: '2037-03-09',
+    });
+    expect(await q.distinctActiveSince('2037-03-10')).toBe(1);
+    expect(await q.distinctActiveSince('2037-03-09')).toBe(2);
+  });
+
+  it('день человека позже МСК входит в окно, когда до него дошла МСК', async () => {
+    const today = localDate(REPORT_TZ, atV);
+    const dates = windowDates(1, today);
+    const perDay = await q.activePerDay(dates[0], today);
+    expect(perDay.get('2037-03-10')).toBeUndefined();
+    expect(perDay.get('2037-03-09')).toBe(1);
+  });
+});
