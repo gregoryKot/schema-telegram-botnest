@@ -17,7 +17,6 @@ export type ModelLinks = Links<
 
 const at = (where: string): LinkRule => ({ where });
 const why = (intended: string): LinkRule => ({ intended });
-const hole = (code: `CL${number}`): LinkRule => ({ hole: code });
 const cab = (file: string): LinkRule =>
   at(`webapp/src/components/therapist/${file}`);
 
