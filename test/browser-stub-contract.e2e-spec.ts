@@ -32,6 +32,7 @@ import {
   clientDataFixtures,
   clientDataSeed,
 } from '../e2e-browser/support/clientData';
+import { FIRST_ENTRY } from '../e2e-browser/support/firstEntryData';
 import { ADMIN_FIXTURES } from '../e2e-browser/support/stubAdmin';
 import * as admin from './e2e-support/stub-contract-admin';
 import { ANALYTICS_EVENTS } from '../src/analytics/analytics.constants';
@@ -75,6 +76,15 @@ const VOLATILE: Record<string, Record<string, string>> = {
     deviceCode: 'случайные 64 hex на каждый билет',
     userCode: 'случайный код подтверждения на каждый билет',
   },
+  'POST /api/diary/mode': {
+    id: 'autoincrement: номер выдаёт база',
+    userId: 'id пользователя кейса: у каждой ручки свой',
+    createdAt: 'время записи',
+  },
+  'POST /api/safe-place': {
+    userId: 'id пользователя кейса: у каждой ручки свой',
+    updatedAt: 'время записи',
+  },
   'GET /api/therapy/clients': {
     '*.telegramId': 'офлайн-клиент — минус id связи, его выдаёт база',
     '*.urlCode': 'случайный код адреса карточки',
@@ -103,6 +113,8 @@ const BODIES: Record<string, unknown> = {
   // deviceCode подставляется из настоящего старта: на неизвестный код сервер
   // отвечает expired, а стаб изображает билет, который ещё никто не подтвердил.
   'POST /api/auth/ticket/poll': {},
+  'POST /api/diary/mode': { modeId: 'vulnerable_child', situation: 'Спор' },
+  'POST /api/safe-place': { description: 'Дача. Вижу: Веранда' },
   'POST /api/rating': LAST_RATING, // финал дня клиента с данными (clientData.ts)
   'POST /api/therapy/therapist-view': { on: true }, // переключатель «Клиент / Терапевт»
 };
@@ -158,9 +170,14 @@ describe('заглушка браузерного смока ↔ настоящ�
     ([key, fixture], i) =>
       [key, fixture, BASE + 3_000n + BigInt(i + 1)] as const,
   );
+  const firstEntry = Object.entries(FIRST_ENTRY).map(
+    ([key, { fixture, user }], i) =>
+      [key, fixture, user, BASE + 4_000n + BigInt(i + 1)] as const,
+  );
   const allIds = [
     ...ids,
     ...[...cabinet, ...cabinetData, ...clientData].map(([, , id]) => id),
+    ...firstEntry.map(([, , , id]) => id),
   ];
 
   beforeAll(async () => {
@@ -331,6 +348,24 @@ describe('заглушка браузерного смока ↔ настоящ�
     },
     30_000,
   );
+
+  // Первый вход: у пользователя нет формы обращения или согласий (FIRST_ENTRY).
+  it.each(firstEntry)('первый вход: %s', async (key, fixture, user, userId) => {
+    await prisma.user.create({
+      data: {
+        id: userId,
+        role: 'CLIENT',
+        addressForm: 'ty',
+        disclaimerAccepted: true,
+        consentVersion: CONSENT_VERSION,
+        ...user,
+      },
+    });
+    await expectLikeStub(key, fixture, {
+      path: key.split(' ')[1],
+      token: signAccessToken(userId, secret()),
+    });
+  });
 
   // Админка: значения зависят от env и сида базы — сверяются ключи и типы полей.
   it.each(Object.entries(ADMIN_FIXTURES))('админка: %s', async (key, stub) => {

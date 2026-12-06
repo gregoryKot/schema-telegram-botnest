@@ -2,6 +2,10 @@
 // положить в стаб до перехода. Данные — формы сервера, сверку держит browser-stub-contract.
 import type { StubApiHandle } from './stubApi';
 import { todayStr } from '../../shared/src/utils/format';
+import { withNoAddressForm, withNoConsent } from './firstEntryData';
+import { withChildhood } from './clientDataChildhood';
+import { withPlans } from './clientDataPlans';
+import { withPatterns, withYsq } from './clientDataYsq';
 import { withPhraseCheck, withRatings } from './clientData';
 
 const rated = withRatings;
@@ -15,6 +19,22 @@ const fourToday = (api: StubApiHandle) =>
   });
 
 export const SCREEN_DATA: Record<string, (api: StubApiHandle) => void> = {
+  'ysq-data-delete-button': withYsq,
+  'pattern-sheet': withPatterns,
+  'mode-about-sheet': withPatterns,
+  'schema-detail-sheet': withPatterns,
+  'check-in-sheet': (api) => {
+    rated(api);
+    withPlans(api);
+  },
+  'history-confirm-dialog': withPlans,
+  'address-form-picker': withNoAddressForm,
+  'consent-screen': withNoConsent,
+  'childhood-result': withChildhood,
+  'childhood-delete-dialog': withChildhood,
+  'therapist-sections': (api) => {
+    api.therapy.connected = true;
+  },
   'history-sheet': rated,
   'need-history-sheet': rated,
   'index-info-sheet': rated,
