@@ -43,6 +43,10 @@ describe('DigestChips: знак у первого чипа серии', () => {
       { text: 'Тоже без знака' },
     ] as DigestItem[];
     const { container } = render(withPaper(<DigestChips items={items} />));
+    // группа «есть опора» — с новой строки, перед первой подписью переноса нет
+    const line = container.querySelector('.cg-line')!;
+    expect(line.querySelectorAll(':scope > br')).toHaveLength(1);
+    expect(line.querySelector(':scope > br')!.nextElementSibling!.textContent).toContain('есть опора');
     expect(tags(container)).toEqual([
       ['Привязанность', 'leaf'],
       ['Привязанность', 'leaf'],
