@@ -29,7 +29,7 @@ export function ExportSummaryModal({
       <pre className="st-pre">
         {text}
       </pre>
-      <button className={`ds-btn${copy.failed ? ' ds-btn--secondary st-btn-danger' : ''} st-block`} onClick={() => void copy.copy(text)}>
+      <button className={copy.failed ? 'ds-link ds-link--danger st-act' : 'ds-btn'} onClick={() => void copy.copy(text)}>
         {label}
       </button>
     </InfoModal>
