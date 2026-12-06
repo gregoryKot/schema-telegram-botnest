@@ -46,7 +46,11 @@ export function PathPrint({ client, path, items, work }: Props) {
     return () => window.removeEventListener('afterprint', done);
   }, [printing]);
 
-  const start = () => { trackPathPrinted(api, path.phases.length); setPrinting(true); };
+  // Без `afterprint` (часть мобильных веб-вью) лист остаётся в body — повторное нажатие печатает его снова.
+  const start = () => {
+    trackPathPrinted(api, path.phases.length);
+    if (printing) window.print(); else setPrinting(true);
+  };
   const sheet = printing ? buildPathPrintSheet(client, path, items, work, templates) : null;
 
   return (

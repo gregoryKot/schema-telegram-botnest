@@ -13,7 +13,7 @@ const path: TherapyPath = {
 };
 
 describe('PathPrint', () => {
-  it('«Печать» шлёт событие, рисует лист в body, зовёт печать и убирает лист после неё', () => {
+  it('«Печать» шлёт событие, рисует лист в body, зовёт печать (повторно — без afterprint) и убирает лист после неё', () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     render(<PathPrint client={{ telegramId: '7', name: 'Анна Крылова' }} path={path} items={[]} work={new Map()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Печать' }));
@@ -22,6 +22,8 @@ describe('PathPrint', () => {
     const sheet = document.body.querySelector('.prt-sheet');
     expect(sheet?.textContent).toContain('Путь терапии · Анна');
     expect(sheet?.textContent).not.toMatch(/Крылова|заметка/);
+    fireEvent.click(screen.getByRole('button', { name: 'Печать' }));
+    expect(print).toHaveBeenCalledTimes(2);
     fireEvent(window, new Event('afterprint'));
     expect(document.body.querySelector('.prt-sheet')).toBeNull();
   });
