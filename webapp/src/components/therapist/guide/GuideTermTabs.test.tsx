@@ -47,7 +47,7 @@ describe('имена во вкладках карточки клиента — �
     expect(done[0]).toMatchObject({ kind: 'technique', refId: TECHNIQUE });
   });
 
-  it('YSQ: имя схемы в таблице и в легенде динамики', () => {
+  it('YSQ: имя схемы в таблице и в строках «Было → стало»', () => {
     inCard(<YSQTable rows={[ysqRow]} hasPrev={false} />);
     click('Неуспешность');
     expect(open).toHaveBeenCalledWith({ kind: 'schema', id: 'failure' });
