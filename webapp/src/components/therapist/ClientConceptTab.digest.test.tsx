@@ -130,13 +130,14 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('ClientConceptTab: «Бланк случая»', () => {
-  it('разделы на одном экране: запрос и цель крупно, потребности без статуса, режимы четырьмя листами групп', async () => {
+  it('разделы на одном экране: запрос и цель крупно, потребности со статусом из связей, режимы четырьмя листами групп', async () => {
     await openTab(concept({ currentProblems: 'Тревога перед встречами' }));
     expect(brief().hasAttribute('data-export-skip')).toBe(true);
     expect(within(section('Запрос')).getByText('Тревога перед встречами').className).toBe('tcp-blank-big');
     expect(within(section('Цель')).getByText('Снизить тревогу перед работой')).toBeTruthy();
     expect(section('Потребности').textContent).toMatch(/Автономия.*Самоконтроль/);
-    expect(section('Потребности').textContent).not.toMatch(/блокирован|опора/i);
+    expect(section('Потребности').textContent).toMatch(/блокирована|есть опора/);
+    expect(section('Потребности').textContent).toMatch(/Статус виден по связям/);
     const sheets = Array.from(section('Режимы').querySelectorAll('.tcp-kg')).map((k) => k.getAttribute('aria-label'));
     expect(sheets).toEqual(['Критикующие режимы', 'Детские режимы', 'Копинговые режимы', 'Здоровые режимы']);
     expect(within(section('Режимы')).getByRole('region', { name: 'Критикующие режимы' }).textContent).toContain('Карающий Критик');
