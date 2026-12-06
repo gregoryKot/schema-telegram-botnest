@@ -1256,6 +1256,7 @@ jobs:
       - run: npm run build --prefix game
         if: steps.scope.outputs.docs_only != 'true'
       # Справочник: выборка листов (каждый 6-й и первый каждой вкладки) — e2e-browser/guide-walk.spec.ts; полный обход — nightly.yml.
+      # Реестр экранов: каждая 4-я запись открывается своими шагами — e2e-browser/screen-registry.spec.ts; все — nightly.yml.
       - name: браузерный smoke прод-сборки (Chromium и WebKit)
         if: steps.scope.outputs.docs_only != 'true'
         run: npx playwright test
