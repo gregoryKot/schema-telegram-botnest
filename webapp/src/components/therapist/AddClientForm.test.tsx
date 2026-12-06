@@ -22,9 +22,9 @@ vi.mock('../../api', () => ({
 import { api } from '../../api';
 const mockApi = api as unknown as { addVirtualClient: ReturnType<typeof vi.fn>; createTherapyInvite: ReturnType<typeof vi.fn> };
 
-function Host() {
+function Host({ cancelable }: { cancelable?: boolean }) {
   const addClient = useAddClient({ setClients: vi.fn() });
-  return <AddClientForm addClient={addClient} />;
+  return <AddClientForm addClient={addClient} cancelable={cancelable} />;
 }
 
 beforeEach(() => {
@@ -46,13 +46,13 @@ describe('AddClientForm — отказ буфера при копировани�
 
     render(<Host />);
     fireEvent.change(screen.getByLabelText('Имя клиента'), { target: { value: 'Иван' } });
-    fireEvent.click(screen.getByLabelText('Пригласить в приложение (ссылка и код)'));
+    fireEvent.click(screen.getByRole('radio', { name: /Пригласить в приложение/ }));
     await act(async () => { fireEvent.click(screen.getByText('Создать приглашение')); });
 
     await screen.findByText('https://example.com/invite');
-    await act(async () => { fireEvent.click(screen.getByText('Скопировать')); });
+    await act(async () => { fireEvent.click(screen.getByText('Скопировать ссылку')); });
 
-    expect(screen.queryByText('✓ Скопировано')).toBeNull();
+    expect(screen.queryByText('✓ Ссылка скопирована')).toBeNull();
     await screen.findByText(/Не удалось скопировать/);
   });
 
@@ -66,13 +66,13 @@ describe('AddClientForm — отказ буфера при копировани�
 
     render(<Host />);
     fireEvent.change(screen.getByLabelText('Имя клиента'), { target: { value: 'Мария' } });
-    fireEvent.click(screen.getByLabelText('Пригласить в приложение (ссылка и код)'));
+    fireEvent.click(screen.getByRole('radio', { name: /Пригласить в приложение/ }));
     await act(async () => { fireEvent.click(screen.getByText('Создать приглашение')); });
 
     await screen.findByText('https://example.com/ok');
-    await act(async () => { fireEvent.click(screen.getByText('Скопировать')); });
+    await act(async () => { fireEvent.click(screen.getByText('Скопировать ссылку')); });
 
-    await screen.findByText('✓ Скопировано');
+    await screen.findByText('✓ Ссылка скопирована');
     expect(screen.queryByText(/Не удалось скопировать/)).toBeNull();
   });
 });
@@ -84,7 +84,7 @@ describe('AddClientForm — приглашение: код отдельно, о�
     mockApi.createTherapyInvite.mockResolvedValue({ code: '7F3A9C21B04E', url: 'https://t.me/b/diary?startapp=therapy_7F3A9C21B04E' });
     render(<Host />);
     fireEvent.change(screen.getByLabelText('Имя клиента'), { target: { value: 'Мария К.' } });
-    fireEvent.click(screen.getByLabelText('Пригласить в приложение (ссылка и код)'));
+    fireEvent.click(screen.getByRole('radio', { name: /Пригласить в приложение/ }));
     await act(async () => { fireEvent.click(screen.getByText('Создать приглашение')); });
 
     expect(await screen.findByText('Приглашение создано')).toBeTruthy();
@@ -95,28 +95,30 @@ describe('AddClientForm — приглашение: код отдельно, о�
     expect(mockApi.addVirtualClient).not.toHaveBeenCalled();
   });
 
-  // Главное после приглашения — отдать ссылку: залитая одна «Скопировать», «Добавить ещё» — вторичная.
-  it('с приглашением залитая кнопка одна — «Скопировать»; «Добавить ещё» вторичная', async () => {
+  // Главное после приглашения — отдать его клиенту: залитая кнопка одна — «Отправить клиенту», остальное — тихие ссылки.
+  it('квитанция приглашения: залитая кнопка одна — «Отправить клиенту»', async () => {
     mockApi.createTherapyInvite.mockResolvedValue({ code: 'C0DE', url: 'https://example.com/invite' });
     render(<Host />);
     fireEvent.change(screen.getByLabelText('Имя клиента'), { target: { value: 'Мария К.' } });
-    fireEvent.click(screen.getByLabelText('Пригласить в приложение (ссылка и код)'));
+    fireEvent.click(screen.getByRole('radio', { name: /Пригласить в приложение/ }));
     await act(async () => { fireEvent.click(screen.getByText('Создать приглашение')); });
     await screen.findByText('Приглашение создано');
-    expect(screen.getByRole('button', { name: 'Скопировать' }).classList.contains('ds-btn--secondary')).toBe(false);
-    expect(screen.getByRole('button', { name: 'Добавить ещё' }).classList.contains('ds-btn--secondary')).toBe(true);
+    const filled = screen.getAllByRole('button').filter((b) => b.classList.contains('ds-btn'));
+    expect(filled.map((b) => b.textContent)).toEqual(['Отправить клиенту']);
   });
 
-  it('без приглашения «Добавить ещё» остаётся залитой — она там главная', async () => {
-    mockApi.addVirtualClient.mockResolvedValue([]);
+  it('плитки-переключатели: выбор отмечен aria-checked, по умолчанию — «Только карточка»', () => {
     render(<Host />);
-    fireEvent.change(screen.getByLabelText('Имя клиента'), { target: { value: 'Пётр' } });
-    await act(async () => { fireEvent.click(screen.getByText('Создать карточку')); });
-    await screen.findByText('Клиент добавлен');
-    expect(screen.getByRole('button', { name: 'Добавить ещё' }).classList.contains('ds-btn--secondary')).toBe(false);
+    const invite = screen.getByRole('radio', { name: /Пригласить в приложение/ });
+    const card = screen.getByRole('radio', { name: /Только карточка/ });
+    expect(card.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(invite);
+    expect(invite.getAttribute('aria-checked')).toBe('true');
+    expect(card.getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByText('Создать приглашение')).toBeTruthy();
   });
 
-  it('без галочки — «Создать карточку» и офлайн-клиент, приглашения нет', async () => {
+  it('«Только карточка» — «Создать карточку» и офлайн-клиент, приглашения нет', async () => {
     mockApi.addVirtualClient.mockResolvedValue([]);
     render(<Host />);
     fireEvent.change(screen.getByLabelText('Имя клиента'), { target: { value: 'Пётр' } });
@@ -144,5 +146,16 @@ describe('AddClientForm — предел длины имени', () => {
     render(<Host />);
     const input = screen.getByLabelText('Имя клиента') as HTMLInputElement;
     expect(input.maxLength).toBe(CLIENT_NAME_MAX);
+  });
+});
+
+// Пустой список: форма — весь экран, «Отмена» закрывать нечего; под списком — есть.
+describe('AddClientForm — «Отмена»', () => {
+  it('есть только при cancelable', () => {
+    const { unmount } = render(<Host />);
+    expect(screen.queryByText('Отмена')).toBeNull();
+    unmount();
+    render(<Host cancelable />);
+    expect(screen.getByText('Отмена')).toBeTruthy();
   });
 });
