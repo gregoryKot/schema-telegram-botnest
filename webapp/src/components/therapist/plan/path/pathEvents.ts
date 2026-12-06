@@ -1,11 +1,11 @@
 import { api } from '../../../../api';
 import type { PathPhasePatch } from '../../../../../../shared/src/therapy/path/pathApi';
 import type { PathPhase, PathPhaseDraft, TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
-import { trackPathCreated, trackPathDatesShifted, trackPathPhaseFinished, trackPathPhaseStarted } from '../../../../../../shared/src/share/pathAnalytics';
+import { trackPathCreated, trackPathDatesShifted, trackPathPhaseFinished, trackPathPhaseStarted, trackPathTemplateUsed } from '../../../../../../shared/src/share/pathAnalytics';
 
 interface PathCore {
   path: TherapyPath | null | undefined;
-  create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[]) => Promise<boolean>;
+  create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number) => Promise<boolean>;
   patchPhase: (id: number, body: PathPhasePatch, failText?: string) => Promise<boolean>;
   shiftPhase: (id: number, weeks: number) => Promise<boolean>;
   advance: (id: number, date: string) => Promise<boolean>;
@@ -18,8 +18,8 @@ const done = (p: Promise<boolean>, track: () => void) => p.then((ok) => { if (ok
 export function withPathEvents<C extends PathCore>(core: C) {
   return {
     ...(core as Omit<C, 'advance'>),
-    create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[]) =>
-      done(core.create(startDate, templateId, phases), () => trackPathCreated(api, templateId)),
+    create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number) =>
+      done(core.create(startDate, templateId, phases, ownTemplateId), () => { trackPathCreated(api, templateId); if (ownTemplateId != null) trackPathTemplateUsed(api); }),
     startPhase: (phase: PathPhase, date: string) =>
       done(core.patchPhase(phase.id, { startedAt: date }, 'Не удалось начать фазу'), () => trackPathPhaseStarted(api, phase.templatePhaseId)),
     finishPhase: (phase: PathPhase, date: string) =>
