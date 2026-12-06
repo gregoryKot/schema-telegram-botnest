@@ -3,11 +3,15 @@
 // пустой вкладке листа, сыром id вместо названия и горизонтальной прокрутке. Юнит-сверки данных —
 // guideDataClean.test.ts; здесь — то, что видно только в отрисованном листе.
 // PR-CI открывает каждую STEP-ю запись (плюс первую каждой вкладки), nightly (GUIDE_WALK=full) — все.
+// GUIDE_WALK_SHOTS=<папка> — снимок каждой вкладки открытого листа (размер-вкладка-id.png); в CI выключено.
+import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { test, expect } from './support/test';
 import { asTherapist } from './support/therapistCabinet';
 
 const FULL = process.env.GUIDE_WALK === 'full';
+const SHOTS = process.env.GUIDE_WALK_SHOTS;
+const fileSafe = (s: string): string => s.replace(/[^\p{L}\p{N}_-]+/gu, '_');
 const STEP = FULL ? 1 : 6;
 const SIZES = [
   { name: 'телефон 390', width: 390, height: 844, offset: 0 },
@@ -56,6 +60,7 @@ async function walkSheet(
   page: Page,
   where: string,
   found: string[],
+  shot?: string,
 ): Promise<void> {
   const body = page.locator('.cfs-body').last();
   await expect(body, where).toBeVisible();
@@ -69,6 +74,10 @@ async function walkSheet(
       await tab.click();
       await expect(tab).toHaveAttribute('aria-selected', 'true');
     }
+    if (SHOTS && shot)
+      await page.screenshot({
+        path: join(SHOTS, `${shot}${t > 0 ? `-${t + 1}` : ''}.png`),
+      });
     for (const p of await inspect(page)) {
       const key = `${where}${label}: ${p}`;
       if (!KNOWN.has(key)) found.push(key);
@@ -134,8 +143,10 @@ for (const size of SIZES) {
           seen++;
           const row = rows.nth(r);
           const name = (await row.locator('.ds-list-title').innerText()).trim();
+          const id = (await row.getAttribute('data-id')) ?? name;
           await row.click();
-          await walkSheet(page, `${sectionName}${group} › ${name}`, found);
+          const shot = fileSafe(`${size.width}-${sectionName}-${id}`);
+          await walkSheet(page, `${sectionName}${group} › ${name}`, found, shot);
           opened++;
         }
       }
