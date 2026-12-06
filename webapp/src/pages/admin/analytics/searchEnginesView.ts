@@ -2,7 +2,7 @@ import {
   SEARCH_PROBE_IDS, SOURCE_ENV, type AdminSearchEngines, type SearchSource, type SiteStats,
 } from '../../../../../shared/src/analytics/searchEngines';
 
-// Вкладка «Поисковики»: что показать по снимку и пробам. Неизвестное число — «—».
+// Вкладка «Поиск и роботы»: что показать по снимку и пробам. Неизвестное число — «—».
 
 export const DASH = '—';
 

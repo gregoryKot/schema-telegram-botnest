@@ -4,6 +4,7 @@ import type {
   AdminStatsSectionText, AdminTherapistRow,
 } from '../../../../../shared/src/analytics/adminAnalytics';
 import type { AdminSearchEngines } from '../../../../../shared/src/analytics/searchEngines';
+import type { AdminCrawlers } from '../../../../../shared/src/analytics/crawlers';
 
 // Ключ админа — в заголовке x-admin-key, как у остальных админ-запросов (не в URL).
 async function getAdmin<T>(path: string, key: string): Promise<T> {
@@ -17,6 +18,7 @@ export const analyticsApi = {
   therapists: (key: string, days: AdminAnalyticsDays) => getAdmin<AdminTherapistRow[]>(`/therapists?days=${days}`, key),
   people: (key: string, days: AdminAnalyticsDays) => getAdmin<AdminPersonRow[]>(`/people?days=${days}`, key),
   searchEngines: (key: string) => getAdmin<AdminSearchEngines>('/search-engines', key),
+  crawlers: (key: string) => getAdmin<AdminCrawlers>('/crawlers', key),
   sections: (key: string) => getAdmin<AdminStatsSectionInfo[]>('/sections', key),
   section: (key: string, id: string) => getAdmin<AdminStatsSectionText>(`/sections/${encodeURIComponent(id)}`, key),
 };
