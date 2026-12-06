@@ -16,10 +16,11 @@
 .tq-index-cap { margin: 0; font-size: 13px; color: var(--text-sub); }
 .tq-day .tq-obs { margin-top: var(--space-4); }
 
-/* Столбики: паз во всю высоту (куда расти; пустой день — пять пазов с метками, не дыра), в нём столбик. */
+/* Столбики: паз во всю высоту (куда расти; пустой день — пять пазов с метками, не дыра), в нём столбик.
+   Колонки — по верху: подпись в три строки («Выраже-ние чувств» на 390) не сдвигает свой паз. */
 .tq-bars {
   list-style: none; margin: var(--space-16) 0 var(--space-4); padding: 0; width: 100%; max-width: 340px;
-  display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-12);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-12);
 }
 .tq-bars li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-8); min-width: 0; }
 .tq-bar-slot {

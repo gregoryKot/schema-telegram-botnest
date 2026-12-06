@@ -12,7 +12,7 @@ const paper = (hue: number) => ({ '--h': hue } as CSSProperties);
 /** Листы вкладки и выдача поиска: с оттенком — бумажная карточка (знак, название, суть), без оттенка — строка со знаком. */
 const rows = (g: Pick<ReferenceGroup, 'items'>, onOpen: Open, client: GuideClientContextValue | null, hl = '') => g.items.map((item) => (
   <button
-    key={`${item.kind}:${item.id}`} type="button"
+    key={`${item.kind}:${item.id}`} type="button" data-id={`${item.kind}:${item.id}`}
     className={`ds-list-row ds-list-row--hover gr-row${item.hue === undefined ? '' : ' pp-paper gr-row--paper'}`}
     style={item.hue === undefined ? undefined : paper(item.hue)} onClick={() => onOpen(item)}
   >
