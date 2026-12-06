@@ -1,7 +1,7 @@
 // Shared API client for the web app (Authorization: Bearer <token> вместо x-telegram-init-data).
 // Типы — единственная копия в shared (правило №3); методы переехали в shared-фабрику, здесь ре-экспорты.
 export type { TherapyClientSummary } from '../../shared/src/types';
-import type { QuizDto } from '../../shared/src/quiz/quizEngine'; export type { QuizDto } from '../../shared/src/quiz/quizEngine'; import type { ConceptAppendBody, ConceptRemoveBody } from '../../shared/src/therapy/conceptAppend'; import type { ClientSharedConcept } from '../../shared/src/therapy/clientConceptualization';
+import type { QuizDto } from '../../shared/src/quiz/quizEngine'; export type { QuizDto } from '../../shared/src/quiz/quizEngine'; import type { ConceptAppendBody, ConceptRemoveBody } from '../../shared/src/therapy/conceptAppend'; import type { ClientSharedConcept } from '../../shared/src/therapy/clientConceptualization'; import type { PlanItem as PlanSourceItem } from '../../shared/src/therapy/plan/planItem';
 export type { UserSchemaNote, UserModeNote } from '../../shared/src/notes/types';
 import type { ContactChannel } from '../../shared/src/booking/contactChannel'; import type { LeadConsentPayload, PdConsentPayload } from '../../shared/src/booking/leadConsent'; import type { Currency } from '../../shared/src/booking/priceRegion'; import type { PhraseMarkId } from '../../shared/src/phraseCheck/criteria';
 import { buildSharedApi, type ApiTransport } from '../../shared/src/api/sharedApi';
@@ -150,7 +150,7 @@ export const api = {
   appendConceptualization: (clientId: UserId, body: ConceptAppendBody, opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}/append`, body, opts), removeFromConceptualization: (clientId: UserId, body: ConceptRemoveBody) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}/remove`, body), // холст дописывает: сервер объединяет, не удаляет; remove — «Убрать» в справочнике
   shareConceptualization: (clientId: UserId, shared: boolean) => patchJson<{ sharedWithClientAt: string | null }>(`/api/therapy/conceptualization/${clientId}/share`, { shared }), // тумблер «Показать клиенту»
   getGuideMarkClients: (address: string) => get<{ clientIds: string[] }>(`/api/therapy/guide-marks?address=${encodeURIComponent(address)}`), // «уже отмечено» в листе «Про клиента» (#1484)
-  getConceptIndex: () => get<{ clients: { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[] }[] }>('/api/therapy/concept-index'), // режимы, схемы и запросы случая по клиентам терапевта (Справочник)
+  getConceptIndex: () => get<{ clients: { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[]; planSources?: Pick<PlanSourceItem, 'sourceAddress' | 'source'>[] }[] }>('/api/therapy/concept-index'), // режимы, схемы, запросы случая и источники пунктов плана по клиентам терапевта (Справочник)
   getMyConcept: () => get<ClientSharedConcept>('/api/therapy/my-concept'), // схема случая клиента; не показана — 404
   getTherapyClientHistory: (clientId: UserId) => get<{ date: string; index: number | null; ratings: Record<string, number> }[]>(`/api/therapy/client-history/${clientId}`),
   // Разборы фразы («Критик или забота?», теперь на обоих фронтендах — раньше

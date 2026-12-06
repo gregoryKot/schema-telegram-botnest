@@ -1,7 +1,6 @@
 // Playwright — только браузерный smoke (docs/TEST_TRUST_PLAN.md, п.4).
-// Не «ещё один слой тестов», а страховка от класса «собралось, но не
-// работает»: битый бандл, сломанный SPA-fallback, ошибка рантайма до первого
-// рендера. Гоняется в PR-CI (джоба browser-smoke) и в nightly (флаки на main).
+// Страховка от класса «собралось, но не работает»: битый бандл, сломанный SPA-fallback,
+// ошибка рантайма до первого рендера. Гоняется в PR-CI (джоба browser-smoke) и в nightly.
 import { existsSync } from 'fs';
 import { defineConfig, devices } from '@playwright/test';
 
@@ -54,6 +53,8 @@ export default defineConfig({
         'first-tour.spec.ts',
         'mode-map-smoke.spec.ts',
         'first-frame.spec.ts',
+        'guide-walk.spec.ts',
+        'focus-gap.spec.ts',
       ],
       use: { ...commonUse, baseURL: 'http://127.0.0.1:4173' },
     },
@@ -71,8 +72,7 @@ export default defineConfig({
         trace: 'retain-on-failure',
         ...devices['iPhone 13'],
         baseURL: 'http://127.0.0.1:4173',
-        // Пусто: иначе проект унаследует путь к Chromium из общего `use`.
-        launchOptions: {},
+        launchOptions: {}, // пусто: иначе проект унаследует путь к Chromium из общего `use`
       },
     },
     //  - game — тоже под этим прогоном: прод-сборка игры game/ (база /game/, сборка `npm run build --prefix game`).

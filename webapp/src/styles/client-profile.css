@@ -3,6 +3,7 @@
 .cpf-page { max-width: 1100px; }
 .cpf-skeleton { display: flex; flex-direction: column; gap: 20px; }
 .cpf-skel-ach { padding-top: 10px; }
+.cpf-tile--skel { cursor: default; }
 .cpf-skel-ach .cpf-ach-text { flex: 1; gap: 6px; }
 @media (min-width: 1024px) {
   .cpf-skeleton .cpf-rhythm--two .cpf-rhythm-row { grid-template-columns: minmax(0, 1fr) minmax(0, 470px); }

@@ -1,6 +1,7 @@
 import { useEffect, type MutableRefObject, type ReactNode } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { MMIcon } from '../modeMapIcons';
+import { SheetBackContext } from './sheetBackContext';
 import '../../styles/concept-panel.css';
 
 interface Props {
@@ -65,7 +66,7 @@ export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, to
         // колонка по центру и с полосой прокрутки стоит там же, где шапка без неё
         ...(column && { scrollbarGutter: 'stable both-edges' }),
       }}>
-        {children}
+        <SheetBackContext.Provider value={goBack}>{children}</SheetBackContext.Provider>
       </div>
     </>
   );

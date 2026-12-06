@@ -44,7 +44,9 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
     onParentDelete: at('src/therapy/end-therapist-relations.ts'),
     extra: {
       completeToPlan: at('src/therapy/assigned-task.ts'),
-      catalogSource: hole('CL11'),
+      catalogSource: at(
+        'webapp/src/components/taskCreate/TaskCatalogSection.tsx',
+      ),
     },
   },
   TherapistNote: {
@@ -52,7 +54,9 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
     remove: at('src/therapy/note-plan-link.ts'),
     openSource: at('webapp/src/components/therapist/SessionNoteExtras.tsx'),
     onParentDelete: REMOVE_CLIENT,
-    extra: { assignTask: hole('CL16') },
+    extra: {
+      assignTask: at('webapp/src/components/therapist/ClientSessionsTab.tsx'),
+    },
   },
   TherapyPlanItem: {
     add: at('src/therapy/therapy-plan.service.ts'),
@@ -60,7 +64,7 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
     openSource: at('webapp/src/components/therapist/plan/planSource.ts'),
     onParentDelete: REMOVE_CLIENT,
     extra: {
-      sourceExists: hole('CL5'),
+      sourceExists: at('src/therapy/dto/guide-address.validator.ts'),
       conceptRemoved: why(
         'пункт живёт сам: адрес ведёт в справочник, а не в концептуализацию',
       ),
@@ -171,8 +175,8 @@ export const CABINET_TABS: Readonly<Record<string, ViewLinks>> = {
   client_notes: {
     add: CLIENT_WRITES,
     remove: CLIENT_WRITES,
-    openSource: hole('CL20'),
-    extra: { guideTerms: GUIDE_TERMS },
+    openSource: at('webapp/src/components/therapist/NoteCard.tsx'),
+    extra: { guideTerms: GUIDE_TERMS, inPlan: why('в план — с рубрик листа режима и схемы') },
   },
 };
 
@@ -180,12 +184,16 @@ const CONCEPT_KIND: ViewLinks = {
   add: at('webapp/src/components/therapist/guide/useDetailConceptAdd.ts'),
   remove: at('webapp/src/components/therapist/guide/GuideClientsBlock.tsx'),
   openSource: GUIDE_IS_SOURCE,
-  extra: { inPlan: hole('CL12') },
+  extra: {
+    inPlan: at('webapp/src/components/therapist/guide/GuidePlanClients.tsx'),
+  },
 };
-/** Виды, которые из справочника идут только в план: снять можно в «Плане работы», лист не знает, у кого запись. */
+/** Виды, которые из справочника идут только в план: снимают в «Плане работы», туда ведёт «В плане у» листа. */
 const PLAN_KIND: ViewLinks = {
   add: at('webapp/src/components/therapist/guide/guidePlanAction.tsx'),
-  remove: hole('CL12'),
+  remove: why(
+    'пункт снимают в «Плане работы» клиента: туда ведёт «В плане у» на листе (GuidePlanClients.tsx)',
+  ),
   openSource: GUIDE_IS_SOURCE,
   extra: {
     concept: why(

@@ -10,6 +10,8 @@
 .tcp-rows { display: flex; flex-direction: column; }
 .tcp-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 14px; align-items: center; width: 100%; min-height: 52px; padding: 11px 0; border: 0; border-top: 1px solid var(--paper-sunk); background: none; font: inherit; color: inherit; text-align: left; }
 .tcp-row:first-child { border-top: 0; padding-top: 0; }
+/* Первая строка без поля сверху: кольцо в 4px ложилось на буквы, вылезающие за строку. */
+.tcp-row:focus-visible { outline-offset: var(--space-8); }
 .tcp-row--nolead { grid-template-columns: minmax(0, 1fr) auto; }
 .tcp-row--tap { cursor: pointer; }
 .tcp-row--acts { grid-template-columns: auto minmax(0, 1fr) auto auto; }

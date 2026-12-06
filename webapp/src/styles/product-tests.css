@@ -128,7 +128,7 @@
   .pl2-result-art { grid-area: 1 / 1; width: 214px; justify-self: center; }
   .pl2-result-badge {
     grid-area: 1 / 1; align-self: end; justify-self: start; position: relative; width: 66px; height: 66px;
-    margin: 0 0 -4px 2px; font-size: 36px; box-shadow: 4px 5px 0 oklch(0.8 0.05 var(--h));
+    margin: 0 0 -4px 2px; font-size: 36px; box-shadow: 0 0 0 1px var(--panel-line);
   }
 }
 /* Шапка /tests на 320–360: «Бот в Telegram ↗» выдавливал подпись логотипа в две строки —

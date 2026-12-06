@@ -1,4 +1,5 @@
 import {
+  formatGuidePlanOpenLines,
   formatGuideClientContextLines,
   formatGuideConceptAddLines,
   withGuideClientContextLines,
@@ -113,6 +114,15 @@ describe('withGuideClientContextLines', () => {
     ).resolves.toBe('блок\nДобавляли клиенту из справочника: 2, убирали: 1');
   });
 
+  it('переходы из «В плане у» — своей строкой из guide_plan_client_open', async () => {
+    await expect(
+      withGuideClientContextLines(
+        prisma({ guide_plan_client_open: 3 }),
+        'блок',
+      ),
+    ).resolves.toBe('блок\nИз справочника переходили в план клиента: 3');
+  });
+
   it('значение from вне списка игнорируется', async () => {
     await expect(
       withGuideClientContextLines(prisma({ вне_списка: 5 }), 'блок'),
@@ -141,5 +151,11 @@ describe('withGuideClientContextLines', () => {
     ).resolves.toBe(
       'блок\nСправочник для клиента, открывали: из вкладки «Концептуализация» — 1',
     );
+  });
+});
+
+describe('formatGuidePlanOpenLines', () => {
+  it('пустая БД — строки нет', () => {
+    expect(formatGuidePlanOpenLines(0)).toEqual([]);
   });
 });

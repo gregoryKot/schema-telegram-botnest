@@ -8,7 +8,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import { TherapyRelationsService } from './therapy-relations.service';
 import type { PlanItemView, PlanSource } from './therapy-plan.types';
 import { encryptPlan, toView } from './therapy-plan.view';
-import { parseGuideAddress } from './guide-mark-address';
 import { assertPhaseOfPair } from './therapy-plan.phase';
 import { removePlanItemWithTask } from './therapy-plan.remove';
 
@@ -60,8 +59,6 @@ export class TherapyPlanService {
     clientIds: bigint[],
     input: PlanItemInput,
   ): Promise<PlanItemView[]> {
-    if (input.sourceAddress && !parseGuideAddress(input.sourceAddress))
-      throw new BadRequestException('Bad guide address');
     for (const clientId of clientIds) {
       await this.relationsService.assertHasClient(therapistId, clientId);
     }

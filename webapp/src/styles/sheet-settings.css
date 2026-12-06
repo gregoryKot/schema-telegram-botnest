@@ -103,12 +103,17 @@
 /* Поле листа — строка с линией снизу (.ds-input), по высоте как строки списка вокруг. */
 .st-inner .ds-input { min-height: 48px; }
 
-/* Подвиды выбора: часы — чипы-листы (SignChip: выбранный — бумага с галочкой), списки — плоские строки */
-.st-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.st-hours > .ds-chip { position: relative; justify-content: center; min-height: 44px; padding-left: 4px; padding-right: 4px; font-size: 14px; border-radius: 12px; }
-/* Галочка выбранного часа — в углу чипа: подпись не сдвигается и ширина чипа не меняется (на 320 чип 66px). */
-.st-hours-tick { position: absolute; top: 3px; right: 4px; display: inline-flex; color: var(--c-moss-strong); }
-.st-hours-tick > .st-tick { width: 11px; height: 11px; }
+/* Подвиды выбора: часы — сетка подписей между линиями (без коробок), списки — плоские строки */
+.st-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--panel-line); }
+.st-hours-cell {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 48px; padding: 0 2px;
+  border: none; border-bottom: 1px solid var(--panel-line); background: none; color: var(--text-sub);
+  font: 400 15px var(--sans); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.st-hours-cell[aria-pressed='true'] { color: var(--text); font-weight: 700; }
+@media (hover: hover) { .st-hours-cell:hover { color: var(--text); } }
+.st-hours-tick { display: inline-flex; color: var(--c-moss-strong); }
+.st-hours-tick > .st-tick { width: 12px; height: 12px; }
 .st-sub { display: flex; flex-direction: column; gap: 12px; }
 .st-opts { display: flex; flex-direction: column; border-top: 1px solid var(--panel-line); }
 .st-opts > .ds-list-row:last-child { border-bottom: 1px solid var(--panel-line); }
@@ -144,7 +149,6 @@
   .st-inner--sub { gap: 16px; }
 }
 /* Раскладка на компьютере (разворот секций, оглавление, ширина колонки) — settings-nav.css. */
-.st-block { width: 100%; }
 .st-modal-close { margin-top: 10px; }
 .st-center { text-align: center; }
 .st-mb10 { margin-bottom: 10px; }
