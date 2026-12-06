@@ -8,6 +8,7 @@
 .tn-note .tcp-row-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: pre-wrap; }
 .tn-body { display: flex; flex-direction: column; gap: 12px; padding: 0 0 12px 70px; }
 .tn-text { max-width: 65ch; margin: 0; font: 400 16px/1.55 var(--serif); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tn-terms { display: flex; flex-wrap: wrap; gap: 6px; }
 .tn-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
 .tn-field-label { font-size: 11px; }
 .tn-field-val { margin-top: 3px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
