@@ -41,9 +41,9 @@ afterEach(() => {
 });
 
 describe('TELEGRAM_PROVIDERS[TELEGRAF_BOT] — useFactory', () => {
-  it('регистрирует провайдер под правильным токеном и с ConfigService в inject', () => {
+  it('регистрирует провайдер под правильным токеном и с ConfigService и PrismaService в inject', () => {
     expect(factoryEntry.provide).toBe(TELEGRAF_BOT);
-    expect(factoryEntry.inject).toHaveLength(1);
+    expect(factoryEntry.inject).toHaveLength(2);
   });
 
   it('первым middleware ставит privateChatOnly — группы бот не обслуживает (B1)', async () => {
@@ -57,7 +57,7 @@ describe('TELEGRAM_PROVIDERS[TELEGRAF_BOT] — useFactory', () => {
     getMeMock.mockResolvedValue({ username: 'b' });
     useMock.mockClear();
     await factoryEntry.useFactory(makeConfig('123:ABC'));
-    expect(useMock).toHaveBeenCalledTimes(2);
+    expect(useMock).toHaveBeenCalledTimes(3);
     expect(useMock).toHaveBeenNthCalledWith(2, expect.any(Function));
     expect(useMock.mock.calls[1][0]).not.toBe(privateChatOnly);
   });
