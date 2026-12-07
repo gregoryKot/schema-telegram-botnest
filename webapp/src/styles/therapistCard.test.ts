@@ -133,7 +133,7 @@ describe('therapist-card.css: шапка не прыгает между вкла
     const field = decls(css, '.tk-head').match(/padding:\s*28px\s+(calc\(.+?\))\s+0;/)?.[1];
     expect(field).toBe('calc(var(--tk-center) + var(--tk-gutter))');
     for (const sel of ['.tk-tabs-body .mm2-top', '.tk-tabs-body .mm2-create-err']) {
-      expect(decls(col, sel)).toBe(`padding-inline: ${field};`);
+      expect(decls(col, sel)).toBe(`padding-inline: ${field}; padding-right: calc(var(--tk-end) + var(--tk-gutter));`);
       expect(decls(phone, sel)).toBe('');
     }
   });

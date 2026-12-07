@@ -24,9 +24,9 @@
   .therapist-scroll--list > .ds-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
   .tk-tabs-body > .page-inner-wide { margin: 0 0 0 var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
   /* «Графические карты»: холст во всю ширину, полоса карт — в колонке, на одной вертикали с шапкой. */
-  .tk-tabs-body .mm2-top, .tk-tabs-body .mm2-create-err { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); }
+  .tk-tabs-body .mm2-top, .tk-tabs-body .mm2-create-err { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); padding-right: calc(var(--tk-end) + var(--tk-gutter)); }
   /* Пустые «Графические карты»: типы карт — в колонке шапки, от её левого края (sheet-modemap.css). */
-  .tk-tabs-body .mm2-center--kinds { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); }
+  .tk-tabs-body .mm2-center--kinds { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); padding-right: calc(var(--tk-end) + var(--tk-gutter)); }
 }
 
 /* ── Шапка ───────────────────────────────────────────────────────────────── */
