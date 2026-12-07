@@ -134,7 +134,7 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 
 /* Окно кода 2FA (StepUpDialog): знак границы без подложки у заголовка (pp-block-sign, как aa-head-sign). */
 .su-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 4px; }
-.su-head > .sk-dialog-title { margin: 0; min-width: 0; text-wrap: balance; } /* «Подтверди, что это / ты» на 320 — без висячего слова */
+.su-head > .sk-dialog-title, .su-head > .ds-h2.sk-dialog-title { margin: 0; min-width: 0; text-wrap: balance; } /* «Подтверди, что это / ты» на 320 — без висячего слова */
 .su-sign { justify-content: flex-start; height: 40px; }
 
 /* ── /link и /account/merge: лист-герой со сценой + форма ─────────────────────────────── */
