@@ -180,8 +180,8 @@
 
 ## Сделано
 
-- ✅ **Кольцо фокуса вплотную к тексту: меню настроек и карточка режима** — меню настроек на телефоне — кольцо `::after` как у `.lt-tab`, на компьютере длинный пункт переносится (`webapp/src/styles/settings-nav.css`); строка со стрелкой — кольцо дальше (`sheet-settings.css`); `.sd-mode-card` зазор давали строки, срезанные `line-clamp`, — замер берёт видимую часть (`e2e-browser/support/focusGap.ts`). KNOWN «зазор» пуст.
-- ✅ **Шаги реестра на 390 открывают 7 листов** — поле `stepsPhone` в `webapp/src/screens/screenRegistry.ts` (ниже 768px, `e2e-browser/support/screenOpen.ts`); проверка открытия на 390 — `e2e-browser/screen-registry.spec.ts`. KNOWN «открытие@390» пуст.
+- ✅ **Кольцо фокуса вплотную к тексту: меню настроек и карточка режима** — меню настроек на телефоне — кольцо `::after` как у `.lt-tab`, на компьютере длинный пункт переносится (`webapp/src/styles/settings-nav.css`); строка со стрелкой — кольцо дальше (`sheet-settings.css`); `.sd-mode-card` зазор давали строки, срезанные `line-clamp`, — замер берёт видимую часть (`e2e-browser/support/focusGap.ts`). KNOWN «зазор» пуст (#2425).
+- ✅ **Шаги реестра на 390 открывают 7 листов** — поле `stepsPhone` в `webapp/src/screens/screenRegistry.ts` (ниже 768px, `e2e-browser/support/screenOpen.ts`); проверка открытия на 390 — `e2e-browser/screen-registry.spec.ts`. KNOWN «открытие@390» пуст (#2425).
 - ✅ **Слияние аккаунтов учитывает `AppActivity.source`** — при общем дне итог `app`, если он был хоть в одном аккаунте (`src/auth/merge-app-activity.ts`, живой тест `test/merge-app-activity.e2e-spec.ts`, оба порядка).
 - ✅ **`backup-upload.spec.ts` не краснеет у полуночи UTC** — «сейчас» зафиксировано одинаково для спека и node-процессов скрипта (preload с фиксированным `Date`), граница хранения проверяется за секунду до и после полуночи.
 
