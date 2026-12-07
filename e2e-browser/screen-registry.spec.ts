@@ -2,8 +2,13 @@
 // шагами (route + steps) и даёт видимый лист. Рамки (kind 'frame') открывают потребители — их
 // не гоняем. Запись, которую стаб открыть не может, стоит в SKIP с причиной (строка docs/BACKLOG.md).
 // PR-CI открывает каждую STEP-ю запись, nightly (SCREEN_WALK=full) — все.
+import type { Page } from '@playwright/test';
 import { test, expect } from './support/test';
-import { SCREENS } from '../webapp/src/screens/screenRegistry';
+import {
+  SCREENS,
+  type ScreenEntry,
+} from '../webapp/src/screens/screenRegistry';
+import type { StubApiHandle } from './support/stubApi';
 import { SKIP } from './support/screenRegistrySkip';
 import {
   OPENABLE,
@@ -30,23 +35,37 @@ test('у каждой записи реестра есть шаги открыт
   expect({ orphan, stale }).toEqual({ orphan: [], stale: [] });
 });
 
+/** Открывает запись шагами и ждёт её лист: знак see или новый слой поверх страницы. */
+async function expectOpens(page: Page, api: StubApiHandle, s: ScreenEntry) {
+  // Слои считаются перед последним шагом: под-лист обязан встать поверх родителя.
+  let before = 0;
+  await openScreen(page, api, s, async () => {
+    if (!s.see) before = await countLayers(page);
+  });
+  if (s.see) {
+    await expect(seeLocator(page, s.see).first()).toBeVisible();
+  } else {
+    await expect
+      .poll(() => countLayers(page), { message: 'лист не открылся' })
+      .toBeGreaterThan(before);
+  }
+}
+
 runnable.forEach((s, i) => {
   if (!OPENABLE.includes(s) || i % STEP !== 0) return;
   test.describe(() => {
     if (s.who === 'guest') test.use({ session: 'anonymous' });
-    test(`${s.id}: ${s.open}`, async ({ page, api }) => {
-      // Слои считаются перед последним шагом: под-лист обязан встать поверх родителя.
-      let before = 0;
-      await openScreen(page, api, s, async () => {
-        if (!s.see) before = await countLayers(page);
-      });
-      if (s.see) {
-        await expect(seeLocator(page, s.see).first()).toBeVisible();
-      } else {
-        await expect
-          .poll(() => countLayers(page), { message: 'лист не открылся' })
-          .toBeGreaterThan(before);
-      }
+    test(`${s.id}: ${s.open}`, ({ page, api }) => expectOpens(page, api, s));
+  });
+});
+
+// Шаги телефона (stepsPhone) — все, на 390: их больше нигде не гоняют на открытие.
+test.describe('шаги телефона, 390px', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  OPENABLE.filter((s) => s.stepsPhone).forEach((s) => {
+    test.describe(() => {
+      if (s.who === 'guest') test.use({ session: 'anonymous' });
+      test(`${s.id}: ${s.open}`, ({ page, api }) => expectOpens(page, api, s));
     });
   });
 });

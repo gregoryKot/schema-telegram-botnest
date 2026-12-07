@@ -47,31 +47,31 @@ function measureFocused(): { what: string; gap: number } | null {
   if (!ring) return null;
   const range = document.createRange();
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  let text: { l: number; t: number; r: number; b: number } | null = null;
+  const rects: DOMRect[] = [];
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     if (!n.textContent?.trim()) continue;
     const parent = n.parentElement;
     if (parent && getComputedStyle(parent).visibility === 'hidden') continue;
+    // Строки под краем overflow (line-clamp) не видны: их не меряем.
+    const clips: DOMRect[] = [];
+    for (let a = parent; a && a !== el.parentElement; a = a.parentElement)
+      if (getComputedStyle(a).overflow !== 'visible')
+        clips.push(a.getBoundingClientRect());
     range.selectNodeContents(n);
     for (const r of Array.from(range.getClientRects())) {
-      if (r.width === 0 || r.height === 0) continue;
-      text = text
-        ? {
-            l: Math.min(text.l, r.left),
-            t: Math.min(text.t, r.top),
-            r: Math.max(text.r, r.right),
-            b: Math.max(text.b, r.bottom),
-          }
-        : { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      if (r.width && r.height && !clips.some((c) => r.top >= c.bottom - 1))
+        rects.push(r);
     }
   }
-  if (!text) return null;
+  if (!rects.length) return null;
   // Строка текста по высоте занимает line-box шрифта: вертикальный зазор меряем по нему.
   const gap = Math.min(
-    text.l - ring.l,
-    ring.r - text.r,
-    text.t - ring.t,
-    ring.b - text.b,
+    ...rects.flatMap((r) => [
+      r.left - ring.l,
+      ring.r - r.right,
+      r.top - ring.t,
+      ring.b - r.bottom,
+    ]),
   );
   const label = (el.getAttribute('aria-label') || el.textContent || '')
     .trim()

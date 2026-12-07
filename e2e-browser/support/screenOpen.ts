@@ -15,6 +15,9 @@ import type { StubApiHandle } from './stubApi';
  *  стаба, 6 из них в декабре); местный полдень — без перехода суток в любой зоне. */
 export const REGISTRY_NOW = new Date(2026, 11, 6, 12);
 
+/** Ширина телефона в раскладке сайта (PHONE_MEDIA, webapp/src/utils/phoneLayout.ts): ниже — stepsPhone. */
+const PHONE_MAX = 768;
+
 /** Записи, которые стаб открывает шагами: не рамки, шаги есть, причины в SKIP нет. */
 export const OPENABLE = SCREENS.filter(
   (s) => s.kind !== 'frame' && s.steps && !(s.id in SKIP),
@@ -98,7 +101,8 @@ export async function openScreen(
   await page.goto(s.route.replace(':clientId', OFFLINE_CLIENT.urlCode));
   await page.locator('#root > *').first().waitFor();
   await page.waitForLoadState('networkidle');
-  const steps = s.steps ?? [];
+  const phone = (page.viewportSize()?.width ?? 1280) < PHONE_MAX;
+  const steps = (phone && s.stepsPhone) || s.steps || [];
   for (const step of steps.slice(0, -1)) await runStep(page, step);
   await beforeLast?.();
   for (const step of steps.slice(-1)) await runStep(page, step);

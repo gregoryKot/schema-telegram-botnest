@@ -31,8 +31,6 @@ const STEP = FULL ? 1 : 4;
 /** Известные находки «id: проверка» → причина (строка docs/BACKLOG.md); проверки — открытие,
  *  открытие@390, зазор, ловушка. Починили — убрать. */
 const NO_TRAP = 'лист без role="dialog" и ловушки фокуса: Tab уходит в фон';
-const DESKTOP_STEPS =
-  'шаги реестра — под раскладку компьютера: на 390 кнопки нет';
 const KNOWN: Record<string, string> = {
   'all-tasks-overlay: ловушка': NO_TRAP,
   'belief-check: ловушка': NO_TRAP,
@@ -74,17 +72,6 @@ const KNOWN: Record<string, string> = {
   'weekly-card-sheet: ловушка': NO_TRAP,
   'ysq-question: ловушка': NO_TRAP,
   'ysq-test-sheet: ловушка': NO_TRAP,
-  'breathing-sheet: открытие@390': DESKTOP_STEPS,
-  'command-palette: открытие@390': DESKTOP_STEPS,
-  'mode-about-sheet: открытие@390': DESKTOP_STEPS,
-  'mode-ex-overlay: открытие@390': DESKTOP_STEPS,
-  'mode-picker-sheet: открытие@390': DESKTOP_STEPS,
-  'need-detail-sheet: открытие@390': DESKTOP_STEPS,
-  'schema-flashcard: открытие@390': DESKTOP_STEPS,
-  'settings: зазор': 'пункты бокового меню настроек: кольцо вплотную к тексту',
-  'about-sheet: зазор':
-    'пункты бокового меню настроек: кольцо вплотную к тексту',
-  'flashcard-ex: зазор': 'карточка .sd-mode-card: кольцо внутри, текст под ним',
 };
 
 const ADMIN_TABS = ['Аналитика', 'Запись', 'Статьи', 'Фото', 'Канал ЗВ'];
