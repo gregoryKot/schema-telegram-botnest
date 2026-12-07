@@ -14,6 +14,9 @@ import { SKIP } from './support/screenRegistrySkip';
 import { SCREEN_DATA } from './support/screenRegistryData';
 
 const FULL = process.env.SCREEN_WALK === 'full';
+// Шаги называют счётчики свёрток по месяцу («Трекер: 6 отметок» — 14 дней стаба, 6 из них в
+// декабре): день прогона фиксирован, местный полдень — без перехода суток в любой зоне.
+test.use({ now: new Date(2026, 11, 6, 12) });
 const STEP = FULL ? 1 : 4;
 
 /** Листы и диалоги поверх страницы: aria-modal или fixed-слой не меньше четверти окна. */

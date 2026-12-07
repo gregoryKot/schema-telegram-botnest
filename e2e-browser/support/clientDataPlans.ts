@@ -4,26 +4,26 @@ import type { StubApiHandle } from './stubApi';
 import { useKeys, type DataPart } from './clientDataPart';
 import { dayBack } from './stubRating';
 
-// PracticePlan (prisma) как отдаёт readPlan: userId — числом.
-const PLAN = {
+// PracticePlan (prisma) как отдаёт readPlan: userId — числом. Дата — от «сейчас» стаба в момент
+// заведения данных, не импорта модуля (stubClock.ts).
+const NEED_ID = 'attachment';
+const TEXT = 'Написать подруге';
+const plan = () => ({
   id: 1,
   userId: 1,
-  needId: 'attachment',
-  practiceText: 'Написать подруге',
+  needId: NEED_ID,
+  practiceText: TEXT,
   scheduledDate: dayBack(1),
   reminderUtcHour: null,
   done: null,
   checkedAt: null,
   createdAt: `${dayBack(1)}T09:00:00.000Z`,
-};
-const fixtures = {
-  'GET /api/plan/pending': [PLAN],
-  'GET /api/plans/history': [PLAN],
-};
+});
+const KEYS = ['GET /api/plan/pending', 'GET /api/plans/history'];
 const made = [
   {
     path: '/api/plan',
-    body: { needId: PLAN.needId, practiceText: PLAN.practiceText },
+    body: { needId: NEED_ID, practiceText: TEXT },
   },
 ];
 const planVolatile = {
@@ -34,12 +34,13 @@ const planVolatile = {
 };
 
 export const PLANS: DataPart = {
-  fixtures,
+  get fixtures() {
+    return Object.fromEntries(KEYS.map((k) => [k, [plan()]]));
+  },
   seed: { 'GET /api/plan/pending': made, 'GET /api/plans/history': made },
   volatile: {
     'GET /api/plan/pending': planVolatile,
     'GET /api/plans/history': planVolatile,
   },
 };
-export const withPlans = (api: StubApiHandle) =>
-  useKeys(api, PLANS, Object.keys(fixtures));
+export const withPlans = (api: StubApiHandle) => useKeys(api, PLANS, KEYS);
