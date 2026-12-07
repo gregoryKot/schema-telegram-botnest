@@ -18,6 +18,7 @@ import { foldTherapistConflicts } from './merge-therapist-fold';
 import { remapRelations } from './merge-relations';
 import { combineConflicts, countCombinable } from './merge-combine';
 import { countLost } from './merge-lost';
+import { keepAppSource } from './merge-app-activity';
 import type { MergeSummary } from './merge-summary.types';
 
 // Tables we DELETE rather than move during merge — moving them would carry
@@ -50,8 +51,7 @@ export const UNIQUE_RULES: Array<{ table: string; cols: string[] }> = [
   { table: 'UserAchievement', cols: ['achievementId'] },
 ];
 
-// Whitelist of identifiers we'll embed directly in SQL — defence in depth even
-// though sources are all constants in this file.
+// Whitelist of identifiers embedded in SQL — defence in depth.
 export const KNOWN_TABLES = new Set<string>([
   ...USER_OWNED_TABLES,
   ...SECURITY_SENSITIVE_TABLES,
@@ -151,11 +151,11 @@ export class MergeService {
         );
       }
 
-      // 1. R3: пары с тем же ключом — влить source в target (merge-combine.ts),
-      //    затем удалить строки source, которые столкнулись бы по unique.
+      // 1. R3: пары с одним ключом — влить source в target (merge-combine.ts), затем DELETE…EXISTS.
       await foldTherapistConflicts(tx, sourceId, targetId); // Т6
       const combined = await combineConflicts(tx, sourceId, targetId);
       state.combined = combined.combined;
+      await keepAppSource(tx, sourceId, targetId);
       for (const rule of UNIQUE_RULES) {
         const tbl = Prisma.raw(ident(rule.table, 'table'));
         if (rule.cols.length === 0) {
