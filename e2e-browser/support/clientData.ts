@@ -136,7 +136,10 @@ export function clientDataFixtures(): Record<string, unknown> {
     },
     'GET /api/journey': {
       counts: { ...JOURNEY_COUNTS_ZERO, trackerDays: DAYS },
-      items: ratings.map((r) => ({ type: 'tracker_day', at: r.date })),
+      items: ratings.map((_, i) => ({
+        type: 'tracker_day',
+        at: `2026-01-${10 + i}`,
+      })),
     },
     ...allFixtures(PARTS),
     // phrase-check.controller.ts: разбор с ответом Здорового Взрослого, не в «Тёплых словах».
