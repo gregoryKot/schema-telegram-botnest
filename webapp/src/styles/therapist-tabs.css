@@ -91,7 +91,7 @@
 .tk-tab > .pl-stack { margin-top: 16px; } /* вместе с gap страницы — ~28px от полосы вкладок */
 .pl-status-line + .pl-stack { margin-top: -12px; } /* от строки статуса — столько же */
 .pl-goals { align-items: flex-start; }
-.pl-goal-area { width: 100%; padding: 2px 0; box-sizing: border-box; border: 0; border-radius: 0; resize: none; font: 400 var(--fs-heading)/1.3 var(--serif); color: var(--text); background: transparent; field-sizing: content; }
+.pl-goal-area { width: 100%; max-width: 65ch; padding: 2px 0; box-sizing: border-box; border: 0; border-radius: 0; resize: none; font: 400 var(--fs-heading)/1.3 var(--serif); color: var(--text); background: transparent; field-sizing: content; }
 .pl-goal-area:focus { outline: none; box-shadow: 0 1px 0 var(--accent); }
 /* Цель читается целиком: поле растёт с текстом; без field-sizing — три строки и прокрутка, а не срез на первой. */
 @supports not (field-sizing: content) { .pl-goal-area { min-height: calc(3.9em + 6px); } }

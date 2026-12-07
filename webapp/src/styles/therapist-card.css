@@ -24,15 +24,15 @@
   .therapist-scroll--list > .ds-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
   .tk-tabs-body > .page-inner-wide { margin: 0 0 0 var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
   /* «Графические карты»: холст во всю ширину, полоса карт — в колонке, на одной вертикали с шапкой. */
-  .tk-tabs-body .mm2-top, .tk-tabs-body .mm2-create-err { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); }
+  .tk-tabs-body .mm2-top, .tk-tabs-body .mm2-create-err { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); padding-right: calc(var(--tk-end) + var(--tk-gutter)); }
   /* Пустые «Графические карты»: типы карт — в колонке шапки, от её левого края (sheet-modemap.css). */
-  .tk-tabs-body .mm2-center--kinds { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); }
+  .tk-tabs-body .mm2-center--kinds { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); padding-right: calc(var(--tk-end) + var(--tk-gutter)); }
 }
 
 /* ── Шапка ───────────────────────────────────────────────────────────────── */
 .tk-head {
   background: var(--bg);
-  padding: 28px calc(var(--tk-center) + var(--tk-gutter)) 0; flex-shrink: 0;
+  padding: 28px calc(var(--tk-center) + var(--tk-gutter)) 0; padding-right: calc(var(--tk-end) + var(--tk-gutter)); flex-shrink: 0;
   display: flex; flex-direction: column; gap: 14px;
 }
 .tk-head > .ds-back { align-self: flex-start; margin-bottom: -8px; }
@@ -60,7 +60,7 @@
 .tk-actions .ds-btn:not(.ds-btn--icon) { min-height: 44px; }
 .tk-actions .ds-btn--icon { width: 44px; height: 44px; }
 .tk-quick > .ds-link { display: inline-flex; align-items: center; min-height: 44px; }
-.tk-head .lt.tk-tabs { margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter))); padding: 0 calc(var(--tk-center) + var(--tk-gutter)); }
+.tk-head .lt.tk-tabs { margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter))); padding: 0 calc(var(--tk-center) + var(--tk-gutter)); margin-right: calc(-1 * (var(--tk-end) + var(--tk-gutter))); padding-right: calc(var(--tk-end) + var(--tk-gutter)); }
 /* Шапка одна на все вкладки и не меняет поле. В #962 на «Графических картах»
    она уходила во всю ширину (поле 16px), и при переходе на любую другую
    вкладку или экран кабинета вся шапка прыгала вбок: на 32px на ноутбуке,
