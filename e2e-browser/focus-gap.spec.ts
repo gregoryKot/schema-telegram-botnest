@@ -9,6 +9,7 @@ import { test, expect } from './support/test';
 import { tabWalkGaps, type GapHit } from './support/focusGap';
 import {
   OPENABLE,
+  REGISTRY_NOW,
   countLayers,
   markTopLayer,
   tabsOutsideTopLayer,
@@ -163,7 +164,7 @@ test('исключения KNOWN ссылаются на листы реестр
 
 [390, 1280].forEach((width, w) => {
   test.describe(`листы реестра: фокус, ${width}px`, () => {
-    test.use({ viewport: { width, height: 844 } });
+    test.use({ viewport: { width, height: 844 }, now: REGISTRY_NOW });
     OPENABLE.forEach((s, i) => {
       if ((i + w * 2) % STEP !== 0) return;
       test.describe(() => {

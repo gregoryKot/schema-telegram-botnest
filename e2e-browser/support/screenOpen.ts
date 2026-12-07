@@ -11,6 +11,10 @@ import { SKIP } from './screenRegistrySkip';
 import { SCREEN_DATA } from './screenRegistryData';
 import type { StubApiHandle } from './stubApi';
 
+/** День прогона реестра: шаги называют счётчики свёрток по месяцу («Трекер: 6 отметок» — 14 дней
+ *  стаба, 6 из них в декабре); местный полдень — без перехода суток в любой зоне. */
+export const REGISTRY_NOW = new Date(2026, 11, 6, 12);
+
 /** Записи, которые стаб открывает шагами: не рамки, шаги есть, причины в SKIP нет. */
 export const OPENABLE = SCREENS.filter(
   (s) => s.kind !== 'frame' && s.steps && !(s.id in SKIP),

@@ -7,15 +7,14 @@ import { SCREENS } from '../webapp/src/screens/screenRegistry';
 import { SKIP } from './support/screenRegistrySkip';
 import {
   OPENABLE,
+  REGISTRY_NOW,
   countLayers,
   openScreen,
   seeLocator,
 } from './support/screenOpen';
 
 const FULL = process.env.SCREEN_WALK === 'full';
-// Шаги называют счётчики свёрток по месяцу («Трекер: 6 отметок» — 14 дней стаба, 6 из них в
-// декабре): день прогона фиксирован, местный полдень — без перехода суток в любой зоне.
-test.use({ now: new Date(2026, 11, 6, 12) });
+test.use({ now: REGISTRY_NOW });
 const STEP = FULL ? 1 : 4;
 
 const runnable = SCREENS.filter((s) => s.kind !== 'frame');
