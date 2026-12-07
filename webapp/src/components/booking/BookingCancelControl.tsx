@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { api } from '../../api';
-import { ApiError } from '../../apiClient';
 import { reportClientError } from '../../api';
 import { trackGoal } from '../../lib/metrika';
 import { CANCEL_LEAD_HOURS, CANCEL_SUPPORT_LINK, CANCEL_SUPPORT_HANDLE, isPastCancelWindow } from './cancelPolicy';
@@ -48,8 +47,7 @@ export function BookingCancelControl({ cancelToken, startsAt, onCancelled }: {
       const tooLate = err instanceof Error && err.message === 'CANCEL_TOO_LATE';
       trackGoal('booking_cancel_error', { reason: tooLate ? 'too_late' : 'server' });
       if (!tooLate) {
-        const detail = err instanceof ApiError ? `HTTP ${err.status}` : err instanceof Error ? err.message : String(err);
-        reportClientError({ message: `booking cancel failed: ${detail}`, section: 'booking' });
+        reportClientError({ message: 'booking cancel failed', section: 'booking', error: err });
       }
       setErrorText(tooLate ? 'too_late' : 'server');
       setPhase('idle');
@@ -68,12 +66,10 @@ export function BookingCancelControl({ cancelToken, startsAt, onCancelled }: {
         <div style={{ marginTop: 4 }}>
           <p style={{ color: 'var(--text-sub)', fontSize: 14, margin: '0 0 12px' }}>Точно отменить эту встречу?</p>
           <div style={{ display: 'flex', gap: 'var(--space-10)', justifyContent: 'center' }}>
-            <button type="button" onClick={doCancel}
-              style={{ minHeight: 44, padding: '10px 18px', fontSize: 14, fontFamily: 'inherit', cursor: 'pointer', borderRadius: 'var(--r-10)', border: '1.5px solid var(--accent-red)', background: 'transparent', color: 'var(--accent-red)' }}>
+            <button type="button" className="ds-btn sk-btn-danger" onClick={doCancel}>
               Да, отменить
             </button>
-            <button type="button" onClick={() => setPhase('idle')}
-              style={{ minHeight: 44, padding: '10px 18px', fontSize: 14, fontFamily: 'inherit', cursor: 'pointer', borderRadius: 'var(--r-10)', border: '1.5px solid var(--line-strong)', background: 'transparent', color: 'var(--text-sub)' }}>
+            <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setPhase('idle')}>
               Оставить
             </button>
           </div>

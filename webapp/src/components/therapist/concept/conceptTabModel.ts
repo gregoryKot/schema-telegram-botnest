@@ -1,9 +1,8 @@
-// Модель вкладки «Концептуализация» в облике справочника: разделы, группы записей клиента, «Коротко» и пустое состояние.
+// Модель вкладки «Концептуализация» в облике справочника: группы записей клиента, потребности, связи листа и пустое состояние.
 import { NEED_ORDER, getNeedData } from '../../../../../shared/src/needs/needData';
 import type { ConceptGraphModel, GraphModeCard, GraphSchemaCard } from '../../../../../shared/src/therapy/conceptGraph/conceptGraphTypes';
 import type { TermGroup } from '../clientOverviewModel';
 
-export type ConceptTabId = 'brief' | 'schemas' | 'modes' | 'goals' | 'notes';
 export type RecordKind = 'schema' | 'mode';
 /** Запись клиента, открытая листом. */
 export interface RecordRef { kind: RecordKind; id: string }
@@ -11,16 +10,6 @@ export interface RecordRef { kind: RecordKind; id: string }
 /** Строка записи: `name` — в карточке группы (с alias в кавычках), `title`/`sub` — на листе; `term` — название из справочника. */
 export interface RecordItem { kind: RecordKind; id: string; term: string; name: string; title: string; sub: string; note: string; group: string; alias: string; filled: boolean }
 export interface RecordGroup { id: string; title: string; hint: string; items: RecordItem[] }
-
-export function conceptTabList(counts: { schemas: number; modes: number; notes: boolean }) {
-  return [
-    { id: 'brief' as const, label: 'Коротко' },
-    { id: 'schemas' as const, label: 'Схемы', count: counts.schemas },
-    { id: 'modes' as const, label: 'Режимы', count: counts.modes },
-    { id: 'goals' as const, label: 'Запрос и цели' },
-    ...(counts.notes ? [{ id: 'notes' as const, label: 'Заметки' }] : []),
-  ];
-}
 
 const schemaItem = (id: string, name: string, card: GraphSchemaCard | undefined, group: string): RecordItem => {
   const belief = card?.belief.trim() ?? '';
@@ -46,14 +35,9 @@ export function recordGroups(kind: RecordKind, groups: TermGroup[], graph: Conce
   }));
 }
 
-/** Пусто, если нет ни схем, ни режимов, ни текста запроса и целей: вместо «Коротко» — подсказка и одно действие. */
-export function isConceptEmpty(d: { schemaIds: readonly string[]; modeIds: readonly string[]; currentProblems?: string | null; goals?: string | null }): boolean {
-  return d.schemaIds.length === 0 && d.modeIds.length === 0 && !d.currentProblems?.trim() && !d.goals?.trim();
-}
-
-/** «Цикл» шагами: свободный текст режется по стрелкам «→» и «->»; без стрелок — один шаг. */
-export function cycleSteps(text: string): string[] {
-  return text.split(/\s*(?:→|->)\s*/).map((s) => s.trim()).filter(Boolean);
+/** Пусто, если нет ни схем, ни режимов, ни текста запроса, раннего опыта, триггеров и целей: вместо бланка — подсказка и одно действие. */
+export function isConceptEmpty(d: { schemaIds: readonly string[]; modeIds: readonly string[]; currentProblems?: string | null; goals?: string | null; earlyExperience?: string | null; triggers?: string | null; modeTransitions?: string | null }): boolean {
+  return d.schemaIds.length === 0 && d.modeIds.length === 0 && ![d.currentProblems, d.goals, d.earlyExperience, d.triggers, d.modeTransitions].some((t) => t?.trim());
 }
 
 export interface NeedEntry { id: string; name: string }

@@ -1,9 +1,17 @@
 // Запросы админской аналитики. Без N+1: каждая таблица читается одним
 // запросом на всех терапевтов, дальше считают чистые сборщики.
 import { Injectable } from '@nestjs/common';
+import { countActiveChannelsSince } from '../../bot/app-activity';
 import { PrismaService } from '../../prisma/prisma.service';
 import { decrypt } from '../../utils/crypto';
 import { localMidnightUTC } from '../../utils/tz';
+import {
+  countDistinctActiveSince,
+  featureCounts,
+  newUsersPerDay,
+  topPeoplePairs,
+  type FeatureCount,
+} from './admin-analytics.aggregates';
 import { eventsPerDay } from './admin-events-daily';
 import { REPORT_TZ, type EventUserCount } from './admin-overview.builders';
 import { resolveName, type PersonInfo } from './admin-people.builders';
@@ -33,38 +41,32 @@ export class AdminAnalyticsQueries {
   }
 
   /** Сколько разных людей заходило с `from` (включительно). */
-  async distinctActiveSince(from: string): Promise<number> {
-    const rows = await this.prisma.appActivity.groupBy({
-      by: ['userId'],
-      where: { date: { gte: from } },
-    });
-    return rows.length;
+  distinctActiveSince(from: string): Promise<number> {
+    return countDistinctActiveSince(this.prisma, from);
   }
 
-  async newUserMoments(since: Date): Promise<Date[]> {
-    const rows = await this.prisma.user.findMany({
-      where: { createdAt: { gte: since } },
-      select: { createdAt: true },
-    });
-    return rows.map((r) => r.createdAt);
+  /** Заходившие с `from` и сколько из них только через бота. */
+  activeChannelsSince(
+    from: string,
+  ): Promise<{ active: number; onlyBot: number }> {
+    return countActiveChannelsSince(this.prisma, from);
+  }
+
+  newUsersPerDay(since: Date): Promise<Map<string, number>> {
+    return newUsersPerDay(this.prisma, since);
   }
 
   eventsPerDay(since: Date): Promise<Map<string, number>> {
     return eventsPerDay(this.prisma, since);
   }
 
-  /** Пары «событие – человек» с числом действий за окно. */
-  async eventsByNameUser(since: Date): Promise<EventUserCount[]> {
-    const rows = await this.prisma.analyticsEvent.groupBy({
-      by: ['name', 'userId'],
-      where: { createdAt: { gte: since } },
-      _count: { _all: true },
-    });
-    return rows.map((r) => ({
-      name: r.name,
-      userId: r.userId,
-      count: r._count._all,
-    }));
+  featureCounts(since: Date): Promise<FeatureCount[]> {
+    return featureCounts(this.prisma, since);
+  }
+
+  /** Пары «событие – человек» за окно — только для людей из топа. */
+  eventsByNameUser(since: Date): Promise<EventUserCount[]> {
+    return topPeoplePairs(this.prisma, since);
   }
 
   async totals(): Promise<{

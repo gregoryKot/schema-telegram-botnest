@@ -3,6 +3,10 @@ import { useId } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { useDialogA11y } from '../../../../shared/src/utils/dialogA11y';
 import { glue } from '../../../../shared/src/utils/typo';
+import { hueStyle } from '../../lib/tone';
+import { SignArt } from '../art/SignArt';
+import { BrandMark } from '../art/BrandMark';
+import { sectionLook } from './settingsNav';
 
 // Примитивы SettingsSheet (правило №10): вид — st-* из sheet-settings.css + ds-*;
 // label у Toggle — имя switch для скринридера, обычно заголовок его строки SRow.
@@ -22,24 +26,32 @@ export function Tick() {
   );
 }
 
-/** Раздел листа — плоская группа на бумаге страницы: ярлык, под ним строки через линию (b25); на ≥1024 —
- *  разворот: ярлык и пояснение слева, строки справа. id нужен оглавлению; без label — одна строка («О приложении»). */
+/** Раздел листа — цветной лист со знаком и заголовком (оттенок и знак — sectionLook, реестр settingsNav.ts);
+ *  lead — «Кабинет» терапевта: крупнее и плотнее. id нужен оглавлению и поиску. */
 export function SSection({ id, label, hint, help, children }: {
-  id: string; label?: string; hint?: React.ReactNode; help?: React.ReactNode; children: React.ReactNode;
+  id: string; label: string; hint?: React.ReactNode; help?: React.ReactNode; children: React.ReactNode;
 }) {
+  const look = sectionLook(id);
   return (
-    <section className="st-section ds-spread">
-      <div id={id} className="st-sec-head ds-spread__aside">
-        {label && (
-          <div className="st-sec-title">
-            <div className="ds-label">{label}</div>
-            {help}
-          </div>
-        )}
-        {hint && <div className="st-hint">{hint}</div>}
+    <section id={id} className={`st-section pp-paper${look?.lead ? ' st-section--lead' : ''}`} style={hueStyle(look?.hue)}>
+      <div className="st-sec-head">
+        {look && (look.sign === 'brand' ? <BrandMark size={40} className="pp-art st-sec-mark" /> : <SignArt sign={look.sign} size="row" />)}
+        <h3 className="st-sec-title">{label}</h3>
+        {help}
       </div>
-      <div className="st-rows ds-spread__body">{children}</div>
+      {hint && <div className="st-hint">{hint}</div>}
+      <div className="st-rows">{children}</div>
     </section>
+  );
+}
+
+/** Строка-поле листа: подпись и пояснение слева, контрол справа (на телефоне — под подписью). id — для поиска. */
+export function SField({ id, title, sub, children }: { id?: string; title: string; sub?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div id={id} className="st-field">
+      <div className="ds-list-body"><div className="ds-list-title">{title}</div>{sub && <div className="ds-list-sub">{sub}</div>}</div>
+      <div className="st-field-ctl">{children}</div>
+    </div>
   );
 }
 
@@ -95,7 +107,7 @@ export function InfoModal({ title, children, onClose }: { title: string; childre
         {children}
         {/* Закрыть можно было только кликом мимо или Escape — у «Сводки для
             терапевта» и пояснений не было кнопки (QA 2026-11, М11). */}
-        <button type="button" className="ds-btn ds-btn--secondary st-block st-modal-close" onClick={close}>
+        <button type="button" className="ds-link st-act st-modal-close" onClick={close}>
           Закрыть
         </button>
       </div>

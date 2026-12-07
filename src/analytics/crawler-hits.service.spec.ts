@@ -75,6 +75,18 @@ describe('CrawlerHitsService.flush', () => {
     expect(counter.drain()).toEqual([]);
   });
 
+  it('адреса 4xx — строкой в лог, адреса 2xx — нет', async () => {
+    const log = jest.spyOn(Logger.prototype, 'log').mockImplementation();
+    const { svc, counter } = build();
+    counter.record('bingbot', '/favicon.ico', 'schemehappens.ru', 404);
+    counter.record('bingbot', '/', 'schemehappens.ru', 200);
+    await svc.flush();
+    expect(log).toHaveBeenCalledWith(
+      'роботы получили 4xx: bingbot main /favicon.ico',
+    );
+    log.mockRestore();
+  });
+
   it('БД не ответила — накопленное возвращается и уходит следующим сбросом', async () => {
     const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
     const { svc, counter, prisma } = build();
@@ -100,7 +112,7 @@ describe('сохранил → нашёл: сброс крона виден в /
     counter.record('OAI-SearchBot', '/articles/a', 'schemehappens.ru', 200);
     await svc.flush();
     const text = await new CrawlerMetricsService(prisma as never).render();
-    expect(text).toContain('ChatGPT: поиск — 2 захода: главная 1, статьи 1');
+    expect(text).toContain('ChatGPT: поиск — 2 страницы (главная 1, статьи 1)');
   });
 
   it('строка с userId (с клиента) и мусорная meta в отчёт не попадают', async () => {

@@ -18,7 +18,7 @@ import {
 } from 'class-validator';
 import { PLAN_ITEM_TEXT_MAX } from '../../utils/text-limits';
 import { PlanSourceDto } from './plan-source.dto';
-import { ADDRESS_SHAPE, GUIDE_ADDRESS_MAX } from '../guide-mark-address';
+import { GUIDE_ADDRESS_MAX, IsGuideAddress } from './guide-address.validator';
 import { PLAN_RUBRICS, PLAN_STATUSES } from '../therapy-plan.types';
 
 // Потолки тела запроса: клиентов за один «В план» и пунктов в одном плане.
@@ -45,11 +45,11 @@ export class CreatePlanItemsDto {
   @MaxLength(PLAN_ITEM_TEXT_MAX)
   text!: string;
 
-  // Адрес раздела справочника; вид статьи проверяет сервис (parseGuideAddress).
+  // Адрес раздела справочника: форма и вид статьи (parseGuideAddress), иначе 400.
   @IsOptional()
   @IsString()
   @MaxLength(GUIDE_ADDRESS_MAX)
-  @Matches(ADDRESS_SHAPE)
+  @IsGuideAddress()
   sourceAddress?: string;
 
   @IsOptional()

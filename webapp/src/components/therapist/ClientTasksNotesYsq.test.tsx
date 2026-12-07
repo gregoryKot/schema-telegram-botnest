@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, cleanup, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { ClientTasksTab } from './ClientTasksTab';
 import { ClientNotesTab } from './ClientNotesTab';
 import { ClientYSQTab } from './ClientYSQTab';
 import type { ClientData, TherapyClientSummary, UserTask } from '../../api';
 import { makeClientDetail } from './clientDetail.test-helpers';
+const render = (ui: Parameters<typeof rtlRender>[0]) => rtlRender(ui, { wrapper: MemoryRouter }); // вкладки пишут объект в адрес (clientObjectParam)
 
 afterEach(cleanup);
 
@@ -23,17 +25,21 @@ const ysqData: ClientData = {
   name: null, mySchemaIds: [], myModeIds: [], ysqActiveSchemaIds: [], ysqHistory: [YSQ_RUN], ysqCompletedAt: YSQ_RUN.completedAt,
 };
 
-/** «Сделанные и закрытые» свёрнуты: раскрыть, чтобы увидеть их строки. */
-const openClosed = () => fireEvent.click(screen.getByRole('button', { name: /Сделанные и закрытые/ }));
 
 describe('ClientTasksTab', () => {
   it('считает активные, склоняет подпись', () => {
     const detail = detailOf({ clientTasks: [task(1, {}), task(2, {}), task(3, { done: true, completedAt: '2026-10-05T10:00:00Z' })] });
     render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
-    expect(screen.getByText('2 активных')).toBeTruthy();
-    expect(screen.queryByText('Выполнено')).toBeNull(); // сделанные — в свёртке
-    openClosed();
-    expect(screen.getByText('Выполнено')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Задания' }).querySelector('.tcp-blank-h small')?.textContent).toBe('2'); // число — активные, без сделанных
+    expect(screen.getByText(/^выполнено 5 октября/)).toBeTruthy(); // сделанное — строкой под активными, статус в правой подписи
+  });
+
+  it('закрытых больше трёх — остальные за «Ещё N», по тапу показываются', () => {
+    const closed = [1, 2, 3, 4, 5].map((i) => task(i, { done: true, completedAt: `2026-10-0${i}T10:00:00Z` }));
+    const { container } = render(<ClientTasksTab detail={detailOf({ clientTasks: closed })} onAssign={vi.fn()} />);
+    expect(container.querySelectorAll('.tcp-row')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: /Ещё 2 сделанных и закрытых/ }));
+    expect(container.querySelectorAll('.tcp-row')).toHaveLength(5);
   });
 
   // QA 2026-10-26: все четыре шаблона открывали лист с «Трекером потребностей».
@@ -54,24 +60,22 @@ describe('ClientTasksTab', () => {
     expect(screen.getByText('Нет назначенных заданий')).toBeTruthy();
   });
 
-  // QA 2026-11: квадрат 22×22 с рамкой акцента слева выглядел чекбоксом, но
-  // на нажатие не отвечал — терапевт задание клиента не отмечает. Статус — один
-  // тихий ярлык на бумаге (pp-tag, b31) под названием, нажимаемого на вид квадрата нет.
-  it('статус задания — ярлык pp-tag только у отличного от «В работе», квадрата-«чекбокса» нет', () => {
+  // QA 2026-11: квадрат 22×22 с рамкой акцента слева выглядел чекбоксом, но на нажатие не отвечал — терапевт задание
+  // клиента не отмечает. Статус — срок или «выполнено …» справа, нажимаемого на вид квадрата нет.
+  it('строка задания — знак слева, срок справа; ярлыка статуса и квадрата-«чекбокса» нет', () => {
     const detail = detailOf({ clientTasks: [task(1, {}), task(2, { done: true, completedAt: '2026-10-05T10:00:00Z' })], setShowAssign: vi.fn() });
     const { container } = render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
-    openClosed();
     expect(container.querySelector('.tb-check')).toBeNull();
-    const rows = [...container.querySelectorAll('.tb-task')];
+    const rows = [...container.querySelectorAll('.tcp-row')];
     expect(rows).toHaveLength(2);
-    expect(rows.map((row) => row.querySelectorAll('.pp-tag').length)).toEqual([0, 1]);
     for (const row of rows) {
-      expect(row.querySelector('.ds-badge')).toBeNull();
+      expect(row.querySelector('.pp-tag, .ds-badge')).toBeNull();
       expect(row.querySelector('[role="checkbox"], input[type="checkbox"]')).toBeNull();
-      expect(row.firstElementChild?.className).toBe('pp-row-art'); // знак задания, дальше основной блок
-      expect(row.querySelector('.cp-task-body')).not.toBeNull();
+      expect(row.firstElementChild?.className).toBe('tcp-row-lead');
     }
-    expect(rows.map(r => r.querySelector('.pp-tag')?.textContent)).toEqual([undefined, 'Выполнено']);
+    const right = rows.map(r => r.querySelector('.tcp-row-r')?.textContent ?? '');
+    expect(right[0]).toMatch(/^назначено 1 октября/);
+    expect(right[1]).toBe('выполнено 5 октября');
   });
 
   // Регрессия: терапевт видел сырой id режима «invincible_oc» вместо
@@ -96,8 +100,7 @@ describe('ClientTasksTab — «не вышло» и прогресс серии'
       setShowAssign: vi.fn(),
     });
     render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
-    expect(screen.getByText('1 активное')).toBeTruthy();
-    openClosed();
+    expect(screen.getByRole('region', { name: 'Задания' }).querySelector('.tcp-blank-h small')?.textContent).toBe('1');
     expect(screen.getByText('Не вышло')).toBeTruthy();
     expect(screen.getByText('закрыто 5 октября · 1 из 3 дней')).toBeTruthy();
     const rows = screen.getAllByText(/открытое|Отмечать потребности/).map(n => n.textContent);
@@ -148,7 +151,7 @@ describe('вкладки без заголовков, пустые состоя�
     expect(screen.getByText('В этой категории записей нет').classList.contains('ds-empty')).toBe(true);
   });
 
-  it('«Записи клиента»: после встречи — цветной лист с датой встречи, раньше — тихий список, карточки — свёрткой', () => {
+  it('«Записи клиента»: после встречи — раздел с датой встречи, раньше — свой раздел, карточки — раздел справа', () => {
     const { container } = render(<ClientNotesTab meetingDay="2026-11-27"
       clientDiary={[
         { type: 'gratitude', date: '2026-11-29', excerpt: 'после встречи' },
@@ -157,21 +160,21 @@ describe('вкладки без заголовков, пустые состоя�
       clientModeNotesData={[{ modeId: 'x', triggers: 'шум', feelings: '', thoughts: '', needs: '', behavior: '', origins: '', healthyView: '', modeFunction: '', needsMet: '' }]}
       clientSchemaNotesData={[]}
     />);
-    expect(container.querySelector('.tn-eyebrow')!.textContent).toMatch(/^После встречи 27 ноя\S* · 1$/);
-    expect(container.querySelector('.tn-sheet')!.textContent).toContain('после встречи');
-    expect(container.querySelector('.tn-quiet')!.textContent).toContain('до встречи');
-    expect(screen.getByRole('button', { name: /Карточки/ }).getAttribute('aria-expanded')).toBe('true');
-    expect(container.querySelector('.tn-side')!.textContent).toContain('Режим-карточка');
+    const section = (name: string) => container.querySelector<HTMLElement>(`section[aria-label^="${name}"]`)!;
+    expect(section('После встречи').getAttribute('aria-label')).toMatch(/^После встречи 27 ноя/);
+    expect(section('После встречи').textContent).toContain('после встречи');
+    expect(section('Раньше').textContent).toContain('до встречи');
+    expect(section('Карточки').textContent).toContain('Режим-карточка');
   });
 
-  it('«Записи клиента» без встречи — листа нет, всё тихим списком', () => {
+  it('«Записи клиента» без встречи — раздела «После встречи» нет, записи одним разделом', () => {
     const { container } = render(<ClientNotesTab
       clientDiary={[{ type: 'gratitude', date: '2026-11-29', excerpt: 'спасибо' }]}
       clientModeNotesData={[]} clientSchemaNotesData={[]}
     />);
-    expect(container.querySelector('.tn-sheet')).toBeNull();
     expect(screen.queryByText(/После встречи/)).toBeNull();
-    expect(container.querySelector('.tn-quiet')!.textContent).toContain('спасибо');
+    expect(screen.queryByText('Раньше')).toBeNull();
+    expect(container.querySelector('section[aria-label="Записи"]')!.textContent).toContain('спасибо');
   });
 
   it('«Записи клиента» без единой записи — ds-empty', () => {
@@ -194,18 +197,15 @@ describe('вкладки без заголовков, пустые состоя�
     expect(screen.queryByText(/экспортировать нечего/)).toBeNull();
   });
 
-  it('YSQ: выраженные — в листе, невыраженные — свёрнутой строкой «Не выражены N»', () => {
+  it('YSQ: выраженные — плитками, невыраженные — строками раздела «Не выражены»', () => {
     const data: ClientData = { ...ysqData, ysqHistory: [{ ...YSQ_RUN, scores: [{ id: 'failure', pct5plus: 70 }, { id: 'mistrust', pct5plus: 10, avg: 2 }] }] };
     const { container } = render(<ClientYSQTab
       clientData={data} selectedClient={client(7)} selfSchemaIds={[]} ysqSchemaIds={[]}
       ysqRequested={false} ysqError="" exportCopied={false} handleRequestYsq={vi.fn()} handleExport={vi.fn()}
     />);
-    expect(container.querySelectorAll('.ty-sheet > .ty-row')).toHaveLength(1);
-    const fold = screen.getByRole('button', { name: /Не выражены/ });
-    expect(fold.getAttribute('aria-expanded')).toBe('false');
-    expect(container.querySelector('.tab-fold-body')).toBeNull();
-    fireEvent.click(fold);
-    expect(container.querySelector('.tab-fold-body .ty-row:not(.is-active)')).not.toBeNull();
+    expect(container.querySelectorAll('.ty-card')).toHaveLength(1);
+    expect(container.querySelector('section[aria-label="Не выражены"] .ty-off')).not.toBeNull();
+    expect(container.querySelector('.ty-card')!.textContent).toContain('«5–6»: 70%');
   });
 
   it('YSQ с прохождениями, пустой концепт: «Экспорт» недоступен, причина строкой', () => {

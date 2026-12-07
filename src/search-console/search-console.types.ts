@@ -1,5 +1,6 @@
-// Снимок статистики поисковиков для /stats: cron раз в сутки кладёт его в
-// bookingSetting, /stats только читает.
+// Снимок статистики поисковиков для /stats и вкладки «Поисковики» админки: cron
+// раз в сутки кладёт его в bookingSetting. Контракт продублирован в
+// shared/src/analytics/searchEngines.ts — сверка search-console.types.parity.spec.ts.
 export const SEARCH_SITES = ['schemehappens.ru', 'kotlarewski.gr'] as const;
 export const SNAPSHOT_KEY = 'search-console:snapshot';
 
@@ -35,6 +36,32 @@ export interface SourceSnapshot {
 export interface SearchSnapshot {
   fetchedAt: string;
   sources: SourceSnapshot[];
+}
+
+/** Пробы самопроверки, относящиеся к поисковикам, в порядке показа. */
+export const SEARCH_PROBE_IDS = [
+  'indexNow',
+  'yandex-webmaster',
+  'google-search-console',
+  'bing-webmaster',
+] as const;
+
+export interface AdminSearchProbe {
+  id: string;
+  title: string;
+  ok: boolean;
+  detail: string;
+}
+
+/** Ответ GET /api/analytics/admin/search-engines. */
+export interface AdminSearchEngines {
+  snapshot: SearchSnapshot | null;
+  /** Имена env-переменных, которых нет в окружении. */
+  missingKeys: string[];
+  /** Только пробы из SEARCH_PROBE_IDS, которые уже бежали. */
+  probes: AdminSearchProbe[];
+  /** Unix ms последнего прогона самопроверки или null. */
+  probesRanAt: number | null;
 }
 
 export function emptySite(site: string, note?: string): SiteStats {

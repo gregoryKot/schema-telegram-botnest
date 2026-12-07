@@ -1,7 +1,7 @@
 import { Skeleton } from '../Skeleton';
 
-/** Группы силуэта по форме первых групп листа: «Имя» — поле, «Обращение» — пара вариантов на линии, дальше строки с отметкой. */
-const GROUPS: ('field' | 'pick' | number)[] = ['field', 'pick', 4, 1];
+/** Листы силуэта по форме первых листов: «Профиль» — поле и пара вариантов, дальше строки с отметкой. */
+const GROUPS: ('field' | 'pick' | number)[][] = [['field', 'pick'], [4], [1]];
 
 const Row = ({ odd }: { odd: boolean }) => (
   <div className="ds-list-row ds-list-row--nav ds-list-row--inset">
@@ -12,12 +12,12 @@ const Row = ({ odd }: { odd: boolean }) => (
 
 /**
  * Тело листа «Настройки», пока грузятся настройки: оглавление и группы — плашки по форме
- * (ярлык группы + поле, варианты или строки через линию, без карточек); заголовок-текст появляется
+ * (листы: знак и заголовок, поле, варианты или строки через линию); заголовок-текст появляется
  * вместе с содержимым — по нему тесты листа ждут конец загрузки. Корень листа и шапку с живой
  * «← Закрыть» рисует SettingsSheet — одни и те же узлы до и после загрузки (фокус не теряется).
  * navRows — сколько пунктов будет в оглавлении (settingsNav): плашки стоят в ячейках пунктов.
  */
-export function SettingsSkeleton({ navRows }: { navRows: number }) {
+export function SettingsSkeleton({ navRows, lead }: { navRows: number; lead?: boolean }) {
   return (
     <div className="st-body" aria-busy="true" data-skeleton="settings">
       <div className="settings-sidenav" aria-hidden>
@@ -28,13 +28,14 @@ export function SettingsSkeleton({ navRows }: { navRows: number }) {
       <div className="st-scroll">
         <div className="settings-content-inner st-inner" aria-hidden>
           <div className="ds-h2 st-h st-skel-line"><Skeleton width={150} height={26} /></div>
-          {GROUPS.map((g, i) => (
-            <div key={i} className="st-section">
-              <div className="st-sec-head"><div className="ds-label st-skel-line"><Skeleton width={110} height={12} /></div></div>
+          {lead && <div className="st-section st-section--lead st-skel-sheet"><Skeleton width="100%" height={150} radius={16} /></div>}
+          {GROUPS.map((sheet, i) => (
+            <div key={i} className="st-section st-skel-sheet">
+              <div className="st-sec-head"><Skeleton width={44} height={24} radius={8} /><div className="st-skel-line"><Skeleton width={130} height={20} /></div></div>
               <div className="st-rows">
-                {g === 'field' && <div className="st-row-name"><div className="st-skel-field"><Skeleton width="100%" height="100%" radius={12} /></div></div>}
-                {g === 'pick' && <div className="st-pick">{[0, 1].map((c) => <div key={c} className="st-pick-opt st-skel-pick"><Skeleton width={64} height={14} /></div>)}</div>}
-                {typeof g === 'number' && Array.from({ length: g }, (_, r) => <Row key={r} odd={r % 2 === 1} />)}
+                {sheet.map((g, j) => g === 'field' ? <div key={j} className="st-row-name"><div className="st-skel-field"><Skeleton width="100%" height="100%" radius={12} /></div></div>
+                  : g === 'pick' ? <div key={j} className="st-pick">{[0, 1].map((c) => <div key={c} className="st-pick-opt st-skel-pick"><Skeleton width={64} height={14} /></div>)}</div>
+                  : Array.from({ length: g }, (_, r) => <Row key={`${j}-${r}`} odd={r % 2 === 1} />))}
               </div>
             </div>
           ))}

@@ -134,14 +134,12 @@ test.describe('браузерный smoke: связь с терапевтом', 
           'Самонаблюдение-за-автоматическими-мыслями-и-телесными-реакциями',
         ),
       ]);
-      const rows = page.locator('.cp-task-list > .cp-task');
+      const rows = page.locator('.tcp-rows > .tcp-row');
       await expect(rows).toHaveCount(2);
       const boxes = await rows.evaluateAll((els) =>
         els.map((row) => {
           const r = row.getBoundingClientRect();
-          const title = row
-            .querySelector('.cp-task-title')!
-            .getBoundingClientRect();
+          const title = row.querySelector('b')!.getBoundingClientRect();
           const right = Math.max(
             ...[...row.querySelectorAll('*')].map(
               (e) => e.getBoundingClientRect().right,

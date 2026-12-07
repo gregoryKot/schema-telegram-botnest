@@ -5,12 +5,13 @@ import { PlanItemForm } from './PlanItemForm'; import { PlanItemText } from './P
 import type { PlanSourceLink } from './planSource';
 import { RowMoreMenu } from './RowMoreMenu';
 import { StatusMenu } from './PlanRowMenus';
-import { canAssign, taskBadgeText, type PhaseOption } from './planModel';
-import { rowClass, rowDragProps } from './planRowProps';
+import { canAssign, isQuietStatus, taskBadgeText, type PhaseOption } from './planModel';
+import { rowDragProps } from './planRowProps';
+import { BlankRow } from '../blank/BlankRow';
 
 interface Props {
   item: PlanItem;
-  busy: boolean;
+  busy: boolean; focus?: boolean; // пункт из адреса (?item=): подсвечен
   /** Откуда пункт (planSourceLink); null — пункт свой или тексты справочника не приехали. */
   sourceLink: PlanSourceLink | null;
   work?: ReactNode;
@@ -29,47 +30,46 @@ interface Props {
   onSetPhase?: (phaseId: number | null) => void;
 }
 
-/** Пункт плана строкой: serif-текст и тихая строка под ним (откуда, задание, работали), справа статус точкой и словом (тап — меню из пяти) и тихие действия. */
-export function PlanItemRow({ item, busy, sourceLink, work, onSetStatus, onOpenSource, onAssign, linkPending, onRetryLink, onSaveText, onDelete, canUp, canDown, onMove, phases, onSetPhase }: Props) {
+/** Пункт плана строкой «бланка»: serif-текст, тихая строка под ним (откуда, задание, работали), справа статус словом (тап — меню из пяти) и тихие действия. */
+export function PlanItemRow({ item, busy, focus, sourceLink, work, onSetStatus, onOpenSource, onAssign, linkPending, onRetryLink, onSaveText, onDelete, canUp, canDown, onMove, phases, onSetPhase }: Props) {
   const [editing, setEditing] = useState(false);
-  const assignable = !editing && canAssign(item) && !linkPending;
-  const badge = taskBadgeText(item);
+  const assignable = !editing && canAssign(item) && !linkPending, badge = taskBadgeText(item);
+  if (editing) return <div className="pl-item pl-item--edit"><PlanItemForm initial={item.text} busy={busy} onSave={onSaveText} onClose={() => setEditing(false)} /></div>;
+  const hasTags = sourceLink || badge || work || assignable;
+  const sub = (linkPending || hasTags) && (
+    <>
+      {linkPending && (
+        <span className="pl-meta" role="alert">
+          <span className="tb-error">Задание создано, но не отметилось в плане</span><button type="button" className="ds-link pl-source" disabled={busy} onClick={onRetryLink}>Повторить</button>
+        </span>
+      )}
+      {hasTags && (
+        <span className="pl-meta pl-tags">
+          {sourceLink?.open && <button type="button" className="ds-link pl-source" onClick={onOpenSource}>Из справочника: {sourceLink.title} →</button>}
+          {sourceLink && !sourceLink.open && <span>Из справочника: {sourceLink.title}{sourceLink.changed && ' · раздел изменился'}</span>}
+          {badge && <span>{badge}</span>}
+          {work}
+          {assignable && <button type="button" className="ds-link pl-source pl-assign" disabled={busy} onClick={onAssign}>Дать заданием</button>}
+        </span>
+      )}
+    </>
+  );
   return (
-    <div className={rowClass(item.status)} {...rowDragProps(item.id, !!phases && !editing)}>
-      <div className="pl-body">
-        {editing ? (
-          <PlanItemForm initial={item.text} busy={busy} onSave={onSaveText} onClose={() => setEditing(false)} />
-        ) : (
-          <PlanItemText text={item.text} onOpen={sourceLink?.open ? onOpenSource : undefined} />
-        )}
-        {linkPending && (
-          <div className="pl-meta" role="alert">
-            <span className="tb-error">Задание создано, но не отметилось в плане</span>
-            <button type="button" className="ds-link pl-source" disabled={busy} onClick={onRetryLink}>Повторить</button>
-          </div>
-        )}
-        {!editing && (sourceLink || badge || work || assignable) && (
-          <div className="pl-meta pl-tags">
-            {sourceLink?.open && <button type="button" className="ds-link pl-source" onClick={onOpenSource}>Из справочника: {sourceLink.title} →</button>}
-            {sourceLink && !sourceLink.open && <span>Из справочника: {sourceLink.title}{sourceLink.changed && ' · раздел изменился'}</span>}
-            {badge && <span>{badge}</span>}
-            {work}
-            {assignable && <button type="button" className="ds-link pl-source pl-assign" disabled={busy} onClick={onAssign}>Дать заданием</button>}
-          </div>
-        )}
-      </div>
-      {!editing && <StatusMenu status={item.status} busy={busy} onPick={onSetStatus} />}
-      {!editing && (
-        <div className="pl-acts">
+    <BlankRow
+      className={focus ? 'pl-item pl-item--focus' : 'pl-item'} rowProps={rowDragProps(item.id, !!phases)} done={item.status === 'done' || isQuietStatus(item.status)}
+      title={<PlanItemText text={item.text} onOpen={sourceLink?.open ? onOpenSource : undefined} />} sub={sub || undefined}
+      right={<StatusMenu status={item.status} busy={busy} onPick={onSetStatus} />}
+      actions={(
+        <>
           {(canUp || canDown) && (
             <>
               <button type="button" className="ds-btn ds-btn--icon tb-del" aria-label="Поднять выше" disabled={busy || !canUp} onClick={() => onMove(-1)}><MMIcon name="caret" size={16} style={{ transform: 'rotate(180deg)' }} /></button>
               <button type="button" className="ds-btn ds-btn--icon tb-del" aria-label="Опустить ниже" disabled={busy || !canDown} onClick={() => onMove(1)}><MMIcon name="caret" size={16} /></button>
             </>
           )}
-          <RowMoreMenu item={item} busy={busy} onEdit={() => setEditing(true)} onDelete={onDelete} phases={phases} onSetPhase={onSetPhase} onSetStatus={onSetStatus} />
-        </div>
+          <RowMoreMenu item={item} busy={busy} onEdit={() => setEditing(true)} onDelete={onDelete} phases={phases} onSetPhase={onSetPhase} />
+        </>
       )}
-    </div>
+    />
   );
 }

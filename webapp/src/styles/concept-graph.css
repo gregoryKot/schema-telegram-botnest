@@ -27,10 +27,10 @@
 .cg-tag {
   display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 28px; padding: 3px 10px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface);
-  font-size: 13px; font-weight: 500; line-height: 1.3; color: var(--text); overflow-wrap: anywhere;
+  font-size: var(--fs-small); font-weight: 500; line-height: 1.3; color: var(--text); overflow-wrap: anywhere;
 }
 .cg-tag > .cg-sign { margin-left: -3px; }
-.cg-caption { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--text-sub); }
+.cg-caption { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-small); color: var(--text-sub); }
 .cg-mark { flex: none; color: var(--text-sub); }
 /* Выбор «+ режим / + схема»: белая панель, внутри — тихие группы со знаком (SignGroup plain) и чипы. */
 .cg-panel {
@@ -38,12 +38,12 @@
   border: 1px solid var(--line); border-radius: var(--r-12); background: var(--surface);
 }
 .cg-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 10px 4px; }
-.cg-panel-hint { font-size: 12px; line-height: 1.5; color: var(--text-sub); }
+.cg-panel-hint { font-size: var(--fs-caption); line-height: 1.5; color: var(--text-sub); }
 .cg-panel-head > .ds-btn { flex: none; }
 .cg-groups { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .sg-rows.cg-pick-rows { flex-direction: row; flex-wrap: wrap; gap: 6px; }
 .cg-pick-rows--bare { display: flex; flex-wrap: wrap; gap: 6px; }
-.cg-group-title { margin-bottom: 6px; font-size: 12px; color: var(--text-sub); }
+.cg-group-title { margin-bottom: 6px; font-size: var(--fs-caption); color: var(--text-sub); }
 /* Схемы режима одним рядом, без групп доменов. */
 .cg-groups--flat { flex-direction: row; flex-wrap: wrap; gap: 6px; }
 .cg-groups--flat > div, .cg-groups--flat .cg-pick-rows--bare { display: contents; }
@@ -51,8 +51,8 @@
 .cg-editor { box-sizing: border-box; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-16); background: var(--surface); }
 .pp-paper.cg-editor-head { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-radius: 15px 15px 0 0; }
 .cg-editor-title { flex: 1 1 auto; min-width: 0; }
-.cg-editor-name { font-family: var(--serif); font-size: 22px; line-height: 1.2; overflow-wrap: anywhere; }
-.cg-editor-sub { margin-top: 2px; font-size: 13px; color: var(--text-sub); }
+.cg-editor-name { font-family: var(--serif); font-size: var(--fs-heading); line-height: 1.2; overflow-wrap: anywhere; }
+.cg-editor-sub { margin-top: 2px; font-size: var(--fs-small); color: var(--text-sub); }
 .cg-editor-head > .ds-btn { flex: none; }
 .cg-editor-body { display: flex; flex-direction: column; gap: 16px; padding: 18px 20px 20px; }
 .ds-btn.cg-remove { align-self: flex-start; }
@@ -67,28 +67,27 @@
 /* Лист клиента «Схема случая» (MyConceptSheet): лист глины со знаком схем и строкой «откуда и зачем», даты над схемой. */
 .pp-paper.cg-my-hero { --h: 28; display: flex; align-items: center; gap: 16px; margin-bottom: 14px; padding: 14px 20px 14px 16px; }
 .cg-my-hero > .pp-art--square { flex: none; width: 60px; height: auto; }
-.cg-my-lede { margin: 0; max-width: 78ch; font-size: 15px; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
-.cg-my-dates { margin: 0 0 12px; font-size: 13px; color: var(--text-sub); }
+.cg-my-lede { margin: 0; max-width: 78ch; font-size: var(--fs-small); line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
+.cg-my-dates { margin: 0 0 12px; font-size: var(--fs-small); color: var(--text-sub); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .pp-paper.cg-editor-head { padding: 12px 14px; }
   .cg-editor-body { padding: 16px 14px 18px; }
   .cg-groups .sg-sign, .cg-groups .sg-sign .pp-art--square { width: 44px; }
-  .cg-editor-name { font-size: 20px; }
+  .cg-editor-name { font-size: var(--fs-heading); }
   .cg-sign--square .pp-art--square { width: 44px; }
   .pp-paper.cg-my-hero { align-items: flex-start; padding: 14px 16px; gap: 12px; }
   .cg-my-hero > .pp-art--square { width: 44px; }
 }
 
 /* ── Шапка вкладки — одна тихая строка: «Сохранено…», видит ли клиент схему, «Показать/Скрыть»; справа «Схема» и «⋯». ── */
-.tcp-status-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 44px; margin-bottom: 4px; font-size: 13px; color: var(--text-sub); }
+.tcp-status-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 44px; margin-bottom: 4px; font-size: var(--fs-small); color: var(--text-sub); }
 .tcp-status-info { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; min-width: 0; }
 .tcp-status-saved { display: flex; align-items: center; min-height: 44px; }
 .tcp-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); }
 .tcp-status-dot.is-on { background: var(--accent); }
-.ds-link.tcp-status-act { min-height: 44px; font-size: 13px; }
+.ds-link.tcp-status-act { min-height: 44px; font-size: var(--fs-small); }
 .tcp-head-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-.ds-btn.tcp-schema-btn { min-height: 44px; gap: 8px; }
-.tcp-more .ds-btn--icon { width: 44px; height: 44px; font-size: 20px; }
+.tcp-more .ds-btn--icon { width: 44px; height: 44px; font-size: var(--fs-heading); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   /* Телефон: «Схема» и «⋯» справа в той же строке, статус переносится слева без пустых строк по 44px. */
   .tcp-status-line { flex-wrap: nowrap; align-items: flex-start; }
@@ -99,7 +98,7 @@
   .ds-link.tcp-status-act::before { content: ''; position: absolute; inset: -12px -8px; }
 }
 /* Строка под статусом: «Текст скопирован», отказ показа. */
-.tcp-status { margin: 8px 0 0; font-size: 13px; color: var(--text-sub); }
+.tcp-status { margin: 8px 0 0; font-size: var(--fs-small); color: var(--text-sub); }
 
 /* ── Схема и раскрывашки под содержанием ── */
 .tcp-graph { padding: var(--space-8) 0; }
@@ -122,6 +121,6 @@
 /* Счётчик отметок «Про клиента» в углу узла схемы и режима (#1484, DiagramMarkCount). */
 .cg-mark-count {
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; pointer-events: none;
-  display: grid; place-items: center; font-size: 12px; font-weight: 600; line-height: 1;
+  display: grid; place-items: center; font-size: var(--fs-caption); font-weight: 600; line-height: 1;
   background: var(--accent); color: var(--on-accent);
 }

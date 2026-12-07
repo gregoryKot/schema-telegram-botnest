@@ -10,6 +10,7 @@ import { syncArticleSeed } from './articles.seed-sync';
 import type { ArticleDto } from './article.dto';
 import { IndexNowService } from '../indexnow/indexnow.service';
 import { SITE_URL } from './article-seo.render';
+import { PracticeVkAnnounceService } from './practice-vk-announce';
 
 /** Что пинговать в IndexNow при правке статьи: сама статья и список. */
 export const articleUrls = (...slugs: string[]): string[] => [
@@ -17,9 +18,8 @@ export const articleUrls = (...slugs: string[]): string[] => [
   `${SITE_URL}/articles`,
 ];
 
-// Поднимается вместе с правкой articles.seed.ts: пару «версия, хеш сида»
-// сверяет articles.seed.lock.spec.ts с articles.seed.lock.json.
-export const SEED_VERSION = '24';
+// Бамп вместе с правкой articles.seed.ts; пару «версия, хеш» сверяет articles.seed.lock.spec.ts.
+export const SEED_VERSION = '25';
 
 /** CRUD for blog articles. Public reads, admin-only writes. */
 @Injectable()
@@ -29,12 +29,10 @@ export class ArticlesService implements OnModuleInit {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly indexNow?: IndexNowService,
+    @Optional() private readonly practiceVk?: PracticeVkAnnounceService,
   ) {}
 
-  // Сид встроенных статей: пустая таблица заполняется, при смене SEED_VERSION
-  // статьи обновляются по slug, кроме правленых в админке (articles.seed-sync.ts).
-  // Обложки статей рисует сайт по slug (webapp/src/components/art/articleCoverScenes.ts).
-  // Статьи, созданные админом (слаги вне сида), сид не трогает.
+  // Сид по SEED_VERSION; правленые и созданные админом статьи не трогает (articles.seed-sync.ts).
   async onModuleInit() {
     const changed = await syncArticleSeed(
       this.prisma,
@@ -42,6 +40,7 @@ export class ArticlesService implements OnModuleInit {
       this.logger,
     );
     if (changed.length) this.indexNow?.notify(articleUrls(...changed));
+    void this.practiceVk?.announcePending(); // новые статьи сида — на стену VK практики
   }
 
   async list() {
@@ -75,6 +74,7 @@ export class ArticlesService implements OnModuleInit {
       data: { ...dto, date: new Date(dto.date) },
     });
     this.indexNow?.notify(articleUrls(created.slug));
+    void this.practiceVk?.announcePending();
     return created;
   }
 

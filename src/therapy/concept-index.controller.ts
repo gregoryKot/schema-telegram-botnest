@@ -10,7 +10,8 @@ import { TelegramAuthGuard } from '../api/telegram-auth.guard';
 import { AccountService } from '../bot/account.service';
 import { ConceptIndexService } from './concept-index.service';
 
-// Сводка «режимы и схемы случая по клиентам» для Справочника. Только THERAPIST.
+// Сводка «режимы и схемы случая по клиентам» для Справочника и заголовки объектов карточек
+// для общего поиска (casework-titles.ts). Только THERAPIST.
 @Controller('api/therapy/concept-index')
 @UseGuards(TelegramAuthGuard)
 export class ConceptIndexController {
@@ -24,6 +25,10 @@ export class ConceptIndexController {
     const therapistId = uid(req);
     const role = await this.accountService.getUserRole(therapistId);
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    return { clients: await this.index.index(therapistId) };
+    const [clients, titles] = await Promise.all([
+      this.index.index(therapistId),
+      this.index.titles(therapistId),
+    ]);
+    return { clients, titles };
   }
 }

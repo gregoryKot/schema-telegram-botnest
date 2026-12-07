@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { hasEntry, useGuideClient } from './guideClientContext';
 import type { GuideEntryKind } from './guideClientsPick';
 import { GuideClientsBlock } from './GuideClientsBlock';
+import { GuidePlanClients } from './GuidePlanClients';
 
 const FAILED = { add: 'Не удалось добавить в концептуализацию', remove: 'Не удалось убрать из концептуализации' } as const;
 
@@ -9,12 +10,20 @@ const FAILED = { add: 'Не удалось добавить в концепту�
  * Плашка шапки листа справочника, открытого для клиента: «Для клиента: имя» и, если режим, схема или запрос листа есть в его
  * концептуализации, строка об этом и «Убрать из концептуализации», иначе «Добавить в концептуализацию» (контекст «Справочника» и
  * карточка клиента); «Выйти» — из контекста, если он выбран в «Справочнике». Без клиента у режима, схемы и запроса — блок
- * «У клиентов». У техники `kind` не передают: у неё только первая строка.
+ * «У клиентов» и «В плане у». У техники `kind` не передают (только первая строка), её id — `technique`: для «В плане у».
  */
-export function GuideClientBadge({ kind, id }: { kind?: GuideEntryKind; id?: string }) {
+export function GuideClientBadge({ kind, id, technique }: { kind?: GuideEntryKind; id?: string; technique?: string }) {
   const ctx = useGuideClient();
   const [state, setState] = useState<'idle' | 'busy' | 'add' | 'remove'>('idle');
-  if (!ctx) return kind && id ? <GuideClientsBlock kind={kind} id={id} /> : null;
+  if (!ctx) {
+    return (
+      <>
+        {kind && id && <GuideClientsBlock kind={kind} id={id} />}
+        {kind && id && <GuidePlanClients kind={kind} id={id} />}
+        {technique && <GuidePlanClients kind="technique" id={technique} />}
+      </>
+    );
+  }
   const has = !!kind && !!id && hasEntry(ctx, kind, id);
   const op = has ? 'remove' : 'add';
   const run = kind && id ? (has ? ctx.onRemove : ctx.onAdd) : undefined;

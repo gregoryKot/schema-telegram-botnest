@@ -1,7 +1,8 @@
 // Чистые сборщики общей сводки админки: дни окна, дневной ряд, фичи.
 import { localDate } from '../../utils/tz';
 import type { AdminDailyPoint, AdminFeatureRow } from './admin-analytics.types';
-import { featureOf } from './admin-feature-dictionary';
+import type { FeatureCount } from './admin-analytics.aggregates';
+import { FEATURES, OTHER_FEATURE } from './admin-feature-dictionary';
 
 /** Зона отчёта: как в /stats (bot.admin-stats.service.ts). */
 export const REPORT_TZ = 'Europe/Moscow';
@@ -54,29 +55,19 @@ export interface EventUserCount {
   count: number;
 }
 
-/** Фичи по убыванию действий: действия склеены по словарю, люди — разные. */
-export function buildFeatures(rows: EventUserCount[]): AdminFeatureRow[] {
-  const acc = new Map<
-    string,
-    { title: string; events: number; users: Set<string> }
-  >();
-  for (const r of rows) {
-    const f = featureOf(r.name);
-    const cur = acc.get(f.id) ?? {
-      title: f.title,
-      events: 0,
-      users: new Set(),
-    };
-    cur.events += r.count;
-    if (r.userId !== null) cur.users.add(String(r.userId));
-    acc.set(f.id, cur);
-  }
-  return [...acc.entries()]
-    .map(([id, v]) => ({
-      id,
-      title: v.title,
-      events: v.events,
-      users: v.users.size,
+const TITLES = new Map<string, string>([
+  ...FEATURES.map((f) => [f.id, f.title] as const),
+  [OTHER_FEATURE.id, OTHER_FEATURE.title],
+]);
+
+/** Фичи по убыванию действий; счёт по фичам уже сделан в базе. */
+export function buildFeatures(rows: FeatureCount[]): AdminFeatureRow[] {
+  return rows
+    .map((r) => ({
+      id: r.id,
+      title: TITLES.get(r.id) ?? OTHER_FEATURE.title,
+      events: r.events,
+      users: r.users,
     }))
     .sort(
       (a, b) => b.events - a.events || a.title.localeCompare(b.title, 'ru'),

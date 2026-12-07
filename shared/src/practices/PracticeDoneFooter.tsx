@@ -44,18 +44,8 @@ export function PracticeDoneFooter({
         </div>
       )}
       <button
+        className="ds-btn ds-btn--secondary"
         onClick={onShare}
-        style={{
-          border: 'none',
-          background: 'rgba(var(--fg-rgb),0.06)',
-          color: 'var(--accent)',
-          fontSize: 13,
-          fontWeight: 700,
-          padding: '9px 18px',
-          borderRadius: 'var(--r-12)',
-          cursor: 'pointer',
-          fontFamily: 'inherit',
-        }}
       >
         Поделиться
       </button>

@@ -78,10 +78,10 @@ const dividerText = (f: string) => (f === 'index.css' ? indexCss : cssText(f));
 
 describe('один токен разделителя', () => {
   // Разделитель строк, разделов и футеров — --paper-sunk; --line — контуры из списка выше; на песочной панели — --panel-line;
-  // на цветном листе группы Справочника — --gr-rule(-head), на листе SignGroup и трекера — --sg-rule: светлая --paper-sunk на оттенке листа не видна (guideLeafRows.test.ts).
+  // на цветном листе группы Справочника — --gr-rule(-head), на листе SignGroup и трекера — --sg-rule, на листе раздела «Настроек» — --st-rule: светлая --paper-sunk на оттенке листа не видна (guideLeafRows.test.ts).
   it.each(dividerFiles)('%s: линии 1px — solid и токен разделителя/контура', (f) => {
     const bad = [...dividerText(f).matchAll(/border-(?:top|bottom):\s*1px\s+(\w+)\s+(var\([^)]*\)|[^;}\s]+)/g)]
-      .filter((m) => m[1] !== 'solid' || !/^var\(--(line|paper-sunk|panel-line|gr-rule|gr-rule-head|sg-rule)\)$/.test(m[2])).map((m) => m[0]);
+      .filter((m) => m[1] !== 'solid' || !/^var\(--(line|paper-sunk|panel-line|gr-rule|gr-rule-head|sg-rule|st-rule)\)$/.test(m[2])).map((m) => m[0]);
     expect(bad).toEqual([]);
   });
   it.each(dividerFiles)('%s: --line в border-top/bottom только у контуров из списка', (f) => {

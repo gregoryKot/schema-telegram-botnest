@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import type { PathPhase, TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
 import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
-import { pathSince, pathWeekText, phaseFoldSub, phaseLeafMeta, phaseTrackOrder } from './pathHeadText';
+import { pathSince, pathWeekText, phaseSheetSub, phaseStatusWord } from './pathHeadText';
 import { buildPathView } from './pathView';
 
 const phase = (over: Partial<PathPhase>): PathPhase => ({
@@ -13,7 +13,7 @@ const item = (over: Partial<PlanItem>): PlanItem => ({
   sourceAddress: null, source: null, taskId: null, phaseId: null, createdAt: '', updatedAt: '', ...over,
 });
 const path = (phases: PathPhase[]): TherapyPath => ({
-  id: 1, clientId: '7', startDate: '2026-09-01', templateId: null, phases, createdAt: '', updatedAt: '',
+  id: 1, clientId: '7', startDate: '2026-09-01', templateId: null, shownToClient: false, phases, createdAt: '', updatedAt: '',
 });
 
 describe('статус пути', () => {
@@ -43,24 +43,18 @@ describe('подписи фаз', () => {
   ];
   const rows = buildPathView(path(phases), items, [], '2026-12-04').rows;
 
-  it('лист текущей: срок, даты, сделано', () => {
-    expect(phaseLeafMeta(rows[1])).toBe('12 нед. · 29 сент — 21 дек · сделано 0 из 1');
+  it('подпись листа: пройденная — даты и счёт, текущая — «до», впереди — старт, срок и число пунктов', () => {
+    expect(phaseSheetSub(rows[0])).toBe('1 сент — 28 сент · сделано 2 из 2');
+    expect(phaseSheetSub(rows[1])).toBe('до 21 дек · сделано 0 из 1');
+    expect(phaseSheetSub(rows[2])).toBe('с 22 дек · 24 нед. · 1 пункт');
   });
 
-  it('свёрнутые: пройденная — даты и счёт, впереди — старт, срок и число пунктов', () => {
-    expect(phaseFoldSub(rows[0])).toBe('пройдена · 1 сент — 28 сент · 2 из 2');
-    expect(phaseFoldSub(rows[2])).toBe('с 22 дек · 24 нед. · 1 пункт');
+  it('слово статуса', () => {
+    expect(rows.map(phaseStatusWord)).toEqual(['пройдена', 'идёт сейчас', 'впереди']);
   });
 
-  it('порядок ленты: текущая первой, остальные по порядку', () => {
-    expect(phaseTrackOrder(rows).map((r) => r.phase.id)).toEqual([2, 1, 3]);
-    const idle = buildPathView(path([phase({ id: 1 }), phase({ id: 2, position: 1 })]), [], [], '2026-12-04').rows;
-    expect(phaseTrackOrder(idle).map((r) => r.phase.id)).toEqual([1, 2]);
-  });
-
-  it('пустая фаза без срока — пустая подпись', () => {
+  it('фаза без срока и пунктов — пустая подпись', () => {
     const bare = buildPathView(path([phase({ weeks: null })]), [], [], '2026-12-04').rows[0];
-    expect(phaseFoldSub(bare)).toBe('');
-    expect(phaseLeafMeta(bare)).toBe('');
+    expect(phaseSheetSub(bare)).toBe('');
   });
 });

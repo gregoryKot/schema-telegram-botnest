@@ -10,7 +10,6 @@ import { PHONE_MEDIA, DESKTOP_MEDIA } from '../utils/phoneLayout';
 
 const strip = (f: string) => readFileSync(join(__dirname, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const css = strip('therapist-card.css');
-const paper = strip('paper.css');
 const overview = strip('client-overview.css');
 const sessions = strip('therapist-sessions-tasks.css');
 
@@ -104,9 +103,7 @@ describe('therapist-card.css, client-overview.css: имя и заметка (QA 
 
 // b30: «Обзор» — живая бумага: «Встречи» — лист неба, трекер — лист соломы; белые листы — тень сплошным слоем.
 describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
-  it('белый лист — тонкая линия, без тени (сдвинутая тень только у .pp-leaf--anchor)', () => {
-    // Один лист на кабинет — .pp-leaf (paper.css, ревью r1); .tk-leaf задаёт только поля.
-    expect(decls(paper, '.pp-leaf')).toMatch(/box-shadow: 0 0 0 1px var\(--panel-line\)/);
+  it('лист .tk-leaf задаёт только поля, без тени', () => {
     expect(decls(css, '.tk-leaf')).not.toContain('box-shadow');
   });
 
@@ -118,6 +115,7 @@ describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
   it('вкладки — общие LineTabs: своей маски и счётчика у карточки нет, линия во всю ширину шапки', () => {
     expect(css).not.toMatch(/\.tk-tabs\.is-fade|\.tk-count/);
     expect(decls(css, '.tk-head .lt.tk-tabs')).toContain('margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter)))');
+    expect(decls(css, '.tk-head .lt.tk-tabs')).toContain('margin-right: calc(-1 * (var(--tk-end) + var(--tk-gutter)))');
   });
 });
 
@@ -131,11 +129,11 @@ describe('therapist-card.css: шапка не прыгает между вкла
     expect(css).not.toMatch(/\.tk-head--/);
   });
 
-  it('полоса карт и строка ошибки создания — поле шапки, только под ≥768', () => {
+  it('листы карт и строка ошибки создания — поле шапки, только под ≥768', () => {
     const field = decls(css, '.tk-head').match(/padding:\s*28px\s+(calc\(.+?\))\s+0;/)?.[1];
     expect(field).toBe('calc(var(--tk-center) + var(--tk-gutter))');
-    for (const sel of ['.tk-tabs-body .mm2-bar', '.tk-tabs-body .mm2-create-err']) {
-      expect(decls(col, sel)).toBe(`padding-inline: ${field};`);
+    for (const sel of ['.tk-tabs-body .mm2-top', '.tk-tabs-body .mm2-create-err']) {
+      expect(decls(col, sel)).toBe(`padding-inline: ${field}; padding-right: calc(var(--tk-end) + var(--tk-gutter));`);
       expect(decls(phone, sel)).toBe('');
     }
   });

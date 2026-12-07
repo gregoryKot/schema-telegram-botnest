@@ -11,7 +11,7 @@ import { todayStr } from '../../../../../../shared/src/utils/format';
 import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
 
 const h = vi.hoisted(() => ({
-  getTherapyPath: vi.fn(), createTherapyPath: vi.fn(), updatePathPhase: vi.fn(), advancePathPhase: vi.fn(),
+  getTherapyPath: vi.fn(), getPathTemplates: vi.fn().mockResolvedValue({ templates: [] }), createTherapyPath: vi.fn(), updatePathPhase: vi.fn(), advancePathPhase: vi.fn(),
   addPathPhase: vi.fn(), setTherapyPathStart: vi.fn(), deletePathPhase: vi.fn(), deleteTherapyPath: vi.fn(), reorderPathPhases: vi.fn(), trackEvent: vi.fn(),
 }));
 vi.mock('../../../../api', () => ({ api: h, reportClientError: vi.fn() }));
@@ -26,7 +26,7 @@ const phase = (over: Partial<PathPhase>): PathPhase => ({
   startedAt: null, endedAt: null, criteriaDone: [], note: null, ...over,
 });
 const path = (phases: PathPhase[]): TherapyPath => ({
-  id: 1, clientId: '7', startDate: '2026-11-02', templateId: 'general', phases, createdAt: '', updatedAt: '',
+  id: 1, clientId: '7', startDate: '2026-11-02', templateId: 'general', shownToClient: false, phases, createdAt: '', updatedAt: '',
 });
 const items: PlanItem[] = [];
 const planReload = vi.fn();
@@ -57,7 +57,7 @@ describe('PathLayout', () => {
     await waitFor(() => expect(h.createTherapyPath).toHaveBeenCalledWith(7, {
       startDate: todayStr(), templateId: 'general', phases: phaseDraftsFromTemplate(general),
     }));
-    await screen.findByRole('heading', { name: 'Оценка и концептуализация' });
+    await screen.findByText('Фаза 1 · впереди');
     expect(h.trackEvent).toHaveBeenCalledWith('therapy_path_created', { template: 'general' });
   });
 
@@ -78,8 +78,9 @@ describe('PathLayout', () => {
     h.updatePathPhase.mockResolvedValue({ path: current });
     h.advancePathPhase.mockResolvedValue({ path: current });
     renderLayout();
-    await screen.findByText('Мы здесь · фаза 1 из 2');
-    expect(screen.getByText('Критерии перехода · 0 из 2')).toBeTruthy();
+    await screen.findByRole('button', { name: /Фаза 1 · идёт сейчас/ });
+    expect(screen.getByText('Сейчас в работе')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Критерии перехода' }).parentElement!.textContent).toContain('0 из 2');
     fireEvent.click(screen.getByRole('checkbox', { name: 'Клиент согласен на курс' }));
     await waitFor(() => expect(h.updatePathPhase).toHaveBeenCalledWith(1, { criteriaDone: [1] }));
     fireEvent.click(screen.getByRole('button', { name: 'Завершить и перейти к следующей' }));
@@ -90,18 +91,26 @@ describe('PathLayout', () => {
     ]));
   });
 
-  it('цветной лист «Мы здесь» — только у текущей фазы и первым; остальные — свёрнутые строки, пройденная подписана', async () => {
+  it('листы фаз идут по порядку пути: пройдена, идёт сейчас, впереди; под ними — пункты текущей', async () => {
     const started = phase({ id: 2, position: 1, name: 'Начало работы', templatePhaseId: null, startedAt: '2026-11-02' });
     h.getTherapyPath.mockResolvedValue({ path: path([phase({ id: 1, startedAt: '2026-10-01', endedAt: '2026-11-01' }), started, phase({ id: 3, position: 2, name: 'Позже' })]) });
     const { container } = renderLayout();
-    await screen.findByRole('heading', { name: 'Начало работы' });
-    const cards = [...container.querySelectorAll('article.ph-card')];
-    expect(cards.map((c) => c.querySelector('.ph-name')?.textContent)).toEqual(['Начало работы', 'Оценка и концептуализация', 'Позже']);
-    expect(cards.map((c) => c.classList.contains('ph-leaf'))).toEqual([true, false, false]);
-    expect(cards.map((c) => c.classList.contains('ph-fold'))).toEqual([false, true, true]);
-    expect(cards[0].textContent).toContain('Мы здесь · фаза 2 из 3');
-    expect(cards[1].querySelector('.ph-when')?.textContent).toMatch(/^пройдена/);
-    expect(screen.getByRole('list', { name: 'Фазы пути' }).querySelector('[aria-current="step"]')?.textContent).toBe('Начало работы');
+    await screen.findByText('Сейчас в работе');
+    const sheets = [...container.querySelectorAll('.ph-sheet')];
+    expect(sheets.map((c) => c.querySelector('.ph-sheet-name')?.textContent)).toEqual(['Оценка и концептуализация', 'Начало работы', 'Позже']);
+    expect(sheets.map((c) => c.querySelector('.ph-eye')?.textContent)).toEqual(['Фаза 1 · пройдена', 'Фаза 2 · идёт сейчас', 'Фаза 3 · впереди']);
+    expect(sheets.map((c) => c.querySelector('button')?.getAttribute('aria-current'))).toEqual([null, 'step', null]);
+    expect(screen.getByText('Сейчас в работе')).toBeTruthy();
+  });
+
+  it('тап по листу другой фазы открывает её пункты: заголовок «Пункты фазы», обводка листа', async () => {
+    const started = phase({ id: 2, position: 1, name: 'Начало работы', templatePhaseId: null, startedAt: '2026-11-02' });
+    h.getTherapyPath.mockResolvedValue({ path: path([phase({ id: 1, startedAt: '2026-10-01', endedAt: '2026-11-01' }), started]) });
+    const { container } = renderLayout();
+    fireEvent.click(await screen.findByRole('button', { name: /Оценка и концептуализация/ }));
+    expect(screen.getByText('Пункты фазы')).toBeTruthy();
+    expect(screen.queryByText('Сейчас в работе')).toBeNull();
+    expect(container.querySelector('.ph-sheet.is-picked .ph-sheet-name')?.textContent).toBe('Оценка и концептуализация');
   });
 
   it('текущей нет — «Начать фазу» ставит startedAt; путь не загрузился — «Повторить»', async () => {
@@ -143,7 +152,7 @@ describe('PathLayout', () => {
       expect(h.deletePathPhase).not.toHaveBeenCalled();
       fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
       await waitFor(() => expect(h.deletePathPhase).toHaveBeenCalledWith(7, 1));
-      await waitFor(() => expect(screen.queryByRole('heading', { name: 'Оценка и концептуализация' })).toBeNull());
+      await waitFor(() => expect(screen.queryByRole('button', { name: /Оценка и концептуализация/ })).toBeNull());
     });
 
     it('«Добавить фазу» — своя фаза без шаблона', async () => {

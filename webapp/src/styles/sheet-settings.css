@@ -19,9 +19,9 @@
 .st-level { flex: 1; display: flex; flex-direction: column; min-height: 0; outline: none; }
 .st-strong { font-size: 16px; font-weight: 600; color: var(--text); }
 .st-scroll { flex: 1; overflow-y: auto; }
-.st-inner { box-sizing: border-box; padding: 28px 28px 80px; display: flex; flex-direction: column; gap: 32px; }
+.st-inner { box-sizing: border-box; padding: 28px 28px 80px; display: flex; flex-direction: column; gap: 16px; }
 .st-inner--sub { gap: 20px; }
-.st-h { text-wrap: balance; }
+.st-h { text-wrap: balance; margin-bottom: 12px; }
 
 /* Силуэт загрузки (SettingsSkeleton): плашки в ячейках будущих пунктов, строк и полей */
 .st-skel-nav { display: flex; align-items: center; box-sizing: border-box; }
@@ -32,17 +32,37 @@
 .st-skel-field { flex: 1; height: 49px; }
 .st-skel-pick { display: flex; align-items: center; }
 
-/* Группа: ярлык, пояснение, линия; строки — без рамок и теней */
-.st-section { scroll-margin-top: 16px; }
-.st-sec-head { padding-bottom: 10px; border-bottom: 1px solid var(--panel-line); scroll-margin-top: 16px; }
-.st-sec-head:empty { padding: 0; }
-.st-sec-title { display: flex; align-items: center; gap: 6px; }
-.st-sec-title > .ds-label { color: var(--text-sub); }
-/* «что это?» — тихая ссылка у ярлыка, без кружка-рамки; зона 44 по высоте, в строке ярлыка не растёт. */
+/* Раздел — цветной лист со знаком и заголовком serif (пачка 3 кабинета, макет v2): бумага .pp-paper своего оттенка
+   (--h из settingsNav.ts), строки через линию цвета текста; «Кабинет» терапевта (--lead) плотнее и крупнее. */
+.pp-paper.st-section { --st-rule: color-mix(in oklch, var(--text) 11%, transparent); box-sizing: border-box; min-width: 0; padding: 18px 26px 10px; border-radius: var(--r-16); scroll-margin-top: 16px; }
+.pp-paper.st-section--lead { padding: 24px 28px 18px; margin-bottom: 12px; background: oklch(0.885 0.05 var(--h)); }
+.st-sec-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-bottom: 6px; }
+.st-sec-head > .pp-art, .st-sec-head > .pp-art--row { width: 44px; height: auto; }
+.st-sec-title { margin: 0; font: 400 24px/1.2 var(--serif); color: var(--text); text-wrap: balance; }
+.st-section--lead .st-sec-head { grid-template-columns: 64px minmax(0, 1fr) auto; }
+.st-section--lead .st-sec-head > .pp-art--row { width: 64px; }
+.st-section--lead .st-sec-title { font-size: 30px; }
+.st-section .ds-list-row, .st-section .st-field { border-bottom: 1px solid var(--st-rule); }
+.st-section .st-rows > :last-child { border-bottom: 0; }
+.st-section .st-body-block + .ds-list-row, .st-section .st-body-block + .st-body-block { border-top-color: var(--st-rule); }
+.st-section .ds-list-title { font-size: 16px; font-weight: 400; }
+.st-eyebrow { margin-bottom: -10px; }
+/* Строка-поле «Профиля»: подпись слева, контрол справа (вкладки, поле имени) */
+.st-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 16px; min-height: 56px; padding: 10px 0; }
+.st-field-ctl { min-width: 0; }
+.st-field-ctl .st-row-name { padding: 0; justify-content: flex-end; }
+.st-field-ctl .st-row-name .ds-input { width: 280px; flex: 0 1 280px; text-align: right; background: transparent; }
+.st-field-ctl .st-pick { border-bottom: 0; }
+.st-field-ctl .lt { min-width: 220px; }
+/* Опасные действия — тихими ссылками под листами */
+.st-danger { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--paper-sunk); }
+.st-danger > .st-body-block { align-self: stretch; }
+.st-cab .st-actions { gap: 8px 22px; }
+/* «что это?» — тихая ссылка в шапке листа, без кружка-рамки; зона 44 по высоте. */
 .st-help {
-  min-height: 44px; margin: -14px 0; padding: 0 4px; border: none; background: none; cursor: pointer;
-  font: 400 12px/1 var(--sans); color: var(--text-sub);
-  text-decoration: underline; text-decoration-color: var(--panel-line); text-underline-offset: 3px;
+  grid-column: 3; min-height: 44px; margin: -10px 0; padding: 0 4px; border: none; background: none; cursor: pointer;
+  font: 400 13px/1 var(--sans); color: var(--text-sub);
+  text-decoration: underline; text-decoration-color: color-mix(in oklch, var(--text) 25%, transparent); text-underline-offset: 3px;
 }
 .st-help:hover { color: var(--accent); text-decoration-color: currentColor; }
 .st-hint { font-size: 13px; color: var(--text-sub); margin-top: 4px; line-height: 1.5; text-wrap: pretty; }
@@ -93,6 +113,8 @@
 .st-arrow { flex-shrink: 0; font-size: 16px; line-height: 1; color: var(--text-sub); transition: transform .15s, color .15s; }
 /* Только у мыши: на телефоне :hover залипал после тапа. */
 @media (hover: hover) { .ds-list-row--hover:hover .st-arrow { color: var(--accent); transform: translateX(2px); } }
+/* Стрелка при наведении уезжает на 2px за край строки без полей: кольцо фокуса отступает дальше, зазор — 4px. */
+.ds-list-row--inset:has(.st-arrow):focus-visible { outline-offset: var(--space-6); }
 .st-overlay .ds-list-row--inset.ds-list-row--hover:not(.ds-list-row--danger):hover .ds-list-title,
 .st-about .ds-list-row--inset.ds-list-row--hover:hover .ds-list-title { color: var(--text); }
 .st-rows--ruled > .ds-list-row:first-child { border-top: 1px solid var(--panel-line); }
@@ -103,12 +125,17 @@
 /* Поле листа — строка с линией снизу (.ds-input), по высоте как строки списка вокруг. */
 .st-inner .ds-input { min-height: 48px; }
 
-/* Подвиды выбора: часы — чипы-листы (SignChip: выбранный — бумага с галочкой), списки — плоские строки */
-.st-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.st-hours > .ds-chip { position: relative; justify-content: center; min-height: 44px; padding-left: 4px; padding-right: 4px; font-size: 14px; border-radius: 12px; }
-/* Галочка выбранного часа — в углу чипа: подпись не сдвигается и ширина чипа не меняется (на 320 чип 66px). */
-.st-hours-tick { position: absolute; top: 3px; right: 4px; display: inline-flex; color: var(--c-moss-strong); }
-.st-hours-tick > .st-tick { width: 11px; height: 11px; }
+/* Подвиды выбора: часы — сетка подписей между линиями (без коробок), списки — плоские строки */
+.st-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--panel-line); }
+.st-hours-cell {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 48px; padding: 0 2px;
+  border: none; border-bottom: 1px solid var(--panel-line); background: none; color: var(--text-sub);
+  font: 400 15px var(--sans); font-variant-numeric: tabular-nums; cursor: pointer;
+}
+.st-hours-cell[aria-pressed='true'] { color: var(--text); font-weight: 700; }
+@media (hover: hover) { .st-hours-cell:hover { color: var(--text); } }
+.st-hours-tick { display: inline-flex; color: var(--c-moss-strong); }
+.st-hours-tick > .st-tick { width: 12px; height: 12px; }
 .st-sub { display: flex; flex-direction: column; gap: 12px; }
 .st-opts { display: flex; flex-direction: column; border-top: 1px solid var(--panel-line); }
 .st-opts > .ds-list-row:last-child { border-bottom: 1px solid var(--panel-line); }
@@ -139,12 +166,11 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ds-input.st-code--center { font-size: 16px; } /* iOS не увеличивает экран при фокусе (#906) */
   .st-overlay { padding-top: var(--safe-top); } /* статус-бар установленного приложения (#902) */
-  .st-inner { padding: 20px 16px 80px; gap: 28px; }
+  .st-inner { padding: 20px 16px 80px; gap: 12px; }
   .st-skel-field { height: 52px; }
   .st-inner--sub { gap: 16px; }
 }
 /* Раскладка на компьютере (разворот секций, оглавление, ширина колонки) — settings-nav.css. */
-.st-block { width: 100%; }
 .st-modal-close { margin-top: 10px; }
 .st-center { text-align: center; }
 .st-mb10 { margin-bottom: 10px; }
@@ -241,4 +267,46 @@
 }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .u-sheet.u-sheet.st-about { left: var(--sidebar-w); }
+}
+
+/* «Стать специалистом»: линия шагов — кружки на бумаге своего оттенка со знаком (BecomeSteps.tsx) */
+.st-text--lead { color: var(--text); font-size: 15px; line-height: 1.5; max-width: 60ch; }
+.st-steps-line { display: flex; align-items: center; list-style: none; margin: 6px 0 8px; padding: 0; font-size: 15px; color: var(--text-sub); }
+.st-steps-line > li { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.st-steps-line > li + li::before { content: ''; width: 44px; height: 2px; border-radius: 1px; margin: 0 12px; background: color-mix(in oklch, var(--text) 16%, transparent); }
+.st-steps-line > li.is-done + li::before { background: var(--c-moss); }
+.st-step-dot { position: relative; display: inline-grid; place-items: center; box-sizing: border-box; width: 52px; height: 52px; border-radius: 50%;
+  background: oklch(0.955 0.015 var(--h)); border: 1.5px dashed oklch(0.8 0.05 var(--h)); }
+.st-step-dot > .pp-art--row { width: 32px; height: auto; opacity: .55; }
+.st-steps-line > :is(.is-now, .is-done, .is-fail) { color: var(--text); }
+.st-steps-line > :is(.is-now, .is-done, .is-fail) .st-step-dot { background: oklch(0.86 0.06 var(--h)); border: 0; }
+.st-steps-line > :is(.is-now, .is-done, .is-fail) .st-step-dot > .pp-art--row { opacity: 1; }
+.st-steps-line > :is(.is-now, .is-fail) { font-weight: 600; }
+.st-steps-line > .is-now .st-step-dot { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--accent); }
+.st-steps-line > .is-fail .st-step-dot { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--err); }
+.st-step-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  font: 700 11px/1 var(--sans); color: var(--on-accent); background: var(--c-moss-strong); }
+.is-fail .st-step-badge { background: var(--err); }
+.st-form--become { gap: 20px; max-width: 600px; }
+.st-labeled { display: flex; flex-direction: column; gap: 6px; }
+.st-form--become :is(.ds-input, .ds-textarea) { background: oklch(0.965 0.012 var(--h)); }
+.st-become-go { align-self: flex-start; }
+
+/* Телефон: строки «Профиля» — контрол под подписью, шаги — колонками со знаком над подписью */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .pp-paper.st-section { padding: 14px 16px 6px; }
+  .pp-paper.st-section--lead { padding: 18px 16px 14px; margin-bottom: 8px; }
+  .st-section--lead .st-sec-head { grid-template-columns: 52px minmax(0, 1fr) auto; }
+  .st-section--lead .st-sec-head > .pp-art--row { width: 52px; }
+  .st-section--lead .st-sec-title { font-size: 26px; }
+  .st-sec-title { font-size: 22px; }
+  .st-eyebrow { margin-bottom: -8px; }
+  .st-field { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .st-field-ctl .st-row-name .ds-input { width: 100%; flex: 1 1 200px; text-align: left; }
+  .st-field-ctl .lt { min-width: 0; }
+  .st-cab .ds-btn, .st-form--become .ds-btn, .st-become-go { width: 100%; min-height: 48px; }
+  .st-steps-line { align-items: flex-start; font-size: 13px; }
+  .st-steps-line > li { position: relative; flex: 1; flex-direction: column; gap: 6px; white-space: normal; text-align: center; }
+  .st-steps-line > li + li::before { position: absolute; top: 23px; right: calc(50% + 30px); width: calc(100% - 60px); margin: 0; }
+  .st-step-dot { width: 46px; height: 46px; }
 }

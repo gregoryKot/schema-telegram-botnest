@@ -1,5 +1,5 @@
 import type { BetweenSessionsItem } from '../types';
-import { PHRASE_CHECK } from './punitiveCritic';
+import { DEMANDING_PHRASE_CHECK } from './modeGroupShared';
 
 /** Дополнения к Требовательному Критику: Стивенс–Рёдигер, гл. 8 (карта, пачка 4). */
 export const demandingStevens: string[] = [
@@ -17,6 +17,6 @@ export const standardsDiary: BetweenSessionsItem = {
 };
 
 export const phraseCheckPlus: BetweenSessionsItem[] = [
-  PHRASE_CHECK,
+  DEMANDING_PHRASE_CHECK,
   standardsDiary,
 ];

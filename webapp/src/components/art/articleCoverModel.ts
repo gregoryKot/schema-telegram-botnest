@@ -9,6 +9,11 @@
 
 /** slug → оттенок бумаги (--h). Порядок — от новых статей к старым, как в списке. */
 export const ARTICLE_COVER_HUE: Readonly<Record<string, number>> = {
+  'sdvg-prostymi-slovami': 45,
+  'priznaki-sdvg-u-vzroslyh': 240,
+  'lechenie-sdvg-u-vzroslyh': 135,
+  'prokrastinaciya-pri-sdvg': 290,
+  'sdvg-u-zhenshchin': 70,
   'tipy-privyazannosti-i-schema-terapiya': 195,
   'emotsionalnoe-vygoranie-i-schema-terapiya': 135,
   'pochemu-ya-ne-umeyu-govorit-net': 240,

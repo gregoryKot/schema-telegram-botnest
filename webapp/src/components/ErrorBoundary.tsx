@@ -1,6 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { reportClientError } from '../api';
-import { isChunkLoadError, reloadForFreshChunks } from '../utils/chunkReload';
+import { isStaleChunkError, reloadForFreshChunks } from '../utils/chunkReload';
 import { PaperOutcome } from './paper/PaperOutcome';
 import '../styles/sheet-tasks.css';
 
@@ -19,7 +19,7 @@ export class ErrorBoundary extends Component<Props, State> {
      
     console.error(`[${this.props.section}] crashed:`, error, info?.componentStack);
     // Устаревший чанк после деплоя — перезагрузка на свежую версию (chunkReload.ts).
-    const isChunk = isChunkLoadError(error.message);
+    const isChunk = isStaleChunkError(error.message);
     if (isChunk) reloadForFreshChunks();
     // Видимость прода: реальные краши уезжают на бэкенд → DM админу. Chunk-load
     // после деплоя — не баг (лечится авто-релоадом выше), его не шлём.
@@ -37,7 +37,7 @@ export class ErrorBoundary extends Component<Props, State> {
     if (!this.state.error) return this.props.children;
     // Устарел чанк — «обновилось» (Leaf на шалфее); упал раздел — «на нашей стороне» (Breath на персике).
     // Тот же PaperOutcome, что у исходов служебных страниц, по месту раздела (error-screen.css).
-    const chunk = isChunkLoadError(this.state.error.message);
+    const chunk = isStaleChunkError(this.state.error.message);
     return (
       <div className="sk-crash" data-crash-screen="boundary">
         {chunk ? (

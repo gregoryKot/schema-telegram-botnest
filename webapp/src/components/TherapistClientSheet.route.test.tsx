@@ -15,12 +15,12 @@ import { parseClientRef } from '../../../shared/src/utils/clientRef';
 
 vi.mock('../api', () => ({
   api: {
-    getTherapyPlan: vi.fn(() => Promise.resolve([])), listModeMaps: vi.fn(() => Promise.resolve([])),
+    getTherapyPlan: vi.fn(() => Promise.resolve([])), getTherapyPath: vi.fn(() => Promise.resolve({ path: null })), listModeMaps: vi.fn(() => Promise.resolve([])),
     getGuideMarks: () => Promise.resolve({ marks: [] }),
     getTherapyClients: vi.fn(), getTherapyInvites: vi.fn(() => Promise.resolve([])), getCardClaims: vi.fn(() => Promise.resolve([])), getTherapyTasksForClient: vi.fn(),
     getTherapistNotes: vi.fn(), getConceptualization: vi.fn(), getTherapyClientData: vi.fn(),
     getClientSchemaNotes: vi.fn(), getClientModeNotes: vi.fn(), getTherapyClientHistory: vi.fn(),
-    getClientDiary: vi.fn(), getAllTherapyTasks: vi.fn(), trackEvent: vi.fn(),
+    getClientDiary: vi.fn(), trackEvent: vi.fn(),
   },
   reportClientError: vi.fn(),
 }));
@@ -36,7 +36,6 @@ const anna = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockApi.getTherapyClients.mockResolvedValue([anna]);
-  mockApi.getAllTherapyTasks.mockResolvedValue([]);
   mockApi.getTherapyTasksForClient.mockResolvedValue([]);
   mockApi.getTherapistNotes.mockResolvedValue({ notes: [], total: 0 });
   mockApi.getConceptualization.mockResolvedValue(null);

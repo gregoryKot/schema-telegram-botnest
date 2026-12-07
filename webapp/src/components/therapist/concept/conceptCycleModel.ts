@@ -1,10 +1,7 @@
-// Цикл «Коротко» плашками: шаг из поля «Как режимы сменяют друг друга» узнаёт схему или режим клиента по названию
-// или словам клиента; узнанный шаг — на бумаге своей группы со знаком, остальные — тихие (триггер, реакция).
-import type { SheetLook } from '../../../../../shared/src/theme/entityLook';
-import { modeGuideLook, schemaGuideLook } from '../guide/guideLook';
-import type { RecordGroup, RecordItem, RecordRef } from './conceptTabModel';
-
-export interface CycleCard { label: string; title: string; sub: string; look: SheetLook | null; ref: RecordRef | null }
+// «Цикл режимов» бланка: строка поля modeTransitions — переход «Режим A → Режим B»; шаг, узнавший схему или режим
+// клиента по названию или словам клиента, пишется названием записи (с заглавных), прочее — как написано.
+import type { RecordGroup, RecordItem } from './conceptTabModel';
+import { textLines } from './conceptBlankModel';
 
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
 
@@ -21,24 +18,13 @@ export function matchRecord(step: string, records: RecordItem[]): RecordItem | n
   return best?.r ?? null;
 }
 
-/** Слова клиента под названием: у режима — «псевдоним» и проявление, у схемы — убеждение. */
-export function recordWords(r: RecordItem): string {
-  return [r.alias && `«${r.alias}»`, r.note].filter(Boolean).join(': ');
+/** Шаги перехода: строка режется по стрелкам «→» и «->»; без стрелок — один шаг. */
+export function cycleSteps(line: string): string[] {
+  return line.split(/\s*(?:→|->)\s*/).map((s) => s.trim()).filter(Boolean);
 }
 
-/** Плашки цикла: «Схема»/«Режим» — у узнанных шагов; неузнанный первый — «Триггер», последний — «Реакция»;
- *  режим последним шагом после другого режима — тоже «Реакция». */
-export function cycleCards(steps: string[], schemas: RecordGroup[], modes: RecordGroup[]): CycleCard[] {
-  const all = [...schemas, ...modes].flatMap((g) => g.items);
-  const last = steps.length - 1;
-  let modesSeen = 0;
-  return steps.map((step, i) => {
-    const r = matchRecord(step, all);
-    if (!r) return { label: i === 0 ? 'Триггер' : i === last && i > 0 ? 'Реакция' : 'Шаг', title: step, sub: '', look: null, ref: null };
-    const words = recordWords(r) || (norm(step) === norm(r.term) ? '' : step);
-    const ref = { kind: r.kind, id: r.id };
-    if (r.kind === 'schema') return { label: 'Схема', title: r.term, sub: words, look: schemaGuideLook(r.id), ref };
-    modesSeen += 1;
-    return { label: modesSeen > 1 && i === last ? 'Реакция' : 'Режим', title: r.term, sub: words, look: modeGuideLook(r.id), ref };
-  });
+/** Строки раздела: по строке поля, шаги через « → »; узнанный шаг — названием записи. */
+export function cycleLines(text: string | null | undefined, groups: RecordGroup[]): string[] {
+  const all = groups.flatMap((g) => g.items);
+  return textLines(text).map((line) => cycleSteps(line).map((s) => matchRecord(s, all)?.term ?? s).join(' → '));
 }

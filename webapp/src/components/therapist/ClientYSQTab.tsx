@@ -70,7 +70,7 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
   const rows = buildYsqRows(hist[0], hist[1] ?? null);
 
   return (
-    <div className="ds-page tb-page--ysq">
+    <div className="ds-page tk-tab">
       {/* Заголовок — во вкладке карточки; здесь тихая строка статуса, справа действия. */}
       <div className="tcp-status-line ty-status">
         <span className="tcp-status-info">
@@ -81,11 +81,11 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
           <span>{hist.length} {pluralRu(hist.length, 'раз', 'раза', 'раз')}</span>
         </span>
         <div className="tcp-head-actions">
-          <button onClick={handleExport} disabled={exportEmpty} className="ds-btn ds-btn--secondary">
+          <button onClick={handleExport} disabled={exportEmpty} className="ds-link tcp-status-act">
             {exportCopied ? '✓ Скопировано' : 'Экспорт'}
           </button>
           {!virtual && (
-            <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-btn ds-btn--secondary">
+            <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-link tcp-status-act">
               {ysqRequested ? '✓ Запрос отправлен' : 'Запросить повтор'}
             </button>
           )}

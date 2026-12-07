@@ -30,3 +30,9 @@ export function planItemAddress(
 ): string | null {
   return item.sourceAddress ?? legacyPlanSourceAddress(item.source);
 }
+
+/** Запись справочника пункта плана — ключ `вид:id` (адрес через реестр переименований); null — не адрес. */
+export function planAddressArticle(address: string): string | null {
+  const parts = parseAddress(normalizeAddress(address));
+  return parts ? `${parts.kind}:${parts.articleId}` : null;
+}

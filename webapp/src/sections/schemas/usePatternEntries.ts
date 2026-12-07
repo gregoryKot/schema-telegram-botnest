@@ -27,7 +27,7 @@ export function usePatternEntries(source?: PatternEntriesSource): PatternEntries
         setModeEntries(m);
         setReady(true);
       })
-      .catch(() => reportClientError({ message: 'schemas pattern diary load failed', section: 'schemas' }));
+      .catch((e: unknown) => reportClientError({ message: 'schemas pattern diary load failed', section: 'schemas', error: e }));
     return () => { alive = false; };
   }, [external]);
 

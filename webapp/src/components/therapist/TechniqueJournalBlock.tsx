@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import '../../styles/therapist-concept.css'; // классы листа техники (tcp-guide-*)
 import { useTr } from '../../utils/addressForm';
 import { fmtDate } from '../../utils/format';
@@ -8,6 +8,7 @@ import { workTitle } from '../../../../shared/src/therapy/sessionWork/names';
 import { sessionJournal, workFromNames, workMarks, type SessionJournalDay } from '../../../../shared/src/therapy/sessionWork/sessionJournal';
 import { api } from '../../api';
 import { SkeletonList } from '../Skeleton';
+import { BlankSection } from './blank/BlankSection';
 import type { ClientDetail } from './clientSheetTypes';
 import { clientConceptLinks } from './useClientConceptGraph';
 import { useConceptGuide } from './guide/useConceptGuide';
@@ -32,8 +33,7 @@ interface Props {
  * там отметку снимают, правка уходит автосохранением концептуализации.
  */
 export function TechniqueJournalBlock({ detail, takeFocus, onOpenSession }: Props) {
-  const ref = useRef<HTMLElement>(null);
-  const titleId = useId();
+  const ref = useRef<HTMLDivElement>(null);
   const { source, handlers } = clientConceptLinks(detail);
   const work = useSessionWork(detail);
   const customModes = useCustomModeNames(work.entries.some((e) => hasCustomMode(e.work)));
@@ -59,8 +59,7 @@ export function TechniqueJournalBlock({ detail, takeFocus, onOpenSession }: Prop
   const empty = days.length === 0 && !load?.failed && !work.failed;
 
   return (
-    <>{!empty && <section ref={ref} className="tb-journal" aria-labelledby={titleId}>
-      <div className="ds-h3" id={titleId}>На сессиях</div>
+    <>{!empty && <div ref={ref} className="tb-journal"><BlankSection sign="talk" title="На сессиях">
       <div className="tb-meta">Что делали на сессиях: пункты «Что делали» из итогов сессий и техники с отметкой «Делали сегодня» из подсказок к режимам и схемам. Клиенту журнал не виден.</div>
       {load?.failed && (
         <div className="tb-journal-empty">
@@ -74,7 +73,7 @@ export function TechniqueJournalBlock({ detail, takeFocus, onOpenSession }: Prop
       {days.length > 0 && (
         <JournalDays days={days} modeLinks={source.modeLinks} customModes={customModes} onOpenMark={guide.openMark} onOpenSession={openSession} />
       )}
-    </section>}
+    </BlankSection></div>}
     {/* Тексты листов — чанк подсказок: пустой журнал его не грузит. Лист снятой последней отметки остаётся открытым. */}
     {(days.length > 0 || guide.anyOpen) && guide.sheets}</>
   );

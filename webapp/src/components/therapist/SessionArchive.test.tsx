@@ -30,7 +30,7 @@ const rows = (n: number): TherapistNote[] =>
 describe('SessionArchive', () => {
   it('срез: счётчик от total, строка о срезе, номера со сдвигом', () => {
     render(<SessionArchive page={{ notes: rows(100), total: 105 }} removeNote={vi.fn()} />);
-    expect(screen.getByText('Архив · 105 заметок')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Прошлые сессии' }).querySelector('.tcp-blank-h small')?.textContent).toBe('105');
     expect(screen.getByText(/Показаны последние 100 из 105/)).toBeTruthy();
     expect(screen.getByText('Сессия 6')).toBeTruthy();
     expect(screen.getByText('Сессия 105')).toBeTruthy();
@@ -63,12 +63,13 @@ describe('SessionArchive', () => {
   });
 
   // QA 2026-10-26: «Архив · 2 заметок».
-  it('счётчик склоняется: 1 заметка, 2 заметки, 5 заметок', () => {
-    render(<SessionArchive page={{ notes: rows(2), total: 2 }} removeNote={vi.fn()} />);
-    expect(screen.getByText('Архив · 2 заметки')).toBeTruthy();
-    cleanup();
+  it('счётчик в заголовке — число заметок; пусто — без «0»', () => {
+    const count = () => screen.getByRole('region', { name: 'Прошлые сессии' }).querySelector('.tcp-blank-h small')?.textContent;
     render(<SessionArchive page={{ notes: rows(1), total: 1 }} removeNote={vi.fn()} />);
-    expect(screen.getByText('Архив · 1 заметка')).toBeTruthy();
+    expect(count()).toBe('1');
+    cleanup();
+    render(<SessionArchive page={{ notes: [], total: 0 }} removeNote={vi.fn()} />);
+    expect(count()).toBeUndefined();
   });
 
   // QA 2026-10-26: заметка удалялась одним кликом по «✕».

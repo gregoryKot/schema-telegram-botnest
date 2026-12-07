@@ -67,7 +67,7 @@ describe('SubscribePage — загрузка опций', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/нет\sсоединения\sили\sсбой\sна\sнашей\sстороне/);
     expect(screen.getByRole('button', { name: 'Обновить' })).toBeTruthy();
     expect(screen.queryByText('Подписка скоро')).toBeNull();
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'subscription options failed: HTTP 500', section: 'subscription' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'subscription options failed', section: 'subscription', error: expect.objectContaining({ status: 500 }) });
   });
 
   it('контроль: успех с enabled:false — «Подписка скоро» без отчёта наверх', async () => {
@@ -175,7 +175,7 @@ describe('SubscribePage — управление подпиской по ток�
     render(<SubscribePage />);
 
     await screen.findByText('Подписка не загрузилась');
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'subscription load failed: HTTP 500', section: 'subscription' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'subscription load failed', section: 'subscription', error: expect.objectContaining({ status: 500 }) });
     expect(JSON.stringify(vi.mocked(reportClientError).mock.calls)).not.toContain('tok1');
   });
 
@@ -283,7 +283,7 @@ describe('SubscribePage — отмена подписки (отказ не гл�
     expect(screen.queryByText('Подписка отменена')).toBeNull();
     expect(cancelBtn().disabled).toBe(false);
     expect(cancelBtn().textContent).toBe('Отменить подписку');
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'subscription cancel failed: HTTP 500', section: 'subscription' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'subscription cancel failed', section: 'subscription', error: expect.objectContaining({ status: 500 }) });
   });
 
   it('в отчёт не попадает токен ссылки', async () => {
@@ -300,7 +300,7 @@ describe('SubscribePage — отмена подписки (отказ не гл�
     await openManage();
     fireEvent.click(cancelBtn());
     await screen.findByRole('alert');
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'subscription cancel failed: network', section: 'subscription' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'subscription cancel failed', section: 'subscription', error: expect.anything() });
   });
 
   it('404: «ссылка устарела», без отчёта наверх (ожидаемый исход)', async () => {

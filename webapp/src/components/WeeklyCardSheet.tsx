@@ -23,6 +23,7 @@ import { useCopyToClipboard } from '../../../shared/src/utils/useCopyToClipboard
 import { botShortUrl } from '../utils/botConfig';
 import { useTr } from '../utils/addressForm';
 import '../styles/sheet-diary.css';
+import { FocusTrap } from './FocusTrap';
 
 interface Props {
   needs: Need[];
@@ -38,18 +39,18 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
   const [streak, setStreak] = useState(0);
   const [sharing, setSharing] = useState(false);
   const { copied, copy } = useCopyToClipboard({
-    onError: () => reportClientError({ message: 'weekly card clipboard write failed', section: 'weeklyCard' }),
+    onError: (e: unknown) => reportClientError({ message: 'weekly card clipboard write failed', section: 'weeklyCard', error: e }),
   });
   const [fallbackText, setFallbackText] = useState<string | null>(null);
   const { copied: fallbackCopied, copy: copyFallback } = useCopyToClipboard({
-    onError: () => reportClientError({ message: 'weekly card fallback clipboard write failed', section: 'weeklyCard' }),
+    onError: (e: unknown) => reportClientError({ message: 'weekly card fallback clipboard write failed', section: 'weeklyCard', error: e }),
   });
 
   useEffect(() => {
     api
       .getStreak()
       .then((s) => setStreak(s.currentStreak))
-      .catch(() => reportClientError({ message: 'weekly card streak load failed', section: 'weeklyCard' }));
+      .catch((e: unknown) => reportClientError({ message: 'weekly card streak load failed', section: 'weeklyCard', error: e }));
   }, []);
 
   const fontsReady = useCardFontsReady(); // шрифты карточки пришли — перерисовать
@@ -58,7 +59,7 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
     if (!canvasRef.current || history.length === 0) return;
     try {
       drawWeeklyCard(canvasRef.current, needs, history, streak);
-    } catch { reportClientError({ message: 'weekly card draw failed', section: 'weeklyCard' }); } // не роняем экран
+    } catch (e) { reportClientError({ message: 'weekly card draw failed', section: 'weeklyCard', error: e }); } // не роняем экран
   }, [needs, history, streak, fontsReady]);
 
   async function handleShare() {
@@ -84,7 +85,7 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
   }
 
   return (
-    <ExScreen
+    <FocusTrap label="Карточка недели"><ExScreen
       onBack={goBack}
       backLabel="Назад к истории"
       eyebrow="Итоги недели"
@@ -134,6 +135,6 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
           onClose={() => setFallbackText(null)}
         />
       )}
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

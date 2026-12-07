@@ -8,7 +8,7 @@
 .sk-dialog-backdrop { position: fixed; inset: 0; z-index: 300; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; }
 .sk-dialog-box { position: relative; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; padding: 28px 24px; animation: modal-in .18s ease; }
 .sk-dialog-box--center { text-align: center; }
-.sk-dialog-title { margin: 0 0 10px; }
+.sk-dialog-title, .ds-h2.sk-dialog-title { margin: 0 0 10px; } /* два класса: .ds-h2 { margin: 0 } не перебивает порядком чанков */
 .sk-dialog-text { font-size: 14px; line-height: 1.6; color: var(--text-sub); margin: 0 0 24px; }
 .sk-dialog-error { margin: 0 0 16px; }
 /* Кнопки переносятся, когда вдвоём не помещаются (320: «Остаться / Отключиться» вылезали за карточку); на 390 — в ряд, как было. */

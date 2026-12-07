@@ -1,6 +1,7 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { localDate } from '../utils/tz';
 import { userTimezone } from './user-tz';
+import { upsertAppActivity } from './app-activity';
 
 // Серия и активные дни — одно правило для бота, сайта и мини-аппа (QA
 // 2026-11-03). Активный день — день хоть одной записи о себе: оценки трекера,
@@ -88,13 +89,7 @@ export class ActivityStreakMetrics {
 
   /** Визит в приложение — для удержания в /stats; в серию не идёт. */
   async recordActivity(userId: bigint): Promise<{ ok: boolean }> {
-    const tz = await userTimezone(this.prisma, userId);
-    const date = localDate(tz);
-    await this.prisma.appActivity.upsert({
-      where: { userId_date: { userId, date } },
-      create: { userId, date },
-      update: {},
-    });
+    await upsertAppActivity(this.prisma, userId, 'app');
     return { ok: true };
   }
 

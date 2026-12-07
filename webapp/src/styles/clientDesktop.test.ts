@@ -29,7 +29,10 @@ describe('рамка клиентских страниц (client-frame.css)', ()
     const main = indexCssRules().find((r) => r.media === '' && r.selectors.includes('.main'));
     expect(main?.body).toMatch(/--tk-max:\s*1440px/);
     expect(main?.body).toMatch(/--tk-center:/);
-    expect(indexCssRules().some((r) => r.selectors.includes('.main--cabinet') && /--tk-/.test(r.body))).toBe(false);
+    const cab = indexCssRules().find((r) => r.media === '' && r.selectors.includes('.main--cabinet'));
+    expect(cab?.body).toMatch(/--tk-max:\s*clamp\(1440px,[^;]+\)/);
+    expect(cab?.body).toMatch(/--tk-center:\s*0px/);
+    expect(cab?.body).not.toMatch(/--tk-gutter/);
   });
   it('телефон: общий .page > .ds-page без правил вне ≥768', () => {
     expect(frame.filter((r) => isPhone(r.media) || r.media === '')).toEqual([]);

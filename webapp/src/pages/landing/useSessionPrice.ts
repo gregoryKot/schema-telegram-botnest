@@ -17,7 +17,7 @@ export function useSessionPrice(): OptionPrice {
     api.getBookingOptions()
       .then((o) => setOption(o.find((x) => x.type === 'SESSION_50') ?? null))
       // Сбой не прячем (правило №14): цена остаётся дефолтной, а отчёт уходит наверх.
-      .catch(() => reportClientError({ message: 'landing: цена сессии не загрузилась', section: 'landing' }));
+      .catch((e: unknown) => reportClientError({ message: 'landing: цена сессии не загрузилась', section: 'landing', error: e }));
   }, []);
   return option ? optionPrice(option, currency) : makePrice(DEFAULT_SESSION_PRICE[currency], currency);
 }

@@ -1,14 +1,8 @@
 // Правила гейта check-radius-scale.mjs (решение 3 в #1619): что считать чипом
 // и что пока вне шкалы — с причиной у каждой строки.
 
-// Файлы вне шкалы до своего PR: [причина, путь].
-export const EXEMPT = [
-  [
-    'визитка и запись/оплата — до PR визитки (#1639)',
-    /^webapp\/src\/(pages\/landing\/|pages\/LandingPage\.tsx$|pages\/BookingPaidPage\.tsx$|components\/landing-kit|components\/booking\/|components\/BookingPicker\.tsx$|styles\/auth-pay\.css$)/,
-  ],
-  ['админка вне охвата редизайна (#1619, решение 6)', /^webapp\/src\/pages\/(AdminPage\.tsx$|admin\/)/],
-];
+// Исключения по пути: [причина, RegExp]. Пусто — визитка и админка приведены к шкале.
+export const EXEMPT = [];
 
 // Капсула — только у чипов: селектор правила называет чип, пилюлю или метку.
 export const CHIP_SELECTOR = /chip|(?<!search-)pill|[-.]tags?\b/i;

@@ -33,6 +33,11 @@ export function trackPathPhaseFinished(
   });
 }
 
+/** Клиент открыл свой путь в «Мой терапевт»; без meta. */
+export function trackPathClientOpened(api: PathTracker): void {
+  api.trackEvent('therapy_path_client_opened');
+}
+
 /** «Сдвинуть сроки» у фазы, что идёт дольше плана. */
 export function trackPathDatesShifted(api: PathTracker): void {
   api.trackEvent('therapy_path_dates_shifted');
@@ -41,6 +46,26 @@ export function trackPathDatesShifted(api: PathTracker): void {
 /** Из листа черновика собран путь; picked — сколько пунктов выбрано. */
 export function trackPathDraftBuilt(api: PathTracker, picked: number): void {
   api.trackEvent('therapy_path_draft_built', { picked });
+}
+
+/** Лист пути открыт на печать; phases — сколько в пути фаз. */
+export function trackPathPrinted(api: PathTracker, phases: number): void {
+  api.trackEvent('therapy_path_printed', { phases });
+}
+
+/** Путь сохранён как личный шаблон; phases — сколько в нём фаз. */
+export function trackPathTemplateSaved(api: PathTracker, phases: number): void {
+  api.trackEvent('therapy_path_template_saved', { phases });
+}
+
+/** Путь собран из личного шаблона. */
+export function trackPathTemplateUsed(api: PathTracker): void {
+  api.trackEvent('therapy_path_template_used');
+}
+
+/** Личный шаблон удалён. */
+export function trackPathTemplateDeleted(api: PathTracker): void {
+  api.trackEvent('therapy_path_template_deleted');
 }
 
 /** В итогах сессии сохранены отметки пунктов плана; 0 не шлётся. */

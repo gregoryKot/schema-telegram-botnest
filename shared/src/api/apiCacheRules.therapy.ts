@@ -13,13 +13,11 @@ const FORMER = `${T}/former-therapist`;
 const INVITES = `${T}/invites`;
 const CLIENTS = `${T}/clients`;
 const CLAIMS = `${T}/card-claims`;
-// Канбан «Задания» (tasks/all) и всё, что кабинет кеширует про задания клиентов (id клиента из ручки неизвестен).
-const ALL_TASKS = `${T}/tasks/all`;
+// Всё, что кабинет кеширует про задания клиентов (id клиента из ручки неизвестен).
 const TASK_KEYS: InvalidationTarget[] = [
   `${T}/tasks`,
   `${T}/tasks/history`,
   `${T}/tasks/former`,
-  ALL_TASKS,
   { prefix: `${T}/tasks/client/` },
 ];
 const MODE_MAPS = { prefix: `${T}/mode-maps/` };
@@ -64,14 +62,14 @@ export const THERAPY_RULES: Rule[] = [
   {
     method: 'DELETE',
     pattern: /^\/api\/therapy\/clients\/(-?\d+)$/,
-    targets: (m) => [CLIENTS, ALL_TASKS, ...clientKeys(m[1])],
+    targets: (m) => [CLIENTS, ...clientKeys(m[1])],
   },
-  simple('POST', /^\/api\/therapy\/rename-client\/-?\d+$/, CLIENTS, ALL_TASKS),
+  simple('POST', /^\/api\/therapy\/rename-client\/-?\d+$/, CLIENTS),
   // Сверка «тот же человек?» (S8): «Да» переносит записи карточки на аккаунт.
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/card-claims\/(-?\d+)$/,
-    targets: (m) => [CLAIMS, CLIENTS, ALL_TASKS, ...clientKeys(m[1])],
+    targets: (m) => [CLAIMS, CLIENTS, ...clientKeys(m[1])],
   },
   simple('POST', /^\/api\/therapy\/become-therapist$/, `${T}/request`),
   simple('POST', /^\/api\/therapy\/request$/, `${T}/request`),
@@ -89,16 +87,15 @@ export const THERAPY_RULES: Rule[] = [
     targets: (_m, body) => {
       const clientId = numStr(body?.clientId);
       return clientId
-        ? [`${T}/tasks`, `${T}/tasks/client/${clientId}`, ALL_TASKS]
+        ? [`${T}/tasks`, `${T}/tasks/client/${clientId}`]
         : [`${T}/tasks`];
     },
   },
   // completeTask(id) — clientId владельца задачи неизвестен из одного id.
-  // Задание офлайн-клиента закрывает терапевт — меняется и доска (tasks/all).
   simple('POST', /^\/api\/therapy\/tasks\/\d+\/complete$/, ...TASK_PLAN),
   // deleteTherapyTask(id) — терапевт удаляет задание; клиент задания из id
   // неизвестен (офлайн-клиент — отрицательный id), сбрасываем задания всех
-  // клиентов кабинета, доску, списки клиента и план (пункт теряет «выдано заданием»).
+  // клиентов кабинета, списки клиента и план (пункт теряет «выдано заданием»).
   simple('DELETE', /^\/api\/therapy\/tasks\/\d+(\/former)?$/, ...TASK_PLAN),
   {
     method: 'POST',
@@ -121,15 +118,11 @@ export const THERAPY_RULES: Rule[] = [
   },
   // Данные клиента несут ysqRequestPending: после запроса YSQ карточка,
   // открытая заново, обязана показать «запрос отправлен» (QA 2026-11). Сам
-  // запрос — задание клиенту: оно сразу видно в его заданиях и на доске.
+  // запрос — задание клиенту: оно сразу видно в его заданиях.
   {
     method: 'POST',
     pattern: /^\/api\/therapy\/request-ysq\/(-?\d+)$/,
-    targets: (m) => [
-      `${T}/client-data/${m[1]}`,
-      `${T}/tasks/client/${m[1]}`,
-      ALL_TASKS,
-    ],
+    targets: (m) => [`${T}/client-data/${m[1]}`, `${T}/tasks/client/${m[1]}`],
   },
   // Список клиентов несёт схемы из концептуализации (getClients); /append и /needs (колесо потребностей) — холст, /remove — «Убрать» в справочнике.
   {
@@ -182,7 +175,7 @@ export const THERAPY_RULES: Rule[] = [
   },
   {
     method: 'PATCH',
-    pattern: /^\/api\/therapy\/path\/(-?\d+)$/,
+    pattern: /^\/api\/therapy\/path\/(-?\d+)(?:\/shown)?$/,
     targets: (m) => [`${T}/path/${m[1]}`],
   },
   {

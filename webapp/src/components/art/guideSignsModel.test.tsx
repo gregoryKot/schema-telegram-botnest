@@ -237,6 +237,21 @@ describe('знаки листов подсказок', () => {
     expect([...owners.values()].filter((list) => list.length > 1)).toEqual([]);
   });
 
+  it('разведённые знаки ни с кем не делят: «Решение проблем» и меры предосторожности в образах с детьми', () => {
+    const all = [
+      ...Object.values(TECHNIQUE_SIGN),
+      ...Object.values(PRACTICE_NOTE_SIGN),
+    ];
+    for (const sign of [
+      TECHNIQUE_SIGN.problem_solving,
+      PRACTICE_NOTE_SIGN.child_imagery_precautions,
+    ])
+      expect(
+        all.filter((s) => s === sign),
+        sign,
+      ).toHaveLength(1);
+  });
+
   it('готовый мотив там, где он точно подходит', () => {
     expect(TECHNIQUE_SIGN.chairwork).toBe('talk');
     expect(TECHNIQUE_SIGN.letters).toBe('sheets');

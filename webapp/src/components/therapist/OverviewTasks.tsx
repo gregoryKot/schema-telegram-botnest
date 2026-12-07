@@ -1,27 +1,34 @@
 import { useState } from 'react';
 import type { UserTask } from '../../api';
 import { todayStr } from '../../utils/format';
-import { ClientTaskRow } from './ClientTaskRow';
-import { GuideSection } from './guide/GuideSection';
+import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
+import { BlankChip, BlankRow, BlankRows } from './blank/BlankRow';
+import { BlankSection } from './blank/BlankSection';
+import { OverviewQuietLine } from './OverviewQuietLine';
 import { TASK_ROWS, moreLabel, overviewTasks } from './overviewTasksModel';
-import '../../styles/client-practice.css';
-import '../../styles/therapist-notes.css';
+import { isOpenStatus, taskStatus } from './taskModel'; import { taskDueLabel } from './tasksTabModel';
+import { TaskArt } from './TabTitle';
+import { TaskTitleText } from './TaskTitleText';
 
-/** «Задания» без листа: строки вкладки «Задания» без действий; сверх пяти — «ещё N»; пусто — «Заданий нет». */
-export function OverviewTasks({ tasks, onAll }: { tasks: readonly UserTask[]; onAll: () => void }) {
+/** «Задания»: знак, название, срок справа (просрочено — цветом внимания); сверх пяти — «ещё N»; тап — задание (`?task=`). Пусто — тихая строка «Заданий нет · Дать задание». */
+export function OverviewTasks({ tasks, onAll, onOpen, onAssign }: { tasks: readonly UserTask[]; onAll: () => void; onOpen?: (id: number) => void; onAssign: () => void }) {
   const [all, setAll] = useState(false);
   const today = todayStr();
   const { openCount, rows } = overviewTasks(tasks, today);
   const done = rows.length - openCount;
   const hidden = all ? 0 : Math.max(0, rows.length - TASK_ROWS);
+  if (rows.length === 0) return <OverviewQuietLine text="Заданий нет" action="Дать задание" onAction={onAssign} />;
   return (
-    <GuideSection title={rows.length === 0 ? 'Задания' : `Задания · ${openCount}`}
-      action={<button type="button" className="ds-link tcp-more" onClick={onAll}>Все задания</button>}>
-      {rows.length === 0 && <p className="ds-empty">Заданий нет</p>}
-      {rows.length > 0 && (
-        <div className="tn-quiet"><div className="cp-task-list tb-task-list ttd-list">{rows.slice(0, rows.length - hidden).map((t) => <ClientTaskRow key={t.id} task={t} today={today} />)}</div></div>
-      )}
-      {hidden > 0 && <button type="button" className="ds-link tcp-more" onClick={() => setAll(true)}>{moreLabel(hidden, done)}</button>}
-    </GuideSection>
+    <BlankSection sign="check" title="Задания" meta={openCount}>
+      <BlankRows>
+        {rows.slice(0, rows.length - hidden).map((t) => {
+          const status = taskStatus(t, today);
+          return <BlankRow key={t.id} lead={<BlankChip hue={ENTITY_LOOK.task.hue}><TaskArt task={t} pending={status !== 'done'} /></BlankChip>} title={<TaskTitleText task={t} />}
+            right={taskDueLabel(t, status, today)} att={status === 'overdue'} done={!isOpenStatus(status)} onClick={onOpen && (() => onOpen(t.id))} />;
+        })}
+      </BlankRows>
+      {hidden > 0 && <button type="button" className="ds-link tcp-more tcp-blank-more" onClick={() => setAll(true)}>{moreLabel(hidden, done)}</button>}
+      <button type="button" className="ds-link tcp-more tcp-blank-more" onClick={onAll}>Все задания</button>
+    </BlankSection>
   );
 }

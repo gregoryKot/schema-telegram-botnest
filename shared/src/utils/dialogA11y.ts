@@ -59,18 +59,24 @@ export function useDialogA11y(opts: LayerOpts = {}): DialogA11yProps {
   const ref = useRef<HTMLDivElement>(null);
   const layer = useDialogLayer(opts);
 
-  // В layout-фазе, вместе с DOM: пассивная очистка отстаёт, и снятое окно ещё держало Escape.
-  useLayoutEffect(() => layer.join(), [layer]);
+  // Layout-фаза: снятое окно не держит Escape (пассивная очистка отстаёт), а открыватель
+  // снят до автофокуса потомка (пассивный эффект) — фокус внутри уже есть, его не перебиваем.
+  const opener = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    opener.current = openerOf(document.activeElement);
+    return layer.join();
+  }, [layer]);
   useEffect(() => {
     if (!ref.current) return;
     // Отдельный const с точным типом: TS не переносит сужение во вложенную
     // функцию, а повторная проверка внутри trapTab была бы недостижимой веткой.
     const container: HTMLElement = ref.current;
-    const previouslyFocused = openerOf(document.activeElement);
+    const previouslyFocused = opener.current;
     const parent =
       container.parentElement?.closest<HTMLElement>('[role="dialog"]');
     const first = focusableIn(container)[0];
-    (first ?? container).focus();
+    if (!container.contains(document.activeElement))
+      (first ?? container).focus();
 
     function trapTab(e: KeyboardEvent) {
       if (e.key !== 'Tab' || !layer.isTop()) return;

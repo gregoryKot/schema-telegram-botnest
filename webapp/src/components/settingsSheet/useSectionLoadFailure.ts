@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react';
 import { reportClientError } from '../../api';
-import { describeFailure } from '../../../../shared/src/api/describeFailure';
 
 /**
  * Сбой загрузки раздела листа — отдельное состояние, а не «пусто» (иначе вместо статуса открылась
@@ -12,7 +11,7 @@ export function useSectionLoadFailure(what: string) {
   const [attempt, setAttempt] = useState(0);
   const fail = useCallback((e: unknown) => {
     setFailed(true);
-    reportClientError({ message: `${what} load failed: ${describeFailure(e)}`, section: 'settings' });
+    reportClientError({ message: `${what} load failed`, section: 'settings', error: e });
   }, [what]);
   const retry = useCallback(() => { setFailed(false); setAttempt(n => n + 1); }, []);
   return { failed, attempt, fail, retry };

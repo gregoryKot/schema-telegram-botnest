@@ -57,6 +57,14 @@ describe('бывшие клиенты', () => {
     expect(names.some(n => /Сохранить|Добавить|Удалить|Изменить/.test(n ?? ''))).toBe(false);
   });
 
+  it('страница архива: заголовок с числом, «← Все клиенты» закрывает её', async () => {
+    mount();
+    fireEvent.click(await screen.findByRole('button', { name: /Бывшие клиенты/ }));
+    expect(await screen.findByRole('heading', { name: 'Бывшие клиенты\u00a0· 1' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '← Все клиенты' }));
+    await waitFor(() => expect(screen.queryByRole('heading', { name: /Бывшие клиенты/ })).toBeNull());
+  });
+
   it('сбой загрузки записей — сообщение с повтором, не «пусто»', async () => {
     m.getFormerNotes.mockRejectedValueOnce(new Error('x'));
     mount();

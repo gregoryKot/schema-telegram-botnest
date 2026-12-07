@@ -4,6 +4,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import { PricesManager } from './PricesManager';
+import { EXTERNAL_PRICE_PLATFORMS } from './externalPricePlatforms';
 
 vi.mock('../../api', () => ({
   api: { adminGetPrices: vi.fn(), adminSetPrice: vi.fn() },
@@ -92,5 +93,31 @@ describe('PricesManager — цена сессии по валютам', () => {
     await screen.findByDisplayValue('3000');
     expect((within(row(/Израиль/)).getByRole('button', { name: 'Сохранить' }) as HTMLButtonElement).disabled).toBe(true);
     expect((within(row(/Россия/)).getByRole('button', { name: 'Сохранить' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('смена рублёвой цены: напоминание со ссылками на площадки, где цена вписана руками', async () => {
+    render(<PricesManager adminKey="k" />);
+    await screen.findByDisplayValue('4000');
+    fireEvent.change(within(row(/Россия/)).getByRole('spinbutton'), { target: { value: '3500' } });
+    fireEvent.click(within(row(/Россия/)).getByRole('button', { name: 'Сохранить' }));
+    const note = await screen.findByRole('status');
+    expect(within(note).getByText(/3\s500 ₽/)).toBeTruthy();
+    for (const p of EXTERNAL_PRICE_PLATFORMS) {
+      expect(within(note).getByRole('link', { name: p.name }).getAttribute('href')).toBe(p.url);
+    }
+    fireEvent.click(within(note).getByRole('button', { name: /Готово/ }));
+    expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it.each([
+    ['другая валюта', /Израиль/, '250'],
+    ['та же рублёвая цена', /Россия/, '4000'],
+  ] as const)('%s: напоминания нет', async (_, audience, typed) => {
+    render(<PricesManager adminKey="k" />);
+    await screen.findByDisplayValue('4000');
+    fireEvent.change(within(row(audience)).getByRole('spinbutton'), { target: { value: typed } });
+    fireEvent.click(within(row(audience)).getByRole('button', { name: 'Сохранить' }));
+    await screen.findByText('Цена сохранена ✓');
+    expect(screen.queryByRole('status')).toBeNull();
   });
 });

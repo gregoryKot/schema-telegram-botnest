@@ -11,14 +11,13 @@ import { TherapistClientSheet } from './TherapistClientSheet';
 
 vi.mock('../api', () => ({
   api: {
-    getTherapyPlan: vi.fn(() => Promise.resolve([])), listModeMaps: vi.fn(() => Promise.resolve([])),
+    getTherapyPlan: vi.fn(() => Promise.resolve([])), getTherapyPath: vi.fn(() => Promise.resolve({ path: null })), listModeMaps: vi.fn(() => Promise.resolve([])),
     getGuideMarks: () => Promise.resolve({ marks: [] }),
     getTherapyClients: vi.fn(),
     getTherapyInvites: vi.fn(() => Promise.resolve([])),
     getCardClaims: vi.fn(() => Promise.resolve([])),
     revokeTherapyInvite: vi.fn(),
     getTherapyTasksForClient: vi.fn(),
-    getAllTherapyTasks: vi.fn(() => Promise.resolve([])),
     getTherapistNotes: vi.fn(),
     getConceptualization: vi.fn(),
     getTherapyClientData: vi.fn(),
@@ -40,6 +39,7 @@ vi.mock('./ModeMapSelector', () => ({
   ),
 }));
 import { api } from '../api';
+import { openSchemaSheet } from './therapist/schemaSheet.test-helpers';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -82,7 +82,7 @@ describe('TherapistClientSheet — «Открыть на холсте»', () => 
     await screen.findByText('Обзор');
     fireEvent.click(screen.getByText('Концептуализация'));
     await screen.findByRole('button', { name: 'Ещё действия' });
-    fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+    openSchemaSheet();
     fireEvent.click(screen.getByRole('button', { name: 'Открыть на холсте' }));
 
     const stub = await screen.findByTestId('selector-stub');
@@ -99,7 +99,7 @@ describe('TherapistClientSheet — «Открыть на холсте»', () => 
     await screen.findByText('Обзор');
     fireEvent.click(screen.getByText('Концептуализация'));
     await screen.findByRole('button', { name: 'Ещё действия' });
-    fireEvent.click(screen.getByRole('button', { name: 'Схема' }));
+    openSchemaSheet();
     fireEvent.click(screen.getByRole('button', { name: 'Открыть на холсте' }));
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());

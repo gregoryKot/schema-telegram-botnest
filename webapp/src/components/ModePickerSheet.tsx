@@ -10,6 +10,7 @@ import { PAPER_HUE, modeGroupLook } from '../../../shared/src/theme/entityLook';
 import { SsSheet, SsHead } from './schemaSheets/SsSheet';
 import { PickRow, PickDone } from './schemaSheets/PickRow';
 import { SignGroup } from './schemaSheets/SignGroup';
+import { FocusTrap } from './FocusTrap';
 
 /** «С чего начать» — подборка частых режимов: солома и галочка, как первый шаг. */
 const START_LOOK = { hue: PAPER_HUE.straw, sign: 'check' } as const;
@@ -35,7 +36,7 @@ export function ModePickerSheet({
   );
 
   return (
-    <SsSheet onBack={goBack} barRight={<PickDone count={ids.length} onClick={goBack} />}>
+    <FocusTrap label="Выбор режима"><SsSheet onBack={goBack} barRight={<PickDone count={ids.length} onClick={goBack} />}>
       <SsHead
         look="modes" compact title="Мои режимы"
         lede={tr('Выбери режимы, которые ты замечаешь у себя. Выбор сохраняется сразу.', 'Выберите режимы, которые вы замечаете у себя. Выбор сохраняется сразу.')}
@@ -54,6 +55,6 @@ export function ModePickerSheet({
           </SignGroup>
         ))}
       </div></div>
-    </SsSheet>
+    </SsSheet></FocusTrap>
   );
 }

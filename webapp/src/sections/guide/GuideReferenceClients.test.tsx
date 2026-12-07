@@ -53,8 +53,8 @@ const openMode = async (name: string) => {
 
 describe('clientsWith', () => {
   const list = [
-    { id: 1 as never, name: 'А', modeIds: ['m'], schemaIds: [], concernIds: [] },
-    { id: 2 as never, name: 'Б', modeIds: [], schemaIds: ['s'], concernIds: ['c'] },
+    { id: 1 as never, name: 'А', modeIds: ['m'], schemaIds: [], concernIds: [], planArticles: [] },
+    { id: 2 as never, name: 'Б', modeIds: [], schemaIds: ['s'], concernIds: ['c'], planArticles: [] },
   ];
   it('режим и схема ищутся по своим спискам', () => {
     expect(clientsWith(list, 'mode', 'm').map((c) => c.name)).toEqual(['А']);

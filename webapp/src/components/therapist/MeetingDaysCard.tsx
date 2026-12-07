@@ -13,7 +13,7 @@ export function MeetingDaysCard({ selectedClient, detail }: { selectedClient: Th
   const [local, setLocal] = useState<number[]>([]);
   const saved = sortMeetingDays(selectedClient.meetingDays ?? []);
   return (
-    <div className="tk-meet-row">
+    <div className={editing ? 'tk-meet-row tk-meet-row--edit' : 'tk-meet-row'}>
       <span className="tk-meet-key">Дни встреч</span>
       {editing ? (
         <div className="tk-edit-form">

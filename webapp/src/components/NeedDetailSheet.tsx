@@ -13,6 +13,7 @@ import { DomainMark } from './DomainMark';
 import { childhoodScoreText } from './exercises/childhoodWheel/childhoodScoreText';
 import { TipHead } from './schemaSheets/TipHead';
 import '../styles/sheet-tracker.css';
+import { FocusTrap } from './FocusTrap';
 
 interface Props {
   needId: string;
@@ -48,7 +49,7 @@ export function NeedDetailSheet({ needId, childhoodRating, activeSchemaIds, onCl
   const ink = { '--h': look.hue, ...inkVars(needId) } as CSSProperties;
 
   return (
-    <ExScreen
+    <FocusTrap label="Потребность"><ExScreen
       onBack={goBack}
       backLabel="Назад"
       look={look}
@@ -90,6 +91,6 @@ export function NeedDetailSheet({ needId, childhoodRating, activeSchemaIds, onCl
           </ol>
         </div>
       </div>
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

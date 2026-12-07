@@ -10,7 +10,6 @@ import { latestNote } from './therapist/overviewWorkModel';
 import { useClientDetail } from './therapist/useClientDetail';
 import { useAddClient } from './therapist/useAddClient';
 import type { RosterStatus } from './therapist/rosterModel';
-import { useClientTaskDigests } from './therapist/useClientTaskDigests';
 import { ModeMapTab } from './modeMap/ModeMapTab';
 import { ClientListView } from './therapist/ClientListView';
 import { ClientHeader } from './therapist/ClientHeader';
@@ -24,7 +23,7 @@ import { useCabinetRouteActions } from './therapist/cabinetRouteActions';
 import { CONCEPT_SHEET_Z } from './therapist/ConceptFullscreenSheet';
 import { ClientCardFallback } from './therapist/ClientCardFallback';
 import { clientCardState } from './therapist/clientCardState';
-import { useClientTabRoute } from './therapist/useClientTabRoute';
+import { useClientTabRoute } from './therapist/useClientTabRoute'; import { useOpenSession } from './therapist/sessionFocus'; import { useOpenCardObject } from './therapist/clientObjectParam';
 import { findClientByRef, matchesClientRef } from '../../../shared/src/utils/clientRef';
 import { clientDisplayName } from '../../../shared/src/therapy/clientInitials';
 interface Props {
@@ -46,7 +45,6 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<RosterStatus>('all');
   // Сводки заданий в списке клиентов: любое изменение заданий в карточке их перечитывает.
-  const digests = useClientTaskDigests();
   const [animKey, setAnimKey] = useState(0);
   const [canvasMapId, setCanvasMapId] = useState<number | null>(null); // карта, созданная кнопкой «Открыть на холсте»
 
@@ -66,9 +64,9 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
       setClients(cl); setLoadFailed(false);
       const c = findClientByRef(cl, openClientRef);
       if (c) void detail.openClient(c, routeTab ?? 'overview'); // openClient не отклоняется: каждый источник ловит сам и шлёт отчёт
-    }).catch(() => {
+    }).catch((e: unknown) => {
       setLoadFailed(true);
-      reportClientError({ message: 'therapy clients load failed', section: 'therapist.clients' });
+      reportClientError({ message: 'therapy clients load failed', section: 'therapist.clients', error: e });
     }).finally(() => setLoading(false));
   };
   useEffect(() => { loadRoster(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -112,9 +110,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
   const journalFocus = useRef(false);
   const openJournal = () => { journalFocus.current = true; detail.setClientTab('tasks'); };
   const takeJournalFocus = () => { const f = journalFocus.current; journalFocus.current = false; return f; };
-  const sessionFocus = useRef<number | null>(null); // строка журнала «На сессиях» → запись на вкладке «Сессии»
-  const openSession = (noteId: number) => { sessionFocus.current = noteId; detail.setClientTab('sessions'); };
-  const takeSessionFocus = () => { const id = sessionFocus.current; sessionFocus.current = null; return id; };
+  const { openSession, takeSessionFocus } = useOpenSession(detail.setClientTab); const openObject = useOpenCardObject(); // строка журнала «На сессиях» → запись на вкладке «Сессии»
   const cardState = clientCardState({ loading, loadFailed, clients, selected: selectedClient, openClientRef });
 
   // ─── Render ───────────────────────────────────────────────────────────────────
@@ -153,10 +149,10 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
 
             {/* ── CONCEPT ──────────────────────────────────────────────────────── */}
             {clientTab === 'concept' && (
-              <ClientConceptTab detail={detail} onOpenCanvas={(id) => { setCanvasMapId(id); detail.setClientTab('mode_map'); }} onAssign={openAssign} onOpenJournal={openJournal} />
+              <ClientConceptTab detail={detail} onOpenCanvas={(id) => { setCanvasMapId(id); openObject('mode_map', id); detail.setClientTab('mode_map'); }} onAssign={openAssign} onOpenJournal={openJournal} />
             )}
 
-            {clientTab === 'plan' && <ClientPlanTab key={String(selectedClient.telegramId)} selectedClient={selectedClient} detail={detail} onTasksChanged={digests.invalidate} onOpenSession={openSession} />}
+            {clientTab === 'plan' && <ClientPlanTab key={String(selectedClient.telegramId)} selectedClient={selectedClient} detail={detail} onOpenSession={openSession} />}
             {/* ── MODE MAP — keep mounted to preserve React Flow state across tab switches */}
             {selectedClient != null && clientTab === 'mode_map' && (
               <div style={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -166,13 +162,13 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
 
             {/* ── SESSIONS ─────────────────────────────────────────────────────── */}
             {clientTab === 'sessions' && (
-              <ClientSessionsTab detail={detail} takeFocus={takeSessionFocus} />
+              <ClientSessionsTab detail={detail} takeFocus={takeSessionFocus} onAssign={() => openAssign()} />
             )}
 
             {/* ── TASKS ────────────────────────────────────────────────────────── */}
             {clientTab === 'tasks' && (
               <ClientTasksTab
-                detail={detail} onAssign={openAssign} onTasksChanged={digests.invalidate}
+                detail={detail} onAssign={openAssign}
                 takeJournalFocus={takeJournalFocus} onOpenSession={openSession}
               />
             )}
@@ -214,7 +210,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
           defaultType={assignPreset?.type}
           defaultText={assignPreset?.text} defaultCatalogId={assignPreset?.catalogId} assignOrigin={assignPreset?.origin}
           zIndex={clientTab === 'concept' ? CONCEPT_SHEET_Z : undefined}
-          onCreated={() => { setAssignPreset(undefined); detail.onTaskAssigned(); digests.invalidate(); }}
+          onCreated={() => { setAssignPreset(undefined); detail.onTaskAssigned(); }}
           onClose={() => { setShowAssign(false); setAssignPreset(undefined); }}
         />
       )}

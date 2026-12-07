@@ -2,10 +2,10 @@
 import { describe, it, expect } from 'vitest';
 import { buildModeGuides, buildTechniqueGuides, practiceNotes } from './index';
 import { buildConcernGuides } from './concerns/all';
+import { shelfCitations } from './shelfCitations';
 import type { Tr } from './types';
 
 const ty: Tr = (t) => t;
-const LABEL = /\[Арнтц ПРЛ, ([^\]]+)\]/g;
 
 /** «гл. 6, табл. 6.1», «прил. Ж», «гл. 7, 11, прил. Е, З» → {'гл.6', 'гл.7', 'гл.11', 'прил.Е', 'прил.З'}. */
 const marksIn = (text: string): Set<string> => {
@@ -13,9 +13,10 @@ const marksIn = (text: string): Set<string> => {
   const addRange = (a: string, b = a) => {
     for (let n = Number(a); n <= Number(b); n++) out.add(`гл.${n}`);
   };
-  for (const m of text.matchAll(LABEL)) {
+  for (const { source, rest } of shelfCitations(text)) {
+    if (source.key !== 'Арнтц ПРЛ') continue;
     let kind: 'гл' | 'прил' | 'skip' = 'skip';
-    for (const part of m[1].split(', ')) {
+    for (const part of rest.replace(/^,\s*/, '').split(', ')) {
       const ch = part.match(/^гл\.\s*(\d+)(?:–(\d+))?$/);
       const ap = part.match(/^прил\.\s*(\S+)$/);
       if (ch) {
@@ -65,6 +66,23 @@ const records = [
   ...buildTechniqueGuides(ty),
   ...practiceNotes(ty),
 ].filter((g) => TOUCHED.has(g.id));
+
+describe('досбор Арнца о ПРЛ: разбор меток', () => {
+  it('составная метка делится по «;», чужая часть не приписывается Арнтцу', () => {
+    expect(marksIn('[Арнтц ПРЛ, гл. 10; Пары, гл. 6]')).toEqual(
+      new Set(['гл.10']),
+    );
+    expect(marksIn('[Пары, гл. 6; Арнтц ПРЛ, гл. 7, прил. Е]')).toEqual(
+      new Set(['гл.7', 'прил.Е']),
+    );
+  });
+
+  it('часть составной метки, которой нет в sources, ловится', () => {
+    const used = marksIn('[Пары, гл. 6; Арнтц ПРЛ, гл. 11]');
+    const have = marksIn('[Арнтц ПРЛ, гл. 10; Пары, гл. 6]');
+    expect([...used].filter((m) => !have.has(m))).toEqual(['гл.11']);
+  });
+});
 
 describe('досбор Арнца о ПРЛ, гл. 6–12: метки', () => {
   it('глава или приложение, названные в «Подробнее», есть в sources записи', () => {

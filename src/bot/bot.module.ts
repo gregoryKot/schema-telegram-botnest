@@ -18,6 +18,8 @@ import { NotesRemovalService } from './notes-removal.service';
 import { HealthyAdultService } from './healthy-adult.service';
 import { JourneyService } from './journey.service';
 import { PracticeSessionsService } from './practice-sessions.service';
+import { SearchEnginesMetricsService } from './search-engines-metrics.service';
+import { CrawlerMetricsService } from './crawler-metrics.service';
 import { INTERNAL_PROVIDERS } from './bot.internal-providers';
 
 // Сервисы для других модулей: один список и в providers, и в exports (правило №10).
@@ -41,6 +43,8 @@ const EXPORTED_PROVIDERS = [
   HealthyAdultService,
   JourneyService,
   PracticeSessionsService,
+  SearchEnginesMetricsService,
+  CrawlerMetricsService,
 ];
 
 @Module({

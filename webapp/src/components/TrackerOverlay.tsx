@@ -27,6 +27,9 @@ import { useBackfillRatings } from './trackerOverlay/useBackfillRatings';
 import { SaveErrorNote } from './SaveErrorNote';
 import { PlanSheet } from './PlanSheet';
 import type { Need } from '../types';
+import { FocusTrap } from './FocusTrap';
+
+const TRAP_LABEL = 'Трекер потребностей';
 
 export function TrackerOverlay({
   needs, ratings, onChange, onSaved, onClose, initialNeedId,
@@ -108,11 +111,11 @@ export function TrackerOverlay({
     !!detailNeed || showCompletion,
   );
 
-  if (localLoading) return <div className="tk2-overlay"><QuestionSkeleton onClose={goBack} /></div>;
+  if (localLoading) return <FocusTrap label={TRAP_LABEL}><div className="tk2-overlay"><QuestionSkeleton onClose={goBack} /></div></FocusTrap>;
 
   if (showCompletion) {
     return (
-      <>
+      <FocusTrap label={TRAP_LABEL}>
       <CompletionScreen
         needs={needs}
         effectiveRatings={effectiveRatings}
@@ -129,12 +132,13 @@ export function TrackerOverlay({
       {planNeed && (
         <PlanSheet needId={planNeed.id} needLabel={planNeed.chartLabel} onClose={() => setPlanNeed(null)} onSaved={() => setPlanNeed(null)} />
       )}
-      </>
+      </FocusTrap>
     );
   }
 
   const value = effectiveRatings[need.id] ?? 0;
   return (
+    <FocusTrap label={TRAP_LABEL}>
     <div className="tk2-overlay" {...swipe}>
       <TrackerTopbar
         needs={needs}
@@ -172,5 +176,6 @@ export function TrackerOverlay({
         />
       )}
     </div>
+    </FocusTrap>
   );
 }

@@ -1,11 +1,10 @@
-// Страницы и файлы сайта, которые сервер отдаёт сам, раньше ServeStatic, —
-// каждая с ценой визитки из админки (booking/landing-price.ts). Корень сборки
-// тот же, что у ServeStatic: в e2e это сборка-фикстура, а не webapp/dist.
+// Страницы и файлы сайта, которые сервер отдаёт до ServeStatic, с ценой из админки (корень — его же).
 import { MiddlewareConsumer, RequestMethod } from '@nestjs/common';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import type { LandingText } from './booking/landing-price';
 import { homeSeoMiddleware } from './articles/home-seo.middleware';
+import { withLlmsArticles } from './articles/llms-articles';
 import { quizSeoMiddleware } from './quiz/quiz-seo.middleware';
 import { configureInstallSeo } from './infra/install-seo';
 import { PRICE_FILE_ROUTES, priceFilesMiddleware } from './infra/price-files';
@@ -45,7 +44,8 @@ export function configureSitePages(
       { path: 'tests/*path', method: RequestMethod.GET },
     );
   configureInstallSeo(consumer, html, landingText);
-  const files = { '/llms.txt': read('llms.txt'), '/index.html': html };
+  const llms = withLlmsArticles(read('llms.txt')); // разделы статей — из сида
+  const files = { '/llms.txt': llms, '/index.html': html };
   consumer
     .apply(priceFilesMiddleware(files, landingText))
     .forRoutes(...PRICE_FILE_ROUTES);

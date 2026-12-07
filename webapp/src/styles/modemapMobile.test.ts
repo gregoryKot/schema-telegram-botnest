@@ -65,9 +65,9 @@ describe('холст карты режимов на телефоне (sheet-mode
     expect(heights.findIndex((h) => h.includes('100vh'))).toBeLessThan(heights.findIndex((h) => h.includes('100dvh')));
   });
 
-  it('ноутбук не тронут: вне медиа-блока .mm2-fill — height: 100%, .mm2-body — flex: 1 без своей высоты', () => {
+  it('ноутбук: вне медиа-блока .mm2-fill — height: 100%, .mm2-body — flex: 1 0 420px (холст не ниже 420px, страница прокручивается), без своей высоты', () => {
     expect(values(modemap, null, '.mm2-fill', 'height')).toEqual(['100%']);
-    expect(values(modemap, null, '.mm2-body', 'flex')).toEqual(['1']);
+    expect(values(modemap, null, '.mm2-body', 'flex')).toEqual(['1 0 420px']);
     expect(values(modemap, null, '.mm2-body', 'height')).toEqual([]);
   });
 

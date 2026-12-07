@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import '../../../styles/therapist-tabs.css';
 import '../../../styles/therapist-path.css';
+import '../../../styles/therapist-blank.css';
 import type { TherapyClientSummary } from '../../../api';
 import { useGuide } from '../../../../../shared/src/therapy/conceptGraph/guideLoader';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
@@ -21,23 +22,21 @@ import { PlanSkeleton } from './PlanSkeleton'; import { isEmptyPlan } from './pl
 import { PlanGuide } from './PlanGuide';
 import { DetailGuideScope } from '../guide/GuideClientScope';
 import { PathLayout } from './path/PathLayout'; import { PathDraftEntry } from './path/PathDraftEntry';
-import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide';
+import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide'; import { usePlanItemFocus } from './usePlanItemFocus';
+import { PathPrint } from './path/PathPrint'; import { PathSaveTemplate } from './path/PathSaveTemplate';
 
 interface Props {
   selectedClient: TherapyClientSummary;
   detail: ClientDetail;
-  /** Задание создано из пункта — доска «Задания» перечитывается. */
-  onTasksChanged?: () => void;
   onOpenSession?: (noteId: number) => void;
 }
 
 /**
- * Вкладка «План работы» карточки клиента (#1337): тихая строка статуса, слева пункты, справа цель терапии (поле концептуализации) и советы справочника; пункты —
- * по рубрикам справочника или по фазам пути клиента (#1522); есть путь — по умолчанию по фазам. Пункт со ссылкой на статью открывает её тем же листом, что схема случая
- * (useReferenceSheets — запись любого вида); «Дать заданием» — обычный лист «Новое задание» с текстом пункта, созданное задание
- * запоминается в пункте. Монтируется с ключом клиента: состояние плана — одного клиента.
+ * Вкладка «План работы» в языке «Бланка случая»: строка статуса, разделы друг под другом — пункты по рубрикам или по фазам пути (#1522; есть путь — по фазам),
+ * «Подсказки», цель терапии (поле концептуализации), «Что делали на сессиях». Пункт со ссылкой на статью открывает её тем же листом, что схема случая
+ * (useReferenceSheets); «Дать заданием» — лист «Новое задание» с текстом пункта, задание запоминается в пункте. Монтируется с ключом клиента.
  */
-export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSession }: Props) {
+export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) {
   const tr = useTr();
   const plan = usePlanItems(selectedClient.telegramId);
   const path = usePath(selectedClient.telegramId);
@@ -47,59 +46,60 @@ export function ClientPlanTab({ selectedClient, detail, onTasksChanged, onOpenSe
   const [layout, setLayout] = useState<PlanLayout | null>(useLayoutFromUrl());
   const [assignItem, setAssignItem] = useState<PlanItem | null>(null); const [confirmDelete, setConfirmDelete] = useState<PlanItem | null>(null);
   const [removingPath, setRemovingPath] = useState(false);
-  const { items } = plan;
+  const { items } = plan; const focusId = usePlanItemFocus(items);
 
   // Источник пункта — те же листы, что в «Справочнике»; лист находит запись по kind+id, имя строки ему не нужно
   const openSource = (open: NonNullable<PlanSourceLink['open']>) => guide.open({ ...open, name: '' } as ReferenceItem);
-  const renderRow = makeRenderPlanRow({ plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, work, onOpenSession });
+  const renderRow = makeRenderPlanRow({ plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, work, onOpenSession, focusId });
   // Раскладку выбирают руками; до выбора — по фазам, если путь есть. Ждём путь, чтобы раскладка не прыгала.
   const shown: PlanLayout = layout ?? (path.path ? 'phases' : 'channels');
+  const ready = items !== null && !plan.failed;
+  const openConcept = () => detail.setClientTab('concept');
 
   return (
     <DetailGuideScope detail={detail}>
-    <div className="ds-page pl-page">
-      {items !== null && !plan.failed && (
+    <div className="ds-page tk-tab">
+      {ready && (
         <PlanStatusLine
           layout={isEmptyPlan(items) ? null : { value: shown, onChange: setLayout }}
           path={shown === 'phases' ? path : null} onPathRemoved={plan.reload} onRemoveOpen={setRemovingPath}
+          print={path.path && <><PathPrint client={selectedClient} path={path.path} items={items} work={work} /><PathSaveTemplate clientId={selectedClient.telegramId} path={path.path} /></>}
         />
       )}
-      <div className="pl-cols">
-        <div className="pl-main">
-          {plan.failed ? (
-            <div className="pl-fail" role="alert">
-              <span className="tb-error">План не загрузился.</span>
-              <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={plan.reload}>Повторить</button>
-            </div>
-          ) : items === null || (path.path === undefined && !path.failed && layout === null) ? <PlanSkeleton /> : (
-            shown === 'phases'
-              ? <PathLayout path={path} plan={plan} items={items} renderRow={renderRow} quietError={removingPath} />
-              : <PlanChannels items={items} plan={plan} renderRow={renderRow} />
-          )}
-          {plan.error && !confirmDelete && <div className="tb-error" role="alert">{plan.error}</div>}
-        </div>
-        <aside className="pl-side" aria-label="Цель и справочник">
+      <div className="tcp-blank-col pl-stack">
+        {plan.failed ? (
+          <div className="pl-fail" role="alert">
+            <span className="tb-error">План не загрузился.</span>
+            <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={plan.reload}>Повторить</button>
+          </div>
+        ) : items === null || (path.path === undefined && !path.failed && layout === null) ? <PlanSkeleton /> : (
+          shown === 'phases'
+            ? <PathLayout path={path} plan={plan} items={items} renderRow={renderRow} quietError={removingPath} />
+            : <PlanChannels items={items} plan={plan} renderRow={renderRow} />
+        )}
+        {plan.error && !confirmDelete && <div className="tb-error" role="alert">{plan.error}</div>}
+        {ready && (
+          <PlanGuide
+            client={guideMarkClient(selectedClient)} items={items} openSource={openSource} onOpenConcept={openConcept} onChanged={plan.reload}
+            extra={shown === 'phases' && path.path ? (
+              <PathDraftEntry
+                path={path.path} items={items}
+                draft={{ clientId: selectedClient.telegramId, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: openConcept, onAdded: plan.reload }}
+              />
+            ) : undefined}
+          />
+        )}
+        <div className="tcp-blank tcp-blank--lead">
           <PlanGoals detail={detail} />
-          {items !== null && !plan.failed && (
-            <div className="tcp-folds pl-side-folds">
-              <PlanGuide client={guideMarkClient(selectedClient)} items={items} openSource={openSource} onOpenConcept={() => detail.setClientTab('concept')} onChanged={plan.reload} />
-              {shown === 'phases' && path.path && (
-                <PathDraftEntry
-                  path={path.path} items={items}
-                  draft={{ clientId: selectedClient.telegramId, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: () => detail.setClientTab('concept'), onAdded: plan.reload }}
-                />
-              )}
-            </div>
-          )}
           {items !== null && <PlanSide items={items} work={work} onOpenSession={onOpenSession} />}
-        </aside>
+        </div>
       </div>
       {guide.sheets}
       {assignItem && (
         <TaskCreateSheet
           clientId={selectedClient.telegramId} clientName={selectedClient.name ?? undefined}
           defaultType="custom" defaultText={assignItem.text}
-          onCreated={(task) => { void plan.linkTask(assignItem.id, task.id); detail.onTaskAssigned(); onTasksChanged?.(); }}
+          onCreated={(task) => { void plan.linkTask(assignItem.id, task.id); detail.onTaskAssigned(); }}
           onClose={() => setAssignItem(null)}
         />
       )}

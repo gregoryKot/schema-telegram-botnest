@@ -49,11 +49,11 @@ export function useHistorySheet(onClose: () => void) {
   useEffect(() => markSheetOpen(id), [id]);
   useEffect(() => layer.join(), [layer]);
 
-  const closeSelf = useCallback((after: (() => void) | null) => {
-    if (closing.current || (ready.current && !sheetStackOf(loc.current.state).includes(id))) return;
-    closing.current = true;
-    then.current = after;
-    navigate(-backDepth(loc.current.state, id));
+  const closeSelf = useCallback((after: (() => void) | null, whole = false) => {
+    const stack = sheetStackOf(loc.current.state);
+    if (closing.current || (ready.current && !stack.includes(id))) return;
+    closing.current = true; then.current = after;
+    navigate(-(whole && stack.includes(id) ? stack.length : backDepth(loc.current.state, id)));
   }, [id, navigate]);
 
   useEffect(() => {
@@ -68,6 +68,6 @@ export function useHistorySheet(onClose: () => void) {
   // goBack закрывает СВОЙ лист: снимает его запись и всё, что легло сверху (запись
   // ребёнка, в том числе брошенную без goBack). Повтор до прихода перехода (dblclick)
   // и вызов при уже снятой записи (`await save(); goBack()` после «Назад») — no-op,
-  // иначе уход на запись дальше, вплоть до ухода со страницы.
-  return (next?: unknown) => closeSelf(typeof next === 'function' ? (next as () => void) : null);
+  // иначе уход на запись дальше. `{ whole: true }` — снять записи ВСЕХ листов страницы (уход на другой экран).
+  return (next?: unknown, o?: { whole?: boolean }) => closeSelf(typeof next === 'function' ? (next as () => void) : null, o?.whole === true);
 }

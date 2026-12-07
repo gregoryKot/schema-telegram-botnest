@@ -5,6 +5,7 @@ import { phaseDraftsFromTemplate } from '../../../../../../shared/src/therapy/pa
 import { buildPathTemplates } from '../../../../../../shared/src/therapy/path/templates';
 import { useTr } from '../../../../utils/addressForm';
 import { Skeleton } from '../../../Skeleton';
+import { BlankSection } from '../../blank/BlankSection';
 import type { RenderPlanRow } from '../planRows';
 import { PathCreateSheet } from './PathCreateSheet';
 import { PathEmpty } from './PathEmpty';
@@ -21,19 +22,16 @@ interface Props {
   quietError?: boolean;
 }
 
-/** Силуэт ленты: три фазы «номер — название — срок». */
+/** Силуэт раздела «Фазы»: три листа «подпись — название — срок». */
 function PathSkeleton() {
   return (
-    <div className="ph-track" aria-hidden>
-      {[62, 48, 55].map((w) => (
-        <div key={w} className="tcp-fold ph-fold ph-card">
-          <div className="ph-head">
-            <Skeleton width={30} height={30} radius={15} />
-            <div className="ph-title"><Skeleton width={`${w}%`} height={16} /><Skeleton width="40%" height={12} /></div>
-          </div>
-        </div>
-      ))}
-    </div>
+    <BlankSection sign="pattern_steps" title="Фазы">
+      <div className="ph-sheets" aria-hidden>
+        {[62, 48, 55].map((w) => (
+          <div key={w} className="pp-paper tcp-sheet-text ph-sheet-skel"><Skeleton width="50%" height={12} /><Skeleton width={`${w + 20}%`} height={20} /><Skeleton width="35%" height={12} /></div>
+        ))}
+      </div>
+    </BlankSection>
   );
 }
 
@@ -56,16 +54,16 @@ export function PathLayout({ path, plan, items, renderRow, quietError }: Props) 
   else content = <PathTimeline path={path} plan={plan} current={path.path} items={items} templates={templates} renderRow={renderRow} />;
 
   return (
-    <div className="ph-wrap">
+    <>
       {content}
       {path.error && !creating && !quietError && <div className="tb-error" role="alert">{path.error}</div>}
       {creating && (
         <PathCreateSheet
           templates={templates} busy={path.busy} error={path.error}
-          onCreate={(startDate, t) => path.create(startDate, t?.id ?? null, t ? phaseDraftsFromTemplate(t) : [])}
+          onCreate={(d, c) => (c.kind === 'own' ? path.create(d, null, [], c.ownTemplateId) : path.create(d, c.template?.id ?? null, c.template ? phaseDraftsFromTemplate(c.template) : []))}
           onClose={() => setCreating(false)}
         />
       )}
-    </div>
+    </>
   );
 }

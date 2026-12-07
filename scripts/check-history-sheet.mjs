@@ -15,38 +15,18 @@
 // Флага --update нет: это классификация решения человека, не счётчик. Протухшая запись (файл
 // получил хук, перестал быть оверлеем, число оверлеев сменилось) — красное: «сверься».
 //
-// Распознавание — history-sheet-detect.mjs, -css.mjs и -jsx.mjs, сверка с записью —
+// Обход — history-sheet-scan.mjs, распознавание — history-sheet-detect.mjs, -css.mjs и -jsx.mjs, сверка с записью —
 // history-sheet-judge.mjs. Тесты — src/test-support/gates/history-sheet*.spec.ts.
-import { readFileSync, readdirSync, statSync } from 'fs';
+import { readFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { fileURLToPath } from 'url';
-import { frameOverlays, inlineOverlays, overlaysByComponent } from './history-sheet-detect.mjs';
-import { classDeclarations, classOverlays, overlayClassSet } from './history-sheet-css.mjs';
+import { overlayClassSet } from './history-sheet-css.mjs';
 import { judgeFile, needsEntry } from './history-sheet-judge.mjs';
-import { elementOverlays } from './history-sheet-jsx.mjs';
+import { scanOverlays } from './history-sheet-scan.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BASELINE_PATH = join(ROOT, 'scripts', 'history-sheet-baseline.json');
-const SCAN_DIRS = ['webapp/src', 'shared/src'];
 const REASON_RED_FLAGS = ['legacy', 'todo', 'потом', 'позже'];
-const SKIP_DIR = new Set(['node_modules', 'dist', 'coverage']);
-const isTest = (name) => /\.(?:test|spec)\.tsx?$|\.test-helpers\./.test(name);
-
-function walk(dir, acc = []) {
-  let entries;
-  try {
-    entries = readdirSync(join(ROOT, dir));
-  } catch {
-    return acc;
-  }
-  for (const name of entries) {
-    if (SKIP_DIR.has(name) || name.startsWith('.')) continue;
-    const rel = join(dir, name);
-    if (statSync(join(ROOT, rel)).isDirectory()) walk(rel, acc);
-    else acc.push(rel.split('\\').join('/'));
-  }
-  return acc;
-}
 
 function loadBaseline() {
   try {
@@ -68,14 +48,7 @@ function checkReason(key, entry) {
 }
 
 function main() {
-  const files = SCAN_DIRS.flatMap((d) => walk(d));
-  const decls = classDeclarations(files.filter((f) => f.endsWith('.css')).map((f) => readFileSync(join(ROOT, f), 'utf8')));
-  const overlays = new Map(); // файл → [{ name, hook, calls, hits }] по компонентам
-  for (const rel of files.filter((f) => f.endsWith('.tsx') && !isTest(f))) {
-    const src = readFileSync(join(ROOT, rel), 'utf8');
-    const hits = [...inlineOverlays(src), ...classOverlays(src, decls), ...elementOverlays(src, decls), ...frameOverlays(src)];
-    if (hits.length) overlays.set(rel, overlaysByComponent(src, hits));
-  }
+  const { decls, overlays } = scanOverlays(ROOT);
 
   const baseline = loadBaseline();
   const problems = [];

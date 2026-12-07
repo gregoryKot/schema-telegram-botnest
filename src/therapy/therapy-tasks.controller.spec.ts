@@ -35,11 +35,7 @@ type TasksMock = Pick<
   scheduleTaskNotification: jest.Mock;
 };
 
-type TasksViewMock = Pick<
-  TherapyTasksViewService,
-  'getAllTasksForTherapist' | 'getTasksForClient'
-> & {
-  getAllTasksForTherapist: jest.Mock;
+type TasksViewMock = Pick<TherapyTasksViewService, 'getTasksForClient'> & {
   getTasksForClient: jest.Mock;
 };
 
@@ -65,7 +61,6 @@ function makeTasks(): TasksMock {
 
 function makeTasksView(): TasksViewMock {
   return {
-    getAllTasksForTherapist: jest.fn().mockResolvedValue([{ clientId: 1 }]),
     getTasksForClient: jest.fn().mockResolvedValue([{ id: 3 }]),
   };
 }
@@ -201,22 +196,6 @@ describe('TherapyTasksController.getTasks / getTaskHistory', () => {
     const res = await controller.getTaskHistory(makeReq(7n));
     expect(tasks.getTaskHistory).toHaveBeenCalledWith(7n);
     expect(res).toEqual([{ id: 2 }]);
-  });
-});
-
-describe('TherapyTasksController.getAllTasks', () => {
-  it('не терапевт → ForbiddenException', async () => {
-    const { controller } = makeController({ account: makeAccount('CLIENT') });
-    await expect(controller.getAllTasks(makeReq())).rejects.toThrow(
-      ForbiddenException,
-    );
-  });
-
-  it('терапевт → делегирует getAllTasksForTherapist(therapistId)', async () => {
-    const { controller, tasksView } = makeController();
-    const res = await controller.getAllTasks(makeReq(7n));
-    expect(tasksView.getAllTasksForTherapist).toHaveBeenCalledWith(7n);
-    expect(res).toEqual([{ clientId: 1 }]);
   });
 });
 

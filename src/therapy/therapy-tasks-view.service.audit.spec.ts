@@ -1,8 +1,6 @@
-// Аудит терапевт↔клиент 2026-10: T4 и T7 для обзора заданий терапевта.
+// Аудит терапевт↔клиент 2026-10: T4 для обзора заданий терапевта.
 //  T4 — getTasksForClient держал свою копию проверки связи без `clientId: null`:
 //       -id связи РЕАЛЬНОГО клиента отдавал «теневой» бакет заданий;
-//  T7 — в списке заданий по всем клиентам имя клиента показывалось
-//       зашифрованным (clientAlias / virtualClientName лежат в БД шифротекстом).
 // Шифрование подменяем видимым: без ENCRYPTION_KEY настоящий encrypt отдаёт
 // текст как есть, и тест «имя расшифровано» ничего бы не доказывал.
 jest.mock('../utils/crypto', () => ({
@@ -103,57 +101,5 @@ describe('T4 — getTasksForClient: -id связи реального клиен
     const service = makeService([virtual], [task(-8n, 'своё задание')]);
     const res = await service.getTasksForClient(T1, -8n);
     expect(res?.map((t) => t.text)).toEqual(['своё задание']);
-  });
-});
-
-describe('T7 — getAllTasksForTherapist расшифровывает имена клиентов', () => {
-  it('алиас реального и имя виртуального клиента — открытым текстом, не шифротекстом', async () => {
-    const relations = [
-      {
-        id: 1,
-        therapistId: T1,
-        clientId: CLIENT,
-        status: 'active',
-        clientAlias: encrypt('Аня (алиас)'),
-        clientName: 'Anna',
-      },
-      {
-        id: 2,
-        therapistId: T1,
-        clientId: null,
-        status: 'active',
-        clientAlias: null,
-        virtualClientName: encrypt('Офлайн Борис'),
-      },
-    ];
-    const service = makeService(relations, [
-      task(CLIENT, 'задание Ане'),
-      task(-2n, 'задание Борису'),
-    ]);
-    const res = await service.getAllTasksForTherapist(T1);
-    const names = Object.fromEntries(
-      res.map((r) => [r.clientId, r.clientName]),
-    );
-    expect(names[String(CLIENT)]).toBe('Аня (алиас)');
-    expect(names[-2]).toBe('Офлайн Борис');
-    expect(JSON.stringify(res.map((r) => r.clientName))).not.toContain('ENC(');
-  });
-
-  it('без алиаса — имя из профиля, как раньше', async () => {
-    const service = makeService(
-      [
-        {
-          id: 1,
-          therapistId: T1,
-          clientId: CLIENT,
-          status: 'active',
-          clientAlias: null,
-          clientName: 'Anna',
-        },
-      ],
-      [task(CLIENT, 'x')],
-    );
-    const [only] = await service.getAllTasksForTherapist(T1);
-    expect(only.clientName).toBe('Anna');
   });
 });

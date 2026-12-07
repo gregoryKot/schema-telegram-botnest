@@ -1,27 +1,26 @@
 import type { UserTask } from '../../api';
-import { momentDayKey } from '../../../../shared/src/utils/momentDate';
-import { shiftCalendarDay } from '../../../../shared/src/utils/calendarDate';
-import { isOpenStatus, orderTasks, taskStatus } from './taskModel';
+import { isOpenStatus, orderTasks, taskMeta, taskStatus, type TaskStatus } from './taskModel';
+
+/** Сколько закрытых заданий видно сразу под активными; остальные — за «ещё N». */
+export const CLOSED_SHOWN = 3;
 
 export interface TasksSplit {
-  /** Ждут клиента — на цветном листе. */
+  /** Ждут клиента. */
   open: UserTask[];
-  /** Выполненные и «не вышло» — в свёртке. */
+  /** Выполненные и «не вышло», свежие закрытия выше. */
   closed: UserTask[];
-  /** Выполнено за последние 30 дней — строка статуса. */
-  doneMonth: number;
-  /** День последнего закрытия (YYYY-MM-DD) — подпись свёртки; нет дат — null. */
-  lastClosed: string | null;
 }
 
-/** Делит задания вкладки на активные и закрытые (порядок — orderTasks) и считает строку статуса. */
+/** Делит задания вкладки на активные (порядок — orderTasks) и закрытые (свежее закрытие выше, без даты — в конце). */
 export function splitTasks(tasks: UserTask[], today: string): TasksSplit {
   const ordered = orderTasks(tasks, today);
   const open = ordered.filter((t) => isOpenStatus(taskStatus(t, today)));
-  const closed = ordered.filter((t) => !isOpenStatus(taskStatus(t, today)));
-  const monthAgo = shiftCalendarDay(today, -30);
-  const days = closed.flatMap((t) => (t.completedAt ? [{ day: momentDayKey(t.completedAt), done: t.done === true }] : []));
-  const doneMonth = days.filter((d) => d.done && d.day > monthAgo).length;
-  const lastClosed = days.reduce<string | null>((m, d) => (m === null || d.day > m ? d.day : m), null);
-  return { open, closed, doneMonth, lastClosed };
+  const closed = ordered.filter((t) => !isOpenStatus(taskStatus(t, today))).sort((a, b) => (b.completedAt ?? '').localeCompare(a.completedAt ?? ''));
+  return { open, closed };
+}
+
+/** Правая подпись строки задания в «бланке»: срок или когда закрыто; у просроченного — «срок прошёл 2 дек». */
+export function taskDueLabel(t: UserTask, status: TaskStatus, today: string): string {
+  const meta = taskMeta(t, status, today);
+  return status === 'overdue' ? `срок прошёл ${meta.replace(/^до /, '')}` : meta;
 }

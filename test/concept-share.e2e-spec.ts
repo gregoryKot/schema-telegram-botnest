@@ -106,6 +106,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
         modeIds: ['vulnerable_child'],
         schemaIds: ['abandonment'],
         concernIds: ['anxiety'],
+        planSources: [],
       },
     ]);
     const other = await agentAs(T2).get('/api/therapy/concept-index');
@@ -113,6 +114,40 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     expect((await agentAs(C1).get('/api/therapy/concept-index')).status).toBe(
       403,
     );
+  });
+
+  it('concept-index: заголовок пункта плана — своему терапевту, чужому — нет', async () => {
+    const made = await agentAs(T1).post('/api/therapy/plan', {
+      clientIds: [String(C1)],
+      rubric: 'cognitive',
+      text: 'Карающий Критик\nподробности',
+    });
+    expect(made.status).toBe(201);
+    const mine = await agentAs(T1).get('/api/therapy/concept-index');
+    expect(mine.body.titles).toContainEqual({
+      clientId: String(C1),
+      kind: 'plan',
+      id: made.body.items[0].id,
+      title: 'Карающий Критик',
+    });
+    const other = await agentAs(T2).get('/api/therapy/concept-index');
+    expect(other.body.titles).toEqual([]);
+  });
+
+  it('пункт плана из справочника → адрес в concept-index своего терапевта, чужому — нет', async () => {
+    const created = await agentAs(T1).post('/api/therapy/plan', {
+      clientIds: [String(C1)],
+      rubric: 'cognitive',
+      text: 'Пункт из справочника',
+      sourceAddress: 'technique:chairwork/when',
+    });
+    expect(created.status).toBe(201);
+    const mine = await agentAs(T1).get('/api/therapy/concept-index');
+    expect(mine.body.clients[0].planSources).toEqual([
+      { sourceAddress: 'technique:chairwork/when', source: null },
+    ]);
+    const other = await agentAs(T2).get('/api/therapy/concept-index');
+    expect(other.body.clients).toEqual([]);
   });
 
   it('дописал запрос из справочника → concept-index его видит; повтор без дубля; чужой терапевт — 403', async () => {

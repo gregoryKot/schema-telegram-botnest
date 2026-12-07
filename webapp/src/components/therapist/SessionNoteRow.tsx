@@ -7,7 +7,7 @@ import { SessionNoteExtras } from './SessionNoteExtras';
 import { notePreview } from './sessionArchiveModel';
 import type { NamedMode } from './useCustomModeNames';
 
-const CLASSES = { root: 'tsd-fold', btn: 'ds-list-row ds-list-row--hover tsd-fold-head', label: 'tsd-date', chev: 'ds-fold-chev tsd-chev', body: 'tsd-fold-body' };
+const CLASSES = { root: 'tb-sn', btn: 'ds-list-row ds-list-row--hover tb-sn-head', label: 'tb-sn-date', chev: 'ds-fold-chev tb-sn-chev', body: 'tb-sn-body' };
 
 interface Props {
   note: TherapistNote;
@@ -17,27 +17,26 @@ interface Props {
   focus?: boolean;
   /** Раскрыта с начала (свежая запись архива). */
   open?: boolean;
-  rowRef?: Ref<HTMLDivElement>;
+  rowRef?: Ref<HTMLDivElement>; onToggle?: (shown: boolean) => void;
   onDelete?: () => void;
   customModes?: NamedMode[]; planTitles?: ReadonlyMap<number, string>;
-  /** Переход во вкладку «План работы» по строке «Из плана». */
-  onOpenPlan?: () => void;
+  /** Переход во вкладку «План работы» по строке «Из плана»; `itemId` — первый показанный пункт. */
+  onOpenPlan?: (itemId?: number) => void;
 }
 
-/** Строка архива заметок — свёртка: дата, номер сессии и первая фраза; раскрытая — текст, «Что делали», «Из плана» и удаление. */
-export function SessionNoteRow({ note, number, focus, open, rowRef, onDelete, customModes, planTitles, onOpenPlan }: Props) {
+/** Строка архива заметок — свёртка: дата, первая фраза и номер сессии; раскрытая — полный текст на месте фразы, под ним «Что делали», «Из плана» и удаление. */
+export function SessionNoteRow({ note, number, focus, open, rowRef, onToggle, onDelete, customModes, planTitles, onOpenPlan }: Props) {
   const [shown, setShown] = useState(!!(open || focus));
   return (
     <div ref={rowRef}>
       <Disclosure
-        classes={CLASSES} className={focus ? 'tsd-fold--focus' : undefined} open={shown} onToggle={() => setShown(!shown)}
+        classes={CLASSES} className={focus ? 'tsd-fold--focus' : undefined} open={shown} onToggle={() => { setShown(!shown); onToggle?.(!shown); }}
         title={fmtDate(note.date)}
         sub={<>
-          {number !== undefined && <span className="tsd-num">Сессия {number}</span>}
-          {!shown && <span className="tsd-preview">{notePreview(note.text ?? '')}</span>}
+          <span className={shown ? 'tb-sn-prev tsd-text' : 'tb-sn-prev'}>{shown ? note.text : notePreview(note.text ?? '')}</span>
+          {number !== undefined && <span className="tb-sn-num">Сессия {number}</span>}
         </>}
       >
-        {note.text && <div className="tsd-text">{note.text}</div>}
         <SessionNoteExtras note={note} customModes={customModes} planTitles={planTitles} onOpenPlan={onOpenPlan} />
         {onDelete && (
           <div className="tsd-row-acts">

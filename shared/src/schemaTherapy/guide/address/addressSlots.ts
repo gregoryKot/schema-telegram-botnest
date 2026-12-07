@@ -149,6 +149,7 @@ export const SECTION_SLOT: Record<
     psychoeducation: 'do',
     formats: 'do',
     course: 'do',
+    divergences: 'divergence',
     stuck: 'stuck',
     modeIds: 'related',
     schemaIds: 'related',

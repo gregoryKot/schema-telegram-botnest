@@ -88,10 +88,10 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(decls(phone, '.ds-sheet-head')).toContain('padding: 0 16px');
   });
 
-  it('.ds-back — ссылка 13/600 цветом --accent, тап-цель 44, без рамки и фона', () => {
+  it('.ds-back — ссылка --fs-small/600 цветом --accent, тап-цель 44, без рамки и фона', () => {
     const d = decls(css, '.ds-back');
     expect(d).toContain('min-height: 44px');
-    expect(d).toContain('font: 600 13px var(--sans)');
+    expect(d).toContain('font: 600 var(--fs-small) var(--sans)');
     expect(d).toContain('color: var(--accent)');
     expect(d).toContain('border: none');
     expect(d).toContain('background: none');
@@ -359,7 +359,7 @@ describe('cabinet.css: компьютер ≥768 (регрессия 2026-11-04 
   });
 
   it('храповик: файлов с белым листом pp-leaf только убывает (на бумаге — строки .ds-rows и блоки .pp-block)', () => {
-    const MAX_LEAF_FILES = 1; // «План работы»: опора текущей фазы; снизил — опусти число
+    const MAX_LEAF_FILES = 0; // класс удалён: белый лист на бумаге не возвращается
     const using = walkFiles(join(__dirname, '..'), /\.tsx$/)
       .filter((f) => !/\.test\./.test(f) && hasLeaf(readFileSync(f, 'utf8')));
     expect(using.length).toBeLessThanOrEqual(MAX_LEAF_FILES);

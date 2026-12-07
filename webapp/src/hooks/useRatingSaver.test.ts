@@ -135,7 +135,7 @@ describe('useRatingSaver', () => {
     const { result } = renderHook(() => useRatingSaver({ ...base, section: 'tracker' }));
     act(() => { result.current('play', 6); });
     await flush();
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'rating save failed', section: 'tracker' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'rating save failed', section: 'tracker', error: expect.anything() });
   });
 
   // Аудит 2026-11, E4: сервер отказал насовсем — экран откатывает плитку к оценке до серии касаний.

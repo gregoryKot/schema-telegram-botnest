@@ -112,6 +112,7 @@ const concern: Rules<ConcernGuide> = {
   formats: skip('формат терапии — рамка, а не пункт работы'),
   evidence: skip('доказательная база'),
   techniques: to('session'),
+  divergenceIds: LINKS,
   stuck: STUCK,
   sources: SOURCES,
   voice: VOICE,

@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from 'react';
 import { API_BASE } from '../../utils/apiBase';
 import { reportClientError } from '../../api';
 import { ApiError } from '../../apiClient';
-import { describeFailure } from '../../../../shared/src/api/describeFailure';
 
 export type LoginPreview =
   | { kind: 'idle' }
@@ -52,7 +51,7 @@ export function useLoginPreview(
       } catch (e) {
         setState({ kind: 'failed' });
         // Сверка не удалась — отчёт наверх (№14): статус или тип сбоя, без кода билета.
-        if (alive) reportClientError({ message: `login preview failed: ${describeFailure(e)}`, section: 'login.preview' });
+        if (alive) reportClientError({ message: 'login preview failed', section: 'login.preview', error: e });
       }
     })();
     return () => { alive = false; };

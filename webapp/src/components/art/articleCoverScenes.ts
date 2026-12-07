@@ -7,11 +7,17 @@ import { CoverDepth, CoverModes, CoverRoots, CoverSchemaStacks, CoverTalkMap } f
 import { CoverFirstSession, CoverGrowth, CoverScales, CoverStages } from './ArticleScenesPath';
 import { CoverBar, CoverCloud, CoverMended } from './ArticleScenesHelp';
 import { CoverLoop, CoverMirror, CoverOwnFrame } from './ArticleScenesSelf';
+import { CoverChecklist, CoverMask, CoverSmallStep, CoverSupport, CoverWander } from './ArticleScenesAdhd';
 import { CoverAttach, CoverDrained, CoverImpostor, CoverNo } from './ArticleScenesLife';
 
 export type CoverScene = (p: { hue: number }) => ReactElement;
 
 export const ARTICLE_SCENES: Readonly<Record<string, CoverScene>> = {
+  'sdvg-prostymi-slovami': CoverWander,
+  'priznaki-sdvg-u-vzroslyh': CoverChecklist,
+  'lechenie-sdvg-u-vzroslyh': CoverSupport,
+  'prokrastinaciya-pri-sdvg': CoverSmallStep,
+  'sdvg-u-zhenshchin': CoverMask,
   'tipy-privyazannosti-i-schema-terapiya': CoverAttach,
   'emotsionalnoe-vygoranie-i-schema-terapiya': CoverDrained,
   'pochemu-ya-ne-umeyu-govorit-net': CoverNo,

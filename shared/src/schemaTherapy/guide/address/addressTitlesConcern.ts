@@ -1,9 +1,9 @@
 import type { ConcernGuide } from '../concerns/types';
 import { PLAN_RUBRIC_LABEL } from '../../../therapy/plan/planItem';
 import type { Titles } from './addressTitles';
-import { RELATED_GROUP_TITLE } from './addressSlots';
+import { DIVERGENCE_TITLE, RELATED_GROUP_TITLE } from './addressSlots';
 
-export const CONCERN_TITLES: Titles<ConcernGuide> = {
+export const CONCERN_TITLES: Titles<ConcernGuide, 'divergences'> = {
   goal: 'Цель',
   essence: 'Суть',
   criteria: 'Критерии',
@@ -20,6 +20,7 @@ export const CONCERN_TITLES: Titles<ConcernGuide> = {
   relationship: 'Терапевтические отношения',
   psychoeducation: 'Психообразование',
   formats: 'Форматы',
+  divergences: DIVERGENCE_TITLE,
   evidence: 'Исследования',
   techniques: PLAN_RUBRIC_LABEL.session,
   stuck: 'Где застревают',

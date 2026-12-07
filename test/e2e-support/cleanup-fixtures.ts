@@ -39,6 +39,7 @@ const USER_ID_TABLES = [
   'userPhraseCheck',
   'userLetter',
   'userSafePlace',
+  'therapistPathTemplate',
   'userFlashcard',
   'ysqProgress',
   'ysqResult',

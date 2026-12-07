@@ -1,0 +1,6 @@
+{
+  "source": "VK API — POST https://api.vk.com/method/groups.getTokenPermissions, v=5.199, заведомо неверный access_token",
+  "recordedAt": "2026-12-06",
+  "how": "записано из сессии агента командой `curl -X POST -d 'access_token=invalid&v=5.199' https://api.vk.com/method/groups.getTokenPermissions`, HTTP 200, ошибка в теле — так же VK отвечает на отозванный или истёкший ключ сообщества",
+  "redacted": "ничего: токен в запросе — строка-заглушка «invalid», в ответе секретов и персональных данных нет"
+}

@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // «Что делали» в итогах сессии (#1330): добавить пункт → сохранить → пункт под записью.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render as rtlRender, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { useRef } from 'react';
 import { useNoteComposer } from '../../../../shared/src/therapy/useNoteComposer';
 import type { TherapistNote } from '../../../../shared/src/apiTypes';
@@ -9,6 +10,8 @@ import type { UserId } from '../../../../shared/src/userId';
 import type { SessionWorkItem } from '../../../../shared/src/therapy/sessionWork/types';
 import { ClientSessionsTab } from './ClientSessionsTab';
 import { makeClientDetail } from './clientDetail.test-helpers';
+// Архив сессий держит открытую запись в адресе (?session=) — нужен роутер.
+const render = (ui: React.ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 const listCustomModes = vi.fn(async () => [
   { id: 5, name: 'Тихий Наблюдатель' },

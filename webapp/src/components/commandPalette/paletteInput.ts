@@ -9,6 +9,7 @@ import type { GuideSheetTarget } from '../../sections/guide/guideSheetRoute';
 import type { PatternTarget } from '../../sections/schemas/patternRoute';
 import type { PracticeTarget } from '../../sections/practice/practiceRoute';
 import type { Section } from '../appShell/navigation';
+import type { CaseworkTitle } from './caseworkRows';
 
 /** `tasks` — каталог заданий «Из справочника» (taskCatalog.ts). */
 export interface PaletteGuide { ref: Reference; body: ReferenceBody; tasks: CatalogTask[] }
@@ -27,6 +28,8 @@ export interface PaletteInput {
   guide: PaletteGuide | null;
   /** Свои задания и планы клиента (usePaletteClientData.ts); в кабинете, до загрузки и при сбое — пусто. */
   own: { tasks: UserTask[]; plans: PracticePlan[] };
+  /** Заголовки пунктов плана, выданных заданий и карт (concept-index); не терапевт, до загрузки и при сбое — пусто. */
+  casework: CaseworkTitle[];
   /** Статьи сайта (usePaletteClientData.ts); до загрузки и при сбое — пусто, группы «Статьи» нет. */
   articles: ArticleSummary[];
   /** Ключи недавно открытых строк, свежие первыми (paletteRecent.ts). */

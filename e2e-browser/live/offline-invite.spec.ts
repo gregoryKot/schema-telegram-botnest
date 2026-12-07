@@ -40,7 +40,7 @@ test.describe.serial('офлайн-клиент: приглашение из к�
       await t.getByRole('button', { name: /Новый клиент/ }).click();
     await name.fill(NAME);
     await t.getByRole('button', { name: 'Создать карточку' }).click();
-    await t.getByRole('button', { name: 'к списку' }).click();
+    await t.getByRole('button', { name: 'Готово' }).click();
     await expect(t.locator('.tc-name', { hasText: NAME })).toHaveCount(1);
 
     const clients = (await (await tApi.get('/api/therapy/clients')).json()) as {

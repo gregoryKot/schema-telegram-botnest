@@ -1,9 +1,10 @@
-import { ALL_SCHEMAS } from '../../../../shared/src/schemaTherapy/schemaTherapyData';
+import { ALL_SCHEMAS, SCHEMA_DOMAINS } from '../../../../shared/src/schemaTherapy/schemaTherapyData';
 import type { YsqHistoryEntry } from '../../../../shared/src/apiTypes';
 import { avgBarPct } from '../../../../shared/src/hooks/ysqScoring';
-import { isServerScoreActive, sortByExpression, ysqAvgLabel } from '../../../../shared/src/therapy/ysqExpression';
+import { isServerScoreActive, sortByExpression } from '../../../../shared/src/therapy/ysqExpression';
 import { domainNeedId } from '../../../../shared/src/schemaTherapy/schemaNeed';
 import type { NeedId } from '../../../../shared/src/needs/types';
+import { domainLook, type Look } from '../../../../shared/src/theme/entityLook';
 
 export interface YsqRow {
   id: string;
@@ -13,7 +14,9 @@ export interface YsqRow {
   needId: NeedId | null;
   /** Средний балл 1–6 (0 — нет ответов). */
   avg: number;
-  avgLabel: string;
+  avgText: string; // «4,6»; нет балла — «–»
+  domainName: string | null;
+  look: Look | null; // бумага и знак домена; незнакомый домен — null
   /** Доля ответов «5–6», %. */
   pct: number;
   /** Выражена — по флагу бэкенда, тем же критерием, что видит клиент. */
@@ -45,7 +48,9 @@ export function buildYsqRows(latest: YsqHistoryEntry, prev: YsqHistoryEntry | nu
       domainId: meta?.domainId ?? null,
       needId: domainNeedId(meta?.domainId ?? null),
       avg,
-      avgLabel: ysqAvgLabel(avg),
+      avgText: avg > 0 ? String(avg).replace('.', ',') : '–',
+      domainName: SCHEMA_DOMAINS.find(d => d.id === meta?.domainId)?.domain ?? null,
+      look: meta ? domainLook(meta.domainId) : null,
       pct: score.pct5plus,
       active: isServerScoreActive(score),
       barPct: avgBarPct(avg),
@@ -62,10 +67,5 @@ export function splitYsqRows(rows: readonly YsqRow[]): { on: YsqRow[]; off: YsqR
 
 export function fmtDelta(delta: number | null): string {
   if (delta == null) return '–';
-  return delta > 0 ? `+${delta}` : String(delta);
-}
-
-export function deltaClass(delta: number | null): string {
-  if (delta == null || delta === 0) return 'is-zero';
-  return delta < 0 ? 'is-down' : 'is-up';
+  return (delta > 0 ? `+${delta}` : String(delta)).replace('.', ',');
 }

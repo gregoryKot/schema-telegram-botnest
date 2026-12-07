@@ -51,9 +51,9 @@ describe('ModeGuideSheet: схемы в «Связано»', () => {
 describe('TechniqueSheet: «Связано»', () => {
   const technique = FIXTURE_TECHNIQUES[0];
 
-  it('режимы и схемы — чипы, тап открывает их лист; запросы — строкой', () => {
-    const [onOpenMode, onOpenSchema] = [vi.fn(), vi.fn()];
-    show(<TechniqueSheet technique={technique} onClose={() => {}} onOpenMode={onOpenMode} onOpenSchema={onOpenSchema} usages={[
+  it('режимы, схемы и запросы — чипы, тап открывает их лист', () => {
+    const [onOpenMode, onOpenSchema, onOpenConcern] = [vi.fn(), vi.fn(), vi.fn()];
+    show(<TechniqueSheet technique={technique} onClose={() => {}} onOpenMode={onOpenMode} onOpenSchema={onOpenSchema} onOpenConcern={onOpenConcern} usages={[
       { kind: 'mode', lead: 'Режимы', items: [{ id: 'vulnerable_child', name: 'Уязвимый Ребёнок' }] },
       { kind: 'schema', lead: 'Схемы', items: SCHEMAS },
       { kind: 'concern', lead: 'Запросы', items: [{ id: 'a', name: 'Тревога' }, { id: 'b', name: 'Выгорание' }] },
@@ -63,7 +63,13 @@ describe('TechniqueSheet: «Связано»', () => {
     fireEvent.click(used.getByRole('button', { name: 'Покинутость' }));
     expect(onOpenMode).toHaveBeenCalledWith('vulnerable_child');
     expect(onOpenSchema).toHaveBeenCalledWith('abandonment');
-    expect(within(used.getByRole('region', { name: 'Запросы' })).getByText('Тревога, Выгорание')).toBeTruthy();
+    fireEvent.click(within(used.getByRole('region', { name: 'Запросы' })).getByRole('button', { name: 'Выгорание' }));
+    expect(onOpenConcern).toHaveBeenCalledWith('b');
+  });
+
+  it('запрос открыть нечем — строкой без чипов', () => {
+    show(<TechniqueSheet technique={technique} onClose={() => {}} usages={[{ kind: 'concern', lead: 'Запросы', items: [{ id: 'a', name: 'Тревога' }, { id: 'b', name: 'Выгорание' }] }]} />);
+    expect(within(screen.getByRole('region', { name: 'Запросы' })).getByText('Тревога, Выгорание')).toBeTruthy();
   });
 
   it('техника нигде не зовётся — раздела нет', () => {

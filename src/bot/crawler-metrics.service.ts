@@ -5,12 +5,21 @@ import {
   type CrawlerVisitMeta,
 } from '../analytics/crawler-visit.meta';
 import { CRAWLER_EVENT } from '../analytics/crawler-hits.service';
+import { crawlerLabel } from '../analytics/crawler-bots';
 import {
   CRAWLER_WINDOW_DAYS,
   aggregateCrawlerVisits,
   formatCrawlerMetrics,
+  type CrawlerBotSummary,
   type CrawlerMetrics,
 } from './crawler-metrics.format';
+
+/** Ответ GET /api/analytics/admin/crawlers; копия — shared/src/analytics/crawlers.ts
+ *  (сверка — crawler-metrics.parity.spec.ts). */
+export interface AdminCrawlers {
+  days: number;
+  bots: (CrawlerBotSummary & { label: string })[];
+}
 
 const DAY_MS = 86_400_000;
 
@@ -28,6 +37,15 @@ export class CrawlerMetricsService {
   /** Готовый текстовый блок для /stats. */
   async render(): Promise<string> {
     return formatCrawlerMetrics(await this.getMetrics());
+  }
+
+  /** Для вкладки «Поиск и роботы» админки: те же цифры, что в /stats. */
+  async adminData(): Promise<AdminCrawlers> {
+    const { bots } = await this.getMetrics();
+    return {
+      days: CRAWLER_WINDOW_DAYS,
+      bots: bots.map((b) => ({ ...b, label: crawlerLabel(b.bot) })),
+    };
   }
 
   async getMetrics(): Promise<CrawlerMetrics> {

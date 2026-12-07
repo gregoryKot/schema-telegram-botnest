@@ -5,6 +5,7 @@ import * as cambB from './practiceCambridgeB';
 export const buildPracticeEnding: PracticeNotesBuilder = (tr) => [
   {
     id: 'ending_phase',
+    divergenceIds: ['ending_terms'],
     group: 'therapist',
     title: 'Завершение терапии',
     summary:

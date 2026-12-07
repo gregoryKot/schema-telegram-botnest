@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 import { client } from './merge-queue-api.mjs';
 import { queueSteps } from './merge-queue-steps.mjs';
 import { applyBaselines } from './merge-train-build.mjs';
+import { withLedger } from './merge-train-ledger.mjs';
 import { isTrain } from './merge-train-plan.mjs';
 import { WAIT, setWait } from './merge-train-park.mjs';
 import { ensureWake } from './merge-train-wake.mjs';
@@ -32,14 +33,26 @@ async function main() {
   else if (!repoDir || patch.length > PATCH_MAX) console.log(`::warning::поезд #${number}: патч бейслайнов не применён (нет клона или патч больше ${PATCH_MAX} знаков)`);
   else {
     const r = applyBaselines({ repoDir, scriptsDir: dirname(fileURLToPath(import.meta.url)), branch: pr.head.ref, sha: head, patch });
-    if (r.head) head = r.head;
-    else console.log(`::warning::поезд #${number}: бейслайны не пересчитаны (${r.reason})`);
+    if (r.head) {
+      head = r.head;
+      if (r.ledger?.length) await note(call, R, pr, r.ledger);
+    } else console.log(`::warning::поезд #${number}: бейслайны не пересчитаны (${r.reason})`);
   }
   // Новая голова без статуса: поезду проверка WAIT зелёная.
   await setWait(call, R, head, 'success', 'Поезд — мержит очередь');
   console.log(`Поезд #${number}: ${WAIT} зелёный`);
   await settle({ number, sha: pr.head.sha, behind: 0 }, head, 'поезд отправлен');
   await ensureWake({ call, get, R }); // конец CI от бота `workflow_run` не будит
+}
+
+/** Рост бейслайнов — строкой в описании поезда (правило №15); сбой записи поезд не держит. */
+async function note(call, R, pr, ledger) {
+  try {
+    await call('PATCH', `${R}/pulls/${pr.number}`, { body: withLedger(pr.body ?? '', ledger) });
+    console.log(`Поезд #${pr.number}: бейслайны в описании\n${ledger.join('\n')}`);
+  } catch (e) {
+    console.log(`::warning::поезд #${pr.number}: блок бейслайнов не записан (${e.message})`);
+  }
 }
 
 main().catch((e) => {

@@ -559,7 +559,7 @@ describe('reportClientError', () => {
   it('не бросает и не отклоняет промис вызывающего, если сеть недоступна (fire-and-forget)', () => {
     fetchMock.mockRejectedValue(new Error('network down'));
     expect(() =>
-      reportClientError({ message: 'краш', section: 'today' }),
+      reportClientError({ message: 'краш', section: 'today', stack: undefined }),
     ).not.toThrow();
   });
 
@@ -568,7 +568,7 @@ describe('reportClientError', () => {
       throw new Error('sync boom');
     });
     expect(() =>
-      reportClientError({ message: 'краш', section: 'today' }),
+      reportClientError({ message: 'краш', section: 'today', stack: undefined }),
     ).not.toThrow();
   });
 });
@@ -712,7 +712,7 @@ describe('reportClientError — окружение без location', () => {
     delete globalThis.location;
     fetchMock.mockResolvedValue(jsonResponse(200, {}));
 
-    reportClientError({ message: 'краш без окна', section: 'ssr' });
+    reportClientError({ message: 'краш без окна', section: 'ssr', stack: undefined });
 
     const [, init] = fetchMock.mock.calls[0];
     const body = JSON.parse(init.body);
@@ -756,13 +756,6 @@ describe('adminReq — запрос с телом и обработка ошиб
 
 // ── Терапевтические эндпоинты (клиент/концептуализация/дневник) — TEST_COVERAGE_PLAN этап 4 ──
 describe('терапевтические эндпоинты — URL и метод', () => {
-  it('getAllTherapyTasks: GET /api/therapy/tasks/all', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(200, []));
-    await api.getAllTherapyTasks();
-    expect(String(fetchMock.mock.calls[0][0])).toContain('/api/therapy/tasks/all');
-    expect(fetchMock.mock.calls[0][1].method).toBeUndefined(); // GET по умолчанию
-  });
-
   it('getConceptualization: GET по clientId в пути', async () => {
     fetchMock.mockResolvedValue(jsonResponse(200, null));
     await api.getConceptualization(42);

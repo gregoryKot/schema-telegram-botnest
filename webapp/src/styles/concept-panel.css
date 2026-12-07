@@ -27,6 +27,8 @@
   }
   /* Под листом лежит другой лист той же ширины: его край выглядывает слева — видно, куда вернёт «Закрыть». */
   .cfs-layer:has(+ .cfs-layer) > .cfs-panel { transform: translateX(-20px); }
+  /* Сплошная ступень у верхнего листа (без размытия, paperDepth): без неё край читается пустой светлой полосой, а не листом снизу. */
+  .cfs-layer + .cfs-layer > .cfs-panel { box-shadow: -6px 0 0 color-mix(in srgb, var(--scrim) 22%, transparent); }
 }
 
 @keyframes cfs-panel-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -37,12 +39,12 @@
 .cfs-head-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
 .cfs-title, .ds-h2.cfs-title { margin: 0 auto 0 0; }
 .cfs-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
-.cfs-tools-err { font-size: 13px; color: var(--err); }
+.cfs-tools-err { font-size: var(--fs-small); color: var(--err); }
 /* Телефон: «Свернуть» в строке с заголовком, действия — одной строкой под ними (три кнопки столбиком
    съедали ~210px из 844, ревью g11 r1); порядок Tab прежний — заголовок, действия, закрытие. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .cfs-head-row > .cfs-tools { order: 3; flex: 1 0 100%; gap: 8px; }
-  .cfs-tools > .ds-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 13px; }
+  .cfs-tools > .ds-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: var(--fs-small); }
   .cfs-tools > .cfs-tools-err { flex: 1 0 100%; }
 }
 

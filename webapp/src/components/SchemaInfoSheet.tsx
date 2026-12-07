@@ -12,6 +12,7 @@ import { YsqEntryTile } from './schemaInfoSheet/YsqEntryTile';
 import { SsSheet } from './schemaSheets/SsSheet';
 import { EntitySheet } from './paper/EntitySheet';
 import { ENTITY_LOOK } from '../../../shared/src/theme/entityLook';
+import { FocusTrap } from './FocusTrap';
 
 const YSQTestSheet = lazy(() => import('./YSQTestSheet').then(m => ({ default: m.YSQTestSheet })));
 
@@ -82,7 +83,7 @@ export function SchemaInfoSheet({ onClose, ratings, autoStartTest, initialTab, h
   );
 
   return (
-    <>
+    <FocusTrap label="О схемах"><>
       <SsSheet onBack={goBack} zIndex={80} spread hero={hero}>
         <SchemaInfoContent key={contentKey} initialTab={contentInitialTab} highlight={highlightSchema} />
       </SsSheet>
@@ -97,6 +98,6 @@ export function SchemaInfoSheet({ onClose, ratings, autoStartTest, initialTab, h
           />
         </Suspense>
       )}
-    </>
+    </></FocusTrap>
   );
 }

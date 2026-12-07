@@ -1,20 +1,25 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { caseworkTitles, type CaseworkTitle } from './casework-titles';
 import { decryptConceptFields } from './concept-store';
+import type { PlanItemView } from './therapy-plan.types';
+import { planSource } from './therapy-plan.view';
 
 export interface ConceptIndexEntry {
   clientId: string;
   modeIds: string[];
   schemaIds: string[];
   concernIds: string[];
+  /** Источники пунктов плана (кроме снятых), без повторов; адрес записи из них строит фронт (planItemAddress). */
+  planSources: Pick<PlanItemView, 'sourceAddress' | 'source'>[];
 }
 
 const strings = (v: unknown): string[] =>
   Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
-// Какие режимы, схемы и запросы случая отмечены у каждого клиента терапевта: «у кого из
-// клиентов это есть» в Справочнике. Клиенты — только по активным связям
-// (как getClients в therapy-relations.service.ts).
+// Какие режимы, схемы и запросы случая отмечены у каждого клиента терапевта и из каких записей
+// справочника взяты пункты его плана: «у кого из клиентов это есть» в Справочнике. Клиенты — только
+// по активным связям (как getClients в therapy-relations.service.ts).
 @Injectable()
 export class ConceptIndexService {
   constructor(private readonly prisma: PrismaService) {}
@@ -24,37 +29,75 @@ export class ConceptIndexService {
       where: { therapistId, status: 'active' },
       select: { clientId: true },
     });
-    if (!relations.length) return [];
-    const rows = await this.prisma.clientConceptualization.findMany({
-      where: {
-        therapistId,
-        clientId: {
-          in: relations.flatMap((r) =>
-            r.clientId === null ? [] : [r.clientId],
-          ),
+    const clientIds = relations.flatMap((r) =>
+      r.clientId === null ? [] : [r.clientId],
+    );
+    if (!clientIds.length) return [];
+    const [rows, plan] = await Promise.all([
+      this.prisma.clientConceptualization.findMany({
+        where: { therapistId, clientId: { in: clientIds } },
+        select: {
+          clientId: true,
+          modeIds: true,
+          schemaIds: true,
+          concernIds: true,
         },
-      },
-      select: {
-        clientId: true,
-        modeIds: true,
-        schemaIds: true,
-        concernIds: true,
-      },
-    });
-    const result: ConceptIndexEntry[] = [];
+      }),
+      this.prisma.therapyPlanItem.findMany({
+        where: {
+          therapistId,
+          clientId: { in: clientIds },
+          status: { not: 'dropped' },
+          OR: [{ sourceAddress: { not: null } }, { sourceKind: { not: null } }],
+        },
+        select: {
+          clientId: true,
+          sourceAddress: true,
+          sourceKind: true,
+          sourceId: true,
+          sourceField: true,
+        },
+      }),
+    ]);
+    const byClient = new Map<string, ConceptIndexEntry>();
+    const entry = (clientId: bigint) => {
+      const key = String(clientId);
+      let e = byClient.get(key);
+      if (!e) {
+        e = {
+          clientId: key,
+          modeIds: [],
+          schemaIds: [],
+          concernIds: [],
+          planSources: [],
+        };
+        byClient.set(key, e);
+      }
+      return e;
+    };
     for (const row of rows) {
       const f = decryptConceptFields(row);
       const modeIds = strings(f.modeIds);
       const schemaIds = strings(f.schemaIds);
       const concernIds = strings(f.concernIds);
       if (modeIds.length || schemaIds.length || concernIds.length)
-        result.push({
-          clientId: String(row.clientId),
-          modeIds,
-          schemaIds,
-          concernIds,
-        });
+        Object.assign(entry(row.clientId), { modeIds, schemaIds, concernIds });
     }
-    return result;
+    const seen = new Set<string>();
+    for (const item of plan) {
+      const one = {
+        sourceAddress: item.sourceAddress,
+        source: planSource(item),
+      };
+      const key = `${item.clientId} ${JSON.stringify(one)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      entry(item.clientId).planSources.push(one);
+    }
+    return [...byClient.values()];
+  }
+
+  titles(therapistId: bigint): Promise<CaseworkTitle[]> {
+    return caseworkTitles(this.prisma, therapistId);
   }
 }

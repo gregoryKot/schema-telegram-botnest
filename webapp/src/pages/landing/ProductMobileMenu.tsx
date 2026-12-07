@@ -7,6 +7,7 @@ import { scrollIntoViewSafe } from '../../../../shared/src/utils/scrollIntoView'
 import { SignScene } from '../../components/art/SceneParts';
 import { BrandMark } from '../../components/art/BrandMark';
 import '../../styles/product-landing-menu.css';
+import { FocusTrap } from '../../components/FocusTrap';
 
 // Мобильное меню продуктового лендинга (В4, аудит 2026-08) — .pl2-nav исчезает
 // ≤960px, ссылки остаются достижимы отсюда. Язык бумаги, как весь лендинг: пункты —
@@ -31,7 +32,7 @@ export function ProductMobileMenu({ onClose, entry = entryCta(false) }: { onClos
   };
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Меню" className="light-lock pl2-menu">
+    <FocusTrap><div role="dialog" aria-modal="true" aria-label="Меню" className="light-lock pl2-menu">
       <div className="pl2-menu-head">
         <Logo />
         <button onClick={goBack} aria-label="Закрыть меню" className="pl2-menu-close">×</button>
@@ -57,6 +58,6 @@ export function ProductMobileMenu({ onClose, entry = entryCta(false) }: { onClos
         <Cta href={entry.href} size="lg">{entry.nav}</Cta>
       </div>
       <p className="pl2-menu-fine">Схема-терапия · бесплатно · без рекламы</p>
-    </div>
+    </div></FocusTrap>
   );
 }

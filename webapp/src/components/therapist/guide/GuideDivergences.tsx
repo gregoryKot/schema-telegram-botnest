@@ -4,7 +4,7 @@ import { useTr } from '../../../utils/addressForm';
 import { GuideSection } from './GuideSection';
 import { Cited } from './GuideText';
 
-/** «Авторы расходятся»: спор записан один раз (divergences.ts), листы режима, техники и «Для терапевта» показывают его одним блоком. */
+/** «Авторы расходятся»: спор записан один раз (divergences.ts), листы режима, техники, запроса и «Для терапевта» показывают его одним блоком. */
 export function GuideDivergences({ ids, address }: { ids?: string[]; address?: string }) {
   const items = divergencesOf(useTr(), ids);
   if (items.length === 0) return null;

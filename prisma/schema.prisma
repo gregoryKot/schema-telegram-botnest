@@ -128,6 +128,7 @@ model User {
   beliefChecks           UserBeliefCheck[]
   phraseChecks           UserPhraseCheck[]
   achievements           UserAchievement[]
+  pathTemplates          TherapistPathTemplate[]
   letters                UserLetter[]
   safePlace              UserSafePlace?
   flashcards             UserFlashcard[]
@@ -510,6 +511,7 @@ model AppActivity {
   userId    BigInt
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   date      String   // YYYY-MM-DD in user's timezone
+  source    String   @default("app") // app — открыл сайт в этот день; bot — только действие в боте
 
   @@unique([userId, date])
   @@index([userId])
@@ -645,6 +647,7 @@ model TherapyPlanItem {
   updatedAt   DateTime  @updatedAt
 
   @@index([therapistId, clientId, position])
+  // concept-index читает пункты с источником частичным индексом TherapyPlanItem_source_idx (миграция)
 }
 
 // «Путь клиента»: план работы по фазам во времени, один на пару терапевт–клиент.
@@ -655,11 +658,25 @@ model TherapyPath {
   clientId    BigInt
   startDate   String   // YYYY-MM-DD
   templateId  String?  // шаблон из shared/src/therapy/path/templates
+  shownToClient Boolean @default(false) // клиент видит фазы и «мы здесь» в «Мой терапевт»
   phases      TherapyPathPhase[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   @@unique([therapistId, clientId])
+}
+
+// Личный шаблон «Пути» терапевта: структура фаз и пунктов без данных клиента.
+model TherapistPathTemplate {
+  id        Int      @id @default(autoincrement())
+  userId    BigInt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String   // шифруется
+  body      String   // шифруется: JSON структуры (shared/src/therapy/path/ownTemplate.ts)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }
 
 model TherapyPathPhase {
@@ -1155,6 +1172,7 @@ model Article {
   date        DateTime
   readMin     Int
   diagramKey  String?  // which built-in SVG diagram to render (rendered client-side, kept out of editable content)
+  practiceVkAnnouncedAt DateTime? // анонс ушёл на стену VK-сообщества практики (practice-vk-announce.ts)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }

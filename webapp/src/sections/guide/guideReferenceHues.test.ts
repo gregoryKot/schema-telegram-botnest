@@ -53,7 +53,13 @@ describe('справочник: на вкладке листы разного о
   });
 
   it('оттенков нужно по числу смысловых групп, не меньше трёх; на короткой вкладке — по числу листов, не больше палитры', () => {
-    expect([huesNeeded(20, 6), huesNeeded(8, 1), huesNeeded(2, 2), huesNeeded(1, 5), huesNeeded(12, 12)]).toEqual([6, 3, 2, 1, 10]);
+    expect([huesNeeded(20, 6), huesNeeded(8, 1), huesNeeded(2, 2), huesNeeded(1, 5), huesNeeded(40, 40)]).toEqual([6, 3, 2, 1, Object.keys(PAPER_HUE).length]);
+  });
+
+  it('вкладка «Запросы»: у каждой статьи свой оттенок', () => {
+    const sheets = tabSheets(ref.concerns);
+    const dup = sheets.filter((s, i) => sheets.findIndex((o) => o.hue === s.hue) !== i).map((s) => s.id);
+    expect(dup).toEqual([]);
   });
 
   const sheet = (id: string, hue: number, sign?: string) =>

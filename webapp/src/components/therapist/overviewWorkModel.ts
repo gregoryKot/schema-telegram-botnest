@@ -1,10 +1,13 @@
 // Чистые вычисления правой колонки «Обзора» (работа): прошлая сессия, план, «между сессиями», пустая карточка.
 import type { TherapistNote } from '../../../../shared/src/apiTypes';
 import { compareNotesAsc } from '../../../../shared/src/therapy/notesPage';
+import type { TherapyPath } from '../../../../shared/src/therapy/path/pathModel';
+import { currentPhaseIndex } from '../../../../shared/src/therapy/path/pathPlan';
 import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
 import { calendarDaysAgo } from '../../../../shared/src/utils/calendarAgo';
 import { LONG_AGO_DAYS, longAgoLabel } from '../../../../shared/src/utils/longAgo';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
+import { pathWeekText } from './plan/path/pathHeadText';
 
 /** Самая поздняя заметка сессии (дата, затем время создания): порядок массива не обещан. */
 export function latestNote(notes: readonly TherapistNote[]): TherapistNote | null {
@@ -51,6 +54,22 @@ export function planBlock(items: readonly PlanItem[] | null, failed: boolean): P
   if (live.length === 0) return { kind: 'empty' };
   const active = live.filter((i) => i.status === 'active').slice(0, PLAN_ROWS);
   return active.length > 0 ? { kind: 'active', items: active } : { kind: 'idle' };
+}
+
+/** Строка пути в «Плане работы»: «Фаза 2 · 14-я неделя из 40»; ни одна фаза не идёт — только неделя.
+ *  Пути нет, он грузится или ещё не стартовал — null. */
+export function overviewPathText(path: TherapyPath | null | undefined, today: string): string | null {
+  if (!path) return null;
+  const week = pathWeekText(path.startDate, path.phases, today);
+  if (!week) return null;
+  const current = currentPhaseIndex(path.phases);
+  return current >= 0 ? `Фаза ${current + 1} · ${week}` : week;
+}
+
+/** План на «Обзоре»: раздел (идёт путь или есть пункты в работе), тихая строка «Плана работы нет» или ничего. */
+export function planView(plan: PlanBlock, path: string | null): 'section' | 'empty' | 'none' {
+  if (path != null || plan.kind === 'active') return 'section';
+  return plan.kind === 'empty' ? 'empty' : 'none';
 }
 
 /** Индекс «было → стало»: самый ранний и самый поздний оценённый день начиная с `sinceDay` (null — вся история);

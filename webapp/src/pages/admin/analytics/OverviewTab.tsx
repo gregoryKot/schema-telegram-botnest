@@ -14,7 +14,7 @@ const SERIES_ITEMS = (Object.keys(SERIES_LABELS) as ChartSeries[]).map((id) => (
 function tiles(t: AdminOverview['totals'], days: number): [string, number][] {
   return [
     ['Сегодня заходили', t.activeToday], ['За неделю', t.active7], [`Новых за ${days} дн.`, t.newInPeriod],
-    ['Всего людей', t.users], ['Терапевтов', t.therapists], ['Клиентов в терапии', t.clientsInTherapy],
+    ['За месяц только через бота', t.onlyBot30], ['Всего людей', t.users], ['Терапевтов', t.therapists], ['Клиентов в терапии', t.clientsInTherapy],
   ];
 }
 
@@ -24,10 +24,10 @@ export function OverviewTab({ adminKey, days }: { adminKey: string; days: AdminA
   if (error) return <ErrorRetry message={error} onRetry={retry} />;
   return (
     <div>
-      <Hint>Сколько людей пользуется приложением, как это меняется по дням и чем именно.</Hint>
+      <Hint>Сколько людей пользуется приложением, как это меняется по дням и чем именно. День захода — по часам самого человека; заход — открыл сайт или написал боту.</Hint>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10, marginBottom: 16 }}>
         {loading || !data
-          ? Array.from({ length: 6 }, (_, i) => <Skeleton key={i} height={84} radius={14} />)
+          ? Array.from({ length: 7 }, (_, i) => <Skeleton key={i} height={84} radius={14} />)
           : tiles(data.totals, days).map(([label, n]) => (
             <div key={label} style={{ ...card, marginBottom: 0, padding: 14 }}>
               <div style={{ fontSize: 30, fontWeight: 600, color: 'var(--text)', fontFamily: 'var(--serif)' }}>{n}</div>

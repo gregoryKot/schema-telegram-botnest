@@ -39,7 +39,7 @@ const run = () => ({ section: vi.fn(), path: vi.fn(), client: vi.fn(), toggleMod
   pickAssignee: vi.fn(), assign: vi.fn(), addClient: vi.fn(), toggleScreenShare: vi.fn(), pattern: vi.fn(), practice: vi.fn(), ownTask: vi.fn(), setting: vi.fn(), logout: vi.fn(),
 });
 const input = (over: Partial<PaletteInput>): PaletteInput => ({
-  query: '', tr, therapist: true, therapistMode: true, screenShare: false, clients: CLIENTS, guide, own: { tasks: [], plans: [] }, articles: [], recent: [], assign: null, run: run(), ...over,
+  query: '', tr, therapist: true, therapistMode: true, screenShare: false, clients: CLIENTS, guide, own: { tasks: [], plans: [] }, casework: [], articles: [], recent: [], assign: null, run: run(), ...over,
 });
 const groups = (rows: { group: string }[]) => rows.map((r) => r.group).filter((g, i, all) => g !== all[i - 1]);
 const labels = (rows: { label: string }[]) => rows.map((r) => r.label);

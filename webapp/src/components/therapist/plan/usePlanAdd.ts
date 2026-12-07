@@ -20,8 +20,8 @@ export function usePlanAdd({ added, setAdded, onAdded }: {
       const next = await work();
       onAdded?.();
       if (alive.current) setAdded(next);
-    } catch {
-      reportClientError({ message: log, section: 'therapist.plan' });
+    } catch (e) {
+      reportClientError({ message: log, section: 'therapist.plan', error: e });
       if (alive.current) setError(failed);
     } finally {
       if (alive.current) setBusy(false);
@@ -29,8 +29,8 @@ export function usePlanAdd({ added, setAdded, onAdded }: {
   };
   return {
     busy, error,
-    save: (jobs: PlanAddJob[]) => (jobs.length === 0 ? Promise.resolve() : run(() => createPlanJobs(jobs, (left) => {
-      reportClientError({ message: 'therapy plan add from guide failed', section: 'therapist.plan' });
+    save: (jobs: PlanAddJob[]) => (jobs.length === 0 ? Promise.resolve() : run(() => createPlanJobs(jobs, (left, e) => {
+      reportClientError({ message: 'therapy plan add from guide failed', section: 'therapist.plan', error: e });
       setError(`Не удалось добавить ${left} из ${jobs.length} — остальное уже в плане`);
     }), 'therapy plan add from guide failed', 'Не удалось добавить в план')),
     undo: () => run(async () => {

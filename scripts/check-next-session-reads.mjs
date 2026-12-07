@@ -49,8 +49,6 @@ export const ALLOWED_READS = [
     count: 2,
   },
   { file: 'src/therapy/session-info-data.ts', fn: 'sessionInfoData', count: 2 },
-  // Сводке заданий нужна ПРОШЛАЯ встреча: сохранённая дата уходит в previousSessionDay как есть.
-  { file: 'shared/src/tasks/taskDigest.ts', fn: 'taskDigest', count: 1 },
 ];
 
 function walk(rel, acc = []) {

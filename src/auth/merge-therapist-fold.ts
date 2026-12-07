@@ -1,8 +1,5 @@
 import { Prisma } from '@prisma/client';
-import {
-  buildConceptSnapshot,
-  CONCEPT_HISTORY_MAX,
-} from '../therapy/concept-history';
+import { foldConceptConflicts } from './merge-concept-fold';
 
 // Слияние аккаунтов терапевта: записи, которые при конфликте ключа раньше молча
 // удалялись (аудит 2026-11-29, Т6), переезжают на итоговый аккаунт.
@@ -26,41 +23,6 @@ export async function reconcileTherapistRequests(
   if (!src || !tgt) return;
   if (RANK[src.status] > RANK[tgt.status])
     await tx.therapistRequest.delete({ where: { userId: targetId } });
-}
-
-// Концептуализация одного клиента у обоих аккаунтов: строка source кладётся в
-// history строки target снимком (как «версия до»), а не теряется. Значения
-// снимка уже зашифрованы — переносятся как есть.
-export async function foldConceptConflicts(
-  tx: Prisma.TransactionClient,
-  sourceId: bigint,
-  targetId: bigint,
-): Promise<number> {
-  let folded = 0;
-  for (const [side, other] of [
-    ['therapistId', 'clientId'],
-    ['clientId', 'therapistId'],
-  ] as const) {
-    const rows = await tx.clientConceptualization.findMany({
-      where: { [side]: sourceId, NOT: { [other]: targetId } },
-    });
-    for (const row of rows) {
-      const mine = await tx.clientConceptualization.findFirst({
-        where: { [side]: targetId, [other]: row[other] },
-      });
-      if (!mine) continue;
-      const hist = Array.isArray(mine.history) ? mine.history : [];
-      const snapshot = buildConceptSnapshot(row, new Date().toISOString());
-      await tx.clientConceptualization.update({
-        where: { id: mine.id },
-        data: {
-          history: [snapshot, ...hist].slice(0, CONCEPT_HISTORY_MAX) as never,
-        },
-      });
-      folded++;
-    }
-  }
-  return folded;
 }
 
 // «Путь» одного клиента у обоих аккаунтов: этапы source (с привязанными пунктами

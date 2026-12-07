@@ -1,26 +1,19 @@
 import type { CSSProperties } from 'react';
 import { Disclosure } from '../../../../shared/src/components/Disclosure';
+import { SignGroup } from '../../components/schemaSheets/SignGroup';
 import { hasEntry, useGuideClient } from '../../components/therapist/guide/guideClientContext';
 import { PaperMark } from './GuidePaperMark';
 import type { ReferenceGroup, ReferenceItem } from './guideReferenceModel';
 
 /**
  * Карточка группы «Справочника» — та же бумажная карточка, что у потребности, плюс число записей и шеврон; тап раскрывает
- * записи на месте: простые строки на бумаге группы (только название), у группы с подгруппами — под тихими подзаголовками.
- * `records` — записи клиента (вкладка «Концептуализация»): под названием его слова (`sub`), метки «у клиента» нет.
+ * записи на месте: простые строки на бумаге группы (только название), у группы с подгруппами — под сворачиваемыми подзаголовками (SignGroup fold).
  */
-export function GuideGroupCard({ group: g, open, onToggle, onOpen, records }: { group: ReferenceGroup; open: boolean; onToggle: () => void; onOpen: (item: ReferenceItem) => void; records?: boolean }) {
+export function GuideGroupCard({ group: g, open, onToggle, onOpen }: { group: ReferenceGroup; open: boolean; onToggle: () => void; onOpen: (item: ReferenceItem) => void }) {
   const client = useGuideClient();
   const leafs = (items: ReferenceItem[]) => items.map((item) => (
-    <button key={`${item.kind}:${item.id}`} type="button" className={`ds-list-row ds-list-row--hover ds-list-row--nav gr-leaf${records ? ' gr-leaf--record' : ''}`} onClick={() => onOpen(item)}>
-      {records ? (
-        <span className="ds-list-body">
-          <span className="ds-list-title">{item.name}</span>
-          {item.sub && <span className="ds-list-sub">{item.sub}</span>}
-        </span>
-      ) : (
-        <span className="ds-list-title">{item.name}{hasEntry(client, item.kind, item.id) && <span className="gd-client-tag">у клиента</span>}</span>
-      )}
+    <button key={`${item.kind}:${item.id}`} type="button" data-id={`${item.kind}:${item.id}`} className="ds-list-row ds-list-row--hover ds-list-row--nav gr-leaf" onClick={() => onOpen(item)}>
+      <span className="ds-list-title">{item.name}{hasEntry(client, item.kind, item.id) && <span className="gd-client-tag">у клиента</span>}</span>
     </button>
   ));
   return (
@@ -31,12 +24,10 @@ export function GuideGroupCard({ group: g, open, onToggle, onOpen, records }: { 
       title={<><span className="ds-list-title">{g.title}</span>{g.hint && <span className="ds-list-sub">{g.hint}</span>}</>}
       sub={<span className="gr-count" aria-label={`записей: ${g.items.length}`}>{g.items.length}</span>}
     >
-      {g.about && <p className="gr-fold-about">{g.about}</p>}
-      <div className="gr-leafs">
-        {g.sections
-          ? g.sections.map((s) => [<h3 key={s.title} className="ds-label gr-leaf-head">{s.title}</h3>, ...leafs(s.items)])
-          : leafs(g.items)}
-      </div>
+      {g.about?.map((p) => <p key={p} className="gr-fold-about">{p}</p>)}
+      {g.sections
+        ? g.sections.map((s) => <SignGroup key={s.title} look={{ hue: g.look.hue }} title={s.title} hint={s.hint} fold plain rowsClassName="gr-leafs">{leafs(s.items)}</SignGroup>)
+        : <div className="gr-leafs">{leafs(g.items)}</div>}
     </Disclosure>
   );
 }

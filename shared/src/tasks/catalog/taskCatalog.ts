@@ -5,10 +5,6 @@
 // в чанк листа «Новое задание», который тянет и guideAssign.
 import type { BetweenSessionsItem } from '../../schemaTherapy/guide';
 import type { Guide } from '../../therapy/conceptGraph/guideLoader';
-import {
-  getModeById,
-  getSchemaById,
-} from '../../schemaTherapy/schemaTherapyData';
 import { buildTaskWhy } from './taskWhy';
 import {
   matchesSearch,
@@ -126,13 +122,4 @@ export function searchTaskCatalog(
       items: found.filter((t) => t.group === id),
     }))
     .filter((g) => g.items.length > 0);
-}
-
-/** «Когда давать»: названия режимов и схем из общих каталогов. */
-export function catalogTaskWhen(variant: CatalogVariant): string[] {
-  const names = [
-    ...variant.forModes.map((id) => getModeById(id)?.name),
-    ...variant.forSchemas.map((id) => getSchemaById(id)?.name),
-  ];
-  return names.filter((n): n is string => Boolean(n));
 }

@@ -4,7 +4,6 @@ import { ModeMapEditor } from './ModeMapEditor';
 import { ModeMapSkeleton } from './modeMap/ModeMapSkeleton';
 import { useCanvasTop } from './modeMap/useCanvasTop';
 import { Dropdown } from './Dropdown';
-import { MMIcon } from './modeMapIcons';
 import { useTr } from '../utils/addressForm';
 import '../styles/sheet-modemap.css';
 import '../styles/modemap-d.css';
@@ -13,12 +12,13 @@ import { RenameDeleteMenu } from './RenameDeleteMenu';
 import { MODE_MAP_TITLE_MAX } from '../../../shared/src/limits/textLimits';
 import { KIND_META } from './modeMap/mapKinds';
 import { MapKindPicker } from './modeMap/MapKindPicker';
-import { MapTabs } from './modeMap/MapTabs';
+import { MapSheets, OpenMapHead } from './modeMap/MapSheets';
+import { mapEditedLabel } from './modeMap/mapMeta';
 import { useNewMap } from './modeMap/useNewMap';
 
-interface Props { clientId: UserId; initialMapId?: number }  // initialMapId: карта, которую открыть первой (иначе первая в списке)
+interface Props { clientId: UserId; initialMapId?: number; onPick?: (id: number | null) => void }  // initialMapId: открыть первой (иначе первая в списке); onPick: открытая сменилась
 
-export function ModeMapSelector({ clientId, initialMapId }: Props) {
+export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
   const tr = useTr();
   const [maps, setMaps] = useState<ModeMapMeta[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -49,6 +49,7 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
         if (!alive) return;
         setMaps(list);
         const first = list.find(m => m.id === initialMapId) ?? list[0];
+        if (initialMapId !== undefined && first?.id !== initialMapId) onPick?.(null);
         if (first) {
           const full = await api.getModeMap(first.id);
           if (!alive) return;
@@ -59,7 +60,7 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
       })
       .catch(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [clientId, initialMapId]);
+  }, [clientId, initialMapId]); // eslint-disable-line react-hooks/exhaustive-deps -- onPick не перезагружает список
 
   // back — карта, которая остаётся в редакторе при отказе: вкладка подсвечивает то, что открыто, а не то, что не загрузилось.
   async function selectMap(id: number, back: ModeMapFull | null = activeMap) {
@@ -69,16 +70,16 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
     setMapFail(null);
     try {
       const full = await api.getModeMap(id);
-      setActiveMap(full);
+      setActiveMap(full); onPick?.(id);
     } catch {
-      setActiveId(back?.id ?? null); setActiveMap(back); setMapFail('open');
+      setActiveId(back?.id ?? null); setActiveMap(back); setMapFail('open'); onPick?.(back?.id ?? null);
     } finally { setLoading(false); }
   }
 
   const newMap = useNewMap(clientId, maps, (m) => {
     setMaps(prev => [...prev, { id: m.id, title: m.title, kind: m.kind, createdAt: m.createdAt, updatedAt: m.updatedAt }]);
     setActiveId(m.id);
-    setActiveMap(m);
+    setActiveMap(m); onPick?.(m.id);
   });
   const createMap = (kind: ModeMapKind) => { setPickKind(false); void newMap.create(kind); };
   const creating = newMap.creating;
@@ -95,7 +96,7 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
     setMaps(newMaps);
     if (activeId === id) {
       if (newMaps.length > 0) void selectMap(newMaps[0].id, null); // сбой ловит сам: mapFail; удалённую карту не возвращает
-      else { setActiveId(null); setActiveMap(null); }
+      else { setActiveId(null); setActiveMap(null); onPick?.(null); }
     }
   }
 
@@ -116,28 +117,30 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
 
   return (
     <div className="mm2-fill">
-      <div className="mm2-bar">
-        <MapTabs maps={maps} activeId={activeId} editingId={editingId} onSelect={id => void selectMap(id)} renderEdit={m => (
-          <input
-            key={m.id}
-            ref={titleRef} maxLength={MODE_MAP_TITLE_MAX}
-            value={editTitle}
-            onChange={e => setEditTitle(e.target.value)}
-            onBlur={() => renameMap(m.id, editTitle)}
-            onKeyDown={e => { if (e.key === 'Enter') void renameMap(m.id, editTitle); /* сбой ловит сам: mapFail */ if (e.key === 'Escape') setEditingId(null); }}
-            className="ds-input ds-input--sm mm2-rename"
-          />
-        )} />
-        {activeMeta && <RenameDeleteMenu label="Действия с картой" deleteLabel="Удалить карту" onRename={() => startEdit(activeMeta)} onDelete={() => setDeleteTargetId(activeMeta.id)} />}
-        <button ref={newBtnRef} onClick={() => setPickKind(o => !o)} disabled={creating} aria-busy={creating || undefined}
-          className={`ds-btn ds-btn--secondary ds-btn--sm mm2-new${pickKind ? ' is-active' : ''}`}>
-          {creating ? '…' : (
-            <span>
-              <MMIcon name="plus" size={13} />Новая карта<MMIcon name="caret" size={11} className="mm2-tb-caret" />
-            </span>
-          )}
-        </button>
-      </div>
+      {maps.length > 0 && <div className="mm2-top">
+        <MapSheets maps={maps} activeId={activeId} onPick={id => void selectMap(id)}
+          metaOf={id => mapEditedLabel(maps.find(m => m.id === id)?.updatedAt ?? '')}
+          tail={(
+            <button ref={newBtnRef} type="button" onClick={() => setPickKind(o => !o)} disabled={creating} aria-busy={creating || undefined}
+              className={`mm2-sheet mm2-sheet--new${pickKind ? ' is-active' : ''}`}>
+              {creating ? '…' : <><span aria-hidden="true">+</span> Новая карта</>}
+            </button>
+          )} />
+        {activeMeta && (
+          <OpenMapHead kind={activeMeta.kind} title={activeMeta.title}
+            field={editingId === activeMeta.id ? (
+              <input
+                ref={titleRef} maxLength={MODE_MAP_TITLE_MAX} aria-label="Название карты"
+                value={editTitle}
+                onChange={e => setEditTitle(e.target.value)}
+                onBlur={() => renameMap(activeMeta.id, editTitle)}
+                onKeyDown={e => { if (e.key === 'Enter') void renameMap(activeMeta.id, editTitle); /* сбой ловит сам: mapFail */ if (e.key === 'Escape') setEditingId(null); }}
+                className="ds-input ds-input--sm mm2-rename"
+              />
+            ) : undefined}
+            menu={<RenameDeleteMenu label="Действия с картой" deleteLabel="Удалить карту" onRename={() => startEdit(activeMeta)} onDelete={() => setDeleteTargetId(activeMeta.id)} />} />
+        )}
+      </div>}
 
       {/* Тип новой карты: общее меню Dropdown прижимает себя к краям экрана (T-6) */}
       {pickKind && (
@@ -160,8 +163,8 @@ export function ModeMapSelector({ clientId, initialMapId }: Props) {
         {!loading && maps.length === 0 && (
           <div className="mm2-center mm2-center--kinds">{/* без знака у заголовка: Cluster уже стоит в плитке «Карта режимов» */}
             <div className="mm2-kinds-head">
-              <p className="ds-list-title">Пока нет графических карт</p>
-              <p className="ds-empty">{tr('Выбери тип первой карты', 'Выберите тип первой карты')}</p>
+              <h2 className="mm2-kinds-title">Пока нет графических карт</h2>
+              <p className="ds-sub">{tr('Выбери тип первой карты', 'Выберите тип первой карты')}</p>
             </div>
             <div className="mm2-kinds">
               <MapKindPicker variant="cards" concept={newMap.concept} disabled={creating} onPick={createMap} />

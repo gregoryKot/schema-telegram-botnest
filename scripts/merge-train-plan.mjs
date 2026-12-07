@@ -6,6 +6,8 @@ export const TRAIN_PREFIX = 'merge-train/';
 // Метка виновного в красном поезде: в следующий поезд PR не берут, идёт обычным путём.
 export const NO_TRAIN = 'no-train';
 export const MAX_CARS = 5;
+// Правку workflow GITHUB_TOKEN в ветку поезда не запушит: такой PR едет один (`hold` в -park.mjs).
+export const WORKFLOWS = '.github/workflows/';
 // Поезд, не доехавший за три круга CI, распускается: застрявший не держит очередь.
 export const TRAIN_TTL_MS = 3 * 60 * 60_000;
 // Бейслайны, которые пересчитывает штатный `--update` на сведённом дереве:
@@ -25,9 +27,17 @@ export const nums = (cars) => cars.map((c) => `#${c.number}`).join(', ');
  * зелёный очереди в него не годится: он идёт обычным путём, иначе его обгоняли бы.
  */
 export function pickCars(candidates) {
-  const green = candidates.filter((p) => (p.checks.state === 'green' || p.proven) && !p.flagged);
-  const fit = green.filter((p) => !p.train && !p.noTrain && p.author !== DEPENDABOT);
-  return fit.length >= 2 && fit[0] === green[0] ? fit.slice(0, MAX_CARS) : [];
+  if (soloAhead(candidates)) return [];
+  const fit = candidates.filter((p) => (p.checks.state === 'green' || p.proven) && !p.flagged && !unfit(p));
+  return fit.length >= 2 ? fit.slice(0, MAX_CARS) : [];
+}
+
+const unfit = (p) => p.train || p.noTrain || p.workflows || p.author === DEPENDABOT;
+
+/** Первый зелёный очереди, которому в поезд нельзя (`no-train`, workflow, бот): едет один, поезд его не обгоняет. */
+export function soloAhead(candidates) {
+  const first = candidates.find((p) => (p.checks.state === 'green' || p.proven) && !p.flagged);
+  return first && unfit(first) ? first : null;
 }
 
 export const trainTitle = (cars) => `Поезд: ${nums(cars)}`;
@@ -58,7 +68,7 @@ export function squashTitle(cars, number) {
 
 /**
  * Что делать с открытым поездом: dissolve — распустить; rebuild — пересобрать
- * (main ушёл, пассажир изменился, красный: `red`); merge — зелёный и свежий (даже за TTL: не хватает только мержа);
+ * (пассажир изменился, красный: `red`; main ушёл: `restart` — сперва влить main в тот же поезд); merge — зелёный и свежий (даже за TTL: не хватает только мержа);
  * ride — ждать CI. `gone` — пассажиры, которых нет в очереди с той же головой.
  */
 export function trainVerdict(train, cars, prs, now, on) {
@@ -67,7 +77,7 @@ export function trainVerdict(train, cars, prs, now, on) {
   if (!cars.length) return { act: 'dissolve', why: 'в теле PR нет состава', gone };
   if (now - train.created > TRAIN_TTL_MS && !(train.checks.state === 'green' && !gone.length && !train.behind)) return { act: 'dissolve', why: 'не доехал за три часа', gone };
   if (gone.length) return { act: 'rebuild', why: `изменился пассажир ${nums(gone)}`, gone };
-  if (train.behind > 0) return { act: 'rebuild', why: 'main ушёл вперёд', gone };
+  if (train.behind > 0) return { act: 'rebuild', why: 'main ушёл вперёд', gone, restart: true };
   if (train.checks.state === 'red') return { act: 'rebuild', why: 'CI красный', gone, red: true };
   return { act: train.checks.state === 'green' ? 'merge' : 'ride', gone };
 }

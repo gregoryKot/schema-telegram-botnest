@@ -1,4 +1,4 @@
-import { btn, input } from './shared';
+import { btn } from './shared';
 import { parsePriceInput, PRICE_MAX } from './priceInput';
 
 /** Строка «название · поле суммы · знак валюты · Сохранить» для цен сессии и подписки. Пустое или недопустимое значение не сохраняется: кнопка неактивна. */
@@ -15,7 +15,7 @@ export function PriceRow({ label, value, min, unit = '₽', onChange, onSave }: 
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', padding: '6px 0', flexWrap: 'wrap' }}>
       <span style={{ flex: 1, color: 'var(--text)', fontSize: 14 }}>{label}</span>
       <input type="number" min={min} max={PRICE_MAX} value={value} aria-invalid={price === null}
-        onChange={(e) => onChange(e.target.value)} style={{ ...input, width: 110 }} />
+        onChange={(e) => onChange(e.target.value)} className="ds-input ds-input--sm" style={{ width: 110 }} />
       <span className="u-faint">{unit}</span>
       <button style={{ ...btn, opacity: price === null ? 0.5 : 1 }} disabled={price === null}
         onClick={() => price !== null && onSave(price)}>Сохранить</button>

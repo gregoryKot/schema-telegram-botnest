@@ -25,10 +25,10 @@ import { NameSection, AddressSection } from './settingsSheet/NameAddressSections
 import { MyTherapistSection, CabinetSection } from './settingsSheet/TherapistSections';
 import { PartnerSection } from './settingsSheet/PartnerSection';
 import { ShareSection, AboutSection } from './settingsSheet/ShareAboutSections';
-import { HomeScreenSection } from './settingsSheet/HomeScreenSection';
 import { homeIconMode } from './settingsSheet/homeIconMode';
 import { settingsNav } from './settingsSheet/settingsNav';
 import { SettingsSideNav } from './settingsSheet/SettingsSideNav';
+import { SSection } from './settingsSheet/ui';
 
 // Дефолты на случай, если api.getSettings() отказал — экран не должен
 // зависнуть на Loader, показываем безопасные значения.
@@ -105,22 +105,24 @@ export function SettingsSheet({ onClose, userRole, displayName, onNameChanged, o
             <button type="button" className="ds-back" onClick={goBack}>← Закрыть</button>
             {badge}
           </div>
-          {!settings ? <SettingsSkeleton navRows={navItems.length} /> : (
+          {!settings ? <SettingsSkeleton navRows={navItems.length} lead={isTherapist} /> : (
             <div className="st-body">
               <SettingsSideNav items={navItems} onPick={scrollTo} scrollRef={scrollRef} />
               <div className="st-scroll" ref={scrollRef}>
                 <div className="settings-content-inner st-inner">
+                  {displayName && <div className="ds-eyebrow st-eyebrow">{displayName}</div>}
                   <h2 className="ds-h2 st-h">{SUB_TITLES.main}</h2>
-                  {canSwitchMode && <ModeSection therapistMode={!!therapistMode}
-                    onSelect={(on) => goBack(() => onSetTherapistMode(on))} onOpenAccount={() => goBack(() => navigate('/account'))} />}
-                  <NameSection value={editName} onChange={setEditName} displayName={displayName} onNameChanged={onNameChanged} onSaved={flashSaved} />
-                  <AddressSection settings={settings} patch={patch} />
+                  {isTherapist && <CabinetSection rel={therapy} onOpenTherapistCabinet={onOpenTherapistCabinet} />}
+                  <SSection id="s-profile" label="Профиль">
+                    <NameSection value={editName} onChange={setEditName} displayName={displayName} onNameChanged={onNameChanged} onSaved={flashSaved} />
+                    <AddressSection settings={settings} patch={patch} />
+                    {canSwitchMode && <ModeSection therapistMode={!!therapistMode}
+                      onSelect={(on) => goBack(() => onSetTherapistMode(on))} onOpenAccount={() => goBack(() => navigate('/account'))} />}
+                  </SSection>
                   <NotificationsSection settings={settings} tzLabel={timezoneLabel(settings.notifyTimezone)} patch={patch} openSubView={openSub}
                     leaveTo={(path) => goBack(() => navigate(path))} reloadSettings={reloadSettings} />
-                  <AppearanceSection onSaved={flashSaved} />
-                  {homeMode && <HomeScreenSection mode={homeMode} />}
+                  <AppearanceSection onSaved={flashSaved} homeMode={homeMode} />
                   {!isTherapist && <MyTherapistSection rel={therapy} settings={settings} patch={patch} />}
-                  {isTherapist && <CabinetSection rel={therapy} onOpenTherapistCabinet={onOpenTherapistCabinet} />}
                   <PartnerSection pair={pair} />
                   <ShareSection />
                   {!isTherapist && <BecomeTherapistSection />}

@@ -12,6 +12,7 @@ import { surrenderMoreTech, withSurrender } from './surrenderReiss';
 export const buildSurrenderGuides: ModeGuideBuilder = (tr) => [
   withSurrender({
     modeId: 'compliant_surrenderer',
+    divergenceIds: ['surrenderer_disagreement'],
     goal: 'Вернуть клиенту голос: заметить привычное «да», сказать о своём и выдержать несогласие, не теряя связи',
     what: 'Соглашается со всем, лишь бы не было ссоры, и с терапевтом тоже. Задания делает на автомате и живёт так, будто схема права [Кембридж, табл. 1.2]. Боль схемы не заглушена, а переживается в полную силу. Клиент выбирает людей, похожих на обижавшего родителя, а в кабинете сам встаёт в роль ребёнка и неосознанно отводит терапевту роль обижающего [Янг, гл. 1].',
     relationship:

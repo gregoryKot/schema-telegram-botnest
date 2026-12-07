@@ -81,13 +81,6 @@ export class TherapyTasksController {
     return this.tasksService.getTaskHistory(uid(req));
   }
 
-  @Get('tasks/all')
-  async getAllTasks(@Req() req: AuthRequest) {
-    const role = await this.accountService.getUserRole(uid(req));
-    if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    return this.tasksViewService.getAllTasksForTherapist(uid(req));
-  }
-
   @Get('tasks/client/:clientId')
   async getTasksForClient(
     @Req() req: AuthRequest,

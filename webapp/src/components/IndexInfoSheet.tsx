@@ -3,6 +3,7 @@ import { ExScreen } from './exercises/ExScreen';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { glue } from '../../../shared/src/utils/typo';
 import '../styles/sheet-tracker.css';
+import { FocusTrap } from './FocusTrap';
 const PARAGRAPHS = [
   DAY_INDEX_DEFINITION,
   'Индекс не ставит цели: нет задачи достичь 10 или не опускаться ниже 7.',
@@ -14,7 +15,7 @@ const PARAGRAPHS = [
 export function IndexInfoSheet({ onClose }: { onClose: () => void }) {
   const goBack = useHistorySheet(onClose);
   return (
-    <ExScreen
+    <FocusTrap label="Об индексе"><ExScreen
       onBack={goBack} backLabel="Назад"
       look="tracker"
       eyebrow="Трекер"
@@ -29,6 +30,6 @@ export function IndexInfoSheet({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ol>
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

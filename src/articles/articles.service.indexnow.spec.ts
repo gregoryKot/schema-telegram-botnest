@@ -1,6 +1,6 @@
 // Правка статьи в админке → адрес статьи и списка уходят в IndexNow (шов
 // ArticlesService → IndexNowService.notify). Сама отправка — indexnow.service.spec.ts.
-import { ArticlesService } from './articles.service';
+import { ArticlesService, SEED_VERSION } from './articles.service';
 
 function setup() {
   const rows = [{ id: 1, slug: 'old-slug' }];
@@ -57,5 +57,44 @@ describe('ArticlesService → IndexNow', () => {
     const { svc, indexNow } = setup();
     await expect(svc.update(99, { title: 'x' })).rejects.toThrow();
     expect(indexNow.notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('ArticlesService → анонс в VK практики', () => {
+  it('создание статьи запускает анонс', async () => {
+    const prisma = {
+      article: { create: jest.fn(({ data }: any) => ({ id: 2, ...data })) },
+    };
+    const practiceVk = {
+      announcePending: jest.fn().mockResolvedValue(undefined),
+    };
+    const svc = new ArticlesService(
+      prisma as any,
+      undefined,
+      practiceVk as any,
+    );
+    await svc.create({ slug: 'new', date: '2026-12-01' } as any);
+    expect(practiceVk.announcePending.mock.calls).toEqual([[]]);
+  });
+
+  it('старт с сидом запускает анонс, даже без новых статей', async () => {
+    const prisma = {
+      bookingSetting: {
+        findUnique: jest.fn(({ where }: any) => ({
+          key: where.key,
+          value: where.key === 'articlesSeedVersion' ? SEED_VERSION : '{}',
+        })),
+      },
+    };
+    const practiceVk = {
+      announcePending: jest.fn().mockResolvedValue(undefined),
+    };
+    const svc = new ArticlesService(
+      prisma as any,
+      undefined,
+      practiceVk as any,
+    );
+    await svc.onModuleInit();
+    expect(practiceVk.announcePending.mock.calls).toEqual([[]]);
   });
 });

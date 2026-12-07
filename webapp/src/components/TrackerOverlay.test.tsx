@@ -112,7 +112,7 @@ describe('TrackerOverlay — вопрос', () => {
 
   it('свайп влево переключает на следующую потребность, вправо — назад', () => {
     const { container } = renderOverlay();
-    const root = container.firstElementChild as HTMLElement;
+    const root = container.querySelector('.tk2-overlay') as HTMLElement;
     fireEvent.touchStart(root, { touches: [{ clientX: 300, clientY: 100 }] });
     fireEvent.touchEnd(root, { changedTouches: [{ clientX: 100, clientY: 100 }] });
     expect(heading('Автономия')).toBeTruthy();
@@ -123,7 +123,7 @@ describe('TrackerOverlay — вопрос', () => {
 
   it('вертикальный жест не листает', () => {
     const { container } = renderOverlay();
-    const root = container.firstElementChild as HTMLElement;
+    const root = container.querySelector('.tk2-overlay') as HTMLElement;
     fireEvent.touchStart(root, { touches: [{ clientX: 300, clientY: 100 }] });
     fireEvent.touchEnd(root, { changedTouches: [{ clientX: 150, clientY: 400 }] });
     expect(heading('Привязанность')).toBeTruthy();

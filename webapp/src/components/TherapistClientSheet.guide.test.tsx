@@ -25,6 +25,7 @@ vi.mock('../../../shared/src/schemaTherapy/guide', async () => {
   const f = await import('../../../shared/src/therapy/conceptGraph/conceptGuide.fixture');
   return {
     modeSchemaLinks: () => [],
+    extendedModeLabel: () => undefined,
     modeConcernLinks: () => [],
     schemaConcernLinks: () => [],
     techniqueUsageGroups: () => [],
@@ -42,21 +43,22 @@ vi.mock('../../../shared/src/schemaTherapy/guide', async () => {
 });
 vi.mock('../api', () => ({
   api: Object.fromEntries([
-    'getTherapyClients', 'getTherapyInvites', 'getCardClaims', 'getTherapyTasksForClient', 'getAllTherapyTasks', 'getTherapistNotes',
+    'getTherapyClients', 'getTherapyInvites', 'getCardClaims', 'getTherapyTasksForClient', 'getTherapistNotes',
     'getConceptualization', 'getTherapyClientData', 'getClientSchemaNotes', 'getClientModeNotes',
-    'getTherapyClientHistory', 'getClientDiary', 'saveConceptualization', 'createTask', 'trackEvent', 'getGuideMarks', 'getTherapyPlan', 'listModeMaps',
+    'getTherapyClientHistory', 'getClientDiary', 'saveConceptualization', 'createTask', 'trackEvent', 'getGuideMarks', 'getTherapyPlan', 'getTherapyPath', 'listModeMaps',
   ].map((k) => [k, vi.fn()])),
   reportClientError: vi.fn(),
 }));
 import { api } from '../api';
 import { applyConceptSave } from './therapist/conceptServer.test-helpers';
+import { openSchemaSheet } from './therapist/schemaSheet.test-helpers';
 
 const mockApi = api as unknown as Record<string, Mock>;
 
 beforeEach(() => {
   vi.clearAllMocks();
   mockApi.getGuideMarks.mockResolvedValue({ marks: [] });
-  mockApi.getTherapyPlan.mockResolvedValue([]); mockApi.listModeMaps.mockResolvedValue([]);
+  mockApi.getTherapyPlan.mockResolvedValue([]); mockApi.getTherapyPath.mockResolvedValue({ path: null }); mockApi.listModeMaps.mockResolvedValue([]);
   mockApi.getTherapyClients.mockResolvedValue([{
     telegramId: 7, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
     recentIndexHistory: [], relationCreatedAt: '2026-01-01T00:00:00.000Z', therapyStartDate: null,
@@ -64,7 +66,6 @@ beforeEach(() => {
   }]);
   mockApi.getTherapyInvites.mockResolvedValue([]);
   mockApi.getTherapyTasksForClient.mockResolvedValue([]);
-  mockApi.getAllTherapyTasks.mockResolvedValue([]);
   mockApi.getTherapistNotes.mockResolvedValue({ notes: [], total: 0 });
   mockApi.getConceptualization.mockResolvedValue({
     id: 1, therapistId: 1, clientId: 7, schemaIds: ['abandonment'], modeIds: ['vulnerable_child'],
@@ -90,7 +91,8 @@ async function openPlaque(figure = 'Уязвимый Ребёнок: связи'
   fireEvent.click(await screen.findByText('Анна'));
   await screen.findByText('Обзор');
   fireEvent.click(screen.getByText('Концептуализация'));
-  fireEvent.click(await screen.findByRole('button', { name: 'Схема' })); // граф — только в листе «Схема случая»
+  await screen.findByRole('button', { name: 'Ещё действия' });
+  openSchemaSheet(); // граф — только в листе «Схема случая»
   fireEvent.click(await screen.findByRole('button', { name: figure }));
   await screen.findByText('Обычно в методе');
 }

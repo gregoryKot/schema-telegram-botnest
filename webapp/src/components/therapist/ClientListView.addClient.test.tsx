@@ -53,13 +53,13 @@ describe('ClientListView — добавление клиента', () => {
     await act(async () => { fireEvent.click(screen.getByText('Создать карточку')); });
     expect(screen.getByText('Клиент добавлен')).toBeTruthy();
 
-    fireEvent.click(screen.getByText('Добавить ещё'));
+    fireEvent.click(screen.getByText('+ Добавить ещё'));
     expect(nameInput()).not.toBeNull();
 
-    // «к списку» — форма свёрнута, клиент в списке
+    // «Готово» — форма свёрнута, клиент в списке
     fireEvent.change(nameInput()!, { target: { value: 'Борис' } });
     await act(async () => { fireEvent.click(screen.getByText('Создать карточку')); });
-    fireEvent.click(screen.getByText('к списку'));
+    fireEvent.click(screen.getByText('Готово'));
     expect(nameInput()).toBeNull();
     expect(screen.getByRole('button', { name: /^Анна К\./ }).getAttribute('data-state')).toBe('offline');
   });

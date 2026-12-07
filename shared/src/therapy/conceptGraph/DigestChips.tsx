@@ -21,7 +21,7 @@ function Caption({ text }: { text: string }) {
 
 /**
  * Строка «Коротко» и блока «Главное»: сущности текстом через «·» без белых чипов, у первой серии одного знака — знак
- * (digestLineParts); подпись и стрелка — тихим значком и текстом. Длинный перечень переносится.
+ * (digestLineParts); подпись и стрелка — тихим значком и текстом; подпись группы («✓ есть опора:») — с новой строки. Длинный перечень переносится.
  */
 export function DigestChips({
   items,
@@ -34,7 +34,7 @@ export function DigestChips({
     <span className="cg-line">
       {digestLineParts(items).map((p, i) => (
         <Fragment key={i}>
-          {i > 0 && ' '}
+          {i > 0 && (p.kind === 'caption' ? <br /> : ' ')}
           {p.kind === 'arrow' ? (
             <ConceptMark kind="arrow" />
           ) : p.kind === 'caption' ? (

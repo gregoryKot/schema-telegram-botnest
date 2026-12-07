@@ -31,4 +31,6 @@ export type GuideClientContextFrom =
   'concept' | 'guide_clients' | 'plan_advice' | 'card_term'; // «Концептуализация» / клиент по имени / «План работы» / имя сущности в карточке клиента
 export type GuideClientContextKind =
   'mode' | 'schema' | 'concern' | 'note' | 'all' | 'need' | 'technique'; // «для клиента» (#1856): meta { from, kind } шлётся литералом api.trackEvent('guide_client_context_open', meta)
+/** «В плане у» на листе справочника: тап по имени клиента — его «План работы»; без meta. Шлётся литералом (импорт сюда перекраивает чанки бандла). */
+export const GUIDE_PLAN_CLIENT_OPEN_EVENT = 'guide_plan_client_open';
 export type GuideConceptAddFrom = 'badge' | 'clients_block' | 'card'; // события guide_concept_add и guide_concept_remove: плашка в «Справочнике» / блок «У клиентов» / плашка в карточке клиента

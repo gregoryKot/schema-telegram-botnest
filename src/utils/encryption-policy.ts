@@ -146,7 +146,7 @@ export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
     healthyResponse: enc(`${BOT}/diary.service.ts`),
   },
   GratitudeDiaryEntry: { date: DATE, items: enc(`${BOT}/gratitude-merge.ts`) },
-  AppActivity: { date: DATE },
+  AppActivity: { date: DATE, source: ID },
   UserAchievement: { achievementId: ID },
   AnalyticsEvent: {
     name: plain('allow-list имён событий (правило №8)'),
@@ -228,6 +228,10 @@ export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
     history: plain(
       'контейнер снапшотов; чувствительные поля снапшота шифруются попольно (encryptConceptFields)',
     ),
+  },
+  TherapistPathTemplate: {
+    name: enc(`${TH}/path-templates.service.ts`),
+    body: enc(`${TH}/path-templates.service.ts`),
   },
   TherapistCustomMode: {
     name: enc(`${TH}/mode-maps.service.ts`),

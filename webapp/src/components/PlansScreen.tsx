@@ -16,6 +16,7 @@ import { spotKey, useSpotlight } from '../hooks/useSpotlight';
 import { todayStr } from '../../../shared/src/utils/format';
 import { planHistoryDays, type PlanFocus } from './plans/planFocus';
 import { useNotifyReach } from '../../../shared/src/settings/useNotifyReach';
+import { FocusTrap } from './FocusTrap';
 
 interface Props {
   onClose: () => void;
@@ -50,7 +51,7 @@ export function PlansScreen({ onClose, onOpenTracker, focus }: Props) {
   );
 
   return (
-    <div className="u-sheet-grid sk-plans-sheet">
+    <FocusTrap label="Планы"><div className="u-sheet-grid sk-plans-sheet">
       <div className="ds-sheet-head">
         <button type="button" className="ds-back" onClick={goBack}><GlyphArrowLeft /> Закрыть</button>
       </div>
@@ -100,6 +101,6 @@ export function PlansScreen({ onClose, onOpenTracker, focus }: Props) {
           )}
         </div>
       </div>
-    </div>
+    </div></FocusTrap>
   );
 }

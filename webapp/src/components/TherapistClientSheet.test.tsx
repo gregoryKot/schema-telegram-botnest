@@ -30,7 +30,6 @@ vi.mock('../api', () => ({
     getClientModeNotes: vi.fn(),
     getTherapyClientHistory: vi.fn(),
     getClientDiary: vi.fn(),
-    getAllTherapyTasks: vi.fn(),
     addVirtualClient: vi.fn(),
     createTherapyInvite: vi.fn(),
     createTherapistNote: vi.fn(),
@@ -75,7 +74,6 @@ function client(overrides: Partial<TherapyClientSummary>): TherapyClientSummary 
 // концептуализации, дневника. Переопределяется per-test через mockImplementation.
 function emptyClientDetailMocks() {
   mockApi.getTherapyTasksForClient.mockResolvedValue([]);
-  mockApi.getAllTherapyTasks.mockResolvedValue([]);
   mockApi.getTherapistNotes.mockResolvedValue({ notes: [], total: 0 });
   mockApi.getConceptualization.mockResolvedValue(null);
   mockApi.getTherapyClientData.mockResolvedValue({
@@ -459,11 +457,9 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
     ]);
     await openAnnaTasks();
     await screen.findByText('Заполнить схема-карточку');
-    expect(screen.queryByText('Дневник благодарности')).toBeNull(); // выполненные — в свёртке
-    fireEvent.click(screen.getByRole('button', { name: /Сделанные и закрытые/ }));
-    expect(screen.getByText('Дневник благодарности')).toBeTruthy();
+    expect(screen.getByText('Дневник благодарности')).toBeTruthy(); // выполненное — строкой под активными
     expect(screen.queryByText('В работе')).toBeNull(); // обычный статус ярлыком не показывается
-    expect(screen.getByText('Выполнено')).toBeTruthy();
+    expect(screen.getByText(/^выполнено /)).toBeTruthy();
   });
 
   // РЕГРЕССИЯ (правило №3): в мини-аппе этот баг починили, а webapp-двойник
@@ -659,15 +655,16 @@ describe('TherapistClientSheet — насыщенная карточка кли�
     await screen.findByText('старая версия');
   });
 
-  it('«Схемы» с двумя прохождениями рисует график динамики и таблицу с дельтой', async () => {
+  it('«Схемы» с двумя прохождениями показывает «было → стало» и таблицу с дельтой', async () => {
     await openAnna();
     fireEvent.click(screen.getByRole('tab', { name: /^Схемы/ }));
-    await screen.findByText('Динамика топ-5 схем · средний балл');
-    // Средний балл 4.6 (текущее) против 4.2 (предыдущее) — дельта +0.4; обе меры критерия видны.
-    expect(screen.getByText('+0.4')).toBeTruthy();
-    expect(screen.getByText('4.6/6')).toBeTruthy();
-    expect(screen.getByText('70%')).toBeTruthy();
-    expect(screen.getByText(/^Выражены · \d/)).toBeTruthy(); // выраженные — в листе с подписью над ним
+    await screen.findByText('Было → стало');
+    expect(screen.getByText('↑ +0,4')).toBeTruthy(); // строка топ-5: изменение к первому замеру
+    // Средний балл 4,6 (текущее) против 4,2 (предыдущее) — дельта +0,4; обе меры критерия видны.
+    expect(screen.getByText('+0,4 к прошлому разу')).toBeTruthy();
+    expect(screen.getByText('4,6')).toBeTruthy();
+    expect(screen.getByText('«5–6»: 70%')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Выражены' })).toBeTruthy(); // выраженные — раздел плиток
   });
 
   it('«Записи клиента» показывает схема- и режим-карточки терапевта', async () => {

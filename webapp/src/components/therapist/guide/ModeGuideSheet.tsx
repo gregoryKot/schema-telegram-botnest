@@ -1,5 +1,7 @@
 import type { ModeGuideView } from '../../../../../shared/src/therapy/conceptGraph/conceptGuide';
 import { GUIDE_CHANNELS as CHANNELS, channelLabel } from '../../../../../shared/src/therapy/plan/planItem'; // четыре канала работы с режимом, пустой не показывается
+import { COMPILED_PRACTICE_NOTE, isCompiledPractice } from '../../../../../shared/src/schemaTherapy/guide/guideNotes';
+import { GuideNote } from './GuideNote';
 import { GuideSection } from './GuideSection';
 import { GuideDivergences } from './GuideDivergences';
 import { channelSeed } from './guidePlan';
@@ -49,6 +51,7 @@ export function ModeGuideSheet({ modeName, view, label = 'Режим', onOpenSch
       {channels.length > 0 && (
         <GuideSection title="Что делать">
           <GuidePoints items={channels} />
+          {isCompiledPractice(guide) && <GuideNote text={COMPILED_PRACTICE_NOTE} />}
         </GuideSection>
       )}<GuideDivergences ids={guide.divergenceIds} address={at('divergences')} />
     </GuideSheet>

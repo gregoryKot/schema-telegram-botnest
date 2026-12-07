@@ -1,14 +1,20 @@
-import { GuideSection } from './guide/GuideSection';
-import type { PlanBlock } from './overviewWorkModel';
+import { BlankRow, BlankRows } from './blank/BlankRow';
+import { BlankSection } from './blank/BlankSection';
+import { OverviewQuietLine } from './OverviewQuietLine';
+import { planView, type PlanBlock } from './overviewWorkModel';
 
-/** «План · в работе»: до трёх активных пунктов; плана нет вовсе — «Плана работы нет» с «Составить». Остальное — блока нет. */
-export function OverviewPlan({ block, onOpenPlan }: { block: PlanBlock; onOpenPlan: () => void }) {
-  const act = (label: string) => <button type="button" className="ds-link tcp-more" onClick={onOpenPlan}>{label}</button>;
-  if (block.kind === 'empty') return <GuideSection title="План" action={act('Составить')}><p className="ds-empty">Плана работы нет</p></GuideSection>;
-  if (block.kind !== 'active') return null;
+/** «План работы» на «Обзоре»: строка пути («Фаза 2 · 14-я неделя из 40») и пункты в работе; тап ведёт во вкладку плана.
+ *  Плана нет вовсе — тихая строка «Плана работы нет · Составить»; показать нечего — ничего. */
+export function OverviewPlan({ block, path, onOpenPlan }: { block: PlanBlock; path: string | null; onOpenPlan: () => void }) {
+  const view = planView(block, path);
+  if (view === 'none') return null;
+  if (view === 'empty') return <OverviewQuietLine text="Плана работы нет" action="Составить" onAction={onOpenPlan} />;
   return (
-    <GuideSection title="План · в работе" action={act('Открыть план')}>
-      <ul className="tcp-needs-list ov-plan">{block.items.map((i) => <li key={i.id}><span className="tcp-need"><span className="tcp-need-dot" aria-hidden="true" />{i.text}</span></li>)}</ul>
-    </GuideSection>
+    <BlankSection sign="pattern_steps" title="План работы">
+      <BlankRows>
+        {path && <BlankRow title="Путь" sub={path} onClick={onOpenPlan} />}
+        {block.kind === 'active' && block.items.map((i) => <BlankRow key={i.id} title={i.text} onClick={onOpenPlan} />)}
+      </BlankRows>
+    </BlankSection>
   );
 }

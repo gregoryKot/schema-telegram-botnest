@@ -5,7 +5,9 @@ function emptyQueries(): AdminAnalyticsQueries {
   return {
     activePerDay: async () => new Map(),
     distinctActiveSince: async () => 0,
-    newUserMoments: async () => [],
+    activeChannelsSince: async () => ({ active: 0, onlyBot: 0 }),
+    newUsersPerDay: async () => new Map(),
+    featureCounts: async () => [],
     eventsPerDay: async () => new Map(),
     eventsByNameUser: async () => [],
     totals: async () => ({ users: 0, therapists: 0, clientsInTherapy: 0 }),
@@ -21,7 +23,12 @@ describe('AdminAnalyticsService на пустой базе', () => {
     const o = await svc.overview(days);
     expect(o.daily).toHaveLength(days);
     expect(o.features).toEqual([]);
-    expect(o.totals).toMatchObject({ users: 0, active30: 0, newInPeriod: 0 });
+    expect(o.totals).toMatchObject({
+      users: 0,
+      active30: 0,
+      onlyBot30: 0,
+      newInPeriod: 0,
+    });
   });
 
   it('therapists и people — пустые списки', async () => {

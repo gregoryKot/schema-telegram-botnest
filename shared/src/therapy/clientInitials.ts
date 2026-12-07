@@ -15,21 +15,21 @@ export interface ClientNameSource {
 /** Подпись клиента, у которого нет ни псевдонима, ни имени. */
 export const UNNAMED_CLIENT = 'Без имени';
 
-const ownName = (c: ClientNameSource): string | null =>
+export const clientOwnName = (c: ClientNameSource): string | null =>
   c.clientAlias?.trim() || c.name?.trim() || null;
 
 /** Псевдоним → имя → «Без имени · 123». Номер различает двух безымянных; у
  *  офлайн-клиента id отрицательный — минус не показываем, как и бэкенд. */
 export function clientDisplayName(c: ClientNameSource): string {
   return (
-    ownName(c) ??
+    clientOwnName(c) ??
     `${UNNAMED_CLIENT} · ${String(c.telegramId).replace(/^-/, '')}`
   );
 }
 
 /** Инициалы для аватара: без имени — «?», а не буквы подписи «Без имени». */
 export function clientAvatarInitials(c: ClientNameSource): string {
-  return clientInitials(ownName(c) ?? '');
+  return clientInitials(clientOwnName(c) ?? '');
 }
 
 const WORD_MARK = /[\p{L}\p{N}\p{Extended_Pictographic}]/u;

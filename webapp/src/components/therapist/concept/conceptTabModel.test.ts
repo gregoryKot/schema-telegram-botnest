@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ConceptGraphModel, GraphModeCard, GraphSchemaCard } from '../../../../../shared/src/therapy/conceptGraph/conceptGraphTypes';
-import { conceptTabList, cycleSteps, isConceptEmpty, linkedRecords, needColumns, recordGroups } from './conceptTabModel';
+import { isConceptEmpty, linkedRecords, needColumns, recordGroups } from './conceptTabModel';
 
 const schema = (id: string, belief = '', needIds: string[] = []) => ({ id, name: id, color: '', domain: '', belief, origin: '', needIds, coping: [], empty: !belief }) as GraphSchemaCard;
 const mode = (modeId: string, p: Partial<GraphModeCard> = {}) =>
@@ -9,13 +9,6 @@ const graph = (p: Partial<ConceptGraphModel> = {}): ConceptGraphModel =>
   ({ lanes: { child: [], critic: [], coping: [], healthy: [] }, schemas: [], sequence: '', gaps: [], modeCount: 0, ...p }) as ConceptGraphModel;
 
 describe('conceptTabModel', () => {
-  it('вкладки: числа схем и режимов; «Заметки» — только когда есть прежний текст', () => {
-    expect(conceptTabList({ schemas: 2, modes: 0, notes: false }).map((t) => t.id)).toEqual(['brief', 'schemas', 'modes', 'goals']);
-    const tabs = conceptTabList({ schemas: 2, modes: 3, notes: true });
-    expect(tabs.map((t) => t.id)).toEqual(['brief', 'schemas', 'modes', 'goals', 'notes']);
-    expect(tabs[1]).toMatchObject({ count: 2 });
-  });
-
   it('группы записей: у схемы — убеждение, у режима с alias — слова клиента названием и режим под ним', () => {
     const g = graph({ schemas: [schema('failure', 'Я хуже других')], lanes: { child: [], critic: [mode('punitive_critic', { alias: 'Судья', manifest: 'Голос' })], coping: [], healthy: [] } });
     const [s] = recordGroups('schema', [{ id: 'd', name: 'Домен', hue: 0, items: [{ id: 'failure', name: 'Неуспешность' }] }], g);
@@ -29,13 +22,10 @@ describe('conceptTabModel', () => {
   it('пусто — нет ни схем, ни режимов, ни текста запроса и целей', () => {
     expect(isConceptEmpty({ schemaIds: [], modeIds: [], currentProblems: ' ', goals: null })).toBe(true);
     expect(isConceptEmpty({ schemaIds: [], modeIds: [], goals: 'цель' })).toBe(false);
+    expect(isConceptEmpty({ schemaIds: [], modeIds: [], earlyExperience: 'отец ушёл' })).toBe(false);
+    expect(isConceptEmpty({ schemaIds: [], modeIds: [], triggers: 'критика' })).toBe(false);
+    expect(isConceptEmpty({ schemaIds: [], modeIds: [], modeTransitions: 'Судья → Аня' })).toBe(false);
     expect(isConceptEmpty({ schemaIds: ['failure'], modeIds: [] })).toBe(false);
-  });
-
-  it('цикл режется по стрелкам «→» и «->»; без стрелок — один шаг; пусто — шагов нет', () => {
-    expect(cycleSteps('Критика → Судья -> уход в себя')).toEqual(['Критика', 'Судья', 'уход в себя']);
-    expect(cycleSteps('замирает')).toEqual(['замирает']);
-    expect(cycleSteps('')).toEqual([]);
   });
 
   it('потребности: блокированы схемами, опора — у здоровых режимов, порядок NEED_ORDER', () => {

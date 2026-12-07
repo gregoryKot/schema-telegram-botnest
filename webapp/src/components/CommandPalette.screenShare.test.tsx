@@ -16,7 +16,7 @@ const CLIENT: TherapyClientSummary = {
 };
 const getTherapyClients = vi.fn(() => Promise.resolve([CLIENT]));
 vi.mock('../auth/authContext', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
-vi.mock('../api', () => ({ api: { getTherapyClients: () => getTherapyClients(), trackEvent: vi.fn(), listArticles: () => Promise.resolve([]), getTasks: () => Promise.resolve([]), getPlanHistory: () => Promise.resolve([]) } }));
+vi.mock('../api', () => ({ api: { getConceptIndex: () => Promise.resolve({ clients: [], titles: [] }), getTherapyClients: () => getTherapyClients(), trackEvent: vi.fn(), listArticles: () => Promise.resolve([]), getTasks: () => Promise.resolve([]), getPlanHistory: () => Promise.resolve([]) } }));
 
 afterEach(() => { cleanup(); setScreenShare(false); });
 

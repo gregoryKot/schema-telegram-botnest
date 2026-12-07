@@ -7,6 +7,7 @@ import type { ConcernGuideBuilder } from './types';
 /** Работа с парами: основа статьи по карте docs/guide-sources/Пары.md, пачка 1 (введение, гл. 1, 4, 5, 6); сессия — couplesSession.ts, курс — couplesCourse.ts, кризис и спутники — couplesCrisis.ts. */
 export const buildCouplesGuide: ConcernGuideBuilder = (tr) => ({
   id: 'couples',
+  divergenceIds: ['couple_or_individual_first'],
   name: 'Работа с парами',
   goal: 'Увидеть за ссорой пары столкновение режимов и детские потребности обоих',
   essence:

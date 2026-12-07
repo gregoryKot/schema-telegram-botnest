@@ -9,9 +9,10 @@ import { humanizeThrown } from '../../../../shared/src/api/humanizeError';
 import { THERAPIST_REQUEST_PENDING, rejectedRequestText, therapistRequestApprovedText } from '../../../../shared/src/therapy/therapistRequestCopy';
 import { useSectionLoadFailure } from './useSectionLoadFailure';
 import { SectionLoadState } from './SectionLoadState';
+import { BecomeSteps } from './BecomeSteps';
 
-// Раздел «Стать специалистом» листа настроек: заявка живёт локально. Статусы и отказ — тем же видом,
-// что на /account (TherapistRequestSection); сбой загрузки ≠ «заявки нет» (иначе форма и дубль заявки).
+// Лист «Стать специалистом»: шаги заявки по статусу с сервера, форма с подписями. Тексты статусов —
+// общие с /account (therapistRequestCopy); сбой загрузки ≠ «заявки нет» (иначе форма и дубль заявки).
 export function BecomeTherapistSection() {
   const tr = useTr();
   const [therapistReq, setTherapistReq] = useState<{ status: string; rejectReason: string | null } | null | undefined>(undefined);
@@ -45,43 +46,43 @@ export function BecomeTherapistSection() {
   }
 
   const rejected = rejectedRequestText(therapistReq, tr);
+  const closeForm = () => { setShowReqForm(false); setReqError(''); };
   return (
     <SSection id="s-specialist" label="Стать специалистом">
       <div className="st-body-block">
-        {rejected && <FieldError role="status">{rejected}</FieldError>}
-        {therapistReq === undefined ? <SectionLoadState of="request" load={load} />
-        : therapistReq?.status === 'pending' ? (
-          <div className="st-text">{THERAPIST_REQUEST_PENDING}</div>
-        ) : therapistReq?.status === 'approved' ? (
-          <div className="st-text st-text--ok">
-            {therapistRequestApprovedText(tr)}
-          </div>
-        ) : !showReqForm ? (
-          <div className="st-body-block">
-            <p className="st-text">
-              {tr('Если ты практикующий специалист — подай заявку. Администратор проверит и откроет доступ к кабинету.', 'Если вы практикующий специалист — подайте заявку. Администратор проверит и откроет доступ к кабинету.')}
-            </p>
-            <button type="button" className="ds-link st-act st-go" onClick={() => setShowReqForm(true)}>
+        <p className="st-text st-text--lead">
+          {tr('Если ты практикующий специалист — подай заявку. Администратор проверит квалификацию и откроет кабинет: карточки клиентов, концептуализация, задания.',
+            'Если вы практикующий специалист — подайте заявку. Администратор проверит квалификацию и откроет кабинет: карточки клиентов, концептуализация, задания.')}
+        </p>
+        {therapistReq === undefined ? <SectionLoadState of="request" load={load} /> : (<>
+          <BecomeSteps status={therapistReq?.status} />
+          {rejected && <FieldError role="status">{rejected}</FieldError>}
+          {therapistReq?.status === 'pending' ? (
+            <div className="st-text">{THERAPIST_REQUEST_PENDING}</div>
+          ) : therapistReq?.status === 'approved' ? (
+            <div className="st-text st-text--ok">{therapistRequestApprovedText(tr)}</div>
+          ) : !showReqForm ? (
+            <button type="button" className="ds-btn st-become-go" onClick={() => setShowReqForm(true)}>
               Я психолог — подать заявку
             </button>
-          </div>
-        ) : (
-          <div className="st-form">
-            <input value={reqFullName} onChange={e => setReqFullName(e.target.value)} placeholder="ФИО" aria-label="ФИО" maxLength={LIM.THERAPIST_REQUEST_NAME_MAX} className="ds-input" />
-            <LimitedTextarea max={LIM.THERAPIST_REQUEST_QUAL_MAX} value={reqQual} onChange={e => setReqQual(e.target.value)} rows={3} placeholder="Квалификация: образование, направление, опыт, сертификаты" aria-label="Квалификация: образование, направление, опыт, сертификаты" className="ds-textarea" />
-            <input value={reqContacts} onChange={e => setReqContacts(e.target.value)} placeholder="Контакты: сайт, @telegram" aria-label="Контакты: сайт, @telegram" maxLength={LIM.THERAPIST_REQUEST_CONTACTS_MAX} className="ds-input" />
-            <LimitedTextarea max={LIM.THERAPIST_REQUEST_MESSAGE_MAX} value={reqMsg} onChange={e => setReqMsg(e.target.value)} rows={2} placeholder="Сообщение (необязательно)" aria-label="Сообщение (необязательно)" className="ds-textarea" />
-            {reqError && <div className="st-err">{reqError}</div>}
-            <div className="st-modal-actions">
-              <button type="button" className="ds-link st-act" onClick={() => { setShowReqForm(false); setReqError(''); }}>
-                Отмена
-              </button>
-              <button className="ds-btn ds-btn--accent" style={{ flex: 2 }} disabled={reqBusy} onClick={submitTherapistRequest}>
-                {reqBusy ? 'Отправляю…' : 'Отправить заявку'}
-              </button>
+          ) : (
+            <div className="st-form st-form--become">
+              <label className="st-labeled"><span className="ds-label">ФИО</span>
+                <input value={reqFullName} onChange={e => setReqFullName(e.target.value)} placeholder="Как в дипломе" aria-label="ФИО" maxLength={LIM.THERAPIST_REQUEST_NAME_MAX} className="ds-input" /></label>
+              <div className="st-labeled"><span className="ds-label" aria-hidden="true">Квалификация</span>
+                <LimitedTextarea max={LIM.THERAPIST_REQUEST_QUAL_MAX} value={reqQual} onChange={e => setReqQual(e.target.value)} rows={3} placeholder="Образование, направление, опыт, сертификаты" aria-label="Квалификация" className="ds-textarea" /></div>
+              <label className="st-labeled"><span className="ds-label">Контакты</span>
+                <input value={reqContacts} onChange={e => setReqContacts(e.target.value)} placeholder="Сайт или @telegram" aria-label="Контакты" maxLength={LIM.THERAPIST_REQUEST_CONTACTS_MAX} className="ds-input" /></label>
+              <div className="st-labeled"><span className="ds-label" aria-hidden="true">Сообщение — необязательно</span>
+                <LimitedTextarea max={LIM.THERAPIST_REQUEST_MESSAGE_MAX} value={reqMsg} onChange={e => setReqMsg(e.target.value)} rows={2} aria-label="Сообщение — необязательно" className="ds-textarea" /></div>
+              {reqError && <div className="st-err">{reqError}</div>}
+              <div className="st-actions">
+                <button className="ds-btn" disabled={reqBusy} onClick={submitTherapistRequest}>{reqBusy ? 'Отправляю…' : 'Отправить заявку'}</button>
+                <button type="button" className="ds-link st-act" onClick={closeForm}>Отмена</button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </>)}
       </div>
     </SSection>
   );

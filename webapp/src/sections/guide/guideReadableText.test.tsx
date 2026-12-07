@@ -58,7 +58,7 @@ describe('справочник: текст для чтения не полотн
   });
 
   it.each(REFERENCE_TABS.map((t) => t.id))('подписи карточек и шапок групп (hint, about) вкладки %s не длиннее потолка', (tab) => {
-    const long = ref[tab].flatMap((g) => [g.hint, g.about]).filter((t): t is string => !!t && t.length > PARAGRAPH_MAX);
+    const long = ref[tab].flatMap((g) => [g.hint, ...(g.about ?? []), ...(g.sections ?? []).map((s) => s.hint)]).filter((t): t is string => !!t && t.length > PARAGRAPH_MAX);
     expect(long).toEqual([]);
   });
 

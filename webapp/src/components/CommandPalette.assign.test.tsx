@@ -35,7 +35,7 @@ const client = (telegramId: number, name: string, urlCode: string) => ({
 vi.mock('../auth/authContext', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
 vi.mock('../api', () => ({
   api: {
-    getTherapyClients: () => Promise.resolve([client(1, 'Анна', 'aaaabbbb'), client(2, 'Борис', 'ccccdddd')]),
+    getConceptIndex: () => Promise.resolve({ clients: [], titles: [] }), getTherapyClients: () => Promise.resolve([client(1, 'Анна', 'aaaabbbb'), client(2, 'Борис', 'ccccdddd')]),
     trackEvent: (...a: unknown[]) => trackEvent(...a), listArticles: () => Promise.resolve([]),
   },
 }));

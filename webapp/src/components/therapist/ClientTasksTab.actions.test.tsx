@@ -75,11 +75,9 @@ describe('ClientTasksTab — задание офлайн-клиента', () => 
   it('терапевт отмечает выполненным сам', async () => {
     mockApi.completeTask.mockResolvedValue({ ok: true });
     render(<Harness initial={[task(3, { userId: -5 })]} clientId={-5} />);
-    expect(document.querySelector('.pp-tag')).toBeNull(); // «В работе» ярлыком не показывается
     fireEvent.click(screen.getByRole('button', { name: 'Отметить выполненным' }));
     await waitFor(() => expect(mockApi.completeTask).toHaveBeenCalledWith(3, true));
-    fireEvent.click(await screen.findByRole('button', { name: /Сделанные и закрытые/ })); // выполненное ушло в свёртку
-    await waitFor(() => expect(screen.getByText('Выполнено').className).toContain('pp-tag'));
+    await waitFor(() => expect(screen.getByText(/^выполнено /).className).toContain('tcp-row-r')); // статус — в правой подписи строки
   });
 
   it('клиенту с аккаунтом кнопки «Отметить выполненным» нет — закрывает он сам', () => {

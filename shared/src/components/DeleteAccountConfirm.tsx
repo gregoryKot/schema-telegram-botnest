@@ -110,19 +110,7 @@ export function DeleteAccountConfirm({
       <button
         disabled={deleting || (needCode && code.trim().length < 6)}
         onClick={() => void submit()}
-        style={{
-          width: '100%',
-          minHeight: 44,
-          padding: '13px 0',
-          borderRadius: 'var(--r-12)',
-          border: 'none',
-          background: 'var(--accent-red)',
-          color: 'var(--on-accent-red)',
-          fontSize: 15,
-          fontWeight: 600,
-          cursor: deleting ? 'default' : 'pointer',
-          fontFamily: 'inherit',
-        }}
+        className="ds-btn sk-btn-danger u-w100"
       >
         {deleting ? 'Удаляем…' : 'Да, удалить всё навсегда'}
       </button>

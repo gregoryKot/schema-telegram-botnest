@@ -37,7 +37,7 @@ export function useGenerateFromConcept({ clientId, nodesRef, edgesRef, insert }:
       return true;
     } catch (e) {
       setFailed(true);
-      reportClientError({ message: `mode map from concept failed: ${e instanceof Error ? e.message : 'unknown'}`, section: 'therapist.modeMap' });
+      reportClientError({ message: 'mode map from concept failed', section: 'therapist.modeMap', error: e });
       return false;
     }
   }, [clientId, form, nodesRef, edgesRef, insert, replaceConcept]);

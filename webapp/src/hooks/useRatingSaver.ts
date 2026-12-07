@@ -46,7 +46,7 @@ export function useRatingSaver(opts: {
       // Сеть/5xx/401/429 — в outbox (shared/api/ratingApi); сюда доходит
       // оценка, не сохранённая нигде, — она редкая, потому видимая.
       console.error('saveRating failed', e);
-      reportClientError({ message: c.errorMessage, section: c.section });
+      reportClientError({ message: c.errorMessage, section: c.section, error: e });
       c.onRejected?.(needId, prev);
     }
   }, []);

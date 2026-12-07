@@ -56,7 +56,7 @@ jobs:
       - id: scope
         name: дифф только из документов?
         run: node scripts/ci-docs-only.mjs
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -230,7 +230,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       # PR сверх 60 файлов или 1500 строк не проверит ни владелец, ни rules-reviewer.
@@ -238,6 +238,18 @@ jobs:
       - name: размер PR
         if: github.event_name == 'pull_request'
         run: node scripts/check-pr-size.mjs
+      # Одна книга — один открытый PR (book-to-guide): пачки одной книги в двух PR сбивали очередь мержа.
+      - name: книга — один PR
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-book-pr-topic.mjs
+      # Одна карточка issue — один открытый PR (process.md): #1840 — четыре карточки сделаны дважды.
+      - name: карточка — один PR
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/check-issue-card-pr.mjs
       # Один маршрут — один контроллер (аудит: найдены живые дубли маршрутов
       # с разъехавшейся privacy-логикой).
       - run: node scripts/check-route-collisions.mjs
@@ -533,7 +545,7 @@ jobs:
       - id: scope
         name: дифф только из документов или контента справочника?
         run: node scripts/ci-docs-only.mjs --skip-guide-content
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
           node-version: 22
@@ -720,6 +732,7 @@ jobs:
           npx jest --config ./test/jest-e2e.json --runInBand
           test/raw-sql-live-stats.e2e-spec.ts test/raw-sql-live-infra.e2e-spec.ts
           test/raw-sql-live-admin-stats.e2e-spec.ts test/raw-sql-live-admin-analytics.e2e-spec.ts
+          test/raw-sql-live-admin-aggregates.e2e-spec.ts
           test/broadcast-reaper-live.e2e-spec.ts
           test/raw-sql-live-meta-breakdown.e2e-spec.ts
       # Аудит 2026-10: statement_timeout пула — параметр доходит до каждой
@@ -749,7 +762,7 @@ jobs:
           npx jest --config ./test/jest-e2e.json --runInBand
           test/app-ownership.e2e-spec.ts test/app-ownership-sweep.e2e-spec.ts
           test/app-ownership-sweep-2.e2e-spec.ts test/app-ownership-sweep-3.e2e-spec.ts
-          test/therapy-ownership.e2e-spec.ts test/therapy-ownership-2.e2e-spec.ts test/therapy-web-client.e2e-spec.ts test/therapy-plan.e2e-spec.ts test/therapy-path.e2e-spec.ts test/guide-marks.e2e-spec.ts
+          test/therapy-ownership.e2e-spec.ts test/therapy-ownership-2.e2e-spec.ts test/therapy-web-client.e2e-spec.ts test/therapy-plan.e2e-spec.ts test/therapy-path.e2e-spec.ts test/therapy-path-templates.e2e-spec.ts test/guide-marks.e2e-spec.ts
           test/client-booking-ownership.e2e-spec.ts
           test/app-auth.e2e-spec.ts test/public-quizzes.e2e-spec.ts
           test/phrase-check-ownership.e2e-spec.ts test/subscription-mine-ownership.e2e-spec.ts
@@ -763,6 +776,7 @@ jobs:
           test/merge-client-join-race.e2e-spec.ts
           test/merge-therapist-fold.e2e-spec.ts
           test/merge-unique-rules.e2e-spec.ts
+          test/merge-app-activity.e2e-spec.ts
           test/account-export-ownership.e2e-spec.ts
           test/therapy-remove-client.e2e-spec.ts
           test/therapy-relation-end.e2e-spec.ts
@@ -864,7 +878,7 @@ jobs:
       - id: scope
         name: дифф только из документов или контента справочника?
         run: node scripts/ci-docs-only.mjs --skip-guide-content
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
           node-version: 22
@@ -914,7 +928,7 @@ jobs:
       - id: scope
         name: дифф только из документов?
         run: node scripts/ci-docs-only.mjs
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -1051,6 +1065,14 @@ jobs:
       # shared/src.
       - run: node scripts/check-history-sheet.mjs
         if: steps.scope.outputs.docs_only != 'true'
+      # Лист с useHistorySheet держит фокус: FocusTrap/useDialogA11y/оболочка, иначе Tab уходит
+      # в фон. Долг — scripts/sheet-focus-trap-baseline.json { файл: причина }, убывает.
+      - run: node scripts/check-sheet-focus-trap.mjs
+        if: steps.scope.outputs.docs_only != 'true'
+      # Каждый полноэкранный лист стоит в реестре экранов webapp/src/screens/screenRegistry.ts
+      # (сценарий открытия для дизайн-прохода); долг — scripts/screen-registry-baseline.json, убывает.
+      - run: node scripts/check-screen-registry.mjs
+        if: steps.scope.outputs.docs_only != 'true'
       # «Показ экрана» в кабинете: .tsx с именем клиента или списком клиентов импортирует
       # примитив (appShell/screenShareMode, ScreenShareHidden) или классифицирован в
       # scripts/screen-share-names-baseline.json (route | open-client | not-cabinet). Без --update.
@@ -1083,7 +1105,7 @@ jobs:
       - id: scope
         name: дифф только из документов или контента справочника?
         run: node scripts/ci-docs-only.mjs --skip-guide-content
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
           node-version: 22
@@ -1115,7 +1137,7 @@ jobs:
       - id: scope
         name: дифф только из документов?
         run: node scripts/ci-docs-only.mjs
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -1161,7 +1183,7 @@ jobs:
       - id: scope
         name: дифф только из документов?
         run: node scripts/ci-docs-only.mjs
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
           node-version: 22
@@ -1215,7 +1237,7 @@ jobs:
       - id: scope
         name: дифф только из документов?
         run: node scripts/ci-docs-only.mjs
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
           node-version: 22
@@ -1238,6 +1260,8 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
       - run: npm run build --prefix game
         if: steps.scope.outputs.docs_only != 'true'
+      # Справочник: выборка листов (каждый 6-й и первый каждой вкладки) — e2e-browser/guide-walk.spec.ts; полный обход — nightly.yml.
+      # Реестр экранов: каждая 4-я запись открывается своими шагами — e2e-browser/screen-registry.spec.ts; все — nightly.yml.
       - name: браузерный smoke прод-сборки (Chromium и WebKit)
         if: steps.scope.outputs.docs_only != 'true'
         run: npx playwright test
@@ -1290,7 +1314,7 @@ jobs:
       - id: scope
         name: дифф только из документов?
         run: node scripts/ci-docs-only.mjs
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
           node-version: 22

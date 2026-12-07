@@ -16,15 +16,12 @@ describe('ClientListHero', () => {
     rerender(<ClientListHero counts={counts(6, 3)} formVisible={false} onToggle={() => {}} />);
     expect(container.querySelector('.tc-counts')?.textContent).toBe('6 в работе\u00a0· 3 встречи сегодня');
   });
-  it('кнопка зовёт onToggle и отражает открытую форму; залитая только при закрытой форме', () => {
+  it('кнопка зовёт onToggle; при открытой форме её нет — закрывает «Отмена» формы', () => {
     const onToggle = vi.fn();
     const { rerender } = render(<ClientListHero counts={counts(1)} formVisible={false} onToggle={onToggle} />);
-    const btn = () => screen.getByRole('button', { name: /Новый клиент/ });
-    expect(btn().className).not.toContain('ds-btn--secondary');
-    fireEvent.click(btn());
+    fireEvent.click(screen.getByRole('button', { name: /Новый клиент/ }));
     expect(onToggle).toHaveBeenCalledTimes(1);
     rerender(<ClientListHero counts={counts(1)} formVisible onToggle={onToggle} />);
-    expect(btn().getAttribute('aria-expanded')).toBe('true');
-    expect(btn().className).toContain('ds-btn--secondary');
+    expect(screen.queryByRole('button', { name: /Новый клиент/ })).toBeNull();
   });
 });

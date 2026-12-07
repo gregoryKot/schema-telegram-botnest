@@ -12,17 +12,9 @@ import type { Tr } from './types';
 const COPY = 0.8;
 const COPY_WORDS = 8;
 
-/** Пары режимов с общим текстом: число совпавших предложений, только вниз. */
-const BASELINE: Record<string, number> = {
-  // Задание «Критик или забота?» и мысль «в Критике есть здоровая часть» — один текст на три критикующих режима.
-  'demanding_critic~guilt_critic': 3,
-  'demanding_critic~punitive_critic': 5,
-  'guilt_critic~punitive_critic': 3,
-  // Один образец Арнтц (гл. 2.1.3) на оба режима капитуляции.
-  'compliant_surrenderer~helpless_surrenderer': 3,
-  // Интервью режима на стуле — один приём Арнтц (5.3.1) в двух режимах копинга.
-  'angry_protector~overcontroller': 1,
-};
+/** Пары режимов с общим текстом: число совпавших предложений, только вниз. Общий материал группы живёт
+ *  в одном режиме, остальные дают свою формулировку и «см. «Режим»». */
+const BASELINE: Record<string, number> = {};
 
 type S = { mode: string; text: string };
 

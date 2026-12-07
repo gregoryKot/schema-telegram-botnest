@@ -318,6 +318,8 @@ function makeFullPrisma(
         return c ? { sharedWithClientAt: c.sharedWithClientAt ?? null } : null;
       }),
     },
+    // «Мой терапевт» клиента: показал ли терапевт путь терапии (здесь — нет).
+    therapyPath: { findUnique: jest.fn(async () => null) },
     user: {
       findUnique: async ({ where }: any) => findUser(where.id),
     },
@@ -579,6 +581,7 @@ describe('getRelation — статус связи для терапевта и �
       nextSession: '2026-08-01',
       meetingDays: [],
       conceptSharedAt: null,
+      pathShown: false,
     });
     // CLIENT терапевтом не выступает — связи со стороны терапевта не ищутся
     // вовсе (A-3): findFirst не зовётся, единственный запрос — findMany по
@@ -686,6 +689,7 @@ describe('getRelation — статус связи для терапевта и �
       nextSession: '2026-11-01',
       meetingDays: [],
       conceptSharedAt: null,
+      pathShown: false,
     });
   });
 

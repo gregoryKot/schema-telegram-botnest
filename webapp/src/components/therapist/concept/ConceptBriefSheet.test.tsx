@@ -66,8 +66,8 @@ function Harness() {
   return <ClientConceptTab detail={detail} onOpenCanvas={() => {}} />;
 }
 
-async function openTab() {
-  mockApi.getConceptualization.mockResolvedValue(concept());
+async function openTab(c: object = concept()) {
+  mockApi.getConceptualization.mockResolvedValue(c);
   render(<MemoryRouter><Harness /></MemoryRouter>);
   await screen.findByRole('button', { name: 'Ещё действия' });
 }
@@ -152,10 +152,22 @@ describe('ClientConceptTab: экран «Главное»', () => {
     expect(within(sheet()!).getByText(/Ни один блок не выбран/)).toBeTruthy();
   });
 
+  it('все выбранные блоки пусты — «зачем» и одно действие, оно закрывает лист к полям вкладки', async () => {
+    await openTab({
+      ...concept(), schemaIds: [], modeIds: [], earlyExperience: null, goals: null, modeTransitions: null,
+      modeLinks: [], schemaLinks: [],
+    });
+    openBrief();
+    expect(within(sheet()!).queryAllByRole('region')).toHaveLength(0);
+    expect(within(sheet()!).getByText('Концептуализация пока пустая')).toBeTruthy();
+    expect(within(sheet()!).queryByText(/Пока пусто/)).toBeNull();
+    fireEvent.click(within(sheet()!).getByRole('button', { name: 'Заполнить концептуализацию' }));
+    expect(sheet()).toBeNull();
+  });
+
   it('черновик сильнее сервера: правка цели во вкладке видна в «Главном»', async () => {
     await openTab();
-    fireEvent.click(screen.getByRole('tab', { name: 'Запрос и цели' }));
-    fireEvent.click(screen.getByRole('button', { name: /(Изменить|Добавить): Цели схема-терапии/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^(Изменить|Добавить): Цель$/ }));
     fireEvent.change(screen.getByPlaceholderText(/Что должно измениться/), { target: { value: 'Вернуть злость' } });
     openBrief();
     expect(within(card('Цели терапии')).getByText('Вернуть злость')).toBeTruthy();

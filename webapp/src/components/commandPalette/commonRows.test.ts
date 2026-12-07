@@ -12,7 +12,7 @@ const ARTICLES = [article(1, 'Что такое схема', 'Откуда бе�
 const run = () => ({ section: vi.fn(), path: vi.fn(), setting: vi.fn(), logout: vi.fn(), quick: vi.fn(), toggleMode: vi.fn() });
 const input = (over: object = {}) => ({
   query: '', tr, therapist: false, therapistMode: false, screenShare: false, clients: [], guide: null,
-  own: { tasks: [], plans: [] }, articles: ARTICLES, recent: [], assign: null, run: run(), ...over,
+  own: { tasks: [], plans: [] }, casework: [], articles: ARTICLES, recent: [], assign: null, run: run(), ...over,
 }) as unknown as PaletteInput;
 const CABINET = { therapist: true, therapistMode: true };
 const inGroup = (group: string, over: object) => buildPaletteRows(input(over)).filter((r) => r.group === group);
@@ -31,6 +31,12 @@ describe('настройки', () => {
       expect(inGroup(GROUP.settings, { query: 'тихие часы', ...over }).map((r) => r.key)).toEqual(['setting:s-notifications']);
       expect(inGroup(GROUP.settings, { query: 'удалить аккаунт', ...over })[0].key).toBe('setting:s-data');
     }
+  });
+
+  it('лист «Профиль» ищется частями, без своей строки', () => {
+    const keys = inGroup(GROUP.settings, { query: 'имя', ...CABINET }).map((r) => r.key);
+    expect(keys).toContain('setting:s-name');
+    expect(keys).not.toContain('setting:s-profile');
   });
 
   it('«настройки» — первым весь лист, в группе не больше лимита', () => {

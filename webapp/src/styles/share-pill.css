@@ -1,0 +1,8 @@
+/* Компактная «Поделиться» (SharePillButton): квадрат ds-btn 44×44 на тихой подложке акцента. */
+.ds-btn.share-pill { width: 44px; padding: 0; flex-shrink: 0; }
+.ds-btn.share-pill:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--accent);
+}
+.ds-btn.share-pill:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, transparent); }

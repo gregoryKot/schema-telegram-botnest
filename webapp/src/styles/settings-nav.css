@@ -6,46 +6,50 @@
   /* Планшет (768–1023): одна колонка во всю ширину листа, без потолка; поля как у страниц кабинета. */
   .settings-content-inner.st-inner { padding: 32px clamp(24px, 4vw, 56px) 80px; }
 }
-/* Боковое оглавление — с 1024: на планшете (768–1023) рядом с сайдбаром оно оставляло колонке ~250px. */
-@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
-  .settings-sidenav { display: flex !important; }
-}
-
-/* ─── Оглавление: пункты текстом на тонкой линии, у читаемого раздела — черта акцента (как .lt-tab) ─── */
+/* ─── Оглавление (SettingsSideNav): уже 1024 — полоса вкладок над листами, с 1024 — колонка слева.
+   У пункта — метка оттенка его листа; у читаемого раздела — черта акцента (как .lt-tab). ─── */
+.st-body { flex-direction: column; }
 .settings-sidenav {
-  display: none; /* hidden on mobile */
-  flex-direction: column;
-  width: 200px;
-  flex-shrink: 0;
-  box-sizing: border-box;
-  border-right: 1px solid var(--line);
-  padding: 44px 16px 24px 24px;
-  overflow-y: auto;
+  display: flex; flex-shrink: 0; gap: 18px; box-sizing: border-box; padding: 0 16px;
+  overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--paper-sunk);
 }
+.settings-sidenav::-webkit-scrollbar { display: none; }
 .settings-sidenav-item {
-  display: block; width: 100%; box-sizing: border-box; min-height: 34px; text-align: left;
-  padding: 7px 0 7px 14px; background: none; border: none; box-shadow: inset 1px 0 0 var(--panel-line);
-  font: 500 13px/1.4 var(--sans); color: var(--text-muted); cursor: pointer; transition: color .12s, box-shadow .12s;
+  display: inline-flex; align-items: center; flex-shrink: 0; min-height: 44px; box-sizing: border-box; padding: 0 2px; margin-bottom: -1px;
+  background: none; border: none; border-bottom: 2px solid transparent; white-space: nowrap;
+  font: 500 14px/1.2 var(--sans); color: var(--text-sub); cursor: pointer; transition: color .12s, border-color .12s;
 }
 .settings-sidenav-item:hover { color: var(--text); }
-.settings-sidenav-item[aria-current] { color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
-.settings-sidenav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-4); }
-@media (pointer: coarse) { .settings-sidenav-item { min-height: 44px; } }
-
-/* ─── Компьютер (≥1024): лист во всю ширину холста с потолком, секция — журнальный разворот ───
-   Слева (треть) — ярлык капсом и пояснение, справа — строки и поля; секции через линию во всю ширину. */
-@media (min-width: 1024px) {
-  .settings-content-inner { max-width: 1200px; }
-  .settings-content-inner.st-inner { padding: 40px clamp(32px, 4vw, 56px) 80px; }
-  .settings-content-inner.st-inner--sub { max-width: 720px; }
-  /* Пункт оглавления докручивает и последние группы заголовком к верху: запас снизу — высота окна без шапки и группы. */
-  .settings-content-inner.st-inner:not(.st-inner--sub) { gap: 0; padding-bottom: clamp(80px, calc(100vh - 300px), 900px); }
-  .settings-content-inner.st-inner:not(.st-inner--sub) > .st-h { margin-bottom: 24px; }
-  .settings-content-inner.st-inner:not(.st-inner--sub) > .st-section {
-    padding: 22px 0 30px; border-top: 1px solid var(--panel-line);
-  }
-  .settings-content-inner.st-inner:not(.st-inner--sub) > .st-section > .st-sec-head { padding: 14px 0 0; border-bottom: none; }
-  /* Подэкран узкий (720): разворот не нужен, секция колонкой. */
-  .st-inner--sub .st-section.ds-spread { display: block; }
-  .settings-content-inner.st-inner:not(.st-inner--sub) .st-hint { margin-top: 8px; max-width: 34ch; }
+.settings-sidenav-item[aria-current] { color: var(--text); border-bottom-color: var(--accent); }
+/* Телефон: у пункта на ленте нет боковых полей — кольцо (как у .lt-tab) внутрь по высоте и наружу по ширине. */
+.settings-sidenav-item { position: relative; }
+.settings-sidenav-item:focus-visible { outline: none; }
+.settings-sidenav-item:focus-visible::after {
+  content: ''; position: absolute; inset: var(--space-4) calc(-1 * var(--space-6)); border: 2px solid var(--accent); border-radius: var(--r-6); pointer-events: none;
 }
+.st-nav-mark { display: none; flex-shrink: 0; width: 10px; height: 10px; margin-right: 10px; border-radius: 3px; background: oklch(0.86 0.06 var(--h)); }
+
+@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
+  .st-body { flex-direction: row; }
+  .settings-sidenav {
+    flex-direction: column; gap: 0; width: 220px; padding: 56px 16px 24px 32px; overflow-x: visible; overflow-y: auto; border-bottom: 0;
+  }
+  .settings-sidenav-item {
+    display: flex; width: 100%; min-height: 36px; padding: var(--space-8) var(--space-6) var(--space-8) 14px; margin: 0; border-bottom: 0; text-align: left;
+    white-space: normal; /* длинный пункт («Стать специалистом») — в две строки, не под кольцо */
+    box-shadow: inset 1px 0 0 var(--paper-sunk); font: 400 14px/1.2 var(--sans);
+  }
+  .settings-sidenav-item[aria-current] { box-shadow: inset 2px 0 0 var(--accent); }
+  .settings-sidenav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-4); }
+  .settings-sidenav-item:focus-visible::after { content: none; }
+  .st-nav-mark { display: inline-block; }
+  .settings-content-inner.st-inner { padding: 48px clamp(32px, 4vw, 56px) 80px; }
+  .settings-content-inner.st-inner--sub { max-width: 720px; }
+  /* Пункт оглавления докручивает и последние листы заголовком к верху: запас снизу — высота окна без шапки и листа. */
+  .settings-content-inner.st-inner:not(.st-inner--sub) { gap: 16px; padding-bottom: clamp(80px, calc(100vh - 300px), 900px); }
+  .settings-content-inner.st-inner:not(.st-inner--sub) > .st-h { margin-bottom: 24px; }
+}
+/* Колонка листов рядом с оглавлением (макет v2: ~760 при 1280). */
+@media (min-width: 1024px) { .settings-content-inner { max-width: 840px; } }
+/* Подэкран держит пустую колонку оглавления: на телефоне полосы под ней нет. */
+@media (max-width: 1023px) { .settings-sidenav:empty { display: none; } }

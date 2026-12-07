@@ -8,6 +8,7 @@ import {
   type CrawlerSite,
   type CrawlerVisitMeta,
 } from './crawler-visit.meta';
+import { createCrawlerMisses } from './crawler-misses';
 
 /**
  * Счётчик заходов роботов нейросетей и поисковиков (GEO.md: «кто из краулеров
@@ -63,6 +64,7 @@ export function crawlerOutcome(status: number): CrawlerOutcome {
 
 export function createCrawlerCounter() {
   let counts = new Map<string, CrawlerVisitMeta>();
+  const misses = createCrawlerMisses();
 
   const add = (m: CrawlerVisitMeta) => {
     const key = `${m.bot}|${m.page}|${m.site}`;
@@ -81,6 +83,7 @@ export function createCrawlerCounter() {
     const m = emptyCrawlerMeta(bot, crawlerPage(path), crawlerSite(hostname));
     m.hits = 1;
     m[crawlerOutcome(status)] = 1;
+    if (m.missing) misses.note(bot, m.site, path);
     add(m);
   }
 
@@ -105,14 +108,12 @@ export function createCrawlerCounter() {
     for (const r of rows) add(r);
   }
 
-  return { middleware, record, drain, absorb };
+  return { middleware, record, drain, absorb, drainMisses: misses.drain };
 }
 
 const defaultCounter = createCrawlerCounter();
 
 /** Middleware для main.ts: сразу после clientIpSampler, до редиректов. */
 export const crawlerHitCounter = defaultCounter.middleware;
-export const crawlerHits = {
-  drain: defaultCounter.drain,
-  absorb: defaultCounter.absorb,
-};
+/** Сброс накопленного (CrawlerHitsService). */
+export const crawlerHits = defaultCounter;

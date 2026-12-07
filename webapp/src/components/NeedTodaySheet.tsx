@@ -20,6 +20,7 @@ import type { NeedId } from '../../../shared/src/needs/types';
 import { api } from '../api';
 import { useNotifyReach } from '../../../shared/src/settings/useNotifyReach';
 import { planStepHint } from '../../../shared/src/practices/planReminderCopy';
+import { FocusTrap } from './FocusTrap';
 
 const EXAMPLES_SHOWN = 4;
 
@@ -54,7 +55,7 @@ export function NeedTodaySheet({ need, value, yesterdayValue, onChange, onClose,
   const hue = NEED_HUE[need.id as NeedId];
 
   return (
-    <ExScreen
+    <FocusTrap label="Потребность сегодня"><ExScreen
       onBack={goBack}
       backLabel="Назад к трекеру"
       look={needLook(need.id as NeedId)}
@@ -146,6 +147,6 @@ export function NeedTodaySheet({ need, value, yesterdayValue, onChange, onClose,
           onSaved={() => { setShowPlan(false); onPlanSaved?.(need.id); goBack(); }}
         />
       )}
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

@@ -72,7 +72,7 @@ describe('ModeMapSelector — типы графических карт', () => {
     listModeMaps.mockResolvedValue([{ id: 1, title: 'А', kind: 'problem', createdAt: '', updatedAt: '' }]);
     getModeMap.mockResolvedValue(created(1, 'А', 'problem'));
     await act(async () => { render(<ModeMapSelector clientId={4} />); });
-    fireEvent.click(screen.getByText('Новая карта'));
+    fireEvent.click(screen.getByRole('button', { name: /Новая карта/ }));
     const menu = document.querySelector('.mm2-kind-menu') as HTMLElement;
     expect(within(menu).getAllByRole('button').map(b => b.querySelector('.mm2-kind-name')?.textContent)).toEqual([
       'Концептуализация', 'Карта режимов', 'Карта ситуации', 'Карта пары', 'Свободный холст',
@@ -109,7 +109,7 @@ describe('ModeMapSelector — типы графических карт', () => {
     listModeMaps.mockResolvedValue([{ id: 1, title: 'А', kind: 'problem', createdAt: '', updatedAt: '' }]);
     getModeMap.mockResolvedValue(created(1, 'А', 'problem'));
     await act(async () => { render(<ModeMapSelector clientId={4} />); });
-    fireEvent.click(screen.getByText('Новая карта'));
+    fireEvent.click(screen.getByRole('button', { name: /Новая карта/ }));
     expect(document.querySelector('.mm2-kind-menu .mm2-kinds-note')?.textContent).toBe(LINK_NOTE);
   });
 

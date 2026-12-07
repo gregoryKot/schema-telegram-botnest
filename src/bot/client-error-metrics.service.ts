@@ -52,13 +52,17 @@ export class ClientErrorMetricsService {
     // Один проход FILTER'ами вместо GROUP BY: секций и площадок — известный
     // список (CLIENT_ERROR_SECTIONS), по колонкам проще тестировать.
     // Тип строки — client-error-metrics.row.ts: опечатка в ключе ломает tsc.
+    // side/cause — client-error-side.ts; вход считается без «не нашей» стороны,
+    // строки до разметки (без side) — как наши.
     const [row] = await this.prisma.$queryRaw<ClientErrorMetricsRow[]>`
       SELECT
         count(*) FILTER (WHERE "createdAt" >= ${since1})::bigint AS total_day,
         count(*)::bigint AS total_week,
         count(*) FILTER (WHERE meta->>'section' = 'auth'
+                           AND COALESCE(meta->>'side', 'ours') = 'ours'
                            AND "createdAt" >= ${since1})::bigint AS auth_day,
-        count(*) FILTER (WHERE meta->>'section' = 'auth')::bigint AS auth_week,
+        count(*) FILTER (WHERE meta->>'section' = 'auth'
+                           AND COALESCE(meta->>'side', 'ours') = 'ours')::bigint AS auth_week,
         count(*) FILTER (WHERE meta->>'section' = 'login')::bigint AS login_week,
         count(*) FILTER (WHERE meta->>'section' = 'today')::bigint AS today_week,
         count(*) FILTER (WHERE meta->>'section' = 'diary')::bigint AS diary_week,
@@ -74,7 +78,18 @@ export class ClientErrorMetricsService {
         count(*) FILTER (WHERE meta->>'source' = 'webapp')::bigint AS webapp_week,
         count(*) FILTER (WHERE meta->>'source' = 'miniapp')::bigint AS miniapp_week,
         COALESCE(sum((meta->>'suppressed')::int), 0)::bigint AS repeats_week,
-        count(*) FILTER (WHERE meta->>'unlogged' = 'true')::bigint AS unlogged_week
+        count(*) FILTER (WHERE meta->>'unlogged' = 'true')::bigint AS unlogged_week,
+        count(*) FILTER (WHERE COALESCE(meta->>'side', 'ours') = 'ours'
+                           AND "createdAt" >= ${since1})::bigint AS ours_day,
+        count(*) FILTER (WHERE COALESCE(meta->>'side', 'ours') = 'ours')::bigint AS ours_week,
+        count(*) FILTER (WHERE meta->>'cause' = 'unknown')::bigint AS unknown_week,
+        count(*) FILTER (WHERE meta->>'cause' = 'network')::bigint AS network_week,
+        count(*) FILTER (WHERE meta->>'cause' = 'timeout')::bigint AS timeout_week,
+        count(*) FILTER (WHERE meta->>'cause' = 'http4xx'
+                           AND meta->>'side' = 'theirs')::bigint AS http4xx_theirs_week,
+        count(*) FILTER (WHERE meta->>'cause' = 'stale_chunk')::bigint AS stale_chunk_week,
+        count(*) FILTER (WHERE meta->>'cause' = 'auth_user')::bigint AS auth_user_week,
+        count(*) FILTER (WHERE meta->>'cause' = 'server_reported')::bigint AS server_reported_week
       FROM "AnalyticsEvent"
       WHERE "userId" IS NULL
         AND "name" = 'client_error'
@@ -105,6 +120,17 @@ export class ClientErrorMetricsService {
       },
       repeatsWeek: n(row?.repeats_week),
       unloggedWeek: n(row?.unlogged_week),
+      oursDay: n(row?.ours_day),
+      oursWeek: n(row?.ours_week),
+      unknownWeek: n(row?.unknown_week),
+      theirsWeek: {
+        network: n(row?.network_week),
+        timeout: n(row?.timeout_week),
+        http4xx: n(row?.http4xx_theirs_week),
+        stale_chunk: n(row?.stale_chunk_week),
+        auth_user: n(row?.auth_user_week),
+        server_reported: n(row?.server_reported_week),
+      },
     };
   }
 }

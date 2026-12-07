@@ -13,6 +13,7 @@ export const buildPracticeSituations: PracticeNotesBuilder = (tr) => [
   ...buildPracticeSuicidal(tr),
   {
     id: 'romance_and_partner',
+    divergenceIds: ['client_in_love'],
     group: 'hard',
     title: 'Влюблённость в терапевта и партнёр за кадром',
     summary:

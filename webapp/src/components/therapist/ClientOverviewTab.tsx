@@ -9,9 +9,11 @@ import { OverviewAside } from './OverviewAside';
 import { OverviewBetween } from './OverviewBetween';
 import { OverviewLastSession } from './OverviewLastSession';
 import { OverviewStatus } from './OverviewStatus';
-import { OverviewTasks } from './OverviewTasks';
-import { isOverviewEmpty, planBlock } from './overviewWorkModel';
+import { OverviewTasks } from './OverviewTasks'; import { useOpenCardObject } from './clientObjectParam';
+import { isOverviewEmpty, overviewPathText, planBlock } from './overviewWorkModel';
+import { usePath } from './plan/path/usePath';
 import { usePlanItems } from './plan/usePlanItems';
+import { todayStr } from '../../utils/format';
 import '../../styles/therapist-tabs.css';
 import '../../styles/therapist-sessions-tasks.css';
 import '../../styles/therapist-card.css';
@@ -24,13 +26,15 @@ interface Props {
 }
 
 // «Обзор» карточки клиента (стиль D) — брифинг перед встречей: строка статуса, слева работа (лист «Прошлая сессия»,
-// задания), справа записи клиента и справка (цель, план, свёртки). Блок без данных не рисуется. Раскладка — client-overview.css.
+// задания, записи клиента), справа справка (цель, план работы, свёртки). Блок без данных не рисуется. Раскладка — client-overview.css.
 export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const { localConcept, concept, activeSchemaIds, activeModeIds, notes, clientDiary, clientTasks, setClientTab } = detail;
+  const openObject = useOpenCardObject();
   const goals = (localConcept.goals || concept?.goals) as string | undefined;
   const [memoOpen] = useMemoOpen(selectedClient, detail);
   const planItems = usePlanItems(selectedClient.telegramId);
   const plan = planBlock(planItems.items, planItems.failed);
+  const path = overviewPathText(usePath(selectedClient.telegramId).path, todayStr());
   const isEmpty = isOverviewEmpty({ goals: !!goals, schemas: activeSchemaIds.length, modes: activeModeIds.length, notes: notes.length, diary: clientDiary.length, tasks: clientTasks.length, plan });
   const memo = <ClientMemoCard key={String(selectedClient.telegramId)} client={selectedClient} detail={detail} open={memoOpen} />;
 
@@ -40,17 +44,18 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
       {isEmpty ? (
         <div className="tb-col">
           <PaperEmpty art={Talk}>Сюда попадут прошлая сессия, задания и записи клиента.</PaperEmpty>
-          <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setClientTab('concept')}>Заполнить концептуализацию</button>
+          <button type="button" className="ds-link" onClick={() => setClientTab('concept')}>Заполнить концептуализацию</button>
           {memoOpen && <div className="tcp-folds">{memo}</div>}
         </div>
       ) : (
-        <>
-          <div className="tb-col">
+        <div className="tcp-blank tcp-blank--lead">
+          <div className="tcp-blank-col">
             <OverviewLastSession notes={notes} />
-            <OverviewTasks tasks={clientTasks} onAll={() => setClientTab('tasks')} />
+            <OverviewTasks tasks={clientTasks} onAll={() => setClientTab('tasks')} onAssign={() => detail.setShowAssign(true)} onOpen={(id) => { openObject('tasks', id); setClientTab('tasks'); }} />
+            {!isVirtualClient(selectedClient) && <OverviewBetween detail={detail} />}
           </div>
-          <OverviewAside detail={detail} goals={goals} plan={plan} memo={memo} between={!isVirtualClient(selectedClient) && <OverviewBetween detail={detail} />} />
-        </>
+          <OverviewAside detail={detail} goals={goals} plan={plan} path={path} memo={memo} />
+        </div>
       )}
     </div>
   );

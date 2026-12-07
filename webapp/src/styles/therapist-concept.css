@@ -6,17 +6,13 @@
 /* Колонка вкладки — ширина списка справочника (.gr-column): шапка, статус, вкладки и содержимое кончаются на одной вертикали. */
 .tcp-col { width: 1120px; max-width: 100%; min-width: 0; }
 .tcp-panel { padding-top: 16px; }
-/* «Коротко» — во всю колонку (цикл в ряд); остальные разделы и панели «⋯» — шириной списка справочника. */
-.tcp-panel > :not(.tcp-brief), .tcp-col > .tcp-extra { max-width: 690px; }
-/* Список зажат 690px, а контейнерный запрос ≥1080 считается по широкому предку: три плитки по ~220px рвут заголовок — здесь две. */
-@container (min-width: 1080px) {
-  .tcp-panel .gr-list--cards .gr-rows, .tcp-panel .gr-list--tiles .gr-rows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* Бланк — во всю колонку; панели «⋯» и пустое состояние — шириной списка справочника. */
+.tcp-panel > .tcp-empty, .tcp-col > .tcp-extra { max-width: 690px; }
 /* Пункт меню: иконка действия слева, справа название и подсказка под ним (подсказка переносится): ширина 220 — у .ds-menu, тап-цель 44 — у .ds-menu-item. */
 .tcp-menu .ds-menu-item { align-items: flex-start; gap: 8px; padding: 8px 10px; line-height: 1.3; }
 .tcp-menu-icon { margin-top: 1px; color: var(--text-sub); }
 .tcp-menu-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tcp-menu-hint { font-size: 11px; line-height: 1.35; color: var(--text-faint); white-space: normal; }
+.tcp-menu-hint { font-size: var(--fs-caption); line-height: 1.35; color: var(--text-faint); white-space: normal; }
 /* Сверка с YSQ или история версий из меню «Ещё действия»: панель под вкладкой, сверху линия. */
 .tcp-extra { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--panel-line); display: flex; flex-direction: column; gap: 16px; }
 /* «Ещё N» сверки с YSQ: короткая ссылка, зона нажатия 44×44. */
@@ -31,7 +27,7 @@
 .tcp-brief-pick { margin-bottom: 28px; padding-bottom: 6px; border-bottom: 1px solid var(--paper-sunk); } /* разделитель — --paper-sunk, не --line (oneStyle.test) */
 /* «Что показывать» — строка слов, не пилюли: выбранное — цвет текста и линия под словом, остальное — приглушённый текст. */
 .tcp-brief-opts { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.tcp-brief-opt { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--text-sub); cursor: pointer; }
+.tcp-brief-opt { min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-body); color: var(--text-sub); cursor: pointer; }
 .tcp-brief-opt > span { padding-bottom: 4px; border-bottom: 2px solid transparent; }
 .tcp-brief-opt:hover { color: var(--text); }
 .tcp-brief-opt.is-on { color: var(--text); }
@@ -43,121 +39,46 @@
 .tcp-brief-col { flex: 1 1 0; min-width: 0; max-width: 560px; display: flex; flex-direction: column; gap: 32px; }
 .tcp-brief-card { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--panel-line); }
 .ds-label.tcp-brief-label { margin: 0; color: var(--text-sub); }
-.tcp-brief-text { font-size: 17px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tcp-brief-text { font-size: var(--fs-body); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tcp-brief-none { color: var(--text-sub); }
 /* Пустые блоки — одной тихой строкой под заполненными, а не «—» в каждом. */
 .tcp-brief-quiet { margin: 0; color: var(--text-sub); }
 .tcp-brief-grid + .tcp-brief-quiet { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
-.tcp-brief-card .cg-line { font-size: 17px; }
-.tcp-brief-card .cg-caption { font-size: 15px; }
+/* Все блоки пусты: «зачем» и одно действие, колонкой чтения. */
+.tcp-brief-blank { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; max-width: 65ch; margin-top: 24px; }
+.tcp-brief-card .cg-line { font-size: var(--fs-body); }
+.tcp-brief-card .cg-caption { font-size: var(--fs-small); }
 .tcp-brief-modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 /* Режим — та же черта оттенка группы, что у домена схем. */
-.tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; padding: 1px 0 1px 14px; border-left: 3px solid var(--panel-line); font-size: 17px; line-height: 1.45; }
+.tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; padding: 1px 0 1px 14px; border-left: 3px solid var(--panel-line); font-size: var(--fs-body); line-height: 1.45; }
 .tcp-brief-mode-head > b { margin-right: 8px; }
 .tcp-brief-mode-text { color: var(--text-sub); }
-.tcp-brief-mode .ds-sub { font-size: 15px; color: var(--text-sub); }
+.tcp-brief-mode .ds-sub { font-size: var(--fs-small); color: var(--text-sub); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-brief-pick { margin-bottom: 20px; }
   .tcp-brief-opts { gap: 0 18px; }
   .tcp-brief-grid { gap: 28px; }
 }
-/* «Схемы», «Режимы»: карточки групп справочника; строка записи — название и слова клиента одной строкой. */
-.gr-fold-body .gr-leaf.gr-leaf--record { min-height: 56px; }
-.gr-leaf--record .ds-list-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; font-size: 13px; line-height: 1.4; color: var(--text-sub); }
-.ds-link.tcp-add, .ds-link.tcp-guide-link { align-self: flex-start; min-height: 44px; font-size: 14px; color: var(--text-sub); }
+/* Выбор схем и режимов бланка и тихие «+». */
+.ds-link.tcp-add, .ds-link.tcp-guide-link { align-self: flex-start; min-height: 44px; font-size: var(--fs-small); color: var(--text-sub); }
 .tcp-picker { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
 .ds-btn.tcp-picker-done { align-self: flex-start; min-height: 44px; }
 
-/* «Коротко» в одном акценте: запрос serif крупно, цель тихо; цикл плашками — единственный цвет вкладки;
-   потребности двумя колонками между линиями; схемы и режимы — свёрнутыми строками с рамкой. */
-.tcp-brief { display: flex; flex-direction: column; gap: 28px; padding-top: 4px; }
-.tcp-lede { margin: 4px 0 0; max-width: 65ch; font: 400 26px/1.3 var(--serif); color: var(--text); }
-.tcp-goal { margin: 8px 0 0; max-width: 65ch; font-size: 14px; line-height: 1.5; color: var(--text-sub); }
-.tcp-goal > b { font-weight: 600; color: var(--text); }
-.ds-link.tcp-more { min-height: 44px; font-size: 13px; color: var(--text-sub); }
-.tcp-cycle { display: flex; align-items: stretch; gap: 28px; margin: 0; padding: 0; list-style: none; }
-.tcp-cycle-step { position: relative; display: flex; flex: 1 1 0; min-width: 0; }
-.tcp-cycle-step + .tcp-cycle-step::before {
-  content: '→'; content: '→' / ''; position: absolute; left: -28px; top: 50%; width: 28px; transform: translateY(-50%);
-  text-align: center; color: var(--text-faint);
-}
-.tcp-cycle-card {
-  display: flex; flex: 1 1 auto; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px 14px;
-  border: 0; border-radius: var(--r-12); font: inherit; color: var(--text); text-align: left;
-}
-.pp-paper.tcp-cycle-card { border-radius: var(--r-12); }
-.tcp-cycle-card--plain { background: var(--paper-tint); }
-button.tcp-cycle-card { cursor: pointer; transition: filter .12s; }
-@media (hover: hover) { button.tcp-cycle-card:hover { filter: brightness(.98); } }
-.tcp-cycle-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
-.ds-label.tcp-cycle-label { margin: 0; color: var(--text-sub); }
-.tcp-cycle-sign .pp-art--row { width: 36px; height: auto; }
-.tcp-cycle-title { margin-top: 6px; font: 500 17px/1.3 var(--serif); overflow-wrap: anywhere; }
-.tcp-cycle-sub { font-size: 13px; line-height: 1.4; color: var(--text-sub); overflow-wrap: anywhere; }
-.tcp-needs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-block: 1px solid var(--panel-line); }
-.tcp-needs-col { padding: 12px 0; min-width: 0; }
-.tcp-needs-col + .tcp-needs-col { padding-left: 20px; border-left: 1px solid var(--panel-line); }
-.ds-label.tcp-needs-head { margin: 0; color: var(--text-sub); }
-.tcp-needs-list { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 2px 0 0; padding: 0; list-style: none; }
-.tcp-need { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; font: 400 17px/1.4 var(--serif); color: var(--text); text-align: left; cursor: pointer; }
-span.tcp-need { cursor: default; }
-.tcp-need-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--text-ghost); }
-.tcp-folds { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
-.tcp-folds:empty { display: none; }
-.tcp-fold { border: 1px solid var(--panel-line); border-radius: var(--r-12); }
-.ds-list-row.tcp-fold-head {
-  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 12px 8px 18px; box-sizing: border-box;
-  border: 0; border-radius: var(--r-12); background: none; font: inherit; color: inherit; text-align: left; transition: background-color .12s;
-}
-@media (hover: hover) { .ds-list-row--hover.tcp-fold-head:hover { background: var(--paper-tint); } }
-.tcp-fold-label { display: flex; align-items: baseline; gap: 6px; }
-.tcp-fold-title { font: 500 19px/1.25 var(--serif); }
-.tcp-fold-count { font-size: 13px; color: var(--text-faint); }
-.tcp-fold-signs { display: flex; flex: 1 1 auto; gap: 8px; min-width: 0; margin-left: 8px; overflow: hidden; filter: grayscale(1); opacity: .75; }
-.tcp-fold-signs .pp-art--row { flex: none; width: 30px; height: auto; }
-.tcp-fold-sub { font-size: 13px; color: var(--text-faint); white-space: nowrap; }
-.ds-fold-chev.tcp-fold-chev { width: 44px; height: 44px; color: var(--text-sub); }
-.tcp-fold-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; padding: 4px 18px 8px; border-top: 1px solid var(--panel-line); }
-.tcp-fold-list { display: contents; }
-.tcp-fold-row {
-  display: flex; gap: 10px; min-height: 44px; padding: 12px 0; border: 0; border-bottom: 1px solid var(--paper-sunk);
-  background: none; font: inherit; color: var(--text); text-align: left; cursor: pointer;
-}
-@media (hover: hover) { .tcp-fold-row:hover .tcp-fold-row-title { color: var(--accent); } }
-.tcp-fold-row-sign { flex: none; width: 36px; filter: grayscale(1); opacity: .75; }
-.tcp-fold-row-sign .pp-art--row { width: 36px; height: auto; }
-.tcp-fold-row-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tcp-fold-row-title { font: 500 16px/1.3 var(--serif); }
-.tcp-fold-row-sub { max-width: 65ch; font-size: 13px; color: var(--text-sub); overflow-wrap: anywhere; }
-.tcp-fold-row-group { font-size: 12px; color: var(--text-faint); }
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tcp-lede { font-size: 22px; }
-  .tcp-cycle { flex-direction: column; gap: 24px; }
-  .tcp-cycle-step + .tcp-cycle-step::before { content: '↓'; content: '↓' / ''; left: 0; right: 0; top: -24px; width: auto; height: 24px; line-height: 24px; transform: none; }
-  .tcp-needs { grid-template-columns: minmax(0, 1fr); }
-  .tcp-needs-col + .tcp-needs-col { padding-left: 0; border-left: 0; border-top: 1px solid var(--panel-line); }
-  .ds-list-row.tcp-fold-head { gap: 10px; padding-left: 14px; }
-  .tcp-fold-sub { display: none; }
-  .tcp-fold-signs { gap: 2px; margin-left: 2px; }
-  .tcp-fold-signs .pp-art--row { width: 26px; }
-  .tcp-fold-body { grid-template-columns: minmax(0, 1fr); padding: 4px 14px 8px; }
-}
+.ds-link.tcp-more { min-height: 44px; font-size: var(--fs-small); color: var(--text-sub); }
 
 /* Пустая концептуализация: сцена, одна подсказка и одно действие. */
 .tcp-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding-top: 8px; }
 .tcp-empty-art { display: block; width: 160px; }
-.tcp-empty-text { margin: 0; max-width: 65ch; font-size: 17px; line-height: 1.6; color: var(--text); }
+.tcp-empty-text { margin: 0; max-width: 65ch; font-size: var(--fs-body); line-height: 1.6; color: var(--text); }
 .ds-btn.tcp-empty-btn { min-height: 44px; }
 
-/* «Запрос и цели» — плитки сразу (как «Потребности» справочника): бумага своего оттенка, знак, serif-название. */
-.tcp-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .pp-paper.tcp-tile { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 18px; border-radius: var(--r-16); }
 .tcp-tile-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; }
-.tcp-tile-title { margin: 0; font: 400 18px/1.25 var(--serif); color: var(--text); }
-.ds-link.tcp-tile-act { min-height: 44px; font-size: 14px; }
+.tcp-tile-title { margin: 0; font: 400 var(--fs-body)/1.25 var(--serif); color: var(--text); }
+.ds-link.tcp-tile-act { min-height: 44px; font-size: var(--fs-small); }
 .tcp-tile-body { display: flex; flex-direction: column; gap: 10px; padding-left: 58px; }
-.tcp-tile-text { margin: 0; max-width: 65ch; font-size: 16px; line-height: 1.55; color: var(--text); white-space: pre-wrap; }
-.tcp-tile-empty { margin: 0; max-width: 65ch; font-size: 14px; line-height: 1.5; color: var(--text-sub); }
+.tcp-tile-text { margin: 0; max-width: 65ch; font-size: var(--fs-body); line-height: 1.55; color: var(--text); white-space: pre-wrap; }
+.tcp-tile-empty { margin: 0; max-width: 65ch; font-size: var(--fs-small); line-height: 1.5; color: var(--text-sub); }
 
 /* «Заметки» — прежние разделы: подпись капителью над полем. */
 .tcp-notes { display: flex; flex-direction: column; gap: 20px; }
@@ -179,4 +100,54 @@ span.tcp-need { cursor: default; }
 .tcp-quiet { color: var(--text-sub); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-tile-body { padding-left: 0; }
+}
+
+/* «Бланк случая»: две колонки с широкого экрана, на телефоне разделы стопкой. */
+.tcp-blank { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px 56px; align-items: start; }
+.tcp-blank-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.tcp-blank-h { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--paper-sunk); margin-bottom: 14px; }
+.tcp-blank-h .pp-art { width: 28px; height: auto; flex: none; }
+.tcp-blank-h h3 { font: 400 var(--fs-heading)/1.2 var(--serif); margin: 0; color: var(--text); }
+.tcp-blank-tap { display: flex; flex-direction: column; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.tcp-blank-big { font: 400 var(--fs-heading)/1.4 var(--serif); max-width: 44ch; white-space: pre-line; overflow-wrap: anywhere; }
+.tcp-blank-line { display: block; font-size: var(--fs-body); line-height: 1.4; padding: 10px 0; border-top: 1px solid var(--paper-sunk); overflow-wrap: anywhere; }
+.tcp-blank-tap > .tcp-blank-line:first-child, .tcp-blank-needs li:first-child > .tcp-blank-line { border-top: 0; padding-top: 0; }
+.tcp-blank-needs { list-style: none; margin: 0; padding: 0; }
+button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-right: 0; border-bottom: 0; background: none; font-family: inherit; color: inherit; text-align: left; cursor: pointer; }
+.tcp-blank-status { font-size: var(--fs-small); color: var(--text-faint); }
+.tcp-blank-quiet { margin: 0; font-size: var(--fs-small); color: var(--text-faint); }
+.tcp-blank-edit { display: flex; flex-direction: column; gap: 12px; }
+.tcp-blank-concern { margin-top: 14px; }
+/* «Запрос из справочника» внутри бланка — тихая строка: без бумажной плитки и знака, название мелко, выбранное чипами-строкой. */
+.tcp-blank-concern .pp-paper.tcp-tile { padding: 0; gap: 2px; border-radius: 0; background: none; box-shadow: none; }
+.tcp-blank-concern .tcp-tile-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.tcp-blank-concern .tcp-tile-head > :first-child { display: none; }
+.tcp-blank-concern .tcp-tile-title { font-size: var(--fs-small); line-height: 1.3; color: var(--text-sub); }
+.tcp-blank-concern .ds-link.tcp-tile-act { font-size: var(--fs-small); }
+.tcp-blank-concern .tcp-tile-body { padding-left: 0; gap: 4px; }
+.tcp-blank-concern .tcp-tile-empty { font-size: var(--fs-small); color: var(--text-faint); }
+.ds-label.tcp-blank-notes { margin: 0 0 8px; color: var(--text-sub); }
+.tcp-blank-sch { display: grid; grid-template-columns: 30px minmax(0, 1fr); column-gap: 12px; align-items: start; width: 100%; min-height: 44px; padding: 10px 0; border: 0; border-top: 1px solid var(--paper-sunk); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.tcp-blank-sch:first-of-type { border-top: 0; padding-top: 0; }
+/* Засечный заголовок выше своей строки, а у первой нет поля сверху: кольцо в 4px — по буквам. */
+.tcp-blank-sch:focus-visible { outline-offset: var(--space-8); }
+.tcp-blank-sch .pp-art { width: 30px; height: 20px; margin-top: 1px; }
+.tcp-blank-sch b { display: block; font: 400 var(--fs-body)/1.25 var(--serif); }
+.tcp-blank-sch span > span { display: block; font-size: var(--fs-small); margin-top: 2px; color: color-mix(in srgb, var(--text) 75%, transparent); }
+.tcp-blank-sch span > span.tcp-blank-quiet { color: var(--text-faint); }
+/* не больше двух колонок: при 4 треках узкие группы оставляли пустую половину ряда */
+.tcp-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 5px))), 1fr)); gap: 10px; }
+.pp-paper.tcp-kg { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px; border-radius: 16px; }
+.tcp-kg--wide { grid-column: 1 / -1; }
+.tcp-kg-head { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--fs-caption); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--text) 70%, transparent); }
+.tcp-kg-head .pp-art { width: 40px; height: auto; flex: none; }
+.tcp-kg-modes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.tcp-kg--wide .tcp-kg-modes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); column-gap: 20px; }
+.tcp-kg-m { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 4px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.tcp-kg-m b { font: 400 var(--fs-body)/1.25 var(--serif); }
+.tcp-kg-m em { font-style: normal; font-size: var(--fs-small); color: color-mix(in srgb, var(--text) 62%, transparent); }
+.tcp-kg-m span { margin-top: 2px; font-size: var(--fs-small); line-height: 1.4; color: color-mix(in srgb, var(--text) 78%, transparent); }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .tcp-blank-big { font-size: var(--fs-heading); }
+  .tcp-blank-h h3 { font-size: var(--fs-heading); }
 }

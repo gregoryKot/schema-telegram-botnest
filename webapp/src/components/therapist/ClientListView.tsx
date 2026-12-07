@@ -56,7 +56,7 @@ export function ClientListView({
       <div className="ds-page gr-page tc-page">
         <ClientListHero counts={{ total: clients.length, sessions }} formVisible={formVisible} onToggle={() => addClient.setOpen(v => !v)} />
         <CardClaimBanner claims={addClient.claims} rowClassName="pp-block tc-claim" art={signOf(CLAIM_SIGN)} failure={blockAlert(CLAIM_SIGN)} />
-        {formVisible && <AddClientForm addClient={addClient} />}
+        {formVisible && <AddClientForm addClient={addClient} cancelable={!noClients} />}
         <div className="gr-column">
           {!noClients && (
             <>

@@ -2,7 +2,7 @@
 // название весит больше текста; сверка «собрал тексты → нашёл по ним» идёт через buildReferenceBody.
 import { describe, it, expect } from 'vitest';
 import { buildReference, type ReferenceTexts } from './guideReferenceModel';
-import { buildReferenceBody, snippet } from './guideReferenceBody';
+import { buildReferenceBody } from './guideReferenceBody';
 import { rankReference, searchReference } from './guideReferenceSearch';
 import {
   FIXTURE_GUIDE,
@@ -86,24 +86,6 @@ describe('поиск по текстам листов', () => {
 
   it('без текстов поиск идёт только по названиям', () => {
     expect(searchReference(ref, 'тоской')).toEqual([]);
-  });
-});
-
-describe('snippet', () => {
-  const long = 'Первое длинное вступление про совсем другое, затем идёт мысль про контрперенос терапевта, '
-    + 'и после неё ещё одно длинное придаточное, которое в строку списка уже никак не помещается целиком.';
-
-  it('длинный абзац режется по границам слов, обрезанные края — с многоточием', () => {
-    const cut = snippet(long, 'контрперенос');
-    expect(cut.startsWith('…')).toBe(true);
-    expect(cut.endsWith('…')).toBe(true);
-    expect(cut).toContain('контрперенос терапевта');
-    expect(long).toContain(cut.slice(1, -1));
-    expect(cut.length).toBeLessThan(150);
-  });
-
-  it('короткий абзац — целиком', () => {
-    expect(snippet('Гнев — сигнал.', 'гнев')).toBe('Гнев — сигнал.');
   });
 });
 

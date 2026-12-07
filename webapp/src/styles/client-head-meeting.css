@@ -1,16 +1,26 @@
-/* Eyebrow встречи в шапке карточки клиента и редактор под ней. Ссылка — тап-цель 44, без роста строки. */
-.tk-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+/* Eyebrow встречи в шапке карточки клиента и редактор под ней. Вся строка — один шрифт и тон eyebrow; «Изменить» —
+   тем же кеглем, отличается линией под словом. Ссылка — тап-цель 44, без роста строки. */
+.tk-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: var(--fs-caption); }
 /* Давность и ссылка переносятся вместе; точка-разделитель стоит в конце первой части, а не в начале строки. */
 .tk-eyebrow-tail { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
-.tk-eyebrow-rel { color: var(--text-sub); }
 .tk-eyebrow:has(.tk-eyebrow-rel) > :first-child::after { content: ' ·'; }
-.tk-eyebrow .tk-eyebrow-link, .tk-meet-editor .tk-eyebrow-link {
-  display: inline-flex; align-items: center; min-height: 44px; margin-block: -14px;
-  color: var(--text-sub); font-size: 13px; letter-spacing: 0; text-transform: none; text-underline-offset: 3px;
-}
-.tk-eyebrow .tk-eyebrow-link:hover, .tk-eyebrow .tk-eyebrow-link:focus-visible,
+.tk-eyebrow .tk-eyebrow-link, .tk-meet-editor .tk-eyebrow-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -14px; text-underline-offset: 3px; }
+.tk-eyebrow .tk-eyebrow-link { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent); }
+.tk-meet-editor .tk-eyebrow-link { color: var(--text-sub); font-size: var(--fs-small); }
+.tk-eyebrow .tk-eyebrow-link:hover, .tk-eyebrow .tk-eyebrow-link:focus-visible { text-decoration-color: currentColor; }
 .tk-meet-editor .tk-eyebrow-link:hover, .tk-meet-editor .tk-eyebrow-link:focus-visible { color: var(--text); text-decoration: underline; }
 .tk-meet-editor { max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
 .tk-meet-editor .tk-meet { align-self: stretch; }
-.tk-meet-editor .tk-eyebrow-link { margin-block: 0; }
+.tk-meet-editor .tk-eyebrow-link { align-self: flex-end; margin-block: 4px 0; }
+/* Открытая строка — форма: подпись строки eyebrow-ом, поля — строки на линиях «подпись слева тихо, значение справа». */
+.tk-meet-row.tk-meet-row--edit { flex-direction: column; align-items: stretch; gap: 0; padding: 14px 0 16px; }
+.tk-meet-row--edit > .tk-meet-key { flex: none; font-size: var(--fs-caption); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-sub); }
+.tk-meet-row--edit > .tk-edit-form { flex: none; gap: 0; margin-top: 4px; }
+.tk-fields { display: grid; grid-template-columns: calc(9.5em + 12px) minmax(0, 1fr); align-items: center; font-size: var(--fs-small); } /* подпись — как .tk-meet-key + зазор */
+.tk-fields > * { box-sizing: border-box; min-height: 48px; border-bottom: 1px solid var(--paper-sunk); }
+.tk-field-key { display: flex; align-items: center; font-size: var(--fs-small); color: var(--text-sub); }
+.tk-fields > .ds-date, .tk-fields > .ds-input { width: 100%; height: 48px; padding: 0; font-size: var(--fs-body); }
+.tk-fields > .ds-input:focus { border-bottom-color: var(--accent); }
+.tk-meet-row--edit .tk-edit-actions { align-items: center; gap: 16px; margin-top: 14px; }
+.tk-meet-row--edit .tk-days { margin-top: 10px; }
 .tk-offline + .tk-meta::before { content: '· '; }

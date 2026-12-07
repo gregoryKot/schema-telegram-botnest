@@ -1,24 +1,16 @@
-/* «Сессии» и «Задания» карточки клиента в стиле D: тихая строка статуса, цветной лист — у одного главного
-   элемента вкладки (новая заметка; активные задания), остальное — свёртки ≥44 с серыми знаками. */
-.tsd-status { margin: 0 0 -12px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; font-size: 13px; color: var(--text-muted); }
+/* «Новая заметка» вкладки «Сессии» (лист — .pp-paper.tcp-sheet-text) и общая тихая строка статуса «Обзора». */
+.tsd-status { margin: 0 0 -12px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; font-size: var(--fs-small); color: var(--text-muted); }
 .tsd-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-ghost); }
-.tsd-sheet { background: oklch(0.945 0.022 var(--h)); border-radius: var(--r-16); }
-.tsd-sheet .ds-label { color: var(--text-muted); }
+.tsd-note .ds-label { color: var(--text-muted); }
 
 /* Новая заметка */
-.tsd-note { display: flex; flex-direction: column; gap: 10px; padding: 18px 22px 12px; }
-.tsd-note-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.tsd-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
-.tsd-eyebrow .ds-date { padding-right: 0; border-bottom: 0; font: inherit; color: inherit; }
-.tsd-eyebrow .ds-date:focus-within { text-decoration: underline; text-underline-offset: 3px; }
-.tsd-title { margin: 0; font: 500 22px/1.25 var(--serif); color: var(--text); }
-.ds-textarea.tsd-area { min-height: 96px; padding: 0; border: 0; background: none; font: 400 17px/1.5 var(--serif); color: var(--text); }
+.ds-textarea.tsd-area { min-height: 96px; padding: 0; border: 0; background: none; font: 400 var(--fs-body)/1.5 var(--serif); color: var(--text); }
 .ds-textarea.tsd-area::placeholder { color: var(--text-muted); }
 .tsd-work-label { margin-top: 6px; }
 .tsd-plan-group { display: flex; flex-direction: column; gap: 4px; }
 .tsd-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .tsd-chip-item { display: inline-flex; align-items: center; }
-.ds-chip--toggle.tsd-chip { min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); border-color: oklch(0.84 0.035 var(--h)); background: var(--bg-elev); color: var(--text-sub); font-size: 13px; position: relative; }
+.ds-chip--toggle.tsd-chip { min-height: 32px; padding: 0 12px; border-radius: var(--r-pill); border-color: oklch(0.84 0.035 var(--h)); background: var(--bg-elev); color: var(--text-sub); font-size: var(--fs-small); position: relative; }
 .ds-chip--toggle.tsd-chip::after { content: ''; position: absolute; inset: -6px 0; }
 .ds-chip--toggle.tsd-chip.is-on { border-color: var(--text-sub); background: var(--bg-elev); color: var(--text); font-weight: 500; }
 .tsd-chip:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -33,49 +25,13 @@
 .ds-btn.tsd-save:disabled { box-shadow: inset 0 0 0 1px var(--panel-line); }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .ds-btn.tsd-save { width: auto; } }
 
-/* Свёртки: архив сессий, «Сделанные и закрытые», шаблоны */
-.tsd-archive { display: flex; flex-direction: column; gap: 10px; }
-.tsd-archive-label { margin-top: 8px; }
+/* Рамка карточки: приглашение офлайн-клиента на «Обзоре» (.tsd-fold) */
 .tsd-fold { border: 1px solid var(--panel-line); border-radius: var(--r-12); }
-.ds-list-row.tsd-fold-head {
-  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 8px 12px 8px 18px; box-sizing: border-box;
-  border: 0; border-radius: var(--r-12); background: none; font: inherit; color: inherit; text-align: left;
-}
-@media (hover: hover) { .ds-list-row--hover.tsd-fold-head:hover { background: var(--paper-tint); } }
-.ds-fold-chev.tsd-chev { flex: none; width: 44px; height: 44px; margin-left: auto; color: var(--text-sub); }
-.tsd-fold-body { padding: 0 18px 8px; border-top: 1px solid var(--panel-line); }
-.tsd-fold-label { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.tsd-fold-title { font: 500 19px/1.25 var(--serif); }
-.tsd-fold-count { font-size: 13px; color: var(--text-faint); }
-.tsd-fold-sub { margin-left: auto; font-size: 13px; color: var(--text-faint); white-space: nowrap; }
-.tsd-fold-sub + .tsd-chev { margin-left: 0; }
-.tsd-fold--focus { border-color: var(--line-strong); background: var(--paper-tint); }
-.tsd-date { flex: none; min-width: 64px; font: 500 18px/1 var(--serif); }
-.tsd-num { flex: none; font-size: 13px; color: var(--text-muted); }
-.tsd-preview { flex: 1; min-width: 0; font-size: 13.5px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tsd-text { max-width: 65ch; padding: 12px 0 4px; font: 400 16px/1.55 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tsd-text { max-width: 65ch; padding: 12px 0 4px; font: 400 var(--fs-body)/1.55 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tsd-row-acts { display: flex; justify-content: flex-end; }
 
-/* Задания */
 .ttd-status { grid-column: 1 / -1; margin-bottom: -16px; }
-.ttd-col { gap: 12px; }
-.ttd-sheet { padding: 6px 22px; }
-.ttd-list.tb-task-list { border-bottom: 0; }
-.ttd-sheet .ttd-list > .ds-card.tb-task:first-child { border-top: 0; }
-.ttd-list .tb-task-text { font: 500 17px/1.35 var(--serif); }
-.ttd-list .tb-task-meta .tpb { flex-basis: 100%; }
-.ttd-list .tpb-num { display: none; } /* число дней — словами в строке срока (taskMeta) */
-.ttd-side { gap: 0; }
-.ttd-tpls .tb-tpls { border-bottom: 0; }
-.ttd-tpls .tb-tpl:first-child { border-top: 0; }
-.ttd-tpls .tb-tpl-art { filter: grayscale(1); opacity: .7; }
-.ttd-tpls .tb-tpl-title { font: 500 15.5px/1.3 var(--serif); }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tsd-note, .ttd-sheet { padding-left: 16px; padding-right: 16px; }
-  .ds-list-row.tsd-fold-head { gap: 10px; padding-left: 14px; }
-  .tsd-preview, .tsd-fold-sub { display: none; }
-  .tsd-fold-sub + .tsd-chev { margin-left: auto; }
-  .tsd-fold-body { padding: 0 14px 8px; }
   .tsd-note-foot .tb-actions, .ds-btn.tsd-save { flex: 1; }
 }

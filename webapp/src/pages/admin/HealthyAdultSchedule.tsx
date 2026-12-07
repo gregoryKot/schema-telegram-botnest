@@ -3,7 +3,7 @@ import { api } from '../../api';
 import type { ChannelScheduleView } from '../../api';
 import { SkeletonLines } from '../../components/Skeleton';
 import { DAYS, formatNextPost } from './scheduleFormat';
-import { card, btn, btnGhost, input } from './shared';
+import { card, btn, btnGhost } from './shared';
 
 const MAX_TIMES = 4;
 const tap = { minHeight: 44, minWidth: 44 } as const;
@@ -69,7 +69,7 @@ export function HealthyAdultSchedule({ adminKey }: { adminKey: string }) {
       <div style={{ fontSize: 13, color: 'var(--text-sub)', marginBottom: 6 }}>Время (МСК)</div>
       {times.map((t, i) => (
         <div key={i} style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'center', marginBottom: 8 }}>
-          <input type="time" aria-label={`Время ${i + 1}`} style={{ ...input, width: 140, minHeight: 44 }}
+          <input type="time" aria-label={`Время ${i + 1}`} className="ds-input" style={{ width: 140, minHeight: 44 }}
             value={t} onChange={(e) => setTime(i, e.target.value)} />
           {times.length > 1 && (
             <button aria-label={`Убрать время ${i + 1}`} style={{ ...btnGhost, ...tap }}

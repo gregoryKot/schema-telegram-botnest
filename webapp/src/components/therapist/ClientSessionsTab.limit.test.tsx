@@ -2,12 +2,15 @@
 // backend#29: заметка сессии на 6000 знаков раньше «сохранялась» на 5000 —
 // сервер молча резал хвост, а поле предела не показывало. Предел теперь один
 // (SESSION_NOTE_MAX = @MaxLength в DTO), и поле показывает его до отправки.
-import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { render as rtlRender, screen, cleanup, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { ClientSessionsTab } from './ClientSessionsTab';
 import type { ClientDetail } from './clientSheetTypes';
 import { SESSION_NOTE_MAX } from '../../../../shared/src/limits/textLimits';
 import { makeClientDetail } from './clientDetail.test-helpers';
+// Архив сессий держит открытую запись в адресе (?session=) — нужен роутер.
+const render = (ui: React.ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 afterEach(() => {
   cleanup();
@@ -74,8 +77,22 @@ describe('ClientSessionsTab — композер и таймлайн', () => {
         total: 2,
       },
     });
-    expect(screen.getByText('Архив · 2 заметки')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Прошлые сессии' }).querySelector('.tcp-blank-h small')?.textContent).toBe('2');
     expect(screen.getByText('Сессия 2')).toBeTruthy();
     expect(screen.getByText('Сессия 1')).toBeTruthy();
+  });
+});
+
+describe('ClientSessionsTab — выдать задание из итога сессии (CL16)', () => {
+  it('кнопка «Выдать задание» открывает общий лист выдачи', () => {
+    const onAssign = vi.fn();
+    render(<ClientSessionsTab detail={makeClientDetail({ newNoteDate: '2026-10-11' })} onAssign={onAssign} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Выдать задание' }));
+    expect(onAssign).toHaveBeenCalledTimes(1);
+  });
+
+  it('без потока выдачи кнопки нет', () => {
+    render(<ClientSessionsTab detail={makeClientDetail({ newNoteDate: '2026-10-11' })} />);
+    expect(screen.queryByRole('button', { name: 'Выдать задание' })).toBeNull();
   });
 });

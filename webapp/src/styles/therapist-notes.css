@@ -1,39 +1,18 @@
-/* «Записи клиента» карточки клиента (стиль D, ClientNotesTab): после прошлой встречи — цветной лист, раньше — тихий
-   список, карточки схем и режимов — свёртка справа. Запись — NoteCard: знак · тип капителью, заголовок serif, текст · дата. */
-.tn-cols { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; align-items: start; }
-.tn-cols > * { min-width: 0; }
-.ds-label.tn-eyebrow { margin: 0 0 10px; color: var(--text-muted); }
-.tn-quiet + .tn-eyebrow, .tn-sheet + .tn-eyebrow { margin-top: 28px; }
-.tn-sheet { padding: 6px 22px; border-radius: var(--r-16); background: oklch(0.945 0.022 var(--h)); }
-.tn-quiet .pp-row-art, .tn-side .pp-row-art { filter: grayscale(1); opacity: .7; }
-
-.tb-note { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; cursor: pointer; }
-.tb-note + .tb-note { border-top: 1px solid var(--panel-line); }
-.tn-sheet .tb-note + .tb-note { border-top-color: oklch(0.88 0.025 var(--h)); }
-/* Кольцо фокуса — внутрь строки: снаружи его перекрыла бы соседняя строка листа. */
-.tb-note:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
-.tb-note-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; }
-.tb-note-head > .pp-row-art { padding-top: 2px; }
-.tb-note-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.tb-note-type { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
-/* Заголовок переносится по слову (break-word), а не в любом месте (anywhere). */
-.tb-note-title { font: 500 17px/1.3 var(--serif); min-width: 0; overflow-wrap: break-word; }
-.tb-note-sub { font-size: 13px; color: var(--text-muted); }
-.tb-note-date { padding-top: 2px; font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
-.tb-note-text { max-width: 65ch; margin-top: 2px; font: 400 15.5px/1.5 var(--serif); color: var(--text-sub); white-space: pre-wrap; overflow-wrap: anywhere; }
-.tb-note-text.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.tb-note--card { padding: 12px 0; }
-.tb-note--card .tb-note-title { font-size: 16px; }
-.tb-note > .tb-fields { margin-left: 56px; }
-.tb-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; padding-top: 12px; border-top: 1px solid var(--panel-line); }
-.tb-note--card > .tb-fields { grid-template-columns: 1fr; }
-.tb-field-label { font-size: 11px; }
-.tb-field-val { font-size: 14px; margin-top: 3px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-
+/* «Записи клиента» карточки клиента в языке «бланка» (ClientNotesTab, NoteCard): строки разделов (therapist-blank.css),
+   раскрытый текст и поля — под строкой на всю ширину. */
+.tn-tap { cursor: pointer; }
+.tn-tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* строка — первый ребёнок своей обёртки, поэтому разделитель и отступ первой записи раздела задаём здесь */
+.tn-note > .tn-tap.tcp-row { padding-top: 11px; border-top: 1px solid var(--paper-sunk); }
+.tn-note:first-child > .tn-tap.tcp-row { padding-top: 0; border-top: 0; }
+.tn-note .tcp-row-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: pre-wrap; }
+.tn-body { display: flex; flex-direction: column; gap: 12px; padding: 0 0 12px 70px; }
+.tn-text { max-width: 65ch; margin: 0; font: 400 var(--fs-body)/1.55 var(--serif); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tn-terms { display: flex; flex-wrap: wrap; gap: 6px; }
+.tn-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+.tn-field-label { font-size: var(--fs-caption); }
+.tn-field-val { margin-top: 3px; font-size: var(--fs-small); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tn-cols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .tn-sheet { padding: 4px 16px; }
-  .tb-note-head { column-gap: 10px; }
-  .tb-fields { grid-template-columns: 1fr; }
-  .tb-note > .tb-fields { margin-left: 0; }
+  .tn-body { padding-left: 0; }
+  .tn-fields { grid-template-columns: minmax(0, 1fr); }
 }

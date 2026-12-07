@@ -19,6 +19,7 @@ import { DIARY_FIELD_MAX } from '../../../../shared/src/limits/textLimits';
 import { useGratitudeItems } from '../../../../shared/src/diary/useGratitudeItems';
 import { useSeedGratitudeItem } from './quickEntry/useSeedGratitudeItem';
 import { isUnwritableError } from '../../../../shared/src/api/unwritableError';
+import { FocusTrap } from '../FocusTrap';
 
 const HUE = ENTITY_LOOK.gratitude.hue; // бирюза (решение 1, APP_2026-11.md): лист-герой и тетрадь
 
@@ -77,43 +78,45 @@ export function GratitudeEntrySheet({ initialItem, onClose, date, existingItems,
   const isToday = date === todayStr();
   const dateLabel = isToday ? 'сегодня' : fmtDateLong(date);
   return (
-    <ExScreen
-      onBack={goBack}
-      backLabel="Назад к дневнику"
-      look="gratitude"
-      heroArt={<GratitudePebbles filled={filled.length} />}
-      spread
-      eyebrow={`Дневник благодарности · ${dateLabel}`}
-      title={<GratitudeTitle today={isToday} />}
-      lede={<GratitudeLede />}
-      aside={<GratitudeWhy hue={HUE} />}
-    >
-      <div className="sd-grat" style={hueStyle(HUE)}>
-        <GratitudeLoadState status={status} onRetry={retry} />
-        {ready && (
-          <div className="pa-field sd-grat-sheet">
-            {items.map((item, i) => (
-              <div key={i} className={'sd-grat-row' + (item.trim() ? ' is-filled' : '')}>
-                <span className="sd-grat-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <div className="sd-grat-field">
-                  <LimitedTextarea max={DIARY_FIELD_MAX} ref={i === 0 ? firstItemRef : undefined} value={item} onChange={e => update(i, e.target.value)} rows={1} className="ds-textarea"
-                    placeholder={PLACEHOLDERS[i] ?? PLACEHOLDERS[PLACEHOLDERS.length - 1]}
-                    aria-label={`Пункт ${i + 1}: ${PLACEHOLDERS[i] ?? PLACEHOLDERS[PLACEHOLDERS.length - 1]}`} />
+    <FocusTrap label="Дневник благодарности">
+      <ExScreen
+        onBack={goBack}
+        backLabel="Назад к дневнику"
+        look="gratitude"
+        heroArt={<GratitudePebbles filled={filled.length} />}
+        spread
+        eyebrow={`Дневник благодарности · ${dateLabel}`}
+        title={<GratitudeTitle today={isToday} />}
+        lede={<GratitudeLede />}
+        aside={<GratitudeWhy hue={HUE} />}
+      >
+        <div className="sd-grat" style={hueStyle(HUE)}>
+          <GratitudeLoadState status={status} onRetry={retry} />
+          {ready && (
+            <div className="sd-grat-sheet">
+              {items.map((item, i) => (
+                <div key={i} className={'sd-grat-row' + (item.trim() ? ' is-filled' : '')}>
+                  <span className="sd-grat-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <div className="sd-grat-field">
+                    <LimitedTextarea max={DIARY_FIELD_MAX} ref={i === 0 ? firstItemRef : undefined} value={item} onChange={e => update(i, e.target.value)} rows={1} className="ds-textarea"
+                      placeholder={PLACEHOLDERS[i] ?? PLACEHOLDERS[PLACEHOLDERS.length - 1]}
+                      aria-label={`Пункт ${i + 1}: ${PLACEHOLDERS[i] ?? PLACEHOLDERS[PLACEHOLDERS.length - 1]}`} />
+                  </div>
                 </div>
-              </div>
-            ))}
-            {items.length < 5 && <GratitudeAddRow onAdd={addItem} />}
-          </div>
-        )}
-        {detectCrisisAny(...items) && <CrisisCard surface="gratitude" />}
-      </div>
+              ))}
+              {items.length < 5 && <GratitudeAddRow onAdd={addItem} />}
+            </div>
+          )}
+          {detectCrisisAny(...items) && <CrisisCard surface="gratitude" />}
+        </div>
 
-      <div className="sd-foot">
-        <span className="ds-sub">{filled.length} / {items.length} заполнено</span>
-        <span className="sd-spacer" />
-        <SaveEntryButton canSave={canSave} saving={saving} onSave={handleSave} />
-      </div>
-      {saveError && <GratitudeSaveError kind={saveError} />}
-    </ExScreen>
+        <div className="sd-foot">
+          <span className="ds-sub">{filled.length} / {items.length} заполнено</span>
+          <span className="sd-spacer" />
+          <SaveEntryButton canSave={canSave} saving={saving} onSave={handleSave} />
+        </div>
+        {saveError && <GratitudeSaveError kind={saveError} />}
+      </ExScreen>
+    </FocusTrap>
   );
 }

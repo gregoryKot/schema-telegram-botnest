@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../../api';
 import type { AuditedPhrase, PhraseIssue } from '../../api';
-import { card, btn, btnGhost, input } from './shared';
+import { card, btn, btnGhost } from './shared';
 
 /**
  * Проверка текста фразы до сохранения + проверка всего пула.
@@ -85,7 +85,7 @@ export function HealthyAdultCheck({ adminKey }: { adminKey: string }) {
         }}
         rows={4}
         placeholder="Текст фразы для проверки"
-        style={{ ...input, resize: 'vertical', marginBottom: 10 }}
+        className="ds-textarea" style={{ resize: 'vertical', marginBottom: 10 }}
       />
 
       <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>

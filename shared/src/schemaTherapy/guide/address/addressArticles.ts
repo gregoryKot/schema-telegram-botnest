@@ -120,6 +120,7 @@ const SOURCES: Record<GuideArticleKind, ArticleSource> = {
         modeIds: c.modeIds?.map(modeName),
         schemaIds: c.schemaIds?.map((id) => getSchemaById(id)?.name ?? ''),
         techniques: c.techniques?.map(techniqueName),
+        divergences: divergencesText(tr, c.divergenceIds),
       }),
     })),
   phase: phaseArticles,

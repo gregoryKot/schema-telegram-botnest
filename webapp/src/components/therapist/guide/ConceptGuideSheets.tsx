@@ -97,14 +97,14 @@ export function ConceptGuideSheets({ open, actions, journal, backRefs, onPlan, o
       {sheet?.kind === 'mode' && modeView && (
         <ModeGuideSheet
           modeName={getModeById(sheet.id)?.name ?? getProposedModeById(sheet.id)?.name ?? ''}
-          label={getProposedModeById(sheet.id) ? 'Неофициальный режим' : undefined} view={modeView} onOpenSchema={openSchema} onOpenConcern={openConcern} noteLinks={noteLinks('mode', sheet.id)} onOpenNote={onOpenNote} {...sheetProps(sheet)} />
+          label={getProposedModeById(sheet.id) ? 'Неофициальный режим' : texts?.extendedModeLabel(sheet.id, modeView.guide.sources)} view={modeView} onOpenSchema={openSchema} onOpenConcern={openConcern} noteLinks={noteLinks('mode', sheet.id)} onOpenNote={onOpenNote} {...sheetProps(sheet)} />
       )}
       {sheet?.kind === 'schema' && schemaView && (
         <SchemaGuideSheet schemaName={getSchemaById(sheet.id)?.name ?? getProposedSchemaById(sheet.id)?.name ?? ''}
           label={getProposedSchemaById(sheet.id) ? 'Неофициальная схема' : undefined} view={schemaView} coping={copingFor?.(sheet.id)} onOpenMode={openMode} onOpenConcern={openConcern} noteLinks={noteLinks('schema', sheet.id)} onOpenNote={onOpenNote} {...sheetProps(sheet)} />
       )}
       {technique && (
-        <TechniqueSheet technique={technique} usages={usages} mark={mark || undefined} onPlan={onPlanTechnique && (() => onPlanTechnique(technique))} onOpenMode={openMode} onOpenSchema={openSchema} noteLinks={noteLinks('technique', technique.id)} onOpenNote={onOpenNote} onClose={onCloseTechnique} backRef={backRefs?.technique} />
+        <TechniqueSheet technique={technique} usages={usages} mark={mark || undefined} onPlan={onPlanTechnique && (() => onPlanTechnique(technique))} onOpenMode={openMode} onOpenSchema={openSchema} onOpenConcern={openConcern} noteLinks={noteLinks('technique', technique.id)} onOpenNote={onOpenNote} onClose={onCloseTechnique} backRef={backRefs?.technique} />
       )}
     </>
   );

@@ -5,20 +5,7 @@
 import { PATH_SIGN_KEYS } from './pathSignKeys';
 import { TECHNIQUE_OWN_SIGN_KEYS } from './techniqueSignKeys';
 
-/** Бумага: допустимые оттенки (oklch(0.915 0.03 h) у .pp-paper). Соседние — шаг ~45°. */
-export const PAPER_HUE = {
-  rose: 25,
-  clay: 28,
-  peach: 45,
-  straw: 70,
-  sage: 135,
-  moss: 145,
-  teal: 195,
-  sky: 240,
-  lilac: 290,
-  plum: 310,
-} as const;
-export type PaperHue = (typeof PAPER_HUE)[keyof typeof PAPER_HUE];
+export { PAPER_HUE, type PaperHue } from './paperHue';
 
 /** Ключи знаков реестра SignArt. Порядок — по файлам рисунков. */
 export const SIGN_KEYS = [

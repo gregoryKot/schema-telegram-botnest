@@ -1,5 +1,8 @@
 import type { AuthorDivergence } from './divergenceTypes';
 import type { Tr } from './types';
+import { courseDivergences } from './divergencesCourse';
+import { imageryDivergences } from './divergencesImagery';
+import { relationshipDivergences } from './divergencesRelationship';
 
 /**
  * Расхождения авторов: спор записан здесь один раз, записи справочника ссылаются на него через
@@ -102,5 +105,8 @@ export function buildDivergences(_tr: Tr): AuthorDivergence[] {
       marker:
         /[Пп]сихологическ\w+ возраст режима|по Арнцу — 4–6|(?:ему|ей) часто два–четыре года|около четырёх лет/,
     },
+    ...imageryDivergences,
+    ...relationshipDivergences,
+    ...courseDivergences,
   ];
 }

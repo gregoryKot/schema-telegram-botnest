@@ -53,6 +53,8 @@
 
 /* «Как это звучит»: реплика терапевта, кавычки ставит лист. Бумага листа (--h от .gd-page). */
 .gd-voice { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 20px; margin: 0; }
+/* Оговорка под блоком («не цитаты из книг», «вывод составителей»): мелкий вторичный текст. */
+.gd-note { margin: 0; max-width: 65ch; line-height: 1.45; }
 .gd-voice-line { margin: 0; font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.45; color: var(--text); }
 
 /* Шаги: номер Literata слева, счётчик CSS — текст пункта остаётся текстом шага. */

@@ -1,52 +1,36 @@
-/* «Обзор» карточки клиента (стиль D): строка статуса на обе колонки, слева работа (лист «Прошлая сессия», задания),
-   справа записи клиента и справка (цель, план, свёртки). С 1024 — две колонки 7fr/5fr; уже — колонка ds-page в порядке DOM.
-   Ритм — от ds-page и .tb-col; единственная заливка — лист .tsd-sheet, остальное на бумаге фона. */
-.ds-page.tk-ov { max-width: var(--tk-max); }
-@media (min-width: 1024px) {
-  .ds-page.tk-ov { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 40px; align-items: start; }
-  /* Колонка свёрток узкая, как телефон: рядом со знаками подписи нет («4 домена» вытесняла знаки), знаки мельче — видны все группы. */
-  .tk-ov .tcp-fold-signs:not(:empty) + .tcp-fold-sub { display: none; }
-  .tk-ov .tcp-fold-signs { gap: 4px; }
-  .tk-ov .tcp-fold-signs .pp-art--row { width: 26px; }
-}
+/* «Обзор» карточки клиента в языке «бланка»: строка статуса сверху, под ней две колонки (.tcp-blank--lead, therapist-blank.css):
+   слева прошлая сессия, задания, записи клиента; справа цель, «План работы», свёртки. Цветные только листы pp-paper. */
 .ov-wide { grid-column: 1 / -1; }
-/* Кнопка пустой карточки — по тексту: колонка .tb-col тянет детей; подпись — по кромке строки статуса (поле кнопки 4px). */
-.tk-ov > .tb-col > .ds-btn { align-self: flex-start; margin-left: -4px; }
+/* Действие пустой карточки — по тексту: колонка .tb-col тянет детей. */
+.tk-ov > .tb-col > .ds-link { align-self: flex-start; min-height: 44px; }
+/* Ссылка-действие на «Обзоре» одна: .ds-link акцентом (кегль — из cabinet.css); «Показать целиком», «Все записи» — она же.
+   Подписи заголовков и правое значение строк — --text-sub: --text-faint мелким кеглем читался с трудом. */
+.tk-ov .ds-link.tcp-more { color: var(--accent); }
+.tk-ov .ds-link.tcp-more:hover { color: var(--accent-hi); }
+.tk-ov .tcp-blank-h small, .tk-ov .tcp-row-r:not(.is-att) { color: var(--text-sub); }
+/* Пустой раздел — тихая строка с одним действием (OverviewQuietLine): «Заданий нет · Дать задание». */
+.ov-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; margin: 0; font-size: var(--fs-small); color: var(--text-sub); }
+.ov-quiet > i { width: 6px; height: 6px; border-radius: 50%; background: var(--text-ghost); }
+.ov-quiet > .ds-link { min-height: 44px; }
 
 /* Строка статуса: просрочка темнее и жирнее остального, без красного. Приглашение офлайн-клиента — тихая рамка под строкой.
    Поля сверху и снизу — свои: в две строки (телефон) min-height 44 воздуха уже не даёт. */
-.tk-ov > .tsd-status { padding-block: 12px; }
+.tk-ov > .tsd-status { padding-block: 12px; color: var(--text); }
 /* Действие «Пригласить» высотой 44 поля уже несёт: без вычета строка офлайн-клиента стала бы выше. На телефоне оно в рост текста. */
 .tk-ov > .tsd-status > .tcp-status-act { margin-block: -12px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tk-ov > .tsd-status > .tcp-status-act { margin-block: 0; }
 }
-.ov-status-strong { font-weight: 600; color: var(--text); }
+.ov-status-strong { font-weight: 600; }
 .ov-invite { padding: 14px 18px; }
 .ov2-invite { display: flex; flex-direction: column; gap: 10px; }
 
 /* Лист «Прошлая сессия»: заметка зажата на восемь строк (NOTE_CLAMP_LINES), «Делали: …» — под линией листа. */
 .ov-note.is-clamped { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; padding-bottom: 0; }
-.tsd-note-foot.ov-did { display: block; margin-bottom: 6px; max-width: 65ch; font-size: 13.5px; color: var(--text-sub); }
-.tsd-note > .tcp-more { align-self: flex-start; }
 
-/* Задания и записи стоят друг под другом на голой бумаге: одна колонка знака 44 + 12 от поля страницы, список без линии сверху. */
-.tk-ov .ttd-list > .ds-card.tb-task { gap: 12px; padding-inline: 0; align-items: flex-start; }
-.tk-ov .ttd-list .pp-row-art { padding-top: 2px; }
-.tk-ov .ttd-list > .ds-card.tb-task:first-child { border-top: 0; }
-.tk-ov .gd-section > .tcp-more { align-self: flex-start; }
-
-/* Справка: цель целиком тихим serif, пункты плана — по одному на строку, точка — у первой строки пункта. */
-.ov-goal { margin: 0; max-width: 65ch; font: 400 17px/1.45 var(--serif); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.tcp-needs-list.ov-plan { flex-direction: column; flex-wrap: nowrap; gap: 10px; }
-.ov-plan .tcp-need { align-items: flex-start; min-height: 0; }
-.ov-plan .tcp-need-dot { margin-top: 8px; }
-
-/* Свёртки: названия схем и режимов — serif; тело «Что было сделано» и «О клиенте» — стопкой. */
-.tk-ov .tcp-fold-body > .tg-list { padding: 12px 0 8px; }
-.tk-ov .tg-items { gap: 10px; font: 500 16px/1.35 var(--serif); }
+/* Свёртки: тело «Что было сделано» и «О клиенте» — стопкой. */
 .ov-fold-stack { display: flex; flex-direction: column; gap: 10px; padding: 8px 0 4px; }
 .ov-fold-stack > .tcp-more { align-self: flex-start; }
-.tk-done-with > li { padding: 3px 0; font-size: 14px; line-height: 1.5; color: var(--text-sub); overflow-wrap: anywhere; }
+.tk-done-with > li { padding: 3px 0; font-size: var(--fs-small); line-height: 1.5; color: var(--text-sub); overflow-wrap: anywhere; }
 .tk-ov .ds-textarea.tsd-area { field-sizing: content; }
 @supports not (field-sizing: content) { .tk-ov .ds-textarea.tsd-area { min-height: 14em; } }

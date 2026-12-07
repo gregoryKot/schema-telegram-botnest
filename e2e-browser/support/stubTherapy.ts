@@ -15,12 +15,22 @@ const RELATION = {
   meetingDays: [],
 };
 
+/** Путь, показанный клиенту (GET /api/therapy/my-path): форма ClientPathView сервера. */
+const MY_PATH = {
+  phases: ['Оценка', 'Изменения', 'Завершение'],
+  current: 1,
+  week: 6,
+  weeks: 36,
+};
+
 export interface StubTherapyHandle {
   connected: boolean;
+  /** Терапевт показал клиенту путь терапии. */
+  pathShown?: boolean;
 }
 
 /**
- * Отвечает на `/api/therapy/{relation,join,invite/preview,former-therapist}`;
+ * Отвечает на `/api/therapy/{relation,my-path,join,invite/preview,former-therapist}`;
  * возвращает true, если путь обработан. «Нет связи» — ПУСТОЕ тело, как у
  * настоящего Nest (`return null` → response.send() без аргумента).
  */
@@ -42,8 +52,14 @@ export async function handleTherapyRoute(
     if (method === 'DELETE') {
       state.connected = false;
       await json({ ok: true });
-    } else if (state.connected) await json(RELATION);
+    } else if (state.connected)
+      await json({ ...RELATION, pathShown: state.pathShown === true });
     else await empty();
+    return true;
+  }
+  if (path.endsWith('/api/therapy/my-path')) {
+    if (state.connected && state.pathShown) await json(MY_PATH);
+    else await json({ message: 'Therapy path is not shown' }, 404);
     return true;
   }
   if (path.endsWith('/api/therapy/former-therapist')) {

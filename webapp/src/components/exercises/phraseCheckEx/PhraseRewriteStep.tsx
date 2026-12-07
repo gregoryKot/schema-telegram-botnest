@@ -71,7 +71,7 @@ export function PhraseRewriteStep({
           <LimitedTextarea
             id="phrase-check-rewrite"
             max={EXERCISE_TEXT_MAX}
-            className="pa-field"
+            className="ds-textarea ds-textarea--prose"
             value={rewrite}
             onChange={(e) => setRewrite(e.target.value)}
             placeholder="Например: отчёт ушёл с ошибкой в цифрах. Это неприятно, но поправимо — в следующий раз проверяю итоги дважды"

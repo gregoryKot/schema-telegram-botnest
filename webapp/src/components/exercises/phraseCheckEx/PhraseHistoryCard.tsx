@@ -60,7 +60,7 @@ export function PhraseHistoryCard({ entry, onClose, onUpdated, onDeleted, tr }: 
         <LimitedTextarea
           id="phrase-history-rewrite"
           max={EXERCISE_TEXT_MAX}
-          className="pa-field"
+          className="ds-textarea ds-textarea--prose"
           value={rewrite}
           onChange={(e) => setRewrite(e.target.value)}
           placeholder="Каким может быть ответ Здорового Взрослого?"

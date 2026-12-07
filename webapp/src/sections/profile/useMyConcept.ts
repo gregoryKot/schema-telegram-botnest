@@ -29,7 +29,7 @@ export function useMyConcept(): MyConceptState {
         if (!alive) return;
         if (e instanceof ApiError && e.status === 404) return setState({ status: 'hidden' });
         setState({ status: 'error' });
-        reportClientError({ message: 'my concept load failed', section: 'profile.myConcept' });
+        reportClientError({ message: 'my concept load failed', section: 'profile.myConcept', error: e });
       },
     );
     return () => { alive = false; };

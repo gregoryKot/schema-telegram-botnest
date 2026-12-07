@@ -20,7 +20,9 @@ const STRANGER = 99n;
 function setup() {
   const stamps = () => ({ createdAt: new Date(), updatedAt: new Date() });
   const prisma: Record<string, unknown> = {
-    therapyPath: createFakeTable([], { defaults: stamps }),
+    therapyPath: createFakeTable([], {
+      defaults: () => ({ shownToClient: false, ...stamps() }),
+    }),
     therapyPathPhase: createFakeTable([], {
       defaults: () => ({
         goal: null,
@@ -99,6 +101,20 @@ describe('TherapyPathService', () => {
     expect(names(found)).toEqual(['Оценка', 'Связь', 'Изменения']);
     expect(typeof found?.createdAt).toBe('string');
     expect(await service.get(T, C2)).toBeNull();
+  });
+
+  it('«Показать клиенту»: включил → выключил; офлайн-клиенту включить нельзя (400)', async () => {
+    const { service, clients } = setup();
+    await service.create(T, C1, input);
+    expect((await service.setShown(T, C1, true)).shownToClient).toBe(true);
+    expect((await service.setShown(T, C1, false)).shownToClient).toBe(false);
+    const OFFLINE = -5n;
+    clients.get(T)?.push(OFFLINE);
+    await service.create(T, OFFLINE, input);
+    await expect(service.setShown(T, OFFLINE, true)).rejects.toThrow(
+      'Offline client has no account',
+    );
+    expect((await service.get(T, OFFLINE))?.shownToClient).toBe(false);
   });
 
   it('путь у пары один: повтор — 409, второго пути нет', async () => {

@@ -10,19 +10,13 @@ import {
 } from './search-console.types';
 import {
   SearchApiError,
-  describeError,
   errorSnapshot,
   requestJson,
   type ClientDeps,
 } from './http';
+import { yandexErrorText, type YandexStep } from './yandex-errors';
 
 const BASE = 'https://api.webmaster.yandex.net';
-const NOT_READY: Record<string, string> = {
-  HOST_NOT_VERIFIED: 'сайт не подтверждён в Вебмастере',
-  HOST_NOT_INDEXED: 'Яндекс ещё не проиндексировал сайт',
-  HOST_NOT_LOADED: 'Яндекс ещё не загрузил данные сайта',
-};
-
 type Json = Record<string, unknown>;
 const obj = (v: unknown): Json =>
   v && typeof v === 'object' ? (v as Json) : {};
@@ -118,10 +112,13 @@ export async function fetchYandexSnapshot(
   const indicators = (...names: string[]) =>
     names.map((n) => `query_indicator=${n}`).join('&');
   const period = `date_from=${from28}&date_to=${to}`;
+  let step: YandexStep = 'user';
   try {
     const uid = parseUserId(await get('/v4/user'));
     if (uid === null) throw new Error('Яндекс не вернул user_id');
+    step = 'hosts';
     const hosts = await get(`/v4/user/${uid}/hosts`);
+    step = 'site';
     const sites = await Promise.all(
       SEARCH_SITES.map(async (site): Promise<SiteStats> => {
         const hostId = pickHostId(hosts, site);
@@ -149,19 +146,16 @@ export async function fetchYandexSnapshot(
             top: parsePopular(popular).slice(0, 5),
           };
         } catch (e) {
-          const why = e instanceof SearchApiError && e.status === 404 && e.code;
-          if (why && NOT_READY[why]) return emptySite(site, NOT_READY[why]);
+          // Сайт не готов или чужой — пометка у сайта, второй сайт не теряется.
+          if (e instanceof SearchApiError && e.status !== 401)
+            return emptySite(site, yandexErrorText(e, 'site', token));
           throw e;
         }
       }),
     );
     return { source: 'yandex', status: 'ok', sites };
   } catch (e) {
-    const msg =
-      e instanceof SearchApiError && e.status === 401
-        ? 'токен отклонён (истёк? живёт 6 мес.)'
-        : describeError(e, [token]);
-    return errorSnapshot('yandex', msg);
+    return errorSnapshot('yandex', yandexErrorText(e, step, token));
   }
 }
 

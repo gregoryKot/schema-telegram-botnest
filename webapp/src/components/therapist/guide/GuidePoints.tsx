@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { useSectionMark } from './marks/GuideSectionMark';
 import { FoldText } from './GuideText';
 import { GuideCard } from './GuideCard';
+import { SAMPLE_WORDING_NOTE } from '../../../../../shared/src/schemaTherapy/guide/guideNotes';
+import { GuideNote } from './GuideNote';
 import { SAY_TITLE } from '../../../../../shared/src/schemaTherapy/guide/address/addressSlots';
 
 /** «Что сказать клиенту»: реплики терапевта на бумаге листа (группы, домена); кавычки ставит лист, в данных их нет. */
@@ -14,6 +16,7 @@ export function GuideVoice({ lines = [], address }: { lines?: string[]; address?
     <section aria-label={SAY_TITLE} className={`pp-paper gd-voice${mark?.className ?? ''}`} data-address={mark && address} onClick={mark?.onTap}>
       <h3 className="ds-label gd-label">{mark ? mark.title(SAY_TITLE) : SAY_TITLE}</h3>
       {said.map((line, i) => <blockquote key={i} className="gd-voice-line">«{line}»</blockquote>)}
+      <GuideNote text={SAMPLE_WORDING_NOTE} />
       {mark?.controls}
     </section>
   );

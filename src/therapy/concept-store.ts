@@ -9,7 +9,6 @@ import {
   CONCEPT_JSON_ARRAY_FIELDS,
   decryptConceptFields,
 } from './concept-decrypt';
-
 export { decryptConceptFields };
 import { assertWritable } from '../utils/crypto-record';
 import { nextConceptHistory } from './concept-history';
@@ -45,6 +44,7 @@ export function conceptView(row: ClientConceptualization, history: unknown) {
     needLinks: readNeedLinks(row.needLinks),
     history: snaps.map((h: Record<string, unknown>) => {
       const hd = decryptConceptFields(h);
+      if ('needLinks' in h) hd.needLinks = readNeedLinks(h.needLinks);
       return { ...h, ...hd, unreadable: unreadableFields(hd) };
     }),
   };

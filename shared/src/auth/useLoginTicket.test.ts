@@ -113,8 +113,9 @@ describe('begin — выписка билета', () => {
     });
 
     expect(reportError).toHaveBeenCalledWith({
-      message: 'login ticket start failed: network',
+      message: 'login ticket start failed',
       section: LOGIN_TICKET_SECTION,
+      error: expect.any(TypeError),
     });
   });
 
@@ -135,8 +136,9 @@ describe('begin — выписка билета', () => {
     });
 
     expect(reportError).toHaveBeenCalledWith({
-      message: 'login ticket start failed: HTTP 429',
+      message: 'login ticket start failed',
       section: LOGIN_TICKET_SECTION,
+      error: expect.objectContaining({ status: 429 }),
     });
   });
 

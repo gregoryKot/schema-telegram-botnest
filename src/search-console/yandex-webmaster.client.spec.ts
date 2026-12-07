@@ -8,6 +8,8 @@ import {
   pickHostId,
   sumHistory,
 } from './yandex-webmaster.client';
+import { yandexErrorText } from './yandex-errors';
+import { SearchApiError } from './http';
 
 const fx = (n: string) => JSON.parse(loadRecordedFixture(n));
 const user = fx('yandex-webmaster-user.json');
@@ -103,6 +105,54 @@ describe('fetchYandexSnapshot', () => {
     });
     expect(snap).toMatchObject({ status: 'error', sites: [] });
     expect(snap.error).toContain('токен отклонён');
+    expect(snap.error).toContain('шаг «проверка токена»');
     expect(snap.error).not.toContain('secret-token');
+  });
+
+  it('403 ACCESS_FORBIDDEN на списке сайтов — словами и с шагом', async () => {
+    const f = fakeFetch([
+      ['/v4/user/1/hosts', 403, { error_code: 'ACCESS_FORBIDDEN' }],
+      ['/v4/user', 200, user],
+    ]);
+    const snap = await fetchYandexSnapshot('tok', { fetchImpl: f, now });
+    expect(snap.status).toBe('error');
+    expect(snap.error).toMatch(/^шаг «список сайтов»: Яндекс не пускает/);
+    expect(snap.error).toContain('webmaster:verify');
+  });
+
+  it('HOST_NOT_VERIFIED с 403 у сайта — пометка у сайта, источник жив', async () => {
+    const f = routes([['/summary', 403, { error_code: 'HOST_NOT_VERIFIED' }]]);
+    const snap = await fetchYandexSnapshot('tok', { fetchImpl: f, now });
+    expect(snap.status).toBe('ok');
+    expect(snap.sites[0]).toMatchObject({
+      missing: true,
+      note: 'сайт не подтверждён в Вебмастере',
+    });
+  });
+});
+
+describe('yandexErrorText', () => {
+  it.each([
+    [
+      new SearchApiError(401, 'INVALID_OAUTH_TOKEN'),
+      'user',
+      /^шаг «проверка токена»: токен отклонён/,
+    ],
+    [
+      new SearchApiError(403, 'ACCESS_FORBIDDEN'),
+      'user',
+      /^шаг «проверка токена»: Яндекс не пускает \(HTTP 403 ACCESS_FORBIDDEN\)/,
+    ],
+    [
+      new SearchApiError(404, 'HOST_NOT_INDEXED'),
+      'site',
+      /^Яндекс ещё не проиндексировал сайт$/,
+    ],
+    [new SearchApiError(500), 'hosts', /^шаг «список сайтов»: HTTP 500$/],
+    [new Error('сбой tok-123'), 'site', /^шаг «данные сайта»: сбой \*\*\*$/],
+  ] as const)('%s на шаге %s', (e, step, re) => {
+    const text = yandexErrorText(e, step, 'tok-123');
+    expect(text).toMatch(re);
+    expect(text.length).toBeLessThanOrEqual(200);
   });
 });

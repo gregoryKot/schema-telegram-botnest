@@ -117,7 +117,7 @@ describe('ChildhoodWheelEx — удаление колеса', () => {
       </MemoryRouter>,
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Удалить' }));
-    const dialog = await screen.findByRole('dialog');
+    const dialog = (await screen.findAllByRole('dialog')).at(-1)!;
     fireEvent.click(within(dialog).getByRole('button', { name: 'Удалить' }));
     await waitFor(() => expect(mockApi.deleteChildhoodRatings).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(onReset).toHaveBeenCalled());

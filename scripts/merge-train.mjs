@@ -1,8 +1,8 @@
 // Поезд очереди мержа: ≥2 отставших зелёных (на голове или по предку) PR едут одной
 // веткой. Состояние — сам PR-поезд (ветка merge-train/*, автор — бот, состав в теле):
 //   собран   — auto-merge пассажиров снят; бейслайны пересчитывает вторая джоба, отправляет третья;
-//   в пути   — очередь ждёт только его (PR «в полёте» сели в него же, прочие ждут на стоянке -park.mjs); main ушёл, пассажир
-//              изменился или CI красный — поезд распускается и собирается заново без выпавших;
+//   в пути   — очередь ждёт только его (PR «в полёте» сели в него же, прочие ждут на стоянке -park.mjs); main ушёл —
+//              в него вливается main (-restart.mjs); пассажир изменился или CI красный — пересборка без выпавших;
 //   приехал  — зелёный и свежий: squash, пассажиры закрыты комментарием.
 // Из merge-queue.mjs (MERGE_TRAIN=on); правила — merge-train-plan.mjs, сборка — -build.mjs, зелёный по предку — -proof.mjs,
 // груз после вливания main — -cargo.mjs, посадка летящих, прибытие и разбор красного — -stops.mjs, будильник CI — -wake.mjs.
@@ -14,17 +14,19 @@ import { markProven } from './merge-train-proof.mjs';
 import { keepers, parking } from './merge-train-park.mjs';
 import { seat, trainStops } from './merge-train-stops.mjs';
 import { stirTrain } from './merge-train-wake.mjs';
+import { trainRestart } from './merge-train-restart.mjs';
 import { planQueue } from './merge-queue-plan.mjs';
-import { NO_TRAIN, TRAIN_PREFIX, blame, carsOf, isTrain, nums, pickCars, squashTitle, trainBody, trainTitle, trainVerdict } from './merge-train-plan.mjs';
+import { NO_TRAIN, TRAIN_PREFIX, blame, carsOf, isTrain, nums, pickCars, soloAhead, squashTitle, trainBody, trainTitle, trainVerdict } from './merge-train-plan.mjs';
 
 const output = (line) => process.env.GITHUB_OUTPUT && appendFileSync(process.env.GITHUB_OUTPUT, `${line}\n`);
 
-export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
+export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir, newHead }) {
   const api = trainApi({ call, R });
   const same = cargoCheck({ repoDir, scriptsDir });
   const { arrive, failures, cancelRuns } = trainStops({ api, call, get, R, same });
-  const { park, unpark, signal } = parking({ api, call, R });
+  const { park, unpark, hold, signal } = parking({ api, call, R });
   const stir = stirTrain({ call, get, R });
+  const restart = trainRestart({ call, R, api, cancelRuns, newHead, output });
 
   /** Пассажир возвращается в обычную очередь: auto-merge, комментарий, виновному — метка. */
   const release = async (car, text, guilty) => {
@@ -77,12 +79,19 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
     const riding = new Set(open.filter(isTrain).flatMap((t) => carsOf(t.body).map((c) => c.number)));
     if (!dryRun) for (const t of closed.filter(isTrain)) await arrive(t, open, keepers(open));
     const train = prs.find((p) => p.train);
-    if (!train) return dryRun ? null : ((await unpark(open, prs)) ?? null);
+    if (!train) {
+      if (dryRun) return null;
+      // PR с правкой workflow или `no-train` в полёте — отдельный вагон: стоянка держится, пока он не смержится.
+      const solo = planQueue(prs.filter((p) => !p.train), Date.now()).flying.find((p) => p.workflows || p.noTrain);
+      return (solo ? await hold(open, solo) : await unpark(open, prs)) ?? null;
+    }
     const cars = carsOf(train.body).map((c) => ({ ...c, ...prs.find((p) => p.number === c.number && (p.sha === c.sha || same(c, p))) }));
     const v = trainVerdict(train, cars, prs, Date.now(), on);
     if (v.act === 'ride' && !dryRun) await stir(train.sha);
     if (v.act === 'ride') return dryRun ? 'ride' : ((await park(open, riding)) ?? 'ride');
     if (dryRun) return console.log(`dry-run: поезд #${train.number} — ${v.act}${v.why ? ` (${v.why})` : ''}`) ?? 'done';
+    // Мерж мимо поезда: тот же поезд на свежем main, а не роспуск.
+    if (v.restart && (await restart(train))) return (await park(open, riding)) ?? 'done';
     const alive = cars.filter((c) => !v.gone.includes(c));
     if (v.act === 'merge') {
       const r = await call('PUT', `${R}/pulls/${train.number}/merge`, { merge_method: 'squash', commit_title: squashTitle(cars, train.number), sha: train.sha });
@@ -114,8 +123,12 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
     for (const c of out.split) await release(c, `${tag} красный (${names}), виновный не найден: состав разделён, PR возвращён в обычную очередь.`);
     const rest = alive.filter((c) => !out.guilty.includes(c) && !out.split.includes(c));
     // Пересборка забирает и тех, кто сейчас «в полёте» (бывшие пассажиры — не в счёт: их данные устарели).
-    const air = planQueue(prs.filter((p) => !p.train && !cars.some((c) => c.number === p.number)), Date.now()).flying;
-    const next = v.act === 'rebuild' ? seat(rest, air) : { cars: [] };
+    const outside = prs.filter((p) => !p.train && !cars.some((c) => c.number === p.number));
+    const { flying: air } = planQueue(outside, Date.now());
+    // Первый зелёный в ожидании — `no-train` или workflow: поезд его не обгоняет, очередь подтянет его одного.
+    const solo = soloAhead(planQueue([...rest, ...outside], Date.now()).boarders);
+    if (solo) console.log(`#${solo.number} первый в очереди и едет один — поезд не пересобран`);
+    const next = v.act === 'rebuild' && !solo ? seat(rest, air) : { cars: [] };
     const again = next.cars.length ? await assemble(next.cars, next.must) : [];
     for (const c of rest.filter((x) => !again.includes(x))) await release(c, `${tag} распущен (${v.why}) — PR идёт обычным путём.`);
     // Распущенные в этом прогоне в новый поезд не садятся: их данные (метки, auto-merge) уже устарели.
@@ -129,6 +142,7 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir }) {
       return open.map((p) => (keep.has(p.number) && !p.auto_merge ? { ...p, auto_merge: {}, kept: true } : p));
     },
     drive,
+    hold: (open, solo) => hold(open, solo),
     /** Статус `merge-train/wait` всем открытым PR по свежему списку (после всех записей прогона). */
     signal: async () => (dryRun ? undefined : signal(await get(`${R}/pulls?state=open&base=main&per_page=100`))),
     /** Отставших зелёных (и по предку) ≥2 — поезд вместо одиночного update-branch, с ним едут PR «в полёте»; true — прогон занят. */

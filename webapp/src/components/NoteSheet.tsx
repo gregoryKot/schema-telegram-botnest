@@ -17,6 +17,7 @@ import { DAY_NOTE_MAX } from '../../../shared/src/limits/textLimits';
 import { useDayNote, type DayNote } from '../hooks/useDayNote';
 import { NoteDeleteButton } from './NoteDeleteButton';
 import { NoteLoadState } from './NoteLoadState';
+import { FocusTrap } from './FocusTrap';
 
 interface Props {
   date: string;
@@ -73,7 +74,7 @@ export function NoteSheet({ date, onClose }: Props) {
   // Раскладка быстрой записи: лист заметки (ENTITY_LOOK.note) героем, на ≥1024 — разворот,
   // поле-лист на всю ширину, темы дня чипами под полем, «Сохранить» во всю колонку.
   return (
-    <ExScreen
+    <FocusTrap label="Заметка"><ExScreen
       onBack={goBack} backLabel="Назад"
       look="note"
       spread
@@ -91,7 +92,7 @@ export function NoteSheet({ date, onClose }: Props) {
           placeholder="Что происходило сегодня? Любая мысль…"
           aria-label="Запись"
           rows={6}
-          className="pa-field sd-note-area"
+          className="ds-textarea ds-textarea--prose sd-note-area"
         />
         {detectCrisisAny(text) && <CrisisCard surface="note" />}
         <NoteTagsPicker selectedTags={selectedTags} onToggle={toggleTag} />
@@ -106,6 +107,6 @@ export function NoteSheet({ date, onClose }: Props) {
         {saving ? '…' : 'Сохранить'}
       </button>
       {ready && saved && <NoteDeleteButton date={date} onDeleted={goBack} />}
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

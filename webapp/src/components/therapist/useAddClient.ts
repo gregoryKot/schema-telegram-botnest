@@ -36,7 +36,7 @@ export function useAddClient({ setClients }: Params) {
   const inputRef = useRef<HTMLInputElement>(null);
   const pending = usePendingInvites(api);
   const claims = useCardClaims(api, () => void api.getTherapyClients().then(setClients)
-    .catch(() => reportClientError({ message: 'therapy clients reload failed', section: 'therapist.clients' })));
+    .catch((e: unknown) => reportClientError({ message: 'therapy clients reload failed', section: 'therapist.clients', error: e })));
 
   const valid = name.trim().length >= 2;
 

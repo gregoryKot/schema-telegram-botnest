@@ -100,7 +100,6 @@ OJWT = `OptionalJwtGuard` · — = без гварда (валидация вн�
 | POST request · GET request | TAG | High / Low | ⬜ |
 | POST tasks | TAG +role | **High** | ⬜ |
 | GET tasks · GET tasks/history | TAG | Medium | ⬜ |
-| GET tasks/all | TAG +role | Medium | ⬜ |
 | GET tasks/client/:clientId | TAG +role | High | ⬜ |
 | POST tasks/:id/complete | TAG | Medium | ⬜ |
 | POST rename-client/:clientId | TAG +role | Medium | ⬜ |

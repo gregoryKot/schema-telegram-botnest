@@ -17,7 +17,7 @@ vi.mock('../api', () => ({
   reportClientError: (...a: unknown[]) => reportClientError(...a),
   api: {
     trackEvent: (...a: unknown[]) => trackEvent(...a), listArticles: () => listArticles(),
-    getTherapyClients: () => Promise.resolve([]), getTasks: () => Promise.resolve([]), getPlanHistory: () => Promise.resolve([]),
+    getConceptIndex: () => Promise.resolve({ clients: [], titles: [] }), getTherapyClients: () => Promise.resolve([]), getTasks: () => Promise.resolve([]), getPlanHistory: () => Promise.resolve([]),
   },
 }));
 
@@ -62,7 +62,7 @@ describe('CommandPalette — настройки и статьи', () => {
   it('«Выйти» выходит из аккаунта; статьи не загрузились — группы нет, сбой ушёл отчётом', async () => {
     listArticles.mockRejectedValue(new Error('сеть'));
     const input = renderPalette();
-    await waitFor(() => expect(reportClientError).toHaveBeenCalledWith({ message: 'search: статьи не загрузились', section: 'commandPalette' }));
+    await waitFor(() => expect(reportClientError).toHaveBeenCalledWith({ message: 'search: статьи не загрузились', section: 'commandPalette', error: expect.anything() }));
     fireEvent.change(input, { target: { value: 'схема' } });
     expect(screen.queryByText('Статьи', { selector: '.cmd-group' })).toBeNull();
     fireEvent.change(input, { target: { value: 'выйти' } });

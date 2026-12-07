@@ -3,22 +3,26 @@
 // справа справка (цель, план, свёртки). Блок без данных не рисуется; цветной лист на вкладке один.
 import { useState } from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, cleanup, within, fireEvent } from '@testing-library/react';
+import { render as rtlRender, screen, cleanup, within, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { ClientOverviewTab } from './ClientOverviewTab';
 import type { ClientDetail } from './clientSheetTypes';
 import type { TherapyClientSummary } from '../../api';
 import { shiftCalendarDay } from '../../../../shared/src/utils/calendarDate';
 import { fmtDate, todayStr } from '../../utils/format';
 import { makeClientDetail } from './clientDetail.test-helpers';
+const render = (ui: Parameters<typeof rtlRender>[0]) => rtlRender(ui, { wrapper: MemoryRouter }); // вкладки пишут объект в адрес (clientObjectParam)
 
 const plan = vi.hoisted(() => ({ state: { items: [] as unknown[] | null, failed: false } }));
 vi.mock('./plan/usePlanItems', () => ({ usePlanItems: () => plan.state }));
+const path = vi.hoisted(() => ({ state: null as unknown }));
+vi.mock('./plan/path/usePath', () => ({ usePath: () => ({ path: path.state }) }));
 vi.mock('../../api', async (orig) => {
   const mod = await orig<typeof import('../../api')>();
   return { ...mod, api: { ...mod.api, getTherapyInvites: vi.fn().mockResolvedValue([]) } };
 });
 
-beforeEach(() => { plan.state = { items: [], failed: false }; });
+beforeEach(() => { plan.state = { items: [], failed: false }; path.state = null; });
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 const client = { telegramId: -1, name: 'Анна', streak: 0, meetingDays: [], nextSession: null } as unknown as TherapyClientSummary;
@@ -50,59 +54,56 @@ describe('ClientOverviewTab', () => {
     } as unknown as Partial<ClientDetail>)} />);
     const ov = container.querySelector('.tk-ov') as HTMLElement;
     expect(ov.classList.contains('ds-page')).toBe(true);
-    expect(Array.from(ov.children).map((c) => `${c.tagName.toLowerCase()}.${c.className.split(' ')[0]}`)).toEqual(['div.tsd-status', 'div.tb-col', 'aside.tb-col']);
-    const [main, aside] = Array.from(ov.querySelectorAll(':scope > .tb-col')) as HTMLElement[];
-    // «Между сессиями» в DOM — первой в правой колонке: на телефоне идёт сразу за заданиями, в сетке — сверху.
-    expect(sections(main)).toEqual(['Прошлая сессия', 'Задания · 2']);
-    expect(sections(aside)).toEqual(['Между сессиями', 'Цель терапии', 'План · в работе']);
-    expect(ov.querySelectorAll('.tsd-sheet')).toHaveLength(1);
-    expect(ov.querySelector('.pp-paper, .pp-leaf, .tone-tint, .tone-fill, .ds-chip')).toBeNull();
-    expect(Array.from(ov.querySelectorAll('button')).filter((b) => b.textContent!.includes('→'))).toEqual([]);
+    expect(Array.from(ov.children).map((c) => `${c.tagName.toLowerCase()}.${c.className.split(' ')[0]}`)).toEqual(['div.tsd-status', 'div.tcp-blank']);
+    const [main, aside] = Array.from(ov.querySelectorAll('.tcp-blank > .tcp-blank-col')) as HTMLElement[];
+    expect(sections(main)).toEqual(['Прошлая сессия', 'Задания', 'Между сессиями']);
+    expect(sections(aside)).toEqual(['Цель терапии', 'План работы']);
+    expect(ov.querySelectorAll('.tcp-sheet-text')).toHaveLength(2);
 
-    expect(status(ov).textContent).toBe('прошлая сессия 2 месяца назад2 задания ждут1 просроченоиндекс 5,0 → 7,5');
+    expect(status(ov).textContent).toBe('2 задания ждут1 просроченоиндекс 5,0 → 7,5');
     expect(within(status(ov)).getByText('1 просрочено').className).toBe('ov-status-strong');
 
-    const sheet = ov.querySelector('.tsd-sheet') as HTMLElement;
-    expect(sheet.querySelector('.tsd-eyebrow')!.textContent).toBe(`${fmtDate(day(65))} · 2 месяца назад`);
-    expect(within(sheet).getByRole('heading', { level: 2, name: 'Прошлая сессия' })).toBeTruthy();
-    expect(within(sheet).getByText('Текст заметки').className).toBe('tsd-text ov-note');
-    expect(within(sheet).getByText('Делали: Работа со стульями')).toBeTruthy();
+    const last = within(main).getByRole('region', { name: 'Прошлая сессия' });
+    expect(last.querySelector('.tcp-blank-h small')!.textContent).toBe(`${fmtDate(day(65))} · 2 месяца назад`);
+    expect(within(last).getByRole('heading', { level: 3, name: 'Прошлая сессия' })).toBeTruthy();
+    expect(within(last).getByText('Текст заметки').className).toBe('ov-note');
+    expect(within(last).getByText('Делали: Работа со стульями')).toBeTruthy();
 
-    const tasks = within(main).getByRole('region', { name: /^Задания/ });
-    const rows = Array.from(tasks.querySelectorAll('.tb-task')).map((r) => r.textContent);
+    const tasks = within(main).getByRole('region', { name: 'Задания' });
+    expect(tasks.querySelector('.tcp-blank-h small')!.textContent).toBe('2');
+    const rows = Array.from(tasks.querySelectorAll('.tcp-row')) as HTMLElement[];
     expect(rows).toHaveLength(3);
-    expect(rows[0]).toContain('Задание 3');
-    expect(rows[0]).toContain('Просрочено');
-    expect(rows[1]).toMatch(/Задание 1.*до /);
-    expect(tasks.querySelector('.cp-task-acts')).toBeNull();
+    expect(rows[0].textContent).toContain('Задание 3');
+    expect(rows[0].querySelector('.is-att')!.textContent).toMatch(/^срок прошёл \d/);
+    expect(rows[1].textContent).toContain('Задание 1');
+    expect(rows[1].querySelector('.is-att')).toBeNull();
+    expect(rows[2].classList.contains('is-done')).toBe(true);
     expect(within(tasks).queryByRole('button', { name: /Отметить выполненным|Действия с заданием/ })).toBeNull();
     fireEvent.click(within(tasks).getByRole('button', { name: 'Все задания' }));
     expect(setClientTab).toHaveBeenLastCalledWith('tasks');
 
-    const between = within(aside).getByRole('region', { name: 'Между сессиями' });
-    expect(between.querySelector('.tn-quiet .tb-note-title')!.textContent).toBe('Благодарность');
-    expect(within(between).getByText('Спасибо за день')).toBeTruthy();
+    const between = within(main).getByRole('region', { name: 'Между сессиями' });
+    const entry = between.querySelector('.tcp-row') as HTMLElement;
+    expect(entry.textContent).toContain('Благодарность');
+    fireEvent.click(entry);
+    expect(setClientTab).toHaveBeenLastCalledWith('client_notes');
     fireEvent.click(within(between).getByRole('button', { name: 'Все записи' }));
     expect(setClientTab).toHaveBeenLastCalledWith('client_notes');
 
-    expect(within(aside).getByText('Меньше самокритики').className).toBe('ov-goal');
-    fireEvent.click(within(aside).getByRole('button', { name: 'Концептуализация' }));
-    expect(setClientTab).toHaveBeenLastCalledWith('concept');
-    expect(within(aside).getByText('Письмо Уязвимому Ребёнку')).toBeTruthy();
-    expect(within(aside).queryByText('Не показывать')).toBeNull();
-    fireEvent.click(within(aside).getByRole('button', { name: 'Открыть план' }));
+    expect(within(aside).getByText('Меньше самокритики').className).toContain('ov-goal');
+    const planSec = within(aside).getByRole('region', { name: 'План работы' });
+    expect(Array.from(planSec.querySelectorAll('.tcp-row')).map((r) => r.textContent)).toEqual(['Письмо Уязвимому Ребёнку']);
+    expect(within(aside).queryByText(/^Схемы|^Режимы/)).toBeNull();
+    fireEvent.click(within(planSec).getByRole('button', { name: 'Письмо Уязвимому Ребёнку' }));
     expect(setClientTab).toHaveBeenLastCalledWith('plan');
 
     const folds = Array.from(aside.querySelectorAll('.tcp-folds > .tcp-fold > button'));
-    expect(folds.map((b) => b.querySelector('.tcp-fold-title')!.textContent)).toEqual(['Схемы', 'Режимы', 'Что было сделано']);
-    expect(folds.map((b) => b.getAttribute('aria-expanded'))).toEqual(['false', 'false', 'false']);
-    expect(fold(/^Схемы/).textContent).toContain('1 домен');
-    expect(fold(/^Режимы/).textContent).toContain('1 группа');
+    expect(folds.map((b) => b.querySelector('.tcp-fold-title')!.textContent)).toEqual(['Что было сделано']);
     expect(screen.queryByText('не в приложении')).toBeNull();
     expect(screen.queryByText('Заданий нет')).toBeNull();
   });
 
-  it('свёртки закрыты: имена схем и режимов и строки сделанного появляются после клика по шапке', () => {
+  it('«Что было сделано»: свёртка закрыта, строки появляются после клика; пункт итогов и отметка за тот же день — один раз', () => {
     const setClientTab = vi.fn();
     const work = (id: string) => [{ id, kind: 'technique', refId: 'chairwork', modeIds: ['punitive_critic'], schemaIds: ['abandonment'], needIds: [], fields: {} }];
     const notes = [{ id: 2, date: '2026-11-08', text: '', work: work('w2') }, { id: 1, date: '2026-11-01', text: 'Текст', work: work('w1') }];
@@ -112,17 +113,7 @@ describe('ClientOverviewTab', () => {
       activeModeIds: ['punitive_critic', 'vulnerable_child'],
       localConcept: { modeLinks: [{ modeId: 'punitive_critic', alias: 'Судья', done: [{ techniqueId: 'chairwork', day: '2026-11-08' }] }] },
     } as unknown as Partial<ClientDetail>)} />);
-    expect(screen.queryByText('Покинутость / Нестабильность')).toBeNull();
-    expect(screen.queryByText('Судья (Карающий Критик)')).toBeNull();
     expect(container.querySelector('.tk-done-row')).toBeNull();
-
-    fireEvent.click(fold(/^Схемы/));
-    expect(screen.getByText('Покинутость / Нестабильность')).toBeTruthy();
-    fireEvent.click(fold(/^Режимы/));
-    expect(screen.getByText('Судья (Карающий Критик)')).toBeTruthy();
-    expect(screen.getByText('Уязвимый Ребёнок')).toBeTruthy();
-
-    // Пункт итогов и отметка «Делали сегодня» за тот же день — один раз.
     expect(fold(/^Что было сделано/).querySelector('.tcp-fold-sub')!.textContent).toBe(fmtDate('2026-11-08'));
     fireEvent.click(fold(/^Что было сделано/));
     const block = fold(/^Что было сделано/).closest('.tcp-fold') as HTMLElement;
@@ -136,25 +127,41 @@ describe('ClientOverviewTab', () => {
     expect(setClientTab).toHaveBeenCalledWith('tasks');
   });
 
-  it('сделанного нет — свёртки «Что было сделано» нет; режимов нет — свёртки «Режимы» нет, схемы на месте', () => {
+  it('счётчика схем на «Обзоре» нет (он во вкладках); «Что было сделано» без итогов нет', () => {
     render(<ClientOverviewTab selectedClient={online} detail={detailOf({ notes: [note(1, '2026-10-20', 'Текст')], activeSchemaIds: ['abandonment'] } as unknown as Partial<ClientDetail>)} />);
     expect(screen.queryByText('Что было сделано')).toBeNull();
-    expect(screen.queryByText(/пока пусто/)).toBeNull();
-    expect(fold(/^Схемы/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Режимы/ })).toBeNull();
+    expect(screen.queryByText(/^Схемы|^Картина/)).toBeNull();
   });
 
-  it('заметка без текста — только «Делали: …»; заданий нет — «Заданий нет»; плана нет — «Составить» ведёт в «План»', () => {
+  it('заметка без текста — только «Делали: …»; заданий и плана нет — тихие строки без разделов: «Дать задание» открывает выдачу, «Составить» ведёт в «План»', () => {
     const setClientTab = vi.fn();
+    const setShowAssign = vi.fn();
     const w = [{ id: 'w1', kind: 'technique', refId: 'chairwork', modeIds: [], schemaIds: [], needIds: [], fields: {} }];
-    const { container } = render(<ClientOverviewTab selectedClient={online} detail={detailOf({ setClientTab, notes: [note(1, day(0), '', w)] } as unknown as Partial<ClientDetail>)} />);
-    expect(container.querySelector('.tsd-eyebrow')!.textContent).toBe(`${fmtDate(day(0))} · сегодня`);
+    const { container } = render(<ClientOverviewTab selectedClient={online} detail={detailOf({ setClientTab, setShowAssign, notes: [note(1, day(0), '', w)] } as unknown as Partial<ClientDetail>)} />);
+    expect(container.querySelector('.tcp-blank-h small')!.textContent).toBe(`${fmtDate(day(0))} · сегодня`);
     expect(container.querySelector('.ov-note')).toBeNull();
     expect(screen.getByText('Делали: Работа со стульями')).toBeTruthy();
-    expect(within(screen.getByRole('region', { name: 'Задания' })).getByText('Заданий нет')).toBeTruthy();
-    expect(within(screen.getByRole('region', { name: 'План' })).getByText('Плана работы нет')).toBeTruthy();
+    expect(sections(container)).toEqual(['Прошлая сессия']);
+    expect(container.querySelector('.tsd-status')).toBeNull();
+    expect(Array.from(container.querySelectorAll('.ov-quiet')).map((q) => q.textContent)).toEqual(['Заданий нетДать задание', 'Плана работы нетСоставить']);
+    fireEvent.click(screen.getByRole('button', { name: 'Дать задание' }));
+    expect(setShowAssign).toHaveBeenCalledWith(true);
     fireEvent.click(screen.getByRole('button', { name: 'Составить' }));
     expect(setClientTab).toHaveBeenCalledWith('plan');
+  });
+
+  it('путь идёт — строка «Путь» с фазой и неделей ведёт в «План»; пути нет — строки нет', () => {
+    const setClientTab = vi.fn();
+    const phase = (startedAt: string | null) => ({ weeks: 4, startedAt, endedAt: null });
+    path.state = { startDate: day(13 * 7), phases: [{ ...phase(day(13 * 7)), endedAt: day(7) }, phase(day(7)), phase(null)] };
+    render(<ClientOverviewTab selectedClient={online} detail={detailOf({ setClientTab, localConcept: { goals: 'Цель' } } as unknown as Partial<ClientDetail>)} />);
+    fireEvent.click(within(screen.getByRole('region', { name: 'План работы' })).getByRole('button', { name: /^Путь/ }));
+    expect(screen.getByText('Фаза 2 · 14-я неделя')).toBeTruthy();
+    expect(setClientTab).toHaveBeenCalledWith('plan');
+    cleanup();
+    path.state = null;
+    render(<ClientOverviewTab selectedClient={online} detail={detailOf({ localConcept: { goals: 'Цель' } })} />);
+    expect(screen.queryByText(/^Путь/)).toBeNull();
   });
 
   it('пункты плана есть, но активных нет, и сбой загрузки плана — блока «План» нет', () => {
@@ -174,10 +181,10 @@ describe('ClientOverviewTab', () => {
       notes: [note(1, day(3), long)],
       clientTasks: Array.from({ length: 7 }, (_, i) => task(i + 1)),
     } as unknown as Partial<ClientDetail>)} />);
-    const sec = screen.getByRole('region', { name: 'Задания · 7' });
-    expect(sec.querySelectorAll('.tb-task')).toHaveLength(5);
+    const sec = screen.getByRole('region', { name: 'Задания' });
+    expect(sec.querySelectorAll('.tcp-row')).toHaveLength(5);
     fireEvent.click(within(sec).getByRole('button', { name: 'ещё 2' }));
-    expect(sec.querySelectorAll('.tb-task')).toHaveLength(7);
+    expect(sec.querySelectorAll('.tcp-row')).toHaveLength(7);
     expect(within(sec).queryByRole('button', { name: /^ещё/ })).toBeNull();
     expect(container.querySelector('.ov-note')!.classList.contains('is-clamped')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Показать целиком' }));
@@ -210,7 +217,7 @@ describe('ClientOverviewTab', () => {
     const { container } = render(<ClientOverviewTab selectedClient={client} detail={detailOf({ setClientTab })} />);
     const ov = container.querySelector('.tk-ov') as HTMLElement;
     expect(Array.from(ov.children).map((c) => c.className.split(' ')[0])).toEqual(['tsd-status', 'tb-col']);
-    expect(ov.querySelector('aside, .tsd-sheet, section')).toBeNull();
+    expect(ov.querySelector('aside, .pp-paper, section')).toBeNull();
     expect(within(status(ov)).getByText('не в приложении')).toBeTruthy();
     expect(ov.querySelector('.pp-empty')!.textContent).toBe('Сюда попадут прошлая сессия, задания и записи клиента.');
     expect(screen.queryByText('Заданий нет')).toBeNull();

@@ -6,13 +6,10 @@ import { TherapyTasksService } from './therapy-tasks.service';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { tracksStreakProgress } from './streak-window';
 import { closeExpiredStreaks } from './streak-expire';
-import { unnamedClientLabel } from './client-display-name';
 
-// Терапевтский обзор задач: по всем клиентам сразу и по одному конкретному
-// клиенту. Стрик-прогресс не пересчитывается заново — берётся из
+// Терапевтский обзор задач одного клиента. Стрик-прогресс не пересчитывается заново — берётся из
 // TherapyTasksService.getStreakProgress (та же формула, что и в /tasks
 // самого клиента), просроченную серию закрывает тот же streak-expire.ts.
-const CLIENT_FIELDS = { id: true, firstName: true, notifyTimezone: true };
 @Injectable()
 export class TherapyTasksViewService {
   constructor(
@@ -20,75 +17,6 @@ export class TherapyTasksViewService {
     private readonly tasksService: TherapyTasksService,
     private readonly relationsService: TherapyRelationsService,
   ) {}
-
-  async getAllTasksForTherapist(therapistId: bigint) {
-    const relations = await this.prisma.therapyRelation.findMany({
-      where: { therapistId, status: 'active' },
-      include: { client: { select: CLIENT_FIELDS } },
-    });
-
-    // Точный userId связи: реальный клиент — rel.client.id, виртуальный —
-    // -rel.id (см. getTasksForClient). Общий helper — для запроса ниже
-    // и для группировки результата по конкретной связи.
-    const userIdOf = (rel: (typeof relations)[number]) =>
-      rel.client ? rel.client.id : -BigInt(rel.id);
-
-    // Один запрос по всем userId вместо findMany в цикле — было N+1 (D2).
-    // Группировка по точному userId (не userId: { lt: 0 }, который матчил
-    // ВСЕХ виртуальных клиентов терапевта разом и путал их задачи, O2).
-    const allTasks = await this.prisma.userTask.findMany({
-      where: {
-        assignedBy: therapistId,
-        userId: { in: relations.map(userIdOf) },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    const tasksByUserId = new Map<string, typeof allTasks>();
-    for (const t of allTasks) {
-      const key = String(t.userId);
-      const group = tasksByUserId.get(key);
-      if (group) group.push(t);
-      else tasksByUserId.set(key, [t]);
-    }
-
-    const results: Array<{
-      clientId: bigint;
-      clientName: string;
-      tasks: Record<string, unknown>[];
-    }> = [];
-
-    const now = new Date();
-    for (const rel of relations) {
-      const clientId = userIdOf(rel);
-      // clientAlias и virtualClientName лежат зашифрованными (PII) — без
-      // decrypt терапевт увидел бы в кабинете base64 вместо имени (T7).
-      const alias = decrypt(rel.clientAlias);
-      const clientName = rel.client
-        ? (alias ?? rel.client.firstName ?? unnamedClientLabel(clientId))
-        : (alias ??
-          decrypt(rel.virtualClientName) ??
-          unnamedClientLabel(clientId));
-      const rows = tasksByUserId.get(String(userIdOf(rel))) ?? [];
-      const tz = rel.client?.notifyTimezone; // у виртуального — нет
-      const tasks = await closeExpiredStreaks(this.prisma, rows, tz, now);
-
-      if (tasks.length > 0) {
-        results.push({
-          clientId,
-          clientName,
-          tasks: tasks.map((t) => ({
-            ...t,
-            text: decrypt(t.text) ?? t.text,
-            userId: clientId,
-            assignedBy: therapistId,
-          })),
-        });
-      }
-    }
-
-    return results;
-  }
 
   async getTasksForClient(therapistId: bigint, clientId: bigint) {
     // Одна граница доступа на весь therapy-контур (в том числе виртуальная

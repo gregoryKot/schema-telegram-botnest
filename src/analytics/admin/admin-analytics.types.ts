@@ -41,6 +41,7 @@ export interface AdminOverview {
     activeToday: number;
     active7: number;
     active30: number;
+    onlyBot30: number;
     newInPeriod: number;
   };
   daily: AdminDailyPoint[];

@@ -40,6 +40,7 @@ export const buildPracticeCourse: PracticeNotesBuilder = (tr) => [
   },
   {
     id: 'session_structure',
+    divergenceIds: ['session_opening'],
     group: 'start',
     title: 'Структура сессии',
     summary:

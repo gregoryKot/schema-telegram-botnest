@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { api } from '../../api';
 import type { AvailabilityRule } from '../../api';
-import { card, btn, btnGhost, input } from './shared';
+import { card, btn, btnGhost } from './shared';
 import { CalendarWeek } from './calendar/CalendarWeek';
 
 const DAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
@@ -59,14 +59,14 @@ export function ScheduleSection({
         </div>
       ))}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-8)', alignItems: 'center', marginTop: 16 }}>
-        <select style={input} value={day} onChange={e => setDay(Number(e.target.value))}>
+        <select className="ds-input ds-input--sm" value={day} onChange={e => setDay(Number(e.target.value))}>
           {DAYS_FULL.map((d, i) => <option key={i} value={i}>{d}</option>)}
         </select>
-        <input style={input} type="time" value={start} onChange={e => setStart(e.target.value)} />
+        <input className="ds-input ds-input--sm" type="time" value={start} onChange={e => setStart(e.target.value)} />
         <span className="u-faint">–</span>
-        <input style={input} type="time" value={end} onChange={e => setEnd(e.target.value)} />
-        <label className="u-faint13">сессия<input style={{ ...input, width: 56, marginLeft: 4 }} type="number" value={duration} onChange={e => setDuration(Number(e.target.value))} /></label>
-        <label className="u-faint13">буфер<input style={{ ...input, width: 56, marginLeft: 4 }} type="number" value={buffer} onChange={e => setBuffer(Number(e.target.value))} /></label>
+        <input className="ds-input ds-input--sm" type="time" value={end} onChange={e => setEnd(e.target.value)} />
+        <label className="u-faint13">сессия<input className="ds-input ds-input--sm" style={{ width: 56, marginLeft: 4 }} type="number" value={duration} onChange={e => setDuration(Number(e.target.value))} /></label>
+        <label className="u-faint13">буфер<input className="ds-input ds-input--sm" style={{ width: 56, marginLeft: 4 }} type="number" value={buffer} onChange={e => setBuffer(Number(e.target.value))} /></label>
         <button style={btn} onClick={add}>Добавить</button>
       </div>
     </section>

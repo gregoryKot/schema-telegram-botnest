@@ -28,7 +28,7 @@ describe('handleBookingFailure', () => {
   beforeEach(() => vi.mocked(reportClientError).mockClear());
   it('сообщает наверх только про наш сбой, с секцией booking и без PII', () => {
     expect(handleBookingFailure(new TypeError('Failed to fetch'))).toBe('error');
-    expect(reportClientError).toHaveBeenCalledWith({ message: 'booking submit failed: Failed to fetch', section: 'booking' });
+    expect(reportClientError).toHaveBeenCalledWith({ message: 'booking submit failed', section: 'booking', error: expect.objectContaining({ message: 'Failed to fetch' }) });
   });
   it('занятый слот наверх не уходит — это не поломка', () => {
     expect(handleBookingFailure(new ApiError(409, 'taken'))).toBe('taken');

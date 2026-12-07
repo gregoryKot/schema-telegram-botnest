@@ -38,8 +38,3 @@ export function sortByExpression<T extends YsqServerScore>(
     )
     .map((x) => x.s);
 }
-
-/** Средний балл подписью «4/6»; нет балла — «–» (не выдумываем). */
-export function ysqAvgLabel(avg: number | undefined): string {
-  return avg && avg > 0 ? `${avg}/6` : '–';
-}
