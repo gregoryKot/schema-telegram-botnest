@@ -12,6 +12,7 @@ import { modeClinicalName } from '../../../../shared/src/mode/modeDisplayName';
 import { getModeLeafLabel } from '../../../../shared/src/mode/modeFeelGates';
 import { MODE_DOUBT_SWITCHED_EVENT } from '../../../../shared/src/share/analytics';
 import { glue } from '../../../../shared/src/utils/typo';
+import { FocusTrap } from '../FocusTrap';
 
 /**
  * Лист «Сомневаешься? Сравни с похожими» (открывает useModeDoubt): якорь выбранного режима и
@@ -33,7 +34,7 @@ export function ModeDoubtSheet({ modeId, onSwitch, onClose }: {
   const doubts = getDoubtsForMode(modeId);
 
   return (
-    <div className="ex-screen">
+    <FocusTrap label="Сомнение в режиме"><div className="ex-screen">
       <div className="ds-sheet-head sd-top">
         <button type="button" className="ds-back" onClick={goBack}>
           <GlyphArrowLeft /> Назад
@@ -94,6 +95,6 @@ export function ModeDoubtSheet({ modeId, onSwitch, onClose }: {
           </div>
         </div>
       </div>
-    </div>
+    </div></FocusTrap>
   );
 }

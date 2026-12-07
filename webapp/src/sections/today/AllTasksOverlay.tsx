@@ -13,6 +13,7 @@ import { groupTasks } from '../practice/taskListModel';
 import { TaskListGroups } from '../tasks/TaskListGroups';
 import { TaskSaveError } from './TaskSaveError';
 import { spotKey, useSpotlight } from '../../hooks/useSpotlight';
+import { FocusTrap } from '../../components/FocusTrap';
 
 interface Props {
   /** «Задания» в «Ещё», «Все цели» в «Практике». */
@@ -52,7 +53,7 @@ export function AllTasksOverlay({ title, tasks, taskHistory, onClose, onOpen, on
   );
   if (empty) {
     return (
-      <OverlayFrame onBack={goBack}>
+      <FocusTrap label={title}><OverlayFrame onBack={goBack}>
         <div className="sk-tasks-empty">
           <EntitySheet look="task" title={title} titleAs="h1" className="sk-tasks-empty-sheet"
             art={<Sprout sign={ENTITY_LOOK.task.sign} hue={ENTITY_LOOK.task.hue} />}
@@ -60,11 +61,11 @@ export function AllTasksOverlay({ title, tasks, taskHistory, onClose, onOpen, on
           {error && <TaskSaveError />}
           {add}
         </div>
-      </OverlayFrame>
+      </OverlayFrame></FocusTrap>
     );
   }
   return (
-    <OverlayFrame onBack={goBack}>
+    <FocusTrap label={title}><OverlayFrame onBack={goBack}>
       <SpreadLayout className="sk-tasks-spread" side={<><EntitySheet look="task" title={title} titleAs="h1" />{add}</>}>
         {error && <TaskSaveError />}
         {loading
@@ -72,6 +73,6 @@ export function AllTasksOverlay({ title, tasks, taskHistory, onClose, onOpen, on
           : <TaskListGroups groups={groupTasks(tasks, taskHistory)} today={today} phone={phone}
               onOpen={t => goBack(() => onOpen(t))} onComplete={onComplete} />}
       </SpreadLayout>
-    </OverlayFrame>
+    </OverlayFrame></FocusTrap>
   );
 }

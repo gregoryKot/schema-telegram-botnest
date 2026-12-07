@@ -2,7 +2,12 @@
 // останавливал посты во VK при живом Telegram.
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { VkPost, judgeVkTokenReply, vkChannelProbe } from './probe-vk-channel';
+import {
+  PRACTICE_VK,
+  VkPost,
+  judgeVkTokenReply,
+  vkChannelProbe,
+} from './probe-vk-channel';
 
 const recorded = JSON.parse(
   readFileSync(
@@ -80,5 +85,19 @@ describe('vkChannelProbe', () => {
       error: { error_code: 6, error_msg: 'Too many' },
     });
     expect(res.detail).toBe('VK отказал ключу (код 6, Too many)');
+  });
+
+  it('сообщество практики: свои env и id, подсказка про его ключ', async () => {
+    const env = { PRACTICE_VK_GROUP: '42', PRACTICE_VK_TOKEN: 'p-tok' };
+    const post = replying(recorded);
+    const probe = vkChannelProbe(env, post, PRACTICE_VK);
+    const res = await probe.run();
+    expect(probe.id).toBe('practiceVk');
+    expect(post.mock.calls[0][1].access_token).toBe('p-tok');
+    expect(res.detail).toContain('заменить PRACTICE_VK_TOKEN');
+    expect(await vkChannelProbe(ENV, post, PRACTICE_VK).run()).toEqual({
+      ok: true,
+      detail: 'не настроено',
+    });
   });
 });

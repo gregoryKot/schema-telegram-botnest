@@ -10,6 +10,7 @@ import { PATTERNS_PATH } from '../../sections/schemas/patternRoute';
 import type { SelfMapLinkTarget } from '../../../../shared/src/share/analytics';
 import '../../styles/case-quick.css';
 import '../../styles/self-map.css';
+import { FocusTrap } from '../FocusTrap';
 
 /**
  * Точка монтирования карты себя — грузит данные только когда карту открыли
@@ -39,18 +40,18 @@ export function SelfMapOverlay({
 
   if (!map || !next || !origins) {
     return (
-      <ExScreen onBack={goBack} backLabel="Закрыть" spread look="modes" heroArt={<span className="cq-scene sm-scene-skel" />} eyebrow={null} title="Карта себя">
+      <FocusTrap label="Карта меня"><ExScreen onBack={goBack} backLabel="Закрыть" spread look="modes" heroArt={<span className="cq-scene sm-scene-skel" />} eyebrow={null} title="Карта себя">
         <div className="sm-skel" aria-hidden>
           <Skeleton width={150} height={11} />
           <SkeletonList rows={3} height={60} />
           <Skeleton width="100%" height={88} radius={16} />
         </div>
-      </ExScreen>
+      </ExScreen></FocusTrap>
     );
   }
 
   return (
-    <>
+    <FocusTrap label="Карта меня"><>
       <SelfMapScreen
         map={map}
         next={next}
@@ -71,6 +72,6 @@ export function SelfMapOverlay({
         })}
       />
       {pat.layer}
-    </>
+    </></FocusTrap>
   );
 }

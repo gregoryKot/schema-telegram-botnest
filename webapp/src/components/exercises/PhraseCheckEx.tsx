@@ -29,6 +29,7 @@ import { useTr } from '../../utils/addressForm';
 import { PHRASE_CRITERIA } from '../../../../shared/src/phraseCheck/criteria';
 import { usePhraseCheckState } from '../../../../shared/src/phraseCheck/usePhraseCheckState';
 import { exerciseCard } from '../../../../shared/src/exercises/exerciseCatalog';
+import { FocusTrap } from '../FocusTrap';
 
 const TOTAL_STEPS = PHRASE_CRITERIA.length + 2; // фраза + 9 примет + переписать
 
@@ -115,7 +116,7 @@ export function PhraseCheckEx({
 
   if (done) {
     return (
-      <>
+      <FocusTrap label="Проверка фразы"><>
         <PhraseDoneScreen phrase={phrase.trim()} rewrite={rewrite} marks={marks} past={pastEntries} total={history.length}
           onOpenPast={setOpenHistoryId} onAgain={again} onClose={goBack}
           lede={tr(
@@ -123,7 +124,7 @@ export function PhraseCheckEx({
             'Голос, который помогает, ставится тренировкой. Даже просто заметить приметы — уже работа.',
           )} />
         {historyOverlay}
-      </>
+      </></FocusTrap>
     );
   }
 
@@ -137,7 +138,7 @@ export function PhraseCheckEx({
       : { title: 'Не оценка, а тренировка', body: 'Даже дословная переписанная фраза — тоже работа: она остаётся под рукой как образец на следующий раз.' };
 
   return (
-    <>
+    <FocusTrap label="Проверка фразы"><>
     <ExScreen
       onBack={goBack} caution look="phrase_check" compact={markIndex >= 0} hintBeforeField={onMarks}
       heroArt={<ScenePhrase />}
@@ -183,6 +184,6 @@ export function PhraseCheckEx({
       )}
     </ExScreen>
     {historyOverlay}
-    </>
+    </></FocusTrap>
   );
 }

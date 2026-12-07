@@ -11,6 +11,7 @@ import { getModeById } from '../../schemaTherapyData';
 import { getModeCard } from '../../../../shared/src/mode/modeCards';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { patternHue, patternLook } from './patternHue';
+import { FocusTrap } from '../FocusTrap';
 
 interface Props {
   modeId: string;
@@ -25,8 +26,8 @@ export function ModeAboutSheet({ modeId, onClose, onFill }: Props) {
   const card = getModeCard(modeId);
   const look = patternLook('mode', modeId) ?? ENTITY_LOOK.modes;
   return (
-    <SsSheet onBack={goBack} spread hero={<SsHead look={look} eyebrow={mode.groupName} title={mode.name} lede={card?.about ?? mode.short} />}>
+    <FocusTrap label="О режиме"><SsSheet onBack={goBack} spread hero={<SsHead look={look} eyebrow={mode.groupName} title={mode.name} lede={card?.about ?? mode.short} />}>
       {card && <ModePortrait card={card} hue={patternHue('mode', modeId) ?? 70} onStart={onFill} ctaLabel="Заполнить карточку →" />}
-    </SsSheet>
+    </SsSheet></FocusTrap>
   );
 }

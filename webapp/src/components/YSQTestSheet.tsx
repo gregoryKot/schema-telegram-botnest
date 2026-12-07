@@ -12,6 +12,7 @@ import { YsqResultHero } from './ysq/YsqResultHero';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useYsqTest, useYsqSchemas, buildShareText, YSQ_RESULT_KEY, YSQ_PROGRESS_KEY } from '../hooks/useYsqTest';
 import { api } from '../api';
+import { FocusTrap } from './FocusTrap';
 
 export { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY };
 
@@ -48,7 +49,7 @@ export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Pr
 
   if (phase === 'test') {
     return (
-      <YsqQuestion
+      <FocusTrap label="Тест схем"><YsqQuestion
         page={page}
         slideKey={slideKey}
         slideDir={slideDir}
@@ -56,7 +57,7 @@ export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Pr
         onSelect={(value) => selectAnswer(page, value)}
         onBack={handleBack}
         onClose={() => setPhase('intro')}
-      />
+      /></FocusTrap>
     );
   }
 
@@ -64,7 +65,7 @@ export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Pr
   // Результат — разворот: на компьютере герой и «Как понимать» слева колонкой, схемы справа.
   const result = phase === 'result' && scores && resultView ? resultView : null;
   return (
-    <>
+    <FocusTrap label="Тест схем"><>
       <SsSheet onBack={goBack} zIndex={300} spread={!!result} wide={phase === 'intro'}
         hero={result ? <YsqResultHero tr={tr} view={result} onShare={() => setShowShare(true)} /> : undefined}>
         {phase === 'intro' && (
@@ -111,6 +112,6 @@ export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Pr
           therapyNote
         />
       )}
-    </>
+    </></FocusTrap>
   );
 }

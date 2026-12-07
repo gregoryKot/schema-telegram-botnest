@@ -1065,6 +1065,10 @@ jobs:
       # shared/src.
       - run: node scripts/check-history-sheet.mjs
         if: steps.scope.outputs.docs_only != 'true'
+      # Лист с useHistorySheet держит фокус: FocusTrap/useDialogA11y/оболочка, иначе Tab уходит
+      # в фон. Долг — scripts/sheet-focus-trap-baseline.json { файл: причина }, убывает.
+      - run: node scripts/check-sheet-focus-trap.mjs
+        if: steps.scope.outputs.docs_only != 'true'
       # Каждый полноэкранный лист стоит в реестре экранов webapp/src/screens/screenRegistry.ts
       # (сценарий открытия для дизайн-прохода); долг — scripts/screen-registry-baseline.json, убывает.
       - run: node scripts/check-screen-registry.mjs

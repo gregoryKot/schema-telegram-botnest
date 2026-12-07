@@ -15,6 +15,7 @@ import { ShareCardSheet } from '../share/ShareCardSheet';
 import { drawSchemaCard } from '../../../shared/src/share/cards/schemaCard';
 import { schemaShareText } from '../../../shared/src/share/shareTexts';
 import { botShortUrl } from '../utils/botConfig';
+import { FocusTrap } from './FocusTrap';
 
 function readSchemaIds(): string[] {
   try { return JSON.parse(localStorage.getItem(MY_SCHEMA_IDS_KEY) ?? '[]'); } catch { return []; }
@@ -70,7 +71,7 @@ export function SchemaDetailSheet({ schemaId, onClose }: Props) {
   const look = domainLook(domainEntry.id) ?? ENTITY_LOOK.schemas;
 
   return (
-    <SsSheet onBack={goBack}>
+    <FocusTrap label="Схема"><SsSheet onBack={goBack}>
       <SsHead look={look} eyebrow={domainEntry.domain} title={schema.name} lede={lede} />
 
       {beliefs.length > 0 && (
@@ -108,6 +109,6 @@ export function SchemaDetailSheet({ schemaId, onClose }: Props) {
           onClose={() => setShowShare(false)}
         />
       )}
-    </SsSheet>
+    </SsSheet></FocusTrap>
   );
 }

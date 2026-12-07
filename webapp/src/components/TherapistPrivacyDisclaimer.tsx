@@ -5,6 +5,7 @@ import { glueSpaces } from '../../../shared/src/utils/typo';
 import { markTherapistDisclaimerSeen } from './therapistDisclaimerSeen';
 import { PRIVACY_TILE_LOOK, type PrivacyTile } from './therapist/cabinetLook';
 import '../styles/sheet-tasks.css';
+import { FocusTrap } from './FocusTrap';
 
 interface Props { onDone: () => void }
 
@@ -33,7 +34,7 @@ export function TherapistPrivacyDisclaimer({ onDone }: Props) {
   }
 
   return (
-    <div className="sk-priv">
+    <FocusTrap label="Конфиденциальность"><div className="sk-priv">
       <div className="sk-priv-col">
 
         <div className="sk-priv-head">
@@ -84,6 +85,6 @@ export function TherapistPrivacyDisclaimer({ onDone }: Props) {
           Спасибо, буду иметь в виду
         </button>
       </div>
-    </div>
+    </div></FocusTrap>
   );
 }

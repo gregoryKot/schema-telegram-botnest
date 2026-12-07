@@ -99,4 +99,19 @@ export const CHANNEL_ENV_ENTRIES: EnvVarSpec[] = [
     format: formats.nonEmpty,
     group: 'channel',
   },
+  {
+    name: 'PRACTICE_VK_GROUP',
+    purpose:
+      'Id VK-сообщества практики — без него анонс новых статей на его стену выключен.',
+    requiredInProd: false,
+    format: formats.nonEmpty,
+    group: 'channel',
+  },
+  {
+    name: 'PRACTICE_VK_TOKEN',
+    purpose: 'Ключ доступа VK-сообщества практики (права «Стена»).',
+    requiredInProd: false,
+    format: formats.nonEmpty,
+    group: 'channel',
+  },
 ];

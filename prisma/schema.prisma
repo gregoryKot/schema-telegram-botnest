@@ -1172,6 +1172,7 @@ model Article {
   date        DateTime
   readMin     Int
   diagramKey  String?  // which built-in SVG diagram to render (rendered client-side, kept out of editable content)
+  practiceVkAnnouncedAt DateTime? // анонс ушёл на стену VK-сообщества практики (practice-vk-announce.ts)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }

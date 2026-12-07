@@ -19,6 +19,7 @@ import { ExHint, ExHintList, ExHintSub, ExHintText } from './ExHint';
 import { glueSpaces } from '../../../../shared/src/utils/typo';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import { SENSES, SAFE_PLACE_FIELD_MAX, buildSafePlaceDescription } from './safePlaceText';
+import { FocusTrap } from '../FocusTrap';
 
 // Вид (редизайн 2026-11, b18): герой — лист шалфея со сценой SceneHaven: место собирается из того, что
 // описано (назвал место — своя часть в рамке, каждое чувство — свой элемент), на компьютере — разворот,
@@ -71,18 +72,18 @@ export function SafePlaceEx({
 
   if (done) {
     return (
-      <SafePlaceDone overview={overview} senses={senses} onEdit={() => setDone(false)} onClose={goBack} onRemoved={removed}
+      <FocusTrap label="Безопасное место"><SafePlaceDone overview={overview} senses={senses} onEdit={() => setDone(false)} onClose={goBack} onRemoved={removed}
         title={<>{tr('Твоё', 'Ваше')} <span className="it">безопасное место.</span></>}
         lede={tr(
           'Возвращайся сюда, когда станет тревожно. Закрой глаза. Прочти. Побудь.',
           'Возвращайтесь сюда, когда станет тревожно. Закройте глаза. Прочтите. Побудьте.',
-        )} />
+        )} /></FocusTrap>
     );
   }
 
   const described = Object.fromEntries(SENSES.map((s) => [s.k, Boolean(senses[s.k].trim())]));
   return (
-    <ExScreen
+    <FocusTrap label="Безопасное место"><ExScreen
       onBack={goBack} caution spread look="safe_place"
       heroArt={<SceneHaven place={Boolean(overview.trim())} senses={described} />}
       heroFoot={overview.trim() ? <p className="ex2-haven-name">«{glueSpaces(overview)}»</p> : undefined}
@@ -163,6 +164,6 @@ export function SafePlaceEx({
           {saving ? 'Сохраняю…' : <>Сохранить место <GlyphCheck /></>}
         </button>
       </div>
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

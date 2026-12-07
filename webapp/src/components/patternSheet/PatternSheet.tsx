@@ -36,6 +36,7 @@ import { PatternCardSection } from './PatternCardSection';
 import { PatternHelpSection } from './PatternHelpSection';
 import { PatternEntriesSection } from './PatternEntriesSection';
 import { ModeAboutSheet } from './ModeAboutSheet';
+import { FocusTrap } from '../FocusTrap';
 
 const SchemaEx = lazy(() => import('../exercises/FlashcardEx').then((m) => ({ default: m.SchemaEx })));
 const ModeEx = lazy(() => import('../exercises/FlashcardEx').then((m) => ({ default: m.ModeEx })));
@@ -79,7 +80,7 @@ export function PatternSheet({
   );
 
   return (
-    <>
+    <FocusTrap label="Паттерн"><>
       <SsSheet onBack={goBack} spread hero={<SsHead look={look} eyebrow={meta.subtitle} title={meta.name} meta={about} />}>
         <div className="ps-body" style={{ '--h': look.hue } as CSSProperties}>
         <PatternCardSection
@@ -118,6 +119,6 @@ export function PatternSheet({
           zIndex={320}
         />
       )}
-    </>
+    </></FocusTrap>
   );
 }

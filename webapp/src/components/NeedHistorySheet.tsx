@@ -13,6 +13,7 @@ import { needLook } from '../../../shared/src/theme/entityLook';
 import { glue } from '../../../shared/src/utils/typo';
 import type { NeedId } from '../../../shared/src/needs/types';
 import '../styles/sheet-tracker.css';
+import { FocusTrap } from './FocusTrap';
 
 interface Props {
   need: Need;
@@ -51,7 +52,7 @@ export function NeedHistorySheet({ need, value, history, selectedIdx = 0, childh
   const help = hitboxStyle(20, 20, 44);
 
   return (
-    <ExScreen
+    <FocusTrap label="История потребности"><ExScreen
       onBack={goBack}
       backLabel="Назад"
       look={needLook(id)}
@@ -87,6 +88,6 @@ export function NeedHistorySheet({ need, value, history, selectedIdx = 0, childh
       </div>
 
       {showDisclaimer && <NeedAdviceModal needId={need.id} onClose={() => setShowDisclaimer(false)} />}
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

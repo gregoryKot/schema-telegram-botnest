@@ -98,7 +98,8 @@ const overview: AdminOverview = {
     { id: 'tracker', title: 'Трекер потребностей', events: 20, users: 4 },
   ],
 };
-const article: Article & { createdAt: string; updatedAt: string } = {
+type AdminArticle = Article & Record<'createdAt' | 'updatedAt', string>;
+const article: AdminArticle & { practiceVkAnnouncedAt: null } = {
   id: 1,
   slug: 'kritik',
   title: 'Внутренний Критик',
@@ -106,6 +107,7 @@ const article: Article & { createdAt: string; updatedAt: string } = {
   date: '2026-11-01',
   readMin: 5,
   diagramKey: null,
+  practiceVkAnnouncedAt: null,
   content: 'Текст статьи.',
   createdAt: '2026-11-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',
