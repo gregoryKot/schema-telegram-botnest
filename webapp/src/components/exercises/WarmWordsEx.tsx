@@ -11,6 +11,7 @@ import { ChildCare } from '../art/GuideSignsModes';
 import { useWarmWords } from '../../../../shared/src/warmWords/useWarmWords';
 import { pluralEntries } from '../../../../shared/src/share/shareTexts';
 import { buildWarmWordsTexts } from '../../../../shared/src/warmWords/warmWordsText';
+import { FocusTrap } from '../FocusTrap';
 
 /** Силуэт записок, пока слова грузятся: те же колонки и разная высота, а не три одинаковые плашки. */
 const SKELETON_HEIGHTS = [132, 104, 156];
@@ -26,7 +27,7 @@ export function WarmWordsEx({ onBack, onOpenModeCard }: { onBack: () => void; on
   const { items, failed } = useWarmWords(api);
 
   return (
-    <ExScreen
+    <FocusTrap label="Тёплые слова"><ExScreen
       onBack={goBack} caution look="warm_words"
       eyebrow="Ресурс"
       title={<>Тёплые<br /><span className="it">слова</span></>}
@@ -59,6 +60,6 @@ export function WarmWordsEx({ onBack, onOpenModeCard }: { onBack: () => void; on
           </>
         )}
       </div>
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

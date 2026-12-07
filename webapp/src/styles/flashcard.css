@@ -94,7 +94,7 @@
 .sk-fc-voice-text { grid-column: 1 / -1; margin: 0; font: 400 20px/1.55 var(--serif); color: var(--text); }
 .sk-fc-ask { margin: 4px 0 0; font-size: 15px; font-weight: 600; line-height: 1.5; color: var(--text); }
 .sk-fc-ask-opt { font-weight: 400; color: var(--text-sub); }
-.pa-field.sk-fc-field { min-height: 116px; }
+.ds-textarea.sk-fc-field { min-height: 116px; }
 
 /* ── Итог «Сохранено» и просмотр: строки со знаками ── */
 .sk-fc-rows { align-self: stretch; display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid var(--panel-line); }

@@ -2,6 +2,7 @@
 // положить в стаб до перехода. Данные — формы сервера, сверку держит browser-stub-contract.
 import type { StubApiHandle } from './stubApi';
 import { todayStr } from '../../shared/src/utils/format';
+import { stubNow } from './stubClock';
 import { withNoAddressForm, withNoConsent } from './firstEntryData';
 import { withChildhood } from './clientDataChildhood';
 import { withPlans } from './clientDataPlans';
@@ -11,7 +12,7 @@ import { withPhraseCheck, withRatings } from './clientData';
 const rated = withRatings;
 /** Сегодня оценены четыре потребности из пяти: финал трекера — одним ответом. */
 const fourToday = (api: StubApiHandle) =>
-  api.ratingsByDay.set(todayStr(), {
+  api.ratingsByDay.set(todayStr(stubNow()), {
     attachment: 6,
     autonomy: 6,
     expression: 6,
@@ -34,6 +35,10 @@ export const SCREEN_DATA: Record<string, (api: StubApiHandle) => void> = {
   'childhood-delete-dialog': withChildhood,
   'therapist-sections': (api) => {
     api.therapy.connected = true;
+  },
+  'my-path-sheet': (api) => {
+    api.therapy.connected = true;
+    api.therapy.pathShown = true;
   },
   'history-sheet': rated,
   'need-history-sheet': rated,

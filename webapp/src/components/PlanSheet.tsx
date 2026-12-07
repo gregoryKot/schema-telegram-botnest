@@ -15,6 +15,7 @@ import { PlanDone } from './plans/PlanDone';
 import { PaperAlert } from './paper/PaperAlert';
 import { SignArt } from './art/SignArt';
 import { glue, glueSpaces } from '../../../shared/src/utils/typo';
+import { FocusTrap } from './FocusTrap';
 
 interface Props {
   needId: string;
@@ -43,7 +44,7 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
   const pickLede = <>{glue('Потребность восстанавливается через маленькое конкретное действие.')}<span className="sk-lede-next">{glue('Один маленький конкретный шаг – уже много.')}</span></>;
 
   return (
-    <ExScreen
+    <FocusTrap label="План"><ExScreen
       onBack={pick ? goBack : () => setPhase('pick')}
       backLabel={pick ? 'Назад' : 'Выбрать другое'}
       eyebrow={needLabel}
@@ -102,6 +103,6 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
       {phase === 'confirm' && (state.savedOk
         ? <PlanDone s={state} needLabel={needLabel} onDone={finish} />
         : <PlanConfirm s={state} needId={needId} needLabel={needLabel} />)}
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

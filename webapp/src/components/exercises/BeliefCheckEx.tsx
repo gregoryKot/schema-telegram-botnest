@@ -17,6 +17,7 @@ import { exerciseCard } from '../../../../shared/src/exercises/exerciseCatalog';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import { EXERCISE_TEXT_MAX } from '../../../../shared/src/limits/textLimits';
+import { FocusTrap } from '../FocusTrap';
 
 // «Проверка убеждения» (редизайн 2026-11, docs/archive/APP_2026-11.md, b17): лист-герой соломы со знаком Scales
 // разворотом — со второго шага знак живой: камешков на чашах столько, сколько доказательств «за» и
@@ -65,9 +66,9 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
 
   if (done) {
     return (
-      <BeliefDoneScreen goBack={goBack} belief={belief} forList={forList} againstList={againstList} reframe={reframe}
+      <FocusTrap label="Проверка убеждения"><BeliefDoneScreen goBack={goBack} belief={belief} forList={forList} againstList={againstList} reframe={reframe}
         history={history} pastChecks={history.filter((h) => h.belief !== belief).slice(0, 3)} onRestart={() => { setDone(false); form.reset(); }}
-        onOpenSchema={onOpenSchemaCard && (() => goBack(onOpenSchemaCard))} />
+        onOpenSchema={onOpenSchemaCard && (() => goBack(onOpenSchemaCard))} /></FocusTrap>
     );
   }
 
@@ -83,7 +84,7 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
   );
   const quoted = (verb: string) => <>{verb} «<em className="ex2-belief-quote">{belief}</em>»?</>;
   return (
-    <ExScreen
+    <FocusTrap label="Проверка убеждения"><ExScreen
       onBack={goBack} caution={step === 0} look="belief_check" spread compact={step > 0}
       eyebrow={exerciseCard('belief').eyebrow} title="Проверка убеждения"
       lede={step === 0 ? tr('Поставь одну мысль перед судом фактов. Что её подтверждает, что опровергает, и как сформулировать точнее.', 'Поставьте одну мысль перед судом фактов. Что её подтверждает, что опровергает, и как сформулировать точнее.') : undefined}
@@ -121,6 +122,6 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
           {foot(<button className="ds-btn" disabled={!reframe.trim() || saving} onClick={saveAll}>{saving ? 'Сохраняю…' : <>Сохранить и закрыть <GlyphCheck /></>}</button>, 2)}
         </>)}
       </div>
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

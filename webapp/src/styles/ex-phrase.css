@@ -36,7 +36,7 @@
 .ex2-verdict .ex2-note-body { color: var(--text-sub); }
 .ex2-now { margin: 0 7px 0 0; }
 .ex2-now > .ex2-said-label { margin-bottom: 8px; }
-.ex2-now .pa-field { min-height: calc(4 * 1.5em + 36px); }
+.ex2-now .ds-textarea { min-height: calc(4 * 1.5em + 36px); }
 .ds-link.pa-quiet.ex2-open { display: inline-flex; align-items: center; padding: 0; font-size: 15px; color: var(--accent); }
 .ex2-check { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; margin: 18px 0 0; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); cursor: pointer; }
 .ex2-check > .pp-art { flex: none; margin-top: -1px; }

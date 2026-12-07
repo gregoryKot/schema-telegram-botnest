@@ -11,6 +11,10 @@
   "src/api/postgres-throttle-storage.ts": {
     "spec": "test/throttle-storage.e2e-spec.ts"
   },
+  "src/auth/merge-app-activity.ts": {
+    "spec": "test/merge-app-activity.e2e-spec.ts",
+    "via": "src/auth/merge.service.ts"
+  },
   "src/auth/merge-assigner-refs.ts": {
     "spec": "test/notify-address.e2e-spec.ts",
     "via": "src/auth/merge.service.ts"
@@ -46,6 +50,10 @@
   },
   "src/bot/admin-stats.blocks.ts": {
     "spec": "test/raw-sql-live-admin-stats.e2e-spec.ts",
+    "via": "src/bot/bot.admin-stats.service.ts"
+  },
+  "src/bot/app-activity.ts": {
+    "spec": "test/raw-sql-live-stats.e2e-spec.ts",
     "via": "src/bot/bot.admin-stats.service.ts"
   },
   "src/bot/auth-health-metrics.service.ts": {

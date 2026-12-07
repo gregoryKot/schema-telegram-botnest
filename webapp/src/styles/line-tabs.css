@@ -22,8 +22,6 @@
 .lt-strip--fill > .lt-tab { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 4px; }
 .lt-tab[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text); }
 .lt-tab:hover { color: var(--text); }
-/* Число раздела — тихое, без плашки общего .ds-count. */
-.ds-count.lt-count { margin-left: 5px; padding: 0; background: none; font-size: var(--fs-caption); font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 /* Число у вкладки — тихо, без плашки (вкладки карточки клиента, «Справочника»). */
 .ds-count.lt-count { margin-left: 5px; padding: 0; background: none; font-size: var(--fs-caption); font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .lt-aside { flex: none; display: flex; align-items: center; }

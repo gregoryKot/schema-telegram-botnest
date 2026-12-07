@@ -7,6 +7,7 @@ import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { JourneyDetailPane } from '../../../../shared/src/journey/JourneyDetailPane';
 import type { JourneyDetailState } from '../../../../shared/src/journey/JourneyItemDetail';
 import { JOURNEY_DETAIL_ART } from './webJourneyKit';
+import { FocusTrap } from '../FocusTrap';
 
 type PaneProps = Parameters<typeof JourneyDetailPane>[0];
 
@@ -20,5 +21,5 @@ export function JourneyDetailLayer({ detail, closeRef, ...rest }: PaneProps & {
     closeRef.current = () => goBack();
     return () => { closeRef.current = prev; };
   });
-  return <JourneyDetailPane detail={{ ...detail, close: () => goBack() } satisfies JourneyDetailState} art={JOURNEY_DETAIL_ART} {...rest} />;
+  return <FocusTrap label="Мой путь"><JourneyDetailPane detail={{ ...detail, close: () => goBack() } satisfies JourneyDetailState} art={JOURNEY_DETAIL_ART} {...rest} /></FocusTrap>;
 }

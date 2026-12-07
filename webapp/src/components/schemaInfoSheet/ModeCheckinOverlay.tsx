@@ -7,6 +7,7 @@ import { SsSheet, SsHead } from '../schemaSheets/SsSheet';
 import { TipHead } from '../schemaSheets/TipHead';
 import { buildModeCheckin, type ModeCheckinItem } from './data';
 import { checkinLook, checkinTiles } from './modesLook';
+import { FocusTrap } from '../FocusTrap';
 
 // Чек-ин «Режим прямо сейчас»: выбор ощущения → режим и что помогает. Оба шага — один лист с одной записью
 // истории (один хук на весь поток): системная «Назад» и Escape закрывают чек-ин, справочник под ним остаётся;
@@ -21,17 +22,17 @@ export function ModeCheckinOverlay({ onClose }: { onClose: () => void }) {
 
   if (mode) {
     return (
-      <SsSheet onBack={goBack} zIndex={400} spread hero={<SsHead look={checkinLook(mode)} eyebrow="Режим" title={mode.mode} />}>
+      <FocusTrap label="Отметка режима"><SsSheet onBack={goBack} zIndex={400} spread hero={<SsHead look={checkinLook(mode)} eyebrow="Режим" title={mode.mode} />}>
         <div className="ds-card ss-card-stack ss-tip-card">
           <TipHead>Что помогает</TipHead>
           <p className="ss-body ss-body--lead">{mode.tip}</p>
         </div>
         <div className="ss-foot"><button onClick={goBack} className="ds-btn">Понятно</button></div>
-      </SsSheet>
+      </SsSheet></FocusTrap>
     );
   }
   return (
-    <SsSheet onBack={goBack} zIndex={400}>
+    <FocusTrap label="Отметка режима"><SsSheet onBack={goBack} zIndex={400}>
       <SsHead look="modes" compact
         eyebrow="Режим прямо сейчас"
         title={<>{tr('Как ты', 'Как вы')}<br /><i>сейчас?</i></>}
@@ -45,6 +46,6 @@ export function ModeCheckinOverlay({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>
-    </SsSheet>
+    </SsSheet></FocusTrap>
   );
 }

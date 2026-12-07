@@ -7,7 +7,7 @@ import { toggleRow } from '../landing/toggleRow';
 import { isFold, readyLinks, rowKey, type LinkItem, type PlaceLink, type ReadyLink } from './linksModel';
 import { trackLinksClick } from './trackLinksClick';
 
-const WHERE: Record<PlaceLink['title'], string> = { Telegram: 'в Telegram', MAX: 'в MAX', Threads: 'в Threads', ВКонтакте: 'во ВКонтакте' };
+const WHERE: Record<PlaceLink['title'], string> = { Telegram: 'в Telegram', MAX: 'в MAX', Threads: 'в Threads', ВКонтакте: 'во ВКонтакте', Дзен: 'в Дзене' };
 
 function LinkRow({ id, link, open, onToggle }: { id: string; link: ReadyLink; open: boolean; onToggle: () => void }) {
   const { main } = link;

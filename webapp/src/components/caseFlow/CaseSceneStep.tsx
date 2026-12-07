@@ -40,7 +40,7 @@ export function CaseSceneStep({
       <LimitedTextarea
         max={DIARY_FIELD_MAX}
         ref={areaRef}
-        className="pa-field cq-field"
+        className="ds-textarea ds-textarea--prose cq-field"
         rows={5}
         value={value}
         onChange={(e) => onChange(e.target.value)}

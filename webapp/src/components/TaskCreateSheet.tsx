@@ -22,6 +22,7 @@ import { catalogIdAfterEdit } from '../../../shared/src/tasks/catalog/taskWhy';
 import { taskAssignSource, trackTaskAssignSource, type TaskAssignOrigin } from '../../../shared/src/share/taskAssignAnalytics';
 import '../styles/sheet-tasks.css';
 import '../styles/task-create.css';
+import { FocusTrap } from './FocusTrap';
 
 interface Props {
   clientId?: UserId; clientName?: string;
@@ -92,7 +93,7 @@ export function TaskCreateSheet({ clientId, clientName, defaultType, defaultText
   const canSave = type !== 'custom' || text.trim().length > 0;
 
   return (
-    <div className="sk-sheet" style={zIndex === undefined ? undefined : { zIndex }}>
+    <FocusTrap label="Новое задание"><div className="sk-sheet" style={zIndex === undefined ? undefined : { zIndex }}>
       <div className="ds-sheet-head">
         <button type="button" className="ds-back" onClick={goBack}><GlyphArrowLeft /> {clientId !== undefined ? 'Назад к карточке' : 'Назад'}</button>
       </div>
@@ -149,6 +150,6 @@ export function TaskCreateSheet({ clientId, clientName, defaultType, defaultText
           </button>
         </div>
       </div>
-    </div>
+    </div></FocusTrap>
   );
 }

@@ -57,9 +57,10 @@ function usePathCore(clientId: UserId) {
   return {
     path, failed, busy, error, reload,
     clearError: () => setError(''),
-    create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[]) =>
-      run('Не удалось собрать путь', () => api.createTherapyPath(clientId, { startDate, templateId, phases })),
+    create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number) =>
+      run('Не удалось собрать путь', () => api.createTherapyPath(clientId, ownTemplateId != null ? { startDate, ownTemplateId } : { startDate, templateId, phases })),
     patchPhase,
+    setShown: (shown: boolean) => run(shown ? 'Не удалось показать путь клиенту' : 'Не удалось скрыть путь', () => api.setTherapyPathShown(clientId, shown)),
     setStartDate: (startDate: string) => run('Не удалось изменить старт', () => api.setTherapyPathStart(clientId, startDate)),
     /** «Сдвинуть сроки»: у текущей фазы больше недель — плановый конец не раньше сегодня. */
     shiftPhase: (id: number, weeks: number) => patchPhase(id, { weeks }, 'Не удалось сдвинуть сроки'),

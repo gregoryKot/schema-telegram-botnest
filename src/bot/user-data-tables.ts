@@ -39,6 +39,7 @@ export const USER_DATA_TABLES = [
   'pushSubscription',
   'subscription',
   'userAchievement',
+  'therapistPathTemplate',
 ] as const;
 
 // Проверка на этапе компиляции: неверное имя выше станет ошибкой здесь.

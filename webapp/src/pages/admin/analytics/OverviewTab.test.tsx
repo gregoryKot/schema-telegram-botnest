@@ -9,7 +9,7 @@ const overview = analyticsApi.overview as unknown as ReturnType<typeof vi.fn>;
 
 const DATA = {
   days: 30,
-  totals: { users: 120, therapists: 6, clientsInTherapy: 14, activeToday: 9, active7: 40, active30: 80, newInPeriod: 17 },
+  totals: { users: 120, therapists: 6, clientsInTherapy: 14, activeToday: 9, active7: 40, active30: 80, onlyBot30: 23, newInPeriod: 17 },
   daily: [{ date: '2026-11-22', active: 3, newUsers: 1, events: 10 }, { date: '2026-11-23', active: 5, newUsers: 0, events: 22 }],
   features: [{ id: 'diary', title: 'Дневник', events: 30, users: 12 }],
 };
@@ -25,6 +25,8 @@ describe('OverviewTab', () => {
     expect(await screen.findByText('Сегодня заходили')).toBeTruthy();
     expect(overview).toHaveBeenCalledWith('k', 30);
     expect(screen.getByText('120')).toBeTruthy();
+    expect(screen.getByText('23')).toBeTruthy();
+    expect(screen.getByText('За месяц только через бота')).toBeTruthy();
     expect(screen.getByText(/заходили 5/)).toBeTruthy();
     expect(screen.getByText('30 раз · 12 человек')).toBeTruthy();
   });

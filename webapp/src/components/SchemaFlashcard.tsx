@@ -11,6 +11,7 @@ import '../styles/sheet-tasks.css';
 import { buildModes, NEEDS, STEPS, loadLocal } from './schemaFlashcard/constants';
 import type { FlashcardEntry, Step } from './schemaFlashcard/types';
 import { writeFlashcardMirror } from './schemaFlashcard/mirror';
+import { FocusTrap } from './FocusTrap';
 
 interface Props { onClose: () => void; onOpenTracker?: () => void; onComplete?: () => void; }
 
@@ -73,17 +74,17 @@ export function SchemaFlashcard({ onClose, onOpenTracker, onComplete }: Props) {
   }
 
   if (viewing) {
-    return <FlashcardView card={viewing} modes={MODES} needs={NEEDS} onBack={() => setViewing(null)} />;
+    return <FocusTrap label="Карточка схемы"><FlashcardView card={viewing} modes={MODES} needs={NEEDS} onBack={() => setViewing(null)} /></FocusTrap>;
   }
 
   if (showHistory) {
-    return <FlashcardHistoryList cards={allCards} modes={MODES} needs={NEEDS} onBack={() => setShowHistory(false)} onOpen={setViewing} />;
+    return <FocusTrap label="Карточка схемы"><FlashcardHistoryList cards={allCards} modes={MODES} needs={NEEDS} onBack={() => setShowHistory(false)} onOpen={setViewing} /></FocusTrap>;
   }
 
   // Done state — экран вынесен (правило №10, файл сверх потолка).
   if (done) {
     return (
-      <FlashcardDoneScreen
+      <FocusTrap label="Карточка схемы"><FlashcardDoneScreen
         parts={flashcardSummary({ mode: selectedMode ?? '', needId: selectedNeed ?? '' }, MODES, NEEDS)}
         action={action}
         syncFailed={syncFailed}
@@ -91,15 +92,15 @@ export function SchemaFlashcard({ onClose, onOpenTracker, onComplete }: Props) {
         goBack={goBack}
         handleNew={handleNew}
         tr={tr}
-      />
+      /></FocusTrap>
     );
   }
 
   // Grounding screen (first step – breathing exercise)
   if (!grounded) {
     return (
-      <FlashcardGrounding tr={tr} historyCount={allCards.length}
-        onContinue={() => setGrounded(true)} onHistory={() => setShowHistory(true)} onClose={goBack} />
+      <FocusTrap label="Карточка схемы"><FlashcardGrounding tr={tr} historyCount={allCards.length}
+        onContinue={() => setGrounded(true)} onHistory={() => setShowHistory(true)} onClose={goBack} /></FocusTrap>
     );
   }
 
@@ -107,29 +108,29 @@ export function SchemaFlashcard({ onClose, onOpenTracker, onComplete }: Props) {
 
   if (step === 'mode') {
     return (
-      <StepMode {...common} onBack={goBack} backLabel="Закрыть" modes={MODES}
+      <FocusTrap label="Карточка схемы"><StepMode {...common} onBack={goBack} backLabel="Закрыть" modes={MODES}
         hasHistory={allCards.length > 0} onHistory={() => setShowHistory(true)}
-        onPick={id => { setSelectedMode(id); setStep('response'); }} />
+        onPick={id => { setSelectedMode(id); setStep('response'); }} /></FocusTrap>
     );
   }
 
   if (step === 'response') {
     return (
-      <StepResponse {...common} onBack={() => setStep('mode')} backLabel="Назад" tr={tr}
+      <FocusTrap label="Карточка схемы"><StepResponse {...common} onBack={() => setStep('mode')} backLabel="Назад" tr={tr}
         response={modeData?.response} reflection={reflection} setReflection={setReflection}
-        onNext={() => setStep('need')} />
+        onNext={() => setStep('need')} /></FocusTrap>
     );
   }
 
   if (step === 'need') {
     return (
-      <StepNeed {...common} onBack={() => setStep('response')} backLabel="Назад" needs={NEEDS}
-        selected={selectedNeed} onPick={id => { setSelectedNeed(id); setStep('action'); }} />
+      <FocusTrap label="Карточка схемы"><StepNeed {...common} onBack={() => setStep('response')} backLabel="Назад" needs={NEEDS}
+        selected={selectedNeed} onPick={id => { setSelectedNeed(id); setStep('action'); }} /></FocusTrap>
     );
   }
 
   return (
-    <StepAction {...common} onBack={() => setStep('need')} backLabel="Назад" tr={tr}
-      need={NEEDS.find(n => n.id === selectedNeed)} action={action} setAction={setAction} onSave={save} />
+    <FocusTrap label="Карточка схемы"><StepAction {...common} onBack={() => setStep('need')} backLabel="Назад" tr={tr}
+      need={NEEDS.find(n => n.id === selectedNeed)} action={action} setAction={setAction} onSave={save} /></FocusTrap>
   );
 }

@@ -7,6 +7,7 @@
 // Сверку импортов держит src/test-support/gates/browser-smoke-specs.spec.ts.
 import { test as base, expect, type Page } from '@playwright/test';
 import { stubApi, type StubApiHandle, type StubSession } from './stubApi';
+import { setStubNow } from './stubClock';
 
 export interface SmokeOptions {
   /**
@@ -15,15 +16,21 @@ export interface SmokeOptions {
    * Переключается в спеке: `test.use({ session: 'anonymous' })`.
    */
   session: StubSession;
+  /** Фиксированное «сейчас» стаба и страницы (stubClock.ts, page.clock); нет — настоящее. */
+  now: Date | undefined;
 }
 
 export const test = base.extend<SmokeOptions & { api: StubApiHandle }>({
   session: ['client', { option: true }],
+  now: [undefined, { option: true }],
   api: [
-    async ({ page, session }, use) => {
+    async ({ page, session, now }, use) => {
+      if (now) await page.clock.setFixedTime(now);
+      setStubNow(now ?? null);
       const api = await stubApi(page, { session });
       throwOnPageError(page);
       await use(api);
+      setStubNow(null);
     },
     { auto: true },
   ],

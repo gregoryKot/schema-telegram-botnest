@@ -136,7 +136,10 @@ export function clientDataFixtures(): Record<string, unknown> {
     },
     'GET /api/journey': {
       counts: { ...JOURNEY_COUNTS_ZERO, trackerDays: DAYS },
-      items: ratings.map((r) => ({ type: 'tracker_day', at: r.date })),
+      items: ratings.map((_, i) => ({
+        type: 'tracker_day',
+        at: `2026-01-${10 + i}`,
+      })),
     },
     ...allFixtures(PARTS),
     // phrase-check.controller.ts: разбор с ответом Здорового Взрослого, не в «Тёплых словах».
@@ -157,7 +160,11 @@ const day = 'день сервера пользователя может отл�
 export const CLIENT_DATA_VOLATILE: Record<string, Record<string, string>> = {
   'GET /api/streak': { currentStreak: day, todayDone: day, weekDots: day },
   'POST /api/rating': { 'streak.weekDots': dow },
-  'GET /api/insights': { bestDayOfWeek: dow, worstDayOfWeek: dow },
+  'GET /api/insights': {
+    bestDayOfWeek: dow,
+    worstDayOfWeek: dow,
+    'weeklyStats.*.avg': day,
+  },
   'GET /api/journey': { 'items.*.at': day },
   ...allVolatile(PARTS),
   'GET /api/phrase-checks': {

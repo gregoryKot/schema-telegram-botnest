@@ -113,6 +113,8 @@
 .st-arrow { flex-shrink: 0; font-size: 16px; line-height: 1; color: var(--text-sub); transition: transform .15s, color .15s; }
 /* Только у мыши: на телефоне :hover залипал после тапа. */
 @media (hover: hover) { .ds-list-row--hover:hover .st-arrow { color: var(--accent); transform: translateX(2px); } }
+/* Стрелка при наведении уезжает на 2px за край строки без полей: кольцо фокуса отступает дальше, зазор — 4px. */
+.ds-list-row--inset:has(.st-arrow):focus-visible { outline-offset: var(--space-6); }
 .st-overlay .ds-list-row--inset.ds-list-row--hover:not(.ds-list-row--danger):hover .ds-list-title,
 .st-about .ds-list-row--inset.ds-list-row--hover:hover .ds-list-title { color: var(--text); }
 .st-rows--ruled > .ds-list-row:first-child { border-top: 1px solid var(--panel-line); }

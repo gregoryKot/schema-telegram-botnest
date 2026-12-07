@@ -7,6 +7,7 @@ import { SignHero } from '../../components/paper/SignHero';
 import { glue } from '../../../../shared/src/utils/typo';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { Cluster } from '../../components/art/PaperArtSigns';
+import { FocusTrap } from '../../components/FocusTrap';
 const ModeMapViewer = lazy(() => import('../../components/ModeMapViewer').then(m => ({ default: m.ModeMapViewer })));
 const MODES = ENTITY_LOOK.modes;
 
@@ -28,7 +29,7 @@ export function ModeMapBanner({ count, onOpen }: { count: number; onOpen: () => 
 export function MyModeMapSheet({ onClose }: { onClose: () => void }) {
   const goBack = useHistorySheet(onClose);
   return (
-    <div className="cs-sheet mmv" style={hueStyle(MODES.hue)}>
+    <FocusTrap label="Карта режимов"><div className="cs-sheet mmv" style={hueStyle(MODES.hue)}>
       <div className="ds-sheet-head">
         <button type="button" onClick={goBack} className="ds-back"><GlyphArrowLeft /> Назад</button>
         <h2 className="ds-h2">{glue('Графические карты')}</h2><Cluster size="row" />
@@ -36,6 +37,6 @@ export function MyModeMapSheet({ onClose }: { onClose: () => void }) {
       <div className="cs-sheet-body">
         <Suspense fallback={null}><ModeMapViewer /></Suspense>
       </div>
-    </div>
+    </div></FocusTrap>
   );
 }

@@ -104,6 +104,7 @@ export interface TherapyRelationInfo {
   nextSession: string | null;
   meetingDays?: number[]; // клиенту — для upcomingSession; нет у старого кэша
   conceptSharedAt?: string | null; // клиенту — терапевт показал схему случая («Мой терапевт»)
+  pathShown?: boolean; // клиенту — терапевт показал путь терапии («Мой терапевт»)
   asClient?: TherapyRelationInfo; // role 'therapist': собственный терапевт, если он сам чей-то клиент
 }
 

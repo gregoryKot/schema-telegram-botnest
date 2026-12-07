@@ -31,6 +31,12 @@ describe('sanitizeMeta: путь клиента', () => {
     }
   });
 
+  it('therapy_path_client_opened: без meta', () => {
+    expect(
+      sanitizeMeta('therapy_path_client_opened', { phase: 'bonding' }),
+    ).toBeUndefined();
+  });
+
   it('therapy_path_draft_built и therapy_plan_session_marked: целое в границах', () => {
     expect(sanitizeMeta('therapy_path_draft_built', { picked: 0 })).toEqual({
       picked: 0,
@@ -43,6 +49,24 @@ describe('sanitizeMeta: путь клиента', () => {
     });
     for (const meta of [{ items: 0 }, { items: 1.5 }, { items: '2' }, {}]) {
       expect(sanitizeMeta('therapy_plan_session_marked', meta)).toBeUndefined();
+    }
+  });
+
+  it('therapy_path_printed: число фаз в границах пути', () => {
+    expect(sanitizeMeta('therapy_path_printed', { phases: 4 })).toEqual({
+      phases: 4,
+    });
+    for (const meta of [{ phases: 21 }, { phases: -1 }, { phases: '4' }, {}]) {
+      expect(sanitizeMeta('therapy_path_printed', meta)).toBeUndefined();
+    }
+  });
+
+  it('therapy_path_template_saved: число фаз в границах пути', () => {
+    expect(sanitizeMeta('therapy_path_template_saved', { phases: 4 })).toEqual({
+      phases: 4,
+    });
+    for (const meta of [{ phases: 21 }, { phases: '4' }, {}]) {
+      expect(sanitizeMeta('therapy_path_template_saved', meta)).toBeUndefined();
     }
   });
 

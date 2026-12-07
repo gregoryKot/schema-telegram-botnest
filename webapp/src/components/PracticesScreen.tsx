@@ -24,6 +24,7 @@ import { Leaf } from './art/PaperArtSigns';
 import { pluralRu } from '../../../shared/src/utils/pluralRu';
 import { NEED_ORDER } from '../../../shared/src/needs/types';
 import '../styles/sheet-tasks.css';
+import { FocusTrap } from './FocusTrap';
 const NEED_IDS: readonly string[] = NEED_ORDER;
 
 interface Props {
@@ -97,7 +98,7 @@ export function PracticesScreen({ onClose, onOpenTracker }: Props) {
   const isMid = todayScore !== undefined && todayScore > 4 && todayScore <= 7;
 
   return (
-    <div data-testid="practices-screen" className="u-sheet-grid sk-feeds">
+    <FocusTrap label="Практики"><div data-testid="practices-screen" className="u-sheet-grid sk-feeds">
       <div className="ds-sheet-head">
         <button type="button" className="ds-back" onClick={goBack}><GlyphArrowLeft /> Закрыть</button>
         {errorToast && <span className="sk-error">Ошибка сохранения</span>}
@@ -166,6 +167,6 @@ export function PracticesScreen({ onClose, onOpenTracker }: Props) {
           </section>
         </div>
       </div>
-    </div>
+    </div></FocusTrap>
   );
 }

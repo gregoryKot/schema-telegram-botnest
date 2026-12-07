@@ -3,10 +3,11 @@
 // GET /api/streak (bot.activity-streak.ts getStreakData). Активные дни стаба —
 // дни с оценками. Сверка — test/browser-stub-contract.e2e-spec.ts.
 import { STUB_NEEDS } from './stubFixtures';
+import { stubNow } from './stubClock';
 
 /** День устройства `back` дней назад, YYYY-MM-DD (shared/ — ESM, сверке в jest недоступен). */
 export function dayBack(back: number): string {
-  const d = new Date();
+  const d = stubNow();
   d.setDate(d.getDate() - back);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;

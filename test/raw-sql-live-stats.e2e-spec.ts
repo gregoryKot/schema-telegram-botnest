@@ -28,6 +28,7 @@ const EDGE_IDS = [21n, 22n, 23n, 24n, 25n].map((i) => 999_000_000_000n + i);
 // «Начали: 1 · дошли до конца: 2», и спек краснел бы на старом коде.
 const YSQ_DONE_IDS = [999_000_000_026n, 999_000_000_027n];
 const YSQ_RETAKE_ID = 999_000_000_028n;
+const CHANNEL_IDS = [999_000_000_029n, 999_000_000_030n];
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 // Маркер в meta анонимных событий (userId = null) — по нему спек чистит за
@@ -163,7 +164,15 @@ describe('/stats на реальном Postgres: каждый сырой зап�
     });
     await prisma.user.deleteMany({
       where: {
-        id: { in: [USER_ID, ...EDGE_IDS, ...YSQ_DONE_IDS, YSQ_RETAKE_ID] },
+        id: {
+          in: [
+            USER_ID,
+            ...EDGE_IDS,
+            ...YSQ_DONE_IDS,
+            YSQ_RETAKE_ID,
+            ...CHANNEL_IDS,
+          ],
+        },
       },
     });
     await prisma.booking.deleteMany({ where: { cancelToken: CURRENCY_TOKEN } });
@@ -345,6 +354,23 @@ describe('/stats на реальном Postgres: каждый сырой зап�
     expectSaneReport(product);
     expect(product).toContain('Сессии не в рублях');
     expect(product).toMatch(/За 7 дней: [1-9]\d* \(.*[1-9]\d* в долларах\)/);
+  });
+
+  it('«только бот» за месяц: человек без дня с сайтом, сайт перекрывает бот', async () => {
+    const before = (await admin.getRetentionStats()).channels30;
+    const day = new Date().toISOString().slice(0, 10);
+    await prisma.user.createMany({
+      data: CHANNEL_IDS.map((id) => ({ id })),
+    });
+    await prisma.appActivity.createMany({
+      data: [
+        { userId: CHANNEL_IDS[0], date: day, source: 'bot' },
+        { userId: CHANNEL_IDS[1], date: day, source: 'app' },
+      ],
+    });
+    const after = (await admin.getRetentionStats()).channels30;
+    expect(after.active - before.active).toBe(2);
+    expect(after.onlyBot - before.onlyBot).toBe(1);
   });
 
   // Аудит 2026-10: createdAt — timestamp без зоны, а `now()` в SQL когорт

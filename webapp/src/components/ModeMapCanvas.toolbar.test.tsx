@@ -295,7 +295,7 @@ describe('ModeMapCanvas — горячие клавиши (только деск
     fireEvent.click(screen.getByRole('menuitem', { name: 'Горячие клавиши' }));
     expect(screen.getByText('Отменить')).toBeTruthy();
     expect(screen.getByText('Дублировать фигуру')).toBeTruthy();
-    expect(screen.getByText('⌘A / Ctrl+A')).toBeTruthy(); // строка «Выделить всё»
+    expect(screen.getAllByText('Выделить всё')).toHaveLength(1); // ⌘A — у пункта меню, в списке клавиш не дублируется
     expect(screen.queryByText(/ноду/)).toBeNull(); // слово «нода» пользователю не показываем
   });
 });

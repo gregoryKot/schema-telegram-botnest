@@ -186,6 +186,7 @@ describe('isCacheableGetPath', () => {
 
   it('схема случая клиента не кешируется: показ выключает терапевт', () => {
     expect(isCacheableGetPath('/api/therapy/my-concept')).toBe(false);
+    expect(isCacheableGetPath('/api/therapy/my-path')).toBe(false);
     expect(isCacheableGetPath('/api/therapy/conceptualization/57')).toBe(true);
   });
 

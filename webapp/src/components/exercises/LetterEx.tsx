@@ -17,6 +17,7 @@ import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { ExHint, ExHintList, ExHintSub, ExHintText } from './ExHint';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import { LETTER_TEXT_MAX } from '../../../../shared/src/limits/textLimits';
+import { FocusTrap } from '../FocusTrap';
 
 // Имя — из каталога («Письмо себе в детстве»), первое слово над строкой курсивом.
 const [TITLE_HEAD, ...TITLE_TAIL] = exerciseCard('letter').title.split(' ');
@@ -80,13 +81,13 @@ export function LetterEx({
 
   if (done) {
     return (
-      <LetterDone text={text} others={pastLetters.filter((l) => l.id !== sealedId)} onEdit={() => setDone(false)} onClose={goBack}
-        lede={tr('Письмо — тоже работа, и порой самая важная. Оно лежит в разделе «Мой путь»: вернись к нему через неделю и перечитай вслух.', 'Письмо — тоже работа, и порой самая важная. Оно лежит в разделе «Мой путь»: вернитесь к нему через неделю и перечитайте вслух.')} />
+      <FocusTrap label="Письмо"><LetterDone text={text} others={pastLetters.filter((l) => l.id !== sealedId)} onEdit={() => setDone(false)} onClose={goBack}
+        lede={tr('Письмо — тоже работа, и порой самая важная. Оно лежит в разделе «Мой путь»: вернись к нему через неделю и перечитай вслух.', 'Письмо — тоже работа, и порой самая важная. Оно лежит в разделе «Мой путь»: вернитесь к нему через неделю и перечитайте вслух.')} /></FocusTrap>
     );
   }
 
   return (
-    <ExScreen
+    <FocusTrap label="Письмо"><ExScreen
       onBack={goBack} caution spread look="letter"
       heroArt={<SceneLetter lines={letterLines(text)} />}
       eyebrow={exerciseCard('letter').eyebrow}
@@ -143,6 +144,6 @@ export function LetterEx({
           Запечатать письмо <GlyphCheck />
         </button>
       </div>
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

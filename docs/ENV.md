@@ -85,6 +85,8 @@
 | `HEALTHY_ADULT_THREADS_USER` | опциональна | nonEmpty | Id пользователя Threads (или «me») — без него площадка Threads выключена. |
 | `HEALTHY_ADULT_VK_GROUP` | опциональна | nonEmpty | Id сообщества ВКонтакте — без него площадка VK выключена. |
 | `HEALTHY_ADULT_VK_TOKEN` | опциональна | nonEmpty | Ключ доступа сообщества VK (права «Стена»). |
+| `PRACTICE_VK_GROUP` | опциональна | nonEmpty | Id VK-сообщества практики — без него анонс новых статей на его стену выключен. |
+| `PRACTICE_VK_TOKEN` | опциональна | nonEmpty | Ключ доступа VK-сообщества практики (права «Стена»). |
 
 ## Запись на консультацию
 

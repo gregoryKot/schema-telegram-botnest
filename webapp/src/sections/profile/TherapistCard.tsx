@@ -12,11 +12,12 @@ import { useClientBooking } from '../../components/booking/useClientBooking';
 import { nextBooking } from '../../components/booking/clientBookingModel';
 import { avatarInitial } from './profileModel';
 import { MyConceptRow } from './MyConceptRow';
+import { MyPathRow } from './MyPathRow';
 import { Avatar } from '../../components/Avatar';
 
 // Карточка «Терапевт» профиля. Связи нет, а терапевт отказался от роли — вместо
 // пустоты сообщение о бывшем терапевте (решение владельца 2026-10-22). Терапевт
-// показал схему случая — строка «Схема случая» (MyConceptRow) под записью.
+// показал схему случая или путь — строки «Схема случая» и «Путь терапии» под записью.
 // Лист неба (ENTITY_LOOK.therapist) со знаком Talk один раз; сессия — «билетик» (SessionTicket, b24);
 // нет сессии и записи — только шапка, пустого билета нет.
 export function TherapistCard({ relation: raw }: { relation: TherapyRelationInfo | null }) {
@@ -46,6 +47,7 @@ function ClientTherapistCard({ relation, partnerName }: { relation: TherapyRelat
         <ClientBookingBlock overview={overview} onBooked={reload} writeUrl={relation.partnerId == null ? null : telegramChatUrl(relation.partnerId)} />
       </div>
       {relation.conceptSharedAt && <MyConceptRow />}
+      {relation.pathShown && <MyPathRow />}
     </section>
   );
 }

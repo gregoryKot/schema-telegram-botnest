@@ -1,6 +1,6 @@
 // Путь клиента в синтетике: путь у каждой активной пары основной синтетики,
 // фаз — от 8 до 20 по рангу клиента у терапевта. Читает его сценарий
-// therapist-path (scenarios-therapy.ts). Пункты плана — по 12 на пару, у части адрес справочника
+// therapist-path и client-path (scenarios-path.ts); показан клиенту каждый путь. Пункты плана — по 12 на пару, у части адрес справочника
 // (сценарий concept-index), у части старый источник или никакого.
 import { PERF_ID_BASE as B, PERF_PROFILE as P } from './seed-profile';
 
@@ -20,9 +20,9 @@ export const PATH_AFTER = [
 export function withPathContour(a: string, steps: Steps): Steps {
   steps.TherapyPath = []; // строки пишет вставка фаз; ключ — ради VACUUM ANALYZE
   steps.TherapyPathPhase = `WITH paths AS (
-  INSERT INTO "TherapyPath"("therapistId","clientId","startDate","templateId","updatedAt")
+  INSERT INTO "TherapyPath"("therapistId","clientId","startDate","templateId","shownToClient","updatedAt")
   SELECT "therapistId", "clientId",
-    to_char((${a}::date - (30 + "clientId" % 300)::int)::timestamp, 'YYYY-MM-DD'), 'general', CURRENT_TIMESTAMP
+    to_char((${a}::date - (30 + "clientId" % 300)::int)::timestamp, 'YYYY-MM-DD'), 'general', TRUE, CURRENT_TIMESTAMP
   FROM "TherapyRelation"
   WHERE "status" = 'active' AND "therapistId" BETWEEN ${B + 1} AND ${B + P.therapists}
   RETURNING "id", ("clientId" * 7 + "therapistId" * 3) % 50 AS rk

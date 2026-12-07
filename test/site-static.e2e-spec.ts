@@ -96,5 +96,8 @@ describe('статика сайта через AppModule', () => {
     expect(llms.headers['content-type']).toBe('text/plain; charset=utf-8');
     expect(llms.headers['cache-control']).toBe(REVALIDATE);
     expect(llms.text).toContain('(50 минут, 4 500 ₽)');
+    // Разделы статей — из сида вместо маркера в файле сборки.
+    expect(llms.text).toContain('/articles/chto-takoe-schema-terapiya)');
+    expect(llms.text).not.toContain('{{ARTICLES}}');
   });
 });

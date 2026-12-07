@@ -3,7 +3,7 @@ import type { TherapistNote, UserTask } from '../../../../shared/src/apiTypes';
 import { fmtIndex } from '../../../../shared/src/needs/dayIndex';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { overviewTasks } from './overviewTasksModel';
-import { indexShift, latestNote, pastLabel } from './overviewWorkModel';
+import { indexShift, latestNote } from './overviewWorkModel';
 
 export interface StatusPart {
   text: string;
@@ -19,12 +19,11 @@ interface Input {
   today: string;
 }
 
-/** «прошлая сессия 6 дней назад» · «5 заданий ждут» · «2 просрочено» · «индекс 4,4 → 6,8» (с даты прошлой сессии). */
+/** «5 заданий ждут» · «2 просрочено» · «индекс 4,4 → 6,8» (с даты прошлой сессии). Давности сессии здесь нет:
+ *  её говорит заголовок блока «Прошлая сессия», он на экране всегда, когда есть заметка. */
 export function overviewStatus({ notes, tasks, history, today }: Input): StatusPart[] {
   const parts: StatusPart[] = [];
   const last = latestNote(notes);
-  const ago = last ? pastLabel(last.date, today) : '';
-  if (ago) parts.push({ text: `прошлая сессия ${ago}` });
   const { openCount: n, overdueCount } = overviewTasks(tasks, today);
   if (n > 0) parts.push({ text: `${n} ${pluralRu(n, 'задание', 'задания', 'заданий')} ${pluralRu(n, 'ждёт', 'ждут', 'ждут')}` });
   if (overdueCount > 0) parts.push({ text: `${overdueCount} просрочено`, strong: true });

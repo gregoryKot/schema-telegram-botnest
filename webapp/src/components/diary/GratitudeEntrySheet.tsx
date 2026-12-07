@@ -93,7 +93,7 @@ export function GratitudeEntrySheet({ initialItem, onClose, date, existingItems,
         <div className="sd-grat" style={hueStyle(HUE)}>
           <GratitudeLoadState status={status} onRetry={retry} />
           {ready && (
-            <div className="pa-field sd-grat-sheet">
+            <div className="sd-grat-sheet">
               {items.map((item, i) => (
                 <div key={i} className={'sd-grat-row' + (item.trim() ? ' is-filled' : '')}>
                   <span className="sd-grat-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>

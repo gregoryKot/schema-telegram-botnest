@@ -21,6 +21,9 @@ import { CardDone } from './cardFlow/CardDone';
 import { CardHeroLinks, CardAside } from './cardFlow/CardHeroParts';
 import { useCardFlow } from './cardFlow/useCardFlow';
 import { findSchema, findMode, SCHEMA_PICK_GROUPS } from './cardFlow/cardEntities';
+import { FocusTrap } from '../FocusTrap';
+
+const MODE_TRAP_LABEL = 'Карточка режима';
 
 // Карточки схемы и режима (редизайн 2026-11, docs/archive/APP_2026-11.md, b17): выбор — лист-герой упражнения
 // (глина + Layers, небо + Cluster) и список по доменам или группам со знаком у подписи (PickGroups);
@@ -38,21 +41,21 @@ export function SchemaEx({ onBack, initialSchemaId, onComplete, initialData }: E
 
   if (!picked) {
     return (
-      <ExScreen onBack={goBack} caution cautionAt="head" look="schema_card" eyebrow={exerciseCard('schema').eyebrow} title="Карточка схемы"
+      <FocusTrap label="Карточка схемы"><ExScreen onBack={goBack} caution cautionAt="head" look="schema_card" eyebrow={exerciseCard('schema').eyebrow} title="Карточка схемы"
         lede={tr('Выбери одну из схем. Семь вопросов, чтобы увидеть её во весь рост: триггеры, голос, истоки, реальность, поддержка.', 'Выберите одну из схем. Семь вопросов, чтобы увидеть её во весь рост: триггеры, голос, истоки, реальность, поддержка.')}
         aside={<ExHint label="Зачем это" title="Назвать – значит вернуть себе власть"><ExHintText>{tr('Схема работает в тени. Когда мы её называем – она становится паттерном, а не «правдой о тебе».', 'Схема работает в тени. Когда мы её называем – она становится паттерном, а не «правдой о вас».')}</ExHintText></ExHint>}
       >
         <PickGroups clamp groups={SCHEMA_PICK_GROUPS} onPick={id => { card.reset(); setPicked(findSchema(id)); }} />
-      </ExScreen>
+      </ExScreen></FocusTrap>
     );
   }
 
   if (card.done && card.values) {
-    return <CardDone entity="schema_card" subject={picked} questions={SCHEMA_QUESTIONS} data={card.values} onClose={goBack} onEdit={card.edit} />;
+    return <FocusTrap label="Карточка схемы"><CardDone entity="schema_card" subject={picked} questions={SCHEMA_QUESTIONS} data={card.values} onClose={goBack} onEdit={card.edit} /></FocusTrap>;
   }
   const first = card.step === 0;
   return (
-    <ExScreen onBack={goBack} caution={Boolean(initialSchemaId)} look={picked.look} spread compact={!first}
+    <FocusTrap label="Карточка схемы"><ExScreen onBack={goBack} caution={Boolean(initialSchemaId)} look={picked.look} spread compact={!first}
       eyebrow={picked.group} title={picked.name} lede={first ? picked.desc : undefined}
       heroFoot={<CardHeroLinks changeLabel="Сменить схему" onChange={() => setPicked(null)} />}
       aside={<CardAside explainer={first ? buildSchemaIntroExplainer(tr) : undefined} eyebrow="Совет" title="Без правильных ответов"
@@ -63,7 +66,7 @@ export function SchemaEx({ onBack, initialSchemaId, onComplete, initialData }: E
           onSave={async (data, clearFields) => { await api.saveSchemaNote({ schemaId: picked.id, ...data, clearFields }); onComplete?.(); }}
           onDelete={() => api.deleteSchemaNote(picked.id)} onDeleted={() => { card.reset(); onComplete?.(); goBack(); }} />
       )}</SavedNoteGate>
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }
 
@@ -77,26 +80,26 @@ export function ModeEx({ onBack, initialModeId, onComplete, initialData }: ExPro
 
   if (!picked) {
     return (
-      <ExScreen onBack={goBack} caution cautionAt="head" look="mode_card" eyebrow={exerciseCard('mode').eyebrow} title="Карточка режима"
+      <FocusTrap label={MODE_TRAP_LABEL}><ExScreen onBack={goBack} caution cautionAt="head" look="mode_card" eyebrow={exerciseCard('mode').eyebrow} title="Карточка режима"
         lede="Режим – это эмоциональное состояние, которое включается целиком. Описать его – значит научиться его узнавать в моменте."
         aside={<ExHint label="Совет" title={tr('Начни с того, что чаще включается', 'Начните с того, что чаще включается')}><ExHintText>Не обязательно работать с трудным режимом. Иногда полезнее описать Здорового Взрослого – чтобы было что искать в себе в трудный момент.</ExHintText></ExHint>}
       >
         <ModeGroupList modeId="" onPick={id => { card.reset(); setShowPortrait(!localStorage.getItem(portraitSeenKey(id))); setPicked(findMode(id)); }} />
-      </ExScreen>
+      </ExScreen></FocusTrap>
     );
   }
 
   const modeCard = getModeCard(picked.id);
   const questions = buildModeIntroQuestions(modeCard);
   if (card.done && card.values) {
-    return <CardDone entity="mode_card" subject={picked} questions={questions} data={card.values} onClose={goBack} onEdit={card.edit} />;
+    return <FocusTrap label={MODE_TRAP_LABEL}><CardDone entity="mode_card" subject={picked} questions={questions} data={card.values} onClose={goBack} onEdit={card.edit} /></FocusTrap>;
   }
   const portrait = showPortrait && modeCard;
   // seen — честная подпись кнопки при ручном возврате («Про режим»).
   const seen = Boolean(modeCard) && Boolean(localStorage.getItem(portraitSeenKey(picked.id)));
   const first = card.step === 0;
   return (
-    <ExScreen onBack={goBack} caution={Boolean(initialModeId)} look={picked.look} spread compact={!portrait && !first}
+    <FocusTrap label={MODE_TRAP_LABEL}><ExScreen onBack={goBack} caution={Boolean(initialModeId)} look={picked.look} spread compact={!portrait && !first}
       eyebrow={picked.group} title={picked.name} lede={portrait ? portrait.about : first ? picked.desc : undefined}
       heroFoot={<CardHeroLinks changeLabel="Сменить режим" onChange={() => setPicked(null)}
         about={!portrait && modeCard ? { sign: picked.look.sign, onClick: () => setShowPortrait(true) } : undefined} />}
@@ -115,6 +118,6 @@ export function ModeEx({ onBack, initialModeId, onComplete, initialData }: ExPro
                 onComplete?.();
               }} />
           )}</SavedNoteGate>}
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }

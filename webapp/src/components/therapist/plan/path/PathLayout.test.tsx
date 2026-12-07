@@ -11,7 +11,7 @@ import { todayStr } from '../../../../../../shared/src/utils/format';
 import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
 
 const h = vi.hoisted(() => ({
-  getTherapyPath: vi.fn(), createTherapyPath: vi.fn(), updatePathPhase: vi.fn(), advancePathPhase: vi.fn(),
+  getTherapyPath: vi.fn(), getPathTemplates: vi.fn().mockResolvedValue({ templates: [] }), createTherapyPath: vi.fn(), updatePathPhase: vi.fn(), advancePathPhase: vi.fn(),
   addPathPhase: vi.fn(), setTherapyPathStart: vi.fn(), deletePathPhase: vi.fn(), deleteTherapyPath: vi.fn(), reorderPathPhases: vi.fn(), trackEvent: vi.fn(),
 }));
 vi.mock('../../../../api', () => ({ api: h, reportClientError: vi.fn() }));
@@ -26,7 +26,7 @@ const phase = (over: Partial<PathPhase>): PathPhase => ({
   startedAt: null, endedAt: null, criteriaDone: [], note: null, ...over,
 });
 const path = (phases: PathPhase[]): TherapyPath => ({
-  id: 1, clientId: '7', startDate: '2026-11-02', templateId: 'general', phases, createdAt: '', updatedAt: '',
+  id: 1, clientId: '7', startDate: '2026-11-02', templateId: 'general', shownToClient: false, phases, createdAt: '', updatedAt: '',
 });
 const items: PlanItem[] = [];
 const planReload = vi.fn();

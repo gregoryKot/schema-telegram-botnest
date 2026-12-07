@@ -11,8 +11,8 @@ export interface ScreenEntry {
   route: string;
   /** Действие: «Раздел → «Кнопка»». */
   open: string;
-  /** То же исполняемыми шагами после перехода на route (e2e-browser/screen-registry.spec.ts). */
-  steps?: readonly OpenStep[];
+  /** То же шагами после перехода на route (e2e-browser/screen-registry.spec.ts); stepsPhone — на телефоне (<768px). */
+  steps?: readonly OpenStep[]; stepsPhone?: readonly OpenStep[];
   /** Кто открывает на стабе: клиент (по умолчанию), гость, терапевт; «-new»/new — подсказки первого входа не видены. */
   who?: 'guest' | 'therapist' | 'therapist-new' | 'new';
   /** Знак открытого листа «text:…» или «css:…»; по умолчанию — новый слой поверх страницы. */
@@ -29,7 +29,7 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'bottom-sheet-shell', file: 'webapp/src/components/BottomSheetShell.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
   { id: 'celebration-dialog', file: 'webapp/src/components/CelebrationDialog.tsx', kind: 'dialog', route: '/today', open: 'Сегодня → «Трекер» → оценить все пять потребностей (первый раз за день): окно праздника серии', steps: ['btn:ТРЕКЕР', 'btn:Наполовину'], see: 'css:[aria-label$=" подряд"]' },
   { id: 'check-in-sheet', file: 'webapp/src/components/CheckInSheet.tsx', kind: 'dialog', route: '/diary', open: 'История потребностей при просроченном плане: окно «как прошёл шаг»', steps: ['btn:Трекер:'], see: 'text:Получилось?' },
-  { id: 'command-palette', file: 'webapp/src/components/CommandPalette.tsx', kind: 'menu', route: '/today', open: 'Верхняя панель → «Поиск» или ⌘K / Ctrl+K', steps: ['btn:Перейти к'] },
+  { id: 'command-palette', file: 'webapp/src/components/CommandPalette.tsx', kind: 'menu', route: '/today', open: 'Верхняя панель → «Поиск» или ⌘K / Ctrl+K', steps: ['btn:Перейти к'], stepsPhone: ['btn:Поиск'] },
   { id: 'confirm-dialog', file: 'webapp/src/components/ConfirmDialog.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
   { id: 'consent-screen', file: 'webapp/src/components/ConsentScreen.tsx', kind: 'step', route: '/today', open: 'Первый вход (или обновление согласий): экран согласий после выбора формы обращения', steps: [], see: 'css:[aria-label="Приветствие"]' },
   { id: 'delete-account-dialog', file: 'webapp/src/components/DeleteAccountDialog.tsx', kind: 'dialog', route: '/profile', open: 'Профиль → «Удалить аккаунт» (также Настройки → Данные)', steps: ['btn:Удалить аккаунт'] },
@@ -44,9 +44,9 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'join-confirm-sheet', file: 'webapp/src/components/JoinConfirmSheet.tsx', kind: 'step', route: '/today?startapp=therapy_ABCDEF123456', open: 'Ссылка-приглашение с ?startapp=therapy_КОД или pair_КОД', steps: [], see: 'text:Присоединиться' },
   { id: 'journey-sheet', file: 'webapp/src/components/JourneySheet.tsx', kind: 'sheet', route: '/more', open: 'Ещё → «Мой путь» (или Профиль → плитка «Мой путь»)', steps: ['btn:Мой путь'] },
   { id: 'mode-map-context-menu', file: 'webapp/src/components/ModeMapContextMenu.tsx', kind: 'menu', route: '/schemas', open: 'Режимы → «Графические карты» → открыть карту → ПКМ/долгий тап по узлу' },
-  { id: 'mode-picker-sheet', file: 'webapp/src/components/ModePickerSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → «+ Добавить режим»', steps: ['css:.cs-block:has(h3:text-is("Мои режимы")) .ds-link'] },
+  { id: 'mode-picker-sheet', file: 'webapp/src/components/ModePickerSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → «+ Добавить режим»', steps: ['css:.cs-block:has(h3:text-is("Мои режимы")) .ds-link'], stepsPhone: ['tab:Режимы', 'btn:+ Добавить режим'] },
   { id: 'need-advice-modal', file: 'webapp/src/components/NeedAdviceModal.tsx', kind: 'dialog', route: '/diary', open: 'История потребностей → потребность → «?» у «Попробуй сегодня»', steps: ['btn:Трекер:', 'btn:Привязанность', 'btn:Пояснение'] },
-  { id: 'need-detail-sheet', file: 'webapp/src/components/NeedDetailSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Потребности → тап по потребности', steps: ['btn:Привязанность'] },
+  { id: 'need-detail-sheet', file: 'webapp/src/components/NeedDetailSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Потребности → тап по потребности', steps: ['btn:Привязанность'], stepsPhone: ['tab:Потребности', 'btn:Привязанность'] },
   { id: 'need-history-sheet', file: 'webapp/src/components/NeedHistorySheet.tsx', kind: 'sheet', route: '/diary', open: 'История потребностей → тап по потребности в колесе дня', steps: ['btn:Трекер:', 'css:svg.nw path[fill=transparent]'] },
   { id: 'need-today-sheet', file: 'webapp/src/components/NeedTodaySheet.tsx', kind: 'sheet', route: '/today', open: 'Сегодня → «Трекер» → вопрос → «Подробнее о потребности»', steps: ['btn:ТРЕКЕР', 'btn:Подробнее о потребности'] },
   { id: 'note-sheet', file: 'webapp/src/components/NoteSheet.tsx', kind: 'sheet', route: '/today', open: 'Сегодня → «Трекер» → оценить день → «Заметка»', steps: ['btn:ТРЕКЕР', 'btn:Наполовину', 'btn:Заметка'] },
@@ -55,7 +55,7 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'plans-screen', file: 'webapp/src/components/PlansScreen.tsx', kind: 'sheet', route: '/practice', open: 'Практики → «Планы»', steps: ['btn:Планы поддержки'] },
   { id: 'practices-screen', file: 'webapp/src/components/PracticesScreen.tsx', kind: 'sheet', route: '/practice', open: 'Практики → «Что питает»', steps: ['btn:Маленькие действия'] },
   { id: 'schema-detail-sheet', file: 'webapp/src/components/SchemaDetailSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Схемы → «Выраженные схемы» → тап по схеме', steps: ['btn:Покинутость / Нестабильность'] },
-  { id: 'schema-flashcard', file: 'webapp/src/components/SchemaFlashcard.tsx', kind: 'sheet', route: '/today', open: 'Верхняя панель → «Мне плохо» (также Практики)', steps: ['btn:Мне плохо'] },
+  { id: 'schema-flashcard', file: 'webapp/src/components/SchemaFlashcard.tsx', kind: 'sheet', route: '/today', open: 'Верхняя панель → «Мне плохо» (также Практики)', steps: ['btn:Мне плохо'], stepsPhone: ['link:Ещё', 'btn:Практики', 'css:.cr-row:has-text("Мне плохо")'] },
   { id: 'schema-info-sheet', file: 'webapp/src/components/SchemaInfoSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → «Библиотека»', steps: ['btn:Библиотека'] },
   { id: 'schema-picker-sheet', file: 'webapp/src/components/SchemaPickerSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Схемы → «+ Добавить схему»', steps: ['btn:+ Добавить'] },
   { id: 'settings', file: 'webapp/src/components/SettingsSheet.tsx', kind: 'sheet', route: '/more', open: 'Ещё → «Настройки» (на ПК: подвал меню слева)', steps: ['btn:Настройки'] },
@@ -94,10 +94,10 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'childhood-delete-dialog', file: 'webapp/src/components/exercises/childhoodWheel/useChildhoodDelete.tsx', kind: 'dialog', route: '/practice', open: 'Колесо детства → итог → удалить результаты', steps: ['btn:Колесо детства', 'btn:Удалить'] },
   { id: 'phrase-history-card', file: 'webapp/src/components/exercises/phraseCheckEx/PhraseHistoryCard.tsx', kind: 'sheet', route: '/practice', open: '«Критик или забота?» → история фраз → тап по строке', steps: ['btn:Критик или забота', 'btn:Открыть разбор'] },
   { id: 'flashcard-frame', file: 'webapp/src/components/flashcard/FlashcardFrame.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
-  { id: 'journey-detail-layer', file: 'webapp/src/components/journey/JourneyDetailLayer.tsx', kind: 'sheet', route: '/more', open: 'Ещё → «Мой путь» → открыть запись', steps: ['btn:Мой путь', 'btn:Трекер: 6 отметок', 'btn:Открыть: Трекер'], see: 'text:Поделиться карточкой' },
-  { id: 'mode-about-sheet', file: 'webapp/src/components/patternSheet/ModeAboutSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → тап по режиму → «О режиме»', steps: ['btn:Уязвимый Ребёнок карточка', 'btn:О режиме'] },
+  { id: 'journey-detail-layer', file: 'webapp/src/components/journey/JourneyDetailLayer.tsx', kind: 'sheet', route: '/more', open: 'Ещё → «Мой путь» → открыть запись', steps: ['btn:Мой путь', 'btn:Трекер: 14 отметок', 'btn:Открыть: Трекер'], see: 'text:Поделиться карточкой' },
+  { id: 'mode-about-sheet', file: 'webapp/src/components/patternSheet/ModeAboutSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → тап по режиму → «О режиме»', steps: ['btn:Уязвимый Ребёнок карточка', 'btn:О режиме'], stepsPhone: ['tab:Режимы', 'btn:Уязвимый Ребёнок', 'btn:О режиме'] },
   { id: 'pattern-sheet', file: 'webapp/src/components/patternSheet/PatternSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → тап по своей схеме или режиму в списке', steps: ['btn:Покинутость карточка'] },
-  { id: 'breathing-sheet', file: 'webapp/src/components/practice/BreathingSheet.tsx', kind: 'sheet', route: '/today', open: '⌘K → «Дыхание 4-4-6» (также итог разбора, «Что поможет» паттерна)', steps: ['btn:Перейти к', 'css:.cmd-panel input', 'type:Дыхание', 'key:Enter'], see: 'css:.qb--sheet' },
+  { id: 'breathing-sheet', file: 'webapp/src/components/practice/BreathingSheet.tsx', kind: 'sheet', route: '/today', open: '⌘K → «Дыхание 4-4-6» (также итог разбора, «Что поможет» паттерна)', steps: ['btn:Перейти к', 'css:.cmd-panel input', 'type:Дыхание', 'key:Enter'], stepsPhone: ['btn:Поиск', 'css:.cmd-panel input', 'type:Дыхание', 'key:Enter'], see: 'css:.qb--sheet' },
   { id: 'step-flow-sheet', file: 'webapp/src/components/practice/StepFlowSheet.tsx', kind: 'sheet', route: '/practice', open: 'Практики → «Заземление 5-4-3-2-1» или «Техника «Стоп»»', steps: ['btn:Заземление'] },
   { id: 'mode-checkin-overlay', file: 'webapp/src/components/schemaInfoSheet/ModeCheckinOverlay.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → «Библиотека» → Режимы → чек-ин «Режим прямо сейчас»', steps: ['btn:Библиотека', 'css:.ss-sheet button:text-is("Режимы")', 'btn:Режим прямо сейчас'] },
   { id: 'ss-sheet', file: 'webapp/src/components/schemaSheets/SsSheet.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
@@ -124,7 +124,8 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'achievements-dialog', file: 'webapp/src/sections/profile/AchievementsDialog.tsx', kind: 'dialog', route: '/profile', open: 'Профиль → «Достижения»', steps: ['btn:Достижения'] },
   { id: 'best-day-dialog', file: 'webapp/src/sections/profile/BestDayDialog.tsx', kind: 'dialog', route: '/profile', open: 'Профиль → блок паттернов → «?» у «Лучший день»', steps: ['btn:Что такое лучший день'] },
   { id: 'portrait-sheet', file: 'webapp/src/sections/profile/PortraitSheet.tsx', kind: 'sheet', route: '/profile', open: 'Профиль → «Мой портрет»', steps: ['btn:Мой портрет'] },
-  { id: 'mode-ex-overlay', file: 'webapp/src/sections/schemas/ModeExOverlay.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → режим в карте (телефон: карточка «Познакомься с Критиком»)', steps: ['btn:Детские режимы', 'btn:Уязвимый Ребёнок'] },
+  { id: 'my-path-sheet', file: 'webapp/src/sections/profile/MyPathSheet.tsx', kind: 'sheet', route: '/profile', open: 'Профиль → карточка «Терапевт» → «Путь терапии» (терапевт включил показ)', steps: ['btn:Путь терапии'], see: 'css:[aria-label="Путь терапии"]' },
+  { id: 'mode-ex-overlay', file: 'webapp/src/sections/schemas/ModeExOverlay.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → режим в карте (телефон: карточка «Познакомься с Критиком»)', steps: ['btn:Детские режимы', 'btn:Уязвимый Ребёнок'], stepsPhone: ['tab:Режимы', 'btn:Все режимы', 'btn:Детские режимы', 'btn:Уязвимый Ребёнок'] },
   { id: 'mode-map-banner', file: 'webapp/src/sections/schemas/ModeMapBanner.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → «Графические карты» (если карты есть)' },
   { id: 'all-tasks-overlay', file: 'webapp/src/sections/today/AllTasksOverlay.tsx', kind: 'sheet', route: '/practice', open: 'Практики → «Задания и цели»', steps: ['btn:Задания и цели'] },
   { id: 'share-card-sheet', file: 'webapp/src/share/ShareCardSheet.tsx', kind: 'sheet', route: '/today', open: 'Трекер → финал → «Поделиться днём» (также Достижения → значок → «Поделиться»)', steps: ['btn:ТРЕКЕР', 'btn:Наполовину', 'btn:Поделиться днём'] },

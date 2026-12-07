@@ -19,6 +19,7 @@ export const BASE_ROWS: Record<string, Row> = {
   userPhraseCheck: { userId: USER, marks: [] },
   userLetter: { userId: USER },
   userSafePlace: { userId: USER },
+  therapistPathTemplate: { userId: USER },
   userFlashcard: { userId: USER, modeId: 'critic', needId: 'safety' },
   userPractice: { userId: USER, needId: 'safety' },
   practicePlan: { userId: USER, needId: 'safety', scheduledDate: '2026-10-15' },

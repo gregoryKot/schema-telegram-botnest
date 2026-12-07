@@ -4,6 +4,7 @@ import {
   ArrayMinSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsInt,
   IsOptional,
   IsString,
@@ -65,6 +66,14 @@ export class CreatePathDto {
   @Matches(SLUG)
   templateId?: string | null;
 
+  // Личный шаблон терапевта: фазы берутся из него, `phases` игнорируются.
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(INT32_MAX)
+  ownTemplateId?: number;
+
+  @ValidateIf((o: CreatePathDto) => o.ownTemplateId == null)
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(PATH_PHASES_MAX)
@@ -78,6 +87,12 @@ export class UpdatePathDto {
   @MaxLength(10)
   @IsCalendarDay()
   startDate!: string;
+}
+
+/** «Показать клиенту» путь: строка «true» или пустое тело — 400 (правило №6). */
+export class PathShownDto {
+  @IsBoolean()
+  shown!: boolean;
 }
 
 export class UpdatePathPhaseDto {
