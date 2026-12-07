@@ -101,7 +101,9 @@ export async function openScreen(
   await page.goto(s.route.replace(':clientId', OFFLINE_CLIENT.urlCode));
   await page.locator('#root > *').first().waitFor();
   await page.waitForLoadState('networkidle');
-  const steps = s.steps ?? [];
+  // Уже 768px (PHONE_MEDIA, webapp/src/utils/phoneLayout.ts; альбомную ветку не гоняем) — stepsPhone.
+  const phone = (page.viewportSize()?.width ?? 1280) < 768;
+  const steps = (phone && s.stepsPhone) || s.steps || [];
   for (const step of steps.slice(0, -1)) await runStep(page, step);
   await beforeLast?.();
   for (const step of steps.slice(-1)) await runStep(page, step);
@@ -110,10 +112,8 @@ export async function openScreen(
 /** Локатор знака see («css:…» или «text:…»). */
 export function seeLocator(page: Page, see: string) {
   const at = see.indexOf(':');
-  const value = see.slice(at + 1);
-  return see.slice(0, at) === 'css'
-    ? page.locator(value)
-    : page.getByText(value);
+  const v = see.slice(at + 1);
+  return see.slice(0, at) === 'css' ? page.locator(v) : page.getByText(v);
 }
 
 /** Куда уходит фокус за 15 нажатий Tab вне слоя data-top-layer (пусто — лист держит фокус). */
