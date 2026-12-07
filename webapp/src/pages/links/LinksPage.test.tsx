@@ -91,6 +91,8 @@ describe('LinksPage', () => {
     ['Здоровый Взрослый', 'Здоровый Взрослый в MAX', 'https://max.ru/join/I-uqSia8bTFSfwNswMeNIDTKcbydSmUntfPcVMEz2Ts', 'ha_max'],
     ['О схема-терапии', 'Канал о схема-терапии в Telegram', 'https://t.me/SchemeHappens', 'channel_schema'],
     ['О схема-терапии', 'Канал о схема-терапии в MAX', 'https://max.ru/se13646337_biz', 'schema_max'],
+    ['О схема-терапии', 'Канал о схема-терапии во ВКонтакте', 'https://vk.ru/kotlarewski_gr', 'schema_vk'],
+    ['О схема-терапии', 'Канал о схема-терапии в Дзене', 'https://dzen.ru/kotlarewski', 'schema_dzen'],
   ])('раскрытая «%s» → ссылка «%s»: свой адрес и своя цель клика', (row, name, href, target) => {
     render(<LinksPage />);
     const btn = rowButton(row);
