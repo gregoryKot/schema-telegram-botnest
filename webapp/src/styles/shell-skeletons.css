@@ -70,7 +70,7 @@
    компьютер 232px, телефон 219px; тело — сетка .tk-ov (колонки 7fr/5fr с 1024). */
 .sks-card-top {
   display: flex; flex-direction: column; gap: 22px; background: var(--paper-tint); border-bottom: 1px solid var(--line);
-  padding: 28px calc(var(--tk-center) + var(--tk-gutter)) 0;
+  padding: 28px calc(var(--tk-center) + var(--tk-gutter)) 0; padding-right: calc(var(--tk-end) + var(--tk-gutter));
 }
 .sks-card-back { display: flex; align-items: center; justify-content: space-between; height: 44px; margin-bottom: -8px; }
 .sks-card-head { display: flex; align-items: center; gap: 18px; height: 88px; }

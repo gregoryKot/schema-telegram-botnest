@@ -115,6 +115,7 @@ describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
   it('вкладки — общие LineTabs: своей маски и счётчика у карточки нет, линия во всю ширину шапки', () => {
     expect(css).not.toMatch(/\.tk-tabs\.is-fade|\.tk-count/);
     expect(decls(css, '.tk-head .lt.tk-tabs')).toContain('margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter)))');
+    expect(decls(css, '.tk-head .lt.tk-tabs')).toContain('margin-right: calc(-1 * (var(--tk-end) + var(--tk-gutter)))');
   });
 });
 
