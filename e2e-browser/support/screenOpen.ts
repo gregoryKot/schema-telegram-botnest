@@ -15,10 +15,6 @@ import type { StubApiHandle } from './stubApi';
  *  стаба, 6 из них в декабре); местный полдень — без перехода суток в любой зоне. */
 export const REGISTRY_NOW = new Date(2026, 11, 6, 12);
 
-/** Порог ширины телефона из PHONE_MEDIA (webapp/src/utils/phoneLayout.ts); ветку альбомного
- *  телефона (низкое окно) реестр не гоняет. Уже — шаги stepsPhone. */
-const PHONE_MAX = 768;
-
 /** Записи, которые стаб открывает шагами: не рамки, шаги есть, причины в SKIP нет. */
 export const OPENABLE = SCREENS.filter(
   (s) => s.kind !== 'frame' && s.steps && !(s.id in SKIP),
@@ -105,7 +101,8 @@ export async function openScreen(
   await page.goto(s.route.replace(':clientId', OFFLINE_CLIENT.urlCode));
   await page.locator('#root > *').first().waitFor();
   await page.waitForLoadState('networkidle');
-  const phone = (page.viewportSize()?.width ?? 1280) < PHONE_MAX;
+  // Уже 768px (PHONE_MEDIA, webapp/src/utils/phoneLayout.ts; альбомную ветку не гоняем) — stepsPhone.
+  const phone = (page.viewportSize()?.width ?? 1280) < 768;
   const steps = (phone && s.stepsPhone) || s.steps || [];
   for (const step of steps.slice(0, -1)) await runStep(page, step);
   await beforeLast?.();
@@ -115,10 +112,8 @@ export async function openScreen(
 /** Локатор знака see («css:…» или «text:…»). */
 export function seeLocator(page: Page, see: string) {
   const at = see.indexOf(':');
-  const value = see.slice(at + 1);
-  return see.slice(0, at) === 'css'
-    ? page.locator(value)
-    : page.getByText(value);
+  const v = see.slice(at + 1);
+  return see.slice(0, at) === 'css' ? page.locator(v) : page.getByText(v);
 }
 
 /** Куда уходит фокус за 15 нажатий Tab вне слоя data-top-layer (пусто — лист держит фокус). */
