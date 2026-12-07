@@ -15,7 +15,8 @@ import type { StubApiHandle } from './stubApi';
  *  стаба, 6 из них в декабре); местный полдень — без перехода суток в любой зоне. */
 export const REGISTRY_NOW = new Date(2026, 11, 6, 12);
 
-/** Ширина телефона в раскладке сайта (PHONE_MEDIA, webapp/src/utils/phoneLayout.ts): ниже — stepsPhone. */
+/** Порог ширины телефона из PHONE_MEDIA (webapp/src/utils/phoneLayout.ts); ветку альбомного
+ *  телефона (низкое окно) реестр не гоняет. Уже — шаги stepsPhone. */
 const PHONE_MAX = 768;
 
 /** Записи, которые стаб открывает шагами: не рамки, шаги есть, причины в SKIP нет. */
