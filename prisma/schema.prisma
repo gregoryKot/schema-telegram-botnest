@@ -511,6 +511,7 @@ model AppActivity {
   userId    BigInt
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   date      String   // YYYY-MM-DD in user's timezone
+  source    String   @default("app") // app — открыл сайт в этот день; bot — только действие в боте
 
   @@unique([userId, date])
   @@index([userId])
