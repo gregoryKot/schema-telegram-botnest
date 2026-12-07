@@ -9,7 +9,7 @@ import { dayBack } from './stubRating';
 export const YSQ_ANSWERS = Array<number>(116).fill(5);
 const MINE = { mySchemaIds: ['abandonment'], myModeIds: ['vulnerable_child'] };
 
-const fixtures: Record<string, unknown> = {
+const fixtures = (): Record<string, unknown> => ({
   'GET /api/profile': {
     name: null,
     role: 'CLIENT',
@@ -40,7 +40,7 @@ const fixtures: Record<string, unknown> = {
       scores: computeYsqScores(YSQ_ANSWERS),
     },
   ],
-};
+});
 
 const RESULT = { path: '/api/ysq-result', body: { answers: YSQ_ANSWERS } };
 const seed: DataPart['seed'] = {
@@ -56,7 +56,13 @@ const volatile: DataPart['volatile'] = {
   },
 };
 
-export const YSQ: DataPart = { fixtures, seed, volatile };
+export const YSQ: DataPart = {
+  get fixtures() {
+    return fixtures();
+  },
+  seed,
+  volatile,
+};
 export const withYsq = (api: StubApiHandle) =>
   useKeys(api, YSQ, ['GET /api/ysq-history']);
 /** Тест пройден, одна своя схема и один свой режим. */

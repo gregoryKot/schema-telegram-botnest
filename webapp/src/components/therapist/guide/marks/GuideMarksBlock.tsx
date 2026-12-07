@@ -12,7 +12,7 @@ import type { GuideMarkClient } from './useClientGuideMarks';
  * крестиком-снятием. Раздел переписан — сохранённый при отметке текст с пометкой «раздел изменился».
  * Отметок нет — блока нет (в пустой схеме случая подсказку рисует сам граф).
  */
-export function GuideMarksBlock({ marks, onRemove, client, onReload }: {
+export function GuideMarksBlock({ marks, onRemove, client, onReload, blankGraph }: {
   /** undefined — грузятся, null — не загрузились (блока нет: схема случая работает и без него). */
   marks: GuideMark[] | null | undefined;
   onRemove: (mark: GuideMark) => void;
@@ -20,6 +20,8 @@ export function GuideMarksBlock({ marks, onRemove, client, onReload }: {
   client?: GuideMarkClient;
   /** Лист справочника закрыт — перечитать отметки. */
   onReload?: () => void;
+  /** Схема случая пуста: у её сцены одно действие и подсказка про Справочник — вторая кнопка того же смысла не нужна. */
+  blankGraph?: boolean;
 }) {
   const tr = useTr();
   const guide = useGuide();
@@ -33,7 +35,7 @@ export function GuideMarksBlock({ marks, onRemove, client, onReload }: {
   );
   if (marks === null) return null;
   if (marks?.length === 0) {
-    if (!add) return null;
+    if (!add || blankGraph) return null;
     return (
       <section aria-label="Из справочника" className="gd-marks">
         {add}{sheet}

@@ -28,6 +28,11 @@ describe('справочник из карточки клиента', () => {
     expect(onReload).toHaveBeenCalledOnce();
   });
 
+  it('пустая схема случая: отметок нет — второй кнопки рядом с «Отметить схемы» нет', () => {
+    render(<GuideMarksBlock marks={[]} onRemove={() => {}} client={client} blankGraph />);
+    expect(screen.queryByRole('button', { name: 'Добавить из справочника' })).toBeNull();
+  });
+
   it('«Открыть в справочнике» ведёт на раздел отметки; исчезнувший раздел — спокойный текст, без кнопки', async () => {
     render(<GuideMarksBlock marks={[mark(1, LIVE), mark(2, 'schema:subjugation/noSuchField')]} onRemove={() => {}} client={client} />);
     const open = await screen.findAllByRole('button', { name: 'Открыть в справочнике' });
