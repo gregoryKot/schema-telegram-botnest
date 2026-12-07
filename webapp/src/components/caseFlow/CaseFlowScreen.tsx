@@ -17,6 +17,7 @@ import { todayStr } from '../../utils/format';
 import { modeRepeatCount } from '../../../../shared/src/case/quick/caseRepeat';
 import { useCaseQuickFlow } from '../../../../shared/src/case/quick/useCaseQuickFlow';
 import { STEADY_GATE_ID, type CaseQuickProps } from '../../../../shared/src/case/quick/caseQuick';
+import { FocusTrap } from '../FocusTrap';
 
 export type { CaseQuickProps } from '../../../../shared/src/case/quick/caseQuick';
 
@@ -31,7 +32,7 @@ const DEPS = { trackEvent: api.trackEvent };
  */
 export function CaseFlowScreen(props: CaseQuickProps) {
   const exitFlow = useHistorySheet(props.onClose);
-  return <CaseResumeGate onBack={exitFlow}><CaseFlowSteps {...props} onClose={exitFlow} /></CaseResumeGate>;
+  return <FocusTrap label="Разбор случая"><CaseResumeGate onBack={exitFlow}><CaseFlowSteps {...props} onClose={exitFlow} /></CaseResumeGate></FocusTrap>;
 }
 
 function CaseFlowSteps(props: CaseQuickProps) {

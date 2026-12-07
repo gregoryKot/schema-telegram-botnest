@@ -6,6 +6,7 @@ import { ENTITY_LOOK, domainLook } from '../../../shared/src/theme/entityLook';
 import { SsSheet, SsHead } from './schemaSheets/SsSheet';
 import { PickRow, PickDone } from './schemaSheets/PickRow';
 import { SignGroup } from './schemaSheets/SignGroup';
+import { FocusTrap } from './FocusTrap';
 
 interface Props {
   selected: string[];
@@ -21,7 +22,7 @@ export function SchemaPickerSheet({ selected, onSave, onClose }: Props) {
   const { ids, toggle } = useAutosavedSelection(selected, onSave);
 
   return (
-    <SsSheet onBack={goBack} barRight={<PickDone count={ids.length} onClick={goBack} />}>
+    <FocusTrap label="Выбор схем"><SsSheet onBack={goBack} barRight={<PickDone count={ids.length} onClick={goBack} />}>
       <SsHead
         look="schemas" compact eyebrow="Схемы" title="Мои схемы"
         lede={tr('Выбери схемы, которые тебе близки. Можно без теста – если ты уже знаешь свои. Выбор сохраняется сразу.', 'Выберите схемы, которые вам близки. Можно без теста – если вы уже знаете свои. Выбор сохраняется сразу.')}
@@ -38,6 +39,6 @@ export function SchemaPickerSheet({ selected, onSave, onClose }: Props) {
       <div className="ss-foot">
         <button className="ds-btn" onClick={goBack}>Готово</button>
       </div>
-    </SsSheet>
+    </SsSheet></FocusTrap>
   );
 }

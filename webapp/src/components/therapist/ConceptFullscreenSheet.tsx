@@ -3,6 +3,7 @@ import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { MMIcon } from '../modeMapIcons';
 import { SheetBackContext } from './sheetBackContext';
 import '../../styles/concept-panel.css';
+import { FocusTrap } from '../FocusTrap';
 
 interface Props {
   /** Заголовок листа; он же имя диалога для ридера. */
@@ -73,20 +74,20 @@ export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, to
 
   if (panel || floating) {
     return (
-      <div className={`cfs-layer${floating ? ' cfs-layer--window' : ''}`} style={{ zIndex: CONCEPT_SHEET_Z }}>
+      <FocusTrap label={title}><div className={`cfs-layer${floating ? ' cfs-layer--window' : ''}`} style={{ zIndex: CONCEPT_SHEET_Z }}>
         <div role="presentation" className="cfs-scrim" onClick={goBack} />
         <div role="dialog" aria-modal="true" aria-label={title} className={floating ? 'cfs-window' : 'cfs-panel'}>{content}</div>
-      </div>
+      </div></FocusTrap>
     );
   }
   return (
-    <div
+    <FocusTrap label={title}><div
       role="dialog"
       aria-modal="true"
       aria-label={title}
       style={{ position: 'fixed', inset: 0, zIndex: CONCEPT_SHEET_Z, background: 'var(--bg)', display: 'flex', flexDirection: 'column', paddingTop: 'var(--safe-top)' }}
     >
       {content}
-    </div>
+    </div></FocusTrap>
   );
 }
