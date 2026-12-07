@@ -76,6 +76,8 @@ describe('sanitizeLinksPageMeta', () => {
     'ha_vk',
     'ha_max',
     'schema_max',
+    'schema_vk',
+    'schema_dzen',
   ])('ярлычок площадки %s проходит', (target) => {
     expect(sanitizeLinksPageMeta({ target, from: 'instagram' })).toEqual({
       target,

@@ -1,10 +1,10 @@
 import { DEFAULTS } from './booking/landing-price';
 import { CURRENCIES, formatPrice } from './booking/price-region';
 import { FAQ_ITEMS } from './practice-landing.content';
+import { PRACTICE_PROFILES } from './practice-profiles';
 
-// JSON-LD визитки kotlarewski.gr: персона, услуга с ценами, FAQ. В index.html —
-// граф продукта; визитка подменяет его этим (practicePreviewHtml). Цены — дефолты
-// кода, при отдаче landingPriceText ставит цены из админки (№4).
+// JSON-LD визитки kotlarewski.gr: персона, услуга с ценами, FAQ; подменяет граф продукта из
+// index.html (practicePreviewHtml). Цены — дефолты кода, landingPriceText ставит цены админки (№4).
 
 const SITE = 'https://kotlarewski.gr';
 const PERSON_ID = `${SITE}/#person`;
@@ -26,7 +26,7 @@ const person = {
   image: `${SITE}/gregory.jpg`,
   email: 'gregorykot@gmail.com',
   taxID: '450163793969',
-  sameAs: ['https://t.me/kotlarewski', 'https://t.me/SchemeHappens'],
+  sameAs: PRACTICE_PROFILES,
   knowsAbout: [
     'Схема-терапия',
     'Когнитивно-поведенческая терапия',

@@ -15,6 +15,7 @@ interface LdNode {
   priceCurrency?: string;
   offers?: LdNode[];
   author?: { '@id': string };
+  sameAs?: string[];
   mainEntity?: { name: string; acceptedAnswer: { text: string } }[];
 }
 
@@ -52,6 +53,20 @@ describe('JSON-LD: продукт в файле, визитка — подмен
     const page = withPracticeJsonLd(source);
     expect(graphOf(page)).toEqual(PRACTICE_GRAPH['@graph']);
     expect(page).not.toContain('SoftwareApplication');
+  });
+
+  it('персона визитки: sameAs — Telegram и профили на площадках', () => {
+    const person = byType(graphOf(withPracticeJsonLd(source)), 'Person');
+    const hosts = person?.sameAs?.map((u) => new URL(u).hostname);
+    expect(hosts).toEqual([
+      't.me',
+      't.me',
+      'vk.ru',
+      'dzen.ru',
+      'teletype.in',
+      'yandex.ru',
+      'www.avito.ru',
+    ]);
   });
 
   it('офферы сессии — дефолты кода по каждой валюте', () => {

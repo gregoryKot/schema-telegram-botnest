@@ -19,6 +19,8 @@ export const TARGET_LABELS: Record<
   ha_max: '«Здоровый Взрослый» в Макс',
   channel_schema: 'канал о схема-терапии в Телеграме',
   schema_max: 'канал о схема-терапии в Макс',
+  schema_vk: 'канал о схема-терапии во ВКонтакте',
+  schema_dzen: 'канал о схема-терапии в Дзене',
   about: 'обо мне',
   articles: 'статьи',
   write: 'написать лично',
