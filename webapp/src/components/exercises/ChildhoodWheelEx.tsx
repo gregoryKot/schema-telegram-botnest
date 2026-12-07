@@ -15,6 +15,7 @@ import type { ChildhoodRatings } from '../../../../shared/src/childhoodWheel/chi
 import { useChildhoodDraft } from '../../../../shared/src/childhoodWheel/useChildhoodDraft';
 import { exerciseCard } from '../../../../shared/src/exercises/exerciseCatalog';
 import '../../styles/sheet-childhood.css';
+import { FocusTrap } from '../FocusTrap';
 
 const TITLE = (
   <>
@@ -45,16 +46,16 @@ export function ChildhoodWheelEx({ onBack, onSaved, onReset, onOpenSchemas, onOp
   const { state, retry } = useSavedChildhood();
 
   if (state.status === 'ready') {
-    return <Flow initial={state.ratings} hasSaved={state.hasSaved} goBack={goBack} onSaved={onSaved} onReset={onReset} onOpenSchemas={onOpenSchemas} onOpenToday={onOpenToday && (() => goBack(onOpenToday))} />;
+    return <FocusTrap label="Колесо детства"><Flow initial={state.ratings} hasSaved={state.hasSaved} goBack={goBack} onSaved={onSaved} onReset={onReset} onOpenSchemas={onOpenSchemas} onOpenToday={onOpenToday && (() => goBack(onOpenToday))} /></FocusTrap>;
   }
   const failed = state.status === 'error';
   return (
-    <ExScreen
+    <FocusTrap label="Колесо детства"><ExScreen
       onBack={goBack} spread look="childhood_wheel" heroArt={failed ? undefined : <span className="chw-scene chw-scene--hero chw-scene--skel" />}
       eyebrow={exerciseCard('wheel').eyebrow} title={TITLE}
     >
       {failed ? <PaperAlert sign="wheel" title="Не удалось загрузить сохранённый результат." onRetry={retry} /> : <WheelSkeleton />}
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }
 

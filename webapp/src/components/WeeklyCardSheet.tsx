@@ -23,6 +23,7 @@ import { useCopyToClipboard } from '../../../shared/src/utils/useCopyToClipboard
 import { botShortUrl } from '../utils/botConfig';
 import { useTr } from '../utils/addressForm';
 import '../styles/sheet-diary.css';
+import { FocusTrap } from './FocusTrap';
 
 interface Props {
   needs: Need[];
@@ -84,7 +85,7 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
   }
 
   return (
-    <ExScreen
+    <FocusTrap label="Карточка недели"><ExScreen
       onBack={goBack}
       backLabel="Назад к истории"
       eyebrow="Итоги недели"
@@ -134,6 +135,6 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
           onClose={() => setFallbackText(null)}
         />
       )}
-    </ExScreen>
+    </ExScreen></FocusTrap>
   );
 }
