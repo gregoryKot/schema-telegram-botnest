@@ -6,7 +6,7 @@ type Linked = { id: LinksPageTarget; href: string | null };
 
 /** Площадка-зеркало: название — текст ссылки, цель клика своя. */
 export interface PlaceLink extends Linked {
-  title: 'Telegram' | 'MAX' | 'Threads' | 'ВКонтакте';
+  title: 'Telegram' | 'MAX' | 'Threads' | 'ВКонтакте' | 'Дзен';
 }
 
 export interface LinkItem {

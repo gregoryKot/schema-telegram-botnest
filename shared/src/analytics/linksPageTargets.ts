@@ -14,6 +14,8 @@ export const LINKS_PAGE_TARGETS = [
   'ha_max',
   'channel_schema',
   'schema_max',
+  'schema_vk',
+  'schema_dzen',
   'about',
   'articles',
   'write',

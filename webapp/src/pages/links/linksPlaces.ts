@@ -20,4 +20,6 @@ export const HEALTHY_ADULT_PLACES: readonly PlaceLink[] = [
 export const SCHEMA_CHANNEL_PLACES: readonly PlaceLink[] = [
   { id: 'channel_schema', title: 'Telegram', href: 'https://t.me/SchemeHappens' },
   { id: 'schema_max', title: 'MAX', href: 'https://max.ru/se13646337_biz' },
+  { id: 'schema_vk', title: 'ВКонтакте', href: 'https://vk.ru/kotlarewski_gr' },
+  { id: 'schema_dzen', title: 'Дзен', href: 'https://dzen.ru/kotlarewski' },
 ];
