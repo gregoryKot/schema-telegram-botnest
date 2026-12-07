@@ -74,14 +74,14 @@ export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, to
 
   if (panel || floating) {
     return (
-      <FocusTrap label={title}><div className={`cfs-layer${floating ? ' cfs-layer--window' : ''}`} style={{ zIndex: CONCEPT_SHEET_Z }}>
+      <FocusTrap><div className={`cfs-layer${floating ? ' cfs-layer--window' : ''}`} style={{ zIndex: CONCEPT_SHEET_Z }}>
         <div role="presentation" className="cfs-scrim" onClick={goBack} />
         <div role="dialog" aria-modal="true" aria-label={title} className={floating ? 'cfs-window' : 'cfs-panel'}>{content}</div>
       </div></FocusTrap>
     );
   }
   return (
-    <FocusTrap label={title}><div
+    <FocusTrap><div
       role="dialog"
       aria-modal="true"
       aria-label={title}
