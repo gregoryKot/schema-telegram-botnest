@@ -1,6 +1,7 @@
 // Чистый форматтер retention-блока /stats + его типы. Вынесено из
 // bot.analytics.service.ts (правило №10, конвенция *.format.ts). Покрыто
 // тестом bot.analytics.retention.spec.ts.
+import { formatChannelsLine, type ActiveChannels } from './app-activity';
 
 export interface RetentionPoint {
   cohort: number;
@@ -11,6 +12,7 @@ export interface RetentionStats {
   d7: RetentionPoint;
   d30: RetentionPoint;
   funnel: { registered30: number; consented30: number; filledOnce30: number };
+  channels30: ActiveChannels;
 }
 
 /** Блок для /stats — чистая функция, покрыта тестом. */
@@ -31,5 +33,7 @@ export function formatRetentionBlock(s: RetentionStats): string {
     `Регистрация: ${f.registered30}`,
     `→ Приняли согласие: ${f.consented30}${fp(f.consented30)}`,
     `→ Заполнили трекер хоть раз: ${f.filledOnce30}${fp(f.filledOnce30)}`,
+    '',
+    formatChannelsLine(s.channels30),
   ].join('\n');
 }

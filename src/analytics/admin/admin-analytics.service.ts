@@ -38,7 +38,7 @@ export class AdminAnalyticsService {
         this.q.totals(),
         this.q.distinctActiveSince(today),
         this.q.distinctActiveSince(windowDates(7, today)[0]),
-        this.q.distinctActiveSince(windowDates(30, today)[0]),
+        this.q.activeChannelsSince(windowDates(30, today)[0]),
       ]);
     return {
       days,
@@ -46,7 +46,8 @@ export class AdminAnalyticsService {
         ...totals,
         activeToday: a1,
         active7: a7,
-        active30: a30,
+        active30: a30.active,
+        onlyBot30: a30.onlyBot,
         newInPeriod: [...newUsers.values()].reduce((a, b) => a + b, 0),
       },
       daily: buildDaily(dates, {

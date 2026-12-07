@@ -32,8 +32,20 @@ const BACKUP = join(process.cwd(), 'scripts', 'backup-upload.sh');
 const RESTORE = join(process.cwd(), 'scripts', 'restore-backup.sh');
 const BACKUP_KEY = 'backup-key-' + 'z'.repeat(30);
 
-const daysAgo = (n: number) =>
-  new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+// «Сейчас» для дат в именах и для node-процессов скрипта одно и то же
+// (preload ниже): иначе прогон через 00:00 UTC сдвигает даты на день.
+const MIDNIGHT = Date.UTC(2026, 2, 15);
+const EDGES = [MIDNIGHT - 1_000, MIDNIGHT + 1_000];
+const daysAgo = (now: number, n: number) =>
+  new Date(now - n * 86_400_000).toISOString().slice(0, 10);
+const FIXED_CLOCK = `const now = Number(process.env.SPEC_FIXED_NOW);
+const Real = Date;
+class Fixed extends Real {
+  constructor(...a) { if (a.length) super(...a); else super(now); }
+  static now() { return now; }
+}
+globalThis.Date = Fixed;
+`;
 
 describe('backup-upload.sh → S3 (поддельный сервер, подпись сверяется по запросу curl)', () => {
   let dir: string;
@@ -152,45 +164,60 @@ describe('backup-upload.sh → S3 (поддельный сервер, подпи
   });
 
   describe('хранение', () => {
+    let now = EDGES[1];
     const old = (n: number, ext = 'sql.gz.enc') =>
-      `schemehappens-${daysAgo(n)}.${ext}`;
+      `schemehappens-${daysAgo(now, n)}.${ext}`;
+    const runAt = (extra: Record<string, string> = {}) => {
+      const clock = join(dir, 'fixed-clock.cjs');
+      writeFileSync(clock, FIXED_CLOCK);
+      return run({
+        NODE_OPTIONS: `--require ${clock}`,
+        SPEC_FIXED_NOW: String(now),
+        ...extra,
+      });
+    };
+    afterEach(() => (now = EDGES[1]));
 
-    it('удаляет файлы возрастом от BACKUP_RETENTION_DAYS (в т.ч. .sha256), свежие и чужие не трогает; читает все страницы', async () => {
-      s3.pageSize = 2;
-      for (const k of [
-        old(100),
-        old(100, 'sql.gz.enc.sha256'),
-        old(10),
-        old(29),
-        old(30),
-      ])
-        s3.add(k, 'x');
-      s3.add('schemehappens-2001-01-01.txt', 'alien');
-      s3.add('other-2001-01-01.sql.gz.enc', 'alien');
-      const res = await run({ BACKUP_RETENTION_DAYS: '30' });
-      expect(res.code).toBe(0);
-      const deleted = s3.requests
-        .filter((r) => r.method === 'DELETE')
-        .map((r) => r.path.replace('/my-bucket/', ''));
-      // Граница: 30-дневный файл уже удаляется — копия живёт не дольше срока,
-      // который политика обещает для удалённых из базы данных.
-      expect(deleted.sort()).toEqual(
-        [old(100), old(100, 'sql.gz.enc.sha256'), old(30)].sort(),
-      );
-      expect(s3.objects.has(old(10))).toBe(true);
-      expect(s3.objects.has(old(29))).toBe(true);
-      expect(s3.objects.has('schemehappens-2001-01-01.txt')).toBe(true);
-      expect(res.stdout).toContain('удалено файлов возрастом от 30 дн.');
-      // Листинг шёл страницами с курсором.
-      expect(
-        s3.requests.filter((r) => r.query.get('continuation-token')).length,
-      ).toBeGreaterThan(0);
-    });
+    it.each(EDGES)(
+      'удаляет файлы возрастом от BACKUP_RETENTION_DAYS (в т.ч. .sha256), свежие и чужие не трогает; читает все страницы (сейчас=%d, у полуночи)',
+      async (edge) => {
+        now = edge;
+        s3.pageSize = 2;
+        for (const k of [
+          old(100),
+          old(100, 'sql.gz.enc.sha256'),
+          old(10),
+          old(29),
+          old(30),
+        ])
+          s3.add(k, 'x');
+        s3.add('schemehappens-2001-01-01.txt', 'alien');
+        s3.add('other-2001-01-01.sql.gz.enc', 'alien');
+        const res = await runAt({ BACKUP_RETENTION_DAYS: '30' });
+        expect(res.code).toBe(0);
+        const deleted = s3.requests
+          .filter((r) => r.method === 'DELETE')
+          .map((r) => r.path.replace('/my-bucket/', ''));
+        // Граница: 30-дневный файл уже удаляется — копия живёт не дольше срока,
+        // который политика обещает для удалённых из базы данных.
+        expect(deleted.sort()).toEqual(
+          [old(100), old(100, 'sql.gz.enc.sha256'), old(30)].sort(),
+        );
+        expect(s3.objects.has(old(10))).toBe(true);
+        expect(s3.objects.has(old(29))).toBe(true);
+        expect(s3.objects.has('schemehappens-2001-01-01.txt')).toBe(true);
+        expect(res.stdout).toContain('удалено файлов возрастом от 30 дн.');
+        // Листинг шёл страницами с курсором.
+        expect(
+          s3.requests.filter((r) => r.query.get('continuation-token')).length,
+        ).toBeGreaterThan(0);
+      },
+    );
 
     it('по умолчанию хранит 30 дней: 20-дневный файл остаётся, 40-дневный удаляется', async () => {
       s3.add(old(20), 'keep');
       s3.add(old(40), 'drop');
-      await run();
+      await runAt();
       expect(s3.objects.has(old(20))).toBe(true);
       expect(s3.objects.has(old(40))).toBe(false);
     });
@@ -200,7 +227,7 @@ describe('backup-upload.sh → S3 (поддельный сервер, подпи
       // бэкапа из-за срока был бы хуже, чем лишние копии.
       s3.add(old(20), 'keep');
       s3.add(old(60), 'drop');
-      const res = await run({ BACKUP_RETENTION_DAYS: '90' });
+      const res = await runAt({ BACKUP_RETENTION_DAYS: '90' });
       expect(res.code).toBe(0);
       expect(s3.objects.has(old(20))).toBe(true);
       expect(s3.objects.has(old(60))).toBe(false);
@@ -210,7 +237,7 @@ describe('backup-upload.sh → S3 (поддельный сервер, подпи
     it('сбой списка файлов — бэкап всё равно успешен (код 0), в stderr WARN', async () => {
       s3.failList = true;
       s3.add(old(120), 'drop');
-      const res = await run();
+      const res = await runAt();
       expect(res.code).toBe(0);
       expect(res.stdout.trim().split('\n').pop()).toMatch(/^\[backup\] ok /);
       expect(res.stderr).toMatch(/WARN: чистка старых бэкапов не удалась/);

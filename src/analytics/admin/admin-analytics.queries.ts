@@ -1,6 +1,7 @@
 // Запросы админской аналитики. Без N+1: каждая таблица читается одним
 // запросом на всех терапевтов, дальше считают чистые сборщики.
 import { Injectable } from '@nestjs/common';
+import { countActiveChannelsSince } from '../../bot/app-activity';
 import { PrismaService } from '../../prisma/prisma.service';
 import { decrypt } from '../../utils/crypto';
 import { localMidnightUTC } from '../../utils/tz';
@@ -42,6 +43,13 @@ export class AdminAnalyticsQueries {
   /** Сколько разных людей заходило с `from` (включительно). */
   distinctActiveSince(from: string): Promise<number> {
     return countDistinctActiveSince(this.prisma, from);
+  }
+
+  /** Заходившие с `from` и сколько из них только через бота. */
+  activeChannelsSince(
+    from: string,
+  ): Promise<{ active: number; onlyBot: number }> {
+    return countActiveChannelsSince(this.prisma, from);
   }
 
   newUsersPerDay(since: Date): Promise<Map<string, number>> {
