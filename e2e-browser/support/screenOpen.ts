@@ -36,8 +36,9 @@ function layersInPage(mark: boolean): number {
     },
   );
   // Fixed-ребёнок модалки (подсветка тура) — часть её слоя: метим модалку целиком.
-  const top = layers[layers.length - 1];
-  if (mark) (top?.closest('[aria-modal="true"]') ?? top)?.setAttribute('data-top-layer', '');
+  const top = layers.at(-1);
+  const modal = top?.closest('[aria-modal="true"]') ?? top;
+  if (mark) modal?.setAttribute('data-top-layer', '');
   return layers.length;
 }
 

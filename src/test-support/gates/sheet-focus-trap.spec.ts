@@ -17,7 +17,9 @@ const sheet = (body: string, extra = '') =>
     '',
   ].join('\n');
 
-const BARE = sheet('<div className="ex2-screen"><button onClick={goBack}>Назад</button></div>');
+const BARE = sheet(
+  '<div className="ex2-screen"><button onClick={goBack}>Назад</button></div>',
+);
 const TRAPPED = sheet(
   '<FocusTrap label="Лист"><div className="ex2-screen"><button onClick={goBack}>Назад</button></div></FocusTrap>',
   "import { FocusTrap } from './FocusTrap';",
@@ -26,20 +28,36 @@ const REASON = 'ловушка стоит у потребителя-хоста �
 
 describe('check-sheet-focus-trap.mjs', () => {
   it('лист в FocusTrap — exit 0', () => {
-    const res = runGate(GATE, { 'webapp/src/Sheet.tsx': TRAPPED, [BASELINE]: '{}' });
+    const res = runGate(GATE, {
+      'webapp/src/Sheet.tsx': TRAPPED,
+      [BASELINE]: '{}',
+    });
     expect(res.status).toBe(0);
-    expect(res.stdout).toContain('✓ гейт ловушки фокуса: 1 листов, 1 с ловушкой');
+    expect(res.stdout).toContain(
+      '✓ гейт ловушки фокуса: 1 листов, 1 с ловушкой',
+    );
   });
 
   it('лист без ловушки и без записи — красный с путём', () => {
-    const res = runGate(GATE, { 'webapp/src/Sheet.tsx': BARE, [BASELINE]: '{}' });
+    const res = runGate(GATE, {
+      'webapp/src/Sheet.tsx': BARE,
+      [BASELINE]: '{}',
+    });
     expect(res.status).toBe(1);
-    expect(res.stderr).toContain('webapp/src/Sheet.tsx: лист с useHistorySheet без ловушки фокуса');
+    expect(res.stderr).toContain(
+      'webapp/src/Sheet.tsx: лист с useHistorySheet без ловушки фокуса',
+    );
   });
 
   it('ловушка только в комментарии — по-прежнему красный', () => {
-    const src = sheet('<div className="ex2-screen" />', '// TODO: <FocusTrap> и useDialogA11y() позже');
-    const res = runGate(GATE, { 'webapp/src/Sheet.tsx': src, [BASELINE]: '{}' });
+    const src = sheet(
+      '<div className="ex2-screen" />',
+      '// TODO: <FocusTrap> и useDialogA11y() позже',
+    );
+    const res = runGate(GATE, {
+      'webapp/src/Sheet.tsx': src,
+      [BASELINE]: '{}',
+    });
     expect(res.status).toBe(1);
   });
 
@@ -64,7 +82,9 @@ describe('check-sheet-focus-trap.mjs', () => {
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('протухшая запись: webapp/src/Sheet.tsx');
     expect(res.stderr).toContain('протухшая запись: webapp/src/Gone.tsx');
-    expect(res.stderr).toContain('webapp/src/Other.tsx: причина короче 20 символов');
+    expect(res.stderr).toContain(
+      'webapp/src/Other.tsx: причина короче 20 символов',
+    );
   });
 
   it('нет бейслайна — красный', () => {
