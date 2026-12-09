@@ -1227,7 +1227,7 @@ jobs:
     # Браузеры и системные библиотеки внутри образа: apt-зеркало раннера не нужно.
     # Тег = версия @playwright/test из package-lock.json (playwright-image.spec.ts).
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --ipc=host
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
