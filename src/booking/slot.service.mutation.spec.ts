@@ -234,7 +234,7 @@ describe('SlotService.getSlots — граница пересечения с CalD
     const busy = [
       {
         start: new Date('2026-07-13T16:10:00.000Z'),
-        end: new Date('2026-07-13T17:00:00.000Z'), // ровно старт слота
+        end: new Date('2026-07-13T16:45:00.000Z'), // + зазор 15 мин = старт слота
       },
     ];
     const { service } = makeService({ rules: [RULE], blockBusy: true, busy });

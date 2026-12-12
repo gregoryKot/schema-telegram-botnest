@@ -92,6 +92,7 @@
   - `08.6-maria` — на 1920 справа от колонки 690px вкладок «Режимы»/«Схемы» концептуализации пустое поле: решение по раскладке широкого экрана, не мелочь.
 
 ### P3 — внутреннее, ждёт книг или владельца
+- ⬜ **Записать живой ответ iCloud REPORT с «Временем в пути»** — `test/fixtures/recorded/icloud-report-travel-time.xml` собран по формату Apple, не снят с прода (доступа к iCloud владельца у агента нет); заменить при доступе к прод-логам, сверить `src/booking/caldav-travel.spec.ts`.
 - ⬜ **Справочник: 23 ссылки на исследования без строки в `sources` записи** — `bpd` (15), `protocols` (3), `techniques_timeline` (2), `vulnerable_child`, `limited_reparenting`, `self_disclosure`: исследование названо по книге, библиографии у читателя нет; дописать по книге (книги — на Mac владельца), список и потолок — `VIA_BOOK` в `shared/src/schemaTherapy/guide/citationYears.test.ts` (аудит справочника, C-4).
 - ⬜ **Справочник: у шаблона пути `brief50` в `sources` одни метки `[Bamelis et al., 2014]`, `[Bamelis et al., 2012]` без названий статей** — `shared/src/therapy/path/templates/brief50.ts:136`; название ставится только сверенным с источником (аудит справочника, C-3).
 - ⬜ **Владельцу: отправить сайт в Brave Search** — search.brave.com/submit-url: `schemehappens.ru/`, `kotlarewski.gr/`, `schemehappens.ru/articles` (поиск Claude идёт через Brave); шаги — `docs/open/owner.md`, «Видимость в ответах нейросетей», п. 2.
