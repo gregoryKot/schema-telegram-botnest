@@ -1,6 +1,7 @@
 import { BookingController } from './booking.controller';
 import { BookingAdminController } from './booking-admin.controller';
 import { BookingCalendarAdminController } from './booking-calendar-admin.controller';
+import { BookingSlotStepController } from './booking-slot-step.controller';
 import { PaymentController } from './payment.controller';
 import { ClientBookingController } from './client-booking.controller';
 import { ClientBookingService } from './client-booking.service';
@@ -28,6 +29,7 @@ export const BOOKING_CONTROLLERS = [
   BookingController,
   BookingAdminController,
   BookingCalendarAdminController,
+  BookingSlotStepController,
   PaymentController,
   ClientBookingController,
   DonationController,
