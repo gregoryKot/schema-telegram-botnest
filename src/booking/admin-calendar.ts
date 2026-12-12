@@ -9,11 +9,10 @@ import { overlapsInterval } from './slot-filters';
 import { Interval } from './caldav-busy';
 import { resolveCell, toInterval } from './admin-calendar-cell';
 import { MIN_BOOK_LEAD_HOURS } from './booking.config';
+import { ruleStepMin } from './slot-step';
 
-// Чистая сборка недельного календаря админки: правила расписания + ручной
-// слой SlotOverride + брони + занятость календаря → сетка ячеек по дням.
-// Алгоритм — контракт «Календарь слотов в админке», пункты 1–7. Ничего не
-// ходит в БД — все данные приходят готовыми от AdminCalendarService.
+// Чистая сборка недельного календаря админки (контракт «Календарь слотов в
+// админке», п. 1–7): правила + SlotOverride + брони + занятость → ячейки по дням.
 
 export type AdminCalendarCellState =
   'free' | 'off' | 'blocked' | 'extra' | 'busy' | 'booked';
@@ -28,10 +27,8 @@ export interface AdminCalendarCell {
   busyTitle?: string;
   past: boolean;
   booking?: { id: number; clientName: string; status: 'HELD' | 'CONFIRMED' };
-  // startsAt строки SlotOverride, породившей blocked/extra. Для blocked может
-  // отличаться от startsAt ячейки: BLOCK действует по пересечению, и после
-  // правки правила (сдвиг сетки) ячейки и блок расходятся по времени — clear
-  // по startsAt ячейки не нашёл бы строку, и «открыть» молча не срабатывал бы.
+  // startsAt строки SlotOverride, породившей blocked/extra: BLOCK действует по
+  // пересечению (сдвиг сетки, мелкий шаг), clear по startsAt ячейки его не нашёл бы.
   overrideStartsAt?: string;
 }
 
@@ -68,6 +65,7 @@ export interface BuildAdminCalendarInput {
   busy: Interval[];
   calendarBlocking: boolean;
   now: Date;
+  stepMin?: number | null; // шаг начала слотов (slot-step.ts); нет — сетка правил
 }
 
 export interface WorkingCell {
@@ -95,7 +93,7 @@ export function buildAdminCalendar(
   input: BuildAdminCalendarInput,
 ): AdminCalendarDay[] {
   const earliest = input.now.getTime() + MIN_BOOK_LEAD_HOURS * 3_600_000;
-  const axis = computeAxis(input.rules);
+  const axis = computeAxis(input.rules, input.stepMin ?? null);
   const days: AdminCalendarDay[] = [];
   for (let d = input.from; d <= input.to; d = addDaysToDateString(d, 1)) {
     days.push(buildDay(d, axis, earliest, input));
@@ -103,11 +101,13 @@ export function buildAdminCalendar(
   return days;
 }
 
-/** Общая ось фона (шаг 2 контракта): окно — min/max часов по ВСЕМ активным
- *  правилам любого дня недели; шаг/длительность — у самого частого правила
- *  (по sessionDuration+bufferMin, при равенстве — у встретившегося первым). */
-function computeAxis(rules: AdminCalendarRuleInput[]): Axis {
-  if (!rules.length) return DEFAULT_AXIS;
+/** Общая ось фона (шаг 2 контракта): окно — min/max часов всех активных правил;
+ *  длительность — у самого частого по sessionDuration+bufferMin; шаг — явный или его. */
+function computeAxis(
+  rules: AdminCalendarRuleInput[],
+  stepMin: number | null,
+): Axis {
+  if (!rules.length) return { ...DEFAULT_AXIS, stepMin: stepMin ?? 60 };
   let startMin = Infinity;
   let endMin = -Infinity;
   const byStep = new Map<
@@ -128,7 +128,7 @@ function computeAxis(rules: AdminCalendarRuleInput[]): Axis {
   return {
     startMin,
     endMin,
-    stepMin: best.rule.sessionDuration + best.rule.bufferMin,
+    stepMin: ruleStepMin(best.rule, stepMin),
     durationMin: best.rule.sessionDuration,
   };
 }
@@ -145,7 +145,7 @@ function buildDay(
   // 1) ячейки правил этого дня недели.
   for (const rule of input.rules) {
     if (rule.dayOfWeek !== dow) continue;
-    for (const slot of expandRuleForDay(rule, dateStr)) {
+    for (const slot of expandRuleForDay(rule, dateStr, input.stepMin)) {
       const key = slot.startsAt.getTime();
       if (!cells.has(key)) {
         cells.set(key, {

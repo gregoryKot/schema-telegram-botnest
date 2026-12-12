@@ -30,6 +30,7 @@ describe('BookingService.book — if(isFree) реально короткозам
   it('INTRO_15 с ВКЛЮЧЁННОЙ Robokassa — pricing/buildPaymentUrl НЕ вызываются вовсе', async () => {
     let nextId = 100;
     const tx = {
+      bookingSetting: { findUnique: jest.fn(async () => null) },
       $executeRaw: jest.fn(async () => undefined),
       booking: {
         findMany: jest.fn(async () => []),
@@ -38,6 +39,7 @@ describe('BookingService.book — if(isFree) реально короткозам
     };
     const prisma: any = {
       availabilityRule: { findMany: jest.fn(async () => RULES) },
+      bookingSetting: { findUnique: jest.fn(async () => null) },
       slotOverride: { findMany: jest.fn(async () => []) },
       $transaction: jest.fn(async (fn: any) => fn(tx)),
       booking: { update: jest.fn(async () => ({})) },
@@ -115,6 +117,7 @@ describe('BookingService.book — advisory-lock реально блокируе�
   it('$executeRaw уходит с pg_advisory_xact_lock и правильным числовым ключом (не пустой запрос)', async () => {
     let nextId = 100;
     const tx = {
+      bookingSetting: { findUnique: jest.fn(async () => null) },
       $executeRaw: jest.fn(async () => undefined),
       booking: {
         findMany: jest.fn(async () => []),
@@ -123,6 +126,7 @@ describe('BookingService.book — advisory-lock реально блокируе�
     };
     const prisma: any = {
       availabilityRule: { findMany: jest.fn(async () => RULES) },
+      bookingSetting: { findUnique: jest.fn(async () => null) },
       slotOverride: { findMany: jest.fn(async () => []) },
       $transaction: jest.fn(async (fn: any) => fn(tx)),
     };
@@ -256,6 +260,7 @@ describe('BookingService.assertWithinAvailability — точный where:{isActi
   it('findMany вызывается ровно с {isActive:true}, а не пустым фильтром', async () => {
     const prisma: any = {
       availabilityRule: { findMany: jest.fn(async () => RULES) },
+      bookingSetting: { findUnique: jest.fn(async () => null) },
       slotOverride: { findMany: jest.fn(async () => []) },
     };
     await assertWithinAvailability(prisma, new Date(), 50).catch(

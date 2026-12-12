@@ -23,6 +23,8 @@ vi.mock('../../api', () => ({
     // тесты самого календаря — в calendar/CalendarWeek.test.tsx.
     adminCalendar: vi.fn(),
     adminGetScheduleTimezone: vi.fn(),
+    adminGetSlotStep: vi.fn(),
+    adminSetSlotStep: vi.fn(),
     adminSetScheduleTimezone: vi.fn(),
     adminSetOverrides: vi.fn(),
     adminListBookings: vi.fn(),
@@ -65,6 +67,7 @@ beforeEach(() => {
   ]);
   mockApi.adminListRules.mockResolvedValue([]);
   mockApi.adminGetScheduleTimezone.mockResolvedValue({ timezone: 'Europe/Moscow' });
+  mockApi.adminGetSlotStep.mockResolvedValue({ stepMin: 60 });
   mockApi.adminCalendar.mockResolvedValue({
     timezone: 'Europe/Moscow', calendarConnected: false, calendarBlocking: false, calendarReadError: null, days: [],
   });

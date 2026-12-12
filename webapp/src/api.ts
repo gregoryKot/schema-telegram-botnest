@@ -40,9 +40,8 @@ async function adminApiError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, msg);
 }
 
-// Admin booking requests: the admin key goes in the x-admin-key header so it
-// never appears in URLs or server access logs (не через JWT-транспорт
-// apiClient.ts — свой ключ, свой заголовок, свой 401-путь не нужен).
+// Admin booking: ключ — в заголовке x-admin-key (не в URL и логах), мимо
+// JWT-транспорта apiClient.ts — свой ключ, свой заголовок, свой 401-путь не нужен.
 async function adminReq<T>(method: string, path: string, key: string, body?: unknown): Promise<T> {
   const res = await fetchWithTimeout(`${BASE}${path}`, {
     method,
@@ -153,8 +152,7 @@ export const api = {
   getConceptIndex: () => get<{ clients: { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[]; planSources?: Pick<PlanSourceItem, 'sourceAddress' | 'source'>[] }[]; titles?: { clientId: string; kind: 'plan' | 'task' | 'map'; id: number; title: string }[] }>('/api/therapy/concept-index'), // режимы, схемы, запросы случая и источники пунктов плана по клиентам терапевта (Справочник); заголовки пунктов, заданий, карт (⌘K)
   getMyConcept: () => get<ClientSharedConcept>('/api/therapy/my-concept'), // схема случая клиента; не показана — 404
   getTherapyClientHistory: (clientId: UserId) => get<{ date: string; index: number | null; ratings: Record<string, number> }[]>(`/api/therapy/client-history/${clientId}`),
-  // Разборы фразы («Критик или забота?», теперь на обоих фронтендах — раньше
-  // miniapp-only решение (PR #261), сайту тоже нужны write-методы, не только GET для «Тёплых слов»).
+  // Разборы фразы («Критик или забота?») — на обоих фронтендах, с write-методами.
   // Случайная фраза Здорового Взрослого для карточки шаринга в мини-аппе (PhraseShareCard.tsx); на сайте карточку убрали вместе с главной (#872), метод остался для паритета, правило №16.
   getHealthyPhrase:     () => get<{ text: string | null }>('/api/healthy-phrase'),
   getPhraseChecks:      () => get<PhraseCheckEntry[]>('/api/phrase-checks'),
@@ -216,6 +214,8 @@ export const api = {
   adminDeleteRule:   (key: string, id: number) => adminReq<void>('DELETE', `/api/booking/admin/rules/${id}`, key),
   adminGetScheduleTimezone: (key: string) => adminReq<{ timezone: string }>('GET', '/api/booking/admin/schedule-timezone', key),
   adminSetScheduleTimezone: (key: string, timezone: string) => adminReq<{ timezone: string; rules: AvailabilityRule[] }>('PUT', '/api/booking/admin/schedule-timezone', key, { timezone }),
+  adminGetSlotStep:  (key: string) => adminReq<{ stepMin: number }>('GET', '/api/booking/admin/slot-step', key),
+  adminSetSlotStep:  (key: string, stepMin: number) => adminReq<{ stepMin: number }>('PUT', '/api/booking/admin/slot-step', key, { stepMin }),
   adminListBookings: (key: string, filter: 'upcoming' | 'past' | 'cancelled' | 'all' = 'upcoming') => adminReq<AdminBooking[]>('GET', `/api/booking/admin/list?filter=${filter}`, key),
   adminConfirm:      (key: string, id: number) => adminReq<{ ok: true }>('POST', `/api/booking/admin/confirm/${id}`, key),
   adminCancel:       (key: string, id: number) => adminReq<{ ok: true }>('POST', `/api/booking/admin/cancel/${id}`, key), // в любой срок, без 24 ч клиента
