@@ -1,4 +1,8 @@
 {
+  "PUT /api/booking/admin/schedule-timezone": {
+    "status": "overwrite",
+    "reason": "пояс расписания: следующая запись затирает прежнюю, правила переводятся обратно той же ручкой"
+  },
   "PATCH /api/booking/admin/price": {
     "status": "overwrite",
     "reason": "цена сессии: следующая запись затирает прежнюю"
@@ -14,10 +18,6 @@
   "PATCH /api/therapy/conceptualization/:param/share": {
     "status": "overwrite",
     "reason": "флаг «показать клиенту»: следующая запись затирает прежний"
-  },
-  "PATCH /api/therapy/path/:param/shown": {
-    "status": "overwrite",
-    "reason": "флаг «показать клиенту путь»: следующая запись затирает прежний"
   },
   "POST /api/activity": {
     "status": "action",
@@ -161,6 +161,10 @@
     "status": "action",
     "reason": "импорт пула постов канала, каждый удаляется DELETE /api/healthy-adult/admin/:param"
   },
+  "PUT /api/healthy-adult/admin/schedule": {
+    "status": "overwrite",
+    "reason": "расписание публикаций канала: следующая запись затирает прежнее"
+  },
   "POST /api/healthy-adult/admin/test-post": {
     "status": "action",
     "reason": "пробная отправка поста админу, в базе ничего не остаётся"
@@ -221,13 +225,13 @@
   "POST /api/subscription": {
     "undo": "POST /api/subscription/cancel/:param"
   },
-  "POST /api/subscription/cancel-mine": {
-    "status": "action",
-    "reason": "отмена своей подписки, сама ничего не добавляет"
-  },
   "POST /api/subscription/cancel/:param": {
     "status": "action",
     "reason": "отмена подписки, сама ничего не добавляет"
+  },
+  "POST /api/subscription/cancel-mine": {
+    "status": "action",
+    "reason": "отмена своей подписки, сама ничего не добавляет"
   },
   "POST /api/therapy/become-therapist": {
     "undo": "DELETE /api/therapy/therapist-role"
@@ -246,16 +250,16 @@
     "status": "overwrite",
     "reason": "концептуализация: следующая запись затирает прежнюю целиком"
   },
+  "POST /api/therapy/conceptualization/:param/remove": {
+    "status": "action",
+    "reason": "это и есть отмена для append: снимает id из списков концептуализации"
+  },
   "POST /api/therapy/conceptualization/:param/append": {
     "undo": "POST /api/therapy/conceptualization/:param/remove"
   },
   "POST /api/therapy/conceptualization/:param/needs": {
     "status": "overwrite",
     "reason": "колесо потребностей пишется целиком: следующая запись затирает прежнюю, снятие потребности — та же ручка"
-  },
-  "POST /api/therapy/conceptualization/:param/remove": {
-    "status": "action",
-    "reason": "это и есть отмена для append: снимает id из списков концептуализации"
   },
   "POST /api/therapy/invite": {
     "undo": "DELETE /api/therapy/invites/:param"
@@ -269,6 +273,10 @@
   },
   "POST /api/therapy/mode-maps/:param": {
     "undo": "DELETE /api/therapy/mode-maps/map/:param"
+  },
+  "PATCH /api/therapy/path/:param/shown": {
+    "status": "overwrite",
+    "reason": "флаг «показать клиенту путь»: следующая запись затирает прежний"
   },
   "POST /api/therapy/path/:param/phases": {
     "undo": "DELETE /api/therapy/path/phases/:param"
@@ -312,14 +320,6 @@
   },
   "POST /api/ysq-result": {
     "undo": "DELETE /api/ysq-data"
-  },
-  "PUT /api/booking/admin/schedule-timezone": {
-    "status": "overwrite",
-    "reason": "пояс расписания: следующая запись затирает прежнюю, правила переводятся обратно той же ручкой"
-  },
-  "PUT /api/healthy-adult/admin/schedule": {
-    "status": "overwrite",
-    "reason": "расписание публикаций канала: следующая запись затирает прежнее"
   },
   "PUT /api/therapy/guide-marks/:param": {
     "undo": "DELETE /api/therapy/guide-marks/items/:param"
