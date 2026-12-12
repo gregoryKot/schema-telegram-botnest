@@ -9,7 +9,6 @@ import type {
   SchemaDiaryEntry,
   ModeDiaryEntry,
   GratitudeDiaryEntry,
-  TherapyClientSummary,
 } from '../types';
 import type {
   UserId,
@@ -21,9 +20,7 @@ import type {
   PracticePlan,
   UserTask,
   TherapyRelationInfo,
-  TherapistNote,
   YsqHistoryEntry,
-  ClientData,
   Insights,
 } from '../apiTypes';
 import type { FormerTherapistInfo } from '../therapy/formerTherapist';
@@ -31,7 +28,8 @@ import {
   THERAPY_INVITES_PATH,
   type TherapyInvite,
 } from '../therapy/therapyInvites';
-import type { CardClaim } from '../therapy/cardClaims';
+import { createTherapistClientApi } from '../therapy/therapistClientApi';
+import { withClientCodeOf } from '../therapy/clientCodes';
 import type {
   UserSchemaNote,
   UserModeNote,
@@ -39,11 +37,6 @@ import type {
   SaveModeNoteBody,
 } from '../notes/types';
 import type { JourneyData } from '../journey/journeyMeta';
-import type { TherapistNotesPage } from '../therapy/notesPage';
-import type {
-  SessionWorkEntry,
-  SessionWorkItem,
-} from '../therapy/sessionWork/types';
 import type { PracticeIcsLinkBody } from '../practices/savePracticeIcs';
 import { postEvent, type EventArgs, type SendOptions } from './publicEvent';
 /** Транспорт фронтенда: auth-заголовки, BASE и обработка ошибок — внутри. */
@@ -185,19 +178,8 @@ export const buildSharedApi = (t: ApiTransport) => ({
       '/api/therapy/invite',
       alias ? { alias } : {},
     ),
-  // Приглашение из карточки офлайн-клиента (clientId < 0): её данные переедут на
-  // аккаунт, когда терапевт подтвердит сверку. Повтор отдаёт тот же живой код.
-  createOfflineClientInvite: (clientId: UserId) =>
-    t.postJson<{ code: string; url: string; tgUrl?: string | null }>(
-      `/api/therapy/clients/${clientId}/invite`,
-      {},
-    ),
   getTherapyInvites: () => t.get<TherapyInvite[]>(THERAPY_INVITES_PATH),
   revokeTherapyInvite: (id: number) => t.del(`/api/therapy/invites/${id}`),
-  // Сверка «тот же человек?» для кода из офлайн-карточки (S8, cardClaims.ts).
-  getCardClaims: () => t.get<CardClaim[]>('/api/therapy/card-claims'),
-  resolveCardClaim: (clientId: UserId, cardId: number, accept: boolean) =>
-    t.post(`/api/therapy/card-claims/${clientId}`, { cardId, accept }),
   // Чей код — до согласия клиента (экран JoinConfirmSheet).
   previewTherapyInvite: (code: string) =>
     t.postJson<{
@@ -211,17 +193,7 @@ export const buildSharedApi = (t: ApiTransport) => ({
     t.get<FormerTherapistInfo | null>('/api/therapy/former-therapist'),
   joinTherapy: (code: string) => t.post('/api/therapy/join', { code }),
   leaveTherapy: () => t.del('/api/therapy/relation'),
-  getTherapyClients: () =>
-    t.get<TherapyClientSummary[]>('/api/therapy/clients'),
-  addVirtualClient: (name: string) =>
-    t.postJson<TherapyClientSummary[]>('/api/therapy/clients/virtual', {
-      name,
-    }),
-  removeClient: (id: UserId) => t.del(`/api/therapy/clients/${id}`),
-  renameClient: (clientId: UserId, alias: string) =>
-    t.post(`/api/therapy/rename-client/${clientId}`, { alias }),
-  requestYsq: (clientId: UserId) =>
-    t.post(`/api/therapy/request-ysq/${clientId}`, {}),
+  ...createTherapistClientApi(t), // клиенты терапевта и ручки про одного клиента — по коду карточки
   becomeTherapist: (code: string) =>
     t.postJson<{ ok: boolean }>('/api/therapy/become-therapist', { code }),
   getTherapistRequest: () =>
@@ -246,48 +218,15 @@ export const buildSharedApi = (t: ApiTransport) => ({
     clientId?: UserId;
     /** id записи справочника заданий (shared/tasks/catalog). */
     catalogId?: string;
-  }) => t.postJson<UserTask>('/api/therapy/tasks', body),
+  }) => t.postJson<UserTask>('/api/therapy/tasks', withClientCodeOf(body)),
   getTasks: () => t.get<UserTask[]>('/api/therapy/tasks'),
   getTaskHistory: () => t.get<UserTask[]>('/api/therapy/tasks/history'),
   completeTask: (id: number, done: boolean) =>
     t.post(`/api/therapy/tasks/${id}/complete`, { done }),
   /** Терапевт удаляет назначенное им задание текущему клиенту. */
   deleteTherapyTask: (id: number) => t.del(`/api/therapy/tasks/${id}`),
-  getTherapyTasksForClient: (clientId: UserId) =>
-    t.get<UserTask[]>(`/api/therapy/tasks/client/${clientId}`),
-  getTherapistNotes: (clientId: UserId) =>
-    t.get<TherapistNotesPage>(`/api/therapy/notes/${clientId}`),
-  /** Пункты «Что делали» всех сессий клиента (страница заметок отдаёт только свежие). */
-  getSessionWork: (clientId: UserId) =>
-    t.get<{ entries: SessionWorkEntry[] }>(
-      `/api/therapy/notes/${clientId}/work`,
-    ),
-  createTherapistNote: (
-    clientId: UserId,
-    date: string,
-    text: string,
-    work: SessionWorkItem[] = [],
-    planItemIds: number[] = [],
-  ) =>
-    t.postJson<TherapistNote>(`/api/therapy/notes/${clientId}`, {
-      date,
-      text,
-      work,
-      planItemIds,
-    }),
   deleteTherapistNote: (noteId: number) =>
     t.del(`/api/therapy/notes/${noteId}`),
-  updateSessionInfo: (
-    clientId: UserId,
-    body: {
-      therapyStartDate?: string | null;
-      nextSession?: string | null;
-      meetingDays?: number[];
-      memo?: string | null;
-    },
-  ) => t.post(`/api/therapy/session-info/${clientId}`, body),
-  getTherapyClientData: (clientId: UserId) =>
-    t.get<ClientData>(`/api/therapy/client-data/${clientId}`),
   getSchemaNotes: () => t.get<UserSchemaNote[]>('/api/schema-notes'),
   saveSchemaNote: (body: SaveSchemaNoteBody) =>
     t.post('/api/schema-notes', body),
@@ -296,10 +235,4 @@ export const buildSharedApi = (t: ApiTransport) => ({
   getModeNotes: () => t.get<UserModeNote[]>('/api/mode-notes'),
   deleteModeNote: (modeId: string) => t.del(`/api/mode-notes/${modeId}`),
   saveModeNote: (body: SaveModeNoteBody) => t.post('/api/mode-notes', body),
-  // Разборы фразы (упражнение «Критик или забота?») — сайту
-  // нужны для «Тёплых слов»: в коллекцию идут помеченные inWarmWords.
-  getClientSchemaNotes: (clientId: UserId) =>
-    t.get<UserSchemaNote[]>(`/api/therapy/client/${clientId}/schema-notes`),
-  getClientModeNotes: (clientId: UserId) =>
-    t.get<UserModeNote[]>(`/api/therapy/client/${clientId}/mode-notes`),
 });

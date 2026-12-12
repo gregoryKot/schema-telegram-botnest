@@ -20,7 +20,10 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import * as stubFixtures from '../e2e-browser/support/stubFixtures';
 import { PUBLIC_FIXTURES } from '../e2e-browser/support/stubPublic';
-import { CABINET_FIXTURES } from '../e2e-browser/support/therapistCabinet';
+import {
+  CABINET_FIXTURES,
+  OFFLINE_CLIENT,
+} from '../e2e-browser/support/therapistCabinet';
 import { CONSENT_VERSION } from '../e2e-browser/support/consentVersion';
 import {
   CABINET_DATA_FIXTURES,
@@ -108,7 +111,7 @@ const VOLATILE: Record<string, Record<string, string>> = {
     '*.urlCode': 'случайный код адреса карточки',
     '*.relationCreatedAt': 'время создания связи',
   },
-  'POST /api/therapy/mode-maps/-57': {
+  [`POST /api/therapy/mode-maps/${OFFLINE_CLIENT.urlCode}`]: {
     id: 'autoincrement: номер выдаёт база',
     therapistId: 'id терапевта кейса: у каждой ручки свой',
     clientId: 'офлайн-клиент — минус id связи, его выдаёт база',
@@ -143,7 +146,10 @@ const BODIES: Record<string, unknown> = {
   'POST /api/rating': LAST_RATING, // финал дня клиента с данными (clientData.ts)
   'POST /api/therapy/therapist-view': { on: true }, // переключатель «Клиент / Терапевт»
   // Терапевт создаёт пустую карту офлайн-клиенту (useNewMap → createModeMap).
-  'POST /api/therapy/mode-maps/-57': { title: 'Холст 1', kind: 'free' },
+  [`POST /api/therapy/mode-maps/${OFFLINE_CLIENT.urlCode}`]: {
+    title: 'Холст 1',
+    kind: 'free',
+  },
 };
 
 // Ручки, которым без query сервер отвечает 400: стаб матчит путь без query.

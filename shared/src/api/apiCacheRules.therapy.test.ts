@@ -53,7 +53,10 @@ const withId = (
     ? t.replace(`/${from}`, `/${to}`)
     : { prefix: t.prefix.replace(`/${from}/`, `/${to}/`) };
 
-describe('мутации с :clientId — офлайн-клиент (-57) сбрасывает то же, что 57', () => {
+// Т8 (Б): фронт адресует клиента кодом карточки (clientCodes.ts) — код обязан сбрасывать то же, что id.
+const CODE = 'ghjkmnpq';
+
+describe('мутации с :clientId — офлайн-клиент (-57) и код карточки сбрасывают то же, что 57', () => {
   const mutations = clientIdMutations();
   const ruled = mutations.filter((m) => !(m.key in NO_RULE));
 
@@ -64,12 +67,14 @@ describe('мутации с :clientId — офлайн-клиент (-57) сбр
   it.each(ruled)('$key', ({ method, path }) => {
     const pos = targetsOf(method, path.replace(':clientId', '57'));
     const neg = targetsOf(method, path.replace(':clientId', '-57'));
+    const byCode = targetsOf(method, path.replace(':clientId', CODE));
     expect(
       pos,
       `нет правила в apiCacheRules.therapy.ts для ${method} ${path}`,
     ).not.toBeNull();
     expect(pos!.length).toBeGreaterThan(0);
     expect(neg).toEqual(pos!.map((t) => withId(t, '57', '-57')));
+    expect(byCode).toEqual(pos!.map((t) => withId(t, '57', CODE)));
   });
 
   it('каждое исключение NO_RULE всё ещё есть в контроллерах', () => {
@@ -80,6 +85,12 @@ describe('мутации с :clientId — офлайн-клиент (-57) сбр
   // Контрольный образец: выдуманная ручка с :clientId не покрыта ничем.
   it('незарегистрированная ручка с id клиента НЕ считается покрытой', () => {
     expect(targetsOf('POST', '/api/therapy/no-such-route/-57')).toBeNull();
+    expect(targetsOf('POST', `/api/therapy/no-such-route/${CODE}`)).toBeNull();
+  });
+
+  // Контрольный образец формы кода: 8 букв, но с «i» — не код и не id.
+  it('строка не по форме кода не ловится шаблоном клиента', () => {
+    expect(targetsOf('POST', '/api/therapy/notes/ghjkmnpi')).toBeNull();
   });
 });
 
@@ -217,6 +228,73 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
     expect(await refetched(f)).toEqual({
       '/api/therapy/client-data/-57': 2,
       '/api/therapy/clients': 2,
+    });
+  });
+
+  it('заметка по коду карточки сбрасывает заметки и план этого кода, не соседнего', async () => {
+    const f = await seed([
+      `/api/therapy/notes/${CODE}`,
+      `/api/therapy/plan/${CODE}`,
+      '/api/therapy/notes/abcdefgh',
+    ]);
+    applyMutationInvalidation(
+      'POST',
+      `/api/therapy/notes/${CODE}`,
+      '{"text":"x"}',
+    );
+    expect(await refetched(f)).toEqual({
+      [`/api/therapy/notes/${CODE}`]: 2,
+      [`/api/therapy/plan/${CODE}`]: 2,
+      '/api/therapy/notes/abcdefgh': 1,
+    });
+  });
+
+  // «Да» сверки переносит код карточки на аккаунт: под ним в кеше лежат данные карточки,
+  // а какой это код, ручка не знает — сбрасываются данные всех клиентов.
+  it('сверка «Да» сбрасывает данные всех клиентов, «Нет» — только ответившего', async () => {
+    const paths = [
+      `/api/therapy/notes/${CODE}`,
+      `/api/therapy/client/${CODE}/diary`,
+      '/api/therapy/notes/abcdefgh',
+      '/api/therapy/clients',
+      '/api/therapy/card-claims',
+    ];
+    const f = await seed(paths);
+    applyMutationInvalidation(
+      'POST',
+      '/api/therapy/card-claims/abcdefgh',
+      '{"cardId":57,"accept":false}',
+    );
+    expect(await refetched(f)).toEqual({
+      [`/api/therapy/notes/${CODE}`]: 1,
+      [`/api/therapy/client/${CODE}/diary`]: 1,
+      '/api/therapy/notes/abcdefgh': 2,
+      '/api/therapy/clients': 2,
+      '/api/therapy/card-claims': 2,
+    });
+    applyMutationInvalidation(
+      'POST',
+      '/api/therapy/card-claims/abcdefgh',
+      '{"cardId":57,"accept":true}',
+    );
+    expect(await refetched(f)).toEqual({
+      [`/api/therapy/notes/${CODE}`]: 2,
+      [`/api/therapy/client/${CODE}/diary`]: 2,
+      '/api/therapy/notes/abcdefgh': 3,
+      '/api/therapy/clients': 3,
+      '/api/therapy/card-claims': 3,
+    });
+  });
+
+  it('задание по коду карточки (clientId в теле) сбрасывает задания этого кода', async () => {
+    const f = await seed([`/api/therapy/tasks/client/${CODE}`]);
+    applyMutationInvalidation(
+      'POST',
+      '/api/therapy/tasks',
+      JSON.stringify({ clientId: CODE, text: 'x' }),
+    );
+    expect(await refetched(f)).toEqual({
+      [`/api/therapy/tasks/client/${CODE}`]: 2,
     });
   });
 

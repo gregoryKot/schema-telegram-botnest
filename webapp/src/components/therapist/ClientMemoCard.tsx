@@ -5,9 +5,10 @@ import { detectCrisisAny } from '../../utils/crisisMarkers';
 import { CrisisCard } from '../CrisisCard';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import { CLIENT_MEMO_MAX } from '../../../../shared/src/limits/textLimits';
-import { restoreDraft, useDraftAutosave } from '../../../../shared/src/utils/useDraftAutosave';
+import { useDraftAutosave } from '../../../../shared/src/utils/useDraftAutosave';
+import { clearDraftAt } from '../../../../shared/src/utils/drafts';
 import type { ClientDetail } from './clientSheetTypes';
-import { memoDraftKey } from './clientMemoOpen';
+import { legacyMemoDraftKey, memoDraftKey, restoreMemoDraft } from './clientMemoOpen';
 import { TabFold } from './TabFold';
 
 interface Props {
@@ -22,7 +23,9 @@ export function ClientMemoCard({ client, detail, open }: Props) {
   const tr = useTr();
   const [stored, setStored] = useState(client.memo ?? '');
   const draftKey = memoDraftKey(client); // несохранённое переживает смену вкладки
-  const [text, setText] = useState(() => restoreDraft<{ text: string }>(draftKey)?.text ?? stored);
+  const [text, setText] = useState(() => restoreMemoDraft(client) ?? stored);
+  // Черновик под старым ключом по id уже в поле — дальше он живёт под кодом (иначе всплыл бы после сохранения).
+  useEffect(() => { if (legacyMemoDraftKey(client) !== draftKey) clearDraftAt(legacyMemoDraftKey(client)); }, [client, draftKey]);
   const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false); const [done, setDone] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   const openAtMount = useRef(open); // раскрыли строку — фокус в поле

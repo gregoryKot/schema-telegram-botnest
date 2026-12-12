@@ -2,9 +2,11 @@
 // клиент подключается по приглашению, как на сайте; записи — шагами seed, номера клиента и карты
 // встают в путь ручки вместо номеров стаба.
 import { INestApplication } from '@nestjs/common';
+import request from 'supertest';
 import { CONSENT_VERSION } from '../../e2e-browser/support/consentVersion';
 import {
   LIVE_CLIENT,
+  LIVE_FORMER_CODE,
   LIVE_MAP_ID,
   type LiveCase,
 } from '../../e2e-browser/support/liveClientData';
@@ -59,9 +61,26 @@ export async function liveCase(
     if (res.status >= 300) throw new Error(`${key}: ${s.path} → ${res.status}`);
     if ('mapId' in s && s.mapId) mapId = (res.body as { id: number }).id;
   }
-  const path = key
-    .split(' ')[1]
+  const raw = key.split(' ')[1];
+  // Бывший клиент — по коду карточки, как его адресует сайт (Т8).
+  const former = segment(LIVE_FORMER_CODE).test(raw)
+    ? await formerCode(app, token.therapist)
+    : LIVE_FORMER_CODE;
+  const path = raw
     .replace(segment(LIVE_CLIENT.telegramId), `/${clientId}`)
+    .replace(segment(LIVE_FORMER_CODE), `/${former}`)
     .replace(segment(LIVE_MAP_ID), `/${mapId}`);
   return { path, token: token[c.reader] };
+}
+
+/** Код завершённой связи — как его видит сайт в «Бывших клиентах»; бывшего нет — пусто. */
+async function formerCode(
+  app: INestApplication,
+  token: string,
+): Promise<string> {
+  const res = await request(app.getHttpServer())
+    .get('/api/therapy/former-clients')
+    .set('Authorization', `Bearer ${token}`);
+  const body = res.body as { clients?: { urlCode: string }[] };
+  return body.clients?.[0]?.urlCode ?? '';
 }
