@@ -19,12 +19,18 @@ export function groupByLocalHour<T extends { startsAt: string }>(
   items: readonly T[],
   tz: string,
 ): SlotHour<T>[] {
-  const sorted = [...items].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  const sorted = [...items].sort(
+    (a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt),
+  );
   const out: SlotHour<T>[] = [];
   for (const item of sorted) {
     const hour = localTimeLabel(item.startsAt, tz).split(':')[0];
     const last = out[out.length - 1];
-    if (last && last.hour === hour && Date.parse(item.startsAt) - Date.parse(last.slots[0].startsAt) < 3_600_000) {
+    if (
+      last &&
+      last.hour === hour &&
+      Date.parse(item.startsAt) - Date.parse(last.slots[0].startsAt) < 3_600_000
+    ) {
       last.slots.push(item);
     } else {
       out.push({ key: item.startsAt, hour, slots: [item] });
