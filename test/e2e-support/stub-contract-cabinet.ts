@@ -9,15 +9,11 @@ import {
 import { TestApp } from './build-test-app';
 import { signAccessToken } from './jwt';
 
-export async function therapistWithClient(
-  app: INestApplication,
-  prisma: TestApp['prisma'],
-  therapistId: bigint,
-  secret: string,
-) {
-  await prisma.user.create({
+/** Терапевт с ролью и therapistMode, как после одобрения заявки. */
+export const createStubTherapist = (prisma: TestApp['prisma'], id: bigint) =>
+  prisma.user.create({
     data: {
-      id: therapistId,
+      id,
       role: 'THERAPIST',
       therapistMode: true,
       firstName: THERAPIST_NAME,
@@ -25,13 +21,31 @@ export async function therapistWithClient(
       disclaimerAccepted: true,
     },
   });
+
+/** Запрос от имени `token`, как его шлёт сайт (CSRF-заголовок x-requested-with). */
+export const sendAs = (
+  app: INestApplication,
+  token: string,
+  method: 'POST' | 'DELETE',
+  path: string,
+  body: object = {},
+) =>
+  request(app.getHttpServer())
+    [method === 'POST' ? 'post' : 'delete'](path)
+    .set('Authorization', `Bearer ${token}`)
+    .set('x-requested-with', 'webapp')
+    .send(body);
+
+export async function therapistWithClient(
+  app: INestApplication,
+  prisma: TestApp['prisma'],
+  therapistId: bigint,
+  secret: string,
+) {
+  await createStubTherapist(prisma, therapistId);
   const token = signAccessToken(therapistId, secret);
   const post = (path: string, body: object) =>
-    request(app.getHttpServer())
-      .post(path)
-      .set('Authorization', `Bearer ${token}`)
-      .set('x-requested-with', 'webapp')
-      .send(body);
+    sendAs(app, token, 'POST', path, body);
   const added = await post('/api/therapy/clients/virtual', {
     name: OFFLINE_CLIENT.name,
   });

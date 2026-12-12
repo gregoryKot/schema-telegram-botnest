@@ -11,7 +11,8 @@
 // (CABINET_FIXTURES, e2e-browser/support/therapistCabinet.ts) уходит от имени
 // терапевта с офлайн-клиентом — оба заводятся так же, свежими на каждую ручку;
 // карточку с данными (CABINET_DATA_FIXTURES, cabinetData.ts) — записи заводятся её ручками;
-// клиента с оценками (clientData.ts) — оценки заводятся POST /api/rating.
+// клиента с оценками (clientData.ts) — оценки заводятся POST /api/rating; клиента терапевта со своим
+// аккаунтом (liveClientData.ts) — приглашение, join и записи ручками терапевта или клиента.
 // Админку (ADMIN_FIXTURES, stubAdmin.ts) — по ключу x-admin-key, сверка по форме (shapeDiff).
 // Живая база (buildRealDbTestApp, джоба `migrations`). Фейковая Prisma тут не
 // годится: на ней часть ручек отвечает не так, как сервер.
@@ -43,6 +44,7 @@ jest.mock('../e2e-browser/support/stubRating', () => ({
     }),
 }));
 import { FIRST_ENTRY } from '../e2e-browser/support/firstEntryData';
+import { TOTP_ACCOUNT } from '../e2e-browser/support/totpData';
 import { ADMIN_FIXTURES } from '../e2e-browser/support/stubAdmin';
 import * as admin from './e2e-support/stub-contract-admin';
 import { ANALYTICS_EVENTS } from '../src/analytics/analytics.constants';
@@ -51,6 +53,12 @@ import { TestApp } from './e2e-support/build-test-app';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 import { therapistWithClient } from './e2e-support/stub-contract-cabinet';
+import { liveCase } from './e2e-support/stub-contract-live';
+import { LIVE_DATA } from '../e2e-browser/support/liveClientData';
+import {
+  SUBSCRIPTION_MINE,
+  SUBSCRIPTION_ROW,
+} from '../e2e-browser/support/subscriptionData';
 import { signAccessToken } from './e2e-support/jwt';
 
 const KEY_RE = /^(GET|POST|PUT|PATCH|DELETE) \/\S*$/;
@@ -100,6 +108,13 @@ const VOLATILE: Record<string, Record<string, string>> = {
     '*.urlCode': 'случайный код адреса карточки',
     '*.relationCreatedAt': 'время создания связи',
   },
+  'POST /api/therapy/mode-maps/-57': {
+    id: 'autoincrement: номер выдаёт база',
+    therapistId: 'id терапевта кейса: у каждой ручки свой',
+    clientId: 'офлайн-клиент — минус id связи, его выдаёт база',
+    createdAt: 'время записи',
+    updatedAt: 'время записи',
+  },
   ...CABINET_DATA_VOLATILE,
 };
 
@@ -127,6 +142,8 @@ const BODIES: Record<string, unknown> = {
   'POST /api/safe-place': { description: 'Дача. Вижу: Веранда' },
   'POST /api/rating': LAST_RATING, // финал дня клиента с данными (clientData.ts)
   'POST /api/therapy/therapist-view': { on: true }, // переключатель «Клиент / Терапевт»
+  // Терапевт создаёт пустую карту офлайн-клиенту (useNewMap → createModeMap).
+  'POST /api/therapy/mode-maps/-57': { title: 'Холст 1', kind: 'free' },
 };
 
 // Ручки, которым без query сервер отвечает 400: стаб матчит путь без query.
@@ -180,24 +197,39 @@ describe('заглушка браузерного смока ↔ настоящ�
     ([key, fixture], i) =>
       [key, fixture, BASE + 3_000n + BigInt(i + 1)] as const,
   );
-  const firstEntry = Object.entries(FIRST_ENTRY).map(
-    ([key, { fixture, user }], i) =>
-      [key, fixture, user, BASE + 4_000n + BigInt(i + 1)] as const,
+  const firstEntry = Object.entries({ ...FIRST_ENTRY, ...TOTP_ACCOUNT }).map(
+    ([key, c], i) => [key, c, BASE + 4_000n + BigInt(i + 1)] as const,
+  );
+  // Пара на кейс: терапевт и клиент.
+  const live = Object.entries(LIVE_DATA).map(
+    ([key, c], i) =>
+      [
+        key,
+        c,
+        [BASE + 5_000n + BigInt(2 * i + 1), BASE + 5_000n + BigInt(2 * i + 2)],
+      ] as const,
   );
   const allIds = [
     ...ids,
     ...[...cabinet, ...cabinetData, ...clientData].map(([, , id]) => id),
-    ...firstEntry.map(([, , , id]) => id),
+    ...firstEntry.map(([, , id]) => id),
+    ...live.flatMap(([, , pair]) => pair),
   ];
+  // У Subscription нет FK на пользователя: строку чистим сами (cleanupOwnershipFixtures её не видит).
+  const SUBSCRIBER = BASE + 6_001n;
+  const dropSubscription = () =>
+    prisma.subscription.deleteMany({ where: { userId: SUBSCRIBER } });
 
   beforeAll(async () => {
     // Всегда живая база, не по флагу окружения: на фейке спек ничего не доказывает.
     process.env.ADMIN_BOOKING_KEY = admin.ADMIN_KEY; // ConfigService читает env при сборке
     ({ app, prisma } = await buildRealDbTestApp());
-    await cleanupOwnershipFixtures(prisma, allIds);
+    await cleanupOwnershipFixtures(prisma, [...allIds, SUBSCRIBER]);
+    await dropSubscription();
   });
   afterAll(async () => {
-    await cleanupOwnershipFixtures(prisma, allIds);
+    await dropSubscription();
+    await cleanupOwnershipFixtures(prisma, [...allIds, SUBSCRIBER]);
     await app.close();
   });
 
@@ -359,8 +391,8 @@ describe('заглушка браузерного смока ↔ настоящ�
     30_000,
   );
 
-  // Первый вход: у пользователя нет формы обращения или согласий (FIRST_ENTRY).
-  it.each(firstEntry)('первый вход: %s', async (key, fixture, user, userId) => {
+  // Свой пользователь: первый вход — нет формы обращения или согласий (FIRST_ENTRY); 2FA (TOTP_ACCOUNT).
+  it.each(firstEntry)('свой пользователь: %s', async (key, c, userId) => {
     await prisma.user.create({
       data: {
         id: userId,
@@ -368,14 +400,59 @@ describe('заглушка браузерного смока ↔ настоящ�
         addressForm: 'ty',
         disclaimerAccepted: true,
         consentVersion: CONSENT_VERSION,
-        ...user,
+        ...c.user,
       },
     });
-    await expectLikeStub(key, fixture, {
+    await expectLikeStub(key, c.fixture, {
       path: key.split(' ')[1],
       token: signAccessToken(userId, secret()),
+      status: c.status,
     });
   });
+
+  // Клиент терапевта со своим аккаунтом: связь по приглашению, записи — шагами кейса.
+  it.each(live)('клиент терапевта: %s', async (key, c, [tid, cid]) => {
+    const { path, token } = await liveCase(
+      app,
+      prisma,
+      [tid, cid],
+      secret(),
+      key,
+      c,
+    );
+    await expectLikeStub(key, c.fixture, {
+      path,
+      token,
+      volatile: { [key]: c.volatile ?? {} },
+    });
+  });
+
+  // Активная подписка: строку заводит платёжный вебхук, сверка кладёт её сама (subscriptionData.ts).
+  it.each(Object.entries(SUBSCRIPTION_MINE))(
+    'подписка: %s',
+    async (key, fixture) => {
+      await prisma.user.create({
+        data: {
+          id: SUBSCRIBER,
+          role: 'CLIENT',
+          addressForm: 'ty',
+          disclaimerAccepted: true,
+          consentVersion: CONSENT_VERSION,
+        },
+      });
+      await prisma.subscription.create({
+        data: {
+          ...SUBSCRIPTION_ROW,
+          userId: SUBSCRIBER,
+          cancelToken: `e2e-stub-${SUBSCRIBER}`,
+        },
+      });
+      await expectLikeStub(key, fixture, {
+        path: key.split(' ')[1],
+        token: signAccessToken(SUBSCRIBER, secret()),
+      });
+    },
+  );
 
   // Админка: значения зависят от env и сида базы — сверяются ключи и типы полей.
   it.each(Object.entries(ADMIN_FIXTURES))('админка: %s', async (key, stub) => {
