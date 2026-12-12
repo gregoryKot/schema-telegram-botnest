@@ -6,6 +6,8 @@ export interface TherapyCaseIds {
   /** Клиент худшего терапевта с самой длинной историей: больше всех заметок
    *  сессий, у него же открытый запрос YSQ и годы прохождений теста. */
   heavyClientId: bigint;
+  /** Код карточки (urlCode) его активной связи — адрес клиента в therapy-API. */
+  heavyClientCode: string;
   /** Бывший клиент без живой связи (иначе former-therapist уходит короткой
    *  веткой) с самым длинным хвостом завершённых связей с причиной. */
   formerClientId: bigint;
@@ -35,5 +37,15 @@ export async function resolveTherapyCaseIds(
         'прогони сидер: test/perf/seed.ts',
     );
   }
-  return { heavyClientId: BigInt(heavy), formerClientId: BigInt(former) };
+  const code = await first(
+    `SELECT "urlCode" AS id FROM "TherapyRelation"
+      WHERE "therapistId" = $1 AND "clientId" = $2 AND status = 'active'`,
+    [therapistId, heavy],
+  );
+  if (!code) throw new Error('У тяжёлого клиента нет активной связи с кодом');
+  return {
+    heavyClientId: BigInt(heavy),
+    heavyClientCode: code,
+    formerClientId: BigInt(former),
+  };
 }

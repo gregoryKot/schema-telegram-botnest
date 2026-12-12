@@ -40,11 +40,16 @@ function make() {
     },
   ];
   const relations = [
-    { therapistId: T1, clientId: C1, status: 'active' },
-    { therapistId: T1, clientId: C2, status: 'active' },
-    { therapistId: T1, clientId: C3, status: 'active' },
-    { therapistId: T1, clientId: C_ENDED, status: 'ended' },
-    { therapistId: T1, clientId: null, status: 'active' },
+    { therapistId: T1, clientId: C1, status: 'active', urlCode: 'aaaaaaaa' },
+    { therapistId: T1, clientId: C2, status: 'active', urlCode: 'bbbbbbbb' },
+    { therapistId: T1, clientId: C3, status: 'active', urlCode: 'cccccccc' },
+    {
+      therapistId: T1,
+      clientId: C_ENDED,
+      status: 'ended',
+      urlCode: 'dddddddd',
+    },
+    { therapistId: T1, clientId: null, status: 'active', urlCode: 'eeeeeeee' },
   ];
   const plan = [
     {
@@ -151,6 +156,7 @@ describe('ConceptIndexService', () => {
     expect(await make().index(T1)).toEqual([
       {
         clientId: '21',
+        urlCode: 'aaaaaaaa',
         modeIds: ['vulnerable_child'],
         schemaIds: ['abandonment'],
         concernIds: ['bpd'],
@@ -160,6 +166,7 @@ describe('ConceptIndexService', () => {
       },
       {
         clientId: '24',
+        urlCode: 'cccccccc',
         modeIds: [],
         schemaIds: [],
         concernIds: ['anxiety'],
@@ -167,6 +174,7 @@ describe('ConceptIndexService', () => {
       },
       {
         clientId: '22',
+        urlCode: 'bbbbbbbb',
         modeIds: [],
         schemaIds: [],
         concernIds: [],

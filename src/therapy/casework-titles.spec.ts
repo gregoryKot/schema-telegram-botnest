@@ -11,9 +11,27 @@ type Where = Record<string, unknown> & {
 
 function make() {
   const relations = [
-    { id: 1, therapistId: T, clientId: 21n, status: 'active' },
-    { id: 5, therapistId: T, clientId: null, status: 'active' },
-    { id: 2, therapistId: T, clientId: 22n, status: 'ended' },
+    {
+      id: 1,
+      therapistId: T,
+      clientId: 21n,
+      status: 'active',
+      urlCode: 'aaaaaaaa',
+    },
+    {
+      id: 5,
+      therapistId: T,
+      clientId: null,
+      status: 'active',
+      urlCode: 'eeeeeeee',
+    },
+    {
+      id: 2,
+      therapistId: T,
+      clientId: 22n,
+      status: 'ended',
+      urlCode: 'bbbbbbbb',
+    },
   ];
   const plans = [
     {
@@ -112,9 +130,27 @@ function make() {
 describe('caseworkTitles', () => {
   it('отдаёт расшифрованные заголовки пунктов, выданных заданий и карт только активных клиентов терапевта', async () => {
     expect(await caseworkTitles(make(), T)).toEqual([
-      { clientId: '21', kind: 'plan', id: 1, title: 'Карающий Критик' },
-      { clientId: '-5', kind: 'task', id: 7, title: 'Дневник схем неделю' },
-      { clientId: '21', kind: 'map', id: 9, title: 'Карта конфликта' },
+      {
+        clientId: '21',
+        urlCode: 'aaaaaaaa',
+        kind: 'plan',
+        id: 1,
+        title: 'Карающий Критик',
+      },
+      {
+        clientId: '-5',
+        urlCode: 'eeeeeeee',
+        kind: 'task',
+        id: 7,
+        title: 'Дневник схем неделю',
+      },
+      {
+        clientId: '21',
+        urlCode: 'aaaaaaaa',
+        kind: 'map',
+        id: 9,
+        title: 'Карта конфликта',
+      },
     ]);
   });
 
