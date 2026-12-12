@@ -9,6 +9,7 @@ import {
 } from './practice-domain.surface';
 import { practicePageRedirect } from './practice-domain.redirects';
 import { practiceRobots, practiceSitemap } from './practice-domain.seo';
+import { PRACTICE_ICON_REDIRECTS } from './practice-icons';
 
 // Практика (kotlarewski.gr) отдаёт только визитку: allow-list ниже, остальное 301
 // (правило №19 — кука OAuth с алиаса не доходила до колбэка на каноническом хосте).
@@ -110,14 +111,17 @@ export function practiceDomainMiddleware(
     return;
   }
 
-  if (isStaticAsset(path)) {
-    next();
+  // Иконка продукта (и /favicon.ico без ссылки) — на иконку визитки, переехавшая страница — на новый путь.
+  const moved =
+    PRACTICE_ICON_REDIRECTS.get(path) ??
+    practicePageRedirect(path, req.originalUrl);
+  if (moved) {
+    res.redirect(301, moved);
     return;
   }
 
-  const moved = practicePageRedirect(path, req.originalUrl);
-  if (moved) {
-    res.redirect(301, moved);
+  if (isStaticAsset(path)) {
+    next();
     return;
   }
 
