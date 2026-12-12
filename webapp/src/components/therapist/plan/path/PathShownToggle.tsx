@@ -2,14 +2,14 @@ import type { TherapyPath } from '../../../../../../shared/src/therapy/path/path
 
 interface Props {
   path: TherapyPath;
+  offline: boolean; // клиент без аккаунта: показывать путь некому
   busy: boolean;
   onToggle: (shown: boolean) => void;
 }
 
 /** Показ пути клиенту в тихой строке, как у «Концептуализации»: точка, видит ли клиент, и «Показать/Скрыть». */
-export function PathShownToggle({ path, busy, onToggle }: Props) {
-  // Офлайн-клиент (отрицательный id) без аккаунта: показывать некому.
-  if (path.clientId.startsWith('-')) return null;
+export function PathShownToggle({ path, offline, busy, onToggle }: Props) {
+  if (offline) return null;
   const on = path.shownToClient;
   return (
     <>

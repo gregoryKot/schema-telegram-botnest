@@ -24,7 +24,7 @@ import { ClientPlanTab } from './ClientPlanTab';
 import { makeClientDetail } from '../clientDetail.test-helpers';
 
 const item = (over: Partial<PlanItem>): PlanItem => ({
-  id: 1, clientId: '7', rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
+  id: 1, rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
   sourceAddress: null, source: null, taskId: null, phaseId: null, createdAt: '2026-11-17T00:00:00.000Z', updatedAt: '2026-11-17T00:00:00.000Z', ...over,
 });
 const client = { telegramId: 7, name: 'Анна' } as unknown as TherapyClientSummary;
@@ -33,7 +33,7 @@ const detail = makeClientDetail({ localConcept: { goals: '' }, patchConcept: vi.
 beforeEach(() => {
   vi.clearAllMocks();
   h.getTherapyPath.mockResolvedValue({
-    path: { id: 1, clientId: '7', startDate: '2026-11-02', templateId: null, createdAt: '', updatedAt: '',
+    path: { id: 1, startDate: '2026-11-02', templateId: null, createdAt: '', updatedAt: '',
       phases: [phase({ id: 1, name: 'Оценка' }), phase({ id: 2, name: 'Работа', position: 1 })] },
   });
   h.getTherapyPlan.mockResolvedValue([item({ id: 1, text: 'Дневник', phaseId: 1 })]);
@@ -132,7 +132,7 @@ describe('ClientPlanTab: по фазам', () => {
   });
 
   it('«Изменить старт» — в строке статуса: поле даты, «Сохранить» шлёт день и закрывает поле', async () => {
-    h.setTherapyPathStart.mockResolvedValue({ path: { id: 1, clientId: '7', startDate: '2026-12-01', templateId: null, createdAt: '', updatedAt: '', phases: [phase({ id: 1 })] } });
+    h.setTherapyPathStart.mockResolvedValue({ path: { id: 1, startDate: '2026-12-01', templateId: null, createdAt: '', updatedAt: '', phases: [phase({ id: 1 })] } });
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Изменить старт' }));
     fireEvent.change(screen.getByDisplayValue('2026-11-02'), { target: { value: '2026-12-01' } });

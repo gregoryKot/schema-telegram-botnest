@@ -4,7 +4,6 @@ import type {
   ConceptSnapshot,
 } from '../apiTypes';
 import type { ConceptNeedLink } from './conceptGraph/needLinks';
-import type { UserId } from '../userId';
 
 /**
  * Концептуализация клиента без карты режимов: сайт расширяет её узлами и рёбрами
@@ -12,8 +11,6 @@ import type { UserId } from '../userId';
  */
 export interface ClientConceptualizationBase {
   id: number;
-  therapistId: UserId;
-  clientId: UserId;
   schemaIds: string[];
   modeIds: string[];
   /** Запросы и расстройства справочника — отметки терапевта, клиенту не уходят (нет у старого кэша). */

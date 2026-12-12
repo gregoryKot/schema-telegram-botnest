@@ -69,6 +69,41 @@ describe('e2e: код карточки вместо id клиента в therapy
     expect(JSON.stringify(tasks.body)).toContain('Задание по коду');
   });
 
+  it('Т8 (В): записи карточки — без номеров терапевта и клиента', async () => {
+    const t = as(T);
+    const writes = [
+      await t.post(`/api/therapy/conceptualization/${code}`, {
+        schemaIds: ['abandonment'],
+      }),
+      await t.post(`/api/therapy/mode-maps/${code}`, { title: 'карта' }),
+      await t.post('/api/therapy/plan', {
+        rubric: 'between',
+        text: 'пункт',
+        clientIds: [code],
+      }),
+      await t.post(`/api/therapy/path/${code}`, {
+        startDate: '2026-11-02',
+        templateId: null,
+        phases: [
+          { name: 'Оценка', goal: null, weeks: 4, templatePhaseId: null },
+        ],
+      }),
+    ];
+    const notes = await t.get(`/api/therapy/notes/${code}`);
+    const reads = [
+      notes,
+      await t.get(`/api/therapy/notes/${code}/one/${notes.body.notes[0].id}`),
+      await t.get(`/api/therapy/conceptualization/${code}`),
+      await t.get(`/api/therapy/mode-maps/map/${writes[1].body.id}`),
+      await t.get(`/api/therapy/plan/${code}`),
+      await t.get(`/api/therapy/path/${code}`),
+    ];
+    for (const r of [...writes, ...reads]) {
+      expect(r.status).toBeLessThan(300);
+      expect(JSON.stringify(r.body)).not.toMatch(new RegExp(`${C}|${T}`));
+    }
+  });
+
   it('офлайн-карточка открывается по своему коду', async () => {
     const plan = await as(T).get(`/api/therapy/plan/${offline.urlCode}`);
     expect(plan.status).toBe(200);

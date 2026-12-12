@@ -26,14 +26,12 @@ vi.mock('../../api', async (orig) => {
 
 const create = vi.fn(
   async (
-    clientId: UserId,
+    _clientId: UserId,
     date: string,
     text: string,
     work: SessionWorkItem[],
   ): Promise<TherapistNote> => ({
     id: 9,
-    therapistId: 1,
-    clientId,
     date,
     text,
     work,

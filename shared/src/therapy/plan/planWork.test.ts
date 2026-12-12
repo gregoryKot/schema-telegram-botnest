@@ -13,7 +13,6 @@ const item = (
   position = id,
 ): PlanItem => ({
   id,
-  clientId: '1',
   rubric: 'custom',
   text: `п${id}`,
   status,

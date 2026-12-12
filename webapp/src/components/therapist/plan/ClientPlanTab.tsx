@@ -12,7 +12,7 @@ import type { ClientDetail } from '../clientSheetTypes';
 import type { ReferenceItem } from '../../../sections/guide/guideReferenceModel';
 import { useReferenceSheets } from '../../../sections/guide/useReferenceSheets';
 import { CONCEPT_TRACK } from '../guide/useConceptGuide';
-import { guideMarkClient } from '../guide/marks/useClientGuideMarks';
+import { guideMarkClient } from '../guide/marks/useClientGuideMarks'; import { isVirtualClient } from '../clientSheetHelpers';
 import { useLayoutFromUrl } from './planLayoutParam'; import { PlanGoals } from './PlanGoals'; import { PlanChannels } from './PlanChannels';
 import type { PlanLayout } from './PlanLayoutSwitch'; import { PlanStatusLine } from './PlanStatusLine';
 import { makeRenderPlanRow } from './planRows';
@@ -62,7 +62,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
       {ready && (
         <PlanStatusLine
           layout={isEmptyPlan(items) ? null : { value: shown, onChange: setLayout }}
-          path={shown === 'phases' ? path : null} onPathRemoved={plan.reload} onRemoveOpen={setRemovingPath}
+          path={shown === 'phases' ? path : null} offline={isVirtualClient(selectedClient)} onPathRemoved={plan.reload} onRemoveOpen={setRemovingPath}
           print={path.path && <><PathPrint client={selectedClient} path={path.path} items={items} work={work} /><PathSaveTemplate clientId={selectedClient.telegramId} path={path.path} /></>}
         />
       )}

@@ -80,8 +80,8 @@ describe('e2e: терапия и пары с веб-клиентом (выдум
         text: 'веб-клиент: первая сессия',
       });
       expect(created.status).toBeLessThan(300);
-      // clientId в ответе — точная строка, не округлённое число.
-      expect(created.body.clientId).toBe(WEB_STR);
+      // Т8 (В): номера клиента в ответе нет; в базе он записан точно.
+      expect(created.body).not.toHaveProperty('clientId');
 
       const rows = await prisma.therapistNote.findMany({
         where: { therapistId: THERAPIST },

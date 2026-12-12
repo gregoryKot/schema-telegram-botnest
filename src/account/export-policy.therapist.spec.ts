@@ -51,4 +51,19 @@ describe('exportTherapistSide', () => {
     expect(Object.keys(data)).toEqual(['asTherapist.TherapyRelation']);
     expect(data['asTherapist.TherapyRelation'][0]).not.toHaveProperty('code');
   });
+
+  it('схема случая в выгрузке — с парой: ответ API её не несёт (Т8), файлу она нужна', async () => {
+    const prisma: Record<string, unknown> = {};
+    for (const m of Object.keys(THERAPIST_EXPORT_POLICY))
+      prisma[m[0].toLowerCase() + m.slice(1)] = {
+        findMany: jest.fn().mockResolvedValue([]),
+      };
+    const row = { id: 3, therapistId: 7n, clientId: 9n, history: [] };
+    prisma.clientConceptualization = {
+      findMany: jest.fn().mockResolvedValue([row]),
+    };
+    const data = await exportTherapistSide(prisma, 7n);
+    const [concept] = Object.values(data).flat();
+    expect(concept).toMatchObject({ id: 3, therapistId: 7n, clientId: 9n });
+  });
 });

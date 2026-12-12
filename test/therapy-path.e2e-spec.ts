@@ -82,8 +82,8 @@ describe('e2e smoke: путь клиента — ownership', () => {
   it('сохранил → нашёл: путь с фазами открытым текстом, в базе текст зашифрован; повтор — 409', async () => {
     const res = await agentAs(T1).get(`/api/therapy/path/${C1}`);
     expect(res.status).toBe(200);
+    expect(res.body.path).not.toHaveProperty('clientId'); // Т8 (В)
     expect(res.body.path).toMatchObject({
-      clientId: String(C1),
       startDate: body.startDate,
       templateId: 'general',
       phases: [

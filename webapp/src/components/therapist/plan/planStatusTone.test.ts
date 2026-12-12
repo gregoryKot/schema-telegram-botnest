@@ -3,7 +3,7 @@ import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 import { statusHue, workedRows } from './planStatusTone';
 
 const item = (id: number): PlanItem => ({
-  id, clientId: '7', rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
+  id, rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
   sourceAddress: null, source: null, taskId: null, phaseId: null, createdAt: '', updatedAt: '',
 });
 
