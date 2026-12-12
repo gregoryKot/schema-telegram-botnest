@@ -30,6 +30,7 @@ export function parseUserId(
 /**
  * `:clientId` therapy-эндпоинтов: id пользователя или -TherapyRelation.id
  * офлайн-клиента — Int-колонка: модуль за 2^31-1 → 400, не 500 (S18).
+ * Код карточки вместо числа сюда не доходит (src/therapy/client-ref.guard.ts).
  */
 export function parseClientId(raw: string): bigint {
   const n = parseUserId(raw, { allowNegative: true });

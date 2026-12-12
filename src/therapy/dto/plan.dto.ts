@@ -27,7 +27,8 @@ export const PLAN_ITEMS_MAX = 200;
 const INT32_MAX = 2_147_483_647;
 
 export class CreatePlanItemsDto {
-  // Строки цифр, как ClientIdField: минус — у офлайн-клиента.
+  // Строки цифр, как ClientIdField: минус — у офлайн-клиента; коды карточек
+  // до валидации меняет ClientRefGuard.
   @IsArray()
   @ArrayMinSize(1)
   @ArrayMaxSize(PLAN_CLIENTS_MAX)

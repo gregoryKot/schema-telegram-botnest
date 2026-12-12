@@ -17,6 +17,7 @@ import { type AuthRequest, uid } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { SubmitTherapistRequestDto } from './therapist-request.dto';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { TherapyInviteService } from './therapy-invite.service';
 import {
@@ -35,7 +36,7 @@ import { RenameClientDto } from './dto/client-data.dto';
 // Подключение клиент↔терапевт: инвайт-коды, join/disconnect, список
 // клиентов (add/virtual/rename/remove) и заявка на роль терапевта.
 @Controller('api/therapy')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class TherapyConnectionController {
   constructor(
     private readonly relationsService: TherapyRelationsService,

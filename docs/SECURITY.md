@@ -146,6 +146,10 @@
   активная `TherapyRelation`.
 - Виртуальные клиенты имеют отрицательный `id` (`-relation.id`) — `assertRelation`
   обрабатывает оба случая, не обходить его.
+- Клиент в therapy-API адресуется кодом карточки (`TherapyRelation.urlCode`), а не
+  числовым id — у вошедших через Telegram это Telegram ID (аудит 11-29, Т8).
+  `ClientRefGuard` (`src/therapy/client-ref.guard.ts`) ищет код только среди связей
+  вошедшего терапевта; контроллер с `:clientId` без этого гарда краснит `client-ref.sync.spec.ts`.
 
 ---
 
