@@ -38,12 +38,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function renderSheet(form: 'ty' | 'vy' = 'vy', writeUrl: string | null = 'tg://user?id=42') {
+function renderSheet(form: 'ty' | 'vy' = 'vy') {
   const onBooked = vi.fn();
   render(
     <MemoryRouter>
       <AddressFormContext.Provider value={{ form, setForm: vi.fn() }}>
-        <ClientBookingSheet onClose={vi.fn()} onBooked={onBooked} writeUrl={writeUrl} />
+        <ClientBookingSheet onClose={vi.fn()} onBooked={onBooked} />
       </AddressFormContext.Provider>
     </MemoryRouter>,
   );
@@ -85,18 +85,19 @@ describe('ClientBookingSheet', () => {
     expect(screen.queryByText(/Свободного времени пока нет/)).toBeNull();
   });
 
-  it('слотов нет — «терапевт откроет слоты» и «Написать терапевту»', async () => {
+  it('слотов нет — «терапевт откроет слоты» и «Написать терапевту» в публичный чат Telegram', async () => {
     mockApi.getSlots.mockResolvedValue([]);
     renderSheet();
     expect(await screen.findByText('Свободного времени пока нет — терапевт откроет слоты.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('tg://user?id=42');
+    expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
   });
 
-  it('канала у терапевта нет — пустое состояние без мёртвой ссылки', async () => {
-    mockApi.getSlots.mockResolvedValue([]);
-    renderSheet('vy', null);
-    await screen.findByText(/Свободного времени пока нет/);
-    expect(screen.queryByRole('link', { name: 'Написать терапевту' })).toBeNull();
+  it('расписание не загрузилось и после повтора — честная строка и тот же выход в Telegram', async () => {
+    mockApi.getSlots.mockRejectedValue(new Error('502'));
+    renderSheet();
+    expect(await screen.findByText('Расписание не загрузилось.', {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.queryByText(/Свободного времени пока нет/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
   });
 
   it('выбор времени → «Записаться на 16:00» с офертой рядом → clientBook со слотом и поясом → оплата', async () => {
@@ -203,7 +204,7 @@ describe('ClientBookingSheet — фокус клавиатуры', () => {
     const view = render(
       <MemoryRouter>
         <AddressFormContext.Provider value={{ form: 'vy', setForm: vi.fn() }}>
-          <ClientBookingSheet onClose={vi.fn()} onBooked={vi.fn()} writeUrl={null} />
+          <ClientBookingSheet onClose={vi.fn()} onBooked={vi.fn()} />
         </AddressFormContext.Provider>
       </MemoryRouter>,
     );

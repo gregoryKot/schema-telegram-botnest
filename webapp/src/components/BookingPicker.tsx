@@ -8,7 +8,7 @@ import { dropUrlParam } from '../utils/dropUrlParam';
 import { scrollIntoViewSafe } from '../../../shared/src/utils/scrollIntoView';
 import { trackBookingSubmit, trackGoal, trackGoalOnce } from '../lib/metrika';
 import { useClientTimeZone } from './booking/useClientTimeZone';
-import { WriteInsteadNote } from './booking/WriteInsteadNote';
+import { TelegramWriteNote } from './booking/TelegramWriteNote';
 import { SlotsLoadingNote } from './booking/SlotsLoadingNote';
 import { IntroConfirmNotice } from './booking/IntroConfirmNotice';
 import { ReturningVisitField } from './booking/ReturningVisitField';
@@ -28,13 +28,14 @@ import { CurrencyChoice } from './booking/CurrencyChoice';
 import { Chip } from './booking/Chip';
 import { fieldLabel as labelSt } from './booking/fieldLabelStyle';
 import { firstSlotDay, useBookingSlots } from '../../../shared/src/booking/useBookingSlots';
+import { retryOnce } from '../../../shared/src/booking/retryOnce';
 import { bookingPriceView, doneCostNote, formatPriceSuffix, submitLabel, submitNote } from './booking/bookingPriceLabels';
 
 const hintSt: React.CSSProperties = { fontSize: 12, color: 'var(--accent-red)', margin: '6px 0 0' };
 
 export type BookingType = 'INTRO_15' | 'SESSION_50';
-/** Slot-based booking widget. Falls back to `fallback` when no slots are open; `onWriteInstead` — выход «напишите мне» под слотами; `lockedType` — один формат без переключателя; `compact` — без «Запроса» и «повторной встречи» (страница /book: знакомый клиент, только имя, контакт, оферта). */
-export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = false }: { fallback?: React.ReactNode; onWriteInstead?: () => void; lockedType?: BookingType; compact?: boolean }) {
+/** Slot-based booking widget. Falls back to `fallback` when no slots are open; сбой загрузки — своя заметка с Telegram; `writeInstead` — выход в Telegram под слотами; `lockedType` — один формат без переключателя; `compact` — без «Запроса» и «повторной встречи» (страница /book: знакомый клиент, только имя, контакт, оферта). */
+export function BookingPicker({ fallback, writeInstead, lockedType, compact = false }: { fallback?: React.ReactNode; writeInstead?: boolean; lockedType?: BookingType; compact?: boolean }) {
   const [tz, setTz] = useClientTimeZone();
   const { slots, failed: slotsFailed } = useBookingSlots(api.getSlots); // загрузка и дубли — общий хук (shared, #546)
   const [optionsFailed, setOptionsFailed] = useState(false);
@@ -78,7 +79,7 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
   }, []);
 
   useEffect(() => {
-    api.getBookingOptions().then(setOptions).catch(() => setOptionsFailed(true)); // сбой ≠ пусто: без опций не собрать цену — тот же исход, что сбой слотов
+    retryOnce(api.getBookingOptions).then(setOptions).catch(() => setOptionsFailed(true)); // сбой ≠ пусто: без опций не собрать цену — тот же исход, что сбой слотов
   }, []);
   const loadFailed = slotsFailed || optionsFailed;
   const day = pickedDay || firstSlotDay(slots, tz); // пока день не выбран — день первого слота в зоне посетителя
@@ -99,10 +100,9 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
   if (slots === null && !loadFailed) {
     return <SlotsLoadingNote />;
   }
-  // No availability configured (or load failed): keep the request channel open.
-  if (loadFailed || slots!.length === 0) {
-    return <>{fallback}</>;
-  }
+  // Сбой ≠ «времени нет»: путь к записи открыт и тогда, и тогда.
+  if (loadFailed) return <TelegramWriteNote lead="Расписание сейчас не загрузилось." />;
+  if (slots!.length === 0) return <>{fallback}</>;
 
   if (status === 'await_payment') return <AwaitPaymentScreen resultRef={resultRef} slot={slot} tz={tz} priceText={view.paid ? view.text : null} payUrl={payUrl} message={message} />;
   if (status === 'payment_fail') return <PaymentFailScreen resultRef={resultRef} onRetry={() => setStatus('idle')} />;
@@ -186,7 +186,7 @@ export function BookingPicker({ fallback, onWriteInstead, lockedType, compact = 
         day={day} onDayChange={setDay}
         slot={slot} onSlotChange={setSlot}
       />
-      {!slot && onWriteInstead && <WriteInsteadNote onClick={() => { trackGoal('booking_write_instead'); onWriteInstead(); }} />}
+      {!slot && writeInstead && <TelegramWriteNote lead="Не нашли подходящее время?" onClick={() => trackGoal('booking_write_instead')} />}
 
       {slot && (
         <>
