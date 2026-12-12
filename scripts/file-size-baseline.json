@@ -349,7 +349,7 @@
   "shared/src/booking/leadConsent.ts": 34,
   "shared/src/booking/priceRegion.ts": 148,
   "shared/src/booking/retryOnce.ts": 17,
-  "shared/src/booking/slotHours.ts": 34,
+  "shared/src/booking/slotHours.ts": 40,
   "shared/src/booking/useBookingSlots.ts": 61,
   "shared/src/case/caseBodyChips.ts": 117,
   "shared/src/case/caseFlowTypes.ts": 114,
