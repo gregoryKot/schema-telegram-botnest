@@ -24,11 +24,7 @@ function outsideBrackets(text: string): string {
 
 /** Куски текста, разрезанные по индексам; пустые отброшены. */
 function cutAt(text: string, cuts: number[]): string[] {
-  const out: string[] = [];
-  let from = 0;
-  for (const cut of cuts) { out.push(text.slice(from, cut).trim()); from = cut; }
-  out.push(text.slice(from).trim());
-  return out.filter(Boolean);
+  return [0, ...cuts].map((from, i) => text.slice(from, cuts[i] ?? text.length).trim()).filter(Boolean);
 }
 
 /** Фразы: точка, «!», «?» или «…» вне скобок перед заглавной, кавычкой, скобкой или номером шага «1)»; метки книг уже подняты. */
@@ -38,8 +34,7 @@ export function splitSentences(text: string): string[] {
   let from = 0;
   for (const m of flat.matchAll(/[.!?…](?=\s+(?:[«"A-ZА-ЯЁ_]|\d+\)))/g)) {
     if (m[0] === '.' && notSentenceEnd(text.slice(from, m.index))) continue;
-    cuts.push(m.index + 1);
-    from = m.index + 1;
+    from = m.index + 1; cuts.push(from);
   }
   return cutAt(text, cuts);
 }
@@ -51,8 +46,12 @@ function splitClauses(sentence: string, max: number): string[] {
   return cutBy(sentence, /[;:](?= )|(?=→)/g).flatMap((p) => (p.length > max ? cutBy(p, /,(?= )/g) : [p]));
 }
 
-/** Абзацы не длиннее потолка: фразы (длинную — по частям) собираются подряд, пока влезают; вводная с «:» клеится к неделимому длинному куску; неделимая фраза остаётся целой. */
+/** Абзацы не длиннее потолка: фразы (длинную — по частям) собираются подряд, пока влезают; вводная с «:» клеится к неделимому длинному куску; неделимая фраза остаётся целой.
+ *  Перевод строки — граница автора (абзац или пункт «— …»): через неё куски не клеятся. */
 export function splitParagraphs(text: string, max = PARAGRAPH_MAX): string[] {
+  return text.split(/\n+/).flatMap((block) => splitBlock(block, max));
+}
+function splitBlock(text: string, max: number): string[] {
   const paras: string[] = [];
   for (const piece of splitSentences(text).flatMap((s) => splitClauses(s, max))) {
     const last = paras[paras.length - 1];
