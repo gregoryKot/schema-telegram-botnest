@@ -13,6 +13,7 @@ import {
   applyOverrides,
   dedupeByStart,
 } from './slot-filters';
+import { withPersonalGap } from './slot-gap';
 
 // Override живёт максимум 180 мин (SlotOverrideItemDto) — запас скана назад
 // от rangeStart, чтобы поймать BLOCK, начавшийся раньше окна, но
@@ -82,10 +83,9 @@ export class SlotService {
       select: { startsAt: true, durationMin: true },
     });
 
-    // Busy intervals from the therapist's real calendar — only when explicitly
-    // enabled, so /slots never depends on (or hangs on) CalDAV by default.
+    // Календарь — только по флагу (/slots не зависит от CalDAV); личное — с зазором.
     const calBusy = this.blockBusy
-      ? await this.calendar.getBusyTimes(rangeStart, rangeEnd)
+      ? withPersonalGap(await this.calendar.getBusyTimes(rangeStart, rangeEnd))
       : [];
 
     // Earliest bookable instant: now + minimum lead time.

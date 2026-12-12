@@ -355,7 +355,7 @@ describe('BookingService.book — advisory-lock и TOCTOU (P-1)', () => {
     const res = await service.book(SLOT);
     expect(res.status).toBe(BookingStatus.CONFIRMED); // dev без Robokassa
     expect(calDav.getBusyTimes).toHaveBeenCalledWith(
-      INSIDE_WINDOW,
+      new Date(INSIDE_WINDOW.getTime() - 15 * 60_000), // зазор, slot-gap.ts
       new Date(INSIDE_WINDOW.getTime() + 50 * 60_000),
     );
     expect(tx.booking.create.mock.calls[0][0].data.startsAt).toEqual(

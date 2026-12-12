@@ -31,17 +31,33 @@ describe('assertCalendarFree', () => {
     const err = await assertCalendarFree(cal, SLOT, l).catch((e) => e);
     expect(err).toBeInstanceOf(ConflictException);
     expect((err as ConflictException).message).toBe('Slot already taken');
-    // Окно запроса — ровно слот: кэш занятости нарежет его из широкого окна.
+    // Окно запроса — слот и зазор перед ним (slot-gap.ts): кэш нарежет его из широкого окна.
     expect(cal.getBusyTimes).toHaveBeenCalledWith(
-      START,
+      at('2026-11-20T09:45:00Z'),
       at('2026-11-20T10:50:00Z'),
     );
   });
 
-  it('событие встык (кончилось к началу слота) — запись проходит', async () => {
+  it('личное событие кончилось за 15 мин до слота — запись проходит', async () => {
     const cal = {
       getBusyTimes: jest.fn(async () => [
-        { start: at('2026-11-20T09:00:00Z'), end: START },
+        { start: at('2026-11-20T09:00:00Z'), end: at('2026-11-20T09:45:00Z') },
+      ]),
+    };
+    await expect(
+      assertCalendarFree(cal, SLOT, logger().l),
+    ).resolves.toBeUndefined();
+  });
+
+  it('личное событие встык — 409 (нужен зазор); событие брони встык — проходит', async () => {
+    const personal = { start: at('2026-11-20T09:00:00Z'), end: START };
+    const personalCal = { getBusyTimes: jest.fn(async () => [personal]) };
+    await expect(
+      assertCalendarFree(personalCal, SLOT, logger().l),
+    ).rejects.toBeInstanceOf(ConflictException);
+    const cal = {
+      getBusyTimes: jest.fn(async () => [
+        { ...personal, booking: true as const },
       ]),
     };
     await expect(

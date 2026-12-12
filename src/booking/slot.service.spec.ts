@@ -557,7 +557,7 @@ describe('SlotService.getSlots — последний день окна (toDate 
 
   it('событие календаря вечером последнего дня скрывает слот, соседний остаётся', async () => {
     const busy = [
-      { start: new Date(LAST_17), end: new Date('2026-07-27T17:50:00Z') },
+      { start: new Date(LAST_17), end: new Date('2026-07-27T17:45:00Z') }, // + зазор 15 мин
     ];
     const { service, calDav } = makeService({
       rules: [RULE],

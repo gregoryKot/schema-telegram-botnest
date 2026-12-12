@@ -46,8 +46,11 @@
     "reason": "Только шлёт REPORT и передаёт текст ответа в parseBusy (caldav-busy.ts) — сам не разбирает XML, делегирует. Классифицирован отдельно, т.к. подпадает под явный путь caldav-*.ts."
   },
   "src/booking/caldav-busy.ts": {
-    "status": "exempt",
-    "reason": "REPORT calendar-query (занятость) с прода не записывался — parseBusy покрыт исчерпывающей ТАБЛИЦЕЙ синтетических VEVENT по RFC 5545 (TZID, VALUE=DATE, DURATION, RRULE, unfolding), но ни один кейс не сверен с живым ответом iCloud."
+    "status": "recorded",
+    "fixtures": [
+      "icloud-report-travel-time.xml"
+    ],
+    "spec": "src/booking/caldav-travel.spec.ts"
   },
   "src/booking/caldav-discovery.ts": {
     "status": "recorded",
@@ -92,6 +95,13 @@
   "src/booking/caldav-summary.ts": {
     "status": "exempt",
     "reason": "SUMMARY с прода не сохранялся — readSummary покрыт синтетическими VEVENT по RFC 5545 (параметр LANGUAGE, экранирование спецсимволов, обрезка длинных названий до 120 символов), но ни один кейс не сверен с реальным ответом iCloud."
+  },
+  "src/booking/caldav-travel.ts": {
+    "status": "recorded",
+    "fixtures": [
+      "icloud-report-travel-time.xml"
+    ],
+    "spec": "src/booking/caldav-travel.spec.ts"
   },
   "src/booking/meeting.service.ts": {
     "status": "exempt",

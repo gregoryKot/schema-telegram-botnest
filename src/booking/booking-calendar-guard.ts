@@ -5,10 +5,8 @@
 //
 // Проверка стоит ДО advisory-lock бронирования (booking.create.ts): лок
 // защищает от гонки двух броней, а событие в iCloud создаёт не наш код —
-// держать лок и транзакцию на время запроса в iCloud незачем. Занятость
-// берётся из CalendarBusyService (iCloud + Google, у каждого кэш 60 с,
-// caldav-busy-cache.ts): клиент только что видел слоты, кэш обычно тёплый.
-//
+// держать лок и транзакцию на время запроса в iCloud незачем. Занятость —
+// CalendarBusyService (кэш 60 с), личное — с зазором, как в выдаче (slot-gap.ts).
 // Fail-open — осознанное решение: календарь упал (getBusyTimes сам отдаёт []
 // и открывает аварию в caldav-health.ts) или не ответил за таймаут — запись
 // проходит, в лог warn. Воронка записи не зависит от iCloud, как и выдача слотов.
@@ -16,6 +14,7 @@ import { ConflictException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Interval } from './caldav-busy';
 import { overlapsInterval } from './slot-filters';
+import { PERSONAL_GAP_MIN, withPersonalGap } from './slot-gap';
 
 export const CALENDAR_CHECK_TIMEOUT_MS = 3_000;
 
@@ -53,7 +52,8 @@ export async function assertCalendarFree(
   });
   let busy: Interval[];
   try {
-    busy = await Promise.race([cal.getBusyTimes(startsAt, endsAt), timeout]);
+    const from = new Date(startsAt.getTime() - PERSONAL_GAP_MIN * 60_000);
+    busy = await Promise.race([cal.getBusyTimes(from, endsAt), timeout]);
   } catch (e) {
     const reason = e instanceof Error ? e.message : String(e);
     logger.warn(`Calendar check skipped, booking proceeds: ${reason}`);
@@ -61,6 +61,6 @@ export async function assertCalendarFree(
   } finally {
     clearTimeout(timer);
   }
-  if (overlapsInterval(startsAt, endsAt, busy))
+  if (overlapsInterval(startsAt, endsAt, withPersonalGap(busy)))
     throw new ConflictException('Slot already taken');
 }
