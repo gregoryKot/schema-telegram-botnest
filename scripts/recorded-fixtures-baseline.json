@@ -96,6 +96,13 @@
     "status": "exempt",
     "reason": "SUMMARY с прода не сохранялся — readSummary покрыт синтетическими VEVENT по RFC 5545 (параметр LANGUAGE, экранирование спецсимволов, обрезка длинных названий до 120 символов), но ни один кейс не сверен с реальным ответом iCloud."
   },
+  "src/booking/caldav-travel.ts": {
+    "status": "recorded",
+    "fixtures": [
+      "icloud-report-travel-time.xml"
+    ],
+    "spec": "src/booking/caldav-travel.spec.ts"
+  },
   "src/booking/meeting.service.ts": {
     "status": "exempt",
     "reason": "Ответы Zoom S2S OAuth (access_token) и Create Meeting (join_url/id) в спеке — авторская форма по документации Zoom API, не захваченный с прода вызов; боевых Zoom-учётных данных для записи нет."
@@ -248,12 +255,5 @@
   "src/utils/crypto-keys.ts": {
     "status": "exempt",
     "reason": "Не разбирает ничего присланного извне: HMAC собственного значения (нормальной формы контакта клиента для ключа ClientMeeting) под серверным ENCRYPTION_KEY. Гейт видит createHmac( — сигнал проверки чужой подписи, но площадки и её ответа здесь нет, записывать нечего."
-  },
-  "src/booking/caldav-travel.ts": {
-    "status": "recorded",
-    "fixtures": [
-      "icloud-report-travel-time.xml"
-    ],
-    "spec": "src/booking/caldav-travel.spec.ts"
   }
 }
