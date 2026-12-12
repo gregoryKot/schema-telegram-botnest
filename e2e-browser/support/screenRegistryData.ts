@@ -1,5 +1,6 @@
 // Данные стаба для записей реестра экранов (e2e-browser/screen-registry.spec.ts): id → что
 // положить в стаб до перехода. Данные — формы сервера, сверку держит browser-stub-contract.
+import type { Page } from '@playwright/test';
 import type { StubApiHandle } from './stubApi';
 import { todayStr } from '../../shared/src/utils/format';
 import { stubNow } from './stubClock';
@@ -8,8 +9,33 @@ import { withChildhood } from './clientDataChildhood';
 import { withPlans } from './clientDataPlans';
 import { withPatterns, withYsq } from './clientDataYsq';
 import { withPhraseCheck, withRatings } from './clientData';
+import { withFormerClient, withTask, withTherapistMap } from './liveClientData';
+import { withSubscription } from './subscriptionData';
+import { withTotp } from './totpData';
 
 const rated = withRatings;
+const DAY = 86_400_000;
+
+/** Устройство, где сайт открывали 10 дней назад, окна доната ещё не было (DonateNudge.tsx). */
+const seenTenDaysAgo = (page: Page) =>
+  page.addInitScript(
+    (at) => {
+      try {
+        localStorage.setItem('donateNudgeSeen', String(at));
+      } catch {
+        // about:blank до первой навигации: у документа нет хранилища.
+      }
+    },
+    stubNow().getTime() - 10 * DAY,
+  );
+
+/** «Поделиться» устройства отказал (shareCanvasImage бросает): путь листа с текстом. */
+const shareFails = (page: Page) =>
+  page.addInitScript(() => {
+    navigator.canShare = () => true;
+    navigator.share = () =>
+      Promise.reject(new DOMException('Share denied', 'NotAllowedError'));
+  });
 /** Сегодня оценены четыре потребности из пяти: финал трекера — одним ответом. */
 const fourToday = (api: StubApiHandle) =>
   api.ratingsByDay.set(todayStr(stubNow()), {
@@ -19,8 +45,18 @@ const fourToday = (api: StubApiHandle) =>
     play: 6,
   });
 
-export const SCREEN_DATA: Record<string, (api: StubApiHandle) => void> = {
+/** id → что положить в стаб (и в страницу: хранилище, API устройства) до перехода; промис ждут. */
+export const SCREEN_DATA: Record<
+  string,
+  (api: StubApiHandle, page: Page) => unknown
+> = {
   'ysq-data-delete-button': withYsq,
+  'diaries-overlay': withTask,
+  'mode-map-banner': withTherapistMap,
+  'former-clients-sheet': withFormerClient,
+  'former-client-card': withFormerClient,
+  'my-subscription-row': withSubscription,
+  'step-up-dialog': withTotp,
   'pattern-sheet': withPatterns,
   'mode-about-sheet': withPatterns,
   'schema-detail-sheet': withPatterns,
@@ -44,6 +80,11 @@ export const SCREEN_DATA: Record<string, (api: StubApiHandle) => void> = {
   'need-history-sheet': rated,
   'index-info-sheet': rated,
   'weekly-card-sheet': rated,
+  'fallback-text-sheet': (api, page) => {
+    rated(api);
+    return shareFails(page);
+  },
+  'donate-nudge': (_, page) => seenTenDaysAgo(page),
   'need-advice-modal': rated,
   'achievements-dialog': rated,
   'achievement-detail': rated,

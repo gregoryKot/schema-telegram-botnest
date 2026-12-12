@@ -49,6 +49,18 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   'GET /api/therapy/custom-modes': [],
   'GET /api/therapy/concept-index': { clients: [], titles: [] }, // офлайн-клиент в сводке Справочника не виден; пунктов, заданий и карт нет
   [`GET /api/therapy/mode-maps/${id}`]: [],
+  // «Свободный холст» на экране «нет карт» (useNewMap): пустая карта; тело — BODIES сверки.
+  [`POST /api/therapy/mode-maps/${id}`]: {
+    id: 1,
+    therapistId: 2,
+    clientId: id,
+    title: 'Холст 1',
+    kind: 'free',
+    nodes: [],
+    edges: [],
+    createdAt: '2026-11-01T09:00:00.000Z',
+    updatedAt: '2026-11-01T09:00:00.000Z',
+  },
   [`GET /api/therapy/tasks/client/${id}`]: [],
   [`GET /api/therapy/notes/${id}`]: { notes: [], total: 0 },
   [`GET /api/therapy/conceptualization/${id}`]: null,
