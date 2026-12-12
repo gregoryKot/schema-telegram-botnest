@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // BookingEntry (визитка): по умолчанию — простая форма «напишите мне», слоты
 // не запрашиваются и не видны, пока посетитель сам не откроет расписание;
-// из расписания есть возврат к форме (под слотами и при пустом расписании).
+// из расписания «написать» ведёт в Telegram; к форме — явная ссылка при пустом расписании.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { BookingEntry } from './BookingEntry';
@@ -72,27 +72,38 @@ describe('BookingEntry — расписание по ссылке', () => {
     expect(screen.queryByRole('button', { name: /^Написать →$/ })).toBeNull();
   });
 
-  it('под слотами «Напишите мне» возвращает к форме и шлёт booking_write_instead', async () => {
+  it('под слотами «Напишите мне в Telegram» ведёт в чат и шлёт booking_write_instead', async () => {
     render(<BookingEntry />);
     fireEvent.click(screen.getByRole('button', { name: /Открыть расписание/ }));
     await screen.findByText('Выберите день');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Напишите мне' }));
-
-    expect(screen.getByRole('button', { name: /^Написать →$/ })).toBeTruthy();
-    expect(screen.queryByText('Выберите день')).toBeNull();
+    const tg = screen.getByRole('link', { name: 'Напишите мне в Telegram' });
+    expect(tg.getAttribute('href')).toBe('https://t.me/kotlarewski');
+    fireEvent.click(tg);
     expect(goals()).toContain('booking_write_instead');
   });
 
-  it('при пустом расписании показывает заметку, а её «Написать →» возвращает к форме', async () => {
+  it('при пустом расписании — Telegram, а к форме ведёт только «Или оставить заявку»', async () => {
     mockApi.getSlots.mockResolvedValue([]);
     render(<BookingEntry />);
     fireEvent.click(screen.getByRole('button', { name: /Открыть расписание/ }));
 
     await screen.findByText(/Открытого времени сейчас нет/);
-    fireEvent.click(screen.getByRole('button', { name: 'Написать →' }));
+    expect(screen.getByRole('link', { name: 'Напишите мне в Telegram' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
+    fireEvent.click(screen.getByRole('button', { name: /Или оставить заявку/ }));
 
     expect(screen.getByLabelText('Где вам удобнее отвечать *')).toBeTruthy();
     expect(screen.queryByText(/Открытого времени сейчас нет/)).toBeNull();
+  });
+
+  it('расписание не загрузилось и после повтора — не «времени нет», а сбой и Telegram', async () => {
+    mockApi.getSlots.mockRejectedValue(new Error('502'));
+    render(<BookingEntry />);
+    fireEvent.click(screen.getByRole('button', { name: /Открыть расписание/ }));
+
+    await screen.findByText(/Расписание сейчас не загрузилось/, {}, { timeout: 3000 });
+    expect(screen.queryByText(/Открытого времени сейчас нет/)).toBeNull();
+    expect(mockApi.getSlots).toHaveBeenCalledTimes(2);
+    expect(screen.getByRole('link', { name: 'Напишите мне в Telegram' })).toBeTruthy();
   });
 });

@@ -5,6 +5,7 @@ import { useDialogA11y } from '../../../../shared/src/utils/dialogA11y';
 import { glue } from '../../../../shared/src/utils/typo';
 import { useTr } from '../../utils/addressForm';
 import { ExternalLink } from '../../host/ExternalLink';
+import { AUTHOR_TG } from '../../../../shared/src/utils/therapistContact';
 import { Skeleton } from '../Skeleton';
 import { handleBookingFailure, type BookingFailure } from '../bookingFailure';
 import { firstSlotDay, useBookingSlots } from '../../../../shared/src/booking/useBookingSlots';
@@ -36,12 +37,10 @@ type Phase =
  * «Записано». Без формы: имя и контакт сервер берёт из аккаунта; у кнопки —
  * две отметки (оферта и согласие на ПДн), без обеих кнопка неактивна.
  */
-export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
+export function ClientBookingSheet({ onClose, onBooked }: {
   onClose: () => void;
   /** Бронь создана — карточка терапевта перечитывает «Ближайшая сессия». */
   onBooked: () => void;
-  /** Чат с терапевтом (tg://…); null — канала нет. */
-  writeUrl: string | null;
 }) {
   const goBack = useHistorySheet(onClose);
   const dialogA11y = useDialogA11y(); // фокус на «Закрыть», Tab внутри листа, возврат к кнопке записи
@@ -72,7 +71,8 @@ export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
     }
   };
 
-  const writeLink = (cls: string) => writeUrl && <ExternalLink href={writeUrl} className={cls}>{copy.write}</ExternalLink>;
+  // Запись только к владельцу практики: его публичный чат открывается везде, tg://user?id= — не везде.
+  const writeLink = (cls: string) => <ExternalLink href={AUTHOR_TG} className={cls}>{copy.write}</ExternalLink>;
   const write = writeLink('ds-link');
   let body: React.ReactNode;
   if (phase.kind === 'pay' || phase.kind === 'done') {
@@ -88,7 +88,7 @@ export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
       </section>
     );
   } else if (failed) {
-    body = <FailNote text={copy.loadFailed} />;
+    body = <div className="cbk-actions cbk-empty"><FailNote text={copy.loadFailed} />{writeLink('ds-btn ds-btn--secondary cbk-empty-write')}</div>;
   } else if (slots === null) {
     body = <SlotsSkeleton />;
   } else if (slots.length === 0) {

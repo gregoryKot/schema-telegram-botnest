@@ -32,6 +32,7 @@
     "src/subscription/subscription-price.ts",
     "src/subscription/subscription-views.ts",
     "src/booking/slot.service.ts",
+    "src/booking/slot-gap.ts",
     "src/booking/pricing.service.ts",
     "src/booking/price-rules.ts",
     "src/booking/whole-price.ts",
