@@ -1,5 +1,5 @@
 // Шаг начала слотов: как часто в окне приёма начинаются варианты времени.
-// Сервер держит перерыв после сессии и при мелком шаге (slot-step.ts).
+// После брони клиента следующий слот сразу; зазор — только после личных событий.
 import { useCallback, useState } from 'react';
 import { api } from '../../api';
 import { useAsyncData } from '../../hooks/useAsyncData';
