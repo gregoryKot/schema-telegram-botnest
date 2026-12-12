@@ -22,11 +22,21 @@ export function decideNudge({ headSubject, headAt, now }) {
   const head = new Date(String(headAt ?? '').trim());
   const at = new Date(String(now ?? '').trim());
   if (Number.isNaN(head.getTime()) || Number.isNaN(at.getTime())) {
-    return { ok: false, message: `не удалось разобрать время: --head-at="${headAt ?? ''}" --now="${now ?? ''}"` };
+    return {
+      ok: false,
+      message: `не удалось разобрать время: --head-at="${headAt ?? ''}" --now="${now ?? ''}"`,
+    };
   }
   const sinceMin = (at.getTime() - head.getTime()) / 60_000;
-  if (String(headSubject ?? '').startsWith(NUDGE_SUBJECT) && sinceMin < NUDGE_EVERY_MIN) {
-    return { ok: true, nudge: false, message: `skip: прошлый сигнал ${Math.round(sinceMin)} мин назад, повтор не раньше ${NUDGE_EVERY_MIN} мин` };
+  if (
+    String(headSubject ?? '').startsWith(NUDGE_SUBJECT) &&
+    sinceMin < NUDGE_EVERY_MIN
+  ) {
+    return {
+      ok: true,
+      nudge: false,
+      message: `skip: прошлый сигнал ${Math.round(sinceMin)} мин назад, повтор не раньше ${NUDGE_EVERY_MIN} мин`,
+    };
   }
   return { ok: true, nudge: true, message: 'nudge' };
 }
