@@ -14,6 +14,7 @@ import {
   dedupeByStart,
 } from './slot-filters';
 import { withPersonalGap } from './slot-gap';
+import { bufferPadMin, resolveSlotStep } from './slot-step';
 
 // Override живёт максимум 180 мин (SlotOverrideItemDto) — запас скана назад
 // от rangeStart, чтобы поймать BLOCK, начавшийся раньше окна, но
@@ -88,23 +89,16 @@ export class SlotService {
       ? withPersonalGap(await this.calendar.getBusyTimes(rangeStart, rangeEnd))
       : [];
 
+    const stepMin = await resolveSlotStep(this.prisma);
+
     // Earliest bookable instant: now + minimum lead time.
     const earliest = Date.now() + MIN_BOOK_LEAD_HOURS * 3_600_000;
 
-    // ПОДВОХ UTC-vs-местное время (был баг, см. slot.service.spec.ts): курсор
-    // ниже бежит по суткам В UTC, но день недели и календарная дата правила
-    // обязаны браться из ОДНОЙ И ТОЙ ЖЕ локальной даты в его же timezone —
-    // раньше jsDay брался из cursor.getUTCDay() (UTC-день), а календарная
-    // дата (dateStr) — уже из локального времени того же курсора; для
-    // таймзоны западнее UTC (America/New_York) в полночь UTC локально ещё
-    // предыдущие сутки, и день недели с датой расходились. Правильно:
-    // определить местную календарную дату курсора (localDate) и посчитать
-    // день недели ОТ НЕЁ, а не от cursor.getUTCDay(). Курсор бежит с запасом
-    // ±1 UTC-сутки — иначе крайний локальный день западной таймзоны выпадал
-    // бы из перебора; лишние (по запасу) кандидаты просто не проходят
-    // проверку rangeStart/rangeEnd ниже. Для Europe/Moscow (восточнее UTC,
-    // единственная прод-таймзона) местная дата совпадает с UTC-датой курсора,
-    // так что расширение диапазона и порядок вычислений не меняют результат.
+    // ПОДВОХ UTC-vs-местное (баг, см. slot.service.spec.ts): курсор бежит по
+    // UTC-суткам, а день недели и дата правила берутся из ОДНОЙ местной даты
+    // (localDate в зоне правила), не из cursor.getUTCDay(). Запас ±1 UTC-сутки —
+    // чтобы не выпал крайний местный день западной зоны; лишнее отсекает
+    // проверка rangeStart/rangeEnd ниже.
     const cursor = new Date(rangeStart);
     cursor.setUTCDate(cursor.getUTCDate() - 1);
     const cursorEnd = new Date(rangeEnd);
@@ -116,12 +110,16 @@ export class SlotService {
         const dateStr = localDate(rule.timezone, cursor);
         if (rule.dayOfWeek !== weekdayOf(dateStr)) continue;
 
+        const padMs = bufferPadMin(rule, stepMin) * 60_000;
         for (const { startsAt: start, endsAt: finish } of expandRuleForDay(
           rule,
           dateStr,
+          stepMin,
         )) {
           if (start < rangeStart || start > rangeEnd) continue; // вне запрошенного окна (запас курсора)
-          if (isOccupied(start, finish, busyBookings)) continue;
+          // Перерыв по обе стороны брони: удлиняем и слот, и бронь на него.
+          const padded = new Date(finish.getTime() + padMs);
+          if (isOccupied(start, padded, busyBookings, padMs)) continue;
           if (overlapsBusy(start, finish, calBusy)) continue; // therapist's calendar
           if (start.getTime() <= earliest) continue; // past + min lead time (no last-minute)
           slots.push({

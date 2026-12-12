@@ -17,6 +17,7 @@ function makeService(opts: {
     availabilityRule: {
       findMany: jest.fn(() => Promise.resolve(opts.rules ?? [])),
     },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: {
       findMany: jest.fn(() => Promise.resolve(opts.overrides ?? [])),
     },
