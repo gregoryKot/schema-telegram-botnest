@@ -31,10 +31,10 @@ const t = {
 const api = {
   ...buildSharedApi(t as unknown as ApiTransport),
   ...createEntryApi(t as unknown as ApiTransport),
-  ...createFormerClientsApi(t),
-  ...createPlanApi(t),
-  ...createPathApi(t),
-  ...createGuideMarksApi(t),
+  ...createFormerClientsApi(t as never),
+  ...createPlanApi(t as never),
+  ...createPathApi(t as never),
+  ...createGuideMarksApi(t as never),
 };
 
 /** Ответ следующего вызова — и сам вызов. */
