@@ -4,6 +4,8 @@ import {
   Post,
   Patch,
   Delete,
+  Put,
+  BadRequestException,
   Body,
   Param,
   Query,
@@ -24,7 +26,12 @@ import { PricingService } from './pricing.service';
 import { SetPriceDto, SetSubPriceDto } from './booking-price.dto';
 import { SubscriptionService } from '../subscription/subscription.service';
 import { AdminThrottle, assertAdminKey } from './admin-key.util';
-import { CreateRuleDto, ToggleRuleDto } from './booking-admin.dto';
+import {
+  CreateRuleDto,
+  SetScheduleTimezoneDto,
+  ToggleRuleDto,
+} from './booking-admin.dto';
+import { isValidTimeZone } from './client-timezone-names';
 
 /**
  * Admin booking endpoints, guarded by ADMIN_BOOKING_KEY. The key is passed in
@@ -172,5 +179,26 @@ export class BookingAdminController {
   ) {
     assertAdminKey(key, this.adminKey);
     return this.availability.remove(id);
+  }
+
+  // ── Пояс расписания ───────────────────────────────────────────────────────
+
+  @Get('schedule-timezone')
+  async getScheduleTimezone(@Headers('x-admin-key') key: string) {
+    assertAdminKey(key, this.adminKey);
+    return { timezone: await this.availability.getTimezone() };
+  }
+
+  /** Переводит все правила в новый пояс, сохраняя реальное время приёма. */
+  @Put('schedule-timezone')
+  async setScheduleTimezone(
+    @Body() dto: SetScheduleTimezoneDto,
+    @Headers('x-admin-key') key: string,
+  ) {
+    assertAdminKey(key, this.adminKey);
+    if (!isValidTimeZone(dto.timezone)) {
+      throw new BadRequestException('Unknown timezone');
+    }
+    return this.availability.setTimezone(dto.timezone);
   }
 }

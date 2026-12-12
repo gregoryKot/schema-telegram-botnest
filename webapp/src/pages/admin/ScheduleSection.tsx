@@ -7,6 +7,7 @@ import { api } from '../../api';
 import type { AvailabilityRule } from '../../api';
 import { card, btn, btnGhost } from './shared';
 import { CalendarWeek } from './calendar/CalendarWeek';
+import { ScheduleTimezonePicker } from './ScheduleTimezonePicker';
 
 const DAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const DAYS_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -24,6 +25,8 @@ export function ScheduleSection({
   const [end, setEnd] = useState('19:00');
   const [duration, setDuration] = useState(50);
   const [buffer, setBuffer] = useState(10);
+  // Смена пояса меняет правила и якорь календаря — календарь перечитываем.
+  const [tzVersion, setTzVersion] = useState(0);
 
   const add = async () => {
     const [sh, sm] = start.split(':').map(Number);
@@ -41,7 +44,8 @@ export function ScheduleSection({
       <p style={{ fontSize: 13, color: 'var(--text-sub)', marginTop: 0, marginBottom: 16 }}>
         Недельные правила задают базовое расписание, календарь ниже — точечные правки по дням.
       </p>
-      <CalendarWeek adminKey={adminKey} />
+      <ScheduleTimezonePicker adminKey={adminKey} onSaved={() => { setTzVersion(v => v + 1); onChange(); }} />
+      <CalendarWeek key={tzVersion} adminKey={adminKey} />
       <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginTop: 24, marginBottom: 12 }}>Недельные правила</h3>
       {/* Сбой ≠ пусто: «правил нет» на отказе загрузки провоцирует пересоздать расписание. */}
       {rulesFailed && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: 14 }}>Не удалось загрузить расписание — возможно, неверный админ-ключ или нет соединения.</p>}

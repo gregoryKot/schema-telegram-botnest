@@ -69,3 +69,10 @@ export class CreateRuleDto {
   @MaxLength(64)
   timezone?: string;
 }
+
+/** PUT /admin/schedule-timezone — пояс всего расписания (IANA). */
+export class SetScheduleTimezoneDto {
+  @IsString()
+  @MaxLength(64)
+  timezone!: string;
+}
