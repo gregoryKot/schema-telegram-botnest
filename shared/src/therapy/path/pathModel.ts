@@ -27,7 +27,6 @@ export interface PathPhase {
 
 export interface TherapyPath {
   id: number;
-  clientId: string;
   /** Старт пути, календарный день `YYYY-MM-DD`. */
   startDate: string;
   /** id шаблона, из которого путь собран; null — собран с нуля. */

@@ -35,7 +35,7 @@ export function useGuideMarking(store?: ClientGuideMarks) {
     const before = store?.marks;
     const now = new Date().toISOString();
     const old = picked ? findMark(store?.marks, address, picked) : marked.get(address);
-    const draft: GuideMark = old ?? { id: -1, clientId: String(client.id), address, note: null, snapshot, createdAt: now, updatedAt: now };
+    const draft: GuideMark = old ?? { id: -1, address, note: null, snapshot, createdAt: now, updatedAt: now };
     if (own(client)) store?.setMarks((l) => upsertMark(l ?? [], { ...draft, note: note.trim() || null, snapshot, ...(picked ? { fragment: true } : {}) }));
     select(null);
     say(`Отмечено у ${client.name}`);

@@ -124,8 +124,6 @@ export interface FormerClientsResponse {
 
 export interface TherapistNote {
   id: number;
-  therapistId: UserId;
-  clientId: UserId;
   date: string;
   text: string;
   work?: SessionWorkItem[]; // «Что делали» (#1330); у старых записей и чужих клиентов поля нет

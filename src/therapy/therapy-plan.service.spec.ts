@@ -66,7 +66,8 @@ describe('TherapyPlanService', () => {
       sourceAddress,
     });
 
-    expect(created.map((i) => i.clientId)).toEqual(['7', '8']);
+    expect(created).toHaveLength(2);
+    expect(created[0]).not.toHaveProperty('clientId'); // Т8 (В)
     for (const cid of [C1, C2]) {
       const list = await service.list(T, cid);
       expect(list).toHaveLength(1);

@@ -26,7 +26,6 @@ export interface PathPhaseView {
 /** Путь целиком: фазы по position. Одна форма у всех ручек `/api/therapy/path`. */
 export interface TherapyPathView {
   id: number;
-  clientId: string;
   startDate: string;
   templateId: string | null;
   shownToClient: boolean;

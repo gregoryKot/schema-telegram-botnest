@@ -23,7 +23,7 @@ import { ClientPlanTab } from './ClientPlanTab';
 import { makeClientDetail } from '../clientDetail.test-helpers';
 
 const base: PlanItem = {
-  id: 1, clientId: '7', rubric: 'session', text: 'Работа со стульями', status: 'planned', position: 0,
+  id: 1, rubric: 'session', text: 'Работа со стульями', status: 'planned', position: 0,
   sourceAddress: 'technique:chairwork/summary', source: null, taskId: null, phaseId: null,
   createdAt: '2026-11-17T00:00:00.000Z', updatedAt: '2026-11-17T00:00:00.000Z',
 };

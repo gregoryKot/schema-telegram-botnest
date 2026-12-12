@@ -73,20 +73,15 @@ export const CABINET_DATA_VOLATILE: Record<string, Record<string, string>> = {
   },
   [`GET /api/therapy/notes/${ref}`]: {
     'notes.*.id': db,
-    'notes.*.therapistId': pair,
-    'notes.*.clientId': pair,
     'notes.*.createdAt': at,
   },
   [`GET /api/therapy/plan/${ref}`]: {
     '*.id': db,
-    '*.clientId': pair,
     '*.createdAt': at,
     '*.updatedAt': at,
   },
   [`GET /api/therapy/conceptualization/${ref}`]: {
     id: db,
-    therapistId: pair,
-    clientId: pair,
     updatedAt: at,
   },
 };
@@ -96,8 +91,6 @@ const notes: TherapistNotesPage = {
   notes: [
     {
       id: 1,
-      therapistId: 2,
-      clientId: id,
       date: '2026-11-01',
       text: DATA_NOTE_TEXT,
       work: [],
@@ -112,7 +105,6 @@ const notes: TherapistNotesPage = {
 const plan: PlanItem[] = [
   {
     id: 1,
-    clientId: String(id),
     rubric: 'between',
     text: DATA_PLAN_TEXT,
     status: 'planned',
@@ -129,8 +121,6 @@ const plan: PlanItem[] = [
 
 const concept: ClientConceptualization = {
   id: 1,
-  therapistId: 2,
-  clientId: id,
   schemaIds: ['defectiveness'],
   modeIds: ['punitive_critic'],
   concernIds: [],

@@ -75,8 +75,9 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
     const res = await agentAs(T1).get(`/api/therapy/guide-marks/${C1}`);
     expect(res.status).toBe(200);
     expect(res.body.marks).toEqual([
-      expect.objectContaining({ ...mark, id: markId, clientId: String(C1) }),
+      expect.objectContaining({ ...mark, id: markId }),
     ]);
+    expect(res.body.marks[0]).not.toHaveProperty('clientId'); // Т8 (В)
     const row = await prisma.guideMark.findFirst({ where: { id: markId } });
     expect(row?.note).not.toBe(mark.note);
     expect(row?.snapshot).not.toBe(mark.snapshot);

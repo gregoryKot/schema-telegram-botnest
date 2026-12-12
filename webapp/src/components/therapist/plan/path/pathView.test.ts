@@ -10,10 +10,10 @@ const phase = (over: Partial<PathPhase>): PathPhase => ({
   startedAt: null, endedAt: null, criteriaDone: [], note: null, ...over,
 });
 const path = (phases: PathPhase[], templateId: string | null = 'general'): TherapyPath => ({
-  id: 1, clientId: '7', startDate: '2026-01-12', templateId, shownToClient: false, phases, createdAt: '', updatedAt: '',
+  id: 1, startDate: '2026-01-12', templateId, shownToClient: false, phases, createdAt: '', updatedAt: '',
 });
 const item = (over: Partial<PlanItem>): PlanItem => ({
-  id: 1, clientId: '7', rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
+  id: 1, rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
   sourceAddress: null, source: null, taskId: null, phaseId: null, createdAt: '', updatedAt: '', ...over,
 });
 
