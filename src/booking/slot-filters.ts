@@ -44,14 +44,13 @@ export function isOccupied(
   start: Date,
   end: Date,
   bookings: { startsAt: Date; durationMin: number }[],
-  padMs = 0,
 ): boolean {
   return overlapsInterval(
     start,
     end,
     bookings.map((b) => ({
       start: b.startsAt,
-      end: new Date(b.startsAt.getTime() + b.durationMin * 60_000 + padMs),
+      end: new Date(b.startsAt.getTime() + b.durationMin * 60_000),
     })),
   );
 }
