@@ -2850,7 +2850,7 @@
   "src/notification/weekly-repeat.template.ts": 42,
   "src/notification/weekly-repeat.ts": 68,
   "src/practice-boot.ts": 9,
-  "src/practice-domain.middleware.ts": 133,
+  "src/practice-domain.middleware.ts": 137,
   "src/practice-domain.redirects.ts": 19,
   "src/practice-domain.seo.ts": 36,
   "src/practice-domain.surface.ts": 46,
