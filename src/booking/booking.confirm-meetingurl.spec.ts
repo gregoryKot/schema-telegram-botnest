@@ -18,6 +18,7 @@ describe('BookingService.book — ссылка на встречу в анони
 
   function makeService() {
     const tx = {
+      bookingSetting: { findUnique: jest.fn(async () => null) },
       $executeRaw: jest.fn(async () => undefined),
       booking: {
         findMany: jest.fn(async () => []),
@@ -32,6 +33,7 @@ describe('BookingService.book — ссылка на встречу в анони
     };
     const prisma: any = {
       availabilityRule: { findMany: jest.fn(async () => RULES) },
+      bookingSetting: { findUnique: jest.fn(async () => null) },
       slotOverride: { findMany: jest.fn(async () => []) },
       $transaction: jest.fn(async (fn: any) => fn(tx)),
       booking: { updateMany: jest.fn(async () => ({ count: 1 })) },

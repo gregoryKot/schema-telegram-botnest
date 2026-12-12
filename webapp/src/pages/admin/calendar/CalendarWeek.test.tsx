@@ -5,6 +5,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { CalendarWeek } from './CalendarWeek';
+import { forEachTimeZoneAsync } from '../../../../../shared/src/utils/timeZone.test-helpers';
 
 vi.mock('../../../api', () => ({
   api: {
@@ -291,5 +292,23 @@ describe('CalendarWeek — неделя с воскресенья', () => {
   it('карточка сегодняшнего дня озаглавлена «Сегодня · Вс 20 сен»', async () => {
     render(<CalendarWeek adminKey="k" />);
     expect(await screen.findByText(/^Сегодня · /)).toBeTruthy();
+  });
+});
+
+describe('CalendarWeek — пояс расписания', () => {
+  it('время окон — по поясу расписания, а не по поясу устройства', async () => {
+    await forEachTimeZoneAsync(async (tz) => {
+      mockApi.adminCalendar.mockResolvedValue(weekFixture({
+        timezone: 'Asia/Jerusalem',
+        days: [{ date: '2026-12-14', cells: [
+          { startsAt: '2026-12-14T03:00:00.000Z', durationMin: 50, state: 'free', busy: false, past: false },
+        ] }],
+      }));
+      render(<CalendarWeek adminKey="k" />);
+      // 03:00 UTC зимой = 05:00 по Израилю (UTC+2).
+      expect(await screen.findByLabelText('05:00 — свободно'), tz).toBeTruthy();
+      expect(screen.getByText(/Время окон — по поясу: Израиль/), tz).toBeTruthy();
+      cleanup();
+    });
   });
 });

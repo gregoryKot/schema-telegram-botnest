@@ -6,6 +6,8 @@ import { CalendarBusyService } from './calendar-busy.service';
 import { SlotOverrideService } from './slot-override.service';
 import { decryptBookingForAdmin } from './booking-admin-view';
 import { localMidnightUTC } from '../utils/tz';
+import { resolveScheduleTimezone } from './schedule-timezone';
+import { resolveSlotStep } from './slot-step';
 import { addDaysToDateString } from './rule-expand';
 import { buildAdminCalendar, AdminCalendarDay } from './admin-calendar';
 
@@ -17,11 +19,7 @@ export interface AdminCalendar {
   days: AdminCalendarDay[];
 }
 
-/**
- * Собирает данные (правила, ручной слой SlotOverride, брони, занятость
- * календаря) и делегирует сборку сетки чистой buildAdminCalendar — контракт
- * «Календарь слотов в админке».
- */
+/** Данные для чистой buildAdminCalendar (контракт «Календарь слотов в админке»). */
 @Injectable()
 export class AdminCalendarService {
   private readonly calendarBlocking: boolean;
@@ -40,9 +38,11 @@ export class AdminCalendarService {
     const rules = await this.prisma.availabilityRule.findMany({
       where: { isActive: true },
     });
-    // Зона правил — якорь всего календаря (фон, границы дня), не у каждого
-    // правила своя: см. AdminCalendarDay в admin-calendar.ts.
-    const timezone = rules[0]?.timezone ?? 'Europe/Moscow';
+    // Пояс расписания — якорь календаря (фон, границы дня): см. admin-calendar.ts.
+    const [timezone, stepMin] = await Promise.all([
+      resolveScheduleTimezone(this.prisma),
+      resolveSlotStep(this.prisma),
+    ]);
 
     const from = localMidnightUTC(fromStr, timezone);
     const to = localMidnightUTC(addDaysToDateString(toStr, 1), timezone);
@@ -62,8 +62,7 @@ export class AdminCalendarService {
         ? this.calendar.getBusyTimes(from, to)
         : Promise.resolve([]),
     ]);
-    // Ошибки читаем ПОСЛЕ getBusyTimes — тот же приём, что buildCalendarStatus
-    // (booking-admin.calendar.ts): именно чтение обновляет состояние источников.
+    // Ошибки — ПОСЛЕ getBusyTimes: чтение обновляет состояние источников.
     const readError = this.calendar.readErrorText();
 
     const bookings = bookingRows.map((b) => {
@@ -87,6 +86,7 @@ export class AdminCalendarService {
       busy,
       calendarBlocking: this.calendarBlocking,
       now: new Date(),
+      stepMin,
     });
 
     return {

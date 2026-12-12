@@ -1,7 +1,5 @@
 // Пересечения интервалов и применение ручного слоя (SlotOverride) к списку
-// слотов. overlapsBusy/isOccupied — перенесены из slot.service.ts без
-// изменения поведения (правило №10: файл slot.service.ts упирался в потолок
-// бейслайна); applyOverrides — новая логика контракта «Календарь слотов».
+// слотов (контракт «Календарь слотов»); вынесено из slot.service.ts по №10.
 
 export interface Interval {
   start: Date;

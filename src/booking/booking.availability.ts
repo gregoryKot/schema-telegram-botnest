@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ruleOffersSlot } from './rule-slot-match';
 import { overlapsInterval, overrideInterval } from './slot-filters';
 import { slotsBusyWindow } from './slot-range';
+import { resolveSlotStep } from './slot-step';
 
 // Доступность слота: сетка AvailabilityRule + SlotOverride (≤180 мин — запас скана BLOCK).
 const MAX_OVERRIDE_MIN = 180;
@@ -37,7 +38,8 @@ export async function assertWithinAvailability(
   const rules = await prisma.availabilityRule.findMany({
     where: { isActive: true },
   });
-  if (rules.some((r) => ruleOffersSlot(r, startsAt, durationMin))) return;
+  const step = await resolveSlotStep(prisma);
+  if (rules.some((r) => ruleOffersSlot(r, startsAt, durationMin, step))) return;
 
   const open = overrides.find(
     (o) => o.kind === 'OPEN' && o.startsAt.getTime() === startsAt.getTime(),
@@ -46,19 +48,15 @@ export async function assertWithinAvailability(
   throw new BadRequestException('OUTSIDE_AVAILABILITY');
 }
 
-// Overlap test: an existing HELD/CONFIRMED booking collides when
-// existing.startsAt < newEnd AND existing.end > newStart. Prisma can't add
-// durationMin to startsAt in a filter, so we narrow by startsAt then check
-// the computed end in JS.
+// Пересечение с HELD/CONFIRMED (перерыва после клиента нет, как в /slots): Prisma
+// не сложит startsAt+durationMin в фильтре — сужаем по startsAt, конец считаем в JS.
 export async function assertSlotFree(
   tx: Prisma.TransactionClient | PrismaService,
   startsAt: Date,
   durationMin: number,
 ) {
   const endsAt = new Date(startsAt.getTime() + durationMin * 60_000);
-  // D4 (аудит 2026-08): нижняя граница скана — 24ч (запас над любой сессией).
-  // Без неё брались ВСЕ CONFIRMED от начала времён (COMPLETED не пишется —
-  // копятся навсегда), стоимость проверки слота росла с возрастом продукта.
+  // Нижняя граница скана 24ч: без неё брались все CONFIRMED от начала времён.
   const scanFrom = new Date(startsAt.getTime() - 24 * 60 * 60_000);
   const candidates = await tx.booking.findMany({
     where: {
@@ -67,7 +65,8 @@ export async function assertSlotFree(
     },
   });
   for (const c of candidates) {
-    const cEnd = new Date(c.startsAt.getTime() + c.durationMin * 60_000);
-    if (cEnd > startsAt) throw new ConflictException('Slot already taken');
+    const cEnd = c.startsAt.getTime() + c.durationMin * 60_000;
+    if (cEnd > startsAt.getTime())
+      throw new ConflictException('Slot already taken');
   }
 }

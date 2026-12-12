@@ -15,6 +15,7 @@ interface OverrideRow {
 function makeService(rules: object[], overrides: OverrideRow[]) {
   const prisma = {
     availabilityRule: { findMany: jest.fn(() => Promise.resolve(rules)) },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: { findMany: jest.fn(() => Promise.resolve(overrides)) },
     booking: { findMany: jest.fn(() => Promise.resolve([])) },
   };
