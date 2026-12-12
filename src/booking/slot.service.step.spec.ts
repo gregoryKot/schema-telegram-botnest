@@ -61,6 +61,14 @@ describe('SlotService.getSlots — шаг начала слотов', () => {
     }
   });
 
+  it('шаг 30: бронь 12:25 — слот 11:30–12:20 закрыт (зазор 5 мин < перерыва 10), 11:00 открыт', async () => {
+    // Слот и бронь не пересекаются, но зазор меньше bufferMin: закрывает только pad.
+    const near = { ...BOOKING, startsAt: new Date('2026-07-13T09:25:00Z') };
+    const got = hhmm(await makeService('30', [near]).getSlots(MONDAY, MONDAY));
+    expect(got).not.toContain('08:30');
+    expect(got).toContain('08:00');
+  });
+
   it('без настройки: прежняя почасовая сетка, бронь 12:30 закрывает 12:00 и 13:00 (как раньше)', async () => {
     const got = hhmm(
       await makeService(null, [BOOKING]).getSlots(MONDAY, MONDAY),
