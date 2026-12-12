@@ -104,20 +104,23 @@ describe('BookingPicker — загрузка и пустое состояние'
     await screen.findByText('Нет свободного времени, напишите в Telegram');
   });
 
-  it('при ошибке загрузки слотов тоже рендерит fallback', async () => {
+  // Сбой ≠ «времени нет»: после одного повтора — своя строка про сбой и выход в
+  // Telegram, а не fallback пустого расписания (владелец видел «времени нет» на сбое).
+  it('при ошибке загрузки слотов и после повтора — строка о сбое и Telegram, не fallback', async () => {
     mockApi.getSlots.mockRejectedValue(new Error('network'));
     render(<BookingPicker fallback={<div>Запасной вариант связи</div>} />);
-    await screen.findByText('Запасной вариант связи');
+    await screen.findByText(/Расписание сейчас не загрузилось/, {}, { timeout: 3000 });
+    expect(screen.queryByText('Запасной вариант связи')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Напишите мне в Telegram' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
   });
 
-  // Сбой ≠ пусто: без options не собирается цена/тип сессии — раньше
-  // .catch(() => setOptions([])) тихо ломал форму (слоты грузились, а форма
-  // записи — нет). Теперь отказ getBookingOptions переиспользует ту же
-  // ветку loadFailed, что уже была у слотов.
-  it('при ошибке загрузки опций сессии тоже рендерит fallback, а не сломанную форму', async () => {
+  // Без options не собирается цена/тип сессии: отказ getBookingOptions идёт
+  // в ту же ветку loadFailed, что у слотов, а не в сломанную форму.
+  it('при ошибке загрузки опций сессии — та же строка о сбое, а не сломанная форма', async () => {
     mockApi.getBookingOptions.mockRejectedValue(new Error('network'));
     render(<BookingPicker fallback={<div>Запасной вариант связи</div>} />);
-    await screen.findByText('Запасной вариант связи');
+    await screen.findByText(/Расписание сейчас не загрузилось/, {}, { timeout: 3000 });
+    expect(mockApi.getBookingOptions).toHaveBeenCalledTimes(2);
   });
 });
 

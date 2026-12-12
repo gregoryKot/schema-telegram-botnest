@@ -5,6 +5,7 @@
 // зоне посетителя раскладывает groupByLocalDay (clientTimeZone.ts).
 import { useEffect, useState } from 'react';
 import { localDayKey } from './clientTimeZone';
+import { retryOnce } from './retryOnce';
 
 export interface SlotLike {
   startsAt: string;
@@ -34,10 +35,8 @@ export interface BookingSlotsState<T> {
   failed: boolean;
 }
 
-/**
- * Загрузка слотов на маунт. `load` — стабильная функция модуля api
- * (`api.getSlots`): новая ссылка на каждый рендер перезапускала бы запрос.
- */
+/** Загрузка слотов на маунт с одним повтором; `load` — стабильная функция api
+ * (`api.getSlots`): новая ссылка на каждый рендер перезапускала бы запрос. */
 export function useBookingSlots<T extends SlotLike>(
   load: () => Promise<T[]>,
 ): BookingSlotsState<T> {
@@ -47,7 +46,7 @@ export function useBookingSlots<T extends SlotLike>(
   });
   useEffect(() => {
     let alive = true;
-    load()
+    retryOnce(load)
       .then((raw) => {
         if (alive) setState({ slots: uniqueSlots(raw), failed: false });
       })
