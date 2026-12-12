@@ -37,6 +37,8 @@ describe.each([
       buildPhaseGuides(tr).find((p) => p.id === id)!;
     expect(phase('safety').transition?.join(' ')).toContain('языке схем');
     expect(phase('healing').transition?.join(' ')).toContain('задним числом');
-    expect(phase('managing').tasks?.join(' ')).toContain('заново объясняя причины');
+    expect(phase('managing').tasks?.join(' ')).toContain(
+      'заново объясняя причины',
+    );
   });
 });
