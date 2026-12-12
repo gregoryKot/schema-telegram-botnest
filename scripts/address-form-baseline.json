@@ -12,7 +12,7 @@
   "shared/src/schemaTherapy/guide/schemas/kloskoEntitlement.ts": 1,
   "shared/src/schemaTherapy/guide/schemas/kloskoRejectionMore.ts": 2,
   "shared/src/schemaTherapy/guide/schemas/kloskoStandards.ts": 1,
-  "shared/src/schemaTherapy/guide/schemas/rejectionMoreKlosko6.ts": 2,
+  "shared/src/schemaTherapy/guide/schemas/rejectionMoreKlosko6.ts": 3,
   "shared/src/schemaTherapy/guide/techniques/chairworkKelloggParts.ts": 3,
   "shared/src/schemaTherapy/guide/techniques/decisionForceField.ts": 1,
   "shared/src/schemaTherapy/guide/techniques/kloskoTraumaMore.ts": 1,
