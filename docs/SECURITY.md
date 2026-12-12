@@ -150,6 +150,11 @@
   числовым id — у вошедших через Telegram это Telegram ID (аудит 11-29, Т8).
   `ClientRefGuard` (`src/therapy/client-ref.guard.ts`) ищет код только среди связей
   вошедшего терапевта; контроллер с `:clientId` без этого гарда краснит `client-ref.sync.spec.ts`.
+  Сайт шлёт код во всех ручках терапевта, в ключах кэша и черновиков
+  (`shared/src/therapy/clientCodes.ts`, сверка `clientCodes.sync.test.ts`). Пока
+  числовой id сервер ещё принимает (код неизвестен — старый кэш, старый сервер)
+  и отдаёт в ответах (`telegramId` клиентов, `clientId` заметок и заданий); из
+  ответов он уходит в Т8 (В), `docs/BACKLOG.md`.
 
 ---
 

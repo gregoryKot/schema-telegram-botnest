@@ -2,6 +2,7 @@
 // в лимит размера файла (правило №10). Ответ каждой ручки — путь целиком: экран просто заменяет его.
 import type { CreatePathBody } from './pathCreateBody';
 import type { UserId } from '../../userId';
+import { clientCode } from '../clientCodes';
 import type { ClientPathView, PathPhaseDraft, TherapyPath } from './pathModel';
 
 interface PathTransport {
@@ -26,28 +27,28 @@ export interface PathResponse {
 }
 
 const BASE = '/api/therapy/path';
+const at = (clientId: UserId) => `${BASE}/${clientCode(clientId)}`; // клиент — код карточки (Т8)
 
 export const createPathApi = (t: PathTransport) => ({
   /** Пути нет — `{ path: null }`. */
-  getTherapyPath: (clientId: UserId) =>
-    t.get<PathResponse>(`${BASE}/${clientId}`),
+  getTherapyPath: (clientId: UserId) => t.get<PathResponse>(at(clientId)),
   /** Путь уже есть — 409. */
   createTherapyPath: (clientId: UserId, body: CreatePathBody) =>
-    t.postJson<PathResponse>(`${BASE}/${clientId}`, body),
+    t.postJson<PathResponse>(at(clientId), body),
   /** Старт пути, день `YYYY-MM-DD`: плановые даты фаз пересчитываются. */
   setTherapyPathStart: (clientId: UserId, startDate: string) =>
-    t.patchJson<PathResponse>(`${BASE}/${clientId}`, { startDate }),
+    t.patchJson<PathResponse>(at(clientId), { startDate }),
   /** «Показать клиенту»: фазы и «мы здесь» в его «Мой терапевт». */
   setTherapyPathShown: (clientId: UserId, shown: boolean) =>
-    t.patchJson<PathResponse>(`${BASE}/${clientId}/shown`, { shown }),
+    t.patchJson<PathResponse>(`${at(clientId)}/shown`, { shown }),
   /** Клиент: свой путь, если терапевт его показал; иначе 404. */
   getMyTherapyPath: () => t.get<ClientPathView>('/api/therapy/my-path'),
-  deleteTherapyPath: (clientId: UserId) => t.del(`${BASE}/${clientId}`), // фазы — каскадом, пункты плана — без фазы
+  deleteTherapyPath: (clientId: UserId) => t.del(at(clientId)), // фазы — каскадом, пункты плана — без фазы
   addPathPhase: (clientId: UserId, draft: PathPhaseDraft) =>
-    t.postJson<PathResponse>(`${BASE}/${clientId}/phases`, draft),
+    t.postJson<PathResponse>(`${at(clientId)}/phases`, draft),
   /** Новый порядок: ровно все id фаз пути. */
   reorderPathPhases: (clientId: UserId, ids: number[]) =>
-    t.postJson<PathResponse>(`${BASE}/${clientId}/phases/order`, { ids }),
+    t.postJson<PathResponse>(`${at(clientId)}/phases/order`, { ids }),
   updatePathPhase: (id: number, body: PathPhasePatch) =>
     t.patchJson<PathResponse>(`${BASE}/phases/${id}`, body),
   /** Закрывает фазу днём `date` и начинает следующую тем же днём. */
@@ -55,9 +56,7 @@ export const createPathApi = (t: PathTransport) => ({
     t.postJson<PathResponse>(`${BASE}/phases/${id}/advance`, { date }),
   /** DELETE ответа не читает (транспорт), поэтому путь перечитывается следом. */
   deletePathPhase: (clientId: UserId, id: number) =>
-    t
-      .del(`${BASE}/phases/${id}`)
-      .then(() => t.get<PathResponse>(`${BASE}/${clientId}`)),
+    t.del(`${BASE}/phases/${id}`).then(() => t.get<PathResponse>(at(clientId))),
 });
 
 export type PathApi = ReturnType<typeof createPathApi>;

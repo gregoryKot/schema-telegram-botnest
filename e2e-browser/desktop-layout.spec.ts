@@ -217,7 +217,7 @@ for (const width of [900, 1170, 1280]) {
     }) => {
       await asTherapist(page, api);
       api.overrides.set(
-        `GET /api/therapy/conceptualization/${OFFLINE_CLIENT.telegramId}`,
+        `GET /api/therapy/conceptualization/${OFFLINE_CLIENT.urlCode}`,
         {
           id: 1,
           schemaIds: ['abandonment'],

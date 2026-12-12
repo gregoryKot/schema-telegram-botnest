@@ -187,6 +187,14 @@ describe('«Недавнее»', () => {
   it('при запросе группы нет', () => {
     expect(groups(buildPaletteRows(input({ recent: RECENT, query: 'клим' })))).toEqual([GROUP.clients, GROUP.clientTabs]);
   });
+
+  // Т8 (Б): ключ клиента в «Недавнем» — код карточки, не id; ключ по id у клиента с кодом не находится.
+  it('клиент с кодом карточки — ключ по коду', () => {
+    const coded = { ...client(8, 'Зоя'), urlCode: 'abcdefgh' };
+    const recentOf = (key: string) => labels(buildPaletteRows(input({ clients: [coded], recent: [key] })).filter((r) => r.group === GROUP.recent));
+    expect(recentOf('client:abcdefgh')).toEqual(['Зоя']);
+    expect(recentOf('client:8')).toEqual([]);
+  });
 });
 
 describe('buildPaletteRows — кабинет: вкладки, задания, действия', () => {

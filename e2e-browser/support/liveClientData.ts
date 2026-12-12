@@ -7,6 +7,8 @@ import type { StubApiHandle } from './stubApi';
 export const LIVE_CLIENT = { telegramId: 4300000000002, name: 'Ирина' };
 /** Номер карты от терапевта в путях стаба. */
 export const LIVE_MAP_ID = 7101;
+/** Код карточки бывшего клиента: им сайт адресует его записи (Т8, clientCodes.ts). */
+export const LIVE_FORMER_CODE = 'mnpqrsab';
 const C = LIVE_CLIENT.telegramId;
 const THERAPIST = 4300000000001; // partnerId связи в stubTherapy.ts
 const T = '2026-11-01T09:00:00.000Z';
@@ -61,7 +63,7 @@ const META = {
 };
 /** Карточка бывшего клиента: записей терапевта о нём нет. */
 const formerCard = (sub: string, fixture: unknown): [string, LiveCase] => [
-  `GET /api/therapy/former-clients/${C}/${sub}`,
+  `GET /api/therapy/former-clients/${LIVE_FORMER_CODE}/${sub}`,
   { reader: 'therapist', seed: () => [left], fixture },
 ];
 
@@ -126,7 +128,7 @@ export const LIVE_DATA: Record<string, LiveCase> = {
       clients: [
         {
           telegramId: C,
-          urlCode: 'mnpqrstv',
+          urlCode: LIVE_FORMER_CODE,
           name: LIVE_CLIENT.name,
           clientAlias: null,
           endedAt: T,

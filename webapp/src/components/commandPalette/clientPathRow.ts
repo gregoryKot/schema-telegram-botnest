@@ -12,7 +12,7 @@ const LABEL = 'Путь терапии';
 export function clientPathRow(c: TherapyClientSummary, run: PaletteInput['run']): CmdRow {
   const name = clientDisplayName(c);
   return {
-    key: `client-tab:${c.telegramId}:path`, kind: 'client_tab', group: 'Карточка клиента', label: `${name} · ${LABEL}`,
+    key: `client-tab:${clientRef(c)}:path`, kind: 'client_tab', group: 'Карточка клиента', label: `${name} · ${LABEL}`,
     sub: 'План по фазам', mark: clientMark(c), search: `${name} ${LABEL}`, action: () => run.path(planPhasesPath(clientRef(c))),
   };
 }

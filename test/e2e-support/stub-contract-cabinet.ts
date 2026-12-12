@@ -50,10 +50,15 @@ export async function therapistWithClient(
     name: OFFLINE_CLIENT.name,
   });
   if (added.status !== 201) throw new Error(`clients/virtual: ${added.status}`);
-  const [{ telegramId }] = added.body as { telegramId: number }[];
+  const [{ telegramId, urlCode }] = added.body as {
+    telegramId: number;
+    urlCode: string;
+  }[];
+  // Стаб адресует клиента кодом карточки, как сайт (Т8): в путь встаёт код, выданный базой.
   const pathOf = (key: string) =>
     key
       .split(' ')[1]
+      .replace(new RegExp(`/${OFFLINE_CLIENT.urlCode}(?=/|$)`), `/${urlCode}`)
       .replace(
         new RegExp(`/${OFFLINE_CLIENT.telegramId}(?=/|$)`),
         `/${telegramId}`,

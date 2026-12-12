@@ -1,12 +1,13 @@
 // Карта инвалидации ручек /api/therapy/* (src/therapy/*.controller.ts),
 // вынесена из apiCacheRules.data.ts (правило №10): строка — решение про роут.
-// Id клиента в пути — `(-?\d+)`, с минусом: у офлайн-клиента это
-// -TherapyRelation.id (`-57`). До 2026-10 шаблоны были `\d+`, офлайн-клиент
-// мимо них проходил, и кабинет до 2 минут показывал старое. Новая мутация с
+// Клиент в пути (`:c`) — код карточки (Т8, clientCodes.ts) или id, с минусом у
+// офлайн-клиента (-TherapyRelation.id, `-57`): шаблон, не знавший одной из форм,
+// пропускал мутацию, и кабинет до 2 минут показывал старое. Новая мутация с
 // :clientId обязана попасть сюда — сверка с контроллерами в
 // apiCacheRules.therapy.test.ts.
 import type { InvalidationTarget } from './apiCache';
 import { numStr, simple, type Rule } from './apiCacheRules.kit';
+import { CLIENT_CODE_RE } from '../utils/clientRef';
 
 const T = '/api/therapy';
 const FORMER = `${T}/former-therapist`;
@@ -25,19 +26,30 @@ const PLANS = { prefix: `${T}/plan/` };
 const TASK_PLAN = [...TASK_KEYS, PLANS];
 const PATHS = { prefix: `${T}/path/` };
 const GUIDE_MARKS = { prefix: `${T}/guide-marks` };
+const CODE = CLIENT_CODE_RE.source.replace(/^\^|\$$/g, '');
+/** Ручка `/api/therapy/<tail>`; `:c` — клиент (группа 1: id или код). */
+const route = (tail: string) =>
+  new RegExp(`^/api/therapy/${tail.replace(':c', `(-?\\d+|${CODE})`)}$`);
 
+const CLIENT_GETS = [
+  'client-data',
+  'client-history',
+  'notes',
+  'conceptualization',
+  'tasks/client',
+  'mode-maps',
+  'plan',
+  'path',
+];
 /** Всё, что кабинет кеширует про одного клиента (GET с :clientId). */
 const clientKeys = (id: string): InvalidationTarget[] => [
-  `${T}/client-data/${id}`,
-  `${T}/client-history/${id}`,
-  `${T}/notes/${id}`,
-  `${T}/conceptualization/${id}`,
-  `${T}/tasks/client/${id}`,
-  `${T}/mode-maps/${id}`,
-  `${T}/plan/${id}`,
-  `${T}/path/${id}`,
+  ...CLIENT_GETS.map((p) => `${T}/${p}/${id}`),
   { prefix: `${T}/client/${id}/` }, // diary, schema-notes, mode-notes
 ];
+/** То же про всех клиентов: код слитой карточки переезжает на аккаунт, а из ручки он неизвестен. */
+const ANY_CLIENT: InvalidationTarget[] = [...CLIENT_GETS, 'client'].map(
+  (p) => ({ prefix: `${T}/${p}/` }),
+);
 
 export const THERAPY_RULES: Rule[] = [
   // Сообщение о бывшем терапевте зависит от живой связи (former-therapist-
@@ -54,22 +66,26 @@ export const THERAPY_RULES: Rule[] = [
   // клиентом уходит на чужом запросе — 15 секунд кеша допустимы.
   simple('POST', /^\/api\/therapy\/invite$/, INVITES),
   // Приглашение из карточки офлайн-клиента сразу видно в «Ждут подключения» и в карточке.
-  simple('POST', /^\/api\/therapy\/clients\/-?\d+\/invite$/, INVITES),
+  simple('POST', route('clients/:c/invite'), INVITES),
   simple('DELETE', /^\/api\/therapy\/invites\/\d+$/, INVITES),
   simple('POST', /^\/api\/therapy\/clients\/virtual$/, CLIENTS),
   // Удаление стирает связь, заметки, концептуализацию, карты режимов, а у
   // офлайн-клиента и задания (remove-client.ts) — сбрасываем всё про клиента.
   {
     method: 'DELETE',
-    pattern: /^\/api\/therapy\/clients\/(-?\d+)$/,
+    pattern: route('clients/:c'),
     targets: (m) => [CLIENTS, ...clientKeys(m[1])],
   },
-  simple('POST', /^\/api\/therapy\/rename-client\/-?\d+$/, CLIENTS),
-  // Сверка «тот же человек?» (S8): «Да» переносит записи карточки на аккаунт.
+  simple('POST', route('rename-client/:c'), CLIENTS),
+  // Сверка «тот же человек?» (S8): «Да» переносит записи и код карточки на аккаунт.
   {
     method: 'POST',
-    pattern: /^\/api\/therapy\/card-claims\/(-?\d+)$/,
-    targets: (m) => [CLAIMS, CLIENTS, ...clientKeys(m[1])],
+    pattern: route('card-claims/:c'),
+    targets: (m, body) => [
+      CLAIMS,
+      CLIENTS,
+      ...(body?.accept === true ? ANY_CLIENT : clientKeys(m[1])),
+    ],
   },
   simple('POST', /^\/api\/therapy\/become-therapist$/, `${T}/request`),
   simple('POST', /^\/api\/therapy\/request$/, `${T}/request`),
@@ -99,7 +115,7 @@ export const THERAPY_RULES: Rule[] = [
   simple('DELETE', /^\/api\/therapy\/tasks\/\d+(\/former)?$/, ...TASK_PLAN),
   {
     method: 'POST',
-    pattern: /^\/api\/therapy\/notes\/(-?\d+)$/,
+    pattern: route('notes/:c'),
     // Запись переводит отмеченные пункты плана planned → active.
     targets: (m) => [`${T}/notes/${m[1]}`, `${T}/plan/${m[1]}`],
   },
@@ -113,7 +129,7 @@ export const THERAPY_RULES: Rule[] = [
   ),
   {
     method: 'POST',
-    pattern: /^\/api\/therapy\/session-info\/(-?\d+)$/,
+    pattern: route('session-info/:c'),
     targets: (m) => [`${T}/client-data/${m[1]}`, CLIENTS],
   },
   // Данные клиента несут ysqRequestPending: после запроса YSQ карточка,
@@ -121,20 +137,19 @@ export const THERAPY_RULES: Rule[] = [
   // запрос — задание клиенту: оно сразу видно в его заданиях.
   {
     method: 'POST',
-    pattern: /^\/api\/therapy\/request-ysq\/(-?\d+)$/,
+    pattern: route('request-ysq/:c'),
     targets: (m) => [`${T}/client-data/${m[1]}`, `${T}/tasks/client/${m[1]}`],
   },
   // Список клиентов несёт схемы из концептуализации (getClients); /append и /needs (колесо потребностей) — холст, /remove — «Убрать» в справочнике.
   {
     method: 'POST',
-    pattern:
-      /^\/api\/therapy\/conceptualization\/(-?\d+)(?:\/(?:append|needs|remove))?$/,
+    pattern: route('conceptualization/:c(?:/(?:append|needs|remove))?'),
     targets: (m) => [`${T}/conceptualization/${m[1]}`, CLIENTS],
   },
   // «Показать клиенту»: GET концептуализации несёт sharedWithClientAt — без строки вкладка 15 с показывала бы прежнее.
   {
     method: 'PATCH',
-    pattern: /^\/api\/therapy\/conceptualization\/(-?\d+)\/share$/,
+    pattern: route('conceptualization/:c/share'),
     targets: (m) => [`${T}/conceptualization/${m[1]}`],
   },
   // Карты режимов (ModeMapSelector, «Открыть на холсте»): без строки новая
@@ -143,7 +158,7 @@ export const THERAPY_RULES: Rule[] = [
   // сбрасываем карты кабинета целиком.
   {
     method: 'POST',
-    pattern: /^\/api\/therapy\/mode-maps\/(-?\d+)$/,
+    pattern: route('mode-maps/:c'),
     targets: (m) => [`${T}/mode-maps/${m[1]}`],
   },
   simple('PATCH', /^\/api\/therapy\/mode-maps\/map\/\d+$/, MODE_MAPS),
@@ -163,31 +178,31 @@ export const THERAPY_RULES: Rule[] = [
   ),
   {
     method: 'POST',
-    pattern: /^\/api\/therapy\/plan\/order\/(-?\d+)$/,
+    pattern: route('plan/order/:c'),
     targets: (m) => [`${T}/plan/${m[1]}`],
   },
   // Путь терапии (#1522): ручки с :clientId знают клиента, правка/смена/удаление
   // этапа знают только id этапа — сбрасываем пути кабинета целиком.
   {
     method: 'POST',
-    pattern: /^\/api\/therapy\/path\/(-?\d+)(?:\/phases(?:\/order)?)?$/,
+    pattern: route('path/:c(?:/phases(?:/order)?)?'),
     targets: (m) => [`${T}/path/${m[1]}`],
   },
   {
     method: 'PATCH',
-    pattern: /^\/api\/therapy\/path\/(-?\d+)(?:\/shown)?$/,
+    pattern: route('path/:c(?:/shown)?'),
     targets: (m) => [`${T}/path/${m[1]}`],
   },
   {
     method: 'DELETE',
-    pattern: /^\/api\/therapy\/path\/(-?\d+)$/,
+    pattern: route('path/:c'),
     targets: (m) => [`${T}/path/${m[1]}`],
   },
   simple('PATCH', /^\/api\/therapy\/path\/phases\/\d+$/, PATHS),
   simple('POST', /^\/api\/therapy\/path\/phases\/\d+\/advance$/, PATHS),
   simple('DELETE', /^\/api\/therapy\/path\/phases\/\d+$/, PATHS),
   // «Про клиента» (#1484): отметка меняет и список клиента, и «уже отмечено» по адресу.
-  simple('PUT', /^\/api\/therapy\/guide-marks\/-?\d+$/, GUIDE_MARKS),
+  simple('PUT', route('guide-marks/:c'), GUIDE_MARKS),
   simple('DELETE', /^\/api\/therapy\/guide-marks\/items\/\d+$/, GUIDE_MARKS),
   simple('POST', /^\/api\/therapy\/custom-modes$/, `${T}/custom-modes`),
   simple('DELETE', /^\/api\/therapy\/custom-modes\/\d+$/, `${T}/custom-modes`),

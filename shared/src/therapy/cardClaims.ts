@@ -12,6 +12,8 @@ import { sameId } from '../utils/sameId';
 export interface CardClaim {
   /** Аккаунт, который ввёл код. */
   clientId: UserId;
+  /** Код карточки этого аккаунта: им адресуется `card-claims/:clientId` (Т8); нет у старого сервера. */
+  clientUrlCode?: string;
   /** Как терапевт видит этот аккаунт в списке; null — без имени. */
   clientName: string | null;
   /** Офлайн-карточка (= -telegramId карточки в списке клиентов). */
