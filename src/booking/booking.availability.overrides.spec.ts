@@ -22,6 +22,7 @@ const OUTSIDE = new Date('2026-07-13T20:00:00Z'); // пн 23:00 МСК — вн�
 function makeService(opts: { rules?: any[]; overrides?: any[] }) {
   const prisma: any = {
     availabilityRule: { findMany: jest.fn(async () => opts.rules ?? []) },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: { findMany: jest.fn(async () => opts.overrides ?? []) },
   };
   const assert = (startsAt: Date, durationMin: number) =>
