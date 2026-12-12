@@ -29,6 +29,7 @@ const INSIDE_WINDOW = new Date(FIXED_NOW.getTime() + 13 * 3_600_000);
 
 function makeService(robokassaEnabled: boolean, price = 4000) {
   const tx = {
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     $executeRaw: jest.fn(async () => undefined),
     booking: {
       findMany: jest.fn(async () => []),
@@ -37,6 +38,7 @@ function makeService(robokassaEnabled: boolean, price = 4000) {
   };
   const prisma = {
     availabilityRule: { findMany: jest.fn(async () => RULES) },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: { findMany: jest.fn(async () => []) },
     $transaction: jest.fn(async (fn: TxFn) => fn(tx)),
     booking: { updateMany: jest.fn(async () => ({ count: 1 })) },
