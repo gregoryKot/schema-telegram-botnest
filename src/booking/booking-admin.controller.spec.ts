@@ -3,7 +3,11 @@
 // отсутствующий ключ на КАЖДОМ эндпоинте (не только на одном как образец),
 // и что валидный запрос корректно делегирует нужному сервису с нужными
 // аргументами. Стиль — как payment.controller.spec.ts / booking.controller.spec.ts.
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import { SessionType } from '@prisma/client';
 import { BookingAdminController } from './booking-admin.controller';
 import { calDavHealth } from './caldav-health';
@@ -23,6 +27,8 @@ function makeController(configOverrides: Record<string, string> = {}) {
     create: jest.fn(),
     setActive: jest.fn(),
     remove: jest.fn(),
+    getTimezone: jest.fn(),
+    setTimezone: jest.fn(),
   };
   const robokassa = { enabled: true };
   const meeting = {
@@ -93,6 +99,12 @@ describe('BookingAdminController — граница доступа (x-admin-key)
       (c: any) => c.toggleRule(1, { isActive: true } as any, 'wrong'),
     ],
     ['rules (delete)', (c: any) => c.deleteRule(1, 'wrong')],
+    ['schedule-timezone (get)', (c: any) => c.getScheduleTimezone('wrong')],
+    [
+      'schedule-timezone (put)',
+      (c: any) =>
+        c.setScheduleTimezone({ timezone: 'Asia/Jerusalem' }, 'wrong'),
+    ],
   ])('%s отклоняет неверный x-admin-key', async (_name, call) => {
     const { controller, booking, availability, pricing, subs } =
       makeController();
@@ -302,5 +314,30 @@ describe('BookingAdminController — правила доступности', () 
 
     await controller.deleteRule(1, ADMIN_KEY);
     expect(availability.remove).toHaveBeenCalledWith(1);
+  });
+});
+
+describe('BookingAdminController — пояс расписания', () => {
+  it('get/put делегируют AvailabilityService, неизвестный пояс — 400 без записи', async () => {
+    const { controller, availability } = makeController();
+    availability.getTimezone.mockResolvedValue('Europe/Moscow');
+    availability.setTimezone.mockResolvedValue({
+      timezone: 'Asia/Jerusalem',
+      rules: [],
+    });
+
+    await expect(controller.getScheduleTimezone(ADMIN_KEY)).resolves.toEqual({
+      timezone: 'Europe/Moscow',
+    });
+    await controller.setScheduleTimezone(
+      { timezone: 'Asia/Jerusalem' },
+      ADMIN_KEY,
+    );
+    expect(availability.setTimezone).toHaveBeenCalledWith('Asia/Jerusalem');
+
+    await expect(
+      controller.setScheduleTimezone({ timezone: 'Mars/Olympus' }, ADMIN_KEY),
+    ).rejects.toThrow(BadRequestException);
+    expect(availability.setTimezone).toHaveBeenCalledTimes(1);
   });
 });
