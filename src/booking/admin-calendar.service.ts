@@ -6,6 +6,7 @@ import { CalendarBusyService } from './calendar-busy.service';
 import { SlotOverrideService } from './slot-override.service';
 import { decryptBookingForAdmin } from './booking-admin-view';
 import { localMidnightUTC } from '../utils/tz';
+import { resolveScheduleTimezone } from './schedule-timezone';
 import { addDaysToDateString } from './rule-expand';
 import { buildAdminCalendar, AdminCalendarDay } from './admin-calendar';
 
@@ -40,9 +41,8 @@ export class AdminCalendarService {
     const rules = await this.prisma.availabilityRule.findMany({
       where: { isActive: true },
     });
-    // Зона правил — якорь всего календаря (фон, границы дня), не у каждого
-    // правила своя: см. AdminCalendarDay в admin-calendar.ts.
-    const timezone = rules[0]?.timezone ?? 'Europe/Moscow';
+    // Пояс расписания — якорь календаря (фон, границы дня): см. admin-calendar.ts.
+    const timezone = await resolveScheduleTimezone(this.prisma);
 
     const from = localMidnightUTC(fromStr, timezone);
     const to = localMidnightUTC(addDaysToDateString(toStr, 1), timezone);

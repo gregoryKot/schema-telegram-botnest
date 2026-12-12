@@ -1,4 +1,8 @@
 {
+  "PUT /api/booking/admin/schedule-timezone": {
+    "status": "overwrite",
+    "reason": "пояс расписания: следующая запись затирает прежнюю, правила переводятся обратно той же ручкой"
+  },
   "PATCH /api/booking/admin/price": {
     "status": "overwrite",
     "reason": "цена сессии: следующая запись затирает прежнюю"

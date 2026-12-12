@@ -19,9 +19,18 @@ function makeService(opts: {
   busy?: { start: Date; end: Date; summary?: string }[];
   calDavEnabled?: boolean;
   blockBusy?: boolean;
+  scheduleTz?: string;
 }) {
   const prisma: any = {
-    availabilityRule: { findMany: jest.fn(async () => opts.rules ?? []) },
+    availabilityRule: {
+      findMany: jest.fn(async () => opts.rules ?? []),
+      findFirst: jest.fn(async () => opts.rules?.[0] ?? null),
+    },
+    bookingSetting: {
+      findUnique: jest.fn(async () =>
+        opts.scheduleTz ? { value: opts.scheduleTz } : null,
+      ),
+    },
     booking: { findMany: jest.fn(async () => opts.bookings ?? []) },
   };
   const overrides = {
@@ -179,7 +188,7 @@ describe('AdminCalendarService.getCalendar — calendarReadError', () => {
 });
 
 describe('AdminCalendarService.getCalendar — метаданные', () => {
-  it('timezone — из первого активного правила, calendarBlocking — из ConfigService', async () => {
+  it('timezone без настройки — из первого правила, calendarBlocking — из ConfigService', async () => {
     const { service } = makeService({
       rules: [
         {
@@ -199,6 +208,12 @@ describe('AdminCalendarService.getCalendar — метаданные', () => {
     const cal = await service.getCalendar(FROM, TO);
     expect(cal.timezone).toBe('America/New_York');
     expect(cal.calendarBlocking).toBe(true);
+  });
+
+  it('выбранный пояс расписания (BookingSetting) — якорь календаря', async () => {
+    const { service } = makeService({ scheduleTz: 'Asia/Jerusalem' });
+    const cal = await service.getCalendar(FROM, TO);
+    expect(cal.timezone).toBe('Asia/Jerusalem');
   });
 
   it('без правил вообще — timezone по умолчанию Europe/Moscow, calendarBlocking=false', async () => {
