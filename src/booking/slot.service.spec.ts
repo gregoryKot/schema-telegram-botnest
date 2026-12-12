@@ -90,7 +90,7 @@ describe('SlotService.getSlots — базовая генерация и гран
     );
   });
 
-  it('генерирует слоты с шагом sessionDuration+bufferMin (буфер соблюдён)', async () => {
+  it('без выбранного шага — почасовая сетка (шаг 60)', async () => {
     const { service } = makeService({ rules: [RULE] });
     const slots = await service.getSlots(MONDAY, MONDAY);
     // 17:00–19:00 UTC, 50 мин сессии, шаг 60 мин: 17:00 и 18:00.
@@ -99,7 +99,7 @@ describe('SlotService.getSlots — базовая генерация и гран
       '2026-07-13T18:00:00.000Z',
     ]);
     expect(slots[0].endsAt.toISOString()).toBe('2026-07-13T17:50:00.000Z');
-    // Разрыв между концом первого и началом второго = буфер (10 мин), а не 0.
+    // Шаг 60 при сессии 50: между слотами 10 мин, bufferMin тут ни при чём.
     const gapMin =
       (slots[1].startsAt.getTime() - slots[0].endsAt.getTime()) / 60_000;
     expect(gapMin).toBe(10);
