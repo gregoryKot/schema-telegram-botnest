@@ -159,7 +159,9 @@ describe('трипваер: каждый контроллер защищён (gu
     // слотов в админке», тот же x-admin-key, обоснование в ADMIN_KEY_GATED.
     // 5 → 6: +analytics-admin.controller.ts — вкладка «Аналитика» админки,
     // тот же x-admin-key на каждой ручке, только чтение счётчиков.
-    expect(ADMIN_KEY_GATED.size).toBeLessThanOrEqual(6);
+    // 6 → 7: +booking-slot-step.controller.ts — шаг начала слотов в админке
+    // «Расписание», тот же x-admin-key на обоих роутах (get/set).
+    expect(ADMIN_KEY_GATED.size).toBeLessThanOrEqual(7);
     // 14 (2026-10): реестр только назвал уже существующие анонимные методы
     // guarded-контроллеров (вход, OAuth-колбэки, восстановление, refresh,
     // logout, poll тикета). Может только сокращаться.
