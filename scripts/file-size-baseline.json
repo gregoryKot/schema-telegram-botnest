@@ -4189,7 +4189,7 @@
   "webapp/src/components/therapist/guide/GuidePoints.tsx": 45,
   "webapp/src/components/therapist/guide/GuideRelated.tsx": 54,
   "webapp/src/components/therapist/guide/GuideSection.tsx": 23,
-  "webapp/src/components/therapist/guide/guideSentences.ts": 63,
+  "webapp/src/components/therapist/guide/guideSentences.ts": 62,
   "webapp/src/components/therapist/guide/GuideSheet.tsx": 109,
   "webapp/src/components/therapist/guide/GuideSources.tsx": 38,
   "webapp/src/components/therapist/guide/GuideTabbedSheet.tsx": 46,
