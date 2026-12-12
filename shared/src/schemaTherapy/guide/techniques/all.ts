@@ -67,6 +67,8 @@ import { buildSupportiveCommitteeChairsTechniques } from './supportiveCommitteeC
 import { buildDecisionForceFieldTechniques } from './decisionForceField';
 import { buildPositiveSchemaBuildingTechniques } from './positiveSchemaBuilding';
 import { buildIllnessChairRoomTechniques } from './illnessChairRoom';
+
+/** Вся библиотека техник в порядке показа. */
 export const TECHNIQUE_BUILDERS: TechniqueGuideBuilder[] = [
   buildImageryRescriptingTechniques,
   buildImageryTechniques,
