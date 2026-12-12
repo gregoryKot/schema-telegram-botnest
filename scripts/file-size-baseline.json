@@ -2909,7 +2909,7 @@
   "src/search-console/yandex-webmaster.client.ts": 172,
   "src/security/anonymous-routes.ts": 52,
   "src/security/collect-source-files.ts": 76,
-  "src/security/controller-classification.ts": 77,
+  "src/security/controller-classification.ts": 78,
   "src/security/embedders.ts": 83,
   "src/security/helmet-config.ts": 46,
   "src/security/optional-auth-routes.ts": 25,
