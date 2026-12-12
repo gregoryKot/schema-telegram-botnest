@@ -1,9 +1,8 @@
 // Шаг начала слотов: настройка читается строго (мусор = нет настройки), а
-// перерыв вокруг брони вводится только при явном шаге.
+// шаг по умолчанию — 60 минут.
 import {
   SLOT_STEP_KEY,
-  bookingPadMin,
-  bufferPadMin,
+  effectiveStepMin,
   resolveSlotStep,
   saveSlotStep,
 } from './slot-step';
@@ -41,34 +40,10 @@ describe('resolveSlotStep', () => {
   });
 });
 
-describe('bufferPadMin', () => {
-  const rule = { sessionDuration: 50, bufferMin: 10 };
-  it('без явного шага — 0, с шагом — bufferMin правила', () => {
-    expect(bufferPadMin(rule, null)).toBe(0);
-    expect(bufferPadMin(rule, 30)).toBe(10);
-  });
-});
-
-describe('bookingPadMin', () => {
-  it('без настройки — 0, правила не читаются', async () => {
-    const prisma = prismaWith(null);
-    await expect(bookingPadMin(prisma, 50)).resolves.toBe(0);
-    expect(prisma.availabilityRule.findMany).not.toHaveBeenCalled();
-  });
-
-  it('с шагом — наибольший bufferMin правил этой длительности', async () => {
-    const prisma = prismaWith('30', [
-      { sessionDuration: 50, bufferMin: 10 },
-      { sessionDuration: 50, bufferMin: 15 },
-    ]);
-    await expect(bookingPadMin(prisma, 50)).resolves.toBe(15);
-    expect(prisma.availabilityRule.findMany).toHaveBeenCalledWith({
-      where: { isActive: true, sessionDuration: 50 },
-    });
-  });
-
-  it('с шагом, но правил такой длительности нет — 0', async () => {
-    await expect(bookingPadMin(prismaWith('30', []), 15)).resolves.toBe(0);
+describe('effectiveStepMin', () => {
+  it('без выбора — 60, выбранный — как есть', () => {
+    expect(effectiveStepMin(null)).toBe(60);
+    expect(effectiveStepMin(15)).toBe(15);
   });
 });
 
