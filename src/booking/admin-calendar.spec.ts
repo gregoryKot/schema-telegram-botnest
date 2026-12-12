@@ -412,3 +412,21 @@ describe('buildAdminCalendar — past, сортировка, диапазон д
     ]);
   });
 });
+
+describe('buildAdminCalendar — шаг начала слотов', () => {
+  const startsOf = (days: ReturnType<typeof buildAdminCalendar>) =>
+    days[0].cells.filter((c) => c.state === 'free').map((c) => c.startsAt);
+
+  it('шаг 30: ячейки правила каждые 30 мин', () => {
+    const starts = startsOf(base({ stepMin: 30 }));
+    expect(starts).toContain('2026-07-13T09:00:00.000Z');
+    expect(starts).toContain('2026-07-13T09:30:00.000Z');
+    expect(starts).toContain('2026-07-13T10:00:00.000Z');
+  });
+
+  it('без шага — прежняя сетка 50+10, ячейки только на целые часы', () => {
+    const starts = startsOf(base());
+    expect(starts).toContain('2026-07-13T09:00:00.000Z');
+    expect(starts).not.toContain('2026-07-13T09:30:00.000Z');
+  });
+});
