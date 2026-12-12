@@ -35,8 +35,8 @@ describe.each([
   it('путь терапии: критерии боксов 5.5 и 5.7 и три шага Здорового Взрослого', () => {
     const phase = (id: string) =>
       buildPhaseGuides(tr).find((p) => p.id === id)!;
-    expect(phase('safety').transition?.join(' ')).toContain('языком схем');
+    expect(phase('safety').transition?.join(' ')).toContain('языке схем');
     expect(phase('healing').transition?.join(' ')).toContain('задним числом');
-    expect(phase('managing').tasks?.join(' ')).toContain('переатрибуцией');
+    expect(phase('managing').tasks?.join(' ')).toContain('заново объясняя причины');
   });
 });
