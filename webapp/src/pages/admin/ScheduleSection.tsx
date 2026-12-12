@@ -1,13 +1,12 @@
-// Вкладка «Запись» → блок «Расписание»: недельные правила (когда вообще
-// открыта запись) + календарь конкретных дней (точечные правки поверх них).
-// ScheduleManager вынесен сюда из BookingSection.tsx — тот упирался в потолок
-// размера файла (правило №10 CLAUDE.md).
+// Вкладка «Запись» → «Расписание»: пояс, шаг слотов, календарь дней (точечные
+// правки) и недельные правила (когда открыта запись); вынесено из BookingSection.tsx.
 import { useState } from 'react';
 import { api } from '../../api';
 import type { AvailabilityRule } from '../../api';
 import { card, btn, btnGhost } from './shared';
 import { CalendarWeek } from './calendar/CalendarWeek';
 import { ScheduleTimezonePicker } from './ScheduleTimezonePicker';
+import { ScheduleSlotStepPicker } from './ScheduleSlotStepPicker';
 
 const DAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const DAYS_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -25,7 +24,7 @@ export function ScheduleSection({
   const [end, setEnd] = useState('19:00');
   const [duration, setDuration] = useState(50);
   const [buffer, setBuffer] = useState(10);
-  // Смена пояса меняет правила и якорь календаря — календарь перечитываем.
+  // Смена пояса или шага меняет сетку календаря — перечитываем его.
   const [tzVersion, setTzVersion] = useState(0);
 
   const add = async () => {
@@ -45,6 +44,7 @@ export function ScheduleSection({
         Недельные правила задают базовое расписание, календарь ниже — точечные правки по дням.
       </p>
       <ScheduleTimezonePicker adminKey={adminKey} onSaved={() => { setTzVersion(v => v + 1); onChange(); }} />
+      <ScheduleSlotStepPicker adminKey={adminKey} onSaved={() => setTzVersion(v => v + 1)} />
       <CalendarWeek key={tzVersion} adminKey={adminKey} />
       <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginTop: 24, marginBottom: 12 }}>Недельные правила</h3>
       {/* Сбой ≠ пусто: «правил нет» на отказе загрузки провоцирует пересоздать расписание. */}
