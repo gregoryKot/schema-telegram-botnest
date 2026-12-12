@@ -246,7 +246,7 @@ describe('createBookingGuarded — занятость календаря', () =>
       createBookingGuarded({ ...made.deps, calendar }, {} as never, LEAD),
     ).resolves.toEqual({ id: 7 });
     expect(calendar.getBusyTimes).toHaveBeenCalledWith(
-      LEAD.startsAt,
+      new Date(LEAD.startsAt.getTime() - 15 * 60_000), // зазор, slot-gap.ts
       new Date(LEAD.startsAt.getTime() + 15 * 60_000),
     );
   });

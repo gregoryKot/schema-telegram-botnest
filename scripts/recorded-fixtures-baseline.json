@@ -46,8 +46,11 @@
     "reason": "Только шлёт REPORT и передаёт текст ответа в parseBusy (caldav-busy.ts) — сам не разбирает XML, делегирует. Классифицирован отдельно, т.к. подпадает под явный путь caldav-*.ts."
   },
   "src/booking/caldav-busy.ts": {
-    "status": "exempt",
-    "reason": "REPORT calendar-query (занятость) с прода не записывался — parseBusy покрыт исчерпывающей ТАБЛИЦЕЙ синтетических VEVENT по RFC 5545 (TZID, VALUE=DATE, DURATION, RRULE, unfolding), но ни один кейс не сверен с живым ответом iCloud."
+    "status": "recorded",
+    "fixtures": [
+      "icloud-report-travel-time.xml"
+    ],
+    "spec": "src/booking/caldav-travel.spec.ts"
   },
   "src/booking/caldav-discovery.ts": {
     "status": "recorded",
@@ -245,5 +248,12 @@
   "src/utils/crypto-keys.ts": {
     "status": "exempt",
     "reason": "Не разбирает ничего присланного извне: HMAC собственного значения (нормальной формы контакта клиента для ключа ClientMeeting) под серверным ENCRYPTION_KEY. Гейт видит createHmac( — сигнал проверки чужой подписи, но площадки и её ответа здесь нет, записывать нечего."
+  },
+  "src/booking/caldav-travel.ts": {
+    "status": "recorded",
+    "fixtures": [
+      "icloud-report-travel-time.xml"
+    ],
+    "spec": "src/booking/caldav-travel.spec.ts"
   }
 }
