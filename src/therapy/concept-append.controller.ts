@@ -1,6 +1,7 @@
 import { Body, Controller, Param, Post, Req, UseGuards } from '@nestjs/common';
 import type { AuthRequest } from '../api/request-utils';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccountService } from '../bot/account.service';
 import { TherapyRelationsService } from './therapy-relations.service';
@@ -18,7 +19,7 @@ import { relationForbidden, therapistConceptKey } from './concept-access';
 // Доступ — роль THERAPIST и активная связь с клиентом (concept-access.ts).
 // Ответ — та же форма, что у POST conceptualization/:clientId (поля и история).
 @Controller('api/therapy')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class ConceptAppendController {
   constructor(
     private readonly prisma: PrismaService,

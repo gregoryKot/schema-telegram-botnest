@@ -13,6 +13,7 @@ import {
   type AuthRequest,
 } from '../api/request-utils';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { FormerClientRefGuard } from './client-ref.guard';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccountService } from '../bot/account.service';
 import { TherapyRelationsService } from './therapy-relations.service';
@@ -32,7 +33,7 @@ const parseId = (raw: string): number => parseIdShared(raw, { int32: true });
 // ручка не зовёт ClientData/Diary-сервисы. Чужой терапевт и не-бывший клиент —
 // 404 (assertFormerClient внутри assertHasClient(…, former)).
 @Controller('api/therapy/former-clients')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, FormerClientRefGuard)
 export class FormerClientsController {
   constructor(
     private readonly prisma: PrismaService,

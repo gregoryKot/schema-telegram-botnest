@@ -6,6 +6,8 @@ import { MODE_MAP_SCHEMA } from './client-mode-map';
 /** Объект карточки клиента для общего поиска кабинета (⌘K): только заголовок, без полного текста. */
 export interface CaseworkTitle {
   clientId: string;
+  /** Код карточки (urlCode): адрес клиента вместо id (Т8). */
+  urlCode: string;
   kind: 'plan' | 'task' | 'map';
   id: number;
   title: string;
@@ -32,10 +34,15 @@ export async function caseworkTitles(
 ): Promise<CaseworkTitle[]> {
   const relations = await prisma.therapyRelation.findMany({
     where: { therapistId, status: 'active' },
-    select: { id: true, clientId: true },
+    select: { id: true, clientId: true, urlCode: true },
   });
   const ids = relations.map((r) => r.clientId ?? -BigInt(r.id));
   if (!ids.length) return [];
+  const codeOf = new Map(relations.map((r, i) => [String(ids[i]), r.urlCode]));
+  const client = (id: bigint) => ({
+    clientId: String(id),
+    urlCode: codeOf.get(String(id)) ?? '',
+  });
   const [plans, tasks, maps] = await Promise.all([
     prisma.therapyPlanItem.findMany({
       where: { therapistId, clientId: { in: ids }, status: { not: 'dropped' } },
@@ -58,19 +65,19 @@ export async function caseworkTitles(
   ]);
   const out: CaseworkTitle[] = [
     ...plans.map((p) => ({
-      clientId: String(p.clientId),
+      ...client(p.clientId),
       kind: 'plan' as const,
       id: p.id,
       title: headingOf(decrypt(p.text) ?? p.text),
     })),
     ...tasks.map((t) => ({
-      clientId: String(t.userId),
+      ...client(t.userId),
       kind: 'task' as const,
       id: t.id,
       title: headingOf(decrypt(t.text) ?? t.text),
     })),
     ...maps.map((m) => ({
-      clientId: String(m.clientId),
+      ...client(m.clientId),
       kind: 'map' as const,
       id: m.id,
       title: headingOf(decryptRecord(m, MODE_MAP_SCHEMA).title),

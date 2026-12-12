@@ -21,6 +21,8 @@ import { attachOfflineCard } from './therapy-invite-attach';
 export interface CardClaimView {
   /** Аккаунт, который ввёл код (bigint → JSON, utils/bigint-json.ts). */
   clientId: bigint;
+  /** Код связи этого аккаунта (urlCode): им фронт адресует `card-claims/:clientId` вместо id (Т8). */
+  clientUrlCode: string;
   /** Как психолог видит этот аккаунт в списке: своё имя для него или имя аккаунта. */
   clientName: string | null;
   cardId: number;
@@ -82,6 +84,7 @@ export async function listCardClaims(
     .filter((r) => cardName.has(r.attachToId as number))
     .map((r) => ({
       clientId: r.clientId as bigint,
+      clientUrlCode: r.urlCode,
       clientName: decryptName(r.clientAlias) ?? r.client?.firstName ?? null,
       cardId: r.attachToId as number,
       cardName: cardName.get(r.attachToId as number) ?? null,

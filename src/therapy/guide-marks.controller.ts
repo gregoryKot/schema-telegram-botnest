@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { parseId, uid, type AuthRequest } from '../api/request-utils';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { AccountService } from '../bot/account.service';
 import { GuideMarksService } from './guide-marks.service';
 import {
@@ -23,7 +24,7 @@ import { relationForbidden, therapistConceptKey } from './concept-access';
 // Отметки «Про клиента» из «Справочника» (#1484). Доступ — роль THERAPIST и
 // активная связь с клиентом (concept-access.ts), как у ручек холста.
 @Controller('api/therapy/guide-marks')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class GuideMarksController {
   constructor(
     private readonly marks: GuideMarksService,

@@ -12,6 +12,7 @@ import { PersistentThrottleLimit } from '../api/persistent-throttle-limit';
 import { uid } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { TherapyClientDataService } from './therapy-client-data.service';
 import { AccountService } from '../bot/account.service';
 
@@ -23,7 +24,7 @@ interface AuthRequest extends Request {
 // Остаток после распила (642 строки → therapy-*.controller.ts): срезы данных
 // клиента для терапевта — YSQ-запрос, дневник, заметки по схемам/режимам, история.
 @Controller('api/therapy')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class TherapyController {
   constructor(
     private readonly clientDataService: TherapyClientDataService,

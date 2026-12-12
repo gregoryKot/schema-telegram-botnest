@@ -7,6 +7,7 @@ import { BotClientOverviewService } from '../../src/bot/bot.client-overview.serv
 import { NotificationService } from '../../src/notification/notification.service';
 import type { PrismaService } from '../../src/prisma/prisma.service';
 import { getFormerTherapistInfo } from '../../src/therapy/former-therapist-info';
+import { resolveClientCodes } from '../../src/therapy/client-ref';
 import { TherapyClientDataService } from '../../src/therapy/therapy-client-data.service';
 import { TherapyNotesService } from '../../src/therapy/therapy-notes.service';
 import { TherapyRelationsService } from '../../src/therapy/therapy-relations.service';
@@ -65,6 +66,22 @@ export const THERAPY_SCENARIOS: Scenario[] = [
         );
       }
       return card;
+    },
+  },
+  {
+    name: 'client-ref-code',
+    title: 'Код карточки → id клиента (ClientRefGuard, каждая ручка карточки)',
+    run: async ({ prisma, therapistId, heavyClientId, heavyClientCode }) => {
+      const ids = await resolveClientCodes(
+        prisma,
+        therapistId,
+        [heavyClientCode],
+        'active',
+      );
+      if (ids.get(heavyClientCode) !== heavyClientId) {
+        throw new Error('client-ref-code: код не привёл к тяжёлому клиенту');
+      }
+      return ids;
     },
   },
   ...EXTRA_SCENARIOS,
