@@ -70,11 +70,11 @@ describe('e2e smoke: план работы с клиентом — ownership', (
   it('терапевт видит свой пункт открытым текстом, в базе текст зашифрован', async () => {
     const res = await agentAs(T1).get(`/api/therapy/plan/${C1}`);
     expect(res.status).toBe(200);
+    expect(res.body[0]).not.toHaveProperty('clientId'); // Т8 (В)
     expect(res.body).toEqual([
       expect.objectContaining({
         ...item,
         id: itemId,
-        clientId: String(C1),
         status: 'planned',
         position: 0,
         sourceAddress: 'schema:abandonment/cognitive',

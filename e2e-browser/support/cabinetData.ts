@@ -8,7 +8,6 @@ import type { UserTask } from '../../shared/src/apiTypes';
 import type { ClientConceptualization } from '../../webapp/src/api.types';
 import { CABINET_FIXTURES, OFFLINE_CLIENT } from './therapistCabinet';
 
-const id = OFFLINE_CLIENT.telegramId;
 const ref = OFFLINE_CLIENT.urlCode; // адрес клиента в пути — код карточки (Т8)
 const T = '2026-11-01T09:00:00.000Z';
 
@@ -62,31 +61,23 @@ export const CABINET_DATA_SEED: Record<
 
 const db = 'id строки: его выдаёт база';
 const at = 'время записи';
-const pair = 'номера терапевта и клиента кейса: свои у каждой ручки';
 /** Поля, которые сверка сравнивает по типу (путь: `*` — элемент массива). */
 export const CABINET_DATA_VOLATILE: Record<string, Record<string, string>> = {
   [`GET /api/therapy/tasks/client/${ref}`]: {
     '*.id': db,
-    '*.userId': pair,
-    '*.assignedBy': pair,
     '*.createdAt': at,
   },
   [`GET /api/therapy/notes/${ref}`]: {
     'notes.*.id': db,
-    'notes.*.therapistId': pair,
-    'notes.*.clientId': pair,
     'notes.*.createdAt': at,
   },
   [`GET /api/therapy/plan/${ref}`]: {
     '*.id': db,
-    '*.clientId': pair,
     '*.createdAt': at,
     '*.updatedAt': at,
   },
   [`GET /api/therapy/conceptualization/${ref}`]: {
     id: db,
-    therapistId: pair,
-    clientId: pair,
     updatedAt: at,
   },
 };
@@ -96,8 +87,6 @@ const notes: TherapistNotesPage = {
   notes: [
     {
       id: 1,
-      therapistId: 2,
-      clientId: id,
       date: '2026-11-01',
       text: DATA_NOTE_TEXT,
       work: [],
@@ -112,7 +101,6 @@ const notes: TherapistNotesPage = {
 const plan: PlanItem[] = [
   {
     id: 1,
-    clientId: String(id),
     rubric: 'between',
     text: DATA_PLAN_TEXT,
     status: 'planned',
@@ -129,8 +117,6 @@ const plan: PlanItem[] = [
 
 const concept: ClientConceptualization = {
   id: 1,
-  therapistId: 2,
-  clientId: id,
   schemaIds: ['defectiveness'],
   modeIds: ['punitive_critic'],
   concernIds: [],
@@ -157,8 +143,7 @@ export const CABINET_DATA_FIXTURES: Record<string, unknown> = {
   [`GET /api/therapy/tasks/client/${ref}`]: [
     {
       id: 1,
-      userId: id,
-      assignedBy: 2,
+      assignedBy: 'therapist',
       type: 'custom',
       text: DATA_TASK_TEXT,
       targetDays: null,

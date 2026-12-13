@@ -13,7 +13,7 @@ import { api, reportClientError } from '../../api';
 const getTasks = api.getTasks as unknown as ReturnType<typeof vi.fn>;
 
 const task = (o: Partial<UserTask>): UserTask => ({
-  id: 1, userId: 1, assignedBy: 9, type: 'custom', text: 'x', targetDays: null, needId: null,
+  id: 1, assignedBy: 9, type: 'custom', text: 'x', targetDays: null, needId: null,
   dueDate: null, done: null, completedAt: null, createdAt: '2026-11-05T10:00:00.000Z', ...o,
 });
 

@@ -136,7 +136,7 @@ describe('SchemaInfoSheet — CTA теста YSQ (состояние из localS
   // о нём сказано, а не только в блоке «От терапевта».
   it('открытое задание «пройти тест» от терапевта — подпись «Терапевт просит пройти»', async () => {
     vi.spyOn(api, 'getTasks').mockResolvedValue([
-      { id: 1, userId: 1, assignedBy: 9, type: 'ysq_test', text: 'Пройти тест на схемы', targetDays: null,
+      { id: 1, assignedBy: 9, type: 'ysq_test', text: 'Пройти тест на схемы', targetDays: null,
         needId: null, dueDate: null, done: null, completedAt: null, createdAt: '2026-11-01T00:00:00Z' },
     ]);
     renderSheet();

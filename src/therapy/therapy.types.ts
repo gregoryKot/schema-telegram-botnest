@@ -5,7 +5,7 @@ export interface TherapyRelationInfo {
   role: 'therapist' | 'client';
   status: string;
   partnerName: string | null;
-  partnerId: bigint | null;
+  therapistChatUrl?: string | null; // клиенту: чат с терапевтом, null — нет Telegram (Т8)
   code: string;
   nextSession: string | null;
   meetingDays: number[]; // клиенту — дни встреч связи, терапевту — []

@@ -16,7 +16,6 @@ afterEach(cleanup);
 
 const task = (over: Partial<UserTask>): UserTask => ({
   id: 1,
-  userId: 1,
   assignedBy: 9,
   type: YSQ_TASK_TYPE,
   text: 'Пройти тест на схемы',

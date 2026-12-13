@@ -9,7 +9,6 @@ const rel = (
   role,
   status: 'active',
   partnerName: 'X',
-  partnerId: '1',
   code: 'C',
   nextSession: null,
   ...extra,

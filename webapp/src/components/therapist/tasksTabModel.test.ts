@@ -3,7 +3,7 @@ import type { UserTask } from '../../api';
 import { splitTasks, taskDueLabel } from './tasksTabModel';
 
 const task = (id: number, over: Partial<UserTask> = {}): UserTask => ({
-  id, userId: 7, assignedBy: 1, type: 'custom', text: `t${id}`, targetDays: null, needId: null,
+  id, assignedBy: 1, type: 'custom', text: `t${id}`, targetDays: null, needId: null,
   dueDate: null, done: null, completedAt: null, createdAt: '2026-11-01T10:00:00.000Z', ...over,
 });
 

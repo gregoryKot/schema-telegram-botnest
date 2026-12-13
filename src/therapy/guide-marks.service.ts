@@ -32,7 +32,6 @@ const GUIDE_MARK_SCHEMA: EncryptSchema = {
 
 export interface GuideMarkView {
   id: number;
-  clientId: string;
   /** Адрес после реестра переименований; не находит текста на сайте — «раздел изменился». */
   address: string;
   note: string | null;
@@ -62,7 +61,6 @@ function toView(row: GuideMark): GuideMarkView {
   const r = decryptRecord(row, GUIDE_MARK_SCHEMA);
   return {
     id: r.id,
-    clientId: String(r.clientId),
     address: normalizeGuideAddress(r.address),
     note: r.note,
     snapshot: r.snapshot,

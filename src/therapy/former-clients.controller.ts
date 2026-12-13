@@ -100,18 +100,16 @@ export class FormerClientsController {
     @Param('clientId') c: string,
     @Param('mapId') mapId: string,
   ) {
-    const k = await this.key(req, c);
-    const map = await this.modeMaps
-      .getModeMap(k.therapistId, parseId(mapId), true)
-      .catch((e: unknown) => {
-        if (e instanceof Error && e.message === 'Not found')
-          throw new NotFoundException();
-        throw e;
-      });
+    const { therapistId: tid, clientId: cid } = await this.key(req, c);
+    const id = parseId(mapId);
     // Карта другого клиента этого терапевта по чужому :clientId не открывается.
-    if (String((map as { clientId: bigint }).clientId) !== String(k.clientId))
-      throw new NotFoundException();
-    return map;
+    const own = await this.modeMaps.listModeMaps(tid, cid, true);
+    if (!own.some((m) => m.id === id)) throw new NotFoundException();
+    return this.modeMaps.getModeMap(tid, id, true).catch((e: unknown) => {
+      if (e instanceof Error && e.message === 'Not found')
+        throw new NotFoundException();
+      throw e;
+    });
   }
 
   @Get(':clientId/plan')

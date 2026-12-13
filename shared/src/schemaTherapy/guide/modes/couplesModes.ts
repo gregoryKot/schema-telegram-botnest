@@ -1,9 +1,7 @@
 import { healthyAdultMore as healthyAdultBase } from './healthyAdultArntz';
 import { detachedMore as detachedBase } from './detachedProtectorArntz';
 import { punitiveMore as punitiveBase } from './punitiveCriticArntz';
-import { vulnerableChildMore as vulnerableBase } from './vulnerableChildRoediger';
 import { angryChildMoreBpd as angryBase } from './angryChildBpd';
-import { undisciplinedMore as undisciplinedBase } from './undisciplinedChildMore';
 import { demandingCriticFarrell as demandingBase } from './criticFarrell';
 import { CRITIC_HEALTHY_PART, CRITIC_HEALTHY_REF } from './modeGroupShared';
 
@@ -30,17 +28,11 @@ export const demandingCriticFarrell: string[] = [
   CRITIC_HEALTHY_PART,
 ];
 
-export const vulnerableChildMore: string[] = [
-  ...vulnerableBase,
-  'Шесть базовых эмоций Экмана сводятся к двум детским режимам [Симеоне-ДиФранческо, гл. 8]: страх и печаль — Уязвимый Ребёнок (болит привязанность), гнев и отвращение — Сердитый (задет запрос на самоутверждение). Доступ к эмоции открывает вопрос «что чувствуешь в груди или животе?». Режимы — плавный спектр, обе системы бывают активны сразу.',
-];
+export { vulnerableChildMore } from './moreSplitCouples';
 
 export const angryChildMoreBpd: string[] = [
   ...angryBase,
   'Гнев и отвращение — Сердитый Ребёнок: задет запрос на самоутверждение; страх и печаль — Уязвимый [Симеоне-ДиФранческо, гл. 8]. Это спектр, а не две коробки; чтобы выйти на эмоцию, спрашивают о теле — что в груди или животе.',
 ];
 
-export const undisciplinedMore: string[] = [
-  ...undisciplinedBase,
-  'Импульсивный и Недисциплинированный Ребёнок растут из баловства или перегрузки ответственностью, а не из наказания за чувства [Симеоне-ДиФранческо, гл. 9]. Терапевт — «добросовестный родитель»: признаёт потребность, сомневается в способе, эмпатически ставит границы. За «хочу измениться, но не делаю» может стоять Упрямый Ребёнок: его называют и приглашают отказаться от упрямства, чтобы получить помощь.',
-];
+export { undisciplinedMore } from './moreSplitCouples';

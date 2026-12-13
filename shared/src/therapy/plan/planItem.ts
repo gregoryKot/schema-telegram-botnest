@@ -60,7 +60,6 @@ export interface PlanSource {
 
 export interface PlanItem {
   id: number;
-  clientId: string;
   rubric: PlanRubric;
   text: string;
   status: PlanStatus;

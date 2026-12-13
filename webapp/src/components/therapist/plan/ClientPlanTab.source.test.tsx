@@ -27,7 +27,6 @@ import { makeClientDetail } from '../clientDetail.test-helpers';
 
 const item: PlanItem = {
   id: 1,
-  clientId: '7',
   rubric: 'safety',
   text: 'Договориться о плане на случай кризиса',
   status: 'planned',

@@ -32,7 +32,6 @@ export function toView(
   const r = decryptRecord(row, PLAN_SCHEMA);
   return {
     id: r.id,
-    clientId: String(r.clientId),
     rubric: r.rubric,
     text: r.text,
     status: r.status,
