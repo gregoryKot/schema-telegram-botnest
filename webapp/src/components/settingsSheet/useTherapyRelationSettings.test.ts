@@ -29,7 +29,7 @@ import { api, reportClientError } from '../../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const REL: TherapyRelationInfo = {
-  role: 'client', status: 'active', partnerName: 'Анна', partnerId: 4300000000001,
+  role: 'client', status: 'active', partnerName: 'Анна', therapistChatUrl: 'tg://user?id=4300000000001',
   code: 'ABCDEF123456', nextSession: null, meetingDays: [],
 };
 
