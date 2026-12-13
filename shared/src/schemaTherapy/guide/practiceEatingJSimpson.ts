@@ -5,7 +5,7 @@ export const buildPracticeEatingJSimpson: PracticeNotesBuilder = (tr) => [
   {
     id: 'healthy_adult_messages',
     group: 'method',
-    title: 'Что сказать Уязвимому Ребёнку',
+    title: 'Послания Здорового Взрослого по схемам',
     summary:
       'Что Здоровый Взрослый говорит Уязвимому Ребёнку, зависит от схемы: одни и те же слова подходят не всем. Список из группового пособия для РПП — ориентир, а не сценарий.',
     points: [
