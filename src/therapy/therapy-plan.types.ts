@@ -32,7 +32,6 @@ export interface PlanSource {
 /** Пункт плана в ответе API: одна форма у списка, создания и правки. */
 export interface PlanItemView {
   id: number;
-  clientId: string;
   rubric: string;
   text: string;
   status: string;

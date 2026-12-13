@@ -8,6 +8,7 @@ import { clientModeMap, MODE_MAP_SCHEMA } from './client-mode-map';
 import { listClientMaps } from './client-map-visibility';
 import { normalizeModeMapKind } from './mode-map-kinds';
 import { MODE_MAP_LIST_SELECT, toModeMapListItem } from './mode-map-list';
+import { withoutPairIds } from './pair-ids';
 
 // Declarative encryption schemas — single source of truth, so a newly added
 // free-text field can't silently end up in plaintext (just add it here).
@@ -48,7 +49,7 @@ export class ModeMapsService {
       (row as { clientId: bigint }).clientId,
       former,
     );
-    return decryptRecord(row, MODE_MAP_SCHEMA);
+    return withoutPairIds(decryptRecord(row, MODE_MAP_SCHEMA));
   }
 
   async createModeMap(
@@ -67,7 +68,8 @@ export class ModeMapsService {
         ...encryptRecord({ title }, MODE_MAP_SCHEMA),
       },
     });
-    return decryptRecord({ ...row, nodes: [], edges: [] }, MODE_MAP_SCHEMA);
+    const map = { ...row, nodes: [], edges: [] };
+    return withoutPairIds(decryptRecord(map, MODE_MAP_SCHEMA));
   }
 
   async updateModeMap(
@@ -99,7 +101,7 @@ export class ModeMapsService {
       where: { id: mapId },
       data: encryptRecord(fields, MODE_MAP_SCHEMA),
     });
-    return decryptRecord(row, MODE_MAP_SCHEMA);
+    return withoutPairIds(decryptRecord(row, MODE_MAP_SCHEMA));
   }
 
   async deleteModeMap(therapistId: bigint, mapId: number) {

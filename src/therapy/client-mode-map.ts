@@ -11,6 +11,7 @@ import {
   NeedPeriod,
   readNeedLinks,
 } from './concept-need-links';
+import { withoutPairIds } from './pair-ids';
 
 /** Оценки одной потребности на карте клиента: без заметок листа. */
 export interface ClientNeedRating {
@@ -92,7 +93,7 @@ export async function clientModeMapView(
       })
     : null;
   return {
-    ...map,
+    ...withoutPairIds(map),
     edges,
     nodes: Array.isArray(nodes) ? nodes.map(clientNode) : nodes,
     needRatings: clientNeedRatings(readNeedLinks(concept?.needLinks)),

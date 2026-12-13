@@ -13,7 +13,6 @@ const rel = (role: 'client' | 'therapist'): TherapyRelationInfo => ({
   role,
   status: 'active',
   partnerName: 'Анна',
-  partnerId: 42,
   code: 'ABC123',
   nextSession: null,
 });

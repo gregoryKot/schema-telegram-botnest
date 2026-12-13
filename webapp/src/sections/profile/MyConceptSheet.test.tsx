@@ -33,7 +33,7 @@ import { CLIENT_CONCEPT_OPENED_EVENT } from '../../../../shared/src/share/analyt
 import { myConceptDates } from './myConceptModel';
 
 const relation = (conceptSharedAt: string | null): TherapyRelationInfo => ({
-  role: 'client', status: 'active', partnerName: 'Мария', partnerId: 9, code: 'ABC',
+  role: 'client', status: 'active', partnerName: 'Мария', code: 'ABC',
   nextSession: null, conceptSharedAt,
 });
 const shared = {
