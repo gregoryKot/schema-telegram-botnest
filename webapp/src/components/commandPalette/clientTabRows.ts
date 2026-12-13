@@ -21,7 +21,7 @@ const TABS = CLIENT_TAB_LABELS.filter(([tab]) => tab !== 'overview');
 function tabRowsOf(c: TherapyClientSummary, run: PaletteInput['run']): CmdRow[] {
   const name = clientDisplayName(c);
   return [...TABS.map(([tab, label]): CmdRow => ({
-    key: `client-tab:${c.telegramId}:${tab}`, kind: 'client_tab', group: CLIENT_TAB_GROUP, label: `${name} · ${label}`,
+    key: `client-tab:${clientRef(c)}:${tab}`, kind: 'client_tab', group: CLIENT_TAB_GROUP, label: `${name} · ${label}`,
     sub: 'Открыть вкладку', mark: clientMark(c), search: `${name} ${label}`,
     action: () => run.path(clientCardPath(clientRef(c), tab)),
   })), clientPathRow(c, run)];

@@ -8,6 +8,7 @@ import { IsString, Matches } from 'class-validator';
  * расширение диапазона не округлило id; число старых клиентов → строка.
  * Формат тот же, что у parseClientId: минус — только у виртуального клиента
  * (-TherapyRelation.id). Разбор в bigint — в контроллере, parseClientId.
+ * Код карточки (8 букв) сюда не доходит: его до валидации меняет ClientRefGuard.
  */
 export const ClientIdField = () =>
   applyDecorators(
