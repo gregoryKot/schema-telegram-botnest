@@ -1512,6 +1512,7 @@
   "src/booking/caldav-empty-guard.ts": 24,
   "src/booking/caldav-event-end.ts": 72,
   "src/booking/caldav-event.util.ts": 120,
+  "src/booking/caldav-fetch-error.ts": 18,
   "src/booking/caldav-health.ts": 170,
   "src/booking/caldav-owner-event.ts": 63,
   "src/booking/caldav-parse-skips.ts": 69,
