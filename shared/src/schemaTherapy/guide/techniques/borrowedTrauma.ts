@@ -87,7 +87,7 @@ export const buildBorrowedTraumaTechniques: TechniqueGuideBuilder = (tr) => [
     cautions:
       'Линия поднимает много сразу: на неё нужна целая сессия и время в конце, чтобы вернуться в сегодняшний день. Подробный рассказ о травме — отдельный этап метода, он требует подготовки терапевта.',
     evidence:
-      'Метаанализ Лели и соавторов (2019) показал, что нарративная экспозиционная терапия снижает симптомы посттравматического стресса. Изучали метод целиком; линия жизни — его первый шаг, отдельно её не проверяли.',
+      'Метаанализ Лели и соавторов (2019) показал, что нарративная экспозиционная терапия снижает симптомы посттравматического стресса. Изучали метод целиком; линия жизни — его первый шаг, и отдельно её в метаанализе не оценивали.',
     sources:
       'Schauer M., Neuner F., Elbert T. Narrative Exposure Therapy: A Short-Term Treatment for Traumatic Stress Disorders. 2nd ed. Hogrefe, 2011. Lely J. C. G. et al. The effectiveness of narrative exposure therapy: a review, meta-analysis and meta-regression analysis. European Journal of Psychotraumatology, 2019. Для детей: Луз К. и др., гл. 12 [Луз, гл. 12]',
   },
