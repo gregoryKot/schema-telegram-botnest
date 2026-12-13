@@ -88,6 +88,7 @@ export const PRACTICE_NOTE_LINKS_1: Record<string, NoteLinks> = {
       'demanding_critic',
     ],
     schemaIds: ['unrelenting_standards', 'self_sacrifice'],
+    techniques: ['mode_awareness_summary'],
   },
   difficult_client_my_coping: {
     modeIds: ['vulnerable_child'],
@@ -175,7 +176,7 @@ export const PRACTICE_NOTE_LINKS_1: Record<string, NoteLinks> = {
       'approval_seeking',
       'mistrust',
     ],
-    techniques: ['empathic_confrontation'],
+    techniques: ['empathic_confrontation', 'chairwork'],
   },
   therapist_mode_reset: {
     modeIds: [
