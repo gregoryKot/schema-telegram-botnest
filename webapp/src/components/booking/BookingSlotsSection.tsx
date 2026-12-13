@@ -4,6 +4,7 @@ import { trackGoalOnce } from '../../lib/metrika';
 import { TimeZonePicker } from './TimeZonePicker';
 import { edgeFadeMask, useStripEdges } from '../history/dayStrip';
 import { Chip } from './Chip';
+import { SlotHourPicker, type PickChip } from './SlotHourPicker';
 import { SignChip } from '../paper/SignChip';
 import { VY, type Tr } from './slotsCopy';
 import { fieldLabel as labelSt } from './fieldLabelStyle';
@@ -25,8 +26,7 @@ interface Props {
   paper?: boolean;
 }
 
-type ChipProps = { active: boolean; onClick: () => void; children: React.ReactNode };
-function PaperChip({ active, onClick, children }: ChipProps) {
+const PaperChip: PickChip = function PaperChip({ active, onClick, children }) {
   return <SignChip className="cbk-chip" label={children} on={active} onToggle={onClick} />;
 }
 
@@ -35,7 +35,6 @@ export function BookingSlotsSection({ slots, tz, onTzChange, day, onDayChange, s
   const Pick = paper ? PaperChip : Chip;
   const days = useMemo(() => groupByLocalDay(slots, tz), [slots, tz]);
   const dayList = [...days.keys()];
-  const daySlots = days.get(day) ?? [];
   const { ref: strip, edges, measure } = useStripEdges(dayList.length);
   const fade = paper ? undefined : edgeFadeMask(edges);
 
@@ -62,17 +61,11 @@ export function BookingSlotsSection({ slots, tz, onTzChange, day, onDayChange, s
         <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '0 0 8px' }}>
           {timeZoneCaption(tz, undefined, tr('твоему', 'вашему'))} <TimeZonePicker tz={tz} onChange={onTzChange} tr={tr} />
         </p>
-        <div className={paper ? 'u-wrap8 cbk-times' : 'pa-chips-line'}>
-          {daySlots.map((s) => (
-            <Pick key={s.startsAt} active={slot?.startsAt === s.startsAt} onClick={() => {
-              trackGoalOnce('booking_start');
-              trackGoalOnce('booking_time', { tz });
-              onSlotChange(s);
-            }}>
-              {localTimeLabel(s.startsAt, tz)}
-            </Pick>
-          ))}
-        </div>
+        <SlotHourPicker daySlots={days.get(day) ?? []} tz={tz} slot={slot} Pick={Pick} rowClass={paper ? 'u-wrap8 cbk-times' : 'pa-chips-line'} onPick={(s) => {
+          trackGoalOnce('booking_start');
+          trackGoalOnce('booking_time', { tz });
+          onSlotChange(s);
+        }} />
         {slot && mskHintLabel(slot.startsAt, tz) && (
           <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '8px 0 0' }}>
             {localTimeLabel(slot.startsAt, tz)} {mskHintLabel(slot.startsAt, tz)}

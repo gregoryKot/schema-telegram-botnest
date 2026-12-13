@@ -1,5 +1,5 @@
-// SlotService при явном шаге: бронь закрывает слоты вместе с перерывом
-// bufferMin с обеих сторон; без настройки — прежняя почасовая сетка.
+// SlotService: после брони клиента перерыва нет — следующий слот сразу;
+// зазор 15 мин — только после личного события календаря (slot-gap.ts).
 import { ConfigService } from '@nestjs/config';
 import { BookingStatus } from '@prisma/client';
 import { SlotService } from './slot.service';
@@ -7,7 +7,7 @@ import { SlotService } from './slot.service';
 const RULE = {
   id: 1,
   dayOfWeek: 1,
-  startHour: 10,
+  startHour: 9,
   startMinute: 0,
   endHour: 19,
   endMinute: 0,
@@ -18,7 +18,7 @@ const RULE = {
 };
 const MONDAY = new Date('2026-07-13T00:00:00Z');
 
-function makeService(step: string | null, bookings: any[]) {
+function makeService(step: string | null, bookings: any[], busy: any[] = []) {
   const prisma: any = {
     availabilityRule: { findMany: jest.fn(async () => [RULE]) },
     bookingSetting: {
@@ -27,60 +27,69 @@ function makeService(step: string | null, bookings: any[]) {
     slotOverride: { findMany: jest.fn(async () => []) },
     booking: { findMany: jest.fn(async () => bookings) },
   };
-  const calDav: any = { getBusyTimes: jest.fn(async () => []) };
-  const config = { get: () => undefined } as unknown as ConfigService;
+  const calDav: any = { getBusyTimes: jest.fn(async () => busy) };
+  const config = {
+    get: (k: string) => (k === 'CALENDAR_BLOCK_SLOTS' ? 'true' : undefined),
+  } as unknown as ConfigService;
   return new SlotService(prisma, calDav, config);
 }
 
-// Бронь 12:30 МСК (09:30Z), 50 мин.
+// Клиент 9:00–9:50 МСК (06:00Z), 50 мин.
 const BOOKING = {
-  startsAt: new Date('2026-07-13T09:30:00Z'),
+  startsAt: new Date('2026-07-13T06:00:00Z'),
   durationMin: 50,
   status: BookingStatus.CONFIRMED,
 };
 
-describe('SlotService.getSlots — шаг начала слотов', () => {
+describe('SlotService.getSlots — шаг начала слотов без перерыва после клиента', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-07-12T12:00:00Z'));
   });
   afterEach(() => jest.useRealTimers());
 
-  const hhmm = (slots: { startsAt: Date }[]) =>
-    slots.map((s) => s.startsAt.toISOString().slice(11, 16));
+  // Первый слот после 9:00 МСК, в UTC.
+  const firstAfter = (slots: { startsAt: Date }[]) =>
+    slots
+      .map((s) => s.startsAt.toISOString().slice(11, 16))
+      .filter((t) => t > '06:00')[0];
 
-  it('шаг 30: бронь 12:30–13:20 закрывает 12:00, 12:30, 13:00; 11:30 и 13:30 открыты (перерыв 10 мин)', async () => {
-    const got = hhmm(
-      await makeService('30', [BOOKING]).getSlots(MONDAY, MONDAY),
-    );
-    // МСК→UTC: 11:30=08:30, 12:00=09:00, 12:30=09:30, 13:00=10:00, 13:30=10:30.
-    expect(got).toContain('08:30');
-    expect(got).toContain('10:30');
-    for (const closed of ['09:00', '09:30', '10:00']) {
-      expect(got).not.toContain(closed);
-    }
-  });
+  it.each([
+    ['15', '07:00'],
+    ['30', '07:00'],
+  ])(
+    'шаг %s: после клиента 9:00–9:50 — сразу 10:00 МСК',
+    async (step, want) => {
+      const got = await makeService(step, [BOOKING]).getSlots(MONDAY, MONDAY);
+      expect(firstAfter(got)).toBe(want);
+    },
+  );
 
-  it('шаг 30: бронь 12:25 — слот 11:30–12:20 закрыт (зазор 5 мин < перерыва 10), 11:00 открыт', async () => {
-    // Слот и бронь не пересекаются, но зазор меньше bufferMin: закрывает только pad.
-    const near = { ...BOOKING, startsAt: new Date('2026-07-13T09:25:00Z') };
-    const got = hhmm(await makeService('30', [near]).getSlots(MONDAY, MONDAY));
-    expect(got).not.toContain('08:30');
-    expect(got).toContain('08:00');
-  });
-
-  it('без настройки: прежняя почасовая сетка, бронь 12:30 закрывает 12:00 и 13:00 (как раньше)', async () => {
-    const got = hhmm(
-      await makeService(null, [BOOKING]).getSlots(MONDAY, MONDAY),
-    );
-    expect(got).toEqual([
+  it('шаг не выбран: прежние почасовые слоты, бронь закрывает только 9:00', async () => {
+    const got = await makeService(null, [BOOKING]).getSlots(MONDAY, MONDAY);
+    // 10:00…18:00 МСК = 07:00…15:00Z.
+    expect(got.map((s) => s.startsAt.toISOString().slice(11, 16))).toEqual([
       '07:00',
       '08:00',
+      '09:00',
+      '10:00',
       '11:00',
       '12:00',
       '13:00',
       '14:00',
       '15:00',
     ]);
+  });
+
+  it('шаг 15: личное событие до 9:50 — первый слот 10:15 (зазор 15 остаётся)', async () => {
+    const personal = {
+      start: new Date('2026-07-13T06:00:00Z'),
+      end: new Date('2026-07-13T06:50:00Z'),
+    };
+    const got = await makeService('15', [], [personal]).getSlots(
+      MONDAY,
+      MONDAY,
+    );
+    expect(firstAfter(got)).toBe('07:15');
   });
 });

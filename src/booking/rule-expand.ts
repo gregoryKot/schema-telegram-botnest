@@ -1,5 +1,5 @@
 import { localMidnightUTC } from '../utils/tz';
-import { ruleStepMin } from './slot-step';
+import { effectiveStepMin } from './slot-step';
 
 // Развёртка AvailabilityRule в слоты одного календарного дня — общая для
 // публичного /slots, проверки брони и admin-calendar.ts (одна механика — один модуль).
@@ -17,13 +17,12 @@ export interface ExpandableRule {
   endHour: number;
   endMinute: number;
   sessionDuration: number;
-  bufferMin: number;
   timezone: string;
 }
 
 /**
  * Слоты правила на календарный день dateStr (YYYY-MM-DD, в зоне правила).
- * Шаг — stepMin из настройки (slot-step.ts), без неё sessionDuration+bufferMin;
+ * Шаг — stepMin из настройки (slot-step.ts), без неё DEFAULT_SLOT_STEP_MIN;
  * слот входит только если t+sessionDuration укладывается в конец окна.
  */
 export function expandRuleForDay(
@@ -35,7 +34,7 @@ export function expandRuleForDay(
   const slotStartMs =
     dayStartMs + (rule.startHour * 60 + rule.startMinute) * 60_000;
   const slotEndMs = dayStartMs + (rule.endHour * 60 + rule.endMinute) * 60_000;
-  const step = ruleStepMin(rule, stepMin) * 60_000;
+  const step = effectiveStepMin(stepMin) * 60_000;
   const sessionMs = rule.sessionDuration * 60_000;
 
   const slots: RuleSlot[] = [];

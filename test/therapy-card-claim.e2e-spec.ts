@@ -99,9 +99,12 @@ describe('e2e: код офлайн-карточки — записи тольк�
       clientAlias: null,
     });
     expect(list.some((c) => Number(c.telegramId) === card.neg)).toBe(true);
+    // Код связи Б — тот же, что в списке клиентов: им фронт отвечает вместо id (Т8).
+    const codeB = list.find((c) => Number(c.telegramId) === Number(B)).urlCode;
     expect(await claims()).toEqual([
       {
         clientId: Number(B),
+        clientUrlCode: codeB,
         clientName: 'Борис',
         cardId: card.cardId,
         cardName: 'Мария К.',
@@ -138,7 +141,7 @@ describe('e2e: код офлайн-карточки — записи тольк�
       expect((await as(TH).post(url, body)).status).toBe(status);
     expect(await clientView(B)).not.toContain('маркер-а');
 
-    const no = await as(TH).post(`/api/therapy/card-claims/${B}`, {
+    const no = await as(TH).post(`/api/therapy/card-claims/${codeB}`, {
       cardId: card.cardId,
       accept: false,
     });
