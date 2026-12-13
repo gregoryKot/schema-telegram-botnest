@@ -20,7 +20,7 @@ import {
   type GuideMarkArticleKind,
   type GuideMarkKind,
 } from './guide-mark-address';
-import { currentClientIds } from './guide-marks-current';
+import { currentClientIds, type MarkedClients } from './guide-marks-current';
 import { decryptConceptFields } from './concept-store';
 import { CONCEPT_COPING_STYLES } from './dto/concept-links.dto';
 import { GUIDE_MARK_FRAGMENT_MAX } from '../utils/text-limits';
@@ -121,7 +121,7 @@ export class GuideMarksService {
   async clientsWithAddress(
     therapistId: bigint,
     rawAddress: string,
-  ): Promise<string[]> {
+  ): Promise<MarkedClients> {
     const coping = copingAddress(rawAddress);
     if (coping) return this.clientsWithCoping(therapistId, coping);
     const { address } = guideMarkAddress(rawAddress);
@@ -137,7 +137,7 @@ export class GuideMarksService {
   private async clientsWithCoping(
     therapistId: bigint,
     { schemaId, style }: { schemaId: string; style: string },
-  ): Promise<string[]> {
+  ): Promise<MarkedClients> {
     const rows = await this.prisma.clientConceptualization.findMany({
       where: { therapistId },
       select: { clientId: true, schemaLinks: true },

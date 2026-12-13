@@ -12,6 +12,7 @@ export const THERAPIST_NAME = 'Марина';
 export const OFFLINE_CLIENT = {
   telegramId: -57,
   urlCode: 'ghjkmnpq',
+  offline: true,
   name: 'Елена',
   clientAlias: null,
   streak: 0,

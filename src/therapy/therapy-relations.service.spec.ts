@@ -1001,7 +1001,7 @@ describe('getClients — список клиентов терапевта', () =
 
   // Адрес карточки в кабинете — /cabinet/<urlCode>: без поля в ответе сайт
   // молча вернулся бы к числовому адресу, который у офлайн-клиента меняется.
-  it('отдаёт код адреса карточки и подключённому, и офлайн-клиенту', async () => {
+  it('отдаёт код адреса карточки и признак офлайн-карточки (Т8)', async () => {
     const at = new Date();
     const { service } = makeFullService(
       [
@@ -1028,9 +1028,11 @@ describe('getClients — список клиентов терапевта', () =
       [{ id: CLIENT, firstName: 'Аня' }],
     );
     const list = await service.getClients(T1);
-    expect(list.map((c) => [String(c.telegramId), c.urlCode])).toEqual([
-      [String(CLIENT), 'kdbgqafs'],
-      ['-2', 'mnpqrsgh'],
+    expect(
+      list.map((c) => [String(c.telegramId), c.urlCode, c.offline]),
+    ).toEqual([
+      [String(CLIENT), 'kdbgqafs', false],
+      ['-2', 'mnpqrsgh', true],
     ]);
   });
 
