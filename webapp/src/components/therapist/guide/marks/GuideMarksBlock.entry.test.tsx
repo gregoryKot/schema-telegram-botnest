@@ -12,7 +12,7 @@ vi.mock('./GuideForClientSheet', () => ({
 }));
 
 const mark = (id: number, address: string): GuideMark => ({
-  id, clientId: '11', address, note: null, snapshot: 'Сохранённый текст', createdAt: '', updatedAt: '',
+  id, address, note: null, snapshot: 'Сохранённый текст', createdAt: '', updatedAt: '',
 });
 const LIVE = listAddresses('mode').find((a) => a.endsWith('/goal'))!;
 const client = { id: '11' as never, name: 'Аня' };

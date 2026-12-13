@@ -82,8 +82,8 @@ describe('TherapyPathService', () => {
 
     const found = await service.get(T, C1);
     expect(found).toEqual(created);
+    expect(found).not.toHaveProperty('clientId'); // Т8 (В): id клиента не отдаётся
     expect(found).toMatchObject({
-      clientId: '7',
       startDate: '2026-11-02',
       templateId: 'general',
     });
