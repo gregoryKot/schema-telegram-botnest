@@ -1,4 +1,3 @@
-import type { UserId } from './userId';
 export interface Need {
   id: string;
   emoji: string;

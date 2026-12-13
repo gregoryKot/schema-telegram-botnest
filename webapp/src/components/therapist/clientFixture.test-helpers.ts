@@ -8,12 +8,15 @@ export const codeOf = (n: number | string): string => {
   return ((String(n).startsWith('-') ? 'n' : 'a').repeat(8) + digits).slice(-8);
 };
 
-export function makeClient(over: Partial<TherapyClientSummary> = {}): TherapyClientSummary {
+/** `telegramId` — только число фикстуры: из него код и признак офлайна; в объект не попадает. */
+export function makeClient(
+  { telegramId, ...over }: Partial<TherapyClientSummary> & { telegramId?: number | string } = {},
+): TherapyClientSummary {
   return {
-    telegramId: 7, urlCode: codeOf(7), name: null, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
+    urlCode: codeOf(7), name: null, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
     recentIndexHistory: [], relationCreatedAt: '2026-01-01T00:00:00.000Z', therapyStartDate: null,
     nextSession: null, meetingDays: [], schemaIds: [], ...over,
-    ...(over.telegramId != null && over.urlCode == null && { urlCode: codeOf(over.telegramId) }),
-    ...(over.telegramId != null && over.offline == null && Number(over.telegramId) < 0 && { offline: true }),
+    ...(telegramId != null && over.urlCode == null && { urlCode: codeOf(telegramId) }),
+    ...(telegramId != null && over.offline == null && Number(telegramId) < 0 && { offline: true }),
   };
 }

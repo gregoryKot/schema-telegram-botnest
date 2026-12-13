@@ -6,7 +6,7 @@
 // иначе фон читается сквозь оверлей (аудит 2026-09, находка — постоянный
 // блок «Помощь рядом» в PracticeSection оставался доступным под каталогом
 // практик). Сами оверлеи — вне этого компонента, поэтому inert их не трогает.
-import { lazy, Suspense, useEffect, type MutableRefObject } from 'react';
+import { lazy, Suspense, type MutableRefObject } from 'react';
 import { useLocation, type NavigateFunction } from 'react-router-dom';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { SectionSkeleton } from '../ShellSkeletons';
@@ -54,7 +54,7 @@ interface Props {
 
 export function AppSections({
   inert, therapistMode, pathname, section, needs, ratings,
-  displayName, navigate, openClientRef, clients, switchTherapistMode, therapistBackHandlerRef,
+  displayName, navigate, openClientRef, switchTherapistMode, therapistBackHandlerRef,
   setTherapistClients, setSection, ov, todayRefreshKey, userRole, profileRefreshKey,
   childhoodRatings, helpTasksKey, setHelpTasksKey,
 }: Props) {
