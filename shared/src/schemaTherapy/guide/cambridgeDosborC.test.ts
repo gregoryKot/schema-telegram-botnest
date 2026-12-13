@@ -56,8 +56,12 @@ describe.each([
   });
 
   it('техники: пункты досбора доходят до листа ровно один раз', () => {
-    expect(once(tech('mode_interview').more, 'ОКР [Кембридж, гл. 13, бокс 13.3]')).toBe(1);
-    expect(once(tech('mode_interview').more, 'Когда клиент узнаёт Защитника')).toBe(1);
+    expect(
+      once(tech('mode_interview').more, 'ОКР [Кембридж, гл. 13, бокс 13.3]'),
+    ).toBe(1);
+    expect(
+      once(tech('mode_interview').more, 'Когда клиент узнаёт Защитника'),
+    ).toBe(1);
     expect(once(tech('empathic_confrontation').more, 'слабительных')).toBe(1);
     expect(once(tech('empathic_confrontation').more, 'бокс 17.4')).toBe(2);
     expect(once(tech('imagery_rescripting').more, 'подметает пол')).toBe(1);
