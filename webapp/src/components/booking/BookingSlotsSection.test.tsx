@@ -3,7 +3,7 @@
 // дня через полночь — правило №25 CLAUDE.md); цели booking_day/booking_time
 // шлются через metrika.ts (trackGoalOnce), не window.ym напрямую.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import { BookingSlotsSection } from './BookingSlotsSection';
 import type { BookingSlot } from '../../api';
 
@@ -126,32 +126,29 @@ describe('BookingSlotsSection: лента дней визитки затухае
   });
 });
 
-describe('BookingSlotsSection: часы-чипы', () => {
+describe('BookingSlotsSection: сетка времени по частям дня', () => {
   const at = (hm: string): BookingSlot => ({ startsAt: `2026-12-14T${hm}:00Z`, endsAt: `2026-12-14T${hm}:50Z`, durationMin: 50 });
-  // МСК = UTC+3: 07:xxZ → 10:xx, 09:00Z → 12:00.
-  const step15 = ['07:00', '07:15', '07:30', '07:45', '09:00'].map(at);
-  const times = () => screen.getAllByRole('button').map((b) => b.textContent).filter((t) => /^\d{2}(:\d{2}| ч)$/.test(t ?? ''));
+  // МСК = UTC+3: 07:xxZ → 10:xx, 09:00Z → 12:00, 14:00Z → 17:00.
+  const step15 = ['07:00', '07:15', '07:30', '07:45', '09:00', '14:00'].map(at);
+  const inPart = (name: string) => within(screen.getByRole('group', { name })).getAllByRole('button').map((b) => b.textContent);
 
-  it('час с несколькими слотами раскрывает минуты по тапу, минута выбирает слот', () => {
-    const onSlotChange = vi.fn();
+  it('все времена — кнопками «HH:MM» под подписями частей дня в зоне посетителя; пустой части нет', () => {
     render(<BookingSlotsSection slots={step15} tz="Europe/Moscow" onTzChange={() => {}} day="2026-12-14"
-      onDayChange={() => {}} slot={null} onSlotChange={onSlotChange} />);
-    expect(times()).toEqual(['10 ч', '12:00']);
-    fireEvent.click(screen.getByRole('button', { name: '10 ч' }));
-    expect(times()).toEqual(['10 ч', '12:00', '10:00', '10:15', '10:30', '10:45']);
-    expect(onSlotChange).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: '10:30' }));
-    expect(onSlotChange).toHaveBeenCalledWith(step15[2]);
-    fireEvent.click(screen.getByRole('button', { name: '10 ч' }));
-    expect(times()).toEqual(['10 ч', '12:00']);
+      onDayChange={() => {}} slot={null} onSlotChange={() => {}} />);
+    expect(inPart('Утро')).toEqual(['10:00', '10:15', '10:30', '10:45']);
+    expect(inPart('День')).toEqual(['12:00']);
+    expect(inPart('Вечер')).toEqual(['17:00']);
   });
 
-  it('час с одним слотом (шаг 60) выбирает его сразу, без раскрытия', () => {
+  it('тап по времени выбирает слот сразу, выбранное подсвечено', () => {
     const onSlotChange = vi.fn();
-    render(<BookingSlotsSection slots={step15} tz="Europe/Moscow" onTzChange={() => {}} day="2026-12-14"
+    const { rerender } = render(<BookingSlotsSection slots={step15} tz="Europe/Moscow" onTzChange={() => {}} day="2026-12-14"
       onDayChange={() => {}} slot={null} onSlotChange={onSlotChange} />);
-    fireEvent.click(screen.getByRole('button', { name: '12:00' }));
-    expect(onSlotChange).toHaveBeenCalledWith(step15[4]);
-    expect(times()).toEqual(['10 ч', '12:00']);
+    fireEvent.click(screen.getByRole('button', { name: '10:30' }));
+    expect(onSlotChange).toHaveBeenCalledWith(step15[2]);
+    rerender(<BookingSlotsSection slots={step15} tz="Europe/Moscow" onTzChange={() => {}} day="2026-12-14"
+      onDayChange={() => {}} slot={step15[2]} onSlotChange={onSlotChange} />);
+    expect(screen.getByRole('button', { name: '10:30' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.queryByRole('group', { name: 'Вечер' })).toBeTruthy();
   });
 });
