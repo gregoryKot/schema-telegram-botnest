@@ -98,6 +98,7 @@ export interface UserProfile {
 export interface TherapyClientSummary {
   telegramId: UserId;
   urlCode?: string; // постоянный код адреса карточки /cabinet/<код> (utils/clientRef); нет у старого кэша и старого сервера
+  offline?: boolean; // офлайн-карточка без аккаунта (Т8: признак вместо отрицательного id); нет у старого кэша
   name: string | null;
   clientAlias: string | null;
   memo?: string | null; // заметка «О клиенте»; нет у старого сервера

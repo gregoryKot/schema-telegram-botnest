@@ -25,7 +25,6 @@ export const PRACTICE_PREVIEW_PAGES: readonly string[] = PRACTICE_PAGES.filter(
   (path) => path !== '/articles',
 );
 
-/** Маршруты для `forRoutes` в AppModule — тот же список. */
 export const PRACTICE_PREVIEW_ROUTES = PRACTICE_PREVIEW_PAGES.map((path) => ({
   path,
   method: RequestMethod.GET,
@@ -68,7 +67,8 @@ export function practiceIndexMiddleware(
   landingText: LandingText,
 ) {
   return async (req: Request, res: Response, next: () => void) => {
-    const path = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+    const path =
+      req.path.replace(/\/+$/, '').replace(/^\/index\.html$/, '') || '/';
     const host = requestHost(req);
     if (
       !html ||

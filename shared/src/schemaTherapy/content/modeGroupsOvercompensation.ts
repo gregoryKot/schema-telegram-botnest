@@ -30,7 +30,7 @@ export const OVERCOMPENSATION_MODE_ITEMS: Mode[] = [
     id: 'invincible_oc',
     name: 'Неуязвимый Гиперконтролёр',
     emoji: '🛡️',
-    short: 'Отрицает слабость — броня не снимается никогда',
+    short: 'Отрицает слабость и никогда не снимает броню',
   },
   {
     id: 'flagellating_oc',
