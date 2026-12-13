@@ -226,7 +226,7 @@ jobs:
   # Движки: Chromium (проект webapp) и WebKit на iPhone 13 (проект webkit-iphone).
   browser-smoke:
     runs-on: ubuntu-26.04
-    timeout-minutes: 30 # +5 мин: полный обход справочника
+    timeout-minutes: 45 # +15 мин: съёмка реестра (~270 кадров по ~3 с)
     # Браузеры и системные библиотеки — из образа, как в ci.yml; тег = версия
     # @playwright/test из package-lock.json (playwright-image.spec.ts).
     container:
@@ -256,6 +256,16 @@ jobs:
         env:
           GUIDE_WALK: full
           SCREEN_WALK: full
+          SCREEN_SNAPSHOTS: '1'
+      # Снимки реестра на 1920/1440/390 (e2e-browser/screen-snapshots.spec.ts) — для просмотра дизайна.
+      - name: снимки реестра экранов артефактом
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screen-snapshots
+          path: screen-snapshots/
+          retention-days: 7
+          if-no-files-found: warn
       - name: трейс упавшего смока артефактом
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
