@@ -31,18 +31,14 @@ export class GuideMarksController {
     private readonly accountService: AccountService,
   ) {}
 
-  // Кому из своих клиентов терапевт уже отметил раздел: { clientIds }.
+  // Кому из своих клиентов терапевт уже отметил раздел: { clientIds, clientCodes }.
   @Get()
   async byAddress(
     @Req() req: AuthRequest,
     @Query() query: GuideMarkAddressQueryDto,
   ) {
     const therapistId = await this.therapist(req);
-    const clientIds = await this.marks.clientsWithAddress(
-      therapistId,
-      query.address,
-    );
-    return { clientIds };
+    return this.marks.clientsWithAddress(therapistId, query.address);
   }
 
   @Get(':clientId')

@@ -19,6 +19,7 @@ export interface TherapyClientSummary {
   // Постоянный код адреса карточки в кабинете: /cabinet/<urlCode>
   // (TherapyRelation.urlCode; при подключении офлайн-карточки не меняется).
   urlCode: string;
+  offline: boolean; // офлайн-карточка без аккаунта (Т8: признак вместо отрицательного id)
   name: string | null;
   clientAlias: string | null;
   memo: string | null; // заметка терапевта «О клиенте»; только в его списке

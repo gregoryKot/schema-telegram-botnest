@@ -26,17 +26,17 @@ export function configureSitePages(
   };
   const html = read('index.html');
 
-  // Страницы визитки на алиасе — свои карточка ссылки и canonical, иначе
-  // Telegram и поисковик склеивают визитку с продуктом.
+  // Страницы визитки на алиасе (и /index.html как «/») — своя карточка ссылки и canonical.
   consumer
     .apply(practiceIndexMiddleware(html, PRACTICE_ALIAS_HOSTS, landingText))
-    .forRoutes(...PRACTICE_PREVIEW_ROUTES);
-  // Главная продукта: текст лендинга в #root для робота без JS (GEO.md);
-  // после practiceIndexMiddleware — главная визитки до сюда не доходит.
+    .forRoutes(...PRACTICE_PREVIEW_ROUTES, {
+      path: '/index.html',
+      method: RequestMethod.GET,
+    });
+  // Главная продукта (текст в #root для робота без JS); визитка сюда не доходит.
   consumer
     .apply(homeSeoMiddleware(html, landingText))
     .forRoutes({ path: '/', method: RequestMethod.GET });
-  // Мини-тесты: title/description/OG и текст теста для поисковика.
   consumer
     .apply(quizSeoMiddleware(html, landingText))
     .forRoutes(
