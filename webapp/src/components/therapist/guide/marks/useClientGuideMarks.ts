@@ -1,10 +1,10 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
-import { api, type TherapyClientSummary, type UserId } from '../../../../api';
+import { api, type TherapyClientSummary } from '../../../../api';
 import { clientDisplayName } from '../../../../../../shared/src/therapy/clientInitials';
 import type { GuideMark } from '../../../../../../shared/src/therapy/guideMarks/guideMarksApi';
 
 /** Клиент, из карточки которого открыт справочник: отметка сразу его, без выбора. */
-export interface GuideMarkClient { id: UserId; name: string }
+export interface GuideMarkClient { id: string; name: string }
 
 export interface ClientGuideMarks {
   client: GuideMarkClient;
@@ -34,5 +34,5 @@ export function useClientGuideMarks(client?: GuideMarkClient): ClientGuideMarks 
 
 /** Клиент карточки для отметок: id и подпись, как в списке клиентов. */
 export function guideMarkClient(c: TherapyClientSummary | null | undefined): GuideMarkClient | undefined {
-  return c ? { id: c.telegramId, name: clientDisplayName(c) } : undefined;
+  return c ? { id: c.urlCode, name: clientDisplayName(c) } : undefined;
 }

@@ -4,7 +4,7 @@ import { YsqCrossCheck } from './YsqCrossCheck';
 
 /** Сверка с YSQ карточки клиента: «добавить»/«убрать» — тем же путём, что из справочника (событие обновляет вкладку сразу). */
 export function YsqCrossCheckLive({ detail }: { detail: ClientDetail }) {
-  const clientId = detail.selectedClient?.telegramId;
+  const clientId = detail.selectedClient?.urlCode;
   const add = useDetailConceptChange(clientId, 'add');
   const remove = useDetailConceptChange(clientId, 'remove');
   return (

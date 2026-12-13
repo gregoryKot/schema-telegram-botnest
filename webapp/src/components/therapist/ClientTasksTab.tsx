@@ -8,7 +8,6 @@ import { api, type UserTask } from '../../api';
 import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
 import { todayStr } from '../../utils/format';
 import { resolveTaskDisplayText } from '../../../../shared/src/tasks/taskTitle';
-import { isVirtualId } from '../../../../shared/src/utils/sameId';
 import type { ClientDetail } from './clientSheetTypes';
 import { CLOSED_SHOWN, splitTasks } from './tasksTabModel';
 import { PaperEmpty } from '../art/PaperEmpty';
@@ -34,13 +33,13 @@ interface Props {
 // Задания — то, что клиент делает между сессиями; ниже «На сессиях» — журнал техник (TechniqueJournalBlock).
 export function ClientTasksTab({ detail, onAssign, takeJournalFocus, onOpenSession }: Props) {
   const { clientTasks, setClientTasks, selectedClient, setClientTab } = detail;
-  const planItems = useTaskPlanItems(selectedClient?.telegramId, clientTasks);
+  const planItems = useTaskPlanItems(selectedClient?.urlCode, clientTasks);
   const today = todayStr();
   const actions = useTherapistTaskActions(api, setClientTasks);
   // Одна кнопка назначения — «+ Задание» шапки (ClientQuickActions, любая ширина); на вкладке своей нет.
   const [confirmDelete, setConfirmDelete] = useState<UserTask | null>(null);
   // Офлайн-клиенту шаблоны не подходят (shared/tasks/assignCopy): колонки шаблонов нет.
-  const offline = !!selectedClient && isVirtualId(selectedClient.telegramId);
+  const offline = selectedClient?.offline === true;
   // Активное — то, что ещё ждёт клиента; «не вышло» закрыто и не считается.
   const { open, closed } = splitTasks(clientTasks, today);
   const [allClosed, setAllClosed] = useState(false);

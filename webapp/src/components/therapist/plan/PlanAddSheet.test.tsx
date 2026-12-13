@@ -24,7 +24,7 @@ const draft: PlanDraft = {
   parts: ['Оценить риск [Арнтц, 5.1.1].', 'Потом — за и против.'],
   sourceAddress: 'mode:bully_attack/cognitive',
 };
-const show = (clientId?: number, onAdded?: () => void) =>
+const show = (clientId?: string, onAdded?: () => void) =>
   render(<MemoryRouter><PlanAddSheet draft={draft} clientId={clientId} onAdded={onAdded} onClose={() => {}} /></MemoryRouter>);
 const add = () => fireEvent.click(screen.getByRole('button', { name: 'Добавить в план' }));
 
@@ -35,22 +35,22 @@ beforeEach(() => {
   h.getTherapyPlan.mockResolvedValue([]);
   h.deletePlanItem.mockResolvedValue(undefined);
   h.getTherapyClients.mockResolvedValue([
-    { telegramId: 11, name: 'Анна', clientAlias: null },
-    { telegramId: 12, name: 'Борис', clientAlias: null },
+    { telegramId: 11, urlCode: 'aaaaaabb', name: 'Анна', clientAlias: null },
+    { telegramId: 12, urlCode: 'aaaaaabc', name: 'Борис', clientAlias: null },
   ]);
 });
 
 describe('PlanAddSheet — «В план» из справочника', () => {
   it('клиент известен: списка клиентов нет, каждая часть уходит отдельным пунктом со статьёй-источником', async () => {
     const onAdded = vi.fn();
-    show(7, onAdded);
+    show('aaaaaaah', onAdded);
     expect(screen.queryByText('Кому в план')).toBeNull();
     expect(h.getTherapyClients).not.toHaveBeenCalled();
     add();
     await waitFor(() => expect(screen.getByText('Добавлено в план')).toBeTruthy());
     expect(h.createPlanItems.mock.calls.map((c) => c[0])).toEqual([
-      { clientIds: ['7'], rubric: 'cognitive', text: 'Оценить риск [Арнтц, 5.1.1].', sourceAddress: draft.sourceAddress },
-      { clientIds: ['7'], rubric: 'cognitive', text: 'Потом — за и против.', sourceAddress: draft.sourceAddress },
+      { clientIds: ['aaaaaaah'], rubric: 'cognitive', text: 'Оценить риск [Арнтц, 5.1.1].', sourceAddress: draft.sourceAddress },
+      { clientIds: ['aaaaaaah'], rubric: 'cognitive', text: 'Потом — за и против.', sourceAddress: draft.sourceAddress },
     ]);
     expect(h.trackEvent).toHaveBeenCalledWith('therapy_plan_item_added', { rubric: 'cognitive', fromGuide: true, sourceKind: 'mode' });
     expect(onAdded).toHaveBeenCalled();
@@ -60,7 +60,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
     h.getTherapyClients.mockResolvedValue([{ telegramId: 11, name: 'Анна', clientAlias: null, urlCode: 'abcdefgh' }]);
     const onClose = vi.fn();
     const Where = () => { const l = useLocation(); return <span data-testid="where">{l.pathname}|{useNavigationType()}|{sheetStackOf(l.state).length}</span>; };
-    render(<MemoryRouter><PlanAddSheet draft={draft} clientId={11} onClose={onClose} /><Where /></MemoryRouter>);
+    render(<MemoryRouter><PlanAddSheet draft={draft} clientId="abcdefgh" onClose={onClose} /><Where /></MemoryRouter>);
     add();
     expect(await screen.findByText('Добавлено в план: Анна')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Открыть план' }));
@@ -82,7 +82,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
       const [open, setOpen] = useState(false);
       useEffect(() => { const t = setTimeout(() => setOpen(true), 30); return () => clearTimeout(t); }, []);
       if (!open) return null;
-      return depth > 1 ? <Sheet depth={depth - 1} /> : <PlanAddSheet draft={draft} clientId={11} onClose={() => {}} />;
+      return depth > 1 ? <Sheet depth={depth - 1} /> : <PlanAddSheet draft={draft} clientId="abcdefgh" onClose={() => {}} />;
     };
     let opened = false; // по возвращении на /guide листы заново не открываются
     const Page = () => { const [first] = useState(() => !opened); opened = true; return first ? <Sheet depth={2} /> : <span>GUIDE</span>; };
@@ -96,7 +96,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
   });
 
   it('снятая галочка убирает часть: уходит только отмеченная', async () => {
-    show(7);
+    show('aaaaaaah');
     fireEvent.click(screen.getByLabelText('Оценить риск [Арнтц, 5.1.1].'));
     expect(screen.queryByLabelText('Текст пункта')).toBeNull();
     add();
@@ -105,7 +105,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
   });
 
   it('все галочки сняты: кнопка закрыта', () => {
-    show(7);
+    show('aaaaaaah');
     fireEvent.click(screen.getByLabelText('Оценить риск [Арнтц, 5.1.1].'));
     fireEvent.click(screen.getByLabelText('Потом — за и против.'));
     expect((screen.getByRole('button', { name: 'Добавить в план' }) as HTMLButtonElement).disabled).toBe(true);
@@ -113,7 +113,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
 
   it('сбой на второй части: первая осталась, итог с числом недобавленных и «Отменить» для добавленного', async () => {
     h.createPlanItems.mockResolvedValueOnce({ items: [{ id: 41 }] }).mockRejectedValueOnce(new Error('boom'));
-    show(7);
+    show('aaaaaaah');
     add();
     expect((await screen.findByRole('alert')).textContent).toMatch(/Не удалось добавить 1 из 2/);
     fireEvent.click(screen.getByRole('button', { name: 'Отменить' }));
@@ -127,12 +127,12 @@ describe('PlanAddSheet — «В план» из справочника', () => {
     fireEvent.click(screen.getByLabelText('Анна'));
     fireEvent.click(screen.getByLabelText('Борис'));
     add();
-    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith(expect.objectContaining({ clientIds: ['11', '12'] })));
+    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith(expect.objectContaining({ clientIds: ['aaaaaabb', 'aaaaaabc'] })));
   });
 
   it('отказ сервера: ошибка видна, лист остаётся с текстом', async () => {
     h.createPlanItems.mockRejectedValue(new Error('boom'));
-    show(7);
+    show('aaaaaaah');
     add();
     await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Не удалось добавить в план'));
     expect(h.trackEvent).not.toHaveBeenCalled();
@@ -140,10 +140,10 @@ describe('PlanAddSheet — «В план» из справочника', () => {
   });
 
   it('рубрика подобрана по тексту: её видно и можно сменить; у готовой рубрики выбора нет', async () => {
-    show(7);
+    show('aaaaaaah');
     expect(screen.queryByLabelText('Рубрика плана')).toBeNull();
     cleanup();
-    render(<MemoryRouter><PlanAddSheet draft={{ ...draft, pickRubric: true }} clientId={7} onClose={() => {}} /></MemoryRouter>);
+    render(<MemoryRouter><PlanAddSheet draft={{ ...draft, pickRubric: true }} clientId="aaaaaaah" onClose={() => {}} /></MemoryRouter>);
     const group = screen.getByRole('radiogroup', { name: 'Рубрика плана' });
     expect(within(group).getByRole('radio', { checked: true }).textContent).toBe(PLAN_RUBRIC_LABEL.cognitive);
     fireEvent.click(within(group).getByRole('radio', { name: PLAN_RUBRIC_LABEL.behavioral }));
@@ -155,7 +155,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
   it('такая часть уже в плане: второй раз не добавляется, остальные — добавляются', async () => {
     const text = 'Оценить риск [Арнтц, 5.1.1].';
     h.getTherapyPlan.mockResolvedValue([{ id: 3, text, sourceAddress: draft.sourceAddress, source: null }]);
-    show(7);
+    show('aaaaaaah');
     expect(await screen.findByText(/Часть пунктов уже стоит/)).toBeTruthy();
     add();
     await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledTimes(1));
@@ -164,26 +164,26 @@ describe('PlanAddSheet — «В план» из справочника', () => {
 
   it('обе части уже в плане: кнопка закрыта', async () => {
     h.getTherapyPlan.mockResolvedValue(draft.parts.map((text, id) => ({ id, text, sourceAddress: draft.sourceAddress, source: null })));
-    show(7);
+    show('aaaaaaah');
     expect(await screen.findByText(/уже стоит в плане/)).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Добавить в план' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('общий справочник: пункт уходит только тем, у кого его ещё нет', async () => {
-    h.getTherapyPlan.mockImplementation((id: string) => Promise.resolve(id === '11' ? draft.parts.map((text, n) => ({ id: n, text, sourceAddress: draft.sourceAddress, source: null })) : []));
+    h.getTherapyPlan.mockImplementation((id: string) => Promise.resolve(id === 'aaaaaabb' ? draft.parts.map((text, n) => ({ id: n, text, sourceAddress: draft.sourceAddress, source: null })) : []));
     show();
     fireEvent.click(await screen.findByLabelText('Анна'));
     fireEvent.click(screen.getByLabelText('Борис'));
     expect(await screen.findByText(/у 1 из 2/)).toBeTruthy();
     add();
     await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledTimes(2));
-    expect(h.createPlanItems.mock.calls.every((c) => c[0].clientIds.join() === '12')).toBe(true);
+    expect(h.createPlanItems.mock.calls.every((c) => c[0].clientIds.join() === 'aaaaaabc')).toBe(true);
   });
 
   it('«Отменить» на итоге убирает добавленное и возвращает лист', async () => {
     h.createPlanItems.mockResolvedValueOnce({ items: [{ id: 41 }] }).mockResolvedValueOnce({ items: [{ id: 42 }] });
     const onAdded = vi.fn();
-    show(7, onAdded);
+    show('aaaaaaah', onAdded);
     add();
     fireEvent.click(await screen.findByRole('button', { name: 'Отменить' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Добавить в план' })).toBeTruthy());
@@ -194,7 +194,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
   it('отмена убрала не всё: ошибка видна, повтор убирает только оставшееся', async () => {
     h.createPlanItems.mockResolvedValueOnce({ items: [{ id: 41 }] }).mockResolvedValueOnce({ items: [{ id: 42 }] });
     h.deletePlanItem.mockImplementation((id: number) => (id === 42 ? Promise.reject(new Error('boom')) : Promise.resolve()));
-    show(7);
+    show('aaaaaaah');
     add();
     fireEvent.click(await screen.findByRole('button', { name: 'Отменить' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/Не удалось отменить/);
@@ -216,7 +216,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
 
     it('есть путь: предвыбрана текущая фаза и пункт уходит с ней; «Без фазы» снимает её', async () => {
       withPath();
-      show(7);
+      show('aaaaaaah');
       const select = (await screen.findByLabelText('Фаза пути')) as HTMLSelectElement;
       expect(select.value).toBe('6');
       add();
@@ -225,7 +225,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
 
     it('«Без фазы»: phaseId не уходит', async () => {
       withPath();
-      show(7);
+      show('aaaaaaah');
       fireEvent.change(await screen.findByLabelText('Фаза пути'), { target: { value: '' } });
       add();
       await waitFor(() => expect(h.createPlanItems).toHaveBeenCalled());
@@ -234,7 +234,7 @@ describe('PlanAddSheet — «В план» из справочника', () => {
 
     it('пути нет или он не загрузился: выбора нет, пункт уходит как раньше', async () => {
       h.getTherapyPath.mockRejectedValue(new Error('boom'));
-      show(7);
+      show('aaaaaaah');
       add();
       await waitFor(() => expect(h.createPlanItems).toHaveBeenCalled());
       expect(screen.queryByLabelText('Фаза пути')).toBeNull();

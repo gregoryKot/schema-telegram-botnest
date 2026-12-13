@@ -4,6 +4,7 @@
 // модулем, а не строками в sharedApi.ts — по образцу practiceSessionsApi.ts:
 // тот файл упирается в лимит размера (правило №10). Упражнения по id — рядом
 // с их списками в webapp/src/api.ts.
+import type { UserId } from '../userId';
 import type { ApiTransport } from './sharedApi';
 import type {
   SchemaDiaryEntry,
@@ -11,8 +12,6 @@ import type {
   GratitudeDiaryEntry,
 } from '../types';
 import type { PracticePlan, TherapistNote, YsqHistoryEntry } from '../apiTypes';
-import type { UserId } from '../userId';
-import { clientCode } from '../therapy/clientCodes';
 
 export type DiaryKind = 'schema' | 'mode' | 'gratitude';
 export interface DiaryEntryOf {
@@ -35,9 +34,7 @@ export interface TherapistNoteOne {
 export const createEntryApi = (t: ApiTransport) => ({
   /** Запись сессии по id: страница заметок отдаёт только последние 100. */
   getTherapistNote: (clientId: UserId, noteId: number) =>
-    t.get<TherapistNoteOne>(
-      `/api/therapy/notes/${clientCode(clientId)}/one/${noteId}`,
-    ),
+    t.get<TherapistNoteOne>(`/api/therapy/notes/${clientId}/one/${noteId}`),
   /** Страница дневника; `before` — id записи, старше которой нужна страница. */
   getDiaryPage: <K extends DiaryKind>(kind: K, before?: number) =>
     t.get<DiaryPage<DiaryEntryOf[K]>>(

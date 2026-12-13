@@ -8,7 +8,7 @@ import { useConceptExport } from './useConceptExport';
 import type { ConceptExportInput } from './conceptExport';
 
 const input = (goals: string | null): ConceptExportInput => ({
-  client: { telegramId: 7, name: 'Анна', clientAlias: null },
+  client: { urlCode: 'abcdefgh', name: 'Анна', clientAlias: null },
   concept: { goals, updatedAt: '2026-10-01T00:00:00.000Z' },
   localConcept: {},
   activeSchemaIds: [],

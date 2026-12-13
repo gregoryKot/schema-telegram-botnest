@@ -27,7 +27,7 @@ const item = (over: Partial<PlanItem>): PlanItem => ({
   id: 1, rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
   sourceAddress: null, source: null, taskId: null, phaseId: null, createdAt: '2026-11-17T00:00:00.000Z', updatedAt: '2026-11-17T00:00:00.000Z', ...over,
 });
-const client = { telegramId: 7, name: 'Анна' } as unknown as TherapyClientSummary;
+const client = { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' } as unknown as TherapyClientSummary;
 const detail = makeClientDetail({ localConcept: { goals: '' }, patchConcept: vi.fn() });
 
 beforeEach(() => {
@@ -100,7 +100,7 @@ describe('ClientPlanTab: по фазам', () => {
     fireEvent.click(screen.getByText('+ Свой пункт'));
     fireEvent.change(screen.getByLabelText('Текст пункта'), { target: { value: 'Письмо себе' } });
     fireEvent.click(screen.getByText('Сохранить'));
-    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith({ clientIds: ['7'], rubric: 'custom', text: 'Письмо себе', phaseId: 2 }));
+    await waitFor(() => expect(h.createPlanItems).toHaveBeenCalledWith({ clientIds: ['aaaaaaah'], rubric: 'custom', text: 'Письмо себе', phaseId: 2 }));
     expect(h.updatePlanItem).not.toHaveBeenCalled();
     expect(await screen.findByText('Письмо себе')).toBeTruthy();
   });
@@ -137,7 +137,7 @@ describe('ClientPlanTab: по фазам', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Изменить старт' }));
     fireEvent.change(screen.getByDisplayValue('2026-11-02'), { target: { value: '2026-12-01' } });
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
-    await waitFor(() => expect(h.setTherapyPathStart).toHaveBeenCalledWith(7, '2026-12-01'));
+    await waitFor(() => expect(h.setTherapyPathStart).toHaveBeenCalledWith('aaaaaaah', '2026-12-01'));
     await screen.findByRole('button', { name: 'Изменить старт' });
   });
 });

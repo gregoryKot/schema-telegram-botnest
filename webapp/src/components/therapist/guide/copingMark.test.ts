@@ -52,7 +52,7 @@ describe('«Про клиента» на копинге', () => {
   });
 
   it('поиск клиента — по имени без регистра', () => {
-    const list = [{ telegramId: 1, name: 'Анна' }, { telegramId: 2, name: 'Борис' }] as never[];
+    const list = [{ telegramId: 1, urlCode: 'aaaaaaab', name: 'Анна' }, { telegramId: 2, urlCode: 'aaaaaaac', name: 'Борис' }] as never[];
     expect(filterClients(list, 'ан')).toEqual([list[0]]);
     expect(filterClients(list, '  ')).toEqual(list);
   });

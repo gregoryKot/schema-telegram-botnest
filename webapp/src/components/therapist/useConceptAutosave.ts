@@ -21,7 +21,7 @@ const SECTION = 'therapist.clientDetail';
 // Уходит только изменённое против последнего ответа сервера (`baseRef`) с его версией (shared conceptPatch.ts):
 // полное тело упиралось в потолок 256 КБ, а холст в другом окне стирался полями. 409 — строку изменили:
 // перечитать и наложить свои правки на свежую версию (`rebaseConcept`), повторить — без потери правки.
-export function useConceptAutosave(openClientIdRef: { readonly current: UserId | null }) {
+export function useConceptAutosave(openClientIdRef: { readonly current: string | null }) {
   const tr = useTr();
   const [concept, setConcept] = useState<ClientConceptualization | null>(null);
   const baseRef = useRef<ClientConceptualization | null>(null); // зеркало concept: от него считается патч

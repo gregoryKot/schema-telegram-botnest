@@ -8,7 +8,7 @@ const task = (id: string, title: string, group: CatalogTask['group'] = 'modes'):
   ({ id, title, variants: [{ text: 'Что делать', forModes: [], forSchemas: [] }], why: '', group });
 const TASKS = [task('pismo', 'Письмо Критику'), task('dnevnik', 'Дневник гнева', 'schemas'), ...Array.from({ length: 8 }, (_, i) => task(`p${i}`, `Пауза ${i}`))];
 const input = (query: string, over: Partial<PaletteInput> = {}) => ({
-  query, clients: [{ telegramId: 1 }], screenShare: false, guide: { tasks: TASKS }, run: { pickAssignee: vi.fn() }, ...over,
+  query, clients: [{ telegramId: 1, urlCode: 'aaaaaaab' }], screenShare: false, guide: { tasks: TASKS }, run: { pickAssignee: vi.fn() }, ...over,
 }) as unknown as PaletteInput;
 
 describe('taskRows', () => {

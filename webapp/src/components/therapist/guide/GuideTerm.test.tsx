@@ -17,7 +17,7 @@ vi.mock('./GuideClientScope', () => ({ DetailGuideScope: ({ children }: { childr
 vi.mock('./NeedGuideSheet', () => ({ NeedGuideSheet: ({ need }: { need: { id: string } }) => <div>лист потребности {need.id}</div> }));
 vi.mock('../concept/ConceptConcernSheet', () => ({ ConceptConcernSheet: ({ id }: { id: string }) => <div>лист запроса {id}</div> }));
 
-const detail = { clientTasks: [], selectedClient: { telegramId: 7, name: 'Анна' } } as unknown as ClientDetail;
+const detail = { clientTasks: [], selectedClient: { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' } } as unknown as ClientDetail;
 const inCard = (node: React.ReactNode) => render(<GuideTermScope detail={detail}>{node}</GuideTermScope>);
 
 beforeEach(() => vi.clearAllMocks());

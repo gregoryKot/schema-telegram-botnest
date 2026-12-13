@@ -10,7 +10,7 @@ import type { TherapyClientSummary } from '../../api';
 afterEach(() => cleanup());
 
 const client = (over: Record<string, unknown> = {}) =>
-  ({ telegramId: 7, name: 'Анна', streak: 0, lastActiveDate: null, therapyStartDate: null, nextSession: null, ...over }) as unknown as TherapyClientSummary;
+  ({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', streak: 0, lastActiveDate: null, therapyStartDate: null, nextSession: null, ...over }) as unknown as TherapyClientSummary;
 const meta = (c: HTMLElement) => c.querySelector('.tk-meta')?.textContent ?? null;
 
 describe('ClientHeaderBadges', () => {
@@ -45,7 +45,7 @@ describe('ClientHeaderBadges', () => {
 
   it('офлайн — тихий текст со знаком продукта без плашки (ревью r1), «в приложении» нет', () => {
     const { container, getByText } = render(
-      <ClientHeaderBadges client={client({ telegramId: -5, streak: 2 })} />,
+      <ClientHeaderBadges client={client({ telegramId: -5, urlCode: 'nnnnnnnf', offline: true, streak: 2 })} />,
     );
     const off = getByText('офлайн');
     expect(off.className).toBe('tk-offline');
@@ -55,7 +55,7 @@ describe('ClientHeaderBadges', () => {
   });
 
   it('офлайн без данных — строки нет совсем', () => {
-    const { container } = render(<ClientHeaderBadges client={client({ telegramId: -5 })} />);
+    const { container } = render(<ClientHeaderBadges client={client({ telegramId: -5, urlCode: 'nnnnnnnf', offline: true })} />);
     expect(meta(container)).toBeNull();
   });
 
@@ -63,7 +63,7 @@ describe('ClientHeaderBadges', () => {
     const online = render(<ClientHeaderBadges client={client({ meetingDays: [2, 5], therapyStartDate: '2020-01-15', streak: 3 })} />);
     expect(meta(online.container)).toMatch(/^в приложении · по вт и пт · в работе .+ · 3 дн\. подряд$/);
     cleanup();
-    const off = render(<ClientHeaderBadges client={client({ telegramId: -5, meetingDays: [6] })} />);
+    const off = render(<ClientHeaderBadges client={client({ telegramId: -5, urlCode: 'nnnnnnnf', offline: true, meetingDays: [6] })} />);
     expect(meta(off.container)).toBe('по субботам');
   });
 });

@@ -11,7 +11,7 @@ import { useLocation, type NavigateFunction } from 'react-router-dom';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { SectionSkeleton } from '../ShellSkeletons';
 import type { Need } from '../../types';
-import type { TherapyClientSummary, UserId } from '../../api';
+import type { TherapyClientSummary } from '../../api';
 import { leaveClientTarget, openClientRoute, type Section } from './navigation';
 import { canonicalClientPath } from '../../../../shared/src/utils/clientRef';
 import type { useOverlays } from './useOverlays';
@@ -61,7 +61,7 @@ export function AppSections({
 }: Props) {
   const { state: locState } = useLocation();
   const hidden = useScreenShare() && !screenShareAllows(pathname, therapistMode, openClientRef);
-  const openClient = (id: UserId) => {
+  const openClient = (id: string) => {
     const r = openClientRoute(pathname, id, clients);
     if (r) navigate(r.to, { state: r.state });
   };

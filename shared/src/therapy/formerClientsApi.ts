@@ -5,22 +5,17 @@ import type { ClientConceptualizationBase } from './clientConceptualization';
 import type { TherapistNotesPage } from './notesPage';
 import type { PlanItem } from './plan/planItem';
 import type { PathResponse } from './path/pathApi';
-import { clientCode, withClientCodes } from './clientCodes';
 
 interface Transport {
   get<T>(path: string): Promise<T>;
 }
 
 const BASE = '/api/therapy/former-clients';
-// Бывший клиент — код завершённой связи (Т8): её ищет FormerClientRefGuard, коды текущих не годятся.
-const at = (id: UserId) => `${BASE}/${clientCode(id, 'ended')}`;
+// Бывший клиент — код завершённой связи (urlCode строки списка): её ищет FormerClientRefGuard.
+const at = (id: UserId) => `${BASE}/${id}`;
 
 export const createFormerClientsApi = (t: Transport) => ({
-  listFormerClients: () =>
-    t.get<FormerClientsResponse>(BASE).then((r) => {
-      withClientCodes(r?.clients, 'ended');
-      return r;
-    }),
+  listFormerClients: () => t.get<FormerClientsResponse>(BASE),
   getFormerNotes: (id: UserId) => t.get<TherapistNotesPage>(`${at(id)}/notes`),
   getFormerConcept: (id: UserId) =>
     t.get<ClientConceptualizationBase | null>(`${at(id)}/conceptualization`),

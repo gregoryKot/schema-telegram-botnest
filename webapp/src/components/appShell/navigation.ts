@@ -30,9 +30,9 @@ export function navItemOf(path: string): Section {
 export interface ClientRoute { to: string; state?: { fromList: true } }
 
 /** Куда перейти, открывая карточку; null — уже на ней (прямой вход, перечитывание URL). */
-export function openClientRoute(pathname: string, id: string | number, clients: readonly ClientRefSource[] = []): ClientRoute | null {
-  if (isClientCardOpen(pathname, id, clients)) return null;
-  const to = clientPath(id, clients);
+export function openClientRoute(pathname: string, code: string, clients: readonly ClientRefSource[] = []): ClientRoute | null {
+  if (isClientCardOpen(pathname, code, clients)) return null;
+  const to = clientPath(code);
   // Метка «пришли из списка» нужна кнопке «Все клиенты»: вернуться записью истории.
   return isClientListPath(pathname) ? { to, state: { fromList: true } } : { to };
 }

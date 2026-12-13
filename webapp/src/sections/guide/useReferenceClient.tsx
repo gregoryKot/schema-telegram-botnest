@@ -1,6 +1,6 @@
 import type { GuideConceptAddFrom } from '../../../../shared/src/share/analyticsCabinetGuide';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, type ClientConceptualization, type UserId } from '../../api';
+import { api, type ClientConceptualization } from '../../api';
 import { planAddressArticle, planItemAddress } from '../../../../shared/src/therapy/plan/planAddress';
 import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
 import { announceConceptAppended } from '../../components/modeMap/conceptAppendedEvent';
@@ -14,7 +14,7 @@ import { guideMarkClient, type GuideMarkClient } from '../../components/therapis
 const NONE: readonly string[] = [];
 type ConceptLists = Partial<Pick<ClientConceptualization, 'modeIds' | 'schemaIds' | 'concernIds'>>;
 type PlanSources = Pick<PlanItem, 'sourceAddress' | 'source'>[];
-type Row = { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[]; planSources?: PlanSources };
+type Row = { urlCode: string; modeIds: string[]; schemaIds: string[]; concernIds: string[]; planSources?: PlanSources };
 const planArticles = (sources: PlanSources = []) => [...new Set(sources.flatMap((s) => {
   const address = planItemAddress(s);
   return (address && planAddressArticle(address)) ?? [];
@@ -31,16 +31,15 @@ function useConceptClients(skip: boolean) {
     return () => { alive = false; };
   }, [skip]);
   const clients = useMemo<ClientConcept[]>(() => (list ?? []).flatMap((c) => {
-    const row = index.find((i) => String(i.clientId) === String(c.telegramId));
+    const row = index.find((i) => i.urlCode === c.urlCode);
     const who = guideMarkClient(c);
     return row && who ? [{ ...who, modeIds: row.modeIds, schemaIds: row.schemaIds, concernIds: row.concernIds, planArticles: planArticles(row.planSources) }] : [];
   }), [list, index]);
   // Ответ сервера после «Добавить» или «Убрать»: индекс берёт его списки, имя в «У клиентов» меняется сразу.
-  const changed = useCallback((clientId: UserId, saved: ConceptLists) => setIndex((rows) => {
-    const id = String(clientId);
-    const planSources = rows.find((r) => r.clientId === id)?.planSources;
-    const next = { clientId: id, modeIds: saved.modeIds ?? [], schemaIds: saved.schemaIds ?? [], concernIds: saved.concernIds ?? [], planSources };
-    return [...rows.filter((r) => r.clientId !== id), next];
+  const changed = useCallback((code: string, saved: ConceptLists) => setIndex((rows) => {
+    const planSources = rows.find((r) => r.urlCode === code)?.planSources;
+    const next = { urlCode: code, modeIds: saved.modeIds ?? [], schemaIds: saved.schemaIds ?? [], concernIds: saved.concernIds ?? [], planSources };
+    return [...rows.filter((r) => r.urlCode !== code), next];
   }), []);
   return { clients, roster: useMemo(() => list ?? [], [list]), changed };
 }
@@ -61,7 +60,7 @@ export function useReferenceClient(fixed?: GuideMarkClient) {
   }, []);
   const leave = useCallback(() => setPickedId(null), []);
   // Открытая карточка того же клиента узнаёт о перемене тем же событием, что от холста: её автосохранение не вернёт старое.
-  const change = useCallback((op: 'add' | 'remove') => async (clientId: UserId, kind: GuideEntryKind, id: string, from: GuideConceptAddFrom) => {
+  const change = useCallback((op: 'add' | 'remove') => async (clientId: string, kind: GuideEntryKind, id: string, from: GuideConceptAddFrom) => {
     const body = { [CONCEPT_FIELD[kind]]: [id] };
     const saved = op === 'add' ? await api.appendConceptualization(clientId, body) : await api.removeFromConceptualization(clientId, body);
     if (op === 'add') api.trackEvent('guide_concept_add', { kind, from });

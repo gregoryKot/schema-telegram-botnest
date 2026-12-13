@@ -21,7 +21,7 @@ vi.mock('../../api', () => ({
 import { api } from '../../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
-const anna = { telegramId: -1, name: null, clientAlias: 'Анна К.', streak: 0, meetingDays: [], schemaIds: [], recentIndexHistory: [] } as unknown as TherapyClientSummary;
+const anna = { telegramId: -1, urlCode: 'nnnnnnnb', offline: true, name: null, clientAlias: 'Анна К.', streak: 0, meetingDays: [], schemaIds: [], recentIndexHistory: [] } as unknown as TherapyClientSummary;
 
 function Host() {
   const [clients, setClients] = useState<TherapyClientSummary[]>([]);

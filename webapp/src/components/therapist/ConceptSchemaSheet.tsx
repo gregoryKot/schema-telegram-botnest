@@ -29,7 +29,7 @@ export function ConceptSchemaSheet({ detail, onOpenCanvas, onAssign, onOpenJourn
   const work = useSessionWork(detail);
   const client = guideMarkClient(detail.selectedClient);
   const guide = useConceptGuide({
-    onAssign, tasks: detail.clientTasks, onOpenJournal, under: backRef, plan: { clientId: detail.selectedClient?.telegramId },
+    onAssign, tasks: detail.clientTasks, onOpenJournal, under: backRef, plan: { clientId: detail.selectedClient?.urlCode },
     graph: { ...g.graphProps, workMarks: (from) => workMarks(work.entries, from), clientName: client?.name }, client,
   });
   // «Про клиента» (#1484): счётчик на узлах схемы и режима, блок «Из справочника» под схемой.

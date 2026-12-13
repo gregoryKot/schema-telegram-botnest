@@ -26,7 +26,7 @@ export function clientRows({ clients, run, query }: PaletteInput): CmdRow[] {
     sub: memoSnippet(clientDisplayName(c), c.memo, query) ?? (isActiveToday(c) ? 'Активность сегодня' : clientStatus(c).label),
     hint: 'Открыть карточку', mark: clientMark(c),
     search: c.memo ? `${clientDisplayName(c)} ${c.memo}` : clientDisplayName(c),
-    action: () => run.client(c.telegramId),
+    action: () => run.client(c.urlCode),
   }));
 }
 
@@ -46,7 +46,7 @@ export function assigneeRows(input: PaletteInput, catalogId: string | null): Cmd
   const rows = clients.map((c): CmdRow => ({
     key: `assign:${clientRef(c)}`, kind: 'client', group: ASSIGN_GROUP, label: clientDisplayName(c),
     sub: 'Открыть лист нового задания', mark: clientMark(c), search: clientDisplayName(c), transient: true,
-    action: () => run.assign(c.telegramId, catalogId),
+    action: () => run.assign(c.urlCode, catalogId),
   }));
   if (query.trim() === '') return rows;
   return rows

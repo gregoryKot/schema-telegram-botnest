@@ -43,7 +43,7 @@ export function ClientSessionsTab({ detail, takeFocus, onAssign }: Props) {
           placeholder="Наблюдения, гипотезы, динамика, план следующей встречи…"
         />
         <div className="ds-label tsd-work-label">Над чем работали</div>
-        {detail.selectedClient && <SessionPlanBlock clientId={detail.selectedClient.telegramId} selected={detail.newNotePlanIds} onChange={detail.setNewNotePlanIds} reloadKey={notesPage.notes[0]?.id} />}
+        {detail.selectedClient && <SessionPlanBlock clientId={detail.selectedClient.urlCode} selected={detail.newNotePlanIds} onChange={detail.setNewNotePlanIds} reloadKey={notesPage.notes[0]?.id} />}
         <SessionWorkBlock detail={detail} customModes={customModes} />
         <div className="tsd-note-foot">
           <span className="tb-hint kbd-hint">⌘ + Enter — сохранить</span>
@@ -60,7 +60,7 @@ export function ClientSessionsTab({ detail, takeFocus, onAssign }: Props) {
         {noteError && <div className="tb-error">{noteError}</div>}
       </div>
         </BlankSection>
-        <SessionArchive page={notesPage} removeNote={removeNote} takeFocus={takeFocus} customModes={customModes} clientId={detail.selectedClient?.telegramId} onOpenPlan={() => detail.setClientTab('plan')} />
+        <SessionArchive page={notesPage} removeNote={removeNote} takeFocus={takeFocus} customModes={customModes} clientId={detail.selectedClient?.urlCode} onOpenPlan={() => detail.setClientTab('plan')} />
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@
 import type { Tr } from '../../../../shared/src/needs/types';
 import type { CatalogTask } from '../../../../shared/src/tasks/catalog/taskCatalog';
 import type { QuickActionId } from '../../../../shared/src/quickActions/quickActions';
-import type { ArticleSummary, PracticePlan, TherapyClientSummary, UserId, UserTask } from '../../api';
+import type { ArticleSummary, PracticePlan, TherapyClientSummary, UserTask } from '../../api';
 import type { Reference } from '../../sections/guide/guideReferenceModel';
 import type { ReferenceBody } from '../../sections/guide/guideReferenceBody';
 import type { GuideSheetTarget } from '../../sections/guide/guideSheetRoute';
@@ -40,10 +40,10 @@ export interface PaletteInput {
     section: (id: Section) => void;
     path: (to: string) => void;
     pickAssignee: (catalogId: string | null) => void;
-    assign: (clientId: UserId, catalogId: string | null) => void;
+    assign: (clientCode: string, catalogId: string | null) => void;
     addClient: () => void;
     toggleScreenShare: () => void;
-    client: (id: UserId) => void;
+    client: (code: string) => void;
     toggleMode: () => void;
     quick: (id: QuickActionId) => void;
     guideSheet: (target: GuideSheetTarget) => void;

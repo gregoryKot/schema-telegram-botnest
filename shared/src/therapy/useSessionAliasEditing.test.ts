@@ -9,15 +9,16 @@ import { act, renderHook } from '@testing-library/react';
 import { useState } from 'react';
 import { useSessionAliasEditing } from './useSessionAliasEditing';
 import type { TherapyClientSummary } from '../types';
-import type { UserId } from '../userId';
 
 afterEach(() => vi.useRealTimers());
 
+const CODES = ['', 'abcdefgh', 'bcdefghj'];
 const client = (
   id: number,
   o: Partial<TherapyClientSummary> = {},
 ): TherapyClientSummary => ({
   telegramId: id,
+  urlCode: CODES[id],
   name: `К${id}`,
   clientAlias: null,
   streak: 0,
@@ -33,7 +34,7 @@ const client = (
 });
 
 function setup(opts: { fail?: boolean } = {}) {
-  const ref = { current: 1 as UserId | null };
+  const ref = { current: CODES[1] as string | null };
   const renameClient = vi.fn(async () => {
     if (opts.fail) throw new Error('x');
   });
@@ -68,7 +69,7 @@ describe('useSessionAliasEditing — имя клиента', () => {
       result.current.edit.setAliasInput('  Анна  ');
     });
     await act(() => result.current.edit.saveAlias());
-    expect(renameClient).toHaveBeenCalledWith(1, '  Анна  ');
+    expect(renameClient).toHaveBeenCalledWith(CODES[1], '  Анна  ');
     expect(result.current.selectedClient?.clientAlias).toBe('Анна');
     expect(result.current.clients[0].clientAlias).toBe('Анна');
     expect(result.current.edit.renamingAlias).toBe(false);
@@ -92,7 +93,7 @@ describe('useSessionAliasEditing — имя клиента', () => {
 
   it('сбой после перехода к другому клиенту — его карточка ошибки не видит', async () => {
     const { result, ref } = setup({ fail: true });
-    ref.current = 2;
+    ref.current = CODES[2];
     await act(() => result.current.edit.saveAlias());
     expect(result.current.edit.aliasError).toBe('');
   });
@@ -101,10 +102,10 @@ describe('useSessionAliasEditing — имя клиента', () => {
     const { result, ref } = setup();
     act(() => result.current.edit.setAliasInput('Анна'));
     const saving = result.current.edit.saveAlias();
-    ref.current = 2;
+    ref.current = CODES[2];
     act(() => result.current.setSelectedClient(client(2)));
     await act(() => saving);
-    expect(result.current.selectedClient?.telegramId).toBe(2);
+    expect(result.current.selectedClient?.urlCode).toBe(CODES[2]);
     expect(result.current.clients[0].clientAlias).toBe('Анна');
   });
 
@@ -133,7 +134,7 @@ describe('useSessionAliasEditing — даты сессий', () => {
       });
     });
     expect(ok).toBe(true);
-    expect(updateSessionInfo).toHaveBeenCalledWith(1, {
+    expect(updateSessionInfo).toHaveBeenCalledWith(CODES[1], {
       meetingDays: [6],
       nextSession: '2026-10-31T07:00',
     });
@@ -174,7 +175,7 @@ describe('useSessionAliasEditing — даты сессий', () => {
 
   it('сбой после перехода к другому клиенту — false без ошибки в чужой карточке', async () => {
     const { result, ref } = setup({ fail: true });
-    ref.current = 2;
+    ref.current = CODES[2];
     let ok = true;
     await act(async () => {
       ok = await result.current.edit.saveSessionInfo({ nextSession: null });

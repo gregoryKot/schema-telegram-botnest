@@ -22,10 +22,10 @@ import { api, reportClientError } from '../../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const base = { streak: 0, meetingDays: [], schemaIds: [], recentIndexHistory: [], lastActiveDate: null, todayIndex: null, daysSinceActive: null } as const;
-const card = { ...base, telegramId: -9, name: 'Мария К.', clientAlias: null } as unknown as TherapyClientSummary;
-const boris = { ...base, telegramId: 500, name: 'Борис', clientAlias: null } as unknown as TherapyClientSummary;
+const card = { ...base, telegramId: -9, urlCode: 'nnnnnnnk', offline: true, name: 'Мария К.', clientAlias: null } as unknown as TherapyClientSummary;
+const boris = { ...base, telegramId: 500, urlCode: 'aaaaafaa', name: 'Борис', clientAlias: null } as unknown as TherapyClientSummary;
 const merged = { ...boris, clientAlias: 'Мария К.' } as unknown as TherapyClientSummary;
-const claim = { clientId: 500, clientName: 'Борис', cardId: 9, cardName: 'Мария К.' };
+const claim = { clientId: 500, clientUrlCode: 'aaaaafaa', clientName: 'Борис', cardId: 9, cardName: 'Мария К.' };
 
 function Host() {
   const [clients, setClients] = useState<TherapyClientSummary[]>([card, boris]);
@@ -60,7 +60,7 @@ describe('ClientListView — сверка кода офлайн-карточки
     fireEvent.click(screen.getByRole('button', { name: 'Да, объединить' }));
     fireEvent.click(screen.getByRole('button', { name: 'Объединить навсегда' }));
     await waitFor(() => expect(mockApi.getTherapyClients).toHaveBeenCalledTimes(1));
-    expect(mockApi.resolveCardClaim).toHaveBeenCalledWith(500, 9, true);
+    expect(mockApi.resolveCardClaim).toHaveBeenCalledWith('aaaaafaa', 9, true);
     await waitFor(() => expect(screen.queryByText(/использовал аккаунт/)).toBeNull());
     await waitFor(() => expect(cards()).toBe(1));
   });
@@ -69,7 +69,7 @@ describe('ClientListView — сверка кода офлайн-карточки
     render(<Host />);
     fireEvent.click(await screen.findByRole('button', { name: 'Нет' }));
     await waitFor(() => expect(screen.queryByText(/использовал аккаунт/)).toBeNull());
-    expect(mockApi.resolveCardClaim).toHaveBeenCalledWith(500, 9, false);
+    expect(mockApi.resolveCardClaim).toHaveBeenCalledWith('aaaaafaa', 9, false);
     expect(mockApi.getTherapyClients).not.toHaveBeenCalled();
   });
 
