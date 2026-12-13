@@ -75,15 +75,23 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
     const res = await agentAs(T1).get(`/api/therapy/guide-marks/${C1}`);
     expect(res.status).toBe(200);
     expect(res.body.marks).toEqual([
-      expect.objectContaining({ ...mark, id: markId, clientId: String(C1) }),
+      expect.objectContaining({ ...mark, id: markId }),
     ]);
+    expect(res.body.marks[0]).not.toHaveProperty('clientId'); // Т8 (В)
     const row = await prisma.guideMark.findFirst({ where: { id: markId } });
     expect(row?.note).not.toBe(mark.note);
     expect(row?.snapshot).not.toBe(mark.snapshot);
     const by = await agentAs(T1).get(
       `/api/therapy/guide-marks?address=${encodeURIComponent(ADDRESS)}`,
     );
-    expect(by.body).toEqual({ clientIds: [String(C1)] });
+    const rel = await prisma.therapyRelation.findFirst({
+      where: { therapistId: T1, clientId: C1, status: 'active' },
+    });
+    // Т8: рядом с id — код карточки, по нему фронт перейдёт на ключ клиента.
+    expect(by.body).toEqual({
+      clientIds: [String(C1)],
+      clientCodes: [rel?.urlCode],
+    });
   });
 
   it('повтор того же адреса — правка, не дубль', async () => {
@@ -144,7 +152,7 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
     const by = await t2.get(
       `/api/therapy/guide-marks?address=${encodeURIComponent(ADDRESS)}`,
     );
-    expect(by.body).toEqual({ clientIds: [] });
+    expect(by.body).toEqual({ clientIds: [], clientCodes: [] });
     expect(await prisma.guideMark.count({ where: { id: markId } })).toBe(1);
   });
 

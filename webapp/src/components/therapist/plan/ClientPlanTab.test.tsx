@@ -25,7 +25,7 @@ import { ClientPlanTab } from './ClientPlanTab';
 import { makeClientDetail } from '../clientDetail.test-helpers';
 
 const item = (over: Partial<PlanItem>): PlanItem => ({
-  id: 1, clientId: '7', rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
+  id: 1, rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
   sourceAddress: null, source: null, taskId: null, phaseId: null, createdAt: '2026-11-17T00:00:00.000Z', updatedAt: '2026-11-17T00:00:00.000Z', ...over,
 });
 const client = { telegramId: 7, name: 'Анна' } as unknown as TherapyClientSummary;
@@ -166,7 +166,7 @@ describe('ClientPlanTab', () => {
   it('раскладка: есть путь — «По фазам», пункт стоит в своей фазе; «По каналам» — рубрики, как раньше', async () => {
     h.getTherapyPlan.mockResolvedValue([item({ id: 1, text: 'Карта режимов', phaseId: 11 }), item({ id: 2, rubric: 'between', text: 'Дневник', position: 1 })]);
     h.getTherapyPath.mockResolvedValueOnce({ path: {
-      id: 1, clientId: '7', startDate: '2026-11-02', templateId: null, createdAt: '', updatedAt: '',
+      id: 1, startDate: '2026-11-02', templateId: null, createdAt: '', updatedAt: '',
       phases: [{ id: 11, position: 0, name: 'Оценка', goal: null, weeks: 6, templatePhaseId: null, startedAt: '2026-11-02', endedAt: null, criteriaDone: [], note: null }],
     } });
     renderTab();

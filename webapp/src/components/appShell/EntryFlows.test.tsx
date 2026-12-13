@@ -43,7 +43,7 @@ beforeEach(() => {
   m.getDisclaimer.mockResolvedValue({ accepted: true, version: CONSENT_VERSION });
   m.acceptDisclaimer.mockResolvedValue(undefined);
   m.joinTherapy.mockResolvedValue(undefined);
-  m.getTherapyRelation.mockResolvedValue({ partnerId: '7', partnerName: 'Т' });
+  m.getTherapyRelation.mockResolvedValue({ therapistChatUrl: 'tg://user?id=7', partnerName: 'Т' });
   m.previewTherapyInvite.mockResolvedValue({ therapistName: 'Анна' });
   m.getSettings.mockResolvedValue({ addressForm: 'ty' });
   m.updateSettings.mockResolvedValue({});

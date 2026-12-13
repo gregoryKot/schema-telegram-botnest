@@ -17,7 +17,7 @@ interface Props {
   /** Название пункта плана, из которого задание: строка «из плана: … →». */
   planItem?: string;
   onOpenPlan?: () => void;
-  busy?: boolean;
+  busy?: boolean; offline?: boolean; // офлайн-клиент: выполненным задание отмечает терапевт
   onMarkDone?: () => void;
   /** Нет — строка без действий. focus — задание из адреса (`?task=`): подсвечено. */
   onDelete?: () => void; focus?: boolean;
@@ -25,7 +25,7 @@ interface Props {
 
 /** Строка задания вкладки «Задания» в языке «бланка»: плашка со знаком, название, срок справа (просрочено — цветом внимания;
  *  закрытое — когда закрыто), под названием «из плана», полоска дней серии и ярлык «Не вышло» (остальное статусы говорит срок справа), действия — ячейка после срока. */
-export function ClientTaskRow({ task: t, today, planItem, onOpenPlan, busy = false, onMarkDone, onDelete, focus = false }: Props) {
+export function ClientTaskRow({ task: t, today, planItem, onOpenPlan, busy = false, offline = false, onMarkDone, onDelete, focus = false }: Props) {
   const status = taskStatus(t, today);
   const sub = (planItem !== undefined || isOpenStatus(status) || status === 'failed') && (
     <span className="tb-task-sub">
@@ -36,7 +36,7 @@ export function ClientTaskRow({ task: t, today, planItem, onOpenPlan, busy = fal
   );
   const actions = onDelete && (
     <>
-      {therapistClosesTask(t) && <button className="ds-btn ds-btn--sm ds-btn--secondary" disabled={busy} aria-busy={busy || undefined} onClick={onMarkDone}>Отметить выполненным</button>}
+      {therapistClosesTask(t, offline) && <button className="ds-btn ds-btn--sm ds-btn--secondary" disabled={busy} aria-busy={busy || undefined} onClick={onMarkDone}>Отметить выполненным</button>}
       <RowMenu label={`Действия с заданием «${resolveTaskDisplayText(t, 'full')}»`} menuLabel="Действия с заданием" busy={busy}>{(pick) => <RowMenuItem onClick={pick(onDelete)}>Удалить задание</RowMenuItem>}</RowMenu>
     </>
   );

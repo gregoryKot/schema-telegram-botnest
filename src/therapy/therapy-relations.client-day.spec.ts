@@ -114,6 +114,7 @@ describe('getClients — «сегодня» по календарю клиент
       'memo',
       'name',
       'nextSession',
+      'offline',
       'recentIndexHistory',
       'relationCreatedAt',
       'schemaIds',

@@ -75,9 +75,9 @@ describe('e2e: связь терапевт ↔ клиент, аудит 2026-11-
     const res = await as(TA).get('/api/therapy/relation');
     expect(res.status).toBe(200);
     expect(res.body.role).toBe('therapist');
-    expect([String(X), String(Z)]).toContain(String(res.body.partnerId));
+    expect(res.body).not.toHaveProperty('partnerId'); // Т8 (В): id клиента не отдаётся
     expect(res.body.asClient.role).toBe('client');
-    expect(String(res.body.asClient.partnerId)).toBe(String(TB));
+    expect(res.body.asClient.therapistChatUrl).toBe(`tg://user?id=${TB}`);
   });
 
   it('Т9: посторонний и несуществующий клиент в DELETE clients — 404', async () => {

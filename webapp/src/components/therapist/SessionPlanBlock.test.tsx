@@ -12,7 +12,7 @@ vi.mock('../../api', () => ({ api: h, reportClientError: vi.fn() }));
 import { SessionPlanBlock } from './SessionPlanBlock';
 
 const item = (over: Partial<PlanItem>): PlanItem => ({
-  id: 1, clientId: '7', rubric: 'custom', text: 'пункт', status: 'planned', position: 0, sourceAddress: null,
+  id: 1, rubric: 'custom', text: 'пункт', status: 'planned', position: 0, sourceAddress: null,
   source: null, taskId: null, phaseId: null, createdAt: '', updatedAt: '', ...over,
 });
 const phase = (id: number, name: string, startedAt: string | null, endedAt: string | null = null) =>

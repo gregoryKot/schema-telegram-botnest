@@ -17,6 +17,7 @@ import {
 import { readChildhoodRatings } from './client-childhood';
 // Схемы шифрования — общие с NotesService (правило №4: один список полей).
 import { SCHEMA_NOTE_SCHEMA, MODE_NOTE_SCHEMA } from '../bot/notes.service';
+import { withoutOwnerId } from './pair-ids';
 
 // Скрыто: офлайн-карточка или профиль, закрытый клиентом (свой запрос YSQ виден).
 const HIDDEN = {
@@ -146,7 +147,9 @@ export class TherapyClientDataService {
     const rows = await this.prisma.userSchemaNote.findMany({
       where: { userId: clientId },
     });
-    return rows.map((r) => decryptRecord(r, SCHEMA_NOTE_SCHEMA));
+    return rows.map((r) =>
+      withoutOwnerId(decryptRecord(r, SCHEMA_NOTE_SCHEMA)),
+    );
   }
 
   async getClientModeNotes(therapistId: bigint, clientId: bigint) {
@@ -156,7 +159,7 @@ export class TherapyClientDataService {
     const rows = await this.prisma.userModeNote.findMany({
       where: { userId: clientId },
     });
-    return rows.map((r) => decryptRecord(r, MODE_NOTE_SCHEMA));
+    return rows.map((r) => withoutOwnerId(decryptRecord(r, MODE_NOTE_SCHEMA)));
   }
 
   requestYsq(therapistId: bigint, clientId: bigint): Promise<void> {

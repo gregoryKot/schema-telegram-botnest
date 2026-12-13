@@ -263,6 +263,7 @@ function makeFullPrisma(
     return out;
   };
   return {
+    authProvider: { findFirst: async () => null },
     therapyRelation: {
       findUnique: async ({ where }: any) =>
         rels.find((r) => r.code === where.code) ?? null,
@@ -523,7 +524,6 @@ describe('getRelation — статус связи для терапевта и �
       role: 'therapist',
       status: 'active',
       partnerName: 'Аня',
-      partnerId: CLIENT,
       code: 'AAA111',
       nextSession: null,
       meetingDays: [],
@@ -551,7 +551,7 @@ describe('getRelation — статус связи для терапевта и �
     );
     const info = await service.getRelation(T1);
     expect(info?.partnerName).toBeNull();
-    expect(info?.partnerId).toBeNull();
+    expect(info).not.toHaveProperty('partnerId');
   });
 
   it('роль клиента: активная связь, видит терапевта и nextSession', async () => {
@@ -576,7 +576,7 @@ describe('getRelation — статус связи для терапевта и �
       role: 'client',
       status: 'active',
       partnerName: 'Терапевт Т',
-      partnerId: T1,
+      therapistChatUrl: `tg://user?id=${T1}`,
       code: 'AAA111',
       nextSession: '2026-08-01',
       meetingDays: [],
@@ -684,7 +684,7 @@ describe('getRelation — статус связи для терапевта и �
       role: 'client',
       status: 'active',
       partnerName: 'Новый терапевт',
-      partnerId: T2,
+      therapistChatUrl: `tg://user?id=${T2}`,
       code: 'NEW222',
       nextSession: '2026-11-01',
       meetingDays: [],
@@ -729,7 +729,7 @@ describe('getRelation — статус связи для терапевта и �
     );
     const info = await service.getRelation(CLIENT);
     expect(info?.partnerName).toBeNull();
-    expect(info?.partnerId).toBe(T1);
+    expect(info?.therapistChatUrl).toBe(`tg://user?id=${T1}`);
     expect(info?.nextSession).toBeNull();
   });
 
@@ -825,7 +825,10 @@ describe('getRelation — статус связи для терапевта и �
       ],
     );
     const info = await service.getRelation(CLIENT);
-    expect(info).toMatchObject({ partnerId: T2, code: 'LIVE22' });
+    expect(info).toMatchObject({
+      therapistChatUrl: `tg://user?id=${T2}`,
+      code: 'LIVE22',
+    });
   });
 
   it('завершённая связь (ended) клиенту не показывается', async () => {
@@ -1001,7 +1004,7 @@ describe('getClients — список клиентов терапевта', () =
 
   // Адрес карточки в кабинете — /cabinet/<urlCode>: без поля в ответе сайт
   // молча вернулся бы к числовому адресу, который у офлайн-клиента меняется.
-  it('отдаёт код адреса карточки и подключённому, и офлайн-клиенту', async () => {
+  it('отдаёт код адреса карточки и признак офлайн-карточки (Т8)', async () => {
     const at = new Date();
     const { service } = makeFullService(
       [
@@ -1028,9 +1031,11 @@ describe('getClients — список клиентов терапевта', () =
       [{ id: CLIENT, firstName: 'Аня' }],
     );
     const list = await service.getClients(T1);
-    expect(list.map((c) => [String(c.telegramId), c.urlCode])).toEqual([
-      [String(CLIENT), 'kdbgqafs'],
-      ['-2', 'mnpqrsgh'],
+    expect(
+      list.map((c) => [String(c.telegramId), c.urlCode, c.offline]),
+    ).toEqual([
+      [String(CLIENT), 'kdbgqafs', false],
+      ['-2', 'mnpqrsgh', true],
     ]);
   });
 
@@ -1103,7 +1108,8 @@ describe('getClients — список клиентов терапевта', () =
     await expect(
       service.assertHasClient(T1, BigInt(Number(WEB))),
     ).rejects.toThrow('No active relation');
-    expect((await service.getRelation(T1))?.partnerId).toBe(WEB);
+    // Т8 (В): номер клиента в связи терапевта не отдаётся.
+    expect(await service.getRelation(T1)).not.toHaveProperty('partnerId');
   });
 
   // Мутационное усиление: связь со статусом pending (приглашение ещё не

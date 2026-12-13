@@ -152,3 +152,4 @@ schema-miniapp/
 
 # превью арта «Недели» (генерируется game/art/build.py)
 game/art/out/
+screen-snapshots/

@@ -6,7 +6,6 @@ import {
   type SetStateAction,
 } from 'react';
 import type { UserTask } from '../apiTypes';
-import { isVirtualId } from '../utils/sameId';
 
 // Действия терапевта над заданием в карточке клиента — одна механика на сайт
 // (ClientTasksTab) и мини-апп (TasksSheet), правило №3. QA 2026-10-26:
@@ -20,9 +19,11 @@ export interface TherapistTaskApi {
   completeTask: (id: number, done: boolean) => Promise<unknown>;
 }
 
-/** Закрыть задание за клиента терапевт может только у офлайн-клиента. */
-export const therapistClosesTask = (t: Pick<UserTask, 'userId' | 'done'>) =>
-  t.done === null && isVirtualId(t.userId);
+/** Закрыть задание за клиента терапевт может только у офлайн-клиента (признак — у карточки). */
+export const therapistClosesTask = (
+  t: Pick<UserTask, 'done'>,
+  offline: boolean,
+) => t.done === null && offline;
 
 export function useTherapistTaskActions(
   api: TherapistTaskApi,

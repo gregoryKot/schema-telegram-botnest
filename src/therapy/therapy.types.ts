@@ -5,7 +5,7 @@ export interface TherapyRelationInfo {
   role: 'therapist' | 'client';
   status: string;
   partnerName: string | null;
-  partnerId: bigint | null;
+  therapistChatUrl?: string | null; // клиенту: чат с терапевтом, null — нет Telegram (Т8)
   code: string;
   nextSession: string | null;
   meetingDays: number[]; // клиенту — дни встреч связи, терапевту — []
@@ -19,6 +19,7 @@ export interface TherapyClientSummary {
   // Постоянный код адреса карточки в кабинете: /cabinet/<urlCode>
   // (TherapyRelation.urlCode; при подключении офлайн-карточки не меняется).
   urlCode: string;
+  offline: boolean; // офлайн-карточка без аккаунта (Т8: признак вместо отрицательного id)
   name: string | null;
   clientAlias: string | null;
   memo: string | null; // заметка терапевта «О клиенте»; только в его списке

@@ -38,7 +38,6 @@ describe('taskProgressLabel', () => {
 function makeTask(overrides: Partial<UserTask> = {}): UserTask {
   return {
     id: 1,
-    userId: 1,
     assignedBy: null,
     type: 'diary_streak',
     text: '',

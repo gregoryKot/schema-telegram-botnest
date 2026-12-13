@@ -51,8 +51,10 @@ describe('configureSitePages', () => {
     const app = mount(root);
     const llms = await get(app, '/llms.txt', 'schemehappens.ru');
     expect(llms.text).toBe(`llms${PRICED}`);
-    const index = await get(app, '/index.html', 'kotlarewski.gr');
+    const index = await get(app, '/index.html', 'schemehappens.ru');
     expect(index.text).toBe(`${INDEX}${PRICED}`);
+    const practice = await get(app, '/index.html', 'kotlarewski.gr');
+    expect(practice.text).toBe((await get(app, '/', 'kotlarewski.gr')).text);
   });
 
   it('главная: на алиасе — визитка, на хосте приложения — лендинг, обе с ценой', async () => {

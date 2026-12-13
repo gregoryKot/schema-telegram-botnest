@@ -6,7 +6,7 @@ import type { GuideMark } from '../../../../../../shared/src/therapy/guideMarks/
 import { GuideMarksBlock } from './GuideMarksBlock';
 
 const mark = (id: number, address: string, note: string | null = null): GuideMark => ({
-  id, clientId: '11', address, note, snapshot: 'Сохранённый текст раздела', createdAt: '', updatedAt: '',
+  id, address, note, snapshot: 'Сохранённый текст раздела', createdAt: '', updatedAt: '',
 });
 const LIVE = listAddresses('mode').find((a) => a.endsWith('/goal'))!;
 

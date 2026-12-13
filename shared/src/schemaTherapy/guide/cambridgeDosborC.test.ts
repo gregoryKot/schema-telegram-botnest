@@ -56,8 +56,12 @@ describe.each([
   });
 
   it('техники: пункты досбора доходят до листа ровно один раз', () => {
-    expect(once(tech('mode_interview').more, 'При ОКР ход на стульях')).toBe(1);
-    expect(once(tech('mode_interview').more, 'Узнавшего Защитника')).toBe(1);
+    expect(
+      once(tech('mode_interview').more, 'ОКР [Кембридж, гл. 13, бокс 13.3]'),
+    ).toBe(1);
+    expect(
+      once(tech('mode_interview').more, 'Когда клиент узнаёт Защитника'),
+    ).toBe(1);
     expect(once(tech('empathic_confrontation').more, 'слабительных')).toBe(1);
     expect(once(tech('empathic_confrontation').more, 'бокс 17.4')).toBe(2);
     expect(once(tech('imagery_rescripting').more, 'подметает пол')).toBe(1);
@@ -102,10 +106,13 @@ describe('досбор Кембриджа: длина новых пунктов'
       Object.entries(childhood.SCHEMA_CHILDHOOD_C).map(([k, v]) => [k, v]),
     ),
   } as never;
-  it('каждый пункт не длиннее 300 знаков', () => {
+  // Рендер делит пункт по \n — лимит на абзац (frontend-visual.md).
+  it('каждый абзац пункта не длиннее 300 знаков', () => {
     for (const [name, v] of Object.entries(lists)) {
       if (!Array.isArray(v)) continue;
-      for (const item of v) expect(item.length, name).toBeLessThanOrEqual(300);
+      for (const item of v)
+        for (const para of item.split('\n'))
+          expect(para.length, name).toBeLessThanOrEqual(300);
     }
   });
 });

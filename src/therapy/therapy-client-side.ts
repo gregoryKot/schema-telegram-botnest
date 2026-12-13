@@ -1,5 +1,6 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { TherapyRelationInfo } from './therapy.types';
+import { therapistChatUrl } from './therapist-chat';
 import { therapistName } from './therapist-name';
 
 // Сторона «клиент» экрана «Мой терапевт»: связь пользователя с его терапевтом.
@@ -14,7 +15,7 @@ export async function clientSide(
     role: 'client',
     status: 'active',
     partnerName: therapistName(asClient.therapist),
-    partnerId: therapistId,
+    therapistChatUrl: await therapistChatUrl(prisma, therapistId),
     code: asClient.code,
     nextSession: asClient.nextSession ?? null,
     meetingDays: meetingDaysOf(asClient.meetingDays),

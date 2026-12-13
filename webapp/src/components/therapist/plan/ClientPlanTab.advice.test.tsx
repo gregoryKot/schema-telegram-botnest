@@ -24,7 +24,7 @@ import { makeClientDetail } from '../clientDetail.test-helpers';
 
 const client = { telegramId: 7, name: 'Анна' } as unknown as TherapyClientSummary;
 const item = (id: number, sourceAddress: string | null): PlanItem => ({
-  id, clientId: '7', rubric: 'safety', text: `Пункт ${id}`, status: 'planned', position: id, sourceAddress, source: null,
+  id, rubric: 'safety', text: `Пункт ${id}`, status: 'planned', position: id, sourceAddress, source: null,
   taskId: null, phaseId: null, createdAt: '2026-11-17T00:00:00.000Z', updatedAt: '2026-11-17T00:00:00.000Z',
 });
 const view = (detail = makeClientDetail({ selectedClient: client, localConcept: {}, activeModeIds: ['vulnerable_child'], activeSchemaIds: ['failure'], activeConcernIds: ['bpd'] })) =>
