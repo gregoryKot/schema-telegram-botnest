@@ -17,6 +17,7 @@ import { Request } from 'express';
 import { uid, parseId as parseIdShared } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { AccountService } from '../bot/account.service';
 import { TherapyPathService } from './therapy-path.service';
 import type { TherapyPathView } from './therapy-path.types';
@@ -39,7 +40,7 @@ const parseId = (raw: string): number => parseIdShared(raw, { int32: true });
 // Путь клиента — только для терапевта. Каждая ручка отдаёт путь целиком:
 // `{ path }`, после удаления пути — `{ path: null }`.
 @Controller('api/therapy/path')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class TherapyPathController {
   constructor(
     private readonly pathService: TherapyPathService,

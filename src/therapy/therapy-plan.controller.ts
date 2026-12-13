@@ -18,6 +18,7 @@ import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
 import { AccountService } from '../bot/account.service';
 import { TherapyPlanService } from './therapy-plan.service';
+import { ClientRefGuard } from './client-ref.guard';
 import {
   CreatePlanItemsDto,
   ReorderPlanDto,
@@ -33,7 +34,7 @@ const parseId = (raw: string): number => parseIdShared(raw, { int32: true });
 // План работы с клиентом — только для терапевта: список по клиенту, создание
 // (одному или нескольким клиентам), правка, удаление, порядок.
 @Controller('api/therapy/plan')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class TherapyPlanController {
   constructor(
     private readonly planService: TherapyPlanService,
