@@ -5,7 +5,14 @@ import { tmpdir } from 'os';
 import { dirname, join, resolve } from 'path';
 import { pathToFileURL } from 'url';
 
-const MOD = resolve(__dirname, '..', '..', 'scripts', 'agent', 'screen-consumers.mjs');
+const MOD = resolve(
+  __dirname,
+  '..',
+  '..',
+  'scripts',
+  'agent',
+  'screen-consumers.mjs',
+);
 
 function affected(files: Record<string, string>, changed: string[]): string[] {
   const root = mkdtempSync(join(tmpdir(), 'screen-consumers-'));
@@ -17,7 +24,9 @@ function affected(files: Record<string, string>, changed: string[]): string[] {
     const code =
       `import { affectedScreens } from ${JSON.stringify(pathToFileURL(MOD).href)};\n` +
       `console.log(JSON.stringify(affectedScreens(${JSON.stringify(root)}, ${JSON.stringify(changed)})));`;
-    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], {
+      encoding: 'utf8',
+    });
     return JSON.parse(r.stdout);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -29,7 +38,8 @@ const REG =
   "  { id: 'b-sheet', file: 'webapp/src/components/B.tsx', kind: 'sheet', route: '/', open: 'x' },\n];\n";
 const FILES = {
   'webapp/src/screens/screenRegistry.ts': REG,
-  'webapp/src/components/A.tsx': "import { Btn } from './Btn';\nimport '../styles/a.css';\n",
+  'webapp/src/components/A.tsx':
+    "import { Btn } from './Btn';\nimport '../styles/a.css';\n",
   'webapp/src/components/B.tsx': 'export const B = 1;\n',
   'webapp/src/components/Btn.tsx': "import '../styles/btn.css';\n",
   'webapp/src/styles/a.css': '.a{}',
@@ -39,7 +49,9 @@ const FILES = {
 describe('screen-consumers', () => {
   it('общий компонент и его стили доходят до экрана транзитивно', () => {
     expect(affected(FILES, ['webapp/src/styles/btn.css'])).toEqual(['a-sheet']);
-    expect(affected(FILES, ['webapp/src/components/Btn.tsx'])).toEqual(['a-sheet']);
+    expect(affected(FILES, ['webapp/src/components/Btn.tsx'])).toEqual([
+      'a-sheet',
+    ]);
   });
   it('несвязанный файл не задевает экранов', () => {
     expect(affected(FILES, ['webapp/src/styles/other.css'])).toEqual([]);
