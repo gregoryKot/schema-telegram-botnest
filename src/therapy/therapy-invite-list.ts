@@ -37,10 +37,13 @@ export async function listTherapyInvites(
     where: liveInvitesWhere(therapistId),
     orderBy: { createdAt: 'desc' },
   });
-  const cards = await prisma.therapyRelation.findMany({
-    where: { therapistId, id: { in: rows.flatMap((r) => r.attachToId ?? []) } },
-    select: { id: true, urlCode: true },
-  });
+  const ids = rows.flatMap((r) => r.attachToId ?? []);
+  const cards = ids.length
+    ? await prisma.therapyRelation.findMany({
+        where: { therapistId, id: { in: ids } },
+        select: { id: true, urlCode: true },
+      })
+    : [];
   const codeOf = new Map(cards.map((c) => [c.id, c.urlCode]));
   return rows.map((r) => ({
     id: r.id,
@@ -66,12 +69,8 @@ export async function revokeTherapyInvite(
   return res.count > 0;
 }
 
-/**
- * Подключение клиента на момент предпросмотра (QA 2026-11, М1): `same` — он
- * уже подключён к терапевту этой ссылки (новая ссылка не нужна), `other` — к
- * другому (присоединиться не выйдет, пока не отключится), `none` — связи нет.
- * Это его собственная связь: чужого предпросмотр не выдаёт.
- */
+// Связь самого клиента на момент предпросмотра: `same` — уже с терапевтом этой
+// ссылки, `other` — с другим (сначала отключиться), `none` — связи нет.
 export type InviteConnection = 'none' | 'same' | 'other';
 
 export interface InvitePreview {
@@ -84,7 +83,6 @@ export interface InvitePreview {
  * чужой принятый, просрочен, свой): то же правило, что у подключения. Код,
  * которым этот клиент уже подключился, — не «недействителен», а `same`:
  * повторный переход по ссылке говорил «попросите новую», хотя связь есть.
- * Имя — как в «Мой терапевт» (therapist-name.ts), null, если его нет.
  */
 export async function previewTherapyInvite(
   prisma: PrismaService,

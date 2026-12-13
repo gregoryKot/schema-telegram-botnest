@@ -60,7 +60,11 @@ describe('PendingInvitesList', () => {
     );
     expect(screen.queryByText(/Офлайн-карточка/)).toBeNull();
     rerender(
-      <PendingInvitesList pending={pending([{ ...maria, attachToId: 3, attachToCode: 'cardcode' }])} />,
+      <PendingInvitesList
+        pending={pending([
+          { ...maria, attachToId: 3, attachToCode: 'cardcode' },
+        ])}
+      />,
     );
     expect(screen.getByText(/Офлайн-карточка/)).toBeTruthy();
   });
