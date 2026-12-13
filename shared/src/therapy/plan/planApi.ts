@@ -1,5 +1,6 @@
 // Ручки плана работы с клиентом (#1337, терапевт): отдельным модулем — api.ts и sharedApi.ts упёрлись в лимит (№10).
 import type { UserId } from '../../userId';
+import { clientCode } from '../clientCodes';
 import type { PlanItem, PlanRubric, PlanStatus } from './planItem';
 
 interface PlanTransport {
@@ -21,7 +22,7 @@ const BASE = '/api/therapy/plan';
 
 export const createPlanApi = (t: PlanTransport) => ({
   getTherapyPlan: (clientId: UserId) =>
-    t.get<PlanItem[]>(`${BASE}/${clientId}`),
+    t.get<PlanItem[]>(`${BASE}/${clientCode(clientId)}`),
   /** По пункту на каждого клиента; новый встаёт в конец плана. */
   createPlanItems: (body: {
     clientIds: string[];
@@ -29,13 +30,17 @@ export const createPlanApi = (t: PlanTransport) => ({
     text: string;
     sourceAddress?: string; // раздел справочника
     phaseId?: number; // фаза пути, только при одном клиенте
-  }) => t.postJson<{ items: PlanItem[] }>(BASE, body),
+  }) =>
+    t.postJson<{ items: PlanItem[] }>(BASE, {
+      ...body,
+      clientIds: body.clientIds.map((id) => clientCode(id)),
+    }),
   updatePlanItem: (id: number, body: PlanItemPatch) =>
     t.patchJson<PlanItem>(`${BASE}/items/${id}`, body),
   deletePlanItem: (id: number) => t.del(`${BASE}/items/${id}`),
   /** Новый порядок плана: все id пунктов клиента; неполный список сервер отвергает (404). */
   reorderPlan: (clientId: UserId, ids: number[]) =>
-    t.postJson<{ ok: true }>(`${BASE}/order/${clientId}`, { ids }),
+    t.postJson<{ ok: true }>(`${BASE}/order/${clientCode(clientId)}`, { ids }),
 });
 
 export type PlanApi = ReturnType<typeof createPlanApi>;

@@ -7,7 +7,7 @@ import type { ContactChannel } from '../../shared/src/booking/contactChannel'; i
 import { buildSharedApi, type ApiTransport } from '../../shared/src/api/sharedApi';
 import { createRatingApi } from '../../shared/src/api/ratingApi';
 import { createFormerClientsApi } from '../../shared/src/therapy/formerClientsApi'; import { createFormerTaskApi } from '../../shared/src/api/formerTaskApi'; import { createPracticeSessionsApi } from '../../shared/src/api/practiceSessionsApi'; import { createPlanApi } from '../../shared/src/therapy/plan/planApi'; import { createPlanWorkApi } from '../../shared/src/therapy/plan/planWorkApi'; import { createPathApi } from '../../shared/src/therapy/path/pathApi'; import { createPathTemplatesApi } from '../../shared/src/therapy/path/pathTemplatesApi'; import { createGuideMarksApi } from '../../shared/src/therapy/guideMarks/guideMarksApi';
-import { createEntryApi } from '../../shared/src/api/entryApi';
+import { createEntryApi } from '../../shared/src/api/entryApi'; import { clientCode, withIndexCodes } from '../../shared/src/therapy/clientCodes';
 import { createClientErrorReporter } from '../../shared/src/api/clientErrorReport';
 import {
   BASE,
@@ -143,15 +143,15 @@ export const api = {
   ...createEntryApi(transport), // запись по id для «Моего пути», страницы «Записей»
   // Публичные вызовы БЕЗ auth (лид-магнит): контент тестов из quiz-registry и анонимная аналитика (userId = null).
   getQuizzes: (form?: 'ty' | 'vy') => get<{ quizzes: QuizDto[] }>(`/api/quizzes${form === 'vy' ? '?form=vy' : ''}`),
-  getConceptualization: (clientId: UserId) => get<ClientConceptualization | null>(`/api/therapy/conceptualization/${clientId}`), // ↓ колесо потребностей целиком (replace), правит холст
-  saveConceptNeeds: (clientId: UserId, needLinks: import('../../shared/src/therapy/conceptGraph/needLinks').ConceptNeedLink[], opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}/needs`, { needLinks }, opts),
-  saveConceptualization: (clientId: UserId, body: Partial<Omit<ClientConceptualization, 'id' | 'therapistId' | 'clientId' | 'history' | 'updatedAt'>> | import('../../shared/src/therapy/conceptGraph/conceptPatch').ConceptPatchRequest, opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}`, body, opts), // патч с версией строки — 409, если её изменили
-  appendConceptualization: (clientId: UserId, body: ConceptAppendBody, opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}/append`, body, opts), removeFromConceptualization: (clientId: UserId, body: ConceptRemoveBody) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientId}/remove`, body), // холст дописывает: сервер объединяет, не удаляет; remove — «Убрать» в справочнике
-  shareConceptualization: (clientId: UserId, shared: boolean) => patchJson<{ sharedWithClientAt: string | null }>(`/api/therapy/conceptualization/${clientId}/share`, { shared }), // тумблер «Показать клиенту»
+  getConceptualization: (clientId: UserId) => get<ClientConceptualization | null>(`/api/therapy/conceptualization/${clientCode(clientId)}`), // ↓ колесо потребностей целиком (replace), правит холст
+  saveConceptNeeds: (clientId: UserId, needLinks: import('../../shared/src/therapy/conceptGraph/needLinks').ConceptNeedLink[], opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientCode(clientId)}/needs`, { needLinks }, opts),
+  saveConceptualization: (clientId: UserId, body: Partial<Omit<ClientConceptualization, 'id' | 'therapistId' | 'clientId' | 'history' | 'updatedAt'>> | import('../../shared/src/therapy/conceptGraph/conceptPatch').ConceptPatchRequest, opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientCode(clientId)}`, body, opts), // патч с версией строки — 409, если её изменили
+  appendConceptualization: (clientId: UserId, body: ConceptAppendBody, opts?: SendOptions) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientCode(clientId)}/append`, body, opts), removeFromConceptualization: (clientId: UserId, body: ConceptRemoveBody) => postJson<ClientConceptualization>(`/api/therapy/conceptualization/${clientCode(clientId)}/remove`, body), // холст дописывает: сервер объединяет, не удаляет; remove — «Убрать» в справочнике
+  shareConceptualization: (clientId: UserId, shared: boolean) => patchJson<{ sharedWithClientAt: string | null }>(`/api/therapy/conceptualization/${clientCode(clientId)}/share`, { shared }), // тумблер «Показать клиенту»
   getGuideMarkClients: (address: string) => get<{ clientIds: string[] }>(`/api/therapy/guide-marks?address=${encodeURIComponent(address)}`), // «уже отмечено» в листе «Про клиента» (#1484)
-  getConceptIndex: () => get<{ clients: { clientId: string; modeIds: string[]; schemaIds: string[]; concernIds: string[]; planSources?: Pick<PlanSourceItem, 'sourceAddress' | 'source'>[] }[]; titles?: { clientId: string; kind: 'plan' | 'task' | 'map'; id: number; title: string }[] }>('/api/therapy/concept-index'), // режимы, схемы, запросы случая и источники пунктов плана по клиентам терапевта (Справочник); заголовки пунктов, заданий, карт (⌘K)
+  getConceptIndex: () => get<{ clients: { clientId: string; urlCode?: string; modeIds: string[]; schemaIds: string[]; concernIds: string[]; planSources?: Pick<PlanSourceItem, 'sourceAddress' | 'source'>[] }[]; titles?: { clientId: string; urlCode?: string; kind: 'plan' | 'task' | 'map'; id: number; title: string }[] }>('/api/therapy/concept-index').then(withIndexCodes), // режимы, схемы, запросы случая и источники пунктов плана по клиентам терапевта (Справочник); заголовки пунктов, заданий, карт (⌘K)
   getMyConcept: () => get<ClientSharedConcept>('/api/therapy/my-concept'), // схема случая клиента; не показана — 404
-  getTherapyClientHistory: (clientId: UserId) => get<{ date: string; index: number | null; ratings: Record<string, number> }[]>(`/api/therapy/client-history/${clientId}`),
+  getTherapyClientHistory: (clientId: UserId) => get<{ date: string; index: number | null; ratings: Record<string, number> }[]>(`/api/therapy/client-history/${clientCode(clientId)}`),
   // Разборы фразы («Критик или забота?») — на обоих фронтендах, с write-методами.
   // Случайная фраза Здорового Взрослого для карточки шаринга в мини-аппе (PhraseShareCard.tsx); на сайте карточку убрали вместе с главной (#872), метод остался для паритета, правило №16.
   getHealthyPhrase:     () => get<{ text: string | null }>('/api/healthy-phrase'),
@@ -176,7 +176,7 @@ export const api = {
   getFlashcard:         (id: number) => get<FlashcardEntry>(`/api/flashcards/${id}`),
   createFlashcard:      (body: { modeId: string; needId: string; reflection?: string; action?: string }) => post('/api/flashcards', body),
   deleteFlashcard:      (id: number) => del(`/api/flashcards/${id}`),
-  getClientDiary:       (clientId: UserId) => get<{ type: 'schema' | 'mode' | 'gratitude'; date: string; schemaIds?: string[]; modeId?: string; excerpt: string }[]>(`/api/therapy/client/${clientId}/diary`),
+  getClientDiary:       (clientId: UserId) => get<{ type: 'schema' | 'mode' | 'gratitude'; date: string; schemaIds?: string[]; modeId?: string; excerpt: string }[]>(`/api/therapy/client/${clientCode(clientId)}/diary`),
   submitBooking:        (body: { name: string; contact: string; message?: string; source?: string; channel?: ContactChannel } & LeadConsentPayload) => postJson<{ ok: true }>('/api/booking', body),
   // Slot-based booking
   getBookingOptions:    () => get<SessionOption[]>('/api/booking/options'),
@@ -248,9 +248,9 @@ export const api = {
   createCustomMode:  (body: { name: string; emoji?: string; nodeType?: string }) => postJson<TherapistCustomMode>('/api/therapy/custom-modes', body),
   deleteCustomMode:  (id: number)                    => del(`/api/therapy/custom-modes/${id}`),
   // Mode Maps
-  listModeMaps:   (clientId: UserId) => get<(ModeMapMeta & { nodeCount: number })[]>(`/api/therapy/mode-maps/${clientId}`),
+  listModeMaps:   (clientId: UserId) => get<(ModeMapMeta & { nodeCount: number })[]>(`/api/therapy/mode-maps/${clientCode(clientId)}`),
   getModeMap:     (mapId: number)    => get<ModeMapFull>(`/api/therapy/mode-maps/map/${mapId}`),
-  createModeMap:  (clientId: UserId, title: string, kind: ModeMapKind = 'problem') => postJson<ModeMapFull>(`/api/therapy/mode-maps/${clientId}`, { title, kind }),
+  createModeMap:  (clientId: UserId, title: string, kind: ModeMapKind = 'problem') => postJson<ModeMapFull>(`/api/therapy/mode-maps/${clientCode(clientId)}`, { title, kind }),
   updateModeMap:  (mapId: number, body: Partial<Pick<ModeMapFull, 'title' | 'nodes' | 'edges'>>, opts?: SendOptions) => patchJson<ModeMapFull>(`/api/therapy/mode-maps/map/${mapId}`, body, opts),
   deleteModeMap:  (mapId: number) => del(`/api/therapy/mode-maps/map/${mapId}`),
   // Client read-only view of their own maps

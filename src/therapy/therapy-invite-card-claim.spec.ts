@@ -64,6 +64,7 @@ const claimed = (o: Row = {}) => ({
   clientId: B,
   status: 'active',
   attachToId: 9,
+  urlCode: 'bbbbbbbb',
   clientAlias: null,
   client: { firstName: 'masha_b' },
   ...o,
@@ -73,7 +74,13 @@ describe('listCardClaims', () => {
   it('связь с отметкой → плашка: имя карточки и аккаунта', async () => {
     const { prisma } = makeDb([card(), claimed()]);
     expect(await listCardClaims(prisma, TH)).toEqual([
-      { clientId: B, clientName: 'masha_b', cardId: 9, cardName: 'Мария К.' },
+      {
+        clientId: B,
+        clientUrlCode: 'bbbbbbbb',
+        clientName: 'masha_b',
+        cardId: 9,
+        cardName: 'Мария К.',
+      },
     ]);
   });
 

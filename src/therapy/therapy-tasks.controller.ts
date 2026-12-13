@@ -13,6 +13,7 @@ import { Request } from 'express';
 import { uid, parseId as parseIdShared } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { TherapyTasksService } from './therapy-tasks.service';
 import { TherapyTasksViewService } from './therapy-tasks-view.service';
@@ -31,7 +32,7 @@ const parseId = (raw: string): number =>
 // Задачи терапевта клиенту: создание, список, история, отметка выполнения,
 // удаление терапевтом.
 @Controller('api/therapy')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class TherapyTasksController {
   constructor(
     private readonly relationsService: TherapyRelationsService,

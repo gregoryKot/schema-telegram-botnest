@@ -4,10 +4,14 @@
 import type { StubApiHandle } from './stubApi';
 import { FIXTURES } from './stubFixtures';
 
-export const FIRST_ENTRY: Record<
-  string,
-  { fixture: unknown; user: Record<string, unknown> }
-> = {
+/** Ответ ручки пользователю со своими полями User; status — когда сервер отвечает не 200. */
+export interface UserCase {
+  fixture: unknown;
+  user: Record<string, unknown>;
+  status?: number;
+}
+
+export const FIRST_ENTRY: Record<string, UserCase> = {
   // settings.controller.ts: `addressForm: s?.addressForm ?? null`.
   'GET /api/settings': {
     fixture: {

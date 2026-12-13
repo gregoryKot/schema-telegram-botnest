@@ -16,6 +16,7 @@ import { PersistentThrottleLimit } from '../api/persistent-throttle-limit';
 import { type AuthRequest, uid, parseId } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { AccountService } from '../bot/account.service';
 import { TherapyInviteService } from './therapy-invite.service';
 import { TOO_MANY_INVITES_ERROR } from './therapy-invite';
@@ -26,7 +27,7 @@ import { JoinTherapyDto } from './dto/connection.dto';
 // клиента. Выдача кода и подключение — therapy-connection.controller.ts
 // (POST invite / join): там контроллер на пределе размера (правило №10).
 @Controller('api/therapy')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class TherapyInvitesController {
   constructor(
     private readonly invites: TherapyInviteService,

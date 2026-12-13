@@ -60,6 +60,8 @@ async function runStep(page: Page, step: OpenStep): Promise<void> {
   }
   if (kind === 'key') return page.keyboard.press(value);
   if (kind === 'type') return page.keyboard.type(value);
+  if (kind === 'rclick')
+    return page.locator(value).first().click({ button: 'right' });
   const target =
     kind === 'btn'
       ? page.getByRole('button', { name: value })
@@ -78,7 +80,7 @@ async function runStep(page: Page, step: OpenStep): Promise<void> {
 async function setup(page: Page, s: ScreenEntry, api: StubApiHandle) {
   if (s.who === 'therapist' || s.who === 'therapist-new')
     await asTherapist(page, api);
-  SCREEN_DATA[s.id]?.(api);
+  await SCREEN_DATA[s.id]?.(api, page);
   const seen = s.who !== 'new' && s.who !== 'therapist-new';
   await page.addInitScript((tourSeen) => {
     try {
