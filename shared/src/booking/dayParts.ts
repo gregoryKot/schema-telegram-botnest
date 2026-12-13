@@ -18,12 +18,22 @@ export function dayPartOfHour(hour: number): DayPart {
 }
 
 /** Группирует слоты по частям дня в зоне `tz`; внутри — по времени, пустые части не возвращаются. */
-export function groupByDayPart<T extends { startsAt: string }>(items: readonly T[], tz: string): DayPartGroup<T>[] {
-  const sorted = [...items].sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+export function groupByDayPart<T extends { startsAt: string }>(
+  items: readonly T[],
+  tz: string,
+): DayPartGroup<T>[] {
+  const sorted = [...items].sort(
+    (a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt),
+  );
   const buckets = new Map<DayPart, T[]>();
   for (const item of sorted) {
-    const part = dayPartOfHour(Number(localTimeLabel(item.startsAt, tz).split(':')[0]));
+    const part = dayPartOfHour(
+      Number(localTimeLabel(item.startsAt, tz).split(':')[0]),
+    );
     buckets.set(part, [...(buckets.get(part) ?? []), item]);
   }
-  return ORDER.filter((p) => buckets.has(p)).map((part) => ({ part, slots: buckets.get(part)! }));
+  return ORDER.filter((p) => buckets.has(p)).map((part) => ({
+    part,
+    slots: buckets.get(part)!,
+  }));
 }
