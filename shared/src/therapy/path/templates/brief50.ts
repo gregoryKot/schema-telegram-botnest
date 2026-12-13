@@ -133,5 +133,6 @@ export const buildBrief50Template: PathTemplateBuilder = () => ({
     'Протокол задаёт переход номером сессии. Критерии перехода и частые ошибки взяты из сводной карты пути — это практический вывод, а не часть протокола.',
     'Шесть сессий на введение, историю и концептуализацию — из описания протокола [Bamelis et al., 2012].',
   ],
-  sources: '[Bamelis et al., 2014], [Bamelis et al., 2012]',
+  sources:
+    '[Bamelis et al., 2014] — Bamelis L.L.M., Evers S.M.A.A., Spinhoven P., Arntz A. Results of a Multicenter Randomized Controlled Trial of the Clinical Effectiveness of Schema Therapy for Personality Disorders. Am J Psychiatry, 2014, 171(3), 305–322. doi:10.1176/appi.ajp.2013.12040518; [Bamelis et al., 2012] — Bamelis L.L.M., Evers S.M.A.A., Arntz A. Design of a multicentered randomized controlled trial on the clinical and cost effectiveness of schema therapy for personality disorders. BMC Public Health, 2012, 12, 75. doi:10.1186/1471-2458-12-75',
 });
