@@ -1,18 +1,18 @@
 import { ApiError } from '../apiClient';
 import { reportClientError } from '../api';
+import { isCalendarUnavailable } from '../../../shared/src/booking/calendarUnavailable';
 
-// Исход неудачной отправки формы записи. Инцидент 2026-09-13: сервер падал на
-// каждой попытке, а под формой висело «возможно, время только что заняли.
-// Обновите страницу» — текст врал про причину и звал жать снова (человек
-// нажал семь раз). Теперь причина различается по ответу сервера:
-//   taken     — слот занят/недоступен, выбрать другой поможет (409 или 400);
-//   error     — сбой на нашей стороне или сети: повторять бесполезно, заявка
-//               НЕ сохранилась, и об этом сообщается наверх (секция booking).
-// Исхода «контакт не найден среди клиентов» нет и быть не должно (security#19):
-// сервер не подтверждает посторонним, чей это контакт.
-export type BookingFailure = 'taken' | 'error';
+// Исход неудачной отправки формы записи — по ответу сервера, а не одной фразой
+// «возможно, время заняли» на любой сбой (инцидент 2026-09-13):
+//   taken    — слот занят/недоступен, выбрать другой поможет (409 или 400);
+//   calendar — занятость не проверить (503 CALENDAR_UNAVAILABLE): CALENDAR_DOWN_LEAD и Telegram;
+//   error    — сбой у нас или сети: заявка НЕ сохранилась, отчёт наверх. Исхода «контакт не найден» нет (security#19).
+export type BookingFailure = 'taken' | 'error' | 'calendar';
+
+export const CALENDAR_DOWN_LEAD = 'Сейчас не получается проверить свободное время.';
 
 export function classifyBookingFailure(err: unknown): BookingFailure {
+  if (isCalendarUnavailable(err)) return 'calendar';
   if (err instanceof ApiError && (err.status === 409 || err.status === 400)) return 'taken';
   return 'error';
 }
