@@ -36,6 +36,9 @@ jobs:
   prod-smoke:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
+    # contents: write — только для повторного сигнала Amvera (пуш в production).
+    permissions:
+      contents: write
     env:
       # ВАЖНО: несущая проверка здесь — grep по маркеру, а НЕ `--fail`.
       # Сервер отдаёт SPA-фолбэк: любой неизвестный путь возвращает 200 с
@@ -100,6 +103,7 @@ jobs:
       # Прод собирается из ветки production (release.yml): время её коммита —
       # момент выкатки. Ветки ещё нет — сверка с main, как раньше.
       - name: /health — образ на проде не старее последней выкатки
+        id: lag
         run: |
           built=$(jq -r '.builtAt // empty' health.json)
           if git fetch --depth=1 origin production; then
@@ -108,6 +112,25 @@ jobs:
             commit=$(git log -1 --format=%cI)
           fi
           node scripts/check-deploy-lag.mjs --built-at="$built" --commit-at="$commit"
+      # Amvera тянет production по push-вебхуку и неудачную доставку не ждёт повторно:
+      # 09.12 пуш выкатки не дошёл, прод двое суток стоял на старом образе. Отстал —
+      # коммит с тем же деревом в production даёт новый вебхук (не чаще раза в 3 ч,
+      # scripts/amvera-nudge.mjs). Смок остаётся красным, alarm будит владельца.
+      - name: образ отстал — повторить сигнал Amvera пушем в production
+        if: failure() && steps.lag.outcome == 'failure'
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin production
+          decision=$(node scripts/amvera-nudge.mjs --head-subject="$(git log -1 --format=%s FETCH_HEAD)" --head-at="$(git log -1 --format=%cI FETCH_HEAD)")
+          echo "$decision"
+          [ "$decision" = nudge ] || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          subject=$(git log -1 --format=%s FETCH_HEAD | sed 's/^Повторный сигнал Amvera: //')
+          trailers=$(git log -1 --format=%b FETCH_HEAD)
+          commit=$(git commit-tree "FETCH_HEAD^{tree}" -p FETCH_HEAD -m "Повторный сигнал Amvera: $subject" -m "$trailers")
+          git push origin "$commit:refs/heads/production"
+          echo "::warning::Образ отстал — в production отправлен повторный сигнал для Amvera"
       - name: / — 200 и похоже на сайт (стабильный маркер, не весь HTML)
         run: |
           body=$($CURL https://schemehappens.ru/)
