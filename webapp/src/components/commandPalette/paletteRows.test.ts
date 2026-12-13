@@ -163,7 +163,7 @@ describe('подсказки', () => {
 });
 
 describe('«Недавнее»', () => {
-  const RECENT = ['client:7', 'guide:schema:abandonment', 'section:/cabinet/today', 'client:999', 'action:toggle-mode'];
+  const RECENT = [`client:${codeOf(7)}`, 'guide:schema:abandonment', 'section:/cabinet/today', 'client:999', 'action:toggle-mode'];
 
   it('первая группа без запроса: строки по ключу среди всех доступных, порядок ключей; неразрешимый ключ пропущен', () => {
     const handlers = run();
@@ -175,7 +175,7 @@ describe('«Недавнее»', () => {
     expect(recent.map((r) => r.kind)).toEqual(['client', 'guide', 'section', 'action']);
     expect(recent.some((r) => r.after)).toBe(false);
     recent[0].action();
-    expect(handlers.client).toHaveBeenCalledWith(7);
+    expect(handlers.client).toHaveBeenCalledWith(codeOf(7));
   });
 
   it('«Показ экрана» прячет клиента; другой режим и незагруженный справочник — строки нет; пусто — группы нет', () => {
@@ -190,7 +190,7 @@ describe('«Недавнее»', () => {
     expect(groups(buildPaletteRows(input({ recent: RECENT, query: 'клим' })))).toEqual([GROUP.clients, GROUP.clientTabs]);
   });
 
-  // Т8 (Б): ключ клиента в «Недавнем» — код карточки, не id; ключ по id у клиента с кодом не находится.
+  // Ключ клиента в «Недавнем» — код карточки; старый ключ по id не находится.
   it('клиент с кодом карточки — ключ по коду', () => {
     const coded = { ...client(8, 'Зоя'), urlCode: 'abcdefgh' };
     const recentOf = (key: string) => labels(buildPaletteRows(input({ clients: [coded], recent: [key] })).filter((r) => r.group === GROUP.recent));
@@ -241,12 +241,12 @@ describe('buildPaletteRows — кабинет: вкладки, задания, �
     expect(rows).toHaveLength(CLIENTS.length);
     expect(rows.every((row) => row.transient && !row.after)).toBe(true);
     rows[1].action();
-    expect(r.assign).toHaveBeenCalledWith(2, 'pismo-kritiku');
+    expect(r.assign).toHaveBeenCalledWith(codeOf(2), 'pismo-kritiku');
     expect(labels(buildPaletteRows(input({ assign: { catalogId: null }, query: 'вер' })))).toEqual(['Вера']);
   });
 
   it('«Недавнее» находит вкладку клиента и задание по ключу; при «Показе экрана» — нет', () => {
-    const recent = ['client-tab:3:plan', 'task:pismo-kritiku'];
+    const recent = [`client-tab:${codeOf(3)}:plan`, 'task:pismo-kritiku'];
     const rows = buildPaletteRows(input({ recent })).filter((row) => row.group === GROUP.recent);
     expect(labels(rows)).toEqual(['Вера · План работы', 'Письмо Критику']);
     expect(buildPaletteRows(input({ recent, screenShare: true })).some((row) => row.group === GROUP.recent)).toBe(false);

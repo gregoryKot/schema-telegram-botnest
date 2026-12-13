@@ -34,9 +34,7 @@ export interface TherapistNoteOne {
 export const createEntryApi = (t: ApiTransport) => ({
   /** Запись сессии по id: страница заметок отдаёт только последние 100. */
   getTherapistNote: (clientId: UserId, noteId: number) =>
-    t.get<TherapistNoteOne>(
-      `/api/therapy/notes/${clientId}/one/${noteId}`,
-    ),
+    t.get<TherapistNoteOne>(`/api/therapy/notes/${clientId}/one/${noteId}`),
   /** Страница дневника; `before` — id записи, старше которой нужна страница. */
   getDiaryPage: <K extends DiaryKind>(kind: K, before?: number) =>
     t.get<DiaryPage<DiaryEntryOf[K]>>(

@@ -164,7 +164,7 @@ describe('patchConcept / autoSave', () => {
     expect(result.current.savedAt).toBeNull();
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
     expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(2); // упавший и досылка прежнему, новому — ничего
-    expect(mockApi.saveConceptualization.mock.calls[1][0]).toBe(1);
+    expect(mockApi.saveConceptualization.mock.calls[1][0]).toBe('aaaaaaab');
     expect(mockApi.saveConceptualization.mock.calls[1][1]).toMatchObject({ schemaIds: ['a', 'b'] });
     expect(result.current.saveStatus).toBe('idle'); // ответ прежнему клиенту карточку нового не трогает
   });
@@ -176,7 +176,7 @@ describe('patchConcept / autoSave', () => {
     const { result } = await openedHook();
     act(() => { result.current.patchConcept({ earlyExperience: 'детство', goals: 'цель' }); });
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
-    expect(mockApi.saveConceptualization).toHaveBeenCalledWith(1, {
+    expect(mockApi.saveConceptualization).toHaveBeenCalledWith('aaaaaaab', {
       earlyExperience: 'детство', goals: 'цель', baseVersion: null,
     });
   });
@@ -226,10 +226,10 @@ describe('saveAlias', () => {
     act(() => { result.current.setAliasInput('  Новое имя  '); });
     await act(async () => { await result.current.saveAlias(); });
 
-    expect(mockApi.renameClient).toHaveBeenCalledWith(7, '  Новое имя  ');
+    expect(mockApi.renameClient).toHaveBeenCalledWith('aaaaaaah', '  Новое имя  ');
     expect(result.current.selectedClient?.clientAlias).toBe('Новое имя');
     expect(result.current.renamingAlias).toBe(false);
-    // updater меняет у элемента списка с совпавшим telegramId только сохранённое поле.
+    // updater меняет у элемента списка с совпавшим кодом только сохранённое поле.
     const updater = setClients.mock.calls.at(-1)![0];
     expect(updater([{ telegramId: 7, urlCode: 'aaaaaaah', clientAlias: null }])).toEqual([{ telegramId: 7, urlCode: 'aaaaaaah', clientAlias: 'Новое имя' }]);
   });
@@ -257,7 +257,7 @@ describe('saveSessionInfo', () => {
     const { result, setClients } = await openedHook({ telegramId: 3, urlCode: 'aaaaaaad' });
     await act(async () => { await result.current.saveSessionInfo({ nextSession: '2026-08-01' }); });
 
-    expect(mockApi.updateSessionInfo).toHaveBeenCalledWith(3, { nextSession: '2026-08-01' });
+    expect(mockApi.updateSessionInfo).toHaveBeenCalledWith('aaaaaaad', { nextSession: '2026-08-01' });
     expect(result.current.selectedClient?.nextSession).toBe('2026-08-01');
     const updater = setClients.mock.calls.at(-1)![0];
     expect(updater([{ telegramId: 3, urlCode: 'aaaaaaad', nextSession: null }])).toEqual([{ telegramId: 3, urlCode: 'aaaaaaad', nextSession: '2026-08-01' }]);
@@ -303,7 +303,7 @@ describe('handleRequestYsq', () => {
     mockApi.requestYsq.mockResolvedValue(undefined);
     const { result } = await openedHook({ telegramId: 4, urlCode: 'aaaaaaae' });
     await act(async () => { await result.current.handleRequestYsq(); });
-    expect(mockApi.requestYsq).toHaveBeenCalledWith(4);
+    expect(mockApi.requestYsq).toHaveBeenCalledWith('aaaaaaae');
     expect(result.current.ysqRequested).toBe(true);
 
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });

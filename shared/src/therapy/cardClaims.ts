@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { UserId } from '../userId';
-import { sameId } from '../utils/sameId';
 
-// Сверка «Это тот же человек?» (аудит 2026-11, S8; решение владельца Р3).
-// Код приглашения из офлайн-карточки мог ввести кто угодно, у кого он
-// оказался. Сервер больше не переносит записи карточки сразу: аккаунт
-// подключается без них, а терапевт видит над списком клиентов плашку и
-// отвечает. «Да» — задания, заметки, карты режимов и концептуализация
+// Сверка «Это тот же человек?»: код приглашения офлайн-карточки мог ввести кто угодно,
+// поэтому аккаунт подключается без её записей, а терапевт отвечает плашкой над списком. «Да» — задания, заметки, карты режимов и концептуализация
 // карточки переезжают на аккаунт; «Нет» — карточка остаётся офлайн.
 // Сервер — src/therapy/therapy-invite-card-claim.ts.
 export interface CardClaim {
@@ -16,7 +12,7 @@ export interface CardClaim {
   clientUrlCode: string;
   /** Как терапевт видит этот аккаунт в списке; null — без имени. */
   clientName: string | null;
-  /** Офлайн-карточка карточки в списке клиентов. */
+  /** Id офлайн-карточки (в списке клиентов — её offline-строка). */
   cardId: number;
   cardName: string | null;
 }
@@ -48,7 +44,8 @@ export function afterResolve(
     accept
       ? c.cardId !== answered.cardId
       : !(
-          c.cardId === answered.cardId && sameId(c.clientUrlCode, answered.clientUrlCode)
+          c.cardId === answered.cardId &&
+          c.clientUrlCode === answered.clientUrlCode
         ),
   );
 }

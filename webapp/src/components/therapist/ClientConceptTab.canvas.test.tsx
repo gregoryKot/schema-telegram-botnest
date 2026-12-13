@@ -127,7 +127,7 @@ describe('«Открыть на холсте»: создание карты', ()
     await waitFor(() => expect(onOpenCanvas).toHaveBeenCalledWith(41));
 
     const [clientId, title, kind] = mockApi.createModeMap.mock.calls[0];
-    expect([clientId, kind]).toEqual([7, 'concept']);
+    expect([clientId, kind]).toEqual(['aaaaaaah', 'concept']);
     expect(title).toMatch(/^Концептуализация · \d{1,2} \S+\.?$/);
 
     const [mapId, body] = mockApi.updateModeMap.mock.calls[0];

@@ -32,7 +32,7 @@ describe('заметка «О клиенте» в общем поиске', () =
     expect(row.sub?.startsWith('…')).toBe(true);
     expect(row.sub!.length).toBeLessThan(MEMO.length);
     row.action();
-    expect(runClient).toHaveBeenCalledWith(1);
+    expect(runClient).toHaveBeenCalledWith(codeOf(1));
   });
 
   it('совпадение по имени — подзаголовок прежний, без заметки', () => {

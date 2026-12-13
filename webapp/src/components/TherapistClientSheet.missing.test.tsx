@@ -95,15 +95,15 @@ describe('карточка клиента, которого нет', () => {
   it('удалил клиента → «Назад» в браузере не оживляет карточку', async () => {
     mockApi.getTherapyClients.mockResolvedValue([offline]);
     mockApi.removeClient.mockResolvedValue(undefined);
-    renderAt('/cabinet/-142');
+    renderAt('/cabinet/nnnnnbec');
     fireEvent.click(await screen.findByRole('button', { name: 'Действия с карточкой' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить клиента' }));
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Удалить' })); });
-    expect(mockApi.removeClient).toHaveBeenCalledWith(-142);
+    expect(mockApi.removeClient).toHaveBeenCalledWith('nnnnnbec');
     expect(screen.getByTestId('path').textContent).toBe('/cabinet');
 
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'браузер: назад' })); });
-    expect(screen.getByTestId('path').textContent).toBe('/cabinet/-142');
+    expect(screen.getByTestId('path').textContent).toBe('/cabinet/nnnnnbec');
     expect(screen.getByText('Клиент не найден')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Действия с карточкой' })).toBeNull();
   });

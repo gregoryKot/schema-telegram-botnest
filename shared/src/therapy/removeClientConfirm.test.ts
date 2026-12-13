@@ -29,12 +29,9 @@ describe('removeClientConfirmCopy', () => {
   });
 
   it('без имени и алиаса — заголовок без кавычек', () => {
-    expect(removeClientConfirmCopy({}).title).toBe(
-      'Удалить клиента?',
-    );
+    expect(removeClientConfirmCopy({}).title).toBe('Удалить клиента?');
     expect(
-      removeClientConfirmCopy({ name: null, clientAlias: null })
-        .title,
+      removeClientConfirmCopy({ name: null, clientAlias: null }).title,
     ).toBe('Удалить клиента?');
   });
 

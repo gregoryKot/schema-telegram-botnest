@@ -32,7 +32,13 @@ describe('useNoteComposer', () => {
     await act(async () => {
       await result.current.addNote();
     });
-    expect(create).toHaveBeenCalledWith('abcdefgh', todayStr(), 'наблюдения', [], []);
+    expect(create).toHaveBeenCalledWith(
+      'abcdefgh',
+      todayStr(),
+      'наблюдения',
+      [],
+      [],
+    );
     expect(result.current.notesPage.notes.map((n) => n.id)).toEqual([5]);
     expect(result.current.newNoteText).toBe('');
   });
@@ -46,7 +52,13 @@ describe('useNoteComposer', () => {
     await act(async () => {
       await result.current.addNote();
     });
-    expect(create).toHaveBeenCalledWith('abcdefgh', todayStr(), 'т', [], [4, 9]);
+    expect(create).toHaveBeenCalledWith(
+      'abcdefgh',
+      todayStr(),
+      'т',
+      [],
+      [4, 9],
+    );
     expect(result.current.newNotePlanIds).toEqual([]);
   });
 

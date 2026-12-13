@@ -108,11 +108,11 @@ describe('TherapistTodaySection — плитки клиентов', () => {
     expect(heroText()).toBe('Сегодня сессий нет');
   });
 
-  it('клиента без clientAlias/name подписывает «Без имени · id» — не пустой строкой', async () => {
+  it('клиента без clientAlias/name подписывает «Без имени · код» — не пустой строкой', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 555, urlCode: 'aaaaafff', name: null, clientAlias: null })]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
-    await waitFor(() => expect(screen.getAllByText('Без имени · 555').length).toBeGreaterThanOrEqual(1));
+    await waitFor(() => expect(screen.getAllByText('Без имени · aaaaafff').length).toBeGreaterThanOrEqual(1));
   });
 
   it('клик по плитке вызывает onOpenClient с его кодом', async () => {

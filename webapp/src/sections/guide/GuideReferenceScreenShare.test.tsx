@@ -15,7 +15,7 @@ vi.mock('../../api', () => ({ api: h, reportClientError: vi.fn() }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.getConceptIndex.mockResolvedValue({ clients: [{ clientId: '7', modeIds: ['vulnerable_child'], schemaIds: [], concernIds: [] }] });
+  h.getConceptIndex.mockResolvedValue({ clients: [{ urlCode: 'aaaaaaah', modeIds: ['vulnerable_child'], schemaIds: [], concernIds: [] }] });
   h.getTherapyClients.mockResolvedValue([{ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' }]);
 });
 afterEach(() => { localStorage.clear(); });

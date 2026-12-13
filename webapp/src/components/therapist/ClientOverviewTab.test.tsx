@@ -26,7 +26,7 @@ beforeEach(() => { plan.state = { items: [], failed: false }; path.state = null;
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 const client = { telegramId: -1, urlCode: 'nnnnnnnb', offline: true, name: 'Анна', streak: 0, meetingDays: [], nextSession: null } as unknown as TherapyClientSummary;
-const online = { ...client, telegramId: 7, urlCode: 'aaaaaaah' } as TherapyClientSummary;
+const online = { ...client, telegramId: 7, urlCode: 'aaaaaaah', offline: false } as TherapyClientSummary;
 const detailOf = makeClientDetail;
 const day = (ago: number) => shiftCalendarDay(todayStr(), -ago);
 const note = (id: number, date: string, text: string, work?: unknown) => ({ id, therapistId: 1, clientId: 7, date, text, work, createdAt: `${date}T10:00:00Z` });

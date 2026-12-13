@@ -19,10 +19,7 @@ export const clientOwnName = (c: ClientNameSource): string | null =>
 
 /** Псевдоним → имя → «Без имени · код». Код различает двух безымянных. */
 export function clientDisplayName(c: ClientNameSource): string {
-  return (
-    clientOwnName(c) ??
-    `${UNNAMED_CLIENT} · ${c.urlCode}`
-  );
+  return clientOwnName(c) ?? `${UNNAMED_CLIENT} · ${c.urlCode}`;
 }
 
 /** Инициалы для аватара: без имени — «?», а не буквы подписи «Без имени». */

@@ -185,7 +185,7 @@ describe('TherapistClientSheet — открытие карточки клиен�
 
     fireEvent.click(screen.getByText('Анна'));
 
-    await waitFor(() => expect(mockApi.getTherapyTasksForClient).toHaveBeenCalledWith(7));
+    await waitFor(() => expect(mockApi.getTherapyTasksForClient).toHaveBeenCalledWith('aaaaaaah'));
     // Шапка карточки клиента показывает имя (заголовок h1-стиль), а не просто строка списка.
     await waitFor(() => expect(screen.getAllByText('Анна').length).toBeGreaterThan(0));
     expect(screen.getByText('Обзор')).toBeTruthy();
@@ -276,8 +276,8 @@ describe('TherapistClientSheet — изоляция данных между кл
     const clientA = client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Клиент А' });
     const clientB = client({ telegramId: 2, urlCode: 'aaaaaaac', name: 'Клиент Б' });
     mockApi.getTherapyClients.mockResolvedValue([clientA, clientB]);
-    mockApi.getClientDiary.mockImplementation((id: number) =>
-      id === 1
+    mockApi.getClientDiary.mockImplementation((code: string) =>
+      code === 'aaaaaaab'
         ? Promise.resolve([{ type: 'gratitude' as const, date: '2026-07-20', excerpt: 'Секрет клиента А' }])
         : Promise.resolve([]),
     );
@@ -330,7 +330,7 @@ describe('TherapistClientSheet — вкладка «Сессии» (заметк
     });
     fireEvent.click(screen.getByText('Сохранить итог сессии'));
 
-    await waitFor(() => expect(mockApi.createTherapistNote).toHaveBeenCalledWith(7, expect.any(String), 'Хорошая динамика', [], []));
+    await waitFor(() => expect(mockApi.createTherapistNote).toHaveBeenCalledWith('aaaaaaah', expect.any(String), 'Хорошая динамика', [], []));
     await screen.findByText('Хорошая динамика');
     expect(screen.queryByText('Заметок пока нет')).toBeNull();
   });
@@ -361,11 +361,11 @@ describe('TherapistClientSheet — вкладка «Схемы» (YSQ)', () => {
     await screen.findByText('Тест на схемы ещё не пройден');
 
     fireEvent.click(screen.getByText('Запросить тест на схемы'));
-    await waitFor(() => expect(mockApi.requestYsq).toHaveBeenCalledWith(7));
+    await waitFor(() => expect(mockApi.requestYsq).toHaveBeenCalledWith('aaaaaaah'));
     await screen.findByText('✓ Запрос отправлен');
   });
 
-  it('офлайн-клиент (telegramId < 0) не может запросить YSQ — кнопки нет вообще', async () => {
+  it('офлайн-клиент (offline) не может запросить YSQ — кнопки нет вообще', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: -5, urlCode: 'nnnnnnnf', offline: true, name: null, clientAlias: 'Офлайн Клиент' })]);
     renderSheet();
     await screen.findByText('Офлайн Клиент');
@@ -415,7 +415,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
     createdAt: '2026-07-20T00:00:00.000Z', ...over,
   });
 
-  // Открывает клиента «Анна» (telegramId 7) и её вкладку «Задания».
+  // Открывает клиента «Анна» (код aaaaaaah) и её вкладку «Задания».
   async function openAnnaTasks(withRouter = false) {
     mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' })]);
     if (withRouter) {
@@ -530,7 +530,7 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     fireEvent.click(screen.getByText('Сохранить'));
 
-    await waitFor(() => expect(mockApi.updateSessionInfo).toHaveBeenCalledWith(7, { nextSession: '2026-08-10T10:00' }));
+    await waitFor(() => expect(mockApi.updateSessionInfo).toHaveBeenCalledWith('aaaaaaah', { nextSession: '2026-08-10T10:00' }));
   });
 
   // QA 2026-10-26: одно поле datetime-local отдаёт '' на день без времени —
@@ -547,7 +547,7 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.click(screen.getByText('Сохранить'));
 
-    await waitFor(() => expect(mockApi.updateSessionInfo).toHaveBeenCalledWith(7, { nextSession: '2026-08-10' }));
+    await waitFor(() => expect(mockApi.updateSessionInfo).toHaveBeenCalledWith('aaaaaaah', { nextSession: '2026-08-10' }));
   });
 
   it('время без дня — «Сохранить» недоступно, подсказка видна', async () => {
@@ -699,7 +699,7 @@ describe('TherapistClientSheet — переименование клиента (
     fireEvent.change(input, { target: { value: 'И.П.' } });
     fireEvent.click(screen.getByText('OK'));
 
-    await waitFor(() => expect(mockApi.renameClient).toHaveBeenCalledWith(7, 'И.П.'));
+    await waitFor(() => expect(mockApi.renameClient).toHaveBeenCalledWith('aaaaaaah', 'И.П.'));
     await screen.findByText('И.П.');
   });
 
@@ -771,7 +771,7 @@ describe('TherapistClientSheet — удаление клиента', () => {
     pickHeaderAction('Удалить клиента');
     fireEvent.click(within(screen.getByRole('dialog')).getByText('Удалить'));
 
-    await waitFor(() => expect(mockApi.removeClient).toHaveBeenCalledWith(7));
+    await waitFor(() => expect(mockApi.removeClient).toHaveBeenCalledWith('aaaaaaah'));
     await screen.findByText(/Введи имя клиента выше/);
   });
 

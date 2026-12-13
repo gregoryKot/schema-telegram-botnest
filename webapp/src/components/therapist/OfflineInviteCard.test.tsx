@@ -36,7 +36,7 @@ describe('OfflineInviteCard', () => {
     mockApi.getTherapyInvites.mockResolvedValue([invite(57)]);
     fireEvent.click(btn);
     await waitFor(() => expect(screen.getByText('ABCD1234EF56')).toBeTruthy());
-    expect(mockApi.createOfflineClientInvite).toHaveBeenCalledWith(-57);
+    expect(mockApi.createOfflineClientInvite).toHaveBeenCalledWith('nnnnnnfh');
     expect(mockApi.getTherapyInvites).toHaveBeenCalledTimes(2);
     expect(screen.queryByText('Пригласить в приложение')).toBeNull();
   });

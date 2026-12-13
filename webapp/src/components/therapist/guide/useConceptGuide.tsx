@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode, type RefObject } from 'react';
-import { api, type UserId } from '../../../api';
+import { api } from '../../../api';
 import type { BetweenSessionsItem, TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
 import type { ConceptGuideActions } from '../../../../../shared/src/therapy/conceptGraph/conceptGuide';
 import type { GuideTask } from '../../../../../shared/src/therapy/conceptGraph/guideHistory';
@@ -55,7 +55,7 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
   track?: GuideOpenTrack;
   onOpenJournal?: () => void;
   under?: RefObject<SheetBack | null>;
-  plan?: { clientId?: UserId; onAdded?: () => void };
+  plan?: { clientId?: string; onAdded?: () => void };
   /** «Про клиента» на копингах без карточки («Справочник»): лист выбора клиента. */
   pickClient?: boolean;
   /** «Про клиента» (#1484): справочник из карточки — отметки этого клиента; без него — выбор клиента. */

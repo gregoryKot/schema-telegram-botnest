@@ -35,8 +35,7 @@ export const createTherapistClientApi = (t: ApiTransport) => ({
   createOfflineClientInvite: (clientId: UserId) =>
     t.postJson<InviteLinks>(`/api/therapy/clients/${clientId}/invite`, {}),
   // Сверка «тот же человек?» для кода из офлайн-карточки (S8, cardClaims.ts).
-  getCardClaims: () =>
-    t.get<CardClaim[]>('/api/therapy/card-claims'),
+  getCardClaims: () => t.get<CardClaim[]>('/api/therapy/card-claims'),
   // «Да»: карточка отдаёт аккаунту записи и код — клиент в списке меняется после перечитывания.
   resolveCardClaim: (clientCode: string, cardId: number, accept: boolean) =>
     t.post(`/api/therapy/card-claims/${clientCode}`, { cardId, accept }),
@@ -76,9 +75,7 @@ export const createTherapistClientApi = (t: ApiTransport) => ({
   // Разборы фразы (упражнение «Критик или забота?») — сайту
   // нужны для «Тёплых слов»: в коллекцию идут помеченные inWarmWords.
   getClientSchemaNotes: (clientId: UserId) =>
-    t.get<UserSchemaNote[]>(
-      `/api/therapy/client/${clientId}/schema-notes`,
-    ),
+    t.get<UserSchemaNote[]>(`/api/therapy/client/${clientId}/schema-notes`),
   getClientModeNotes: (clientId: UserId) =>
     t.get<UserModeNote[]>(`/api/therapy/client/${clientId}/mode-notes`),
 });

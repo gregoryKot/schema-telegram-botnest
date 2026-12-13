@@ -159,7 +159,7 @@ describe('TechniqueJournalBlock', () => {
     vi.mocked(api.getSessionWork).mockResolvedValue({ entries: [{ noteId: 1, date: '2026-01-09', work: [workItem({ modeIds: [] })] }] });
     const { onOpenSession } = setup({ modeLinks: [], schemaLinks: [], notesPage: { notes: [note(2, '2026-11-05', [workItem()])], total: 2 } });
     expect(await screen.findByText('9 янв')).toBeTruthy();
-    expect(api.getSessionWork).toHaveBeenCalledWith(42);
+    expect(api.getSessionWork).toHaveBeenCalledWith('aaaaaaec');
     // Записи 1 нет среди показанных на «Сессиях» — её догрузит архив (SessionArchive).
     fireEvent.click(screen.getByRole('button', { name: /^9 янв: Работа со стульями, запись сессии$/ }));
     expect(onOpenSession).toHaveBeenCalledWith(1);

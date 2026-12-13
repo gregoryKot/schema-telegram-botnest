@@ -134,7 +134,11 @@ describe('CardClaimBanner', () => {
     await waitFor(() =>
       expect(screen.queryByText(cardClaimQuestion(boris))).toBeNull(),
     );
-    expect(api.resolveCardClaim).toHaveBeenCalledWith(boris.clientUrlCode, 9, true);
+    expect(api.resolveCardClaim).toHaveBeenCalledWith(
+      boris.clientUrlCode,
+      9,
+      true,
+    );
     expect(onMerged).toHaveBeenCalledTimes(1);
   });
 
@@ -146,7 +150,11 @@ describe('CardClaimBanner', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Нет' })).toBeNull(),
     );
-    expect(api.resolveCardClaim).toHaveBeenCalledWith(boris.clientUrlCode, 9, false);
+    expect(api.resolveCardClaim).toHaveBeenCalledWith(
+      boris.clientUrlCode,
+      9,
+      false,
+    );
     expect(onMerged).not.toHaveBeenCalled();
   });
 

@@ -86,7 +86,7 @@ describe('TherapistClientSheet — «Открыть на холсте»', () => 
     fireEvent.click(screen.getByRole('button', { name: 'Открыть на холсте' }));
 
     const stub = await screen.findByTestId('selector-stub');
-    expect(stub.textContent).toBe('client:7 initial:55');
+    expect(stub.textContent).toBe('client:aaaaaaah initial:55');
     // карта сначала сохранена, потом показана: на холсте не пусто
     expect(mockApi.updateModeMap).toHaveBeenCalledWith(55, expect.objectContaining({ nodes: expect.any(Array) }));
     expect(screen.queryByRole('button', { name: 'Ещё действия' })).toBeNull();

@@ -258,13 +258,13 @@ describe('CommandPalette — клиенты терапевта', () => {
     expect(getTherapyClients).not.toHaveBeenCalled();
   });
 
-  it('клик по клиенту зовёт onOpenClient с его telegramId', async () => {
+  it('клик по клиенту зовёт onOpenClient с кодом его карточки', async () => {
     getTherapyClients.mockResolvedValue([CLIENT]);
     const onOpenClient = vi.fn();
     renderPalette({ userRole: 'THERAPIST', onOpenClient });
     await screen.findByText('Иван');
     fireEvent.click(screen.getByText('Иван'));
-    expect(onOpenClient).toHaveBeenCalledWith(42);
+    expect(onOpenClient).toHaveBeenCalledWith('aaaaaaec');
   });
 
   // РЕГРЕССИЯ (TZ-класс, инцидент 2026-09-17, QA 2026-10-26): «активен

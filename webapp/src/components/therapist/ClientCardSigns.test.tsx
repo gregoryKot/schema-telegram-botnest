@@ -18,7 +18,7 @@ beforeEach(() => { window.innerWidth = 1024; });
 afterEach(cleanup);
 
 const offline = { telegramId: -1, urlCode: 'nnnnnnnb', offline: true, name: 'Анна', clientAlias: null, streak: 0, meetingDays: [], nextSession: null, therapyStartDate: null } as unknown as TherapyClientSummary;
-const online = { ...offline, telegramId: 7, urlCode: 'aaaaaaah' } as unknown as TherapyClientSummary;
+const online = { ...offline, telegramId: 7, urlCode: 'aaaaaaah', offline: false } as unknown as TherapyClientSummary;
 const emptySign = (root: HTMLElement) => paperSignName(root.querySelector('.pp-empty svg'));
 
 const ysq = (client: TherapyClientSummary) => render(

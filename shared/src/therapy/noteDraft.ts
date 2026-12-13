@@ -19,8 +19,7 @@ export const EMPTY_NOTE_DRAFT: NoteDraft = {
   planIds: [],
 };
 // Ключ — код карточки клиента.
-const keyOf = (code: string | null) =>
-  `therapist_note_draft_${code ?? 'none'}`;
+const keyOf = (code: string | null) => `therapist_note_draft_${code ?? 'none'}`;
 
 /** Сохранённый черновик клиента или пустой; поля битого черновика — пустые. */
 export function restoreNoteDraft(id: string | null): NoteDraft {

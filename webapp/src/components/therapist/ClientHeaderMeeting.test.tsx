@@ -91,7 +91,7 @@ describe('«⋯» шапки: редкие действия', () => {
     expect(handleExport).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Действия с карточкой' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Добавить о клиенте' }));
-    expect(setMemoOpenedFor).toHaveBeenCalledWith(7);
+    expect(setMemoOpenedFor).toHaveBeenCalledWith('aaaaaaah');
     expect(setClientTab).toHaveBeenLastCalledWith('overview');
   });
 

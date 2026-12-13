@@ -66,7 +66,7 @@ describe('плашка листа в карточке клиента', () => {
     render(<Harness kind={kind} id={id} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Добавить в концептуализацию' }));
     expect(await screen.findByText('Есть в концептуализации Анна')).toBeTruthy();
-    expect(mockApi.appendConceptualization).toHaveBeenCalledWith(7, { [field]: [id] });
+    expect(mockApi.appendConceptualization).toHaveBeenCalledWith('aaaaaaah', { [field]: [id] });
     expect(api.trackEvent).toHaveBeenCalledWith('guide_concept_add', { kind, from: 'card' });
     expect(screen.getByLabelText('в карточке').textContent).toBe(id);
     expect(screen.queryByRole('button', { name: 'Добавить в концептуализацию' })).toBeNull();
@@ -80,7 +80,7 @@ describe('плашка листа в карточке клиента', () => {
     expect(screen.queryByRole('button', { name: 'Добавить в концептуализацию' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Убрать из концептуализации' }));
     expect(await screen.findByRole('button', { name: 'Добавить в концептуализацию' })).toBeTruthy();
-    expect(mockApi.removeFromConceptualization).toHaveBeenCalledWith(7, { concernIds: ['depression'] });
+    expect(mockApi.removeFromConceptualization).toHaveBeenCalledWith('aaaaaaah', { concernIds: ['depression'] });
     expect(api.trackEvent).toHaveBeenCalledWith('guide_concept_remove', { kind: 'concern', from: 'card' });
     expect(screen.getByLabelText('в карточке').textContent).toBe('demanding_critic');
     expect(screen.queryByRole('button', { name: 'Выйти из контекста клиента' })).toBeNull(); // в карточке выхода нет

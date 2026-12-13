@@ -24,7 +24,7 @@ beforeEach(() => {
     { telegramId: 11, urlCode: 'aaaaaabb', name: 'Анна', clientAlias: null },
     { telegramId: 12, urlCode: 'aaaaaabc', name: 'Борис', clientAlias: null },
   ]);
-  h.getGuideMarkClients.mockResolvedValue({ clientIds: ['11'] });
+  h.getGuideMarkClients.mockResolvedValue({ clientIds: ['11'], clientCodes: ['aaaaaabb'] });
   h.getConceptualization.mockResolvedValue(null);
   h.saveConceptualization.mockResolvedValue({ schemaIds: ['subjugation'], schemaLinks: [link], updatedAt: 'v2' });
 });
@@ -45,7 +45,7 @@ describe('CopingMarkSheet — «Про клиента» из «Справочн�
     fireEvent.click(await screen.findByRole('button', { name: /Борис/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Отметить' }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Отмечено у Борис'));
-    expect(h.saveConceptualization).toHaveBeenCalledWith(12, expect.objectContaining({ baseVersion: null, schemaIds: ['subjugation'] }));
+    expect(h.saveConceptualization).toHaveBeenCalledWith('aaaaaabc', expect.objectContaining({ baseVersion: null, schemaIds: ['subjugation'] }));
   });
 
   it('уже отмечено: тап открывает правку заметки, «Снять отметку» убирает стиль; ошибка — отметка как была', async () => {

@@ -122,7 +122,7 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
     fireEvent.click(await screen.findByText('Пограничное расстройство личности'));
     await waitFor(() => expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(1), { timeout: 3000 });
     const [clientId, body] = mockApi.saveConceptualization.mock.calls[0];
-    expect(clientId).toBe(7);
+    expect(clientId).toBe('aaaaaaah');
     expect(body.concernIds).toEqual(['bpd']);
     expect(body).not.toHaveProperty('schemaIds');
   });

@@ -59,10 +59,10 @@ describe('filterRoster', () => {
     expect(filterRoster(all, 'ВЕР', 'all')).toEqual([activeOnline]);
   });
 
-  // Поиск — по той же подписи, что видна в списке: клиента без имени находит его номер.
-  it('клиента без имени находит «без имени» и номер из подписи', () => {
+  // Поиск — по той же подписи, что видна в списке: клиента без имени находит его код.
+  it('клиента без имени находит «без имени» и код из подписи', () => {
     const noName = client({ telegramId: 77, urlCode: 'aaaaaahh', name: null, clientAlias: null });
-    expect(filterRoster([noName, online], '77', 'all')).toEqual([noName]);
+    expect(filterRoster([noName, online], 'aaaaahh', 'all')).toEqual([noName]);
     expect(filterRoster([noName, online], 'без имени', 'all')).toEqual([noName]);
   });
 

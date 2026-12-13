@@ -35,13 +35,17 @@ describe('assignableOptions', () => {
     expect(assignableOptions(OPTIONS, undefined)).toEqual(OPTIONS);
   });
   it('офлайн-клиенту — только «Своё задание»', () => {
-    expect(assignableOptions(OPTIONS, 'abcdefgh', true)).toEqual([{ type: 'custom' }]);
+    expect(assignableOptions(OPTIONS, 'abcdefgh', true)).toEqual([
+      { type: 'custom' },
+    ]);
   });
 });
 
 describe('assignTilesNote', () => {
   it('строка про упражнения приложения — только клиенту без аккаунта', () => {
-    expect(assignTilesNote('abcdefgh', true)).toMatch(/когда клиент подключится/);
+    expect(assignTilesNote('abcdefgh', true)).toMatch(
+      /когда клиент подключится/,
+    );
     expect(assignTilesNote('abcdefgh')).toBeNull();
     expect(assignTilesNote(undefined)).toBeNull();
   });

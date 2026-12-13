@@ -14,7 +14,9 @@ describe('getTherapyClients', () => {
   });
 
   it('не массив (сбой, старый кэш) — отдаётся как есть, без падения', async () => {
-    const t = { get: vi.fn().mockResolvedValue(null) } as unknown as ApiTransport;
+    const t = {
+      get: vi.fn().mockResolvedValue(null),
+    } as unknown as ApiTransport;
     await expect(
       createTherapistClientApi(t).getTherapyClients(),
     ).resolves.toBeNull();
