@@ -16,7 +16,7 @@ import { TELEGRAF_BOT } from '../../src/telegram/telegram.constants';
 import { installBigIntJson } from '../../src/utils/bigint-json';
 import { makeFakeBot } from './fake-bot';
 import { withSiteStatic } from './e2e-site-static';
-import { stopCronJobs } from './stop-cron-jobs';
+import { stopCronJobs, suppressCronStart } from './stop-cron-jobs';
 
 // BigInt в JSON-ответах — тот же установщик, что в src/main.ts и
 // build-test-app.ts.
@@ -47,7 +47,12 @@ export async function buildRealDbTestApp(
   // и не стояли фильтры исключений, trust proxy, helmet и CORS: прогон на живой
   // базе отвечал на ошибки не так, как прод (аудит 2026-10).
   configureApp(app);
-  await app.init();
+  const restoreCron = suppressCronStart();
+  try {
+    await app.init();
+  } finally {
+    restoreCron();
+  }
   // Настоящие @Cron тикают после init прямо посреди спека (stop-cron-jobs.ts);
   // гейт scripts/check-e2e-stop-cron.mjs.
   await stopCronJobs(app);

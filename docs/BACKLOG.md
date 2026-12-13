@@ -158,7 +158,6 @@
 - ⬜ **Справочник: нужны книги для тем `chronic_somatic`** — статус `needs_source` в `shared/src/schemaTherapy/kb/catalogConcernsNeedSource.ts`, какие книги — поле `book`; на полке `guide/sources.ts` профильной главы нет (`docs/guide-sources/README.md`).
   - Голодает и PR с правкой workflow: #2010 простоял на стоянке `train-wait` 00:34–04:31 01.12 — поезд прибыл, auto-merge вернулся, следующий поезд ушёл раньше подтягивания; в поезд такой PR не берут. Нужно: не собирать поезд, пока старший непригодный ждёт на стоянке.
 - ⬜ **Игра: вторая неделя** — «хуже, прежде чем лучше»: срыв и возвращение, Критик о самой терапии. Решает владелец: делать ли продолжение после проверки первой недели на людях.
-- ⬜ **Флак `therapy-card-claim.e2e-spec.ts`: утечка `process.exitCode`** — в джобе `migrations` (ран 49116232811) `exit-code-leak.setup.ts:13` краснит сьют при зелёных тестах; искать, кто ставит exitCode (Telegraf в `makeFakeBot` без `bot.catch` или необработанный reject).
 
 - **Холст → концептуализация — не делаем** (решено 2026-10-16, владелец доверил
   выбор). Источник правды — поля концептуализации: у них история версий,
@@ -183,6 +182,7 @@
 ## Сделано
 - ✅ **`kotlarewski.gr/index.html` отдавал `<head>` продукта** — на алиасе `/index.html` теперь та же страница, что `/` (`practiceIndexMiddleware`, `src/practice-index-html.ts`); сверка — `src/practice-index-html.spec.ts`.
 
+- ✅ **Флак `therapy-card-claim.e2e-spec.ts`: утечка `process.exitCode`** — виноват не Telegraf: @Cron `selfCheckHourly` успевал тикнуть на :43:00 между `app.init()` и `stopCronJobs`, тело жило дольше спека и падало после teardown jest. Фикс: `suppressCronStart()` в обоих строителях e2e-приложения (`test/e2e-support/stop-cron-jobs.ts`), тест `src/test-support/stop-cron-jobs.spec.ts`.
 - ✅ **Справочник: `brief50` `sources` — библиографии Bamelis 2014 (AJP, doi:10.1176/appi.ajp.2013.12040518) и 2012 (BMC Public Health, doi:10.1186/1471-2458-12-75)**, сверено по Crossref. Метка `[Bamelis et al., 2014]` в `general.ts:161` и в тексте осталась без названия — вне карточки.
 - ✅ **Меню холста карты режимов берёт фокус** — `ModeMapContextMenu`: фокус на первый пункт, Tab/стрелки по кругу по пунктам (`role="menu"`), закрытие возвращает фокус (`modeMap/useMenuFocus.ts`, тест); исключение `KNOWN` в focus-gap убрано.
 - ✅ **Реестр экранов: ночная съёмка и громкий стенд** — `e2e-browser/screen-snapshots.spec.ts` (nightly, `SCREEN_SNAPSHOTS=1`, джоба `browser-smoke`: реестр открывается на стабе) снимает записи на 1920/1440/390, артефакт `screen-snapshots` (7 дней); `live-stand.ts` без 12 ч: потолок `STAND_MAX_MS`, падение базы — явная ошибка (`stand-watch.ts`).

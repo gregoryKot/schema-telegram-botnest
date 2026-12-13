@@ -23,7 +23,7 @@ import { configureApp } from '../../src/infra/configure-app';
 import { makeFakePrisma, FakePrisma } from './fake-prisma';
 import { makeFakeBot } from './fake-bot';
 import { buildRealDbTestApp } from './build-real-db-test-app';
-import { stopCronJobs } from './stop-cron-jobs';
+import { stopCronJobs, suppressCronStart } from './stop-cron-jobs';
 import { withSiteStatic } from './e2e-site-static';
 
 // BigInt в JSON-ответах — тот же установщик, что в src/main.ts (число для
@@ -77,7 +77,12 @@ export async function buildTestApp(siteDist?: string): Promise<TestApp> {
   // trust proxy) — одна функция, а не зеркало (src/infra/configure-app.ts).
   configureApp(app);
 
-  await app.init();
+  const restoreCron = suppressCronStart();
+  try {
+    await app.init();
+  } finally {
+    restoreCron();
+  }
   // Как в build-real-db-test-app.ts: расписание спеку не нужно, ему нужны
   // сами методы (гейт scripts/check-e2e-stop-cron.mjs).
   await stopCronJobs(app);
