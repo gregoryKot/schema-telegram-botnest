@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Interval } from './caldav-busy';
 import { BusyCache } from './caldav-busy-cache';
 import { parseIcsBusy } from './google-ics-busy';
+import { readFailureImpact } from './calendar-unavailable';
 
 export const GOOGLE_ICS_TIMEOUT_MS = 8_000;
 
@@ -20,14 +21,16 @@ export function icsErrorClass(e: unknown): string {
 /**
  * Занятость из основного Google-календаря владельца по «Секретному адресу в
  * формате iCal» (env GOOGLE_CALENDAR_ICS_URL — секрет: адрес сам даёт доступ).
- * Нет env — источник пуст без ошибок. Кэш 60 с (BusyCache), fail-open:
- * сбой даёт [] и состояние «ошибка» для админки; алерт — по смене состояния.
+ * Нет env — источник пуст без ошибок. Кэш 60 с (BusyCache); сбой даёт [] и
+ * отметку времени — свежесть проверяет CalendarBusyService. Алерт — по смене состояния.
  */
 @Injectable()
 export class GoogleIcsService {
   private readonly logger = new Logger(GoogleIcsService.name);
   private readonly url: string;
-  private readError: string | null = null;
+  lastError: string | null = null; // текст последнего сбоя; null — чтение удалось
+  lastOkAt: number | null = null;
+  lastFailAt: number | null = null;
   private readonly busyCache = new BusyCache((f, t) => this.read(f, t));
 
   constructor(config: ConfigService) {
@@ -36,11 +39,6 @@ export class GoogleIcsService {
 
   get enabled(): boolean {
     return Boolean(this.url);
-  }
-
-  /** Текст последнего сбоя чтения; null — последнее чтение удалось. */
-  get lastError(): string | null {
-    return this.readError;
   }
 
   async getBusyTimes(from: Date, to: Date): Promise<Interval[]> {
@@ -69,11 +67,13 @@ export class GoogleIcsService {
 
   /** Лог по смене состояния, не на каждое чтение (как caldav-health.ts). */
   private note(err: string | null): void {
-    const was = this.readError;
-    this.readError = err;
+    const was = this.lastError;
+    this.lastError = err;
+    if (err) this.lastFailAt = Date.now();
+    else this.lastOkAt = Date.now();
     if (err && !was)
       this.logger.error(
-        `Google-календарь не читается (${err}): слоты показываются без его событий`,
+        `Google-календарь не читается (${err}). ${readFailureImpact()}`,
       );
     else if (!err && was) this.logger.error('Google-календарь снова читается');
   }
