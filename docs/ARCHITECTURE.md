@@ -94,6 +94,7 @@
 | Субагенты | `.claude/agents/` — `scout` (haiku, поиск по карте), `ci-doctor` (разбор красного CI), `rules-reviewer` (ревью диффа по правилам) | по делегированию; `scout` и `ci-doctor` без `CLAUDE.md` |
 | Настройки | `.claude/settings.json` — модель субагентов `sonnet`, потолки вывода Bash/Read/MCP, запрет чтения dist и lock-файлов, хуки | всегда |
 | Замер контекста | хук `.claude/hooks/log-tool-use.mjs` → журнал .claude/state/tool-log.jsonl (локальный, не в git) → `scripts/agent/session-report.mjs` | каждый вызов инструмента и загрузка правила |
+| Экраны-потребители правки | `node scripts/agent/screen-consumers.mjs` (граф импортов от изменённых файлов до записей `screenRegistry.ts`) | PR со стилями или общим компонентом: список в описание |
 | Проверка перед пушем | `scripts/agent/precheck.mjs` (список гейтов — из `ci.yml`, логика — `precheck-lib.mjs`, `precheck-tree.mjs`) | перед `git push` и в `rules-reviewer`: быстрые гейты CI в чистом worktree, вывод — только красное |
 | Сторож длинной сессии | хук `.claude/hooks/context-guard.mjs` — новую задачу не начинать, начатую передать новой сессии с запиской или довести здесь, когда контекст больше 120 тыс. токенов или уже сжимался (порог — `CLAUDE_CONTEXT_GUARD_TOKENS`) | каждое сообщение владельца, старт после сжатия, мерж PR |
 | Подсказка на старте | хук `.claude/hooks/session-start.mjs` — одна строка, только если чего-то не хватает (нет `node_modules`) | начало сессии |
