@@ -40,6 +40,8 @@ export interface StubApiHandle {
   /** Ответ ручке для одного теста поверх FIXTURES чистого клиента (та же
    *  форма сервера, данные, которых у чистого аккаунта нет): ключ как в FIXTURES. */
   overrides: Map<string, unknown>;
+  /** Статус подмены, когда сервер отвечает не 200/201 (403 «нужен код» у аккаунта с 2FA). */
+  statuses: Map<string, number>;
   /** uiPrefs «на сервере» и что сайт туда отправил (stubSettings.ts). */
   settings: StubSettingsHandle;
 }
@@ -71,6 +73,7 @@ export async function stubApi(
   const ratingsByDay = new Map<string, Record<string, number>>();
   const therapy: StubTherapyHandle = { connected: false };
   const overrides = new Map<string, unknown>();
+  const statuses = new Map<string, number>();
   const settings = createSettingsState();
 
   await page.route('**/api/**', async (route) => {
@@ -128,7 +131,8 @@ export async function stubApi(
       return route.fulfill({ status: 204 });
 
     // Подмена отвечает тем же статусом, что сервер: POST кабинета (therapist-view) — 201.
-    const status = STATUS[key] ?? (req.method() === 'POST' ? 201 : 200);
+    const status =
+      statuses.get(key) ?? STATUS[key] ?? (req.method() === 'POST' ? 201 : 200);
     if (overrides.has(key)) return reply(status, overrides.get(key));
     if (key in FIXTURES) return reply(status, FIXTURES[key]);
     console.warn(
@@ -137,5 +141,5 @@ export async function stubApi(
     return nestError(404, 'Not Found', `Cannot ${key}`);
   });
 
-  return { ratingsByDay, therapy, overrides, settings };
+  return { ratingsByDay, therapy, overrides, statuses, settings };
 }

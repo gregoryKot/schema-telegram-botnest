@@ -19,14 +19,14 @@ describe('clientTabRows', () => {
     expect(labels('мария план')).toEqual(['Мария · План работы']);
     expect(labels('записи мария')).toEqual(['Мария · Записи клиента']);
     const [hit] = clientTabRows(input('петров задания'));
-    expect(hit.row).toMatchObject({ key: 'client-tab:1:tasks', kind: 'client_tab', label: 'Иван Петров · Задания' });
+    expect(hit.row).toMatchObject({ key: 'client-tab:abcdefgh:tasks', kind: 'client_tab', label: 'Иван Петров · Задания' });
     hit.row.action();
     expect(path).toHaveBeenCalledWith('/cabinet/abcdefgh/tasks');
   });
 
   it('«<имя> путь» — строка «Путь терапии», ведёт на план по фазам', () => {
     const [hit] = clientTabRows(input('петров путь'));
-    expect(hit.row).toMatchObject({ key: 'client-tab:1:path', label: 'Иван Петров · Путь терапии' });
+    expect(hit.row).toMatchObject({ key: 'client-tab:abcdefgh:path', label: 'Иван Петров · Путь терапии' });
     hit.row.action();
     expect(path).toHaveBeenCalledWith('/cabinet/abcdefgh/plan?layout=phases');
     expect(labels('путь')).toEqual([]);

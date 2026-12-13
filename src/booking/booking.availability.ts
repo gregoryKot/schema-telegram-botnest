@@ -4,7 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ruleOffersSlot } from './rule-slot-match';
 import { overlapsInterval, overrideInterval } from './slot-filters';
 import { slotsBusyWindow } from './slot-range';
-import { bookingPadMin, resolveSlotStep } from './slot-step';
+import { resolveSlotStep } from './slot-step';
 
 // Доступность слота: сетка AvailabilityRule + SlotOverride (≤180 мин — запас скана BLOCK).
 const MAX_OVERRIDE_MIN = 180;
@@ -48,15 +48,14 @@ export async function assertWithinAvailability(
   throw new BadRequestException('OUTSIDE_AVAILABILITY');
 }
 
-// Пересечение с HELD/CONFIRMED (+перерыв при явном шаге, как в /slots): Prisma
+// Пересечение с HELD/CONFIRMED (перерыва после клиента нет, как в /slots): Prisma
 // не сложит startsAt+durationMin в фильтре — сужаем по startsAt, конец считаем в JS.
 export async function assertSlotFree(
   tx: Prisma.TransactionClient | PrismaService,
   startsAt: Date,
   durationMin: number,
 ) {
-  const padMs = (await bookingPadMin(tx, durationMin)) * 60_000;
-  const endsAt = new Date(startsAt.getTime() + durationMin * 60_000 + padMs);
+  const endsAt = new Date(startsAt.getTime() + durationMin * 60_000);
   // Нижняя граница скана 24ч: без неё брались все CONFIRMED от начала времён.
   const scanFrom = new Date(startsAt.getTime() - 24 * 60 * 60_000);
   const candidates = await tx.booking.findMany({
@@ -66,7 +65,7 @@ export async function assertSlotFree(
     },
   });
   for (const c of candidates) {
-    const cEnd = c.startsAt.getTime() + c.durationMin * 60_000 + padMs;
+    const cEnd = c.startsAt.getTime() + c.durationMin * 60_000;
     if (cEnd > startsAt.getTime())
       throw new ConflictException('Slot already taken');
   }

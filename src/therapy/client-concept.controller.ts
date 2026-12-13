@@ -12,6 +12,7 @@ import {
 import { uid, type AuthRequest } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccountService } from '../bot/account.service';
 import { TherapyRelationsService } from './therapy-relations.service';
@@ -23,7 +24,7 @@ import { findSharedConcept, setConceptShared } from './concept-share';
 // Отдельный контроллер: therapy-notes.controller.ts под храповиком размера
 // (правило №10). Что видит клиент — белый список client-concept-view.ts.
 @Controller('api/therapy')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class ClientConceptController {
   constructor(
     private readonly prisma: PrismaService,

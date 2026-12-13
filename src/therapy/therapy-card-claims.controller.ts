@@ -12,6 +12,7 @@ import {
 import { type AuthRequest, uid } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { AccountService } from '../bot/account.service';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { PrismaService } from '../prisma/prisma.service';
@@ -30,7 +31,7 @@ import {
 // заморожены храповиком размера (правило №10). Все where — по therapistId из
 // гарда: чужая сверка для этого терапевта не существует (404).
 @Controller('api/therapy')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class TherapyCardClaimsController {
   constructor(
     private readonly prisma: PrismaService,

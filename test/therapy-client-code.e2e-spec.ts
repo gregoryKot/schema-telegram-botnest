@@ -1,0 +1,108 @@
+// e2e: клиент в therapy-API адресуется кодом карточки (urlCode) вместо id — у вошедших
+// через Telegram это Telegram ID (Т8, src/therapy/client-ref.guard.ts). Чужой терапевт по
+// коду получает 404, как по выдуманному; старый id пока работает рядом. Фейк и Postgres.
+import { INestApplication } from '@nestjs/common';
+import { buildTestApp, TestApp } from './e2e-support/build-test-app';
+import { agentAs } from './e2e-support/agent';
+import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
+
+const [T, S, C] = [1n, 2n, 3n].map((n) => 4_810_000_000_000n + n);
+const ALL = [T, S, C];
+jest.setTimeout(60_000);
+
+type Card = { telegramId: number | string; urlCode: string; name: string };
+
+describe('e2e: код карточки вместо id клиента в therapy-API', () => {
+  let app: INestApplication;
+  let prisma: TestApp['prisma'];
+  let code: string;
+  let offline: Card;
+  const as = (id: bigint) => agentAs(app, id);
+
+  beforeAll(async () => {
+    ({ app, prisma } = await buildTestApp());
+    await cleanupOwnershipFixtures(prisma, ALL);
+    for (const id of [T, S])
+      await prisma.user.create({ data: { id, role: 'THERAPIST' } });
+    await prisma.user.create({
+      data: { id: C, role: 'CLIENT', firstName: 'Клиент' },
+    });
+    const inv = await as(T).post('/api/therapy/invite');
+    const join = await as(C).post('/api/therapy/join', { code: inv.body.code });
+    expect(join.body).toEqual({ ok: true });
+    await as(T).post('/api/therapy/clients/virtual', { name: 'Офлайн' });
+    const cards = (await as(T).get('/api/therapy/clients')).body as Card[];
+    code = cards.find((c) => String(c.telegramId) === String(C))!.urlCode;
+    offline = cards.find((c) => c.name === 'Офлайн')!;
+    expect(code).toMatch(/^[a-hjkmnp-s]{8}$/);
+    expect(Number(offline.telegramId)).toBeLessThan(0);
+  });
+
+  afterAll(async () => {
+    await cleanupOwnershipFixtures(prisma, ALL);
+    await app.close();
+  });
+
+  it('данные клиента по коду — те же, что по числовому id', async () => {
+    const byCode = await as(T).get(`/api/therapy/client-data/${code}`);
+    const byId = await as(T).get(`/api/therapy/client-data/${C}`);
+    expect(byCode.status).toBe(200);
+    expect(byCode.body).toEqual(byId.body);
+  });
+
+  it('записано по коду — находится по id: заметка и задание (тело clientId)', async () => {
+    const note = await as(T).post(`/api/therapy/notes/${code}`, {
+      date: '2026-12-01',
+      text: 'Заметка по коду карточки',
+    });
+    expect(note.status).toBeLessThan(300);
+    const notes = await as(T).get(`/api/therapy/notes/${C}`);
+    expect(JSON.stringify(notes.body)).toContain('Заметка по коду карточки');
+
+    const task = await as(T).post('/api/therapy/tasks', {
+      type: 'custom',
+      text: 'Задание по коду',
+      clientId: code,
+    });
+    expect(task.status).toBeLessThan(300);
+    const tasks = await as(T).get(`/api/therapy/tasks/client/${C}`);
+    expect(JSON.stringify(tasks.body)).toContain('Задание по коду');
+  });
+
+  it('офлайн-карточка открывается по своему коду', async () => {
+    const plan = await as(T).get(`/api/therapy/plan/${offline.urlCode}`);
+    expect(plan.status).toBe(200);
+  });
+
+  it('чужой терапевт и выдуманный код — 404 на чтении и записи', async () => {
+    const rs = [
+      await as(S).get(`/api/therapy/client-data/${code}`),
+      await as(S).get(`/api/therapy/notes/${code}`),
+      await as(S).post(`/api/therapy/notes/${code}`, {
+        date: '2026-12-01',
+        text: 'чужая заметка',
+      }),
+      await as(S).post('/api/therapy/tasks', {
+        type: 'custom',
+        text: 'чужое задание',
+        clientId: code,
+      }),
+      await as(S).get(`/api/therapy/plan/${offline.urlCode}`),
+      await as(T).get('/api/therapy/client-data/aaaaaaaa'),
+    ];
+    expect(rs.map((r) => r.status)).toEqual([404, 404, 404, 404, 404, 404]);
+  });
+
+  it('клиент ушёл сам: код ведёт в «бывших», а не в активные ручки', async () => {
+    expect((await as(C).delete('/api/therapy/relation')).status).toBe(200);
+    expect((await as(T).get(`/api/therapy/client-data/${code}`)).status).toBe(
+      404,
+    );
+    const notes = await as(T).get(`/api/therapy/former-clients/${code}/notes`);
+    expect(notes.status).toBe(200);
+    expect(JSON.stringify(notes.body)).toContain('Заметка по коду карточки');
+    expect(
+      (await as(S).get(`/api/therapy/former-clients/${code}/notes`)).status,
+    ).toBe(404);
+  });
+});

@@ -69,7 +69,7 @@ describe('ruleOffersSlot — день недели по зоне правила'
   });
 
   it('правильный день и слот — true', () => {
-    expect(ruleOffersSlot(RULE, at('2026-07-13T09:00:00Z'), 15)).toBe(true);
+    expect(ruleOffersSlot(RULE, at('2026-07-13T09:30:00Z'), 15)).toBe(true);
   });
 
   it('местный понедельник 23:00 в Нью-Йорке (вт 03:00 UTC) — true', () => {

@@ -9,7 +9,7 @@ import { overlapsInterval } from './slot-filters';
 import { Interval } from './caldav-busy';
 import { resolveCell, toInterval } from './admin-calendar-cell';
 import { MIN_BOOK_LEAD_HOURS } from './booking.config';
-import { ruleStepMin } from './slot-step';
+import { effectiveStepMin } from './slot-step';
 
 // Чистая сборка недельного календаря админки (контракт «Календарь слотов в
 // админке», п. 1–7): правила + SlotOverride + брони + занятость → ячейки по дням.
@@ -101,13 +101,13 @@ export function buildAdminCalendar(
   return days;
 }
 
-/** Общая ось фона (шаг 2 контракта): окно — min/max часов всех активных правил;
- *  длительность — у самого частого по sessionDuration+bufferMin; шаг — явный или его. */
+/** Ось фона: окно — min/max часов активных правил; длительность — самая частая; шаг — effectiveStepMin. */
 function computeAxis(
   rules: AdminCalendarRuleInput[],
   stepMin: number | null,
 ): Axis {
-  if (!rules.length) return { ...DEFAULT_AXIS, stepMin: stepMin ?? 60 };
+  const stepAxis = effectiveStepMin(stepMin);
+  if (!rules.length) return { ...DEFAULT_AXIS, stepMin: stepAxis };
   let startMin = Infinity;
   let endMin = -Infinity;
   const byStep = new Map<
@@ -117,7 +117,7 @@ function computeAxis(
   for (const r of rules) {
     startMin = Math.min(startMin, r.startHour * 60 + r.startMinute);
     endMin = Math.max(endMin, r.endHour * 60 + r.endMinute);
-    const key = r.sessionDuration + r.bufferMin;
+    const key = r.sessionDuration;
     const entry = byStep.get(key);
     if (entry) entry.count += 1;
     else byStep.set(key, { count: 1, rule: r });
@@ -128,7 +128,7 @@ function computeAxis(
   return {
     startMin,
     endMin,
-    stepMin: ruleStepMin(best.rule, stepMin),
+    stepMin: stepAxis,
     durationMin: best.rule.sessionDuration,
   };
 }
