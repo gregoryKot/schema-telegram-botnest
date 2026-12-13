@@ -9,7 +9,7 @@ const RELATION = {
   role: 'client',
   status: 'active',
   partnerName: 'Анна',
-  partnerId: 4300000000001,
+  therapistChatUrl: 'tg://user?id=4300000000001',
   code: STUB_INVITE_CODE,
   nextSession: null,
   meetingDays: [],
