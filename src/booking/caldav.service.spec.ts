@@ -228,6 +228,45 @@ describe('CalDavService.getBusyTimes — fail-open и кэш', () => {
     expect(busy).toHaveLength(1); // только "b" вернул интервал
   });
 
+  // Инцидент 2026-12-13: адрес календаря с партиционного хоста (pNN-caldav)
+  // кэшировался навсегда — «fetch failed» в админке до рестарта процесса.
+  it('сетевой сбой REPORT — discovery заново и одно повторное чтение по свежим адресам', async () => {
+    calDavHealth.reset();
+    (listCalendars as jest.Mock)
+      .mockResolvedValueOnce([
+        { url: 'https://p146-caldav.icloud.com/c/', name: 'A' },
+      ])
+      .mockResolvedValueOnce([
+        { url: 'https://p52-caldav.icloud.com/c/', name: 'A' },
+      ]);
+    (parseBusy as jest.Mock).mockReturnValue([soon()]);
+    global.fetch = jest.fn((url: string) =>
+      url.includes('p146')
+        ? Promise.reject(
+            new TypeError('fetch failed', { cause: { code: 'ECONNRESET' } }),
+          )
+        : reportOk(),
+    ) as never;
+    const busy = await makeService().getBusyTimes(...nextHours());
+    expect(busy).toHaveLength(1);
+    expect(listCalendars).toHaveBeenCalledTimes(2);
+    expect(calDavHealth.snapshot().lastFailKind).toBeNull();
+    (parseBusy as jest.Mock).mockImplementation(() => []);
+  });
+
+  it('403 на REPORT — повторного discovery нет (не сеть)', async () => {
+    (listCalendars as jest.Mock).mockResolvedValue([
+      { url: 'https://c/a/', name: 'A' },
+    ]);
+    global.fetch = jest.fn(() =>
+      Promise.resolve({ status: 403, ok: false }),
+    ) as never;
+    expect(await makeService().getBusyTimes(...nextHours())).toEqual([]);
+    const urls = (global.fetch as jest.Mock).mock.calls.map((c) => c[0]);
+    expect(urls).toEqual(['https://c/a/']);
+    calDavHealth.reset();
+  });
+
   // Сохранил → нашёл: счёт непонятых разбором событий пишет чтение слотов, а
   // читают проба самопроверки и /stats (caldav-parse-skips.ts).
   it('счёт непонятых событий суммируется по календарям и запоминается для пробы', async () => {

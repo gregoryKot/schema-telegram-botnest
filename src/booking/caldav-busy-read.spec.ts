@@ -45,4 +45,21 @@ describe('readBusy — классификация сбоя чтения кале
       kind: 'network',
     });
   });
+
+  it('«fetch failed» — в detail код и сообщение из cause', async () => {
+    global.fetch = jest.fn(async () => {
+      throw new TypeError('fetch failed', {
+        cause: {
+          code: 'UND_ERR_CONNECT_TIMEOUT',
+          message: 'Connect Timeout Error',
+        },
+      });
+    }) as any;
+    expect(await readBusy('https://x/', 'a', 'q')).toEqual({
+      ok: false,
+      kind: 'timeout',
+      detail:
+        'UND_ERR_CONNECT_TIMEOUT (fetch failed: Connect Timeout Error) for https://x/',
+    });
+  });
 });
