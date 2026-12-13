@@ -159,6 +159,7 @@ describe('e2e: приглашение офлайн-клиента с перен�
     expect(list.body[0]).toMatchObject({
       alias: 'Мария К.',
       attachToId: Number(-neg),
+      attachToCode: cardCode,
     });
 
     const pre = await as(C).post('/api/therapy/invite/preview', {
