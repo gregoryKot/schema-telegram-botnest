@@ -12,7 +12,7 @@ import { api, type TherapyClientSummary } from '../../api';
 import { OfflineInviteCard } from './OfflineInviteCard';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
-const CLIENT = { telegramId: -57, name: 'Анна' } as unknown as TherapyClientSummary;
+const CLIENT = { telegramId: -57, urlCode: 'nnnnnnfh', offline: true, name: 'Анна' } as unknown as TherapyClientSummary;
 const invite = (attachToId: number | null) => ({
   id: 9, code: 'ABCD1234EF56', url: 'https://t.me/b/d?startapp=therapy_ABCD1234EF56',
   alias: 'Анна', createdAt: '2026-11-01T10:00:00.000Z', expiresAt: '2026-11-08T10:00:00.000Z', attachToId,

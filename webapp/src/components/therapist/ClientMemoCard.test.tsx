@@ -11,7 +11,7 @@ import { describeCrisisField } from '../../test-support/crisisCardHarness';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 
-const clientWith = (memo: string | null) => ({ telegramId: 5, memo }) as unknown as TherapyClientSummary;
+const clientWith = (memo: string | null) => ({ telegramId: 5, urlCode: 'aaaaaaaf', memo }) as unknown as TherapyClientSummary;
 const fold = () => screen.getByRole('button', { name: /О клиенте/ });
 // Сохранённая заметка без черновика свёрнута: поле появляется после клика по шапке свёртки.
 const setup = (memo: string | null, ok = true) => {

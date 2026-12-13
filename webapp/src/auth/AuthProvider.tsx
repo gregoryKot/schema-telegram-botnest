@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
 import { nextRetryTimerDelayMs } from '../../../shared/src/auth/sessionRefresh';
 import { clearApiCache } from '../../../shared/src/api/apiCache';
-import { forgetClientCodes } from '../../../shared/src/therapy/clientCodes';
 import { clearAuthSeen } from '../../../shared/src/auth/authSeen';
 import { markSessionStarted } from '../../../shared/src/auth/dataOwnerGuard';
 import { postLogout } from '../../../shared/src/auth/logout';
@@ -110,9 +109,8 @@ export function AuthProvider({ children, bootstrapSession = true }: { children: 
     setAuthError(null);
     clearAuthSeen();
     clearLocalData();
-    // Кеш API и коды карточек клиентов — в памяти вкладки, не переживают смену пользователя.
+    // Кеш API — в памяти вкладки, не переживают смену пользователя.
     clearApiCache();
-    forgetClientCodes();
   }, [setToken]);
 
   return (

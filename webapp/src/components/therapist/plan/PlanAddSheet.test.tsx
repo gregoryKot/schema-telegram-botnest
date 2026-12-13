@@ -35,8 +35,8 @@ beforeEach(() => {
   h.getTherapyPlan.mockResolvedValue([]);
   h.deletePlanItem.mockResolvedValue(undefined);
   h.getTherapyClients.mockResolvedValue([
-    { telegramId: 11, name: 'Анна', clientAlias: null },
-    { telegramId: 12, name: 'Борис', clientAlias: null },
+    { telegramId: 11, urlCode: 'aaaaaabb', name: 'Анна', clientAlias: null },
+    { telegramId: 12, urlCode: 'aaaaaabc', name: 'Борис', clientAlias: null },
   ]);
 });
 

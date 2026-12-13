@@ -27,7 +27,7 @@ import { api } from '../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const offline = {
-  telegramId: -142, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
+  telegramId: -142, urlCode: 'nnnnnbec', offline: true, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
   recentIndexHistory: [], relationCreatedAt: '2026-01-01T00:00:00.000Z', therapyStartDate: null,
   nextSession: null, meetingDays: [], schemaIds: [],
 } as TherapyClientSummary;

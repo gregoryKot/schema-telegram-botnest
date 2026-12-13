@@ -13,6 +13,8 @@ import {
 import { CLIENTS_SHOWN } from './clientRows';
 import { buildPaletteRows, searchPalette, GROUP, type PaletteInput } from './paletteRows';
 import { paletteExamples, paletteHelp } from './paletteTexts';
+import { codeOf } from '../therapist/clientDetail.test-helpers';
+
 
 const tr = (ty: string) => ty;
 const texts: ReferenceTexts = {
@@ -30,7 +32,7 @@ const guide = { ref: buildReference(texts, tr), body: buildReferenceBody(texts, 
 const SCHEMA = getSchemaById('abandonment')!.name;
 
 const client = (telegramId: number, name: string): TherapyClientSummary => ({
-  telegramId, name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
+  telegramId, urlCode: codeOf(telegramId), name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
   relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [],
 });
 const CLIENTS = ['Анна', 'Борис', 'Вера', 'Глеб', 'Дина', 'Ева', 'Клим'].map((n, i) => client(i + 1, n));

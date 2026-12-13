@@ -94,7 +94,7 @@ export function SidebarRail({ items, therapistMode, displayName, clients = [], o
         {shown.map(c => {
           const name = clientDisplayName(c);
           return (
-            <NavLink key={c.telegramId} to={`/cabinet/${clientRef(c)}`} className={railClass} aria-label={name} title={name}>
+            <NavLink key={c.urlCode} to={`/cabinet/${clientRef(c)}`} className={railClass} aria-label={name} title={name}>
               <Avatar initials={clientAvatarInitials(c)} className="sb-client-av" />
             </NavLink>
           );

@@ -7,7 +7,6 @@ import { DOMAIN_HUE } from '../../lib/tone';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { fmtDate, momentDayKey } from '../../utils/format';
 import type { ClientData, TherapyClientSummary } from '../../api';
-import { isVirtualId } from '../../../../shared/src/utils/sameId';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { CONCEPT_EXPORT_EMPTY } from '../../../../shared/src/therapy/conceptExport';
 import { buildYsqRows, YSQ_TOP_N } from './ysqRows';
@@ -32,7 +31,7 @@ interface Props {
 
 export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqRequested, ysqError, exportCopied, exportEmpty = false, handleRequestYsq, handleExport }: Props) {
   const tr = useTr();
-  const virtual = isVirtualId(selectedClient.telegramId);
+  const virtual = selectedClient.offline === true;
 
   if (!clientData?.ysqHistory || clientData.ysqHistory.length === 0) {
     if (virtual) return ( // офлайн-клиенту тест пройти негде: одна строка со знаком, без линий бумаги и кнопок

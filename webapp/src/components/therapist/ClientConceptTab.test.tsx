@@ -42,7 +42,7 @@ import type { ConceptSchemaLink } from '../../../../shared/src/apiTypes';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const CLIENT = {
-  telegramId: 7,
+  telegramId: 7, urlCode: 'aaaaaaah',
   name: 'Анна',
   clientAlias: null,
   streak: 0,

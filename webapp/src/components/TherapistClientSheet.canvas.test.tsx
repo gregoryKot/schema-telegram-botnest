@@ -53,7 +53,7 @@ const concept = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockApi.getTherapyClients.mockResolvedValue([
-    { telegramId: 7, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
+    { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
       recentIndexHistory: [], relationCreatedAt: '2026-01-01T00:00:00.000Z', therapyStartDate: null,
       nextSession: null, meetingDays: [], schemaIds: [] },
   ]);

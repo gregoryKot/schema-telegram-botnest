@@ -51,7 +51,7 @@ beforeEach(() => {
   h.getGuideMarks.mockResolvedValue({ marks: [] });
   h.getGuideMarkClients.mockResolvedValue({ clientIds: [] });
   h.saveGuideMark.mockResolvedValue({ mark: { id: 1, clientId: '11', address: ADDRESS, note: null, snapshot: 'Вторая фраза.', fragment: true, createdAt: '', updatedAt: '' }, created: true });
-  h.getTherapyClients.mockResolvedValue([{ telegramId: 11, name: 'Анна', clientAlias: null }]);
+  h.getTherapyClients.mockResolvedValue([{ telegramId: 11, urlCode: 'aaaaaabb', name: 'Анна', clientAlias: null }]);
 });
 
 describe('«Про клиента» для выделенного текста', () => {

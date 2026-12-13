@@ -30,7 +30,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   useEffect(() => { if (renamingAlias) aliasInputRef.current?.focus(); }, [renamingAlias]);
   const displayName = clientDisplayName(selectedClient);
   const [editorFor, setEditorFor] = useState<UserId | null>(null); // раскрыт у этого клиента: смена клиента сворачивает
-  const editing = editorFor === selectedClient.telegramId;
+  const editing = editorFor === selectedClient.urlCode;
   const [memoOpen, openMemo] = useMemoOpen(selectedClient, detail);
   const startRename = () => { setRenamingAlias(true); setAliasInput(selectedClient.clientAlias ?? selectedClient.name ?? ''); };
 
@@ -39,7 +39,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
       <button className="ds-back" onClick={() => switchView('list')}>← Все клиенты</button>
       <div className="tk-head-row">
         <div className="tk-ident">
-          <ClientHeaderMeeting client={selectedClient} detail={detail} editing={editing} onEdit={() => setEditorFor(selectedClient.telegramId)} />
+          <ClientHeaderMeeting client={selectedClient} detail={detail} editing={editing} onEdit={() => setEditorFor(selectedClient.urlCode)} />
           {renamingAlias ? (
             <div className="tk-alias-form">
               <input ref={aliasInputRef} className="tk-alias-input" value={aliasInput} onChange={e => setAliasInput(e.target.value)}

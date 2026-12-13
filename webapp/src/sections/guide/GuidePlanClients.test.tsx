@@ -15,7 +15,7 @@ vi.mock('../../api', () => ({ api: h, reportClientError: vi.fn() }));
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.getTherapyClients.mockResolvedValue([{ telegramId: 7, name: 'Анна', urlCode: 'abcdefgh' }, { telegramId: 8, name: 'Борис' }, { telegramId: 9, name: 'Вера' }]);
+  h.getTherapyClients.mockResolvedValue([{ telegramId: 7, name: 'Анна', urlCode: 'abcdefgh' }, { telegramId: 8, urlCode: 'aaaaaaaj', name: 'Борис' }, { telegramId: 9, urlCode: 'aaaaaaak', name: 'Вера' }]);
   h.getConceptIndex.mockResolvedValue({ clients: [
     { clientId: '7', modeIds: [], schemaIds: [], concernIds: [], planSources: [{ sourceAddress: 'mode:vulnerable_child/cognitive', source: null }] },
     { clientId: '8', modeIds: ['vulnerable_child'], schemaIds: [], concernIds: [], planSources: [] },

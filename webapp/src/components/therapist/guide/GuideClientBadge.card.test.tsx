@@ -20,7 +20,7 @@ import { GuideClientBadge } from './GuideClientBadge';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 const CLIENT = {
-  telegramId: 7, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
+  telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
   recentIndexHistory: [], relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [],
 };
 const concept = (patch: Record<string, unknown> = {}) => ({

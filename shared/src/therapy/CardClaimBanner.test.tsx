@@ -25,11 +25,17 @@ afterEach(() => cleanup());
 
 const boris: CardClaim = {
   clientId: 4410000000003,
+  clientUrlCode: 'abcdefgh',
   clientName: 'Борис',
   cardId: 9,
   cardName: 'Мария К.',
 };
-const vera: CardClaim = { ...boris, clientId: 77, clientName: 'Вера' };
+const vera: CardClaim = {
+  ...boris,
+  clientId: 77,
+  clientUrlCode: 'ghjkmnpq',
+  clientName: 'Вера',
+};
 const other: CardClaim = { ...boris, cardId: 10, cardName: 'Пётр' };
 
 function makeApi(list: CardClaim[] = [boris]) {
@@ -75,11 +81,6 @@ describe('afterResolve', () => {
 
   it('«Да» убирает все плашки этой карточки: её больше нет', () => {
     expect(afterResolve([boris, vera, other], boris, true)).toEqual([other]);
-  });
-
-  it('id аккаунта числом и строкой — одна плашка', () => {
-    const asString = { ...boris, clientId: String(boris.clientId) };
-    expect(afterResolve([asString], boris, false)).toEqual([]);
   });
 });
 
@@ -133,7 +134,7 @@ describe('CardClaimBanner', () => {
     await waitFor(() =>
       expect(screen.queryByText(cardClaimQuestion(boris))).toBeNull(),
     );
-    expect(api.resolveCardClaim).toHaveBeenCalledWith(boris.clientId, 9, true);
+    expect(api.resolveCardClaim).toHaveBeenCalledWith(boris.clientUrlCode, 9, true);
     expect(onMerged).toHaveBeenCalledTimes(1);
   });
 
@@ -145,7 +146,7 @@ describe('CardClaimBanner', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Нет' })).toBeNull(),
     );
-    expect(api.resolveCardClaim).toHaveBeenCalledWith(boris.clientId, 9, false);
+    expect(api.resolveCardClaim).toHaveBeenCalledWith(boris.clientUrlCode, 9, false);
     expect(onMerged).not.toHaveBeenCalled();
   });
 
@@ -183,7 +184,7 @@ describe('CardClaimBanner', () => {
     const { result } = renderHook(() => useCardClaims(api));
     await waitFor(() => expect(result.current.claims).toEqual([boris]));
     act(() => void result.current.resolve(boris, true));
-    expect(result.current.busy).toBe(`${boris.clientId}:9`);
+    expect(result.current.busy).toBe(`${boris.clientUrlCode}:9`);
     await act(async () => finish());
     expect(result.current.busy).toBeNull();
     expect(result.current.claims).toEqual([]);

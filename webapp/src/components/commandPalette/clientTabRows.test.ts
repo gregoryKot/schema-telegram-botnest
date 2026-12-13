@@ -3,10 +3,11 @@ import { describe, it, expect, vi } from 'vitest';
 import type { TherapyClientSummary } from '../../api';
 import { CLIENT_TABS_SHOWN, allClientTabRows, clientTabRows } from './clientTabRows';
 import type { PaletteInput } from './paletteRows';
+import { codeOf } from '../therapist/clientDetail.test-helpers';
 
 const client = (telegramId: number, name: string, urlCode?: string): TherapyClientSummary => ({
   telegramId, name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
-  relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [], urlCode,
+  relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [], urlCode: urlCode ?? codeOf(telegramId),
 });
 const CLIENTS = [client(1, 'Иван Петров', 'abcdefgh'), client(2, 'Мария'), client(3, 'Иван Сидоров')];
 const path = vi.fn();

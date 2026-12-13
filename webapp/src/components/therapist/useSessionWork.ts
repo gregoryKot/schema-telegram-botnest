@@ -13,7 +13,7 @@ import type { ClientDetail } from './clientSheetTypes';
  */
 export function useSessionWork(detail: Pick<ClientDetail, 'selectedClient' | 'notesPage'>) {
   const page = detail.notesPage ?? EMPTY_NOTES_PAGE; // в тестах вкладок карточка бывает без заметок
-  const clientId = detail.selectedClient?.telegramId;
+  const clientId = detail.selectedClient?.urlCode;
   const key = clientId != null && hiddenCount(page) > 0 ? `${clientId}:${page.total}` : null;
   const [older, setOlder] = useState<{ key: string; entries: SessionWorkEntry[] | null } | null>(null);
   useEffect(() => {

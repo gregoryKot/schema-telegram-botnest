@@ -30,12 +30,12 @@ import { api, reportClientError } from '../../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const makeClient = (o: Partial<Record<string, unknown>>) => ({
-  telegramId: 0, name: '', clientAlias: null, streak: 0, lastActiveDate: null,
+  telegramId: 0, urlCode: 'aaaaaaaa', name: '', clientAlias: null, streak: 0, lastActiveDate: null,
   todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01',
   therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [], ...o,
 });
-const ALPHA = makeClient({ telegramId: 1, name: 'Альфа' });
-const BETA = makeClient({ telegramId: 2, name: 'Бета' });
+const ALPHA = makeClient({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Альфа' });
+const BETA = makeClient({ telegramId: 2, urlCode: 'aaaaaaac', name: 'Бета' });
 const CONCEPTS: Record<number, Record<string, unknown>> = {
   1: { id: 11, schemaIds: ['abandonment'], modeIds: ['vulnerable_child'], goals: 'цели Альфы', earlyExperience: 'детство Альфы', updatedAt: '2026-10-01T00:00:01.000Z' },
   2: { id: 22, schemaIds: ['defectiveness'], modeIds: [], goals: 'цели Беты', earlyExperience: 'детство Беты', updatedAt: '2026-10-02T00:00:02.000Z' },

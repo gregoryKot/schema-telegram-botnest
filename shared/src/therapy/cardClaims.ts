@@ -10,13 +10,13 @@ import { sameId } from '../utils/sameId';
 // карточки переезжают на аккаунт; «Нет» — карточка остаётся офлайн.
 // Сервер — src/therapy/therapy-invite-card-claim.ts.
 export interface CardClaim {
-  /** Аккаунт, который ввёл код. */
+  /** Аккаунт, который ввёл код (экраны не читают: ключ — clientUrlCode). */
   clientId: UserId;
-  /** Код карточки этого аккаунта: им адресуется `card-claims/:clientId` (Т8); нет у старого сервера. */
-  clientUrlCode?: string;
+  /** Код карточки этого аккаунта: ключ и адрес `card-claims/:clientId`. */
+  clientUrlCode: string;
   /** Как терапевт видит этот аккаунт в списке; null — без имени. */
   clientName: string | null;
-  /** Офлайн-карточка (= -telegramId карточки в списке клиентов). */
+  /** Офлайн-карточка карточки в списке клиентов. */
   cardId: number;
   cardName: string | null;
 }
@@ -24,7 +24,7 @@ export interface CardClaim {
 export interface CardClaimsApi {
   getCardClaims: () => Promise<CardClaim[]>;
   resolveCardClaim: (
-    clientId: UserId,
+    clientUrlCode: string,
     cardId: number,
     accept: boolean,
   ) => Promise<unknown>;
@@ -32,7 +32,7 @@ export interface CardClaimsApi {
 
 /** Ключ плашки: один аккаунт и одна карточка. */
 export const cardClaimKey = (c: CardClaim): string =>
-  `${String(c.clientId)}:${c.cardId}`;
+  `${c.clientUrlCode}:${c.cardId}`;
 
 /**
  * Какие плашки остаются после ответа. «Да» сливает карточку — сервер снимает
@@ -48,7 +48,7 @@ export function afterResolve(
     accept
       ? c.cardId !== answered.cardId
       : !(
-          c.cardId === answered.cardId && sameId(c.clientId, answered.clientId)
+          c.cardId === answered.cardId && sameId(c.clientUrlCode, answered.clientUrlCode)
         ),
   );
 }
@@ -79,7 +79,7 @@ export function useCardClaims(api: CardClaimsApi, onMerged?: () => void) {
     setBusy(cardClaimKey(claim));
     setFailed(null);
     try {
-      await api.resolveCardClaim(claim.clientId, claim.cardId, accept);
+      await api.resolveCardClaim(claim.clientUrlCode, claim.cardId, accept);
       setClaims((cur) => cur && afterResolve(cur, claim, accept));
       if (accept) onMerged?.();
     } catch {

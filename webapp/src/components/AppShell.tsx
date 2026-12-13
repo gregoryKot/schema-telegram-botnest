@@ -328,7 +328,7 @@ export function AppShell() {
           userRole={userRole}
           therapistMode={therapistMode}
           onToggleMode={() => switchTherapistMode(!therapistMode)}
-          onOpenClient={(id) => { navigate(clientPath(id, therapistClients)); }}
+          onOpenClient={(id) => { navigate(clientPath(id)); }}
           onQuickAction={ov.runQuickAction}
         />
       </Suspense>)}

@@ -21,8 +21,8 @@ const link = { schemaId: 'subjugation', belief: '', origin: '', needIds: [], cop
 beforeEach(() => {
   vi.clearAllMocks();
   h.getTherapyClients.mockResolvedValue([
-    { telegramId: 11, name: 'Анна', clientAlias: null },
-    { telegramId: 12, name: 'Борис', clientAlias: null },
+    { telegramId: 11, urlCode: 'aaaaaabb', name: 'Анна', clientAlias: null },
+    { telegramId: 12, urlCode: 'aaaaaabc', name: 'Борис', clientAlias: null },
   ]);
   h.getGuideMarkClients.mockResolvedValue({ clientIds: ['11'] });
   h.getConceptualization.mockResolvedValue(null);

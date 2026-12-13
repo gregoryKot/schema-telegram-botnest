@@ -15,8 +15,8 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock('../../api', () => ({ api: h, reportClientError: vi.fn() }));
 
-const clientRow = { telegramId: 7, name: 'Анна' };
-const secondRow = { telegramId: 8, name: 'Борис' };
+const clientRow = { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' };
+const secondRow = { telegramId: 8, urlCode: 'aaaaaaaj', name: 'Борис' };
 const index = { clients: [{ clientId: '7', modeIds: ['vulnerable_child'], schemaIds: ['failure'], concernIds: ['bpd'] }, { clientId: '8', modeIds: ['vulnerable_child'], schemaIds: [], concernIds: [] }] };
 
 beforeEach(() => {

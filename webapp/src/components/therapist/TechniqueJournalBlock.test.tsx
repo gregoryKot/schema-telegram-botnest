@@ -51,7 +51,7 @@ function setup({ modeLinks = [critic] as ConceptModeLink[], schemaLinks = [aband
   const detail = makeClientDetail({
     concept: partialConcept({ schemaIds: [], modeIds: [], modeLinks, schemaLinks }),
     conceptLoad: { failed, reloading: false },
-    ...(notesPage && { notesPage, notes: notesPage.notes, selectedClient: makeClient({ telegramId: 42 }) }),
+    ...(notesPage && { notesPage, notes: notesPage.notes, selectedClient: makeClient({ telegramId: 42, urlCode: 'aaaaaaec' }) }),
   });
   render(
     <MemoryRouter>
