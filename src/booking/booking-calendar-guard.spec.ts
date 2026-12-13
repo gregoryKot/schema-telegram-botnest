@@ -1,9 +1,10 @@
 // Второй рубеж против записи поверх личного события владельца (аудит 2026-10,
 // docs/open/audit-2026-10.md «Запись поверх личного события…»): при
 // CALENDAR_BLOCK_SLOTS=true POST book сверяется с занятостью календаря, а не
-// только с бронями. Fail-open — решение: календарь упал или молчит дольше
-// таймаута — запись проходит с warn в лог, воронка не зависит от iCloud.
+// только с бронями. Fail-closed — решение владельца: календарь упал или молчит
+// дольше таймаута — запись закрыта (503), warn в лог.
 import { ConflictException, Logger } from '@nestjs/common';
+import { CalendarUnavailableException } from './calendar-unavailable';
 import {
   assertCalendarFree,
   calendarGuard,
@@ -51,7 +52,9 @@ describe('assertCalendarFree', () => {
 
   it('личное событие встык — 409 (нужен зазор); событие брони встык — проходит', async () => {
     const personal = { start: at('2026-11-20T09:00:00Z'), end: START };
-    const personalCal = { getBusyTimes: jest.fn(async () => [personal]) };
+    const personalCal = {
+      getBusyTimes: jest.fn(async () => [personal]),
+    };
     await expect(
       assertCalendarFree(personalCal, SLOT, logger().l),
     ).rejects.toBeInstanceOf(ConflictException);
@@ -65,27 +68,31 @@ describe('assertCalendarFree', () => {
     ).resolves.toBeUndefined();
   });
 
-  it('календарь упал — запись проходит, warn в лог', async () => {
+  it('календарь упал — 503 CalendarUnavailableException, warn в лог', async () => {
     const cal = {
       getBusyTimes: jest.fn(async () => {
         throw new Error('fetch failed');
       }),
     };
     const { l, warn } = logger();
-    await expect(assertCalendarFree(cal, SLOT, l)).resolves.toBeUndefined();
+    await expect(assertCalendarFree(cal, SLOT, l)).rejects.toBeInstanceOf(
+      CalendarUnavailableException,
+    );
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('booking proceeds: fetch failed'),
+      expect.stringContaining('booking refused: fetch failed'),
     );
   });
 
-  it('календарь молчит дольше таймаута — запись проходит, не ждёт iCloud', async () => {
+  it('календарь молчит дольше таймаута — 503, не ждёт iCloud', async () => {
     jest.useFakeTimers();
     try {
-      const cal = { getBusyTimes: jest.fn(() => new Promise<never>(() => {})) };
+      const cal = {
+        getBusyTimes: jest.fn(() => new Promise<never>(() => {})),
+      };
       const { l, warn } = logger();
-      const p = assertCalendarFree(cal, SLOT, l);
+      const p = assertCalendarFree(cal, SLOT, l).catch((e: unknown) => e);
       await jest.advanceTimersByTimeAsync(CALENDAR_CHECK_TIMEOUT_MS);
-      await expect(p).resolves.toBeUndefined();
+      expect(await p).toBeInstanceOf(CalendarUnavailableException);
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining(`timeout ${CALENDAR_CHECK_TIMEOUT_MS} ms`),
       );
@@ -102,11 +109,17 @@ it('assertCalendarFree без источника (флаг выключен) —
 });
 
 describe('calendarGuard — второй рубеж только при CALENDAR_BLOCK_SLOTS=true', () => {
-  const calDav = { getBusyTimes: jest.fn(async () => []) };
+  const calDav = { getVerifiedBusyTimes: jest.fn(async () => []) };
   const cfg = (v?: string) => ({ get: () => v });
 
-  it('флаг включён — источник занятости тот же сервис календаря', () => {
-    expect(calendarGuard(cfg('true'), calDav)).toBe(calDav);
+  it('флаг включён — источник занятости тот же сервис календаря', async () => {
+    const guard = calendarGuard(cfg('true'), calDav);
+    expect(guard).toBeDefined();
+    await guard!.getBusyTimes(new Date(0), new Date(1));
+    expect(calDav.getVerifiedBusyTimes).toHaveBeenCalledWith(
+      new Date(0),
+      new Date(1),
+    );
   });
 
   it.each([[undefined], ['false'], ['1']])('флаг %s — проверки нет', (v) => {

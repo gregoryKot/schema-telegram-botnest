@@ -37,7 +37,7 @@ export const CALENDAR_ENV_ENTRIES: EnvVarSpec[] = [
   {
     name: 'CALENDAR_BLOCK_SLOTS',
     purpose:
-      '«true» — занятые в личном календаре часы скрываются из слотов и не принимаются запросом записи (409).',
+      '«true» — занятые в личном календаре часы скрываются из слотов и не принимаются запросом записи (409); календарь не прочитан — слотов нет и запись закрыта (503 CALENDAR_UNAVAILABLE).',
     requiredInProd: false,
     format: formats.oneOf(['true', 'false']),
     group: 'booking',
