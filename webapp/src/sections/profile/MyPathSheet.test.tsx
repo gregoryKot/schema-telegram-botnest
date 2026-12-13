@@ -30,7 +30,7 @@ import { TherapistCard } from './TherapistCard';
 import { myPathStates, myPathWeek } from './useMyPath';
 
 const relation = (pathShown: boolean): TherapyRelationInfo => ({
-  role: 'client', status: 'active', partnerName: 'Мария', partnerId: 9, code: 'ABC',
+  role: 'client', status: 'active', partnerName: 'Мария', code: 'ABC',
   nextSession: null, conceptSharedAt: null, pathShown,
 });
 const view = { phases: ['Оценка', 'Изменения', 'Завершение'], current: 1, week: 6, weeks: 36 };

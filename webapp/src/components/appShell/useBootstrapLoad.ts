@@ -134,7 +134,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
       // profilePromise резолвится раньше, чем клиенты/связь с терапевтом
       // отработают, и их сбой не попадёт во флаш отчёта ниже.
       if (p.role === 'THERAPIST') {
-        cacheTherapistContact({ role: 'THERAPIST', partnerId: null, partnerName: null, myId: null, myName: p.name });
+        cacheTherapistContact({ role: 'THERAPIST', partnerName: null, myId: null, myName: p.name });
         return api.getTherapyClients().then(setTherapistClients).catch(fail('клиенты терапевта'));
       } else {
         return api.getTherapyRelation().then(cacheClientRelation).catch(fail('связь с терапевтом'));

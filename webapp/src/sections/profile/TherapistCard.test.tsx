@@ -34,7 +34,6 @@ const active: TherapyRelationInfo = {
   role: 'client',
   status: 'active',
   partnerName: 'Мария',
-  partnerId: 9,
   code: 'ABC',
   nextSession: null,
 };

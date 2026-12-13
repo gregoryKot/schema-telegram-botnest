@@ -67,8 +67,6 @@ const pair = 'номера терапевта и клиента кейса: св
 export const CABINET_DATA_VOLATILE: Record<string, Record<string, string>> = {
   [`GET /api/therapy/tasks/client/${ref}`]: {
     '*.id': db,
-    '*.userId': pair,
-    '*.assignedBy': pair,
     '*.createdAt': at,
   },
   [`GET /api/therapy/notes/${ref}`]: {
@@ -157,8 +155,7 @@ export const CABINET_DATA_FIXTURES: Record<string, unknown> = {
   [`GET /api/therapy/tasks/client/${ref}`]: [
     {
       id: 1,
-      userId: id,
-      assignedBy: 2,
+      assignedBy: 'therapist',
       type: 'custom',
       text: DATA_TASK_TEXT,
       targetDays: null,

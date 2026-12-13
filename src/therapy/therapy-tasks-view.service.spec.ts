@@ -242,6 +242,9 @@ describe('TherapyTasksViewService.getTasksForClient — доступ по акт
     const [clientView] = await tasksService.getTasks(CLIENT_A);
     expect(therapistView.progress).toBe(3); // позавчера, вчера, сегодня
     expect(clientView.progress).toBe(therapistView.progress);
+    // Т8 (В): клиенту — признак «от терапевта», не номер; своего номера тоже нет.
+    expect(clientView).not.toHaveProperty('userId');
+    expect(clientView.assignedBy).toBe('therapist');
   });
 
   it('виртуальный клиент (отрицательный id): без активной связи по relation.id — null; с ней — задачи без doneToday/progress', async () => {
@@ -274,6 +277,9 @@ describe('TherapyTasksViewService.getTasksForClient — доступ по акт
     expect(task.text).toBe('офлайн задача');
     expect(task.doneToday).toBeUndefined();
     expect(task.progress).toBeUndefined();
+    // Т8 (В): номеров пары в задании нет — только признак «от терапевта».
+    expect(task).not.toHaveProperty('userId');
+    expect(task.assignedBy).toBe('therapist');
   });
 });
 
