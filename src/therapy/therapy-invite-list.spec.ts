@@ -65,6 +65,19 @@ describe('listTherapyInvites', () => {
     );
     expect(list.map((i) => i.code)).toEqual(['LIVE00000001']);
   });
+
+  it('приглашение из офлайн-карточки несёт код её адреса, обычное — null', async () => {
+    const list = await listTherapyInvites(
+      db([
+        rel({ id: 1, status: 'active', urlCode: 'cardcode' }),
+        rel({ id: 2, code: 'FROMCARD0001', attachToId: 1 }),
+        rel({ id: 3, code: 'PLAIN0000001' }),
+      ]),
+      T1,
+    );
+    const byCode = Object.fromEntries(list.map((i) => [i.code, i.attachToCode]));
+    expect(byCode).toEqual({ FROMCARD0001: 'cardcode', PLAIN0000001: null });
+  });
 });
 
 describe('revokeTherapyInvite', () => {

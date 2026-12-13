@@ -18,6 +18,7 @@ const maria: TherapyInvite = {
   createdAt: '2026-10-26T10:00:00.000Z',
   expiresAt: '2026-11-02T10:00:00.000Z',
   attachToId: null,
+  attachToCode: null,
 };
 
 function pending(invites: TherapyInvite[] | null | undefined): PendingInvites {
@@ -59,7 +60,7 @@ describe('PendingInvitesList', () => {
     );
     expect(screen.queryByText(/Офлайн-карточка/)).toBeNull();
     rerender(
-      <PendingInvitesList pending={pending([{ ...maria, attachToId: 3 }])} />,
+      <PendingInvitesList pending={pending([{ ...maria, attachToId: 3, attachToCode: 'cardcode' }])} />,
     );
     expect(screen.getByText(/Офлайн-карточка/)).toBeTruthy();
   });

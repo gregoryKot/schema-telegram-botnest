@@ -9,13 +9,8 @@ import {
   normalizeInviteCode,
 } from './therapy-invite';
 
-// Приглашения глазами двух сторон (инцидент 2026-10-26):
-// - терапевт видит свои живые приглашения списком «Ждут подключения» — с
-//   именем, которое ввёл в «Новый клиент», кодом и ссылкой — и может отозвать
-//   лишнее (так держится предел MAX_LIVE_INVITES вместо повторной выдачи
-//   одного кода);
-// - клиент на экране согласия видит, ЧЕЙ код открывает доступ к его записям.
-// Подключение и выдача кода — therapy-invite.ts.
+// Терапевт видит и отзывает свои живые приглашения (предел MAX_LIVE_INVITES),
+// клиент до согласия видит, чей это код. Выдача кода — therapy-invite.ts.
 
 export interface TherapyInviteView {
   id: number;
@@ -27,6 +22,8 @@ export interface TherapyInviteView {
   alias: string | null;
   /** id офлайн-карточки, из которой создано приглашение; null — обычное. */
   attachToId: number | null;
+  /** Код адреса этой карточки (urlCode): по нему фронт находит её приглашение. */
+  attachToCode: string | null;
   createdAt: string;
   /** Когда код перестанет действовать (createdAt + INVITE_TTL_MS). */
   expiresAt: string;
@@ -40,21 +37,24 @@ export async function listTherapyInvites(
     where: liveInvitesWhere(therapistId),
     orderBy: { createdAt: 'desc' },
   });
+  const cards = await prisma.therapyRelation.findMany({
+    where: { therapistId, id: { in: rows.flatMap((r) => r.attachToId ?? []) } },
+    select: { id: true, urlCode: true },
+  });
+  const codeOf = new Map(cards.map((c) => [c.id, c.urlCode]));
   return rows.map((r) => ({
     id: r.id,
     code: r.code,
     ...inviteLinks(r.code),
     alias: decryptName(r.clientAlias),
     attachToId: r.attachToId ?? null,
+    attachToCode: (r.attachToId != null && codeOf.get(r.attachToId)) || null,
     createdAt: r.createdAt.toISOString(),
     expiresAt: new Date(r.createdAt.getTime() + INVITE_TTL_MS).toISOString(),
   }));
 }
 
-/**
- * Отзыв приглашения: удаляется только своё и только ждущее клиента — чужой id
- * или уже принятая связь не задеваются (where со скоупом по владельцу).
- */
+// Отзыв: только своё и только ждущее клиента (where со скоупом по владельцу).
 export async function revokeTherapyInvite(
   prisma: PrismaService,
   therapistId: bigint,

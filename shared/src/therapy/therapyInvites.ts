@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { subscribe } from '../api/apiCache';
-import type { UserId } from '../userId';
 
 /** Путь списка живых приглашений — ключ кеша GET, по нему же подписка ниже. */
 export const THERAPY_INVITES_PATH = '/api/therapy/invites';
@@ -25,20 +24,20 @@ export interface TherapyInvite {
   /** Момент, когда код перестанет действовать. */
   expiresAt: string;
   /**
-   * Id офлайн-карточки (= -telegramId), из которой создано приглашение; null —
-   * обычное. После подключения клиента данные карточки переезжают на его аккаунт.
+   * Id офлайн-карточки, из которой создано приглашение; null — обычное. После
+   * подключения клиента данные карточки переезжают на его аккаунт.
    */
   attachToId: number | null;
+  /** Код адреса этой карточки (urlCode); null — обычное приглашение. */
+  attachToCode: string | null;
 }
 
 /** Живое приглашение этой офлайн-карточки; при нескольких — самое свежее. */
 export function offlineClientInvite(
   invites: TherapyInvite[] | null | undefined,
-  telegramId: UserId,
+  cardCode: string,
 ): TherapyInvite | null {
-  const own = (invites ?? []).filter(
-    (i) => i.attachToId === -Number(telegramId),
-  );
+  const own = (invites ?? []).filter((i) => i.attachToCode === cardCode);
   if (own.length === 0) return null;
   return own.reduce((a, b) =>
     Date.parse(b.createdAt) > Date.parse(a.createdAt) ? b : a,
