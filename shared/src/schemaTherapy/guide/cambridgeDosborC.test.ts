@@ -106,10 +106,13 @@ describe('досбор Кембриджа: длина новых пунктов'
       Object.entries(childhood.SCHEMA_CHILDHOOD_C).map(([k, v]) => [k, v]),
     ),
   } as never;
-  it('каждый пункт не длиннее 300 знаков', () => {
+  // Рендер делит пункт по \n — лимит на абзац (frontend-visual.md).
+  it('каждый абзац пункта не длиннее 300 знаков', () => {
     for (const [name, v] of Object.entries(lists)) {
       if (!Array.isArray(v)) continue;
-      for (const item of v) expect(item.length, name).toBeLessThanOrEqual(300);
+      for (const item of v)
+        for (const para of item.split('\n'))
+          expect(para.length, name).toBeLessThanOrEqual(300);
     }
   });
 });
