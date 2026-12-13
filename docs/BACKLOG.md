@@ -180,6 +180,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Запись fail-closed: календарь не прочитан — слотов нет, «напишите в Telegram»** (#2493) — `src/booking/calendar-unavailable.ts`, `getVerifiedBusyTimes` в `calendar-busy.service.ts`; 503 `CALENDAR_UNAVAILABLE` в `/slots` и обоих `book`; фронт — `bookingFailure.ts`, `useBookingSlots.ts`.
 - ✅ **`kotlarewski.gr/index.html` отдавал `<head>` продукта** — на алиасе `/index.html` теперь та же страница, что `/` (`practiceIndexMiddleware`, `src/practice-index-html.ts`); сверка — `src/practice-index-html.spec.ts`.
 
 - ✅ **Флак `therapy-card-claim.e2e-spec.ts`: утечка `process.exitCode`** — виноват не Telegraf: @Cron `selfCheckHourly` успевал тикнуть на :43:00 между `app.init()` и `stopCronJobs`, тело жило дольше спека и падало после teardown jest. Фикс: `suppressCronStart()` в обоих строителях e2e-приложения (`test/e2e-support/stop-cron-jobs.ts`), тест `src/test-support/stop-cron-jobs.spec.ts`.
