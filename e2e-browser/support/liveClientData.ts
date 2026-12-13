@@ -107,16 +107,12 @@ export const LIVE_DATA: Record<string, LiveCase> = {
     seed: (c) => [map(c)],
     fixture: {
       ...META,
-      therapistId: THERAPIST,
-      clientId: C,
       nodes: [],
       edges: [],
       needRatings: [],
     },
     volatile: {
       id: db,
-      therapistId: pair,
-      clientId: pair,
       createdAt: at,
       updatedAt: at,
     },

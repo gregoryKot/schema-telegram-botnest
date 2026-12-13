@@ -54,8 +54,6 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   // «Свободный холст» на экране «нет карт» (useNewMap): пустая карта; тело — BODIES сверки.
   [`POST /api/therapy/mode-maps/${ref}`]: {
     id: 1,
-    therapistId: 2,
-    clientId: id,
     title: 'Холст 1',
     kind: 'free',
     nodes: [],
