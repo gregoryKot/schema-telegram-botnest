@@ -6,7 +6,7 @@ import type { UserTask } from '../../api';
 import { TaskListGroups } from './TaskListGroups';
 
 const task = (o: Partial<UserTask>): UserTask => ({
-  id: 1, userId: 1, assignedBy: null, type: 'custom', text: 'x', targetDays: null, needId: null,
+  id: 1, assignedBy: null, type: 'custom', text: 'x', targetDays: null, needId: null,
   dueDate: null, done: null, completedAt: null, createdAt: '2026-11-05T10:00:00.000Z', ...o,
 });
 

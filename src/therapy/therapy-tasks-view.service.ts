@@ -6,6 +6,7 @@ import { TherapyTasksService } from './therapy-tasks.service';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { tracksStreakProgress } from './streak-window';
 import { closeExpiredStreaks } from './streak-expire';
+import { taskView } from './task-view';
 
 // Терапевтский обзор задач одного клиента. Стрик-прогресс не пересчитывается заново — берётся из
 // TherapyTasksService.getStreakProgress (та же формула, что и в /tasks
@@ -34,10 +35,8 @@ export class TherapyTasksViewService {
         orderBy: { createdAt: 'desc' },
       });
       return tasks.map((task) => ({
-        ...task,
+        ...taskView(task),
         text: decrypt(task.text) ?? task.text,
-        userId: clientId,
-        assignedBy: therapistId,
         doneToday: undefined,
         progress: undefined,
       }));
@@ -80,10 +79,8 @@ export class TherapyTasksViewService {
           progress = await this.tasksService.getStreakProgress(uid, task, tz);
         }
         return {
-          ...task,
+          ...taskView(task),
           text: decrypt(task.text) ?? task.text,
-          userId: uid,
-          assignedBy: task.assignedBy ?? null,
           doneToday,
           progress,
         };

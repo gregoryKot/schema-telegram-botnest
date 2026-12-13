@@ -8,7 +8,6 @@ import type { UserTask } from '../../shared/src/apiTypes';
 import type { ClientConceptualization } from '../../webapp/src/api.types';
 import { CABINET_FIXTURES, OFFLINE_CLIENT } from './therapistCabinet';
 
-const id = OFFLINE_CLIENT.telegramId;
 const ref = OFFLINE_CLIENT.urlCode; // адрес клиента в пути — код карточки (Т8)
 const T = '2026-11-01T09:00:00.000Z';
 
@@ -62,13 +61,10 @@ export const CABINET_DATA_SEED: Record<
 
 const db = 'id строки: его выдаёт база';
 const at = 'время записи';
-const pair = 'номера терапевта и клиента кейса: свои у каждой ручки';
 /** Поля, которые сверка сравнивает по типу (путь: `*` — элемент массива). */
 export const CABINET_DATA_VOLATILE: Record<string, Record<string, string>> = {
   [`GET /api/therapy/tasks/client/${ref}`]: {
     '*.id': db,
-    '*.userId': pair,
-    '*.assignedBy': pair,
     '*.createdAt': at,
   },
   [`GET /api/therapy/notes/${ref}`]: {
@@ -147,8 +143,7 @@ export const CABINET_DATA_FIXTURES: Record<string, unknown> = {
   [`GET /api/therapy/tasks/client/${ref}`]: [
     {
       id: 1,
-      userId: id,
-      assignedBy: 2,
+      assignedBy: 'therapist',
       type: 'custom',
       text: DATA_TASK_TEXT,
       targetDays: null,

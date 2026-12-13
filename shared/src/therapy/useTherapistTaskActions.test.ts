@@ -13,7 +13,6 @@ import type { UserTask } from '../apiTypes';
 
 const task = (id: number, over: Partial<UserTask> = {}): UserTask => ({
   id,
-  userId: 7,
   assignedBy: 1,
   type: 'custom',
   text: `задание ${id}`,
@@ -66,7 +65,7 @@ describe('useTherapistTaskActions', () => {
       deleteTherapyTask: vi.fn(),
       completeTask: vi.fn().mockResolvedValue({ ok: true }),
     };
-    const { result } = setup(api, [task(3, { userId: -5 })]);
+    const { result } = setup(api, [task(3)]);
     await act(async () => {
       await result.current.markDone(3);
     });
@@ -78,9 +77,8 @@ describe('useTherapistTaskActions', () => {
 
 describe('therapistClosesTask', () => {
   it('только открытое задание офлайн-клиента', () => {
-    expect(therapistClosesTask({ userId: -5, done: null })).toBe(true);
-    expect(therapistClosesTask({ userId: '-5', done: null })).toBe(true);
-    expect(therapistClosesTask({ userId: 7, done: null })).toBe(false);
-    expect(therapistClosesTask({ userId: -5, done: true })).toBe(false);
+    expect(therapistClosesTask({ done: null }, true)).toBe(true);
+    expect(therapistClosesTask({ done: null }, false)).toBe(false);
+    expect(therapistClosesTask({ done: true }, true)).toBe(false);
   });
 });
