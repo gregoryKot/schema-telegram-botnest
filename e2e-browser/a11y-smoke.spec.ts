@@ -170,8 +170,7 @@ async function rememberDarkTheme(page: Page): Promise<void> {
  *  зелёными. */
 const THERAPIST_TASK = {
   id: 1,
-  userId: '1',
-  assignedBy: '2',
+  assignedBy: 'therapist',
   type: 'custom',
   text: 'Записать три ситуации, которые задели за день',
   targetDays: null,

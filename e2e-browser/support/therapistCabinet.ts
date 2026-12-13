@@ -26,7 +26,6 @@ export const OFFLINE_CLIENT = {
   memo: null,
   schemaIds: [],
 };
-const id = OFFLINE_CLIENT.telegramId;
 // В пути сайт адресует клиента кодом карточки (Т8, shared/src/therapy/clientCodes.ts).
 const ref = OFFLINE_CLIENT.urlCode;
 
@@ -104,8 +103,7 @@ export async function asTherapist(
 /** Задание в форме UserTask; срок далеко в будущем — статус не зависит от дня прогона. */
 export const cabinetTask = (taskId: number, text: string) => ({
   id: taskId,
-  userId: String(id),
-  assignedBy: '2',
+  assignedBy: 'therapist',
   type: 'custom',
   text,
   targetDays: null,

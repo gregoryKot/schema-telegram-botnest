@@ -80,14 +80,11 @@ describe('cacheTherapistContact', () => {
   it('роль THERAPIST: кладёт tg://user?id=<myId> и нейтральное имя "вам", ставит флаг терапевта', () => {
     cacheTherapistContact({
       role: 'THERAPIST',
-      partnerId: null,
       partnerName: null,
       myId: 99,
       myName: 'Др. Иванов',
     });
-    expect(localStorage.getItem('therapy_contact_url')).toBe(
-      'tg://user?id=99',
-    );
+    expect(localStorage.getItem('therapy_contact_url')).toBe('tg://user?id=99');
     // Личное имя (myName) не сохраняется — всегда нейтральная подпись.
     expect(localStorage.getItem('therapy_contact_name')).toBe('вам');
     expect(localStorage.getItem('therapy_is_therapist')).toBe('1');
@@ -96,7 +93,6 @@ describe('cacheTherapistContact', () => {
   it('роль THERAPIST без myId — фолбэк на AUTHOR_TG, имя всё равно "вам"', () => {
     cacheTherapistContact({
       role: 'THERAPIST',
-      partnerId: null,
       partnerName: null,
       myId: null,
       myName: 'Я',
@@ -111,27 +107,24 @@ describe('cacheTherapistContact', () => {
     localStorage.setItem('therapy_is_therapist', '1'); // остаток от прошлой роли
     cacheTherapistContact({
       role: 'CLIENT',
-      partnerId: 7,
+      chatUrl: 'tg://user?id=7',
       partnerName: 'Терапевт Т',
       myId: 1,
       myName: 'Клиент',
     });
-    expect(localStorage.getItem('therapy_contact_url')).toBe(
-      'tg://user?id=7',
-    );
+    expect(localStorage.getItem('therapy_contact_url')).toBe('tg://user?id=7');
     // Личное имя партнёра (partnerName) не сохраняется — только нейтральная подпись.
     expect(localStorage.getItem('therapy_contact_name')).toBe('терапевту');
     expect(localStorage.getItem('therapy_is_therapist')).toBeNull();
   });
 
-  it('роль CLIENT без partnerId (нет привязанного терапевта) — очищает кэш, getTherapistContact падает на автора', () => {
+  it('роль CLIENT без связи (нет привязанного терапевта) — очищает кэш, getTherapistContact падает на автора', () => {
     localStorage.setItem('therapy_contact_url', 'tg://user?id=old');
     localStorage.setItem('therapy_contact_name', 'Старый');
     localStorage.setItem('therapy_is_therapist', '1');
 
     cacheTherapistContact({
       role: 'CLIENT',
-      partnerId: null,
       partnerName: null,
       myId: 1,
       myName: null,
@@ -148,7 +141,6 @@ describe('contactCta', () => {
   it('терапевт: isSelf=true, пустой label — кнопку "написать себе" не показываем', () => {
     cacheTherapistContact({
       role: 'THERAPIST',
-      partnerId: null,
       partnerName: null,
       myId: 99,
       myName: 'Др. Иванов',
@@ -162,7 +154,7 @@ describe('contactCta', () => {
   it('клиент со связанным терапевтом: label с нейтральной подписью "терапевту"', () => {
     cacheTherapistContact({
       role: 'CLIENT',
-      partnerId: 7,
+      chatUrl: 'tg://user?id=7',
       partnerName: 'Терапевт Т',
       myId: 1,
       myName: 'Клиент',

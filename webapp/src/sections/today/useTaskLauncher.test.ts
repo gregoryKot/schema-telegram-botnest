@@ -7,7 +7,7 @@ import { useTaskLauncher } from './useTaskLauncher';
 import type { UserTask } from '../../api';
 
 const task = (over: Partial<UserTask>): UserTask => ({
-  id: 1, userId: 1, assignedBy: 9, type: 'custom', text: '', targetDays: null, needId: null,
+  id: 1, assignedBy: 9, type: 'custom', text: '', targetDays: null, needId: null,
   dueDate: null, done: null, completedAt: null, createdAt: '2026-10-01T00:00:00Z', ...over,
 });
 

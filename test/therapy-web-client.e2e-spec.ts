@@ -121,13 +121,15 @@ describe('e2e: терапия и пары с веб-клиентом (выдум
         clientId: WEB_STR,
       });
       expect(created.status).toBeLessThan(300);
-      expect(created.body.userId).toBe(WEB_STR);
-      expect(created.body.assignedBy).toBe(Number(THERAPIST));
+      expect(created.body).not.toHaveProperty('userId'); // Т8 (В)
+      expect(created.body.assignedBy).toBe('therapist');
 
       const mine = await agentAs(WEB).get('/api/therapy/tasks');
       expect(mine.status).toBe(200);
       expect(mine.body).toHaveLength(1);
-      expect(mine.body[0].userId).toBe(WEB_STR);
+      expect(mine.body[0].assignedBy).toBe('therapist');
+      const row = await prisma.userTask.findFirst({ where: { userId: WEB } });
+      expect(row?.assignedBy).toBe(THERAPIST);
 
       const forClient = await agentAs(THERAPIST).get(
         `/api/therapy/tasks/client/${WEB_STR}`,
@@ -136,11 +138,13 @@ describe('e2e: терапия и пары с веб-клиентом (выдум
       expect(forClient.body).toHaveLength(1);
     });
 
-    it('GET /relation: у клиента partnerId — терапевт, у терапевта — веб-клиент точной строкой', async () => {
+    it('GET /relation: номеров пары нет — у клиента ссылка на чат с терапевтом (Т8 (В))', async () => {
       const asTherapist = await agentAs(THERAPIST).get('/api/therapy/relation');
-      expect(asTherapist.body.partnerId).toBe(WEB_STR);
+      expect(JSON.stringify(asTherapist.body)).not.toContain(WEB_STR);
       const asClient = await agentAs(WEB).get('/api/therapy/relation');
-      expect(asClient.body.partnerId).toBe(Number(THERAPIST));
+      expect(asClient.body).not.toHaveProperty('partnerId');
+      // Номер терапевта — из веб-диапазона, Telegram-входа нет: чата нет, ссылки тоже.
+      expect(asClient.body.therapistChatUrl).toBeNull();
     });
 
     // 2026-10-26: клиент видел прошедшую встречу как следующую — ближайшую
