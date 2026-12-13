@@ -146,6 +146,7 @@ export class TherapyRelationsService {
         return {
           telegramId: clientId,
           urlCode: rel.urlCode,
+          offline: false,
           name: rel.client!.firstName,
           clientAlias: decryptName(rel.clientAlias),
           memo: decryptName(rel.therapistMemo),
@@ -168,6 +169,7 @@ export class TherapyRelationsService {
       .map((rel) => ({
         telegramId: -BigInt(rel.id),
         urlCode: rel.urlCode,
+        offline: true,
         name: decryptName(rel.virtualClientName) as string,
         clientAlias: decryptName(rel.clientAlias),
         memo: decryptName(rel.therapistMemo),

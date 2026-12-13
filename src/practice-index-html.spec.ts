@@ -269,6 +269,16 @@ describe('practiceIndexMiddleware: страницы визитки', () => {
     );
   });
 
+  it('/index.html на визитке — head визитки, на продукте — дальше', async () => {
+    const r = await run('kotlarewski.gr', '/index.html');
+    expect(r.nextCalled).toBe(false);
+    expect(r.canonical).toBe('https://kotlarewski.gr/');
+    expect(r.body).toBe((await run('kotlarewski.gr', '/')).body);
+    expect((await run('schemehappens.ru', '/index.html')).nextCalled).toBe(
+      true,
+    );
+  });
+
   it('главная — canonical на главную визитки', async () => {
     expect((await run('kotlarewski.gr', '/')).canonical).toBe(
       'https://kotlarewski.gr/',
