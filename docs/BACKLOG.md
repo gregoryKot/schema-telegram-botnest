@@ -179,8 +179,8 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **`getGuideMarkClients` описан дважды** — дубль в `webapp/src/api.ts` удалён, остался метод `shared/`. PR — этой ветки (Т8 (В) 2б).
-- ✅ **Аудит 11-29, Т8 (В), часть 2б: экраны терапевта на код карточки** — ключ клиента на фронте — `urlCode` вместо `telegramId` (`sameId`, `openClientIdRef`, `idBucket`), офлайн — по признаку `offline`, отметки справочника — по `clientCodes`; `shared/src/therapy/clientCodes.ts` и дубль `getGuideMarkClients` удалены. PR — этой ветки (claude/t8v-front-codes-v2).
+- ✅ **`getGuideMarkClients` описан дважды** — дубль в `webapp/src/api.ts` удалён, остался метод `shared/`. PR — #2487.
+- ✅ **Аудит 11-29, Т8 (В), часть 2б: экраны терапевта на код карточки** — ключ клиента на фронте — `urlCode` вместо `telegramId` (`sameId`, `openClientIdRef`, `idBucket`), офлайн — по признаку `offline`, отметки справочника — по `clientCodes`; `shared/src/therapy/clientCodes.ts` и дубль `getGuideMarkClients` удалены. PR — #2487.
 - ✅ **`kotlarewski.gr/index.html` отдавал `<head>` продукта** — на алиасе `/index.html` теперь та же страница, что `/` (`practiceIndexMiddleware`, `src/practice-index-html.ts`); сверка — `src/practice-index-html.spec.ts`.
 
 - ✅ **Флак `therapy-card-claim.e2e-spec.ts`: утечка `process.exitCode`** — виноват не Telegraf: @Cron `selfCheckHourly` успевал тикнуть на :43:00 между `app.init()` и `stopCronJobs`, тело жило дольше спека и падало после teardown jest. Фикс: `suppressCronStart()` в обоих строителях e2e-приложения (`test/e2e-support/stop-cron-jobs.ts`), тест `src/test-support/stop-cron-jobs.spec.ts`.
