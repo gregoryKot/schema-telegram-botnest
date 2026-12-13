@@ -31,7 +31,6 @@ describe('cacheTherapistContact → getTherapistContact (read-after-write)', () 
   it('роль THERAPIST: кэш пишет tg://user?id=… и «вам», читается обратно', () => {
     cacheTherapistContact({
       role: 'THERAPIST',
-      partnerId: null,
       partnerName: null,
       myId: 555,
       myName: 'Анна',
@@ -43,10 +42,10 @@ describe('cacheTherapistContact → getTherapistContact (read-after-write)', () 
     expect(c.name).toBe('вам');
   });
 
-  it('клиент со связанным терапевтом: url на partnerId, name «терапевту»', () => {
+  it('клиент со связанным терапевтом: url — ссылка на чат от сервера, name «терапевту»', () => {
     cacheTherapistContact({
       role: 'CLIENT',
-      partnerId: 777,
+      chatUrl: 'tg://user?id=777',
       partnerName: 'Григорий',
       myId: 1,
       myName: 'Клиент',
@@ -58,17 +57,16 @@ describe('cacheTherapistContact → getTherapistContact (read-after-write)', () 
   });
 
   it('клиент без терапевта: кэш очищается, фолбэк на автора', () => {
-    // Сначала кэшируем связь, потом — «отвязка» (partnerId=null).
+    // Сначала кэшируем связь, потом — «отвязка» (связи нет).
     cacheTherapistContact({
       role: 'CLIENT',
-      partnerId: 777,
+      chatUrl: 'tg://user?id=777',
       partnerName: 'Григорий',
       myId: 1,
       myName: 'Клиент',
     });
     cacheTherapistContact({
       role: 'CLIENT',
-      partnerId: null,
       partnerName: null,
       myId: 1,
       myName: 'Клиент',
@@ -81,7 +79,6 @@ describe('cacheTherapistContact → getTherapistContact (read-after-write)', () 
   it('THERAPIST без myId — фолбэк на ссылку автора вместо битого tg://user?id=undefined', () => {
     cacheTherapistContact({
       role: 'THERAPIST',
-      partnerId: null,
       partnerName: null,
       myId: null,
       myName: null,
@@ -137,7 +134,7 @@ describe('contactCta', () => {
   it('без аргумента — читает текущий кэш через getTherapistContact', () => {
     cacheTherapistContact({
       role: 'CLIENT',
-      partnerId: 9,
+      chatUrl: 'tg://user?id=9',
       partnerName: null,
       myId: 1,
       myName: null,
@@ -184,7 +181,7 @@ describe('терапевт с веб-аккаунтом — написать и�
   it('клиент: терапевт подключён, но ссылки и кнопки «Написать» нет', () => {
     cacheTherapistContact({
       role: 'CLIENT',
-      partnerId: '3073214303225013',
+      chatUrl: null, // сервер: у терапевта нет Telegram
       partnerName: 'Анна',
       myId: 1,
       myName: null,
@@ -202,15 +199,21 @@ describe('терапевт с веб-аккаунтом — написать и�
 // QA 2026-11-05 (живой стенд): после «Отключиться от терапевта» мост в «Ещё»
 // до перезагрузки вёл к бывшему терапевту — кэш чистил только следующий старт.
 describe('cacheClientRelation — кэш клиента по его связи', () => {
-  it('связь есть → «Написать терапевту» по номеру партнёра', () => {
-    cacheClientRelation({ partnerId: 4300000000001, partnerName: 'Анна' });
+  it('связь есть → «Написать терапевту» по ссылке на чат от сервера', () => {
+    cacheClientRelation({
+      therapistChatUrl: 'tg://user?id=4300000000001',
+      partnerName: 'Анна',
+    });
     expect(hasConnectedTherapist()).toBe(true);
     expect(getTherapistContact().url).toBe('tg://user?id=4300000000001');
     expect(getTherapistContact().name).toBe('терапевту');
   });
 
   it('null (отключился или связи нет) → кэш очищен, мост ведёт к автору', () => {
-    cacheClientRelation({ partnerId: 4300000000001, partnerName: 'Анна' });
+    cacheClientRelation({
+      therapistChatUrl: 'tg://user?id=4300000000001',
+      partnerName: 'Анна',
+    });
     cacheClientRelation(null);
     expect(hasConnectedTherapist()).toBe(false);
     expect(getTherapistContact().name).toBe('автору');

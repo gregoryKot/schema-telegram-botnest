@@ -23,7 +23,7 @@ afterEach(cleanup);
 beforeEach(() => vi.clearAllMocks());
 
 const task = (id: number, over: Partial<UserTask> = {}): UserTask => ({
-  id, userId: 7, assignedBy: 2, type: 'custom', text: `задание ${id}`, targetDays: null, needId: null,
+  id, assignedBy: 2, type: 'custom', text: `задание ${id}`, targetDays: null, needId: null,
   dueDate: null, done: null, completedAt: null, createdAt: '2026-10-01T12:00:00Z', ...over,
 });
 
@@ -74,7 +74,7 @@ describe('ClientTasksTab — удаление задания', () => {
 describe('ClientTasksTab — задание офлайн-клиента', () => {
   it('терапевт отмечает выполненным сам', async () => {
     mockApi.completeTask.mockResolvedValue({ ok: true });
-    render(<Harness initial={[task(3, { userId: -5 })]} clientId={-5} />);
+    render(<Harness initial={[task(3)]} clientId={-5} />);
     fireEvent.click(screen.getByRole('button', { name: 'Отметить выполненным' }));
     await waitFor(() => expect(mockApi.completeTask).toHaveBeenCalledWith(3, true));
     await waitFor(() => expect(screen.getByText(/^выполнено /).className).toContain('tcp-row-r')); // статус — в правой подписи строки

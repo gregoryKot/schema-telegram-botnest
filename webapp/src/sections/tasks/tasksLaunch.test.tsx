@@ -9,7 +9,7 @@ import { requestTasksOpen, taskToOpen, useTasksSheet } from './tasksLaunch';
 afterEach(cleanup);
 
 const task = (id: number, type: string, text = ''): UserTask => ({
-  id, userId: 1, assignedBy: 9, type, text, targetDays: null, needId: null,
+  id, assignedBy: 9, type, text, targetDays: null, needId: null,
   dueDate: null, done: null, completedAt: null, createdAt: '2026-11-05T10:00:00.000Z',
 });
 

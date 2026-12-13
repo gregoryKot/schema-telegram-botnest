@@ -16,7 +16,6 @@ const today = '2026-10-15';
 function t(over: Partial<UserTask> = {}): UserTask {
   return {
     id: 1,
-    userId: 1,
     assignedBy: 2,
     type: 'custom',
     text: 'задание',
