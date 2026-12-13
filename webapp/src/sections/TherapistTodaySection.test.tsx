@@ -24,12 +24,12 @@ const mockApi = api as unknown as { getTherapyClients: ReturnType<typeof vi.fn> 
 const activeDaysAgo = (n: number) => ({ lastActiveDate: '2026-08-01', daysSinceActive: n });
 
 function client(overrides: Partial<{
-  telegramId: number; name: string | null; clientAlias: string | null;
+  telegramId: number; urlCode: string; offline: boolean; name: string | null; clientAlias: string | null;
   streak: number; lastActiveDate: string | null; daysSinceActive: number | null;
   todayIndex: number | null; nextSession: string | null; meetingDays: number[];
 }> = {}) {
   return {
-    telegramId: 1, name: 'Иван', clientAlias: null, streak: 0,
+    telegramId: 1, urlCode: 'aaaaaaab', name: 'Иван', clientAlias: null, streak: 0,
     lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
     relationCreatedAt: '2026-01-01T00:00:00Z', therapyStartDate: null,
     nextSession: null, meetingDays: [], schemaIds: [],
@@ -78,7 +78,7 @@ describe('TherapistTodaySection — пустой аккаунт (без хард
   it('сбой сети — сообщение и «Повторить», а не «нет клиентов»; повтор загружает клиентов', async () => {
     mockApi.getTherapyClients
       .mockRejectedValueOnce(new Error('network down'))
-      .mockResolvedValueOnce([client({ telegramId: 1, name: 'Иван', todayIndex: 7 })]);
+      .mockResolvedValueOnce([client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Иван', todayIndex: 7 })]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
     expect((await screen.findByRole('alert')).textContent!.replace(/\u00a0/g, ' ')).toMatch(/Клиенты не загрузились/);
@@ -93,9 +93,9 @@ describe('TherapistTodaySection — пустой аккаунт (без хард
 describe('TherapistTodaySection — плитки клиентов', () => {
   it('клиенты — плитки с буквой, без индекса дня и полосок; «Остальные» — кого выше нет', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, name: 'Иван', todayIndex: 7.2 }),
+      client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Иван', todayIndex: 7.2 }),
       // Давность — по календарю клиента от сервера (daysSinceActive).
-      client({ telegramId: 2, name: 'Мария', ...activeDaysAgo(1) }),
+      client({ telegramId: 2, urlCode: 'aaaaaaac', name: 'Мария', ...activeDaysAgo(1) }),
     ]);
     render(<TherapistTodaySection displayName="Терапевт" onOpenClient={vi.fn()} />);
 
@@ -108,20 +108,20 @@ describe('TherapistTodaySection — плитки клиентов', () => {
     expect(heroText()).toBe('Сегодня сессий нет');
   });
 
-  it('клиента без clientAlias/name подписывает «Без имени · id» — не пустой строкой', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 555, name: null, clientAlias: null })]);
+  it('клиента без clientAlias/name подписывает «Без имени · код» — не пустой строкой', async () => {
+    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 555, urlCode: 'aaaaafff', name: null, clientAlias: null })]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
-    await waitFor(() => expect(screen.getAllByText('Без имени · 555').length).toBeGreaterThanOrEqual(1));
+    await waitFor(() => expect(screen.getAllByText('Без имени · aaaaafff').length).toBeGreaterThanOrEqual(1));
   });
 
-  it('клик по плитке вызывает onOpenClient с его telegramId', async () => {
+  it('клик по плитке вызывает onOpenClient с его кодом', async () => {
     const onOpenClient = vi.fn();
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 42, name: 'Пётр' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 42, urlCode: 'aaaaaaec', name: 'Пётр' })]);
     render(<TherapistTodaySection displayName={null} onOpenClient={onOpenClient} />);
 
     fireEvent.click(await screen.findByRole('button', { name: /^Пётр/ }));
-    expect(onOpenClient).toHaveBeenCalledWith(42);
+    expect(onOpenClient).toHaveBeenCalledWith('aaaaaaec');
   });
 });
 
@@ -129,7 +129,7 @@ describe('TherapistTodaySection — сессии сегодня', () => {
   it('сессия сегодня — крупная плитка «время + имя» цветом состояния; в шапке число сессий; ниже её нет', async () => {
     const today = localDateStr(new Date()); // встреча — стенные часы терапевта
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, name: 'Клиент А', nextSession: `${today}T14:30`, todayIndex: 6 }),
+      client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Клиент А', nextSession: `${today}T14:30`, todayIndex: 6 }),
     ]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
@@ -143,8 +143,8 @@ describe('TherapistTodaySection — сессии сегодня', () => {
   it('прошедшая сессия подписана «прошла», будущая — нет', async () => {
     const today = localDateStr(new Date());
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, name: 'Поздний', nextSession: `${today}T18:00`, todayIndex: 6 }),
-      client({ telegramId: 2, name: 'Ранний', nextSession: `${today}T09:00`, todayIndex: 6 }),
+      client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Поздний', nextSession: `${today}T18:00`, todayIndex: 6 }),
+      client({ telegramId: 2, urlCode: 'aaaaaaac', name: 'Ранний', nextSession: `${today}T09:00`, todayIndex: 6 }),
     ]);
     const at = (h: number) => { const d = new Date(); d.setHours(h, 0, 0, 0); return d; };
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -162,7 +162,7 @@ describe('TherapistTodaySection — сессии сегодня', () => {
   it('nextSession в будущем НЕ показывает клиента в "Сессии сегодня", даже если meetingDays совпадает', async () => {
     const future = new Date(Date.now() + 5 * 86400000).toISOString();
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, name: 'Клиент Б', nextSession: future, meetingDays: [0, 1, 2, 3, 4, 5, 6] }),
+      client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Клиент Б', nextSession: future, meetingDays: [0, 1, 2, 3, 4, 5, 6] }),
     ]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
@@ -173,7 +173,7 @@ describe('TherapistTodaySection — сессии сегодня', () => {
     // День встреч — местный день терапевта, как в модели (встреча — момент).
     const todayDow = new Date().getDay();
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, name: 'Клиент В', nextSession: null, meetingDays: [todayDow] }),
+      client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Клиент В', nextSession: null, meetingDays: [todayDow] }),
     ]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
@@ -193,8 +193,8 @@ describe('TherapistTodaySection — сессии сегодня', () => {
           vi.setSystemTime(new Date(moment));
           const day = (back: number) => localDateStr(new Date(Date.now() - back * 86_400_000));
           mockApi.getTherapyClients.mockResolvedValue([
-            client({ telegramId: 1, name: 'Клиент А', nextSession: `${day(0)}T14:30` }),
-            client({ telegramId: 2, name: 'Клиент Б', nextSession: `${day(1)}T23:00` }),
+            client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Клиент А', nextSession: `${day(0)}T14:30` }),
+            client({ telegramId: 2, urlCode: 'aaaaaaac', name: 'Клиент Б', nextSession: `${day(1)}T23:00` }),
           ]);
           const { unmount } = render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
           await waitFor(() => expect(screen.getByText('14:30')).toBeTruthy());
@@ -215,8 +215,8 @@ describe('TherapistTodaySection — сессии сегодня', () => {
     process.env.TZ = 'Europe/Moscow';
     try {
       mockApi.getTherapyClients.mockResolvedValue([
-        client({ telegramId: 1, name: 'Сегодняшняя', nextSession: '2026-10-27T15:00' }),
-        client({ telegramId: 2, name: 'Вчерашняя', nextSession: '2026-10-26T23:00' }),
+        client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Сегодняшняя', nextSession: '2026-10-27T15:00' }),
+        client({ telegramId: 2, urlCode: 'aaaaaaac', name: 'Вчерашняя', nextSession: '2026-10-26T23:00' }),
       ]);
       render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
       await waitFor(() => expect(screen.getByText('15:00')).toBeTruthy());
@@ -233,7 +233,7 @@ describe('TherapistTodaySection — сессии сегодня', () => {
 describe('TherapistTodaySection — требуют внимания', () => {
   it('клиент без активности 3+ дня — в «Требуют внимания» с «Не заходит N дней», в «Остальных» его нет', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 9, name: 'Забытый клиент', ...activeDaysAgo(4) }),
+      client({ telegramId: 9, urlCode: 'aaaaaaak', name: 'Забытый клиент', ...activeDaysAgo(4) }),
     ]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
@@ -244,7 +244,7 @@ describe('TherapistTodaySection — требуют внимания', () => {
 
   it('клиент без единой записи (lastActiveDate = null) тоже требует внимания', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 10, name: 'Новый клиент', lastActiveDate: null, todayIndex: null }),
+      client({ telegramId: 10, urlCode: 'aaaaaaba', name: 'Новый клиент', lastActiveDate: null, todayIndex: null }),
     ]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
@@ -254,7 +254,7 @@ describe('TherapistTodaySection — требуют внимания', () => {
 
   it('активный сегодня клиент НЕ попадает в "Требуют внимания"', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 11, name: 'Активный', todayIndex: 5 }),
+      client({ telegramId: 11, urlCode: 'aaaaaabb', name: 'Активный', todayIndex: 5 }),
     ]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
@@ -268,7 +268,7 @@ describe('TherapistTodaySection — требуют внимания', () => {
 // Встреча с ним — настоящая.
 describe('TherapistTodaySection — клиенты без приложения', () => {
   const offline = (o: Parameters<typeof client>[0] = {}) =>
-    client({ telegramId: -3, name: 'Ольга офлайн', ...o });
+    client({ telegramId: -3, urlCode: 'nnnnnnnd', offline: true, name: 'Ольга офлайн', ...o });
 
   it('не требует внимания: плитка тёплой соломы в «Остальных», без слова «офлайн»', async () => {
     mockApi.getTherapyClients.mockResolvedValue([offline()]);

@@ -30,10 +30,8 @@ export interface Slot {
 /** Compute free slots for a date range from AvailabilityRules minus existing bookings. */
 @Injectable()
 export class SlotService {
-  // Excluding the therapist's calendar busy-times is OPT-IN: a misbehaving or
-  // slow calendar must never be able to zero out the whole booking funnel.
-  // Turn on with CALENDAR_BLOCK_SLOTS=true once the admin panel shows a sane
-  // "занято: N" count.
+  // Календарь в выдаче — по CALENDAR_BLOCK_SLOTS, и тогда fail-closed: непрочитанный
+  // календарь = 503 (calendar-unavailable.ts); без флага выдача от него не зависит.
   private readonly blockBusy: boolean;
 
   constructor(
@@ -84,9 +82,11 @@ export class SlotService {
       select: { startsAt: true, durationMin: true },
     });
 
-    // Календарь — только по флагу (/slots не зависит от CalDAV); личное — с зазором.
+    // Календарь — только по флагу; личное — с зазором.
     const calBusy = this.blockBusy
-      ? withPersonalGap(await this.calendar.getBusyTimes(rangeStart, rangeEnd))
+      ? withPersonalGap(
+          await this.calendar.getVerifiedBusyTimes(rangeStart, rangeEnd),
+        )
       : [];
 
     const stepMin = await resolveSlotStep(this.prisma);

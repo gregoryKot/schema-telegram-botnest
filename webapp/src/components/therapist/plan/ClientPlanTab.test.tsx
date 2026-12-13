@@ -28,7 +28,7 @@ const item = (over: Partial<PlanItem>): PlanItem => ({
   id: 1, rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
   sourceAddress: null, source: null, taskId: null, phaseId: null, createdAt: '2026-11-17T00:00:00.000Z', updatedAt: '2026-11-17T00:00:00.000Z', ...over,
 });
-const client = { telegramId: 7, name: 'Анна' } as unknown as TherapyClientSummary;
+const client = { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' } as unknown as TherapyClientSummary;
 const patchConcept = vi.fn();
 const detail = makeClientDetail({ localConcept: { goals: 'Меньше срывов' }, patchConcept });
 const renderTab = () => render(<MemoryRouter><ClientPlanTab selectedClient={client} detail={detail} /></MemoryRouter>);
@@ -49,7 +49,7 @@ describe('ClientPlanTab', () => {
     h.updatePlanItem.mockResolvedValue(item({ id: 1, rubric: 'custom', text: 'Свой пункт', status: 'active' }));
     renderTab();
     await screen.findByText('Дневник режима');
-    expect(h.getTherapyPlan).toHaveBeenCalledWith(7);
+    expect(h.getTherapyPlan).toHaveBeenCalledWith('aaaaaaah');
     expect(rubrics()).toEqual(['Между сессиями', 'Своё']);
     // «Дать заданием» — только у невыданного пункта «Между сессиями»; выданный помечен.
     expect(screen.getAllByText('Дать заданием')).toHaveLength(1);
@@ -79,7 +79,7 @@ describe('ClientPlanTab', () => {
     fireEvent.change(screen.getByLabelText('Текст пункта'), { target: { value: '  Работа со стулом ' } });
     fireEvent.click(save);
     await screen.findByText('Работа со стулом');
-    expect(h.createPlanItems).toHaveBeenCalledWith({ clientIds: ['7'], rubric: 'custom', text: 'Работа со стулом' });
+    expect(h.createPlanItems).toHaveBeenCalledWith({ clientIds: ['aaaaaaah'], rubric: 'custom', text: 'Работа со стулом' });
     expect(h.trackEvent).toHaveBeenCalledWith('therapy_plan_item_added', { rubric: 'custom', fromGuide: false });
     expect(screen.queryByText('В плане пока пусто')).toBeNull();
   });
@@ -149,7 +149,7 @@ describe('ClientPlanTab', () => {
     expect(down[1].disabled).toBe(true); // край рубрики
     fireEvent.click(down[0]);
     expect(texts()).toEqual(['Дневник режима', 'Второй', 'Первый']);
-    await waitFor(() => expect(h.reorderPlan).toHaveBeenCalledWith(7, [3, 2, 1]));
+    await waitFor(() => expect(h.reorderPlan).toHaveBeenCalledWith('aaaaaaah', [3, 2, 1]));
   });
 
   it('отказ перестановки: ошибка видна, план перечитывается с сервера', async () => {

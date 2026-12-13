@@ -11,7 +11,7 @@ import { useConceptAutosave } from './useConceptAutosave';
 import type { ClientTab } from './clientSheetTypes';
 import { withPlanMarkTracking } from '../../../../shared/src/share/pathAnalytics';
 interface Params {
-  onOpenClient?: (id: UserId) => void;
+  onOpenClient?: (code: string) => void;
   switchView: (v: 'list' | 'client') => void;
   setClients: React.Dispatch<React.SetStateAction<TherapyClientSummary[]>>;
 }
@@ -21,7 +21,7 @@ interface Params {
 // ответ сохранения, пришедший после смены клиента, state карточки не трогает
 // (isOpen). Всё, что хук отдаёт с сеттером, проверяет useClientDetail.switch.test.ts.
 export function useClientDetail({ onOpenClient, switchView, setClients }: Params) {
-  const openClientIdRef = useRef<UserId | null>(null);
+  const openClientIdRef = useRef<string | null>(null);
   const isOpen = (id: UserId) => sameId(openClientIdRef.current, id);
 
   // Selected client + all its data
@@ -56,7 +56,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
 
   // YSQ / Export
   const { ysqRequested, ysqError, resetYsq, handleRequestYsq } = useYsqRequest(
-    selectedClient?.telegramId, (id) => api.requestYsq(id), clientData?.ysqRequestPending);
+    selectedClient?.urlCode, (id) => api.requestYsq(id), clientData?.ysqRequestPending);
   // Экспорт концепта — общий с мини-аппом (shared/src/therapy/useConceptExport.ts).
   const { exportCopied, exportEmpty, handleExport } = useConceptExport(
     { client: selectedClient, concept, localConcept, activeSchemaIds, activeModeIds },
@@ -71,7 +71,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
   // UI
   const [tabLoading, setTabLoading] = useState(false); const [loadFailed, setLoadFailed] = useState(false); // сбой ≠ «данных нет»: экран «Повторить» (концептуализация — сама)
   const [clientTab, setClientTab] = useState<ClientTab>('overview');
-  const [memoOpenedFor, setMemoOpenedFor] = useState<UserId | null>(null); // «О клиенте» раскрыта: общее для шапки и «Обзора» (useMemoOpen)
+  const [memoOpenedFor, setMemoOpenedFor] = useState<string | null>(null); // «О клиенте» раскрыта: общее для шапки и «Обзора» (useMemoOpen)
 
   // ── Derived ────────────────────────────────────────────────────────────────────
   const ysqSchemaIds = clientData?.ysqActiveSchemaIds ?? [];
@@ -79,7 +79,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
 
   // ── Open client (tab — с какой вкладки: задание с доски открывает «Задания») ──
   async function openClient(client: TherapyClientSummary, tab: ClientTab = 'overview') {
-    const clientId = client.telegramId;
+    const clientId = client.urlCode;
     conceptSave.resetForClient(); // ожидающая правка уходит ПРЕЖНЕМУ клиенту, с его данными
     openClientIdRef.current = clientId;
 
@@ -142,18 +142,18 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     setDeleteLoading(true);
     setDeleteError('');
     try {
-      await api.removeClient(selectedClient.telegramId);
-      setClients(prev => prev.filter(c => !sameId(c.telegramId, selectedClient.telegramId)));
+      await api.removeClient(selectedClient.urlCode);
+      setClients(prev => prev.filter(c => !sameId(c.urlCode, selectedClient.urlCode)));
       // Удалённый — тот, что открыт: сбрасываем выбранного, иначе «Назад» в
       // браузере возвращал на /cabinet/<id> полную карточку удалённого (QA 2026-10-26).
-      if (isOpen(selectedClient.telegramId)) { openClientIdRef.current = null; setSelectedClient(null); switchView('list'); }
+      if (isOpen(selectedClient.urlCode)) { openClientIdRef.current = null; setSelectedClient(null); switchView('list'); }
     } catch { setDeleteError('Не удалось удалить клиента'); } finally { setDeleteLoading(false); }
   }
 
   // ── Задание назначено (TaskCreateSheet) — перечитать задания ЭТОГО клиента ──
   function onTaskAssigned() {
     setShowAssign(false);
-    if (selectedClient) reloadClientTasks(selectedClient.telegramId, isOpen, api.getTherapyTasksForClient, setClientTasks);
+    if (selectedClient) reloadClientTasks(selectedClient.urlCode, isOpen, api.getTherapyTasksForClient, setClientTasks);
   }
 
   return {

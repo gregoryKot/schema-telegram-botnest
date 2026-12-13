@@ -7,20 +7,19 @@ import { describe, it, expect, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useNoteComposer } from './useNoteComposer';
 import { todayStr } from '../utils/format';
-import type { UserId } from '../userId';
 
 const note = (id: number) => ({
   id,
   therapistId: 9,
-  clientId: 1,
+  clientId: 'abcdefgh',
   date: '2026-10-26',
   text: 'т',
   createdAt: '2026-10-26T10:00:00Z',
 });
 
-function setup(openId: UserId | null = 1) {
+function setup(openId: string | null = 'abcdefgh') {
   const ref = { current: openId };
-  const create = vi.fn(async (_c: UserId, _d: string, _t: string) => note(5));
+  const create = vi.fn(async (_c: string, _d: string, _t: string) => note(5));
   const remove = vi.fn(async () => undefined);
   const view = renderHook(() => useNoteComposer(ref, { create, remove }));
   return { ...view, ref, create, remove };
@@ -33,7 +32,13 @@ describe('useNoteComposer', () => {
     await act(async () => {
       await result.current.addNote();
     });
-    expect(create).toHaveBeenCalledWith(1, todayStr(), 'наблюдения', [], []);
+    expect(create).toHaveBeenCalledWith(
+      'abcdefgh',
+      todayStr(),
+      'наблюдения',
+      [],
+      [],
+    );
     expect(result.current.notesPage.notes.map((n) => n.id)).toEqual([5]);
     expect(result.current.newNoteText).toBe('');
   });
@@ -47,13 +52,19 @@ describe('useNoteComposer', () => {
     await act(async () => {
       await result.current.addNote();
     });
-    expect(create).toHaveBeenCalledWith(1, todayStr(), 'т', [], [4, 9]);
+    expect(create).toHaveBeenCalledWith(
+      'abcdefgh',
+      todayStr(),
+      'т',
+      [],
+      [4, 9],
+    );
     expect(result.current.newNotePlanIds).toEqual([]);
   });
 
   it('пункты «Что делали» сохраняются без текста, в каноническом виде; форма очищается', async () => {
     const onWorkSaved = vi.fn();
-    const ref = { current: 1 as UserId | null };
+    const ref = { current: 'abcdefgh' as string | null };
     const create = vi.fn(async () => note(6));
     const { result } = renderHook(() =>
       useNoteComposer(ref, { create, remove: vi.fn(), onWorkSaved }),
@@ -75,7 +86,7 @@ describe('useNoteComposer', () => {
       await result.current.addNote();
     });
     const sent = [{ ...item, fields: { what: 'песок' } }];
-    expect(create).toHaveBeenCalledWith(1, todayStr(), '', sent, []);
+    expect(create).toHaveBeenCalledWith('abcdefgh', todayStr(), '', sent, []);
     expect(onWorkSaved).toHaveBeenCalledWith(sent);
     expect(result.current.newNoteWork).toEqual([]);
   });
@@ -86,7 +97,7 @@ describe('useNoteComposer', () => {
     await act(async () => {
       await result.current.addNote();
     });
-    expect(create).toHaveBeenCalledWith(1, todayStr(), '', [], [4]);
+    expect(create).toHaveBeenCalledWith('abcdefgh', todayStr(), '', [], [4]);
   });
 
   it('пустой текст или нет открытого клиента — ничего не отправляет', async () => {
@@ -138,7 +149,7 @@ describe('useNoteComposer', () => {
 
     act(() => result.current.resetNotes());
     remove.mockImplementationOnce(async () => {
-      ref.current = 2;
+      ref.current = 'bcdefghj';
       throw new Error('network');
     });
     await act(async () => {
@@ -160,7 +171,7 @@ describe('useNoteComposer', () => {
     await act(async () => {
       await second.result.current.addNote();
     });
-    expect(localStorage.getItem('therapist_note_draft_1')).toBeNull();
+    expect(localStorage.getItem('therapist_note_draft_abcdefgh')).toBeNull();
 
     second.unmount();
     const third = setup();
@@ -170,13 +181,13 @@ describe('useNoteComposer', () => {
 
   it('черновик чужого клиента не приезжает к другому', () => {
     localStorage.clear();
-    const { result, ref } = setup(1);
+    const { result, ref } = setup('abcdefgh');
     act(() => result.current.resetNotes());
     act(() => result.current.setNewNoteText('про первого'));
-    ref.current = 2;
+    ref.current = 'bcdefghj';
     act(() => result.current.resetNotes());
     expect(result.current.newNoteText).toBe('');
-    expect(localStorage.getItem('therapist_note_draft_1')).toContain(
+    expect(localStorage.getItem('therapist_note_draft_abcdefgh')).toContain(
       'про первого',
     );
   });

@@ -533,7 +533,7 @@ describe('AppShell — трекер: изменение оценки реаль�
 });
 
 describe('AppShell — карточка клиента в кабинете: routing-состояние (view/openClientRef) и синхронизация списка', () => {
-  it('openClient переключает view на «client» с реальным id, toList возвращает к списку', async () => {
+  it('openClient переключает view на «client» с кодом карточки, toList возвращает к списку', async () => {
     mockApi.getProfile.mockResolvedValueOnce({ role: 'THERAPIST', name: 'Др. Кто', mySchemaIds: [] });
     renderAppShell('/cabinet');
     await waitFor(() => expect(screen.getByTestId('therapist-client-sheet')).toBeTruthy());
@@ -541,7 +541,7 @@ describe('AppShell — карточка клиента в кабинете: rout
 
     fireEvent.click(screen.getByTestId('therapist-client-sheet-openClient'));
     await waitFor(() => {
-      expect(JSON.parse(screen.getByTestId('therapist-client-sheet-state').textContent ?? '{}')).toEqual({ view: 'client', openClientRef: '42' });
+      expect(JSON.parse(screen.getByTestId('therapist-client-sheet-state').textContent ?? '{}')).toEqual({ view: 'client', openClientRef: 'qrspnmkj' });
     });
 
     fireEvent.click(screen.getByTestId('therapist-client-sheet-toList'));

@@ -11,10 +11,10 @@ const client = (telegramId: number, name: string, urlCode: string): TherapyClien
 });
 const CLIENTS = [client(1, 'Анна', 'abcdefgh'), client(-7, 'Борис', 'ccccdddd')];
 const CASEWORK: CaseworkTitle[] = [
-  { clientId: '1', kind: 'plan', id: 10, title: 'Ослабить Карающего Критика' },
-  { clientId: '-7', kind: 'task', id: 11, title: 'Дневник режимов три дня' },
-  { clientId: '1', kind: 'map', id: 12, title: 'Карта конфликта с мамой' },
-  { clientId: '99', kind: 'plan', id: 13, title: 'Карта чужого клиента' },
+  { urlCode: 'abcdefgh', kind: 'plan', id: 10, title: 'Ослабить Карающего Критика' },
+  { urlCode: 'ccccdddd', kind: 'task', id: 11, title: 'Дневник режимов три дня' },
+  { urlCode: 'abcdefgh', kind: 'map', id: 12, title: 'Карта конфликта с мамой' },
+  { urlCode: 'ghjkmnpq', kind: 'plan', id: 13, title: 'Карта чужого клиента' },
 ];
 const path = vi.fn();
 const input = (query: string, over: Partial<PaletteInput> = {}): PaletteInput => ({

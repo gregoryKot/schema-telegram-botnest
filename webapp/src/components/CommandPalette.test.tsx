@@ -209,7 +209,7 @@ describe('CommandPalette — клавиатура', () => {
 
 describe('CommandPalette — клиенты терапевта', () => {
   const CLIENT: TherapyClientSummary = {
-    telegramId: 42, name: 'Иван', clientAlias: null, streak: 3,
+    telegramId: 42, urlCode: 'aaaaaaec', name: 'Иван', clientAlias: null, streak: 3,
     lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
     relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null,
     meetingDays: [], schemaIds: [],
@@ -224,8 +224,8 @@ describe('CommandPalette — клиенты терапевта', () => {
   // QA 2026-11: «Семен» не находил «Семёна» — поиск общий с кабинетом (searchNormalize).
   it('поиск клиента не различает «е» и «ё» в обе стороны', async () => {
     getTherapyClients.mockResolvedValue([
-      { ...CLIENT, telegramId: 1, name: 'Семён' },
-      { ...CLIENT, telegramId: 2, name: 'Алена' },
+      { ...CLIENT, telegramId: 1, urlCode: 'aaaaaaab', name: 'Семён' },
+      { ...CLIENT, telegramId: 2, urlCode: 'aaaaaaac', name: 'Алена' },
     ]);
     renderPalette({ userRole: 'THERAPIST', therapistMode: true });
     await screen.findByText('Семён');
@@ -242,8 +242,8 @@ describe('CommandPalette — клиенты терапевта', () => {
   // без активности, а в списке он «офлайн». Метка одна — clientStatus.
   it('без активности сегодня — метка списка: «офлайн» у офлайн-карточки, «в приложении» у подключённого', async () => {
     getTherapyClients.mockResolvedValue([
-      { ...CLIENT, telegramId: -7, name: 'Офлайн Иван', streak: 0 },
-      { ...CLIENT, telegramId: 8, name: 'Света', daysSinceActive: 3 },
+      { ...CLIENT, telegramId: -7, urlCode: 'nnnnnnnh', offline: true, name: 'Офлайн Иван', streak: 0 },
+      { ...CLIENT, telegramId: 8, urlCode: 'aaaaaaaj', name: 'Света', daysSinceActive: 3 },
     ]);
     renderPalette({ userRole: 'THERAPIST', therapistMode: true });
     const sub = async (name: string) =>
@@ -258,13 +258,13 @@ describe('CommandPalette — клиенты терапевта', () => {
     expect(getTherapyClients).not.toHaveBeenCalled();
   });
 
-  it('клик по клиенту зовёт onOpenClient с его telegramId', async () => {
+  it('клик по клиенту зовёт onOpenClient с кодом его карточки', async () => {
     getTherapyClients.mockResolvedValue([CLIENT]);
     const onOpenClient = vi.fn();
     renderPalette({ userRole: 'THERAPIST', onOpenClient });
     await screen.findByText('Иван');
     fireEvent.click(screen.getByText('Иван'));
-    expect(onOpenClient).toHaveBeenCalledWith(42);
+    expect(onOpenClient).toHaveBeenCalledWith('aaaaaaec');
   });
 
   // РЕГРЕССИЯ (TZ-класс, инцидент 2026-09-17, QA 2026-10-26): «активен

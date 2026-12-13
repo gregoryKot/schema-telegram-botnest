@@ -36,7 +36,7 @@ import { openSchemaSheet } from './schemaSheet.test-helpers';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const CLIENT = {
-  telegramId: 7, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null,
+  telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null,
   todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01',
   therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [],
 };
@@ -127,7 +127,7 @@ describe('«Открыть на холсте»: создание карты', ()
     await waitFor(() => expect(onOpenCanvas).toHaveBeenCalledWith(41));
 
     const [clientId, title, kind] = mockApi.createModeMap.mock.calls[0];
-    expect([clientId, kind]).toEqual([7, 'concept']);
+    expect([clientId, kind]).toEqual(['aaaaaaah', 'concept']);
     expect(title).toMatch(/^Концептуализация · \d{1,2} \S+\.?$/);
 
     const [mapId, body] = mockApi.updateModeMap.mock.calls[0];

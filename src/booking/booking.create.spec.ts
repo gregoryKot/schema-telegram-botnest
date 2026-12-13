@@ -7,6 +7,7 @@
 import { ConflictException, Logger } from '@nestjs/common';
 import { SessionType } from '@prisma/client';
 import { createBookingGuarded } from './booking.create';
+import { CalendarUnavailableException } from './calendar-unavailable';
 import { PII, expectNoMarkers } from '../test-support/pii-markers';
 import type { OwnerNotice } from '../utils/owner-card';
 
@@ -198,7 +199,7 @@ describe('createBookingGuarded — счётчик «время уже занял
 
 // Второй рубеж против записи поверх личного события (аудит 2026-10): при
 // включённой блокировке календарём (deps.calendar задан) слот сверяется с
-// занятостью CalDAV до лока. Fail-open: календарь упал — запись проходит.
+// занятостью CalDAV до лока. Fail-closed: календарь упал — запись закрыта (503).
 describe('createBookingGuarded — занятость календаря', () => {
   const busyAt = (start: Date) => ({
     getBusyTimes: jest.fn(async () => [
@@ -223,7 +224,7 @@ describe('createBookingGuarded — занятость календаря', () =>
     expect(track).toHaveBeenCalledWith(null, 'booking_slot_taken');
   });
 
-  it('календарь упал → запись проходит (fail-open)', async () => {
+  it('календарь упал → 503 CALENDAR_UNAVAILABLE, INSERT не делается', async () => {
     const made = makeDeps();
     jest.spyOn(made.logger, 'warn').mockImplementation(() => undefined);
     const calendar = {
@@ -237,7 +238,8 @@ describe('createBookingGuarded — занятость календаря', () =>
         { clientName: 'x' } as never,
         LEAD,
       ),
-    ).resolves.toEqual({ id: 7, clientName: 'x' });
+    ).rejects.toBeInstanceOf(CalendarUnavailableException);
+    expect(made.tx.booking.create).not.toHaveBeenCalled();
   });
 
   it('контроль: календарь свободен — бронь создаётся, окно запроса — сам слот', async () => {

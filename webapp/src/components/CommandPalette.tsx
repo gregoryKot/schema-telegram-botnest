@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { useTr } from '../utils/addressForm';
 import type { QuickActionId } from '../../../shared/src/quickActions/quickActions';
-import type { UserId } from '../api';
 import { CmdList, type CmdRow } from './CommandPaletteList';
 import { CMD_LIST_ID, cmdOptionId } from './commandPalette/listIds';
 import { searchPalette } from './commandPalette/paletteRows';
@@ -23,7 +22,7 @@ interface Props {
   userRole?: 'CLIENT' | 'THERAPIST';
   therapistMode?: boolean;
   onToggleMode?: () => void;
-  onOpenClient?: (id: UserId) => void;
+  onOpenClient?: (code: string) => void;
   onQuickAction?: (id: QuickActionId) => void;
 }
 

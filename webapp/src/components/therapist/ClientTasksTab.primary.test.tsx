@@ -17,7 +17,7 @@ afterEach(cleanup);
 describe('Задания клиента — одна залитая кнопка', () => {
   const task = { id: 1, userId: '7', assignedBy: '2', type: 'custom', text: 'Прогулка', targetDays: null, needId: null, dueDate: '2099-01-10', done: null, completedAt: null, createdAt: '2026-11-01T09:00:00.000Z' };
   const renderScreen = (clientTasks: unknown[]) => {
-    const d = makeClientDetail({ selectedClient: makeClient({ telegramId: 7 }), clientTasks: clientTasks as never });
+    const d = makeClientDetail({ selectedClient: makeClient({ telegramId: 7, urlCode: 'aaaaaaah' }), clientTasks: clientTasks as never });
     render(<MemoryRouter><ClientQuickActions detail={d} /><ClientTasksTab detail={d} onAssign={vi.fn()} /></MemoryRouter>);
   };
   // Свёртка «Назначить из шаблона» — раскрытие списка (aria-expanded), а не кнопка назначения.

@@ -3,18 +3,13 @@ import { Interval } from './caldav-busy';
 import { calDavHealth } from './caldav-health';
 import { CalDavService } from './caldav.service';
 import { GoogleIcsService } from './google-ics.service';
+import {
+  CalendarUnavailableException,
+  staleSourcesText,
+} from './calendar-unavailable';
 
-export interface CalendarSourceError {
-  source: 'icloud' | 'google';
-  detail: string;
-}
-
-/**
- * Единая занятость для записи: iCloud (CalDAV) + Google (iCal-лента).
- * Контракт getBusyTimes тот же, что был у CalDavService; каждый источник
- * fail-open со своим кэшем, упавший не мешает другому. Флаг
- * CALENDAR_BLOCK_SLOTS проверяют потребители — он один на оба источника.
- */
+/** Единая занятость: iCloud (CalDAV) + Google (iCal). getBusyTimes — fail-open (админка);
+ * getVerifiedBusyTimes — слоты и запись при CALENDAR_BLOCK_SLOTS: непрочитанный источник = 503. */
 @Injectable()
 export class CalendarBusyService {
   constructor(
@@ -44,23 +39,26 @@ export class CalendarBusyService {
     return parts.flat();
   }
 
-  /** Упавшие источники; читать ПОСЛЕ getBusyTimes — он обновляет состояния. */
-  readErrors(): CalendarSourceError[] {
-    const out: CalendarSourceError[] = [];
-    const snap = calDavHealth.snapshot();
-    if (this.calDav.enabled && snap.open)
-      out.push({ source: 'icloud', detail: snap.lastFailDetail ?? 'сбой' });
-    if (this.google.enabled && this.google.lastError)
-      out.push({ source: 'google', detail: this.google.lastError });
-    return out;
+  /** Занятость только при свежем удачном чтении каждого подключённого источника. */
+  async getVerifiedBusyTimes(from: Date, to: Date): Promise<Interval[]> {
+    const busy = await Promise.all([
+      this.calDav.getBusyTimes(from, to),
+      this.google.getBusyTimes(from, to),
+    ]).catch(() => {
+      throw new CalendarUnavailableException();
+    });
+    if (this.readErrorText() !== null) throw new CalendarUnavailableException();
+    return busy.flat();
   }
 
-  /** Одна строка для админки с названием источника; null — всё читается. */
-  readErrorText(): string | null {
-    const errs = this.readErrors();
-    if (!errs.length) return null;
-    return errs
-      .map((e) => `${e.source === 'icloud' ? 'iCloud' : 'Google'}: ${e.detail}`)
-      .join('; ');
+  /** Источники без свежего удачного чтения строкой (админка); null — всё читается.
+   * Звать ПОСЛЕ getBusyTimes: чтение обновляет состояния источников. */
+  readErrorText(now: number = Date.now()): string | null {
+    return staleSourcesText(
+      this.calDav.enabled,
+      calDavHealth.snapshot(),
+      this.google,
+      now,
+    );
   }
 }

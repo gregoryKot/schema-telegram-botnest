@@ -14,7 +14,7 @@ beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 const client = (o: Partial<TherapyClientSummary>) =>
-  ({ telegramId: -1, streak: 0, meetingDays: [], nextSession: null, ...o }) as unknown as TherapyClientSummary;
+  ({ telegramId: -1, urlCode: 'nnnnnnnb', offline: true, streak: 0, meetingDays: [], nextSession: null, ...o }) as unknown as TherapyClientSummary;
 const detail = (setLocalNextSession = vi.fn()) =>
   makeClientDetail({ setLocalNextSession });
 

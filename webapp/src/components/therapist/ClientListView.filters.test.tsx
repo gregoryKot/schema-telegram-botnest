@@ -19,10 +19,10 @@ vi.mock('../../api', () => ({
 
 const base = { clientAlias: null, streak: 0, meetingDays: [], schemaIds: [], recentIndexHistory: [], lastActiveDate: null, todayIndex: null } as const;
 const CLIENTS = [
-  { ...base, telegramId: 1, name: 'Отмечалась', daysSinceActive: 0 },
-  { ...base, telegramId: 2, name: 'Вчерашний', lastActiveDate: '2026-11-11', daysSinceActive: 1 },
-  { ...base, telegramId: 4, name: 'Тихий', lastActiveDate: '2026-11-01', daysSinceActive: 9 },
-  { ...base, telegramId: -3, name: 'Без бота', daysSinceActive: null },
+  { ...base, telegramId: 1, urlCode: 'aaaaaaab', name: 'Отмечалась', daysSinceActive: 0 },
+  { ...base, telegramId: 2, urlCode: 'aaaaaaac', name: 'Вчерашний', lastActiveDate: '2026-11-11', daysSinceActive: 1 },
+  { ...base, telegramId: 4, urlCode: 'aaaaaaae', name: 'Тихий', lastActiveDate: '2026-11-01', daysSinceActive: 9 },
+  { ...base, telegramId: -3, urlCode: 'nnnnnnnd', offline: true, name: 'Без бота', daysSinceActive: null },
 ] as unknown as TherapyClientSummary[];
 
 function Host() {
