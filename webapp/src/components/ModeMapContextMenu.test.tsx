@@ -70,6 +70,10 @@ describe('ModeMapContextMenu: фокус', () => {
     expect(document.activeElement).toBe(a);
     fireEvent.keyDown(a, { key: 'Tab', shiftKey: true });
     expect(document.activeElement).toBe(b);
+    fireEvent.keyDown(b, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(a);
+    fireEvent.keyDown(a, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(b);
   });
 
   it('после закрытия фокус возвращается туда, откуда меню открыли', () => {
