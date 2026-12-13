@@ -26,7 +26,7 @@ const phase = (over: Partial<PathPhase>): PathPhase => ({
   startedAt: null, endedAt: null, criteriaDone: [], note: null, ...over,
 });
 const path = (phases: PathPhase[]): TherapyPath => ({
-  id: 1, clientId: '7', startDate: '2026-11-02', templateId: 'general', shownToClient: false, phases, createdAt: '', updatedAt: '',
+  id: 1, startDate: '2026-11-02', templateId: 'general', shownToClient: false, phases, createdAt: '', updatedAt: '',
 });
 const items: PlanItem[] = [];
 const planReload = vi.fn();

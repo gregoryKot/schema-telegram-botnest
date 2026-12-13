@@ -1,7 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
+import type { TherapistNote } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { decrypt } from '../utils/crypto';
 import { readNoteWork } from './session-work-list';
+import { withoutPairIds } from './pair-ids';
 
 // Сколько заметок отдаётся за раз; остальное фронт узнаёт из total.
 export const SESSION_NOTES_PAGE = 100;
@@ -15,6 +17,13 @@ export const SESSION_NOTES_ORDER = [
   { createdAt: 'desc' },
   { id: 'desc' },
 ] as const;
+
+const noteView = (r: TherapistNote) =>
+  withoutPairIds({
+    ...r,
+    text: decrypt(r.text) ?? r.text,
+    work: readNoteWork(r.work),
+  });
 
 export async function findSessionNotesPage(
   prisma: PrismaService,
@@ -31,11 +40,7 @@ export async function findSessionNotesPage(
     prisma.therapistNote.count({ where }),
   ]);
   return {
-    notes: rows.map((r) => ({
-      ...r,
-      text: decrypt(r.text) ?? r.text,
-      work: readNoteWork(r.work),
-    })),
+    notes: rows.map(noteView),
     total,
   };
 }
@@ -64,11 +69,7 @@ export async function findSessionNote(
     },
   });
   return {
-    note: {
-      ...row,
-      text: decrypt(row.text) ?? row.text,
-      work: readNoteWork(row.work),
-    },
+    note: noteView(row),
     number: earlier + 1,
   };
 }

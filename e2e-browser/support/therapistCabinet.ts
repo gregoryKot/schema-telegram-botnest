@@ -26,7 +26,6 @@ export const OFFLINE_CLIENT = {
   memo: null,
   schemaIds: [],
 };
-const id = OFFLINE_CLIENT.telegramId;
 // В пути сайт адресует клиента кодом карточки (Т8, shared/src/therapy/clientCodes.ts).
 const ref = OFFLINE_CLIENT.urlCode;
 
@@ -54,8 +53,6 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   // «Свободный холст» на экране «нет карт» (useNewMap): пустая карта; тело — BODIES сверки.
   [`POST /api/therapy/mode-maps/${ref}`]: {
     id: 1,
-    therapistId: 2,
-    clientId: id,
     title: 'Холст 1',
     kind: 'free',
     nodes: [],

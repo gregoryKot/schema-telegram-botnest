@@ -53,7 +53,6 @@ export async function pathView(
   const phases = await phasesInOrder(db, path.id);
   return {
     id: path.id,
-    clientId: String(path.clientId),
     startDate: path.startDate,
     templateId: path.templateId,
     shownToClient: path.shownToClient,

@@ -5,7 +5,6 @@ import { clientCode } from '../clientCodes';
 /** Отметка раздела справочника у клиента (src/therapy/guide-marks.service.ts, GuideMarkView). */
 export interface GuideMark {
   id: number;
-  clientId: string;
   address: string;
   note: string | null;
   /** Текст раздела на момент отметки: покажется, если раздел переписан. */

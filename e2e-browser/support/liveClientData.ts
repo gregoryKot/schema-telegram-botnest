@@ -10,7 +10,6 @@ export const LIVE_MAP_ID = 7101;
 /** Код карточки бывшего клиента: им сайт адресует его записи (Т8, clientCodes.ts). */
 export const LIVE_FORMER_CODE = 'mnpqrsab';
 const C = LIVE_CLIENT.telegramId;
-const THERAPIST = 4300000000001; // номер терапевта в ссылке на чат (stubTherapy.ts)
 const T = '2026-11-01T09:00:00.000Z';
 
 export interface LiveStep {
@@ -104,16 +103,12 @@ export const LIVE_DATA: Record<string, LiveCase> = {
     seed: (c) => [map(c)],
     fixture: {
       ...META,
-      therapistId: THERAPIST,
-      clientId: C,
       nodes: [],
       edges: [],
       needRatings: [],
     },
     volatile: {
       id: db,
-      therapistId: pair,
-      clientId: pair,
       createdAt: at,
       updatedAt: at,
     },

@@ -7,7 +7,6 @@ import {
   undeclaredEncFields,
 } from './export-policy.therapist';
 import { conceptView } from '../therapy/concept-store';
-import type { ClientConceptualization } from '@prisma/client';
 
 type Row = Record<string, unknown>;
 type Delegate = {
@@ -37,8 +36,9 @@ export async function exportTherapistSide(
       ...(model === 'TherapyPath' && { include: { phases: true } }),
     });
     const out = rows.map((r): Row => {
-      if (d.concept)
-        return conceptView(r as unknown as ClientConceptualization, r.history);
+      // Ответ API пару не несёт (Т8), выгрузке терапевта она нужна.
+      const pair = { therapistId: r.therapistId, clientId: r.clientId };
+      if (d.concept) return { ...pair, ...conceptView(r as never, r.history) };
       let row: Row = d.schema ? decryptExport(r, d.schema) : { ...r };
       if (model === 'TherapyPath' && Array.isArray(r.phases))
         row = {

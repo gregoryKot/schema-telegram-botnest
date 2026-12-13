@@ -17,8 +17,6 @@ const client = { telegramId: 7, name: 'Анна', clientAlias: null };
 
 const concept = (patch: Partial<Concept> = {}): Concept => ({
   id: 1,
-  therapistId: 1,
-  clientId: 7,
   schemaIds: [],
   modeIds: [],
   earlyExperience: 'опыт',
