@@ -89,8 +89,22 @@ describe('e2e: код карточки вместо id клиента в therapy
         ],
       }),
     ];
+    await as(C).post('/api/schema-notes', {
+      schemaId: 'abandonment',
+      triggers: 'заметка клиента',
+    });
+    await as(C).post('/api/mode-notes', {
+      modeId: 'vulnerable_child',
+      triggers: 'заметка клиента',
+    });
     const notes = await t.get(`/api/therapy/notes/${code}`);
+    const clientNotes = [
+      await t.get(`/api/therapy/client/${code}/schema-notes`),
+      await t.get(`/api/therapy/client/${code}/mode-notes`),
+    ];
+    for (const r of clientNotes) expect(r.body).toHaveLength(1);
     const reads = [
+      ...clientNotes,
       notes,
       await t.get(`/api/therapy/notes/${code}/one/${notes.body.notes[0].id}`),
       await t.get(`/api/therapy/conceptualization/${code}`),

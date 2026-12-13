@@ -15,3 +15,11 @@ export function withoutPairIds<T extends object>(
   };
   return rest;
 }
+
+/** Запись клиента (заметка схемы или режима) без его `userId`: терапевт открыл её по коду карточки. */
+export function withoutOwnerId<T extends { userId?: unknown }>(
+  row: T,
+): Omit<T, 'userId'> {
+  const { userId: _u, ...rest } = row;
+  return rest;
+}
