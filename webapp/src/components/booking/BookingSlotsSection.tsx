@@ -4,7 +4,7 @@ import { trackGoalOnce } from '../../lib/metrika';
 import { TimeZonePicker } from './TimeZonePicker';
 import { edgeFadeMask, useStripEdges } from '../history/dayStrip';
 import { Chip } from './Chip';
-import { SlotHourPicker, type PickChip } from './SlotHourPicker';
+import { SlotTimeGrid, type PickChip } from './SlotTimeGrid';
 import { SignChip } from '../paper/SignChip';
 import { VY, type Tr } from './slotsCopy';
 import { fieldLabel as labelSt } from './fieldLabelStyle';
@@ -61,7 +61,7 @@ export function BookingSlotsSection({ slots, tz, onTzChange, day, onDayChange, s
         <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '0 0 8px' }}>
           {timeZoneCaption(tz, undefined, tr('твоему', 'вашему'))} <TimeZonePicker tz={tz} onChange={onTzChange} tr={tr} />
         </p>
-        <SlotHourPicker daySlots={days.get(day) ?? []} tz={tz} slot={slot} Pick={Pick} rowClass={paper ? 'u-wrap8 cbk-times' : 'pa-chips-line'} onPick={(s) => {
+        <SlotTimeGrid daySlots={days.get(day) ?? []} tz={tz} slot={slot} Pick={Pick} gridClass={paper ? 'slot-grid--paper' : 'pa-chips-line'} onPick={(s) => {
           trackGoalOnce('booking_start');
           trackGoalOnce('booking_time', { tz });
           onSlotChange(s);
