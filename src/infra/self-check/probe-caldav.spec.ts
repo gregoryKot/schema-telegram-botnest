@@ -11,7 +11,16 @@ import { busySkips } from '../../booking/caldav-parse-skips';
 const mockedListCalendars = listCalendars as jest.Mock;
 const ENV = { APPLE_ID: 'me@icloud.com', APPLE_APP_PASSWORD: 'pass' };
 
+const originalFetch = global.fetch;
+// REPORT занятости после обнаружения — пустой 207 (чтение работает).
+const reportOk = () =>
+  Promise.resolve({ status: 207, ok: false, text: async () => '' });
+afterEach(() => {
+  global.fetch = originalFetch;
+});
+
 beforeEach(() => {
+  global.fetch = jest.fn(reportOk) as never;
   calDavHealth.reset();
   busySkips.reset();
   mockedListCalendars.mockReset();
@@ -117,5 +126,29 @@ describe('caldavProbe', () => {
     ]);
     await caldavProbe(ENV).run();
     expect(calDavHealth.snapshot().open).toBe(false);
+  });
+
+  // Обнаружение (caldav.icloud.com) живо, а партиционный хост календаря — нет:
+  // раньше проба была зелёной и закрывала аварию, а админка писала «fetch failed».
+  it('обнаружение ok, REPORT падает «fetch failed» — не ok, причина из cause, авария network', async () => {
+    mockedListCalendars.mockResolvedValue([
+      { url: 'https://p146-caldav.icloud.com/1/calendars/home/', name: 'Home' },
+    ]);
+    global.fetch = jest.fn(() =>
+      Promise.reject(
+        new TypeError('fetch failed', {
+          cause: {
+            code: 'ENOTFOUND',
+            message: 'getaddrinfo ENOTFOUND p146-caldav.icloud.com',
+          },
+        }),
+      ),
+    ) as never;
+    const res = await caldavProbe(ENV).run();
+    expect(res.ok).toBe(false);
+    expect(res.detail).toMatch(
+      /^чтение: ENOTFOUND \(fetch failed: getaddrinfo/,
+    );
+    expect(calDavHealth.snapshot().lastFailKind).toBe('network');
   });
 });
