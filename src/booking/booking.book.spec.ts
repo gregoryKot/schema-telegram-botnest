@@ -11,6 +11,7 @@ import {
 import { BookingStatus, SessionType } from '@prisma/client';
 import { RETURNING_NOT_FOUND_NOTE } from './booking-admin-note';
 import { BookingService } from './booking.service';
+import { CalendarUnavailableException } from './calendar-unavailable';
 import { RULE, RULE_15 } from './booking.rules.fixture';
 import { MIN_BOOK_LEAD_HOURS, MIN_CANCEL_LEAD_HOURS } from './booking.config';
 import { LEASE_WINDOW } from '../infra/cron-leader.service';
@@ -30,7 +31,7 @@ function makeService(
     robokassaEnabled?: boolean;
     analytics?: { track: jest.Mock };
     env?: Record<string, string>;
-    calDav?: { getBusyTimes: jest.Mock };
+    calDav?: { getVerifiedBusyTimes: jest.Mock };
   } = {},
 ) {
   const bookingRows: any[] = opts.existingBookings
@@ -323,7 +324,7 @@ describe('BookingService.book — advisory-lock и TOCTOU (P-1)', () => {
     type: SessionType.SESSION_50,
   };
   const busyOverSlot = () => ({
-    getBusyTimes: jest.fn(async () => [
+    getVerifiedBusyTimes: jest.fn(async () => [
       {
         start: INSIDE_WINDOW,
         end: new Date(INSIDE_WINDOW.getTime() + 3_600_000),
@@ -341,12 +342,12 @@ describe('BookingService.book — advisory-lock и TOCTOU (P-1)', () => {
       new ConflictException('Slot already taken'),
     );
     expect(tx.booking.create).not.toHaveBeenCalled();
-    expect(calDav.getBusyTimes).toHaveBeenCalledTimes(1);
+    expect(calDav.getVerifiedBusyTimes).toHaveBeenCalledTimes(1);
   });
 
-  it('CALENDAR_BLOCK_SLOTS=true, календарь упал — бронь создаётся (fail-open)', async () => {
+  it('CALENDAR_BLOCK_SLOTS=true, календарь упал — 503 CALENDAR_UNAVAILABLE, брони нет', async () => {
     const calDav = {
-      getBusyTimes: jest.fn(async () => {
+      getVerifiedBusyTimes: jest.fn(async () => {
         throw new Error('fetch failed');
       }),
     };
@@ -354,9 +355,25 @@ describe('BookingService.book — advisory-lock и TOCTOU (P-1)', () => {
       env: { CALENDAR_BLOCK_SLOTS: 'true' },
       calDav,
     });
+    const err = await service.book(SLOT).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(CalendarUnavailableException);
+    expect((err as CalendarUnavailableException).getResponse()).toMatchObject({
+      reason: 'CALENDAR_UNAVAILABLE',
+    });
+    expect(tx.booking.create).not.toHaveBeenCalled();
+  });
+
+  it('CALENDAR_BLOCK_SLOTS=true, календарь свободен — окно запроса: слот и зазор, бронь создаётся', async () => {
+    const calDav = {
+      getVerifiedBusyTimes: jest.fn(async () => []),
+    };
+    const { service, tx } = makeService({
+      env: { CALENDAR_BLOCK_SLOTS: 'true' },
+      calDav,
+    });
     const res = await service.book(SLOT);
     expect(res.status).toBe(BookingStatus.CONFIRMED); // dev без Robokassa
-    expect(calDav.getBusyTimes).toHaveBeenCalledWith(
+    expect(calDav.getVerifiedBusyTimes).toHaveBeenCalledWith(
       new Date(INSIDE_WINDOW.getTime() - 15 * 60_000), // зазор, slot-gap.ts
       new Date(INSIDE_WINDOW.getTime() + 50 * 60_000),
     );
@@ -370,7 +387,7 @@ describe('BookingService.book — advisory-lock и TOCTOU (P-1)', () => {
     const { service, tx } = makeService({ calDav });
     const res = await service.book(SLOT);
     expect(res.status).toBe(BookingStatus.CONFIRMED);
-    expect(calDav.getBusyTimes.mock.calls).toEqual([]);
+    expect(calDav.getVerifiedBusyTimes.mock.calls).toEqual([]);
     expect(tx.booking.create.mock.calls[0][0].data.startsAt).toEqual(
       INSIDE_WINDOW,
     );

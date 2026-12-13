@@ -19,7 +19,7 @@ function makeService(rules: object[], overrides: OverrideRow[]) {
     slotOverride: { findMany: jest.fn(() => Promise.resolve(overrides)) },
     booking: { findMany: jest.fn(() => Promise.resolve([])) },
   };
-  const calDav = { getBusyTimes: jest.fn(() => Promise.resolve([])) };
+  const calDav = { getVerifiedBusyTimes: jest.fn(() => Promise.resolve([])) };
   const config = { get: () => undefined } as unknown as ConfigService;
   const service = new SlotService(prisma as never, calDav as never, config);
   return { service, prisma };

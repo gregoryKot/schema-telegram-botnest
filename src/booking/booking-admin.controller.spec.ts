@@ -224,6 +224,7 @@ describe('BookingAdminController.status', () => {
   it('CalDAV включен — запрашивает занятость и список календарей за 14 дней', async () => {
     const { controller, calDav } = makeController();
     calDav.enabled = true;
+    calDavHealth.noteSuccess();
     calDav.getBusyTimes.mockResolvedValue([
       { start: new Date(), end: new Date() },
     ]);

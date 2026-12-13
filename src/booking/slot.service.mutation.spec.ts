@@ -38,7 +38,7 @@ function makeService(opts: {
     },
   };
   const calDav: any = {
-    getBusyTimes: jest.fn(() => Promise.resolve(opts.busy ?? [])),
+    getVerifiedBusyTimes: jest.fn(() => Promise.resolve(opts.busy ?? [])),
   };
   const config = {
     get: (key: string) =>
