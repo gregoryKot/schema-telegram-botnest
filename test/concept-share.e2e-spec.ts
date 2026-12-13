@@ -97,12 +97,20 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     await app.close();
   });
 
+  // Код карточки C1 из списка клиентов: тем же concept-index адресует клиента (Т8).
+  const codeOfC1 = async () => {
+    const res = await agentAs(T1).get('/api/therapy/clients');
+    const list = res.body as { telegramId: unknown; urlCode: string }[];
+    return list.find((c) => String(c.telegramId) === String(C1))?.urlCode;
+  };
+
   it('concept-index: терапевт видит своего клиента, чужой — нет, клиент — 403', async () => {
     const mine = await agentAs(T1).get('/api/therapy/concept-index');
     expect(mine.status).toBe(200);
     expect(mine.body.clients).toEqual([
       {
         clientId: String(C1),
+        urlCode: await codeOfC1(),
         modeIds: ['vulnerable_child'],
         schemaIds: ['abandonment'],
         concernIds: ['anxiety'],
@@ -126,6 +134,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     const mine = await agentAs(T1).get('/api/therapy/concept-index');
     expect(mine.body.titles).toContainEqual({
       clientId: String(C1),
+      urlCode: await codeOfC1(),
       kind: 'plan',
       id: made.body.items[0].id,
       title: 'Карающий Критик',

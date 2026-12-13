@@ -7,7 +7,8 @@ export class CreatePathTemplateDto {
   @MaxLength(OWN_TEMPLATE_NAME_MAX)
   name!: string;
 
-  // Строка цифр, как ClientIdField: минус — у офлайн-клиента.
+  // Строка цифр, как ClientIdField: минус — у офлайн-клиента; код карточки
+  // до валидации меняет ClientRefGuard.
   @IsString()
   @Matches(/^-?\d{1,19}$/)
   @MaxLength(20)

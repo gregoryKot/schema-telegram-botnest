@@ -148,6 +148,7 @@ jobs:
           test/scheduler-teardown test/login-ticket test/refresh-rotation
           test/slot-override test/therapy-remove-client test/therapy-resign test/therapy-invite test/therapy-invite-attach
           test/therapy-relation-end test/notify-from-other test/former-clients test/therapy-card-claim
+          test/therapy-client-code
           test/body-limit test/login-csrf test/payment-webhook-practice-host
           test/text-limits test/therapy-ownership.e2e-spec.ts
           test/client-booking-ownership
@@ -771,6 +772,7 @@ jobs:
           test/notify-address.e2e-spec.ts
           test/notify-from-other.e2e-spec.ts
           test/former-clients.e2e-spec.ts
+          test/therapy-client-code.e2e-spec.ts
           test/merge-my-lists.e2e-spec.ts
           test/merge-relations.e2e-spec.ts
           test/merge-client-join-race.e2e-spec.ts

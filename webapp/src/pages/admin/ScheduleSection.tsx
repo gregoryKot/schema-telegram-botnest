@@ -23,7 +23,6 @@ export function ScheduleSection({
   const [start, setStart] = useState('10:00');
   const [end, setEnd] = useState('19:00');
   const [duration, setDuration] = useState(50);
-  const [buffer, setBuffer] = useState(10);
   // Смена пояса или шага меняет сетку календаря — перечитываем его.
   const [tzVersion, setTzVersion] = useState(0);
 
@@ -32,7 +31,7 @@ export function ScheduleSection({
     const [eh, em] = end.split(':').map(Number);
     await api.adminCreateRule(adminKey, {
       dayOfWeek: day, startHour: sh, startMinute: sm, endHour: eh, endMinute: em,
-      sessionDuration: duration, bufferMin: buffer,
+      sessionDuration: duration,
     });
     onChange();
   };
@@ -54,7 +53,7 @@ export function ScheduleSection({
         <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)', padding: '8px 0', borderBottom: '1px solid var(--line)', opacity: r.isActive ? 1 : 0.45 }}>
           <strong style={{ width: 36, color: 'var(--text)' }}>{DAYS[r.dayOfWeek]}</strong>
           <span style={{ flex: 1, color: 'var(--text-sub)', fontSize: 14 }}>
-            {pad(r.startHour)}:{pad(r.startMinute)}–{pad(r.endHour)}:{pad(r.endMinute)} · {r.sessionDuration} мин (+{r.bufferMin})
+            {pad(r.startHour)}:{pad(r.startMinute)}–{pad(r.endHour)}:{pad(r.endMinute)} · {r.sessionDuration} мин
           </span>
           <button style={{ ...btnGhost, padding: '4px 10px', fontSize: 12 }} onClick={() => api.adminToggleRule(adminKey, r.id, !r.isActive).then(onChange)}>
             {r.isActive ? 'Выкл' : 'Вкл'}
@@ -70,7 +69,6 @@ export function ScheduleSection({
         <span className="u-faint">–</span>
         <input className="ds-input ds-input--sm" type="time" value={end} onChange={e => setEnd(e.target.value)} />
         <label className="u-faint13">сессия<input className="ds-input ds-input--sm" style={{ width: 56, marginLeft: 4 }} type="number" value={duration} onChange={e => setDuration(Number(e.target.value))} /></label>
-        <label className="u-faint13">буфер<input className="ds-input ds-input--sm" style={{ width: 56, marginLeft: 4 }} type="number" value={buffer} onChange={e => setBuffer(Number(e.target.value))} /></label>
         <button style={btn} onClick={add}>Добавить</button>
       </div>
     </section>

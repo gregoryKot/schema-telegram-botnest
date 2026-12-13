@@ -14,6 +14,7 @@ import { Request } from 'express';
 import { uid, parseId as parseIdShared } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { TherapyNotesService } from './therapy-notes.service';
 import { TherapyClientDataService } from './therapy-client-data.service';
 import { AccountService } from '../bot/account.service';
@@ -45,7 +46,7 @@ async function withRelation<T>(run: () => Promise<T>): Promise<T> {
 // Заметки сессий терапевта, карта концептуализации случая и служебная
 // информация о ходе терапии (даты сессий, дни встреч).
 @Controller('api/therapy')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class TherapyNotesController {
   constructor(
     private readonly notesService: TherapyNotesService,

@@ -15,6 +15,7 @@ import { Throttle } from '@nestjs/throttler';
 import { uid, parseId as parseIdShared } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { PathTemplatesService } from './path-templates.service';
 import { AccountService } from '../bot/account.service';
 import {
@@ -28,7 +29,7 @@ interface AuthRequest extends Request {
 
 // Личные шаблоны пути — только терапевту и только свои; чужой id — 404, как несуществующий.
 @Controller('api/therapy/path-templates')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class PathTemplatesController {
   constructor(
     private readonly templates: PathTemplatesService,

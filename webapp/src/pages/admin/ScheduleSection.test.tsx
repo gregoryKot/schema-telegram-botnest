@@ -58,7 +58,8 @@ describe('ScheduleSection — недельные правила', () => {
 
   it('показывает существующее правило человеческим текстом', async () => {
     render(<ScheduleSection rules={[rule()]} rulesFailed={false} onChange={() => {}} adminKey="k" />);
-    await screen.findByText(/10:00–19:00 · 50 мин \(\+10\)/);
+    await screen.findByText(/10:00–19:00 · 50 мин$/);
+    expect(screen.queryByText(/\(\+10\)/)).toBeNull();
   });
 
   it('добавление правила вызывает API с введёнными параметрами', async () => {
@@ -69,7 +70,7 @@ describe('ScheduleSection — недельные правила', () => {
 
     expect(mockApi.adminCreateRule).toHaveBeenCalledWith('k', {
       dayOfWeek: 1, startHour: 10, startMinute: 0, endHour: 19, endMinute: 0,
-      sessionDuration: 50, bufferMin: 10,
+      sessionDuration: 50,
     });
   });
 

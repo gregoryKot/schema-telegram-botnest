@@ -12,6 +12,10 @@
       "blocks": 30,
       "msCeiling": 500
     },
+    "client-ref-code": {
+      "blocks": 3,
+      "msCeiling": 500
+    },
     "concept-index": {
       "blocks": 112,
       "msCeiling": 500

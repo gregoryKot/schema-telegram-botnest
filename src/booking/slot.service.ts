@@ -14,7 +14,7 @@ import {
   dedupeByStart,
 } from './slot-filters';
 import { withPersonalGap } from './slot-gap';
-import { bufferPadMin, resolveSlotStep } from './slot-step';
+import { resolveSlotStep } from './slot-step';
 
 // Override живёт максимум 180 мин (SlotOverrideItemDto) — запас скана назад
 // от rangeStart, чтобы поймать BLOCK, начавшийся раньше окна, но
@@ -110,16 +110,13 @@ export class SlotService {
         const dateStr = localDate(rule.timezone, cursor);
         if (rule.dayOfWeek !== weekdayOf(dateStr)) continue;
 
-        const padMs = bufferPadMin(rule, stepMin) * 60_000;
         for (const { startsAt: start, endsAt: finish } of expandRuleForDay(
           rule,
           dateStr,
           stepMin,
         )) {
           if (start < rangeStart || start > rangeEnd) continue; // вне запрошенного окна (запас курсора)
-          // Перерыв по обе стороны брони: удлиняем и слот, и бронь на него.
-          const padded = new Date(finish.getTime() + padMs);
-          if (isOccupied(start, padded, busyBookings, padMs)) continue;
+          if (isOccupied(start, finish, busyBookings)) continue;
           if (overlapsBusy(start, finish, calBusy)) continue; // therapist's calendar
           if (start.getTime() <= earliest) continue; // past + min lead time (no last-minute)
           slots.push({
