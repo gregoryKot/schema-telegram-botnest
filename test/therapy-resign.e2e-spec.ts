@@ -95,9 +95,11 @@ describe('e2e: отказ от роли терапевта завершает с
     // Как делает Telegram-колбэк админа.
     await app.get(TherapistRequestService).approve(Number(ADMIN), req.body.id);
   };
-  // GET relation без связи отдаёт null (пустое тело) — partnerId тогда undefined.
+  // GET relation без связи отдаёт null (пустое тело) — ссылки тогда нет. Терапевт —
+  // ссылкой на чат (Т8 (В): его id клиенту не отдаётся).
   const partnerOf = async (who: bigint) =>
-    (await act(who).get('/api/therapy/relation')).body.partnerId ?? null;
+    (await act(who).get('/api/therapy/relation')).body.therapistChatUrl ?? null;
+  const chatWith = (id: bigint) => `tg://user?id=${id}`;
   // null сервер отдаёт пустым телом — тогда body = {}.
   const formerOf = async (who: bigint) => {
     const r = await act(who).get('/api/therapy/former-therapist');
@@ -163,7 +165,7 @@ describe('e2e: отказ от роли терапевта завершает с
   });
 
   it('до отказа: клиент C видит терапевта T, сообщения о бывшем нет', async () => {
-    expect(await partnerOf(C)).toBe(Number(T));
+    expect(await partnerOf(C)).toBe(chatWith(T));
     expect(await formerOf(C)).toBeNull();
   });
 
@@ -249,16 +251,16 @@ describe('e2e: отказ от роли терапевта завершает с
   it('клиент подключился к новому терапевту по приглашению — сообщение уходит', async () => {
     expect((await formerOf(Y))?.name).toBe(`u${T}`);
     await connect(T2, Y);
-    expect(await partnerOf(Y)).toBe(Number(T2));
+    expect(await partnerOf(Y)).toBe(chatWith(T2));
     expect(await formerOf(Y)).toBeNull();
   });
 
   it('клиент X видит только второго терапевта T2', async () => {
-    expect(await partnerOf(X)).toBe(Number(T2));
+    expect(await partnerOf(X)).toBe(chatWith(T2));
   });
 
   it('контроль: клиент D второго терапевта по-прежнему подключён к T2', async () => {
-    expect(await partnerOf(D)).toBe(Number(T2));
+    expect(await partnerOf(D)).toBe(chatWith(T2));
   });
 
   it('данные терапевта не удалены: карта режимов на месте', async () => {
@@ -309,7 +311,7 @@ describe('e2e: отказ от роли терапевта завершает с
 
   it('новая связь — только через новое приглашение', async () => {
     await connect(T, C);
-    expect(await partnerOf(C)).toBe(Number(T));
+    expect(await partnerOf(C)).toBe(chatWith(T));
     expect(await formerOf(C)).toBeNull();
     const clients = await act(T).get('/api/therapy/clients');
     expect(

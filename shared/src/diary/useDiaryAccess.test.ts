@@ -11,7 +11,6 @@ const relation: TherapyRelationInfo = {
   role: 'client',
   status: 'active',
   partnerName: 'Анна',
-  partnerId: 42,
   code: 'X',
   nextSession: null,
 };

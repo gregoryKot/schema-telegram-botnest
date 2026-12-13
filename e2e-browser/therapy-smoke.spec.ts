@@ -17,8 +17,7 @@ const CODE_INPUT = 'Код от терапевта';
 /** Задание терапевта в форме ответа GET /api/therapy/tasks(/history) — UserTask. */
 const task = (id: number, text: string, done: boolean | null) => ({
   id,
-  userId: '1',
-  assignedBy: '2',
+  assignedBy: 'therapist',
   type: 'custom',
   text,
   targetDays: null,
