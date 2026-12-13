@@ -142,7 +142,6 @@
 
 - ⬜ **Реестр экранов: сценарии открытия на стенде и связь со спеками** — шаги открытия исполняются на стабе (`steps` в `webapp/src/screens/screenRegistry.ts`, спек `e2e-browser/screen-registry.spec.ts`: PR — каждая 4-я запись, nightly — все); focus-gap открывает листы шагами реестра (`e2e-browser/support/screenOpen.ts`); guide-walk — обход данных справочника, не листов, связь не нужна. Данные записей — формы сервера под сверкой `test/browser-stub-contract.e2e-spec.ts`: клиент с оценками (`clientData.ts`), клиент терапевта со своим аккаунтом (`liveClientData.ts`), подписка (`subscriptionData.ts`), 2FA (`totpData.ts`). Остаток: `client-booking-sheet` без шагов (`e2e-browser/support/screenRegistrySkip.ts`: сверке нужен свой ADMIN_ID и календарь записи в общей базе); PR, меняющий `webapp/src/styles/**` или общий компонент, получает в описание список экранов-потребителей из реестра.
 - 🔧 **Автопосты «Здоровый взрослый» во VK остановились 24.11** — на vk.ru/healthyadult последний пост 24 ноя (видно в браузере 2026-12-06), Telegram-канал ЗВ публикуется по расписанию. Разбор по коду 2026-12-06: в `src/channel/` с 19.11 по 01.12 коммитов нет, `targets/vk.target.ts` не менялся — регресса нет; вероятная причина — отозванный или истёкший ключ сообщества. Упавший VK в каждом слоте уже шлёт DM (`slot-report.ts`), а площадка без `HEALTHY_ADULT_VK_GROUP` — только раз в неделю; ключ теперь проверяет проба `vkChannel` (`src/infra/self-check/probe-vk-channel.ts`). Владельцу сделать самому: перевыпустить ключ доступа сообщества VK с правом «Стена» и заменить HEALTHY_ADULT_VK_TOKEN в Amvera; затем `/zv vk` и `/zv log` в боте.
-- ⬜ **`kotlarewski.gr/index.html` отдаёт `<head>` продукта** (заголовок «Всё по схеме», карточка ссылки; иконки уже уводит 301) — `priceFilesMiddleware` (`src/site-pages.routes.ts`) не применяет `practicePreviewHtml` на алиасе; чем доказано — `curl https://kotlarewski.gr/index.html`.
 
 ## Идеи
 
@@ -183,6 +182,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **`kotlarewski.gr/index.html` отдавал `<head>` продукта** — на алиасе `/index.html` теперь та же страница, что `/` (`practiceIndexMiddleware`, `src/practice-index-html.ts`); сверка — `src/practice-index-html.spec.ts`.
 
 - ✅ **Справочник: `brief50` `sources` — библиографии Bamelis 2014 (AJP, doi:10.1176/appi.ajp.2013.12040518) и 2012 (BMC Public Health, doi:10.1186/1471-2458-12-75)**, сверено по Crossref. Метка `[Bamelis et al., 2014]` в `general.ts:161` и в тексте осталась без названия — вне карточки.
 - ✅ **Реестр экранов: ночная съёмка и громкий стенд** — `e2e-browser/screen-snapshots.spec.ts` (nightly, `SCREEN_SNAPSHOTS=1`, джоба `browser-smoke`: реестр открывается на стабе) снимает записи на 1920/1440/390, артефакт `screen-snapshots` (7 дней); `live-stand.ts` без 12 ч: потолок `STAND_MAX_MS`, падение базы — явная ошибка (`stand-watch.ts`).
