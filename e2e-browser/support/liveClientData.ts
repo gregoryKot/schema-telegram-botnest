@@ -119,7 +119,6 @@ export const LIVE_DATA: Record<string, LiveCase> = {
     fixture: {
       clients: [
         {
-          telegramId: C,
           urlCode: LIVE_FORMER_CODE,
           name: LIVE_CLIENT.name,
           clientAlias: null,
@@ -128,7 +127,6 @@ export const LIVE_DATA: Record<string, LiveCase> = {
       ],
     },
     volatile: {
-      'clients.*.telegramId': pair,
       'clients.*.urlCode': 'случайный код адреса карточки',
       'clients.*.endedAt': at,
     },

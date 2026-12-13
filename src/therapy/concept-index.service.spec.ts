@@ -155,7 +155,6 @@ describe('ConceptIndexService', () => {
   it('отдаёт расшифрованные режимы, схемы и запросы и адреса плана только действующих клиентов, пустых пропускает', async () => {
     expect(await make().index(T1)).toEqual([
       {
-        clientId: '21',
         urlCode: 'aaaaaaaa',
         modeIds: ['vulnerable_child'],
         schemaIds: ['abandonment'],
@@ -165,7 +164,6 @@ describe('ConceptIndexService', () => {
         ],
       },
       {
-        clientId: '24',
         urlCode: 'cccccccc',
         modeIds: [],
         schemaIds: [],
@@ -173,7 +171,6 @@ describe('ConceptIndexService', () => {
         planSources: [],
       },
       {
-        clientId: '22',
         urlCode: 'bbbbbbbb',
         modeIds: [],
         schemaIds: [],
@@ -189,13 +186,12 @@ describe('ConceptIndexService', () => {
   });
 
   it('разорванная связь и связь без клиента в ответ не попадают', async () => {
-    const ids = (await make().index(T1)).map((e) => e.clientId);
-    expect(ids).not.toContain(String(C_ENDED));
-    expect(ids).toEqual(['21', '24', '22']);
+    const codes = (await make().index(T1)).map((e) => e.urlCode);
+    expect(codes).toEqual(['aaaaaaaa', 'cccccccc', 'bbbbbbbb']);
   });
 
   it('снятый пункт плана источника не даёт, повтор — без дубля', async () => {
-    const c2 = (await make().index(T1)).find((e) => e.clientId === '22');
+    const c2 = (await make().index(T1)).find((e) => e.urlCode === 'bbbbbbbb');
     expect(c2?.planSources).toEqual([
       {
         sourceAddress: null,

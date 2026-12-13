@@ -8,6 +8,7 @@
 //
 // Тут весь путь через настоящий AppModule: invite → join → список клиентов
 // (id строкой) → запросы с этим id в пути и теле → обратно в БД точно.
+import { cardIds, withIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -70,7 +71,8 @@ describe('e2e: терапия и пары с веб-клиентом (выдум
       const res = await agentAs(THERAPIST).get('/api/therapy/clients');
       expect(res.status).toBe(200);
       expect(res.body).toHaveLength(1);
-      expect(res.body[0].telegramId).toBe(WEB_STR);
+      expect(res.body[0].telegramId).toBeUndefined();
+      expect(await cardIds(prisma, res.body)).toEqual([WEB_STR]);
     });
 
     it('терапевт идёт с этим id в путь: notes GET/POST, client-data — 200, clientId пишется точно', async () => {

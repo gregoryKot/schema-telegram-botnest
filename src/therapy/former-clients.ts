@@ -11,7 +11,6 @@ import { CLIENT_LEFT } from './relation-end-reason';
 // Убрал клиента терапевт (therapist_removed) — записи стёрты, «бывшего» нет.
 // Офлайн-клиентов (clientId NULL) уход не касается.
 export interface FormerClientSummary {
-  telegramId: bigint;
   urlCode: string;
   name: string | null;
   clientAlias: string | null;
@@ -79,7 +78,6 @@ export async function listFormerClients(
   return latest
     .filter((r) => isFormerRelation(r) && r.client)
     .map((r) => ({
-      telegramId: r.client!.id,
       urlCode: r.urlCode,
       name: r.client!.firstName,
       clientAlias: decryptName(r.clientAlias),

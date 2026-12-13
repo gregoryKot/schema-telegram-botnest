@@ -24,7 +24,6 @@ import {
 afterEach(() => cleanup());
 
 const boris: CardClaim = {
-  clientId: 4410000000003,
   clientUrlCode: 'abcdefgh',
   clientName: 'Борис',
   cardId: 9,
@@ -32,7 +31,6 @@ const boris: CardClaim = {
 };
 const vera: CardClaim = {
   ...boris,
-  clientId: 77,
   clientUrlCode: 'ghjkmnpq',
   clientName: 'Вера',
 };

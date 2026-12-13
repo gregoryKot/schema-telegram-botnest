@@ -17,7 +17,6 @@ const client = (
   id: number,
   o: Partial<TherapyClientSummary> = {},
 ): TherapyClientSummary => ({
-  telegramId: id,
   urlCode: CODES[id],
   name: `К${id}`,
   clientAlias: null,

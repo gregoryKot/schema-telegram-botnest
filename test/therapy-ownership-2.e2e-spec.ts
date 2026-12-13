@@ -18,6 +18,7 @@
 // mode-maps.service.ts сейчас держит "догоняющую" проверку
 // assertHasClient во ВСЕХ мутаторах карты — этот тест фиксирует, что она
 // не потеряется снова.
+import { cardIds, withIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -207,9 +208,12 @@ describe('e2e smoke: therapy ownership — заметка «О клиенте»'
     };
   };
   const memoOf = async (therapist: bigint) =>
-    (await as(therapist).get('/api/therapy/clients')).body.find(
-      (c: { telegramId: number }) => c.telegramId === Number(C3),
-    )?.memo;
+    (
+      await withIds(
+        prisma,
+        (await as(therapist).get('/api/therapy/clients')).body,
+      )
+    ).find((c: { telegramId: number }) => c.telegramId === Number(C3))?.memo;
 
   beforeAll(async () => {
     ({ app, prisma } = await buildTestApp());

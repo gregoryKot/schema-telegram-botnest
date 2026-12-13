@@ -82,10 +82,10 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
     expect(
       (
         (await (await tApi.get('/api/therapy/clients')).json()) as {
-          telegramId: string;
+          clientAlias: string | null;
         }[]
-      ).map((x) => String(x.telegramId)),
-    ).not.toContain(USERS.C);
+      ).map((x) => x.clientAlias),
+    ).not.toContain('Мария К.');
     expect((await tApi.get(`/api/therapy/notes/${USERS.C}`)).status()).toBe(
       403,
     );
@@ -123,10 +123,7 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
     const tApi = await apiAs(USERS.T);
     const clients = await (await tApi.get('/api/therapy/clients')).json();
     const offline = clients.find((x: { name: string }) => x.name === 'Вера О.');
-    expect(
-      String(offline.telegramId).startsWith('-'),
-      'офлайн-клиент — отрицательный id',
-    ).toBe(true);
+    expect(offline.offline, 'офлайн-карточка').toBe(true);
     await t.locator('.tc-name', { hasText: 'Вера О.' }).first().click();
     await t.getByRole('button', { name: '+ Задание' }).first().click();
     await t.getByText('Своё задание').first().click();
@@ -139,7 +136,7 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
         async () =>
           (
             await (
-              await tApi.get(`/api/therapy/tasks/client/${offline.telegramId}`)
+              await tApi.get(`/api/therapy/tasks/client/${offline.urlCode}`)
             ).json()
           ).length,
       )
@@ -166,7 +163,7 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
     });
     expect(
       (
-        await tApi.get(`/api/therapy/tasks/client/${offline.telegramId}`)
+        await tApi.get(`/api/therapy/tasks/client/${offline.urlCode}`)
       ).status(),
     ).toBe(403);
   });
@@ -193,7 +190,7 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
     expect(rel).toMatchObject({ partnerName: 'Анна', status: 'active' });
     const clients = await (await tApi.get('/api/therapy/clients')).json();
     expect(
-      clients.map((x: { telegramId: string }) => String(x.telegramId)),
-    ).toContain(USERS.W);
+      clients.map((x: { clientAlias: string | null }) => x.clientAlias),
+    ).toContain('Вера');
   });
 });

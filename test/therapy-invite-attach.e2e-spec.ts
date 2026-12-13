@@ -13,6 +13,7 @@
 // транзакция переноса и каскад attachToId — ровно то, где фейк мог разойтись.
 //
 // Действующие лица: терапевты TH («Анна») и TH2, клиенты C («Мария») и D.
+import { cardIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -44,7 +45,10 @@ describe('e2e: приглашение офлайн-клиента с перен�
   async function addCard(name: string): Promise<bigint> {
     const res = await as(TH).post('/api/therapy/clients/virtual', { name });
     expect(res.status).toBe(201);
-    return BigInt(res.body.find((c: any) => c.name === name).telegramId);
+    const [id] = await cardIds(prisma, [
+      res.body.find((c: any) => c.name === name),
+    ]);
+    return BigInt(id);
   }
   async function seedCard(neg: bigint, marker: string) {
     const n = Number(neg);
@@ -74,10 +78,11 @@ describe('e2e: приглашение офлайн-клиента с перен�
     const claims = (await as(TH).get('/api/therapy/card-claims')).body;
     expect(claims).toEqual([
       expect.objectContaining({
-        clientId: Number(client),
+        clientUrlCode: expect.any(String),
         cardId: Number(-neg),
       }),
     ]);
+    expect(JSON.stringify(claims)).not.toContain(String(client));
     const res = await as(TH).post(`/api/therapy/card-claims/${client}`, {
       cardId: Number(-neg),
       accept: true,
@@ -125,7 +130,7 @@ describe('e2e: приглашение офлайн-клиента с перен�
     // Адрес карточки в кабинете (/cabinet/<urlCode>) сохраняется терапевтом
     // как ссылка — после подключения клиента он обязан открывать его же.
     const cardCode = (await as(TH).get('/api/therapy/clients')).body.find(
-      (c: any) => String(c.telegramId) === String(neg),
+      (c: any) => c.name === 'Мария К.',
     ).urlCode;
     expect(cardCode).toMatch(/^[a-hjkmnp-s]{8}$/);
     await seedCard(neg, 'мария-маркер');
@@ -173,13 +178,13 @@ describe('e2e: приглашение офлайн-клиента с перен�
 
     const clients = (await as(TH).get('/api/therapy/clients')).body;
     expect(clients).toHaveLength(1);
-    expect(String(clients[0].telegramId)).toBe(String(C));
+    expect(await cardIds(prisma, clients)).toEqual([String(C)]);
     expect(clients[0]).toMatchObject({
       clientAlias: 'Мария К.',
       therapyStartDate: '2026-03-03',
       urlCode: cardCode,
     });
-    expect(clients.some((c: any) => Number(c.telegramId) < 0)).toBe(false);
+    expect(clients.some((c: any) => c.offline)).toBe(false);
     expect((await as(TH).get('/api/therapy/invites')).body).toEqual([]);
 
     const notes = await as(TH).get(`/api/therapy/notes/${C}`);
@@ -237,9 +242,9 @@ describe('e2e: приглашение офлайн-клиента с перен�
 
     const clients = (await as(TH).get('/api/therapy/clients')).body;
     expect(
-      clients.filter((c: any) => String(c.telegramId) === String(D)),
+      (await cardIds(prisma, clients)).filter((id) => id === String(D)),
     ).toHaveLength(1);
-    expect(clients.some((c: any) => Number(c.telegramId) < 0)).toBe(false);
+    expect(clients.some((c: any) => c.offline)).toBe(false);
     const conc = await as(TH).get(`/api/therapy/conceptualization/${D}`);
     expect(conc.body.earlyExperience).toBe('новее');
     expect(

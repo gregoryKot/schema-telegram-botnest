@@ -13,6 +13,7 @@
 //
 // Действующие лица: терапевты A и B, клиент C с аккаунтом (связан и с A, и с B),
 // клиент D (только у B), виртуальные V1/V2 (у A) и V3 (у B).
+import { cardIds, withIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -83,9 +84,9 @@ describe('e2e: терапевт удаляет клиента (все сцена
       .map((r: { endReason: string | null }) => r.endReason)
       .sort();
   const clientIds = async (t: bigint): Promise<number[]> =>
-    (await act(t).get('/api/therapy/clients')).body.map(
-      (c: any) => c.telegramId,
-    );
+    (
+      await cardIds(prisma, (await act(t).get('/api/therapy/clients')).body)
+    ).map(Number);
 
   async function seed(t: bigint, cid: bigint) {
     const h = act(t);
@@ -143,7 +144,10 @@ describe('e2e: терапевт удаляет клиента (все сцена
   }
   async function addVirtual(t: bigint, name: string) {
     const res = await act(t).post('/api/therapy/clients/virtual', { name });
-    const id = BigInt(res.body.find((c: any) => c.name === name).telegramId);
+    const id = BigInt(
+      (await withIds(prisma, res.body)).find((c) => c.name === name)!
+        .telegramId,
+    );
     vid[name] = id;
     virtualIds.push(id);
     return id;
@@ -525,7 +529,7 @@ describe('e2e: терапевт удаляет клиента (все сцена
       expect(res.status).toBe(201);
       const created = res.body.find((c: { name: string }) => c.name === name);
       expect(created).toBeDefined();
-      virtualIds.push(BigInt(created.telegramId));
+      virtualIds.push(BigInt((await cardIds(prisma, [created]))[0]));
       const list = await act(F).get('/api/therapy/clients');
       expect(list.body.map((c: { name: string }) => c.name)).toContain(name);
     });

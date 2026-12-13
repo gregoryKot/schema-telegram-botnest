@@ -74,17 +74,6 @@ describe('AppSections: карточка клиента', () => {
     expect(snap.loc!.key).toBe(listKey);
   });
 
-  it('старый числовой адрес заменяется кодом без новой записи; метка fromList остаётся', async () => {
-    clients = [{ telegramId: 42, urlCode: 'abcdefgh' } as TherapyClientSummary];
-    mount(['/cabinet', { pathname: '/cabinet/42', state: { fromList: true } }]);
-    await act(async () => {});
-    expect(snap.loc!.pathname).toBe('/cabinet/abcdefgh');
-    expect(snap.loc!.state).toEqual({ fromList: true });
-    click(screen.getByText('все клиенты'));
-    await act(async () => {});
-    expect(snap.loc!.pathname).toBe('/cabinet');
-  });
-
   it('прямой вход по коду, пока список кабинета не пришёл: открытие этой карточки ничего не пушит', async () => {
     mount(['/cabinet/abcdefgh']);
     const before = snap.loc!.key;

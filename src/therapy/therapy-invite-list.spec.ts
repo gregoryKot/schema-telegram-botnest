@@ -75,7 +75,9 @@ describe('listTherapyInvites', () => {
       ]),
       T1,
     );
-    const byCode = Object.fromEntries(list.map((i) => [i.code, i.attachToCode]));
+    const byCode = Object.fromEntries(
+      list.map((i) => [i.code, i.attachToCode]),
+    );
     expect(byCode).toEqual({ FROMCARD0001: 'cardcode', PLAIN0000001: null });
   });
 });

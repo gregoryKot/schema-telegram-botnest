@@ -13,7 +13,6 @@ import { SectionSkeleton } from '../ShellSkeletons';
 import type { Need } from '../../types';
 import type { TherapyClientSummary } from '../../api';
 import { leaveClientTarget, openClientRoute, type Section } from './navigation';
-import { canonicalClientPath } from '../../../../shared/src/utils/clientRef';
 import type { useOverlays } from './useOverlays';
 import { screenShareAllows, useScreenShare } from './screenShareMode';
 import { ScreenShareStub } from './ScreenShareHidden';
@@ -62,13 +61,9 @@ export function AppSections({
   const { state: locState } = useLocation();
   const hidden = useScreenShare() && !screenShareAllows(pathname, therapistMode, openClientRef);
   const openClient = (id: string) => {
-    const r = openClientRoute(pathname, id, clients);
+    const r = openClientRoute(pathname, id);
     if (r) navigate(r.to, { state: r.state });
   };
-  useEffect(() => { // старый числовой адрес карточки → код, без записи в истории; state — для «← Все клиенты»
-    const to = canonicalClientPath(pathname, clients);
-    if (to) navigate(to, { replace: true, state: locState });
-  }, [pathname, clients, navigate, locState]);
   return (
     // display:contents — обёртка не участвует в flex-раскладке canvas
     // (.page/.main--cabinet контент остаётся прямым flex-ребёнком canvas),
