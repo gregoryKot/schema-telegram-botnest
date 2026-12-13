@@ -59,6 +59,7 @@ export const ADMIN_KEY_GATED = new Set([
   'telegram/healthy-adult-admin.controller.ts',
   'telegram/analytics-admin.controller.ts',
   'booking/booking-calendar-admin.controller.ts', // тот же x-admin-key, что booking-admin
+  'booking/booking-slot-step.controller.ts', // шаг начала слотов в админке, тот же x-admin-key
 ]);
 
 export type Classification = 'guarded' | 'admin' | 'public' | 'unknown';

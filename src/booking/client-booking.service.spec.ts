@@ -52,6 +52,7 @@ interface World {
 function make(w: World = {}) {
   const created: Record<string, unknown>[] = [];
   const tx = {
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     $executeRaw: jest.fn(async () => undefined),
     booking: {
       findMany: jest.fn(async () => []),
@@ -95,6 +96,7 @@ function make(w: World = {}) {
     availabilityRule: {
       findMany: jest.fn(async () => w.rules ?? [MONDAY_10_19_MSK]),
     },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: { findMany: jest.fn(async () => []) },
     $transaction: jest.fn(async (fn: any) => fn(tx)),
     booking: { findMany: jest.fn(async () => w.upcoming ?? []) },

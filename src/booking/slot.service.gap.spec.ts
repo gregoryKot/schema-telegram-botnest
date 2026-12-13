@@ -26,6 +26,7 @@ async function slotsWith(
 ) {
   const prisma: any = {
     availabilityRule: { findMany: jest.fn(async () => [RULE]) },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: { findMany: jest.fn(async () => []) },
     booking: { findMany: jest.fn(async () => bookings) },
   };

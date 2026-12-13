@@ -21,6 +21,7 @@ const RULE = {
 function makeService(rules: any[]) {
   const prisma: any = {
     availabilityRule: { findMany: jest.fn(async () => rules) },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: { findMany: jest.fn(async () => []) },
   };
   const assert = (startsAt: Date, durationMin: number) =>
@@ -98,6 +99,7 @@ describe('BookingService.assertWithinAvailability (P-5)', () => {
       const rule = { ...RULE, dayOfWeek: d.getUTCDay() };
       const prisma: any = {
         availabilityRule: { findMany: async () => [rule] },
+        bookingSetting: { findUnique: jest.fn(async () => null) },
         slotOverride: { findMany: async () => [] },
       };
       return assertWithinAvailability(prisma, d, 50, now);
@@ -154,6 +156,7 @@ describe('assertWithinAvailability — только слоты сетки пра
   it('OPEN-оверрайд вне правил проходит с его длиной', async () => {
     const prisma: any = {
       availabilityRule: { findMany: jest.fn(async () => [RULE]) },
+      bookingSetting: { findUnique: jest.fn(async () => null) },
       slotOverride: {
         findMany: jest.fn(async () => [
           {

@@ -16,6 +16,7 @@ function makeService(
     : [];
   let nextId = 100;
   const tx = {
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     $executeRaw: jest.fn(async () => undefined),
     booking: {
       findMany: jest.fn(async ({ where }: any) => {
@@ -34,6 +35,7 @@ function makeService(
   };
   const prisma: any = {
     availabilityRule: { findMany: jest.fn(async () => [RULE, RULE_15]) },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: { findMany: jest.fn(async () => []) },
     $transaction: jest.fn(async (fn: any) => fn(tx)),
     booking: { update: jest.fn(async () => ({})) },

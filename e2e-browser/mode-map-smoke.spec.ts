@@ -90,10 +90,9 @@ test.describe('браузерный smoke: карта режимов', () => {
     api,
   }) => {
     await asTherapist(page, api);
-    api.overrides.set(
-      `GET /api/therapy/mode-maps/${OFFLINE_CLIENT.telegramId}`,
-      [META],
-    );
+    api.overrides.set(`GET /api/therapy/mode-maps/${OFFLINE_CLIENT.urlCode}`, [
+      META,
+    ]);
     api.overrides.set(`GET /api/therapy/mode-maps/map/${META.id}`, MAP);
     api.overrides.set(`PATCH /api/therapy/mode-maps/map/${META.id}`, MAP);
     await page.goto(`/cabinet/${OFFLINE_CLIENT.urlCode}/maps`);
@@ -121,10 +120,9 @@ test.describe('браузерный smoke: карта режимов', () => {
     api,
   }) => {
     await asTherapist(page, api);
-    api.overrides.set(
-      `GET /api/therapy/mode-maps/${OFFLINE_CLIENT.telegramId}`,
-      [META],
-    );
+    api.overrides.set(`GET /api/therapy/mode-maps/${OFFLINE_CLIENT.urlCode}`, [
+      META,
+    ]);
     api.overrides.set(`GET /api/therapy/mode-maps/map/${META.id}`, MAP);
     api.overrides.set(`PATCH /api/therapy/mode-maps/map/${META.id}`, MAP);
     await page.goto(`/cabinet/${OFFLINE_CLIENT.urlCode}/maps`);

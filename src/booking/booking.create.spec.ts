@@ -21,6 +21,7 @@ const LEAD = {
 
 function makeDeps(opts: { lockError?: Error; taken?: boolean } = {}) {
   const tx = {
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     $executeRaw: jest.fn(async () => {
       if (opts.lockError) throw opts.lockError;
       return 1;

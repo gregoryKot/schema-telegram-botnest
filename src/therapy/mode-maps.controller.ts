@@ -15,6 +15,7 @@ import { Request } from 'express';
 import { uid, parseId as parseIdShared } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { ClientRefGuard } from './client-ref.guard';
 import { ModeMapsService } from './mode-maps.service';
 import { AccountService } from '../bot/account.service';
 import { CustomModeDto } from './dto/custom-mode.dto';
@@ -32,7 +33,7 @@ const parseId = (raw: string): number =>
 // Карты режимов терапевта (для клиента) и кастомные режимы, плюс
 // клиентский read-only доступ к своим картам (my-mode-maps).
 @Controller('api/therapy')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class ModeMapsController {
   constructor(
     private readonly modeMapsService: ModeMapsService,

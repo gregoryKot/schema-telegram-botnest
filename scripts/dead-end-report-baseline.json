@@ -234,6 +234,10 @@
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — текст ошибки рядом с выбором пояса и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },
+  "webapp/src/pages/admin/ScheduleSlotStepPicker.tsx::setError": {
+    "status": "exempt",
+    "reason": "админка: экран видит только владелец — текст ошибки рядом с выбором шага и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
+  },
   "webapp/src/pages/admin/calendar/CalendarWeek.tsx::setMutateError": {
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
