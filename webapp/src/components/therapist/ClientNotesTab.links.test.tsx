@@ -12,7 +12,7 @@ vi.mock('../../api', () => ({ api: { trackEvent: vi.fn() }, reportClientError: v
 vi.mock('./guide/useConceptGuide', () => ({ useConceptGuide: () => ({ actions: guide, sheets: null, planFrom: undefined }) }));
 vi.mock('./guide/GuideClientScope', () => ({ DetailGuideScope: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 
-const detail = { clientTasks: [], selectedClient: { telegramId: 7, name: 'Анна' } } as unknown as ClientDetail;
+const detail = { clientTasks: [], selectedClient: { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' } } as unknown as ClientDetail;
 
 beforeEach(() => vi.clearAllMocks());
 

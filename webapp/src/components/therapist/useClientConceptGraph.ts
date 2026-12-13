@@ -45,7 +45,7 @@ export function useClientConceptGraph(
   const image = useConceptGraphImage(graphRef);
   const { source, handlers } = clientConceptLinks(detail);
   const canvas = useOpenConceptCanvas({
-    clientId: detail.selectedClient?.telegramId,
+    clientId: detail.selectedClient?.urlCode,
     source,
     onOpened: onOpenCanvas ?? noop,
   });

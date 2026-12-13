@@ -29,7 +29,7 @@ export function GuideTermScope({ children, ...props }: Props & { children: React
 
 function TermSheets({ detail, onAssign, onOpenJournal, target }: Props & { target: GuideTermRef }) {
   const guide = useConceptGuide({
-    onAssign, tasks: detail.clientTasks, onOpenJournal, plan: { clientId: detail.selectedClient?.telegramId }, client: guideMarkClient(detail.selectedClient),
+    onAssign, tasks: detail.clientTasks, onOpenJournal, plan: { clientId: detail.selectedClient?.urlCode }, client: guideMarkClient(detail.selectedClient),
   });
   const { open, sheets } = useGuideOpen(guide.actions, { from: 'card_term', onPlan: guide.planFrom });
   // Новый объект цели на каждый тап: повторный тап по тому же имени открывает лист снова.

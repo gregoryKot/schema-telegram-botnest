@@ -81,7 +81,7 @@ export function ClientListView({
             <PaperEmpty>Ничего не найдено</PaperEmpty>
           ) : (
             <div className="gr-wrap"><div className="gr-list gr-list--cards"><div className="gr-rows">
-              {filtered.map(client => <ClientCard key={client.telegramId} client={client} today={today} onOpen={openClient} />)}
+              {filtered.map(client => <ClientCard key={client.urlCode} client={client} today={today} onOpen={openClient} />)}
             </div></div></div>
           )}
           <InvitesArchive pending={addClient.pending} />

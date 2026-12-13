@@ -9,7 +9,7 @@ import { CommandPalette } from './CommandPalette';
 import { setScreenShare } from './appShell/screenShareMode';
 
 const CLIENT: TherapyClientSummary = {
-  telegramId: 42, name: 'Иван', clientAlias: null, streak: 3,
+  telegramId: 42, urlCode: 'aaaaaaec', name: 'Иван', clientAlias: null, streak: 3,
   lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
   relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null,
   meetingDays: [], schemaIds: [],

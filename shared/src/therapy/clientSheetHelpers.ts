@@ -10,18 +10,12 @@ import { dateStringMs, dateStringParts } from '../utils/calendarDate';
 import { fmtDate, todayStr } from '../utils/format';
 import { momentDayKey } from '../utils/momentDate';
 import { pluralRu } from '../utils/pluralRu';
-import { isVirtualId } from '../utils/sameId';
-import type { UserId } from '../userId';
 
 export const DAY_NAMES = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 
-/**
- * Офлайн-клиент (без Telegram): бэкенд отдаёт для него отрицательный
- * telegramId (-rel.id). По `name` его не отличить: name у такого клиента —
- * расшифрованное virtualClientName, то есть непустое.
- */
-export function isVirtualClient(c: { telegramId: UserId }): boolean {
-  return isVirtualId(c.telegramId);
+/** Офлайн-клиент (без Telegram): по `name` не отличить, он непустой — признак `offline`. */
+export function isVirtualClient(c: { offline?: boolean }): boolean {
+  return c.offline === true;
 }
 
 /** Срок «в работе» до местного сегодня (дату начала терапевт вводит по своим

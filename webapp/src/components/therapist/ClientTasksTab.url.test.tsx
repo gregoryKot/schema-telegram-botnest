@@ -25,7 +25,7 @@ const task = (id: number, done: boolean): UserTask => ({
   dueDate: '2026-01-10', done: done ? true : null, completedAt: done ? `2026-01-0${id % 9 + 1}T00:00:00.000Z` : null,
 } as unknown as UserTask);
 const tasks = [task(1, false), ...[2, 3, 4, 5, 6].map((id) => task(id, true))];
-const detail = { clientTasks: tasks, setClientTasks: vi.fn(), selectedClient: { telegramId: 7 }, setClientTab: vi.fn() } as unknown as ClientDetail;
+const detail = { clientTasks: tasks, setClientTasks: vi.fn(), selectedClient: { telegramId: 7, urlCode: 'aaaaaaah' }, setClientTab: vi.fn() } as unknown as ClientDetail;
 const tab = (url: string) => render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />, { wrapper: at(url) });
 
 describe('?task= на вкладке «Задания»', () => {

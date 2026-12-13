@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, reportClientError } from '../api';
-import type { TherapyClientSummary, UserId } from '../api';
+import type { TherapyClientSummary } from '../api';
 import { TaskCreateSheet } from './TaskCreateSheet';
 import { ClientLoadFailed } from './therapist/ClientLoadFailed';
 import { OverviewSkeleton } from './therapist/CardSkeleton';
@@ -30,7 +30,7 @@ interface Props {
   view: 'list' | 'client';
   openClientRef?: string | null; // код карточки или старый числовой id из адреса
   onViewChange: (v: 'list' | 'client') => void;
-  onOpenClient?: (id: UserId) => void;
+  onOpenClient?: (code: string) => void;
   onClose: () => void;
   backHandlerRef?: React.MutableRefObject<() => void>;
   onClientsChange?: (clients: TherapyClientSummary[]) => void;
@@ -152,11 +152,11 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
               <ClientConceptTab detail={detail} onOpenCanvas={(id) => { setCanvasMapId(id); openObject('mode_map', id); detail.setClientTab('mode_map'); }} onAssign={openAssign} onOpenJournal={openJournal} />
             )}
 
-            {clientTab === 'plan' && <ClientPlanTab key={String(selectedClient.telegramId)} selectedClient={selectedClient} detail={detail} onOpenSession={openSession} />}
+            {clientTab === 'plan' && <ClientPlanTab key={String(selectedClient.urlCode)} selectedClient={selectedClient} detail={detail} onOpenSession={openSession} />}
             {/* ── MODE MAP — keep mounted to preserve React Flow state across tab switches */}
             {selectedClient != null && clientTab === 'mode_map' && (
               <div style={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                <ModeMapTab key={`${selectedClient.telegramId}-${canvasMapId}`} clientId={selectedClient.telegramId} initialMapId={canvasMapId ?? undefined} />
+                <ModeMapTab key={`${selectedClient.urlCode}-${canvasMapId}`} clientId={selectedClient.urlCode} initialMapId={canvasMapId ?? undefined} />
               </div>
             )}
 
@@ -205,7 +205,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
       {/* ── ASSIGN TASK MODAL ─────────────────────────────────────────────────── */}
       {showAssign && selectedClient && (
         <TaskCreateSheet
-          clientId={selectedClient.telegramId}
+          clientId={selectedClient.urlCode} clientOffline={selectedClient.offline}
           clientName={clientDisplayName(selectedClient)}
           defaultType={assignPreset?.type}
           defaultText={assignPreset?.text} defaultCatalogId={assignPreset?.catalogId} assignOrigin={assignPreset?.origin}

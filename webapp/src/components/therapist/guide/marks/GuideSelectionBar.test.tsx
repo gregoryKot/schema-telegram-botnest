@@ -51,7 +51,7 @@ beforeEach(() => {
   h.getGuideMarks.mockResolvedValue({ marks: [] });
   h.getGuideMarkClients.mockResolvedValue({ clientIds: [] });
   h.saveGuideMark.mockResolvedValue({ mark: { id: 1, clientId: '11', address: ADDRESS, note: null, snapshot: 'Вторая фраза.', fragment: true, createdAt: '', updatedAt: '' }, created: true });
-  h.getTherapyClients.mockResolvedValue([{ telegramId: 11, name: 'Анна', clientAlias: null }]);
+  h.getTherapyClients.mockResolvedValue([{ telegramId: 11, urlCode: 'aaaaaabb', name: 'Анна', clientAlias: null }]);
 });
 
 describe('«Про клиента» для выделенного текста', () => {
@@ -71,7 +71,7 @@ describe('«Про клиента» для выделенного текста',
     fireEvent.change(await screen.findByLabelText('Как это у клиента'), { target: { value: 'про маму' } });
     fireEvent.click(screen.getByRole('button', { name: 'Отметить' }));
     expect(await screen.findByText('Отмечено у Анна')).toBeTruthy();
-    expect(h.saveGuideMark).toHaveBeenCalledWith(11, { address: ADDRESS, snapshot: 'Вторая фраза.', note: 'про маму', fragment: true });
+    expect(h.saveGuideMark).toHaveBeenCalledWith('aaaaaabb', { address: ADDRESS, snapshot: 'Вторая фраза.', note: 'про маму', fragment: true });
     expect(h.getGuideMarkClients).not.toHaveBeenCalled();
   });
 });

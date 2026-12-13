@@ -11,7 +11,6 @@ import type {
   GratitudeDiaryEntry,
 } from '../types';
 import type {
-  UserId,
   UserSettings,
   StreakData,
   Achievement,
@@ -29,7 +28,6 @@ import {
   type TherapyInvite,
 } from '../therapy/therapyInvites';
 import { createTherapistClientApi } from '../therapy/therapistClientApi';
-import { withClientCodeOf } from '../therapy/clientCodes';
 import type {
   UserSchemaNote,
   UserModeNote,
@@ -215,10 +213,10 @@ export const buildSharedApi = (t: ApiTransport) => ({
     targetDays?: number;
     needId?: string;
     dueDate?: string;
-    clientId?: UserId;
+    clientId?: string;
     /** id записи справочника заданий (shared/tasks/catalog). */
     catalogId?: string;
-  }) => t.postJson<UserTask>('/api/therapy/tasks', withClientCodeOf(body)),
+  }) => t.postJson<UserTask>('/api/therapy/tasks', body),
   getTasks: () => t.get<UserTask[]>('/api/therapy/tasks'),
   getTaskHistory: () => t.get<UserTask[]>('/api/therapy/tasks/history'),
   completeTask: (id: number, done: boolean) =>

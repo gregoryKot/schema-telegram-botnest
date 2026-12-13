@@ -5,7 +5,6 @@
 // КОПИНГИ», «Переключение режимов» не уходило вовсе, а пустой концепт давал
 // пустую строку — кнопка молчала. Подписи полей теперь из CONCEPT_FIELDS (та
 // же таблица рисует форму), пустоту видно заранее — isConceptEmpty.
-import type { UserId } from '../userId';
 import { getModeById, getSchemaById } from '../schemaTherapy/schemaTherapyData';
 import { fmtDate, todayStr } from '../utils/format';
 import { momentDayKey } from '../utils/momentDate';
@@ -18,7 +17,7 @@ type Concept = Partial<ClientConceptualizationBase>;
 
 export interface ConceptExportInput {
   client: {
-    telegramId: UserId;
+    urlCode: string;
     name?: string | null;
     clientAlias?: string | null;
   } | null;

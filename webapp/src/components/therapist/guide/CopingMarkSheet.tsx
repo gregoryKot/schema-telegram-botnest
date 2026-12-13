@@ -47,7 +47,7 @@ function CopingClientList({ cell, onPick }: { cell: CopingCell; onPick: (c: Pick
   useEffect(() => {
     let alive = true;
     api.getTherapyClients().then((l) => { if (alive) setClients(l); }, () => { if (alive) setClients(null); });
-    api.getGuideMarkClients(copingAddress(cell)).then((r) => { if (alive) setMarked(r.clientIds); }, () => {});
+    api.getGuideMarkClients(copingAddress(cell)).then((r) => { if (alive) setMarked(r.clientCodes); }, () => {});
     return () => { alive = false; };
   }, [cell]);
   return (
@@ -62,9 +62,9 @@ function CopingClientList({ cell, onPick }: { cell: CopingCell; onPick: (c: Pick
       )}
       {clients && filterClients(clients, query).map((c) => {
         const name = clientDisplayName(c);
-        const already = marked.includes(String(c.telegramId));
+        const already = marked.includes(c.urlCode);
         return (
-          <button key={String(c.telegramId)} type="button" className="ds-btn ds-btn--secondary cm-client" onClick={() => onPick({ id: c.telegramId, name })}>
+          <button key={c.urlCode} type="button" className="ds-btn ds-btn--secondary cm-client" onClick={() => onPick({ id: c.urlCode, name })}>
             <span>{name}</span>{already && <span className="ds-sub cm-already">уже отмечено</span>}
           </button>
         );

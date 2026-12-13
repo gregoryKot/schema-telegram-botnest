@@ -34,7 +34,7 @@ export function OfflineInviteCard({ selectedClient }: Props) {
       setSubmitting(true);
       setError('');
       try {
-        await api.createOfflineClientInvite(selectedClient.telegramId);
+        await api.createOfflineClientInvite(selectedClient.urlCode);
         pending.reload();
       } catch (e: unknown) {
         setError(inviteCreateErrorText(e, tr));

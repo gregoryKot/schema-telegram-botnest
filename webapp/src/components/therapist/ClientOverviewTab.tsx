@@ -32,11 +32,11 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
   const openObject = useOpenCardObject();
   const goals = (localConcept.goals || concept?.goals) as string | undefined;
   const [memoOpen] = useMemoOpen(selectedClient, detail);
-  const planItems = usePlanItems(selectedClient.telegramId);
+  const planItems = usePlanItems(selectedClient.urlCode);
   const plan = planBlock(planItems.items, planItems.failed);
-  const path = overviewPathText(usePath(selectedClient.telegramId).path, todayStr());
+  const path = overviewPathText(usePath(selectedClient.urlCode).path, todayStr());
   const isEmpty = isOverviewEmpty({ goals: !!goals, schemas: activeSchemaIds.length, modes: activeModeIds.length, notes: notes.length, diary: clientDiary.length, tasks: clientTasks.length, plan });
-  const memo = <ClientMemoCard key={String(selectedClient.telegramId)} client={selectedClient} detail={detail} open={memoOpen} />;
+  const memo = <ClientMemoCard key={String(selectedClient.urlCode)} client={selectedClient} detail={detail} open={memoOpen} />;
 
   return (
     <div className="ds-page tk-ov">

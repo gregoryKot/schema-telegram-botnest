@@ -15,9 +15,9 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock('../../api', () => ({ api: h, reportClientError: vi.fn() }));
 
-const clientRow = { telegramId: 7, name: 'Анна' };
-const secondRow = { telegramId: 8, name: 'Борис' };
-const index = { clients: [{ clientId: '7', modeIds: ['vulnerable_child'], schemaIds: ['failure'], concernIds: ['bpd'] }, { clientId: '8', modeIds: ['vulnerable_child'], schemaIds: [], concernIds: [] }] };
+const clientRow = { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' };
+const secondRow = { telegramId: 8, urlCode: 'aaaaaaaj', name: 'Борис' };
+const index = { clients: [{ urlCode: 'aaaaaaah', modeIds: ['vulnerable_child'], schemaIds: ['failure'], concernIds: ['bpd'] }, { urlCode: 'aaaaaaaj', modeIds: ['vulnerable_child'], schemaIds: [], concernIds: [] }] };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -25,16 +25,16 @@ beforeEach(() => {
   h.getTherapyClients.mockResolvedValue([clientRow]);
   h.getGuideMarks.mockResolvedValue({ marks: [] });
   // Сервер-фейк: списки клиента из индекса, «добавить» и «убрать» меняют их и отвечают концептуализацией.
-  const server = new Map(index.clients.map((c) => [c.clientId, { modeIds: [...c.modeIds], schemaIds: [...c.schemaIds], concernIds: [...c.concernIds] }]));
+  const server = new Map(index.clients.map((c) => [c.urlCode, { modeIds: [...c.modeIds], schemaIds: [...c.schemaIds], concernIds: [...c.concernIds] }]));
   type Lists = { modeIds: string[]; schemaIds: string[]; concernIds: string[] };
-  const write = (op: 'add' | 'remove') => async (id: number, body: Partial<Lists>) => {
-    const cur = server.get(String(id)) ?? { modeIds: [], schemaIds: [], concernIds: [] };
+  const write = (op: 'add' | 'remove') => async (code: string, body: Partial<Lists>) => {
+    const cur = server.get(code) ?? { modeIds: [], schemaIds: [], concernIds: [] };
     const next = { ...cur };
     for (const f of ['modeIds', 'schemaIds', 'concernIds'] as const) {
       const ids = body[f] ?? [];
       next[f] = op === 'add' ? [...new Set([...cur[f], ...ids])] : cur[f].filter((x) => !ids.includes(x));
     }
-    server.set(String(id), next);
+    server.set(code, next);
     return next;
   };
   h.appendConceptualization.mockImplementation(write('add'));
@@ -108,7 +108,7 @@ describe('блок «У клиентов» в «Справочнике»', () =>
     const block = await screen.findByRole('region', { name: 'У клиентов' });
     fireEvent.click(within(block).getByRole('button', { name: '+ Добавить клиенту' }));
     fireEvent.click(await screen.findByRole('button', { name: /Борис/ }));
-    await waitFor(() => expect(h.appendConceptualization).toHaveBeenCalledWith(8, { modeIds: ['healthy_adult'] }));
+    await waitFor(() => expect(h.appendConceptualization).toHaveBeenCalledWith('aaaaaaaj', { modeIds: ['healthy_adult'] }));
     expect(h.trackEvent).toHaveBeenCalledWith('guide_concept_add', { kind: 'mode', from: 'clients_block' });
     await waitFor(() => expect(within(screen.getByRole('region', { name: 'У клиентов' })).getByRole('button', { name: 'Борис' })).toBeTruthy());
   });
@@ -132,7 +132,7 @@ describe('блок «У клиентов» в «Справочнике»', () =>
     const row = schemas.getAllByRole('button').find((b) => b.classList.contains('ds-list-row') && !b.querySelector('.gd-client-tag'))!;
     fireEvent.click(row);
     fireEvent.click(await screen.findByRole('button', { name: 'Добавить в концептуализацию' }));
-    await waitFor(() => expect(h.appendConceptualization).toHaveBeenCalledWith(7, { schemaIds: [expect.any(String)] }));
+    await waitFor(() => expect(h.appendConceptualization).toHaveBeenCalledWith('aaaaaaah', { schemaIds: [expect.any(String)] }));
     expect(h.trackEvent).toHaveBeenCalledWith('guide_concept_add', { kind: 'schema', from: 'badge' });
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Добавить в концептуализацию' })).toBeNull());
     expect(screen.getAllByText('Есть в концептуализации Анна')).toHaveLength(1);
@@ -148,15 +148,15 @@ describe('блок «У клиентов» в «Справочнике»', () =>
     fireEvent.click(within(await screen.findByRole('region', { name: 'У клиентов' })).getByRole('button', { name: '+ Добавить клиенту' }));
     fireEvent.click(await screen.findByRole('button', { name: /Борис/ }));
     await waitFor(() => expect(within(screen.getByRole('region', { name: 'У клиентов' })).getByRole('button', { name: 'Борис' })).toBeTruthy());
-    expect(seen).toEqual([{ clientId: 8, concept: expect.objectContaining({ modeIds: ['vulnerable_child', 'healthy_adult'] }) }]);
+    expect(seen).toEqual([{ clientId: 'aaaaaaaj', concept: expect.objectContaining({ modeIds: ['vulnerable_child', 'healthy_adult'] }) }]);
     await waitFor(() => expect(screen.queryByText('Кому добавить')).toBeNull());
     fireEvent.click(within(screen.getByRole('region', { name: 'У клиентов' })).getByRole('button', { name: 'Убрать у клиента' }));
     const sheet = (await screen.findByText('У кого убрать')).closest('.gd-page') as HTMLElement;
     fireEvent.click(within(sheet).getByRole('button', { name: /Борис/ }));
-    await waitFor(() => expect(h.removeFromConceptualization).toHaveBeenCalledWith(8, { modeIds: ['healthy_adult'] }));
+    await waitFor(() => expect(h.removeFromConceptualization).toHaveBeenCalledWith('aaaaaaaj', { modeIds: ['healthy_adult'] }));
     expect(h.trackEvent).toHaveBeenCalledWith('guide_concept_remove', { kind: 'mode', from: 'clients_block' });
     await waitFor(() => expect(within(screen.getByRole('region', { name: 'У клиентов' })).queryByRole('button', { name: 'Борис' })).toBeNull());
-    expect(seen[1]).toEqual({ clientId: 8, concept: expect.objectContaining({ modeIds: ['vulnerable_child'] }) });
+    expect(seen[1]).toEqual({ clientId: 'aaaaaaaj', concept: expect.objectContaining({ modeIds: ['vulnerable_child'] }) });
     window.removeEventListener(CONCEPT_APPENDED_EVENT, on);
   });
 
@@ -165,7 +165,7 @@ describe('блок «У клиентов» в «Справочнике»', () =>
     await openMode('Уязвимый Ребёнок');
     fireEvent.click(await screen.findByRole('button', { name: 'Анна' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Убрать из концептуализации' }));
-    await waitFor(() => expect(h.removeFromConceptualization).toHaveBeenCalledWith(7, { modeIds: ['vulnerable_child'] }));
+    await waitFor(() => expect(h.removeFromConceptualization).toHaveBeenCalledWith('aaaaaaah', { modeIds: ['vulnerable_child'] }));
     expect(h.trackEvent).toHaveBeenCalledWith('guide_concept_remove', { kind: 'mode', from: 'badge' });
     expect(await screen.findByRole('button', { name: 'Добавить в концептуализацию' })).toBeTruthy();
     expect(screen.queryByText('Есть в концептуализации Анна')).toBeNull();
@@ -192,7 +192,7 @@ describe('блок «У клиентов» в «Справочнике»', () =>
     expect(screen.getByText('Есть в концептуализации Анна')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'У клиентов' })).toBeNull();
     expect(h.trackEvent).toHaveBeenCalledWith('guide_client_context_open', { from: 'guide_clients', kind: 'mode' });
-    await waitFor(() => expect(h.getGuideMarks).toHaveBeenCalledWith(7));
+    await waitFor(() => expect(h.getGuideMarks).toHaveBeenCalledWith('aaaaaaah'));
     const leave = screen.getByRole('button', { name: 'Выйти из контекста клиента' });
     expect(leave.textContent).toBe('Выйти'); // не «×»: его принимали за «удалить у клиента»
     fireEvent.click(leave);
