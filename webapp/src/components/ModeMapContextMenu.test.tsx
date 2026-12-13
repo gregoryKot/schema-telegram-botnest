@@ -56,3 +56,30 @@ describe('ModeMapContextMenu', () => {
     expect(onClose).toHaveBeenCalled();
   });
 });
+
+describe('ModeMapContextMenu: фокус', () => {
+  const items = [{ label: 'Один', onClick: vi.fn() }, { label: 'Два', onClick: vi.fn() }];
+
+  it('фокус встаёт на первый пункт, Tab и Shift+Tab ходят по кругу по пунктам', () => {
+    render(<ModeMapContextMenu x={0} y={0} items={items} onClose={vi.fn()} />);
+    const [a, b] = screen.getAllByRole('menuitem');
+    expect(document.activeElement).toBe(a);
+    fireEvent.keyDown(a, { key: 'Tab' });
+    expect(document.activeElement).toBe(b);
+    fireEvent.keyDown(b, { key: 'Tab' });
+    expect(document.activeElement).toBe(a);
+    fireEvent.keyDown(a, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(b);
+  });
+
+  it('после закрытия фокус возвращается туда, откуда меню открыли', () => {
+    const opener = document.createElement('button');
+    document.body.appendChild(opener);
+    opener.focus();
+    const { unmount } = render(<ModeMapContextMenu x={0} y={0} items={items} onClose={vi.fn()} />);
+    expect(document.activeElement).not.toBe(opener);
+    unmount();
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+});
