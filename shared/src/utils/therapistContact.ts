@@ -95,11 +95,11 @@ export function contactCta(
  * терапевту» бывшему терапевту — кэш чистил только следующий старт).
  */
 export function cacheClientRelation(
-  rel: { partnerId: UserId | null; partnerName?: string | null } | null,
+  rel: { therapistChatUrl?: string | null; partnerName?: string | null } | null,
 ): void {
   cacheTherapistContact({
     role: 'CLIENT',
-    partnerId: rel?.partnerId ?? null,
+    chatUrl: rel ? (rel.therapistChatUrl ?? null) : undefined,
     partnerName: rel?.partnerName ?? null,
     myId: null,
     myName: null,
@@ -109,7 +109,8 @@ export function cacheClientRelation(
 /** Call from App.tsx after profile + relation are loaded. */
 export function cacheTherapistContact(opts: {
   role: 'CLIENT' | 'THERAPIST';
-  partnerId: UserId | null;
+  /** Связь клиента: ссылка на чат от сервера (null — чата нет); undefined — терапевта нет. */
+  chatUrl?: string | null;
   partnerName: string | null;
   myId: number | null;
   myName: string | null;
@@ -123,13 +124,10 @@ export function cacheTherapistContact(opts: {
     );
     localStorage.setItem('therapy_contact_name', 'вам');
     localStorage.setItem('therapy_is_therapist', '1');
-  } else if (opts.partnerId) {
-    // Client with linked therapist. Личные имена не сохраняем. Терапевт с
-    // веб-аккаунтом — канала нет: пустая строка, а не tg:// на веб-номер.
-    localStorage.setItem(
-      'therapy_contact_url',
-      telegramChatUrl(opts.partnerId) ?? '',
-    );
+  } else if (opts.chatUrl !== undefined) {
+    // Client with linked therapist. Личные имена не сохраняем. Ссылку на чат
+    // собирает сервер (Т8: id терапевта не отдаётся); нет Telegram — пустая строка.
+    localStorage.setItem('therapy_contact_url', opts.chatUrl ?? '');
     localStorage.setItem('therapy_contact_name', 'терапевту');
     localStorage.removeItem('therapy_is_therapist');
   } else {

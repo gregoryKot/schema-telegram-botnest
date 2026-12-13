@@ -12,7 +12,7 @@ const render = (ui: Parameters<typeof rtlRender>[0]) => rtlRender(ui, { wrapper:
 afterEach(cleanup);
 
 const task = (id: number, over: Partial<UserTask>): UserTask => ({
-  id, userId: 1, assignedBy: 2, type: 'custom', text: `задание ${id}`, targetDays: null, needId: null,
+  id, assignedBy: 2, type: 'custom', text: `задание ${id}`, targetDays: null, needId: null,
   dueDate: null, done: null, completedAt: null, createdAt: '2026-10-01T10:00:00Z', ...over,
 });
 const client = (telegramId: number): TherapyClientSummary => ({

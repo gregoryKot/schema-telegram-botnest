@@ -51,7 +51,7 @@ export function ClientTasksTab({ detail, onAssign, takeJournalFocus, onOpenSessi
 
   const row = (t: UserTask) => (
     <ClientTaskRow key={t.id} task={t} today={today} focus={t.id === focusId} planItem={planItems.get(t.id)} onOpenPlan={() => setClientTab('plan')}
-      busy={actions.busyId === t.id} onMarkDone={() => void actions.markDone(t.id)} onDelete={() => setConfirmDelete(t)} />
+      busy={actions.busyId === t.id} offline={offline} onMarkDone={() => void actions.markDone(t.id)} onDelete={() => setConfirmDelete(t)} />
   );
 
   return (

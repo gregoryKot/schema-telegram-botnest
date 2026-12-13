@@ -32,7 +32,6 @@ export async function getRelationInfo(
       role: 'therapist',
       status: 'active',
       partnerName: asTherapist.client?.firstName ?? null,
-      partnerId: asTherapist.clientId ?? null,
       code: asTherapist.code,
       nextSession: null,
       meetingDays: [],

@@ -57,7 +57,7 @@ describe('MyTherapistSection — бывший терапевт', () => {
 
   it('терапевт подключён — бывшего не спрашиваем и не показываем', () => {
     const active: TherapyRelationInfo = {
-      role: 'client', status: 'active', partnerName: 'Мария', partnerId: 9, code: 'ABC', nextSession: null,
+      role: 'client', status: 'active', partnerName: 'Мария', code: 'ABC', nextSession: null,
     };
     render(<MyTherapistSection rel={rel(active)} settings={settings} patch={patch} />);
     expect(screen.getByText('Терапевт: Мария')).toBeTruthy();
@@ -67,7 +67,7 @@ describe('MyTherapistSection — бывший терапевт', () => {
 });
 
 const ACTIVE: TherapyRelationInfo = {
-  role: 'client', status: 'active', partnerName: 'Анна Терапевт', partnerId: 9, code: 'ABC', nextSession: null,
+  role: 'client', status: 'active', partnerName: 'Анна Терапевт', code: 'ABC', nextSession: null,
 };
 
 // Инцидент 2026-10-26 (QA на стенде): поле пускало 8 знаков при коде из 12,
