@@ -13,6 +13,6 @@ describe('suppressCronStart', () => {
     restore();
     job.start();
     expect(job.isActive).toBe(true);
-    job.stop();
+    void job.stop();
   });
 });
