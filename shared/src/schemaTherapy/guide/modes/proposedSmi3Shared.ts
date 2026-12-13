@@ -67,9 +67,7 @@ const fromMode = ({
 
 /** Раздел режима SMI-3: суть — по табл. 1, работа — в разделе схемы или из раздела базового режима. */
 export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
-  const modes = new Map(
-    MODE_BUILDERS.flatMap((b) => b(tr)).map((m) => [m.modeId, m]),
-  );
+  const modes = new Map(MODE_BUILDERS.flatMap((b) => b(tr)).map((m) => [m.modeId, m]));
   return specs.map(({ modeId, kind, baseModeId, more = [], cite }) => {
     const schemaIds = schemaIdsOf(tr, modeId);
     const names = schemaIds.map((id) => `«${schemaName(id)}»`).join(', ');
@@ -83,10 +81,7 @@ export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
         : 'Работу с ним источник не описывает.';
     const linked = schemaIds.length > 1 ? 'связанные схемы' : 'связанная схема';
     const inversion = kind.includes('инверсия');
-    const tail =
-      inversion && (base || official)
-        ? ' Работа — с лежащей под режимом схемой, а не с поведением инверсии.'
-        : '';
+    const tail = inversion && (base || official) ? ' Работа — с лежащей под режимом схемой, а не с поведением инверсии.' : '';
     const what = `${kind[0].toUpperCase()}${kind.slice(1)} из переформулированной модели Арнтца и соавторов (2021); ${linked} — ${names}. Предложенный режим: в официальный список режимов Янга как отдельный не входит; это одна из шкал опросника SMI-3 [Мамали, 2026]. Табл. 1 даёт только название, вид и связанные схемы, определения режима в ней нет. ${from}${tail}`;
     const first = `«${schemaName(schemaIds[0])}»`;
     const needLine =
