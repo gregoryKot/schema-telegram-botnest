@@ -4,6 +4,7 @@ import { buildOwnerVcalendar, OwnerCalEvent } from './caldav-owner-event';
 import { discoverCalendarUrl, listCalendars } from './caldav-discovery';
 import { busyQueryXml, Interval } from './caldav-busy';
 import { readBusy } from './caldav-busy-read';
+import { netDetail } from './caldav-fetch-error';
 import { calDavHealth } from './caldav-health';
 import { onEmptyCalendars } from './caldav-empty-guard';
 import { BusyCache } from './caldav-busy-cache';
@@ -64,7 +65,7 @@ export class CalDavService {
           return url;
         })
         .catch((e) => {
-          this.logger.error(`CalDAV discovery failed: ${(e as Error).message}`);
+          this.logger.error(`CalDAV discovery failed: ${netDetail(e)}`);
           return null;
         }),
     (url) => !url,
@@ -117,9 +118,7 @@ export class CalDavService {
           return cals.map((c) => c.url);
         })
         .catch((e) => {
-          this.logger.error(
-            `CalDAV calendar list failed: ${(e as Error).message}`,
-          );
+          this.logger.error(`CalDAV calendar list failed: ${netDetail(e)}`);
           return [] as string[];
         }),
     (urls) => !urls.length,
@@ -143,9 +142,20 @@ export class CalDavService {
     if (!urls.length) return onEmptyCalendars();
     const body = busyQueryXml(from, to);
     const all: Interval[] = [];
-    const results = await Promise.all(
-      urls.map((url) => readBusy(url, this.auth, body)),
-    );
+    const read = (list: string[]) =>
+      Promise.all(list.map((url) => readBusy(url, this.auth, body)));
+    let results = await read(urls);
+    if (
+      !this.configuredBase &&
+      results.some((r) => !r.ok && r.kind === 'network')
+    ) {
+      // Адреса из discovery живут на партиционном хосте (pNN-caldav.icloud.com),
+      // iCloud его меняет — сетевой сбой = заново discovery и одно повторное чтение.
+      this.getBusyUrls.reset();
+      this.discover.reset();
+      const fresh = await this.getBusyUrls();
+      if (fresh.length) results = await read(fresh);
+    }
     // Сбой хотя бы одного календаря = чтение неполное: слоты покажутся
     // поверх личных встреч. Алерт — по смене состояния (caldav-health.ts),
     // а не на каждый запрос; warn остаётся для лога.
