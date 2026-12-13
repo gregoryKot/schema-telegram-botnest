@@ -13,12 +13,12 @@
 //     --testRegex 'e2e-support/live-stand\.ts$'
 //   (cd webapp && VITE_BOT_USERNAME=SchemeHappensBot npx vite build && npx vite preview --config vite.live.config.ts)
 //   PW_CHROMIUM_PATH=<путь к Chromium, если ревизия не совпадает> npx playwright test -c e2e-browser/live/playwright.config.ts
-//   остановить стенд: touch /tmp/stand.stop
+//   остановить стенд: touch /tmp/stand.stop; потолок жизни 2 ч, меняется STAND_MAX_MS
 import { join } from 'path';
 import { createServer } from 'http';
 import { buildTestApp } from './build-test-app';
 import { CONSENT_VERSION } from '../../e2e-browser/support/consentVersion';
-import { waitForStop } from './stand-watch';
+import { waitForStop } from '../../src/test-support/stand-watch';
 import { cleanupOwnershipFixtures } from './cleanup-fixtures';
 import { AuthService } from '../../src/auth/auth.service';
 import { REFRESH_COOKIE } from '../../src/auth/auth-http.util';

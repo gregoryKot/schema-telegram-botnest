@@ -1,6 +1,6 @@
 // Ожидание стоп-файла стендом live-stand.ts: падает громко, если база пропала или вышел срок.
 import { existsSync } from 'fs';
-import type { PrismaService } from '../../src/prisma/prisma.service';
+import type { PrismaService } from '../prisma/prisma.service';
 
 export async function waitForStop(
   prisma: Pick<PrismaService, '$queryRaw'>,
