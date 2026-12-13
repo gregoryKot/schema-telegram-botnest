@@ -77,13 +77,17 @@ export function smi3Sections(tr: Tr, specs: Smi3Spec[]): ModeGuide[] {
     if (baseModeId && !base) throw new Error(`нет раздела для ${modeId}`);
     const official = !getProposedSchemaById(schemaIds[0]);
     const from = base
-      ? `работа — как с режимом ${getModeById(base.modeId)?.name}`
+      ? `Работа — как с режимом ${getModeById(base.modeId)?.name}.`
       : official
-        ? 'работа идёт со схемой, её раздел — в «Связано»'
-        : 'работы для него источник не описывает';
+        ? 'Работа идёт со схемой, её раздел — в «Связано».'
+        : 'Работу с ним источник не описывает.';
     const linked = schemaIds.length > 1 ? 'связанные схемы' : 'связанная схема';
     const inversion = kind.includes('инверсия');
-    const what = `${kind[0].toUpperCase()}${kind.slice(1)} в переформулированной модели Арнтца и соавторов (2021), ${linked} — ${names}; вошёл в опросник SMI-3 [Мамали, 2026]. Определения в табл. 1 нет: ${from}.${inversion ? ' Работа — с лежащей под режимом схемой, не с поведением инверсии.' : ''}`;
+    const tail =
+      inversion && (base || official)
+        ? ' Работа — с лежащей под режимом схемой, а не с поведением инверсии.'
+        : '';
+    const what = `${kind[0].toUpperCase()}${kind.slice(1)} из переформулированной модели Арнтца и соавторов (2021); ${linked} — ${names}. В официальный список режимов Янга он не входит: это одна из шкал опросника SMI-3 [Мамали, 2026]. Табл. 1 даёт только название, вид и связанные схемы, определения режима в ней нет. ${from}${tail}`;
     const first = `«${schemaName(schemaIds[0])}»`;
     const needLine =
       !base && official
