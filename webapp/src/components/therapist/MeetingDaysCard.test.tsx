@@ -10,7 +10,7 @@ import { makeClientDetail } from './clientDetail.test-helpers';
 
 afterEach(cleanup);
 
-const client = (meetingDays: number[]) => ({ telegramId: 1, meetingDays }) as unknown as TherapyClientSummary;
+const client = (meetingDays: number[]) => ({ telegramId: 1, urlCode: 'aaaaaaab', meetingDays }) as unknown as TherapyClientSummary;
 const detailOf = (o: { save?: ClientDetail['saveSessionInfo']; saving?: boolean; error?: string } = {}) =>
   makeClientDetail({
     saveSessionInfo: o.save ?? vi.fn().mockResolvedValue(true),

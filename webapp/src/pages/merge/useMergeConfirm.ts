@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { clearApiCache } from '../../../../shared/src/api/apiCache';
-import { forgetClientCodes } from '../../../../shared/src/therapy/clientCodes';
 import { useAuth } from '../../auth/authContext';
 import { useTr } from '../../utils/addressForm';
 import { codeRejectedText } from './codeRejectedText';
@@ -57,7 +56,6 @@ export function useMergeConfirm(token: string) {
       // Данные другого аккаунта переехали на текущий userId — старый кеш
       // (списки без перенесённых записей) обязан уйти вместе с ним.
       clearApiCache();
-      forgetClientCodes();
       navigate('/account', { replace: true });
     } catch (e) {
       setError(humanizeThrown(e, MERGE_FAILED));

@@ -1,5 +1,5 @@
 import { createContext } from 'react';
-import type { TherapyClientSummary, UserId } from '../../../api';
+import type { TherapyClientSummary } from '../../../api';
 import type { GuideMarkClient } from './marks/useClientGuideMarks';
 import type { GuideArticleKind } from '../../../../../shared/src/schemaTherapy/guide/address/addressFormat';
 
@@ -17,9 +17,9 @@ export interface GuideClientsPick {
   /** Все клиенты терапевта («Добавить клиенту»); пока не пришли или их нет — пусто. */
   roster: readonly TherapyClientSummary[];
   /** Дописывает запись в концептуализацию клиента; ошибка — отказ промиса. */
-  add: (clientId: UserId, kind: GuideEntryKind, id: string, from: 'badge' | 'clients_block') => Promise<void>;
+  add: (clientId: string, kind: GuideEntryKind, id: string, from: 'badge' | 'clients_block') => Promise<void>;
   /** Снимает запись из концептуализации клиента; ошибка — отказ промиса. */
-  remove: (clientId: UserId, kind: GuideEntryKind, id: string, from: 'badge' | 'clients_block') => Promise<void>;
+  remove: (clientId: string, kind: GuideEntryKind, id: string, from: 'badge' | 'clients_block') => Promise<void>;
 }
 
 export const GuideClientsPickContext = createContext<GuideClientsPick | null>(null);

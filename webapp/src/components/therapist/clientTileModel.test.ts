@@ -7,14 +7,14 @@ const TODAY = '2026-12-04'; // пятница, местный день тера�
 
 function client(over: Partial<TherapyClientSummary>): TherapyClientSummary {
   return {
-    telegramId: 1, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: '2026-12-03', daysSinceActive: 1,
+    telegramId: 1, urlCode: 'aaaaaaab', name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: '2026-12-03', daysSinceActive: 1,
     todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01', therapyStartDate: null,
     nextSession: null, meetingDays: [], schemaIds: [], ...over,
   };
 }
 const silent = (n: number | null, over: Partial<TherapyClientSummary> = {}) =>
   client({ lastActiveDate: n == null ? null : '2026-11-25', daysSinceActive: n, ...over });
-const offline = (over: Partial<TherapyClientSummary> = {}) => client({ telegramId: -5, ...over });
+const offline = (over: Partial<TherapyClientSummary> = {}) => client({ telegramId: -5, urlCode: 'nnnnnnnf', offline: true, ...over });
 
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 11, 4, 9, 0)); });
 afterEach(() => { vi.useRealTimers(); });
@@ -51,7 +51,7 @@ describe('«Сегодня»', () => {
   it('«Остальные клиенты» — без сессий сегодня и без требующих внимания; офлайн без встречи остаётся', () => {
     const anna = client({ nextSession: `${TODAY}T11:00` });
     const olga = silent(9);
-    const dima = client({ telegramId: 2, nextSession: '2026-12-09T16:00' });
+    const dima = client({ telegramId: 2, urlCode: 'aaaaaaac', nextSession: '2026-12-09T16:00' });
     const sergey = offline();
     expect(todayRest([anna, olga, dima, sergey])).toEqual([dima, sergey]);
   });

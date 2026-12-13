@@ -27,7 +27,7 @@ export const OFFLINE_CLIENT = {
   memo: null,
   schemaIds: [],
 };
-// В пути сайт адресует клиента кодом карточки (Т8, shared/src/therapy/clientCodes.ts).
+// В пути сайт адресует клиента кодом карточки (`urlCode`).
 const ref = OFFLINE_CLIENT.urlCode;
 
 // Ответы терапевту поверх FIXTURES чистого клиента: роль, список из офлайн-клиента, ручки его
