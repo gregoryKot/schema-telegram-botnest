@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { api, type BookingSlot, type SessionOption } from '../api';
 import { BookingErrorNote } from './BookingErrorNote';
 import { Btn } from './landing-kit';
-import { handleBookingFailure } from './bookingFailure';
+import { CALENDAR_DOWN_LEAD, handleBookingFailure } from './bookingFailure';
 import { leadSource } from '../utils/leadSource';
 import { dropUrlParam } from '../utils/dropUrlParam';
 import { scrollIntoViewSafe } from '../../../shared/src/utils/scrollIntoView';
@@ -48,7 +48,7 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
   const [consents, setConsents] = useState(NO_CONSENTS); // оферта и ПДн — две отметки (ч. 1 ст. 9 152-ФЗ)
   const [confirmNotice, setConfirmNotice] = useState(false); // переживает переключение формата: ответ на тот же текст
   const [returning, setReturning] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error' | 'taken' | 'payment_fail' | 'await_payment'>(() => {
+  const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error' | 'taken' | 'calendar' | 'payment_fail' | 'await_payment'>(() => {
     // Начальный статус выводится из ?payment= на маунте (lazy-init), а не через
     // setState в эффекте (react-hooks/set-state-in-effect). Чистка URL —
     // в эффекте ниже (побочный эффект).
@@ -100,8 +100,7 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
   if (slots === null && !loadFailed) {
     return <SlotsLoadingNote />;
   }
-  // Сбой ≠ «времени нет»: путь к записи открыт и тогда, и тогда.
-  if (loadFailed) return <TelegramWriteNote lead="Расписание сейчас не загрузилось." />;
+  if (loadFailed) return <TelegramWriteNote lead={slotsFailed === 'calendar' ? CALENDAR_DOWN_LEAD : 'Расписание сейчас не загрузилось.'} />; // сбой ≠ «времени нет»: путь к записи открыт
   if (slots!.length === 0) return <>{fallback}</>;
 
   if (status === 'await_payment') return <AwaitPaymentScreen resultRef={resultRef} slot={slot} tz={tz} priceText={view.paid ? view.text : null} payUrl={payUrl} message={message} />;
@@ -229,7 +228,7 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
             invalid={invalidField === 'offer' || invalidField === 'pdn' ? invalidField : null}
             onChange={(key, v) => { setConsents((c) => ({ ...c, [key]: v })); if (invalidField === key) setInvalidField(null); }}
           />
-          {(status === 'error' || status === 'taken') && <BookingErrorNote kind={status} />}
+          {status === 'calendar' ? <TelegramWriteNote lead={CALENDAR_DOWN_LEAD} /> : (status === 'error' || status === 'taken') && <BookingErrorNote kind={status} />}
           <Btn type="submit" disabled={status === 'loading'} size="lg"
             style={{
               alignSelf: 'flex-start',
