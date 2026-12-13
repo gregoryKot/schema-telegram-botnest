@@ -61,7 +61,7 @@ describe('досбор по Янгу (гл. 4–8) доходит до спра�
     expect(once(rescript, 'У работы с травмой в образе две цели')).toBe(1);
     expect(once(rescript, 'Кому образ замещающего родительства')).toBe(1);
     const diag = techniqueGuide(tr, 'diagnostic_imagery')?.more;
-    expect(once(diag, 'Три задачи диагностического образа')).toBe(1);
+    expect(once(diag, 'Зачем образ на оценке')).toBe(1);
     expect(once(diag, 'Почему образ действует иначе')).toBe(1);
   });
 });
