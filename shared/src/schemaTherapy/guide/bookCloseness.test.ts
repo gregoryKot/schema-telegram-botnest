@@ -12,8 +12,6 @@ import {
 
 /** Поле → число общих 8-грамм. Только убывает: пересказал — убери строку или опусти число. */
 const SHARED_GRAMS_BASELINE: Record<string, number> = {
-  // Название заметки и название рабочего листа книги: имя, а не реплика.
-  'anger_modes_differentiation.title': 1,
   'angry_protector.more': 4,
 };
 
