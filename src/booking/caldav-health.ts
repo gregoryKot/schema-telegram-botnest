@@ -1,10 +1,8 @@
 // Здоровье чтения личного календаря (CalDAV/iCloud) — трекер состояния и блок для /stats.
-// Найдено 2026-09-13 по логам, случайно: iCloud отвечал 403 на чтение занятости, код писал
-// `logger.warn` и возвращал «занятости нет» — слоты показывались поверх личных встреч, и ни
-// DM, ни письма, ни строки в /stats об этом не было (правило №14). Тот же приём, что у
-// dbOutage (src/logger/db-outage.ts): авария — ОДНО состояние, алерт на смену состояния, не
-// на каждый запрос (слоты читаются часто, чат стал бы шумом).
+// Приём dbOutage (src/logger/db-outage.ts): авария — ОДНО состояние, алерт на смену
+// состояния, не на каждый запрос (слоты читаются часто, чат стал бы шумом; правило №14).
 import { BusySkips, busySkips, formatSkips } from './caldav-parse-skips';
+import { readFailureImpact } from './calendar-unavailable';
 
 export type CalDavFailureKind =
   'auth' | 'timeout' | 'http' | 'network' | 'empty';
@@ -83,7 +81,7 @@ export class CalDavHealthTracker {
     this.lastAlertAt = now;
     return (
       `🚨 Календарь не читается: ${KIND_TEXT[kind]}.\n` +
-      `Слоты на сайте показываются БЕЗ учёта личных встреч — клиент может занять время поверх встречи из календаря.\n` +
+      `${readFailureImpact()}\n` +
       (kind === 'auth'
         ? 'Похоже, дело в APPLE_APP_PASSWORD или в адресе APPLE_CALDAV_URL.\n'
         : '') +
