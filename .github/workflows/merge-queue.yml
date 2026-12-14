@@ -67,6 +67,12 @@ jobs:
           MERGE_QUEUE_GIT_DIR: ${{ github.workspace }}
           DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
         run: node scripts/merge-queue.mjs $DRY_RUN
+      # Мерж от GITHUB_TOKEN push не порождает: без прогона CI голову main не видит выкатка.
+      - name: CI на голове main, если её мерж не запустил push-прогон
+        if: ${{ always() && !inputs.dry_run }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/main-ci-kick.mjs
 
   # Бейслайны поезда: драйвер сложил дельты пассажиров, а размер файла и бандла
   # знает только пересборка. Здесь исполняется код PR — у джобы только чтение,

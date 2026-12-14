@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 // Выбор коммита main для суточной выкатки на прод (.github/workflows/release.yml).
-// Прод собирается из ветки production; сюда приходит вопрос «до какого коммита
-// main её довести». Не гейт: печатает решение строками `ключ=значение`.
+// Прод — ветка production; вопрос — до какого коммита main её довести. Печатает `ключ=значение`.
 //
 //   node scripts/release-pick.mjs                 # живой GitHub API (GITHUB_TOKEN, GITHUB_REPOSITORY)
 //   node scripts/release-pick.mjs --input=f.json  # образец: {commits, dates, runs, deployed, now}
 //   … --sha=<коммит main>                         # старее прода — откат с замком, новее — выкатка вперёд
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /** Час среза, UTC: уходит последний зелёный коммит main не новее последней прошедшей границы.
  * Тот же час — в src/infra/self-check/probe-release-lag.ts (сверка — release-pick.spec.ts). */
@@ -25,14 +24,14 @@ export function lastCutoff(now, hourUtc = RELEASE_CUT_HOUR_UTC) {
 export const MAIN_TRAILER = 'Main-Commit';
 
 export function deployedFromMessage(message) {
-  const m = new RegExp(`^${MAIN_TRAILER}: ([0-9a-f]{40})$`, 'm').exec(
-    message ?? '',
-  );
+  const m = new RegExp(`^${MAIN_TRAILER}: ([0-9a-f]{40})$`, 'm').exec(message ?? '');
   return m ? m[1] : null;
 }
 
+// Мерж от GITHUB_TOKEN push не порождает — его CI на main идёт workflow_dispatch (merge-train.mjs, main-ci-kick.mjs).
+export const CI_EVENTS = ['push', 'workflow_dispatch'];
 /**
- * commits — sha коммитов main, новые первыми; runs — прогоны CI на push в main,
+ * commits — sha коммитов main, новые первыми; runs — прогоны CI main (CI_EVENTS),
  * новые первыми ({sha, status, conclusion}); deployed — sha main на проде или null.
  * Берётся самый новый зелёный коммит новее выкаченного. `mainRed` — последний
  * ЗАВЕРШЁННЫЙ прогон красный: идущий прогон свежего мержа сигналом не считается.
