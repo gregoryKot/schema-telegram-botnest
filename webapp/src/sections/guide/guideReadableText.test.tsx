@@ -142,6 +142,39 @@ describe('справочник: текст для чтения не полотн
     expect(cssRule('therapist-guide.css', '.gd-head')).not.toMatch(/max-width:\s*65ch/);
   });
 
+  // Авторский абзац (между переводами строк) до авторазбивки: известные полотна — храповик по записям, число только убывает.
+  const WALLS_FILE = path.resolve(__dirname, '../../../../scripts/guide-walls-baseline.json');
+  const authorWalls = (v: unknown): number => {
+    if (typeof v === 'string') return v.replace(/\s*\[[^[\]]+\]/g, '').split(/\n+/).filter((p) => p.trim().length > PARAGRAPH_MAX).length;
+    if (Array.isArray(v)) return v.reduce((n: number, x) => n + authorWalls(x), 0);
+    if (v && typeof v === 'object') return Object.entries(v).filter(([k]) => k !== 'sources').reduce((n, [, x]) => n + authorWalls(x), 0);
+    return 0;
+  };
+  const entryKey = (e: Record<string, unknown>, i: number) => String(e.id ?? e.modeId ?? e.schemaId ?? e.domainId ?? i);
+  /** Записи, где полотен больше, чем в бейслайне, и где меньше (бейслайн надо снизить). */
+  const wallsRatchet = (now: Record<string, number>, base: Record<string, number>) => ({
+    grown: Object.entries(now).filter(([k, n]) => n > (base[k] ?? 0)).map(([k, n]) => `${k}: ${n} > ${base[k] ?? 0}`),
+    shrunk: Object.entries(base).filter(([k, n]) => (now[k] ?? 0) < n).map(([k]) => `${k}: ${now[k] ?? 0}`),
+  });
+
+  it('авторские абзацы всех записей: полотен не больше, чем в scripts/guide-walls-baseline.json; убрал — снизь там', () => {
+    const now: Record<string, number> = {};
+    for (const form of Object.values(FORMS)) for (const [kind, build] of Object.entries(ENTRIES)) {
+      build(form).forEach((e, i) => {
+        const key = `${kind}#${entryKey(e as Record<string, unknown>, i)}`, n = authorWalls(e);
+        if (n > 0) now[key] = Math.max(now[key] ?? 0, n);
+      });
+    }
+    expect(wallsRatchet(now, JSON.parse(fs.readFileSync(WALLS_FILE, 'utf8')))).toEqual({ grown: [], shrunk: [] });
+  });
+
+  it('образцы храповика полотен: короткая запись проходит, абзац длиннее потолка — красный', () => {
+    expect(authorWalls({ id: 'x', text: `${'а'.repeat(200)}\n${'б'.repeat(200)}`, sources: ['с'.repeat(400)] })).toBe(0);
+    expect(authorWalls({ id: 'x', text: `${'а'.repeat(200)}. ${'Б'.repeat(200)}` })).toBe(1);
+    expect(wallsRatchet({ 'mode#x': 1 }, {}).grown).toEqual(['mode#x: 1 > 0']);
+    expect(wallsRatchet({}, { 'mode#x': 1 }).shrunk).toEqual(['mode#x: 0']);
+  });
+
   it('красный образец данных: фраза в 400 знаков без «;» и «:» неделима', () => {
     expect(textWalls('а'.repeat(400), 'x')).toHaveLength(1);
     expect(textWalls(`${'а'.repeat(200)}. ${'Б'.repeat(200)}`, 'x')).toEqual([]);
