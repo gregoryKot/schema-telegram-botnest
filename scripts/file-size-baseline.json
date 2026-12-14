@@ -652,7 +652,7 @@
   "shared/src/schemaTherapy/guide/concerns/relationshipStevens.ts": 60,
   "shared/src/schemaTherapy/guide/concerns/relationshipYoung.ts": 33,
   "shared/src/schemaTherapy/guide/concerns/simpsonConcernsWrap.ts": 63,
-  "shared/src/schemaTherapy/guide/divergences.ts": 112,
+  "shared/src/schemaTherapy/guide/divergences.ts": 84,
   "shared/src/schemaTherapy/guide/guideEntries.test-helpers.ts": 141,
   "shared/src/schemaTherapy/guide/guideNotes.ts": 27,
   "shared/src/schemaTherapy/guide/index.ts": 104,
