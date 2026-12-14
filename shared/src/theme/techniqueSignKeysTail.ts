@@ -5,4 +5,12 @@ export const TECHNIQUE_OWN_SIGN_KEYS_TAIL = [
   // TechniqueSignsOwnTail.tsx — техника «Решение проблем» (Арнц) и заметка об образах с детьми (Луз)
   'solve_paths',
   'guarded_image',
+  // PracticeSignsRedrawn.tsx и PracticeSignsRedrawnMore.tsx — знаки записей «Для терапевта», разведённые с чужими
+  'mended_cup',
+  'loose_knot',
+  'threshold_bell',
+  'split_step',
+  'feeling_scale',
+  'chair_backing',
+  'role_row',
 ] as const;
