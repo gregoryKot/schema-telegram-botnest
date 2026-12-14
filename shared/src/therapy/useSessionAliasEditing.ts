@@ -1,6 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import type { TherapyClientSummary } from '../types';
-import type { UserId } from '../userId';
 import { sameId } from '../utils/sameId';
 import { createSerialQueue } from '../utils/serialQueue';
 
@@ -25,11 +24,11 @@ interface Params {
   selectedClient: TherapyClientSummary | null;
   setSelectedClient: Dispatch<SetStateAction<TherapyClientSummary | null>>;
   setClients: Dispatch<SetStateAction<TherapyClientSummary[]>>;
-  openClientIdRef: { readonly current: UserId | null };
+  openClientIdRef: { readonly current: string | null };
   send: {
-    renameClient: (clientId: UserId, alias: string) => Promise<unknown>;
+    renameClient: (clientId: string, alias: string) => Promise<unknown>;
     updateSessionInfo: (
-      clientId: UserId,
+      clientId: string,
       patch: SessionInfoPatch,
     ) => Promise<unknown>;
   };
@@ -61,14 +60,14 @@ export function useSessionAliasEditing({
   const [aliasInput, setAliasInput] = useState('');
   const [aliasSaving, setAliasSaving] = useState(false);
   const [aliasError, setAliasError] = useState('');
-  const isOpen = (id: UserId) => sameId(openClientIdRef.current, id);
+  const isOpen = (id: string) => sameId(openClientIdRef.current, id);
 
   // Сохранения идут по очереди, а ответ меняет у свежей карточки только своё поле: иначе параллельные
   // правки шапки (имя + даты) приходили в любом порядке и затирали друг друга устаревшим снимком.
   const [enqueue] = useState(createSerialQueue);
-  function applyClientUpdate(id: UserId, patch: Partial<TherapyClientSummary>) {
+  function applyClientUpdate(id: string, patch: Partial<TherapyClientSummary>) {
     const merge = (c: TherapyClientSummary) =>
-      sameId(c.telegramId, id) ? { ...c, ...patch } : c;
+      sameId(c.urlCode, id) ? { ...c, ...patch } : c;
     setSelectedClient((cur) => cur && merge(cur));
     setClients((prev) => prev.map(merge));
   }
@@ -91,7 +90,7 @@ export function useSessionAliasEditing({
 
   async function saveAlias() {
     if (!selectedClient) return;
-    const clientId = selectedClient.telegramId;
+    const clientId = selectedClient.urlCode;
     const alias = aliasInput;
     setAliasSaving(true);
     setAliasError('');
@@ -110,7 +109,7 @@ export function useSessionAliasEditing({
   // поле, как будто сохранилось.
   async function saveSessionInfo(patch: SessionInfoPatch): Promise<boolean> {
     if (!selectedClient) return false;
-    const clientId = selectedClient.telegramId;
+    const clientId = selectedClient.urlCode;
     setSessionInfoSaving(true);
     setSessionInfoError('');
     try {

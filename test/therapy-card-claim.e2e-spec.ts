@@ -11,6 +11,7 @@
 //
 // Действующие лица: терапевты TH («Анна») и TH2; B («Борис») — аккаунт, к
 // которому попал чужой код; M («Мария») — тот самый человек из карточки.
+import { withIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -39,7 +40,9 @@ describe('e2e: код офлайн-карточки — записи тольк�
   // Карточка с заданием и картой режимов, приглашение из неё → код.
   async function cardWithInvite(name: string, marker: string) {
     const res = await as(TH).post('/api/therapy/clients/virtual', { name });
-    const neg = Number(res.body.find((c: any) => c.name === name).telegramId);
+    const neg = (await withIds(prisma, res.body)).find(
+      (c) => c.name === name,
+    )!.telegramId;
     const task = await as(TH).post('/api/therapy/tasks', {
       type: 'custom',
       text: `задание ${marker}`,
@@ -62,7 +65,7 @@ describe('e2e: код офлайн-карточки — записи тольк�
       (await as(who).get('/api/therapy/my-mode-maps')).body,
     ]);
   const clients = async () =>
-    (await as(TH).get('/api/therapy/clients')).body as any[];
+    withIds(prisma, (await as(TH).get('/api/therapy/clients')).body);
   const claims = async (who = TH) =>
     (await as(who).get('/api/therapy/card-claims')).body;
 
@@ -103,7 +106,6 @@ describe('e2e: код офлайн-карточки — записи тольк�
     const codeB = list.find((c) => Number(c.telegramId) === Number(B)).urlCode;
     expect(await claims()).toEqual([
       {
-        clientId: Number(B),
         clientUrlCode: codeB,
         clientName: 'Борис',
         cardId: card.cardId,
@@ -190,7 +192,7 @@ describe('e2e: код офлайн-карточки — записи тольк�
       (await clients()).some((c) => Number(c.telegramId) === card.neg),
     ).toBe(true);
     expect(await claims()).toEqual([
-      expect.objectContaining({ clientId: Number(B), cardId: card.cardId }),
+      expect.objectContaining({ cardId: card.cardId }),
     ]);
 
     // Каскад attachToId снёс бы связь Б вместе с карточкой (живая БД).

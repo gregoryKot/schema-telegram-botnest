@@ -44,15 +44,15 @@ export function GuideMarkSheet({ address, title, fragment, client, existing, onS
   useEffect(() => {
     if (client || fragment !== undefined) return;
     let alive = true;
-    api.getGuideMarkClients(address).then((r) => { if (alive) setMarked(new Set(r.clientIds)); }, () => {});
+    api.getGuideMarkClients(address).then((r) => { if (alive) setMarked(new Set(r.clientCodes)); }, () => {});
     return () => { alive = false; };
   }, [address, client, fragment]);
 
   const choose = (c: TherapyClientSummary) => {
-    const next: GuideMarkClient = { id: c.telegramId, name: clientDisplayName(c) };
-    if (fragment === undefined && !marked.has(String(c.telegramId))) return setChosen({ client: next, existing: null });
+    const next: GuideMarkClient = { id: c.urlCode, name: clientDisplayName(c) };
+    if (fragment === undefined && !marked.has(c.urlCode)) return setChosen({ client: next, existing: null });
     setChosen({ client: next, existing: undefined });
-    api.getGuideMarks(c.telegramId).then(
+    api.getGuideMarks(c.urlCode).then(
       (r) => setChosen({ client: next, existing: findMark(r.marks, address, fragment) ?? null }),
       () => setChosen({ client: next, existing: null }),
     );
@@ -68,7 +68,7 @@ export function GuideMarkSheet({ address, title, fragment, client, existing, onS
           <p className="ds-sub">{fragment !== undefined ? 'Выделенный текст' : 'Раздел справочника'} ляжет в карточку клиента, в блок «Из справочника» под схемой случая. Клиент его не видит.</p>
         </div>
         {!chosen && (
-          <ClientRosterPick clients={clients} onPick={choose} sub={(c) => (marked.has(String(c.telegramId)) ? 'уже отмечено' : null)} />
+          <ClientRosterPick clients={clients} onPick={choose} sub={(c) => (marked.has(c.urlCode) ? 'уже отмечено' : null)} />
         )}
         {chosen && chosen.existing === undefined && <Skeleton height={120} />}
         {chosen && chosen.existing !== undefined && (

@@ -42,7 +42,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
   const values = detail.localConcept as ConceptValues;
   const notes = useLegacyKeys(values).filter((k) => !BLANK_FIELDS.includes(k));
   const guide = useConceptGuide({
-    onAssign, tasks: detail.clientTasks, onOpenJournal, plan: { clientId: detail.selectedClient?.telegramId }, client: guideMarkClient(detail.selectedClient),
+    onAssign, tasks: detail.clientTasks, onOpenJournal, plan: { clientId: detail.selectedClient?.urlCode }, client: guideMarkClient(detail.selectedClient),
   });
   const empty = isConceptEmpty({ schemaIds: detail.activeSchemaIds, modeIds: detail.activeModeIds, currentProblems: values.currentProblems, goals: values.goals, earlyExperience: values.earlyExperience, triggers: values.triggers, modeTransitions: values.modeTransitions })
     && notes.length === 0;

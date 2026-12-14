@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'; import { DateField } from '
 import { GlyphArrowLeft } from './exercises/ExScreen';
 import { EntitySheet } from './paper/EntitySheet';
 import { PaperAlert } from './paper/PaperAlert';
-import { api, type UserId, type UserTask } from '../api';
+import { api, type UserTask } from '../api';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { haptic } from '../haptic';
 import { detectCrisisAny } from '../utils/crisisMarkers';
@@ -25,17 +25,17 @@ import '../styles/task-create.css';
 import { FocusTrap } from './FocusTrap';
 
 interface Props {
-  clientId?: UserId; clientName?: string;
+  clientId?: string; clientName?: string; clientOffline?: boolean;
   /** Тип, текст и запись справочника, с которыми лист открывается (шаблоны, «Дать заданием»), и откуда заготовка (assignOrigin — в аналитику); zIndex — над листами концептуализации. */
   defaultType?: TaskType; defaultText?: string; defaultCatalogId?: string; assignOrigin?: TaskAssignOrigin; zIndex?: number;
   onCreated: (task: UserTask) => void; onClose: () => void;
 }
 
-export function TaskCreateSheet({ clientId, clientName, defaultType, defaultText, defaultCatalogId, zIndex, assignOrigin, onCreated, onClose }: Props) {
+export function TaskCreateSheet({ clientId, clientName, clientOffline, defaultType, defaultText, defaultCatalogId, zIndex, assignOrigin, onCreated, onClose }: Props) {
   const goBack = useHistorySheet(onClose);
   const tr = useTr();
   // Офлайн-клиенту — только «Своё задание» (shared/tasks/assignCopy).
-  const options = assignableOptions(TASK_OPTIONS, clientId);
+  const options = assignableOptions(TASK_OPTIONS, clientId, clientOffline);
   const [type, setType] = useState<TaskType>(() =>
     options.find(o => o.type === (defaultType ?? 'tracker_streak'))?.type ?? options[0].type);
   const [targetDays, setTargetDays] = useState(7);
@@ -68,7 +68,7 @@ export function TaskCreateSheet({ clientId, clientName, defaultType, defaultText
   }
 
   const selected = options.find(o => o.type === type) ?? options[0];
-  const lead = assignLead(clientId), tilesNote = assignTilesNote(clientId);
+  const lead = assignLead(clientId, clientOffline), tilesNote = assignTilesNote(clientId, clientOffline);
   const sentCatalogId = type === 'custom' && clientId !== undefined ? catalogId : null; // id каталога — только у текста клиенту
   const copy = taskSheetCopy(clientId, clientName, tr); // клиент ставит цель себе, терапевт назначает задание
 

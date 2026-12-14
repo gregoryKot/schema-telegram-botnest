@@ -29,10 +29,10 @@ function objectPath(ref: string, tab: ClientTab, id: number): string {
 /** Только по запросу и не при «Показе экрана»; заголовок клиента вне списка — без строки. */
 export function caseworkRows({ casework, clients, screenShare, query, run }: PaletteInput): { row: CmdRow; score: number }[] {
   if (screenShare || query.trim() === '') return [];
-  const byId = new Map(clients.map((c) => [String(c.telegramId), c]));
+  const byCode = new Map(clients.map((c) => [c.urlCode, c]));
   return casework
     .flatMap((t) => {
-      const c = byId.get(t.clientId);
+      const c = byCode.get(t.urlCode);
       const score = c ? rowScore(t.title, '', query) : ROW_SCORE.none;
       if (!c || score <= ROW_SCORE.none) return [];
       const tab = TAB[t.kind];

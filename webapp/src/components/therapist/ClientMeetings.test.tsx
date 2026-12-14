@@ -11,7 +11,7 @@ import { makeClientDetail } from './clientDetail.test-helpers';
 afterEach(cleanup);
 
 const client = (over: Partial<TherapyClientSummary> = {}) =>
-  ({ telegramId: 7, name: 'Анна', streak: 0, meetingDays: [], nextSession: null, therapyStartDate: null, ...over }) as unknown as TherapyClientSummary;
+  ({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', streak: 0, meetingDays: [], nextSession: null, therapyStartDate: null, ...over }) as unknown as TherapyClientSummary;
 
 describe('meetingsEmpty', () => {
   it('пусто — только когда нет ни будущей сессии, ни дней, ни даты начала', () => {

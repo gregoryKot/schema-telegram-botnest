@@ -14,8 +14,8 @@ export function GuideClientsBlock({ kind, id }: { kind: GuideEntryKind; id: stri
   if (screenShare || !ctx || ctx.roster.length === 0) return null;
   const list = clientsWith(ctx.clients, kind, id);
   const have = new Set(list.map((c) => String(c.id)));
-  const free = ctx.roster.filter((c) => !have.has(String(c.telegramId)));
-  const holders = ctx.roster.filter((c) => have.has(String(c.telegramId)));
+  const free = ctx.roster.filter((c) => !have.has(c.urlCode));
+  const holders = ctx.roster.filter((c) => have.has(c.urlCode));
   return (
     <section aria-label="У клиентов" className="gd-clients">
       <h3 className="ds-label gd-label">У клиентов</h3>
@@ -29,7 +29,7 @@ export function GuideClientsBlock({ kind, id }: { kind: GuideEntryKind; id: stri
       {sheet && (
         <GuideAddClientSheet
           mode={sheet} clients={sheet === 'add' ? [...free] : holders} onClose={() => setSheet(null)}
-          onAdd={(c) => (sheet === 'add' ? ctx.add : ctx.remove)(c.telegramId, kind, id, 'clients_block')}
+          onAdd={(c) => (sheet === 'add' ? ctx.add : ctx.remove)(c.urlCode, kind, id, 'clients_block')}
         />
       )}
     </section>

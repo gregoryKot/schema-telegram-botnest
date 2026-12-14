@@ -20,7 +20,7 @@ vi.mock('../../../../api', () => ({ api: h, reportClientError: vi.fn() }));
 
 const ADDRESS = listAddresses('schema').find((a) => a.endsWith('/inSession'))!;
 const COPING = listAddresses('schema').find((a) => a.includes('/coping.'))!;
-const ANNA: GuideMarkClient = { id: 11, name: 'Анна' };
+const ANNA: GuideMarkClient = { id: 'aaaaaabb', name: 'Анна' };
 const saved = (note: string | null = null) => ({
   id: 5, clientId: '11', address: ADDRESS, note, snapshot: 'текст', createdAt: '', updatedAt: '',
 });
@@ -41,12 +41,12 @@ const title = () => screen.getByRole('button', { name: 'В кабинете' });
 beforeEach(() => {
   vi.clearAllMocks();
   h.getGuideMarks.mockResolvedValue({ marks: [] });
-  h.getGuideMarkClients.mockResolvedValue({ clientIds: ['12'] });
+  h.getGuideMarkClients.mockResolvedValue({ clientIds: ['12'], clientCodes: ['aaaaaabc'] });
   h.saveGuideMark.mockResolvedValue({ mark: saved(), created: true });
   h.deleteGuideMark.mockResolvedValue(undefined);
   h.getTherapyClients.mockResolvedValue([
-    { telegramId: 11, name: 'Анна', clientAlias: null },
-    { telegramId: 12, name: 'Борис', clientAlias: null },
+    { telegramId: 11, urlCode: 'aaaaaabb', name: 'Анна', clientAlias: null },
+    { telegramId: 12, urlCode: 'aaaaaabc', name: 'Борис', clientAlias: null },
   ]);
 });
 
@@ -80,7 +80,7 @@ describe('«Про клиента» у раздела справочника', (
     fireEvent.change(screen.getByLabelText('Как это у клиента'), { target: { value: 'про маму' } });
     fireEvent.click(screen.getByRole('button', { name: 'Отметить' }));
     expect(await screen.findByText('Отмечено у Анна')).toBeTruthy();
-    expect(h.saveGuideMark).toHaveBeenCalledWith(11, expect.objectContaining({ address: ADDRESS, note: 'про маму' }));
+    expect(h.saveGuideMark).toHaveBeenCalledWith('aaaaaabb', expect.objectContaining({ address: ADDRESS, note: 'про маму' }));
     expect(h.saveGuideMark.mock.calls[0][1].snapshot).toBeTruthy();
   });
 

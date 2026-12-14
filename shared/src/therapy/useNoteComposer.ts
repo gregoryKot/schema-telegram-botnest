@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import type { TherapistNote } from '../apiTypes';
-import type { UserId } from '../userId';
 import { sameId } from '../utils/sameId';
 import { todayStr } from '../utils/format';
 import { clearNoteDraft, useNoteDraftState } from './noteDraft';
@@ -13,7 +12,7 @@ import type { SessionWorkItem } from './sessionWork/types';
 
 export interface NoteSenders {
   create: (
-    clientId: UserId,
+    clientId: string,
     date: string,
     text: string,
     work: SessionWorkItem[],
@@ -25,14 +24,14 @@ export interface NoteSenders {
 }
 
 export function useNoteComposer(
-  openClientIdRef: { readonly current: UserId | null },
+  openClientIdRef: { readonly current: string | null },
   send: NoteSenders,
 ) {
   const np = useNotesPage();
   const d = useNoteDraftState(openClientIdRef);
   const [noteSaving, setNoteSaving] = useState(false);
   const [noteError, setNoteError] = useState('');
-  const isOpen = (id: UserId | null): id is UserId =>
+  const isOpen = (id: string | null): id is string =>
     id != null && sameId(openClientIdRef.current, id);
 
   function resetNotes() {

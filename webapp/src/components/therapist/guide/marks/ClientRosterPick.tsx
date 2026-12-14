@@ -26,7 +26,7 @@ export function ClientRosterPick({ clients, onPick, sub }: {
       {clients === null && <span className="tb-error" role="alert">Список клиентов не загрузился</span>}
       {clients?.length === 0 && <span className="ds-sub">Клиентов пока нет.</span>}
       {shown.map((c) => (
-        <button key={c.telegramId} type="button" className="ds-list-row ds-list-row--hover ds-list-row--nav" onClick={() => onPick(c)}>
+        <button key={c.urlCode} type="button" className="ds-list-row ds-list-row--hover ds-list-row--nav" onClick={() => onPick(c)}>
           <span className="ds-list-body">
             <span className="ds-list-title">{clientDisplayName(c)}</span>
             {sub?.(c) && <span className="ds-list-sub">{sub(c)}</span>}

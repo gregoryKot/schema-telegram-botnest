@@ -212,10 +212,10 @@ test.describe.serial('связь: жизненный цикл', () => {
     expect(
       (
         (await (await tApi.get('/api/therapy/clients')).json()) as {
-          telegramId: string;
+          clientAlias: string | null;
         }[]
-      ).map((x) => String(x.telegramId)),
-    ).not.toContain(USERS.C);
+      ).map((x) => x.clientAlias),
+    ).not.toContain('Мария К.');
     // Мост «Поговорить» после отвязки ведёт к автору, а не к бывшему терапевту.
     await openMore(c);
     await expect(

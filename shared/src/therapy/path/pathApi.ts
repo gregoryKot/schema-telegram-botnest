@@ -1,8 +1,7 @@
 // Ручки пути клиента (#1522; все, кроме `my-path`, — терапевта). Отдельным модулем, как planApi.ts: api.ts сайта упирается
 // в лимит размера файла (правило №10). Ответ каждой ручки — путь целиком: экран просто заменяет его.
-import type { CreatePathBody } from './pathCreateBody';
 import type { UserId } from '../../userId';
-import { clientCode } from '../clientCodes';
+import type { CreatePathBody } from './pathCreateBody';
 import type { ClientPathView, PathPhaseDraft, TherapyPath } from './pathModel';
 
 interface PathTransport {
@@ -27,7 +26,7 @@ export interface PathResponse {
 }
 
 const BASE = '/api/therapy/path';
-const at = (clientId: UserId) => `${BASE}/${clientCode(clientId)}`; // клиент — код карточки (Т8)
+const at = (clientId: UserId) => `${BASE}/${clientId}`; // клиент — код карточки (Т8)
 
 export const createPathApi = (t: PathTransport) => ({
   /** Пути нет — `{ path: null }`. */

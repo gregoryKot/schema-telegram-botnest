@@ -19,7 +19,7 @@ describe('ClientHeader — предел длины псевдонима', () => 
   it('поле переименования не принимает больше CLIENT_NAME_MAX знаков', () => {
     const detail = makeClientDetail({ renamingAlias: true, aliasInput: 'Анна' });
     const client = {
-      telegramId: 1,
+      telegramId: 1, urlCode: 'aaaaaaab',
       name: 'Анна',
       clientAlias: null,
     } as unknown as TherapyClientSummary;

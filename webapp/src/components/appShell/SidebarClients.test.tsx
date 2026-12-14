@@ -9,6 +9,7 @@ import { SidebarClients } from './SidebarClients';
 import { sortRoster } from '../therapist/rosterOrder';
 import { todayStr } from '../../utils/format';
 import { localDateStr } from '../../../../shared/src/utils/format';
+import { codeOf } from '../therapist/clientDetail.test-helpers';
 import { forEachTimeZone } from '../../../../shared/src/utils/timeZone.test-helpers';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -16,7 +17,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 let nextId = 1;
 function client(o: Partial<TherapyClientSummary>): TherapyClientSummary {
   return {
-    telegramId: nextId++, name: 'Иван', clientAlias: null, streak: 0,
+    urlCode: codeOf(nextId++), name: 'Иван', clientAlias: null, streak: 0,
     lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
     relationCreatedAt: '2026-01-01T00:00:00Z', therapyStartDate: null,
     nextSession: null, meetingDays: [], schemaIds: [], ...o,
@@ -97,13 +98,8 @@ describe('SidebarClients', () => {
     renderSidebar([noName, anna]);
     const avatars = Array.from(document.querySelectorAll('.sb-client-av')).map((el) => el.textContent);
     expect(avatars).toEqual(['АК', '?']); // порядок — по видимой подписи: «Анна…», «Без имени…»
-    expect(screen.getByText(`Без имени · ${noName.telegramId}`)).toBeTruthy();
-    expect(screen.getByText('Анна Крылова').closest('a')?.getAttribute('href')).toBe(`/cabinet/${anna.telegramId}`);
-  });
-
-  it('у клиента с постоянным кодом ссылка ведёт на /cabinet/<код>, а не на id', () => {
-    renderSidebar([client({ name: 'Вера', telegramId: -16, urlCode: 'abcdefgh' })]);
-    expect(screen.getByText('Вера').closest('a')?.getAttribute('href')).toBe('/cabinet/abcdefgh');
+    expect(screen.getByText(`Без имени · ${noName.urlCode}`)).toBeTruthy();
+    expect(screen.getByText('Анна Крылова').closest('a')?.getAttribute('href')).toBe(`/cabinet/${anna.urlCode}`);
   });
 
   it('точка «заполнил сегодня» — только у клиента с индексом дня', () => {

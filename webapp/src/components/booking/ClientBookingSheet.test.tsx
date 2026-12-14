@@ -183,6 +183,29 @@ describe('ClientBookingSheet', () => {
     expect(screen.getByRole('button', { name: 'Записаться на 16:00' })).toBeTruthy();
   });
 
+  it('календарь не проверить (503) — строка о проверке времени в форме «ты», ссылка и кнопка «Написать терапевту» в Telegram', async () => {
+    const { ApiError } = await import('../../apiClient');
+    mockApi.getSlots.mockRejectedValue(new ApiError(503, 'Calendar unavailable', 'CALENDAR_UNAVAILABLE'));
+    renderSheet('ty');
+    expect(await screen.findByText(/Сейчас не получается проверить свободное время\./, {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.queryByText(/Расписание не загрузилось/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Напиши мне в Telegram' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
+    expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
+  });
+
+  it('запись отказана: календарь не проверить (503) — та же строка и «Написать терапевту», отчёта о сбое нет', async () => {
+    const { ApiError } = await import('../../apiClient');
+    mockApi.clientBook.mockRejectedValue(new ApiError(503, 'Calendar unavailable', 'CALENDAR_UNAVAILABLE'));
+    renderSheet();
+    fireEvent.click(await screen.findByRole('button', { name: '16:00' }));
+    tickConsents();
+    fireEvent.click(screen.getByRole('button', { name: 'Записаться на 16:00' }));
+    expect(await screen.findByText(/Сейчас не получается проверить свободное время\./)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Напишите мне в Telegram' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
+    expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
+    expect(reportClientError).not.toHaveBeenCalled();
+  });
+
   it('время заняли — честная строка в форме «ты», выбор другого времени её снимает', async () => {
     const { ApiError } = await import('../../apiClient');
     mockApi.clientBook.mockRejectedValue(new ApiError(409, 'Slot taken'));

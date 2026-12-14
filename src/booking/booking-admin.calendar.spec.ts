@@ -31,6 +31,7 @@ describe('buildCalendarStatus', () => {
   });
 
   it('CalDAV включен, авария не открыта — calendarReadError: null', async () => {
+    calDavHealth.noteSuccess();
     const calDav = fakeCalDav({
       getBusyTimes: jest.fn().mockResolvedValue([{}, {}]),
     });

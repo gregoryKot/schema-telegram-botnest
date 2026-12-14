@@ -27,7 +27,7 @@ function makeService(step: string | null, bookings: any[], busy: any[] = []) {
     slotOverride: { findMany: jest.fn(async () => []) },
     booking: { findMany: jest.fn(async () => bookings) },
   };
-  const calDav: any = { getBusyTimes: jest.fn(async () => busy) };
+  const calDav: any = { getVerifiedBusyTimes: jest.fn(async () => busy) };
   const config = {
     get: (k: string) => (k === 'CALENDAR_BLOCK_SLOTS' ? 'true' : undefined),
   } as unknown as ConfigService;

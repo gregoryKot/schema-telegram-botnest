@@ -22,7 +22,7 @@ vi.mock('../../../../../shared/src/therapy/conceptGraph/guideLoader', async () =
 import { ClientPlanTab } from './ClientPlanTab';
 import { makeClientDetail } from '../clientDetail.test-helpers';
 
-const client = { telegramId: 7, name: 'Анна' } as unknown as TherapyClientSummary;
+const client = { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' } as unknown as TherapyClientSummary;
 const item = (id: number, sourceAddress: string | null): PlanItem => ({
   id, rubric: 'safety', text: `Пункт ${id}`, status: 'planned', position: id, sourceAddress, source: null,
   taskId: null, phaseId: null, createdAt: '2026-11-17T00:00:00.000Z', updatedAt: '2026-11-17T00:00:00.000Z',
@@ -76,7 +76,7 @@ describe('ClientPlanTab — «Справочник советует»', () => {
   it('заголовок называет число записей-советов; раскрытый блок не схлопывается, когда в план добавили пункт', async () => {
     const { GuideClientContext } = await import('../guide/guideClientContext');
     const { PlanAdviceBlock } = await import('./PlanAdviceBlock');
-    const ctx = { client: { telegramId: 7 } as never, modeIds: ['vulnerable_child'], schemaIds: ['failure'], concernIds: ['bpd'] };
+    const ctx = { client: { telegramId: 7, urlCode: 'aaaaaaah' } as never, modeIds: ['vulnerable_child'], schemaIds: ['failure'], concernIds: ['bpd'] };
     const block = (items: PlanItem[]) => (
       <MemoryRouter><GuideClientContext.Provider value={ctx}><PlanAdviceBlock items={items} openSource={() => {}} onOpenConcept={() => {}} /></GuideClientContext.Provider></MemoryRouter>
     );

@@ -15,7 +15,7 @@ const path: TherapyPath = {
 describe('PathPrint', () => {
   it('«Печать» шлёт событие, рисует лист в body, зовёт печать (повторно — без afterprint) и убирает лист после неё', () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
-    render(<PathPrint client={{ telegramId: '7', name: 'Анна Крылова' }} path={path} items={[]} work={new Map()} />);
+    render(<PathPrint client={{ urlCode: 'aaaaaaah', name: 'Анна Крылова' }} path={path} items={[]} work={new Map()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Печать' }));
     expect(h.trackEvent).toHaveBeenCalledWith('therapy_path_printed', { phases: 1 });
     expect(print).toHaveBeenCalledTimes(1);

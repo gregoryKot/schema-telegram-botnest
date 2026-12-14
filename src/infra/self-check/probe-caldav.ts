@@ -1,6 +1,9 @@
 import { listCalendars } from '../../booking/caldav-discovery';
 import { calDavHealth, CalDavFailureKind } from '../../booking/caldav-health';
 import { busySkips, formatSkips } from '../../booking/caldav-parse-skips';
+import { readBusy } from '../../booking/caldav-busy-read';
+import { netDetail } from '../../booking/caldav-fetch-error';
+import { busyQueryXml } from '../../booking/caldav-busy';
 import { Probe } from './types';
 
 /** Классификация как в caldav-busy-read.ts (401/403 — учётка, timeout/abort
@@ -8,7 +11,7 @@ import { Probe } from './types';
  * PROPFIND (caldav-discovery.ts) и REPORT (caldav-busy-read.ts) разные
  * тексты ошибок, общий классификатор не выносили ради двух условий. */
 function classify(e: unknown): { kind: CalDavFailureKind; detail: string } {
-  const msg = (e as Error)?.message ?? String(e);
+  const msg = netDetail(e);
   const detail = msg.slice(0, 200);
   if (/\s(401|403)(\s|$)/.test(msg)) return { kind: 'auth', detail };
   if (/timeout|abort/i.test(msg)) return { kind: 'timeout', detail };
@@ -57,6 +60,16 @@ export function caldavProbe(env: NodeJS.ProcessEnv = process.env): Probe {
             ok: false,
             detail: 'обнаружение не нашло ни одного календаря',
           };
+        }
+        // Обнаружение идёт через caldav.icloud.com, а чтение — на партиционный
+        // хост календаря: без REPORT проба зеленела при сломанном чтении.
+        const now = new Date();
+        const body = busyQueryXml(now, new Date(now.getTime() + 86_400_000));
+        for (const c of cals) {
+          const r = await readBusy(c.url, auth, body);
+          if (r.ok) continue;
+          calDavHealth.noteFailure(r.kind, r.detail);
+          return { ok: false, detail: `чтение: ${r.detail}`.slice(0, 200) };
         }
         calDavHealth.noteSuccess();
         return okWithSkips(`найдено календарей: ${cals.length}`);

@@ -27,12 +27,13 @@ vi.mock('../../../api', () => ({
 import { api } from '../../../api';
 import { ClientConceptTab } from '../ClientConceptTab';
 import { useClientDetail } from '../useClientDetail';
+import { codeOf } from '../clientDetail.test-helpers';
 import { CONCEPT_SHARED_EVENT } from '../../../../../shared/src/share/analytics';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const client = (telegramId: number) => ({
-  telegramId, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null,
+  telegramId, urlCode: codeOf(telegramId), offline: telegramId < 0, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null,
   todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01',
   therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [],
 });
@@ -95,7 +96,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     mockApi.shareConceptualization.mockResolvedValue({ sharedWithClientAt: '2026-11-06T10:00:00.000Z' });
     fireEvent.click(toggle());
     await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('true'));
-    expect(mockApi.shareConceptualization).toHaveBeenCalledWith(7, true);
+    expect(mockApi.shareConceptualization).toHaveBeenCalledWith('aaaaaaah', true);
     expect(line()).toMatch(/^Анна видит схему с 6 ноя/);
     expect(CONCEPT_SHARED_EVENT).toBe('concept_shared');
     expect(mockApi.trackEvent).toHaveBeenCalledWith(CONCEPT_SHARED_EVENT, { on: true });
@@ -107,7 +108,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     mockApi.shareConceptualization.mockResolvedValue({ sharedWithClientAt: null });
     fireEvent.click(toggle());
     await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('false'));
-    expect(mockApi.shareConceptualization).toHaveBeenCalledWith(7, false);
+    expect(mockApi.shareConceptualization).toHaveBeenCalledWith('aaaaaaah', false);
     expect(mockApi.trackEvent).toHaveBeenCalledWith(CONCEPT_SHARED_EVENT, { on: false });
   });
 
@@ -116,7 +117,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     mockApi.shareConceptualization.mockResolvedValue({ sharedWithClientAt: '2026-11-06T10:00:00.000Z' });
     fireEvent.click(screen.getByRole('button', { name: 'Показать' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Скрыть' })).toBeTruthy());
-    expect(mockApi.shareConceptualization).toHaveBeenCalledWith(7, true);
+    expect(mockApi.shareConceptualization).toHaveBeenCalledWith('aaaaaaah', true);
     expect(line()).toMatch(/^Анна видит схему/);
   });
 
@@ -130,7 +131,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     expect(mockApi.trackEvent).not.toHaveBeenCalledWith(CONCEPT_SHARED_EVENT, expect.anything());
   });
 
-  it('офлайн-клиент (отрицательный id) — строки нет: показывать некому', async () => {
+  it('офлайн-клиент (offline) — строки нет: показывать некому', async () => {
     await openTab(null, -57);
     fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
     expect(screen.queryByRole('menuitemcheckbox', { name: 'Показать клиенту' })).toBeNull();

@@ -103,7 +103,7 @@ vi.mock('../sections/PracticeSection', () => ({
 }));
 vi.mock('../sections/TherapistTodaySection', () => ({
   TherapistTodaySection: (p: ComponentProps<typeof TherapistTodaySectionT>) => (
-    <Btns testid="therapist-today-section" map={{ openClient: () => p.onOpenClient(7) }} />
+    <Btns testid="therapist-today-section" map={{ openClient: () => p.onOpenClient('abcdefgh') }} />
   ),
 }));
 
@@ -173,8 +173,8 @@ vi.mock('./TherapistClientSheet', () => ({
     <Btns testid="therapist-client-sheet" state={{ view: p.view, openClientRef: p.openClientRef }} map={{
       close: () => p.onClose(),
       toList: () => p.onViewChange('list'),
-      openClient: () => p.onOpenClient?.(42),
-      clients: () => p.onClientsChange?.([{ telegramId: 1, name: 'А', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [] }]),
+      openClient: () => p.onOpenClient?.('qrspnmkj'),
+      clients: () => p.onClientsChange?.([{ urlCode: 'abcdefgh', name: 'А', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [] }]),
     }} />
   ),
 }));
@@ -204,7 +204,7 @@ vi.mock('./CommandPalette', () => ({
       close: () => p.onClose(),
       navigateDiary: () => p.onNavigate('diary'),
       toggleMode: () => p.onToggleMode?.(),
-      openClient: () => p.onOpenClient?.(9),
+      openClient: () => p.onOpenClient?.('abcdefgh'),
       quickTracker: () => p.onQuickAction?.('tracker'),
     }} />
   ),

@@ -3,11 +3,10 @@
 // ссылка на удалённого, чужого или выдуманного клиента давала пустой экран,
 // а удалённый клиент по «Назад» в браузере снова открывался полной карточкой
 // (и «переименовывался» — бэкенд отвечал 201). Обвязка повторяет AppSections:
-// вид и код клиента (или старый числовой id) живут в адресе.
+// вид и код клиента живут в адресе.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
 import { TherapistClientSheet } from './TherapistClientSheet';
 import type { TherapyClientSummary } from '../api';
 import { parseClientRef } from '../../../shared/src/utils/clientRef';
@@ -27,7 +26,7 @@ import { api } from '../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const offline = {
-  telegramId: -142, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
+  telegramId: -142, urlCode: 'nnnnnbec', offline: true, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
   recentIndexHistory: [], relationCreatedAt: '2026-01-01T00:00:00.000Z', therapyStartDate: null,
   nextSession: null, meetingDays: [], schemaIds: [],
 } as TherapyClientSummary;
@@ -45,7 +44,7 @@ afterEach(cleanup);
 function RoutedSheet() {
   const { pathname } = useLocation();
   const nav = useNavigate();
-  const [clients, setClients] = useState<TherapyClientSummary[]>([]);
+  
   const openClientRef = parseClientRef(pathname.match(/^\/cabinet\/([^/]+)$/)?.[1]);
   return (
     <>
@@ -55,8 +54,8 @@ function RoutedSheet() {
         view={openClientRef ? 'client' : 'list'}
         openClientRef={openClientRef}
         onViewChange={(v) => { if (v === 'list') nav('/cabinet'); }}
-        onOpenClient={(id) => { const r = openClientRoute(pathname, id, clients); if (r) nav(r.to); }}
-        onClientsChange={setClients}
+        onOpenClient={(id) => { const r = openClientRoute(pathname, id); if (r) nav(r.to); }}
+        
         onClose={vi.fn()}
       />
     </>
@@ -95,15 +94,15 @@ describe('карточка клиента, которого нет', () => {
   it('удалил клиента → «Назад» в браузере не оживляет карточку', async () => {
     mockApi.getTherapyClients.mockResolvedValue([offline]);
     mockApi.removeClient.mockResolvedValue(undefined);
-    renderAt('/cabinet/-142');
+    renderAt('/cabinet/nnnnnbec');
     fireEvent.click(await screen.findByRole('button', { name: 'Действия с карточкой' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить клиента' }));
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Удалить' })); });
-    expect(mockApi.removeClient).toHaveBeenCalledWith(-142);
+    expect(mockApi.removeClient).toHaveBeenCalledWith('nnnnnbec');
     expect(screen.getByTestId('path').textContent).toBe('/cabinet');
 
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'браузер: назад' })); });
-    expect(screen.getByTestId('path').textContent).toBe('/cabinet/-142');
+    expect(screen.getByTestId('path').textContent).toBe('/cabinet/nnnnnbec');
     expect(screen.getByText('Клиент не найден')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Действия с карточкой' })).toBeNull();
   });
@@ -120,12 +119,6 @@ describe('карточка по коду в адресе', () => {
     renderAt('/cabinet/abcdefgh');
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Анна');
     expect(screen.getByTestId('path').textContent).toBe('/cabinet/abcdefgh');
-  });
-
-  it('старый числовой адрес тоже открывает карточку', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([boris, coded]);
-    renderAt('/cabinet/-142');
-    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Анна');
   });
 
   it('чужой код — «Клиент не найден»', async () => {

@@ -31,7 +31,7 @@ const own: PlanItem = { ...base, id: 2, position: 1, text: 'Обсудить о�
 
 function show(items: PlanItem[]) {
   h.getTherapyPlan.mockResolvedValue(items);
-  const client = { telegramId: 7, name: 'Анна' } as unknown as TherapyClientSummary;
+  const client = { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' } as unknown as TherapyClientSummary;
   render(<MemoryRouter><ClientPlanTab selectedClient={client} detail={makeClientDetail({ localConcept: {} })} /></MemoryRouter>);
 }
 

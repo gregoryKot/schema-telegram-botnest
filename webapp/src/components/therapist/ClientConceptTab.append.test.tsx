@@ -24,7 +24,7 @@ import { announceConceptAppended } from '../modeMap/conceptAppendedEvent';
 
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 const CLIENT = {
-  telegramId: 7, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
+  telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
   recentIndexHistory: [], relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [],
 };
 const concept = (patch: Record<string, unknown> = {}) => ({
@@ -75,7 +75,7 @@ afterEach(() => { vi.useRealTimers(); cleanup(); });
 describe('ClientConceptTab: дописанное холстом (#963)', () => {
   it('холст дописал режим → вкладка показывает его → правка текста уходит с ним', async () => {
     await openTab();
-    act(() => announceConceptAppended({ clientId: 7, concept: APPENDED as never }));
+    act(() => announceConceptAppended({ clientId: 'aaaaaaah', concept: APPENDED as never }));
     expect(modeCount()).toBe(1);
     expect(mockApi.saveConceptualization).not.toHaveBeenCalled(); // сама запись холста повторно не сохраняется
 
@@ -92,7 +92,7 @@ describe('ClientConceptTab: дописанное холстом (#963)', () => {
     await openTab();
     fireEvent.click(screen.getByRole('button', { name: 'Добавить первую схему' })); // пустая вкладка: выбор схем открывается сразу
     fireEvent.click(screen.getByText('Эмоциональная депривация')); // правка ждёт 700 мс
-    act(() => announceConceptAppended({ clientId: 7, concept: APPENDED as never }));
+    act(() => announceConceptAppended({ clientId: 'aaaaaaah', concept: APPENDED as never }));
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
     expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(1);
     expect(lastBody().schemaIds).toEqual(['emotional_deprivation']);
@@ -102,7 +102,7 @@ describe('ClientConceptTab: дописанное холстом (#963)', () => {
 
   it('запись холста у другого клиента вкладку не трогает', async () => {
     await openTab();
-    act(() => announceConceptAppended({ clientId: 8, concept: APPENDED as never }));
+    act(() => announceConceptAppended({ clientId: 'aaaaaaaj', concept: APPENDED as never }));
     expect(modeCount()).toBe(0); // режим с холста чужого клиента не появился
     expect(screen.getByRole('button', { name: 'Добавить первую схему' })).toBeTruthy();
   });

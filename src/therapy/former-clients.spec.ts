@@ -91,7 +91,6 @@ describe('listFormerClients / assertFormerClient', () => {
     const list = await listFormerClients(prismaOf(rows), 10n);
     expect(list).toEqual([
       expect.objectContaining({
-        telegramId: 1n,
         name: 'Анна',
         endedAt: '2026-02-01T00:00:00.000Z',
       }),

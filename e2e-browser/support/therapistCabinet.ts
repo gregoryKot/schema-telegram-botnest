@@ -10,7 +10,6 @@ export const THERAPIST_NAME = 'Марина';
 
 /** Офлайн-клиент (id — минус id связи): терапевт сам отмечает его задания выполненными. */
 export const OFFLINE_CLIENT = {
-  telegramId: -57,
   urlCode: 'ghjkmnpq',
   offline: true,
   name: 'Елена',
@@ -27,7 +26,7 @@ export const OFFLINE_CLIENT = {
   memo: null,
   schemaIds: [],
 };
-// В пути сайт адресует клиента кодом карточки (Т8, shared/src/therapy/clientCodes.ts).
+// В пути сайт адресует клиента кодом карточки (`urlCode`).
 const ref = OFFLINE_CLIENT.urlCode;
 
 // Ответы терапевту поверх FIXTURES чистого клиента: роль, список из офлайн-клиента, ручки его
