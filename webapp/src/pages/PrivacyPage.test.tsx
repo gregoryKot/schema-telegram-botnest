@@ -202,3 +202,20 @@ describe('PrivacyPage — сверка с уведомлениями РКН (202
     expect(text).not.toContain('п. 3 ч. 1 ст. 6');
   });
 });
+
+describe('PrivacyPage — сроки сессий и статистики, уведомление об изменениях', () => {
+  it('гл. 3 и 6: IP и User-Agent в записи сессии, сроки сессий, статистики и заявки терапевта', () => {
+    const { container } = render(<PrivacyPage />);
+    const text = container.textContent ?? '';
+    expect(text).toContain('сохраняются в записи сессии входа');
+    expect(text).toContain('До 30 дней после выхода, отзыва или истечения сессии');
+    expect(text).toContain('Статистика использования приложения');
+    expect(text).toContain('Данные заявки на роль терапевта');
+  });
+
+  it('гл. 12: уведомление — повторный запрос согласия при следующем входе', () => {
+    const { container } = render(<PrivacyPage />);
+    expect((container.textContent ?? '').replace(/\s+/g, ' '))
+      .toContain('при следующем входе приложение просит заново подтвердить согласие на обработку персональных данных');
+  });
+});
