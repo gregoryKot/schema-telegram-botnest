@@ -31,7 +31,7 @@ export class GuideMarksController {
     private readonly accountService: AccountService,
   ) {}
 
-  // Кому из своих клиентов терапевт уже отметил раздел: { clientIds, clientCodes }.
+  // Кому из своих клиентов терапевт уже отметил раздел: { clientCodes }.
   @Get()
   async byAddress(
     @Req() req: AuthRequest,

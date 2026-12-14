@@ -4,7 +4,7 @@
 // shared (правило №3, jscpd-свип 2026-08: копия здесь и в удалённом
 // мини-аппе была найдена храповиком дублей).
 export { fillHistoryGaps } from '../../../../shared/src/utils/todayConstants';
-import { clientPath, isClientCardOpen, type ClientRefSource } from '../../../../shared/src/utils/clientRef';
+import { clientPath, isClientCardOpen } from '../../../../shared/src/utils/clientRef';
 import { isClientListPath } from '../therapist/clientTabRoute';
 
 export type Section = 'today' | 'diary' | 'more' | 'schemas' | 'profile' | 'practice';
@@ -30,8 +30,8 @@ export function navItemOf(path: string): Section {
 export interface ClientRoute { to: string; state?: { fromList: true } }
 
 /** Куда перейти, открывая карточку; null — уже на ней (прямой вход, перечитывание URL). */
-export function openClientRoute(pathname: string, code: string, clients: readonly ClientRefSource[] = []): ClientRoute | null {
-  if (isClientCardOpen(pathname, code, clients)) return null;
+export function openClientRoute(pathname: string, code: string): ClientRoute | null {
+  if (isClientCardOpen(pathname, code)) return null;
   const to = clientPath(code);
   // Метка «пришли из списка» нужна кнопке «Все клиенты»: вернуться записью истории.
   return isClientListPath(pathname) ? { to, state: { fromList: true } } : { to };

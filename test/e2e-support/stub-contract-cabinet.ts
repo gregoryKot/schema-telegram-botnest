@@ -7,6 +7,7 @@ import {
   THERAPIST_NAME,
 } from '../../e2e-browser/support/therapistCabinet';
 import { TestApp } from './build-test-app';
+import { cardIds } from './card-ids';
 import { signAccessToken } from './jwt';
 
 /** Терапевт с ролью и therapistMode, как после одобрения заявки. */
@@ -50,18 +51,12 @@ export async function therapistWithClient(
     name: OFFLINE_CLIENT.name,
   });
   if (added.status !== 201) throw new Error(`clients/virtual: ${added.status}`);
-  const [{ telegramId, urlCode }] = added.body as {
-    telegramId: number;
-    urlCode: string;
-  }[];
+  const [{ urlCode }] = added.body as { urlCode: string }[];
+  const [id] = await cardIds(prisma, [{ urlCode }]);
   // Стаб адресует клиента кодом карточки, как сайт (Т8): в путь встаёт код, выданный базой.
   const pathOf = (key: string) =>
     key
       .split(' ')[1]
-      .replace(new RegExp(`/${OFFLINE_CLIENT.urlCode}(?=/|$)`), `/${urlCode}`)
-      .replace(
-        new RegExp(`/${OFFLINE_CLIENT.telegramId}(?=/|$)`),
-        `/${telegramId}`,
-      );
-  return { token, clientId: String(telegramId), pathOf, post };
+      .replace(new RegExp(`/${OFFLINE_CLIENT.urlCode}(?=/|$)`), `/${urlCode}`);
+  return { token, clientId: id, pathOf, post };
 }

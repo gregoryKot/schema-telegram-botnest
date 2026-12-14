@@ -8,7 +8,7 @@ import { codeOf } from '../therapist/clientDetail.test-helpers';
 
 
 const client = (telegramId: number, name: string, memo?: string | null): TherapyClientSummary => ({
-  telegramId, urlCode: codeOf(telegramId), name, clientAlias: null, memo, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
+  urlCode: codeOf(telegramId), name, clientAlias: null, memo, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
   relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [],
 });
 const MEMO = 'Пришла после развода, долго говорили про работу. Боится оставаться одна по вечерам, '

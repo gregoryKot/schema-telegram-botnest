@@ -9,11 +9,10 @@ import {
   findClientByRef,
   clientPath,
   isClientCardOpen,
-  canonicalClientPath,
 } from './clientRef';
 
-const offline = { telegramId: -16, urlCode: 'abcdefgh' };
-const web = { telegramId: '1000000000000000123', urlCode: 'qrspnmkj' };
+const offline = { urlCode: 'abcdefgh' };
+const web = { urlCode: 'qrspnmkj' };
 const clients = [offline, web];
 
 describe('CLIENT_CODE_RE', () => {
@@ -62,10 +61,6 @@ describe('matchesClientRef и findClientByRef', () => {
     expect(findClientByRef(clients, 'abcdefgh')).toBe(offline);
     expect(findClientByRef(clients, 'qrspnmkj')).toBe(web);
   });
-  it('старый числовой адрес находит клиента по id (строкой)', () => {
-    expect(matchesClientRef(offline, '-16')).toBe(true);
-    expect(findClientByRef(clients, '1000000000000000123')).toBe(web);
-  });
   it('чужой код, чужой id, мусор и пустое — не находит', () => {
     expect(matchesClientRef(offline, 'bbbbbbbb')).toBe(false);
     expect(matchesClientRef(offline, '16')).toBe(false);
@@ -85,54 +80,18 @@ describe('clientPath', () => {
 });
 
 describe('isClientCardOpen', () => {
-  it('адрес с кодом этого клиента или его старый числовой адрес — открыта', () => {
-    expect(isClientCardOpen('/cabinet/abcdefgh', 'abcdefgh', clients)).toBe(
-      true,
-    );
-    expect(isClientCardOpen('/cabinet/-16', 'abcdefgh', clients)).toBe(true);
+  it('адрес с кодом этого клиента — открыта', () => {
+    expect(isClientCardOpen('/cabinet/abcdefgh', 'abcdefgh')).toBe(true);
   });
   it('на вкладке карточки (/cabinet/<ref>/<вкладка>) — тоже открыта', () => {
-    expect(
-      isClientCardOpen('/cabinet/abcdefgh/tasks', 'abcdefgh', clients),
-    ).toBe(true);
-    expect(isClientCardOpen('/cabinet/-16/tasks', 'abcdefgh', clients)).toBe(
-      true,
-    );
+    expect(isClientCardOpen('/cabinet/abcdefgh/tasks', 'abcdefgh')).toBe(true);
   });
   it('карточка другого клиента, список, «Сегодня», мусор — не открыта', () => {
-    const open = (p: string) => isClientCardOpen(p, 'abcdefgh', clients);
+    const open = (p: string) => isClientCardOpen(p, 'abcdefgh');
     expect(open('/cabinet/qrspnmkj')).toBe(false);
     expect(open('/cabinet/qrspnmkj/tasks')).toBe(false);
-    expect(open('/cabinet/1000000000000000123')).toBe(false);
     expect(open('/cabinet')).toBe(false);
     expect(open('/cabinet/today')).toBe(false);
     expect(open('/cabinet/junk')).toBe(false);
-  });
-});
-
-describe('canonicalClientPath', () => {
-  it('старый числовой адрес клиента с кодом → адрес с кодом', () => {
-    expect(canonicalClientPath('/cabinet/-16', clients)).toBe(
-      '/cabinet/abcdefgh',
-    );
-    expect(canonicalClientPath('/cabinet/1000000000000000123', clients)).toBe(
-      '/cabinet/qrspnmkj',
-    );
-  });
-  it('вкладка в старом адресе сохраняется', () => {
-    expect(canonicalClientPath('/cabinet/-16/tasks', clients)).toBe(
-      '/cabinet/abcdefgh/tasks',
-    );
-    expect(canonicalClientPath('/cabinet/abcdefgh/tasks', clients)).toBeNull();
-    expect(canonicalClientPath('/cabinet/-16/tasks/x', clients)).toBeNull();
-  });
-  it('уже код, не карточка, клиента нет — менять нечего', () => {
-    expect(canonicalClientPath('/cabinet/abcdefgh', clients)).toBeNull();
-    expect(canonicalClientPath('/cabinet/today', clients)).toBeNull();
-    expect(canonicalClientPath('/cabinet/tasks', clients)).toBeNull();
-    expect(canonicalClientPath('/cabinet', clients)).toBeNull();
-    expect(canonicalClientPath('/today', clients)).toBeNull();
-    expect(canonicalClientPath('/cabinet/999', clients)).toBeNull();
-    expect(canonicalClientPath('/cabinet/-16', [])).toBeNull();
   });
 });

@@ -54,7 +54,7 @@ const mockReportClientError = reportClientError as unknown as ReturnType<typeof 
 
 function client(overrides: Partial<TherapyClientSummary>): TherapyClientSummary {
   return {
-    telegramId: 1, urlCode: 'aaaaaaab',
+    urlCode: 'aaaaaaab',
     name: 'Иван',
     clientAlias: null,
     streak: 0,
@@ -168,7 +168,7 @@ describe('TherapistClientSheet — список клиентов: загрузк
 describe('TherapistClientSheet — список клиентов: реальные данные', () => {
   it('рендерит имя и алиас клиента из ответа api, а не хардкод', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 42, urlCode: 'aaaaaaec', name: 'Пётр', clientAlias: 'П.' }),
+      client({ urlCode: 'aaaaaaec', name: 'Пётр', clientAlias: 'П.' }),
     ]);
     renderSheet();
 
@@ -179,7 +179,7 @@ describe('TherapistClientSheet — список клиентов: реальны
 
 describe('TherapistClientSheet — открытие карточки клиента', () => {
   it('клик по клиенту переключает на вид клиента с его именем в шапке', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна' })]);
     renderSheet();
     await screen.findByText('Анна');
 
@@ -192,7 +192,7 @@ describe('TherapistClientSheet — открытие карточки клиен�
   });
 
   it('пустая карточка (без концептуализации/заметок/дневника) во вкладке «Обзор» ведёт кнопкой «Заполнить концептуализацию»', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна' })]);
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
@@ -214,7 +214,7 @@ describe('TherapistClientSheet — открытие карточки клиен�
       for (const moment of ['2026-09-18T23:30:00Z', '2026-09-19T00:30:00Z']) {
         vi.setSystemTime(new Date(moment));
         mockApi.getTherapyClients.mockResolvedValue([
-          client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', lastActiveDate: todayCalendarDate(), daysSinceActive: 0 }),
+          client({ urlCode: 'aaaaaaah', name: 'Анна', lastActiveDate: todayCalendarDate(), daysSinceActive: 0 }),
         ]);
         renderSheet();
         // Клиент, активный сегодня, попадает и в дашборд «Активны сегодня»,
@@ -239,7 +239,7 @@ describe('TherapistClientSheet — открытие карточки клиен�
 
 describe('TherapistClientSheet — вкладка «Записи клиента»', () => {
   it('без записей — пустое состояние "ещё не заполнял дневник"', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна' })]);
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
@@ -251,7 +251,7 @@ describe('TherapistClientSheet — вкладка «Записи клиента�
   });
 
   it('с записями — показывает реальные данные из api, а не пусто и не чужие данные', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна' })]);
     mockApi.getClientDiary.mockResolvedValue([
       { type: 'gratitude' as const, date: '2026-07-20', excerpt: 'Спасибо за поддержку' },
     ]);
@@ -273,8 +273,8 @@ describe('TherapistClientSheet — вкладка «Записи клиента�
 // параллельных fetch) виден чужой дневник.
 describe('TherapistClientSheet — изоляция данных между клиентами', () => {
   it('открытие клиента Б после клиента А с записями не показывает записи А', async () => {
-    const clientA = client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Клиент А' });
-    const clientB = client({ telegramId: 2, urlCode: 'aaaaaaac', name: 'Клиент Б' });
+    const clientA = client({ urlCode: 'aaaaaaab', name: 'Клиент А' });
+    const clientB = client({ urlCode: 'aaaaaaac', name: 'Клиент Б' });
     mockApi.getTherapyClients.mockResolvedValue([clientA, clientB]);
     mockApi.getClientDiary.mockImplementation((code: string) =>
       code === 'aaaaaaab'
@@ -306,7 +306,7 @@ describe('TherapistClientSheet — изоляция данных между кл
 
 describe('TherapistClientSheet — вкладка «Сессии» (заметки терапевта)', () => {
   async function openSessionsTab(name = 'Анна') {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name })]);
     renderSheet();
     await screen.findByText(name);
     fireEvent.click(screen.getByText(name));
@@ -350,7 +350,7 @@ describe('TherapistClientSheet — вкладка «Сессии» (заметк
 
 describe('TherapistClientSheet — вкладка «Схемы» (YSQ)', () => {
   it('без прохождений — пустое состояние и запрос теста, а не выдуманная статистика', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна' })]);
     mockApi.requestYsq.mockResolvedValue(undefined);
     renderSheet();
     await screen.findByText('Анна');
@@ -366,7 +366,7 @@ describe('TherapistClientSheet — вкладка «Схемы» (YSQ)', () => {
   });
 
   it('офлайн-клиент (offline) не может запросить YSQ — кнопки нет вообще', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: -5, urlCode: 'nnnnnnnf', offline: true, name: null, clientAlias: 'Офлайн Клиент' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'nnnnnnnf', offline: true, name: null, clientAlias: 'Офлайн Клиент' })]);
     renderSheet();
     await screen.findByText('Офлайн Клиент');
     fireEvent.click(screen.getByText('Офлайн Клиент'));
@@ -385,7 +385,7 @@ describe('TherapistClientSheet — вкладка «Схемы» (YSQ)', () => {
 // + «Повторить», issue #879), а не только внутренний стейт хука.
 describe('TherapistClientSheet — вкладка «Концептуализация»: ошибка автосохранения видна', () => {
   it('клик по схеме → автосохранение падает → баннер ошибки виден пользователю', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна' })]);
     mockApi.saveConceptualization.mockRejectedValue(new Error('network down'));
     renderSheet();
     await screen.findByText('Анна');
@@ -417,7 +417,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
 
   // Открывает клиента «Анна» (код aaaaaaah) и её вкладку «Задания».
   async function openAnnaTasks(withRouter = false) {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна' })]);
     if (withRouter) {
       // TaskCreateSheet внутри зовёт useHistorySheet → нужен Router.
       render(
@@ -488,7 +488,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
     ['без псевдонима — имя', null, 'Задание · gregory', null],
   ])('«+ Задание» подписан: %s', async (_t, clientAlias, shown, hidden) => {
     mockApi.getTherapyTasksForClient.mockResolvedValue([]);
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'gregory', clientAlias })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'gregory', clientAlias })]);
     render(<MemoryRouter><Wrapper /></MemoryRouter>);
     fireEvent.click(await screen.findByText(clientAlias ?? 'gregory'));
     await screen.findByText('Обзор');
@@ -501,7 +501,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
 
 describe('TherapistClientSheet — «Обзор»: индекс в строке статуса из реальных данных, встречи в шапке', () => {
   it('строка статуса показывает индекс из истории клиента (первый → последний), трекера потребностей на «Обзоре» нет', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', todayIndex: 7.4 })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна', todayIndex: 7.4 })]);
     mockApi.getTherapyClientHistory.mockResolvedValue([
       { date: '2026-07-20', index: 7.4, ratings: { attachment: 8, autonomy: 6 } },
       { date: '2026-07-19', index: 6.0, ratings: {} },
@@ -517,7 +517,7 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
   });
 
   it('редактирование «Следующая сессия» вызывает api.updateSessionInfo с новой датой', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', nextSession: null })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна', nextSession: null })]);
     mockApi.updateSessionInfo.mockResolvedValue(undefined);
     renderSheet();
     await screen.findByText('Анна');
@@ -536,7 +536,7 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
   // QA 2026-10-26: одно поле datetime-local отдаёт '' на день без времени —
   // уходило {nextSession: null}, и сохранённая сессия молча стиралась.
   it('день без времени сохраняется днём, а не стирает сессию', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', nextSession: null })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна', nextSession: null })]);
     mockApi.updateSessionInfo.mockResolvedValue(undefined);
     renderSheet();
     await screen.findByText('Анна');
@@ -551,7 +551,7 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
   });
 
   it('время без дня — «Сохранить» недоступно, подсказка видна', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', nextSession: null })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна', nextSession: null })]);
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
@@ -569,7 +569,7 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
   // «Не установлена» смениться на закрытую форму, будто дата сохранилась,
   // хотя запрос упал. Теперь поле остаётся открытым и видна ошибка.
   it('провал api.updateSessionInfo: поле редактирования не закрывается, видна ошибка', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', nextSession: null })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна', nextSession: null })]);
     mockApi.updateSessionInfo.mockRejectedValue(new Error('network down'));
     renderSheet();
     await screen.findByText('Анна');
@@ -597,7 +597,7 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
 // вкладке — не только пустые состояния.
 describe('TherapistClientSheet — насыщенная карточка клиента: реальные данные на всех вкладках', () => {
   function setupRichClient() {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна' })]);
     mockApi.getConceptualization.mockResolvedValue({
       id: 1, therapistId: 1, clientId: 7,
       schemaIds: ['abandonment'], modeIds: ['vulnerable_child'],
@@ -687,7 +687,7 @@ function pickHeaderAction(name: string) {
 
 describe('TherapistClientSheet — переименование клиента (алиас)', () => {
   it('сохранение нового имени вызывает api.renameClient и обновляет шапку', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Иван Петров' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Иван Петров' })]);
     mockApi.renameClient.mockResolvedValue(undefined);
     renderSheet();
     await screen.findByText('Иван Петров');
@@ -704,7 +704,7 @@ describe('TherapistClientSheet — переименование клиента (
   });
 
   it('ошибка renameClient показывает сообщение, имя не меняется', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Иван Петров' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Иван Петров' })]);
     mockApi.renameClient.mockRejectedValue(new Error('network'));
     renderSheet();
     await screen.findByText('Иван Петров');
@@ -728,7 +728,7 @@ describe('TherapistClientSheet — удаление клиента', () => {
   // пункт «Удалить клиента» в меню «⋯» открывает диалог, удаление подтверждается
   // его собственной кнопкой «Удалить».
   it('пункт «Удалить клиента» в меню «⋯» открывает диалог, api не вызывается сразу', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Иван Петров' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Иван Петров' })]);
     renderSheet();
     await screen.findByText('Иван Петров');
     fireEvent.click(screen.getByText('Иван Петров'));
@@ -746,8 +746,8 @@ describe('TherapistClientSheet — удаление клиента', () => {
     expect(mockApi.removeClient).not.toHaveBeenCalled();
   });
 
-  it('виртуальный клиент (telegramId < 0): диалог говорит, что удаляется вся карточка', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: -3, urlCode: 'nnnnnnnd', offline: true, name: 'Иван Петров' })]);
+  it('виртуальный клиент (офлайн): диалог говорит, что удаляется вся карточка', async () => {
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'nnnnnnnd', offline: true, name: 'Иван Петров' })]);
     renderSheet();
     await screen.findByText('Иван Петров');
     fireEvent.click(screen.getByText('Иван Петров'));
@@ -761,7 +761,7 @@ describe('TherapistClientSheet — удаление клиента', () => {
   });
 
   it('подтверждение в диалоге вызывает api.removeClient и возвращает к списку', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Иван Петров' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Иван Петров' })]);
     mockApi.removeClient.mockResolvedValue(undefined);
     renderSheet();
     await screen.findByText('Иван Петров');
@@ -776,7 +776,7 @@ describe('TherapistClientSheet — удаление клиента', () => {
   });
 
   it('отмена в диалоге не вызывает api', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([client({ telegramId: 7, urlCode: 'aaaaaaah', name: 'Иван Петров' })]);
+    mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Иван Петров' })]);
     renderSheet();
     await screen.findByText('Иван Петров');
     fireEvent.click(screen.getByText('Иван Петров'));
@@ -793,8 +793,8 @@ describe('TherapistClientSheet — удаление клиента', () => {
 describe('TherapistClientSheet — поиск и фильтр в списке клиентов', () => {
   it('поиск по имени сужает список до совпадений, "Ничего не найдено" на нулевой выдаче', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Анна' }),
-      client({ telegramId: 2, urlCode: 'aaaaaaac', name: 'Борис' }),
+      client({ urlCode: 'aaaaaaab', name: 'Анна' }),
+      client({ urlCode: 'aaaaaaac', name: 'Борис' }),
     ]);
     renderSheet();
     await screen.findByText('Анна');
@@ -810,8 +810,8 @@ describe('TherapistClientSheet — поиск и фильтр в списке к
 
   it('фильтр «Без приложения» показывает только клиентов без Telegram (name: null)', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Анна' }),
-      client({ telegramId: -2, urlCode: 'nnnnnnnc', offline: true, name: null, clientAlias: 'Офлайн-клиент' }),
+      client({ urlCode: 'aaaaaaab', name: 'Анна' }),
+      client({ urlCode: 'nnnnnnnc', offline: true, name: null, clientAlias: 'Офлайн-клиент' }),
     ]);
     renderSheet();
     await screen.findByText('Анна');
@@ -831,8 +831,8 @@ describe('TherapistClientSheet — встречи в списке клиенто
     // nextSession — настенное время терапевта: «сегодня» — его местный день.
     const today = todayStr();
     mockApi.getTherapyClients.mockResolvedValue([
-      client({ telegramId: 2, urlCode: 'aaaaaaac', name: 'Борис', lastActiveDate: today, daysSinceActive: 0, todayIndex: 6.2 }),
-      client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Анна', nextSession: `${today}T15:00`, streak: 3 }),
+      client({ urlCode: 'aaaaaaac', name: 'Борис', lastActiveDate: today, daysSinceActive: 0, todayIndex: 6.2 }),
+      client({ urlCode: 'aaaaaaab', name: 'Анна', nextSession: `${today}T15:00`, streak: 3 }),
     ]);
     renderSheet();
     const anna = await screen.findByText('Анна');

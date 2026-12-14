@@ -3,6 +3,7 @@
 // коду получает 404, как по выдуманному; старый id пока работает рядом. Фейк и Postgres.
 import { INestApplication } from '@nestjs/common';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
+import { cardOf } from './e2e-support/card-ids';
 import { agentAs } from './e2e-support/agent';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 
@@ -10,7 +11,7 @@ const [T, S, C] = [1n, 2n, 3n].map((n) => 4_810_000_000_000n + n);
 const ALL = [T, S, C];
 jest.setTimeout(60_000);
 
-type Card = { telegramId: number | string; urlCode: string; name: string };
+type Card = { urlCode: string; offline: boolean; name: string };
 
 describe('e2e: код карточки вместо id клиента в therapy-API', () => {
   let app: INestApplication;
@@ -32,10 +33,11 @@ describe('e2e: код карточки вместо id клиента в therapy
     expect(join.body).toEqual({ ok: true });
     await as(T).post('/api/therapy/clients/virtual', { name: 'Офлайн' });
     const cards = (await as(T).get('/api/therapy/clients')).body as Card[];
-    code = cards.find((c) => String(c.telegramId) === String(C))!.urlCode;
+    expect(JSON.stringify(cards)).not.toMatch(/telegramId/);
+    code = (await cardOf(prisma, cards, C))!.urlCode;
     offline = cards.find((c) => c.name === 'Офлайн')!;
     expect(code).toMatch(/^[a-hjkmnp-s]{8}$/);
-    expect(Number(offline.telegramId)).toBeLessThan(0);
+    expect(offline.offline).toBe(true);
   });
 
   afterAll(async () => {
@@ -115,6 +117,25 @@ describe('e2e: код карточки вместо id клиента в therapy
     for (const r of [...writes, ...reads]) {
       expect(r.status).toBeLessThan(300);
       expect(JSON.stringify(r.body)).not.toMatch(new RegExp(`${C}|${T}`));
+    }
+  });
+
+  it('Т8 (В): списки терапевта отдают коды карточек, без номеров собеседника', async () => {
+    const t = as(T);
+    const lists = [
+      await t.get('/api/therapy/clients'),
+      await t.get('/api/therapy/former-clients'),
+      await t.get('/api/therapy/card-claims'),
+      await t.get('/api/therapy/concept-index'),
+      await t.get(
+        `/api/therapy/guide-marks?address=${encodeURIComponent('mode:vulnerable_child/experiential')}`,
+      ),
+    ];
+    for (const r of lists) {
+      expect(r.status).toBe(200);
+      const json = JSON.stringify(r.body);
+      expect(json).not.toMatch(/"(telegramId|clientIds|clientId)"/);
+      expect(json).not.toContain(String(C));
     }
   });
 

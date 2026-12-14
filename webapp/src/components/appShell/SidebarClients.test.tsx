@@ -17,7 +17,7 @@ afterEach(() => { cleanup(); vi.useRealTimers(); });
 let nextId = 1;
 function client(o: Partial<TherapyClientSummary>): TherapyClientSummary {
   return {
-    telegramId: nextId, urlCode: codeOf(nextId++), name: 'Иван', clientAlias: null, streak: 0,
+    urlCode: codeOf(nextId++), name: 'Иван', clientAlias: null, streak: 0,
     lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
     relationCreatedAt: '2026-01-01T00:00:00Z', therapyStartDate: null,
     nextSession: null, meetingDays: [], schemaIds: [], ...o,

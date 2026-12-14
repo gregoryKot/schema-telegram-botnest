@@ -35,7 +35,7 @@ export const createGuideMarksApi = (t: GuideMarksTransport) => ({
     t.get<{ marks: GuideMark[] }>(`${BASE}/${clientId}`),
   /** Кому из клиентов терапевта раздел уже отмечен. */
   getGuideMarkClients: (address: string) =>
-    t.get<{ clientIds: string[]; clientCodes: string[] }>(
+    t.get<{ clientCodes: string[] }>(
       `${BASE}?address=${encodeURIComponent(address)}`,
     ),
   /** Повтор того же адреса тому же клиенту правит запись, а не плодит дубль. */

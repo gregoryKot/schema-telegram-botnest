@@ -1,7 +1,7 @@
 import { PrismaService } from '../prisma/prisma.service';
 
-/** Отмеченные клиенты: id и код карточки (Т8: по коду фронт уйдёт с числового ключа). */
-export type MarkedClients = { clientIds: string[]; clientCodes: string[] };
+/** Отмеченные клиенты: коды карточек (числовой id наружу не уходит, Т8). */
+export type MarkedClients = { clientCodes: string[] };
 
 /** Из id оставляет клиентов с живой связью: бывшие терапевту не раскрываются (Т9). */
 export async function currentClientIds(
@@ -15,6 +15,5 @@ export async function currentClientIds(
         select: { clientId: true, urlCode: true },
       })
     : [];
-  const clientIds = rels.map((r) => String(r.clientId));
-  return { clientIds, clientCodes: rels.map((r) => r.urlCode) };
+  return { clientCodes: rels.map((r) => r.urlCode) };
 }

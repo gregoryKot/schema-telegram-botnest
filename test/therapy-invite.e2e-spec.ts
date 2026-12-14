@@ -11,6 +11,7 @@
 // Гоняется дважды: фейковая Prisma (джоба backend) и живой Postgres
 // (E2E_REAL_DB=1, джоба migrations): `clientId IS NULL`, `createdAt >=` и
 // сортировка — ровно то, где фейк уже расходился с базой.
+import { cardIds, withIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -92,11 +93,9 @@ describe('e2e: приглашение клиента терапевтом', () =
 
     const clients = await as(TH).get('/api/therapy/clients');
     expect(clients.status).toBe(200);
-    expect(
-      (clients.body as { telegramId: string | number }[])
-        .map((c) => String(c.telegramId))
-        .sort(),
-    ).toEqual([A.toString(), B.toString()].sort());
+    expect((await cardIds(prisma, clients.body)).sort()).toEqual(
+      [A.toString(), B.toString()].sort(),
+    );
   });
 
   it('приглашение из «Новый клиент» → ждёт в списке → после подключения ОДНА карточка с этим именем', async () => {
@@ -123,11 +122,14 @@ describe('e2e: приглашение клиента терапевтом', () =
     });
     expect(join.status).toBe(201);
 
-    const clients = (await as(TH).get('/api/therapy/clients')).body as {
-      telegramId: string | number;
-      name: string;
-      clientAlias: string | null;
-    }[];
+    const clients = await withIds(
+      prisma,
+      (await as(TH).get('/api/therapy/clients')).body as {
+        urlCode: string;
+        name: string;
+        clientAlias: string | null;
+      }[],
+    );
     const maria = clients.filter(
       (c) => c.name === 'Мария' || c.clientAlias === 'Мария К.',
     );

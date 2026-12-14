@@ -16,7 +16,7 @@ const task = (id: number, over: Partial<UserTask>): UserTask => ({
   dueDate: null, done: null, completedAt: null, createdAt: '2026-10-01T10:00:00Z', ...over,
 });
 const client = (telegramId: number): TherapyClientSummary => ({
-  telegramId, urlCode: codeOf(telegramId), name: null, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
+  urlCode: codeOf(telegramId), name: null, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
   relationCreatedAt: '2026-10-01T10:00:00Z', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [],
 });
 const detailOf = makeClientDetail;
