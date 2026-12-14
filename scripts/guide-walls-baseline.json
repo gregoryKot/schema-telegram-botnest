@@ -44,18 +44,14 @@
   "technique#coping_bypass": 9,
   "technique#couple_chairwork": 2,
   "technique#creative_mode_work": 5,
-  "technique#current_role_play": 1,
   "technique#empathic_confrontation": 64,
-  "technique#future_imagery": 2,
   "technique#healthy_adult_three_chairs": 3,
   "technique#healthy_modes_mindfulness": 8,
-  "technique#historical_role_play": 3,
   "technique#illness_chairwork": 3,
-  "technique#imagery_rescripting": 61,
+  "technique#imagery_rescripting": 1,
   "technique#intimacy_dialogue": 4,
   "technique#letters": 1,
   "technique#limit_setting": 19,
-  "technique#limited_reparenting": 30,
   "technique#mindfulness": 4,
   "technique#mindfulness_practices": 3,
   "technique#mode_figures": 1,
@@ -73,5 +69,5 @@
   "technique#schema_dialogue": 4,
   "technique#schema_diary": 3,
   "technique#self_compassion": 3,
-  "technique#transitional_objects": 6
+  "technique#transitional_objects": 1
 }
