@@ -51,7 +51,7 @@ function stageLine(
     guide && `В ленте фаз: ${guide}.`,
   ]
     .filter(Boolean)
-    .join(' ');
+    .join('\n');
 }
 
 const perPhase = (
