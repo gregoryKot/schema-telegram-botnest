@@ -98,7 +98,7 @@ export function trainEngine({ call, get, R, on, dryRun, repoDir, scriptsDir, new
       if (!r.ok) return console.log(`::warning::поезд #${train.number}: мерж HTTP ${r.status} — следующий прогон повторит`) ?? 'done';
       console.log(`Поезд #${train.number} смержен: ${nums(cars)}`);
       await arrive({ number: train.number, body: train.body, merged_at: true }, open, new Set());
-      await call('POST', `${R}/actions/workflows/merge-queue.yml/dispatches`, { ref: 'main' }); // мерж от GITHUB_TOKEN push не порождает
+      for (const wf of ['ci.yml', 'merge-queue.yml']) await call('POST', `${R}/actions/workflows/${wf}/dispatches`, { ref: 'main' }); // мерж от GITHUB_TOKEN push не порождает: CI main для выкатки
       return 'done';
     }
     let [out, names] = [{ guilty: [], split: [] }, ''];

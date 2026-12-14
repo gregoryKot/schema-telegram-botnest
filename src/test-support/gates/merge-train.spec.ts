@@ -671,6 +671,10 @@ describe('поезд: в пути и на конечной', () => {
         w.includes('/actions/workflows/merge-queue.yml/dispatches'),
       ),
     ).toBe(true);
+    // Мерж от GITHUB_TOKEN push не порождает: CI на main для выкатки — dispatch.
+    expect(
+      writes.some((w) => w.includes('/actions/workflows/ci.yml/dispatches')),
+    ).toBe(true);
   });
 
   it('поезд смержен без нас: пассажир с той же головой закрыт, с новыми коммитами — открыт и с auto-merge', async () => {

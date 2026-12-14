@@ -1,0 +1,25 @@
+{
+  "total_count": 9,
+  "workflow_runs": [
+    {
+      "conclusion": "success",
+      "event": "workflow_dispatch",
+      "head_commit": {
+        "timestamp": "2026-12-03T07:58:27Z"
+      },
+      "head_sha": "7e9c28f31799584a015f60b4fa0ae16e071f40cd",
+      "id": 47062584272,
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "event": "workflow_dispatch",
+      "head_commit": {
+        "timestamp": "2026-12-03T07:42:42Z"
+      },
+      "head_sha": "2fafaf113b2d2618a43cd6e421622d1897dca782",
+      "id": 47061244889,
+      "status": "completed"
+    }
+  ]
+}
