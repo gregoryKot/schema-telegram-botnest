@@ -48,7 +48,9 @@ describe('статика сайта через AppModule', () => {
       .get('/privacy')
       .set('Host', APP_HOST)
       .expect(200);
-    expect(privacy.text).toContain('href="https://schemehappens.ru/privacy"');
+    expect(privacy.text).toContain(
+      '<title>Политика конфиденциальности – Всё по схеме',
+    );
   });
 
   it('файл сборки — сам файл с годовым кэшем', async () => {
