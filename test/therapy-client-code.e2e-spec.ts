@@ -158,9 +158,16 @@ describe('e2e: код карточки вместо id клиента в therapy
         clientId: code,
       }),
       await as(S).get(`/api/therapy/plan/${offline.urlCode}`),
+      await as(S).post('/api/therapy/plan', {
+        rubric: 'between',
+        text: 'чужой пункт',
+        clientIds: [code],
+      }),
       await as(T).get('/api/therapy/client-data/aaaaaaaa'),
     ];
-    expect(rs.map((r) => r.status)).toEqual([404, 404, 404, 404, 404, 404]);
+    expect(rs.map((r) => r.status)).toEqual([
+      404, 404, 404, 404, 404, 404, 404,
+    ]);
   });
 
   it('клиент ушёл сам: код ведёт в «бывших», а не в активные ручки', async () => {
