@@ -1,80 +1,21 @@
-import { Probe, ProbeResult } from './types';
+import { Probe } from './types';
 import { GITHUB_REPO } from './ci-runs-github';
+import {
+  CI_MAIN_EVENTS,
+  GreenRun,
+  MainCommit,
+  assessReleaseLag,
+} from './release-lag-assess';
 
 /**
  * Суточная выкатка (release.yml) отдана расписанию и событиям GitHub, а они
  * приходят с опозданием на часы или не приходят. Свой cron приложения надёжнее:
  * проба раз в час сверяет, что зелёный main до среза доехал до ветки production.
- * Час среза — тот же, что RELEASE_CUT_HOUR_UTC в scripts/release-pick.mjs
- * (сверка — gates/release-pick.spec.ts). 3 запроса в час при лимите 60/ч на IP.
+ * Решение и час среза — release-lag-assess.ts (сверка с release-pick.mjs — gates/release-pick.spec.ts).
+ * 4 запроса в час при лимите 60/ч на IP.
  * reportInHealth: false — как у ciRuns: сигнал о GitHub не должен красить смок прода.
  */
-export const RELEASE_CUT_HOUR_UTC = 20;
-export const RELEASE_LAG_GRACE_HOURS = 12;
-const HOUR_MS = 3_600_000;
 const TIMEOUT_MS = 8_000;
-
-export interface GreenRun {
-  sha: string;
-  committedAt: string;
-}
-
-export interface ReleaseLagInput {
-  now: number;
-  deployedSha: string | null;
-  hold: boolean;
-  greenRuns: GreenRun[];
-  deployedCommittedAt: string | null;
-}
-
-function lastCut(now: number): number {
-  const d = new Date(now);
-  const cut = Date.UTC(
-    d.getUTCFullYear(),
-    d.getUTCMonth(),
-    d.getUTCDate(),
-    RELEASE_CUT_HOUR_UTC,
-  );
-  return cut > now ? cut - 24 * HOUR_MS : cut;
-}
-
-function when(ms: number): string {
-  const day = new Date(ms).toLocaleString('ru-RU', {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'long',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  return `${day} UTC`;
-}
-
-export function assessReleaseLag(i: ReleaseLagInput): ProbeResult {
-  if (i.hold)
-    return { ok: true, detail: 'прод держит откат — выкатку по срезу не ждём' };
-  const cut = lastCut(i.now);
-  const lateH = Math.floor((i.now - cut) / HOUR_MS);
-  if (lateH < RELEASE_LAG_GRACE_HOURS)
-    return { ok: true, detail: 'срез свежий, грейс не вышел' };
-  const deployedAt = Date.parse(i.deployedCommittedAt ?? '');
-  if (!i.deployedSha || Number.isNaN(deployedAt)) {
-    return {
-      ok: true,
-      detail: 'на проде нет метки коммита main — сравнивать нечего',
-    };
-  }
-  const due = i.greenRuns
-    .map((r) => ({ sha: r.sha, at: Date.parse(r.committedAt) }))
-    .filter((r) => r.sha !== i.deployedSha && r.at <= cut && r.at > deployedAt)
-    .sort((a, b) => b.at - a.at)[0];
-  if (!due) return { ok: true, detail: 'прод на последнем зелёном до среза' };
-  return {
-    ok: false,
-    detail:
-      `Выкатка не доехала: зелёный main от ${when(due.at)} не на проде уже ${lateH} ч ` +
-      `после среза 20:00 UTC. Нужен ручной запуск «Выкатка на прод»`,
-  };
-}
 
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(
@@ -95,7 +36,12 @@ interface CommitBody {
   commit?: { message?: string; committer?: { date?: string } };
 }
 interface RunsBody {
-  workflow_runs?: { head_sha: string; head_commit?: { timestamp?: string } }[];
+  workflow_runs?: {
+    head_sha: string;
+    event?: string;
+    conclusion?: string | null;
+    head_commit?: { timestamp?: string };
+  }[];
 }
 
 export function parseProduction(body: CommitBody): {
@@ -109,12 +55,30 @@ export function parseProduction(body: CommitBody): {
   };
 }
 
-export function parseGreenRuns(body: RunsBody): GreenRun[] {
-  return (body.workflow_runs ?? []).flatMap((r) =>
-    r.head_commit?.timestamp
+export function parseMainCommits(
+  list: (CommitBody & { sha: string })[],
+): MainCommit[] {
+  return list.flatMap((c) =>
+    c.commit?.committer?.date
+      ? [{ sha: c.sha, committedAt: c.commit.committer.date }]
+      : [],
+  );
+}
+
+/** Прогоны CI на main, которые видит выкатка: sha с прогоном и зелёные. */
+export function parseMainRuns(body: RunsBody): {
+  ranShas: string[];
+  greenRuns: GreenRun[];
+} {
+  const runs = (body.workflow_runs ?? []).filter((r) =>
+    CI_MAIN_EVENTS.includes(r.event ?? ''),
+  );
+  const greenRuns = runs.flatMap((r) =>
+    r.conclusion === 'success' && r.head_commit?.timestamp
       ? [{ sha: r.head_sha, committedAt: r.head_commit.timestamp }]
       : [],
   );
+  return { ranShas: runs.map((r) => r.head_sha), greenRuns };
 }
 
 export function releaseLagProbe(): Probe {
@@ -127,30 +91,28 @@ export function releaseLagProbe(): Probe {
         const prod = parseProduction(
           await getJson<CommitBody>('/commits/production'),
         );
-        if (prod.hold)
-          return assessReleaseLag({
-            now: Date.now(),
-            ...prod,
-            greenRuns: [],
-            deployedCommittedAt: null,
-          });
-        const greenRuns = parseGreenRuns(
-          await getJson<RunsBody>(
-            '/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=50',
+        const base = { now: Date.now(), ...prod, deployedCommittedAt: null };
+        if (prod.hold) return assessReleaseLag({ ...base, greenRuns: [] });
+        const [runs, list] = await Promise.all([
+          getJson<RunsBody>(
+            '/actions/workflows/ci.yml/runs?branch=main&per_page=50',
           ),
-        );
-        let deployedCommittedAt =
-          greenRuns.find((r) => r.sha === prod.deployedSha)?.committedAt ??
-          null;
+          getJson<(CommitBody & { sha: string })[]>(
+            '/commits?sha=main&per_page=30',
+          ),
+        ]);
+        const { ranShas, greenRuns } = parseMainRuns(runs);
+        const commits = parseMainCommits(list);
+        const at = (sha: string | null) =>
+          commits.find((c) => c.sha === sha)?.committedAt ?? null;
+        let deployedCommittedAt = at(prod.deployedSha);
         if (!deployedCommittedAt && prod.deployedSha) {
           const c = await getJson<CommitBody>(`/commits/${prod.deployedSha}`);
           deployedCommittedAt = c.commit?.committer?.date ?? null;
         }
         return assessReleaseLag({
-          now: Date.now(),
-          ...prod,
-          greenRuns,
-          deployedCommittedAt,
+          ...base,
+          ...{ greenRuns, deployedCommittedAt, commits, ranShas },
         });
       } catch (e) {
         const msg = (e as Error)?.message?.slice(0, 150) ?? 'сеть недоступна';

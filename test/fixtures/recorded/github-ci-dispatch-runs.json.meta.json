@@ -1,0 +1,6 @@
+{
+  "source": "GitHub REST API, репозиторий gregoryKot/schema-telegram-botnest — GET /repos/{owner}/{repo}/actions/workflows/ci.yml/runs?branch=main&event=workflow_dispatch&per_page=2",
+  "recordedAt": "2026-12-14",
+  "how": "записано из сессии агента командой `gh api` по этому адресу, HTTP 200, взяты 2 свежих прогона",
+  "redacted": "оставлены total_count и в workflow_runs: id, head_sha, event, status, conclusion, head_commit.timestamp (их читают probe-release-lag.ts и release-pick-live.mjs); убраны акторы, ссылки API и прочие поля"
+}
