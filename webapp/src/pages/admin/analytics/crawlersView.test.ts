@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { AdminCrawlerBot } from '../../../../../shared/src/analytics/crawlers';
-import { crawlersView, filesWord, pagesWord } from './crawlersView';
+import { crawlersView, filesWord, pagesWord, restLabel } from './crawlersView';
 
 const bot = (over: Omit<Partial<AdminCrawlerBot>, 'pages'> & { pages?: Partial<AdminCrawlerBot['pages']> }): AdminCrawlerBot => ({
   bot: 'YandexBot', label: 'Яндекс: поиск и Алиса', hits: 0, practice: 0, redirect: 0, limited: 0, missing: 0, error: 0,
@@ -10,7 +10,9 @@ const bot = (over: Omit<Partial<AdminCrawlerBot>, 'pages'> & { pages?: Partial<A
 
 describe('crawlersView', () => {
   it('пусто — нули и ни одной строки', () => {
-    expect(crawlersView({ days: 7, bots: [] })).toEqual({ pages: 0, files: 0, rows: [] });
+    const v = crawlersView({ days: 7, bots: [] });
+    expect([v.pages, v.files, v.rows, v.top, v.rest, v.readers, v.leader]).toEqual([0, 0, [], [], [], 0, '']);
+    expect(v.summary).toBe('Страницы не читал ни один робот, только файлы.');
   });
 
   it('страницы отдельно от файлов; полоса — доля от самого читающего', () => {
@@ -35,7 +37,26 @@ describe('crawlersView', () => {
     ] }).rows;
     expect(missingOnly.problems).toBe('не найдено 3 · переадресовано 2');
     expect(missingOnly.alarm).toBe(false);
+    expect(missingOnly.alarmText).toBe('');
     expect(limited.alarm).toBe(true);
+    expect(limited.alarmText).toBe('отказ «слишком часто» 1');
+    expect(limited.problems).toBe('');
+  });
+
+  it('топ-4, остальные в rest; красное из скрытых поднимается; сводка фразой', () => {
+    const bots = ['A', 'B', 'C', 'D', 'E', 'F'].map((n, i) => bot({ bot: n, label: `${n}: поиск`, pages: { articles: 60 - i * 10 }, missing: i === 4 ? 2 : 0, error: i === 5 ? 1 : 0 }));
+    const v = crawlersView({ days: 7, bots });
+    expect(v.top.map((r) => r.bot)).toEqual(['A', 'B', 'C', 'D']);
+    expect(v.rest.map((r) => r.bot)).toEqual(['E', 'F']);
+    expect(v.hiddenAlarms.map((r) => r.bot)).toEqual(['F']);
+    expect(v.minor).toEqual([{ name: 'E', text: 'не найдено 2' }]);
+    expect([v.readers, v.leader]).toEqual([6, 'A']);
+    expect(v.summary).toBe('210 страниц прочитали 6 роботов. Больше всех — A.');
+    expect(restLabel(2)).toBe('Ещё 2 робота и служебные файлы');
+  });
+
+  it('один робот и одна страница: склонение в сводке', () => {
+    expect(crawlersView({ days: 7, bots: [bot({ label: 'Яндекс', pages: { home: 1 } })] }).summary).toBe('1 страницу прочитал 1 робот. Больше всех — Яндекс.');
   });
 
   it('склонение', () => {
