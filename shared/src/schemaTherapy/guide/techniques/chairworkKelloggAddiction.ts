@@ -37,7 +37,7 @@ export const buildChairworkTechniquesKelloggAddiction: TechniqueGuideBuilder = (
           more: [...(t.more ?? []), ...chairworkMoreKelloggAddiction],
           cautions: [t.cautions, chairworkCautionsKelloggAddiction]
             .filter(Boolean)
-            .join(' '),
+            .join('\n'),
         },
   ),
   ...substance(tr),
