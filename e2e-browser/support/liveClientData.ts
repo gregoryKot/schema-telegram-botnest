@@ -9,7 +9,6 @@ export const LIVE_CLIENT = { telegramId: 4300000000002, name: 'Ирина' };
 export const LIVE_MAP_ID = 7101;
 /** Код карточки бывшего клиента: им сайт адресует его записи (`urlCode`). */
 export const LIVE_FORMER_CODE = 'mnpqrsab';
-const C = LIVE_CLIENT.telegramId;
 const T = '2026-11-01T09:00:00.000Z';
 
 export interface LiveStep {
@@ -52,7 +51,6 @@ const left: LiveStep = {
 
 const db = 'id строки: его выдаёт база';
 const at = 'время записи';
-const pair = 'номера терапевта и клиента кейса: свои у каждой ручки';
 const META = {
   id: LIVE_MAP_ID,
   title: 'Ситуация 1',

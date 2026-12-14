@@ -32,7 +32,7 @@ const guide = { ref: buildReference(texts, tr), body: buildReferenceBody(texts, 
 const SCHEMA = getSchemaById('abandonment')!.name;
 
 const client = (telegramId: number, name: string): TherapyClientSummary => ({
-  telegramId, urlCode: codeOf(telegramId), name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
+  urlCode: codeOf(telegramId), name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
   relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [],
 });
 const CLIENTS = ['Анна', 'Борис', 'Вера', 'Глеб', 'Дина', 'Ева', 'Клим'].map((n, i) => client(i + 1, n));

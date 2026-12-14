@@ -162,9 +162,7 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
       timeout: 10_000,
     });
     expect(
-      (
-        await tApi.get(`/api/therapy/tasks/client/${offline.urlCode}`)
-      ).status(),
+      (await tApi.get(`/api/therapy/tasks/client/${offline.urlCode}`)).status(),
     ).toBe(403);
   });
 

@@ -20,7 +20,7 @@ import { api } from '../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const anna: TherapyClientSummary = {
-  telegramId: 7, urlCode: 'aaaaaaah',
+  urlCode: 'aaaaaaah',
   name: 'Анна',
   clientAlias: null,
   streak: 0,

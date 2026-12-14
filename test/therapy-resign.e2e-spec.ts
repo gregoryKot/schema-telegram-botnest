@@ -21,7 +21,7 @@
 // X (у T и у T2 — строка второго терапевта пишется в БД напрямую, через API её
 // больше не создать, T3), терапевт T2 с клиентом D (контроль: его связь жива),
 // клиент Y (у T, после отказа подключается к T2 по приглашению).
-import { cardIds, withIds } from './e2e-support/card-ids';
+import { cardIds } from './e2e-support/card-ids';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { INestApplication } from '@nestjs/common';

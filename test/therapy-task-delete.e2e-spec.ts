@@ -5,7 +5,7 @@
 // «новый эндпоинт = e2e-смок»: чужой терапевт, клиент и задание, которое
 // терапевт не назначал, — 403, задание на месте. Реальный AppModule
 // (build-test-app.ts); на живом Postgres — джоба migrations.
-import { cardIds, withIds } from './e2e-support/card-ids';
+import { cardIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';

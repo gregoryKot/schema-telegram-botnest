@@ -18,7 +18,7 @@
 // mode-maps.service.ts сейчас держит "догоняющую" проверку
 // assertHasClient во ВСЕХ мутаторах карты — этот тест фиксирует, что она
 // не потеряется снова.
-import { cardIds, withIds } from './e2e-support/card-ids';
+import { withIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';

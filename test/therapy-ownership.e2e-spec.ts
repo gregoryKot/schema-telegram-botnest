@@ -16,7 +16,7 @@
 // custom-modes не текут между терапевтами). Разрыв связи (сценарий 3,
 // регресс PR #66 mode-maps) — в therapy-ownership-2.e2e-spec.ts, там же
 // отдельная пара пользователей, чтобы не зависеть от порядка тестов здесь.
-import { cardIds, withIds } from './e2e-support/card-ids';
+import { cardIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';

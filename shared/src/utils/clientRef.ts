@@ -47,9 +47,6 @@ export function clientPath(code: string): string {
 }
 
 /** Открыта ли уже карточка клиента с этим кодом (на любой вкладке). */
-export function isClientCardOpen(
-  pathname: string,
-  code: string,
-): boolean {
+export function isClientCardOpen(pathname: string, code: string): boolean {
   return pathname.match(CARD_PATH_RE)?.[1] === code;
 }

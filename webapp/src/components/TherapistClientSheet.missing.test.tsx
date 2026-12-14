@@ -7,7 +7,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
 import { TherapistClientSheet } from './TherapistClientSheet';
 import type { TherapyClientSummary } from '../api';
 import { parseClientRef } from '../../../shared/src/utils/clientRef';
@@ -45,7 +44,7 @@ afterEach(cleanup);
 function RoutedSheet() {
   const { pathname } = useLocation();
   const nav = useNavigate();
-  const [clients, setClients] = useState<TherapyClientSummary[]>([]);
+  
   const openClientRef = parseClientRef(pathname.match(/^\/cabinet\/([^/]+)$/)?.[1]);
   return (
     <>
@@ -56,7 +55,7 @@ function RoutedSheet() {
         openClientRef={openClientRef}
         onViewChange={(v) => { if (v === 'list') nav('/cabinet'); }}
         onOpenClient={(id) => { const r = openClientRoute(pathname, id); if (r) nav(r.to); }}
-        onClientsChange={setClients}
+        
         onClose={vi.fn()}
       />
     </>

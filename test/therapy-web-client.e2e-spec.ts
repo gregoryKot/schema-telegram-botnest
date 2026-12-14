@@ -8,7 +8,7 @@
 //
 // Тут весь путь через настоящий AppModule: invite → join → список клиентов
 // (id строкой) → запросы с этим id в пути и теле → обратно в БД точно.
-import { cardIds, withIds } from './e2e-support/card-ids';
+import { cardIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';

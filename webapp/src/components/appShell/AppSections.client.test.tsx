@@ -2,6 +2,7 @@
 // T-12 / T-13 (QA 2026-11): прямой вход на /cabinet/<код> не пушит лишнюю запись
 // истории; «← Все клиенты» из списка возвращает записью истории (позиция
 // списка сохраняется), а не пушит новую.
+import { makeClient } from '../therapist/clientFixture.test-helpers';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter, useNavigate, useLocation, type NavigateFunction } from 'react-router-dom';
@@ -55,7 +56,7 @@ const click = (el: HTMLElement) => act(() => { el.click(); });
 
 describe('AppSections: карточка клиента', () => {
   it('повторное открытие уже открытой карточки ничего не пушит', async () => {
-    clients = [{ telegramId: 42, urlCode: 'abcdefgh' } as TherapyClientSummary];
+    clients = [makeClient({ urlCode: 'abcdefgh' })];
     mount(['/cabinet/abcdefgh']);
     const before = snap.loc!.key;
     click(await screen.findByText('открыть abcdefgh'));

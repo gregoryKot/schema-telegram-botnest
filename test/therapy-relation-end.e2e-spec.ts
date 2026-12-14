@@ -16,7 +16,7 @@
 //
 // Действующие лица: терапевт T («Анна»), клиент C (его убирает терапевт),
 // клиент K (отключается сам).
-import { cardIds, withIds } from './e2e-support/card-ids';
+import { cardIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
