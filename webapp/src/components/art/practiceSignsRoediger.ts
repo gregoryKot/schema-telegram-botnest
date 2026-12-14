@@ -9,6 +9,6 @@ export const ROEDIGER_PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   healthy_adult_six_processes: 'review_rows',
   stabilization_first: 'monitor_ring',
   partner_in_individual_therapy: 'friend_pair',
-  therapist_attraction_to_client: 'intimacy',
+  therapist_attraction_to_client: 'feeling_scale',
   four_intervention_levels: 'diary_columns',
 };
