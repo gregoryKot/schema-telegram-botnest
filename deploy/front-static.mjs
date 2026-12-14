@@ -1,6 +1,5 @@
-// Ответ с диска, пока Nest не слушает APP_PORT (deploy/front-server.mjs):
-// старт контейнера (recover + migrate + буст Nest) и его остановка. Front
-// читает заголовок запроса и решает: файл сборки, визитка или техработы.
+// Ответ с диска, пока Nest не слушает APP_PORT (deploy/front-server.mjs): старт
+// контейнера и его остановка. Файл сборки, визитка или техработы — по заголовку.
 //
 // Файлы сборки — любому хосту. Выкладка на Amvera (замер 2026-11-05,
 // docs/RUNBOOKS.md): старый контейнер гасит Nest, ~20 с контейнера нет, новый
@@ -10,16 +9,16 @@
 // страница рисуется без стилей (инцидент 2026-11-04). Имени с чужим хешем
 // здесь может не быть — тогда 404 с no-store, чтобы промах не закэшировался.
 //
-// Страницы — только визитке. Рекламный клик на kotlarewski.gr раньше попадал
-// в «технические работы» на каждом деплое, а первому экрану визитки бэкенд не
-// нужен: это index.html из webapp/dist и /api/site-content у лендинга с
-// фолбэком на /gregory.jpg. Страницам продукта (и его .html) бэкенд нужен —
-// им, как и API, /app (вечный переход на /today, его делает Nest) и /health,
-// по-прежнему техработы.
+// Страницы — только визитке: рекламный клик на kotlarewski.gr раньше попадал в
+// «технические работы» на каждом деплое, а первому экрану визитки бэкенд не нужен
+// (index.html из webapp/dist, /api/site-content с фолбэком на /gregory.jpg).
+// Страницам продукта (и его .html), API, /app и /health — техработы; роботу —
+// с кодом 503 (crawler-maintenance.mjs).
 //
 // Только встроенные модули Node: front обязан подниматься при сломанной сборке.
 import { readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
+import { forCrawler, isCrawler } from './crawler-maintenance.mjs';
 
 /** Хосты визитки — зеркало PRACTICE_ALIAS_HOSTS (src/practice-domain.middleware.ts).
  *  Импортировать TS отсюда нельзя, совпадение держит src/infra/front-server.spec.ts. */
@@ -81,7 +80,7 @@ export function rawResponse({
   return omitBody ? headBuf : Buffer.concat([headBuf, body]);
 }
 
-/** Метод, путь без query и хост без порта из заголовка запроса (latin1-текст). */
+/** Метод, путь без query, хост без порта и User-Agent из заголовка (latin1). */
 export function parseRequestHead(text) {
   const [requestLine, ...lines] = text.split('\r\n');
   const [method, target] = requestLine.split(' ');
@@ -103,7 +102,7 @@ export function parseRequestHead(text) {
     ''
   ).split(',')[0];
   const host = rawHost.trim().toLowerCase().replace(/:\d+$/, '');
-  return { method, path: target.split(/[?#]/)[0], host };
+  return { method, path: target.split(/[?#]/)[0], host, ua: headers.get('user-agent') ?? '' };
 }
 
 const isUnder = (path, prefix) =>
@@ -200,7 +199,8 @@ export function answerWhileDown(
       return;
     }
     const head = parseRequestHead(buf.subarray(0, end).toString('latin1'));
-    finish(staticWhileDown(head, distDir) ?? maintenance);
+    const down = isCrawler(head?.ua) ? forCrawler(maintenance) : maintenance;
+    finish(staticWhileDown(head, distDir) ?? down);
   };
   const timer = setTimeout(() => finish(maintenance), HEAD_TIMEOUT_MS);
   client.on('data', onData);
