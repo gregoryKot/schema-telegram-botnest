@@ -1,54 +1,44 @@
-import type { CSSProperties } from 'react';
-import { card, eyebrow } from '../shared';
 import { analyticsApi } from './analyticsApi';
-import { crawlersView, filesWord, pagesWord } from './crawlersView';
+import { crawlersView, filesWord, restLabel } from './crawlersView';
+import { BotRow } from './CrawlerBotRow';
 import { useAdminData } from './useAdminData';
-import { Bar, CardsSkeleton, EmptyNote, ErrorRetry, Tile } from './ui';
+import { CardsSkeleton, EmptyNote, ErrorRetry } from './ui';
+import { Fold, Section } from './SearchParts';
+import { faint } from './searchStyles';
 
-const note: CSSProperties = { fontSize: 14, color: 'var(--text-sub)', margin: '12px 0', lineHeight: 1.5, maxWidth: '65ch' };
-const list: CSSProperties = { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 14 };
-const nameStyle: CSSProperties = { fontFamily: 'var(--serif)', fontSize: 17, fontWeight: 600, color: 'var(--text)' };
+const list = { listStyle: 'none', margin: 0, padding: 0 } as const;
 
-/** Роботы нейросетей и поисковиков за неделю: сколько страниц прочитали и что ещё догрузили. */
+/** Роботы за неделю: фраза-итог, четыре самых читающих; остальное и служебные файлы — под свёрткой. */
 export function CrawlersCard({ adminKey }: { adminKey: string }) {
   const { data, error, loading, retry } = useAdminData(() => analyticsApi.crawlers(adminKey), [adminKey]);
   if (error) return <ErrorRetry message={error} onRetry={retry} />;
   if (loading || !data) return <CardsSkeleton count={1} height={240} />;
   const v = crawlersView(data);
+  const title = `Роботы за ${data.days} дней`;
+  if (v.rows.length === 0) {
+    return <Section title={title}><EmptyNote>За {data.days} дней ни один робот не заходил. Счёт пишется раз в час.</EmptyNote></Section>;
+  }
+  const hasFold = v.rest.length > 0 || v.files > 0 || v.minor.length > 0;
   return (
-    <section style={card} aria-label="Роботы">
-      <p style={eyebrow}>Роботы нейросетей и поисковиков · {data.days} дней</p>
-      {v.rows.length === 0 ? (
-        <EmptyNote>За {data.days} дней ни один робот не заходил. Счёт пишется раз в час.</EmptyNote>
-      ) : (
-        <>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8 }}>
-            <Tile value={v.pages.toLocaleString('ru-RU')} label="страниц прочитали" />
-            <Tile value={v.files.toLocaleString('ru-RU')} label="служебных файлов догрузили" />
-            <Tile value={String(v.rows.length)} label="роботов заходило" />
-          </div>
-          <p style={note}>
-            Страница — то, что читает человек: главная, статьи, тесты. К каждой робот, как браузер, догружает
-            картинки, стили и код и сверяется с robots.txt и картой сайта. Поэтому файлов в разы больше — это норма.
+    <Section title={title}>
+      <p style={{ margin: '0 0 6px', fontSize: 15, color: 'var(--text)', maxWidth: '62ch' }}>{v.summary}</p>
+      <ul style={list}>{v.top.map((r) => <BotRow key={r.bot} r={r} />)}</ul>
+      {v.hiddenAlarms.map((r) => (
+        <p key={r.bot} style={{ fontSize: 13, color: 'var(--accent-red)', margin: '8px 0 0' }}>{r.name}: {r.alarmText}</p>
+      ))}
+      {hasFold && (
+        <Fold label={v.rest.length > 0 ? restLabel(v.rest.length) : 'Служебные файлы и ошибки'}>
+          {v.rest.length > 0 && <ul style={list}>{v.rest.map((r) => <BotRow key={r.bot} r={r} />)}</ul>}
+          <p style={{ ...faint, margin: '10px 0 0', maxWidth: '65ch' }}>
+            Страница — то, что читает человек: главная, статьи, тесты. К каждой робот, как браузер, догружает картинки, стили и код,
+            поэтому файлов в разы больше — это норма. Всего догрузили {filesWord(v.files)}.
           </p>
-          <ul style={list}>
-            {v.rows.map((r) => (
-              <li key={r.bot}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'baseline' }}>
-                  <span><span style={nameStyle}>{r.name}</span>{r.role && <span className="u-sub13"> · {r.role}</span>}</span>
-                  <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)', whiteSpace: 'nowrap' }}>{pagesWord(r.pages)}</span>
-                </div>
-                <div style={{ margin: '6px 0 4px' }}><Bar pct={r.pct} muted={r.pages === 0} /></div>
-                <div className="u-sub13">{r.read || 'только файлы'}{r.files > 0 && ` · ещё ${filesWord(r.files)}`}</div>
-                {r.problems && (
-                  <div style={{ fontSize: 13, marginTop: 2, color: r.alarm ? 'var(--accent-red)' : 'var(--text-sub)' }}>{r.problems}</div>
-                )}
-              </li>
-            ))}
-          </ul>
-          <p style={{ ...note, marginBottom: 0, fontSize: 13 }}>Робот узнаётся по подписи в запросе, её можно подделать. Счёт пишется раз в час.</p>
-        </>
+          {v.minor.length > 0 && (
+            <p style={{ ...faint, margin: '8px 0 0' }}>Не найдено и переадресовано: {v.minor.map((m) => `${m.name} — ${m.text}`).join('; ')}.</p>
+          )}
+          <p style={{ ...faint, margin: '8px 0 0' }}>Робот узнаётся по подписи в запросе, её можно подделать. Счёт пишется раз в час.</p>
+        </Fold>
       )}
-    </section>
+    </Section>
   );
 }
