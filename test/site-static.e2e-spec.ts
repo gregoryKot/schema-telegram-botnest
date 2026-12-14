@@ -44,6 +44,11 @@ describe('статика сайта через AppModule', () => {
       .set('Host', APP_HOST)
       .expect(200);
     expect(install.text).toContain('<title>Установить приложение на телефон');
+    const privacy = await http()
+      .get('/privacy')
+      .set('Host', APP_HOST)
+      .expect(200);
+    expect(privacy.text).toContain('href="https://schemehappens.ru/privacy"');
   });
 
   it('файл сборки — сам файл с годовым кэшем', async () => {
