@@ -2,6 +2,7 @@
 // T-12 / T-13 (QA 2026-11): прямой вход на /cabinet/<код> не пушит лишнюю запись
 // истории; «← Все клиенты» из списка возвращает записью истории (позиция
 // списка сохраняется), а не пушит новую.
+import { makeClient } from '../therapist/clientFixture.test-helpers';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, render, screen } from '@testing-library/react';
 import { MemoryRouter, useNavigate, useLocation, type NavigateFunction } from 'react-router-dom';
@@ -55,7 +56,7 @@ const click = (el: HTMLElement) => act(() => { el.click(); });
 
 describe('AppSections: карточка клиента', () => {
   it('повторное открытие уже открытой карточки ничего не пушит', async () => {
-    clients = [{ telegramId: 42, urlCode: 'abcdefgh' } as TherapyClientSummary];
+    clients = [makeClient({ urlCode: 'abcdefgh' })];
     mount(['/cabinet/abcdefgh']);
     const before = snap.loc!.key;
     click(await screen.findByText('открыть abcdefgh'));
@@ -72,17 +73,6 @@ describe('AppSections: карточка клиента', () => {
     await act(async () => {});
     expect(snap.loc!.pathname).toBe('/cabinet');
     expect(snap.loc!.key).toBe(listKey);
-  });
-
-  it('старый числовой адрес заменяется кодом без новой записи; метка fromList остаётся', async () => {
-    clients = [{ telegramId: 42, urlCode: 'abcdefgh' } as TherapyClientSummary];
-    mount(['/cabinet', { pathname: '/cabinet/42', state: { fromList: true } }]);
-    await act(async () => {});
-    expect(snap.loc!.pathname).toBe('/cabinet/abcdefgh');
-    expect(snap.loc!.state).toEqual({ fromList: true });
-    click(screen.getByText('все клиенты'));
-    await act(async () => {});
-    expect(snap.loc!.pathname).toBe('/cabinet');
   });
 
   it('прямой вход по коду, пока список кабинета не пришёл: открытие этой карточки ничего не пушит', async () => {

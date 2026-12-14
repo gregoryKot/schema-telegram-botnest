@@ -28,7 +28,7 @@ function Line({ parts, children }: { parts: StatusPart[]; children?: ReactNode }
  *  действие; по клику под строкой раскрывается приглашение в тихой рамке на обе колонки. */
 function OfflineStatus({ selectedClient, parts }: { selectedClient: TherapyClientSummary; parts: StatusPart[] }) {
   const [open, setOpen] = useState(false);
-  const invite = offlineClientInvite(usePendingInvites(api).invites, selectedClient.telegramId);
+  const invite = offlineClientInvite(usePendingInvites(api).invites, selectedClient.urlCode);
   const state = { text: invite ? 'приглашение ждёт подключения' : 'не в приложении' };
   return (
     <>

@@ -174,7 +174,7 @@ vi.mock('./TherapistClientSheet', () => ({
       close: () => p.onClose(),
       toList: () => p.onViewChange('list'),
       openClient: () => p.onOpenClient?.('qrspnmkj'),
-      clients: () => p.onClientsChange?.([{ telegramId: 1, urlCode: 'abcdefgh', name: 'А', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [] }]),
+      clients: () => p.onClientsChange?.([{ urlCode: 'abcdefgh', name: 'А', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [] }]),
     }} />
   ),
 }));

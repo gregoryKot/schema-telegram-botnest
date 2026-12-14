@@ -10,7 +10,7 @@ import { api } from '../../api';
 const listFormer = api.listFormerClients as unknown as ReturnType<typeof vi.fn>;
 
 afterEach(cleanup);
-const invite: TherapyInvite = { id: 1, code: 'K7Q2', url: 'u', alias: 'Наталья', createdAt: '2026-12-02T10:00:00Z', expiresAt: '2026-12-09T10:00:00Z', attachToId: null };
+const invite: TherapyInvite = { id: 1, code: 'K7Q2', url: 'u', alias: 'Наталья', createdAt: '2026-12-02T10:00:00Z', expiresAt: '2026-12-09T10:00:00Z', attachToId: null, attachToCode: null };
 const pending = (invites: TherapyInvite[] | null | undefined): PendingInvites => ({ invites, reload: vi.fn(), revoke: vi.fn(), revokeFailed: null });
 const mount = (p: PendingInvites) => render(<MemoryRouter><InvitesArchive pending={p} /></MemoryRouter>);
 

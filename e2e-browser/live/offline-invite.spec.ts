@@ -25,13 +25,13 @@ test.describe.serial('офлайн-клиент: приглашение из к�
     // Чистый старт: C2 без связи, старой карточки «Лев К.» нет.
     await c2Api.delete('/api/therapy/relation');
     const before = (await (await tApi.get('/api/therapy/clients')).json()) as {
-      telegramId: string | number;
+      urlCode: string;
       name: string;
       clientAlias: string | null;
     }[];
     for (const c of before)
       if (c.name === NAME || c.clientAlias === NAME)
-        await tApi.delete(`/api/therapy/clients/${c.telegramId}`);
+        await tApi.delete(`/api/therapy/clients/${c.urlCode}`);
 
     await login(t, USERS.T);
     await openCabinetDisclaimerFree(t);
@@ -44,13 +44,13 @@ test.describe.serial('офлайн-клиент: приглашение из к�
     await expect(t.locator('.tc-name', { hasText: NAME })).toHaveCount(1);
 
     const clients = (await (await tApi.get('/api/therapy/clients')).json()) as {
-      telegramId: string | number;
+      urlCode: string;
+      offline: boolean;
       name: string;
     }[];
-    offlineId = String(clients.find((x) => x.name === NAME)!.telegramId);
-    expect(offlineId.startsWith('-'), 'офлайн-клиент — отрицательный id').toBe(
-      true,
-    );
+    const card = clients.find((x) => x.name === NAME)!;
+    offlineId = card.urlCode;
+    expect(card.offline, 'офлайн-карточка').toBe(true);
     // Данные офлайн-периода — через API (их UI проверяют link3/link2).
     for (const [path, data] of [
       [
@@ -67,7 +67,7 @@ test.describe.serial('офлайн-клиент: приглашение из к�
         {
           type: 'custom',
           text: 'дыхание две минуты',
-          clientId: Number(offlineId),
+          clientId: offlineId,
         },
       ],
     ] as const) {
@@ -136,13 +136,15 @@ test.describe.serial('офлайн-клиент: приглашение из к�
     await expect(t.getByText('Ждут подключения')).toHaveCount(0);
     const api = await apiAs(USERS.T);
     const clients = (await (await api.get('/api/therapy/clients')).json()) as {
-      telegramId: string | number;
+      urlCode: string;
       clientAlias: string | null;
     }[];
     const lev = clients.filter((x) => x.clientAlias === NAME);
     expect(lev).toHaveLength(1);
-    expect(String(lev[0].telegramId)).toBe(USERS.C2);
-    expect(clients.map((x) => String(x.telegramId))).not.toContain(offlineId);
+    expect(
+      clients.map((x) => x.urlCode),
+      'код карточки остался тем же',
+    ).toContain(offlineId);
     // Всё, что записано в офлайн-карточку, читается по id аккаунта.
     const notes = await (
       await api.get(`/api/therapy/notes/${USERS.C2}`)

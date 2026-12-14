@@ -5,8 +5,8 @@ import type { TherapyClientSummary } from '../../api';
 import { CASEWORK_GROUP, type CaseworkTitle } from './caseworkRows';
 import { buildPaletteRows, type PaletteInput } from './paletteRows';
 
-const client = (telegramId: number, name: string, urlCode: string): TherapyClientSummary => ({
-  telegramId, name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
+const client = (_n: number, name: string, urlCode: string): TherapyClientSummary => ({
+  name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
   relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [], urlCode,
 });
 const CLIENTS = [client(1, 'Анна', 'abcdefgh'), client(-7, 'Борис', 'ccccdddd')];

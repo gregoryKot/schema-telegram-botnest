@@ -75,7 +75,6 @@ describe('listCardClaims', () => {
     const { prisma } = makeDb([card(), claimed()]);
     expect(await listCardClaims(prisma, TH)).toEqual([
       {
-        clientId: B,
         clientUrlCode: 'bbbbbbbb',
         clientName: 'masha_b',
         cardId: 9,

@@ -109,7 +109,6 @@ export interface TherapyRelationInfo {
 
 /** Строка GET /api/therapy/former-clients: клиент, отключившийся от терапевта сам (записи — только чтение). */
 export interface FormerClient {
-  telegramId: UserId; // id клиента, как у активных (TherapyClientSummary.telegramId)
   urlCode: string;
   name: string | null;
   clientAlias: string | null;

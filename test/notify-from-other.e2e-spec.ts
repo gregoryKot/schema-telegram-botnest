@@ -15,6 +15,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
+import { cardIds } from './e2e-support/card-ids';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 import { NEED_IDS } from '../src/bot/bot.service';
 import { YSQ_TASK_TYPE } from '../src/therapy/ysq-request';
@@ -138,9 +139,7 @@ describe('e2e: уведомление от другого человека ос�
     expect(r.status).toBe(200);
     expect(await queued(T, 'client_left')).toBe(1);
     const list = await act(T).get('/api/therapy/former-clients');
-    expect(
-      list.body.clients.map((c: { telegramId: number }) => c.telegramId),
-    ).toContain(Number(D));
+    expect(await cardIds(prisma, list.body.clients)).toContain(String(D));
   });
 
   it("'pair_activity': напарник заполнил трекер — его день виден в /api/pair", async () => {

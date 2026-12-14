@@ -78,14 +78,6 @@ describe('адрес карточки клиента: код и вкладка',
     expect(path()).toBe('/cabinet/abcdefgh/tasks');
   });
 
-  it('старый числовой адрес с вкладкой заменяется кодом, вкладка остаётся', async () => {
-    renderAt('/cabinet/-142/tasks');
-    await screen.findByRole('heading', { level: 1 });
-    await act(async () => {});
-    expect(path()).toBe('/cabinet/abcdefgh/tasks');
-    expect(selectedTab()).toMatch(/^Задания/);
-  });
-
   it('вкладка пишет адрес без новой записи: «← Все клиенты» возвращает к списку, а не на прошлую вкладку', async () => {
     renderAt('/cabinet');
     fireEvent.click(await screen.findByText('Анна'));

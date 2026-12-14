@@ -3,11 +3,10 @@
 // ссылка на удалённого, чужого или выдуманного клиента давала пустой экран,
 // а удалённый клиент по «Назад» в браузере снова открывался полной карточкой
 // (и «переименовывался» — бэкенд отвечал 201). Обвязка повторяет AppSections:
-// вид и код клиента (или старый числовой id) живут в адресе.
+// вид и код клиента живут в адресе.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
 import { TherapistClientSheet } from './TherapistClientSheet';
 import type { TherapyClientSummary } from '../api';
 import { parseClientRef } from '../../../shared/src/utils/clientRef';
@@ -45,7 +44,7 @@ afterEach(cleanup);
 function RoutedSheet() {
   const { pathname } = useLocation();
   const nav = useNavigate();
-  const [clients, setClients] = useState<TherapyClientSummary[]>([]);
+  
   const openClientRef = parseClientRef(pathname.match(/^\/cabinet\/([^/]+)$/)?.[1]);
   return (
     <>
@@ -55,8 +54,8 @@ function RoutedSheet() {
         view={openClientRef ? 'client' : 'list'}
         openClientRef={openClientRef}
         onViewChange={(v) => { if (v === 'list') nav('/cabinet'); }}
-        onOpenClient={(id) => { const r = openClientRoute(pathname, id, clients); if (r) nav(r.to); }}
-        onClientsChange={setClients}
+        onOpenClient={(id) => { const r = openClientRoute(pathname, id); if (r) nav(r.to); }}
+        
         onClose={vi.fn()}
       />
     </>
@@ -120,12 +119,6 @@ describe('карточка по коду в адресе', () => {
     renderAt('/cabinet/abcdefgh');
     expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Анна');
     expect(screen.getByTestId('path').textContent).toBe('/cabinet/abcdefgh');
-  });
-
-  it('старый числовой адрес тоже открывает карточку', async () => {
-    mockApi.getTherapyClients.mockResolvedValue([boris, coded]);
-    renderAt('/cabinet/-142');
-    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Анна');
   });
 
   it('чужой код — «Клиент не найден»', async () => {

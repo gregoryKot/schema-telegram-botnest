@@ -131,21 +131,18 @@ describe('caseworkTitles', () => {
   it('отдаёт расшифрованные заголовки пунктов, выданных заданий и карт только активных клиентов терапевта', async () => {
     expect(await caseworkTitles(make(), T)).toEqual([
       {
-        clientId: '21',
         urlCode: 'aaaaaaaa',
         kind: 'plan',
         id: 1,
         title: 'Карающий Критик',
       },
       {
-        clientId: '-5',
         urlCode: 'eeeeeeee',
         kind: 'task',
         id: 7,
         title: 'Дневник схем неделю',
       },
       {
-        clientId: '21',
         urlCode: 'aaaaaaaa',
         kind: 'map',
         id: 9,
