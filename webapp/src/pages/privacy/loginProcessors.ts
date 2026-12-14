@@ -1,5 +1,6 @@
 // Способы входа как получатели данных (глава 7 политики), по
-// `src/auth/providers/{yandex,vk,max}.provider.ts`. Юрлица — по соглашениям id.vk.com/terms и legal.max.ru/ps.
+// `src/auth/providers/{yandex,vk,max}.provider.ts`. Юрлица — по соглашениям id.vk.com/terms и legal.max.ru/ps;
+// сменится оператор в соглашении — правится здесь.
 import type { Processor } from './processors';
 
 export const YANDEX_ID_PROCESSOR: Processor = {

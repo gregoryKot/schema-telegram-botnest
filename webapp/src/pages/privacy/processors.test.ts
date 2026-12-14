@@ -6,8 +6,19 @@ import {
   OBJECT_STORAGE_PROCESSOR, POSTBOX_PROCESSOR, PUSH_NOTE, processorLine,
 } from './processors';
 import { MAX_PROCESSOR, VK_ID_PROCESSOR, YANDEX_ID_PROCESSOR } from './loginProcessors';
+import { CONSENT_VERSION } from '../../../../shared/src/onboarding/consents';
 
 describe('processors', () => {
+  // Глава 12: новый получатель — существенное изменение, приложение спрашивает согласие
+  // заново. Сменился перечень — подними CONSENT_VERSION и обнови пин.
+  it('перечень получателей сменился — сменилась и редакция согласия', () => {
+    const names = [...FOREIGN_PROCESSORS, ...DOMESTIC_PROCESSORS, METRIKA_PROCESSOR].map((p) => p.name.split(' (')[0]);
+    expect({ consent: CONSENT_VERSION, names }).toEqual({
+      consent: '2026-11-30',
+      names: ['Telegram', 'Yandex Cloud Postbox', 'Yandex Object Storage', 'Яндекс ID', 'VK ID', 'Мессенджер MAX', 'Яндекс Метрика'],
+    });
+  });
+
   it('у каждого получателя заполнены имя, назначение и данные', () => {
     for (const p of [...FOREIGN_PROCESSORS, ...DOMESTIC_PROCESSORS, METRIKA_PROCESSOR]) {
       expect(p.name.length).toBeGreaterThan(3);

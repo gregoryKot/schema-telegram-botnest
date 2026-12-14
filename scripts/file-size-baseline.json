@@ -3830,7 +3830,7 @@
   "webapp/src/pages/privacy/NotCrossBorder.tsx": 20,
   "webapp/src/pages/privacy/processors.ts": 72,
   "webapp/src/pages/privacy/purposes.ts": 14,
-  "webapp/src/pages/PrivacyPage.tsx": 243,
+  "webapp/src/pages/PrivacyPage.tsx": 241,
   "webapp/src/pages/ProductLandingPage.tsx": 136,
   "webapp/src/pages/ReviewsPage.tsx": 62,
   "webapp/src/pages/service/authErrorReasons.ts": 60,

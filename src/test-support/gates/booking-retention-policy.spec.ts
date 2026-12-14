@@ -20,6 +20,7 @@ import { BOOKING_PII_RETENTION_MONTHS } from '../../booking/booking-retention.se
 const ROOT = resolve(__dirname, '..', '..', '..');
 
 const PRIVACY_PAGE = 'webapp/src/pages/PrivacyPage.tsx';
+const RETENTION_TABLE = 'webapp/src/pages/privacy/retention.ts';
 // Строка срока — общая константа Политики и согласия на запись (/booking/consent).
 const RETENTION_TEXT = 'webapp/src/legal/consentTexts.ts';
 const BOOKING_CONSENT_PAGE = 'webapp/src/pages/BookingConsentPage.tsx';
@@ -41,10 +42,10 @@ describe('срок обезличивания броней: код ↔ обещ�
   });
 
   it(`${PRIVACY_PAGE}: политика называет тот же срок`, () => {
-    const text = read(PRIVACY_PAGE);
-    // Строка таблицы «Сроки хранения» про данные формы записи — она и обещает
-    // срок человеку, который записался на консультацию.
-    expect(text).toContain(
+    // Строка таблицы «Сроки хранения» (гл. 6, privacy/retention.ts) про данные формы
+    // записи — она и обещает срок человеку, который записался на консультацию.
+    expect(read(PRIVACY_PAGE)).toContain('<Table rows={[...RETENTION_TABLE]} />');
+    expect(read(RETENTION_TABLE)).toContain(
       "['Данные формы записи: имя, контакт, текст запроса', BOOKING_RETENTION]",
     );
     expect(read(RETENTION_TEXT)).toContain(TERM);
