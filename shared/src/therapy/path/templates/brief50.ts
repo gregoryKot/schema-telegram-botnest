@@ -111,7 +111,7 @@ export const buildBrief50Template: PathTemplateBuilder = () => ({
         'Проводит десять поддерживающих встреч — раз в месяц, на втором году.',
       stance: 'Клиент применяет техники сам, терапевт поддерживает.',
       weeks: 43,
-      weeksFrom: 'source',
+      weeksFrom: 'estimate',
       sessionsHint: 'сессии 41–50, раз в месяц',
       transition: [
         'Клиент справляется с триггерами между встречами',
