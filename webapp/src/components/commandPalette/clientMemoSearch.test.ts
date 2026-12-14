@@ -4,9 +4,11 @@ import { describe, it, expect, vi } from 'vitest';
 import type { TherapyClientSummary } from '../../api';
 import { buildPaletteRows, type PaletteInput } from './paletteRows';
 import { memoSnippet } from './clientMemoSnippet';
+import { codeOf } from '../therapist/clientDetail.test-helpers';
+
 
 const client = (telegramId: number, name: string, memo?: string | null): TherapyClientSummary => ({
-  telegramId, name, clientAlias: null, memo, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
+  urlCode: codeOf(telegramId), name, clientAlias: null, memo, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
   relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [],
 });
 const MEMO = 'Пришла после развода, долго говорили про работу. Боится оставаться одна по вечерам, '
@@ -30,7 +32,7 @@ describe('заметка «О клиенте» в общем поиске', () =
     expect(row.sub?.startsWith('…')).toBe(true);
     expect(row.sub!.length).toBeLessThan(MEMO.length);
     row.action();
-    expect(runClient).toHaveBeenCalledWith(1);
+    expect(runClient).toHaveBeenCalledWith(codeOf(1));
   });
 
   it('совпадение по имени — подзаголовок прежний, без заметки', () => {

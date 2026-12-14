@@ -64,7 +64,7 @@ describe('useAddClient', () => {
 
   it('submit with valid name calls addVirtualClient and sets created', async () => {
     const setClients = makeSetClients();
-    const updatedClients = [{ telegramId: 1, name: null, clientAlias: 'Иван' }];
+    const updatedClients = [{ telegramId: 1, urlCode: 'aaaaaaab', name: null, clientAlias: 'Иван' }];
     mockApi.addVirtualClient.mockResolvedValue(updatedClients);
 
     const { result } = renderHook(() => useAddClient({ setClients }));

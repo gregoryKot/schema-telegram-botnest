@@ -4,6 +4,7 @@
 // показ включён, и только видом клиента (без истоков, задач терапии, рабочих
 // полей, истории и отметок «Делали сегодня» — журнала терапевта, #995). Две пары терапевт/клиент: T1–C1 и T2–C2. Гоняется на
 // фейковой Prisma (джоба backend) и на живом Postgres (джоба migrations).
+import { cardOf } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -100,8 +101,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
   // Код карточки C1 из списка клиентов: тем же concept-index адресует клиента (Т8).
   const codeOfC1 = async () => {
     const res = await agentAs(T1).get('/api/therapy/clients');
-    const list = res.body as { telegramId: unknown; urlCode: string }[];
-    return list.find((c) => String(c.telegramId) === String(C1))?.urlCode;
+    return (await cardOf(prisma, res.body, C1))?.urlCode;
   };
 
   it('concept-index: терапевт видит своего клиента, чужой — нет, клиент — 403', async () => {
@@ -109,7 +109,6 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     expect(mine.status).toBe(200);
     expect(mine.body.clients).toEqual([
       {
-        clientId: String(C1),
         urlCode: await codeOfC1(),
         modeIds: ['vulnerable_child'],
         schemaIds: ['abandonment'],
@@ -133,7 +132,6 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     expect(made.status).toBe(201);
     const mine = await agentAs(T1).get('/api/therapy/concept-index');
     expect(mine.body.titles).toContainEqual({
-      clientId: String(C1),
       urlCode: await codeOfC1(),
       kind: 'plan',
       id: made.body.items[0].id,

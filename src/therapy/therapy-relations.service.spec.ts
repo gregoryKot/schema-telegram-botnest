@@ -413,7 +413,6 @@ describe('приглашение из «Новый клиент» — после
     const clients = await service.getClients(T1);
     expect(clients).toHaveLength(1);
     expect(clients[0]).toMatchObject({
-      telegramId: CLIENT,
       name: 'Мария',
       clientAlias: 'Мария К.',
     });
@@ -1031,12 +1030,12 @@ describe('getClients — список клиентов терапевта', () =
       [{ id: CLIENT, firstName: 'Аня' }],
     );
     const list = await service.getClients(T1);
-    expect(
-      list.map((c) => [String(c.telegramId), c.urlCode, c.offline]),
-    ).toEqual([
-      [String(CLIENT), 'kdbgqafs', false],
-      ['-2', 'mnpqrsgh', true],
+    expect(list.map((c) => [c.urlCode, c.offline])).toEqual([
+      ['kdbgqafs', false],
+      ['mnpqrsgh', true],
     ]);
+    // Т8 (В): номера собеседника в ответе нет.
+    for (const c of list) expect(c).not.toHaveProperty('telegramId');
   });
 
   // Мутационное усиление: where-фильтр `{ therapistId: tid, status: 'active' }`
@@ -1071,7 +1070,7 @@ describe('getClients — список клиентов терапевта', () =
     );
     const list = await service.getClients(T1);
     expect(list).toHaveLength(1);
-    expect(list[0].telegramId).toBe(CLIENT);
+    expect(list[0]).not.toHaveProperty('telegramId');
     expect(list[0].name).toBe('Аня');
   });
 
@@ -1099,12 +1098,9 @@ describe('getClients — список клиентов терапевта', () =
       ],
     );
     const [client] = await service.getClients(T1);
-    expect(client.telegramId).toBe(WEB);
-    expect(typeof client.telegramId).toBe('bigint');
-    // Именно с таким id фронт придёт обратно; округлённый — чужая строка.
-    await expect(
-      service.assertHasClient(T1, client.telegramId),
-    ).resolves.toBeUndefined();
+    expect(client).not.toHaveProperty('telegramId');
+    // Точный id проходит, округлённый — чужая строка.
+    await expect(service.assertHasClient(T1, WEB)).resolves.toBeUndefined();
     await expect(
       service.assertHasClient(T1, BigInt(Number(WEB))),
     ).rejects.toThrow('No active relation');
@@ -1177,7 +1173,7 @@ describe('getClients — список клиентов терапевта', () =
     const findManySpy = jest.spyOn(prisma.therapyRelation, 'findMany');
     const conceptsSpy = jest.spyOn(prisma.clientConceptualization, 'findMany');
     const [client] = await service.getClients(T1);
-    expect(client.telegramId).toBe(CLIENT);
+    expect(client).not.toHaveProperty('telegramId');
     expect(client.name).toBe('Аня');
     expect(client.streak).toBe(3);
     expect(client.lastActiveDate).toBe(today);
@@ -1398,7 +1394,8 @@ describe('getClients — список клиентов терапевта', () =
       },
     ]);
     const [client] = await service.getClients(T1);
-    expect(client.telegramId).toBe(-7n);
+    expect(client.offline).toBe(true);
+    expect(client).not.toHaveProperty('telegramId');
     expect(client.name).toBe('Оффлайн Иван');
     expect(client.clientAlias).toBe('Псевдоним');
     expect(client.streak).toBe(0);
@@ -1437,7 +1434,6 @@ describe('getClients — список клиентов терапевта', () =
       [{ therapistId: T1, clientId: -7n, schemaIds: ['abandonment'] }],
     );
     const [client] = await service.getClients(T1);
-    expect(client.telegramId).toBe(-7n);
     expect(client.schemaIds).toEqual(['abandonment']);
   });
 
@@ -1493,9 +1489,7 @@ describe('getClients — список клиентов терапевта', () =
     );
     const list = await service.getClients(T1);
     expect(list).toHaveLength(2);
-    expect(new Set(list.map((c) => c.telegramId))).toEqual(
-      new Set([-2n, CLIENT]),
-    );
+    expect(list.map((c) => c.offline).sort()).toEqual([false, true]);
   });
 
   // Мутационное усиление (фильтр виртуальных: `rel.client === null` →
@@ -1519,7 +1513,7 @@ describe('getClients — список клиентов терапевта', () =
       [{ id: CLIENT, firstName: 'Аня' }],
     );
     const list = await service.getClients(T1);
-    expect(list.map((c) => c.telegramId)).toEqual([CLIENT]);
+    expect(list.map((c) => c.offline)).toEqual([false]);
   });
 });
 
@@ -1532,7 +1526,7 @@ describe('addVirtualClient — офлайн-клиент без Telegram', () =>
     expect(rels[0].status).toBe('active');
     expect(list).toHaveLength(1);
     expect(list[0].name).toBe('Оффлайн Пётр');
-    expect(list[0].telegramId).toBe(-BigInt(rels[0].id));
+    expect(list[0].offline).toBe(true);
   });
 
   // Мутационное усиление (L206, MethodExpression toUpperCase→toLowerCase):

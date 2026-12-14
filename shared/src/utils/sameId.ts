@@ -15,11 +15,6 @@ export function sameId(
   return String(a) === String(b);
 }
 
-/** Виртуальный (офлайн) клиент терапевта: id = -TherapyRelation.id < 0. */
-export function isVirtualId(id: UserId): boolean {
-  return String(id).startsWith('-');
-}
-
 /**
  * `:clientId` из адреса (`/cabinet/:clientId`) → id или null. Строка остаётся
  * строкой: `parseInt` на веб-id (> 2^53) округляет, и кабинет открывал бы
@@ -31,11 +26,11 @@ export function parseRouteUserId(
   return raw && /^-?\d{1,19}$/.test(raw) ? raw : null;
 }
 
-/**
- * Стабильный «номер корзины» 0..n-1 по id — для цвета аватара и т.п. Как
- * `Math.abs(id) % n`, но точен и для веб-id (> 2^53), где Number теряет цифры.
- */
-export function idBucket(id: UserId, n: number): number {
-  const v = BigInt(String(id));
-  return Number((v < 0n ? -v : v) % BigInt(n));
+/** Стабильный «номер корзины» 0..n-1 по коду клиента (FNV-1a) — для цвета аватара и т.п. */
+export function idBucket(code: string, n: number): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < code.length; i++) {
+    h = Math.imul(h ^ code.charCodeAt(i), 0x01000193);
+  }
+  return (h >>> 0) % n;
 }

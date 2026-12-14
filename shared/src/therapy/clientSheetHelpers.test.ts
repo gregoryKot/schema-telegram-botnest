@@ -197,27 +197,19 @@ describe('CONCEPT_FIELDS', () => {
   });
 });
 
-describe('isVirtualClient: id строкой (веб-аккаунт > 2^53)', () => {
-  it('веб-клиент — не виртуальный, строковый отрицательный — виртуальный', () => {
-    expect(isVirtualClient({ telegramId: '1000000000000000123' })).toBe(false);
-    expect(isVirtualClient({ telegramId: '-3' })).toBe(true);
-  });
-});
-
 describe('isVirtualClient', () => {
-  it('отрицательный telegramId — офлайн-клиент', () => {
-    expect(isVirtualClient({ telegramId: -3 })).toBe(true);
+  it('offline: true — офлайн-клиент', () => {
+    expect(isVirtualClient({ offline: true })).toBe(true);
   });
 
-  it('положительный telegramId — клиент из Telegram', () => {
-    expect(isVirtualClient({ telegramId: 123456 })).toBe(false);
+  it('клиент из приложения и старый кэш без признака — не офлайн', () => {
+    expect(isVirtualClient({ offline: false })).toBe(false);
+    expect(isVirtualClient({})).toBe(false);
   });
 
   it('name не участвует: у офлайн-клиента оно непустое', () => {
     expect(
-      isVirtualClient({ telegramId: -3, name: 'Борис' } as {
-        telegramId: number;
-      }),
+      isVirtualClient({ offline: true, name: 'Борис' } as { offline: boolean }),
     ).toBe(true);
   });
 });

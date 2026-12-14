@@ -20,6 +20,7 @@ const inv = (id: number, alias: string | null = null): TherapyInvite => ({
   createdAt: '2026-10-26T10:00:00.000Z',
   expiresAt: '2026-11-02T10:00:00.000Z',
   attachToId: null,
+  attachToCode: null,
 });
 
 function makeApi(list: TherapyInvite[]) {
@@ -112,20 +113,21 @@ describe('inviteCreateErrorText', () => {
 
 describe('offlineClientInvite', () => {
   it('берёт приглашение своей офлайн-карточки, при нескольких — свежее', () => {
-    const own = (id: number, createdAt: string, attachToId: number | null) => ({
+    const own = (id: number, createdAt: string, card: string | null) => ({
       ...inv(id),
       createdAt,
-      attachToId,
+      attachToId: card ? id : null,
+      attachToCode: card,
     });
     const list = [
-      own(1, '2026-10-26T10:00:00.000Z', 57),
-      own(2, '2026-10-27T10:00:00.000Z', 57),
-      own(3, '2026-10-28T10:00:00.000Z', 58),
+      own(1, '2026-10-26T10:00:00.000Z', 'cardaaaa'),
+      own(2, '2026-10-27T10:00:00.000Z', 'cardaaaa'),
+      own(3, '2026-10-28T10:00:00.000Z', 'cardbbbb'),
       own(4, '2026-10-29T10:00:00.000Z', null),
     ];
-    expect(offlineClientInvite(list, -57 as never)?.id).toBe(2);
-    expect(offlineClientInvite(list, -59 as never)).toBeNull();
-    expect(offlineClientInvite(null, -57 as never)).toBeNull();
-    expect(offlineClientInvite(undefined, -57 as never)).toBeNull();
+    expect(offlineClientInvite(list, 'cardaaaa')?.id).toBe(2);
+    expect(offlineClientInvite(list, 'cardcccc')).toBeNull();
+    expect(offlineClientInvite(null, 'cardaaaa')).toBeNull();
+    expect(offlineClientInvite(undefined, 'cardaaaa')).toBeNull();
   });
 });

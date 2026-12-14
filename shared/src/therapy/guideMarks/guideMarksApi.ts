@@ -1,6 +1,5 @@
 // Ручки отметок «Про клиента» из «Справочника» (#1484, только терапевт): отдельным модулем, как planApi.ts.
 import type { UserId } from '../../userId';
-import { clientCode } from '../clientCodes';
 
 /** Отметка раздела справочника у клиента (src/therapy/guide-marks.service.ts, GuideMarkView). */
 export interface GuideMark {
@@ -33,16 +32,16 @@ const BASE = '/api/therapy/guide-marks';
 
 export const createGuideMarksApi = (t: GuideMarksTransport) => ({
   getGuideMarks: (clientId: UserId) =>
-    t.get<{ marks: GuideMark[] }>(`${BASE}/${clientCode(clientId)}`),
+    t.get<{ marks: GuideMark[] }>(`${BASE}/${clientId}`),
   /** Кому из клиентов терапевта раздел уже отмечен. */
   getGuideMarkClients: (address: string) =>
-    t.get<{ clientIds: string[]; clientCodes?: string[] }>(
+    t.get<{ clientCodes: string[] }>(
       `${BASE}?address=${encodeURIComponent(address)}`,
     ),
   /** Повтор того же адреса тому же клиенту правит запись, а не плодит дубль. */
   saveGuideMark: (clientId: UserId, body: GuideMarkInput) =>
     t.putJson<{ mark: GuideMark; created: boolean }>(
-      `${BASE}/${clientCode(clientId)}`,
+      `${BASE}/${clientId}`,
       body,
     ),
   deleteGuideMark: (id: number) => t.del(`${BASE}/items/${id}`),

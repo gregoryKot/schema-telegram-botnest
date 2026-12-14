@@ -1,12 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { TherapyClientSummary } from '../../api';
 import { filterRoster, sortRoster, meetingLabel, clientStatus, rosterActivity, rosterCounts } from './rosterModel';
+import { codeOf } from './clientFixture.test-helpers';
 
 const TODAY = '2026-10-03';
 
 function client(over: Partial<TherapyClientSummary>): TherapyClientSummary {
   return {
-    telegramId: 1,
+    urlCode: 'aaaaaaab',
     name: 'Аня',
     clientAlias: null,
     streak: 0,
@@ -22,14 +23,14 @@ function client(over: Partial<TherapyClientSummary>): TherapyClientSummary {
   };
 }
 
-// Офлайн-клиент: name непустой (имя из карточки), telegramId отрицательный.
+// Офлайн-клиент: name непустой (имя из карточки), код с префиксом «n».
 const offline = (over: Partial<TherapyClientSummary> = {}) =>
-  client({ telegramId: -7, name: 'Борис', ...over });
+  client({ urlCode: 'nnnnnnnh', offline: true, name: 'Борис', ...over });
 
 describe('filterRoster', () => {
-  const online = client({ telegramId: 1, name: 'Аня' });
+  const online = client({ urlCode: 'aaaaaaab', name: 'Аня' });
   // «Активна сегодня» — по календарю клиента: daysSinceActive отдаёт сервер.
-  const activeOnline = client({ telegramId: 2, name: 'Вера', lastActiveDate: TODAY, daysSinceActive: 0 });
+  const activeOnline = client({ urlCode: 'aaaaaaac', name: 'Вера', lastActiveDate: TODAY, daysSinceActive: 0 });
   const off = offline();
   const all = [online, activeOnline, off];
 
@@ -41,35 +42,35 @@ describe('filterRoster', () => {
   it('today: только у кого встреча сегодня; attention: молчат без офлайн-карточки', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 9, 3, 12, 0));
-    const meeting = client({ telegramId: 4, name: 'Галя', nextSession: `${TODAY}T15:00`, lastActiveDate: TODAY, daysSinceActive: 0 });
+    const meeting = client({ urlCode: 'aaaaaaae', name: 'Галя', nextSession: `${TODAY}T15:00`, lastActiveDate: TODAY, daysSinceActive: 0 });
     const list = [...all, meeting];
     expect(filterRoster(list, '', 'today')).toEqual([meeting]);
     expect(filterRoster(list, '', 'attention')).toEqual([online]);
     vi.useRealTimers();
   });
 
-  it('virtual: определяется по отрицательному telegramId, а не по name', () => {
+  it('virtual: определяется по флагу offline, а не по name', () => {
     expect(filterRoster(all, '', 'virtual')).toEqual([off]);
   });
 
   it('поиск идёт по clientAlias, затем по name, без учёта регистра и пробелов', () => {
-    const aliased = client({ telegramId: 3, name: 'Игорь', clientAlias: 'Пётр' });
+    const aliased = client({ urlCode: 'aaaaaaad', name: 'Игорь', clientAlias: 'Пётр' });
     expect(filterRoster([aliased], ' пёт ', 'all')).toEqual([aliased]);
     expect(filterRoster([aliased], 'игор', 'all')).toEqual([]);
     expect(filterRoster(all, 'ВЕР', 'all')).toEqual([activeOnline]);
   });
 
-  // Поиск — по той же подписи, что видна в списке: клиента без имени находит его номер.
-  it('клиента без имени находит «без имени» и номер из подписи', () => {
-    const noName = client({ telegramId: 77, name: null, clientAlias: null });
-    expect(filterRoster([noName, online], '77', 'all')).toEqual([noName]);
+  // Поиск — по той же подписи, что видна в списке: клиента без имени находит его код.
+  it('клиента без имени находит «без имени» и код из подписи', () => {
+    const noName = client({ urlCode: 'aaaaaahh', name: null, clientAlias: null });
+    expect(filterRoster([noName, online], 'aaaaahh', 'all')).toEqual([noName]);
     expect(filterRoster([noName, online], 'без имени', 'all')).toEqual([noName]);
   });
 
   // QA 2026-11: «е» не находила «ё» и наоборот — терапевт набирает как привык.
   it('поиск не различает «е» и «ё» в обе стороны', () => {
-    const pyotr = client({ telegramId: 3, clientAlias: 'Пётр' });
-    const alena = client({ telegramId: 5, name: 'Алена' });
+    const pyotr = client({ urlCode: 'aaaaaaad', clientAlias: 'Пётр' });
+    const alena = client({ urlCode: 'aaaaaaaf', name: 'Алена' });
     expect(filterRoster([pyotr, alena], 'петр', 'all')).toEqual([pyotr]);
     expect(filterRoster([pyotr, alena], 'Алёна', 'all')).toEqual([alena]);
   });
@@ -82,7 +83,7 @@ describe('filterRoster', () => {
   // QA 2026-10-26: lastActiveDate — день КЛИЕНТА; совпадение с днём терапевта
   // ничего не значит (в 00:10 по Москве у клиента из Москвы уже другое число).
   it('attention: давность — по календарю клиента (daysSinceActive), а не по совпадению дат', () => {
-    const quietForClient = client({ telegramId: 4, lastActiveDate: TODAY, daysSinceActive: 3 });
+    const quietForClient = client({ urlCode: 'aaaaaaae', lastActiveDate: TODAY, daysSinceActive: 3 });
     expect(filterRoster([quietForClient], '', 'attention')).toEqual([quietForClient]);
     expect(filterRoster([{ ...quietForClient, daysSinceActive: 1 }], '', 'attention')).toEqual([]);
   });
@@ -96,51 +97,51 @@ describe('filterRoster', () => {
 
 describe('sortRoster', () => {
   it('сначала ближайшие встречи по возрастанию, затем остальные по имени', () => {
-    const later = client({ telegramId: 1, name: 'Яна', nextSession: '2026-10-09T10:00' });
-    const sooner = client({ telegramId: 2, name: 'Яков', nextSession: '2026-10-05T18:00' });
-    const sameDayEarlier = client({ telegramId: 3, name: 'Ян', nextSession: '2026-10-05T09:00' });
-    const noMeetB = client({ telegramId: 4, name: 'Борис' });
-    const noMeetA = client({ telegramId: 5, name: 'Анна' });
+    const later = client({ urlCode: 'aaaaaaab', name: 'Яна', nextSession: '2026-10-09T10:00' });
+    const sooner = client({ urlCode: 'aaaaaaac', name: 'Яков', nextSession: '2026-10-05T18:00' });
+    const sameDayEarlier = client({ urlCode: 'aaaaaaad', name: 'Ян', nextSession: '2026-10-05T09:00' });
+    const noMeetB = client({ urlCode: 'aaaaaaae', name: 'Борис' });
+    const noMeetA = client({ urlCode: 'aaaaaaaf', name: 'Анна' });
     const sorted = sortRoster([later, noMeetB, sooner, noMeetA, sameDayEarlier], TODAY);
-    expect(sorted.map((c) => c.telegramId)).toEqual([3, 2, 1, 5, 4]);
+    expect(sorted.map((c) => c.urlCode)).toEqual([3, 2, 1, 5, 4].map(codeOf));
   });
 
   it('встреча сегодня считается будущей, прошедшая — нет', () => {
-    const today = client({ telegramId: 1, name: 'Яна', nextSession: '2026-10-03T12:00' });
-    const past = client({ telegramId: 2, name: 'Аня', nextSession: '2026-10-01T12:00' });
-    expect(sortRoster([past, today], TODAY).map((c) => c.telegramId)).toEqual([1, 2]);
+    const today = client({ urlCode: 'aaaaaaab', name: 'Яна', nextSession: '2026-10-03T12:00' });
+    const past = client({ urlCode: 'aaaaaaac', name: 'Аня', nextSession: '2026-10-01T12:00' });
+    expect(sortRoster([past, today], TODAY).map((c) => c.urlCode)).toEqual([1, 2].map(codeOf));
   });
 
   it('порядок — по видимой подписи: алиас, имя, «Без имени · id»', () => {
-    const a = client({ telegramId: 1, name: null, clientAlias: null });
-    const b = client({ telegramId: 2, name: 'Вика' });
-    const c = client({ telegramId: 3, name: 'Игорь', clientAlias: 'Аркадий' });
-    expect(sortRoster([b, c, a], TODAY).map((x) => x.telegramId)).toEqual([3, 1, 2]);
+    const a = client({ urlCode: 'aaaaaaab', name: null, clientAlias: null });
+    const b = client({ urlCode: 'aaaaaaac', name: 'Вика' });
+    const c = client({ urlCode: 'aaaaaaad', name: 'Игорь', clientAlias: 'Аркадий' });
+    expect(sortRoster([b, c, a], TODAY).map((x) => x.urlCode)).toEqual([3, 1, 2].map(codeOf));
   });
 
   it('«Требуют внимания» — первой группой, внутри групп порядок прежний', () => {
-    const calmMeet = client({ telegramId: 1, name: 'Аня', daysSinceActive: 0, todayIndex: 5, nextSession: '2026-10-04T10:00' });
-    const calmA = client({ telegramId: 2, name: 'Борис', daysSinceActive: 1 });
-    const silentB = client({ telegramId: 3, name: 'Яна', daysSinceActive: 5 });
-    const silentMeet = client({ telegramId: 4, name: 'Юля', daysSinceActive: 4, nextSession: '2026-10-06T10:00' });
-    const neverA = client({ telegramId: 5, name: 'Вера' });
-    const off = offline({ telegramId: -6, name: 'Ада' });
+    const calmMeet = client({ urlCode: 'aaaaaaab', name: 'Аня', daysSinceActive: 0, todayIndex: 5, nextSession: '2026-10-04T10:00' });
+    const calmA = client({ urlCode: 'aaaaaaac', name: 'Борис', daysSinceActive: 1 });
+    const silentB = client({ urlCode: 'aaaaaaad', name: 'Яна', daysSinceActive: 5 });
+    const silentMeet = client({ urlCode: 'aaaaaaae', name: 'Юля', daysSinceActive: 4, nextSession: '2026-10-06T10:00' });
+    const neverA = client({ urlCode: 'aaaaaaaf', name: 'Вера' });
+    const off = offline({ urlCode: 'nnnnnnng', offline: true, name: 'Ада' });
     const sorted = sortRoster([calmA, off, silentB, calmMeet, neverA, silentMeet], TODAY);
-    expect(sorted.map((c) => c.telegramId)).toEqual([4, 5, 3, 1, -6, 2]);
+    expect(sorted.map((c) => c.urlCode)).toEqual([4, 5, 3, 1, -6, 2].map(codeOf));
   });
 
   it('без «требуют внимания» порядок — встречи, затем имя', () => {
-    const b = client({ telegramId: 1, name: 'Борис', daysSinceActive: 0 });
-    const a = client({ telegramId: 2, name: 'Аня', daysSinceActive: 1 });
-    const meet = client({ telegramId: 3, name: 'Яна', daysSinceActive: 2, nextSession: '2026-10-05T09:00' });
-    expect(sortRoster([b, a, meet], TODAY).map((c) => c.telegramId)).toEqual([3, 2, 1]);
+    const b = client({ urlCode: 'aaaaaaab', name: 'Борис', daysSinceActive: 0 });
+    const a = client({ urlCode: 'aaaaaaac', name: 'Аня', daysSinceActive: 1 });
+    const meet = client({ urlCode: 'aaaaaaad', name: 'Яна', daysSinceActive: 2, nextSession: '2026-10-05T09:00' });
+    expect(sortRoster([b, a, meet], TODAY).map((c) => c.urlCode)).toEqual([3, 2, 1].map(codeOf));
   });
 
   it('сортирует по русскому алфавиту (ё и е рядом)', () => {
-    const e = client({ telegramId: 1, name: 'Ева' });
-    const yo = client({ telegramId: 2, name: 'Ёлка' });
-    const zh = client({ telegramId: 3, name: 'Жанна' });
-    expect(sortRoster([zh, yo, e], TODAY).map((x) => x.telegramId)).toEqual([1, 2, 3]);
+    const e = client({ urlCode: 'aaaaaaab', name: 'Ева' });
+    const yo = client({ urlCode: 'aaaaaaac', name: 'Ёлка' });
+    const zh = client({ urlCode: 'aaaaaaad', name: 'Жанна' });
+    expect(sortRoster([zh, yo, e], TODAY).map((x) => x.urlCode)).toEqual([1, 2, 3].map(codeOf));
   });
 });
 
@@ -202,7 +203,7 @@ describe('clientStatus', () => {
 
 describe('rosterCounts', () => {
   it('число на вкладке — те же признаки, что у фильтра', () => {
-    const list = [client({ telegramId: 1 }), client({ telegramId: 2, lastActiveDate: TODAY, daysSinceActive: 0 }), offline()];
+    const list = [client({ urlCode: 'aaaaaaab' }), client({ urlCode: 'aaaaaaac', lastActiveDate: TODAY, daysSinceActive: 0 }), offline()];
     expect(rosterCounts(list)).toEqual({ all: 3, attention: 1, today: 0, virtual: 1 });
   });
 });

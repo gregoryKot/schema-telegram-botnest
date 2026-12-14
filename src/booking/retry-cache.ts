@@ -1,10 +1,10 @@
-/** Кэш промиса, который не запоминает неудачу: пустой результат — повтор на следующем вызове. */
+/** Кэш промиса без памяти о неудаче (пустое — повтор); `reset()` забывает и успех. */
 export function cachedUnlessEmpty<T>(
   load: () => Promise<T>,
   isEmpty: (v: T) => boolean,
-): () => Promise<T> {
+): (() => Promise<T>) & { reset: () => void } {
   let cached: Promise<T> | null = null;
-  return () => {
+  const get = () => {
     if (!cached) {
       const p = load().then((v) => {
         if (isEmpty(v) && cached === p) cached = null;
@@ -14,4 +14,5 @@ export function cachedUnlessEmpty<T>(
     }
     return cached;
   };
+  return Object.assign(get, { reset: () => (cached = null) });
 }

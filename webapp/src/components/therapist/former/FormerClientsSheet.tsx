@@ -34,7 +34,7 @@ export function FormerClientsSheet({ list, onRetry, onClose }: { list: FormerLis
           {list.state === 'ready' && list.clients.length === 0 && <p className="ds-sub fc-empty-note">Пока никого. Здесь окажутся клиенты, которые отключатся.</p>}
           {list.state === 'ready' && list.clients.length > 0 && (
             <div className="gr-column"><div className="gr-wrap"><div className="gr-list gr-list--cards"><div className="gr-rows">
-              {list.clients.map((c) => <FormerClientTile key={String(c.telegramId)} client={c} onOpen={setOpen} />)}
+              {list.clients.map((c) => <FormerClientTile key={c.urlCode} client={c} onOpen={setOpen} />)}
             </div></div></div></div>
           )}
         </div>

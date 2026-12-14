@@ -58,8 +58,8 @@ describe('clientActivityLabel', () => {
     );
   });
 
-  it('офлайн-клиент (отрицательный id, без аккаунта) — подписи нет', () => {
-    expect(clientActivityLabel({ ...bot(), telegramId: -7 })).toBeNull();
+  it('офлайн-клиент (без аккаунта) — подписи нет', () => {
+    expect(clientActivityLabel({ ...bot(), offline: true })).toBeNull();
   });
 
   // Календарный день не пересчитывается в зону терапевта (правило №25).

@@ -21,6 +21,7 @@
 // X (у T и у T2 — строка второго терапевта пишется в БД напрямую, через API её
 // больше не создать, T3), терапевт T2 с клиентом D (контроль: его связь жива),
 // клиент Y (у T, после отказа подключается к T2 по приглашению).
+import { cardIds } from './e2e-support/card-ids';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { INestApplication } from '@nestjs/common';
@@ -314,9 +315,9 @@ describe('e2e: отказ от роли терапевта завершает с
     expect(await partnerOf(C)).toBe(chatWith(T));
     expect(await formerOf(C)).toBeNull();
     const clients = await act(T).get('/api/therapy/clients');
-    expect(
-      clients.body.map((c: { telegramId: number | null }) => c.telegramId),
-    ).toContain(Number(C));
+    expect((await cardIds(prisma, clients.body)).map(Number)).toContain(
+      Number(C),
+    );
   });
 
   // Бэкфил для строк, осиротевших ДО появления статуса `ended`. SQL читается из

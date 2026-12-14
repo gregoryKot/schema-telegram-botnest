@@ -6,7 +6,6 @@ import type { PlanItemView } from './therapy-plan.types';
 import { planSource } from './therapy-plan.view';
 
 export interface ConceptIndexEntry {
-  clientId: string;
   /** Код карточки (urlCode): по нему фронт сопоставляет запись с клиентом вместо id (Т8). */
   urlCode: string;
   modeIds: string[];
@@ -70,7 +69,6 @@ export class ConceptIndexService {
       let e = byClient.get(key);
       if (!e) {
         e = {
-          clientId: key,
           urlCode: codeOf.get(key) ?? '',
           modeIds: [],
           schemaIds: [],

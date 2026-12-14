@@ -26,7 +26,7 @@ const mockReport = reportClientError as unknown as ReturnType<typeof vi.fn>;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const makeClient = (o: Partial<Record<string, unknown>> = {}) => ({
-  telegramId: 1, name: 'Иван', clientAlias: null, streak: 0, lastActiveDate: null,
+  telegramId: 1, urlCode: 'aaaaaaab', name: 'Иван', clientAlias: null, streak: 0, lastActiveDate: null,
   todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01',
   therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [], ...o,
 });
@@ -70,7 +70,7 @@ describe('openClient', () => {
     act(() => { p = result.current.openClient(makeClient()); });
 
     expect(switchView).toHaveBeenCalledWith('client');
-    expect(onOpenClient).toHaveBeenCalledWith(1);
+    expect(onOpenClient).toHaveBeenCalledWith('aaaaaaab');
     expect(result.current.tabLoading).toBe(true);
     expect(result.current.clientTab).toBe('overview');
 
@@ -130,14 +130,14 @@ describe('openClient', () => {
 
     const { result } = setup();
     let firstOpen!: Promise<void>;
-    act(() => { firstOpen = result.current.openClient(makeClient({ telegramId: 1 })); });
+    act(() => { firstOpen = result.current.openClient(makeClient({ telegramId: 1, urlCode: 'aaaaaaab' })); });
 
     mockApi.getTherapyTasksForClient.mockResolvedValue([{ id: 99 }]);
-    await act(async () => { await result.current.openClient(makeClient({ telegramId: 2 })); });
+    await act(async () => { await result.current.openClient(makeClient({ telegramId: 2, urlCode: 'aaaaaaac' })); });
     expect(result.current.clientTasks).toEqual([{ id: 99 }]);
 
     await act(async () => { resolveFirst([{ id: 1, stale: true }]); await firstOpen; });
-    expect(result.current.selectedClient?.telegramId).toBe(2);
+    expect(result.current.selectedClient?.urlCode).toBe('aaaaaaac');
     expect(result.current.clientTasks).toEqual([{ id: 99 }]); // не затёрто устаревшим ответом
   });
   it('подставляет даты сессии клиента в локальные поля редактирования', async () => {
@@ -181,13 +181,13 @@ describe('deleteClient', () => {
   });
   it('удаляет клиента, чистит список и переключает вид на list', async () => {
     mockApi.removeClient.mockResolvedValue(undefined);
-    const { result, setClients, switchView } = await openedHook({ telegramId: 5 });
+    const { result, setClients, switchView } = await openedHook({ telegramId: 5, urlCode: 'aaaaaaaf' });
     await act(async () => { await result.current.deleteClient(); });
 
-    expect(mockApi.removeClient).toHaveBeenCalledWith(5);
+    expect(mockApi.removeClient).toHaveBeenCalledWith('aaaaaaaf');
     expect(switchView).toHaveBeenCalledWith('list');
     const updater = setClients.mock.calls.at(-1)![0];
-    expect(updater([{ telegramId: 5 }, { telegramId: 6 }])).toEqual([{ telegramId: 6 }]);
+    expect(updater([{ telegramId: 5, urlCode: 'aaaaaaaf' }, { telegramId: 6, urlCode: 'aaaaaaag' }])).toEqual([{ telegramId: 6, urlCode: 'aaaaaaag' }]);
     // QA 2026-10-26: выбранный не сбрасывался — «Назад» в браузере снова открывал карточку удалённого.
     expect(result.current.selectedClient).toBeNull();
   });
@@ -216,7 +216,7 @@ describe('addNote / removeNote', () => {
     act(() => { result.current.setNewNoteText('  привет  '); });
     await act(async () => { await result.current.addNote(); });
 
-    expect(mockApi.createTherapistNote).toHaveBeenCalledWith(1, expect.any(String), 'привет', [], []);
+    expect(mockApi.createTherapistNote).toHaveBeenCalledWith('aaaaaaab', expect.any(String), 'привет', [], []);
     expect(result.current.notes[0]).toEqual(newNote);
     expect(result.current.newNoteText).toBe('');
   });
@@ -225,7 +225,7 @@ describe('addNote / removeNote', () => {
     const { result } = await openedHook();
     act(() => { result.current.setNewNoteText('x'); result.current.setNewNoteDate('2026-05-05'); });
     await act(async () => { await result.current.addNote(); });
-    expect(mockApi.createTherapistNote).toHaveBeenCalledWith(1, '2026-05-05', 'x', [], []);
+    expect(mockApi.createTherapistNote).toHaveBeenCalledWith('aaaaaaab', '2026-05-05', 'x', [], []);
   });
   it('addNote/removeNote выставляют noteError при ошибке api', async () => {
     mockApi.createTherapistNote.mockRejectedValue(new Error('fail'));

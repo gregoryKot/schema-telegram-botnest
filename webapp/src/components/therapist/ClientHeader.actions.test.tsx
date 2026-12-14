@@ -17,7 +17,7 @@ const PHONE = 390;
 beforeEach(() => { window.innerWidth = DESKTOP; });
 afterEach(cleanup);
 
-const client = { telegramId: -1, name: 'Анна', clientAlias: null, streak: 0, meetingDays: [], nextSession: null } as unknown as TherapyClientSummary;
+const client = { telegramId: -1, urlCode: 'nnnnnnnb', offline: true, name: 'Анна', clientAlias: null, streak: 0, meetingDays: [], nextSession: null } as unknown as TherapyClientSummary;
 const detailOf = makeClientDetail;
 
 const renderHeader = (detail: ClientDetail) =>

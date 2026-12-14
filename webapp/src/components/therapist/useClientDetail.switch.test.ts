@@ -3,7 +3,7 @@
 // клиента протекает в другого при смене клиента»), воспроизведён QA-проходом
 // агентом на локальном стенде:
 // 1) правка «Целей» у Альфы и клик на Бету в сайдбаре быстрее 700 мс —
-//    автосохранение уходило с id Альфы, но с концептуализацией Беты (или
+//    автосохранение уходило с кодом Альфы, но с концептуализацией Беты (или
 //    пустой, пока Бета грузится): у Альфы на сервере оказывалось чужое/пустое;
 // 2) черновик «Новой заметки» (текст и дата) переезжал к следующему клиенту,
 //    и «Сохранить» писал заметку ему;
@@ -30,15 +30,15 @@ import { api, reportClientError } from '../../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const makeClient = (o: Partial<Record<string, unknown>>) => ({
-  telegramId: 0, name: '', clientAlias: null, streak: 0, lastActiveDate: null,
+  telegramId: 0, urlCode: 'aaaaaaaa', name: '', clientAlias: null, streak: 0, lastActiveDate: null,
   todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01',
   therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [], ...o,
 });
-const ALPHA = makeClient({ telegramId: 1, name: 'Альфа' });
-const BETA = makeClient({ telegramId: 2, name: 'Бета' });
-const CONCEPTS: Record<number, Record<string, unknown>> = {
-  1: { id: 11, schemaIds: ['abandonment'], modeIds: ['vulnerable_child'], goals: 'цели Альфы', earlyExperience: 'детство Альфы', updatedAt: '2026-10-01T00:00:01.000Z' },
-  2: { id: 22, schemaIds: ['defectiveness'], modeIds: [], goals: 'цели Беты', earlyExperience: 'детство Беты', updatedAt: '2026-10-02T00:00:02.000Z' },
+const ALPHA = makeClient({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Альфа' });
+const BETA = makeClient({ telegramId: 2, urlCode: 'aaaaaaac', name: 'Бета' });
+const CONCEPTS: Record<string, Record<string, unknown>> = {
+  aaaaaaab: { id: 11, schemaIds: ['abandonment'], modeIds: ['vulnerable_child'], goals: 'цели Альфы', earlyExperience: 'детство Альфы', updatedAt: '2026-10-01T00:00:01.000Z' },
+  aaaaaaac: { id: 22, schemaIds: ['defectiveness'], modeIds: [], goals: 'цели Беты', earlyExperience: 'детство Беты', updatedAt: '2026-10-02T00:00:02.000Z' },
 };
 
 function deferred<T>() {
@@ -60,19 +60,19 @@ beforeEach(() => {
   vi.clearAllMocks();
   mockApi.getTherapyTasksForClient.mockResolvedValue([]);
   mockApi.getTherapistNotes.mockResolvedValue({ notes: [], total: 0 });
-  mockApi.getConceptualization.mockImplementation(async (id: number) => CONCEPTS[id] ?? null);
+  mockApi.getConceptualization.mockImplementation(async (code: string) => CONCEPTS[code] ?? null);
   mockApi.getTherapyClientData.mockResolvedValue(null);
   mockApi.getClientSchemaNotes.mockResolvedValue([]);
   mockApi.getClientModeNotes.mockResolvedValue([]);
   mockApi.getTherapyClientHistory.mockResolvedValue([]);
   mockApi.getClientDiary.mockResolvedValue([]);
-  mockApi.saveConceptualization.mockImplementation(async (id: number, body: object) => ({ ...CONCEPTS[id], ...body }));
+  mockApi.saveConceptualization.mockImplementation(async (code: string, body: object) => ({ ...CONCEPTS[code], ...body }));
   vi.useFakeTimers();
 });
 afterEach(() => { vi.useRealTimers(); });
 
 describe('концептуализация: правка у А и быстрая смена на Б', () => {
-  it('сохранение уходит с id Альфы и ДАННЫМИ Альфы; Бета не тронута ни на сервере, ни на экране', async () => {
+  it('сохранение уходит с кодом Альфы и ДАННЫМИ Альфы; Бета не тронута ни на сервере, ни на экране', async () => {
     const { result } = setup();
     await open(result, ALPHA);
     act(() => { result.current.patchConcept({ goals: 'новые цели Альфы' }); });
@@ -80,10 +80,10 @@ describe('концептуализация: правка у А и быстрая
     await open(result, BETA);
     await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
 
-    expect(savedIds()).toEqual([1]);
+    expect(savedIds()).toEqual([ALPHA.urlCode]);
     // Патч Альфы от ЕЁ версии строки; её сохранённые поля не уходят и не затираются.
     expect(mockApi.saveConceptualization.mock.calls[0][1]).toEqual({
-      goals: 'новые цели Альфы', baseVersion: CONCEPTS[1].updatedAt,
+      goals: 'новые цели Альфы', baseVersion: CONCEPTS.aaaaaaab.updatedAt,
     });
     expect(result.current.localConcept.goals).toBe('цели Беты');
     expect(result.current.concept?.goals).toBe('цели Беты');
@@ -91,18 +91,18 @@ describe('концептуализация: правка у А и быстрая
 
   it('Бета ещё грузится — у Альфы не сохраняется пустая концептуализация', async () => {
     const betaConcept = deferred<Record<string, unknown>>();
-    mockApi.getConceptualization.mockImplementation((id: number) => (id === 2 ? betaConcept.promise : Promise.resolve(CONCEPTS[1])));
+    mockApi.getConceptualization.mockImplementation((code: string) => (code === BETA.urlCode ? betaConcept.promise : Promise.resolve(CONCEPTS.aaaaaaab)));
     const { result } = setup();
     await open(result, ALPHA);
     act(() => { result.current.patchConcept({ goals: 'новые цели Альфы' }); });
     act(() => { void result.current.openClient(BETA); }); // ответ Беты ещё в пути
     await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
 
-    expect(savedIds()).toEqual([1]);
+    expect(savedIds()).toEqual([ALPHA.urlCode]);
     expect(mockApi.saveConceptualization.mock.calls[0][1]).toEqual({
-      goals: 'новые цели Альфы', baseVersion: CONCEPTS[1].updatedAt,
+      goals: 'новые цели Альфы', baseVersion: CONCEPTS.aaaaaaab.updatedAt,
     });
-    await act(async () => { betaConcept.resolve(CONCEPTS[2]); });
+    await act(async () => { betaConcept.resolve(CONCEPTS.aaaaaaac); });
     expect(result.current.localConcept.goals).toBe('цели Беты');
   });
 
@@ -114,7 +114,7 @@ describe('концептуализация: правка у А и быстрая
     act(() => { result.current.patchConcept({ goals: 'новые цели Альфы' }); });
     await open(result, BETA);
     await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
-    await act(async () => { alphaSave.resolve({ ...CONCEPTS[1], goals: 'новые цели Альфы' }); });
+    await act(async () => { alphaSave.resolve({ ...CONCEPTS.aaaaaaab, goals: 'новые цели Альфы' }); });
 
     expect(result.current.concept?.goals).toBe('цели Беты');
     expect(result.current.saveStatus).toBe('idle');
@@ -149,7 +149,7 @@ describe('черновик заметки сессии не переходит �
     act(() => { result.current.setNewNoteText('Борис: черновик'); });
     await act(async () => { saved.resolve({ id: 5, date: '2026-10-26', text: 'Алиса: обсуждали…' }); });
 
-    expect(mockApi.createTherapistNote.mock.calls[0][0]).toBe(1);
+    expect(mockApi.createTherapistNote.mock.calls[0][0]).toBe(ALPHA.urlCode);
     expect(result.current.notes.map(n => n.id)).toEqual([]);
     expect(result.current.newNoteText).toBe('Борис: черновик');
     expect(result.current.noteSaving).toBe(false);
@@ -163,13 +163,13 @@ describe('уход со страницы в течение задержки ав
     act(() => { result.current.patchConcept({ goals: 'набрано перед закрытием' }); });
     act(() => { window.dispatchEvent(new Event('pagehide')); });
 
-    expect(savedIds()).toEqual([1]);
+    expect(savedIds()).toEqual([ALPHA.urlCode]);
     expect(mockApi.saveConceptualization.mock.calls[0][1]).toMatchObject({ goals: 'набрано перед закрытием' });
     expect(mockApi.saveConceptualization.mock.calls[0][2]).toEqual({ keepalive: true });
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     expect(result.current.saveStatus).toBe('saved'); // вкладка вернулась — не вечное «автосохранение»
     await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
-    expect(savedIds()).toEqual([1]);
+    expect(savedIds()).toEqual([ALPHA.urlCode]);
   });
 
   it('отказ досылки при уходе виден в карточке и уходит в телеметрию', async () => {
@@ -193,7 +193,7 @@ describe('уход со страницы в течение задержки ав
     } finally {
       visibility.mockRestore();
     }
-    expect(savedIds()).toEqual([1]);
+    expect(savedIds()).toEqual([ALPHA.urlCode]);
     expect(mockApi.saveConceptualization.mock.calls[0][1]).toMatchObject({ goals: 'переключился на другую вкладку' });
   });
 
@@ -203,7 +203,7 @@ describe('уход со страницы в течение задержки ав
     act(() => { result.current.patchConcept({ goals: 'закрыл кабинет' }); });
     unmount();
 
-    expect(savedIds()).toEqual([1]);
+    expect(savedIds()).toEqual([ALPHA.urlCode]);
     expect(mockApi.saveConceptualization.mock.calls[0][1]).toMatchObject({ goals: 'закрыл кабинет' });
   });
 });
@@ -219,7 +219,7 @@ describe('ответ имени и дат, пришедший после пер�
     await open(result, BETA);
     await act(async () => { renamed.resolve(); });
 
-    expect(result.current.selectedClient?.telegramId).toBe(2);
+    expect(result.current.selectedClient?.urlCode).toBe(BETA.urlCode);
     expect(result.current.aliasSaving).toBe(false);
   });
 
@@ -232,7 +232,7 @@ describe('ответ имени и дат, пришедший после пер�
     await open(result, BETA);
     await act(async () => { updated.resolve(); });
 
-    expect(result.current.selectedClient?.telegramId).toBe(2);
+    expect(result.current.selectedClient?.urlCode).toBe(BETA.urlCode);
     expect(result.current.selectedClient?.nextSession).toBeNull();
     expect(result.current.sessionInfoSaving).toBe(false);
   });

@@ -23,7 +23,7 @@ function PlanHolders({ ctx, kind, id }: { ctx: GuideClientsPick; kind: GuideArti
   const back = useContext(SheetBackContext);
   const navigate = useNavigate();
   const holders = clientsWithPlan(ctx.clients, kind, id).flatMap((c) => {
-    const who = ctx.roster.find((r) => String(r.telegramId) === String(c.id));
+    const who = ctx.roster.find((r) => r.urlCode === String(c.id));
     return who ? [{ name: c.name, path: clientCardPath(clientRef(who), 'plan') }] : [];
   });
   if (holders.length === 0) return null;

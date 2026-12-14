@@ -22,7 +22,7 @@ export function PlanClientPicker({ picked, onToggle }: Props) {
           {clients === null && <span className="tb-error" role="alert">Список клиентов не загрузился</span>}
           {clients?.length === 0 && <span className="ds-sub">Клиентов пока нет — план ведётся в карточке клиента.</span>}
           {clients?.map((c) => {
-            const id = String(c.telegramId);
+            const id = c.urlCode;
             const on = picked.includes(id);
             return (
               <label key={id} className="pa-check">

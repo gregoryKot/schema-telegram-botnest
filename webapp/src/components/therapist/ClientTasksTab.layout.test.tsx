@@ -20,7 +20,7 @@ const task = (id: number, over: Record<string, unknown> = {}) => ({
 });
 
 function rows() {
-  const detail = makeClientDetail({ clientTasks: [task(1), task(2, { done: true, completedAt: '2026-11-05T10:00:00Z' })], selectedClient: makeClient({ telegramId: -5 }) });
+  const detail = makeClientDetail({ clientTasks: [task(1), task(2, { done: true, completedAt: '2026-11-05T10:00:00Z' })], selectedClient: makeClient({ telegramId: -5, urlCode: 'nnnnnnnf', offline: true }) });
   const { container } = render(<ClientTasksTab detail={detail} onAssign={vi.fn()} />);
   return [...container.querySelectorAll('.tcp-rows > .tcp-row')];
 }

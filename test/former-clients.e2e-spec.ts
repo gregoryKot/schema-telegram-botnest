@@ -8,6 +8,7 @@ import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
 import { AccountService } from '../src/bot/account.service';
+import { cardIds } from './e2e-support/card-ids';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 
 const [T, S, C1, C2, C3] = [1n, 2n, 3n, 4n, 5n].map(
@@ -42,9 +43,7 @@ describe('e2e: бывшие клиенты терапевта — только �
   const former = (who: bigint, sub = '') =>
     act(who).get(`/api/therapy/former-clients${sub}`);
   const listed = async (who: bigint) =>
-    ((await former(who)).body.clients as { telegramId: number }[]).map((c) =>
-      String(c.telegramId),
-    );
+    cardIds(prisma, (await former(who)).body.clients as { urlCode: string }[]);
 
   beforeAll(async () => {
     ({ app, prisma } = await buildTestApp());
@@ -96,16 +95,13 @@ describe('e2e: бывшие клиенты терапевта — только �
     const r = await former(T);
     expect(r.status).toBe(200);
     expect(r.body.clients).toHaveLength(1);
-    expect(r.body.clients[0]).toMatchObject({
-      telegramId: Number(C1),
-      name: 'Клиент',
-    });
+    expect(await cardIds(prisma, r.body.clients)).toEqual([String(C1)]);
+    expect(r.body.clients[0]).toMatchObject({ name: 'Клиент' });
     expect(typeof r.body.clients[0].endedAt).toBe('string');
     expect(Object.keys(r.body.clients[0]).sort()).toEqual([
       'clientAlias',
       'endedAt',
       'name',
-      'telegramId',
       'urlCode',
     ]);
   });

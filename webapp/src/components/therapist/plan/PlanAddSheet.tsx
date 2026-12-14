@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { UserId } from '../../../api';
 import { PLAN_RUBRIC_LABEL } from '../../../../../shared/src/therapy/plan/planItem';
 import { ConceptFullscreenSheet, type SheetBack } from '../ConceptFullscreenSheet';
 import { PlanClientPicker } from './PlanClientPicker';
@@ -15,7 +14,7 @@ import { PlanRubricPick } from './PlanRubricPick';
 interface Props {
   draft: PlanDraft;
   /** Справочник открыт из карточки — клиент известен, список не показывается. */
-  clientId?: UserId;
+  clientId?: string;
   onAdded?: () => void;
   onClose: () => void;
 }
@@ -30,7 +29,7 @@ interface Props {
 export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
   const back = useRef<SheetBack | null>(null);
   const [checked, setChecked] = useState(() => draft.parts.map(() => true));
-  const [picked, setPicked] = useState<string[]>(clientId != null ? [String(clientId)] : []);
+  const [picked, setPicked] = useState<string[]>(clientId != null ? [clientId] : []);
   const pick = usePhasePick(picked.length === 1 ? picked[0] : null, draft.sourceAddress);
   const [rubric, setRubric] = useState(draft.rubric);
   const [added, setAdded] = useState<number[] | null>(null); // id добавленных пунктов; null — ещё не добавляли

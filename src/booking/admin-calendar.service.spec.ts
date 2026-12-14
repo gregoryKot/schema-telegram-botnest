@@ -181,6 +181,7 @@ describe('AdminCalendarService.getCalendar — calendarReadError', () => {
 
   it('без открытой аварии — null', async () => {
     calDavHealth.reset();
+    calDavHealth.noteSuccess();
     const { service } = makeService({ calDavEnabled: true });
     const cal = await service.getCalendar(FROM, TO);
     expect(cal.calendarReadError).toBeNull();

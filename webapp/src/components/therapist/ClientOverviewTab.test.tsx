@@ -25,8 +25,8 @@ vi.mock('../../api', async (orig) => {
 beforeEach(() => { plan.state = { items: [], failed: false }; path.state = null; });
 afterEach(() => { cleanup(); localStorage.clear(); });
 
-const client = { telegramId: -1, name: 'Анна', streak: 0, meetingDays: [], nextSession: null } as unknown as TherapyClientSummary;
-const online = { ...client, telegramId: 7 } as TherapyClientSummary;
+const client = { telegramId: -1, urlCode: 'nnnnnnnb', offline: true, name: 'Анна', streak: 0, meetingDays: [], nextSession: null } as unknown as TherapyClientSummary;
+const online = { ...client, telegramId: 7, urlCode: 'aaaaaaah', offline: false } as TherapyClientSummary;
 const detailOf = makeClientDetail;
 const day = (ago: number) => shiftCalendarDay(todayStr(), -ago);
 const note = (id: number, date: string, text: string, work?: unknown) => ({ id, therapistId: 1, clientId: 7, date, text, work, createdAt: `${date}T10:00:00Z` });
@@ -255,11 +255,11 @@ describe('ClientOverviewTab', () => {
   it('«О клиенте»: заметки нет — свёртки нет; шапка раскрыла её (memoOpenedFor = клиент) — поле в DOM и раскрыто, и на пустой карточке', () => {
     const { rerender } = render(<ClientOverviewTab selectedClient={client} detail={detailOf()} />);
     expect(screen.queryByRole('button', { name: /^О клиенте/ })).toBeNull();
-    rerender(<ClientOverviewTab selectedClient={client} detail={detailOf({ memoOpenedFor: client.telegramId })} />);
+    rerender(<ClientOverviewTab selectedClient={client} detail={detailOf({ memoOpenedFor: client.urlCode })} />);
     expect(fold(/^О клиенте/).getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByLabelText('О клиенте')).toBeTruthy();
     cleanup();
-    render(<ClientOverviewTab selectedClient={client} detail={detailOf({ memoOpenedFor: client.telegramId, localConcept: { goals: 'Цель' } })} />);
+    render(<ClientOverviewTab selectedClient={client} detail={detailOf({ memoOpenedFor: client.urlCode, localConcept: { goals: 'Цель' } })} />);
     expect(screen.getByLabelText('О клиенте').closest('aside')).toBeTruthy();
   });
 });

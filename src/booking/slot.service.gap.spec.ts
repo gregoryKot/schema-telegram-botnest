@@ -30,7 +30,7 @@ async function slotsWith(
     slotOverride: { findMany: jest.fn(async () => []) },
     booking: { findMany: jest.fn(async () => bookings) },
   };
-  const calendar: any = { getBusyTimes: jest.fn(async () => busy) };
+  const calendar: any = { getVerifiedBusyTimes: jest.fn(async () => busy) };
   const config = {
     get: (k: string) =>
       k === 'CALENDAR_BLOCK_SLOTS' && blockBusy ? 'true' : undefined,

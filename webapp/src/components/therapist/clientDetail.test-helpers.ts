@@ -1,17 +1,10 @@
 // Карточка клиента для тестов вкладок: полный объект `useClientDetail` без каста.
 // Новое поле хука ломает компиляцию здесь, в одном месте, а не падением тестов вкладок.
 import { vi } from 'vitest';
-import type { TherapyClientSummary } from '../../api';
 import { EMPTY_NOTES_PAGE } from '../../../../shared/src/therapy/notesPage';
 import type { ClientDetail } from './clientSheetTypes';
 
-export function makeClient(over: Partial<TherapyClientSummary> = {}): TherapyClientSummary {
-  return {
-    telegramId: 7, name: null, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
-    recentIndexHistory: [], relationCreatedAt: '2026-01-01T00:00:00.000Z', therapyStartDate: null,
-    nextSession: null, meetingDays: [], schemaIds: [], ...over,
-  };
-}
+export { codeOf, makeClient } from './clientFixture.test-helpers';
 
 type Concept = NonNullable<ClientDetail['concept']>;
 /** Концептуализация из нужных тесту полей: остальных у строки в тесте нет. */
