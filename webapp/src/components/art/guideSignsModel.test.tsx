@@ -252,6 +252,26 @@ describe('знаки листов подсказок', () => {
       ).toHaveLength(1);
   });
 
+  it('семь записей «Для терапевта» получают свои новые знаки, каждый встречается ровно один раз', () => {
+    const own = {
+      sanction_as_repair: 'mended_cup',
+      forgiveness_after_betrayal: 'loose_knot',
+      couples_therapist_safety: 'threshold_bell',
+      change_blocks: 'split_step',
+      therapist_attraction_to_client: 'feeling_scale',
+      therapist_self_support: 'chair_backing',
+      chairwork_therapist_roles: 'role_row',
+    } as const;
+    const all = [
+      ...Object.values(TECHNIQUE_SIGN),
+      ...Object.values(PRACTICE_NOTE_SIGN),
+    ];
+    for (const [id, sign] of Object.entries(own)) {
+      expect(practiceNoteSign(id), id).toBe(sign);
+      expect(all.filter((s) => s === sign), sign).toHaveLength(1);
+    }
+  });
+
   it('готовый мотив там, где он точно подходит', () => {
     expect(TECHNIQUE_SIGN.chairwork).toBe('talk');
     expect(TECHNIQUE_SIGN.letters).toBe('sheets');
@@ -291,7 +311,6 @@ describe('знаки листов подсказок', () => {
     );
     expect(shared.sort()).toEqual([
       'breath',
-      'flashcard',
       'grown',
       'heart',
       'heart_frame',
