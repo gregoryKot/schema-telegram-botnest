@@ -44,7 +44,9 @@ describe('срок обезличивания броней: код ↔ обещ�
   it(`${PRIVACY_PAGE}: политика называет тот же срок`, () => {
     // Строка таблицы «Сроки хранения» (гл. 6, privacy/retention.ts) про данные формы
     // записи — она и обещает срок человеку, который записался на консультацию.
-    expect(read(PRIVACY_PAGE)).toContain('<Table rows={[...RETENTION_TABLE]} />');
+    expect(read(PRIVACY_PAGE)).toContain(
+      '<Table rows={[...RETENTION_TABLE]} />',
+    );
     expect(read(RETENTION_TABLE)).toContain(
       "['Данные формы записи: имя, контакт, текст запроса', BOOKING_RETENTION]",
     );

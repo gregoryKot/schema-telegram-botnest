@@ -15,15 +15,21 @@ const RETENTION = read('webapp/src/pages/privacy/retention.ts');
 
 describe('сроки хранения: чистки бэкенда ↔ глава 6 политики', () => {
   it('статистика: срок AnalyticsEvent и единственное исключение — выгрузка данных', () => {
-    expect(RETENTION).toContain(`'${EVENT_RETENTION_DAYS} дней; отметка о выгрузке`);
+    expect(RETENTION).toContain(
+      `'${EVENT_RETENTION_DAYS} дней; отметка о выгрузке`,
+    );
     expect(KEPT_UNTIL_ACCOUNT_DELETION).toEqual(['data_export']);
   });
 
   it('сессии входа: срок WebSession после выхода или истечения', () => {
-    expect(RETENTION).toContain(`'До ${SESSION_RETENTION_DAYS} дней после выхода, отзыва или истечения сессии`);
+    expect(RETENTION).toContain(
+      `'До ${SESSION_RETENTION_DAYS} дней после выхода, отзыва или истечения сессии`,
+    );
   });
 
   it('контрольный образец: другой срок в тексте не проходит', () => {
-    expect(RETENTION).not.toContain(`'${EVENT_RETENTION_DAYS + 1} дней; отметка`);
+    expect(RETENTION).not.toContain(
+      `'${EVENT_RETENTION_DAYS + 1} дней; отметка`,
+    );
   });
 });
