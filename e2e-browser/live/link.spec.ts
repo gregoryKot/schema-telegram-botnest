@@ -93,8 +93,8 @@ test.describe.serial('связь клиент↔терапевт', () => {
     const api = await apiAs(USERS.T);
     const clients = await (await api.get('/api/therapy/clients')).json();
     expect(
-      clients.map((x: { telegramId: string }) => String(x.telegramId)),
-    ).toContain(USERS.C);
+      clients.map((x: { clientAlias: string | null }) => x.clientAlias),
+    ).toContain('Мария К.');
     const data = await api.get(`/api/therapy/client-data/${USERS.C}`);
     expect(data.status()).toBe(200);
     // Второй терапевт без связи — 403.

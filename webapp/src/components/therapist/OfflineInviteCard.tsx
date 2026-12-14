@@ -27,7 +27,7 @@ export function OfflineInviteCard({ selectedClient }: Props) {
   const { copied, failed, copy } = useCopyToClipboard();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const invite = offlineClientInvite(pending.invites, selectedClient.telegramId);
+  const invite = offlineClientInvite(pending.invites, selectedClient.urlCode);
 
   const create = () =>
     once(async () => {

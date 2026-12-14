@@ -5,7 +5,6 @@ import { MODE_MAP_SCHEMA } from './client-mode-map';
 
 /** Объект карточки клиента для общего поиска кабинета (⌘K): только заголовок, без полного текста. */
 export interface CaseworkTitle {
-  clientId: string;
   /** Код карточки (urlCode): адрес клиента вместо id (Т8). */
   urlCode: string;
   kind: 'plan' | 'task' | 'map';
@@ -40,7 +39,6 @@ export async function caseworkTitles(
   if (!ids.length) return [];
   const codeOf = new Map(relations.map((r, i) => [String(ids[i]), r.urlCode]));
   const client = (id: bigint) => ({
-    clientId: String(id),
     urlCode: codeOf.get(String(id)) ?? '',
   });
   const [plans, tasks, maps] = await Promise.all([

@@ -20,7 +20,7 @@ afterEach(() => { cleanup(); setScreenShare(false); trackEvent.mockClear(); });
 
 const NAMES = ['Анна Крылова', 'Борис', 'Вера', 'Глеб', 'Дина'];
 const clients: TherapyClientSummary[] = NAMES.map((name, i) => ({
-  telegramId: i + 1, urlCode: codeOf(i + 1), name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
+  urlCode: codeOf(i + 1), name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
   recentIndexHistory: [], relationCreatedAt: '2026-01-01T00:00:00Z', therapyStartDate: null,
   nextSession: null, meetingDays: [], schemaIds: [],
 }));

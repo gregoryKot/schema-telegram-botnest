@@ -16,6 +16,7 @@
 //
 // Действующие лица: терапевт T («Анна»), клиент C (его убирает терапевт),
 // клиент K (отключается сам).
+import { cardIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -77,9 +78,7 @@ describe('e2e: связь с терапевтом заканчивается —
     );
   };
   const clientIds = async (): Promise<string[]> =>
-    (await act(T).get('/api/therapy/clients')).body.map((c: any) =>
-      String(c.telegramId),
-    );
+    cardIds(prisma, (await act(T).get('/api/therapy/clients')).body);
   // Всё, что терапевт открывает по клиенту, — без живой связи 403.
   const THERAPIST_ROUTES = [
     'client-data',

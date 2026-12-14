@@ -54,7 +54,6 @@ describe('GuideMarksService', () => {
     expect(mark).toMatchObject({ address: ADDRESS, note: 'как это у неё' });
     expect(await service.list(T1, C1)).toEqual([mark]);
     expect(await service.clientsWithAddress(T1, ADDRESS)).toEqual({
-      clientIds: [String(C1)],
       clientCodes: ['ghjkmnpq'],
     });
   });
@@ -113,7 +112,6 @@ describe('GuideMarksService', () => {
       })
       .catch(() => undefined);
     expect(await service.clientsWithAddress(T1, ADDRESS)).toEqual({
-      clientIds: [String(C1)],
       clientCodes: ['ghjkmnpq'],
     });
   });
@@ -204,7 +202,7 @@ describe('GuideMarksService.clientsWithAddress — копинг схемы', () 
     );
     await expect(
       service.clientsWithAddress(T1, 'schema:subjugation/coping.surrender'),
-    ).resolves.toEqual({ clientIds: [String(C1)], clientCodes: ['ghjkmnpq'] });
+    ).resolves.toEqual({ clientCodes: ['ghjkmnpq'] });
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { therapistId: T1 } }),
     );

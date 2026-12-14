@@ -10,7 +10,6 @@ export const THERAPIST_NAME = 'Марина';
 
 /** Офлайн-клиент (id — минус id связи): терапевт сам отмечает его задания выполненными. */
 export const OFFLINE_CLIENT = {
-  telegramId: -57,
   urlCode: 'ghjkmnpq',
   offline: true,
   name: 'Елена',

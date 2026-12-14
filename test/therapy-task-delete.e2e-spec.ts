@@ -5,6 +5,7 @@
 // «новый эндпоинт = e2e-смок»: чужой терапевт, клиент и задание, которое
 // терапевт не назначал, — 403, задание на месте. Реальный AppModule
 // (build-test-app.ts); на живом Postgres — джоба migrations.
+import { cardIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -129,10 +130,9 @@ describe('e2e: задание терапевта — удаление и отм�
     const created = await agentAs(T1).post('/api/therapy/clients/virtual', {
       name: 'Офлайн E2E',
     });
-    const vid = String(
-      created.body.find((c: { name: string }) => c.name === 'Офлайн E2E')
-        .telegramId,
-    );
+    const [vid] = await cardIds(prisma, [
+      created.body.find((c: { name: string }) => c.name === 'Офлайн E2E'),
+    ]);
     virtualIds.push(BigInt(vid));
     const id = await assign(vid, 'прочитать главу');
 

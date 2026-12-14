@@ -1,6 +1,4 @@
-// Общий фейковый Prisma-мок therapyRelation для therapy-relations.service.spec.ts
-// и therapy-notes.service.spec.ts — не дублируем один и тот же мок в двух
-// файлах (CLAUDE.md, п.3: общий хелпер — в отдельный файл).
+// Общий фейковый Prisma-мок therapyRelation для спеков therapy/ (№3: один мок).
 
 export interface Rel {
   id: number;
@@ -10,6 +8,8 @@ export interface Rel {
   code: string;
   createdAt?: Date;
   clientAlias?: string | null;
+  urlCode?: string;
+  attachToId?: number | null;
 }
 
 // where-условие поля: значение, null или оператор Prisma (`not`, `gte`, `in`).
