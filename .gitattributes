@@ -35,6 +35,7 @@ scripts/utility-inline-baseline.json      merge=ratchet-sum
 scripts/own-button-baseline.json          merge=ratchet-sum
 scripts/color-drift-baseline.json         merge=ratchet-sum
 scripts/second-person-baseline.json       merge=ratchet-sum
+scripts/guide-walls-baseline.json        merge=ratchet-sum
 # count таймеров без очистки в функции складывается так же; причина-строка,
 # переписанная обеими сторонами, — конфликт человеку.
 scripts/timer-cleanup-baseline.json       merge=ratchet-sum
