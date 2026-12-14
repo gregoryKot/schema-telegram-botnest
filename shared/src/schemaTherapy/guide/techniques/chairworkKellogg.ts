@@ -4,7 +4,7 @@ import { buildChairworkTechniquesParts as base } from './chairworkKelloggParts';
 /** Дополнения Келлогга (гл. 1, 10) к chairwork по полям: каждое поле — свой именованный массив,
  *  следующие пачки дописывают в них. У техники нет поля `why`, поэтому «зачем» идёт первым в `more`. */
 
-/** К `when`: абзацы склеиваются через пробел. */
+/** К `when`: абзацы склеиваются через перевод строки. */
 export const chairworkWhenKellogg: string[] = [
   'Стулья ставят ради осознанности, незаконченных дел или объединения полярностей, и от этой логики технику не отрывают [Келлогг, гл. 1].',
   'Цель диалога бывает диагностической — понять силы и режимы — или трансформационной: переработать прошлое, перебалансировать силы. Нужны обе [Келлогг, гл. 10].',
@@ -42,7 +42,7 @@ export const buildChairworkTechniquesKellogg: TechniqueGuideBuilder = (tr) =>
       ? t
       : {
           ...t,
-          when: [t.when, ...chairworkWhenKellogg].filter(Boolean).join(' '),
+          when: [t.when, ...chairworkWhenKellogg].filter(Boolean).join('\n'),
           steps: [...t.steps, ...chairworkStepsKellogg],
           more: [...(t.more ?? []), ...chairworkMoreKellogg],
         },
