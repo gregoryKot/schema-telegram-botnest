@@ -53,6 +53,7 @@
 
 
 ## Следующее
+- ⬜ **Сверить с Луз, гл. 18 описание ролей без имени «Умный и Мудрый Ребёнок»** — «игроки здоровой стороны», «двое играют здоровую сторону ребёнка» в `shared/src/schemaTherapy/guide/practiceGroupLuz.ts:10`, `practiceChildGroupGames.ts:16`; и дубли ссылок [Хендбук, гл. IV.10] по частям разбитых абзацев `concerns/cluster_c.ts` — сверка с текстом книги (P3).
 - **Луз, гл. 13 не доходит до листа «Образ будущего»** — `futureChildMore` в `shared/src/schemaTherapy/guide/techniques/imageryChild.ts` никто не импортирует (лист берёт `futureMoreHeath` из `imageryRoedigerImg.ts`), а `[Луз, гл. 13]` стоит в `sources` записи `future_imagery`; подключить текст или убрать ссылку. Найдено при ревизии техник воображения.
 - **Свёртка `TabFold` без стилей** — классы `tcp-fold-*` удалены вместе со старой концептуализацией, «Что было сделано» в Обзоре и `ClientMemoCard` рисуются голым `ds-list-row` (`webapp/src/components/therapist/TabFold.tsx`; grep `tcp-fold` по css пуст).
 - **Рубрики плана на 390 — по одной в строку**, «Сохранить» уходит ниже сгиба (`webapp/src/components/therapist/plan/PlanRubricPick.tsx`; снимок плана «+ Свой пункт» 390).
