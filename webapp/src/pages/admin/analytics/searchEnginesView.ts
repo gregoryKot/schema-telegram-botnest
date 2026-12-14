@@ -2,7 +2,7 @@ import {
   SEARCH_PROBE_IDS, SOURCE_ENV, type AdminSearchEngines, type SearchSource, type SiteStats,
 } from '../../../../../shared/src/analytics/searchEngines';
 
-// Вкладка «Поиск и роботы»: что показать по снимку и пробам. Неизвестное число — «—».
+// Вкладка «Поиск и роботы»: что показать по снимку и пробам; сводка — в searchSummaryView.ts.
 
 export const DASH = '—';
 
@@ -18,9 +18,6 @@ const PROBE_LABELS: Record<(typeof SEARCH_PROBE_IDS)[number], string> = {
   'google-search-console': 'Google Search Console',
   'bing-webmaster': 'Bing Webmaster',
 };
-
-export const numText = (v: number | null) => (v === null ? DASH : v.toLocaleString('ru-RU'));
-export const pairText = (a: number | null, b: number | null) => `${numText(a)} / ${numText(b)}`;
 
 const MSK = 'Europe/Moscow';
 const dateFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: MSK, day: 'numeric', month: 'long' });
