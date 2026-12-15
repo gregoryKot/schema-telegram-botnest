@@ -278,16 +278,20 @@ describe('release-pick.mjs', () => {
     });
   });
 
-  it('час среза в release-pick.mjs и в пробе releaseLag совпадает', () => {
+  it('час среза и события CI в release-pick.mjs и в пробе releaseLag совпадают', () => {
     const root = join(__dirname, '../../..');
     const mjs = readFileSync(join(root, 'scripts/release-pick.mjs'), 'utf8');
     const ts = readFileSync(
-      join(root, 'src/infra/self-check/probe-release-lag.ts'),
+      join(root, 'src/infra/self-check/release-lag-assess.ts'),
       'utf8',
     );
     const hour = /RELEASE_CUT_HOUR_UTC = (\d+)/.exec(mjs)?.[1];
     expect(hour).toBeDefined();
     expect(/RELEASE_CUT_HOUR_UTC = (\d+)/.exec(ts)?.[1]).toBe(hour);
+    const events = (src: string) =>
+      /CI(?:_MAIN)?_EVENTS = (\[[^\]]*\])/.exec(src)?.[1];
+    expect(events(mjs)).toBeDefined();
+    expect(events(ts)).toBe(events(mjs));
   });
 
   it('release.yml запускается от завершения CI (расписание GitHub ненадёжно)', () => {
@@ -337,6 +341,32 @@ describe('release-pick.mjs', () => {
       dates: { ['a'.repeat(40)]: '2026-12-02T10:00:00Z' },
       hold: true,
       holdSince: '2026-12-03T08:11:00Z',
+    });
+  });
+  // Мерж поездом (GITHUB_TOKEN) push не порождает — его CI на main идёт workflow_dispatch.
+  it('release-pick-live: прогон workflow_dispatch на main выкатывается, прочие события — нет', () => {
+    const live = join(__dirname, '../../../scripts/release-pick-live.mjs');
+    const pickMjs = join(__dirname, '../../../scripts/release-pick.mjs');
+    const code = `
+      const [a, b] = ['a'.repeat(40), 'b'.repeat(40)];
+      const run = (sha, event) => ({ head_sha: sha, event, status: 'completed', conclusion: 'success' });
+      globalThis.fetch = async (url) => ({ ok: true, status: 200, json: async () =>
+        url.includes('/commits?') ? [b, a].map((sha) => ({ sha, commit: { committer: { date: '2026-12-02T10:00:00Z' } } }))
+        : url.includes('/runs') ? { workflow_runs: [run(b, 'schedule'), run(a, 'workflow_dispatch')] }
+        : { commit: { message: 'x' } } });
+      const { loadLive } = await import(${JSON.stringify(live)});
+      const { pickRelease } = await import(${JSON.stringify(pickMjs)});
+      const data = await loadLive();
+      console.log(JSON.stringify({ runs: data.runs.length, decision: pickRelease({ ...data, manual: true }) }));`;
+    const res = spawnSync('node', ['--input-type=module', '-e', code], {
+      encoding: 'utf8',
+    });
+    const out = JSON.parse(res.stdout);
+    expect(out.runs).toBe(1);
+    expect(out.decision).toMatchObject({
+      action: 'release',
+      sha: A,
+      skipped: 1,
     });
   });
 });

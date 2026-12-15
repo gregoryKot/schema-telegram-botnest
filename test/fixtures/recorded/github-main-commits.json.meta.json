@@ -1,0 +1,6 @@
+{
+  "source": "GitHub REST API, репозиторий gregoryKot/schema-telegram-botnest — GET /repos/{owner}/{repo}/commits?sha=main&per_page=3",
+  "recordedAt": "2026-12-14",
+  "how": "записано из сессии агента командой `gh api` по этому адресу, HTTP 200",
+  "redacted": "оставлены sha и commit.committer.date (их читает probe-release-lag.ts); убраны авторы, сообщения, деревья, ссылки API и прочие поля"
+}

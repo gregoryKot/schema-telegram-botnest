@@ -200,7 +200,9 @@
     "status": "recorded",
     "fixtures": [
       "github-production-commit.json",
-      "github-ci-push-runs.json"
+      "github-ci-push-runs.json",
+      "github-ci-dispatch-runs.json",
+      "github-main-commits.json"
     ],
     "spec": "src/infra/self-check/probe-release-lag.spec.ts"
   },
