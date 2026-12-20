@@ -13,7 +13,8 @@ describe('countCrisis', () => {
       .mockResolvedValueOnce(12)
       .mockResolvedValueOnce(3)
       .mockResolvedValueOnce(5)
-      .mockResolvedValueOnce(2);
+      .mockResolvedValueOnce(2)
+      .mockResolvedValueOnce(4);
     const res = await countCrisis(
       { analyticsEvent: { count } } as never,
       since,
@@ -22,6 +23,7 @@ describe('countCrisis', () => {
       shown: 12,
       hotlineTapped: 3,
       booking: { shown: 5, hotlineTapped: 2 },
+      bot: { shown: 4 },
     });
     const surfaceFilter = { meta: { path: ['surface'], equals: 'booking' } };
     expect(count.mock.calls.map((c) => c[0].where)).toEqual([
@@ -37,6 +39,11 @@ describe('countCrisis', () => {
         createdAt: { gte: since },
         ...surfaceFilter,
       },
+      {
+        name: 'crisis_card_shown',
+        createdAt: { gte: since },
+        meta: { path: ['surface'], equals: 'bot' },
+      },
     ]);
   });
 
@@ -50,6 +57,7 @@ describe('countCrisis', () => {
       shown: 0,
       hotlineTapped: 0,
       booking: { shown: 0, hotlineTapped: 0 },
+      bot: { shown: 0 },
     });
   });
 });
