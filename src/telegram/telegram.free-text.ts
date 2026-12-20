@@ -55,7 +55,8 @@ export async function handleFreeText(
   const text = (ctx.message as { text?: string } | undefined)?.text;
   const rawId = ctx.from?.id;
   if (!text || !rawId || text.startsWith('/')) return next();
-  const form = await deps.form(rawId);
+  // Сбой поиска формы не должен отнять карточку у человека в кризисе.
+  const form = await deps.form(rawId).catch((): AddressForm => 'ty');
   if (detectCrisis(text)) {
     await ctx.reply(crisisCardText(form));
     await deps.trackCrisis(rawId);
