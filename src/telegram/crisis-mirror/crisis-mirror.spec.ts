@@ -4,7 +4,7 @@ import { join } from 'path';
 
 const ROOT = join(__dirname, '..', '..', '..');
 
-describe.each(['crisisMarkers.ts', 'searchNormalize.ts'])(
+describe.each(['crisisMarkers.ts', 'crisisPatterns.ts', 'searchNormalize.ts'])(
   'зеркало %s',
   (name) => {
     it('содержит shared-файл целиком (иначе: node scripts/sync-crisis-markers.mjs)', () => {

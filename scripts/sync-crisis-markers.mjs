@@ -11,7 +11,7 @@ const HEADER =
   '// ЗЕРКАЛО shared/src/utils/%NAME%: не править руками — node scripts/sync-crisis-markers.mjs\n/* jscpd:ignore-start */\n';
 const FOOTER = '\n/* jscpd:ignore-end */\n';
 
-for (const name of ['crisisMarkers.ts', 'searchNormalize.ts']) {
+for (const name of ['crisisMarkers.ts', 'crisisPatterns.ts', 'searchNormalize.ts']) {
   const src = readFileSync(join(root, 'shared/src/utils', name), 'utf8');
   writeFileSync(
     join(root, 'src/telegram/crisis-mirror', name),
