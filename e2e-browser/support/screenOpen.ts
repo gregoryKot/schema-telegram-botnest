@@ -38,7 +38,13 @@ function layersInPage(mark: boolean): number {
   // Fixed-ребёнок модалки (подсветка тура) — часть её слоя: метим модалку целиком.
   const top = layers.at(-1);
   const modal = top?.closest('[aria-modal="true"]') ?? top;
-  if (mark) modal?.setAttribute('data-top-layer', '');
+  if (mark) {
+    modal?.setAttribute('data-top-layer', '');
+    // Меню-попап стоит сиблингом за своей подложкой (ModeMapContextMenu): он часть слоя.
+    for (let n = modal?.nextElementSibling; n; n = n.nextElementSibling)
+      if (n.getAttribute('role') === 'menu')
+        n.setAttribute('data-top-layer', '');
+  }
   return layers.length;
 }
 
