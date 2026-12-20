@@ -83,6 +83,28 @@ describe('holdBeforeSend: пауза (R5)', () => {
   });
 });
 
+describe('holdBeforeSend: «Напоминания» выключены', () => {
+  it.each(['lapsing_3', 'dormant_7', 'weekly', 'donate_reminder', 'nudge'])(
+    '%s снимается и не уходит',
+    async (type) => {
+      const q = queue([[type, '2026-07-16T09:00:00Z', null]]);
+      const off = settings({ remindersOn: false });
+      expect(await holdBeforeSend(q.svc, q.due(1), off, NOW)).toBe(true);
+      expect(q.cancelled(1)).toBe(true);
+    },
+  );
+
+  it.each(['summary', 'client_left', 'security_notice'])(
+    '%s не проактивное напоминание — уходит',
+    async (type) => {
+      const q = queue([[type, '2026-07-16T09:00:00Z', null]]);
+      const off = settings({ remindersOn: false });
+      expect(await holdBeforeSend(q.svc, q.due(1), off, NOW)).toBe(false);
+      expect(q.cancelled(1)).toBe(false);
+    },
+  );
+});
+
 describe('holdBeforeSend: дневной бюджет (R5)', () => {
   it('сегодня уже ушло напоминание — pair_activity снимается', async () => {
     const q = queue([
