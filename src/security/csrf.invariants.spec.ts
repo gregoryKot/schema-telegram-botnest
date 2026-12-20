@@ -164,7 +164,7 @@ describe('CSRF-трипваер auth-контроллеры', () => {
     `;
     expect(usesCrossSite(thirdControllerComputed)).toBe(true);
 
-    // Кросс-сайтовой паре нужен req (снос пары до CHIPS) — с ним тоже ловится.
+    // Вызов с лишним аргументом тоже ловится.
     const thirdControllerWithReq = `
       setRefreshCookie(res, tokens.refreshToken, 30 * 24 * 3600, true, req);
     `;

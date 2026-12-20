@@ -3,6 +3,7 @@
 import type { BotService } from '../bot/bot.service';
 import type { NotificationService } from '../notification/notification.service';
 import type { NotificationPlannerService } from '../notification/notification.planner.service';
+import { REMINDERS_OFF_CANCEL_TYPES } from '../notification/reminders-off';
 import { localDateString } from '../notification/notification.time';
 
 export interface RescheduleDeps {
@@ -26,11 +27,7 @@ export async function rescheduleForUser(
     await notificationService.cancel(userId, 'summary');
   // Без согласия напоминаний нет, как и в ночном обходе (getAllUsersWithSettings).
   if (!s?.notifyEnabled || !s.notifyReminderEnabled || !s.disclaimerAccepted) {
-    await notificationService.cancelTypes(userId, [
-      'reminder',
-      'pre_reminder',
-      'practice_reminder',
-    ]);
+    await notificationService.cancelTypes(userId, REMINDERS_OFF_CANCEL_TYPES);
     return;
   }
   // На паузе ничего не планируем — юзер попросил тишины
