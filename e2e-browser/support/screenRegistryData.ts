@@ -10,6 +10,7 @@ import { withPlans } from './clientDataPlans';
 import { withPatterns, withYsq } from './clientDataYsq';
 import { withPhraseCheck, withRatings } from './clientData';
 import { withFormerClient, withTask, withTherapistMap } from './liveClientData';
+import { shareFails } from './shareStub';
 import { withSubscription } from './subscriptionData';
 import { withTotp } from './totpData';
 
@@ -29,13 +30,6 @@ const seenTenDaysAgo = (page: Page) =>
     stubNow().getTime() - 10 * DAY,
   );
 
-/** «Поделиться» устройства отказал (shareCanvasImage бросает): путь листа с текстом. */
-const shareFails = (page: Page) =>
-  page.addInitScript(() => {
-    navigator.canShare = () => true;
-    navigator.share = () =>
-      Promise.reject(new DOMException('Share denied', 'NotAllowedError'));
-  });
 /** Сегодня оценены четыре потребности из пяти: финал трекера — одним ответом. */
 const fourToday = (api: StubApiHandle) =>
   api.ratingsByDay.set(todayStr(stubNow()), {

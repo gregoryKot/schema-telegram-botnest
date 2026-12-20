@@ -33,7 +33,7 @@ describe('ModeMapContextMenu', () => {
     const onClick = vi.fn();
     const onClose = vi.fn();
     render(<ModeMapContextMenu x={0} y={0} items={[{ label: 'Удалить', onClick }]} onClose={onClose} />);
-    fireEvent.click(screen.getByLabelText('Закрыть'));
+    fireEvent.click(document.querySelector('.mm2-ctx-back') as HTMLElement);
     expect(onClose).toHaveBeenCalled();
     expect(onClick).not.toHaveBeenCalled();
   });
@@ -52,7 +52,7 @@ describe('ModeMapContextMenu', () => {
   it('повторный правый клик по фону тоже закрывает меню (не открывает браузерное контекстное)', () => {
     const onClose = vi.fn();
     render(<ModeMapContextMenu x={0} y={0} items={[]} onClose={onClose} />);
-    fireEvent.contextMenu(screen.getByLabelText('Закрыть'));
+    fireEvent.contextMenu(document.querySelector('.mm2-ctx-back') as HTMLElement);
     expect(onClose).toHaveBeenCalled();
   });
 });
@@ -85,5 +85,14 @@ describe('ModeMapContextMenu: фокус', () => {
     unmount();
     expect(document.activeElement).toBe(opener);
     opener.remove();
+  });
+
+  it('меню лежит внутри слоя фона; клик по самому меню не закрывает', () => {
+    const onClose = vi.fn();
+    render(<ModeMapContextMenu x={0} y={0} items={[{ label: 'Пункт', onClick: vi.fn() }]} onClose={onClose} />);
+    const layer = document.querySelector('.mm2-ctx-back') as HTMLElement;
+    expect(layer.contains(screen.getByRole('menu'))).toBe(true);
+    fireEvent.click(screen.getByRole('menu'));
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

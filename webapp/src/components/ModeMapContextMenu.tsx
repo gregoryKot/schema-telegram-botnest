@@ -7,11 +7,10 @@ export function ModeMapContextMenu({ x, y, items, onClose }: Props) {
   useEscapeClose(onClose);
   const { ref, onKeyDown } = useMenuFocus();
   return (
-    <>
-      <div role="button" tabIndex={-1} aria-label="Закрыть" onClick={onClose}
-        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClose(); } }}
-        onContextMenu={e => { e.preventDefault(); onClose(); }}
-        className="ds-backdrop mm2-ctx-back" />
+    // Фон и меню — один fixed-слой: Tab не выходит из него (e2e-browser/focus-gap.spec.ts).
+    <div role="presentation" className="ds-backdrop mm2-ctx-back"
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+      onContextMenu={e => { e.preventDefault(); onClose(); }}>
       <div ref={ref} onKeyDown={onKeyDown} tabIndex={-1} role="menu" aria-label="Действия" className="ds-menu mm2-ctx" style={{ left: x, top: y }}>
         {items.map((it, i) => (
           <button key={i} role="menuitem" className={`ds-menu-item${it.danger ? ' is-danger' : ''}`}
@@ -20,6 +19,6 @@ export function ModeMapContextMenu({ x, y, items, onClose }: Props) {
           </button>
         ))}
       </div>
-    </>
+    </div>
   );
 }
