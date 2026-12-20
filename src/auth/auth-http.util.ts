@@ -22,17 +22,17 @@ export function hasCsrfHeader(req: Request): boolean {
  * Telegram Web): чужой iframe strict-куку не шлёт вовсе, сессия молча
  * переставала бы продлеваться. От CSRF при этом держит `requireCsrf`.
  * Кросс-сайтовая кука партиционирована (CHIPS): живёт в разделе площадки, и её
- * не режет блокировка сторонних кук. `unpartitioned` — только снести пару до CHIPS.
+ * не режет блокировка сторонних кук.
  */
 export function cookieOptions(
   maxAgeS: number,
-  opts: { crossSite?: boolean; unpartitioned?: boolean } = {},
+  opts: { crossSite?: boolean } = {},
 ) {
   return {
     httpOnly: true,
     secure: true,
     sameSite: opts.crossSite ? ('none' as const) : ('strict' as const),
-    ...(opts.crossSite && !opts.unpartitioned ? { partitioned: true } : {}),
+    ...(opts.crossSite ? { partitioned: true } : {}),
     path: '/api/auth',
     maxAge: maxAgeS * 1000,
   };
@@ -42,15 +42,14 @@ export function cookieOptions(
  * Метка «сессия живёт в чужом iframe» едет рядом с refresh-кукой тем же
  * SameSite — нужна ротации (`/api/auth/refresh`), иначе она выдала бы куку
  * обратно как `strict`. Держится на сервере, не на заголовке клиента.
- * Значение — поколение пары: 'p' — партиционированная, '1' — до CHIPS.
+ * Значение — 'p' (партиционированная пара).
  */
 export const CROSS_SITE_COOKIE = 'refresh_cross';
 const CROSS_SITE_MARK = 'p';
-const LEGACY_CROSS_SITE_MARK = '1';
 
 export function isCrossSiteSession(req: Request): boolean {
   const mark = getCookie(req, CROSS_SITE_COOKIE);
-  return mark === CROSS_SITE_MARK || mark === LEGACY_CROSS_SITE_MARK;
+  return mark === CROSS_SITE_MARK;
 }
 
 /**
@@ -85,30 +84,12 @@ interface CookieRes {
   clearCookie(name: string, opts: { path: string }): void;
 }
 
-/**
- * Ставит refresh-куку и, для кросс-сайтовых сессий, метку рядом с ней.
- * Кросс-сайтовой паре нужен `req`: пару до CHIPS (метка '1') сносим тем же
- * ответом, иначе браузер держит обе refresh-куки и шлёт первой старую.
- */
-export function setRefreshCookie(
-  res: CookieRes,
-  token: string,
-  maxAgeS: number,
-  crossSite: false,
-): void;
+/** Ставит refresh-куку и, для кросс-сайтовых сессий, метку рядом с ней. */
 export function setRefreshCookie(
   res: CookieRes,
   token: string,
   maxAgeS: number,
   crossSite: boolean,
-  req: Request,
-): void;
-export function setRefreshCookie(
-  res: CookieRes,
-  token: string,
-  maxAgeS: number,
-  crossSite: boolean,
-  req?: Request,
 ): void {
   if (!crossSite) {
     res.cookie(REFRESH_COOKIE, token, cookieOptions(maxAgeS));
@@ -116,12 +97,6 @@ export function setRefreshCookie(
     // метка не должна пережить её и ослабить следующую куку.
     res.clearCookie(CROSS_SITE_COOKIE, { path: '/api/auth' });
     return;
-  }
-  // Только по метке '1': без неё на этом месте может лежать strict-сессия сайта.
-  if (req && getCookie(req, CROSS_SITE_COOKIE) === LEGACY_CROSS_SITE_MARK) {
-    const legacy = cookieOptions(0, { crossSite, unpartitioned: true });
-    res.clearCookie(REFRESH_COOKIE, legacy);
-    res.clearCookie(CROSS_SITE_COOKIE, legacy);
   }
   const opts = cookieOptions(maxAgeS, { crossSite });
   res.cookie(REFRESH_COOKIE, token, opts);

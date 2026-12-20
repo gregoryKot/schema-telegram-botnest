@@ -242,11 +242,16 @@ describe('rescheduleForUser', () => {
       notifyReminderEnabled: true,
     });
     await service.rescheduleForUser(1n);
-    expect(notificationService.cancelTypes).toHaveBeenCalledWith(1n, [
-      'reminder',
-      'pre_reminder',
-      'practice_reminder',
-    ]);
+    expect(notificationService.cancelTypes).toHaveBeenCalledWith(
+      1n,
+      expect.arrayContaining([
+        'reminder',
+        'pre_reminder',
+        'practice_reminder',
+        'lapsing_3',
+        'weekly',
+      ]),
+    );
     expect(plannerService.planDay).not.toHaveBeenCalled();
   });
 

@@ -102,11 +102,35 @@ function make(disclaimerAccepted = true) {
     schedule,
   );
   const req = { webUser: { userId: 1n } } as never;
+  const seed = (types: string[]) =>
+    Promise.all(
+      types.map((ty) =>
+        notifications.schedule(
+          1n,
+          ty as never,
+          new Date(NOW.getTime() + 3600_000),
+        ),
+      ),
+    );
+  const liveTypes = () =>
+    queue._rows
+      .filter((r) => r.sentAt == null && r.cancelledAt == null)
+      .map((r) => r.type)
+      .sort();
   const live = (type: string) =>
     queue._rows.filter(
       (r) => r.type === type && r.sentAt == null && r.cancelledAt == null,
     );
-  return { controller, schedule, botService, req, live };
+  return {
+    controller,
+    schedule,
+    botService,
+    req,
+    live,
+    seed,
+    liveTypes,
+    notifications,
+  };
 }
 
 beforeEach(() => {
@@ -165,5 +189,41 @@ describe('согласие и перепланировка напоминани�
     await controller.updateSettings(req, { notifyLocalHour: 20 });
 
     expect(live('reminder')).toHaveLength(1);
+  });
+});
+
+// Сайт и бот выключают «Напоминания» одинаково: снимаются проактивные,
+// терапевт, итоги и security_notice остаются; включение обратно планирует снова.
+describe('выключение «Напоминаний» на сайте снимает проактивные из очереди', () => {
+  const PROACTIVE = [
+    'lapsing_3',
+    'dormant_7',
+    'weekly',
+    'donate_reminder',
+    'nudge',
+    'pair_activity',
+  ];
+  const KEEP = ['summary', 'task_assigned', 'security_notice'];
+
+  it('сайт: стоящие проактивные сняты, остальные на месте; включил — снова планируется', async () => {
+    const { controller, req, seed, liveTypes, live } = make();
+    await seed([...PROACTIVE, ...KEEP]);
+    await controller.updateSettings(req, { notifyEnabled: false });
+    expect(liveTypes()).toEqual([...KEEP].sort());
+    await controller.updateSettings(req, { notifyEnabled: true });
+    expect(live('reminder')).toHaveLength(1);
+    expect(liveTypes()).toEqual(expect.arrayContaining(KEEP));
+  });
+
+  it('сайт и бот (cancelProactive) дают одну очередь', async () => {
+    const site = make();
+    await site.seed([...PROACTIVE, ...KEEP]);
+    await site.controller.updateSettings(site.req, {
+      notifyReminderEnabled: false,
+    });
+    const bot = make();
+    await bot.seed([...PROACTIVE, ...KEEP]);
+    await bot.notifications.cancelProactive(1n);
+    expect(site.liveTypes()).toEqual(bot.liveTypes());
   });
 });
