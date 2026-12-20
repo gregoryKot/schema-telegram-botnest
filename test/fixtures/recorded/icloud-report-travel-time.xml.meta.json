@@ -1,0 +1,6 @@
+{
+  "source": "iCloud CalDAV — REPORT calendar-query (занятость, caldav-busy.ts → parseBusy): тренировка со «Временем в пути» iPhone, тренировка без него, событие брони, записанное нашим кодом",
+  "recordedAt": "2026-12-12",
+  "how": "СИНТЕТИКА по формату Apple, не запись с прода: ответ iCloud с паролем владельца в сессии агента недоступен. Свойства X-APPLE-TRAVEL-DURATION;VALUE=DURATION, X-APPLE-TRAVEL-START, X-APPLE-TRAVEL-ADVISORY-BEHAVIOR, VTIMEZONE и PRODID — в том виде, в каком их пишет Календарь iOS; обёртка multistatus с &#13; — как у iCloud. Записать живой ответ при следующем доступе к прод-логам.",
+  "redacted": "ничего реального: UID, адрес (X-ADDRESS=REDACTED) и href /123/ — плейсхолдеры"
+}

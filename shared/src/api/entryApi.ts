@@ -4,6 +4,7 @@
 // модулем, а не строками в sharedApi.ts — по образцу practiceSessionsApi.ts:
 // тот файл упирается в лимит размера (правило №10). Упражнения по id — рядом
 // с их списками в webapp/src/api.ts.
+import type { UserId } from '../userId';
 import type { ApiTransport } from './sharedApi';
 import type {
   SchemaDiaryEntry,
@@ -11,7 +12,6 @@ import type {
   GratitudeDiaryEntry,
 } from '../types';
 import type { PracticePlan, TherapistNote, YsqHistoryEntry } from '../apiTypes';
-import type { UserId } from '../userId';
 
 export type DiaryKind = 'schema' | 'mode' | 'gratitude';
 export interface DiaryEntryOf {

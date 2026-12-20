@@ -4,6 +4,7 @@
 import { CalDavFailureKind } from './caldav-health';
 import { Interval, parseBusy } from './caldav-busy';
 import { BusySkips, noSkips } from './caldav-parse-skips';
+import { fetchErrorKind, netDetail } from './caldav-fetch-error';
 
 export type BusyRead =
   | { ok: true; intervals: Interval[]; skipped: BusySkips }
@@ -36,8 +37,7 @@ export async function readBusy(
     const intervals = parseBusy(await res.text(), skipped);
     return { ok: true, intervals, skipped };
   } catch (e) {
-    const msg = (e as Error).message;
-    const kind = /timeout|abort/i.test(msg) ? 'timeout' : 'network';
-    return { ok: false, kind, detail: `${msg} for ${url}` };
+    const kind = fetchErrorKind(e);
+    return { ok: false, kind, detail: `${netDetail(e)} for ${url}` };
   }
 }

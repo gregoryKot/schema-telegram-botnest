@@ -38,12 +38,12 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function renderSheet(form: 'ty' | 'vy' = 'vy', writeUrl: string | null = 'tg://user?id=42') {
+function renderSheet(form: 'ty' | 'vy' = 'vy') {
   const onBooked = vi.fn();
   render(
     <MemoryRouter>
       <AddressFormContext.Provider value={{ form, setForm: vi.fn() }}>
-        <ClientBookingSheet onClose={vi.fn()} onBooked={onBooked} writeUrl={writeUrl} />
+        <ClientBookingSheet onClose={vi.fn()} onBooked={onBooked} />
       </AddressFormContext.Provider>
     </MemoryRouter>,
   );
@@ -85,18 +85,19 @@ describe('ClientBookingSheet', () => {
     expect(screen.queryByText(/Свободного времени пока нет/)).toBeNull();
   });
 
-  it('слотов нет — «терапевт откроет слоты» и «Написать терапевту»', async () => {
+  it('слотов нет — «терапевт откроет слоты» и «Написать терапевту» в публичный чат Telegram', async () => {
     mockApi.getSlots.mockResolvedValue([]);
     renderSheet();
     expect(await screen.findByText('Свободного времени пока нет — терапевт откроет слоты.')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('tg://user?id=42');
+    expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
   });
 
-  it('канала у терапевта нет — пустое состояние без мёртвой ссылки', async () => {
-    mockApi.getSlots.mockResolvedValue([]);
-    renderSheet('vy', null);
-    await screen.findByText(/Свободного времени пока нет/);
-    expect(screen.queryByRole('link', { name: 'Написать терапевту' })).toBeNull();
+  it('расписание не загрузилось и после повтора — честная строка и тот же выход в Telegram', async () => {
+    mockApi.getSlots.mockRejectedValue(new Error('502'));
+    renderSheet();
+    expect(await screen.findByText('Расписание не загрузилось.', {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.queryByText(/Свободного времени пока нет/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
   });
 
   it('выбор времени → «Записаться на 16:00» с офертой рядом → clientBook со слотом и поясом → оплата', async () => {
@@ -182,6 +183,29 @@ describe('ClientBookingSheet', () => {
     expect(screen.getByRole('button', { name: 'Записаться на 16:00' })).toBeTruthy();
   });
 
+  it('календарь не проверить (503) — строка о проверке времени в форме «ты», ссылка и кнопка «Написать терапевту» в Telegram', async () => {
+    const { ApiError } = await import('../../apiClient');
+    mockApi.getSlots.mockRejectedValue(new ApiError(503, 'Calendar unavailable', 'CALENDAR_UNAVAILABLE'));
+    renderSheet('ty');
+    expect(await screen.findByText(/Сейчас не получается проверить свободное время\./, {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.queryByText(/Расписание не загрузилось/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Напиши мне в Telegram' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
+    expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
+  });
+
+  it('запись отказана: календарь не проверить (503) — та же строка и «Написать терапевту», отчёта о сбое нет', async () => {
+    const { ApiError } = await import('../../apiClient');
+    mockApi.clientBook.mockRejectedValue(new ApiError(503, 'Calendar unavailable', 'CALENDAR_UNAVAILABLE'));
+    renderSheet();
+    fireEvent.click(await screen.findByRole('button', { name: '16:00' }));
+    tickConsents();
+    fireEvent.click(screen.getByRole('button', { name: 'Записаться на 16:00' }));
+    expect(await screen.findByText(/Сейчас не получается проверить свободное время\./)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Напишите мне в Telegram' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
+    expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
+    expect(reportClientError).not.toHaveBeenCalled();
+  });
+
   it('время заняли — честная строка в форме «ты», выбор другого времени её снимает', async () => {
     const { ApiError } = await import('../../apiClient');
     mockApi.clientBook.mockRejectedValue(new ApiError(409, 'Slot taken'));
@@ -203,7 +227,7 @@ describe('ClientBookingSheet — фокус клавиатуры', () => {
     const view = render(
       <MemoryRouter>
         <AddressFormContext.Provider value={{ form: 'vy', setForm: vi.fn() }}>
-          <ClientBookingSheet onClose={vi.fn()} onBooked={vi.fn()} writeUrl={null} />
+          <ClientBookingSheet onClose={vi.fn()} onBooked={vi.fn()} />
         </AddressFormContext.Provider>
       </MemoryRouter>,
     );

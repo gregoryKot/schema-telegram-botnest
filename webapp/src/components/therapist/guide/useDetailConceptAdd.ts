@@ -25,6 +25,6 @@ export function useDetailConceptChange(clientId: UserId | undefined, op: 'add' |
 /** Клиент карточки для контекста справочника, его «Добавить» и «Убрать». */
 export function useDetailGuideClient({ selectedClient }: ClientDetail) {
   const client = useMemo(() => guideMarkClient(selectedClient), [selectedClient]);
-  const id = selectedClient?.telegramId;
+  const id = selectedClient?.urlCode;
   return { client, onAdd: useDetailConceptChange(id, 'add'), onRemove: useDetailConceptChange(id, 'remove') };
 }

@@ -10,8 +10,8 @@ export const THERAPIST_NAME = 'Марина';
 
 /** Офлайн-клиент (id — минус id связи): терапевт сам отмечает его задания выполненными. */
 export const OFFLINE_CLIENT = {
-  telegramId: -57,
   urlCode: 'ghjkmnpq',
+  offline: true,
   name: 'Елена',
   clientAlias: null,
   streak: 0,
@@ -26,10 +26,11 @@ export const OFFLINE_CLIENT = {
   memo: null,
   schemaIds: [],
 };
-const id = OFFLINE_CLIENT.telegramId;
+// В пути сайт адресует клиента кодом карточки (`urlCode`).
+const ref = OFFLINE_CLIENT.urlCode;
 
 // Ответы терапевту поверх FIXTURES чистого клиента: роль, список из офлайн-клиента, ручки его
-// карточки, «Графические карты» и Справочник без данных. Номер клиента в пути сверка заменяет настоящим.
+// карточки, «Графические карты» и Справочник без данных. Код клиента в пути сверка заменяет настоящим.
 export const CABINET_FIXTURES: Record<string, unknown> = {
   'GET /api/profile': {
     ...(FIXTURES['GET /api/profile'] as object),
@@ -48,12 +49,22 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   'GET /api/therapy/card-claims': [],
   'GET /api/therapy/custom-modes': [],
   'GET /api/therapy/concept-index': { clients: [], titles: [] }, // офлайн-клиент в сводке Справочника не виден; пунктов, заданий и карт нет
-  [`GET /api/therapy/mode-maps/${id}`]: [],
-  [`GET /api/therapy/tasks/client/${id}`]: [],
-  [`GET /api/therapy/notes/${id}`]: { notes: [], total: 0 },
-  [`GET /api/therapy/conceptualization/${id}`]: null,
+  [`GET /api/therapy/mode-maps/${ref}`]: [],
+  // «Свободный холст» на экране «нет карт» (useNewMap): пустая карта; тело — BODIES сверки.
+  [`POST /api/therapy/mode-maps/${ref}`]: {
+    id: 1,
+    title: 'Холст 1',
+    kind: 'free',
+    nodes: [],
+    edges: [],
+    createdAt: '2026-11-01T09:00:00.000Z',
+    updatedAt: '2026-11-01T09:00:00.000Z',
+  },
+  [`GET /api/therapy/tasks/client/${ref}`]: [],
+  [`GET /api/therapy/notes/${ref}`]: { notes: [], total: 0 },
+  [`GET /api/therapy/conceptualization/${ref}`]: null,
   // У офлайн-клиента нет аккаунта: имени, списков и опросника сервер не отдаёт.
-  [`GET /api/therapy/client-data/${id}`]: {
+  [`GET /api/therapy/client-data/${ref}`]: {
     name: null,
     mySchemaIds: [],
     myModeIds: [],
@@ -63,13 +74,13 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
     childhoodRatings: {},
     ysqRequestPending: false,
   },
-  [`GET /api/therapy/client/${id}/schema-notes`]: [],
-  [`GET /api/therapy/client/${id}/mode-notes`]: [],
-  [`GET /api/therapy/client-history/${id}`]: [],
-  [`GET /api/therapy/client/${id}/diary`]: [],
-  [`GET /api/therapy/plan/${id}`]: [],
-  [`GET /api/therapy/path/${id}`]: { path: null },
-  [`GET /api/therapy/guide-marks/${id}`]: { marks: [] },
+  [`GET /api/therapy/client/${ref}/schema-notes`]: [],
+  [`GET /api/therapy/client/${ref}/mode-notes`]: [],
+  [`GET /api/therapy/client-history/${ref}`]: [],
+  [`GET /api/therapy/client/${ref}/diary`]: [],
+  [`GET /api/therapy/plan/${ref}`]: [],
+  [`GET /api/therapy/path/${ref}`]: { path: null },
+  [`GET /api/therapy/guide-marks/${ref}`]: { marks: [] },
 };
 
 /** Сессия терапевта с офлайн-клиентом; листы первого входа уже видены. Зовётся до goto. */
@@ -92,8 +103,7 @@ export async function asTherapist(
 /** Задание в форме UserTask; срок далеко в будущем — статус не зависит от дня прогона. */
 export const cabinetTask = (taskId: number, text: string) => ({
   id: taskId,
-  userId: String(id),
-  assignedBy: '2',
+  assignedBy: 'therapist',
   type: 'custom',
   text,
   targetDays: null,
@@ -111,6 +121,6 @@ export async function openTherapistTasks(
   tasks: unknown[],
 ): Promise<void> {
   await asTherapist(page, api);
-  api.overrides.set(`GET /api/therapy/tasks/client/${id}`, tasks);
+  api.overrides.set(`GET /api/therapy/tasks/client/${ref}`, tasks);
   await page.goto(`/cabinet/${OFFLINE_CLIENT.urlCode}/tasks`);
 }

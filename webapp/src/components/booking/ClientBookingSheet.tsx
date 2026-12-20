@@ -5,8 +5,10 @@ import { useDialogA11y } from '../../../../shared/src/utils/dialogA11y';
 import { glue } from '../../../../shared/src/utils/typo';
 import { useTr } from '../../utils/addressForm';
 import { ExternalLink } from '../../host/ExternalLink';
+import { AUTHOR_TG } from '../../../../shared/src/utils/therapistContact';
 import { Skeleton } from '../Skeleton';
-import { handleBookingFailure, type BookingFailure } from '../bookingFailure';
+import { CALENDAR_DOWN_LEAD, handleBookingFailure, type BookingFailure } from '../bookingFailure';
+import { TelegramWriteNote } from './TelegramWriteNote';
 import { firstSlotDay, useBookingSlots } from '../../../../shared/src/booking/useBookingSlots';
 import { localTimeLabel } from '../../../../shared/src/booking/clientTimeZone';
 import { BookingSlotsSection } from './BookingSlotsSection';
@@ -36,12 +38,10 @@ type Phase =
  * «Записано». Без формы: имя и контакт сервер берёт из аккаунта; у кнопки —
  * две отметки (оферта и согласие на ПДн), без обеих кнопка неактивна.
  */
-export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
+export function ClientBookingSheet({ onClose, onBooked }: {
   onClose: () => void;
   /** Бронь создана — карточка терапевта перечитывает «Ближайшая сессия». */
   onBooked: () => void;
-  /** Чат с терапевтом (tg://…); null — канала нет. */
-  writeUrl: string | null;
 }) {
   const goBack = useHistorySheet(onClose);
   const dialogA11y = useDialogA11y(); // фокус на «Закрыть», Tab внутри листа, возврат к кнопке записи
@@ -56,8 +56,7 @@ export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
   const [consents, setConsents] = useState(NO_CONSENTS);
   useEffect(() => { api.trackEvent('client_booking_opened'); }, []);
   const day = pickedDay || firstSlotDay(slots, tz);
-  // Новый выбор времени снимает прошлую ошибку («время заняли» относилось к другому слоту).
-  const pick = (s: BookingSlot) => { setSlot(s); setPhase({ kind: 'pick' }); };
+  const pick = (s: BookingSlot) => { setSlot(s); setPhase({ kind: 'pick' }); }; // новый выбор снимает прошлую ошибку («время заняли» — о другом слоте)
 
   const submit = async () => {
     const pdConsent = pdConsentPayload(consents.pdn);
@@ -72,8 +71,9 @@ export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
     }
   };
 
-  const writeLink = (cls: string) => writeUrl && <ExternalLink href={writeUrl} className={cls}>{copy.write}</ExternalLink>;
-  const write = writeLink('ds-link');
+  // Запись только к владельцу практики: его публичный чат открывается везде, tg://user?id= — не везде.
+  const writeLink = (cls: string) => <ExternalLink href={AUTHOR_TG} className={cls}>{copy.write}</ExternalLink>;
+  const calendarNote = <TelegramWriteNote lead={CALENDAR_DOWN_LEAD} link={tr('Напиши мне в Telegram', 'Напишите мне в Telegram')} />; // занятость не проверить (503)
   let body: React.ReactNode;
   if (phase.kind === 'pay' || phase.kind === 'done') {
     body = (
@@ -88,7 +88,7 @@ export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
       </section>
     );
   } else if (failed) {
-    body = <FailNote text={copy.loadFailed} />;
+    body = <div className="cbk-actions cbk-empty">{failed === 'calendar' ? calendarNote : <FailNote text={copy.loadFailed} />}{writeLink('ds-btn ds-btn--secondary cbk-empty-write')}</div>;
   } else if (slots === null) {
     body = <SlotsSkeleton />;
   } else if (slots.length === 0) {
@@ -98,8 +98,8 @@ export function ClientBookingSheet({ onClose, onBooked, writeUrl }: {
       <>
         <BookingSlotsSection paper slots={slots} tz={tz} onTzChange={setTz} day={day} onDayChange={setDay} slot={slot} onSlotChange={pick} tr={tr} />
         <ClientBookingPrice tz={tz} tr={tr} price={price} when={slot ? sessionWhen(slot.startsAt, tz) : undefined} />
-        {phase.kind === 'failed' && <FailNote text={phase.why === 'taken' ? copy.taken : copy.failed} />}
-        {phase.kind === 'failed' && phase.why === 'error' && write}
+        {phase.kind === 'failed' && (phase.why === 'calendar' ? calendarNote : <FailNote text={phase.why === 'taken' ? copy.taken : copy.failed} />)}
+        {phase.kind === 'failed' && phase.why !== 'taken' && writeLink(phase.why === 'calendar' ? 'ds-btn ds-btn--secondary' : 'ds-link')}
         {slot ? (
           <div className="cbk-actions">
             <BookingConsents idPrefix="cbk" value={consents} paid={(price?.amount ?? 0) > 0} onChange={(k, v) => setConsents((c) => ({ ...c, [k]: v }))} />

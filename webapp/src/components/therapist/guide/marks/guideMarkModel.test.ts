@@ -5,7 +5,7 @@ import { articleAddress, dropMark, isMarkableAddress, markCounts, findMark, mark
 
 const tr = (_ty: string, vy: string) => vy;
 const mark = (id: number, address: string, extra: Partial<GuideMark> = {}): GuideMark => ({
-  id, clientId: '7', address, note: null, snapshot: 'старый текст', createdAt: '', updatedAt: '', ...extra,
+  id, address, note: null, snapshot: 'старый текст', createdAt: '', updatedAt: '', ...extra,
 });
 
 describe('guideMarkModel', () => {

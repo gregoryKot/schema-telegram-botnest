@@ -17,6 +17,7 @@ function makeService(opts: {
     availabilityRule: {
       findMany: jest.fn(() => Promise.resolve(opts.rules ?? [])),
     },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: {
       findMany: jest.fn(() => Promise.resolve(opts.overrides ?? [])),
     },
@@ -37,7 +38,7 @@ function makeService(opts: {
     },
   };
   const calDav: any = {
-    getBusyTimes: jest.fn(() => Promise.resolve(opts.busy ?? [])),
+    getVerifiedBusyTimes: jest.fn(() => Promise.resolve(opts.busy ?? [])),
   };
   const config = {
     get: (key: string) =>
@@ -89,7 +90,7 @@ describe('SlotService.getSlots — базовая генерация и гран
     );
   });
 
-  it('генерирует слоты с шагом sessionDuration+bufferMin (буфер соблюдён)', async () => {
+  it('без выбранного шага — почасовая сетка (шаг 60)', async () => {
     const { service } = makeService({ rules: [RULE] });
     const slots = await service.getSlots(MONDAY, MONDAY);
     // 17:00–19:00 UTC, 50 мин сессии, шаг 60 мин: 17:00 и 18:00.
@@ -98,7 +99,7 @@ describe('SlotService.getSlots — базовая генерация и гран
       '2026-07-13T18:00:00.000Z',
     ]);
     expect(slots[0].endsAt.toISOString()).toBe('2026-07-13T17:50:00.000Z');
-    // Разрыв между концом первого и началом второго = буфер (10 мин), а не 0.
+    // Шаг 60 при сессии 50: между слотами 10 мин, bufferMin тут ни при чём.
     const gapMin =
       (slots[1].startsAt.getTime() - slots[0].endsAt.getTime()) / 60_000;
     expect(gapMin).toBe(10);
@@ -227,13 +228,13 @@ describe('SlotService.getSlots — занятость из внешнего ка
   });
   afterEach(() => jest.useRealTimers());
 
-  it('CALENDAR_BLOCK_SLOTS выключен (дефолт) — calDav.getBusyTimes не вызывается', async () => {
+  it('CALENDAR_BLOCK_SLOTS выключен (дефолт) — calDav.getVerifiedBusyTimes не вызывается', async () => {
     const { service, calDav } = makeService({
       rules: [RULE],
       blockBusy: false,
     });
     const slots = await service.getSlots(MONDAY, MONDAY);
-    expect(calDav.getBusyTimes).not.toHaveBeenCalled();
+    expect(calDav.getVerifiedBusyTimes).not.toHaveBeenCalled();
     // Без блокировки по календарю оба слота из правила остаются на месте —
     // это не «пустой список из-за сломанного пути», а честный неотфильтрованный результат.
     expect(slots.map((s) => s.startsAt.toISOString())).toEqual([
@@ -257,7 +258,7 @@ describe('SlotService.getSlots — занятость из внешнего ка
     const slots = await service.getSlots(MONDAY, MONDAY);
     // Календарь читается по окну слотов (целые UTC-сутки), а не по сырым
     // аргументам — иначе вечер последнего дня невидим (r2-1#2, тесты внизу).
-    expect(calDav.getBusyTimes).toHaveBeenCalledWith(
+    expect(calDav.getVerifiedBusyTimes).toHaveBeenCalledWith(
       MONDAY,
       new Date('2026-07-13T23:59:59.999Z'),
     );
@@ -557,14 +558,14 @@ describe('SlotService.getSlots — последний день окна (toDate 
 
   it('событие календаря вечером последнего дня скрывает слот, соседний остаётся', async () => {
     const busy = [
-      { start: new Date(LAST_17), end: new Date('2026-07-27T17:50:00Z') },
+      { start: new Date(LAST_17), end: new Date('2026-07-27T17:45:00Z') }, // + зазор 15 мин
     ];
     const { service, calDav } = makeService({
       rules: [RULE],
       blockBusy: true,
     });
     // Как time-range-запрос iCloud: отдаёт события только внутри [from,to].
-    calDav.getBusyTimes.mockImplementation((from: Date, to: Date) =>
+    calDav.getVerifiedBusyTimes.mockImplementation((from: Date, to: Date) =>
       Promise.resolve(busy.filter((iv) => iv.start < to && iv.end > from)),
     );
     const out = starts(await service.getSlots(NOW, TO));
@@ -578,7 +579,7 @@ describe('SlotService.getSlots — последний день окна (toDate 
       blockBusy: true,
     });
     await service.getSlots(NOW, TO);
-    const [from, to] = calDav.getBusyTimes.mock.calls[0];
+    const [from, to] = calDav.getVerifiedBusyTimes.mock.calls[0];
     expect(from.toISOString()).toBe('2026-07-13T00:00:00.000Z');
     expect(to.toISOString()).toBe('2026-07-27T23:59:59.999Z');
   });

@@ -46,11 +46,11 @@ describe('clientDisplayName — одна подпись клиента на ве
   const c = (o: {
     clientAlias?: string | null;
     name?: string | null;
-    telegramId?: number | string;
+    urlCode?: string;
   }) => ({
     clientAlias: null,
     name: null,
-    telegramId: 123,
+    urlCode: 'abcdefgh',
     ...o,
   });
 
@@ -61,11 +61,11 @@ describe('clientDisplayName — одна подпись клиента на ве
     expect(clientDisplayName(c({ name: 'Аня' }))).toBe('Аня');
   });
 
-  it('без имени — «Без имени · номер», а не «#123» или «ID 123»', () => {
-    expect(clientDisplayName(c({}))).toBe('Без имени · 123');
+  it('без имени — «Без имени · код», а не «#123» или «ID 123»', () => {
+    expect(clientDisplayName(c({}))).toBe('Без имени · abcdefgh');
     expect(
       clientDisplayName(c({ name: undefined, clientAlias: undefined })),
-    ).toBe('Без имени · 123');
+    ).toBe('Без имени · abcdefgh');
   });
 
   it('пустой или из пробелов псевдоним не прячет имя', () => {
@@ -73,12 +73,8 @@ describe('clientDisplayName — одна подпись клиента на ве
       'Аня',
     );
     expect(clientDisplayName(c({ clientAlias: '', name: '' }))).toBe(
-      'Без имени · 123',
+      'Без имени · abcdefgh',
     );
-  });
-
-  it('у офлайн-клиента id с минусом — номер без минуса, как в доске заданий', () => {
-    expect(clientDisplayName(c({ telegramId: '-7' }))).toBe('Без имени · 7');
   });
 
   it('аватар без имени — «?», а не буквы подписи «Без имени»', () => {

@@ -14,7 +14,7 @@ import '../../../styles/former-clients.css';
 export function FormerClientCard({ client, onClose }: { client: FormerClient; onClose: () => void }) {
   const tr = useTr();
   const goBack = useHistorySheet(onClose);
-  const { data, retry } = useFormerClientData(client.telegramId);
+  const { data, retry } = useFormerClientData(client.urlCode);
   return (
     <BottomSheetShell goBack={goBack} zIndex={310} label={formerName(client)}>
       <EntitySheet look="case" title={formerName(client)} sub={endedLabel(client.endedAt)} compact />

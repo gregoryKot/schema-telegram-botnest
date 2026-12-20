@@ -29,7 +29,11 @@ export const createPlanApi = (t: PlanTransport) => ({
     text: string;
     sourceAddress?: string; // раздел справочника
     phaseId?: number; // фаза пути, только при одном клиенте
-  }) => t.postJson<{ items: PlanItem[] }>(BASE, body),
+  }) =>
+    t.postJson<{ items: PlanItem[] }>(BASE, {
+      ...body,
+      clientIds: body.clientIds,
+    }),
   updatePlanItem: (id: number, body: PlanItemPatch) =>
     t.patchJson<PlanItem>(`${BASE}/items/${id}`, body),
   deletePlanItem: (id: number) => t.del(`${BASE}/items/${id}`),

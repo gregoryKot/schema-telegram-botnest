@@ -8,14 +8,14 @@ const h = vi.hoisted(() => ({ trackEvent: vi.fn() }));
 vi.mock('../../../../api', () => ({ api: h }));
 
 const path: TherapyPath = {
-  id: 1, clientId: '7', startDate: '2026-01-12', templateId: null, shownToClient: false, createdAt: '', updatedAt: '',
+  id: 1, startDate: '2026-01-12', templateId: null, shownToClient: false, createdAt: '', updatedAt: '',
   phases: [{ id: 1, position: 0, name: 'Оценка', goal: null, weeks: 4, templatePhaseId: null, startedAt: null, endedAt: null, criteriaDone: [], note: 'заметка' }],
 };
 
 describe('PathPrint', () => {
   it('«Печать» шлёт событие, рисует лист в body, зовёт печать (повторно — без afterprint) и убирает лист после неё', () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
-    render(<PathPrint client={{ telegramId: '7', name: 'Анна Крылова' }} path={path} items={[]} work={new Map()} />);
+    render(<PathPrint client={{ urlCode: 'aaaaaaah', name: 'Анна Крылова' }} path={path} items={[]} work={new Map()} />);
     fireEvent.click(screen.getByRole('button', { name: 'Печать' }));
     expect(h.trackEvent).toHaveBeenCalledWith('therapy_path_printed', { phases: 1 });
     expect(print).toHaveBeenCalledTimes(1);

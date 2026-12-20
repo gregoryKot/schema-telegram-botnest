@@ -9,6 +9,7 @@ import type { TherapyClientSummary } from '../../api';
 import { Sidebar } from './Sidebar';
 import { setScreenShare } from './screenShareMode';
 import { CABINET_SCREEN_SHARE_ON_EVENT } from '../../../../shared/src/share/analytics';
+import { codeOf } from '../therapist/clientDetail.test-helpers';
 
 const trackEvent = vi.fn();
 vi.mock('../../api', () => ({ api: { trackEvent: (...a: unknown[]) => trackEvent(...a), getTasks: vi.fn().mockResolvedValue([]) }, reportClientError: vi.fn() }));
@@ -19,12 +20,12 @@ afterEach(() => { cleanup(); setScreenShare(false); trackEvent.mockClear(); });
 
 const NAMES = ['Анна Крылова', 'Борис', 'Вера', 'Глеб', 'Дина'];
 const clients: TherapyClientSummary[] = NAMES.map((name, i) => ({
-  telegramId: i + 1, name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
+  urlCode: codeOf(i + 1), name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
   recentIndexHistory: [], relationCreatedAt: '2026-01-01T00:00:00Z', therapyStartDate: null,
   nextSession: null, meetingDays: [], schemaIds: [],
 }));
 
-function renderSidebar(path = '/cabinet/1') {
+function renderSidebar(path = `/cabinet/${codeOf(1)}`) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Sidebar items={[]} therapistMode userRole="THERAPIST" onSwitchMode={vi.fn()} therapistClients={clients}
@@ -37,7 +38,7 @@ const toggle = () => screen.getByRole('switch', { name: /Показ экрана
 const visibleNames = (root: HTMLElement) => NAMES.filter((n) => root.textContent!.includes(n));
 
 describe('Sidebar — «Все клиенты»', () => {
-  it.each([['/cabinet', true], ['/cabinet/tasks', false], ['/cabinet/1', false], ['/cabinet/today', false]])(
+  it.each([['/cabinet', true], ['/cabinet/tasks', false], ['/cabinet/aaaaaaab', false], ['/cabinet/today', false]])(
     '%s: «Все клиенты» — %s; пункта «Задания» нет', (path, all) => {
       renderSidebar(path);
       const a = screen.getByText('Все клиенты').closest('a')!;

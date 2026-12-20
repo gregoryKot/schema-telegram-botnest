@@ -23,7 +23,7 @@ import { ClientPlanTab } from './ClientPlanTab';
 import { makeClientDetail } from '../clientDetail.test-helpers';
 
 const base: PlanItem = {
-  id: 1, clientId: '7', rubric: 'session', text: 'Работа со стульями', status: 'planned', position: 0,
+  id: 1, rubric: 'session', text: 'Работа со стульями', status: 'planned', position: 0,
   sourceAddress: 'technique:chairwork/summary', source: null, taskId: null, phaseId: null,
   createdAt: '2026-11-17T00:00:00.000Z', updatedAt: '2026-11-17T00:00:00.000Z',
 };
@@ -31,7 +31,7 @@ const own: PlanItem = { ...base, id: 2, position: 1, text: 'Обсудить о�
 
 function show(items: PlanItem[]) {
   h.getTherapyPlan.mockResolvedValue(items);
-  const client = { telegramId: 7, name: 'Анна' } as unknown as TherapyClientSummary;
+  const client = { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' } as unknown as TherapyClientSummary;
   render(<MemoryRouter><ClientPlanTab selectedClient={client} detail={makeClientDetail({ localConcept: {} })} /></MemoryRouter>);
 }
 

@@ -5,12 +5,9 @@ import {
   type ExpandableRule,
 } from './rule-expand';
 
-// «Сервер предлагает ровно этот слот» — проверка брони против сетки правила.
-// Раньше POST /api/booking/book проверял только «интервал влезает в окно»
-// (ruleCoversSlot), и INTRO_15 на 180 минут или старт 10:30 при сетке
-// 10:00/11:00 проходили. Развёртка — та же expandRuleForDay, что у
-// SlotService.getSlots (одна механика — один модуль), местная дата — по зоне
-// правила, как там же.
+// «Сервер предлагает ровно этот слот» — проверка брони против сетки правила
+// (иначе проходили INTRO_15 на 180 минут и старт мимо сетки). Развёртка — та же
+// expandRuleForDay с тем же шагом, что у SlotService.getSlots; дата — по зоне правила.
 
 export interface OfferingRule extends ExpandableRule {
   dayOfWeek: number;
@@ -25,12 +22,13 @@ export function ruleOffersSlot(
   rule: OfferingRule,
   startsAt: Date,
   durationMin: number,
+  stepMin: number | null = null,
 ): boolean {
   if (durationMin !== rule.sessionDuration) return false;
   const dateStr = localDate(rule.timezone, startsAt);
   if (rule.dayOfWeek !== weekdayOf(dateStr)) return false;
   const at = startsAt.getTime();
-  return expandRuleForDay(rule, dateStr).some(
+  return expandRuleForDay(rule, dateStr, stepMin).some(
     (s) => s.startsAt.getTime() === at,
   );
 }

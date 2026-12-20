@@ -8,6 +8,7 @@ import { streakProgress } from './streak-progress';
 import { tracksStreakProgress } from './streak-window';
 import { closeExpiredStreaks, isOpenTask } from './streak-expire';
 import { closeFilledStreaks, removeWithStreakRecount } from './streak-sync';
+import { taskView } from './task-view';
 
 // Задачи пользователя (свои и назначенные терапевтом): создание, список,
 // завершение, стрик-прогресс и уведомление о назначении. Терапевтские
@@ -45,7 +46,7 @@ export class TherapyTasksService {
         catalogId: assignedBy ? (body.catalogId ?? null) : null,
       },
     });
-    return { ...task, text: body.text }; // return plaintext to caller
+    return taskView({ ...task, text: body.text }); // return plaintext to caller
   }
 
   async getTasks(userId: bigint) {
@@ -95,10 +96,8 @@ export class TherapyTasksService {
           ? await this.getStreakProgress(userId, task, tz)
           : undefined;
         return {
-          ...task,
+          ...taskView(task),
           text: decrypt(task.text) ?? task.text,
-          userId: uid,
-          assignedBy: task.assignedBy ?? null,
           doneToday,
           progress,
         };
@@ -112,7 +111,10 @@ export class TherapyTasksService {
       orderBy: { completedAt: 'desc' },
       take: 30,
     });
-    return rows.map((r) => ({ ...r, text: decrypt(r.text) ?? r.text }));
+    return rows.map((r) => ({
+      ...taskView(r),
+      text: decrypt(r.text) ?? r.text,
+    }));
   }
 
   async completeTask(

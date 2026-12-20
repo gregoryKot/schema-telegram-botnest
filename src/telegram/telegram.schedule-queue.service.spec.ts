@@ -120,7 +120,17 @@ describe('processQueue / runProcessQueue', () => {
       },
     ];
     const sendSettings = new Map([
-      ['1', { tz: 'Europe/Moscow', start: 22, end: 8, form: 'ty', chatId: 1n }],
+      [
+        '1',
+        {
+          tz: 'Europe/Moscow',
+          start: 22,
+          end: 8,
+          form: 'ty',
+          chatId: 1n,
+          remindersOn: true,
+        },
+      ],
     ]);
     jest.setSystemTime(new Date('2026-07-16T23:00:00+03:00')); // 23:00 МСК — тихо
     const { service, bot, notificationService } = makeService({

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sameId, isVirtualId, parseRouteUserId, idBucket } from './sameId';
+import { sameId, parseRouteUserId, idBucket } from './sameId';
 
 describe('sameId', () => {
   it('число и строка с тем же значением — одно и то же', () => {
@@ -29,18 +29,6 @@ describe('sameId', () => {
   });
 });
 
-describe('isVirtualId', () => {
-  it('отрицательный id — виртуальный клиент, число или строка', () => {
-    expect(isVirtualId(-3)).toBe(true);
-    expect(isVirtualId('-3')).toBe(true);
-  });
-
-  it('обычный и веб-id — нет', () => {
-    expect(isVirtualId(555)).toBe(false);
-    expect(isVirtualId('1000000000000000123')).toBe(false);
-  });
-});
-
 describe('parseRouteUserId', () => {
   it('отдаёт строку как есть, без округления', () => {
     expect(parseRouteUserId('42')).toBe('42');
@@ -58,17 +46,21 @@ describe('parseRouteUserId', () => {
 });
 
 describe('idBucket', () => {
-  it('совпадает с Math.abs(id) % n для обычных id', () => {
-    expect(idBucket(555, 6)).toBe(555 % 6);
-    expect(idBucket(-7, 6)).toBe(1);
-    expect(idBucket('42', 6)).toBe(0);
+  it('стабилен и укладывается в 0..n-1', () => {
+    const codes = ['abcdefgh', 'ghjkmnpq', 'qrsabcde', 'mnpqrsab'];
+    for (const c of codes) {
+      expect(idBucket(c, 6)).toBe(idBucket(c, 6));
+      expect(idBucket(c, 6)).toBeGreaterThanOrEqual(0);
+      expect(idBucket(c, 6)).toBeLessThan(6);
+    }
   });
 
-  it('точен для веб-id: число здесь теряет цифры', () => {
-    // 1000000000000000123 % 6 = 1 (точно), а округлённый Number даёт иное.
-    expect(idBucket('1000000000000000123', 6)).toBe(
-      Number(1000000000000000123n % 6n),
+  it('разные коды раскладываются не в одну корзину', () => {
+    const buckets = new Set(
+      ['abcdefgh', 'ghjkmnpq', 'qrsabcde', 'mnpqrsab', 'hjkmnpqr'].map((c) =>
+        idBucket(c, 6),
+      ),
     );
-    expect(idBucket('1000000000000000123', 6)).toBe(1);
+    expect(buckets.size).toBeGreaterThan(1);
   });
 });

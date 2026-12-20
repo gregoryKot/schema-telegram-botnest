@@ -1,10 +1,10 @@
-// Свободные слоты записи — одна механика на оба входа (правило №3): публичная
-// запись визитки (BookingPicker, страницы / и /book) и запись клиента из
-// приложения («Мой терапевт» → ClientBookingSheet, #546). Источник один —
-// GET /api/booking/slots, его передаёт вызывающий (`load`), а день и время в
-// зоне посетителя раскладывает groupByLocalDay (clientTimeZone.ts).
+// Свободные слоты записи — одна механика на оба входа (правило №3): визитка
+// (BookingPicker, страницы / и /book) и запись клиента («Мой терапевт» →
+// ClientBookingSheet). Источник — GET /api/booking/slots (`load` от вызывающего).
 import { useEffect, useState } from 'react';
 import { localDayKey } from './clientTimeZone';
+import { retryOnce } from './retryOnce';
+import { isCalendarUnavailable } from './calendarUnavailable';
 
 export interface SlotLike {
   startsAt: string;
@@ -31,13 +31,11 @@ export function firstSlotDay(
 export interface BookingSlotsState<T> {
   /** null — ещё грузится или загрузка не удалась (см. `failed`). */
   slots: T[] | null;
-  failed: boolean;
+  failed: false | 'error' | 'calendar'; // 'calendar' — сервер не смог проверить занятость (503)
 }
 
-/**
- * Загрузка слотов на маунт. `load` — стабильная функция модуля api
- * (`api.getSlots`): новая ссылка на каждый рендер перезапускала бы запрос.
- */
+/** Загрузка слотов на маунт с одним повтором; `load` — стабильная функция api
+ * (`api.getSlots`): новая ссылка на каждый рендер перезапускала бы запрос. */
 export function useBookingSlots<T extends SlotLike>(
   load: () => Promise<T[]>,
 ): BookingSlotsState<T> {
@@ -47,12 +45,13 @@ export function useBookingSlots<T extends SlotLike>(
   });
   useEffect(() => {
     let alive = true;
-    load()
+    retryOnce(load)
       .then((raw) => {
         if (alive) setState({ slots: uniqueSlots(raw), failed: false });
       })
-      .catch(() => {
-        if (alive) setState({ slots: null, failed: true });
+      .catch((e: unknown) => {
+        const failed = isCalendarUnavailable(e) ? 'calendar' : 'error';
+        if (alive) setState({ slots: null, failed });
       });
     return () => {
       alive = false;

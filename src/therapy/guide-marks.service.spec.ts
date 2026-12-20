@@ -26,7 +26,7 @@ function make() {
       findMany: async ({ where }: { where: { clientId: { in: bigint[] } } }) =>
         where.clientId.in
           .filter((c) => c === C1)
-          .map((clientId) => ({ clientId })),
+          .map((clientId) => ({ clientId, urlCode: 'ghjkmnpq' })),
     },
   } as never;
   const assertHasClient = jest.fn(async (t: bigint) => {
@@ -53,7 +53,9 @@ describe('GuideMarksService', () => {
     expect(created).toBe(true);
     expect(mark).toMatchObject({ address: ADDRESS, note: 'как это у неё' });
     expect(await service.list(T1, C1)).toEqual([mark]);
-    expect(await service.clientsWithAddress(T1, ADDRESS)).toEqual([String(C1)]);
+    expect(await service.clientsWithAddress(T1, ADDRESS)).toEqual({
+      clientCodes: ['ghjkmnpq'],
+    });
   });
 
   it('повтор того же адреса — правка, не дубль; событие только при создании', async () => {
@@ -109,7 +111,9 @@ describe('GuideMarksService', () => {
         fragment: true,
       })
       .catch(() => undefined);
-    expect(await service.clientsWithAddress(T1, ADDRESS)).toEqual([String(C1)]);
+    expect(await service.clientsWithAddress(T1, ADDRESS)).toEqual({
+      clientCodes: ['ghjkmnpq'],
+    });
   });
 
   it('слишком длинный фрагмент — 400', async () => {
@@ -190,7 +194,7 @@ describe('GuideMarksService.clientsWithAddress — копинг схемы', () 
       {
         clientConceptualization: { findMany },
         therapyRelation: {
-          findMany: async () => [{ clientId: C1 }],
+          findMany: async () => [{ clientId: C1, urlCode: 'ghjkmnpq' }],
         },
       } as never,
       {} as never,
@@ -198,7 +202,7 @@ describe('GuideMarksService.clientsWithAddress — копинг схемы', () 
     );
     await expect(
       service.clientsWithAddress(T1, 'schema:subjugation/coping.surrender'),
-    ).resolves.toEqual([String(C1)]);
+    ).resolves.toEqual({ clientCodes: ['ghjkmnpq'] });
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({ where: { therapistId: T1 } }),
     );

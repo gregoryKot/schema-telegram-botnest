@@ -76,3 +76,13 @@ function zoneFormatter(tz: string): Intl.DateTimeFormat {
   formatterCache.set(tz, fmt);
   return fmt;
 }
+
+/** Момент `at` на стенных часах зоны tz: календарная дата и минута суток. */
+export function wallClockIn(
+  tz: string,
+  at: Date,
+): { date: string; minuteOfDay: number } {
+  const [date, time] = zoneFormatter(tz).format(at).split(' ');
+  const [h, m] = time.split(':').map(Number);
+  return { date, minuteOfDay: (h % 24) * 60 + m };
+}

@@ -15,10 +15,9 @@ import '../../styles/client-booking.css';
  * сказал eligible (клиент владельца практики). Пока ответа нет — ничего:
  * кнопку видят не все клиенты, и силуэт обещал бы то, чего может не быть.
  */
-export function ClientBookingBlock({ overview, onBooked, writeUrl }: {
+export function ClientBookingBlock({ overview, onBooked }: {
   overview: ClientBookingOverview | null;
   onBooked: () => void;
-  writeUrl: string | null;
 }) {
   const tr = useTr();
   const copy = buildClientBookingCopy(tr);
@@ -37,7 +36,7 @@ export function ClientBookingBlock({ overview, onBooked, writeUrl }: {
       {overview.eligible && (
         <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setOpen(true)}>{copy.cta}</button>
       )}
-      {open && <ClientBookingSheet onClose={() => setOpen(false)} onBooked={onBooked} writeUrl={writeUrl} />}
+      {open && <ClientBookingSheet onClose={() => setOpen(false)} onBooked={onBooked} />}
     </div>
   );
 }

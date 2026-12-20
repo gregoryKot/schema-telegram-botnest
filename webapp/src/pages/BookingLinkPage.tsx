@@ -1,22 +1,13 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { backLink, h1, page, sub } from '../components/booking/bookingPageStyles';
-import { linkBtn } from '../components/booking/linkButtonStyle';
 import { SlotsLoadingNote } from '../components/booking/SlotsLoadingNote';
+import { TelegramWriteNote } from '../components/booking/TelegramWriteNote';
 import { useNoIndex } from '../hooks/useNoIndex';
 import { trackGoalOnce } from '../lib/metrika';
 import { siteTitleSuffix } from '../utils/domainChrome';
-import { TG_URL } from './landing/constants';
 
 // Лениво, как на лендинге: пикер с экранами оплаты не нужен в главном чанке сайта.
 const BookingPicker = lazy(() => import('../components/BookingPicker').then((m) => ({ default: m.BookingPicker })));
-
-function TgNote({ lead }: { lead: string }) {
-  return (
-    <p style={{ fontSize: 14, color: 'var(--text-faint)', lineHeight: 1.6, margin: 0 }}>
-      {lead} <a href={TG_URL} target="_blank" rel="noopener noreferrer" style={linkBtn}>Напишите мне в Telegram</a> – подберём вместе.
-    </p>
-  );
-}
 
 /**
  * Постоянная ссылка для клиентов практики (kotlarewski.gr/book): расписание
@@ -41,10 +32,10 @@ export function BookingLinkPage() {
           Сессия 50 минут. Время подтверждается после оплаты, ссылку на видеовстречу пришлю на контакт, который вы укажете.
         </p>
         <Suspense fallback={<SlotsLoadingNote />}>
-          <BookingPicker lockedType="SESSION_50" compact fallback={<TgNote lead="Открытого времени сейчас нет." />} />
+          <BookingPicker lockedType="SESSION_50" compact fallback={<TelegramWriteNote lead="Открытого времени сейчас нет." />} />
         </Suspense>
         <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--line)' }}>
-          <TgNote lead="Не нашли время?" />
+          <TelegramWriteNote lead="Не нашли время?" />
         </div>
         <a href="/" style={backLink}>← На главную</a>
       </div>

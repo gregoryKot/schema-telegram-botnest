@@ -263,6 +263,7 @@ function makeFullPrisma(
     return out;
   };
   return {
+    authProvider: { findFirst: async () => null },
     therapyRelation: {
       findUnique: async ({ where }: any) =>
         rels.find((r) => r.code === where.code) ?? null,
@@ -412,7 +413,6 @@ describe('приглашение из «Новый клиент» — после
     const clients = await service.getClients(T1);
     expect(clients).toHaveLength(1);
     expect(clients[0]).toMatchObject({
-      telegramId: CLIENT,
       name: 'Мария',
       clientAlias: 'Мария К.',
     });
@@ -523,7 +523,6 @@ describe('getRelation — статус связи для терапевта и �
       role: 'therapist',
       status: 'active',
       partnerName: 'Аня',
-      partnerId: CLIENT,
       code: 'AAA111',
       nextSession: null,
       meetingDays: [],
@@ -551,7 +550,7 @@ describe('getRelation — статус связи для терапевта и �
     );
     const info = await service.getRelation(T1);
     expect(info?.partnerName).toBeNull();
-    expect(info?.partnerId).toBeNull();
+    expect(info).not.toHaveProperty('partnerId');
   });
 
   it('роль клиента: активная связь, видит терапевта и nextSession', async () => {
@@ -576,7 +575,7 @@ describe('getRelation — статус связи для терапевта и �
       role: 'client',
       status: 'active',
       partnerName: 'Терапевт Т',
-      partnerId: T1,
+      therapistChatUrl: `tg://user?id=${T1}`,
       code: 'AAA111',
       nextSession: '2026-08-01',
       meetingDays: [],
@@ -684,7 +683,7 @@ describe('getRelation — статус связи для терапевта и �
       role: 'client',
       status: 'active',
       partnerName: 'Новый терапевт',
-      partnerId: T2,
+      therapistChatUrl: `tg://user?id=${T2}`,
       code: 'NEW222',
       nextSession: '2026-11-01',
       meetingDays: [],
@@ -729,7 +728,7 @@ describe('getRelation — статус связи для терапевта и �
     );
     const info = await service.getRelation(CLIENT);
     expect(info?.partnerName).toBeNull();
-    expect(info?.partnerId).toBe(T1);
+    expect(info?.therapistChatUrl).toBe(`tg://user?id=${T1}`);
     expect(info?.nextSession).toBeNull();
   });
 
@@ -825,7 +824,10 @@ describe('getRelation — статус связи для терапевта и �
       ],
     );
     const info = await service.getRelation(CLIENT);
-    expect(info).toMatchObject({ partnerId: T2, code: 'LIVE22' });
+    expect(info).toMatchObject({
+      therapistChatUrl: `tg://user?id=${T2}`,
+      code: 'LIVE22',
+    });
   });
 
   it('завершённая связь (ended) клиенту не показывается', async () => {
@@ -1001,7 +1003,7 @@ describe('getClients — список клиентов терапевта', () =
 
   // Адрес карточки в кабинете — /cabinet/<urlCode>: без поля в ответе сайт
   // молча вернулся бы к числовому адресу, который у офлайн-клиента меняется.
-  it('отдаёт код адреса карточки и подключённому, и офлайн-клиенту', async () => {
+  it('отдаёт код адреса карточки и признак офлайн-карточки (Т8)', async () => {
     const at = new Date();
     const { service } = makeFullService(
       [
@@ -1028,10 +1030,12 @@ describe('getClients — список клиентов терапевта', () =
       [{ id: CLIENT, firstName: 'Аня' }],
     );
     const list = await service.getClients(T1);
-    expect(list.map((c) => [String(c.telegramId), c.urlCode])).toEqual([
-      [String(CLIENT), 'kdbgqafs'],
-      ['-2', 'mnpqrsgh'],
+    expect(list.map((c) => [c.urlCode, c.offline])).toEqual([
+      ['kdbgqafs', false],
+      ['mnpqrsgh', true],
     ]);
+    // Т8 (В): номера собеседника в ответе нет.
+    for (const c of list) expect(c).not.toHaveProperty('telegramId');
   });
 
   // Мутационное усиление: where-фильтр `{ therapistId: tid, status: 'active' }`
@@ -1066,7 +1070,7 @@ describe('getClients — список клиентов терапевта', () =
     );
     const list = await service.getClients(T1);
     expect(list).toHaveLength(1);
-    expect(list[0].telegramId).toBe(CLIENT);
+    expect(list[0]).not.toHaveProperty('telegramId');
     expect(list[0].name).toBe('Аня');
   });
 
@@ -1094,16 +1098,14 @@ describe('getClients — список клиентов терапевта', () =
       ],
     );
     const [client] = await service.getClients(T1);
-    expect(client.telegramId).toBe(WEB);
-    expect(typeof client.telegramId).toBe('bigint');
-    // Именно с таким id фронт придёт обратно; округлённый — чужая строка.
-    await expect(
-      service.assertHasClient(T1, client.telegramId),
-    ).resolves.toBeUndefined();
+    expect(client).not.toHaveProperty('telegramId');
+    // Точный id проходит, округлённый — чужая строка.
+    await expect(service.assertHasClient(T1, WEB)).resolves.toBeUndefined();
     await expect(
       service.assertHasClient(T1, BigInt(Number(WEB))),
     ).rejects.toThrow('No active relation');
-    expect((await service.getRelation(T1))?.partnerId).toBe(WEB);
+    // Т8 (В): номер клиента в связи терапевта не отдаётся.
+    expect(await service.getRelation(T1)).not.toHaveProperty('partnerId');
   });
 
   // Мутационное усиление: связь со статусом pending (приглашение ещё не
@@ -1171,7 +1173,7 @@ describe('getClients — список клиентов терапевта', () =
     const findManySpy = jest.spyOn(prisma.therapyRelation, 'findMany');
     const conceptsSpy = jest.spyOn(prisma.clientConceptualization, 'findMany');
     const [client] = await service.getClients(T1);
-    expect(client.telegramId).toBe(CLIENT);
+    expect(client).not.toHaveProperty('telegramId');
     expect(client.name).toBe('Аня');
     expect(client.streak).toBe(3);
     expect(client.lastActiveDate).toBe(today);
@@ -1392,7 +1394,8 @@ describe('getClients — список клиентов терапевта', () =
       },
     ]);
     const [client] = await service.getClients(T1);
-    expect(client.telegramId).toBe(-7n);
+    expect(client.offline).toBe(true);
+    expect(client).not.toHaveProperty('telegramId');
     expect(client.name).toBe('Оффлайн Иван');
     expect(client.clientAlias).toBe('Псевдоним');
     expect(client.streak).toBe(0);
@@ -1431,7 +1434,6 @@ describe('getClients — список клиентов терапевта', () =
       [{ therapistId: T1, clientId: -7n, schemaIds: ['abandonment'] }],
     );
     const [client] = await service.getClients(T1);
-    expect(client.telegramId).toBe(-7n);
     expect(client.schemaIds).toEqual(['abandonment']);
   });
 
@@ -1487,9 +1489,7 @@ describe('getClients — список клиентов терапевта', () =
     );
     const list = await service.getClients(T1);
     expect(list).toHaveLength(2);
-    expect(new Set(list.map((c) => c.telegramId))).toEqual(
-      new Set([-2n, CLIENT]),
-    );
+    expect(list.map((c) => c.offline).sort()).toEqual([false, true]);
   });
 
   // Мутационное усиление (фильтр виртуальных: `rel.client === null` →
@@ -1513,7 +1513,7 @@ describe('getClients — список клиентов терапевта', () =
       [{ id: CLIENT, firstName: 'Аня' }],
     );
     const list = await service.getClients(T1);
-    expect(list.map((c) => c.telegramId)).toEqual([CLIENT]);
+    expect(list.map((c) => c.offline)).toEqual([false]);
   });
 });
 
@@ -1526,7 +1526,7 @@ describe('addVirtualClient — офлайн-клиент без Telegram', () =>
     expect(rels[0].status).toBe('active');
     expect(list).toHaveLength(1);
     expect(list[0].name).toBe('Оффлайн Пётр');
-    expect(list[0].telegramId).toBe(-BigInt(rels[0].id));
+    expect(list[0].offline).toBe(true);
   });
 
   // Мутационное усиление (L206, MethodExpression toUpperCase→toLowerCase):

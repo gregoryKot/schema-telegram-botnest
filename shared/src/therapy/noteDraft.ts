@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { clearDraftAt } from '../utils/drafts';
 import { restoreDraft, useDraftAutosave } from '../utils/useDraftAutosave';
-import type { UserId } from '../userId';
 import type { SessionWorkItem } from './sessionWork/types';
 
 // Черновик «Новой заметки» живёт в localStorage под клиентом: переживает закрытие листа и перезагрузку;
@@ -19,10 +18,11 @@ export const EMPTY_NOTE_DRAFT: NoteDraft = {
   work: [],
   planIds: [],
 };
-const keyOf = (id: UserId | null) => `therapist_note_draft_${id ?? 'none'}`;
+// Ключ — код карточки клиента.
+const keyOf = (code: string | null) => `therapist_note_draft_${code ?? 'none'}`;
 
 /** Сохранённый черновик клиента или пустой; поля битого черновика — пустые. */
-export function restoreNoteDraft(id: UserId | null): NoteDraft {
+export function restoreNoteDraft(id: string | null): NoteDraft {
   const d = id == null ? null : restoreDraft<NoteDraft>(keyOf(id));
   return {
     text: typeof d?.text === 'string' ? d.text : '',
@@ -33,17 +33,19 @@ export function restoreNoteDraft(id: UserId | null): NoteDraft {
 }
 
 /** Пишет снимок под клиентом `id` (null — не пишет); пустой текст стирает черновик. */
-export function useNoteDraftAutosave(id: UserId | null, draft: NoteDraft) {
+export function useNoteDraftAutosave(id: string | null, draft: NoteDraft) {
   useDraftAutosave(keyOf(id), id == null ? EMPTY_NOTE_DRAFT : draft);
 }
 
-export const clearNoteDraft = (id: UserId) => clearDraftAt(keyOf(id));
+export const clearNoteDraft = (id: string) => {
+  clearDraftAt(keyOf(id));
+};
 
 /** Поля «Новой заметки» + их автосохранение; `load` — при смене клиента, `clear` — после сохранения. */
 export function useNoteDraftState(openClientIdRef: {
-  readonly current: UserId | null;
+  readonly current: string | null;
 }) {
-  const [clientId, setClientId] = useState<UserId | null>(null);
+  const [clientId, setClientId] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [date, setDate] = useState('');
   const [work, setWork] = useState<SessionWorkItem[]>([]);

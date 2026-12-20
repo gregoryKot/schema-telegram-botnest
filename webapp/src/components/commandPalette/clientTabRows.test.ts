@@ -3,10 +3,11 @@ import { describe, it, expect, vi } from 'vitest';
 import type { TherapyClientSummary } from '../../api';
 import { CLIENT_TABS_SHOWN, allClientTabRows, clientTabRows } from './clientTabRows';
 import type { PaletteInput } from './paletteRows';
+import { codeOf } from '../therapist/clientDetail.test-helpers';
 
 const client = (telegramId: number, name: string, urlCode?: string): TherapyClientSummary => ({
-  telegramId, name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
-  relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [], urlCode,
+  name, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
+  relationCreatedAt: '2026-01-01', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [], urlCode: urlCode ?? codeOf(telegramId),
 });
 const CLIENTS = [client(1, 'Иван Петров', 'abcdefgh'), client(2, 'Мария'), client(3, 'Иван Сидоров')];
 const path = vi.fn();
@@ -19,14 +20,14 @@ describe('clientTabRows', () => {
     expect(labels('мария план')).toEqual(['Мария · План работы']);
     expect(labels('записи мария')).toEqual(['Мария · Записи клиента']);
     const [hit] = clientTabRows(input('петров задания'));
-    expect(hit.row).toMatchObject({ key: 'client-tab:1:tasks', kind: 'client_tab', label: 'Иван Петров · Задания' });
+    expect(hit.row).toMatchObject({ key: 'client-tab:abcdefgh:tasks', kind: 'client_tab', label: 'Иван Петров · Задания' });
     hit.row.action();
     expect(path).toHaveBeenCalledWith('/cabinet/abcdefgh/tasks');
   });
 
   it('«<имя> путь» — строка «Путь терапии», ведёт на план по фазам', () => {
     const [hit] = clientTabRows(input('петров путь'));
-    expect(hit.row).toMatchObject({ key: 'client-tab:1:path', label: 'Иван Петров · Путь терапии' });
+    expect(hit.row).toMatchObject({ key: 'client-tab:abcdefgh:path', label: 'Иван Петров · Путь терапии' });
     hit.row.action();
     expect(path).toHaveBeenCalledWith('/cabinet/abcdefgh/plan?layout=phases');
     expect(labels('путь')).toEqual([]);

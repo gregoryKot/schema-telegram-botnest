@@ -27,7 +27,6 @@ import { makeClientDetail } from '../clientDetail.test-helpers';
 
 const item: PlanItem = {
   id: 1,
-  clientId: '7',
   rubric: 'safety',
   text: 'Договориться о плане на случай кризиса',
   status: 'planned',
@@ -44,7 +43,7 @@ describe('ClientPlanTab — источник пункта', () => {
   it('«Безопасность» первой группой; тап по источнику открывает лист запроса', async () => {
     h.getTherapyPlan.mockResolvedValue([item]);
     const client = {
-      telegramId: 7,
+      telegramId: 7, urlCode: 'aaaaaaah',
       name: 'Анна',
     } as unknown as TherapyClientSummary;
     render(

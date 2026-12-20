@@ -1,40 +1,35 @@
-// Второй рубеж против записи поверх личного события владельца (аудит 2026-10).
-// CALENDAR_BLOCK_SLOTS прячет занятые в календаре часы из выдачи слотов
-// (slot.service.ts), но слот, выданный до появления события, или прямой POST
-// мимо выдачи ложились поверх события: book() сверялся только с бронями.
-//
-// Проверка стоит ДО advisory-lock бронирования (booking.create.ts): лок
-// защищает от гонки двух броней, а событие в iCloud создаёт не наш код —
-// держать лок и транзакцию на время запроса в iCloud незачем. Занятость
-// берётся из CalendarBusyService (iCloud + Google, у каждого кэш 60 с,
-// caldav-busy-cache.ts): клиент только что видел слоты, кэш обычно тёплый.
-//
-// Fail-open — осознанное решение: календарь упал (getBusyTimes сам отдаёт []
-// и открывает аварию в caldav-health.ts) или не ответил за таймаут — запись
-// проходит, в лог warn. Воронка записи не зависит от iCloud, как и выдача слотов.
+// Второй рубеж против записи поверх личного события владельца (аудит 2026-10):
+// слот, выданный до появления события, или прямой POST мимо выдачи. Проверка
+// стоит ДО advisory-lock (booking.create.ts): событие в iCloud ставит не наш код,
+// держать лок на время запроса в iCloud незачем. Личное — с зазором (slot-gap.ts).
+// Fail-closed: календарь не прочитан или не ответил за таймаут — запись отказана
+// 503 CALENDAR_UNAVAILABLE (calendar-unavailable.ts), поверх непроверенной занятости не пишем.
 import { ConflictException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Interval } from './caldav-busy';
+import type { CalendarBusyService } from './calendar-busy.service';
+import { CalendarUnavailableException } from './calendar-unavailable';
 import { overlapsInterval } from './slot-filters';
+import { PERSONAL_GAP_MIN, withPersonalGap } from './slot-gap';
 
-export const CALENDAR_CHECK_TIMEOUT_MS = 3_000;
+// Холодный кэш ждёт чтение iCloud; дольше — считаем календарь недоступным.
+export const CALENDAR_CHECK_TIMEOUT_MS = 10_000;
 
 export interface CalendarBusySource {
   getBusyTimes(from: Date, to: Date): Promise<Interval[]>;
 }
 
-/** Источник занятости для book(): только при CALENDAR_BLOCK_SLOTS=true. */
+/** Источник занятости для book(): только при CALENDAR_BLOCK_SLOTS=true, строгий. */
 export function calendarGuard(
   config: Pick<ConfigService, 'get'>,
-  calDav: CalendarBusySource | undefined,
+  cal: Pick<CalendarBusyService, 'getVerifiedBusyTimes'> | undefined,
 ): CalendarBusySource | undefined {
-  return config.get<string>('CALENDAR_BLOCK_SLOTS') === 'true'
-    ? calDav
-    : undefined;
+  if (config.get<string>('CALENDAR_BLOCK_SLOTS') !== 'true' || !cal) return;
+  return { getBusyTimes: (f, t) => cal.getVerifiedBusyTimes(f, t) };
 }
 
-/** 409 «Slot already taken» (тот же текст, что у пересечения с бронью),
- * если слот пересекает событие календаря; сбой или таймаут — пропуск с warn.
+/** 409 «Slot already taken» (тот же текст, что у пересечения с бронью), если
+ * слот пересекает событие календаря; сбой или таймаут — 503 CALENDAR_UNAVAILABLE.
  * Без источника (флаг выключен) — ничего не делает. */
 export async function assertCalendarFree(
   cal: CalendarBusySource | undefined,
@@ -53,14 +48,15 @@ export async function assertCalendarFree(
   });
   let busy: Interval[];
   try {
-    busy = await Promise.race([cal.getBusyTimes(startsAt, endsAt), timeout]);
+    const from = new Date(startsAt.getTime() - PERSONAL_GAP_MIN * 60_000);
+    busy = await Promise.race([cal.getBusyTimes(from, endsAt), timeout]);
   } catch (e) {
     const reason = e instanceof Error ? e.message : String(e);
-    logger.warn(`Calendar check skipped, booking proceeds: ${reason}`);
-    return;
+    logger.warn(`Calendar check failed, booking refused: ${reason}`);
+    throw new CalendarUnavailableException();
   } finally {
     clearTimeout(timer);
   }
-  if (overlapsInterval(startsAt, endsAt, busy))
+  if (overlapsInterval(startsAt, endsAt, withPersonalGap(busy)))
     throw new ConflictException('Slot already taken');
 }

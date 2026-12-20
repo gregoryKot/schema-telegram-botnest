@@ -11,7 +11,7 @@ import { describeCrisisField } from '../../test-support/crisisCardHarness';
 
 afterEach(() => { cleanup(); localStorage.clear(); });
 
-const clientWith = (memo: string | null) => ({ telegramId: 5, memo }) as unknown as TherapyClientSummary;
+const clientWith = (memo: string | null) => ({ telegramId: 5, urlCode: 'aaaaaaaf', memo }) as unknown as TherapyClientSummary;
 const fold = () => screen.getByRole('button', { name: /О клиенте/ });
 // Сохранённая заметка без черновика свёрнута: поле появляется после клика по шапке свёртки.
 const setup = (memo: string | null, ok = true) => {
@@ -106,12 +106,13 @@ describe('ClientMemoCard: черновик', () => {
     const first = setup('старое');
     fireEvent.change(first.field, { target: { value: 'старое и новое' } });
     cleanup();
+    expect(localStorage.getItem('therapist_memo_draft_aaaaaaaf')).toContain('старое и новое'); // ключ — код карточки
 
     const second = setup('старое');
     expect(second.field.value).toBe('старое и новое');
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Сохранено'));
-    expect(localStorage.getItem('therapist_memo_draft_5')).toBeNull();
+    expect(localStorage.getItem('therapist_memo_draft_aaaaaaaf')).toBeNull();
   });
 });
 

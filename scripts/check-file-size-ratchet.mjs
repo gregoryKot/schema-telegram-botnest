@@ -14,10 +14,13 @@
 // Исторический долг заморожен в бейслайне и обязан таять: снизил размер —
 // зафиксируй прогресс, чтобы файл нельзя было снова раздуть:
 //   node scripts/check-file-size-ratchet.mjs --update
+// Тексты справочника и плоские реестры без логики — под своим потолком
+// (file-size-data-files.mjs), в бейслайн не пишутся.
 import { spawnSync } from 'child_process';
 import { readFileSync, writeFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { DATA_FILE_LIMIT, splitDataFiles } from './file-size-data-files.mjs';
 const ROOT = join(import.meta.dirname, '..');
 const BASELINE_PATH = join(ROOT, 'scripts', 'file-size-baseline.json');
 const UPDATE = process.argv.includes('--update');
@@ -89,11 +92,13 @@ function changedAgainstMain() {
 
 function main() {
 const files = listFiles();
-const sizes = {};
+const allSizes = {};
 for (const f of files) {
   const n = countLines(f);
-  if (n !== null) sizes[f] = n;
+  if (n !== null) allSizes[f] = n;
 }
+// Файлы данных — под своим потолком; бейслайн и --update их не знают.
+const { code: sizes, data: dataSizes, why } = splitDataFiles(ROOT, allSizes);
 
 if (UPDATE) {
   // Точечно: запись файла, не менявшегося против origin/main, остаётся как была —
@@ -134,6 +139,7 @@ try {
 }
 const grown = []; // файл из бейслайна вырос
 const newBig = []; // новый файл сразу больше потолка
+const dataBig = Object.entries(dataSizes).filter(([, n]) => n > DATA_FILE_LIMIT);
 for (const [f, n] of Object.entries(sizes)) {
   if (f in baseline) {
     if (n > baseline[f]) grown.push({ f, was: baseline[f], now: n });
@@ -142,11 +148,11 @@ for (const [f, n] of Object.entries(sizes)) {
   }
 }
 
-if (grown.length || newBig.length) {
+if (grown.length || newBig.length || dataBig.length) {
   if (grown.length) {
     console.error('❌ файл-храповик: файлы выросли сверх зафиксированного размера:');
     for (const { f, was, now } of grown.sort((a, b) => b.now - b.was - (a.now - a.was)))
-      console.error(`   ${f}: ${was} → ${now} (+${now - was})`);
+      console.error(`   ${f}: ${was} → ${now} (+${now - was})${why(f)}`);
     console.error(
       'Правило №10 CLAUDE.md: раздутый файл дробится (выноси хуки/подкомпоненты/сервисы),\n' +
         'а не пухнет дальше. Если рост неизбежен и осознан — обнови бейслайн:\n' +
@@ -158,11 +164,16 @@ if (grown.length || newBig.length) {
       `❌ файл-храповик: новые файлы больше потолка ${NEW_FILE_LIMIT} строк:`,
     );
     for (const { f, now } of newBig.sort((a, b) => b.now - a.now))
-      console.error(`   ${f}: ${now}`);
+      console.error(`   ${f}: ${now}${why(f)}`);
     console.error(
       `Новый код живёт по правилу с первого дня (~150 строк, потолок ${NEW_FILE_LIMIT}).\n` +
         'Крупный дата-файл — осознанное исключение через --update (видно в диффе PR).',
     );
+  }
+  if (dataBig.length) {
+    console.error(`❌ файл-храповик: файлы данных больше потолка ${DATA_FILE_LIMIT} строк:`);
+    for (const [f, n] of dataBig) console.error(`   ${f}: ${n}`);
+    console.error('Запись справочника или реестр делится по смыслу (раздел, книга).');
   }
   process.exit(1);
 }
@@ -172,11 +183,13 @@ const shrunk = Object.entries(sizes).filter(
   ([f, n]) => f in baseline && n < baseline[f],
 ).length;
 const overCap = Object.values(sizes).filter((n) => n > NEW_FILE_LIMIT).length;
+const data = Object.keys(dataSizes).length;
+const dataNote = data ? `; ${data} файлов данных до ${DATA_FILE_LIMIT}` : '';
 console.log(
   shrunk
     ? `✓ файл-храповик: без роста, ${shrunk} файлов усохло — зафиксируй: ` +
         `node scripts/check-file-size-ratchet.mjs --update (${overCap} ещё сверх ${NEW_FILE_LIMIT})`
-    : `✓ файл-храповик: без роста (${overCap} файлов сверх потолка ${NEW_FILE_LIMIT} — долг тает по мере рефакторинга)`,
+    : `✓ файл-храповик: без роста (${overCap} файлов сверх потолка ${NEW_FILE_LIMIT} — долг тает по мере рефакторинга${dataNote})`,
 );
 }
 if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) main();

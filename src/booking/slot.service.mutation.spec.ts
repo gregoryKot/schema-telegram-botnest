@@ -17,6 +17,7 @@ function makeService(opts: {
     availabilityRule: {
       findMany: jest.fn(() => Promise.resolve(opts.rules ?? [])),
     },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: {
       findMany: jest.fn(() => Promise.resolve(opts.overrides ?? [])),
     },
@@ -37,7 +38,7 @@ function makeService(opts: {
     },
   };
   const calDav: any = {
-    getBusyTimes: jest.fn(() => Promise.resolve(opts.busy ?? [])),
+    getVerifiedBusyTimes: jest.fn(() => Promise.resolve(opts.busy ?? [])),
   };
   const config = {
     get: (key: string) =>
@@ -234,7 +235,7 @@ describe('SlotService.getSlots — граница пересечения с CalD
     const busy = [
       {
         start: new Date('2026-07-13T16:10:00.000Z'),
-        end: new Date('2026-07-13T17:00:00.000Z'), // ровно старт слота
+        end: new Date('2026-07-13T16:45:00.000Z'), // + зазор 15 мин = старт слота
       },
     ];
     const { service } = makeService({ rules: [RULE], blockBusy: true, busy });

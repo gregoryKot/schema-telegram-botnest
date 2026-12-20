@@ -71,8 +71,8 @@ describe('ClientSessionsTab — композер и таймлайн', () => {
     make({
       notesPage: {
         notes: [
-          { id: 2, therapistId: 1, clientId: 2, date: '2026-10-10', text: 'новая', createdAt: '2026-10-10T10:00:00Z' },
-          { id: 1, therapistId: 1, clientId: 2, date: '2026-09-01', text: 'старая', createdAt: '2026-09-01T10:00:00Z' },
+          { id: 2, date: '2026-10-10', text: 'новая', createdAt: '2026-10-10T10:00:00Z' },
+          { id: 1, date: '2026-09-01', text: 'старая', createdAt: '2026-09-01T10:00:00Z' },
         ],
         total: 2,
       },

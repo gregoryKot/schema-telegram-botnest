@@ -5,16 +5,31 @@
 import { NotFoundException } from '@nestjs/common';
 import { AvailabilityService } from './availability.service';
 
-function makeService(rows: any[] = []) {
+function makeService(rows: any[] = [], settings: Record<string, string> = {}) {
   const store = [...rows];
   const prisma: any = {
+    $transaction: jest.fn((fn: (tx: any) => Promise<unknown>) => fn(prisma)),
+    bookingSetting: {
+      findUnique: jest.fn(({ where }: any) =>
+        Promise.resolve(
+          where.key in settings
+            ? { key: where.key, value: settings[where.key] }
+            : null,
+        ),
+      ),
+      upsert: jest.fn(({ where, update }: any) => {
+        settings[where.key] = update.value;
+        return Promise.resolve();
+      }),
+    },
     availabilityRule: {
+      findFirst: jest.fn(() => Promise.resolve(store[0] ?? null)),
       findMany: jest.fn(({ orderBy }: any = {}) => {
         void orderBy;
         return Promise.resolve([...store]);
       }),
       create: jest.fn(({ data }: any) => {
-        const row = { id: store.length + 1, ...data };
+        const row = { id: store.length + 1, isActive: true, ...data };
         store.push(row);
         return Promise.resolve(row);
       }),
@@ -33,7 +48,7 @@ function makeService(rows: any[] = []) {
       }),
     },
   };
-  return { service: new AvailabilityService(prisma), prisma, store };
+  return { service: new AvailabilityService(prisma), prisma, store, settings };
 }
 
 describe('AvailabilityService.list', () => {

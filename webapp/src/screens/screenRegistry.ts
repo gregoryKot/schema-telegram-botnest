@@ -20,8 +20,8 @@ export interface ScreenEntry {
 }
 
 /** «вид:значение»: btn/link/tab — роль и подстрока имени, text — текст, tid — data-testid,
- *  css — селектор, key — клавиша, type — ввод текста с клавиатуры, size — окно «ШxВ». */
-export type OpenStep = `${'btn' | 'link' | 'tab' | 'text' | 'tid' | 'css' | 'key' | 'type' | 'size'}:${string}`;
+ *  css — селектор, rclick — правый клик по селектору, key — клавиша, type — ввод с клавиатуры, size — окно «ШxВ». */
+export type OpenStep = `${'btn' | 'link' | 'tab' | 'text' | 'tid' | 'css' | 'rclick' | 'key' | 'type' | 'size'}:${string}`;
 
 export const SCREENS: readonly ScreenEntry[] = [
   { id: 'achievement-detail', file: 'webapp/src/components/AchievementDetail.tsx', kind: 'dialog', route: '/profile', open: 'Профиль → «Достижения» → выбрать значок', steps: ['btn:Достижения', 'css:.cpf-dlg-grid > *'], see: 'css:[aria-label="Первый шаг"]' },
@@ -34,16 +34,16 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'consent-screen', file: 'webapp/src/components/ConsentScreen.tsx', kind: 'step', route: '/today', open: 'Первый вход (или обновление согласий): экран согласий после выбора формы обращения', steps: [], see: 'css:[aria-label="Приветствие"]' },
   { id: 'delete-account-dialog', file: 'webapp/src/components/DeleteAccountDialog.tsx', kind: 'dialog', route: '/profile', open: 'Профиль → «Удалить аккаунт» (также Настройки → Данные)', steps: ['btn:Удалить аккаунт'] },
   { id: 'dialog', file: 'webapp/src/components/Dialog.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
-  { id: 'diaries-overlay', file: 'webapp/src/components/DiariesOverlay.tsx', kind: 'sheet', route: '/practice', open: 'Практики → «Задания и цели» → задание-дневник' },
-  { id: 'donate-nudge', file: 'webapp/src/components/DonateNudge.tsx', kind: 'dialog', route: '/today', open: 'Сам появляется раз в ~30 дней, не новичку (после 3 дней)' },
+  { id: 'diaries-overlay', file: 'webapp/src/components/DiariesOverlay.tsx', kind: 'sheet', route: '/practice', open: 'Практики → «Задания и цели» → задание-дневник', steps: ['btn:Задания и цели', 'css:.sk-overlay .cp-task'], see: 'css:.cd-sheet-scroll' },
+  { id: 'donate-nudge', file: 'webapp/src/components/DonateNudge.tsx', kind: 'dialog', route: '/today', open: 'Сам появляется раз в ~30 дней, не новичку (после 3 дней)', steps: [], see: 'css:[aria-label="Поддержать проект"]' },
   { id: 'dropdown', file: 'webapp/src/components/Dropdown.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
-  { id: 'fallback-text-sheet', file: 'webapp/src/components/FallbackTextSheet.tsx', kind: 'sheet', route: '/diary', open: 'История потребностей → «Карточка недели» → «Поделиться» (если не вышло)' },
+  { id: 'fallback-text-sheet', file: 'webapp/src/components/FallbackTextSheet.tsx', kind: 'sheet', route: '/diary', open: 'История потребностей → «Карточка недели» → «Поделиться» (если не вышло)', steps: ['btn:Трекер:', 'tab:Неделя', 'btn:Карточка недели', 'btn:Поделиться'], see: 'text:Поделиться текстом' },
   { id: 'history-confirm-dialog', file: 'webapp/src/components/HistoryConfirmDialog.tsx', kind: 'dialog', route: '/practice', open: 'Практики → «Планы» → у плана «Убрать»', steps: ['btn:Планы поддержки', 'btn:Убрать'] },
   { id: 'history-sheet', file: 'webapp/src/components/HistorySheet.tsx', kind: 'sheet', route: '/diary', open: 'Записи → запись трекера → история; из трекера «История →»', steps: ['btn:Трекер:'] },
   { id: 'index-info-sheet', file: 'webapp/src/components/IndexInfoSheet.tsx', kind: 'sheet', route: '/diary', open: 'История потребностей → центр колеса дня', steps: ['btn:Трекер:', 'css:svg.nw circle.u-pointer'] },
   { id: 'join-confirm-sheet', file: 'webapp/src/components/JoinConfirmSheet.tsx', kind: 'step', route: '/today?startapp=therapy_ABCDEF123456', open: 'Ссылка-приглашение с ?startapp=therapy_КОД или pair_КОД', steps: [], see: 'text:Присоединиться' },
   { id: 'journey-sheet', file: 'webapp/src/components/JourneySheet.tsx', kind: 'sheet', route: '/more', open: 'Ещё → «Мой путь» (или Профиль → плитка «Мой путь»)', steps: ['btn:Мой путь'] },
-  { id: 'mode-map-context-menu', file: 'webapp/src/components/ModeMapContextMenu.tsx', kind: 'menu', route: '/schemas', open: 'Режимы → «Графические карты» → открыть карту → ПКМ/долгий тап по узлу' },
+  { id: 'mode-map-context-menu', file: 'webapp/src/components/ModeMapContextMenu.tsx', kind: 'menu', route: '/cabinet/:clientId/maps', open: 'Кабинет → клиент → «Карты» (с компьютера) → ПКМ по холсту или узлу; у клиента карта только для чтения', steps: ['size:1280x844', 'btn:Свободный холст', 'rclick:.react-flow__pane'], who: 'therapist', see: 'css:.mm2-ctx' },
   { id: 'mode-picker-sheet', file: 'webapp/src/components/ModePickerSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → «+ Добавить режим»', steps: ['css:.cs-block:has(h3:text-is("Мои режимы")) .ds-link'], stepsPhone: ['tab:Режимы', 'btn:+ Добавить режим'] },
   { id: 'need-advice-modal', file: 'webapp/src/components/NeedAdviceModal.tsx', kind: 'dialog', route: '/diary', open: 'История потребностей → потребность → «?» у «Попробуй сегодня»', steps: ['btn:Трекер:', 'btn:Привязанность', 'btn:Пояснение'] },
   { id: 'need-detail-sheet', file: 'webapp/src/components/NeedDetailSheet.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Потребности → тап по потребности', steps: ['btn:Привязанность'], stepsPhone: ['tab:Потребности', 'btn:Привязанность'] },
@@ -104,16 +104,16 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'self-map-overlay', file: 'webapp/src/components/selfMap/SelfMapOverlay.tsx', kind: 'sheet', route: '/today', open: 'Сегодня → знак «Карта себя» (также Ещё; Режимы → «Где это на карте себя →»)', steps: ['btn:Карта себя'] },
   { id: 'self-map-screen', file: 'webapp/src/components/selfMap/SelfMapScreen.tsx', kind: 'step', route: '/today', open: 'Сегодня → знак «Карта себя» → сама карта', steps: ['btn:Карта себя'] },
   { id: 'about-sheet', file: 'webapp/src/components/settingsSheet/AboutSheet.tsx', kind: 'sheet', route: '/more', open: 'Ещё → «Настройки» → «О приложении»', steps: ['btn:Настройки', 'btn:О приложении'] },
-  { id: 'my-subscription-row', file: 'webapp/src/components/settingsSheet/MySubscriptionRow.tsx', kind: 'dialog', route: '/more', open: 'Настройки → Данные → «Отменить подписку» (при активной подписке)' },
+  { id: 'my-subscription-row', file: 'webapp/src/components/settingsSheet/MySubscriptionRow.tsx', kind: 'dialog', route: '/more', open: 'Настройки → Данные → «Отменить подписку» (при активной подписке)', steps: ['btn:Настройки', 'btn:Отменить подписку'], see: 'text:Отменить подписку?' },
   { id: 'sub-screen', file: 'webapp/src/components/settingsSheet/SubScreen.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
   { id: 'therapist-sections', file: 'webapp/src/components/settingsSheet/TherapistSections.tsx', kind: 'dialog', route: '/more', open: 'Настройки → «Мой терапевт» → «Отключиться от терапевта» (при связи)', steps: ['btn:Настройки', 'btn:Отключиться от терапевта'] },
   { id: 'ysq-data-delete-button', file: 'webapp/src/components/settingsSheet/YsqDataDeleteButton.tsx', kind: 'dialog', route: '/more', open: 'Настройки → Данные → «Конфиденциальность» → «Удалить результаты теста»', steps: ['btn:Настройки', 'btn:Конфиденциальность', 'btn:Удалить результаты теста'] },
   { id: 'settings-ui', file: 'webapp/src/components/settingsSheet/ui.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
-  { id: 'step-up-dialog', file: 'webapp/src/components/stepUp/StepUpDialog.tsx', kind: 'dialog', route: '/account', open: 'Аккаунт с 2FA: привязка способа входа → запрос кода' },
+  { id: 'step-up-dialog', file: 'webapp/src/components/stepUp/StepUpDialog.tsx', kind: 'dialog', route: '/account', open: 'Аккаунт с 2FA: привязка способа входа → запрос кода', steps: ['btn:Привязать'], see: 'css:.su-head' },
   { id: 'concept-fullscreen-sheet', file: 'webapp/src/components/therapist/ConceptFullscreenSheet.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
   { id: 'session-work-picker-sheet', file: 'webapp/src/components/therapist/SessionWorkPickerSheet.tsx', kind: 'sheet', route: '/cabinet/:clientId/sessions', open: 'Клиент → «Сессии» → «+ что делали на сессии» (телефон)', steps: ['size:390x844', 'btn:+ что делали на сессии'], who: 'therapist' },
-  { id: 'former-client-card', file: 'webapp/src/components/therapist/former/FormerClientCard.tsx', kind: 'step', route: '/cabinet', open: 'Кабинет → «Бывшие клиенты» → карточка клиента в списке' },
-  { id: 'former-clients-sheet', file: 'webapp/src/components/therapist/former/FormerClientsSheet.tsx', kind: 'sheet', route: '/cabinet', open: 'Кабинет терапевта → «Бывшие клиенты»', who: 'therapist' },
+  { id: 'former-client-card', file: 'webapp/src/components/therapist/former/FormerClientCard.tsx', kind: 'step', route: '/cabinet', open: 'Кабинет → «Бывшие клиенты» → карточка клиента в списке', steps: ['btn:Бывшие клиенты', 'css:.fc-page .tc-tile'], who: 'therapist' },
+  { id: 'former-clients-sheet', file: 'webapp/src/components/therapist/former/FormerClientsSheet.tsx', kind: 'sheet', route: '/cabinet', open: 'Кабинет терапевта → «Бывшие клиенты»', steps: ['btn:Бывшие клиенты'], who: 'therapist', see: 'css:.fc-page' },
   { id: 'talk-sheet', file: 'webapp/src/components/therapy/TalkSheet.tsx', kind: 'sheet', route: '/more', open: 'Ещё → «Поговорить с кем-то» (без терапевта)', steps: ['btn:Поговорить с кем-то Если'] },
   { id: 'first-run-tour', file: 'webapp/src/components/tour/FirstRunTour.tsx', kind: 'sheet', route: '/today', open: 'Сегодня → «Зачем это?» (новичку открывается сам)', steps: [], who: 'new', see: 'css:[role=dialog]' },
   { id: 'tracker-completion', file: 'webapp/src/components/trackerOverlay/CompletionScreen.tsx', kind: 'step', route: '/today', open: 'Сегодня → «Трекер» → оценить все пять потребностей', steps: ['btn:ТРЕКЕР', 'btn:Наполовину'], see: 'text:Поправить ответы' },
@@ -126,7 +126,7 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'portrait-sheet', file: 'webapp/src/sections/profile/PortraitSheet.tsx', kind: 'sheet', route: '/profile', open: 'Профиль → «Мой портрет»', steps: ['btn:Мой портрет'] },
   { id: 'my-path-sheet', file: 'webapp/src/sections/profile/MyPathSheet.tsx', kind: 'sheet', route: '/profile', open: 'Профиль → карточка «Терапевт» → «Путь терапии» (терапевт включил показ)', steps: ['btn:Путь терапии'], see: 'css:[aria-label="Путь терапии"]' },
   { id: 'mode-ex-overlay', file: 'webapp/src/sections/schemas/ModeExOverlay.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → режим в карте (телефон: карточка «Познакомься с Критиком»)', steps: ['btn:Детские режимы', 'btn:Уязвимый Ребёнок'], stepsPhone: ['tab:Режимы', 'btn:Все режимы', 'btn:Детские режимы', 'btn:Уязвимый Ребёнок'] },
-  { id: 'mode-map-banner', file: 'webapp/src/sections/schemas/ModeMapBanner.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → «Графические карты» (если карты есть)' },
+  { id: 'mode-map-banner', file: 'webapp/src/sections/schemas/ModeMapBanner.tsx', kind: 'sheet', route: '/schemas', open: 'Мои паттерны → Режимы → «Графические карты» (если карты есть)', steps: ['btn:Графические карты'], stepsPhone: ['tab:Режимы', 'btn:Графические карты'] },
   { id: 'all-tasks-overlay', file: 'webapp/src/sections/today/AllTasksOverlay.tsx', kind: 'sheet', route: '/practice', open: 'Практики → «Задания и цели»', steps: ['btn:Задания и цели'] },
   { id: 'share-card-sheet', file: 'webapp/src/share/ShareCardSheet.tsx', kind: 'sheet', route: '/today', open: 'Трекер → финал → «Поделиться днём» (также Достижения → значок → «Поделиться»)', steps: ['btn:ТРЕКЕР', 'btn:Наполовину', 'btn:Поделиться днём'] },
   { id: 'share-pick-sheet', file: 'webapp/src/share/SharePickSheet.tsx', kind: 'sheet', route: '/diary', open: 'Дневник режима → «Сохранено» → «Поделиться»', steps: ['btn:Записать', 'css:[role=radio]:has-text("Режим")', 'btn:Заполнить подробно', 'btn:Знаю режим', 'btn:Уязвимый Ребёнок', 'css:textarea', 'type:Спор', 'btn:Шаг 8', 'css:textarea', 'type:Слова', 'btn:Сохранить запись', 'btn:Поделиться'] },

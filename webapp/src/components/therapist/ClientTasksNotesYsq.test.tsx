@@ -6,17 +6,17 @@ import { ClientTasksTab } from './ClientTasksTab';
 import { ClientNotesTab } from './ClientNotesTab';
 import { ClientYSQTab } from './ClientYSQTab';
 import type { ClientData, TherapyClientSummary, UserTask } from '../../api';
-import { makeClientDetail } from './clientDetail.test-helpers';
+import { codeOf, makeClientDetail } from './clientDetail.test-helpers';
 const render = (ui: Parameters<typeof rtlRender>[0]) => rtlRender(ui, { wrapper: MemoryRouter }); // вкладки пишут объект в адрес (clientObjectParam)
 
 afterEach(cleanup);
 
 const task = (id: number, over: Partial<UserTask>): UserTask => ({
-  id, userId: 1, assignedBy: 2, type: 'custom', text: `задание ${id}`, targetDays: null, needId: null,
+  id, assignedBy: 2, type: 'custom', text: `задание ${id}`, targetDays: null, needId: null,
   dueDate: null, done: null, completedAt: null, createdAt: '2026-10-01T10:00:00Z', ...over,
 });
 const client = (telegramId: number): TherapyClientSummary => ({
-  telegramId, name: null, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
+  urlCode: codeOf(telegramId), name: null, clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
   relationCreatedAt: '2026-10-01T10:00:00Z', therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [],
 });
 const detailOf = makeClientDetail;

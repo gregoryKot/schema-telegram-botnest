@@ -144,8 +144,8 @@ export class TherapyRelationsService {
         );
         const todayIndex = recentIndexHistory[0];
         return {
-          telegramId: clientId,
           urlCode: rel.urlCode,
+          offline: false,
           name: rel.client!.firstName,
           clientAlias: decryptName(rel.clientAlias),
           memo: decryptName(rel.therapistMemo),
@@ -166,8 +166,8 @@ export class TherapyRelationsService {
     const virtualClients: TherapyClientSummary[] = relations
       .filter((rel) => rel.client === null && rel.virtualClientName)
       .map((rel) => ({
-        telegramId: -BigInt(rel.id),
         urlCode: rel.urlCode,
+        offline: true,
         name: decryptName(rel.virtualClientName) as string,
         clientAlias: decryptName(rel.clientAlias),
         memo: decryptName(rel.therapistMemo),

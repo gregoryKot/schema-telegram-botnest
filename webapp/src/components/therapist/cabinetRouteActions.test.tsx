@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // Состояние маршрута из общего поиска → лист «Новое задание» с пунктом каталога и форма нового клиента.
+import { makeClient } from './clientFixture.test-helpers';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { renderHook, cleanup } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -13,7 +14,7 @@ const TASK: CatalogTask = {
   variants: [{ text: 'Написать и не отправлять', forModes: [], forSchemas: [] }, { text: 'Другой текст', forModes: [], forSchemas: [] }],
 };
 const PRESET = { type: 'custom', text: 'Письмо Критику\nНаписать и не отправлять', catalogId: 'pismo' };
-const CLIENT = { telegramId: 7, urlCode: 'abcdefgh' } as TherapyClientSummary;
+const CLIENT = makeClient({ urlCode: 'abcdefgh' });
 
 afterEach(cleanup);
 

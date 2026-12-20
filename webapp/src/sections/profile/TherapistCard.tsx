@@ -6,7 +6,6 @@ import { api, type TherapyRelationInfo } from '../../api';
 import { FormerTherapistNote } from '../../../../shared/src/therapy/FormerTherapistNote';
 import { upcomingSession } from '../../../../shared/src/therapy/upcomingSession';
 import { nextSessionLabel } from '../../../../shared/src/therapy/clientSheetHelpers';
-import { telegramChatUrl } from '../../../../shared/src/utils/therapistContact';
 import { ClientBookingBlock } from '../../components/booking/ClientBookingBlock';
 import { useClientBooking } from '../../components/booking/useClientBooking';
 import { nextBooking } from '../../components/booking/clientBookingModel';
@@ -44,7 +43,7 @@ function ClientTherapistCard({ relation, partnerName }: { relation: TherapyRelat
       </div>
       <div className="cpf-therapist-session">
         {next && <SessionTicket when={nextSessionLabel(next)} label="Следующая сессия" />}
-        <ClientBookingBlock overview={overview} onBooked={reload} writeUrl={relation.partnerId == null ? null : telegramChatUrl(relation.partnerId)} />
+        <ClientBookingBlock overview={overview} onBooked={reload} />
       </div>
       {relation.conceptSharedAt && <MyConceptRow />}
       {relation.pathShown && <MyPathRow />}

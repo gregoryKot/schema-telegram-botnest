@@ -6,7 +6,7 @@
 //
 // Теперь (end-client-relations.ts): связь — `ended` с причиной, клиент видит
 // строку о бывшем терапевте (GET /api/therapy/former-therapist), открытые
-// задания — его личные цели (assignedBy = null), выполненные — история.
+// задания — его личные цели (assignedBy = null), выполненные — история (assignedBy = 'therapist').
 // Сохранил → нашёл: путь целиком через HTTP настоящего AppModule.
 //
 // Гоняется дважды: на фейковой Prisma (джоба backend) и на живом Postgres
@@ -16,6 +16,7 @@
 //
 // Действующие лица: терапевт T («Анна»), клиент C (его убирает терапевт),
 // клиент K (отключается сам).
+import { cardIds } from './e2e-support/card-ids';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -64,8 +65,10 @@ describe('e2e: связь с терапевтом заканчивается —
     expect(r.status).toBe(200);
     return r.body?.name === undefined ? null : r.body;
   };
+  // Связь глазами клиента: ссылка на чат с терапевтом (Т8 (В): его id не отдаётся).
   const partnerOf = async (who: bigint) =>
-    (await act(who).get('/api/therapy/relation')).body.partnerId ?? null;
+    (await act(who).get('/api/therapy/relation')).body.therapistChatUrl ?? null;
+  const chatWith = (id: bigint) => `tg://user?id=${id}`;
   // Задания клиента глазами клиента: текст → assignedBy (метка «От терапевта»).
   const tasksOf = async (who: bigint, path = '/api/therapy/tasks') => {
     const r = await act(who).get(path);
@@ -75,9 +78,7 @@ describe('e2e: связь с терапевтом заканчивается —
     );
   };
   const clientIds = async (): Promise<string[]> =>
-    (await act(T).get('/api/therapy/clients')).body.map((c: any) =>
-      String(c.telegramId),
-    );
+    cardIds(prisma, (await act(T).get('/api/therapy/clients')).body);
   // Всё, что терапевт открывает по клиенту, — без живой связи 403.
   const THERAPIST_ROUTES = [
     'client-data',
@@ -122,8 +123,8 @@ describe('e2e: связь с терапевтом заканчивается —
     beforeAll(async () => {
       expect(await formerOf(C)).toBeNull();
       expect(await tasksOf(C)).toEqual({
-        'дневник схем три дня': Number(T),
-        'Пройти тест на схемы': Number(T),
+        'дневник схем три дня': 'therapist',
+        'Пройти тест на схемы': 'therapist',
         моё: null,
       });
       const res = await act(T).del(`/api/therapy/clients/${String(C)}`);
@@ -148,7 +149,7 @@ describe('e2e: связь с терапевтом заканчивается —
         моё: null,
       });
       expect(await tasksOf(C, '/api/therapy/tasks/history')).toEqual({
-        выполненное: Number(T),
+        выполненное: 'therapist',
       });
     });
 
@@ -172,13 +173,13 @@ describe('e2e: связь с терапевтом заканчивается —
 
     it('повторное подключение по новому коду: связь живая, строки о бывшем нет, открытые задания терапевту не возвращаются', async () => {
       await connect(C);
-      expect(await partnerOf(C)).toBe(Number(T));
+      expect(await partnerOf(C)).toBe(chatWith(T));
       expect(await formerOf(C)).toBeNull();
       expect(await clientIds()).toContain(String(C));
       // Выполненное — общая история, оно видно снова; открытые стали целями C.
       expect(
         await tasksOf(T, `/api/therapy/tasks/client/${String(C)}`),
-      ).toEqual({ выполненное: Number(T) });
+      ).toEqual({ выполненное: 'therapist' });
       // Завершённая строка осталась историей рядом с новой живой.
       const rows = await prisma.therapyRelation.findMany({
         where: { therapistId: T, clientId: C },
@@ -193,7 +194,7 @@ describe('e2e: связь с терапевтом заканчивается —
   describe('2. клиент отключается сам (DELETE /api/therapy/relation)', () => {
     beforeAll(async () => {
       expect(await tasksOf(K)).toEqual({
-        'письмо Уязвимому Ребёнку': Number(T),
+        'письмо Уязвимому Ребёнку': 'therapist',
       });
       const res = await act(K).del('/api/therapy/relation');
       expect([res.status, res.body]).toEqual([200, { ok: true }]);
@@ -223,7 +224,7 @@ describe('e2e: связь с терапевтом заканчивается —
     it('повторное подключение по новому коду работает', async () => {
       expect(await clientIds()).not.toContain(String(K));
       await connect(K);
-      expect(await partnerOf(K)).toBe(Number(T));
+      expect(await partnerOf(K)).toBe(chatWith(T));
       expect(await formerOf(K)).toBeNull();
       expect(await clientIds()).toContain(String(K));
     });

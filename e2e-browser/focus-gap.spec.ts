@@ -30,7 +30,8 @@ const STEP = FULL ? 1 : 4;
 
 /** Известные находки «id: проверка» → причина (строка docs/BACKLOG.md); проверки — открытие,
  *  открытие@390, зазор, ловушка. Починили — убрать. */
-const KNOWN: Record<string, string> = {};
+const KNOWN: Record<string, string> = {
+};
 
 const ADMIN_TABS = ['Аналитика', 'Запись', 'Статьи', 'Фото', 'Канал ЗВ'];
 const CLIENT_TABS = [

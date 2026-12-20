@@ -6,12 +6,13 @@
 import { zonedWallClockToUtc } from '../utils/tz';
 import { eventEnd } from './caldav-event-end';
 import { noSkips } from './caldav-parse-skips';
-import { readSummary } from './caldav-summary';
+import { busyInterval } from './caldav-travel';
 
 export interface Interval {
   start: Date;
   end: Date;
   summary?: string;
+  booking?: true; // событие брони, его пишет наш код (caldav-travel.ts)
 }
 
 export function busyQueryXml(from: Date, to: Date): string {
@@ -52,8 +53,7 @@ export function parseBusy(xml: string, skipped = noSkips()): Interval[] {
     if (!dtend && fieldLine(ev, 'DTEND')) skipped.badEnd += 1;
     const tzid = tzidOf(fieldLine(ev, 'DTSTART')?.[1]);
     const end = eventEnd(ev, start, dtend, tzid);
-    const summary = readSummary(ev);
-    out.push({ start, end, ...(summary ? { summary } : {}) });
+    out.push(busyInterval(ev, start, end));
   }
   return out;
 }

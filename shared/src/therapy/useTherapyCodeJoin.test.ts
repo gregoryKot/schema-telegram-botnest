@@ -10,7 +10,7 @@ const REL = {
   role: 'client' as const,
   status: 'active',
   partnerName: 'Анна',
-  partnerId: 1,
+  therapistChatUrl: 'tg://user?id=1',
   code: '7F3A9C21B04E',
   nextSession: null,
 };

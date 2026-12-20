@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
-import type { TherapyClientSummary, UserId } from '../api';
+import type { TherapyClientSummary } from '../api';
 import { useTr } from '../utils/addressForm';
 import '../styles/therapist-today.css';
 import { ClientGroup } from './TherapistTodayLists';
@@ -18,7 +18,7 @@ import { asArray } from './today/safeData';
 
 interface Props {
   displayName: string | null;
-  onOpenClient: (id: UserId) => void;
+  onOpenClient: (code: string) => void;
   /** «Добавить клиента» у нового терапевта: список клиентов, где форма открыта сразу. */
   onAddClient?: () => void;
 }

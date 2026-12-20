@@ -86,4 +86,8 @@ describe('splitParagraphs', () => {
     expect(splitParagraphs(`Шаги. 1) ${'а '.repeat(80).trim()}. 2) ${'б '.repeat(80).trim()}.`).length).toBe(2);
     expect(splitParagraphs('а'.repeat(400))).toEqual(['а'.repeat(400)]);
   });
+  it('перевод строки — граница автора: абзацы и пункты «— …» не склеиваются, пустые строки отброшены', () => {
+    expect(splitParagraphs('Раз. Два.\n\nТри:\n— четыре;\n— пять.')).toEqual(['Раз. Два.', 'Три:', '— четыре;', '— пять.']);
+    expect(splitParagraphs(`${'а '.repeat(200).trim()}.\n\nКоротко.`).at(-1)).toBe('Коротко.');
+  });
 });

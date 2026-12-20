@@ -18,6 +18,20 @@
 // равно пошёл бы к БД и шпионам.
 import { INestApplication } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
+import { CronJob } from 'cron';
+
+/**
+ * Не даёт cron-задачам стартовать при `app.init()`: возвращает restore.
+ * Одного stopCronJobs мало — тик на границе минуты успевает между init и
+ * stop, и его тело (проба самопроверки, секунды) живёт дальше жизни спека:
+ * падает после teardown jest и ставит process.exitCode = 1.
+ */
+export function suppressCronStart(): () => void {
+  const spy = jest
+    .spyOn(CronJob.prototype, 'start')
+    .mockImplementation(() => undefined);
+  return () => spy.mockRestore();
+}
 
 /** Останавливает все cron-задачи приложения; возвращает, сколько их было. */
 export async function stopCronJobs(app: INestApplication): Promise<number> {

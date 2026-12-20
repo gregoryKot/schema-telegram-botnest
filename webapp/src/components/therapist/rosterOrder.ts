@@ -19,7 +19,7 @@ export const clientStatus = (c: TherapyClientSummary): { label: string; inBot: b
 export const plannedSession = (c: TherapyClientSummary, today: string): string | null =>
   upcomingSession(c.nextSession, [], today);
 
-/** Поиск по той же подписи, что видна в списке (алиас → имя → «Без имени · id»), без регистра и «ё/е». */
+/** Поиск по той же подписи, что видна в списке (алиас → имя → «Без имени · код»), без регистра и «ё/е». */
 export const matchesRosterSearch = (c: TherapyClientSummary, query: string): boolean =>
   matchesSearch(displayName(c), query);
 

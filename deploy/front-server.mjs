@@ -41,9 +41,9 @@ export function startFront({
   // Причина техработ (supervisor-status.mjs) → заголовок X-Maintenance-Reason.
   reason = () => null,
 } = {}) {
-  // Страница техработ. Статус 200 (не 503) — намеренно: если прокси Amvera
-  // перехватывает 5xx и подменяет своей generic-ошибкой, наша страница до
-  // пользователя не дойдёт. Перепроверку делает сама страница (<meta refresh>).
+  // Страница техработ. Человеку 200 (не 503): прокси Amvera может подменить 5xx
+  // своей generic-ошибкой, перепроверку делает сама страница (<meta refresh>).
+  // Роботу — 503 + Retry-After (crawler-maintenance.mjs), иначе noindex.
   const maintenance = rawResponse({
     type: 'text/html; charset=utf-8',
     body: Buffer.from(loadMaintenancePage(), 'utf8'),

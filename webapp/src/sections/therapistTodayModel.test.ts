@@ -16,7 +16,7 @@ const ago = (d: number) => ({ daysSinceActive: d, lastActiveDate: '2026-10-01' }
 
 function c(o: Partial<TherapyClientSummary> = {}): TherapyClientSummary {
   return {
-    telegramId: 1 as TherapyClientSummary['telegramId'], name: 'Иван', clientAlias: null, streak: 0,
+    urlCode: 'aaaaaaab', name: 'Иван', clientAlias: null, streak: 0,
     lastActiveDate: null, todayIndex: null, recentIndexHistory: [],
     relationCreatedAt: '2026-01-01T00:00:00Z', therapyStartDate: null,
     nextSession: null, meetingDays: [], schemaIds: [], ...o,
@@ -50,7 +50,7 @@ describe('therapistTodayModel', () => {
   // QA 2026-11: у офлайн-клиента daysSinceActive всегда null — он вечно
   // «требовал внимания» и раздувал знаменатель «Активны». Встреча с ним настоящая.
   it('офлайн-клиент: не требует внимания, не в «Активны», но его сессия считается', () => {
-    const offline = c({ telegramId: -3 as TherapyClientSummary['telegramId'], meetingDays: [THU] });
+    const offline = c({ urlCode: 'nnnnnnnd', offline: true, meetingDays: [THU] });
     expect(needsAttention(offline)).toBe(false);
     expect(trackedClients([c(), offline])).toEqual([c()]);
     expect(todayCounts([c({ todayIndex: 7 }), c(), offline]))
@@ -74,11 +74,11 @@ describe('therapistTodayModel', () => {
   it('сессии сегодня сортируются по времени, без времени в конце — в любой зоне', () => {
     forEachTimeZone(() => atLocal((today, _y, dow) => {
       const res = sessionsTodaySorted([
-        c({ telegramId: 1 as never, meetingDays: [dow] }),
-        c({ telegramId: 2 as never, nextSession: `${today}T16:00` }),
-        c({ telegramId: 3 as never, nextSession: `${today}T09:00` }),
+        c({ urlCode: 'aaaaaaab' as never, meetingDays: [dow] }),
+        c({ urlCode: 'aaaaaaac' as never, nextSession: `${today}T16:00` }),
+        c({ urlCode: 'aaaaaaad' as never, nextSession: `${today}T09:00` }),
       ]);
-      expect(res.map(x => x.telegramId)).toEqual([3, 2, 1]);
+      expect(res.map(x => x.urlCode)).toEqual(['aaaaaaad', 'aaaaaaac', 'aaaaaaab']);
     }));
   });
 

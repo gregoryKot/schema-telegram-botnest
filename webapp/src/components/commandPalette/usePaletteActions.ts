@@ -3,7 +3,7 @@
 // состоянием маршрута, по которому карточка открывает лист (therapist/cabinetRouteActions.ts).
 import { useCallback, useMemo, useState, type RefObject } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { TherapyClientSummary, UserId } from '../../api';
+import type { TherapyClientSummary } from '../../api';
 import { useAuth } from '../../auth/authContext';
 import type { QuickActionId } from '../../../../shared/src/quickActions/quickActions';
 import { clientRef } from '../../../../shared/src/utils/clientRef';
@@ -21,7 +21,7 @@ import type { PaletteGuide, PaletteInput } from './paletteInput';
 
 interface Params {
   onNavigate: (s: Section) => void;
-  onOpenClient?: (id: UserId) => void;
+  onOpenClient?: (code: string) => void;
   onToggleMode?: () => void;
   onQuickAction?: (id: QuickActionId) => void;
   clients: TherapyClientSummary[];
@@ -56,7 +56,7 @@ export function usePaletteActions({ onNavigate, onOpenClient, onToggleMode, onQu
     logout: () => { void logout(); },
     pickAssignee: (catalogId) => enter({ catalogId }),
     assign: (clientId, catalogId) => {
-      const client = clients.find((c) => c.telegramId === clientId);
+      const client = clients.find((c) => c.urlCode === clientId);
       const task = tasks?.find((t) => t.id === catalogId) ?? null;
       if (client) navigate(clientCardPath(clientRef(client), 'tasks'), { state: assignTaskState(task) });
     },

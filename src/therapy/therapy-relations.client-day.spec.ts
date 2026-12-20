@@ -97,7 +97,7 @@ describe('getClients — «сегодня» по календарю клиент
       new BotClientOverviewService(prisma as never),
     );
     const list = await service.getClients(T);
-    return new Map(list.map((c) => [c.telegramId, c]));
+    return new Map(list.map((c) => [c.name, c]));
   }
 
   // Т8 (аудит 11-29): список клиентов у терапевта — только то, что обещано
@@ -105,7 +105,7 @@ describe('getClients — «сегодня» по календарю клиент
   // Дневники, карточки, схемы и тест — за тумблерами; новое поле в обзоре —
   // осознанное решение, не побочный эффект.
   it('поля обзора — трекер и связь, без дневников, карточек, профиля', async () => {
-    const c = (await clientsById()).get(MSK_TODAY)!;
+    const c = (await clientsById()).get(`Клиент ${MSK_TODAY}`)!;
     expect(Object.keys(c).sort()).toEqual([
       'clientAlias',
       'daysSinceActive',
@@ -114,11 +114,11 @@ describe('getClients — «сегодня» по календарю клиент
       'memo',
       'name',
       'nextSession',
+      'offline',
       'recentIndexHistory',
       'relationCreatedAt',
       'schemaIds',
       'streak',
-      'telegramId',
       'therapyStartDate',
       'todayIndex',
       'urlCode',
@@ -126,7 +126,7 @@ describe('getClients — «сегодня» по календарю клиент
   });
 
   it('Москва, 00:10: оценка 27-го — сегодняшняя (индекс, lastActiveDate = его сегодня)', async () => {
-    const c = (await clientsById()).get(MSK_TODAY)!;
+    const c = (await clientsById()).get(`Клиент ${MSK_TODAY}`)!;
     expect(c.todayIndex).toBe(7);
     expect(c.recentIndexHistory[0]).toBe(7);
     expect(c.lastActiveDate).toBe('2026-10-27');
@@ -134,7 +134,7 @@ describe('getClients — «сегодня» по календарю клиент
   });
 
   it('Москва, 00:10: оценка 26-го — вчерашняя, не «сегодня»', async () => {
-    const c = (await clientsById()).get(MSK_YESTERDAY)!;
+    const c = (await clientsById()).get(`Клиент ${MSK_YESTERDAY}`)!;
     expect(c.todayIndex).toBeNull();
     expect(c.recentIndexHistory[0]).toBeNull();
     expect(c.recentIndexHistory[1]).toBe(5);
@@ -143,14 +143,14 @@ describe('getClients — «сегодня» по календарю клиент
   });
 
   it('тот же момент, Лос-Анджелес: оценка 26-го — у клиента ещё сегодня', async () => {
-    const c = (await clientsById()).get(LA_TODAY)!;
+    const c = (await clientsById()).get(`Клиент ${LA_TODAY}`)!;
     expect(c.todayIndex).toBe(6);
     expect(c.lastActiveDate).toBe('2026-10-26');
     expect(c.daysSinceActive).toBe(0);
   });
 
   it('клиент без единой оценки: daysSince = -1 → daysSinceActive null, не -1', async () => {
-    const c = (await clientsById()).get(NO_RATINGS)!;
+    const c = (await clientsById()).get(`Клиент ${NO_RATINGS}`)!;
     expect(c.lastActiveDate).toBeNull();
     expect(c.daysSinceActive).toBeNull();
     expect(c.todayIndex).toBeNull();

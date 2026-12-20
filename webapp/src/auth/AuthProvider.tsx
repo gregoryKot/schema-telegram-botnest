@@ -109,7 +109,7 @@ export function AuthProvider({ children, bootstrapSession = true }: { children: 
     setAuthError(null);
     clearAuthSeen();
     clearLocalData();
-    // Кеш API — в памяти вкладки, не переживает смену пользователя.
+    // Кеш API — в памяти вкладки, не переживают смену пользователя.
     clearApiCache();
   }, [setToken]);
 

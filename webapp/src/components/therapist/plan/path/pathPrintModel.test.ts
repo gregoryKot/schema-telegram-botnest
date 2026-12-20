@@ -9,13 +9,13 @@ const phase = (over: Partial<PathPhase>): PathPhase => ({
   startedAt: null, endedAt: null, criteriaDone: [], note: null, ...over,
 });
 const path = (phases: PathPhase[]): TherapyPath => ({
-  id: 1, clientId: '7', startDate: '2026-01-12', templateId: null, shownToClient: false, phases, createdAt: '', updatedAt: '',
+  id: 1, startDate: '2026-01-12', templateId: null, shownToClient: false, phases, createdAt: '', updatedAt: '',
 });
 const item = (over: Partial<PlanItem>): PlanItem => ({
-  id: 1, clientId: '7', rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
+  id: 1, rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
   sourceAddress: null, source: null, taskId: null, phaseId: null, createdAt: '', updatedAt: '', ...over,
 });
-const client = { telegramId: '7', name: 'Анна Крылова', clientAlias: null };
+const client = { urlCode: 'aaaaaaah', name: 'Анна Крылова', clientAlias: null };
 
 describe('buildPathPrintSheet', () => {
   it('фазы по порядку со сроком и состоянием, пункты со статусом и «работали…»; заметка фазы не попадает', () => {
@@ -54,7 +54,7 @@ describe('buildPathPrintSheet', () => {
 
 describe('printClientName', () => {
   it('псевдоним важнее имени, фамилия отрезается; без имени — «Клиент»', () => {
-    expect(printClientName({ telegramId: '1', name: 'Анна Крылова', clientAlias: 'Ира пятница' })).toBe('Ира');
-    expect(printClientName({ telegramId: '1', name: '  ', clientAlias: null })).toBe('Клиент');
+    expect(printClientName({ urlCode: 'aaaaaaab', name: 'Анна Крылова', clientAlias: 'Ира пятница' })).toBe('Ира');
+    expect(printClientName({ urlCode: 'aaaaaaab', name: '  ', clientAlias: null })).toBe('Клиент');
   });
 });

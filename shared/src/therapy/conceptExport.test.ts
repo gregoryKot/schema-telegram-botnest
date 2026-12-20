@@ -13,12 +13,10 @@ import { CONCEPT_FIELDS } from './clientSheetHelpers';
 import type { ClientConceptualizationBase } from './clientConceptualization';
 
 type Concept = ClientConceptualizationBase;
-const client = { telegramId: 7, name: 'Анна', clientAlias: null };
+const client = { urlCode: 'abcdefgh', name: 'Анна', clientAlias: null };
 
 const concept = (patch: Partial<Concept> = {}): Concept => ({
   id: 1,
-  therapistId: 1,
-  clientId: 7,
   schemaIds: [],
   modeIds: [],
   earlyExperience: 'опыт',
@@ -98,7 +96,7 @@ describe('buildConceptExport: поля — те же, что в форме', () 
       {},
       {
         therapistName: 'Ольга',
-        client: { telegramId: 7, name: 'Анна', clientAlias: 'А. К.' },
+        client: { urlCode: 'abcdefgh', name: 'Анна', clientAlias: 'А. К.' },
       },
     );
     expect(text.split('\n')[0]).toMatch(

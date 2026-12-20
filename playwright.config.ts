@@ -1,5 +1,4 @@
-// Playwright — только браузерный smoke (docs/TEST_TRUST_PLAN.md, п.4), PR-CI (browser-smoke) и nightly.
-// Страховка от «собралось, но не работает»: битый бандл, SPA-fallback, падение до первого рендера.
+// Playwright — браузерный smoke (docs/TEST_TRUST_PLAN.md, п.4), PR-CI и nightly: страховка от «собралось, но не работает».
 import { existsSync } from 'fs';
 import { defineConfig, devices } from '@playwright/test';
 
@@ -55,6 +54,7 @@ export default defineConfig({
         'guide-walk.spec.ts',
         'focus-gap.spec.ts',
         'screen-registry.spec.ts',
+        'screen-snapshots.spec.ts',
       ],
       use: { ...commonUse, baseURL: 'http://127.0.0.1:4173' },
     },

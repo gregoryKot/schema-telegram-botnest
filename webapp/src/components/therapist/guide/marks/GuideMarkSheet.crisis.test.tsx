@@ -15,7 +15,7 @@ describeCrisisField('webapp/src/components/therapist/guide/marks/GuideMarkSheet.
   open: () => render(
     <MemoryRouter>
       <GuideMarkSheet
-        address="schema/x/inSession" title="Покорность · В кабинете" client={{ id: 11, name: 'Анна' }}
+        address="schema/x/inSession" title="Покорность · В кабинете" client={{ id: 'aaaaaabb', name: 'Анна' }}
         onSave={vi.fn()} onRemove={vi.fn()} onClose={vi.fn()}
       />
     </MemoryRouter>,

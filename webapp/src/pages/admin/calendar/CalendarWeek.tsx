@@ -12,6 +12,7 @@ import { chipStyles } from './chipStyles';
 import { cellAction, dayAction, shiftWeek, todayIn, weekOf } from './calendarModel';
 import { fmtWeekTitle, stateLabel } from './calendarFormat';
 import type { AdminCalendarCellState } from '../../../api';
+import { timezoneLabel } from '../../../../../shared/src/settings/timezones';
 
 const LEGEND_STATES: AdminCalendarCellState[] = ['free', 'busy', 'booked', 'blocked', 'extra', 'off'];
 // Зона правил неизвестна до первого ответа сервера — стартуем с МСК (типичная
@@ -57,6 +58,9 @@ export function CalendarWeek({ adminKey }: { adminKey: string }) {
         <button type="button" aria-label="Следующая неделя" style={{ ...btnGhost, padding: '4px 10px', fontSize: 14 }} onClick={() => setRange(shiftWeek(from, 1))}>›</button>
         <strong style={{ fontSize: 14, color: 'var(--text)', marginLeft: 'var(--space-4)' }}>{fmtWeekTitle(from, to)}</strong>
       </div>
+      {data && (
+        <p style={{ fontSize: 12, color: 'var(--text-sub)', margin: '0 0 4px' }}>Время окон — по поясу: {timezoneLabel(data.timezone)}</p>
+      )}
       <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '0 0 10px' }}>
         Нажмите на время, чтобы закрыть или открыть его. Брони и встречи из календаря закрывают время сами.
       </p>

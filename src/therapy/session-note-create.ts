@@ -1,6 +1,7 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { encrypt, encryptJson } from '../utils/crypto';
 import type { SessionWorkItem } from './session-work';
+import { withoutPairIds } from './pair-ids';
 
 export interface NewSessionNote {
   date: string;
@@ -82,5 +83,5 @@ export async function createSessionNote(
       });
     return created;
   });
-  return { ...note, text: body.text, work };
+  return withoutPairIds({ ...note, text: body.text, work });
 }

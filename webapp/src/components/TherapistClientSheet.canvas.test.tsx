@@ -53,7 +53,7 @@ const concept = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockApi.getTherapyClients.mockResolvedValue([
-    { telegramId: 7, name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
+    { telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна', clientAlias: null, streak: 0, lastActiveDate: null, todayIndex: null,
       recentIndexHistory: [], relationCreatedAt: '2026-01-01T00:00:00.000Z', therapyStartDate: null,
       nextSession: null, meetingDays: [], schemaIds: [] },
   ]);
@@ -86,7 +86,7 @@ describe('TherapistClientSheet — «Открыть на холсте»', () => 
     fireEvent.click(screen.getByRole('button', { name: 'Открыть на холсте' }));
 
     const stub = await screen.findByTestId('selector-stub');
-    expect(stub.textContent).toBe('client:7 initial:55');
+    expect(stub.textContent).toBe('client:aaaaaaah initial:55');
     // карта сначала сохранена, потом показана: на холсте не пусто
     expect(mockApi.updateModeMap).toHaveBeenCalledWith(55, expect.objectContaining({ nodes: expect.any(Array) }));
     expect(screen.queryByRole('button', { name: 'Ещё действия' })).toBeNull();

@@ -24,7 +24,7 @@ const mockReport = reportClientError as unknown as ReturnType<typeof vi.fn>;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const makeClient = (o: Partial<Record<string, unknown>> = {}) => ({
-  telegramId: 1, name: 'Иван', clientAlias: null, streak: 0, lastActiveDate: null,
+  telegramId: 1, urlCode: 'aaaaaaab', name: 'Иван', clientAlias: null, streak: 0, lastActiveDate: null,
   todayIndex: null, recentIndexHistory: [], relationCreatedAt: '2026-01-01',
   therapyStartDate: null, nextSession: null, meetingDays: [], schemaIds: [], ...o,
 });
@@ -159,12 +159,12 @@ describe('patchConcept / autoSave', () => {
     mockApi.saveConceptualization.mockResolvedValue({ id: 1 });
     act(() => { result.current.toggleSchemaId('b'); }); // таймер взведён, до срабатывания — смена клиента
     expect(result.current.saveStatus).toBe('pending');
-    await act(async () => { await result.current.openClient(makeClient({ telegramId: 2 })); });
+    await act(async () => { await result.current.openClient(makeClient({ telegramId: 2, urlCode: 'aaaaaaac' })); });
     expect(result.current.saveStatus).toBe('idle');
     expect(result.current.savedAt).toBeNull();
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
     expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(2); // упавший и досылка прежнему, новому — ничего
-    expect(mockApi.saveConceptualization.mock.calls[1][0]).toBe(1);
+    expect(mockApi.saveConceptualization.mock.calls[1][0]).toBe('aaaaaaab');
     expect(mockApi.saveConceptualization.mock.calls[1][1]).toMatchObject({ schemaIds: ['a', 'b'] });
     expect(result.current.saveStatus).toBe('idle'); // ответ прежнему клиенту карточку нового не трогает
   });
@@ -176,7 +176,7 @@ describe('patchConcept / autoSave', () => {
     const { result } = await openedHook();
     act(() => { result.current.patchConcept({ earlyExperience: 'детство', goals: 'цель' }); });
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
-    expect(mockApi.saveConceptualization).toHaveBeenCalledWith(1, {
+    expect(mockApi.saveConceptualization).toHaveBeenCalledWith('aaaaaaab', {
       earlyExperience: 'детство', goals: 'цель', baseVersion: null,
     });
   });
@@ -222,16 +222,16 @@ describe('patchConcept / autoSave', () => {
 describe('saveAlias', () => {
   it('сохраняет trim-алиас и обновляет selectedClient + список клиентов', async () => {
     mockApi.renameClient.mockResolvedValue(undefined);
-    const { result, setClients } = await openedHook({ telegramId: 7 });
+    const { result, setClients } = await openedHook({ telegramId: 7, urlCode: 'aaaaaaah' });
     act(() => { result.current.setAliasInput('  Новое имя  '); });
     await act(async () => { await result.current.saveAlias(); });
 
-    expect(mockApi.renameClient).toHaveBeenCalledWith(7, '  Новое имя  ');
+    expect(mockApi.renameClient).toHaveBeenCalledWith('aaaaaaah', '  Новое имя  ');
     expect(result.current.selectedClient?.clientAlias).toBe('Новое имя');
     expect(result.current.renamingAlias).toBe(false);
-    // updater меняет у элемента списка с совпавшим telegramId только сохранённое поле.
+    // updater меняет у элемента списка с совпавшим кодом только сохранённое поле.
     const updater = setClients.mock.calls.at(-1)![0];
-    expect(updater([{ telegramId: 7, clientAlias: null }])).toEqual([{ telegramId: 7, clientAlias: 'Новое имя' }]);
+    expect(updater([{ telegramId: 7, urlCode: 'aaaaaaah', clientAlias: null }])).toEqual([{ telegramId: 7, urlCode: 'aaaaaaah', clientAlias: 'Новое имя' }]);
   });
   it('пустой ввод после trim сохраняется как null', async () => {
     mockApi.renameClient.mockResolvedValue(undefined);
@@ -254,13 +254,13 @@ describe('saveAlias', () => {
 describe('saveSessionInfo', () => {
   it('отправляет patch и обновляет selectedClient + список', async () => {
     mockApi.updateSessionInfo.mockResolvedValue(undefined);
-    const { result, setClients } = await openedHook({ telegramId: 3 });
+    const { result, setClients } = await openedHook({ telegramId: 3, urlCode: 'aaaaaaad' });
     await act(async () => { await result.current.saveSessionInfo({ nextSession: '2026-08-01' }); });
 
-    expect(mockApi.updateSessionInfo).toHaveBeenCalledWith(3, { nextSession: '2026-08-01' });
+    expect(mockApi.updateSessionInfo).toHaveBeenCalledWith('aaaaaaad', { nextSession: '2026-08-01' });
     expect(result.current.selectedClient?.nextSession).toBe('2026-08-01');
     const updater = setClients.mock.calls.at(-1)![0];
-    expect(updater([{ telegramId: 3, nextSession: null }])).toEqual([{ telegramId: 3, nextSession: '2026-08-01' }]);
+    expect(updater([{ telegramId: 3, urlCode: 'aaaaaaad', nextSession: null }])).toEqual([{ telegramId: 3, urlCode: 'aaaaaaad', nextSession: '2026-08-01' }]);
   });
   // РЕГРЕССИЯ (check-silent-catch): catch раньше был `{ /* ignore */ }`, и
   // обе кнопки редактора «Встреч» делали `await saveSessionInfo(...);
@@ -301,9 +301,9 @@ describe('handleRequestYsq', () => {
   // QA 2026-11: флаг гас через 3 с, хотя запрос висел на сервере, и терялся после F5.
   it('выставляет ysqRequested и держит его, пока открыт тот же клиент', async () => {
     mockApi.requestYsq.mockResolvedValue(undefined);
-    const { result } = await openedHook({ telegramId: 4 });
+    const { result } = await openedHook({ telegramId: 4, urlCode: 'aaaaaaae' });
     await act(async () => { await result.current.handleRequestYsq(); });
-    expect(mockApi.requestYsq).toHaveBeenCalledWith(4);
+    expect(mockApi.requestYsq).toHaveBeenCalledWith('aaaaaaae');
     expect(result.current.ysqRequested).toBe(true);
 
     await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
@@ -313,14 +313,14 @@ describe('handleRequestYsq', () => {
     mockApi.getTherapyClientData.mockResolvedValue({
       name: null, mySchemaIds: [], myModeIds: [], ysqCompletedAt: null, ysqActiveSchemaIds: [], ysqHistory: [], ysqRequestPending: true,
     });
-    const { result } = await openedHook({ telegramId: 4 });
+    const { result } = await openedHook({ telegramId: 4, urlCode: 'aaaaaaae' });
     expect(result.current.ysqRequested).toBe(true);
     expect(mockApi.requestYsq).not.toHaveBeenCalled();
   });
   it('второй тап, пока первый запрос в полёте → api.requestYsq вызван один раз', async () => {
     let resolve!: () => void;
     mockApi.requestYsq.mockReturnValue(new Promise<void>((r) => { resolve = r; }));
-    const { result } = await openedHook({ telegramId: 4 });
+    const { result } = await openedHook({ telegramId: 4, urlCode: 'aaaaaaae' });
     let first!: Promise<void>;
     act(() => {
       first = result.current.handleRequestYsq();

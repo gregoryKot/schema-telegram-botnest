@@ -232,6 +232,12 @@
 /* Чип с подписью (формат встречи на визитке): название и тихая строка под ним, выбор — тем же подчёркиванием. */
 .ds-chip.pa-chip.pa-chip--line.pa-chip--note { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 2px; text-align: left; }
 .pa-chip--note .pa-chip-note { font-size: 13px; font-weight: 400; color: var(--text-faint); }
+/* Времена записи (SlotTimeGrid): части дня с тихой подписью, внутри — ровная сетка, чип растянут на ячейку.
+   Одна ширина у всех времён, выбранное — тем же видом чипа; 4 колонки на 375. */
+.slot-parts { display: flex; flex-direction: column; gap: var(--space-12); }
+.slot-part-label { margin: 0 0 6px; font-size: 12px; color: var(--text-faint); }
+.slot-grid.slot-grid--paper, .pa-chips-line.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; border-bottom: 0; }
+.slot-grid > .ds-chip.pa-chip { width: 100%; min-width: 0; justify-content: center; margin: 0; padding-left: 4px; padding-right: 4px; }
 
 /* ── Голос Здорового Взрослого (HealthyVoice) ────────────────────────────── */
 /* Вставка мха со знаком группы «здоровые» колонкой слева: ответ в раскрытой записи ленты и пример на

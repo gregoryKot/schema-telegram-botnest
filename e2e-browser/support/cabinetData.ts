@@ -8,7 +8,7 @@ import type { UserTask } from '../../shared/src/apiTypes';
 import type { ClientConceptualization } from '../../webapp/src/api.types';
 import { CABINET_FIXTURES, OFFLINE_CLIENT } from './therapistCabinet';
 
-const id = OFFLINE_CLIENT.telegramId;
+const ref = OFFLINE_CLIENT.urlCode; // адрес клиента в пути — код карточки (Т8)
 const T = '2026-11-01T09:00:00.000Z';
 
 export const DATA_TASK_TEXT = 'Записать три ситуации, где включается Критик';
@@ -22,7 +22,7 @@ export const CABINET_DATA_SEED: Record<
   string,
   (c: string) => { path: string; body: object }
 > = {
-  [`GET /api/therapy/tasks/client/${id}`]: (c) => ({
+  [`GET /api/therapy/tasks/client/${ref}`]: (c) => ({
     path: '/api/therapy/tasks',
     body: {
       clientId: c,
@@ -31,7 +31,7 @@ export const CABINET_DATA_SEED: Record<
       dueDate: '2099-01-10',
     },
   }),
-  [`GET /api/therapy/notes/${id}`]: (c) => ({
+  [`GET /api/therapy/notes/${ref}`]: (c) => ({
     path: `/api/therapy/notes/${c}`,
     body: {
       date: '2026-11-01',
@@ -40,7 +40,7 @@ export const CABINET_DATA_SEED: Record<
       planItemIds: [],
     },
   }),
-  [`GET /api/therapy/notes/${id}/plan-work`]: (c) => ({
+  [`GET /api/therapy/notes/${ref}/plan-work`]: (c) => ({
     path: `/api/therapy/notes/${c}`,
     body: {
       date: '2026-11-01',
@@ -49,11 +49,11 @@ export const CABINET_DATA_SEED: Record<
       planItemIds: [],
     },
   }),
-  [`GET /api/therapy/plan/${id}`]: (c) => ({
+  [`GET /api/therapy/plan/${ref}`]: (c) => ({
     path: '/api/therapy/plan',
     body: { clientIds: [c], rubric: 'between', text: DATA_PLAN_TEXT },
   }),
-  [`GET /api/therapy/conceptualization/${id}`]: (c) => ({
+  [`GET /api/therapy/conceptualization/${ref}`]: (c) => ({
     path: `/api/therapy/conceptualization/${c}`,
     body: { schemaIds: ['defectiveness'], modeIds: ['punitive_critic'] },
   }),
@@ -61,31 +61,23 @@ export const CABINET_DATA_SEED: Record<
 
 const db = 'id строки: его выдаёт база';
 const at = 'время записи';
-const pair = 'номера терапевта и клиента кейса: свои у каждой ручки';
 /** Поля, которые сверка сравнивает по типу (путь: `*` — элемент массива). */
 export const CABINET_DATA_VOLATILE: Record<string, Record<string, string>> = {
-  [`GET /api/therapy/tasks/client/${id}`]: {
+  [`GET /api/therapy/tasks/client/${ref}`]: {
     '*.id': db,
-    '*.userId': pair,
-    '*.assignedBy': pair,
     '*.createdAt': at,
   },
-  [`GET /api/therapy/notes/${id}`]: {
+  [`GET /api/therapy/notes/${ref}`]: {
     'notes.*.id': db,
-    'notes.*.therapistId': pair,
-    'notes.*.clientId': pair,
     'notes.*.createdAt': at,
   },
-  [`GET /api/therapy/plan/${id}`]: {
+  [`GET /api/therapy/plan/${ref}`]: {
     '*.id': db,
-    '*.clientId': pair,
     '*.createdAt': at,
     '*.updatedAt': at,
   },
-  [`GET /api/therapy/conceptualization/${id}`]: {
+  [`GET /api/therapy/conceptualization/${ref}`]: {
     id: db,
-    therapistId: pair,
-    clientId: pair,
     updatedAt: at,
   },
 };
@@ -95,8 +87,6 @@ const notes: TherapistNotesPage = {
   notes: [
     {
       id: 1,
-      therapistId: 2,
-      clientId: id,
       date: '2026-11-01',
       text: DATA_NOTE_TEXT,
       work: [],
@@ -111,7 +101,6 @@ const notes: TherapistNotesPage = {
 const plan: PlanItem[] = [
   {
     id: 1,
-    clientId: String(id),
     rubric: 'between',
     text: DATA_PLAN_TEXT,
     status: 'planned',
@@ -128,8 +117,6 @@ const plan: PlanItem[] = [
 
 const concept: ClientConceptualization = {
   id: 1,
-  therapistId: 2,
-  clientId: id,
   schemaIds: ['defectiveness'],
   modeIds: ['punitive_critic'],
   concernIds: [],
@@ -153,11 +140,10 @@ const concept: ClientConceptualization = {
 
 /** Ответы терапевту поверх CABINET_FIXTURES: те же ручки, но у клиента есть записи. */
 export const CABINET_DATA_FIXTURES: Record<string, unknown> = {
-  [`GET /api/therapy/tasks/client/${id}`]: [
+  [`GET /api/therapy/tasks/client/${ref}`]: [
     {
       id: 1,
-      userId: id,
-      assignedBy: 2,
+      assignedBy: 'therapist',
       type: 'custom',
       text: DATA_TASK_TEXT,
       targetDays: null,
@@ -169,11 +155,11 @@ export const CABINET_DATA_FIXTURES: Record<string, unknown> = {
       createdAt: T,
     } satisfies UserTask,
   ],
-  [`GET /api/therapy/notes/${id}`]: notes,
+  [`GET /api/therapy/notes/${ref}`]: notes,
   // Записи без отмеченных пунктов плана сервер в «над чем работали» не отдаёт.
-  [`GET /api/therapy/notes/${id}/plan-work`]: { entries: [] },
-  [`GET /api/therapy/plan/${id}`]: plan,
-  [`GET /api/therapy/conceptualization/${id}`]: concept,
+  [`GET /api/therapy/notes/${ref}/plan-work`]: { entries: [] },
+  [`GET /api/therapy/plan/${ref}`]: plan,
+  [`GET /api/therapy/conceptualization/${ref}`]: concept,
 };
 
 /** Все ручки карточки: пустые из CABINET_FIXTURES, поверх — с данными. */

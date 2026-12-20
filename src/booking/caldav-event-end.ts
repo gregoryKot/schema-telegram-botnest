@@ -8,7 +8,7 @@ const HOUR_MS = 60 * 60_000;
 const DAY_MS = 24 * HOUR_MS;
 
 // dur-value: P{n}W либо P{n}D[T{n}H{n}M{n}S] либо PT…; знак «-» не принимается.
-const DURATION_RE =
+export const DURATION_RE =
   /^\+?P(?:(\d+)W|(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?)$/;
 
 /** Длительность iCal: дни (W×7 + D, номинальные) и точная часть H/M/S в мс;

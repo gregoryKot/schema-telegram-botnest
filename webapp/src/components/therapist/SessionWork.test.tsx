@@ -6,7 +6,6 @@ import { MemoryRouter } from 'react-router-dom';
 import { useRef } from 'react';
 import { useNoteComposer } from '../../../../shared/src/therapy/useNoteComposer';
 import type { TherapistNote } from '../../../../shared/src/apiTypes';
-import type { UserId } from '../../../../shared/src/userId';
 import type { SessionWorkItem } from '../../../../shared/src/therapy/sessionWork/types';
 import { ClientSessionsTab } from './ClientSessionsTab';
 import { makeClientDetail } from './clientDetail.test-helpers';
@@ -26,14 +25,12 @@ vi.mock('../../api', async (orig) => {
 
 const create = vi.fn(
   async (
-    clientId: UserId,
+    _clientId: string,
     date: string,
     text: string,
     work: SessionWorkItem[],
   ): Promise<TherapistNote> => ({
     id: 9,
-    therapistId: 1,
-    clientId,
     date,
     text,
     work,
@@ -43,7 +40,7 @@ const create = vi.fn(
 const onWorkSaved = vi.fn();
 
 function Tab({ modeIds = ['vulnerable_child'] }: { modeIds?: string[] }) {
-  const ref = useRef<UserId | null>(7);
+  const ref = useRef<string | null>('aaaaaaah');
   const notes = useNoteComposer(ref, { create, remove: vi.fn(), onWorkSaved });
   return (
     <ClientSessionsTab

@@ -79,8 +79,7 @@ export interface PracticePlan {
 
 export interface UserTask {
   id: number;
-  userId: UserId;
-  assignedBy: UserId | null;
+  assignedBy: UserId | null; // null — своя цель; от терапевта — 'therapist' (его id не отдаётся, Т8)
   type: string;
   text: string;
   targetDays: number | null;
@@ -99,7 +98,7 @@ export interface TherapyRelationInfo {
   role: 'therapist' | 'client';
   status: string;
   partnerName: string | null;
-  partnerId: UserId | null;
+  therapistChatUrl?: string | null; // клиенту при активной связи — чат с терапевтом; null — нет Telegram
   code: string;
   nextSession: string | null;
   meetingDays?: number[]; // клиенту — для upcomingSession; нет у старого кэша
@@ -110,7 +109,6 @@ export interface TherapyRelationInfo {
 
 /** Строка GET /api/therapy/former-clients: клиент, отключившийся от терапевта сам (записи — только чтение). */
 export interface FormerClient {
-  telegramId: UserId; // id клиента, как у активных (TherapyClientSummary.telegramId)
   urlCode: string;
   name: string | null;
   clientAlias: string | null;
@@ -124,8 +122,6 @@ export interface FormerClientsResponse {
 
 export interface TherapistNote {
   id: number;
-  therapistId: UserId;
-  clientId: UserId;
   date: string;
   text: string;
   work?: SessionWorkItem[]; // «Что делали» (#1330); у старых записей и чужих клиентов поля нет

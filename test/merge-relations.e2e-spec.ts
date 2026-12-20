@@ -13,6 +13,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { INestApplication } from '@nestjs/common';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
+import { cardIds } from './e2e-support/card-ids';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 import { MergeService } from '../src/auth/merge.service';
 import { PairsService } from '../src/bot/pairs.service';
@@ -85,8 +86,9 @@ describeOnRealDb(
         where: { therapistId, clientId, status: 'active' },
       });
     const clientsOf = async (therapistId: bigint) =>
-      (await app.get(TherapyRelationsService).getClients(therapistId)).map(
-        (c) => String(c.telegramId),
+      cardIds(
+        prisma,
+        await app.get(TherapyRelationsService).getClients(therapistId),
       );
     const partnersOf = async (userId: bigint) =>
       (await app.get(PairsService).getUserPairs(userId))

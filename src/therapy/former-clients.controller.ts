@@ -13,6 +13,7 @@ import {
   type AuthRequest,
 } from '../api/request-utils';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
+import { FormerClientRefGuard } from './client-ref.guard';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccountService } from '../bot/account.service';
 import { TherapyRelationsService } from './therapy-relations.service';
@@ -32,7 +33,7 @@ const parseId = (raw: string): number => parseIdShared(raw, { int32: true });
 // ручка не зовёт ClientData/Diary-сервисы. Чужой терапевт и не-бывший клиент —
 // 404 (assertFormerClient внутри assertHasClient(…, former)).
 @Controller('api/therapy/former-clients')
-@UseGuards(TelegramAuthGuard)
+@UseGuards(TelegramAuthGuard, FormerClientRefGuard)
 export class FormerClientsController {
   constructor(
     private readonly prisma: PrismaService,
@@ -99,18 +100,16 @@ export class FormerClientsController {
     @Param('clientId') c: string,
     @Param('mapId') mapId: string,
   ) {
-    const k = await this.key(req, c);
-    const map = await this.modeMaps
-      .getModeMap(k.therapistId, parseId(mapId), true)
-      .catch((e: unknown) => {
-        if (e instanceof Error && e.message === 'Not found')
-          throw new NotFoundException();
-        throw e;
-      });
+    const { therapistId: tid, clientId: cid } = await this.key(req, c);
+    const id = parseId(mapId);
     // Карта другого клиента этого терапевта по чужому :clientId не открывается.
-    if (String((map as { clientId: bigint }).clientId) !== String(k.clientId))
-      throw new NotFoundException();
-    return map;
+    const own = await this.modeMaps.listModeMaps(tid, cid, true);
+    if (!own.some((m) => m.id === id)) throw new NotFoundException();
+    return this.modeMaps.getModeMap(tid, id, true).catch((e: unknown) => {
+      if (e instanceof Error && e.message === 'Not found')
+        throw new NotFoundException();
+      throw e;
+    });
   }
 
   @Get(':clientId/plan')

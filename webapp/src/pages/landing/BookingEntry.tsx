@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { linkBtn } from '../../components/booking/linkButtonStyle';
 import { SlotsLoadingNote } from '../../components/booking/SlotsLoadingNote';
+import { TelegramWriteNote } from '../../components/booking/TelegramWriteNote';
 import { trackGoalOnce } from '../../lib/metrika';
 import { BookingForm } from './BookingForm';
 import { TG_URL } from './constants';
@@ -10,12 +11,12 @@ import { OPERATOR_EMAIL } from '../../legal/operator';
 // посетитель не открыл расписание — в главный чанк сайта он не попадает.
 const BookingPicker = lazy(() => import('../../components/BookingPicker').then((m) => ({ default: m.BookingPicker })));
 
-function NoSlotsNote({ onWrite }: { onWrite: () => void }) {
+function NoSlotsNote({ onForm }: { onForm: () => void }) {
   return (
-    <p style={{ fontSize: 15, color: 'var(--text-sub)', lineHeight: 1.7, margin: 0 }}>
-      Открытого времени сейчас нет. Напишите мне – подберём вместе.{' '}
-      <button type="button" onClick={onWrite} style={linkBtn}>Написать →</button>
-    </p>
+    <>
+      <TelegramWriteNote lead="Открытого времени сейчас нет." />
+      <button type="button" className="bk-link" onClick={onForm} style={{ ...linkBtn, display: 'block', fontSize: 14, marginTop: 8 }}>Или оставить заявку →</button>
+    </>
   );
 }
 
@@ -28,10 +29,9 @@ export function BookingEntry() {
   const [mode, setMode] = useState<'write' | 'slots'>('write');
 
   if (mode === 'slots') {
-    const toWrite = () => setMode('write');
     return (
       <Suspense fallback={<SlotsLoadingNote />}>
-        <BookingPicker onWriteInstead={toWrite} fallback={<NoSlotsNote onWrite={toWrite} />} />
+        <BookingPicker writeInstead fallback={<NoSlotsNote onForm={() => setMode('write')} />} />
       </Suspense>
     );
   }

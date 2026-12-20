@@ -3,13 +3,12 @@
 // ⌘K и экспорт концептуализации. QA 2026-11: сайдбар резал имя `slice(0, 2)`
 // («Анна Крылова» → «АН»), а три правильные копии жили по модулям; клиент без
 // имени звался «#123» в двух местах и «ID 123» в трёх.
-import type { UserId } from '../userId';
 
-/** Что нужно от клиента для подписи: псевдоним терапевта, имя из аккаунта, id. */
+/** Что нужно от клиента для подписи: псевдоним терапевта, имя из аккаунта, код. */
 export interface ClientNameSource {
   clientAlias?: string | null;
   name?: string | null;
-  telegramId: UserId;
+  urlCode: string;
 }
 
 /** Подпись клиента, у которого нет ни псевдонима, ни имени. */
@@ -18,13 +17,9 @@ export const UNNAMED_CLIENT = 'Без имени';
 export const clientOwnName = (c: ClientNameSource): string | null =>
   c.clientAlias?.trim() || c.name?.trim() || null;
 
-/** Псевдоним → имя → «Без имени · 123». Номер различает двух безымянных; у
- *  офлайн-клиента id отрицательный — минус не показываем, как и бэкенд. */
+/** Псевдоним → имя → «Без имени · код». Код различает двух безымянных. */
 export function clientDisplayName(c: ClientNameSource): string {
-  return (
-    clientOwnName(c) ??
-    `${UNNAMED_CLIENT} · ${String(c.telegramId).replace(/^-/, '')}`
-  );
+  return clientOwnName(c) ?? `${UNNAMED_CLIENT} · ${c.urlCode}`;
 }
 
 /** Инициалы для аватара: без имени — «?», а не буквы подписи «Без имени». */

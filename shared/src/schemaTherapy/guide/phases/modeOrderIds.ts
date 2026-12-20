@@ -1,0 +1,23 @@
+/** Режимы раздела «Порядок работы с режимами» (topics.ts → mode_order). */
+export const MODE_ORDER_MODE_IDS: string[] = [
+  'detached_protector',
+  'compliant_surrenderer',
+  'self_aggrandiser',
+  'punitive_critic',
+  'demanding_critic',
+  'vulnerable_child',
+  'angry_child',
+  'impulsive_child',
+  'happy_child',
+  'healthy_adult',
+  'lonely_child',
+  'abandoned_child',
+  'dependent_child',
+  'enraged_child',
+  'undisciplined_child',
+  'attention_seeker',
+  'perfectionistic_oc',
+  'suspicious_oc',
+  'avoidant_protector',
+  'overcontroller',
+];

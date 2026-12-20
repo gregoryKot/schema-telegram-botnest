@@ -4,6 +4,7 @@ import { isActiveToday } from '../../../../shared/src/therapy/clientSheetHelpers
 import { clientAvatarInitials, clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
 import { ROW_SCORE, rowScore } from '../../../../shared/src/search/rankRows';
 import { memoSnippet } from './clientMemoSnippet';
+import { clientRef } from '../../../../shared/src/utils/clientRef';
 import type { TherapyClientSummary } from '../../api';
 import { clientStatus } from '../therapist/rosterOrder';
 import type { CmdMark, CmdRow } from './cmdRow';
@@ -21,11 +22,11 @@ export function clientMark(c: TherapyClientSummary): CmdMark {
 
 export function clientRows({ clients, run, query }: PaletteInput): CmdRow[] {
   return clients.map((c) => ({
-    key: `client:${c.telegramId}`, kind: 'client', group: CLIENTS_GROUP, label: clientDisplayName(c),
+    key: `client:${clientRef(c)}`, kind: 'client', group: CLIENTS_GROUP, label: clientDisplayName(c),
     sub: memoSnippet(clientDisplayName(c), c.memo, query) ?? (isActiveToday(c) ? 'Активность сегодня' : clientStatus(c).label),
     hint: 'Открыть карточку', mark: clientMark(c),
     search: c.memo ? `${clientDisplayName(c)} ${c.memo}` : clientDisplayName(c),
-    action: () => run.client(c.telegramId),
+    action: () => run.client(c.urlCode),
   }));
 }
 
@@ -43,9 +44,9 @@ export function assigneeRows(input: PaletteInput, catalogId: string | null): Cmd
   const { clients, run, query, screenShare } = input;
   if (screenShare) return [];
   const rows = clients.map((c): CmdRow => ({
-    key: `assign:${c.telegramId}`, kind: 'client', group: ASSIGN_GROUP, label: clientDisplayName(c),
+    key: `assign:${clientRef(c)}`, kind: 'client', group: ASSIGN_GROUP, label: clientDisplayName(c),
     sub: 'Открыть лист нового задания', mark: clientMark(c), search: clientDisplayName(c), transient: true,
-    action: () => run.assign(c.telegramId, catalogId),
+    action: () => run.assign(c.urlCode, catalogId),
   }));
   if (query.trim() === '') return rows;
   return rows

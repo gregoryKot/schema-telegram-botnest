@@ -34,7 +34,7 @@ export function SidebarClients({ clients }: { clients: TherapyClientSummary[] })
       {shown.map(c => {
         const name = clientDisplayName(c);
         return (
-          <NavLink key={c.telegramId} to={`/cabinet/${clientRef(c)}`}
+          <NavLink key={c.urlCode} to={`/cabinet/${clientRef(c)}`}
                    className={({ isActive }) => `sb-item sb-client-item${isActive ? ' is-active' : ''}`}>
             <Avatar initials={clientAvatarInitials(c)} className="sb-client-av" />
             <span className="sb-client-name">{name}</span>

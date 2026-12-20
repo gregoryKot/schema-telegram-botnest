@@ -156,7 +156,7 @@ function renderFor(props: Partial<React.ComponentProps<typeof TaskCreateSheet>>)
 describe('TaskCreateSheet — назначение терапевтом (QA 2026-10-26)', () => {
   it('серия на 3 дня сохраняется с верным склонением', async () => {
     mockApi.createTask.mockResolvedValue({ id: 1 });
-    renderFor({ clientId: 42, defaultType: 'tracker_streak' });
+    renderFor({ clientId: 'abcdefgh', defaultType: 'tracker_streak' });
     const days = within(screen.getByRole('radiogroup', { name: 'Цель в днях' }));
     fireEvent.click(days.getByRole('radio', { name: '3 дн' }));
     expect(days.getAllByRole('radio').filter(r => r.getAttribute('aria-checked') === 'true').map(r => r.textContent)).toEqual(['3 дн']);
@@ -167,13 +167,13 @@ describe('TaskCreateSheet — назначение терапевтом (QA 2026
   });
 
   it('клиенту с аккаунтом — «в приложении», без «мини-аппа» и «он»', () => {
-    renderFor({ clientId: 42 });
+    renderFor({ clientId: 'abcdefgh' });
     expect(screen.getByText(/появится у клиента в приложении/)).toBeTruthy();
     expect(screen.queryByText(/мини-апп/)).toBeNull();
   });
 
   it('офлайн-клиенту — честная подпись и только «Своё задание»', () => {
-    renderFor({ clientId: -5 });
+    renderFor({ clientId: 'abcdefgh', clientOffline: true });
     expect(screen.getByText(/Клиент не пользуется приложением/)).toBeTruthy();
     expect(screen.getByText('Своё задание')).toBeTruthy();
     expect(screen.queryByText('Трекер потребностей')).toBeNull();
@@ -186,7 +186,7 @@ describe('TaskCreateSheet — назначение терапевтом (QA 2026
   });
 
   it('шаблон открывает лист с типом и текстом шаблона', () => {
-    renderFor({ clientId: 42, defaultType: 'custom', defaultText: 'Дневник режима: ' });
+    renderFor({ clientId: 'abcdefgh', defaultType: 'custom', defaultText: 'Дневник режима: ' });
     const area = screen.getByPlaceholderText('Например: позвонить другу раз в неделю') as HTMLTextAreaElement;
     expect(area.value).toBe('Дневник режима: ');
   });
@@ -207,7 +207,7 @@ describe('TaskCreateSheet — подпись «Назад» говорит, ку
     const onClose = vi.fn();
     render(
       <MemoryRouter>
-        <TaskCreateSheet clientId={42} clientName="Ольга" onCreated={vi.fn()} onClose={onClose} />
+        <TaskCreateSheet clientId="abcdefgh" clientName="Ольга" onCreated={vi.fn()} onClose={onClose} />
       </MemoryRouter>,
     );
     expect(screen.getByText('Задание · Ольга')).toBeTruthy();

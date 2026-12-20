@@ -15,10 +15,11 @@ interface OverrideRow {
 function makeService(rules: object[], overrides: OverrideRow[]) {
   const prisma = {
     availabilityRule: { findMany: jest.fn(() => Promise.resolve(rules)) },
+    bookingSetting: { findUnique: jest.fn(async () => null) },
     slotOverride: { findMany: jest.fn(() => Promise.resolve(overrides)) },
     booking: { findMany: jest.fn(() => Promise.resolve([])) },
   };
-  const calDav = { getBusyTimes: jest.fn(() => Promise.resolve([])) };
+  const calDav = { getVerifiedBusyTimes: jest.fn(() => Promise.resolve([])) };
   const config = { get: () => undefined } as unknown as ConfigService;
   const service = new SlotService(prisma as never, calDav as never, config);
   return { service, prisma };

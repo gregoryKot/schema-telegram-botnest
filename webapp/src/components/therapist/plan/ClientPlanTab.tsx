@@ -12,7 +12,7 @@ import type { ClientDetail } from '../clientSheetTypes';
 import type { ReferenceItem } from '../../../sections/guide/guideReferenceModel';
 import { useReferenceSheets } from '../../../sections/guide/useReferenceSheets';
 import { CONCEPT_TRACK } from '../guide/useConceptGuide';
-import { guideMarkClient } from '../guide/marks/useClientGuideMarks';
+import { guideMarkClient } from '../guide/marks/useClientGuideMarks'; import { isVirtualClient } from '../clientSheetHelpers';
 import { useLayoutFromUrl } from './planLayoutParam'; import { PlanGoals } from './PlanGoals'; import { PlanChannels } from './PlanChannels';
 import type { PlanLayout } from './PlanLayoutSwitch'; import { PlanStatusLine } from './PlanStatusLine';
 import { makeRenderPlanRow } from './planRows';
@@ -38,9 +38,9 @@ interface Props {
  */
 export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) {
   const tr = useTr();
-  const plan = usePlanItems(selectedClient.telegramId);
-  const path = usePath(selectedClient.telegramId);
-  const work = usePlanWork(selectedClient.telegramId);
+  const plan = usePlanItems(selectedClient.urlCode);
+  const path = usePath(selectedClient.urlCode);
+  const work = usePlanWork(selectedClient.urlCode);
   const texts = useGuide();
   const guide = useReferenceSheets(texts ?? null, tr, guideMarkClient(selectedClient), { track: CONCEPT_TRACK, onAdded: plan.reload });
   const [layout, setLayout] = useState<PlanLayout | null>(useLayoutFromUrl());
@@ -62,8 +62,8 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
       {ready && (
         <PlanStatusLine
           layout={isEmptyPlan(items) ? null : { value: shown, onChange: setLayout }}
-          path={shown === 'phases' ? path : null} onPathRemoved={plan.reload} onRemoveOpen={setRemovingPath}
-          print={path.path && <><PathPrint client={selectedClient} path={path.path} items={items} work={work} /><PathSaveTemplate clientId={selectedClient.telegramId} path={path.path} /></>}
+          path={shown === 'phases' ? path : null} offline={isVirtualClient(selectedClient)} onPathRemoved={plan.reload} onRemoveOpen={setRemovingPath}
+          print={path.path && <><PathPrint client={selectedClient} path={path.path} items={items} work={work} /><PathSaveTemplate clientId={selectedClient.urlCode} path={path.path} /></>}
         />
       )}
       <div className="tcp-blank-col pl-stack">
@@ -84,7 +84,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
             extra={shown === 'phases' && path.path ? (
               <PathDraftEntry
                 path={path.path} items={items}
-                draft={{ clientId: selectedClient.telegramId, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: openConcept, onAdded: plan.reload }}
+                draft={{ clientId: selectedClient.urlCode, modeIds: detail.activeModeIds, schemaIds: detail.activeSchemaIds, onOpen: openSource, onOpenConcept: openConcept, onAdded: plan.reload }}
               />
             ) : undefined}
           />
@@ -97,7 +97,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
       {guide.sheets}
       {assignItem && (
         <TaskCreateSheet
-          clientId={selectedClient.telegramId} clientName={selectedClient.name ?? undefined}
+          clientId={selectedClient.urlCode} clientOffline={selectedClient.offline} clientName={selectedClient.name ?? undefined}
           defaultType="custom" defaultText={assignItem.text}
           onCreated={(task) => { void plan.linkTask(assignItem.id, task.id); detail.onTaskAssigned(); }}
           onClose={() => setAssignItem(null)}

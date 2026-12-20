@@ -1,4 +1,3 @@
-import type { UserId } from './userId';
 export interface Need {
   id: string;
   emoji: string;
@@ -96,8 +95,8 @@ export interface UserProfile {
 // №3). Источник правды — src/therapy/therapy.types.ts на бэке (бэк не может
 // импортировать shared из-за rootDir=src: пара бэк↔shared, меняй оба).
 export interface TherapyClientSummary {
-  telegramId: UserId;
-  urlCode?: string; // постоянный код адреса карточки /cabinet/<код> (utils/clientRef); нет у старого кэша и старого сервера
+  urlCode: string; // ключ клиента на фронте: постоянный код карточки /cabinet/<код> (utils/clientRef)
+  offline?: boolean; // офлайн-карточка без аккаунта (Т8: признак вместо отрицательного id); нет у старого кэша
   name: string | null;
   clientAlias: string | null;
   memo?: string | null; // заметка «О клиенте»; нет у старого сервера

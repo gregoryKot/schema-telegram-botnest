@@ -6,7 +6,7 @@ import type { LandingText } from './booking/landing-price';
 import { homeSeoMiddleware } from './articles/home-seo.middleware';
 import { withLlmsArticles } from './articles/llms-articles';
 import { quizSeoMiddleware } from './quiz/quiz-seo.middleware';
-import { configureInstallSeo } from './infra/install-seo';
+import { configureSitePageSeo } from './infra/site-page-seo';
 import { PRICE_FILE_ROUTES, priceFilesMiddleware } from './infra/price-files';
 import { PRACTICE_ALIAS_HOSTS } from './practice-domain.middleware';
 import {
@@ -26,24 +26,24 @@ export function configureSitePages(
   };
   const html = read('index.html');
 
-  // Страницы визитки на алиасе — свои карточка ссылки и canonical, иначе
-  // Telegram и поисковик склеивают визитку с продуктом.
+  // Страницы визитки на алиасе (и /index.html как «/») — своя карточка ссылки и canonical.
   consumer
     .apply(practiceIndexMiddleware(html, PRACTICE_ALIAS_HOSTS, landingText))
-    .forRoutes(...PRACTICE_PREVIEW_ROUTES);
-  // Главная продукта: текст лендинга в #root для робота без JS (GEO.md);
-  // после practiceIndexMiddleware — главная визитки до сюда не доходит.
+    .forRoutes(...PRACTICE_PREVIEW_ROUTES, {
+      path: '/index.html',
+      method: RequestMethod.GET,
+    });
+  // Главная продукта (текст в #root для робота без JS); визитка сюда не доходит.
   consumer
     .apply(homeSeoMiddleware(html, landingText))
     .forRoutes({ path: '/', method: RequestMethod.GET });
-  // Мини-тесты: title/description/OG и текст теста для поисковика.
   consumer
     .apply(quizSeoMiddleware(html, landingText))
     .forRoutes(
       { path: 'tests', method: RequestMethod.GET },
       { path: 'tests/*path', method: RequestMethod.GET },
     );
-  configureInstallSeo(consumer, html, landingText);
+  configureSitePageSeo(consumer, html, landingText); // /install, /privacy, /offer
   const llms = withLlmsArticles(read('llms.txt')); // разделы статей — из сида
   const files = { '/llms.txt': llms, '/index.html': html };
   consumer

@@ -4,7 +4,6 @@ import type { UserId } from '../../userId';
 /** Отметка раздела справочника у клиента (src/therapy/guide-marks.service.ts, GuideMarkView). */
 export interface GuideMark {
   id: number;
-  clientId: string;
   address: string;
   note: string | null;
   /** Текст раздела на момент отметки: покажется, если раздел переписан. */
@@ -36,7 +35,7 @@ export const createGuideMarksApi = (t: GuideMarksTransport) => ({
     t.get<{ marks: GuideMark[] }>(`${BASE}/${clientId}`),
   /** Кому из клиентов терапевта раздел уже отмечен. */
   getGuideMarkClients: (address: string) =>
-    t.get<{ clientIds: string[] }>(
+    t.get<{ clientCodes: string[] }>(
       `${BASE}?address=${encodeURIComponent(address)}`,
     ),
   /** Повтор того же адреса тому же клиенту правит запись, а не плодит дубль. */
