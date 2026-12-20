@@ -5,7 +5,7 @@
   "commandRunner": {
     "command": "npm --prefix shared test -- src/utils/crisisMarkers.test.ts src/utils/searchNormalize.test.ts"
   },
-  "mutate": ["shared/src/utils/crisisMarkers.ts", "shared/src/utils/searchNormalize.ts"],
+  "mutate": ["shared/src/utils/crisisMarkers.ts", "shared/src/utils/crisisPatternBuilder.ts", "shared/src/utils/searchNormalize.ts"],
   "reporters": ["clear-text", "progress", "html", "json"],
   "htmlReporter": {
     "fileName": "reports/mutation/crisis.html"
