@@ -103,7 +103,7 @@ describe('ProductMetricsService.getMetrics', () => {
       shown: 12,
       hotlineTapped: 3,
       booking: { shown: 5, hotlineTapped: 2 },
-    bot: { shown: 4 },
+      bot: { shown: 4 },
     });
     expect(m.shareResult).toEqual({ ok: 35, fallback: 5 });
     expect(m.outbox).toEqual({ flushes: 8, recovered: 21 });
