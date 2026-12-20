@@ -63,10 +63,10 @@ jobs:
       # процесс не вышел, — сторож ждёт выхода минуту после сводки и роняет
       # шаг. Вывод идёт в лог сразу: прежний `| tail -50` не печатал
       # ничего до выхода процесса, и 2026-10-15 шаг молча висел 27 минут до
-      # отмены джобы (ci-alarm #672). Обычный прогон ~2.5 мин, бюджет — 10.
+      # отмены джобы (ci-alarm #672). Обычный прогон ~2.5 мин, на 1110 спеках до 10; бюджет — 20.
       - name: jest detectOpenHandles (процесс обязан выйти после тестов)
-        timeout-minutes: 13
-        run: node scripts/jest-exit-guard.mjs --budget 600 --exit-grace 60 -- npx jest --detectOpenHandles
+        timeout-minutes: 25
+        run: node scripts/jest-exit-guard.mjs --budget 1200 --exit-grace 60 -- npx jest --detectOpenHandles
 
   # Три прогона webapp — параллельными ячейками matrix: подряд они упирались
   # в timeout 45 мин. shared — маленький пакет, гоняется в одной ячейке.
