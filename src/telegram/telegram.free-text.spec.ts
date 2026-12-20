@@ -41,7 +41,7 @@ function setup() {
     await handler(ctx, next);
     return { ctx, next };
   };
-  return { send, track, fakeBot };
+  return { send, track, fakeBot, botService };
 }
 
 afterEach(() => {
@@ -63,6 +63,13 @@ describe('TelegramService — свободный текст', () => {
     expect(track).toHaveBeenCalledWith(1n, 'crisis_card_shown', {
       surface: 'bot',
     });
+  });
+
+  it('форма обращения не нашлась (сбой БД) — карточка всё равно уходит, на «ты»', async () => {
+    const { send, botService } = setup();
+    botService.getUserSettings.mockRejectedValue(new Error('db down'));
+    const { ctx } = await send(CRISIS);
+    expect(ctx.reply.mock.calls[0][0]).toContain('8-800-100-49-94');
   });
 
   it('кризисная карточка — на каждую фразу, без троттлинга', async () => {
