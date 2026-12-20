@@ -27,7 +27,7 @@ export function crisisCardText(form: AddressForm): string {
 }
 
 export const POINTER_TEXT =
-  'Бот сообщения не читает. Дневники и практики живут в приложении, кнопка ниже откроет его.';
+  'Бот переписку не ведёт. Дневники и практики живут в приложении, кнопка ниже откроет его.';
 
 export interface FreeTextDeps {
   form: (rawId: number | undefined) => Promise<AddressForm>;
