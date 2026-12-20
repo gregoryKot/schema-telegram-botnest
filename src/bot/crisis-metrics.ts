@@ -3,18 +3,17 @@ import type { PrismaService } from '../prisma/prisma.service';
 export interface CrisisMetrics {
   shown: number;
   hotlineTapped: number;
-  /** То же, но только из формы записи на консультацию (surface = booking). */
+  /** То же, но из формы записи на консультацию (surface = booking); bot — текст боту. */
   booking: { shown: number; hotlineTapped: number };
+  bot: { shown: number };
 }
 
-/** Экран формы записи на консультацию (CRISIS_SURFACES) — отдельная строка отчёта. */
 const BOOKING_SURFACE = 'booking';
 
 /**
  * Показы кризисной карточки и нажатия на телефон доверия за период — всего и
- * отдельно из формы записи на консультацию (правило №8): без разбивки не видно,
- * сколько людей пишут о тяжёлом в заявке, а не в дневниках. Фильтр по meta —
- * через Prisma (JSON path), сырого SQL нет.
+ * отдельно из формы записи (правило №8): без разбивки не видно, сколько людей
+ * пишут о тяжёлом в заявке, а не в дневниках. Фильтр по meta — Prisma JSON path.
  */
 export async function countCrisis(
   prisma: Pick<PrismaService, 'analyticsEvent'>,
@@ -28,17 +27,18 @@ export async function countCrisis(
         ...(surface && { meta: { path: ['surface'], equals: surface } }),
       },
     });
-  const [shown, hotlineTapped, bookingShown, bookingTapped] = await Promise.all(
-    [
+  const [shown, hotlineTapped, bookingShown, bookingTapped, botShown] =
+    await Promise.all([
       ev('crisis_card_shown'),
       ev('crisis_hotline_tapped'),
       ev('crisis_card_shown', BOOKING_SURFACE),
       ev('crisis_hotline_tapped', BOOKING_SURFACE),
-    ],
-  );
+      ev('crisis_card_shown', 'bot'),
+    ]);
   return {
     shown,
     hotlineTapped,
     booking: { shown: bookingShown, hotlineTapped: bookingTapped },
+    bot: { shown: botShown },
   };
 }
