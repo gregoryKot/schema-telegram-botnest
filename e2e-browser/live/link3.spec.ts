@@ -163,7 +163,8 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
     });
     expect(
       (await tApi.get(`/api/therapy/tasks/client/${offline.urlCode}`)).status(),
-    ).toBe(403);
+      'удалённый код не находится',
+    ).toBe(404);
   });
 
   test('11. веб-клиент (без Telegram) входит по ссылке-приглашению', async ({
