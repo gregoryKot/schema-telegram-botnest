@@ -1,10 +1,8 @@
 // Экран, где показалась кризисная карточка (meta.surface для crisis_*): только
 // перечислимый источник, без свободного текста (правило №7). Файл — правило №10.
-//   schema       — заметка к схеме;
-//   mode         — заметка к режиму;
+//   schema, mode — заметка к схеме / к режиму;
 //   gratitude    — практика благодарности;
-//   note         — дневниковая заметка;
-//   practice     — упражнение-практика;
+//   note, practice — дневниковая заметка / упражнение-практика;
 //   letter       — письмо себе (упражнение-письмо);
 //   safe_place   — безопасное место;
 //   weekly       — вопрос недели;
@@ -12,7 +10,8 @@
 //   flashcard    — карточки-упражнения (schema flashcard);
 //   task         — своё задание/цель (TaskCreateSheet, тип custom);
 //   phrase_check — «Критик или забота?» (PhraseCheck, RewriteStep, HistoryCard);
-//   booking      — поле «Запрос» и экран «Заявка отправлена» на визитке.
+//   booking      — поле «Запрос» и экран «Заявка отправлена» на визитке;
+//   bot          — свободный текст боту в Telegram.
 export const CRISIS_SURFACES = [
   'schema',
   'mode',
@@ -27,6 +26,7 @@ export const CRISIS_SURFACES = [
   'task',
   'phrase_check',
   'booking',
+  'bot',
 ] as const;
 
 export type CrisisSurface = (typeof CRISIS_SURFACES)[number];

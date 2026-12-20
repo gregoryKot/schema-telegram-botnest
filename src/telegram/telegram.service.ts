@@ -52,6 +52,7 @@ import {
   resolveForm,
 } from './telegram.reply-helpers';
 import { resumePendingPair } from './telegram.pair-resume';
+import { registerFreeText } from './telegram.free-text';
 
 export { WELCOME_TEXT } from './telegram.consent-text';
 
@@ -113,8 +114,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
-    // Sweep expired pair-code entries every 30 min so the in-memory map
-    // doesn't accumulate stale entries from users who never completed consent.
+    // Раз в 30 мин чистим просроченные pair-коды тех, кто не дошёл до согласия.
     setInterval(() => {
       const now = Date.now();
       for (const [uid, entry] of this.pendingPairCodes) {
@@ -144,19 +144,15 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       try {
         const rawId = ctx.from?.id;
         if (!rawId) return;
-        // Канонический номер, а не сырой telegramId: после слияния аккаунтов
-        // данные человека лежат под веб-номером, и registerUser по сырому
-        // номеру завёл бы рядом второй, пустой аккаунт — раздвоение
-        // возвращалось само на следующем /start.
+        // Канонический номер, не сырой telegramId: после слияния данные лежат
+        // под веб-номером, по сырому registerUser завёл бы второй, пустой аккаунт.
         const userId = await this.accountService.canonicalUserId(rawId);
         const existingSettings = await this.botService.getUserSettings(userId);
         const isReturning = !!existingSettings;
         await this.accountService.registerUser(userId, ctx.from?.first_name);
         const payload = readStartPayload(ctx);
-        // Атрибуция посева (src_<slug>) — ровно один раз, при первом
-        // касании нового юзера, ДО гейта согласия (чтобы видеть и конверсию
-        // «переход → принял соглашение»). Возвращающийся по той же ссылке
-        // повторно не считается — isReturning уже вычислен выше.
+        // Атрибуция посева (src_<slug>) — раз, при первом касании нового юзера,
+        // ДО гейта согласия (видна конверсия в согласие); isReturning считан выше.
         const sourceSlug = parseSourceSlug(payload);
         if (sourceSlug && !isReturning) {
           void this.analyticsEvents.track(userId, 'signup_source', {
@@ -209,9 +205,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       }
     });
 
-    // Subscription is hidden until Robokassa's recurring service is live, so this
-    // command currently offers only a one-off donation. Re-add the subscribe
-    // button (SUBSCRIBE_URL) when subscriptions go live.
+    // Подписка скрыта до запуска рекуррентов Robokassa: пока только разовый донат.
     this.bot.command('subscribe', async (ctx) => {
       try {
         await ctx.reply(
@@ -251,8 +245,7 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
           },
         });
       } catch (err) {
-        // If the inline button is rejected (e.g. an invalid URL), still give
-        // a working plain-text link instead of failing silently.
+        // Кнопка отклонена — всё равно даём рабочую ссылку текстом.
         this.logger.error('donate command failed', err);
         await ctx
           .reply(DONATE_FALLBACK, { parse_mode: 'HTML' })
@@ -419,6 +412,13 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
           .reply(`${text}\n\n💛 ${DONATE_URL}`, { parse_mode: 'HTML' })
           .catch(() => null);
       }
+    });
+
+    const { accountService, botService, analyticsEvents } = this;
+    registerFreeText(this.bot, this.logger, {
+      accountService,
+      botService,
+      analytics: analyticsEvents,
     });
 
     setupBotMenu(this.bot, this.logger, this.shutdown.signal);
