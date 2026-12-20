@@ -35,6 +35,9 @@ const shareFails = (page: Page) =>
     navigator.canShare = () => true;
     navigator.share = () =>
       Promise.reject(new DOMException('Share denied', 'NotAllowedError'));
+    // Запись в буфер (запасной путь листа) в headless без жеста — NotAllowedError: глушим.
+    if (navigator.clipboard)
+      navigator.clipboard.writeText = () => Promise.resolve();
   });
 /** Сегодня оценены четыре потребности из пяти: финал трекера — одним ответом. */
 const fourToday = (api: StubApiHandle) =>
