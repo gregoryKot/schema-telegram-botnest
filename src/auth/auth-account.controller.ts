@@ -146,7 +146,7 @@ export class AuthAccountController {
     // там не продлевается. Нативное вебвью остаётся на strict.
     const webappUrl = this.config.getOrThrow<string>('WEBAPP_URL');
     const crossSite = isCrossSiteTelegramLogin(req, webappUrl, dto.platform);
-    setRefreshCookie(res, tokens.refreshToken, 30 * 24 * 3600, crossSite, req);
+    setRefreshCookie(res, tokens.refreshToken, 30 * 24 * 3600, crossSite);
     // Платформа запуска — server-events.constants.ts; track() не бросает.
     const meta = messengerLaunchMeta('telegram', dto.platform);
     void this.analytics.track(null, 'messenger_launch', meta);

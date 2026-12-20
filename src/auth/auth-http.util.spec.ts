@@ -112,7 +112,7 @@ describe('кросс-сайтовая сессия (iframe MAX и Telegram Web)'
 
   it('crossSite → SameSite=none, Partitioned и метка рядом с refresh-кукой', () => {
     const { cookie, clearCookie, res } = makeRes();
-    setRefreshCookie(res, 'tok', 100, true, makeRequest({}));
+    setRefreshCookie(res, 'tok', 100, true);
 
     const partitioned = { sameSite: 'none', secure: true, partitioned: true };
     expect(cookie).toHaveBeenCalledWith(
@@ -125,37 +125,7 @@ describe('кросс-сайтовая сессия (iframe MAX и Telegram Web)'
       'p',
       expect.objectContaining(partitioned),
     );
-    // Метки '1' нет — непартиционированное место не трогаем: там может
-    // лежать strict-сессия сайта в этом же браузере.
     expect(clearCookie).not.toHaveBeenCalled();
-  });
-
-  // Пара до CHIPS и партиционированная — разные куки: без сноса браузер держит
-  // обе refresh-куки и шлёт первой старую, уже ротированную.
-  it('метка до CHIPS (1) → старая пара сносится тем же ответом, раньше новой', () => {
-    const { cookie, clearCookie, res } = makeRes();
-    const req = makeRequest({ cookies: { [CROSS_SITE_COOKIE]: '1' } });
-    setRefreshCookie(res, 'tok', 100, isCrossSiteSession(req), req);
-
-    const legacy = { sameSite: 'none', secure: true, path: '/api/auth' };
-    for (const name of [REFRESH_COOKIE, CROSS_SITE_COOKIE]) {
-      expect(clearCookie).toHaveBeenCalledWith(
-        name,
-        expect.objectContaining(legacy),
-      );
-    }
-    for (const [, opts] of clearCookie.mock.calls)
-      expect(opts).not.toHaveProperty('partitioned');
-    expect(cookie).toHaveBeenCalledWith(
-      REFRESH_COOKIE,
-      'tok',
-      expect.objectContaining({ partitioned: true }),
-    );
-    // Без CHIPS браузер сочтёт обе записи одной кукой: снос обязан идти первым.
-    const lastClear = Math.max(...clearCookie.mock.invocationCallOrder);
-    expect(Math.min(...cookie.mock.invocationCallOrder)).toBeGreaterThan(
-      lastClear,
-    );
   });
 
   it('обычная сессия → strict, метка гасится, а не наследуется', () => {
@@ -179,7 +149,7 @@ describe('кросс-сайтовая сессия (iframe MAX и Telegram Web)'
   });
 
   it('метка читается из запроса — по ней refresh не понижает сессию до strict', () => {
-    for (const mark of ['p', '1']) {
+    for (const mark of ['p']) {
       expect(
         isCrossSiteSession(
           makeRequest({ cookies: { [CROSS_SITE_COOKIE]: mark } }),
@@ -198,7 +168,7 @@ describe('кросс-сайтовая сессия (iframe MAX и Telegram Web)'
   it('ротация сохраняет кросс-сайтовость: что пришло, то и выдаётся', () => {
     const req = makeRequest({ cookies: { [CROSS_SITE_COOKIE]: 'p' } });
     const { cookie, res } = makeRes();
-    setRefreshCookie(res, 'rotated', 100, isCrossSiteSession(req), req);
+    setRefreshCookie(res, 'rotated', 100, isCrossSiteSession(req));
 
     expect(cookie).toHaveBeenCalledWith(
       REFRESH_COOKIE,

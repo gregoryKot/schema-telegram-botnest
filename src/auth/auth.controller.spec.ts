@@ -110,9 +110,6 @@ describe('AuthController.refresh', () => {
     );
   });
 
-  // Сессия до CHIPS (метка '1', пара без Partitioned) на ротации переезжает в
-  // партиционированную пару, старая сносится тем же ответом — иначе браузер
-  // держал бы обе refresh-куки и слал первой старую, уже отозванную.
   it('кросс-сайтовая сессия (метка cookie) переживает ротацию — новая пара SameSite=none, Partitioned', async () => {
     const { auth, mocks } = makeAuth();
     mocks.rotateRefreshToken.mockResolvedValue({
@@ -123,7 +120,7 @@ describe('AuthController.refresh', () => {
     });
     const controller = makeController(auth);
     const req = makeReq({
-      cookies: { [REFRESH_COOKIE]: 'ref-1', [CROSS_SITE_COOKIE]: '1' },
+      cookies: { [REFRESH_COOKIE]: 'ref-1', [CROSS_SITE_COOKIE]: 'p' },
     });
     const { res, mocks: resMocks } = makeRes();
 
@@ -139,10 +136,6 @@ describe('AuthController.refresh', () => {
       CROSS_SITE_COOKIE,
       'p',
       expect.objectContaining(partitioned),
-    );
-    expect(resMocks.clearCookie).toHaveBeenCalledWith(
-      REFRESH_COOKIE,
-      expect.objectContaining({ sameSite: 'none', path: '/api/auth' }),
     );
   });
 
