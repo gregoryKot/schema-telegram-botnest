@@ -358,9 +358,9 @@ describe('e2e: терапевт удаляет клиента (все сцена
       expect(await relCount(A, vid.V1)).toBe(0);
       expect(await data(A, vid.V1)).toEqual(EMPTY);
       expect(await clientIds(A)).not.toContain(ID(vid.V1));
-      expect(
-        (await act(A).get(`/api/therapy/notes/${await ref(A, vid.V1)}`)).status,
-      ).toBe(404);
+      expect((await act(A).get(`/api/therapy/notes/${oldV1}`)).status).toBe(
+        404,
+      );
     });
     it('V2 у A цел целиком, включая задания', async () => {
       expect(await relCount(A, vid.V2)).toBe(1);

@@ -34,7 +34,6 @@ describe('e2e smoke: therapy ownership — after disconnect (PR #66 regression)'
 
   const T3 = 4_000_000_000_000_004n;
   const C2 = 4_000_000_000_000_005n;
-  const C2_ID = Number(C2);
   const ALL_USER_IDS = [T3, C2];
   const WORK_ITEM = {
     id: 'w1',
