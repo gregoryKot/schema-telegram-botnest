@@ -8,6 +8,7 @@ import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
+import { codeFor } from './e2e-support/card-code';
 import { MergeService } from '../src/auth/merge.service';
 import { AccountService } from '../src/bot/account.service';
 
@@ -24,6 +25,9 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
   const C2 = 4_000_000_000_000_074n;
   const T3 = 4_000_000_000_000_075n; // второй аккаунт T1 — для слияния
   const ALL_USER_IDS = [T1, T2, C1, C2, T3];
+  let K1: string; // код карточки C1 у T1; X1 — у T2 (кода нет); N1 — у самого C1
+  let X1: string;
+  let N1: string;
   const ADDRESS = 'mode:vulnerable_child/experiential';
   const mark = { address: ADDRESS, snapshot: 'текст раздела', note: 'у неё' };
 
@@ -60,7 +64,10 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
       await prisma.user.create({ data: { id, role: 'CLIENT' } });
     await connect(T1, C1);
     await connect(T2, C2);
-    const res = await agentAs(T1).put(`/api/therapy/guide-marks/${C1}`, mark);
+    K1 = await codeFor(prisma, T1, C1);
+    X1 = await codeFor(prisma, T2, C1);
+    N1 = await codeFor(prisma, C1, C1);
+    const res = await agentAs(T1).put(`/api/therapy/guide-marks/${K1}`, mark);
     expect(res.status).toBe(200);
     expect(res.body.created).toBe(true);
     markId = res.body.mark.id as number;
@@ -72,7 +79,7 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
   });
 
   it('терапевт видит отметку открытым текстом, в базе текст зашифрован', async () => {
-    const res = await agentAs(T1).get(`/api/therapy/guide-marks/${C1}`);
+    const res = await agentAs(T1).get(`/api/therapy/guide-marks/${K1}`);
     expect(res.status).toBe(200);
     expect(res.body.marks).toEqual([
       expect.objectContaining({ ...mark, id: markId }),
@@ -92,7 +99,7 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
   });
 
   it('повтор того же адреса — правка, не дубль', async () => {
-    const res = await agentAs(T1).put(`/api/therapy/guide-marks/${C1}`, {
+    const res = await agentAs(T1).put(`/api/therapy/guide-marks/${K1}`, {
       ...mark,
       note: 'уточнение',
     });
@@ -107,7 +114,7 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
 
   it('выделенный фрагмент: несколько на адрес, повтор текста — правка, шифруется, чужому — 403', async () => {
     const put = (body: object) =>
-      agentAs(T1).put(`/api/therapy/guide-marks/${C1}`, body);
+      agentAs(T1).put(`/api/therapy/guide-marks/${K1}`, body);
     const frag = { address: ADDRESS, snapshot: 'кусок', fragment: true };
     const a = await put(frag);
     const again = await put({ ...frag, snapshot: ' кусок ', note: 'правка' });
@@ -117,7 +124,7 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
       created: false,
       mark: { id: a.body.mark.id, note: 'правка' },
     });
-    const list = await agentAs(T1).get(`/api/therapy/guide-marks/${C1}`);
+    const list = await agentAs(T1).get(`/api/therapy/guide-marks/${K1}`);
     expect(
       list.body.marks.map((m: { fragment: boolean }) => m.fragment),
     ).toEqual([false, true, true]);
@@ -129,8 +136,8 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
       400,
     );
     expect(
-      (await agentAs(T2).put(`/api/therapy/guide-marks/${C1}`, frag)).status,
-    ).toBe(403);
+      (await agentAs(T2).put(`/api/therapy/guide-marks/${X1}`, frag)).status,
+    ).toBe(404);
     // «уже отмечено» — про раздел целиком, фрагменты его не подменяют
     await prisma.guideMark.deleteMany({
       where: { therapistId: T1, fragmentKey: { not: '' } },
@@ -139,9 +146,9 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
 
   it('чужой терапевт не читает, не пишет и не снимает; «уже отмечено» — только своё', async () => {
     const t2 = agentAs(T2);
-    expect((await t2.get(`/api/therapy/guide-marks/${C1}`)).status).toBe(403);
-    expect((await t2.put(`/api/therapy/guide-marks/${C1}`, mark)).status).toBe(
-      403,
+    expect((await t2.get(`/api/therapy/guide-marks/${X1}`)).status).toBe(404);
+    expect((await t2.put(`/api/therapy/guide-marks/${X1}`, mark)).status).toBe(
+      404,
     );
     expect(
       (await t2.delete(`/api/therapy/guide-marks/items/${markId}`)).status,
@@ -155,9 +162,9 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
 
   it('клиент отметок не видит и не пишет', async () => {
     const c1 = agentAs(C1);
-    expect((await c1.get(`/api/therapy/guide-marks/${C1}`)).status).toBe(403);
-    expect((await c1.put(`/api/therapy/guide-marks/${C1}`, mark)).status).toBe(
-      403,
+    expect((await c1.get(`/api/therapy/guide-marks/${N1}`)).status).toBe(404);
+    expect((await c1.put(`/api/therapy/guide-marks/${N1}`, mark)).status).toBe(
+      404,
     );
   });
 
@@ -171,7 +178,7 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
     ];
     for (const body of bad)
       expect(
-        (await t1.put(`/api/therapy/guide-marks/${C1}`, body)).status,
+        (await t1.put(`/api/therapy/guide-marks/${K1}`, body)).status,
       ).toBe(400);
   });
 
@@ -211,11 +218,11 @@ describe('e2e smoke: отметки «Про клиента» — ownership', ()
     const t1 = agentAs(T1);
     const del = await t1.delete(`/api/therapy/guide-marks/items/${markId}`);
     expect(del.body).toEqual({ ok: true });
-    await t1.put(`/api/therapy/guide-marks/${C1}`, {
+    await t1.put(`/api/therapy/guide-marks/${K1}`, {
       ...mark,
       address: 'technique:chairwork/when',
     });
-    const removed = await t1.delete(`/api/therapy/clients/${C1}`);
+    const removed = await t1.delete(`/api/therapy/clients/${K1}`);
     expect(removed.status).toBeLessThan(300);
     expect(
       await prisma.guideMark.count({
