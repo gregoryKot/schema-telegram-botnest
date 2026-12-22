@@ -26,7 +26,6 @@
 - **Сверите ролики и шаги «значок на экран» на своих телефонах (страница `/install`)?** Простыми словами: ролик и шаги для Яндекс Браузера на Android собраны только по сторонним статьям, Chrome на iPhone и два последних окна Chrome на Android — по справке Google; на устройстве не проверено ничего, кроме листа «Поделиться» Safari и меню Chrome по вашим снимкам. Рекомендация: открыть `schemehappens.ru/install` в каждом браузере, пройти шаги и написать, где пункт называется иначе (`webapp/src/components/installGuide/browserSteps.ts`, ролики — `scripts/install-video/guide.html`). [PR #1649](https://github.com/gregoryKot/schema-telegram-botnest/pull/1649), 2026-11-24.
 - **Добавите scopes приложению Zoom и повторите `/scrub_foreign go`?** Прогон 2026-12-03: Zoom «ошибок 10», список встреч — HTTP 400 код 4711 (у Server-to-Server приложения нет прав). Рекомендация: да — marketplace.zoom.us → Manage → приложение (Server-to-Server OAuth) → Scopes → Add Scopes → Meeting: `meeting:read:meeting:admin`, `meeting:update:meeting:admin`, `meeting:delete:meeting:admin`, `meeting:read:list_meetings:admin` → Done → Continue → Activate (если просит); затем `/scrub_foreign` и `/scrub_foreign go`. Хвост — `docs/open/security.md`. [чат](https://claude.ai/code/session_01DQJAbQz6rtuu4woRJJYaQb) · 2026-12-03
 - **Перевыпустите ключ сообщества VK для канала ЗВ?** Посты во VK стоят с 24.11, в коде регресса нет. Рекомендация: да — VK → сообщество → Управление → Работа с API → создать ключ с правом «Стена», заменить HEALTHY_ADULT_VK_TOKEN в Amvera, проверить `/zv vk`; после выкладки проба `vkChannel` в `/stats` скажет, принят ли ключ. [чат разбора](https://claude.ai/code/session_01DQJAbRuuNJzhPYKLCUFuak), 2026-12-06.
-- **Отправите в Яндекс.Вебмастере на переобход 6 страниц после выкладки этого PR?** Простыми словами: статьи и тесты выпали из поиска, потому что робот попал на перезапуск сайта (код починен), а /privacy и /offer были дублем главной. Рекомендация: да — webmaster.yandex.ru → schemehappens.ru → Индексирование → Переобход страниц → вставить `/privacy`, `/offer`, `/articles`, `/tests/burnout`, `/tests/drives`, `/tests/lonely` (адреса целиком, с `https://schemehappens.ru`) → Отправить; там же «Обход по счётчикам» → Включить (робот узнает новые страницы из Метрики). 14 статей «малоценная или маловостребованная» — оценка Яндекса по спросу, кодом не чинится. [PR #2515](https://github.com/gregoryKot/schema-telegram-botnest/pull/2515) · 2026-12-14
 
 ## Как вести
 
@@ -129,6 +128,7 @@
   - `08.6-maria` — на 1920 справа от колонки 690px вкладок «Режимы»/«Схемы» концептуализации пустое поле: решение по раскладке широкого экрана, не мелочь.
 
 ### P3 — внутреннее, ждёт книг или владельца
+- ⬜ **Включить «Обход по счётчикам» в Яндекс.Вебмастере для schemehappens.ru** — 2026-12-21 инструмент «временно недоступен» у Яндекса (переключатель неактивен), счётчик 109568051 привязан; включить, когда Яндекс починит: webmaster.yandex.ru → schemehappens.ru → Индексирование → Обход по счётчикам. Владелец согласен (2026-12-21).
 - ⬜ **`express` не объявлен в зависимостях корня** — `src/infra/body-parsers.ts:15` импортирует `json, urlencoded` из `express` в рантайме, в `package.json` его нет (держится на hoisting от Nest). Объявить явно.
 - ⬜ **Версия Node нигде не прибита** — нет `engines` и `.nvmrc`, в workflow литерал `node-version: 22` 22 раза, `Dockerfile` — `node:22-slim` без патча и дайджеста, при этом `@types/node` ^26. Один источник версии + типы под рантайм.
 - ⬜ **Сайт собирается без `strict`** — в `webapp/tsconfig.app.json` нет `strict`/`strictNullChecks`/`noImplicitAny`/`useUnknownInCatchVariables`, typed-линта (`no-unsafe-*`) в webapp тоже нет. Включать по флагу с храповиком числа ошибок; объём большой.
@@ -218,6 +218,8 @@
 
 ## Идеи
 
+- **Монетизация кабинета специалиста (идея владельца, 2026-12-22)** — на листе «Специалистам» стоит «Сейчас кабинет бесплатный. О платной подписке сообщим заранее» (`shared/src/therapy/bridge/specialistTexts.ts`); рекуррент Robokassa и `src/subscription/` уже есть, но подписка привязана не к роли. Нужны решения владельца: цена, пробный период, что остаётся бесплатным, оферта для специалистов.
+
 - **Статьи: перелинковка «читать дальше»** — в HTML статьи для робота одна ссылка (`src/articles/article-seo.render.ts`, на экране `webapp/src/pages/ArticleBody.tsx` блока похожих статей тоже нет); Яндекс счёл 14 статей «малоценными или маловостребованными» (Вебмастер, 14.12.2026), ссылки между статьями — обычный способ поднять их вес. Нужна фича на экране, не только в рендере для робота.
 - Точное время выкатки (ровно 20:00 UTC) требует внешнего планировщика: cron бэкенда + токен GitHub с `actions:write` на проде; сейчас довозит первое событие CI после среза (`.github/workflows/release.yml`, `docs/INCIDENTS.md` 2026-12-02).
 - **Справочник: запрос «Образ тела и стыд»** — Симпсон гл. 5, 7 (вариация 9), 10 (упр. 25–28) дают подраздел «образ тела» в статье `eating_disorders` (пачка 5 карты `docs/guide-sources/Симпсон.md`); отдельный запрос заводить со второй книгой по теме. Доказано: `docs/guide-sources/Симпсон.md`, строка «образ тела и стыд».
@@ -255,6 +257,8 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Переобход 6 страниц в Яндекс.Вебмастере** — `/privacy`, `/offer`, `/articles`, `/tests/burnout`, `/tests/drives`, `/tests/lonely` отправлены 2026-12-21 после #2515 (причины выпадения — там же).
+- ✅ **`npm audit`: high в `mysql2` (через `prisma`)** (PR #2555) — GHSA-f763-mv98-7rv9 красил джобу `backend` у любого PR с 2026-12-22; override в `package.json` поднят до `^3.24.7`, в lock — 3.27.0.
 - ✅ **Снять приём числового id в ClientRefGuard** — число в `:clientId` → 404, в теле (`clientId`, `clientIds`) → 400, только код карточки (`client-ref.guard.ts`); e2e и live-смок переведены на коды (`codeFor` в `test/e2e-support/card-ids.ts`); чужой терапевт по коду — 404 вместо 403. PR — этот.
 - ✅ **Бот отвечает на свободный текст в Telegram** — кризисная фраза → карточка с обоими номерами (`telegram.free-text.ts`, событие `crisis_card_shown` surface=bot, строка в /stats), остальное → указатель на приложение раз в 10 минут; детекция — зеркало shared в `src/telegram/crisis-mirror/` (`node scripts/sync-crisis-markers.mjs` после правки `crisisMarkers.ts`).
 - ✅ **ci-alarm #2461, причина 1: `jest --detectOpenHandles` не укладывается в бюджет** — 4 красные ночи из 10, тесты не падают: спеков стало 1110, шаг упирается в `--budget 600` (`.github/workflows/nightly.yml:67-69`). Поднять бюджет и `timeout-minutes` или разбить на `--shard` в matrix.

@@ -29,9 +29,10 @@ export type TherapyNudgePlace =
 
 /** shown — показали; open — открыли лист; book — «Выбрать время на сайте»; write — написали (Telegram/терапевту);
  *  dismiss — «Не сейчас» у карточки по сигналу или «Скрыть» у постоянной (home_card, practice);
- *  session — «Ближайшая встреча» у своего терапевта без канала связи (лист «Терапевт рядом», U4). */
+ *  session — «Ближайшая встреча» у своего терапевта без канала связи (лист «Терапевт рядом», U4);
+ *  specialist — «Специалист» на постоянной карточке: открыли лист с заявкой на кабинет. */
 export type TherapyNudgeAction =
-  'shown' | 'open' | 'book' | 'write' | 'dismiss' | 'session';
+  'shown' | 'open' | 'book' | 'write' | 'dismiss' | 'session' | 'specialist';
 
 /** Что вызвало карточку по сигналу; у остальных мест — none или без поля. */
 export type TherapyNudgeTrigger =

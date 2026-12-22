@@ -82,3 +82,11 @@
 }
 /* Ввод кода от терапевта под действиями листа «Поговорить с кем-то». */
 .th-talk-code { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--panel-line); }
+
+/* Вход «Специалист» на карточке и лист «Специалистам» (SpecialistEntry, SpecialistSheet). */
+.th-card .th-back.th-spec-btn { margin-left: auto; padding: 0 4px; font-weight: 400; font-size: 12px; color: var(--text-faint); text-decoration: underline; text-underline-offset: 3px; }
+.th-spec-block { display: flex; flex-direction: column; gap: 12px; margin-top: 28px; }
+.th-spec-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.th-spec-points > li { display: flex; flex-direction: column; gap: 2px; max-width: 65ch; font-size: 14px; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
+.th-spec-points strong { font-weight: 600; color: var(--text); }
+.th-spec-free { margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--panel-line); max-width: 65ch; font-size: 14px; line-height: 1.5; color: var(--text); }

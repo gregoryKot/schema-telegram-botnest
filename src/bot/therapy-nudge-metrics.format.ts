@@ -19,6 +19,8 @@ export interface TherapyNudgeMetrics {
   dismiss: number;
   /** Свой терапевт без канала связи: перешли к ближайшей встрече. */
   session: number;
+  /** «Специалист» на карточке: открыли лист с заявкой на кабинет. */
+  specialist: number;
   /** Заявок с формы знакомства, пришедших из приложения. */
   introFromApp: number;
   /** Записей на слот, пришедших из приложения. */
@@ -84,6 +86,9 @@ export function formatTherapyNudge(m: TherapyNudgeMetrics): string {
     m.write > 0 ? `нажали «написать» ${m.write}` : null,
     m.dismiss > 0 ? `скрыли карточку ${m.dismiss}` : null,
     m.session > 0 ? `перешли к встрече со своим терапевтом ${m.session}` : null,
+    m.specialist > 0
+      ? `открыли рассказ о кабинете для специалистов ${m.specialist}`
+      : null,
   ].filter((s): s is string => s !== null);
 
   const lines: string[] = [];
