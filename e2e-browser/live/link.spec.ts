@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { USERS, login, apiAs, failOnPageError } from './helpers';
+import { clientCode } from './clientCode';
 import { dismissReminderHint } from './disclaimer';
 
 // Живой проход связи клиент↔терапевт на настоящем бэкенде и живом Postgres.
@@ -95,15 +96,14 @@ test.describe.serial('связь клиент↔терапевт', () => {
     expect(
       clients.map((x: { clientAlias: string | null }) => x.clientAlias),
     ).toContain('Мария К.');
-    const data = await api.get(`/api/therapy/client-data/${USERS.C}`);
+    const code = await clientCode();
+    const data = await api.get(`/api/therapy/client-data/${code}`);
     expect(data.status()).toBe(200);
-    // Второй терапевт без связи — 403.
+    // Второй терапевт без связи: чужой код — 404, как выдуманный.
     const other = await apiAs(USERS.T2);
-    expect(
-      (await other.get(`/api/therapy/client-data/${USERS.C}`)).status(),
-    ).toBe(403);
-    expect((await other.get(`/api/therapy/notes/${USERS.C}`)).status()).toBe(
-      403,
+    expect((await other.get(`/api/therapy/client-data/${code}`)).status()).toBe(
+      404,
     );
+    expect((await other.get(`/api/therapy/notes/${code}`)).status()).toBe(404);
   });
 });

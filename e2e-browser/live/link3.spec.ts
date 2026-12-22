@@ -9,6 +9,7 @@ import {
   nullBody,
   ensureConnected,
 } from './helpers';
+import { clientCode } from './clientCode';
 import { openCabinetDisclaimerFree } from './disclaimer';
 
 // Продолжение link2.spec: повторное подключение, удаление терапевтом,
@@ -22,9 +23,10 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
     // Сценарий самодостаточен: связь, заметка терапевта, затем разрыв через API —
     // и подключение заново кодом через интерфейс.
     await ensureConnected();
+    const code = await clientCode();
     expect(
       (
-        await tApi.post(`/api/therapy/notes/${USERS.C}`, {
+        await tApi.post(`/api/therapy/notes/${code}`, {
           data: { date: '2026-11-01', text: 'Заметка до отвязки' },
         })
       ).status(),
@@ -39,7 +41,7 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
     await c.getByRole('button', { name: 'Подключиться' }).click();
     await expect(c.getByText('Отключиться от терапевта')).toBeVisible();
     const notes = await (
-      await tApi.get(`/api/therapy/notes/${USERS.C}`)
+      await tApi.get(`/api/therapy/notes/${await clientCode()}`)
     ).json();
     expect(notes.notes).toEqual(
       expect.arrayContaining([
@@ -59,6 +61,7 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
   }) => {
     failOnPageError(t);
     await ensureConnected();
+    const code = await clientCode();
     await login(t, USERS.T);
     await openCabinetDisclaimerFree(t);
     // После повторного подключения новым кодом псевдонима «Мария К.» нет — карточка по имени аккаунта.
@@ -86,9 +89,7 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
         }[]
       ).map((x) => x.clientAlias),
     ).not.toContain('Мария К.');
-    expect((await tApi.get(`/api/therapy/notes/${USERS.C}`)).status()).toBe(
-      403,
-    );
+    expect((await tApi.get(`/api/therapy/notes/${code}`)).status()).toBe(404);
     const cApi = await apiAs(USERS.C);
     expect(
       await nullBody(await cApi.get('/api/therapy/relation')),

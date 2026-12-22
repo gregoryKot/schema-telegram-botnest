@@ -10,6 +10,7 @@ import {
   ensureConnected,
   tomorrow,
 } from './helpers';
+import { clientCode } from './clientCode';
 import { openCabinetDisclaimerFree } from './disclaimer';
 import { activeTask, doneTask, openClientTasks } from '../support/clientTasks';
 
@@ -25,12 +26,13 @@ test.describe.serial('связь: жизненный цикл', () => {
     failOnPageError(c);
     const cApi = await apiAs(USERS.C);
     const tApi = await apiAs(USERS.T);
+    const code = await clientCode();
     const created = await cApi.post('/api/diary/gratitude', {
       data: { date: tomorrow(1 + (Date.now() % 300)), items: ['тёплое утро'] },
     });
     expect(created.status(), 'запись благодарности создана').toBe(201);
     let diary = await (
-      await tApi.get(`/api/therapy/client/${USERS.C}/diary`)
+      await tApi.get(`/api/therapy/client/${code}/diary`)
     ).json();
     expect(diary.length, 'по умолчанию терапевт видит дневник').toBeGreaterThan(
       0,
@@ -45,11 +47,8 @@ test.describe.serial('связь: жизненный цикл', () => {
     await expect
       .poll(
         async () =>
-          (
-            await (
-              await tApi.get(`/api/therapy/client/${USERS.C}/diary`)
-            ).json()
-          ).length,
+          (await (await tApi.get(`/api/therapy/client/${code}/diary`)).json())
+            .length,
         { timeout: 10_000 },
       )
       .toBe(0);
@@ -62,17 +61,12 @@ test.describe.serial('связь: жизненный цикл', () => {
     await expect
       .poll(
         async () =>
-          (
-            await (
-              await tApi.get(`/api/therapy/client/${USERS.C}/diary`)
-            ).json()
-          ).length,
+          (await (await tApi.get(`/api/therapy/client/${code}/diary`)).json())
+            .length,
         { timeout: 10_000 },
       )
       .toBeGreaterThan(0);
-    diary = await (
-      await tApi.get(`/api/therapy/client/${USERS.C}/diary`)
-    ).json();
+    diary = await (await tApi.get(`/api/therapy/client/${code}/diary`)).json();
     expect(diary[0]).toMatchObject({ type: 'gratitude' });
   });
 
@@ -81,6 +75,7 @@ test.describe.serial('связь: жизненный цикл', () => {
     browser,
   }) => {
     failOnPageError(t);
+    const code = await clientCode();
     await login(t, USERS.T);
     await openCabinetDisclaimerFree(t);
     await t.locator('.tc-name', { hasText: /Мария/ }).first().click();
@@ -94,7 +89,7 @@ test.describe.serial('связь: жизненный цикл', () => {
     await expect
       .poll(async () => {
         const tasks = await (
-          await tApi.get(`/api/therapy/tasks/client/${USERS.C}`)
+          await tApi.get(`/api/therapy/tasks/client/${code}`)
         ).json();
         const mine = tasks.find(
           (x: { text: string }) => x.text === 'Записать три благодарности',
@@ -124,7 +119,7 @@ test.describe.serial('связь: жизненный цикл', () => {
     await expect
       .poll(async () => {
         const tasks = await (
-          await tApi.get(`/api/therapy/tasks/client/${USERS.C}`)
+          await tApi.get(`/api/therapy/tasks/client/${code}`)
         ).json();
         return tasks.find((x: { id: number }) => x.id === taskId)?.done;
       })
@@ -185,9 +180,10 @@ test.describe.serial('связь: жизненный цикл', () => {
     failOnPageError(c);
     const tApi = await apiAs(USERS.T);
     await ensureConnected();
+    const code = await clientCode();
     expect(
       (
-        await tApi.post(`/api/therapy/notes/${USERS.C}`, {
+        await tApi.post(`/api/therapy/notes/${code}`, {
           data: { date: '2026-11-01', text: 'Заметка до отвязки' },
         })
       ).status(),
@@ -206,9 +202,7 @@ test.describe.serial('связь: жизненный цикл', () => {
       await nullBody(await (await apiAs(USERS.C)).get('/api/therapy/relation')),
       'связи нет',
     ).toBe(true);
-    expect((await tApi.get(`/api/therapy/notes/${USERS.C}`)).status()).toBe(
-      403,
-    );
+    expect((await tApi.get(`/api/therapy/notes/${code}`)).status()).toBe(404);
     expect(
       (
         (await (await tApi.get('/api/therapy/clients')).json()) as {
