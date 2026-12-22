@@ -12,7 +12,7 @@ const flat = (kb: {
 
 describe('webApp-кнопки бота ведут в кабинет канонического хоста', () => {
   it('приветствие: кнопка «Открыть» — https://schemehappens.ru/today', () => {
-    const open = flat(buildWelcomeKeyboard() as never).find((b) => b.web_app);
+    const open = flat(buildWelcomeKeyboard()).find((b) => b.web_app);
     expect(open?.web_app?.url).toBe('https://schemehappens.ru/today');
   });
 

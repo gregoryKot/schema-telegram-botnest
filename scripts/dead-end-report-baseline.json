@@ -76,7 +76,7 @@
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); карта из концептуализации шлёт отчёт сама (createConceptMap)"
   },
-  "webapp/src/components/settingsSheet/BecomeTherapistSection.tsx::setReqError": {
+  "webapp/src/components/settingsSheet/TherapistRequestFlow.tsx::setReqError": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger)"
   },

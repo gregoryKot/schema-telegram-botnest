@@ -359,7 +359,7 @@ describe('заглушка браузерного смока ↔ настоящ�
   // Карточка с данными: те же записи заводятся настоящими ручками (CABINET_DATA_SEED).
   it.each(cabinetData)('кабинет с данными: %s', async (key, fixture, tid) => {
     const c = await therapistWithClient(app, prisma, tid, secret());
-    const seed = CABINET_DATA_SEED[key](c.clientId);
+    const seed = CABINET_DATA_SEED[key](c.clientCode);
     const made = await c.post(seed.path, seed.body);
     expect({ key, status: made.status }).toEqual({ key, status: 201 });
     await expectLikeStub(key, fixture, { path: c.pathOf(key), token: c.token });

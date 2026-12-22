@@ -19,6 +19,7 @@ function metrics(over: Partial<TherapyNudgeMetrics> = {}): TherapyNudgeMetrics {
     write: 0,
     dismiss: 0,
     session: 0,
+    specialist: 0,
     introFromApp: 0,
     bookingFromApp: 0,
     ...over,
@@ -178,6 +179,9 @@ describe('formatTherapyNudge', () => {
 
   // U4: свой терапевт без канала — лист ведёт к ближайшей встрече.
   it('переход к встрече со своим терапевтом: число показывается, ноль нет', () => {
+    expect(formatTherapyNudge(metrics({ specialist: 3 }))).toContain(
+      'Открыли рассказ о кабинете для специалистов 3.',
+    );
     expect(formatTherapyNudge(metrics({ session: 2 }))).toContain(
       'Перешли к встрече со своим терапевтом 2.',
     );

@@ -13,6 +13,7 @@ import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
+import { codeFor } from './e2e-support/card-code';
 import {
   BOOKING_CONTACT_MAX,
   BOOKING_MESSAGE_MAX,
@@ -45,7 +46,7 @@ describe('e2e: лимиты текста — один в DTO, превышени
     (n) => 4_200_000_000_000_000n + n,
   );
   const ADMIN = 4_200_000_000_000_005n;
-  const C_ID = Number(C);
+  let C_CODE: string; // код карточки клиента у T
   const ALL = [T, C, U, ADMIN, ...APPLICANTS];
 
   function agentAs(userId: bigint) {
@@ -77,6 +78,7 @@ describe('e2e: лимиты текста — один в DTO, превышени
       code: invite.body.code,
     });
     expect(join.status).toBeLessThan(300);
+    C_CODE = await codeFor(prisma, T, C);
   });
 
   afterAll(async () => {
@@ -88,7 +90,10 @@ describe('e2e: лимиты текста — один в DTO, превышени
   });
 
   describe('заметка терапевта по сессии (POST /api/therapy/notes/:clientId)', () => {
-    const url = `/api/therapy/notes/${C_ID}`;
+    let url = '';
+    beforeAll(() => {
+      url = `/api/therapy/notes/${C_CODE}`;
+    });
 
     it('шесть тысяч знаков (раньше резалось до 5000) читаются обратно целиком', async () => {
       const text = ofLen(6000);
@@ -289,7 +294,10 @@ describe('e2e: лимиты текста — один в DTO, превышени
   });
 
   describe('карты режимов терапевта', () => {
-    const maps = `/api/therapy/mode-maps/${C_ID}`;
+    let maps = '';
+    beforeAll(() => {
+      maps = `/api/therapy/mode-maps/${C_CODE}`;
+    });
 
     it('название: ровно предел — сохранено целиком; предел + 1 — 400 (и при создании, и при переименовании)', async () => {
       const title = ofLen(MODE_MAP_TITLE_MAX);

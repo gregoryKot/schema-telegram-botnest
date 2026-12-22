@@ -73,7 +73,8 @@ export function TherapyCardSkeleton({ target }: { target: TherapyTarget }) {
       <div className="pp-block-head ds-spread__aside"><div className="ds-eyebrow">{t.cardEyebrowCalm}</div></div>
       <div className="th-card-body ds-spread__body"><div className="pp-block-title skel">{glueBridge(t.cardTitleCalm)}</div>
         {sub && <p className="pp-block-text skel">{glue(sub)}</p>}
-        <div className="th-card-acts"><span className="ds-btn th-btn">{target.write ? t.cardWrite : t.cardTalk}</span></div></div>
+        <div className="th-card-acts"><span className="ds-btn th-btn">{target.write ? t.cardWrite : t.cardTalk}</span>
+          {!target.connected && <><span className="th-back">{t.cardHide}</span><span className="th-back th-spec-btn">{t.cardSpecialist}</span></>}</div></div>
     </div>
   );
 }

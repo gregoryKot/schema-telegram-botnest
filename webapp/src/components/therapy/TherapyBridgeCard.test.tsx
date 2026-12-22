@@ -8,6 +8,7 @@ import { plain } from '../../test-support/plainText';
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock('./trackTherapyNudge', () => ({ trackTherapyNudge: track }));
+vi.mock('../../api', () => ({ api: { getTherapistRequest: vi.fn().mockResolvedValue(null) } }));
 
 const renderCard = () => render(<MemoryRouter><TherapyBridgeCard place="practice" /></MemoryRouter>);
 
@@ -28,11 +29,22 @@ describe('TherapyBridgeCard', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
+  it('«Специалист»: событие и лист с рассказом о кабинете, ценой и заявкой', async () => {
+    renderCard();
+    fireEvent.click(screen.getByRole('button', { name: 'Специалист' }));
+    expect(track).toHaveBeenLastCalledWith('practice', 'specialist');
+    const sheet = screen.getByRole('dialog');
+    expect(sheet.textContent).toMatch(/Здесь могут рекомендовать тебя/);
+    expect(sheet.textContent).toMatch(/Сейчас кабинет бесплатный/);
+    expect(await screen.findByRole('button', { name: 'Я психолог — подать заявку' })).toBeTruthy();
+  });
+
   it('терапевт подключён: ссылка на него и своя подпись', () => {
     localStorage.setItem('therapy_contact_url', 'tg://user?id=42');
     localStorage.setItem('therapy_contact_name', 'терапевту');
     renderCard();
     expect(screen.getByText('Терапевт рядом — это как раз повод написать.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Специалист' })).toBeNull();
     const link = screen.getByRole('link', { name: 'Написать терапевту' });
     fireEvent.click(link);
     expect(track).toHaveBeenLastCalledWith('practice', 'write', undefined);

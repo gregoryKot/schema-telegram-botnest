@@ -17,6 +17,7 @@
 // регресс PR #66 mode-maps) — в therapy-ownership-2.e2e-spec.ts, там же
 // отдельная пара пользователей, чтобы не зависеть от порядка тестов здесь.
 import { cardIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -38,8 +39,10 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
   const C1_ID = Number(C1);
   // C2 — клиент без связей: чужой для карты C1; в самом конце файла — клиент T2.
   const C2 = 4_000_000_000_000_006n;
-  const C2_ID = Number(C2);
   const ALL_USER_IDS = [T1, T2, C1, C2];
+  let C1_CODE: string;
+  // Код, которого у этого терапевта нет (чужой клиент): ответ 404.
+  const NO_CODE = 'aaaaaaaa';
 
   beforeAll(async () => {
     ({ app, prisma } = await buildTestApp());
@@ -86,30 +89,31 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     const join = await c1.post('/api/therapy/join', { code: invite.body.code });
     expect(join.status).toBeLessThan(300);
     expect(join.body).toEqual({ ok: true });
+    C1_CODE = await codeFor(prisma, T1, C1);
   });
 
   // ─── Сценарий 1: T1 (активная связь) видит СВОИ данные C1 ────────────────
 
   it('T1 создаёт заметку сессии и карту концептуализации, видит их по GET', async () => {
     const t1 = agentAs(T1);
-    const created = await t1.post(`/api/therapy/notes/${C1_ID}`, {
+    const created = await t1.post(`/api/therapy/notes/${C1_CODE}`, {
       date: '2026-07-20',
       text: 'первая сессия: тревога, избегание',
     });
     expect(created.status).toBeLessThan(300);
 
-    const notes = await t1.get(`/api/therapy/notes/${C1_ID}`);
+    const notes = await t1.get(`/api/therapy/notes/${C1_CODE}`);
     expect(notes.status).toBe(200);
     expect(notes.body.notes).toHaveLength(1);
     expect(notes.body.total).toBe(1);
     expect(notes.body.notes[0].text).toBe('первая сессия: тревога, избегание');
     // Записей без пунктов «Что делали» ручка пунктов не отдаёт.
-    const work = await t1.get(`/api/therapy/notes/${C1_ID}/work`);
+    const work = await t1.get(`/api/therapy/notes/${C1_CODE}/work`);
     expect(work.status).toBe(200);
     expect(work.body.entries).toEqual([]);
 
     const savedConcept = await t1.post(
-      `/api/therapy/conceptualization/${C1_ID}`,
+      `/api/therapy/conceptualization/${C1_CODE}`,
       {
         schemaIds: ['abandonment'],
         earlyExperience: 'ранний опыт клиента',
@@ -117,7 +121,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     );
     expect(savedConcept.status).toBeLessThan(300);
 
-    const concept = await t1.get(`/api/therapy/conceptualization/${C1_ID}`);
+    const concept = await t1.get(`/api/therapy/conceptualization/${C1_CODE}`);
     expect(concept.status).toBe(200);
     expect(concept.body.schemaIds).toEqual(['abandonment']);
     expect(concept.body.earlyExperience).toBe('ранний опыт клиента');
@@ -125,7 +129,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
 
   it('T1 видит client-data C1 (не 403, профиль по умолчанию открыт)', async () => {
     const t1 = agentAs(T1);
-    const data = await t1.get(`/api/therapy/client-data/${C1_ID}`);
+    const data = await t1.get(`/api/therapy/client-data/${C1_CODE}`);
     expect(data.status).toBe(200);
     expect(data.body.mySchemaIds).toEqual([]);
   });
@@ -137,7 +141,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
       play: 9,
     });
     expect(saved.status).toBeLessThan(300);
-    const data = await agentAs(T1).get(`/api/therapy/client-data/${C1_ID}`);
+    const data = await agentAs(T1).get(`/api/therapy/client-data/${C1_CODE}`);
     expect(data.body.childhoodRatings).toEqual({ attachment: 3, play: 9 });
   });
 
@@ -145,15 +149,15 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
   // в client-data своего терапевта (сохранил → нашёл через HTTP).
   it('T1 запрашивает YSQ у C1 → client-data отдаёт ysqRequestPending', async () => {
     const t1 = agentAs(T1);
-    const before = await t1.get(`/api/therapy/client-data/${C1_ID}`);
+    const before = await t1.get(`/api/therapy/client-data/${C1_CODE}`);
     expect(before.body.ysqRequestPending).toBe(false);
-    const req = await t1.post(`/api/therapy/request-ysq/${C1_ID}`, {});
+    const req = await t1.post(`/api/therapy/request-ysq/${C1_CODE}`, {});
     expect(req.status).toBeLessThan(300);
-    const after = await t1.get(`/api/therapy/client-data/${C1_ID}`);
+    const after = await t1.get(`/api/therapy/client-data/${C1_CODE}`);
     expect(after.body.ysqRequestPending).toBe(true);
     // Запрос — задание клиенту (QA 2026-11, К1): его видят и терапевт, и
     // клиент без Telegram; признак выше считается по нему же.
-    const tasks = await t1.get(`/api/therapy/tasks/client/${C1_ID}`);
+    const tasks = await t1.get(`/api/therapy/tasks/client/${C1_CODE}`);
     expect(tasks.body.map((t: { type: string }) => t.type)).toEqual([
       'ysq_test',
     ]);
@@ -164,11 +168,11 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     const task = await t1.post('/api/therapy/tasks', {
       type: 'custom',
       text: 'заполнить дневник схем',
-      clientId: C1_ID,
+      clientId: C1_CODE,
     });
     expect(task.status).toBeLessThan(300);
 
-    const list = await t1.get(`/api/therapy/tasks/client/${C1_ID}`);
+    const list = await t1.get(`/api/therapy/tasks/client/${C1_CODE}`);
     expect(list.status).toBe(200);
     // Плюс задание «пройти тест на схемы» из запроса YSQ шагом выше. Порядок
     // — createdAt desc на живой базе; фейк его не держит, поэтому сортируем.
@@ -179,12 +183,12 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
 
   it('T1 создаёт карту режимов для C1 и видит её в списке', async () => {
     const t1 = agentAs(T1);
-    const createdMap = await t1.post(`/api/therapy/mode-maps/${C1_ID}`, {
+    const createdMap = await t1.post(`/api/therapy/mode-maps/${C1_CODE}`, {
       title: 'Карта T1↔C1',
     });
     expect(createdMap.status).toBeLessThan(300);
 
-    const list = await t1.get(`/api/therapy/mode-maps/${C1_ID}`);
+    const list = await t1.get(`/api/therapy/mode-maps/${C1_CODE}`);
     expect(list.status).toBe(200);
     expect(list.body).toHaveLength(1);
     expect(list.body[0].title).toBe('Карта T1↔C1');
@@ -192,19 +196,19 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
 
   // ─── Сценарий 2: T2 (нет связи с C1) — отказ, чужих данных в теле нет ─────
 
-  it('T2 без связи с C1: GET notes/conceptualization/client-data/tasks/mode-maps → 403', async () => {
+  it('T2 без связи с C1: GET notes/conceptualization/client-data/tasks/mode-maps → 404', async () => {
     const t2 = agentAs(T2);
     const routes = [
-      `/api/therapy/notes/${C1_ID}`,
-      `/api/therapy/notes/${C1_ID}/work`,
-      `/api/therapy/conceptualization/${C1_ID}`,
-      `/api/therapy/client-data/${C1_ID}`,
-      `/api/therapy/tasks/client/${C1_ID}`,
-      `/api/therapy/mode-maps/${C1_ID}`,
+      `/api/therapy/notes/${NO_CODE}`,
+      `/api/therapy/notes/${NO_CODE}/work`,
+      `/api/therapy/conceptualization/${NO_CODE}`,
+      `/api/therapy/client-data/${NO_CODE}`,
+      `/api/therapy/tasks/client/${NO_CODE}`,
+      `/api/therapy/mode-maps/${NO_CODE}`,
     ];
     for (const url of routes) {
       const res = await t2.get(url);
-      expect(res.status).toBe(403);
+      expect(res.status).toBe(404);
       // Тело ответа — только текст ошибки NestJS, не JSON с данными C1.
       expect(JSON.stringify(res.body)).not.toContain('тревога');
       expect(JSON.stringify(res.body)).not.toContain('abandonment');
@@ -220,22 +224,23 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     const asTherapistOnly = [
       () => c1.get('/api/therapy/clients'),
       () => c1.post('/api/therapy/invite'),
-      () => c1.get(`/api/therapy/notes/${C1_ID}`),
-      () => c1.get(`/api/therapy/notes/${C1_ID}/work`),
-      () => c1.get(`/api/therapy/mode-maps/${C1_ID}`),
+      () => c1.get(`/api/therapy/notes/${C1_CODE}`),
+      () => c1.get(`/api/therapy/notes/${C1_CODE}/work`),
+      () => c1.get(`/api/therapy/mode-maps/${C1_CODE}`),
       () => c1.get('/api/therapy/custom-modes'),
       () =>
-        c1.post(`/api/therapy/conceptualization/${C1_ID}/append`, {
+        c1.post(`/api/therapy/conceptualization/${C1_CODE}/append`, {
           modeIds: ['angry_child'],
         }),
       () =>
-        c1.post(`/api/therapy/conceptualization/${C1_ID}/needs`, {
+        c1.post(`/api/therapy/conceptualization/${C1_CODE}/needs`, {
           needLinks: [],
         }),
     ];
     for (const call of asTherapistOnly) {
       const res = await call();
-      expect(res.status).toBe(403);
+      // Роль не пускает (403); ручки с кодом клиента — у клиента такого кода нет (404).
+      expect(res.status).toBe(call.toString().includes('C1_CODE') ? 404 : 403);
     }
   });
 
@@ -262,11 +267,11 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
       await prisma.therapistNote.findMany({ where: { clientId: C1 } })
     ).length;
 
-    const res = await t2.post(`/api/therapy/notes/${C1_ID}`, {
+    const res = await t2.post(`/api/therapy/notes/${NO_CODE}`, {
       date: '2026-07-21',
       text: 'заметка от чужого терапевта',
     });
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(404);
 
     const after = (
       await prisma.therapistNote.findMany({ where: { clientId: C1 } })
@@ -274,7 +279,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     expect(after).toBe(before);
     // Убедимся и через T1: список заметок C1 не пополнился чужой записью.
     const t1 = agentAs(T1);
-    const notes = await t1.get(`/api/therapy/notes/${C1_ID}`);
+    const notes = await t1.get(`/api/therapy/notes/${C1_CODE}`);
     expect(
       notes.body.notes.some(
         (n: { text: string }) => n.text === 'заметка от чужого терапевта',
@@ -287,7 +292,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
   it('T1 дописывает в концептуализацию C1 с холста → GET находит, прежнее на месте', async () => {
     const t1 = agentAs(T1);
     const res = await t1.post(
-      `/api/therapy/conceptualization/${C1_ID}/append`,
+      `/api/therapy/conceptualization/${C1_CODE}/append`,
       {
         modeIds: ['vulnerable_child'],
         modeLinks: [
@@ -301,7 +306,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
       },
     );
     expect(res.status).toBeLessThan(300);
-    const got = await t1.get(`/api/therapy/conceptualization/${C1_ID}`);
+    const got = await t1.get(`/api/therapy/conceptualization/${C1_CODE}`);
     expect(got.body.schemaIds).toEqual(['abandonment', 'defectiveness']);
     expect(got.body.modeIds).toEqual(['vulnerable_child', 'punitive_critic']);
     expect(got.body.earlyExperience).toBe('ранний опыт клиента');
@@ -315,19 +320,19 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     ]);
     // Неизвестная потребность — 400 (DTO), а не тихая запись.
     const bad = await t1.post(
-      `/api/therapy/conceptualization/${C1_ID}/append`,
+      `/api/therapy/conceptualization/${C1_CODE}/append`,
       { schemaLinks: [{ schemaId: 'defectiveness', needIds: ['safety'] }] },
     );
     expect(bad.status).toBe(400);
   });
 
-  it('T2 без связи с C1 не может дописать в концептуализацию — 403, строк не прибавилось', async () => {
+  it('T2 без связи с C1 не может дописать в концептуализацию — 404, строк не прибавилось', async () => {
     const t2 = agentAs(T2);
     const res = await t2.post(
-      `/api/therapy/conceptualization/${C1_ID}/append`,
+      `/api/therapy/conceptualization/${NO_CODE}/append`,
       { modeIds: ['angry_child'], schemaIds: ['mistrust'] },
     );
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(404);
     expect(JSON.stringify(res.body)).not.toContain('abandonment');
     const rows = await prisma.clientConceptualization.findMany({
       where: { clientId: C1 },
@@ -335,24 +340,24 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     expect(rows.map((r) => r.therapistId)).toEqual([T1]);
     // Концептуализация T1 не пополнилась чужим режимом.
     const got = await agentAs(T1).get(
-      `/api/therapy/conceptualization/${C1_ID}`,
+      `/api/therapy/conceptualization/${C1_CODE}`,
     );
     expect(got.body.modeIds).not.toContain('angry_child');
   });
 
-  it('«Убрать из концептуализации»: T2 без связи — 403, T1 снимает → GET не находит', async () => {
+  it('«Убрать из концептуализации»: T2 без связи — 404, T1 снимает → GET не находит', async () => {
     const t2 = await agentAs(T2).post(
-      `/api/therapy/conceptualization/${C1_ID}/remove`,
+      `/api/therapy/conceptualization/${NO_CODE}/remove`,
       { modeIds: ['vulnerable_child'] },
     );
-    expect(t2.status).toBe(403);
+    expect(t2.status).toBe(404);
     const t1 = agentAs(T1);
     const res = await t1.post(
-      `/api/therapy/conceptualization/${C1_ID}/remove`,
+      `/api/therapy/conceptualization/${C1_CODE}/remove`,
       { modeIds: ['vulnerable_child'] },
     );
     expect(res.status).toBeLessThan(300);
-    const got = await t1.get(`/api/therapy/conceptualization/${C1_ID}`);
+    const got = await t1.get(`/api/therapy/conceptualization/${C1_CODE}`);
     expect(got.body.modeIds).toEqual(['punitive_critic']);
   });
 
@@ -360,7 +365,8 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
   // POST conceptualization/:clientId/needs: колесо целиком (replace); полное
   // сохранение вкладки его не трогает; клиенту в my-concept оно не уходит.
 
-  const NEEDS_URL = `/api/therapy/conceptualization/${C1_ID}/needs`;
+  const needsUrl = (code = C1_CODE) =>
+    `/api/therapy/conceptualization/${code}/needs`;
   const WHEEL = [
     {
       needId: 'attachment',
@@ -372,8 +378,8 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
 
   it('T1 сохраняет колесо потребностей C1 → GET находит, остальные поля на месте', async () => {
     const t1 = agentAs(T1);
-    const before = await t1.get(`/api/therapy/conceptualization/${C1_ID}`);
-    const res = await t1.post(NEEDS_URL, {
+    const before = await t1.get(`/api/therapy/conceptualization/${C1_CODE}`);
+    const res = await t1.post(needsUrl(), {
       // Лишние поля режет whitelist: и в теле, и в записи, и во вложенных объектах.
       goals: 'эта ручка поля не пишет',
       needLinks: [
@@ -383,7 +389,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     });
     expect(res.status).toBeLessThan(300);
     expect(res.body.needLinks).toEqual(WHEEL);
-    const got = await t1.get(`/api/therapy/conceptualization/${C1_ID}`);
+    const got = await t1.get(`/api/therapy/conceptualization/${C1_CODE}`);
     expect(got.body.needLinks).toEqual(WHEEL);
     // Колесо — единственное, что изменилось: поля, связи и история прежние.
     expect({ ...got.body, needLinks: [], updatedAt: null }).toEqual({
@@ -397,11 +403,11 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
   it('колесо — replace: запись с меньшим набором убирает прежние значения', async () => {
     const t1 = agentAs(T1);
     const next = [{ needId: 'attachment', ratings: { now: 8 }, notes: {} }];
-    expect((await t1.post(NEEDS_URL, { needLinks: next })).status).toBe(201);
-    const got = await t1.get(`/api/therapy/conceptualization/${C1_ID}`);
+    expect((await t1.post(needsUrl(), { needLinks: next })).status).toBe(201);
+    const got = await t1.get(`/api/therapy/conceptualization/${C1_CODE}`);
     expect(got.body.needLinks).toEqual(next);
     // Вернули полное колесо — для сценариев ниже.
-    await t1.post(NEEDS_URL, { needLinks: WHEEL });
+    await t1.post(needsUrl(), { needLinks: WHEEL });
   });
 
   it('колесо: оценка 11, дробная, неизвестная потребность, шесть записей — 400, колесо прежнее', async () => {
@@ -420,20 +426,20 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
       { needLinks: Array.from({ length: 6 }, () => link({})) },
     ];
     for (const body of bodies)
-      expect((await t1.post(NEEDS_URL, body)).status).toBe(400);
-    const got = await t1.get(`/api/therapy/conceptualization/${C1_ID}`);
+      expect((await t1.post(needsUrl(), body)).status).toBe(400);
+    const got = await t1.get(`/api/therapy/conceptualization/${C1_CODE}`);
     expect(got.body.needLinks).toEqual(WHEEL);
   });
 
   it('полное сохранение концептуализации колесо не трогает (и с needLinks в теле)', async () => {
     const t1 = agentAs(T1);
-    const saved = await t1.post(`/api/therapy/conceptualization/${C1_ID}`, {
+    const saved = await t1.post(`/api/therapy/conceptualization/${C1_CODE}`, {
       triggers: 'критика на работе',
       needLinks: [],
     });
     expect(saved.status).toBeLessThan(300);
     expect(saved.body.needLinks).toEqual(WHEEL);
-    const got = await t1.get(`/api/therapy/conceptualization/${C1_ID}`);
+    const got = await t1.get(`/api/therapy/conceptualization/${C1_CODE}`);
     expect(got.body.triggers).toBe('критика на работе');
     expect(got.body.needLinks).toEqual(WHEEL);
     // История версий колесо не несёт.
@@ -441,24 +447,24 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
       expect(snap).not.toHaveProperty('needLinks');
   });
 
-  it('T2 без связи с C1 не может записать колесо — 403, колесо T1 прежнее, строк не прибавилось', async () => {
-    const res = await agentAs(T2).post(NEEDS_URL, {
+  it('T2 без связи с C1 не может записать колесо — 404, колесо T1 прежнее, строк не прибавилось', async () => {
+    const res = await agentAs(T2).post(needsUrl(NO_CODE), {
       needLinks: [{ needId: 'limits', ratings: { now: 1 }, notes: {} }],
     });
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(404);
     expect(JSON.stringify(res.body)).not.toContain('мама часто уезжала');
     const rows = await prisma.clientConceptualization.findMany({
       where: { clientId: C1 },
     });
     expect(rows.map((r) => r.therapistId)).toEqual([T1]);
     const got = await agentAs(T1).get(
-      `/api/therapy/conceptualization/${C1_ID}`,
+      `/api/therapy/conceptualization/${C1_CODE}`,
     );
     expect(got.body.needLinks).toEqual(WHEEL);
   });
 
   it('клиент C1 в my-concept колесо не получает: ни поля, ни оценок, ни заметок', async () => {
-    const share = `/api/therapy/conceptualization/${C1_ID}/share`;
+    const share = `/api/therapy/conceptualization/${C1_CODE}/share`;
     const on = await agentAs(T1).patch(share, { shared: true });
     expect(on.status).toBe(200);
     const mine = await agentAs(C1).get('/api/therapy/my-concept');
@@ -483,7 +489,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     data: { label: 'Потребности', wheel },
   });
   const c1MapId = async (): Promise<number> =>
-    (await agentAs(T1).get(`/api/therapy/mode-maps/${C1_ID}`)).body[0].id;
+    (await agentAs(T1).get(`/api/therapy/mode-maps/${C1_CODE}`)).body[0].id;
 
   it('T1 положил колесо на карту → C1 видит на ней оценки, заметок листа нет', async () => {
     const mapId = await c1MapId();
@@ -523,9 +529,9 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
   it('карта concept: пока не открыта клиенту — недоступна; открыта — без текста истоков', async () => {
     const t1 = agentAs(T1);
     const c1 = agentAs(C1);
-    const share = `/api/therapy/conceptualization/${C1_ID}/share`;
+    const share = `/api/therapy/conceptualization/${C1_CODE}/share`;
     await t1.patch(share, { shared: false });
-    const created = await t1.post(`/api/therapy/mode-maps/${C1_ID}`, {
+    const created = await t1.post(`/api/therapy/mode-maps/${C1_CODE}`, {
       title: 'Схема случая',
       kind: 'concept',
     });
@@ -641,7 +647,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     });
     expect(pendingInvite?.therapistId).toBe(T1);
     // Заметки по-прежнему доступны: связь жива.
-    expect((await t1.get(`/api/therapy/notes/${C1_ID}`)).status).toBe(200);
+    expect((await t1.get(`/api/therapy/notes/${C1_CODE}`)).status).toBe(200);
   });
 
   // Находка аудита 2026-10: take: 100 без признака «есть ещё». Шов — ответ
@@ -649,7 +655,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
   // джобе migrations) вместе отдают срез и общий счётчик.
   it('101 заметка → GET отдаёт 100 и total (признак «есть ещё»), срез — самые поздние по дате', async () => {
     const t1 = agentAs(T1);
-    const existing = (await t1.get(`/api/therapy/notes/${C1_ID}`)).body.total;
+    const existing = (await t1.get(`/api/therapy/notes/${C1_CODE}`)).body.total;
     const base = Date.UTC(2026, 0, 1);
     for (let i = 0; i < 101; i++) {
       await prisma.therapistNote.create({
@@ -661,7 +667,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
         },
       });
     }
-    const res = await t1.get(`/api/therapy/notes/${C1_ID}`);
+    const res = await t1.get(`/api/therapy/notes/${C1_CODE}`);
     expect(res.status).toBe(200);
     expect(res.body.notes).toHaveLength(100);
     expect(res.body.total).toBe(existing + 101);
@@ -681,8 +687,9 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     expect(invite.status).toBeLessThan(300);
     const join = await c2.post('/api/therapy/join', { code: invite.body.code });
     expect(join.body).toEqual({ ok: true });
+    const C2_CODE = await codeFor(prisma, T2, C2);
 
-    const created = await t2.post(`/api/therapy/mode-maps/${C2_ID}`, {
+    const created = await t2.post(`/api/therapy/mode-maps/${C2_CODE}`, {
       title: 'Карта T2↔C2',
     });
     expect(created.status).toBeLessThan(300);
@@ -693,7 +700,7 @@ describe('e2e smoke: therapy ownership isolation (therapist ↔ client)', () => 
     );
     expect(put.status).toBe(200);
     const saved = await t2.post(
-      `/api/therapy/conceptualization/${C2_ID}/needs`,
+      `/api/therapy/conceptualization/${C2_CODE}/needs`,
       {
         needLinks: [
           {

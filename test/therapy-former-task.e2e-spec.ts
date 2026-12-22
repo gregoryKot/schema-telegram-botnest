@@ -1,6 +1,7 @@
 // e2e: клиент стирает задание бывшего терапевта (DELETE /api/therapy/tasks/:id/former, К5 #1973).
 // Терапевт выдал → отказался от роли → клиент убрал → задания нет ни в списке, ни в истории.
 // Ownership: чужой пользователь, задание живого терапевта и своя цель — 403, задание на месте.
+import { codeFor } from './e2e-support/card-code';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -34,7 +35,7 @@ describe('e2e: задание бывшего терапевта — клиент
       await agentAs(therapist).post('/api/therapy/tasks', {
         type: 'custom',
         text,
-        clientId: String(client),
+        clientId: await codeFor(prisma, therapist, client),
       })
     ).body.id as number;
 
