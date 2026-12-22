@@ -11,6 +11,7 @@ import {
   type LiveCase,
 } from '../../e2e-browser/support/liveClientData';
 import { TestApp } from './build-test-app';
+import { codeFor } from './card-code';
 import { createStubTherapist, sendAs } from './stub-contract-cabinet';
 import { signAccessToken } from './jwt';
 
@@ -46,15 +47,13 @@ export async function liveCase(
     'POST',
     '/api/therapy/invite',
   );
-  const steps = [
-    {
-      as: 'client' as const,
-      method: 'POST' as const,
-      path: '/api/therapy/join',
-      body: { code: (invite.body as { code: string }).code },
-    },
-    ...c.seed(String(clientId)),
-  ];
+  const join = await sendAs(app, token.client, 'POST', '/api/therapy/join', {
+    code: (invite.body as { code: string }).code,
+  });
+  if (join.status >= 300) throw new Error(`${key}: join → ${join.status}`);
+  // therapy-API адресует клиента кодом карточки (Т8), не числовым id.
+  const clientCode = await codeFor(prisma, therapistId, clientId);
+  const steps = c.seed(clientCode);
   let mapId = LIVE_MAP_ID;
   for (const s of steps) {
     const res = await sendAs(app, token[s.as], s.method, s.path, s.body);
@@ -67,7 +66,7 @@ export async function liveCase(
     ? await formerCode(app, token.therapist)
     : LIVE_FORMER_CODE;
   const path = raw
-    .replace(segment(LIVE_CLIENT.telegramId), `/${clientId}`)
+    .replace(segment(LIVE_CLIENT.telegramId), `/${clientCode}`)
     .replace(segment(LIVE_FORMER_CODE), `/${former}`)
     .replace(segment(LIVE_MAP_ID), `/${mapId}`);
   return { path, token: token[c.reader] };

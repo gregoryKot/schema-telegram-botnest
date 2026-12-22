@@ -1,6 +1,6 @@
 // e2e: клиент в therapy-API адресуется кодом карточки (urlCode) вместо id — у вошедших
 // через Telegram это Telegram ID (Т8, src/therapy/client-ref.guard.ts). Чужой терапевт по
-// коду получает 404, как по выдуманному; старый id пока работает рядом. Фейк и Postgres.
+// коду получает 404, как по выдуманному; числовой id снят: в пути 404, в теле 400. Фейк и Postgres.
 import { INestApplication } from '@nestjs/common';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { cardOf } from './e2e-support/card-ids';
@@ -45,20 +45,31 @@ describe('e2e: код карточки вместо id клиента в therapy
     await app.close();
   });
 
-  it('данные клиента по коду — те же, что по числовому id', async () => {
+  it('числовой id снят: в пути — 404, в теле — 400; по коду данные отдаются', async () => {
     const byCode = await as(T).get(`/api/therapy/client-data/${code}`);
-    const byId = await as(T).get(`/api/therapy/client-data/${C}`);
     expect(byCode.status).toBe(200);
-    expect(byCode.body).toEqual(byId.body);
+    expect((await as(T).get(`/api/therapy/client-data/${C}`)).status).toBe(404);
+    const task = await as(T).post('/api/therapy/tasks', {
+      type: 'custom',
+      text: 'Задание по id',
+      clientId: String(C),
+    });
+    expect(task.status).toBe(400);
+    const plan = await as(T).post('/api/therapy/plan', {
+      rubric: 'between',
+      text: 'пункт по id',
+      clientIds: [String(C)],
+    });
+    expect(plan.status).toBe(400);
   });
 
-  it('записано по коду — находится по id: заметка и задание (тело clientId)', async () => {
+  it('записано по коду — читается по коду: заметка и задание (тело clientId)', async () => {
     const note = await as(T).post(`/api/therapy/notes/${code}`, {
       date: '2026-12-01',
       text: 'Заметка по коду карточки',
     });
     expect(note.status).toBeLessThan(300);
-    const notes = await as(T).get(`/api/therapy/notes/${C}`);
+    const notes = await as(T).get(`/api/therapy/notes/${code}`);
     expect(JSON.stringify(notes.body)).toContain('Заметка по коду карточки');
 
     const task = await as(T).post('/api/therapy/tasks', {
@@ -67,7 +78,7 @@ describe('e2e: код карточки вместо id клиента в therapy
       clientId: code,
     });
     expect(task.status).toBeLessThan(300);
-    const tasks = await as(T).get(`/api/therapy/tasks/client/${C}`);
+    const tasks = await as(T).get(`/api/therapy/tasks/client/${code}`);
     expect(JSON.stringify(tasks.body)).toContain('Задание по коду');
   });
 

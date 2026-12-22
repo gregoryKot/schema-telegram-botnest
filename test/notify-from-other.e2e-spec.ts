@@ -16,6 +16,7 @@ import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
 import { cardIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 import { NEED_IDS } from '../src/bot/bot.service';
 import { YSQ_TASK_TYPE } from '../src/therapy/ysq-request';
@@ -79,7 +80,7 @@ describe('e2e: уведомление от другого человека ос�
     const r = await act(T).post('/api/therapy/tasks', {
       type: 'custom',
       text: 'дневник схем',
-      clientId: String(C),
+      clientId: await codeFor(prisma, T, C),
     });
     expect(r.status).toBeLessThan(300);
     expect(await queued(C, 'task_assigned')).toBe(1);
@@ -93,7 +94,9 @@ describe('e2e: уведомление от другого человека ос�
   });
 
   it("'ysq_requested': запрос теста — задание ysq_test в /api/therapy/tasks", async () => {
-    const r = await act(T).post(`/api/therapy/request-ysq/${String(C)}`);
+    const r = await act(T).post(
+      `/api/therapy/request-ysq/${await codeFor(prisma, T, C)}`,
+    );
     expect(r.status).toBeLessThan(300);
     expect(await queued(C, 'ysq_requested')).toBe(1);
     const tasks = await act(C).get('/api/therapy/tasks');
@@ -115,7 +118,7 @@ describe('e2e: уведомление от другого человека ос�
       await prisma.userTask.deleteMany({
         where: { userId: C, assignedBy: T, type: YSQ_TASK_TYPE },
       });
-      const url = `/api/therapy/request-ysq/${String(C)}`;
+      const url = `/api/therapy/request-ysq/${await codeFor(prisma, T, C)}`;
       const [a, b] = await Promise.all([act(T).post(url), act(T).post(url)]);
       expect([a.status, b.status].every((s) => s < 300)).toBe(true);
       expect(

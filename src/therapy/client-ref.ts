@@ -2,7 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import type { PrismaService } from '../prisma/prisma.service';
 
 // Клиент в therapy-API адресуется кодом карточки (urlCode), а не числовым id: у
-// вошедших через Telegram id — их Telegram ID (Т8). Старый id пока принимается рядом.
+// вошедших через Telegram id — их Telegram ID (Т8). Числовой id не принимается.
 
 /** Формат кода — тот же, что в shared/src/utils/clientRef.ts (сверка в спеке). */
 export const CLIENT_CODE_RE = /^[a-hjkmnp-s]{8}$/;

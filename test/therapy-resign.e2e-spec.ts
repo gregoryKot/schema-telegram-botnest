@@ -22,6 +22,7 @@
 // больше не создать, T3), терапевт T2 с клиентом D (контроль: его связь жива),
 // клиент Y (у T, после отказа подключается к T2 по приглашению).
 import { cardIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { INestApplication } from '@nestjs/common';
@@ -144,14 +145,15 @@ describe('e2e: отказ от роли терапевта завершает с
     });
     staleCode = (await act(T).post('/api/therapy/invite')).body.code;
     // Данные терапевта (карта режимов) — их resign трогать не должен.
-    const map = await act(T).post(`/api/therapy/mode-maps/${Number(C)}`, {
+    const cCode = await codeFor(prisma, T, C);
+    const map = await act(T).post(`/api/therapy/mode-maps/${cCode}`, {
       title: 'карта',
     });
     expect(map.status).toBeLessThan(300);
     const task = await act(T).post('/api/therapy/tasks', {
       type: 'custom',
       text: 'задание терапевта',
-      clientId: String(C),
+      clientId: cCode,
     });
     expect(task.status).toBeLessThan(300);
   });
