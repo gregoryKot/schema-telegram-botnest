@@ -59,9 +59,9 @@ const NON_THERAPEUTIC_ALLOWLIST: Record<string, string> = {
   // числятся: в своей практике и своей цели пишут и о себе, детекция там
   // давно стоит и под поведенческой строкой — запись была протухшей (2026-11).
   // SettingsSheet распилен (правило №10): <textarea> анкеты «стать
-  // терапевтом» уехал в BecomeTherapistSection, сам SettingsSheet остался
+  // терапевтом» уехал в TherapistRequestFlow (общая форма заявки), сам SettingsSheet остался
   // без свободного текста — запись переехала за полем, а не добавилась.
-  'webapp/src/components/settingsSheet/BecomeTherapistSection.tsx':
+  'webapp/src/components/settingsSheet/TherapistRequestFlow.tsx':
     'заявка «стать терапевтом» — анкета, не дневник',
   // AccountPage распилен: <textarea> (анкета заявки терапевта) уехал в
   // TherapistRequestSection; сам AccountPage больше без свободного текста.

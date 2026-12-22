@@ -42,6 +42,8 @@ export const THERAPY_NUDGE_ACTIONS = [
   'dismiss',
   // «Ближайшая встреча» на листе «Терапевт рядом» — свой терапевт без канала связи (U4).
   'session',
+  // «Специалист» на постоянной карточке: открыли лист с заявкой на кабинет.
+  'specialist',
 ] as const;
 export type TherapyNudgeAction = (typeof THERAPY_NUDGE_ACTIONS)[number];
 

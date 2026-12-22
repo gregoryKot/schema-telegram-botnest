@@ -53,6 +53,7 @@ export function buildTherapyBridgeTexts(tr: Tr) {
     cardLater: 'Не сейчас',
     // Постоянная карточка скрывается насовсем: вход остаётся строкой в «Ещё».
     cardHide: 'Скрыть',
+    cardSpecialist: 'Специалист',
 
     // Постоянная спокойная карточка (главная, «Практики») без сигнала.
     cardEyebrowCalm: 'Терапия',

@@ -11,6 +11,7 @@ import { useHistorySheet } from '../../hooks/useHistorySheet';
 import type { CSSProperties } from 'react';
 import { useDialogA11y } from '../../../../shared/src/utils/dialogA11y';
 import { trackTherapyNudge } from './trackTherapyNudge';
+import { TherapySheetHead } from './TherapySheetHead';
 import { glueBridge } from './bridgeTypo';
 import { useTherapyBridgeTexts } from './useTherapyBridgeTexts';
 import { api } from '../../api';
@@ -47,9 +48,7 @@ export function TalkSheet({ place, trigger, onClose }: Props) {
 
   return (
     <div {...dialogA11y} className="u-sheet cw-sheet" aria-label={t.sheetEyebrow}>
-      <div className="ds-sheet-head ds-sheet-head--page cw-head">
-        <button type="button" className="ds-back" onClick={goBack}><span aria-hidden="true">←</span>{t.sheetBack}</button>
-      </div>
+      <TherapySheetHead goBack={goBack} label={t.sheetBack} />
       <div className="cw-inner th-talk">
         {hasTherapist ? (
           // Свой терапевт: лист неба со знаком Talk — без фото автора, это не его клиент.

@@ -76,6 +76,7 @@
   - `src/therapy/client-map-authors.ts` — кого из авторов карт режимов клиент видит: связь `active` или `ended` (терапевт отказался от роли, #865); отключился сам — карт нет
   - `src/therapy/client-map-visibility.ts` — что из карт закрыто от клиента: вид `concept` — пока выключен «Показать клиенту» (`sharedWithClientAt`), узел `origin` («Опыт детства») — всегда; один фильтр на `my-mode-maps`, карту по id и выгрузку (`export-shown.ts`)
   - `src/therapy/therapy-connection.controller.ts` — invite/join/relation/former-therapist/clients/request/become-therapist/therapist-role
+  - `src/therapy/therapist-request.service.ts` — заявка на роль специалиста (`POST/GET /api/therapy/request`): submit, approve (выдаёт роль), reject; уведомление владельцу — `therapist-request.notify.ts`
   - `src/therapy/therapy-invites.controller.ts` — живые приглашения терапевта (`GET invites`, `DELETE invites/:id`) и предпросмотр кода для экрана согласия (`POST invite/preview`); логика — `src/therapy/therapy-invite-list.ts`
   - `src/therapy/therapy-client-data.service.ts` — данные клиента для терапевта, запрос YSQ
   - `src/therapy/therapy-tasks.service.ts` — задачи (свои и назначенные), стрик-прогресс
