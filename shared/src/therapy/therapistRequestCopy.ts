@@ -1,5 +1,5 @@
 // Строки заявки на роль психолога, общие для обеих форм: лист настроек сайта
-// (`webapp/src/components/settingsSheet/BecomeTherapistSection.tsx`) и
+// (`webapp/src/components/settingsSheet/TherapistRequestFlow.tsx`) и
 // страница /account (`webapp/src/pages/account/TherapistRequestSection.tsx`).
 // До 2026-11 формы обещали разное: «Решение появится здесь» и «Сообщим в
 // Telegram, на почту» (аудит 2026-11, U12).
