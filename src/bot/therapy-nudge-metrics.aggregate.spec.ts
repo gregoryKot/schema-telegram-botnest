@@ -31,6 +31,7 @@ describe('aggregateTherapyNudge', () => {
       { place: 'home', action: 'write' },
       { place: 'signal_card', action: 'dismiss', trigger: 'low_index' },
       { place: 'more', action: 'session' },
+      { place: 'practice', action: 'specialist' },
       { place: 'home', action: 'teleport' },
       null,
       'строка',
@@ -45,6 +46,7 @@ describe('aggregateTherapyNudge', () => {
       1,
     );
     expect(m.signalByTrigger.find((r) => r.trigger === 'none')?.count).toBe(0);
+    expect(m.specialist).toBe(1);
     expect([m.open, m.book, m.write, m.dismiss, m.session]).toEqual([
       1, 1, 1, 1, 1,
     ]);
