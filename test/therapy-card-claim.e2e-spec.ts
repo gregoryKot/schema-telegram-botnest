@@ -12,6 +12,7 @@
 // Действующие лица: терапевты TH («Анна») и TH2; B («Борис») — аккаунт, к
 // которому попал чужой код; M («Мария») — тот самый человек из карточки.
 import { withIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -43,19 +44,20 @@ describe('e2e: код офлайн-карточки — записи тольк�
     const neg = (await withIds(prisma, res.body)).find(
       (c) => c.name === name,
     )!.telegramId;
+    const cardCode = await codeFor(prisma, TH, neg);
     const task = await as(TH).post('/api/therapy/tasks', {
       type: 'custom',
       text: `задание ${marker}`,
-      clientId: neg,
+      clientId: cardCode,
     });
     expect(task.status).toBeLessThan(300);
-    const map = await as(TH).post(`/api/therapy/mode-maps/${neg}`, {
+    const map = await as(TH).post(`/api/therapy/mode-maps/${cardCode}`, {
       title: `карта ${marker}`,
     });
     expect(map.status).toBeLessThan(300);
-    const inv = await as(TH).post(`/api/therapy/clients/${neg}/invite`);
+    const inv = await as(TH).post(`/api/therapy/clients/${cardCode}/invite`);
     expect(inv.status).toBe(201);
-    return { neg, cardId: -neg, code: inv.body.code as string };
+    return { neg, cardCode, cardId: -neg, code: inv.body.code as string };
   }
   // Всё, что клиент видит у себя: задания, их история и карты режимов.
   const clientView = async (who: bigint) =>
@@ -119,22 +121,22 @@ describe('e2e: код офлайн-карточки — записи тольк�
     const yes = { cardId: card.cardId, accept: true };
     expect(await claims(TH2)).toEqual([]);
     expect(
-      (await as(TH2).post(`/api/therapy/card-claims/${B}`, yes)).status,
+      (await as(TH2).post(`/api/therapy/card-claims/${codeB}`, yes)).status,
     ).toBe(404);
     expect((await as(B).get('/api/therapy/card-claims')).status).toBe(403);
     expect(
-      (await as(B).post(`/api/therapy/card-claims/${B}`, yes)).status,
-    ).toBe(403);
+      (await as(B).post(`/api/therapy/card-claims/${codeB}`, yes)).status,
+    ).toBe(404);
     const bad = [
-      [`/api/therapy/card-claims/-3000000000`, yes, 400],
-      [`/api/therapy/card-claims/${B}`, { cardId: card.cardId }, 400],
+      [`/api/therapy/card-claims/-3000000000`, yes, 404],
+      [`/api/therapy/card-claims/${codeB}`, { cardId: card.cardId }, 400],
       [
-        `/api/therapy/card-claims/${B}`,
+        `/api/therapy/card-claims/${codeB}`,
         { cardId: 3000000000, accept: true },
         400,
       ],
       [
-        `/api/therapy/card-claims/${B}`,
+        `/api/therapy/card-claims/${codeB}`,
         { cardId: card.cardId + 1, accept: true },
         404,
       ],
@@ -151,10 +153,10 @@ describe('e2e: код офлайн-карточки — записи тольк�
     expect(await claims()).toEqual([]);
     expect(await clientView(B)).not.toContain('маркер-а');
     // Карточка осталась офлайн со своими записями.
-    const own = await as(TH).get(`/api/therapy/tasks/client/${card.neg}`);
+    const own = await as(TH).get(`/api/therapy/tasks/client/${card.cardCode}`);
     expect(JSON.stringify(own.body)).toContain('маркер-а');
     expect(
-      (await as(TH).post(`/api/therapy/card-claims/${B}`, yes)).status,
+      (await as(TH).post(`/api/therapy/card-claims/${codeB}`, yes)).status,
     ).toBe(404);
   });
 
@@ -165,10 +167,13 @@ describe('e2e: код офлайн-карточки — записи тольк�
     ).toBe(201);
     expect(await clientView(M)).not.toContain('маркер-б');
 
-    const ok = await as(TH).post(`/api/therapy/card-claims/${M}`, {
-      cardId: card.cardId,
-      accept: true,
-    });
+    const ok = await as(TH).post(
+      `/api/therapy/card-claims/${await codeFor(prisma, TH, M)}`,
+      {
+        cardId: card.cardId,
+        accept: true,
+      },
+    );
     expect(ok.status).toBe(201);
     const view = await clientView(M);
     expect(view).toContain('задание маркер-б');
@@ -196,7 +201,7 @@ describe('e2e: код офлайн-карточки — записи тольк�
     ]);
 
     // Каскад attachToId снёс бы связь Б вместе с карточкой (живая БД).
-    const del = await as(TH).delete(`/api/therapy/clients/${card.neg}`);
+    const del = await as(TH).delete(`/api/therapy/clients/${card.cardCode}`);
     expect(del.status).toBeLessThan(300);
     expect(await claims()).toEqual([]);
     expect(
@@ -214,17 +219,22 @@ describe('e2e: код офлайн-карточки — записи тольк�
       (await as(B).post('/api/therapy/join', { code: card.code })).status,
     ).toBe(201);
     // Первый код погас — повторный «Пригласить» выдаёт новый.
-    const again = await as(TH).post(`/api/therapy/clients/${card.neg}/invite`);
+    const again = await as(TH).post(
+      `/api/therapy/clients/${card.cardCode}/invite`,
+    );
     expect(again.body.code).not.toBe(card.code);
     expect(
       (await as(M).post('/api/therapy/join', { code: again.body.code })).status,
     ).toBe(201);
     expect(await claims()).toHaveLength(2);
 
-    const ok = await as(TH).post(`/api/therapy/card-claims/${M}`, {
-      cardId: card.cardId,
-      accept: true,
-    });
+    const ok = await as(TH).post(
+      `/api/therapy/card-claims/${await codeFor(prisma, TH, M)}`,
+      {
+        cardId: card.cardId,
+        accept: true,
+      },
+    );
     expect(ok.status).toBe(201);
     expect(await claims()).toEqual([]);
     expect(await clientView(M)).toContain('маркер-г');
@@ -235,10 +245,13 @@ describe('e2e: код офлайн-карточки — записи тольк�
   });
 
   it('S18: id за int32 → 400; удаление чужой или несуществующей заметки и режима → 404', async () => {
-    const note = await as(TH).post(`/api/therapy/notes/${M}`, {
-      date: '2026-09-01',
-      text: 'заметка',
-    });
+    const note = await as(TH).post(
+      `/api/therapy/notes/${await codeFor(prisma, TH, M)}`,
+      {
+        date: '2026-09-01',
+        text: 'заметка',
+      },
+    );
     expect(note.status).toBeLessThan(300);
     const noteId = note.body.id;
     expect((await as(TH2).delete(`/api/therapy/notes/${noteId}`)).status).toBe(
@@ -264,8 +277,10 @@ describe('e2e: код офлайн-карточки — записи тольк�
     for (const url of [
       '/api/therapy/notes/-3000000000',
       '/api/therapy/mode-maps/-3000000000',
-      '/api/therapy/mode-maps/map/3000000000',
     ])
-      expect((await as(TH).get(url)).status).toBe(400);
+      expect((await as(TH).get(url)).status).toBe(404);
+    expect(
+      (await as(TH).get('/api/therapy/mode-maps/map/3000000000')).status,
+    ).toBe(400);
   });
 });

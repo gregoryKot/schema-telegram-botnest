@@ -6,6 +6,7 @@ import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
+import { codeFor } from './e2e-support/card-code';
 
 describe('e2e smoke: путь клиента — ownership', () => {
   let app: INestApplication;
@@ -56,6 +57,10 @@ describe('e2e smoke: путь клиента — ownership', () => {
   type Phase = { id: number; name: string };
   let phaseIds: number[];
   let foreignPhaseId: number;
+  let K1: string; // код карточки C1 у T1
+  let K2: string;
+  let X1: string; // C1 глазами T2 — кода нет
+  let N1: string; // C1 как «терапевт» — кода нет
 
   beforeAll(async () => {
     ({ app, prisma } = await buildTestApp());
@@ -66,11 +71,15 @@ describe('e2e smoke: путь клиента — ownership', () => {
       await prisma.user.create({ data: { id, role: 'CLIENT' } });
     await connect(T1, C1);
     await connect(T2, C2);
+    K1 = await codeFor(prisma, T1, C1);
+    K2 = await codeFor(prisma, T2, C2);
+    X1 = await codeFor(prisma, T2, C1);
+    N1 = await codeFor(prisma, C1, C1);
 
-    const created = await agentAs(T1).post(`/api/therapy/path/${C1}`, body);
+    const created = await agentAs(T1).post(`/api/therapy/path/${K1}`, body);
     expect(created.status).toBe(201);
     phaseIds = created.body.path.phases.map((p: Phase) => p.id);
-    const foreign = await agentAs(T2).post(`/api/therapy/path/${C2}`, body);
+    const foreign = await agentAs(T2).post(`/api/therapy/path/${K2}`, body);
     foreignPhaseId = foreign.body.path.phases[0].id as number;
   });
 
@@ -80,7 +89,7 @@ describe('e2e smoke: путь клиента — ownership', () => {
   });
 
   it('сохранил → нашёл: путь с фазами открытым текстом, в базе текст зашифрован; повтор — 409', async () => {
-    const res = await agentAs(T1).get(`/api/therapy/path/${C1}`);
+    const res = await agentAs(T1).get(`/api/therapy/path/${K1}`);
     expect(res.status).toBe(200);
     expect(res.body.path).not.toHaveProperty('clientId'); // Т8 (В)
     expect(res.body.path).toMatchObject({
@@ -106,7 +115,7 @@ describe('e2e smoke: путь клиента — ownership', () => {
     expect(row?.goal).not.toBe('собрать картину');
 
     expect(
-      (await agentAs(T1).post(`/api/therapy/path/${C1}`, body)).status,
+      (await agentAs(T1).post(`/api/therapy/path/${K1}`, body)).status,
     ).toBe(409);
   });
 
@@ -114,17 +123,17 @@ describe('e2e smoke: путь клиента — ownership', () => {
     const t2 = agentAs(T2);
     const id = phaseIds[0];
     const denied = [
-      await t2.get(`/api/therapy/path/${C1}`),
-      await t2.post(`/api/therapy/path/${C1}`, body),
-      await t2.patch(`/api/therapy/path/${C1}`, { startDate: '2027-01-01' }),
-      await t2.delete(`/api/therapy/path/${C1}`),
-      await t2.post(`/api/therapy/path/${C1}/phases`, {
+      await t2.get(`/api/therapy/path/${X1}`),
+      await t2.post(`/api/therapy/path/${X1}`, body),
+      await t2.patch(`/api/therapy/path/${X1}`, { startDate: '2027-01-01' }),
+      await t2.delete(`/api/therapy/path/${X1}`),
+      await t2.post(`/api/therapy/path/${X1}/phases`, {
         name: 'Чужая',
         weeks: 1,
       }),
-      await t2.post(`/api/therapy/path/${C1}/phases/order`, { ids: phaseIds }),
+      await t2.post(`/api/therapy/path/${X1}/phases/order`, { ids: phaseIds }),
     ];
-    expect(denied.map((r) => r.status)).toEqual(denied.map(() => 403));
+    expect(denied.map((r) => r.status)).toEqual(denied.map(() => 404));
     const hidden = [
       await t2.patch(`/api/therapy/path/phases/${id}`, { name: 'взлом' }),
       await t2.post(`/api/therapy/path/phases/${id}/advance`, {
@@ -134,7 +143,7 @@ describe('e2e smoke: путь клиента — ownership', () => {
     ];
     expect(hidden.map((r) => r.status)).toEqual(hidden.map(() => 404));
 
-    const mine = await agentAs(T1).get(`/api/therapy/path/${C1}`);
+    const mine = await agentAs(T1).get(`/api/therapy/path/${K1}`);
     expect(mine.body.path.startDate).toBe(body.startDate);
     expect(mine.body.path.phases[0]).toMatchObject({
       name: 'Оценка',
@@ -144,12 +153,12 @@ describe('e2e smoke: путь клиента — ownership', () => {
 
   it('клиент и терапевт без пути: клиенту — 403, пути нет — { path: null }', async () => {
     const c1 = agentAs(C1);
-    expect((await c1.get(`/api/therapy/path/${C1}`)).status).toBe(403);
-    expect((await c1.post(`/api/therapy/path/${C1}`, body)).status).toBe(403);
-    await agentAs(T2).delete(`/api/therapy/path/${C2}`);
-    const empty = await agentAs(T2).get(`/api/therapy/path/${C2}`);
+    expect((await c1.get(`/api/therapy/path/${N1}`)).status).toBe(404);
+    expect((await c1.post(`/api/therapy/path/${N1}`, body)).status).toBe(404);
+    await agentAs(T2).delete(`/api/therapy/path/${K2}`);
+    const empty = await agentAs(T2).get(`/api/therapy/path/${K2}`);
     expect(empty.body).toEqual({ path: null });
-    const again = await agentAs(T2).post(`/api/therapy/path/${C2}`, body);
+    const again = await agentAs(T2).post(`/api/therapy/path/${K2}`, body);
     foreignPhaseId = again.body.path.phases[0].id as number;
   });
 
@@ -163,11 +172,11 @@ describe('e2e smoke: путь клиента — ownership', () => {
       { ...body, phases: [{ ...phase, name: '   ' }] },
     ];
     for (const b of bad)
-      expect((await t1.post(`/api/therapy/path/${C2}`, b)).status).toBe(400);
+      expect((await t1.post(`/api/therapy/path/${K1}`, b)).status).toBe(400);
     const url = `/api/therapy/path/phases/${phaseIds[0]}`;
     const badPatch = [{}, { criteriaDone: [1, 1] }, { note: 'я'.repeat(4001) }];
     for (const b of badPatch) expect((await t1.patch(url, b)).status).toBe(400);
-    const order = await t1.post(`/api/therapy/path/${C1}/phases/order`, {
+    const order = await t1.post(`/api/therapy/path/${K1}/phases/order`, {
       ids: [phaseIds[0]],
     });
     expect(order.status).toBe(400);
@@ -189,13 +198,13 @@ describe('e2e smoke: путь клиента — ownership', () => {
       startedAt: '2026-11-03',
     });
 
-    const added = await t1.post(`/api/therapy/path/${C1}/phases`, {
+    const added = await t1.post(`/api/therapy/path/${K1}/phases`, {
       name: 'Завершение',
       weeks: 8,
     });
     expect(added.status).toBe(201);
     const c = added.body.path.phases[2].id as number;
-    const order = await t1.post(`/api/therapy/path/${C1}/phases/order`, {
+    const order = await t1.post(`/api/therapy/path/${K1}/phases/order`, {
       ids: [a, c, b],
     });
     expect(order.status).toBe(200);
@@ -215,7 +224,7 @@ describe('e2e smoke: путь клиента — ownership', () => {
       [null, null],
     ]);
 
-    const start = await t1.patch(`/api/therapy/path/${C1}`, {
+    const start = await t1.patch(`/api/therapy/path/${K1}`, {
       startDate: '2026-11-09',
     });
     expect(start.body.path.startDate).toBe('2026-11-09');
@@ -226,7 +235,7 @@ describe('e2e smoke: путь клиента — ownership', () => {
     const created = await t1.post('/api/therapy/plan', {
       rubric: 'cognitive',
       text: 'проверка убеждений',
-      clientIds: [String(C1)],
+      clientIds: [K1],
     });
     const itemUrl = `/api/therapy/plan/items/${created.body.items[0].id}`;
     expect(created.body.items[0].phaseId).toBeNull();
@@ -235,16 +244,16 @@ describe('e2e smoke: путь клиента — ownership', () => {
     );
     const linked = await t1.patch(itemUrl, { phaseId: phaseIds[1] });
     expect(linked.body.phaseId).toBe(phaseIds[1]);
-    const list = await t1.get(`/api/therapy/plan/${C1}`);
+    const list = await t1.get(`/api/therapy/plan/${K1}`);
     expect(list.body[0].phaseId).toBe(phaseIds[1]);
 
     const del = await t1.delete(`/api/therapy/path/phases/${phaseIds[1]}`);
     expect(del.body.path.phases.map((p: Phase) => p.id)).not.toContain(
       phaseIds[1],
     );
-    const gone = await t1.delete(`/api/therapy/path/${C1}`);
+    const gone = await t1.delete(`/api/therapy/path/${K1}`);
     expect(gone.body).toEqual({ path: null });
-    expect((await t1.get(`/api/therapy/path/${C1}`)).body).toEqual({
+    expect((await t1.get(`/api/therapy/path/${K1}`)).body).toEqual({
       path: null,
     });
     expect(await prisma.therapyPath.count({ where: { therapistId: T1 } })).toBe(
@@ -264,6 +273,9 @@ describe('e2e smoke: путь терапии у клиента — ownership', (
   const C1 = 4_000_000_000_000_083n;
   const C2 = 4_000_000_000_000_084n; // клиент T2
   const ALL_USER_IDS = [T1, T2, C1, C2];
+  let K1: string;
+  let X1: string;
+  let N1: string;
 
   function agentAs(userId: bigint) {
     const token = signAccessToken(userId, process.env.JWT_SECRET as string);
@@ -302,12 +314,20 @@ describe('e2e smoke: путь терапии у клиента — ownership', (
       await prisma.user.create({ data: { id, role: 'CLIENT' } });
     await connect(T1, C1);
     await connect(T2, C2);
+    K1 = await codeFor(prisma, T1, C1);
+    X1 = await codeFor(prisma, T2, C1);
+    N1 = await codeFor(prisma, C1, C1);
     for (const [t, c] of [
       [T1, C1],
       [T2, C2],
     ] as const)
       expect(
-        (await agentAs(t).post(`/api/therapy/path/${c}`, body)).status,
+        (
+          await agentAs(t).post(
+            `/api/therapy/path/${await codeFor(prisma, t, c)}`,
+            body,
+          )
+        ).status,
       ).toBe(201);
   });
 
@@ -323,16 +343,22 @@ describe('e2e smoke: путь терапии у клиента — ownership', (
   });
 
   it('чужой терапевт и сам клиент показ не включают; тело вне DTO — 400', async () => {
-    const url = `/api/therapy/path/${C1}/shown`;
-    expect((await agentAs(T2).patch(url, { shown: true })).status).toBe(403);
-    expect((await agentAs(C1).patch(url, { shown: true })).status).toBe(403);
-    expect((await agentAs(T1).patch(url, { shown: 'true' })).status).toBe(400);
+    const url = (k: string) => `/api/therapy/path/${k}/shown`;
+    expect((await agentAs(T2).patch(url(X1), { shown: true })).status).toBe(
+      404,
+    );
+    expect((await agentAs(C1).patch(url(N1), { shown: true })).status).toBe(
+      404,
+    );
+    expect((await agentAs(T1).patch(url(K1), { shown: 'true' })).status).toBe(
+      400,
+    );
     expect((await agentAs(C1).get('/api/therapy/my-path')).status).toBe(404);
   });
 
   it('показал → клиент видит фазы и «мы здесь», без рабочего терапевта; скрыл → 404', async () => {
     const t1 = agentAs(T1);
-    const on = await t1.patch(`/api/therapy/path/${C1}/shown`, { shown: true });
+    const on = await t1.patch(`/api/therapy/path/${K1}/shown`, { shown: true });
     expect(on.status).toBe(200);
     expect(on.body.path.shownToClient).toBe(true);
     const first = on.body.path.phases[0].id as number;
@@ -358,7 +384,7 @@ describe('e2e smoke: путь терапии у клиента — ownership', (
     // Путь C2 не показан — клиент C2 его не видит, хоть путь C1 и открыт.
     expect((await agentAs(C2).get('/api/therapy/my-path')).status).toBe(404);
 
-    await t1.patch(`/api/therapy/path/${C1}/shown`, { shown: false });
+    await t1.patch(`/api/therapy/path/${K1}/shown`, { shown: false });
     expect((await agentAs(C1).get('/api/therapy/my-path')).status).toBe(404);
   });
 });

@@ -14,6 +14,7 @@
 // Действующие лица: терапевты A и B, клиент C с аккаунтом (связан и с A, и с B),
 // клиент D (только у B), виртуальные V1/V2 (у A) и V3 (у B).
 import { cardIds, withIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -46,8 +47,10 @@ describe('e2e: терапевт удаляет клиента (все сцена
       del: (u: string) => send(http().delete(u)),
     };
   };
-  const rm = (who: bigint, clientId: bigint | number) =>
-    act(who).del(`/api/therapy/clients/${clientId}`);
+  const ref = (t: bigint, cid: bigint, status: 'active' | 'ended' = 'active') =>
+    codeFor(prisma, t, cid, status);
+  const rm = async (who: bigint, clientId: bigint) =>
+    act(who).del(`/api/therapy/clients/${await ref(who, clientId)}`);
 
   // Что терапевт t хранит про клиента cid (cid < 0 — виртуальный).
   const data = async (t: bigint, cid: bigint) => ({
@@ -90,7 +93,7 @@ describe('e2e: терапевт удаляет клиента (все сцена
 
   async function seed(t: bigint, cid: bigint) {
     const h = act(t);
-    const n = ID(cid);
+    const n = await ref(t, cid);
     // Запросы строго по очереди: supertest поднимает сервер при создании
     // запроса и гасит после ответа, параллельные запросы получают ECONNREFUSED.
     const calls = [
@@ -238,10 +241,12 @@ describe('e2e: терапевт удаляет клиента (все сцена
   };
 
   describe('1. A удаляет C (клиент с аккаунтом)', () => {
+    let oldCodeAC = '';
     beforeAll(async () => {
       expect(await relCount(A, C)).toBe(1);
       expect(await cOwn()).toEqual(C_OWN);
       expect(await clientIds(A)).toContain(ID(C));
+      oldCodeAC = await ref(A, C);
       const res = await rm(A, C);
       expect([res.status, res.body]).toEqual([200, { ok: true }]);
     });
@@ -273,11 +278,11 @@ describe('e2e: терапевт удаляет клиента (все сцена
       'client-data',
       'tasks/client',
     ])(
-      'A больше не читает C через /api/therapy/%s/:id → 403',
+      'A больше не читает C через /api/therapy/%s/:id → 404',
       async (route) => {
         expect(
-          (await act(A).get(`/api/therapy/${route}/${ID(C)}`)).status,
-        ).toBe(403);
+          (await act(A).get(`/api/therapy/${route}/${oldCodeAC}`)).status,
+        ).toBe(404);
       },
     );
     it('у B связь с C, заметки, концептуализация, карты и задания целы; B видит C и его данные', async () => {
@@ -285,19 +290,19 @@ describe('e2e: терапевт удаляет клиента (все сцена
       expect(await data(B, C)).toEqual(FULL);
       expect(await clientIds(B)).toContain(ID(C));
       const b = act(B);
-      const bn = (await b.get(`/api/therapy/notes/${ID(C)}`)).body;
+      const bn = (await b.get(`/api/therapy/notes/${await ref(B, C)}`)).body;
       expect(bn.notes).toHaveLength(1);
       expect(bn.total).toBe(1);
       expect(
-        (await b.get(`/api/therapy/conceptualization/${ID(C)}`)).body
+        (await b.get(`/api/therapy/conceptualization/${await ref(B, C)}`)).body
           .earlyExperience,
       ).toBe(`опыт ${B}/${C}`);
       expect(
-        (await b.get(`/api/therapy/mode-maps/${ID(C)}`)).body,
+        (await b.get(`/api/therapy/mode-maps/${await ref(B, C)}`)).body,
       ).toHaveLength(1);
-      expect((await b.get(`/api/therapy/client-data/${ID(C)}`)).status).toBe(
-        200,
-      );
+      expect(
+        (await b.get(`/api/therapy/client-data/${await ref(B, C)}`)).status,
+      ).toBe(200);
     });
     it('C в своём кабинете видит только карту B: карта A стёрта, а не просто закрыта', async () => {
       const maps = (await act(C).get('/api/therapy/my-mode-maps')).body;
@@ -314,12 +319,18 @@ describe('e2e: терапевт удаляет клиента (все сцена
       expect(await relCount(A, C)).toBe(1);
       expect(await data(A, C)).toMatchObject({ notes: 0, concept: 0, maps: 0 });
       const a = act(A);
-      expect((await a.get(`/api/therapy/notes/${ID(C)}`)).body).toEqual({
+      expect(
+        (await a.get(`/api/therapy/notes/${await ref(A, C)}`)).body,
+      ).toEqual({
         notes: [],
         total: 0,
       });
-      expect((await a.get(`/api/therapy/mode-maps/${ID(C)}`)).body).toEqual([]);
-      const concept = await a.get(`/api/therapy/conceptualization/${ID(C)}`);
+      expect(
+        (await a.get(`/api/therapy/mode-maps/${await ref(A, C)}`)).body,
+      ).toEqual([]);
+      const concept = await a.get(
+        `/api/therapy/conceptualization/${await ref(A, C)}`,
+      );
       expect([concept.status, concept.body.earlyExperience]).toEqual([
         200,
         undefined,
@@ -329,28 +340,34 @@ describe('e2e: терапевт удаляет клиента (все сцена
     // повторного join A снова видел его в tasks/client. Теперь при удалении
     // оно стало личной целью C — бывшему терапевту не возвращается.
     it('старое задание, назначенное A, после повторного подключения у A не всплывает', async () => {
-      const tasks = await act(A).get(`/api/therapy/tasks/client/${ID(C)}`);
+      const tasks = await act(A).get(
+        `/api/therapy/tasks/client/${await ref(A, C)}`,
+      );
       expect([tasks.status, tasks.body.length]).toEqual([200, 0]);
     });
   });
 
   describe('3. A удаляет V1 (виртуального)', () => {
+    let oldV1 = '';
     beforeAll(async () => {
       expect(await data(A, vid.V1)).toEqual(FULL);
+      oldV1 = await ref(A, vid.V1);
       expect((await rm(A, vid.V1)).body).toEqual({ ok: true });
     });
     it('исчезли связь, заметки, концептуализация, карты и задания V1', async () => {
       expect(await relCount(A, vid.V1)).toBe(0);
       expect(await data(A, vid.V1)).toEqual(EMPTY);
       expect(await clientIds(A)).not.toContain(ID(vid.V1));
-      expect(
-        (await act(A).get(`/api/therapy/notes/${ID(vid.V1)}`)).status,
-      ).toBe(403);
+      expect((await act(A).get(`/api/therapy/notes/${oldV1}`)).status).toBe(
+        404,
+      );
     });
     it('V2 у A цел целиком, включая задания', async () => {
       expect(await relCount(A, vid.V2)).toBe(1);
       expect(await data(A, vid.V2)).toEqual(FULL);
-      const v2 = (await act(A).get(`/api/therapy/notes/${ID(vid.V2)}`)).body;
+      const v2 = (
+        await act(A).get(`/api/therapy/notes/${await ref(A, vid.V2)}`)
+      ).body;
       expect(v2.notes).toHaveLength(1);
       expect(v2.total).toBe(1);
       expect(await clientIds(A)).toContain(ID(vid.V2));
@@ -380,21 +397,23 @@ describe('e2e: терапевт удаляет клиента (все сцена
       const rel = await prisma.therapyRelation.findFirst({
         where: { therapistId: A, clientId: C, status: 'active' },
       });
-      expect((await rm(A, -rel!.id)).status).toBe(404);
+      expect(
+        (await act(A).del(`/api/therapy/clients/${-rel!.id}`)).status,
+      ).toBe(404);
       expect(await relCount(A, C)).toBe(1);
       expect(await data(A, C)).toEqual(FULL);
     });
   });
 
   describe('5. Не терапевт', () => {
-    it('обычный пользователь и сам клиент получают 403, база не меняется', async () => {
+    it('обычный пользователь и сам клиент получают 404 (кода карточки у них нет), база не меняется', async () => {
       for (const [who, target] of [
         [U, vid.V2],
         [U, C],
         [C, C],
         [E, D],
       ] as const) {
-        expect((await rm(who, target)).status).toBe(403);
+        expect((await rm(who, target)).status).toBe(404);
       }
       expect(await relCount(A, vid.V2)).toBe(1);
       expect(await data(A, vid.V2)).toEqual(FULL);
@@ -425,9 +444,11 @@ describe('e2e: терапевт удаляет клиента (все сцена
     // аудит T2: связи в роли терапевта он больше не трогает), поэтому C рвёт
     // сразу и A, и B. Записи терапевтов по клиенту остаются, открытые задания
     // обоих — личные цели C (2026-11-05).
+    let oldCodes: Record<string, string> = {};
     beforeAll(async () => {
       expect(await data(A, C)).toEqual(FULL); // досеяно в сценарии 4
       expect(await data(B, C)).toEqual(FULL);
+      oldCodes = { [String(A)]: await ref(A, C), [String(B)]: await ref(B, C) };
       const res = await act(C).del('/api/therapy/relation');
       expect([res.status, res.body]).toEqual([200, { ok: true }]);
     });
@@ -449,8 +470,9 @@ describe('e2e: терапевт удаляет клиента (все сцена
       for (const t of [A, B])
         for (const route of ['notes', 'mode-maps', 'client-data'])
           expect(
-            (await act(t).get(`/api/therapy/${route}/${ID(C)}`)).status,
-          ).toBe(403);
+            (await act(t).get(`/api/therapy/${route}/${oldCodes[String(t)]}`))
+              .status,
+          ).toBe(404);
     });
     // Было: карты отключённых терапевтов оставались в my-mode-maps — фильтр
     // шёл только по clientId (реестр docs/open/backend.md). Строки карт лежат

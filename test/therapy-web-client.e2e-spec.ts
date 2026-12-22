@@ -9,6 +9,7 @@
 // Тут весь путь через настоящий AppModule: invite → join → список клиентов
 // (id строкой) → запросы с этим id в пути и теле → обратно в БД точно.
 import { cardIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -26,6 +27,7 @@ describe('e2e: терапия и пары с веб-клиентом (выдум
   const WEB_STR = '1000000000000000123';
   const FRIEND = 4_100_000_000_000_002n;
   const NEIGHBOUR = 1000000000000000124n; // соседний id — Number(WEB) их не различает
+  let webCode = '';
   const ALL_USER_IDS = [THERAPIST, WEB, FRIEND, NEIGHBOUR];
 
   beforeAll(async () => {
@@ -65,6 +67,7 @@ describe('e2e: терапия и пары с веб-клиентом (выдум
         code: invite.body.code,
       });
       expect(join.status).toBeLessThan(300);
+      webCode = await codeFor(prisma, THERAPIST, WEB);
     });
 
     it('GET /clients отдаёт id веб-клиента ТОЧНОЙ строкой', async () => {
@@ -77,7 +80,7 @@ describe('e2e: терапия и пары с веб-клиентом (выдум
 
     it('терапевт идёт с этим id в путь: notes GET/POST, client-data — 200, clientId пишется точно', async () => {
       const t = agentAs(THERAPIST);
-      const created = await t.post(`/api/therapy/notes/${WEB_STR}`, {
+      const created = await t.post(`/api/therapy/notes/${webCode}`, {
         date: '2026-10-01',
         text: 'веб-клиент: первая сессия',
       });
@@ -91,36 +94,36 @@ describe('e2e: терапия и пары с веб-клиентом (выдум
       expect(rows).toHaveLength(1);
       expect(rows[0].clientId).toBe(WEB);
 
-      const notes = await t.get(`/api/therapy/notes/${WEB_STR}`);
+      const notes = await t.get(`/api/therapy/notes/${webCode}`);
       expect(notes.status).toBe(200);
       expect(notes.body.notes).toHaveLength(1);
       expect(notes.body.total).toBe(1);
       expect(notes.body.notes[0].text).toBe('веб-клиент: первая сессия');
 
-      const data = await t.get(`/api/therapy/client-data/${WEB_STR}`);
+      const data = await t.get(`/api/therapy/client-data/${webCode}`);
       expect(data.status).toBe(200);
     });
 
-    it('соседний (округляющийся в тот же Number) id — не клиент: 403, а не чужая связь', async () => {
+    it('соседний (округляющийся в тот же Number) id — не клиент: 404, а не чужая связь', async () => {
       const res = await agentAs(THERAPIST).get(
         `/api/therapy/notes/${NEIGHBOUR.toString()}`,
       );
-      expect(res.status).toBe(403);
+      expect(res.status).toBe(404);
     });
 
-    it('мусор вместо id → 400, id длиннее int64 → 400', async () => {
+    it('мусор вместо кода → 404, id длиннее int64 → 404', async () => {
       const t = agentAs(THERAPIST);
-      expect((await t.get('/api/therapy/notes/12abc')).status).toBe(400);
+      expect((await t.get('/api/therapy/notes/12abc')).status).toBe(404);
       expect(
         (await t.get('/api/therapy/notes/99999999999999999999')).status,
-      ).toBe(400);
+      ).toBe(404);
     });
 
     it('задача веб-клиенту: clientId строкой в теле → targetUserId точный, клиент видит задачу', async () => {
       const created = await agentAs(THERAPIST).post('/api/therapy/tasks', {
         type: 'custom',
         text: 'дневник схемы',
-        clientId: WEB_STR,
+        clientId: webCode,
       });
       expect(created.status).toBeLessThan(300);
       expect(created.body).not.toHaveProperty('userId'); // Т8 (В)
@@ -134,7 +137,7 @@ describe('e2e: терапия и пары с веб-клиентом (выдум
       expect(row?.assignedBy).toBe(THERAPIST);
 
       const forClient = await agentAs(THERAPIST).get(
-        `/api/therapy/tasks/client/${WEB_STR}`,
+        `/api/therapy/tasks/client/${webCode}`,
       );
       expect(forClient.status).toBe(200);
       expect(forClient.body).toHaveLength(1);
@@ -153,7 +156,7 @@ describe('e2e: терапия и пары с веб-клиентом (выдум
     // его экраны считают сами, по дням встреч. Сохранил терапевт → нашёл клиент.
     it('дни встреч, сохранённые терапевтом, клиент получает в GET /relation', async () => {
       const saved = await agentAs(THERAPIST).post(
-        `/api/therapy/session-info/${WEB_STR}`,
+        `/api/therapy/session-info/${webCode}`,
         { nextSession: '2026-10-17T07:00', meetingDays: [6] },
       );
       expect(saved.status).toBeLessThan(300);

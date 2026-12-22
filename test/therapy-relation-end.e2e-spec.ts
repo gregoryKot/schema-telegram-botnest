@@ -17,6 +17,7 @@
 // Действующие лица: терапевт T («Анна»), клиент C (его убирает терапевт),
 // клиент K (отключается сам).
 import { cardIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -43,6 +44,7 @@ describe('e2e: связь с терапевтом заканчивается —
       del: (u: string) => send(http().delete(u)),
     };
   };
+  const ref = (client: bigint) => codeFor(prisma, T, client);
   const connect = async (client: bigint) => {
     const inv = await act(T).post('/api/therapy/invite');
     const join = await act(client).post('/api/therapy/join', {
@@ -54,7 +56,7 @@ describe('e2e: связь с терапевтом заканчивается —
     const r = await act(T).post('/api/therapy/tasks', {
       type: 'custom',
       text,
-      clientId: String(client),
+      clientId: await ref(client),
     });
     expect(r.status).toBeLessThan(300);
     return r.body as Task;
@@ -105,7 +107,7 @@ describe('e2e: связь с терапевтом заканчивается —
     });
     expect(closed.status).toBeLessThan(300);
     expect(
-      (await act(T).post(`/api/therapy/request-ysq/${String(C)}`)).status,
+      (await act(T).post(`/api/therapy/request-ysq/${await ref(C)}`)).status,
     ).toBeLessThan(300);
     await assign(K, 'письмо Уязвимому Ребёнку');
     expect(
@@ -120,6 +122,7 @@ describe('e2e: связь с терапевтом заканчивается —
   });
 
   describe('1. терапевт убирает клиента (DELETE /api/therapy/clients/:id)', () => {
+    let oldC = '';
     beforeAll(async () => {
       expect(await formerOf(C)).toBeNull();
       expect(await tasksOf(C)).toEqual({
@@ -127,7 +130,8 @@ describe('e2e: связь с терапевтом заканчивается —
         'Пройти тест на схемы': 'therapist',
         моё: null,
       });
-      const res = await act(T).del(`/api/therapy/clients/${String(C)}`);
+      oldC = await ref(C);
+      const res = await act(T).del(`/api/therapy/clients/${oldC}`);
       expect([res.status, res.body]).toEqual([200, { ok: true }]);
     });
 
@@ -154,10 +158,10 @@ describe('e2e: связь с терапевтом заканчивается —
     });
 
     it.each(THERAPIST_ROUTES)(
-      'терапевт больше не видит клиента: /api/therapy/%s/:id → 403',
+      'терапевт больше не видит клиента: /api/therapy/%s/:id → 404',
       async (route) => {
-        const r = await act(T).get(`/api/therapy/${route}/${String(C)}`);
-        expect(r.status).toBe(403);
+        const r = await act(T).get(`/api/therapy/${route}/${oldC}`);
+        expect(r.status).toBe(404);
       },
     );
 
@@ -166,9 +170,9 @@ describe('e2e: связь с терапевтом заканчивается —
       const r = await act(T).post('/api/therapy/tasks', {
         type: 'custom',
         text: 'после удаления',
-        clientId: String(C),
+        clientId: oldC,
       });
-      expect(r.status).toBe(403);
+      expect(r.status).toBe(404);
     });
 
     it('повторное подключение по новому коду: связь живая, строки о бывшем нет, открытые задания терапевту не возвращаются', async () => {
@@ -178,7 +182,7 @@ describe('e2e: связь с терапевтом заканчивается —
       expect(await clientIds()).toContain(String(C));
       // Выполненное — общая история, оно видно снова; открытые стали целями C.
       expect(
-        await tasksOf(T, `/api/therapy/tasks/client/${String(C)}`),
+        await tasksOf(T, `/api/therapy/tasks/client/${await ref(C)}`),
       ).toEqual({ выполненное: 'therapist' });
       // Завершённая строка осталась историей рядом с новой живой.
       const rows = await prisma.therapyRelation.findMany({
@@ -192,10 +196,12 @@ describe('e2e: связь с терапевтом заканчивается —
   });
 
   describe('2. клиент отключается сам (DELETE /api/therapy/relation)', () => {
+    let oldK = '';
     beforeAll(async () => {
       expect(await tasksOf(K)).toEqual({
         'письмо Уязвимому Ребёнку': 'therapist',
       });
+      oldK = await ref(K);
       const res = await act(K).del('/api/therapy/relation');
       expect([res.status, res.body]).toEqual([200, { ok: true }]);
     });
@@ -214,10 +220,10 @@ describe('e2e: связь с терапевтом заканчивается —
     });
 
     it.each(THERAPIST_ROUTES)(
-      'терапевт больше не видит клиента: /api/therapy/%s/:id → 403',
+      'терапевт больше не видит клиента: /api/therapy/%s/:id → 404',
       async (route) => {
-        const r = await act(T).get(`/api/therapy/${route}/${String(K)}`);
-        expect(r.status).toBe(403);
+        const r = await act(T).get(`/api/therapy/${route}/${oldK}`);
+        expect(r.status).toBe(404);
       },
     );
 

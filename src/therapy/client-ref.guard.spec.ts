@@ -103,15 +103,27 @@ describe('ClientRefGuard', () => {
     expect(b.params).toEqual({ clientId: '-2' });
   });
 
-  it('числовой id и мусор не трогаются и в базу не ходят', async () => {
+  it('числовой id и мусор: в пути — 404, в теле — 400, в базу не ходят', async () => {
     const { prisma, findMany } = fakePrisma();
-    const req = reqOf({
-      params: { clientId: '555' },
-      body: { clientId: 'zzz' },
-    });
+    const guard = new ClientRefGuard(prisma);
+    const bad = (req: object) => guard.canActivate(ctx(req));
+    for (const clientId of ['555', '-2', 'zzz'])
+      await expect(bad(reqOf({ params: { clientId } }))).rejects.toMatchObject({
+        status: 404,
+      });
+    await expect(
+      bad(reqOf({ body: { clientId: '555' } })),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      bad(reqOf({ body: { clientIds: ['abcdefgh', '-9'] } })),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(findMany).not.toHaveBeenCalled();
+  });
+
+  it('ручка без клиента в запросе проходит без базы', async () => {
+    const { prisma, findMany } = fakePrisma();
+    const req = reqOf({ body: { text: 'x' } });
     expect(await new ClientRefGuard(prisma).canActivate(ctx(req))).toBe(true);
-    expect(req.params).toEqual({ clientId: '555' });
-    expect(req.body).toEqual({ clientId: 'zzz' });
     expect(findMany).not.toHaveBeenCalled();
   });
 
@@ -127,16 +139,16 @@ describe('ClientRefGuard', () => {
     }
   });
 
-  it('тело: clientId и clientIds — одним запросом, числа остаются', async () => {
+  it('тело: clientId и clientIds — одним запросом', async () => {
     const { prisma, findMany } = fakePrisma();
     const req = reqOf({
       params: { clientId: 'abcdefgh' },
-      body: { clientId: 'hjkmnpqr', clientIds: ['abcdefgh', '-9', 'hjkmnpqr'] },
+      body: { clientId: 'hjkmnpqr', clientIds: ['abcdefgh', 'hjkmnpqr'] },
     });
     await new ClientRefGuard(prisma).canActivate(ctx(req));
     expect(req.body).toEqual({
       clientId: '-2',
-      clientIds: ['555', '-9', '-2'],
+      clientIds: ['555', '-2'],
     });
     expect(findMany).toHaveBeenCalledTimes(1);
   });
@@ -208,15 +220,19 @@ describe('ClientRefGuard на шве Nest: @Param и ValidationPipe видят �
     expect(res.body).toEqual({ clientId: '555', body: '-2' });
   });
 
-  it('старый числовой id работает как раньше; чужой код — 404', async () => {
+  it('числовой id в пути — 404, в теле — 400; чужой код — 404', async () => {
     const server = app.getHttpServer();
-    const old = await request(server)
+    const num = await request(server)
       .post('/probe/555')
+      .send({ clientId: 'hjkmnpqr' });
+    expect(num.status).toBe(404);
+    const body = await request(server)
+      .post('/probe/abcdefgh')
       .send({ clientId: '-2' });
-    expect(old.body).toEqual({ clientId: '555', body: '-2' });
+    expect(body.status).toBe(400);
     const foreign = await request(server)
       .post('/probe/gggggggg')
-      .send({ clientId: '1' });
+      .send({ clientId: 'hjkmnpqr' });
     expect(foreign.status).toBe(404);
   });
 });
