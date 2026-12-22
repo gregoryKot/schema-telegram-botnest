@@ -9,6 +9,7 @@ import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
 import { AccountService } from '../src/bot/account.service';
 import { cardIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 
 const [T, S, C1, C2, C3] = [1n, 2n, 3n, 4n, 5n].map(
@@ -22,6 +23,7 @@ describe('e2e: бывшие клиенты терапевта — только �
   let app: INestApplication;
   let prisma: TestApp['prisma'];
   let mapId: number;
+  const code: Record<string, string> = {}; // коды карточек T: C1..C3
 
   const act = (userId: bigint) => {
     const token = signAccessToken(userId, process.env.JWT_SECRET as string);
@@ -58,10 +60,11 @@ describe('e2e: бывшие клиенты терапевта — только �
         data: { id, role: 'CLIENT', firstName: 'Клиент', ...cadence },
       });
     for (const c of [C1, C2, C3]) await connect(c);
+    for (const c of [C1, C2, C3]) code[String(c)] = await codeFor(prisma, T, c);
     // Записи терапевта о C1: заметка сессии, пункт плана, карта режимов.
     expect(
       (
-        await act(T).post(`/api/therapy/notes/${C1}`, {
+        await act(T).post(`/api/therapy/notes/${code[String(C1)]}`, {
           date: '2026-11-01',
           text: 'Разобрали Карающего Критика',
         })
@@ -72,18 +75,23 @@ describe('e2e: бывшие клиенты терапевта — только �
         await act(T).post('/api/therapy/plan', {
           rubric: 'cognitive',
           text: 'Дневник режимов',
-          clientIds: [String(C1)],
+          clientIds: [code[String(C1)]],
         })
       ).status,
     ).toBeLessThan(300);
-    const map = await act(T).post(`/api/therapy/mode-maps/${C1}`, {
-      title: 'Карта C1',
-    });
+    const map = await act(T).post(
+      `/api/therapy/mode-maps/${code[String(C1)]}`,
+      {
+        title: 'Карта C1',
+      },
+    );
     mapId = map.body.id as number;
     expect(mapId).toBeGreaterThan(0);
     // C1 уходит сам, C2 терапевт убирает.
     expect((await act(C1).del('/api/therapy/relation')).status).toBe(200);
-    expect((await act(T).del(`/api/therapy/clients/${C2}`)).status).toBe(200);
+    expect(
+      (await act(T).del(`/api/therapy/clients/${code[String(C2)]}`)).status,
+    ).toBe(200);
   });
 
   afterAll(async () => {
@@ -107,54 +115,72 @@ describe('e2e: бывшие клиенты терапевта — только �
   });
 
   it('каждая ручка чтения доступна своему терапевту (не 401/403/500)', async () => {
-    const base = `/api/therapy/former-clients/${C1}`;
+    const base = `/api/therapy/former-clients/${code[String(C1)]}`;
     const rs = [
-      await act(T).get(`/api/therapy/former-clients/${C1}/notes`),
-      await act(T).get(`/api/therapy/former-clients/${C1}/notes/work`),
-      await act(T).get(`/api/therapy/former-clients/${C1}/notes/plan-work`),
-      await act(T).get(`/api/therapy/former-clients/${C1}/notes/one/999999`),
-      await act(T).get(`/api/therapy/former-clients/${C1}/conceptualization`),
-      await act(T).get(`/api/therapy/former-clients/${C1}/mode-maps`),
-      await act(T).get(`/api/therapy/former-clients/${C1}/mode-maps/${mapId}`),
-      await act(T).get(`/api/therapy/former-clients/${C1}/plan`),
-      await act(T).get(`/api/therapy/former-clients/${C1}/path`),
+      await act(T).get(`/api/therapy/former-clients/${code[String(C1)]}/notes`),
+      await act(T).get(
+        `/api/therapy/former-clients/${code[String(C1)]}/notes/work`,
+      ),
+      await act(T).get(
+        `/api/therapy/former-clients/${code[String(C1)]}/notes/plan-work`,
+      ),
+      await act(T).get(
+        `/api/therapy/former-clients/${code[String(C1)]}/notes/one/999999`,
+      ),
+      await act(T).get(
+        `/api/therapy/former-clients/${code[String(C1)]}/conceptualization`,
+      ),
+      await act(T).get(
+        `/api/therapy/former-clients/${code[String(C1)]}/mode-maps`,
+      ),
+      await act(T).get(
+        `/api/therapy/former-clients/${code[String(C1)]}/mode-maps/${mapId}`,
+      ),
+      await act(T).get(`/api/therapy/former-clients/${code[String(C1)]}/plan`),
+      await act(T).get(`/api/therapy/former-clients/${code[String(C1)]}/path`),
     ];
     for (const r of rs) expect([200, 404]).toContain(r.status);
-    expect(base).toContain(String(C1));
+    expect(base).toContain(code[String(C1)]);
   });
 
   it('свои записи о бывшем клиенте читаются: заметки, план, карты', async () => {
-    const notes = await former(T, `/${C1}/notes`);
+    const notes = await former(T, `/${code[String(C1)]}/notes`);
     expect(notes.status).toBe(200);
     expect(JSON.stringify(notes.body)).toContain('Карающего Критика');
-    const plan = await former(T, `/${C1}/plan`);
+    const plan = await former(T, `/${code[String(C1)]}/plan`);
     expect(plan.status).toBe(200);
     expect(JSON.stringify(plan.body)).toContain('Дневник режимов');
-    const maps = await former(T, `/${C1}/mode-maps`);
+    const maps = await former(T, `/${code[String(C1)]}/mode-maps`);
     expect(maps.body.map((m: { id: number }) => m.id)).toContain(mapId);
-    expect((await former(T, `/${C1}/mode-maps/${mapId}`)).status).toBe(200);
+    expect(
+      (await former(T, `/${code[String(C1)]}/mode-maps/${mapId}`)).status,
+    ).toBe(200);
     for (const sub of ['/notes/work', '/conceptualization', '/path'])
-      expect((await former(T, `/${C1}${sub}`)).status).toBe(200);
+      expect((await former(T, `/${code[String(C1)]}${sub}`)).status).toBe(200);
   });
 
-  it('данные самого клиента не отдаются: прежние ручки — 403, под former-clients их нет', async () => {
+  it('данные самого клиента не отдаются: прежние ручки — 404, под former-clients их нет', async () => {
     for (const p of [
-      `/api/therapy/client-data/${C1}`,
-      `/api/therapy/client/${C1}/diary`,
-      `/api/therapy/client-history/${C1}`,
+      `/api/therapy/client-data/${code[String(C1)]}`,
+      `/api/therapy/client/${code[String(C1)]}/diary`,
+      `/api/therapy/client-history/${code[String(C1)]}`,
     ])
-      expect((await act(T).get(p)).status).toBe(403);
+      expect((await act(T).get(p)).status).toBe(404);
     for (const sub of ['/diary', '/client-data', '/history', '/tasks'])
-      expect((await former(T, `/${C1}${sub}`)).status).toBe(404);
+      expect((await former(T, `/${code[String(C1)]}${sub}`)).status).toBe(404);
   });
 
   it('чужой терапевт, активный и убранный клиенты — 404; список чужого пуст', async () => {
-    expect((await former(S, `/${C1}/notes`)).status).toBe(404);
-    expect((await former(S, `/${C1}/mode-maps/${mapId}`)).status).toBe(404);
+    expect((await former(S, `/${code[String(C1)]}/notes`)).status).toBe(404);
+    expect(
+      (await former(S, `/${code[String(C1)]}/mode-maps/${mapId}`)).status,
+    ).toBe(404);
     expect(await listed(S)).toEqual([]);
     for (const c of [C2, C3])
-      expect((await former(T, `/${c}/notes`)).status).toBe(404);
-    expect((await former(T, `/${C1}/mode-maps/999999`)).status).toBe(404);
+      expect((await former(T, `/${code[String(c)]}/notes`)).status).toBe(404);
+    expect(
+      (await former(T, `/${code[String(C1)]}/mode-maps/999999`)).status,
+    ).toBe(404);
   });
 
   it('уведомление об уходе — только терапевту уходящего, не при удалении клиента терапевтом', async () => {
@@ -168,8 +194,10 @@ describe('e2e: бывшие клиенты терапевта — только �
   it('клиент подключился снова — он уже не «бывший», записи на месте', async () => {
     await connect(C1);
     expect(await listed(T)).toEqual([]);
-    expect((await former(T, `/${C1}/notes`)).status).toBe(404);
-    const notes = await act(T).get(`/api/therapy/notes/${C1}`);
+    expect((await former(T, `/${code[String(C1)]}/notes`)).status).toBe(404);
+    const notes = await act(T).get(
+      `/api/therapy/notes/${await codeFor(prisma, T, C1)}`,
+    );
     expect(JSON.stringify(notes.body)).toContain('Карающего Критика');
     // Снова ушёл — снова в списке.
     await act(C1).del('/api/therapy/relation');

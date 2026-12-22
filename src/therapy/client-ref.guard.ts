@@ -1,6 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import type { AuthRequest } from '../api/request-utils';
+import { assertCodesOnly } from './client-ref-check';
 import { PLAN_CLIENTS_MAX } from './dto/plan.dto';
 import {
   type ClientRefScope,
@@ -13,8 +14,7 @@ interface RefRequest extends AuthRequest {
   body?: unknown;
 }
 
-/** Код карточки → id клиента в `:clientId`, `body.clientId`, `body.clientIds[]` до хендлера и
- *  ValidationPipe; стоит после TelegramAuthGuard. Не код (старый id, мусор) не трогается. */
+/** Код карточки → id клиента в `:clientId`, `body.clientId(s)`; не код — отказ (assertCodesOnly). */
 @Injectable()
 export class ClientRefGuard implements CanActivate {
   protected readonly scope: ClientRefScope = 'active';
@@ -32,9 +32,9 @@ export class ClientRefGuard implements CanActivate {
       Array.isArray(body.clientIds) && body.clientIds.length <= PLAN_CLIENTS_MAX
         ? (body.clientIds as unknown[])
         : [];
-    const codes = [params.clientId, body.clientId, ...list].filter(
-      isClientCode,
-    );
+    const inBody = [body.clientId, ...list].filter((v) => v !== undefined);
+    assertCodesOnly(params, inBody);
+    const codes = [params.clientId, ...inBody].filter(isClientCode);
     if (!codes.length) return true;
 
     const ids = await resolveClientCodes(

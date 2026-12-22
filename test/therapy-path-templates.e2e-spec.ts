@@ -4,6 +4,7 @@ import { INestApplication } from '@nestjs/common';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { agentAs as agent } from './e2e-support/agent';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
+import { codeFor } from './e2e-support/card-code';
 
 describe('e2e smoke: личные шаблоны пути — ownership', () => {
   let app: INestApplication;
@@ -15,6 +16,7 @@ describe('e2e smoke: личные шаблоны пути — ownership', () => 
   const agentAs = (userId: bigint) => agent(app, userId);
 
   let templateId: number;
+  let K1: string;
 
   beforeAll(async () => {
     ({ app, prisma } = await buildTestApp());
@@ -24,7 +26,8 @@ describe('e2e smoke: личные шаблоны пути — ownership', () => 
     await prisma.user.create({ data: { id: C1, role: 'CLIENT' } });
     const invite = await agentAs(T1).post('/api/therapy/invite');
     await agentAs(C1).post('/api/therapy/join', { code: invite.body.code });
-    const path = await agentAs(T1).post(`/api/therapy/path/${C1}`, {
+    K1 = await codeFor(prisma, T1, C1);
+    const path = await agentAs(T1).post(`/api/therapy/path/${K1}`, {
       startDate: '2026-11-02',
       phases: [{ name: 'Оценка', weeks: 4 }],
     });
@@ -39,7 +42,7 @@ describe('e2e smoke: личные шаблоны пути — ownership', () => 
   it('сохранил → нашёл; чужому терапевту список пуст', async () => {
     const made = await agentAs(T1).post('/api/therapy/path-templates', {
       name: 'Мой шаблон',
-      clientId: String(C1),
+      clientId: K1,
     });
     expect(made.status).toBe(201);
     expect(made.body).toMatchObject({
@@ -72,9 +75,9 @@ describe('e2e smoke: личные шаблоны пути — ownership', () => 
   it('чужой клиент и клиент-не-терапевт', async () => {
     const foreign = await agentAs(T2).post('/api/therapy/path-templates', {
       name: 'x',
-      clientId: String(C1),
+      clientId: await codeFor(prisma, T2, C1),
     });
-    expect(foreign.status).toBe(403);
+    expect(foreign.status).toBe(404);
     expect((await agentAs(C1).get('/api/therapy/path-templates')).status).toBe(
       403,
     );

@@ -4,6 +4,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
+import { codeFor } from './e2e-support/card-code';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 
 const [TA, TB, X, Y, Z] = [1n, 2n, 3n, 4n, 5n].map(
@@ -81,7 +82,11 @@ describe('e2e: связь терапевт ↔ клиент, аудит 2026-11-
   });
 
   it('Т9: посторонний и несуществующий клиент в DELETE clients — 404', async () => {
-    expect((await as(TB).delete(`/api/therapy/clients/${X}`)).status).toBe(404);
+    const xCode = await codeFor(prisma, TA, X);
+    expect(xCode).not.toBe('aaaaaaaa');
+    expect((await as(TB).delete(`/api/therapy/clients/${xCode}`)).status).toBe(
+      404,
+    );
     expect((await as(TA).delete('/api/therapy/clients/-999999')).status).toBe(
       404,
     );
@@ -97,7 +102,7 @@ describe('e2e: связь терапевт ↔ клиент, аудит 2026-11-
     const yCode = (await prisma.therapyRelation.findFirst({
       where: { therapistId: TA, clientId: Y },
     }))!.urlCode;
-    const note = await as(TA).post(`/api/therapy/notes/${Y}`, {
+    const note = await as(TA).post(`/api/therapy/notes/${yCode}`, {
       date: '2026-11-01',
       text: 'заметка',
     });
@@ -105,7 +110,7 @@ describe('e2e: связь терапевт ↔ клиент, аудит 2026-11-
     const noteId = (await prisma.therapistNote.findFirst({
       where: { therapistId: TA, clientId: Y },
     }))!.id;
-    const mark = await as(TA).put(`/api/therapy/guide-marks/${Y}`, {
+    const mark = await as(TA).put(`/api/therapy/guide-marks/${yCode}`, {
       address: ADDRESS,
       snapshot: 'текст',
     });

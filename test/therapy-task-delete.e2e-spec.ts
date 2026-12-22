@@ -6,6 +6,7 @@
 // терапевт не назначал, — 403, задание на месте. Реальный AppModule
 // (build-test-app.ts); на живом Postgres — джоба migrations.
 import { cardIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -21,7 +22,7 @@ describe('e2e: задание терапевта — удаление и отм�
   const T1 = 4_000_000_000_000_301n;
   const T2 = 4_000_000_000_000_302n;
   const C1 = 4_000_000_000_000_303n;
-  const C1_ID = String(C1);
+  let C1_ID = ''; // код карточки C1 у T1
   const virtualIds: bigint[] = [];
 
   function agentAs(userId: bigint) {
@@ -48,6 +49,7 @@ describe('e2e: задание терапевта — удаление и отм�
       code: invite.body.code,
     });
     expect(join.body).toEqual({ ok: true });
+    C1_ID = await codeFor(prisma, T1, C1);
   });
 
   afterAll(async () => {
@@ -130,10 +132,12 @@ describe('e2e: задание терапевта — удаление и отм�
     const created = await agentAs(T1).post('/api/therapy/clients/virtual', {
       name: 'Офлайн E2E',
     });
-    const [vid] = await cardIds(prisma, [
-      created.body.find((c: { name: string }) => c.name === 'Офлайн E2E'),
-    ]);
-    virtualIds.push(BigInt(vid));
+    const card = created.body.find(
+      (c: { name: string }) => c.name === 'Офлайн E2E',
+    );
+    const [rawId] = await cardIds(prisma, [card]);
+    virtualIds.push(BigInt(rawId));
+    const vid: string = card.urlCode;
     const id = await assign(vid, 'прочитать главу');
 
     for (const who of [T2, C1])

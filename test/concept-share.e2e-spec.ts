@@ -5,6 +5,7 @@
 // полей, истории и отметок «Делали сегодня» — журнала терапевта, #995). Две пары терапевт/клиент: T1–C1 и T2–C2. Гоняется на
 // фейковой Prisma (джоба backend) и на живом Postgres (джоба migrations).
 import { cardOf } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -20,6 +21,9 @@ describe('e2e ownership: схема случая клиенту (concept share)'
   const T2 = 4_300_000_000_000_003n;
   const C2 = 4_300_000_000_000_004n;
   const ALL = [T1, C1, T2, C2];
+  let K1: string; // код карточки C1 у T1; X1 — у T2, N1 — у C1 (кодов нет)
+  let X1: string;
+  let N1: string;
   // Отметки техник: проходят DTO целиком, терапевт их видит, клиент — нет.
   const DONE = [{ techniqueId: 'chairwork', day: '2026-11-05' }];
 
@@ -54,8 +58,11 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     await prisma.user.create({ data: { id: C2, role: 'CLIENT' } });
     await connect(T1, C1);
     await connect(T2, C2);
+    K1 = await codeFor(prisma, T1, C1);
+    X1 = await codeFor(prisma, T2, C1);
+    N1 = await codeFor(prisma, C1, C1);
     const saved = await agentAs(T1).post(
-      `/api/therapy/conceptualization/${C1}`,
+      `/api/therapy/conceptualization/${K1}`,
       {
         schemaIds: ['abandonment'],
         modeIds: ['vulnerable_child'],
@@ -125,7 +132,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
 
   it('concept-index: заголовок пункта плана — своему терапевту, чужому — нет', async () => {
     const made = await agentAs(T1).post('/api/therapy/plan', {
-      clientIds: [String(C1)],
+      clientIds: [K1],
       rubric: 'cognitive',
       text: 'Карающий Критик\nподробности',
     });
@@ -143,7 +150,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
 
   it('пункт плана из справочника → адрес в concept-index своего терапевта, чужому — нет', async () => {
     const created = await agentAs(T1).post('/api/therapy/plan', {
-      clientIds: [String(C1)],
+      clientIds: [K1],
       rubric: 'cognitive',
       text: 'Пункт из справочника',
       sourceAddress: 'technique:chairwork/when',
@@ -157,8 +164,8 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     expect(other.body.clients).toEqual([]);
   });
 
-  it('дописал запрос из справочника → concept-index его видит; повтор без дубля; чужой терапевт — 403', async () => {
-    const url = `/api/therapy/conceptualization/${C1}/append`;
+  it('дописал запрос из справочника → concept-index его видит; повтор без дубля; чужой терапевт — 404', async () => {
+    const url = `/api/therapy/conceptualization/${K1}/append`;
     expect((await agentAs(T1).post(url, { concernIds: ['bpd'] })).status).toBe(
       201,
     );
@@ -166,7 +173,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     const idx = await agentAs(T1).get('/api/therapy/concept-index');
     expect(idx.body.clients[0].concernIds).toEqual(['anxiety', 'bpd']);
     expect((await agentAs(T2).post(url, { concernIds: ['ocd'] })).status).toBe(
-      403,
+      404,
     );
   });
 
@@ -176,24 +183,24 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     expect(rel.body.conceptSharedAt ?? null).toBeNull();
   });
 
-  it('чужой терапевт не включит показ (403), клиент — тоже (403), кривое тело — 400', async () => {
+  it('чужой терапевт не включит показ (404), клиент — тоже (404), кривое тело — 400', async () => {
     expect(
       (
-        await agentAs(T2).patch(`/api/therapy/conceptualization/${C1}/share`, {
+        await agentAs(T2).patch(`/api/therapy/conceptualization/${X1}/share`, {
           shared: true,
         })
       ).status,
-    ).toBe(403);
+    ).toBe(404);
     expect(
       (
-        await agentAs(C1).patch(`/api/therapy/conceptualization/${C1}/share`, {
+        await agentAs(C1).patch(`/api/therapy/conceptualization/${N1}/share`, {
           shared: true,
         })
       ).status,
-    ).toBe(403);
+    ).toBe(404);
     expect(
       (
-        await agentAs(T1).patch(`/api/therapy/conceptualization/${C1}/share`, {
+        await agentAs(T1).patch(`/api/therapy/conceptualization/${K1}/share`, {
           shared: 'yes',
         })
       ).status,
@@ -201,7 +208,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     expect(
       (
         await agentAs(T1).patch(
-          `/api/therapy/conceptualization/${C1}/share`,
+          `/api/therapy/conceptualization/${K1}/share`,
           {},
         )
       ).status,
@@ -211,7 +218,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
 
   it('терапевт связи включил — клиент видит схему без истоков, задач терапии и истории', async () => {
     const on = await agentAs(T1).patch(
-      `/api/therapy/conceptualization/${C1}/share`,
+      `/api/therapy/conceptualization/${K1}/share`,
       { shared: true },
     );
     expect(on.status).toBe(200);
@@ -262,7 +269,7 @@ describe('e2e ownership: схема случая клиенту (concept share)'
     const rel = await agentAs(C1).get('/api/therapy/relation');
     expect(rel.body.conceptSharedAt).toBe(on.body.sharedWithClientAt);
     // Терапевт видит положение тумблера в своей концептуализации.
-    const own = await agentAs(T1).get(`/api/therapy/conceptualization/${C1}`);
+    const own = await agentAs(T1).get(`/api/therapy/conceptualization/${K1}`);
     expect(own.body.sharedWithClientAt).toBe(on.body.sharedWithClientAt);
   });
 
@@ -272,20 +279,20 @@ describe('e2e ownership: схема случая клиенту (concept share)'
 
   it('терапевт выключил — клиент сразу перестаёт видеть', async () => {
     const off = await agentAs(T1).patch(
-      `/api/therapy/conceptualization/${C1}/share`,
+      `/api/therapy/conceptualization/${K1}/share`,
       { shared: false },
     );
     expect(off.status).toBe(200);
     expect(off.body.sharedWithClientAt).toBeNull();
     expect((await agentAs(C1).get('/api/therapy/my-concept')).status).toBe(404);
-    const own = await agentAs(T1).get(`/api/therapy/conceptualization/${C1}`);
+    const own = await agentAs(T1).get(`/api/therapy/conceptualization/${K1}`);
     expect(own.body.sharedWithClientAt ?? null).toBeNull();
   });
 
   // Показ — не правка содержимого: версия строки, от которой вкладка считает
   // патч, не двигается, и её следующее сохранение идёт без 409 и перечитывания.
   it('тумблер не двигает версию строки: сохранение вкладки от прежней версии проходит', async () => {
-    const url = `/api/therapy/conceptualization/${C1}`;
+    const url = `/api/therapy/conceptualization/${K1}`;
     const before = (await agentAs(T1).get(url)).body.updatedAt as string;
     for (const shared of [true, false]) {
       const r = await agentAs(T1).patch(`${url}/share`, { shared });
