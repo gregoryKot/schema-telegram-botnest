@@ -86,7 +86,7 @@ describe('decisionMessage', () => {
   // комментарии рядом: иначе пин зелёный и после удаления кнопки.
   const BUTTON_SOURCES = [
     'webapp/src/pages/account/TherapistRequestSection.tsx',
-    'webapp/src/components/settingsSheet/BecomeTherapistSection.tsx',
+    'webapp/src/components/settingsSheet/TherapistRequestFlow.tsx',
   ];
   const hasButton = (src: string) =>
     new RegExp(`^\\s*${mod.APPLY_BUTTON}\\s*$`, 'm').test(src);
