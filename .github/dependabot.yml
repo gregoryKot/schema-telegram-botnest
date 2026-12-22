@@ -52,6 +52,8 @@ updates:
     #    не принимают; вернуть, когда объявят поддержку;
     #  - https-proxy-agent 8+ — только ESM, а бэкенд собран в CommonJS (jest
     #    падает на telegram.providers.spec.ts); вернуть при переезде на ESM;
+    #  - ts-loader 10 — peerOptional @nestjs/cli 12 держит ^9.5.4, `npm ci` падает
+    #    на ERESOLVE (PR #2554); вернуть, когда @nestjs/cli расширит peer.
     #  - jscpd 5.4.4 видит 36 клонов вместо 21 на том же коде (храповик 594 → 670);
     #    закреплён 5.4.3, снять, когда детектор стабилизируется.
     #  - Babel 8 — только ESM: jest на Node 22 не грузит @babel/core внутри
@@ -59,6 +61,9 @@ updates:
     #    ESM-пакетов Nest для jest, на Node 24.9+ он уходит вместе с Babel.
     ignore:
       - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+      - dependency-name: ts-loader
         update-types:
           - version-update:semver-major
       - dependency-name: jscpd
