@@ -78,7 +78,6 @@
 - ⬜ **MAX: входящий текст не читается, кризисной карточки нет** — в `src/` нет приёма сообщений бота MAX (только вход в мини-апп и публикация в канал: `auth/providers/max.provider.ts`, `channel/targets`), нового вебхука не строили; нужно решение, подключать ли приём сообщений MAX (правило №7).
 
 ### P2 — заметно пользователю
-- ⬜ **`npm audit`: high в `mysql2` (через `prisma`)** — `node scripts/npm-audit.mjs .` красный в precheck 2026-12-22 (GHSA-f763-mv98-7rv9, исправлено в 6.19.3); найдено попутно, не чинилось.
 - ⬜ **Счётчик «записей в дневниках» в Профиле упирается в 30 на дневник** — `webapp/src/sections/ProfileSection.tsx:79,87` считает длину трёх расшифрованных списков с `take: 30` (`src/bot/diary.service.ts`): у активного человека цифра занижена, а ради неё грузятся и расшифровываются три списка. Нужен серверный `count`.
 - ⬜ **Канал MAX: таймаут отправки уходит в повтор, возможен дубль сообщения** — `src/telegram/telegram.schedule-queue.max.ts:40-52`; у Telegram и push исход «неизвестен» помечает строку отправленной.
 - ⬜ **Слияние аккаунтов переносит неотправленные уведомления обоих без дедупа** — `ScheduledNotification` в `src/auth/user-owned-tables.ts:26`, перенос `merge.service.ts:190`; в день слияния приходят два напоминания и повторы онбординга.
@@ -260,6 +259,7 @@
 
 ## Сделано
 - ✅ **Переобход 6 страниц в Яндекс.Вебмастере** — `/privacy`, `/offer`, `/articles`, `/tests/burnout`, `/tests/drives`, `/tests/lonely` отправлены 2026-12-21 после #2515 (причины выпадения — там же).
+- ✅ **`npm audit`: high в `mysql2` (через `prisma`)** (PR #2555) — GHSA-f763-mv98-7rv9 красил джобу `backend` у любого PR с 2026-12-22; override в `package.json` поднят до `^3.24.7`, в lock — 3.27.0.
 - ✅ **Бот отвечает на свободный текст в Telegram** — кризисная фраза → карточка с обоими номерами (`telegram.free-text.ts`, событие `crisis_card_shown` surface=bot, строка в /stats), остальное → указатель на приложение раз в 10 минут; детекция — зеркало shared в `src/telegram/crisis-mirror/` (`node scripts/sync-crisis-markers.mjs` после правки `crisisMarkers.ts`).
 - ✅ **ci-alarm #2461, причина 1: `jest --detectOpenHandles` не укладывается в бюджет** — 4 красные ночи из 10, тесты не падают: спеков стало 1110, шаг упирается в `--budget 600` (`.github/workflows/nightly.yml:67-69`). Поднять бюджет и `timeout-minutes` или разбить на `--shard` в matrix.
 - ✅ **ci-alarm #2461, причина 2: `fallback-text-sheet` красный каждую ночь с 12.12** — стаб `shareFails` (`e2e-browser/support/screenRegistryData.ts:33`) отклоняет `navigator.share`, `WeeklyCardSheet.tsx:80` пишет в буфер, headless Chromium отвечает `NotAllowedError`; подменить `navigator.clipboard.writeText` в стабе. PR-CI не видит: гоняет каждый 4-й лист реестра.
