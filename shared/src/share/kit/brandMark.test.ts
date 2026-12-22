@@ -14,7 +14,7 @@ import { mockCardCtx } from '../cards/canvas.test-helpers';
 
 const draw = (simple: boolean) => {
   const ctx = mockCardCtx();
-  drawBrandMark(ctx as unknown as CanvasRenderingContext2D, 10, 20, 64, simple);
+  drawBrandMark(ctx, 10, 20, 64, simple);
   return ctx;
 };
 
