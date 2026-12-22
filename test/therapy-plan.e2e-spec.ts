@@ -6,6 +6,7 @@ import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
+import { codeFor } from './e2e-support/card-code';
 
 describe('e2e smoke: план работы с клиентом — ownership', () => {
   let app: INestApplication;
@@ -16,6 +17,11 @@ describe('e2e smoke: план работы с клиентом — ownership', (
   const C1 = 4_000_000_000_000_063n;
   const C2 = 4_000_000_000_000_064n; // клиент T2, для T1 — чужой
   const ALL_USER_IDS = [T1, T2, C1, C2];
+  let K1: string; // коды карточек: свои и «чужие» (кода нет)
+  let K2: string;
+  let X1: string;
+  let X2: string;
+  let N1: string;
 
   function agentAs(userId: bigint) {
     const token = signAccessToken(userId, process.env.JWT_SECRET as string);
@@ -52,10 +58,15 @@ describe('e2e smoke: план работы с клиентом — ownership', (
       await prisma.user.create({ data: { id, role: 'CLIENT' } });
     await connect(T1, C1);
     await connect(T2, C2);
+    K1 = await codeFor(prisma, T1, C1);
+    K2 = await codeFor(prisma, T2, C2);
+    X1 = await codeFor(prisma, T2, C1);
+    X2 = await codeFor(prisma, T1, C2);
+    N1 = await codeFor(prisma, C1, C1);
 
     const created = await agentAs(T1).post('/api/therapy/plan', {
       ...item,
-      clientIds: [String(C1)],
+      clientIds: [K1],
       sourceAddress: 'schema:abandonment/cognitive',
     });
     expect(created.status).toBe(201);
@@ -68,7 +79,7 @@ describe('e2e smoke: план работы с клиентом — ownership', (
   });
 
   it('терапевт видит свой пункт открытым текстом, в базе текст зашифрован', async () => {
-    const res = await agentAs(T1).get(`/api/therapy/plan/${C1}`);
+    const res = await agentAs(T1).get(`/api/therapy/plan/${K1}`);
     expect(res.status).toBe(200);
     expect(res.body[0]).not.toHaveProperty('clientId'); // Т8 (В)
     expect(res.body).toEqual([
@@ -90,7 +101,7 @@ describe('e2e smoke: план работы с клиентом — ownership', (
 
   it('чужой терапевт не читает план и не трогает пункт по id', async () => {
     const t2 = agentAs(T2);
-    expect((await t2.get(`/api/therapy/plan/${C1}`)).status).toBe(403);
+    expect((await t2.get(`/api/therapy/plan/${X1}`)).status).toBe(404);
     const patch = await t2.patch(`/api/therapy/plan/items/${itemId}`, {
       status: 'done',
     });
@@ -98,44 +109,44 @@ describe('e2e smoke: план работы с клиентом — ownership', (
     expect((await t2.delete(`/api/therapy/plan/items/${itemId}`)).status).toBe(
       404,
     );
-    const order = await t2.post(`/api/therapy/plan/order/${C1}`, {
+    const order = await t2.post(`/api/therapy/plan/order/${X1}`, {
       ids: [itemId],
     });
-    expect(order.status).toBe(403);
-    const mine = await agentAs(T1).get(`/api/therapy/plan/${C1}`);
+    expect(order.status).toBe(404);
+    const mine = await agentAs(T1).get(`/api/therapy/plan/${K1}`);
     expect(mine.body[0].status).toBe('planned');
   });
 
   it('чужому клиенту пункт не добавить — даже вместе со своим', async () => {
     const res = await agentAs(T1).post('/api/therapy/plan', {
       ...item,
-      clientIds: [String(C1), String(C2)],
+      clientIds: [K1, X2],
     });
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(404);
     expect(
       await prisma.therapyPlanItem.count({ where: { clientId: C2 } }),
     ).toBe(0);
-    const mine = await agentAs(T1).get(`/api/therapy/plan/${C1}`);
+    const mine = await agentAs(T1).get(`/api/therapy/plan/${K1}`);
     expect(mine.body).toHaveLength(1);
   });
 
   it('клиент плана не видит и не пишет', async () => {
     const c1 = agentAs(C1);
-    expect((await c1.get(`/api/therapy/plan/${C1}`)).status).toBe(403);
+    expect((await c1.get(`/api/therapy/plan/${N1}`)).status).toBe(404);
     const res = await c1.post('/api/therapy/plan', {
       ...item,
-      clientIds: [String(C1)],
+      clientIds: [K1],
     });
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(404);
   });
 
   it('тело вне DTO — 400', async () => {
     const t1 = agentAs(T1);
     const bad = [
       { ...item, clientIds: [] },
-      { ...item, rubric: 'unknown', clientIds: [String(C1)] },
-      { ...item, text: '   ', clientIds: [String(C1)] },
-      { ...item, sourceAddress: 'tab:safety/text', clientIds: [String(C1)] },
+      { ...item, rubric: 'unknown', clientIds: [K1] },
+      { ...item, text: '   ', clientIds: [K1] },
+      { ...item, sourceAddress: 'tab:safety/text', clientIds: [K1] },
     ];
     for (const body of bad)
       expect((await t1.post('/api/therapy/plan', body)).status).toBe(400);
@@ -147,11 +158,11 @@ describe('e2e smoke: план работы с клиентом — ownership', (
     const t1 = agentAs(T1);
     const foreign = await agentAs(T2).post('/api/therapy/plan', {
       ...item,
-      clientIds: [String(C2)],
+      clientIds: [K2],
     });
     const foreignId = foreign.body.items[0].id as number;
 
-    const saved = await t1.post(`/api/therapy/notes/${C1}`, {
+    const saved = await t1.post(`/api/therapy/notes/${K1}`, {
       date: '2026-01-05',
       text: 'работали с пунктом',
       planItemIds: [itemId, itemId, foreignId],
@@ -159,25 +170,25 @@ describe('e2e smoke: план работы с клиентом — ownership', (
     expect(saved.status).toBe(201);
     expect(saved.body.planItemIds).toEqual([itemId]);
 
-    const found = await t1.get(`/api/therapy/notes/${C1}/plan-work`);
+    const found = await t1.get(`/api/therapy/notes/${K1}/plan-work`);
     expect(found.status).toBe(200);
     expect(found.body).toEqual({
       entries: [
         { noteId: saved.body.id, date: '2026-01-05', planItemIds: [itemId] },
       ],
     });
-    const plan = await t1.get(`/api/therapy/plan/${C1}`);
+    const plan = await t1.get(`/api/therapy/plan/${K1}`);
     expect(plan.body[0].status).toBe('active');
-    const theirs = await agentAs(T2).get(`/api/therapy/plan/${C2}`);
+    const theirs = await agentAs(T2).get(`/api/therapy/plan/${K2}`);
     expect(theirs.body[0].status).toBe('planned');
 
     const t2 = agentAs(T2);
-    expect((await t2.get(`/api/therapy/notes/${C1}/plan-work`)).status).toBe(
-      403,
+    expect((await t2.get(`/api/therapy/notes/${X1}/plan-work`)).status).toBe(
+      404,
     );
     expect(
       (
-        await t1.post(`/api/therapy/notes/${C1}`, {
+        await t1.post(`/api/therapy/notes/${K1}`, {
           date: '2026-01-06',
           text: 'x',
           planItemIds: [0],
@@ -198,14 +209,14 @@ describe('e2e smoke: план работы с клиентом — ownership', (
     const second = await t1.post('/api/therapy/plan', {
       rubric: 'custom',
       text: 'свой пункт',
-      clientIds: [String(C1)],
+      clientIds: [K1],
     });
     const secondId = second.body.items[0].id as number;
-    const order = await t1.post(`/api/therapy/plan/order/${C1}`, {
+    const order = await t1.post(`/api/therapy/plan/order/${K1}`, {
       ids: [secondId, itemId],
     });
     expect(order.body).toEqual({ ok: true });
-    const list = await t1.get(`/api/therapy/plan/${C1}`);
+    const list = await t1.get(`/api/therapy/plan/${K1}`);
     expect(list.body.map((i: { id: number }) => i.id)).toEqual([
       secondId,
       itemId,
@@ -214,7 +225,7 @@ describe('e2e smoke: план работы с клиентом — ownership', (
     const del = await t1.delete(`/api/therapy/plan/items/${secondId}`);
     expect(del.body).toEqual({ ok: true });
 
-    const removed = await t1.delete(`/api/therapy/clients/${C1}`);
+    const removed = await t1.delete(`/api/therapy/clients/${K1}`);
     expect(removed.status).toBeLessThan(300);
     expect(
       await prisma.therapyPlanItem.count({ where: { therapistId: T1 } }),

@@ -110,11 +110,16 @@ test.describe.serial('офлайн-клиент: приглашение из к�
   }) => {
     failOnPageError(t);
     const api = await apiAs(USERS.T);
-    const before = await api.get(`/api/therapy/notes/${USERS.C2}`);
-    expect(
-      await before.text(),
-      'до ответа записи карточки на аккаунте не видны',
-    ).not.toContain('первая встреча');
+    const cards = (await (await api.get('/api/therapy/clients')).json()) as {
+      urlCode: string;
+    }[];
+    for (const card of cards.filter((x) => x.urlCode !== offlineId)) {
+      const before = await api.get(`/api/therapy/notes/${card.urlCode}`);
+      expect(
+        await before.text(),
+        'до ответа записи карточки на аккаунте не видны',
+      ).not.toContain('первая встреча');
+    }
 
     await login(t, USERS.T);
     await openCabinetDisclaimerFree(t);
@@ -145,27 +150,27 @@ test.describe.serial('офлайн-клиент: приглашение из к�
       clients.map((x) => x.urlCode),
       'код карточки остался тем же',
     ).toContain(offlineId);
-    // Всё, что записано в офлайн-карточку, читается по id аккаунта.
+    // Всё, что записано в офлайн-карточку, читается по коду той же карточки.
     const notes = await (
-      await api.get(`/api/therapy/notes/${USERS.C2}`)
+      await api.get(`/api/therapy/notes/${offlineId}`)
     ).json();
     expect(JSON.stringify(notes)).toContain('первая встреча');
     const concept = await (
-      await api.get(`/api/therapy/conceptualization/${USERS.C2}`)
+      await api.get(`/api/therapy/conceptualization/${offlineId}`)
     ).json();
     expect(concept).toMatchObject({ earlyExperience: 'ранний опыт' });
     const maps = await (
-      await api.get(`/api/therapy/mode-maps/${USERS.C2}`)
+      await api.get(`/api/therapy/mode-maps/${offlineId}`)
     ).json();
     expect(JSON.stringify(maps)).toContain('карта Льва');
     const tasks = await (
-      await api.get(`/api/therapy/tasks/client/${USERS.C2}`)
+      await api.get(`/api/therapy/tasks/client/${offlineId}`)
     ).json();
     expect(JSON.stringify(tasks)).toContain('дыхание две минуты');
-    // Чужой терапевт — 403.
+    // Чужой терапевт: кода среди его карточек нет — 404.
     const other = await apiAs(USERS.T2);
-    expect((await other.get(`/api/therapy/notes/${USERS.C2}`)).status()).toBe(
-      403,
+    expect((await other.get(`/api/therapy/notes/${offlineId}`)).status()).toBe(
+      404,
     );
     // Карточка открывается, плашки «офлайн» нет.
     await t.locator('.tc-name', { hasText: NAME }).first().click();

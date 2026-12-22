@@ -19,6 +19,7 @@
 // assertHasClient во ВСЕХ мутаторах карты — этот тест фиксирует, что она
 // не потеряется снова.
 import { withIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -33,7 +34,6 @@ describe('e2e smoke: therapy ownership — after disconnect (PR #66 regression)'
 
   const T3 = 4_000_000_000_000_004n;
   const C2 = 4_000_000_000_000_005n;
-  const C2_ID = Number(C2);
   const ALL_USER_IDS = [T3, C2];
   const WORK_ITEM = {
     id: 'w1',
@@ -72,6 +72,7 @@ describe('e2e smoke: therapy ownership — after disconnect (PR #66 regression)'
     };
   }
 
+  let C2_CODE: string;
   let mapId: number;
   let noteId: number;
 
@@ -87,29 +88,33 @@ describe('e2e smoke: therapy ownership — after disconnect (PR #66 regression)'
     expect(join.status).toBeLessThan(300);
     expect(join.body).toEqual({ ok: true });
 
+    C2_CODE = await codeFor(prisma, T3, C2);
+
     // Заметка, концептуализация, задача и карта режимов — все создаются
     // ПОКА связь активна, чтобы после разрыва проверить, что доступ к уже
     // существующим строкам всё равно закрывается.
-    const note = await t3.post(`/api/therapy/notes/${C2_ID}`, {
+    const note = await t3.post(`/api/therapy/notes/${C2_CODE}`, {
       date: '2026-07-22',
       text: 'заметка до разрыва связи',
       work: [WORK_ITEM],
     });
     expect(note.status).toBeLessThan(300);
     // «Сохранил → нашёл» пунктов «Что делали» через живую БД.
-    const work = await t3.get(`/api/therapy/notes/${C2_ID}/work`);
+    const work = await t3.get(`/api/therapy/notes/${C2_CODE}/work`);
     expect(work.body.entries).toEqual([
       { noteId: note.body.id, date: '2026-07-22', work: [WORK_ITEM] },
     ]);
 
     // Одна запись по id — так открывается запись за пределами страницы заметок.
-    const one = await t3.get(`/api/therapy/notes/${C2_ID}/one/${note.body.id}`);
+    const one = await t3.get(
+      `/api/therapy/notes/${C2_CODE}/one/${note.body.id}`,
+    );
     expect(one.body.number).toBe(1);
     expect(one.body.note.text).toBe('заметка до разрыва связи');
     expect(one.body.note.work).toEqual([WORK_ITEM]);
     noteId = note.body.id as number;
 
-    const concept = await t3.post(`/api/therapy/conceptualization/${C2_ID}`, {
+    const concept = await t3.post(`/api/therapy/conceptualization/${C2_CODE}`, {
       earlyExperience: 'опыт клиента C2',
     });
     expect(concept.status).toBeLessThan(300);
@@ -117,11 +122,11 @@ describe('e2e smoke: therapy ownership — after disconnect (PR #66 regression)'
     const task = await t3.post('/api/therapy/tasks', {
       type: 'custom',
       text: 'задача до разрыва связи',
-      clientId: C2_ID,
+      clientId: C2_CODE,
     });
     expect(task.status).toBeLessThan(300);
 
-    const map = await t3.post(`/api/therapy/mode-maps/${C2_ID}`, {
+    const map = await t3.post(`/api/therapy/mode-maps/${C2_CODE}`, {
       title: 'Карта до разрыва связи',
     });
     expect(map.status).toBeLessThan(300);
@@ -135,8 +140,8 @@ describe('e2e smoke: therapy ownership — after disconnect (PR #66 regression)'
 
   it('после разрыва связи T3 не может читать mode-maps клиента (список)', async () => {
     const t3 = agentAs(T3);
-    const res = await t3.get(`/api/therapy/mode-maps/${C2_ID}`);
-    expect(res.status).toBe(403);
+    const res = await t3.get(`/api/therapy/mode-maps/${C2_CODE}`);
+    expect(res.status).toBe(404);
   });
 
   it('после разрыва связи T3 не может читать конкретную карту режимов по id (регресс PR #66)', async () => {
@@ -159,31 +164,31 @@ describe('e2e smoke: therapy ownership — after disconnect (PR #66 regression)'
 
   it('после разрыва связи T3 не может читать заметки сессий C2', async () => {
     const t3 = agentAs(T3);
-    const res = await t3.get(`/api/therapy/notes/${C2_ID}`);
-    expect(res.status).toBe(403);
-    const work = await t3.get(`/api/therapy/notes/${C2_ID}/work`);
-    expect(work.status).toBe(403);
+    const res = await t3.get(`/api/therapy/notes/${C2_CODE}`);
+    expect(res.status).toBe(404);
+    const work = await t3.get(`/api/therapy/notes/${C2_CODE}/work`);
+    expect(work.status).toBe(404);
     expect(JSON.stringify(work.body)).not.toContain('спор с Критиком');
-    const one = await t3.get(`/api/therapy/notes/${C2_ID}/one/${noteId}`);
-    expect(one.status).toBe(403);
+    const one = await t3.get(`/api/therapy/notes/${C2_CODE}/one/${noteId}`);
+    expect(one.status).toBe(404);
   });
 
   it('после разрыва связи T3 не может читать концептуализацию C2', async () => {
     const t3 = agentAs(T3);
-    const res = await t3.get(`/api/therapy/conceptualization/${C2_ID}`);
-    expect(res.status).toBe(403);
+    const res = await t3.get(`/api/therapy/conceptualization/${C2_CODE}`);
+    expect(res.status).toBe(404);
   });
 
   it('после разрыва связи T3 не может читать client-data C2', async () => {
     const t3 = agentAs(T3);
-    const res = await t3.get(`/api/therapy/client-data/${C2_ID}`);
-    expect(res.status).toBe(403);
+    const res = await t3.get(`/api/therapy/client-data/${C2_CODE}`);
+    expect(res.status).toBe(404);
   });
 
   it('после разрыва связи T3 не видит задачу C2 через tasks/client/:clientId', async () => {
     const t3 = agentAs(T3);
-    const res = await t3.get(`/api/therapy/tasks/client/${C2_ID}`);
-    expect(res.status).toBe(403);
+    const res = await t3.get(`/api/therapy/tasks/client/${C2_CODE}`);
+    expect(res.status).toBe(404);
   });
 });
 
@@ -197,6 +202,8 @@ describe('e2e smoke: therapy ownership — заметка «О клиенте»'
   const T5 = 4_000_000_000_000_021n;
   const C3 = 4_000_000_000_000_022n;
   const ALL_USER_IDS = [T4, T5, C3];
+  let C3_CODE: string;
+  let C3_FOREIGN: string;
 
   const as = (userId: bigint) => {
     const token = signAccessToken(userId, process.env.JWT_SECRET as string);
@@ -223,6 +230,8 @@ describe('e2e smoke: therapy ownership — заметка «О клиенте»'
     await prisma.user.create({ data: { id: C3, role: 'CLIENT' } });
     const invite = await as(T4).post('/api/therapy/invite');
     await as(C3).post('/api/therapy/join', { code: invite.body.code });
+    C3_CODE = await codeFor(prisma, T4, C3);
+    C3_FOREIGN = await codeFor(prisma, T5, C3);
   });
 
   afterAll(async () => {
@@ -231,21 +240,23 @@ describe('e2e smoke: therapy ownership — заметка «О клиенте»'
   });
 
   it('свой терапевт: сохранил → список клиентов вернул заметку; null очищает', async () => {
-    const saved = await as(T4).post(`/api/therapy/session-info/${C3}`, {
+    const saved = await as(T4).post(`/api/therapy/session-info/${C3_CODE}`, {
       memo: 'приходит с сестрой',
     });
     expect(saved.status).toBeLessThan(300);
     expect(await memoOf(T4)).toBe('приходит с сестрой');
-    await as(T4).post(`/api/therapy/session-info/${C3}`, { memo: null });
+    await as(T4).post(`/api/therapy/session-info/${C3_CODE}`, { memo: null });
     expect(await memoOf(T4)).toBeNull();
   });
 
   it('чужой терапевт не пишет заметку чужому клиенту и не видит его в списке', async () => {
-    await as(T4).post(`/api/therapy/session-info/${C3}`, { memo: 'секрет' });
-    const res = await as(T5).post(`/api/therapy/session-info/${C3}`, {
+    await as(T4).post(`/api/therapy/session-info/${C3_CODE}`, {
+      memo: 'секрет',
+    });
+    const res = await as(T5).post(`/api/therapy/session-info/${C3_FOREIGN}`, {
       memo: 'подмена',
     });
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(404);
     expect(await memoOf(T4)).toBe('секрет');
     expect(await memoOf(T5)).toBeUndefined();
   });
@@ -256,7 +267,7 @@ describe('e2e smoke: therapy ownership — заметка «О клиенте»'
   });
 
   it('заметка длиннее 5000 знаков — 400', async () => {
-    const res = await as(T4).post(`/api/therapy/session-info/${C3}`, {
+    const res = await as(T4).post(`/api/therapy/session-info/${C3_CODE}`, {
       memo: 'x'.repeat(5001),
     });
     expect(res.status).toBe(400);

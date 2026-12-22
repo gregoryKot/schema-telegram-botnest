@@ -13,6 +13,7 @@ import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { signAccessToken } from './e2e-support/jwt';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
+import { codeFor } from './e2e-support/card-code';
 import {
   EMOJI,
   worstFullBody,
@@ -30,7 +31,8 @@ describe('e2e: частичное сохранение концептуализ�
   const C = 4_310_000_000_000_002n;
   const T2 = 4_310_000_000_000_003n;
   const ALL = [T, C, T2];
-  const url = `/api/therapy/conceptualization/${C}`;
+  let url: string; // по коду карточки C у T
+  let foreignUrl: string; // у T2 связи с C нет — кода нет
 
   const as = (userId: bigint) => {
     const token = signAccessToken(userId, process.env.JWT_SECRET as string);
@@ -53,6 +55,8 @@ describe('e2e: частичное сохранение концептуализ�
       code: invite.body.code,
     });
     expect(join.status).toBeLessThan(300);
+    url = `/api/therapy/conceptualization/${await codeFor(prisma, T, C)}`;
+    foreignUrl = `/api/therapy/conceptualization/${await codeFor(prisma, T2, C)}`;
   });
 
   afterAll(async () => {
@@ -118,12 +122,12 @@ describe('e2e: частичное сохранение концептуализ�
     expect(r.body.history[0].goals).toBe(before.goals);
   });
 
-  it('чужой терапевт патч не пишет — 403, строка не тронута', async () => {
+  it('чужой терапевт патч не пишет — 404, строка не тронута', async () => {
     const before = (await as(T).get(url)).body.updatedAt;
-    const r = await as(T2).post(url, {
+    const r = await as(T2).post(foreignUrl, {
       modeLinksPatch: { remove: ['m0'.padEnd(64, 'x')] },
     });
-    expect(r.status).toBe(403);
+    expect(r.status).toBe(404);
     expect((await as(T).get(url)).body.updatedAt).toBe(before);
   });
 });

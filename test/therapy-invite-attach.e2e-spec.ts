@@ -14,6 +14,7 @@
 //
 // Действующие лица: терапевты TH («Анна») и TH2, клиенты C («Мария») и D.
 import { cardIds } from './e2e-support/card-ids';
+import { codeFor } from './e2e-support/card-code';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
@@ -51,7 +52,7 @@ describe('e2e: приглашение офлайн-клиента с перен�
     return BigInt(id);
   }
   async function seedCard(neg: bigint, marker: string) {
-    const n = Number(neg);
+    const n = await codeFor(prisma, TH, neg);
     const h = as(TH);
     const calls = [
       () =>
@@ -83,10 +84,13 @@ describe('e2e: приглашение офлайн-клиента с перен�
       }),
     ]);
     expect(JSON.stringify(claims)).not.toContain(String(client));
-    const res = await as(TH).post(`/api/therapy/card-claims/${client}`, {
-      cardId: Number(-neg),
-      accept: true,
-    });
+    const res = await as(TH).post(
+      `/api/therapy/card-claims/${await codeFor(prisma, TH, client)}`,
+      {
+        cardId: Number(-neg),
+        accept: true,
+      },
+    );
     expect(res.status).toBe(201);
   }
   const rowsOn = async (cid: bigint) => ({
@@ -134,9 +138,12 @@ describe('e2e: приглашение офлайн-клиента с перен�
     ).urlCode;
     expect(cardCode).toMatch(/^[a-hjkmnp-s]{8}$/);
     await seedCard(neg, 'мария-маркер');
-    const ts = await as(TH).post(`/api/therapy/session-info/${neg}`, {
-      therapyStartDate: '2026-03-03',
-    });
+    const ts = await as(TH).post(
+      `/api/therapy/session-info/${await codeFor(prisma, TH, neg)}`,
+      {
+        therapyStartDate: '2026-03-03',
+      },
+    );
     expect(ts.status).toBeLessThan(300);
     expect(await rowsOn(neg)).toEqual({
       notes: 1,
@@ -146,17 +153,29 @@ describe('e2e: приглашение офлайн-клиента с перен�
     });
 
     expect(
-      (await as(TH2).post(`/api/therapy/clients/${neg}/invite`)).status,
-    ).toBe(403);
-    expect((await as(TH).post(`/api/therapy/clients/${C}/invite`)).status).toBe(
-      400,
-    );
+      (
+        await as(TH2).post(
+          `/api/therapy/clients/${await codeFor(prisma, TH, neg)}/invite`,
+        )
+      ).status,
+    ).toBe(404);
+    expect(
+      (
+        await as(TH).post(
+          `/api/therapy/clients/${await codeFor(prisma, TH, C)}/invite`,
+        )
+      ).status,
+    ).toBe(404);
 
-    const inv = await as(TH).post(`/api/therapy/clients/${neg}/invite`);
+    const inv = await as(TH).post(
+      `/api/therapy/clients/${await codeFor(prisma, TH, neg)}/invite`,
+    );
     expect(inv.status).toBe(201);
     expect(inv.body.code).toHaveLength(12);
     expect(inv.body.url).toEqual(expect.any(String));
-    const again = await as(TH).post(`/api/therapy/clients/${neg}/invite`);
+    const again = await as(TH).post(
+      `/api/therapy/clients/${await codeFor(prisma, TH, neg)}/invite`,
+    );
     expect(again.body.code).toBe(inv.body.code);
 
     const list = await as(TH).get('/api/therapy/invites');
@@ -187,13 +206,21 @@ describe('e2e: приглашение офлайн-клиента с перен�
     expect(clients.some((c: any) => c.offline)).toBe(false);
     expect((await as(TH).get('/api/therapy/invites')).body).toEqual([]);
 
-    const notes = await as(TH).get(`/api/therapy/notes/${C}`);
+    const notes = await as(TH).get(
+      `/api/therapy/notes/${await codeFor(prisma, TH, C)}`,
+    );
     expect(JSON.stringify(notes.body)).toContain('мария-маркер');
-    const conc = await as(TH).get(`/api/therapy/conceptualization/${C}`);
+    const conc = await as(TH).get(
+      `/api/therapy/conceptualization/${await codeFor(prisma, TH, C)}`,
+    );
     expect(conc.body.earlyExperience).toBe('мария-маркер');
-    const maps = await as(TH).get(`/api/therapy/mode-maps/${C}`);
+    const maps = await as(TH).get(
+      `/api/therapy/mode-maps/${await codeFor(prisma, TH, C)}`,
+    );
     expect(JSON.stringify(maps.body)).toContain('карта мария-маркер');
-    const tasks = await as(TH).get(`/api/therapy/tasks/client/${C}`);
+    const tasks = await as(TH).get(
+      `/api/therapy/tasks/client/${await codeFor(prisma, TH, C)}`,
+    );
     expect(JSON.stringify(tasks.body)).toContain('задание мария-маркер');
 
     expect(await rowsOn(neg)).toEqual({
@@ -205,7 +232,10 @@ describe('e2e: приглашение офлайн-клиента с перен�
     expect(
       await prisma.therapyRelation.count({ where: { id: Number(-neg) } }),
     ).toBe(0);
-    expect((await as(TH2).get(`/api/therapy/notes/${C}`)).status).toBe(403);
+    expect(
+      (await as(TH2).get(`/api/therapy/notes/${await codeFor(prisma, TH, C)}`))
+        .status,
+    ).toBe(404);
   });
 
   it('b) клиент уже подключён: данные сливаются, побеждает новее концептуализация', async () => {
@@ -215,15 +245,26 @@ describe('e2e: приглашение офлайн-клиента с перен�
     ).toBe(201);
     expect(
       (
-        await as(TH).post(`/api/therapy/conceptualization/${D}`, {
-          earlyExperience: 'старое',
-        })
+        await as(TH).post(
+          `/api/therapy/conceptualization/${await codeFor(prisma, TH, D)}`,
+          {
+            earlyExperience: 'старое',
+          },
+        )
       ).status,
     ).toBeLessThan(300);
 
     const neg = await addCard('Дмитрий К.');
     await seedCard(neg, 'новее');
     // Фейк @updatedAt не ведёт, явное значение уважают оба — выставляем руками.
+    // Подключённый аккаунт — не офлайн-карточка: приглашение из него — 400.
+    expect(
+      (
+        await as(TH).post(
+          `/api/therapy/clients/${await codeFor(prisma, TH, D)}/invite`,
+        )
+      ).status,
+    ).toBe(400);
     await prisma.clientConceptualization.updateMany({
       where: { therapistId: TH, clientId: D },
       data: { updatedAt: new Date('2026-01-01T00:00:00Z') },
@@ -233,7 +274,9 @@ describe('e2e: приглашение офлайн-клиента с перен�
       data: { updatedAt: new Date('2026-06-01T00:00:00Z') },
     });
 
-    const inv = await as(TH).post(`/api/therapy/clients/${neg}/invite`);
+    const inv = await as(TH).post(
+      `/api/therapy/clients/${await codeFor(prisma, TH, neg)}/invite`,
+    );
     expect(inv.status).toBe(201);
     expect(
       (await as(D).post('/api/therapy/join', { code: inv.body.code })).status,
@@ -245,10 +288,15 @@ describe('e2e: приглашение офлайн-клиента с перен�
       (await cardIds(prisma, clients)).filter((id) => id === String(D)),
     ).toHaveLength(1);
     expect(clients.some((c: any) => c.offline)).toBe(false);
-    const conc = await as(TH).get(`/api/therapy/conceptualization/${D}`);
+    const conc = await as(TH).get(
+      `/api/therapy/conceptualization/${await codeFor(prisma, TH, D)}`,
+    );
     expect(conc.body.earlyExperience).toBe('новее');
     expect(
-      JSON.stringify((await as(TH).get(`/api/therapy/notes/${D}`)).body),
+      JSON.stringify(
+        (await as(TH).get(`/api/therapy/notes/${await codeFor(prisma, TH, D)}`))
+          .body,
+      ),
     ).toContain('заметка новее');
     expect(
       await prisma.therapyRelation.count({ where: { id: Number(-neg) } }),
@@ -264,10 +312,16 @@ describe('e2e: приглашение офлайн-клиента с перен�
 
   it('c) удаление карточки отзывает её приглашение', async () => {
     const neg = await addCard('Пётр');
-    const inv = await as(TH).post(`/api/therapy/clients/${neg}/invite`);
+    const inv = await as(TH).post(
+      `/api/therapy/clients/${await codeFor(prisma, TH, neg)}/invite`,
+    );
     expect(inv.status).toBe(201);
     expect(
-      (await as(TH).delete(`/api/therapy/clients/${neg}`)).status,
+      (
+        await as(TH).delete(
+          `/api/therapy/clients/${await codeFor(prisma, TH, neg)}`,
+        )
+      ).status,
     ).toBeLessThan(300);
     expect((await as(TH).get('/api/therapy/invites')).body).toEqual([]);
     expect(
