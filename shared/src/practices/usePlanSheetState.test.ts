@@ -135,13 +135,9 @@ describe('usePlanSheetState — загрузка', () => {
   });
 
   it('needId без готовых практик (нет в CURATED) — allOptions не падает, просто пусто', () => {
+    const api = makeApi();
     const { result } = renderHook(() =>
-      usePlanSheetState(
-        'несуществующая-потребность',
-        'Тест',
-        makeApi(),
-        vi.fn(),
-      ),
+      usePlanSheetState('несуществующая-потребность', 'Тест', api, vi.fn()),
     );
     expect(result.current.allOptions).toEqual([]);
   });
@@ -149,8 +145,9 @@ describe('usePlanSheetState — загрузка', () => {
 
 describe('usePlanSheetState — выбор и правка', () => {
   it('selectText — выставляет selectedText, чистит customText, переходит в confirm', () => {
+    const api = makeApi();
     const { result } = renderHook(() =>
-      usePlanSheetState('attachment', 'Привязанность', makeApi(), vi.fn()),
+      usePlanSheetState('attachment', 'Привязанность', api, vi.fn()),
     );
     act(() => result.current.setCustomText('черновик'));
     act(() => result.current.selectText('Готовая практика'));
@@ -160,8 +157,9 @@ describe('usePlanSheetState — выбор и правка', () => {
   });
 
   it('handleCustomSubmit — пустой текст не переключает фазу', () => {
+    const api = makeApi();
     const { result } = renderHook(() =>
-      usePlanSheetState('attachment', 'Привязанность', makeApi(), vi.fn()),
+      usePlanSheetState('attachment', 'Привязанность', api, vi.fn()),
     );
     act(() => result.current.setCustomText('   '));
     act(() => result.current.handleCustomSubmit());
@@ -169,8 +167,9 @@ describe('usePlanSheetState — выбор и правка', () => {
   });
 
   it('handleCustomSubmit — обрезает текст и переходит в confirm', () => {
+    const api = makeApi();
     const { result } = renderHook(() =>
-      usePlanSheetState('attachment', 'Привязанность', makeApi(), vi.fn()),
+      usePlanSheetState('attachment', 'Привязанность', api, vi.fn()),
     );
     act(() => result.current.setCustomText('  своя практика  '));
     act(() => result.current.handleCustomSubmit());
@@ -283,8 +282,9 @@ describe('usePlanSheetState — handleSave', () => {
     vi.useFakeTimers();
     try {
       const onSaved = vi.fn();
+      const api = makeApi();
       const { result, unmount } = renderHook(() =>
-        usePlanSheetState('attachment', 'Привязанность', makeApi(), onSaved),
+        usePlanSheetState('attachment', 'Привязанность', api, onSaved),
       );
       act(() => result.current.selectText('Новая практика'));
       await act(async () => {
@@ -404,8 +404,9 @@ describe('usePlanSheetState — handleSave', () => {
 
 describe('usePlanSheetState — handleIcsDownload', () => {
   it('зовёт getHost().saveFile с data: url и именем practice.ics', () => {
+    const api = makeApi();
     const { result } = renderHook(() =>
-      usePlanSheetState('attachment', 'Привязанность', makeApi(), vi.fn()),
+      usePlanSheetState('attachment', 'Привязанность', api, vi.fn()),
     );
     act(() => result.current.selectText('Практика'));
     act(() => result.current.handleIcsDownload());
@@ -467,8 +468,9 @@ describe('usePlanSheetState — notifyReach', () => {
   });
 
   it('старый ответ без признака — true (не пугаем зря)', async () => {
+    const api = makeApi();
     const { result } = renderHook(() =>
-      usePlanSheetState('attachment', 'Привязанность', makeApi(), vi.fn()),
+      usePlanSheetState('attachment', 'Привязанность', api, vi.fn()),
     );
     await waitFor(() => expect(result.current.notifyReach).toBe(true));
   });

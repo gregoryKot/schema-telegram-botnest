@@ -11,6 +11,7 @@
 import type { ReactNode } from 'react';
 import { useDialogA11y } from '../../../shared/src/utils/dialogA11y';
 import { useQuietFocus } from '../hooks/useQuietFocus';
+import { useSheetViewportVars } from '../hooks/useVisualViewportHeight';
 import '../styles/sheet-tasks.css';
 
 interface Props {
@@ -41,12 +42,13 @@ export function Dialog({
 }: Props) {
   const dialogA11y = useDialogA11y({ onEscape: onEscape ?? (closeOnEscape ? onClose : undefined), holdEscape: true });
   const quietFocus = useQuietFocus();
+  const viewport = useSheetViewportVars();
 
   return (
     <div
       role="presentation"
       className="sk-dialog-backdrop"
-      style={zIndex ? { zIndex } : undefined}
+      style={zIndex ? { ...viewport, zIndex } : viewport}
       onClick={onClose}
     >
       {underlay}

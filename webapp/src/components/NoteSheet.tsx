@@ -98,14 +98,15 @@ export function NoteSheet({ date, onClose }: Props) {
         <NoteTagsPicker selectedTags={selectedTags} onToggle={toggleTag} />
       </div>}
 
+      <button onClick={handleSave} disabled={!ready || !hasContent || saving} className="ds-btn sd-note-save">
+        {saving ? '…' : 'Сохранить'}
+      </button>
+
+      {/* Под кнопкой: ошибка не уводит «Сохранить» из-под пальца. */}
       {error && (
         <PaperAlert role="status" sign="pebbles" className="sd-note-alert"
           title={tr('Не удалось сохранить. Попробуй ещё раз.', 'Не удалось сохранить. Попробуйте ещё раз.')} />
       )}
-
-      <button onClick={handleSave} disabled={!ready || !hasContent || saving} className="ds-btn sd-note-save">
-        {saving ? '…' : 'Сохранить'}
-      </button>
       {ready && saved && <NoteDeleteButton date={date} onDeleted={goBack} />}
     </ExScreen></FocusTrap>
   );
