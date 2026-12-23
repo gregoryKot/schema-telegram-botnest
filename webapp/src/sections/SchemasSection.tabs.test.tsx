@@ -7,11 +7,12 @@ import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
 const mobile = vi.hoisted(() => ({ value: true }));
+const loading = vi.hoisted(() => ({ value: false }));
 vi.mock('../components/useIsMobile', () => ({ useIsMobile: () => mobile.value }));
 // «Выраженные» рисуются по ранжированным схемам (patternsTop), поэтому id — настоящей схемы.
 vi.mock('./schemas/useSchemasData', () => ({
   useSchemasData: () => ({
-    loading: false, ysqSchemaIds: ['abandonment'], manualSchemaIds: [], ysqScores: {}, ysqCompletedAt: null,
+    loading: loading.value, ysqSchemaIds: ['abandonment'], manualSchemaIds: [], ysqScores: {}, ysqCompletedAt: null,
     ysqProgressAnswered: null, myModeIds: [], myMapCount: 1, saveSchemas: vi.fn(), saveModes: vi.fn(),
     schemasSave: { failed: false, blocked: false }, modesSave: { failed: false, blocked: false },
   }),
@@ -23,7 +24,7 @@ vi.mock('./schemas/usePatternLayer', () => ({
   }),
 }));
 const stub = vi.hoisted(() => (name: string) => () => <div data-testid={name} />);
-vi.mock('./schemas/PatternsTopCards', () => ({ PatternsTopCards: stub('hero') }));
+vi.mock('./schemas/PatternsTopCards', () => ({ PatternsTopCards: stub('hero'), PatternsHeroSkeleton: stub('hero-skel') }));
 vi.mock('./schemas/ModesTopCards', () => ({ ModesTopCards: stub('modes-hero') }));
 vi.mock('./schemas/ExpressedCard', () => ({ ExpressedCard: stub('expressed') }));
 vi.mock('./schemas/YsqTestRow', () => ({ YsqTestRow: stub('test-row') }));
@@ -46,7 +47,7 @@ import { SchemasSection } from './SchemasSection';
 
 const ids = () => Array.from(document.querySelectorAll('[data-testid]')).map(e => e.getAttribute('data-testid'));
 
-beforeEach(() => { cleanup(); localStorage.clear(); mobile.value = true; });
+beforeEach(() => { cleanup(); localStorage.clear(); mobile.value = true; loading.value = false; });
 
 describe('SchemasSection: вкладки на телефоне', () => {
   it('«Схемы» по умолчанию: строка теста, схемы списком, карта под сворачиванием', () => {
@@ -90,5 +91,19 @@ describe('SchemasSection: десктоп', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(ids()).toEqual(['hero', 'expressed', 'test-card', 'my-chips', 'map', 'modes', 'mode-map', 'needs']);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Мои паттерны');
+  });
+});
+
+describe('SchemasSection: пока данные в пути', () => {
+  it('под шапкой только силуэт — ни одного блока, который потом уехал бы', () => {
+    loading.value = true;
+    render(<SchemasSection onOpenSchema={vi.fn()} onOpenTracker={vi.fn()} />, { wrapper: MemoryRouter });
+    expect(ids()).toEqual(['hero-skel', 'expressed']);
+  });
+  it('«Потребности» на телефоне не ждут сервер', () => {
+    loading.value = true;
+    render(<SchemasSection onOpenSchema={vi.fn()} onOpenTracker={vi.fn()} />, { wrapper: MemoryRouter });
+    fireEvent.click(screen.getByRole('tab', { name: 'Потребности' }));
+    expect(ids()).toEqual(['needs']);
   });
 });

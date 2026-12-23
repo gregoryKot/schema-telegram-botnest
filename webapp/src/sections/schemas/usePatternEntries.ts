@@ -10,12 +10,13 @@ export interface PatternEntries {
   modeEntries: ModeDiaryEntry[];
   setModeEntries: Dispatch<SetStateAction<ModeDiaryEntry[]>>;
 }
-export type PatternEntriesSource = PatternEntries & { ready: boolean };
+export type PatternEntriesSource = PatternEntries & { ready: boolean; failed?: boolean };
 
 export function usePatternEntries(source?: PatternEntriesSource): PatternEntriesSource {
   const [schemaEntries, setSchemaEntries] = useState<SchemaDiaryEntry[]>([]);
   const [modeEntries, setModeEntries] = useState<ModeDiaryEntry[]>([]);
   const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
   const external = !!source;
   useEffect(() => {
     if (external) return;
@@ -27,9 +28,12 @@ export function usePatternEntries(source?: PatternEntriesSource): PatternEntries
         setModeEntries(m);
         setReady(true);
       })
-      .catch((e: unknown) => reportClientError({ message: 'schemas pattern diary load failed', section: 'schemas', error: e }));
+      .catch((e: unknown) => {
+        if (alive) setFailed(true);
+        reportClientError({ message: 'schemas pattern diary load failed', section: 'schemas', error: e });
+      });
     return () => { alive = false; };
   }, [external]);
 
-  return source ?? { schemaEntries, setSchemaEntries, modeEntries, setModeEntries, ready };
+  return source ?? { schemaEntries, setSchemaEntries, modeEntries, setModeEntries, ready, failed };
 }
