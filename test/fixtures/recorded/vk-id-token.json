@@ -1,0 +1,10 @@
+{
+  "access_token": "REDACTED-access-token",
+  "refresh_token": "REDACTED-refresh-token",
+  "id_token": "REDACTED-id-token",
+  "token_type": "Bearer",
+  "expires_in": 3600,
+  "user_id": 1234567890,
+  "state": "fixture-state",
+  "scope": "email"
+}

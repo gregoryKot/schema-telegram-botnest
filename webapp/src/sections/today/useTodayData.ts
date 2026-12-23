@@ -10,13 +10,6 @@ export function useTodayData(refreshKey: number | undefined) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
   const diaries = useTodayDiaries(refreshKey);
-  // Сброс в состояние загрузки по refreshKey: корректировка состояния прямо в рендере.
-  const [seenRefresh, setSeenRefresh] = useState(refreshKey);
-  if (refreshKey !== seenRefresh) {
-    setSeenRefresh(refreshKey);
-    setProfile(null);
-  }
-
   useEffect(() => {
     let ignore = false;
     api.getProfile().then(p => { if (!ignore) setProfile(p); })
