@@ -1,3 +1,4 @@
+import { readLocal } from '../../../../shared/src/utils/safeLocalStorage';
 import { THERAPIST_MODE_KEY } from '../../../../shared/src/utils/storageKeys';
 
 // Куда ведёт «← Назад» на /account — в дом режима, из которого пришли. Страница
@@ -10,4 +11,4 @@ export function accountBackPath(flag: string | null): string {
 }
 
 // То же по флагу из localStorage: ключ общий с писателями — THERAPIST_MODE_KEY.
-export const accountBackPathFromStorage = () => accountBackPath(localStorage.getItem(THERAPIST_MODE_KEY));
+export const accountBackPathFromStorage = () => accountBackPath(readLocal(THERAPIST_MODE_KEY));

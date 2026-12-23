@@ -1,4 +1,5 @@
 // Unified therapist contact: App.tsx writes to localStorage on init, components read from here.
+import { readLocal, removeLocal, writeLocal } from './safeLocalStorage';
 import type { UserId } from '../userId';
 
 export const AUTHOR_TG = 'https://t.me/kotlarewski';
@@ -34,9 +35,9 @@ export function telegramChatUrl(id: UserId): string | null {
 }
 
 export function getTherapistContact(): TherapistContact {
-  const url = localStorage.getItem('therapy_contact_url');
-  const name = localStorage.getItem('therapy_contact_name');
-  const isTh = localStorage.getItem('therapy_is_therapist') === '1';
+  const url = readLocal('therapy_contact_url');
+  const name = readLocal('therapy_contact_name');
+  const isTh = readLocal('therapy_is_therapist') === '1';
   if (url !== null && name) {
     // Кэш от старой версии мог содержать личное имя — заменяем нейтральным.
     const safeName = NEUTRAL_NAMES.includes(name)
@@ -118,22 +119,22 @@ export function cacheTherapistContact(opts: {
   if (opts.role === 'THERAPIST') {
     // Therapist sees themselves. Личные имена не сохраняем (см. NEUTRAL_NAMES).
     const id = opts.myId;
-    localStorage.setItem(
+    writeLocal(
       'therapy_contact_url',
       id ? (telegramChatUrl(id) ?? '') : AUTHOR_TG,
     );
-    localStorage.setItem('therapy_contact_name', 'вам');
-    localStorage.setItem('therapy_is_therapist', '1');
+    writeLocal('therapy_contact_name', 'вам');
+    writeLocal('therapy_is_therapist', '1');
   } else if (opts.chatUrl !== undefined) {
     // Client with linked therapist. Личные имена не сохраняем. Ссылку на чат
     // собирает сервер (Т8: id терапевта не отдаётся); нет Telegram — пустая строка.
-    localStorage.setItem('therapy_contact_url', opts.chatUrl ?? '');
-    localStorage.setItem('therapy_contact_name', 'терапевту');
-    localStorage.removeItem('therapy_is_therapist');
+    writeLocal('therapy_contact_url', opts.chatUrl ?? '');
+    writeLocal('therapy_contact_name', 'терапевту');
+    removeLocal('therapy_is_therapist');
   } else {
     // No therapist → author
-    localStorage.removeItem('therapy_contact_url');
-    localStorage.removeItem('therapy_contact_name');
-    localStorage.removeItem('therapy_is_therapist');
+    removeLocal('therapy_contact_url');
+    removeLocal('therapy_contact_name');
+    removeLocal('therapy_is_therapist');
   }
 }

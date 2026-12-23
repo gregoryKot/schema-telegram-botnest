@@ -232,18 +232,20 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
         pushYsqProgress(api, newAnswers, next);
       } else {
         const dateStr = new Date().toISOString();
-        writeYsqResult(dateStr, newAnswers);
+        const kept = writeYsqResult(dateStr, newAnswers);
         // Локальный результат уже показан вне зависимости от ответа
         // сервера — resultSaveError показывает баннер с кнопкой повтора.
-        submitResult(newAnswers, () =>
-          api
+        submitResult(newAnswers, () => {
+          clearYsqProgress(); // сервер принял — черновик не нужен и без локального итога
+          return api
             .getYsqHistory()
             .then((h) => {
               if (h) setHistory(h);
             })
-            .catch((e) => console.error('getYsqHistory failed', e)),
-        );
-        clearYsqProgress();
+            .catch((e) => console.error('getYsqHistory failed', e));
+        });
+        // Итог не лёг (квота) — черновик остаётся единственной копией ответов.
+        if (kept) clearYsqProgress();
         setAnswers(newAnswers);
         setCompletedAt(dateStr);
         setPhase('result');

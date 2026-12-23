@@ -2,12 +2,13 @@
 // крошечный модуль: сам компонент грузится лениво, и тянуть его в главный
 // чанк ради ключа незачем.
 
+import { readLocal, writeLocal } from '../../../shared/src/utils/safeLocalStorage';
 export const THERAPIST_DISCLAIMER_KEY = 'therapist_privacy_disclaimer_seen';
 
 export function markTherapistDisclaimerSeen(): void {
-  localStorage.setItem(THERAPIST_DISCLAIMER_KEY, '1');
+  writeLocal(THERAPIST_DISCLAIMER_KEY, '1');
 }
 
 export function isTherapistDisclaimerSeen(): boolean {
-  return !!localStorage.getItem(THERAPIST_DISCLAIMER_KEY);
+  return !!readLocal(THERAPIST_DISCLAIMER_KEY);
 }
