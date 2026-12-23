@@ -11,10 +11,7 @@
 //                  кончился бюджет: строку и хвост подберёт следующий тик.
 // Ошибки отправки пробрасываются — их разбирает handleSendError.
 import type { DueNotification } from '../notification/notification.service';
-import {
-  PUSH_ONLY_TYPES,
-  type NotificationType,
-} from '../notification/notification.types';
+import { PUSH_ONLY_TYPES } from '../notification/notification.types';
 import type { SendSettings } from '../bot/send-settings';
 import type { QueueDeps } from './telegram.schedule-queue';
 import type { RowStep } from './telegram.schedule-queue.push';
@@ -31,7 +28,7 @@ export async function sendRowByTelegram(
 ): Promise<Extract<RowStep, 'done' | 'stop' | 'max'>> {
   if (s.chatId === null) return 'max';
   // Сюда приходят и строки, у которых пропала подписка (gone в ...queue.push.ts).
-  if (PUSH_ONLY_TYPES.includes(notif.type as NotificationType)) {
+  if (PUSH_ONLY_TYPES.includes(notif.type)) {
     await deps.notificationService.cancelOne(notif.id);
     return 'done';
   }

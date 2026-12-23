@@ -14,7 +14,7 @@ type SendExtra = Parameters<Telegram['sendMessage']>[2];
 
 interface DueRow {
   id: number;
-  type: string;
+  type: NotificationType;
   payload: unknown;
 }
 
@@ -32,7 +32,7 @@ export async function renderForQueue(
   let template: ReturnType<typeof renderTemplate>;
   try {
     template = renderTemplate(
-      notif.type as NotificationType,
+      notif.type,
       payload ?? undefined,
       normalizeAddressForm(form),
       channel,
