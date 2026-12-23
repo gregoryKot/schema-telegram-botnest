@@ -1,16 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api, type UserId, type UserTask } from '../../api';
 
+type Items = { taskId: number | null; text: string }[];
+const NO_ITEMS: Items = [];
 /** id задания → пункт плана клиента, из которого оно выдано; плана не просили, пока заданий нет. Сбой — пустая карта. */
 export function useTaskPlanItems(clientId: UserId | undefined, tasks: readonly UserTask[]): ReadonlyMap<number, string> {
-  const [items, setItems] = useState<{ taskId: number | null; text: string }[]>([]);
   const has = tasks.length > 0;
   const reloadKey = tasks.map((t) => t.id).join(',');
-  useEffect(() => {
-    if (clientId == null || !has) return;
-    let alive = true;
-    api.getTherapyPlan(clientId).then((list) => { if (alive) setItems(list); }, () => {});
-    return () => { alive = false; };
-  }, [clientId, has, reloadKey]);
+  const fetcher = useCallback(async () => (void reloadKey, // сменился набор заданий — план перечитывается
+    clientId == null || !has ? idle<Items>() : api.getTherapyPlan(clientId)), [clientId, has, reloadKey]);
+  const { data: items } = useAsyncData<Items>(fetcher, NO_ITEMS);
   return useMemo(() => new Map(items.flatMap((i) => (i.taskId == null ? [] : [[i.taskId, i.text] as const]))), [items]);
 }

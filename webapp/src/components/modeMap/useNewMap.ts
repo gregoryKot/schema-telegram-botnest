@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api, type ModeMapFull, type ModeMapKind, type ModeMapMeta, type UserId } from '../../api';
 import { conceptGraphSource, type ConceptGraphFields } from '../../../../shared/src/therapy/conceptGraph/conceptGraphSource';
 import type { ConceptGraphSource } from '../../../../shared/src/therapy/conceptGraph/conceptGraphTypes';
@@ -17,15 +18,9 @@ export function conceptSourceOf(c: ConceptGraphFields | null | undefined): Exclu
 
 /** Концептуализация с сервера: тип «Концептуализация» собирается из сохранённых полей. */
 function useConceptSource(clientId: UserId): ConceptSource {
-  const [state, setState] = useState<{ id: UserId; value: ConceptSource }>({ id: clientId, value: 'loading' });
-  useEffect(() => {
-    let alive = true;
-    api.getConceptualization(clientId)
-      .then(c => { if (alive) setState({ id: clientId, value: conceptSourceOf(c) }); })
-      .catch(() => { if (alive) setState({ id: clientId, value: 'failed' }); }); // не «пусто»: «Заполни поля» звучало бы ложью
-    return () => { alive = false; };
-  }, [clientId]);
-  return state.id === clientId ? state.value : 'loading';
+  const fetcher = useCallback(async (): Promise<ConceptSource> => conceptSourceOf(await api.getConceptualization(clientId)), [clientId]);
+  const { data, failed } = useAsyncData<ConceptSource>(fetcher, 'loading', clientId);
+  return failed ? 'failed' : data; // не «пусто»: «Заполни поля» звучало бы ложью
 }
 
 /**

@@ -11,6 +11,7 @@
 // компактнее и без подводки; ход — девять бусин на листе (PhraseBeads); подсказка — общая ExHint (на
 // телефоне — свёрнутой строкой после шага); итог — PhraseDoneScreen в общей рамке ExDonePage.
 import { useState, useEffect, useRef } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import type { PhraseCheckEntry } from '../../api';
 import { ExScreen } from './ExScreen';
@@ -33,6 +34,9 @@ import { FocusTrap } from '../FocusTrap';
 
 const TOTAL_STEPS = PHRASE_CRITERIA.length + 2; // фраза + 9 примет + переписать
 
+const NO_HISTORY: PhraseCheckEntry[] = [];
+const fetchHistory = () => api.getPhraseChecks().catch((e: unknown) => { console.error('getPhraseChecks failed', e); throw e; });
+
 export function PhraseCheckEx({
   onBack,
   onComplete,
@@ -49,17 +53,13 @@ export function PhraseCheckEx({
   const [done, setDone] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
-  const [history, setHistory] = useState<PhraseCheckEntry[]>([]);
+  const { data: history, reload: reloadHistory, setData: setHistory } = useAsyncData<PhraseCheckEntry[]>(fetchHistory, NO_HISTORY);
   const [openHistoryId, setOpenHistoryId] = useState<number | null>(null);
   const phraseRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (markIndex < 0 && !done) phraseRef.current?.focus();
   }, [markIndex, done]);
-
-  useEffect(() => {
-    api.getPhraseChecks().then(setHistory).catch((e) => console.error('getPhraseChecks failed', e));
-  }, []);
 
   async function save() {
     if (saving) return;
@@ -75,7 +75,7 @@ export function PhraseCheckEx({
       clearDraft();
       onComplete?.();
       setDone(true);
-      api.getPhraseChecks().then(setHistory).catch((e) => console.error('getPhraseChecks failed', e));
+      void reloadHistory();
     } catch {
       setSaveError(true);
     } finally {
