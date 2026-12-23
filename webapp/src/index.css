@@ -76,6 +76,8 @@
 }
 /* Заливка и чернила всегда тёмных секций визитки (DARK_BG, INK_ON_DARK в landing-kit-hooks.ts) — при любой теме. */
 :root { --on-dark: #eceae5; --dark-bg: #1c1916; }
+/* Движение (issue #2563): кривые и длительности. Выходов листам не даём, --ease-sheet — только вход. */
+:root { --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-sheet: cubic-bezier(.32, .72, 0, 1); --dur-press: 120ms; --dur-fade: 180ms; --dur-sheet: 260ms; }
 /* Подпись группы в записи (components/booking/fieldLabelStyle.ts): по умолчанию капсом, визитка («.plaque») — обычным текстом. */
 :root { --label-size: 11px; --label-weight: 700; --label-spacing: .1em; --label-transform: uppercase; --label-gap: 8px; --ta-resize: vertical; }
 
@@ -730,13 +732,10 @@ a { color: inherit; text-decoration: none; }
 @keyframes cookie-in   { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes spin        { to { transform: rotate(360deg); } }
 
-/* backwards, а не both: fill-mode forwards оставлял на обёртке раздела
-   «активную» анимацию навсегда, а она создаёт контекст наложения. Листы
-   (position: fixed, z-index 200–300) внутри него считались на уровне 0 и
-   уходили ПОД нижнюю панель (z 49) и «+» (z 48). Конечное состояние
-   анимаций совпадает с обычным, вид не меняется. */
-.animate-fade  { animation: fade-in .18s ease backwards; }
-.animate-slide { animation: slide-up .22s ease backwards; }
+/* backwards, а не both: fill forwards держал на обёртке раздела контекст наложения,
+   и листы (z 200–300) уходили под нижнюю панель (z 49) и «+» (z 48). */
+.animate-fade  { animation: fade-in var(--dur-fade) var(--ease-out) backwards; }
+.animate-slide { animation: slide-up var(--dur-fade) var(--ease-out) backwards; }
 
 /* ─── Баннер куки (CookieBanner.tsx) — плоская полоса бумаги с линией сверху ──────
    Во всю ширину у нижнего края, без тени и скругления. На телефоне — над нижней панелью, если она
@@ -806,7 +805,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cookie-banner { animation: fade-in .2s ease both; }
+  .cookie-banner { animation: fade-in var(--dur-fade) var(--ease-out) both; }
 }
 
 /* ─── Силуэт раздела без своего (Skeleton.tsx, ScreenSkeleton) ───────────────
