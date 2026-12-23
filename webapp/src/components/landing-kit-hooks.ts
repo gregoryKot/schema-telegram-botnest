@@ -1,3 +1,4 @@
+import { useAsyncData } from '../hooks/useAsyncData';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { api, type ArticleSummary } from '../api';
 import { applyTheme, getTheme, paintSystemTheme, savedTheme } from '../utils/theme';
@@ -40,13 +41,9 @@ export function useReveal() {
 // Returns null while loading, [] on empty/failed. Both landing pages surface
 // the same /articles content, so the fetch + trim lives here once.
 export function useRecentArticles(limit = 3) {
-  const [articles, setArticles] = useState<ArticleSummary[] | null>(null);
-  useEffect(() => {
-    api.listArticles()
-      .then((a) => setArticles(a.slice(0, limit)))
-      .catch(() => setArticles([]));
-  }, [limit]);
-  return articles;
+  const fetcher = useCallback(() => api.listArticles().then((a) => a.slice(0, limit)), [limit]);
+  const { data, failed } = useAsyncData<ArticleSummary[] | null>(fetcher, null);
+  return failed ? [] : data;
 }
 
 // ─── Theme toggle state: followSystem: без сохранённого выбора — тема системы, без записи в хранилище; savedTheme() не бросает при блокировке хранилища.

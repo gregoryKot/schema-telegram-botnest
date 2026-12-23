@@ -1,5 +1,6 @@
 import { readLocal } from '../../../shared/src/utils/safeLocalStorage';
-import { useEffect, useState, lazy, Suspense } from 'react';
+import { useCallback, useState, lazy, Suspense } from 'react';
+import { useAsyncData } from '../hooks/useAsyncData';
 import { api, type TherapyRelationInfo } from '../api';
 import { CHILDHOOD_DONE_KEY } from '../utils/storageKeys';
 import { useTr } from '../utils/addressForm';
@@ -52,7 +53,6 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
   // Задание открывает своё упражнение — маршрут общий с «Сегодня» (useTaskLauncher).
   const launcher = useTaskLauncher({ onOpenDiaries, onOpenTracker, onOpenChildhoodWheel, onTaskDone: id => completeTask(id, onTasksChanged) });
   const openFlashcard = () => launcher.openExercise({ ex: 'flashcard' });
-  const [relation,       setRelation]       = useState<TherapyRelationInfo | null | undefined>(undefined);
   const [showCustomize,  setShowCustomize]  = useState(false);
   const { tools, cards, catalogRows } = usePracticeTools({
     goalsCount: tasks.filter(t => t.assignedBy === null).length, catalog, childhoodDone, onOpenPractices, onOpenPlans: () => onOpenPlans(),
@@ -64,11 +64,11 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
   // Состояние маршрута: упражнение или «Мои планы» из общего поиска, карточка схемы из «О схеме».
   useRoutePractice({ exercise: openLibrary, plans: onOpenPlans, schemaCard: id => launcher.openExercise({ ex: 'schema', id }) });
 
-  useEffect(() => {
-    let ignore = false;
-    api.getTherapyRelation().then(r => { if (!ignore) setRelation(r); }).catch(() => { if (!ignore) setRelation(null); });
-    return () => { ignore = true; };
-  }, [refreshKey]);
+  const fetchRelation = useCallback(() => api.getTherapyRelation(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey: перечитать после изменения
+    [refreshKey]);
+  const { data: relationData, failed: relationFailed } = useAsyncData<TherapyRelationInfo | null | undefined>(fetchRelation, undefined);
+  const relation = relationFailed ? null : relationData;
 
   const sessionBanner = sessionBannerOf(relation);
 
