@@ -19,11 +19,11 @@
 }
 .ex2-voice::after { left: 30px; bottom: -6px; }
 .ex2-voice-label { display: block; margin-bottom: 8px; color: var(--text-sub); }
-.ex2-voice-text { margin: 0; font: italic 400 21px/1.35 var(--serif); color: var(--text); overflow-wrap: anywhere; text-wrap: pretty; }
+.ex2-voice-text { margin: 0; font: italic 400 1.3125rem/1.35 var(--serif); color: var(--text); overflow-wrap: anywhere; text-wrap: pretty; }
 .ex2-voice-sign { position: absolute; top: 16px; right: 16px; display: flex; }
 .ex2-dialog-reply.pa-voice { position: relative; margin-left: 40px; padding: 16px 18px 18px 16px; border-radius: var(--r-16); }
 .ex2-dialog-reply.pa-voice::before { right: 30px; top: -6px; }
-.ex2-dialog-reply .pa-voice-text { font-size: 18px; line-height: 1.4; }
+.ex2-dialog-reply .pa-voice-text { font-size: 1.125rem; line-height: 1.4; }
 
 /* ── Портрет режима (ModePortrait): диалог, затем шесть примет тихим списком на белом листе ── */
 .ex2-portrait { container: ex2-portrait / inline-size; }
@@ -31,7 +31,7 @@
 .ex2-portrait-fact { padding: 14px 18px 16px; border-top: 1px solid var(--paper-sunk); }
 .ex2-portrait-fact:first-child { border-top: 0; }
 .ex2-portrait-fact > dt { margin-bottom: 6px; color: var(--text-sub); }
-.ex2-portrait-fact > dd { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text); }
+.ex2-portrait-fact > dd { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text); }
 @container ex2-portrait (min-width: 560px) {
   .ex2-portrait-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ex2-portrait-fact:nth-child(2) { border-top: 0; }
@@ -44,10 +44,10 @@
 .ex2-answer { padding: 14px 18px 16px; }
 .ex2-answer + .ex2-answer { border-top: 1px solid var(--paper-sunk); }
 .ex2-answer-label { margin-bottom: 6px; color: var(--text-sub); }
-.ex2-answer-text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ex2-answer-text { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ex2-voice { margin-right: 20px; padding: 14px 56px 16px 16px; }
-  .ex2-voice-text { font-size: 19px; }
+  .ex2-voice-text { font-size: 1.1875rem; }
   .ex2-dialog-reply.pa-voice { margin-left: 20px; }
 }

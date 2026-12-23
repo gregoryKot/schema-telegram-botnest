@@ -4,12 +4,13 @@
 // состояние, раскрывашка, тап-цели 44 на телефоне. CSS в jsdom не исполняется,
 // поэтому сверяем строки cabinet.css (приём safeTop.test.ts): класс объявлен,
 // ключевые объявления на месте, цвета — только токенами.
+import { toPx } from '../utils/cssPx.test-helpers';
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PHONE_MEDIA, DESKTOP_MEDIA } from '../utils/phoneLayout';
 
-const css = readFileSync(join(__dirname, 'cabinet.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = toPx(readFileSync(join(__dirname, 'cabinet.css'), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** Тело первого блока, начинающегося с `head` (по балансу скобок). */
 function block(src: string, head: string): string {
@@ -71,7 +72,7 @@ describe('cabinet.css: примитивы листов (#906)', () => {
   });
 
   it('cabinet.css подключён в index.css', () => {
-    expect(readFileSync(join(__dirname, '..', 'index.css'), 'utf8')).toContain("@import './styles/cabinet.css'");
+    expect(toPx(readFileSync(join(__dirname, '..', 'index.css'), 'utf8'))).toContain("@import './styles/cabinet.css'");
   });
 
   it('.ds-sheet-head — бар 56 с бордером --line на фоне --bg; заголовок растягивается, правый слот у края', () => {
@@ -234,7 +235,7 @@ describe('cabinet.css: примитивы волны 2 (#906)', () => {
     const roots = [join(__dirname, '..'), join(__dirname, '..', '..', '..', 'shared', 'src')];
     const files = roots.flatMap((root) => (readdirSync(root, { recursive: true }) as string[])
       .filter((f) => /\.(tsx?|css)$/.test(f) && !f.includes('.test.'))
-      .map((f): [string, string] => [f, readFileSync(join(root, f), 'utf8')]));
+      .map((f): [string, string] => [f, toPx(readFileSync(join(root, f), 'utf8'))]));
     expect(files.length).toBeGreaterThan(100);
     expect(segLeftovers(files)).toEqual([]);
   });
@@ -345,14 +346,14 @@ describe('cabinet.css: компьютер ≥768 (регрессия 2026-11-04 
     expect(glyphContentIn('.a::after { content: "‹"; }')).toHaveLength(1);
     const root = join(__dirname, '../../..');
     const bad = [...cssFiles(join(root, 'shared/src')), ...cssFiles(join(root, 'webapp/src'))]
-      .filter((f) => glyphContentIn(readFileSync(f, 'utf8')).length > 0);
+      .filter((f) => glyphContentIn(toPx(readFileSync(f, 'utf8'))).length > 0);
     expect(bad).toEqual([]);
   });
 
   it('храповик: файлов с белой коробкой ds-card--flush только убывает (строки на бумаге — ds-rows)', () => {
     const MAX_FLUSH_FILES = 4; // YsqTestRow, CommandPalette, ArticleCard, ArticleSkeletons; снизил — опусти число
     const using = walkFiles(join(__dirname, '..'), /\.tsx$/)
-      .filter((f) => !/\.test\./.test(f) && hasFlush(readFileSync(f, 'utf8')));
+      .filter((f) => !/\.test\./.test(f) && hasFlush(toPx(readFileSync(f, 'utf8'))));
     expect(using.length).toBeLessThanOrEqual(MAX_FLUSH_FILES);
     expect(hasFlush('<div className="ds-card ds-card--flush">')).toBe(true);
     expect(hasFlush('<div className="ds-rows">')).toBe(false);
@@ -361,7 +362,7 @@ describe('cabinet.css: компьютер ≥768 (регрессия 2026-11-04 
   it('храповик: файлов с белым листом pp-leaf только убывает (на бумаге — строки .ds-rows и блоки .pp-block)', () => {
     const MAX_LEAF_FILES = 0; // класс удалён: белый лист на бумаге не возвращается
     const using = walkFiles(join(__dirname, '..'), /\.tsx$/)
-      .filter((f) => !/\.test\./.test(f) && hasLeaf(readFileSync(f, 'utf8')));
+      .filter((f) => !/\.test\./.test(f) && hasLeaf(toPx(readFileSync(f, 'utf8'))));
     expect(using.length).toBeLessThanOrEqual(MAX_LEAF_FILES);
     expect(hasLeaf('<section className="pp-leaf tk-leaf">')).toBe(true);
     expect(hasLeaf('<section className="pp-block tk-leaf">')).toBe(false);
@@ -381,7 +382,7 @@ const hasLeaf = (src: string) => /\bpp-leaf\b/.test(src);
 describe('поля ввода: линия снизу, без коробки', () => {
   const dir = __dirname;
   const sheets = [join(dir, '..', 'index.css'), ...readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => join(dir, f))]
-    .map((p) => readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+    .map((p) => toPx(readFileSync(p, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, ''));
   const rules = sheets.flatMap((src) => [...src.matchAll(/([^{}]+)\{([^{}]*)\}/g)])
     .filter((m) => /\.ds-(input|textarea)\b/.test(m[1]));
 
@@ -407,7 +408,7 @@ describe('поля ввода: линия снизу, без коробки', ()
 describe('кнопки --secondary и --icon: без рамки и фона', () => {
   const dir = __dirname;
   const sheets = [join(dir, '..', 'index.css'), ...readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => join(dir, f))]
-    .map((p) => readFileSync(p, 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''));
+    .map((p) => toPx(readFileSync(p, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, ''));
   /** Коробка: рамка с толщиной, круг, белая или залитая подложка. */
   const boxy = (body: string) =>
     /(^|;)\s*border(-(top|right|bottom|left))?:\s*(?!none|0\b)[^;]*\d+px\s+(solid|dashed)/.test(body) ||

@@ -11,16 +11,16 @@
 .sk-dialog-box:has(> .ef-head) { --ef-pad: 22px; padding: 0 var(--ef-pad) 20px; }
 .ef-head { margin: 0 calc(-1 * var(--ef-pad)) 18px; }
 .ef-head > .pa-sheet.ef-head-sheet { border-radius: 0; padding: 18px var(--ef-pad) 18px; }
-.ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 25px; }
+.ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 1.5625rem; }
 @container pa-sheet (min-width: 400px) {
-  .ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 28px; }
+  .ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 1.75rem; }
 }
 /* Лист без надписи (шапка окна, «Держи под рукой»): на узком листе заголовок — рядом со знаком, на
    его строке, а не под ним (иначе слева от знака пустая строка высотой в знак). */
 @container pa-sheet (max-width: 440px) {
   .pa-sheet.ef-bare:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title { grid-column: 1; grid-row: 1; align-self: center; margin-top: 0; }
 }
-.ef-head .pa-sheet.ef-head-sheet .pa-sheet-sub { color: var(--text); font-weight: 600; font-size: 14px; }
+.ef-head .pa-sheet.ef-head-sheet .pa-sheet-sub { color: var(--text); font-weight: 600; font-size: 0.875rem; }
 /* Две кнопки не влезают в строку (320: «Присоединиться») — главная встаёт сверху во всю ширину,
    вторая под ней, а не вылезает за край окна. */
 .sk-dialog-box:has(> .ef-head) > .sk-dialog-actions { flex-wrap: wrap-reverse; }
@@ -37,7 +37,7 @@
 .ef-head-scene + .pa-sheet.ef-head-sheet { padding-top: 10px; }
 .ef-sticker {
   position: absolute; top: 14px; left: calc(var(--ef-pad) - 4px); padding: 5px 10px; border-radius: 8px;
-  font-size: 11px; font-weight: 700; letter-spacing: .1em; line-height: 1.2; color: var(--accent);
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: .1em; line-height: 1.2; color: var(--accent);
   background: var(--surface); box-shadow: 0 0 0 1px var(--panel-line); transform: rotate(-4deg);
 }
 
@@ -69,7 +69,7 @@
    слово влезает целиком («Поддер-жать проект»), — строки делит balance заголовка. Окно на компьютере
    (поле 418 и шире) — кегль 28. */
 @container pa-sheet (max-width: 290px) {
-  .ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 22px; hyphens: manual; }
+  .ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 1.375rem; hyphens: manual; }
   .pa-sheet.ef-art.ef-bare[data-sign] > .pa-sheet-art { width: 66px; }
   .pa-sheet.ef-art.ef-bare.pa-sheet--scene > .pa-sheet-art { width: 76px; }
 }
@@ -79,15 +79,15 @@
    со словом, 11.8em) встало в поле: 24 до 319, 22 до 290, 20 на 320 (поле 242). Сверка на стенде —
    замер entry.js на 320, 360, 370, 375, 380, 390 (scratchpad g1 fix-r2). */
 @container pa-sheet (max-width: 319px) {
-  .ef-head .pa-sheet.ef-head-sheet.ef-long .pa-sheet-title { font-size: 24px; }
+  .ef-head .pa-sheet.ef-head-sheet.ef-long .pa-sheet-title { font-size: 1.5rem; }
   .pa-sheet.ef-art.ef-bare.ef-long > .pa-sheet-art { grid-column: 1; grid-row: 1; justify-self: start; }
   .pa-sheet.ef-bare.ef-long:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title { grid-column: 1 / -1; grid-row: 2; margin-top: 10px; }
 }
 @container pa-sheet (max-width: 290px) {
-  .ef-head .pa-sheet.ef-head-sheet.ef-long .pa-sheet-title { font-size: 22px; }
+  .ef-head .pa-sheet.ef-head-sheet.ef-long .pa-sheet-title { font-size: 1.375rem; }
 }
 @container pa-sheet (max-width: 270px) {
-  .ef-head .pa-sheet.ef-head-sheet.ef-long .pa-sheet-title { font-size: 20px; }
+  .ef-head .pa-sheet.ef-head-sheet.ef-long .pa-sheet-title { font-size: 1.25rem; }
 }
 
 /* ── Согласия: текст прокручивается, галочка и кнопки стоят ──────────────── */
@@ -109,10 +109,10 @@
 /* Галочка — главное действие шага: плашка бумаги шага, как его шапка. */
 .ef-check {
   display: flex; align-items: flex-start; gap: 12px; min-height: 44px; margin: 14px 0 16px; padding: 14px 16px;
-  border-radius: 16px; cursor: pointer; font-size: 14px; line-height: 1.5; color: var(--text);
+  border-radius: 16px; cursor: pointer; font-size: 0.875rem; line-height: 1.5; color: var(--text);
 }
 .ef-check input { flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.ef-hint { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: var(--accent-orange); }
+.ef-hint { margin: 0 0 14px; font-size: 0.8125rem; line-height: 1.5; color: var(--accent-orange); }
 .pa-alert.ef-alert { margin: 0 0 14px; }
 
 /* ── «Как удобнее общаться?» — две равные плитки бумаги ─────────────────── */
@@ -122,12 +122,12 @@
 .ef-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 14px; }
 .ef-form.pp-paper {
   display: flex; align-items: center; min-height: 64px; padding: 14px 16px; border: 0; border-radius: var(--r-16);
-  font: 400 23px/1.1 var(--serif); color: var(--text); text-align: left; cursor: pointer;
+  font: 400 1.4375rem/1.1 var(--serif); color: var(--text); text-align: left; cursor: pointer;
   box-shadow: 0 0 0 1px var(--panel-line); transition: transform .12s ease, box-shadow .12s ease;
 }
 .ef-form.pp-paper:hover { background: oklch(0.89 0.04 var(--h)); }
 .ef-form.pp-paper:active { transform: translate(2px, 3px); box-shadow: 0 0 0 1px var(--accent); }
 @media (prefers-reduced-motion: reduce) { .ef-form.pp-paper { transition: none; } }
-@media (max-width: 359px) { .ef-form.pp-paper { min-height: 56px; padding: 12px 14px; font-size: 20px; } }
+@media (max-width: 359px) { .ef-form.pp-paper { min-height: 56px; padding: 12px 14px; font-size: 1.25rem; } }
 .sk-dialog-text.ef-note { margin-bottom: 16px; }
 .ef-later.ds-link { display: block; width: 100%; min-height: 44px; color: var(--text-sub); font-weight: 500; }

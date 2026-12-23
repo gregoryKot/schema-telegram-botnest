@@ -2,12 +2,13 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PHONE_MEDIA } from '../utils/phoneLayout';
+import { toPx } from '../utils/cssPx.test-helpers';
 
 export type Rule = { media: string; selectors: string[]; body: string; f?: string };
 
 /** Правила со своим медиа-контекстом ('' — вне @media); один уровень вложенности, `@import` пропущен; запятая внутри `:has(…)` селектор не режет. */
 export function parseRules(css: string): Rule[] {
-  const src = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]*;/g, '');
+  const src = toPx(css).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@import[^;]*;/g, '');
   const out: Rule[] = [];
   const walk = (text: string, media: string) => {
     let i = 0;

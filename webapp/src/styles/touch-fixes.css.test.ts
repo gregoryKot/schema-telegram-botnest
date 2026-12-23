@@ -1,10 +1,11 @@
+import { toPx } from '../utils/cssPx.test-helpers';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // CSS не исполняется в jsdom, поэтому пинаем сами инварианты исходника:
 // каждый из них — причина реального бага на iPhone (iOS Safari / PWA).
-const read = (f: string) => readFileSync(join(__dirname, '..', f), 'utf8');
+const read = (f: string) => toPx(readFileSync(join(__dirname, '..', f), 'utf8'));
 
 describe('правки раскладки для телефона', () => {
   it('поля ввода на устройствах с касанием — не меньше 16px (иначе iOS приближает страницу)', () => {
