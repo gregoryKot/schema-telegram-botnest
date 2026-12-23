@@ -18,7 +18,7 @@ import { useAddressSheet } from './guideAddressSheet';
 import { useReferenceSheets } from './useReferenceSheets';
 import { useReferenceClient } from './useReferenceClient';
 import type { GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
-
+import { CABINET_GUIDE_TABLE_EVENT } from '../../../../shared/src/share/analyticsCabinetGuide';
 /**
  * Тело «Справочника»: пока чанк текстов грузится — силуэт списка, не
  * загрузился — лист соломы (PaperAlert) и «Повторить» (родитель монтирует тело заново).
@@ -59,7 +59,7 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
   const searching = query.trim() !== '';
   const schemaTable = tab === 'schemas' && !searching && schemaView === 'table';
   const pickSchemaView = (v: SchemaView) => {
-    if (v === 'table' && schemaView !== 'table') api.trackEvent('cabinet_guide_table_open');
+    if (v === 'table' && schemaView !== 'table') api.trackEvent(CABINET_GUIDE_TABLE_EVENT);
     setSchemaView(v);
   };
   useAddressSheet(ref, open, openAddress);

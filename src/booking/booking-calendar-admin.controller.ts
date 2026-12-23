@@ -4,15 +4,15 @@ import {
   Post,
   Body,
   Query,
-  Headers,
   HttpCode,
   HttpStatus,
   BadRequestException,
+  UseGuards,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { AdminCalendarService } from './admin-calendar.service';
 import { SlotOverrideService } from './slot-override.service';
-import { AdminThrottle, assertAdminKey } from './admin-key.util';
+import { AdminThrottle } from './admin-key.util';
+import { AdminKeyGuard } from './admin-key.guard';
 import {
   AdminCalendarQueryDto,
   SlotOverridesDto,
@@ -27,25 +27,17 @@ const MAX_RANGE_DAYS = 35;
  * За x-admin-key — ровно как booking-admin.controller.ts.
  */
 @AdminThrottle()
+@UseGuards(AdminKeyGuard)
 @Controller('api/booking/admin/calendar')
 export class BookingCalendarAdminController {
-  private readonly adminKey: string;
-
   constructor(
     private readonly calendar: AdminCalendarService,
     private readonly overrides: SlotOverrideService,
-    config: ConfigService,
-  ) {
-    this.adminKey = config.get<string>('ADMIN_BOOKING_KEY') ?? '';
-  }
+  ) {}
 
   /** GET /api/booking/admin/calendar?from=YYYY-MM-DD&to=YYYY-MM-DD */
   @Get()
-  async getCalendar(
-    @Query() query: AdminCalendarQueryDto,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  async getCalendar(@Query() query: AdminCalendarQueryDto) {
     assertValidRange(query.from, query.to);
     return this.calendar.getCalendar(query.from, query.to);
   }
@@ -53,11 +45,7 @@ export class BookingCalendarAdminController {
   /** POST /api/booking/admin/calendar/overrides — ставит/снимает BLOCK/OPEN. */
   @Post('overrides')
   @HttpCode(HttpStatus.OK)
-  async setOverrides(
-    @Body() dto: SlotOverridesDto,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  async setOverrides(@Body() dto: SlotOverridesDto) {
     const set = dto.set ?? [];
     const clear = dto.clear ?? [];
     if (!set.length && !clear.length) {

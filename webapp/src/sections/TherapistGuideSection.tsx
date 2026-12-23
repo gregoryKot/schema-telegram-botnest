@@ -4,7 +4,7 @@ import { GuideReference } from './guide/GuideReference';
 import { useHostId } from '../host/useHostId';
 import { useTr } from '../../../shared/src/utils/addressForm';
 import { supportContact } from '../../../shared/src/utils/supportContact';
-
+import { CABINET_GUIDE_OPEN_EVENT } from '../../../shared/src/share/analyticsCabinetGuide';
 /**
  * «Справочник» в меню терапевта (#995, шаг 4, /cabinet/guide): те же разделы
  * режимов, схем и техник, что открываются из схемы случая клиента, только без
@@ -19,7 +19,7 @@ export function TherapistGuideSection() {
   const [attempt, setAttempt] = useState(0);
   const tr = useTr();
   const contact = supportContact(useHostId());
-  useEffect(() => { api.trackEvent('cabinet_guide_open'); }, []);
+  useEffect(() => { api.trackEvent(CABINET_GUIDE_OPEN_EVENT); }, []);
   return (
     <div className="ds-page gr-page">
       <div className="pp-block pp-block--head gr-head">

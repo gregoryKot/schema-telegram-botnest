@@ -7,7 +7,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../api';
 import { usePatternLayer } from '../../sections/schemas/usePatternLayer';
 import { PATTERNS_PATH } from '../../sections/schemas/patternRoute';
-import type { SelfMapLinkTarget } from '../../../../shared/src/share/analytics';
+import { SELF_MAP_LINK_EVENT, type SelfMapLinkTarget } from '../../../../shared/src/share/analytics';
 import '../../styles/case-quick.css';
 import '../../styles/self-map.css';
 import { FocusTrap } from '../FocusTrap';
@@ -34,7 +34,7 @@ export function SelfMapOverlay({
   const pat = usePatternLayer();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const track = (to: SelfMapLinkTarget) => { void api.trackEvent('self_map_link', { to }); };
+  const track = (to: SelfMapLinkTarget) => { void api.trackEvent(SELF_MAP_LINK_EVENT, { to }); };
 
   if (!map || !next || !origins) {
     return (

@@ -101,7 +101,6 @@ describe('ClientConceptTab: экран «Главное»', () => {
     expect(screen.queryByRole('button', { name: 'Главное' })).toBeNull();
     openBrief();
     expect(sheet()).toBeTruthy();
-    // литерал в кнопке (трипваер analytics-sync) совпадает с константой shared
     expect(CONCEPT_BRIEF_OPEN_EVENT).toBe('concept_brief_open');
     expect(mockApi.trackEvent.mock.calls.filter((c) => c[0] === CONCEPT_BRIEF_OPEN_EVENT)).toHaveLength(1);
     // пустой блок («Актуальные проблемы») колонку не занимает — он назван тихой строкой внизу
