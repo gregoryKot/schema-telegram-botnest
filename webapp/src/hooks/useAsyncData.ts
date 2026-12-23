@@ -10,9 +10,8 @@ import { useState, useEffect, useCallback, useRef, type Dispatch, type SetStateA
  * `useEffect(() => { reload(); }, [reload]);`
  * pattern that react-compiler's `set-state-in-effect` rule flags (the
  * `setX(await …)` shape reads as a synchronous set). The effect here is written
- * in the canonical subscribe/cleanup form — async work guarded by an `alive`
- * flag with a cleanup that cancels the stale write — so no eslint-disable is
- * needed and an unmount mid-flight can't set state on a dead component.
+ * in the subscribe/cleanup form (`alive` flag), so no eslint-disable is needed
+ * and an unmount mid-flight can't set state on a dead component.
  *
  * Caller MUST pass a STABLE `fetcher` (wrap it in `useCallback`) — its identity
  * is the effect's only dependency; an inline arrow would refetch every render.
@@ -42,8 +41,7 @@ export function useAsyncData<T>(
   const [data, setData] = useState<T>(initial);
   const [failed, setFailed] = useState(false);
 
-  // Reset on key change by adjusting state during render (the documented React
-  // pattern), so `initial` shows immediately.
+  // Reset on key change during render (documented React pattern): no flash of old data.
   const [seenKey, setSeenKey] = useState(resetKey);
   if (resetKey !== seenKey) {
     setSeenKey(resetKey);
@@ -53,17 +51,19 @@ export function useAsyncData<T>(
 
   // Номер последнего запроса: ответ более раннего не затирает свежий.
   const latest = useRef(0);
+  // reload из старого замыкания (сохранили → переключили неделю) берёт новый fetcher.
+  const current = useRef(fetcher);
 
-  // Data stays as-is on failure; `failed` flips for the consumer to render.
   const reload = useCallback(() => {
     const seq = ++latest.current;
-    return fetcher().then(
+    return current.current().then(
       (d) => { if (seq === latest.current) { setData(d); setFailed(false); } },
       () => { if (seq === latest.current) setFailed(true); },
     );
-  }, [fetcher]);
+  }, []);
 
   useEffect(() => {
+    current.current = fetcher;
     let alive = true;
     const seq = ++latest.current;
     const fresh = () => alive && seq === latest.current;
