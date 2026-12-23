@@ -11,8 +11,8 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { Request } from 'express';
 import { uid, parseId } from './request-utils';
+import type { AuthRequest } from './request-utils';
 import { RequestKey } from './request-key';
 import { TelegramAuthGuard } from './telegram-auth.guard';
 import { DiaryService } from '../bot/diary.service';
@@ -25,10 +25,6 @@ import { isCalendarDay } from '../utils/calendar-day';
 
 const id32 = (raw: string) => parseId(raw, { int32: true });
 
-interface AuthRequest extends Request {
-  webUser: { userId: bigint };
-}
-
 @Controller('api/diary')
 @UseGuards(TelegramAuthGuard)
 export class DiaryController {
@@ -39,6 +35,11 @@ export class DiaryController {
     private readonly tasksService: TherapyTasksService,
     private readonly notesRemoval: NotesRemovalService,
   ) {}
+
+  @Get('count')
+  getDiaryCount(@Req() req: AuthRequest) {
+    return this.diaryService.countDiaryEntries(uid(req));
+  }
 
   // «Записи» → «Показать ещё» (R6): страница старше записи `before`.
   @Get('page/:kind')
@@ -54,7 +55,6 @@ export class DiaryController {
   }
 
   // ─── Schema Diary ─────────────────────────────────────────────────────────
-
   @Get('schema')
   getSchemaDiary(@Req() req: AuthRequest) {
     return this.diaryService.getSchemaDiaryEntries(uid(req));

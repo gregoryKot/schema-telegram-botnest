@@ -59,13 +59,13 @@ export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey, disp
   const [showBestDayInfo, setShowBestDayInfo] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [relation, setRelation] = useState<TherapyRelationInfo | null>(null);
-  const [gratitudeCount, setGratitudeCount] = useState<number>(0);
+  const [diaryCount, setDiaryCount] = useState<number | null>(null); // null — не пришло: «—», не ноль
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   // Refresh → back to loading. State is adjusted during render (not in an effect) to stay off set-state-in-effect.
   const [seenRefresh, setSeenRefresh] = useState(refreshKey);
   if (refreshKey !== seenRefresh) {
-    setSeenRefresh(refreshKey); setReady(false); setStreak(null); setAchievements(null); setInsights(null); setLoadError(false);
+    setSeenRefresh(refreshKey); setReady(false); setStreak(null); setAchievements(null); setInsights(null); setDiaryCount(null); setLoadError(false);
   }
 
   // Сбой любого фетча (и дневников или истории теста в useAboutMe) виден PaperAlert, а не молчаливыми нулями.
@@ -76,7 +76,7 @@ export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey, disp
       api.getInsights().then(setInsights),
       api.history(112).then(h => setLevels(buildLevelMap(h))),
       api.getTherapyRelation().then(r => setRelation(r)),
-      api.getGratitudeDiary().then(g => setGratitudeCount(g.length)),
+      api.getDiaryCount().then(r => setDiaryCount(r.count)),
     ]).catch(() => setLoadError(true)).finally(() => setReady(true));
   }, [refreshKey]);
 
@@ -84,7 +84,6 @@ export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey, disp
   const shown = ready && aboutMe.diaries !== 'loading' && aboutMe.portraitReady && aboutMe.warmWordsReady;
   const failed = loadError || aboutMe.diaries === 'failed' || aboutMe.ysqHistoryFailed;
   const ysqCount = aboutMe.ysqCount;
-  const diaryCount = aboutMe.schemaEntries.length + aboutMe.modeEntries.length + gratitudeCount;
   const activeDates = useMemo(() => new Set(levels.keys()), [levels]);
   const currentStreak = streak?.currentStreak ?? 0;
   const totalDays     = streak?.totalDays ?? 0;

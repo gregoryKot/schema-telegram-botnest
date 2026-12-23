@@ -16,7 +16,7 @@ interface Props {
   streak: StreakData | null;
   levels: Map<string, number>;
   activeDates: Set<string>;
-  diaryCount: number;
+  diaryCount: number | null;
   ysqCount: number;
   onOpenTracker?: () => void;
 }

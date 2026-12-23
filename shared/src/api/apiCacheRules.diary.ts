@@ -8,9 +8,9 @@ export function diaryRules(kind: 'schema' | 'mode' | 'gratitude'): Rule[] {
   ];
   const write = new RegExp(`^/api/diary/${kind}$`);
   const del = new RegExp(`^/api/diary/${kind}/\\d+$`);
-  // День с записью идёт в серию (bot.activity-streak.ts) → достижения и
-  // insights; запись и удаление пересчитывают задания-серии (diary.controller.ts).
+  // День с записью идёт в серию → достижения, insights и задания-серии.
   const derived = [
+    '/api/diary/count',
     '/api/streak',
     '/api/achievements',
     '/api/insights',

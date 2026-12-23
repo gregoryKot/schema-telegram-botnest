@@ -75,11 +75,11 @@ export function daysWord(n: number): string {
 }
 
 /** Счётчики «Прогресса» со склонением: «1 день стрика», а не «1 дней» (QA 2026-11-03). */
-export function counterItems(c: { streak: number; totalDays: number; diaryCount: number; ysqCount: number }): [number, string][] {
+export function counterItems(c: { streak: number; totalDays: number; diaryCount: number | null; ysqCount: number }): [number | string, string][] {
   return [
     [c.streak, `${daysWord(c.streak)} стрика`],
     [c.totalDays, `${daysWord(c.totalDays)} всего`],
-    [c.diaryCount, `${pluralRu(c.diaryCount, 'запись', 'записи', 'записей')} дневника`],
+    [c.diaryCount ?? '—', `${pluralRu(c.diaryCount ?? 0, 'запись', 'записи', 'записей')} дневника`],
     [c.ysqCount, `${pluralRu(c.ysqCount, 'прохождение', 'прохождения', 'прохождений')} теста`],
   ];
 }

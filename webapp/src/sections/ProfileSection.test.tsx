@@ -27,6 +27,7 @@ vi.mock('../api', () => ({
     getSchemaDiary: vi.fn(),
     getModeDiary: vi.fn(),
     getGratitudeDiary: vi.fn(),
+    getDiaryCount: vi.fn(),
     getYsqHistory: vi.fn(),
     getProfile: vi.fn(),
     getModeNotes: vi.fn(),
@@ -66,6 +67,7 @@ function emptyMocks() {
   mockApi.getSchemaDiary.mockResolvedValue([]);
   mockApi.getModeDiary.mockResolvedValue([]);
   mockApi.getGratitudeDiary.mockResolvedValue([]);
+  mockApi.getDiaryCount.mockResolvedValue({ count: 0 });
   mockApi.getYsqHistory.mockResolvedValue([]);
   mockApi.getProfile.mockResolvedValue({ ysq: { completedAt: null, activeSchemaIds: [] }, mySchemaIds: [], myModeIds: [] });
   mockApi.getModeNotes.mockResolvedValue([]);
@@ -158,7 +160,7 @@ describe('ProfileSection — реальные данные пользовате�
     mockApi.history.mockResolvedValue([{ date: '2026-08-01', ratings: {} }]);
     mockApi.getSchemaDiary.mockResolvedValue([{ id: 1 }]);
     mockApi.getModeDiary.mockResolvedValue([{ id: 2 }]);
-    mockApi.getGratitudeDiary.mockResolvedValue([{ id: 3 }]);
+    mockApi.getDiaryCount.mockResolvedValue({ count: 3 });
     mockApi.getYsqHistory.mockResolvedValue([{ id: 1 }]);
   }
 
@@ -169,7 +171,7 @@ describe('ProfileSection — реальные данные пользовате�
     expect(screen.getAllByText('5').length).toBeGreaterThan(0);
     // totalDays появляется дважды (заголовок + карточка) — используем getAllByText.
     expect(screen.getAllByText('20').length).toBeGreaterThan(0);
-    // diaryCount = 1 (schema) + 1 (mode) + 1 (gratitude) = 3
+    // diaryCount — серверный счётчик
     expect(screen.getByText('3')).toBeTruthy();
   });
 
@@ -465,14 +467,34 @@ describe('ProfileSection — портрет и тёплые слова', () => {
     const at = '2026-08-10T00:00:00.000Z';
     mockApi.getSchemaDiary.mockResolvedValue([1, 2].map(id => ({ id, createdAt: at, schemaIds: ['abandonment'] })));
     mockApi.getModeDiary.mockResolvedValue([{ id: 3, createdAt: at, modeId: 'vulnerable_child' }]);
-    mockApi.getGratitudeDiary.mockResolvedValue([{ id: 4 }]);
+    mockApi.getDiaryCount.mockResolvedValue({ count: 4 });
     await act(async () => { renderSection(); });
-    expect(screen.getByText('4')).toBeTruthy(); // 2 + 1 + 1 записи
+    expect(screen.getByText('4')).toBeTruthy(); // число с сервера
     fireEvent.click(await screen.findByLabelText('Мой портрет'));
     expect(await screen.findByText('Мои схемы')).toBeTruthy();
     await act(async () => {});
     expect(mockApi.getSchemaDiary).toHaveBeenCalledTimes(1);
     expect(mockApi.getModeDiary).toHaveBeenCalledTimes(1);
+  });
+
+  it('«записей дневника» — число с сервера, а не длина списков (они обрезаны на 30)', async () => {
+    activeMocks();
+    const page = Array.from({ length: 30 }, (_, id) => ({ id, createdAt: '2026-08-10T00:00:00.000Z', schemaIds: [] }));
+    mockApi.getSchemaDiary.mockResolvedValue(page);
+    mockApi.getGratitudeDiary.mockResolvedValue(page);
+    mockApi.getDiaryCount.mockResolvedValue({ count: 124 });
+    await act(async () => { renderSection(); });
+    expect(screen.getByText('124')).toBeTruthy();
+    expect(screen.getByText('записи дневника')).toBeTruthy();
+    expect(mockApi.getGratitudeDiary).not.toHaveBeenCalled();
+  });
+
+  it('счётчик не пришёл — «—» и баннер, а не ноль', async () => {
+    activeMocks();
+    mockApi.getDiaryCount.mockRejectedValue(new Error('net'));
+    await act(async () => { renderSection(); });
+    expect(screen.getByText('записей дневника').previousElementSibling?.textContent).toBe('—');
+    expect(plainText(screen.getByRole('alert'))).toMatch(/Не удалось загрузить часть данных/);
   });
 
   it('сбой дневника — баннер ошибки, а не тихий заниженный счётчик', async () => {
