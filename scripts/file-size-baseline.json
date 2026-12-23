@@ -910,7 +910,7 @@
   "shared/src/therapy/conceptGraph/ConceptAliasField.tsx": 49,
   "shared/src/therapy/conceptGraph/conceptChipStyle.ts": 30,
   "shared/src/therapy/conceptGraph/conceptDigestModel.ts": 163,
-  "shared/src/therapy/conceptGraph/ConceptEditorShell.tsx": 89,
+  "shared/src/therapy/conceptGraph/ConceptEditorShell.tsx": 88,
   "shared/src/therapy/conceptGraph/ConceptGaps.tsx": 31,
   "shared/src/therapy/conceptGraph/ConceptGraph.test-helpers.tsx": 97,
   "shared/src/therapy/conceptGraph/ConceptGraph.tsx": 138,

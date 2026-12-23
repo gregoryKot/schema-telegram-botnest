@@ -42,8 +42,7 @@ export function ConceptEditorShell({
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (scrollOnOpen)
-      scrollIntoViewSafe(ref.current, { block: 'start' });
+    if (scrollOnOpen) scrollIntoViewSafe(ref.current, { block: 'start' });
   }, [scrollOnOpen]);
   return (
     <section
