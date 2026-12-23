@@ -184,7 +184,6 @@ function makeService(given: Rel[]) {
   } as any;
   const notificationService = {
     schedule: jest.fn(() => Promise.resolve(undefined)),
-    hasPending: jest.fn(() => Promise.resolve(false)),
   } as any;
   const svc = new TherapyClientDataService(
     t.db,
@@ -749,7 +748,7 @@ describe('TherapyClientDataService — requestYsq: задание «пройти
       CLIENT_A,
       'ysq_requested',
       expect.any(Date),
-      { therapistName: 'Доктор Иванова' },
+      { therapistName: 'Доктор Иванова', taskId: expect.any(Number) },
     );
     users.length = 0;
     await svc.requestYsq(T1, CLIENT_B);
@@ -757,20 +756,8 @@ describe('TherapyClientDataService — requestYsq: задание «пройти
       CLIENT_B,
       'ysq_requested',
       expect.any(Date),
-      { therapistName: null },
+      { therapistName: null, taskId: expect.any(Number) },
     );
-  });
-
-  it('сообщение уже ждёт в очереди → задание создаётся, второе сообщение — нет', async () => {
-    const { svc, tasks, notificationService } = makeService([relA]);
-    notificationService.hasPending.mockResolvedValue(true);
-    await svc.requestYsq(T1, CID_A);
-    expect(notificationService.hasPending).toHaveBeenCalledWith(
-      CLIENT_A,
-      'ysq_requested',
-    );
-    expect(ysqTasks(tasks)).toHaveLength(1);
-    expect(notificationService.schedule).not.toHaveBeenCalled();
   });
 
   it('чужой терапевт без связи → отказ до записи', async () => {

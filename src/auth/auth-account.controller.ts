@@ -24,6 +24,7 @@ import { emailCallbackRedirectUrl } from './email-callback-redirect';
 import { EmailTokenService } from './email-token.service';
 import { buildMergePreview, type MergePreview } from './merge-preview';
 import { SecurityNoticeService } from './security-notice.service';
+import { EmailRecipientLimitGuard } from './email-recipient-limit.guard';
 import { StepUpGuard } from './step-up';
 import {
   EmailBodyDto,
@@ -76,9 +77,8 @@ export class AuthAccountController {
     res.redirect(302, emailCallbackRedirectUrl(base, token));
   }
 
-  // Погашение токена привязки со страницы сайта. Анонимный роут (чья сессия —
-  // решает refresh-кука, A3), но с CSRF-заголовком и троттлингом; токен — 256
-  // бит, лимит против шума. Сессию не выдаёт.
+  // Погашение токена привязки со страницы сайта: анонимный роут (чья сессия —
+  // решает refresh-кука, A3), CSRF-заголовок и троттлинг от шума; без сессии.
   @Post('email/consume')
   @Throttle({
     short: { limit: 10, ttl: 60_000 },
@@ -101,7 +101,7 @@ export class AuthAccountController {
   // ─── Link email to existing account ──────────────────────────────────────
 
   @Post('email/link-to-account')
-  @UseGuards(JwtAuthGuard, StepUpGuard) // S12: новый способ входа
+  @UseGuards(JwtAuthGuard, StepUpGuard, EmailRecipientLimitGuard) // S12
   @PersistentThrottleLimit(STRICT_THROTTLE)
   @HttpCode(200)
   async emailLinkToAccount(

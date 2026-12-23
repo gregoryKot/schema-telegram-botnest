@@ -12,6 +12,7 @@
 // не-Promise значении резолвится мгновенно, а лишний async ловит
 // require-await в typed-линте.
 
+import { withThrottleHit } from './fake-throttle-hit';
 import { makeFakeExecuteRaw } from './fake-cron-lease';
 import { makeFakeQueryRaw } from '../../src/test-support/fake-client-streaks';
 import { makeTable, withDefaults } from './fake-prisma-engine';
@@ -144,16 +145,15 @@ export function makeFakePrisma() {
     $connect: jest.fn(() => undefined),
     $disconnect: jest.fn(() => undefined),
     $transaction: jest.fn((fnOrArr: any) => {
-      // Только форма с callback используется в затронутых смоуком сервисах
-      // (NotesService.addToMyList) — callback уже возвращает Promise сам по
-      // себе (он async), оборачивать в дополнительный async не нужно.
+      // Callback-форма (NotesService.addToMyList) уже возвращает Promise —
+      // дополнительный async не нужен.
       if (typeof fnOrArr === 'function') return fnOrArr(prisma);
       return Promise.all(fnOrArr);
     }),
     // Сырые запросы фейк эмулирует поштучно, почему не заглушкой — в шапках:
     // аренда крона (fake-cron-lease.ts), стрик клиентов (fake-client-streaks.ts).
     $executeRaw: makeFakeExecuteRaw(tables.cronLease._rows),
-    $queryRaw: makeFakeQueryRaw(() => tables.rating._rows),
+    $queryRaw: withThrottleHit(makeFakeQueryRaw(() => tables.rating._rows)),
   };
   return prisma;
 }
