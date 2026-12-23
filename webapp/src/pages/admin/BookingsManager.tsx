@@ -25,7 +25,7 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
   const [filter, setFilter] = useState<Filter>('upcoming');
   const fetcher = useCallback(() => api.adminListBookings(adminKey, filter), [adminKey, filter]);
   // Сбой ≠ пусто: «Записей нет.» на отказе — ложь: мог быть неверный ключ или сеть.
-  const { data: bookings, failed, reload, retry } = useAsyncData<AdminBooking[] | null>(fetcher, null);
+  const { data: bookings, failed, reload, retry } = useAsyncData<AdminBooking[] | null>(fetcher, null, filter);
   const { guard, feedback } = useSaveFeedback({ saved: 'Готово ✓' });
 
   // Действие над бронью: ошибка видна текстом (раньше промис без catch уходил
