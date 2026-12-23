@@ -19,6 +19,7 @@ import { PricingService } from './booking/pricing.service';
 import { join } from 'path';
 import { configureBuildAssets, siteStaticFactory } from './infra/site-static';
 import { UserThrottlerGuard } from './api/throttler.guard';
+import { MaxModule } from './max/max.module';
 import { TelegramModule } from './telegram/telegram.module';
 import { BotModule } from './bot/bot.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -65,6 +66,7 @@ import { SelfCheckService } from './infra/self-check/self-check.service';
     AuthModule,
     TherapyModule,
     TelegramModule,
+    MaxModule, // входящие бота MAX
     BotModule,
     ApiModule,
     BookingModule,
