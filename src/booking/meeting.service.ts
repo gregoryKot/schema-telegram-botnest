@@ -3,10 +3,9 @@ import { requestZoomToken } from './zoom-token';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { SessionType } from '@prisma/client';
-import { encrypt } from '../utils/crypto';
-import { clientKey } from './client-key';
+import { lockClientMeeting, MEETING_TX } from './client-meeting-lock';
 import { findClientMeeting, hasClientMeeting } from './client-meeting-lookup';
-import { jitsiRoom, readRoomUrl, reuseClientRoom } from './meeting-jitsi';
+import { clientRoom } from './client-meeting-room';
 import type { MeetingLink } from './meeting-link';
 
 // Zoom — зарубежная база (152-ФЗ, ч. 5 ст. 18): название одно на всех, без имени клиента.
@@ -78,62 +77,16 @@ export class MeetingService {
   /** This client's personal meeting link, created on first session; `replaced` — the old room was swapped. */
   async createMeeting(b: MeetingTarget): Promise<MeetingLink> {
     if (this.staticUrl) return { url: this.staticUrl, replaced: false };
-
-    const existing = await findClientMeeting(this.prisma, b.clientContact);
-    if (existing) {
-      const key = existing.clientKey;
-      // meetingUrl в БД зашифрован (D-9, аудит 2026-10: `?pwd=` пускает в
-      // комнату клиента); нечитаемую комнату заменит reuseClientRoom.
-      const existingUrl = readRoomUrl(existing.meetingUrl) ?? '';
-      // Upgrade a previously-issued Jitsi room to Zoom once Zoom is configured,
-      // so links created during testing/before Zoom setup don't stay on Jitsi.
-      if (
-        this.zoomEnabled &&
-        !existing.zoomMeetingId &&
-        existingUrl.includes('meet.jit.si')
-      ) {
-        const z = await this.createZoom().catch((e) => {
-          this.logger.error(`Zoom upgrade failed: ${(e as Error).message}`);
-          return null;
-        });
-        if (z) {
-          await this.prisma.clientMeeting.update({
-            where: { clientKey: key },
-            data: { meetingUrl: encrypt(z.url) ?? z.url, zoomMeetingId: z.id },
-          });
-          this.logger.log(`Upgraded client ${key.slice(0, 11)}… Jitsi → Zoom`);
-          return { url: z.url, replaced: true };
-        }
-      }
-      return reuseClientRoom(this.prisma, this.logger, existing);
-    }
-
-    if (!this.zoomEnabled)
-      this.logger.warn(
-        'Zoom not configured (ZOOM_* env) — using Jitsi for new client',
-      );
-    const zoom = this.zoomEnabled
-      ? await this.createZoom().catch((e) => {
-          this.logger.error(
-            `Zoom create failed, falling back to Jitsi: ${(e as Error).message}`,
-          );
-          return null;
-        })
-      : null;
-
-    const meetingUrl = zoom?.url ?? jitsiRoom();
-    const key = clientKey(b.clientContact);
-    await this.prisma.clientMeeting.create({
-      data: {
-        clientKey: key,
-        meetingUrl: encrypt(meetingUrl) ?? meetingUrl,
-        zoomMeetingId: zoom?.id ?? null,
-      },
-    });
-    this.logger.log(
-      `Created personal meeting for client ${key.slice(0, 11)}… (${zoom ? 'zoom' : 'jitsi'})`,
-    );
-    return { url: meetingUrl, replaced: false };
+    // Перенос ключа — до транзакции: после P2002 внутри неё перечитать нельзя.
+    await findClientMeeting(this.prisma, b.clientContact);
+    return this.prisma.$transaction(async (tx) => {
+      await lockClientMeeting(tx, b.clientContact);
+      return clientRoom(tx, b, {
+        logger: this.logger,
+        zoomEnabled: this.zoomEnabled,
+        createZoom: () => this.createZoom(),
+      });
+    }, MEETING_TX);
   }
 
   /** Per-client recurring Zoom meeting (no fixed time → one stable link); в запросе о клиенте — ничего. */

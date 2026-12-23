@@ -101,7 +101,7 @@ export function HistorySheet({
               setBackfillDate(null);
               api.history(historyDays)
                 .then(h => onHistoryRefreshed(fillHistoryGaps(h, todayDate)))
-                .catch(() => {});
+                .catch((e) => console.warn('history refresh', e));
             }}
           />
         </Suspense>
