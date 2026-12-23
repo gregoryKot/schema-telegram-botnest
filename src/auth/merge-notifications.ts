@@ -20,9 +20,12 @@ const ONCE_TYPES: NotificationType[] = [
   'anniversary_90',
 ];
 
+// Напоминания о плане ближе этого — один день (UTC-дата режет местные сутки).
+const SAME_DAY_SEC = 12 * 60 * 60;
+
 /**
  * До переноса userId снимает дубли очереди: из двух ждущих одного типа остаётся
- * строка target (у practice_reminder слот — ещё и день отправки).
+ * строка target (у practice_reminder слот — ещё и близкое время отправки).
  */
 export async function dedupNotifications(
   tx: Pick<Prisma.TransactionClient, '$executeRaw'>,
@@ -49,6 +52,7 @@ export async function dedupNotifications(
       SELECT 1 FROM "ScheduledNotification" t
       WHERE t."userId" = ${targetId} AND t."type" = s."type"
         AND t."sentAt" IS NULL AND t."cancelledAt" IS NULL
-        AND (s."type" <> 'practice_reminder' OR t."sendAt"::date = s."sendAt"::date)
+        AND (s."type" <> 'practice_reminder'
+          OR ABS(EXTRACT(EPOCH FROM (t."sendAt" - s."sendAt"))) < ${SAME_DAY_SEC})
     )`);
 }
