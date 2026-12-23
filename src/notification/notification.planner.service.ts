@@ -1,4 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { breakType } from './break-type';
 import { NotificationService } from './notification.service';
 import {
   NotificationCadenceService,
@@ -49,6 +51,8 @@ const ONCE: SwapGuard = { unlessPending: true };
  */
 @Injectable()
 export class NotificationPlannerService {
+  @Inject(PrismaService) private readonly prisma!: PrismaService;
+
   constructor(
     private readonly notifications: NotificationService,
     private readonly cadence: NotificationCadenceService,
@@ -62,7 +66,7 @@ export class NotificationPlannerService {
   }
 
   chunkReads(users: PlannerUser[], now: Date): PlannerReads {
-    return chunkReads(this.notifications.prisma, users, now, this.live);
+    return chunkReads(this.prisma, users, now, this.live);
   }
 
   async planDay(user: PlannerUser, now = new Date(), reads = this.live) {
@@ -88,31 +92,15 @@ export class NotificationPlannerService {
     );
     // Дней без записей — на день плана: остаток сегодняшнего дня считаем
     // пустым, а запись в нём снимет перерыв (notification.fill-cancel.ts).
-    const rawSince = await reads.daysSinceLastFill(uid, tz);
-    const daysSince =
-      rawSince < 0
-        ? rawSince
-        : rawSince + daysBetweenLocal(localDateString(tz, now), planDate);
-
-    // Перерывы: 3 → lapsing_3, 7 → dormant_7, 30 → reengagement_30, дальше nudge раз в 45 дней.
-    // Гейт по ВЫБРАННОЙ юзером частоте (notifyFrequency), а не по эффективному уровню.
-    // Если человек сам попросил редкий контакт (≥2×/нед и реже), перерыв 3–7 дней для него
-    // ожидаем — «тебя не было пару дней» прозвучало бы навязчиво. Но если частоту снизил САМ
-    // движок из-за игноров (notifyFrequency низкий, adaptive высокий), редкого контакта юзер
-    // не выбирал — заботливое сообщение про перерыв уместно. Раньше гейт стоял на effective
-    // уровне, из-за чего адаптивно-задавленный юзер переставал получать мягкие сообщения и
-    // оставался с сухими напоминаниями (см. инцидент со скриншотом 2026-07-15).
-    const chosenSparse = user.notifyFrequency >= 2;
-    const lapsingType =
-      daysSince === 3 && !chosenSparse
-        ? 'lapsing_3'
-        : daysSince === 7 && !chosenSparse
-          ? 'dormant_7'
-          : daysSince === 30
-            ? 'reengagement_30'
-            : daysSince > 30 && (daysSince - 30) % 45 === 0
-              ? 'nudge'
-              : null;
+    const onPlanDay = (raw: number) =>
+      raw < 0
+        ? raw
+        : raw + daysBetweenLocal(localDateString(tz, now), planDate);
+    let daysSince = onPlanDay(await reads.daysSinceLastFill(uid, tz));
+    // Пакетный снимок стареет за обход пачки: перерыв подтверждаем поштучно.
+    if (daysSince === 14 || breakType(daysSince, user.notifyFrequency))
+      daysSince = onPlanDay(await this.analytics.getDaysSinceLastFill(uid, tz));
+    const lapsingType = breakType(daysSince, user.notifyFrequency);
     // Перерыв, value_recap, сводка, донат, план, инсайт встают вместо
     // напоминания одной транзакцией под локом его замены (swapReminder).
     if (lapsingType) {

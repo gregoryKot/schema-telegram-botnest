@@ -32,7 +32,7 @@ export interface DueNotification {
 
 @Injectable()
 export class NotificationService {
-  constructor(readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /** Запланировать уведомление; payload шифруется (аудит 2026-10, T1). */
   async schedule(u: bigint, t: NotificationType, at: Date, p?: object) {
