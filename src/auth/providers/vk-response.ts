@@ -2,8 +2,7 @@ import { UnauthorizedException } from '@nestjs/common';
 import { oauthErrorCode } from '../oauth-error-code';
 import { isValidEmail } from '../email.util';
 
-// Разбор ответов VK ID. Наружу (лог) — только короткий код площадки: тело
-// ответа и error_description несут чужой текст и могут нести токены.
+// Разбор ответов VK ID. В лог — только код площадки: в теле чужой текст и токены.
 
 type Json = Record<string, unknown>;
 const asObject = (body: unknown): Json =>
@@ -40,16 +39,17 @@ export function parseVkToken(
     throw denied(data.error, res.status);
   const providerId = userId(data.user_id);
   if (!providerId) throw denied('bad_user_id', res.status);
-  const email = typeof data.email === 'string' ? data.email.trim() : '';
-  return {
-    accessToken,
-    providerId,
-    email: isValidEmail(email) ? email : undefined,
-  };
+  return { accessToken, providerId };
 }
 
-/** Ответ POST /oauth2/user_info → только имя, без фамилии (S16, 2026-11). */
-export function parseVkFirstName(body: unknown): string | undefined {
-  const name = asObject(asObject(body).user).first_name;
-  return typeof name === 'string' ? name.trim() || undefined : undefined;
+// Ответ /oauth2/user_info: имя без фамилии (S16) и почта — в обмене кода её нет.
+export function parseVkUserInfo(body: unknown) {
+  const user = asObject(asObject(body).user);
+  const name =
+    typeof user.first_name === 'string' ? user.first_name.trim() : '';
+  const email = typeof user.email === 'string' ? user.email.trim() : '';
+  return {
+    displayName: name || undefined,
+    email: isValidEmail(email) ? email : undefined,
+  };
 }
