@@ -19,7 +19,7 @@ export function ShapePicker({ newType, newCopingSub, setNewType, setNewCopingSub
         { type: 'healthy' as NodeType, label: 'Здор.', shape: 'rect'    },
         { type: 'custom' as NodeType,  label: 'Свой',  shape: 'rect2'   },
       ]).map(opt => (
-        <button key={opt.type} onClick={() => setNewType(opt.type)} title={opt.label}
+        <button key={opt.type} aria-pressed={newType === opt.type && newType !== 'coping'} onClick={() => setNewType(opt.type)} title={opt.label}
           className={`mm2-pick${newType === opt.type && newType !== 'coping' ? ' is-active' : ''}`}>
           <MiniShapePreview shape={opt.shape} />
           {opt.label}
@@ -30,7 +30,7 @@ export function ShapePicker({ newType, newCopingSub, setNewType, setNewCopingSub
         { sub: 'avoid' as const, label: 'Избег.', shape: 'shield' },
         { sub: 'surr' as const,  label: 'Капит.', shape: 'pill'   },
       ]).map(opt => (
-        <button key={opt.sub} onClick={() => { setNewType('coping'); setNewCopingSub(opt.sub); }}
+        <button key={opt.sub} aria-pressed={newType === 'coping' && newCopingSub === opt.sub} onClick={() => { setNewType('coping'); setNewCopingSub(opt.sub); }}
           title={opt.label} className={`mm2-pick${newType === 'coping' && newCopingSub === opt.sub ? ' is-active' : ''}`}>
           <MiniShapePreview shape={opt.shape} />
           {opt.label}

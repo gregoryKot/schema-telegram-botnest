@@ -64,7 +64,7 @@ export function StepResponse({ tr, response, reflection, setReflection, onNext, 
       <div className="sk-fc-ask">
         Что отзывается? <span className="sk-fc-ask-opt">(необязательно)</span>
       </div>
-      <LimitedTextarea
+      <LimitedTextarea aria-label="Что сказать себе"
         max={EXERCISE_TEXT_MAX}
         value={reflection}
         onChange={e => setReflection(e.target.value)}
@@ -124,7 +124,7 @@ export function StepAction({ tr, need, action, setAction, onSave, ...c }: Common
       <p className="sk-fc-ask">
         {glue(tr('Что одно маленькое действие ты можешь сделать прямо сейчас?', 'Что одно маленькое действие вы можете сделать прямо сейчас?'))}
       </p>
-      <LimitedTextarea
+      <LimitedTextarea aria-label="Что сделать"
         max={EXERCISE_TEXT_MAX}
         value={action}
         onChange={e => setAction(e.target.value)}

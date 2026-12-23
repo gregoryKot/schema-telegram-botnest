@@ -44,3 +44,9 @@ export function sparklineGeometry(
   });
   return withSparkMarks(sparkPaths(pts, SPARK_H), pts[n - 1], SPARK_W, SPARK_H);
 }
+
+/** Линия словами для диктора: оценки окна слева направо (старые первыми), пропуск — «нет». */
+export function sparklineText(span: DayHistory[], needId: string): string {
+  const values = [...span].reverse().map((d) => d.ratings[needId] || 'нет');
+  return `Оценки по дням: ${values.join(', ')}`;
+}

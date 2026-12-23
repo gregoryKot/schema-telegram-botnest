@@ -115,7 +115,7 @@ export function LetterEx({
     >
       <div className="ex2-letter" style={hueStyle(ENTITY_LOOK.letter.hue)}>
         <div className="ex2-letter-hi">Здравствуй,</div>
-        <LimitedTextarea
+        <LimitedTextarea aria-label="Текст письма"
           max={LETTER_TEXT_MAX}
           ref={textRef}
           value={text}

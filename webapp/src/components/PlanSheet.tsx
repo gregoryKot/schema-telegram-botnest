@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useId } from 'react';
 import { api } from '../api';
 import { ExScreen } from './exercises/ExScreen';
 import { useHistorySheet } from '../hooks/useHistorySheet';
@@ -27,6 +27,7 @@ interface Props {
 // справа выбор: свои действия — на бумаге потребности со знаком Leaf (красная рамка читалась ошибкой), готовые — белые
 // строки. Второй шаг — PlanConfirm, «Запланировано» — PlanDone (лист «готово»).
 export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
+  const ownId = useId();
   const tr = useTr();
   const goBack = useHistorySheet(onClose);
   // Закрыть один раз: «Готово» на листе «Запланировано» и таймер сохранения (1,2 с) не снимают историю дважды.
@@ -64,8 +65,8 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
           <PlanOptions s={state} needId={needId} />
 
           <div className="sk-field sk-field--own">
-            <div className="ds-label">{allOptions.length > 0 ? 'Или своё' : tr('Что планируешь?', 'Что планируете?')}</div>
-            <textarea
+            <div className="ds-label" id={ownId}>{allOptions.length > 0 ? 'Или своё' : tr('Что планируешь?', 'Что планируете?')}</div>
+            <textarea aria-labelledby={ownId}
               value={customText}
               onChange={e => setCustomText(e.target.value)}
               placeholder="Что-то конкретное, маленькое…"

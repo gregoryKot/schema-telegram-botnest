@@ -1,5 +1,6 @@
 // Совпадения запроса в тексте листа или статьи — DOM Range поверх текстовых узлов, без правки разметки
 // (React владеет узлами). Слова — тем же движком, что подсветка выдачи (shared/src/search/highlight.ts).
+import { scrollIntoViewSafe } from '../../../../shared/src/utils/scrollIntoView';
 import { findRanges, type HitRange } from '../../../../shared/src/search/highlight';
 
 /** Где искать: лист (диалог, лист схем, экран упражнения) или колонка статьи. */
@@ -49,5 +50,5 @@ export function revealRange(range: Range): void {
 }
 
 export function scrollToRange(range: Range): void {
-  range.startContainer.parentElement?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  scrollIntoViewSafe(range.startContainer.parentElement, { block: 'center' });
 }

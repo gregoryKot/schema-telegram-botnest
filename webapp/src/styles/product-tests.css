@@ -13,7 +13,7 @@
 
 /* ── Список: вступление и сцена, строки со знаком ───────────────────────── */
 .pl2-tests-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 32px; align-items: center; margin-bottom: 36px; }
-.pl2-tests-h1 { font-size: clamp(38px, 6vw, 56px); }
+.pl2-tests-h1 { font-size: clamp(2.375rem, 6vw, 3.5rem); }
 .pl2-tests-lead { max-width: 520px; margin-bottom: 0; }
 .pl2-quiz-list { --row-h: 152px; display: flex; flex-direction: column; gap: 14px; }
 /* Скелетон строки — высотой настоящей строки (--row-h), список не прыгает при загрузке. */
@@ -31,13 +31,13 @@
    Критика ≈44px). Сдвиг на полтени — знак вместе с тенью-вырезкой стоит по центру. */
 .pl2-quiz-sign {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-sizing: border-box;
-  width: 140px; height: 112px; border-radius: var(--r-16); font-size: 52px; line-height: 1;
+  width: 140px; height: 112px; border-radius: var(--r-16); font-size: 3.25rem; line-height: 1;
   background: oklch(0.965 0.018 var(--h)); transform: rotate(-3deg);
 }
 .pl2-quiz-row:nth-child(even) .pl2-quiz-sign { transform: rotate(3deg); }
 .pl2-quiz-sign .scn-sign { transform: translate(-3px, -2px); }
 .pl2-quiz-sign .scn-sign > .pp-art { width: auto; height: 68px; }
-.pl2-quiz-arrow { margin-left: auto; padding-left: 8px; font-size: 22px; color: var(--accent); }
+.pl2-quiz-arrow { margin-left: auto; padding-left: 8px; font-size: 1.375rem; color: var(--accent); }
 
 /* ── Вступление теста ───────────────────────────────────────────────────── */
 /* Пара «сцена + текст» — по центру колонки и по высоте свободного места до подвала: прижатая
@@ -51,23 +51,23 @@
    320×260 после поворота карточки на 8°, ширина — 108 единиц холста. */
 .pl2-quiz-card-sign {
   position: absolute; left: 53.8%; top: 60.6%; width: 34%; display: flex; justify-content: center;
-  font-size: 46px; line-height: 1; transform: translate(-50%, -50%) rotate(8deg);
+  font-size: 2.875rem; line-height: 1; transform: translate(-50%, -50%) rotate(8deg);
 }
 .pl2-quiz-card-sign .scn-sign { width: 100%; }
-.pl2-back { font-size: 13px; }
-.pl2-quiz-h1 { margin: 8px 0 18px; font-size: clamp(32px, 5vw, 46px); }
+.pl2-back { font-size: 0.8125rem; }
+.pl2-quiz-h1 { margin: 8px 0 18px; font-size: clamp(2rem, 5vw, 2.875rem); }
 .pl2-quiz-lead { white-space: pre-line; max-width: 560px; margin: 0 0 28px; }
 
 /* ── Вопрос ─────────────────────────────────────────────────────────────── */
 .pl2-quiz-progress { margin: 0 0 22px; }
 .pl2-quiz-progress-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; }
-.pl2-question { margin: 0 0 20px; font-size: clamp(22px, 3.6vw, 30px); line-height: 1.25; }
+.pl2-question { margin: 0 0 20px; font-size: clamp(1.375rem, 3.6vw, 1.875rem); line-height: 1.25; }
 .pl2-options { display: flex; flex-direction: column; border-top: 1px solid var(--paper-sunk); }
 /* Ответ — строка на линии с кружком-маркером выбора слева, не коробка; выбор — акцентом маркера и текста. */
 .pl2-option {
   display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 14px 4px 14px 0; box-sizing: border-box;
   background: none; border: 0; border-bottom: 1px solid var(--paper-sunk); cursor: pointer; text-align: left;
-  font: 600 15px/1.5 var(--sans); color: var(--text); transition: color .12s;
+  font: 600 0.9375rem/1.5 var(--sans); color: var(--text); transition: color .12s;
 }
 .pl2-option::before {
   content: ''; flex: none; width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box;
@@ -89,9 +89,9 @@
 /* Лицо результата — его эмодзи на бумажном бейдже. */
 .pl2-result-badge {
   display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin-bottom: 6px;
-  border-radius: var(--r-16); font-size: 40px; line-height: 1; background: oklch(0.965 0.018 var(--h)); transform: rotate(-4deg);
+  border-radius: var(--r-16); font-size: 2.5rem; line-height: 1; background: oklch(0.965 0.018 var(--h)); transform: rotate(-4deg);
 }
-.pl2-result-title { margin: 0; font-size: clamp(30px, 4.6vw, 42px); line-height: 1.1; }
+.pl2-result-title { margin: 0; font-size: clamp(1.875rem, 4.6vw, 2.625rem); line-height: 1.1; }
 .pl2-hint { --h: 70; margin-bottom: 28px; }
 .pl2-result-actions { margin-bottom: 22px; }
 /* Главная дверь в приложение под результатом (U7), бот — строкой ниже. */
@@ -101,7 +101,7 @@
    на 560px они висели у левого края под карточкой 872px. */
 .pl2-result-fine { margin: 0; line-height: 1.6; }
 .pl2-result-bridge { margin-top: 16px; }
-.pl2-result-bridge .pl2-card-text { font-size: 14px; }
+.pl2-result-bridge .pl2-card-text { font-size: 0.875rem; }
 
 @media (max-width: 720px) {
   .pl2-tests-main { padding: 24px 16px 48px; }
@@ -113,14 +113,14 @@
     display: grid; grid-template-columns: auto 1fr; grid-template-areas: "sign arrow" "body body";
     row-gap: 14px; padding: 18px 18px 20px;
   }
-  .pl2-quiz-sign { grid-area: sign; width: 128px; height: 100px; border-radius: var(--r-16); font-size: 46px; }
+  .pl2-quiz-sign { grid-area: sign; width: 128px; height: 100px; border-radius: var(--r-16); font-size: 2.875rem; }
   .pl2-quiz-sign .scn-sign > .pp-art { height: 62px; }
   .pl2-quiz-row-body { grid-area: body; }
   .pl2-quiz-arrow { grid-area: arrow; align-self: start; justify-self: end; padding-left: 0; }
   .pl2-quiz-intro { grid-template-columns: minmax(0, 1fr); gap: 4px; min-height: 0; }
   /* Сцена у левого края, как в шапке /tests: заголовок и текст под ней тоже слева. */
   .pl2-quiz-intro-art { width: 240px; order: -1; justify-self: start; }
-  .pl2-quiz-card-sign { font-size: 34px; }
+  .pl2-quiz-card-sign { font-size: 2.125rem; }
   /* Телефон: эмодзи результата — наклейкой на нижнем углу сцены, а не второй картинкой
      под ней: заголовок результата попадает в первый экран. */
   .pp-paper.pl2-result { grid-template-columns: 1fr; gap: 10px; padding: 18px 20px 24px; }
@@ -128,7 +128,7 @@
   .pl2-result-art { grid-area: 1 / 1; width: 214px; justify-self: center; }
   .pl2-result-badge {
     grid-area: 1 / 1; align-self: end; justify-self: start; position: relative; width: 66px; height: 66px;
-    margin: 0 0 -4px 2px; font-size: 36px; box-shadow: 0 0 0 1px var(--panel-line);
+    margin: 0 0 -4px 2px; font-size: 2.25rem; box-shadow: 0 0 0 1px var(--panel-line);
   }
 }
 /* Шапка /tests на 320–360: «Бот в Telegram ↗» выдавливал подпись логотипа в две строки —
@@ -136,5 +136,5 @@
 .pl2-tests-head .sb-name { white-space: nowrap; }
 @media (max-width: 360px) {
   .pl2-tests-head { gap: 8px; }
-  .pl2-tests-head .pl2-cta { padding: 0 12px; font-size: 13px; }
+  .pl2-tests-head .pl2-cta { padding: 0 12px; font-size: 0.8125rem; }
 }

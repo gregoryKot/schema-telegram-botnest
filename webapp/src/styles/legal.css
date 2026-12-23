@@ -12,7 +12,7 @@
 .lg-toc { border-top: 1px solid var(--paper-sunk); border-bottom: 1px solid var(--paper-sunk); }
 .lg-toc-toggle {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px;
-  padding: 0; border: 0; background: none; color: var(--text); font: 600 14px/1.3 var(--sans); cursor: pointer;
+  padding: 0; border: 0; background: none; color: var(--text); font: 600 0.875rem/1.3 var(--sans); cursor: pointer;
 }
 .lg-toc-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-12); }
 .lg-toc-chevron {
@@ -25,7 +25,7 @@
 .lg-toc-list.is-open { display: block; }
 .lg-toc-link {
   display: flex; align-items: center; min-height: 40px; padding: 4px 8px; border-radius: 8px;
-  font-size: 14px; line-height: 1.4; color: var(--text-sub); text-decoration: none;
+  font-size: 0.875rem; line-height: 1.4; color: var(--text-sub); text-decoration: none;
 }
 .lg-toc-link:hover, .lg-toc-link:focus-visible { color: var(--text); background: var(--paper-sunk); }
 @media (prefers-reduced-motion: reduce) { .lg-toc-chevron { transition: none; } }
@@ -41,7 +41,7 @@
     padding: 4px 0 8px; border: 0; border-left: 1px solid var(--line);
   }
   .lg-toc-toggle { display: none; }
-  .lg-toc-head { display: block; margin: 0 0 6px; padding: 0 16px; font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-sub); }
+  .lg-toc-head { display: block; margin: 0 0 6px; padding: 0 16px; font-size: 0.75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-sub); }
   .lg-toc-list, .lg-toc-list.is-open { display: block; margin: 0; padding: 0 0 0 8px; }
-  .lg-toc-link { min-height: 32px; font-size: 13px; }
+  .lg-toc-link { min-height: 32px; font-size: 0.8125rem; }
 }

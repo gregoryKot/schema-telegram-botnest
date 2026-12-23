@@ -8,7 +8,7 @@
 }
 .tq-bar-btn {
   min-height: 44px; min-width: 44px; padding: 0 var(--space-4); background: none; border: none;
-  font: 600 14px var(--sans); color: var(--text-sub); cursor: pointer; border-radius: var(--r-10);
+  font: 600 0.875rem var(--sans); color: var(--text-sub); cursor: pointer; border-radius: var(--r-10);
 }
 
 .tq-body { flex: 1; min-height: 0; overflow-y: auto; }
@@ -17,12 +17,12 @@
   padding: var(--space-24) var(--space-16) var(--space-32);
   display: flex; flex-direction: column; gap: var(--space-16);
 }
-.tq-eyebrow { margin: 0; font: 700 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; }
-.tq-title { margin: 0; font: 400 clamp(30px, 7vw, 44px)/1.1 var(--serif); letter-spacing: -0.02em; color: var(--text); }
-.tq-hint { margin: 0; font-size: 13px; line-height: 1.4; color: var(--text-faint); }
+.tq-eyebrow { margin: 0; font: 700 0.75rem var(--sans); letter-spacing: .08em; text-transform: uppercase; }
+.tq-title { margin: 0; font: 400 clamp(1.875rem, 7vw, 2.75rem)/1.1 var(--serif); letter-spacing: -0.02em; color: var(--text); }
+.tq-hint { margin: 0; font-size: 0.8125rem; line-height: 1.4; color: var(--text-faint); }
 .tq-more {
   align-self: flex-start; min-height: 44px; padding: 0; background: none; border: none;
-  font: 600 14px var(--sans); color: var(--text-sub); text-decoration: underline; cursor: pointer;
+  font: 600 0.875rem var(--sans); color: var(--text-sub); text-decoration: underline; cursor: pointer;
 }
 
 /* Экран «Готово» */
@@ -30,5 +30,5 @@
 .tq-done.pp-paper { --h: 135; width: calc(100% - 2 * var(--space-16)); padding: var(--space-24) var(--space-16); margin-top: var(--space-16); }
 .tq-done--sand.pp-paper { --h: 45; }
 .tq-done .tq-eyebrow { color: var(--text-faint); }
-.tq-obs { margin: var(--space-8) 0 0; max-width: 420px; font-size: 16px; line-height: 1.5; color: var(--text-sub); }
+.tq-obs { margin: var(--space-8) 0 0; max-width: 420px; font-size: 1rem; line-height: 1.5; color: var(--text-sub); }
 .tq-acts { width: 100%; display: flex; flex-direction: column; gap: var(--space-8); }

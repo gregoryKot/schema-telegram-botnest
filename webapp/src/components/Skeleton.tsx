@@ -4,6 +4,9 @@ import type { CSSProperties } from 'react';
 
 type SkeletonProps = { width?: number | string; height?: number | string; radius?: number | string; style?: CSSProperties; className?: string };
 
+/** Крупный силуэт диктор называет одним словом, плашки внутри для него скрыты (WCAG 1.1.1). */
+const LOADING = { role: 'img', 'aria-label': 'Загрузка' } as const;
+
 /** Плашка. className — форма из CSS по точкам перелома: с height="auto" — пропорция, как у обложки статьи. */
 export function Skeleton({ width = '100%', height = 14, radius = 8, style, className }: SkeletonProps) {
   return <div className={className ? `skel ${className}` : 'skel'} aria-hidden style={{ width, height, borderRadius: radius, ...style }} />;
@@ -25,7 +28,7 @@ export function SkeletonLines({ widths, height = 12, gap = 10 }: { widths: (numb
  */
 export function ScreenSkeleton() {
   return (
-    <div aria-hidden className="ds-page sks-screen">
+    <div {...LOADING} className="ds-page sks-screen">
       <div className="sks-head"><Skeleton width={120} height={12} /><Skeleton width="55%" height={34} radius={10} /></div>
       <div className="sks-sheet sks-sheet--plain"><Skeleton width="45%" height={20} /><Skeleton width="80%" height={12} /></div>
       <SkeletonList rows={3} height={64} />
@@ -45,7 +48,7 @@ export function SkeletonCard({
 }) {
   return (
     <div
-      aria-hidden
+      {...LOADING}
       style={{
         height,
         borderRadius: radius,
@@ -81,7 +84,7 @@ export function SkeletonList({
   gap?: number;
 }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap }}>
+    <div {...LOADING} style={{ display: 'flex', flexDirection: 'column', gap }}>
       {Array.from({ length: rows }).map((_, i) => (
         <Skeleton key={i} height={height} radius={radius} />
       ))}
