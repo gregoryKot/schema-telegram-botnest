@@ -8,9 +8,9 @@ import { api } from '../../api';
 import { usePatternLayer } from '../../sections/schemas/usePatternLayer';
 import { PATTERNS_PATH } from '../../sections/schemas/patternRoute';
 import type { SelfMapLinkTarget } from '../../../../shared/src/share/analytics';
-import '../../styles/case-quick.css';
-import '../../styles/self-map.css';
+import '../../styles/case-quick.css'; import '../../styles/self-map.css';
 import { FocusTrap } from '../FocusTrap';
+import { PaperAlert } from '../paper/PaperAlert';
 
 /**
  * Точка монтирования карты себя — грузит данные только когда карту открыли
@@ -31,7 +31,7 @@ export function SelfMapOverlay({
   onOpenSchema: (opts?: { startTest?: boolean }) => void;
 }) {
   const goBack = useHistorySheet(onClose);
-  const { map, next, origins } = useSelfMapData();
+  const { map, next, origins, failed, retry } = useSelfMapData();
   // Режим и схема открываются тем же экраном паттерна, что в «Моих паттернах» (PatternSheet поверх карты).
   const pat = usePatternLayer();
   const navigate = useNavigate();
@@ -41,11 +41,11 @@ export function SelfMapOverlay({
   if (!map || !next || !origins) {
     return (
       <FocusTrap label="Карта меня"><ExScreen onBack={goBack} backLabel="Закрыть" spread look="modes" heroArt={<span className="cq-scene sm-scene-skel" />} eyebrow={null} title="Карта себя">
-        <div className="sm-skel" aria-hidden>
+        {failed ? <PaperAlert title="Не удалось загрузить карту" sign="cup" onRetry={() => void retry()} /> : <div className="sm-skel" aria-hidden>
           <Skeleton width={150} height={11} />
           <SkeletonList rows={3} height={60} />
           <Skeleton width="100%" height={88} radius={16} />
-        </div>
+        </div>}
       </ExScreen></FocusTrap>
     );
   }

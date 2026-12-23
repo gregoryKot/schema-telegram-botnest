@@ -1,4 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
+import { PaperAlert } from '../../components/paper/PaperAlert';
+import { SkeletonLines } from '../../components/Skeleton';
 import { api } from '../../api';
 import type { AdminBooking } from '../../api';
 import { bookingContactLine } from './bookingContactLine';
@@ -20,21 +23,15 @@ const FILTERS: { id: Filter; label: string }[] = [
 /** Админка записей: список по фильтру, «Подтвердить», «Доделать» (confirmFinish.ts) и «Отменить» (в любой срок). */
 export function BookingsManager({ adminKey }: { adminKey: string }) {
   const [filter, setFilter] = useState<Filter>('upcoming');
-  const [bookings, setBookings] = useState<AdminBooking[]>([]);
+  const fetcher = useCallback(() => api.adminListBookings(adminKey, filter), [adminKey, filter]);
   // Сбой ≠ пусто: «Записей нет.» на отказе — ложь: мог быть неверный ключ или сеть.
-  const [bookingsFailed, setBookingsFailed] = useState(false);
+  const { data: bookings, failed, reload, retry } = useAsyncData<AdminBooking[] | null>(fetcher, null);
   const { guard, feedback } = useSaveFeedback({ saved: 'Готово ✓' });
 
-  const load = useCallback(() => {
-    setBookingsFailed(false);
-    api.adminListBookings(adminKey, filter).then(setBookings).catch(() => setBookingsFailed(true));
-  }, [adminKey, filter]);
   // Действие над бронью: ошибка видна текстом (раньше промис без catch уходил
   // в unhandledRejection, и владелец не видел, что ничего не произошло).
   const act = (failPrefix: string, run: () => Promise<unknown>) =>
-    guard(async () => { await run(); load(); }, failPrefix);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- намеренно: загрузка/сброс состояния при монтировании или смене зависимости (fetch-эффект); рефактор на key/data-layer — отдельная задача
-  useEffect(() => { load(); }, [load]);
+    guard(async () => { await run(); void reload(); }, failPrefix);
 
   return (
     <section style={card}>
@@ -47,9 +44,10 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
       </div>
       {feedback}
       {/* Сбой ≠ пусто: «Записей нет.» — только на реально пустом ответе. */}
-      {bookingsFailed && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: 14 }}>Не удалось загрузить записи — возможно, неверный админ-ключ или нет соединения.</p>}
-      {!bookingsFailed && bookings.length === 0 && <p className="u-faint14">Записей нет.</p>}
-      {bookings.map(b => (
+      {failed && <PaperAlert title="Не удалось загрузить записи — возможно, неверный админ-ключ или нет соединения." sign="cup" onRetry={() => void retry()} />}
+      {!failed && !bookings && <SkeletonLines widths={['60%', '90%', '75%']} />}
+      {!failed && bookings?.length === 0 && <p className="u-faint14">Записей нет.</p>}
+      {!failed && bookings?.map(b => (
         <div key={b.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--line)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', flexWrap: 'wrap' }}>
             <strong style={{ color: 'var(--text)', fontSize: 14 }}>{fmtTime.format(new Date(b.startsAt))} МСК</strong>
