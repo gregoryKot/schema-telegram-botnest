@@ -39,18 +39,10 @@ function makeDeps() {
       await notifications.schedule(u, t, at, p);
     },
   );
-  // Перерыв/сводка вместо напоминания — та же транзакция (swapReminder);
-  // «такое уже стоит» проверяется под её локом (SwapGuard).
+  // Только проводка: guard проверяет настоящий swapReminder
+  // (replace-pending.spec.ts), мок его не повторяет.
   notifications.swapReminder = jest.fn(
-    async (
-      u: bigint,
-      t: string,
-      at: Date,
-      p?: object,
-      guard?: { unlessPending?: boolean },
-    ) => {
-      if (guard?.unlessPending && (await notifications.hasPending(u, t)))
-        return;
+    async (u: bigint, t: string, at: Date, p?: object) => {
       await notifications.cancel(u, 'reminder');
       await notifications.schedule(u, t, at, p);
     },
@@ -262,16 +254,17 @@ describe('NotificationPlannerService.planDay — дневной бюджет', (
       expect(scheduledTypes(deps)).toEqual(['reengagement_30']);
     });
 
-    it('не дублирует lapsing при уже стоящем pending', async () => {
+    it('lapsing ставится с unlessPending: второй не встанет поверх стоящего', async () => {
       const { svc, deps } = make();
       deps.analytics.getDaysSinceLastFill.mockResolvedValue(3);
-      deps.notifications.hasPending.mockResolvedValue(true);
       await svc.planDay(makeUser(), NOW);
-      expect(deps.notifications.hasPending).toHaveBeenCalledWith(
+      expect(deps.notifications.swapReminder).toHaveBeenCalledWith(
         BigInt(42),
         'lapsing_3',
+        expect.any(Date),
+        undefined,
+        { unlessPending: true },
       );
-      expect(deps.notifications.schedule).not.toHaveBeenCalled();
     });
 
     // Долгий перерыв (≥7 дней, но не milestone-день): сухое напоминание молчит совсем —
