@@ -235,5 +235,4 @@ describe('ratchetProblems (сам гейт)', () => {
       'в allowlist 2, потолок CEILING=3',
     ]);
   });
-
 });
