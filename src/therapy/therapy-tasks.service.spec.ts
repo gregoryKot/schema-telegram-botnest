@@ -102,7 +102,7 @@ function makeDb() {
       count: jest.fn(({ where }: any) =>
         Promise.resolve(schemaDiary.filter((r) => matchWhere(r, where)).length),
       ),
-      groupBy: jest.fn(({ where }: any) =>
+      findMany: jest.fn(({ where }: any) =>
         Promise.resolve(schemaDiary.filter((r) => matchWhere(r, where))),
       ),
     },
@@ -110,7 +110,7 @@ function makeDb() {
       count: jest.fn(({ where }: any) =>
         Promise.resolve(modeDiary.filter((r) => matchWhere(r, where)).length),
       ),
-      groupBy: jest.fn(({ where }: any) =>
+      findMany: jest.fn(({ where }: any) =>
         Promise.resolve(modeDiary.filter((r) => matchWhere(r, where))),
       ),
     },

@@ -178,10 +178,10 @@ export async function chargeDue(deps: ChargeDeps) {
     deps.logger.log(`Processed ${due.length} due subscription(s)`);
 }
 
-/** Add one billing period to a date. */
-function addPeriod(d: Date, period: SubPeriod): Date {
+/** Плюс период; нет такого числа в месяце — последний его день (31.01 → 28.02). */
+export function addPeriod(d: Date, period: SubPeriod): Date {
   const r = new Date(d);
-  if (period === 'year') r.setUTCFullYear(r.getUTCFullYear() + 1);
-  else r.setUTCMonth(r.getUTCMonth() + 1);
+  r.setUTCMonth(r.getUTCMonth() + (period === 'year' ? 12 : 1));
+  if (r.getUTCDate() !== d.getUTCDate()) r.setUTCDate(0);
   return r;
 }

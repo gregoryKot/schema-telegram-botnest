@@ -154,5 +154,8 @@
   },
   "src/booking/client-meeting-release.ts": {
     "reason": "Чистка комнат клиентов (ClientMeeting) после отмены брони и обезличивания — защита ПДн, не деньги и не запись: в зону golden-payments не входит; поведение держит client-meeting-release.spec.ts (удаление проверяется чтением)."
+  },
+  "src/auth/merge-notifications.ts": {
+    "reason": "Два UPDATE без ветвлений в TS: логика в SQL и списках типов, поведение доказано живым Postgres (test/merge-notifications.e2e-spec.ts); мутации не измеряются."
   }
 }

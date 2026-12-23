@@ -61,7 +61,7 @@ export function makeFakePrisma() {
     // Затрагивается TherapyTasksService.checkStreakTasks (fire-and-forget
     // побочный вызов из tracker/diary контроллеров) — пустая таблица
     // достаточна, чтобы findMany() вернул [] и метод рано вышел.
-    userTask: makeTable(),
+    userTask: withCreatedAt(makeTable()),
     // Ownership sweep (test/app-ownership-sweep.e2e-spec.ts): трекер,
     // дневники, планы/практики, инструменты, тест на схемы.
     rating: makeTable(),

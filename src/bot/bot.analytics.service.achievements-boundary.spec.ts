@@ -4,6 +4,7 @@
 // далеко от границы (10 дней, +7 баллов) — мутант `>=` → `>` тоже прошёл бы
 // эти тесты. Здесь бьём ровно по границе с обеих сторон.
 import { BotAnalyticsService } from './bot.analytics.service';
+import { withRatingDays } from '../test-support/rating-days-fake';
 
 const FIXED_DATE = new Date('2025-06-11T12:00:00Z');
 
@@ -46,7 +47,7 @@ describe('BotAnalyticsService.getAchievements — граница comeback (пе�
       { date: d(10), needId: 'attachment', value: 5 },
       { date: d(7), needId: 'attachment', value: 5 }, // разница ровно 3 дня
     ];
-    const svc = new BotAnalyticsService(makePrisma(rows));
+    const svc = new BotAnalyticsService(withRatingDays(makePrisma(rows)));
     const achievements = await svc.getAchievements(1n);
     expect(achievements.find((a) => a.id === 'comeback')!.earned).toBe(true);
   });
@@ -56,7 +57,7 @@ describe('BotAnalyticsService.getAchievements — граница comeback (пе�
       { date: d(10), needId: 'attachment', value: 5 },
       { date: d(8), needId: 'attachment', value: 5 }, // разница 2 дня
     ];
-    const svc = new BotAnalyticsService(makePrisma(rows));
+    const svc = new BotAnalyticsService(withRatingDays(makePrisma(rows)));
     const achievements = await svc.getAchievements(1n);
     expect(achievements.find((a) => a.id === 'comeback')!.earned).toBe(false);
   });
@@ -76,7 +77,7 @@ describe('BotAnalyticsService.getAchievements — граница growth (рос�
       { date: d(8), needId: 'attachment', value: 5 }, // prior week
       { date: d(9), needId: 'attachment', value: 5 },
     ];
-    const svc = new BotAnalyticsService(makePrisma(rows));
+    const svc = new BotAnalyticsService(withRatingDays(makePrisma(rows)));
     const achievements = await svc.getAchievements(1n);
     expect(achievements.find((a) => a.id === 'growth')!.earned).toBe(true);
   });
@@ -88,7 +89,7 @@ describe('BotAnalyticsService.getAchievements — граница growth (рос�
       { date: d(8), needId: 'attachment', value: 5 },
       { date: d(9), needId: 'attachment', value: 5 },
     ];
-    const svc = new BotAnalyticsService(makePrisma(rows));
+    const svc = new BotAnalyticsService(withRatingDays(makePrisma(rows)));
     const achievements = await svc.getAchievements(1n);
     expect(achievements.find((a) => a.id === 'growth')!.earned).toBe(false);
   });
@@ -99,7 +100,7 @@ describe('BotAnalyticsService.getAchievements — граница growth (рос�
       { date: d(0), needId: 'attachment', value: 9 },
       { date: d(8), needId: 'attachment', value: 2 },
     ];
-    const svc = new BotAnalyticsService(makePrisma(rows));
+    const svc = new BotAnalyticsService(withRatingDays(makePrisma(rows)));
     const achievements = await svc.getAchievements(1n);
     expect(achievements.find((a) => a.id === 'growth')!.earned).toBe(false);
   });
@@ -112,7 +113,7 @@ describe('BotAnalyticsService.getProfileInsight — единственная п�
       needId: 'attachment',
       value: 6,
     }));
-    const svc = new BotAnalyticsService(makePrisma(rows));
+    const svc = new BotAnalyticsService(withRatingDays(makePrisma(rows)));
     const insight = await svc.getProfileInsight(1n);
     expect(insight).not.toBeNull();
     expect(insight!.strongest).toBe('attachment');
@@ -133,7 +134,7 @@ describe('BotAnalyticsService.getProfileInsight — единственная п�
       { date: d(1), needId: 'limits', value: 1 },
       { date: d(2), needId: 'limits', value: 1 },
     ];
-    const svc = new BotAnalyticsService(makePrisma(rows));
+    const svc = new BotAnalyticsService(withRatingDays(makePrisma(rows)));
     const insight = await svc.getProfileInsight(1n);
     expect(insight!.weakest).toBe('limits');
     expect(insight!.weakestAvg).toBe(1);
