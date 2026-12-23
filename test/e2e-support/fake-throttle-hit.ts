@@ -1,5 +1,4 @@
-// `$queryRaw` счётчика ThrottleHit (postgres-throttle-storage.ts) для фейка:
-// только счёт без блокировки — семантику SQL держит живой throttle-storage.e2e.
+// ThrottleHit-`$queryRaw` для фейка: счёт без блокировки, SQL — throttle-storage.e2e.
 type Sql = { strings?: readonly string[]; values?: unknown[] };
 
 export function withThrottleHit(next: jest.Mock) {
@@ -8,7 +7,8 @@ export function withThrottleHit(next: jest.Mock) {
     const sql = Array.isArray(query)
       ? query.join('?')
       : ((query as Sql)?.strings ?? []).join('?');
-    if (!sql.includes('INSERT INTO "ThrottleHit"')) return next(query);
+    if (!sql.includes('INSERT INTO "ThrottleHit"'))
+      return next(query, ...values);
     const [key, expiresAt] = (
       Array.isArray(query) ? values : ((query as Sql).values ?? [])
     ) as [string, Date];
