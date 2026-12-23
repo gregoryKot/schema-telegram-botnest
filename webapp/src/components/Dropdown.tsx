@@ -50,7 +50,7 @@ export function Dropdown({ children, onClose, anchorRef, role, label, className,
   };
   const menu = (
     <>
-      <div role="button" tabIndex={0} aria-label="Закрыть" onClick={onClose}
+      <div data-backdrop role="button" tabIndex={0} aria-label="Закрыть" onClick={onClose}
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClose(); } }}
         className="ds-backdrop" style={{ zIndex: 39 }} />
       <div ref={dropRef} role={role} aria-label={label} onKeyDown={onKeyDown}

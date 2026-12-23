@@ -3,6 +3,7 @@
 // Доказательством служит длинный секрет, который никогда не покидает этот
 // контейнер (RFC 8628), поэтому `credentials: 'include'` тут обязателен —
 // именно СЮДА сервер положит refresh-куку, когда вход подтвердят.
+import { fetchWithTimeout } from '../api/fetchWithTimeout';
 export type LoginProvider = 'google' | 'vk' | 'yandex' | 'email' | 'max';
 
 export interface StartedTicket {
@@ -49,7 +50,7 @@ export function createLoginTicketApi(
     'x-requested-with': 'ticket',
   };
   const call = async <T>(path: string, body: unknown): Promise<T> => {
-    const res = await fetch(`${base}${path}`, {
+    const res = await fetchWithTimeout(`${base}${path}`, {
       method: 'POST',
       credentials: 'include',
       headers,

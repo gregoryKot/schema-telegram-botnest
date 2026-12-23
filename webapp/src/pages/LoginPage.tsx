@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from '../../../shared/src/api/fetchWithTimeout';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
@@ -75,7 +76,7 @@ export function LoginPage() {
     try {
       const exchange = getHost().sessionExchange();
       if (!exchange) { setError('initData недоступен'); return; }
-      const res = await fetch(exchange.path, {
+      const res = await fetchWithTimeout(exchange.path, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

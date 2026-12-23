@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { ServicePage } from './service/ServicePage';
 import { TicketDenied } from './service/TicketDenied';
-import { TicketNotFound, ToAppLink } from './service/TicketNotFound';
+import { TicketNotFound, TicketUnanswered, ToAppLink } from './service/TicketNotFound';
 import { TicketCodeField } from './service/TicketCodeField';
 import { OwnTicketConfirm } from './service/OwnTicketConfirm';
 import { useTicketAction } from './service/useTicketAction';
 import { normalizeUserCode, userCodesMatch } from '../../../shared/src/auth/userCodeEntry';
+import { isTimeoutError } from '../../../shared/src/api/humanizeError';
 import { momentTime } from '../../../shared/src/utils/momentDate';
 import { useLoginPreview } from './service/useLoginPreview';
 import { dropUrlFragment } from './authCallback/dropUrlFragment';
@@ -18,7 +19,7 @@ import { trackConfirmOpen, trackConfirmResult } from './service/loginConfirmTrac
 // сессией. Код из ссылки не подставляется (S9) — его набирают с экрана
 // приложения. Исключение — билет, выписанный приложением этого же браузера
 // (OwnTicketConfirm): чужой код в наш localStorage не подставить.
-type Phase = 'ask' | 'busy' | 'notfound' | 'denied';
+type Phase = 'ask' | 'busy' | 'notfound' | 'unanswered' | 'denied';
 
 export function AuthConfirmPage() {
   const [params] = useSearchParams();
@@ -58,8 +59,8 @@ function ManualConfirm({ code }: { code: string }) {
       if (!ok) return setPhase('notfound');
       trackConfirmResult('confirmed');
       navigate('/today', { replace: true });
-    } catch {
-      setPhase('notfound');
+    } catch (e) {
+      setPhase(isTimeoutError(e) ? 'unanswered' : 'notfound');
     }
   };
 
@@ -75,6 +76,7 @@ function ManualConfirm({ code }: { code: string }) {
   };
 
   if (phase === 'notfound' || preview.kind === 'notfound') return <TicketNotFound />;
+  if (phase === 'unanswered') return <TicketUnanswered />;
   if (phase === 'denied') return <TicketDenied><ToAppLink /></TicketDenied>;
 
   return (

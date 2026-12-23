@@ -144,7 +144,7 @@ export function DiarySection({ onOpenTrackerHistory, onStart }: {
         ))}
       </div>}
 
-      {!blank && <DiaryBar filter={filter} counts={segCounts(counts, { loading, loadFailed, trackerFailed })} onFilter={setFilter} streak={streakText} share={filter === 'diary' && counts.diary > 0 && (
+      {!blank && <DiaryBar filter={filter} counts={segCounts(counts, { loading, loadFailed, trackerFailed })} onFilter={setFilter} loading={loading} streak={streakText} share={filter === 'diary' && counts.diary > 0 && (
         <DiaryShareButton emoji="📓" title="Мой дневник" color="var(--c-rose)" entries={[...schemaEntries, ...modeEntries, ...gratitudeEntries]} />
       )} />}
 

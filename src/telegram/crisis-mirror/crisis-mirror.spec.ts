@@ -7,6 +7,7 @@ const ROOT = join(__dirname, '..', '..', '..');
 describe.each([
   'crisisMarkers.ts',
   'crisisPatternBuilder.ts',
+  'crisisPatterns.ts',
   'searchNormalize.ts',
 ])('зеркало %s', (name) => {
   it('содержит shared-файл целиком (иначе: node scripts/sync-crisis-markers.mjs)', () => {

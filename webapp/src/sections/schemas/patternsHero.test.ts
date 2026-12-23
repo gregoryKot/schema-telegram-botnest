@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { SCHEMA_DOMAINS, MODE_GROUPS } from '../../schemaTherapyData';
 import { ENTITY_LOOK, modeGroupLook } from '../../../../shared/src/theme/entityLook';
 import { NEIGHBOUR_HUE_GAP, hueGap } from '../../../../shared/src/theme/hueGap';
-import { INTRO_LOOK, heroClass, heroWord, patternsHero, topPair, ysqEntryLook, type PatternsHero } from './patternsHero';
+import { INTRO_LOOK, heroClass, heroWord, patternsHero, patternsPending, topPair, ysqEntryLook, type PatternsHero } from './patternsHero';
 
 const base = { ready: true, top: null, hasSchemas: false, hasModes: false, hasEntries: false };
 const top = (kind: 'schema' | 'mode', id: string) => ({ kind, id, days: 3, windowDays: 7 });
@@ -93,5 +93,14 @@ describe('topPair — верхняя пара «Выраженные + Тест�
     expect(topPair(true, true, 0)).toEqual({ expressed: true, tile: true });
     expect(topPair(false, false, 3)).toEqual({ expressed: true, tile: false });
     expect(topPair(false, false, 0)).toEqual({ expressed: false, tile: false });
+  });
+});
+
+describe('patternsPending', () => {
+  it('ждём профиль и дневник; сбой дневника — тоже ответ', () => {
+    expect(patternsPending(true, true, false)).toBe(true);
+    expect(patternsPending(false, false, false)).toBe(true);
+    expect(patternsPending(false, false, true)).toBe(false);
+    expect(patternsPending(false, true, false)).toBe(false);
   });
 });

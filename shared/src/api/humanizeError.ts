@@ -39,6 +39,12 @@ export function humanizeResponseError(
   return fallback;
 }
 
+// Обрыв по таймауту (fetchWithTimeout) — AbortError; в старых движках DOMException не Error.
+export function isTimeoutError(err: unknown): boolean {
+  const name = (err as { name?: unknown } | null)?.name;
+  return name === 'AbortError' || name === 'TimeoutError';
+}
+
 // Статус — полем ошибки (`ApiError` сайта, `HttpStatusError` оценки): shared
 // не знает классов клиента, поэтому читает поле, а не instanceof.
 export function errorStatus(err: unknown): number | undefined {
@@ -49,6 +55,7 @@ export function errorStatus(err: unknown): number | undefined {
 
 export function humanizeThrown(err: unknown, fallback: string): string {
   if (isNetworkError(err)) return NO_CONNECTION_TEXT;
+  if (isTimeoutError(err)) return SERVER_DOWN_TEXT;
   const message = err instanceof Error ? err.message : '';
   const status = errorStatus(err);
   if (status !== undefined)

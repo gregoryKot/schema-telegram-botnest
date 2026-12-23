@@ -3,6 +3,7 @@
   "files": {
     "shared/src/utils/crisisMarkers.ts": 100,
     "shared/src/utils/searchNormalize.ts": 100,
-    "shared/src/utils/crisisPatternBuilder.ts": 100
+    "shared/src/utils/crisisPatternBuilder.ts": 100,
+    "shared/src/utils/crisisPatterns.ts": 100
   }
 }
