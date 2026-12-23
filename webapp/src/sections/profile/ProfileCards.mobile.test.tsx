@@ -15,10 +15,10 @@ afterEach(() => { cleanup(); phone.value = true; });
 describe('ProfileHeader', () => {
   // Один состав на любой ширине (#906): «Мой профиль», подпись с именем и днями, «Настроить экран».
   // «Мой путь» — имя плитки ленты, не заголовок экрана (#2047).
-  it.each([true, false])('телефон=%s: ds-h1 «Мой профиль» без надписи-дубля, имя и дни — в подписи', (mobile) => {
+  it.each([true, false])('телефон=%s: ds-h1 «Мой профиль» с подписью «Кабинет», имя и дни — в подписи', (mobile) => {
     phone.value = mobile;
     const { container } = render(<ProfileHeader displayName="Аня" totalDays={21} onCustomize={() => {}} />);
-    expect(container.querySelector('.ds-eyebrow')).toBeNull();
+    expect(container.querySelector('.ds-eyebrow')?.textContent).toBe('Кабинет');
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1.textContent).toBe('Мой профиль');
     expect(h1.className).toContain('ds-h1');
