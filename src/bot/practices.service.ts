@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { createOnce } from '../utils/create-once';
 import { encrypt } from '../utils/crypto';
 import { checkinPlan, removePlan } from '../notification/missed-plan';
 import { readPlan, readPractice } from './encrypted-rows';
@@ -21,9 +22,17 @@ export class PracticesService {
     return rows.map(readPractice);
   }
 
-  async addPractice(userId: bigint, needId: string, text: string) {
-    const row = await this.prisma.userPractice.create({
-      data: { userId, needId, text: encrypt(text) ?? text },
+  async addPractice(
+    userId: bigint,
+    needId: string,
+    text: string,
+    requestKey?: string,
+  ) {
+    const row = await createOnce(this.prisma.userPractice, {
+      userId,
+      requestKey,
+      needId,
+      text: encrypt(text) ?? text,
     });
     return readPractice(row);
   }
@@ -40,15 +49,15 @@ export class PracticesService {
     practiceText: string,
     scheduledDate: string,
     reminderUtcHour?: number,
+    requestKey?: string,
   ) {
-    const row = await this.prisma.practicePlan.create({
-      data: {
-        userId,
-        needId,
-        practiceText: encrypt(practiceText) ?? practiceText,
-        scheduledDate,
-        reminderUtcHour,
-      },
+    const row = await createOnce(this.prisma.practicePlan, {
+      userId,
+      requestKey,
+      needId,
+      practiceText: encrypt(practiceText) ?? practiceText,
+      scheduledDate,
+      reminderUtcHour,
     });
     return readPlan(row);
   }

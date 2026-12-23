@@ -16,6 +16,7 @@ export const DATE = plain('дата YYYY-MM-DD, не контент');
 export const TOKEN = plain('криптографический токен/хэш, PII не содержит');
 
 import { INFRA_FIELD_POLICY } from './encryption-policy.infra';
+import { HIDDEN_REQUEST_KEY } from '../prisma/hidden-columns';
 import { THROTTLE_FIELD_POLICY } from './encryption-policy.throttle';
 
 export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
@@ -106,7 +107,10 @@ export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
     tags: enc(`${BOT}/bot.service.ts`),
   },
   Pair: { code: TOKEN },
-  UserPractice: { needId: ID, text: enc(`${BOT}/practices.service.ts`) },
+  UserPractice: {
+    needId: ID,
+    text: enc(`${BOT}/practices.service.ts`),
+  },
   PracticeSession: {
     tool: plain(
       'перечислимый идентификатор быстрой практики (breathing|grounding|stop), ' +
@@ -292,3 +296,7 @@ export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
   ...INFRA_FIELD_POLICY,
   ...THROTTLE_FIELD_POLICY,
 };
+
+// Ключ повтора POST — у одних и тех же моделей: список один (hidden-columns.ts).
+for (const m of Object.keys(HIDDEN_REQUEST_KEY))
+  FIELD_POLICY[m[0].toUpperCase() + m.slice(1)].requestKey = TOKEN;

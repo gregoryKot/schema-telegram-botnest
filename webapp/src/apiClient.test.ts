@@ -95,3 +95,25 @@ describe('ошибка POST несёт status, message и reason тела', () =
     expect((err as ApiError).reason).toBeUndefined();
   });
 });
+
+describe('ключ повтора создающего запроса', () => {
+  const keys = () => fetchMock.mock.calls.map((c) => c[1].headers['Idempotency-Key']);
+
+  it('таймаут → повтор того же тела уходит с тем же ключом, после успеха — с новым', async () => {
+    fetchMock.mockRejectedValueOnce(new DOMException('aborted', 'AbortError')).mockResolvedValue(jsonResponse(201, {}));
+    await expect(post('/api/letters', { text: 'п' })).rejects.toThrow();
+    await post('/api/letters', { text: 'п' });
+    await post('/api/letters', { text: 'п' });
+    const [first, retry, next] = keys();
+    expect(first).toMatch(/^[0-9a-f]{32}$/);
+    expect(retry).toBe(first);
+    expect(next).not.toBe(first);
+  });
+
+  it('повтор после перевыпуска сессии — с тем же ключом', async () => {
+    setRefreshHandler(() => Promise.resolve(true));
+    fetchMock.mockResolvedValueOnce(jsonResponse(401, {})).mockResolvedValue(jsonResponse(201, {}));
+    await post('/api/letters', { text: 'после 401' });
+    expect(keys()[1]).toBe(keys()[0]);
+  });
+});

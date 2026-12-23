@@ -27,12 +27,16 @@ describe('PhraseCheckController', () => {
       rewrite: '  Задача сдвинулась на день  ',
     });
 
-    expect(service.createPhraseCheck).toHaveBeenCalledWith(42n, {
-      phrase: 'Опять всё не так',
-      marks: ['person'],
-      rewrite: 'Задача сдвинулась на день',
-      inWarmWords: false,
-    });
+    expect(service.createPhraseCheck).toHaveBeenCalledWith(
+      42n,
+      {
+        phrase: 'Опять всё не так',
+        marks: ['person'],
+        rewrite: 'Задача сдвинулась на день',
+        inWarmWords: false,
+      },
+      undefined,
+    );
   });
 
   it('пустая переформулировка уходит как «не заполнено», а не пустой строкой', async () => {
@@ -44,12 +48,16 @@ describe('PhraseCheckController', () => {
       rewrite: '   ',
     });
 
-    expect(service.createPhraseCheck).toHaveBeenCalledWith(7n, {
-      phrase: 'фраза',
-      marks: [],
-      rewrite: undefined,
-      inWarmWords: false,
-    });
+    expect(service.createPhraseCheck).toHaveBeenCalledWith(
+      7n,
+      {
+        phrase: 'фраза',
+        marks: [],
+        rewrite: undefined,
+        inWarmWords: false,
+      },
+      undefined,
+    );
   });
 
   it('«в тёплые слова» доезжает до сервиса, когда его выбрали', async () => {
@@ -62,12 +70,16 @@ describe('PhraseCheckController', () => {
       inWarmWords: true,
     });
 
-    expect(service.createPhraseCheck).toHaveBeenCalledWith(3n, {
-      phrase: 'фраза',
-      marks: [],
-      rewrite: 'переписанная',
-      inWarmWords: true,
-    });
+    expect(service.createPhraseCheck).toHaveBeenCalledWith(
+      3n,
+      {
+        phrase: 'фраза',
+        marks: [],
+        rewrite: 'переписанная',
+        inWarmWords: true,
+      },
+      undefined,
+    );
   });
 
   it('чтение и удаление идут с userId владельца', async () => {

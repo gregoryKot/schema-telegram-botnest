@@ -13,6 +13,7 @@
 // точка отправки, хук здесь покрывает и ratingApi (прямой вызов authedFetch).
 import { cachedGet, isCacheableGetPath } from '../../shared/src/api/apiCache';
 import { applyMutationInvalidation } from '../../shared/src/api/apiCacheRules';
+import { requestKeyFor } from '../../shared/src/api/requestKey';
 import { readJsonBody } from '../../shared/src/api/readJsonBody';
 import { readErrorBody } from '../../shared/src/api/readErrorBody';
 import { withKeepalive } from '../../shared/src/api/keepalive';
@@ -67,16 +68,15 @@ async function apiError(res: Response): Promise<ApiError> {
 // Единственная точка отправки. На 401 перевыпускает сессию (через
 // setRefreshHandler) один раз и повторяет запрос.
 export async function authedFetch(path: string, init: RequestInit = {}): Promise<Response> {
-  const send = () => fetchWithTimeout(`${BASE}${path}`, { ...init, headers: authHeaders() });
-  const res = await send();
-  if (res.status !== 401 || !_refresh) {
-    if (res.ok) applyMutationInvalidation(init.method, path, init.body);
+  const once = requestKeyFor(init.method, path, init.body);
+  const send = async () => {
+    const res = await fetchWithTimeout(`${BASE}${path}`, { ...init, headers: { ...authHeaders(), ...once.headers } });
+    if (res.ok) { once.settle(); applyMutationInvalidation(init.method, path, init.body); }
     return res;
-  }
-  if (!(await _refresh())) return res;
-  const retried = await send();
-  if (retried.ok) applyMutationInvalidation(init.method, path, init.body);
-  return retried;
+  };
+  const res = await send();
+  if (res.status !== 401 || !_refresh || !(await _refresh())) return res;
+  return send();
 }
 
 async function rawGet<T>(path: string): Promise<T> {

@@ -128,6 +128,7 @@ describe('DiaryController mode diary', () => {
     expect(diaryService.createModeDiaryEntry).toHaveBeenCalledWith(
       3n,
       expect.objectContaining({ modeId: 'critic', situation: 'ситуация' }),
+      undefined,
     );
   });
 

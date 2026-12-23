@@ -84,7 +84,6 @@
 - ⬜ **Счётчик «записей в дневниках» в Профиле упирается в 30 на дневник** — `webapp/src/sections/ProfileSection.tsx:79,87` считает длину трёх расшифрованных списков с `take: 30` (`src/bot/diary.service.ts`): у активного человека цифра занижена, а ради неё грузятся и расшифровываются три списка. Нужен серверный `count`.
 - ⬜ **Канал MAX: таймаут отправки уходит в повтор, возможен дубль сообщения** — `src/telegram/telegram.schedule-queue.max.ts:40-52`; у Telegram и push исход «неизвестен» помечает строку отправленной.
 - ⬜ **Слияние аккаунтов переносит неотправленные уведомления обоих без дедупа** — `ScheduledNotification` в `src/auth/user-owned-tables.ts:26`, перенос `merge.service.ts:190`; в день слияния приходят два напоминания и повторы онбординга.
-- ⬜ **Создающие запросы без идемпотентности: таймаут 15 с + повтор = дубль записи** — `shared/src/api/fetchWithTimeout.ts`, `webapp/src/components/diary/quickEntry/useQuickEntry.ts:77`, `src/bot/diary.service.ts:61`; сервер мог записать, человек жмёт ещё раз. Ключ идемпотентности на создающих POST дневников; тот же сценарий у `addPractice` и `createPlan` листа плана (`shared/src/practices/usePlanSheetState.ts`, `handleSave`).
 - ⬜ **Заявка «стать терапевтом»: сбой загрузки статуса выглядит как «заявки нет»** — `webapp/src/pages/account/TherapistRequestSection.tsx:28` показывает форму, отправка получает 409.
 - ⬜ **Доступность: ошибки листа «Настройки» не объявляются и не привязаны к полю** — `webapp/src/components/settingsSheet/*`, 10 мест `st-err`, роль только у двух; нет `aria-invalid`/`aria-describedby`.
 - ⬜ **Доступность: сообщения-вспышки гаснут за 2,4–2,5 с и не озвучиваются** — `settingsSheet/SaveBadge.tsx` + `useSaveBadge.ts:12`, `PracticesScreen.tsx:48,104`, `pages/tests/QuizPage.tsx:23`: нет live-региона, ошибку не успеть прочесть.
@@ -258,6 +257,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Повтор создающего запроса после таймаута не дублирует запись** — ключ `Idempotency-Key` (`shared/src/api/requestKey.ts` → `src/utils/create-once.ts`, `@unique requestKey`) у дневников схем и режимов, практик, планов, проверки убеждений, писем, карточек и разбора фраз; благодарность не дописывает пункт дня второй раз.
 - ✅ **План практики: упал план после созданной практики — повтор не создаёт вторую; сбой удаления виден** — `usePlanSheetState.ts` помнит созданную практику и шлёт только план, `usePracticeRemoval.ts` отдаёт `deleteFailed`, лист показывает «Не удалось удалить».
 - ✅ **Переобход 6 страниц в Яндекс.Вебмастере** — `/privacy`, `/offer`, `/articles`, `/tests/burnout`, `/tests/drives`, `/tests/lonely` отправлены 2026-12-21 после #2515 (причины выпадения — там же).
 - ✅ **`npm audit`: high в `mysql2` (через `prisma`)** (PR #2555) — GHSA-f763-mv98-7rv9 красил джобу `backend` у любого PR с 2026-12-22; override в `package.json` поднят до `^3.24.7`, в lock — 3.27.0.

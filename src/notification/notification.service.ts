@@ -41,6 +41,19 @@ export class NotificationService {
     });
   }
 
+  /** `retry` — запрос мог прийти повторно: такое же ждущее уведомление на тот же момент второй раз не ставится. */
+  async scheduleOnce(
+    userId: bigint,
+    type: NotificationType,
+    sendAt: Date,
+    retry: boolean,
+  ) {
+    const where = { userId, type, sendAt, sentAt: null, cancelledAt: null };
+    if (retry && (await this.prisma.scheduledNotification.count({ where })) > 0)
+      return;
+    await this.schedule(userId, type, sendAt);
+  }
+
   /** Снять стоящие этого типа и поставить новое — атомарно (replace-pending.ts). */
   replacePending(u: bigint, t: NotificationType, at: Date, payload?: object) {
     return replacePending(this.prisma, u, t, at, payload);

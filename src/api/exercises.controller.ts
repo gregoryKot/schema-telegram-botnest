@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { uid, parseId } from './request-utils';
+import { RequestKey } from './request-key';
 import { ExercisesService } from '../bot/exercises.service';
 import { HealthyAdultService } from '../bot/healthy-adult.service';
 import { TelegramAuthGuard } from './telegram-auth.guard';
@@ -59,15 +60,20 @@ export class ExercisesController {
   async createBeliefCheck(
     @Req() req: AuthRequest,
     @Body() body: BeliefCheckDto,
+    @RequestKey() key?: string,
   ) {
-    return this.exercisesService.createBeliefCheck(uid(req), {
-      belief: body.belief.trim(),
-      evidenceFor: body.evidenceFor.map((s) => s.trim()).filter(Boolean),
-      evidenceAgainst: body.evidenceAgainst
-        .map((s) => s.trim())
-        .filter(Boolean),
-      reframe: body.reframe?.trim() || undefined,
-    });
+    return this.exercisesService.createBeliefCheck(
+      uid(req),
+      {
+        belief: body.belief.trim(),
+        evidenceFor: body.evidenceFor.map((s) => s.trim()).filter(Boolean),
+        evidenceAgainst: body.evidenceAgainst
+          .map((s) => s.trim())
+          .filter(Boolean),
+        reframe: body.reframe?.trim() || undefined,
+      },
+      key,
+    );
   }
 
   // Одна запись по id — её открывает «Мой путь» (R6: в списке только 30).
@@ -94,9 +100,13 @@ export class ExercisesController {
   }
 
   @Post('letters')
-  async createLetter(@Req() req: AuthRequest, @Body() body: LetterDto) {
+  async createLetter(
+    @Req() req: AuthRequest,
+    @Body() body: LetterDto,
+    @RequestKey() key?: string,
+  ) {
     if (!body.text) throw new BadRequestException('invalid text');
-    return this.exercisesService.createLetter(uid(req), body.text.trim());
+    return this.exercisesService.createLetter(uid(req), body.text.trim(), key);
   }
 
   @Patch('letters/:id')
@@ -144,16 +154,24 @@ export class ExercisesController {
   }
 
   @Post('flashcards')
-  async createFlashcard(@Req() req: AuthRequest, @Body() body: FlashcardDto) {
+  async createFlashcard(
+    @Req() req: AuthRequest,
+    @Body() body: FlashcardDto,
+    @RequestKey() key?: string,
+  ) {
     if (!body.modeId || !/^[a-z_]{1,64}$/.test(body.modeId))
       throw new BadRequestException('invalid modeId');
     if (!body.needId) throw new BadRequestException('invalid needId');
-    return this.exercisesService.createFlashcard(uid(req), {
-      modeId: body.modeId,
-      needId: body.needId,
-      reflection: body.reflection?.trim() || undefined,
-      action: body.action?.trim() || undefined,
-    });
+    return this.exercisesService.createFlashcard(
+      uid(req),
+      {
+        modeId: body.modeId,
+        needId: body.needId,
+        reflection: body.reflection?.trim() || undefined,
+        action: body.action?.trim() || undefined,
+      },
+      key,
+    );
   }
 
   @Get('flashcards/count') // выше flashcards/:id, иначе «count» уйдёт в :id → 400

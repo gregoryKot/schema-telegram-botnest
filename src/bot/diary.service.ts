@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { createOnce } from '../utils/create-once';
 import {
   encrypt,
   encryptJson,
@@ -73,24 +74,23 @@ export class DiaryService {
       excessiveReactions?: string;
       healthyBehavior?: string;
     },
+    requestKey?: string,
   ) {
-    const row = await this.prisma.schemaDiaryEntry.create({
-      data: {
-        userId,
-        trigger: encrypt(data.trigger) ?? data.trigger,
-        emotions: encryptJson(data.emotions) ?? JSON.stringify(data.emotions),
-        thoughts: encrypt(data.thoughts),
-        bodyFeelings: encrypt(data.bodyFeelings),
-        actualBehavior: encrypt(data.actualBehavior),
-        // Метки схем — зашифрованная JSON-строка (читает SCHEMA_DIARY_SCHEMA).
-        schemaIds:
-          encryptJson(data.schemaIds) ?? JSON.stringify(data.schemaIds),
-        schemaOrigin: encrypt(data.schemaOrigin),
-        healthyView: encrypt(data.healthyView),
-        realProblems: encrypt(data.realProblems),
-        excessiveReactions: encrypt(data.excessiveReactions),
-        healthyBehavior: encrypt(data.healthyBehavior),
-      },
+    const row = await createOnce(this.prisma.schemaDiaryEntry, {
+      userId,
+      requestKey,
+      trigger: encrypt(data.trigger) ?? data.trigger,
+      emotions: encryptJson(data.emotions) ?? JSON.stringify(data.emotions),
+      thoughts: encrypt(data.thoughts),
+      bodyFeelings: encrypt(data.bodyFeelings),
+      actualBehavior: encrypt(data.actualBehavior),
+      // Метки схем — зашифрованная JSON-строка (читает SCHEMA_DIARY_SCHEMA).
+      schemaIds: encryptJson(data.schemaIds) ?? JSON.stringify(data.schemaIds),
+      schemaOrigin: encrypt(data.schemaOrigin),
+      healthyView: encrypt(data.healthyView),
+      realProblems: encrypt(data.realProblems),
+      excessiveReactions: encrypt(data.excessiveReactions),
+      healthyBehavior: encrypt(data.healthyBehavior),
     });
     return decryptRecord(row, SCHEMA_DIARY_SCHEMA);
   }
@@ -132,22 +132,22 @@ export class DiaryService {
       /** Запись из потока «Что случилось» (маркер для «Записей» и /stats). */
       fromCase?: boolean;
     },
+    requestKey?: string,
   ) {
-    const row = await this.prisma.modeDiaryEntry.create({
-      data: {
-        userId,
-        // Clinical label — encrypted on write, plaintext-tolerant on read.
-        modeId: encrypt(data.modeId) ?? data.modeId,
-        situation: encrypt(data.situation) ?? data.situation,
-        thoughts: encrypt(data.thoughts),
-        feelings: encrypt(data.feelings),
-        bodyFeelings: encrypt(data.bodyFeelings),
-        actions: encrypt(data.actions),
-        actualNeed: encrypt(data.actualNeed),
-        childhoodMemories: encrypt(data.childhoodMemories),
-        healthyResponse: encrypt(data.healthyResponse),
-        fromCase: data.fromCase === true,
-      },
+    const row = await createOnce(this.prisma.modeDiaryEntry, {
+      userId,
+      requestKey,
+      // Clinical label — encrypted on write, plaintext-tolerant on read.
+      modeId: encrypt(data.modeId) ?? data.modeId,
+      situation: encrypt(data.situation) ?? data.situation,
+      thoughts: encrypt(data.thoughts),
+      feelings: encrypt(data.feelings),
+      bodyFeelings: encrypt(data.bodyFeelings),
+      actions: encrypt(data.actions),
+      actualNeed: encrypt(data.actualNeed),
+      childhoodMemories: encrypt(data.childhoodMemories),
+      healthyResponse: encrypt(data.healthyResponse),
+      fromCase: data.fromCase === true,
     });
     return decryptRecord(row, MODE_DIARY_SCHEMA);
   }
