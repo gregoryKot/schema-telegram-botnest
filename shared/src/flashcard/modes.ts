@@ -2,8 +2,10 @@
 // Вид режима — ENTITY_LOOK группы (FLASHCARD_MODE_GROUP в modeView.ts), цвета здесь нет.
 import type { FlashcardEntry, ModeData, NeedData, Step } from './types';
 import { getNeedData } from '../needs/needData';
+import { readFlashcards } from './readFlashcards';
 
 export const STORAGE_KEY = 'schema_flashcards';
+export const loadLocal = (): FlashcardEntry[] => readFlashcards(STORAGE_KEY);
 
 export const buildModes = (
   tr: (ty: string, vy: string) => string,
@@ -73,13 +75,3 @@ export const NEEDS: NeedData[] = [
 ];
 
 export const STEPS: Step[] = ['mode', 'response', 'need', 'action'];
-
-export function loadLocal(): FlashcardEntry[] {
-  try {
-    return JSON.parse(
-      localStorage.getItem(STORAGE_KEY) ?? '[]',
-    ) as FlashcardEntry[];
-  } catch {
-    return [];
-  }
-}

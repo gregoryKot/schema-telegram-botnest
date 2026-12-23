@@ -1,3 +1,4 @@
+import { readDraftJson } from './readDraftJson';
 import { readLocal } from './safeLocalStorage';
 import type { DiaryType } from '../types';
 
@@ -32,12 +33,7 @@ export function saveDraftAt<T>(key: string, data: T) {
 }
 
 export function loadDraftAt<T>(key: string): DiaryDraft<T> | null {
-  try {
-    const s = localStorage.getItem(key);
-    return s ? (JSON.parse(s) as DiaryDraft<T>) : null;
-  } catch {
-    return null;
-  }
+  return readDraftJson<T>(key);
 }
 
 export function clearDraftAt(key: string) {
