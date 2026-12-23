@@ -10,6 +10,7 @@ import {
 import { TherapyPathService } from './therapy-path.service';
 import { TherapyPlanService } from './therapy-plan.service';
 import { PATH_PHASES_MAX } from './therapy-path.types';
+import { NoActiveRelationError } from './therapy-errors';
 
 const T = 9n;
 const OTHER_T = 10n;
@@ -50,7 +51,7 @@ function setup() {
   ]);
   const relations = {
     assertHasClient: async (t: bigint, c: bigint) => {
-      if (!clients.get(t)?.includes(c)) throw new Error('No active relation');
+      if (!clients.get(t)?.includes(c)) throw new NoActiveRelationError();
     },
   };
   const service = new TherapyPathService(prisma as never, relations as never);

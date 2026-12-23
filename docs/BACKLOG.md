@@ -142,7 +142,6 @@
 - 🔧 **Загрузка данных на фронте на `useAsyncData`** (PR #2616) — первая порция сделана (кабинет терапевта, 15 файлов). Осталось в кабинете (`webapp/src/`): `components/therapist/{plan/path/usePhasePick.ts,useSessionPlanTitles.ts,useTaskPlanItems.ts,EarlySessionNote.tsx,guide/marks/GuideMarkSheet.tsx}`, `sections/guide/useReferenceClient.tsx`; не переводить как есть: `TherapistClientSheet.tsx` (загрузка открывает клиента), `usePlanTwins.ts` (копит по клиентам); `shared/src/therapy/{cardClaims,therapyInvites}.ts` — нужен хук в `shared/`. Дальше — остальные экраны: `grep -rl useEffect webapp/src shared/src | xargs grep -lE '\bapi\.' | grep -v test`; `refreshKey`: `grep -rli refreshKey webapp/src`.
 - ⬜ **Очередь подтверждений одного клиента может не уложиться в таймаут лока** — `src/booking/client-meeting-lock.ts`: ожидание входит в `statement_timeout` 30 с и 40 с транзакции; обрыв после создания комнаты Zoom оставит её без строки (найдено ревью, край).
 - ⬜ **Подписка: день списания не возвращается после короткого месяца** — `subscription.charges.ts` считает следующую дату от момента списания (31.01 → 28.02 → 28.03); «якорный» день оплаты — решение владельца; подписка выключена.
-- ⬜ **Доменные ошибки сравниваются по тексту в ~20 контроллерах `src/therapy`** — `'No active relation'`, `'Not found'`: новый маршрут без маппинга даст 500 вместо 403/404. Типизированные исключения + общий фильтр.
 - ⬜ **41 ручной `assertAdminKey` вместо гарда; 13 контроллеров инжектируют `PrismaService` сами** — гард на класс и сервис между контроллером и БД.
 - ⬜ **Около 25 полей `*Id` в `prisma/schema.prisma` без `@relation`** — `TherapistNote`, `TherapyPlanItem`, `TherapyPath`, `ModeMap`, `UserTask`, `Subscription` и др.: удаление держится на ручных реестрах, а не на FK. Добавлять FK с каскадом по таблице за миграцию.
 - ⬜ **Календарные дни (13 полей) и закрытые наборы значений (10 полей) в БД — голый `String`** — `@db.Date` нигде нет, формат и набор база не проверяет; кандидаты в `CHECK`/enum.
@@ -249,6 +248,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Доменные ошибки `src/therapy` — классы, а не сравнение текста** — `therapy-errors.ts` наследует `HttpException`: маршрут без своего `try/catch` отвечает 403/409, а не 500; держит `therapy-errors.spec.ts`.
 - ✅ **Оверлеи `AppShell`** — одно состояние «что открыто» (`appShell/openOverlays.ts`), палитра тоже делает фон `inert`.
 - ✅ **`check-body-dto` принимал любой `class` и не видел `@Req().body`** — DTO только с валидатором на каждом поле (база, mapped types, вложенные), ловятся `@Body('поле')`, `req.body`, `@RawBody`, перенос и переименование; в бейслайне — вебхук Robokassa. Обходы четырёх соседних гейтов закрыты, образцы — `body-dto-bypass.spec.ts`, `gate-bypass.spec.ts`.
 - ✅ **`localStorage` читался через `JSON.parse` + каст без проверки формы (7 мест)** — общий разборщик `shared/src/utils/localJson.ts`: битый JSON или чужая форма → значение по умолчанию; тест `localJson.test.ts`.

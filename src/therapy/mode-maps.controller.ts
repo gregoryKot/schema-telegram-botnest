@@ -20,6 +20,7 @@ import { ModeMapsService } from './mode-maps.service';
 import { AccountService } from '../bot/account.service';
 import { CustomModeDto } from './dto/custom-mode.dto';
 import { CreateModeMapDto, UpdateModeMapDto } from './dto/mode-maps.dto';
+import { NoActiveRelationError } from './therapy-errors';
 
 interface AuthRequest extends Request {
   userRole?: string;
@@ -32,6 +33,12 @@ const parseId = (raw: string): number =>
 
 // Карты режимов терапевта (для клиента) и кастомные режимы, плюс
 // клиентский read-only доступ к своим картам (my-mode-maps).
+// Ручки карт на чужую связь отвечают голым 403, без текста.
+function bareForbidden(e: unknown): never {
+  if (e instanceof NoActiveRelationError) throw new ForbiddenException();
+  throw e;
+}
+
 @Controller('api/therapy')
 @UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class ModeMapsController {
@@ -80,33 +87,18 @@ export class ModeMapsController {
   ) {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    try {
-      return await this.modeMapsService.listModeMaps(
-        uid(req),
-        parseClientId(clientId),
-      );
-    } catch (e: unknown) {
-      if (e instanceof Error && e.message === 'No active relation')
-        throw new ForbiddenException();
-      throw e;
-    }
+    return this.modeMapsService
+      .listModeMaps(uid(req), parseClientId(clientId))
+      .catch(bareForbidden);
   }
 
   @Get('mode-maps/map/:mapId')
   async getModeMap(@Req() req: AuthRequest, @Param('mapId') mapId: string) {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    try {
-      return await this.modeMapsService.getModeMap(uid(req), parseId(mapId));
-    } catch (e) {
-      // 'No active relation' — вторая линия защиты в сервисе (связь разорвана)
-      if (
-        e instanceof Error &&
-        (e.message === 'Not found' || e.message === 'No active relation')
-      )
-        throw new ForbiddenException();
-      throw e;
-    }
+    return this.modeMapsService
+      .getModeMap(uid(req), parseId(mapId))
+      .catch(bareForbidden);
   }
 
   @Post('mode-maps/:clientId')
@@ -118,18 +110,9 @@ export class ModeMapsController {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
     const title = body.title ?? 'Карта режимов';
-    try {
-      return await this.modeMapsService.createModeMap(
-        uid(req),
-        parseClientId(clientId),
-        title,
-        body.kind,
-      );
-    } catch (e: unknown) {
-      if (e instanceof Error && e.message === 'No active relation')
-        throw new ForbiddenException();
-      throw e;
-    }
+    return this.modeMapsService
+      .createModeMap(uid(req), parseClientId(clientId), title, body.kind)
+      .catch(bareForbidden);
   }
 
   @Patch('mode-maps/map/:mapId')
@@ -140,39 +123,19 @@ export class ModeMapsController {
   ) {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    try {
-      return await this.modeMapsService.updateModeMap(
-        uid(req),
-        parseId(mapId),
-        body,
-      );
-    } catch (e) {
-      // 'No active relation' — вторая линия защиты в сервисе (связь разорвана)
-      if (
-        e instanceof Error &&
-        (e.message === 'Not found' || e.message === 'No active relation')
-      )
-        throw new ForbiddenException();
-      throw e;
-    }
+    return this.modeMapsService
+      .updateModeMap(uid(req), parseId(mapId), body)
+      .catch(bareForbidden);
   }
 
   @Delete('mode-maps/map/:mapId')
   async deleteModeMap(@Req() req: AuthRequest, @Param('mapId') mapId: string) {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    try {
-      await this.modeMapsService.deleteModeMap(uid(req), parseId(mapId));
-      return { ok: true };
-    } catch (e) {
-      // 'No active relation' — вторая линия защиты в сервисе (связь разорвана)
-      if (
-        e instanceof Error &&
-        (e.message === 'Not found' || e.message === 'No active relation')
-      )
-        throw new ForbiddenException();
-      throw e;
-    }
+    await this.modeMapsService
+      .deleteModeMap(uid(req), parseId(mapId))
+      .catch(bareForbidden);
+    return { ok: true };
   }
 
   // ─── Client's read-only view (any authed user; only their own maps) ──────────
@@ -184,16 +147,6 @@ export class ModeMapsController {
 
   @Get('my-mode-maps/:mapId')
   async getMyModeMap(@Req() req: AuthRequest, @Param('mapId') mapId: string) {
-    try {
-      return await this.modeMapsService.getMyModeMap(uid(req), parseId(mapId));
-    } catch (e) {
-      // 'No active relation' — вторая линия защиты в сервисе (связь разорвана)
-      if (
-        e instanceof Error &&
-        (e.message === 'Not found' || e.message === 'No active relation')
-      )
-        throw new ForbiddenException();
-      throw e;
-    }
+    return this.modeMapsService.getMyModeMap(uid(req), parseId(mapId));
   }
 }

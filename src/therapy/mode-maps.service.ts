@@ -9,6 +9,7 @@ import { listClientMaps } from './client-map-visibility';
 import { normalizeModeMapKind } from './mode-map-kinds';
 import { MODE_MAP_LIST_SELECT, toModeMapListItem } from './mode-map-list';
 import { withoutPairIds } from './pair-ids';
+import { ModeMapDeniedError } from './therapy-errors';
 
 // Declarative encryption schemas — single source of truth, so a newly added
 // free-text field can't silently end up in plaintext (just add it here).
@@ -40,10 +41,9 @@ export class ModeMapsService {
       where: { id: mapId },
     });
     if (!row || row.therapistId.toString() !== therapistId.toString())
-      throw new Error('Not found');
-    // Связь могла быть разорвана уже ПОСЛЕ создания карты — сверка
-    // therapistId на строке этого не отражает. Как весь клинический доступ
-    // (assertHasClient на каждом обращении), догоняем связь здесь же.
+      throw new ModeMapDeniedError();
+    // Связь могли разорвать уже после создания карты: therapistId строки этого
+    // не отражает, поэтому связь проверяется на каждом обращении.
     await this.relationsService.assertHasClient(
       therapistId,
       (row as { clientId: bigint }).clientId,
@@ -85,7 +85,7 @@ export class ModeMapsService {
       where: { id: mapId },
     });
     if (!existing || existing.therapistId.toString() !== therapistId.toString())
-      throw new Error('Not found');
+      throw new ModeMapDeniedError();
     // См. getModeMap: догоняющая проверка связи, симметрично для записи.
     await this.relationsService.assertHasClient(
       therapistId,
@@ -109,7 +109,7 @@ export class ModeMapsService {
       where: { id: mapId },
     });
     if (!existing || existing.therapistId.toString() !== therapistId.toString())
-      throw new Error('Not found');
+      throw new ModeMapDeniedError();
     // См. getModeMap: догоняющая проверка связи, симметрично для удаления.
     await this.relationsService.assertHasClient(
       therapistId,

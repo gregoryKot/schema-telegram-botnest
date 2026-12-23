@@ -7,11 +7,10 @@ import {
   type InviteLinks,
   liveInvitesWhere,
 } from './therapy-invite';
+import { NoActiveRelationError } from './therapy-errors';
 
-// Приглашение из карточки офлайн-клиента. В отличие от обычного POST /invite
-// (каждый вызов — новый код, инцидент 2026-10-26) оно привязано к одному
-// человеку: повторный тап «Пригласить» возвращает уже живой код карточки.
-// created — писать ли событие воронки (только для нового кода).
+// Приглашение из карточки офлайн-клиента: в отличие от POST /invite (новый код
+// каждый раз) повторный тап возвращает живой код. created — писать ли событие.
 export async function createInviteFromCard(
   prisma: PrismaService,
   therapistId: bigint,
@@ -24,7 +23,7 @@ export async function createInviteFromCard(
         })
       : null;
   if (!card || card.virtualClientName == null)
-    throw new Error('No active relation');
+    throw new NoActiveRelationError();
   const live = await prisma.therapyRelation.findFirst({
     where: { ...liveInvitesWhere(therapistId), attachToId: card.id },
     orderBy: { createdAt: 'desc' },
