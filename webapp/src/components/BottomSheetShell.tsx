@@ -5,7 +5,7 @@
 // и на десктопе шторка висела внизу, как мобильная вставка в editorial-сайте.
 // goBack — уже посчитанный вызывающим через useHistorySheet (не считаем
 // здесь: у каждого владельца свой единственный вызов хука истории).
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useDialogA11y } from '../../../shared/src/utils/dialogA11y';
 
 interface Props {
@@ -26,10 +26,12 @@ export function BottomSheetShell({
   children,
 }: Props) {
   const dialogA11y = useDialogA11y();
+  // Лист сменяет лист или ложится поверх: подложка уже тёмная, проявление мигнуло бы фоном.
+  const [still] = useState(() => !!document.querySelector('.sheet-modal'));
   return (
     <div
       role="presentation"
-      className="sheet-modal"
+      className={still ? 'sheet-modal sheet-modal--still' : 'sheet-modal'}
       style={{ zIndex }}
       onClick={goBack}
     >

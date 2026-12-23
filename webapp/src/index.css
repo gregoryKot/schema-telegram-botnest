@@ -959,18 +959,19 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
   position: fixed; inset: 0; z-index: 300;
   background: var(--scrim);
   display: flex; align-items: flex-end;
+  animation: fade-in var(--dur-fade) var(--ease-out) backwards;
 }
+.sheet-modal--still { animation: none; }
 .sheet-modal-box {
   background: var(--bg);
   border-radius: var(--r-20) var(--r-20) 0 0;
   padding: 24px 24px calc(32px + var(--safe-bottom));
   width: 100%; max-width: 560px; margin: 0 auto;
   max-height: 90vh; overflow-y: auto;
-  /* Конец прокрутки листа не должен докручивать страницу под ним. */
-  overscroll-behavior: contain;
+  overscroll-behavior: contain; /* конец прокрутки листа не докручивает страницу под ним */
+  animation: sheet-up var(--dur-sheet) var(--ease-sheet) backwards;
 }
-/* «Ручки» у нижнего листа нет: она обещала свайп вниз, а свайпа нет (QA 2026-11,
-   C-М3). Закрывают кнопка, фон, Escape и «Назад». */
+/* Без «ручки»: свайпа вниз нет — закрывают кнопка, фон, Escape и «Назад». */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .sheet-modal { align-items: center; justify-content: center; padding: var(--space-32); }
   .sheet-modal-box {
@@ -978,11 +979,10 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
     border: 1px solid var(--line); /* лист бумаги с тонким контуром, без смещённой тени-подложки */
     padding: 36px 40px 40px;
     max-width: 520px;
-    animation: modal-in 0.18s ease;
+    animation: modal-in var(--dur-fade) var(--ease-out);
   }
 }
 
-/* ─── BottomSheet → Modal on desktop ────────────────────────────────────── */
 @keyframes modal-in {
   from { opacity: 0; transform: scale(0.96) translateY(8px); }
   to   { opacity: 1; transform: scale(1)    translateY(0); }

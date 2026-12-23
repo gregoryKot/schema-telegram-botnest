@@ -32,6 +32,10 @@
    окно 560 торчало из-под 520 рамкой со всех сторон (матрёшка, ревью g4 r2). Порядок слоёв не меняется —
    под-лист по-прежнему выше (z-index 320 над 310); родитель вернётся, когда лист контактов закроют. */
 .sheet-modal:has(+ .sheet-modal .cr-sheet--fill) > .sheet-modal-box { visibility: hidden; }
+/* На телефоне лист контактов выезжает снизу: родитель прячется, когда тот доехал (иначе на время выезда пусто). */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .sheet-modal:has(+ .sheet-modal .cr-sheet--fill) > .sheet-modal-box { transition: visibility var(--dur-sheet); }
+}
 /* Лист контактов — одна розовая бумага: само окно листа (без карточки в карточке), как .pp-paper. */
 .sheet-modal-box:has(> .cr-sheet) { --h: 25; background: oklch(0.915 0.03 var(--h)); }
 
