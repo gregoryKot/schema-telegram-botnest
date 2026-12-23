@@ -16,7 +16,7 @@ vi.mock('../api', () => ({
     getStreak: vi.fn(), getAchievements: vi.fn(), getInsights: vi.fn(), history: vi.fn(), getTherapyRelation: vi.fn(),
     getFormerTherapist: vi.fn(() => Promise.resolve(null)),
     getClientBooking: vi.fn(() => Promise.resolve({ eligible: false, upcoming: [] })),
-    getSchemaDiary: vi.fn(), getModeDiary: vi.fn(), getGratitudeDiary: vi.fn(), getYsqHistory: vi.fn(),
+    getSchemaDiary: vi.fn(), getModeDiary: vi.fn(), getGratitudeDiary: vi.fn(), getDiaryCount: vi.fn(), getYsqHistory: vi.fn(),
     getProfile: vi.fn(), getModeNotes: vi.fn(), getSchemaNotes: vi.fn(), getPhraseChecks: vi.fn(), trackEvent: vi.fn(),
   },
   reportClientError: vi.fn(),
@@ -31,6 +31,7 @@ function fill() {
   mockApi.getAchievements.mockResolvedValue([{ id: 'first_day', earned: true }]);
   mockApi.getInsights.mockResolvedValue({ weeklyStats: [{ needId: 'attachment', avg: 7.2, trend: '↑' }], bestDayOfWeek: 'Пн', worstDayOfWeek: 'Пт', totalDays: 10 });
   mockApi.history.mockResolvedValue([{ date: '2026-08-01', ratings: {} }]);
+  mockApi.getDiaryCount.mockResolvedValue({ count: 0 });
   for (const k of ['getTherapyRelation']) mockApi[k].mockResolvedValue(null);
   for (const k of ['getSchemaDiary', 'getModeDiary', 'getGratitudeDiary', 'getYsqHistory', 'getModeNotes', 'getSchemaNotes', 'getPhraseChecks']) mockApi[k].mockResolvedValue([]);
   mockApi.getProfile.mockResolvedValue({ ysq: { completedAt: null, activeSchemaIds: [] }, mySchemaIds: [], myModeIds: [] });

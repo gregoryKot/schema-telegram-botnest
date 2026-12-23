@@ -8,7 +8,7 @@ export type ShelfId = (typeof SHELF_IDS)[number];
 
 export interface FreshInput {
   totalDays: number;
-  diaryCount: number;
+  diaryCount: number | null;
   ysqCount: number;
   /** Схем в портрете + отмеченных режимов. */
   patterns: number;

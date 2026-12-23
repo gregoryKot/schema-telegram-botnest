@@ -170,6 +170,27 @@ describe('e2e smoke: ownership isolation + BigInt serialization (app-ownership)'
     expect(asOther.body).toEqual({ count: 0 });
   });
 
+  it('GET diary/count: считает только записи владельца', async () => {
+    const tokenA = signAccessToken(USER_A, secret());
+    const tokenB = signAccessToken(USER_B, secret());
+    const count = async (token: string) => {
+      const res = await request(app.getHttpServer())
+        .get('/api/diary/count')
+        .set('Authorization', `Bearer ${token}`);
+      expect(res.status).toBe(200);
+      return (res.body as { count: number }).count;
+    };
+    const before = { a: await count(tokenA), b: await count(tokenB) };
+    const created = await request(app.getHttpServer())
+      .post('/api/diary/mode')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ modeId: 'vulnerable_child', situation: 'разговор' });
+    expect(created.status).toBeLessThan(300);
+
+    expect(await count(tokenA)).toBe(before.a + 1);
+    expect(await count(tokenB)).toBe(before.b);
+  });
+
   it('BigInt userId сериализуется в JSON-ответе как number, привязанный к владельцу', async () => {
     const owner = USER_BIGINT_SANITY;
     const token = signAccessToken(owner, secret());
