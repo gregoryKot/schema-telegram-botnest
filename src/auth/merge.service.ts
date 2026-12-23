@@ -26,7 +26,7 @@ import type { MergeSummary } from './merge-summary.types';
 // over security-sensitive state (refresh tokens of the old account become
 // valid for the new one). Source's rows are simply destroyed. EmailToken:
 // verification-токены старого аккаунта не должны подтверждать e-mail нового,
-// а после DELETE User стали бы сиротами (FK нет). LoginTicket живёт минуты.
+// поэтому удаляются явно, не дожидаясь каскада. LoginTicket живёт минуты.
 export const SECURITY_SENSITIVE_TABLES = [
   'WebSession',
   'EmailToken',
@@ -200,7 +200,7 @@ export class MergeService {
       // 3-4. Pair и TherapyRelation: дедуп активных связей и ремап (см. merge-relations.ts).
       await remapRelations(tx, sourceId, targetId);
 
-      // 4b. TherapistNote (therapistId, clientId — no FK, no unique). IS DISTINCT
+      // 4b. TherapistNote (FK только у therapistId, unique нет). IS DISTINCT
       // FROM — для NULL clientId (виртуальные клиенты и просто NULL-строки).
       await tx.$executeRaw(Prisma.sql`
         UPDATE "TherapistNote" SET "therapistId" = ${targetId}
