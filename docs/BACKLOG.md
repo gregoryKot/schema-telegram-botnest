@@ -136,7 +136,6 @@
 - ⬜ **Бэкенд: `noImplicitAny`, `strictBindCallApply`, `noFallthroughCasesInSwitch` выключены** — `tsconfig.json:21-23`. Включать по одному с храповиком.
 - ⬜ **Проверить, проверяет ли кто-то типы спеков бэкенда** — по чтению конфигов ts-jest идёт с `isolatedModules`, а `tsconfig.build.json` спеки исключает (~1500 файлов: `*.spec.ts`, `test/`, `test-support`, `e2e-browser`); запуском не подтверждено. Если да — джоба `tsc --noEmit` по спекам.
 - ⬜ **Нет храповика на `as unknown as` (34), non-null `!` (35) и `eslint-disable` без пояснения (20 из 39)** — не-тестовый код; 26 отключений — `exhaustive-deps` в webapp.
-- ⬜ **`localStorage` читается через `JSON.parse` + каст без проверки формы — 7 мест** — `SchemaDetailSheet:21`, `flashcard/modes.ts:79`, `drafts.ts`, `caseQuickDraft`, `useYsqTest` и др.; безопасные образцы в коде есть.
 - ⬜ **Тип уведомления из БД — каст `notif.type as NotificationType`** — тип без шаблона молча помечается отправленным; `decryptJson<T>` — тоже каст без проверки; union-списки продублированы (`AddressForm` ×7, `NotifyChannel` ×4), у `ModeMapKind` нет теста-сверки; `switch` с проверкой `never` — 1 из 28.
 - ⬜ **Бэкенд не может импортировать `shared/`** — `tsconfig.json:16` (`rootDir: ./src`): отсюда 93 одноимённых типа на бэке и фронте, 33 sync/parity-спека и 10 файлов `webapp/`, тянущих данные из `src/`; формы ответов API не сверяет ни один тест (разошедшихся полей сейчас нет). Решение о сборке бэкенда с `shared/` — отдельной задачей; объём большой.
 - ⬜ **`src/bot` — свалка: 198 файлов, 121 из них метрики `/stats`** — модуль трогает 47 из 61 модели Prisma, у `StatsReportService` 38 зависимостей. Вынести статистику в `src/stats`.
@@ -250,6 +249,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **`localStorage` читался через `JSON.parse` + каст без проверки формы (7 мест)** — общий разборщик `shared/src/utils/localJson.ts`: битый JSON или чужая форма → значение по умолчанию; тест `localJson.test.ts`.
 - ✅ **`express` не объявлен в зависимостях корня** — объявлен `^5.3.0` в `package.json`.
 - ✅ **Версия Node нигде не прибита** — Node 22 из `.nvmrc` (CI), `engines`, `Dockerfile`, `@types/node` 22; сверка — `src/test-support/gates/node-version.spec.ts`.
 - ✅ **Зависимости, мелочи** — убраны неиспользуемые devDeps, `@types/*` в devDependencies, верхние `permissions` в nightly, mutation-bot и prod-smoke; остаток — строкой выше.

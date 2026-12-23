@@ -23,6 +23,8 @@ import {
   writeYsqResult,
 } from './ysqProgressStore';
 import { submitYsqResult } from './ysqSubmitResult';
+import { isSavedAnswers } from './ysqSavedAnswers';
+import { readLocalJson } from '../utils/localJson';
 
 // Типы и сборка результата — соседние модули; ре-экспорт держит старый путь.
 import type { UseYsqTestOptions } from './ysqTest.types';
@@ -109,19 +111,8 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
 
   /** Черновик прохождения на этом устройстве (или null). */
   const readDraft = (): { answers: number[]; page: number } | null => {
-    try {
-      const saved = localStorage.getItem(YSQ_PROGRESS_KEY);
-      const parsed = saved
-        ? (JSON.parse(saved) as { answers: number[]; page?: number })
-        : null;
-      return parsed &&
-        Array.isArray(parsed.answers) &&
-        parsed.answers.length === QUESTIONS.length
-        ? { answers: parsed.answers, page: parsed.page ?? 0 }
-        : null;
-    } catch {
-      return null; // битая запись — как будто черновика нет
-    }
+    const saved = readLocalJson(YSQ_PROGRESS_KEY, isSavedAnswers, null);
+    return saved ? { answers: saved.answers, page: saved.page ?? 0 } : null;
   };
 
   // Загрузка сохранённого состояния. autoResume означает «сразу к месту, где
@@ -143,21 +134,11 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
         }
       }
       if (!resumedToTest) {
-        const result = localStorage.getItem(YSQ_RESULT_KEY);
+        const result = readLocalJson(YSQ_RESULT_KEY, isSavedAnswers, null);
         if (result) {
-          const parsed = JSON.parse(result) as {
-            answers?: number[];
-            date?: string;
-          };
-          if (
-            parsed.answers &&
-            Array.isArray(parsed.answers) &&
-            parsed.answers.length === QUESTIONS.length
-          ) {
-            setAnswers(parsed.answers);
-            setPhase('result');
-            if (parsed.date) setCompletedAt(parsed.date);
-          }
+          setAnswers(result.answers);
+          setPhase('result');
+          if (result.date) setCompletedAt(result.date);
         }
       }
     } catch {
