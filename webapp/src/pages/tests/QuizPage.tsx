@@ -11,7 +11,7 @@ import { TestsFrame, QuizProgress } from './testsKit';
 import { QuizIntro } from './QuizIntro';
 import { QuizResult } from './QuizResult';
 import { quizLook } from './quizLook';
-import { useTimedFlag } from '../../../../shared/src/hooks/useTimedFlag';
+import { FLASH_OK_MS, useTimedFlag } from '../../../../shared/src/hooks/useTimedFlag';
 
 export function QuizPage() {
   const { quizId } = useParams();
@@ -20,7 +20,7 @@ export function QuizPage() {
   const hue = quiz && quizzes ? quizLook(quiz.id, quizzes.indexOf(quiz)).hue : 0; // как у плитки в /tests
   const runner = useQuizRunner(quiz);
   const [started, setStarted] = useState(false);
-  const [copied, flashCopied] = useTimedFlag(2000);
+  const [copied, flashCopied] = useTimedFlag(FLASH_OK_MS);
   const completedSent = useRef(false);
 
   useEffect(() => {
