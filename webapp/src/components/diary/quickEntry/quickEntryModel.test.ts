@@ -38,6 +38,10 @@ describe('quickEntryModel', () => {
     it('пять пунктов уже есть — null (места нет)', () => {
       expect(appendGratitudeItem(Array(GRATITUDE_MAX_ITEMS).fill('а'), 'шестой')).toBeNull();
     });
+    it('такой пункт уже записан (повтор после таймаута) — не дублируется и не «нет места»', () => {
+      expect(appendGratitudeItem(['Чай', 'Солнце'], ' Солнце ')).toEqual(['Чай', 'Солнце']);
+      expect(appendGratitudeItem(['а', 'б', 'в', 'г', 'д'], 'д')).toEqual(['а', 'б', 'в', 'г', 'д']);
+    });
     it('четыре пункта — ещё один влезает', () => {
       expect(appendGratitudeItem(['а', 'б', 'в', 'г'], 'д')).toHaveLength(5);
     });

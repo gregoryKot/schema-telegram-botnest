@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { UserPhraseCheck } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { createOnce } from '../utils/create-once';
 import { encrypt, decrypt } from '../utils/crypto';
 import { isPhraseMarkId, type PhraseMarkId } from './phrase-check.constants';
 
@@ -49,17 +50,17 @@ export class PhraseCheckService {
       rewrite?: string;
       inWarmWords?: boolean;
     },
+    requestKey?: string,
   ) {
     const marks = [...new Set(data.marks)];
-    const row = await this.prisma.userPhraseCheck.create({
-      data: {
-        userId,
-        phrase: encrypt(data.phrase) ?? data.phrase,
-        marks,
-        rewrite: encrypt(data.rewrite),
-        // Без переписанной фразы забирать в «Тёплые слова» нечего.
-        inWarmWords: Boolean(data.inWarmWords && data.rewrite?.trim()),
-      },
+    const row = await createOnce(this.prisma.userPhraseCheck, {
+      userId,
+      requestKey,
+      phrase: encrypt(data.phrase) ?? data.phrase,
+      marks,
+      rewrite: encrypt(data.rewrite),
+      // Без переписанной фразы забирать в «Тёплые слова» нечего.
+      inWarmWords: Boolean(data.inWarmWords && data.rewrite?.trim()),
     });
     return readPhraseCheck(row);
   }

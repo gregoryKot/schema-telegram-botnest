@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { createOnce } from '../utils/create-once';
 import { encrypt, encryptJson } from '../utils/crypto';
 import {
   deleteOwned,
@@ -38,18 +39,18 @@ export class ExercisesService {
       evidenceAgainst: string[];
       reframe?: string;
     },
+    requestKey?: string,
   ) {
-    const row = await this.prisma.userBeliefCheck.create({
-      data: {
-        userId,
-        belief: encrypt(data.belief) ?? data.belief,
-        evidenceFor:
-          encryptJson(data.evidenceFor) ?? JSON.stringify(data.evidenceFor),
-        evidenceAgainst:
-          encryptJson(data.evidenceAgainst) ??
-          JSON.stringify(data.evidenceAgainst),
-        reframe: encrypt(data.reframe),
-      },
+    const row = await createOnce(this.prisma.userBeliefCheck, {
+      userId,
+      requestKey,
+      belief: encrypt(data.belief) ?? data.belief,
+      evidenceFor:
+        encryptJson(data.evidenceFor) ?? JSON.stringify(data.evidenceFor),
+      evidenceAgainst:
+        encryptJson(data.evidenceAgainst) ??
+        JSON.stringify(data.evidenceAgainst),
+      reframe: encrypt(data.reframe),
     });
     return readBeliefCheck(row);
   }
@@ -83,9 +84,11 @@ export class ExercisesService {
     );
   }
 
-  async createLetter(userId: bigint, text: string) {
-    const row = await this.prisma.userLetter.create({
-      data: { userId, text: encrypt(text) ?? text },
+  async createLetter(userId: bigint, text: string, requestKey?: string) {
+    const row = await createOnce(this.prisma.userLetter, {
+      userId,
+      requestKey,
+      text: encrypt(text) ?? text,
     });
     return readLetter(row);
   }
@@ -155,15 +158,15 @@ export class ExercisesService {
       reflection?: string;
       action?: string;
     },
+    requestKey?: string,
   ) {
-    const row = await this.prisma.userFlashcard.create({
-      data: {
-        userId,
-        modeId: data.modeId,
-        needId: data.needId,
-        reflection: encrypt(data.reflection),
-        action: encrypt(data.action),
-      },
+    const row = await createOnce(this.prisma.userFlashcard, {
+      userId,
+      requestKey,
+      modeId: data.modeId,
+      needId: data.needId,
+      reflection: encrypt(data.reflection),
+      action: encrypt(data.action),
     });
     return readFlashcard(row);
   }
