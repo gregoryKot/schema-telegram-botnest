@@ -52,7 +52,7 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
 
   if (status === 'failed') {
     return (
-      <div className="ds-page tt-page animate-fade">
+      <div className="ds-page tt-page">
         <TherapistTodayHead displayName={displayName} />
         <PaperAlert sign="cluster" onRetry={retry}
           title={tr('Клиенты не загрузились. Проверь связь и попробуй ещё раз.', 'Клиенты не загрузились. Проверьте связь и попробуйте ещё раз.')} />
@@ -65,7 +65,7 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
   const empty = clients.length === 0;
   const today = todayStr();
   return (
-    <div className="ds-page gr-page tt-page animate-fade">
+    <div className="ds-page gr-page tt-page">
       <TherapistTodayHead displayName={displayName}>
         {!empty && <p className="pp-hero-text">{sessions.length > 0
           ? `${sessions.length} ${pluralRu(sessions.length, 'сессия', 'сессии', 'сессий')} сегодня` : 'Сегодня сессий нет'}</p>}

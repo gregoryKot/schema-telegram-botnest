@@ -134,7 +134,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
       {/* ── CLIENT VIEW ────────────────────────────────────────────────────────── */}
       {view === 'client' && cardState !== 'card' && <ClientCardFallback state={cardState} onBack={() => switchView('list')} />}
       {view === 'client' && cardState === 'card' && selectedClient && (
-        <div className="therapist-scroll therapist-scroll--client" key={`client-${animKey}`} style={{ animation: 'fade-in 0.22s ease' }}>
+        <div className="therapist-scroll therapist-scroll--client" key={`client-${animKey}`}>
           <ClientHeader selectedClient={selectedClient} detail={detail} switchView={switchView} />
 
           <div className="therapist-scroll therapist-scroll--tabs tk-tabs-body" key={clientTab}>
