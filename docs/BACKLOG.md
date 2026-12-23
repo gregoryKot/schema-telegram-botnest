@@ -252,7 +252,7 @@
 ## Сделано
 - ✅ **`express` не объявлен в зависимостях корня** — объявлен `^5.3.0` в `package.json`.
 - ✅ **Версия Node нигде не прибита** — Node 22 из `.nvmrc` (CI), `engines`, `Dockerfile`, `@types/node` 22; сверка — `src/test-support/gates/node-version.spec.ts`.
-- ✅ **Зависимости, мелочи** — убраны неиспользуемые devDeps, `@types/*` в devDependencies, верхние `permissions` в 4 workflow; остаток — строкой выше.
+- ✅ **Зависимости, мелочи** — убраны неиспользуемые devDeps, `@types/*` в devDependencies, верхние `permissions` в nightly, mutation-bot и prod-smoke; остаток — строкой выше.
 - ✅ **Вход через VK: ответ провайдера проверяется по форме** — `src/auth/providers/vk-response.ts`: не-JSON и мусор → отказ входа с кодом площадки без тела в логе, `user_id` и `email` проверяются; фикстуры `vk-id-token*.json` (отказ записан живьём, успех — по типам SDK VK).
 - ✅ **Тесты не ловили, что удаление аккаунта не чистит карты режимов клиента** — живой спек `test/account-delete-tables.e2e-spec.ts`: все `bigint`-ссылки без каскада, список колонок берётся из базы.
 - ✅ **Тесты не ловили запись дневника открытым текстом** — `src/bot/diary.service.encryption.spec.ts` расшифровывает сохранённые строки.
