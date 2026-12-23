@@ -1,3 +1,4 @@
+import { readLocal, writeLocal } from '../../../shared/src/utils/safeLocalStorage';
 import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { api, type StreakData } from '../api';
@@ -63,9 +64,9 @@ export function AppShell() {
 
   // Remember last path per mode so the toggle returns user to where they were
   useEffect(() => {
-    if (therapistMode) localStorage.setItem('last_cabinet_path', location.pathname);
+    if (therapistMode) writeLocal('last_cabinet_path', location.pathname);
     else if (location.pathname !== '/' && !location.pathname.startsWith('/cabinet')) {
-      localStorage.setItem('last_client_path', location.pathname);
+      writeLocal('last_client_path', location.pathname);
     }
   }, [location.pathname, therapistMode]);
 
@@ -75,10 +76,10 @@ export function AppShell() {
     // 403 для клиента, поэтому просто глушим ошибку.
     if (persist) api.setTherapistView(on).catch(() => {});
     if (on) {
-      const last = localStorage.getItem('last_cabinet_path');
+      const last = readLocal('last_cabinet_path');
       navigate(last && last.startsWith('/cabinet') ? last : '/cabinet');
     } else {
-      const last = localStorage.getItem('last_client_path');
+      const last = readLocal('last_client_path');
       navigate(last && !last.startsWith('/cabinet') && last !== '/' ? last : '/today');
     }
   }, [navigate]);

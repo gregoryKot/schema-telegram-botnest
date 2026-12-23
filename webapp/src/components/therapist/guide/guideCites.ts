@@ -1,3 +1,4 @@
+import { readLocal, removeLocal, writeLocal } from '../../../../../shared/src/utils/safeLocalStorage';
 import { useSyncExternalStore } from 'react';
 
 // Метки книг в тексте справочника («Кембридж, гл. 8» в конце абзаца) по умолчанию скрыты: читать мешают, нужны
@@ -8,12 +9,12 @@ export const GUIDE_CITES_KEY = 'guide_cites_shown';
 const listeners = new Set<() => void>();
 
 function read(): boolean {
-  return localStorage.getItem(GUIDE_CITES_KEY) === '1';
+  return readLocal(GUIDE_CITES_KEY) === '1';
 }
 
 export function setGuideCites(on: boolean): void {
-  if (on) localStorage.setItem(GUIDE_CITES_KEY, '1');
-  else localStorage.removeItem(GUIDE_CITES_KEY);
+  if (on) writeLocal(GUIDE_CITES_KEY, '1');
+  else removeLocal(GUIDE_CITES_KEY);
   listeners.forEach((notify) => notify());
 }
 

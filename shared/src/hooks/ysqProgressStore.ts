@@ -1,3 +1,4 @@
+import { readLocal, removeLocal, writeLocal } from '../utils/safeLocalStorage';
 import { YSQ_PROGRESS_KEY, YSQ_RESULT_KEY } from './ysqStorageKeys';
 
 // Локальное зеркало YSQ (единственный писатель ключей) и события окну:
@@ -20,16 +21,18 @@ export function writeYsqProgress(
   page: number,
   synced = false,
 ): void {
-  localStorage.setItem(
+  const saved = writeLocal(
     YSQ_PROGRESS_KEY,
     JSON.stringify({ answers, page, ...(synced ? { synced } : {}) }),
   );
+  // Квота: прежний черновик устарел и затёр бы на сервере более новые ответы.
+  if (!saved) removeLocal(YSQ_PROGRESS_KEY);
   emit(answers.filter((a) => a > 0).length);
 }
 
 /** Незаконченного теста больше нет (сдан, начат заново, удалён). */
 export function clearYsqProgress(): void {
-  localStorage.removeItem(YSQ_PROGRESS_KEY);
+  removeLocal(YSQ_PROGRESS_KEY);
   emit(null);
 }
 
@@ -38,11 +41,13 @@ export function writeYsqResult(
   date: string,
   answers: number[],
   synced = false,
-): void {
-  localStorage.setItem(
+): boolean {
+  const saved = writeLocal(
     YSQ_RESULT_KEY,
     JSON.stringify({ date, answers, ...(synced ? { synced } : {}) }),
   );
+  if (!saved) removeLocal(YSQ_RESULT_KEY); // прежний итог уже неверен
+  return saved;
 }
 
 function withSynced(raw: string | null): string | null {
@@ -55,16 +60,16 @@ function withSynced(raw: string | null): string | null {
 
 /** Сервер принял прогресс/итог: локальная копия больше не «ещё не залита». */
 export function markYsqProgressSynced(): void {
-  const v = withSynced(localStorage.getItem(YSQ_PROGRESS_KEY));
-  if (v) localStorage.setItem(YSQ_PROGRESS_KEY, v);
+  const v = withSynced(readLocal(YSQ_PROGRESS_KEY));
+  if (v) writeLocal(YSQ_PROGRESS_KEY, v);
 }
 export function markYsqResultSynced(): void {
-  const v = withSynced(localStorage.getItem(YSQ_RESULT_KEY));
-  if (v) localStorage.setItem(YSQ_RESULT_KEY, v);
+  const v = withSynced(readLocal(YSQ_RESULT_KEY));
+  if (v) writeLocal(YSQ_RESULT_KEY, v);
 }
 
 export function clearYsqResult(): void {
-  localStorage.removeItem(YSQ_RESULT_KEY);
+  removeLocal(YSQ_RESULT_KEY);
 }
 
 /** Итог теста на сервере сохранён или удалён — экранам перечитать профиль. */
