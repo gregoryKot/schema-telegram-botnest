@@ -4,10 +4,7 @@
 export function DiaryHeader({ onWrite }: { onWrite: () => void }) {
   return (
     <div className="pp-block pp-block--head cd-head">
-      <div className="pp-hero-body">
-        <div className="ds-eyebrow">Дневники</div>
-        <h1 className="ds-h1">Записи</h1>
-      </div>
+      <div className="pp-hero-body"><div className="ds-eyebrow">Дневники</div><h1 className="ds-h1">Записи</h1></div>
       <button type="button" className="ds-btn cd-write" onClick={onWrite}>Записать</button>
     </div>
   );
