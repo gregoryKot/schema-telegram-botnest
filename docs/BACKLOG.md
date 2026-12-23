@@ -48,6 +48,7 @@
 
 
 ## Следующее
+- ⬜ **Лог «некому доставить» неточен для строки с `payload.via`** — `src/telegram/telegram.schedule-queue.nowhere.ts`: если закреплённый канал отвязали до отправки, строка попадает в сводку «нет ни push, ни Telegram, ни MAX», хотя другие каналы есть (сигнал они получают своими строками).
 - ⬜ **Проверить отклик на нажатие на настоящем iPhone (после M1, #2563)** — `webapp/src/styles/press.css`: в эмуляции `:active` есть, поведение iOS Safari/PWA при тапе и прокрутке не проверено.
 - ⬜ **«Паттерны»: при сбое загрузки дневника герой остаётся силуэтом навсегда, строки теста на телефоне нет** — `webapp/src/sections/SchemasSection.tsx`, `schemas/patternsHero.ts`: `ready` требует `entriesReady` (было и до issue #2563 L2; найдено чтением кода). Там же: скелетоны `loading={d.loading}` в `PatternsSchemasPane` и `PatternsModesPane` после силуэта L2 недостижимы — убрать.
 - ⬜ **Вернуть ts-loader 10 после выхода @nestjs/cli с peer на 10** — `package.json`, `.github/dependabot.yml` (ignore major); PR #2554 закрыт: `npm ci` падает на ERESOLVE (`@nestjs/cli@12.0.15` peerOptional `ts-loader@^9.5.4`), красные backend/docker/migrations/perf.
