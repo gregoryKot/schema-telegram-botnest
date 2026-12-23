@@ -11,7 +11,7 @@
 //   * иначе есть адрес в Telegram → telegram;
 //   * иначе привязан MAX и задан токен его бота → max (max-direct.ts);
 //   * иначе null — писать некуда, очередь снимает строку «некому доставить».
-// Дублирования каналов нет. Выключил уведомления в приложении — снова Telegram.
+// Без дублей (кроме сигнала о входе, notify-channel.pinned.ts). Выключил push — Telegram.
 import type { Prisma } from '@prisma/client';
 import { WEB_USER_ID_MIN } from '../auth/user-id-range';
 import { pushReady } from '../push/push-config';

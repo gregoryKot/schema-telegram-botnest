@@ -74,7 +74,7 @@ export function AppShell() {
     cacheTherapistMode(on);
     // Запоминаем стартовое предпочтение на сервере (source of truth). Сервер принимает флаг только у THERAPIST — эндпоинт вернёт
     // 403 для клиента, поэтому просто глушим ошибку.
-    if (persist) api.setTherapistView(on).catch(() => {});
+    if (persist) api.setTherapistView(on).catch((e) => console.warn('setTherapistView', e));
     if (on) {
       const last = readLocal('last_cabinet_path');
       navigate(last && last.startsWith('/cabinet') ? last : '/cabinet');

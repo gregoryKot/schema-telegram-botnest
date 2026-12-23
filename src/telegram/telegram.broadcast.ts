@@ -7,9 +7,8 @@ import { classifySendFailure } from './telegram-error';
 import { PacedSender, type PaceOptions } from './telegram.paced-sender';
 import { sendBounded } from './telegram.send-bounded';
 
-// Рассылка — разовая команда админа, а не тик крона: пауза мягче очереди,
-// бюджет щедрый. Но не бесконечный: retry_after в час не повод держать
-// обработчик команды час.
+// Разовая команда админа: пауза мягче очереди, бюджет щедрый, но конечный —
+// retry_after в час не повод держать обработчик час.
 export const BROADCAST_PAUSE_MS = 50;
 export const BROADCAST_BUDGET_MS = 10 * 60_000;
 
@@ -18,7 +17,7 @@ export interface BroadcastDeps {
   accountService: Pick<AccountService, 'markUserBlocked'>;
   logger: Logger;
   pace?: PaceOptions;
-  /** После каждого адресата с чатом: курсор (его userId) и счёт на сейчас. */
+  /** И после «без чата»: иначе досылка посчитает пропущенного повторно. */
   onProgress?: (cursor: bigint, r: BroadcastResult) => Promise<unknown>;
 }
 
@@ -47,6 +46,7 @@ export async function runBroadcast(
     const chatId = chatIds.get(uid.toString());
     if (chatId === undefined) {
       r.skipped++;
+      await deps.onProgress?.(uid, r);
       continue;
     }
     try {

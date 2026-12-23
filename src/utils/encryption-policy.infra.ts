@@ -27,7 +27,7 @@ export const INFRA_FIELD_POLICY: Record<string, Record<string, Policy>> = {
   },
   ClientMeeting: {
     clientKey: plain('HMAC контакта с серверным ключом — псевдоним'),
-    meetingUrl: enc('src/booking/meeting.service.ts'),
+    meetingUrl: enc('src/booking/client-meeting-room.ts'),
     zoomMeetingId: ID,
   },
   BookingSetting: {

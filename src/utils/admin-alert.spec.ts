@@ -283,7 +283,7 @@ describe('Postbox не принял письмо', () => {
     );
 
   function setup(postbox: () => Promise<unknown>) {
-    process.env.BOT_TOKEN = 'tg-token';
+    delete process.env.BOT_TOKEN; // только почта: warn о Telegram не мешает
     process.env.ADMIN_ID = '777';
     setPostboxEnv();
     global.fetch = jest.fn((url: unknown) =>
@@ -406,4 +406,14 @@ describe('notifyAdminWithFallback — ответ Telegram 429', () => {
     await notifyAdminWithFallback('алерт');
     expect(calls).toEqual([TG, POSTBOX]);
   });
+});
+
+it('сбой Telegram оставляет warn с причиной', async () => {
+  process.env.BOT_TOKEN = 'tg-token';
+  process.env.ADMIN_ID = '777';
+  global.fetch = jest.fn(() => Promise.reject(new Error('network down')));
+  const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+  await notifyAdminWithFallback('x', 'x');
+  expect(warn).toHaveBeenCalledWith('Telegram: network down');
+  warn.mockRestore();
 });
