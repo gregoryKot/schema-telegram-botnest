@@ -58,7 +58,7 @@ jobs:
         run: node scripts/ci-docs-only.mjs
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       # Документный дифф: тесты, читающие живые docs/*.md и .claude/rules, не пропускаем
       # (не у всех есть скрипт в джобе checks).
@@ -233,7 +233,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
       # PR сверх 60 файлов или 1500 строк не проверит ни владелец, ни rules-reviewer.
       # Только pull_request: метка-обход big-pr приходит в событии PR.
       - name: размер PR
@@ -549,7 +549,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
         if: steps.scope.outputs.docs_only != 'true'
@@ -893,7 +893,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
         if: steps.scope.outputs.docs_only != 'true'
@@ -942,7 +942,7 @@ jobs:
         run: node scripts/ci-docs-only.mjs
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: webapp/package-lock.json
       - run: npm ci --prefix webapp
@@ -1120,7 +1120,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: webapp/package-lock.json
       - run: npm ci --prefix webapp
@@ -1151,7 +1151,7 @@ jobs:
         run: node scripts/ci-docs-only.mjs
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: shared/package-lock.json
       - run: npm ci --prefix shared
@@ -1198,7 +1198,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -1252,7 +1252,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -1329,7 +1329,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.scope.outputs.docs_only != 'true'
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       # Каждый вызов `node scripts/…` — отдельный однострочный шаг: так его
       # разбирает precheck (scripts/agent/precheck-lib.mjs, спек
