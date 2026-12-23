@@ -9,12 +9,13 @@
 //  • paper-app.css: только токены, без размытия и фильтров, мелкий текст на цветной бумаге не
 //    --text-faint (на ней ниже 4.5:1), правила против ds-* — на два класса (не полагаться на
 //    порядок в сборке; место файла в каскаде — cascadePairs.test.ts).
+import { toPx } from '../utils/cssPx.test-helpers';
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseRules, type Rule } from './cssRules.test-helpers';
 
-const read = (name: string) => readFileSync(join(__dirname, name), 'utf8');
+const read = (name: string) => toPx(readFileSync(join(__dirname, name), 'utf8'));
 const rules = (name: string): Rule[] => parseRules(read(name));
 /** Объявления правил вне @media, где в списке селекторов стоит ровно `sel`. */
 const decls = (rs: Rule[], sel: string) => rs.filter((r) => !r.media && r.selectors.includes(sel)).map((r) => r.body).join(';');

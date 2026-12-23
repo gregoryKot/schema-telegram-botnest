@@ -24,9 +24,9 @@
 .al-2fa .al-hero-art { width: 64px; } /* 2FA — форма, а не сцена: знак компактно у бренда (принцип 1) */
 .al-2fa .al-hero-art .scn-sign { width: 100%; }
 .al-pitch { grid-area: pitch; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.al-slogan { font-family: var(--serif); font-size: 23px; line-height: 1.12; font-weight: 400; margin: 0; text-wrap: balance; }
+.al-slogan { font-family: var(--serif); font-size: 1.4375rem; line-height: 1.12; font-weight: 400; margin: 0; text-wrap: balance; }
 .al-slogan i { color: var(--accent); }
-.al-lead { display: none; font-size: 16px; line-height: 1.6; color: var(--text-sub); max-width: 440px; margin: 0; }
+.al-lead { display: none; font-size: 1rem; line-height: 1.6; color: var(--text-sub); max-width: 440px; margin: 0; }
 
 /* Срез ножницами: лист героя выходит за край двумя слоями (authCut.ts), без размытия и тени. */
 .al-cut { position: absolute; display: block; pointer-events: none; }
@@ -37,41 +37,41 @@
 
 .al-side { flex: 1 1 auto; display: flex; justify-content: center; padding: 30px 16px calc(32px + var(--safe-bottom)); min-width: 0; }
 .al-form { width: 100%; max-width: 440px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
-.al-title { font-family: var(--serif); font-size: 28px; line-height: 1.1; font-weight: 400; margin: 0; }
-.al-sub { font-size: 15px; color: var(--text-sub); line-height: 1.5; margin: 0 0 6px; text-wrap: pretty; }
+.al-title { font-family: var(--serif); font-size: 1.75rem; line-height: 1.1; font-weight: 400; margin: 0; }
+.al-sub { font-size: 0.9375rem; color: var(--text-sub); line-height: 1.5; margin: 0 0 6px; text-wrap: pretty; }
 
 /* Кнопка входа — ds-btn ds-btn--lg; здесь только раскладка: во всю колонку, знак слева. */
 .ds-btn.al-btn-main { display: flex; justify-content: flex-start; gap: 14px; padding: 0 20px; min-width: 0; box-sizing: border-box; width: 100%; text-decoration: none; }
 .al-ico { width: 28px; height: 28px; display: grid; place-items: center; flex-shrink: 0; }
-.al-vk { background: #0077FF; color: #fff; border-radius: 7px; font-size: 11px; font-weight: 700; }
-.al-ya { background: #FC3F1D; color: #fff; border-radius: 50%; font-size: 15px; font-weight: 700; }
-.al-max { background: linear-gradient(135deg, #3D7BFF, #8A3FFC); color: #fff; border-radius: 9px; font-size: 14px; font-weight: 700; }
+.al-vk { background: #0077FF; color: #fff; border-radius: 7px; font-size: 0.6875rem; font-weight: 700; }
+.al-ya { background: #FC3F1D; color: #fff; border-radius: 50%; font-size: 0.9375rem; font-weight: 700; }
+.al-max { background: linear-gradient(135deg, #3D7BFF, #8A3FFC); color: #fff; border-radius: 9px; font-size: 0.875rem; font-weight: 700; }
 .al-max-step { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
 .al-max-step .ds-btn.al-btn-main { justify-content: center; }
-.al-code { font: 700 28px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 2px; text-align: center; color: var(--text); }
+.al-code { font: 700 1.75rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 2px; text-align: center; color: var(--text); }
 .al-ticket { background: oklch(0.95 0.015 var(--h)); border-radius: 16px; padding: 6px 14px; }
 .al-ticket:empty { display: none; }
 .al-alert { width: 100%; }
 
 .al-linkbtn {
   background: none; border: 0; padding: 0; min-height: 44px; display: inline-flex; align-items: center; align-self: flex-start;
-  color: var(--text-sub); font: 13px var(--sans); text-decoration: underline; cursor: pointer;
+  color: var(--text-sub); font: 0.8125rem var(--sans); text-decoration: underline; cursor: pointer;
 }
-.al-check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; font-size: 14px; line-height: 1.5; color: var(--text); cursor: pointer; }
+.al-check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; font-size: 0.875rem; line-height: 1.5; color: var(--text); cursor: pointer; }
 .al-check input { flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .al-check a { color: inherit; text-decoration: underline; }
 .ds-btn.al-btn-main.al-btn-off { opacity: 0.45; cursor: not-allowed; }
-.al-note { color: var(--text-sub); font-size: 12px; line-height: 1.7; margin: 0; }
+.al-note { color: var(--text-sub); font-size: 0.75rem; line-height: 1.7; margin: 0; }
 .al-note a, .al-foot a { color: inherit; text-decoration: underline; }
 /* Мелкий текст под формой свёрнут: видна строка-суть или вопрос, полный текст — по тапу; сводка — тап-цель 44. */
 .al-consent { display: flex; flex-direction: column; }
 .al-more > .al-note + .al-note { margin-top: 8px; }
 .al-more-sum {
   display: inline-flex; align-items: center; min-height: 44px; list-style: none; cursor: pointer;
-  color: var(--text-sub); font: 12px var(--sans); text-decoration: underline;
+  color: var(--text-sub); font: 0.75rem var(--sans); text-decoration: underline;
 }
 .al-more-sum::-webkit-details-marker { display: none; }
-.al-foot { font-size: 13px; color: var(--text-sub); margin: 0; }
+.al-foot { font-size: 0.8125rem; color: var(--text-sub); margin: 0; }
 .al-foot--center { text-align: center; }
 .al-foot--center .al-linkbtn { align-self: auto; }
 .ds-btn.al-submit { width: 100%; }
@@ -82,30 +82,30 @@
 .al-expired { align-self: flex-start; flex: 1 1 auto; width: 100%; min-width: 0; display: flex; }
 
 /* 2FA */
-.al-2fa-title { font-family: var(--serif); font-size: 28px; line-height: 1.1; font-weight: 400; margin: 0; }
+.al-2fa-title { font-family: var(--serif); font-size: 1.75rem; line-height: 1.1; font-weight: 400; margin: 0; }
 .al-cells { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .al-cell {
   height: 56px; border-radius: 12px; background: var(--surface); border: 1.5px solid var(--line-input);
-  display: grid; place-items: center; font-family: var(--serif); font-size: 26px;
+  display: grid; place-items: center; font-family: var(--serif); font-size: 1.625rem;
 }
 /* Настоящий input прозрачный, outline снят глобально: фокус поля видно только по активной ячейке — кольцо
    лишь пока поле в фокусе; без фокуса активная ячейка не выделена (ревью b26, доступность). */
 .al-cells:focus-within .al-cell.is-active { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 2px; }
 .al-cells-input {
-  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px;
+  position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 1rem;
   border: 0; background: none; cursor: text;
 }
 
 @media (max-width: 359px) {
   .al-hero-art { width: 104px; }
-  .al-slogan { font-size: 21px; }
+  .al-slogan { font-size: 1.3125rem; }
   .ds-btn.al-btn-main { gap: 10px; padding: 0 14px; }
 }
 @media (min-width: 600px) and (max-width: 1023px) {
   .al-hero { padding-left: 32px; padding-right: 32px; }
   .al-hero-art { width: 168px; }
   .al-2fa .al-hero-art { width: 72px; }
-  .al-slogan { font-size: 28px; }
+  .al-slogan { font-size: 1.75rem; }
 }
 
 /* Разворот: герой слева во всю высоту, срез бумаги сбоку, форма по центру справа. */
@@ -118,14 +118,14 @@
   .al-root.al-2fa { grid-template-columns: 340px minmax(0, 1fr); }
   .al-2fa .al-hero { padding-left: 40px; padding-right: 40px; }
   .al-2fa .al-hero-art { width: 176px; } /* у Limits поля внутри холста: слот 176 — сам знак ~120px (контрольное ревью: был ~81) */
-  .al-slogan { font-size: 44px; line-height: 1.06; }
+  .al-slogan { font-size: 2.75rem; line-height: 1.06; }
   .al-lead { display: block; }
   .al-cut--bottom { display: none; }
   .al-cut--right { display: block; }
   .al-side { align-items: safe center; padding: 48px 56px 48px 80px; }
   .al-side > .al-form { margin-block: auto; } /* безопасное центрирование: высокая форма — с верха */
-  .al-title { font-size: 40px; }
-  .al-2fa-title { font-size: 32px; }
+  .al-title { font-size: 2.5rem; }
+  .al-2fa-title { font-size: 2rem; }
 }
 
 /* Куки-баннер (CookieBanner, index.css — фиксирован снизу) закрывал на входе кнопки ВК и «Показать код

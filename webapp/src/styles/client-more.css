@@ -26,7 +26,7 @@
 .cm-crisis .ds-list-title, .cm-crisis .ds-chev { color: inherit; }
 /* Компьютер: кризисный вход — контурная кнопка (вид до #907). */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .cm-group .ds-list-title { font-size: 16px; }
+  .cm-group .ds-list-title { font-size: 1rem; }
   .cm-body > .cm-crisis { justify-content: center; min-height: 48px; }
   .cm-body > .cm-crisis .ds-chev { display: none; }
   /* Список и кризисная кнопка — колонкой 720 у левого края рамки; на 1344 стрелка уезжала от текста (#925). */

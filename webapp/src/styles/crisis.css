@@ -9,13 +9,13 @@
   display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding-top: 10px;
   border-top: 1px solid var(--panel-line);
 }
-.cr-line { margin: 0; font-size: 14.5px; line-height: 44px; color: var(--text); }
+.cr-line { margin: 0; font-size: 0.90625rem; line-height: 2.75rem; color: var(--text); }
 .cr-112 {
   display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
   box-sizing: border-box; padding: 0 4px; margin-left: 2px; vertical-align: middle;
-  color: var(--accent); font: 700 17px/1 var(--sans); text-decoration: underline; text-underline-offset: 3px;
+  color: var(--accent); font: 700 1.0625rem/1 var(--sans); text-decoration: underline; text-underline-offset: 3px;
 }
-.cr-text { margin: 0; max-width: 60ch; font-size: 14px; line-height: 1.55; color: var(--text-sub); }
+.cr-text { margin: 0; max-width: 60ch; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
 
 /* Лист контактов: «Закрыть» — второстепенной во всю ширину, сразу под карточкой. Поверх «Важного о
    самопомощи» (cr-sheet--fill) на телефоне лист не ниже родителя (~78% высоты), иначе его край торчал
@@ -56,7 +56,7 @@
 .cr-row:hover { background: oklch(0.895 0.04 var(--h)); }
 .cr-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: var(--r-16); }
 .cr-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.cr-row .ds-list-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.cr-row .ds-list-title { font-size: 0.9375rem; font-weight: 700; color: var(--text); }
 .cr-row .ds-sub { color: var(--text-sub); }
 .cr-row .ds-chev { color: var(--text-sub); }
 /* Раскрыто: шеврон вниз, контакты — на том же листе под строкой. */
