@@ -1,7 +1,8 @@
 // Свободные слоты записи — одна механика на оба входа (правило №3): визитка
 // (BookingPicker, страницы / и /book) и запись клиента («Мой терапевт» →
 // ClientBookingSheet). Источник — GET /api/booking/slots (`load` от вызывающего).
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useAsyncData } from '../hooks/useAsyncData';
 import { localDayKey } from './clientTimeZone';
 import { retryOnce } from './retryOnce';
 import { isCalendarUnavailable } from './calendarUnavailable';
@@ -39,23 +40,19 @@ export interface BookingSlotsState<T> {
 export function useBookingSlots<T extends SlotLike>(
   load: () => Promise<T[]>,
 ): BookingSlotsState<T> {
-  const [state, setState] = useState<BookingSlotsState<T>>({
+  const fetchSlots = useCallback(
+    (): Promise<BookingSlotsState<T>> =>
+      retryOnce(load).then(
+        (raw) => ({ slots: uniqueSlots(raw), failed: false }),
+        (e: unknown) => ({
+          slots: null,
+          failed: isCalendarUnavailable(e) ? 'calendar' : 'error',
+        }),
+      ),
+    [load],
+  );
+  return useAsyncData<BookingSlotsState<T>>(fetchSlots, {
     slots: null,
     failed: false,
-  });
-  useEffect(() => {
-    let alive = true;
-    retryOnce(load)
-      .then((raw) => {
-        if (alive) setState({ slots: uniqueSlots(raw), failed: false });
-      })
-      .catch((e: unknown) => {
-        const failed = isCalendarUnavailable(e) ? 'calendar' : 'error';
-        if (alive) setState({ slots: null, failed });
-      });
-    return () => {
-      alive = false;
-    };
-  }, [load]);
-  return state;
+  }).data;
 }

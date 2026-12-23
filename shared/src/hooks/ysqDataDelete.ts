@@ -17,7 +17,8 @@
 // состояние «спросили → удаляем → ошибка» — одно, `useYsqDataDelete`, и
 // видимость кнопки — одна, `useHasYsqData`.
 import { readLocal } from '../utils/safeLocalStorage';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { idle, useAsyncData } from './useAsyncData';
 import { YSQ_PROGRESS_KEY, YSQ_RESULT_KEY } from './ysqStorageKeys';
 import { clearYsqProgress, clearYsqResult } from './ysqProgressStore';
 import { useConfirmedAction } from './useConfirmedAction';
@@ -58,13 +59,10 @@ export interface YsqDataPresenceApi {
  */
 export function useHasYsqData(api: YsqDataPresenceApi): boolean {
   const [local] = useState(hasLocalYsqData);
-  const [server, setServer] = useState(false);
-
-  useEffect(() => {
-    if (local) return;
-    let alive = true;
+  const load = useCallback((): Promise<boolean> => {
+    if (local) return idle();
     // Каждый ответ — отдельное свидетельство: сбой одного не прячет другое.
-    void Promise.allSettled([
+    return Promise.allSettled([
       Promise.resolve().then(() => api.getYsqHistory()),
       Promise.resolve().then(() => api.getYsqProgress()),
     ]).then(([history, progress]) => {
@@ -73,12 +71,10 @@ export function useHasYsqData(api: YsqDataPresenceApi): boolean {
         Array.isArray(history.value) &&
         history.value.length > 0;
       const hasProgress = progress.status === 'fulfilled' && !!progress.value;
-      if (alive) setServer(hasHistory || hasProgress);
+      return hasHistory || hasProgress;
     });
-    return () => {
-      alive = false;
-    };
   }, [api, local]);
+  const { data: server } = useAsyncData(load, false);
 
   return local || server;
 }

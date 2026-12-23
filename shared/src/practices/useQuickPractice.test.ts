@@ -108,3 +108,23 @@ describe('useQuickPractice — complete()', () => {
     expect(result.current.completed).toBe(false);
   });
 });
+
+describe('useQuickPractice — поздний GET', () => {
+  it('GET, доехавший после записи, не откатывает счётчик из POST', async () => {
+    let resolveGet!: (v: unknown) => void;
+    mockApi.getPracticeSessions.mockReturnValue(
+      new Promise((r) => {
+        resolveGet = r;
+      }),
+    );
+    mockApi.recordPracticeSession.mockResolvedValue({ ok: true, count: 3 });
+    const { result } = renderHook(() => useQuickPractice('stop', fakeApi));
+
+    await act(async () => {
+      result.current.complete();
+    });
+    await act(async () => resolveGet({ breathing: 0, grounding: 0, stop: 2 }));
+
+    expect(result.current.count).toBe(3);
+  });
+});

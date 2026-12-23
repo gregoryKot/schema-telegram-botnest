@@ -1,11 +1,7 @@
-// Одна механика — один хук (правило CLAUDE.md): три быстрые практики «Здесь
-// и сейчас» (дыхание/заземление/«Стоп») читают и пишут свой счётчик
-// прохождений через один общий хук, а не копипастят fetch-логику по экранам.
-// Жил в удалённом мини-аппе и импортировал `../api`
-// напрямую; при переносе раздела на сайт переехал в shared, а площадочный
-// api приходит инъекцией — как getHealthyPhrase в usePhraseShareCard
-// (правило №3: один источник, транспорт у каждого фронтенда свой).
-import { useCallback, useEffect, useRef, useState } from 'react';
+// Одна механика — один хук: быстрые практики (дыхание/заземление/«Стоп») читают и пишут
+// свой счётчик здесь; площадочный api приходит инъекцией.
+import { useCallback, useRef, useState } from 'react';
+import { useAsyncData } from '../hooks/useAsyncData';
 import type { QuickPracticeId } from './quickPractices';
 
 /** Срез api площадки, нужный быстрым практикам. Ссылки обязаны быть
@@ -33,24 +29,25 @@ export function useQuickPractice(
   id: QuickPracticeId,
   api: QuickPracticeApi,
 ): UseQuickPracticeResult {
-  const [count, setCount] = useState<number | null>(null);
+  const load = useCallback(
+    (): Promise<number | null> =>
+      api
+        .getPracticeSessions()
+        .then((counts) => counts[id])
+        .catch((e: unknown) => {
+          console.error('getPracticeSessions failed', e); // count = null, не 0
+          throw e;
+        }),
+    [id, api],
+  );
+  const { data: loaded } = useAsyncData<number | null>(load, null);
+  // Ответ POST главнее: GET, доехавший позже записи, не откатывает счётчик.
+  const [saved, setSaved] = useState<number | null>(null);
+  const count = saved ?? loaded;
   const [completed, setCompleted] = useState(false);
   // Флаг «запрос уже в пути или уже удался» — защита от повторной отправки
   // при повторных вызовах complete() в рамках одного открытия практики.
   const sentRef = useRef(false);
-
-  useEffect(() => {
-    let ignore = false;
-    api
-      .getPracticeSessions()
-      .then((counts) => {
-        if (!ignore) setCount(counts[id]);
-      })
-      .catch((e) => console.error('getPracticeSessions failed', e)); // count = null, не 0
-    return () => {
-      ignore = true;
-    };
-  }, [id, api]);
 
   const complete = useCallback(() => {
     if (sentRef.current) return;
@@ -58,7 +55,7 @@ export function useQuickPractice(
     api
       .recordPracticeSession(id)
       .then((res) => {
-        setCount(res.count); // read-after-write: берём число из ответа
+        setSaved(res.count); // read-after-write: берём число из ответа
         setCompleted(true);
       })
       .catch(() => {
