@@ -49,6 +49,9 @@ const FALLBACK_SCAN_EXT = ['.css', '.ts', '.tsx'];
 // список короткий намеренно, «на будущее» сюда не пишут (крючок без
 // установщика — мёртвая косвенность, так был убран --modal-width).
 export const FALLBACK_ALLOW = [
+  // webapp/src/hooks/useVisualViewportHeight.ts — клавиатура и видимая высота на подложке листа/диалога.
+  '--kb',
+  '--vvh',
   // webapp/src/components/exercises/ChildhoodWheelEx.tsx — цвет потребности
   // на дорожке колеса, ставится на каждую строку своим.
   '--c-color',

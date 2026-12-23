@@ -95,8 +95,7 @@ export function InfoModal({ title, children, onClose }: { title: string; childre
   // Вложенный уровень над листом настроек: «Назад» закрывает только окно (QA 2026-11, C-З2).
   const goBack = useHistorySheet(onClose);
   // Окно — диалог: фокус внутрь, Tab не уходит в лист под ним, при закрытии фокус возвращается на вызвавшую кнопку.
-  const a11y = useDialogA11y();
-  const viewport = useSheetViewportVars();
+  const a11y = useDialogA11y(), viewport = useSheetViewportVars();
   const titleId = useId();
   const close = () => goBack();
   return (
@@ -107,8 +106,7 @@ export function InfoModal({ title, children, onClose }: { title: string; childre
         {/* glue: предлог не висит в конце строки («Данные и / конфиденциальность») */}
         <h2 id={titleId} className="dialog-title st-modal-title">{glue(title)}</h2>
         {children}
-        {/* Закрыть можно было только кликом мимо или Escape — у «Сводки для
-            терапевта» и пояснений не было кнопки (QA 2026-11, М11). */}
+        {/* Кнопка обязательна: без неё у пояснений оставались только клик мимо и Escape. */}
         <button type="button" className="ds-link st-act st-modal-close" onClick={close}>
           Закрыть
         </button>
