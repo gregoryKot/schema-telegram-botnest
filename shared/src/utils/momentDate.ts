@@ -20,6 +20,7 @@
 import { isCalendarDate } from './calendarDate';
 import { calendarAgoLabel } from './calendarAgo';
 import { fmtDate, localDateStr, todayStr } from './format';
+import { formatClock } from './dateText';
 
 /**
  * `YYYY-MM-DD` строки в её собственной системе координат: календарный день
@@ -67,8 +68,5 @@ export function momentTime(value: string): string {
   if (isCalendarDate(value)) return '';
   const ms = Date.parse(value);
   if (Number.isNaN(ms)) return '';
-  return new Date(ms).toLocaleTimeString('ru-RU', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return formatClock(ms);
 }

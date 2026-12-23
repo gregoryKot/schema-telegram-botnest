@@ -10,7 +10,7 @@
 // `--err` есть только на сайте, поэтому его здесь нет).
 import type { CSSProperties } from 'react';
 import { humanizeThrown } from '../api/humanizeError';
-
+import { formatClock, formatMoment } from '../utils/dateText';
 export type SaveStatus = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
 
 interface Props {
@@ -28,7 +28,7 @@ export function formatSavedAt(savedAt?: Date | string | null): string | null {
   if (!savedAt) return null;
   const d = savedAt instanceof Date ? savedAt : new Date(savedAt);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  return formatClock(d);
 }
 
 /**
@@ -44,7 +44,7 @@ export function savedAtLabel(
   const d = savedAt instanceof Date ? savedAt : new Date(savedAt);
   const sameDay = d.toDateString() === now.toDateString();
   if (sameDay) return `в ${time}`;
-  const day = d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+  const day = formatMoment(d, { day: 'numeric', month: 'short' });
   return `${day}, ${time}`;
 }
 

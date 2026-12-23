@@ -1,6 +1,6 @@
 import { avgBarPct, countActiveInHistory, type SchemaInfo, type YsqHistoryEntry } from '../../hooks/useYsqTest';
 import { GlyphChevron } from '../exercises/ExGlyphs';
-
+import { formatMoment } from '../../../../shared/src/utils/dateText';
 /** Свёрнутый список неактивных схем с мини-барами («на грани» — тёплым); раскрытие — SVG-шевроном, не ▼. */
 export function YsqInactiveList({ schemas, scores, expanded, onToggle }: {
   schemas: SchemaInfo[];
@@ -38,7 +38,7 @@ export function YsqHistory({ history }: { history: YsqHistoryEntry[] }) {
         const active = countActiveInHistory(entry);
         const prev = history[idx + 1];
         const delta = prev ? active - countActiveInHistory(prev) : null;
-        const date = new Date(entry.completedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+        const date = formatMoment(new Date(entry.completedAt), { day: 'numeric', month: 'short', year: 'numeric' });
         return (
           <div key={entry.id} className={`ss-hist${idx === 0 ? ' is-now' : ''}`}>
             <span className="ds-dot" />

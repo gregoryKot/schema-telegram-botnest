@@ -2,6 +2,7 @@
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { isRated } from '../../../../shared/src/needs/ratingRecord';
 import { dateStringParts, shiftCalendarDay } from '../../../../shared/src/utils/calendarDate';
+import { MONTHS_SHORT_NOMINATIVE } from '../../../../shared/src/utils/dateText';
 
 export const HEAT_WEEKS = 18;
 /** Ширина, до которой кабинет считается телефонным (синхронно с @media в css). */
@@ -12,7 +13,6 @@ const HEAT_MIN_CELL = 18;
 const HEAT_GAP = 3;
 // Поля вокруг сетки на телефоне: поля страницы 2×16 + карточка 2×16 + рамка 2 + колонка подписей дней 22.
 const HEAT_PHONE_CHROME = 88;
-export const MONTH_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 
 /** Уровень дня 0..3 по числу оценённых потребностей: 0 — нет записи, 1 — 1–2, 2 — 3–4, 3 — 5 и больше. */
 export function dayLevel(ratings: Record<string, number> | null | undefined): number {
@@ -63,7 +63,7 @@ export function monthLabels(weeks: HeatCell[][]): string[] {
   let prev = -1;
   return weeks.map(week => {
     const month = Number(week[0].dateStr.slice(5, 7)) - 1;
-    const label = month !== prev ? MONTH_SHORT[month] : '';
+    const label = month !== prev ? MONTHS_SHORT_NOMINATIVE[month] : '';
     prev = month;
     return label;
   });

@@ -9,6 +9,7 @@
 // (там своя копия словаря городов из-за tsconfig.build.json, см. комментарий
 // в src/booking/client-timezone-names.ts).
 import { cityLabel, deviceTimeZone } from '../utils/timeZoneNames';
+import { formatClock, formatMoment } from '../utils/dateText';
 
 const MSK = 'Europe/Moscow';
 
@@ -100,21 +101,12 @@ export function localDayLabel(
     key === localDayKey(new Date(now.getTime() + 86_400_000).toISOString(), tz)
   )
     return 'Завтра';
-  return new Intl.DateTimeFormat('ru-RU', {
-    timeZone: tz,
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(iso));
+  return formatMoment(new Date(iso), { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 /** «19:00» — время слота в зоне `tz`. */
 export function localTimeLabel(iso: string, tz: string): string {
-  return new Intl.DateTimeFormat('ru-RU', {
-    timeZone: tz,
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(new Date(iso));
+  return formatClock(new Date(iso), tz);
 }
 
 /** «19:00» по Москве — используется и как «второе» время под выбранным слотом. */
