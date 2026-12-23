@@ -4,6 +4,8 @@
 // логика под тестами потребителей: parse-случаи в quickActionPrefs.test.ts
 // и quickActionOrder.test.ts.
 
+import { readLocal, removeLocal, writeLocal } from './safeLocalStorage';
+
 /** Битый JSON/не-массив/не-строки внутри → пустой список. */
 export function parseStringArray(raw: string | null): string[] {
   if (!raw) return [];
@@ -21,11 +23,11 @@ export function serializeStringArray(ids: string[]): string {
 }
 
 export function readStringArray(key: string): string[] {
-  return parseStringArray(localStorage.getItem(key));
+  return parseStringArray(readLocal(key));
 }
 
 /** Пустой список не хранится — ключ удаляется (дефолт читается как пусто). */
 export function writeStringArray(key: string, ids: string[]): void {
-  if (ids.length === 0) localStorage.removeItem(key);
-  else localStorage.setItem(key, serializeStringArray(ids));
+  if (ids.length === 0) removeLocal(key);
+  else writeLocal(key, serializeStringArray(ids));
 }

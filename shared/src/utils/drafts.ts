@@ -1,3 +1,4 @@
+import { readLocal } from './safeLocalStorage';
 import type { DiaryType } from '../types';
 
 export const DRAFT_KEYS: Record<DiaryType, string> = {
@@ -60,7 +61,7 @@ export function clearDraft(type: DiaryType) {
 }
 
 export function hasDraft(type: DiaryType): boolean {
-  return !!localStorage.getItem(DRAFT_KEYS[type]);
+  return !!readLocal(DRAFT_KEYS[type]);
 }
 
 export function formatDraftAge(iso: string): string {

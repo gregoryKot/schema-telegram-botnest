@@ -1,3 +1,4 @@
+import { readLocal, writeLocal } from './safeLocalStorage';
 import { localDateStr, todayStr } from './format';
 import type { DayHistory } from '../types';
 
@@ -9,11 +10,11 @@ export const celebratedKey = (day: string) => 'celebrated_' + day;
 
 // Единственный писатель семейства celebrated_<день>.
 export function isCelebrated(day: string): boolean {
-  return !!localStorage.getItem(celebratedKey(day));
+  return !!readLocal(celebratedKey(day));
 }
 
 export function markCelebrated(day: string): void {
-  localStorage.setItem(celebratedKey(day), '1');
+  writeLocal(celebratedKey(day), '1');
 }
 
 // Константы ниже заморожены при загрузке бандла: для экрана, который живёт

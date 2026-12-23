@@ -16,6 +16,7 @@
 // YsqDataDelete.tsx (подтверждение прямо в шторке). Вид у площадок свой,
 // состояние «спросили → удаляем → ошибка» — одно, `useYsqDataDelete`, и
 // видимость кнопки — одна, `useHasYsqData`.
+import { readLocal } from '../utils/safeLocalStorage';
 import { useEffect, useState } from 'react';
 import { YSQ_PROGRESS_KEY, YSQ_RESULT_KEY } from './ysqStorageKeys';
 import { clearYsqProgress, clearYsqResult } from './ysqProgressStore';
@@ -39,10 +40,7 @@ export function useYsqDataDelete(api: YsqDataDeleteApi, onDeleted: () => void) {
 
 /** Есть ли на этом устройстве что-то от теста. */
 export function hasLocalYsqData(): boolean {
-  return (
-    !!localStorage.getItem(YSQ_PROGRESS_KEY) ||
-    !!localStorage.getItem(YSQ_RESULT_KEY)
-  );
+  return !!readLocal(YSQ_PROGRESS_KEY) || !!readLocal(YSQ_RESULT_KEY);
 }
 
 export interface YsqDataPresenceApi {

@@ -1,3 +1,4 @@
+import { readLocal } from '../../../shared/src/utils/safeLocalStorage';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { api, type TherapyRelationInfo } from '../api';
 import { CHILDHOOD_DONE_KEY } from '../utils/storageKeys';
@@ -43,7 +44,7 @@ interface Props {
 export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenPlans, onOpenTracker, onOpenDiaries, onOpenSchema, refreshKey, onTasksChanged }: Props) {
   const tr = useTr();
   const phone = useIsMobile();
-  const childhoodDone = !!localStorage.getItem(CHILDHOOD_DONE_KEY);
+  const childhoodDone = !!readLocal(CHILDHOOD_DONE_KEY);
 
   const stats = useExerciseStats();
   const catalog = useCatalogCounts();

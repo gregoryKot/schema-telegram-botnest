@@ -1,4 +1,5 @@
 // Подписки экранов на локальное состояние YSQ (пишет их ysqProgressStore).
+import { readLocal } from '../utils/safeLocalStorage';
 import { useEffect, useReducer } from 'react';
 import { YSQ_PROGRESS_KEY, YSQ_RESULT_KEY } from './ysqStorageKeys';
 import { YSQ_PROGRESS_EVENT, YSQ_RESULT_EVENT } from './ysqProgressStore';
@@ -32,7 +33,7 @@ export function useYsqLocalState(): {
   const [, rerender] = useReducer((v: number) => v + 1, 0);
   useYsqProgressListener(rerender);
   return {
-    hasResult: !!localStorage.getItem(YSQ_RESULT_KEY),
-    hasProgress: !!localStorage.getItem(YSQ_PROGRESS_KEY),
+    hasResult: !!readLocal(YSQ_RESULT_KEY),
+    hasProgress: !!readLocal(YSQ_PROGRESS_KEY),
   };
 }
