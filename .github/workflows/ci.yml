@@ -198,6 +198,10 @@ jobs:
       # в не-тестовом коде — число не растёт (правило №9).
       - run: node scripts/check-type-escape-ratchet.mjs
         if: steps.scope.outputs.docs_only != 'true'
+      # Мёртвые экспорты: новых без не-тестового потребителя нет (правило №11).
+      # Здесь, а не в checks: разбору нужен пакет typescript (npm ci).
+      - run: node scripts/check-dead-exports.mjs
+        if: steps.scope.outputs.docs_only != 'true'
       # Храповик роботных конструкций (свип 2026-07, docs/VOICE.md): правила
       # голоса касались только статей, а «это не X, это Y», канцелярит и
       # слова-филлеры расползлись по всему user-facing тексту. Счётчик
