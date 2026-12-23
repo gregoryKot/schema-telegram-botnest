@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError } from '../../api';
 import { notifyTasksChanged, useTasksChanged } from '../../../../shared/src/tasks/tasksChanged';
 
@@ -8,15 +9,11 @@ import { notifyTasksChanged, useTasksChanged } from '../../../../shared/src/task
 let inflight: Promise<number[]> | null = null;
 
 export function useFormerTasks() {
-  const [ids, setIds] = useState<ReadonlySet<number>>(new Set());
-  const load = useCallback(
-    () => (inflight ??= Promise.resolve().then(() => api.getRemovableTaskIds()).finally(() => { inflight = null; }))
-      .then(list => setIds(new Set(Array.isArray(list) ? list : [])))
-      .catch((e: unknown) => reportClientError({ message: 'former tasks load failed', section: 'tasks.former', error: e })),
-    [],
-  );
-  useEffect(() => { void load(); }, [load]);
-  useTasksChanged(() => void load());
+  const fetcher = useCallback(() => (inflight ??= Promise.resolve().then(() => api.getRemovableTaskIds()).finally(() => { inflight = null; }))
+    .catch((e: unknown) => { reportClientError({ message: 'former tasks load failed', section: 'tasks.former', error: e }); throw e; }), []);
+  const { data, reload } = useAsyncData<number[]>(fetcher, []);
+  const ids: ReadonlySet<number> = useMemo(() => new Set(Array.isArray(data) ? data : []), [data]);
+  useTasksChanged(() => void reload());
   const remove = useCallback(
     (id: number) => api.removeFormerTherapistTask(id).then(notifyTasksChanged),
     [],

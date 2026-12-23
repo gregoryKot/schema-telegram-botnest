@@ -15,6 +15,7 @@ vi.mock('../../api', () => ({
     getProfile: vi.fn().mockResolvedValue({ ysq: { completedAt: null } }),
     trackEvent: vi.fn().mockResolvedValue(undefined),
   },
+  reportClientError: vi.fn(),
 }));
 const openPattern = vi.fn();
 vi.mock('../../sections/schemas/usePatternLayer', () => ({
@@ -62,6 +63,13 @@ describe('SelfMapOverlay', () => {
     renderOverlay();
     expect(screen.getAllByText('Карта себя').length).toBeGreaterThan(0);
     expect(screen.queryByText(/Черновик/)).toBeNull();
+  });
+
+  it('сбой загрузки — не вечный силуэт: ошибка и «Повторить»', async () => {
+    mockApi.getModeDiary.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([]);
+    renderOverlay();
+    fireEvent.click(await screen.findByRole('button', { name: 'Повторить' }));
+    await waitFor(() => expect(screen.getByText(/Черновик/)).toBeTruthy());
   });
 
   it('когда данные готовы — показывает саму карту', async () => {

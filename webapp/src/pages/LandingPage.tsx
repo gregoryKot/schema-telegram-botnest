@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { useAsyncData } from '../hooks/useAsyncData';
 import { api } from '../api';
 import { scrollIntoViewSafe } from '../../../shared/src/utils/scrollIntoView';
 import { PRACTICE_BOOKING_URL } from './landing/constants';
@@ -29,8 +30,7 @@ export function LandingPage() {
   // Запись скрыта, пока человек не нажал «Записаться» (или не пришёл по ссылке с #booking); bookTick — «прокрути и поставь фокус».
   const [bookingOpen, setBookingOpen] = useState(() => window.location.hash === '#booking');
   const [bookTick, setBookTick] = useState(0);
-  const [photo, setPhoto] = useState(AUTHOR_PHOTO);
-  useEffect(() => { api.getSiteContent().then((c) => { if (c.heroPhoto) setPhoto(c.heroPhoto); }).catch(() => {}); }, []);
+  const { data: photo } = useAsyncData(useCallback(() => api.getSiteContent().then((c) => c.heroPhoto || AUTHOR_PHOTO), []), AUTHOR_PHOTO);
   useEffect(() => {
     const onHash = () => {
       const hash = window.location.hash.slice(1);

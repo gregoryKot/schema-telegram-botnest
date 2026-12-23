@@ -1,8 +1,10 @@
 import { LineTabs } from './LineTabs';
 import { ReactFlow, ReactFlowProvider, Background, BackgroundVariant, Panel, useReactFlow } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useEffect, useState } from 'react';
-import { api, reportClientError, type ModeMapMeta, type ModeMapFull } from '../api';
+import { useState } from 'react';
+import { useAsyncData } from '../hooks/useAsyncData';
+import { fetchFirstMap, reportViewerFailure, type FirstMap } from './modeMap/fetchFirstMap';
+import { api, type ModeMapFull } from '../api';
 import { NODE_TYPES, EDGE_TYPES } from './modeMapRegistry';
 import { useViewerFit } from './modeMap/useViewerFit';
 import { ClientWheelProvider, type ClientModeMap } from './modeMap/ClientWheelProvider';
@@ -48,26 +50,22 @@ function ViewBtn({ children, onClick, active }: { children: React.ReactNode; onC
 export const ModeMapReadOnly = ({ map }: { map: ClientModeMap }) => (
   <ReactFlowProvider><ClientWheelProvider ratings={map.needRatings}><Canvas map={map} /></ClientWheelProvider></ReactFlowProvider>);
 
-const reportViewerFailure = (what: string, error: unknown) => reportClientError({ message: `mode map viewer: ${what} load failed`, section: 'modeMap.viewer', error });
-
 /** Read-only viewer of the client's own mode maps. */
 export function ModeMapViewer() {
   const tr = useTr();
-  const [maps, setMaps] = useState<ModeMapMeta[]>([]);
-  const [active, setActive] = useState<ClientModeMap | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: first, failed: listFailed } = useAsyncData<FirstMap | null>(fetchFirstMap, null);
+  const maps = first?.maps ?? [];
+  // Открытая тапом; пока не тапали — первая из списка.
+  const [picked, setPicked] = useState<ClientModeMap | null>(null);
+  const [pick, setPick] = useState<'idle' | 'loading' | 'done' | 'failed'>('idle');
+  const active = picked ?? first?.map ?? null;
+  const loading = pick === 'loading' || (first === null && !listFailed);
   // Сбой ≠ пусто: отказ списка — не «Карты режимов пока нет», отказ карты — не пустой холст.
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    api.listMyModeMaps()
-      .then(list => { setMaps(list); if (list.length) void select(list[0].id); else setLoading(false); }) // select ловит сбой сам
-      .catch((e: unknown) => { setFailed(true); setLoading(false); reportViewerFailure('list', e); });
-  }, []);
+  const failed = listFailed || pick === 'failed' || (pick === 'idle' && !!first?.mapFailed);
 
   async function select(id: number) {
-    setLoading(true);
-    setFailed(false);
-    try { setActive(await api.getMyModeMap(id)); } catch (e) { setFailed(true); reportViewerFailure('map', e); } finally { setLoading(false); }
+    setPick('loading');
+    try { setPicked(await api.getMyModeMap(id)); setPick('done'); } catch (e) { setPick('failed'); reportViewerFailure('map', e); }
   }
 
   if (!loading && !failed && maps.length === 0) {

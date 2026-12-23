@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { api } from '../../api';
 import type { AvailabilityRule, AdminBookingStatus } from '../../api';
 import { useAsyncData } from '../../hooks/useAsyncData';
+import { PaperAlert } from '../../components/paper/PaperAlert';
 import { card } from './shared';
 import { PriceRow } from './PriceRow';
 import { PricesManager } from './PricesManager';
@@ -14,7 +15,6 @@ import { ClientBookingLink } from './ClientBookingLink';
 export function BookingSection({ adminKey }: { adminKey: string }) {
   const fetcher = useCallback(() => api.adminListRules(adminKey), [adminKey]);
   const { data: rules, reload, failed } = useAsyncData<AvailabilityRule[]>(fetcher, []);
-
   return (
     <>
       <IntegrationStatus adminKey={adminKey} />
@@ -28,7 +28,6 @@ export function BookingSection({ adminKey }: { adminKey: string }) {
 }
 
 // ── Integration status ──────────────────────────────────────────────────────
-
 const StatusDot = ({ on }: { on: boolean }) => (
   <span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 9, marginRight: 7, background: on ? 'var(--ok)' : 'var(--warn)' }} />
 );
@@ -41,8 +40,9 @@ const StatusRow = ({ label, on, note, error }: { label: string; on: boolean; not
 );
 
 function IntegrationStatus({ adminKey }: { adminKey: string }) {
-  const [s, setS] = useState<AdminBookingStatus | null>(null);
-  useEffect(() => { api.adminStatus(adminKey).then(setS).catch(() => setS(null)); }, [adminKey]);
+  const fetcher = useCallback(() => api.adminStatus(adminKey), [adminKey]);
+  const { data: s, failed, retry } = useAsyncData<AdminBookingStatus | null>(fetcher, null, adminKey);
+  if (failed) return <section style={card}><PaperAlert title="Не удалось загрузить статус интеграций" sign="cup" onRetry={() => void retry()} /></section>;
   if (!s) return null;
   return (
     <section style={card}>
