@@ -249,7 +249,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **Не было храповика на `as unknown as`, non-null `!` и `eslint-disable` без пояснения** — `scripts/check-type-escape-ratchet.mjs` (не-тестовый код `src`, `webapp/src`, `shared/src`); на заведении 29 / 133 / 15; тест `type-escape-ratchet.spec.ts`.
+- ✅ **Не было храповика на `as unknown as`, non-null `!` и `eslint-disable` без пояснения** — `scripts/check-type-escape-ratchet.mjs` (не-тестовый код `src`, `webapp/src`, `shared/src`, `game/src`); на заведении 33 / 145 / 13; тест `type-escape-ratchet.spec.ts`.
 - ✅ **`express` не объявлен в зависимостях корня** — объявлен `^5.3.0` в `package.json`.
 - ✅ **Версия Node нигде не прибита** — Node 22 из `.nvmrc` (CI), `engines`, `Dockerfile`, `@types/node` 22; сверка — `src/test-support/gates/node-version.spec.ts`.
 - ✅ **Зависимости, мелочи** — убраны неиспользуемые devDeps, `@types/*` в devDependencies, верхние `permissions` в nightly, mutation-bot и prod-smoke; остаток — строкой выше.

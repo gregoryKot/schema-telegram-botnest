@@ -10,7 +10,7 @@ import { join } from 'path';
 
 const ROOT = join(import.meta.dirname, '..');
 const BASELINE_PATH = join(ROOT, 'scripts', 'type-escape-baseline.json');
-const TREES = ['src', 'webapp/src', 'shared/src'];
+const TREES = ['src', 'webapp/src', 'shared/src', 'game/src'];
 const TEST_FILE = /(\.(spec|test|e2e-spec)\.|\.(spec|test)-helpers?\.|(^|\/)test-support\/)/;
 const LABELS = {
   asUnknownAs: '`as unknown as`',
@@ -46,26 +46,50 @@ function listFiles() {
     .filter((p) => /\.tsx?$/.test(p) && !TEST_FILE.test(p) && existsSync(join(ROOT, p)));
 }
 
-const DIRECTIVE = /^\s*(?:\{\s*)?(?:.*?)(?:\/\/|\/\*)\s*eslint-disable(?:-next-line|-line)?\b(.*)$/;
-const COMMENT_LINE = /^\s*(?:\/\/|\/\*|\*|\{\s*\/\*)/;
+const DIRECTIVE = /^(?:\/\/|\/\*)\s*eslint-disable(?:-next-line|-line)?\b/;
 
-function bareDisables(lines) {
-  const found = [];
-  lines.forEach((line, i) => {
-    const m = line.match(DIRECTIVE);
-    if (!m || /\s--\s+\S/.test(m[1])) return;
-    const above = lines[i - 1] ?? '';
-    if (COMMENT_LINE.test(above) && !/eslint-disable|eslint-enable/.test(above)) return;
-    found.push(i + 1);
-  });
-  return found;
+/** Только настоящие комментарии: «//» внутри строки или текста JSX сюда не попадает. */
+function comments(source, text) {
+  const found = new Map();
+  const visit = (node) => {
+    // SyntaxList начинается там же, где его первый ребёнок, в том числе JsxText.
+    if (node.kind !== ts.SyntaxKind.JsxText && node.kind !== ts.SyntaxKind.SyntaxList) {
+      for (const get of [ts.getLeadingCommentRanges, ts.getTrailingCommentRanges])
+        for (const r of get(text, node.pos) ?? []) found.set(r.pos, r);
+    }
+    node.getChildren(source).forEach(visit);
+  };
+  visit(source);
+  const lineOf = (pos) => source.getLineAndCharacterOfPosition(pos).line;
+  return [...found.values()].map((r) => ({
+    text: text.slice(r.pos, r.end),
+    start: lineOf(r.pos),
+    end: lineOf(r.end),
+    // Комментарий на своей строке (в JSX — после `{`), а не хвост строки с кодом.
+    own: /^\s*\{?\s*$/.test(text.slice(text.lastIndexOf('\n', r.pos) + 1, r.pos)),
+  }));
+}
+
+function bareDisables(source, text) {
+  const all = comments(source, text);
+  const above = new Map(all.filter((c) => c.own).map((c) => [c.end, c]));
+  return all
+    .filter((c) => DIRECTIVE.test(c.text) && !/\s--\s+\S/.test(c.text))
+    .filter((c) => {
+      for (let p = above.get(c.start - 1); p; p = above.get(p.start - 1)) {
+        if (/eslint-(?:disable|enable)/.test(p.text)) return true;
+        if (/\p{L}/u.test(p.text)) return false;
+      }
+      return true;
+    })
+    .map((c) => c.start + 1);
 }
 
 function scan(file) {
   const text = readFileSync(join(ROOT, file), 'utf8');
   const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
-  const hits = { asUnknownAs: [], nonNull: [], bareDisable: bareDisables(text.split('\n')) };
+  const hits = { asUnknownAs: [], nonNull: [], bareDisable: bareDisables(source, text) };
   const line = (node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
   const visit = (node) => {
     if (ts.isNonNullExpression(node)) hits.nonNull.push(line(node));

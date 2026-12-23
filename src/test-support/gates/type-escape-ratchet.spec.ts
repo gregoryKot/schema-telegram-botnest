@@ -37,6 +37,7 @@ describe('check-type-escape-ratchet.mjs', () => {
   });
 
   it('пояснение, строки, `!==`, `!:` и тестовые файлы не считаются — exit 0', () => {
+    const escape = 'const a = b as unknown as string;\nconst d = e!;\n';
     const res = gate({
       'src/a.ts': [
         '// eslint-disable-next-line no-console -- отладочный вывод',
@@ -44,14 +45,51 @@ describe('check-type-escape-ratchet.mjs', () => {
         '// Причина строкой выше.',
         '// eslint-disable-next-line no-console',
         "const s = 'x as unknown as y, z!';",
+        'const t = `',
+        '// eslint-disable-next-line',
+        '`;',
         'class A { b!: string; }',
         'const c = !s && s !== "";',
         '',
       ].join('\n'),
-      'src/a.spec.ts': 'const a = b as unknown as string;\nconst d = e!;\n',
-      'shared/src/test-support/x.ts': 'const d = e!;\n',
+      'webapp/src/b.tsx': [
+        'export const B = () => (',
+        '  <div>',
+        '    {/* Причина в два',
+        '        ряда без звёздочки. */}',
+        '    {/* eslint-disable-next-line no-alert */}',
+        '    <p>// eslint-disable</p>',
+        '  </div>',
+        ');',
+        '',
+      ].join('\n'),
+      'src/a.spec.ts': escape,
+      'src/a.test.ts': escape,
+      'src/a.e2e-spec.ts': escape,
+      'src/a.test-helpers.ts': escape,
+      'shared/src/test-support/x.ts': escape,
     });
     expect(res.stdout).toContain('(без роста)');
     expect(res.status).toBe(0);
+  });
+
+  it.each([
+    ['директива в блоке со второй строки', '/*\n eslint-disable\n*/'],
+    [
+      'пустой комментарий выше — не причина',
+      '// ----\n// eslint-disable-next-line',
+    ],
+    [
+      'хвостовой комментарий соседа — не причина',
+      'a(); // вызов\n// eslint-disable-next-line',
+    ],
+  ])('%s — считается', (_name, code) => {
+    const res = gate({ 'game/src/a.ts': `${code}\nb();\n` });
+    expect(res.stderr).toContain('без пояснения — 0 → 1');
+  });
+
+  it('файл, похожий на тестовый по имени, считается', () => {
+    const res = gate({ 'src/contest.ts': 'const d = e!;\n' });
+    expect(res.status).toBe(1);
   });
 });
