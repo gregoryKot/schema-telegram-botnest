@@ -3,9 +3,10 @@ import type { PrismaService } from '../prisma/prisma.service';
 export interface CrisisMetrics {
   shown: number;
   hotlineTapped: number;
-  /** То же, но из формы записи на консультацию (surface = booking); bot — текст боту. */
+  /** То же, но из формы записи на консультацию (surface = booking); bot, max — текст боту. */
   booking: { shown: number; hotlineTapped: number };
   bot: { shown: number };
+  max: { shown: number };
 }
 
 const BOOKING_SURFACE = 'booking';
@@ -27,18 +28,26 @@ export async function countCrisis(
         ...(surface && { meta: { path: ['surface'], equals: surface } }),
       },
     });
-  const [shown, hotlineTapped, bookingShown, bookingTapped, botShown] =
-    await Promise.all([
-      ev('crisis_card_shown'),
-      ev('crisis_hotline_tapped'),
-      ev('crisis_card_shown', BOOKING_SURFACE),
-      ev('crisis_hotline_tapped', BOOKING_SURFACE),
-      ev('crisis_card_shown', 'bot'),
-    ]);
+  const [
+    shown,
+    hotlineTapped,
+    bookingShown,
+    bookingTapped,
+    botShown,
+    maxShown,
+  ] = await Promise.all([
+    ev('crisis_card_shown'),
+    ev('crisis_hotline_tapped'),
+    ev('crisis_card_shown', BOOKING_SURFACE),
+    ev('crisis_hotline_tapped', BOOKING_SURFACE),
+    ev('crisis_card_shown', 'bot'),
+    ev('crisis_card_shown', 'max'),
+  ]);
   return {
     shown,
     hotlineTapped,
     booking: { shown: bookingShown, hotlineTapped: bookingTapped },
     bot: { shown: botShown },
+    max: { shown: maxShown },
   };
 }

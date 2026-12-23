@@ -76,7 +76,7 @@
 | `HEALTHY_ADULT_CHANNEL` | опциональна | nonEmpty | Telegram-канал (@username или -100…id) — без него площадка Telegram выключена. |
 | `HEALTHY_ADULT_MAX_CA` | опциональна | any | Перекрытие корневого сертификата для запросов в MAX — по умолчанию берётся из репозитория (assets/ca), переменная нужна только для смены без деплоя. |
 | `HEALTHY_ADULT_MAX_CHAT` | опциональна | nonEmpty | Id чата/канала MAX для публикации — без него площадка MAX выключена. |
-| `HEALTHY_ADULT_MAX_TOKEN` | опциональна | nonEmpty | Токен бота MAX — постит в канал И подписывает initData мини-аппа MAX (один бот на обе роли, см. CLAUDE.md). |
+| `HEALTHY_ADULT_MAX_TOKEN` | опциональна | nonEmpty | Токен бота MAX — постит в канал, подписывает initData мини-аппа MAX и даёт секрет вебхука входящих (один бот на все роли, см. CLAUDE.md). |
 | `HEALTHY_ADULT_PINTEREST_BOARD` | опциональна | nonEmpty | Id доски Pinterest — без него площадка Pinterest выключена. |
 | `HEALTHY_ADULT_PINTEREST_TOKEN` | опциональна | nonEmpty | Токен доступа Pinterest API. |
 | `HEALTHY_ADULT_THREADS_RELAY` | опциональна | url | Адрес ретранслятора Threads (Cloudflare Worker) — без него запросы идут напрямую в graph.threads.net (недоступен с российского хостинга). |
