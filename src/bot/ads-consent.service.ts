@@ -13,7 +13,8 @@ export const ADS_CONSENT_SOURCES: readonly AdsConsentSource[] = [
 ];
 
 /** service — о самом сервисе (не реклама), ads — реклама: только с согласием. */
-export type BroadcastKind = 'service' | 'ads';
+export const BROADCAST_KINDS = ['service', 'ads'] as const;
+export type BroadcastKind = (typeof BROADCAST_KINDS)[number];
 
 /** Фильтр адресатов рекламной рассылки: только давшие согласие. */
 export const ADS_AUDIENCE = { adsConsentAt: { not: null } } as const;

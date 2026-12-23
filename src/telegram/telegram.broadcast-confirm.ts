@@ -1,6 +1,7 @@
 // /broadcast в два шага: предпросмотр пишет BroadcastRun (pending); «Отправить»
 // переводит его в running условным UPDATE — повтор и рестарт не шлют дважды.
 import { Markup } from 'telegraf';
+import { BROADCAST_KINDS } from '../bot/ads-consent.service';
 import { isAdminSender } from '../utils/admin-alert';
 import { failCallback } from './callback-failure';
 import {
@@ -28,7 +29,7 @@ const KIND_TITLE = {
 
 export function registerBroadcast(d: BroadcastCmdDeps): void {
   registerBroadcastResume(d);
-  for (const kind of ['service', 'ads'] as const) {
+  for (const kind of BROADCAST_KINDS) {
     const cmd = BROADCAST_COMMAND[kind];
     d.bot.command(cmd, async (ctx) => {
       try {
