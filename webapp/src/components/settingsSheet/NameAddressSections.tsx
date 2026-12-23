@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { api, type UserSettings } from '../../api';
 import { useSetAddressForm, useTr } from '../../utils/addressForm';
 import { SField } from './ui';
@@ -13,6 +13,7 @@ export function NameSection({ value, onChange, displayName, onNameChanged, onSav
   const tr = useTr();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false); // отказ раньше не был виден
+  const errorId = useId();
   async function save() {
     const name = value.trim(); if (!name) return;
     setSaving(true); setError(false);
@@ -23,12 +24,13 @@ export function NameSection({ value, onChange, displayName, onNameChanged, onSav
     <SField id="s-name" title="Имя">
       <div className="st-row-name">
         <input className="ds-input" aria-label="Имя" value={value} onChange={e => onChange(e.target.value)}
-          placeholder={tr('Твоё имя', 'Ваше имя')} maxLength={50} />
+          placeholder={tr('Твоё имя', 'Ваше имя')} maxLength={50}
+          aria-invalid={error || undefined} aria-describedby={error ? errorId : undefined} />
         {value !== (displayName ?? '') && (
           <button className="ds-btn ds-btn--sm" disabled={saving || !value.trim()} onClick={save}>{saving ? '...' : 'Сохранить'}</button>
         )}
       </div>
-      {error && <div role="alert" className="st-err">Не удалось сохранить имя</div>}
+      {error && <div id={errorId} role="alert" className="st-err">Не удалось сохранить имя</div>}
     </SField>
   );
 }

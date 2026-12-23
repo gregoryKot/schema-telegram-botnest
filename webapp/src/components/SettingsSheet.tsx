@@ -63,7 +63,7 @@ export function SettingsSheet({ onClose, userRole, displayName, onNameChanged, o
   const therapy = useTherapyRelationSettings(userRole);
   const [pairShare, setPairShare] = useState<{ code: string; url: string } | null>(null);
   const pair = useSitePair(userRole, (code, url) => setPairShare({ code, url }));
-  const { visible: badgeOn, outcome, flashSaved, flashError: flashSaveError } = useSaveBadge(); // «Сохранено» раньше шло даже при отказе api
+  const { visible: badgeOn, outcome, shot, flashSaved, flashError: flashSaveError } = useSaveBadge(); // «Сохранено» раньше шло даже при отказе api
   const [editName, setEditName] = useState(displayName ?? '');
 
   useEffect(() => {
@@ -88,13 +88,13 @@ export function SettingsSheet({ onClose, userRole, displayName, onNameChanged, o
   const homeMode = homeIconMode();
   const navItems = settingsNav({ therapist: isTherapist, modeSwitch: !!canSwitchMode, homeIcon: !!homeMode });
 
-  const badge = <SaveBadge on={badgeOn} outcome={outcome} />;
+  const badge = <SaveBadge on={badgeOn} outcome={outcome} shot={shot} />;
 
   // Один корень листа и одна шапка на загрузку и готовый вид: фокус, поставленный useDialogA11y на
   // «← Закрыть», не теряется, когда силуэт сменяется содержимым. Подэкран — свой уровень (SubScreen).
   return (
     <>
-      <div {...dialogA11y} className="settings-overlay st-overlay">
+      <div {...dialogA11y} aria-label="Настройки" className="settings-overlay st-overlay">
         {settings && subView !== 'main' ? (
           <SettingsSubScreen key={subView} title={SUB_TITLES[subView]} badge={badge} onClose={closeSub}>
             {(done) => <SettingsSubView subView={subView as Exclude<SubView, 'main'>} settings={settings} patch={patch} onDone={done} />}

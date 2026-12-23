@@ -14,7 +14,7 @@ interface Props {
   /** Узкая шторка (по умолчанию ширину задаёт класс). */
   maxWidth?: number;
   /** Подпись окна для скринридера. */
-  label?: string;
+  label: string;
   children: ReactNode;
 }
 

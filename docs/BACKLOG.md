@@ -87,9 +87,6 @@
 - ⬜ **Счётчик «записей в дневниках» в Профиле упирается в 30 на дневник** — `webapp/src/sections/ProfileSection.tsx:79,87` считает длину трёх расшифрованных списков с `take: 30` (`src/bot/diary.service.ts`): у активного человека цифра занижена, а ради неё грузятся и расшифровываются три списка. Нужен серверный `count`.
 - ⬜ **Канал MAX: таймаут отправки уходит в повтор, возможен дубль сообщения** — `src/telegram/telegram.schedule-queue.max.ts:40-52`; у Telegram и push исход «неизвестен» помечает строку отправленной.
 - ⬜ **Заявка «стать терапевтом»: сбой загрузки статуса выглядит как «заявки нет»** — `webapp/src/pages/account/TherapistRequestSection.tsx:28` показывает форму, отправка получает 409.
-- ⬜ **Доступность: ошибки листа «Настройки» не объявляются и не привязаны к полю** — `webapp/src/components/settingsSheet/*`, 10 мест `st-err`, роль только у двух; нет `aria-invalid`/`aria-describedby`.
-- ⬜ **Доступность: сообщения-вспышки гаснут за 2,4–2,5 с и не озвучиваются** — `settingsSheet/SaveBadge.tsx` + `useSaveBadge.ts:12`, `PracticesScreen.tsx:48,104`, `pages/tests/QuizPage.tsx:23`: нет live-региона, ошибку не успеть прочесть.
-- ⬜ **Доступность: листы `role="dialog"` без имени** — `SettingsSheet.tsx:97`, `HistorySheet.tsx:53`, `DiariesOverlay.tsx:11`, панель `CommandPalette.tsx:110`.
 - ⬜ **Доступность: шрифты в px, системное увеличение не работает** — в CSS сайта 863 `font-size` в px и ни одного в rem, 37 мельче 12px (`index.css`, `history.css:31`, `schema-library.css:136`, `client-schemas.css:99`). Решение о переводе на rem — отдельной задачей с макетной проверкой.
 - ⬜ **Доступность, мелочи одним проходом** — поля с одним placeholder без подписи (28 мест: `DonatePage.tsx`, `SubscribeForm.tsx`, `PartnerSection.tsx:57`, `PlanSheet.tsx`); выбор без `aria-pressed` (`modeMap/ShapePicker.tsx`, `ModeMapEdgeEditor.tsx`, `ModeMapNodeEditor.tsx`, `SchemaInfoSheet.tsx:34`); `scrollIntoView({behavior:'smooth'})` мимо reduced-motion (`findInPage/pageRanges.ts:52`, `therapist/concept/ConceptExtraPanel.tsx:12`); `Skeleton.tsx` без текста «Загрузка»; кликабельные `li`/`section` без клавиатуры в разметке справочника (`therapist/guide/GuideCard.tsx:21`); `history/SparklineRow.tsx:25` без текстовой альтернативы.
 - ⬜ **Справочник: режимы названы не по словарю в «Зависимостях»** — `shared/src/schemaTherapy/guide/concerns/addictionsDual.ts:20`: «Параноидный Гиперконтролёр» и «Подвергшийся Жестокому Обращению Ребёнок» вместо «Подозрительный Гиперконтролёр» и «Покинутый / Подвергшийся Насилию Ребёнок»; из-за этого сверка связей их не видит, `suspicious_oc` нет в `modeIds` листа (№27, №30).
@@ -258,6 +255,9 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Доступность: ошибки листа «Настройки» объявляются и привязаны к полю** — `role="alert"`, `aria-invalid`/`aria-describedby`; тест `settingsSheet/errorsAnnounced.test.tsx`.
+- ✅ **Доступность: вспышки живут дольше и озвучиваются** — `FLASH_OK_MS`/`FLASH_ERR_MS` (4 и 8 с), `components/FlashNote.tsx`.
+- ✅ **Доступность: у листов есть имя** — гейт-тест `components/dialogNames.test.ts`, `label` у `BottomSheetShell` обязателен.
 - ✅ **Текущая серия для напоминаний и вех читала всю историю** — читает окно от 40 дней, дни оценок сворачивает база; тест — `bot.activity-streak.window.spec.ts`.
 - ✅ **`getTotalDaysFilled` грузил все даты ради `.length`** — `COUNT(DISTINCT)`; живой спек `test/raw-sql-live-streak.e2e-spec.ts`.
 - ✅ **Задания клиента у терапевта: без `take` и запрос на каждое задание** — открытых до 200, закрытых до 100; отметки и прогресс общими запросами (`streakProgressMany`).

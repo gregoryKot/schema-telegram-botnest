@@ -246,6 +246,7 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-badge--warn { background: var(--warn-bg); color: var(--warn-ink); }
 .ds-badge--accent { background: var(--accent); color: var(--on-accent); }
 .ds-badge--line { background: var(--line); color: var(--text-sub); }
+.ds-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ds-count { font-size: 11px; background: var(--line-input); border-radius: 8px; padding: 1px 6px; margin-left: 6px; color: var(--text-sub); }
 /* Аватар (components/Avatar.tsx) — буква serif в тонком кольце без заливки (#1674, В5): один вид везде, размер — класс места. */
 .ds-avatar {
