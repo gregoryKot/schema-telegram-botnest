@@ -12,7 +12,7 @@ import { RobokassaService } from '../booking/robokassa.service';
 import { assertPaymentAvailable } from '../booking/payment-guard';
 import { BookingNotifyService } from '../booking/booking-notify.service';
 import { encryptRecord, EncryptSchema } from '../utils/crypto';
-import { SubPeriod } from '../booking/booking.config';
+import { SUB_PERIODS, SubPeriod } from '../booking/booking.config';
 import { subPriceOrDefault } from './subscription-price';
 import { normalizeBaseUrl } from '../utils/url';
 import { randomUUID } from 'crypto';
@@ -89,7 +89,7 @@ export class SubscriptionService {
 
   async getOptions() {
     return Promise.all(
-      (['month', 'year'] as SubPeriod[]).map(async (p) => ({
+      SUB_PERIODS.map(async (p) => ({
         period: p,
         price: await this.getPrice(p),
       })),

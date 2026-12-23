@@ -3,7 +3,8 @@
  * null/undefined в БД = ещё не выбрана → показываем выбор при первом входе,
  * а до тех пор используем «ты» (историческое поведение).
  */
-export type AddressForm = 'ty' | 'vy';
+export const ADDRESS_FORMS = ['ty', 'vy'] as const;
+export type AddressForm = (typeof ADDRESS_FORMS)[number];
 
 export const DEFAULT_ADDRESS_FORM: AddressForm = 'ty';
 
