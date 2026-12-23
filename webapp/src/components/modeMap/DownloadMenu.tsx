@@ -24,7 +24,7 @@ export function DownloadMenu({ nodes, open, onToggle, onClose }: Props) {
   return (
     <div ref={wrapRef} className="mm2-tb">
       <TbBtn label="Скачать карту (PNG / PDF)" onClick={onToggle}
-        active={open} caret disabled={nodes.length === 0}><MMIcon name="download" size={17} /></TbBtn>
+        menu active={open} caret disabled={nodes.length === 0}><MMIcon name="download" size={17} /></TbBtn>
       {open && (
         <Dropdown portal anchorRef={wrapRef} onClose={onClose}>
           <button disabled={exporting} onClick={() => onExportPng()} className="ds-menu-item">Картинка PNG</button>

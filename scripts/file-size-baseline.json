@@ -3144,7 +3144,7 @@
   "webapp/src/components/plans/planFocus.ts": 22,
   "webapp/src/components/plans/PlanNeedPicker.tsx": 28,
   "webapp/src/components/plans/PlanOptions.tsx": 44,
-  "webapp/src/components/PlanSheet.tsx": 86,
+  "webapp/src/components/PlanSheet.tsx": 87,
   "webapp/src/components/PlansScreen.tsx": 106,
   "webapp/src/components/practice/BreathActions.tsx": 28,
   "webapp/src/components/practice/BreathingCard.tsx": 21,

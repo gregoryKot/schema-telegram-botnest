@@ -18,7 +18,7 @@ export function ConceptBlankText({ detail, field, title, big = false, add, toLin
   if (editing) {
     return (
       <div className="tcp-blank-edit">
-        <ConceptArea value={value} placeholder={placeholder} rows={big ? 3 : 4} onChange={(v) => detail.patchConcept({ [field]: v.slice(0, CONCEPT_FIELD_TEXT_MAX) })} />
+        <ConceptArea label={title} value={value} placeholder={placeholder} rows={big ? 3 : 4} onChange={(v) => detail.patchConcept({ [field]: v.slice(0, CONCEPT_FIELD_TEXT_MAX) })} />
         <button type="button" className="ds-btn ds-btn--secondary tcp-picker-done" onClick={() => setEditing(false)}>Готово</button>
       </div>
     );
