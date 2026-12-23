@@ -851,6 +851,12 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
   border-radius: 50%;
   animation: spin .7s linear infinite;
 }
+/* Уменьшенная анимация: вместо вращения тихий пульс — застывшее кольцо читалось зависанием. */
+@keyframes spinner-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: spinner-pulse 1.6s ease-in-out infinite !important; }
+}
+html[data-reduce-motion="1"] .spinner { animation: spinner-pulse 1.6s ease-in-out infinite !important; }
 
 /* ─── Sparkline ──────────────────────────────────────────────────────────── */
 .spark { width: 100%; display: block; }
