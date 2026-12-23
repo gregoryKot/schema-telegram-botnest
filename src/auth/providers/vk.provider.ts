@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
 import { AuthProviderHandler, ProviderIdentity } from './types';
 import { toVkState } from './vk-state';
-import { parseVkFirstName, parseVkToken, readVkJson } from './vk-response';
+import { parseVkToken, parseVkUserInfo, readVkJson } from './vk-response';
 import { issueVkPkceVerifier, pkceChallenge } from '../vk-pkce';
 
 // VK ID (modern OAuth 2.1 + PKCE flow). Docs:
@@ -100,7 +100,7 @@ export class VkProvider implements AuthProviderHandler {
     const token = parseVkToken(tokenRes, await readVkJson(tokenRes));
 
     // Fetch user info — VK ID exposes user_info under oauth2/user_info
-    let displayName: string | undefined;
+    let info: ReturnType<typeof parseVkUserInfo> | undefined;
     try {
       const infoRes = await fetch('https://id.vk.com/oauth2/user_info', {
         method: 'POST',
@@ -111,12 +111,11 @@ export class VkProvider implements AuthProviderHandler {
         }).toString(),
         signal: AbortSignal.timeout(10_000),
       });
-      if (infoRes.ok) displayName = parseVkFirstName(await readVkJson(infoRes));
+      if (infoRes.ok) info = parseVkUserInfo(await readVkJson(infoRes));
     } catch {
       /* non-fatal */
     }
 
-    const { providerId, email } = token;
-    return { providerId, email, displayName };
+    return { providerId: token.providerId, ...info };
   }
 }

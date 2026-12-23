@@ -19,7 +19,8 @@
     "status": "recorded",
     "fixtures": [
       "vk-id-token.json",
-      "vk-id-token-error.json"
+      "vk-id-token-error.json",
+      "vk-id-user-info.json"
     ],
     "spec": "src/auth/providers/vk-response.spec.ts"
   },

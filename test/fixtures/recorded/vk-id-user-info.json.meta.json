@@ -1,0 +1,6 @@
+{
+  "source": "VK ID, POST https://id.vk.com/oauth2/user_info — пример ответа из документации: https://id.vk.com/about/business/go/docs/ru/vkid/latest/vk-id/connection/start-integration/auth-without-sdk/auth-without-sdk-ios",
+  "recordedAt": "2026-12-23",
+  "how": "НЕ запись с прода и не живой ответ: пример из официальной документации (шаг 6); заменить живой фикстурой",
+  "redacted": "имя, фамилия, телефон, почта и аватар из примера заменены заглушками"
+}

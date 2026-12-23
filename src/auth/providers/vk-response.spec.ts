@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { UnauthorizedException } from '@nestjs/common';
-import { parseVkFirstName, parseVkToken, readVkJson } from './vk-response';
+import { parseVkToken, parseVkUserInfo, readVkJson } from './vk-response';
 
 const fixture = (name: string): Record<string, unknown> =>
   JSON.parse(
@@ -19,7 +19,6 @@ describe('parseVkToken', () => {
     expect(parseVkToken(OK, success)).toEqual({
       accessToken: 'REDACTED-access-token',
       providerId: '1234567890',
-      email: undefined,
     });
   });
 
@@ -55,25 +54,30 @@ describe('parseVkToken', () => {
       '77',
     );
   });
+});
+
+describe('parseVkUserInfo', () => {
+  it('из ответа user_info берёт имя и почту', () => {
+    expect(parseVkUserInfo(fixture('vk-id-user-info.json'))).toEqual({
+      displayName: 'Иван',
+      email: 'user@example.com',
+    });
+  });
 
   it.each([123, {}, '', 'не почта', 'a@b', `${'a'.repeat(260)}@x.ru`])(
     'кривой email отбрасывается, вход не срывается: %p',
     (email) => {
-      expect(parseVkToken(OK, { ...success, email }).email).toBeUndefined();
+      expect(parseVkUserInfo({ user: { email } }).email).toBeUndefined();
     },
   );
 
-  it('годный email доходит', () => {
-    expect(parseVkToken(OK, { ...success, email: 'a@example.com' }).email).toBe(
-      'a@example.com',
-    );
-  });
-});
-
-describe('parseVkFirstName', () => {
   it('берёт только строковое first_name', () => {
-    expect(parseVkFirstName({ user: { first_name: ' Анна ' } })).toBe('Анна');
-    expect(parseVkFirstName({ user: { first_name: 5 } })).toBeUndefined();
-    expect(parseVkFirstName(null)).toBeUndefined();
+    expect(
+      parseVkUserInfo({ user: { first_name: ' Анна ' } }).displayName,
+    ).toBe('Анна');
+    expect(
+      parseVkUserInfo({ user: { first_name: 5 } }).displayName,
+    ).toBeUndefined();
+    expect(parseVkUserInfo(null)).toEqual({});
   });
 });
