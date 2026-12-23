@@ -168,7 +168,12 @@ describe('NotificationPlannerService.planDay — дневной бюджет', (
     deps.cadence.evaluate.mockResolvedValue({ remindToday: false });
     const user = makeUser();
     await svc.planDay(user, NOW);
-    expect(deps.cadence.evaluate).toHaveBeenCalledWith(user, NOW, '2026-07-02');
+    expect(deps.cadence.evaluate).toHaveBeenCalledWith(
+      user,
+      NOW,
+      '2026-07-02',
+      expect.anything(),
+    );
     expect(deps.notifications.schedule).not.toHaveBeenCalled();
   });
 
@@ -183,7 +188,12 @@ describe('NotificationPlannerService.planDay — дневной бюджет', (
     deps.analytics.getDaysSinceLastFill.mockResolvedValue(3);
     const user = makeUser();
     await svc.planDay(user, NOW);
-    expect(deps.cadence.evaluate).toHaveBeenCalledWith(user, NOW, '2026-07-02');
+    expect(deps.cadence.evaluate).toHaveBeenCalledWith(
+      user,
+      NOW,
+      '2026-07-02',
+      expect.anything(),
+    );
   });
 
   describe('перерывы', () => {
@@ -221,6 +231,7 @@ describe('NotificationPlannerService.planDay — дневной бюджет', (
         user,
         NOW,
         '2026-07-02',
+        expect.anything(),
       );
       expect(deps.notifications.schedule).not.toHaveBeenCalled();
     });
@@ -590,5 +601,34 @@ describe('NotificationPlannerService.planDay — дневной бюджет', (
       const payload = deps.notifications.schedule.mock.calls[0][3];
       expect(payload.totalDays).toBe(45);
     });
+  });
+});
+
+describe('пакетные чтения обхода', () => {
+  const reads = (days: number) =>
+    ({
+      daysSinceLastFill: jest.fn().mockResolvedValue(days),
+      currentStreak: jest.fn().mockResolvedValue(0),
+    }) as any;
+
+  it('снимок говорит 14, а запись уже есть → reminder, не value_recap', async () => {
+    const { svc, deps } = make();
+    deps.analytics.getDaysSinceLastFill.mockResolvedValue(0);
+    await svc.planDay(makeUser(), NOW, reads(14));
+    expect(scheduledTypes(deps)).toEqual(['reminder']);
+  });
+
+  it('не день перерыва → по человеку не перечитываем', async () => {
+    const { svc, deps } = make();
+    await svc.planDay(makeUser(), NOW, reads(1));
+    expect(deps.analytics.getDaysSinceLastFill).not.toHaveBeenCalled();
+    expect(scheduledTypes(deps)).toEqual(['reminder']);
+  });
+
+  it('chunkReads отдаёт чтения пачки', () => {
+    const { svc } = make();
+    expect(svc.chunkReads([], NOW).daysSinceLastFill).toEqual(
+      expect.any(Function),
+    );
   });
 });

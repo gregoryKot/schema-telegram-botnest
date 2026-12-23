@@ -2,6 +2,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { localDate, localMidnightUTC } from '../utils/tz';
 import { userTimezone } from './user-tz';
 import { upsertAppActivity } from './app-activity';
+import { activeDates } from './active-dates';
 import { currentStreak, longestStreak, shiftDay } from './streak-days';
 import { readActiveDays } from './active-days';
 
@@ -57,12 +58,7 @@ export class ActivityStreakMetrics {
         select: { date: true },
       }),
     ]);
-    const set = new Set<string>();
-    for (const r of ratings) set.add(r.date);
-    for (const e of schema) set.add(localDate(tz, e.createdAt));
-    for (const e of mode) set.add(localDate(tz, e.createdAt));
-    for (const e of gratitude) set.add(e.date);
-    return set;
+    return activeDates(tz, ratings, schema, mode, gratitude);
   }
 
   /** Визит в приложение — для удержания в /stats; в серию не идёт. */
