@@ -2,9 +2,9 @@
    шеврон/ссылка, круглая кнопка-галочка «Готово» или залитая галочка «сделано сегодня». Общий ряд .cp-task — в
    client-practice.css, откуда этот файл и подключается. Красной полосы и капители «от терапевта» больше нет:
    «от терапевта» — в мете со знаком Talk (docs/archive/APP_2026-11.md, b20). */
-.cp-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: var(--space-4); font-size: 13px; line-height: 1.4; color: var(--text-sub); }
+.cp-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: var(--space-4); font-size: 0.8125rem; line-height: 1.4; color: var(--text-sub); }
 .cp-task-from { display: inline-flex; align-items: center; gap: 6px; }
-.cp-task-note { margin-top: var(--space-4); font-size: 13px; color: var(--ok-ink); }
+.cp-task-note { margin-top: var(--space-4); font-size: 0.8125rem; color: var(--ok-ink); }
 .ds-badge.cp-task-status { padding: 1px 8px; }
 /* Сделано сегодня: знак бледнее, текст прежний — серая полупрозрачная строка читалась выключенной (аудит b20). */
 .cp-task--done > .pp-row-art { opacity: .5; }
@@ -35,5 +35,5 @@
 }
 
 /* Задание из справочника: под названием «что делать» и «зачем» обычным текстом (TaskRowTitle). */
-.cp-task-part { margin: var(--space-4) 0 0; font-size: 14px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
+.cp-task-part { margin: var(--space-4) 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
 .cp-task-part-label { margin-right: 6px; font-weight: 700; color: var(--text-sub); }

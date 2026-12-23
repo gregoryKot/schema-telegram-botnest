@@ -49,7 +49,7 @@
 .tc-receipt-body { grid-column: 2; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 10px; min-width: 0; }
 .tc-receipt .ds-sub, .tc-receipt .ds-label { color: var(--text-sub); } /* на бумаге --text-faint ниже 4.5:1 (L6) */
 .tc-code-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.tc-code { font: 30px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .12em; color: var(--text); user-select: all; word-break: break-all; }
+.tc-code { font: 1.875rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .12em; color: var(--text); user-select: all; word-break: break-all; }
 .tc-code-url { overflow-wrap: anywhere; }
 .tc-receipt-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
 .tc-receipt-note { margin: 0; max-width: 65ch; }
@@ -99,7 +99,7 @@
   .tc-receipt-sign .pp-art--row { width: 60px; }
   .tc-receipt-name { font-size: var(--fs-heading); }
   .tc-receipt-body { grid-column: 1 / -1; }
-  .tc-code { font-size: 26px; }
+  .tc-code { font-size: 1.625rem; }
   .ds-btn.tc-receipt-send { width: 100%; min-height: 48px; }
   .ds-btn.tc-hero-add { min-height: 44px; padding: 0 14px; font-size: var(--fs-small); }
   .tc-papers { grid-template-columns: minmax(0, 1fr); }

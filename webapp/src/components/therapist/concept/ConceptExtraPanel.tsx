@@ -1,3 +1,4 @@
+import { scrollIntoViewSafe } from '../../../../../shared/src/utils/scrollIntoView';
 import { useEffect, useRef } from 'react';
 import type { ClientDetail } from '../clientSheetTypes';
 import { ConceptVersionHistory } from './ConceptVersionHistory';
@@ -9,7 +10,7 @@ import { extraTitle, type ConceptExtra } from './conceptExtras';
 export function ConceptExtraPanel({ detail, which, onClose }: { detail: ClientDetail; which: ConceptExtra; onClose: () => void }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
-    ref.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+    scrollIntoViewSafe(ref.current, { block: 'start' });
   }, [which]);
   const title = extraTitle(detail, which);
   return (

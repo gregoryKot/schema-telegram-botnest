@@ -47,6 +47,7 @@
 ## В работе
 
 ## Следующее
+- ⬜ **browser-smoke: сценарий `a11y-nested-sheet` разово красный** — `e2e-browser/`; доказательство: PR #2586 — упал один раз, на следующем коммите зелёный.
 - ⬜ **Лог «некому доставить» неточен для строки с `payload.via`** — `src/telegram/telegram.schedule-queue.nowhere.ts`: если закреплённый канал отвязали до отправки, строка попадает в сводку «нет ни push, ни Telegram, ни MAX», хотя другие каналы есть (сигнал они получают своими строками).
 
 - ⬜ **HTTP-клиент площадок: отказ 4xx с оборванным телом выглядит таймаутом** — `src/channel/channel-http.ts` (`request`): заголовки 429 пришли, чтение тела упало по таймауту — очередь MAX сочтёт исход неизвестным и не повторит (ревью по коду, не воспроизведено).
@@ -85,8 +86,7 @@
 ### P2 — заметно пользователю
 
 - ⬜ **Подписка для специалистов: решения приняты, реализация не начата** — владелец 2026-12-22 делегировал («реши сам»), решено в сессии PR #2555. Платят специалисты, клиентам всё бесплатно. Бесплатно навсегда — до 2 активных клиентов; дальше одна цена без ограничений по функциям: 990 ₽/мес или 9 900 ₽/год. Пробный период — 30 дней без привязки карты. Специалистам, одобренным до включения оплаты, — 6 месяцев бесплатно, затем скидка 50 % бессрочно. Платёж — существующий рекуррент Robokassa (`src/booking/robokassa.service.ts`, `src/subscription/`), подписку привязать к роли `THERAPIST`; отдельная непроставленная галочка согласия на автосписания, отмена в один клик из кабинета, письмо за 3 дня до списания. Оферта — раздел для специалистов в существующей оферте (`OfferPage`). Включать не раньше, чем наберётся 20 специалистов с 3+ активными клиентами; до этого на листе «Специалистам» остаётся «Сейчас кабинет бесплатный. О платной подписке сообщим заранее» (`shared/src/therapy/bridge/specialistTexts.ts`). Чеки — самозанятый, «Мой налог» (ответ владельца 2026-12-22).
-- ⬜ **Доступность: шрифты в px, системное увеличение не работает** — в CSS сайта 863 `font-size` в px и ни одного в rem, 37 мельче 12px (`index.css`, `history.css:31`, `schema-library.css:136`, `client-schemas.css:99`). Решение о переводе на rem — отдельной задачей с макетной проверкой.
-- ⬜ **Доступность, мелочи одним проходом** — поля с одним placeholder без подписи (28 мест: `DonatePage.tsx`, `SubscribeForm.tsx`, `PartnerSection.tsx:57`, `PlanSheet.tsx`); выбор без `aria-pressed` (`modeMap/ShapePicker.tsx`, `ModeMapEdgeEditor.tsx`, `ModeMapNodeEditor.tsx`, `SchemaInfoSheet.tsx:34`); `scrollIntoView({behavior:'smooth'})` мимо reduced-motion (`findInPage/pageRanges.ts:52`, `therapist/concept/ConceptExtraPanel.tsx:12`); `Skeleton.tsx` без текста «Загрузка»; кликабельные `li`/`section` без клавиатуры в разметке справочника (`therapist/guide/GuideCard.tsx:21`); `history/SparklineRow.tsx:25` без текстовой альтернативы.
+- ⬜ **Доступность: инлайновые `fontSize` в TSX остались в px** — ~280 мест (`pages/admin`, `components/booking`, `shared/src/components`, `legal`); они не растут с системным шрифтом. Доказательство: `grep -rE "fontSize: *[0-9]" webapp/src shared/src`.
 - ⬜ **Справочник: режимы названы не по словарю в «Зависимостях»** — `shared/src/schemaTherapy/guide/concerns/addictionsDual.ts:20`: «Параноидный Гиперконтролёр» и «Подвергшийся Жестокому Обращению Ребёнок» вместо «Подозрительный Гиперконтролёр» и «Покинутый / Подвергшийся Насилию Ребёнок»; из-за этого сверка связей их не видит, `suspicious_oc` нет в `modeIds` листа (№27, №30).
 - ⬜ **Справочник: «схема избегания»** — `guide/techniques/imageryRescriptingHeath.ts:26`; избегание — копинг-стиль, не схема (№29).
 - ⬜ **Справочник: связь режимов с Эмоциональной депривированностью только в тексте** — `guide/modes/selfAggrandiser.ts:9` и `modes/overcontrolMist.ts:33` называют схему, в её `modeIds` (`schemas/rejectionCore.ts:15-23`) этих режимов нет; `kb/mentions.ts` не узнаёт варианты имён («депривированность», «Запутанность», «Подавление эмоций», «Пунитивность» без скобок) — вероятны другие пропущенные связи (№30).
@@ -133,7 +133,6 @@
 - ⬜ **Сайт собирается без `strict`** — в `webapp/tsconfig.app.json` нет `strict`/`strictNullChecks`/`noImplicitAny`/`useUnknownInCatchVariables`, typed-линта (`no-unsafe-*`) в webapp тоже нет. Включать по флагу с храповиком числа ошибок; объём большой.
 - ⬜ **Бэкенд: `noImplicitAny`, `strictBindCallApply`, `noFallthroughCasesInSwitch` выключены** — `tsconfig.json:21-23`. Включать по одному с храповиком.
 - ⬜ **Проверить, проверяет ли кто-то типы спеков бэкенда** — по чтению конфигов ts-jest идёт с `isolatedModules`, а `tsconfig.build.json` спеки исключает (~1500 файлов: `*.spec.ts`, `test/`, `test-support`, `e2e-browser`); запуском не подтверждено. Если да — джоба `tsc --noEmit` по спекам.
-- ⬜ **Нет храповика на `as unknown as` (34), non-null `!` (35) и `eslint-disable` без пояснения (20 из 39)** — не-тестовый код; 26 отключений — `exhaustive-deps` в webapp.
 - ⬜ **Касты без проверки и дубли union** — `decryptJson<T>` — каст без проверки; union-списки продублированы (`AddressForm` ×7, `NotifyChannel` ×4), у `ModeMapKind` нет теста-сверки; `switch` с проверкой `never` — 1 из 28.
 - ⬜ **Бэкенд не может импортировать `shared/`** — `tsconfig.json:16` (`rootDir: ./src`): отсюда 93 одноимённых типа на бэке и фронте, 33 sync/parity-спека и 10 файлов `webapp/`, тянущих данные из `src/`; формы ответов API не сверяет ни один тест (разошедшихся полей сейчас нет). Решение о сборке бэкенда с `shared/` — отдельной задачей; объём большой.
 - ⬜ **`src/bot` — свалка: 198 файлов, 121 из них метрики `/stats`** — модуль трогает 47 из 61 модели Prisma, у `StatsReportService` 38 зависимостей. Вынести статистику в `src/stats`.
@@ -250,11 +249,14 @@
 
 ## Сделано
 - ✅ **`localStorage` читался через `JSON.parse` + каст без проверки формы (7 мест)** — общий разборщик `shared/src/utils/localJson.ts`: битый JSON или чужая форма → значение по умолчанию; тест `localJson.test.ts`.
+- ✅ **Не было храповика на `as unknown as`, non-null `!` и `eslint-disable` без пояснения** — `scripts/check-type-escape-ratchet.mjs` (не-тестовый код `src`, `webapp/src`, `shared/src`, `game/src`); на заведении 33 / 145 / 13; тест `type-escape-ratchet.spec.ts`.
 - ✅ **Тип уведомления из БД брался кастом `notif.type as NotificationType`** — `src/notification/known-due.ts`: тип сверяется со списком каналов, неизвестный — в лог и снят из очереди; тест `known-due.spec.ts`.
 - ✅ **`express` не объявлен в зависимостях корня** — объявлен `^5.3.0` в `package.json`.
 - ✅ **Версия Node нигде не прибита** — Node 22 из `.nvmrc` (CI), `engines`, `Dockerfile`, `@types/node` 22; сверка — `src/test-support/gates/node-version.spec.ts`.
 - ✅ **Зависимости, мелочи** — убраны неиспользуемые devDeps, `@types/*` в devDependencies, верхние `permissions` в nightly, mutation-bot и prod-smoke; остаток — строкой выше.
 - ✅ **Почта из VK ID не доходила; не было фикстуры `user_info`** — почта берётся из `user.email` ответа `/oauth2/user_info`, а не из обмена кода (`src/auth/providers/vk-response.ts`); фикстура — по документации VK ID.
+- ✅ **Доступность: кегли и межстрочные в CSS — в rem** — системное увеличение шрифта работает; гейт `webapp/src/styles/fontUnits.test.ts`, тесты раскладки читают CSS через `toPx`.
+- ✅ **Доступность, мелочи одним проходом** — подписи полей, `aria-pressed` у выбора, прокрутка через `scrollIntoViewSafe`, «Загрузка» у скелетонов, оценки линии словами (`sparklineText`). Листы справочника не менялись: клавиатурный путь уже есть (подпись-кнопка `useSectionMark().title`).
 - ✅ **Вход через VK: ответ провайдера проверяется по форме** — `src/auth/providers/vk-response.ts`: не-JSON и мусор → отказ входа с кодом площадки без тела в логе, `user_id` и `email` проверяются; фикстуры `vk-id-token*.json` (отказ записан живьём, успех — по типам SDK VK).
 - ✅ **Тесты не ловили, что удаление аккаунта не чистит карты режимов клиента** — живой спек `test/account-delete-tables.e2e-spec.ts`: все `bigint`-ссылки без каскада, список колонок берётся из базы.
 - ✅ **Тесты не ловили запись дневника открытым текстом** — `src/bot/diary.service.encryption.spec.ts` расшифровывает сохранённые строки.

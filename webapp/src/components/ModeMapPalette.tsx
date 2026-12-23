@@ -32,7 +32,7 @@ export function ModeMapPalette({ onAdd, onAddMany }: Props) {
   return (
     <div className="ds-card mm2-pal">
       <div className="mm2-pal-search">
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Режим или схема…" className="ds-input ds-input--search" />
+        <input aria-label="Поиск режима или схемы" value={search} onChange={e => setSearch(e.target.value)} placeholder="Режим или схема…" className="ds-input ds-input--search" />
       </div>
 
       <div className="mm2-pal-scroll">

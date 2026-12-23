@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { Need, DayHistory } from '../../types';
 import type { NeedId } from '../../../../shared/src/needs/types';
-import { SPARK_H, SPARK_W, sparklineGeometry } from '../../../../shared/src/history/sparkline';
+import { SPARK_H, SPARK_W, sparklineGeometry, sparklineText } from '../../../../shared/src/history/sparkline';
 import { NEED_HUE, hueStyle } from '../../lib/tone';
 import { pressable } from '../../utils/a11y';
 import { NeedArt } from '../art/NeedArt';
@@ -21,7 +21,8 @@ export function SparklineRow({ need, days, selectedRatings, onClick }: Props) {
     <div className={'ds-list-row sd-spark-row' + (onClick ? ' ds-list-row--hover' : '')}
       style={{ ...hueStyle(NEED_HUE[need.id as NeedId]), ...inkVars(need.id) } as CSSProperties} {...(onClick ? pressable(onClick) : {})}>
       <span className="sd-spark-name"><NeedArt id={need.id} size="row" />{need.chartLabel}</span>
-      <span className="sd-spark-plot">
+      <span className="ds-vh">{sparklineText(days, need.id)}</span>
+      <span className="sd-spark-plot" aria-hidden="true">
         <svg className="sd-spark-svg" viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} preserveAspectRatio="none">
           {PATHS.map(([k, cls]) => <path key={k} d={g[k]} className={cls} />)}
         </svg>
@@ -30,7 +31,7 @@ export function SparklineRow({ need, days, selectedRatings, onClick }: Props) {
       </span>
       <span className="sd-spark-score">
         {score || '–'}
-        {score > 0 && <small className={'sd-trend ' + trend}>{arrow}</small>}
+        {score > 0 && <small className={'sd-trend ' + trend}><span aria-hidden="true">{arrow}</span></small>}
       </span>
     </div>
   );

@@ -114,7 +114,7 @@ export function SafePlaceEx({
           <p className="ex2-prompt-hint">
             Одно-два предложения. Общее впечатление.
           </p>
-          <LimitedTextarea
+          <LimitedTextarea aria-label="Описание безопасного места"
             max={SAFE_PLACE_FIELD_MAX}
             ref={overviewRef}
             rows={2}

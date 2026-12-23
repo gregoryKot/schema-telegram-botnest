@@ -117,7 +117,7 @@ export function TaskCreateSheet({ clientId, clientName, clientOffline, defaultTy
             {type === 'custom' && (
               <div className="sk-field">
                 <div className="ds-label">{copy.textLabel}</div>
-                <LimitedTextarea
+                <LimitedTextarea aria-label={copy.textLabel}
                   ref={customTextRef}
                   max={TASK_TEXT_MAX}
                   value={text}

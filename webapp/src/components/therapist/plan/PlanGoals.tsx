@@ -26,7 +26,7 @@ export function PlanGoals({ detail }: { detail: ClientDetail }) {
           </div>
         ) : (
           <ConceptArea
-            className="pl-goal-area" rows={1} value={goals} onChange={(v) => patchConcept({ goals: v })}
+            label="Цель" className="pl-goal-area" rows={1} value={goals} onChange={(v) => patchConcept({ goals: v })}
             placeholder={tr('К чему идёт работа: запиши, что должно измениться', 'К чему идёт работа: запишите, что должно измениться')}
           />
         )}

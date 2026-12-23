@@ -95,7 +95,7 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
         <BeliefProgress steps={STEPS} step={step} completed={completed} hue={HUE} onJump={goTo} />
         {step === 0 && (<>
           <DiaryStepQ title={tr('Запиши мысль, которую хочешь проверить', 'Запишите мысль, которую хотите проверить')} hint="Одно убеждение за раз. Та самая фраза, которая повторяется в голове." />
-          <LimitedTextarea max={EXERCISE_TEXT_MAX} ref={beliefRef} className="ds-textarea sd-area" rows={3} value={belief}
+          <LimitedTextarea aria-label="Убеждение" max={EXERCISE_TEXT_MAX} ref={beliefRef} className="ds-textarea sd-area" rows={3} value={belief}
             onChange={(e) => setBelief(e.target.value)} placeholder="Например: я всегда всё порчу, меня никто не любит…" />
           {detectCrisisAny(belief) && <CrisisCard surface="belief_check" />}
           {foot(nextTo(1, 'Дальше · доказательства за', !belief.trim()))}
@@ -115,7 +115,7 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
         {step === 3 && (<>
           <DiaryStepQ title="Как можно сформулировать точнее?" hint={tr('Не «всё хорошо». А: что из мысли правда, что преувеличено, и что ты на самом деле сейчас знаешь.', 'Не «всё хорошо». А: что из мысли правда, что преувеличено, и что вы на самом деле сейчас знаете.')} />
           <BeliefRecap forList={forList} againstList={againstList} />
-          <LimitedTextarea max={EXERCISE_TEXT_MAX} ref={reframeRef} className="ds-textarea ex2-reframe" rows={5} value={reframe}
+          <LimitedTextarea aria-label="Переосмысленное убеждение" max={EXERCISE_TEXT_MAX} ref={reframeRef} className="ds-textarea ex2-reframe" rows={5} value={reframe}
             onChange={(e) => setReframe(e.target.value)} placeholder="Иногда я действительно ошибаюсь, но это не значит что я всегда всё порчу…" />
           {detectCrisisAny(reframe) && <CrisisCard surface="belief_check" />}
           {saveError && <PaperAlert sign="scales" title={tr('Не удалось сохранить. Проверь связь и попробуй ещё раз.', 'Не удалось сохранить. Проверьте связь и попробуйте ещё раз.')} />}
