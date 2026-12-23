@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAsyncData } from '../../../hooks/useAsyncData';
 import { api, reportClientError, type UserId } from '../../../api';
 import type { PlanItemPatch } from '../../../../../shared/src/therapy/plan/planApi';
 import type { PlanItem, PlanRubric, PlanStatus } from '../../../../../shared/src/therapy/plan/planItem';
@@ -15,26 +16,22 @@ import { phaseActions } from './planPhaseActions';
  * Вкладка монтируется с ключом клиента, поэтому поздний ответ прежнего клиента сюда не попадает (`alive`).
  */
 export function usePlanItems(clientId: UserId) {
-  const [items, setItems] = useState<PlanItem[] | null>(null);
-  const [failed, setFailed] = useState(false);
+  const fetcher = useCallback(async () => {
+    try {
+      return await api.getTherapyPlan(clientId);
+    } catch (e) {
+      reportClientError({ message: 'therapy plan load failed', section: 'therapist.plan', error: e });
+      throw e;
+    }
+  }, [clientId]);
+  const { data: items, failed, reload: refetch, retry, setData: setItems } = useAsyncData<PlanItem[] | null>(fetcher, null, clientId);
   const [busyId, setBusyId] = useState<number | 'new' | null>(null);
   const [error, setError] = useState('');
   const [pendingLinks, setPendingLinks] = useState<Record<number, number>>({});
   const inFlight = useRef(false);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  const fetchPlan = () => {
-    api.getTherapyPlan(clientId).then(
-      (list) => { if (alive.current) setItems(list); },
-      (e: unknown) => {
-        if (!alive.current) return;
-        setFailed(true);
-        reportClientError({ message: 'therapy plan load failed', section: 'therapist.plan', error: e });
-      },
-    );
-  };
-  useEffect(fetchPlan, [clientId]);
-  const reload = () => { setFailed(false); fetchPlan(); };
+  const reload = () => void retry();
 
   const replace = (next: PlanItem) => setItems((prev) => prev && prev.map((i) => (i.id === next.id ? next : i)));
 
@@ -98,7 +95,7 @@ export function usePlanItems(clientId: UserId) {
     const ok = await run(item.id, 'Не удалось переставить пункт', async () => {
       await api.reorderPlan(clientId, next.map((i) => i.id));
     });
-    if (!ok && alive.current) fetchPlan();
+    if (!ok && alive.current) void refetch();
   };
 
   return {

@@ -199,3 +199,18 @@ describe('useAsyncData', () => {
     expect(result.current.data).toBe('B');
   });
 });
+
+describe('useAsyncData retry', () => {
+  it('снимает failed сразу и отдаёт данные после повтора', async () => {
+    let resolve: (v: number) => void = () => {};
+    const fetcher = vi.fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockImplementationOnce(() => new Promise<number>((r) => { resolve = r; }));
+    const { result } = renderHook(() => useAsyncData<number | null>(fetcher, null));
+    await waitFor(() => expect(result.current.failed).toBe(true));
+    act(() => { void result.current.retry(); });
+    expect(result.current).toMatchObject({ data: null, failed: false });
+    await act(async () => { resolve(7); });
+    expect(result.current.data).toBe(7);
+  });
+});

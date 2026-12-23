@@ -36,7 +36,9 @@ describe('check-body-dto.mjs', () => {
       'src/foo.controller.ts': [
         "import { Controller, Post, Body } from '@nestjs/common';",
         '',
+        "import { IsInt } from 'class-validator';",
         'export class FooDto {',
+        '  @IsInt()',
         '  amount: number;',
         '}',
         '',
@@ -90,7 +92,9 @@ describe('check-body-dto.mjs', () => {
       'src/foo.controller.ts': [
         "import { Controller, Post, Body } from '@nestjs/common';",
         '',
+        "import { IsInt } from 'class-validator';",
         'export class FooDto {',
+        '  @IsInt()',
         '  amount: number;',
         '}',
         '',
@@ -107,7 +111,7 @@ describe('check-body-dto.mjs', () => {
     expect(res.stderr).toContain('src/foo.controller.ts:FooDto');
   });
 
-  it("@Body('field') — ключеванный body, гейт не срабатывает", () => {
+  it("@Body('field') — тело мимо DTO — exit 1", () => {
     const res = runGate('check-body-dto.mjs', {
       'scripts/body-dto-baseline.json': '{}',
       'src/foo.controller.ts': [
@@ -121,8 +125,8 @@ describe('check-body-dto.mjs', () => {
         '',
       ].join('\n'),
     });
-    expect(res.status).toBe(0);
-    expect(res.stdout).toContain('0 параметров');
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain("@Body('email') email: string");
   });
 
   // readType сканирует посимвольно, отслеживая глубину `<...>`, чтобы верно
