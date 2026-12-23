@@ -133,37 +133,44 @@ describe('удаление аккаунта на живом Postgres: табли
         contacts: 'x',
       },
     });
-    await prisma.loginTicket.create({
-      data: {
-        deviceCodeHash: 'del-device',
-        userCodeHash: 'del-user',
-        provider: 'telegram',
-        expiresAt: new Date(),
-        shownToTelegramId: GONE,
-        approvedUserId: GONE,
-      },
-    });
-    await prisma.booking.create({
-      data: {
-        startsAt: new Date('2020-01-01T10:00:00Z'),
-        durationMin: 50,
-        clientName: 'x',
-        clientContact: 'x',
-        cancelToken: 'del-booking',
-        userId: GONE,
-        clientTelegramId: GONE,
-      },
-    });
+    // По строке на каждое условие OR: общая строка прятала бы выпавшее.
+    const tickets = [{ shownToTelegramId: GONE }, { approvedUserId: GONE }];
+    for (const [i, ref] of tickets.entries()) {
+      await prisma.loginTicket.create({
+        data: {
+          ...ref,
+          deviceCodeHash: `del-device-${i}`,
+          userCodeHash: `del-user-${i}`,
+          provider: 'telegram',
+          expiresAt: new Date(),
+        },
+      });
+    }
+    const bookings = [{ userId: GONE }, { clientTelegramId: GONE }];
+    for (const [i, ref] of bookings.entries()) {
+      await prisma.booking.create({
+        data: {
+          ...ref,
+          startsAt: new Date(`2020-01-0${i + 1}T10:00:00Z`),
+          durationMin: 50,
+          clientName: 'x',
+          clientContact: 'x',
+          cancelToken: `del-booking-${i}`,
+        },
+      });
+    }
     await prisma.donation.create({ data: { amount: 774, userId: GONE } });
-    await prisma.subscription.create({
-      data: {
-        period: 'month',
-        amount: 100,
-        cancelToken: 'del-sub',
-        userId: GONE,
-        telegramId: GONE,
-      },
-    });
+    const subscriptions = [{ userId: GONE }, { telegramId: GONE }];
+    for (const [i, ref] of subscriptions.entries()) {
+      await prisma.subscription.create({
+        data: {
+          ...ref,
+          period: 'month',
+          amount: 100,
+          cancelToken: `del-sub-${i}`,
+        },
+      });
+    }
   }
 
   beforeAll(async () => {
@@ -187,6 +194,13 @@ describe('удаление аккаунта на живом Postgres: табли
 
     const after = await references();
     expect(Object.keys(after).filter((k) => after[k] > 0)).toEqual([]);
+    // SetNull занулил бы ссылку и без удаления: сами строки должны исчезнуть.
+    const relations = await prisma.therapyRelation.findMany({
+      where: { code: { startsWith: 'del-' } },
+      select: { code: true },
+    });
+    expect(relations).toEqual([{ code: 'del-2' }]);
+    expect(await prisma.pair.count({ where: { code: 'del-pair' } })).toBe(0);
     // Посторонняя пара не задета.
     const where = { therapistId: THERAPIST, clientId: CLIENT };
     expect(await prisma.modeMap.count({ where })).toBe(1);

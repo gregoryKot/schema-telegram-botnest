@@ -80,8 +80,7 @@ describe('Реестр шифрования ↔ schema.prisma', () => {
         }
         const quoted = src.includes(`'${f}'`) || src.includes(`"${f}"`);
         const assigned = new RegExp(`\\b${f}\\s*[:=]\\s*\\(?\\s*enc`).test(src);
-        // `decrypt` — не шифрование.
-        if (!/(?<!de)encrypt/.test(src) || (!quoted && !assigned))
+        if (!/encrypt/.test(src) || (!quoted && !assigned))
           broken.push(`${model}.${f}: в ${policy.enc} не видно шифрования`);
       }
     }

@@ -50,7 +50,7 @@ function compareScalars(a: unknown, b: unknown): number {
     return a < b ? -1 : a > b ? 1 : 0;
   if (typeof a === 'string' && typeof b === 'string')
     return a < b ? -1 : a > b ? 1 : 0;
-  return a === b ? 0 : b === null ? -1 : 1; // NULL больше всего, как в PG
+  return (a ?? null) === (b ?? null) ? 0 : b == null ? -1 : 1; // NULL — max
 }
 
 /**
