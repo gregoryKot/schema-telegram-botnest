@@ -123,26 +123,29 @@ describe('SecurityNoticeService.deliver', () => {
   it.each([
     ['push', { push: true }],
     ['MAX', { maxId: '555' }],
-  ])('без Telegram и почты, но есть %s → строка в очереди', async (name, way) => {
-    const env = { ...process.env };
-    const keys = generateVAPIDKeys();
-    process.env.MAX_BOT_TOKEN = 'test-token';
-    process.env.VAPID_PUBLIC_KEY = keys.publicKey;
-    process.env.VAPID_PRIVATE_KEY = keys.privateKey;
-    const { svc, notifications } = makeService(way);
-    await svc.deliver(7n, { kind: 'provider_linked', provider: 'google' });
-    process.env = env;
-    expect(notifications.schedule).toHaveBeenCalledWith(
-      7n,
-      'security_notice',
-      expect.any(Date),
-      {
-        kind: 'provider_linked',
-        provider: 'google',
-        via: name.toLowerCase(),
-      },
-    );
-  });
+  ])(
+    'без Telegram и почты, но есть %s → строка в очереди',
+    async (name, way) => {
+      const env = { ...process.env };
+      const keys = generateVAPIDKeys();
+      process.env.MAX_BOT_TOKEN = 'test-token';
+      process.env.VAPID_PUBLIC_KEY = keys.publicKey;
+      process.env.VAPID_PRIVATE_KEY = keys.privateKey;
+      const { svc, notifications } = makeService(way);
+      await svc.deliver(7n, { kind: 'provider_linked', provider: 'google' });
+      process.env = env;
+      expect(notifications.schedule).toHaveBeenCalledWith(
+        7n,
+        'security_notice',
+        expect.any(Date),
+        {
+          kind: 'provider_linked',
+          provider: 'google',
+          via: name.toLowerCase(),
+        },
+      );
+    },
+  );
 
   it('есть push — сигнал всё равно уходит в Telegram, MAX и на почту', async () => {
     const env = { ...process.env };
