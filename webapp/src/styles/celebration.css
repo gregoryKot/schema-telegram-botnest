@@ -15,16 +15,16 @@
 .sk-celebr-num {
   position: relative; z-index: 1; min-width: 84px; box-sizing: border-box; margin-top: -30px;
   padding: 6px 20px 8px; border-radius: 16px; background: var(--surface); transform: rotate(-3deg);
-  box-shadow: 0 0 0 1px var(--panel-line); font-size: 64px; letter-spacing: -.02em; color: var(--text);
+  box-shadow: 0 0 0 1px var(--panel-line); font-size: 4rem; letter-spacing: -.02em; color: var(--text);
 }
-.sk-celebr-insight { padding-top: 12px; border-top: 1px solid var(--paper-sunk); font-size: 13px; }
+.sk-celebr-insight { padding-top: 12px; border-top: 1px solid var(--paper-sunk); font-size: 0.8125rem; }
 .sk-celebr-canvas { position: absolute; inset: 0; pointer-events: none; }
 .sk-celebr-tight { margin-bottom: 12px; }
 .sk-celebr-check { display: inline-flex; margin-right: 2px; }
-.ds-btn.sk-celebr-share { height: auto; min-height: 48px; border-radius: var(--r-12); font-size: 15px; }
+.ds-btn.sk-celebr-share { height: auto; min-height: 48px; border-radius: var(--r-12); font-size: 0.9375rem; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sk-celebr-band { height: 168px; }
-  .sk-celebr-num { font-size: 56px; }
+  .sk-celebr-num { font-size: 3.5rem; }
 }
 /* «Закрыть» по центру и на телефоне: там .ds-link — inline-flex (cabinet.css), и ссылка во всю ширину жалась влево. */
 .sk-celebr-top ~ .ds-link.sk-dialog-link { justify-content: center; }

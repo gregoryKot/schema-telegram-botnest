@@ -91,52 +91,52 @@
 .u-faint.u-faint { color: var(--text-faint); }
 .u-sub.u-sub { color: var(--text-sub); }
 .u-link.u-link { color: var(--accent); text-decoration: none; }
-.u-faint11.u-faint11 { font-size: 11px; color: var(--text-faint); }
-.u-faint12.u-faint12 { font-size: 12px; color: var(--text-faint); }
-.u-faint13.u-faint13 { font-size: 13px; color: var(--text-faint); }
-.u-faint14.u-faint14 { font-size: 14px; color: var(--text-faint); }
-.u-accent12.u-accent12 { font-size: 12px; color: var(--accent); }
-.u-sub12.u-sub12 { font-size: 12px; color: var(--text-sub); }
-.u-sub13.u-sub13 { font-size: 13px; color: var(--text-sub); }
+.u-faint11.u-faint11 { font-size: 0.6875rem; color: var(--text-faint); }
+.u-faint12.u-faint12 { font-size: 0.75rem; color: var(--text-faint); }
+.u-faint13.u-faint13 { font-size: 0.8125rem; color: var(--text-faint); }
+.u-faint14.u-faint14 { font-size: 0.875rem; color: var(--text-faint); }
+.u-accent12.u-accent12 { font-size: 0.75rem; color: var(--accent); }
+.u-sub12.u-sub12 { font-size: 0.75rem; color: var(--text-sub); }
+.u-sub13.u-sub13 { font-size: 0.8125rem; color: var(--text-sub); }
 .u-faint12-mt2.u-faint12-mt2 {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-faint);
   margin-top: var(--space-2);
 }
 /* margin-top: 1px — вне шкалы, заморожен как был. */
-.u-sub11-mt1.u-sub11-mt1 { font-size: 11px; color: var(--text-sub); margin-top: 1px; }
+.u-sub11-mt1.u-sub11-mt1 { font-size: 0.6875rem; color: var(--text-sub); margin-top: 1px; }
 .u-sub12-lh15.u-sub12-lh15 {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-sub);
   line-height: 1.5;
 }
 .u-sub12-mt2.u-sub12-mt2 {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-sub);
   margin-top: var(--space-2);
 }
 .u-sub13-lh15.u-sub13-lh15 {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--text-sub);
   line-height: 1.5;
 }
 .u-sub13-lh16.u-sub13-lh16 {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--text-sub);
   line-height: 1.6;
 }
 .u-sub14-lh15.u-sub14-lh15 {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--text-sub);
   line-height: 1.5;
 }
-.u-h13.u-h13 { font-size: 13px; font-weight: 600; color: var(--text); }
-.u-h14.u-h14 { font-size: 14px; font-weight: 600; color: var(--text); }
-.u-h15.u-h15 { font-size: 15px; font-weight: 700; color: var(--text); }
-.u-h16.u-h16 { font-size: 16px; font-weight: 600; color: var(--text); }
-.u-h17.u-h17 { font-size: 17px; font-weight: 700; color: var(--text); }
+.u-h13.u-h13 { font-size: 0.8125rem; font-weight: 600; color: var(--text); }
+.u-h14.u-h14 { font-size: 0.875rem; font-weight: 600; color: var(--text); }
+.u-h15.u-h15 { font-size: 0.9375rem; font-weight: 700; color: var(--text); }
+.u-h16.u-h16 { font-size: 1rem; font-weight: 600; color: var(--text); }
+.u-h17.u-h17 { font-size: 1.0625rem; font-weight: 700; color: var(--text); }
 /* Эмодзи-иллюстрация над заголовком карточки. */
-.u-e21.u-e21 { font-size: 21px; margin-bottom: var(--space-8); }
+.u-e21.u-e21 { font-size: 1.3125rem; margin-bottom: var(--space-8); }
 
 /* ── Поверхности ───────────────────────────────────────────────────────── */
 .u-pointer.u-pointer { cursor: pointer; }

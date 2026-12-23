@@ -16,8 +16,8 @@
   background-image: linear-gradient(to right, transparent var(--ex2-margin-x), var(--ex2-margin) var(--ex2-margin-x) calc(var(--ex2-margin-x) + 2px), transparent calc(var(--ex2-margin-x) + 2px));
 }
 .ex2-letter:focus-within { --ex2-margin: color-mix(in srgb, var(--accent) 70%, transparent); }
-.ex2-letter-hi { margin-bottom: 4px; font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 32px; color: var(--text-sub); }
-.ex2-letter textarea, .ex2-letter-text { display: block; width: 100%; box-sizing: border-box; font-family: var(--serif); font-size: 19px; line-height: 32px; color: var(--text); }
+.ex2-letter-hi { margin-bottom: 4px; font-family: var(--serif); font-style: italic; font-size: 1.0625rem; line-height: 2rem; color: var(--text-sub); }
+.ex2-letter textarea, .ex2-letter-text { display: block; width: 100%; box-sizing: border-box; font-family: var(--serif); font-size: 1.1875rem; line-height: 2rem; color: var(--text); }
 /* Линейки — фоном самого поля (тянутся с текстом), строка 32px — как кегль строки. */
 .ex2-letter textarea {
   min-height: 288px; border: none; outline: none; resize: none; padding: 0; field-sizing: content;
@@ -25,22 +25,22 @@
 }
 .ex2-letter textarea::placeholder { color: var(--text-faint); }
 .ex2-letter-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.ex2-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--text-sub); }
+.ex2-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 14px; font-size: 0.75rem; line-height: 1.5; color: var(--text-sub); }
 .ex2-alert.pa-alert { margin-top: 16px; }
 /* Итог: то же письмо на листе «готово» — начало курсивом (целиком — по «Изменить»), поля и второй лист те же. */
 .ex2-letter--sealed { --ex2-margin-x: 31px; align-self: stretch; margin: 8px 6px 4px 0; padding: 16px 18px 14px 48px; }
-.ex2-letter--sealed .ex2-letter-hi { font-size: 15px; line-height: 26px; }
+.ex2-letter--sealed .ex2-letter-hi { font-size: 0.9375rem; line-height: 1.625rem; }
 .ex2-letter--sealed .ex2-letter-text {
-  font-size: 17px; line-height: 27px; font-style: italic;
+  font-size: 1.0625rem; line-height: 1.6875rem; font-style: italic;
   display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
 }
 .ex2-letter--sealed .ex2-meta { margin-top: 10px; }
 
 /* ── Безопасное место: вопросы, место полем-листом, чувства тетрадью ── */
 .ex2-ask { margin-bottom: 22px; }
-.ex2-ask-n { display: block; margin-bottom: 2px; font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--text-sub); }
+.ex2-ask-n { display: block; margin-bottom: 2px; font-family: var(--serif); font-style: italic; font-size: 1.0625rem; color: var(--text-sub); }
 .ex2-ask .ex2-prompt-hint { margin-bottom: 12px; }
-.ds-textarea.ds-textarea--prose.ex2-place-input { font-size: 18px; }
+.ds-textarea.ds-textarea--prose.ex2-place-input { font-size: 1.125rem; }
 .ex2-senses {
   display: flex; flex-direction: column; margin: 0 7px 8px 0; padding: 4px 20px; border-radius: var(--r-16);
   border: 1px solid var(--line); background: var(--surface); box-shadow: 0 0 0 1px var(--panel-line);
@@ -55,27 +55,27 @@
 .ex2-sense-input {
   box-sizing: border-box; display: block; width: 100%; min-height: 44px; max-height: calc(3 * 1.4em + 12px); padding: 6px 0 6px 44px;
   border: 0; outline: none; resize: none; field-sizing: content; overflow-wrap: anywhere;
-  background: transparent; font: 400 17px/1.4 var(--serif); color: var(--text);
+  background: transparent; font: 400 1.0625rem/1.4 var(--serif); color: var(--text);
 }
 .ex2-sense-input::placeholder { color: var(--text-faint); }
 .ex2-sense:focus-within { border-bottom-color: var(--accent); }
 /* Название места на листе героя — только в колонке разворота: на телефоне лист стоит над полем, и
    строка, растущая при вводе, сдвигала бы поле под пальцем. */
-.ex2-haven-name { display: none; margin: 4px 0 0; font-family: var(--serif); font-style: italic; font-size: 19px; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.ex2-haven-name { display: none; margin: 4px 0 0; font-family: var(--serif); font-style: italic; font-size: 1.1875rem; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
   .pa-spread-side .ex2-haven-name { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 }
 /* Итог: сцена во всю ширину листа, место — Literata курсивом, чувства — строками, как стихи. */
 .pa-done[data-entity='safe_place'] .pa-done-scene > .scn { width: min(100%, 340px); }
-.ex2-haven-place { margin: 8px 0 2px; font-family: var(--serif); font-style: italic; font-size: 24px; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.ex2-haven-place { margin: 8px 0 2px; font-family: var(--serif); font-style: italic; font-size: 1.5rem; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
 .ex2-haven-lines { align-self: stretch; display: flex; flex-direction: column; gap: 14px; margin: 8px 0 4px; }
 .ex2-haven-line { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; }
 .ex2-haven-line .ex2-sense-mark { margin-top: 1px; }
 .ex2-haven-line .ds-label { color: var(--text-sub); }
-.ex2-haven-text { margin: 2px 0 0; font-family: var(--serif); font-size: 17px; line-height: 1.5; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ex2-haven-text { margin: 2px 0 0; font-family: var(--serif); font-size: 1.0625rem; line-height: 1.5; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ex2-letter { --ex2-margin-x: 29px; padding: 18px 16px 16px 44px; }
-  .ex2-letter textarea { min-height: 224px; font-size: 18px; }
+  .ex2-letter textarea { min-height: 224px; font-size: 1.125rem; }
   .pa-done[data-entity='safe_place'] .pa-done-scene > .scn { width: 100%; }
   .ex2-senses { padding: 2px 16px; }
   .ex2-sense-input { padding-left: 0; }

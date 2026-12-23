@@ -3,6 +3,7 @@
 // текст на белой строке (≥4.5:1), крупная цифра карточки недели — на бумаге своей потребности
 // (крупный текст, ≥3:1); графика — needDataColor, его сверка с NEED_DATA_PAPER — needDataColor.test.ts.
 // Кабинет рисуется в светлой теме (needDataContrast.test.ts) — значения берём из неё.
+import { toPx } from '../../utils/cssPx.test-helpers';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +14,7 @@ import { NEED_HUE } from '../../../../shared/src/theme/entityHue';
 import { contrastRatio, extractBlock, hexToRgb, oklchRgb, resolveToken, type Rgb } from '../../test-support/cssContrast';
 import { allCssRules, parseRules, type Rule } from '../../styles/cssRules.test-helpers';
 
-const LIGHT = extractBlock(readFileSync(join(__dirname, '../../index.css'), 'utf8'), ':root, html[data-theme="light"]');
+const LIGHT = extractBlock(toPx(readFileSync(join(__dirname, '../../index.css'), 'utf8')), ':root, html[data-theme="light"]');
 const token = (v: string): Rgb => hexToRgb(resolveToken(LIGHT, /^var\((--[a-z0-9-]+)\)$/.exec(v)![1]));
 
 /** Бумага oklch(0.915 0.03 h) в sRGB 0–255 (формула toneHex, shared/src/theme/entityHue.ts). */

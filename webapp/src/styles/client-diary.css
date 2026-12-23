@@ -30,9 +30,9 @@
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), 81% calc(100% - 2px), 60% calc(100% - 8px), 36% 100%, 15% calc(100% - 6px), 0 calc(100% - 1px));
 }
 .cd-draft-head { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.cd-draft-meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font-size: 12.5px; color: var(--text-sub); }
+.cd-draft-meta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; font-size: 0.78125rem; color: var(--text-sub); }
 .cd-draft-meta .ds-label { color: var(--text-sub); }
-.cd-draft-title { font-size: 16px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cd-draft-title { font-size: 1rem; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cd-draft-x {
   display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
   color: var(--text-sub); background: none; border: none; border-radius: 50%; cursor: pointer;
@@ -49,12 +49,12 @@
    текст в ней прижат книзу: строка подвала не растёт, зона не заходит на «×» над ней. */
 .cd-draft-foot { grid-column: 1 / -1; display: flex; align-items: last baseline; justify-content: space-between; gap: 12px; min-width: 0; }
 .cd-draft-preview {
-  flex: 1; min-width: 0; margin: 0; font: italic 400 15px/1.45 var(--serif); color: var(--text); overflow-wrap: anywhere;
+  flex: 1; min-width: 0; margin: 0; font: italic 400 0.9375rem/1.45 var(--serif); color: var(--text); overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .ds-link.cd-draft-go {
   flex-shrink: 0; margin-left: auto; display: inline-flex; align-items: flex-end;
-  min-height: 44px; padding: 0 10px; font-size: 14px; line-height: 20px;
+  min-height: 44px; padding: 0 10px; font-size: 0.875rem; line-height: 1.25rem;
 }
 
 /* Сегмент и мета под ним: серия дней подряд — строкой под фильтром, а не под длинной лентой; справа в той
@@ -66,8 +66,8 @@
 .cd-bar .lt-count { display: inline-block; min-width: 2ch; }
 /* Телефон: зазор уже, иначе со слотами четвёртая вкладка на 375 уезжает под затухание. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .cd-bar .lt-strip--scroll { gap: 16px; } }
-.cd-streak { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-sub); }
-.ds-link.cd-share-link { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13.5px; }
+.cd-streak { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
+.ds-link.cd-share-link { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.84375rem; }
 .cd-share-sign { display: inline-flex; }
 
 /* Лента и «Эта неделя»: на широкой странице сводка — липкой колонкой справа; на узкой — полосой над лентой:
@@ -77,19 +77,19 @@
 .cd-week { order: -1; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; padding: 12px 14px; border-radius: var(--r-16); }
 .cd-week .ds-label { color: var(--text-sub); }
 .cd-week-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
-.cd-week-row { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 13.5px; color: var(--text); }
+.cd-week-row { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 0.84375rem; color: var(--text); }
 .cd-week-row > :first-child { transform: scale(0.75); margin: 0 -4px; }
 @container cd-page (min-width: 880px) {
   .cd-feed { gap: 32px; }
   .cd-feed--week { grid-template-columns: minmax(0, 1fr) 224px; }
   .cd-week { order: 0; position: sticky; top: 24px; gap: 10px; padding: 18px 18px 12px; }
   .cd-week-rows { flex-direction: column; flex-wrap: nowrap; gap: 0; }
-  .cd-week-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 10px; min-height: 40px; font-size: 14px; }
+  .cd-week-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 10px; min-height: 40px; font-size: 0.875rem; }
   .cd-week-row > :first-child { transform: none; margin: 0; }
   .cd-week-row + .cd-week-row { border-top: 1px solid var(--paper-sunk); }
 }
-.cd-week-n { font: 400 17px/1 var(--serif); font-variant-numeric: tabular-nums; }
-@container cd-page (min-width: 880px) { .cd-week-n { font-size: 22px; } }
+.cd-week-n { font: 400 1.0625rem/1 var(--serif); font-variant-numeric: tabular-nums; }
+@container cd-page (min-width: 880px) { .cd-week-n { font-size: 1.375rem; } }
 
 /* Дни: строка даты (DayHead) — дата Literata, «сегодня · понедельник», справа трекер дня полосками. */
 .cd-timeline { display: flex; flex-direction: column; gap: 28px; }
@@ -101,8 +101,8 @@
    понедельник» на 375–390), чип уходит строкой под дату (ревью g3 r5). */
 .cd-day-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; min-height: 44px; }
 .cd-day-when { display: flex; flex-direction: column; gap: 2px; flex: 1 1 0; min-width: min-content; }
-.cd-day-date { font-family: var(--serif); font-size: 22px; line-height: 1.15; color: var(--text); white-space: nowrap; }
-.cd-day-rel { font-size: 12.5px; line-height: 1.35; color: var(--text-sub); white-space: nowrap; }
+.cd-day-date { font-family: var(--serif); font-size: 1.375rem; line-height: 1.15; color: var(--text); white-space: nowrap; }
+.cd-day-rel { font-size: 0.78125rem; line-height: 1.35; color: var(--text-sub); white-space: nowrap; }
 .cd-day-items { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 
 /* Трекер дня: полоски дня (Strokes values) и индекс на бумаге трекера — чип, а не карточка. */
@@ -110,7 +110,7 @@
   --strokes-edge: oklch(0.915 0.03 var(--h));
   display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; box-sizing: border-box; min-height: 44px;
   padding: 0 12px 0 4px; border: 0; border-radius: var(--r-pill); background: oklch(0.915 0.03 var(--h));
-  font: 600 14px/1 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap;
+  font: 600 0.875rem/1 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 button.cd-tracker { cursor: pointer; transition: background .12s ease; }
 /* Подсветка — только у мыши: на телефоне после тапа :hover залипал на пилюле под пальцем. */
@@ -130,7 +130,7 @@ button.cd-tracker:focus-visible { outline: 2px solid var(--accent); outline-offs
 }
 
 /* «Показать ещё» — тихая ссылка по центру со знаком «Записей»; сбой — PaperAlert с «Повторить». */
-.ds-link.cd-more { align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 14px; }
+.ds-link.cd-more { align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 0.875rem; }
 .cd-more-sign { display: inline-flex; }
 
 /* Лист «Дневники» (DiariesOverlay): под шапкой с «Назад» — прокрутка, лента по центру листа. */
@@ -140,7 +140,7 @@ button.cd-tracker:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* Месяц над днями ленты: eyebrow с волосяной линией; плотный gap ленты (28) оставляет воздух сверху. */
 .cd-month { padding-top: 10px; border-top: 1px solid var(--panel-line); margin-top: 4px; }
 /* Тихая строка трекера дня: без плашки, мелким текстом, чтобы разборы и режимы читались первыми. */
-.cd-tracker { --strokes-edge: var(--bg); background: none; font: 400 12.5px/1 var(--sans); color: var(--text-sub); }
+.cd-tracker { --strokes-edge: var(--bg); background: none; font: 400 0.78125rem/1 var(--sans); color: var(--text-sub); }
 button.cd-tracker { transition: color .12s ease; }
 @media (hover: hover) { button.cd-tracker:hover { background: none; color: var(--text); --strokes-edge: var(--bg); } }
 /* Черновик: бумага карточки с тонкой линией, без цветной подложки и рваного края. */
