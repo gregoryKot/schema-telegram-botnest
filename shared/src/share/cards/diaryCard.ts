@@ -54,7 +54,9 @@ export function drawDiaryCard(canvas: HTMLCanvasElement, d: DiaryCardData) {
     sign: CARD_LOOK.diary.sign,
   });
 
-  const tiles: StatTile[] = [{ label: 'Записей', value: String(d.count), hint: pluralEntries(d.count) }];
+  const tiles: StatTile[] = [
+    { label: 'Записей', value: String(d.count), hint: pluralEntries(d.count) },
+  ];
   if (d.since) tiles.push({ label: 'Первая запись', value: d.since });
   drawStatTiles(c, tiles, contentY + 4);
 

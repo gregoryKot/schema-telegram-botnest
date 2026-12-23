@@ -101,7 +101,12 @@ export function localDayLabel(
     key === localDayKey(new Date(now.getTime() + 86_400_000).toISOString(), tz)
   )
     return 'Завтра';
-  return formatMoment(new Date(iso), { timeZone: tz, weekday: 'short', day: 'numeric', month: 'short' });
+  return formatMoment(new Date(iso), {
+    timeZone: tz,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
 }
 
 /** «19:00» — время слота в зоне `tz`. */

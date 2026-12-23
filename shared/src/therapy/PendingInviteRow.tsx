@@ -16,7 +16,10 @@ const failedStyle = { ...muted, color: 'var(--accent-red)', marginTop: 6 };
 
 /** Момент окончания — в зоне читателя (правило №25): «до 2 ноября». */
 export function inviteExpiryLabel(expiresAt: string): string {
-  const day = formatMoment(new Date(expiresAt), { day: 'numeric', month: 'long' });
+  const day = formatMoment(new Date(expiresAt), {
+    day: 'numeric',
+    month: 'long',
+  });
   return `действует до ${day}`;
 }
 

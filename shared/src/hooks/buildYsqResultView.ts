@@ -38,7 +38,11 @@ export function buildYsqResultView(
   })).filter((d) => d.schemas.length > 0);
 
   const dateLabel = completedAt
-    ? formatMoment(new Date(completedAt), { day: 'numeric', month: 'long', year: 'numeric' })
+    ? formatMoment(new Date(completedAt), {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      })
     : null;
 
   const activeCount = activeSchemas.length;
