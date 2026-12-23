@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import { useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import { ExScreen, GlyphArrowLeft, GlyphArrowRight, GlyphCheck } from './ExScreen';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
@@ -25,6 +26,8 @@ import { FocusTrap } from '../FocusTrap';
 // на телефоне. Поля и кризисная детекция — здесь (правило №7), части без полей — beliefCheck/*.
 const STEPS = ['Убеждение', 'Доказательства за', 'Доказательства против', 'Переформулировка'];
 const HUE = ENTITY_LOOK.belief_check.hue;
+type Checks = Awaited<ReturnType<typeof api.getBeliefChecks>>;
+const NO_CHECKS: Checks = [];
 
 export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack: () => void; onComplete?: () => void; onOpenSchemaCard?: () => void }) {
   const tr = useTr();
@@ -34,7 +37,8 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
   const { step, setStep, belief, setBelief, forList, setForList, againstList, setAgainstList } = form;
   const { reframe, setReframe, forInput, setForInput, againstInput, setAgainstInput, addFor, addAgainst } = form;
   const [done, setDone] = useState(false); const [saving, setSaving] = useState(false); const [saveError, setSaveError] = useState(false); // createBeliefCheck раньше глотало отказ и всё равно показывало «Готово»
-  const [history, setHistory] = useState<Awaited<ReturnType<typeof api.getBeliefChecks>>>([]);
+  const fetchHistory = useCallback(async () => (done ? (await api.getBeliefChecks()).slice(0, 4) : idle<Checks>()), [done]);
+  const { data: history } = useAsyncData<Checks>(fetchHistory, NO_CHECKS);
   const beliefRef = useRef<HTMLTextAreaElement>(null);
   const reframeRef = useRef<HTMLTextAreaElement>(null);
 
@@ -42,10 +46,6 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
     if (step === 0) beliefRef.current?.focus();
     else if (step === 3) reframeRef.current?.focus();
   }, [step]);
-
-  useEffect(() => {
-    if (done) api.getBeliefChecks().then((h) => setHistory(h.slice(0, 4))).catch(() => {});
-  }, [done]);
 
   const completed = [belief.trim() ? 0 : -1, forList.length > 0 ? 1 : -1, againstList.length > 0 ? 2 : -1, reframe.trim() ? 3 : -1].filter((x) => x >= 0);
 
