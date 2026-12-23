@@ -1,3 +1,4 @@
+import { readLocal, writeLocal } from '../../../../shared/src/utils/safeLocalStorage';
 import type { ModeNoteField } from '../../../../shared/src/notes/types';
 import { useState } from 'react';
 import { api } from '../../api';
@@ -76,7 +77,7 @@ export function ModeEx({ onBack, initialModeId, onComplete, initialData }: ExPro
   const [picked, setPicked] = useState(() => findMode(initialModeId));
   const card = useCardFlow(initialData);
   // Портрет режима — один раз на устройство, дальше сразу вопросы карточки.
-  const [showPortrait, setShowPortrait] = useState(() => !initialModeId || !localStorage.getItem(portraitSeenKey(initialModeId)));
+  const [showPortrait, setShowPortrait] = useState(() => !initialModeId || !readLocal(portraitSeenKey(initialModeId)));
 
   if (!picked) {
     return (
@@ -84,7 +85,7 @@ export function ModeEx({ onBack, initialModeId, onComplete, initialData }: ExPro
         lede="Режим – это эмоциональное состояние, которое включается целиком. Описать его – значит научиться его узнавать в моменте."
         aside={<ExHint label="Совет" title={tr('Начни с того, что чаще включается', 'Начните с того, что чаще включается')}><ExHintText>Не обязательно работать с трудным режимом. Иногда полезнее описать Здорового Взрослого – чтобы было что искать в себе в трудный момент.</ExHintText></ExHint>}
       >
-        <ModeGroupList modeId="" onPick={id => { card.reset(); setShowPortrait(!localStorage.getItem(portraitSeenKey(id))); setPicked(findMode(id)); }} />
+        <ModeGroupList modeId="" onPick={id => { card.reset(); setShowPortrait(!readLocal(portraitSeenKey(id))); setPicked(findMode(id)); }} />
       </ExScreen></FocusTrap>
     );
   }
@@ -96,7 +97,7 @@ export function ModeEx({ onBack, initialModeId, onComplete, initialData }: ExPro
   }
   const portrait = showPortrait && modeCard;
   // seen — честная подпись кнопки при ручном возврате («Про режим»).
-  const seen = Boolean(modeCard) && Boolean(localStorage.getItem(portraitSeenKey(picked.id)));
+  const seen = Boolean(modeCard) && Boolean(readLocal(portraitSeenKey(picked.id)));
   const first = card.step === 0;
   return (
     <FocusTrap label={MODE_TRAP_LABEL}><ExScreen onBack={goBack} caution={Boolean(initialModeId)} look={picked.look} spread compact={!portrait && !first}
@@ -108,7 +109,7 @@ export function ModeEx({ onBack, initialModeId, onComplete, initialData }: ExPro
     >
       {portrait
         ? <ModePortrait card={portrait} hue={picked.look.hue} sign={picked.look.sign} ctaLabel={seen ? 'Назад к вопросам →' : undefined}
-            onStart={() => { localStorage.setItem(portraitSeenKey(picked.id), '1'); setShowPortrait(false); }} />
+            onStart={() => { writeLocal(portraitSeenKey(picked.id), '1'); setShowPortrait(false); }} />
         : <SavedNoteGate kind="mode" id={picked.id} preset={card.values}>{initial => (
             <CardQuestions initial={initial} questions={questions} hue={picked.look.hue} sign="cluster" step={card.step} onStep={card.setStep} onSaved={card.saved}
               onDelete={() => api.deleteModeNote(picked.id)} onDeleted={() => { card.reset(); onComplete?.(); goBack(); }}

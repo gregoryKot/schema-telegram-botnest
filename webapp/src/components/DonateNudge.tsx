@@ -1,3 +1,4 @@
+import { readLocal, writeLocal } from '../../../shared/src/utils/safeLocalStorage';
 import { useEffect, useState } from 'react';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useTr } from '../utils/addressForm';
@@ -19,17 +20,17 @@ export function DonateNudge({ blocked = false }: { blocked?: boolean } = {}) {
   // эффекте (react-hooks/set-state-in-effect). Побочный эффект (пометить
   // brand-new юзера) остаётся в эффекте.
   const [show, setShow] = useState(() => {
-    const seen = localStorage.getItem(SEEN_KEY);
+    const seen = readLocal(SEEN_KEY);
     if (!seen) return false; // brand-new — don't nag
     // Give new users a few days before the first nudge.
     if (Date.now() - Number(seen) < 3 * 24 * 60 * 60 * 1000) return false;
-    const last = Number(localStorage.getItem(SHOWN_KEY) || 0);
+    const last = Number(readLocal(SHOWN_KEY) || 0);
     return Date.now() - last > PERIOD;
   });
 
   useEffect(() => {
     // Впервые видим юзера — фиксируем момент, чтобы отсчитывать «пару дней».
-    if (!localStorage.getItem(SEEN_KEY)) localStorage.setItem(SEEN_KEY, String(Date.now()));
+    if (!readLocal(SEEN_KEY)) writeLocal(SEEN_KEY, String(Date.now()));
   }, []);
 
   if (!show || blocked) return null;
@@ -44,7 +45,7 @@ export function DonateNudge({ blocked = false }: { blocked?: boolean } = {}) {
 function DonateNudgeSheet({ onClose }: { onClose: () => void }) {
   const tr = useTr();
   const goBack = useHistorySheet(onClose);
-  const close = () => { localStorage.setItem(SHOWN_KEY, String(Date.now())); goBack(); };
+  const close = () => { writeLocal(SHOWN_KEY, String(Date.now())); goBack(); };
   return (
     <Dialog label="Поддержать проект" onClose={close} closeOnEscape zIndex={200} maxWidth={440}>
       <EntryHead look={{ hue: DONATE_HUE }} art={<EntryBrand />} title="Поддержать проект" />

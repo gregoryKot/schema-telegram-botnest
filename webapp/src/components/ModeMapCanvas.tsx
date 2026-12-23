@@ -1,3 +1,4 @@
+import { readLocal, writeLocal } from '../../../shared/src/utils/safeLocalStorage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { classifyNodeChanges } from './modeMap/nodeChanges';
 import { foldResized } from './modeMap/nodeSize';
@@ -57,16 +58,16 @@ export function ModeMapCanvas({ clientId, mapId, kind, nodes, edges, setNodes, s
   const space = useCanvasSpace(); // свободное место и «Показать всё» с учётом панелей
 
   const [snap, setSnap] = useState(false);
-  const [showLegend, setShowLegend] = useState(() => localStorage.getItem('modemap_legend') === '1');
-  const [showZones, setShowZones] = useState(() => localStorage.getItem('modemap_zones') === '1');
+  const [showLegend, setShowLegend] = useState(() => readLocal('modemap_legend') === '1');
+  const [showZones, setShowZones] = useState(() => readLocal('modemap_zones') === '1');
   const [askClear, setAskClear] = useState(false); // «Очистить карту?» (ClearMapDialog)
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
 
   const toggleLegend = useCallback(() => {
-    setShowLegend(s => { localStorage.setItem('modemap_legend', s ? '0' : '1'); return !s; });
+    setShowLegend(s => { writeLocal('modemap_legend', s ? '0' : '1'); return !s; });
   }, []);
   const toggleZones = useCallback(() => {
-    setShowZones(s => { localStorage.setItem('modemap_zones', s ? '0' : '1'); return !s; });
+    setShowZones(s => { writeLocal('modemap_zones', s ? '0' : '1'); return !s; });
   }, []);
 
   // ── Viewport persistence (per map, localStorage) ────────────────────────────
