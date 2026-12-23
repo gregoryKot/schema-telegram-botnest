@@ -114,10 +114,6 @@
 .ss-progress > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .25s ease; }
 .ss-test-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px clamp(16px, 4vw, 32px) 24px; }
 .ss-test-col { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-.ss-slide-r { animation: ss-in-r .22s cubic-bezier(.25, .46, .45, .94); }
-.ss-slide-l { animation: ss-in-l .22s cubic-bezier(.25, .46, .45, .94); }
-@keyframes ss-in-r { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
-@keyframes ss-in-l { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
 .ss-q { padding: 32px 32px 36px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 0 0 1px var(--panel-line); }
 /* Вопрос в 1–4 строки — balance: pretty в Chromium оставлял одно слово в последней строке (ревью g5 r5, 768). */
 .ss-q-text { margin: 0; font-family: var(--serif); font-size: 26px; line-height: 1.35; letter-spacing: -.01em; color: var(--text); text-wrap: balance; }
@@ -250,9 +246,6 @@
 /* 320–340: на 22px «почувствовать отклик.» шире строки, и «отклик.» в вопросе 1 оставалось одно в строке. */
 @media (max-width: 340px) {
   .ss-q-text { font-size: 20px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ss-slide-r, .ss-slide-l { animation: none; }
 }
 /* Мотив домена рядом с названием: в строках — «ряд» (DomainMark). */
 .pp-domain-art--square { width: auto; }

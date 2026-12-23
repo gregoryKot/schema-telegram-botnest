@@ -14,6 +14,7 @@ import { persistentLowNeeds } from '../../../../shared/src/needs/persistentLow';
 import { CURATED } from '../../../../shared/src/practices/curated';
 import { DAY_INDEX_DEFINITION } from '../../../../shared/src/onboarding/onboardingExplainers';
 import { trackDoneNextStep } from '../../sections/today/trackHomeTile';
+import { sheetEnter } from '../../hooks/openSheets';
 
 // QA B-З9: на 5xx и без сети оценка ложится в очередь, а экран писал «Готово», не сказав, что
 // сервер её ещё не видел. Очередь уходит сама — на старте и по возврату сети (useOutboxFlushOnOnline).
@@ -95,7 +96,7 @@ export function CompletionScreen({
     </div>
   );
   return (
-    <div className="tk2-overlay">
+    <div ref={sheetEnter} className="tk2-overlay">
       <div className="tq-body">
         <div className="tq-fin">
           <SpreadLayout side={sheet}>

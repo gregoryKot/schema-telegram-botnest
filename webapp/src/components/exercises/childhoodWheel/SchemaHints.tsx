@@ -32,7 +32,7 @@ export function SchemaHints({
           <SchemaHintHead id={id} score={ratings[id]} />
           <div className="chw-chips">
             {hintSchemas(id).map((s) => (
-              <button key={s.id} type="button" className="chw-chip" onClick={() => onOpenSchema(s.id)}>
+              <button key={s.id} type="button" className="ds-chip ds-chip--toggle chw-chip" onClick={() => onOpenSchema(s.id)}>
                 {s.name}
               </button>
             ))}

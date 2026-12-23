@@ -5,16 +5,14 @@
 // и на десктопе шторка висела внизу, как мобильная вставка в editorial-сайте.
 // goBack — уже посчитанный вызывающим через useHistorySheet (не считаем
 // здесь: у каждого владельца свой единственный вызов хука истории).
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useDialogA11y } from '../../../shared/src/utils/dialogA11y';
 
 interface Props {
   goBack: () => void;
   zIndex: number;
-  /** Узкая шторка (по умолчанию ширину задаёт класс). */
-  maxWidth?: number;
-  /** Подпись окна для скринридера. */
-  label: string;
+  maxWidth?: number; // узкая шторка (по умолчанию ширину задаёт класс)
+  label: string; // подпись окна для скринридера
   children: ReactNode;
 }
 
@@ -26,10 +24,11 @@ export function BottomSheetShell({
   children,
 }: Props) {
   const dialogA11y = useDialogA11y();
+  const [still] = useState(() => !!document.querySelector('.sheet-modal, .sk-dialog-backdrop')); // лист сменяет лист: подложка не проявляется заново
   return (
     <div
       role="presentation"
-      className="sheet-modal"
+      className={still ? 'sheet-modal sheet-modal--still' : 'sheet-modal'}
       style={{ zIndex }}
       onClick={goBack}
     >

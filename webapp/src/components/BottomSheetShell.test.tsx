@@ -87,4 +87,17 @@ describe('BottomSheetShell', () => {
     );
     expect(screen.getByRole('dialog').style.maxWidth).toBe('440px');
   });
+
+  it('второй лист не проявляет подложку заново, первый — проявляет', () => {
+    const sheet = (key: string) => (
+      <BottomSheetShell key={key} goBack={vi.fn()} zIndex={300}><div>x</div></BottomSheetShell>
+    );
+    const cls = () => screen.getAllByRole('presentation').map((el) => el.className);
+    const { rerender } = render(<>{sheet('pick')}</>);
+    expect(cls()).toEqual(['sheet-modal']);
+    rerender(<>{sheet('share')}</>);
+    expect(cls()).toEqual(['sheet-modal sheet-modal--still']);
+    rerender(<>{sheet('share')}{sheet('over')}</>);
+    expect(cls()[1]).toBe('sheet-modal sheet-modal--still');
+  });
 });

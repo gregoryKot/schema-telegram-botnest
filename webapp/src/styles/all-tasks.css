@@ -3,6 +3,8 @@
    b20: шапка — лист «задания» (EntitySheet) разворотом слева на ≥1024 и полосой сверху на телефоне; группы — как
    блоки «Практик»; пусто — лист крупно по центру и одна кнопка. */
 .sk-overlay { position: fixed; inset: 0; z-index: 200; background: var(--bg); display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+/* Мягкий вход (hooks/openSheets: sheetEnter); backwards — transform не остаётся и не ломает fixed внутри. */
+.sk-overlay[data-enter] { animation: slide-up var(--dur-fade) var(--ease-out) backwards; }
 .sk-overlay > .sk-scroll { min-height: 0; }
 /* Разворот списка шире колонки листа (760): 360–440 + 600 + 48 — как у трекера и разбора. */
 .sk-page.sk-page--tasks { max-width: 1120px; }
