@@ -195,7 +195,7 @@
   "scripts/check-telegram-chat-id.mjs": 63,
   "scripts/check-timer-cleanup.mjs": 132,
   "scripts/check-tiny-fonts.mjs": 153,
-  "scripts/check-token-contract.mjs": 219,
+  "scripts/check-token-contract.mjs": 220,
   "scripts/check-type-escape-ratchet.mjs": 146,
   "scripts/check-undo-parity.mjs": 167,
   "scripts/check-unwatched-code.mjs": 176,

@@ -31,13 +31,13 @@ export function useVisualViewportHeight(): VisualViewportBox | null {
 }
 
 /**
- * Переменные подложки листа и диалога: --kb — сколько снизу закрыла клавиатура (подложка поднимается над ней),
+ * Переменные подложки листа и диалога: --vvt — сдвиг видимой области, --kb — сколько снизу закрыла клавиатура (подложка поднимается над ней),
  * --vvh — видимая высота. При увеличении щипком видимая область мала без клавиатуры — тогда ничего не ставим.
  */
 export function sheetViewportVars(box: VisualViewportBox | null, layoutHeight: number, scale: number): CSSProperties {
   if (!box || scale > 1.01) return {};
   const covered = Math.max(0, layoutHeight - box.offsetTop - box.height);
-  return { '--vvh': `${box.height}px`, '--kb': `${covered}px` } as CSSProperties;
+  return { '--vvt': `${box.offsetTop}px`, '--vvh': `${box.height}px`, '--kb': `${covered}px` } as CSSProperties;
 }
 
 export function useSheetViewportVars(): CSSProperties {

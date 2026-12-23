@@ -51,6 +51,7 @@ const FALLBACK_SCAN_EXT = ['.css', '.ts', '.tsx'];
 export const FALLBACK_ALLOW = [
   // webapp/src/hooks/useVisualViewportHeight.ts — клавиатура и видимая высота на подложке листа/диалога.
   '--kb',
+  '--vvt',
   '--vvh',
   // webapp/src/components/exercises/ChildhoodWheelEx.tsx — цвет потребности
   // на дорожке колеса, ставится на каждую строку своим.

@@ -956,7 +956,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
    слой бумаги. */
 .sheet-modal {
   position: fixed; inset: 0; z-index: 300;
-  bottom: var(--kb, 0px); /* над клавиатурой: sheetViewportVars */
+  top: var(--vvt, 0px); bottom: var(--kb, 0px); /* видимая область над клавиатурой: sheetViewportVars */
   background: var(--scrim);
   display: flex; align-items: flex-end;
   animation: scrim-in var(--dur-fade) var(--ease-out) backwards;
