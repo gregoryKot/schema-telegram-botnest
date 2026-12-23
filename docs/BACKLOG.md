@@ -147,7 +147,6 @@
 - ⬜ **Календарные дни (13 полей) и закрытые наборы значений (10 полей) в БД — голый `String`** — `@db.Date` нигде нет, формат и набор база не проверяет; кандидаты в `CHECK`/enum.
 - ⬜ **`check-body-dto` принимает любой `class` как DTO и не видит `@Req().body`** — `scripts/check-body-dto.mjs:44`; обходы есть и у `check-color-drift`, `check-history-sheet`, `check-hover-only-reveal`, `check-persistent-throttle` (перенос строки, переименование). Контрольные образцы обхода в тесты гейтов.
 - ⬜ **Нет гейта на мёртвые экспорты** — 22 экспорта без потребителей (`INITIAL_CASE_FIELDS`, `StepsBar`, `ADS_CONSENT_SOURCES`, `copingStyleKlosko` и др.), 122 используются только тестами; `renamePathTemplate` (`shared/src/therapy/path/pathTemplatesApi.ts:19`) не вызывается при живой ручке PATCH; `WebSession.lastUsedAt` и `UserAchievement.earnedAt` не читаются и не пишутся.
-- ⬜ **Около 35 констант `*_EVENT` аналитики используются только тестами** — `shared/src/share/analytics*.ts`: прод шлёт строковые литералы, константа и реальное имя события могут разойтись (№8). Слать через константы.
 - ⬜ **Комментарии с историей длиннее 2 строк: 591 блок, 5455 строк** — даты, номера PR, рассказы об инцидентах в коде; правило «Не делай» их запрещает, гейта нет. Храповик + чистка самых длинных.
 - ⬜ **Мелкие хелперы в нескольких копиях** — склонение числительных (3 реализации в `src/`, 4 в `shared/`), `isObj` ×8, `avg` ×5, `clamp`, `pad`, `sleep`, `escapeRe` ×4 в `scripts/`; ниже порога jscpd.
 - ⬜ **Самые сложные функции** — `sanitizeMeta` (231 строка, 95 ветвлений), `AppShell` (291 строка), `BookingPicker` (19 `useState`), `TherapistClientSheet`, `TwoFactorSection`, `onModuleInit` в `telegram.service.ts:110-430` (320 строк), `auth.service.ts` (520 строк, пять обязанностей).
@@ -248,6 +247,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Константы `*_EVENT` аналитики: прод слал литералы** — сайт и `shared/` шлют события константами; `src/security/analytics-constants.invariants.spec.ts` краснеет на литерале при живой константе и на константе без отправки (разбор — `src/test-support/front-events.ts`), `BACKEND_ONLY` 60 → 29; неотправляемая `GUIDE_MARK_ADDED_EVENT` удалена (событие пишет сервер).
 - ✅ **`localStorage` читался через `JSON.parse` + каст без проверки формы (7 мест)** — общий разборщик `shared/src/utils/localJson.ts`: битый JSON или чужая форма → значение по умолчанию; тест `localJson.test.ts`.
 - ✅ **Не было храповика на `as unknown as`, non-null `!` и `eslint-disable` без пояснения** — `scripts/check-type-escape-ratchet.mjs` (не-тестовый код `src`, `webapp/src`, `shared/src`, `game/src`); на заведении 33 / 145 / 13; тест `type-escape-ratchet.spec.ts`.
 - ✅ **Тип уведомления из БД брался кастом `notif.type as NotificationType`** — `src/notification/known-due.ts`: тип сверяется со списком каналов, неизвестный — в лог и снят из очереди; тест `known-due.spec.ts`.

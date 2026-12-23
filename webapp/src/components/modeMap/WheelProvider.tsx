@@ -5,7 +5,7 @@ import type { ConceptNeedLink } from '../../../../shared/src/therapy/conceptGrap
 import { announceConceptAppended } from './conceptAppendedEvent';
 import { useConceptSyncState } from './conceptSyncContext';
 import { WheelContext, type WheelSaveStatus, type WheelState } from './wheelContext';
-
+import { CONCEPT_NEEDS_RATED_EVENT } from '../../../../shared/src/share/analytics';
 /** Пауза перед записью колеса: протяжка ползунка и набор текста уходят одним запросом. */
 export const WHEEL_SAVE_DELAY_MS = 700;
 
@@ -39,7 +39,7 @@ export function WheelProvider({ clientId, children }: { clientId: UserId | null 
       const rated = () => {
         if (!human || tracked.current) return;
         tracked.current = true;
-        api.trackEvent('concept_needs_rated'); // литералом — для трипваера analytics-sync; константа сверяется в WheelProvider.test
+        api.trackEvent(CONCEPT_NEEDS_RATED_EVENT);
       };
       if (leaving) return api.saveConceptNeeds(id, links, { keepalive: true }).then(rated);
       setStatus('saving');

@@ -9,7 +9,7 @@ import { ConceptBriefSheet } from './ConceptBriefSheet';
 import { ConceptStatusLine } from './ConceptShareRow';
 import { useClientConceptShare } from './useConceptShare';
 import { availableExtras, extraTitle, type ConceptExtra } from './conceptExtras';
-
+import { CONCEPT_BRIEF_OPEN_EVENT } from '../../../../../shared/src/share/analytics';
 // Шапка вкладки — одна тихая строка (заголовок уже во вкладках карточки): сохранение и показ клиенту слева,
 // справа «⋯» — схема случая окном поверх, показ клиенту, «Главное», экспорт, сверка, история.
 export interface ConceptTabHeadProps {
@@ -28,7 +28,7 @@ export function ConceptTabHead({ detail, onExtra, onSchema }: ConceptTabHeadProp
   const named = !useScreenShare() && selectedClient;
   const who = named ? clientDisplayName(selectedClient) : 'Клиент';
   const openBrief = () => {
-    api.trackEvent('concept_brief_open');
+    api.trackEvent(CONCEPT_BRIEF_OPEN_EVENT);
     setBrief(true);
   };
   return (
