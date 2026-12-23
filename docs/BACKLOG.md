@@ -144,7 +144,7 @@
 - ⬜ **Подписка: день списания не возвращается после короткого месяца** — `subscription.charges.ts` считает следующую дату от момента списания (31.01 → 28.02 → 28.03); «якорный» день оплаты — решение владельца; подписка выключена.
 - ⬜ **Оверлеи `AppShell`: 16 флагов и три разных списка «что открыто»** — `webapp/src/hooks/useOverlays.ts:13-34`, `AppShell.tsx:143,151,178`; в `anyOverlayOpen` нет `cmdOpen` (палитра открыта — фон не `inert`). Один производный список.
 - ⬜ **Доменные ошибки сравниваются по тексту в ~20 контроллерах `src/therapy`** — `'No active relation'`, `'Not found'`: новый маршрут без маппинга даст 500 вместо 403/404. Типизированные исключения + общий фильтр.
-- ⬜ **41 ручной `assertAdminKey` вместо гарда; 13 контроллеров инжектируют `PrismaService` сами** — гард на класс и сервис между контроллером и БД.
+- ⬜ **13 контроллеров инжектируют `PrismaService` сами** — сервис между контроллером и БД.
 - ⬜ **Около 25 полей `*Id` в `prisma/schema.prisma` без `@relation`** — `TherapistNote`, `TherapyPlanItem`, `TherapyPath`, `ModeMap`, `UserTask`, `Subscription` и др.: удаление держится на ручных реестрах, а не на FK. Добавлять FK с каскадом по таблице за миграцию.
 - ⬜ **Календарные дни (13 полей) и закрытые наборы значений (10 полей) в БД — голый `String`** — `@db.Date` нигде нет, формат и набор база не проверяет; кандидаты в `CHECK`/enum.
 - ⬜ **`check-body-dto` принимает любой `class` как DTO и не видит `@Req().body`** — `scripts/check-body-dto.mjs:44`; обходы есть и у `check-color-drift`, `check-history-sheet`, `check-hover-only-reveal`, `check-persistent-throttle` (перенос строки, переименование). Контрольные образцы обхода в тесты гейтов.
@@ -250,6 +250,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **41 ручной `assertAdminKey` вместо гарда** — `AdminKeyGuard` (`src/booking/admin-key.guard.ts`) на 7 админ-контроллерах, отказ в аудит оттуда же; без гварда новая ручка роняет `route-auth.invariants.spec.ts`.
 - ✅ **`express` не объявлен в зависимостях корня** — объявлен `^5.3.0` в `package.json`.
 - ✅ **Версия Node нигде не прибита** — Node 22 из `.nvmrc` (CI), `engines`, `Dockerfile`, `@types/node` 22; сверка — `src/test-support/gates/node-version.spec.ts`.
 - ✅ **Зависимости, мелочи** — убраны неиспользуемые devDeps, `@types/*` в devDependencies, верхние `permissions` в nightly, mutation-bot и prod-smoke; остаток — строкой выше.

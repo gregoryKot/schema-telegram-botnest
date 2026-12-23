@@ -1,13 +1,12 @@
 import {
   Controller,
   Get,
-  Headers,
   Logger,
   NotFoundException,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { BotAdminStatsService } from '../bot/bot.admin-stats.service';
 import { HealthyAdultService } from '../bot/healthy-adult.service';
 import { SearchEnginesMetricsService } from '../bot/search-engines-metrics.service';
@@ -21,7 +20,8 @@ import {
   STATS_SECTIONS,
   findStatsSection,
 } from '../bot/stats-sections';
-import { AdminThrottle, assertAdminKey } from '../booking/admin-key.util';
+import { AdminThrottle } from '../booking/admin-key.util';
+import { AdminKeyGuard } from '../booking/admin-key.guard';
 import {
   AdminAnalyticsQueryDto,
   DEFAULT_ADMIN_DAYS,
@@ -46,10 +46,10 @@ const MAIN_SECTION: AdminStatsSectionInfo = {
 /** Аналитика в админке сайта (x-admin-key, как вся админка). Живёт в
  *  TelegramModule: разделы отчёта берут тот же текст, что и /stats в боте. */
 @AdminThrottle()
+@UseGuards(AdminKeyGuard)
 @Controller('api/analytics/admin')
 export class AnalyticsAdminController {
   private readonly logger = new Logger(AnalyticsAdminController.name);
-  private readonly adminKey: string;
   private readonly deps: StatsDeps;
 
   constructor(
@@ -59,56 +59,37 @@ export class AnalyticsAdminController {
     healthyAdult: HealthyAdultService,
     private readonly searchEngines: SearchEnginesMetricsService,
     private readonly crawlers: CrawlerMetricsService,
-    config: ConfigService,
   ) {
-    this.adminKey = config.get<string>('ADMIN_BOOKING_KEY') ?? '';
     this.deps = { adminStats, statsReport, healthyAdult };
   }
 
   @Get('overview')
-  overview(
-    @Query() q: AdminAnalyticsQueryDto,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  overview(@Query() q: AdminAnalyticsQueryDto) {
     return this.analytics.overview(q.days ?? DEFAULT_ADMIN_DAYS);
   }
 
   @Get('therapists')
-  therapists(
-    @Query() q: AdminAnalyticsQueryDto,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  therapists(@Query() q: AdminAnalyticsQueryDto) {
     return this.analytics.therapists(q.days ?? DEFAULT_ADMIN_DAYS);
   }
 
   @Get('people')
-  people(
-    @Query() q: AdminAnalyticsQueryDto,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  people(@Query() q: AdminAnalyticsQueryDto) {
     return this.analytics.people(q.days ?? DEFAULT_ADMIN_DAYS);
   }
 
   @Get('search-engines')
-  searchEngineStats(
-    @Headers('x-admin-key') key: string,
-  ): Promise<AdminSearchEngines> {
-    assertAdminKey(key, this.adminKey);
+  searchEngineStats(): Promise<AdminSearchEngines> {
     return this.searchEngines.data();
   }
 
   @Get('crawlers')
-  crawlerStats(@Headers('x-admin-key') key: string): Promise<AdminCrawlers> {
-    assertAdminKey(key, this.adminKey);
+  crawlerStats(): Promise<AdminCrawlers> {
     return this.crawlers.adminData();
   }
 
   @Get('sections')
-  sections(@Headers('x-admin-key') key: string): AdminStatsSectionInfo[] {
-    assertAdminKey(key, this.adminKey);
+  sections(): AdminStatsSectionInfo[] {
     return [
       MAIN_SECTION,
       ...STATS_SECTIONS.map(({ id, title }) => ({ id, title })),
@@ -116,11 +97,7 @@ export class AnalyticsAdminController {
   }
 
   @Get('sections/:id')
-  async section(
-    @Param('id') id: string,
-    @Headers('x-admin-key') key: string,
-  ): Promise<AdminStatsSectionText> {
-    assertAdminKey(key, this.adminKey);
+  async section(@Param('id') id: string): Promise<AdminStatsSectionText> {
     if (id === STATS_MAIN_ID) {
       const text = await collectMainStats(this.deps, this.logger);
       return { ...MAIN_SECTION, text };

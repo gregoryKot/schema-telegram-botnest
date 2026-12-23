@@ -7,17 +7,17 @@ import {
   Delete,
   Body,
   Param,
-  Headers,
   HttpCode,
   HttpStatus,
   ParseIntPipe,
+  UseGuards,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { HealthyAdultService } from '../bot/healthy-adult.service';
 import { ChannelPublisherService } from '../channel/channel-publisher.service';
 import type { PublishResult } from '../channel/channel-target';
 import { publishBusy } from '../channel/publish-report';
-import { AdminThrottle, assertAdminKey } from '../booking/admin-key.util';
+import { AdminThrottle } from '../booking/admin-key.util';
+import { AdminKeyGuard } from '../booking/admin-key.guard';
 import {
   CheckPhraseDto,
   CreatePhraseDto,
@@ -39,18 +39,14 @@ export const ADMIN_HOLDER = 'публикация из админки';
  * TelegramModule, т.к. тестовая публикация ходит через ChannelPublisherService.
  */
 @AdminThrottle()
+@UseGuards(AdminKeyGuard)
 @Controller('api/healthy-adult/admin')
 export class HealthyAdultAdminController {
-  private readonly adminKey: string;
-
   constructor(
     private readonly phrases: HealthyAdultService,
     private readonly publisher: ChannelPublisherService,
     private readonly schedule: ChannelScheduleSettingsService,
-    config: ConfigService,
-  ) {
-    this.adminKey = config.get<string>('ADMIN_BOOKING_KEY') ?? '';
-  }
+  ) {}
 
   /**
    * Прогнать текст через планку, ничего не сохраняя: «покажи, что не так».
@@ -58,8 +54,7 @@ export class HealthyAdultAdminController {
    */
   @Post('check')
   @HttpCode(HttpStatus.OK)
-  check(@Body() dto: CheckPhraseDto, @Headers('x-admin-key') key: string) {
-    assertAdminKey(key, this.adminKey);
+  check(@Body() dto: CheckPhraseDto) {
     return { issues: findIssues(dto.text) };
   }
 
@@ -68,24 +63,18 @@ export class HealthyAdultAdminController {
    * проходили — этот список показывает, что чинить руками.
    */
   @Get('audit')
-  async audit(@Headers('x-admin-key') key: string) {
-    assertAdminKey(key, this.adminKey);
+  async audit() {
     return this.phrases.audit();
   }
 
   @Get('list')
-  async list(@Headers('x-admin-key') key: string) {
-    assertAdminKey(key, this.adminKey);
+  async list() {
     return this.phrases.list();
   }
 
   @Post()
   @HttpCode(HttpStatus.OK)
-  async create(
-    @Body() dto: CreatePhraseDto,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  async create(@Body() dto: CreatePhraseDto) {
     return this.phrases.create(dto.text);
   }
 
@@ -93,18 +82,12 @@ export class HealthyAdultAdminController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdatePhraseDto,
-    @Headers('x-admin-key') key: string,
   ) {
-    assertAdminKey(key, this.adminKey);
     return this.phrases.update(id, dto);
   }
 
   @Delete(':id')
-  async remove(
-    @Param('id', ParseIntPipe) id: number,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  async remove(@Param('id', ParseIntPipe) id: number) {
     return this.phrases.remove(id);
   }
 
@@ -114,36 +97,26 @@ export class HealthyAdultAdminController {
    */
   @Post('import')
   @HttpCode(HttpStatus.OK)
-  async import(
-    @Body() dto: ImportPhrasesDto,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  async import(@Body() dto: ImportPhrasesDto) {
     const { created, report } = await this.phrases.importMany(dto.text);
     return { created, message: formatImportReport(report) };
   }
 
   /** Остаток пула — на сколько дней хватит неповторённых фраз. */
   @Get('pool-status')
-  async poolStatus(@Headers('x-admin-key') key: string) {
-    assertAdminKey(key, this.adminKey);
+  async poolStatus() {
     return this.phrases.poolStatus();
   }
 
   /** Расписание канала и ближайший пост (null — пауза). */
   @Get('schedule')
-  async getSchedule(@Headers('x-admin-key') key: string) {
-    assertAdminKey(key, this.adminKey);
+  async getSchedule() {
     return this.scheduleView(await this.schedule.get());
   }
 
   /** Сохранить расписание: действует с ближайшего тика, без деплоя. */
   @Put('schedule')
-  async putSchedule(
-    @Body() dto: UpdateScheduleDto,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  async putSchedule(@Body() dto: UpdateScheduleDto) {
     return this.scheduleView(await this.schedule.save(dto));
   }
 
@@ -161,8 +134,7 @@ export class HealthyAdultAdminController {
    */
   @Post('test-post')
   @HttpCode(HttpStatus.OK)
-  async testPost(@Headers('x-admin-key') key: string): Promise<PublishResult> {
-    assertAdminKey(key, this.adminKey);
+  async testPost(): Promise<PublishResult> {
     const gate = this.publisher.inFlight;
     const release = gate.claim(ADMIN_HOLDER);
     if (!release) return publishBusy(gate.holder);
