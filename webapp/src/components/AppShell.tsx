@@ -10,6 +10,7 @@ import { isTherapistDisclaimerSeen } from './therapistDisclaimerSeen';
 import { useBootstrapLoad } from './appShell/useBootstrapLoad';
 import { isCelebrated, markCelebrated } from '../../../shared/src/utils/todayConstants';
 import { useOverlays } from './appShell/useOverlays';
+import { TODAY_REFRESH, PROFILE_REFRESH } from './appShell/openOverlays';
 import { AppOverlays } from './appShell/AppOverlays';
 import { EntryFlows } from './appShell/EntryFlows';
 import { EntryFlowsDoneContext } from './appShell/entryQueue';
@@ -101,7 +102,6 @@ export function AppShell() {
   const isOffline = useIsOffline();
   useOutboxFlushOnOnline();
   const [helpTasksKey, setHelpTasksKey] = useState(0);
-  const [celebrationStreak, setCelebrationStreak] = useState<number | null>(null);
   const [childhoodWheelPending, setChildhoodWheelPending] = useState(false);
   const [todayRefreshKey, setTodayRefreshKey] = useState(0);
   const [profileRefreshKey, setProfileRefreshKey] = useState(0);
@@ -140,22 +140,22 @@ export function AppShell() {
   const hist = useTrackerHistory(ov.trackerTab, historyDays);
 
   // Refresh Today after overlays close
+  const todayCovered = ov.isOpen(TODAY_REFRESH);
   const prevOverlayRef = useRef(false);
   useEffect(() => {
-    const anyOpen = ov.showTrackerOverlay || ov.showTracker || ov.showDiaries || ov.showSchemaInfo;
-    if (!anyOpen && prevOverlayRef.current) setTodayRefreshKey(k => k + 1);
-    prevOverlayRef.current = anyOpen;
-  }, [ov.showTrackerOverlay, ov.showTracker, ov.showDiaries, ov.showSchemaInfo]);
+    if (!todayCovered && prevOverlayRef.current) setTodayRefreshKey(k => k + 1);
+    prevOverlayRef.current = todayCovered;
+  }, [todayCovered]);
 
   // Refresh Profile after overlays close
+  const profileCovered = ov.isOpen(PROFILE_REFRESH);
   const prevProfileOverlayRef = useRef(false);
   useEffect(() => {
-    const anyOpen = ov.showSettings || ov.showPractices || ov.showPlans || ov.showTrackerOverlay || ov.showTracker || ov.showChildhoodWheel;
-    if (!anyOpen && prevProfileOverlayRef.current && section === 'profile') {
+    if (!profileCovered && prevProfileOverlayRef.current && section === 'profile') {
       setProfileRefreshKey(k => k + 1);
     }
-    prevProfileOverlayRef.current = anyOpen;
-  }, [ov.showSettings, ov.showPractices, ov.showPlans, ov.showTrackerOverlay, ov.showTracker, ov.showChildhoodWheel, section]);
+    prevProfileOverlayRef.current = profileCovered;
+  }, [profileCovered, section]);
 
   const handleChange = useCallback((needId: string, value: number) => {
     setRatings(prev => withRating(prev, needId, value)); // 0 — откат к «не было оценки»: ключа нет
@@ -168,18 +168,11 @@ export function AppShell() {
     // Заметка дня сама не открывается — она ссылкой на экране «Готово» трекера (2026-11-06).
     if (streak && !isCelebrated(todayDate)) {
       markCelebrated(todayDate);
-      if (streak.currentStreak > 0) setCelebrationStreak(streak.currentStreak);
+      if (streak.currentStreak > 0) ov.setCelebrationStreak(streak.currentStreak);
       if (streak.totalDays >= 5 && shouldShowChildhoodWheel()) setChildhoodWheelPending(true);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setCelebrationStreak — стабильный сеттер useState
   }, [setSaved, todayDate]);
-
-  // Сиблинги контейнера секций ниже (Tracker/History/Diaries/Celebration/
-  // AppOverlays) — `inert` на контейнере прячет фон от таба/скринридера,
-  // пока хоть один открыт (аудит 2026-09: «Помощь рядом» читалась сквозь каталог практик).
-  const anyOverlayOpen = ov.showTrackerOverlay || ov.showTracker || ov.showDiaries
-    || ov.showSchemaInfo || ov.showSettings || ov.showPractices || ov.showPlans
-    || ov.showChildhoodWheel || ov.showTodayNote
-    || ov.showTherapistDisclaimer || ov.showSosCard || ov.quickAction !== null || celebrationStreak !== null;
 
   if (loading) return <AppShellSkeleton section={section} therapistMode={therapistMode} pathname={location.pathname} />;
 
@@ -214,12 +207,13 @@ export function AppShell() {
           уже отрисованный раздел под ней (fallback={null} у шторок — контент
           рядом никуда не девается, пока грузится их чанк).
           Аудит 2026-09: тот же фон оставался доступным таба/скринридеру
-          сквозь открытый оверлей — AppSections получает inert=anyOverlayOpen.
+          сквозь открытый оверлей — AppSections получает inert=ov.anyOpen
+          (любой оверлей, палитра тоже).
         */}
         {/* Автопоказы секций (WhySheet «Сегодня») ждут конца очереди входов — EntryFlows ниже. */}
         <EntryFlowsDoneContext.Provider value={entryDone}>
         <AppSections
-          inert={anyOverlayOpen}
+          inert={ov.anyOpen}
           therapistMode={therapistMode}
           pathname={location.pathname}
           section={section}
@@ -307,9 +301,9 @@ export function AppShell() {
         />
 
         {/* ── Celebration ── */}
-        {celebrationStreak !== null && (
-          <Celebration streak={celebrationStreak} insight={todayInsightPhrase(ratings)} ratings={ratings} onDone={() => {
-            setCelebrationStreak(null);
+        {ov.celebrationStreak !== null && (
+          <Celebration streak={ov.celebrationStreak} insight={todayInsightPhrase(ratings)} ratings={ratings} onDone={() => {
+            ov.setCelebrationStreak(null);
             if (childhoodWheelPending) { setChildhoodWheelPending(false); ov.setShowChildhoodWheel(true); }
           }} />
         )}
@@ -335,7 +329,7 @@ export function AppShell() {
       </Suspense>)}
 
       {/* Periodic donate nudge (once ~monthly, dismissible) */}
-      <DonateNudge blocked={donateNudgeBlocked({ section, anyOverlayOpen, entryDone })} />
+      <DonateNudge blocked={donateNudgeBlocked({ section, anyOverlayOpen: ov.anyOpen, entryDone })} />
     </div>
   );
 }
