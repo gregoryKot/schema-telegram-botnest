@@ -23,14 +23,14 @@
 .pp-block-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 24px; }
 .pp-block-head > :not(.pp-block-sign) { align-self: center; min-width: 0; margin: 0; }
 .pp-block-sign { display: inline-flex; flex: none; align-items: center; }
-.pp-block-title { margin: 0; font: 400 20px/1.3 var(--serif); color: var(--text); text-wrap: balance; }
-.pp-block-text { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
+.pp-block-title { margin: 0; font: 400 1.25rem/1.3 var(--serif); color: var(--text); text-wrap: balance; }
+.pp-block-text { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 
 /* ── Герой: текст слева, картинка справа ────────────────────────────────── */
 .pp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
 .pp-hero-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.pp-hero-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.1; color: var(--text); }
-.pp-hero-text { margin: 0; font-size: 16px; line-height: 1.45; color: var(--text-sub); }
+.pp-hero-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.1; color: var(--text); }
+.pp-hero-text { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--text-sub); }
 
 /* ── Заголовок + картинка в строке (лист, шаг, шапка): заголовок сжимается, картинка — нет.
    Квадратная картинка в такой строке — 84 по ширине. Сверка — paperRow.test.ts. ───────── */
@@ -50,10 +50,10 @@
 .pp-square:hover { background: oklch(0.895 0.04 var(--h)); }
 .pp-square .pp-art { margin-top: auto; align-self: flex-start; }
 .pp-square-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
-.pp-arrow { font-size: 22px; line-height: 1; color: var(--accent); }
-.pp-title { font-family: var(--serif); font-size: 26px; line-height: 1.05; }
-.pp-text { font-size: 15px; line-height: 1.45; color: var(--text-sub); }
-.pp-meta { font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
+.pp-arrow { font-size: 1.375rem; line-height: 1; color: var(--accent); }
+.pp-title { font-family: var(--serif); font-size: 1.625rem; line-height: 1.05; }
+.pp-text { font-size: 0.9375rem; line-height: 1.45; color: var(--text-sub); }
+.pp-meta { font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em; color: var(--accent); }
 .pp-meta--skeleton { display: block; height: 11px; width: 55%; border-radius: var(--r-6); background: var(--surface-3); }
 
 
@@ -98,7 +98,7 @@
 .pp-empty--sign .pp-art--empty { width: 72px; height: 40px; }
 /* Заголовок пустого состояния — serif, как заголовок блока на бумаге; текст тихий (#1674, К18).
    Сам знак и текст лежат на бумаге страницы между линиями (.pp-block): цветного листа вокруг нет. */
-.pp-empty-text > .ds-list-title { font: 400 20px/1.3 var(--serif); text-wrap: balance; }
+.pp-empty-text > .ds-list-title { font: 400 1.25rem/1.3 var(--serif); text-wrap: balance; }
 .pp-empty-text > .ds-empty { color: var(--text-sub); text-wrap: pretty; }
 
 /* ── Строка-переход с картинкой слева (списки «Ещё», инструменты) ───────── */
@@ -111,7 +111,7 @@
    и «конфетной» заливки. Ленты «Записей» клиента (EntryKindChip) и вкладки карточки у терапевта. */
 .pp-tag {
   display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--r-pill);
-  background: oklch(0.915 0.03 var(--h, 70)); font: 600 12px/1 var(--sans); color: var(--text); white-space: nowrap;
+  background: oklch(0.915 0.03 var(--h, 70)); font: 600 0.75rem/1 var(--sans); color: var(--text); white-space: nowrap;
 }
 .pp-tag.is-strong { font-weight: 700; }
 
