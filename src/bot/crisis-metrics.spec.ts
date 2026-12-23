@@ -7,14 +7,15 @@ import { countCrisis } from './crisis-metrics';
 describe('countCrisis', () => {
   const since = new Date('2026-09-01T00:00:00Z');
 
-  it('считает всего и по surface=booking: четыре запроса с нужным фильтром', async () => {
+  it('считает всего и по surface=booking: по запросу на срез с нужным фильтром', async () => {
     const count = jest
       .fn()
       .mockResolvedValueOnce(12)
       .mockResolvedValueOnce(3)
       .mockResolvedValueOnce(5)
       .mockResolvedValueOnce(2)
-      .mockResolvedValueOnce(4);
+      .mockResolvedValueOnce(4)
+      .mockResolvedValueOnce(2);
     const res = await countCrisis(
       { analyticsEvent: { count } } as never,
       since,
@@ -24,6 +25,7 @@ describe('countCrisis', () => {
       hotlineTapped: 3,
       booking: { shown: 5, hotlineTapped: 2 },
       bot: { shown: 4 },
+      max: { shown: 2 },
     });
     const surfaceFilter = { meta: { path: ['surface'], equals: 'booking' } };
     expect(count.mock.calls.map((c) => c[0].where)).toEqual([
@@ -44,6 +46,11 @@ describe('countCrisis', () => {
         createdAt: { gte: since },
         meta: { path: ['surface'], equals: 'bot' },
       },
+      {
+        name: 'crisis_card_shown',
+        createdAt: { gte: since },
+        meta: { path: ['surface'], equals: 'max' },
+      },
     ]);
   });
 
@@ -58,6 +65,7 @@ describe('countCrisis', () => {
       hotlineTapped: 0,
       booking: { shown: 0, hotlineTapped: 0 },
       bot: { shown: 0 },
+      max: { shown: 0 },
     });
   });
 });

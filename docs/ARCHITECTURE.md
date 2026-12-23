@@ -125,6 +125,7 @@
 | `src/bot/` | Доменный слой: потребности, оценки, дневники, YSQ, упражнения, практики, пары, «Мой путь», пул фраз канала, метрики `/stats` | backend-core |
 | `src/telegram/` | Telegraf: `/start`, онбординг, тесты, настройки, админ-команды, отправка очереди уведомлений | backend-core |
 | `src/channel/` | Посты канала «Здоровый Взрослый» в Telegram, VK, MAX, Threads, Pinterest | backend-core |
+| `src/max/`, `src/free-text/` | Входящие боту MAX (вебхук, подписка); общий с Telegram ответ на свободный текст: кризисная карточка или указатель | backend-core |
 | `src/notification/` | Очередь и планировщик напоминаний, адаптивная частота, шаблоны, ты/вы бэкенда | backend-core |
 | `src/push/` | Уведомления в приложении (веб-пуши): подписки браузеров, отправка, список push-сервисов; канал выбирает `src/bot/notify-channel.ts` | backend-core |
 | `src/analytics/` | Allow-list событий и запись `AnalyticsEvent`; счётчик заходов роботов нейросетей (`crawler-hits.ts`) | backend-core |

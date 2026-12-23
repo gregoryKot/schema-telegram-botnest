@@ -31,8 +31,8 @@ export const CHANNEL_ENV_ENTRIES: EnvVarSpec[] = [
   {
     name: 'HEALTHY_ADULT_MAX_TOKEN',
     purpose:
-      'Токен бота MAX — постит в канал И подписывает initData мини-аппа MAX ' +
-      '(один бот на обе роли, см. CLAUDE.md).',
+      'Токен бота MAX — постит в канал, подписывает initData мини-аппа MAX ' +
+      'и даёт секрет вебхука входящих (один бот на все роли, см. CLAUDE.md).',
     requiredInProd: false,
     format: formats.nonEmpty,
     group: 'channel',
