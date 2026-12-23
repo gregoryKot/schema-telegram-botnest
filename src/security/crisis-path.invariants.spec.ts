@@ -39,7 +39,10 @@ import {
   INPUT_CHILD_CONTROLS,
   ROOT,
   TEXTAREA_FILES,
+  frontendSources,
 } from '../test-support/crisis-field-files';
+import { uncoveredWrapperConsumers } from '../test-support/field-wrappers';
+import { WRAPPER_CONSUMERS } from '../test-support/field-wrapper-consumers';
 
 // (B) Осознанно НЕ терапевтический свободный текст — кризисная детекция тут
 // не нужна по смыслу поля. Каждая запись — с обоснованием. Сокращать можно,
@@ -358,6 +361,23 @@ describe('трипваер: кризисная детекция для <input> �
       'webapp/src/components/exercises/beliefCheck/EviList.tsx',
     );
   });
+});
+
+it('освобождённое поле под своим именем тега не прячет потребителей (правило №7)', () => {
+  const excused = {
+    ...NON_THERAPEUTIC_ALLOWLIST,
+    ...SHORT_INPUT_ALLOWLIST,
+    ...INPUT_CHILD_CONTROLS,
+  };
+  const files = frontendSources();
+  expect(
+    uncoveredWrapperConsumers(
+      files,
+      [...TEXTAREA_FILES, ...FREE_INPUT_FILES],
+      (p) => p in excused || DETECT_CRISIS_RE.test(files[p]),
+      (src) => DETECT_CRISIS_RE.test(src),
+    ),
+  ).toEqual(Object.keys(WRAPPER_CONSUMERS).sort());
 });
 
 describe('признак свободного текста у <input> (free-text-inputs.ts)', () => {
