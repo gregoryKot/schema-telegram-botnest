@@ -77,7 +77,7 @@ describe('SecurityNoticeService.deliver', () => {
       7n,
       'security_notice',
       expect.any(Date),
-      { kind: 'provider_linked', provider: 'google' },
+      { kind: 'provider_linked', provider: 'google', via: 'telegram' },
     );
   });
 
@@ -123,21 +123,51 @@ describe('SecurityNoticeService.deliver', () => {
   it.each([
     ['push', { push: true }],
     ['MAX', { maxId: '555' }],
-  ])('без Telegram и почты, но есть %s → строка в очереди', async (_, way) => {
+  ])(
+    'без Telegram и почты, но есть %s → строка в очереди',
+    async (name, way) => {
+      const env = { ...process.env };
+      const keys = generateVAPIDKeys();
+      process.env.MAX_BOT_TOKEN = 'test-token';
+      process.env.VAPID_PUBLIC_KEY = keys.publicKey;
+      process.env.VAPID_PRIVATE_KEY = keys.privateKey;
+      const { svc, notifications } = makeService(way);
+      await svc.deliver(7n, { kind: 'provider_linked', provider: 'google' });
+      process.env = env;
+      expect(notifications.schedule).toHaveBeenCalledWith(
+        7n,
+        'security_notice',
+        expect.any(Date),
+        {
+          kind: 'provider_linked',
+          provider: 'google',
+          via: name.toLowerCase(),
+        },
+      );
+    },
+  );
+
+  it('есть push — сигнал всё равно уходит в Telegram, MAX и на почту', async () => {
     const env = { ...process.env };
     const keys = generateVAPIDKeys();
     process.env.MAX_BOT_TOKEN = 'test-token';
     process.env.VAPID_PUBLIC_KEY = keys.publicKey;
     process.env.VAPID_PRIVATE_KEY = keys.privateKey;
-    const { svc, notifications } = makeService(way);
-    await svc.deliver(7n, { kind: 'provider_linked', provider: 'google' });
+    const { svc, email, notifications } = makeService({
+      push: true,
+      telegramId: '100',
+      maxId: '555',
+      email: 'me@example.com',
+    });
+    await svc.deliver(7n, { kind: 'totp_locked' });
     process.env = env;
-    expect(notifications.schedule).toHaveBeenCalledWith(
-      7n,
-      'security_notice',
-      expect.any(Date),
-      { kind: 'provider_linked', provider: 'google' },
-    );
+    const calls = notifications.schedule.mock.calls as unknown[][];
+    expect(calls.map((c) => (c[3] as { via: string }).via)).toEqual([
+      'push',
+      'telegram',
+      'max',
+    ]);
+    expect(email.send).toHaveBeenCalledTimes(1);
   });
 
   it('адрес и в аккаунте, и в alsoTo — одно письмо, не два', async () => {

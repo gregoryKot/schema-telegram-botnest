@@ -8,6 +8,7 @@ import { MeetingService, MeetingTarget } from './meeting.service';
 import { clientKey, legacyClientKey } from './client-key';
 import { isLegacyJitsiRoom } from './meeting-jitsi';
 import { decrypt } from '../utils/crypto';
+import { withAdvisoryTx } from '../test-support/fake-advisory-tx';
 
 function makeService(env: Record<string, string | undefined> = {}): {
   service: MeetingService;
@@ -50,6 +51,7 @@ function makeService(env: Record<string, string | undefined> = {}): {
     },
   };
   const config = { get: (key: string) => env[key] } as unknown as ConfigService;
+  withAdvisoryTx(prisma);
   const service = new MeetingService(prisma, config);
   return { service, prisma, store };
 }
@@ -408,5 +410,36 @@ describe('MeetingService.createMeeting — комната Jitsi не вывод�
     expect(replaced).toBe(true);
     expect(url).not.toBe(LEGACY);
     expect(decrypt(store.get(key).meetingUrl)).toBe(url);
+  });
+});
+
+describe('MeetingService — два подтверждения нового клиента разом', () => {
+  it('одна комната Zoom на двоих: вторая не выписывается', async () => {
+    const { service, store } = makeService({
+      ZOOM_ACCOUNT_ID: 'a',
+      ZOOM_CLIENT_ID: 'b',
+      ZOOM_CLIENT_SECRET: 'c',
+    });
+    let rooms = 0;
+    global.fetch = jest.fn((url: string) =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve(
+            url.includes('oauth/token')
+              ? { access_token: 'tok' }
+              : { join_url: `https://zoom.us/j/${++rooms}`, id: rooms },
+          ),
+      }),
+    ) as any;
+
+    const [a, b] = await Promise.all([
+      service.createMeeting(TARGET),
+      service.createMeeting({ ...TARGET, id: 2 }),
+    ]);
+
+    expect(rooms).toBe(1);
+    expect(b.url).toBe(a.url);
+    expect(store.size).toBe(1);
   });
 });
