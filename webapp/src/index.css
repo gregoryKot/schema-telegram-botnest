@@ -956,6 +956,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
    слой бумаги. */
 .sheet-modal {
   position: fixed; inset: 0; z-index: 300;
+  bottom: var(--kb, 0px); /* над клавиатурой: sheetViewportVars */
   background: var(--scrim);
   display: flex; align-items: flex-end;
   animation: scrim-in var(--dur-fade) var(--ease-out) backwards;
@@ -967,7 +968,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
   border-radius: var(--r-20) var(--r-20) 0 0;
   padding: 24px 24px calc(32px + var(--safe-bottom));
   width: 100%; max-width: 560px; margin: 0 auto;
-  max-height: 90vh; overflow-y: auto;
+  max-height: calc(var(--vvh, 100dvh) * 0.9); overflow-y: auto;
   overscroll-behavior: contain; /* конец прокрутки листа не докручивает страницу под ним */
   animation: sheet-up var(--dur-sheet) var(--ease-sheet) backwards;
 }

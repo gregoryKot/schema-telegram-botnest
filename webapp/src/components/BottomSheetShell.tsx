@@ -7,6 +7,7 @@
 // здесь: у каждого владельца свой единственный вызов хука истории).
 import { useState, type ReactNode } from 'react';
 import { useDialogA11y } from '../../../shared/src/utils/dialogA11y';
+import { useSheetViewportVars } from '../hooks/useVisualViewportHeight';
 
 interface Props {
   goBack: () => void;
@@ -24,12 +25,13 @@ export function BottomSheetShell({
   children,
 }: Props) {
   const dialogA11y = useDialogA11y();
+  const viewport = useSheetViewportVars(); // лист стоит над клавиатурой
   const [still] = useState(() => !!document.querySelector('.sheet-modal, .sk-dialog-backdrop')); // лист сменяет лист: подложка не проявляется заново
   return (
     <div
       role="presentation"
       className={still ? 'sheet-modal sheet-modal--still' : 'sheet-modal'}
-      style={{ zIndex }}
+      style={{ ...viewport, zIndex }}
       onClick={goBack}
     >
       {/* onClick — не интерактив, а stopPropagation: клик внутри окна не
