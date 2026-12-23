@@ -19,10 +19,8 @@ import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextar
 import { EXERCISE_TEXT_MAX } from '../../../../shared/src/limits/textLimits';
 import { FocusTrap } from '../FocusTrap';
 
-// «Проверка убеждения» (редизайн 2026-11, docs/archive/APP_2026-11.md, b17): лист-герой соломы со знаком Scales
-// разворотом — со второго шага знак живой: камешков на чашах столько, сколько доказательств «за» и
-// «против» (BeliefScales); шаги — полосками, как мастер дневника; подсказка шага — свёрнутой строкой
-// на телефоне. Поля и кризисная детекция — здесь (правило №7), части без полей — beliefCheck/*.
+// «Проверка убеждения» (b17): со второго шага знак Scales живой — камешков на чашах по числу доказательств.
+// Поля и кризисная детекция — здесь (правило №7), части без полей — beliefCheck/*.
 const STEPS = ['Убеждение', 'Доказательства за', 'Доказательства против', 'Переформулировка'];
 const HUE = ENTITY_LOOK.belief_check.hue;
 
@@ -92,7 +90,8 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
       aside={<BeliefHint key={step} hint={SIDE_HINTS[step]} />}
     >
       <div className="ex2-belief">
-        <BeliefProgress steps={STEPS} step={step} completed={completed} hue={HUE} onJump={goTo} /><div className="ex2-belief-body step-in" key={step}>
+        <BeliefProgress steps={STEPS} step={step} completed={completed} hue={HUE} onJump={goTo} />
+        <div className="ex2-belief-body step-in" key={step}>
           {step === 0 && (<>
             <DiaryStepQ title={tr('Запиши мысль, которую хочешь проверить', 'Запишите мысль, которую хотите проверить')} hint="Одно убеждение за раз. Та самая фраза, которая повторяется в голове." />
             <LimitedTextarea aria-label="Убеждение" max={EXERCISE_TEXT_MAX} ref={beliefRef} className="ds-textarea sd-area" rows={3} value={belief}
@@ -121,7 +120,8 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
             {saveError && <PaperAlert sign="scales" title={tr('Не удалось сохранить. Проверь связь и попробуй ещё раз.', 'Не удалось сохранить. Проверьте связь и попробуйте ещё раз.')} />}
             {foot(<button className="ds-btn" disabled={!reframe.trim() || saving} onClick={saveAll}>{saving ? 'Сохраняю…' : <>Сохранить и закрыть <GlyphCheck /></>}</button>, 2)}
           </>)}
-        </div></div>
+        </div>
+      </div>
     </ExScreen></FocusTrap>
   );
 }
