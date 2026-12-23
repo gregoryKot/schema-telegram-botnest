@@ -21,7 +21,7 @@ export function TherapistGuideSection() {
   const contact = supportContact(useHostId());
   useEffect(() => { api.trackEvent('cabinet_guide_open'); }, []);
   return (
-    <div className="ds-page animate-fade gr-page">
+    <div className="ds-page gr-page">
       <div className="pp-block pp-block--head gr-head">
         <div className="pp-hero">
           <div className="pp-hero-body">

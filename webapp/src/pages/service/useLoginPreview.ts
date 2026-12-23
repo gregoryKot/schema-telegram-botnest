@@ -4,6 +4,7 @@
 // ничего не выводим — код из ссылки мог прислать кто угодно.
 // Ручка только читает: POST /api/auth/ticket/login-preview → {deviceLabel,
 // createdAt} или 404 (мёртвый, чужой по назначению или неизвестный код).
+import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
 import { useEffect, useRef, useState } from 'react';
 import { API_BASE } from '../../utils/apiBase';
 import { reportClientError } from '../../api';
@@ -36,7 +37,7 @@ export function useLoginPreview(
         const bearer = await token.current();
         // Имя класса — то, что увидит отчёт (describeFailure): «сессии нет» отличимо от прочих сбоев.
         if (!bearer) throw Object.assign(new Error('no session'), { name: 'NoSession' });
-        const res = await fetch(`${API_BASE}/api/auth/ticket/login-preview`, {
+        const res = await fetchWithTimeout(`${API_BASE}/api/auth/ticket/login-preview`, {
           method: 'POST',
           credentials: 'include',
           headers: { 'Content-Type': 'application/json', 'x-requested-with': 'webapp', Authorization: `Bearer ${bearer}` },

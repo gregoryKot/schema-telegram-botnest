@@ -84,7 +84,7 @@ export function HistoryView({ needs, history, currentRatings, childhoodRatings =
         {showHint && <span className="sd-toolbar-hint">{trackerTapHint(tr)}</span>}
       </div>
 
-      <div key={subView} className="sd-fade">
+      <div key={subView}>
         {subView === 'day' ? (
           <HistoryDayView date={selected.date} needs={needs} ratings={selectedRatings} prevRatings={prevRatings}
             childhoodRatings={childhoodRatings} isToday={isToday} ratedCount={ratedCount}
