@@ -40,7 +40,7 @@ export function QuickStepBody({ id, title, subtitle, steps, done, counter, repea
           <span className="ds-label qs-label">{glue(title)}</span>
           <p className="qs-sub">{glue(subtitle)}</p>
         </div>
-        <div className="qs-step">
+        <div className="qs-step step-in" key={step}>
           {cur.mark && <span className="qs-mark" aria-hidden="true">{cur.mark}</span>}
           <div className="qs-step-body">
             <span className="ds-label qs-count">{`Шаг ${step + 1} из ${steps.length}`}</span>
