@@ -15,6 +15,9 @@ const ROUTE_DECORATORS = new Set(['Get', 'Post', 'Patch', 'Delete', 'Put']);
 // 2026-11 шесть роутов входа под OptionalJwtGuard числились защищёнными).
 export const GUARD_NAMES = ['TelegramAuthGuard', 'JwtAuthGuard'] as const;
 export const OPTIONAL_GUARD_NAMES = ['OptionalJwtGuard'] as const;
+/** Гвард x-admin-key: своя категория, вход пользователя он не заменяет. */
+export const ADMIN_GUARD_NAME = 'AdminKeyGuard';
+const ADMIN_SET = new Set<string>([ADMIN_GUARD_NAME]);
 const GUARD_SET = new Set<string>(GUARD_NAMES);
 const OPTIONAL_SET = new Set<string>(OPTIONAL_GUARD_NAMES);
 const ANY_GUARD = [...GUARD_NAMES, ...OPTIONAL_GUARD_NAMES].join('|');
@@ -33,8 +36,8 @@ export interface RouteMethod {
   guard: 'class' | 'method' | null;
   /** где стоит @UseGuards с одним из OPTIONAL_GUARD_NAMES (аноним проходит) */
   optional: 'class' | 'method' | null;
-  /** тело метода зовёт `assertAdminKey(` */
-  callsAdminKey: boolean;
+  /** где стоит @UseGuards(AdminKeyGuard) */
+  adminGuard: 'class' | 'method' | null;
 }
 
 function decoratorCall(d: ts.Decorator): ts.CallExpression | null {
@@ -60,22 +63,6 @@ type Node = ts.HasDecorators;
 const where = (cls: Node, m: Node, names: Set<string>) =>
   hasGuard(cls, names) ? 'class' : hasGuard(m, names) ? 'method' : null;
 
-function callsAssertAdminKey(body: ts.Node | undefined): boolean {
-  let found = false;
-  const walk = (n: ts.Node) => {
-    if (
-      ts.isCallExpression(n) &&
-      ts.isIdentifier(n.expression) &&
-      n.expression.text === 'assertAdminKey'
-    ) {
-      found = true;
-    }
-    if (!found) ts.forEachChild(n, walk);
-  };
-  if (body) walk(body);
-  return found;
-}
-
 export function routeMethods(rel: string, src: string): RouteMethod[] {
   const sf = ts.createSourceFile(rel, src, ts.ScriptTarget.Latest, true);
   const out: RouteMethod[] = [];
@@ -93,7 +80,7 @@ export function routeMethods(rel: string, src: string): RouteMethod[] {
         key: `${rel}:${m.name.getText(sf)}`,
         guard: where(cls, m, GUARD_SET),
         optional: where(cls, m, OPTIONAL_SET),
-        callsAdminKey: callsAssertAdminKey(m.body),
+        adminGuard: where(cls, m, ADMIN_SET),
       });
     }
   }
@@ -118,4 +105,14 @@ export function duplicateKeys(methods: RouteMethod[]): string[] {
   const dup = new Set<string>();
   for (const { key } of methods) (seen.has(key) ? dup : seen).add(key);
   return [...dup];
+}
+
+/** Админский по имени файла или пути — такой обязан быть под AdminKeyGuard. */
+export function looksAdmin(rel: string, src: string): boolean {
+  return /admin/i.test(rel) || /@Controller\(\s*['"`][^'"`]*admin/i.test(src);
+}
+
+/** Роуты админ-контроллеров без AdminKeyGuard. */
+export function unguardedAdminRoutes(methods: RouteMethod[]): string[] {
+  return methods.filter((m) => !m.adminGuard).map((m) => m.key);
 }
