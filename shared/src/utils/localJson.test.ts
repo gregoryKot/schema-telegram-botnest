@@ -61,6 +61,7 @@ describe('чужая форма в читателях', () => {
     for (const raw of [
       '{"step":"x"}',
       '{"step":"feel","bodyChipIds":"a"}',
+      '{"step":"feel","gateId":"x"}',
       '[]',
     ]) {
       localStorage.setItem(key, raw);

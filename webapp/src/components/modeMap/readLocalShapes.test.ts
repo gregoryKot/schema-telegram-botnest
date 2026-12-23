@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readCoupleNames } from './readCoupleNames';
 import { readViewport } from './readViewport';
