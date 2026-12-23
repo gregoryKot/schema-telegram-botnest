@@ -69,8 +69,9 @@ export function MoreSection(p: Props) {
       <MoreServiceLine rows={rows} />
       {/* Предложения — после списка: со своим терапевтом карточка «Терапия» не нужна (строка связи уже в «Терапевт»). */}
       {bridge && !connected && <TherapyNudgeCard refreshKey={p.refreshKey} modeEntries={modeEntries} />}
-      <SiteAccessCard />
       <HomeScreenOfferCard />
+      {/* Последней: ждёт способы входа с сервера и не толкает то, что уже на экране. */}
+      <SiteAccessCard />
       </div>
 
       {why && <WhySheet onClose={() => setWhy(false)} />}
