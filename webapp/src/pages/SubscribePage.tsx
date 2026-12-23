@@ -4,15 +4,13 @@ import { CANCEL_SUPPORT_LINK } from '../components/booking/cancelPolicy';
 import { PaperOutcome } from '../components/paper/PaperOutcome';
 import { ThanksSheet } from '../components/paper/ThanksSheet';
 import { CancelControl } from './subscribe/CancelControl';
-import { reportSubscriptionLoadFailure, reportSubscriptionOptionsFailure } from './subscribe/useSubscriptionCancel';
+import { useSubscriptionData } from './subscribe/useSubscriptionData';
 import { usePageShowReset } from '../hooks/usePageShowReset';
 import { SubscribeForm } from './subscribe/SubscribeForm';
 import { PayHero, PayLayout, PaySkeleton } from './subscribe/PayLayout';
-import { periodLabel, type SubscriptionOption as Opt } from './subscribe/subscribeDiscount';
+import { periodLabel } from './subscribe/subscribeDiscount';
 import { dropUrlParam } from '../utils/dropUrlParam';
 import { BackLabel } from '../components/NavGlyphs';
-
-type Sub = { status: string; period: string; amount: number; nextChargeAt: string | null };
 
 const fmtDate = (iso: string) => new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 
@@ -28,27 +26,13 @@ export function SubscribePage() {
     if (token) dropUrlParam('token');
   }, [token]);
 
-  const [opts, setOpts] = useState<Opt[]>([]);
   const [period, setPeriod] = useState<'month' | 'year'>('month');
   const [email, setEmail] = useState(''); const [website, setWebsite] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   usePageShowReset(() => setStatus((s) => (s === 'loading' ? 'idle' : s))); // «Назад» с Robokassa — кнопка снова жива
 
-  const [sub, setSub] = useState<Sub | null>(null);
-  const [cancelled, setCancelled] = useState(false); const [enabled, setEnabled] = useState<boolean | null>(null);
-  const [consent, setConsent] = useState(false); const [optsFailed, setOptsFailed] = useState(false);
-  // Сбой ≠ пусто (правило №14, экран-тупик): раньше `sub === null` на отказе
-  // рисовал «Загружаем…» — навсегда, отказ не отличить от загрузки.
-  const [subFailed, setSubFailed] = useState<'wait' | 'our_side' | null>(null);
-
-  useEffect(() => {
-    api.getSubscriptionOptions()
-      .then((r) => { setEnabled(r.enabled); setOpts(r.options); })
-      .catch((err: unknown) => { reportSubscriptionOptionsFailure(err); setOptsFailed(true); }); // сбой ≠ «скоро»
-  }, []);
-  useEffect(() => {
-    if (token) api.getSubscriptionByToken(token).then((s) => { setSub(s); setCancelled(s.status === 'cancelled'); }).catch((err: unknown) => setSubFailed(reportSubscriptionLoadFailure(err)));
-  }, [token]);
+  const [cancelled, setCancelled] = useState(false); const [consent, setConsent] = useState(false);
+  const { enabled, opts, optsFailed, sub, subFailed } = useSubscriptionData(token);
 
   const submit = async () => {
     if (!consent) return;
@@ -66,7 +50,7 @@ export function SubscribePage() {
     // Управление. Отменена — лист Cup; сбой — исход на весь экран (404 — ссылка устарела, «подожди»;
     // остальное — сбой на нашей стороне). Безлично, без useTr (check-second-person.mjs).
     // Отменена — не «спасибо за оформление»: лист Cup на соломе 70 (как «скоро»), без сцены благодарности (ревью b28).
-    if (cancelled) return <PaperOutcome outcome={{ hue: 70, sign: 'cup' }} eyebrow="Подписка" title="Подписка отменена" lead="Спасибо, что были с проектом. Оформить снова можно в любой момент." action={{ label: 'Оформить снова', href: '/subscribe' }} link={home} />;
+    if (cancelled || sub?.status === 'cancelled') return <PaperOutcome outcome={{ hue: 70, sign: 'cup' }} eyebrow="Подписка" title="Подписка отменена" lead="Спасибо, что были с проектом. Оформить снова можно в любой момент." action={{ label: 'Оформить снова', href: '/subscribe' }} link={home} />;
     if (subFailed) return failed(subFailed, 'Возможно, истекла ссылка или нет соединения.');
     if (!sub) return <PaySkeleton shape="manage" />;
     const state = sub.status === 'active' ? 'активна' : sub.status === 'past_due' ? 'проблема с оплатой' : sub.status;

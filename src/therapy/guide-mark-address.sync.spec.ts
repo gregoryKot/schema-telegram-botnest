@@ -111,6 +111,5 @@ describe('адрес справочника: бэкенд ↔ shared/guide/addre
     const union = /export type GuideMarkKind =([^;]+);/.exec(src)?.[1] ?? '';
     const site = [...union.matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
     expect(site.sort()).toEqual([...GUIDE_MARK_KINDS].sort());
-    expect(src).toContain("GUIDE_MARK_ADDED_EVENT = 'guide_mark_added'");
   });
 });

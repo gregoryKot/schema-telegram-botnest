@@ -7,7 +7,7 @@ import { useScreenShare } from '../../appShell/screenShareMode';
 import { SheetBackContext } from '../sheetBackContext';
 import { clientCardPath } from '../clientTabRoute';
 import { GuideClientsPickContext, clientsWithPlan, type GuideClientsPick } from './guideClientsPick';
-
+import { GUIDE_PLAN_CLIENT_OPEN_EVENT } from '../../../../../shared/src/share/analyticsCabinetGuide';
 /**
  * Строка «В плане у» на листе записи справочника без клиента: у кого в плане есть пункт из этой записи. Тап по имени —
  * вкладка «План работы» его карточки (листы страницы сначала снимаются). Таких клиентов нет — строки нет.
@@ -28,7 +28,7 @@ function PlanHolders({ ctx, kind, id }: { ctx: GuideClientsPick; kind: GuideArti
   });
   if (holders.length === 0) return null;
   const open = (path: string) => {
-    api.trackEvent('guide_plan_client_open');
+    api.trackEvent(GUIDE_PLAN_CLIENT_OPEN_EVENT);
     if (back) back(() => navigate(path), { whole: true });
     else navigate(path);
   };

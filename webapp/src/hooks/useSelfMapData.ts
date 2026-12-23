@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { api } from '../api';
+import { useCallback } from 'react';
+import { api, reportClientError } from '../api';
+import { useAsyncData } from './useAsyncData';
 import { todayStr } from '../utils/format';
 import {
   buildMapInput,
@@ -11,6 +12,12 @@ import { MY_SCHEMA_IDS_KEY, cachedMyIds, trustedProfileLists } from '../utils/st
 import type { NextStepInput } from '../../../shared/src/case/caseNextStep';
 import { collectWarmWords } from '../../../shared/src/warmWords/collectWarmWords';
 
+interface SelfMapData {
+  map: MapInput;
+  next: NextStepInput;
+  origins: OriginsInput;
+}
+
 /**
  * Данные карты себя: разборы (записи дневника режимов) и карточки режимов.
  * Отдельного хранилища у разбора нет — он сохраняется обычной записью, и
@@ -20,42 +27,32 @@ export function useSelfMapData(refreshKey = 0): {
   map: MapInput | null;
   next: NextStepInput | null;
   origins: OriginsInput | null;
+  failed: boolean;
+  retry: () => Promise<void>;
 } {
-  const [map, setMap] = useState<MapInput | null>(null);
-  const [next, setNext] = useState<NextStepInput | null>(null);
-  const [origins, setOrigins] = useState<OriginsInput | null>(null);
-
-  useEffect(() => {
-    let ignore = false;
-    // Все записи режимов: `fromCase` появился в этапе 4 простого клиента, фильтрация — отдельное решение (docs/open/frontend-ux.md).
-    Promise.all([api.getModeDiary(), api.getModeNotes(), api.getProfile()])
-      .then(([cases, notes, profile]) => {
-        if (ignore) return;
-        const today = todayStr();
-        const ysqDone = !!profile.ysq?.completedAt;
-        const warm = collectWarmWords(notes, cases);
-        setMap(
-          buildMapInput(
-            cases,
-            notes,
-            ysqDone,
-            warm.map((w) => w.text),
-            today,
-          ),
-        );
-        setNext(buildNextStepInput(cases, notes, ysqDone, today));
+  const fetcher = useCallback(async (): Promise<SelfMapData> => {
+    try {
+      // Все записи режимов: `fromCase` появился в этапе 4 простого клиента, фильтрация — отдельное решение (docs/open/frontend-ux.md).
+      const [cases, notes, profile] = await Promise.all([api.getModeDiary(), api.getModeNotes(), api.getProfile()]);
+      const today = todayStr();
+      const ysqDone = !!profile.ysq?.completedAt;
+      const warm = collectWarmWords(notes, cases);
+      return {
+        map: buildMapInput(cases, notes, ysqDone, warm.map((w) => w.text), today),
+        next: buildNextStepInput(cases, notes, ysqDone, today),
         // Схемы — тот же источник, что у «Моих паттернов» (useSchemasData): тест + ручной выбор.
-        setOrigins({
+        origins: {
           ysqSchemaIds: Array.isArray(profile.ysq?.activeSchemaIds) ? profile.ysq.activeSchemaIds : [],
           manualSchemaIds: trustedProfileLists(profile).mySchemaIds ?? cachedMyIds(MY_SCHEMA_IDS_KEY),
           ysqDone,
-        });
-      })
-      .catch((e) => console.error('self map load failed', e));
-    return () => {
-      ignore = true;
-    };
+        },
+      };
+    } catch (e) {
+      reportClientError({ message: 'self map load failed', section: 'selfMap', error: e });
+      throw e;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey: перечитать после изменения
   }, [refreshKey]);
-
-  return { map, next, origins };
+  const { data, failed, retry } = useAsyncData<SelfMapData | null>(fetcher, null);
+  return { map: data?.map ?? null, next: data?.next ?? null, origins: data?.origins ?? null, failed, retry };
 }

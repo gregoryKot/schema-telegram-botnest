@@ -10,7 +10,7 @@ export const BOOKING_ENV_ENTRIES: EnvVarSpec[] = [
     name: 'ADMIN_BOOKING_KEY',
     purpose:
       'Ключ админских эндпоинтов записи/статей/контента сайта — без него они ' +
-      'отвечают 403 всем (assertAdminKey отказывает закрыто, не открыто). ' +
+      'отвечают 403 всем (AdminKeyGuard отказывает закрыто, не открыто). ' +
       'Не короче 32 символов: более короткий ключ приравнен к незаданному.',
     requiredInProd: true,
     format: adminKeyFormat,

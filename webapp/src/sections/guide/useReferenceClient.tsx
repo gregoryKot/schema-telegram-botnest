@@ -1,5 +1,6 @@
 import type { GuideConceptAddFrom } from '../../../../shared/src/share/analyticsCabinetGuide';
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api, type ClientConceptualization } from '../../api';
 import { planAddressArticle, planItemAddress } from '../../../../shared/src/therapy/plan/planAddress';
 import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
@@ -22,14 +23,9 @@ const planArticles = (sources: PlanSources = []) => [...new Set(sources.flatMap(
 
 /** Клиенты терапевта и их записи концептуализации; грузится/ошибка/пусто — пустой список, раздел не страдает. */
 function useConceptClients(skip: boolean) {
-  const [index, setIndex] = useState<Row[]>([]);
+  const fetcher = useCallback(() => (skip ? idle<Row[]>() : api.getConceptIndex().then((r): Row[] => r.clients)), [skip]);
+  const { data: index, setData: setIndex } = useAsyncData<Row[]>(fetcher, []);
   const list = useTherapyClientList(skip);
-  useEffect(() => {
-    if (skip) return;
-    let alive = true;
-    api.getConceptIndex().then((r) => { if (alive) setIndex(r.clients); }, () => {});
-    return () => { alive = false; };
-  }, [skip]);
   const clients = useMemo<ClientConcept[]>(() => (list ?? []).flatMap((c) => {
     const row = index.find((i) => i.urlCode === c.urlCode);
     const who = guideMarkClient(c);
@@ -40,7 +36,7 @@ function useConceptClients(skip: boolean) {
     const planSources = rows.find((r) => r.urlCode === code)?.planSources;
     const next = { urlCode: code, modeIds: saved.modeIds ?? [], schemaIds: saved.schemaIds ?? [], concernIds: saved.concernIds ?? [], planSources };
     return [...rows.filter((r) => r.urlCode !== code), next];
-  }), []);
+  }), [setIndex]);
   return { clients, roster: useMemo(() => list ?? [], [list]), changed };
 }
 

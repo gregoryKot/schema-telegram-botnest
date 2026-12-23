@@ -1,6 +1,6 @@
 import { buildPracticesIntro } from '../../../shared/src/onboarding/onboardingExplainers';
 import { PRACTICE_TEXT_MAX } from '../../../shared/src/limits/textLimits';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { api } from '../api';
 import type { UserPractice } from '../api';
 import { useAsyncData } from '../hooks/useAsyncData';
@@ -38,6 +38,9 @@ interface Props {
 // сегодня полоской, а не цифрой без подписи; под ними — открытая потребность: знак, название, счётчик, подсказка
 // по оценке строкой (была розовая плашка, похожая на ошибку), действия — строки с Leaf, «удалить» — тихой ссылкой;
 // пусто — тот же Leaf действия, а не второй знак потребности под её заголовком (ревью g6).
+const fetchRatings = () => api.ratings();
+const NO_RATINGS: Record<string, number> = {};
+
 export function PracticesScreen({ onClose, onOpenTracker }: Props) {
   const NEED_DATA = useNeedData();
   const tr = useTr();
@@ -48,11 +51,7 @@ export function PracticesScreen({ onClose, onOpenTracker }: Props) {
   // Тосты гаснут сами, таймер чистится на размонтировании (useTimedFlag).
   const [addedToast, flashAdded] = useTimedFlag(FLASH_OK_MS);
   const [errorToast, flashError] = useTimedFlag(FLASH_ERR_MS);
-  const [ratings, setRatings] = useState<Record<string, number>>({});
-
-  useEffect(() => {
-    api.ratings().then(setRatings).catch(() => {});
-  }, []);
+  const { data: ratings } = useAsyncData(fetchRatings, NO_RATINGS);
 
   // resetKey=needIdx → list flashes back to loading on tab switch, then fills.
   // Без внутреннего catch → []: отказ рисовал «Пока пусто» человеку со списком. Сбой ≠ пусто.

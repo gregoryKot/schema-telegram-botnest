@@ -2,7 +2,6 @@
 // Ключевые инварианты: константное сравнение (timingSafeEqual) и пустой
 // сконфигурированный ключ ВСЕГДА отклоняет (даже если provided тоже пуст).
 import { ForbiddenException } from '@nestjs/common';
-import { throwError, of, lastValueFrom } from 'rxjs';
 import { Reflector } from '@nestjs/core';
 import {
   AdminKeyRejectedException,
@@ -11,7 +10,6 @@ import {
   adminKeyFormat,
   assertAdminKey,
 } from './admin-key.util';
-import { AdminKeyAuditInterceptor } from './admin-key-audit.interceptor';
 import { PERSISTENT_THROTTLE_KEY } from '../api/persistent-throttle.decorator';
 import { BookingAdminController } from './booking-admin.controller';
 import { BookingCalendarAdminController } from './booking-calendar-admin.controller';
@@ -94,59 +92,6 @@ describe('причина отказа', () => {
     expect(reasonOf(KEY, '')).toBe('not_configured');
     expect(reasonOf('abcd', 'abcd')).toBe('weak_config');
     expect(reasonOf('x'.repeat(KEY.length), KEY)).toBe('mismatch');
-  });
-});
-
-describe('AdminKeyAuditInterceptor', () => {
-  const run = async (handler: ReturnType<typeof throwError | typeof of>) => {
-    const securityLog = { log: jest.fn() };
-    const interceptor = new AdminKeyAuditInterceptor(securityLog as never);
-    const ctx = {
-      switchToHttp: () => ({
-        getRequest: () => ({
-          ip: '203.0.113.7',
-          path: '/api/booking/admin/list',
-        }),
-      }),
-    };
-    const result = await lastValueFrom(
-      interceptor.intercept(ctx as never, { handle: () => handler }),
-    ).catch((e: unknown) => e);
-    return { securityLog, result };
-  };
-
-  it('неверный ключ → событие admin_key_rejected с ip и причиной, исключение не меняется', async () => {
-    const err = new AdminKeyRejectedException('mismatch');
-    const { securityLog, result } = await run(throwError(() => err));
-    expect(securityLog.log).toHaveBeenCalledWith('admin_key_rejected', {
-      ip: '203.0.113.7',
-      path: '/api/booking/admin/list',
-      reason: 'mismatch',
-    });
-    expect(result).toBe(err);
-  });
-
-  it('присланный ключ в событие не попадает', async () => {
-    const { securityLog } = await run(
-      throwError(() => new AdminKeyRejectedException('mismatch')),
-    );
-    expect(JSON.stringify(securityLog.log.mock.calls)).not.toContain(KEY);
-  });
-
-  it('чужая ошибка (не про ключ) — события нет', async () => {
-    const { securityLog, result } = await run(
-      throwError(() => new Error('boom')),
-    );
-    expect(securityLog.log).not.toHaveBeenCalled();
-    // Чужая ошибка проходит сквозь интерцептор как есть — он не глотает её.
-    expect(result).toBeInstanceOf(Error);
-    expect((result as Error).message).toBe('boom');
-  });
-
-  it('успешный ответ — события нет', async () => {
-    const { securityLog, result } = await run(of('ok'));
-    expect(securityLog.log).not.toHaveBeenCalled();
-    expect(result).toBe('ok');
   });
 });
 
