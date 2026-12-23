@@ -4,7 +4,7 @@
 // «Помощь рядом» внутри PracticeSection) оставался доступным табу и
 // скринридеру сквозь открытый поверх него оверлей (каталог практик).
 // Через реальный AppShell, а не мок AppSections — тест стоит на шве между
-// AppShell (считает anyOverlayOpen) и AppSections (навешивает атрибут),
+// AppShell (считает ov.anyOpen) и AppSections (навешивает атрибут),
 // а не проверяет только одну из сторон порознь (CLAUDE.md: «тесты стояли по
 // обе стороны шва, но не на шве»).
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -66,5 +66,18 @@ describe('AppShell — inert на контейнере секций под от�
 
     expect(screen.getByTestId('more-section').closest('[inert]')).not.toBeNull();
     expect(settingsSheet.closest('[inert]')).toBeNull();
+  });
+
+  it('⌘K — палитра поверх: фон inert, сама палитра нет; закрыли — снято', async () => {
+    renderAppShell('/today');
+    await screen.findByTestId('today-section');
+    fireEvent.keyDown(window, { key: 'k', metaKey: true });
+    const palette = await screen.findByTestId('command-palette');
+    expect(screen.getByTestId('today-section').closest('[inert]')).not.toBeNull();
+    expect(palette.closest('[inert]')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('command-palette-close'));
+    await waitFor(() => expect(screen.queryByTestId('command-palette')).toBeNull());
+    expect(screen.getByTestId('today-section').closest('[inert]')).toBeNull();
   });
 });
