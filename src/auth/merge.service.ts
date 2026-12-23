@@ -19,6 +19,7 @@ import { remapRelations } from './merge-relations';
 import { combineConflicts, countCombinable } from './merge-combine';
 import { countLost } from './merge-lost';
 import { keepAppSource } from './merge-app-activity';
+import { dedupNotifications } from './merge-notifications';
 import type { MergeSummary } from './merge-summary.types';
 
 // Tables we DELETE rather than move during merge — moving them would carry
@@ -156,6 +157,7 @@ export class MergeService {
       const combined = await combineConflicts(tx, sourceId, targetId);
       state.combined = combined.combined;
       await keepAppSource(tx, sourceId, targetId);
+      await dedupNotifications(tx, sourceId, targetId);
       for (const rule of UNIQUE_RULES) {
         const tbl = Prisma.raw(ident(rule.table, 'table'));
         if (rule.cols.length === 0) {
@@ -216,8 +218,7 @@ export class MergeService {
 
       // 4c. ClientConceptualization (unique on therapistId+clientId).
       //     Target wins: строка source с той же парой после ремапа дропается.
-      // Step A: drop source rows whose mapped pair target already has
-      // (foldTherapistConflicts уже сохранил их содержимое).
+      // Step A: drop source rows whose pair target has (содержимое уже слито).
       await tx.$executeRaw(Prisma.sql`
         DELETE FROM "ClientConceptualization"
         WHERE "therapistId" = ${sourceId}
@@ -255,9 +256,8 @@ export class MergeService {
         WHERE "therapistId" = ${sourceId}
       `);
 
-      // Step D: orphaned virtual-client conceptualizations (negative clientId =
-      // -TherapyRelation.id, relation already gone after a buggy merge) would
-      // pollute a new virtual client with the same id — delete them.
+      // Step D: orphaned virtual-client conceptualizations (clientId < 0, связи
+      // уже нет) would pollute a new virtual client with the same id — delete.
       await tx.$executeRaw(Prisma.sql`
         DELETE FROM "ClientConceptualization" cc
         WHERE cc."therapistId" = ${targetId}
