@@ -8,6 +8,7 @@ import { CaseSupportBlock } from './CaseSupportFoot';
 import { SteadyArt } from './CaseSteadyStep';
 import { api } from '../../api';
 import '../../styles/case-quick.css';
+import { sheetEnter } from '../../hooks/openSheets';
 /**
  * «Записано»: итог потока — «лист готово» (DoneSheet) на шалфее «Что случилось» со сценой сущности
  * (лента с петлёй «что задело» и ростком; ровный день — ровные полоски, как на его шаге: в спокойный
@@ -31,7 +32,7 @@ export function CaseDoneScreen({ name, steady, repeat = 1, needId = '', onOpenTr
     : 'Теперь это есть в записях и на карте себя. Встретится второй раз — станет видно, что повторяется.';
   const support = <CaseSupportBlock crisis={crisis} onHardNow={onHardNow} />;
   return (
-    <div className="ex2-screen">
+    <div ref={sheetEnter} className="ex2-screen">
       <ExBar onBack={onClose} label="Закрыть" sticky />
       <div className="ex2-body ex2-body--single cq-done-body">
         <div className="ex2-main">

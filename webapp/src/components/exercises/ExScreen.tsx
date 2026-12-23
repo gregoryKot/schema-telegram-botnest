@@ -8,6 +8,7 @@ import { SpreadLayout } from '../paper/SpreadLayout';
 import { ExHead, type ExHeadProps } from './ExHead';
 import { ExBar } from './ExBar';
 import '../../styles/sheet-exercises.css';
+import { sheetEnter } from '../../hooks/openSheets';
 
 export { GlyphArrowLeft, GlyphArrowRight, GlyphCheck, GlyphChevron, GlyphPlus, GlyphRibbonArrow, GlyphX } from './ExGlyphs'; // дом глифов — ExGlyphs
 
@@ -66,7 +67,7 @@ export function ExScreen({ onBack, backLabel, ...body }: ExScreenProps) {
   const hostBackLabel = useExBackLabel();
   // ex2-screen--hero: на телефоне вопрос (.ex2-prompt-label) ступенью ниже заголовка листа
   return (
-    <div className={body.look === undefined ? 'ex2-screen' : 'ex2-screen ex2-screen--hero'}>
+    <div ref={sheetEnter} className={body.look === undefined ? 'ex2-screen' : 'ex2-screen ex2-screen--hero'}>
       <ExBar onBack={onBack} label={backLabel ?? hostBackLabel} sticky />
       <ExBody {...body} />
     </div>
@@ -85,7 +86,7 @@ export function ExScreenSkeleton({ onBack, hue, spread }: { onBack: () => void; 
     </div>
   );
   return (
-    <div className="ex2-screen">
+    <div ref={sheetEnter} className="ex2-screen">
       <ExBar onBack={onBack} label={hostBackLabel} sticky />
       {spread ? (
         <div className="ex2-body ex2-body--spread" aria-hidden>

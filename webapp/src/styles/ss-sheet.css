@@ -4,6 +4,8 @@
   position: fixed; inset: 0; z-index: 200; background: var(--bg);
   display: flex; flex-direction: column; overflow: hidden;
 }
+/* Мягкий вход (hooks/openSheets: sheetEnter); backwards — transform не остаётся и не ломает fixed внутри. */
+.ss-sheet[data-enter] { animation: slide-up var(--dur-fade) var(--ease-out) backwards; }
 .ss-scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .ss-inner { max-width: 720px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 24px) 80px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box; }
 .ss-inner--narrow { max-width: 580px; }
