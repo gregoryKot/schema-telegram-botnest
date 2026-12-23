@@ -48,6 +48,7 @@
 
 
 ## Следующее
+- ⬜ **HTTP-клиент площадок: отказ 4xx с оборванным телом выглядит таймаутом** — `src/channel/channel-http.ts` (`request`): заголовки 429 пришли, чтение тела упало по таймауту — очередь MAX сочтёт исход неизвестным и не повторит (ревью по коду, не воспроизведено).
 - ⬜ **Проверить отклик на нажатие на настоящем iPhone (после M1, #2563)** — `webapp/src/styles/press.css`: в эмуляции `:active` есть, поведение iOS Safari/PWA при тапе и прокрутке не проверено.
 - ⬜ **«Паттерны»: при сбое загрузки дневника герой остаётся силуэтом навсегда, строки теста на телефоне нет** — `webapp/src/sections/SchemasSection.tsx`, `schemas/patternsHero.ts`: `ready` требует `entriesReady` (было и до issue #2563 L2; найдено чтением кода). Там же: скелетоны `loading={d.loading}` в `PatternsSchemasPane` и `PatternsModesPane` после силуэта L2 недостижимы — убрать.
 - ⬜ **Вернуть ts-loader 10 после выхода @nestjs/cli с peer на 10** — `package.json`, `.github/dependabot.yml` (ignore major); PR #2554 закрыт: `npm ci` падает на ERESOLVE (`@nestjs/cli@12.0.15` peerOptional `ts-loader@^9.5.4`), красные backend/docker/migrations/perf.
