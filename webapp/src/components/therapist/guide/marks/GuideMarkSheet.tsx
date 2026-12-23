@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { idle, useAsyncData } from '../../../../hooks/useAsyncData';
 import { api, type TherapyClientSummary } from '../../../../api';
 import { LimitedTextarea } from '../../../../../../shared/src/components/LimitedTextarea';
 import { GUIDE_MARK_NOTE_MAX } from '../../../../../../shared/src/limits/textLimits';
@@ -28,6 +29,7 @@ interface Props {
   onClose: () => void;
 }
 
+const NO_MARKED: ReadonlySet<string> = new Set();
 // Выбранный клиент; existing: undefined — его запись грузится, null — раздел ему не отмечен.
 type Chosen = { client: GuideMarkClient; existing: GuideMark | null | undefined };
 
@@ -40,13 +42,11 @@ export function GuideMarkSheet({ address, title, fragment, client, existing, onS
   const back = useRef<SheetBack | null>(null);
   const [chosen, setChosen] = useState<Chosen | null>(client ? { client, existing: existing ?? null } : null);
   const clients = useTherapyClientList(!!client);
-  const [marked, setMarked] = useState<ReadonlySet<string>>(new Set());
-  useEffect(() => {
-    if (client || fragment !== undefined) return;
-    let alive = true;
-    api.getGuideMarkClients(address).then((r) => { if (alive) setMarked(new Set(r.clientCodes)); }, () => {});
-    return () => { alive = false; };
-  }, [address, client, fragment]);
+  const fetchMarked = useCallback(
+    async () => (client || fragment !== undefined ? idle<ReadonlySet<string>>() : new Set((await api.getGuideMarkClients(address)).clientCodes)),
+    [address, client, fragment],
+  );
+  const { data: marked } = useAsyncData<ReadonlySet<string>>(fetchMarked, NO_MARKED);
 
   const choose = (c: TherapyClientSummary) => {
     const next: GuideMarkClient = { id: c.urlCode, name: clientDisplayName(c) };

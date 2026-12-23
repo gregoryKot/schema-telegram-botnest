@@ -1,4 +1,4 @@
-import { useState, useEffect, useId } from 'react';
+import { useState, useId } from 'react';
 import { api } from '../../api';
 import { useTr } from '../../utils/addressForm';
 import '../../styles/sheet-settings.css';
@@ -7,15 +7,17 @@ import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextar
 import * as LIM from '../../../../shared/src/limits/textLimits';
 import { humanizeThrown } from '../../../../shared/src/api/humanizeError';
 import { THERAPIST_REQUEST_PENDING, rejectedRequestText, therapistRequestApprovedText } from '../../../../shared/src/therapy/therapistRequestCopy';
-import { useSectionLoadFailure } from './useSectionLoadFailure';
+import { useSectionData } from './useSectionData';
 import { SectionLoadState } from './SectionLoadState';
 import { BecomeSteps } from './BecomeSteps';
 
 // Заявка специалиста: шаги по статусу с сервера и форма с подписями — одна на настройки и лист «Специалистам».
 // Тексты статусов общие с /account (therapistRequestCopy); сбой загрузки ≠ «заявки нет» (иначе форма и дубль заявки).
+type TherapistReq = { status: string; rejectReason: string | null } | null;
+const fetchRequest = () => api.getTherapistRequest();
+
 export function TherapistRequestFlow() {
   const tr = useTr();
-  const [therapistReq, setTherapistReq] = useState<{ status: string; rejectReason: string | null } | null | undefined>(undefined);
   const [showReqForm, setShowReqForm] = useState(false);
   const [reqFullName, setReqFullName] = useState('');
   const [reqQual, setReqQual] = useState('');
@@ -25,11 +27,7 @@ export function TherapistRequestFlow() {
   const [reqError, setReqError] = useState('');
   const errorId = useId();
 
-  const load = useSectionLoadFailure('therapist request');
-
-  useEffect(() => {
-    api.getTherapistRequest().then(r => setTherapistReq(r)).catch(load.fail);
-  }, [load.fail, load.attempt]);
+  const { data: therapistReq, setData: setTherapistReq, load } = useSectionData<TherapistReq>('therapist request', fetchRequest);
 
   async function submitTherapistRequest() {
     setReqError('');

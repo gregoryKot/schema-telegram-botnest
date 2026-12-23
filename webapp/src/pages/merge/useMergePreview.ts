@@ -2,7 +2,8 @@
 // адреса. POST /api/auth/merge/preview {token} → {provider, otherDisplay, summary, combined, lost, twoFactorLost}.
 // Чужой токен — 403; адрес не читается — его собирает кто угодно.
 import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { API_BASE } from '../../utils/apiBase';
 import { reportClientError } from '../../api';
 import { ApiError } from '../../apiClient';
@@ -40,36 +41,32 @@ export function parseMergePreview(body: unknown): MergePreview | null {
   };
 }
 
+const LOADING: MergePreviewState = { kind: 'loading' };
+
 export function useMergePreview(token: string, accessToken: string | null): MergePreviewState {
-  // Ответ привязан к токену: пока ответа на ЭТОТ токен нет — «загрузка».
-  const [result, setResult] = useState<{ token: string; state: MergePreviewState } | null>(null);
-  useEffect(() => {
-    if (!token) return;
-    let alive = true;
-    const settle = (state: MergePreviewState) => { if (alive) setResult({ token, state }); };
-    void (async () => {
-      try {
-        const res = await fetchWithTimeout(`${API_BASE}/api/auth/merge/preview`, {
-          method: 'POST',
-          credentials: 'include',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-requested-with': 'webapp',
-            ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
-          },
-          body: JSON.stringify({ token }),
-        });
-        if (!res.ok) throw new ApiError(res.status, 'merge preview');
-        const preview = parseMergePreview(await res.json());
-        if (!preview) throw new SyntaxError('merge preview shape'); // чужая форма — как битое тело
-        settle({ kind: 'ok', ...preview });
-      } catch (e) {
-        // Сеть, отказ сервера, чужая форма — нейтральный текст вместо имён и цифр и отчёт наверх (№14).
-        settle({ kind: 'failed' });
-        if (alive) reportClientError({ message: 'merge preview failed', section: 'account.merge', error: e });
-      }
-    })();
-    return () => { alive = false; };
+  const fetcher = useCallback(async (): Promise<MergePreviewState> => {
+    if (!token) return idle<MergePreviewState>();
+    try {
+      const res = await fetchWithTimeout(`${API_BASE}/api/auth/merge/preview`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-requested-with': 'webapp',
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({ token }),
+      });
+      if (!res.ok) throw new ApiError(res.status, 'merge preview');
+      const preview = parseMergePreview(await res.json());
+      if (!preview) throw new SyntaxError('merge preview shape'); // чужая форма — как битое тело
+      return { kind: 'ok', ...preview };
+    } catch (e) {
+      // Сеть, отказ сервера, чужая форма — нейтральный текст вместо имён и цифр и отчёт наверх (№14).
+      reportClientError({ message: 'merge preview failed', section: 'account.merge', error: e });
+      return { kind: 'failed' };
+    }
   }, [token, accessToken]);
-  return result?.token === token ? result.state : { kind: 'loading' };
+  // Ответ привязан к токену (resetKey): пока ответа на ЭТОТ токен нет — «загрузка».
+  return useAsyncData(fetcher, LOADING, token).data;
 }

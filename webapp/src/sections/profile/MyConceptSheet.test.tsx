@@ -4,7 +4,7 @@
 // диаграмма, что у терапевта) с первой строкой «откуда и зачем»; терапевт успел
 // выключить показ (404) — спокойная строка, а не падение; сбой сети — отчёт наверх.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { TherapyRelationInfo } from '../../api';
 
@@ -73,7 +73,7 @@ describe('TherapistCard → «Схема случая»', () => {
     expect(screen.queryByRole('button', { name: /^\+ / })).toBeNull();
     expect(dialog.querySelector('textarea, input')).toBeNull();
     expect(CLIENT_CONCEPT_OPENED_EVENT).toBe('client_concept_opened');
-    expect(trackEvent).toHaveBeenCalledWith(CLIENT_CONCEPT_OPENED_EVENT);
+    await waitFor(() => expect(trackEvent).toHaveBeenCalledWith(CLIENT_CONCEPT_OPENED_EVENT));
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

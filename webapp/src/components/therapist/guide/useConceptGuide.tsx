@@ -17,15 +17,15 @@ import type { SchemaCopingMarks } from './SchemaGuideSheet';
 import { GuideMarkContext } from './marks/GuideSectionMark';
 import { useClientGuideMarks, type GuideMarkClient } from './marks/useClientGuideMarks';
 import { useGuideMarking } from './marks/useGuideMarking';
-
+import { CONCEPT_GUIDE_ASSIGN_EVENT, CONCEPT_GUIDE_JOURNAL_ENTRY_EVENT, CONCEPT_GUIDE_JOURNAL_OPEN_EVENT, CONCEPT_GUIDE_MARK_DONE_EVENT, CONCEPT_GUIDE_MODE_OPEN_EVENT, CONCEPT_GUIDE_SCHEMA_OPEN_EVENT, CONCEPT_GUIDE_TECHNIQUE_OPEN_EVENT } from '../../../../../shared/src/share/analytics';
 const CLOSED: GuideOpen = { sheet: null, technique: null };
 
-/** Событие открытия листа режима, схемы и техники; имя — литералом (трипваер analytics-sync). */
+/** Событие открытия листа режима, схемы и техники. */
 export interface GuideOpenTrack { mode: () => void; schema: () => void; technique: () => void }
 export const CONCEPT_TRACK: GuideOpenTrack = {
-  mode: () => api.trackEvent('concept_guide_mode_open'),
-  schema: () => api.trackEvent('concept_guide_schema_open'),
-  technique: () => api.trackEvent('concept_guide_technique_open'),
+  mode: () => api.trackEvent(CONCEPT_GUIDE_MODE_OPEN_EVENT),
+  schema: () => api.trackEvent(CONCEPT_GUIDE_SCHEMA_OPEN_EVENT),
+  technique: () => api.trackEvent(CONCEPT_GUIDE_TECHNIQUE_OPEN_EVENT),
 };
 
 /**
@@ -101,18 +101,18 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
       setOpen((o) => ({ ...o, technique: { id, from } }));
     },
     onAssign: onAssign && ((item: BetweenSessionsItem) => {
-      api.trackEvent('concept_guide_assign');
+      api.trackEvent(CONCEPT_GUIDE_ASSIGN_EVENT);
       onAssign(guideAssignPreset(item));
     }),
     onPlanSession: plan && ((t, from) => planFrom?.(sessionSeed(t), from)),
     onPlanBetween: plan && ((b, from) => planFrom?.(betweenRubricSeed(b), from)),
     tasks,
     onOpenJournal: onOpenJournal && (() => {
-      api.trackEvent('concept_guide_journal_open');
+      api.trackEvent(CONCEPT_GUIDE_JOURNAL_OPEN_EVENT);
       leaveThen(onOpenJournal);
     }),
   };
-  const journal = graph && guideJournal(graph, () => api.trackEvent('concept_guide_mark_done'));
+  const journal = graph && guideJournal(graph, () => api.trackEvent(CONCEPT_GUIDE_MARK_DONE_EVENT));
   const sheets = (
     <>
       <GuideMarkContext.Provider value={marking.ctx}>
@@ -133,7 +133,7 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
   );
   // id отметки — строка из данных; техники нет в библиотеке — лист не откроется (techniqueGuide → null).
   const openMark = ({ techniqueId, from, day }: TechniqueJournalEntry) => {
-    api.trackEvent('concept_guide_journal_entry');
+    api.trackEvent(CONCEPT_GUIDE_JOURNAL_ENTRY_EVENT);
     setOpen({ sheet: null, technique: { id: techniqueId as TechniqueId, from, day } });
   };
   const anyOpen = open.sheet !== null || open.technique !== null; // журнал держит листы, пока открыт лист снятой отметки

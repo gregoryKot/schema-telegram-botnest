@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api, ApiError, reportClientError } from '../../api';
 import type { ClientSharedConcept } from '../../../../shared/src/therapy/clientConceptualization';
-
+import { CLIENT_CONCEPT_OPENED_EVENT } from '../../../../shared/src/share/analytics';
 export type MyConceptState =
   | { status: 'loading' }
   | { status: 'ready'; concept: ClientSharedConcept }
@@ -12,27 +13,21 @@ export type MyConceptState =
 /**
  * Схема случая клиента для листа «Схема случая» (GET /api/therapy/my-concept,
  * мимо кеша — показ выключает терапевт). Открытие — событие
- * client_concept_opened (литералом, его видит трипваер analytics-sync), отказ
+ * client_concept_opened, отказ
  * сети — отчёт наверх: экран-тупик без отчёта молчал бы (правило №14).
  */
 export function useMyConcept(): MyConceptState {
-  const [state, setState] = useState<MyConceptState>({ status: 'loading' });
+  const fetcher = useCallback((): Promise<MyConceptState> => api.getMyConcept().then(
+    (concept) => ({ status: 'ready', concept }),
+    (e: unknown) => {
+      if (e instanceof ApiError && e.status === 404) return { status: 'hidden' };
+      reportClientError({ message: 'my concept load failed', section: 'profile.myConcept', error: e });
+      return { status: 'error' };
+    },
+  ), []);
+  const { data: state } = useAsyncData<MyConceptState>(fetcher, { status: 'loading' });
   useEffect(() => {
-    let alive = true;
-    api.getMyConcept().then(
-      (concept) => {
-        if (!alive) return;
-        setState({ status: 'ready', concept });
-        api.trackEvent('client_concept_opened');
-      },
-      (e: unknown) => {
-        if (!alive) return;
-        if (e instanceof ApiError && e.status === 404) return setState({ status: 'hidden' });
-        setState({ status: 'error' });
-        reportClientError({ message: 'my concept load failed', section: 'profile.myConcept', error: e });
-      },
-    );
-    return () => { alive = false; };
-  }, []);
+    if (state.status === 'ready') api.trackEvent(CLIENT_CONCEPT_OPENED_EVENT);
+  }, [state.status]);
   return state;
 }
