@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useViewport } from '@xyflow/react';
 import { MMIcon } from './modeMapIcons';
+import { readCoupleNames } from './modeMap/readCoupleNames';
 import '../styles/sheet-modemap.css';
 import '../styles/modemap-paper.css';
 
@@ -11,14 +12,9 @@ const A_HUE = 240, B_HUE = 45;
 const SPAN = 4000;
 
 function nameKey(mapId: number) { return `modemap_couple_${mapId}`; }
-function readNames(mapId: number): { a: string; b: string } {
-  try { const v = JSON.parse(localStorage.getItem(nameKey(mapId)) ?? '{}'); return { a: v.a || 'Партнёр А', b: v.b || 'Партнёр Б' }; }
-  catch { return { a: 'Партнёр А', b: 'Партнёр Б' }; }
-}
-
 export function ModeMapCoupleLanes({ mapId }: { mapId: number }) {
   const { x, y, zoom } = useViewport();
-  const [names, setNames] = useState(() => readNames(mapId));
+  const [names, setNames] = useState(() => readCoupleNames(nameKey(mapId)));
   const [editing, setEditing] = useState<'a' | 'b' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (editing) inputRef.current?.focus(); }, [editing]);
