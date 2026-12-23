@@ -3,13 +3,13 @@
 .plaque .bk-form { display: flex; flex-direction: column; }
 .plaque .bk-field {
   --label-gap: 0; display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 8px 0;
-  border-top: 1px solid var(--paper-sunk); font-size: 18px; line-height: 1.45;
+  border-top: 1px solid var(--paper-sunk); font-size: 1.125rem; line-height: 1.45;
 }
 .plaque .bk-field > label { flex: 0 0 170px; padding: 9px 0; } /* строка подписи совпадает с центром поля 44px */
 .plaque .bk-field-body { flex: 1 1 200px; min-width: 0; font-weight: 500; }
 .plaque .bk-field .ds-input, .plaque .bk-field .ds-textarea {
   display: block; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: var(--pq-ink);
-  font: inherit; font-size: 18px; font-weight: 500; line-height: 1.45;
+  font: inherit; font-size: 1.125rem; font-weight: 500; line-height: 1.45;
 }
 .plaque .bk-field .ds-input { height: 44px; }
 .plaque .bk-field .ds-textarea { box-sizing: border-box; min-height: 78px; padding: 9px 0; field-sizing: content; }
@@ -19,12 +19,12 @@
 .plaque .bk-channels { gap: 0 20px; margin-bottom: 0; border-bottom: 0; }
 .plaque .pa-chips-line:not(.bk-channels) { gap: 8px; border-bottom: 0; }
 .plaque .pa-chips-line:not(.bk-channels) .ds-chip.pa-chip.pa-chip--line {
-  margin: 0; padding: 11px 16px; font-size: 16px; font-weight: 500; border: 1px solid var(--pq-ink); color: var(--pq-ink);
+  margin: 0; padding: 11px 16px; font-size: 1rem; font-weight: 500; border: 1px solid var(--pq-ink); color: var(--pq-ink);
 }
 .plaque .pa-chips-line:not(.bk-channels) .ds-chip.pa-chip.pa-chip--line.is-on { background: var(--pq-ink); color: var(--pq-paper); font-weight: 500; }
 .plaque .bk-consent {
   display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 15px 0;
-  border-top: 1px solid var(--paper-sunk); border-bottom: 1px solid var(--paper-sunk); font-size: 16px; line-height: 1.45; cursor: pointer;
+  border-top: 1px solid var(--paper-sunk); border-bottom: 1px solid var(--paper-sunk); font-size: 1rem; line-height: 1.45; cursor: pointer;
 }
 .plaque .bk-form .pq-cta { margin-top: 20px; }
 .plaque .bk-consent input {
@@ -37,10 +37,10 @@
   border: solid var(--pq-paper); border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 .plaque .bk-consent a, .plaque .bk-error a { color: inherit; text-decoration: underline; }
-.plaque .bk-error { margin: 16px 0 0; font-size: 16px; color: var(--accent-red); }
+.plaque .bk-error { margin: 16px 0 0; font-size: 1rem; color: var(--accent-red); }
 .plaque .bk-done { padding: 16px 0 0; border-top: 1px solid var(--paper-sunk); }
-.plaque .bk-done h3 { margin: 0 0 12px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.12; letter-spacing: -0.02em; }
-.plaque .bk-done p { margin: 0 0 16px; max-width: 640px; font-size: 20px; line-height: 1.45; font-weight: 500; }
+.plaque .bk-done h3 { margin: 0 0 12px; font-family: 'Unbounded', system-ui, sans-serif; font-weight: 800; font-size: 1.625rem; line-height: 1.12; letter-spacing: -0.02em; }
+.plaque .bk-done p { margin: 0 0 16px; max-width: 640px; font-size: 1.25rem; line-height: 1.45; font-weight: 500; }
 .plaque .bk-link { min-height: 44px; }
 /* Кризисная карточка под полем «Запрос» — красная плашка, как блок телефонов доверия в «Границах». */
 .plaque .light-lock.pp-paper[data-crisis-card] {

@@ -17,21 +17,21 @@
 .mm2-tb-sep { width: 1px; align-self: stretch; background: var(--line); margin: 4px 2px; }
 .mm2-tip {
   position: absolute; top: 42px; left: 50%; transform: translateX(-50%); z-index: 40;
-  background: var(--text); color: var(--bg); font-size: 11px; padding: 3px 8px; border-radius: 6px;
+  background: var(--text); color: var(--bg); font-size: 0.6875rem; padding: 3px 8px; border-radius: 6px;
   white-space: nowrap; pointer-events: none;
 }
 .mm2-drop-head { padding: 6px 10px 4px; }
 .mm2-drop-note { padding: 0 10px 6px; }
 .mm2-drop-note.is-err { color: var(--err); }
 .mm2-drop-sep { height: 1px; background: var(--line); margin: 4px 0; }
-.mm2-kbd-row { display: flex; justify-content: space-between; gap: 14px; padding: 5px 10px; font-size: 12px; color: var(--text-sub); }
-.mm2-kbd { font-family: inherit; font-size: 11.5px; color: var(--text); background: var(--paper-sunk); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.mm2-kbd-row { display: flex; justify-content: space-between; gap: 14px; padding: 5px 10px; font-size: 0.75rem; color: var(--text-sub); }
+.mm2-kbd { font-family: inherit; font-size: 0.71875rem; color: var(--text); background: var(--paper-sunk); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
 .ds-menu-item.mm2-more-item { justify-content: space-between; }
-.mm2-more-dots { font-size: 18px; line-height: 1; }
+.mm2-more-dots { font-size: 1.125rem; line-height: 1; }
 /* Масштаб (ZoomBar) — внизу слева, легенда над ним колонкой; подсказки кнопок — над ними. */
 .react-flow__panel.mm2-corner { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .mm2-zoombar .mm2-tip { top: auto; bottom: 42px; }
-.ds-btn.mm2-tb-btn.mm2-zoom-pct { min-width: 50px; padding: 0 6px; font: 600 12px var(--sans); font-variant-numeric: tabular-nums; color: var(--text-sub); }
+.ds-btn.mm2-tb-btn.mm2-zoom-pct { min-width: 50px; padding: 0 6px; font: 600 0.75rem var(--sans); font-variant-numeric: tabular-nums; color: var(--text-sub); }
 
 /* Меню общее: ds-menu, ds-menu-item, ds-backdrop из cabinet.css; здесь только место и размер. */
 .ds-menu.mm2-ctx { z-index: 1000; width: auto; min-width: 170px; }
@@ -62,11 +62,11 @@
 .mm2-ear:hover { color: var(--text); }
 .mm2-pal-search { padding: 10px; border-bottom: 1px solid var(--paper-sunk); flex-shrink: 0; }
 .mm2-pal-scroll { flex: 1; overflow-y: auto; padding-bottom: 12px; }
-.mm2-pal-block { margin: 0; padding: 16px 12px 6px; border-top: 1px solid var(--paper-sunk); font: 600 11px/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
+.mm2-pal-block { margin: 0; padding: 16px 12px 6px; border-top: 1px solid var(--paper-sunk); font: 600 0.6875rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
 .mm2-pal-block:first-child { border-top: none; padding-top: 12px; }
 .mm2-pal-head, .mm2-pal-item, .mm2-pal-more {
   display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; padding: 0 12px;
-  border: none; background: none; text-align: left; font: 400 14px/1.3 var(--sans); color: var(--text);
+  border: none; background: none; text-align: left; font: 400 0.875rem/1.3 var(--sans); color: var(--text);
 }
 .mm2-pal-head { min-height: 40px; cursor: pointer; }
 .mm2-pal-head:not(.is-static), .mm2-pal-more { padding-right: 8px; } /* у шеврона своё поле внутри 12px */
@@ -79,16 +79,16 @@
 .mm2-pal-head-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mm2-pal-item-name { flex: 1; min-width: 0; overflow: hidden; overflow-wrap: break-word; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .mm2-pal-head-name { font-weight: 500; }
-.mm2-pal-head-n { margin-left: -4px; font-size: 12px; color: var(--text-faint); font-variant-numeric: tabular-nums; }
+.mm2-pal-head-n { margin-left: -4px; font-size: 0.75rem; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 .mm2-pal-chev { margin: 0 -2px 0 -4px; color: var(--text-faint); transition: transform .15s; }
 [aria-expanded="false"] > .mm2-pal-chev { transform: rotate(-90deg); }
 .mm2-sec + .mm2-sec { margin-top: 4px; }
 /* Сворачиваемый заголовок с тихим действием («+ все»): кнопка в кнопку не вкладывается — действие рядом. */
 .mm2-pal-headrow { display: flex; align-items: center; padding-right: 12px; }
 .mm2-pal-headrow > .mm2-pal-head { flex: 1; }
-.mm2-pal-link { flex-shrink: 0; min-height: 32px; padding: 0 2px; border: none; background: none; font: 500 13px/1 var(--sans); color: var(--accent); cursor: pointer; }
+.mm2-pal-link { flex-shrink: 0; min-height: 32px; padding: 0 2px; border: none; background: none; font: 500 0.8125rem/1 var(--sans); color: var(--accent); cursor: pointer; }
 .mm2-pal-link:hover { text-decoration: underline; }
-.mm2-pal-sub { margin: 0; padding: 4px 12px 10px calc(12px + var(--pal-mark) + 10px); font-size: 13px; line-height: 1.4; color: var(--text-faint); }
+.mm2-pal-sub { margin: 0; padding: 4px 12px 10px calc(12px + var(--pal-mark) + 10px); font-size: 0.8125rem; line-height: 1.4; color: var(--text-faint); }
 .mm2-pal-sub.is-err { color: var(--err); }
 .mm2-pal-skel { display: flex; flex-direction: column; gap: 14px; padding: 8px 12px 12px calc(12px + var(--pal-mark) + 10px); }
 .mm2-pal-empty { padding: 20px 14px; }
@@ -97,7 +97,7 @@
 .mm2-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; padding: 0 8px 8px; }
 .mm2-fig {
   display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 60px; padding: 8px 4px 6px;
-  border: none; border-radius: 10px; background: none; cursor: pointer; font: 400 12px/1.25 var(--sans); color: var(--text); text-align: center;
+  border: none; border-radius: 10px; background: none; cursor: pointer; font: 400 0.75rem/1.25 var(--sans); color: var(--text); text-align: center;
 }
 .mm2-fig:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); }
 .mm2-fig .mm2-mark { width: 28px; height: 28px; }
@@ -112,16 +112,16 @@
 .mm2-mine-del { width: 36px; height: 36px; flex-shrink: 0; border: none; background: none; color: var(--text-faint); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .mm2-add-form { padding: 6px 10px 16px; display: flex; flex-direction: column; gap: 6px; }
 .mm2-add-row { display: flex; gap: 6px; }
-.mm2-add-form .ds-input { padding: 7px 0; font-size: 12.5px; }
-.mm2-add-emoji { width: 44px; flex: none; text-align: center; font-size: 15px; padding: 7px 4px; }
-.mm2-add-form .ds-btn { height: 40px; padding: 0 14px; font-size: 12.5px; flex: 1; }
+.mm2-add-form .ds-input { padding: 7px 0; font-size: 0.78125rem; }
+.mm2-add-emoji { width: 44px; flex: none; text-align: center; font-size: 0.9375rem; padding: 7px 4px; }
+.mm2-add-form .ds-btn { height: 40px; padding: 0 14px; font-size: 0.78125rem; flex: 1; }
 .mm2-add-form .ds-btn--icon { flex: none; width: 40px; padding: 0; }
 
 /* ── Выбор формы нового режима и ряды выбора в редакторах ── */
 .mm2-shapes { display: flex; flex-wrap: wrap; gap: 4px; }
 .mm2-pick {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  min-height: 44px; padding: 4px 6px; border-radius: 10px; cursor: pointer; font: 9px var(--sans);
+  min-height: 44px; padding: 4px 6px; border-radius: 10px; cursor: pointer; font: 0.5625rem var(--sans);
   border: 0; background: var(--paper-tint); color: var(--text-sub);
 }
 .mm2-pick.is-active { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
@@ -134,20 +134,20 @@
    min-height 0, и переключатели сплющивались до 6–9px, когда форма длиннее экрана. */
 .ds-card.mm2-panel > * { flex-shrink: 0; }
 .mm2-panel-head { display: flex; align-items: center; margin-bottom: 14px; }
-.mm2-panel-title { flex: 1; margin: 0; font: 400 17px/1.25 var(--serif); }
+.mm2-panel-title { flex: 1; margin: 0; font: 400 1.0625rem/1.25 var(--serif); }
 .mm2-x { width: 40px; height: 40px; margin: -10px -10px -10px 0; border: none; background: none; color: var(--text-faint); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .mm2-x:hover { color: var(--text); }
 .mm2-panel .ds-label { display: block; margin-bottom: 6px; }
 .mm2-panel .ds-label.is-ok { color: var(--ok); }
 /* «Оформление»: стиль фигуры ниже её смысла, отделён чертой. */
-.mm2-panel .ds-label.mm2-panel-sec { margin: 4px 0 12px; padding-top: 14px; border-top: 1px solid var(--paper-sunk); font: 400 15px/1.25 var(--serif); letter-spacing: 0; text-transform: none; color: var(--text); }
-.mm2-panel .ds-input, .mm2-panel .ds-textarea, .mm2-panel select.ds-input { padding: 8px 0; font-size: 13px; margin-bottom: 14px; }
+.mm2-panel .ds-label.mm2-panel-sec { margin: 4px 0 12px; padding-top: 14px; border-top: 1px solid var(--paper-sunk); font: 400 0.9375rem/1.25 var(--serif); letter-spacing: 0; text-transform: none; color: var(--text); }
+.mm2-panel .ds-input, .mm2-panel .ds-textarea, .mm2-panel select.ds-input { padding: 8px 0; font-size: 0.8125rem; margin-bottom: 14px; }
 .mm2-panel .ds-textarea.is-ok { border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
 .mm2-panel select.ds-input { cursor: pointer; }
 /* Выбор вида инструментом: чипы равной ширины на всю строку; у чипа с иконкой знак над подписью. */
 .mm2-chips { display: flex; gap: 6px; margin-bottom: 14px; }
 .mm2-chips > .ds-chip { flex: 1 1 0; min-width: 0; justify-content: center; padding-inline: 4px; }
-.mm2-chips > .ds-chip.is-icon { flex-direction: column; gap: 4px; font-size: 9px; padding-block: 7px; }
+.mm2-chips > .ds-chip.is-icon { flex-direction: column; gap: 4px; font-size: 0.5625rem; padding-block: 7px; }
 .mm2-chips > .ds-chip i { display: block; width: 26px; border-radius: 4px; background: var(--text-sub); }
 .mm2-chips > .ds-chip.is-icon.is-on i { background: var(--text); }
 /* Три колонки: подписи целыми словами («Капитуляция», «Потребность») в четыре не влезали. */
@@ -158,67 +158,67 @@
 .mm2-swatch.is-active { box-shadow: 0 0 0 2px var(--text); }
 .mm2-swatch.is-reset { background: none; border: 2px dashed var(--line-strong); color: var(--text-faint); display: flex; align-items: center; justify-content: center; }
 .mm2-partners { display: flex; gap: 6px; margin-bottom: 14px; }
-.mm2-partner { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 4px; border-radius: 10px; font: 12px var(--sans); cursor: pointer; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--text-sub); }
+.mm2-partner { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 6px 4px; border-radius: 10px; font: 0.75rem var(--sans); cursor: pointer; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--text-sub); }
 .mm2-partner i { width: 8px; height: 8px; border-radius: 50%; background: var(--pc); }
 .mm2-partner.is-active { border-color: var(--pc); color: var(--pc); font-weight: 600; background: color-mix(in srgb, var(--pc) 12%, var(--surface)); }
 .mm2-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .mm2-chips.is-tight { gap: 5px; margin: 0; }
 /* Чипы панели — листки бумаги: тихий невыбранный, выбранный — шалфей с галочкой (знак — маской, цветом текста). */
-.mm2-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 11px; border-radius: 12px; font: 12px var(--sans); cursor: pointer; border: 0; background: var(--paper-tint); color: var(--text-sub); }
+.mm2-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 5px 11px; border-radius: 12px; font: 0.75rem var(--sans); cursor: pointer; border: 0; background: var(--paper-tint); color: var(--text-sub); }
 .mm2-chip.is-active { --h: 135; background: oklch(0.915 0.03 var(--h)); color: var(--text); }
 .mm2-chip.is-active::before {
   content: ''; flex-shrink: 0; width: 11px; height: 11px; background: var(--ok);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.mm2-chip.is-sm { font-size: 11.5px; padding: 4px 9px; min-height: 30px; }
+.mm2-chip.is-sm { font-size: 0.71875rem; padding: 4px 9px; min-height: 30px; }
 /* Таблетки схем режима и выбор потребности: кружок цвета + имя; свои убираются «×», из концептуализации — только видны. */
 .mm2-dot-chips .mm2-chip { text-align: left; }
 .mm2-chip-x { margin-left: 2px; color: var(--text-faint); }
 .mm2-chip-dot { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: oklch(0.66 0.09 var(--h)); }
 .mm2-chip.is-locked { cursor: default; background: none; box-shadow: inset 0 0 0 1px var(--line); }
-.mm2-hint-p { margin: 0 0 6px; font: 12px/1.45 var(--sans); color: var(--text-sub); }
+.mm2-hint-p { margin: 0 0 6px; font: 0.75rem/1.45 var(--sans); color: var(--text-sub); }
 /* ── Колесо потребностей: узел на холсте (NeedWheelNode) и панель (WheelFields) ── */
 .mm2-wheel { position: relative; box-sizing: border-box; padding-bottom: 12px; border-radius: var(--r-16); background: oklch(0.915 0.03 var(--h)); border: 1.5px solid transparent; } /* бумага колеса дня (.pp-paper, --h трекера): белые секторы видны на ней */
 .mm2-wheel.is-selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-line); }
 .mm2-wheel-head { display: flex; align-items: center; justify-content: center; padding: 0 14px; }
-.mm2-wheel-title { min-width: 0; font: 600 13px/1.2 var(--sans); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm2-wheel-title { min-width: 0; font: 600 0.8125rem/1.2 var(--sans); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm2-wheel-art { padding: 0 62px; } /* поля под подписи секторов: PAD_X в needWheel.ts */
-.mm2-wheel .nw-index { font-size: 22px; }
+.mm2-wheel .nw-index { font-size: 1.375rem; }
 /* Подпись сектора: название и процент у края своего сектора, текстом наружу от колеса. */
-.mm2-wheel-lab { position: absolute; display: flex; flex-direction: column; gap: 1px; max-width: 112px; padding: 2px 4px; border: 0; background: none; cursor: pointer; font: 11.5px/1.25 var(--sans); color: var(--text-sub); }
+.mm2-wheel-lab { position: absolute; display: flex; flex-direction: column; gap: 1px; max-width: 112px; padding: 2px 4px; border: 0; background: none; cursor: pointer; font: 0.71875rem/1.25 var(--sans); color: var(--text-sub); }
 .mm2-wheel-lab.is-right { align-items: flex-start; text-align: left; }
 .mm2-wheel-lab.is-left { align-items: flex-end; text-align: right; }
 .mm2-wheel-lab.is-top { flex-direction: row; align-items: baseline; gap: 6px; max-width: none; white-space: nowrap; }
-.mm2-wheel-lab b { font: 600 13px/1.2 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
+.mm2-wheel-lab b { font: 600 0.8125rem/1.2 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
 .mm2-wheel-lab:hover .mm2-wheel-name, .mm2-wheel-lab:focus-visible .mm2-wheel-name { color: var(--text); }
 /* Подписи линий (✗, ✓, текст) — поверх фигур: под выделенным колесом знак на линии пропадал. */
 .mm2-canvas .react-flow__edgelabel-renderer { z-index: 1001; }
-.mm2-wheel-note { padding: 4px 14px 0; text-align: center; font: 11px var(--sans); color: var(--text-faint); }
-.mm2-check { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: -6px 0 12px; font: 12.5px var(--sans); color: var(--text-sub); cursor: pointer; }
+.mm2-wheel-note { padding: 4px 14px 0; text-align: center; font: 0.6875rem var(--sans); color: var(--text-faint); }
+.mm2-check { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: -6px 0 12px; font: 0.78125rem var(--sans); color: var(--text-sub); cursor: pointer; }
 .mm2-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 .mm2-wheel-concept { margin: 0 0 10px; }
 .mm2-wp { padding: 8px 0 2px; border-top: 1px solid var(--paper-sunk); }
 .mm2-wp.is-open { padding-bottom: 10px; }
-.mm2-wp-head { display: flex; align-items: baseline; gap: 8px; font: 12.5px var(--sans); color: var(--text); }
-.mm2-wp-name { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; cursor: pointer; text-align: left; font: 600 12.5px var(--sans); color: var(--text); }
+.mm2-wp-head { display: flex; align-items: baseline; gap: 8px; font: 0.78125rem var(--sans); color: var(--text); }
+.mm2-wp-name { flex: 1; min-width: 0; display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; cursor: pointer; text-align: left; font: 600 0.78125rem var(--sans); color: var(--text); }
 .mm2-wp-head b { font-variant-numeric: tabular-nums; }
-.mm2-wp-head .ds-link { font-size: 12px; }
-.ds-btn.mm2-hint-btn { width: 100%; min-height: 36px; margin-top: 4px; font-size: 12.5px; }
+.mm2-wp-head .ds-link { font-size: 0.75rem; }
+.ds-btn.mm2-hint-btn { width: 100%; min-height: 36px; margin-top: 4px; font-size: 0.78125rem; }
 .mm2-sugg { margin-bottom: 14px; padding: 10px 11px; border-radius: 14px; --h: 70; background: oklch(0.915 0.03 var(--h)); }
 .mm2-sugg-head { display: flex; align-items: center; margin-bottom: 7px; }
 .mm2-sugg-head .ds-label { margin: 0; flex: 1; }
-.mm2-sugg-head button { width: 32px; height: 32px; margin: -8px -6px -8px 0; border: none; background: none; color: var(--text-faint); font-size: 14px; cursor: pointer; }
-.ds-btn.mm2-del { margin-top: auto; height: 40px; font-size: 12.5px; color: var(--err); }
+.mm2-sugg-head button { width: 32px; height: 32px; margin: -8px -6px -8px 0; border: none; background: none; color: var(--text-faint); font-size: 0.875rem; cursor: pointer; }
+.ds-btn.mm2-del { margin-top: auto; height: 40px; font-size: 0.78125rem; color: var(--err); }
 
 /* ── Подсказка «Спросить себя» ── */
 .mm2-hint { --h: 70; background: oklch(0.915 0.03 var(--h)); border-radius: 14px; padding: 10px 11px; margin-bottom: 14px; } /* лист соломы, как «Коротко» схемы случая */
 .mm2-hint .ds-label { display: flex; align-items: center; gap: 5px; color: var(--accent); margin-bottom: 6px; }
-.mm2-hint-q { display: flex; gap: 6px; width: 100%; min-height: 32px; padding: 4px; border: none; border-radius: 8px; background: none; cursor: pointer; text-align: left; font: 11.5px/1.35 var(--sans); color: var(--text-sub); }
+.mm2-hint-q { display: flex; gap: 6px; width: 100%; min-height: 32px; padding: 4px; border: none; border-radius: 8px; background: none; cursor: pointer; text-align: left; font: 0.71875rem/1.35 var(--sans); color: var(--text-sub); }
 .mm2-hint-q:hover { background: oklch(0.895 0.04 var(--h)); } /* тон бумаги под курсором — как у .pp-square:hover (paper.css) */
 .mm2-hint-q span { color: var(--accent); flex-shrink: 0; }
 
 /* ── Гид, легенда ── */
-.ds-card.mm2-guide { width: 270px; max-height: calc(100vh - 300px); overflow-y: auto; padding: 14px; border-radius: 16px; font-size: 12.5px; }
+.ds-card.mm2-guide { width: 270px; max-height: calc(100vh - 300px); overflow-y: auto; padding: 14px; border-radius: 16px; font-size: 0.78125rem; }
 .mm2-guide-head, .mm2-legend-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 /* Холст — сетка: полоса статуса (.mm2-statusbar) строкой сверху, под ней React Flow
    (.react-flow — 100% высоты своей строки). min-width: 0 — колонка редактора сжимается
@@ -239,27 +239,27 @@
   .ds-btn.mm2-tb-btn { min-width: 32px; height: 32px; }
   .ds-card.mm2-guide { width: min(270px, max(200px, calc(100cqw - 230px))); }
 }
-.mm2-guide-lead { font-size: 11px; line-height: 1.4; color: var(--text-faint); margin-bottom: 10px; }
+.mm2-guide-lead { font-size: 0.6875rem; line-height: 1.4; color: var(--text-faint); margin-bottom: 10px; }
 .mm2-step { display: flex; gap: 8px; align-items: flex-start; width: 100%; min-height: 40px; padding: 6px 5px; border: none; border-radius: 10px; background: none; text-align: left; cursor: default; }
 .mm2-step.is-click { cursor: pointer; }
 .mm2-step.is-click:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); }
-.mm2-step-n { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; font-size: 10.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; background: var(--paper-sunk); color: var(--text-faint); }
+.mm2-step-n { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; font-size: 0.65625rem; font-weight: 700; display: flex; align-items: center; justify-content: center; background: var(--paper-sunk); color: var(--text-faint); }
 .mm2-step-n.is-done { --h: 135; background: oklch(0.915 0.03 var(--h)); color: var(--ok); } /* шаг сделан — листок шалфея с галочкой */
 .mm2-step-n.is-click { background: var(--paper-tint); color: var(--accent); }
-.mm2-step-t { display: block; font-size: 12.5px; font-weight: 600; color: var(--text-sub); }
+.mm2-step-t { display: block; font-size: 0.78125rem; font-weight: 600; color: var(--text-sub); }
 .mm2-step-t.is-done { color: var(--text); }
-.mm2-step-d { display: block; font-size: 11px; line-height: 1.35; color: var(--text-faint); margin-top: 1px; }
+.mm2-step-d { display: block; font-size: 0.6875rem; line-height: 1.35; color: var(--text-faint); margin-top: 1px; }
 .mm2-alerts { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.mm2-alert { display: flex; gap: 7px; font-size: 11.5px; line-height: 1.4; color: var(--text); padding: 7px 9px; border-radius: 10px; background: var(--ok-bg); }
+.mm2-alert { display: flex; gap: 7px; font-size: 0.71875rem; line-height: 1.4; color: var(--text); padding: 7px 9px; border-radius: 10px; background: var(--ok-bg); }
 .mm2-alert.is-warn { background: var(--warn-bg); color: var(--warn-ink); }
 .mm2-alert b { flex-shrink: 0; }
 .mm2-tips-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
-.mm2-tips-head button { width: 32px; height: 32px; margin: -8px -6px -8px 0; border: none; background: none; color: var(--text-faint); font-size: 14px; cursor: pointer; }
-.mm2-tip-row { display: flex; gap: 8px; font-size: 11.5px; line-height: 1.4; color: var(--text-sub); margin-bottom: 8px; }
+.mm2-tips-head button { width: 32px; height: 32px; margin: -8px -6px -8px 0; border: none; background: none; color: var(--text-faint); font-size: 0.875rem; cursor: pointer; }
+.mm2-tip-row { display: flex; gap: 8px; font-size: 0.71875rem; line-height: 1.4; color: var(--text-sub); margin-bottom: 8px; }
 .mm2-tip-row i { flex-shrink: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-top: 6px; }
-.ds-card.mm2-legend { padding: 11px 13px; border-radius: 16px; min-width: 190px; font-size: 12px; }
+.ds-card.mm2-legend { padding: 11px 13px; border-radius: 16px; min-width: 190px; font-size: 0.75rem; }
 .mm2-legend-list { display: flex; flex-direction: column; gap: 6px; }
-.mm2-legend-chip { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 3px 9px 3px 5px; border-radius: 8px; font-size: 12px; background: var(--paper-tint); color: var(--text-sub); }
+.mm2-legend-chip { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 3px 9px 3px 5px; border-radius: 8px; font-size: 0.75rem; background: var(--paper-tint); color: var(--text-sub); }
 
 /* ── Селектор карт и вьюер ── */
 /* Поле 16px — у вьюера; в карточке клиента полоса стоит в колонке кабинета, под шапкой (therapist-card.css). */
@@ -294,11 +294,11 @@
 .mm2-kinds-head { display: flex; flex-direction: column; gap: 4px; }
 .mm2-kinds-head > p, .mm2-kinds-title { margin: 0; }
 .mm2-kinds-title { font: 400 var(--fs-heading)/1.2 var(--serif); color: var(--text); }
-.mm2-create-err { margin: 0; padding: 6px 16px; font-size: 12.5px; color: var(--err); flex-shrink: 0; }
+.mm2-create-err { margin: 0; padding: 6px 16px; font-size: 0.78125rem; color: var(--err); flex-shrink: 0; }
 /* Статус холста (ModeMapCanvas): сохранение и связь с концептуализацией (ConceptSyncLine, #963) — тихая
    строка над холстом, а не плашка поверх него: одна линия, текст режет многоточие (все имена — в title
    и по тапу, .is-open), кнопки не сжимаются. Пустая строка не рисуется. */
-.mm2-statusbar { grid-area: 1 / 1; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 13px; color: var(--text-sub); border-bottom: 1px solid var(--paper-sunk); background: var(--bg); }
+.mm2-statusbar { grid-area: 1 / 1; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; font-size: 0.8125rem; color: var(--text-sub); border-bottom: 1px solid var(--paper-sunk); background: var(--bg); }
 .mm2-statusbar:not(:has(> *)), .mm2-statusbar:has(> .mm2-save:only-child:empty) { display: none; }
 .mm2-save:not(:empty) + .mm2-sync::before { content: ''; flex: none; width: 5px; height: 5px; margin-right: 8px; border-radius: 50%; background: var(--text-ghost); }
 .mm2-save { flex-shrink: 0; white-space: nowrap; }
@@ -324,7 +324,7 @@ button.mm2-sync-text { min-height: 44px; margin: -12px 0; padding: 0; border: no
    общий .skel, их положение задаёт компонент. */
 .mm2-skel { position: relative; height: 100%; overflow: hidden; background: var(--surface); }
 .mm2-skel-bar { position: absolute; top: 15px; left: 15px; display: flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.mm2-arrow { font-size: 16px; line-height: 1; }
+.mm2-arrow { font-size: 1rem; line-height: 1; }
 
 /* Подсказка под полем редактора узла (#743): текст не уходит в концептуализацию. */
 .mm2-field-hint { margin-top: 4px; line-height: 1.4; }
@@ -382,5 +382,5 @@ button.mm2-sync-text { min-height: 44px; margin: -12px 0; padding: 0; border: no
   /* Поля холста: локальные 12.5–13px перебивали общие 16px, а iOS (и iPad, где окно шире 767)
      увеличивает экран при фокусе на поле мельче 16px. */
   .mm2-add-form .ds-input, .mm2-panel .ds-input, .mm2-panel .ds-textarea, .mm2-panel select.ds-input,
-  .ds-input.mm2-add-emoji, .ds-input.mm2-lane-input { font-size: 16px; }
+  .ds-input.mm2-add-emoji, .ds-input.mm2-lane-input { font-size: 1rem; }
 }
