@@ -96,12 +96,10 @@
 .chw-hint-domain { grid-column: 2; display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 1.4; color: var(--text-sub); }
 .chw-hint-domain-art { flex: none; display: inline-flex; }
 .chw-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chw-chip {
-  min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
-  font: 500 14px/1.3 var(--sans); color: var(--text); text-align: left; cursor: pointer;
-}
-.chw-chip:hover { border-color: var(--line-strong); }
-.chw-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Поверх .ds-chip--toggle: на листе потребности кромка берёт его тон, названию схемы можно в две строки. */
+.ds-chip.chw-chip { min-height: 44px; padding: 8px 14px; border-color: oklch(0.68 0.07 var(--h)); font: 500 14px/1.3 var(--sans); text-align: left; }
+@media (hover: hover) and (pointer: fine) { .ds-chip.chw-chip:hover { border-color: oklch(0.5 0.08 var(--h)); } }
+.ds-chip.chw-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chw-hints > .ds-card--nav { margin-top: 4px; }
 
 .chw-good { --h: 145; margin-top: 32px; padding: 20px 22px; border-radius: var(--r-16); }
