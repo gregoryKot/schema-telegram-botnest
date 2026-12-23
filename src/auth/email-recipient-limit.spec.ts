@@ -1,3 +1,4 @@
+import { AuthAccountController } from './auth-account.controller';
 import type { ExecutionContext } from '@nestjs/common';
 import {
   EmailRecipientLimitGuard,
@@ -41,6 +42,14 @@ describe('EmailRecipientLimitGuard — письма на один адрес', (
     // Регистр и пробелы нового бюджета не дают.
     await expect(send(' A@B.ru ')).rejects.toMatchObject({ status: 429 });
     await expect(send('c@b.ru')).resolves.toBe(true);
+  });
+
+  it('стоит на ручке привязки почты, после входа и step-up', () => {
+    const guards = Reflect.getMetadata(
+      '__guards__',
+      AuthAccountController.prototype.emailLinkToAccount,
+    ) as unknown[];
+    expect(guards.at(-1)).toBe(EmailRecipientLimitGuard);
   });
 
   it('адрес в ключ счётчика открытым не попадает', () => {

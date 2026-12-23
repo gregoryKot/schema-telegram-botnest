@@ -64,6 +64,13 @@ describe('запрос YSQ в очереди уведомлений', () => {
     expect(cancelOne).toHaveBeenCalledWith(1);
   });
 
+  it('запрос снят терапевтом → не уходит', async () => {
+    const { prisma, sent, request, held } = setup();
+    await request(T);
+    await prisma.userTask.deleteMany({ where: { userId: C, assignedBy: T } });
+    await expect(held(sent[0])).resolves.toBe(true);
+  });
+
   it('два терапевта: у каждого своё сообщение; ушедшего — не уходит', async () => {
     const { prisma, sent, request, held } = setup();
     await request(T);
