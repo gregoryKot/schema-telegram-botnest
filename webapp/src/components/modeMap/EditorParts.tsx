@@ -46,7 +46,7 @@ export function Swatches({ colors, current, onPick, onReset, resetLabel }: {
   return (
     <div className="mm2-swatches">
       {colors.map(c => (
-        <button key={c} onClick={() => onPick(c)} aria-label={colorPresetLabel(c)} title={colorPresetLabel(c)}
+        <button key={c} aria-pressed={current === c} onClick={() => onPick(c)} aria-label={colorPresetLabel(c)} title={colorPresetLabel(c)}
           className={`mm2-swatch${current === c ? ' is-active' : ''}`} style={{ background: c }} />
       ))}
       <button onClick={onReset} title={resetLabel} aria-label={resetLabel} className="mm2-swatch is-reset"><MMIcon name="close" size={11} /></button>

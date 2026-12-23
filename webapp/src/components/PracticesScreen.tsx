@@ -150,7 +150,7 @@ export function PracticesScreen({ onClose, onOpenTracker }: Props) {
               Небольшое конкретное действие – например «позвонить другу» или «прогулка 20 минут»
             </div>
             <div className="sk-add">
-              <input
+              <input aria-label="Новое действие"
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') void handleAdd(); /* сбой ловит сам: тост ошибки */ }}

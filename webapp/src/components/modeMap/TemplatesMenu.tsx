@@ -15,7 +15,7 @@ export function TemplatesMenu({ onInsert, onGenerate }: { onInsert: InsertGraph;
   const pick = (fn: () => void) => () => { setOpen(false); fn(); };
   return (
     <div ref={wrapRef} className="mm2-tb">
-      <TbBtn label="Шаблоны и генерация" onClick={() => setOpen(o => !o)} active={open} caret><MMIcon name="layers" size={17} /></TbBtn>
+      <TbBtn label="Шаблоны и генерация" onClick={() => setOpen(o => !o)} menu active={open} caret><MMIcon name="layers" size={17} /></TbBtn>
       {open && (
         <Dropdown portal anchorRef={wrapRef} onClose={() => setOpen(false)}>
           <div className="ds-label mm2-drop-head">Шаблоны</div>

@@ -1,3 +1,4 @@
+import { scrollIntoViewSafe } from '../../utils/scrollIntoView';
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { SheetLook } from '../../theme/entityLook';
 import { hueVar } from './conceptChipStyle';
@@ -41,8 +42,7 @@ export function ConceptEditorShell({
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (scrollOnOpen)
-      ref.current?.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+    if (scrollOnOpen) scrollIntoViewSafe(ref.current, { block: 'start' });
   }, [scrollOnOpen]);
   return (
     <section

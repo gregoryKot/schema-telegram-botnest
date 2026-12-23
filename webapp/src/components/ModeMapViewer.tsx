@@ -41,7 +41,7 @@ function Canvas({ map }: { map: ModeMapFull }) {
 }
 
 function ViewBtn({ children, onClick, active }: { children: React.ReactNode; onClick: () => void; active?: boolean }) {
-  return <button onClick={onClick} className={`ds-btn ds-btn--icon mm2-tb-btn${active ? ' is-active' : ''}`}>{children}</button>;
+  return <button onClick={onClick} aria-pressed={active} className={`ds-btn ds-btn--icon mm2-tb-btn${active ? ' is-active' : ''}`}>{children}</button>;
 }
 
 /** Карта только для чтения: раздел клиента и список карт терапевта на телефоне (ModeMapPhoneList). */
