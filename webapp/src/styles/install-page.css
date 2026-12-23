@@ -8,19 +8,19 @@
 .ip-top { width: 100%; max-width: 640px; margin: 0 auto 12px; }
 .pa-spread.ip-main { max-width: 640px; margin: 0 auto; }
 .ip-main > .pa-spread-main { gap: 14px; }
-.ip-hint { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-sub); }
-.ip-note { margin: 0; font-size: 14px; line-height: 1.6; color: var(--text-sub); }
+.ip-hint { margin: 0; font-size: 0.8125rem; line-height: 1.6; color: var(--text-sub); }
+.ip-note { margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
 .ds-btn.ip-cta { width: 100%; text-decoration: none; }
 
 /* Шаги установки — блок на бумаге под тонкой линией, без белого листа; номер — текстом акцента, без кружка. */
 .pp-paper.ib-card { padding: 18px 0 0; border-radius: 0; background: none; border-top: 1px solid var(--panel-line); }
-.ib-title { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
-.ib-meta { margin: 2px 0 0; font-size: 14px; color: var(--text-sub); }
+.ib-title { margin: 0; font-size: 1rem; font-weight: 700; color: var(--text); }
+.ib-meta { margin: 2px 0 0; font-size: 0.875rem; color: var(--text-sub); }
 .ib-steps { list-style: none; counter-reset: ib; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
-.ib-steps li { counter-increment: ib; position: relative; padding-left: 40px; min-height: 28px; font-size: 15px; line-height: 1.5; color: var(--text); }
+.ib-steps li { counter-increment: ib; position: relative; padding-left: 40px; min-height: 28px; font-size: 0.9375rem; line-height: 1.5; color: var(--text); }
 .ib-steps li::before {
   content: counter(ib); position: absolute; left: 0; top: 0; width: 28px;
-  font: 400 20px/1.1 var(--serif); font-variant-numeric: tabular-nums; color: var(--accent);
+  font: 400 1.25rem/1.1 var(--serif); font-variant-numeric: tabular-nums; color: var(--accent);
 }
 /* Ролик тех же шагов: кадр телефона 9:16 по центру листа, кнопка звука под ним во всю его ширину. */
 .ib-video { margin: 18px auto 0; width: 100%; max-width: 260px; display: grid; gap: 10px; }
