@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, reportClientError, type ModeMapMeta, type ModeMapFull, type UserId } from '../../api';
 
 /** Список карт клиента и открытая из него (initialMapId, иначе первая). Сбой — `failed`, а не «карт нет». */
-export function useMapList(clientId: UserId, initialMapId?: number, onPick?: (id: number | null) => void) {
+export function useMapList(clientId: UserId, initialMapId: number | undefined, onPick: ((id: number | null) => void) | undefined, onOpenFail: () => void) {
   const [maps, setMaps] = useState<ModeMapMeta[]>([]);
   const [activeId, setActiveId] = useState<number | null>(null);
   const [activeMap, setActiveMap] = useState<ModeMapFull | null>(null);
@@ -20,13 +20,19 @@ export function useMapList(clientId: UserId, initialMapId?: number, onPick?: (id
     api.listModeMaps(clientId)
       .then(async (list) => {
         if (!alive) return;
-        const first = list.find(m => m.id === initialMapId) ?? list[0];
-        const full = first ? await api.getModeMap(first.id) : null;
-        if (!alive) return;
         setMaps(list);
+        setFailed(false);
+        const first = list.find(m => m.id === initialMapId) ?? list[0];
         if (initialMapId !== undefined && first?.id !== initialMapId) onPick?.(null);
-        setActiveId(first?.id ?? null);
-        setActiveMap(full);
+        // Не открылась только карта — список остаётся, открыть можно другую.
+        const full = first ? await api.getModeMap(first.id).catch((error: unknown) => {
+          reportClientError({ message: 'mode map open failed', section: 'therapist', error });
+          return undefined;
+        }) : null;
+        if (!alive) return;
+        if (full === undefined) onOpenFail();
+        setActiveId(full ? first.id : null);
+        setActiveMap(full ?? null);
         setLoading(false);
       })
       .catch((error: unknown) => {
@@ -37,7 +43,7 @@ export function useMapList(clientId: UserId, initialMapId?: number, onPick?: (id
         reportClientError({ message: 'mode maps load failed', section: 'therapist', error });
       });
     return () => { alive = false; };
-  }, [clientId, initialMapId, attempt]); // eslint-disable-line react-hooks/exhaustive-deps -- onPick не перезагружает список
+  }, [clientId, initialMapId, attempt]); // eslint-disable-line react-hooks/exhaustive-deps -- onPick и onOpenFail не перезагружают список
 
   const retry = () => { setFailed(false); setLoading(true); setAttempt(n => n + 1); };
   return { maps, setMaps, activeId, setActiveId, activeMap, setActiveMap, loading, setLoading, failed, retry };

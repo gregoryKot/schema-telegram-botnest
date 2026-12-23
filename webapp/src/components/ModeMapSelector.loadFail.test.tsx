@@ -4,14 +4,23 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { ModeMapSelector } from './ModeMapSelector';
 
-const { listModeMaps, reportClientError } = vi.hoisted(() => ({ listModeMaps: vi.fn(), reportClientError: vi.fn() }));
+const { listModeMaps, getModeMap, reportClientError } = vi.hoisted(() => ({ listModeMaps: vi.fn(), getModeMap: vi.fn(), reportClientError: vi.fn() }));
 vi.mock('../api', () => ({
-  api: { listModeMaps, getModeMap: vi.fn(), getConceptualization: vi.fn().mockResolvedValue(null) },
+  api: { listModeMaps, getModeMap, getConceptualization: vi.fn().mockResolvedValue(null) },
   reportClientError,
 }));
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('ModeMapSelector: сбой загрузки', () => {
+  it('не открылась только первая карта — список остаётся, «карт нет» не пишется', async () => {
+    listModeMaps.mockResolvedValue([{ id: 1, title: 'Первая', kind: 'free', createdAt: '2026-01-01', updatedAt: '2026-01-01' }]);
+    getModeMap.mockRejectedValue(new Error('500'));
+    render(<ModeMapSelector clientId={1} />);
+    expect((await screen.findByRole('alert')).textContent).toContain('Не получилось открыть карту.');
+    expect(screen.getByRole('button', { name: /Первая/ })).toBeTruthy();
+    expect(screen.queryByText('Пока нет графических карт')).toBeNull();
+  });
+
   it('ошибка с повтором и отчётом, повтор — настоящий пустой список', async () => {
     listModeMaps.mockRejectedValueOnce(new Error('500')).mockResolvedValue([]);
     render(<ModeMapSelector clientId={1} />);

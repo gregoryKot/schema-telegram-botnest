@@ -342,7 +342,7 @@ describe('check-dead-end-report.mjs', () => {
     const screen = (catchBody: string, read: string) =>
       [
         'export function useX() {',
-        `  const fetcher = () => api.load().catch((e) => { ${catchBody} });`,
+        `  const fetcher = useCallback(() => api.load().catch((e) => { ${catchBody} }), []);`,
         read,
         '}',
         '',
@@ -366,6 +366,23 @@ describe('check-dead-end-report.mjs', () => {
       const silent = run({ [file]: screen('throw e;', read) }, entry(name));
       expect(silent.stderr).toContain('отчёта наверх нет');
     }
+  });
+
+  it('отчёт соседнего загрузчика того же файла не засчитывается', () => {
+    const file = 'webapp/src/pages/useX.ts';
+    const src = [
+      'export function useX() {',
+      "  const loud = useCallback(() => a().catch((e) => { reportClientError({ message: 'x' }); throw e; }), []);",
+      '  const quiet = useCallback(() => b(), []);',
+      '  const { failed } = useAsyncData(quiet, null);',
+      '}',
+      '',
+    ].join('\n');
+    const res = run(
+      { [file]: src },
+      { [`${file}::failed`]: { status: 'reports' } },
+    );
+    expect(res.stderr).toContain('отчёта наверх нет');
   });
 
   it('контроль: useAsyncData без чтения failed и useReportedData — не исход', () => {

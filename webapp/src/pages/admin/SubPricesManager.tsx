@@ -13,7 +13,7 @@ export function SubPricesManager({ adminKey }: { adminKey: string }) {
   const fetcher = useCallback(() => api.adminGetSubPrices(adminKey), [adminKey]);
   const { data: opts, failed, retry, reload } = useReportedData<{ period: 'month' | 'year'; price: number }[]>('admin.subPrices', fetcher, []);
   const save = (period: 'month' | 'year', price: number) =>
-    guard(() => api.adminSetSubPrice(adminKey, period, price).then(() => { setDraft({}); return reload(); }));
+    guard(() => api.adminSetSubPrice(adminKey, period, price).then(() => reload()));
   return (
     <section style={card}>
       <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Подписка</h2>

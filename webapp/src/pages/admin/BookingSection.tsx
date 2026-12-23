@@ -1,13 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback } from 'react';
 import { api } from '../../api';
 import type { AvailabilityRule, AdminBookingStatus } from '../../api';
 import { useReportedData } from '../../hooks/useAsyncData';
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { card } from './shared';
-import { PriceRow } from './PriceRow';
 import { PricesManager } from './PricesManager';
 import { SubPricesManager } from './SubPricesManager';
-import { useSaveFeedback } from './useSaveFeedback';
 import { BookingsManager } from './BookingsManager';
 import { ScheduleSection } from './ScheduleSection';
 import { ClientBookingLink } from './ClientBookingLink';

@@ -22,12 +22,12 @@ interface Props { clientId: UserId; initialMapId?: number; onPick?: (id: number 
 
 export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
   const tr = useTr();
-  const { maps, setMaps, activeId, setActiveId, activeMap, setActiveMap, loading, setLoading, failed, retry } = useMapList(clientId, initialMapId, onPick);
+  // Отказ открыть, переименовать или удалить карту виден терапевту (до 2026-11 промисы шли без catch, нашёл no-floating-promises).
+  const [mapFail, setMapFail] = useState<'open' | 'rename' | 'delete' | null>(null);
+  const { maps, setMaps, activeId, setActiveId, activeMap, setActiveMap, loading, setLoading, failed, retry } = useMapList(clientId, initialMapId, onPick, () => setMapFail('open'));
   const [pickKind, setPickKind] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState('');
-  // Отказ открыть, переименовать или удалить карту виден терапевту (до 2026-11 промисы шли без catch, нашёл no-floating-promises).
-  const [mapFail, setMapFail] = useState<'open' | 'rename' | 'delete' | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
   const newBtnRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);

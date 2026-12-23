@@ -6,8 +6,8 @@
 //      промис, отданный дальше (аргумент, присваивание, `return`), прослеживается до получателя.
 //   4. `async`-загрузчик экрана с `await` вне `try…catch`, чей вызов никто не ловит.
 //   Правила 3–4 ведёт dead-end-report-flow.mjs.
-//   5. `failed` из `useAsyncData` — тот же тупик; отчёт — `.catch` загрузчика с `report…` и `throw`
-//      в том же файле. `useReportedData` отчитывается сам и исходом не считается.
+//   5. `failed` из `useAsyncData` — тот же тупик; отчёт — `catch` с `report…` и `throw` внутри
+//      `useCallback` самого загрузчика. `useReportedData` отчитывается сам и исходом не считается.
 import { stripComments } from './gate-strip-comments.mjs';
 import { matchBrace, matchParen, lineAt } from './gate-balance.mjs';
 import { parseBlocks } from './dead-end-report-blocks.mjs';
@@ -36,14 +36,22 @@ function catchBodies(src) {
   return bodies;
 }
 
+/** Отчитывается ли загрузчик `name`: внутри его useCallback есть catch с отчётом и throw. */
+function fetcherReports(src, name) {
+  const decl = name && new RegExp(`\\bconst\\s+${name}\\s*=\\s*useCallback\\(`).exec(src);
+  if (!decl) return false;
+  const open = decl.index + decl[0].length - 1;
+  const close = matchParen(src, open);
+  return close !== -1 && catchBodies(src.slice(open, close + 1)).some(({ body }) => REPORT_RE.test(body) && /\bthrow\b/.test(body));
+}
+
 function hookOutcomes(src, out) {
-  const reports = catchBodies(src).some(({ body }) => REPORT_RE.test(body) && /\bthrow\b/.test(body));
-  const re = /\bconst\s+(?:\{([^}]*)\}|([\w$]+))\s*=\s*useAsyncData\b/g;
+  const re = /\bconst\s+(?:\{([^}]*)\}|([\w$]+))\s*=\s*useAsyncData\b(?:(?:<[^\n]*?>)?\(\s*([\w$]+))?/g;
   let m;
   while ((m = re.exec(src))) {
     const field = m[1]?.match(/\bfailed\b(?:\s*:\s*([\w$]+))?/);
     const name = field ? (field[1] ?? 'failed') : m[2] && new RegExp(`\\b${m[2]}\\.failed\\b`).test(src) ? `${m[2]}.failed` : null;
-    if (name) out.push({ setter: name, reports, kind: 'hook', line: lineAt(src, m.index) });
+    if (name) out.push({ setter: name, reports: fetcherReports(src, m[3]), kind: 'hook', line: lineAt(src, m.index) });
   }
 }
 

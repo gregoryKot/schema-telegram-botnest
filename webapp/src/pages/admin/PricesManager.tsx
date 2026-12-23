@@ -24,8 +24,7 @@ export function PricesManager({ adminKey }: { adminKey: string }) {
     return guard(() => api.adminSetPrice(adminKey, o.type, price, currency).then(() => {
       const platforms = platformsToUpdate(currency, before, price);
       setSync(platforms.length ? { price: `${price.toLocaleString('ru-RU')} ${CURRENCY_SYMBOL[currency]}`, platforms } : null);
-      setDraft({});
-      return reload();
+      return reload(); // черновик остаётся: равен сохранённому, без мигания старой ценой
     }));
   };
   return (
