@@ -4,7 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
 import { SessionType } from '@prisma/client';
 import { lockClientMeeting, MEETING_TX } from './client-meeting-lock';
-import { hasClientMeeting } from './client-meeting-lookup';
+import { findClientMeeting, hasClientMeeting } from './client-meeting-lookup';
 import { clientRoom } from './client-meeting-room';
 import type { MeetingLink } from './meeting-link';
 
@@ -77,6 +77,8 @@ export class MeetingService {
   /** This client's personal meeting link, created on first session; `replaced` — the old room was swapped. */
   async createMeeting(b: MeetingTarget): Promise<MeetingLink> {
     if (this.staticUrl) return { url: this.staticUrl, replaced: false };
+    // Перенос ключа — до транзакции: после P2002 внутри неё перечитать нельзя.
+    await findClientMeeting(this.prisma, b.clientContact);
     return this.prisma.$transaction(async (tx) => {
       await lockClientMeeting(tx, b.clientContact);
       return clientRoom(tx, b, {
