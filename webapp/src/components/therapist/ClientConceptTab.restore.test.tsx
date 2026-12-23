@@ -182,9 +182,14 @@ describe('ClientConceptTab: восстановление версии', () => {
 
   it('отмена закрывает диалог и ничего не сохраняет', async () => {
     await openVersion();
-    fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
-    await waitFor(() => expect(screen.queryByText('Восстановить версию 1?')).toBeNull());
-    await new Promise((r) => setTimeout(r, 900));
-    expect(mockApi.saveConceptualization).not.toHaveBeenCalled();
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+      await act(() => vi.advanceTimersByTimeAsync(60_000)); // любое окно автосохранения прошло
+      expect(screen.queryByText('Восстановить версию 1?')).toBeNull();
+      expect(mockApi.saveConceptualization).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
