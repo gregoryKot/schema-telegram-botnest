@@ -29,7 +29,8 @@ describe('registerShutdown', () => {
     const t = setup(() => Promise.resolve());
     t.handlers.SIGTERM();
     t.handlers.SIGINT();
-    expect(t.app.close).toHaveBeenCalledTimes(1);
+    expect(t.app.close.mock.calls).toHaveLength(1);
+    expect(t.exit).not.toHaveBeenCalled();
   });
 
   it('упавший close() — выход кодом 1 сразу', async () => {

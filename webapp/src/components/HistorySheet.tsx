@@ -13,12 +13,8 @@ import { PaperAlert } from './paper/PaperAlert';
 import { glue } from '../../../shared/src/utils/typo';
 import '../styles/sheet-diary.css';
 
-const HistoryView = lazy(() =>
-  import('./HistoryView').then((m) => ({ default: m.HistoryView })),
-);
-const TrackerOverlay = lazy(() =>
-  import('./TrackerOverlay').then((m) => ({ default: m.TrackerOverlay })),
-);
+const HistoryView   = lazy(() => import('./HistoryView').then(m => ({ default: m.HistoryView })));
+const TrackerOverlay = lazy(() => import('./TrackerOverlay').then(m => ({ default: m.TrackerOverlay })));
 
 interface Props {
   needs: Need[];
@@ -41,21 +37,10 @@ interface Props {
 }
 
 export function HistorySheet({
-  needs,
-  history,
-  historyLoading,
-  historyFailed = false,
-  ratings,
-  childhoodRatings,
-  pendingPlans,
-  todayDate,
-  historyDays,
-  onClose,
-  onOpenTracker,
-  onOpenSchemas,
-  onOpenChildhoodWheel,
-  onDismissPlan,
-  onHistoryRefreshed,
+  needs, history, historyLoading, historyFailed = false, ratings, childhoodRatings,
+  pendingPlans, todayDate, historyDays,
+  onClose, onOpenTracker, onOpenSchemas, onOpenChildhoodWheel,
+  onDismissPlan, onHistoryRefreshed,
 }: Props) {
   const goBack = useHistorySheet(onClose);
   const [backfillDate, setBackfillDate] = useState<string | null>(null);
@@ -72,11 +57,7 @@ export function HistorySheet({
           <GlyphArrowLeft /> Назад к трекеру
         </button>
         {!empty && (
-          <button
-            type="button"
-            onClick={() => goBack(onOpenTracker)}
-            className="ds-btn ds-btn--sm"
-          >
+          <button type="button" onClick={() => goBack(onOpenTracker)} className="ds-btn ds-btn--sm">
             Оценить →
           </button>
         )}
@@ -85,74 +66,41 @@ export function HistorySheet({
       <div className="page">
         <div className="sd-head">
           <div className="ds-eyebrow">Трекер</div>
-          <h1 className="ds-h1">
-            История
-            <br />
-            <span className="it">потребностей</span>
-          </h1>
+          <h1 className="ds-h1">История<br /><span className="it">потребностей</span></h1>
         </div>
 
-        {historyLoading ? (
-          <HistorySheetSkeleton />
-        ) : historyFailed ? (
-          <div className="sd-history">
-            <PaperAlert
-              sign="strokes"
-              title="Не удалось загрузить историю."
-              text={glue(
-                tr(
-                  'Проверь соединение и открой её ещё раз — оценки на месте, просто не загрузились',
-                  'Проверьте соединение и откройте её ещё раз — оценки на месте, просто не загрузились',
-                ),
-              )}
-            />
-          </div>
-        ) : (
-          <Suspense fallback={<HistorySheetSkeleton />}>
-            <HistoryView
-              needs={needs}
-              history={history}
-              currentRatings={ratings}
-              childhoodRatings={childhoodRatings}
-              onOpenSchemas={onOpenSchemas}
-              onOpenChildhoodWheel={onOpenChildhoodWheel}
-              onGoToToday={() => goBack(onOpenTracker)}
-              onBackfill={(date) => setBackfillDate(date)}
-            />
-          </Suspense>
-        )}
+        {historyLoading
+          ? <HistorySheetSkeleton />
+          : historyFailed
+          ? <div className="sd-history"><PaperAlert sign="strokes" title="Не удалось загрузить историю."
+              text={glue(tr('Проверь соединение и открой её ещё раз — оценки на месте, просто не загрузились', 'Проверьте соединение и откройте её ещё раз — оценки на месте, просто не загрузились'))} /></div>
+          : <Suspense fallback={<HistorySheetSkeleton />}>
+              <HistoryView needs={needs} history={history} currentRatings={ratings} childhoodRatings={childhoodRatings}
+                onOpenSchemas={onOpenSchemas} onOpenChildhoodWheel={onOpenChildhoodWheel}
+                onGoToToday={() => goBack(onOpenTracker)} onBackfill={(date) => setBackfillDate(date)} />
+            </Suspense>
+        }
       </div>
 
-      {pendingPlans.length > 0 &&
-        needs.length > 0 &&
-        (() => {
-          const plan = pendingPlans.find((p) => p.scheduledDate < todayDate);
-          if (!plan) return null;
-          const need = needs.find((n) => n.id === plan.needId);
-          if (!need) return null;
-          return (
-            <CheckInSheet
-              plan={plan}
-              needLabel={need.chartLabel}
-              onDone={() => onDismissPlan(plan.id)}
-            />
-          );
-        })()}
+      {pendingPlans.length > 0 && needs.length > 0 && (() => {
+        const plan = pendingPlans.find(p => p.scheduledDate < todayDate);
+        if (!plan) return null;
+        const need = needs.find(n => n.id === plan.needId);
+        if (!need) return null;
+        return <CheckInSheet plan={plan} needLabel={need.chartLabel} onDone={() => onDismissPlan(plan.id)} />;
+      })()}
 
       {backfillDate && (
         <Suspense fallback={null}>
           <TrackerOverlay
-            needs={needs}
-            ratings={{}}
-            onChange={() => {}}
-            onSaved={() => {}}
+            needs={needs} ratings={{}}
+            onChange={() => {}} onSaved={() => {}}
             date={backfillDate}
             onClose={() => setBackfillDate(null)}
             onDone={() => {
               setBackfillDate(null);
-              api
-                .history(historyDays)
-                .then((h) => onHistoryRefreshed(fillHistoryGaps(h, todayDate)))
+              api.history(historyDays)
+                .then(h => onHistoryRefreshed(fillHistoryGaps(h, todayDate)))
                 .catch((e) => console.warn('history refresh', e));
             }}
           />

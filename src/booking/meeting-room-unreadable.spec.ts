@@ -76,7 +76,10 @@ function setup(meetingUrl: string, zoomMeetingId: string | null = null) {
     },
   };
   const config = { get: () => undefined } as unknown as ConfigService;
-  const service = new app.svc.MeetingService(withAdvisoryTx(prisma) as never, config);
+  const service = new app.svc.MeetingService(
+    withAdvisoryTx(prisma) as never,
+    config,
+  );
   jest
     .spyOn(app.nest.Logger.prototype, 'warn')
     .mockImplementation(() => undefined);
