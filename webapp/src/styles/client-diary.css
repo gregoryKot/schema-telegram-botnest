@@ -61,7 +61,11 @@
    же строке — «Поделиться дневником» тихой ссылкой со знаком «Записей». */
 .cd-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
 .cd-bar > .lt { flex: 1 1 auto; }
-.cd-bar-meta { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-width: 0; }
+.cd-bar-meta { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-width: 0; min-height: calc(13px * 1.5); }
+/* Слот числа — две цифры и пока грузится, и после: подписи вкладок не сдвигаются. */
+.cd-bar .lt-count { display: inline-block; min-width: 2ch; }
+/* Телефон: зазор уже, иначе со слотами четвёртая вкладка на 375 уезжает под затухание. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .cd-bar .lt-strip--scroll { gap: 16px; } }
 .cd-streak { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-sub); }
 .ds-link.cd-share-link { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13.5px; }
 .cd-share-sign { display: inline-flex; }
