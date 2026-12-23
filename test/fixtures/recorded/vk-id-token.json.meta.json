@@ -1,0 +1,6 @@
+{
+  "source": "VK ID, POST https://id.vk.com/oauth2/auth, удачный обмен кода — форма по типу TokenResult официального SDK VK: https://github.com/VKCOM/vkid-web-sdk/blob/master/src/auth/types.ts",
+  "recordedAt": "2026-12-23",
+  "how": "НЕ запись с прода и не живой ответ: имена и типы полей взяты из официального SDK, значения придуманы; поля email в этом типе нет",
+  "redacted": "все значения — заглушки, настоящих токенов и данных пользователя нет"
+}

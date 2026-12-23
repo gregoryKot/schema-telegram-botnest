@@ -34,7 +34,7 @@ export type {
 } from './ysqTest.types';
 import { buildYsqResultView } from './buildYsqResultView';
 
-// Переход к следующему вопросу (или сабмит) ждёт анимацию выбора ответа.
+// Переход к следующему вопросу (или сабмит) ждёт: выбранный ответ успевает подсветиться.
 const ANSWER_ADVANCE_DELAY = 160;
 
 export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
@@ -43,8 +43,6 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     Array(QUESTIONS.length).fill(0),
   );
   const [page, setPage] = useState(0);
-  const [slideKey, setSlideKey] = useState(0);
-  const [slideDir, setSlideDir] = useState<'forward' | 'back'>('forward');
   const [completedAt, setCompletedAt] = useState<string | null>(null);
   const [history, setHistory] = useState<YsqHistoryEntry[]>([]);
   const userStartedRef = useRef(false);
@@ -70,12 +68,6 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   const [resultSaveError, setResultSaveError] = useState(false);
 
   const progressAnswered = answers.filter((a) => a > 0).length;
-
-  const goToPage = (newPage: number, dir: 'forward' | 'back') => {
-    setSlideDir(dir);
-    setSlideKey((k) => k + 1);
-    setPage(newPage);
-  };
 
   // Отдельная функция (не только тело mount-эффекта), чтобы кнопка
   // «Проверить снова» могла повторить её после сетевого сбоя.
@@ -226,7 +218,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
       const newAnswers = answers.map((a, idx) => (idx === qIdx ? value : a));
       if (page < TOTAL_PAGES - 1) {
         const next = page + 1;
-        goToPage(next, 'forward');
+        setPage(next);
         saveProgress(newAnswers, next);
         // Локальный прогресс уже записан выше; сбой фона только в лог.
         pushYsqProgress(api, newAnswers, next);
@@ -261,7 +253,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   const handleBack = () => {
     if (page > 0) {
       const prev = page - 1;
-      goToPage(prev, 'back');
+      setPage(prev);
       saveProgress(answers, prev);
       pushYsqProgress(api, answers, prev);
     } else {
@@ -295,8 +287,6 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     setPhase,
     answers,
     page,
-    slideKey,
-    slideDir,
     completedAt,
     history,
     hasProgress,

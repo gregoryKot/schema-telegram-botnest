@@ -8,6 +8,7 @@ import '../../styles/sheet-diary.css';
 import { ModeEntryShare } from './ModeEntryShare';
 import { ModeChainSuggestion } from './ModeChainSuggestion';
 import type { ModeEntryFullSource } from '../../../../shared/src/share/cards/modeEntryFullCard';
+import { sheetEnter } from '../../hooks/openSheets';
 
 /**
  * Экран «Запись сохранена» дневника режимов: лист «готово» (DoneSheet) на бумаге группы режима —
@@ -31,7 +32,7 @@ export function ModeEntryDone({
   const mode = getModeById(modeId);
   const look = modeLookById(modeId);
   return (
-    <div className="ex2-screen">
+    <div ref={sheetEnter} className="ex2-screen">
       <ExBar onBack={goBack} label="Закрыть" sticky />
       <div className="sd-done-page">
         <DoneSheet entity="diary_mode" hue={look.hue} scene={<Sprout sign={look.sign} hue={look.hue} />} titleAs="h1"
