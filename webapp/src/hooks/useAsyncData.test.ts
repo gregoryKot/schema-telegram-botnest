@@ -170,4 +170,32 @@ describe('useAsyncData', () => {
     await act(async () => { resolveB(['b']); await Promise.resolve(); });
     expect(result.current.data).toEqual(['b']);
   });
+
+  it('ответ старого reload не затирает ответ более позднего', async () => {
+    const resolvers: Array<(v: number[]) => void> = [];
+    const fetcher = () => new Promise<number[]>((r) => { resolvers.push(r); });
+    const { result } = renderHook(() => useAsyncData<number[]>(fetcher, []));
+    await act(async () => {
+      void result.current.reload();
+      void result.current.reload();
+    });
+    // Свежий отвечает первым, старый reload и первая загрузка — вдогонку.
+    await act(async () => { resolvers[2]([3]); });
+    await act(async () => { resolvers[1]([2]); resolvers[0]([1]); });
+    expect(result.current.data).toEqual([3]);
+  });
+
+  it('reload, захваченный до смены fetcher, грузит уже новый', async () => {
+    const { result, rerender } = renderHook(
+      ({ week }: { week: string }) => {
+        const fetcher = useCallback(() => Promise.resolve(week), [week]);
+        return useAsyncData<string>(fetcher, '');
+      },
+      { initialProps: { week: 'A' } },
+    );
+    const staleReload = result.current.reload;
+    rerender({ week: 'B' });
+    await act(async () => { await staleReload(); });
+    expect(result.current.data).toBe('B');
+  });
 });

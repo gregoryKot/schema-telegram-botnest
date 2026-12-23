@@ -1,5 +1,4 @@
-// Какие файлы фронтенда держат поле свободного текста и где у них кризисный
-// путь (правило №7) — общая выборка двух трипваеров:
+// Поля свободного текста фронтенда и их кризисный путь (№7) — выборка двух трипваеров:
 //   `src/security/crisis-path.invariants.spec.ts` — классификация по тексту
 //     файла (детекция, allowlist, дочерний контрол);
 //   `src/security/crisis-card-behavior.invariants.spec.ts` — у каждого поля с
@@ -12,11 +11,9 @@ import { hasFreeTextInput } from './free-text-inputs';
 
 export const ROOT = join(__dirname, '..', '..');
 
-// Директории фронтендов, где вообще может жить пользовательский ввод.
 const FRONTEND_DIRS = ['webapp/src', 'shared/src'];
 
-// `<LimitedTextarea` — общая обёртка поля с пределом длины (shared): без неё в
-// регэкспе все поля, переехавшие на обёртку, выпали бы из-под трипваера.
+// `<LimitedTextarea` — обёртка shared: без неё переехавшие на неё поля выпали бы.
 const TEXTAREA_RE = /<(?:textarea|LimitedTextarea)/i;
 // Детекцией считается и прямой вызов detectCrisis*, и общий гейт-примитив
 // <BookingCrisisNote> (webapp/src/components/booking/BookingCrisisNote.tsx,
@@ -31,6 +28,9 @@ const frontendTsx = (includeTests = false) =>
   FRONTEND_DIRS.flatMap((dir) =>
     collectSourceFiles(join(ROOT, dir), { extensions: ['.tsx'], includeTests }),
   ).map(rel);
+
+export const frontendSources = (): Record<string, string> =>
+  Object.fromEntries(frontendTsx().map((f) => [f, read(f)]));
 
 /** .tsx-файлы с <textarea> (свободный текст пользователя), путь от корня репозитория. */
 export const TEXTAREA_FILES = frontendTsx().filter((f) =>
