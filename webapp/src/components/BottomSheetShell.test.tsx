@@ -90,7 +90,7 @@ describe('BottomSheetShell', () => {
 
   it('второй лист не проявляет подложку заново, первый — проявляет', () => {
     const sheet = (key: string) => (
-      <BottomSheetShell key={key} goBack={vi.fn()} zIndex={300}><div>x</div></BottomSheetShell>
+      <BottomSheetShell label="Лист" key={key} goBack={vi.fn()} zIndex={300}><div>x</div></BottomSheetShell>
     );
     const cls = () => screen.getAllByRole('presentation').map((el) => el.className);
     const { rerender } = render(<>{sheet('pick')}</>);
