@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError, type UserId } from '../../api';
 import type { PlanItem, PlanStatus } from '../../../../shared/src/therapy/plan/planItem';
 import type { TherapyPath } from '../../../../shared/src/therapy/path/pathModel';
@@ -7,21 +8,19 @@ import { planWorkCandidates } from '../../../../shared/src/therapy/plan/planWork
 
 export interface PlanWorkGroup { phaseId: number | null; name: string | null; current: boolean; items: PlanItem[] }
 
+type PlanData = { items: PlanItem[]; path: TherapyPath | null; statuses: Record<number, PlanStatus> };
+
 /** Группы кандидатов «Из плана» (текущая фаза первой) и быстрая смена статуса; сбой загрузки — пустой список, блок скрыт. */
 export function useSessionPlan(clientId: UserId, reloadKey?: number) {
-  const [data, setData] = useState<{ items: PlanItem[]; path: TherapyPath | null; statuses: Record<number, PlanStatus> } | null>(null);
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    let alive = true;
+  const fetcher = useCallback(async (): Promise<PlanData> => {
     const path = api.getTherapyPath(clientId).then((r) => r.path, () => null);
-    void Promise.all([api.getTherapyPlan(clientId), path]).then(
-      ([items, p]) => { if (alive) setData({ items, path: p, statuses: {} }); },
-      () => { if (alive) setData({ items: [], path: null, statuses: {} }); },
-    );
-    return () => { alive = false; };
-  }, [clientId, reloadKey]);
-
+    try {
+      const [items, p] = await Promise.all([api.getTherapyPlan(clientId), path]);
+      return { items, path: p, statuses: {} };
+    } catch { return { items: [], path: null, statuses: {} }; }
+  }, [clientId, reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps -- reloadKey: сигнал перечитать
+  const { data, setData } = useAsyncData<PlanData | null>(fetcher, null, clientId);
+  const [busyId, setBusyId] = useState<number | null>(null), [error, setError] = useState('');
   const statuses = data?.statuses ?? {};
   const phases = data?.path?.phases ?? [];
   const current = phases[currentPhaseIndex(phases)];

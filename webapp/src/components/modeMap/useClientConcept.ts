@@ -1,18 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api, type UserId } from '../../api';
 import type { ClientConceptState } from './clientConceptContext';
 import { toClientConcept } from './conceptSync';
 
 /** Один запрос концептуализации на открытую карту; без clientId (личная карта клиента) не грузит. */
 export function useClientConcept(clientId: UserId | null | undefined): ClientConceptState {
-  const [state, setState] = useState<{ id: UserId | null | undefined; value: ClientConceptState }>({ id: clientId, value: null });
-  useEffect(() => {
-    if (clientId == null) return;
-    let alive = true;
-    api.getConceptualization(clientId)
-      .then(c => { if (alive) setState({ id: clientId, value: toClientConcept(c) }); })
-      .catch(() => { if (alive) setState({ id: clientId, value: 'failed' }); }); // не пусто — иначе «схем нет» вместо «не загрузилось»
-    return () => { alive = false; };
-  }, [clientId]);
-  return state.id === clientId ? state.value : null;
+  const fetcher = useCallback(
+    async (): Promise<ClientConceptState> => (clientId == null ? idle() : toClientConcept(await api.getConceptualization(clientId))),
+    [clientId],
+  );
+  const { data, failed } = useAsyncData<ClientConceptState>(fetcher, null, clientId);
+  return failed ? 'failed' : data; // не пусто — иначе «схем нет» вместо «не загрузилось»
 }

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import { EMPTY_NOTES_PAGE, hiddenCount } from '../../../../shared/src/therapy/notesPage';
 import { sessionWorkEntries } from '../../../../shared/src/therapy/sessionWork/sessionJournal';
@@ -15,19 +16,13 @@ export function useSessionWork(detail: Pick<ClientDetail, 'selectedClient' | 'no
   const page = detail.notesPage ?? EMPTY_NOTES_PAGE; // в тестах вкладок карточка бывает без заметок
   const clientId = detail.selectedClient?.urlCode;
   const key = clientId != null && hiddenCount(page) > 0 ? `${clientId}:${page.total}` : null;
-  const [older, setOlder] = useState<{ key: string; entries: SessionWorkEntry[] | null } | null>(null);
-  useEffect(() => {
-    if (key === null || clientId == null) return;
-    let live = true;
-    api.getSessionWork(clientId).then(
-      (r) => { if (live) setOlder({ key, entries: r.entries }); },
-      () => { if (live) setOlder({ key, entries: null }); },
-    );
-    return () => { live = false; };
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps -- clientId входит в key
-  const current = older?.key === key ? older : null;
+  const fetcher = useCallback(
+    async (): Promise<SessionWorkEntry[]> => (key === null || clientId == null ? idle() : (await api.getSessionWork(clientId)).entries),
+    [key, clientId],
+  );
+  const { data, failed } = useAsyncData<SessionWorkEntry[] | null>(fetcher, null, key);
   return {
-    entries: sessionWorkEntries(page, current?.entries ?? null),
-    failed: current !== null && current.entries === null,
+    entries: sessionWorkEntries(page, data),
+    failed: key !== null && failed,
   };
 }
