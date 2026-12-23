@@ -45,6 +45,10 @@
   "src/booking/booking-slot-lock.ts": {
     "spec": "test/booking-slot-lock.e2e-spec.ts"
   },
+  "src/booking/client-meeting-lock.ts": {
+    "spec": "test/raw-sql-live-infra.e2e-spec.ts",
+    "via": "src/booking/meeting.service.ts"
+  },
   "src/bot/account-link-metrics.service.ts": {
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",
     "via": "test/e2e-support/stats-report.factory.ts"
