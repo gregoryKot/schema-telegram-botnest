@@ -156,8 +156,7 @@
 - ⬜ **Мелкие хелперы в нескольких копиях** — склонение числительных (3 реализации в `src/`, 4 в `shared/`), `isObj` ×8, `avg` ×5, `clamp`, `pad`, `sleep`, `escapeRe` ×4 в `scripts/`; ниже порога jscpd.
 - ⬜ **Самые сложные функции** — `sanitizeMeta` (231 строка, 95 ветвлений), `AppShell` (291 строка), `BookingPicker` (19 `useState`), `TherapistClientSheet`, `TwoFactorSection`, `onModuleInit` в `telegram.service.ts:110-430` (320 строк), `auth.service.ts` (520 строк, пять обязанностей).
 - ⬜ **Даты форматируются четырьмя способами** — канон `format.ts` (81 импортёр), 19 вызовов `toLocaleDateString`, 3 своих массива месяцев.
-- ⬜ **`e2e-route-coverage.invariants.spec.ts`: порог 46 при 34 записях** — покрытые маршруты не выпадают из списка; без HTTP-смока остаются `DELETE /api/user`, `2fa/disable`, `unlink`.
-- ⬜ **Тесты «не случилось» после фиксированного сна** — `webapp/src/App.test.tsx:344` и ещё 3 места; `PathDraftEntry` — сборку пропсов листа не проверяет никто; моки планировщика повторяют реализацию `swapReminder`.
+- ⬜ **Маршруты без HTTP-смока (19)** — список `NOT_YET_COVERED` в `src/security/e2e-route-coverage.invariants.spec.ts`; чувствительные: `DELETE /api/user`, `POST /api/auth/2fa/disable`, `POST /api/auth/unlink/:param`.
 - ⬜ **Зависимости, остаток** — `game/` на TypeScript 5.7 и vite 6 при 6 и 8 у остальных (мажоры, у игры нет тестов); `.github/workflows/ci.yml` — 1400+ строк, `npm ci` 18 раз.
 - ⬜ **Карта расходится с кодом** — `docs/ARCHITECTURE.md:149` «за флагом» при коде без флага; комментарий `src/telegram/telegram.service.ts:212` называет подписку скрытой при живом `/subscribe`.
 - ⬜ **Экран «Профиль» сайта считает дни серии трижды** — `webapp/src/sections/ProfileSection.tsx` зовёт `/api/streak`, `/api/achievements`, `/api/insights`, каждая ручка заново зовёт `getStreakData`; запрос теперь агрегатный, но убрать повтор — это одна общая ручка (бэк и фронт). Там же `getAchievements` читает все оценки построчно (`src/bot/bot.insight-metrics.ts`).
@@ -254,6 +253,8 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Порог `e2e-route-coverage` 46 при 34 записях** — 15 давно покрытых маршрутов убраны из списка (осталось 19); `ratchetProblems` краснеет на покрытом маршруте в списке и на размере не равном `CEILING`.
+- ✅ **Тесты «не случилось» после фиксированного сна** — 4 места ждут события или крутят фейковые таймеры (каждый проверен поломкой); тест сборки пропсов в `PathDraftEntry`; мок `swapReminder` не повторяет guard.
 - ✅ **Нет гейта на мёртвые экспорты** — `scripts/check-dead-exports.mjs` (CI, джоба `backend`): новый экспорт без нетестового потребителя красный; долг — в бейслайне; тест `src/test-support/gates/dead-exports.spec.ts`.
 - ✅ **Календарные дни (13 полей) и закрытые наборы (10 полей) в БД были голым `String`** (#2626) — `CHECK` миграцией `20261223200000_day_and_set_checks`; наборы — константы кода, сверка с базой — `test/day-and-set-checks.e2e-spec.ts`. Поле с плохой старой строкой остаётся без `CHECK`: `NOT VALID` уронил бы любой её `UPDATE`.
 - ✅ **Доменные ошибки `src/therapy` — классы, а не сравнение текста** — `therapy-errors.ts` наследует `HttpException`: маршрут без своего `try/catch` отвечает 403/409, а не 500; держит `therapy-errors.spec.ts` (#2619).

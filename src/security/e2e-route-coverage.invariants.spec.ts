@@ -123,67 +123,56 @@ function calledRouteKeys(): Set<string> {
 // проходит незамеченным.
 const REASON = {
   MISC_ACCOUNT:
-    'мелкие технические ручки api.controller.ts (UI-флаги/черновики/профиль/' +
-    'disclaimer/init/hard-delete аккаунта) — не user-data ownership в фокусе ' +
-    'этапа 1.3, кандидат для отдельного захода',
-  JOURNEY:
-    'read-only агрегат поверх уже покрытых по отдельности таблиц (rating/diary/practice)',
+    'мелкие технические ручки api.controller.ts (UI-флаги/профиль/disclaimer/' +
+    'hard-delete аккаунта) — не user-data ownership в фокусе этапа 1.3',
+  JOURNEY: 'read-only, поверх таблиц, покрытых по отдельности',
   AUTH_LOGIN:
-    'login/OAuth-контур: auth-flows.e2e-spec.ts покрывает основной путь ' +
-    '(2fa setup/enable/challenge, refresh/logout, telegram webapp/widget, ' +
-    'погашение ссылки из письма); запрос ссылки и привязка почты, 2fa ' +
-    'disable/recovery-codes, merge, provider link/unlink и OAuth redirect ' +
-    '(302 на провайдера, не JSON API) — вне фокуса этапа 1.3',
+    'login/OAuth-контур: основной путь покрыт auth-flows.e2e-spec.ts; 2fa ' +
+    'disable/recovery-codes, provider unlink и OAuth redirect (302, не JSON) — нет',
   THERAPY:
-    'therapy-контур покрыт по основным сценариям therapy-ownership*.e2e-spec.ts ' +
-    '(14 сценариев T1/T2/C1); эти конкретные ручки (клиенты virtual/add/rename/' +
-    'remove, therapist-view/resign, custom-modes DELETE, tasks history/complete, ' +
-    'диагностические client/:id срезы) — не в этом проходе',
+    'therapy-контур покрыт по основным сценариям therapy-ownership*.e2e-spec.ts; ' +
+    'эти конкретные ручки — не в том проходе',
 } as const;
 
 const NOT_YET_COVERED: Array<{ route: string; reason: string }> = [
   { route: 'GET /api/user-flags', reason: REASON.MISC_ACCOUNT },
   { route: 'GET /api/profile', reason: REASON.MISC_ACCOUNT },
   { route: 'POST /api/profile/name', reason: REASON.MISC_ACCOUNT },
-  { route: 'POST /api/init', reason: REASON.MISC_ACCOUNT },
   { route: 'GET /api/disclaimer', reason: REASON.MISC_ACCOUNT },
   { route: 'POST /api/disclaimer', reason: REASON.MISC_ACCOUNT },
   { route: 'DELETE /api/user', reason: REASON.MISC_ACCOUNT },
   { route: 'GET /api/healthy-phrase', reason: REASON.JOURNEY },
-  { route: 'GET /api/journey', reason: REASON.JOURNEY },
   { route: 'POST /api/auth/2fa/disable', reason: REASON.AUTH_LOGIN },
   { route: 'POST /api/auth/2fa/recovery-codes', reason: REASON.AUTH_LOGIN },
-  { route: 'POST /api/auth/email/link-to-account', reason: REASON.AUTH_LOGIN },
-  { route: 'POST /api/auth/merge', reason: REASON.AUTH_LOGIN },
   { route: 'POST /api/auth/unlink/:param', reason: REASON.AUTH_LOGIN },
   { route: 'GET /api/auth/vk', reason: REASON.AUTH_LOGIN },
   { route: 'GET /api/auth/vk/callback', reason: REASON.AUTH_LOGIN },
-  { route: 'GET /api/auth/me', reason: REASON.AUTH_LOGIN },
   { route: 'DELETE /api/therapy/custom-modes/:param', reason: REASON.THERAPY },
-  { route: 'DELETE /api/therapy/mode-maps/map/:param', reason: REASON.THERAPY },
-  { route: 'DELETE /api/therapy/clients/:param', reason: REASON.THERAPY },
   { route: 'POST /api/therapy/rename-client/:param', reason: REASON.THERAPY },
   { route: 'POST /api/therapy/become-therapist', reason: REASON.THERAPY },
   { route: 'GET /api/therapy/request', reason: REASON.THERAPY },
   { route: 'POST /api/therapy/therapist-view', reason: REASON.THERAPY },
-  { route: 'DELETE /api/therapy/therapist-role', reason: REASON.THERAPY },
-  { route: 'DELETE /api/therapy/notes/:param', reason: REASON.THERAPY },
-  { route: 'POST /api/therapy/session-info/:param', reason: REASON.THERAPY },
-  { route: 'GET /api/therapy/tasks/history', reason: REASON.THERAPY },
-  { route: 'POST /api/therapy/tasks/:param/complete', reason: REASON.THERAPY },
-  { route: 'POST /api/therapy/request-ysq/:param', reason: REASON.THERAPY },
   { route: 'GET /api/therapy/client/:param/diary', reason: REASON.THERAPY },
-  {
-    route: 'GET /api/therapy/client/:param/schema-notes',
-    reason: REASON.THERAPY,
-  },
-  {
-    route: 'GET /api/therapy/client/:param/mode-notes',
-    reason: REASON.THERAPY,
-  },
   { route: 'GET /api/therapy/client-history/:param', reason: REASON.THERAPY },
 ];
 const NOT_YET_COVERED_KEYS = new Set(NOT_YET_COVERED.map((e) => e.route));
+
+// Потолок = факт: покрыл маршрут e2e — убери запись и опусти число, чтобы новый
+// непокрытый маршрут нельзя было тихо вписать на освободившееся место.
+const CEILING = 19;
+
+function ratchetProblems(
+  allowlist: Set<string>,
+  called: Set<string>,
+  ceiling: number,
+): string[] {
+  const problems = [...allowlist]
+    .filter((route) => called.has(route))
+    .map((route) => `уже вызван в e2e, убери из allowlist: ${route}`);
+  if (allowlist.size !== ceiling)
+    problems.push(`в allowlist ${allowlist.size}, потолок CEILING=${ceiling}`);
+  return problems;
+}
 
 describe('трипваер: каждый guarded-маршрут вызван хотя бы одним e2e', () => {
   const routes = guardedRoutes();
@@ -220,9 +209,30 @@ describe('трипваер: каждый guarded-маршрут вызван х�
     expect(stale).toEqual([]);
   });
 
-  // Пол = факт: покрыл маршрут e2e — убери запись и опусти число, чтобы
-  // новый непокрытый маршрут нельзя было тихо вписать на освободившееся место.
-  it('ратчет: allowlist может только сокращаться (сейчас ≤46)', () => {
-    expect(NOT_YET_COVERED.length).toBeLessThanOrEqual(46);
+  it('ратчет: в allowlist нет покрытых, а размер равен потолку', () => {
+    expect(ratchetProblems(NOT_YET_COVERED_KEYS, called, CEILING)).toEqual([]);
+  });
+});
+
+describe('ratchetProblems (сам гейт)', () => {
+  const list = new Set(['GET /api/a', 'POST /api/b']);
+
+  it('зелёный: всё непокрыто, размер равен потолку', () => {
+    expect(ratchetProblems(list, new Set(['GET /api/c']), 2)).toEqual([]);
+  });
+
+  it('красный: покрытый маршрут остался в списке', () => {
+    expect(ratchetProblems(list, new Set(['GET /api/a']), 2)).toEqual([
+      'уже вызван в e2e, убери из allowlist: GET /api/a',
+    ]);
+  });
+
+  it('красный: список вырос или потолок не опустили вслед за ним', () => {
+    expect(ratchetProblems(list, new Set(), 1)).toEqual([
+      'в allowlist 2, потолок CEILING=1',
+    ]);
+    expect(ratchetProblems(list, new Set(), 3)).toEqual([
+      'в allowlist 2, потолок CEILING=3',
+    ]);
   });
 });
