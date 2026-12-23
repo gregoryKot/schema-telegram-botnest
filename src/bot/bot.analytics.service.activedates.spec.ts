@@ -7,6 +7,7 @@
 // единственным источником данных, поэтому мутант, вырезающий один из них
 // из Promise.all/объединения Set, прошёл бы незамеченным.
 import { BotAnalyticsService } from './bot.analytics.service';
+import { withRatingDays } from '../test-support/rating-days-fake';
 
 const FIXED_DATE = new Date('2025-06-11T12:00:00Z'); // среда, UTC
 
@@ -41,7 +42,7 @@ describe('BotAnalyticsService.getStreakData — каждый источник ge
         findMany: jest.fn().mockResolvedValue([{ date: '2025-06-11' }]),
       },
     });
-    const svc = new BotAnalyticsService(prisma);
+    const svc = new BotAnalyticsService(withRatingDays(prisma));
     const { todayDone, totalDays, currentStreak } = await svc.getStreakData(1n);
     expect(todayDone).toBe(false);
     expect(totalDays).toBe(0);
@@ -54,7 +55,7 @@ describe('BotAnalyticsService.getStreakData — каждый источник ge
         findMany: jest.fn().mockResolvedValue([{ date: '2025-06-11' }]),
       },
     });
-    const svc = new BotAnalyticsService(prisma);
+    const svc = new BotAnalyticsService(withRatingDays(prisma));
     const achievements = await svc.getAchievements(1n);
     expect(achievements.filter((a) => a.earned)).toEqual([]);
   });
@@ -67,7 +68,7 @@ describe('BotAnalyticsService.getStreakData — каждый источник ge
           .mockResolvedValue([{ createdAt: new Date('2025-06-11T08:00:00Z') }]),
       },
     });
-    const svc = new BotAnalyticsService(prisma);
+    const svc = new BotAnalyticsService(withRatingDays(prisma));
     const { todayDone } = await svc.getStreakData(1n);
     expect(todayDone).toBe(true);
   });
@@ -80,7 +81,7 @@ describe('BotAnalyticsService.getStreakData — каждый источник ge
           .mockResolvedValue([{ createdAt: new Date('2025-06-11T08:00:00Z') }]),
       },
     });
-    const svc = new BotAnalyticsService(prisma);
+    const svc = new BotAnalyticsService(withRatingDays(prisma));
     const { todayDone } = await svc.getStreakData(1n);
     expect(todayDone).toBe(true);
   });
@@ -91,7 +92,7 @@ describe('BotAnalyticsService.getStreakData — каждый источник ge
         findMany: jest.fn().mockResolvedValue([{ date: '2025-06-11' }]),
       },
     });
-    const svc = new BotAnalyticsService(prisma);
+    const svc = new BotAnalyticsService(withRatingDays(prisma));
     const { todayDone } = await svc.getStreakData(1n);
     expect(todayDone).toBe(true);
   });
@@ -118,7 +119,7 @@ describe('BotAnalyticsService.getStreakData — каждый источник ge
         findMany: jest.fn().mockResolvedValue([{ date: '2025-06-07' }]),
       },
     });
-    const svc = new BotAnalyticsService(prisma);
+    const svc = new BotAnalyticsService(withRatingDays(prisma));
     const { totalDays } = await svc.getStreakData(1n);
     expect(totalDays).toBe(4);
   });
@@ -132,7 +133,7 @@ describe('BotAnalyticsService.getStreakData — каждый источник ge
         findMany: jest.fn().mockResolvedValue([{ date: '2025-06-11' }]),
       },
     });
-    const svc = new BotAnalyticsService(prisma);
+    const svc = new BotAnalyticsService(withRatingDays(prisma));
     const { totalDays } = await svc.getStreakData(1n);
     expect(totalDays).toBe(1);
   });
@@ -151,7 +152,7 @@ describe('BotAnalyticsService.getStreakData — каждый источник ge
         findMany: jest.fn().mockResolvedValue([{ date: '2025-06-08' }]),
       },
     });
-    const svc = new BotAnalyticsService(prisma);
+    const svc = new BotAnalyticsService(withRatingDays(prisma));
     expect(await svc.getConsecutiveDays(1n)).toBe(2);
     expect((await svc.getStreakData(1n)).currentStreak).toBe(2);
   });

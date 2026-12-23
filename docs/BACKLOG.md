@@ -165,11 +165,9 @@
 - ⬜ **Тесты «не случилось» после фиксированного сна** — `webapp/src/App.test.tsx:344` и ещё 3 места; `PathDraftEntry` — сборку пропсов листа не проверяет никто; моки планировщика повторяют реализацию `swapReminder`.
 - ⬜ **Зависимости, мелочи** — неиспользуемые devDeps `ts-loader`, `source-map-support`, `@eslint/eslintrc`; `@types/*` в `dependencies`; `game/` на TypeScript 5.7 и vite 6 при 6 и 8 у остальных; в `nightly`, alarm, mutation-bot, prod-smoke нет верхнего `permissions`; `ci.yml` — 1393 строки, `npm ci` 18 раз.
 - ⬜ **Карта расходится с кодом** — `docs/ARCHITECTURE.md:149` «за флагом» при коде без флага; комментарий `src/telegram/telegram.service.ts:212` называет подписку скрытой при живом `/subscribe`.
-- ⬜ **Серия дней читает всю историю четырёх таблиц на каждый вход** — `getActiveDates`/`getStreakData` (`src/bot/bot.activity-streak.ts:56-130`) без `take`; зовутся из `/api/profile`, `/streak`, `/insights`, `/achievements`, POST `/rating`, бота и ночного планировщика; вкладка «Профиль» вызывает трижды (`ProfileSection.tsx:73`, `src/bot/bot.insight-metrics.ts:98,186`) — около 12 полных сканов на открытие. Окно по датам или денормализованный счётчик + сценарий в `test/perf/scenarios.ts`.
-- ⬜ **`getTotalDaysFilled` грузит все даты ради `.length`** — `src/bot/bot.rating-history.ts:78` (`distinct` + длина); заменить агрегатом.
+- ⬜ **Рекорд серии и «всего дней» читают всю историю; `/tasks` клиента — запрос прогресса на каждое задание** — `getStreakData` (`src/bot/bot.activity-streak.ts`) берёт дни оценок `groupBy`, но дневники построчно, а профиль зовёт его трижды; нужен денормализованный счётчик с пересчётом (№4). Прогресс пачкой уже есть (`streakProgressMany`), в `TherapyTasksService.getTasks` не подключён.
 - ⬜ **Ночной планировщик уведомлений: последовательный обход, 8–12 запросов на человека, без perf-сценария** — `src/telegram/telegram.midnight-planner.ts:50`, `src/notification/notification.planner.service.ts:60-190` (№28).
 - ⬜ **Нет perf-сценариев для путей входа** — `/api/profile`, `/streak`, `/achievements`, `/insights`, `/tasks`, `/journey`, `/diary` отсутствуют в `test/perf/scenarios.ts` (№28).
-- ⬜ **Задания клиента у терапевта: без `take` и запрос на каждое задание** — `src/therapy/therapy-tasks-view.service.ts:50`.
 - ⬜ **Удаление чужого или несуществующего разбора фразы отвечает 200** — `src/bot/phrase-check.service.ts:81` возвращает `deleteMany` без проверки `count`; соседи идут через `deleteOwned` и дают 404 (SECURITY §13, C-8). Утечки нет.
 - ⬜ **`/broadcast_resume` повторно считает «без чата»** — пропущенные без чата не двигают курсор (`src/telegram/telegram.broadcast.ts:46`, `telegram.broadcast-launch.ts:107`); страдают только цифры отчёта админу.
 - ⬜ **`useAsyncData.reload` не защищён от устаревшего ответа** — `webapp/src/hooks/useAsyncData.ts:57-63`; пример — админ-календарь `pages/admin/calendar/CalendarWeek.tsx:38`.
@@ -260,6 +258,9 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Текущая серия для напоминаний и вех читала всю историю** — читает окно от 40 дней, дни оценок сворачивает база; тест — `bot.activity-streak.window.spec.ts`.
+- ✅ **`getTotalDaysFilled` грузил все даты ради `.length`** — `COUNT(DISTINCT)`; живой спек `test/raw-sql-live-streak.e2e-spec.ts`.
+- ✅ **Задания клиента у терапевта: без `take` и запрос на каждое задание** — открытых до 200, закрытых до 100; отметки и прогресс общими запросами (`streakProgressMany`).
 - ✅ **Повтор создающего запроса после таймаута не дублирует запись** — ключ `Idempotency-Key` (`shared/src/api/requestKey.ts` → `src/utils/create-once.ts`, `@unique requestKey`) у дневников схем и режимов, практик, планов, проверки убеждений, писем, карточек и разбора фраз; благодарность не дописывает пункт дня второй раз.
 - ✅ **Слияние аккаунтов переносит неотправленные уведомления обоих без дедупа** — дубль ждущего типа снимается (`merge-notifications.ts`), полученный онбординг/годовщина не повторяются; спек `test/merge-notifications.e2e-spec.ts`.
 - ✅ **Продление месячной подписки от 31 числа уезжает на 3-е** — `addPeriod` берёт последний день месяца, если числа нет (годовая от 29.02 — 28.02); спек `subscription.add-period.spec.ts`.
