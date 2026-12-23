@@ -49,6 +49,7 @@ function makeProcess(lease: { row?: Lease }, walks: Date[]) {
   const accounts = { getAllUsersWithSettings: () => Promise.resolve([{}]) };
   const planner = {
     planDay: (_u: unknown, now: Date) => void walks.push(now),
+    chunkReads: () => undefined,
   };
   return new TelegramScheduleService(
     { telegram: {} } as never,

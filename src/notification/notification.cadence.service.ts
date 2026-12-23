@@ -8,6 +8,7 @@ import {
   claimFillDay,
   claimPlanDay,
 } from './notification.cadence-store';
+import { liveCadenceReads, type CadenceReads } from './planner-reads';
 
 /** Уровни частоты: 0=каждый день, 1=через день, 2=пара раз в неделю, 3=раз в неделю */
 export const CADENCE_INTERVALS = [1, 2, 3, 7] as const;
@@ -101,6 +102,7 @@ export class NotificationCadenceService {
     user: CadenceUser,
     now = new Date(),
     planDate?: string,
+    reads: CadenceReads = liveCadenceReads(this.notifications, this.analytics),
   ): Promise<{ remindToday: boolean }> {
     const tz = user.notifyTimezone;
     const today = planDate ?? localDateString(tz, now);
@@ -110,12 +112,9 @@ export class NotificationCadenceService {
     let ignored = user.notifyIgnoredCount;
     let adaptive = user.notifyAdaptiveLevel;
 
-    const lastReminder = await this.notifications.lastSentAt(
-      user.id,
-      'reminder',
-    );
+    const lastReminder = await reads.lastReminderSentAt(user.id);
     if (lastReminder && localDateString(tz, lastReminder) === yesterday) {
-      const daysSince = await this.analytics.getDaysSinceLastFill(user.id);
+      const daysSince = await reads.daysSinceLastFill(user.id);
       const filledYesterday = daysSince >= 0 && daysSince <= 1;
       if (!filledYesterday && user.notifySkipAckDate !== yesterday) ignored++;
     }
@@ -130,7 +129,7 @@ export class NotificationCadenceService {
         `Cadence downshift userId=${user.id} → level ${adaptive}`,
       );
     } else if (adaptive > user.notifyFrequency) {
-      const fills = await this.analytics.getFillDaysInLast(user.id, 7);
+      const fills = await reads.fillDaysInLast(user.id, 7);
       if (fills >= 2) adaptive--;
     }
 
