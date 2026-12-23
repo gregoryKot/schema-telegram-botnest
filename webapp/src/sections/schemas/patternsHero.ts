@@ -39,6 +39,11 @@ interface HeroInput {
   hasEntries: boolean;
 }
 
+/** Данные ещё в пути: под героем рисуется только силуэт — настоящие кнопки, показанные раньше, уезжали
+ *  из-под пальца, когда приходили герой, строка теста и списки. Сбой дневника — тоже ответ: экран открывается. */
+export const patternsPending = (loading: boolean, entriesReady: boolean, entriesFailed: boolean): boolean =>
+  loading || (!entriesReady && !entriesFailed);
+
 /** Есть запись за неделю — «паттерн недели»; нет — вводная шага; всё пройдено и записи есть — ничего. */
 export function patternsHero({ ready, top, hasSchemas, hasModes, hasEntries }: HeroInput): PatternsHero {
   if (!ready) return { kind: 'loading' };

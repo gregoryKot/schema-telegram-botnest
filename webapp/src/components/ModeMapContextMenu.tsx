@@ -8,7 +8,7 @@ export function ModeMapContextMenu({ x, y, items, onClose }: Props) {
   const { ref, onKeyDown } = useMenuFocus();
   return (
     <>
-      <div role="button" tabIndex={-1} aria-label="Закрыть" onClick={onClose}
+      <div data-backdrop role="button" tabIndex={-1} aria-label="Закрыть" onClick={onClose}
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClose(); } }}
         onContextMenu={e => { e.preventDefault(); onClose(); }}
         className="ds-backdrop mm2-ctx-back" />

@@ -11,6 +11,7 @@
 // «подключён».
 import {
   isNetworkError,
+  isTimeoutError,
   SERVER_DOWN_TEXT,
   TOO_MANY_TEXT,
 } from '../api/humanizeError';
@@ -39,9 +40,7 @@ function statusOf(err: unknown): number | null {
 // Таймаут запроса (AbortController в fetchWithTimeout обоих клиентов) — тот
 // же обрыв связи, что TypeError от fetch.
 function isConnectionLost(err: unknown): boolean {
-  if (isNetworkError(err)) return true;
-  const name = (err as { name?: unknown } | null)?.name;
-  return name === 'AbortError' || name === 'TimeoutError';
+  return isNetworkError(err) || isTimeoutError(err);
 }
 
 /**

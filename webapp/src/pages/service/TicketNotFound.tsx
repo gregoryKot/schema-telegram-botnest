@@ -14,6 +14,15 @@ export function TicketNotFound() {
   );
 }
 
+/** Ответа на подтверждение не дождались: сервер мог впустить устройство, «код не найден» тут неправда. */
+export function TicketUnanswered() {
+  return (
+    <PaperOutcome outcome="wait" title="Сервер не ответил" lead="Вход в приложении мог уже пройти — стоит сначала заглянуть туда. Если нет, его можно начать заново.">
+      <ToAppLink />
+    </PaperOutcome>
+  );
+}
+
 /** «В приложение» — общий выход с экранов-исходов сверки билета (залитая кнопка листа исхода). */
 export function ToAppLink() {
   return <Link className="ds-btn ds-btn--lg pa-outcome-action" to="/today" replace>В приложение</Link>;

@@ -6,7 +6,6 @@
 /* ── Каркас и лента дней ─────────────────────────────────────────────────── */
 .sd-history { max-width: 1100px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 0 clamp(16px, 4vw, 32px) 80px; }
 .sd-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.sd-fade { animation: fade-in 200ms ease; }
 /* Семь листков в ширину ленты; за краем есть ещё — край затухает (маска по данным dayStrip.ts).
    Место под тень выбранного листка справа — полем последнего листка, а не padding ленты, и листок не
    уже 44 (тап-цель): на 390 семь дней встают целиком (7×44+6×6+4 ≤ 358), а не шире ленты на 4px с

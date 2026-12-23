@@ -89,7 +89,7 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
   const myGoals        = tasks.filter(t => t.assignedBy === null);
 
   return (
-    <div className={'ds-page cp-page animate-fade' + (phone ? ' cp-page--phone' : '')}>
+    <div className={'ds-page cp-page' + (phone ? ' cp-page--phone' : '')}>
       <PracticeHeader phone={phone} banner={sessionBanner} onCustomize={() => setShowCustomize(true)} />
       {/* Герой дыхания, квадраты заземления, «Стопа» и «Мне плохо» (на телефоне «Мне плохо» — в
           листе кризисных строк под квадратами), затем «Помощь рядом» одной полосой (на телефоне —

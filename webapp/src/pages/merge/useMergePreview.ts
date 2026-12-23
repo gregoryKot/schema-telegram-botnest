@@ -1,6 +1,7 @@
 // Экран /account/merge: чей аккаунт и что в нём — с сервера по merge-токену (S20, аудит 2026-11), не из
 // адреса. POST /api/auth/merge/preview {token} → {provider, otherDisplay, summary, combined, lost, twoFactorLost}.
 // Чужой токен — 403; адрес не читается — его собирает кто угодно.
+import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
 import { useEffect, useState } from 'react';
 import { API_BASE } from '../../utils/apiBase';
 import { reportClientError } from '../../api';
@@ -48,7 +49,7 @@ export function useMergePreview(token: string, accessToken: string | null): Merg
     const settle = (state: MergePreviewState) => { if (alive) setResult({ token, state }); };
     void (async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/auth/merge/preview`, {
+        const res = await fetchWithTimeout(`${API_BASE}/api/auth/merge/preview`, {
           method: 'POST',
           credentials: 'include',
           headers: {

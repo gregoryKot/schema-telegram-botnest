@@ -23,7 +23,8 @@ import { PatternsSchemasPane } from './schemas/PatternsSchemasPane';
 import { PatternsHeader } from './schemas/PatternsHeader';
 import { PatternsTabsBar } from './schemas/PatternsTabsBar';
 import { readStoredTab, visibleBlocks, writeStoredTab } from './schemas/patternsTab';
-import { patternsHero, ysqEntryLook } from './schemas/patternsHero';
+import { patternsHero, patternsPending, ysqEntryLook } from './schemas/patternsHero';
+import { PatternsLoading } from './schemas/PatternsLoading';
 import { patternsTop } from './schemas/patternsTop';
 
 interface Props {
@@ -46,6 +47,8 @@ export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChil
   const mobile = useIsMobile();
   const [tab, setTab] = useState(readStoredTab);
   useEffect(() => { writeStoredTab(tab); }, [tab]);
+  // «Потребности» на телефоне от сервера не зависят — силуэт их не подменяет.
+  const waiting = !(mobile && tab === 'needs') && patternsPending(d.loading, pat.entriesReady, pat.entriesFailed);
   const show = visibleBlocks(tab, mobile);
   const startTest = () => onOpenSchema({ startTest: true });
   const allSchemaIds = [...new Set([...d.ysqSchemaIds, ...d.manualSchemaIds])];
@@ -62,54 +65,47 @@ export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChil
       <PatternsHeader mobile={mobile} onOpenLibrary={() => onOpenSchema()} onCustomize={blocks.openByGear} />
       {mobile && <PatternsTabsBar tab={tab} onChange={setTab} />}
 
-      {show.hero && (
-        <PatternsTopStack
-          blocks={blocks} mobile={mobile} ysqEntry={top.ysqEntry} ysqProgressAnswered={d.ysqProgressAnswered} ysqCompletedAt={d.ysqCompletedAt} onStartTest={startTest}
-          hero={
-            <PatternsTopCards blocks={blocks} hero={hero} top={pat.top} testProgress={d.ysqProgressAnswered} white={top.heroWhite}
-              onOpenPattern={pat.openPattern} onOpenModeEx={pat.openModeEx} onStartTest={startTest} />
-          }
-        />
-      )}
+      {waiting ? <PatternsLoading hero={!blocks.isHidden('heroes')} schemas={show.schemas} /> : <>
+        {show.hero && (
+          <PatternsTopStack
+            blocks={blocks} mobile={mobile} ysqEntry={top.ysqEntry} ysqProgressAnswered={d.ysqProgressAnswered} ysqCompletedAt={d.ysqCompletedAt} onStartTest={startTest}
+            hero={
+              <PatternsTopCards blocks={blocks} hero={hero} top={pat.top} testProgress={d.ysqProgressAnswered} white={top.heroWhite}
+                onOpenPattern={pat.openPattern} onOpenModeEx={pat.openModeEx} onStartTest={startTest} />
+            }
+          />
+        )}
 
-      {show.schemas && (
-        <PatternsSchemasPane
-          mobile={mobile} d={d} pat={pat} allSchemaIds={allSchemaIds}
-          onStartTest={startTest} onAdd={() => setShowSchemaPicker(true)} onOpenDetail={setDetailSchemaId} top={top.pair} ysqEntry={top.ysqEntry}
-          note={noteFor('schemas')}
-        />
-      )}
-      {show.modesHero && (
-        <ModesTopCards
-          blocks={blocks} ready={!d.loading && pat.entriesReady} hasModes={d.myModeIds.length > 0} summary={pat.modeTop} white={top.modesHeroWhite}
-          onMeetCritic={() => pat.openModeEx(INTRO_MODE_ID)} onOpenLibrary={() => onOpenSchema({ tab: 'modes' })}
-          onPickManually={() => setShowModePicker(true)} onOpenMode={(id) => pat.openPattern('mode', id)}
-        />
-      )}
-      {show.modes && <SelfMapLink onOpenTracker={onOpenTracker} onOpenSchema={onOpenSchema} />}
-      {show.modes && (
-        <PatternsModesPane
-          mobile={mobile} d={d} pat={pat} onAdd={() => setShowModePicker(true)} note={noteFor('modes')}
-          banner={d.myMapCount > 0 ? <ModeMapBanner count={d.myMapCount} onOpen={() => setShowMyMap(true)} /> : undefined}
-        />
-      )}
-      {show.needs && <NeedsBlock childhoodRatings={childhoodRatings} onOpenChildhoodWheel={onOpenChildhoodWheel} onOpenNeed={setDetailNeedId} />}
+        {show.schemas && (
+          <PatternsSchemasPane
+            mobile={mobile} d={d} pat={pat} allSchemaIds={allSchemaIds}
+            onStartTest={startTest} onAdd={() => setShowSchemaPicker(true)} onOpenDetail={setDetailSchemaId} top={top.pair} ysqEntry={top.ysqEntry}
+            note={noteFor('schemas')}
+          />
+        )}
+        {show.modesHero && (
+          <ModesTopCards
+            blocks={blocks} ready={!d.loading && pat.entriesReady} hasModes={d.myModeIds.length > 0} summary={pat.modeTop} white={top.modesHeroWhite}
+            onMeetCritic={() => pat.openModeEx(INTRO_MODE_ID)} onOpenLibrary={() => onOpenSchema({ tab: 'modes' })}
+            onPickManually={() => setShowModePicker(true)} onOpenMode={(id) => pat.openPattern('mode', id)}
+          />
+        )}
+        {show.modes && <SelfMapLink onOpenTracker={onOpenTracker} onOpenSchema={onOpenSchema} />}
+        {show.modes && (
+          <PatternsModesPane
+            mobile={mobile} d={d} pat={pat} onAdd={() => setShowModePicker(true)} note={noteFor('modes')}
+            banner={d.myMapCount > 0 ? <ModeMapBanner count={d.myMapCount} onOpen={() => setShowMyMap(true)} /> : undefined}
+          />
+        )}
+        {show.needs && <NeedsBlock childhoodRatings={childhoodRatings} onOpenChildhoodWheel={onOpenChildhoodWheel} onOpenNeed={setDetailNeedId} />}
+      </>}
 
-      {showSchemaPicker && (
-        <SchemaPickerSheet selected={d.manualSchemaIds} onSave={d.saveSchemas} onClose={() => setShowSchemaPicker(false)} />
-      )}
-      {showModePicker && (
-        <ModePickerSheet selected={d.myModeIds} onSave={d.saveModes} onClose={() => setShowModePicker(false)} />
-      )}
+      {showSchemaPicker && <SchemaPickerSheet selected={d.manualSchemaIds} onSave={d.saveSchemas} onClose={() => setShowSchemaPicker(false)} />}
+      {showModePicker && <ModePickerSheet selected={d.myModeIds} onSave={d.saveModes} onClose={() => setShowModePicker(false)} />}
       {pat.layer}
       {detailSchemaId && <SchemaDetailSheet schemaId={detailSchemaId} onClose={() => setDetailSchemaId(null)} />}
       {detailNeedId && (
-        <NeedDetailSheet
-          needId={detailNeedId}
-          childhoodRating={childhoodRatings[detailNeedId]}
-          activeSchemaIds={allSchemaIds}
-          onClose={() => setDetailNeedId(null)}
-        />
+        <NeedDetailSheet needId={detailNeedId} childhoodRating={childhoodRatings[detailNeedId]} activeSchemaIds={allSchemaIds} onClose={() => setDetailNeedId(null)} />
       )}
       {showMyMap && <MyModeMapSheet onClose={() => setShowMyMap(false)} />}
       <ScreenCustomizeHost blocks={blocks} />
