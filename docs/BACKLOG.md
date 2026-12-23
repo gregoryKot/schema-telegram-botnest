@@ -144,7 +144,7 @@
 - ⬜ **Очередь подтверждений одного клиента может не уложиться в таймаут лока** — `src/booking/client-meeting-lock.ts`: ожидание входит в `statement_timeout` 30 с и 40 с транзакции; обрыв после создания комнаты Zoom оставит её без строки (найдено ревью, край).
 - ⬜ **Подписка: день списания не возвращается после короткого месяца** — `subscription.charges.ts` считает следующую дату от момента списания (31.01 → 28.02 → 28.03); «якорный» день оплаты — решение владельца; подписка выключена.
 - ⬜ **Доменные ошибки сравниваются по тексту в ~20 контроллерах `src/therapy`** — `'No active relation'`, `'Not found'`: новый маршрут без маппинга даст 500 вместо 403/404. Типизированные исключения + общий фильтр.
-- ⬜ **41 ручной `assertAdminKey` вместо гарда; 13 контроллеров инжектируют `PrismaService` сами** — гард на класс и сервис между контроллером и БД.
+- ⬜ **13 контроллеров инжектируют `PrismaService` сами** — сервис между контроллером и БД.
 - ⬜ **Около 25 полей `*Id` в `prisma/schema.prisma` без `@relation`** — `TherapistNote`, `TherapyPlanItem`, `TherapyPath`, `ModeMap`, `UserTask`, `Subscription` и др.: удаление держится на ручных реестрах, а не на FK. Добавлять FK с каскадом по таблице за миграцию.
 - ⬜ **Календарные дни (13 полей) и закрытые наборы значений (10 полей) в БД — голый `String`** — `@db.Date` нигде нет, формат и набор база не проверяет; кандидаты в `CHECK`/enum.
 - ⬜ **Остаток обходов гейтов (статический разбор текста не видит)** — `check-body-dto`: `req`, переданный в сервис или переприсвоенный, свой `createParamDecorator`, вложенный объект без `@ValidateNested`; `check-color-drift`: `hsl()`/`oklch()`, цвет из склейки строк; `check-history-sheet`: `position` из константы или тернарника, `const Screen = ExScreen`; `check-hover-only-reveal`: стили объектом или из двух шаблонов; `check-persistent-throttle`: своя обёртка над `Throttle`, переименованный метод проверки кода. Дёшево не закрывается: нужен разбор TypeScript AST.
@@ -255,6 +255,7 @@
 - ✅ **`localStorage` читался через `JSON.parse` + каст без проверки формы (7 мест)** — общий разборщик `shared/src/utils/localJson.ts`: битый JSON или чужая форма → значение по умолчанию; тест `localJson.test.ts`.
 - ✅ **Не было храповика на `as unknown as`, non-null `!` и `eslint-disable` без пояснения** — `scripts/check-type-escape-ratchet.mjs` (не-тестовый код `src`, `webapp/src`, `shared/src`, `game/src`); на заведении 33 / 145 / 13; тест `type-escape-ratchet.spec.ts`.
 - ✅ **Тип уведомления из БД брался кастом `notif.type as NotificationType`** — `src/notification/known-due.ts`: тип сверяется со списком каналов, неизвестный — в лог и снят из очереди; тест `known-due.spec.ts`.
+- ✅ **41 ручной `assertAdminKey` вместо гарда** — `AdminKeyGuard` (`src/booking/admin-key.guard.ts`) на 7 админ-контроллерах, отказ в аудит оттуда же (#2611); без гварда новая ручка роняет `route-auth.invariants.spec.ts`.
 - ✅ **`express` не объявлен в зависимостях корня** — объявлен `^5.3.0` в `package.json`.
 - ✅ **Версия Node нигде не прибита** — Node 22 из `.nvmrc` (CI), `engines`, `Dockerfile`, `@types/node` 22; сверка — `src/test-support/gates/node-version.spec.ts`.
 - ✅ **Зависимости, мелочи** — убраны неиспользуемые devDeps, `@types/*` в devDependencies, верхние `permissions` в nightly, mutation-bot и prod-smoke; остаток — строкой выше.
