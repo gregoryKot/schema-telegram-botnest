@@ -48,6 +48,7 @@
 
 
 ## Следующее
+- ⬜ **Лог «некому доставить» неточен для строки с `payload.via`** — `src/telegram/telegram.schedule-queue.nowhere.ts`: если закреплённый канал отвязали до отправки, строка попадает в сводку «нет ни push, ни Telegram, ни MAX», хотя другие каналы есть (сигнал они получают своими строками).
 - ⬜ **Проверить отклик на нажатие на настоящем iPhone (после M1, #2563)** — `webapp/src/styles/press.css`: в эмуляции `:active` есть, поведение iOS Safari/PWA при тапе и прокрутке не проверено.
 - ⬜ **«Паттерны»: при сбое загрузки дневника герой остаётся силуэтом навсегда, строки теста на телефоне нет** — `webapp/src/sections/SchemasSection.tsx`, `schemas/patternsHero.ts`: `ready` требует `entriesReady` (было и до issue #2563 L2; найдено чтением кода). Там же: скелетоны `loading={d.loading}` в `PatternsSchemasPane` и `PatternsModesPane` после силуэта L2 недостижимы — убрать.
 - ⬜ **Вернуть ts-loader 10 после выхода @nestjs/cli с peer на 10** — `package.json`, `.github/dependabot.yml` (ignore major); PR #2554 закрыт: `npm ci` падает на ERESOLVE (`@nestjs/cli@12.0.15` peerOptional `ts-loader@^9.5.4`), красные backend/docker/migrations/perf.
@@ -76,7 +77,6 @@
 - ⬜ **Тесты не поймают, если удаление аккаунта перестанет чистить карты режимов клиента** — убери `{ clientId: uid }` у `modeMap.deleteMany` (`src/bot/account.delete.ts:65`) — всё зелёное: `account.service.spec.ts:107` сверяет `where` у 5 таблиц, трипваер ищет строку в исходнике, FK у `ModeMap` нет. Нужен тест на живой БД «удалил клиента → его карт нет» по всем таблицам без каскада.
 - ⬜ **Тесты не поймают запись дневника открытым текстом** — убери `encrypt` в `src/bot/diary.service.ts:82` — зелёное: `encryption-coverage.spec.ts:69-87` ищет `/encrypt/` по тексту (совпадает и `decrypt`), `encrypted-write-response.spec.ts` смотрит только ответ. Требовать `tryDecrypt(row[f]).ok` для каждого `enc`-поля сохранённой строки.
 - ⬜ **Тесты очереди уведомлений не проверяют `where`** — в `src/notification/notification.service.spec.ts:216-285` ответ `count`/`findFirst` подставлен: без `sentAt: null` в `hasPending`/`lastSentAt` повторные `value_recap`, `welcome_back`, `weekly_repeat` перестанут вставать в очередь, а тесты зелёные. Перевести на фейк Prisma, применяющий `where`.
-- ⬜ **Сигнал о входе уходит только в один канал, и push выигрывает** — `security_notice` идёт через очередь (`src/bot/notify-channel.ts`): с подпиской на push в Telegram и MAX не пишется, а подписку может завести и чужая сессия — владелец без почты сигнала не увидит. Слать во все каналы.
 - ⬜ **Ночная тревога не доходит до владельца** — джоба alarm в nightly красная каждую ночь: не заданы секреты Telegram для оповещения; `incident-registry` починен строками для #2461 и #2541.
 - ⬜ **Уведомления в приложении: проверить доставку на проде.** Владелец 2026-11-30: «уведомлений нет». Подсказка первого входа обещала напоминание без канала доставки и молчала о сбое включения — исправлено в `webapp/src/components/appShell/reminderHintCopy.ts`. Не проверено (облачной сессии прод недоступен): отвечает ли `GET /api/push/config` ключом (`VAPID_*`, `src/push/push-config.ts`) и что пишет строка веб-пушей в «Самопроверке» `/stats`. Попутно: кнопка «включить здесь» у подсказки для привязанных к Telegram убрана — осталась в «Настройках → Уведомления».
 
@@ -256,6 +256,7 @@
 ## Сделано
 - ✅ **Гейт кризисной детекции видит только `<textarea`, `<LimitedTextarea`, `<input`** — импортёры освобождённого поля под своим именем тега классифицируются поимённо (`src/test-support/field-wrappers.ts`, список — `field-wrapper-consumers.ts`).
 - ✅ **`useAsyncData.reload` не защищён от устаревшего ответа** — применяется только ответ последнего запроса (номер запроса в хуке).
+- ✅ **Сигнал о входе — во все каналы** — `security_notice` ставится строкой на каждый канал (push, Telegram, MAX; адрес в `payload.via`), почта — отдельно: чужая push-подписка сигнал не перехватывает.
 - ✅ **Текущая серия для напоминаний и вех читала всю историю** — читает окно от 40 дней, дни оценок сворачивает база; тест — `bot.activity-streak.window.spec.ts`.
 - ✅ **`getTotalDaysFilled` грузил все даты ради `.length`** — `COUNT(DISTINCT)`; живой спек `test/raw-sql-live-streak.e2e-spec.ts`.
 - ✅ **Задания клиента у терапевта: без `take` и запрос на каждое задание** — открытых до 200, закрытых до 100; отметки и прогресс общими запросами (`streakProgressMany`).
