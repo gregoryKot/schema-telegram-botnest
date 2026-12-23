@@ -1,0 +1,6 @@
+{
+  "source": "MAX Bot API, GET /subscriptions, HTTP 200 (https://dev.max.ru/docs-api/methods/GET/subscriptions)",
+  "recordedAt": "2026-12-23",
+  "how": "собрано по таблице полей ответа из документации (subscriptions[].url, .time — мс, .update_types), примера тела на странице нет. Заменить живым ответом после первого деплоя (строка в docs/BACKLOG.md).",
+  "redacted": "ничего — адрес вебхука публичный, секрет площадка не отдаёт"
+}

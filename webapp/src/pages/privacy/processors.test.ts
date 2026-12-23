@@ -125,9 +125,11 @@ describe('processors', () => {
 
   // На сайт входят и через MAX: билет подтверждают в мини-приложении (src/auth/login-ticket/site-login.ts).
   it('MAX: приложение внутри MAX и вход на сайт через MAX', () => {
-    expect(MAX_PROCESSOR.purpose).toContain('работа приложения внутри MAX');
+    expect(MAX_PROCESSOR.purpose).toContain('работа приложения и бота внутри MAX');
     expect(MAX_PROCESSOR.purpose).toContain('вход на сайт через MAX, который подтверждается в приложении внутри MAX');
     expect(MAX_PROCESSOR.data).toContain('идентификатор пользователя MAX и имя');
+    // Текст боту читает детекция (src/max/max-inbound.service.ts), нигде не пишется.
+    expect(MAX_PROCESSOR.data).toContain('Оператором не сохраняется');
   });
 
   // Вход через Google убран (2026-11, запрос РКН №08-1063539): получателя нет.

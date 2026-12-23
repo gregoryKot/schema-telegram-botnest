@@ -1,0 +1,6 @@
+{
+  "source": "MAX Bot API, вебхук: объект Update типа message_created (https://dev.max.ru/docs-api/objects/Update)",
+  "recordedAt": "2026-12-23",
+  "how": "собрано по схеме из документации площадки (примера события целиком на странице нет): имена, типы и nullable полей Update, Message, User, Recipient, MessageBody — оттуда, значения подставлены. Живое событие снять до включения вебхука нельзя; при первом — заменить записью (строка в docs/BACKLOG.md).",
+  "redacted": "всё содержимое — заглушки: id, имя, текст, mid"
+}

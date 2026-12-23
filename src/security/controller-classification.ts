@@ -32,6 +32,8 @@ export const PUBLIC_BY_DESIGN: Record<string, string> = {
   'site-content/site-content.controller.ts': 'публичный контент лендинга (GET)',
   'booking/booking.controller.ts':
     'публичная запись: options/slots/book + capability-token by-token/cancel',
+  'max/max-webhook.controller.ts':
+    'вебхук бота MAX — секрет площадки в заголовке, MaxWebhookGuard',
   'booking/payment.controller.ts':
     'вебхук Robokassa — проверка подписи в сервисе, не @UseGuards',
   'donation/donation.controller.ts': 'анонимные пожертвования + вебхук',

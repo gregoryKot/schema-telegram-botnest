@@ -6,7 +6,7 @@
 // токена держит src/infra/self-check/probe-max.ts (правило №21).
 import { postJson } from '../channel/channel-http';
 import { maxDispatcher } from '../channel/targets/max-ca';
-import { MAX_TOKEN_ENVS } from '../infra/self-check/probe-max';
+import { maxTokenFrom } from '../infra/self-check/probe-max';
 
 const API = 'https://platform-api2.max.ru/messages';
 
@@ -18,7 +18,7 @@ type Post = typeof postJson;
 export function maxDirectReady(
   env: Record<string, string | undefined> = process.env,
 ): boolean {
-  return MAX_TOKEN_ENVS.some((k) => !!env[k]?.trim());
+  return maxTokenFrom(env) !== null;
 }
 
 /** Отправитель в MAX или undefined, если токена нет — канал выключен. */
@@ -26,7 +26,7 @@ export function maxDirectSender(
   env: Record<string, string | undefined> = process.env,
   post: Post = postJson,
 ): MaxDirectSend | undefined {
-  const token = MAX_TOKEN_ENVS.map((k) => env[k]?.trim()).find(Boolean);
+  const token = maxTokenFrom(env)?.token;
   if (!token) return undefined;
   return async (maxUserId, text) => {
     await post(
