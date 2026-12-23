@@ -250,7 +250,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **41 ручной `assertAdminKey` вместо гарда** — `AdminKeyGuard` (`src/booking/admin-key.guard.ts`) на 7 админ-контроллерах, отказ в аудит оттуда же; без гварда новая ручка роняет `route-auth.invariants.spec.ts`.
+- ✅ **41 ручной `assertAdminKey` вместо гарда** — `AdminKeyGuard` (`src/booking/admin-key.guard.ts`) на 7 админ-контроллерах, отказ в аудит оттуда же (#2611); без гварда новая ручка роняет `route-auth.invariants.spec.ts`.
 - ✅ **`express` не объявлен в зависимостях корня** — объявлен `^5.3.0` в `package.json`.
 - ✅ **Версия Node нигде не прибита** — Node 22 из `.nvmrc` (CI), `engines`, `Dockerfile`, `@types/node` 22; сверка — `src/test-support/gates/node-version.spec.ts`.
 - ✅ **Зависимости, мелочи** — убраны неиспользуемые devDeps, `@types/*` в devDependencies, верхние `permissions` в nightly, mutation-bot и prod-smoke; остаток — строкой выше.
