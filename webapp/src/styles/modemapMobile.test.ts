@@ -7,6 +7,7 @@
 // телефоне .mm2-body получает явную высоту (не min-height — проценты внутри
 // считаются только от height) из 100dvh за вычетом навигации и safe-area,
 // ноутбук не тронут, а переменные, от которых идёт расчёт, объявлены в :root.
+import { toPx } from '../utils/cssPx.test-helpers';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -45,7 +46,7 @@ function values(rules: Rule[], group: string | null, sel: string, prop: string):
     .map((d) => d.slice(prop.length + 1).trim());
 }
 
-const read = (f: string) => readFileSync(join(__dirname, f), 'utf8');
+const read = (f: string) => toPx(readFileSync(join(__dirname, f), 'utf8'));
 const PHONE = `@media ${PHONE_MEDIA}`;
 const modemap = parse(read('sheet-modemap.css'));
 
@@ -90,7 +91,7 @@ describe('холст карты режимов на телефоне (sheet-mode
   });
 
   it('вкладки карт в полосе тянутся (flex: 1 1 auto) только на ≤767; на ≥768 по содержимому', () => {
-    const src = readFileSync(join(__dirname, 'sheet-modemap.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const src = toPx(readFileSync(join(__dirname, 'sheet-modemap.css'), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
     const stretch = `${PHONE} { .mm2-bar > .lt { flex: 1 1 auto; } }`;
     expect(src).toContain(stretch);
     expect(src.replace(stretch, '')).not.toMatch(/\.mm2-bar > \.lt \{[^}]*flex:/);

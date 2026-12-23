@@ -3,7 +3,8 @@
 // со всеми своими частями, и сверки по имени файла смотрят на весь раздел, а не на одни строки @import.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { toPx } from '../utils/cssPx.test-helpers';
 
 export function cssBundle(name: string): string {
-  return readFileSync(join(__dirname, name), 'utf8').replace(/@import\s+'\.\/([^']+)';/g, (_, f: string) => cssBundle(f));
+  return toPx(readFileSync(join(__dirname, name), 'utf8')).replace(/@import\s+'\.\/([^']+)';/g, (_, f: string) => cssBundle(f));
 }

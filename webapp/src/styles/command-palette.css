@@ -21,11 +21,11 @@
   mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
 }
 .cmd-group { margin: 0; padding: 14px 12px 4px; }
-.cmd-row { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 8px; border-bottom: none; border-radius: 14px; font-size: 14px; color: var(--text-sub); min-height: 48px; box-sizing: border-box; scroll-margin: 8px 0 28px; }
+.cmd-row { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 8px; border-bottom: none; border-radius: 14px; font-size: 0.875rem; color: var(--text-sub); min-height: 48px; box-sizing: border-box; scroll-margin: 8px 0 28px; }
 .cmd-row.is-sel { background: var(--paper-tint); color: var(--text); }
 .cmd-mark { width: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .cmd-mark .pp-art--row { width: 40px; height: 22px; }
-.cmd-avatar { width: 30px; height: 30px; font-size: 11px; }
+.cmd-avatar { width: 30px; height: 30px; font-size: 0.6875rem; }
 /* Имя — одна строка с многоточием, как .tc-name (#911): слово без пробелов
    наезжало на «Открыть карточку» и выходило за панель. Подпись не влезла
    рядом — уходит строкой ниже (зазор — column-gap, не отступ подписи). */
@@ -35,14 +35,14 @@
    (лист на телефоне: «вдох короче выдоха — сигнал телу, что опасности нет» уходила за экран). */
 .cmd-sub { min-width: 0; color: var(--text-sub); text-wrap: pretty; }
 /* Совпадение с запросом: заливка без жирного — ширина строки не прыгает; читается и на выбранной строке. */
-.cmd-hint { flex-shrink: 0; font-size: 12px; }
+.cmd-hint { flex-shrink: 0; font-size: 0.75rem; }
 .cmd-note { margin: 0; padding: 14px 16px 6px; }
 .cmd-empty { padding: 18px 16px 8px; }
 /* Приглушённая строка под последним из показанных клиентов — в колонке подписей, не выбирается. */
 .cmd-after { margin: 0; padding: 2px 12px 6px 64px; }
 /* Примеры запросов — подчёркнутый текст с переносом (разделитель — зазор, не «·»), без капсул; каждый — цель под палец (44px). */
 .cmd-examples { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; padding: 4px 16px 6px; }
-.cmd-example { min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 13.5px; color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; cursor: pointer; }
+.cmd-example { min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 0.84375rem; color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; cursor: pointer; }
 .cmd-example:hover { text-decoration-color: currentColor; }
 
 /* Телефон: панель во весь видимый экран от верха — поле не прыгает с числом результатов, список

@@ -2,6 +2,7 @@
 // ExScreen — общая оболочка упражнений: шапка «Назад» на ds-sheet-head/ds-back
 // (#906; липкость и --safe-top несёт .ex2-top — safeTop.test.ts), заголовок —
 // ds-h2 без локального кегля, eyebrow и lede на месте, backLabel подменяет подпись.
+import { toPx } from '../../utils/cssPx.test-helpers';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
@@ -41,7 +42,7 @@ describe('ExScreen — шапка листа (#906)', () => {
 // прятался на ≤767px вместе с «откуда и зачем» и кнопками «Сменить схему/режим».
 // Боковая колонка обязана остаться на телефоне — встать под основную.
 describe('ExScreen — aside на телефоне', () => {
-  const css = readFileSync(join(__dirname, '../../styles/sheet-exercises.css'), 'utf8')
+  const css = toPx(readFileSync(join(__dirname, '../../styles/sheet-exercises.css'), 'utf8'))
     .replace(/\/\*[\s\S]*?\*\//g, '');
   const asideRules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .filter(m => /\.ex2-aside(?![\w-])/.test(m[1]));
@@ -101,7 +102,7 @@ describe('ExScreen — герой и раскладки', () => {
     rerender(<ExScreen onBack={vi.fn()} eyebrow="Упражнение" title="Письмо">поле</ExScreen>);
     expect(container.firstElementChild!.className).toBe('ex2-screen');
     // два заголовка Literata 26 подряд (h1 листа и вопрос) — плоская иерархия (ревью волны 0, круг 2)
-    const css = readFileSync(join(__dirname, '../../styles/sheet-exercises.css'), 'utf8');
+    const css = toPx(readFileSync(join(__dirname, '../../styles/sheet-exercises.css'), 'utf8'));
     // блок телефона — каноническая строка (utils/phoneLayout.test.ts), не голый (max-width: 767px)
     expect(css).toContain(`@media ${PHONE_MEDIA} { .ex2-screen--hero .ex2-prompt-label { font-size: 22px; } }`);
   });
