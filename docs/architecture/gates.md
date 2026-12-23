@@ -87,6 +87,7 @@
 | check-token-contract.mjs | расхождение набора токенов `shared/src/theme/tokens.css` и `webapp/src/index.css` | — | нет | webapp |
 | check-unwatched-code.mjs | исполняемый .js/.mjs/.cjs/.sh вне тестов и наблюдаемых деревьев | `scripts/unwatched-code-baseline.json` | да | checks |
 | check-var-alpha-suffix.mjs | hex-суффикс альфы после `var()`, например `var(--x)18` | — | нет | webapp |
+| check-type-escape-ratchet.mjs | `as unknown as`, non-null `!`, `eslint-disable` без пояснения в не-тестовом коде | `scripts/type-escape-baseline.json` | да | backend |
 | check-weak-assert-ratchet.mjs | тесты только с голым `toHaveBeenCalled()` без аргументов | `scripts/weak-assert-baseline.json` | да | backend |
 | check-webvisor-fields.mjs | текстовое поле визитки без метки `ym-disable-keys` | — | нет | webapp |
 | check-zero-coverage.mjs | файл `src/**` с покрытием строк ниже 10% (ноль — частный случай) или без единой вызванной функции (`functions.total > 0`, `covered = 0`: импорты исполняет загрузка модуля) вне бейслайна (читает `coverage/coverage-summary.json` шага `check-coverage-ratchet`); причина со словом «e2e», которая не называет `test/…e2e-spec.ts`, или спек, которого нет либо не гоняет e2e-шаг `ci.yml` (разбор — `check-e2e-in-ci.mjs`); `*.module.ts` и `src/main.ts` не считаются; файл из бейслайна, поднявшийся до порога, — предупреждение «зафиксируй `--update`», не красное (порог и правила — `zero-coverage-rules.mjs`) | `scripts/zero-coverage-baseline.json` | да (только вычёркивает) | backend |

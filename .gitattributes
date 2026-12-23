@@ -25,6 +25,7 @@ scripts/gendered-forms-baseline.json      merge=ratchet-sum
 scripts/address-form-baseline.json        merge=ratchet-sum
 scripts/eslint-baseline.json              merge=ratchet-sum
 scripts/weak-assert-baseline.json         merge=ratchet-sum
+scripts/type-escape-baseline.json         merge=ratchet-sum
 scripts/jscpd-baseline.json               merge=ratchet-sum
 scripts/silent-catch-baseline.json        merge=ratchet-sum
 scripts/tiny-fonts-baseline.json          merge=ratchet-sum
