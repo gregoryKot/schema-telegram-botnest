@@ -10,8 +10,8 @@
 }
 .pl2-author-frame { justify-self: center; max-width: 280px; } /* вид фотокарточки — author-photo.css */
 .pl2-author .pl2-h2 { margin-bottom: 10px; }
-.pl2-author-role { margin: 0 0 16px; font-size: 14px; font-weight: 700; color: var(--accent); }
-.pl2-author-text { margin: 0 0 28px; max-width: 560px; font-size: 16px; line-height: 1.7; color: var(--text-sub); }
+.pl2-author-role { margin: 0 0 16px; font-size: 0.875rem; font-weight: 700; color: var(--accent); }
+.pl2-author-text { margin: 0 0 28px; max-width: 560px; font-size: 1rem; line-height: 1.7; color: var(--text-sub); }
 /* На цветной бумаге --text-faint ниже 4.5:1 — мелкая подпись берёт --text-sub. */
 .pl2-author .pl2-fine { color: var(--text-sub); }
 

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAsyncData } from '../../../../hooks/useAsyncData';
 import { api, reportClientError, type UserId } from '../../../../api';
 import type { PathPhasePatch, PathResponse } from '../../../../../../shared/src/therapy/path/pathApi';
 import type { PathPhaseDraft, TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
@@ -11,26 +12,20 @@ import { withPathEvents } from './pathEvents';
  * второй не уходит; отказ — строкой в `error`. Каждая ручка отвечает путём целиком — он и заменяет текущий.
  */
 function usePathCore(clientId: UserId) {
-  const [path, setPath] = useState<TherapyPath | null | undefined>(undefined);
-  const [failed, setFailed] = useState(false);
+  const fetcher = useCallback(async () => {
+    try {
+      return (await api.getTherapyPath(clientId)).path;
+    } catch (e) {
+      reportClientError({ message: 'therapy path load failed', section: 'therapist.path', error: e });
+      throw e;
+    }
+  }, [clientId]);
+  const { data: path, failed, retry, setData: setPath } = useAsyncData<TherapyPath | null | undefined>(fetcher, undefined, clientId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const inFlight = useRef(false);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-
-  const fetchPath = () => {
-    api.getTherapyPath(clientId).then(
-      (res) => { if (alive.current) setPath(res.path); },
-      (e: unknown) => {
-        if (!alive.current) return;
-        setFailed(true);
-        reportClientError({ message: 'therapy path load failed', section: 'therapist.path', error: e });
-      },
-    );
-  };
-  useEffect(fetchPath, [clientId]);
-  const reload = () => { setFailed(false); setPath(undefined); fetchPath(); };
 
   async function run(failText: string, work: () => Promise<PathResponse>): Promise<boolean> {
     if (inFlight.current) return false;
@@ -55,7 +50,7 @@ function usePathCore(clientId: UserId) {
     run(failText, () => api.updatePathPhase(id, body));
 
   return {
-    path, failed, busy, error, reload,
+    path, failed, busy, error, reload: () => void retry(),
     clearError: () => setError(''),
     create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number) =>
       run('Не удалось собрать путь', () => api.createTherapyPath(clientId, ownTemplateId != null ? { startDate, ownTemplateId } : { startDate, templateId, phases })),

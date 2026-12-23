@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useAsyncData } from '../hooks/useAsyncData';
 import { api } from '../api';
 import type { TherapyClientSummary } from '../api';
 import { useTr } from '../utils/addressForm';
@@ -23,8 +24,6 @@ interface Props {
   onAddClient?: () => void;
 }
 
-type Status = 'loading' | 'ready' | 'failed';
-
 // «Сегодня» кабинета. Аудит 2026-11 (U11): сбой загрузки глушился пустым catch,
 // и при плохой связи терапевт видел «Нет клиентов» и «Сессий не запланировано» —
 // неправду о своей практике. Сбой — PaperAlert с «Повторить», загрузка — силуэт экрана
@@ -32,16 +31,10 @@ type Status = 'loading' | 'ready' | 'failed';
 // было три чашки подряд); пустые подсписки — тихой строкой без своих картинок.
 export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }: Props) {
   const tr = useTr();
-  const [clients, setClients] = useState<TherapyClientSummary[]>([]);
-  const [status, setStatus] = useState<Status>('loading');
+  const fetchClients = useCallback(async () => asArray(await api.getTherapyClients()), []);
+  const { data: clients, failed, retry } = useAsyncData<TherapyClientSummary[] | null>(fetchClients, null);
 
-  const fetchClients = useCallback(() => api.getTherapyClients()
-    .then(c => { setClients(asArray(c)); setStatus('ready'); })
-    .catch(() => setStatus('failed')), []);
-  useEffect(() => { void fetchClients(); }, [fetchClients]);
-  const retry = () => { setStatus('loading'); void fetchClients(); };
-
-  if (status === 'loading') {
+  if (clients === null && !failed) {
     return (
       <div className="ds-page tt-page">
         <TherapistTodayHead displayName={displayName} />
@@ -50,11 +43,11 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
     );
   }
 
-  if (status === 'failed') {
+  if (clients === null) {
     return (
       <div className="ds-page tt-page">
         <TherapistTodayHead displayName={displayName} />
-        <PaperAlert sign="cluster" onRetry={retry}
+        <PaperAlert sign="cluster" onRetry={() => void retry()}
           title={tr('Клиенты не загрузились. Проверь связь и попробуй ещё раз.', 'Клиенты не загрузились. Проверьте связь и попробуйте ещё раз.')} />
       </div>
     );

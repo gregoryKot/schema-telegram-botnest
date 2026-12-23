@@ -16,7 +16,7 @@
 | check-address-form.mjs | жёсткие «ты»-строки вне tr()/t()/pickForm() во фронтендах | `scripts/address-form-baseline.json` | да | webapp |
 | check-agent-docs.mjs | бюджет CLAUDE.md и правил, битые ссылки, модуль или гейт без строки в карте | — | нет | checks |
 | check-alert-throttle.mjs | прямой `notifyAdminWithFallback` без бюджета и записи в baseline | `scripts/alert-throttle-baseline.json` | да | checks |
-| check-body-dto.mjs | `@Body()` с interface/type вместо DTO-класса с class-validator | `scripts/body-dto-baseline.json` | да | checks |
+| check-body-dto.mjs | тело запроса без DTO с class-validator на каждом поле: interface/type, `@Body('поле')`, `req.body`, `@RawBody()` | `scripts/body-dto-baseline.json` | да | checks |
 | check-body-truncation.mjs | `.slice(0, …)` в контроллерах молча режет поля запроса | `scripts/body-truncation-baseline.json` | нет | checks |
 | check-bundle-size-ratchet.mjs | рост байт JS-бандлов webapp | `scripts/bundle-size-baseline.json` | да | webapp |
 | check-capability-registry.mjs | ветка `if (!env) return` без регистрации в capability-report | `scripts/capability-registry-baseline.json` | да | checks |
@@ -87,6 +87,7 @@
 | check-token-contract.mjs | расхождение набора токенов `shared/src/theme/tokens.css` и `webapp/src/index.css` | — | нет | webapp |
 | check-unwatched-code.mjs | исполняемый .js/.mjs/.cjs/.sh вне тестов и наблюдаемых деревьев | `scripts/unwatched-code-baseline.json` | да | checks |
 | check-var-alpha-suffix.mjs | hex-суффикс альфы после `var()`, например `var(--x)18` | — | нет | webapp |
+| check-type-escape-ratchet.mjs | `as unknown as`, non-null `!`, `eslint-disable` без пояснения в не-тестовом коде | `scripts/type-escape-baseline.json` | да | backend |
 | check-weak-assert-ratchet.mjs | тесты только с голым `toHaveBeenCalled()` без аргументов | `scripts/weak-assert-baseline.json` | да | backend |
 | check-webvisor-fields.mjs | текстовое поле визитки без метки `ym-disable-keys` | — | нет | webapp |
 | check-zero-coverage.mjs | файл `src/**` с покрытием строк ниже 10% (ноль — частный случай) или без единой вызванной функции (`functions.total > 0`, `covered = 0`: импорты исполняет загрузка модуля) вне бейслайна (читает `coverage/coverage-summary.json` шага `check-coverage-ratchet`); причина со словом «e2e», которая не называет `test/…e2e-spec.ts`, или спек, которого нет либо не гоняет e2e-шаг `ci.yml` (разбор — `check-e2e-in-ci.mjs`); `*.module.ts` и `src/main.ts` не считаются; файл из бейслайна, поднявшийся до порога, — предупреждение «зафиксируй `--update`», не красное (порог и правила — `zero-coverage-rules.mjs`) | `scripts/zero-coverage-baseline.json` | да (только вычёркивает) | backend |

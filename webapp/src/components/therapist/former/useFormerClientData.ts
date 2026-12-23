@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useAsyncData } from '../../../hooks/useAsyncData';
 import { api } from '../../../api';
 import type { UserId } from '../../../../../shared/src/userId';
 import type { TherapistNotesPage } from '../../../../../shared/src/therapy/notesPage';
@@ -18,19 +19,14 @@ export type FormerDataState = { state: 'loading' } | { state: 'failed' } | { sta
 
 /** Все разделы записей одним заходом: любой сбой — «не загрузилось» целиком, не пустой раздел. */
 export function useFormerClientData(clientId: UserId): { data: FormerDataState; retry: () => void } {
-  const [data, setData] = useState<FormerDataState>({ state: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let alive = true;
-    Promise.all([
+  const fetcher = useCallback(async (): Promise<FormerData> => {
+    const [notes, concept, maps, plan, path] = await Promise.all([
       api.getFormerNotes(clientId), api.getFormerConcept(clientId), api.getFormerModeMaps(clientId),
       api.getFormerPlan(clientId), api.getFormerPath(clientId),
-    ]).then(
-      ([notes, concept, maps, plan, path]) => { if (alive) setData({ state: 'ready', data: { notes, concept, maps, plan, path: path.path } }); },
-      () => { if (alive) setData({ state: 'failed' }); },
-    );
-    return () => { alive = false; };
-  }, [clientId, attempt]);
-  const retry = useCallback(() => { setData({ state: 'loading' }); setAttempt((n) => n + 1); }, []);
-  return { data, retry };
+    ]);
+    return { notes, concept, maps, plan, path: path.path };
+  }, [clientId]);
+  const { data, failed, retry } = useAsyncData<FormerData | null>(fetcher, null, clientId);
+  const state: FormerDataState = failed ? { state: 'failed' } : data ? { state: 'ready', data } : { state: 'loading' };
+  return { data: state, retry: () => void retry() };
 }

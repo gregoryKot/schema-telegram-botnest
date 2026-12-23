@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNodesInitialized, useReactFlow, useReactFlowStoreApi, type Viewport } from '@xyflow/react';
+import { readViewport } from './readViewport';
 
 /** Пустая карта пары: граница дорожек — x=0 холста, при виде (0,0) она у левого края. Ждём замера холста. */
 function centerCouple(width: () => number, setViewport: (vp: Viewport) => void, tries = 30): void {
@@ -22,8 +23,7 @@ export function useInitialViewport(vpKey: string, kind: string, nodeCount: numbe
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (restored.current) return;
-    let saved: Viewport | null;
-    try { saved = JSON.parse(localStorage.getItem(vpKey) ?? 'null'); } catch { saved = null; }
+    const saved = readViewport(vpKey);
     if (saved) { const vp = saved; restored.current = true; timer.current = setTimeout(() => setViewport(vp), 0); }
     else if (nodeCount === 0) {
       restored.current = true;

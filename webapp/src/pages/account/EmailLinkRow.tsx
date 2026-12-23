@@ -96,7 +96,7 @@ export function EmailLinkRow({
           </div>
         ) : (
           <form onSubmit={send} className="aa-email-form">
-            <input
+            <input aria-label="Email"
               type="email"
               aria-invalid={error ? true : undefined}
               required

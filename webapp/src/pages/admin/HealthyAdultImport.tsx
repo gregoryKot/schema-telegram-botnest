@@ -64,7 +64,7 @@ export function HealthyAdultImport({
 
       <PoolMeter status={status} />
 
-      <textarea
+      <textarea aria-label="Фразы списком"
         className="ds-textarea" style={{ minHeight: 160, resize: 'vertical', marginTop: 12 }}
         placeholder={'Нет сил – значит нет сил.\nОшибка не делает человека плохим.\n…'}
         value={draft}

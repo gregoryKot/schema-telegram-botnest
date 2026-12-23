@@ -103,7 +103,7 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
           Добавить фразу
         </h3>
         <div style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'flex-start' }}>
-          <textarea
+          <textarea aria-label="Новая фраза"
             className="ds-textarea" style={{ flex: 1, resize: 'vertical' }}
             placeholder="Безличная поддерживающая фраза (без «ты/вы»)…"
             value={draft}

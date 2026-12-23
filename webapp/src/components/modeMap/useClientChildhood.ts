@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api, type UserId } from '../../api';
 
 export type ClientChildhood =
@@ -11,16 +12,15 @@ export type ClientChildhood =
  * закрывший профиль от терапевта, отдаёт пусто — как и YSQ. Без клиента — idle.
  */
 export function useClientChildhood(clientId: UserId | undefined) {
-  const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<ClientChildhood>({ status: clientId == null ? 'idle' : 'loading' });
-  useEffect(() => {
-    if (clientId == null) return;
-    let alive = true;
-    api.getTherapyClientData(clientId)
-      .then((d) => { if (alive) setState({ status: 'ready', ratings: d.childhoodRatings ?? {} }); })
-      .catch(() => { if (alive) setState({ status: 'error' }); });
-    return () => { alive = false; };
-  }, [clientId, attempt]);
-  const retry = useCallback(() => { setState({ status: 'loading' }); setAttempt((a) => a + 1); }, []);
-  return { state, retry };
+  const fetcher = useCallback(
+    async (): Promise<Record<string, number>> => (clientId == null
+      ? idle()
+      : (await api.getTherapyClientData(clientId)).childhoodRatings ?? {}),
+    [clientId],
+  );
+  const { data, failed, retry } = useAsyncData<Record<string, number> | null>(fetcher, null, clientId);
+  const state: ClientChildhood = clientId == null ? { status: 'idle' }
+    : failed ? { status: 'error' }
+      : data ? { status: 'ready', ratings: data } : { status: 'loading' };
+  return { state, retry: () => void retry() };
 }

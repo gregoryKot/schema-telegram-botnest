@@ -1,27 +1,17 @@
 import { useState, useEffect, useCallback, useRef, type Dispatch, type SetStateAction } from 'react';
 
+/** Ответ, который не придёт: fetcher «пока не грузить» — прежние данные остаются на месте. */
+export const idle = <T>(): Promise<T> => new Promise<T>(() => {});
+
 /**
- * Small data-layer hook: runs an async `fetcher` on mount and whenever the
- * (memoised) fetcher identity changes, storing its result in state. Returns the
- * data plus a `reload` for manual refresh after a mutation.
+ * Small data-layer hook: runs an async `fetcher` on mount and whenever its identity changes, storing the
+ * result in state; `reload` refreshes after a mutation. Replaces the `useEffect(() => { reload(); }, [reload])`
+ * pattern that react-compiler's `set-state-in-effect` rule flags; the `alive` flag guards unmount.
  *
- * Why it exists: it replaces the repeated
- * `const reload = useCallback(async () => setX(await api...), [dep]);`
- * `useEffect(() => { reload(); }, [reload]);`
- * pattern that react-compiler's `set-state-in-effect` rule flags (the
- * `setX(await …)` shape reads as a synchronous set). The effect here is written
- * in the subscribe/cleanup form (`alive` flag), so no eslint-disable is needed
- * and an unmount mid-flight can't set state on a dead component.
+ * Caller MUST pass a STABLE `fetcher` (wrap it in `useCallback`): an inline arrow would refetch every render.
  *
- * Caller MUST pass a STABLE `fetcher` (wrap it in `useCallback`) — its identity
- * is the effect's only dependency; an inline arrow would refetch every render.
- *
- * Optional `resetKey`: when it changes, `data` is reset to `initial` (i.e. the
- * loading state) *before* the new fetch resolves, reproducing the old
- * `setX(null); fetch().then(setX)` loading-flash on a dependency switch. The
- * reset happens during render via the react-sanctioned "adjust state when a key
- * changes" pattern, so it is not a set-state-in-effect. Omit it to keep the
- * previous data visible across refetches (no flash).
+ * Optional `resetKey`: when it changes, `data` is reset to `initial` (the loading state) *before* the new
+ * fetch resolves (adjust state during render). Omit it to keep the previous data across refetches.
  */
 export function useAsyncData<T>(
   fetcher: () => Promise<T>,
@@ -30,6 +20,8 @@ export function useAsyncData<T>(
 ): {
   data: T;
   reload: () => Promise<void>;
+  /** «Повторить»: снимает failed сразу (пустые данные снова выглядят загрузкой) и перечитывает. */
+  retry: () => Promise<void>;
   /** Direct setter for optimistic updates (e.g. remove an item before the
    *  server confirms). Safe to call from event handlers. */
   setData: Dispatch<SetStateAction<T>>;
@@ -62,6 +54,8 @@ export function useAsyncData<T>(
     );
   }, []);
 
+  const retry = useCallback(() => { setFailed(false); return reload(); }, [reload]);
+
   useEffect(() => {
     current.current = fetcher;
     let alive = true;
@@ -74,5 +68,5 @@ export function useAsyncData<T>(
     return () => { alive = false; };
   }, [fetcher]);
 
-  return { data, reload, setData, failed };
+  return { data, reload, retry, setData, failed };
 }

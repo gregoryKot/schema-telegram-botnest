@@ -86,7 +86,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
             ]).map(opt => {
               const active = node.data.side === opt.v;
               return (
-                <button key={opt.v} onClick={() => patchData({ side: active ? undefined : opt.v })}
+                <button key={opt.v} aria-pressed={active} onClick={() => patchData({ side: active ? undefined : opt.v })}
                   className={`mm2-partner${active ? ' is-active' : ''}`} style={{ '--pc': opt.color } as React.CSSProperties}>
                   <i />
                   {opt.label}
@@ -121,7 +121,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
           const isActive = node.type === opt.type &&
             (node.type === 'coping' ? node.data.copingSubtype === opt.copingSubtype : true);
           return (
-            <button key={i} onClick={() => patchShape(opt)} title={opt.full ?? opt.label}
+            <button key={i} aria-pressed={isActive} onClick={() => patchShape(opt)} title={opt.full ?? opt.label}
               className={`mm2-pick${isActive ? ' is-active' : ''}`}>
               <ShapePreview opt={opt} active={isActive} />
               <span>{opt.label}</span>

@@ -23,7 +23,7 @@ export function MoreMenu({ empty, onSelectAll, onClear }: { empty: boolean; onSe
   const isDesktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 900px) and (pointer: fine)').matches;
   return (
     <div ref={wrapRef} className="mm2-tb">
-      <TbBtn label="Ещё" btnRef={btnRef} onClick={() => { setOpen(o => !o); setKeys(false); }} active={open}>
+      <TbBtn label="Ещё" btnRef={btnRef} onClick={() => { setOpen(o => !o); setKeys(false); }} menu active={open}>
         <span className="mm2-more-dots" aria-hidden="true">⋯</span>
       </TbBtn>
       {open && (

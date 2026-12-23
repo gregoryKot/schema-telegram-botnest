@@ -9,6 +9,7 @@
 // Heart рядом переопределяет её у шапки карточки (шаги «Мне плохо» ≥1024, flashcard.css). flat — без своей бумаги.
 // Своя бумага держит светлые токены сама (light-lock, как PaperOutcome и ArticleCover): визитка живёт
 // вне светлой оболочки кабинета, и в её тёмной теме светлые чернила пропадали на розовой бумаге (№7).
+import { scrollIntoViewSafe } from '../utils/scrollIntoView';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { CRISIS_HOTLINES } from '../utils/crisisMarkers';
 import { useCrisisCardTracking } from '../analytics/useCrisisCardTracking';
@@ -123,5 +124,5 @@ export function revealAboveKeyboard(el: HTMLElement | null): void {
   const visibleBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
   const rect = el.getBoundingClientRect();
   if (rect.bottom <= visibleBottom && rect.top >= 0) return;
-  el.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+  scrollIntoViewSafe(el, { block: 'center' });
 }
