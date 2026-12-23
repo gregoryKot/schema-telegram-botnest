@@ -25,6 +25,7 @@ export function corsOptions(): CorsOptions {
       'x-telegram-init-data',
       'Authorization',
       'x-requested-with',
+      'idempotency-key', // повтор создающего POST (src/api/request-key.ts)
       'x-totp-code', // step-up привязки/отвязки входа (src/auth/step-up.ts)
     ],
     credentials: true,
