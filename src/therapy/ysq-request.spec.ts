@@ -53,7 +53,6 @@ function makeLockingDeps() {
     },
   };
   const notifications = {
-    hasPending: jest.fn(() => Promise.resolve(false)),
     schedule: jest.fn(() => Promise.resolve()),
   };
   const relations = { assertHasClient: jest.fn(() => Promise.resolve()) };

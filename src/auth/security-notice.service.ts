@@ -1,18 +1,17 @@
 // Уведомление владельцу аккаунта о событии безопасности (S11/S12, аудит
 // 2026-11). Каналы — существующие, новых не заводим:
 //   - письмо через EmailService, если к аккаунту привязана почта;
-//   - сообщение бота через очередь уведомлений (ScheduledNotification, тип
-//     `security_notice`, без тихих часов), если есть вход через Telegram.
-// Без каналов — только строка в журнале безопасности, которую пишет
-// вызывающий. Ничего не бросает: уведомление — след, а не условие действия.
-// Отвязанный адрес почты получает письмо тоже (хвост S12): если отвязал не
-// владелец почты, это его единственный сигнал — в аккаунт он уже не войдёт.
+//   - очередь уведомлений (тип `security_notice`, без тихих часов), если у неё
+//     есть канал: push, Telegram или MAX (bot/notify-channel.ts, №4).
+// Без каналов — только строка журнала безопасности у вызывающего. Не бросает.
+// Отвязанная почта тоже получает письмо (S12): иного сигнала у владельца нет.
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
 import { normalizeAddressForm } from '../notification/address-form';
 import { EmailService } from './email.service';
-import { telegramIdFor } from './telegram-identity';
+import { loadSendSettings } from '../bot/send-settings.load';
+import { notifyChannel } from '../bot/notify-channel';
 import {
   securityNoticeText,
   type SecurityNotice,
@@ -58,7 +57,7 @@ export class SecurityNoticeService {
     notice: SecurityNotice,
     alsoTo: string[] = [],
   ): Promise<void> {
-    const [user, mail, chatId] = await Promise.all([
+    const [user, mail, settings] = await Promise.all([
       this.prisma.user.findUnique({
         where: { id: userId },
         select: { addressForm: true },
@@ -69,7 +68,7 @@ export class SecurityNoticeService {
         select: { providerId: true },
         orderBy: { id: 'desc' },
       }),
-      telegramIdFor(this.prisma, userId),
+      loadSendSettings(this.prisma, [userId]),
     ]);
     const jobs: Promise<unknown>[] = [];
     const to = new Set([...(mail ? [mail.providerId] : []), ...alsoTo]);
@@ -78,7 +77,8 @@ export class SecurityNoticeService {
       const { subject, body } = securityNoticeText(notice, form);
       for (const addr of to) jobs.push(this.email.send(addr, subject, body));
     }
-    if (chatId !== null) {
+    const route = settings.get(String(userId));
+    if (route && notifyChannel(route) !== null) {
       jobs.push(
         this.notifications.schedule(userId, 'security_notice', new Date(), {
           ...notice,
