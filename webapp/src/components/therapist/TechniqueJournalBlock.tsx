@@ -15,7 +15,7 @@ import { useConceptGuide } from './guide/useConceptGuide';
 import { guideMarkClient } from './guide/marks/useClientGuideMarks';
 import { useSessionWork } from './useSessionWork';
 import { hasCustomMode, useCustomModeNames, type NamedMode } from './useCustomModeNames';
-
+import { CONCEPT_GUIDE_JOURNAL_ENTRY_EVENT } from '../../../../shared/src/share/analytics';
 interface Props {
   detail: ClientDetail;
   /** Вкладку открыли «журнал →» из подсказок (true — один раз): блок прокручивается в вид. */
@@ -51,7 +51,7 @@ export function TechniqueJournalBlock({ detail, takeFocus, onOpenSession }: Prop
   // Концептуализация не загрузилась — отметок нет, пункты итогов сессий остаются.
   const days = sessionJournal(load?.failed ? [] : techniqueJournal(source), work.entries);
   const openSession = onOpenSession && ((noteId: number) => {
-    api.trackEvent('concept_guide_journal_entry');
+    api.trackEvent(CONCEPT_GUIDE_JOURNAL_ENTRY_EVENT);
     onOpenSession(noteId);
   });
 

@@ -3,6 +3,7 @@ import { api, type UserId } from '../../../api';
 import { sameId } from '../../../../../shared/src/utils/sameId';
 import { isVirtualClient } from '../../../../../shared/src/therapy/clientSheetHelpers';
 import type { ClientDetail } from '../clientSheetTypes';
+import { CONCEPT_SHARED_EVENT } from '../../../../../shared/src/share/analytics';
 
 interface Override { clientId: UserId; at: string | null }
 
@@ -11,7 +12,6 @@ interface Override { clientId: UserId; at: string | null }
  * сервера (GET концептуализации несёт `sharedWithClientAt`), после нажатия — из
  * ответа PATCH. Ответ помнится вместе с id клиента: поздний ответ не переносит
  * положение на карточку другого клиента. Отказ — `failed`, положение прежнее.
- * Событие — литералом: так его видит трипваер analytics-sync (src/security).
  */
 export function useConceptShare(clientId: UserId | undefined, serverAt: string | null | undefined) {
   const [override, setOverride] = useState<Override | null>(null);
@@ -28,7 +28,7 @@ export function useConceptShare(clientId: UserId | undefined, serverAt: string |
     try {
       const res = await api.shareConceptualization(clientId, next);
       setOverride({ clientId, at: res.sharedWithClientAt });
-      api.trackEvent('concept_shared', { on: next });
+      api.trackEvent(CONCEPT_SHARED_EVENT, { on: next });
     } catch {
       setFailed(true);
     } finally {

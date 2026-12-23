@@ -95,7 +95,25 @@ describe('BookingPicker — загрузка и пустое состояние'
   it('пока слоты грузятся, показывает индикатор загрузки', () => {
     mockApi.getSlots.mockReturnValue(new Promise(() => {})); // никогда не резолвится
     render(<BookingPicker />);
-    expect(screen.getByText('Загружаю свободное время…')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Загружаю свободное время' })).toBeTruthy();
+  });
+
+  // Ряд форматов над днями не должен въезжать позже: силуэт держится до прихода цен.
+  it('пока цены грузятся, силуэт не сменяется формой', async () => {
+    mockApi.getBookingOptions.mockReturnValue(new Promise(() => {}));
+    render(<BookingPicker />);
+    await act(async () => {});
+    expect(screen.getByRole('img', { name: 'Загружаю свободное время' })).toBeTruthy();
+  });
+
+  // По постоянной ссылке формат один — ряда форматов нет и в силуэте.
+  it('при lockedType силуэт короче на ряд форматов', () => {
+    mockApi.getSlots.mockReturnValue(new Promise(() => {}));
+    const count = (el: HTMLElement) => el.querySelectorAll('.pa-chips-line').length;
+    const full = render(<BookingPicker />);
+    expect(count(full.container)).toBe(3);
+    full.unmount();
+    expect(count(render(<BookingPicker lockedType="SESSION_50" />).container)).toBe(2);
   });
 
   it('когда слотов нет — рендерит fallback вместо формы', async () => {
