@@ -56,7 +56,9 @@ Postgres общим на все инстансы счётчиком; остал�
 Inline-интерфейсы в `@Body()` дают только compile-time иллюзию. Рантайм
 валидируется декораторами DTO + глобальным `ValidationPipe({ whitelist: true })`.
 Строковое поле DTO — с верхней границей (`@MaxLength`/`@Length` или формат): тело
-принимается до 256 КБ. Гейт `scripts/check-dto-string-bounds.mjs` (CI, джоба `checks`),
+принимается до 256 КБ. Что считать DTO, решает `scripts/check-body-dto.mjs`: класс с декоратором
+class-validator на каждом поле; `@Body('поле')`, `@RawBody()` и `req.body` — только через
+`scripts/body-dto-baseline.json` с причиной. Гейт `scripts/check-dto-string-bounds.mjs` (CI, джоба `checks`),
 исключения — в `scripts/dto-string-bounds-baseline.json` с причиной.
 
 ## 19. Приложение живёт на одном хосте; визитка отдаёт только себя (инциденты 2026-09-08 и 2026-09-16)

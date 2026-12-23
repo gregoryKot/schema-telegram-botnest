@@ -18,16 +18,16 @@ const THROTTLES = new Set(['Throttle', 'PersistentThrottleLimit']);
 // классификации, даже если `@Throttle(` забыли поставить вовсе.
 const TRIGGERS = new RegExp(
   [
-    '\\bverifyCode\\(', // проверка TOTP-кода (challenge)
-    '\\bassertSourceTotp\\(', // TOTP исходного аккаунта (merge)
-    '\\bconfirmSetup\\(', // подтверждение настройки 2FA кодом (2fa/enable)
-    '\\bregenerateRecoveryCodes\\(', // код TOTP за новые резервные коды
-    '\\btotp\\.disable\\(', // код TOTP за отключение 2FA (2fa/disable)
-    '\\bconsumeEmailToken\\(', // погашение токена из письма (перебираемая строка)
-    '\\.approve\\(',
+    '\\bverifyCode\\s*\\(', // проверка TOTP-кода (challenge)
+    '\\bassertSourceTotp\\s*\\(', // TOTP исходного аккаунта (merge)
+    '\\bconfirmSetup\\s*\\(', // подтверждение настройки 2FA кодом (2fa/enable)
+    '\\bregenerateRecoveryCodes\\s*\\(', // код TOTP за новые резервные коды
+    '\\btotp\\s*\\??\\.\\s*disable\\s*\\(', // код TOTP за отключение 2FA (2fa/disable)
+    '\\bconsumeEmailToken\\s*\\(', // погашение токена из письма (перебираемая строка)
+    '\\.approve\\s*\\(',
     '\\bapproveLogin',
-    '\\.deny\\(',
-    '\\.submit\\(',
+    '\\.deny\\s*\\(',
+    '\\.submit\\s*\\(',
   ].join('|'),
 );
 
@@ -186,6 +186,6 @@ export function parseControllerFile(raw) {
     else i = statementEnd(src, i);
     decs = [];
   }
-  const expected = (src.match(/@(?:Get|Post|Patch|Put|Delete)\(/g) ?? []).length;
+  const expected = (src.match(/@(?:Get|Post|Patch|Put|Delete)\s*\(/g) ?? []).length;
   return { handlers, expected };
 }
