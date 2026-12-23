@@ -32,7 +32,6 @@ export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Pr
     phase, setPhase,
     answers,
     page,
-    slideKey, slideDir,
     history,
     hasProgress,
     inactiveExpanded, setInactiveExpanded,
@@ -51,8 +50,6 @@ export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Pr
     return (
       <FocusTrap label="Тест схем"><YsqQuestion
         page={page}
-        slideKey={slideKey}
-        slideDir={slideDir}
         answer={answers[page]}
         onSelect={(value) => selectAnswer(page, value)}
         onBack={handleBack}
