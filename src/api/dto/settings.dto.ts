@@ -12,6 +12,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
+import { ADDRESS_FORMS } from '../../notification/address-form';
 import { TIMEZONE_MAX_LENGTH } from '../../notification/notify-timezones';
 
 /**
@@ -81,7 +82,7 @@ export class UpdateSettingsDto {
   notifyPausedUntil?: null;
 
   @IsOptional()
-  @IsIn(['ty', 'vy'])
+  @IsIn(ADDRESS_FORMS)
   addressForm?: string;
 
   @IsOptional()

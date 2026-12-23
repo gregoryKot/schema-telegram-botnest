@@ -6,7 +6,7 @@ import { guardOverwrite } from '../utils/crypto-record';
 import { requireAffected } from '../utils/require-affected';
 import { clientModeMap, MODE_MAP_SCHEMA } from './client-mode-map';
 import { listClientMaps } from './client-map-visibility';
-import { normalizeModeMapKind } from './mode-map-kinds';
+import { CUSTOM_MODE_NODE_TYPES, normalizeModeMapKind } from './mode-map-kinds';
 import { MODE_MAP_LIST_SELECT, toModeMapListItem } from './mode-map-list';
 import { withoutPairIds } from './pair-ids';
 import { ModeMapDeniedError } from './therapy-errors';
@@ -142,17 +142,8 @@ export class ModeMapsService {
     therapistId: bigint,
     body: { name: string; emoji?: string; nodeType?: string },
   ) {
-    const allowed = [
-      'trigger',
-      'child',
-      'critic',
-      'coping',
-      'healthy',
-      'custom',
-    ];
-    const nodeType = allowed.includes(body.nodeType ?? '')
-      ? body.nodeType
-      : 'custom';
+    const nodeType =
+      CUSTOM_MODE_NODE_TYPES.find((t) => t === body.nodeType) ?? 'custom';
     const row = await this.prisma.therapistCustomMode.create({
       data: {
         therapistId,

@@ -81,7 +81,7 @@ describe('восстановление из бэкапа: backup-upload.sh → S
     psql(DB.src, `INSERT INTO "User" (id) VALUES (201), (202), (203), (204)`);
     psql(
       DB.src,
-      `INSERT INTO "HealthyAdultPost" (text, source) VALUES ('${MARKER}', 'restore-backup-spec')`,
+      `INSERT INTO "HealthyAdultPost" (text, source) VALUES ('${MARKER}', 'pool')`,
     );
     fake = await new FakeS3().start();
     dir = mkdtempSync(join(tmpdir(), 'restore-backup-'));
