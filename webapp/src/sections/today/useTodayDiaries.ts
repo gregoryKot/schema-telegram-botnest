@@ -15,20 +15,13 @@ interface DiariesState {
 const EMPTY: DiariesState = { feed: [], casesToday: 0, lastAt: null, modeEntries: [] };
 
 // Три дневника главной «Сегодня»: записи за сегодня для ленты, счётчики для
-// плиток. reloadDiaries перечитывает их после разбора, не сбрасывая профиль и
-// остальной экран в скелетон. Сбой источника — в reportClientError, экран
+// плиток. Перечитывание (reloadDiaries, refreshKey) держит прежние значения до
+// ответа: подписи плиток не гаснут после каждого закрытого листа. Сбой источника — в reportClientError, экран
 // остаётся с пустым состоянием.
 export function useTodayDiaries(refreshKey: number | undefined) {
   const [state, setState] = useState<DiariesState>(EMPTY);
   const [diariesLoaded, setDiariesLoaded] = useState(false);
   const [tick, setTick] = useState(0);
-
-  // Сброс в загрузку по refreshKey — прямо в рендере, не в эффекте.
-  const [seenRefresh, setSeenRefresh] = useState(refreshKey);
-  if (refreshKey !== seenRefresh) {
-    setSeenRefresh(refreshKey);
-    setDiariesLoaded(false);
-  }
 
   useEffect(() => {
     let ignore = false;

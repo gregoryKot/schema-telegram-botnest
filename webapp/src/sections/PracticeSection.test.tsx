@@ -198,6 +198,19 @@ describe('PracticeSection — баннер ближайшей сессии', () 
     }
   });
 
+  // Связь приезжает позже кадра: строка над кризисным путём сдвигала «Мне плохо» под пальцем.
+  it('строка встречи стоит ниже кризисного входа и не толкает его', async () => {
+    mockApi.getTherapyRelation.mockResolvedValue({
+      role: 'client', status: 'active', partnerName: 'Анна', partnerId: 1, code: 'x',
+      nextSession: `${todayStr()}T10:00`,
+    });
+    renderSection();
+
+    const line = await screen.findByText('● Сегодня встреча');
+    const sos = screen.getAllByText(/Мне плохо/);
+    for (const el of sos) expect(el.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('терапевт (role=therapist) не видит баннер сессии клиента', async () => {
     mockApi.getTherapyRelation.mockResolvedValue({
       role: 'therapist', status: 'active', partnerName: null, partnerId: null, code: 'x', nextSession: null,
