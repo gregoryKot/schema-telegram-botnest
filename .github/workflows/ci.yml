@@ -194,6 +194,10 @@ jobs:
       # таких тестов быть не должно, исторический долг зафиксирован в бейслайне.
       - run: node scripts/check-weak-assert-ratchet.mjs
         if: steps.scope.outputs.docs_only != 'true'
+      # Обходы типов и линтера (`as unknown as`, `!`, eslint-disable без причины)
+      # в не-тестовом коде — число не растёт (правило №9).
+      - run: node scripts/check-type-escape-ratchet.mjs
+        if: steps.scope.outputs.docs_only != 'true'
       # Храповик роботных конструкций (свип 2026-07, docs/VOICE.md): правила
       # голоса касались только статей, а «это не X, это Y», канцелярит и
       # слова-филлеры расползлись по всему user-facing тексту. Счётчик
