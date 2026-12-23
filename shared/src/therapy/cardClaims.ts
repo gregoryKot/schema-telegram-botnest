@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useAsyncData } from '../hooks/useAsyncData';
 
 // Сверка «Это тот же человек?»: код приглашения офлайн-карточки мог ввести кто угодно,
 // поэтому аккаунт подключается без её записей, а терапевт отвечает плашкой над списком. «Да» — задания, заметки, карты режимов и концептуализация
@@ -48,26 +49,24 @@ export function afterResolve(
 }
 
 /**
- * `claims`: undefined — грузится, null — не загрузилось (сбой ≠ пусто),
- * массив — сверки. `busy`/`failed` — ключ плашки (cardClaimKey), ответ по
- * которой в пути или не прошёл; после сбоя список перечитывается: на сверку
- * могли ответить с другого устройства. `onMerged` — после «Да» меняется
- * список клиентов (карточка исчезает, имя переезжает на аккаунт).
+ * `claims`: undefined — грузится, null — не загрузилось, массив — сверки; `busy`/`failed` — ключ
+ * плашки. `onMerged` — после «Да» меняется список клиентов.
  */
 export function useCardClaims(api: CardClaimsApi, onMerged?: () => void) {
-  const [claims, setClaims] = useState<CardClaim[] | null | undefined>(
-    undefined,
-  );
   const [busy, setBusy] = useState<string | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
 
-  const reload = useCallback(() => {
-    Promise.resolve()
-      .then(() => api.getCardClaims())
-      .then(setClaims)
-      .catch(() => setClaims(null));
-  }, [api]);
-  useEffect(reload, [reload]);
+  const load = useCallback(
+    () => Promise.resolve().then(() => api.getCardClaims()),
+    [api],
+  );
+  const {
+    data,
+    failed: loadFailed,
+    setData: setClaims,
+    reload,
+  } = useAsyncData<CardClaim[] | undefined>(load, undefined);
+  const claims = loadFailed ? null : data;
 
   const resolve = async (claim: CardClaim, accept: boolean) => {
     setBusy(cardClaimKey(claim));
@@ -78,7 +77,7 @@ export function useCardClaims(api: CardClaimsApi, onMerged?: () => void) {
       if (accept) onMerged?.();
     } catch {
       setFailed(cardClaimKey(claim));
-      reload();
+      void reload();
     } finally {
       setBusy(null);
     }
