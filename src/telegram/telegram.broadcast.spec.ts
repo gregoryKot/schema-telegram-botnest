@@ -91,3 +91,25 @@ describe('describeBroadcastResult', () => {
     ).toBe('✅ Готово: 2 доставлено, 0 ошибок, 3 без чата в Telegram');
   });
 });
+
+describe('runBroadcast — курсор мимо «без чата»', () => {
+  it('пропущенный двигает курсор: досылка не считает его повторно', async () => {
+    const { deps, ids, chats } = setup(jest.fn().mockResolvedValue(undefined));
+    chats.delete('3');
+    const seen: [bigint, number][] = [];
+    await runBroadcast(
+      {
+        ...deps,
+        onProgress: async (cursor, r) => void seen.push([cursor, r.skipped]),
+      },
+      ids,
+      chats,
+      'привет',
+    );
+    expect(seen).toEqual([
+      [1n, 0],
+      [2n, 0],
+      [3n, 1],
+    ]);
+  });
+});

@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { UserPhraseCheck } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { createOnce } from '../utils/create-once';
+import { deleteOwned } from '../utils/require-affected';
 import { encrypt, decrypt } from '../utils/crypto';
 import { isPhraseMarkId, type PhraseMarkId } from './phrase-check.constants';
 
@@ -80,6 +81,6 @@ export class PhraseCheckService {
   }
 
   async deletePhraseCheck(userId: bigint, id: number) {
-    return this.prisma.userPhraseCheck.deleteMany({ where: { id, userId } });
+    return deleteOwned(this.prisma.userPhraseCheck, id, userId);
   }
 }

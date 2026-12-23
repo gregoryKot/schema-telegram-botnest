@@ -18,7 +18,7 @@ export interface BroadcastDeps {
   accountService: Pick<AccountService, 'markUserBlocked'>;
   logger: Logger;
   pace?: PaceOptions;
-  /** После каждого адресата с чатом: курсор (его userId) и счёт на сейчас. */
+  /** После каждого адресата (и пропущенного): его userId и счёт на сейчас. */
   onProgress?: (cursor: bigint, r: BroadcastResult) => Promise<unknown>;
 }
 
@@ -47,6 +47,8 @@ export async function runBroadcast(
     const chatId = chatIds.get(uid.toString());
     if (chatId === undefined) {
       r.skipped++;
+      // Курсор идёт и мимо «без чата», иначе досылка посчитает его повторно.
+      await deps.onProgress?.(uid, r);
       continue;
     }
     try {

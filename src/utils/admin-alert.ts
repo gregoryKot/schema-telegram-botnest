@@ -3,6 +3,7 @@
 // Ничего не бросает и не логирует уровнем error — он вернулся бы через
 // AlertLogger в этот же фолбэк. Итог письма — в alert-email-health.ts.
 // Env: BOT_TOKEN, ADMIN_ID · ключи Postbox (infra/postbox-mail.ts), ADMIN_EMAIL
+import { Logger } from '@nestjs/common';
 import {
   noteAlertEmailError,
   noteAlertEmailResponse,
@@ -51,7 +52,9 @@ async function sendTelegram(text: string): Promise<boolean> {
     // 429 — ожидание retry_after и один повтор; дольше бюджета — письмо.
     await sendOnce(() => postMessage(token, chatId, text));
     return true;
-  } catch {
+  } catch (e) {
+    // warn, не error: error вернулся бы через AlertLogger сюда же.
+    new Logger('AdminAlert').warn(`Telegram: ${(e as Error).message}`);
     return false;
   }
 }

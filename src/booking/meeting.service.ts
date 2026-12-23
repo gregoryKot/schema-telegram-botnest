@@ -2,9 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { requestZoomToken } from './zoom-token';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service';
-import { SessionType } from '@prisma/client';
+import { Prisma, SessionType } from '@prisma/client';
 import { encrypt } from '../utils/crypto';
 import { clientKey } from './client-key';
+import { lockClientMeeting, MEETING_TX } from './client-meeting-lock';
 import { findClientMeeting, hasClientMeeting } from './client-meeting-lookup';
 import { jitsiRoom, readRoomUrl, reuseClientRoom } from './meeting-jitsi';
 import type { MeetingLink } from './meeting-link';
@@ -78,8 +79,18 @@ export class MeetingService {
   /** This client's personal meeting link, created on first session; `replaced` — the old room was swapped. */
   async createMeeting(b: MeetingTarget): Promise<MeetingLink> {
     if (this.staticUrl) return { url: this.staticUrl, replaced: false };
+    return this.prisma.$transaction(async (tx) => {
+      await lockClientMeeting(tx, b.clientContact);
+      return this.roomFor(tx, b);
+    }, MEETING_TX);
+  }
 
-    const existing = await findClientMeeting(this.prisma, b.clientContact);
+  /** Под локом клиента: все запросы — через `db` этой транзакции. */
+  private async roomFor(
+    db: Prisma.TransactionClient,
+    b: MeetingTarget,
+  ): Promise<MeetingLink> {
+    const existing = await findClientMeeting(db, b.clientContact);
     if (existing) {
       const key = existing.clientKey;
       // meetingUrl в БД зашифрован (D-9, аудит 2026-10: `?pwd=` пускает в
@@ -97,7 +108,7 @@ export class MeetingService {
           return null;
         });
         if (z) {
-          await this.prisma.clientMeeting.update({
+          await db.clientMeeting.update({
             where: { clientKey: key },
             data: { meetingUrl: encrypt(z.url) ?? z.url, zoomMeetingId: z.id },
           });
@@ -105,7 +116,7 @@ export class MeetingService {
           return { url: z.url, replaced: true };
         }
       }
-      return reuseClientRoom(this.prisma, this.logger, existing);
+      return reuseClientRoom(db, this.logger, existing);
     }
 
     if (!this.zoomEnabled)
@@ -123,7 +134,7 @@ export class MeetingService {
 
     const meetingUrl = zoom?.url ?? jitsiRoom();
     const key = clientKey(b.clientContact);
-    await this.prisma.clientMeeting.create({
+    await db.clientMeeting.create({
       data: {
         clientKey: key,
         meetingUrl: encrypt(meetingUrl) ?? meetingUrl,
