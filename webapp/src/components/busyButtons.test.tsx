@@ -53,5 +53,5 @@ describe('aria-busy у занятой контурной кнопки', () => {
 });
 
 function ysqProps(): Parameters<typeof YsqQuestion>[0] {
-  return { page: 0, slideKey: 0, slideDir: 'forward', answer: 0, onSelect: vi.fn(), onBack: vi.fn(), onClose: vi.fn() };
+  return { page: 0, answer: 0, onSelect: vi.fn(), onBack: vi.fn(), onClose: vi.fn() };
 }
