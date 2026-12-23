@@ -29,7 +29,7 @@
 /* ── Герой: текст слева, картинка справа ────────────────────────────────── */
 .pp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
 .pp-hero-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.pp-hero-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.1; color: var(--text); }
+.pp-hero-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.1; color: var(--text); text-wrap: balance; }
 .pp-hero-text { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--text-sub); }
 
 /* ── Заголовок + картинка в строке (лист, шаг, шапка): заголовок сжимается, картинка — нет.
