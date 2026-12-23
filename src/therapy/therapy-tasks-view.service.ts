@@ -6,11 +6,12 @@ import { TherapyTasksService } from './therapy-tasks.service';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { tracksStreakProgress } from './streak-window';
 import { closeExpiredStreaks } from './streak-expire';
+import { streakProgressMany } from './streak-progress-many';
 import { taskView } from './task-view';
+import { assignedTasks, diaryCount } from './therapy-tasks-view.queries';
 
-// Терапевтский обзор задач одного клиента. Стрик-прогресс не пересчитывается заново — берётся из
-// TherapyTasksService.getStreakProgress (та же формула, что и в /tasks
-// самого клиента), просроченную серию закрывает тот же streak-expire.ts.
+// Терапевтский обзор задач одного клиента. Прогресс серии — streak-progress.ts
+// (та же формула, что и в /tasks клиента), просрочку закрывает streak-expire.ts.
 @Injectable()
 export class TherapyTasksViewService {
   constructor(
@@ -30,10 +31,7 @@ export class TherapyTasksViewService {
       throw e;
     }
     if (clientId < 0n) {
-      const tasks = await this.prisma.userTask.findMany({
-        where: { userId: clientId, assignedBy: therapistId },
-        orderBy: { createdAt: 'desc' },
-      });
+      const tasks = await assignedTasks(this.prisma, therapistId, clientId);
       return tasks.map((task) => ({
         ...taskView(task),
         text: decrypt(task.text) ?? task.text,
@@ -47,44 +45,33 @@ export class TherapyTasksViewService {
     const today = localDate(tz, now);
     const startOfDay = localMidnightUTC(today, tz);
 
-    const rows = await this.prisma.userTask.findMany({
-      where: { userId: uid, assignedBy: therapistId },
-      orderBy: { createdAt: 'desc' },
-    });
+    const rows = await assignedTasks(this.prisma, therapistId, uid);
     const tasks = await closeExpiredStreaks(this.prisma, rows, tz, now);
 
-    return Promise.all(
-      tasks.map(async (task) => {
-        let doneToday: boolean | undefined;
-        let progress: number | undefined;
-        if (task.type === 'tracker_streak') {
-          doneToday = await this.prisma.rating
-            .count({ where: { userId: uid, date: today } })
-            .then((c) => c > 0);
-        } else if (task.type === 'diary_streak') {
-          const [s, m, g] = await Promise.all([
-            this.prisma.schemaDiaryEntry.count({
-              where: { userId: uid, createdAt: { gte: startOfDay } },
-            }),
-            this.prisma.modeDiaryEntry.count({
-              where: { userId: uid, createdAt: { gte: startOfDay } },
-            }),
-            this.prisma.gratitudeDiaryEntry.count({
-              where: { userId: uid, date: today },
-            }),
-          ]);
-          doneToday = s + m + g > 0;
-        }
-        if (tracksStreakProgress(task)) {
-          progress = await this.tasksService.getStreakProgress(uid, task, tz);
-        }
-        return {
-          ...taskView(task),
-          text: decrypt(task.text) ?? task.text,
-          doneToday,
-          progress,
-        };
-      }),
-    );
+    // Отметки за сегодня и прогресс серий — общими запросами на все задания.
+    const types = new Set(tasks.map((t) => t.type));
+    const tracked = tasks.filter(tracksStreakProgress);
+    const [trackerToday, diaryToday, progress] = await Promise.all([
+      types.has('tracker_streak')
+        ? this.prisma.rating.count({ where: { userId: uid, date: today } })
+        : 0,
+      types.has('diary_streak')
+        ? diaryCount(this.prisma, uid, today, startOfDay)
+        : 0,
+      streakProgressMany(this.prisma, uid, tracked, tz),
+    ]);
+    const progressById = new Map(tracked.map((t, i) => [t.id, progress[i]]));
+
+    return tasks.map((task) => ({
+      ...taskView(task),
+      text: decrypt(task.text) ?? task.text,
+      doneToday:
+        task.type === 'tracker_streak'
+          ? trackerToday > 0
+          : task.type === 'diary_streak'
+            ? diaryToday > 0
+            : undefined,
+      progress: progressById.get(task.id),
+    }));
   }
 }
