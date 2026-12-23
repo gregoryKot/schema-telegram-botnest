@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 // ENCRYPTION_KEY выставляется ДО импорта сервиса: crypto.ts читает ключ при
 // первом require, а без ключа encrypt() отдаёт текст как есть (dev-режим) —
 // и проверка «в БД не лежит открытый текст» проходила бы вхолостую.
@@ -210,7 +211,11 @@ describe('PhraseCheckService', () => {
     });
 
     expect(await service.getPhraseChecks(USER)).toEqual([]);
-    expect((await service.deletePhraseCheck(USER, foreign.id)).count).toBe(0);
+    for (const id of [foreign.id, 999999]) {
+      await expect(service.deletePhraseCheck(USER, id)).rejects.toThrow(
+        NotFoundException,
+      );
+    }
     expect((await service.getPhraseChecks(OTHER))[0].phrase).toBe(
       'чужая фраза',
     );

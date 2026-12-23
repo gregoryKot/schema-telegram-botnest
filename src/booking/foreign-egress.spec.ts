@@ -16,6 +16,7 @@ import {
   ownerEventFor,
 } from './caldav-owner-event';
 import type { PlainBooking } from './booking-notify.service';
+import { withAdvisoryTx } from '../test-support/fake-advisory-tx';
 
 const SECRETS = {
   name: 'Евлампия Узнаваемая-Фамилия',
@@ -116,7 +117,7 @@ function makeDeps() {
   return {
     deps: {
       prisma: prisma as never,
-      meeting: new MeetingService(prisma as never, config),
+      meeting: new MeetingService(withAdvisoryTx(prisma) as never, config),
       calDav: new CalDavService(config),
       notifyAdminBoth,
     },
