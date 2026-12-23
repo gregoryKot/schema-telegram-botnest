@@ -6,7 +6,7 @@ import type { ClientConceptState } from './clientConceptContext';
 import { announceConceptAppended } from './conceptAppendedEvent';
 import type { BackSyncStatus } from './conceptSyncContext';
 import { EMPTY_CANVAS, appendBody, keepOnCanvas, unionCanvas, type CanvasConcept, type ConceptResponse } from './conceptSync';
-
+import { CONCEPT_SYNC_FROM_MAP_EVENT } from '../../../../shared/src/share/analytics';
 /** Пауза перед записью: фигура из палитры и линия к ней следом уходят одним запросом. */
 export const BACK_SYNC_DELAY_MS = 800;
 const SECTION = 'therapist.modeMap';
@@ -56,7 +56,7 @@ export function useAppendQueue(live: RefObject<AppendLive>) {
         announceConceptAppended({ clientId: id, concept: saved });
         setLastAdded(body);
         setStatus((st) => (st === 'sending' ? 'idle' : st));
-        api.trackEvent('concept_sync_from_map'); // литералом — для трипваера analytics-sync; константа сверяется в useConceptSync.test
+        api.trackEvent(CONCEPT_SYNC_FROM_MAP_EVENT);
       })
       .catch((e: unknown) => {
         pending.current = unionCanvas(pending.current, kept);

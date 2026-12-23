@@ -136,9 +136,9 @@ export type ProfilePatternKind = 'schema' | 'mode';
 export const DIARY_JUMP_EVENT = 'diary_jump';
 export type DiaryJumpTarget = 'pattern' | 'tracker' | 'case';
 
-// Графическая концептуализация в кабинете терапевта. Без меты (правило №7); имя в api.trackEvent — строковым литералом,
-// так их видит трипваер analytics-sync. Смысл и место каждого — allow-list src/analytics/concept-events.constants.ts.
-// Первые три (схема случая, связи режима, тексты схемы) шлёт useConceptGraphTracking, константы сверяет тест хука.
+// Графическая концептуализация в кабинете терапевта. Без меты (правило №7); имя в api.trackEvent — константой.
+// Смысл и место каждого — allow-list src/analytics/concept-events.constants.ts.
+// Первые три (схема случая, связи режима, тексты схемы) шлёт useConceptGraphTracking.
 export const CONCEPT_GRAPH_OPEN_EVENT = 'concept_graph_open';
 export const CONCEPT_MODE_LINKED_EVENT = 'concept_mode_linked';
 export const CONCEPT_SCHEMA_LINKED_EVENT = 'concept_schema_linked';
@@ -171,20 +171,16 @@ export const CLIENT_CONCEPT_OPENED_EVENT = 'client_concept_opened';
 export const CABINET_SCREEN_SHARE_ON_EVENT = 'cabinet_screen_share_on';
 // Вид «Бывшие клиенты» в кабинете терапевта (записи об ушедших клиентах, только чтение): открыл список. Без меты (правило №7).
 export const CABINET_FORMER_CLIENTS_OPEN_EVENT = 'cabinet_former_clients_open';
-export * from './analyticsCabinetGuide'; // «Справочник» терапевта: cabinet_guide_*
-export * from './loginConfirmAnalytics'; // сверка входа /auth/confirm: login_confirm_*
 
 // Запись клиента из приложения (#546): открыл лист «Записаться на сессию» из «Мой терапевт», без меты; шлётся
-// литералом из ClientBookingSheet (его видит analytics-sync). Созданную бронь (`client_booking_created`) пишет
+// из ClientBookingSheet. Созданную бронь (`client_booking_created`) пишет
 // сервер. Allow-list — src/analytics/client-booking-events.constants.ts.
 export const CLIENT_BOOKING_OPENED_EVENT = 'client_booking_opened';
 
 // ── Разбор случая («Что это было») ─────────────────────────────────────────
 // Новая точка входа: человек за три минуты разбирает один случай и получает
 // первую запись дневника, приметы для карточки и метку на карте себя.
-// Имена событий шлются строковыми литералами из компонентов потока — так их
-// видит спека синхронизации (src/security/analytics-sync.invariants.spec.ts);
-// здесь живут типы меты. Парный allow-list и санитайзер —
+// Здесь живут имена и типы меты. Парный allow-list и санитайзер —
 // src/analytics/case-steps.constants.ts и src/api/analytics-meta.sanitize-case.ts.
 //
 // Свободного текста в мете нет по построению: сцена, имя режима и «своё…»
@@ -201,7 +197,7 @@ export interface CaseNeedTrackerMeta {
   needId: string;
 }
 
-/** Переход-мост «Карты себя»: meta.to. Шлётся литералом api.trackEvent('self_map_link', { to }). */
+/** Переход-мост «Карты себя»: meta.to. */
 export const SELF_MAP_LINK_EVENT = 'self_map_link';
 export type SelfMapLinkTarget =
   'mode' | 'schema' | 'patterns' | 'ysq_test' | 'map';
