@@ -3666,7 +3666,7 @@
   "webapp/src/hooks/historySheetStack.ts": 42,
   "webapp/src/hooks/keyboardSettled.ts": 46,
   "webapp/src/hooks/openSheets.ts": 40,
-  "webapp/src/hooks/ScrollLock.tsx": 31,
+  "webapp/src/hooks/ScrollLock.tsx": 34,
   "webapp/src/hooks/ScrollToTop.tsx": 19,
   "webapp/src/hooks/shellLoading.ts": 31,
   "webapp/src/hooks/shouldResetScroll.ts": 7,
