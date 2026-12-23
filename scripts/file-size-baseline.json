@@ -1436,7 +1436,7 @@
   "src/auth/providers/telegram.provider.ts": 13,
   "src/auth/providers/types.ts": 30,
   "src/auth/providers/vk-state.ts": 13,
-  "src/auth/providers/vk.provider.ts": 146,
+  "src/auth/providers/vk.provider.ts": 122,
   "src/auth/providers/yandex.provider.ts": 155,
   "src/auth/refresh-cookie.ts": 47,
   "src/auth/refresh-issue.ts": 138,
