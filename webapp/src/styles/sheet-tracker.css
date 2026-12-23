@@ -12,6 +12,8 @@
   position: fixed; inset: 0; z-index: 80; background: var(--bg);
   display: flex; flex-direction: column; overflow: hidden;
 }
+/* Мягкий вход (hooks/openSheets: sheetEnter); backwards — transform не остаётся и не ломает fixed внутри. */
+.tk2-overlay[data-enter] { animation: slide-up var(--dur-fade) var(--ease-out) backwards; }
 /* Телефон: корень листа не уходит под статус-бар установленного приложения (#902, --safe-top в index.css). */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .tk2-overlay { padding-top: var(--safe-top); } }
 /* Боковая колонка листа потребности из библиотеки (NeedDetailSheet, need-detail.css). */

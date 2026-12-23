@@ -1,0 +1,6 @@
+{
+  "source": "VK ID, POST https://id.vk.com/oauth2/auth с заведомо неверными code и device_id",
+  "recordedAt": "2026-12-23",
+  "how": "записано живым curl из сессии агента (client_id приложения сайта, code/device_id/state = «invalid»): HTTP 200, отказ в теле",
+  "redacted": "ничего: в запросе заглушки, в ответе секретов и персональных данных нет"
+}

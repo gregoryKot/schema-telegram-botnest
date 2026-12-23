@@ -22,6 +22,8 @@
   position: fixed; inset: 0; z-index: 200; background: var(--bg); color: var(--text);
   overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
+/* Мягкий вход (hooks/openSheets: sheetEnter); backwards — transform не остаётся и не ломает fixed внутри. */
+.ex2-screen[data-enter] { animation: slide-up var(--dur-fade) var(--ease-out) backwards; }
 /* Шапка — общая .ds-sheet-head/.ds-back из cabinet.css (#906); здесь только
    липкость и отступ под статус-бар. */
 .ex2-top { position: sticky; top: 0; z-index: 2; }
