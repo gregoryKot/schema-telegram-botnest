@@ -3,6 +3,7 @@
 // обхода оставлял хвост пользователей без напоминаний на сутки, а проба
 // аренд видела «свежо». Шов с живой базой — test/midnight-planner-resume.e2e-spec.ts.
 import { MidnightPlanner } from './telegram.midnight-planner';
+import { CHUNK_SIZE } from './telegram.midnight-chunks';
 import {
   catchUpClaimWindowMs,
   RESUME_WINDOW_MS,
@@ -29,6 +30,7 @@ function make(
   };
   const planner = {
     planDay: opts.planDay ?? jest.fn().mockResolvedValue(undefined),
+    chunkReads: jest.fn(),
   };
   const leases = {
     claimRun: jest.fn().mockResolvedValue(opts.claimRun ?? true),
@@ -41,6 +43,22 @@ function make(
 }
 
 describe('MidnightPlanner.run', () => {
+  it('чтения берутся пачкой: свой набор на каждые CHUNK_SIZE человек', async () => {
+    const users = Array.from({ length: CHUNK_SIZE * 2 + 1 }, (_, i) => ({
+      id: BigInt(i + 1),
+    }));
+    const { mp, planner } = make({ users });
+    planner.chunkReads.mockImplementation((chunk: unknown[]) => chunk.length);
+    const runAt = new Date();
+    await mp.run(runAt);
+    expect(planner.chunkReads.mock.calls.map((c) => c[0].length)).toEqual([
+      CHUNK_SIZE,
+      CHUNK_SIZE,
+      1,
+    ]);
+    expect(planner.planDay).toHaveBeenLastCalledWith(users.at(-1), runAt, 1);
+  });
+
   it('проходит всех, отмечает завершение тем же runAt и пишет «M из N»', async () => {
     const { mp, users, planner, leases, logger } = make();
     await mp.run(RUN_AT);

@@ -1,14 +1,13 @@
 import type { Logger } from '@nestjs/common';
 import type { AccountService } from '../bot/account.service';
-import type { NotificationPlannerService } from '../notification/notification.planner.service';
+import { chunkedPlanDay, type WalkPlanner } from './telegram.midnight-chunks';
 import type { CronLeaderService } from '../infra/cron-leader.service';
 import {
   catchUpClaimWindowMs,
   RESUME_WINDOW_MS,
 } from './telegram.midnight-lease';
 
-// Полуночный обход пользователей. Крон с арендой — в
-// TelegramScheduleService.scheduleDailyReminders (сервис на потолке размера).
+// Полуночный обход; крон с арендой — TelegramScheduleService.scheduleDailyReminders.
 // Аренда `midnightPlanner` берётся ДО цикла; деплой посреди обхода обрывал хвост
 // до следующей полуночи (аудит 2026-10). Поэтому: прогон, дошедший до конца,
 // отмечается `finishRun` (cron-run-done.ts); старт процесса доделывает
@@ -23,7 +22,7 @@ export class MidnightPlanner {
 
   constructor(
     private readonly accounts: Pick<AccountService, 'getAllUsersWithSettings'>,
-    private readonly planner: Pick<NotificationPlannerService, 'planDay'>,
+    private readonly planner: WalkPlanner,
     private readonly leases: Pick<
       CronLeaderService,
       'claimRun' | 'finishRun' | 'unfinishedRun'
@@ -50,6 +49,7 @@ export class MidnightPlanner {
     const users = await this.accounts.getAllUsersWithSettings();
     this.logger.log(`Midnight planner: ${users.length} users`);
     let failed = 0;
+    const plan = chunkedPlanDay(this.planner, users, runAt);
     for (const [i, user] of users.entries()) {
       // Дальше каждый planDay упал бы в закрытый пул с error на человека.
       // Выходим без отметки о завершении — остаток доделает следующий старт.
@@ -60,7 +60,7 @@ export class MidnightPlanner {
         return;
       }
       try {
-        await this.planner.planDay(user, runAt);
+        await plan(user, i);
       } catch (err) {
         failed += 1;
         this.logger.error(`Midnight planner failed for userId=${user.id}`, err);
