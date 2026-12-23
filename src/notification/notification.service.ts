@@ -41,6 +41,23 @@ export class NotificationService {
     });
   }
 
+  /** `dedupe` — запрос с ключом повтора: такое же ждущее на тот же момент второй раз не ставится.
+   *  Два плана на один час — тоже одно напоминание: текст у него общий. */
+  async scheduleOnce(
+    userId: bigint,
+    type: NotificationType,
+    sendAt: Date,
+    dedupe: boolean,
+  ) {
+    const where = { userId, type, sendAt, sentAt: null, cancelledAt: null };
+    if (
+      dedupe &&
+      (await this.prisma.scheduledNotification.count({ where })) > 0
+    )
+      return;
+    await this.schedule(userId, type, sendAt);
+  }
+
   /** Снять стоящие этого типа и поставить новое — атомарно (replace-pending.ts). */
   replacePending(u: bigint, t: NotificationType, at: Date, payload?: object) {
     return replacePending(this.prisma, u, t, at, payload);

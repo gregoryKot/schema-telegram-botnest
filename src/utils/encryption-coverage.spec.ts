@@ -41,7 +41,7 @@ describe('Реестр шифрования ↔ schema.prisma', () => {
 
   it('sanity: парсер находит модели и текстовые поля', () => {
     expect(Object.keys(models).length).toBeGreaterThanOrEqual(35);
-    expect(models.UserLetter).toEqual(['text']);
+    expect(models.UserLetter).toEqual(['text', 'requestKey']);
   });
 
   it('каждое String/Json-поле классифицировано (enc или plain с причиной)', () => {

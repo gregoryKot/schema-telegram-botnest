@@ -13,6 +13,11 @@ function makeReq(userId = 1n) {
   return { webUser: { userId } } as any;
 }
 
+const savedPlan = () =>
+  jest.fn((_u: bigint, _n: string, _t: string, scheduledDate: string) =>
+    Promise.resolve({ id: 77, scheduledDate }),
+  ) as unknown as PracticesService['createPlan'];
+
 function makeController(
   overrides: {
     botService?: Partial<BotService>;
@@ -31,14 +36,14 @@ function makeController(
     addPractice: jest.fn().mockResolvedValue({ id: 1 }),
     deletePractice: jest.fn().mockResolvedValue(undefined),
     getPendingPlans: jest.fn().mockResolvedValue([]),
-    createPlan: jest.fn().mockResolvedValue({ id: 2 }),
+    createPlan: savedPlan(),
     checkinPlan: jest.fn().mockResolvedValue(undefined),
     deletePlan: jest.fn().mockResolvedValue(undefined),
     getPlanHistory: jest.fn().mockResolvedValue([]),
     ...overrides.practicesService,
   } as unknown as PracticesService;
   const notificationService = {
-    schedule: jest.fn().mockResolvedValue(undefined),
+    scheduleOnce: jest.fn().mockResolvedValue(undefined),
     ...overrides.notificationService,
   } as unknown as NotificationService;
   const controller = new PlansController(
@@ -121,14 +126,15 @@ describe('PlansController.createPlan', () => {
       'практика',
       expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
       undefined,
+      undefined,
     );
-    expect(notificationService.schedule).not.toHaveBeenCalled();
+    expect(notificationService.scheduleOnce).not.toHaveBeenCalled();
   });
 
   it('с reminderUtcHour — планирует уведомление без текста практики в очереди', async () => {
     const { controller, notificationService } = makeController({
       practicesService: {
-        createPlan: jest.fn().mockResolvedValue({ id: 77 }),
+        createPlan: savedPlan(),
       },
     });
     await controller.createPlan(makeReq(4n), {
@@ -136,10 +142,11 @@ describe('PlansController.createPlan', () => {
       practiceText: '  практика  ',
       reminderUtcHour: 9,
     });
-    expect(notificationService.schedule).toHaveBeenCalledWith(
+    expect(notificationService.scheduleOnce).toHaveBeenCalledWith(
       4n,
       'practice_reminder',
       expect.any(Date),
+      false,
     );
   });
 });
@@ -161,7 +168,7 @@ describe('PlansController.createPlan — напоминание в день пл
     return ctx.controller.createPlan(makeReq(4n), body).then(() => ctx);
   };
   const sentAt = (n: NotificationService) =>
-    ((n.schedule as jest.Mock).mock.calls[0][2] as Date).toISOString();
+    ((n.scheduleOnce as jest.Mock).mock.calls[0][2] as Date).toISOString();
 
   it.each([
     // 00:30 по Москве 8-го: план на 9-е, «Утром» — 9-го в 09:00 МСК
@@ -192,6 +199,7 @@ describe('PlansController.createPlan — напоминание в день пл
       'практика',
       '2026-11-09',
       utcHour,
+      undefined,
     );
   });
 
