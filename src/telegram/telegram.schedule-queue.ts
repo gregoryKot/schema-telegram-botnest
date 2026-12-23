@@ -85,7 +85,7 @@ export async function runProcessQueue(deps: QueueDeps): Promise<void> {
         step = await sendRowByTelegram(deps, notif, s, tick, left);
       // Ни подписки, ни Telegram — в MAX, если он есть.
       if (step === 'max')
-        step = await sendRowByMax(deps, notif, s, tick, left, nowhere);
+        step = await sendRowByMax(deps, notif, s, tick, left, nowhere, seen);
       if (step === 'done') continue;
       // Не ушло — отпускаем захват: повтор на следующем тике, а не через окно.
       await notificationService.releaseClaim(notif.id);

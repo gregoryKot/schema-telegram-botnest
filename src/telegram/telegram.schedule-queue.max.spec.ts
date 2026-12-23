@@ -154,4 +154,15 @@ describe('очередь: канал MAX', () => {
     expect(t.notificationService.markSent).not.toHaveBeenCalled();
     expect(t.d.accountService.markUserBlocked).not.toHaveBeenCalled();
   });
+
+  it('MAX не ответил вовремя — строка отправлена, повтора нет', async () => {
+    const max = jest
+      .fn()
+      .mockRejectedValue(new DOMException('timeout', 'TimeoutError'));
+    const t = deps(settings(), { max });
+    await runProcessQueue(t.d);
+    expect(t.notificationService.markSent).toHaveBeenCalledWith(1);
+    expect(t.notificationService.releaseClaim).not.toHaveBeenCalled();
+    expect(t.notificationService.cancelOne).not.toHaveBeenCalled();
+  });
 });
