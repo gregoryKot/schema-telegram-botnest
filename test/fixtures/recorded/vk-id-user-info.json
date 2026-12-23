@@ -1,0 +1,13 @@
+{
+  "user": {
+    "user_id": "1234567890",
+    "first_name": "Иван",
+    "last_name": "REDACTED",
+    "phone": "REDACTED",
+    "avatar": "https://example.com/avatar.png",
+    "email": "user@example.com",
+    "sex": 2,
+    "verified": false,
+    "birthday": "01.01.2000"
+  }
+}
