@@ -11,8 +11,8 @@ import { PayHero, PayLayout, PaySkeleton } from './subscribe/PayLayout';
 import { periodLabel } from './subscribe/subscribeDiscount';
 import { dropUrlParam } from '../utils/dropUrlParam';
 import { BackLabel } from '../components/NavGlyphs';
-
-const fmtDate = (iso: string) => new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+import { formatMoment } from '../../../shared/src/utils/dateText';
+const fmtDate = (iso: string) => formatMoment(new Date(iso), { day: 'numeric', month: 'long', year: 'numeric' });
 
 // Public subscription page (/subscribe). Handles the return from Robokassa
 // (?sub=ok|fail), the subscribe form, and management (?token=…).

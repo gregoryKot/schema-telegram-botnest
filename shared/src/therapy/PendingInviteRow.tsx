@@ -4,6 +4,7 @@ import { useCopyToClipboard } from '../utils/useCopyToClipboard';
 import { CopyFailedHint } from '../components/CopyFailedHint';
 import { inviteCodeStyle } from './InviteCodeBox';
 import type { TherapyInvite } from './therapyInvites';
+import { formatMoment } from '../utils/dateText';
 
 // Строка блока «Ждут подключения» (PendingInvitesList): кто приглашён, код,
 // до какого дня он действует, копирование кода и ссылки, отзыв с
@@ -15,7 +16,7 @@ const failedStyle = { ...muted, color: 'var(--accent-red)', marginTop: 6 };
 
 /** Момент окончания — в зоне читателя (правило №25): «до 2 ноября». */
 export function inviteExpiryLabel(expiresAt: string): string {
-  const day = new Date(expiresAt).toLocaleDateString('ru-RU', {
+  const day = formatMoment(new Date(expiresAt), {
     day: 'numeric',
     month: 'long',
   });

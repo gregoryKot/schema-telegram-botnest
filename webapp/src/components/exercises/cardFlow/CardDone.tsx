@@ -7,7 +7,7 @@ import type { Q } from '../flashcardQuestions';
 import { ExDonePage } from '../ExDonePage';
 import { splitDialogue, type CardSubject } from './cardEntities';
 import { CardDialogue } from './CardDialogue';
-
+import { formatMoment } from '../../../../../shared/src/utils/dateText';
 /** «Карточка сохранена»: лист «готово» (DoneSheet) на бумаге домена схемы или группы режима — знак
  *  с проросшим листом (Sprout, ENTITY_LOOK schema_card/mode_card); «Закрыть» — главная, «Изменить
  *  карточку» — тихая. Написанное — колонкой справа на ≥1024 (на телефоне под листом): голос и ответ
@@ -19,7 +19,7 @@ export function CardDone({ entity, subject, questions, data, onClose, onEdit }: 
   data: Record<string, string>; onClose: () => void; onEdit: () => void;
 }) {
   const { voice, healthy, rest } = splitDialogue(questions.map(q => ({ key: q.key, label: q.label, text: data[q.key] ?? '' })));
-  const date = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  const date = formatMoment(new Date(), { day: 'numeric', month: 'long' });
   const { look } = subject;
   const written = (voice || healthy || rest.length > 0) && (
     <>

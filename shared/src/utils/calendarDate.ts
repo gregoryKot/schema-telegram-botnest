@@ -16,6 +16,7 @@
 //
 // Момент времени остаётся моментом: его показывают в зоне читателя (её и
 // имеет в виду пользователь, когда смотрит «во сколько это было»).
+import { formatMoment } from './dateText';
 
 /** `YYYY-MM-DD` — календарный день без времени. */
 const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -81,10 +82,7 @@ export function formatDateString(
 ): string {
   const ms = dateStringMs(value);
   if (Number.isNaN(ms)) return '';
-  return new Date(ms).toLocaleDateString(locale, {
-    timeZone: zoneOf(value),
-    ...options,
-  });
+  return formatMoment(ms, { timeZone: zoneOf(value), ...options }, locale);
 }
 
 /** День, который сервер хранит полночью UTC в DateTime и отдаёт моментом

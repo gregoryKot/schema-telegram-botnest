@@ -9,8 +9,8 @@ import { BookingMeetingLink } from './BookingMeetingLink';
 import { needsConfirmFinish } from './confirmFinish';
 import { card, btn, btnGhost } from './shared';
 import { useSaveFeedback } from './useSaveFeedback';
-
-const fmtTime = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+import { formatMoment } from '../../../../shared/src/utils/dateText';
+const fmtTime = (at: Date) => formatMoment(at, { timeZone: 'Europe/Moscow', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 type Filter = 'upcoming' | 'cancelled' | 'past' | 'all';
 const FILTERS: { id: Filter; label: string }[] = [
@@ -50,7 +50,7 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
       {!failed && bookings?.map(b => (
         <div key={b.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--line)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', flexWrap: 'wrap' }}>
-            <strong style={{ color: 'var(--text)', fontSize: 14 }}>{fmtTime.format(new Date(b.startsAt))} МСК</strong>
+            <strong style={{ color: 'var(--text)', fontSize: 14 }}>{fmtTime(new Date(b.startsAt))} МСК</strong>
             <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 'var(--r-4)', background: statusBg(b.status), color: '#fff' }}>{statusLabel(b.status)}</span>
             <span className="u-flex1" />
             {b.status === 'HELD' && <button style={{ ...btn, padding: '5px 12px', fontSize: 13 }} onClick={() => act('Не удалось подтвердить запись', () => api.adminConfirm(adminKey, b.id))}>Подтвердить</button>}

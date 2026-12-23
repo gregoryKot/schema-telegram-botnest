@@ -6,7 +6,7 @@ import { ArticleEditor } from './ArticleEditor';
 import { HistoryConfirmDialog } from '../../components/HistoryConfirmDialog';
 import { useConfirmedAction } from '../../../../shared/src/hooks/useConfirmedAction';
 import { card, btn, btnGhost } from './shared';
-
+import { formatMoment } from '../../../../shared/src/utils/dateText';
 /** Articles admin tab: list with create/edit/delete, backed by the WYSIWYG editor. */
 export function ArticlesSection({ adminKey }: { adminKey: string }) {
   const [editing, setEditing] = useState<Article | 'new' | null>(null);
@@ -47,7 +47,7 @@ export function ArticlesSection({ adminKey }: { adminKey: string }) {
         <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)', padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
           <div className="u-flex1">
             <div style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600 }}>{a.title}</div>
-            <div style={{ color: 'var(--text-faint)', fontSize: 12 }}>/{a.slug} · {a.readMin} мин · {new Date(a.date).toLocaleDateString('ru')}</div>
+            <div style={{ color: 'var(--text-faint)', fontSize: 12 }}>/{a.slug} · {a.readMin} мин · {formatMoment(new Date(a.date), {}, 'ru')}</div>
           </div>
           <button style={{ ...btnGhost, padding: '5px 12px', fontSize: 13 }} onClick={() => setEditing(a)}>Редактировать</button>
           <button aria-label="Удалить статью" style={{ ...btnGhost, padding: '5px 12px', fontSize: 13, color: 'var(--accent-red)' }}

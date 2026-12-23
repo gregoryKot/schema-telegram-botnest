@@ -1,6 +1,7 @@
 import {
   SEARCH_PROBE_IDS, SOURCE_ENV, type AdminSearchEngines, type SearchSource, type SiteStats,
 } from '../../../../../shared/src/analytics/searchEngines';
+import { formatClock, formatMoment } from '../../../../../shared/src/utils/dateText';
 
 // Вкладка «Поиск и роботы»: что показать по снимку и пробам; сводка — в searchSummaryView.ts.
 
@@ -20,15 +21,13 @@ const PROBE_LABELS: Record<(typeof SEARCH_PROBE_IDS)[number], string> = {
 };
 
 const MSK = 'Europe/Moscow';
-const dateFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: MSK, day: 'numeric', month: 'long' });
-const timeFmt = new Intl.DateTimeFormat('ru-RU', { timeZone: MSK, hour: '2-digit', minute: '2-digit' });
 
 /** «4 декабря, 07:40» по Москве; дата и время отдельно — склейка ICU разная по версиям. */
 export function snapshotTime(iso: string): string {
   const d = new Date(iso);
-  return `${dateFmt.format(d)}, ${timeFmt.format(d)}`;
+  return `${formatMoment(d, { timeZone: MSK, day: 'numeric', month: 'long' })}, ${formatClock(d, MSK)}`;
 }
-export const probeTime = (ms: number) => timeFmt.format(new Date(ms));
+export const probeTime = (ms: number) => formatClock(new Date(ms), MSK);
 
 export type SourceView =
   | { kind: 'sites'; sites: SiteStats[] }
