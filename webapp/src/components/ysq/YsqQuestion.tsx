@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { ANSWER_LABELS, QUESTIONS, TOTAL_PAGES } from '../../hooks/useYsqTest';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { glue } from '../../../../shared/src/utils/typo';
+import { sheetEnter } from '../../hooks/openSheets';
 
 interface Props {
   page: number;
@@ -16,7 +17,7 @@ interface Props {
 export function YsqQuestion({ page, answer, onSelect, onBack, onClose }: Props) {
   const pct = ((page + 1) / TOTAL_PAGES) * 100;
   return (
-    <div className="ss-test" style={{ '--h': ENTITY_LOOK.ysq.hue } as CSSProperties}>
+    <div ref={sheetEnter} className="ss-test" style={{ '--h': ENTITY_LOOK.ysq.hue } as CSSProperties}>
       <div className="ss-test-head">
         <div className="ss-test-row">
           <span className="ds-label ss-test-count">Вопрос {page + 1} из {TOTAL_PAGES}</span>

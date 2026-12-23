@@ -17,6 +17,7 @@ import type { QuickTag } from './quickEntry/quickEntryModel';
 import '../../styles/sheet-tracker.css';
 import '../../styles/tracker-question.css';
 import '../../styles/quick-entry.css';
+import { sheetEnter } from '../../hooks/openSheets';
 
 interface Props {
   onClose: () => void;
@@ -71,7 +72,7 @@ export function QuickEntrySheet({ onClose, onSaved }: Props) {
   if (q.stage === 'mode') return <FocusTrap label="Дневник режимов"><ModeSelectScreen modeId="" crisis={crisis} onPick={q.saveMode} onBack={() => q.setStage('write')} /></FocusTrap>;
 
   return (
-    <div className="tk2-overlay qe-sheet" role="dialog" aria-modal="true" aria-label="Дневник">
+    <div ref={sheetEnter} className="tk2-overlay qe-sheet" role="dialog" aria-modal="true" aria-label="Дневник">
       <FocusTrap>
         {q.stage === 'write' && (
           <QuickWriteStep

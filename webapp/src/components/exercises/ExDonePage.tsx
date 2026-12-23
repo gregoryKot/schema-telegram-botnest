@@ -11,6 +11,7 @@ import { useExBackLabel } from './exBackLabel';
 import { SignArt } from '../art/SignArt';
 import { pressable } from '../../utils/a11y';
 import type { SignKey } from '../../../../shared/src/theme/entityLook';
+import { sheetEnter } from '../../hooks/openSheets';
 
 export function ExDonePage({ onBack, children, side, sideLabel }: {
   onBack: () => void;
@@ -21,7 +22,7 @@ export function ExDonePage({ onBack, children, side, sideLabel }: {
 }) {
   const backLabel = useExBackLabel();
   return (
-    <div className="ex2-screen">
+    <div ref={sheetEnter} className="ex2-screen">
       <ExBar onBack={onBack} label={backLabel} sticky />
       <div className={side ? 'ex2-done-page ex2-done-page--side' : 'ex2-done-page'}>
         <div className="ex2-done-main">{children}</div>
