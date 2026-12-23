@@ -92,36 +92,36 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
       aside={<BeliefHint key={step} hint={SIDE_HINTS[step]} />}
     >
       <div className="ex2-belief">
-        <BeliefProgress steps={STEPS} step={step} completed={completed} hue={HUE} onJump={goTo} />
-        {step === 0 && (<>
-          <DiaryStepQ title={tr('Запиши мысль, которую хочешь проверить', 'Запишите мысль, которую хотите проверить')} hint="Одно убеждение за раз. Та самая фраза, которая повторяется в голове." />
-          <LimitedTextarea aria-label="Убеждение" max={EXERCISE_TEXT_MAX} ref={beliefRef} className="ds-textarea sd-area" rows={3} value={belief}
-            onChange={(e) => setBelief(e.target.value)} placeholder="Например: я всегда всё порчу, меня никто не любит…" />
-          {detectCrisisAny(belief) && <CrisisCard surface="belief_check" />}
-          {foot(nextTo(1, 'Дальше · доказательства за', !belief.trim()))}
-        </>)}
-        {step === 1 && (<>
-          <DiaryStepQ title={quoted('Что подтверждает')} hint={tr('Записывай честно. У мысли есть причины: она выросла из настоящего опыта. Верна ли она сейчас, покажет следующий шаг.', 'Записывайте честно. У мысли есть причины: она выросла из настоящего опыта. Верна ли она сейчас, покажет следующий шаг.')} />
-          <EviList side="for" items={forList} setItems={setForList} input={forInput} onInput={setForInput} onAdd={addFor} placeholder="Добавить доказательство…" />
-          {detectCrisisAny(forInput, ...forList) && <CrisisCard surface="belief_check" />}
-          {foot(nextTo(2, 'Дальше · доказательства против', forList.length === 0 && !forInput.trim()), 0)}
-        </>)}
-        {step === 2 && (<>
-          <DiaryStepQ title={quoted('Что опровергает')} hint={tr('Вспомни факты, исключения, другие точки зрения. Что сказал бы хороший друг?', 'Вспомните факты, исключения, другие точки зрения. Что сказал бы хороший друг?')} />
-          <EviList side="against" items={againstList} setItems={setAgainstList} input={againstInput} onInput={setAgainstInput} onAdd={addAgainst} placeholder="Добавить контр-доказательство…" />
-          {detectCrisisAny(againstInput, ...againstList) && <CrisisCard surface="belief_check" />}
-          {foot(nextTo(3, 'Дальше · переформулировка', againstList.length === 0 && !againstInput.trim()), 1)}
-        </>)}
-        {step === 3 && (<>
-          <DiaryStepQ title="Как можно сформулировать точнее?" hint={tr('Не «всё хорошо». А: что из мысли правда, что преувеличено, и что ты на самом деле сейчас знаешь.', 'Не «всё хорошо». А: что из мысли правда, что преувеличено, и что вы на самом деле сейчас знаете.')} />
-          <BeliefRecap forList={forList} againstList={againstList} />
-          <LimitedTextarea aria-label="Переосмысленное убеждение" max={EXERCISE_TEXT_MAX} ref={reframeRef} className="ds-textarea ex2-reframe" rows={5} value={reframe}
-            onChange={(e) => setReframe(e.target.value)} placeholder="Иногда я действительно ошибаюсь, но это не значит что я всегда всё порчу…" />
-          {detectCrisisAny(reframe) && <CrisisCard surface="belief_check" />}
-          {saveError && <PaperAlert sign="scales" title={tr('Не удалось сохранить. Проверь связь и попробуй ещё раз.', 'Не удалось сохранить. Проверьте связь и попробуйте ещё раз.')} />}
-          {foot(<button className="ds-btn" disabled={!reframe.trim() || saving} onClick={saveAll}>{saving ? 'Сохраняю…' : <>Сохранить и закрыть <GlyphCheck /></>}</button>, 2)}
-        </>)}
-      </div>
+        <BeliefProgress steps={STEPS} step={step} completed={completed} hue={HUE} onJump={goTo} /><div className="ex2-belief-body step-in" key={step}>
+          {step === 0 && (<>
+            <DiaryStepQ title={tr('Запиши мысль, которую хочешь проверить', 'Запишите мысль, которую хотите проверить')} hint="Одно убеждение за раз. Та самая фраза, которая повторяется в голове." />
+            <LimitedTextarea aria-label="Убеждение" max={EXERCISE_TEXT_MAX} ref={beliefRef} className="ds-textarea sd-area" rows={3} value={belief}
+              onChange={(e) => setBelief(e.target.value)} placeholder="Например: я всегда всё порчу, меня никто не любит…" />
+            {detectCrisisAny(belief) && <CrisisCard surface="belief_check" />}
+            {foot(nextTo(1, 'Дальше · доказательства за', !belief.trim()))}
+          </>)}
+          {step === 1 && (<>
+            <DiaryStepQ title={quoted('Что подтверждает')} hint={tr('Записывай честно. У мысли есть причины: она выросла из настоящего опыта. Верна ли она сейчас, покажет следующий шаг.', 'Записывайте честно. У мысли есть причины: она выросла из настоящего опыта. Верна ли она сейчас, покажет следующий шаг.')} />
+            <EviList side="for" items={forList} setItems={setForList} input={forInput} onInput={setForInput} onAdd={addFor} placeholder="Добавить доказательство…" />
+            {detectCrisisAny(forInput, ...forList) && <CrisisCard surface="belief_check" />}
+            {foot(nextTo(2, 'Дальше · доказательства против', forList.length === 0 && !forInput.trim()), 0)}
+          </>)}
+          {step === 2 && (<>
+            <DiaryStepQ title={quoted('Что опровергает')} hint={tr('Вспомни факты, исключения, другие точки зрения. Что сказал бы хороший друг?', 'Вспомните факты, исключения, другие точки зрения. Что сказал бы хороший друг?')} />
+            <EviList side="against" items={againstList} setItems={setAgainstList} input={againstInput} onInput={setAgainstInput} onAdd={addAgainst} placeholder="Добавить контр-доказательство…" />
+            {detectCrisisAny(againstInput, ...againstList) && <CrisisCard surface="belief_check" />}
+            {foot(nextTo(3, 'Дальше · переформулировка', againstList.length === 0 && !againstInput.trim()), 1)}
+          </>)}
+          {step === 3 && (<>
+            <DiaryStepQ title="Как можно сформулировать точнее?" hint={tr('Не «всё хорошо». А: что из мысли правда, что преувеличено, и что ты на самом деле сейчас знаешь.', 'Не «всё хорошо». А: что из мысли правда, что преувеличено, и что вы на самом деле сейчас знаете.')} />
+            <BeliefRecap forList={forList} againstList={againstList} />
+            <LimitedTextarea aria-label="Переосмысленное убеждение" max={EXERCISE_TEXT_MAX} ref={reframeRef} className="ds-textarea ex2-reframe" rows={5} value={reframe}
+              onChange={(e) => setReframe(e.target.value)} placeholder="Иногда я действительно ошибаюсь, но это не значит что я всегда всё порчу…" />
+            {detectCrisisAny(reframe) && <CrisisCard surface="belief_check" />}
+            {saveError && <PaperAlert sign="scales" title={tr('Не удалось сохранить. Проверь связь и попробуй ещё раз.', 'Не удалось сохранить. Проверьте связь и попробуйте ещё раз.')} />}
+            {foot(<button className="ds-btn" disabled={!reframe.trim() || saving} onClick={saveAll}>{saving ? 'Сохраняю…' : <>Сохранить и закрыть <GlyphCheck /></>}</button>, 2)}
+          </>)}
+        </div></div>
     </ExScreen></FocusTrap>
   );
 }
