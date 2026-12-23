@@ -38,7 +38,7 @@ export function readRoomUrl(stored: string): string | null {
  * Нечитаемая заменяется так же, id её Zoom снимается (апгрейд Jitsi→Zoom повторим).
  */
 export async function reuseClientRoom(
-  prisma: PrismaService,
+  prisma: Pick<PrismaService, 'clientMeeting'>,
   logger: Logger,
   row: { clientKey: string; meetingUrl: string },
 ): Promise<MeetingLink> {

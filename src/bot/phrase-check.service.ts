@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { UserPhraseCheck } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { createOnce } from '../utils/create-once';
+import { deleteOwned } from '../utils/require-affected';
 import { encrypt, decrypt } from '../utils/crypto';
 import { isPhraseMarkId, type PhraseMarkId } from './phrase-check.constants';
 
@@ -26,9 +27,8 @@ const readPhraseCheck = (r: UserPhraseCheck) => ({
 // один файл» не означает «один файл на 13 доменов»).
 //
 // Свободный текст (phrase/rewrite) шифруется, как в остальных упражнениях.
-// marks — перечисление id примет: по правилу шифрования (CLAUDE.md) типы-
-// перечисления остаются открытыми, и только поэтому /stats умеет показать,
-// что люди в своих фразах замечают чаще.
+// marks — перечисление id примет: типы-перечисления не шифруются, поэтому
+// /stats умеет показать, что люди в своих фразах замечают чаще.
 @Injectable()
 export class PhraseCheckService {
   constructor(private readonly prisma: PrismaService) {}
@@ -80,6 +80,6 @@ export class PhraseCheckService {
   }
 
   async deletePhraseCheck(userId: bigint, id: number) {
-    return this.prisma.userPhraseCheck.deleteMany({ where: { id, userId } });
+    return deleteOwned(this.prisma.userPhraseCheck, id, userId);
   }
 }
