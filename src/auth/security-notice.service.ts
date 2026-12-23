@@ -1,8 +1,8 @@
 // Уведомление владельцу аккаунта о событии безопасности (S11/S12, аудит
 // 2026-11). Каналы — существующие, новых не заводим:
 //   - письмо через EmailService, если к аккаунту привязана почта;
-//   - очередь уведомлений (тип `security_notice`, без тихих часов), если у неё
-//     есть канал: push, Telegram или MAX (bot/notify-channel.ts, №4).
+//   - очередь (`security_notice`, без тихих часов): строка на каждый канал —
+//     push, Telegram, MAX (bot/notify-channel.pinned.ts).
 // Без каналов — только строка журнала безопасности у вызывающего. Не бросает.
 // Отвязанная почта тоже получает письмо (S12): иного сигнала у владельца нет.
 import { Injectable, Logger } from '@nestjs/common';
@@ -11,7 +11,7 @@ import { NotificationService } from '../notification/notification.service';
 import { normalizeAddressForm } from '../notification/address-form';
 import { EmailService } from './email.service';
 import { loadSendSettings } from '../bot/send-settings.load';
-import { notifyChannel } from '../bot/notify-channel';
+import { reachableChannels } from '../bot/notify-channel.pinned';
 import {
   securityNoticeText,
   type SecurityNotice,
@@ -78,11 +78,10 @@ export class SecurityNoticeService {
       for (const addr of to) jobs.push(this.email.send(addr, subject, body));
     }
     const route = settings.get(String(userId));
-    if (route && notifyChannel(route) !== null) {
+    for (const via of route ? reachableChannels(route) : []) {
+      const row = { ...notice, via };
       jobs.push(
-        this.notifications.schedule(userId, 'security_notice', new Date(), {
-          ...notice,
-        }),
+        this.notifications.schedule(userId, 'security_notice', new Date(), row),
       );
     }
     await Promise.all(jobs);
