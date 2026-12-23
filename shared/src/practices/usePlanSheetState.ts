@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CURATED } from './curated';
 import { savePracticeIcs, type PracticeIcsLink } from './savePracticeIcs';
 import { notifyReachable } from '../settings/notifyReach';
+import { usePracticeRemoval } from './usePracticeRemoval';
 
 export const REMINDER_OPTIONS: Array<{
   label: string;
@@ -78,8 +79,8 @@ export function usePlanSheetState(
   const [icsFailed, setIcsFailed] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
   const [phase, setPhase] = useState<'pick' | 'confirm'>('pick');
-  const [deletingIds, setDeletingIds] = useState<Set<number>>(new Set());
   const [practicesFailed, setPracticesFailed] = useState(false);
+  const added = useRef(new Set<string>()); // практика создана, план упал — повтор шлёт только план
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [notifyReach, setNotifyReach] = useState<boolean | null>(null); // U5: дойдёт ли напоминание; null — ещё не знаем
 
@@ -128,20 +129,9 @@ export function usePlanSheetState(
     setPhase('confirm');
   }
 
-  function handleDeletePractice(id: number) {
-    if (deletingIds.has(id)) return;
-    setDeletingIds((prev) => new Set([...prev, id]));
-    api
-      .deletePractice(id)
-      .then(() => setUserPractices((prev) => prev.filter((p) => p.id !== id)))
-      .catch(() =>
-        setDeletingIds((prev) => {
-          const s = new Set(prev);
-          s.delete(id);
-          return s;
-        }),
-      );
-  }
+  const removal = usePracticeRemoval(api.deletePractice, (id) =>
+    setUserPractices((prev) => prev.filter((p) => p.id !== id)),
+  );
 
   const { localHour } = REMINDER_OPTIONS[reminderIdx];
   async function handleSave() {
@@ -149,8 +139,10 @@ export function usePlanSheetState(
     if (!selectedText || saving || savedOk) return;
     setSaving(true);
     try {
-      if (!userPractices.some((p) => p.text === selectedText)) {
+      const own = userPractices.some((p) => p.text === selectedText);
+      if (!own && !added.current.has(selectedText)) {
         await api.addPractice(needId, selectedText);
+        added.current.add(selectedText);
       }
       // Час — по поясу человека: день и момент напоминания считает сервер.
       // Перевод в UTC здесь брал смещение «сейчас» и терял день (E11).
@@ -187,14 +179,13 @@ export function usePlanSheetState(
     savedOk,
     phase,
     setPhase,
-    deletingIds,
+    ...removal,
     practicesFailed,
     notifyReach,
     tzOffset, // ссылка «Google Календарь» ставит то же событие, что .ics
     allOptions,
     selectText,
     handleCustomSubmit,
-    handleDeletePractice,
     handleSave,
     handleIcsDownload,
   };
