@@ -56,6 +56,9 @@
   "src/bot/account.delete.ts": {
     "spec": "test/raw-sql-live-infra.e2e-spec.ts"
   },
+  "src/bot/active-days.ts": {
+    "spec": "test/raw-sql-live-streak-days.e2e-spec.ts"
+  },
   "src/bot/admin-stats.blocks.ts": {
     "spec": "test/raw-sql-live-admin-stats.e2e-spec.ts",
     "via": "src/bot/bot.admin-stats.service.ts"

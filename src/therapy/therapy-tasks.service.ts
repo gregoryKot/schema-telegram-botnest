@@ -4,7 +4,7 @@ import { NotificationService } from '../notification/notification.service';
 import { encrypt, decrypt } from '../utils/crypto';
 import { localDate, localMidnightUTC } from '../utils/tz';
 import { completeOfflineTask, deleteAssignedTask } from './assigned-task';
-import { streakProgress } from './streak-progress';
+import { streakProgressMany } from './streak-progress-many';
 import { tracksStreakProgress } from './streak-window';
 import { closeExpiredStreaks, isOpenTask } from './streak-expire';
 import { closeFilledStreaks, removeWithStreakRecount } from './streak-sync';
@@ -12,8 +12,7 @@ import { taskView } from './task-view';
 
 // Задачи пользователя (свои и назначенные терапевтом): создание, список,
 // завершение, стрик-прогресс и уведомление о назначении. Терапевтские
-// обзоры по всем/одному клиенту — в therapy-tasks-view.service.ts (он
-// зовёт getStreakProgress отсюда, не дублируя расчёт).
+// обзоры по всем/одному клиенту — в therapy-tasks-view.service.ts.
 @Injectable()
 export class TherapyTasksService {
   constructor(
@@ -84,25 +83,22 @@ export class TherapyTasksService {
       await closeExpiredStreaks(this.prisma, tasks, tz, now)
     ).filter(isOpenTask);
 
-    return Promise.all(
-      activeTasks.map(async (task) => {
-        const doneToday =
-          task.type === 'tracker_streak'
-            ? trackerToday > 0
-            : task.type === 'diary_streak'
-              ? diaryToday > 0
-              : undefined;
-        const progress = tracksStreakProgress(task)
-          ? await this.getStreakProgress(userId, task, tz)
-          : undefined;
-        return {
-          ...taskView(task),
-          text: decrypt(task.text) ?? task.text,
-          doneToday,
-          progress,
-        };
-      }),
-    );
+    // Прогресс всех серий — общими запросами, а не по запросу на задание.
+    const tracked = activeTasks.filter(tracksStreakProgress);
+    const progress = await streakProgressMany(this.prisma, uid, tracked, tz);
+    const progressById = new Map(tracked.map((t, i) => [t.id, progress[i]]));
+
+    return activeTasks.map((task) => ({
+      ...taskView(task),
+      text: decrypt(task.text) ?? task.text,
+      doneToday:
+        task.type === 'tracker_streak'
+          ? trackerToday > 0
+          : task.type === 'diary_streak'
+            ? diaryToday > 0
+            : undefined,
+      progress: progressById.get(task.id),
+    }));
   }
 
   async getTaskHistory(userId: bigint) {
@@ -168,15 +164,6 @@ export class TherapyTasksService {
       select: { notifyTimezone: true },
     });
     return settings?.notifyTimezone ?? 'Europe/Moscow';
-  }
-
-  /** Дни серии в её окне по календарю клиента (streak-progress.ts). */
-  getStreakProgress(
-    userId: bigint,
-    task: Parameters<typeof streakProgress>[2],
-    tz: string,
-  ): Promise<number> {
-    return streakProgress(this.prisma, userId, task, tz);
   }
 
   /** В очередь — только taskId: текст, потребность и срок в Telegram не уходят (РКН, #1135). */

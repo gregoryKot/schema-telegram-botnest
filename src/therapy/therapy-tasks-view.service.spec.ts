@@ -8,6 +8,7 @@
 import { TherapyTasksViewService } from './therapy-tasks-view.service';
 import { CLOSED_TASKS_LIMIT } from './therapy-tasks-view.queries';
 import { TherapyTasksService } from './therapy-tasks.service';
+import { streakProgress } from './streak-progress';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { encrypt } from '../utils/crypto';
 import { localDate } from '../utils/tz';
@@ -175,7 +176,7 @@ describe('TherapyTasksViewService.getTasksForClient — доступ по акт
     expect(result).toBeNull();
   });
 
-  it('с активной связью — возвращает задачи, расшифрованные, с прогрессом через TherapyTasksService.getStreakProgress', async () => {
+  it('с активной связью — возвращает задачи, расшифрованные, с прогрессом серии', async () => {
     const { service, relations, tasks, users, ratings } = makeService();
     relations.push({
       id: 1,
@@ -458,11 +459,7 @@ describe('TherapyTasksViewService.getTasksForClient — запросы не ра
     for (const row of list!) {
       const source = t.tasks.find((x) => x.id === row.id);
       expect(row.progress).toBe(
-        await t.tasksService.getStreakProgress(
-          CLIENT_A,
-          source,
-          'Europe/Moscow',
-        ),
+        await streakProgress(t.db, CLIENT_A, source, 'Europe/Moscow'),
       );
     }
   });

@@ -14,7 +14,7 @@
 
 import { withThrottleHit } from './fake-throttle-hit';
 import { makeFakeExecuteRaw } from './fake-cron-lease';
-import { makeFakeQueryRaw } from '../../src/test-support/fake-client-streaks';
+import { fakeQueryRawFor } from '../../src/test-support/fake-active-days';
 import { makeTable, withDefaults } from './fake-prisma-engine';
 import { makePathTables } from './fake-path-tables';
 import { withUserJoin } from './fake-user-join';
@@ -151,9 +151,9 @@ export function makeFakePrisma() {
       return Promise.all(fnOrArr);
     }),
     // Сырые запросы фейк эмулирует поштучно, почему не заглушкой — в шапках:
-    // аренда крона (fake-cron-lease.ts), стрик клиентов (fake-client-streaks.ts).
+    // аренда крона (fake-cron-lease.ts), стрик клиентов (fake-client-streaks.ts), дни серии (fake-active-days.ts).
     $executeRaw: makeFakeExecuteRaw(tables.cronLease._rows),
-    $queryRaw: withThrottleHit(makeFakeQueryRaw(() => tables.rating._rows)),
+    $queryRaw: withThrottleHit(fakeQueryRawFor(tables)),
   };
   return prisma;
 }
