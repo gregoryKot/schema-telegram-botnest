@@ -4,6 +4,7 @@
 // и превью ссылок скрипты не исполняют и одноразовый токен не забирают.
 // Вход по ссылке из письма отключён (решение владельца, ч. 10 ст. 8 149-ФЗ):
 // ответ с сессией или 2FA — не исход привязки, а «ссылка не годится».
+import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
 
 export type EmailConsumeOutcome = { kind: 'linked' } | { kind: 'error'; reason: string };
 
@@ -27,7 +28,7 @@ export async function consumeEmailToken(
 ): Promise<EmailConsumeOutcome> {
   let res: Response;
   try {
-    res = await fetch(`${apiBase}/api/auth/email/consume`, {
+    res = await fetchWithTimeout(`${apiBase}/api/auth/email/consume`, {
       method: 'POST',
       credentials: 'include',
       headers: {
@@ -37,7 +38,7 @@ export async function consumeEmailToken(
       body: JSON.stringify({ token }),
     });
   } catch {
-    return { kind: 'error', reason: NETWORK }; // запрос не дошёл: ссылка цела
+    return { kind: 'error', reason: NETWORK }; // сбой или таймаут: даём повторить (погашенная скажет «устарела»)
   }
   const body = (await res.json().catch(() => ({}))) as ConsumeBody;
   if (!res.ok) {

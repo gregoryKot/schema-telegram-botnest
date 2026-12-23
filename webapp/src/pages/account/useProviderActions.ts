@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
 import { useState } from 'react';
 import { API_BASE } from '../../utils/apiBase';
 import type { ProviderId } from './ProviderRows';
@@ -25,7 +26,7 @@ export function useProviderActions(
   const linkVia = async (path: string) => {
     setError(null);
     try {
-      const res = await stepUp((code) => fetch(`${API_BASE}/api/auth/link-token`, {
+      const res = await stepUp((code) => fetchWithTimeout(`${API_BASE}/api/auth/link-token`, {
         credentials: 'include', headers: { Authorization: `Bearer ${accessToken ?? ''}`, ...stepUpHeader(code) } }));
       if (!res) return;
       if (!res.ok) throw new Error((await readHumanError(res, LINK_FAILED)).message);
