@@ -53,9 +53,8 @@ const USER_ID_TABLES = [
  * Удаляет все строки, привязанные к переданным userId — по прямой колонке
  * userId (трекер/дневники/инструменты/YSQ), по паре (userId1/userId2) для
  * пар, по (therapistId/clientId) для therapy-контура, и сами User-строки
- * последними (после явной чистки non-FK таблиц therapy-контура — TherapistNote/
- * ClientConceptualization/ModeMap/TherapistCustomMode не имеют FK на User в
- * schema.prisma, каскад их не тронет).
+ * последними (после явной чистки therapy-контура: у его таблиц FK на User стоит
+ * только по therapistId, по clientId каскад их не тронет).
  */
 export async function cleanupOwnershipFixtures(
   // Фейк и реальный PrismaService структурно совпадают по нужным делегатам
