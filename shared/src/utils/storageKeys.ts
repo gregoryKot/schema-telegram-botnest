@@ -3,6 +3,7 @@
 // hooks/useYsqTest.ts (правка производительности удалённого мини-аппа 2026-08-22):
 // тот — барабан-реэкспорт вопросов/схем/скоринга, и импорт через него тянул
 // бы весь контент теста в любой чанк, откуда синхронно нужен этот ключ.
+import { readLocal, writeLocal } from './safeLocalStorage';
 export { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY } from '../hooks/ysqStorageKeys';
 export const MY_SCHEMA_IDS_KEY = 'my_schema_ids';
 export const MY_MODE_IDS_KEY = 'my_mode_ids';
@@ -14,10 +15,10 @@ export const MY_MODE_IDS_KEY = 'my_mode_ids';
 // новый общий модуль между ними заставлял сборщик дробить index на 14
 // лишних чанков (+13 КБ бандла, PR #939).
 export function cacheMySchemaIds(ids: string[]): void {
-  localStorage.setItem(MY_SCHEMA_IDS_KEY, JSON.stringify(ids));
+  writeLocal(MY_SCHEMA_IDS_KEY, JSON.stringify(ids));
 }
 export function cacheMyModeIds(ids: string[]): void {
-  localStorage.setItem(MY_MODE_IDS_KEY, JSON.stringify(ids));
+  writeLocal(MY_MODE_IDS_KEY, JSON.stringify(ids));
 }
 const isStringList = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === 'string');
@@ -81,5 +82,5 @@ export const BOOKING_TIME_ZONE_KEY = 'booking_time_zone';
 // Флаг стартового режима сайта: '1' — кабинет, '0' — клиент. Единственный писатель — webapp/src/components/appShell/therapistModeCache.ts; читает AccountPage.
 export const THERAPIST_MODE_KEY = 'therapist_mode';
 export function shouldShowChildhoodWheel(): boolean {
-  return !localStorage.getItem(CHILDHOOD_DONE_KEY);
+  return !readLocal(CHILDHOOD_DONE_KEY);
 }

@@ -1,3 +1,4 @@
+import { readLocal, removeLocal, writeLocal } from '../../../../shared/src/utils/safeLocalStorage';
 import { useSyncExternalStore } from 'react';
 
 // Режим «Показ экрана» в кабинете терапевта: пока он включён, сайдбар и «Перейти к…»
@@ -12,12 +13,12 @@ export const SCREEN_SHARE_KEY = 'cabinet_screen_share';
 const listeners = new Set<() => void>();
 
 export function readScreenShare(): boolean {
-  return localStorage.getItem(SCREEN_SHARE_KEY) === '1';
+  return readLocal(SCREEN_SHARE_KEY) === '1';
 }
 
 export function setScreenShare(on: boolean): void {
-  if (on) localStorage.setItem(SCREEN_SHARE_KEY, '1');
-  else localStorage.removeItem(SCREEN_SHARE_KEY);
+  if (on) writeLocal(SCREEN_SHARE_KEY, '1');
+  else removeLocal(SCREEN_SHARE_KEY);
   listeners.forEach((notify) => notify());
 }
 

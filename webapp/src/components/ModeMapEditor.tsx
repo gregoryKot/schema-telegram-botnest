@@ -1,3 +1,4 @@
+import { readLocal, writeLocal } from '../../../shared/src/utils/safeLocalStorage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ReactFlowProvider, useNodesState, useEdgesState } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -41,8 +42,8 @@ function EditorBody({ mapId, clientId, kind, initialNodes, initialEdges, updated
   const [edges, setEdges, onEdgesChange] = useEdgesState<FlowEdge>(toFlowEdges(initialEdges));
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
-  const [paletteOpen, setPaletteOpen] = useState(() => paletteOpenInitial(localStorage.getItem('modemap_palette'), window.innerWidth));
-  const setPalette = (open: boolean) => { setPaletteOpen(open); localStorage.setItem('modemap_palette', open ? '1' : '0'); }; // пишет только выбор терапевта
+  const [paletteOpen, setPaletteOpen] = useState(() => paletteOpenInitial(readLocal('modemap_palette'), window.innerWidth));
+  const setPalette = (open: boolean) => { setPaletteOpen(open); writeLocal('modemap_palette', open ? '1' : '0'); }; // пишет только выбор терапевта
 
   // Always-fresh refs (for deferred saves after React Flow internal updates).
   // Пишем в эффекте, а не в рендере (react-hooks/refs): читаются только в
