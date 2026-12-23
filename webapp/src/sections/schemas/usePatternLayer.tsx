@@ -54,7 +54,7 @@ export function usePatternLayer(source?: PatternEntriesSource, onClosed?: () => 
     openPattern: (kind: MyCardsKind, id: string) => setPattern({ kind, id }),
     openModeEx: setExModeId,
     ...week,
-    entriesReady: ready,
+    entriesReady: ready, entriesFailed: entries.failed === true,
     hasEntries: schemaEntries.length + modeEntries.length > 0,
     statusOf,
   };

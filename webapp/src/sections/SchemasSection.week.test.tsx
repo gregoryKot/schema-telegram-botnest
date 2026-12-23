@@ -183,7 +183,14 @@ describe('вводная новичку', () => {
     mockApi.getProfile.mockResolvedValue(profile([], []));
     mockApi.getSchemaDiary.mockReturnValue(new Promise(() => {}));
     renderSection();
-    await screen.findByText('Мои схемы');
+    await screen.findByText(/выраженные схемы/);
     expect(screen.queryByText('Узнать свои схемы')).toBeNull();
+    expect(screen.queryByText('+ Добавить')).toBeNull();
+  });
+
+  it('сбой дневника не держит экран силуэтом: блоки открываются', async () => {
+    mockApi.getSchemaDiary.mockRejectedValue(new Error('net'));
+    renderSection();
+    expect(await screen.findByText('Мои схемы')).toBeTruthy();
   });
 });
