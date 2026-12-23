@@ -1,6 +1,11 @@
 import type { Prisma } from '@prisma/client';
 import { isUniqueViolation } from '../prisma/unique-violation';
 
+interface OnceKey {
+  userId: bigint;
+  requestKey?: string;
+}
+
 interface OnceTable<R> {
   create(args: { data: never }): PromiseLike<R>;
   findFirst(args: {
@@ -15,15 +20,12 @@ interface OnceTable<R> {
  */
 export async function createOnce<T, R>(
   table: T & OnceTable<R>,
-  data: Prisma.Args<T, 'create'>['data'] & {
-    userId: bigint;
-    requestKey?: string;
-  },
+  data: Prisma.Args<T, 'create'>['data'] & OnceKey,
 ): Promise<R> {
   try {
     return await table.create({ data: data as never });
   } catch (err) {
-    const { userId, requestKey } = data;
+    const { userId, requestKey } = data as OnceKey;
     if (!requestKey || !isUniqueViolation(err)) throw err;
     const row = await table.findFirst({ where: { userId, requestKey } });
     if (row === null) throw err;
