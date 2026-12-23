@@ -1,11 +1,11 @@
 /**
- * Черновик потока «Что случилось» (сайт). Свой ключ, не `diary_draft_case`
- * старого потока: у старого другая форма данных (10 шагов, критерий, рамки),
- * и чужой черновик поломал бы разбор. Отказ хранилища не глотается молча
- * (console.error) — по той же причине, что в caseDraft.ts: в черновике лежит
- * начатая человеком работа.
+ * Черновик потока «Что случилось» (сайт). Свой ключ, не `diary_draft_case`: у старого
+ * потока другая форма данных. Отказ хранилища не глотается молча (console.error):
+ * в черновике лежит начатая человеком работа.
  */
+import { parseJsonAs } from '../../utils/localJson';
 import type { CaseQuickFields, CaseQuickStep } from './caseQuick';
+import { isQuickDraft } from './caseQuickDraftGuard';
 
 const DRAFT_KEY = 'diary_draft_case_quick';
 
@@ -24,7 +24,7 @@ export function saveQuickDraft(data: CaseQuickDraft): void {
 export function loadQuickDraft(): CaseQuickDraft | null {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    return raw ? (JSON.parse(raw) as CaseQuickDraft) : null;
+    return parseJsonAs(raw, isQuickDraft, null);
   } catch (e) {
     console.error('case quick draft load failed', e);
     return null;
