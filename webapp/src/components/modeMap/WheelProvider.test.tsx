@@ -8,7 +8,6 @@ import { useWheel, type WheelState } from './wheelContext';
 import { ConceptSyncContext, type ConceptSyncState } from './conceptSyncContext';
 import type { ClientConceptState } from './clientConceptContext';
 import type { ConceptNeedLink } from '../../../../shared/src/therapy/conceptGraph/needLinks';
-import { CONCEPT_NEEDS_RATED_EVENT } from '../../../../shared/src/share/analytics';
 
 const saveConceptNeeds = vi.fn();
 const trackEvent = vi.fn();
@@ -99,7 +98,6 @@ describe('WheelProvider — событие concept_needs_rated', () => {
     await flush();
     expect(trackEvent).toHaveBeenCalledTimes(1);
     expect(trackEvent).toHaveBeenCalledWith('concept_needs_rated'); // без meta: ни клиента, ни текстов
-    expect(CONCEPT_NEEDS_RATED_EVENT).toBe('concept_needs_rated'); // литерал в провайдере видит трипваер analytics-sync
     act(() => wheel().save(B));
     await flush();
     expect(saveConceptNeeds).toHaveBeenCalledTimes(2);

@@ -13,7 +13,7 @@ import { SignHero } from '../paper/SignHero';
 import { YsqNeedHead } from './YsqNeedHead';
 import { YsqSchemaCard } from './YsqSchemaCard';
 import { YsqInactiveList, YsqHistory } from './YsqExtras';
-
+import { PRACTICE_LINK_CLICK_EVENT } from '../../../../shared/src/share/analytics';
 type Tr = (ty: string, vy: string) => string; type Cta = ReturnType<typeof contactCta>;
 
 interface Props {
@@ -79,7 +79,7 @@ export function YsqResult(p: Props) {
           пользователь терапевт (isSelf): «Написать вам» бессмысленно. */}
       {activeCount > 0 && !p.cta.isSelf && (
         <YsqTherapyCta cta={p.cta} tr={p.tr} art={<SignHero sign={ENTITY_LOOK.therapist.sign} />}
-          onLinkClick={() => api.trackPublicEvent('practice_link_click', { place: 'ysq_result' })} />
+          onLinkClick={() => api.trackPublicEvent(PRACTICE_LINK_CLICK_EVENT, { place: 'ysq_result' })} />
       )}
 
       {p.history.length >= 2 && <YsqHistory history={p.history} />}
