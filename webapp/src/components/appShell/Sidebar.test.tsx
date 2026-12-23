@@ -132,7 +132,6 @@ describe('Sidebar — «Показ экрана»', () => {
     expect(badge()).toBe('');
   });
 
-  // Литерал в trackEvent видит трипваер analytics-sync; константа shared/ сверяется здесь.
   it('событие аналитики — только при включении, без данных о клиентах', () => {
     renderSidebar();
     fireEvent.click(toggle());
