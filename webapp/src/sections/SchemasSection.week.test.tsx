@@ -187,4 +187,10 @@ describe('вводная новичку', () => {
     expect(screen.queryByText('Узнать свои схемы')).toBeNull();
     expect(screen.queryByText('+ Добавить')).toBeNull();
   });
+
+  it('сбой дневника не держит экран силуэтом: блоки открываются', async () => {
+    mockApi.getSchemaDiary.mockRejectedValue(new Error('net'));
+    renderSection();
+    expect(await screen.findByText('Мои схемы')).toBeTruthy();
+  });
 });

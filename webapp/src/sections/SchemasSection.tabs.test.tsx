@@ -107,3 +107,12 @@ describe('SchemasSection: пока данные в пути', () => {
     expect(ids()).toEqual(['needs']);
   });
 });
+
+describe('SchemasSection: силуэт по вкладке', () => {
+  it('«Режимы» не показывают силуэт выраженных схем', () => {
+    loading.value = true;
+    render(<SchemasSection onOpenSchema={vi.fn()} onOpenTracker={vi.fn()} />, { wrapper: MemoryRouter });
+    fireEvent.click(screen.getByRole('tab', { name: 'Режимы' }));
+    expect(ids()).toEqual(['hero-skel']);
+  });
+});

@@ -65,7 +65,7 @@ export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChil
       <PatternsHeader mobile={mobile} onOpenLibrary={() => onOpenSchema()} onCustomize={blocks.openByGear} />
       {mobile && <PatternsTabsBar tab={tab} onChange={setTab} />}
 
-      {waiting ? <PatternsLoading hero={!blocks.isHidden('heroes')} /> : <>
+      {waiting ? <PatternsLoading hero={!blocks.isHidden('heroes')} schemas={show.schemas} /> : <>
         {show.hero && (
           <PatternsTopStack
             blocks={blocks} mobile={mobile} ysqEntry={top.ysqEntry} ysqProgressAnswered={d.ysqProgressAnswered} ysqCompletedAt={d.ysqCompletedAt} onStartTest={startTest}
