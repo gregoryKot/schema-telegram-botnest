@@ -9,6 +9,7 @@ import { TherapyNotesController } from './therapy-notes.controller';
 import { TherapyNotesService } from './therapy-notes.service';
 import { TherapyClientDataService } from './therapy-client-data.service';
 import { AccountService } from '../bot/account.service';
+import { NoActiveRelationError } from './therapy-errors';
 
 type NotesMock = Pick<
   TherapyNotesService,
@@ -91,7 +92,7 @@ describe('TherapyNotesController.getNotes', () => {
 
   it('No active relation → ForbiddenException', async () => {
     const { controller, notes } = makeController();
-    notes.getNotes.mockRejectedValue(new Error('No active relation'));
+    notes.getNotes.mockRejectedValue(new NoActiveRelationError());
     await expect(controller.getNotes(makeReq(3n), '5')).rejects.toThrow(
       'No active relation with this client',
     );
@@ -222,7 +223,7 @@ describe('TherapyNotesController.createNote', () => {
 
   it('No active relation → ForbiddenException', async () => {
     const { controller, notes } = makeController();
-    notes.createNote.mockRejectedValue(new Error('No active relation'));
+    notes.createNote.mockRejectedValue(new NoActiveRelationError());
     await expect(
       controller.createNote(makeReq(3n), '5', VALID_BODY),
     ).rejects.toThrow('No active relation with this client');
@@ -276,9 +277,7 @@ describe('TherapyNotesController.getConceptualization', () => {
 
   it('No active relation → ForbiddenException', async () => {
     const { controller, notes } = makeController();
-    notes.getConceptualization.mockRejectedValue(
-      new Error('No active relation'),
-    );
+    notes.getConceptualization.mockRejectedValue(new NoActiveRelationError());
     await expect(
       controller.getConceptualization(makeReq(3n), '5'),
     ).rejects.toThrow(ForbiddenException);
@@ -316,9 +315,7 @@ describe('TherapyNotesController.updateSessionInfo', () => {
 
   it('No active relation → ForbiddenException', async () => {
     const { controller, clientData } = makeController();
-    clientData.updateSessionInfo.mockRejectedValue(
-      new Error('No active relation'),
-    );
+    clientData.updateSessionInfo.mockRejectedValue(new NoActiveRelationError());
     await expect(
       controller.updateSessionInfo(makeReq(3n), '5', {}),
     ).rejects.toThrow('No active relation with this client');
@@ -356,9 +353,7 @@ describe('TherapyNotesController.saveConceptualization', () => {
 
   it('No active relation → ForbiddenException', async () => {
     const { controller, notes } = makeController();
-    notes.saveConceptualization.mockRejectedValue(
-      new Error('No active relation'),
-    );
+    notes.saveConceptualization.mockRejectedValue(new NoActiveRelationError());
     await expect(
       controller.saveConceptualization(makeReq(3n), '5', {}),
     ).rejects.toThrow(ForbiddenException);

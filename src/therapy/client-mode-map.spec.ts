@@ -9,6 +9,7 @@ import {
 import { CLIENT_CONCEPT_HIDDEN } from './client-concept-view';
 import { CLIENT_HIDDEN_NODE_TYPES } from './client-map-visibility';
 import { ConceptNeedLink, encryptNeedLinks } from './concept-need-links';
+import { ModeMapDeniedError } from './therapy-errors';
 
 const T1 = 100n;
 const T2 = 200n;
@@ -138,7 +139,7 @@ describe('clientModeMap', () => {
   it('чужой клиент и клиент без связи с автором → Not found, колесо не читается', async () => {
     const wheels = { [String(T1)]: WHEEL };
     const foreign = setup({ nodes: [wheelNode()], wheels });
-    await expect(foreign.get(STRANGER)).rejects.toThrow('Not found');
+    await expect(foreign.get(STRANGER)).rejects.toThrow(ModeMapDeniedError);
     expect(foreign.conceptFind).not.toHaveBeenCalled();
 
     const left = setup({
@@ -146,7 +147,7 @@ describe('clientModeMap', () => {
       wheels,
       rels: [{ therapistId: T1, status: 'ended', endReason: 'client_left' }],
     });
-    await expect(left.get()).rejects.toThrow('Not found');
+    await expect(left.get()).rejects.toThrow(ModeMapDeniedError);
     expect(left.conceptFind).not.toHaveBeenCalled();
   });
 

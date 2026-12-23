@@ -32,17 +32,6 @@ interface AuthRequest extends Request {
 const parseId = (raw: string): number =>
   parseIdShared(raw, { allowNegative: true, int32: true });
 
-// «Нет активной связи» из сервиса — 403, а не 500.
-async function withRelation<T>(run: () => Promise<T>): Promise<T> {
-  try {
-    return await run();
-  } catch (e: unknown) {
-    if (e instanceof Error && e.message === 'No active relation')
-      throw new ForbiddenException('No active relation with this client');
-    throw e;
-  }
-}
-
 // Заметки сессий терапевта, карта концептуализации случая и служебная
 // информация о ходе терапии (даты сессий, дни встреч).
 @Controller('api/therapy')
@@ -61,7 +50,7 @@ export class TherapyNotesController {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
     const cid = parseClientId(clientId);
-    return withRelation(() => this.notesService.getNotes(uid(req), cid));
+    return this.notesService.getNotes(uid(req), cid);
   }
 
   @Get('notes/:clientId/work')
@@ -72,7 +61,7 @@ export class TherapyNotesController {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
     const cid = parseClientId(clientId);
-    return withRelation(() => this.notesService.getSessionWork(uid(req), cid));
+    return this.notesService.getSessionWork(uid(req), cid);
   }
 
   @Get('notes/:clientId/one/:noteId')
@@ -84,9 +73,7 @@ export class TherapyNotesController {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
     const cid = parseClientId(clientId);
-    return withRelation(() =>
-      this.notesService.getNote(uid(req), cid, parseId(noteId)),
-    );
+    return this.notesService.getNote(uid(req), cid, parseId(noteId));
   }
 
   @Post('notes/:clientId')
@@ -103,10 +90,8 @@ export class TherapyNotesController {
     if (!isCalendarDay(body.date))
       throw new BadRequestException('Invalid date');
     const note = { ...body, work };
-    return withRelation(async () => {
-      const cid = parseClientId(clientId);
-      return this.notesService.createNote(uid(req), cid, note);
-    });
+    const cid = parseClientId(clientId);
+    return this.notesService.createNote(uid(req), cid, note);
   }
 
   @Delete('notes/:noteId')
@@ -126,12 +111,10 @@ export class TherapyNotesController {
   ) {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    return withRelation(async () => {
-      return this.notesService.getConceptualization(
-        uid(req),
-        parseClientId(clientId),
-      );
-    });
+    return this.notesService.getConceptualization(
+      uid(req),
+      parseClientId(clientId),
+    );
   }
 
   @Post('session-info/:clientId')
@@ -142,13 +125,11 @@ export class TherapyNotesController {
   ) {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    await withRelation(async () => {
-      await this.clientDataService.updateSessionInfo(
-        uid(req),
-        parseClientId(clientId),
-        body,
-      );
-    });
+    await this.clientDataService.updateSessionInfo(
+      uid(req),
+      parseClientId(clientId),
+      body,
+    );
     return { ok: true };
   }
 
@@ -160,12 +141,10 @@ export class TherapyNotesController {
   ) {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    return withRelation(async () => {
-      return this.notesService.saveConceptualization(
-        uid(req),
-        parseClientId(clientId),
-        body,
-      );
-    });
+    return this.notesService.saveConceptualization(
+      uid(req),
+      parseClientId(clientId),
+      body,
+    );
   }
 }

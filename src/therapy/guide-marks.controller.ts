@@ -19,7 +19,7 @@ import {
   GuideMarkAddressQueryDto,
   SaveGuideMarkDto,
 } from './dto/guide-mark.dto';
-import { relationForbidden, therapistConceptKey } from './concept-access';
+import { therapistConceptKey } from './concept-access';
 
 // Отметки «Про клиента» из «Справочника» (#1484). Доступ — роль THERAPIST и
 // активная связь с клиентом (concept-access.ts), как у ручек холста.
@@ -44,9 +44,7 @@ export class GuideMarksController {
   @Get(':clientId')
   async list(@Req() req: AuthRequest, @Param('clientId') clientId: string) {
     const key = await therapistConceptKey(this.accountService, req, clientId);
-    const marks = await this.marks
-      .list(key.therapistId, key.clientId)
-      .catch(relationForbidden);
+    const marks = await this.marks.list(key.therapistId, key.clientId);
     return { marks };
   }
 
@@ -58,17 +56,13 @@ export class GuideMarksController {
     @Body() body: SaveGuideMarkDto,
   ) {
     const key = await therapistConceptKey(this.accountService, req, clientId);
-    return this.marks
-      .save(key.therapistId, key.clientId, body)
-      .catch(relationForbidden);
+    return this.marks.save(key.therapistId, key.clientId, body);
   }
 
   @Delete('items/:id')
   async remove(@Req() req: AuthRequest, @Param('id') id: string) {
     const therapistId = await this.therapist(req);
-    await this.marks
-      .remove(therapistId, parseId(id, { int32: true }))
-      .catch(relationForbidden);
+    await this.marks.remove(therapistId, parseId(id, { int32: true }));
     return { ok: true };
   }
 

@@ -8,7 +8,7 @@ import type { BroadcastKind } from '../bot/ads-consent.service';
 import type { PrismaService } from '../prisma/prisma.service';
 import { isAdminSender } from '../utils/admin-alert';
 import { failCallback } from './callback-failure';
-import type { BroadcastResult } from './telegram.broadcast';
+import type { BroadcastResult, BroadcastStatus } from './telegram.broadcast';
 import type { BroadcastRunner } from './telegram.broadcast-runner';
 
 export const BROADCAST_RESUME = 'bc_resume';
@@ -37,7 +37,7 @@ const STATUS_RU: Record<string, string> = {
   done: 'уже отправлена',
   failed: 'оборвалась с ошибкой',
   cancelled: 'отменена',
-};
+} satisfies Record<BroadcastStatus, string>;
 
 type RunCounts = { status: string } & BroadcastResult;
 

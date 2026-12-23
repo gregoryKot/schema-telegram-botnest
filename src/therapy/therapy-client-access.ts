@@ -3,8 +3,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { deleteNoteRevertingPlan } from './note-plan-link';
 import { encryptName } from './client-name';
 import { activeRelationWhere } from './relation-where';
+import { NoActiveRelationError } from './therapy-errors';
 
-/** 'No active relation' — доменная ошибка, контроллеры отдают 403. */
 export async function assertActiveRelation(
   prisma: PrismaService,
   therapistId: bigint,
@@ -13,7 +13,7 @@ export async function assertActiveRelation(
   const rel = await prisma.therapyRelation.findFirst({
     where: activeRelationWhere(therapistId, clientId),
   });
-  if (!rel) throw new Error('No active relation');
+  if (!rel) throw new NoActiveRelationError();
 }
 
 /**
@@ -46,7 +46,7 @@ export async function renameClientAlias(
     data: { clientAlias: encryptName(alias) },
   });
   // 0 строк — связи нет (удалён, чужой, выдуман): не тихий успех.
-  if (count === 0) throw new Error('No active relation');
+  if (count === 0) throw new NoActiveRelationError();
 }
 
 /** Удаление заметки: чужая, несуществующая и заметка бывшего клиента — 404 (Т9). */

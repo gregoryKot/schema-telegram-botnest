@@ -53,10 +53,6 @@ export class ClientConceptController {
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
     const key = { therapistId, clientId: parseClientId(clientId) };
     const deps = { prisma: this.prisma, relations: this.relations };
-    return setConceptShared(deps, key, body.shared).catch((e: unknown) => {
-      if (e instanceof Error && e.message === 'No active relation')
-        throw new ForbiddenException('No active relation with this client');
-      throw e;
-    });
+    return setConceptShared(deps, key, body.shared);
   }
 }
