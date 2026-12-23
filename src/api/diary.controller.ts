@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { uid, parseId } from './request-utils';
+import { RequestKey } from './request-key';
 import { TelegramAuthGuard } from './telegram-auth.guard';
 import { DiaryService } from '../bot/diary.service';
 import { NotesRemovalService } from '../bot/notes-removal.service';
@@ -63,12 +64,14 @@ export class DiaryController {
   async createSchemaDiary(
     @Req() req: AuthRequest,
     @Body() body: SchemaDiaryDto,
+    @RequestKey() key?: string,
   ) {
     if (!body.trigger?.trim())
       throw new BadRequestException('trigger required');
     const entry = await this.diaryService.createSchemaDiaryEntry(
       uid(req),
       body,
+      key,
     );
     this.tasksService
       .checkStreakTasks(uid(req))
@@ -97,11 +100,19 @@ export class DiaryController {
   }
 
   @Post('mode')
-  async createModeDiary(@Req() req: AuthRequest, @Body() body: ModeDiaryDto) {
+  async createModeDiary(
+    @Req() req: AuthRequest,
+    @Body() body: ModeDiaryDto,
+    @RequestKey() key?: string,
+  ) {
     if (!body.modeId?.trim()) throw new BadRequestException('modeId required');
     if (!body.situation?.trim())
       throw new BadRequestException('situation required');
-    const entry = await this.diaryService.createModeDiaryEntry(uid(req), body);
+    const entry = await this.diaryService.createModeDiaryEntry(
+      uid(req),
+      body,
+      key,
+    );
     this.tasksService
       .checkStreakTasks(uid(req))
       .catch((err) => this.logger.error('checkStreakTasks failed', err));

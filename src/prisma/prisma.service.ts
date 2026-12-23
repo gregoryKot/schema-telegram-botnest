@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { HIDDEN_REQUEST_KEY } from './hidden-columns';
 import {
   statementTimeoutLogLine,
   statementTimeoutMs,
@@ -44,6 +45,7 @@ export class PrismaService
     super({
       adapter: buildPrismaAdapter(limitMs),
       log: [{ emit: 'event', level: 'error' }],
+      omit: HIDDEN_REQUEST_KEY,
     });
     // Таймаут ловится здесь, а не в каждом вызывающем: крон, бот и HTTP
     // получают одну строку с местом вызова. Прочие ошибки Prisma — забота

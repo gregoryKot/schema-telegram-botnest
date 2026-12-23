@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { uid, parseId } from './request-utils';
+import { RequestKey } from './request-key';
 import { BotService, NeedId, NEED_IDS } from '../bot/bot.service';
 import { PracticesService } from '../bot/practices.service';
 import { NotificationService } from '../notification/notification.service';
@@ -47,11 +48,16 @@ export class PlansController {
   }
 
   @Post('practices')
-  async addPractice(@Req() req: AuthRequest, @Body() body: AddPracticeDto) {
+  async addPractice(
+    @Req() req: AuthRequest,
+    @Body() body: AddPracticeDto,
+    @RequestKey() key?: string,
+  ) {
     const row = await this.practicesService.addPractice(
       uid(req),
       body.needId,
       body.text.trim(),
+      key,
     );
     return row;
   }
@@ -85,7 +91,11 @@ export class PlansController {
   }
 
   @Post('plan')
-  async createPlan(@Req() req: AuthRequest, @Body() body: CreatePlanDto) {
+  async createPlan(
+    @Req() req: AuthRequest,
+    @Body() body: CreatePlanDto,
+    @RequestKey() key?: string,
+  ) {
     const settings = await this.botService.getUserSettings(uid(req));
     const tz = settings?.notifyTimezone ?? 'Europe/Moscow';
     const tomorrow = planDay(tz);
@@ -100,14 +110,15 @@ export class PlansController {
       body.practiceText.trim(),
       tomorrow,
       sendAt?.getUTCHours(),
+      key,
     );
-    if (sendAt) {
-      await this.notificationService.schedule(
+    if (sendAt && plan.scheduledDate === tomorrow)
+      await this.notificationService.scheduleOnce(
         uid(req),
         'practice_reminder',
         sendAt,
+        key !== undefined,
       );
-    }
     return plan;
   }
 

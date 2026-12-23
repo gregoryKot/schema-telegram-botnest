@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { Request } from 'express';
 import { uid, parseId } from './request-utils';
+import { RequestKey } from './request-key';
 import { PhraseCheckService } from '../bot/phrase-check.service';
 import { TelegramAuthGuard } from './telegram-auth.guard';
 import { PhraseCheckDto, UpdatePhraseCheckDto } from './dto/phrase-check.dto';
@@ -33,13 +34,21 @@ export class PhraseCheckController {
   }
 
   @Post('phrase-checks')
-  createPhraseCheck(@Req() req: AuthRequest, @Body() body: PhraseCheckDto) {
-    return this.phraseChecks.createPhraseCheck(uid(req), {
-      phrase: body.phrase.trim(),
-      marks: body.marks as PhraseMarkId[],
-      rewrite: body.rewrite?.trim() || undefined,
-      inWarmWords: body.inWarmWords ?? false,
-    });
+  createPhraseCheck(
+    @Req() req: AuthRequest,
+    @Body() body: PhraseCheckDto,
+    @RequestKey() key?: string,
+  ) {
+    return this.phraseChecks.createPhraseCheck(
+      uid(req),
+      {
+        phrase: body.phrase.trim(),
+        marks: body.marks as PhraseMarkId[],
+        rewrite: body.rewrite?.trim() || undefined,
+        inWarmWords: body.inWarmWords ?? false,
+      },
+      key,
+    );
   }
 
   // Правка уже сохранённого разбора: только rewrite (ответ Здорового
