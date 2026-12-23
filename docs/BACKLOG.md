@@ -48,6 +48,7 @@
 
 
 ## Следующее
+- ⬜ **Проверить отклик на нажатие на настоящем iPhone (после M1, #2563)** — `webapp/src/styles/press.css`: в эмуляции `:active` есть, поведение iOS Safari/PWA при тапе и прокрутке не проверено.
 - ⬜ **«Паттерны»: при сбое загрузки дневника герой остаётся силуэтом навсегда, строки теста на телефоне нет** — `webapp/src/sections/SchemasSection.tsx`, `schemas/patternsHero.ts`: `ready` требует `entriesReady` (было и до issue #2563 L2; найдено чтением кода). Там же: скелетоны `loading={d.loading}` в `PatternsSchemasPane` и `PatternsModesPane` после силуэта L2 недостижимы — убрать.
 - ⬜ **Вернуть ts-loader 10 после выхода @nestjs/cli с peer на 10** — `package.json`, `.github/dependabot.yml` (ignore major); PR #2554 закрыт: `npm ci` падает на ERESOLVE (`@nestjs/cli@12.0.15` peerOptional `ts-loader@^9.5.4`), красные backend/docker/migrations/perf.
 - ⬜ **Справочник: новые сомнения сверки S2 (нужен оригинал книги)** — `techniques/pieBpd*`: девять долей без своей, сумма 110% при «восьми факторах» карты [Арнц-ПРЛ.md:325]; `historical_role_play` шаг 4: терапевт «в роли взрослого» показывает новое поведение ребёнка [Арнц-ПРЛ.md:185, 240]; `simpsonZ/z22.ts:23` — абзац 303 знака со ссылками.

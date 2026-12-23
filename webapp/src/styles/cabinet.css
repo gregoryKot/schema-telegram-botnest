@@ -170,7 +170,7 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
   background: var(--accent); color: var(--on-accent);
   font: 600 14px var(--sans); cursor: pointer; white-space: nowrap;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  transition: background .12s, border-color .12s;
+  transition: background .12s, border-color .12s, transform var(--dur-press) var(--ease-out);
 }
 .ds-btn:hover { background: var(--accent-hi); }
 /* Неактивная хранит силуэт своего варианта и гасит содержимое, без прозрачности (терракота на 50%
