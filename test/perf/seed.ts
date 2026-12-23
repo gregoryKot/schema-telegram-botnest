@@ -20,9 +20,9 @@ import { buildSteps, THERAPY_AFTER } from './seed-entry';
 
 export { PERF_ID_BASE, PERF_PROFILE } from './seed-profile';
 
-// Таблицы БЕЗ FK на User (каскад их не снесёт) → явный DELETE по диапазону.
+// Явный DELETE по диапазону: у UserTask нет FK на User, терапевтские — до каскада.
 // prettier-ignore
-const NO_FK_TABLES = ['ClientConceptualization.therapistId', 'UserTask.userId', 'TherapistNote.therapistId', 'TherapistCustomMode.therapistId', 'ModeMap.therapistId', 'TherapyPath.therapistId'];
+const EXPLICIT_DELETE = ['ClientConceptualization.therapistId', 'UserTask.userId', 'TherapistNote.therapistId', 'TherapistCustomMode.therapistId', 'ModeMap.therapistId', 'TherapyPath.therapistId'];
 
 // Параллельных соединений: узкое место сида — вставка 2 млн событий, 2,7 млн
 // оценок и 2,1 млн строк очереди; они независимы и в параллель укладываются
@@ -72,7 +72,7 @@ export async function seedPerfHorizon(
       `SELECT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') AS a`,
     );
     // Чистка только своего диапазона — повторный прогон даёт те же данные.
-    for (const target of NO_FK_TABLES) {
+    for (const target of EXPLICIT_DELETE) {
       const [table, col] = target.split('.');
       await pool.query(`DELETE FROM "${table}" WHERE "${col}" >= ${B}`);
     }
