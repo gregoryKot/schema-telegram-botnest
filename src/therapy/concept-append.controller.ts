@@ -11,7 +11,7 @@ import { ConceptRemoveDto } from './dto/concept-remove.dto';
 import { removeFromConcept } from './concept-remove';
 import { appendToConcept } from './concept-append';
 import { saveConceptNeeds } from './concept-needs';
-import { relationForbidden, therapistConceptKey } from './concept-access';
+import { therapistConceptKey } from './concept-access';
 
 // Холст «Графических карт» пишет в концептуализацию клиента: дописывает режимы,
 // схемы и связи (#963) и сохраняет колесо потребностей. Отдельный контроллер:
@@ -35,7 +35,7 @@ export class ConceptAppendController {
   ) {
     const key = await therapistConceptKey(this.accountService, req, clientId);
     const deps = { prisma: this.prisma, relations: this.relations };
-    return appendToConcept(deps, key, body).catch(relationForbidden);
+    return appendToConcept(deps, key, body);
   }
 
   // «Убрать из концептуализации» из справочника: снимает id из списков (concept-remove.ts).
@@ -47,7 +47,7 @@ export class ConceptAppendController {
   ) {
     const key = await therapistConceptKey(this.accountService, req, clientId);
     const deps = { prisma: this.prisma, relations: this.relations };
-    return removeFromConcept(deps, key, body).catch(relationForbidden);
+    return removeFromConcept(deps, key, body);
   }
 
   // Колесо потребностей целиком (replace, последний пишет) — concept-needs.ts.
@@ -59,6 +59,6 @@ export class ConceptAppendController {
   ) {
     const key = await therapistConceptKey(this.accountService, req, clientId);
     const deps = { prisma: this.prisma, relations: this.relations };
-    return saveConceptNeeds(deps, key, body.needLinks).catch(relationForbidden);
+    return saveConceptNeeds(deps, key, body.needLinks);
   }
 }

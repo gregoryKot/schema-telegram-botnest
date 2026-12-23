@@ -160,12 +160,6 @@ export class TherapyPathController {
   ): Promise<{ path: TherapyPathView | null }> {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    try {
-      return { path: await run(uid(req)) };
-    } catch (e: unknown) {
-      if (e instanceof Error && e.message === 'No active relation')
-        throw new ForbiddenException('No active relation with this client');
-      throw e;
-    }
+    return { path: await run(uid(req)) };
   }
 }

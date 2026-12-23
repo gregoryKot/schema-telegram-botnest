@@ -24,6 +24,7 @@ import { TherapyPathService } from './therapy-path.service';
 import { therapistConceptKey } from './concept-access';
 import { findNotePlanWork } from './note-plan-work';
 import { listFormerClients } from './former-clients';
+import { ModeMapDeniedError } from './therapy-errors';
 
 const parseId = (raw: string): number => parseIdShared(raw, { int32: true });
 
@@ -106,8 +107,7 @@ export class FormerClientsController {
     const own = await this.modeMaps.listModeMaps(tid, cid, true);
     if (!own.some((m) => m.id === id)) throw new NotFoundException();
     return this.modeMaps.getModeMap(tid, id, true).catch((e: unknown) => {
-      if (e instanceof Error && e.message === 'Not found')
-        throw new NotFoundException();
+      if (e instanceof ModeMapDeniedError) throw new NotFoundException();
       throw e;
     });
   }

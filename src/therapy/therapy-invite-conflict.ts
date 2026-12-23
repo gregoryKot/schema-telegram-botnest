@@ -1,8 +1,6 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { isUniqueViolation } from '../prisma/unique-violation';
-
-/** Доменная ошибка: у клиента уже есть активная связь с другим терапевтом. */
-export const ALREADY_CONNECTED_ERROR = 'Already connected to another therapist';
+import { AlreadyConnectedError } from './therapy-errors';
 
 /**
  * Захват кода упал на уникальности. Форма ошибки зависит от драйвера, поэтому
@@ -28,6 +26,6 @@ export async function resolveClaimConflict(
     }),
   ]);
   if (other && mine && other.therapistId !== mine.therapistId)
-    throw new Error(ALREADY_CONNECTED_ERROR);
+    throw new AlreadyConnectedError();
   return true;
 }

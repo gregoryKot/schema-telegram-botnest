@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Body,
-  ConflictException,
   Controller,
   Delete,
   ForbiddenException,
@@ -20,10 +19,6 @@ import { TelegramAuthGuard } from '../api/telegram-auth.guard';
 import { ClientRefGuard } from './client-ref.guard';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { TherapyInviteService } from './therapy-invite.service';
-import {
-  ALREADY_CONNECTED_ERROR,
-  TOO_MANY_INVITES_ERROR,
-} from './therapy-invite';
 import { CreateInviteDto } from './dto/invite.dto';
 import { TherapyClientDataService } from './therapy-client-data.service';
 import { TherapistRequestService } from './therapist-request.service';
@@ -59,16 +54,7 @@ export class TherapyConnectionController {
   @Post('invite')
   async createInvite(@Req() req: AuthRequest, @Body() body: CreateInviteDto) {
     await this.assertTherapist(req);
-    try {
-      return await this.invites.create(uid(req), body.alias);
-    } catch (e) {
-      if (e instanceof Error && e.message === TOO_MANY_INVITES_ERROR)
-        throw new ConflictException({
-          message: 'Too many live invites',
-          reason: 'too_many_invites',
-        });
-      throw e;
-    }
+    return this.invites.create(uid(req), body.alias);
   }
 
   @Get('relation')
@@ -90,20 +76,8 @@ export class TherapyConnectionController {
   })
   async join(@Req() req: AuthRequest, @Body() body: JoinTherapyDto) {
     if (!body.code) throw new BadRequestException('code required');
-    let ok: boolean;
-    try {
-      ok = await this.invites.join(uid(req), body.code);
-    } catch (e) {
-      // Уже есть активная связь с другим терапевтом (аудит 2026-10, T3): 409 с
-      // машиночитаемой причиной — фронт может показать точный текст вместо
-      // общего «неверный код». Форма успешного ответа не меняется.
-      if (e instanceof Error && e.message === ALREADY_CONNECTED_ERROR)
-        throw new ConflictException({
-          message: 'Already connected to another therapist',
-          reason: 'already_connected',
-        });
-      throw e;
-    }
+    // Связь с другим терапевтом — AlreadyConnectedError: 409 с reason (T3).
+    const ok = await this.invites.join(uid(req), body.code);
     if (!ok) throw new BadRequestException('Invalid or expired code');
     return { ok: true };
   }
@@ -149,14 +123,11 @@ export class TherapyConnectionController {
     @Body() body: RenameClientDto,
   ) {
     await this.assertTherapist(req);
-    // Нет активной связи — 403, как у остальных ручек с :clientId.
-    await this.relationsService
-      .renameClient(uid(req), parseClientId(clientId), body.alias)
-      .catch((e: unknown) => {
-        if (e instanceof Error && e.message === 'No active relation')
-          throw new ForbiddenException('No active relation with this client');
-        throw e;
-      });
+    await this.relationsService.renameClient(
+      uid(req),
+      parseClientId(clientId),
+      body.alias,
+    );
     return { ok: true };
   }
 

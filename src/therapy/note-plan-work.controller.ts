@@ -5,7 +5,7 @@ import { ClientRefGuard } from './client-ref.guard';
 import { PrismaService } from '../prisma/prisma.service';
 import { AccountService } from '../bot/account.service';
 import { TherapyRelationsService } from './therapy-relations.service';
-import { relationForbidden, therapistConceptKey } from './concept-access';
+import { therapistConceptKey } from './concept-access';
 import { findNotePlanWork } from './note-plan-work';
 
 // Отдельный контроллер: therapy-notes.controller.ts под храповиком размера (№10).
@@ -31,7 +31,6 @@ export class NotePlanWorkController {
     );
     return this.relations
       .assertHasClient(therapistId, cid)
-      .then(() => findNotePlanWork(this.prisma, therapistId, cid))
-      .catch(relationForbidden);
+      .then(() => findNotePlanWork(this.prisma, therapistId, cid));
   }
 }
