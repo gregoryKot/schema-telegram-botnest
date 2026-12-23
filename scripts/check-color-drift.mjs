@@ -20,7 +20,7 @@ const SCAN_DIRS = ['webapp/src', 'shared/src'];
 // Только валидные длины: слово из hex-букв (`#faded`) цветом не считается.
 const HEX_RE = /#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
 // Только числовые каналы: `rgba(var(--fg-rgb),0.1)` — переменная, не литерал.
-const RGB_RE = /\brgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/g;
+const RGB_RE = /\brgba?\(\s*(\d+)(?:\s*,\s*|\s+)(\d+)(?:\s*,\s*|\s+)(\d+)/g;
 
 // Официальные брендовые цвета сторонних площадок (логотипы Google/Telegram/
 // VK в кнопках входа и в списке провайдеров) — бренд чужой площадки нельзя
@@ -101,8 +101,8 @@ function walk(dir, acc = []) {
       if (name === 'node_modules' || name === 'dist') continue;
       walk(rel, acc);
     } else if (
-      /\.(ts|tsx|css)$/.test(name) &&
-      !/\.(spec|test)\.(ts|tsx)$/.test(name) &&
+      /\.([cm]?[jt]sx?|css)$/.test(name) &&
+      !/\.(spec|test)\.[cm]?[jt]sx?$/.test(name) &&
       !name.endsWith('.d.ts')
     ) {
       acc.push(rel);
@@ -111,40 +111,25 @@ function walk(dir, acc = []) {
   return acc;
 }
 
+// По всему тексту, а не построчно: `rgba(\n239, 68, 68)` — тот же литерал.
 function scanFile(src, isCss, isPalette) {
+  const text = stripComments(src, isCss);
+  const found = [...text.matchAll(HEX_RE), ...text.matchAll(RGB_RE)];
   const hits = [];
-  stripComments(src, isCss)
-    .split('\n')
-    .forEach((line, i) => {
-      HEX_RE.lastIndex = 0;
-      let m;
-      while ((m = HEX_RE.exec(line))) {
-        const literal = `#${m[1]}`;
-        const key = hexToRgbKey(literal);
-        const [r, g, b] = key.split(',').map(Number);
-        if (r === g && g === b) continue; // ахроматика
-        if (BRAND_COLOR_KEYS.has(key)) continue; // официальный бренд площадки
-        if (isPalette && inCustomProperty(line, m.index)) continue;
-        hits.push(`  L${i + 1} ${literal} — ${line.trim().slice(0, 90)}`);
-      }
-
-      RGB_RE.lastIndex = 0;
-      while ((m = RGB_RE.exec(line))) {
-        const r = Number(m[1]);
-        const g = Number(m[2]);
-        const b = Number(m[3]);
-        if (r === g && g === b) continue; // ахроматика
-        const key = `${r},${g},${b}`;
-        if (BRAND_COLOR_KEYS.has(key)) continue;
-        if (isPalette && inCustomProperty(line, m.index)) continue;
-        // Регэксп кончается на третьем канале — в отчёт берём литерал
-        // целиком, до закрывающей скобки: `rgba(239,68,68,0.08)` читается,
-        // а обрубок `rgba(239,68,68` заставляет лезть в файл глазами.
-        const close = line.indexOf(')', m.index);
-        const literal = close === -1 ? m[0] : line.slice(m.index, close + 1);
-        hits.push(`  L${i + 1} ${literal} — ${line.trim().slice(0, 90)}`);
-      }
-    });
+  for (const m of found.sort((a, b) => a.index - b.index)) {
+    const isHex = m[0].startsWith('#');
+    const key = isHex ? hexToRgbKey(m[0]) : `${+m[1]},${+m[2]},${+m[3]}`;
+    const [r, g, b] = key.split(',').map(Number);
+    if (r === g && g === b) continue; // ахроматика
+    if (BRAND_COLOR_KEYS.has(key)) continue; // официальный бренд площадки
+    if (isPalette && inCustomProperty(text, m.index)) continue;
+    // RGB-регэксп кончается на третьем канале — в отчёт берём литерал до `)`.
+    const close = isHex ? -1 : text.indexOf(')', m.index);
+    const literal = close === -1 ? m[0] : text.slice(m.index, close + 1).replace(/\s+/g, ' ');
+    const start = text.lastIndexOf('\n', m.index) + 1;
+    const line = text.slice(start).split('\n', 1)[0].trim().slice(0, 90);
+    hits.push(`  L${text.slice(0, m.index).split('\n').length} ${literal} — ${line}`);
+  }
   return hits;
 }
 

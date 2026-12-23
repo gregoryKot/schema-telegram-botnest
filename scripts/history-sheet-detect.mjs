@@ -1,8 +1,8 @@
-// Распознавание «оверлея» для гейта check-history-sheet.mjs: чистые функции
-// над текстом, без файловой системы. Вынесено из движка гейта (правило №10:
+// Распознавание «оверлея» для check-history-sheet.mjs: чистые функции над текстом. Вынесено из движка гейта (правило №10:
 // движок не растёт вместе со списком правил); тест — history-sheet.spec.ts.
 // Классы из CSS — history-sheet-css.mjs, сверка с бейслайном — history-sheet-judge.mjs.
 import { stripComments } from './gate-strip-comments.mjs';
+import { unalias } from './gate-unalias.mjs';
 
 const FIXED_RE = /\bposition\s*:\s*['"]?fixed\b/g;
 // `inset: 0` целиком, а не первое значение из нескольких (`'0 0 auto 0'` —
@@ -107,7 +107,7 @@ export const FRAME_TAGS = ['ExScreen', 'BottomSheetShell', 'Dialog', 'ConfirmDia
 
 /** Теги рамок-оверлеев в .tsx (`<ExScreen`, но не `<ExScreenSkeleton`). */
 export function frameOverlays(rawSrc) {
-  const src = stripComments(rawSrc, false);
+  const src = stripComments(unalias(rawSrc, FRAME_TAGS), false);
   return FRAME_TAGS.flatMap((tag) =>
     [...src.matchAll(new RegExp(`<${tag}(?![\\w$])`, 'g'))].map((m) => ({
       line: lineAt(src, m.index),

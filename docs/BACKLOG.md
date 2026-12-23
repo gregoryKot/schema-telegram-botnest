@@ -146,7 +146,7 @@
 - ⬜ **41 ручной `assertAdminKey` вместо гарда; 13 контроллеров инжектируют `PrismaService` сами** — гард на класс и сервис между контроллером и БД.
 - ⬜ **Около 25 полей `*Id` в `prisma/schema.prisma` без `@relation`** — `TherapistNote`, `TherapyPlanItem`, `TherapyPath`, `ModeMap`, `UserTask`, `Subscription` и др.: удаление держится на ручных реестрах, а не на FK. Добавлять FK с каскадом по таблице за миграцию.
 - ⬜ **Календарные дни (13 полей) и закрытые наборы значений (10 полей) в БД — голый `String`** — `@db.Date` нигде нет, формат и набор база не проверяет; кандидаты в `CHECK`/enum.
-- ⬜ **`check-body-dto` принимает любой `class` как DTO и не видит `@Req().body`** — `scripts/check-body-dto.mjs:44`; обходы есть и у `check-color-drift`, `check-history-sheet`, `check-hover-only-reveal`, `check-persistent-throttle` (перенос строки, переименование). Контрольные образцы обхода в тесты гейтов.
+- ⬜ **Остаток обходов гейтов (статический разбор текста не видит)** — `check-body-dto`: `req`, переданный в сервис или переприсвоенный, свой `createParamDecorator`, вложенный объект без `@ValidateNested`; `check-color-drift`: `hsl()`/`oklch()`, цвет из склейки строк; `check-history-sheet`: `position` из константы или тернарника, `const Screen = ExScreen`; `check-hover-only-reveal`: стили объектом или из двух шаблонов; `check-persistent-throttle`: своя обёртка над `Throttle`, переименованный метод проверки кода. Дёшево не закрывается: нужен разбор TypeScript AST.
 - ⬜ **Нет гейта на мёртвые экспорты** — 22 экспорта без потребителей (`INITIAL_CASE_FIELDS`, `StepsBar`, `ADS_CONSENT_SOURCES`, `copingStyleKlosko` и др.), 122 используются только тестами; `renamePathTemplate` (`shared/src/therapy/path/pathTemplatesApi.ts:19`) не вызывается при живой ручке PATCH; `WebSession.lastUsedAt` и `UserAchievement.earnedAt` не читаются и не пишутся.
 - ⬜ **Около 35 констант `*_EVENT` аналитики используются только тестами** — `shared/src/share/analytics*.ts`: прод шлёт строковые литералы, константа и реальное имя события могут разойтись (№8). Слать через константы.
 - ⬜ **Комментарии с историей длиннее 2 строк: 591 блок, 5455 строк** — даты, номера PR, рассказы об инцидентах в коде; правило «Не делай» их запрещает, гейта нет. Храповик + чистка самых длинных.
@@ -249,6 +249,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **`check-body-dto` принимал любой `class` и не видел `@Req().body`** — DTO только с валидатором на каждом поле (база, mapped types, вложенные), ловятся `@Body('поле')`, `req.body`, `@RawBody`, перенос и переименование; в бейслайне — вебхук Robokassa. Обходы четырёх соседних гейтов закрыты, образцы — `body-dto-bypass.spec.ts`, `gate-bypass.spec.ts`.
 - ✅ **`localStorage` читался через `JSON.parse` + каст без проверки формы (7 мест)** — общий разборщик `shared/src/utils/localJson.ts`: битый JSON или чужая форма → значение по умолчанию; тест `localJson.test.ts`.
 - ✅ **`express` не объявлен в зависимостях корня** — объявлен `^5.3.0` в `package.json`.
 - ✅ **Версия Node нигде не прибита** — Node 22 из `.nvmrc` (CI), `engines`, `Dockerfile`, `@types/node` 22; сверка — `src/test-support/gates/node-version.spec.ts`.
