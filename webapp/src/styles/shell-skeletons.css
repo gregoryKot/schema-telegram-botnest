@@ -23,7 +23,7 @@
 /* Ноги квадрата — внизу, над ними место знака (60) и зазор, как у квадрата экрана. */
 .sks-line--sq-foot { height: 19px; margin-top: auto; padding-top: 78px; box-sizing: content-box; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .sks-line--h1 { height: 62px; }
+  .sks-line--h1 { height: 50px; }
   .sks-line--title { height: 35px; }
   .sks-line--text, .sks-line--sq-text { height: 23px; }
   .sks-line--title > .skel + .skel, .sks-line--text > .skel + .skel, .sks-line--sq-text > .skel + .skel { display: none; }

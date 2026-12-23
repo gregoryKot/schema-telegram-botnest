@@ -319,7 +319,8 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-idx-none { color: var(--text-ghost); }
 
 /* Заголовок страницы один масштаб везде: 40 на компьютере, 32 на телефоне (ds-h1 и герой кабинета;
-   h1 в селекторе перебивает .main--cabinet .pp-hero-title, заголовки листов — h2 — не трогает). */
+   h1 в селекторе перебивает .main--cabinet .pp-hero-title; «Бывшие клиенты» — тоже страница (.tc-hero),
+   заголовки нижних листов — h2 — не меняются. */
 .tc-hero h1.pp-hero-title, .tt-head h1.pp-hero-title { font-size: 2.5rem; line-height: 1.1; }
 
 /* ── Адаптив ─────────────────────────────────────────────────────────────── */
