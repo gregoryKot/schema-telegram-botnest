@@ -133,7 +133,7 @@ describe('sparklineGeometry', () => {
 
 describe('sparklineText', () => {
   it('старые первыми, пропуск назван — ноль не подставляется', () => {
-    const span = [{ date: '2026-10-03', ratings: { autonomy: 7 } }, { date: '2026-10-02', ratings: {} }, { date: '2026-10-01', ratings: { autonomy: 5 } }];
+    const span: DayHistory[] = [{ date: '2026-10-03', ratings: { autonomy: 7 } }, { date: '2026-10-02', ratings: {} }, { date: '2026-10-01', ratings: { autonomy: 5 } }];
     expect(sparklineText(span, 'autonomy')).toBe('Оценки по дням: 5, нет, 7');
   });
 });
