@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, type Dispatch, type SetStateAction } from 'react';
+import { useState, useEffect, useCallback, useRef, type Dispatch, type SetStateAction } from 'react';
 
 /**
  * Small data-layer hook: runs an async `fetcher` on mount and whenever the
@@ -52,24 +52,29 @@ export function useAsyncData<T>(
     setFailed(false);
   }
 
+  // Номер последнего запроса: ответ более раннего (reload после reload или
+  // после смены fetcher) не затирает свежий.
+  const latest = useRef(0);
+
   // Manual refresh after mutations. setState lives in a plain callback (not an
   // effect), so it is not subject to set-state-in-effect. Data stays as-is on
   // failure (no clobbering an already shown list), but the failure is no
   // longer silent — `failed` flips for the consumer to render.
-  const reload = useCallback(
-    () =>
-      fetcher().then(
-        (d) => { setData(d); setFailed(false); },
-        () => setFailed(true),
-      ),
-    [fetcher],
-  );
+  const reload = useCallback(() => {
+    const seq = ++latest.current;
+    return fetcher().then(
+      (d) => { if (seq === latest.current) { setData(d); setFailed(false); } },
+      () => { if (seq === latest.current) setFailed(true); },
+    );
+  }, [fetcher]);
 
   useEffect(() => {
     let alive = true;
+    const seq = ++latest.current;
+    const fresh = () => alive && seq === latest.current;
     fetcher().then(
-      (d) => { if (alive) { setData(d); setFailed(false); } },
-      () => { if (alive) setFailed(true); },
+      (d) => { if (fresh()) { setData(d); setFailed(false); } },
+      () => { if (fresh()) setFailed(true); },
     );
     return () => { alive = false; };
   }, [fetcher]);
