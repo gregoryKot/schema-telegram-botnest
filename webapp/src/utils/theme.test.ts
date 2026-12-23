@@ -72,18 +72,35 @@ describe('applyTheme', () => {
 
   it('обновляет content у meta#theme-color-meta, если он есть на странице', () => {
     const meta = document.createElement('meta');
+    meta.name = 'theme-color';
     meta.id = 'theme-color-meta';
     document.head.appendChild(meta);
     applyTheme('dark');
     expect(meta.content).toBe(DARK);
   });
 
-  it('не бросает, если meta#theme-color-meta отсутствует', () => {
+  it('красит все meta theme-color: браузер берёт первую подходящую по media', () => {
+    const metas = ['(prefers-color-scheme: light)', '(prefers-color-scheme: dark)', ''].map((media) => {
+      const m = document.createElement('meta');
+      m.name = 'theme-color';
+      m.content = '#000000';
+      if (media) m.setAttribute('media', media);
+      return document.head.appendChild(m);
+    });
+    applyTheme('dark');
+    expect(metas.map((m) => m.content)).toEqual([DARK, DARK, DARK]);
+    applyCabinetLightTheme();
+    expect(metas.map((m) => m.content)).toEqual([LIGHT, LIGHT, LIGHT]);
+    metas.forEach((m) => m.remove());
+  });
+
+  it('не бросает, если meta theme-color отсутствует', () => {
     expect(() => applyTheme('light')).not.toThrow();
   });
 
   it('фон и theme-color берутся из --bg новой темы, а не из литерала', () => {
     const meta = document.createElement('meta');
+    meta.name = 'theme-color';
     meta.id = 'theme-color-meta';
     document.head.appendChild(meta);
     applyTheme('light');
@@ -97,6 +114,7 @@ describe('applyTheme', () => {
   it('CSS ещё не загружен — тема ставится, фон и meta остаются прежними', () => {
     tokens.remove();
     const meta = document.createElement('meta');
+    meta.name = 'theme-color';
     meta.id = 'theme-color-meta';
     meta.content = LIGHT;
     document.head.appendChild(meta);
