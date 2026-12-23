@@ -1,27 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useAsyncData } from '../../../../hooks/useAsyncData';
 import { api, reportClientError } from '../../../../api';
 import type { OwnTemplateView } from '../../../../../../shared/src/therapy/path/ownTemplate';
 import { trackPathTemplateDeleted } from '../../../../../../shared/src/share/pathAnalytics';
 
 /** Личные шаблоны терапевта: `list === undefined` — грузится, `failed` — не пришли; удаление — по одному, с событием. */
 export function useOwnTemplates() {
-  const [list, setList] = useState<OwnTemplateView[] | undefined>(undefined);
-  const [failed, setFailed] = useState(false);
+  const fetcher = useCallback(async () => {
+    try {
+      return (await api.getPathTemplates()).templates;
+    } catch (e) {
+      reportClientError({ message: 'path templates load failed', section: 'therapist.path', error: e });
+      throw e;
+    }
+  }, []);
+  const { data: list, failed, setData: setList } = useAsyncData<OwnTemplateView[] | undefined>(fetcher, undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const alive = useRef(true);
-  useEffect(() => {
-    alive.current = true;
-    Promise.resolve().then(() => api.getPathTemplates()).then(
-      (res) => { if (alive.current) setList(res.templates); },
-      (e: unknown) => {
-        if (!alive.current) return;
-        setFailed(true);
-        reportClientError({ message: 'path templates load failed', section: 'therapist.path', error: e });
-      },
-    );
-    return () => { alive.current = false; };
-  }, []);
 
   const remove = async (id: number): Promise<boolean> => {
     if (busy) return false;
@@ -30,14 +25,14 @@ export function useOwnTemplates() {
     try {
       await api.deletePathTemplate(id);
       trackPathTemplateDeleted(api);
-      if (alive.current) setList((cur) => cur?.filter((t) => t.id !== id));
+      setList((cur) => cur?.filter((t) => t.id !== id));
       return true;
     } catch (e) {
       reportClientError({ message: 'path template delete failed', section: 'therapist.path', error: e });
-      if (alive.current) setError('Не удалось удалить шаблон');
+      setError('Не удалось удалить шаблон');
       return false;
     } finally {
-      if (alive.current) setBusy(false);
+      setBusy(false);
     }
   };
   return { list, failed, busy, error, remove, clearError: () => setError('') };
