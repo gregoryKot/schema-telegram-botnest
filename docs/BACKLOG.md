@@ -248,7 +248,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
-- ✅ **Доменные ошибки `src/therapy` — классы, а не сравнение текста** — `therapy-errors.ts` наследует `HttpException`: маршрут без своего `try/catch` отвечает 403/409, а не 500; держит `therapy-errors.spec.ts`.
+- ✅ **Доменные ошибки `src/therapy` — классы, а не сравнение текста** — `therapy-errors.ts` наследует `HttpException`: маршрут без своего `try/catch` отвечает 403/409, а не 500; держит `therapy-errors.spec.ts` (#2619).
 - ✅ **Оверлеи `AppShell`** — одно состояние «что открыто» (`appShell/openOverlays.ts`), палитра тоже делает фон `inert`.
 - ✅ **`check-body-dto` принимал любой `class` и не видел `@Req().body`** — DTO только с валидатором на каждом поле (база, mapped types, вложенные), ловятся `@Body('поле')`, `req.body`, `@RawBody`, перенос и переименование; в бейслайне — вебхук Robokassa. Обходы четырёх соседних гейтов закрыты, образцы — `body-dto-bypass.spec.ts`, `gate-bypass.spec.ts`.
 - ✅ **`localStorage` читался через `JSON.parse` + каст без проверки формы (7 мест)** — общий разборщик `shared/src/utils/localJson.ts`: битый JSON или чужая форма → значение по умолчанию; тест `localJson.test.ts`.
