@@ -68,6 +68,10 @@
       "blocks": 392,
       "msCeiling": 500
     },
+    "midnight-planner-chunk": {
+      "blocks": 1920,
+      "msCeiling": 1500
+    },
     "notify-queue-tick": {
       "blocks": 118,
       "msCeiling": 1500
