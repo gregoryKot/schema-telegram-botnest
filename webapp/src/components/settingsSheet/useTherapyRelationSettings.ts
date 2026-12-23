@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { api } from '../../api';
 import { useTr } from '../../utils/addressForm';
 import { useCopyToClipboard } from '../../../../shared/src/utils/useCopyToClipboard';
@@ -10,7 +10,7 @@ import { useConfirmedAction } from '../../../../shared/src/hooks/useConfirmedAct
 import { inviteCreateErrorText } from '../../../../shared/src/therapy/therapyInvites';
 import { cacheClientRelation } from '../../../../shared/src/utils/therapistContact';
 import { notifyTasksChanged } from '../../../../shared/src/tasks/tasksChanged';
-import { useSectionLoadFailure } from './useSectionLoadFailure';
+import { useSectionData } from './useSectionData';
 
 // Логика разделов «Мой терапевт» (подключение по коду, отключение) и «Кабинет терапевта»
 // (приглашение клиенту). «Скопировано ✓» завязано на реальный inviteCopied. Подключение по коду —
@@ -20,7 +20,12 @@ import { useSectionLoadFailure } from './useSectionLoadFailure';
 // списком заданий под листом перечитывают его (метка «От терапевта» уходит).
 export function useTherapyRelationSettings(userRole: 'CLIENT' | 'THERAPIST' | undefined) {
   const tr = useTr();
-  const [therapyRelation, setTherapyRelation] = useState<TherapyRelationInfo | null | undefined>(undefined);
+  // При открытии — с сервера: связь могла появиться на другом устройстве (М4). Сбой ≠ «терапевта нет».
+  const fetchRelation = useCallback(async () => {
+    void userRole; // сменилась роль — связь перечитывается
+    return ownTherapistRelation(await loadFreshTherapyRelation(api.getTherapyRelation));
+  }, [userRole]);
+  const { data: therapyRelation, setData: setTherapyRelation, load } = useSectionData<TherapyRelationInfo | null>('therapy relation', fetchRelation);
   const [invite, setInvite] = useState<{ url: string; code: string } | null>(null);
   const [inviteError, setInviteError] = useState('');
   const { copied: inviteCopied, copy: copyInvite } = useCopyToClipboard();
@@ -28,12 +33,6 @@ export function useTherapyRelationSettings(userRole: 'CLIENT' | 'THERAPIST' | un
   const join = useTherapyCodeJoin(api, applyRelation);
   const leave = useConfirmedAction(() => api.leaveTherapy(), () => { applyRelation(null); notifyTasksChanged(); });
 
-  const load = useSectionLoadFailure('therapy relation');
-
-  // При открытии — с сервера: связь могла появиться на другом устройстве (М4). Сбой ≠ «терапевта нет».
-  useEffect(() => {
-    loadFreshTherapyRelation(api.getTherapyRelation).then(r => setTherapyRelation(ownTherapistRelation(r))).catch(load.fail);
-  }, [userRole, load.fail, load.attempt]);
 
   // Каждый тап — новое приглашение со своим кодом (раньше — тот же код
   // повторно, и второй клиент получал ссылку первого).

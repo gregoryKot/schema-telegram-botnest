@@ -1,7 +1,4 @@
 {
-  "webapp/src/components/appShell/useTrackerHistory.ts::setHistoryFailed": {
-    "status": "reports"
-  },
   "webapp/src/components/booking/BookingCancelControl.tsx::setErrorText": {
     "status": "reports"
   },
@@ -10,10 +7,6 @@
   },
   "webapp/src/components/booking/useBookingByToken.ts::setLoadError": {
     "status": "reports"
-  },
-  "webapp/src/components/booking/useClientBooking.ts::setOverview": {
-    "status": "exempt",
-    "reason": "вспомогательные данные карточки терапевта: без них она показывает дату от терапевта, как без записи; экран рабочий, ложного «записей нет» нет"
   },
   "webapp/src/components/diary/GratitudeEntrySheet.tsx::setSaveError": {
     "status": "exempt",
@@ -26,10 +19,6 @@
   "webapp/src/components/diary/SchemaEntrySheet.tsx::setSaveError": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); лист остаётся открытым с текстом"
-  },
-  "webapp/src/components/diary/quickEntry/useActiveSchemaIds.ts::setIds": {
-    "status": "exempt",
-    "reason": "вспомогательный порядок чипов: без профиля показываются все схемы, запись работает; экран рабочий"
   },
   "webapp/src/components/diary/quickEntry/useQuickEntry.ts::setError": {
     "status": "exempt",
@@ -54,19 +43,10 @@
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с формой или списком, палитра рабочая, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); введённое название остаётся в форме"
   },
-  "webapp/src/components/modeMap/ModeMapPhoneList.tsx::setFailed": {
-    "status": "reports"
-  },
-  "webapp/src/components/modeMap/PhoneMapOpen.tsx::setFailed": {
-    "status": "reports"
-  },
   "webapp/src/components/modeMap/WheelProvider.tsx::setStatus": {
     "status": "reports"
   },
   "webapp/src/components/modeMap/useAppendQueue.ts::setStatus": {
-    "status": "reports"
-  },
-  "webapp/src/components/modeMap/useCustomModes.ts::setModes": {
     "status": "reports"
   },
   "webapp/src/components/modeMap/useGenerateFromConcept.ts::setFailed": {
@@ -144,10 +124,6 @@
   },
   "webapp/src/components/therapist/useSessionPlan.ts::setError": {
     "status": "reports"
-  },
-  "webapp/src/components/therapy/useTherapySignal.ts::setLoaded": {
-    "status": "exempt",
-    "reason": "необязательная карточка-сигнал: без истории она просто не показывается, экран рабочий; ложного сигнала нет"
   },
   "webapp/src/pages/AdminPage.tsx::setAuthed": {
     "status": "exempt",

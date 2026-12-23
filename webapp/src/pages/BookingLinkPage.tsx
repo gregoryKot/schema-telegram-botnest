@@ -31,7 +31,7 @@ export function BookingLinkPage() {
         <p style={sub}>
           Сессия 50 минут. Время подтверждается после оплаты, ссылку на видеовстречу пришлю на контакт, который вы укажете.
         </p>
-        <Suspense fallback={<SlotsLoadingNote />}>
+        <Suspense fallback={<SlotsLoadingNote formats={false} />}>
           <BookingPicker lockedType="SESSION_50" compact fallback={<TelegramWriteNote lead="Открытого времени сейчас нет." />} />
         </Suspense>
         <div style={{ marginTop: 32, paddingTop: 24, borderTop: '1px solid var(--line)' }}>

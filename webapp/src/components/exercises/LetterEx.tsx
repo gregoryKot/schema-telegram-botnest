@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import { ExScreen, GlyphCheck } from './ExScreen';
 import { LetterDone } from './LetterDone';
@@ -26,6 +27,9 @@ const [TITLE_HEAD, ...TITLE_TAIL] = exerciseCard('letter').title.split(' ');
 // написанные), разворот на компьютере; «С чего начать» и подсказка — общая ExHint (на телефоне — свёрнутой
 // строкой до письма, а не после «Запечатать»); письмо — белый лист с полями на втором листе
 // сирени; сбой — PaperAlert, текст остаётся в поле. Итог — LetterDone в общей рамке ExDonePage.
+type Letters = Awaited<ReturnType<typeof api.getLetters>>;
+const NO_LETTERS: Letters = [];
+
 export function LetterEx({
   onBack,
   onComplete,
@@ -41,20 +45,13 @@ export function LetterEx({
   const [sealError, setSealError] = useState(false);
   // id запечатанного письма: «Изменить» → «Запечатать» правит его, а не пишет второе.
   const [sealedId, setSealedId] = useState<number | null>(null);
-  const [pastLetters, setPastLetters] = useState<Awaited<ReturnType<typeof api.getLetters>>>([]);
+  const fetchPast = useCallback(async () => (done ? api.getLetters() : idle<Letters>()), [done]);
+  const { data: pastLetters } = useAsyncData<Letters>(fetchPast, NO_LETTERS);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const clearDraft = useDraftAutosave(EXERCISE_DRAFT_KEYS.letter, { text });
 
   useEffect(() => {
     if (!done) textRef.current?.focus();
-  }, [done]);
-
-  useEffect(() => {
-    if (done)
-      api
-        .getLetters()
-        .then(setPastLetters)
-        .catch(() => {});
   }, [done]);
 
   // Раньше сбой createLetter глушился, а экран всё равно говорил «написано» —
