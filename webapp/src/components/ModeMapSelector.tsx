@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { api, type ModeMapMeta, type ModeMapFull, type ModeMapKind, type UserId } from '../api';
 import { ModeMapEditor } from './ModeMapEditor';
 import { ModeMapSkeleton } from './modeMap/ModeMapSkeleton';
@@ -15,15 +15,14 @@ import { MapKindPicker } from './modeMap/MapKindPicker';
 import { MapSheets, OpenMapHead } from './modeMap/MapSheets';
 import { mapEditedLabel } from './modeMap/mapMeta';
 import { useNewMap } from './modeMap/useNewMap';
+import { useMapList } from './modeMap/useMapList';
+import { PaperAlert } from './paper/PaperAlert';
 
 interface Props { clientId: UserId; initialMapId?: number; onPick?: (id: number | null) => void }  // initialMapId: открыть первой (иначе первая в списке); onPick: открытая сменилась
 
 export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
   const tr = useTr();
-  const [maps, setMaps] = useState<ModeMapMeta[]>([]);
-  const [activeId, setActiveId] = useState<number | null>(null);
-  const [activeMap, setActiveMap] = useState<ModeMapFull | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { maps, setMaps, activeId, setActiveId, activeMap, setActiveMap, loading, setLoading, failed, retry } = useMapList(clientId, initialMapId, onPick);
   const [pickKind, setPickKind] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editTitle, setEditTitle] = useState('');
@@ -33,34 +32,6 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
   const newBtnRef = useRef<HTMLButtonElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   useCanvasTop(bodyRef);
-
-  // Reset to the loading state when the viewed client changes: adjusting state
-  // during render (not in an effect) is the documented pattern for a changing prop.
-  const [seenClient, setSeenClient] = useState(clientId);
-  if (clientId !== seenClient) { setSeenClient(clientId); setLoading(true); }
-
-  // Load the client's maps on mount / client change, then auto-open initialMapId (if it is in the list) or the first.
-  // The whole load lives inside the effect (setState only after `await`, guarded by `alive`),
-  // so deps are complete and nothing sets state synchronously in the effect body.
-  useEffect(() => {
-    let alive = true;
-    api.listModeMaps(clientId)
-      .then(async (list) => {
-        if (!alive) return;
-        setMaps(list);
-        const first = list.find(m => m.id === initialMapId) ?? list[0];
-        if (initialMapId !== undefined && first?.id !== initialMapId) onPick?.(null);
-        if (first) {
-          const full = await api.getModeMap(first.id);
-          if (!alive) return;
-          setActiveId(first.id);
-          setActiveMap(full);
-        }
-        setLoading(false);
-      })
-      .catch(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
-  }, [clientId, initialMapId]); // eslint-disable-line react-hooks/exhaustive-deps -- onPick не перезагружает список
 
   // back — карта, которая остаётся в редакторе при отказе: вкладка подсвечивает то, что открыто, а не то, что не загрузилось.
   async function selectMap(id: number, back: ModeMapFull | null = activeMap) {
@@ -160,7 +131,8 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
       )}
       <div ref={bodyRef} className="mm2-body">
         {loading && <ModeMapSkeleton />}
-        {!loading && maps.length === 0 && (
+        {!loading && failed && <PaperAlert title="Карты не загрузились." text={tr('Проверь связь и нажми «Повторить».', 'Проверьте связь и нажмите «Повторить».')} onRetry={retry} />}
+        {!loading && !failed && maps.length === 0 && (
           <div className="mm2-center mm2-center--kinds">{/* без знака у заголовка: Cluster уже стоит в плитке «Карта режимов» */}
             <div className="mm2-kinds-head">
               <h2 className="mm2-kinds-title">Пока нет графических карт</h2>

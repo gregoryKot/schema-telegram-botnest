@@ -4,7 +4,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { api } from '../../../api';
 import type { AdminCalendar, AdminCalendarCell, AdminCalendarDay } from '../../../api';
-import { useAsyncData } from '../../../hooks/useAsyncData';
+import { useReportedData } from '../../../hooks/useAsyncData';
 import { Skeleton } from '../../../components/Skeleton';
 import { btnGhost } from '../shared';
 import { DayCard } from './DayCard';
@@ -25,7 +25,7 @@ export function CalendarWeek({ adminKey }: { adminKey: string }) {
   const [mutateError, setMutateError] = useState<string | null>(null);
 
   const fetcher = useCallback(() => api.adminCalendar(adminKey, from, to), [adminKey, from, to]);
-  const { data, reload, failed } = useAsyncData<AdminCalendar | null>(fetcher, null, from);
+  const { data, reload, failed } = useReportedData<AdminCalendar | null>('admin.calendar', fetcher, null, from);
 
   const timezone = data?.timezone ?? START_TZ;
   const today = useMemo(() => todayIn(timezone), [timezone]);

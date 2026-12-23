@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { idle, useAsyncData } from '../../hooks/useAsyncData';
+import { idle, useReportedData } from '../../hooks/useAsyncData';
 import { api, type UserId } from '../../api';
 
 export type ClientChildhood =
@@ -18,7 +18,7 @@ export function useClientChildhood(clientId: UserId | undefined) {
       : (await api.getTherapyClientData(clientId)).childhoodRatings ?? {}),
     [clientId],
   );
-  const { data, failed, retry } = useAsyncData<Record<string, number> | null>(fetcher, null, clientId);
+  const { data, failed, retry } = useReportedData<Record<string, number> | null>('modeMap.childhood', fetcher, null, clientId);
   const state: ClientChildhood = clientId == null ? { status: 'idle' }
     : failed ? { status: 'error' }
       : data ? { status: 'ready', ratings: data } : { status: 'loading' };

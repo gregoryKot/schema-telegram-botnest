@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { api } from '../../api';
 import type { Article } from '../../api';
-import { useAsyncData } from '../../hooks/useAsyncData';
+import { useReportedData } from '../../hooks/useAsyncData';
 import { ArticleEditor } from './ArticleEditor';
 import { HistoryConfirmDialog } from '../../components/HistoryConfirmDialog';
 import { useConfirmedAction } from '../../../../shared/src/hooks/useConfirmedAction';
@@ -12,7 +12,7 @@ export function ArticlesSection({ adminKey }: { adminKey: string }) {
   const [editing, setEditing] = useState<Article | 'new' | null>(null);
 
   const fetcher = useCallback(() => api.adminListArticles(adminKey), [adminKey]);
-  const { data: articles, reload, failed } = useAsyncData<Article[]>(fetcher, []);
+  const { data: articles, reload, failed } = useReportedData<Article[]>('admin.articles', fetcher, []);
   // Ж4 (аудит 2026-08): вместо нативного confirm() — общий ConfirmDialog;
   // сбой удаления виден в диалоге, статья остаётся (раньше промис без catch).
   const [toDelete, setToDelete] = useState<Article | null>(null);

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { idle, useAsyncData } from '../../hooks/useAsyncData';
+import { idle, useReportedData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import type { DayHistory, ModeDiaryEntry } from '../../../../shared/src/types';
 import { getTherapistContact } from '../../../../shared/src/utils/therapistContact';
@@ -32,7 +32,7 @@ export function useTherapySignal(refreshKey: number | undefined, modeEntries: Mo
     void refreshKey; // новый ключ — история перечитывается
     return isTherapist ? idle() : { history: await api.history(14), now: new Date() };
   }, [refreshKey, isTherapist]);
-  const { data, failed } = useAsyncData<Loaded | null>(fetcher, null);
+  const { data, failed } = useReportedData<Loaded | null>('therapy.signal', fetcher, null);
   const loaded = failed ? null : data;
   // Ответ (данные или сбой) уже есть: до него спокойная карточка мигнула бы и послала ложный показ.
   const settled = data !== null || failed;

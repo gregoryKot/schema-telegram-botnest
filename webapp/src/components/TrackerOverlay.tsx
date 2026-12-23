@@ -18,7 +18,7 @@ import '../styles/tracker-question.css';
 import type { Props } from './trackerOverlay/types';
 import { CompletionScreen } from './trackerOverlay/CompletionScreen';
 import { QuestionScreen } from './trackerOverlay/QuestionScreen';
-import { QuestionSkeleton } from './trackerOverlay/QuestionSkeleton';
+import { BackfillGate } from './trackerOverlay/BackfillGate';
 import { TrackerTopbar } from './trackerOverlay/TrackerTopbar';
 import { useHorizontalSwipe } from '../../../shared/src/hooks/useHorizontalSwipe';
 import { nextUnrated } from './trackerOverlay/trackerFlow';
@@ -40,7 +40,7 @@ export function TrackerOverlay({
   const isBackfill = !!date;
   const ids = needs.map((n) => n.id);
 
-  const { ratings: localRatings, setRatings: setLocalRatings, loading: localLoading } = useBackfillRatings(date);
+  const { ratings: localRatings, setRatings: setLocalRatings, loading: localLoading, failed: localFailed, retry } = useBackfillRatings(date);
   const effectiveRatings = isBackfill ? localRatings : ratings;
 
   const [idx, setIdx] = useState(() => {
@@ -112,7 +112,7 @@ export function TrackerOverlay({
     !!detailNeed || showCompletion,
   );
 
-  if (localLoading) return <FocusTrap label={TRAP_LABEL}><div ref={sheetEnter} className="tk2-overlay"><QuestionSkeleton onClose={goBack} /></div></FocusTrap>;
+  if (localLoading || localFailed) return <FocusTrap label={TRAP_LABEL}><div ref={sheetEnter} className="tk2-overlay"><BackfillGate failed={localFailed} onRetry={() => void retry()} onClose={goBack} /></div></FocusTrap>;
 
   if (showCompletion) {
     return (

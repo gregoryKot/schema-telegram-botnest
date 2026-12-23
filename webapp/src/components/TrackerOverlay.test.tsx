@@ -452,15 +452,18 @@ describe('TrackerOverlay — бэкафилл прошлой даты', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('api.ratings отклонён: скелетон уходит, день пустой, отказ уходит отчётом наверх', async () => {
-    mockApi.ratings.mockRejectedValue(new Error('network'));
+  it('api.ratings отклонён: ошибка с повтором вместо пустого дня, отчёт наверх; повтор → вопрос', async () => {
+    mockApi.ratings.mockRejectedValueOnce(new Error('network')).mockResolvedValue({});
     renderOverlay({ date: '2026-07-10' });
     await act(async () => {});
     expect(screen.queryByRole('status', { name: 'Загружаются оценки дня' })).toBeNull();
-    expect(heading('Привязанность')).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Привязанность' })).toBeNull();
     expect(mockReportClientError).toHaveBeenCalledWith(
-      expect.objectContaining({ section: 'tracker', message: expect.stringContaining('backfill ratings load failed') }),
+      expect.objectContaining({ section: 'tracker.backfill', message: 'tracker.backfill load failed' }),
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    await act(async () => {});
+    expect(heading('Привязанность')).toBeTruthy();
   });
 
   it('после загрузки показывает вопрос с датой и без вчерашних пометок и строки «откуда это»', async () => {

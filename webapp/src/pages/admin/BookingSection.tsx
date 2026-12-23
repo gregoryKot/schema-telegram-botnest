@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { api } from '../../api';
 import type { AvailabilityRule, AdminBookingStatus } from '../../api';
-import { useAsyncData } from '../../hooks/useAsyncData';
+import { useReportedData } from '../../hooks/useAsyncData';
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { card } from './shared';
 import { PriceRow } from './PriceRow';
 import { PricesManager } from './PricesManager';
+import { SubPricesManager } from './SubPricesManager';
 import { useSaveFeedback } from './useSaveFeedback';
 import { BookingsManager } from './BookingsManager';
 import { ScheduleSection } from './ScheduleSection';
@@ -14,7 +15,7 @@ import { ClientBookingLink } from './ClientBookingLink';
 /** Booking admin tab: integrations status, prices, schedule, bookings list. */
 export function BookingSection({ adminKey }: { adminKey: string }) {
   const fetcher = useCallback(() => api.adminListRules(adminKey), [adminKey]);
-  const { data: rules, reload, failed } = useAsyncData<AvailabilityRule[]>(fetcher, []);
+  const { data: rules, reload, failed } = useReportedData<AvailabilityRule[]>('admin.rules', fetcher, []);
   return (
     <>
       <IntegrationStatus adminKey={adminKey} />
@@ -41,7 +42,7 @@ const StatusRow = ({ label, on, note, error }: { label: string; on: boolean; not
 
 function IntegrationStatus({ adminKey }: { adminKey: string }) {
   const fetcher = useCallback(() => api.adminStatus(adminKey), [adminKey]);
-  const { data: s, failed, retry } = useAsyncData<AdminBookingStatus | null>(fetcher, null, adminKey);
+  const { data: s, failed, retry } = useReportedData<AdminBookingStatus | null>('admin.bookingStatus', fetcher, null, adminKey);
   if (failed) return <section style={card}><PaperAlert title="Не удалось загрузить статус интеграций" sign="cup" onRetry={() => void retry()} /></section>;
   if (!s) return null;
   return (
@@ -78,32 +79,6 @@ function IntegrationStatus({ adminKey }: { adminKey: string }) {
       <div style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 10 }}>
         Запись: {s.siteUrl} · Приложение: {s.appUrl}
       </div>
-    </section>
-  );
-}
-
-function SubPricesManager({ adminKey }: { adminKey: string }) {
-  const [opts, setOpts] = useState<{ period: 'month' | 'year'; price: number }[]>([]);
-  const [draft, setDraft] = useState<Record<string, string>>({});
-  const { guard, feedback } = useSaveFeedback();
-  const load = useCallback(() => {
-    api.adminGetSubPrices(adminKey).then((o) => {
-      setOpts(o);
-      setDraft(Object.fromEntries(o.map((x) => [x.period, String(x.price)])));
-    }).catch(() => setOpts([]));
-  }, [adminKey]);
-  useEffect(() => { load(); }, [load]);
-  const save = (period: 'month' | 'year', price: number) =>
-    guard(() => api.adminSetSubPrice(adminKey, period, price).then(() => load()));
-  return (
-    <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Подписка</h2>
-      {opts.map((o) => (
-        <PriceRow key={o.period} label={o.period === 'year' ? 'Год' : 'Месяц'} value={draft[o.period] ?? ''} min={1}
-          onChange={(raw) => setDraft({ ...draft, [o.period]: raw })} onSave={(price) => save(o.period, price)} />
-      ))}
-      {feedback}
-      <p style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 10 }}>Авто-списание раз в период. Требует подключения услуги рекуррентных платежей у Robokassa.</p>
     </section>
   );
 }
