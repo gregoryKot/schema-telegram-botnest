@@ -1,13 +1,13 @@
 import {
   Body,
   Controller,
-  Headers,
   Patch,
   BadRequestException,
+  UseGuards,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { SiteContentService } from './site-content.service';
-import { AdminThrottle, assertAdminKey } from '../booking/admin-key.util';
+import { AdminThrottle } from '../booking/admin-key.util';
+import { AdminKeyGuard } from '../booking/admin-key.guard';
 import { HeroPhotoDto } from './site-content-admin.dto';
 
 // Самое длинное законное тело запроса по проекту — именно оно задаёт потолок
@@ -31,23 +31,13 @@ const RASTER_PHOTO_PREFIXES = [
 
 /** Admin endpoints for hero photo, guarded by ADMIN_BOOKING_KEY. */
 @AdminThrottle()
+@UseGuards(AdminKeyGuard)
 @Controller('api/site-content/admin')
 export class SiteContentAdminController {
-  private readonly adminKey: string;
-
-  constructor(
-    private readonly content: SiteContentService,
-    private readonly config: ConfigService,
-  ) {
-    this.adminKey = config.get<string>('ADMIN_BOOKING_KEY') ?? '';
-  }
+  constructor(private readonly content: SiteContentService) {}
 
   @Patch('hero-photo')
-  async setHeroPhoto(
-    @Body() body: HeroPhotoDto,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  async setHeroPhoto(@Body() body: HeroPhotoDto) {
     if (!RASTER_PHOTO_PREFIXES.some((p) => body.dataUri?.startsWith(p)))
       throw new BadRequestException('Expected a PNG, JPEG or WebP data URI');
     if (body.dataUri.length > MAX_PHOTO_BYTES)
