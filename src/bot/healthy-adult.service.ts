@@ -6,7 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { HEALTHY_ADULT_PHRASES } from './healthy-adult.data';
 import { prepareImport, type ImportPreparation } from './healthy-adult.import';
-import { poolDaysLeft } from './healthy-adult.pool-rate';
+import { poolDaysLeft, type PostSource } from './healthy-adult.pool-rate';
 import {
   blockingIssues,
   findIssues,
@@ -108,7 +108,7 @@ export class HealthyAdultService {
   }
 
   /** Пост вышел: история (дедуп, lastPostAt) и пометка фразы пула — разом. */
-  async recordPost(text: string, source: 'ai' | 'pool'): Promise<void> {
+  async recordPost(text: string, source: PostSource): Promise<void> {
     await this.prisma.$transaction([
       this.prisma.healthyAdultPost.create({ data: { text, source } }),
       this.prisma.healthyAdultPhrase.updateMany({

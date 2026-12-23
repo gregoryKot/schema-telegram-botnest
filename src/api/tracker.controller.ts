@@ -56,7 +56,7 @@ export class TrackerController {
 
   @Post('rating')
   async saveRating(@Req() req: AuthRequest, @Body() body: SaveRatingDto) {
-    if (body.date && !isCalendarDay(body.date))
+    if (body.date != null && !isCalendarDay(body.date))
       throw new BadRequestException('Invalid date');
     await this.botService.saveRating(
       uid(req),

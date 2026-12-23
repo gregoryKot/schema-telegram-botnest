@@ -12,6 +12,17 @@ import { sendBounded } from './telegram.send-bounded';
 export const BROADCAST_PAUSE_MS = 50;
 export const BROADCAST_BUDGET_MS = 10 * 60_000;
 
+/** Состояния прогона (BroadcastRun.status). */
+export const BROADCAST_STATUSES = [
+  'pending',
+  'running',
+  'done',
+  'failed',
+  'cancelled',
+  'interrupted',
+] as const;
+export type BroadcastStatus = (typeof BROADCAST_STATUSES)[number];
+
 export interface BroadcastDeps {
   bot: Telegraf<Context>;
   accountService: Pick<AccountService, 'markUserBlocked'>;
