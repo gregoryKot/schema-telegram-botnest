@@ -959,9 +959,9 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
   position: fixed; inset: 0; z-index: 300;
   background: var(--scrim);
   display: flex; align-items: flex-end;
-  animation: fade-in var(--dur-fade) var(--ease-out) backwards;
+  animation: scrim-in var(--dur-fade) var(--ease-out) backwards;
 }
-.sheet-modal--still { animation: none; }
+.sheet-modal--still { animation: none; } @keyframes scrim-in { from { background-color: transparent; } } /* только цвет: opacity гасила бы и лист */
 .sheet-modal-box {
   background: var(--bg);
   border-radius: var(--r-20) var(--r-20) 0 0;
