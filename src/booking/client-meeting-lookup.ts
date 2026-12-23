@@ -26,7 +26,7 @@ export async function hasClientMeeting(
  * строку победителя.
  */
 export async function findClientMeeting(
-  prisma: PrismaService,
+  prisma: Pick<PrismaService, 'clientMeeting'>,
   contact: string,
 ): Promise<ClientMeeting | null> {
   const keys = clientKeyCandidates(contact);
@@ -39,7 +39,7 @@ export async function findClientMeeting(
 }
 
 async function moveToKey(
-  prisma: PrismaService,
+  prisma: Pick<PrismaService, 'clientMeeting'>,
   row: ClientMeeting,
   key: string,
 ): Promise<ClientMeeting | null> {

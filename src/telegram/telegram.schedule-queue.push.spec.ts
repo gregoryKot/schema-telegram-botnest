@@ -3,6 +3,7 @@
 // подписка — пуш во все устройства, Telegram не зовётся; подписок не
 // осталось (gone) — в этом же проходе Telegram, если привязан; ни того ни
 // другого — «некому доставить». Пауза и тихие часы снимают и пуш.
+// Строка с payload.via (сигнал о безопасности) идёт только в свой канал.
 // markUserBlocked из-за пуша — никогда.
 import { Logger } from '@nestjs/common';
 import { generateVAPIDKeys } from 'web-push';
@@ -274,6 +275,37 @@ describe('очередь: канал «уведомление в приложе�
     // Telegram при «failed» не зовётся: подписка жива, дубля в двух каналах нет.
     expect(failed.bot.telegram.callApi).not.toHaveBeenCalled();
     expect(failed.accountService.markUserBlocked).not.toHaveBeenCalled();
+  });
+
+  // Сигнал о безопасности: строка на каждый канал, адрес — payload.via.
+  const pinned = (id: number, via: string) => ({
+    ...row(id, 5n, 'security_notice'),
+    payload: { kind: 'totp_locked', via },
+  });
+
+  it('строка с via=telegram уходит в Telegram и при живой подписке', async () => {
+    const t = deps({
+      due: [pinned(1, 'telegram')],
+      s: new Map([['5', settings({ chatId: 777n })]]),
+    });
+    await runProcessQueue(t.d);
+    expect(t.push.sendToUser).not.toHaveBeenCalled();
+    expect(t.bot.telegram.callApi).toHaveBeenCalledWith(
+      'sendMessage',
+      expect.objectContaining({ chat_id: 777 }),
+      expect.anything(),
+    );
+  });
+
+  it('строка с via=push и gone снимается, в Telegram не дублируется', async () => {
+    const t = deps({
+      due: [pinned(1, 'push')],
+      s: new Map([['5', settings({ chatId: 777n })]]),
+      push: () => 'gone',
+    });
+    await runProcessQueue(t.d);
+    expect(t.bot.telegram.callApi).not.toHaveBeenCalled();
+    expect(t.notificationService.cancelOne).toHaveBeenCalledWith(1);
   });
 
   it('бюджет прогона вышел — пуш не шлётся, строка ждёт следующего тика', async () => {

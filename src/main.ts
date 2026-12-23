@@ -11,6 +11,7 @@ import { logCapabilityReport } from './infra/capability-boot-log';
 import { checkEnv } from './infra/env-check';
 import { logEnvCheck } from './infra/env-check-boot-log';
 import { configureApp } from './infra/configure-app';
+import { registerShutdown } from './infra/graceful-shutdown';
 import { applyServerTimeouts } from './infra/server-timeouts';
 import { registerUnhandledRejectionHandler } from './infra/unhandled-rejection';
 import { registerUncaughtExceptionHandler } from './infra/uncaught-exception';
@@ -62,8 +63,7 @@ async function bootstrap() {
     new Logger('EncryptMigration'),
   );
 
-  process.on('SIGTERM', () => void app.close());
-  process.on('SIGINT', () => void app.close());
+  registerShutdown(app);
 }
 
 bootstrap().catch((err) => {
