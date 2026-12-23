@@ -1,10 +1,11 @@
+import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { clearApiCache } from '../../../../shared/src/api/apiCache';
 import { useAuth } from '../../auth/authContext';
 import { useTr } from '../../utils/addressForm';
 import { codeRejectedText } from './codeRejectedText';
-import { humanizeThrown, readHumanError } from '../../../../shared/src/api/humanizeError';
+import { humanizeThrown, isTimeoutError, readHumanError } from '../../../../shared/src/api/humanizeError';
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
 const MERGE_FAILED = 'Не получилось объединить аккаунты';
@@ -27,7 +28,7 @@ export function useMergeConfirm(token: string) {
     setError(null);
     const sentCode = needCode ? code.trim() : '';
     try {
-      const res = await fetch(`${API_BASE}/api/auth/merge`, {
+      const res = await fetchWithTimeout(`${API_BASE}/api/auth/merge`, {
         method: 'POST',
         // refresh-кука (path=/api/auth) — доказательство, что это тот самый
         // аккаунт: сервер не принимает merge-токен от анонима (A2).
@@ -58,7 +59,11 @@ export function useMergeConfirm(token: string) {
       clearApiCache();
       navigate('/account', { replace: true });
     } catch (e) {
-      setError(humanizeThrown(e, MERGE_FAILED));
+      // Ответа не дождались, а сервер мог успеть объединить — повтор вслепую не предлагаем.
+      setError(isTimeoutError(e) ? tr(
+        'Сервер не ответил вовремя. Объединение могло уже пройти — проверь «Аккаунт», прежде чем повторять',
+        'Сервер не ответил вовремя. Объединение могло уже пройти — проверьте «Аккаунт», прежде чем повторять',
+      ) : humanizeThrown(e, MERGE_FAILED));
       setBusy(false);
     }
   };

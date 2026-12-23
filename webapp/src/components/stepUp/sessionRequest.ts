@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
 import { stepUpHeader } from '../../../../shared/src/auth/stepUp';
 import { API_BASE } from '../../utils/apiBase';
 import type { StepUpSend } from './stepUpContext';
@@ -8,7 +9,7 @@ import type { StepUpSend } from './stepUpContext';
  */
 export function sessionPost(path: string, token: string | null, body?: unknown): StepUpSend {
   return (code) =>
-    fetch(`${API_BASE}${path}`, {
+    fetchWithTimeout(`${API_BASE}${path}`, {
       method: 'POST',
       credentials: 'include',
       headers: {

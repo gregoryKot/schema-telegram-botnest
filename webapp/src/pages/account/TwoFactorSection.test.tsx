@@ -222,3 +222,33 @@ describe('TwoFactorSection — человеческий текст вместо 
     expect(container.textContent).not.toMatch(/TypeError|Failed to fetch/);
   });
 });
+
+describe('TwoFactorSection — таймаут', () => {
+  it('отключение без ответа: кнопка отпускается, ошибка видна, состояние перечитывается', async () => {
+    fetchMock.mockRejectedValue(new DOMException('aborted', 'AbortError'));
+    const { onChanged } = renderSection({ enabled: true, recoveryCodesLeft: 4 });
+    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.change(document.querySelector('input') as HTMLInputElement, { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Отключить' }));
+
+    await screen.findByText(/Сервер не ответил/);
+    expect(onChanged).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Отключить' })).toBeNull();
+  });
+});
+
+describe('TwoFactorSection — таймаут включения', () => {
+  it('предупреждает про резервные коды и убирает старый QR', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(200, { qrDataUrl: 'data:image/png;base64,x', otpauthUrl: 'otpauth://totp/x' }));
+    fetchMock.mockRejectedValue(new DOMException('aborted', 'AbortError'));
+    const { onChanged } = renderSection();
+    fireEvent.click(screen.getByRole('switch'));
+    await screen.findByAltText('QR-код для приложения-аутентификатора');
+    fireEvent.change(document.querySelector('input') as HTMLInputElement, { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Подтвердить' }));
+
+    await screen.findByText(/резервные коды не показались/);
+    expect(screen.queryByAltText('QR-код для приложения-аутентификатора')).toBeNull();
+    expect(onChanged).toHaveBeenCalled();
+  });
+});

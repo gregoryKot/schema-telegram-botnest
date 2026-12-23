@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
 import { useCallback, useEffect, useState } from 'react';
 import { API_BASE } from '../../utils/apiBase';
 import { reportClientError } from '../../api';
@@ -24,7 +25,7 @@ export function useAccountData(accessToken: string | null) {
 
   // Чистый fetch (без setState): общий для эффекта монтирования и ручного refresh.
   const loadAccount = useCallback(async () => {
-    const res = await fetch(`${API_BASE}/api/auth/me`, {
+    const res = await fetchWithTimeout(`${API_BASE}/api/auth/me`, {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     // Статус в ошибке — для отчёта наверх; текст на экране тот же: он уже человеческий.

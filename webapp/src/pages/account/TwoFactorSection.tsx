@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { API_BASE } from '../../utils/apiBase'; import { useTr } from '../../utils/addressForm';
+import { postTwoFactor } from './twoFactorRequests'; import { useTr } from '../../utils/addressForm';
 import { TwoFactorScopeNote } from './TwoFactorScopeNote';
 import { RecoveryCodesCard } from './RecoveryCodesCard';
 import { OkMark } from './OkMark';
 import { TotpCodeField } from './TotpCodeField';
 import { FieldError } from '../../components/paper/FieldError';
 import { GlyphChevron } from '../../components/exercises/ExGlyphs';
-import { humanizeThrown, readHumanError } from '../../../../shared/src/api/humanizeError';
+import { humanizeThrown, isTimeoutError } from '../../../../shared/src/api/humanizeError';
 
 // Секция двухфакторной аутентификации (TOTP), вынесена из AccountPage.tsx (правило №10).
 export function TwoFactorSection({
@@ -23,17 +23,19 @@ export function TwoFactorSection({
   const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
   const [disableMode, setDisableMode] = useState(false); const tr = useTr();
 
-  const csrfHeaders = (): Record<string, string> => ({
-    'Content-Type': 'application/json',
-    'x-requested-with': 'webapp',
-    Authorization: `Bearer ${accessToken}`,
-  });
+  // Таймаут на включении/отключении: сервер мог успеть — перечитываем настоящее состояние.
+  const failChange = (e: unknown, timeoutText: string) => {
+    if (!isTimeoutError(e)) return setError(humanizeThrown(e, 'Не получилось проверить код'));
+    // Старый QR и поле кода после таймаута уже неверны — закрываем.
+    setSetupOpen(false); setQrDataUrl(null); setDisableMode(false); setCode('');
+    setError(timeoutText);
+    onChanged();
+  };
 
   const startSetup = async () => {
     setBusy(true); setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/2fa/setup`, { method: 'POST', credentials: 'include', headers: csrfHeaders() });
-      if (!res.ok) throw new Error((await readHumanError(res, 'Не удалось начать настройку')).message);
+      const res = await postTwoFactor('setup', accessToken, 'Не удалось начать настройку');
       const data = await res.json() as { qrDataUrl: string; otpauthUrl: string };
       setQrDataUrl(data.qrDataUrl);
       setOtpauthUrl(data.otpauthUrl);
@@ -45,32 +47,29 @@ export function TwoFactorSection({
   const confirm = async () => {
     setBusy(true); setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/2fa/enable`, {
-        method: 'POST', credentials: 'include', headers: csrfHeaders(),
-        body: JSON.stringify({ code: code.trim() }),
-      });
-      if (!res.ok) throw new Error((await readHumanError(res, 'Неверный код')).message);
+      const res = await postTwoFactor('enable', accessToken, 'Неверный код', { code: code.trim() });
       const data = await res.json() as { recoveryCodes: string[] };
       setRecoveryCodes(data.recoveryCodes);
       setCode('');
       setQrDataUrl(null);
       onChanged();
-    } catch (e) { setError(humanizeThrown(e, 'Не получилось проверить код')); }
+    } catch (e) {
+      failChange(e, tr(
+        'Сервер не ответил вовремя. Если защита уже включилась, резервные коды не показались — выключи и включи её заново',
+        'Сервер не ответил вовремя. Если защита уже включилась, резервные коды не показались — выключите и включите её заново',
+      ));
+    }
     finally { setBusy(false); }
   };
 
   const disable = async () => {
     setBusy(true); setError(null);
     try {
-      const res = await fetch(`${API_BASE}/api/auth/2fa/disable`, {
-        method: 'POST', credentials: 'include', headers: csrfHeaders(),
-        body: JSON.stringify({ code: code.trim() }),
-      });
-      if (!res.ok) throw new Error((await readHumanError(res, 'Неверный код')).message);
+      await postTwoFactor('disable', accessToken, 'Неверный код', { code: code.trim() });
       setCode('');
       setDisableMode(false);
       onChanged();
-    } catch (e) { setError(humanizeThrown(e, 'Не получилось проверить код')); }
+    } catch (e) { failChange(e, humanizeThrown(e, 'Не получилось проверить код')); }
     finally { setBusy(false); }
   };
 

@@ -68,7 +68,6 @@
 - ⬜ **Сетка времени в листе записи приложения (paper, `ClientBookingSheet`) не снята глазами**: экран за входом. Визитку /book проверили Playwright на 375 и 1280, а лист покрыт только `BookingSlotsSection.test.tsx`. Проверить, что чип с галочкой влезает в ячейку 72px (`webapp/src/styles/paper-app.css`, `.slot-grid`).
 
 ### P1 — данные, деньги, вход, баг у пользователя
-- ⬜ **Вход, 2FA и слияние аккаунтов: 12 запросов сайта без таймаута** — голый `fetch` в `webapp/src/pages/LoginPage.tsx:78`, `twoFactorSubmit.ts:16`, `useMergeConfirm.ts:30`, `TwoFactorSection.tsx`, `shared/src/auth/loginTicketApi.ts:52` и др.: при зависшей сети кнопка крутится бесконечно, а слияние могло уже пройти на сервере. Перевести на `fetchWithTimeout` + гейт на голый `fetch` в `webapp/` и `shared/`.
 - ⬜ **Вход через VK: ответ провайдера приведён кастом** — `src/auth/vk.provider.ts:99-146`: `json()` без `try` даёт 500, `user_id` и `email` не проверяются (у Яндекса проверяются). Проверка формы + записанная фикстура (№23).
 - ⬜ **Тесты не поймают, если удаление аккаунта перестанет чистить карты режимов клиента** — убери `{ clientId: uid }` у `modeMap.deleteMany` (`src/bot/account.delete.ts:65`) — всё зелёное: `account.service.spec.ts:107` сверяет `where` у 5 таблиц, трипваер ищет строку в исходнике, FK у `ModeMap` нет. Нужен тест на живой БД «удалил клиента → его карт нет» по всем таблицам без каскада.
 - ⬜ **Тесты не поймают запись дневника открытым текстом** — убери `encrypt` в `src/bot/diary.service.ts:82` — зелёное: `encryption-coverage.spec.ts:69-87` ищет `/encrypt/` по тексту (совпадает и `decrypt`), `encrypted-write-response.spec.ts` смотрит только ответ. Требовать `tryDecrypt(row[f]).ok` для каждого `enc`-поля сохранённой строки.
@@ -261,6 +260,7 @@
 
 ## Сделано
 - ✅ **План практики: упал план после созданной практики — повтор не создаёт вторую; сбой удаления виден** — `usePlanSheetState.ts` помнит созданную практику и шлёт только план, `usePracticeRemoval.ts` отдаёт `deleteFailed`, лист показывает «Не удалось удалить».
+- ✅ **Вход, 2FA и слияние: запросы сайта без таймаута** — голые `fetch` в `webapp/src` и `shared/src` переведены на `fetchWithTimeout` (15 с), таймаут читается как «Сервер не ответил», слияние и 2FA предупреждают, что сервер мог успеть; гейт — `webapp/src/utils/noBareFetch.test.ts`.
 - ✅ **Переобход 6 страниц в Яндекс.Вебмастере** — `/privacy`, `/offer`, `/articles`, `/tests/burnout`, `/tests/drives`, `/tests/lonely` отправлены 2026-12-21 после #2515 (причины выпадения — там же).
 - ✅ **`npm audit`: high в `mysql2` (через `prisma`)** (PR #2555) — GHSA-f763-mv98-7rv9 красил джобу `backend` у любого PR с 2026-12-22; override в `package.json` поднят до `^3.24.7`, в lock — 3.27.0.
 - ✅ **Снять приём числового id в ClientRefGuard** — число в `:clientId` → 404, в теле (`clientId`, `clientIds`) → 400, только код карточки (`client-ref.guard.ts`); e2e и live-смок переведены на коды (`codeFor` в `test/e2e-support/card-ids.ts`); чужой терапевт по коду — 404 вместо 403. PR — этот.
