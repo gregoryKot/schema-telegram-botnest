@@ -3,7 +3,7 @@ import { localDate, localMidnightUTC } from '../utils/tz';
 import { userTimezone } from './user-tz';
 import { upsertAppActivity } from './app-activity';
 import { currentStreak, longestStreak, shiftDay } from './streak-days';
-import { readActiveDays, sqlReadsZone } from './active-days';
+import { readActiveDays } from './active-days';
 
 export { currentStreak, longestStreak, shiftDay };
 
@@ -92,9 +92,9 @@ export class ActivityStreakMetrics {
     weekDots: boolean[];
   }> {
     const tz = await userTimezone(this.prisma, userId);
-    const dates = sqlReadsZone(tz)
-      ? await readActiveDays(this.prisma, userId, tz)
-      : await this.getActiveDates(userId, tz);
+    const dates =
+      (await readActiveDays(this.prisma, userId, tz)) ??
+      (await this.getActiveDates(userId, tz));
     const today = localDate(tz);
     const current = currentStreak(dates, today);
 

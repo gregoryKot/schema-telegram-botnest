@@ -51,6 +51,13 @@ describe.each([
   'Asia/Kathmandu',
   '+03:00',
   'CET',
+  // Легаси-имена: Postgres без tzdata-legacy их не знает
+  'Europe/Kiev',
+  'Asia/Calcutta',
+  'Asia/Saigon',
+  'Asia/Katmandu',
+  'America/Buenos_Aires',
+  'US/Pacific',
 ])('дни серии, пояс %s', (tz) => {
   const today = localDate(tz);
   const day = (ago: number) => shiftDay(today, -ago);
@@ -87,7 +94,7 @@ describe.each([
     await schema(mid(9), OTHER);
     await rating(day(0), OTHER);
     const before = [1, 2, 3, 5, 20, 21, 22, 23];
-    const days = [...(await readActiveDays(prisma, USER, 'UTC'))];
+    const days = [...(await readActiveDays(prisma, USER, 'UTC'))!];
     expect(days).toContain(day(3));
     expect(days).toHaveLength(new Set(days).size);
     expect(await read()).toEqual({
@@ -120,8 +127,12 @@ describe.each([
       '2025-10-04T14:00:00.000Z',
       '2025-12-31T18:15:00.000Z',
     ].map((iso) => new Date(iso));
-    for (const at of moments) await schema(at);
+    for (const [i, at] of moments.entries()) await (i % 2 ? mode : schema)(at);
     const expected = new Set(moments.map((at) => localDate(tz, at)));
+    const days =
+      (await readActiveDays(prisma, USER, tz)) ??
+      (await new ActivityStreakMetrics(prisma).getActiveDates(USER, tz));
+    expect([...days].sort()).toEqual([...expected].sort());
     expect((await read()).totalDays).toBe(expected.size);
   });
 });

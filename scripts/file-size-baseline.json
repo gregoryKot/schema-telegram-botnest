@@ -1606,7 +1606,7 @@
   "src/bot/account-link-metrics.service.ts": 51,
   "src/bot/account.delete.ts": 133,
   "src/bot/account.service.ts": 203,
-  "src/bot/active-days.ts": 32,
+  "src/bot/active-days.ts": 50,
   "src/bot/admin-stats.blocks.ts": 156,
   "src/bot/admin-stats.raters.ts": 25,
   "src/bot/admin-stats.sections.ts": 82,
