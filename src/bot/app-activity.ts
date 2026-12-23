@@ -4,7 +4,8 @@ import type { PrismaService } from '../prisma/prisma.service';
 import { localDate } from '../utils/tz';
 import { userTimezone } from './user-tz';
 
-export type ActivitySource = 'app' | 'bot';
+export const ACTIVITY_SOURCES = ['app', 'bot'] as const;
+export type ActivitySource = (typeof ACTIVITY_SOURCES)[number];
 
 /** Заход за сегодня в поясе человека. Сайт перекрывает бот ('app' — открывал
  * сайт в этот день), бот сайт — нет. */
