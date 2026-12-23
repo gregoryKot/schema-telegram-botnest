@@ -97,7 +97,7 @@ export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey, disp
   const showInsights = !!hasInsights && !blocks.isHidden('insights');
 
   return (
-    <div className="ds-page cpf-page animate-fade">
+    <div className="ds-page cpf-page">
       <ProfileHeader displayName={displayName} totalDays={totalDays} onCustomize={blocks.openByGear} />
 
       {!shown && <ProfileSkeleton />}
