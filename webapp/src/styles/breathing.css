@@ -34,6 +34,9 @@
 .qb-seg.is-done .qb-fill { transform: scaleX(1); }
 .qb-seg.is-now .qb-fill { animation: qb-fill var(--qb-s) linear forwards; }
 @keyframes qb-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* Уменьшенная анимация: полоса — отсчёт фазы, а не украшение, свою длину она держит (общий запрет — index.css). */
+@media (prefers-reduced-motion: reduce) { .qb-seg.is-now .qb-fill { animation-duration: var(--qb-s) !important; } }
+html[data-reduce-motion="1"] .qb-seg.is-now .qb-fill { animation-duration: var(--qb-s) !important; }
 .qb-seg-label { font-size: 0.8125rem; line-height: 1.3; color: var(--text-sub); white-space: nowrap; }
 .qb-seg.is-now .qb-seg-label { color: var(--text); font-weight: 700; }
 

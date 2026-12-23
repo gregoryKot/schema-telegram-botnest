@@ -50,14 +50,7 @@ export function CheckInSheet({ plan, needLabel, onDone }: Props) {
           Получилось?
         </div>
 
-        <div className="tk2-ci-btns">
-          <button onClick={() => checkin(false)} disabled={saving} className="ds-btn ds-btn--secondary">
-            Не вышло
-          </button>
-          <button onClick={() => checkin(true)} disabled={saving} className="ds-btn">
-            {saving ? 'Сохранение…' : <>Да, получилось <GlyphCheck /></>}
-          </button>
-        </div>
+        {/* Над кнопками: лист прижат к низу, и ошибка не сдвигает их из-под пальца. */}
         {error && (
           <div className="tk2-ci-err" role="alert">
             {tr(
@@ -66,6 +59,14 @@ export function CheckInSheet({ plan, needLabel, onDone }: Props) {
             )}
           </div>
         )}
+        <div className="tk2-ci-btns">
+          <button onClick={() => checkin(false)} disabled={saving} className="ds-btn ds-btn--secondary">
+            Не вышло
+          </button>
+          <button onClick={() => checkin(true)} disabled={saving} className="ds-btn">
+            {saving ? 'Сохранение…' : <>Да, получилось <GlyphCheck /></>}
+          </button>
+        </div>
         <button onClick={goBack} disabled={saving} className="ds-link pa-quiet tk2-ci-skip">
           Пропустить
         </button>

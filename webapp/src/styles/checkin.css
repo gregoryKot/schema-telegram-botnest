@@ -6,5 +6,5 @@
 .tk2-ci-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .tk2-ci-btns .ds-btn { min-width: 0; gap: 8px; }
 .tk2-ci-btns .ds-btn svg { flex: none; }
-.tk2-ci-err { margin-top: 12px; font-size: 0.8125rem; color: var(--err); }
+.tk2-ci-err { margin-bottom: 12px; font-size: 0.8125rem; color: var(--err); }
 .ds-link.tk2-ci-skip { display: flex; margin: 8px auto 0; }

@@ -86,6 +86,7 @@
 .tcp-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-faint); }
 .tcp-status-dot.is-on { background: var(--accent); }
 .ds-link.tcp-status-act { min-height: 44px; font-size: var(--fs-small); }
+.ds-link.tcp-export { min-width: 8em; } /* «✓ Скопировано» не двигает соседнюю кнопку */
 .tcp-head-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .tcp-more .ds-btn--icon { width: 44px; height: 44px; font-size: var(--fs-heading); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
