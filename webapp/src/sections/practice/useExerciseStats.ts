@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import type { ExId, ExStats } from './exerciseLibraryModel';
 
 type Stats = Partial<Record<ExId, ExStats>>;
+const NONE: Stats = {};
 
 /** Сколько раз и когда пройдено каждое упражнение — из реальных записей. */
 export function useExerciseStats(): Stats {
-  const [stats, setStats] = useState<Stats>({});
-  useEffect(() => {
-    // allSettled не отклоняется: упавший источник просто остаётся без счётчика.
-    void Promise.allSettled([
+  // allSettled не отклоняется: упавший источник просто остаётся без счётчика.
+  const fetcher = useCallback(() => Promise.allSettled([
       api.getBeliefChecks(), api.getSchemaNotes(), api.getModeNotes(),
       api.getLetters(), api.getSafePlace(), api.getChildhoodRatings(), api.getPhraseChecks(),
     ]).then(([beliefs, schemas, modes, letters, safe, wheel, phrases]) => {
@@ -21,8 +21,7 @@ export function useExerciseStats(): Stats {
       if (safe.status === 'fulfilled' && safe.value) upd.safe = { count: 1, lastDone: safe.value.updatedAt ?? null };
       if (wheel.status === 'fulfilled' && Object.keys(wheel.value as object).length > 0) upd.wheel = { count: 1, lastDone: null };
       if (phrases.status === 'fulfilled') { const p = phrases.value; if (p.length) upd.phrase = { count: p.length, lastDone: p[0]?.createdAt ?? null }; }
-      setStats(upd);
-    });
-  }, []);
-  return stats;
+      return upd;
+    }), []);
+  return useAsyncData(fetcher, NONE).data;
 }

@@ -137,15 +137,9 @@
     "status": "reports",
     "via": "useAuthFailureReport"
   },
-  "webapp/src/pages/SubscribePage.tsx::setOptsFailed": {
-    "status": "reports"
-  },
   "webapp/src/pages/SubscribePage.tsx::setStatus": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); форма оформления подписки"
-  },
-  "webapp/src/pages/SubscribePage.tsx::setSubFailed": {
-    "status": "reports"
   },
   "webapp/src/pages/account/EmailLinkRow.tsx::setError": {
     "status": "exempt",
@@ -174,21 +168,9 @@
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — пустой блок на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },
-  "webapp/src/pages/admin/BookingSection.tsx::setS": {
-    "status": "exempt",
-    "reason": "админка визитки: экран видит только владелец — пустой блок на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
-  },
-  "webapp/src/pages/admin/BookingsManager.tsx::setBookingsFailed": {
-    "status": "exempt",
-    "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
-  },
   "webapp/src/pages/admin/HealthyAdultCheck.tsx::setError": {
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
-  },
-  "webapp/src/pages/admin/HealthyAdultImport.tsx::setStatus": {
-    "status": "exempt",
-    "reason": "админка визитки: экран видит только владелец — пустой блок на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },
   "webapp/src/pages/admin/HealthyAdultSchedule.tsx::setError": {
     "status": "exempt",
@@ -233,18 +215,9 @@
     "status": "exempt",
     "reason": "ошибка действия: подтверждение привязки не прошло — текст рядом с кнопкой, экран рабочий, повтор в один тап; 5xx сервер алертит сам (AlertLogger)"
   },
-  "webapp/src/pages/merge/useLinkTicket.ts::setError": {
-    "status": "reports"
-  },
-  "webapp/src/pages/merge/useLinkTicket.ts::setFailOutcome": {
-    "status": "reports"
-  },
   "webapp/src/pages/merge/useMergeConfirm.ts::setError": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger)"
-  },
-  "webapp/src/pages/merge/useMergePreview.ts::settle": {
-    "status": "reports"
   },
   "webapp/src/pages/service/useLoginPreview.ts::setState": {
     "status": "reports"

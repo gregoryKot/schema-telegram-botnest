@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError, type UserTask } from '../../api';
 import { useTasksChanged } from '../../../../shared/src/tasks/tasksChanged';
 import { readLocal, writeLocal } from '../../../../shared/src/utils/safeLocalStorage';
@@ -35,18 +36,16 @@ export function markTasksSeen(tasks: readonly UserTask[]): void {
 
 /** Число новых заданий; `enabled: false` — не грузить (кабинет терапевта). */
 export function useNewTasksCount(enabled = true): number {
-  const [tasks, setTasks] = useState<UserTask[]>([]);
   const [seenAt, setSeenAt] = useState(() => readLocal(TASKS_SEEN_KEY));
-  const [reloadKey, setReloadKey] = useState(0);
-  useTasksChanged(() => setReloadKey(k => k + 1));
-  useEffect(() => {
-    if (!enabled) return;
-    let alive = true;
-    api.getTasks()
-      .then(t => { if (alive) setTasks(Array.isArray(t) ? t : []); })
-      .catch((e: unknown) => reportClientError({ message: 'new tasks count load failed', section: 'more.tasks', error: e }));
-    return () => { alive = false; };
-  }, [enabled, reloadKey]);
+  const fetcher = useCallback(() => {
+    if (!enabled) return idle<UserTask[]>();
+    return api.getTasks().then(t => (Array.isArray(t) ? t : []), (e: unknown) => {
+      reportClientError({ message: 'new tasks count load failed', section: 'more.tasks', error: e });
+      throw e;
+    });
+  }, [enabled]);
+  const { data: tasks, reload } = useAsyncData<UserTask[]>(fetcher, []);
+  useTasksChanged(() => void reload());
   useEffect(() => {
     const onSeen = () => setSeenAt(readLocal(TASKS_SEEN_KEY));
     window.addEventListener(SEEN_EVENT, onSeen);

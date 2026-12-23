@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { api } from '../../api';
 import { useAuth } from '../../auth/authContext';
 import { useStepUpFetch } from '../../components/stepUp/stepUpContext';
@@ -8,8 +8,8 @@ import {
   ACCOUNT_LINK_CONFIRMED_EVENT,
   type AccountLinkHost,
 } from '../../../../shared/src/analytics/accountLogin';
-import { TicketHttpError, type LinkFailOutcome } from './linkFailModel';
-import { reportLinkPreviewFailure } from './linkPreviewReport';
+import { TicketHttpError } from './linkFailModel';
+import { useLinkPreview } from './useLinkPreview';
 import { useSourceCode } from './useSourceCode';
 
 export interface LinkPreview {
@@ -29,10 +29,7 @@ export type LinkPhase = 'ask' | 'done' | 'denied';
 
 // Билет привязки мессенджера (`intent: 'link'`) со стороны браузера: сводка, подтверждение, отказ.
 export function useLinkTicket(code: string) {
-  const [preview, setPreview] = useState<LinkPreview | null>(null);
-  const [error, setError] = useState<string | null>(null); // сводка не загрузилась — тупик с отчётом
   const [actionError, setActionError] = useState<string | null>(null); // подтверждение не прошло — у кнопки
-  const [failOutcome, setFailOutcome] = useState<LinkFailOutcome | null>(null);
   const [busy, setBusy] = useState<null | 'approve' | 'deny'>(null);
   const [phase, setPhase] = useState<LinkPhase>('ask');
   const { accessToken } = useAuth(), stepUp = useStepUpFetch(), src = useSourceCode();
@@ -46,13 +43,7 @@ export function useLinkTicket(code: string) {
     return res.json().catch(() => ({})) as Promise<unknown>;
   }, [code, accessToken, stepUp]);
 
-  useEffect(() => {
-    let alive = true;
-    call('preview')
-      .then((p) => { if (alive) setPreview(p as LinkPreview); })
-      .catch((e: unknown) => { if (alive) { setError(humanizeThrown(e, 'Не получилось')); setFailOutcome(reportLinkPreviewFailure(e)); } });
-    return () => { alive = false; };
-  }, [call]);
+  const { preview, error, failOutcome } = useLinkPreview(call);
 
   const approve = async () => {
     setBusy('approve');
