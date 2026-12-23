@@ -45,7 +45,7 @@ export function useOverlays() {
   };
 
   return {
-    anyOpen: open.size > 0, isOpen,
+    anyOpen: open.size > 0, anySheetOpen: open.size > (flags.has('palette') ? 1 : 0), isOpen,
     showSettings, setShowSettings,
     showPractices: flags.has('practices'), setShowPractices: set.practices,
     showPlans: flags.has('plans'), setShowPlans: set.plans, plansFocus, setPlansFocus,

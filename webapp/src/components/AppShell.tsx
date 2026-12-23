@@ -116,7 +116,7 @@ export function AppShell() {
         && !isTherapistDisclaimerSeen()) {
       ov.setShowTherapistDisclaimer(true);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setShowTherapistDisclaimer стабильный сеттер useState (как и остальные поля ov); сам объект ov — новый на каждый рендер, добавление его в deps перезапускало бы эффект от любого несвязанного оверлея
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setShowTherapistDisclaimer стабилен (useOpenFlags); сам объект ov — новый на каждый рендер, добавление его в deps перезапускало бы эффект от любого несвязанного оверлея
   }, [therapistMode, userRole]);
 
   // Therapist cabinet navigation helpers (URL-based)
@@ -133,7 +133,7 @@ export function AppShell() {
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setCmdOpen стабильный сеттер useState; ov как объект не нужен в deps (не хотим переустанавливать обработчик на каждый чужой оверлей)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setCmdOpen стабилен (useOpenFlags); ov как объект не нужен в deps (не хотим переустанавливать обработчик на каждый чужой оверлей)
   }, [therapistMode, setSection]);
 
   // История трекера грузится, когда открыли вкладку; сбой ≠ пусто (useTrackerHistory).
@@ -329,7 +329,7 @@ export function AppShell() {
       </Suspense>)}
 
       {/* Periodic donate nudge (once ~monthly, dismissible) */}
-      <DonateNudge blocked={donateNudgeBlocked({ section, anyOverlayOpen: ov.anyOpen, entryDone })} />
+      <DonateNudge blocked={donateNudgeBlocked({ section, anyOverlayOpen: ov.anySheetOpen, entryDone })} />
     </div>
   );
 }
