@@ -6,10 +6,11 @@ import { useTr } from '../utils/addressForm';
 import { useTaskActions } from './today/useTaskActions';
 import { useTaskLauncher } from './today/useTaskLauncher';
 import { TaskExerciseHost } from './today/TaskExerciseHost';
-import { sessionMoment } from './today/model';
 import { CrisisBlock } from './practice/CrisisBlock';
 import { HereAndNowBlock } from './practice/HereAndNowBlock';
 import { PracticeHeader } from './practice/PracticeHeader';
+import { SessionLine } from './practice/SessionLine';
+import { sessionBannerOf } from './practice/sessionBanner';
 import { tasksLinkSub } from './practice/tasksLink';
 import { TasksHub } from './tasks/TasksHub';
 import { PhoneHelpRows } from './practice/PhoneHelpRows';
@@ -22,8 +23,6 @@ import { usePracticeTools } from './practice/usePracticeTools';
 import { CatalogsBlock } from './practice/CatalogsBlock';
 import { useRoutePractice } from './practice/practiceRoute';
 import type { ExId } from '../../../shared/src/exercises/exerciseCatalog';
-import { ownTherapistRelation } from '../../../shared/src/therapy/ownTherapist';
-import { isSessionToday, upcomingSession } from '../../../shared/src/therapy/upcomingSession';
 import type { PlanFocus } from '../components/plans/planFocus';
 import '../styles/client-practice.css';
 
@@ -71,15 +70,7 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
     return () => { ignore = true; };
   }, [refreshKey]);
 
-  const sessionBanner = (() => {
-    const own = ownTherapistRelation(relation);
-    if (!own) return null;
-    const at = upcomingSession(own.nextSession, own.meetingDays);
-    if (!at) return null;
-    const label = sessionMoment(at).toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' });
-    const isToday = isSessionToday(at);
-    return { label, isToday, partnerName: own.partnerName };
-  })();
+  const sessionBanner = sessionBannerOf(relation);
 
   // Открытое упражнение — на весь экран вместо страницы.
   if (launcher.open) {
@@ -91,7 +82,7 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
 
   return (
     <div className={'ds-page cp-page' + (phone ? ' cp-page--phone' : '')}>
-      <PracticeHeader phone={phone} banner={sessionBanner} onCustomize={() => setShowCustomize(true)} />
+      <PracticeHeader phone={phone} onCustomize={() => setShowCustomize(true)} />
       {/* Герой дыхания, квадраты заземления, «Стопа» и «Мне плохо» (на телефоне «Мне плохо» — в
           листе кризисных строк под квадратами), затем «Помощь рядом» одной полосой (на телефоне —
           раскрытием той же строки; под квадратом с сердцем — без второго). Кризисный путь — до «Инструментов» и заданий. */}
@@ -102,6 +93,8 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
 
       {/* Мост к терапевту — после быстрых практик и кризисного входа, перед «Инструментами»: кризисный путь остаётся первым. */}
       <TherapyBridgeCard place="practice" />
+
+      {sessionBanner && <SessionLine banner={sessionBanner} />}
 
       {(tools.isShown('tasks') || therapistTasks.length > 0) && (
         <section className="cp-block">
