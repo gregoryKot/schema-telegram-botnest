@@ -3,7 +3,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { writeYsqProgress, writeYsqResult } from '../hooks/ysqProgressStore';
 import { YSQ_PROGRESS_KEY } from '../hooks/ysqStorageKeys';
-import { readLocal, readSession, writeLocal, writeSession } from './safeLocalStorage';
+import {
+  readLocal,
+  readSession,
+  writeLocal,
+  writeSession,
+} from './safeLocalStorage';
 
 const refuse = () => {
   throw new DOMException('quota', 'QuotaExceededError');

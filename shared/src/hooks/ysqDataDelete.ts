@@ -40,10 +40,7 @@ export function useYsqDataDelete(api: YsqDataDeleteApi, onDeleted: () => void) {
 
 /** Есть ли на этом устройстве что-то от теста. */
 export function hasLocalYsqData(): boolean {
-  return (
-    !!readLocal(YSQ_PROGRESS_KEY) ||
-    !!readLocal(YSQ_RESULT_KEY)
-  );
+  return !!readLocal(YSQ_PROGRESS_KEY) || !!readLocal(YSQ_RESULT_KEY);
 }
 
 export interface YsqDataPresenceApi {
