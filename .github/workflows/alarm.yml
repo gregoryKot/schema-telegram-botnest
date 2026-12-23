@@ -33,6 +33,9 @@ on:
         default: 0
     # Секреты бота (BOT_TOKEN, ADMIN_ID) приходят через secrets: inherit.
 
+permissions:
+  contents: read
+
 jobs:
   alarm:
     runs-on: ubuntu-26.04

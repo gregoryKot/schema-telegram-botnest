@@ -52,18 +52,17 @@ updates:
     #    не принимают; вернуть, когда объявят поддержку;
     #  - https-proxy-agent 8+ — только ESM, а бэкенд собран в CommonJS (jest
     #    падает на telegram.providers.spec.ts); вернуть при переезде на ESM;
-    #  - ts-loader 10 — peerOptional @nestjs/cli 12 держит ^9.5.4, `npm ci` падает
-    #    на ERESOLVE (PR #2554); вернуть, когда @nestjs/cli расширит peer.
     #  - jscpd 5.4.4 видит 36 клонов вместо 21 на том же коде (храповик 594 → 670);
     #    закреплён 5.4.3, снять, когда детектор стабилизируется.
     #  - Babel 8 — только ESM: jest на Node 22 не грузит @babel/core внутри
     #    спека (esm-to-cjs.transform.spec.ts); Babel нужен лишь трансформеру
     #    ESM-пакетов Nest для jest, на Node 24.9+ он уходит вместе с Babel.
     ignore:
-      - dependency-name: typescript
+      # Мажор типов = мажор Node из .nvmrc (node-version.spec.ts).
+      - dependency-name: '@types/node'
         update-types:
           - version-update:semver-major
-      - dependency-name: ts-loader
+      - dependency-name: typescript
         update-types:
           - version-update:semver-major
       - dependency-name: jscpd
@@ -95,6 +94,10 @@ updates:
     # ts-jest его не принимают; версия компилятора едина во всех пакетах
     # (решение владельца 2026-10-22, docs/open/ci-tests.md).
     ignore:
+      # Мажор типов = мажор Node из .nvmrc (node-version.spec.ts).
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
       - dependency-name: typescript
         update-types:
           - version-update:semver-major
@@ -119,6 +122,10 @@ updates:
     # ts-jest его не принимают; версия компилятора едина во всех пакетах
     # (решение владельца 2026-10-22, docs/open/ci-tests.md).
     ignore:
+      # Мажор типов = мажор Node из .nvmrc (node-version.spec.ts).
+      - dependency-name: '@types/node'
+        update-types:
+          - version-update:semver-major
       - dependency-name: typescript
         update-types:
           - version-update:semver-major

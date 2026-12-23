@@ -32,6 +32,9 @@ on:
     - cron: '7,37 * * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   prod-smoke:
     runs-on: ubuntu-26.04
