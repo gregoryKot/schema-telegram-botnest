@@ -44,18 +44,18 @@ const filesBy = (dir, ext) =>
 const lineOf = (src, i) => src.slice(0, i).split('\n').length;
 const tplText = (t) => t.replace(/\$\{[^}]*\}/g, '0');
 
-/** CSS из `<style>` в .tsx: [{ css, line }] — line = строка начала шаблона. */
+/** CSS из `<style>` и шаблонных констант с `:hover` (их подключают и из другого файла): [{ css, line }]. */
 export function tsxStyleBlocks(src) {
   const consts = new Map();
-  for (const m of src.matchAll(/\bconst\s+([A-Za-z_$][\w$]*)\s*=\s*`([^`]*)`/g)) {
+  for (const m of src.matchAll(/\bconst\s+([A-Za-z_$][\w$]*)\s*(?::\s*string\s*)?=\s*(?:String\.raw)?`([^`]*)`/g)) {
     consts.set(m[1], { css: tplText(m[2]), line: lineOf(src, m.index + m[0].indexOf('`') + 1) });
   }
-  const out = [];
+  const out = new Set([...consts.values()].filter((c) => c.css.includes(':hover')));
   for (const m of src.matchAll(/<style\b[^>]*>\s*\{\s*(?:`([^`]*)`|([A-Za-z_$][\w$]*))\s*\}\s*<\/style>/g)) {
-    if (m[1] !== undefined) out.push({ css: tplText(m[1]), line: lineOf(src, m.index + m[0].indexOf('`') + 1) });
-    else if (consts.has(m[2])) out.push(consts.get(m[2]));
+    if (m[1] !== undefined) out.add({ css: tplText(m[1]), line: lineOf(src, m.index + m[0].indexOf('`') + 1) });
+    else if (consts.has(m[2])) out.add(consts.get(m[2]));
   }
-  return out;
+  return [...out];
 }
 
 // Специфичность [id, класс/атрибут/псевдокласс, тег/псевдоэлемент]; :where —
@@ -164,7 +164,7 @@ function main() {
     const src = readFileSync(join(ROOT, file), 'utf8');
     for (const f of findHoverOnly(src)) found.push({ file, ...f });
   }
-  for (const file of scan('.tsx')) {
+  for (const file of [...scan('.tsx'), ...scan('.ts')]) {
     for (const b of tsxStyleBlocks(readFileSync(join(ROOT, file), 'utf8'))) {
       const at = (r) => ({ ...r, line: r.line + b.line - 1 });
       for (const f of findHoverOnly(b.css)) found.push({ file, ...f, ln: f.ln + b.line - 1, shown: f.shown.map(at) });

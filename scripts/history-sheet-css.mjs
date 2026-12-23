@@ -2,7 +2,8 @@
 // у класса — по всем его правилам и файлам (тот же селектор в разных правилах), у className — по
 // всем его классам (fixed у одного, inset: 0 у другого). Тест — history-sheet-css.spec.ts.
 import { stripComments } from './gate-strip-comments.mjs';
-import { classNameValues, isOverlayDecls, lineAt } from './history-sheet-detect.mjs';
+import { classNameValues, isOverlayDecls } from './history-sheet-detect.mjs';
+import { lineAt } from './history-sheet-source.mjs';
 
 /**
  * Объявления по классам из всех CSS-текстов: класс — последний в последнем
