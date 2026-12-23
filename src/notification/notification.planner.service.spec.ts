@@ -603,3 +603,32 @@ describe('NotificationPlannerService.planDay — дневной бюджет', (
     });
   });
 });
+
+describe('пакетные чтения обхода', () => {
+  const reads = (days: number) =>
+    ({
+      daysSinceLastFill: jest.fn().mockResolvedValue(days),
+      currentStreak: jest.fn().mockResolvedValue(0),
+    }) as any;
+
+  it('снимок говорит 14, а запись уже есть → reminder, не value_recap', async () => {
+    const { svc, deps } = make();
+    deps.analytics.getDaysSinceLastFill.mockResolvedValue(0);
+    await svc.planDay(makeUser(), NOW, reads(14));
+    expect(scheduledTypes(deps)).toEqual(['reminder']);
+  });
+
+  it('не день перерыва → по человеку не перечитываем', async () => {
+    const { svc, deps } = make();
+    await svc.planDay(makeUser(), NOW, reads(1));
+    expect(deps.analytics.getDaysSinceLastFill).not.toHaveBeenCalled();
+    expect(scheduledTypes(deps)).toEqual(['reminder']);
+  });
+
+  it('chunkReads отдаёт чтения пачки', () => {
+    const { svc } = make();
+    expect(svc.chunkReads([], NOW).daysSinceLastFill).toEqual(
+      expect.any(Function),
+    );
+  });
+});
