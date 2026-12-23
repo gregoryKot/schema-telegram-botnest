@@ -9,13 +9,10 @@ import { glueSpaces } from '../../../../shared/src/utils/typo';
 import { keepHyphenWords } from '../../../../shared/src/utils/keepHyphenWords';
 import type { WarmWordsItem } from '../../../../shared/src/warmWords/collectWarmWords';
 import { WARM_SOURCE_LABEL, warmWordTitle } from '../../../../shared/src/warmWords/warmWordsText';
+import { formatMoment } from '../../../../shared/src/utils/dateText';
 
 function fmtDate(d: Date): string {
-  return d.toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  return formatMoment(d, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 export function WarmWordNote({ item, index }: { item: WarmWordsItem; index: number }) {
