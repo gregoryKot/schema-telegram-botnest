@@ -2,6 +2,7 @@
 // существующими каналами — письмо (если привязана почта) и очередь бота
 // (если есть вход через Telegram). Тексты — в обеих формах обращения, и
 // сообщение бота рендерится тем же путём, что и в очереди (renderTemplate).
+import { generateVAPIDKeys } from 'web-push';
 import { renderTemplate } from '../notification/notification.templates';
 import { SecurityNoticeService } from './security-notice.service';
 import { securityNoticeText } from './security-notice.texts';
@@ -10,10 +11,31 @@ function makeService(opts: {
   form?: 'ty' | 'vy' | null;
   email?: string | null;
   telegramId?: string | null;
+  maxId?: string;
+  push?: boolean;
 }) {
   const prisma = {
     user: {
       findUnique: jest.fn().mockResolvedValue({ addressForm: opts.form }),
+      // Настройки отправки — как их читает очередь (bot/send-settings.load.ts).
+      findMany: jest.fn().mockResolvedValue([
+        {
+          id: 7n,
+          addressForm: opts.form ?? null,
+          telegramUnlinkedAt: new Date(),
+          authProviders: [
+            ...(opts.telegramId
+              ? [{ provider: 'telegram', providerId: opts.telegramId }]
+              : []),
+            ...(opts.maxId
+              ? [{ provider: 'max', providerId: opts.maxId }]
+              : []),
+          ],
+        },
+      ]),
+    },
+    pushSubscription: {
+      findMany: jest.fn().mockResolvedValue(opts.push ? [{ userId: 7n }] : []),
     },
     authProvider: {
       findMany: jest.fn(() =>
@@ -96,6 +118,26 @@ describe('SecurityNoticeService.deliver', () => {
       expect(body).toContain(who);
       expect(body).not.toContain('способ входа');
     }
+  });
+
+  it.each([
+    ['push', { push: true }],
+    ['MAX', { maxId: '555' }],
+  ])('без Telegram и почты, но есть %s → строка в очереди', async (_, way) => {
+    const env = { ...process.env };
+    const keys = generateVAPIDKeys();
+    process.env.MAX_BOT_TOKEN = 'test-token';
+    process.env.VAPID_PUBLIC_KEY = keys.publicKey;
+    process.env.VAPID_PRIVATE_KEY = keys.privateKey;
+    const { svc, notifications } = makeService(way);
+    await svc.deliver(7n, { kind: 'provider_linked', provider: 'google' });
+    process.env = env;
+    expect(notifications.schedule).toHaveBeenCalledWith(
+      7n,
+      'security_notice',
+      expect.any(Date),
+      { kind: 'provider_linked', provider: 'google' },
+    );
   });
 
   it('адрес и в аккаунте, и в alsoTo — одно письмо, не два', async () => {
