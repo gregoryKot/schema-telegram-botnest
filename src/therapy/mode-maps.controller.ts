@@ -31,14 +31,14 @@ interface AuthRequest extends Request {
 const parseId = (raw: string): number =>
   parseIdShared(raw, { allowNegative: true, int32: true });
 
-// Карты режимов терапевта (для клиента) и кастомные режимы, плюс
-// клиентский read-only доступ к своим картам (my-mode-maps).
 // Ручки карт на чужую связь отвечают голым 403, без текста.
 function bareForbidden(e: unknown): never {
   if (e instanceof NoActiveRelationError) throw new ForbiddenException();
   throw e;
 }
 
+// Карты режимов терапевта (для клиента) и кастомные режимы, плюс
+// клиентский read-only доступ к своим картам (my-mode-maps).
 @Controller('api/therapy')
 @UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class ModeMapsController {
