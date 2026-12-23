@@ -5,28 +5,7 @@
 // Вход — текст файла БЕЗ комментариев (scripts/gate-strip-comments.mjs):
 // декоратор, закомментированный или упомянутый в пояснении, не засчитывается.
 
-/** Закрывающая скобка парной открывающей на позиции `open`; -1 если не нашлась. */
-export function matchBracket(text, open) {
-  const pairs = { '(': ')', '{': '}', '[': ']' };
-  const stack = [];
-  let quote = null;
-  for (let i = open; i < text.length; i++) {
-    const c = text[i];
-    if (quote) {
-      if (c === '\\') i++;
-      else if (c === quote) quote = null;
-      continue;
-    }
-    if (c === "'" || c === '"' || c === '`') quote = c;
-    else if (c === '\\') i++;
-    else if (pairs[c]) stack.push(pairs[c]);
-    else if (c === stack[stack.length - 1]) {
-      stack.pop();
-      if (stack.length === 0) return i;
-    }
-  }
-  return -1;
-}
+import { matchBracket } from './dto-brackets.mjs';
 
 const FIELD_HEAD =
   /^\s*(?:(?:public|private|protected|readonly|declare)\s+)*([A-Za-z_$][\w$]*)\s*[?!]?\s*:/;

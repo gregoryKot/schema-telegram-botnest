@@ -1,5 +1,5 @@
 // Где контроллер достаёт тело запроса: @Body(), @RawBody(), @Req() + .body. Вход — текст без комментариев.
-import { matchBracket } from './dto-fields.mjs';
+import { matchBracket } from './dto-brackets.mjs';
 
 /** Имена декоратора из @nestjs/common с учётом `import { Body as B }`. */
 function namesOf(imports, ...originals) {
@@ -66,13 +66,14 @@ function methodScope(text, from) {
 }
 
 function readsBody(scope, name) {
-  const ref = `(?<![\\w$.])${name.replace(/\$/g, '\\$')}`;
-  // `req.body`, `req?.body`, `req!['body']`, `(req as X).body`.
-  const access = `(?:\\s+(?:as|satisfies)\\b[^;()]*\\))?\\s*[!)]*\\s*(?:\\?\\.|\\.)?\\s*`;
-  const member = `(?:(?<=[.\\s)!])(?:body|rawBody)\\b|\\[\\s*['"\`](?:body|rawBody)['"\`])`;
-  const direct = new RegExp(`${ref}(?![\\w$])${access}${member}`);
+  const ref = `${name.replace(/\$/g, '\\$')}(?![\\w$])`;
+  // `req`, `req!` или `(req as X)`: скобки вызова (`isBot(req)`) — не приведение типа.
+  const subject = `(?:(?<![\\w$\\]])\\(\\s*${ref}\\s+(?:as|satisfies)\\b[^;()]*\\)|(?<![\\w$.])${ref})`;
+  // Обращение обязательно: `.body`, `?.body`, `['body']`, `?.['body']`.
+  const member = `(?:(?:\\?\\.|\\.)\\s*(?:body|rawBody)\\b|(?:\\?\\.\\s*)?\\[\\s*['"\`](?:body|rawBody)['"\`]\\s*\\])`;
+  const direct = new RegExp(`${subject}\\s*!?\\s*${member}`);
   // `const { body } = req`, `const { body: x, user } = req`.
-  const destructured = new RegExp(`\\{[^{}]*\\b(?:body|rawBody)\\b[^{}]*\\}\\s*=\\s*\\(?\\s*${ref}(?![\\w$.\\[])`);
+  const destructured = new RegExp(`\\{[^{}]*\\b(?:body|rawBody)\\b[^{}]*\\}\\s*=\\s*\\(?\\s*(?<![\\w$.])${ref}(?![.\\[])`);
   return direct.test(scope) || destructured.test(scope);
 }
 
@@ -86,7 +87,11 @@ export function bodyUses(text, imports, validated) {
     const type = p.type || 'без типа';
     const keyed = /^['"`]/.test(p.args);
     // `import type` стирает метакласс: ValidationPipe видит Object.
-    const ok = !keyed && /^[\w$]+$/.test(p.type) && !imports.get(p.type)?.typeOnly && validated(p.type);
+    const dto = (t) => /^[\w$]+$/.test(t) && !imports.get(t)?.typeOnly && validated(t);
+    // `D[]` ValidationPipe пропускает; проверяет только ParseArrayPipe с тем же `items`.
+    const item = /^([\w$]+)\[\]$/.exec(p.type)?.[1];
+    const parsed = item && new RegExp(`\\bParseArrayPipe\\s*\\(\\s*\\{[^}]*\\bitems\\s*:\\s*${item}\\b`).test(p.args);
+    const ok = !keyed && (parsed ? dto(item) : dto(p.type));
     const label = keyed ? `@Body(${p.args.split(',')[0].trim()})` : type;
     out.push({ label, what: keyed ? `${label} ${p.name}: ${type}` : `@Body() ...: ${type}`, index: p.index, ok });
   }

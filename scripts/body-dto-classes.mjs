@@ -2,10 +2,13 @@
 // Проверяет = у КАЖДОГО поля есть декоратор class-validator (иначе whitelist молча срезает поле),
 // база (extends / PartialType и т.п.) тоже проверяется, у @ValidateNested есть @Type на DTO.
 import { dirname, join, normalize } from 'path';
-import { matchBracket, parseClasses } from './dto-fields.mjs';
+import { matchBracket } from './dto-brackets.mjs';
+import { parseClasses } from './dto-fields.mjs';
 
 const MAPPED = new Set(['PartialType', 'PickType', 'OmitType', 'IntersectionType']);
 const MAPPED_FROM = /^@nestjs\/(mapped-types|swagger)$/;
+
+const REEXPORT_RE = /\bexport\s+(?:type\s+)?(?:\{([^}]*)\}|\*)\s*from\s*['"]([^'"]+)['"]/g;
 
 /** Импорты файла: локальное имя → { from, name, typeOnly }. */
 export function parseImports(text) {
@@ -59,20 +62,38 @@ export function classRegistry(files) {
     byFile.set(file, new Map(parseClasses(text).map((c) => [c.name, { ...c, file }])));
   }
 
-  function lookup(name, file) {
+  /** Файл по пути импорта; пакет или алиас — null. */
+  function moduleOf(spec, from) {
+    if (!/^(\.|src\/)/.test(spec)) return null;
+    const base = spec.startsWith('.') ? normalize(join(dirname(from), spec)) : spec;
+    return [`${base}.ts`, `${base}/index.ts`].find((p) => byFile.has(p)) ?? null;
+  }
+
+  /**
+   * Класс по имени: свой, по импорту или через реэкспорт. Не нашёлся (interface,
+   * type, пакет) — пусто: одноимённый класс из чужого файла не в счёт.
+   */
+  function lookup(name, file, seen = new Set()) {
+    if (seen.has(`${file}#${name}`)) return [];
+    seen.add(`${file}#${name}`);
     const local = byFile.get(file)?.get(name);
     if (local) return [local];
     const imp = imports.get(file)?.get(name);
-    const spec = imp?.from;
-    if (spec?.startsWith('.') || spec?.startsWith('src/')) {
-      const base = spec.startsWith('.') ? normalize(join(dirname(file), spec)) : spec;
-      for (const path of [`${base}.ts`, `${base}/index.ts`]) {
-        const hit = byFile.get(path)?.get(imp.name);
-        if (hit) return [hit];
-      }
+    if (imp) {
+      const target = moduleOf(imp.from, file);
+      return target ? lookup(imp.name, target, seen) : [];
     }
-    // Путь не разрешился (реэкспорт, алиас): все одноимённые классы обязаны проходить.
-    return [...byFile.values()].flatMap((m) => m.get(imp?.name ?? name) ?? []);
+    for (const [, list, spec] of (files.get(file) ?? '').matchAll(REEXPORT_RE)) {
+      const target = moduleOf(spec, file);
+      if (!target) continue;
+      const item = list && new RegExp(`(?:^|,)\\s*(?:type\\s+)?([\\w$]+)(?:\\s+as\\s+([\\w$]+))?\\s*(?=,|$)`, 'g');
+      const original = item
+        ? [...list.matchAll(item)].find((m) => (m[2] ?? m[1]) === name)?.[1]
+        : name;
+      const hit = original ? lookup(original, target, seen) : [];
+      if (hit.length) return hit;
+    }
+    return [];
   }
 
   const memo = new Map();

@@ -16,7 +16,7 @@
 | check-address-form.mjs | жёсткие «ты»-строки вне tr()/t()/pickForm() во фронтендах | `scripts/address-form-baseline.json` | да | webapp |
 | check-agent-docs.mjs | бюджет CLAUDE.md и правил, битые ссылки, модуль или гейт без строки в карте | — | нет | checks |
 | check-alert-throttle.mjs | прямой `notifyAdminWithFallback` без бюджета и записи в baseline | `scripts/alert-throttle-baseline.json` | да | checks |
-| check-body-dto.mjs | `@Body()` с interface/type вместо DTO-класса с class-validator | `scripts/body-dto-baseline.json` | да | checks |
+| check-body-dto.mjs | тело запроса без DTO с class-validator на каждом поле: interface/type, `@Body('поле')`, `req.body`, `@RawBody()` | `scripts/body-dto-baseline.json` | да | checks |
 | check-body-truncation.mjs | `.slice(0, …)` в контроллерах молча режет поля запроса | `scripts/body-truncation-baseline.json` | нет | checks |
 | check-bundle-size-ratchet.mjs | рост байт JS-бандлов webapp | `scripts/bundle-size-baseline.json` | да | webapp |
 | check-capability-registry.mjs | ветка `if (!env) return` без регистрации в capability-report | `scripts/capability-registry-baseline.json` | да | checks |

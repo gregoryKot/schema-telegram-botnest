@@ -137,3 +137,14 @@ describe('модули обходов напрямую', () => {
     ).toContain('Throttle');
   });
 });
+
+describe('history-sheet-source.mjs', () => {
+  it('matchBrace не режет по скобке внутри строки', () => {
+    const out = importExport(
+      'history-sheet-source.mjs',
+      'matchBrace',
+      `(fn) => fn("{'}'}", 0)`,
+    );
+    expect(JSON.parse(out)).toBe(4);
+  });
+});

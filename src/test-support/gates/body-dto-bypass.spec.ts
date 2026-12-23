@@ -67,6 +67,47 @@ describe('check-body-dto.mjs — что считается DTO', () => {
     expect(gate('@Body() dto: D', code).status).toBe(0);
   });
 
+  it('`D[]` с ParseArrayPipe({ items: D }) — exit 0, с чужим items — exit 1', () => {
+    const pipe = (items: string) =>
+      gate(`@Body(new ParseArrayPipe({ items: ${items} })) dto: Ok[]`);
+    expect(pipe('Ok').status).toBe(0);
+    expect(pipe('String').status).toBe(1);
+  });
+
+  const other =
+    "import { IsInt } from 'class-validator';\nexport class D { @IsInt() a: number; }\n";
+  const viaFiles = (head: string, files: Record<string, string> = {}) =>
+    runGate('check-body-dto.mjs', {
+      'scripts/body-dto-baseline.json': '{}',
+      'src/other.ts': other,
+      'src/foo.controller.ts': `import { Body } from '@nestjs/common';\n${head}\nclass C { h(@Body() dto: D) {} }\n`,
+      ...files,
+    });
+
+  it.each([
+    ['локальный interface', 'interface D { a: number }', {}],
+    ['локальный type', 'type D = { a: number };', {}],
+    [
+      'импортированный interface',
+      "import { D } from './d';",
+      { 'src/d.ts': 'export interface D { a: number }\n' },
+    ],
+    ['тип из пакета', "import { D } from 'some-pkg';", {}],
+  ])('%s при одноимённом классе в другом файле — exit 1', (_n, head, files) => {
+    expect(viaFiles(head, files as Record<string, string>).status).toBe(1);
+  });
+
+  it.each([
+    "export * from './other';",
+    "export { D } from './other';",
+    "export { D, E } from './other';",
+  ])('класс через реэкспорт %j — exit 0', (barrel) => {
+    const res = viaFiles("import { D } from './barrel';", {
+      'src/barrel.ts': `${barrel}\n`,
+    });
+    expect(res.status).toBe(0);
+  });
+
   it('`import type` DTO стирает метакласс — exit 1', () => {
     const res = runGate('check-body-dto.mjs', {
       'scripts/body-dto-baseline.json': '{}',
@@ -108,8 +149,14 @@ describe('check-body-dto.mjs — обходы', () => {
     expect(res.stderr).toContain('.body мимо ValidationPipe');
   });
 
-  it('@Req() без чтения тела — exit 0 (контроль)', () => {
-    const body = 'use(req.user, dto.body, other.req.body); const { ip } = req;';
+  it.each([
+    'use(req.user, dto.body, other.req.body); const { ip } = req;',
+    "log.warn('empty req body');",
+    'let body = 1; if (isBot(req)) body = 2;',
+    'use(render(req).body);',
+    'use(wrap(req as any).body);',
+    'const { body } = render(req);',
+  ])('@Req() и %j — тело не читается, exit 0 (контроль)', (body) => {
     expect(gate('@Req() req: any, @Body() dto: Ok', '', body).status).toBe(0);
   });
 
@@ -144,5 +191,16 @@ describe('модули гейта напрямую', () => {
       `(fn) => fn('h(@Body() dto: D) {}', new Map(), () => true)`,
     );
     expect(JSON.parse(out)).toMatchObject([{ label: 'D', ok: true }]);
+  });
+});
+
+describe('dto-brackets.mjs', () => {
+  it('matchBracket не режет по скобке внутри строки', () => {
+    const out = importExport(
+      'dto-brackets.mjs',
+      'matchBracket',
+      `(fn) => fn("(')')", 0)`,
+    );
+    expect(JSON.parse(out)).toBe(4);
   });
 });
