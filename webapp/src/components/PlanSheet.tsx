@@ -65,7 +65,7 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
 
           <div className="sk-field sk-field--own">
             <div className="ds-label">{allOptions.length > 0 ? 'Или своё' : tr('Что планируешь?', 'Что планируете?')}</div>
-            <textarea
+            <textarea aria-label="Свой план"
               value={customText}
               onChange={e => setCustomText(e.target.value)}
               placeholder="Что-то конкретное, маленькое…"

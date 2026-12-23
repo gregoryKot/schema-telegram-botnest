@@ -72,7 +72,7 @@ export function CustomModesPalette({ state, setState, onAdd }: Props) {
           <div className="mm2-add-row">
             <input ref={addInputRef} value={newEmoji} onChange={e => setNewEmoji(e.target.value)}
               className="ds-input mm2-add-emoji" maxLength={2} />
-            <input value={newName} onChange={e => setNewName(e.target.value)}
+            <input aria-label="Название режима" value={newName} onChange={e => setNewName(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') void save(); /* сбой ловит сам: failed */ if (e.key === 'Escape') setAdding(false); }}
               placeholder="Название…" maxLength={CUSTOM_MODE_NAME_MAX} className="ds-input" />
           </div>

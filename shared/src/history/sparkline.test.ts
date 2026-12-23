@@ -1,6 +1,6 @@
 // QA 2026-11 (B-М4): «За 7 дней», а линии по всей загруженной истории.
 import { describe, it, expect } from 'vitest';
-import { weekWindow, sparklineGeometry, SPARK_H } from './sparkline';
+import { weekWindow, sparklineGeometry, sparklineText, SPARK_H } from './sparkline';
 import type { DayHistory } from '../types';
 
 // 30 дней от новых к старым, как приходит история трекера.
@@ -128,5 +128,12 @@ describe('sparklineGeometry', () => {
 
   it('пустое окно не падает', () => {
     expect(sparklineGeometry([], 'autonomy').area).toBe('');
+  });
+});
+
+describe('sparklineText', () => {
+  it('старые первыми, пропуск назван — ноль не подставляется', () => {
+    const span = [{ date: '2026-10-03', ratings: { autonomy: 7 } }, { date: '2026-10-02', ratings: {} }, { date: '2026-10-01', ratings: { autonomy: 5 } }];
+    expect(sparklineText(span, 'autonomy')).toBe('Оценки по дням: 5, нет, 7');
   });
 });

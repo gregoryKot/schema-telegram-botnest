@@ -58,7 +58,7 @@ export function CardQuestions({ questions, hue, sign, step, onStep, initial, onS
         <span className="sd-step-count">{filled.filter(x => x).length} / {questions.length} заполнено</span>
       </div>
       <DiaryStepQ title={q.label} hint={q.hint} />
-      <LimitedTextarea max={NOTE_CARD_FIELD_MAX} ref={areaRef} className="ds-textarea sd-area" rows={5} value={data[q.key]} onChange={e => setData(d => ({ ...d, [q.key]: e.target.value }))} placeholder={q.placeholder} />
+      <LimitedTextarea aria-label={q.label} max={NOTE_CARD_FIELD_MAX} ref={areaRef} className="ds-textarea sd-area" rows={5} value={data[q.key]} onChange={e => setData(d => ({ ...d, [q.key]: e.target.value }))} placeholder={q.placeholder} />
     </section>
     {detectCrisisAny(...Object.values(data)) && <CrisisCard surface="flashcard" />}
     {isLast && error && <PaperAlert sign={sign} title={tr('Не удалось сохранить. Проверь связь и попробуй ещё раз.', 'Не удалось сохранить. Проверьте связь и попробуйте ещё раз.')} />}

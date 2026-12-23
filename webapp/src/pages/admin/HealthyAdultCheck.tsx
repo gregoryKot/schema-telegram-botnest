@@ -77,7 +77,7 @@ export function HealthyAdultCheck({ adminKey }: { adminKey: string }) {
         планка, что стоит на сохранении, — можно посмотреть заранее.
       </p>
 
-      <textarea
+      <textarea aria-label="Фраза для проверки"
         value={draft}
         onChange={(e) => {
           setDraft(e.target.value);

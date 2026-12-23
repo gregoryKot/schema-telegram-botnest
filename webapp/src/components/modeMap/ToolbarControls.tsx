@@ -9,7 +9,7 @@ export function TbBtn({ children, label, onClick, disabled, active, caret, btnRe
   const [hover, setHover] = useState(false);
   return (
     <div className="mm2-tb">
-      <button ref={btnRef} onClick={onClick} disabled={disabled} aria-label={label}
+      <button ref={btnRef} onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={active}
         className={`ds-btn ds-btn--icon mm2-tb-btn${active ? ' is-active' : ''}`}
         onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
         {children}{caret && <MMIcon name="caret" size={11} className="mm2-tb-caret" />}
