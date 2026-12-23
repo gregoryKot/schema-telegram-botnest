@@ -11,10 +11,8 @@ import { useDialogA11y } from '../../../shared/src/utils/dialogA11y';
 interface Props {
   goBack: () => void;
   zIndex: number;
-  /** Узкая шторка (по умолчанию ширину задаёт класс). */
-  maxWidth?: number;
-  /** Подпись окна для скринридера. */
-  label?: string;
+  maxWidth?: number; // узкая шторка (по умолчанию ширину задаёт класс)
+  label?: string; // подпись окна для скринридера
   children: ReactNode;
 }
 
@@ -26,8 +24,7 @@ export function BottomSheetShell({
   children,
 }: Props) {
   const dialogA11y = useDialogA11y();
-  // Лист сменяет лист или ложится поверх: подложка уже тёмная, проявление мигнуло бы фоном.
-  const [still] = useState(() => !!document.querySelector('.sheet-modal'));
+  const [still] = useState(() => !!document.querySelector('.sheet-modal')); // лист сменяет лист: подложка не проявляется заново
   return (
     <div
       role="presentation"
