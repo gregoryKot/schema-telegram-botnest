@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import type { DialogA11yProps } from '../../../../shared/src/utils/dialogA11y';
 import '../../styles/sheet-schemas.css';
 import { GlyphArrowLeft } from '../exercises/ExScreen';
 import { SpreadLayout } from '../paper/SpreadLayout';
+import { sheetEnter } from '../../hooks/openSheets';
 
 interface Props {
   onBack: () => void;
@@ -23,8 +24,14 @@ interface Props {
  *  Без hero и spread разметка прежняя: экраны переходят на героя по одному (редизайн 2026-11). */
 export function SsSheet({ onBack, backLabel = 'Назад', zIndex, barRight, narrow, wide, hero, spread, dialog, children }: Props) {
   const inner = `ss-inner${narrow ? ' ss-inner--narrow' : ''}${spread || wide ? ' ss-inner--spread' : ''}`;
+  // ref диалога и мягкий вход делят один узел
+  const { ref: dialogRef, ...dialogProps } = dialog ?? {};
+  const root = useCallback((el: HTMLDivElement | null) => {
+    sheetEnter(el);
+    if (dialogRef) dialogRef.current = el;
+  }, [dialogRef]);
   return (
-    <div {...dialog} className="ss-sheet" style={zIndex ? { zIndex } : undefined}>
+    <div {...dialogProps} ref={root} className="ss-sheet" style={zIndex ? { zIndex } : undefined}>
       <div className="ds-sheet-head">
         <button type="button" className="ds-back" onClick={onBack}>
           <GlyphArrowLeft /> {backLabel}

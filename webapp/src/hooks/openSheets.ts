@@ -27,3 +27,14 @@ const subscribe = (cb: () => void) => {
 export function useAnySheetOpen(): boolean {
   return useSyncExternalStore(subscribe, () => open.size > 0, () => false);
 }
+
+let swapped = false;
+
+/** ref корня полноэкранного листа: data-enter включает мягкий вход. Лист, сменивший другой в том же
+ *  коммите (скелетон → лист, шаг → шаг), входит без него — иначе из-под него мигнула бы страница. */
+export function sheetEnter(el: HTMLElement | null): void {
+  if (el === null) {
+    swapped = true;
+    queueMicrotask(() => { swapped = false; });
+  } else if (!swapped) el.dataset.enter = '';
+}
