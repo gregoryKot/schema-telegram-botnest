@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useRef, type Dispatch, type SetStateAction } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { settle, type AsyncData } from './asyncDataSettle';
 
 /** Ответ, который не придёт: fetcher «пока не грузить» — прежние данные остаются на месте. */
 export const idle = <T>(): Promise<T> => new Promise<T>(() => {});
@@ -17,19 +18,7 @@ export function useAsyncData<T>(
   fetcher: () => Promise<T>,
   initial: T,
   resetKey?: unknown,
-): {
-  data: T;
-  reload: () => Promise<void>;
-  /** «Повторить»: снимает failed сразу (пустые данные снова выглядят загрузкой) и перечитывает. */
-  retry: () => Promise<void>;
-  /** Direct setter for optimistic updates (e.g. remove an item before the
-   *  server confirms). Safe to call from event handlers. */
-  setData: Dispatch<SetStateAction<T>>;
-  /** Последний fetch/reload упал; сбрасывается успешным. Сбой ≠ пусто: без
-   *  этого флага каждый потребитель на отказе рисовал initial — «статей нет»,
-   *  «правил нет», «добавь первую практику» — вместо «не загрузилось». */
-  failed: boolean;
-} {
+): AsyncData<T> {
   const [data, setData] = useState<T>(initial);
   const [failed, setFailed] = useState(false);
 
@@ -48,24 +37,24 @@ export function useAsyncData<T>(
 
   const reload = useCallback(() => {
     const seq = ++latest.current;
-    return current.current().then(
-      (d) => { if (seq === latest.current) { setData(d); setFailed(false); } },
-      () => { if (seq === latest.current) setFailed(true); },
-    );
+    const fresh = () => seq === latest.current;
+    return settle(current.current(), fresh, setData, setFailed);
   }, []);
 
-  const retry = useCallback(() => { setFailed(false); return reload(); }, [reload]);
+  const retry = useCallback(() => {
+    setFailed(false);
+    return reload();
+  }, [reload]);
 
   useEffect(() => {
     current.current = fetcher;
     let alive = true;
     const seq = ++latest.current;
     const fresh = () => alive && seq === latest.current;
-    fetcher().then(
-      (d) => { if (fresh()) { setData(d); setFailed(false); } },
-      () => { if (fresh()) setFailed(true); },
-    );
-    return () => { alive = false; };
+    void settle(fetcher(), fresh, setData, setFailed);
+    return () => {
+      alive = false;
+    };
   }, [fetcher]);
 
   return { data, reload, retry, setData, failed };

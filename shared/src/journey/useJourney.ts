@@ -65,7 +65,7 @@ export function useJourney(deps: JourneyDeps) {
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [group, setGroup] = useState<JourneyGroup | 'all'>('all');
   const [period, setPeriod] = useState<JourneyPeriod>('all');
-  useEffect(() => { deps.trackEvent(JOURNEY_OPEN_EVENT); }, [deps]);
+  useEffect(() => void deps.trackEvent(JOURNEY_OPEN_EVENT), [deps]);
   const load = useCallback(() => deps.getJourney(), [deps]);
   // reload (удаление, повтор) — перечитать без повторного journey_open.
   const { data, failed, retry } = useAsyncData<JourneyData | null>(load, null);
