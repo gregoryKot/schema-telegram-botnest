@@ -18,6 +18,9 @@ import { RobokassaService } from '../src/booking/robokassa.service';
 import { BookingNotifyService } from '../src/booking/booking-notify.service';
 import { NotificationService } from '../src/notification/notification.service';
 import { lockReschedule } from '../src/notification/replace-pending';
+import { ConfigService } from '@nestjs/config';
+import { MeetingService } from '../src/booking/meeting.service';
+import { clientKey } from '../src/booking/client-key';
 import { BotClientOverviewService } from '../src/bot/bot.client-overview.service';
 
 const USER_ID = 999_000_000_011n;
@@ -310,5 +313,27 @@ describe('сырой SQL инфраструктуры на реальном Post
         lastDate: day(-1),
       });
     });
+  });
+
+  it('лок комнаты клиента: два подтверждения разом — одна строка, одна ссылка', async () => {
+    const contact = 'e2e-raw-sql-live-meeting';
+    const where = { clientKey: clientKey(contact) };
+    await prisma.clientMeeting.deleteMany({ where });
+    const meeting = new MeetingService(prisma, new ConfigService({}));
+    const target = {
+      id: 1,
+      startsAt: new Date('2027-01-01T10:00:00Z'),
+      durationMin: 50,
+      type: 'SESSION_50' as const,
+      clientName: 'e2e',
+      clientContact: contact,
+    };
+    const [a, b] = await Promise.all([
+      meeting.createMeeting(target),
+      meeting.createMeeting(target),
+    ]);
+    expect(b.url).toBe(a.url);
+    await expect(prisma.clientMeeting.count({ where })).resolves.toBe(1);
+    await prisma.clientMeeting.deleteMany({ where });
   });
 });

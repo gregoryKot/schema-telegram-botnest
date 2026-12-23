@@ -22,6 +22,8 @@
   position: fixed; inset: 0; z-index: 200; background: var(--bg); color: var(--text);
   overflow-y: auto; -webkit-overflow-scrolling: touch;
 }
+/* Мягкий вход (hooks/openSheets: sheetEnter); backwards — transform не остаётся и не ломает fixed внутри. */
+.ex2-screen[data-enter] { animation: slide-up var(--dur-fade) var(--ease-out) backwards; }
 /* Шапка — общая .ds-sheet-head/.ds-back из cabinet.css (#906); здесь только
    липкость и отступ под статус-бар. */
 .ex2-top { position: sticky; top: 0; z-index: 2; }
@@ -43,7 +45,7 @@
 /* Курсив хвоста заголовка (.it) — и в заголовке-тексте, и в листе-герое ExScreen look (NeedDetailSheet,
    NoteSheet «Заметка к дню»; до сведения g5 правило жило в need-detail.css и работало, только если тот загружен). */
 .ex2-title .it, .ex2-hero .pa-sheet-title .it { font-style: italic; }
-.ex2-lede.ds-sub { margin: 0 0 32px; font-size: 15px; line-height: 1.6; color: var(--text-sub); max-width: 560px; }
+.ex2-lede.ds-sub { margin: 0 0 32px; font-size: 0.9375rem; line-height: 1.6; color: var(--text-sub); max-width: 560px; }
 @media (max-width: 900px) {
   .ex2-body { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 24px; padding-bottom: 120px; }
   .ex2-aside { position: static; }
@@ -82,20 +84,20 @@
 .ex2-steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--paper-sunk); }
 .ex2-step {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
-  border-radius: 14px; cursor: pointer; font-size: 12.5px; color: var(--text-faint);
+  border-radius: 14px; cursor: pointer; font-size: 0.78125rem; color: var(--text-faint);
 }
-.ex2-step-n { font-family: var(--serif); font-style: italic; font-size: 17px; color: var(--text-ghost); }
+.ex2-step-n { font-family: var(--serif); font-style: italic; font-size: 1.0625rem; color: var(--text-ghost); }
 .ex2-step.is-active { background: var(--paper-sunk); color: var(--text); font-weight: 600; }
 .ex2-step.is-active .ex2-step-n { color: var(--accent); }
 .ex2-step.is-done { color: var(--text-sub); }
 .ex2-step.is-done .ex2-step-n { color: var(--ok); }
 .ex2-prompt { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 24px; }
-.ex2-prompt-label { font-family: var(--serif); font-size: 26px; line-height: 1.2; color: var(--text); margin-bottom: 8px; }
-.ex2-prompt-label--sm { font-size: 22px; }
+.ex2-prompt-label { font-family: var(--serif); font-size: 1.625rem; line-height: 1.2; color: var(--text); margin-bottom: 8px; }
+.ex2-prompt-label--sm { font-size: 1.375rem; }
 /* Экран с листом-героем (ExScreen look): на телефоне заголовок листа — Literata 26–28, и вопрос того
    же кегля прямо под ним спорил с ним за главное — вопрос ступенью ниже. */
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .ex2-screen--hero .ex2-prompt-label { font-size: 22px; } }
-.ex2-prompt-hint { margin: 0 0 16px; font-size: 14px; line-height: 1.6; color: var(--text-sub); }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .ex2-screen--hero .ex2-prompt-label { font-size: 1.375rem; } }
+.ex2-prompt-hint { margin: 0 0 16px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
 .ex2-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--paper-sunk); }
 .ex2-spacer { flex: 1; }
 .ds-btn.ex2-ghost, .ds-btn.ex2-ghost:hover:not(:disabled) { background: transparent; color: var(--text-sub); }
@@ -105,11 +107,11 @@
    порядок файлов в сборке (0,3,0 — всегда). */
 .ds-btn.ex2-ghost:disabled { background: transparent; box-shadow: none; color: var(--text-ghost); }
 .ex2-gap { margin-top: 16px; }
-.ex2-fine { margin: 0 0 20px; font-size: 13px; line-height: 1.5; color: var(--text-faint); }
+.ex2-fine { margin: 0 0 20px; font-size: 0.8125rem; line-height: 1.5; color: var(--text-faint); }
 
 /* ── Текст листа вердикта разбора (PhraseVerdict) и предупреждений ─────── */
-.ex2-note-h { margin: 0 0 8px; font-family: var(--serif); font-weight: 400; font-size: 20px; line-height: 1.25; }
-.ex2-note-body { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text-sub); }
+.ex2-note-h { margin: 0 0 8px; font-family: var(--serif); font-weight: 400; font-size: 1.25rem; line-height: 1.25; }
+.ex2-note-body { margin: 0; font-size: 0.84375rem; line-height: 1.6; color: var(--text-sub); }
 
 .ex2-main > .pp-art { display: block; margin-bottom: 12px; }
 .ds-card--warn .ex2-note-body, .ds-card--warn .ds-label { color: var(--warn-ink); }

@@ -6,7 +6,9 @@
 // проверка активности связи происходит на каждом обращении, а не только
 // при листинге — контраст зафиксирован в отчёте.
 import { TherapyTasksViewService } from './therapy-tasks-view.service';
+import { CLOSED_TASKS_LIMIT } from './therapy-tasks-view.queries';
 import { TherapyTasksService } from './therapy-tasks.service';
+import { streakProgress } from './streak-progress';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { encrypt } from '../utils/crypto';
 import { localDate } from '../utils/tz';
@@ -25,6 +27,7 @@ function matchWhere(row: any, where: any): boolean {
       if ('gte' in v || 'lt' in v)
         return (!('gte' in v) || val >= v.gte) && (!('lt' in v) || val < v.lt);
       if ('in' in v) return v.in.includes(val);
+      if ('not' in v) return val !== v.not;
     }
     return val === v;
   });
@@ -64,11 +67,11 @@ function makeDb() {
       ),
     },
     userTask: {
-      findMany: jest.fn(({ where, orderBy }: any) => {
+      findMany: jest.fn(({ where, orderBy, take }: any) => {
         let rows = tasks.filter((t) => matchWhere(t, where));
         if (orderBy?.createdAt === 'desc')
           rows = [...rows].sort((a, b) => b.createdAt - a.createdAt);
-        return Promise.resolve(rows);
+        return Promise.resolve(rows.slice(0, take));
       }),
       // ленивое закрытие просроченной серии (streak-expire.ts) — только открытых
       updateMany: jest.fn(({ where, data }: any) => {
@@ -97,7 +100,7 @@ function makeDb() {
       count: jest.fn(({ where }: any) =>
         Promise.resolve(schemaDiary.filter((r) => matchWhere(r, where)).length),
       ),
-      groupBy: jest.fn(({ where }: any) =>
+      findMany: jest.fn(({ where }: any) =>
         Promise.resolve(schemaDiary.filter((r) => matchWhere(r, where))),
       ),
     },
@@ -105,7 +108,7 @@ function makeDb() {
       count: jest.fn(({ where }: any) =>
         Promise.resolve(modeDiary.filter((r) => matchWhere(r, where)).length),
       ),
-      groupBy: jest.fn(({ where }: any) =>
+      findMany: jest.fn(({ where }: any) =>
         Promise.resolve(modeDiary.filter((r) => matchWhere(r, where))),
       ),
     },
@@ -173,7 +176,7 @@ describe('TherapyTasksViewService.getTasksForClient — доступ по акт
     expect(result).toBeNull();
   });
 
-  it('с активной связью — возвращает задачи, расшифрованные, с прогрессом через TherapyTasksService.getStreakProgress', async () => {
+  it('с активной связью — возвращает задачи, расшифрованные, с прогрессом серии', async () => {
     const { service, relations, tasks, users, ratings } = makeService();
     relations.push({
       id: 1,
@@ -405,5 +408,80 @@ describe('просроченная серия закрывается и при �
     const [seen] = (await service.getTasksForClient(T1, CLIENT_A))!;
     expect(seen.done).toBe(false);
     expect(seen.completedAt).toEqual(closedAt);
+  });
+});
+
+// Отметки и прогресс читаются общими запросами, выдача — с потолком.
+describe('TherapyTasksViewService.getTasksForClient — запросы не растут с числом заданий', () => {
+  const link = (t: ReturnType<typeof makeService>) => {
+    t.relations.push({
+      id: 1,
+      therapistId: T1,
+      clientId: CLIENT_A,
+      status: 'active',
+    });
+    t.users.push({ id: CLIENT_A, notifyTimezone: 'Europe/Moscow' });
+  };
+  const task = (id: number, type: string, done: boolean | null = null) => ({
+    id,
+    userId: CLIENT_A,
+    assignedBy: T1,
+    type,
+    text: encrypt(`t${id}`),
+    targetDays: 7,
+    needId: null,
+    dueDate: null,
+    done,
+    completedAt: done === null ? null : new Date(),
+    createdAt: new Date(Date.now() - id * 1000),
+  });
+
+  it('десять серий — по одному запросу на источник, числа те же, что по одной', async () => {
+    const t = makeService();
+    link(t);
+    const types = [
+      'tracker_streak',
+      'diary_streak',
+      'schema_diary',
+      'mode_diary',
+    ];
+    for (let i = 1; i <= 10; i++) t.tasks.push(task(i, types[i % 4]));
+    const today = localDate('Europe/Moscow', new Date());
+    t.ratings.push({ userId: CLIENT_A, date: today });
+    t.modeDiary.push({ userId: CLIENT_A, createdAt: new Date() });
+
+    const list = await t.service.getTasksForClient(T1, CLIENT_A);
+
+    expect(t.db.rating.groupBy).toHaveBeenCalledTimes(1);
+    expect(t.db.rating.count).toHaveBeenCalledTimes(1);
+    expect(t.db.schemaDiaryEntry.findMany).toHaveBeenCalledTimes(1);
+    expect(t.db.modeDiaryEntry.findMany).toHaveBeenCalledTimes(1);
+    for (const row of list!) {
+      const source = t.tasks.find((x) => x.id === row.id);
+      expect(row.progress).toBe(
+        await streakProgress(t.db, CLIENT_A, source, 'Europe/Moscow'),
+      );
+    }
+  });
+
+  it('закрытых отдаётся не больше потолка, открытые не вытесняются, порядок — новые первыми', async () => {
+    const t = makeService();
+    link(t);
+    for (let i = 1; i <= CLOSED_TASKS_LIMIT + 5; i++)
+      t.tasks.push(task(i, 'custom', true));
+    t.tasks.push(task(1000, 'custom')); // открытое старше всех закрытых
+
+    const list = await t.service.getTasksForClient(T1, CLIENT_A);
+
+    expect(list).toHaveLength(CLOSED_TASKS_LIMIT + 1);
+    expect(list![0].id).toBe(1);
+    expect(list![list!.length - 1].id).toBe(1000);
+  });
+
+  it('заданий нет — пустой список и ни одного запроса отметок', async () => {
+    const t = makeService();
+    link(t);
+    expect(await t.service.getTasksForClient(T1, CLIENT_A)).toEqual([]);
+    expect(t.db.rating.groupBy).not.toHaveBeenCalled();
   });
 });

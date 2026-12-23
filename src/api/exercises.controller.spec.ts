@@ -90,12 +90,16 @@ describe('ExercisesController belief-checks', () => {
       evidenceAgainst: ['контрфакт', ''],
       reframe: '  переформулировка  ',
     });
-    expect(exercisesService.createBeliefCheck).toHaveBeenCalledWith(9n, {
-      belief: 'Я всем должен',
-      evidenceFor: ['факт 1'],
-      evidenceAgainst: ['контрфакт'],
-      reframe: 'переформулировка',
-    });
+    expect(exercisesService.createBeliefCheck).toHaveBeenCalledWith(
+      9n,
+      {
+        belief: 'Я всем должен',
+        evidenceFor: ['факт 1'],
+        evidenceAgainst: ['контрфакт'],
+        reframe: 'переформулировка',
+      },
+      undefined,
+    );
   });
 
   it('пустой reframe становится undefined, а не пустой строкой', async () => {
@@ -109,6 +113,7 @@ describe('ExercisesController belief-checks', () => {
     expect(exercisesService.createBeliefCheck).toHaveBeenCalledWith(
       1n,
       expect.objectContaining({ reframe: undefined }),
+      undefined,
     );
   });
 
@@ -136,7 +141,11 @@ describe('ExercisesController letters', () => {
     await controller.createLetter(makeReq(2n), {
       text: '  дорогой я  ',
     });
-    expect(exercisesService.createLetter).toHaveBeenCalledWith(2n, 'дорогой я');
+    expect(exercisesService.createLetter).toHaveBeenCalledWith(
+      2n,
+      'дорогой я',
+      undefined,
+    );
   });
 
   // QA 2026-11, З4: правка запечатанного письма идёт в то же письмо.
@@ -205,12 +214,16 @@ describe('ExercisesController flashcards', () => {
       needId: 'attachment',
       reflection: '  мысль  ',
     });
-    expect(exercisesService.createFlashcard).toHaveBeenCalledWith(6n, {
-      modeId: 'critic',
-      needId: 'attachment',
-      reflection: 'мысль',
-      action: undefined,
-    });
+    expect(exercisesService.createFlashcard).toHaveBeenCalledWith(
+      6n,
+      {
+        modeId: 'critic',
+        needId: 'attachment',
+        reflection: 'мысль',
+        action: undefined,
+      },
+      undefined,
+    );
   });
 
   it('без reflection и с action — action тримится, reflection остаётся undefined', async () => {
@@ -220,12 +233,16 @@ describe('ExercisesController flashcards', () => {
       needId: 'attachment',
       action: '  сделать паузу  ',
     });
-    expect(exercisesService.createFlashcard).toHaveBeenCalledWith(6n, {
-      modeId: 'critic',
-      needId: 'attachment',
-      reflection: undefined,
-      action: 'сделать паузу',
-    });
+    expect(exercisesService.createFlashcard).toHaveBeenCalledWith(
+      6n,
+      {
+        modeId: 'critic',
+        needId: 'attachment',
+        reflection: undefined,
+        action: 'сделать паузу',
+      },
+      undefined,
+    );
   });
 });
 

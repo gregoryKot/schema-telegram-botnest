@@ -7,6 +7,7 @@ import { backupFreshnessProbe } from './probe-backup-freshness';
 import { oauthProbes } from './registry.oauth';
 import { deliveryProbes } from './registry.delivery';
 import { maxProbe } from './probe-max';
+import { maxWebhookProbe } from './probe-max-webhook';
 import { indexNowProbe } from './probe-indexnow';
 import { searchConsoleProbes } from './probe-search-console';
 
@@ -15,6 +16,7 @@ export function liveIntegrationProbes(): Probe[] {
   return [
     ...telegramProbes(),
     maxProbe(),
+    maxWebhookProbe(),
     ...calendarProbes(),
     ...oauthProbes(),
     ...githubProbes(),

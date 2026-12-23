@@ -33,7 +33,7 @@ export function ClientSessionsTab({ detail, takeFocus, onAssign }: Props) {
         <div className="tcp-blank-col">
         <BlankSection sign={ENTITY_LOOK.note.sign} title="Новая заметка" meta={meta}>
         <div className="pp-paper tcp-sheet-text tsd-note" style={{ '--h': PAPER_HUE.straw } as CSSProperties}>
-        <LimitedTextarea
+        <LimitedTextarea aria-label="Заметка о сессии"
           max={SESSION_NOTE_MAX}
           className="ds-textarea tsd-area"
           value={newNoteText}

@@ -46,7 +46,7 @@ export function AdminPage() {
       <h1 style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 400, color: 'var(--text)' }}>Админка</h1>
       <p style={{ color: 'var(--text-sub)', fontSize: 15 }}>Введите ключ доступа (ADMIN_BOOKING_KEY).</p>
       <div style={{ display: 'flex', gap: 'var(--space-8)', marginTop: 12 }}>
-        <input className="ds-input u-flex1" type="password" value={keyInput} onChange={e => setKeyInput(e.target.value)}
+        <input aria-label="Ключ" className="ds-input u-flex1" type="password" value={keyInput} onChange={e => setKeyInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && tryKey()} placeholder="Ключ" />
         <button style={btn} onClick={tryKey}>Войти</button>
       </div>

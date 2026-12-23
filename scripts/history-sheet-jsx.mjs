@@ -3,7 +3,8 @@
 // Источник, оверлейный сам по себе, уже находят inlineOverlays/classOverlays — здесь он не повторяется.
 // Тест — history-sheet.spec.ts.
 import { stripComments } from './gate-strip-comments.mjs';
-import { isOverlayDecls, lineAt, matchBrace, skipString } from './history-sheet-detect.mjs';
+import { isOverlayDecls } from './history-sheet-detect.mjs';
+import { lineAt, matchBrace, skipString } from './history-sheet-source.mjs';
 
 const isQuote = (c) => c === "'" || c === '"' || c === '`';
 

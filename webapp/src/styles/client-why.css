@@ -9,9 +9,9 @@
   display: flex; flex-direction: column; gap: 16px;
 }
 /* Заголовок прямо в колонке с gap (TalkSheet): без верхнего отступа ds-h1. */
-.cw-lead { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-sub); }
+.cw-lead { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--text-sub); }
 /* Ободряющая фраза перед кнопкой. Не .cw-note: это имя занято колесом детства (sheet-childhood.css). */
-.cw-tip { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+.cw-tip { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--text); }
 /* Подпись внизу «Зачем это всё» — строка моста (TherapyLine, th-line): слева и цветом ds-sub, без своего отступа (его даёт gap). */
 .cw-inner .cw-foot { margin: 0; text-align: left; color: var(--text-muted); }
 
@@ -52,7 +52,7 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 8px; align-items: center;
   margin: 0; padding: 18px 18px 20px 20px; border-radius: var(--r-16);
 }
-.cw-thing-title { grid-column: 1; grid-row: 1; margin: 0; font-weight: 400; font-size: 24px; }
+.cw-thing-title { grid-column: 1; grid-row: 1; margin: 0; font-weight: 400; font-size: 1.5rem; }
 /* Знак в шапке листа — бокс одной высоты (40) по центру строки названия, у края: полоски (поле 120×100)
    при ширине 84 вставали вдвое выше ленты и камешков (120×64), и текст «Трекера» начинался ниже, чем у
    соседей (ревью вёрстки g1 r2). Ширина — по пропорции знака. */
@@ -63,7 +63,7 @@
 
 .cw-legend { display: flex; flex-direction: column; gap: 12px; }
 .cw-legend-list { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.cw-legend-row { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 1.5; }
+.cw-legend-row { display: flex; flex-direction: column; gap: 2px; font-size: 0.875rem; line-height: 1.5; }
 .cw-legend-row dt { display: flex; align-items: center; gap: 12px; font-weight: 600; color: var(--text); }
 .cw-legend-row dd { margin: 0 0 0 56px; color: var(--text-sub); }
 
@@ -80,14 +80,14 @@
   .cw-sheet.cw-why { --sheet-col: 1040px; --sheet-pad: 48px; }
   .cw-why .cw-inner { max-width: 1040px; padding: 32px 48px 56px; gap: 20px; }
   .cw-why-head { column-gap: 40px; margin-bottom: 8px; }
-  .cw-why-head > .cw-lead { max-width: 64ch; font-size: 16px; }
+  .cw-why-head > .cw-lead { max-width: 64ch; font-size: 1rem; }
   .cw-why-mark { width: 128px; height: 128px; margin: 6px 8px 0 0; border-radius: var(--r-16); box-shadow: 0 0 0 1px var(--panel-line); }
   .cw-why-mark > svg { width: 84px; height: 84px; }
   .cw-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .cw-thing { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; row-gap: 10px; align-items: start; padding: 28px 28px 30px; }
   /* Знаки разной пропорции (полоски выше ленты) — по одной высоте: названия трёх листов на одной линии. */
   .cw-thing > .pp-art { grid-column: 1; grid-row: 1; justify-self: start; width: auto; height: 76px; margin: 0 0 14px -6px; }
-  .cw-thing-title { grid-row: 2; font-size: 28px; }
+  .cw-thing-title { grid-row: 2; font-size: 1.75rem; }
   .cw-thing-text { grid-row: 3; }
   /* Кнопка — сразу под шапкой и фразой «Начни с трекера», в первом экране 1280×800 (К26: за листами она
      стояла на краю кадра); листы и легенда — ниже. Порядок фокуса не меняется: в листах, легенде и

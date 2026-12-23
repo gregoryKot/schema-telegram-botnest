@@ -6,7 +6,7 @@ import { CheckIcon } from '../../../shared/src/share/ShareIcon';
 export function FallbackTextSheet({ text, copied, onCopy, onClose }: { text: string; copied: boolean; onCopy: () => void; onClose: () => void }) {
   const goBack = useHistorySheet(onClose);
   return (
-    <BottomSheetShell goBack={goBack} zIndex={300}>
+    <BottomSheetShell goBack={goBack} zIndex={300} label="Поделиться текстом">
       <h2 className="ds-h3 sd-share-title">Поделиться текстом</h2>
       <pre className="sd-pre">{text}</pre>
       <button

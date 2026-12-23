@@ -202,6 +202,7 @@ describe('PlanSheet — удаление своей практики', () => {
     await waitFor(() => expect(mockApi.deletePractice).toHaveBeenCalled());
     await act(async () => {});
     expect(screen.getAllByText('Стойкая практика').length).toBeGreaterThan(0);
+    expect(plainText(screen.getByRole('alert'))).toContain('Не удалось удалить. Попробуй ещё раз.');
   });
 });
 

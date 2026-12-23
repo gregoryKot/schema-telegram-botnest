@@ -11,7 +11,7 @@
 //   task         — своё задание/цель (TaskCreateSheet, тип custom);
 //   phrase_check — «Критик или забота?» (PhraseCheck, RewriteStep, HistoryCard);
 //   booking      — поле «Запрос» и экран «Заявка отправлена» на визитке;
-//   bot          — свободный текст боту в Telegram.
+//   bot, max     — свободный текст боту в Telegram / в MAX.
 export const CRISIS_SURFACES = [
   'schema',
   'mode',
@@ -27,6 +27,7 @@ export const CRISIS_SURFACES = [
   'phrase_check',
   'booking',
   'bot',
+  'max',
 ] as const;
 
 export type CrisisSurface = (typeof CRISIS_SURFACES)[number];

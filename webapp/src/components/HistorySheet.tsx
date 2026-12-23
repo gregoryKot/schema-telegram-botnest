@@ -50,7 +50,7 @@ export function HistorySheet({
   const empty = !historyLoading && !historyFailed && history.length === 0;
 
   return (
-    <div {...dialogA11y} className="u-sheet-grid">
+    <div {...dialogA11y} aria-label="История потребностей" className="u-sheet-grid">
       {/* Шапка листа — ds-sheet-head/ds-back, «Оценить →» в правом слоте (#906) */}
       <div className="ds-sheet-head">
         <button type="button" className="ds-back" onClick={goBack}>
@@ -101,7 +101,7 @@ export function HistorySheet({
               setBackfillDate(null);
               api.history(historyDays)
                 .then(h => onHistoryRefreshed(fillHistoryGaps(h, todayDate)))
-                .catch(() => {});
+                .catch((e) => console.warn('history refresh', e));
             }}
           />
         </Suspense>

@@ -27,8 +27,8 @@
 .ap-honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 /* Нативный инпут под оформлением плитки: доступен с клавиатуры и скринридеру */
 .ap-native { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; margin: 0; cursor: pointer; }
-.ap-note { font-size: 14px; color: var(--text-sub); }
-.ap-fine { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-sub); }
+.ap-note { font-size: 0.875rem; color: var(--text-sub); }
+.ap-fine { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
 
 /* ── Тарифы: плитки бумаги ───────────────────────────────────────────────── */
 .ap-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -40,34 +40,34 @@
 .ap-plan.is-on { background: oklch(0.9 0.035 var(--h)); border-color: oklch(0.55 0.04 var(--h)); }
 .ap-plan:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ap-plan-top { display: flex; justify-content: space-between; align-items: center; min-height: 24px; }
-.ap-plan-name { font-size: 15px; font-weight: 600; }
+.ap-plan-name { font-size: 0.9375rem; font-weight: 600; }
 .ap-plan.is-on .ap-plan-name { font-weight: 700; }
 .ap-radio { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 24px; }
 .ap-plan:not(.is-on) .ap-radio::before {
   content: ''; width: 18px; height: 18px; margin-left: auto; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--text-faint);
 }
 .ap-plan-bottom { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
-.ap-plan-price { font-family: var(--serif); font-size: 32px; line-height: 1; }
-.ap-plan-per { font-size: 13px; color: var(--text-sub); }
+.ap-plan-price { font-family: var(--serif); font-size: 2rem; line-height: 1; }
+.ap-plan-per { font-size: 0.8125rem; color: var(--text-sub); }
 .ap-badge {
-  font-size: 12px; font-weight: 700; color: var(--text-sub); white-space: nowrap;
+  font-size: 0.75rem; font-weight: 700; color: var(--text-sub); white-space: nowrap;
   background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 2px 8px;
 }
 
 /* ── Согласие, перечень, ссылки ─────────────────────────────────────────── */
-.ap-consent { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; font-size: 13px; line-height: 1.5; color: var(--text-sub); cursor: pointer; }
+.ap-consent { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); cursor: pointer; }
 .ap-consent input { flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 /* Сбой загрузки подписки по ссылке: обёртка PaperOutcome с role=alert — корень в #root, как .al-expired. */
 .ap-failed { align-self: flex-start; flex: 1 1 auto; width: 100%; min-width: 0; display: flex; }
 .ap-consent input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } /* outline снят глобально */
-.ap-checks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.45; color: var(--text-sub); }
+.ap-checks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); }
 /* Галочка нарисована рамкой, а не символом ✓ (принцип 7: ни эмодзи, ни глифов). */
 .ap-checks li { position: relative; padding-left: 24px; }
 .ap-checks li::before {
   content: ''; position: absolute; left: 3px; top: 4px; width: 10px; height: 6px;
   border-left: 2px solid oklch(0.55 0.04 var(--h)); border-bottom: 2px solid oklch(0.55 0.04 var(--h)); transform: rotate(-45deg);
 }
-.ap-alt { margin: 0; font-size: 13px; color: var(--text-sub); }
+.ap-alt { margin: 0; font-size: 0.8125rem; color: var(--text-sub); }
 .ap-alt a { color: var(--text); display: inline-block; padding: 12px 4px; }
 .ap-cta { margin-top: 4px; }
 .ds-btn.ap-cancel { align-self: flex-start; }
@@ -77,12 +77,12 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .pp-paper.ap-sheet { min-height: 136px; padding: 16px 76px 18px 18px; }
   .ap-sheet .pa-sheet-body { gap: 6px; }
-  .ap-sheet .pa-sheet-title { font-size: 24px; }
-  .ap-sheet .pa-sheet-sub { font-size: 14px; line-height: 1.45; }
+  .ap-sheet .pa-sheet-title { font-size: 1.5rem; }
+  .ap-sheet .pa-sheet-sub { font-size: 0.875rem; line-height: 1.45; }
   .ap-sheet .pl2-final-corner--a { right: 10px; width: 56px; }
   .ap-sheet .pl2-final-corner--b { right: 8px; top: 10px; width: 62px; }
   .ap-plan { min-height: 96px; padding: 12px 12px 12px 14px; }
-  .ap-plan-price { font-size: 26px; }
+  .ap-plan-price { font-size: 1.625rem; }
   .ds-btn.ap-cancel { align-self: stretch; }
 }
 
@@ -93,7 +93,7 @@
   .ap-page .ds-sheet-head--page { display: none; }
   .ap-page .ap-home {
     display: inline-flex; align-items: center; justify-content: flex-start; align-self: flex-start; min-height: 44px;
-    font-size: 13px; color: var(--text-sub); text-decoration: none;
+    font-size: 0.8125rem; color: var(--text-sub); text-decoration: none;
   }
   .ap-page .ap-home:hover { color: var(--accent); }
   .pa-spread.ap-main { padding: 56px 32px 48px; }

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { initHost, _resetInitHostForTests } from './initHost';
 import { installTelegram, removeTelegram } from './tgStub.test-helpers';
@@ -28,6 +29,16 @@ describe('initHost', () => {
     vi.advanceTimersByTime(5000);
     expect(ready).toHaveBeenCalledTimes(1);
     expect(expand).toHaveBeenCalledTimes(1);
+  });
+
+  it('передаёт Telegram цвет страницы (--bg), и когда SDK доехал поздно', () => {
+    document.documentElement.style.setProperty('--bg', '#f6f2eb');
+    const setHeaderColor = vi.fn();
+    initHost();
+    installTelegram({ setHeaderColor, isVersionAtLeast: () => true });
+    vi.advanceTimersByTime(5000);
+    expect(setHeaderColor).toHaveBeenCalledWith('#f6f2eb');
+    document.documentElement.style.removeProperty('--bg');
   });
 
   it('повторный запуск (перемонтирование) второй раз не зовёт', () => {

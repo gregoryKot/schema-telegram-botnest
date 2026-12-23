@@ -79,7 +79,7 @@ export function CabinetSection({ rel, onOpenTherapistCabinet }: { rel: Relation;
           ? <div className="st-text st-text--ok st-copied" role="status"><Tick />Ссылка скопирована</div>
           : <div className="st-invite-field">{invite.url}</div>)}
         {invite && <InviteCodeBox code={invite.code} />}
-        {inviteError && <div className="st-err">{inviteError}</div>}
+        {inviteError && <div role="alert" className="st-err">{inviteError}</div>}
       </div>
     </SSection>
   );

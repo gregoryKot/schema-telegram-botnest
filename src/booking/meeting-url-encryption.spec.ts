@@ -9,6 +9,7 @@
 // через resetModules+require ПОСЛЕ установки ключа (как в волнах дошифровки) —
 // иначе encrypt() был бы identity и тест ничего не доказывал.
 import type { ConfigService } from '@nestjs/config';
+import { withAdvisoryTx } from '../test-support/fake-advisory-tx';
 
 const ZOOM = 'https://us02web.zoom.us/j/123456789?pwd=SECRETPWD';
 
@@ -77,7 +78,7 @@ function meetingService(env: Record<string, string> = {}) {
   };
   const config = { get: (k: string) => env[k] } as unknown as ConfigService;
   return {
-    service: new MeetingService(prisma as never, config),
+    service: new MeetingService(withAdvisoryTx(prisma) as never, config),
     prisma,
     store,
   };

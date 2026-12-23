@@ -46,7 +46,10 @@ export function judgeMaxMe(status: number, envName: string): ProbeResult {
   return { ok: false, detail: `MAX ответил HTTP ${status} на /me` };
 }
 
-function tokenFrom(env: Env): { envName: string; token: string } | null {
+/** Токен бота MAX и имя переменной, из которой он взят. */
+export function maxTokenFrom(
+  env: Env,
+): { envName: string; token: string } | null {
   for (const envName of MAX_TOKEN_ENVS) {
     const token = env[envName]?.trim();
     if (token) return { envName, token };
@@ -73,7 +76,7 @@ export function maxProbe(
     reportInHealth: false,
     retryOnce: true, // живой запрос к platform-api2.max.ru (Probe.retryOnce)
     async run() {
-      const found = tokenFrom(env);
+      const found = maxTokenFrom(env);
       if (!found) return { ok: true, detail: 'не настроено' };
       try {
         const res = await fetchFn(ME_URL, {

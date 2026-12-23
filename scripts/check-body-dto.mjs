@@ -13,8 +13,10 @@
 // `POST /api/donation` и `POST /api/subscription` — принимающих произвольное
 // тело без единой рантайм-проверки суммы/типа/полей.
 //
-// Проверяется только НЕКЛЮЧЕВАННЫЙ `@Body() name: Type` — `@Body('field')`
-// вне области действия правила (это уже не DTO целиком, а один примитив).
+// DTO — только класс, который ValidationPipe действительно проверит
+// (body-dto-classes.mjs). Тело мимо DTO (@Body('field'), @RawBody(), req.body)
+// — тоже нарушение (body-dto-rules.mjs). Законные случаи (вебхук с подписью) —
+// в бейслайне с причиной.
 //
 //   node scripts/check-body-dto.mjs            # проверка
 //   node scripts/check-body-dto.mjs --update    # зафиксировать бейслайн
@@ -22,6 +24,9 @@
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'fs';
 import { dirname, join, relative } from 'path';
 import { fileURLToPath } from 'url';
+import { classRegistry } from './body-dto-classes.mjs';
+import { bodyUses } from './body-dto-rules.mjs';
+import { stripComments } from './gate-strip-comments.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src');
@@ -34,67 +39,35 @@ function walk(dir, out = []) {
     const full = join(dir, entry);
     if (entry.startsWith('.') || entry === 'node_modules' || entry === 'dist') continue;
     if (statSync(full).isDirectory()) walk(full, out);
-    else if (full.endsWith('.ts')) out.push(full);
+    else if (full.endsWith('.ts') && !/\.(spec|test|e2e-spec)\.ts$/.test(full)) out.push(full);
   }
   return out;
 }
 
-const allTsFiles = walk(SRC);
-const controllerFiles = allTsFiles.filter((f) => f.endsWith('.controller.ts'));
+const files = new Map(
+  walk(SRC).map((f) => [
+    relative(ROOT, f).split('\\').join('/'),
+    stripComments(readFileSync(f, 'utf8'), false),
+  ]),
+);
+const registry = classRegistry(files);
 
-// ── 1. Реестр всех `class <Name>` под src/ ──────────────────────────────────
-// DTO — это класс. Регекс по объявлениям, как и в остальных гейтах
-// (check-route-collisions.mjs, check-dead-files.mjs) — полноценный
-// TS-парсер тут избыточен, а `class Foo` синтаксически однозначен.
-const classNames = new Set();
-for (const file of allTsFiles) {
-  const text = readFileSync(file, 'utf8');
-  for (const m of text.matchAll(/\bclass\s+(\w+)/g)) classNames.add(m[1]);
-}
-
-// Достаёт тип параметра после `name:` — сканирует посимвольно, чтобы верно
-// остановиться на запятой/скобке ВНЕ `<...>` (иначе `Record<string, number>`
-// обрежется на внутренней запятой).
-function readType(text, start) {
-  let depth = 0;
-  let i = start;
-  for (; i < text.length; i++) {
-    const c = text[i];
-    if (c === '<') depth++;
-    else if (c === '>') depth--;
-    else if (depth === 0 && (c === ',' || c === ')')) break;
-  }
-  return { type: text.slice(start, i).trim(), end: i };
-}
-
-// Только НЕКЛЮЧЕВАННЫЙ `@Body() name: Type` — `@Body('field')` содержит
-// символ `'` между скобками и не совпадёт с `@Body\(\)`.
-const BODY_RE = /@Body\(\)\s*(\w+)\s*:\s*/g;
-
-function lineOf(text, index) {
-  return text.slice(0, index).split('\n').length;
-}
-
-const violations = []; // { key, file, type, line }
+const violations = []; // { key, file, what, line }
 let totalUnkeyed = 0;
 let totalOk = 0;
 
-for (const file of controllerFiles) {
-  const text = readFileSync(file, 'utf8');
-  const rel = relative(ROOT, file);
-  BODY_RE.lastIndex = 0;
-  for (let m = BODY_RE.exec(text); m; m = BODY_RE.exec(text)) {
+// Любой файл, а не только *.controller.ts: переименование не выводит из-под гейта.
+for (const [rel, text] of files) {
+  const imports = registry.imports.get(rel);
+  const validated = (type) => registry.isValidated(type, rel);
+  for (const use of bodyUses(text, imports, validated)) {
     totalUnkeyed++;
-    const { type } = readType(text, m.index + m[0].length);
-    const line = lineOf(text, m.index);
-    const simpleName = /^\w+$/.test(type) ? type : null;
-    const isClass = simpleName !== null && classNames.has(simpleName);
-    if (isClass) {
+    if (use.ok) {
       totalOk++;
       continue;
     }
-    const label = simpleName ?? type;
-    violations.push({ key: `${rel}:${label}`, file: rel, type, line });
+    const line = text.slice(0, use.index).split('\n').length;
+    violations.push({ key: `${rel}:${use.label}`, file: rel, what: use.what, line });
   }
 }
 
@@ -127,23 +100,23 @@ const noReason = Object.entries(base).filter(([, why]) => String(why).length < 2
 
 if (VERBOSE) {
   for (const v of violations) {
-    console.log(`   ${v.file}:${v.line} — ${v.type}`);
+    console.log(`   ${v.file}:${v.line} — ${v.what}`);
   }
 }
 
 const problems = [];
 if (fresh.length > 0) {
   problems.push(
-    'новые `@Body()` без class-DTO (ValidationPipe для них прозрачен, тело' +
-      ' не проверяется в рантайме):',
+    'тело запроса без class-DTO (ValidationPipe для него прозрачен, в рантайме' +
+      ' не проверяется):',
     ...fresh
       .map((k) => violations.find((v) => v.key === k))
-      .map((v) => `   ${v.file}:${v.line} — @Body() ...: ${v.type}`),
+      .map((v) => `   ${v.file}:${v.line} — ${v.what}`),
   );
 }
 if (goneButListed.length > 0) {
   problems.push(
-    'записи бейслайна протухли — нарушения больше нет (тип стал классом или' +
+    'записи бейслайна протухли — нарушения больше нет (появился DTO или' +
       ' код удалён):',
     ...goneButListed.map((k) => `   ${k}`),
   );
@@ -159,11 +132,10 @@ if (problems.length > 0) {
   console.error('❌ гейт DTO у @Body():');
   for (const p of problems) console.error(p);
   console.error(
-    'interface/type/Record<...> в @Body() — иллюзия типобезопасности:\n' +
-      'class-validator/class-transformer читают декораторы РЕФЛЕКСИЕЙ класса,\n' +
-      'у интерфейсов и type-алиасов её нет в рантайме — Nest пропускает тело\n' +
-      'запроса без единой проверки. Замени на `export class FooDto` с\n' +
-      'декораторами class-validator, либо, если Record осознан (например,\n' +
+    'DTO — `export class FooDto` с декоратором class-validator на КАЖДОМ поле\n' +
+      '(база и вложенные — тоже; @ValidateNested — с @Type), импорт не `type`.\n' +
+      'interface/type/Record, @Body(\'поле\'), req.body не проверяются в рантайме.\n' +
+      'Если обход осознан (например,\n' +
       'подписанный внешний payload, whitelist сломал бы верификацию), впиши\n' +
       'причину:\n' +
       '   node scripts/check-body-dto.mjs --update',

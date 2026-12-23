@@ -1,11 +1,7 @@
-// Горячие пути, у которых меряется план. Состав — из аудита (D-4 в
-// docs/archive/PROJECT_AUDIT_ADDENDUM.md: «первый кандидат в узкое место») и
-// из перечня владельца: клиенты терапевта, история трекера, отчёт /stats.
-//
-// Сценарий — это вызов РЕАЛЬНОГО сервиса, а не SQL-строка: что именно уйдёт в
-// базу, решает код прода, и записывается это драйвером (record-sql.ts). Так
-// новый запрос внутри уже измеряемого пути попадает под гейт сам, без того
-// чтобы кто-то вспомнил его зарегистрировать.
+// Горячие пути, у которых меряется план (аудит D-4 и перечень владельца).
+// Сценарий — вызов РЕАЛЬНОГО сервиса, а не SQL-строка: что уйдёт в базу,
+// решает код прода, пишет это драйвер (record-sql.ts) — новый запрос внутри
+// измеряемого пути попадает под гейт сам, регистрировать его не нужно.
 import { BotAdminStatsService } from '../../src/bot/bot.admin-stats.service';
 import { BLOCK_FAILED_MARK } from '../../src/bot/stats-settle';
 import { BotAnalyticsService } from '../../src/bot/bot.analytics.service';
@@ -22,6 +18,8 @@ import { AccountService } from '../../src/bot/account.service';
 import { ConfigService } from '@nestjs/config';
 import { vapidEnv, withEnv } from './scenario-env';
 import { THERAPY_SCENARIOS } from './scenarios-therapy';
+import { ENTRY_SCENARIOS } from './scenarios-entry';
+import { PLANNER_SCENARIOS } from './scenarios-planner';
 import type { ScenarioContext } from './worst-case-ids';
 
 export { resolveWorstCaseIds, type ScenarioContext } from './worst-case-ids';
@@ -36,8 +34,7 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'stats-report',
     title: 'Админский отчёт /stats (оба сообщения команды)',
-    // Ровно то, что делает команда /stats в telegram.admin.service.ts: ядро
-    // отчёта и продуктовый блок считаются параллельно.
+    // Как команда /stats: ядро отчёта и продуктовый блок считаются параллельно.
     run: async ({ prisma }) => {
       const texts = await Promise.all([
         new BotAdminStatsService(prisma).getAdminStats(),
@@ -63,8 +60,7 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'therapist-clients-long-streaks',
     title: 'Список клиентов терапевта: у каждого годы ежедневных оценок',
-    // Стрик считается в SQL без общего потолка строк (src/bot/client-streaks.ts);
-    // когорта 50 × 2600 дней — test/perf/seed-streaks.ts.
+    // Стрик — в SQL без потолка строк (client-streaks.ts); когорта — seed-streaks.ts.
     run: ({ prisma, streakTherapistId }) =>
       new TherapyRelationsService(
         prisma,
@@ -79,6 +75,8 @@ export const SCENARIOS: Scenario[] = [
       new BotAnalyticsService(prisma).getHistoryRatings(heavyUserId, days),
   })),
   ...THERAPY_SCENARIOS, // кабинет терапевта: бывший терапевт, заметки, карточка
+  ...ENTRY_SCENARIOS, // пути входа в приложение
+  ...PLANNER_SCENARIOS, // ночной планировщик уведомлений
   {
     name: 'proactive-budget',
     title: 'Дневной бюджет проактивных (pair_activity: постановка и очередь)',

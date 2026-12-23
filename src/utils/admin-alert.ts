@@ -1,8 +1,8 @@
 // Последняя линия оповещения админа: Telegram, при отказе — e-mail (Postbox).
-// Без DI (читает env): работает и в AlertLogger, созданном раньше контейнера.
-// Ничего не бросает и не логирует уровнем error — он вернулся бы через
-// AlertLogger в этот же фолбэк. Итог письма — в alert-email-health.ts.
+// Без DI (env): работает в AlertLogger до контейнера. Не бросает и не пишет error —
+// он вернулся бы через AlertLogger сюда же. Итог письма — alert-email-health.ts.
 // Env: BOT_TOKEN, ADMIN_ID · ключи Postbox (infra/postbox-mail.ts), ADMIN_EMAIL
+import { Logger } from '@nestjs/common';
 import {
   noteAlertEmailError,
   noteAlertEmailResponse,
@@ -11,15 +11,12 @@ import * as postbox from '../infra/postbox-mail';
 import { practiceOwnerTelegramId } from './practice-owner';
 import { sendOnce } from '../telegram/telegram.send-once';
 
-/** Числовой ADMIN_ID из env (null, если не задан/некорректен). Разбор — practice-owner.ts. */
+/** Числовой ADMIN_ID из env (null, если не задан). Разбор — practice-owner.ts. */
 export function adminIdNum(): number | null {
   return practiceOwnerTelegramId();
 }
 
-/**
- * Единая проверка «отправитель — админ» для бот-хендлеров (аудит 2026-07,
- * 2в: разбор ADMIN_ID был скопипащен по хендлерам 7 раз).
- */
+/** Единая проверка «отправитель — админ» для бот-хендлеров. */
 export function isAdminSender(from: { id?: number } | undefined): boolean {
   const a = adminIdNum();
   return a !== null && from?.id === a;
@@ -51,7 +48,8 @@ async function sendTelegram(text: string): Promise<boolean> {
     // 429 — ожидание retry_after и один повтор; дольше бюджета — письмо.
     await sendOnce(() => postMessage(token, chatId, text));
     return true;
-  } catch {
+  } catch (e) {
+    new Logger('AdminAlert').warn(`Telegram: ${(e as Error).message}`);
     return false;
   }
 }

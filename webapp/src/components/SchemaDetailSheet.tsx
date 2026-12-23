@@ -6,7 +6,7 @@ import { ShareLink } from '../share/ShareLink';
 import { domainLook, ENTITY_LOOK } from '../../../shared/src/theme/entityLook';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { SCHEMA_DOMAINS } from '../schemaTherapyData';
-import { MY_SCHEMA_IDS_KEY, cacheMySchemaIds } from '../utils/storageKeys';
+import { MY_SCHEMA_IDS_KEY, cacheMySchemaIds, cachedMyIds } from '../utils/storageKeys';
 import { api } from '../api';
 import { useListSave } from '../sections/schemas/useListSave';
 import { SelectionSaveNote } from '../sections/schemas/SelectionSaveNote';
@@ -16,10 +16,6 @@ import { drawSchemaCard } from '../../../shared/src/share/cards/schemaCard';
 import { schemaShareText } from '../../../shared/src/share/shareTexts';
 import { botShortUrl } from '../utils/botConfig';
 import { FocusTrap } from './FocusTrap';
-
-function readSchemaIds(): string[] {
-  try { return JSON.parse(localStorage.getItem(MY_SCHEMA_IDS_KEY) ?? '[]'); } catch { return []; }
-}
 
 interface Props {
   schemaId: string;
@@ -34,7 +30,7 @@ export function SchemaDetailSheet({ schemaId, onClose }: Props) {
   const goBack = useHistorySheet(onClose); // явный onClose() у navigate() ниже убран — двойной вызов, see useHistorySheet.ts
   const domainEntry = SCHEMA_DOMAINS.find(d => d.schemas.some(s => s.id === schemaId));
   const schema = domainEntry?.schemas.find(s => s.id === schemaId);
-  const [myIds, setMyIds] = useState<string[]>(readSchemaIds);
+  const [myIds, setMyIds] = useState<string[]>(() => cachedMyIds(MY_SCHEMA_IDS_KEY));
   const [showShare, setShowShare] = useState(false);
   // Отказ записи — как на «Паттернах» (одна механика): знак домена, «Повторить» шлёт тот же список; 409 — свой текст.
   const save = useListSave(ids => api.updateSettings({ mySchemaIds: ids }), 'schema sheet save mySchemaIds failed');

@@ -7,7 +7,8 @@ import { useAsyncData } from '../hooks/useAsyncData';
 import { SkeletonList } from './Skeleton';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useConfirmTap } from '../../../shared/src/hooks/useConfirmTap';
-import { useTimedFlag } from '../../../shared/src/hooks/useTimedFlag';
+import { FLASH_ERR_MS, FLASH_OK_MS, useTimedFlag } from '../../../shared/src/hooks/useTimedFlag';
+import { FlashNote } from './FlashNote';
 import { useTr } from '../utils/addressForm';
 import { useNeedData } from '../needData';
 import { pressable } from '../utils/a11y';
@@ -45,8 +46,8 @@ export function PracticesScreen({ onClose, onOpenTracker }: Props) {
   const [input, setInput] = useState('');
   const [saving, setSaving] = useState(false);
   // Тосты гаснут сами, таймер чистится на размонтировании (useTimedFlag).
-  const [addedToast, flashAdded] = useTimedFlag(2000);
-  const [errorToast, flashError] = useTimedFlag(2500);
+  const [addedToast, flashAdded] = useTimedFlag(FLASH_OK_MS);
+  const [errorToast, flashError] = useTimedFlag(FLASH_ERR_MS);
   const [ratings, setRatings] = useState<Record<string, number>>({});
 
   useEffect(() => {
@@ -101,8 +102,8 @@ export function PracticesScreen({ onClose, onOpenTracker }: Props) {
     <FocusTrap label="Практики"><div data-testid="practices-screen" className="u-sheet-grid sk-feeds">
       <div className="ds-sheet-head">
         <button type="button" className="ds-back" onClick={goBack}><GlyphArrowLeft /> Закрыть</button>
-        {errorToast && <span className="sk-error">Ошибка сохранения</span>}
-        {addedToast && <span className="sk-ok">Добавлено</span>}
+        <FlashNote on={errorToast} tone="err" className="sk-error">Ошибка сохранения</FlashNote>
+        <FlashNote on={addedToast} className="sk-ok">Добавлено</FlashNote>
       </div>
       <div className="sk-scroll">
         <div className="sk-page sk-page--wide">
@@ -149,7 +150,7 @@ export function PracticesScreen({ onClose, onOpenTracker }: Props) {
               Небольшое конкретное действие – например «позвонить другу» или «прогулка 20 минут»
             </div>
             <div className="sk-add">
-              <input
+              <input aria-label="Новое действие"
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter') void handleAdd(); /* сбой ловит сам: тост ошибки */ }}

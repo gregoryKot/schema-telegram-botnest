@@ -101,7 +101,7 @@ export function AppSections({
 
     {/* Regular sections */}
     {!hidden && !therapistMode && (
-      <div className="page animate-fade" key={section}>
+      <div className="page" key={section}>
         {section === 'today' && (
           <ErrorBoundary section="Сегодня" key="today-boundary">
           <TodaySection

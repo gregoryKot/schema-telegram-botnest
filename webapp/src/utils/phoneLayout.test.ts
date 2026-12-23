@@ -2,6 +2,7 @@
 // Условие «телефон» живёт в utils/phoneLayout.ts; CSS повторяет его буквально.
 // Тест не даёт CSS и JS разойтись: любой @media про 767/768 обязан быть
 // ровно PHONE_MEDIA или DESKTOP_MEDIA.
+import { toPx } from './cssPx.test-helpers';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,7 +50,7 @@ const DEVICES: [string, 'телефон' | 'компьютер', Device][] = [
 
 describe('phoneLayout: CSS и JS говорят одно и то же', () => {
   const mediaLines = [...cssFiles(SRC), ...cssFiles(SHARED)].flatMap((f) =>
-    fs.readFileSync(f, 'utf8').split('\n')
+    toPx(fs.readFileSync(f, 'utf8')).split('\n')
       .filter((l) => /^\s*@media/.test(l) && /76[78]px/.test(l))
       .map((l) => ({ f: path.relative(SRC, f), q: l.trim().replace(/\s*\{.*$/, '') })));
 
@@ -84,7 +85,7 @@ describe('phoneLayout: CSS и JS говорят одно и то же', () => {
   // Разворот (paper-app.css) и его колонка (sheet-exercises.css: aside ExScreen после формы) — дополнения, иначе на
   // каком-то устройстве подсказка встала бы между листом и полем; 1100×480 под пальцем — колонкой (низкий экран).
   it('разворот SpreadLayout и колонка разворота — дополнения, строки в CSS канонические', () => {
-    const css = (f: string) => fs.readFileSync(path.join(SRC, 'styles', f), 'utf8');
+    const css = (f: string) => toPx(fs.readFileSync(path.join(SRC, 'styles', f), 'utf8'));
     expect(css('paper-app.css')).toContain(`@media ${SPREAD_MEDIA} {\n  .pa-spread {`);
     expect(css('sheet-exercises.css')).toContain(`@media ${SPREAD_COLUMN_MEDIA} {\n  .ex2-body--spread .pa-spread-side,`);
     for (const d of [...DEVICES.map(([, , dev]) => dev), { w: 1100, h: 480, pointer: 'coarse' as const }]) {
@@ -95,7 +96,7 @@ describe('phoneLayout: CSS и JS говорят одно и то же', () => {
 
 // Блоки ≤340 (320–340): каскад по исходникам — блок стоит после ≤640/≤767, иначе их правило перебьёт его.
 describe('узкие экраны ≤340: свой коллаж первого экрана и кегль вопроса теста схем', () => {
-  const read = (f: string) => parseRules(fs.readFileSync(path.join(SRC, 'styles', f), 'utf8'));
+  const read = (f: string) => parseRules(toPx(fs.readFileSync(path.join(SRC, 'styles', f), 'utf8')));
   /** Значение свойства у селектора по каскаду: последнее объявление среди правил с выполненным медиа. */
   const pick = (rules: Rule[], sel: string, prop: string, d: Device) => rules
     .filter((r) => r.selectors.includes(sel) && (!r.media || matches(r.media, d)))
@@ -123,7 +124,7 @@ describe('узкие экраны ≤340: свой коллаж первого �
 
 // Визитка (plaque.css): телефон без медиа-запросов — раскладка держится на flex-wrap с базовой шириной.
 describe('визитка: на телефоне подпись над ответом, фото под кнопкой записи', () => {
-  const rules = parseRules(fs.readFileSync(path.join(SRC, 'styles', 'plaque.css'), 'utf8'));
+  const rules = parseRules(toPx(fs.readFileSync(path.join(SRC, 'styles', 'plaque.css'), 'utf8')));
   const body = (sel: string) => rules.filter((r) => r.selectors.includes(sel)).map((r) => r.body).join(';');
   const basis = (sel: string) => Number(/flex:\s*\d+\s+\d+\s+(\d+)px/.exec(body(sel))?.[1]);
   const PHONE_CONTENT = 390 * 0.9; // 5% полей с каждой стороны

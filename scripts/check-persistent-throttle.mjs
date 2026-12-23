@@ -21,31 +21,22 @@
 // (маршрута больше нет, или на нём уже стоит метка).
 //
 // Флага --update НЕТ: это классификация решения человека, не счётчик долга.
-import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
 import { join, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { unalias } from './gate-unalias.mjs';
+import { controllerFiles, DECORATORS } from './persistent-throttle-files.mjs';
 import { parseControllerFile } from './persistent-throttle-parse.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BASELINE_PATH = join(ROOT, 'scripts', 'persistent-throttle-baseline.json');
 const RED_FLAGS = ['legacy', 'todo', 'потом', 'позже'];
-
-function controllerFiles() {
-  const out = execFileSync(
-    'git',
-    ['ls-files', '--cached', '--others', '--exclude-standard', '--', 'src'],
-    { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
-  );
-  return out.split('\n').filter((f) => /^src\/.*\.controller\.ts$/.test(f));
-}
-
 /** Ручки, требующие решения: лимит или код/заявка в теле, ключ — «METHOD /путь». */
 function collect(problems) {
   const needs = new Map();
   const marked = new Set();
-  for (const file of controllerFiles()) {
-    const { handlers, expected } = parseControllerFile(readFileSync(join(ROOT, file), 'utf8'));
+  for (const file of controllerFiles(ROOT)) {
+    const { handlers, expected } = parseControllerFile(unalias(readFileSync(join(ROOT, file), 'utf8'), DECORATORS));
     if (handlers.length !== expected) {
       problems.push(
         `${file}: разобрано ${handlers.length} хендлеров из ${expected} HTTP-декораторов — ` +

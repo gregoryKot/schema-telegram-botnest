@@ -30,7 +30,7 @@ export function NeedAdviceModal({ onClose, needId }: { onClose: () => void; need
   const NEED_DATA = useNeedData();
   const needName = needId ? NEED_DATA[needId]?.name : undefined;
   return (
-    <BottomSheetShell goBack={goBack} zIndex={300}>
+    <BottomSheetShell goBack={goBack} zIndex={300} label="О советах">
       <EntitySheet look={lookOf(needId)} label={needName} title="О советах" compact className="tk2-adv-head" />
       <div className="tk2-adv-body">
         {DISCLAIMER_CONTENT.map((p, i) => <p key={i} className="tk2-adv-p">{glue(p)}</p>)}

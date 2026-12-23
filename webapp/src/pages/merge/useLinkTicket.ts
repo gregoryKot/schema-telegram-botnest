@@ -3,7 +3,7 @@ import { api } from '../../api';
 import { useAuth } from '../../auth/authContext';
 import { useStepUpFetch } from '../../components/stepUp/stepUpContext';
 import { sessionPost } from '../../components/stepUp/sessionRequest';
-import { humanizeThrown, readHumanError } from '../../../../shared/src/api/humanizeError';
+import { humanizeThrown, isTimeoutError, readHumanError } from '../../../../shared/src/api/humanizeError';
 import {
   ACCOUNT_LINK_CONFIRMED_EVENT,
   type AccountLinkHost,
@@ -21,6 +21,9 @@ export interface LinkPreview {
   lost?: Record<string, number>; // что удалится без объединения; ответ не разбирается — фильтрует lostLines
   twoFactorLost: boolean;
 }
+
+// Безлично: сервер мог успеть объединить, повтор вслепую не предлагаем.
+export const APPROVE_TIMEOUT_TEXT = 'Сервер не ответил вовремя. Объединение могло уже пройти — сначала стоит проверить приложение';
 
 export type LinkPhase = 'ask' | 'done' | 'denied';
 
@@ -65,7 +68,8 @@ export function useLinkTicket(code: string) {
       });
       setPhase('done');
     } catch (e) {
-      if (!src.absorb(e, !!sent, setActionError)) setActionError(humanizeThrown(e, 'Не получилось'));
+      if (isTimeoutError(e)) setActionError(APPROVE_TIMEOUT_TEXT);
+      else if (!src.absorb(e, !!sent, setActionError)) setActionError(humanizeThrown(e, 'Не получилось'));
     } finally {
       setBusy(null);
     }

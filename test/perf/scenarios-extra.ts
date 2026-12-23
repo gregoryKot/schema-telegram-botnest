@@ -1,6 +1,6 @@
 // Сценарии кабинета терапевта сверх scenarios-therapy.ts (правило №10).
 import { ConceptIndexService } from '../../src/therapy/concept-index.service';
-import { PATH_SCENARIOS } from './scenarios-path';
+import { PATH_AND_ACTIVITY_SCENARIOS } from './scenarios-activity';
 import type { Scenario } from './scenarios';
 
 export const EXTRA_SCENARIOS: Scenario[] = [
@@ -18,5 +18,5 @@ export const EXTRA_SCENARIOS: Scenario[] = [
     run: ({ prisma, therapistId }) =>
       new ConceptIndexService(prisma).titles(therapistId),
   },
-  ...PATH_SCENARIOS,
+  ...PATH_AND_ACTIVITY_SCENARIOS,
 ];

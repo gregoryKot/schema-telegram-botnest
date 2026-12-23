@@ -1,5 +1,9 @@
 {
   "scenarios": {
+    "activity-streak": {
+      "blocks": 127,
+      "msCeiling": 500
+    },
     "bearer-guard": {
       "blocks": 10,
       "msCeiling": 500
@@ -24,6 +28,34 @@
       "blocks": 1017,
       "msCeiling": 500
     },
+    "entry-achievements": {
+      "blocks": 2835,
+      "msCeiling": 500
+    },
+    "entry-diary": {
+      "blocks": 228,
+      "msCeiling": 500
+    },
+    "entry-insights": {
+      "blocks": 482,
+      "msCeiling": 500
+    },
+    "entry-journey": {
+      "blocks": 7519,
+      "msCeiling": 1500
+    },
+    "entry-profile": {
+      "blocks": 2763,
+      "msCeiling": 500
+    },
+    "entry-streak": {
+      "blocks": 35,
+      "msCeiling": 500
+    },
+    "entry-tasks": {
+      "blocks": 615,
+      "msCeiling": 1500
+    },
     "former-therapist": {
       "blocks": 16,
       "msCeiling": 500
@@ -35,6 +67,10 @@
     "history-365d": {
       "blocks": 392,
       "msCeiling": 500
+    },
+    "midnight-planner-chunk": {
+      "blocks": 1920,
+      "msCeiling": 1500
     },
     "notify-queue-tick": {
       "blocks": 118,
@@ -50,6 +86,10 @@
     },
     "therapist-client-data": {
       "blocks": 41,
+      "msCeiling": 500
+    },
+    "therapist-client-tasks": {
+      "blocks": 133,
       "msCeiling": 500
     },
     "therapist-clients": {

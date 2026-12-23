@@ -384,6 +384,10 @@ model Pair {
   createdAt DateTime @default(now())
   user1     User     @relation("PairUser1", fields: [userId1], references: [id], onDelete: Cascade)
   user2     User?    @relation("PairUser2", fields: [userId2], references: [id], onDelete: SetNull)
+
+  // Пары человека читаются по любой из двух сторон (GET /api/achievements).
+  @@index([userId1])
+  @@index([userId2])
 }
 
 model UserPractice {
@@ -393,6 +397,7 @@ model UserPractice {
   needId    String
   text      String
   createdAt DateTime @default(now())
+  requestKey String? @unique // ключ повтора POST (create-once.ts)
 
   @@index([userId, needId])
 }
@@ -408,6 +413,7 @@ model PracticePlan {
   done            Boolean?  // null = не ответил, true/false = результат
   checkedAt       DateTime?
   createdAt       DateTime  @default(now())
+  requestKey String? @unique // ключ повтора POST (create-once.ts)
 
   @@index([userId, scheduledDate])
 }
@@ -424,6 +430,8 @@ model PracticeSession {
 
   @@index([userId, tool])
   @@index([userId, createdAt])
+  // Окно /stats по всем людям разом.
+  @@index([createdAt])
 }
 
 model YsqResult {
@@ -470,6 +478,7 @@ model SchemaDiaryEntry {
   realProblems       String?  // Реальные проблемы
   excessiveReactions String?  // Чрезмерные реакции (где переоценил/а)
   healthyBehavior    String?  // Здоровое поведение (что могу сделать)
+  requestKey String? @unique // ключ повтора POST (create-once.ts)
 
   @@index([userId, createdAt])
 }
@@ -489,6 +498,7 @@ model ModeDiaryEntry {
   childhoodMemories String?  // Детские воспоминания связанные с ситуацией
   healthyResponse   String?  // Что бы сказал Здоровый Взрослый (пишет клиент сам)
   fromCase          Boolean  @default(false) // запись родилась из потока «Что случилось» (сайт, этап 4); старые — false
+  requestKey String? @unique // ключ повтора POST (create-once.ts)
 
   @@index([userId, createdAt])
   @@index([fromCase, createdAt]) // /stats: разборы за 30 дней (check-query-plans, stats-report)
@@ -829,6 +839,7 @@ model UserBeliefCheck {
   reframe         String?
   createdAt       DateTime @default(now())
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  requestKey String? @unique // ключ повтора POST (create-once.ts)
 
   @@index([userId, createdAt])
 }
@@ -854,6 +865,7 @@ model UserPhraseCheck {
   inWarmWords Boolean @default(false)
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  requestKey String? @unique // ключ повтора POST (create-once.ts)
 
   @@index([userId, createdAt])
 }
@@ -876,6 +888,7 @@ model UserLetter {
   text      String
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  requestKey String? @unique // ключ повтора POST (create-once.ts)
 
   @@index([userId, createdAt])
 }
@@ -897,6 +910,7 @@ model UserFlashcard {
   action     String?
   createdAt  DateTime @default(now())
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  requestKey String? @unique // ключ повтора POST (create-once.ts)
 
   @@index([userId, createdAt])
 }

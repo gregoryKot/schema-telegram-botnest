@@ -1,0 +1,20 @@
+// ThrottleHit-`$queryRaw` для фейка: счёт без блокировки, SQL — throttle-storage.e2e.
+type Sql = { strings?: readonly string[]; values?: unknown[] };
+
+export function withThrottleHit(next: jest.Mock) {
+  const hits = new Map<string, number>();
+  return jest.fn((query: unknown, ...values: unknown[]) => {
+    const sql = Array.isArray(query)
+      ? query.join('?')
+      : ((query as Sql)?.strings ?? []).join('?');
+    if (!sql.includes('INSERT INTO "ThrottleHit"'))
+      return next(query, ...values);
+    const [key, expiresAt] = (
+      Array.isArray(query) ? values : ((query as Sql).values ?? [])
+    ) as [string, Date];
+    hits.set(key, (hits.get(key) ?? 0) + 1);
+    return Promise.resolve([
+      { hits: hits.get(key), expiresAt, blockedUntil: null },
+    ]);
+  });
+}

@@ -10,7 +10,7 @@
 import { Logger } from '@nestjs/common';
 import type { Telegraf, Context } from 'telegraf';
 import { AccountService } from '../bot/account.service';
-import { notifyChannel } from '../bot/notify-channel';
+import { rowChannel } from '../bot/notify-channel.pinned';
 import type { PushService } from '../push/push.service';
 import { type RowStep, sendRowByPush } from './telegram.schedule-queue.push';
 import { sendRowByTelegram } from './telegram.schedule-queue.telegram';
@@ -65,7 +65,7 @@ export async function runProcessQueue(deps: QueueDeps): Promise<void> {
     let claimed = false;
     try {
       const s = sendSettings.get(String(notif.userId));
-      const channel = s ? notifyChannel(s, !!deps.max) : null;
+      const channel = s ? rowChannel(s, notif.payload, !!deps.max) : null;
       if (!s || channel === null) {
         await nowhere.cancel(notif);
         continue;
@@ -85,7 +85,7 @@ export async function runProcessQueue(deps: QueueDeps): Promise<void> {
         step = await sendRowByTelegram(deps, notif, s, tick, left);
       // Ни подписки, ни Telegram — в MAX, если он есть.
       if (step === 'max')
-        step = await sendRowByMax(deps, notif, s, tick, left, nowhere);
+        step = await sendRowByMax(deps, notif, s, tick, left, nowhere, seen);
       if (step === 'done') continue;
       // Не ушло — отпускаем захват: повтор на следующем тике, а не через окно.
       await notificationService.releaseClaim(notif.id);

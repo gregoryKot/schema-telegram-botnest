@@ -31,7 +31,7 @@ export function SchemaInfoContent({ initialTab, highlight }: { initialTab?: Tab;
     <div className="ss-pane">
       <div className="ds-tabs ss-tabs">
         {SCHEMA_TABS.map((t) => (
-          <button key={t.key} onClick={() => setTab(t.key)} className={`ds-tab${tab === t.key ? ' is-active' : ''}`}>
+          <button key={t.key} aria-pressed={tab === t.key} onClick={() => setTab(t.key)} className={`ds-tab${tab === t.key ? ' is-active' : ''}`}>
             {t.label}
           </button>
         ))}

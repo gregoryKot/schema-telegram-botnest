@@ -1,7 +1,13 @@
 import { PrismaService } from '../prisma/prisma.service';
-import { NeedId, NEED_IDS } from './bot.service';
+import { NeedId } from './bot.service';
 import { localDate } from '../utils/tz';
 import { userTimezone } from './user-tz';
+import {
+  daysSinceDate,
+  lowStreakDates,
+  lowStreakOf,
+  recentFillDates,
+} from './rating-days';
 
 // Метрики по истории оценок потребностей: история/стрики заполнения,
 // давность, перерывы. Вынесено из BotAnalyticsService (правило №10);
@@ -59,29 +65,18 @@ export class RatingHistoryMetrics {
     tzArg?: string,
   ): Promise<NeedId[]> {
     const tz = await this.tzOf(userId, tzArg);
-    const dates = Array.from({ length: days }, (_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      return localDate(tz, d);
-    });
+    const dates = lowStreakDates(tz, days);
     const rows = await this.prisma.rating.findMany({
       where: { userId, date: { in: dates } },
     });
-    return NEED_IDS.filter((needId) => {
-      const needRows = rows.filter((r) => r.needId === needId);
-      return (
-        needRows.length === days && needRows.every((r) => r.value < threshold)
-      );
-    });
+    return lowStreakOf(rows, threshold, days);
   }
 
   async getTotalDaysFilled(userId: bigint): Promise<number> {
-    const rows = await this.prisma.rating.findMany({
-      where: { userId },
-      select: { date: true },
-      distinct: ['date'],
-    });
-    return rows.length;
+    const [row] = await this.prisma.$queryRaw<{ days: number }[]>`
+      SELECT COUNT(DISTINCT "date")::int AS days
+      FROM "Rating" WHERE "userId" = ${userId}`;
+    return row?.days ?? 0;
   }
 
   async getDaysSinceLastFill(userId: bigint, tzArg?: string): Promise<number> {
@@ -91,12 +86,7 @@ export class RatingHistoryMetrics {
       select: { date: true },
     });
     if (!last) return -1;
-    const tz = await this.tzOf(userId, tzArg);
-    const today = localDate(tz);
-    const diffMs =
-      new Date(today + 'T00:00:00Z').getTime() -
-      new Date(last.date + 'T00:00:00Z').getTime();
-    return Math.floor(diffMs / 86_400_000);
+    return daysSinceDate(await this.tzOf(userId, tzArg), last.date);
   }
 
   /** Сколько разных дней с записями за последние N локальных дней (включая сегодня) */
@@ -106,9 +96,7 @@ export class RatingHistoryMetrics {
     tzArg?: string,
   ): Promise<number> {
     const tz = await this.tzOf(userId, tzArg);
-    const dates = Array.from({ length: days }, (_, i) =>
-      localDate(tz, new Date(Date.now() - i * 86_400_000)),
-    );
+    const dates = recentFillDates(tz, days);
     const rows = await this.prisma.rating.findMany({
       where: { userId, date: { in: dates } },
       select: { date: true },

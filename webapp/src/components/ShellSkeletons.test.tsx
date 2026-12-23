@@ -59,3 +59,9 @@ describe('MobileNavSkeleton', () => {
     expect(render(<MobileNavSkeleton therapist />).container.querySelectorAll('.sks-mobile-nav-item')).toHaveLength(5);
   });
 });
+
+describe('силуэт для диктора', () => {
+  it('общий силуэт раздела назван «Загрузка»', () => {
+    expect(shape('/profile').getAttribute('aria-label')).toBe('Загрузка');
+  });
+});

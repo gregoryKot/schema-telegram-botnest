@@ -1,6 +1,6 @@
 import { counterItems } from './profileModel';
 
-interface Props { streak: number; totalDays: number; diaryCount: number; ysqCount: number }
+interface Props { streak: number; totalDays: number; diaryCount: number | null; ysqCount: number }
 
 /** Счётчики «Прогресса» строкой чисел Literata в блоке «ритм дней»: без плашек, между ними — волосяная линия. */
 export function ProfileCounters(props: Props) {

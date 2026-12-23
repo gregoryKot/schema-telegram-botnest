@@ -5,6 +5,7 @@ import { useHistorySheet } from '../hooks/useHistorySheet';
 import { api, type UserSettings } from '../api';
 import { SettingsSkeleton } from './settingsSheet/SettingsSkeleton';
 import { useSaveBadge } from './settingsSheet/useSaveBadge';
+import { FlashNote } from './FlashNote';
 import { SaveBadge } from './settingsSheet/SaveBadge';
 import { useSettingsScroll } from './settingsSheet/settingsLaunch';
 import { useDialogA11y } from '../../../shared/src/utils/dialogA11y';
@@ -63,7 +64,7 @@ export function SettingsSheet({ onClose, userRole, displayName, onNameChanged, o
   const therapy = useTherapyRelationSettings(userRole);
   const [pairShare, setPairShare] = useState<{ code: string; url: string } | null>(null);
   const pair = useSitePair(userRole, (code, url) => setPairShare({ code, url }));
-  const { visible: badgeOn, outcome, flashSaved, flashError: flashSaveError } = useSaveBadge(); // «Сохранено» раньше шло даже при отказе api
+  const { visible: badgeOn, outcome, shot, flashSaved, flashError: flashSaveError } = useSaveBadge(); // «Сохранено» раньше шло даже при отказе api
   const [editName, setEditName] = useState(displayName ?? '');
 
   useEffect(() => {
@@ -94,7 +95,8 @@ export function SettingsSheet({ onClose, userRole, displayName, onNameChanged, o
   // «← Закрыть», не теряется, когда силуэт сменяется содержимым. Подэкран — свой уровень (SubScreen).
   return (
     <>
-      <div {...dialogA11y} className="settings-overlay st-overlay">
+      <div {...dialogA11y} aria-label="Настройки" className="settings-overlay st-overlay">
+        <FlashNote on={badgeOn} className="ds-vh"><span key={shot}>{outcome === 'err' ? 'Настройки не сохранились' : 'Настройки сохранены'}</span></FlashNote>
         {settings && subView !== 'main' ? (
           <SettingsSubScreen key={subView} title={SUB_TITLES[subView]} badge={badge} onClose={closeSub}>
             {(done) => <SettingsSubView subView={subView as Exclude<SubView, 'main'>} settings={settings} patch={patch} onDone={done} />}

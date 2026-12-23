@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import { api } from '../../api';
 import { useTr } from '../../utils/addressForm';
 import '../../styles/sheet-settings.css';
@@ -23,6 +23,7 @@ export function TherapistRequestFlow() {
   const [reqMsg, setReqMsg] = useState('');
   const [reqBusy, setReqBusy] = useState(false);
   const [reqError, setReqError] = useState('');
+  const errorId = useId();
 
   const load = useSectionLoadFailure('therapist request');
 
@@ -45,6 +46,8 @@ export function TherapistRequestFlow() {
     finally { setReqBusy(false); }
   }
 
+  // Ошибка привязана к незаполненному полю; ошибка отправки — к кнопке.
+  const invalid = (value: string) => (reqError && !value.trim() ? { 'aria-invalid': true, 'aria-describedby': errorId } : {});
   const rejected = rejectedRequestText(therapistReq, tr);
   const closeForm = () => { setShowReqForm(false); setReqError(''); };
   return (
@@ -62,16 +65,16 @@ export function TherapistRequestFlow() {
       ) : (
         <div className="st-form st-form--become">
           <label className="st-labeled"><span className="ds-label">ФИО</span>
-            <input value={reqFullName} onChange={e => setReqFullName(e.target.value)} placeholder="Как в дипломе" aria-label="ФИО" maxLength={LIM.THERAPIST_REQUEST_NAME_MAX} className="ds-input" /></label>
+            <input value={reqFullName} onChange={e => setReqFullName(e.target.value)} placeholder="Как в дипломе" {...invalid(reqFullName)} aria-label="ФИО" maxLength={LIM.THERAPIST_REQUEST_NAME_MAX} className="ds-input" /></label>
           <div className="st-labeled"><span className="ds-label" aria-hidden="true">Квалификация</span>
-            <LimitedTextarea max={LIM.THERAPIST_REQUEST_QUAL_MAX} value={reqQual} onChange={e => setReqQual(e.target.value)} rows={3} placeholder="Образование, направление, опыт, сертификаты" aria-label="Квалификация" className="ds-textarea" /></div>
+            <LimitedTextarea max={LIM.THERAPIST_REQUEST_QUAL_MAX} value={reqQual} onChange={e => setReqQual(e.target.value)} rows={3} placeholder="Образование, направление, опыт, сертификаты" aria-label="Квалификация" {...invalid(reqQual)} className="ds-textarea" /></div>
           <label className="st-labeled"><span className="ds-label">Контакты</span>
-            <input value={reqContacts} onChange={e => setReqContacts(e.target.value)} placeholder="Сайт или @telegram" aria-label="Контакты" maxLength={LIM.THERAPIST_REQUEST_CONTACTS_MAX} className="ds-input" /></label>
+            <input value={reqContacts} onChange={e => setReqContacts(e.target.value)} placeholder="Сайт или @telegram" {...invalid(reqContacts)} aria-label="Контакты" maxLength={LIM.THERAPIST_REQUEST_CONTACTS_MAX} className="ds-input" /></label>
           <div className="st-labeled"><span className="ds-label" aria-hidden="true">Сообщение — необязательно</span>
             <LimitedTextarea max={LIM.THERAPIST_REQUEST_MESSAGE_MAX} value={reqMsg} onChange={e => setReqMsg(e.target.value)} rows={2} aria-label="Сообщение — необязательно" className="ds-textarea" /></div>
-          {reqError && <div className="st-err">{reqError}</div>}
+          {reqError && <div id={errorId} role="alert" className="st-err">{reqError}</div>}
           <div className="st-actions">
-            <button className="ds-btn" disabled={reqBusy} onClick={submitTherapistRequest}>{reqBusy ? 'Отправляю…' : 'Отправить заявку'}</button>
+            <button className="ds-btn" disabled={reqBusy} onClick={submitTherapistRequest} aria-describedby={reqError ? errorId : undefined}>{reqBusy ? 'Отправляю…' : 'Отправить заявку'}</button>
             <button type="button" className="ds-link st-act" onClick={closeForm}>Отмена</button>
           </div>
         </div>

@@ -33,7 +33,6 @@ function tokenOk(overrides: Record<string, unknown> = {}) {
     json: () => ({
       access_token: 'access-token-1',
       user_id: 555666,
-      email: 'vk@example.com',
       ...overrides,
     }),
   };
@@ -42,7 +41,9 @@ function tokenOk(overrides: Record<string, unknown> = {}) {
 function userInfoOk(first = 'Пётр', last = 'Иванов') {
   return {
     ok: true,
-    json: () => ({ user: { first_name: first, last_name: last } }),
+    json: () => ({
+      user: { first_name: first, last_name: last, email: 'vk@example.com' },
+    }),
   };
 }
 
@@ -161,7 +162,7 @@ describe('VkProvider — PKCE-verifier из куки шага 1', () => {
 });
 
 describe('VkProvider.exchangeCodeWithContext — happy path и профиль', () => {
-  it('успешный обмен: providerId/email из токена, displayName — только имя из user_info', async () => {
+  it('успешный обмен: providerId из токена, почта и имя (без фамилии) из user_info', async () => {
     global.fetch = jest.fn((url: any) =>
       String(url).includes('user_info')
         ? userInfoOk('Анна', 'Смирнова')
@@ -216,7 +217,7 @@ describe('VkProvider.exchangeCodeWithContext — happy path и профиль', 
 });
 
 describe('VkProvider.exchangeCodeWithContext — ошибки токен-обмена', () => {
-  it('VK API вернул error в теле → UnauthorizedException с деталями', async () => {
+  it('VK API вернул error в теле → UnauthorizedException с кодом, без описания', async () => {
     global.fetch = jest.fn(() => ({
       ok: true,
       json: () => ({
@@ -231,7 +232,7 @@ describe('VkProvider.exchangeCodeWithContext — ошибки токен-обм�
         state: 'state-err',
         verifier: V,
       }),
-    ).rejects.toThrow('Authorization code expired');
+    ).rejects.toThrow('VK token error: invalid_grant (HTTP ');
   });
 
   it('нет access_token в ответе → UnauthorizedException', async () => {
@@ -278,11 +279,11 @@ describe('VkProvider.exchangeCodeWithContext — ошибки токен-обм�
     ).rejects.toThrow('token endpoint unreachable');
   });
 
-  it('невалидный JSON от токен-эндпоинта пробрасывается наружу (нет .catch на res.json())', async () => {
+  it('не-JSON от токен-эндпоинта → UnauthorizedException, тело не в тексте', async () => {
     global.fetch = jest.fn(() => ({
       ok: true,
       json: () => {
-        throw new SyntaxError('Unexpected token');
+        throw new SyntaxError('Unexpected token secret-body');
       },
     })) as any;
     const provider = new VkProvider(makeConfig());
@@ -292,6 +293,6 @@ describe('VkProvider.exchangeCodeWithContext — ошибки токен-обм�
         state: 'state-malformed',
         verifier: V,
       }),
-    ).rejects.toThrow(SyntaxError);
+    ).rejects.toThrow(/^VK token error: unknown \(HTTP [^)]*\)$/);
   });
 });

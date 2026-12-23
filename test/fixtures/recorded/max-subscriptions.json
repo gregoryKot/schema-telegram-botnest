@@ -1,0 +1,11 @@
+{
+  "subscriptions": [
+    {
+      "url": "https://schemehappens.ru/api/max/webhook",
+      "time": 1766480400000,
+      "update_types": [
+        "message_created"
+      ]
+    }
+  ]
+}

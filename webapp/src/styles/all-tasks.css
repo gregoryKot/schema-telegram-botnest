@@ -3,6 +3,8 @@
    b20: шапка — лист «задания» (EntitySheet) разворотом слева на ≥1024 и полосой сверху на телефоне; группы — как
    блоки «Практик»; пусто — лист крупно по центру и одна кнопка. */
 .sk-overlay { position: fixed; inset: 0; z-index: 200; background: var(--bg); display: grid; grid-template-rows: auto 1fr; overflow: hidden; }
+/* Мягкий вход (hooks/openSheets: sheetEnter); backwards — transform не остаётся и не ломает fixed внутри. */
+.sk-overlay[data-enter] { animation: slide-up var(--dur-fade) var(--ease-out) backwards; }
 .sk-overlay > .sk-scroll { min-height: 0; }
 /* Разворот списка шире колонки листа (760): 360–440 + 600 + 48 — как у трекера и разбора. */
 .sk-page.sk-page--tasks { max-width: 1120px; }
@@ -21,7 +23,7 @@
   .sk-tasks-empty { margin-top: 4vh; }
   .sk-tasks-empty .pa-sheet.sk-tasks-empty-sheet { row-gap: 16px; padding: 28px 36px 36px; }
   .sk-tasks-empty .pa-sheet.sk-tasks-empty-sheet > .pa-sheet-art { width: min(100%, 340px); }
-  .sk-tasks-empty .pa-sheet-title { font-size: 34px; }
+  .sk-tasks-empty .pa-sheet-title { font-size: 2.125rem; }
 }
 
 /* Группа: заголовок Literata (.sk-group-title, plans.css), счётчик справа — как «От терапевта» и «Мои цели» на «Практиках». */
@@ -41,12 +43,12 @@
 .sk-task { display: flex; align-items: center; gap: 12px; }
 .sk-task.is-past > .pp-row-art { opacity: .45; }
 .sk-task-main { flex: 1; min-width: 0; }
-.sk-task-text { font-size: 14px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.sk-task-text { font-size: 0.875rem; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 .sk-task.is-past .sk-task-text { color: var(--text-sub); }
-.sk-task-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 2px; font-size: 13px; color: var(--text-sub); }
+.sk-task-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 2px; font-size: 0.8125rem; color: var(--text-sub); }
 /* Итог строки истории — тот же TaskStatusBadge, что у терапевта, но без заливки: словом в мете (мятный чип был третьим
    языком на экране, аудит b20). */
-.sk-task-meta .ds-badge { padding: 0; border-radius: 0; background: none; color: var(--text-sub); font-size: 13px; font-weight: 600; }
+.sk-task-meta .ds-badge { padding: 0; border-radius: 0; background: none; color: var(--text-sub); font-size: 0.8125rem; font-weight: 600; }
 .sk-wide-btn { width: 100%; }
 
 /* Телефон: корень листа не уходит под статус-бар установленного приложения (#902). */
@@ -58,4 +60,4 @@
 /* «Убрать» у задания бывшего терапевта: тихая ссылка под строкой, зона нажатия ≥44. */
 .sk-task-slot { display: flex; flex-direction: column; align-items: flex-end; }
 .sk-task-slot > :first-child { align-self: stretch; }
-.sk-task-remove { min-height: 44px; min-width: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer; font-family: var(--sans); font-size: 13px; }
+.sk-task-remove { min-height: 44px; min-width: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer; font-family: var(--sans); font-size: 0.8125rem; }

@@ -23,6 +23,8 @@ import {
   writeYsqResult,
 } from './ysqProgressStore';
 import { submitYsqResult } from './ysqSubmitResult';
+import { isSavedAnswers } from './ysqSavedAnswers';
+import { readLocalJson } from '../utils/localJson';
 
 // Типы и сборка результата — соседние модули; ре-экспорт держит старый путь.
 import type { UseYsqTestOptions } from './ysqTest.types';
@@ -34,7 +36,7 @@ export type {
 } from './ysqTest.types';
 import { buildYsqResultView } from './buildYsqResultView';
 
-// Переход к следующему вопросу (или сабмит) ждёт анимацию выбора ответа.
+// Переход к следующему вопросу (или сабмит) ждёт: выбранный ответ успевает подсветиться.
 const ANSWER_ADVANCE_DELAY = 160;
 
 export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
@@ -43,8 +45,6 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     Array(QUESTIONS.length).fill(0),
   );
   const [page, setPage] = useState(0);
-  const [slideKey, setSlideKey] = useState(0);
-  const [slideDir, setSlideDir] = useState<'forward' | 'back'>('forward');
   const [completedAt, setCompletedAt] = useState<string | null>(null);
   const [history, setHistory] = useState<YsqHistoryEntry[]>([]);
   const userStartedRef = useRef(false);
@@ -70,12 +70,6 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   const [resultSaveError, setResultSaveError] = useState(false);
 
   const progressAnswered = answers.filter((a) => a > 0).length;
-
-  const goToPage = (newPage: number, dir: 'forward' | 'back') => {
-    setSlideDir(dir);
-    setSlideKey((k) => k + 1);
-    setPage(newPage);
-  };
 
   // Отдельная функция (не только тело mount-эффекта), чтобы кнопка
   // «Проверить снова» могла повторить её после сетевого сбоя.
@@ -117,19 +111,8 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
 
   /** Черновик прохождения на этом устройстве (или null). */
   const readDraft = (): { answers: number[]; page: number } | null => {
-    try {
-      const saved = localStorage.getItem(YSQ_PROGRESS_KEY);
-      const parsed = saved
-        ? (JSON.parse(saved) as { answers: number[]; page?: number })
-        : null;
-      return parsed &&
-        Array.isArray(parsed.answers) &&
-        parsed.answers.length === QUESTIONS.length
-        ? { answers: parsed.answers, page: parsed.page ?? 0 }
-        : null;
-    } catch {
-      return null; // битая запись — как будто черновика нет
-    }
+    const saved = readLocalJson(YSQ_PROGRESS_KEY, isSavedAnswers, null);
+    return saved ? { answers: saved.answers, page: saved.page ?? 0 } : null;
   };
 
   // Загрузка сохранённого состояния. autoResume означает «сразу к месту, где
@@ -151,21 +134,11 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
         }
       }
       if (!resumedToTest) {
-        const result = localStorage.getItem(YSQ_RESULT_KEY);
+        const result = readLocalJson(YSQ_RESULT_KEY, isSavedAnswers, null);
         if (result) {
-          const parsed = JSON.parse(result) as {
-            answers?: number[];
-            date?: string;
-          };
-          if (
-            parsed.answers &&
-            Array.isArray(parsed.answers) &&
-            parsed.answers.length === QUESTIONS.length
-          ) {
-            setAnswers(parsed.answers);
-            setPhase('result');
-            if (parsed.date) setCompletedAt(parsed.date);
-          }
+          setAnswers(result.answers);
+          setPhase('result');
+          if (result.date) setCompletedAt(result.date);
         }
       }
     } catch {
@@ -226,24 +199,26 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
       const newAnswers = answers.map((a, idx) => (idx === qIdx ? value : a));
       if (page < TOTAL_PAGES - 1) {
         const next = page + 1;
-        goToPage(next, 'forward');
+        setPage(next);
         saveProgress(newAnswers, next);
         // Локальный прогресс уже записан выше; сбой фона только в лог.
         pushYsqProgress(api, newAnswers, next);
       } else {
         const dateStr = new Date().toISOString();
-        writeYsqResult(dateStr, newAnswers);
+        const kept = writeYsqResult(dateStr, newAnswers);
         // Локальный результат уже показан вне зависимости от ответа
         // сервера — resultSaveError показывает баннер с кнопкой повтора.
-        submitResult(newAnswers, () =>
-          api
+        submitResult(newAnswers, () => {
+          clearYsqProgress(); // сервер принял — черновик не нужен и без локального итога
+          return api
             .getYsqHistory()
             .then((h) => {
               if (h) setHistory(h);
             })
-            .catch((e) => console.error('getYsqHistory failed', e)),
-        );
-        clearYsqProgress();
+            .catch((e) => console.error('getYsqHistory failed', e));
+        });
+        // Итог не лёг (квота) — черновик остаётся единственной копией ответов.
+        if (kept) clearYsqProgress();
         setAnswers(newAnswers);
         setCompletedAt(dateStr);
         setPhase('result');
@@ -259,7 +234,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   const handleBack = () => {
     if (page > 0) {
       const prev = page - 1;
-      goToPage(prev, 'back');
+      setPage(prev);
       saveProgress(answers, prev);
       pushYsqProgress(api, answers, prev);
     } else {
@@ -293,8 +268,6 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     setPhase,
     answers,
     page,
-    slideKey,
-    slideDir,
     completedAt,
     history,
     hasProgress,

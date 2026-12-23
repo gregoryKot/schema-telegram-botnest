@@ -331,5 +331,9 @@
   "event:announceConceptAppended": {
     "status": "overwrite",
     "reason": "событие несёт концептуализацию целиком после записи: «Убрать из концептуализации» шлёт его же (useDetailConceptChange)"
+  },
+  "POST /api/max/webhook": {
+    "status": "action",
+    "reason": "вебхук площадки MAX: отвечает на сообщение боту, записи для человека не остаётся"
   }
 }

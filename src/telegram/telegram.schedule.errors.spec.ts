@@ -29,6 +29,7 @@ function makeService(
   const cadenceService: any = {};
   const plannerService: any = {
     planDay: jest.fn().mockResolvedValue(undefined),
+    chunkReads: jest.fn(),
   };
   // Тик всегда лидер — эти тесты про поведение внутри тела крона, не про
   // сам захват (он отдельно проверен в telegram.schedule-queue.service.spec.ts

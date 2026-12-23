@@ -1,20 +1,19 @@
-import { useRef } from 'react';
+import { useRef, useId } from 'react';
 import { api } from '../api';
-import { ExScreen, GlyphX } from './exercises/ExScreen';
+import { ExScreen } from './exercises/ExScreen';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useTr } from '../utils/addressForm';
-import { NEED_HUE, hueStyle } from '../lib/tone';
 import { needLook } from '../../../shared/src/theme/entityLook';
 import type { NeedId } from '../../../shared/src/needs/types';
 import '../styles/sheet-tasks.css';
 import { detectCrisisAny } from '../utils/crisisMarkers';
 import { CrisisCard } from './CrisisCard';
 import { usePlanSheetState } from '../../../shared/src/practices/usePlanSheetState';
+import { PlanOptions } from './plans/PlanOptions';
 import { PlanConfirm } from './plans/PlanConfirm';
 import { PlanDone } from './plans/PlanDone';
 import { PaperAlert } from './paper/PaperAlert';
-import { SignArt } from './art/SignArt';
-import { glue, glueSpaces } from '../../../shared/src/utils/typo';
+import { glue } from '../../../shared/src/utils/typo';
 import { FocusTrap } from './FocusTrap';
 
 interface Props {
@@ -28,6 +27,7 @@ interface Props {
 // справа выбор: свои действия — на бумаге потребности со знаком Leaf (красная рамка читалась ошибкой), готовые — белые
 // строки. Второй шаг — PlanConfirm, «Запланировано» — PlanDone (лист «готово»).
 export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
+  const ownId = useId();
   const tr = useTr();
   const goBack = useHistorySheet(onClose);
   // Закрыть один раз: «Готово» на листе «Запланировано» и таймер сохранения (1,2 с) не снимают историю дважды.
@@ -35,8 +35,8 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
   const finish = () => { if (closed.current) return; closed.current = true; goBack(onSaved); };
   const state = usePlanSheetState(needId, needLabel, api, finish); // лист снимает свою запись истории сам
   const {
-    selectedText, customText, setCustomText, phase, setPhase, deletingIds,
-    practicesFailed, allOptions, selectText, handleCustomSubmit, handleDeletePractice,
+    selectedText, customText, setCustomText, phase, setPhase,
+    practicesFailed, allOptions, handleCustomSubmit,
   } = state;
   const look = needLook(needId as NeedId);
   const pick = phase === 'pick';
@@ -62,32 +62,11 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
           {practicesFailed && (
             <PaperAlert title={tr('Не удалось загрузить твой список «Что меня питает» — ниже только готовые варианты', 'Не удалось загрузить ваш список «Что меня питает» — ниже только готовые варианты')} sign="leaf" />
           )}
-          {allOptions.length > 0 && (
-            <div className="sk-field">
-              <div className="ds-label">Что питает</div>
-              <div className="sk-list">
-                {allOptions.map(({ text, isUser, id }) => (
-                  <div key={text} className="sk-opt-row">
-                    <button type="button" onClick={() => selectText(text)}
-                      className={'ds-card ds-card--row ds-card--hover sk-opt' + (isUser ? ' pp-paper is-mine' : '')}
-                      style={isUser ? hueStyle(NEED_HUE[needId as NeedId]) : undefined}>
-                      {isUser && <span className="pp-row-art" aria-hidden="true"><SignArt sign="leaf" size="row" /></span>}
-                      <span className="sk-opt-text">{glueSpaces(text)}</span>
-                      <span className="ds-chev" aria-hidden="true" />
-                    </button>
-                    {isUser && id !== undefined && (
-                      <button onClick={() => handleDeletePractice(id)} disabled={deletingIds.has(id)}
-                        className="sk-del" aria-label="Удалить" title="Удалить"><GlyphX /></button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <PlanOptions s={state} needId={needId} />
 
           <div className="sk-field sk-field--own">
-            <div className="ds-label">{allOptions.length > 0 ? 'Или своё' : tr('Что планируешь?', 'Что планируете?')}</div>
-            <textarea
+            <div className="ds-label" id={ownId}>{allOptions.length > 0 ? 'Или своё' : tr('Что планируешь?', 'Что планируете?')}</div>
+            <textarea aria-labelledby={ownId}
               value={customText}
               onChange={e => setCustomText(e.target.value)}
               placeholder="Что-то конкретное, маленькое…"

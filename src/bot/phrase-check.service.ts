@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { UserPhraseCheck } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { createOnce } from '../utils/create-once';
+import { deleteOwned } from '../utils/require-affected';
 import { encrypt, decrypt } from '../utils/crypto';
 import { isPhraseMarkId, type PhraseMarkId } from './phrase-check.constants';
 
@@ -25,9 +27,8 @@ const readPhraseCheck = (r: UserPhraseCheck) => ({
 // один файл» не означает «один файл на 13 доменов»).
 //
 // Свободный текст (phrase/rewrite) шифруется, как в остальных упражнениях.
-// marks — перечисление id примет: по правилу шифрования (CLAUDE.md) типы-
-// перечисления остаются открытыми, и только поэтому /stats умеет показать,
-// что люди в своих фразах замечают чаще.
+// marks — перечисление id примет: типы-перечисления не шифруются, поэтому
+// /stats умеет показать, что люди в своих фразах замечают чаще.
 @Injectable()
 export class PhraseCheckService {
   constructor(private readonly prisma: PrismaService) {}
@@ -49,17 +50,17 @@ export class PhraseCheckService {
       rewrite?: string;
       inWarmWords?: boolean;
     },
+    requestKey?: string,
   ) {
     const marks = [...new Set(data.marks)];
-    const row = await this.prisma.userPhraseCheck.create({
-      data: {
-        userId,
-        phrase: encrypt(data.phrase) ?? data.phrase,
-        marks,
-        rewrite: encrypt(data.rewrite),
-        // Без переписанной фразы забирать в «Тёплые слова» нечего.
-        inWarmWords: Boolean(data.inWarmWords && data.rewrite?.trim()),
-      },
+    const row = await createOnce(this.prisma.userPhraseCheck, {
+      userId,
+      requestKey,
+      phrase: encrypt(data.phrase) ?? data.phrase,
+      marks,
+      rewrite: encrypt(data.rewrite),
+      // Без переписанной фразы забирать в «Тёплые слова» нечего.
+      inWarmWords: Boolean(data.inWarmWords && data.rewrite?.trim()),
     });
     return readPhraseCheck(row);
   }
@@ -79,6 +80,6 @@ export class PhraseCheckService {
   }
 
   async deletePhraseCheck(userId: bigint, id: number) {
-    return this.prisma.userPhraseCheck.deleteMany({ where: { id, userId } });
+    return deleteOwned(this.prisma.userPhraseCheck, id, userId);
   }
 }

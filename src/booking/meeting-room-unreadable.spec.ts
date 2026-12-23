@@ -3,6 +3,7 @@
 // Ключи читаются при загрузке модулей — грузим под ключом (loadWithKeys).
 import type { ConfigService } from '@nestjs/config';
 import { loadWithKeys } from '../test-support/load-with-keys';
+import { withAdvisoryTx } from '../test-support/fake-advisory-tx';
 import type { MeetingTarget } from './meeting.service';
 
 type Svc = typeof import('./meeting.service');
@@ -75,7 +76,10 @@ function setup(meetingUrl: string, zoomMeetingId: string | null = null) {
     },
   };
   const config = { get: () => undefined } as unknown as ConfigService;
-  const service = new app.svc.MeetingService(prisma as never, config);
+  const service = new app.svc.MeetingService(
+    withAdvisoryTx(prisma) as never,
+    config,
+  );
   jest
     .spyOn(app.nest.Logger.prototype, 'warn')
     .mockImplementation(() => undefined);

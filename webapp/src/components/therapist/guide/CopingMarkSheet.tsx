@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { api, reportClientError, type ClientConceptualization, type TherapyClientSummary, type UserId } from '../../../api';
+import { useCallback, useRef, useState } from 'react';
+import { idle, useAsyncData } from '../../../hooks/useAsyncData';
+import { useTherapyClientList } from '../useTherapyClientList';
+import { api, reportClientError, type ClientConceptualization, type UserId } from '../../../api';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
 import { CONCEPT_COPING_NOTE_MAX } from '../../../../../shared/src/limits/textLimits';
 import { COPING_STYLE } from '../../../../../shared/src/schemaTherapy/guide/copingStyles';
@@ -15,41 +17,31 @@ import { ConceptFullscreenSheet, type SheetBack } from '../ConceptFullscreenShee
 import { applyCopingRemote, copingAddress, copingState, filterClients, type CopingAction, type CopingCell, type CopingTarget } from './copingMark';
 
 type Picked = { id: UserId; name: string };
+const NO_MARKED: string[] = [];
 
 /** Отметка у выбранного клиента: схема случая с сервера; undefined — грузится, null — не загрузилась. */
 function useRemoteTarget(client: Picked | null, cell: CopingCell): CopingTarget | null | undefined {
-  // ответ помнит, чей он: у другого клиента — ещё грузится
-  const [loaded, setLoaded] = useState<{ id: UserId; row: ClientConceptualization | null; failed?: true } | null>(null);
-  useEffect(() => {
-    if (!client) return;
-    let alive = true;
-    api.getConceptualization(client.id).then(
-      (row) => { if (alive) setLoaded({ id: client.id, row }); },
-      () => { if (alive) setLoaded({ id: client.id, row: null, failed: true }); },
-    );
-    return () => { alive = false; };
-  }, [client]);
-  if (!client || loaded?.id !== client.id) return undefined;
-  if (loaded.failed) return null;
-  const row = loaded.row;
+  const fetcher = useCallback(
+    async (): Promise<ClientConceptualization | null> => (client ? api.getConceptualization(client.id) : idle()),
+    [client],
+  );
+  const { data: row, failed, setData } = useAsyncData<ClientConceptualization | null | undefined>(fetcher, undefined, client?.id);
+  if (!client) return undefined;
+  if (failed) return null;
+  if (row === undefined) return undefined;
   return {
     name: client.name,
     ...copingState(normalizeSchemaLinks(row?.schemaLinks), cell),
-    apply: async (action) => setLoaded({ id: client.id, row: await applyCopingRemote(api, client.id, cell, action, row) }),
+    apply: async (action) => setData(await applyCopingRemote(api, client.id, cell, action, row)),
   };
 }
 
 /** Клиенты терапевта с поиском; кому стиль уже отмечен — пометка, тап открывает правку. */
 function CopingClientList({ cell, onPick }: { cell: CopingCell; onPick: (c: Picked) => void }) {
-  const [clients, setClients] = useState<TherapyClientSummary[] | null | undefined>(undefined);
-  const [marked, setMarked] = useState<string[]>([]);
+  const clients = useTherapyClientList();
+  const fetchMarked = useCallback(async () => (await api.getGuideMarkClients(copingAddress(cell))).clientCodes, [cell]);
+  const { data: marked } = useAsyncData<string[]>(fetchMarked, NO_MARKED);
   const [query, setQuery] = useState('');
-  useEffect(() => {
-    let alive = true;
-    api.getTherapyClients().then((l) => { if (alive) setClients(l); }, () => { if (alive) setClients(null); });
-    api.getGuideMarkClients(copingAddress(cell)).then((r) => { if (alive) setMarked(r.clientCodes); }, () => {});
-    return () => { alive = false; };
-  }, [cell]);
   return (
     <ScreenShareHidden stub>
     <fieldset className="pa-block pa-set">

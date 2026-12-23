@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
 import { useAuth } from '../../auth/authContext';
 import { API_BASE } from '../../utils/apiBase';
 
@@ -12,7 +13,7 @@ export function useTicketAction() {
   const call = async (path: 'confirm-login' | 'deny-login', code: string): Promise<boolean> => {
     const token = await sessionToken();
     if (!token) return false; // сессии нет — сервер всё равно отобьёт (JwtAuthGuard)
-    const res = await fetch(`${API_BASE}/api/auth/ticket/${path}`, {
+    const res = await fetchWithTimeout(`${API_BASE}/api/auth/ticket/${path}`, {
       method: 'POST',
       credentials: 'include',
       headers: {

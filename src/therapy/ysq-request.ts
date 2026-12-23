@@ -6,13 +6,13 @@ import { encrypt } from '../utils/crypto';
 
 // Запрос терапевта «пройдите тест на схемы» (YSQ) — задание клиенту
 // (`UserTask`, type `ysq_test`, assignedBy = терапевт): видно на обеих
-// площадках (блок «От терапевта»), ведёт в тест и закрывается само, когда тест
-// сохранён (`YsqService.saveYsqResult`). Сообщение в Telegram — второй канал.
+// площадках (блок «От терапевта»), ведёт в тест, закрывается сохранённым
+// тестом (`YsqService`). В payload уведомления — taskId: снят запрос — не уходит.
 //
 // Один источник правды о запросе — открытое задание пары «терапевт → клиент»:
-// по нему и дедуп (повтор, пока тест не пройден, — тихий no-op), и признак
+// по нему и дедуп задания и уведомления (повтор — тихий no-op), и признак
 // `ysqRequestPending` в карточке; чужого задания второй терапевт не видит,
-// снимают запрос удалением задания (assigned-task.ts). DM — дедуп по клиенту.
+// снимают запрос удалением задания (assigned-task.ts).
 // «Проверка + вставка» — под advisory-локом пары: второй запрос ждёт коммита
 // первого и видит его задание (SSI-ретрай исчерпывался раньше коммита → 409).
 
@@ -64,21 +64,21 @@ export async function requestYsq(
   await relations.assertHasClient(therapistId, clientId);
   if (clientId < 0n) return; // Офлайн-клиент: аккаунта нет, тест пройти негде
   const text = encrypt(YSQ_TASK_TEXT) ?? YSQ_TASK_TEXT;
-  const created = await prisma.$transaction(async (tx) => {
+  const taskId = await prisma.$transaction(async (tx) => {
     await lockYsqRequest(tx, therapistId, clientId);
-    if (await isOwnYsqRequestPending(tx, therapistId, clientId)) return false;
-    await tx.userTask.create({
+    if (await isOwnYsqRequestPending(tx, therapistId, clientId)) return null;
+    const task = await tx.userTask.create({
       data: { ...pair(therapistId, clientId), text },
     });
-    return true;
+    return task.id;
   });
-  if (!created) return;
-  if (await notifications.hasPending(clientId, NOTIFY_TYPE)) return;
+  if (taskId === null) return;
   const therapist = await prisma.user.findUnique({
     where: { id: therapistId },
     select: { firstName: true },
   });
   await notifications.schedule(clientId, NOTIFY_TYPE, new Date(), {
     therapistName: therapist?.firstName ?? null,
+    taskId,
   });
 }

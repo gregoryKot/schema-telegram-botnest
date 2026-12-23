@@ -2,32 +2,10 @@
 // Не полноценный TypeScript-парсер: класс -> члены -> декораторы с аргументами
 // (скобки считаются с учётом строк и экранирования). Этого хватает, чтобы
 // ответить на вопрос «какие декораторы стоят на поле X класса Y».
-//
 // Вход — текст файла БЕЗ комментариев (scripts/gate-strip-comments.mjs):
 // декоратор, закомментированный или упомянутый в пояснении, не засчитывается.
 
-/** Закрывающая скобка парной открывающей на позиции `open`; -1 если не нашлась. */
-function matchBracket(text, open) {
-  const pairs = { '(': ')', '{': '}', '[': ']' };
-  const stack = [];
-  let quote = null;
-  for (let i = open; i < text.length; i++) {
-    const c = text[i];
-    if (quote) {
-      if (c === '\\') i++;
-      else if (c === quote) quote = null;
-      continue;
-    }
-    if (c === "'" || c === '"' || c === '`') quote = c;
-    else if (c === '\\') i++;
-    else if (pairs[c]) stack.push(pairs[c]);
-    else if (c === stack[stack.length - 1]) {
-      stack.pop();
-      if (stack.length === 0) return i;
-    }
-  }
-  return -1;
-}
+import { matchBracket } from './dto-brackets.mjs';
 
 const FIELD_HEAD =
   /^\s*(?:(?:public|private|protected|readonly|declare)\s+)*([A-Za-z_$][\w$]*)\s*[?!]?\s*:/;
@@ -88,10 +66,10 @@ function parseMembers(body) {
   return members;
 }
 
-/** Все классы файла: [{ name, members }]. */
+/** Все классы файла: [{ name, heritage, members }]; heritage — текст между именем и `{`. */
 export function parseClasses(text) {
   const out = [];
-  const re = /\bclass\s+([A-Za-z_$][\w$]*)[^{;]*\{/g;
+  const re = /\bclass\s+([A-Za-z_$][\w$]*)([^{;]*)\{/g;
   let m;
   while ((m = re.exec(text))) {
     const open = m.index + m[0].length - 1;
@@ -99,6 +77,7 @@ export function parseClasses(text) {
     if (close < 0) break;
     out.push({
       name: m[1],
+      heritage: m[2],
       members: parseMembers(text.slice(open + 1, close)),
     });
     re.lastIndex = close + 1;

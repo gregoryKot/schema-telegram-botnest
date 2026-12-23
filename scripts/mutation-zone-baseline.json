@@ -114,13 +114,19 @@
     "reason": "Кандидат с расширения гейта 2026-11 (импортёров из зоны не меньше, чем вне): слияние пунктов дня дневника благодарности по `base`. В `mutate` не включён, прогона Stryker по нему не было — мутации слияния пунктов не измеряются; долг волны, а не решение."
   },
   "src/bot/notify-channel.ts": {
-    "reason": "Кандидат с расширения гейта 2026-11 (импортёров из зоны не меньше, чем вне): выбор канала уведомления, общий для очереди и экрана настроек. В `mutate` не включён, прогона Stryker по нему не было — мутации выбора канала не измеряются; долг волны, а не решение."
+    "reason": "Выбор канала уведомлений; после выноса notify-channel.pinned.ts половина импортёров оказалась в зоне. В `mutate` не включён, прогона Stryker по нему не было — мутации выбора не измеряются, его держат спеки очереди и security-notice.spec.ts; долг волны, а не решение."
   },
   "src/bot/user-data-tables.ts": {
     "reason": "Реестр имён таблиц с пользовательскими данными без логики: сверку со schema.prisma держит table-registry.spec.ts, мутации строковых литералов списка дали бы шум, а не сигнал."
   },
   "src/donation/donation-owner-card.ts": {
     "reason": "Выделен из donation.service.ts (в `mutate` golden-payments): текст карточки оплаченного доната владельцу в два канала. В `mutate` не включён, прогона Stryker по нему не было — мутации текста не измеряются, их держит donation.service.spec.ts (точный текст обоих каналов и маркеры PII); долг волны, а не решение."
+  },
+  "src/notification/planner-chunk-reads.ts": {
+    "reason": "Пакетные чтения полуночного обхода: поведение держит снимок test/midnight-planner-batch.e2e-spec.ts на живом Postgres, который Stryker не гоняет. В `mutate` не включён, мутации границ выборок не измеряются — долг, а не решение."
+  },
+  "src/notification/reminder-payload.ts": {
+    "reason": "Выделен из notification.planner.service.ts (правило №10) без изменения логики. В `mutate` не включён, прогона Stryker по нему не было — поля payload держат спеки планировщика; долг, а не решение."
   },
   "src/subscription/subscription-owner-card.ts": {
     "reason": "Тексты карточек подписки владельцу в два канала (Telegram без email и Telegram ID, письмо полное); кандидатом стал, когда subscription.charges.ts и subscription-paid-after-cancel.ts вошли в `mutate` golden-payments. Не включён, как booking-owner-card.ts и donation-owner-card.ts: следом кандидатом становится booking-notify.format.ts. Прогон Stryker по нему — 27 из 30, выжили эмодзи заголовка и склейка строк письма; состав каналов держат subscription.charges.escape.spec.ts и subscription-paid-after-cancel.spec.ts; долг волны, а не решение."
@@ -157,5 +163,8 @@
   },
   "src/booking/client-meeting-release.ts": {
     "reason": "Чистка комнат клиентов (ClientMeeting) после отмены брони и обезличивания — защита ПДн, не деньги и не запись: в зону golden-payments не входит; поведение держит client-meeting-release.spec.ts (удаление проверяется чтением)."
+  },
+  "src/auth/merge-notifications.ts": {
+    "reason": "Два UPDATE без ветвлений в TS: логика в SQL и списках типов, поведение доказано живым Postgres (test/merge-notifications.e2e-spec.ts); мутации не измеряются."
   }
 }

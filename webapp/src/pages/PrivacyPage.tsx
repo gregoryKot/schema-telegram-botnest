@@ -8,7 +8,7 @@ import { Doc, Chapter, P, Ul, Table } from '../legal/LegalLayout';
 import { inlineLink } from '../legal/legalStyles';
 import { LegalPage } from '../legal/LegalPage';
 
-const EFFECTIVE_DATE = '14 декабря 2026 г.';
+const EFFECTIVE_DATE = '23 декабря 2026 г.';
 const SITE_URL       = 'schemehappens.ru';
 
 export function PrivacyPage() {

@@ -32,26 +32,26 @@
   width: 300px; box-sizing: border-box; padding: 22px 20px 20px; transform: rotate(-1.5deg);
   background: var(--surface); border-radius: var(--r-16);
 }
-.pl2-phone-title { font-family: var(--serif); font-size: 24px; line-height: 1.1; color: var(--text); }
-.pl2-phone-sub { margin: 4px 0 18px; font-size: 12.5px; color: var(--text-sub); }
+.pl2-phone-title { font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; color: var(--text); }
+.pl2-phone-sub { margin: 4px 0 18px; font-size: 0.78125rem; color: var(--text-sub); }
 .pl2-need { margin-bottom: 12px; }
 .pl2-need-row {
   display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
-  font-size: 12.5px; font-weight: 600; color: var(--text);
+  font-size: 0.78125rem; font-weight: 600; color: var(--text);
 }
 .pl2-need-row .pp-art--row { width: 30px; height: 18px; }
 .pl2-need-v { margin-left: auto; font-weight: 700; }
 .pl2-track { height: 7px; border-radius: 4px; background: var(--paper-sunk); }
 .pl2-track > span { display: block; height: 100%; border-radius: 4px; }
 .pl2-spark { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--paper-sunk); }
-.pl2-spark-head { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11.5px; }
+.pl2-spark-head { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.71875rem; }
 .pl2-spark-head b { color: var(--text); }
 .pl2-spark-head span { color: var(--text-faint); }
 .pl2-note-card {
   position: absolute; z-index: 2; padding: 10px 14px; border-radius: 14px;
-  background: var(--surface); font-size: 12px; font-weight: 700;
+  background: var(--surface); font-size: 0.75rem; font-weight: 700;
 }
-.pl2-note-card small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--text-sub); }
+.pl2-note-card small { display: block; margin-top: 2px; font-size: 0.6875rem; font-weight: 500; color: var(--text-sub); }
 .pl2-note-card--a { --h: 25; top: -14px; right: -18px; transform: rotate(3deg); color: var(--accent); }
 .pl2-note-card--b { --h: 135; bottom: 18px; left: -22px; transform: rotate(-3deg); color: var(--c-moss-strong); }
 
@@ -82,7 +82,7 @@
   .pl2-hero > .pl2-in:first-child { display: contents; }
   .pl2-hero .pl2-pill { align-self: flex-start; margin-bottom: 16px; }
   .pl2-hero .pl2-h1 { margin-bottom: 16px; }
-  .pl2-hero .pl2-lead { margin-bottom: 20px; font-size: 16px; line-height: 1.6; }
+  .pl2-hero .pl2-lead { margin-bottom: 20px; font-size: 1rem; line-height: 1.6; }
   .pl2-hero .pl2-fine { margin-top: 12px; }
   /* Мокап выше середины коллажа (28px от верха, а не по центру): лист и лента под ним те же. */
   .pl2-hero-art { order: 1; align-items: flex-start; box-sizing: border-box; min-height: 488px; margin-top: 4px; padding-top: 28px; }
@@ -103,7 +103,7 @@
   .pl2-hero-art { margin-top: 36px; }
   .pl2-note-card--a { top: -46px; }
   .pl2-hero .pl2-h1 { font-size: 10.6vw; }
-  .pl2-hero .pl2-pill { gap: 6px; font-size: 12px; }
+  .pl2-hero .pl2-pill { gap: 6px; font-size: 0.75rem; }
 }
 /* 320–340: узкий коллаж мельчает с шириной, а высота мокапа нет — шалфей и петля уходили под мокап. Своя сцена
    (--xs, 1 ед. = 1px) прижата к низу блока: квадратик и петля — в полосе 80px под мокапом при любой его высоте. */

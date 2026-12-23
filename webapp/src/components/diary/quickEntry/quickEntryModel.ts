@@ -61,6 +61,7 @@ export function modeEntryInput(text: string, modeId: string) {
 /** Пункты дня после добавления текста; null — пять пунктов уже есть, места нет. */
 export function appendGratitudeItem(existing: readonly string[], text: string): string[] | null {
   const kept = existing.filter((s) => s.trim().length > 0);
+  if (kept.some((s) => s.trim() === text.trim())) return kept; // повтор после таймаута: пункт уже записан
   if (kept.length >= GRATITUDE_MAX_ITEMS) return null;
   return [...kept, text.trim()];
 }

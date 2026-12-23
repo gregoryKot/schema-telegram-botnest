@@ -1,19 +1,15 @@
-// Строка очереди → уведомление в приложение (веб-пуш, src/push/). Вынесено
-// из telegram.schedule-queue.ts (правило №10): у пуша свои исходы.
-//
-// Канал выбран до этого шага (notify-channel.ts), пауза/бюджет/тихие часы
-// проверены (holdBeforeSend) — одинаково для обоих каналов. Исходы:
+// Строка очереди → веб-пуш (src/push/). Исходы (все проверки — до этого шага):
 //   sent    → markSent;
-//   unknown → markSent (push-сервис мог принять, повтор дал бы дубль) и в
-//             общую строку лога про неизвестный исход;
+//   unknown → markSent (повтор дал бы дубль) и в строку лога про этот исход;
 //   failed  → строка остаётся на следующий тик (retry); после MAX_REJECTS неудач
 //             подряд снимается (cancelOne — не «отправлено»: каденс считает
 //             только реально ушедшие), счётчик тот же, что у отказов Telegram;
-//   gone    → подписок не осталось: в этом же проходе — в Telegram, если он
-//             привязан, иначе «некому доставить».
-// markUserBlocked отсюда не зовётся никогда: человек бота не блокировал.
+//   gone    → подписок нет: тут же в Telegram или «некому доставить»; строка
+//             с payload.via=push снимается.
+// markUserBlocked отсюда не зовётся: человек бота не блокировал.
 import type { DueNotification } from '../notification/notification.service';
 import type { SendSettings } from '../bot/send-settings';
+import { pinnedChannel } from '../bot/notify-channel.pinned';
 import { toPushPayload } from '../push/push-payload';
 import type { QueueDeps } from './telegram.schedule-queue';
 import { renderForQueue } from './telegram.schedule-queue.render';
@@ -39,8 +35,11 @@ export async function sendRowByPush(
   if (!msg) return 'done';
   const payload = toPushPayload(notif.type, msg.text, msg.extra?.reply_markup);
   const outcome = await push.sendToUser(notif.userId, payload);
-  if (outcome === 'gone') return 'telegram';
-  if (outcome === 'sent') {
+  // Строка закреплена за push (payload.via): у других каналов свои строки.
+  if (outcome === 'gone' && pinnedChannel(notif.payload) !== 'push')
+    return 'telegram';
+  if (outcome === 'gone') await notificationService.cancelOne(notif.id);
+  else if (outcome === 'sent') {
     await notificationService.markSent(notif.id);
     tick.notePushed();
   } else if (outcome === 'unknown') {

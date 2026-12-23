@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
 import { humanizeThrown, readHumanError } from '../../../../shared/src/api/humanizeError';
 
 // Обмен вызова 2FA + кода на сессию (POST /api/auth/2fa/challenge). Исходов
@@ -13,7 +14,7 @@ export const CHALLENGE_EXPIRED = 'challenge_expired';
 
 export async function submitTwoFactorCode(apiBase: string, challengeToken: string, code: string): Promise<TwoFactorOutcome> {
   try {
-    const res = await fetch(`${apiBase}/api/auth/2fa/challenge`, {
+    const res = await fetchWithTimeout(`${apiBase}/api/auth/2fa/challenge`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json', 'x-requested-with': 'webapp' },

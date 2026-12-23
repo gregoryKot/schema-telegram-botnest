@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { api } from '../../api';
 import { Talk } from '../../components/art/PaperArtSigns';
 import { GroupSkeleton } from './GroupSkeleton';
+import { useMyTherapistRequest } from './useMyTherapistRequest';
+import { SectionLoadState } from '../../components/settingsSheet/SectionLoadState';
 import { useTr } from '../../utils/addressForm';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import * as LIM from '../../../../shared/src/limits/textLimits';
@@ -11,11 +13,8 @@ import { THERAPIST_REQUEST_PENDING, rejectedRequestText, therapistRequestApprove
 
 // Секция «Роль психолога» (заявка терапевта), плоская группа /account (b27).
 // Запросы — через api-слой: перевыпуск сессии на 401 и сброс кеша GET по карте инвалидации.
-type TherapistRequest = Awaited<ReturnType<typeof api.getTherapistRequest>>;
-
 export function TherapistRequestSection() {
-  const tr = useTr(); const [req, setReq] = useState<TherapistRequest>(null);
-  const [loaded, setLoaded] = useState(false);
+  const tr = useTr(); const { req, setReq, load } = useMyTherapistRequest();
   const [open, setOpen] = useState(false);
   const [fullName, setFullName] = useState('');
   const [qualification, setQualification] = useState('');
@@ -24,11 +23,7 @@ export function TherapistRequestSection() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  useEffect(() => {
-    api.getTherapistRequest().then(setReq).catch(() => {}).finally(() => setLoaded(true));
-  }, []);
-
-  if (!loaded) return <GroupSkeleton />;
+  if (req === undefined) return load.failed ? <section className="aa-group aa-role"><SectionLoadState of="request" load={load} /></section> : <GroupSkeleton />;
 
   const submit = async () => {
     setErr(null);
@@ -74,11 +69,11 @@ export function TherapistRequestSection() {
         </>
       ) : (
         <div className="aa-role-form">
-          <input value={fullName} onChange={e => setFullName(e.target.value)} placeholder="ФИО" maxLength={LIM.THERAPIST_REQUEST_NAME_MAX} className="ds-input" />
-          <LimitedTextarea max={LIM.THERAPIST_REQUEST_QUAL_MAX} value={qualification} onChange={e => setQualification(e.target.value)} rows={3}
+          <input aria-label="ФИО" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="ФИО" maxLength={LIM.THERAPIST_REQUEST_NAME_MAX} className="ds-input" />
+          <LimitedTextarea aria-label="Квалификация" max={LIM.THERAPIST_REQUEST_QUAL_MAX} value={qualification} onChange={e => setQualification(e.target.value)} rows={3}
             placeholder="Квалификация: образование, направление, опыт, сертификаты" className="ds-textarea" />
-          <input value={contacts} onChange={e => setContacts(e.target.value)} placeholder="Контакты: сайт, @telegram" maxLength={LIM.THERAPIST_REQUEST_CONTACTS_MAX} className="ds-input" />
-          <LimitedTextarea max={LIM.THERAPIST_REQUEST_MESSAGE_MAX} value={message} onChange={e => setMessage(e.target.value)} rows={2}
+          <input aria-label="Контакты" value={contacts} onChange={e => setContacts(e.target.value)} placeholder="Контакты: сайт, @telegram" maxLength={LIM.THERAPIST_REQUEST_CONTACTS_MAX} className="ds-input" />
+          <LimitedTextarea aria-label="Сообщение админу" max={LIM.THERAPIST_REQUEST_MESSAGE_MAX} value={message} onChange={e => setMessage(e.target.value)} rows={2}
             placeholder="Сообщение админу (необязательно)" className="ds-textarea" />
           <div className="aa-actions">
             <button disabled={busy} onClick={submit} className="ds-btn ds-btn--secondary" aria-busy={busy || undefined}>{busy ? 'Отправляю…' : 'Отправить заявку'}</button>

@@ -4,6 +4,8 @@
   position: fixed; inset: 0; z-index: 200; background: var(--bg);
   display: flex; flex-direction: column; overflow: hidden;
 }
+/* Мягкий вход (hooks/openSheets: sheetEnter); backwards — transform не остаётся и не ломает fixed внутри. */
+.ss-sheet[data-enter] { animation: slide-up var(--dur-fade) var(--ease-out) backwards; }
 .ss-scroll { flex: 1; min-height: 0; overflow-y: auto; }
 .ss-inner { max-width: 720px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 24px) 80px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box; }
 .ss-inner--narrow { max-width: 580px; }
@@ -14,14 +16,14 @@
   .ss-inner--spread { max-width: 1136px; }
 }
 .ss-head { display: flex; flex-direction: column; gap: 8px; }
-.ss-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 34px; line-height: 1.15; color: var(--text); }
-.ss-lede { margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-sub); }
+.ss-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2.125rem; line-height: 1.15; color: var(--text); }
+.ss-lede { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--text-sub); }
 .ss-head--paper { padding: 20px; box-sizing: border-box; }
 .ss-head--center { text-align: center; align-items: center; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ss-sheet { padding-top: var(--safe-top); }
-  .ss-title { font-size: 28px; }
+  .ss-title { font-size: 1.75rem; }
   .ss-inner { padding-top: 24px; }
 }
 .ss-head--center .pp-head { justify-content: center; }

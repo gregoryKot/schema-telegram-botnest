@@ -1,3 +1,4 @@
+import { fetchWithTimeout } from './fetchWithTimeout';
 import { telemetryUrl } from '../utils/telemetryUrl';
 import { describeFailure } from './describeFailure';
 
@@ -33,7 +34,7 @@ export function createClientErrorReporter(
   return function reportClientError(payload: ClientErrorPayload): void {
     try {
       const crash = 'stack' in payload ? payload : undefined;
-      void fetch(`${base}/api/client-errors`, {
+      void fetchWithTimeout(`${base}/api/client-errors`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

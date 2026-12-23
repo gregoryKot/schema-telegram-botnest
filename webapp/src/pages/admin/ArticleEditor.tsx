@@ -52,7 +52,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
       </h2>
 
       <Field label="Заголовок"><input className="ds-input" value={title} onChange={e => setTitle(e.target.value)} /></Field>
-      <Field label="Slug (латиницей, для URL /articles/...)"><input className="ds-input" value={slug} onChange={e => setSlug(e.target.value)} placeholder="moya-statya" /></Field>
+      <Field label="Slug (латиницей, для URL /articles/...)"><input aria-label="Slug (латиницей)" className="ds-input" value={slug} onChange={e => setSlug(e.target.value)} placeholder="moya-statya" /></Field>
       <Field label="Описание (для карточки и превью)">
         <textarea className="ds-textarea" style={{ resize: 'vertical' }} value={description} onChange={e => setDescription(e.target.value)} />
       </Field>

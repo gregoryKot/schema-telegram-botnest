@@ -20,7 +20,7 @@
 .cp-squares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cp-squares--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cp-sq { min-height: 0; container-type: inline-size; }
-.cp-sq > .pp-title { font-size: clamp(18px, 16cqi, 26px); line-height: 1.08; }
+.cp-sq > .pp-title { font-size: clamp(1.125rem, 16cqi, 1.625rem); line-height: 1.08; }
 @container cp-here (max-width: 640px) {
   .cp-squares--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cp-squares--3 > .cp-sq:last-child {
@@ -44,7 +44,7 @@
 .cp-task { display: flex; align-items: center; gap: 16px; min-height: 44px; }
 .cp-task-body { flex: 1; min-width: 0; }
 /* Название — текст терапевта или клиента: склейка пробелов в TaskRow (glueSpaces), pretty — без одинокого слова в последней строке. */
-.cp-task-title { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; text-wrap: pretty; }
+.cp-task-title { font-size: 0.9375rem; font-weight: 700; overflow-wrap: anywhere; text-wrap: pretty; }
 .cp-actions { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 
 /* Библиотека — бенто плиток бумаги (ExerciseTile): знак и время, название, строка описания,
@@ -56,17 +56,17 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto;
   grid-template-areas: "art time" "title title" "desc desc" "foot foot"; column-gap: 12px; row-gap: 6px;
   align-items: start; box-sizing: border-box; min-height: 236px; padding: 18px 22px 16px; border: 0;
-  text-align: left; cursor: pointer; font-family: var(--sans); transition: background .12s;
+  text-align: left; cursor: pointer; font-family: var(--sans); transition: background .12s, transform var(--dur-press) var(--ease-out);
 }
 .pp-paper.cp-ex { border-radius: var(--r-16); } /* на два класса: .pp-paper (20px) не зависит от порядка чанков */
 .cp-ex:hover { background: oklch(0.895 0.04 var(--h)); }
 .cp-ex-art { grid-area: art; display: block; width: 104px; margin: 0 0 8px -8px; }
 .cp-ex-art .scn-sign { width: 100%; }
-.cp-ex-time { grid-area: time; justify-self: end; font-size: 12.5px; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
-.cp-ex-title { grid-area: title; font-family: var(--serif); font-size: 23px; line-height: 1.12; letter-spacing: -0.005em; text-wrap: balance; }
-.cp-ex-desc { grid-area: desc; font-size: 14px; line-height: 1.45; color: var(--text-sub); text-wrap: pretty; }
+.cp-ex-time { grid-area: time; justify-self: end; font-size: 0.78125rem; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
+.cp-ex-title { grid-area: title; font-family: var(--serif); font-size: 1.4375rem; line-height: 1.12; letter-spacing: -0.005em; text-wrap: balance; }
+.cp-ex-desc { grid-area: desc; font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); text-wrap: pretty; }
 .cp-ex-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
-.cp-ex-state { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+.cp-ex-state { font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); }
 .cp-ex-state > span { white-space: nowrap; } /* «3 дн. назад» не рвётся посередине — только после « ·» */
 @container cp-lib (min-width: 720px) {
   .cp-ex:last-child:nth-child(3n+2) { grid-column: span 2; }
@@ -88,16 +88,16 @@
    секции — Literata ds-h2; #906). Дыхание первым, под ним два квадрата и лист кризисных
    строк; «Инструменты» — плитки в две колонки: знак, название, время и внизу мета, а у не
    начатого упражнения — описание в две строки на её месте (ExerciseTile, ревью g4 r2). */
-.cp-here-lead { margin: 0; font-size: 14px; line-height: 1.5; }
+.cp-here-lead { margin: 0; font-size: 0.875rem; line-height: 1.5; }
 .cp-here-intro { display: flex; flex-direction: column; align-items: flex-start; }
 .cp-here-intro > .cp-selfhelp { margin-bottom: -8px; }
 .cp-page--phone .cp-block { gap: var(--space-10); }
 .cp-page--phone .cp-here { gap: var(--space-12); }
 .cp-page--phone .cp-squares { gap: var(--space-10); }
 .cp-page--phone .cp-sq { padding: 18px 16px 14px; gap: 6px; }
-.cp-page--phone .cp-sq .pp-text { font-size: 14px; line-height: 1.4; }
+.cp-page--phone .cp-sq .pp-text { font-size: 0.875rem; line-height: 1.4; }
 .cp-page--phone .cp-sq-art { width: 92px; margin-left: -6px; }
-.cp-page--phone .cp-sq .pp-meta { font-size: 12.5px; letter-spacing: 0; }
+.cp-page--phone .cp-sq .pp-meta { font-size: 0.78125rem; letter-spacing: 0; }
 /* Герой дыхания на телефоне — компактный: сцена 124px справа от надписи и заголовка, текст, кнопка и
    подвал во всю ширину. Сцена 248px над заголовком занимала первый экран: на 360×640 «Начать дыхание»
    уходило под нижнее меню, на 390×844 квадраты и строки «Мне плохо» — за сгиб (ревью g4). Крупная
@@ -106,9 +106,9 @@
 .cp-page--phone .qb-body { display: contents; }
 .cp-page--phone .qb-scene { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 100%; }
 .cp-page--phone .qb-label { grid-column: 1; grid-row: 1; align-self: end; }
-.cp-page--phone .qb-title { grid-column: 1; grid-row: 2; align-self: start; font-size: 28px; }
+.cp-page--phone .qb-title { grid-column: 1; grid-row: 2; align-self: start; font-size: 1.75rem; }
 .cp-page--phone .qb-body > :not(.qb-label):not(.qb-title) { grid-column: 1 / -1; }
-.cp-page--phone .qb-count { width: 40px; height: 40px; border-radius: 10px; font-size: 24px; }
+.cp-page--phone .qb-count { width: 40px; height: 40px; border-radius: 10px; font-size: 1.5rem; }
 
 /* Строки целей и каталогов: плотность и сетка «Готово под текстом» до 559px — на самой строке, в task-row.css. */
 /* Слово не рвётся посередине («недостаточ / но»): ломается только токен длиннее строки. Без hyphens: auto —
@@ -124,12 +124,12 @@
 }
 .cp-page--phone .cp-ex:hover { background: oklch(0.915 0.03 var(--h)); }
 .cp-page--phone .cp-ex-art { width: 78px; margin: -2px 0 6px -6px; }
-.cp-page--phone .cp-ex-title { font-size: 19px; line-height: 1.15; }
-.cp-page--phone .cp-ex-time { justify-self: start; font-size: 12.5px; }
+.cp-page--phone .cp-ex-title { font-size: 1.1875rem; line-height: 1.15; }
+.cp-page--phone .cp-ex-time { justify-self: start; font-size: 0.78125rem; }
 /* Описание — только у не начатой плитки (меты нет): ответ новичку «откуда это и зачем», поэтому целиком, без
    многоточия — с обрезкой в 2–3 строки на 390 «Тёплые слова» обрывались на «Слова поддержки — перечитать, когда…»,
    а в пустом разделе обрезались 5 описаний из 8; ряд и так вровень с более высокой соседкой (ревью g4 r3, r5). */
-.cp-page--phone .cp-ex-desc { margin-top: 2px; font-size: 13px; line-height: 1.4; }
+.cp-page--phone .cp-ex-desc { margin-top: 2px; font-size: 0.8125rem; line-height: 1.4; }
 .cp-page--phone .cp-ex-foot { align-self: end; margin-top: 6px; justify-content: flex-end; }
 .cp-page--phone .cp-ex-state { margin-right: auto; }
 

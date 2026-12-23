@@ -7,9 +7,9 @@
 // одна механика написана трижды (CLAUDE.md, «одна механика — один
 // компонент»). Здесь она одна и под тестом.
 //
-// Отказ здесь ничего не скрывает от человека: значения тут — подсказки
-// интерфейса (какую форму экрана показать, предлагали ли значок), а не
-// сохранённые данные. Худшее следствие — экран покажет вариант для новичка.
+// Здесь только локальные копии и подсказки интерфейса: источник правды —
+// сервер. Где копия важна (черновик YSQ), вызывающий смотрит на результат
+// writeLocal и не удаляет предыдущую копию, пока новая не легла.
 // Именно поэтому файл целиком объявлен best-effort в FILE_ALLOW гейта
 // scripts/silent-catch-rules.mjs; тот же catch в любом другом файле
 // по-прежнему считается долгом (граница проверяется тестом гейта).
@@ -37,6 +37,24 @@ export function writeLocal(key: string, value: string): boolean {
 export function removeLocal(key: string): boolean {
   try {
     localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** То же для sessionStorage: при блокировке данных сайтов бросает и он. */
+export function readSession(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function writeSession(key: string, value: string): boolean {
+  try {
+    sessionStorage.setItem(key, value);
     return true;
   } catch {
     return false;

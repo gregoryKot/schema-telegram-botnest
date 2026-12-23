@@ -10,7 +10,7 @@ afterEach(cleanup);
 describe('BottomSheetShell', () => {
   it('рендерит children внутри карточки', () => {
     render(
-      <BottomSheetShell goBack={vi.fn()} zIndex={300}>
+      <BottomSheetShell label="Лист" goBack={vi.fn()} zIndex={300}>
         <div>Содержимое</div>
       </BottomSheetShell>,
     );
@@ -20,7 +20,7 @@ describe('BottomSheetShell', () => {
   // C-М3: ручка обещала свайп вниз, которого нет — её не рисуем.
   it('ручки-обещания свайпа нет', () => {
     const { container } = render(
-      <BottomSheetShell goBack={vi.fn()} zIndex={300}>
+      <BottomSheetShell label="Лист" goBack={vi.fn()} zIndex={300}>
         <div>Содержимое</div>
       </BottomSheetShell>,
     );
@@ -30,7 +30,7 @@ describe('BottomSheetShell', () => {
   it('клик по бэкдропу зовёт goBack', () => {
     const goBack = vi.fn();
     render(
-      <BottomSheetShell goBack={goBack} zIndex={300}>
+      <BottomSheetShell label="Лист" goBack={goBack} zIndex={300}>
         <div>Содержимое</div>
       </BottomSheetShell>,
     );
@@ -41,7 +41,7 @@ describe('BottomSheetShell', () => {
   it('клик по самой карточке НЕ зовёт goBack (stopPropagation)', () => {
     const goBack = vi.fn();
     render(
-      <BottomSheetShell goBack={goBack} zIndex={300}>
+      <BottomSheetShell label="Лист" goBack={goBack} zIndex={300}>
         <div>Содержимое</div>
       </BottomSheetShell>,
     );
@@ -63,7 +63,7 @@ describe('BottomSheetShell', () => {
 
   it('zIndex уходит на бэкдроп, классы дают десктопное окно', () => {
     render(
-      <BottomSheetShell goBack={vi.fn()} zIndex={321}>
+      <BottomSheetShell label="Лист" goBack={vi.fn()} zIndex={321}>
         <div>Содержимое</div>
       </BottomSheetShell>,
     );
@@ -75,16 +75,29 @@ describe('BottomSheetShell', () => {
 
   it('maxWidth — только если задан', () => {
     const { rerender } = render(
-      <BottomSheetShell goBack={vi.fn()} zIndex={300}>
+      <BottomSheetShell label="Лист" goBack={vi.fn()} zIndex={300}>
         <div>x</div>
       </BottomSheetShell>,
     );
     expect(screen.getByRole('dialog').style.maxWidth).toBe('');
     rerender(
-      <BottomSheetShell goBack={vi.fn()} zIndex={300} maxWidth={440}>
+      <BottomSheetShell label="Лист" goBack={vi.fn()} zIndex={300} maxWidth={440}>
         <div>x</div>
       </BottomSheetShell>,
     );
     expect(screen.getByRole('dialog').style.maxWidth).toBe('440px');
+  });
+
+  it('второй лист не проявляет подложку заново, первый — проявляет', () => {
+    const sheet = (key: string) => (
+      <BottomSheetShell label="Лист" key={key} goBack={vi.fn()} zIndex={300}><div>x</div></BottomSheetShell>
+    );
+    const cls = () => screen.getAllByRole('presentation').map((el) => el.className);
+    const { rerender } = render(<>{sheet('pick')}</>);
+    expect(cls()).toEqual(['sheet-modal']);
+    rerender(<>{sheet('share')}</>);
+    expect(cls()).toEqual(['sheet-modal sheet-modal--still']);
+    rerender(<>{sheet('share')}{sheet('over')}</>);
+    expect(cls()[1]).toBe('sheet-modal sheet-modal--still');
   });
 });

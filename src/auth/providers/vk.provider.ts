@@ -1,8 +1,9 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
 import { AuthProviderHandler, ProviderIdentity } from './types';
 import { toVkState } from './vk-state';
+import { parseVkToken, parseVkUserInfo, readVkJson } from './vk-response';
 import { issueVkPkceVerifier, pkceChallenge } from '../vk-pkce';
 
 // VK ID (modern OAuth 2.1 + PKCE flow). Docs:
@@ -96,51 +97,25 @@ export class VkProvider implements AuthProviderHandler {
       body: body.toString(),
       signal: AbortSignal.timeout(10_000),
     });
-    const tokenData = (await tokenRes.json()) as {
-      access_token?: string;
-      user_id?: number;
-      email?: string;
-      error?: string;
-      error_description?: string;
-    };
-    if (
-      !tokenRes.ok ||
-      tokenData.error ||
-      !tokenData.access_token ||
-      !tokenData.user_id
-    ) {
-      throw new UnauthorizedException(
-        `VK auth error: ${tokenData.error_description ?? tokenData.error ?? 'unknown'}`,
-      );
-    }
+    const token = parseVkToken(tokenRes, await readVkJson(tokenRes));
 
     // Fetch user info — VK ID exposes user_info under oauth2/user_info
-    let displayName: string | undefined;
+    let info: ReturnType<typeof parseVkUserInfo> | undefined;
     try {
       const infoRes = await fetch('https://id.vk.com/oauth2/user_info', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
-          access_token: tokenData.access_token,
+          access_token: token.accessToken,
           client_id: clientId,
         }).toString(),
         signal: AbortSignal.timeout(10_000),
       });
-      if (infoRes.ok) {
-        const info = (await infoRes.json()) as {
-          user?: { first_name?: string };
-        };
-        // Открытым в User.firstName — только имя, без фамилии (S16, 2026-11).
-        displayName = info.user?.first_name?.trim() || undefined;
-      }
+      if (infoRes.ok) info = parseVkUserInfo(await readVkJson(infoRes));
     } catch {
       /* non-fatal */
     }
 
-    return {
-      providerId: String(tokenData.user_id),
-      email: tokenData.email,
-      displayName,
-    };
+    return { providerId: token.providerId, ...info };
   }
 }

@@ -23,7 +23,7 @@ export function PendingInvite({ label, url, onCancel, failed, actions }: {
         <><div className="st-invite-label">{label}</div><div className="st-actions">{actions}</div></>
       )}
       {failed && (
-        <div className="st-err">
+        <div role="alert" className="st-err">
           {tr('Не получилось отменить приглашение. Попробуй ещё раз', 'Не получилось отменить приглашение. Попробуйте ещё раз')}
         </div>
       )}

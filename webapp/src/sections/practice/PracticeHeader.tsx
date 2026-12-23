@@ -1,18 +1,11 @@
 import { SelfHelpEntry } from './SelfHelpEntry';
 import { CustomizeLink } from '../../components/customize/CustomizeGear';
-import { therapistNameLine } from '../../../../shared/src/therapy/therapistLinkCopy';
-import { glueSpaces } from '../../../../shared/src/utils/typo';
 import '../../styles/practice-selfhelp.css';
 
-export interface SessionBannerInfo { label: string; isToday: boolean; partnerName?: string | null }
-
-// « · Терапевт: Имя»: «·» и «Терапевт:» держатся с соседним словом; имя — данные человека (glueSpaces), переносится (g4 r5).
-const partnerTail = (name: string) => glueSpaces(` · ${therapistNameLine(name.trim()).replace(/^(\S+:) +/, '$1\u00a0')}`);
-
-/** Шапка «Практики»: надпись, заголовок, подпись, встреча; справа в ряду надписи — «Важное о самопомощи» (знак Limits вместо ⚠,
+/** Шапка «Практики»: надпись и заголовок; справа в ряду надписи — «Важное о самопомощи» (знак Limits вместо ⚠,
  * читался ошибкой) и «Настроить инструменты» (в ряд с заголовком не влезали уже на 1280). Телефон: в шапке только «Настроить»,
  * «Важное» — под вводной практик (HereAndNowIntro); своей подписи у шапки нет: вводный текст один — HereAndNowIntro. */
-export function PracticeHeader({ phone, banner, onCustomize }: { phone: boolean; banner: SessionBannerInfo | null; onCustomize: () => void }) {
+export function PracticeHeader({ phone, onCustomize }: { phone: boolean; onCustomize: () => void }) {
   return (
     <div className="cp-head">
       <div className="cp-head-row">
@@ -20,12 +13,6 @@ export function PracticeHeader({ phone, banner, onCustomize }: { phone: boolean;
         <span className="cp-head-end">{!phone && <SelfHelpEntry />}<CustomizeLink label="Настроить инструменты" onClick={onCustomize} /></span>
       </div>
       <h1 className="ds-h1">Здесь и сейчас</h1>
-      {banner && (
-        <div className={'ds-sub cp-head-banner' + (banner.isToday ? ' is-today' : '')}>
-          {banner.isToday ? '● Сегодня встреча' : `Следующая встреча: ${banner.label}`}
-          {banner.partnerName && <span>{partnerTail(banner.partnerName)}</span>}
-        </div>
-      )}
     </div>
   );
 }

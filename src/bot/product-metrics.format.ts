@@ -135,7 +135,7 @@ export function formatProductMetrics(m: ProductMetrics): string {
           .join(' · '),
     '',
     `💛 <b>Карточка помощи в трудный момент</b> (за месяц)`,
-    `Показали: ${m.crisis.shown} · позвонили по телефону доверия: ${m.crisis.hotlineTapped} (из них в форме записи на консультацию: показали ${m.crisis.booking.shown}, позвонили ${m.crisis.booking.hotlineTapped}) · написали боту о тяжёлом: ${m.crisis.bot.shown}`,
+    `Показали: ${m.crisis.shown} · позвонили по телефону доверия: ${m.crisis.hotlineTapped} (из них в форме записи на консультацию: показали ${m.crisis.booking.shown}, позвонили ${m.crisis.booking.hotlineTapped}) · написали боту о тяжёлом: ${m.crisis.bot.shown} в Telegram, ${m.crisis.max.shown} в MAX`,
     '',
     `📤 <b>Получилось ли поделиться картинкой</b> (за месяц)`,
     `Отправили картинку: ${m.shareResult.ok} · сохранили текстом: ${m.shareResult.fallback}`,

@@ -7,7 +7,7 @@
    (на ≥1024 — разворот слева), шаг — на бумаге страницы, подвал мастера в одну строку,
    режимы — знаком и бумагой группы, без цветных точек. */
 /* ── Мастер записи: прогресс, шаг, подвал ─────────────────────────────── */
-.sd-explainer { font-size: 13px; line-height: 1.55; margin: 0 0 16px; color: var(--text-sub); max-width: 62ch; text-wrap: pretty; }
+.sd-explainer { font-size: 0.8125rem; line-height: 1.55; margin: 0 0 16px; color: var(--text-sub); max-width: 62ch; text-wrap: pretty; }
 .sd-ticks { display: flex; gap: 4px; margin-bottom: 14px; }
 /* Шаг-полоска прыгает на шаг: зона нажатия 44 по высоте, отрицательный margin держит прежние 24 в раскладке. */
 .sd-tick { flex: 1; min-height: 44px; margin-block: -10px; cursor: pointer; display: flex; align-items: center; }
@@ -17,15 +17,15 @@
 .sd-step { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .sd-step-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .sd-step-n { color: var(--text-sub); }
-.sd-step-flag { font-size: 12px; color: var(--text-sub); }
+.sd-step-flag { font-size: 0.75rem; color: var(--text-sub); }
 .sd-step-flag.is-required { color: var(--accent); font-weight: 600; }
-.sd-step-count { margin-left: auto; font-size: 12px; color: var(--text-sub); }
-.sd-step-q { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1.15; color: var(--text); text-wrap: balance; }
-.sd-step-hint { margin-top: -2px; font-size: 14px; line-height: 1.5; color: var(--text-sub); max-width: 60ch; text-wrap: pretty; }
+.sd-step-count { margin-left: auto; font-size: 0.75rem; color: var(--text-sub); }
+.sd-step-q { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.75rem; line-height: 1.15; color: var(--text); text-wrap: balance; }
+.sd-step-hint { margin-top: -2px; font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); max-width: 60ch; text-wrap: pretty; }
 /* Поле ростом от подсказки: обрезанный на середине плейсхолдер («…чем / требовала ситуация?»)
    читался сломанным полем. Не ниже четырёх строк; где браузер умеет field-sizing — растёт с текстом. */
 .ds-textarea.sd-area { min-height: calc(6em + 26px); field-sizing: content; }
-.sd-field-label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; color: var(--text); }
+.sd-field-label { display: block; margin: 14px 0 6px; font-size: 0.875rem; font-weight: 600; color: var(--text); }
 /* Подсказка (DiaryAside): белый лист со сдвинутым слоем бумаги записи — тише цветного героя. Поле
    справа и снизу под слой — всегда, а не только в колонке разворота: в колонке (overflow: auto) слой
    резался краем, в листе «Заметка» заходил в правый отступ страницы (16 слева, ≈7 справа). */
@@ -35,15 +35,15 @@
   box-shadow: 0 0 0 1px var(--panel-line);
 }
 .sd-aside-label { color: var(--text-sub); }
-.sd-aside-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 21px; line-height: 1.25; color: var(--text); }
-.sd-aside p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--text-sub); }
-.sd-aside-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text-sub); line-height: 1.7; }
+.sd-aside-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.3125rem; line-height: 1.25; color: var(--text); }
+.sd-aside p { margin: 0; font-size: 0.84375rem; line-height: 1.55; color: var(--text-sub); }
+.sd-aside-list { margin: 0; padding-left: 18px; font-size: 0.8125rem; color: var(--text-sub); line-height: 1.7; }
 .sd-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .sd-spacer { flex: 1; }
 /* Перенос главной кнопки подвала (счётчик «3 / 3 заполнено» и «Сохранить запись ✓» не встают в строку,
    320) — она во всю ширину строки, а не по тексту у левого края. */
 .sd-foot > .ds-btn:last-child { margin-left: auto; }
-.sd-save-error { flex-basis: 100%; margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--err); }
+.sd-save-error { flex-basis: 100%; margin-top: 8px; font-size: 0.8125rem; line-height: 1.5; color: var(--err); }
 /* Подвал мастера — одна строка: «Назад», ранний «Сохранить», главная на остаток (DiaryWizardFoot). */
 .sd-wfoot { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-top: 22px; }
 .ds-btn.sd-wfoot-back, .ds-btn.sd-wfoot-save { flex: none; }
@@ -54,20 +54,11 @@
 .sd-group-label { display: flex; align-items: center; gap: 10px; color: var(--text-sub); }
 .sd-group-label .pp-art--row { flex: none; }
 .sd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.sd-chip {
-  min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); background: var(--surface);
-  color: var(--text-sub); font-family: inherit; cursor: pointer; border-radius: var(--r-pill);
-}
-.sd-chip:hover { border-color: var(--text-faint); }
-.sd-chip.is-selected {
-  background: oklch(0.94 0.035 var(--h)); color: oklch(0.38 0.1 var(--h));
-  border-color: oklch(0.58 0.12 var(--h)); font-weight: 600;
-}
 .ds-link.sd-show-all { min-height: 44px; display: flex; width: fit-content; align-items: center; gap: 6px; }
 .sd-show-all svg { width: 12px; height: 12px; }
 .sd-int-list { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--paper-sunk); }
 .sd-int { display: grid; grid-template-columns: minmax(90px, 1fr) 2fr minmax(70px, 1fr); grid-template-areas: "name bar label"; align-items: center; gap: 10px; padding: 6px 0; }
-.sd-int-name { grid-area: name; font-size: 14px; font-weight: 600; }
+.sd-int-name { grid-area: name; font-size: 0.875rem; font-weight: 600; }
 /* Шаги — на всю колонку шкалы: последняя ступень подходит к подписи, и подпись читается значением
    шкалы, а не отдельным словом в 130–280px от неё (ревью g3 r2). */
 .sd-int-bar { grid-area: bar; display: flex; gap: 2px; }
@@ -83,7 +74,7 @@
 .sd-int-step:nth-child(3)::before { height: 25px; }
 .sd-int-step:nth-child(4)::before { height: 30px; }
 .sd-int-step.is-on::before { background: oklch(0.58 0.12 var(--h)); box-shadow: none; }
-.sd-int-label { grid-area: label; font-size: 12px; color: var(--text-sub); }
+.sd-int-label { grid-area: label; font-size: 0.75rem; color: var(--text-sub); }
 
 /* ── Герой полосой ────────────────────────────────────────────────────── */
 /* Надпись героя — на всю ширину листа, знак — справа у строки заголовка: в полосе мастера (шаги 2+) на
@@ -112,7 +103,6 @@
 @media (pointer: coarse), (max-width: 767px) {
   .sd-ticks { gap: 0; margin-bottom: 4px; }
   .sd-tick { min-height: 44px; padding: 0 2px; }
-  .sd-chip { min-height: 44px; }
 }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   /* Подвал мастера липнет к низу: раскрытые «Все 20» схем и длинный текст не уводят «Дальше» за экран. */
@@ -120,7 +110,7 @@
     position: sticky; bottom: 0; z-index: 2; margin: 14px -16px 0;
     padding: 10px 16px calc(10px + var(--safe-bottom)); background: var(--bg);
   }
-  .sd-step-q { font-size: 24px; }
+  .sd-step-q { font-size: 1.5rem; }
   .sd-step-count { display: none; }
 }
 /* Узкий подвал: «Назад» — круг 44 со стрелкой, главная кнопка забирает остаток строки. */

@@ -213,21 +213,6 @@ describe('NotificationService', () => {
     );
   });
 
-  describe('hasPending', () => {
-    it('returns false when count is 0', async () => {
-      const prisma = makePrisma();
-      const svc = new NotificationService(prisma);
-      expect(await svc.hasPending(BigInt(1), 'reminder')).toBe(false);
-    });
-
-    it('returns true when count > 0', async () => {
-      const prisma = makePrisma();
-      prisma.scheduledNotification.count.mockResolvedValue(1);
-      const svc = new NotificationService(prisma);
-      expect(await svc.hasPending(BigInt(1), 'reminder')).toBe(true);
-    });
-  });
-
   describe('cancelAll', () => {
     it('cancels all pending notifications for user', async () => {
       const prisma = makePrisma();
@@ -266,22 +251,6 @@ describe('NotificationService', () => {
       ]) {
         expect(PROACTIVE_TYPES).not.toContain(t);
       }
-    });
-  });
-
-  describe('lastSentAt', () => {
-    it('returns null when nothing was sent', async () => {
-      const prisma = makePrisma();
-      const svc = new NotificationService(prisma);
-      expect(await svc.lastSentAt(BigInt(1), 'reminder')).toBeNull();
-    });
-
-    it('returns the latest sentAt', async () => {
-      const prisma = makePrisma();
-      const sentAt = new Date('2026-07-01T18:00:00Z');
-      prisma.scheduledNotification.findFirst.mockResolvedValue({ sentAt });
-      const svc = new NotificationService(prisma);
-      expect(await svc.lastSentAt(BigInt(1), 'reminder')).toEqual(sentAt);
     });
   });
 

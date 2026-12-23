@@ -48,7 +48,7 @@ export function ModeMapEdgeEditor({ edge, onChange, onDelete, onSwap, onClose }:
       <div className="ds-label">Тип связи (вставит подпись)</div>
       <div className="mm2-chips">
         {Object.entries(EDGE_TYPE_LABELS).map(([k, v]) => (
-          <button key={k} onClick={() => chooseType(k)} className={`mm2-chip${edgeType === k ? ' is-active' : ''}`}>
+          <button key={k} aria-pressed={edgeType === k} onClick={() => chooseType(k)} className={`mm2-chip${edgeType === k ? ' is-active' : ''}`}>
             <span aria-hidden="true">{EDGE_TYPE_MARK[k as EdgeType] ?? '→'} </span>{v}
           </button>
         ))}
@@ -62,7 +62,7 @@ export function ModeMapEdgeEditor({ edge, onChange, onDelete, onSwap, onClose }:
         </div>
         <div className="mm2-chips is-tight">
           {suggestions.map(p => (
-            <button key={p} onClick={() => onChange({ ...edge, label: p })}
+            <button key={p} aria-pressed={edge.label === p} onClick={() => onChange({ ...edge, label: p })}
               className={`mm2-chip is-sm${edge.label === p ? ' is-active' : ''}`}>
               {p}
             </button>

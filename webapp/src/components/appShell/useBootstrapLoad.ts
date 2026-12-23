@@ -1,3 +1,4 @@
+import { readLocal, readSession, removeLocal, writeLocal, writeSession } from '../../../../shared/src/utils/safeLocalStorage';
 import { useEffect, useState } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 import { api, reportClientError, type PracticePlan, type TherapyClientSummary } from '../../api';
@@ -14,7 +15,7 @@ import { deviceTimeZone } from '../../../../shared/src/utils/deviceTimeZone';
 // сменяется в полночь, — `todayDate` из хука ниже.
 export { TODAY_DATE, TODAY_KEY } from '../../../../shared/src/utils/todayConstants';
 
-export const forgetChildhoodDone = () => localStorage.removeItem(CHILDHOOD_DONE_KEY); // владелец ключа зеркала
+export const forgetChildhoodDone = () => removeLocal(CHILDHOOD_DONE_KEY); // владелец ключа зеркала
 interface Params {
   navigate: NavigateFunction;
   initialPathname: string;
@@ -62,9 +63,9 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
     const failedAs = (name: string, why: string) => { failed.push(`${name} [${why}]`); };
     const fail = (name: string) => (err: unknown) => failedAs(name, describeFailure(err));
 
-    const initPromise = !sessionStorage.getItem('init_done')
+    const initPromise = !readSession('init_done')
       ? api.init(deviceTimeZone())
-          .then(() => sessionStorage.setItem('init_done', '1'))
+          .then(() => writeSession('init_done', '1'))
           .catch(fail('init'))
       : Promise.resolve();
 
@@ -82,7 +83,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
     const plansPromise = api.getPendingPlans().then(setPendingPlans).catch(fail('задания'));
 
     const childhoodPromise = api.getChildhoodRatings().then(r => {
-      if (Object.keys(r).length > 0) { setChildhoodRatings(r); localStorage.setItem(CHILDHOOD_DONE_KEY, '1'); } else forgetChildhoodDone();
+      if (Object.keys(r).length > 0) { setChildhoodRatings(r); writeLocal(CHILDHOOD_DONE_KEY, '1'); } else forgetChildhoodDone();
     }).catch(fail('колесо детства'));
 
     const ysqPromise = Promise.all([api.getYsqProgress(), api.getYsqResult()]).then(([prog, result]) => {
@@ -112,7 +113,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
       // браузер видит терапевта впервые, сделанный на другой площадке
       // (мини-апп) — тот же аккаунт, серверный therapistMode===false.
       if (p.role === 'THERAPIST') {
-        const pref = localStorage.getItem(THERAPIST_MODE_KEY);
+        const pref = readLocal(THERAPIST_MODE_KEY);
         const wantsCabinet = pref !== null ? pref !== '0' : serverFlags.therapistMode !== false;
         const onDefaultLanding = initialPathname === '/' || initialPathname === '/today';
         if (wantsCabinet && !initialPathname.startsWith('/cabinet') && onDefaultLanding) {
@@ -125,7 +126,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
         // Не терапевт: флаг '1' мог остаться от снятой роли (её сняли на другой площадке) —
         // сбрасываем, иначе «← Назад» с /account ведёт в /cabinet. replace: запись /cabinet
         // не остаётся в истории, и браузерный «Назад» не вернёт клиента в кабинет.
-        if (localStorage.getItem(THERAPIST_MODE_KEY) === '1') cacheTherapistMode(false);
+        if (readLocal(THERAPIST_MODE_KEY) === '1') cacheTherapistMode(false);
         if (initialPathname.startsWith('/cabinet')) navigate('/today', { replace: true });
       }
       if (p.name) setDisplayName(p.name);

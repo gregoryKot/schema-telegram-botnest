@@ -7,4 +7,4 @@
 .tpb-track--days { flex: none; display: flex; align-items: flex-end; gap: 3px; height: 14px; background: none; overflow: visible; }
 .tpb-day { display: block; width: 5px; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--text) 12%, transparent); }
 .tpb-day.is-on { height: 14px; background: var(--c-moss); }
-.tpb-num { font-size: 12px; font-weight: 600; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.tpb-num { font-size: 0.75rem; font-weight: 600; color: var(--text-sub); font-variant-numeric: tabular-nums; }

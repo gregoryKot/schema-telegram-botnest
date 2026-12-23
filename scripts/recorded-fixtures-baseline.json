@@ -15,6 +15,15 @@
     "status": "exempt",
     "reason": "Старый Telegram Login Widget hash — тест сам подписывает data-check-string фейковым BOT_TOKEN; реальных данных от виджета на живом домене не записывалось."
   },
+  "src/auth/providers/vk-response.ts": {
+    "status": "recorded",
+    "fixtures": [
+      "vk-id-token.json",
+      "vk-id-token-error.json",
+      "vk-id-user-info.json"
+    ],
+    "spec": "src/auth/providers/vk-response.spec.ts"
+  },
   "src/auth/providers/vk-state.ts": {
     "status": "recorded",
     "fixtures": [
@@ -23,8 +32,12 @@
     "spec": "src/auth/providers/vk-state.spec.ts"
   },
   "src/auth/providers/vk.provider.ts": {
-    "status": "exempt",
-    "reason": "Ответы VK ID OAuth (token/userинфо) в спеке — авторская форма по документации VK ID, не захваченный с прода вызов; тестового VK-приложения с логами нет."
+    "status": "recorded",
+    "fixtures": [
+      "vk-id-token.json",
+      "vk-id-token-error.json"
+    ],
+    "spec": "src/auth/providers/vk-response.spec.ts"
   },
   "src/auth/providers/yandex.provider.ts": {
     "status": "recorded",
@@ -196,6 +209,13 @@
     ],
     "spec": "src/infra/self-check/probe-dependabot-prs.spec.ts"
   },
+  "src/infra/self-check/probe-max-webhook.ts": {
+    "status": "recorded",
+    "fixtures": [
+      "max-subscriptions.json"
+    ],
+    "spec": "src/max/max-subscription.spec.ts"
+  },
   "src/infra/self-check/probe-release-lag.ts": {
     "status": "recorded",
     "fixtures": [
@@ -209,6 +229,21 @@
   "src/infra/self-check/probe-telegram.ts": {
     "status": "exempt",
     "reason": "Ответ Telegram Bot API getMe (ok/result.username) — синтетическое тело по документации Bot API в спеке, не захваченный с прода ответ площадки."
+  },
+  "src/max/max-webhook.config.ts": {
+    "status": "exempt",
+    "reason": "Тело не разбирает: сверяет заголовок X-Max-Bot-Api-Secret с секретом, который сами передали площадке в подписке."
+  },
+  "src/max/max-webhook.controller.ts": {
+    "status": "recorded",
+    "fixtures": [
+      "max-message-created.json"
+    ],
+    "spec": "test/max-webhook.e2e-spec.ts"
+  },
+  "src/max/max-webhook.guard.ts": {
+    "status": "exempt",
+    "reason": "Обёртка над isFromMax (max-webhook.config.ts): читает один заголовок запроса, формат площадки не разбирает."
   },
   "src/search-console/bing-webmaster.client.ts": {
     "status": "recorded",

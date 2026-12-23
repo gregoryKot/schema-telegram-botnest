@@ -40,7 +40,7 @@ export function CheckInSheet({ plan, needLabel, onDone }: Props) {
 
   return (
     // Клик по фону = «Пропустить»; пока идёт сохранение — не закрываем.
-    <BottomSheetShell goBack={() => { if (!saving) goBack(); }} zIndex={250}>
+    <BottomSheetShell goBack={() => { if (!saving) goBack(); }} zIndex={250} label="Вчерашний план">
         <EntitySheet look={needLook(plan.needId as NeedId)} label={needLabel} compact
           title={tr('Вчера в планах было', 'Вчера вы планировали')} className="tk2-ci-q" />
 
