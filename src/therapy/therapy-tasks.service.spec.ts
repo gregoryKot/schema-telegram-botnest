@@ -12,6 +12,7 @@
 // назначения, закрывал задание на 7 дней первой оценкой в тот же день.
 import { Logger } from '@nestjs/common';
 import { TherapyTasksService } from './therapy-tasks.service';
+import { streakProgress } from './streak-progress';
 import { encrypt } from '../utils/crypto';
 import { renderTemplate } from '../notification/notification.templates';
 import { localDate } from '../utils/tz';
@@ -422,9 +423,9 @@ describe('TherapyTasksService — удаление записи пересчит
   });
 });
 
-describe('TherapyTasksService — getStreakProgress', () => {
+describe('streakProgress по отметкам клиента', () => {
   it('diary_streak: дедуп по дате — записи схемы/режима/благодарности в один день считаются одним днём', async () => {
-    const { service, schemaDiary, modeDiary, gratitudeDiary } = makeService();
+    const { db, schemaDiary, modeDiary, gratitudeDiary } = makeService();
     const day = new Date().toISOString().slice(0, 10);
     schemaDiary.push({
       userId: CLIENT_A,
@@ -435,7 +436,8 @@ describe('TherapyTasksService — getStreakProgress', () => {
       createdAt: new Date(`${day}T10:00:00Z`),
     });
     gratitudeDiary.push({ userId: CLIENT_A, date: day });
-    const progress = await service.getStreakProgress(
+    const progress = await streakProgress(
+      db,
       CLIENT_A,
       { type: 'diary_streak', createdAt: new Date(`${day}T00:00:00Z`) },
       'UTC',
@@ -476,22 +478,20 @@ describe('TherapyTasksService — серия считается с дня наз
   });
 
   it('день назначения — по календарю клиента: 01:30 по Москве = 22:30 UTC вчера, вчерашняя оценка не в счёт', async () => {
-    const { service, ratings } = makeService();
+    const { db, ratings } = makeService();
     ratings.push(
       { userId: CLIENT_A, date: '2026-11-03' },
       { userId: CLIENT_A, date: '2026-11-04' },
     );
     const assignedAt = new Date('2026-11-03T22:30:00Z');
     const task = { type: 'tracker_streak', createdAt: assignedAt };
-    expect(
-      await service.getStreakProgress(CLIENT_A, task, 'Europe/Moscow'),
-    ).toBe(1);
+    expect(await streakProgress(db, CLIENT_A, task, 'Europe/Moscow')).toBe(1);
     // В UTC-днях назначение было 3-го, и оба дня считались бы.
-    expect(await service.getStreakProgress(CLIENT_A, task, 'UTC')).toBe(2);
+    expect(await streakProgress(db, CLIENT_A, task, 'UTC')).toBe(2);
   });
 
   it('diary_streak: записи — по дню клиента; запись до полуночи дня назначения не в счёт', async () => {
-    const { service, schemaDiary, modeDiary } = makeService();
+    const { db, schemaDiary, modeDiary } = makeService();
     schemaDiary.push(
       // 23:30 по Москве 3-го — до дня назначения
       { userId: CLIENT_A, createdAt: new Date('2026-11-03T20:30:00Z') },
@@ -502,7 +502,8 @@ describe('TherapyTasksService — серия считается с дня наз
       userId: CLIENT_A,
       createdAt: new Date('2026-11-04T10:00:00Z'),
     });
-    const progress = await service.getStreakProgress(
+    const progress = await streakProgress(
+      db,
       CLIENT_A,
       { type: 'diary_streak', createdAt: new Date('2026-11-03T21:15:00Z') },
       'Europe/Moscow',
@@ -578,7 +579,7 @@ describe('TherapyTasksService — окно серии ограничено ср�
     ['Asia/Vladivostok', '2026-10-31T23:30:00Z'],
     ['Asia/Kolkata', '2026-10-31T19:00:00Z'], // 00:30 1-го по Калькутте
   ])('конец окна — по календарю клиента (%s)', async (tz, createdAt) => {
-    const { service, ratings } = makeService();
+    const { db, ratings } = makeService();
     for (const date of ['2026-10-31', '2026-11-01', '2026-11-02', '2026-11-03'])
       ratings.push({ userId: CLIENT_A, date });
     const t = {
@@ -586,11 +587,11 @@ describe('TherapyTasksService — окно серии ограничено ср�
       createdAt: new Date(createdAt),
       targetDays: 2,
     };
-    expect(await service.getStreakProgress(CLIENT_A, t, tz)).toBe(2);
+    expect(await streakProgress(db, CLIENT_A, t, tz)).toBe(2);
   });
 
   it('diary_streak: запись после полуночи последнего дня окна не в счёт', async () => {
-    const { service, schemaDiary } = makeService();
+    const { db, schemaDiary } = makeService();
     schemaDiary.push(
       // 23:59 по Москве 4-го — последний день окна
       { userId: CLIENT_A, createdAt: new Date('2026-11-04T20:59:00Z') },
@@ -602,9 +603,7 @@ describe('TherapyTasksService — окно серии ограничено ср�
       createdAt: new Date('2026-11-03T21:15:00Z'), // 00:15 МСК 4-го
       targetDays: 1,
     };
-    expect(await service.getStreakProgress(CLIENT_A, t, 'Europe/Moscow')).toBe(
-      1,
-    );
+    expect(await streakProgress(db, CLIENT_A, t, 'Europe/Moscow')).toBe(1);
   });
 
   it('срок — по календарю клиента: Владивосток, 00:30 дня после окна — задание просрочено', async () => {

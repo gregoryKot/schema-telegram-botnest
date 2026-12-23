@@ -384,6 +384,10 @@ model Pair {
   createdAt DateTime @default(now())
   user1     User     @relation("PairUser1", fields: [userId1], references: [id], onDelete: Cascade)
   user2     User?    @relation("PairUser2", fields: [userId2], references: [id], onDelete: SetNull)
+
+  // Пары человека читаются по любой из двух сторон (GET /api/achievements).
+  @@index([userId1])
+  @@index([userId2])
 }
 
 model UserPractice {
@@ -426,6 +430,8 @@ model PracticeSession {
 
   @@index([userId, tool])
   @@index([userId, createdAt])
+  // Окно /stats по всем людям разом.
+  @@index([createdAt])
 }
 
 model YsqResult {

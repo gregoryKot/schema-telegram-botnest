@@ -13,6 +13,7 @@ vi.mock('../../api', () => ({
     getTherapistRequest: vi.fn(),
     submitTherapistRequest: vi.fn(),
   },
+  reportClientError: vi.fn(),
 }));
 import { api } from '../../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
@@ -36,6 +37,18 @@ describe('TherapistRequestSection — загрузка статуса', () => {
     mockApi.getTherapistRequest.mockResolvedValue(null);
     render(<TherapistRequestSection />);
     await screen.findByText('Я психолог — подать заявку');
+  });
+
+  it('сбой — не «заявки нет»: сообщение с «Повторить», после повтора виден статус', async () => {
+    mockApi.getTherapistRequest
+      .mockRejectedValueOnce(new Error('net'))
+      .mockResolvedValue({ id: 1, status: 'pending', rejectReason: null });
+    render(<TherapistRequestSection />);
+    const retry = await screen.findByRole('button', { name: 'Повторить' });
+    expect(screen.queryByText('Я психолог — подать заявку')).toBeNull();
+    fireEvent.click(retry);
+    await screen.findByText(THERAPIST_REQUEST_PENDING);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
 

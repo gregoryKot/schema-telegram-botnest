@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { api } from '../../api';
 import { Talk } from '../../components/art/PaperArtSigns';
 import { GroupSkeleton } from './GroupSkeleton';
+import { useMyTherapistRequest } from './useMyTherapistRequest';
+import { SectionLoadState } from '../../components/settingsSheet/SectionLoadState';
 import { useTr } from '../../utils/addressForm';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import * as LIM from '../../../../shared/src/limits/textLimits';
@@ -11,11 +13,8 @@ import { THERAPIST_REQUEST_PENDING, rejectedRequestText, therapistRequestApprove
 
 // Секция «Роль психолога» (заявка терапевта), плоская группа /account (b27).
 // Запросы — через api-слой: перевыпуск сессии на 401 и сброс кеша GET по карте инвалидации.
-type TherapistRequest = Awaited<ReturnType<typeof api.getTherapistRequest>>;
-
 export function TherapistRequestSection() {
-  const tr = useTr(); const [req, setReq] = useState<TherapistRequest>(null);
-  const [loaded, setLoaded] = useState(false);
+  const tr = useTr(); const { req, setReq, load } = useMyTherapistRequest();
   const [open, setOpen] = useState(false);
   const [fullName, setFullName] = useState('');
   const [qualification, setQualification] = useState('');
@@ -24,11 +23,7 @@ export function TherapistRequestSection() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  useEffect(() => {
-    api.getTherapistRequest().then(setReq).catch(() => {}).finally(() => setLoaded(true));
-  }, []);
-
-  if (!loaded) return <GroupSkeleton />;
+  if (req === undefined) return load.failed ? <section className="aa-group aa-role"><SectionLoadState of="request" load={load} /></section> : <GroupSkeleton />;
 
   const submit = async () => {
     setErr(null);

@@ -67,7 +67,6 @@ function makeService(relations: any[], tasks: any[]) {
   return new TherapyTasksViewService(
     prisma,
     {
-      getStreakProgress: async () => 0,
       clientTimezone: async () => 'Europe/Moscow',
     } as any,
     relationsService,

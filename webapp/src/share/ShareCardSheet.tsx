@@ -49,7 +49,7 @@ export function ShareCardSheet({
   });
 
   return (
-    <BottomSheetShell goBack={goBack} zIndex={zIndex}>
+    <BottomSheetShell goBack={goBack} zIndex={zIndex} label={title}>
         <h2 className="ds-h3 sd-share-title">{title}</h2>
         <div className="ds-sub sd-share-sub">Картинка уйдёт вместе со ссылкой</div>
 

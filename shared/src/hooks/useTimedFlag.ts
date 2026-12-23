@@ -7,6 +7,10 @@
 // на unmount.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+/** Сколько висит сообщение о результате: ошибку надо успеть прочесть (WCAG 2.2.1). */
+export const FLASH_OK_MS = 4000;
+export const FLASH_ERR_MS = 8000;
+
 export function useTimedFlag(ms: number): [boolean, () => void] {
   const [on, setOn] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

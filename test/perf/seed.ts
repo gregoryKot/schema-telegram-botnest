@@ -16,7 +16,7 @@ import { PERF_ID_BASE as B, PERF_SEED_MARK } from './seed-profile';
 import { BOOKING_CLEANUP_SQL } from './seed-booking';
 import { json } from './seed-sql';
 import { vacuumAnalyze } from './seed-vacuum';
-import { buildSteps, THERAPY_AFTER } from './seed-steps';
+import { buildSteps, THERAPY_AFTER } from './seed-entry';
 
 export { PERF_ID_BASE, PERF_PROFILE } from './seed-profile';
 

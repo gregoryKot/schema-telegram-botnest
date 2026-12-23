@@ -18,6 +18,7 @@ import { AccountService } from '../../src/bot/account.service';
 import { ConfigService } from '@nestjs/config';
 import { vapidEnv, withEnv } from './scenario-env';
 import { THERAPY_SCENARIOS } from './scenarios-therapy';
+import { ENTRY_SCENARIOS } from './scenarios-entry';
 import { PLANNER_SCENARIOS } from './scenarios-planner';
 import type { ScenarioContext } from './worst-case-ids';
 
@@ -33,8 +34,7 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'stats-report',
     title: 'Админский отчёт /stats (оба сообщения команды)',
-    // Ровно то, что делает команда /stats в telegram.admin.service.ts: ядро
-    // отчёта и продуктовый блок считаются параллельно.
+    // Как команда /stats: ядро отчёта и продуктовый блок считаются параллельно.
     run: async ({ prisma }) => {
       const texts = await Promise.all([
         new BotAdminStatsService(prisma).getAdminStats(),
@@ -60,8 +60,7 @@ export const SCENARIOS: Scenario[] = [
   {
     name: 'therapist-clients-long-streaks',
     title: 'Список клиентов терапевта: у каждого годы ежедневных оценок',
-    // Стрик считается в SQL без общего потолка строк (src/bot/client-streaks.ts);
-    // когорта 50 × 2600 дней — test/perf/seed-streaks.ts.
+    // Стрик — в SQL без потолка строк (client-streaks.ts); когорта — seed-streaks.ts.
     run: ({ prisma, streakTherapistId }) =>
       new TherapyRelationsService(
         prisma,
@@ -76,6 +75,7 @@ export const SCENARIOS: Scenario[] = [
       new BotAnalyticsService(prisma).getHistoryRatings(heavyUserId, days),
   })),
   ...THERAPY_SCENARIOS, // кабинет терапевта: бывший терапевт, заметки, карточка
+  ...ENTRY_SCENARIOS, // пути входа в приложение
   ...PLANNER_SCENARIOS, // ночной планировщик уведомлений
   {
     name: 'proactive-budget',

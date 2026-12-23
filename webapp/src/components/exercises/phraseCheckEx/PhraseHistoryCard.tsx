@@ -48,7 +48,7 @@ export function PhraseHistoryCard({ entry, onClose, onUpdated, onDeleted, tr }: 
   }
 
   return (
-    <BottomSheetShell goBack={goBack} zIndex={320}>
+    <BottomSheetShell goBack={goBack} zIndex={320} label="Разбор фразы">
       <h2 className="ds-h3 ex2-sheet-h">Разбор фразы</h2>
       <PhraseSaid label="Было" text={entry.phrase} />
       <PhraseMarkPills labels={markLabels} />

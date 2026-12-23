@@ -4,6 +4,7 @@ import { userTimezone } from './user-tz';
 import { upsertAppActivity } from './app-activity';
 import { activeDates } from './active-dates';
 import { currentStreak, longestStreak, shiftDay } from './streak-days';
+import { readActiveDays } from './active-days';
 
 export { currentStreak, longestStreak, shiftDay };
 
@@ -12,17 +13,14 @@ export { currentStreak, longestStreak, shiftDay };
 // записи дневников схем, режимов (в том числе разбор «Что случилось») и
 // благодарности. Ровно то, что показывают «Записи» сайта.
 //
-// Открытие приложения (AppActivity) активностью НЕ считается. До QA оно
-// считалось: сайт и мини-апп пишут визит на старте, и человек без единой
-// записи получал «серию 1» и достижение «Первый шаг — первая запись в
-// дневнике». Визиты остаются в AppActivity для удержания в /stats.
+// Открытие приложения (AppActivity) активностью НЕ считается: визит без единой
+// записи давал «серию 1» и достижение «Первый шаг». Визиты — только для /stats.
 //
 // Серия «жива», пока не кончился день: если сегодня записей ещё нет, счёт идёт
 // со вчера. Бот (напоминания, вехи, «С возвращением») раньше считал только
 // оценки и обнулял серию до первой оценки дня — строка «🔥 Серия» в
 // напоминании, которое и приходит до оценки, поэтому не показывалась никогда.
-// Вынесено из BotAnalyticsService (правило №10); публичный API — фасад
-// bot.analytics.service.ts.
+// Публичный API — фасад bot.analytics.service.ts (правило №10).
 
 /** Первое окно чтения текущей серии, дней; не хватило — вчетверо шире. */
 export const STREAK_WINDOW_DAYS = 40;
@@ -32,7 +30,7 @@ export class ActivityStreakMetrics {
 
   /**
    * Дни с записями о себе (см. шапку файла) — в поясе юзера. `since` — читать
-   * только с этого дня; без него — вся история (рекорд и всего дней).
+   * только с этого дня; вся история (рекорд, всего дней) — readActiveDays.
    */
   async getActiveDates(
     userId: bigint,
@@ -90,7 +88,9 @@ export class ActivityStreakMetrics {
     weekDots: boolean[];
   }> {
     const tz = await userTimezone(this.prisma, userId);
-    const dates = await this.getActiveDates(userId, tz);
+    const dates =
+      (await readActiveDays(this.prisma, userId, tz)) ??
+      (await this.getActiveDates(userId, tz));
     const today = localDate(tz);
     const current = currentStreak(dates, today);
 

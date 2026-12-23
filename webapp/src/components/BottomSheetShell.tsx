@@ -12,7 +12,7 @@ interface Props {
   goBack: () => void;
   zIndex: number;
   maxWidth?: number; // узкая шторка (по умолчанию ширину задаёт класс)
-  label?: string; // подпись окна для скринридера
+  label: string; // подпись окна для скринридера
   children: ReactNode;
 }
 
