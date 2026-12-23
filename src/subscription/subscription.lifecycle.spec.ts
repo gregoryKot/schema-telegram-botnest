@@ -15,6 +15,7 @@ import {
 } from './subscription.service';
 import { SUB_DEFAULT_PRICE } from '../booking/booking.config';
 import { subscriptionUpdateMany } from '../test-support/subscription-update-many';
+import { addPeriod } from './subscription.charges';
 
 // Стейтфул-фейк Prisma: хранит подписки/списания в Map, чтобы find/update
 // вели себя реалистично между вызовами внутри одного теста.
@@ -443,8 +444,7 @@ describe('SubscriptionService.markChargePaidByInvId — расчёт следу�
     const before = Date.now();
     await service.markChargePaidByInvId(SUBSCRIPTION_INVID_BASE + charge.id);
     const row = prisma.subs.get(sub.id);
-    const expected = new Date(before);
-    expected.setUTCMonth(expected.getUTCMonth() + 1);
+    const expected = addPeriod(new Date(before), 'month');
     // Сверяем месяц/год, а не миллисекунды — тест не гоняется на границе суток.
     expect(row.nextChargeAt.getUTCMonth()).toBe(expected.getUTCMonth());
     expect(row.nextChargeAt.getUTCFullYear()).toBe(expected.getUTCFullYear());
@@ -779,8 +779,7 @@ describe('SubscriptionService.chargeDue — успешное списание', 
     const row = prisma.subs.get(sub.id);
     expect(row.status).toBe('active');
     expect(row.failedAttempts).toBe(1);
-    const expectedMonth = new Date(before);
-    expectedMonth.setUTCMonth(expectedMonth.getUTCMonth() + 1);
+    const expectedMonth = addPeriod(new Date(before), 'month');
     expect(row.nextChargeAt.getUTCMonth()).toBe(expectedMonth.getUTCMonth());
     // Списание успешно отправлено, но НЕ подтверждено — charge остаётся pending,
     // подтверждает его только webhook (markChargePaid).

@@ -1,4 +1,5 @@
 import { BotAnalyticsService } from './bot.analytics.service';
+import { withRatingDays } from '../test-support/rating-days-fake';
 import { upsertAppActivity } from './app-activity';
 import { NEED_IDS as NEED_ID_LIST } from './bot.service';
 
@@ -69,14 +70,14 @@ describe('BotAnalyticsService', () => {
 
   describe('getConsecutiveDays', () => {
     it('returns 0 when no ratings', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       expect(await svc.getConsecutiveDays(1)).toBe(0);
     });
 
     it('returns 1 when only today has a rating', async () => {
       const prisma = makePrisma();
       prisma.rating.findMany.mockResolvedValue([{ date: d(0) }]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getConsecutiveDays(1)).toBe(1);
     });
 
@@ -87,7 +88,7 @@ describe('BotAnalyticsService', () => {
         { date: d(1) },
         { date: d(2) },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getConsecutiveDays(1)).toBe(3);
     });
 
@@ -98,7 +99,7 @@ describe('BotAnalyticsService', () => {
         { date: d(0) },
         { date: d(2) },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getConsecutiveDays(1)).toBe(1);
     });
 
@@ -108,35 +109,35 @@ describe('BotAnalyticsService', () => {
         { date: d(5) },
         { date: d(6) },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getConsecutiveDays(1)).toBe(0);
     });
   });
 
   describe('getDaysSinceLastFill', () => {
     it('returns -1 when no ratings', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       expect(await svc.getDaysSinceLastFill(1)).toBe(-1);
     });
 
     it('returns 0 when last fill is today', async () => {
       const prisma = makePrisma();
       prisma.rating.findFirst.mockResolvedValue({ date: d(0) });
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getDaysSinceLastFill(1)).toBe(0);
     });
 
     it('returns correct count for past fill', async () => {
       const prisma = makePrisma();
       prisma.rating.findFirst.mockResolvedValue({ date: d(3) });
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getDaysSinceLastFill(1)).toBe(3);
     });
   });
 
   describe('getWeeklyStats', () => {
     it('returns null avg for needs with no data', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       const stats = await svc.getWeeklyStats(1);
       expect(stats.every((s) => s.avg === null)).toBe(true);
     });
@@ -147,7 +148,7 @@ describe('BotAnalyticsService', () => {
         { needId: 'attachment', date: d(0), value: 8 },
         { needId: 'attachment', date: d(1), value: 6 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const stats = await svc.getWeeklyStats(1);
       const att = stats.find((s) => s.needId === 'attachment')!;
       expect(att.avg).toBeCloseTo(7);
@@ -157,7 +158,7 @@ describe('BotAnalyticsService', () => {
     // «сегодня» на момент обхода (шапка notification.planner.service.ts).
     it('endDate задаёт последний день окна: неделя и прошлая неделя от него', async () => {
       const prisma = makePrisma();
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       await svc.getWeeklyStats(1, 'Asia/Vladivostok', '2026-11-08');
       const asked = prisma.rating.findMany.mock.calls[0][0].where.date.in;
       expect(asked[0]).toBe('2026-11-08');
@@ -174,7 +175,7 @@ describe('BotAnalyticsService', () => {
         { needId: 'attachment', date: d(8), value: 4 }, // prev week
         { needId: 'attachment', date: d(9), value: 4 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const stats = await svc.getWeeklyStats(1);
       expect(stats.find((s) => s.needId === 'attachment')!.trend).toBe('↑');
     });
@@ -187,7 +188,7 @@ describe('BotAnalyticsService', () => {
         { needId: 'attachment', date: d(8), value: 8 },
         { needId: 'attachment', date: d(9), value: 8 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const stats = await svc.getWeeklyStats(1);
       expect(stats.find((s) => s.needId === 'attachment')!.trend).toBe('↓');
     });
@@ -198,7 +199,7 @@ describe('BotAnalyticsService', () => {
         { needId: 'attachment', date: d(0), value: 5 },
         { needId: 'attachment', date: d(8), value: 5 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const stats = await svc.getWeeklyStats(1);
       expect(stats.find((s) => s.needId === 'attachment')!.trend).toBeNull();
     });
@@ -211,7 +212,7 @@ describe('BotAnalyticsService', () => {
         { needId: 'attachment', date: d(8), value: 5 },
         { needId: 'attachment', date: d(9), value: 5 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const stats = await svc.getWeeklyStats(1);
       expect(stats.find((s) => s.needId === 'attachment')!.trend).toBe('→');
     });
@@ -227,7 +228,7 @@ describe('BotAnalyticsService', () => {
         { needId: 'attachment', date: d(8), value: 5 },
         { needId: 'attachment', date: d(9), value: 5 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const stats = await svc.getWeeklyStats(1);
       expect(stats.find((s) => s.needId === 'attachment')!.trend).toBe('→');
     });
@@ -240,7 +241,7 @@ describe('BotAnalyticsService', () => {
         { needId: 'attachment', date: d(8), value: 5.5 },
         { needId: 'attachment', date: d(9), value: 5.5 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const stats = await svc.getWeeklyStats(1);
       expect(stats.find((s) => s.needId === 'attachment')!.trend).toBe('→');
     });
@@ -262,7 +263,7 @@ describe('BotAnalyticsService', () => {
       prisma.rating.findMany.mockResolvedValue([
         { needId: 'attachment', date: '2025-06-12', value: 8 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
 
       const stats = await svc.getWeeklyStats(1, 'Asia/Tokyo');
 
@@ -276,7 +277,7 @@ describe('BotAnalyticsService', () => {
       prisma.rating.findMany.mockResolvedValue([
         { needId: 'attachment', date: '2025-06-11', value: 8 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
 
       // Без tzArg падаем на userTimezone() → мок возвращает 'UTC' → "сегодня"
       // остаётся 2025-06-11, под неё есть рейтинг.
@@ -291,7 +292,7 @@ describe('BotAnalyticsService', () => {
 
   describe('getBestDayOfWeek', () => {
     it('returns null when no data', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       expect(await svc.getBestDayOfWeek(1)).toBeNull();
     });
 
@@ -307,7 +308,7 @@ describe('BotAnalyticsService', () => {
         { date: d(2), value: 5 },
         { date: d(9), value: 5 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getBestDayOfWeek(1)).toBe('среда');
     });
   });
@@ -324,7 +325,7 @@ describe('BotAnalyticsService', () => {
         { date: d(2), value: 5 }, // понедельник
         { date: d(9), value: 5 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getDayOfWeekExtremes(1)).toEqual({
         best: 'среда',
         worst: 'вторник',
@@ -337,7 +338,7 @@ describe('BotAnalyticsService', () => {
         { date: d(0), value: 8 },
         { date: d(1), value: 3 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getDayOfWeekExtremes(1)).toEqual({
         best: null,
         worst: null,
@@ -352,12 +353,12 @@ describe('BotAnalyticsService', () => {
         { date: d(0) },
         { date: d(2) },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getFillDaysInLast(1, 7)).toBe(2);
     });
 
     it('returns 0 with no ratings', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       expect(await svc.getFillDaysInLast(1, 7)).toBe(0);
     });
   });
@@ -366,7 +367,7 @@ describe('BotAnalyticsService', () => {
     it('returns null with fewer than two fill days', async () => {
       const prisma = makePrisma();
       prisma.rating.findMany.mockResolvedValue([{ date: d(0) }]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getGapBeforeLatestFill(1)).toBeNull();
     });
 
@@ -376,7 +377,7 @@ describe('BotAnalyticsService', () => {
         { date: d(0) },
         { date: d(5) },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getGapBeforeLatestFill(1)).toBe(5);
     });
   });
@@ -389,7 +390,7 @@ describe('BotAnalyticsService', () => {
         { date: d(0), needId: 'autonomy', value: 4 },
         { date: d(2), needId: 'limits', value: 9 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const history = await svc.getHistoryRatings(1, 3);
       expect(history).toHaveLength(2); // d(1) has no data → omitted
       const today = history.find((h) => h.date === d(0))!;
@@ -397,7 +398,7 @@ describe('BotAnalyticsService', () => {
     });
 
     it('returns empty array with no ratings in the window', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       expect(await svc.getHistoryRatings(1, 5)).toEqual([]);
     });
 
@@ -410,10 +411,9 @@ describe('BotAnalyticsService', () => {
         { date: d(1), needId: 'attachment', value: 5 },
         { date: d(9), needId: 'attachment', value: 1 },
       ]);
-      const history = await new BotAnalyticsService(prisma).getHistoryRatings(
-        1,
-        3,
-      );
+      const history = await new BotAnalyticsService(
+        withRatingDays(prisma),
+      ).getHistoryRatings(1, 3);
       expect(prisma.rating.findMany).toHaveBeenCalledWith({
         where: { userId: 1, date: { gte: d(2), lte: d(0) } },
       });
@@ -423,27 +423,29 @@ describe('BotAnalyticsService', () => {
     it('zero-day window asks nothing', async () => {
       const prisma = makePrisma();
       expect(
-        await new BotAnalyticsService(prisma).getHistoryRatings(1, 0),
+        await new BotAnalyticsService(withRatingDays(prisma)).getHistoryRatings(
+          1,
+          0,
+        ),
       ).toEqual([]);
       expect(prisma.rating.findMany).not.toHaveBeenCalled();
     });
   });
 
   describe('getTotalDaysFilled', () => {
-    it('returns count of distinct fill days', async () => {
+    it('число дней считает база (COUNT DISTINCT), а не длина выборки', async () => {
       const prisma = makePrisma();
-      prisma.rating.findMany.mockResolvedValue([
-        { date: d(0) },
-        { date: d(3) },
-        { date: d(9) },
-      ]);
+      prisma.$queryRaw = jest.fn().mockResolvedValue([{ days: 3 }]);
       const svc = new BotAnalyticsService(prisma);
-      expect(await svc.getTotalDaysFilled(1)).toBe(3);
+      expect(await svc.getTotalDaysFilled(1n)).toBe(3);
+      expect(prisma.rating.findMany).not.toHaveBeenCalled();
     });
 
-    it('returns 0 with no ratings', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
-      expect(await svc.getTotalDaysFilled(1)).toBe(0);
+    it('пустой ответ базы — 0', async () => {
+      const prisma = makePrisma();
+      prisma.$queryRaw = jest.fn().mockResolvedValue([]);
+      const svc = new BotAnalyticsService(prisma);
+      expect(await svc.getTotalDaysFilled(1n)).toBe(0);
     });
   });
 
@@ -456,7 +458,7 @@ describe('BotAnalyticsService', () => {
         { needId: 'autonomy', date: d(0), value: 8 },
         { needId: 'autonomy', date: d(1), value: 9 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const low = await svc.getLowStreakNeeds(1, 5, 2);
       expect(low).toEqual(['attachment']);
     });
@@ -467,12 +469,12 @@ describe('BotAnalyticsService', () => {
         { needId: 'attachment', date: d(0), value: 1 },
         // no row for d(1) — streak incomplete
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getLowStreakNeeds(1, 5, 2)).toEqual([]);
     });
 
     it('returns empty array with no data', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       expect(await svc.getLowStreakNeeds(1, 5, 3)).toEqual([]);
     });
 
@@ -486,14 +488,14 @@ describe('BotAnalyticsService', () => {
         { needId: 'attachment', date: d(0), value: 5 },
         { needId: 'attachment', date: d(1), value: 5 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getLowStreakNeeds(1, 5, 2)).toEqual([]);
     });
   });
 
   describe('getProfileInsight', () => {
     it('returns null with no ratings', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       expect(await svc.getProfileInsight(1)).toBeNull();
     });
 
@@ -503,7 +505,7 @@ describe('BotAnalyticsService', () => {
         { date: d(0), needId: 'attachment', value: 5 },
         { date: d(1), needId: 'attachment', value: 5 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getProfileInsight(1)).toBeNull();
     });
 
@@ -517,7 +519,7 @@ describe('BotAnalyticsService', () => {
           value: 5,
         })).map((r, i) => ({ ...r, needId: `need${i}` as any })),
       );
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getProfileInsight(1)).toBeNull();
     });
 
@@ -529,7 +531,7 @@ describe('BotAnalyticsService', () => {
         rows.push({ date: d(i), needId: 'limits', value: 2 });
       }
       prisma.rating.findMany.mockResolvedValue(rows);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const insight = await svc.getProfileInsight(1);
       expect(insight).not.toBeNull();
       expect(insight!.totalDays).toBe(5);
@@ -543,7 +545,7 @@ describe('BotAnalyticsService', () => {
   describe('recordActivity', () => {
     it('upserts AppActivity for today in the user local timezone', async () => {
       const prisma = makePrisma();
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const result = await svc.recordActivity(1);
       expect(result).toEqual({ ok: true });
       expect(prisma.appActivity.upsert).toHaveBeenCalledWith(
@@ -569,7 +571,7 @@ describe('BotAnalyticsService', () => {
 
   describe('getStreakData', () => {
     it('empty history → all zeros, todayDone false', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       const streak = await svc.getStreakData(1);
       expect(streak.currentStreak).toBe(0);
       expect(streak.longestStreak).toBe(0);
@@ -582,7 +584,7 @@ describe('BotAnalyticsService', () => {
       const prisma = makePrisma({
         rating: { findMany: jest.fn().mockResolvedValue([{ date: d(0) }]) },
       });
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const streak = await svc.getStreakData(1);
       expect(streak.currentStreak).toBe(1);
       expect(streak.longestStreak).toBe(1);
@@ -597,7 +599,7 @@ describe('BotAnalyticsService', () => {
             .mockResolvedValue([{ date: d(1) }, { date: d(2) }]),
         },
       });
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const streak = await svc.getStreakData(1);
       expect(streak.todayDone).toBe(false);
       expect(streak.currentStreak).toBe(2);
@@ -614,7 +616,7 @@ describe('BotAnalyticsService', () => {
           ]),
         },
       });
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const streak = await svc.getStreakData(1);
       expect(streak.currentStreak).toBe(1);
       expect(streak.longestStreak).toBe(3);
@@ -623,7 +625,7 @@ describe('BotAnalyticsService', () => {
 
   describe('getAchievements', () => {
     it('на пустой истории — только базовые ачивки не earned', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       const achievements = await svc.getAchievements(1);
       expect(achievements.find((a) => a.id === 'first_day')!.earned).toBe(
         false,
@@ -640,7 +642,7 @@ describe('BotAnalyticsService', () => {
       const prisma = makePrisma({
         rating: { findMany: jest.fn().mockResolvedValue(rows) },
       });
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const achievements = await svc.getAchievements(1);
       expect(achievements.find((a) => a.id === 'high_day')!.earned).toBe(true);
       expect(achievements.find((a) => a.id === 'all_above7')!.earned).toBe(
@@ -657,7 +659,7 @@ describe('BotAnalyticsService', () => {
       const prisma = makePrisma({
         rating: { findMany: jest.fn().mockResolvedValue(rows) },
       });
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const achievements = await svc.getAchievements(1);
       expect(achievements.find((a) => a.id === 'comeback')!.earned).toBe(true);
     });
@@ -672,7 +674,7 @@ describe('BotAnalyticsService', () => {
       const prisma = makePrisma({
         rating: { findMany: jest.fn().mockResolvedValue(rows) },
       });
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const achievements = await svc.getAchievements(1);
       expect(achievements.find((a) => a.id === 'growth')!.earned).toBe(true);
     });
@@ -686,7 +688,7 @@ describe('BotAnalyticsService', () => {
       const prisma = makePrisma({
         rating: { findMany: jest.fn().mockResolvedValue(rows) },
       });
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const achievements = await svc.getAchievements(1);
       expect(achievements.find((a) => a.id === 'streak_3')!.earned).toBe(true);
       expect(achievements.find((a) => a.id === 'streak_7')!.earned).toBe(true);
@@ -700,7 +702,7 @@ describe('BotAnalyticsService', () => {
 
   describe('getWorstDayOfWeek', () => {
     it('returns null with no data', async () => {
-      const svc = new BotAnalyticsService(makePrisma());
+      const svc = new BotAnalyticsService(withRatingDays(makePrisma()));
       expect(await svc.getWorstDayOfWeek(1)).toBeNull();
     });
 
@@ -710,7 +712,7 @@ describe('BotAnalyticsService', () => {
         { date: d(0), value: 1 },
         { date: d(7), value: 1 }, // same weekday as d(0) — only 1 distinct dow
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getWorstDayOfWeek(1)).toBeNull();
     });
 
@@ -725,7 +727,7 @@ describe('BotAnalyticsService', () => {
         { date: d(2), value: 1 }, // lowest → worst day
         { date: d(9), value: 1 },
       ]);
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getWorstDayOfWeek(1)).toBe('понедельник');
     });
   });
@@ -748,7 +750,7 @@ describe('BotAnalyticsService', () => {
           ]),
         },
       };
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getBestDayOfWeek(1)).toBe('среда');
       expect(await svc.getWorstDayOfWeek(1)).toBe('вторник');
     });
@@ -762,7 +764,7 @@ describe('BotAnalyticsService', () => {
           ]),
         },
       };
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       expect(await svc.getBestDayOfWeek(1)).toBeNull();
       expect(await svc.getWorstDayOfWeek(1)).toBeNull();
     });
@@ -784,7 +786,7 @@ describe('BotAnalyticsService', () => {
           findUnique: jest.fn().mockResolvedValue({ notifyTimezone: 'UTC' }),
         },
       };
-      const svc = new BotAnalyticsService(prisma);
+      const svc = new BotAnalyticsService(withRatingDays(prisma));
       const { weekDots } = await svc.getStreakData(1n);
       // индексы 0=пн..6=вс: пн(0)=true, вт(1)=false, ср(2)=true, дальше — будущее
       expect(weekDots).toEqual([true, false, true, false, false, false, false]);

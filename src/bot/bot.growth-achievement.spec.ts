@@ -1,6 +1,7 @@
 // «Рост» считается по последним 14 дням; полученный однажды, он не пропадает,
 // когда окно уходит (аудит 2026-11-29, И3).
 import { BotAnalyticsService } from './bot.analytics.service';
+import { withRatingDays } from '../test-support/rating-days-fake';
 
 const DAY = 86_400_000;
 const START = new Date('2025-06-11T12:00:00Z');
@@ -43,9 +44,11 @@ function makePrisma(rows: typeof GROWTH_ROWS) {
 }
 
 const growthOf = async (prisma: any, userId = 1n) =>
-  (await new BotAnalyticsService(prisma).getAchievements(userId)).find(
-    (a) => a.id === 'growth',
-  )!.earned;
+  (
+    await new BotAnalyticsService(withRatingDays(prisma)).getAchievements(
+      userId,
+    )
+  ).find((a) => a.id === 'growth')!.earned;
 
 describe('достижение «Рост» закрепляется', () => {
   beforeEach(() => {

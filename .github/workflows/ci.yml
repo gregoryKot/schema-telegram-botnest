@@ -736,6 +736,7 @@ jobs:
           test/raw-sql-live-admin-aggregates.e2e-spec.ts
           test/broadcast-reaper-live.e2e-spec.ts
           test/raw-sql-live-meta-breakdown.e2e-spec.ts
+          test/raw-sql-live-streak.e2e-spec.ts
       # Аудит 2026-10: statement_timeout пула — параметр доходит до каждой
       # сессии, база отвечает 57014, ожидание замка входит в лимит, SET LOCAL
       # исключения не протекает в пул. Свойства драйвера, мок их не видит.
@@ -779,6 +780,7 @@ jobs:
           test/merge-therapist-fold.e2e-spec.ts
           test/merge-unique-rules.e2e-spec.ts
           test/merge-app-activity.e2e-spec.ts
+          test/merge-notifications.e2e-spec.ts
           test/account-export-ownership.e2e-spec.ts
           test/therapy-remove-client.e2e-spec.ts
           test/therapy-relation-end.e2e-spec.ts

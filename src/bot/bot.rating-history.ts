@@ -76,12 +76,10 @@ export class RatingHistoryMetrics {
   }
 
   async getTotalDaysFilled(userId: bigint): Promise<number> {
-    const rows = await this.prisma.rating.findMany({
-      where: { userId },
-      select: { date: true },
-      distinct: ['date'],
-    });
-    return rows.length;
+    const [row] = await this.prisma.$queryRaw<{ days: number }[]>`
+      SELECT COUNT(DISTINCT "date")::int AS days
+      FROM "Rating" WHERE "userId" = ${userId}`;
+    return row?.days ?? 0;
   }
 
   async getDaysSinceLastFill(userId: bigint, tzArg?: string): Promise<number> {

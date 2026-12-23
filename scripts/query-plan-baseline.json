@@ -1,5 +1,9 @@
 {
   "scenarios": {
+    "activity-streak": {
+      "blocks": 127,
+      "msCeiling": 500
+    },
     "bearer-guard": {
       "blocks": 10,
       "msCeiling": 500
@@ -50,6 +54,10 @@
     },
     "therapist-client-data": {
       "blocks": 41,
+      "msCeiling": 500
+    },
+    "therapist-client-tasks": {
+      "blocks": 133,
       "msCeiling": 500
     },
     "therapist-clients": {
