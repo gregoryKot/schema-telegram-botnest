@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import { ExScreen, GlyphCheck } from './ExScreen';
 import { SafePlaceDone } from './SafePlaceDone';
@@ -25,6 +26,8 @@ import { FocusTrap } from '../FocusTrap';
 // описано (назвал место — своя часть в рамке, каждое чувство — свой элемент), на компьютере — разворот,
 // сцена растёт слева, пока заполняются поля справа. «Совет» и «Можно» — общая ExHint (на телефоне свёрнута); номера
 // вопросов — над вопросом, а не колонкой; чувства — тетрадью, а не четырьмя карточками. Итог — SafePlaceDone.
+const fetchSaved = async () => Boolean(await api.getSafePlace());
+
 export function SafePlaceEx({
   onBack,
   onComplete,
@@ -38,13 +41,9 @@ export function SafePlaceEx({
   const [overview, setOverview] = useState(draft?.overview ?? '');
   const [senses, setSenses] = useState<Record<string, string>>({ see: '', hear: '', feel: '', smell: '', ...draft?.senses });
   const [done, setDone] = useState(false);
-  const [saved, setSaved] = useState(false); // на сервере уже есть место
+  const { data: saved, setData: setSaved } = useAsyncData(fetchSaved, false); // на сервере уже есть место
   const overviewRef = useRef<HTMLTextAreaElement>(null);
   const clearDraft = useDraftAutosave(EXERCISE_DRAFT_KEYS.safePlace, { overview, senses });
-
-  useEffect(() => {
-    api.getSafePlace().then((p) => setSaved(Boolean(p)), () => {});
-  }, []);
 
   useEffect(() => {
     if (!done) overviewRef.current?.focus();
