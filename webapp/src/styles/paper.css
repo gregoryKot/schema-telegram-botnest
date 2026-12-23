@@ -45,7 +45,7 @@
 .pp-square {
   display: flex; flex-direction: column; gap: 8px; min-height: 232px; box-sizing: border-box;
   padding: 22px 20px 18px; border: 0; text-align: left; cursor: pointer; font-family: var(--sans);
-  transition: background .12s;
+  transition: background .12s, transform var(--dur-press) var(--ease-out);
 }
 .pp-square:hover { background: oklch(0.895 0.04 var(--h)); }
 .pp-square .pp-art { margin-top: auto; align-self: flex-start; }
