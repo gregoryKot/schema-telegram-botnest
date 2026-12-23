@@ -3,7 +3,7 @@ import { api } from '../../api';
 import { Skeleton } from '../Skeleton';
 import { useConceptSyncState } from './conceptSyncContext';
 import { syncLineView } from './conceptSyncText';
-
+import { CONCEPT_SYNC_TO_MAP_EVENT } from '../../../../shared/src/share/analytics';
 interface Props {
   /** Тот же путь, что пункт меню «Из концептуализации клиента»: дописывает недостающее, расставленное не двигает. */
   onAddToMap: () => Promise<boolean>;
@@ -28,7 +28,7 @@ export function ConceptSyncLine({ onAddToMap }: Props) {
     setAdding(true);
     sync.markToMap();
     try {
-      if (await onAddToMap()) api.trackEvent('concept_sync_to_map'); // литерал; константа сверяется в ConceptSyncLine.test
+      if (await onAddToMap()) api.trackEvent(CONCEPT_SYNC_TO_MAP_EVENT);
     } finally {
       setAdding(false);
     }

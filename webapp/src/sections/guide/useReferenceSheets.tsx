@@ -8,12 +8,12 @@ import { PracticeNoteSheet } from '../../components/therapist/guide/PracticeNote
 import type { GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
 import type { ReferenceItem } from './guideReferenceModel';
 import { useListSheets } from './useListSheets';
-
+import { CABINET_GUIDE_SHEET_EVENTS } from '../../../../shared/src/share/analyticsCabinetGuide';
 // Открытия листов из «Справочника» — свои события, не concept_guide_* схемы случая.
 const REFERENCE_TRACK: GuideOpenTrack = {
-  mode: () => api.trackEvent('cabinet_guide_mode_open'),
-  schema: () => api.trackEvent('cabinet_guide_schema_open'),
-  technique: () => api.trackEvent('cabinet_guide_technique_open'),
+  mode: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.mode),
+  schema: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.schema),
+  technique: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.technique),
 };
 
 /**
@@ -26,7 +26,7 @@ export function useReferenceSheets(texts: Guide | null, tr: Tr, client?: GuideMa
   const note = texts && noteId ? texts.practiceNotes(tr).find((n) => n.id === noteId) : undefined;
   const list = useListSheets(texts, tr);
   const openNote = (id: string) => {
-    api.trackEvent('cabinet_guide_note_open');
+    api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.note);
     setNoteId(id);
   };
   // plan и «Про клиента» без клиента: листы дают выбрать клиентов; лист «Для терапевта» — с тем же «Про клиента»

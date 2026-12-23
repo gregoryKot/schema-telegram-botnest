@@ -87,7 +87,6 @@ describe('useOpenConceptCanvas', () => {
     expect(body.nodes.map((n) => n.type)).toEqual(['needs']); // колесо: потребности — его секторы, не таблетки
     expect(body.edges).toEqual([]);
     expect(onOpened).toHaveBeenCalledWith(9);
-    // литерал в хуке (его видит трипваер analytics-sync) и константа не разъезжаются
     expect(api.trackEvent).toHaveBeenCalledWith(CONCEPT_CANVAS_OPEN_EVENT);
   });
 });
