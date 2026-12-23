@@ -952,16 +952,16 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
 
 /* ─── Шторки: лист снизу на телефоне, окно по центру на десктопе ─────────────
    Единственный набор правил для BottomSheetShell и InfoModal настроек.
-   Раньше шторки сайта были прибиты к низу и на десктопе выглядели как
-   мобильные вставки в editorial-дизайне. Размытие запрещено
-   (check-render-poison); глубина — сплошной сдвинутый слой бумаги. */
+   Размытие запрещено (check-render-poison); глубина — сплошной сдвинутый
+   слой бумаги. */
 .sheet-modal {
   position: fixed; inset: 0; z-index: 300;
   background: var(--scrim);
   display: flex; align-items: flex-end;
   animation: scrim-in var(--dur-fade) var(--ease-out) backwards;
 }
-.sheet-modal--still { animation: none; } @keyframes scrim-in { from { background-color: transparent; } } /* только цвет: opacity гасила бы и лист */
+.sheet-modal--still { animation: none; }
+@keyframes scrim-in { from { background-color: transparent; } } /* только цвет: opacity гасила бы и лист */
 .sheet-modal-box {
   background: var(--bg);
   border-radius: var(--r-20) var(--r-20) 0 0;

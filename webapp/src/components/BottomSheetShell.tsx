@@ -24,7 +24,7 @@ export function BottomSheetShell({
   children,
 }: Props) {
   const dialogA11y = useDialogA11y();
-  const [still] = useState(() => !!document.querySelector('.sheet-modal')); // лист сменяет лист: подложка не проявляется заново
+  const [still] = useState(() => !!document.querySelector('.sheet-modal, .sk-dialog-backdrop')); // лист сменяет лист: подложка не проявляется заново
   return (
     <div
       role="presentation"
