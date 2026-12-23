@@ -1,6 +1,7 @@
 // Записи дневников схем и режимов для «Мои паттерны»: статус строки и список в PatternSheet — один запрос.
 // Провал — отчёт, статус строки не показывается. Есть source (профиль: useAboutMe) — своего запроса нет.
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
+import { useCallback, type Dispatch, type SetStateAction } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError } from '../../api';
 import type { SchemaDiaryEntry, ModeDiaryEntry } from '../../types';
 
@@ -12,28 +13,25 @@ export interface PatternEntries {
 }
 export type PatternEntriesSource = PatternEntries & { ready: boolean; failed?: boolean };
 
-export function usePatternEntries(source?: PatternEntriesSource): PatternEntriesSource {
-  const [schemaEntries, setSchemaEntries] = useState<SchemaDiaryEntry[]>([]);
-  const [modeEntries, setModeEntries] = useState<ModeDiaryEntry[]>([]);
-  const [ready, setReady] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const external = !!source;
-  useEffect(() => {
-    if (external) return;
-    let alive = true;
-    Promise.all([api.getSchemaDiary(), api.getModeDiary()])
-      .then(([s, m]) => {
-        if (!alive) return;
-        setSchemaEntries(s);
-        setModeEntries(m);
-        setReady(true);
-      })
-      .catch((e: unknown) => {
-        if (alive) setFailed(true);
-        reportClientError({ message: 'schemas pattern diary load failed', section: 'schemas', error: e });
-      });
-    return () => { alive = false; };
-  }, [external]);
+type Loaded = { schema: SchemaDiaryEntry[]; mode: ModeDiaryEntry[] };
+const NO_SCHEMA: SchemaDiaryEntry[] = [], NO_MODE: ModeDiaryEntry[] = [];
+const apply = <T>(next: SetStateAction<T>, prev: T): T => (typeof next === 'function' ? (next as (p: T) => T)(prev) : next);
 
-  return source ?? { schemaEntries, setSchemaEntries, modeEntries, setModeEntries, ready, failed };
+export function usePatternEntries(source?: PatternEntriesSource): PatternEntriesSource {
+  const external = !!source;
+  const fetcher = useCallback(async () => {
+    if (external) return idle<Loaded>();
+    try {
+      const [schema, mode] = await Promise.all([api.getSchemaDiary(), api.getModeDiary()]);
+      return { schema, mode };
+    } catch (e) {
+      reportClientError({ message: 'schemas pattern diary load failed', section: 'schemas', error: e });
+      throw e;
+    }
+  }, [external]);
+  const { data, setData, failed } = useAsyncData<Loaded | null>(fetcher, null);
+  const setSchemaEntries = useCallback((next: SetStateAction<SchemaDiaryEntry[]>) => setData(d => d && { ...d, schema: apply(next, d.schema) }), [setData]);
+  const setModeEntries = useCallback((next: SetStateAction<ModeDiaryEntry[]>) => setData(d => d && { ...d, mode: apply(next, d.mode) }), [setData]);
+
+  return source ?? { schemaEntries: data?.schema ?? NO_SCHEMA, setSchemaEntries, modeEntries: data?.mode ?? NO_MODE, setModeEntries, ready: !!data, failed };
 }

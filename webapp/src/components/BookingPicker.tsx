@@ -60,7 +60,7 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
   const [payUrl, setPayUrl] = useState<string | null>(null);
   const [booked, setBooked] = useState<BookedSession | null>(null);
   const [cancelled, setCancelled] = useState(false);
-  const [options, setOptions] = useState<SessionOption[]>([]);
+  const [options, setOptions] = useState<SessionOption[] | null>(null);
   const [sessionType, setSessionType] = useState<BookingType>(lockedType ?? 'INTRO_15');
   const [website, setWebsite] = useState(''); // honeypot — stays empty for humans
   const formFocused = useRef(false);
@@ -84,7 +84,7 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
   const loadFailed = slotsFailed || optionsFailed;
   const day = pickedDay || firstSlotDay(slots, tz); // пока день не выбран — день первого слота в зоне посетителя
 
-  const chosen = options.find((o) => o.type === sessionType);
+  const chosen = options?.find((o) => o.type === sessionType);
   const { currency, explicit } = usePriceCurrency(tz); // тот же tz и выбор (Р5) уходят в запрос — цена совпадёт с серверной
   const view = bookingPriceView(chosen, currency);
 
@@ -97,8 +97,8 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
     }
   }, [status]);
 
-  if (slots === null && !loadFailed) {
-    return <SlotsLoadingNote />;
+  if ((slots === null || options === null) && !loadFailed) { // и цены: иначе форматы въезжают над днями
+    return <SlotsLoadingNote formats={!lockedType} />;
   }
   if (loadFailed) return <TelegramWriteNote lead={slotsFailed === 'calendar' ? CALENDAR_DOWN_LEAD : 'Расписание сейчас не загрузилось.'} />; // сбой ≠ «времени нет»: путь к записи открыт
   if (slots!.length === 0) return <>{fallback}</>;
@@ -163,9 +163,9 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
     // нативная HTML5-валидация браузера должна её не блокировать сабмит
     // молча (без наших trackGoal/подсказок) — обработчик submit сам решает,
     // что показать и куда поставить фокус.
-    <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+    <form onSubmit={submit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-24)' }}>
       <CurrencyChoice tz={tz} labelStyle={labelSt} />
-      {options.length > 1 && !lockedType && (
+      {options && options.length > 1 && !lockedType && (
         <div>
           <div style={labelSt}>Формат встречи</div>
           <div className="pa-chips-line" role="group" aria-label="Формат встречи">

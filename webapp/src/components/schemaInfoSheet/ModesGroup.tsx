@@ -25,10 +25,10 @@ export function ModesGroup({ group: g, openMode, onToggle }: { group: Group; ope
               <span className={`ss-chev${isOpen ? ' is-open' : ''}`} aria-hidden="true"><GlyphChevron /></span>
             </button>
             {isOpen && (
-              <div className="ss-mode-more">
+              <div className="reveal"><div><div className="ss-mode-more">
                 <p className="ss-body ss-body--sm">{m.desc}</p>
                 <ModeShareButton group={g.group} color={g.color} name={m.name} feel={m.feel} desc={m.desc} />
-              </div>
+              </div></div></div>
             )}
           </div>
         );

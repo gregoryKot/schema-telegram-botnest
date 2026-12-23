@@ -115,7 +115,6 @@ describe('TherapistClientSheet — подсказки терапевту', () =>
     expect(custom.getAttribute('aria-pressed')).toBe('true');
     const text = document.querySelector<HTMLTextAreaElement>('.sk-sheet textarea')!;
     expect(text.value).toBe('Встреча со своим маленьким Я\nПять минут в день побыть рядом с детским образом');
-    // литерал в api.trackEvent (трипваер analytics-sync) совпадает с константой shared
     expect(tracked(CONCEPT_GUIDE_ASSIGN_EVENT)).toBe(1);
   });
 

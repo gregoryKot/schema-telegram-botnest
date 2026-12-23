@@ -280,7 +280,7 @@ describe('BookingSection — записи', () => {
     mockApi.adminListBookings.mockRejectedValue(new Error('API error: 403'));
     render(<BookingSection adminKey="wrong" />);
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toMatch(/Не удалось загрузить записи/);
+    expect(alert.textContent?.replace(/\u00a0/g, ' ')).toMatch(/Не удалось загрузить записи/);
     expect(screen.queryByText('Записей нет.')).toBeNull();
   });
 
@@ -424,5 +424,24 @@ describe('BookingSection — записи', () => {
     render(<BookingSection adminKey="k" />);
     await screen.findByText(/Глеб/);
     expect(screen.queryByRole('button', { name: 'Отменить' })).toBeNull();
+  });
+});
+
+describe('BookingSection — сбой загрузки интеграций и записей', () => {
+  it('статус интеграций: ошибка с повтором, а не пропавший блок', async () => {
+    mockApi.adminStatus.mockRejectedValueOnce(new Error('offline'));
+    render(<BookingSection adminKey="k" />);
+    const alert = await screen.findByText('Не удалось загрузить статус интеграций');
+    fireEvent.click(within(alert.closest('[role="alert"]') as HTMLElement).getByRole('button', { name: 'Повторить' }));
+    expect(await screen.findByText('Интеграции')).toBeTruthy();
+  });
+
+  it('записи: «Повторить» перечитывает список, «Записей нет.» на сбое не показано', async () => {
+    mockApi.adminListBookings.mockRejectedValueOnce(new Error('offline')).mockResolvedValue([]);
+    render(<BookingSection adminKey="k" />);
+    const alert = await screen.findByText(/Не удалось загрузить записи/);
+    expect(screen.queryByText('Записей нет.')).toBeNull();
+    fireEvent.click(within(alert.closest('[role="alert"]') as HTMLElement).getByRole('button', { name: 'Повторить' }));
+    expect(await screen.findByText('Записей нет.')).toBeTruthy();
   });
 });

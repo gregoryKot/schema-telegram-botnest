@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError } from '../../api';
 import type { UserProfile } from '../../types';
 import { useTodayDiaries } from './useTodayDiaries';
@@ -7,15 +8,13 @@ import { useTodayDiaries } from './useTodayDiaries';
 // источника экран не роняет — уходит в reportClientError (раздел 'today'),
 // блок остаётся с пустым состоянием.
 export function useTodayData(refreshKey: number | undefined) {
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-
   const diaries = useTodayDiaries(refreshKey);
-  useEffect(() => {
-    let ignore = false;
-    api.getProfile().then(p => { if (!ignore) setProfile(p); })
-      .catch((e: unknown) => reportClientError({ message: 'today profile background load failed', section: 'today', error: e }));
-    return () => { ignore = true; };
-  }, [refreshKey]);
+  const fetchProfile = useCallback(() => api.getProfile().catch((e: unknown) => {
+    reportClientError({ message: 'today profile background load failed', section: 'today', error: e });
+    throw e;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey: перечитать после изменения
+  }), [refreshKey]);
+  const { data: profile } = useAsyncData<UserProfile | null>(fetchProfile, null);
 
   return { profile, ...diaries };
 }

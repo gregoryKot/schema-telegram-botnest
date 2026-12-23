@@ -4,6 +4,7 @@ import { fromFlowNodes, fromFlowEdges } from './modeMapFlow';
 import type { FlowNode, FlowEdge } from './modeMapFlow';
 import { saveFailureText, type SaveStatus } from '../../../shared/src/therapy/SaveStatusLine';
 import { usePendingSave } from '../../../shared/src/utils/usePendingSave';
+import { CONCEPT_SAVE_RETRY_EVENT } from '../../../shared/src/share/analytics';
 
 type Scheduled = { ns: FlowNode[]; es: FlowEdge[] };
 
@@ -65,9 +66,8 @@ export function useModeMapAutosave(
 
   // «Повторить» после ошибки: шлёт САМЫЕ свежие узлы и связи, а не аргументы последнего scheduleSave — иначе правки
   // после провала потерялись бы. Взведённый таймер заменяется и отправляется сразу (один вызов api).
-  // Событие — литералом, как в useClientDetail.retrySave (трипваер analytics-sync, src/security).
   const retry = useCallback(() => {
-    api.trackEvent('concept_save_retry');
+    api.trackEvent(CONCEPT_SAVE_RETRY_EVENT);
     saver.schedule(mapId, { ns: nodesRef.current, es: edgesRef.current });
     saver.flush();
   }, [mapId, saver, nodesRef, edgesRef]);
