@@ -6,14 +6,14 @@ import {
   Delete,
   Body,
   Param,
-  Headers,
   HttpCode,
   HttpStatus,
   ParseIntPipe,
+  UseGuards,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { ArticlesService } from './articles.service';
-import { AdminThrottle, assertAdminKey } from '../booking/admin-key.util';
+import { AdminThrottle } from '../booking/admin-key.util';
+import { AdminKeyGuard } from '../booking/admin-key.guard';
 import { ArticleDto, UpdateArticleDto } from './article.dto';
 
 /**
@@ -21,27 +21,19 @@ import { ArticleDto, UpdateArticleDto } from './article.dto';
  * booking admin panel (one key for the whole admin panel, x-admin-key header).
  */
 @AdminThrottle()
+@UseGuards(AdminKeyGuard)
 @Controller('api/articles/admin')
 export class ArticlesAdminController {
-  private readonly adminKey: string;
-
-  constructor(
-    private readonly articles: ArticlesService,
-    private readonly config: ConfigService,
-  ) {
-    this.adminKey = config.get<string>('ADMIN_BOOKING_KEY') ?? '';
-  }
+  constructor(private readonly articles: ArticlesService) {}
 
   @Get('list')
-  async list(@Headers('x-admin-key') key: string) {
-    assertAdminKey(key, this.adminKey);
+  async list() {
     return this.articles.adminList();
   }
 
   @Post()
   @HttpCode(HttpStatus.OK)
-  async create(@Body() dto: ArticleDto, @Headers('x-admin-key') key: string) {
-    assertAdminKey(key, this.adminKey);
+  async create(@Body() dto: ArticleDto) {
     return this.articles.create(dto);
   }
 
@@ -49,18 +41,12 @@ export class ArticlesAdminController {
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateArticleDto,
-    @Headers('x-admin-key') key: string,
   ) {
-    assertAdminKey(key, this.adminKey);
     return this.articles.update(id, dto);
   }
 
   @Delete(':id')
-  async remove(
-    @Param('id', ParseIntPipe) id: number,
-    @Headers('x-admin-key') key: string,
-  ) {
-    assertAdminKey(key, this.adminKey);
+  async remove(@Param('id', ParseIntPipe) id: number) {
     return this.articles.remove(id);
   }
 }

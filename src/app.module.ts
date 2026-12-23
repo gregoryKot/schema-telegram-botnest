@@ -13,8 +13,7 @@ import {
   ServeStaticModule,
   type ServeStaticModuleOptions,
 } from '@nestjs/serve-static';
-import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
-import { AdminKeyAuditInterceptor } from './booking/admin-key-audit.interceptor';
+import { APP_GUARD } from '@nestjs/core';
 import { PricingService } from './booking/pricing.service';
 import { join } from 'path';
 import { configureBuildAssets, siteStaticFactory } from './infra/site-static';
@@ -77,7 +76,6 @@ import { SelfCheckService } from './infra/self-check/self-check.service';
   providers: [
     { provide: APP_GUARD, useClass: UserThrottlerGuard },
     // Отказы по ключу админки — в аудит-лог (аудит 2026-10, I2).
-    { provide: APP_INTERCEPTOR, useClass: AdminKeyAuditInterceptor },
     DbOutageMonitorService,
     SelfCheckService,
   ],
