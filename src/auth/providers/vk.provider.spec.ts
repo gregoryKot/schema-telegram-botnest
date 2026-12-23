@@ -33,7 +33,6 @@ function tokenOk(overrides: Record<string, unknown> = {}) {
     json: () => ({
       access_token: 'access-token-1',
       user_id: 555666,
-      email: 'vk@example.com',
       ...overrides,
     }),
   };
@@ -42,7 +41,9 @@ function tokenOk(overrides: Record<string, unknown> = {}) {
 function userInfoOk(first = 'Пётр', last = 'Иванов') {
   return {
     ok: true,
-    json: () => ({ user: { first_name: first, last_name: last } }),
+    json: () => ({
+      user: { first_name: first, last_name: last, email: 'vk@example.com' },
+    }),
   };
 }
 
@@ -161,7 +162,7 @@ describe('VkProvider — PKCE-verifier из куки шага 1', () => {
 });
 
 describe('VkProvider.exchangeCodeWithContext — happy path и профиль', () => {
-  it('успешный обмен: providerId/email из токена, displayName — только имя из user_info', async () => {
+  it('успешный обмен: providerId из токена, почта и имя (без фамилии) из user_info', async () => {
     global.fetch = jest.fn((url: any) =>
       String(url).includes('user_info')
         ? userInfoOk('Анна', 'Смирнова')
