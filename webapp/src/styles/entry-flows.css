@@ -96,7 +96,7 @@
 /* Низкий экран (390×664, 360×640): галочка и «Далее» уходили за край окна, и согласие нельзя было дать, не
    догадавшись прокрутить (QA мобильной версии 2026-11, М4). Окно согласий — колонка: прокручивается текст,
    галочка и кнопки стоят на месте. Тень снизу текста видна, пока под ней ещё есть строки (фон local/scroll). */
-.sk-dialog-box:has(> .ef-consent-text) { display: flex; flex-direction: column; max-height: min(90vh, calc(100dvh - 32px)); }
+.sk-dialog-box:has(> .ef-consent-text) { display: flex; flex-direction: column; max-height: min(calc(var(--vvh, 100dvh) * 0.9), calc(var(--vvh, 100dvh) - 32px)); }
 /* Сжимается только текст: у галочки свой min-height, и без flex-shrink: 0 она сплющивалась под кнопки. */
 .sk-dialog-box:has(> .ef-consent-text) > :not(.ef-consent-text) { flex-shrink: 0; }
 .sk-dialog-box > .ef-consent-text {
