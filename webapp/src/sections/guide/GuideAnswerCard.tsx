@@ -2,11 +2,11 @@ import { useEffect } from 'react';
 import { api } from '../../api';
 import type { ReferenceAnswer } from './guideReferenceAnswer';
 import type { ReferenceItem } from './guideReferenceModel';
-
+import { CABINET_GUIDE_ANSWER_EVENTS } from '../../../../shared/src/share/analyticsCabinetGuide';
 const KIND = { mode: 'Режим', schema: 'Схема', technique: 'Техника' } as const;
 const LINKS = { mode: 'Связанные режимы', schema: 'Связанные схемы', technique: 'Связанные техники' } as const;
 const SHEET = { mode: 'Открыть лист режима', schema: 'Открыть лист схемы', technique: 'Открыть лист техники' } as const;
-// Имена событий — литералом (трипваер analytics-sync). Показ считается, когда карточка задержалась на экране: лист, мелькнувший посреди набора, — не ответ.
+// Показ считается, когда карточка задержалась на экране: лист, мелькнувший посреди набора, — не ответ.
 const SHOWN_AFTER_MS = 800;
 
 /**
@@ -17,11 +17,11 @@ export function GuideAnswerCard({ answer, onOpen }: { answer: ReferenceAnswer; o
   const { item, intent, text, links } = answer;
   const key = `${item.kind}:${item.id}`;
   useEffect(() => {
-    const timer = setTimeout(() => api.trackEvent('cabinet_guide_answer_show'), SHOWN_AFTER_MS);
+    const timer = setTimeout(() => api.trackEvent(CABINET_GUIDE_ANSWER_EVENTS.show), SHOWN_AFTER_MS);
     return () => clearTimeout(timer);
   }, [key]);
   const follow = (target: ReferenceItem) => {
-    api.trackEvent('cabinet_guide_answer_link');
+    api.trackEvent(CABINET_GUIDE_ANSWER_EVENTS.link);
     onOpen(target);
   };
   return (

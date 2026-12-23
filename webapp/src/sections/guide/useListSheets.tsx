@@ -7,7 +7,7 @@ import { ConcernGuideSheet } from '../../components/therapist/guide/ConcernGuide
 import type { ReferenceItem } from './guideReferenceModel';
 import { buildNeedGuides } from './guideReferenceNeeds';
 import { usePhaseSheet, type PhaseLinks } from './usePhaseSheet';
-
+import { CABINET_GUIDE_SHEET_EVENTS } from '../../../../shared/src/share/analyticsCabinetGuide';
 /**
  * Листы «Справочника», которых нет в схеме случая: потребность, статья «Запросов» и фаза «Пути терапии». `open` открывает
  * лист строки своего вида и отвечает true; чужую строку не трогает. `under(links)` — листы потребности, запроса и фазы
@@ -21,10 +21,10 @@ export function useListSheets(texts: Guide | null, tr: Tr) {
   const concern = texts && concernId ? texts.buildConcernGuides(tr).find((c) => c.id === concernId) : undefined;
   const open = (item: ReferenceItem): boolean => {
     if (item.kind === 'need') {
-      api.trackEvent('cabinet_guide_need_open');
+      api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.need);
       setNeedId(item.id);
     } else if (item.kind === 'concern') {
-      api.trackEvent('cabinet_guide_concern_open');
+      api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.concern);
       setConcernId(item.id);
     } else if (item.kind === 'phase') phase.open(item.id);
     else return false;

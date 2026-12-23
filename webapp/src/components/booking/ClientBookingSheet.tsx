@@ -24,7 +24,7 @@ import { BookingConsents } from './BookingConsents';
 import { NO_CONSENTS, missingConsent } from './bookingConsentsModel';
 import { pdConsentPayload } from '../../../../shared/src/booking/leadConsent';
 import '../../styles/client-booking.css';
-
+import { CLIENT_BOOKING_OPENED_EVENT } from '../../../../shared/src/share/analytics';
 type Phase =
   | { kind: 'pick' }
   | { kind: 'sending' }
@@ -54,7 +54,7 @@ export function ClientBookingSheet({ onClose, onBooked }: {
   const [slot, setSlot] = useState<BookingSlot | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: 'pick' });
   const [consents, setConsents] = useState(NO_CONSENTS);
-  useEffect(() => { api.trackEvent('client_booking_opened'); }, []);
+  useEffect(() => { api.trackEvent(CLIENT_BOOKING_OPENED_EVENT); }, []);
   const day = pickedDay || firstSlotDay(slots, tz);
   const pick = (s: BookingSlot) => { setSlot(s); setPhase({ kind: 'pick' }); }; // новый выбор снимает прошлую ошибку («время заняли» — о другом слоте)
 
