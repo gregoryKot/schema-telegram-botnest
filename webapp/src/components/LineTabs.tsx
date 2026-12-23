@@ -6,8 +6,8 @@ import '../styles/line-tabs.css';
 
 export interface LineTab<T extends string> {
   id: T; label: ReactNode;
-  /** Тихое число после подписи (записей в разделе); null — не загружено, числа нет. */
-  count?: number | null;
+  /** Тихое число после подписи; null — числа нет, 'wait' — грузится, на его месте плашка. */
+  count?: number | 'wait' | null;
   title?: string;
   /** Поле на месте пункта (переименование карты): рисуется вместо кнопки. */
   field?: ReactNode;
@@ -65,7 +65,7 @@ export function LineTabs<T extends string>({ tabs, value, onPick, label, look, a
             type="button" role="tab" id={tabId?.(t.id)} aria-selected={t.id === value} tabIndex={t.id === focusId ? 0 : -1}
             title={t.title} className={quiet ? 'lt-q' : 'lt-tab'} onClick={() => onPick(t.id)} onKeyDown={onKey}
           >
-            {t.label}{t.count != null && <span className="ds-count lt-count">{t.count}</span>}
+            {t.label}{t.count === 'wait' ? <span className="skel lt-count-wait" aria-hidden /> : t.count != null && <span className="ds-count lt-count">{t.count}</span>}
           </button>}
         </Fragment>
       ))}
