@@ -5,6 +5,7 @@ import { SceneNotice } from '../../components/art/LandingScenes';
 import { AUTHOR_SITE, trackPracticeClick } from '../landing/practiceLink';
 import { resultHues } from './quizLook';
 import { glue } from '../../../../shared/src/utils/typo';
+import { FlashNote } from '../../components/FlashNote';
 import { QuizAppCta } from './QuizAppCta';
 
 interface Props {
@@ -42,6 +43,7 @@ export function QuizResult({ quiz, hue, result, copied, onShare, onRestart }: Pr
         <p className="pl2-card-text">{result.hint}</p>
       </div>
       <QuizAppCta />
+      <FlashNote on={copied} className="ds-vh">Результат скопирован</FlashNote>
       <div className="pl2-actions pl2-result-actions">
         <button onClick={onShare} className="ds-btn ds-btn--secondary">
           {copied ? 'Скопировано ✓' : 'Поделиться результатом'}

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTr } from '../../utils/addressForm';
 import { SSection } from './ui';
 import { pairTexts } from '../../../../shared/src/pair/pairTexts';
@@ -15,6 +16,7 @@ import { SettingsInfoHelp } from './SettingsInfoHelp';
 // ссылки (joinConfirmExplain); ждущее приглашение можно отменить.
 export function PartnerSection({ pair }: { pair: PairMechanics }) {
   const tr = useTr();
+  const joinErrorId = useId();
   const {
     data, loading, loadError, retryLoad, inviteUrl, joinCode, setJoinCode, joinView, setJoinView,
     joinError, leaveError, createError, confirmLeaveCode, setConfirmLeaveCode,
@@ -46,7 +48,7 @@ export function PartnerSection({ pair }: { pair: PairMechanics }) {
           // Сбой getPair() не должен выглядеть как «нет партнёра»: подключённый
           // пользователь на сетевой ошибке увидел бы «пригласить друга».
           <div>
-            <div className="st-err">Не удалось загрузить данные о партнёре</div>
+            <div role="alert" className="st-err">Не удалось загрузить данные о партнёре</div>
             <button className="ds-link" onClick={retryLoad}>Повторить</button>
           </div>
         ) : joinView === 'join' ? (
@@ -55,10 +57,11 @@ export function PartnerSection({ pair }: { pair: PairMechanics }) {
             <p className="st-text" data-testid="pair-join-consent">{joinConfirmExplain(true, tr)}</p>
             <div className="st-actions">
               <input className={`ds-input st-grow st-code st-code--center${joinError ? ' st-input-err' : ''}`}
-                value={joinCode} onChange={e => setJoinCode(e.target.value.toUpperCase())} placeholder="Код" />
+                value={joinCode} onChange={e => setJoinCode(e.target.value.toUpperCase())} placeholder="Код" aria-label="Код партнёра"
+                aria-invalid={joinError || undefined} aria-describedby={joinError ? joinErrorId : undefined} />
               <button type="button" className="ds-link st-act st-go" onClick={() => void handleJoin()} disabled={!joinCode.trim() || loading}>Присоединиться</button>
             </div>
-            {joinError && <div className="st-err">Код не найден или уже использован</div>}
+            {joinError && <div id={joinErrorId} role="alert" className="st-err">Код не найден или уже использован</div>}
           </div>
         ) : (
           <>

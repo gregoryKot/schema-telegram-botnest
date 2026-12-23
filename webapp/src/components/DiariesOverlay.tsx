@@ -8,7 +8,7 @@ export function DiariesOverlay({ onClose, onOpenTrackerHistory }: { onClose: () 
   const goBack = useHistorySheet(onClose);
   const dialogA11y = useDialogA11y();
   return (
-    <div {...dialogA11y} className="u-sheet-grid">
+    <div {...dialogA11y} aria-label="Дневник" className="u-sheet-grid">
       <ExBar onBack={goBack} label="Назад" />
       <div className="cd-sheet-scroll"><ErrorBoundary section="Дневник" key="diary-overlay-boundary"><DiarySection onOpenTrackerHistory={onOpenTrackerHistory} /></ErrorBoundary></div>
     </div>

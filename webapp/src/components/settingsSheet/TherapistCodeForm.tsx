@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { TherapyCodeJoin } from '../../../../shared/src/therapy/useTherapyCodeJoin';
 import { THERAPY_INVITE_CODE_PLACEHOLDER, THERAPY_INVITE_INPUT_MAX } from '../../../../shared/src/therapy/inviteCode';
 import { useTr } from '../../utils/addressForm';
@@ -5,6 +6,7 @@ import '../../styles/sheet-settings.css';
 
 /** Ввод кода от терапевта: одна форма на «Настройки → Мой терапевт» и лист «Поговорить с кем-то». */
 export function TherapistCodeForm({ join }: { join: TherapyCodeJoin }) {
+  const errorId = useId();
   const tr = useTr();
   return (
     <>
@@ -22,12 +24,13 @@ export function TherapistCodeForm({ join }: { join: TherapyCodeJoin }) {
           value={join.code} onChange={e => join.setCode(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && void join.submit()}
           placeholder={THERAPY_INVITE_CODE_PLACEHOLDER} maxLength={THERAPY_INVITE_INPUT_MAX}
-          autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+          autoComplete="off" autoCapitalize="characters" spellCheck={false}
+          aria-invalid={join.error ? true : undefined} aria-describedby={join.error ? errorId : undefined} />
         <button type="button" className="ds-link st-act st-go" onClick={() => void join.submit()} disabled={!join.canSubmit}>
           {join.busy ? 'Подключаю…' : 'Подключиться'}
         </button>
       </div>
-      {join.error && <div className="st-err">{join.error}</div>}
+      {join.error && <div id={errorId} role="alert" className="st-err">{join.error}</div>}
     </>
   );
 }

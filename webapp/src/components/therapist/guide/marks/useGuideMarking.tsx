@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { api, reportClientError } from '../../../../api';
-import { useTimedFlag } from '../../../../../../shared/src/hooks/useTimedFlag';
+import { FLASH_ERR_MS, useTimedFlag } from '../../../../../../shared/src/hooks/useTimedFlag';
+import { FlashNote } from '../../../FlashNote';
 import { useGuide } from '../../../../../../shared/src/therapy/conceptGraph/guideLoader';
 import type { GuideMark } from '../../../../../../shared/src/therapy/guideMarks/guideMarksApi';
 import { sameId } from '../../../../../../shared/src/utils/sameId';
@@ -24,7 +25,7 @@ export function useGuideMarking(store?: ClientGuideMarks) {
   const sheet = target?.address ?? null;
   const fragment = target?.fragment;
   const [toast, setToast] = useState('');
-  const [toastOn, flashToast] = useTimedFlag(2400);
+  const [toastOn, flashToast] = useTimedFlag(FLASH_ERR_MS);
   const say = (text: string) => { setToast(text); flashToast(); };
   const own = (client: GuideMarkClient) => !!store && sameId(client.id, store.client.id);
   const marked = useMemo(() => new Map((store?.marks ?? []).filter((m) => !m.fragment).map((m) => [m.address, m])), [store?.marks]);
@@ -80,7 +81,7 @@ export function useGuideMarking(store?: ClientGuideMarks) {
           onSave={(client, note) => save(client, sheet, note, fragment)} onRemove={remove} onClose={() => setTarget(null)}
         />
       )}
-      {toastOn && <div className="gd-mark-toast" role="status">{toast}</div>}
+      <FlashNote on={toastOn} className="gd-mark-toast">{toast}</FlashNote>
     </>
   );
   return { ctx, node, remove };

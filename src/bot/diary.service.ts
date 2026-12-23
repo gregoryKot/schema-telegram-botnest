@@ -10,12 +10,10 @@ import {
 import { deleteOwned, requireFound } from '../utils/require-affected';
 import { GRATITUDE_DIARY_SCHEMA, saveGratitudeDay } from './gratitude-merge';
 import { createdAtPage, datePage, type DiaryKind } from './diary-page';
+import { countDiaries } from './diary-count';
 
-// Расшифровка записи — одна на чтение (GET) и на ответ записи (POST).
-// Инцидент 2026-10-26: create возвращал строку из БД, расшифровав поля
-// списком вручную, и пропустил schemaIds/modeId — сайт получал шифротекст
-// вместо массива и ронял раздел на `schemaIds.map`. Сверка «ответ записи =
-// GET той же записи» с настоящим ключом — encrypted-write-response.spec.ts.
+// Расшифровка записи — одна на GET и на ответ POST: ручной список полей в create
+// пропускал часть и отдавал шифротекст (сверка — encrypted-write-response.spec.ts).
 export const SCHEMA_DIARY_SCHEMA: EncryptSchema = {
   model: 'schemaDiaryEntry',
   strings: [
@@ -29,8 +27,7 @@ export const SCHEMA_DIARY_SCHEMA: EncryptSchema = {
     'excessiveReactions',
     'healthyBehavior',
   ],
-  // Метки схем и эмоции — зашифрованный JSON; легаси-строки с массивом
-  // (Prisma Json) decryptRecord отдаёт как есть.
+  // Метки схем и эмоции — зашифрованный JSON; легаси-массивы отдаются как есть.
   jsonArrays: ['emotions', 'schemaIds'],
 };
 export const MODE_DIARY_SCHEMA: EncryptSchema = {
@@ -172,7 +169,6 @@ export class DiaryService {
   }
 
   // ─── Gratitude Diary ──────────────────────────────────────────────────────
-
   // С `base` — слияние с днём на сервере, без него — замена (gratitude-merge.ts).
   upsertGratitudeDiaryEntry(
     userId: bigint,
@@ -200,6 +196,10 @@ export class DiaryService {
 
   deleteGratitudeDiaryEntry(userId: bigint, id: number) {
     return deleteOwned(this.prisma.gratitudeDiaryEntry, id, userId);
+  }
+
+  countDiaryEntries(userId: bigint) {
+    return countDiaries(this.prisma, userId);
   }
 
   // «Записи» → «Показать ещё»: страница старше записи `before` (diary-page.ts).

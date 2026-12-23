@@ -64,7 +64,7 @@ export function PartnerCard({ partner, confirmLeaveCode, setConfirmLeaveCode, on
 
       <div className="st-text">{glue(partnerContextText(name, done, idx ?? 0))}</div>
 
-      {leaveError && <div className="st-err">{tr('Не удалось выйти из пары. Попробуй ещё раз', 'Не удалось выйти из пары. Попробуйте ещё раз')}</div>}
+      {leaveError && <div role="alert" className="st-err">{tr('Не удалось выйти из пары. Попробуй ещё раз', 'Не удалось выйти из пары. Попробуйте ещё раз')}</div>}
 
       {confirmLeaveCode === partner.code ? (
         <div className="st-pc-confirm">
