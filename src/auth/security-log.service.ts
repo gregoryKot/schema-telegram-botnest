@@ -63,7 +63,7 @@ export type SecurityEvent =
   | 'totp_failed'
   | 'totp_locked' // 10 промахов 2FA за сутки на аккаунт (S11): подбор, DM
   // Отказ по ключу админки (x-admin-key: неверный/слабый/не задан), см.
-  // booking/admin-key-audit.interceptor.ts. Только лог, не DM.
+  // booking/admin-key.guard.ts. Только лог, не DM.
   | 'admin_key_rejected'
   | 'account_deleted' // DELETE /api/user (после 2FA, если включена); только лог
   | 'email_link_conflict'; // адрес занят: ответ как у свободного (B-16), только лог

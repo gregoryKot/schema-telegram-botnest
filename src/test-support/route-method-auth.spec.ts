@@ -3,7 +3,9 @@
 // должен делать защищённым соседний `@Post` с многострочным `@Throttle`.
 import {
   duplicateKeys,
+  looksAdmin,
   routeMethods,
+  unguardedAdminRoutes,
   unclassifiedRoutes,
 } from './route-method-auth';
 
@@ -95,29 +97,6 @@ describe('routeMethods: гвард по методу', () => {
   });
 });
 
-describe('routeMethods: assertAdminKey по телу метода', () => {
-  const src = `
-    import { assertAdminKey } from './admin-key';
-    @Controller('x')
-    export class C {
-      @Get('a') a(h: string) { assertAdminKey(h); }
-      @Post('b') b(h: string) { return h; }
-      @Delete('c') c() { this.other(); }
-      other(h?: string) { assertAdminKey(h); }
-    }`;
-
-  it('импорт и вызов в чужом методе не считаются', () => {
-    const by = Object.fromEntries(
-      routeMethods(REL, src).map((m) => [m.key, m.callsAdminKey]),
-    );
-    expect(by).toEqual({
-      [`${REL}:a`]: true,
-      [`${REL}:b`]: false,
-      [`${REL}:c`]: false,
-    });
-  });
-});
-
 describe('unclassifiedRoutes: у каждого не-guarded роута своя запись', () => {
   const src = `
     @Controller('x')
@@ -173,5 +152,36 @@ describe('duplicateKeys: коллизия ключа без имени клас�
       @Controller('a') export class A { @Get('x') one() {} }
       @Controller('b') export class B { @Post('y') two() {} }`;
     expect(duplicateKeys(routeMethods(REL, src))).toEqual([]);
+  });
+});
+
+describe('админ-ручки: AdminKeyGuard', () => {
+  const unguarded = (src: string) =>
+    unguardedAdminRoutes(routeMethods(REL, src));
+
+  it('гвард на классе или методе — чисто', () => {
+    const src = `
+      @Controller('api/x/admin') @UseGuards(AdminKeyGuard)
+      export class C { @Get('a') a() {} }
+      @Controller('api/y/admin')
+      export class D { @Get('b') @UseGuards(AdminKeyGuard) b() {} }`;
+    expect(unguarded(src)).toEqual([]);
+  });
+
+  it('новая ручка без гварда и под чужим гвардом — красное', () => {
+    const src = `
+      @Controller('api/x/admin')
+      export class C {
+        @Get('a') @UseGuards(AdminKeyGuard) a() {}
+        @Post('b') b() {}
+        @Post('c') @UseGuards(JwtAuthGuard) c() {}
+      }`;
+    expect(unguarded(src)).toEqual([`${REL}:b`, `${REL}:c`]);
+  });
+
+  it('looksAdmin: по пути и имени файла, обычный контроллер — нет', () => {
+    expect(looksAdmin(REL, `@Controller('api/x/admin') class C {}`)).toBe(true);
+    expect(looksAdmin('x/x-admin.controller.ts', '')).toBe(true);
+    expect(looksAdmin(REL, `@Controller('api/x') class C {}`)).toBe(false);
   });
 });

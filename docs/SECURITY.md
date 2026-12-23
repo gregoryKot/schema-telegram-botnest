@@ -536,7 +536,7 @@ React экранирует вывод по умолчанию, `dangerouslySetIn
   роняет тест). `OptionalJwtGuard` защитой не считается — аноним его проходит:
   метод под ним назван в `OPTIONAL_AUTH_BY_DESIGN`
   (`src/security/optional-auth-routes.ts`, 6 роутов входа с причиной).
-  Для admin-key — `assertAdminKey(` в теле каждого метода.
+  Для admin-key — `@UseGuards(AdminKeyGuard)` на классе или каждом методе (`src/booking/admin-key.guard.ts`; отказ пишется в аудит); контроллер с `admin` в имени или пути без него — красное.
 - **Инъекции/RCE/pollution** (`src/security/injection.invariants.spec.ts`):
   бан eval/Function/child_process; `*RawUnsafe` только с литералом;
   `Prisma.raw` всегда через whitelist `ident()`; `__proto__` не загрязняет
