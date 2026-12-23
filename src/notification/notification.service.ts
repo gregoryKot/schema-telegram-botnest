@@ -2,13 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   encryptPayload,
-  decryptPayload,
   sentNow,
   cancelledNow,
 } from './notification-payload.crypto';
 import { PROACTIVE_TYPES, type NotificationType } from './notification.types';
 import { isTherapistTaskLive } from './therapist-task-live';
 import { claimForSend } from './notification-claim';
+import { toDue, type DueNotification } from './known-due';
 import {
   replacePending,
   swapReminder,
@@ -22,13 +22,7 @@ export {
   type NotificationType,
 } from './notification.types';
 
-export interface DueNotification {
-  id: number;
-  userId: bigint;
-  type: string;
-  payload: unknown;
-  sendAt: Date;
-}
+export type { DueNotification };
 
 @Injectable()
 export class NotificationService {
@@ -90,7 +84,7 @@ export class NotificationService {
       orderBy: { sendAt: 'asc' },
       take: 500, // M3: бэклог после даунтайма дренируется батчами, старейшие первыми
     });
-    return rows.map((r) => ({ ...r, payload: decryptPayload(r.payload) }));
+    return toDue(rows, (id) => this.cancelOne(id));
   }
 
   /** Забрать строку перед отправкой — её не пошлёт второй прогон (backend#15). */

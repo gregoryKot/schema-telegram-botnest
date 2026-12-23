@@ -12,7 +12,6 @@ import {
   QUIET_EXEMPT_TYPES,
   type DueNotification,
   type NotificationService,
-  type NotificationType,
 } from '../notification/notification.service';
 import type { SendSettings } from '../bot/account.service';
 import { REMINDERS_OFF_CANCEL_TYPES } from '../notification/reminders-off';
@@ -32,7 +31,7 @@ export async function holdBeforeSend(
   s: SendSettings,
   now = new Date(),
 ): Promise<boolean> {
-  const type = notif.type as NotificationType;
+  const { type } = notif;
   // Связь могла порваться (или задание удалили), пока строка ждала утра.
   if (
     THERAPIST_TASK_NOTIFY_TYPES.includes(type) &&
