@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useCallback } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import { card, btn } from './shared';
 import { compressImage } from './imageCompress';
@@ -9,21 +10,15 @@ const compressPhoto = (file: File) => compressImage(file, 800, 200 * 1024);
 
 /** Photo admin tab: upload + client-side compress the hero photo shown on the landing page. */
 export function PhotoSection({ adminKey }: { adminKey: string }) {
-  const [current, setCurrent] = useState<string | null>(null);
+  // Только что сохранённое фото главнее ответа GET, даже пришедшего позже.
+  const [savedPhoto, setSavedPhoto] = useState<string | null>(null);
+  const fetcher = useCallback(() => api.getSiteContent().then(c => c.heroPhoto), []);
+  const { data: loaded } = useAsyncData<string | null>(fetcher, null);
+  const current = savedPhoto ?? loaded;
   const [preview, setPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, flashSaved] = useTimedFlag(1500);
-  // Ответ GET, пришедший после сохранения, не затирает только что
-  // сохранённое фото: сохранение отменяет его применение, как и размонтирование.
-  const loadCancelled = useRef(false);
-
-  useEffect(() => {
-    loadCancelled.current = false;
-    api.getSiteContent().then(c => { if (!loadCancelled.current) setCurrent(c.heroPhoto); }).catch(() => {});
-    return () => { loadCancelled.current = true; };
-  }, []);
-
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -41,8 +36,7 @@ export function PhotoSection({ adminKey }: { adminKey: string }) {
     setError(null);
     try {
       await api.adminSetHeroPhoto(adminKey, preview);
-      loadCancelled.current = true;
-      setCurrent(preview);
+      setSavedPhoto(preview);
       setPreview(null);
       flashSaved();
     } catch (e) {

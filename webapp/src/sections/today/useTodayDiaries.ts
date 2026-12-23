@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError } from '../../api';
 import type { ModeDiaryEntry } from '../../../../shared/src/types';
 import { buildDiaryFeed, casesTodayCount, lastEntryAt, type FeedEntry } from './todayFeedModel';
@@ -19,29 +20,19 @@ const EMPTY: DiariesState = { feed: [], casesToday: 0, lastAt: null, modeEntries
 // ответа: подписи плиток не гаснут после каждого закрытого листа. Сбой источника — в reportClientError, экран
 // остаётся с пустым состоянием.
 export function useTodayDiaries(refreshKey: number | undefined) {
-  const [state, setState] = useState<DiariesState>(EMPTY);
-  const [diariesLoaded, setDiariesLoaded] = useState(false);
-  const [tick, setTick] = useState(0);
+  const fetcher = useCallback(async (): Promise<DiariesState> => {
+    try {
+      const [schema, mode, gratitude] = await Promise.all([api.getSchemaDiary(), api.getModeDiary(), api.getGratitudeDiary()]);
+      const src = { schema, mode, gratitude };
+      return { feed: buildDiaryFeed(src), casesToday: casesTodayCount(src), lastAt: lastEntryAt(src), modeEntries: mode };
+    } catch (e) {
+      reportClientError({ message: 'today diaries background load failed', section: 'today', error: e });
+      throw e;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey: перечитать после изменения
+  }, [refreshKey]);
+  const { data, failed, reload } = useAsyncData<DiariesState | null>(fetcher, null);
+  const reloadDiaries = useCallback(() => { void reload(); }, [reload]);
 
-  useEffect(() => {
-    let ignore = false;
-    Promise.all([api.getSchemaDiary(), api.getModeDiary(), api.getGratitudeDiary()])
-      .then(([schema, mode, gratitude]) => {
-        if (ignore) return;
-        const src = { schema, mode, gratitude };
-        setState({
-          feed: buildDiaryFeed(src),
-          casesToday: casesTodayCount(src),
-          lastAt: lastEntryAt(src),
-          modeEntries: mode,
-        });
-      })
-      .catch((e: unknown) => reportClientError({ message: 'today diaries background load failed', section: 'today', error: e }))
-      .finally(() => { if (!ignore) setDiariesLoaded(true); });
-    return () => { ignore = true; };
-  }, [refreshKey, tick]);
-
-  const reloadDiaries = useCallback(() => setTick(t => t + 1), []);
-
-  return { ...state, diariesLoaded, reloadDiaries };
+  return { ...(data ?? EMPTY), diariesLoaded: data !== null || failed, reloadDiaries };
 }

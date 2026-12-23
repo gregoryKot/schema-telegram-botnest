@@ -3,7 +3,7 @@
 // (relation.pathShown); лист — этапы по порядку и где работа сейчас, без рабочего терапевта; терапевт
 // успел выключить показ (404) — спокойная строка; сбой сети — отчёт наверх.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { TherapyRelationInfo } from '../../api';
 
@@ -57,7 +57,7 @@ describe('TherapistCard → «Путь терапии»', () => {
     const current = dialog.querySelector('[aria-current="step"]');
     expect(current?.textContent).toMatch(/Изменения.*Идёт сейчас/);
     expect(screen.getByText('Оценка').parentElement?.textContent).toMatch(/Пройден/);
-    expect(trackEvent).toHaveBeenCalledWith('therapy_path_client_opened');
+    await waitFor(() => expect(trackEvent).toHaveBeenCalledWith('therapy_path_client_opened'));
     fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
