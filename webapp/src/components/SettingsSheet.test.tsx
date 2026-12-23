@@ -791,6 +791,8 @@ describe('SettingsSheet — «Меньше движения»: тумблер п
     const row = screen.getByText('Меньше движения').parentElement!.parentElement!;
     fireEvent.click(within(row).getByRole('switch'));
     await screen.findByText('Сохранено');
+    // Озвучивает регион самого листа — он не пересоздаётся при смене подэкрана.
+    expect(document.querySelector('.st-overlay > [aria-live]')?.textContent).toBe('Настройки сохранены');
   });
 });
 
