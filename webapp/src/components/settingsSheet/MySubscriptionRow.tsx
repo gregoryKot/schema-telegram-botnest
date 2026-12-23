@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { reportClientError } from '../../api';
 import { get, postJson } from '../../apiClient';
 import { useTr } from '../../utils/addressForm';
@@ -7,24 +8,22 @@ import { SRow } from './ui';
 
 // «Отменить подписку» в настройках: строка есть, только пока у человека живая подписка.
 // Ссылка из письма остаётся запасным путём (SubscribePage).
+async function fetchActive() {
+  try {
+    const { subscription: s } = await get<{ subscription: { status: string } | null }>('/api/subscription/mine');
+    return !!s && (s.status === 'active' || s.status === 'past_due');
+  } catch (err) {
+    reportClientError({ message: 'my subscription load failed', section: 'subscription', error: err });
+    throw err;
+  }
+}
+
 export function MySubscriptionRow() {
   const tr = useTr();
-  const [active, setActive] = useState(false);
+  const { data: active, setData: setActive } = useAsyncData(fetchActive, false);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    let alive = true;
-    get<{ subscription: { status: string } | null }>('/api/subscription/mine')
-      .then(({ subscription: s }) => alive && setActive(!!s && (s.status === 'active' || s.status === 'past_due')))
-      .catch((err) =>
-        reportClientError({ message: 'my subscription load failed', section: 'subscription', error: err }),
-      );
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   if (!active) return null;
 
