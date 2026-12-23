@@ -1,5 +1,6 @@
 import { IsEnum, IsIn, IsNumber, IsOptional, Max, Min } from 'class-validator';
 import { SessionType } from '@prisma/client';
+import { SUB_PERIODS, type SubPeriod } from './booking.config';
 import { PRICE_MAX } from './price-rules';
 import { CURRENCIES, type Currency } from './price-region';
 
@@ -17,8 +18,8 @@ export class SetPriceDto {
 }
 
 export class SetSubPriceDto {
-  @IsIn(['month', 'year'])
-  period!: 'month' | 'year';
+  @IsIn(SUB_PERIODS)
+  period!: SubPeriod;
 
   @IsNumber()
   @Min(1)

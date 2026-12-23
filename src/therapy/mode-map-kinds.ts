@@ -11,6 +11,16 @@ export const MODE_MAP_KINDS = [
   'free',
 ] as const;
 
+/** Виды узла «Своего режима» (TherapistCustomMode.nodeType). */
+export const CUSTOM_MODE_NODE_TYPES = [
+  'trigger',
+  'child',
+  'critic',
+  'coping',
+  'healthy',
+  'custom',
+] as const;
+
 export type ModeMapKind = (typeof MODE_MAP_KINDS)[number];
 
 export function normalizeModeMapKind(kind: string | undefined): ModeMapKind {
