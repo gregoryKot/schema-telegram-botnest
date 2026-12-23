@@ -36,7 +36,7 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
   const state = usePlanSheetState(needId, needLabel, api, finish); // лист снимает свою запись истории сам
   const {
     selectedText, customText, setCustomText, phase, setPhase, deletingIds,
-    practicesFailed, allOptions, selectText, handleCustomSubmit, handleDeletePractice,
+    practicesFailed, deleteFailed, allOptions, selectText, handleCustomSubmit, handleDeletePractice,
   } = state;
   const look = needLook(needId as NeedId);
   const pick = phase === 'pick';
@@ -82,6 +82,7 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
                   </div>
                 ))}
               </div>
+              {deleteFailed && <PaperAlert className="sk-alert" sign="leaf" title={tr('Не удалось удалить. Попробуй ещё раз.', 'Не удалось удалить. Попробуйте ещё раз.')} />}
             </div>
           )}
 
@@ -91,8 +92,7 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
               value={customText}
               onChange={e => setCustomText(e.target.value)}
               placeholder="Что-то конкретное, маленькое…"
-              maxLength={200}
-              rows={2}
+              maxLength={200} rows={2}
               className="ds-textarea"
             />{detectCrisisAny(customText) && <CrisisCard surface="plan" />}
             {customText.trim() && <button onClick={handleCustomSubmit} className="ds-btn sk-self-start">Продолжить →</button>}

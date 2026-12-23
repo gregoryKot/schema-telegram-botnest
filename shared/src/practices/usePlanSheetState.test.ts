@@ -231,6 +231,14 @@ describe('usePlanSheetState — handleDeletePractice', () => {
     });
     expect(result.current.userPractices.length).toBe(1);
     expect(result.current.deletingIds.has(1)).toBe(false);
+    expect(result.current.deleteFailed).toBe(true);
+    vi.mocked(api.deletePractice).mockResolvedValue(undefined);
+    await act(async () => {
+      result.current.handleDeletePractice(1);
+      await Promise.resolve();
+    });
+    expect(result.current.deleteFailed).toBe(false);
+    expect(result.current.userPractices).toEqual([]);
   });
 });
 
@@ -341,6 +349,28 @@ describe('usePlanSheetState — handleSave', () => {
     });
     expect(result.current.saveError).toBe(true);
     expect(result.current.savedOk).toBe(false);
+  });
+
+  it('план упал после созданной практики → повтор не создаёт вторую', async () => {
+    const api = makeApi({
+      createPlan: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('network'))
+        .mockResolvedValue(undefined),
+    });
+    const { result } = renderHook(() =>
+      usePlanSheetState('attachment', 'Привязанность', api, vi.fn()),
+    );
+    act(() => result.current.selectText('Практика'));
+    await act(async () => {
+      await result.current.handleSave();
+    });
+    await act(async () => {
+      await result.current.handleSave();
+    });
+    expect(api.addPractice).toHaveBeenCalledTimes(1);
+    expect(api.createPlan).toHaveBeenCalledTimes(2);
+    expect(result.current.savedOk).toBe(true);
   });
 
   it('успех — onSaved зовётся через 1200мс (не сразу, чтобы юзер увидел галочку)', async () => {
