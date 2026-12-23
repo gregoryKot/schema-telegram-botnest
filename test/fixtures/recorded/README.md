@@ -72,6 +72,7 @@ jest `rootDir`. См. `src/booking/caldav-discovery.spec.ts` и
 | --- | --- | --- |
 | `vk-id-token-error.json` | VK ID, `/oauth2/auth`, отказ | Живой запрос с заведомо неверными значениями |
 | `vk-id-token.json` | VK ID, `/oauth2/auth`, успех | СИНТЕТИКА по типам официального SDK VK, не запись живого входа (см. `.meta.json`) |
+| `vk-id-user-info.json` | VK ID, `POST /oauth2/user_info` | Пример ответа из официальной документации, не запись живого входа; персональные поля заменены заглушками (см. `.meta.json`) |
 | `icloud-propfind-principal.xml` | iCloud CalDAV, PROPFIND шаг 1 (`current-user-principal`) | Форма, на которой держится `caldav-discovery.ts`; см. PR #494 |
 | `icloud-propfind-home.xml` | iCloud CalDAV, PROPFIND шаг 2 (`calendar-home-set`) | Та же форма PR #494 |
 | `icloud-propfind-calendars.xml` | iCloud CalDAV, PROPFIND Depth 1 шаг 3 (список календарей) | Корень первым, без `<calendar/>` (инцидент #491) + календарь тегом `<C:calendar xmlns:C="…"/>` С АТРИБУТАМИ (инцидент/регресс #494) — та самая форма, на которой дважды ловили баг |
