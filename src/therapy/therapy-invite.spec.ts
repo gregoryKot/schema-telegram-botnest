@@ -1,6 +1,7 @@
-import { joinTherapyAsClient, ALREADY_CONNECTED_ERROR } from './therapy-invite';
+import { joinTherapyAsClient } from './therapy-invite';
 import type { PrismaService } from '../prisma/prisma.service';
 import { attachOfflineCard } from './therapy-invite-attach';
+import { AlreadyConnectedError } from './therapy-errors';
 
 jest.mock('./therapy-invite-attach', () => ({
   attachOfflineCard: jest.fn().mockResolvedValue(true),
@@ -85,7 +86,7 @@ describe('joinTherapyAsClient — уникальность активной св
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({ id: 9 });
     await expect(joinTherapyAsClient(db, 2n, 'abc123')).rejects.toThrow(
-      ALREADY_CONNECTED_ERROR,
+      AlreadyConnectedError,
     );
   });
 });

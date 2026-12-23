@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Body,
-  ConflictException,
   Controller,
   Delete,
   ForbiddenException,
@@ -19,7 +18,6 @@ import { TelegramAuthGuard } from '../api/telegram-auth.guard';
 import { ClientRefGuard } from './client-ref.guard';
 import { AccountService } from '../bot/account.service';
 import { TherapyInviteService } from './therapy-invite.service';
-import { TOO_MANY_INVITES_ERROR } from './therapy-invite';
 import { JoinTherapyDto } from './dto/connection.dto';
 
 // Приглашения терапевта после выдачи (инцидент 2026-10-26): список живых
@@ -55,18 +53,7 @@ export class TherapyInvitesController {
     await this.assertTherapist(req);
     const cid = parseClientId(clientId);
     if (cid >= 0n) throw new BadRequestException('Offline client only');
-    try {
-      return await this.invites.createFromCard(uid(req), cid);
-    } catch (e) {
-      if (e instanceof Error && e.message === 'No active relation')
-        throw new ForbiddenException('No active relation with this client');
-      if (e instanceof Error && e.message === TOO_MANY_INVITES_ERROR)
-        throw new ConflictException({
-          message: 'Too many live invites',
-          reason: 'too_many_invites',
-        });
-      throw e;
-    }
+    return this.invites.createFromCard(uid(req), cid);
   }
 
   // Без проверки роли: отозвать своё приглашение можно и после отказа от

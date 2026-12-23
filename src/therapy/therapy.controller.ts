@@ -31,8 +31,7 @@ export class TherapyController {
     private readonly accountService: AccountService,
   ) {}
 
-  // Все ручки одинаково: роль THERAPIST, ошибка доступа ('No active relation')
-  // → 403 — раньше это был шестикратный копипаст try/catch с `e: any`.
+  // Все ручки одинаково: роль THERAPIST; чужой клиент — NoActiveRelationError (403).
   private async asTherapist<T>(
     req: AuthRequest,
     work: (therapistId: bigint) => Promise<T>,
@@ -40,13 +39,7 @@ export class TherapyController {
     const therapistId = uid(req);
     const role = await this.accountService.getUserRole(therapistId);
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    try {
-      return await work(therapistId);
-    } catch (e: unknown) {
-      if (e instanceof Error && e.message === 'No active relation')
-        throw new ForbiddenException('No active relation with this client');
-      throw e;
-    }
+    return work(therapistId);
   }
 
   // Дубли держит дедуп в ysq-request.ts; лимит — в Postgres, общий на инстансы.

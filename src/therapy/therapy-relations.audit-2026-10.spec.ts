@@ -6,14 +6,10 @@
 //       приглашения подряд — инцидент 2026-10-26 (предел живых вместо повтора).
 // Фейк Prisma (therapy.test-helpers.ts) честно разбирает `{ not }`, `{ gte }` и
 // `clientId: null` — мок, который их игнорирует, не проверял бы ни одно условие.
-import {
-  ALREADY_CONNECTED_ERROR,
-  INVITE_TTL_MS,
-  MAX_LIVE_INVITES,
-  TOO_MANY_INVITES_ERROR,
-} from './therapy-invite';
+import { INVITE_TTL_MS, MAX_LIVE_INVITES } from './therapy-invite';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { Rel, makeRelationPrismaMock } from './therapy.test-helpers';
+import { AlreadyConnectedError, TooManyInvitesError } from './therapy-errors';
 
 // Имя бота без дефолта (telegram.constants.ts): для ссылки-приглашения задаём его
 // явно, как это делает env прода.
@@ -111,7 +107,7 @@ describe('T3 — клиент не подключается ко второму 
     const invite = pending();
     const { service } = make([activeWithT2, invite]);
     await expect(service.joinAsClient(CLIENT, 'fresh1')).rejects.toThrow(
-      ALREADY_CONNECTED_ERROR,
+      AlreadyConnectedError,
     );
     expect(invite.status).toBe('pending');
     expect(invite.clientId).toBeNull();
@@ -229,9 +225,7 @@ describe('T5 — коды-приглашения', () => {
       pending({ id: i + 1, code: `LIVE${i}` }),
     );
     const { service, rels } = make(live);
-    await expect(service.createInvite(T1)).rejects.toThrow(
-      TOO_MANY_INVITES_ERROR,
-    );
+    await expect(service.createInvite(T1)).rejects.toThrow(TooManyInvitesError);
     expect(rels).toHaveLength(MAX_LIVE_INVITES);
   });
 

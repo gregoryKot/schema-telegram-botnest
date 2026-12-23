@@ -8,11 +8,11 @@ import {
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { TOO_MANY_INVITES_ERROR } from './therapy-invite';
 import { TherapyInvitesController } from './therapy-invites.controller';
 import type { TherapyInviteService } from './therapy-invite.service';
 import type { AccountService } from '../bot/account.service';
 import type { AuthRequest } from '../api/request-utils';
+import { NoActiveRelationError, TooManyInvitesError } from './therapy-errors';
 
 function make(role: 'CLIENT' | 'THERAPIST' = 'THERAPIST') {
   const relations = {
@@ -122,7 +122,7 @@ describe('TherapyInvitesController.createFromCard', () => {
 
   it('No active relation → 403', async () => {
     const { controller, relations } = make();
-    relations.createFromCard.mockRejectedValue(new Error('No active relation'));
+    relations.createFromCard.mockRejectedValue(new NoActiveRelationError());
     await expect(controller.createFromCard(req(), '-5')).rejects.toThrow(
       'No active relation with this client',
     );
@@ -130,9 +130,7 @@ describe('TherapyInvitesController.createFromCard', () => {
 
   it('предел живых приглашений → 409 too_many_invites', async () => {
     const { controller, relations } = make();
-    relations.createFromCard.mockRejectedValue(
-      new Error(TOO_MANY_INVITES_ERROR),
-    );
+    relations.createFromCard.mockRejectedValue(new TooManyInvitesError());
     await expect(controller.createFromCard(req(), '-5')).rejects.toThrow(
       ConflictException,
     );

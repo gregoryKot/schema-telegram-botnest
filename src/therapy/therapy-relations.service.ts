@@ -61,7 +61,7 @@ export class TherapyRelationsService {
     return previewTherapyInvite(this.prisma, clientId, code);
   }
 
-  // true — подключён, false — код не подошёл; бросает ALREADY_CONNECTED_ERROR
+  // true — подключён, false — код не подошёл; бросает AlreadyConnectedError
   // (подробности — в therapy-invite.ts).
   joinAsClient(clientId: bigint, code: string): Promise<boolean> {
     return joinTherapyAsClient(this.prisma, clientId, code);

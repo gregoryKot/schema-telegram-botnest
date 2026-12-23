@@ -17,6 +17,7 @@ import { ModeMapsService } from './mode-maps.service';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { Rel, makeRelationPrismaMock } from './therapy.test-helpers';
 import { encrypt } from '../utils/crypto';
+import { ModeMapDeniedError } from './therapy-errors';
 
 function makeDb(rels: Rel[], maps: any[] = []) {
   const relBase = makeRelationPrismaMock(rels);
@@ -91,7 +92,9 @@ describe('ModeMapsService — ownership по строке (защита в гл�
   it('getModeMap: чужой терапевт получает "Not found"; владелец с активной связью — расшифрованную карту', async () => {
     const { service, maps } = makeService([relA]);
     maps.push(mkMap(10, encrypt('Секретная карта') ?? 'Секретная карта'));
-    await expect(service.getModeMap(T2, 10)).rejects.toThrow('Not found');
+    await expect(service.getModeMap(T2, 10)).rejects.toThrow(
+      ModeMapDeniedError,
+    );
     const own = await service.getModeMap(T1, 10);
     expect(own.title).toBe('Секретная карта');
   });
@@ -101,7 +104,7 @@ describe('ModeMapsService — ownership по строке (защита в гл�
     maps.push(mkMap(11, 'Старое'));
     await expect(
       service.updateModeMap(T2, 11, { title: 'Взлом' }),
-    ).rejects.toThrow('Not found');
+    ).rejects.toThrow(ModeMapDeniedError);
     expect(maps[0].title).toBe('Старое');
 
     const updated = await service.updateModeMap(T1, 11, {
@@ -117,7 +120,9 @@ describe('ModeMapsService — ownership по строке (защита в гл�
   it('deleteModeMap: чужой терапевт получает "Not found" и карта остаётся; владелец с активной связью — удаляет', async () => {
     const { service, maps } = makeService([relA]);
     maps.push(mkMap(12, 'Карта'));
-    await expect(service.deleteModeMap(T2, 12)).rejects.toThrow('Not found');
+    await expect(service.deleteModeMap(T2, 12)).rejects.toThrow(
+      ModeMapDeniedError,
+    );
     expect(maps).toHaveLength(1);
     await service.deleteModeMap(T1, 12);
     expect(maps).toHaveLength(0);
@@ -184,7 +189,7 @@ describe('ModeMapsService — клиентский read-only доступ к с�
     maps.push(mkMap(30, 'После отключения'));
     await expect(service.listMyModeMaps(CLIENT_A)).resolves.toEqual([]);
     await expect(service.getMyModeMap(CLIENT_A, 30)).rejects.toThrow(
-      'Not found',
+      ModeMapDeniedError,
     );
   });
 
@@ -201,7 +206,7 @@ describe('ModeMapsService — клиентский read-only доступ к с�
     const mine = await service.listMyModeMaps(CLIENT_A);
     expect(mine.map((m: any) => m.title)).toEqual(['Живая']);
     await expect(service.getMyModeMap(CLIENT_A, 32)).rejects.toThrow(
-      'Not found',
+      ModeMapDeniedError,
     );
   });
 
@@ -227,7 +232,7 @@ describe('ModeMapsService — клиентский read-only доступ к с�
     maps.push(mkMap(34, 'Закрыта'));
     expect(await service.listMyModeMaps(CLIENT_A)).toEqual([]);
     await expect(service.getMyModeMap(CLIENT_A, 34)).rejects.toThrow(
-      'Not found',
+      ModeMapDeniedError,
     );
   });
 
@@ -235,7 +240,7 @@ describe('ModeMapsService — клиентский read-only доступ к с�
     const { service, maps } = makeService([relA]);
     maps.push(mkMap(20, 'Карта Ани', { clientId: CLIENT_A }));
     await expect(service.getMyModeMap(CLIENT_B, 20)).rejects.toThrow(
-      'Not found',
+      ModeMapDeniedError,
     );
     await expect(service.getMyModeMap(CLIENT_A, 20)).resolves.toMatchObject({
       title: 'Карта Ани',

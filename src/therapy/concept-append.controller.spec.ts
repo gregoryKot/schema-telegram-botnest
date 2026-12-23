@@ -6,6 +6,7 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ConceptAppendController } from './concept-append.controller';
 import type { AuthRequest } from '../api/request-utils';
+import { NoActiveRelationError } from './therapy-errors';
 
 function makeController(opts: { role?: string; relation?: boolean } = {}) {
   const row = { modeIds: '[]', schemaIds: '[]', modeLinks: '[]', history: [] };
@@ -21,7 +22,7 @@ function makeController(opts: { role?: string; relation?: boolean } = {}) {
   const relations = {
     assertHasClient: jest.fn(() =>
       opts.relation === false
-        ? Promise.reject(new Error('No active relation'))
+        ? Promise.reject(new NoActiveRelationError())
         : Promise.resolve(),
     ),
   };

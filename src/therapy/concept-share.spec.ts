@@ -3,6 +3,7 @@
 // повторное включение дату не сдвигает, офлайн-клиенту показывать некому.
 import { BadRequestException } from '@nestjs/common';
 import { findSharedConcept, setConceptShared } from './concept-share';
+import { NoActiveRelationError } from './therapy-errors';
 
 const T1 = 100n;
 const T2 = 200n;
@@ -67,7 +68,7 @@ function makePrisma(rows: Row[], therapists: bigint[] = [T1]) {
 const allow = { assertHasClient: jest.fn(async () => undefined) };
 const deny = {
   assertHasClient: jest.fn(async () => {
-    throw new Error('No active relation');
+    throw new NoActiveRelationError();
   }),
 };
 const deps = (prisma: ReturnType<typeof makePrisma>, relations = allow) => ({
