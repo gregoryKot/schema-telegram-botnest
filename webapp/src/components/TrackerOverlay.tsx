@@ -28,6 +28,7 @@ import { SaveErrorNote } from './SaveErrorNote';
 import { PlanSheet } from './PlanSheet';
 import type { Need } from '../types';
 import { FocusTrap } from './FocusTrap';
+import { sheetEnter } from '../hooks/openSheets';
 
 const TRAP_LABEL = 'Трекер потребностей';
 
@@ -111,7 +112,7 @@ export function TrackerOverlay({
     !!detailNeed || showCompletion,
   );
 
-  if (localLoading) return <FocusTrap label={TRAP_LABEL}><div className="tk2-overlay"><QuestionSkeleton onClose={goBack} /></div></FocusTrap>;
+  if (localLoading) return <FocusTrap label={TRAP_LABEL}><div ref={sheetEnter} className="tk2-overlay"><QuestionSkeleton onClose={goBack} /></div></FocusTrap>;
 
   if (showCompletion) {
     return (
@@ -139,7 +140,7 @@ export function TrackerOverlay({
   const value = effectiveRatings[need.id] ?? 0;
   return (
     <FocusTrap label={TRAP_LABEL}>
-    <div className="tk2-overlay" {...swipe}>
+    <div ref={sheetEnter} className="tk2-overlay" {...swipe}>
       <TrackerTopbar
         needs={needs}
         idx={idx}

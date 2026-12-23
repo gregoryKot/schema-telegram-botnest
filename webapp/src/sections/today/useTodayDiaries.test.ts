@@ -55,6 +55,25 @@ describe('useTodayData — дневники главной', () => {
     expect(result.current.profile).not.toBeNull();
   });
 
+  it('смена refreshKey: пока идёт перечитывание, имя и лента прежние; затем новые', async () => {
+    m.getGratitudeDiary.mockResolvedValue([{ id: 1, date: now().slice(0, 10), createdAt: now(), items: ['чай'] }]);
+    const { result, rerender } = renderHook((key: number) => useTodayData(key), { initialProps: 0 });
+    await waitFor(() => expect(result.current.diariesLoaded).toBe(true));
+    await waitFor(() => expect(result.current.profile).not.toBeNull());
+    const before = result.current.feed;
+
+    let answer: (p: { name: string }) => void = () => {};
+    m.getProfile.mockReturnValue(new Promise((resolve) => { answer = resolve; }));
+    m.getGratitudeDiary.mockReturnValue(new Promise(() => {}));
+    rerender(1);
+    expect(result.current.diariesLoaded).toBe(true);
+    expect(result.current.feed).toEqual(before);
+    expect(result.current.profile?.name).toBe('Анна Иванова');
+
+    await act(async () => answer({ name: 'Мария' }));
+    expect(result.current.profile?.name).toBe('Мария');
+  });
+
   it('сбой дневников: экран не падает, источник уходит в отчёт, загрузка завершена', async () => {
     m.getSchemaDiary.mockRejectedValue(new Error('500'));
     const { result } = renderHook(() => useTodayData(0));
