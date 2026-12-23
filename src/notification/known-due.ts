@@ -18,7 +18,7 @@ const logger = new Logger('NotificationQueue');
 
 // Список известных типов — ключи карты каналов: она исчерпывающая по Record<NotificationType>.
 export const isNotificationType = (type: string): type is NotificationType =>
-  Object.prototype.hasOwnProperty.call(NOTIFICATION_CHANNELS, type);
+  Object.hasOwn(NOTIFICATION_CHANNELS, type);
 
 /** Неизвестный тип — в лог и снят: отправить его нечем, а в очереди он висел бы вечно. */
 export async function toDue(
