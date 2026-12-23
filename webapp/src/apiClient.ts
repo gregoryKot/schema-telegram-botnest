@@ -71,7 +71,8 @@ export async function authedFetch(path: string, init: RequestInit = {}): Promise
   const once = requestKeyFor(init.method, path, init.body);
   const send = async () => {
     const res = await fetchWithTimeout(`${BASE}${path}`, { ...init, headers: { ...authHeaders(), ...once.headers } });
-    if (res.ok) { once.settle(); applyMutationInvalidation(init.method, path, init.body); }
+    if (res.ok || res.status === 409) once.settle();
+    if (res.ok) applyMutationInvalidation(init.method, path, init.body);
     return res;
   };
   const res = await send();

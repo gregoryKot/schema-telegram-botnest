@@ -132,5 +132,8 @@ describeOnRealDb('e2e: повтор создающего запроса не д�
     await prisma.scheduledNotification.deleteMany({ where: { userId: A } });
     await post(A, url, body, key);
     expect(await queued()).toBe(1);
+    // Другой план на тот же час: напоминание общее, второе не нужно.
+    await post(A, url, { ...body, practiceText: 'Другое' }, newKey());
+    expect(await queued()).toBe(1);
   });
 });

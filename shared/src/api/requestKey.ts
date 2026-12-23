@@ -28,7 +28,7 @@ const newKey = () =>
 
 export interface RequestKey {
   headers: Record<string, string>;
-  /** Сервер подтвердил запись — следующая такая же будет новой. */
+  /** Ключ отработал: запись подтверждена или он занят другим аккаунтом (409). */
   settle: () => void;
 }
 
@@ -43,10 +43,10 @@ export function requestKeyFor(
   for (const [id, p] of pending)
     if (now - p.at > KEY_TTL_MS) pending.delete(id);
   const id = `${path}\n${body}`;
-  const key = pending.get(id)?.key ?? newKey();
-  pending.set(id, { key, at: now });
+  const entry = pending.get(id) ?? { key: newKey(), at: now }; // срок — от первой попытки
+  pending.set(id, entry);
   return {
-    headers: { [REQUEST_KEY_HEADER]: key },
+    headers: { [REQUEST_KEY_HEADER]: entry.key },
     settle: () => void pending.delete(id),
   };
 }

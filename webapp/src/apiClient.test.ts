@@ -110,6 +110,13 @@ describe('ключ повтора создающего запроса', () => {
     expect(next).not.toBe(first);
   });
 
+  it('409 (ключ занят другим аккаунтом) — следующая попытка с новым ключом', async () => {
+    fetchMock.mockResolvedValueOnce(jsonResponse(409, {})).mockResolvedValue(jsonResponse(201, {}));
+    await expect(post('/api/letters', { text: '409' })).rejects.toThrow();
+    await post('/api/letters', { text: '409' });
+    expect(keys()[1]).not.toBe(keys()[0]);
+  });
+
   it('повтор после перевыпуска сессии — с тем же ключом', async () => {
     setRefreshHandler(() => Promise.resolve(true));
     fetchMock.mockResolvedValueOnce(jsonResponse(401, {})).mockResolvedValue(jsonResponse(201, {}));
