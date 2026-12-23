@@ -173,7 +173,6 @@
 - ⬜ **Нет perf-сценариев для путей входа** — `/api/profile`, `/streak`, `/achievements`, `/insights`, `/tasks`, `/journey`, `/diary` отсутствуют в `test/perf/scenarios.ts` (№28).
 - ⬜ **Задания клиента у терапевта: без `take` и запрос на каждое задание** — `src/therapy/therapy-tasks-view.service.ts:50`.
 - ⬜ **Удаление чужого или несуществующего разбора фразы отвечает 200** — `src/bot/phrase-check.service.ts:81` возвращает `deleteMany` без проверки `count`; соседи идут через `deleteOwned` и дают 404 (SECURITY §13, C-8). Утечки нет.
-- ⬜ **Продление месячной подписки от 31 числа уезжает на 3-е** — `addPeriod` (`src/subscription/subscription.charges.ts:183`) через `setUTCMonth` переполняет месяц; подписка сейчас выключена, чинить до включения.
 - ⬜ **`/broadcast_resume` повторно считает «без чата»** — пропущенные без чата не двигают курсор (`src/telegram/telegram.broadcast.ts:46`, `telegram.broadcast-launch.ts:107`); страдают только цифры отчёта админу.
 - ⬜ **`useAsyncData.reload` не защищён от устаревшего ответа** — `webapp/src/hooks/useAsyncData.ts:57-63`; пример — админ-календарь `pages/admin/calendar/CalendarWeek.tsx:38`.
 - ⬜ **Гейт кризисной детекции видит только `<textarea`, `<LimitedTextarea`, `<input`** — поле под другим именем компонента выпадет из скана; сейчас таких нет.
@@ -263,6 +262,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Продление месячной подписки от 31 числа уезжает на 3-е** — `addPeriod` берёт последний день месяца, если числа нет (годовая от 29.02 — 28.02); спек `subscription.add-period.spec.ts`.
 - ✅ **План практики: упал план после созданной практики — повтор не создаёт вторую; сбой удаления виден** — `usePlanSheetState.ts` помнит созданную практику и шлёт только план, `usePracticeRemoval.ts` отдаёт `deleteFailed`, лист показывает «Не удалось удалить».
 - ✅ **Вход, 2FA и слияние: запросы сайта без таймаута** — голые `fetch` в `webapp/src` и `shared/src` переведены на `fetchWithTimeout` (15 с), таймаут читается как «Сервер не ответил», слияние и 2FA предупреждают, что сервер мог успеть; гейт — `webapp/src/utils/noBareFetch.test.ts`.
 - ✅ **Переобход 6 страниц в Яндекс.Вебмастере** — `/privacy`, `/offer`, `/articles`, `/tests/burnout`, `/tests/drives`, `/tests/lonely` отправлены 2026-12-21 после #2515 (причины выпадения — там же).
