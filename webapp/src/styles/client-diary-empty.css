@@ -7,12 +7,12 @@
 .cd-empty-scene { width: min(100%, 248px); }
 .cd-empty-scene > .scn { display: block; width: 100%; height: auto; }
 .cd-empty-body { display: flex; flex-direction: column; gap: 10px; justify-self: stretch; }
-.cd-empty-title { margin: 0; font: 400 28px/1.15 var(--serif); letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
-.cd-empty-sub { margin: 0; max-width: 52ch; font-size: 15px; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
+.cd-empty-title { margin: 0; font: 400 1.75rem/1.15 var(--serif); letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
+.cd-empty-sub { margin: 0; max-width: 52ch; font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
 
 @container cd-page (min-width: 640px) {
   .cd-empty { grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); justify-items: stretch; align-items: center; column-gap: 40px; padding: 8px 0 16px; }
   .cd-empty-scene { width: 100%; }
-  .cd-empty-title { font-size: 32px; }
+  .cd-empty-title { font-size: 2rem; }
 }
 .ds-btn.cd-empty-start { align-self: flex-start; margin-top: 16px; }

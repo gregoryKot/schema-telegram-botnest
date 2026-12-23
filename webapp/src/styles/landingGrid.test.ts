@@ -7,12 +7,13 @@
 // Живая сверка всех ширин — обход скриншотов (ряд заполнен на всю ширину контейнера).
 // Второй блок — заголовки плиток «Возможностей» и «Доверия»: самое длинное слово целиком
 // в своей колонке (ревью 2026-11-08: «зашифрованы» на 320 выходило за плитку и край экрана).
+import { toPx } from '../utils/cssPx.test-helpers';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { HOME_FEATURES, HOME_TRUST } from '../../../src/articles/home-landing.content';
 
-const load = (file: string) => readFileSync(join(__dirname, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const load = (file: string) => toPx(readFileSync(join(__dirname, file), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
 const css = load('product-landing.css');
 const journal = load('product-landing-journal.css');
 

@@ -18,7 +18,7 @@
 /* ── Доказательства (за/против) ───────────────────────────────────────── */
 .ex2-evi { display: flex; flex-direction: column; }
 .ex2-evi-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) 44px; gap: 12px; align-items: center; min-height: 48px; border-bottom: 1px solid var(--paper-sunk); }
-.ex2-evi-text { padding: 10px 0; font-size: 15px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.ex2-evi-text { padding: 10px 0; font-size: 0.9375rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
 .ex2-evi-x { width: 44px; height: 44px; display: grid; place-items: center; border: none; border-radius: 50%; background: none; color: var(--text-sub); cursor: pointer; }
 .ex2-evi-x:hover { background: var(--paper-tint); color: var(--text); }
 /* Поле во всю ширину, «Добавить» — круглая кнопка-иконка 44×44 справа. */
@@ -30,15 +30,15 @@
 /* ── Сводка обеих чаш (BeliefRecap) — перед переформулировкой и на итоге ── */
 .ex2-recap { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 28px; padding: 16px 18px 12px; border-radius: var(--r-16); background: var(--surface); }
 .ex2-recap-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: var(--text-sub); }
-.ex2-recap-row { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--paper-sunk); font-size: 14px; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
+.ex2-recap-row { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--paper-sunk); font-size: 0.875rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
 .ex2-recap-row > .ex2-pebble { width: 12px; height: 8px; }
 /* Переформулировка — Literata, как слова на листе, а не служебное поле. */
-.ds-textarea.ex2-reframe { min-height: calc(7.5em + 26px); field-sizing: content; font-family: var(--serif); font-size: 18px; line-height: 1.5; }
+.ds-textarea.ex2-reframe { min-height: calc(7.5em + 26px); field-sizing: content; font-family: var(--serif); font-size: 1.125rem; line-height: 1.5; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   /* Главная кнопка шага — во всю ширину отдельной строкой, «Назад» — над ней слева. */
   .ex2-belief > .ex2-foot > .ds-btn:not(.ex2-ghost) { flex: 1 1 100%; }
-  .ds-textarea.ex2-reframe { font-size: 17px; }
+  .ds-textarea.ex2-reframe { font-size: 1.0625rem; }
 }
 /* На 320 «Запиши(те) мысль, которую» в 24px не помещалась в строку, и «которую» повисало одно (ревью g6 r2). */
-@media (max-width: 340px) { .ex2-belief .sd-step-q { font-size: 21px; } }
+@media (max-width: 340px) { .ex2-belief .sd-step-q { font-size: 1.3125rem; } }
