@@ -19,6 +19,7 @@ import { remapRelations } from './merge-relations';
 import { combineConflicts, countCombinable } from './merge-combine';
 import { countLost } from './merge-lost';
 import { keepAppSource } from './merge-app-activity';
+import { dedupNotifications } from './merge-notifications';
 import type { MergeSummary } from './merge-summary.types';
 
 // Tables we DELETE rather than move during merge — moving them would carry
@@ -156,6 +157,7 @@ export class MergeService {
       const combined = await combineConflicts(tx, sourceId, targetId);
       state.combined = combined.combined;
       await keepAppSource(tx, sourceId, targetId);
+      await dedupNotifications(tx, sourceId, targetId);
       for (const rule of UNIQUE_RULES) {
         const tbl = Prisma.raw(ident(rule.table, 'table'));
         if (rule.cols.length === 0) {
