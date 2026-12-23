@@ -52,8 +52,8 @@ export const PUBLIC_BY_DESIGN: Record<string, string> = {
     'подпись проверяется в MaxProvider/verifyMaxInitData, троттлинг по IP',
 };
 
-// (B) Admin-key-gated: защита через заголовок x-admin-key (assertAdminKey),
-// а не @UseGuards. Требуем assertAdminKey на каждом роут-методе.
+// (B) Admin-key-gated: заголовок x-admin-key, @UseGuards(AdminKeyGuard).
+// Требуем этот гвард на каждом роут-методе.
 export const ADMIN_KEY_GATED = new Set([
   'site-content/site-content-admin.controller.ts',
   'articles/articles-admin.controller.ts',
