@@ -21,7 +21,15 @@ describe('поле под своим именем тега не выпадает
 
   it('красный: импорт под псевдонимом и по умолчанию', () => {
     expect(run(`import { NoteBox as Box } from './NoteBox';`)).toHaveLength(1);
-    expect(run(`import NoteBox from './NoteBox';`)).toHaveLength(1);
+    expect(run(`import Other from './NoteBox';`)).toHaveLength(1);
+  });
+
+  it('красный: ленивый импорт', () => {
+    expect(run(`const B = lazy(() => import('./NoteBox'));`)).toHaveLength(1);
+  });
+
+  it('зелёный: чужой файл с тем же именем', () => {
+    expect(run(`import { NoteBox } from './other/NoteBox';`)).toEqual([]);
   });
 
   it('зелёный: потребитель освобождён поимённо', () => {
