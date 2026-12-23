@@ -32,6 +32,10 @@ const frontendTsx = (includeTests = false) =>
     collectSourceFiles(join(ROOT, dir), { extensions: ['.tsx'], includeTests }),
   ).map(rel);
 
+/** Все .tsx фронтенда: путь от корня → исходник. */
+export const frontendSources = (): Record<string, string> =>
+  Object.fromEntries(frontendTsx().map((f) => [f, read(f)]));
+
 /** .tsx-файлы с <textarea> (свободный текст пользователя), путь от корня репозитория. */
 export const TEXTAREA_FILES = frontendTsx().filter((f) =>
   TEXTAREA_RE.test(read(f)),
