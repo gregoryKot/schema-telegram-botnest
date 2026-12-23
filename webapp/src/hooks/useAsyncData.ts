@@ -42,9 +42,8 @@ export function useAsyncData<T>(
   const [data, setData] = useState<T>(initial);
   const [failed, setFailed] = useState(false);
 
-  // Reset to the loading state when the caller's key changes. Adjusting state
-  // during render (not in an effect) is the documented pattern for "derive
-  // fresh state when a prop changes" and re-renders immediately with `initial`.
+  // Reset on key change by adjusting state during render (the documented React
+  // pattern), so `initial` shows immediately.
   const [seenKey, setSeenKey] = useState(resetKey);
   if (resetKey !== seenKey) {
     setSeenKey(resetKey);
@@ -52,14 +51,10 @@ export function useAsyncData<T>(
     setFailed(false);
   }
 
-  // Номер последнего запроса: ответ более раннего (reload после reload или
-  // после смены fetcher) не затирает свежий.
+  // Номер последнего запроса: ответ более раннего не затирает свежий.
   const latest = useRef(0);
 
-  // Manual refresh after mutations. setState lives in a plain callback (not an
-  // effect), so it is not subject to set-state-in-effect. Data stays as-is on
-  // failure (no clobbering an already shown list), but the failure is no
-  // longer silent — `failed` flips for the consumer to render.
+  // Data stays as-is on failure; `failed` flips for the consumer to render.
   const reload = useCallback(() => {
     const seq = ++latest.current;
     return fetcher().then(
