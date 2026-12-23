@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { NotificationService } from './notification.service';
 import {
   NotificationCadenceService,
@@ -8,6 +8,9 @@ import { BotService } from '../bot/bot.service';
 import { BotAnalyticsService } from '../bot/bot.analytics.service';
 import { PracticesService } from '../bot/practices.service';
 import type { ReminderStandIn, SwapGuard } from './replace-pending';
+import { liveReads, type PlannerReads } from './planner-reads';
+import { chunkReads } from './planner-chunk-reads';
+import { reminderPayload } from './reminder-payload';
 import {
   addDaysLocal,
   daysBetweenLocal,
@@ -46,8 +49,6 @@ const ONCE: SwapGuard = { unlessPending: true };
  */
 @Injectable()
 export class NotificationPlannerService {
-  private readonly logger = new Logger(NotificationPlannerService.name);
-
   constructor(
     private readonly notifications: NotificationService,
     private readonly cadence: NotificationCadenceService,
@@ -56,7 +57,15 @@ export class NotificationPlannerService {
     private readonly practicesService: PracticesService,
   ) {}
 
-  async planDay(user: PlannerUser, now = new Date()) {
+  private get live(): PlannerReads {
+    return liveReads(this.notifications, this.analytics, this.practicesService);
+  }
+
+  chunkReads(users: PlannerUser[], now: Date): PlannerReads {
+    return chunkReads(this.notifications.prisma, users, now, this.live);
+  }
+
+  async planDay(user: PlannerUser, now = new Date(), reads = this.live) {
     const { id: uid, notifyLocalHour: hour, notifyTimezone: tz } = user;
     const sendAt = nextSendAt(hour, tz, now);
     const planDate = localDateString(tz, sendAt); // день плана — шапка класса
@@ -64,17 +73,22 @@ export class NotificationPlannerService {
     const pauseState = await this.cadence.expirePauseIfDue(user, now, planDate);
     if (pauseState === 'paused') return;
     if (pauseState === 'expired') {
-      if (!(await this.notifications.hasPending(uid, 'welcome_back')))
+      if (!(await reads.hasPending(uid, 'welcome_back')))
         await this.notifications.schedule(uid, 'welcome_back', sendAt);
       return;
     }
 
     // Оценка движка идёт каждую ночь — детекция игнора и сдвиги уровня не зависят
     // от того, какое сообщение (и было ли) отправлено сегодня.
-    const { remindToday } = await this.cadence.evaluate(user, now, planDate);
+    const { remindToday } = await this.cadence.evaluate(
+      user,
+      now,
+      planDate,
+      reads,
+    );
     // Дней без записей — на день плана: остаток сегодняшнего дня считаем
     // пустым, а запись в нём снимет перерыв (notification.fill-cancel.ts).
-    const rawSince = await this.analytics.getDaysSinceLastFill(uid, tz);
+    const rawSince = await reads.daysSinceLastFill(uid, tz);
     const daysSince =
       rawSince < 0
         ? rawSince
@@ -111,7 +125,7 @@ export class NotificationPlannerService {
     // Заполняет мёртвое окно между dormant_7 и reengagement_30. Только при значимом
     // портрете (≥5 дней), иначе тишина; в очереди — только число дней (РКН, #1135).
     if (daysSince === 14) {
-      if (await this.notifications.hasPending(uid, 'value_recap')) return;
+      if (await reads.hasPending(uid, 'value_recap')) return;
       const insight = await this.analytics.getProfileInsight(uid);
       if (insight) {
         const recap = { totalDays: insight.totalDays };
@@ -134,7 +148,7 @@ export class NotificationPlannerService {
     // реально в контакте с приложением. На перерыве ≥7 дней всё остальное молчит
     // (см. подавление напоминаний ниже) — донат в это окно выбивался бы из тона.
     if (planDate.endsWith('-01') && daysSince >= 0 && daysSince < 7) {
-      const totalDays = await this.analytics.getTotalDaysFilled(uid);
+      const totalDays = await reads.totalDaysFilled(uid);
       const donate = { seed: Number(uid % 3n), totalDays };
       await this.standIn(uid, 'donate_reminder', sendAt, donate);
       return;
@@ -155,6 +169,7 @@ export class NotificationPlannerService {
         !!user.notifyGamified,
         daysSince,
         user.notifyIgnoredCount,
+        reads,
       );
       return;
     }
@@ -163,8 +178,7 @@ export class NotificationPlannerService {
     // План — дня перед днём плана: если тот к обходу ещё идёт (Владивосток),
     // вопрос встаёт заранее, а отметка плана его снимает (missed-plan.ts).
     const day = addDaysLocal(planDate, -1);
-    const missed = await this.practicesService.getMissedPlans(uid, day);
-    if (missed.length > 0) {
+    if (await reads.hasMissedPlans(uid, day)) {
       // Текст плана в очередь не кладём (РКН, #1135): «Вчера был план» — шаблон.
       const guard = { ...ONCE, openPlanDay: day };
       await this.standIn(uid, 'practice_missed', sendAt, undefined, guard);
@@ -172,7 +186,8 @@ export class NotificationPlannerService {
     }
 
     // Инсайт выведен из оценок — только в приложение (PUSH_ONLY_TYPES).
-    if (user.hasPush) await this.scheduleLowStreakInsight(uid, hour, tz, now);
+    if (user.hasPush)
+      await this.scheduleLowStreakInsight(uid, hour, tz, now, reads);
   }
 
   /** Напоминание: серия (оценок и потребностей в payload нет — РКН, #1135).
@@ -188,35 +203,19 @@ export class NotificationPlannerService {
     gamified = false,
     daysSince = 0,
     ignoredCount = 0,
+    reads = this.live,
   ) {
     const [streak, seq] = await Promise.all([
-      this.analytics.getConsecutiveDays(userId, tz),
+      reads.currentStreak(userId, tz),
       this.cadence.nextReminderSeq(userId),
     ]);
-    // Ротация текста — по монотонному счётчику отправленных напоминаний (seq),
-    // а не по календарному дню: при фиксированном интервале dayIndex % N совпадал
-    // и юзер видел один и тот же текст подряд (инцидент со скриншотом 2026-07-15).
-    // seq растёт на 1 на каждое реальное напоминание → соседние всегда различаются.
-    const onBreak = daysSince >= 3;
-    // В игровом режиме подсвечиваем ближайшую веху: если завтра серия достигнет 7/14/30.
-    const approachingStreak = gamified
-      ? [7, 14, 30].find((m) => streak + 1 === m)
-      : undefined;
-    const payload = {
-      streak,
-      variant: seq % 5,
-      gamified,
-      approachingStreak,
-      onBreak,
-      // Компактная клавиатура только для вовлечённого юзера без признаков усталости.
-      compactControls: ignoredCount === 0 && !onBreak,
-    };
+    const fill = { gamified, daysSince, ignoredCount };
     // Снять зависшее и поставить заново — атомарно и между инстансами (E16)
     await this.notifications.replacePending(
       userId,
       'reminder',
       nextSendAt(notifyLocalHour, tz, now),
-      payload,
+      reminderPayload(streak, seq, fill),
     );
   }
 
@@ -225,8 +224,9 @@ export class NotificationPlannerService {
     notifyLocalHour: number,
     tz: string,
     now: Date,
+    reads: PlannerReads,
   ) {
-    const lowNeeds = await this.analytics.getLowStreakNeeds(userId, 5, 3, tz);
+    const lowNeeds = await reads.lowStreakNeeds(userId, tz);
     if (lowNeeds.length === 0) return;
     // Повод — только условие; в очереди ни потребности, ни числа дней (РКН, #1135).
     const sendAt = nextSendAt(notifyLocalHour, tz, now);

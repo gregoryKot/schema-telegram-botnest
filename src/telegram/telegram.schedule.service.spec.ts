@@ -35,6 +35,7 @@ function makeService(
   };
   const cadenceService: any = {};
   const plannerService: any = {
+    chunkReads: jest.fn(),
     planDay: opts.planDay ?? jest.fn().mockResolvedValue(undefined),
     scheduleReminder: jest.fn().mockResolvedValue(undefined),
   };
@@ -100,9 +101,9 @@ describe('scheduleDailyReminders', () => {
     const [, , runAt] = claimRun.mock.calls[0];
     expect(runAt).toBeInstanceOf(Date);
     expect(planDay).toHaveBeenCalledTimes(3);
-    expect(planDay).toHaveBeenNthCalledWith(1, users[0], runAt);
-    expect(planDay).toHaveBeenNthCalledWith(2, users[1], runAt);
-    expect(planDay).toHaveBeenNthCalledWith(3, users[2], runAt);
+    expect(planDay).toHaveBeenNthCalledWith(1, users[0], runAt, undefined);
+    expect(planDay).toHaveBeenNthCalledWith(2, users[1], runAt, undefined);
+    expect(planDay).toHaveBeenNthCalledWith(3, users[2], runAt, undefined);
     expect(cronLeader.finishRun).toHaveBeenCalledWith('midnightPlanner', runAt);
   });
 
@@ -118,7 +119,12 @@ describe('scheduleDailyReminders', () => {
     await expect(service.scheduleDailyReminders()).resolves.toBeUndefined();
     // Все три юзера обработаны, несмотря на ошибку у второго.
     expect(planDay).toHaveBeenCalledTimes(3);
-    expect(planDay).toHaveBeenNthCalledWith(3, users[2], expect.any(Date));
+    expect(planDay).toHaveBeenNthCalledWith(
+      3,
+      users[2],
+      expect.any(Date),
+      undefined,
+    );
   });
 
   it('тик уже забрал другой инстанс — цикл по юзерам не стартует', async () => {
@@ -204,7 +210,11 @@ describe('catchUpAfterStart — старт процесса', () => {
       catchUpClaimWindowMs(new Date('2026-10-22T10:00:00Z')),
       new Date('2026-10-22T10:00:00Z'),
     );
-    expect(planDay).toHaveBeenCalledWith({ id: 1n }, claimRun.mock.calls[0][2]);
+    expect(planDay).toHaveBeenCalledWith(
+      { id: 1n },
+      claimRun.mock.calls[0][2],
+      undefined,
+    );
   });
 
   it('бот не запущен — ни доделки, ни захвата', async () => {

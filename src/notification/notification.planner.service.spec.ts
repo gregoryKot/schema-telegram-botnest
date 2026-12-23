@@ -168,7 +168,12 @@ describe('NotificationPlannerService.planDay — дневной бюджет', (
     deps.cadence.evaluate.mockResolvedValue({ remindToday: false });
     const user = makeUser();
     await svc.planDay(user, NOW);
-    expect(deps.cadence.evaluate).toHaveBeenCalledWith(user, NOW, '2026-07-02');
+    expect(deps.cadence.evaluate).toHaveBeenCalledWith(
+      user,
+      NOW,
+      '2026-07-02',
+      expect.anything(),
+    );
     expect(deps.notifications.schedule).not.toHaveBeenCalled();
   });
 
@@ -183,7 +188,12 @@ describe('NotificationPlannerService.planDay — дневной бюджет', (
     deps.analytics.getDaysSinceLastFill.mockResolvedValue(3);
     const user = makeUser();
     await svc.planDay(user, NOW);
-    expect(deps.cadence.evaluate).toHaveBeenCalledWith(user, NOW, '2026-07-02');
+    expect(deps.cadence.evaluate).toHaveBeenCalledWith(
+      user,
+      NOW,
+      '2026-07-02',
+      expect.anything(),
+    );
   });
 
   describe('перерывы', () => {
@@ -221,6 +231,7 @@ describe('NotificationPlannerService.planDay — дневной бюджет', (
         user,
         NOW,
         '2026-07-02',
+        expect.anything(),
       );
       expect(deps.notifications.schedule).not.toHaveBeenCalled();
     });

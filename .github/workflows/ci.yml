@@ -606,6 +606,11 @@ jobs:
       - name: e2e доделка полуночного обхода после рестарта на реальном Postgres
         if: steps.scope.outputs.docs_only != 'true'
         run: npx jest --config ./test/jest-e2e.json --runInBand test/midnight-planner-resume.e2e-spec.ts
+      # Пакетные чтения обхода (planner-chunk-reads.ts): groupBy и набор
+      # уведомлений на живой базе совпадают с записанными на поштучном коде.
+      - name: e2e пакетный полуночный обход на реальном Postgres
+        if: steps.scope.outputs.docs_only != 'true'
+        run: npx jest --config ./test/jest-e2e.json --runInBand --ci test/midnight-planner-batch.e2e-spec.ts
       # Захват строки очереди уведомлений (аудит 2026-10, backend#15): два прогона
       # очереди по одной базе, каждое уведомление уходит один раз — строку забирает
       # один UPDATE с условием, а это свойство Postgres, не нашего кода.
