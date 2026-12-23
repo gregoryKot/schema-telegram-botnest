@@ -21,8 +21,8 @@ export const adminKeyFormat = (value: string): string | null =>
 export type AdminKeyRejectReason =
   'not_configured' | 'weak_config' | 'mismatch';
 
-/** 403 админ-ручки. Отдельный класс, чтобы `AdminKeyAuditInterceptor`
- *  записал отказ в аудит, не меняя ни контроллеры, ни тело ответа (клиент
+/** 403 админ-ручки. Отдельный класс, чтобы `AdminKeyGuard`
+ *  записал отказ в аудит, не меняя тело ответа (клиент
  *  по-прежнему видит обычный ForbiddenException «Invalid admin key»). */
 export class AdminKeyRejectedException extends ForbiddenException {
   constructor(readonly reason: AdminKeyRejectReason) {

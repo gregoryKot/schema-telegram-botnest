@@ -3,7 +3,7 @@
 // контроллер/эндпоинт с пользовательскими данными, забывший @UseGuards:
 // мгновенный обход авторизации. Инвариант: каждый *.controller.ts —
 //   (A) под @UseGuards(TelegramAuthGuard|JwtAuthGuard|OptionalJwtGuard), ИЛИ
-//   (B) admin-key-gated: assertAdminKey на КАЖДОМ роут-методе, ИЛИ
+//   (B) admin-key-gated: AdminKeyGuard на КАЖДОМ роут-методе, ИЛИ
 //   (C) в PUBLIC_BY_DESIGN — осознанно анонимный (логин, health, вебхуки
 //       платёжек с проверкой подписи, публичный контент, capability-token
 //       потоки). Allowlist может только СОКРАЩАТЬСЯ.
@@ -36,7 +36,9 @@ import {
   GUARD_RE,
   OPTIONAL_GUARD_NAMES,
   duplicateKeys,
+  looksAdmin,
   routeMethods,
+  unguardedAdminRoutes,
   unclassifiedRoutes,
 } from '../test-support/route-method-auth';
 
@@ -65,17 +67,22 @@ describe('трипваер: каждый контроллер защищён (gu
   });
 
   it.each([...ADMIN_KEY_GATED])(
-    'admin-gated %s: assertAdminKey вызван в теле каждого роут-метода',
+    'admin-gated %s: AdminKeyGuard на каждом роут-методе',
     (rel) => {
       const methods = methodsOf(rel);
       expect(methods.length).toBeGreaterThan(0);
-      // По методу, а не счётом совпадений в файле: строка импорта давала
-      // запас в одно совпадение, и новый роут без проверки проходил.
-      expect(methods.filter((m) => !m.callsAdminKey).map((m) => m.key)).toEqual(
-        [],
-      );
+      expect(unguardedAdminRoutes(methods)).toEqual([]);
     },
   );
+
+  it('контроллер с admin в имени или пути — в ADMIN_KEY_GATED (другой гвард не замена)', () => {
+    const missing = CONTROLLERS.filter(
+      (rel) =>
+        !ADMIN_KEY_GATED.has(rel) &&
+        looksAdmin(rel, readFileSync(join(SRC, rel), 'utf8')),
+    );
+    expect(missing).toEqual([]);
+  });
 
   it('каждый роут-метод под гвардом либо назван в ANONYMOUS/OPTIONAL_AUTH_BY_DESIGN', () => {
     const methods = METHOD_CHECKED.flatMap(methodsOf);
