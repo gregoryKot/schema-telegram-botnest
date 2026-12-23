@@ -25,6 +25,7 @@
     "src/therapy/therapy-relations.service.ts",
     "src/api/telegram-auth.guard.ts",
     "src/notification/notification.planner.service.ts",
+    "src/notification/break-type.ts",
     "src/booking/booking.service.ts",
     "src/booking/payment-guard.ts",
     "src/booking/booking-data.ts",

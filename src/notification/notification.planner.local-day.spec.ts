@@ -106,6 +106,7 @@ describe('planDay: день плана — местный день отправ�
         user,
         walk(utcDay),
         planDate,
+        expect.anything(),
       );
       const [reminder] = sent();
       expect(reminder.type).toBe('reminder');
