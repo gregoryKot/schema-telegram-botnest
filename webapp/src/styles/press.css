@@ -1,5 +1,4 @@
-/* Отклик на нажатие (#2563, M1). Серая вспышка тапа снята, поэтому у всего нажимаемого свой :active:
-   кнопки и плитки чуть сжимаются, широкие строки темнеют, остальное на телефоне гаснет.
+/* Отклик на нажатие: серая вспышка тапа снята, поэтому у всего нажимаемого свой :active (#2563, M1).
    iOS зажигает :active только при слушателе touchstart — utils/pressFeedback.ts. */
 html { -webkit-tap-highlight-color: transparent; }
 :where(button, a[href], [role='button'], summary, label) { touch-action: manipulation; }
@@ -7,7 +6,7 @@ html { -webkit-tap-highlight-color: transparent; }
 /* filter, а не opacity: умножается на свою прозрачность элемента и не «проявляет» бледное.
    data-backdrop — подложки с role="button": внутри них лежит панель, гаснуть ей нельзя. */
 @media (pointer: coarse) {
-  :where(button, a[href], [role='button'], summary, label:has(> input[type='checkbox'], > input[type='radio'])):where(:not(:disabled, [aria-disabled='true'], .is-disabled, [data-backdrop])):active { filter: opacity(.7); }
+  :where(button, a[href], [role='button'], summary, label:has(> input[type='checkbox'], > input[type='radio'])):where(:not(:disabled, [aria-disabled='true'], .is-disabled, [data-backdrop], :has(:disabled))):active { filter: opacity(.7); }
 }
 
 .ds-btn:not(.ds-btn--secondary):active:not(:disabled),
@@ -20,7 +19,7 @@ html { -webkit-tap-highlight-color: transparent; }
 
 /* Строки: только фон. Тень внутрь ложится поверх любой заливки и не стирает её. */
 .cz-row.cz-pick:active:not(:disabled),
-label.cz-row:active,
+label.cz-row:not(:has(:disabled)):active,
 .ds-card.ds-card--nav:active,
 .ds-card.ds-card--hover:active,
 .ds-list-row.ds-list-row--nav:active:not(:disabled),
