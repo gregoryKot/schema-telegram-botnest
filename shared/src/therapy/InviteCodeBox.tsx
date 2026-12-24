@@ -26,7 +26,13 @@ export function InviteCodeBox({
   const { copied, failed, copy } = useCopyToClipboard();
   return (
     <div className={className} style={{ marginTop: 12 }}>
-      <div style={{ fontSize: '0.75rem', color: 'var(--text-sub)', marginBottom: 6 }}>
+      <div
+        style={{
+          fontSize: '0.75rem',
+          color: 'var(--text-sub)',
+          marginBottom: 6,
+        }}
+      >
         Код для ввода вручную
       </div>
       <div

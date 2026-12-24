@@ -25,7 +25,13 @@ export function AuthFailureHelp({ hostId }: { hostId: HostId | undefined }) {
   const { url, label } = supportContact(hostId);
   return (
     <>
-      <div style={{ fontSize: '0.875rem', color: 'var(--text-sub)', lineHeight: 1.6 }}>
+      <div
+        style={{
+          fontSize: '0.875rem',
+          color: 'var(--text-sub)',
+          lineHeight: 1.6,
+        }}
+      >
         {AUTH_FAILURE_HINTS[hostId ?? 'web']}
       </div>
       <a

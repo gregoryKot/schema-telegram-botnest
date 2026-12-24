@@ -32,7 +32,11 @@ export function TherapyNote({ compact }: { compact?: boolean }) {
         }}
       >
         <span
-          style={{ fontSize: '0.6875rem', color: 'var(--text-faint)', lineHeight: 1.4 }}
+          style={{
+            fontSize: '0.6875rem',
+            color: 'var(--text-faint)',
+            lineHeight: 1.4,
+          }}
         >
           {contact.isTherapist
             ? tr(
@@ -72,7 +76,11 @@ export function TherapyNote({ compact }: { compact?: boolean }) {
     >
       <div>
         <div
-          style={{ fontSize: '0.75rem', color: 'var(--text-sub)', lineHeight: 1.55 }}
+          style={{
+            fontSize: '0.75rem',
+            color: 'var(--text-sub)',
+            lineHeight: 1.55,
+          }}
         >
           {contact.isTherapist
             ? tr(

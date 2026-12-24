@@ -100,7 +100,11 @@ export function DeleteAccountConfirm({
           {rejected && (
             <div
               role="alert"
-              style={{ fontSize: '0.75rem', color: 'var(--accent-red)', marginTop: 8 }}
+              style={{
+                fontSize: '0.75rem',
+                color: 'var(--accent-red)',
+                marginTop: 8,
+              }}
             >
               {copy.wrong}
             </div>

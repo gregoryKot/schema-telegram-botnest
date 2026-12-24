@@ -10,7 +10,11 @@ import { CardClaimAnswer } from './CardClaimAnswer';
 // терапевтов блок пуст, скелетон мигал бы на месте, где ничего не появится.
 // Вид (#1674): поля, линии и знак (`art`, `rowClassName`) даёт сайт, сбой — `failure`;
 // кнопки ответа и подтверждение «Да» — CardClaimAnswer.
-const muted = { fontSize: '0.75rem', lineHeight: 1.5, color: 'var(--text-sub)' };
+const muted = {
+  fontSize: '0.75rem',
+  lineHeight: 1.5,
+  color: 'var(--text-sub)',
+};
 
 /** Вопрос плашки: имена в кавычках, пропавшее имя — словами, без «null». */
 export function cardClaimQuestion(c: CardClaim): string {

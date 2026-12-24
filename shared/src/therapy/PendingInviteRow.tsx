@@ -44,12 +44,16 @@ export function PendingInviteRow({
         borderTop: '1px solid rgba(var(--fg-rgb),0.08)',
       }}
     >
-      <div style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)' }}>
+      <div
+        style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)' }}
+      >
         {invite.alias ?? 'Приглашение без имени'}
       </div>
       <div style={{ ...muted, marginTop: 2 }}>
         {invite.attachToId != null && 'Офлайн-карточка · '}
-        <code style={{ ...inviteCodeStyle, fontSize: '0.8125rem' }}>{invite.code}</code>
+        <code style={{ ...inviteCodeStyle, fontSize: '0.8125rem' }}>
+          {invite.code}
+        </code>
         {' · '}
         {inviteExpiryLabel(invite.expiresAt)}
       </div>

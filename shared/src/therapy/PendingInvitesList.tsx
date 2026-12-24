@@ -82,7 +82,13 @@ export function PendingInvitesList({
           gap: 12,
         }}
       >
-        <div style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--text)' }}>
+        <div
+          style={{
+            fontSize: '0.9375rem',
+            fontWeight: 700,
+            color: 'var(--text)',
+          }}
+        >
           Ждут подключения · {invites.length}
         </div>
         {art}
