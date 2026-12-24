@@ -29,7 +29,7 @@
 }
 .ps-practice:hover { background: oklch(0.895 0.04 var(--h)); }
 .ps-practice-title { font-size: 0.9375rem; font-weight: 700; line-height: 1.25; }
-.ps-practice-sub { font-size: 0.78125rem; line-height: 1.4; color: var(--text-sub); }
+.ps-practice-sub { font-size: 0.8125rem; line-height: 1.4; color: var(--text-sub); }
 .ps-practice-sign { display: flex; width: 72px; margin-top: auto; padding-top: 8px; }
 .ps-practice-sign .pp-art--square { width: 72px; height: auto; }
 /* Узкий ряд (телефон): три плитки по ~110px не вмещают «зачем» — плитки встают строками бумаги:

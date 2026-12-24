@@ -101,7 +101,7 @@
 
 /* ── Текст листа вердикта разбора (PhraseVerdict) и предупреждений ─────── */
 .ex2-note-h { margin: 0 0 8px; font-family: var(--serif); font-weight: 400; font-size: 1.25rem; line-height: 1.25; }
-.ex2-note-body { margin: 0; font-size: 0.84375rem; line-height: 1.6; color: var(--text-sub); }
+.ex2-note-body { margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
 
 .ex2-main > .pp-art { display: block; margin-bottom: 12px; }
 .ds-card--warn .ex2-note-body, .ds-card--warn .ds-label { color: var(--warn-ink); }

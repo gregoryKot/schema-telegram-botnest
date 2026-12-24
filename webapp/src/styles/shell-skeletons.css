@@ -61,7 +61,7 @@
 .sks-tt-group > .skel:first-child { margin-left: 4px; }
 .sks-tt-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .sks-tt-tile { display: flex; align-items: center; gap: 14px; box-sizing: border-box; border-radius: var(--r-16); background: var(--paper-sunk); }
-.sks-tt-tile--sess { min-height: 68px; padding: 18px 20px; }
+.sks-tt-tile--sess { min-height: 64px; padding: 18px 20px; }
 .sks-tt-tile--client { min-height: 75px; padding: 14px 16px; }
 .sks-tt-tile--client > .sks-col { flex: 1; gap: 8px; }
 @container (min-width: 640px) { .sks-tt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

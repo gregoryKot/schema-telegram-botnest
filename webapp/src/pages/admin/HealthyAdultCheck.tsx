@@ -24,7 +24,7 @@ const KIND_LABEL: Record<string, string> = {
 
 function IssueList({ issues }: { issues: PhraseIssue[] }) {
   return (
-    <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: '0.84375rem', lineHeight: 1.7 }}>
+    <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: '0.875rem', lineHeight: 1.7 }}>
       {issues.map((i, n) => (
         <li key={n} style={{ color: i.severity === 'block' ? 'var(--accent-red)' : 'var(--text-sub)' }}>
           <b>{KIND_LABEL[i.kind] ?? i.kind}</b>: «{i.fragment}»
@@ -140,7 +140,7 @@ export function HealthyAdultCheck({ adminKey }: { adminKey: string }) {
                     borderTop: '1px solid var(--line)',
                   }}
                 >
-                  <div style={{ fontSize: '0.84375rem', color: 'var(--text)' }}>
+                  <div style={{ fontSize: '0.875rem', color: 'var(--text)' }}>
                     #{row.id}
                     {!row.enabled && ' (выключена)'}: {row.text}
                   </div>
