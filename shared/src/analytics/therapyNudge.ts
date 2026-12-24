@@ -37,9 +37,3 @@ export type TherapyNudgeAction =
 /** Что вызвало карточку по сигналу; у остальных мест — none или без поля. */
 export type TherapyNudgeTrigger =
   'low_index' | 'repeat_mode' | 'crisis' | 'none';
-
-export interface TherapyNudgeMeta {
-  place: TherapyNudgePlace;
-  action: TherapyNudgeAction;
-  trigger?: TherapyNudgeTrigger;
-}

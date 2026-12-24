@@ -34,12 +34,6 @@ export const KB_CATALOG: Readonly<
   practice: PRACTICE_CATALOG,
 };
 
-export const CATALOG_KIND_LABEL: Record<CatalogKind, string> = {
-  concern: 'Запросы и расстройства',
-  technique: 'Техники',
-  practice: 'Для терапевта',
-};
-
 /** Что сверить в каталоге одного вида: записи справочника, полка, карты покрытия. */
 export interface CatalogFacts {
   /** id записей справочника этого вида. */
