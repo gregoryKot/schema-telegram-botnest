@@ -34,9 +34,3 @@ export function modeDisplayName(modeId: string, alias?: string | null): string {
 export function modeClinicalName(modeId: string): string {
   return getModeById(modeId)?.name ?? modeId;
 }
-
-/** Показывать ли клиническое имя справкой — только когда своё отличается. */
-export function hasOwnName(modeId: string, alias?: string | null): boolean {
-  const own = cleanAlias(alias);
-  return own !== null && own !== modeClinicalName(modeId);
-}

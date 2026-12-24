@@ -1,17 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
-import { statusHue, workedRows } from './planStatusTone';
+import { workedRows } from './planStatusTone';
 
 const item = (id: number): PlanItem => ({
   id, rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
   sourceAddress: null, source: null, taskId: null, phaseId: null, createdAt: '', updatedAt: '',
-});
-
-describe('statusHue', () => {
-  it('в работе — солома, намечено — небо, сделано — зелень; неизвестный — как «намечено»', () => {
-    expect([statusHue('active'), statusHue('planned'), statusHue('done')]).toEqual([70, 240, 135]);
-    expect(statusHue('future')).toBe(statusHue('planned'));
-  });
 });
 
 describe('workedRows', () => {

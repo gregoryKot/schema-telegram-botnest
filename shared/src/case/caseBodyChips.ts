@@ -17,7 +17,7 @@
  * покрывает всё, и без честного выхода человек либо подгонит метку, либо
  * застрянет на шаге.
  */
-import type { CaseGateId, Tr } from './caseTypes';
+import type { CaseGateId } from './caseTypes';
 
 export interface CaseChip {
   id: string;
@@ -108,10 +108,3 @@ export const CASE_BODY_CHIPS: Record<CaseGateId, CaseChip[]> = {
     ownChip('ok'),
   ],
 };
-
-/**
- * Микро-отдача сразу после первого выбранного чипа. Текст нейтрален, без
- * обращения — _tr держит сигнатуру наравне с остальными build* модуля.
- */
-export const buildBodyPayoff = (_tr: Tr): string =>
-  'Это уже примета: по ней такой момент можно заметить раньше, чем он разгонится.';

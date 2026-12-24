@@ -2,7 +2,6 @@
 // Формулировки от 1-го лица или безличные: не зависят ни от ты/вы, ни от рода.
 // link — ссылка на бота (botShortUrl конкретного фронтенда).
 import { pluralDays } from '../utils/celebrationText';
-import { HEALTHY_ADULT_CHANNEL_SHORT_URL } from './channelLinks';
 import { THERAPIST_SEES_BY_DEFAULT } from '../therapy/therapistLinkCopy';
 import type { JourneyItemType } from '../journey/journeyMeta';
 import { pluralRu } from '../utils/pluralRu';
@@ -86,10 +85,6 @@ export function achievementsShareText(
   link: string,
 ): string {
   return `🏅 Достижения в трекере потребностей: ${earned} из ${total}.\n\n${link}`;
-}
-
-export function phraseShareText(phrase: string): string {
-  return `«${phrase}»\n\nКаждый день новая фраза — в канале «Здоровый Взрослый»: ${HEALTHY_ADULT_CHANNEL_SHORT_URL}`;
 }
 
 /** Текст записи в сообщение не кладём — он на картинке (юзер видит превью). */

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sameId, parseRouteUserId, idBucket } from './sameId';
+import { sameId, parseRouteUserId } from './sameId';
 
 describe('sameId', () => {
   it('число и строка с тем же значением — одно и то же', () => {
@@ -42,25 +42,5 @@ describe('parseRouteUserId', () => {
     expect(parseRouteUserId('1e18')).toBeNull();
     expect(parseRouteUserId('')).toBeNull();
     expect(parseRouteUserId(undefined)).toBeNull();
-  });
-});
-
-describe('idBucket', () => {
-  it('стабилен и укладывается в 0..n-1', () => {
-    const codes = ['abcdefgh', 'ghjkmnpq', 'qrsabcde', 'mnpqrsab'];
-    for (const c of codes) {
-      expect(idBucket(c, 6)).toBe(idBucket(c, 6));
-      expect(idBucket(c, 6)).toBeGreaterThanOrEqual(0);
-      expect(idBucket(c, 6)).toBeLessThan(6);
-    }
-  });
-
-  it('разные коды раскладываются не в одну корзину', () => {
-    const buckets = new Set(
-      ['abcdefgh', 'ghjkmnpq', 'qrsabcde', 'mnpqrsab', 'hjkmnpqr'].map((c) =>
-        idBucket(c, 6),
-      ),
-    );
-    expect(buckets.size).toBeGreaterThan(1);
   });
 });
