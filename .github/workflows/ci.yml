@@ -263,6 +263,8 @@ jobs:
       # Один маршрут — один контроллер (аудит: найдены живые дубли маршрутов
       # с разъехавшейся privacy-логикой).
       - run: node scripts/check-route-collisions.mjs
+      # Два каталога src/ не импортируют друг друга; долг — только убывает.
+      - run: node scripts/check-src-directions.mjs
       # Правило №6 CLAUDE.md: новый эндпоинт = DTO с class-validator.
       # ValidationPipe({ whitelist: true }) валидирует тело запроса рефлексией
       # класса — у `@Body() dto: SomeInterface`/`Record<...>` этой рефлексии в

@@ -75,6 +75,7 @@ scripts/persistent-throttle-baseline.json merge=ratchet-min
 scripts/undo-parity-baseline.json merge=ratchet-min
 scripts/raw-sql-live-baseline.json        merge=ratchet-min
 scripts/spec-load-in-test-baseline.json   merge=ratchet-min
+scripts/src-directions-baseline.json      merge=ratchet-min
 scripts/recorded-fixtures-baseline.json   merge=ratchet-min
 scripts/repo-secrets-baseline.json        merge=ratchet-min
 scripts/unwatched-code-baseline.json      merge=ratchet-min

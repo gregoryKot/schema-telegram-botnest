@@ -68,6 +68,7 @@ privacy-проверка `therapistShareCards`) и ~20 мёртвых файло
 -->
 - **`scripts/check-route-collisions.mjs`** (CI): один маршрут — один
   контроллер, второй регистрант = мёртвый код с расползающейся логикой.
+- **`scripts/check-src-directions.mjs`** (CI): два каталога `src/` не импортируют друг друга — накопленные пары только убывают (`--list`, `--update`).
 - **`scripts/check-jscpd-ratchet.mjs`** (CI): счётчик дублированных строк
   (≥70 токенов) не растёт. Повторяешь блок — выноси в модуль/хук.
 - **`scripts/check-dead-files.mjs`** (CI, джоба `checks`): у каждого файла
