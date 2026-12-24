@@ -8,7 +8,7 @@
 // использует matchMedia напрямую в теле компонента, не в эффекте).
 import { vi } from 'vitest';
 import { PHONE_MEDIA } from '../utils/phoneLayout';
-import { render, fireEvent, screen, type RenderResult } from '@testing-library/react';
+import { render, fireEvent, type RenderResult } from '@testing-library/react';
 import { ReactFlowProvider } from '@xyflow/react';
 import type { ReactElement } from 'react';
 
@@ -32,18 +32,9 @@ export function renderWithFlow(ui: ReactElement): RenderResult {
   return render(<ReactFlowProvider>{ui}</ReactFlowProvider>);
 }
 
-// Кнопки тулбара карты режимов (TbBtn) не имеют title/aria-label на самой
-// <button> — подсказка рендерится отдельным элементом только по hover
-// (см. modeMap/ToolbarControls.tsx). Обычный getByTitle/getByRole тут не
-// работает — наводим курсор на каждую кнопку, пока не найдём ту, что
-// показывает нужный текст подсказки, и кликаем по ней.
+// Кнопка тулбара карты режимов (TbBtn) по имени: подсказка появляется с задержкой, имя — в aria-label.
 export function clickToolbarButton(container: HTMLElement, label: string): void {
-  const buttons = Array.from(container.querySelectorAll('button'));
-  for (const btn of buttons) {
-    fireEvent.mouseEnter(btn);
-    const found = screen.queryByText(label);
-    fireEvent.mouseLeave(btn);
-    if (found) { fireEvent.click(btn); return; }
-  }
-  throw new Error(`toolbar-кнопка не найдена по подсказке: "${label}"`);
+  const btn = Array.from(container.querySelectorAll('button')).find((b) => b.getAttribute('aria-label') === label);
+  if (!btn || btn.disabled) throw new Error(`toolbar-кнопка не найдена или отключена: "${label}"`);
+  fireEvent.click(btn);
 }
