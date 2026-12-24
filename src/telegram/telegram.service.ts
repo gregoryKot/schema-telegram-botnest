@@ -6,10 +6,8 @@ import {
   Optional,
   Logger,
 } from '@nestjs/common';
-import { Telegraf, Context, Markup } from 'telegraf';
-import { failCallback } from './callback-failure';
-import { openDiaryButton } from '../notification/notification.buttons';
-import { TELEGRAF_BOT, DONATE_URL } from './telegram.constants';
+import { Telegraf, Context } from 'telegraf';
+import { TELEGRAF_BOT } from './telegram.constants';
 import { BotService } from '../bot/bot.service';
 import { BotAnalyticsService } from '../bot/bot.analytics.service';
 import { AccountService } from '../bot/account.service';
@@ -17,49 +15,22 @@ import { PairsService } from '../bot/pairs.service';
 import { PracticesService } from '../bot/practices.service';
 import { NotificationService } from '../notification/notification.service';
 import { AnalyticsService } from '../analytics/analytics.service';
-import { parseSourceSlug } from './start-source';
-import { readStartPayload } from './start-payload';
-import { sendStartWelcome } from './telegram.start-welcome';
-import {
-  ADDRESS_PROMPT,
-  addressAckWelcome,
-  CONSENT_TEXT,
-  WELCOME_TEXT,
-} from './telegram.consent-text';
-import {
-  handlePairStart,
-  PAIR_PREFIX,
-  type PairStartDeps,
-} from './telegram.pair-start';
-import {
-  buildAddressKeyboard,
-  buildConsentKeyboard,
-  buildWelcomeKeyboard,
-} from './telegram.keyboards';
+import { type PairStartDeps } from './telegram.pair-start';
+import { buildWelcomeKeyboard } from './telegram.keyboards';
 // Ре-экспорт: telegram.notify-actions.service импортирует клавиатуру отсюда.
 export { buildWelcomeKeyboard };
-import { isLoginPayload, loginClosedText } from './login-payload';
-import { isLinkPayload } from './link-payload';
 import { TelegramLinkService } from './telegram.link.service';
-import { snoozeReminder, snoozeFailText } from './telegram.snooze';
 import { setupBotMenu } from './telegram.menu-setup';
 import { adminChat, sendAdminDm } from './admin-notify';
 import { BotLauncher } from './telegram.launch';
-import { t, AddressForm } from '../notification/address-form';
-import {
-  CABINET_KEYBOARD,
-  acceptRetryText,
-  resolveForm,
-} from './telegram.reply-helpers';
-import { resumePendingPair } from './telegram.pair-resume';
+import { resolveForm } from './telegram.reply-helpers';
 import { registerFreeText } from './telegram.free-text';
+import { registerStartCommand } from './telegram.start-command';
+import { registerInfoCommands } from './telegram.info-commands';
+import { registerConsentActions } from './telegram.consent-actions';
+import { registerReminderActions } from './telegram.reminder-actions';
 
 export { WELCOME_TEXT } from './telegram.consent-text';
-
-// Запасные ответы команд на сбой: без кнопки и без формы обращения из БД.
-const DONATE_FALLBACK = `💛 <b>Поддержать SchemeHappens</b>\n\n${DONATE_URL}`;
-const THERAPIST_FALLBACK =
-  '🩺 Заявка на роль психолога подаётся в приложении «Всё по схеме»: Настройки → «Стать специалистом» → «Я психолог — подать заявку».';
 
 @Injectable()
 export class TelegramService implements OnModuleInit, OnModuleDestroy {
@@ -140,278 +111,26 @@ export class TelegramService implements OnModuleInit, OnModuleDestroy {
       return;
     }
 
-    this.bot.command('start', async (ctx) => {
-      try {
-        const rawId = ctx.from?.id;
-        if (!rawId) return;
-        // Канонический номер, не сырой telegramId: после слияния данные лежат
-        // под веб-номером, по сырому registerUser завёл бы второй, пустой аккаунт.
-        const userId = await this.accountService.canonicalUserId(rawId);
-        const existingSettings = await this.botService.getUserSettings(userId);
-        const isReturning = !!existingSettings;
-        await this.accountService.registerUser(userId, ctx.from?.first_name);
-        const payload = readStartPayload(ctx);
-        // Атрибуция посева (src_<slug>) — раз, при первом касании нового юзера,
-        // ДО гейта согласия (видна конверсия в согласие); isReturning считан выше.
-        const sourceSlug = parseSourceSlug(payload);
-        if (sourceSlug && !isReturning) {
-          void this.analyticsEvents.track(userId, 'signup_source', {
-            src: sourceSlug,
-          });
-        }
-        // Прежняя ссылка «Войти через Telegram» (вход на сайт убран 2026-11):
-        // говорим, куда идти, и продолжаем обычный /start с кнопкой приложения.
-        if (isLoginPayload(payload)) {
-          await ctx.reply(loginClosedText(await this.form(rawId)));
-        }
-        // Объединение идёт ДО гейта согласия: человек ждёт
-        // подтверждения на другом экране, и упереться здесь в соглашение
-        // значит оставить тот экран висеть.
-        if (isLinkPayload(payload)) {
-          await this.linkService.handleStart(ctx, payload!, rawId);
-          return;
-        }
-        if (payload?.startsWith(PAIR_PREFIX)) {
-          await handlePairStart(this.pairDeps(), ctx, payload, rawId, userId);
-          return;
-        }
-        await sendStartWelcome(
-          {
-            botService: this.botService,
-            analyticsService: this.analyticsService,
-          },
-          ctx,
-          userId,
-          existingSettings,
-        );
-      } catch (err) {
-        this.logger.error('start command failed', err);
-        await ctx
-          .reply(
-            'Что-то пошло не так. Кнопка ниже откроет «Всё по схеме» ещё раз.',
-            CABINET_KEYBOARD,
-          )
-          .catch(() => null);
-      }
+    const bot = this.bot;
+    const form = (rawId: number | undefined) => this.form(rawId);
+    const pairDeps = () => this.pairDeps();
+    registerStartCommand(bot, this.logger, {
+      botService: this.botService,
+      analyticsService: this.analyticsService,
+      accountService: this.accountService,
+      analyticsEvents: this.analyticsEvents,
+      linkService: this.linkService,
+      form,
+      pairDeps,
     });
-
-    this.bot.command('ping', async (ctx) => {
-      try {
-        await ctx.reply('OK');
-      } catch (err) {
-        this.logger.error('ping command failed', err);
-        // Весь ответ — этот reply: повтор доходит чаще, чем молчание.
-        await ctx.reply('OK').catch(() => null);
-      }
+    registerInfoCommands(bot, this.logger, { form });
+    registerConsentActions(bot, this.logger, {
+      botService: this.botService,
+      accountService: this.accountService,
+      pairDeps,
     });
-
-    // Подписка скрыта до запуска рекуррентов Robokassa: пока только разовый донат.
-    this.bot.command('subscribe', async (ctx) => {
-      try {
-        await ctx.reply(
-          '💛 <b>Поддержать SchemeHappens</b>\n\n' +
-            'Приложение бесплатное. Если оно полезно — можно поддержать проект разовым донатом.',
-          {
-            parse_mode: 'HTML',
-            reply_markup: {
-              inline_keyboard: [[{ text: 'Разовый донат', url: DONATE_URL }]],
-            },
-          },
-        );
-      } catch (err) {
-        this.logger.error('subscribe command failed', err);
-        await ctx
-          .reply(DONATE_FALLBACK, { parse_mode: 'HTML' })
-          .catch(() => null);
-      }
-    });
-
-    this.bot.command('donate', async (ctx) => {
-      try {
-        const form = await this.form(ctx.from?.id);
-        const text =
-          '💛 <b>Поддержать SchemeHappens</b>\n\n' +
-          t(
-            form,
-            'Приложение бесплатное и без рекламы. Если оно тебе помогает — поддержи проект любой суммой. Спасибо 🙏',
-            'Приложение бесплатное и без рекламы. Если оно вам помогает — поддержите проект любой суммой. Спасибо 🙏',
-          );
-        await ctx.reply(text, {
-          parse_mode: 'HTML',
-          reply_markup: {
-            inline_keyboard: [
-              [{ text: '💛 Поддержать проект', url: DONATE_URL }],
-            ],
-          },
-        });
-      } catch (err) {
-        // Кнопка отклонена — всё равно даём рабочую ссылку текстом.
-        this.logger.error('donate command failed', err);
-        await ctx
-          .reply(DONATE_FALLBACK, { parse_mode: 'HTML' })
-          .catch(() => null);
-      }
-    });
-
-    this.bot.action('cancel', async (ctx) => {
-      try {
-        await ctx.answerCbQuery();
-        await ctx.deleteMessage();
-      } catch (err) {
-        this.logger.error('cancel action failed', err);
-      }
-    });
-
-    this.bot.action('back:welcome', async (ctx) => {
-      try {
-        await ctx.answerCbQuery();
-        try {
-          await ctx.editMessageText(WELCOME_TEXT, buildWelcomeKeyboard());
-        } catch {
-          await ctx.reply(WELCOME_TEXT, buildWelcomeKeyboard());
-        }
-      } catch (err) {
-        this.logger.error('back:welcome action failed', err);
-      }
-    });
-
-    // Шаг после согласия на ПДн: 18+ и форма обращения. Согласия кнопка не
-    // даёт — без него (легаси-экран «Принять — на ты») снова экран согласия.
-    this.bot.action(/^accept:(ty|vy)$/, async (ctx) => {
-      try {
-        await ctx.answerCbQuery(); // без текста: итог — приветствие ниже
-        const rawId = ctx.from?.id;
-        if (!rawId) return;
-        const form = (ctx.match as RegExpMatchArray)[1] as AddressForm;
-        const userId = await this.accountService.canonicalUserId(rawId);
-        if (!(await this.botService.hasAcceptedDisclaimer(userId))) {
-          const kb = buildConsentKeyboard();
-          await ctx
-            .editMessageText(CONSENT_TEXT, kb)
-            .catch(() => ctx.reply(CONSENT_TEXT, kb));
-          return;
-        }
-        await this.botService.updateUserSettings(userId, {
-          addressForm: form,
-        });
-        if (await resumePendingPair(this.pairDeps(), ctx, rawId)) return;
-        const text = addressAckWelcome(form);
-        try {
-          await ctx.editMessageText(text, buildWelcomeKeyboard());
-        } catch {
-          await ctx.reply(text, buildWelcomeKeyboard());
-        }
-      } catch (err) {
-        this.logger.error('accept action failed', err);
-        // Форма — из callback_data (ctx.match вне try); новым сообщением: кнопки целы.
-        const form = (ctx.match as RegExpMatchArray | undefined)?.[1] as
-          AddressForm | undefined;
-        await ctx.reply(acceptRetryText(form)).catch(() => null);
-      }
-    });
-
-    // Согласие на ПДн — отдельная кнопка (ч. 1 ст. 9 152-ФЗ); accept_consent —
-    // легаси старых сообщений. Пару подхватит accept:(ty|vy) после 18+ и формы.
-    this.bot.action(/^(consent:accept|accept_consent)$/, async (ctx) => {
-      try {
-        await ctx.answerCbQuery(); // без текста: итог — следующий шаг ниже
-        const rawId = ctx.from?.id;
-        if (rawId) {
-          const userId = await this.accountService.canonicalUserId(rawId);
-          await this.botService.acceptDisclaimer(userId);
-        }
-        const kb = buildAddressKeyboard('accept');
-        try {
-          await ctx.editMessageText(ADDRESS_PROMPT, kb);
-        } catch {
-          await ctx.reply(ADDRESS_PROMPT, kb);
-        }
-      } catch (err) {
-        this.logger.error('consent:accept action failed', err);
-        // Форма ещё не выбрана — «ты», как весь флоу до выбора; кнопка остаётся.
-        await ctx.reply(acceptRetryText()).catch(() => null);
-      }
-    });
-
-    this.bot.action('snooze_reminder', async (ctx) => {
-      try {
-        await ctx.answerCbQuery(); // без текста: итог — время в сообщении
-        const rawId = ctx.from?.id;
-        if (rawId) await snoozeReminder(this.snoozeDeps(), ctx, rawId);
-        else await ctx.editMessageReplyMarkup(undefined).catch(() => null);
-      } catch (err) {
-        this.logger.error('snooze_reminder action failed', err);
-        await ctx.reply(snoozeFailText(err)).catch(() => null);
-      }
-    });
-
-    // Кнопки «Сделано / Не получилось» (plan_done:<id>, plan_skip:<id>) из старых
-    // сообщений: ответ о практике через Telegram больше не принимаем — отметка
-    // в приложении (РКН, #1135).
-    this.bot.action(/^plan_(done|skip):(\d+)$/, async (ctx) => {
-      try {
-        await ctx.answerCbQuery('Отметить можно в приложении');
-        await ctx
-          .editMessageReplyMarkup(
-            Markup.inlineKeyboard([[openDiaryButton]]).reply_markup,
-          )
-          .catch(() => null);
-      } catch (err) {
-        await failCallback(this.logger, ctx, 'plan checkin', err);
-      }
-    });
-
-    this.bot.command('therapist', async (ctx) => {
-      // DEPRECATED: was `/therapist <THERAPIST_CODE>` — bypassed the new
-      // admin-approval flow. Redirect users to the app's settings form.
-      try {
-        const form = await this.form(ctx.from?.id);
-        await ctx.reply(
-          t(
-            form,
-            '🩺 Заявка на роль психолога подаётся в настройках приложения:\n' +
-              'Открой приложение в Telegram → Настройки → «Стать специалистом» → «Я психолог — подать заявку» и заполни форму.\n' +
-              'Администратор проверит заявку — решение придёт в этот чат.',
-            '🩺 Заявка на роль психолога подаётся в настройках приложения:\n' +
-              'Откройте приложение в Telegram → Настройки → «Стать специалистом» → «Я психолог — подать заявку» и заполните форму.\n' +
-              'Администратор проверит заявку — решение придёт в этот чат.',
-          ),
-        );
-      } catch (err) {
-        this.logger.error('therapist command failed', err);
-        await ctx.reply(THERAPIST_FALLBACK).catch(() => null);
-      }
-    });
-
-    this.bot.command('about', async (ctx) => {
-      const text = [
-        '🧠 <b>Всё по схеме</b>',
-        '',
-        'Инструмент самопознания на основе схема-терапии: трекер потребностей, дневники схем и режимов, тесты, практики и пространство для работы с терапевтом.',
-        '',
-        '<b>Об авторе</b>',
-        'Канал о схема-терапии — @SchemeHappens',
-        'Записаться на сессию — @kotlarewski',
-        '',
-        'Приложение бесплатное 💛 Поддержать проект можно донатом ниже.',
-      ].join('\n');
-      try {
-        await ctx.reply(text, {
-          parse_mode: 'HTML',
-          reply_markup: {
-            inline_keyboard: [
-              [{ text: '💛 Поддержать проект', url: DONATE_URL }],
-            ],
-          },
-        });
-      } catch (err) {
-        // If the donate button URL is rejected, still show the info (with a
-        // plain-text donate link) rather than a bare error.
-        this.logger.error('about command failed', err);
-        await ctx
-          .reply(`${text}\n\n💛 ${DONATE_URL}`, { parse_mode: 'HTML' })
-          .catch(() => null);
-      }
+    registerReminderActions(bot, this.logger, {
+      snoozeDeps: () => this.snoozeDeps(),
     });
 
     const { accountService, botService, analyticsEvents } = this;

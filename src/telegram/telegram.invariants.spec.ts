@@ -138,8 +138,8 @@ function catchWithoutOutcome(body: string): boolean {
 // сообщение, а «попробовать ещё раз» упрётся в тот же отказ. Список может
 // только сокращаться; новую кнопку сюда не добавлять.
 const NO_OUTCOME_ALLOWLIST = [
-  "telegram.service.ts:action:'cancel'",
-  "telegram.service.ts:action:'back:welcome'",
+  "telegram.consent-actions.ts:action:'cancel'",
+  "telegram.consent-actions.ts:action:'back:welcome'",
 ];
 
 describe('Telegram-хендлеры ↔ правило CLAUDE.md «Обработка ошибок»', () => {
@@ -166,7 +166,8 @@ describe('Telegram-хендлеры ↔ правило CLAUDE.md «Обрабо�
 
   // Сервисные свойства класса, обращение к которым — это поход в БД/внешний
   // сервис (имя оканчивается на "Service" или это сам this.prisma).
-  const DB_CALL_RE = /await\s+this\.(\w*[Ss]ervice|prisma)\.[\w]+\(/;
+  const DB_CALL_RE =
+    /await\s+(?:(?:this|deps)\.)?(\w*[Ss]ervice|prisma)\.[\w]+\(/;
 
   it('в каждом bot.action(...) answerCbQuery вызывается ДО первого обращения к БД/сервису', () => {
     const violations = allHandlers
@@ -251,7 +252,7 @@ describe('Telegram-хендлеры ↔ правило CLAUDE.md «Обрабо�
   it('sanity: парсер видит команды и хендлеры, зарегистрированные функцией с ботом в параметре', () => {
     const keys = allHandlers.map(handlerKey);
     expect(keys).toContain("stats-command.ts:command:'stats'");
-    expect(keys).toContain("telegram.service.ts:command:'ping'");
+    expect(keys).toContain("telegram.info-commands.ts:command:'ping'");
     expect(keys).toContain("telegram.admin.service.ts:command:'testdonate'");
   });
 
