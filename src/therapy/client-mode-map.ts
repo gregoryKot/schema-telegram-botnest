@@ -13,6 +13,7 @@ import {
 } from './concept-need-links';
 import { withoutPairIds } from './pair-ids';
 import { ModeMapDeniedError } from './therapy-errors';
+import { isObj, type Obj } from './is-obj';
 
 /** Оценки одной потребности на карте клиента: без заметок листа. */
 export interface ClientNeedRating {
@@ -27,9 +28,6 @@ export const clientNeedRatings = (
   links
     .filter((l) => Object.keys(l.ratings).length > 0)
     .map((l) => ({ needId: l.needId, ratings: { ...l.ratings } }));
-
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null;
 
 /** Узел-колесо: тот же признак, что на сайте (`!!data.wheel`). */
 const isWheelNode = (node: unknown): node is Obj & { data: Obj } =>

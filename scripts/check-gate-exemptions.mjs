@@ -23,6 +23,7 @@
 import { readFileSync, readdirSync, statSync } from 'fs';
 import { join, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { escapeRe } from './escape-re.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const SCRIPTS_DIR = join(ROOT, 'scripts');
@@ -163,7 +164,6 @@ function walkTsFiles(dir, acc = []) {
   return acc;
 }
 
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Тест «упоминает список по имени», если он либо зовёт load*(file, name)
 // из pattern-loader.ts (принятая идиома — см. loadRegexList/loadStringList/

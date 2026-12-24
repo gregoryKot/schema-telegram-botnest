@@ -1,5 +1,6 @@
 // Прогресс стрик-задачи — общий для обоих фронтендов (правило №3).
 import type { UserTask } from '../apiTypes';
+import { pluralRu } from '../utils/pluralRu';
 
 export interface TaskProgress {
   progress: number;
@@ -29,7 +30,6 @@ export function computeTaskProgress(task: UserTask): TaskProgress | null {
 export function taskProgressLabel(task: UserTask): string | null {
   const p = computeTaskProgress(task);
   if (!p || task.progress === undefined) return null;
-  const n = p.target % 100;
-  const days = n % 10 === 1 && n !== 11 ? 'дня' : 'дней';
+  const days = pluralRu(p.target, 'дня', 'дней', 'дней');
   return `${p.progress} из ${p.target} ${days}`;
 }

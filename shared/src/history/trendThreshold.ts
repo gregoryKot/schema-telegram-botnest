@@ -3,7 +3,7 @@
 export const TREND_MIN_RATINGS = 2;
 export const TREND_STEP = 0.5;
 
-const avg = (xs: number[]): number => xs.reduce((s, v) => s + v, 0) / xs.length;
+export const avg = (xs: number[]) => xs.reduce((s, v) => s + v, 0) / xs.length;
 
 /**
  * Разница для тренда по оценкам (> 0, от нового к старому). С прошлой неделей — если в обеих

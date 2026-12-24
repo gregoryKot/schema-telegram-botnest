@@ -1,11 +1,8 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { NEED_IDS } from './bot.service';
-import { TREND_MIN_RATINGS } from '../utils/trend-threshold';
+import { avg, TREND_MIN_RATINGS } from '../utils/trend-threshold';
 
 type RatingRow = { date: string; needId: string; value: number };
-
-const avg = (rows: RatingRow[]) =>
-  rows.reduce((s, r) => s + r.value, 0) / rows.length;
 
 // «Рост»: по какой-то потребности среднее последних 7 дней выше предыдущих 7
 // на 3 балла и больше. last14 — даты от сегодня назад.
@@ -19,7 +16,7 @@ export function growthInWindow(rows: RatingRow[], last14: string[]): boolean {
     return (
       recent.length >= TREND_MIN_RATINGS &&
       older.length >= TREND_MIN_RATINGS &&
-      avg(recent) - avg(older) >= 3
+      avg(recent.map((r) => r.value)) - avg(older.map((r) => r.value)) >= 3
     );
   });
 }
