@@ -10,7 +10,7 @@ import {
   type SearchSnapshot,
   type SearchSource,
 } from '../search-console/search-console.types';
-import { formatSearchEngines } from './search-engines-metrics.format';
+import { formatSearchEngines } from '../bot/search-engines-metrics.format';
 
 /** Битый или чужой JSON — как будто снимка нет. */
 export function parseSnapshot(

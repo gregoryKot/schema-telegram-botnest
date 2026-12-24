@@ -2,7 +2,7 @@
 // Сценарий — вызов РЕАЛЬНОГО сервиса, а не SQL-строка: что уйдёт в базу,
 // решает код прода, пишет это драйвер (record-sql.ts) — новый запрос внутри
 // измеряемого пути попадает под гейт сам, регистрировать его не нужно.
-import { BotAdminStatsService } from '../../src/bot/bot.admin-stats.service';
+import { BotAdminStatsService } from '../../src/stats/bot.admin-stats.service';
 import { BLOCK_FAILED_MARK } from '../../src/bot/stats-settle';
 import { BotAnalyticsService } from '../../src/bot/bot.analytics.service';
 import { BotClientOverviewService } from '../../src/bot/bot.client-overview.service';

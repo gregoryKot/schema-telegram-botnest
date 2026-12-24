@@ -11,8 +11,8 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { BotAdminStatsService } from '../src/bot/bot.admin-stats.service';
-import { StatsReportService } from '../src/bot/stats-report.service';
+import { BotAdminStatsService } from '../src/stats/bot.admin-stats.service';
+import { StatsReportService } from '../src/stats/stats-report.service';
 import { BLOCK_FAILED_MARK } from '../src/bot/stats-settle';
 import { buildStatsReport } from './e2e-support/stats-report.factory';
 import { countYsqFunnel } from '../src/bot/ysq-funnel-metrics';

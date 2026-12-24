@@ -5,6 +5,7 @@ paths:
   - "webapp/index.html"
   - "webapp/public/llms.txt"
   - "src/bot/**"
+  - "src/stats/**"
   - "src/telegram/**"
   - "src/notification/**"
   - "src/channel/**"

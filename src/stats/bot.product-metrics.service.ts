@@ -1,20 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { formatProductMetrics, ProductMetrics } from './product-metrics.format';
-import { countCrisis } from './crisis-metrics';
-import { countYsqFunnel } from './ysq-funnel-metrics';
-import { formatQuizMetrics } from './quiz-metrics.format';
-import { QuizMetricsService } from './quiz-metrics.service';
-import { formatPracticeLinkMetrics } from './practice-link-metrics.format';
-import { PracticeLinkMetricsService } from './practice-link-metrics.service';
-import { formatLinksPageMetrics } from './links-page-metrics.format';
-import { LinksPageMetricsService } from './links-page-metrics.service';
-import { formatPracticeMetrics } from './practice-metrics.format';
-import { PracticeMetricsService } from './practice-metrics.service';
-import { formatCaseMetrics } from './case-metrics.format';
-import { selfMapBlocks } from './weekly-repeat-metrics.service';
-import { CaseMetricsService } from './case-metrics.service';
+import {
+  formatProductMetrics,
+  ProductMetrics,
+} from '../bot/product-metrics.format';
+import { countCrisis } from '../bot/crisis-metrics';
+import { countYsqFunnel } from '../bot/ysq-funnel-metrics';
+import { formatQuizMetrics } from '../bot/quiz-metrics.format';
+import { QuizMetricsService } from '../bot/quiz-metrics.service';
+import { formatPracticeLinkMetrics } from '../bot/practice-link-metrics.format';
+import { PracticeLinkMetricsService } from '../bot/practice-link-metrics.service';
+import { formatLinksPageMetrics } from '../bot/links-page-metrics.format';
+import { LinksPageMetricsService } from '../bot/links-page-metrics.service';
+import { formatPracticeMetrics } from '../bot/practice-metrics.format';
+import { PracticeMetricsService } from '../bot/practice-metrics.service';
+import { formatCaseMetrics } from '../bot/case-metrics.format';
+import { selfMapBlocks } from '../bot/weekly-repeat-metrics.service';
+import { CaseMetricsService } from '../bot/case-metrics.service';
 import {
   ONBOARDING_STEPS,
   SITE_INSTALL_SURFACES,

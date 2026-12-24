@@ -12,7 +12,7 @@ import {
   formatCrawlerMetrics,
   type CrawlerBotSummary,
   type CrawlerMetrics,
-} from './crawler-metrics.format';
+} from '../bot/crawler-metrics.format';
 
 /** Ответ GET /api/analytics/admin/crawlers; копия — shared/src/analytics/crawlers.ts
  *  (сверка — crawler-metrics.parity.spec.ts). */

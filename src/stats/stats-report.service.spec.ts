@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { StatsReportService } from './stats-report.service';
-import { BLOCK_FAILED_MARK } from './stats-settle';
+import { BLOCK_FAILED_MARK } from '../bot/stats-settle';
 import { selfCheckState } from '../infra/self-check/state';
 
 describe('StatsReportService.render', () => {

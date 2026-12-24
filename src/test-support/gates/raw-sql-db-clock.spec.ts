@@ -98,7 +98,7 @@ describe('сырой SQL не читает часы сервера БД', () => 
       )
       .map((f) => relative(SRC, f).split(sep).join('/'));
     expect(withRaw).toEqual(
-      expect.arrayContaining(['bot/bot.admin-stats.service.ts']),
+      expect.arrayContaining(['stats/bot.admin-stats.service.ts']),
     );
   });
 

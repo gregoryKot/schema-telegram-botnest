@@ -4,8 +4,8 @@ import { settleBlocks } from '../bot/stats-settle';
 import { formatPoolStatus } from '../bot/healthy-adult.pool-alert';
 import { infraBlocks } from '../bot/stats-infra-blocks';
 import { POOL_BLOCK_NAME } from '../bot/stats-sections';
-import type { BotAdminStatsService } from '../bot/bot.admin-stats.service';
-import type { StatsReportService } from '../bot/stats-report.service';
+import type { BotAdminStatsService } from '../stats/bot.admin-stats.service';
+import type { StatsReportService } from '../stats/stats-report.service';
 import type { HealthyAdultService } from '../bot/healthy-adult.service';
 
 export interface StatsDeps {

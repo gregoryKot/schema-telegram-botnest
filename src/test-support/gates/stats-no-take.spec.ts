@@ -7,7 +7,7 @@
 //
 // Класс живёт не в одном файле: «страховка от роста таблицы» через take
 // выглядит заботливо и переезжает копией в соседний блок. Поэтому пин
-// смотрит на все файлы отчёта — src/bot/*metrics*, *stats*, stats-report* —
+// смотрит на все файлы отчёта — src/{stats,bot}/*metrics*, *stats*, stats-report* —
 // и на обзор клиентов терапевта (src/bot/bot.client-overview.service.ts: до
 // 2026-11 стрик там резал тот же `distinct + take: 5000`), и краснеет на:
 //   - `distinct` вместе с `take` в одном вызове: счёт по обрезанному
@@ -21,10 +21,12 @@ import * as ts from 'typescript';
 import { collectSourceFiles } from '../../security/collect-source-files';
 
 const SRC = join(__dirname, '..', '..');
-const REPORT_FILE = /^bot\/[^/]*(metrics|stats|client-overview)[^/]*\.ts$/;
+const REPORT_FILE =
+  /^(stats|bot)\/[^/]*(metrics|stats|client-overview)[^/]*\.ts$/;
 
 function reportFiles(): string[] {
-  return collectSourceFiles(join(SRC, 'bot'))
+  return ['stats', 'bot']
+    .flatMap((dir) => collectSourceFiles(join(SRC, dir)))
     .map((f) => relative(SRC, f).split(sep).join('/'))
     .filter((f) => REPORT_FILE.test(f));
 }
@@ -75,9 +77,9 @@ describe('отчёт /stats не считает по обрезанной выб
     const files = reportFiles();
     expect(files).toEqual(
       expect.arrayContaining([
-        'bot/bot.admin-stats.service.ts',
-        'bot/bot.product-metrics.service.ts',
-        'bot/stats-report.service.ts',
+        'stats/bot.admin-stats.service.ts',
+        'stats/bot.product-metrics.service.ts',
+        'stats/stats-report.service.ts',
         'bot/bot.client-overview.service.ts',
       ]),
     );
