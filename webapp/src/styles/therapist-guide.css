@@ -134,13 +134,13 @@
 /* «Про клиента» (#1484, marks/GuideSectionMark.tsx): тап по разделу подсвечивает его, рядом кнопка;
    отмеченный клиенту раздел (справочник из карточки) — с полосой акцента и именем. */
 .gd-mark-title { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
-.gd-picked, .gd-marked { border-radius: 12px; box-shadow: 0 0 0 8px var(--paper-tint); background: var(--paper-tint); }
+.gd-picked, .gd-marked { border-radius: var(--r-12); box-shadow: 0 0 0 8px var(--paper-tint); background: var(--paper-tint); }
 .gd-marked { border-left: 3px solid var(--accent); padding-left: 10px; }
 .gd-mark-row { display: flex; flex-direction: column; gap: 8px; }
 .gd-mark-who { font-size: 0.875rem; font-weight: 600; color: var(--accent); }
 .gd-mark-toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 400;
-  padding: 10px 16px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 0.9375rem;
+  padding: 10px 16px; border-radius: var(--r-12); background: var(--text); color: var(--bg); font-size: 0.9375rem;
 }
 /* «Про клиента» для выделенного текста (marks/GuideSelectionBar.tsx): у нижнего края, не рядом с системным меню выделения. */
 .gd-sel-bar { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 395; }
@@ -199,6 +199,6 @@
 .ds-link.gd-clients-remove:hover { color: var(--text); }
 .gd-for-client { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: var(--r-12); background: var(--paper-sunk); color: var(--text-sub); font-size: 0.875rem; line-height: 1.4; }
 .gd-for-client-name { color: var(--text); font-weight: 600; }
-.gd-client-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 8px; background: var(--paper-sunk); color: var(--text-sub); font-size: 0.75rem; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
+.gd-client-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: var(--r-8); background: var(--paper-sunk); color: var(--text-sub); font-size: 0.75rem; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
 .gd-concept-block { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 .gd-concept-block > .ds-sub { margin: 0; }

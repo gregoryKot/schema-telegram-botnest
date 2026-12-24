@@ -15,7 +15,7 @@
   box-shadow: 0 0 0 3px var(--n-ring);
 }
 .mm2-n--rect { min-width: 110px; max-width: 260px; min-height: 40px; }
-.mm2-n--rect > .mm2-n-face { border-radius: 10px; padding: 10px 16px; }
+.mm2-n--rect > .mm2-n-face { border-radius: var(--r-10); padding: 10px 16px; }
 .mm2-n--circle { min-width: 118px; max-width: 200px; }
 .mm2-n--circle > .mm2-n-face { min-width: 118px; min-height: 118px; border-radius: 50%; padding: 20px 28px; }
 .mm2-n--pill { min-width: 130px; max-width: 220px; }
@@ -26,7 +26,7 @@
 .mm2-n--origin > .mm2-n-face { border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%; padding: 24px 30px; }
 /* Схема — слои: верхний лист уже нижнего и выглядывает над ним, как у знака схемы в палитре. */
 .mm2-n--schema { min-width: 190px; max-width: 250px; margin-top: 7px; }
-.mm2-n--schema > .mm2-n-face { border-radius: 8px; padding: 10px 16px; }
+.mm2-n--schema > .mm2-n-face { border-radius: var(--r-8); padding: 10px 16px; }
 .mm2-n--schema::before {
   content: ''; position: absolute; left: 16%; right: 16%; top: -7px; height: 14px; box-sizing: border-box;
   border-radius: 7px 7px 0 0; background: var(--n-shade); border: var(--n-sw) solid var(--n-line); border-bottom: 0;
@@ -95,7 +95,7 @@
 @container mm2c (max-width: 1099px) { .mm2-lane-bar { top: 116px; } }
 .mm2-lane-chips { display: flex; gap: 10px; align-items: center; pointer-events: all; }
 .mm2-lane-chip {
-  display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 14px; border: 0; border-radius: 12px; cursor: text;
+  display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 14px; border: 0; border-radius: var(--r-12); cursor: text;
   font: 600 0.78125rem var(--sans); color: var(--text); background: oklch(0.915 0.03 var(--h)); box-shadow: 0 0 0 1px var(--panel-line);
 }
 .mm2-lane-chip i { width: 7px; height: 7px; border-radius: 50%; background: oklch(0.66 0.09 var(--h)); }

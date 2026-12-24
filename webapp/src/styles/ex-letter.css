@@ -5,11 +5,11 @@
 .ex2-letter {
   --ex2-margin: color-mix(in srgb, var(--c-clay) 45%, transparent); --ex2-margin-x: 39px;
   position: relative; isolation: isolate; box-sizing: border-box; margin: 6px 6px 8px 2px;
-  padding: 22px 24px 20px 56px; border-radius: 16px;
+  padding: 22px 24px 20px 56px; border-radius: var(--r-16);
 }
 /* Белый лист (::after) и второй лист сирени под ним (::before): фон самого блока лёг бы под оба
    отрицательных слоя, поэтому лист — тоже слой. Поля — линия глины на листе. */
-.ex2-letter::before, .ex2-letter::after { content: ''; position: absolute; inset: 0; border-radius: 16px; }
+.ex2-letter::before, .ex2-letter::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-16); }
 .ex2-letter::before { z-index: -2; background: oklch(0.86 0.06 var(--h)); transform: translate(5px, 6px) rotate(1.2deg); }
 .ex2-letter::after {
   z-index: -1; background-color: var(--surface);

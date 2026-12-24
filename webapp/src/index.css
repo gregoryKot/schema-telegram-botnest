@@ -640,7 +640,7 @@ a { color: inherit; text-decoration: none; }
    сетки .main), на телефоне — вверху страницы. */
 .offline-banner {
   --h: 70; display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box;
-  margin: 12px 32px 0; padding: 8px 14px; border-radius: 12px;
+  margin: 12px 32px 0; padding: 8px 14px; border-radius: var(--r-12);
   font-size: 0.8125rem; line-height: 1.4; color: var(--text);
 }
 /* Чашка — на пластине тоном глубже соломы, под углом (как знак в полосе PaperOutcome и в углу окон входа):
@@ -915,7 +915,7 @@ html[data-reduce-motion="1"] .spinner { animation: spinner-pulse 1.6s ease-in-ou
 }
 /* Счётчик новых заданий терапевта (U2): строка «Задания» в «Ещё» и пункт «Ещё» сайдбара. */
 .new-badge {
-  display: inline-block; margin-left: 8px; min-width: 20px; padding: 0 6px; border-radius: 10px;
+  display: inline-block; margin-left: 8px; min-width: 20px; padding: 0 6px; border-radius: var(--r-10);
   background: var(--accent); color: var(--on-accent); font-size: 0.75rem; font-weight: 600;
   line-height: 1.25rem; text-align: center; vertical-align: 1px;
 }

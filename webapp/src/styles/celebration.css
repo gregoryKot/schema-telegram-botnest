@@ -14,7 +14,7 @@
 /* Наклейка: белый лист с тенью цвета бумаги под ним, чуть повёрнут, наезжает на край листа. */
 .sk-celebr-num {
   position: relative; z-index: 1; min-width: 84px; box-sizing: border-box; margin-top: -30px;
-  padding: 6px 20px 8px; border-radius: 16px; background: var(--surface); transform: rotate(-3deg);
+  padding: 6px 20px 8px; border-radius: var(--r-16); background: var(--surface); transform: rotate(-3deg);
   box-shadow: 0 0 0 1px var(--panel-line); font-size: 4rem; letter-spacing: -.02em; color: var(--text);
 }
 .sk-celebr-insight { padding-top: 12px; border-top: 1px solid var(--paper-sunk); font-size: 0.8125rem; }
