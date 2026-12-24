@@ -47,6 +47,7 @@
 ## В работе
 
 ## Следующее
+- ⬜ **Комментарии ведут в старые пути `src/bot/…` после переноса метрик в `src/stats`** — `src/analytics/*.constants.ts`, `shared/`, `scripts/merge-json-ratchet-rules.mjs`, `docs/ENV.md` (полный список — `grep -rn "src/bot/" ` по именам из `src/stats`).
 - ⬜ **«Ближайшая сессия» клиента: поздний ответ затирает свежий** — `webapp/src/components/booking/useClientBooking.ts`: `reload` без защиты от опоздавшего ответа (чтение кода).
 - ⬜ **precheck: ложный красный jscpd без `npm ci` в корне** — `scripts/check-jscpd-ratchet.mjs` берёт jscpd через `npx` (в чистом worktree насчитал 664 против 594).
 - ⬜ **browser-smoke: сценарий `a11y-nested-sheet` разово красный** — `e2e-browser/`; доказательство: PR #2586 — упал один раз, на следующем коммите зелёный.
@@ -143,7 +144,6 @@
 - ⬜ **Проверить, проверяет ли кто-то типы спеков бэкенда** — по чтению конфигов ts-jest идёт с `isolatedModules`, а `tsconfig.build.json` спеки исключает (~1500 файлов: `*.spec.ts`, `test/`, `test-support`, `e2e-browser`); запуском не подтверждено. Если да — джоба `tsc --noEmit` по спекам.
 - ⬜ **Касты без проверки и дубли union** — `decryptJson<T>` — каст без проверки; union-списки продублированы (`AddressForm` ×7, `NotifyChannel` ×4), у `ModeMapKind` нет теста-сверки; `switch` с проверкой `never` — 1 из 28.
 - 🔧 **Бэкенд не может импортировать `shared/`** — механизм есть: `rootDir` — корень репозитория, `src/` импортирует чистые модули `shared/src/**` относительным путём; сняты зеркала кризисной детекции и `CALENDAR_UNAVAILABLE`. Осталось: одноимённые типы ответов API и остальные sync/parity-спеки (`src/**/*.sync.spec.ts`, `*.parity.spec.ts`), 10 файлов `webapp/`, тянущих данные из `src/`; комментарии «бэкенд не импортирует shared» над оставшимися зеркалами (`src/booking/client-timezone.ts:7`, `src/bot/need-names.ts:1`, `src/therapy/kb-ids.ts:2` и др.) уходят вместе с ними.
-- 🔧 **`src/bot` — свалка: метрики `/stats`** — `src/stats/` и `StatsModule` заведены, пять сервисов отчёта переехали; остаток — остальные `*-metrics*` из `src/bot` (перенос готов, следующий PR), затем пути в комментариях.
 - ⬜ **Очередь подтверждений одного клиента может не уложиться в таймаут лока** — `src/booking/client-meeting-lock.ts`: ожидание входит в `statement_timeout` 30 с и 40 с транзакции; обрыв после создания комнаты Zoom оставит её без строки (найдено ревью, край).
 - ⬜ **Подписка: день списания не возвращается после короткого месяца** — `subscription.charges.ts` считает следующую дату от момента списания (31.01 → 28.02 → 28.03); «якорный» день оплаты — решение владельца; подписка выключена.
 - 🔧 **Поля `*Id` в `prisma/schema.prisma` без `@relation`** (PR #2620) — FK с каскадом получили `therapistId` у `TherapistNote`, `TherapyPlanItem`, `TherapyPath`, `ClientConceptualization`, `TherapistCustomMode`, `ModeMap`, плюс `EmailToken.userId` и `LoginTicket.approvedUserId`. FK невозможен: `clientId` у этих таблиц и `GuideMark`, `UserTask.userId` — у офлайн-клиента отрицательный id без строки `User`. Оставлены намеренно: `UserTask.assignedBy` (SetNull превратил бы задание терапевта в «своё»), `Subscription.userId` (SetNull обошёл бы защиту от списаний `subscription.owner-gone.ts`), Telegram-id и id внешних систем. Осталось: на проде посмотреть `SELECT conname FROM pg_constraint WHERE NOT convalidated` — FK из списка там значит, что в таблице есть строки без аккаунта.
@@ -246,6 +246,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **`src/bot` — свалка: метрики `/stats` в `src/stats`** — `StatsModule` поверх `BotModule`, файлы перенесены без изменения логики; разорвана пара `api <-> bot`.
 - ✅ **Мелкие хелперы в нескольких копиях** — склонение, `avg`, `clamp`, `pad`, `sleep`, `isObj`, `escapeRe` сведены к копии на сторону (бэк shared не импортирует; паритет склонения — `pluralParity.test.ts`). Оставлены копии с другой семантикой: `isObj` без массивов, `avg` с null/округлением.
 - ✅ **Нет гейта на направление зависимостей в `src/`** — `scripts/check-src-directions.mjs`: новая встречная пара каталогов краснит CI, 32 накопленные пары в бейслайне только убывают; тест — `src/test-support/gates/src-directions.spec.ts`.
 - ✅ **Маршруты без HTTP-смока (19)** — `NOT_YET_COVERED` пуст, потолок 0; смоки `test/account-routes`, `auth-2fa-unlink`, `auth-vk-oauth`, `therapy-routes` (фейк и живой Postgres). (#2638)

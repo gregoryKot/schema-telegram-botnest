@@ -2,7 +2,7 @@
 // /auth/confirm и чем кончилось. Тупик «код не найден» владелец нашёл руками —
 // брошенную сверку видно только по числам. Считаем открытия, а не людей.
 // Чистый форматтер, тест — включая пустую БД; язык без терминов.
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 
 export interface LoginConfirmMetrics {
   opened: number;

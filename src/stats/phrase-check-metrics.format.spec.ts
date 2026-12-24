@@ -6,7 +6,7 @@ import {
   PHRASE_MARK_LABELS,
   PhraseCheckMetrics,
 } from './phrase-check-metrics.format';
-import { PHRASE_MARK_IDS } from './phrase-check.constants';
+import { PHRASE_MARK_IDS } from '../bot/phrase-check.constants';
 
 const FULL: PhraseCheckMetrics = {
   checks30: 40,

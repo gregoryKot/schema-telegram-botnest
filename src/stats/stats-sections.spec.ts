@@ -1,6 +1,6 @@
 // Сверка (правило №4): разделы /stats ↔ реальные блоки отчёта. Новый блок
 // без раздела (или раздел с несуществующим блоком) красит этот тест.
-import { StatsReportService } from '../stats/stats-report.service';
+import { StatsReportService } from './stats-report.service';
 import { statsBlocks, type StatsBlockDeps } from './stats-report.blocks';
 import { infraBlocks } from './stats-infra-blocks';
 import {

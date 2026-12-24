@@ -10,7 +10,7 @@
 //
 // Язык простой: «поддержали проект», а не «donations: count=3 sum=1500».
 
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 export interface MoneySourceStats {
   /** Сколько раз реально заплатили. */
   paidCount: number;

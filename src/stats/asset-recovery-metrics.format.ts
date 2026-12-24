@@ -4,7 +4,7 @@
 // webapp/public/asset-recovery.js не считал никто — сколько выкладок задело
 // людей без последствий, было не видно. Событие — asset_recovered
 // (src/analytics/asset-recovery.constants.ts).
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 
 export interface AssetRecoveryMetrics {
   /** За неделю: стиль догрузился новым <link>. */

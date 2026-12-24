@@ -309,7 +309,7 @@ describe('merge-json-ratchet: слияние бейслайнов по сема�
 // min ставил одно из двух значений, и CI после слияния краснел «вырос» — рост
 // второй стороны терялся. Счётчик складывается: база плюс обе дельты.
 describe('merge-json-ratchet sum: счётчик, сдвинутый обеими сторонами, складывается', () => {
-  const STATS = 'src/bot/stats-sections.ts';
+  const STATS = 'src/stats/stats-sections.ts';
 
   it('обе стороны дописали в один файл — база плюс оба прироста', () => {
     const args = [
@@ -941,7 +941,7 @@ describe('настоящее .gitattributes: рост двух веток в fil
   const REPO = join(REAL_SCRIPTS, '..');
   const SIZES = 'scripts/file-size-baseline.json';
   const BUNDLE = 'scripts/bundle-size-baseline.json';
-  const STATS = 'src/bot/stats-sections.ts';
+  const STATS = 'src/stats/stats-sections.ts';
   const write = (tmp: string, rel: string, value: unknown) =>
     writeFileSync(join(tmp, rel), JSON.stringify(value, null, 2) + '\n');
   const chunks = (largest: number, total: number) => ({

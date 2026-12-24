@@ -17,7 +17,7 @@ import {
   type LoginOauthProvider,
 } from '../analytics/login-oauth.constants';
 import { formatLoginOffer, loadLoginOffer } from './login-offer-metrics';
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 
 export type OauthLoginCounts = Record<LoginOauthOutcome, number>;
 export type OauthLoginMetrics = Record<LoginOauthProvider, OauthLoginCounts>;

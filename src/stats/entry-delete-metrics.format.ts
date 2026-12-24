@@ -4,7 +4,7 @@
 // видеть, что удаление вообще находят и им пользуются. Язык — простой: «удалили запись»,
 // а не «entry_deleted events».
 import { ENTRY_DELETE_TYPES } from '../analytics/entry-delete.constants';
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 
 export interface EntryDeleteMetrics {
   /** За месяц: сколько записей удалили. */

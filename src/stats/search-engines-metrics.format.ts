@@ -1,5 +1,5 @@
 import { escapeHtml } from '../utils/escape-html';
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 import {
   SOURCE_ENV,
   type SearchSnapshot,

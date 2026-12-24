@@ -6,7 +6,7 @@
 //
 // Язык простой: «увидели / пошли добавлять / отложили».
 import type { PrismaService } from '../prisma/prisma.service';
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 
 export interface LoginOfferMetrics {
   shown: number;

@@ -1,9 +1,9 @@
 // Экраны /stats с кнопками: главные цифры и раздел. Полный отчёт
 // (`/stats all`) — stats-messages.ts.
-import { settleBlocks } from '../bot/stats-settle';
+import { settleBlocks } from '../stats/stats-settle';
 import { formatPoolStatus } from '../bot/healthy-adult.pool-alert';
-import { infraBlocks } from '../bot/stats-infra-blocks';
-import { POOL_BLOCK_NAME } from '../bot/stats-sections';
+import { infraBlocks } from '../stats/stats-infra-blocks';
+import { POOL_BLOCK_NAME } from '../stats/stats-sections';
 import type { BotAdminStatsService } from '../stats/bot.admin-stats.service';
 import type { StatsReportService } from '../stats/stats-report.service';
 import type { HealthyAdultService } from '../bot/healthy-adult.service';

@@ -13,7 +13,7 @@
 // Исключение — MAX: его билет выписывает нажатие кнопки, это намерение.
 //
 // Язык простой: «дошли до конца N из M», а не «conversion rate».
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 
 export interface LoginTicketMetrics {
   /** Экран входа просил код (показы, не намерения). */

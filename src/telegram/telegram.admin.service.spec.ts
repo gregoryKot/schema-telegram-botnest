@@ -7,7 +7,7 @@
 // telegram.admin.service.broadcast.spec.ts (тот же лимит).
 import { Logger } from '@nestjs/common';
 import { TelegramAdminService } from './telegram.admin.service';
-import { BLOCK_FAILED_MARK } from '../bot/stats-settle';
+import { BLOCK_FAILED_MARK } from '../stats/stats-settle';
 import { makeFakeBot, runCommand } from './telegram.test-helpers.spec';
 import { ZV_BUSY, ZV_STARTED, zvBusyWith } from './zv-runner';
 import { SCHEDULE_HOLDER } from '../channel/channel-schedule.service';
