@@ -15,7 +15,7 @@
   --cd-spine: oklch(0.74 0.09 var(--h));
   position: relative; overflow: hidden; overflow: clip;
   display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-items: start;
-  padding: 16px 18px 16px 21px; border-radius: 16px; background: var(--surface); text-align: left; cursor: pointer;
+  padding: 16px 18px 16px 21px; border-radius: var(--r-16); background: var(--surface); text-align: left; cursor: pointer;
   transition: background .12s ease, box-shadow .12s ease;
 }
 .cd-entry::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 5px; background: var(--cd-spine); pointer-events: none; }

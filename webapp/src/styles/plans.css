@@ -10,7 +10,7 @@
 .sk-field { display: flex; flex-direction: column; gap: 10px; }
 .sk-error { font-size: 0.8125rem; color: var(--err); }
 /* Сбой в листе плана и в подвале «Поставить цель» — компактная наклейка PaperAlert (ревью g6 r2). */
-.pa-alert.sk-alert { padding: 10px 14px 10px 12px; gap: 6px 10px; border-radius: 14px; }
+.pa-alert.sk-alert { padding: 10px 14px 10px 12px; gap: 6px 10px; border-radius: var(--r-14); }
 .pa-alert.sk-alert .pa-alert-title { font-size: 0.875rem; }
 .sk-group-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.375rem; line-height: 1.2; color: var(--text); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
@@ -25,7 +25,7 @@
 .sk-bar > i { display: block; height: 100%; background: var(--c-moss); border-radius: 3px; }
 .sk-group { display: flex; flex-direction: column; gap: 12px; }
 .sk-list { display: flex; flex-direction: column; gap: 10px; }
-.ds-card.sk-plan { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; column-gap: 14px; padding: 16px 18px; border-radius: 16px; }
+.ds-card.sk-plan { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; column-gap: 14px; padding: 16px 18px; border-radius: var(--r-16); }
 .sk-plan > .pp-row-art { padding-top: 2px; }
 .sk-plan-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .sk-plan-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.8125rem; color: var(--text-sub); }
@@ -52,8 +52,8 @@
 .sk-need:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sk-need-sign .pp-art--row { width: 56px; height: 30px; }
 .sk-need-name { font-size: 0.875rem; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; }
-.sk-need-score { display: block; width: 100%; height: 4px; margin-top: auto; border-radius: 2px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
-.sk-need-score > i { display: block; width: var(--score); height: 100%; border-radius: 2px; background: var(--need-ink); }
+.sk-need-score { display: block; width: 100%; height: 4px; margin-top: auto; border-radius: var(--r-2); background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
+.sk-need-score > i { display: block; width: var(--score); height: 100%; border-radius: var(--r-2); background: var(--need-ink); }
 
 /* ── Лист плана ── */
 .sk-lede-next { display: block; margin-top: 8px; } /* вторая фраза подписи — абзацем: первая без точки, строки сливались */
@@ -74,15 +74,15 @@
 .sk-field--own { margin-top: 4px; }
 /* Выбранный шаг — белый лист Literata с тенью-слоем бумаги потребности (была розовая плашка). */
 .sk-chosen {
-  padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface);
+  padding: 16px 18px; border-radius: var(--r-16); border: 1px solid var(--line); background: var(--surface);
   box-shadow: 0 0 0 1px var(--panel-line); font: 400 1.1875rem/1.45 var(--serif); color: var(--text); overflow-wrap: anywhere;
 }
-.pp-paper.sk-hint { margin: 0; padding: 14px 16px; border-radius: 16px; font-size: 0.875rem; line-height: 1.55; color: var(--text); }
+.pp-paper.sk-hint { margin: 0; padding: 14px 16px; border-radius: var(--r-16); font-size: 0.875rem; line-height: 1.55; color: var(--text); }
 /* Время — плитки в ряд (4 на компьютере, 2×2 на телефоне), выбранная — бумага потребности с галочкой. */
 .sk-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 .sk-slot {
   position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
-  min-height: 64px; box-sizing: border-box; padding: 12px 40px 12px 14px; border: 1px solid var(--line); border-radius: 14px;
+  min-height: 64px; box-sizing: border-box; padding: 12px 40px 12px 14px; border: 1px solid var(--line); border-radius: var(--r-14);
   background: var(--surface); color: var(--text); font-family: var(--sans); text-align: left; cursor: pointer;
 }
 .sk-slot:hover { border-color: var(--line-strong); }
@@ -98,7 +98,7 @@
 .sk-ics { width: 100%; }
 .sk-center { text-align: center; }
 .sk-done-step {
-  align-self: stretch; margin: 6px 0 0; padding: 14px 16px; border-radius: 14px; background: var(--surface);
+  align-self: stretch; margin: 6px 0 0; padding: 14px 16px; border-radius: var(--r-14); background: var(--surface);
   font: 400 1.125rem/1.45 var(--serif); color: var(--text); overflow-wrap: anywhere;
 }
 
