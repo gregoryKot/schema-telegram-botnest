@@ -1,5 +1,5 @@
-// Цена сессии по стране посетителя (решение владельца): Россия и СНГ —
-// рубли и онлайн-оплата через Robokassa, Израиль — шекели, остальная Европа —
+// Цена сессии по стране посетителя (решение владельца): Россия, СНГ,
+// Грузия и Украина — рубли и онлайн-оплата через Robokassa, Израиль — шекели, остальная Европа —
 // евро, остальной мир — доллары. Вне рублей онлайн-оплаты нет: бронь
 // подтверждается сразу, об оплате владелец договаривается сам.
 //
@@ -58,9 +58,9 @@ export const RU_TIME_ZONES: readonly string[] = [
   'W-SU',
 ];
 
-/** Пояса СНГ вне России (BY, KZ, KG, TJ, UZ, TM, AM, AZ) — тоже рубли. */
-export const CIS_TIME_ZONE =
-  /^(Europe\/Minsk|Asia\/(Almaty|Qyzylorda|Qostanay|Aqtobe|Aqtau|Atyrau|Oral|Bishkek|Dushanbe|Tashkent|Samarkand|Ashgabat|Ashkhabad|Yerevan|Baku))$/;
+/** Рубли и вне России: СНГ (BY, KZ, KG, TJ, UZ, TM, AM, AZ), Грузия, Украина. */
+export const RUB_ABROAD_TIME_ZONE =
+  /^(Europe\/(Minsk|Kyiv|Kiev|Uzhgorod|Zaporozhye)|Asia\/(Tbilisi|Almaty|Qyzylorda|Qostanay|Aqtobe|Aqtau|Atyrau|Oral|Bishkek|Dushanbe|Tashkent|Samarkand|Ashgabat|Ashkhabad|Yerevan|Baku))$/;
 
 /** Пояса Израиля (канонический и синонимы). */
 export const IL_TIME_ZONES: readonly string[] = [
@@ -93,10 +93,10 @@ export const PLACELESS_TIME_ZONE =
 const WORLD_TIME_ZONE =
   /^(Asia|America|Africa|Australia|Pacific|Indian|Atlantic|Antarctica|Etc)\//;
 
-/** Регион цены по IANA-поясу; СНГ — как Россия, пустой/неизвестный/без места → 'RU'. */
+/** Регион цены по IANA-поясу; соседи — как Россия, пустой/неизвестный/без места → 'RU'. */
 export function regionFromTimeZone(tz: string | null | undefined): PriceRegion {
   if (!tz || PLACELESS_TIME_ZONE.test(tz)) return 'RU';
-  if (RU_TIME_ZONES.includes(tz) || CIS_TIME_ZONE.test(tz)) return 'RU';
+  if (RU_TIME_ZONES.includes(tz) || RUB_ABROAD_TIME_ZONE.test(tz)) return 'RU';
   if (IL_TIME_ZONES.includes(tz)) return 'IL';
   if (tz.startsWith('Europe/') || EU_EXTRA_TIME_ZONES.includes(tz)) return 'EU';
   if (WORLD_TIME_ZONE.test(tz)) return 'INTL';
