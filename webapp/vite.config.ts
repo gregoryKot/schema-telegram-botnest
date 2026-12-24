@@ -40,9 +40,9 @@ export default defineConfig({
     chunkSizeWarningLimit: 400,
     rolldownOptions: {
       output: {
-        // Группа забирает рантайм-зависимости своих модулей; общий модуль берёт группа с большим priority.
+        // Группа забирает зависимости своих модулей (больший priority — первым). useAsyncData в vendor-react ради веса чанков.
         codeSplitting: { groups: [
-          { name: 'vendor-react', test: /[\\/]node_modules[\\/](react[\w-]*|scheduler)[\\/]/, priority: 3 },
+          { name: 'vendor-react', test: /[\\/]node_modules[\\/](react[\w-]*|scheduler)[\\/]|[\\/]shared[\\/]src[\\/]hooks[\\/](useAsyncData|asyncDataSettle)\.ts$/, priority: 3 },
           // Таблицы вида — стартовый чанк без зависимостей (почему — docs/architecture/frontends.md, «Подводные камни»).
           { name: 'entity-look', test: /[\\/]shared[\\/]src[\\/]theme[\\/](entityLook|entityLookMaps|entityHue|signKeys|techniqueSignKeys|techniqueSignKeysMore|techniqueSignKeysTail|pathSignKeys|paperHue)\.ts$/, priority: 2 },
           { name: 'schema-data', test: /schemaTherapyData|needData/, priority: 1 },

@@ -26,4 +26,3 @@ export const SHARE_CARD_KINDS = [
   'phrase_check',
   'phrase_check_full',
 ] as const;
-export type ShareCardKind = (typeof SHARE_CARD_KINDS)[number];

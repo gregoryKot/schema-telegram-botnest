@@ -1,19 +1,5 @@
-// Сторож прогона jest (scripts/jest-exit-guard.mjs + правила в jest-exit-guard-rules.mjs).
-// Места в nightly.yml и в джобе backend ci.yml (юнит и e2e) пинит nightly-jest-steps.spec.ts.
-//
-// Инцидент 2026-10-15 (ci-alarm #672): шаг `npx jest --detectOpenHandles
-// --forceExit=false 2>&1 | tail -50` висел 27 минут до отмены джобы — процесс
-// держал поллинг, поднятый после stop(), а `tail` не печатал ничего до выхода.
-// Шаги run1..3 видели ту же утечку («worker failed to exit gracefully») и
-// были зелёными. Сторож превращает оба случая в красный шаг с причиной.
-//
-// Вывод jest здесь не сочинён, а ЗАПИСАН (правило №23):
-// test/fixtures/recorded/jest-run-output.json — оба режима nightly (воркеры с
-// --silent и один процесс с --detectOpenHandles). Первая версия сторожа ждала
-// «Ran all test suites», а с --silent jest эту строку не печатает — фикстура,
-// написанная по памяти, этого бы не показала. Двойник jest — настоящий
-// процесс node: печатает записанное в stderr (туда его пишет jest) и ведёт
-// себя по сценарию (выходит с кодом, виснет, плодит потомков).
+// Сторож прогона jest: утечку (зависший процесс) и «worker failed to exit» делает красным шагом с причиной.
+// Вывод jest записан в фикстуре (правило №23), не сочинён: с --silent нет строки «Ran all test suites».
 import { spawn, spawnSync } from 'child_process';
 import { readFileSync } from 'fs';
 import { join } from 'path';

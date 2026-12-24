@@ -1,6 +1,6 @@
 // Общий вход терапевтских ручек концептуализации (дописать с холста, колесо
 // потребностей — concept-append.controller.ts): роль и ключ пары
-// «терапевт — клиент», плюс перевод отказа проверки связи в 403.
+// «терапевт — клиент».
 import { ForbiddenException } from '@nestjs/common';
 import { uid, type AuthRequest } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
@@ -24,11 +24,4 @@ export async function therapistConceptKey(
   const role = await account.getUserRole(therapistId);
   if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
   return { therapistId, clientId: parseClientId(clientId) };
-}
-
-/** Чужой клиент ('No active relation' из assertHasClient) — 403, а не 500. */
-export function relationForbidden(e: unknown): never {
-  if (e instanceof Error && e.message === 'No active relation')
-    throw new ForbiddenException('No active relation with this client');
-  throw e;
 }

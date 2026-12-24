@@ -17,9 +17,10 @@ import { parseRules, type Rule } from './cssRules.test-helpers';
 
 const read = (name: string) => toPx(readFileSync(join(__dirname, name), 'utf8'));
 const rules = (name: string): Rule[] => parseRules(read(name));
-/** Объявления правил вне @media, где в списке селекторов стоит ровно `sel`. */
-const decls = (rs: Rule[], sel: string) => rs.filter((r) => !r.media && r.selectors.includes(sel)).map((r) => r.body).join(';');
+/** Объявления правил вне @media (у :hover — в блоке мыши), где в списке селекторов стоит ровно `sel`. */
+const decls = (rs: Rule[], sel: string) => rs.filter((r) => r.media === (sel.includes(':hover') ? HOVER : '') && r.selectors.includes(sel)).map((r) => r.body).join(';');
 
+const HOVER = '@media (hover: hover) and (pointer: fine)';
 const cabinet = rules('cabinet.css');
 const dialogs = rules('dialogs.css');
 const paperApp = read('paper-app.css');

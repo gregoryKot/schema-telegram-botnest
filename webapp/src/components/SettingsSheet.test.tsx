@@ -674,12 +674,15 @@ describe('SettingsSheet — удаление результатов YSQ: при�
 
 // ── Отказ getSettings/getTherapistRequest: экран не должен зависнуть или упасть ──
 describe('SettingsSheet — сбой начальной загрузки не блокирует экран', () => {
-  it('getSettings() падает — используются безопасные дефолты, экран открывается', async () => {
+  it('getSettings() падает — ошибка с повтором вместо выдуманных значений; повтор приносит настройки', async () => {
     mockApi.getSettings.mockRejectedValueOnce(new Error('network down'));
     await renderSheet();
-    // Дефолт notifySummaryEnabled=false — тумблер «Итоги дня» реально отрисован
-    // и выключен, а не «повис» на силуэте загрузки.
-    expect(toggleForRow('Итоги дня').getAttribute('aria-checked')).toBe('false');
+    expect(await screen.findByText('Настройки не загрузились.')).toBeTruthy();
+    expect(screen.queryByText('Итоги дня')).toBeNull();
+    expect(screen.getByText('Удалить аккаунт')).toBeTruthy(); // данные и тема доступны и без настроек
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    expect(await screen.findByText('Итоги дня')).toBeTruthy();
+    expect(screen.queryByText('Настройки не загрузились.')).toBeNull();
   });
 
   it('getTherapistRequest() падает — «Не загрузилось» вместо формы новой заявки (дубль не уйдёт)', async () => {

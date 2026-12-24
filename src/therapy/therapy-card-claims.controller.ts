@@ -15,14 +15,10 @@ import { TelegramAuthGuard } from '../api/telegram-auth.guard';
 import { ClientRefGuard } from './client-ref.guard';
 import { AccountService } from '../bot/account.service';
 import { AnalyticsService } from '../analytics/analytics.service';
-import { PrismaService } from '../prisma/prisma.service';
+import { CardClaimsService } from './card-claims.service';
 import { ResolveCardClaimDto } from './dto/card-claim.dto';
 import { PersistentThrottleLimit } from '../api/persistent-throttle-limit';
-import {
-  listCardClaims,
-  resolveCardClaim,
-  trackCardClaim,
-} from './therapy-invite-card-claim';
+import { trackCardClaim } from './therapy-invite-card-claim';
 
 // Сверка «Это тот же человек?» в кабинете (аудит 2026-11, S8): код
 // приглашения из офлайн-карточки ввёл аккаунт — данные карточки переезжают на
@@ -34,7 +30,7 @@ import {
 @UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class TherapyCardClaimsController {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly claims: CardClaimsService,
     private readonly analytics: AnalyticsService,
     private readonly accountService: AccountService,
   ) {}
@@ -47,7 +43,7 @@ export class TherapyCardClaimsController {
   @Get('card-claims')
   async list(@Req() req: AuthRequest) {
     await this.assertTherapist(req);
-    return listCardClaims(this.prisma, uid(req));
+    return this.claims.list(uid(req));
   }
 
   // Решение переносит записи карточки на аккаунт — лимит в Postgres (№5),
@@ -64,8 +60,7 @@ export class TherapyCardClaimsController {
   ) {
     await this.assertTherapist(req);
     const therapistId = uid(req);
-    const ok = await resolveCardClaim(
-      this.prisma,
+    const ok = await this.claims.resolve(
       therapistId,
       parseClientId(clientId),
       body.cardId,

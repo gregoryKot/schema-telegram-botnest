@@ -17,6 +17,7 @@ const ROOT = resolve(__dirname, '..', '..');
 const AGENT_DIR = join(ROOT, 'scripts', 'agent');
 const PRECHECK = join(AGENT_DIR, 'precheck.mjs');
 const LIB = join(AGENT_DIR, 'precheck-lib.mjs');
+const WORKFLOW_LIB = join(AGENT_DIR, 'precheck-workflow.mjs');
 const CI_YML = join(ROOT, '.github', 'workflows', 'ci.yml');
 
 interface Gate {
@@ -41,8 +42,19 @@ function evalModule<T>(file: string, expr: string): T {
 }
 
 const lib = <T>(expr: string): T => evalModule<T>(LIB, expr);
+const readActionExpr = `(d) => readFileSync(${JSON.stringify(ROOT)} + '/' + d + '/action.yml', 'utf8')`;
 const gatesOf = (yaml: string): Gate[] =>
-  lib<Gate[]>(`mod.gatesFromWorkflow(${JSON.stringify(yaml)})`);
+  lib<Gate[]>(
+    `mod.gatesFromWorkflow(${JSON.stringify(yaml)}, ${readActionExpr})`,
+  );
+/** ci.yml вместе с текстом его локальных composite actions. */
+const withActions = (ci: string): string =>
+  [
+    ci,
+    ...[...ci.matchAll(/uses: \.\/(\S+)/g)].map((m) =>
+      readFileSync(join(ROOT, m[1], 'action.yml'), 'utf8'),
+    ),
+  ].join('\n');
 
 const SAMPLE = `name: CI
 on:
@@ -110,6 +122,21 @@ describe('gatesFromWorkflow: разбор ci.yml', () => {
   });
 });
 
+describe('gatesFromWorkflow: локальные action, которые не разбираются', () => {
+  it('имя с точкой и вложенный action — ошибка, а не молча пропавшие гейты', () => {
+    const step = (dir: string) =>
+      `jobs:\n  checks:\n    steps:\n      - uses: ./${dir}\n`;
+    expect(() => gatesOf(step('.github/actions/a.b'))).toThrow(
+      'не разбираю локальный action',
+    );
+    expect(() =>
+      lib(
+        `mod.gatesFromWorkflow(${JSON.stringify(step('.github/actions/x'))}, () => '  - uses: ./.github/actions/y')`,
+      ),
+    ).toThrow('вложенный локальный action');
+  });
+});
+
 // Свёрнутый `run: >-` — так записан e2e-шаг джобы backend под сторожем: длинный список спеков
 // в одной строке не прочитать. Соседние строки блока оболочка получает одной командой через
 // пробел, пустая строка в блоке — перевод строки: за ней следующая команда.
@@ -168,14 +195,14 @@ describe('настоящий ci.yml', () => {
   const ci = readFileSync(CI_YML, 'utf8');
   const all = gatesOf(ci);
   const split = lib<{ run: Gate[]; skipped: Gate[] }>(
-    `mod.splitGates(mod.gatesFromWorkflow(readFileSync(${JSON.stringify(CI_YML)}, 'utf8')))`,
+    `mod.splitGates(mod.gatesFromWorkflow(readFileSync(${JSON.stringify(CI_YML)}, 'utf8'), ${readActionExpr}))`,
   );
   const needsBuild = lib<Record<string, string>>('mod.NEEDS_BUILD');
 
   it('каждая команда `node scripts/…` из ci.yml разобрана (ни один гейт не выпал молча)', () => {
     const known = all.map((g) => g.command);
     const lost: string[] = [];
-    for (const line of ci.split('\n')) {
+    for (const line of withActions(ci).split('\n')) {
       if (line.trim().startsWith('#') || !line.includes('node scripts/'))
         continue;
       const command = line
@@ -197,6 +224,25 @@ describe('настоящий ci.yml', () => {
     expect(
       guards.filter((g) => g.args.includes('./test/jest-e2e.json')),
     ).toHaveLength(1);
+  });
+
+  it('gatesFromRepo (его зовёт precheck.mjs) читает и actions репозитория', () => {
+    const fromRepo = evalModule<Gate[]>(
+      WORKFLOW_LIB,
+      `mod.gatesFromRepo(${JSON.stringify(ROOT)})`,
+    );
+    expect(fromRepo).toEqual(
+      lib(`mod.gatesFromWorkflow(${JSON.stringify(ci)}, ${readActionExpr})`),
+    );
+  });
+
+  it('гейты из composite actions видны в своей джобе, без чтения action — ошибка', () => {
+    const jobOf = (s: string) => all.find((g) => g.script === s)?.job;
+    expect(jobOf('check-route-collisions.mjs')).toBe('checks');
+    expect(jobOf('check-tap-targets.mjs')).toBe('webapp');
+    expect(() => lib(`mod.gatesFromWorkflow(${JSON.stringify(ci)})`)).toThrow(
+      /action\.yml/,
+    );
   });
 
   it('список пропусков: каждая запись есть в ci.yml и объяснена', () => {

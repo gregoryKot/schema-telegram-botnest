@@ -14,13 +14,10 @@ import {
   adsSettingsButton,
   adsSettingsLine,
 } from './telegram.ads-consent.view';
+import { pad } from '../utils/pad';
 
 // Кнопки пояса — общий список выбора (src/notification/notify-timezones.ts).
 export const TIMEZONES = NOTIFY_TIMEZONES;
-
-export function pad(n: number): string {
-  return String(n).padStart(2, '0');
-}
 
 /** Единый экран /settings: текст + клавиатура. Используется и суб-экранами. */
 export async function buildSettingsView(

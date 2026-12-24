@@ -15,7 +15,7 @@ function NoSlotsNote({ onForm }: { onForm: () => void }) {
   return (
     <>
       <TelegramWriteNote lead="Открытого времени сейчас нет." />
-      <button type="button" className="bk-link" onClick={onForm} style={{ ...linkBtn, display: 'block', fontSize: 14, marginTop: 8 }}>Или оставить заявку →</button>
+      <button type="button" className="bk-link" onClick={onForm} style={{ ...linkBtn, display: 'block', fontSize: '0.875rem', marginTop: 8 }}>Или оставить заявку →</button>
     </>
   );
 }
@@ -39,11 +39,11 @@ export function BookingEntry() {
   return (
     <>
       <BookingForm />
-      <p style={{ fontSize: 18, lineHeight: 1.45, margin: '28px 0 0' }}>
+      <p style={{ fontSize: '1.125rem', lineHeight: 1.45, margin: '28px 0 0' }}>
         Или сразу в Telegram: <a href={TG_URL} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 700 }}>@kotlarewski</a>{' '}
         или на почту <a href={`mailto:${OPERATOR_EMAIL}`} className="bk-link" style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center' }}>{OPERATOR_EMAIL}</a>.
       </p>
-      <p style={{ fontSize: 18, lineHeight: 1.45, margin: '12px 0 0' }}>
+      <p style={{ fontSize: '1.125rem', lineHeight: 1.45, margin: '12px 0 0' }}>
         Хотите выбрать время сразу?{' '}
         <button type="button" className="bk-link" style={linkBtn} onClick={() => { trackGoalOnce('booking_schedule_open'); setMode('slots'); }}>Открыть расписание →</button>
       </p>

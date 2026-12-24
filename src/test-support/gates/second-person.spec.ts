@@ -639,7 +639,7 @@ describe('каждый паттерн и EXCLUDE-исключение пойма
       'src/channel/targets/vk.target.ts',
       'src/telegram/telegram-channel.target.ts',
       'src/bot/healthy-adult.pool-alert.ts',
-      'src/bot/auth-health-metrics.format.ts',
+      'src/stats/auth-health-metrics.format.ts',
       'src/booking/caldav-health.ts',
       'src/booking/booking-paid-after-cancel.ts',
       'src/subscription/subscription-paid-after-cancel.ts',

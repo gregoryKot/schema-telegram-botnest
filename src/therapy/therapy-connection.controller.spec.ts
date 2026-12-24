@@ -13,15 +13,16 @@ import type { Request } from 'express';
 import { TherapyConnectionController } from './therapy-connection.controller';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { TherapyInviteService } from './therapy-invite.service';
-import {
-  ALREADY_CONNECTED_ERROR,
-  TOO_MANY_INVITES_ERROR,
-} from './therapy-invite';
 import { TherapyClientDataService } from './therapy-client-data.service';
 import { AccountService } from '../bot/account.service';
 import { TherapistRequestService } from './therapist-request.service';
 import { TherapistExitService } from './therapist-exit.service';
 import { SubmitTherapistRequestDto } from './therapist-request.dto';
+import {
+  AlreadyConnectedError,
+  NoActiveRelationError,
+  TooManyInvitesError,
+} from './therapy-errors';
 
 type RelationsMock = Pick<
   TherapyRelationsService,
@@ -186,7 +187,7 @@ describe('TherapyConnectionController.createInvite', () => {
 
   it('предел живых приглашений → 409 { reason: too_many_invites }', async () => {
     const { controller, invites } = makeController();
-    invites.create.mockRejectedValue(new Error(TOO_MANY_INVITES_ERROR));
+    invites.create.mockRejectedValue(new TooManyInvitesError());
     const err = await controller
       .createInvite(makeReq(3n), {})
       .catch((e: unknown) => e);
@@ -255,7 +256,7 @@ describe('TherapyConnectionController.join', () => {
   // (не 400 «неверный код» и не тихий успех).
   it('связь с другим терапевтом → 409 с reason: already_connected', async () => {
     const { controller, invites } = makeController();
-    invites.join.mockRejectedValue(new Error(ALREADY_CONNECTED_ERROR));
+    invites.join.mockRejectedValue(new AlreadyConnectedError());
     const err = await controller
       .join(makeReq(5n), { code: 'GOOD' })
       .catch((e: unknown) => e);
@@ -338,9 +339,7 @@ describe('TherapyConnectionController.renameClient', () => {
   // QA 2026-10-26: переименование удалённого офлайн-клиента отвечало 201.
   it('связи нет (удалён/чужой) → 403, как у соседних ручек с :clientId', async () => {
     const { controller, relations } = makeController();
-    relations.renameClient.mockRejectedValueOnce(
-      new Error('No active relation'),
-    );
+    relations.renameClient.mockRejectedValueOnce(new NoActiveRelationError());
     await expect(
       controller.renameClient(makeReq(3n), '-142', { alias: 'X' }),
     ).rejects.toBeInstanceOf(ForbiddenException);

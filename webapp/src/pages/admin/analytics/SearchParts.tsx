@@ -17,7 +17,7 @@ export function Section({ title, first, children }: { title: string; first?: boo
 export function Fold({ label, children }: { label: string; children: ReactNode }) {
   return (
     <details style={{ borderBlock: '1px solid var(--line)', marginTop: 10 }}>
-      <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontSize: 14, color: 'var(--text-sub)' }}>
+      <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontSize: '0.875rem', color: 'var(--text-sub)' }}>
         {label}<span aria-hidden>▾</span>
       </summary>
       <div style={{ padding: '6px 0 12px' }}>{children}</div>
@@ -29,7 +29,7 @@ export function Fold({ label, children }: { label: string; children: ReactNode }
 export function Plate({ children }: { children: ReactNode }) {
   return (
     <div role="alert" style={{
-      display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', marginTop: 12, fontSize: 14, color: 'var(--text)',
+      display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', marginTop: 12, fontSize: '0.875rem', color: 'var(--text)',
       border: '1px solid color-mix(in srgb, var(--accent-red) 40%, transparent)', borderRadius: 'var(--r-12)',
     }}>
       <span aria-hidden style={{ color: 'var(--accent-red)', fontWeight: 700 }}>!</span>

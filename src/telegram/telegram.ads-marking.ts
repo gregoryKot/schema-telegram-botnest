@@ -1,5 +1,6 @@
 // Маркировка рекламной рассылки (ст.18.1 38-ФЗ): токен ERID из ОРД и
 // рекламодатель вводятся админом на каждую рассылку, без них отправки нет.
+import type { BroadcastKind } from '../bot/ads-consent.service';
 import { ADS_OFF_COMMAND } from './telegram.ads-consent.view';
 
 export const ADS_FORMAT =
@@ -71,7 +72,7 @@ export type BroadcastPrep =
 
 /** Текст запуска /broadcast или /broadcast_ads; реклама — только с маркировкой. */
 export function prepareBroadcast(
-  kind: 'service' | 'ads',
+  kind: BroadcastKind,
   raw: string,
   cmd: string,
 ): BroadcastPrep {

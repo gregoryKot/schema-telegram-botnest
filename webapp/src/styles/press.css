@@ -28,3 +28,22 @@ label.cz-row:not(:has(:disabled)):active,
 .pp-block.pp-block--btn:active:not(:disabled) {
   box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--text) 6%, transparent); filter: none;
 }
+
+/* Отклик на мышь у кликабельного без своего :hover (#2563, M9); на тач :hover залипает. */
+@media (hover: hover) and (pointer: fine) {
+  .cpf-sec--btn:hover,
+  .tb-journal-row:not(.tb-journal-row--static):hover,
+  .pa-outcome-row:not(:disabled):hover { background: color-mix(in srgb, var(--paper-tint) 60%, transparent); }
+  /* поля по бокам: текст строки не упирается в край заливки */
+  .cpf-sec--btn:hover,
+  .tb-journal-row:not(.tb-journal-row--static):hover,
+  .pa-outcome-row:not(:disabled):hover { box-shadow: -8px 0 color-mix(in srgb, var(--paper-tint) 60%, transparent), 8px 0 color-mix(in srgb, var(--paper-tint) 60%, transparent); }
+  .tq-bar-btn:not(:disabled):hover,
+  .tq-more:not(:disabled):hover,
+  .sw-pick-head:hover,
+  .pl-status:not(:disabled):hover,
+  .cpf-help:hover .cpf-help-dot,
+  .ds-fold-btn:not(:disabled):hover > .ds-label,
+  .ds-fold-btn:not(:disabled):hover > .ds-fold-chev { color: var(--accent); }
+  .ds-chip--toggle:not(.is-on, :disabled):hover { border-color: var(--line-hover); }
+}

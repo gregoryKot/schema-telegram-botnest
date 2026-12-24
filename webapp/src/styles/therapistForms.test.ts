@@ -41,7 +41,7 @@ describe('формы терапевта и сопутствующие экран
     const src = css('command-palette.css');
     expect(rule(src, '.cmd-panel')).toMatch(/border-radius:\s*var\(--r-16\)/);
     expect(rule(src, '.cmd-panel')).toContain('max-width: calc(100vw - 32px)');
-    expect(rule(src, '.cmd-row')).toMatch(/border-radius:\s*14px/);
+    expect(rule(src, '.cmd-row')).toMatch(/border-radius:\s*var\(--r-14\)/);
     expect(rule(src, '.cmd-sub')).not.toContain('font-size');
   });
   it('therapist-today.css: нет .tt-arrow', () => {

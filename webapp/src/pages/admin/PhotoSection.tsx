@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useCallback } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import { card, btn } from './shared';
 import { compressImage } from './imageCompress';
@@ -9,21 +10,15 @@ const compressPhoto = (file: File) => compressImage(file, 800, 200 * 1024);
 
 /** Photo admin tab: upload + client-side compress the hero photo shown on the landing page. */
 export function PhotoSection({ adminKey }: { adminKey: string }) {
-  const [current, setCurrent] = useState<string | null>(null);
+  // Только что сохранённое фото главнее ответа GET, даже пришедшего позже.
+  const [savedPhoto, setSavedPhoto] = useState<string | null>(null);
+  const fetcher = useCallback(() => api.getSiteContent().then(c => c.heroPhoto), []);
+  const { data: loaded } = useAsyncData<string | null>(fetcher, null);
+  const current = savedPhoto ?? loaded;
   const [preview, setPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, flashSaved] = useTimedFlag(1500);
-  // Ответ GET, пришедший после сохранения, не затирает только что
-  // сохранённое фото: сохранение отменяет его применение, как и размонтирование.
-  const loadCancelled = useRef(false);
-
-  useEffect(() => {
-    loadCancelled.current = false;
-    api.getSiteContent().then(c => { if (!loadCancelled.current) setCurrent(c.heroPhoto); }).catch(() => {});
-    return () => { loadCancelled.current = true; };
-  }, []);
-
   const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -41,8 +36,7 @@ export function PhotoSection({ adminKey }: { adminKey: string }) {
     setError(null);
     try {
       await api.adminSetHeroPhoto(adminKey, preview);
-      loadCancelled.current = true;
-      setCurrent(preview);
+      setSavedPhoto(preview);
       setPreview(null);
       flashSaved();
     } catch (e) {
@@ -54,17 +48,17 @@ export function PhotoSection({ adminKey }: { adminKey: string }) {
 
   return (
     <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Фото на сайте</h2>
-      <p style={{ fontSize: 13, color: 'var(--text-faint)', marginBottom: 16 }}>Используется в блоке «Обо мне» и в шапке. Загрузите новое фото — оно автоматически сожмётся под нужный размер.</p>
+      <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Фото на сайте</h2>
+      <p style={{ fontSize: '0.8125rem', color: 'var(--text-faint)', marginBottom: 16 }}>Используется в блоке «Обо мне» и в шапке. Загрузите новое фото — оно автоматически сожмётся под нужный размер.</p>
 
       <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div>
-          <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '0 0 8px' }}>Сейчас на сайте</p>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '0 0 8px' }}>Сейчас на сайте</p>
           <img src={current ?? '/gregory.jpg'} alt="Текущее фото" style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 'var(--r-14)', border: '1px solid var(--line)' }} />
         </div>
         {preview && (
           <div>
-            <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '0 0 8px' }}>Новое (превью)</p>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '0 0 8px' }}>Новое (превью)</p>
             <img src={preview} alt="Новое фото" style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 'var(--r-14)', border: '1px solid var(--accent)' }} />
           </div>
         )}
@@ -74,8 +68,8 @@ export function PhotoSection({ adminKey }: { adminKey: string }) {
         <input type="file" accept="image/*" onChange={onFile} />
       </div>
 
-      {error && <p style={{ color: 'var(--accent-red)', fontSize: 13, margin: '10px 0 0' }}>{error}</p>}
-      {saved && <p style={{ color: 'var(--accent-green)', fontSize: 13, margin: '10px 0 0' }}>Фото сохранено ✓</p>}
+      {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '10px 0 0' }}>{error}</p>}
+      {saved && <p style={{ color: 'var(--accent-green)', fontSize: '0.8125rem', margin: '10px 0 0' }}>Фото сохранено ✓</p>}
 
       {preview && (
         <div className="u-mt16">

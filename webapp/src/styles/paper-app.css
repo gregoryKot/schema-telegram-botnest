@@ -8,6 +8,7 @@
    ds-*, всё равно пишется на два класса (.ds-btn.pa-…), а не полагается на порядок. Состояния примитива той же специфичности (.ds-btn:disabled — 0,2,0) два класса не
    перебивают надёжно: фон у .ds-btn.pa-… — с :not(:disabled) или с парой .ds-btn.pa-…:disabled.
    Мелкий текст на цветной бумаге — --text-sub: --text-faint на ней ниже 4.5:1. */
+@import './motion-flow.css';
 
 /* ── Лист-герой сущности (EntitySheet) ───────────────────────────────────── */
 /* Размер знака и кегль — по ширине самого листа (container query), а не окна: лист живёт и во
@@ -90,7 +91,7 @@
 }
 @container pa-sheet (max-width: 400px) {
   .pa-sheet-title { font-size: 1.625rem; }
-  .pa-sheet-sub { font-size: 0.90625rem; }
+  .pa-sheet-sub { font-size: 0.875rem; }
   .pa-sheet--compact .pa-sheet-title, .pa-spread-side .pa-sheet-title { font-size: 1.375rem; }
 }
 
@@ -143,13 +144,13 @@
    листы бумаги (правило №3, ревью g4 r2: три копии в flashcard, breathing и quick-practice). Зона 44,
    тон --text-sub (на любой бумаге AA), наведение — --text; --pad — поля и кегль 14 у листов практик. */
 .ds-link.pa-quiet { align-self: center; min-height: 44px; color: var(--text-sub); text-decoration: none; }
-.ds-link.pa-quiet:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .ds-link.pa-quiet:hover { color: var(--text); } }
 .ds-link.pa-quiet--pad { padding: 0 8px; font-size: 0.875rem; }
 
 /* ── Сбой строкой (PaperAlert) ───────────────────────────────────────────── */
 /* Знак и фразы — неразрывным рядом (основа тела ~140px влезает рядом со знаком и на 320);
    на новую строку переносится только «Повторить». */
-.pa-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; box-sizing: border-box; padding: 14px 16px 14px 18px; border-radius: 16px; }
+.pa-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; box-sizing: border-box; padding: 14px 16px 14px 18px; border-radius: var(--r-16); }
 .pa-alert-sign { display: inline-flex; flex-shrink: 0; opacity: .55; }
 .pa-alert-sign.is-solid { opacity: 1; }
 .pa-alert-sign.is-solid > svg { width: 28px; } /* холст чашки 56×48 в строке 24 — ровно 28: текст не съезжает */
@@ -157,11 +158,11 @@
 /* pretty: фраза сбоя не кончается висячим словом — вторая («…попробуй ещё / раз.» на 360, ревью g3 r6) и первая
    («…изменение / задания.» на 390, ревью g4 r6). */
 .pa-alert-title { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--text); text-wrap: pretty; }
-.pa-alert-text { margin: 0; font-size: 0.84375rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
+.pa-alert-text { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .ds-btn.pa-alert-retry { flex: none; padding-inline: 16px; }
 .ds-btn.pa-alert-retry:not(:disabled) { background: var(--surface); }
 /* Ошибка у поля (FieldError): тот же лист, компактнее — строкой под полем кода, почты, формы. */
-.pa-alert.pa-alert--field { width: 100%; padding: 10px 14px; border-radius: 12px; }
+.pa-alert.pa-alert--field { width: 100%; padding: 10px 14px; border-radius: var(--r-12); }
 .pa-alert--field .pa-alert-title { font-size: 0.875rem; font-weight: 500; overflow-wrap: anywhere; }
 
 /* ── Полноэкранный исход (PaperOutcome) ──────────────────────────────────── */
@@ -191,7 +192,8 @@
   color: var(--accent); font-weight: 600; text-align: left; text-decoration: none;
 }
 .ds-btn.pa-outcome-action::after { content: '→'; }
-.ds-btn.pa-outcome-action:hover, .ds-btn.pa-outcome-action:disabled { background: transparent; color: var(--accent); }
+.ds-btn.pa-outcome-action:disabled { background: transparent; color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .ds-btn.pa-outcome-action:hover { background: transparent; color: var(--accent); } }
 /* Строки-ссылки итога записи («Сохраните запись») и «когда»: линия сверху, без плашек. */
 .pa-outcome-rows { display: flex; flex-direction: column; width: 100%; margin-top: 8px; }
 .pa-outcome-rows .pa-outcome-eyebrow { margin-bottom: 8px; }
@@ -237,7 +239,7 @@
 /* ── Голос Здорового Взрослого (HealthyVoice) ────────────────────────────── */
 /* Вставка мха со знаком группы «здоровые» колонкой слева: ответ в раскрытой записи ленты и пример на
    последнем шаге дневника режимов — одно правило. Пример — курсивом (pa-voice--example). */
-.pa-voice { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: start; box-sizing: border-box; padding: 14px 16px 16px 14px; border-radius: 16px; }
+.pa-voice { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: start; box-sizing: border-box; padding: 14px 16px 16px 14px; border-radius: var(--r-16); }
 .pa-voice-sign { display: flex; padding-top: 2px; }
 .pa-voice-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pa-voice-label { color: var(--text-sub); }

@@ -30,7 +30,7 @@ export function OverviewTab({ adminKey, days }: { adminKey: string; days: AdminA
           ? Array.from({ length: 7 }, (_, i) => <Skeleton key={i} height={84} radius={14} />)
           : tiles(data.totals, days).map(([label, n]) => (
             <div key={label} style={{ ...card, marginBottom: 0, padding: 14 }}>
-              <div style={{ fontSize: 30, fontWeight: 600, color: 'var(--text)', fontFamily: 'var(--serif)' }}>{n}</div>
+              <div style={{ fontSize: '1.875rem', fontWeight: 600, color: 'var(--text)', fontFamily: 'var(--serif)' }}>{n}</div>
               <div className="u-sub13">{label}</div>
             </div>
           ))}

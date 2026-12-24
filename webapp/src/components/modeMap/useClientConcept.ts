@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { idle, useAsyncData } from '../../hooks/useAsyncData';
+import { idle, useReportedData } from '../../hooks/useAsyncData';
 import { api, type UserId } from '../../api';
 import type { ClientConceptState } from './clientConceptContext';
 import { toClientConcept } from './conceptSync';
@@ -10,6 +10,6 @@ export function useClientConcept(clientId: UserId | null | undefined): ClientCon
     async (): Promise<ClientConceptState> => (clientId == null ? idle() : toClientConcept(await api.getConceptualization(clientId))),
     [clientId],
   );
-  const { data, failed } = useAsyncData<ClientConceptState>(fetcher, null, clientId);
+  const { data, failed } = useReportedData<ClientConceptState>('modeMap.concept', fetcher, null, clientId);
   return failed ? 'failed' : data; // не пусто — иначе «схем нет» вместо «не загрузилось»
 }

@@ -6,14 +6,10 @@ import { AnalyticsService } from '../analytics/analytics.service';
 
 /** Где человек поменял согласие — meta.source события ads_consent. */
 export type AdsConsentSource = 'bot' | 'site' | 'ad';
-export const ADS_CONSENT_SOURCES: readonly AdsConsentSource[] = [
-  'bot',
-  'site',
-  'ad',
-];
 
 /** service — о самом сервисе (не реклама), ads — реклама: только с согласием. */
-export type BroadcastKind = 'service' | 'ads';
+export const BROADCAST_KINDS = ['service', 'ads'] as const;
+export type BroadcastKind = (typeof BROADCAST_KINDS)[number];
 
 /** Фильтр адресатов рекламной рассылки: только давшие согласие. */
 export const ADS_AUDIENCE = { adsConsentAt: { not: null } } as const;

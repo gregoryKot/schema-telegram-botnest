@@ -42,7 +42,7 @@
   .cpf-ach-grid > .cpf-ach:not(.is-earned) { display: none; }
   .cpf-skel-ach > .cpf-ach:not(.is-earned):nth-child(-n+4) { display: flex; }
   .cpf-ach-more { display: flex; align-items: center; min-height: 54px; font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); }
-  .cpf-badge { width: 48px; height: 48px; border-radius: 12px; }
+  .cpf-badge { width: 48px; height: 48px; border-radius: var(--r-12); }
   .cpf-badge .pp-art { width: 38px; height: 22px; }
 
   .cpf-former { padding: 16px; border-radius: var(--r-16); }
@@ -72,7 +72,7 @@
   .cpf-shelf .cpf-tile-title { font-size: 1.375rem; }
   .cpf-shelf .cpf-tile-art .pp-art { width: 64px; height: 34px; }
   .cpf-ach { gap: 8px; }
-  .cpf-badge { width: 40px; height: 40px; border-radius: 10px; box-shadow: 0 0 0 1px var(--panel-line); }
+  .cpf-badge { width: 40px; height: 40px; border-radius: var(--r-10); box-shadow: 0 0 0 1px var(--panel-line); }
   .cpf-badge .pp-art { width: 32px; height: 18px; }
 }
 /* 320: лист шапки не встаёт на строку «Настроить экран» — заголовку и действиям нужна вся ширина. */
@@ -83,6 +83,7 @@
   .cpf-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
   .cpf-head-text { display: contents; }
   .cpf-avatar { grid-column: 1; grid-row: 1 / span 3; align-self: start; }
+  .cpf-head .ds-eyebrow { grid-column: 2; grid-row: 1; }
   .cpf-head .ds-h1 { grid-column: 2; grid-row: 2; }
   .cpf-head .cpf-head-sub { grid-column: 2; grid-row: 3; }
   .cpf-head .pp-art--hero { grid-column: 3; grid-row: 2 / span 2; margin-left: 0; }

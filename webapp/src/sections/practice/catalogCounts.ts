@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import { planCountLabel, practiceCountLabel } from '../../../../shared/src/quickActions/catalogCountLabels';
 
@@ -23,16 +24,15 @@ export function catalogRowSub(kind: 'practices' | 'plans', count: number | null,
 }
 
 /** Сколько своих действий «Что питает» по всем потребностям и планов за 30 дней — из реальных данных. */
+const NOT_LOADED: CatalogCounts = { practices: null, plans: null };
+const settle = <T>(load: () => Promise<T>) => Promise.resolve().then(load).then(v => v, () => null);
 export function useCatalogCounts(): CatalogCounts {
-  const [counts, setCounts] = useState<CatalogCounts>({ practices: null, plans: null });
-  useEffect(() => {
-    let ignore = false;
-    const settle = <T>(load: () => Promise<T>) => Promise.resolve().then(load).then(v => v, () => null);
-    void Promise.all([
+  const fetcher = useCallback(async (): Promise<CatalogCounts> => {
+    const [practices, plans] = await Promise.all([
       settle(() => Promise.all(NEED_IDS.map(id => api.getPractices(id))).then(r => r.reduce((n, a) => n + a.length, 0))),
       settle(() => api.getPlanHistory(30).then(p => p.length)),
-    ]).then(([practices, plans]) => { if (!ignore) setCounts({ practices, plans }); });
-    return () => { ignore = true; };
+    ]);
+    return { practices, plans };
   }, []);
-  return counts;
+  return useAsyncData(fetcher, NOT_LOADED).data;
 }

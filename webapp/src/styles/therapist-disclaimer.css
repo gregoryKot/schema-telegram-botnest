@@ -14,19 +14,19 @@
 .sk-priv-lead { font-size: 0.9375rem; line-height: 1.7; color: var(--text-sub); margin: 0; }
 .sk-priv-p { font-size: 0.9375rem; line-height: 1.75; margin: 0; }
 .sk-priv-p--sub { font-size: 0.875rem; color: var(--text-sub); }
-.sk-priv-note { padding: 16px 18px; border-radius: 16px; background: var(--surface); font-size: 0.84375rem; line-height: 1.7; color: var(--text-sub); }
+.sk-priv-note { padding: 16px 18px; border-radius: var(--r-16); background: var(--surface); font-size: 0.875rem; line-height: 1.7; color: var(--text-sub); }
 .sk-priv-em { color: var(--accent); font-weight: 600; }
 .sk-priv-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .pp-paper.sk-priv-item { display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 18px; border-radius: var(--r-16); min-width: 0; }
 .sk-priv-item-sign { display: flex; min-height: 28px; align-items: center; margin-bottom: 4px; }
-.sk-priv-item-title { font-size: 0.90625rem; font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
-.sk-priv-item-text { font-size: 0.84375rem; line-height: 1.6; color: var(--text-sub); overflow-wrap: break-word; }
+.sk-priv-item-title { font-size: 0.875rem; font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
+.sk-priv-item-text { font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); overflow-wrap: break-word; }
 
 /* Телефон: корень листа не уходит под статус-бар установленного приложения (#902); плитки уже. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sk-priv { padding-top: var(--safe-top); }
   .sk-priv-col { padding: 28px 16px calc(32px + var(--safe-bottom)); gap: 16px; }
   .sk-priv-list { gap: 10px; }
-  .pp-paper.sk-priv-item { padding: 12px 12px 14px; border-radius: 16px; }
+  .pp-paper.sk-priv-item { padding: 12px 12px 14px; border-radius: var(--r-16); }
   .sk-priv-item-text { font-size: 0.8125rem; line-height: 1.5; }
 }

@@ -71,7 +71,7 @@ describe('useAddressFormChoice', () => {
     expect(updateSettings).toHaveBeenCalledTimes(2);
   });
 
-  it('ADDRESS_FORM_SAVE_SECTION — постоянная строка (реестр src/api/client-error-section.ts)', () => {
+  it('ADDRESS_FORM_SAVE_SECTION — постоянная строка (реестр src/utils/client-error-section.ts)', () => {
     expect(ADDRESS_FORM_SAVE_SECTION).toBe('addressForm');
   });
 });

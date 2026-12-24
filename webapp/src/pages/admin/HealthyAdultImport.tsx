@@ -1,4 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useCallback } from 'react';
+import { useReportedData } from '../../hooks/useAsyncData';
+import { PaperAlert } from '../../components/paper/PaperAlert';
 import { api } from '../../api';
 import type { HealthyAdultPhrase, HealthyAdultPoolStatus } from '../../api';
 import { card, btn } from './shared';
@@ -21,15 +23,8 @@ export function HealthyAdultImport({
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<string | null>(null);
-  const [status, setStatus] = useState<HealthyAdultPoolStatus | null>(null);
-
-  const loadStatus = () => {
-    api
-      .adminPhrasePoolStatus(adminKey)
-      .then(setStatus)
-      .catch(() => setStatus(null));
-  };
-  useEffect(loadStatus, [adminKey]);
+  const fetcher = useCallback(() => api.adminPhrasePoolStatus(adminKey), [adminKey]);
+  const { data: status, failed: statusFailed, reload, retry } = useReportedData<HealthyAdultPoolStatus | null>('admin.healthyAdult', fetcher, null, adminKey);
 
   const lineCount = draft.split('\n').filter((l) => l.trim() !== '').length;
 
@@ -42,7 +37,7 @@ export function HealthyAdultImport({
       if (res.created.length > 0) {
         onImported(res.created);
         setDraft('');
-        loadStatus();
+        void reload();
       }
     } catch (e) {
       setReport(e instanceof Error ? e.message : 'Не удалось добавить');
@@ -53,16 +48,18 @@ export function HealthyAdultImport({
 
   return (
     <section style={card}>
-      <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 6 }}>
+      <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 6 }}>
         Добавить списком
       </h3>
-      <p style={{ color: 'var(--text-sub)', fontSize: 13, margin: '0 0 12px', lineHeight: 1.5 }}>
+      <p style={{ color: 'var(--text-sub)', fontSize: '0.8125rem', margin: '0 0 12px', lineHeight: 1.5 }}>
         По одной фразе на строку. Пачка генерируется через Claude Code по
         брифу из <code>HEALTHY_ADULT.md</code> — удачные фразы можно вставить
         сюда. Дубли и повторы зачинов отсеются сами, отчёт будет ниже.
       </p>
 
-      <PoolMeter status={status} />
+      {statusFailed
+        ? <PaperAlert title="Не удалось загрузить остаток пула" sign="cup" onRetry={() => void retry()} />
+        : <PoolMeter status={status} />}
 
       <textarea aria-label="Фразы списком"
         className="ds-textarea" style={{ minHeight: 160, resize: 'vertical', marginTop: 12 }}
@@ -77,7 +74,7 @@ export function HealthyAdultImport({
       </div>
 
       {report && (
-        <p style={{ whiteSpace: 'pre-wrap', fontSize: 13, margin: '12px 0 0', color: 'var(--text)', background: 'rgba(var(--fg-rgb),0.04)', padding: 10, borderRadius: 'var(--r-8)', lineHeight: 1.6 }}>
+        <p style={{ whiteSpace: 'pre-wrap', fontSize: '0.8125rem', margin: '12px 0 0', color: 'var(--text)', background: 'rgba(var(--fg-rgb),0.04)', padding: 10, borderRadius: 'var(--r-8)', lineHeight: 1.6 }}>
           {report}
         </p>
       )}
@@ -97,7 +94,7 @@ function PoolMeter({ status }: { status: HealthyAdultPoolStatus | null }) {
   return (
     <div
       style={{
-        fontSize: 13,
+        fontSize: '0.8125rem',
         lineHeight: 1.5,
         padding: '8px 10px',
         borderRadius: 'var(--r-8)',

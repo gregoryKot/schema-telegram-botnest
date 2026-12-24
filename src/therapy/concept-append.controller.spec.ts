@@ -6,6 +6,8 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ConceptAppendController } from './concept-append.controller';
 import type { AuthRequest } from '../api/request-utils';
+import { NoActiveRelationError } from './therapy-errors';
+import { ConceptCaseworkService } from './concept-casework.service';
 
 function makeController(opts: { role?: string; relation?: boolean } = {}) {
   const row = { modeIds: '[]', schemaIds: '[]', modeLinks: '[]', history: [] };
@@ -21,7 +23,7 @@ function makeController(opts: { role?: string; relation?: boolean } = {}) {
   const relations = {
     assertHasClient: jest.fn(() =>
       opts.relation === false
-        ? Promise.reject(new Error('No active relation'))
+        ? Promise.reject(new NoActiveRelationError())
         : Promise.resolve(),
     ),
   };
@@ -29,8 +31,7 @@ function makeController(opts: { role?: string; relation?: boolean } = {}) {
     getUserRole: jest.fn().mockResolvedValue(opts.role ?? 'THERAPIST'),
   };
   const ctrl = new ConceptAppendController(
-    prisma as never,
-    relations as never,
+    new ConceptCaseworkService(prisma as never, relations as never),
     account as never,
   );
   return { ctrl, prisma, relations, tx };

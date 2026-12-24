@@ -1,6 +1,7 @@
 // «Из плана» в итогах сессии (#1522): над какими пунктами работали и когда в последний раз.
 import { formatDateString } from '../../utils/calendarDate';
 import type { PlanItem } from './planItem';
+import { pluralRu } from '../../utils/pluralRu';
 
 export interface PlanWorkEntry {
   noteId: number;
@@ -60,18 +61,10 @@ export function planWorkCandidates(
     );
 }
 
-function timesWord(n: number): string {
-  const tail = n % 100;
-  if (tail >= 11 && tail <= 14) return 'раз';
-  const last = n % 10;
-  if (last === 1) return 'раз';
-  return last >= 2 && last <= 4 ? 'раза' : 'раз';
-}
-
 /** «работали 3 раза, последний — 12 ноября»; один раз — «работали 1 раз — 12 ноября». */
 export function planWorkLine(s: PlanWorkSummary): string {
   const date = formatDateString(s.lastDate, { day: 'numeric', month: 'long' });
-  const times = `${s.count} ${timesWord(s.count)}`;
+  const times = `${s.count} ${pluralRu(s.count, 'раз', 'раза', 'раз')}`;
   if (s.count === 1) return `работали ${times}${date && ` — ${date}`}`;
   return `работали ${times}${date && `, последний — ${date}`}`;
 }

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 // Dropdown — выпадающее меню у кнопки (тулбар карты режимов, меню «⋯ Ещё»
 // концептуализации). Проверяем: закрывается по фону и Escape (фокус возвращается
-// кнопке-якорю), не падает без якоря, в режиме role="menu" фокус уходит на первый
-// пункт и стрелки ходят по пунктам по кругу, минуя disabled.
+// кнопке-якорю), не падает без якоря, фокус уходит на первый пункт, в role="menu"
+// стрелки ходят по кругу, минуя disabled; анимация — только без клавиатуры.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { createRef } from 'react';
@@ -111,5 +111,24 @@ describe('Dropdown: portal', () => {
   it('без portal — рядом с якорем, как раньше', () => {
     renderIn(false);
     expect(screen.getByTestId('ctx').contains(screen.getByText('Пункт'))).toBe(true);
+  });
+});
+
+describe('Dropdown: вход', () => {
+  it('открыто мышью — растёт от якоря, с клавиатуры — без анимации', () => {
+    fireEvent.pointerDown(document);
+    renderMenu();
+    expect(screen.getByRole('menu').classList.contains('ds-menu--in')).toBe(true);
+    expect(screen.getByRole('menu').style.transformOrigin).toBe('0px 0px');
+    cleanup();
+    fireEvent.keyDown(document, { key: 'Enter' });
+    renderMenu();
+    expect(screen.getByRole('menu').classList.contains('ds-menu--in')).toBe(false);
+  });
+
+  it('меню без role тоже ставит фокус на первый пункт', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<div><div ref={ref} /><Dropdown onClose={vi.fn()} anchorRef={ref}><button type="button">PNG</button></Dropdown></div>);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'PNG' }));
   });
 });

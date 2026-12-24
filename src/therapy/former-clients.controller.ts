@@ -14,7 +14,6 @@ import {
 } from '../api/request-utils';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
 import { FormerClientRefGuard } from './client-ref.guard';
-import { PrismaService } from '../prisma/prisma.service';
 import { AccountService } from '../bot/account.service';
 import { TherapyRelationsService } from './therapy-relations.service';
 import { TherapyNotesService } from './therapy-notes.service';
@@ -22,8 +21,8 @@ import { ModeMapsService } from './mode-maps.service';
 import { TherapyPlanService } from './therapy-plan.service';
 import { TherapyPathService } from './therapy-path.service';
 import { therapistConceptKey } from './concept-access';
-import { findNotePlanWork } from './note-plan-work';
-import { listFormerClients } from './former-clients';
+import { TherapistRecordsService } from './therapist-records.service';
+import { ModeMapDeniedError } from './therapy-errors';
 
 const parseId = (raw: string): number => parseIdShared(raw, { int32: true });
 
@@ -36,7 +35,7 @@ const parseId = (raw: string): number => parseIdShared(raw, { int32: true });
 @UseGuards(TelegramAuthGuard, FormerClientRefGuard)
 export class FormerClientsController {
   constructor(
-    private readonly prisma: PrismaService,
+    private readonly records: TherapistRecordsService,
     private readonly accountService: AccountService,
     private readonly relations: TherapyRelationsService,
     private readonly notes: TherapyNotesService,
@@ -50,7 +49,7 @@ export class FormerClientsController {
     const therapistId = uid(req);
     const role = await this.accountService.getUserRole(therapistId);
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
-    return { clients: await listFormerClients(this.prisma, therapistId) };
+    return { clients: await this.records.formerClients(therapistId) };
   }
 
   @Get(':clientId/notes')
@@ -69,7 +68,7 @@ export class FormerClientsController {
   async getPlanWork(@Req() req: AuthRequest, @Param('clientId') c: string) {
     const k = await this.key(req, c);
     await this.relations.assertHasClient(k.therapistId, k.clientId, true);
-    return findNotePlanWork(this.prisma, k.therapistId, k.clientId);
+    return this.records.notePlanWork(k.therapistId, k.clientId);
   }
 
   @Get(':clientId/notes/one/:noteId')
@@ -106,8 +105,7 @@ export class FormerClientsController {
     const own = await this.modeMaps.listModeMaps(tid, cid, true);
     if (!own.some((m) => m.id === id)) throw new NotFoundException();
     return this.modeMaps.getModeMap(tid, id, true).catch((e: unknown) => {
-      if (e instanceof Error && e.message === 'Not found')
-        throw new NotFoundException();
+      if (e instanceof ModeMapDeniedError) throw new NotFoundException();
       throw e;
     });
   }

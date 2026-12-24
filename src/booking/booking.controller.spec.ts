@@ -6,6 +6,8 @@
 import { BadRequestException } from '@nestjs/common';
 import { SessionType } from '@prisma/client';
 import { BookingController } from './booking.controller';
+import { BookingIcsService } from './booking-ics.service';
+import { IntroBookQuota } from './intro-book-throttle';
 
 function makeController() {
   const slots = { getSlots: jest.fn() };
@@ -32,7 +34,8 @@ function makeController() {
     slots as any,
     booking as any,
     pricing as any,
-    prisma as any,
+    new BookingIcsService(prisma as any),
+    new IntroBookQuota(prisma as any),
     config as any,
   );
   return { controller, slots, booking, pricing, prisma };

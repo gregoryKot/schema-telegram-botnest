@@ -1,6 +1,6 @@
 // Контракт блока «Роботы» во вкладке «Поиск и роботы» админки:
 // GET /api/analytics/admin/crawlers. Бэкенд — CrawlerMetricsService.adminData
-// (src/bot/crawler-metrics.service.ts), сверка — src/bot/crawler-metrics.parity.spec.ts.
+// (src/stats/crawler-metrics.service.ts), сверка — src/stats/crawler-metrics.parity.spec.ts.
 
 /** Раздел сайта, куда пришёл робот; совпадает с CRAWLER_PAGES. */
 export type AdminCrawlerPage =

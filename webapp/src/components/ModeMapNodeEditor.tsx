@@ -61,7 +61,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
     { v: 'normal' as const, label: 'Обычный', h: 2.5 },
     { v: 'bold' as const,   label: 'Жирный', h: 4 },
   ];
-  const fontOpts = [{ v: 'sm' as const, fs: 11 }, { v: 'md' as const, fs: 14 }, { v: 'lg' as const, fs: 18 }];
+  const fontOpts = [{ v: 'sm' as const, fs: '0.6875rem' }, { v: 'md' as const, fs: '0.875rem' }, { v: 'lg' as const, fs: '1.125rem' }];
   const displayOpts = [
     { v: 'name' as const, label: 'Имя' },
     { v: 'note' as const, label: '+ Заметка' },

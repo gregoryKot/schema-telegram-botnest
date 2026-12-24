@@ -13,11 +13,9 @@ import { uid, type AuthRequest } from '../api/request-utils';
 import { parseClientId } from '../api/parse-user-id';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
 import { ClientRefGuard } from './client-ref.guard';
-import { PrismaService } from '../prisma/prisma.service';
 import { AccountService } from '../bot/account.service';
-import { TherapyRelationsService } from './therapy-relations.service';
 import { ConceptShareDto } from './dto/concept-share.dto';
-import { findSharedConcept, setConceptShared } from './concept-share';
+import { ConceptCaseworkService } from './concept-casework.service';
 
 // Схема случая для клиента: терапевт включает показ тумблером во вкладке
 // «Концептуализация», клиент открывает её из «Мой терапевт» (только чтение).
@@ -27,8 +25,7 @@ import { findSharedConcept, setConceptShared } from './concept-share';
 @UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class ClientConceptController {
   constructor(
-    private readonly prisma: PrismaService,
-    private readonly relations: TherapyRelationsService,
+    private readonly casework: ConceptCaseworkService,
     private readonly accountService: AccountService,
   ) {}
 
@@ -36,7 +33,7 @@ export class ClientConceptController {
   // или показ выключен — 404 (клиенту всё равно, по какой из причин).
   @Get('my-concept')
   async getMyConcept(@Req() req: AuthRequest) {
-    const view = await findSharedConcept(this.prisma, uid(req));
+    const view = await this.casework.findShared(uid(req));
     if (!view) throw new NotFoundException('Case scheme is not shared');
     return view;
   }
@@ -52,11 +49,6 @@ export class ClientConceptController {
     const role = await this.accountService.getUserRole(therapistId);
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
     const key = { therapistId, clientId: parseClientId(clientId) };
-    const deps = { prisma: this.prisma, relations: this.relations };
-    return setConceptShared(deps, key, body.shared).catch((e: unknown) => {
-      if (e instanceof Error && e.message === 'No active relation')
-        throw new ForbiddenException('No active relation with this client');
-      throw e;
-    });
+    return this.casework.setShared(key, body.shared);
   }
 }

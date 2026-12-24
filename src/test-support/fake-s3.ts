@@ -15,7 +15,7 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'http';
 import { AddressInfo } from 'net';
 import { createHash } from 'crypto';
-import { computeSignature, sha256Hex } from '../infra/s3-sigv4';
+import { computeSignature, sha256Hex } from '../../deploy/s3-sign.cjs';
 
 export const FAKE_S3_ACCESS_KEY_ID = 'fakeaccesskeyid0123456789abcdef0';
 export const FAKE_S3_SECRET = 'FAKE-secret-access-key-super-value';

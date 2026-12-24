@@ -13,7 +13,7 @@ import { CANCEL_LEAD_HOURS, CANCEL_SUPPORT_LINK, CANCEL_SUPPORT_HANDLE, isPastCa
 type Phase = 'idle' | 'confirm' | 'loading';
 
 const linkSt: React.CSSProperties = { color: 'inherit', textDecoration: 'underline' };
-const errorSt: React.CSSProperties = { color: 'var(--accent-red)', fontSize: 13, lineHeight: 1.6, margin: '10px 0 0' };
+const errorSt: React.CSSProperties = { color: 'var(--accent-red)', fontSize: '0.8125rem', lineHeight: 1.6, margin: '10px 0 0' };
 
 export function BookingCancelControl({ cancelToken, startsAt, onCancelled }: {
   cancelToken: string;
@@ -29,7 +29,7 @@ export function BookingCancelControl({ cancelToken, startsAt, onCancelled }: {
   // показываем вовсе, а не даём нажать и молча падать.
   if (isPastCancelWindow(startsAt)) {
     return (
-      <p style={{ color: 'var(--text-faint)', fontSize: 13, lineHeight: 1.6, margin: '12px 0 0' }}>
+      <p style={{ color: 'var(--text-faint)', fontSize: '0.8125rem', lineHeight: 1.6, margin: '12px 0 0' }}>
         Отменить онлайн можно не позднее чем за {CANCEL_LEAD_HOURS} часа до встречи.
         Напишите мне в Telegram — решим: <a href={CANCEL_SUPPORT_LINK} style={linkSt}>{CANCEL_SUPPORT_HANDLE}</a>.
       </p>
@@ -58,13 +58,13 @@ export function BookingCancelControl({ cancelToken, startsAt, onCancelled }: {
     <div>
       {phase === 'idle' && (
         <button type="button" onClick={() => setPhase('confirm')}
-          style={{ padding: '10px 4px', minHeight: 44, background: 'none', border: 'none', color: 'var(--text-faint)', fontSize: 13, fontFamily: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>
+          style={{ padding: '10px 4px', minHeight: 44, background: 'none', border: 'none', color: 'var(--text-faint)', fontSize: '0.8125rem', fontFamily: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}>
           Отменить запись
         </button>
       )}
       {phase === 'confirm' && (
         <div style={{ marginTop: 4 }}>
-          <p style={{ color: 'var(--text-sub)', fontSize: 14, margin: '0 0 12px' }}>Точно отменить эту встречу?</p>
+          <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem', margin: '0 0 12px' }}>Точно отменить эту встречу?</p>
           <div style={{ display: 'flex', gap: 'var(--space-10)', justifyContent: 'center' }}>
             <button type="button" className="ds-btn sk-btn-danger" onClick={doCancel}>
               Да, отменить
@@ -75,7 +75,7 @@ export function BookingCancelControl({ cancelToken, startsAt, onCancelled }: {
           </div>
         </div>
       )}
-      {phase === 'loading' && <p style={{ color: 'var(--text-faint)', fontSize: 13, margin: '4px 0 0' }}>Отменяю…</p>}
+      {phase === 'loading' && <p style={{ color: 'var(--text-faint)', fontSize: '0.8125rem', margin: '4px 0 0' }}>Отменяю…</p>}
       {errorText === 'too_late' && (
         <p style={errorSt}>
           Отменить онлайн можно не позднее чем за {CANCEL_LEAD_HOURS} часа до встречи.

@@ -67,6 +67,26 @@ describe('check-tiny-fonts.mjs', () => {
     expect(res.stderr).toContain('fontSize: 9');
   });
 
+  it('rem считается как ×16: 0.625rem (10px) и .5rem — ниже порога', () => {
+    const res = runGate('check-tiny-fonts.mjs', {
+      'scripts/tiny-fonts-baseline.json': JSON.stringify({}),
+      'webapp/src/rem.tsx':
+        "const a = { fontSize: '0.625rem' };\nconst b = { fontSize: '.5rem' };\n",
+    });
+    expect(res.status).toBe(1);
+    expect(res.stderr).toContain('новый файл с 2 подпороговыми fontSize');
+    expect(res.stderr).toContain('fontSize: 0.625rem');
+  });
+
+  it('0.6875rem (11px) и 0.75rem — не ниже порога', () => {
+    const res = runGate('check-tiny-fonts.mjs', {
+      'scripts/tiny-fonts-baseline.json': JSON.stringify({}),
+      'webapp/src/rem-ok.tsx':
+        "const a = { fontSize: '0.6875rem' };\nconst b = { fontSize: '0.75rem' };\n",
+    });
+    expect(res.status).toBe(0);
+  });
+
   it('нет бейслайна — понятная ошибка, exit 1', () => {
     const res = runGate('check-tiny-fonts.mjs', {
       'webapp/src/clean.tsx': 'const a = { fontSize: 15 };\n',

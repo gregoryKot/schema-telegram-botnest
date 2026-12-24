@@ -1,11 +1,10 @@
 // Покрываем: все восемь ворот заполнены непустыми label/id без дублей
 // внутри ворот; у каждых ворот последний чип — «Своё…»; ни на одних воротах
-// чипы не повторяют подписи листьев выбора части; buildBodyPayoff — смоук.
+// чипы не повторяют подписи листьев выбора части.
 import { describe, it, expect } from 'vitest';
 import { FEEL_GATES } from '../mode/modeFeelGates';
 import type { CaseGateId } from './caseTypes';
-import { CASE_BODY_CHIPS, buildBodyPayoff } from './caseBodyChips';
-import type { Tr } from './caseTypes';
+import { CASE_BODY_CHIPS } from './caseBodyChips';
 
 const GATE_IDS: CaseGateId[] = [
   'fear',
@@ -17,8 +16,6 @@ const GATE_IDS: CaseGateId[] = [
   'above',
   'ok',
 ];
-
-const tyTr: Tr = (ty) => ty;
 
 describe('CASE_BODY_CHIPS — восемь ворот', () => {
   it('заполнены ровно все восемь ворот', () => {
@@ -45,12 +42,6 @@ describe('CASE_BODY_CHIPS — восемь ворот', () => {
       CASE_BODY_CHIPS[g].slice(0, -1).map((c) => c.label),
     );
     expect(new Set(allContentLabels).size).toBe(allContentLabels.length);
-  });
-});
-
-describe('buildBodyPayoff', () => {
-  it('непустая строка', () => {
-    expect(buildBodyPayoff(tyTr).length).toBeGreaterThan(0);
   });
 });
 

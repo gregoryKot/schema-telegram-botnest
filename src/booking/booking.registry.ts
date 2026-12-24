@@ -11,7 +11,7 @@ import { BookingConfirmRetryService } from './booking-confirm-retry.service';
 import { BookingCalendarReconcileService } from './booking-calendar-reconcile.service';
 import { BookingRetentionService } from './booking-retention.service';
 import { DonationRetentionService } from '../donation/donation-retention.service';
-import { SlotService } from './slot.service';
+import { BOOKING_ENDPOINT_PROVIDERS } from './booking-endpoint.providers';
 import { AvailabilityService } from './availability.service';
 import { SlotOverrideService } from './slot-override.service';
 import { AdminCalendarService } from './admin-calendar.service';
@@ -43,7 +43,7 @@ export const BOOKING_PROVIDERS = [
   BookingConfirmRetryService,
   BookingCalendarReconcileService,
   BookingRetentionService,
-  SlotService,
+  ...BOOKING_ENDPOINT_PROVIDERS,
   AvailabilityService,
   SlotOverrideService,
   AdminCalendarService,

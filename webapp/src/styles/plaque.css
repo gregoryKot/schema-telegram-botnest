@@ -24,7 +24,7 @@ html:has(.plaque), .plaque, body:has(.plaque) .cookie-banner-wrap {
   --font-sans: 'Golos Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --sans: var(--font-sans);
   --serif: 'Unbounded', system-ui, sans-serif; --font-serif: var(--serif);
-  --ta-resize: none; --label-size: 18px; --label-weight: 400; --label-spacing: 0; --label-transform: none;
+  --ta-resize: none; --label-size: 1.125rem; --label-weight: 400; --label-spacing: 0; --label-transform: none;
   --r-2: 0; --r-4: 0; --r-6: 0; --r-8: 0; --r-10: 0; --r-12: 0; --r-14: 0; --r-16: 0; --r-20: 0; --r-pill: 0;
   /* Широкий экран: содержимое не шире 1200 по центру, фон — на всю ширину и высоту окна, футер прижат к низу. */
   box-sizing: border-box; padding: 0 max(5%, calc((100% - 1200px) / 2));

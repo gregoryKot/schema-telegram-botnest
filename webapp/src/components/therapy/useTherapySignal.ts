@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { idle, useReportedData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import type { DayHistory, ModeDiaryEntry } from '../../../../shared/src/types';
 import { getTherapistContact } from '../../../../shared/src/utils/therapistContact';
@@ -24,31 +25,17 @@ interface Loaded {
  * получен: до него карточка на главной показывает скелетон.
  */
 export function useTherapySignal(refreshKey: number | undefined, modeEntries: ModeDiaryEntry[]) {
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  // Ответ на запрос истории уже есть (данные или сбой): до него карточка не
-  // решает «сигнал или спокойная», иначе спокойная мигнёт и пошлёт ложный показ.
-  const [settled, setSettled] = useState(false);
   const [dismissedUntil, setDismissedUntil] = useState<string | null>(getDismissedUntil);
   const isTherapist = getTherapistContact().isTherapist;
 
-  useEffect(() => {
-    if (isTherapist) return;
-    let ignore = false;
-    api
-      .history(14)
-      .then((history) => {
-        if (!ignore) setLoaded({ history, now: new Date() });
-      })
-      .catch(() => {
-        if (!ignore) setLoaded(null);
-      })
-      .finally(() => {
-        if (!ignore) setSettled(true);
-      });
-    return () => {
-      ignore = true;
-    };
+  const fetcher = useCallback(async (): Promise<Loaded> => {
+    void refreshKey; // новый ключ — история перечитывается
+    return isTherapist ? idle() : { history: await api.history(14), now: new Date() };
   }, [refreshKey, isTherapist]);
+  const { data, failed } = useReportedData<Loaded | null>('therapy.signal', fetcher, null);
+  const loaded = failed ? null : data;
+  // Ответ (данные или сбой) уже есть: до него спокойная карточка мигнула бы и послала ложный показ.
+  const settled = data !== null || failed;
 
   const signal: TherapySignal | null = useMemo(() => {
     if (isTherapist || !loaded) return null;

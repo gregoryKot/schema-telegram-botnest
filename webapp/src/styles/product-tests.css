@@ -23,7 +23,8 @@
   display: flex; gap: 22px; align-items: center; padding: 20px 24px 20px 20px; border-radius: var(--r-16);
   text-decoration: none; color: inherit; transition: background .12s;
 }
-.pl2-quiz-row:hover, .pl2-quiz-row:focus-visible { background: oklch(0.89 0.042 var(--h)); }
+.pl2-quiz-row:focus-visible { background: oklch(0.89 0.042 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .pl2-quiz-row:hover { background: oklch(0.89 0.042 var(--h)); } }
 .pl2-quiz-row-body { min-width: 0; gap: 4px; }
 /* Бейдж — светлый лист той же бумаги, чуть повёрнут, в альбомной пропорции знаков
    кабинета (вьюбокс 120×64). Знак меряется высотой, а не шириной: широкий (Looming,
@@ -76,9 +77,9 @@
 /* Наведение только там, где оно есть (на тач залипало). */
 .pl2-option:focus-visible, .pl2-option:active { color: var(--accent); outline: none; }
 .pl2-option:focus-visible::before, .pl2-option:active::before { border: 6px solid var(--accent); }
-@media (hover: hover) { .pl2-option:hover { color: var(--accent); } .pl2-option:hover::before { border-color: var(--accent); } }
-.pl2-progress { height: 8px; border-radius: 4px; background: var(--paper-sunk); }
-.pl2-progress > span { display: block; height: 100%; border-radius: 4px; background: var(--c-amber); transition: width .25s; }
+@media (hover: hover) and (pointer: fine) { .pl2-option:hover { color: var(--accent); } .pl2-option:hover::before { border-color: var(--accent); } }
+.pl2-progress { height: 8px; border-radius: var(--r-4); background: var(--paper-sunk); }
+.pl2-progress > span { display: block; height: 100%; border-radius: var(--r-4); background: var(--c-amber); transition: width .25s; }
 
 /* ── Результат ──────────────────────────────────────────────────────────── */
 .pl2-result-eyebrow { margin: 0 0 16px; }

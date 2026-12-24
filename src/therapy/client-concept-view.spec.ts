@@ -204,7 +204,10 @@ describe('белый список ↔ schema.prisma', () => {
   const body = /model ClientConceptualization \{([\s\S]*?)\n\}/.exec(
     schema,
   )![1];
-  const columns = [...body.matchAll(/^\s{2}(\w+)\s+\w+/gm)].map((m) => m[1]);
+  // Связь (@relation) — не колонка.
+  const columns = [...body.matchAll(/^\s{2}(\w+)\s+\w+(?!.*@relation)/gm)].map(
+    (m) => m[1],
+  );
 
   it('каждая колонка либо в белом списке, либо скрыта с причиной — ровно одно', () => {
     const fields = new Set<string>(CLIENT_CONCEPT_FIELDS);

@@ -20,7 +20,7 @@ import { QuizController } from './quiz.controller';
 import { JourneyController } from './journey.controller';
 import { PracticeSessionsController } from './practice-sessions.controller';
 import { AccountApiModule } from './account-api.module';
-import { TelegramAuthGuard } from './telegram-auth.guard';
+import { API_PROVIDERS } from './api.providers';
 import { BotModule } from '../bot/bot.module';
 import { NotificationModule } from '../notification/notification.module';
 import { TelegramModule } from '../telegram/telegram.module';
@@ -60,6 +60,6 @@ import { AnalyticsModule } from '../analytics/analytics.module';
     HealthController,
     ClientErrorsController,
   ],
-  providers: [TelegramAuthGuard],
+  providers: API_PROVIDERS,
 })
 export class ApiModule {}

@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { api, reportClientError } from '../api';
-import type { Achievement, TherapyRelationInfo } from '../api';
 import { TherapyLine } from '../components/therapy/TherapyLine';
 import { useTherapyBridgeTexts } from '../components/therapy/useTherapyBridgeTexts';
 import { JourneySheet } from '../components/JourneySheet';
 import { PaperAlert } from '../components/paper/PaperAlert';
 import { OUTCOME_LOOK } from '../../../shared/src/theme/entityLook';
 import { useTr } from '../utils/addressForm';
+import { useAsyncData } from '../hooks/useAsyncData';
+import { loadProfileData, NOTHING, type ProfileData } from './profile/loadProfileData';
 import { AchievementDetail } from '../components/AchievementDetail';
 import '../styles/client-profile.css'; import '../styles/client-profile-mobile.css';
 import { DeleteAccountDialog } from '../components/DeleteAccountDialog';
@@ -25,14 +26,11 @@ import { ScreenCustomizeHost } from '../components/customize/ScreenCustomizeHost
 import { useScreenBlocks } from '../components/customize/useScreenBlocks';
 import { BestDayDialog } from './profile/BestDayDialog';
 import { ACHIEVEMENT_META } from './profile/profileMeta';
-import type { InsightsData, StreakData } from './profile/profileMeta';
-import { buildLevelMap } from './profile/profileModel';
 import { freshShelf, freshStartForced, isFreshProfile } from './profile/profileLayout';
 import { achievementCardLook } from '../../../shared/src/share/kit/cardLook';
 import { useAboutMe } from '../../../shared/src/portrait/useAboutMe';
 import { hasPortraitData } from '../../../shared/src/portrait/portraitData';
 
-export const DEFAULT_SECTION_KEY = 'default_section';
 /** Сбой загрузки — на нашей стороне: `Breath` на персике 45 (исходы служебных страниц, OUTCOME_LOOK). */
 const OUR_SIDE = OUTCOME_LOOK.our_side;
 
@@ -48,41 +46,22 @@ export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey, disp
   // Дневники схем и режимов и историю теста читает только useAboutMe — счётчики, портрет и его лист берут их оттуда.
   const aboutMe = useAboutMe(api, { refreshKey, reportError: (message, error) => reportClientError({ message, section: 'profile-about', error }) });
 
-  const [streak, setStreak]             = useState<StreakData | null>(null);
-  const [achievements, setAchievements] = useState<Achievement[] | null>(null);
-  const [insights, setInsights]         = useState<InsightsData | null>(null);
-  const [ready, setReady]               = useState(false);
-  const [levels, setLevels]             = useState<Map<string, number>>(new Map());
   const [journeyOpen, setJourneyOpen] = useState(false);
   const [showAchievements, setShowAchievements] = useState(false);
   const [selectedAchievement, setSelectedAchievement] = useState<string | null>(null);
   const [showBestDayInfo, setShowBestDayInfo] = useState(false);
-  const [loadError, setLoadError] = useState(false);
-  const [relation, setRelation] = useState<TherapyRelationInfo | null>(null);
-  const [diaryCount, setDiaryCount] = useState<number | null>(null); // null — не пришло: «—», не ноль
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  // Refresh → back to loading. State is adjusted during render (not in an effect) to stay off set-state-in-effect.
-  const [seenRefresh, setSeenRefresh] = useState(refreshKey);
-  if (refreshKey !== seenRefresh) {
-    setSeenRefresh(refreshKey); setReady(false); setStreak(null); setAchievements(null); setInsights(null); setDiaryCount(null); setLoadError(false);
-  }
-
-  // Сбой любого фетча (и дневников или истории теста в useAboutMe) виден PaperAlert, а не молчаливыми нулями.
-  useEffect(() => {
-    Promise.all([
-      api.getStreak().then(setStreak),
-      api.getAchievements().then(setAchievements),
-      api.getInsights().then(setInsights),
-      api.history(112).then(h => setLevels(buildLevelMap(h))),
-      api.getTherapyRelation().then(r => setRelation(r)),
-      api.getDiaryCount().then(r => setDiaryCount(r.count)),
-    ]).catch(() => setLoadError(true)).finally(() => setReady(true));
-  }, [refreshKey]);
+  const fetchProfile = useCallback(() => loadProfileData(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey: перечитать после изменения
+    [refreshKey]);
+  // resetKey: после изменения — снова «загрузка», а не прежние цифры.
+  const { data, failed: loadFailed } = useAsyncData<ProfileData | null>(fetchProfile, null, refreshKey);
+  const { streak, achievements, insights, levels, relation, diaryCount } = data ?? NOTHING;
 
   // Силуэт держится, пока не готово всё: пустой профиль от полного отличается только по всем данным сразу.
-  const shown = ready && aboutMe.diaries !== 'loading' && aboutMe.portraitReady && aboutMe.warmWordsReady;
-  const failed = loadError || aboutMe.diaries === 'failed' || aboutMe.ysqHistoryFailed;
+  const shown = (data !== null || loadFailed) && aboutMe.diaries !== 'loading' && aboutMe.portraitReady && aboutMe.warmWordsReady;
+  const failed = loadFailed || !!data?.failed || aboutMe.diaries === 'failed' || aboutMe.ysqHistoryFailed;
   const ysqCount = aboutMe.ysqCount;
   const activeDates = useMemo(() => new Set(levels.keys()), [levels]);
   const currentStreak = streak?.currentStreak ?? 0;

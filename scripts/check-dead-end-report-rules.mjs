@@ -6,6 +6,8 @@
 //      промис, отданный дальше (аргумент, присваивание, `return`), прослеживается до получателя.
 //   4. `async`-загрузчик экрана с `await` вне `try…catch`, чей вызов никто не ловит.
 //   Правила 3–4 ведёт dead-end-report-flow.mjs.
+//   5. `failed` из `useAsyncData` — тот же тупик; отчёт — `catch` с `report…` и `throw` внутри
+//      `useCallback` самого загрузчика. `useReportedData` отчитывается сам и исходом не считается.
 import { stripComments } from './gate-strip-comments.mjs';
 import { matchBrace, matchParen, lineAt } from './gate-balance.mjs';
 import { parseBlocks } from './dead-end-report-blocks.mjs';
@@ -21,17 +23,42 @@ const NEUTRAL_RE = new RegExp(
 );
 export const REPORT_RE = /\b(?:report[A-Z]\w*|handleLoadFailure|handleBookingFailure)\s*\(/;
 
-function catchOutcomes(src, out) {
+/** Тела всех `catch` и `.catch(…)` с номерами строк. */
+function catchBodies(src) {
   const re = /\bcatch\s*(?:\(\s*[\w$]*\s*(?::\s*\w+\s*)?\))?\s*\{|\.catch\(/g;
+  const bodies = [];
   let m;
   while ((m = re.exec(src))) {
     const open = m.index + m[0].length - 1;
     const close = m[0].startsWith('.') ? matchParen(src, open) : matchBrace(src, open);
-    if (close === -1) continue;
-    const body = src.slice(open, close + 1);
+    if (close !== -1) bodies.push({ body: src.slice(open, close + 1), line: lineAt(src, m.index) });
+  }
+  return bodies;
+}
+
+/** Отчитывается ли загрузчик `name`: внутри его useCallback есть catch с отчётом и throw. */
+function fetcherReports(src, name) {
+  const decl = name && new RegExp(`\\bconst\\s+${name}\\s*=\\s*useCallback\\(`).exec(src);
+  if (!decl) return false;
+  const open = decl.index + decl[0].length - 1;
+  const close = matchParen(src, open);
+  return close !== -1 && catchBodies(src.slice(open, close + 1)).some(({ body }) => REPORT_RE.test(body) && /\bthrow\b/.test(body));
+}
+
+function hookOutcomes(src, out) {
+  const re = /\bconst\s+(?:\{([^}]*)\}|([\w$]+))\s*=\s*useAsyncData\b(?:(?:<[^\n]*?>)?\(\s*([\w$]+))?/g;
+  let m;
+  while ((m = re.exec(src))) {
+    const field = m[1]?.match(/\bfailed\b(?:\s*:\s*([\w$]+))?/);
+    const name = field ? (field[1] ?? 'failed') : m[2] && new RegExp(`\\b${m[2]}\\.failed\\b`).test(src) ? `${m[2]}.failed` : null;
+    if (name) out.push({ setter: name, reports: fetcherReports(src, m[3]), kind: 'hook', line: lineAt(src, m.index) });
+  }
+}
+
+function catchOutcomes(src, out) {
+  for (const { body, line } of catchBodies(src)) {
     const setters = new Set([...body.matchAll(OUTCOME_RE)].map((x) => x[1] ?? x[2]));
     const reports = REPORT_RE.test(body);
-    const line = lineAt(src, m.index);
     const calls = [...body.matchAll(/\b(set[A-Z]\w*)\s*\(/g)];
     const empty = calls.find((c) => NEUTRAL_RE.test(body.slice(c.index + c[0].length)));
     if (!setters.size && empty && !reports) out.push({ setter: empty[1], reports: false, kind: 'neutral', line });
@@ -71,5 +98,6 @@ export function findOutcomes(rawSrc) {
   catchOutcomes(src, out);
   unhandledThens(src, ctx, out);
   unguardedLoaders(src, ctx, out);
+  hookOutcomes(src, out);
   return out;
 }

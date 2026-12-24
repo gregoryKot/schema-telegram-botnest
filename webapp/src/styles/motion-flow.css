@@ -1,0 +1,18 @@
+/* Движение пути (issue #2563, M7): смена шага, «готово», раскрытие карточки. Сворачивание мгновенное.
+   Задержки общий запрет reduced-motion не гасит — обнуляются здесь. */
+.step-in { animation: step-in var(--dur-fade) var(--ease-out) backwards; }
+@keyframes step-in { from { opacity: 0; transform: translateX(16px); } }
+
+.pa-done-sheet { animation: done-in 320ms var(--ease-out) backwards; }
+.pa-done-sub, .pa-done-actions { animation: fade-in 320ms var(--ease-out) backwards; }
+.pa-done-sub { animation-delay: 50ms; }
+.pa-done-actions { animation-delay: 100ms; }
+@keyframes done-in { from { opacity: 0; transform: scale(.96); } }
+
+.reveal { display: grid; grid-template-rows: 1fr; animation: reveal 200ms var(--ease-out); }
+/* Поле 4px с обратным отступом — чтобы обрезка не съела кольцо фокуса. */
+.reveal > * { min-height: 0; overflow: hidden; padding: 4px; margin: -4px; }
+@keyframes reveal { from { grid-template-rows: 0fr; } }
+
+@media (prefers-reduced-motion: reduce) { .pa-done-sub, .pa-done-actions { animation-delay: 0s; } }
+html[data-reduce-motion="1"] .pa-done-sub, html[data-reduce-motion="1"] .pa-done-actions { animation-delay: 0s; }

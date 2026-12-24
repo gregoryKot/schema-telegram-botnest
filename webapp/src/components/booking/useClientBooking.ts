@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useReportedData } from '../../hooks/useAsyncData';
 import { api, type ClientBookingOverview } from '../../api';
 import { retryOnce } from '../../../../shared/src/booking/retryOnce';
+
+const fetchOverview = () => retryOnce(api.getClientBooking);
 
 /**
  * Запись из приложения в «Мой терапевт» (#546): можно ли записаться и свои
@@ -9,10 +12,6 @@ import { retryOnce } from '../../../../shared/src/booking/retryOnce';
  * `reload` — после новой записи, чтобы «Ближайшая сессия» взялась из брони.
  */
 export function useClientBooking(): { overview: ClientBookingOverview | null; reload: () => void } {
-  const [overview, setOverview] = useState<ClientBookingOverview | null>(null);
-  const reload = useCallback(() => {
-    retryOnce(api.getClientBooking).then(setOverview).catch(() => setOverview(null));
-  }, []);
-  useEffect(reload, [reload]);
-  return { overview, reload };
+  const { data, failed, reload } = useReportedData<ClientBookingOverview | null>('booking.client', fetchOverview, null);
+  return { overview: failed ? null : data, reload: useCallback(() => void reload(), [reload]) };
 }

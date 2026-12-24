@@ -27,7 +27,8 @@
   display: flex; align-items: center; min-height: 40px; padding: 4px 8px; border-radius: 8px;
   font-size: 0.875rem; line-height: 1.4; color: var(--text-sub); text-decoration: none;
 }
-.lg-toc-link:hover, .lg-toc-link:focus-visible { color: var(--text); background: var(--paper-sunk); }
+.lg-toc-link:focus-visible { color: var(--text); background: var(--paper-sunk); }
+@media (hover: hover) and (pointer: fine) { .lg-toc-link:hover { color: var(--text); background: var(--paper-sunk); } }
 @media (prefers-reduced-motion: reduce) { .lg-toc-chevron { transition: none; } }
 
 /* ≥1100: текст 720 и оглавление 240 справа, липкое; список виден всегда, кнопка не нужна. */

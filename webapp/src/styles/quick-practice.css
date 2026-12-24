@@ -19,7 +19,7 @@
 }
 .qs-step > .qs-step-body:only-child { grid-column: 1 / -1; }
 .qs-mark {
-  display: grid; place-items: center; width: 64px; height: 64px; margin-top: 4px; border-radius: 16px;
+  display: grid; place-items: center; width: 64px; height: 64px; margin-top: 4px; border-radius: var(--r-16);
   background: var(--surface); box-shadow: 0 0 0 1px var(--panel-line); transform: rotate(-4deg);
   font: 400 2.5rem/1 var(--serif); color: var(--text);
 }
@@ -39,7 +39,7 @@
 .qs-letters > li.is-done { background: oklch(0.84 0.06 var(--h)); color: var(--text); box-shadow: none; }
 .qs-letters > li.is-now { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 0 0 1px var(--accent); transform: rotate(-3deg); }
 .qs-lines { gap: 4px; }
-.qs-lines > li { flex: 1; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 14%, transparent); }
+.qs-lines > li { flex: 1; height: 3px; border-radius: var(--r-2); background: color-mix(in srgb, var(--text) 14%, transparent); }
 .qs-lines > li.is-done, .qs-lines > li.is-now { background: var(--text); }
 
 /* Кнопки под листом — как у листа «готово» (DoneSheet): «Дальше» во всю ширину, тихое «Закрыть» под ней. */
@@ -55,14 +55,14 @@
   .qs-sheet { padding: 18px 16px 16px 18px; }
   .pp-paper.qs-sheet { border-radius: var(--r-16); }
   .qs-sign { width: 96px; margin: -4px -4px 4px 12px; }
-  .qs-mark { width: 54px; height: 54px; font-size: 2.125rem; border-radius: 14px; }
+  .qs-mark { width: 54px; height: 54px; font-size: 2.125rem; border-radius: var(--r-14); }
   .qs-title { font-size: 1.5rem; }
 }
 /* Узкий телефон (320–374): знак и квадратик меньше — название практики и заголовок шага не рвутся
    по слову в строку. */
 @media (max-width: 374px) {
   .qs-sign { width: 68px; margin: -2px -4px 2px 10px; }
-  .qs-mark { width: 46px; height: 46px; font-size: 1.75rem; border-radius: 12px; }
+  .qs-mark { width: 46px; height: 46px; font-size: 1.75rem; border-radius: var(--r-12); }
   .qs-step { column-gap: 12px; }
   .qs-title { font-size: 1.375rem; }
 }

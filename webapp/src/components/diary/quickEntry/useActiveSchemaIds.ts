@@ -1,16 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { idle, useReportedData } from '../../../hooks/useAsyncData';
 import { api } from '../../../api';
+
+const NO_IDS: string[] = [];
+const fetchIds = async () => (await api.getProfile()).ysq.activeSchemaIds;
 
 /** «Мои» схемы из профиля: чипы сперва показывают их. Грузится, только когда выбор схемы нужен. */
 export function useActiveSchemaIds(enabled: boolean): string[] | undefined {
-  const [ids, setIds] = useState<string[] | undefined>(undefined);
-  useEffect(() => {
-    if (!enabled || ids) return;
-    let cancelled = false;
-    api.getProfile()
-      .then((p) => { if (!cancelled) setIds(p.ysq.activeSchemaIds); })
-      .catch(() => { if (!cancelled) setIds([]); }); // профиль вспомогательный: без него показываем все схемы
-    return () => { cancelled = true; };
-  }, [enabled, ids]);
-  return ids;
+  const fetcher = useCallback(async () => (enabled ? fetchIds() : idle<string[]>()), [enabled]);
+  const { data, failed } = useReportedData<string[] | undefined>('diary.activeSchemas', fetcher, undefined);
+  return data ?? (failed ? NO_IDS : undefined); // профиль вспомогательный: без него показываем все схемы
 }

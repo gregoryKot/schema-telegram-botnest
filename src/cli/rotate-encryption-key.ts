@@ -1,5 +1,5 @@
 // Точка входа ротации ENCRYPTION_KEY: `npm run rotate-encryption`, в прод-образе —
-// `node dist/cli/rotate-encryption-key.js` (nest build кладёт src/cli в dist,
+// `node dist/cli/rotate-encryption-key.js` (nest build кладёт src/cli в dist/src, вход — реэкспорт,
 // ts-node в образе нет — npm prune --production).
 //
 // Порядок (CLAUDE.md → «Ротация ENCRYPTION_KEY»):

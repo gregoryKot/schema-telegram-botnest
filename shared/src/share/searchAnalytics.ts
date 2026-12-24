@@ -1,6 +1,6 @@
 // Аналитика общего поиска (палитра ⌘K, правило №8): открыли найденное — клиента, вкладку его карточки, раздел, лист справочника,
-// задание из справочника, действие; у клиента — схему или режим «Паттернов», упражнение, свой план или своё задание; у обеих ролей — статью и настройку. Парный allow-list — src/analytics/cabinet-events.constants.ts, строка в /stats — src/bot/search-metrics.*.
-// Текст запроса, имя клиента, названия листа и задания в событие не попадают (правило №7). Имя в trackEvent — литералом: так его видит трипваер analytics-sync.
+// задание из справочника, действие; у клиента — схему или режим «Паттернов», упражнение, свой план или своё задание; у обеих ролей — статью и настройку. Парный allow-list — src/analytics/cabinet-events.constants.ts, строка в /stats — src/stats/search-metrics.*.
+// Текст запроса, имя клиента, названия листа и задания в событие не попадают (правило №7).
 export const SEARCH_RESULT_OPEN_EVENT = 'search_result_open';
 // prettier-ignore
 export const SEARCH_RESULT_KINDS = [
@@ -20,5 +20,5 @@ export function trackSearchResultOpen(
   typed: boolean,
   recent: boolean,
 ): void {
-  api.trackEvent('search_result_open', { kind, typed, recent });
+  api.trackEvent(SEARCH_RESULT_OPEN_EVENT, { kind, typed, recent });
 }

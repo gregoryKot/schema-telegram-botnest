@@ -22,7 +22,7 @@
 .tsd-note .sw-block { gap: 8px; }
 .tsd-note-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--panel-line); }
 .ds-btn.tsd-save:not(:disabled) { background: var(--bg-elev); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
-.ds-btn.tsd-save:not(:disabled):hover { background: var(--paper-tint); }
+@media (hover: hover) and (pointer: fine) { .ds-btn.tsd-save:not(:disabled):hover { background: var(--paper-tint); } }
 .ds-btn.tsd-save:disabled { box-shadow: inset 0 0 0 1px var(--panel-line); }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .ds-btn.tsd-save { width: auto; } }
 

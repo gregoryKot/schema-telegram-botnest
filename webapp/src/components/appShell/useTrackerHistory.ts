@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError } from '../../api';
 import type { DayHistory } from '../../types';
 import { fillHistoryGaps } from './navigation';
+
+const NO_DAYS: DayHistory[] = [];
 
 /**
  * История потребностей для вкладки «История» трекера: грузится, когда вкладку
@@ -11,33 +14,23 @@ import { fillHistoryGaps } from './navigation';
  * загрузилось», а сбой уходит отчётом наверх (правило №14).
  */
 export function useTrackerHistory(trackerTab: string, historyDays: number) {
-  const [history, setHistory] = useState<DayHistory[]>([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyFailed, setHistoryFailed] = useState(false);
-
-  // Скелетон — с того же рендера, где открыли вкладку: состояние правится во
-  // время рендера (не в эффекте), чтобы не попасть под set-state-in-effect.
-  const [seenTab, setSeenTab] = useState(trackerTab);
-  if (trackerTab !== seenTab) {
-    setSeenTab(trackerTab);
-    if (trackerTab === 'history') { setHistoryLoading(true); setHistoryFailed(false); }
-  }
-
-  useEffect(() => {
-    if (trackerTab !== 'history') return;
-    let alive = true;
-    api.history(historyDays)
-      .then(h => { if (alive) setHistory(fillHistoryGaps(h)); })
-      .catch((e: unknown) => {
-        if (alive) setHistoryFailed(true);
-        reportClientError({ message: 'tracker history load failed', section: 'tracker.history', error: e });
-      })
-      .finally(() => { if (alive) setHistoryLoading(false); });
-    return () => { alive = false; };
+  const fetcher = useCallback(async () => {
+    if (trackerTab !== 'history') return idle<DayHistory[]>();
+    try {
+      return fillHistoryGaps(await api.history(historyDays));
+    } catch (e) {
+      reportClientError({ message: 'tracker history load failed', section: 'tracker.history', error: e });
+      throw e;
+    }
   }, [trackerTab, historyDays]);
+  // resetKey: каждое открытие вкладки начинается со скелетона и без прошлого сбоя.
+  const { data, failed, setData } = useAsyncData<DayHistory[] | null>(fetcher, null, trackerTab);
 
-  /** История, перечитанная листом (после оценки задним числом). */
-  const onHistoryRefreshed = (h: DayHistory[]) => { setHistory(h); setHistoryLoading(false); setHistoryFailed(false); };
-
-  return { history, historyLoading, historyFailed, onHistoryRefreshed };
+  return {
+    history: data ?? NO_DAYS,
+    historyLoading: trackerTab === 'history' && data === null && !failed,
+    historyFailed: failed && data === null,
+    /** История, перечитанная листом (после оценки задним числом). */
+    onHistoryRefreshed: setData as (h: DayHistory[]) => void,
+  };
 }

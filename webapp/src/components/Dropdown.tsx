@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { placeMenu } from './dropdownPlace';
+import { lastInputWasKeyboard } from '../hooks/useQuietFocus';
 
 // Выпадающее меню у кнопки: fixed от якоря, прижато к экрану; закрывается кликом по
-// подложке и Escape. Одно на тулбар карты и «⋯ Ещё» концептуализации. role="menu" —
-// фокус на первый пункт, стрелки по пунктам, Escape возвращает фокус якорю.
+// подложке и Escape. Одно на тулбар карты и «⋯ Ещё» концептуализации. Фокус — на первый
+// пункт, Escape возвращает его якорю; role="menu" — ещё и стрелки по пунктам. Открытое
+// мышью или касанием растёт от якоря (.ds-menu--in), с клавиатуры появляется сразу.
 // portal — меню и подложка в body: якорь в своём контексте наложения (тулбар холста в
 // .react-flow) иначе оставляет меню ПОД соседями холста — статусом, «ушком» палитры.
 export function Dropdown({ children, onClose, anchorRef, role, label, className, width = 220, portal = false }: {
@@ -16,7 +18,8 @@ export function Dropdown({ children, onClose, anchorRef, role, label, className,
   className?: string;
   width?: number; portal?: boolean; // ширина в px — для прижатия к краю экрана
 }) {
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const [pos, setPos] = useState<ReturnType<typeof placeMenu> | null>(null);
+  const [byKeyboard] = useState(lastInputWasKeyboard);
   const dropRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const r = anchorRef.current?.getBoundingClientRect();
@@ -37,8 +40,8 @@ export function Dropdown({ children, onClose, anchorRef, role, label, className,
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose, anchorRef]);
   useEffect(() => {
-    if (role === 'menu' && pos) items(dropRef.current)[0]?.focus();
-  }, [role, pos]);
+    if (pos) items(dropRef.current)[0]?.focus();
+  }, [pos]);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (role !== 'menu' || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
     e.preventDefault();
@@ -54,7 +57,8 @@ export function Dropdown({ children, onClose, anchorRef, role, label, className,
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClose(); } }}
         className="ds-backdrop" style={{ zIndex: 39 }} />
       <div ref={dropRef} role={role} aria-label={label} onKeyDown={onKeyDown}
-        className={`ds-menu${className ? ` ${className}` : ''}`} style={pos ? { top: pos.top, left: pos.left } : { top: 0, left: 0, visibility: 'hidden' }}>
+        className={`ds-menu${pos && !byKeyboard ? ' ds-menu--in' : ''}${className ? ` ${className}` : ''}`}
+        style={pos ? { top: pos.top, left: pos.left, transformOrigin: pos.origin } : { top: 0, left: 0, visibility: 'hidden' }}>
         {children}
       </div>
     </>

@@ -2,12 +2,12 @@
 import { NotFoundException } from '@nestjs/common';
 import { AnalyticsAdminController } from './analytics-admin.controller';
 import type { AdminAnalyticsService } from '../analytics/admin/admin-analytics.service';
-import type { BotAdminStatsService } from '../bot/bot.admin-stats.service';
+import type { BotAdminStatsService } from '../stats/bot.admin-stats.service';
 import type { HealthyAdultService } from '../bot/healthy-adult.service';
-import type { SearchEnginesMetricsService } from '../bot/search-engines-metrics.service';
-import type { CrawlerMetricsService } from '../bot/crawler-metrics.service';
-import type { StatsReportService } from '../bot/stats-report.service';
-import { STATS_SECTIONS } from '../bot/stats-sections';
+import type { SearchEnginesMetricsService } from '../stats/search-engines-metrics.service';
+import type { CrawlerMetricsService } from '../stats/crawler-metrics.service';
+import type { StatsReportService } from '../stats/stats-report.service';
+import { STATS_SECTIONS } from '../stats/stats-sections';
 
 jest.mock('./stats-screens', () => ({
   collectMainStats: jest.fn().mockResolvedValue('главные цифры'),

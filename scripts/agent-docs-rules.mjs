@@ -3,6 +3,8 @@
 // gendered-forms-patterns.mjs). Здесь нет чтения диска — только текст в текст,
 // поэтому каждую функцию можно проверить напрямую (agent-docs.spec.ts).
 
+import { escapeRe } from './escape-re.mjs';
+
 // ── Бюджеты ─────────────────────────────────────────────────────────────────
 // CLAUDE.md грузится в КАЖДУЮ сессию целиком (до сжатия — около 99k знаков),
 // правила из .claude/rules/ — только когда агент трогает файлы из их `paths`.
@@ -152,8 +154,6 @@ export function tokenRepoPath(token, roots) {
   if (bare.split('/').some((seg) => GENERATED_SEGMENTS.has(seg))) return null;
   return bare;
 }
-
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Названа ли в тексте директория полным путём `dir/`. Подпуть чужого корня не
  *  засчитывается: `shared/src/pages/` не закрывает `src/pages/`. */

@@ -17,7 +17,7 @@ import type { ClientErrorPayload } from '../api/clientErrorReport';
 
 export type AddressForm = 'ty' | 'vy';
 
-/** Секция для POST /api/client-errors — src/api/client-error-section.ts KNOWN. */
+/** Секция для POST /api/client-errors — src/utils/client-error-section.ts KNOWN. */
 export const ADDRESS_FORM_SAVE_SECTION = 'addressForm';
 
 export interface AddressFormChoiceState {

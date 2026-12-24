@@ -29,10 +29,10 @@ describe('CurrencyChoice', () => {
 
   it.each(['UTC', 'Etc/UTC', 'GMT'])('пояс %s — три валюты без рублей, пояснение на «вы»', (tz) => {
     render(<CurrencyChoice tz={tz} labelStyle={{}} />);
-    expect(screen.getByRole('group', { name: 'Я не в России — показать цену' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Показать цену в другой валюте' })).toBeTruthy();
     const names = screen.getAllByRole('button').map((b) => b.textContent);
     expect(names).toEqual(['в шекелях ₪', 'в евро €', 'в долларах $']);
-    expect(screen.getByText(/Если вы не в России, выберите валюту\./)).toBeTruthy();
+    expect(screen.getByText(/Если нужна другая валюта, выберите её\./)).toBeTruthy();
     for (const b of screen.getAllByRole('button')) expect(b.classList.contains('pa-chip--line')).toBe(true); // min-height 44 — paper-app.css
   });
 
@@ -52,7 +52,7 @@ describe('CurrencyChoice', () => {
 
   it('форма «ты» — свои тексты, без «вы»', () => {
     render(<CurrencyChoice tz="UTC" labelStyle={{}} tr={TY} />);
-    expect(screen.getByText(/Если ты не в России, выбери валюту\./)).toBeTruthy();
+    expect(screen.getByText(/Если нужна другая валюта, выбери её\./)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'в долларах $' }));
     expect(screen.getByText(/нажми на валюту ещё раз/)).toBeTruthy();
   });

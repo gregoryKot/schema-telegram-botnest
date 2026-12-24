@@ -5,6 +5,7 @@
  */
 import { mskParts } from '../bot/healthy-adult.schedule';
 import { isUnknownReason } from './unknown-outcome';
+import { pad } from '../utils/pad';
 
 export interface DeliveryRow {
   source: string;
@@ -16,8 +17,6 @@ export interface DeliveryRow {
   text?: string | null;
   createdAt: Date;
 }
-
-const pad = (n: number) => String(n).padStart(2, '0');
 
 /** «31.07 10:07» по Москве. */
 function when(at: Date): string {

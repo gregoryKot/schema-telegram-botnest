@@ -91,7 +91,7 @@ describe('createClientErrorReporter', () => {
 });
 
 // Отчёт без причины сервер считает «нашим» и будит владельца при обрыве сети
-// (src/api/client-error-side.ts): причину кладёт сам репортёр.
+// (src/utils/client-error-side.ts): причину кладёт сам репортёр.
 describe('причина в отчёте', () => {
   it('исключение описывается закрытым списком describeFailure, текст исключения не уходит', () => {
     expect(

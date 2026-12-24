@@ -4,7 +4,7 @@
 > джобе. Сам скрипт открывай, только если таблицы мало: у каждого гейта в шапке — история
 > и как чинить. Подробности к [docs/ARCHITECTURE.md](../ARCHITECTURE.md).
 
-Все быстрые гейты разом, как в CI, — `node scripts/agent/precheck.mjs` перед пушем: список берётся из `.github/workflows/ci.yml`, прогон идёт в чистом worktree (HEAD плюс то, что попадёт в коммит), печатается только красное. Гейты с coverage, сборкой, eslint и БД пропускаются (`--list` покажет какие) — их проверит CI.
+Все быстрые гейты разом, как в CI, — `node scripts/agent/precheck.mjs` перед пушем: список берётся из `.github/workflows/ci.yml` и его `.github/actions/`, прогон идёт в чистом worktree (HEAD плюс то, что попадёт в коммит), печатается только красное. Гейты с coverage, сборкой, eslint и БД пропускаются (`--list` покажет какие) — их проверит CI.
 
 ### Гейты CI
 
@@ -25,6 +25,7 @@
 | check-cron-leader.mjs | `@Cron` без классификации leader-election (двойной запуск); метод, до которого через `this.x()` доходят два leader-крона, без записи `shared` с причиной (правила разбора — `check-cron-leader-rules.mjs`) | `scripts/cron-leader-baseline.json` | нет | checks |
 | check-css-link-order.mjs | порядок `<link rel="stylesheet">` в собранном `webapp/dist/index.html` сменился (CSS переехал в другой чанк) | `scripts/css-link-order.json` | да | webapp |
 | check-dead-end-report.mjs | catch-ветка `webapp/src/pages/**`, `webapp/src/components/*/**` с исходом-ошибкой (`set…Error/Fail…(`, `setX('error')`), сбоем под пустым состоянием (хоть один сеттер — `false`/`null`/`[]`/`''` или нейтральный статус `'idle'`…, отчёта нет) `.then(сеттер)` без `.catch` в `useEffect` (и у получателя отданного дальше промиса) или `async`-загрузчиком с `await` вне `try…catch` без классификации (правила разбора — `check-dead-end-report-rules.mjs`, `dead-end-report-flow.mjs`, `dead-end-report-blocks.mjs`): `reports` (отчёт в catch или хук `via`), `exempt`/`debt` с причиной | `scripts/dead-end-report-baseline.json` | нет | checks |
+| check-dead-exports.mjs | новый экспорт `src/`, `webapp/src`, `shared/src` без нетестового потребителя (не нужен никому или только тестам); исчезнувшая запись (разбор — `dead-exports-*.mjs`) | `scripts/dead-exports-baseline.json` | да | backend |
 | check-dead-files.mjs | файл без нетестовых потребителей (мёртвый код) | `scripts/dead-files-baseline.json` | да | checks |
 | check-deploy-lag.mjs | образ на проде старее последнего коммита main | — | нет | prod-smoke |
 | check-deploy-paths.mjs | рассинхрон путей Dockerfile, .dockerignore, amvera.yml | — | нет | checks |
@@ -60,6 +61,7 @@
 | check-overlay-stack.mjs | под-лист с z-index ниже родителя: z файла — дефолт пропа `zIndex = N` или первая оболочка (`zIndex={N}`, класс-оверлей из CSS сайта и `shared/src/theme/` — у `.u-sheet` 80, компонент — z по его объявлению); красное — импортированный под-лист или свой тег с классом-оверлеем (обёртка `.u-sheet`) ниже. Карта классов — `overlay-stack-css.mjs`, разбор — `overlay-stack-scan.mjs`, `--verbose` печатает z по файлам | — | нет | webapp |
 | check-own-button.mjs | CSS-правило с `btn`/`cta`/`submit` в селекторе, задающее фон и скругление вне `.ds-btn…`: своя кнопка рядом с примитивом (`cabinet.css`) | `scripts/own-button-baseline.json` | да | webapp |
 | check-persistent-throttle.mjs | ручка с лимитом без решения о `@PersistentThrottle()` | `scripts/persistent-throttle-baseline.json` | нет | checks |
+| check-src-directions.mjs | новая пара каталогов `src/`, импортирующих друг друга; разорванная пара, оставшаяся в бейслайне | `scripts/src-directions-baseline.json` | да (только убирает) | checks |
 | check-undo-parity.mjs | пишущая ручка без парного удаления и без решения; событие `announce*Appended` без `announce*Removed` (.claude/rules/undo-parity.md) | `scripts/undo-parity-baseline.json` | нет | checks |
 | check-pool-sync.mjs | фразы `healthy-adult.data.ts`, не доехавшие миграциями до БД | — | нет | checks |
 | check-book-pr-topic.mjs | Одна книга — один открытый PR: PR правит карту `docs/guide-sources/<метка>.md`, которую уже правит открытый PR с меньшим номером; поезд `merge-train/*` не проверяется, сбой GitHub API — предупреждение; только событие `pull_request` | — | нет | checks |

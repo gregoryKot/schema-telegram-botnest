@@ -134,13 +134,13 @@
 /* «Про клиента» (#1484, marks/GuideSectionMark.tsx): тап по разделу подсвечивает его, рядом кнопка;
    отмеченный клиенту раздел (справочник из карточки) — с полосой акцента и именем. */
 .gd-mark-title { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
-.gd-picked, .gd-marked { border-radius: 12px; box-shadow: 0 0 0 8px var(--paper-tint); background: var(--paper-tint); }
+.gd-picked, .gd-marked { border-radius: var(--r-12); box-shadow: 0 0 0 8px var(--paper-tint); background: var(--paper-tint); }
 .gd-marked { border-left: 3px solid var(--accent); padding-left: 10px; }
 .gd-mark-row { display: flex; flex-direction: column; gap: 8px; }
 .gd-mark-who { font-size: 0.875rem; font-weight: 600; color: var(--accent); }
 .gd-mark-toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 400;
-  padding: 10px 16px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 0.9375rem;
+  padding: 10px 16px; border-radius: var(--r-12); background: var(--text); color: var(--bg); font-size: 0.9375rem;
 }
 /* «Про клиента» для выделенного текста (marks/GuideSelectionBar.tsx): у нижнего края, не рядом с системным меню выделения. */
 .gd-sel-bar { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 395; }
@@ -158,7 +158,7 @@
   flex: none; min-width: 44px; min-height: 44px; border: 0; border-radius: 50%; background: none;
   font-size: 1.375rem; line-height: 1; color: var(--text-sub); cursor: pointer;
 }
-.gd-mark-x:hover { background: var(--paper-tint); color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .gd-mark-x:hover { background: var(--paper-tint); color: var(--text); } }
 
 /* Группа внутри блока («Схемы» в «Связано»): подпись тише подписи блока. */
 .gd-section .gd-section > .gd-head > .gd-label { font-size: 0.875rem; letter-spacing: 0; text-transform: none; color: var(--text-sub); }
@@ -172,8 +172,8 @@
 .gd-row.ds-list-row--nav:has(> .gd-row-extra) { grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 14px; align-items: center; }
 .gd-row.ds-list-row--nav:has(> .pp-row-art):has(> .gd-row-extra) { grid-template-columns: 44px minmax(0, 1fr) auto auto; column-gap: 14px; }
 .gd-rows > .gd-row:last-child { border-bottom: none; }
-.gd-rows > .gd-row:hover { background: none; }
-.gd-rows > .gd-row:hover .ds-list-title { color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .gd-rows > .gd-row:hover { background: none; } }
+@media (hover: hover) and (pointer: fine) { .gd-rows > .gd-row:hover .ds-list-title { color: var(--accent); } }
 .gd-row .ds-list-title { font-size: 1rem; font-weight: 500; }
 
 /* Каналы и задания (GuideCard): карточка — заголовок и первая фраза, длинное раскрывается тапом на месте. */
@@ -196,9 +196,9 @@
 .gd-clients-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .ds-btn.gd-clients-btn { height: auto; min-height: 44px; }
 .ds-link.gd-clients-remove { order: 1; min-height: 44px; padding: 0 8px; color: var(--text-sub); font-weight: 400; }
-.ds-link.gd-clients-remove:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .ds-link.gd-clients-remove:hover { color: var(--text); } }
 .gd-for-client { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: var(--r-12); background: var(--paper-sunk); color: var(--text-sub); font-size: 0.875rem; line-height: 1.4; }
 .gd-for-client-name { color: var(--text); font-weight: 600; }
-.gd-client-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 8px; background: var(--paper-sunk); color: var(--text-sub); font-size: 0.75rem; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
+.gd-client-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: var(--r-8); background: var(--paper-sunk); color: var(--text-sub); font-size: 0.75rem; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
 .gd-concept-block { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 .gd-concept-block > .ds-sub { margin: 0; }

@@ -6,6 +6,7 @@ import {
   IsString,
   MaxLength,
 } from 'class-validator';
+import { SUB_PERIODS, type SubPeriod } from '../booking/booking.config';
 
 // L4 (аудит 2026-08, правило №6): было inline-interface. Денежного риска от тела
 // нет (цену берёт сервер), но нестроковый email ловил TypeError на .trim() → 500
@@ -16,8 +17,8 @@ import {
 // срезается и ловушка ботов не работает.
 export class SubscribeDto {
   @IsOptional()
-  @IsIn(['month', 'year'])
-  period?: 'month' | 'year';
+  @IsIn(SUB_PERIODS)
+  period?: SubPeriod;
 
   // R9 (аудит 2026-11): адрес уходит в Robokassa для чека — только e-mail,
   // 254 — предел длины адреса (RFC 5321).

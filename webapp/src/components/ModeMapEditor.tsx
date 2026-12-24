@@ -112,7 +112,7 @@ function EditorBody({ mapId, clientId, kind, initialNodes, initialEdges, updated
       if (d?.bidirectional) rebuilt.markerStart = makeMarker(color, d?.width);
       if (updated.label) {
         rebuilt.label = updated.label;
-        rebuilt.labelStyle = { fontSize: 11, fill: 'var(--text-sub)' };
+        rebuilt.labelStyle = { fontSize: '0.6875rem', fill: 'var(--text-sub)' };
         rebuilt.labelBgStyle = { fill: 'var(--bg-elev)', fillOpacity: 0.85 };
       }
       return rebuilt;

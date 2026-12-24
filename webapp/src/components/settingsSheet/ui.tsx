@@ -1,6 +1,7 @@
 import '../../styles/sheet-settings.css';
 import { useId } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
+import { useSheetViewportVars } from '../../hooks/useVisualViewportHeight';
 import { useDialogA11y } from '../../../../shared/src/utils/dialogA11y';
 import { glue } from '../../../../shared/src/utils/typo';
 import { hueStyle } from '../../lib/tone';
@@ -94,19 +95,18 @@ export function InfoModal({ title, children, onClose }: { title: string; childre
   // Вложенный уровень над листом настроек: «Назад» закрывает только окно (QA 2026-11, C-З2).
   const goBack = useHistorySheet(onClose);
   // Окно — диалог: фокус внутрь, Tab не уходит в лист под ним, при закрытии фокус возвращается на вызвавшую кнопку.
-  const a11y = useDialogA11y();
+  const a11y = useDialogA11y(), viewport = useSheetViewportVars();
   const titleId = useId();
   const close = () => goBack();
   return (
     // Подложка — не кнопка (role=button схлопывал диалог внутри в одну кнопку для скринридера):
     // клавиатуре — «Закрыть» и Escape, мыши и пальцу — клик мимо окна.
-    <div className="sheet-modal" role="presentation" onClick={e => { if (onBackdrop(e)) close(); }}>
+    <div className="sheet-modal" style={viewport} role="presentation" onClick={e => { if (onBackdrop(e)) close(); }}>
       <div {...a11y} aria-labelledby={titleId} className="sheet-modal-box">
         {/* glue: предлог не висит в конце строки («Данные и / конфиденциальность») */}
         <h2 id={titleId} className="dialog-title st-modal-title">{glue(title)}</h2>
         {children}
-        {/* Закрыть можно было только кликом мимо или Escape — у «Сводки для
-            терапевта» и пояснений не было кнопки (QA 2026-11, М11). */}
+        {/* Кнопка обязательна: без неё у пояснений оставались только клик мимо и Escape. */}
         <button type="button" className="ds-link st-act st-modal-close" onClick={close}>
           Закрыть
         </button>

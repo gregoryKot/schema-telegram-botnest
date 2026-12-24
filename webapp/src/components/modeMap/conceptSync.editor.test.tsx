@@ -3,7 +3,7 @@
 // нет на карте; «Добавить на карту» дописывает только его, расставленное не
 // двигает, а дописанное отсюда обратно в поля не уходит.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { ModeMapEditor } from '../ModeMapEditor';
 import type { ModeMapNode } from '../../api';
 import { installFlowTestPolyfills } from '../../test-support/renderWithFlow';
@@ -50,14 +50,19 @@ describe('ModeMapEditor — поля → холст', () => {
     const before = nodeEl('n1')?.style.transform;
     expect(before).toContain('translate');
 
-    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Добавить на карту' })); });
-    await waitFor(() => expect(screen.getAllByText('Требовательный Критик').some((el) => el.closest('.react-flow__node'))).toBe(true));
-    expect(document.querySelector('.react-flow__node[data-id^="cc_schema_failure"]')).toBeTruthy();
-    expect(nodeEl('n1')?.style.transform).toBe(before);
-    expect(trackEvent).toHaveBeenCalledWith('concept_sync_to_map');
-    expect(screen.getByText('Карта совпадает с концептуализацией')).toBeTruthy();
-
-    await act(async () => { await new Promise((r) => setTimeout(r, BACK_SYNC_DELAY_MS + 100)); });
-    expect(appendConceptualization).not.toHaveBeenCalled();
+    const add = screen.getByRole('button', { name: 'Добавить на карту' });
+    vi.useFakeTimers();
+    try {
+      await act(async () => { fireEvent.click(add); });
+      await act(() => vi.advanceTimersByTimeAsync(BACK_SYNC_DELAY_MS + 100));
+      expect(screen.getAllByText('Требовательный Критик').some((el) => el.closest('.react-flow__node'))).toBe(true);
+      expect(document.querySelector('.react-flow__node[data-id^="cc_schema_failure"]')).toBeTruthy();
+      expect(nodeEl('n1')?.style.transform).toBe(before);
+      expect(trackEvent).toHaveBeenCalledWith('concept_sync_to_map');
+      expect(screen.getByText('Карта совпадает с концептуализацией')).toBeTruthy();
+      expect(appendConceptualization).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

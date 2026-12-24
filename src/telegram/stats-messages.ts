@@ -1,4 +1,4 @@
-import { settleBlocks } from '../bot/stats-settle';
+import { settleBlocks } from '../stats/stats-settle';
 import { coreBlock, poolBlock, type StatsDeps } from './stats-screens';
 
 /** Два сообщения `/stats all`. Каждая часть считается отдельно: упавшая

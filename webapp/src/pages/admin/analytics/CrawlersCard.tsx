@@ -21,10 +21,10 @@ export function CrawlersCard({ adminKey }: { adminKey: string }) {
   const hasFold = v.rest.length > 0 || v.files > 0 || v.minor.length > 0;
   return (
     <Section title={title}>
-      <p style={{ margin: '0 0 6px', fontSize: 15, color: 'var(--text)', maxWidth: '62ch' }}>{v.summary}</p>
+      <p style={{ margin: '0 0 6px', fontSize: '0.9375rem', color: 'var(--text)', maxWidth: '62ch' }}>{v.summary}</p>
       <ul style={list}>{v.top.map((r) => <BotRow key={r.bot} r={r} />)}</ul>
       {v.hiddenAlarms.map((r) => (
-        <p key={r.bot} style={{ fontSize: 13, color: 'var(--accent-red)', margin: '8px 0 0' }}>{r.name}: {r.alarmText}</p>
+        <p key={r.bot} style={{ fontSize: '0.8125rem', color: 'var(--accent-red)', margin: '8px 0 0' }}>{r.name}: {r.alarmText}</p>
       ))}
       {hasFold && (
         <Fold label={v.rest.length > 0 ? restLabel(v.rest.length) : 'Служебные файлы и ошибки'}>

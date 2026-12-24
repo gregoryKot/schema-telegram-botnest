@@ -10,7 +10,7 @@ import {
   type ClientErrorReport,
 } from './client-errors-digest.format';
 import { ClientErrorsController } from './client-errors.controller';
-import type { ClientErrorSection } from './client-error-section';
+import type { ClientErrorSection } from '../utils/client-error-section';
 
 jest.mock('../utils/admin-alert', () => ({
   notifyAdminWithFallback: jest.fn().mockResolvedValue(undefined),

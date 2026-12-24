@@ -24,9 +24,9 @@ const SCAN_DIRS = ['webapp/src', 'shared/src'];
 // допустимо, ловим только строго меньше.
 const MIN_PX = 11;
 
-// Инлайновый `fontSize: N` / `fontSize: 'Npx'` / `fontSize: "N"` — числовое
-// значение, не переменная/шаблон/токен (`fontSize: 'var(--x)'` не матчится).
-const FONT_SIZE_RE = /fontSize:\s*['"]?(\d+(?:\.\d+)?)/g;
+// Инлайновый `fontSize: N` / `'Npx'` / `'Nrem'` — числовое значение, не
+// переменная/шаблон/токен (`fontSize: 'var(--x)'` не матчится). rem = ×16px.
+const FONT_SIZE_RE = /fontSize:\s*['"]?(\d*\.?\d+)(rem)?/g;
 
 function walk(dir, acc = []) {
   let entries;
@@ -58,8 +58,8 @@ function scanFile(src) {
     FONT_SIZE_RE.lastIndex = 0;
     let m;
     while ((m = FONT_SIZE_RE.exec(line))) {
-      const val = parseFloat(m[1]);
-      if (val < MIN_PX) hits.push(`  L${i + 1} fontSize: ${m[1]}`);
+      const val = parseFloat(m[1]) * (m[2] ? 16 : 1);
+      if (val < MIN_PX) hits.push(`  L${i + 1} fontSize: ${m[1]}${m[2] ?? ''}`);
     }
   });
   return hits;

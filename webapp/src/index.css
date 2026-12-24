@@ -75,12 +75,12 @@
   --host-safe-top: 0px; /* инлайн на <html> от useHostSafeTop сильнее этого объявления */
   --safe-top: max(env(safe-area-inset-top, 0px), var(--host-safe-top));
 }
-/* Заливка и чернила всегда тёмных секций визитки (DARK_BG, INK_ON_DARK в landing-kit-hooks.ts) — при любой теме. */
+/* Заливка и чернила всегда тёмных секций визитки (--dark-bg; INK_ON_DARK в landing-kit-hooks.ts) — при любой теме. */
 :root { --on-dark: #eceae5; --dark-bg: #1c1916; }
 /* Движение (issue #2563): кривые и длительности. Выходов листам не даём, --ease-sheet — только вход. */
 :root { --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-sheet: cubic-bezier(.32, .72, 0, 1); --dur-press: 120ms; --dur-fade: 180ms; --dur-sheet: 260ms; }
 /* Подпись группы в записи (components/booking/fieldLabelStyle.ts): по умолчанию капсом, визитка («.plaque») — обычным текстом. */
-:root { --label-size: 11px; --label-weight: 700; --label-spacing: .1em; --label-transform: uppercase; --label-gap: 8px; --ta-resize: vertical; }
+:root { --label-size: 0.6875rem; --label-weight: 700; --label-spacing: .1em; --label-transform: uppercase; --label-gap: 8px; --ta-resize: vertical; }
 
 :root, html[data-theme="light"], .light-lock {
   /* .light-lock — поддерево, которое держит светлую тему при любом
@@ -346,14 +346,21 @@ button, input, textarea, select { font: inherit; color: inherit; }
 button { background: none; border: none; cursor: pointer; padding: 0; }
 input, textarea, select { background: transparent; border: none; outline: none; }
 a { color: inherit; text-decoration: none; }
+/* Долгий тап по управлению не выделяет подпись и не зовёт меню iOS; тексты записей и справочника выделяются.
+   Подложка data-backdrop держит в себе целое окно с полем ввода — её не трогаем. */
+@media (pointer: coarse) {
+  button, [role='button']:not([data-backdrop]), .mobile-nav-item, .lt-tab { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
+/* Установленное приложение без резины; в браузере «потянуть, чтобы обновить» остаётся. */
+@media (display-mode: standalone) { html { overscroll-behavior-y: none; } }
 ::selection { background: var(--accent-soft); color: var(--text); }
 ::placeholder { color: var(--text-faint); opacity: 1; }
 * { scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: var(--r-8); border: 3px solid transparent; background-clip: padding-box; }
-*::-webkit-scrollbar-thumb:hover { background: var(--text-ghost); border: 3px solid transparent; background-clip: padding-box; }
+@media (hover: hover) and (pointer: fine) { *::-webkit-scrollbar-thumb:hover { background: var(--text-ghost); border: 3px solid transparent; background-clip: padding-box; } }
 
-#root { height: 100vh; display: flex; }
+#root { height: 100vh; height: 100dvh; display: flex; }
 
 /* ─── App shell ──────────────────────────────────────────────────────────── */
 .app-shell {
@@ -361,6 +368,7 @@ a { color: inherit; text-decoration: none; }
   grid-template-columns: var(--sidebar-w) 1fr;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   background: var(--bg);
 }
 
@@ -400,7 +408,7 @@ a { color: inherit; text-decoration: none; }
   border-radius: var(--r-8); color: var(--on-panel-faint);
   transition: background .1s, color .1s;
 }
-.sb-toggle:hover { background: var(--panel-2); color: var(--on-panel); }
+@media (hover: hover) and (pointer: fine) { .sb-toggle:hover { background: var(--panel-2); color: var(--on-panel); } }
 .sb-toggle:focus-visible { outline: 2px solid var(--on-panel); outline-offset: -2px; }
 
 /* ─── Свёрнутое меню (SidebarRail, sidebarCollapse.ts) ──────────────────────
@@ -427,7 +435,7 @@ a { color: inherit; text-decoration: none; }
 /* «Клиент / Терапевт» на панели: LineTabs fill без подложки; линия и текст — токены панели. */
 .sb-mode-switch.lt { box-shadow: inset 0 -1px 0 var(--panel-line); flex-shrink: 0; }
 .sb-mode-switch .lt-tab { color: var(--on-panel-faint); font-size: 0.8125rem; }
-.sb-mode-switch .lt-tab:hover { color: var(--on-panel); }
+@media (hover: hover) and (pointer: fine) { .sb-mode-switch .lt-tab:hover { color: var(--on-panel); } }
 .sb-mode-switch .lt-tab[aria-selected="true"] { color: var(--on-panel); border-bottom-color: var(--accent); }
 
 .sb-section-label {
@@ -444,7 +452,7 @@ a { color: inherit; text-decoration: none; }
   text-align: left; width: 100%;
   transition: background .1s, color .1s;
 }
-.sb-item:hover { background: var(--panel-2); color: var(--on-panel); }
+@media (hover: hover) and (pointer: fine) { .sb-item:hover { background: var(--panel-2); color: var(--on-panel); } }
 /* «Перейти к… ⌘K» в меню кабинета (SidebarSearch): строка-пункт, лупа на месте знака раздела, клавиша у края. */
 .sb-search { min-height: 44px; border: none; background: none; font-family: inherit; cursor: pointer; }
 .sb-search-ic { flex: none; width: 30px; height: 18px; }
@@ -453,7 +461,8 @@ a { color: inherit; text-decoration: none; }
 /* Знак раздела у пункта (NavSign, navLook.ts): неактивный тише, активный и под мышью — в полную силу.
    Подпись рядом — смысл пункта, знак декор (aria-hidden). */
 .sb-item > .pp-art--nav { width: 30px; height: 17px; opacity: .72; transition: opacity .12s; }
-.sb-item:hover > .pp-art--nav, .sb-item.is-active > .pp-art--nav, .sb-item:focus-visible > .pp-art--nav { opacity: 1; }
+.sb-item.is-active > .pp-art--nav, .sb-item:focus-visible > .pp-art--nav { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .sb-item:hover > .pp-art--nav { opacity: 1; } }
 /* Фокус с клавиатуры виден (WCAG 2.4.7): фон меняется только по :hover, поэтому кольцо
    цветом текста панели, внутрь — соседние строки его не перекрывают. */
 .sb-item:focus-visible, .sb-account:focus-visible { outline: 2px solid var(--on-panel); outline-offset: -2px; }
@@ -482,7 +491,7 @@ a { color: inherit; text-decoration: none; }
   min-height: 44px; padding: 4px 10px; border-radius: var(--r-8);
   cursor: pointer; transition: background .1s;
 }
-.sb-share:hover { background: var(--panel-2); }
+@media (hover: hover) and (pointer: fine) { .sb-share:hover { background: var(--panel-2); } }
 .sb-share-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .sb-share-title { font-size: 0.8125rem; color: var(--on-panel); }
 .sb-share-sub { font-size: 0.75rem; color: var(--on-panel-faint); }
@@ -522,7 +531,8 @@ a { color: inherit; text-decoration: none; }
   cursor: pointer; width: 100%; text-align: left;
   transition: background .1s;
 }
-.sb-account:hover, .sb-account.is-active { background: var(--panel-2); }
+.sb-account.is-active { background: var(--panel-2); }
+@media (hover: hover) and (pointer: fine) { .sb-account:hover { background: var(--panel-2); } }
 /* Кольцо внутрь (-2px, как у .sb-item) ложилось на имя: у аккаунта поля по высоте 6px. */
 .sb-account:focus-visible { outline-offset: var(--space-2); }
 .sb-avatar { width: 32px; height: 32px; font-size: 0.875rem; }
@@ -533,11 +543,11 @@ a { color: inherit; text-decoration: none; }
    под палец — 44 по высоте (QA 2026-11, A-М8: было 18), выросла только строка, видимый размер прежний. */
 .sb-links { display: flex; gap: 14px; padding: 6px 10px; }
 .sb-links .sb-item { width: auto; min-height: 24px; padding: 0; font-size: 0.75rem; color: var(--on-panel-faint); background: none; }
-.sb-links .sb-item:hover { color: var(--on-panel); background: none; }
+@media (hover: hover) and (pointer: fine) { .sb-links .sb-item:hover { color: var(--on-panel); background: none; } }
 /* У мелких ссылок полей нет — кольцо наружу, иначе оно ложится на буквы. */
 .sb-links .sb-item:focus-visible { outline-offset: 4px; }
 .sb-legal a { display: inline-flex; align-items: center; min-height: 24px; font-size: 0.6875rem; color: var(--on-panel-faint); text-decoration: none; }
-.sb-legal a:hover { color: var(--on-panel-sub); }
+@media (hover: hover) and (pointer: fine) { .sb-legal a:hover { color: var(--on-panel-sub); } }
 /* Тап-цели 44 в сайдбаре — только под палец (как блок в cabinet.css, #911): на компьютере с мышью
    пункты компактные, как до #912, но не меньше 24px по высоте. */
 @media (pointer: coarse), (max-width: 767px) {
@@ -602,7 +612,7 @@ a { color: inherit; text-decoration: none; }
   cursor: pointer;
   transition: border-color .12s, color .12s;
 }
-.search-pill:hover { border-color: var(--line-hover); color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .search-pill:hover { border-color: var(--line-hover); color: var(--text); } }
 .search-pill .sp-spacer { flex: 1; }
 /* «Мне плохо» — постоянный вход в помощь из любого раздела (ShellTopbar): бережная бумага
    «Мне плохо» (ENTITY_LOOK.sos, роза 25) со знаком Heart; по весу — главная кнопка строки. */
@@ -615,7 +625,7 @@ a { color: inherit; text-decoration: none; }
   font: 600 0.875rem var(--sans); white-space: nowrap; flex-shrink: 0;
   transition: background .12s;
 }
-.topbar-sos:hover { background: oklch(0.895 0.04 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .topbar-sos:hover { background: oklch(0.895 0.04 var(--h)); } }
 .topbar-sos:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .topbar-sos > .pp-art--nav { width: 26px; height: 16px; }
 /* Зона нажатия «Мне плохо» и «Перейти к…» — 44 по высоте без смены видимой
@@ -632,7 +642,7 @@ a { color: inherit; text-decoration: none; }
    сетки .main), на телефоне — вверху страницы. */
 .offline-banner {
   --h: 70; display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box;
-  margin: 12px 32px 0; padding: 8px 14px; border-radius: 12px;
+  margin: 12px 32px 0; padding: 8px 14px; border-radius: var(--r-12);
   font-size: 0.8125rem; line-height: 1.4; color: var(--text);
 }
 /* Чашка — на пластине тоном глубже соломы, под углом (как знак в полосе PaperOutcome и в углу окон входа):
@@ -652,6 +662,7 @@ a { color: inherit; text-decoration: none; }
 .page {
   flex: 1; min-width: 0; min-height: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   background: var(--bg);
 }
 .page-inner-wide { padding: 48px 64px 96px; max-width: 1280px; margin: 0 auto; }
@@ -683,9 +694,9 @@ a { color: inherit; text-decoration: none; }
 .lk-btn--ghost { background: transparent; border-color: var(--line-strong); color: var(--text-sub); font-weight: 500; }
 /* Секция на DARK_BG тёмная при любой теме: белая вуаль поверх неё, чернила — --on-dark. */
 .lk-btn--dark { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .2); color: var(--on-dark); }
-.lk-btn--primary:not(.is-disabled):hover { transform: translateY(-1px); }
-.lk-btn--ghost:not(.is-disabled):hover { border-color: var(--text); color: var(--text); }
-.lk-btn--dark:not(.is-disabled):hover { background: rgba(255, 255, 255, .18); }
+@media (hover: hover) and (pointer: fine) { .lk-btn--primary:not(.is-disabled):hover { transform: translateY(-1px); } }
+@media (hover: hover) and (pointer: fine) { .lk-btn--ghost:not(.is-disabled):hover { border-color: var(--text); color: var(--text); } }
+@media (hover: hover) and (pointer: fine) { .lk-btn--dark:not(.is-disabled):hover { background: rgba(255, 255, 255, .18); } }
 
 /* ─── Card ────────────────────────────────────────────────────────────────── */
 .card {
@@ -707,7 +718,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ─── Link ───────────────────────────────────────────────────────────────── */
 .link { color: var(--accent); font-weight: 500; font-size: 0.8125rem; cursor: pointer; }
-.link:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .link:hover { text-decoration: underline; text-underline-offset: 3px; } }
 
 /* ─── KBD ────────────────────────────────────────────────────────────────── */
 /* Вид плашки клавиши — .ds-kbd в styles/cabinet.css (до 2026-11 здесь жил моноширинный .kbd). */
@@ -817,13 +828,14 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
    бумагой становится только на компьютере (разворот «Сегодня»). */
 .sks-head { display: flex; flex-direction: column; gap: 12px; }
 .sks-paper { --sks-paper: oklch(0.94 0.015 var(--h, 70)); }
-.pp-paper.sks-paper, .pp-paper.sks-paper:hover { background: var(--sks-paper); cursor: default; }
+.pp-paper.sks-paper { background: var(--sks-paper); cursor: default; }
+@media (hover: hover) and (pointer: fine) { .pp-paper.sks-paper:hover { background: var(--sks-paper); cursor: default; } }
 .sks-sheet { display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; }
 /* Лист общего силуэта (ScreenSkeleton) — без оттенка: у раздела без своего силуэта («Записи», «Профиль»)
    чужой цвет мигал до экрана (ревью владельца g1 r2); силуэт по форме ленты — партии раздела (b11, b21). */
 .sks-sheet--plain { border-radius: var(--r-16); background: var(--paper-sunk); }
 /* Страница аккаунта, пока вход поднимается (AuthGateViews): колонка по центру, без меню кабинета. */
-.gate-page { flex: 1; display: flex; justify-content: center; min-height: 100vh; background: var(--bg); }
+.gate-page { flex: 1; display: flex; justify-content: center; min-height: 100vh; min-height: 100dvh; background: var(--bg); }
 .gate-page > .sks-screen { max-width: 720px; }
 
 /* ─── Loader / spinner ───────────────────────────────────────────────────── */
@@ -834,6 +846,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
   flex: 1;
   display: flex; align-items: center; justify-content: center;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 .spinner {
   width: 28px; height: 28px;
@@ -842,6 +855,12 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
   border-radius: 50%;
   animation: spin .7s linear infinite;
 }
+/* Уменьшенная анимация: вместо вращения тихий пульс — застывшее кольцо читалось зависанием. */
+@keyframes spinner-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: spinner-pulse 1.6s ease-in-out infinite !important; }
+}
+html[data-reduce-motion="1"] .spinner { animation: spinner-pulse 1.6s ease-in-out infinite !important; }
 
 /* ─── Sparkline ──────────────────────────────────────────────────────────── */
 .spark { width: 100%; display: block; }
@@ -899,7 +918,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
 }
 /* Счётчик новых заданий терапевта (U2): строка «Задания» в «Ещё» и пункт «Ещё» сайдбара. */
 .new-badge {
-  display: inline-block; margin-left: 8px; min-width: 20px; padding: 0 6px; border-radius: 10px;
+  display: inline-block; margin-left: 8px; min-width: 20px; padding: 0 6px; border-radius: var(--r-10);
   background: var(--accent); color: var(--on-accent); font-size: 0.75rem; font-weight: 600;
   line-height: 1.25rem; text-align: center; vertical-align: 1px;
 }
@@ -911,6 +930,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
     flex-direction: column;
     height: auto;
     min-height: 100vh;
+    min-height: 100dvh;
     /* Полноэкранный Telegram/MAX: плавающие кнопки поверх шапки. В браузере 0. */
     padding-top: var(--safe-top);
     box-sizing: border-box;
@@ -956,6 +976,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
    слой бумаги. */
 .sheet-modal {
   position: fixed; inset: 0; z-index: 300;
+  top: var(--vvt, 0px); bottom: var(--kb, 0px); /* видимая область над клавиатурой: sheetViewportVars */
   background: var(--scrim);
   display: flex; align-items: flex-end;
   animation: scrim-in var(--dur-fade) var(--ease-out) backwards;
@@ -967,7 +988,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
   border-radius: var(--r-20) var(--r-20) 0 0;
   padding: 24px 24px calc(32px + var(--safe-bottom));
   width: 100%; max-width: 560px; margin: 0 auto;
-  max-height: 90vh; overflow-y: auto;
+  max-height: calc(var(--vvh, 100dvh) * 0.9); overflow-y: auto;
   overscroll-behavior: contain; /* конец прокрутки листа не докручивает страницу под ним */
   animation: sheet-up var(--dur-sheet) var(--ease-sheet) backwards;
 }
@@ -1010,7 +1031,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
   content: ''; position: absolute; inset: 4px -6px; border: 2px solid var(--accent); border-radius: var(--r-6); pointer-events: none;
 }
 /* Инпуты уже получают box-shadow при focus – outline не нужен */
-input:focus-visible,
+input:not([type="checkbox"], [type="radio"], [type="range"]):focus-visible,
 textarea:focus-visible {
   outline: none;
 }

@@ -139,7 +139,9 @@ model User {
   ysqHistory             YsqResultHistory[]
   authProviders          AuthProvider[]
   webSessions            WebSession[]
-  loginTickets           LoginTicket[]
+  loginTickets           LoginTicket[]     @relation("TicketOwner")
+  approvedTickets        LoginTicket[]     @relation("TicketApprover")
+  emailTokens            EmailToken[]
   drafts                 DiaryDraft[]
   therapistRequest       TherapistRequest?
   // ── 2FA (TOTP, RFC 6238) ────────────────────────────────────────────────
@@ -176,6 +178,14 @@ model User {
   donations              Donation[]
   pushSubscriptions      PushSubscription[]
   guideMarks             GuideMark[]
+  // Рабочие записи терапевта: FK только по therapistId — clientId у офлайн-клиента
+  // отрицательный (-TherapyRelation.id), строки User под него нет.
+  therapistNotes         TherapistNote[]
+  planItems              TherapyPlanItem[]
+  therapyPaths           TherapyPath[]
+  conceptualizations     ClientConceptualization[]
+  customModes            TherapistCustomMode[]
+  modeMaps               ModeMap[]
 }
 
 // Подписка браузера на уведомления в приложении (веб-пуши, src/push/).
@@ -203,6 +213,7 @@ model PushSubscription {
 model EmailToken {
   id        String   @id @default(cuid())
   userId    BigInt?  // null = вход по почте для адреса, у которого ещё нет аккаунта
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
   tokenHash String   @unique
   email     String   // sent to this address
   purpose   String   // 'login' | 'link_email_auth' (до #864 ещё 'recovery' | 'verify_email')
@@ -344,6 +355,7 @@ model LoginTicket {
   expiresAt      DateTime
   // Кто подтвердил. Он же становится хозяином данных.
   approvedUserId BigInt?
+  approvedUser   User?     @relation("TicketApprover", fields: [approvedUserId], references: [id], onDelete: Cascade)
   approvedAt     DateTime?
   // Человек нажал «это не я» — билет мёртв, и это видно опросу.
   deniedAt       DateTime?
@@ -354,7 +366,7 @@ model LoginTicket {
   // карточку из группы или пересылки нажал бы кто угодно и отдал свою сессию
   // (аудит 2026-10, B1). Null — в Telegram билет не показывали (MAX/веб).
   shownToTelegramId BigInt?
-  user           User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User?     @relation("TicketOwner", fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([expiresAt])
@@ -623,6 +635,7 @@ model UserTask {
 model TherapistNote {
   id          Int      @id @default(autoincrement())
   therapistId BigInt
+  therapist   User     @relation(fields: [therapistId], references: [id], onDelete: Cascade)
   clientId    BigInt
   date        String   // YYYY-MM-DD
   text        String
@@ -639,6 +652,7 @@ model TherapistNote {
 model TherapyPlanItem {
   id          Int       @id @default(autoincrement())
   therapistId BigInt
+  therapist   User     @relation(fields: [therapistId], references: [id], onDelete: Cascade)
   clientId    BigInt
   rubric      String    // PLAN_RUBRICS (src/therapy/therapy-plan.types.ts)
   text        String    // шифруется
@@ -665,6 +679,7 @@ model TherapyPlanItem {
 model TherapyPath {
   id          Int      @id @default(autoincrement())
   therapistId BigInt
+  therapist   User     @relation(fields: [therapistId], references: [id], onDelete: Cascade)
   clientId    BigInt
   startDate   String   // YYYY-MM-DD
   templateId  String?  // шаблон из shared/src/therapy/path/templates
@@ -731,6 +746,7 @@ model GuideMark {
 model ClientConceptualization {
   id              Int      @id @default(autoincrement())
   therapistId     BigInt
+  therapist   User     @relation(fields: [therapistId], references: [id], onDelete: Cascade)
   clientId        BigInt
   schemaIds       Json     @default("[]")  // string[]
   modeIds         Json     @default("[]")  // string[]
@@ -760,6 +776,7 @@ model ClientConceptualization {
 model TherapistCustomMode {
   id          Int      @id @default(autoincrement())
   therapistId BigInt
+  therapist   User     @relation(fields: [therapistId], references: [id], onDelete: Cascade)
   name        String
   emoji       String   @default("⬡")
   nodeType    String   @default("custom")  // trigger|child|critic|coping|healthy|custom
@@ -773,6 +790,7 @@ model TherapistCustomMode {
 model ModeMap {
   id          Int      @id @default(autoincrement())
   therapistId BigInt
+  therapist   User     @relation(fields: [therapistId], references: [id], onDelete: Cascade)
   clientId    BigInt
   title       String   @default("Карта режимов")
   kind        String   @default("problem")  // 'personality' | 'problem' | 'couple' | 'concept' | 'free' (MODE_MAP_KINDS)

@@ -23,7 +23,7 @@
 /* Ноги квадрата — внизу, над ними место знака (60) и зазор, как у квадрата экрана. */
 .sks-line--sq-foot { height: 19px; margin-top: auto; padding-top: 78px; box-sizing: content-box; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .sks-line--h1 { height: 62px; }
+  .sks-line--h1 { height: 50px; }
   .sks-line--title { height: 35px; }
   .sks-line--text, .sks-line--sq-text { height: 23px; }
   .sks-line--title > .skel + .skel, .sks-line--text > .skel + .skel, .sks-line--sq-text > .skel + .skel { display: none; }
@@ -61,7 +61,7 @@
 .sks-tt-group > .skel:first-child { margin-left: 4px; }
 .sks-tt-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .sks-tt-tile { display: flex; align-items: center; gap: 14px; box-sizing: border-box; border-radius: var(--r-16); background: var(--paper-sunk); }
-.sks-tt-tile--sess { min-height: 68px; padding: 18px 20px; }
+.sks-tt-tile--sess { min-height: 64px; padding: 18px 20px; }
 .sks-tt-tile--client { min-height: 75px; padding: 14px 16px; }
 .sks-tt-tile--client > .sks-col { flex: 1; gap: 8px; }
 @container (min-width: 640px) { .sks-tt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

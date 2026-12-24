@@ -19,13 +19,13 @@ export function PeopleTab({ adminKey, days }: { adminKey: string; days: AdminAna
           {data.map((p) => (
             <li key={p.id} style={{ ...card, marginBottom: 0, padding: 14 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                <strong className="u-fg">{p.name || 'Без имени'} <span style={{ fontWeight: 400, color: 'var(--text-sub)', fontSize: 13 }}>· {ROLE[p.role]}</span></strong>
+                <strong className="u-fg">{p.name || 'Без имени'} <span style={{ fontWeight: 400, color: 'var(--text-sub)', fontSize: '0.8125rem' }}>· {ROLE[p.role]}</span></strong>
                 <span className="u-sub13">последний заход: {agoLabel(p.lastActive, now) ?? '—'}</span>
               </div>
-              <div style={{ fontSize: 13, color: 'var(--text-sub)', margin: '4px 0' }}>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text-sub)', margin: '4px 0' }}>
                 Действий: {p.events} · заходил в приложение дней: {p.activeDays} из {daysWord(days)}
               </div>
-              <div style={{ fontSize: 13, color: 'var(--text)' }}>
+              <div style={{ fontSize: '0.8125rem', color: 'var(--text)' }}>
                 {p.top.length ? p.top.map((t) => `${t.title} (${timesWord(t.count)})`).join(' · ') : 'Любимых функций пока нет'}
               </div>
             </li>

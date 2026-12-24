@@ -18,7 +18,7 @@
 .ds-card.sk-practice { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px 10px 16px; }
 .sk-practice-text { flex: 1; min-width: 0; font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
 .ds-link.sk-practice-del { flex: none; min-height: 44px; padding: 0 6px; color: var(--text-sub); font-weight: 500; }
-.ds-link.sk-practice-del:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .ds-link.sk-practice-del:hover { color: var(--text); } }
 .ds-link.sk-practice-del.is-pending { color: var(--err); font-weight: 600; }
 .sk-feed-add { gap: 10px; }
 .sk-add { display: flex; gap: 8px; max-width: 600px; flex-wrap: wrap; }

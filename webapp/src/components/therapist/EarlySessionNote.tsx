@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { useReportedData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import type { UserId } from '../../../../shared/src/userId';
 import type { TherapistNoteOne } from '../../../../shared/src/api/entryApi';
@@ -16,19 +17,15 @@ export function EarlySessionNote({ clientId, noteId, onDelete, onMissing }: {
   /** «Удалить» в строке: подтверждение и само удаление — у архива, общие с показанными записями. */
   onDelete?: (found: TherapistNoteOne) => void; onMissing?: () => void; // 404 — записи нет: архив молча снимает фокус
 }) {
-  // undefined — грузится, null — не загрузилась.
-  const [found, setFound] = useState<TherapistNoteOne | null>();
-  const [attempt, setAttempt] = useState(0);
+  const fetcher = useCallback((): Promise<TherapistNoteOne | 'missing'> => api.getTherapistNote(clientId, noteId).catch((e: unknown) => {
+    if ((e as { status?: unknown } | null)?.status === 404 /* ApiError */) return 'missing' as const;
+    throw e;
+  }), [clientId, noteId]);
+  const { data, failed, retry } = useReportedData<TherapistNoteOne | 'missing' | undefined>('therapist.earlyNote', fetcher, undefined);
+  const found = data === 'missing' ? (onMissing ? undefined : null) : failed ? null : data; // undefined — грузится, null — не загрузилась
+  useEffect(() => { if (data === 'missing') onMissing?.(); }, [data]); // eslint-disable-line react-hooks/exhaustive-deps -- onMissing: новая функция на каждый рендер
   const ref = useRef<HTMLDivElement>(null);
   const customModes = useCustomModeNames(!!found && hasCustomMode(found.note.work));
-  useEffect(() => {
-    let live = true;
-    api.getTherapistNote(clientId, noteId).then(
-      (r) => { if (live) setFound(r); },
-      (e: unknown) => { if (!live) return; if (onMissing && (e as { status?: unknown } | null)?.status === 404 /* ApiError */) onMissing(); else setFound(null); },
-    );
-    return () => { live = false; };
-  }, [clientId, noteId, attempt]); // eslint-disable-line react-hooks/exhaustive-deps -- onMissing: новая функция на каждый рендер, перезапрос не нужен
   useEffect(() => { ref.current?.scrollIntoView?.({ block: 'center' }); }, [found]);
 
   if (found) return <SessionNoteRow rowRef={ref} note={found.note} number={found.number} focus customModes={customModes} onDelete={onDelete && (() => onDelete(found))} />;
@@ -38,7 +35,7 @@ export function EarlySessionNote({ clientId, noteId, onDelete, onMissing }: {
       {found === undefined ? <SkeletonLines widths={['40%', '90%', '70%']} /> : (
         <div className="tb-journal-empty">
           <div className="tb-meta" role="status">Запись не загрузилась.</div>
-          <button type="button" className="tb-journal-link" onClick={() => { setFound(undefined); setAttempt((n) => n + 1); }}>Повторить</button>
+          <button type="button" className="tb-journal-link" onClick={() => void retry()}>Повторить</button>
         </div>
       )}
     </div>

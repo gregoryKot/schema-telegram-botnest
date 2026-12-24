@@ -41,7 +41,7 @@
 .pp-block.cpf-tile { flex: 1; min-width: 0; min-height: var(--cpf-tile-h); margin: 0; padding-top: 20px; cursor: pointer; }
 .pp-block-title.cpf-tile-title { font-size: 1.625rem; line-height: 1.05; }
 .cpf-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
-.cpf-tile:hover .pp-arrow { transform: translateX(3px); }
+@media (hover: hover) and (pointer: fine) { .cpf-tile:hover .pp-arrow { transform: translateX(3px); } }
 .cpf-tile .pp-arrow { transition: transform .12s; }
 .cpf-tile-text { display: flex; flex-direction: column; gap: 8px; }
 .cpf-tile-quote { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -106,7 +106,7 @@
 /* Оттенки мха: уровень 1 — --c-moss (3.8:1 к бумаге страницы), дальше глубже к тексту. Пустой день — бумага. */
 /* Пустой день — тон глубже бумаги листа на любом оттенке (как PAPER.hollow), а не --paper-sunk (1.1:1);
    уровни — мох бледный, мох, мох глубокий: соседние уровни различимы. */
-.cpf-heat { aspect-ratio: 1; border-radius: 4px; background: color-mix(in srgb, var(--text) 13%, transparent); }
+.cpf-heat { aspect-ratio: 1; border-radius: var(--r-4); background: color-mix(in srgb, var(--text) 13%, transparent); }
 .cpf-heat--1 { background: color-mix(in srgb, var(--c-moss) 50%, transparent); }
 .cpf-heat--2 { background: var(--c-moss); }
 .cpf-heat--3 { background: var(--c-moss-strong); }
@@ -131,12 +131,12 @@
 .cpf-ach:not(.is-earned) .cpf-ach-title { color: var(--text-sub); font-weight: 600; }
 .cpf-ach-progress { font-size: 0.75rem; font-weight: 700; color: var(--c-moss-strong); }
 .cpf-ach-more { display: none; }
-.cpf-ach--dlg { padding: 8px; margin: -2px; border-radius: 14px; }
+.cpf-ach--dlg { padding: 8px; margin: -2px; border-radius: var(--r-14); }
 .cpf-ach--dlg.is-earned { cursor: pointer; }
-.cpf-ach--dlg.is-earned:hover { background: var(--paper-sunk); }
+@media (hover: hover) and (pointer: fine) { .cpf-ach--dlg.is-earned:hover { background: var(--paper-sunk); } }
 /* Значок: бумага оттенка знака и сплошной сдвинутый слой под ней («бумага на бумаге»); не получено —
    силуэт: тихая бумага, знак одним тоном, без слоя. */
-.cpf-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 14px; background: oklch(0.915 0.03 var(--h)); box-shadow: 0 0 0 1px var(--panel-line); }
+.cpf-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: var(--r-14); background: oklch(0.915 0.03 var(--h)); box-shadow: 0 0 0 1px var(--panel-line); }
 .cpf-badge .pp-art { width: 42px; height: 24px; }
 .cpf-badge.is-locked { background: var(--paper-sunk); box-shadow: none; }
 .cpf-badge.is-locked svg [fill]:not([fill="none"]) { fill: color-mix(in srgb, var(--text-faint) 80%, var(--paper-sunk)); fill-opacity: 1; }

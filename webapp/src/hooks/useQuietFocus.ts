@@ -16,6 +16,9 @@ function trackInputModality() {
 }
 trackInputModality();
 
+/** Чем человек действовал последним: по нему меню не анимируется, а подсказка показывается по фокусу. */
+export const lastInputWasKeyboard = () => lastInputKeyboard;
+
 /** Клавиши, которыми ходят по окну: после них кольцо нужно и в «тихом» окне. */
 const NAV_KEYS = new Set(['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']);
 

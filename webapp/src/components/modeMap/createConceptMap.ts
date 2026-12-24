@@ -4,7 +4,7 @@ import type { ConceptGraphSource } from '../../../../shared/src/therapy/conceptG
 import { pickForm, type AddressForm } from '../../utils/addressForm';
 import { conceptToModeMap } from './conceptToModeMap';
 import { conceptMapTitle, distinctTitle } from './mapKinds';
-
+import { CONCEPT_CANVAS_OPEN_EVENT } from '../../../../shared/src/share/analytics';
 const SECTION = 'therapist.conceptCanvas';
 
 /**
@@ -28,7 +28,7 @@ export async function createConceptMap({ clientId, source, form, taken }: {
     const { nodes, edges } = conceptToModeMap(buildConceptGraph(source, (ty, vy) => pickForm(form, ty, vy)));
     created = await api.createModeMap(clientId, distinctTitle(conceptMapTitle(), taken), 'concept');
     await api.updateModeMap(created.id, { nodes, edges });
-    api.trackEvent('concept_canvas_open');
+    api.trackEvent(CONCEPT_CANVAS_OPEN_EVENT);
     return { ...created, nodes, edges };
   } catch (e) {
     reportClientError({ message: 'concept canvas open failed', section: SECTION, error: e });

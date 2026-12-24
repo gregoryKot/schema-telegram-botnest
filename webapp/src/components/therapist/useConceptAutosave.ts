@@ -8,6 +8,7 @@ import { sameId } from '../../../../shared/src/utils/sameId';
 import { useTr } from '../../utils/addressForm';
 import { useConceptAppended } from '../modeMap/conceptAppendedEvent';
 import { mergeAppended } from './conceptAppendMerge';
+import { CONCEPT_SAVE_RETRY_EVENT } from '../../../../shared/src/share/analytics';
 
 type LocalConcept = Partial<ClientConceptualization>;
 const SECTION = 'therapist.clientDetail';
@@ -115,12 +116,11 @@ export function useConceptAutosave(openClientIdRef: { readonly current: string |
   }
 
   // «Повторить» после ошибки: текущая версия правок открытого клиента уходит сразу (взведённый таймер
-  // заменяется — один запрос). Событие — литералом: так его видит трипваер analytics-sync (src/security);
-  // константа CONCEPT_SAVE_RETRY_EVENT — shared/src/share/analytics.ts, равенство сверяет ClientConceptTab.save.test.
+  // заменяется — один запрос).
   function retrySave() {
     const clientId = openClientIdRef.current;
     if (clientId == null) return;
-    api.trackEvent('concept_save_retry');
+    api.trackEvent(CONCEPT_SAVE_RETRY_EVENT);
     saver.schedule(clientId, localRef.current);
     saver.flush();
   }

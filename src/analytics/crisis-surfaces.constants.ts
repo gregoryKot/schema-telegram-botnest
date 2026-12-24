@@ -29,5 +29,3 @@ export const CRISIS_SURFACES = [
   'bot',
   'max',
 ] as const;
-
-export type CrisisSurface = (typeof CRISIS_SURFACES)[number];

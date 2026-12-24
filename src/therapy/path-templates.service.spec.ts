@@ -7,6 +7,7 @@ import { TherapyPathService } from './therapy-path.service';
 import { TherapyPlanService } from './therapy-plan.service';
 import { PathTemplatesService } from './path-templates.service';
 import { OWN_TEMPLATES_MAX } from './path-template.types';
+import { NoActiveRelationError } from './therapy-errors';
 
 const T = 9n;
 const OTHER_T = 10n;
@@ -37,7 +38,7 @@ function setup() {
   const led: Record<string, bigint[]> = { '9': [C1, C2], '10': [C1] };
   const relations = {
     assertHasClient: async (t: bigint, c: bigint) => {
-      if (!led[String(t)]?.includes(c)) throw new Error('No active relation');
+      if (!led[String(t)]?.includes(c)) throw new NoActiveRelationError();
     },
   };
   const db = prisma as never;

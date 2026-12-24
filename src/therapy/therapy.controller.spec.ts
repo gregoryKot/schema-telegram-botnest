@@ -14,6 +14,7 @@ import { UserThrottlerGuard } from '../api/throttler.guard';
 import { TherapyController } from './therapy.controller';
 import { TherapyClientDataService } from './therapy-client-data.service';
 import { AccountService } from '../bot/account.service';
+import { NoActiveRelationError } from './therapy-errors';
 
 type ClientDataMock = Pick<
   TherapyClientDataService,
@@ -86,7 +87,7 @@ describe('TherapyController.requestYsq', () => {
 
   it('сервис бросает "No active relation" → ForbiddenException("No active relation with this client")', async () => {
     const { controller, clientData } = makeController();
-    clientData.requestYsq.mockRejectedValue(new Error('No active relation'));
+    clientData.requestYsq.mockRejectedValue(new NoActiveRelationError());
     await expect(controller.requestYsq(makeReq(7n), '5')).rejects.toThrow(
       'No active relation with this client',
     );
@@ -168,7 +169,7 @@ describe('TherapyController.getClientData', () => {
 
   it('No active relation → ForbiddenException', async () => {
     const { controller, clientData } = makeController();
-    clientData.getClientData.mockRejectedValue(new Error('No active relation'));
+    clientData.getClientData.mockRejectedValue(new NoActiveRelationError());
     await expect(controller.getClientData(makeReq(9n), '11')).rejects.toThrow(
       ForbiddenException,
     );

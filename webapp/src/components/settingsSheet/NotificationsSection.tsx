@@ -9,7 +9,7 @@ import { PushDeviceRow } from './PushDeviceRow';
 import { usePushDevice } from '../../push/usePushDevice';
 import { notifyChannelHint, notifyChannelOf, notifyUnreachableCopy } from '../../../../shared/src/settings/notifyReach';
 import { remindersOn, remindersPatch, summaryOn, weeklyRepeatOn } from '../../../../shared/src/settings/notifyToggles';
-
+import { formatMoment } from '../../../../shared/src/utils/dateText';
 interface Props {
   settings: UserSettings;
   tzLabel: string;
@@ -35,7 +35,7 @@ export function NotificationsSection({ settings, tzLabel, patch, openSubView, le
       {settings.notifyPausedUntil && new Date(settings.notifyPausedUntil) > new Date() && (
         <div className="st-pause">
           <span className="st-text">
-            Уведомления на паузе до {new Date(settings.notifyPausedUntil).toLocaleDateString('ru-RU')}
+            Уведомления на паузе до {formatMoment(new Date(settings.notifyPausedUntil))}
           </span>
           <button className="ds-link" onClick={() => patch({ notifyPausedUntil: null } as Partial<UserSettings>)}>Возобновить</button>
         </div>

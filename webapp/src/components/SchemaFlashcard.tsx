@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useCallback, useRef } from 'react';
+import { useAsyncData } from '../hooks/useAsyncData';
 import { api } from '../api';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useTr } from '../utils/addressForm';
@@ -12,7 +13,7 @@ import { buildModes, NEEDS, STEPS, loadLocal } from './schemaFlashcard/constants
 import type { FlashcardEntry, Step } from './schemaFlashcard/types';
 import { writeFlashcardMirror } from './schemaFlashcard/mirror';
 import { FocusTrap } from './FocusTrap';
-
+import { formatMoment } from '../../../shared/src/utils/dateText';
 interface Props { onClose: () => void; onOpenTracker?: () => void; onComplete?: () => void; }
 
 export function SchemaFlashcard({ onClose, onOpenTracker, onComplete }: Props) {
@@ -26,26 +27,22 @@ export function SchemaFlashcard({ onClose, onOpenTracker, onComplete }: Props) {
   const [selectedNeed, setSelectedNeed] = useState<string | null>(null);
   const [action,       setAction]       = useState('');
   const [done,         setDone]         = useState(false);
-  const [allCards,     setAllCards]     = useState<FlashcardEntry[]>(() => loadLocal());
+  const [localCards]                    = useState<FlashcardEntry[]>(() => loadLocal());
   const [viewing,      setViewing]      = useState<FlashcardEntry | null>(null);
   const [syncFailed,   setSyncFailed]   = useState(false);
   const [showHistory,  setShowHistory]  = useState(false);
   const savedHere = useRef(false); // ответ сервера мог уйти до локального сохранения
 
-  useEffect(() => {
-    api.getFlashcards().then(rows => {
-      const fromServer = rows.map(r => ({
-        id: r.id,
-        date: new Date(r.createdAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }),
-        mode: r.modeId,
-        reflection: r.reflection ?? '',
-        needId: r.needId,
-        action: r.action ?? '',
-      }));
-      setAllCards(fromServer);
-      if (!savedHere.current) writeFlashcardMirror(fromServer.slice(0, 20));
-    }).catch(e => console.error('getFlashcards failed', e)); // деградация до локальных карточек
-  }, []);
+  const fetchCards = useCallback(() => api.getFlashcards().then(rows => {
+    const fromServer = rows.map(r => ({
+      id: r.id,
+      date: formatMoment(new Date(r.createdAt), { day: 'numeric', month: 'short' }),
+      mode: r.modeId, reflection: r.reflection ?? '', needId: r.needId, action: r.action ?? '',
+    }));
+    if (!savedHere.current) writeFlashcardMirror(fromServer.slice(0, 20));
+    return fromServer;
+  }).catch((e: unknown) => { console.error('getFlashcards failed', e); throw e; }), []); // деградация до локальных карточек
+  const { data: allCards, setData: setAllCards } = useAsyncData<FlashcardEntry[]>(fetchCards, localCards);
 
   const stepIndex = STEPS.indexOf(step);
   const modeData  = MODES.find(m => m.id === selectedMode);
@@ -53,7 +50,7 @@ export function SchemaFlashcard({ onClose, onOpenTracker, onComplete }: Props) {
   function save() {
     const entry: FlashcardEntry = {
       id: Date.now().toString(),
-      date: new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }),
+      date: formatMoment(new Date(), { day: 'numeric', month: 'short' }),
       mode: selectedMode!, reflection, needId: selectedNeed!, action,
     };
     const cards = [entry, ...loadLocal()].slice(0, 20);

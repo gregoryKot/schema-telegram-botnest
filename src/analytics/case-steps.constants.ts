@@ -30,8 +30,6 @@ export const CASE_EVENTS = [
   'case_need_tracker',
 ] as const;
 
-export type CaseEventName = (typeof CASE_EVENTS)[number];
-
 /** Откуда взялась сцена: свой текст или дописанная рамка. */
 export const CASE_SCENE_SOURCES = ['own', 'frame'] as const;
 

@@ -5,37 +5,12 @@ import { buildClientErrorDetail } from './client-error-detail';
 import { ClientErrorLogGate } from './client-error-log-gate';
 import { ClientErrorDigest } from './client-errors-digest';
 import { AnalyticsService } from '../analytics/analytics.service';
-import { classifyClientErrorSection } from './client-error-section';
-import { classifyClientErrorSide } from './client-error-side';
+import { classifyClientErrorSection } from '../utils/client-error-section';
+import { classifyClientErrorSide } from '../utils/client-error-side';
 import { buildClientErrorDmEntry } from './client-error-dm-entry';
 
-// Приём ошибок фронтендов (best-practice «видимость прода», 2026-07).
-// БЕЗ auth-гарда: краш возможен и до/во время авторизации, тогда токена нет.
-// Идентичность не нужна — это телеметрия, не пользовательские данные.
-// Спам: глобальный UserThrottlerGuard бакетит неверифицированные запросы по IP
-// (10/сек, 200/мин) — ротацией фейкового sub лимит не обойти (правило №5).
-//
-// ─── Уровень warn и сводка (аудит 2026-11, S13) ────────────────────────────
-// Раньше отчёт шёл logger.error → AlertLogger → DM владельцу, и аноним с
-// нескольких IP выжигал общий бюджет DM: настоящие ошибки сервера уходили в
-// «подавлено ещё N». Теперь отчёт — warn (только лог), а владельцу раз в час
-// приходит сводка (client-errors-digest.ts) — только по отчётам «нашей
-// стороны» (client-error-side.ts), с очищенными подробностями
-// (client-error-dm-entry.ts); сеть и прочее «не наше» — только счётчик.
-//
-// ─── Инвариант после аудита 2026-07-20 (H0/H6) ─────────────────────────────
-// Первый аргумент лога постоянен и не содержит НИЧЕГО клиентского: (H0) живой
-// креденшел из фрагмента URL (initData с подписью, JWT) уезжал в логи и в
-// личку админа, (H6) аноним доставлял туда произвольный текст. Детали и стек —
-// вторым аргументом, URL — через `stripUrlSecrets`. PoC — docs/SECOND_AUDIT.md.
-//
-// ─── Волна 9 щита покрытия (docs/SHIELD_PROMPT.md) ─────────────────────────
-// Отчёт ещё и СЧИТАЕТСЯ — событие 'client_error' в AnalyticsEvent (userId =
-// null), видно в /stats. meta — source, бакет section, side/cause (закрытые списки) и числа
-// suppressed/unlogged (правило №7: свободного текста нет). Лог и счётчик
-// решает ОДИН вердикт ClientErrorLogGate (client-error-log-gate.ts): detail
-// пишется раз в 5 мин на `source|section|ip` и не чаще общего бюджета в
-// минуту — шквал не вытесняет логи аварии. Сводка считает каждый отчёт.
+// Без auth-гарда (краш бывает и до входа), лимит по IP. Первый аргумент лога постоянен, без клиентского, детали —
+// вторым, URL через stripUrlSecrets; warn, а не error (error уходит в DM); свободного текста в событии нет (№7).
 
 @Controller('api')
 export class ClientErrorsController {

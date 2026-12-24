@@ -7,6 +7,9 @@ import {
   MaxLength,
 } from 'class-validator';
 
+export const DONATION_SOURCES = ['app', 'game'] as const;
+export type DonationSource = (typeof DONATION_SOURCES)[number];
+
 // L4 (аудит 2026-08, правило №6): было inline-interface — форма тела не
 // проверялась в рантайме. Публичный эндпоинт без auth: нестроковые email/comment
 // ловили TypeError на .trim() → 500 вместо чистого 400; source не сверялся с
@@ -21,8 +24,8 @@ export class DonateDto {
   amount!: number;
 
   @IsOptional()
-  @IsIn(['app', 'game'])
-  source?: 'app' | 'game';
+  @IsIn(DONATION_SOURCES)
+  source?: DonationSource;
 
   // R9 (аудит 2026-11): адрес уходит в Robokassa для чека — только e-mail,
   // 254 — предел длины адреса (RFC 5321).
