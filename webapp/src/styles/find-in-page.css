@@ -1,6 +1,6 @@
 /* Найденное поиском: подсветка в выдаче, на открытом листе (components/findInPage) и полоса «2 из 5» над листами. */
 /* Совпадение в строке выдачи (commandPalette/Hit.tsx): палитра и список «Справочника». */
-.cmd-hit { background: color-mix(in srgb, var(--c-amber) 34%, transparent); color: inherit; border-radius: 4px; }
+.cmd-hit { background: color-mix(in srgb, var(--c-amber) 34%, transparent); color: inherit; border-radius: var(--r-4); }
 ::highlight(find-hit) { background-color: color-mix(in srgb, var(--c-amber) 34%, transparent); }
 ::highlight(find-current) { background-color: color-mix(in srgb, var(--c-amber) 70%, transparent); }
 

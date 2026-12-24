@@ -21,7 +21,7 @@
   mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
 }
 .cmd-group { margin: 0; padding: 14px 12px 4px; }
-.cmd-row { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 8px; border-bottom: none; border-radius: 14px; font-size: 0.875rem; color: var(--text-sub); min-height: 48px; box-sizing: border-box; scroll-margin: 8px 0 28px; }
+.cmd-row { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 8px; border-bottom: none; border-radius: var(--r-14); font-size: 0.875rem; color: var(--text-sub); min-height: 48px; box-sizing: border-box; scroll-margin: 8px 0 28px; }
 .cmd-row.is-sel { background: var(--paper-tint); color: var(--text); }
 .cmd-mark { width: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .cmd-mark .pp-art--row { width: 40px; height: 22px; }

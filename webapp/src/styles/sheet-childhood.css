@@ -120,7 +120,7 @@
 /* ── Примеры под ползунком: четыре точки шкалы с живыми историями ───── */
 .chw-examples { margin-top: 2px; }
 .chw-examples-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 0.875rem; background: none; border: none; padding: 0; cursor: pointer; text-align: left; }
-.chw-examples-list { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
+.chw-examples-list { border: 1px solid var(--line); border-radius: var(--r-14); overflow: hidden; margin-bottom: 8px; }
 .chw-example + .chw-example { border-top: 1px solid var(--paper-sunk); }
 /* Шапка примера — общая ds-fold-btn (раскладка, шеврон ds-fold-chev по aria-expanded); здесь только
    тон строки и высота 44 вместо 48: четыре примера стоят плотным списком. */
@@ -128,6 +128,6 @@
 .chw-example-text { margin: 0; padding: 10px 14px 14px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
 /* Оценка примера — бумагой потребности: ниже — бледнее (как недополученная полоска колеса), выше — гуще;
    не красный и зелёный. */
-.chw-badge { padding: 3px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); background: oklch(0.915 0.03 var(--h)); }
+.chw-badge { padding: 3px 10px; border-radius: var(--r-10); font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); background: oklch(0.915 0.03 var(--h)); }
 .chw-badge.is-low { background: oklch(0.955 0.014 var(--h)); }
 .chw-badge.is-high { background: oklch(0.87 0.05 var(--h)); }

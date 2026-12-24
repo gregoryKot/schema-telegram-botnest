@@ -59,7 +59,7 @@
 .tc-invite { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .tc-invite code {
   flex: 1; min-width: 200px; font: var(--fs-caption) monospace; color: var(--text-sub);
-  background: var(--paper-sunk); padding: 9px 13px; border-radius: 8px; word-break: break-all;
+  background: var(--paper-sunk); padding: 9px 13px; border-radius: var(--r-8); word-break: break-all;
 }
 /* Сверка «Это тот же человек?» (shared/src/therapy/CardClaimBanner.tsx) — блок .pp-block между линиями, знак у заголовка. */
 .pp-block.tc-claim { gap: 0; padding: 16px 0; }
@@ -79,7 +79,7 @@
 /* Легенда цветов над списком: квадратик бумаги состояния и подпись. */
 .tc-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); color: var(--text-sub); }
 .tc-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.tc-legend i { width: 14px; height: 14px; border-radius: 4px; }
+.tc-legend i { width: 14px; height: 14px; border-radius: var(--r-4); }
 /* «Приглашения и архив»: заголовок плитки serif, как у клиента; плитки не тянутся под высокую соседку. */
 .tc-archive .ds-list-title { font: 400 var(--fs-body)/1.25 var(--serif); color: var(--text); }
 .tc-archive .gr-rows { align-items: start; }

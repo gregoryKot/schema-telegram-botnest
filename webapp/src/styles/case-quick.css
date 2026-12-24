@@ -109,7 +109,7 @@
 
 /* ── Развилка «Есть начатый разбор»: начатый момент — листок с цитатой ───── */
 .cq-draft {
-  margin: 4px 0 0; padding: 18px 22px; border-radius: 16px; background: var(--surface);
+  margin: 4px 0 0; padding: 18px 22px; border-radius: var(--r-16); background: var(--surface);
   box-shadow: 0 0 0 1px var(--panel-line); transform: rotate(-.6deg);
   font-family: var(--serif); font-style: italic; font-size: 1.125rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere;
 }

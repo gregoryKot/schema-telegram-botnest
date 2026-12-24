@@ -99,7 +99,7 @@
   .gst-label { display: none; }
   .gst-schema { min-height: 0; padding: 0; }
   .gst-styles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .gst-cell { border-left: none; border-radius: 8px; }
+  .gst-cell { border-left: none; border-radius: var(--r-8); }
 }
 
 /* Карточка-ответ над выдачей поиска (GuideAnswerCard.tsx): название листа, текст из него и переходы. */
