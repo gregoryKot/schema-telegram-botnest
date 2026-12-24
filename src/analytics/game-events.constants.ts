@@ -10,7 +10,7 @@ import { WEEK_CHAPTER_SET, WEEK_CTA_PLACE_SET } from './game-week.constants';
  *
  * Отправитель — `game/src/analytics.ts`; сверка литералов —
  * `src/security/analytics-sync.invariants.spec.ts`; отчёт — блок «Игра» в
- * `/stats` (`src/bot/game-metrics.*`, правило №8).
+ * `/stats` (`src/stats/game-metrics.*`, правило №8).
  *
  * meta — маленький структурный non-PII объект (правило №7): свободного
  * текста в игре нет вовсе, только перечислимые поля ниже.

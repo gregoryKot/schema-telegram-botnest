@@ -5,7 +5,7 @@ import { describeFailure } from './describeFailure';
 // Отчёт о сбое на бэкенд, один на все фронтенды (№3): без auth, keepalive, не бросает.
 // H0: в url только путь — во фрагменте бывают секреты (JWT, initData), их режет telemetryUrl.
 // Причина обязательна по типу: без неё сервер считает отчёт нашим и будит владельца
-// даже при обрыве сети (src/api/client-error-side.ts).
+// даже при обрыве сети (src/utils/client-error-side.ts).
 type ClientErrorWhere = { message: string; section: string };
 export type ClientErrorPayload =
   | (ClientErrorWhere & { error: unknown })
