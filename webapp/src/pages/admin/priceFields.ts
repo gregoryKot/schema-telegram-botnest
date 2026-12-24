@@ -3,7 +3,7 @@ import type { Currency } from '../../../../shared/src/booking/priceRegion';
 
 /** Для кого цена: страна посетителя определяется по его часовому поясу. */
 export const CURRENCY_AUDIENCE: Record<Currency, string> = {
-  RUB: 'Россия и СНГ, онлайн-оплата',
+  RUB: 'Россия, СНГ, Грузия, Украина, онлайн-оплата',
   ILS: 'Израиль',
   EUR: 'остальная Европа',
   USD: 'остальной мир',
