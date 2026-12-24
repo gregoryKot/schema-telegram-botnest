@@ -5,8 +5,8 @@
 // шлёт прод. AppModule целиком тут не поднимается: вместе с ним поднялись бы
 // кроны, а их тик посреди сценария добавил бы в замер чужие запросы.
 import { PrismaService } from '../../src/prisma/prisma.service';
-import { StatsReportService } from '../../src/bot/stats-report.service';
-import { ProductMetricsService } from '../../src/bot/bot.product-metrics.service';
+import { StatsReportService } from '../../src/stats/stats-report.service';
+import { ProductMetricsService } from '../../src/stats/bot.product-metrics.service';
 import { QuizMetricsService } from '../../src/bot/quiz-metrics.service';
 import { PracticeLinkMetricsService } from '../../src/bot/practice-link-metrics.service';
 import { PracticeMetricsService } from '../../src/bot/practice-metrics.service';
@@ -46,8 +46,8 @@ import { TherapyInviteMetricsService } from '../../src/bot/therapy-invite-metric
 import { ClientBookingMetricsService } from '../../src/bot/client-booking-metrics.service';
 import { NotifyQueueMetricsService } from '../../src/bot/notify-queue-metrics.service';
 import { TherapistExitMetricsService } from '../../src/bot/therapist-exit-metrics.service';
-import { CrawlerMetricsService } from '../../src/bot/crawler-metrics.service';
-import { SearchEnginesMetricsService } from '../../src/bot/search-engines-metrics.service';
+import { CrawlerMetricsService } from '../../src/stats/crawler-metrics.service';
+import { SearchEnginesMetricsService } from '../../src/stats/search-engines-metrics.service';
 import { PushMetricsService } from '../../src/bot/push-metrics.service';
 
 /** Продуктовый блок /stats (второе сообщение команды). */

@@ -7,14 +7,14 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { BotAdminStatsService } from '../bot/bot.admin-stats.service';
+import { BotAdminStatsService } from '../stats/bot.admin-stats.service';
 import { HealthyAdultService } from '../bot/healthy-adult.service';
-import { SearchEnginesMetricsService } from '../bot/search-engines-metrics.service';
+import { SearchEnginesMetricsService } from '../stats/search-engines-metrics.service';
 import {
   CrawlerMetricsService,
   type AdminCrawlers,
-} from '../bot/crawler-metrics.service';
-import { StatsReportService } from '../bot/stats-report.service';
+} from '../stats/crawler-metrics.service';
+import { StatsReportService } from '../stats/stats-report.service';
 import {
   STATS_MAIN_ID,
   STATS_SECTIONS,

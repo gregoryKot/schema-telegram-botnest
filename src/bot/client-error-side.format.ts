@@ -1,4 +1,4 @@
-import { CAUSE_LABELS, type TheirsCause } from '../api/client-error-side';
+import { CAUSE_LABELS, type TheirsCause } from '../utils/client-error-side';
 
 // Строки блока «Поломки на клиенте» /stats про чью сторону (client-error-side.ts).
 export interface ClientErrorSideCounts {

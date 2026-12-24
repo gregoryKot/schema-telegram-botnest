@@ -61,20 +61,13 @@
   },
   "src/bot/admin-stats.blocks.ts": {
     "spec": "test/raw-sql-live-admin-stats.e2e-spec.ts",
-    "via": "src/bot/bot.admin-stats.service.ts"
+    "via": "src/stats/bot.admin-stats.service.ts"
   },
   "src/bot/app-activity.ts": {
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",
-    "via": "src/bot/bot.admin-stats.service.ts"
+    "via": "src/stats/bot.admin-stats.service.ts"
   },
   "src/bot/auth-health-metrics.service.ts": {
-    "spec": "test/raw-sql-live-stats.e2e-spec.ts",
-    "via": "test/e2e-support/stats-report.factory.ts"
-  },
-  "src/bot/bot.admin-stats.service.ts": {
-    "spec": "test/raw-sql-live-admin-stats.e2e-spec.ts"
-  },
-  "src/bot/bot.product-metrics.service.ts": {
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",
     "via": "test/e2e-support/stats-report.factory.ts"
   },
@@ -187,6 +180,13 @@
   },
   "src/prisma/statement-timeout.ts": {
     "spec": "test/statement-timeout.e2e-spec.ts"
+  },
+  "src/stats/bot.admin-stats.service.ts": {
+    "spec": "test/raw-sql-live-admin-stats.e2e-spec.ts"
+  },
+  "src/stats/bot.product-metrics.service.ts": {
+    "spec": "test/raw-sql-live-stats.e2e-spec.ts",
+    "via": "test/e2e-support/stats-report.factory.ts"
   },
   "src/subscription/subscription.charges.ts": {
     "spec": "test/raw-sql-live-infra.e2e-spec.ts"

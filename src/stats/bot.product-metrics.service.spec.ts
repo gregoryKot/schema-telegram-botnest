@@ -2,7 +2,7 @@
 // share_result по meta.ok (true/false), порядок шагов онбординга.
 // Prisma мокается; порядок вызовов совпадает с Promise.all в getMetrics.
 import { ProductMetricsService } from './bot.product-metrics.service';
-import { BotService } from './bot.service';
+import { BotService } from '../bot/bot.service';
 
 describe('ProductMetricsService.getMetrics', () => {
   it('собирает метрики из запросов и правильно раскладывает', async () => {

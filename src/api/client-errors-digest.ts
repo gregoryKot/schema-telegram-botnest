@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { notifyAdminWithFallback } from '../utils/admin-alert';
-import type { ClientErrorCause } from './client-error-side';
+import type { ClientErrorCause } from '../utils/client-error-side';
 import {
   formatClientErrorDigest,
   type ClientErrorReport,

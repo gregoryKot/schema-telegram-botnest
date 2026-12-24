@@ -1,15 +1,15 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { localDate } from '../utils/tz';
-import { countActiveChannelsSince } from './app-activity';
-import { formatStatsHeader } from './admin-stats.sections';
-import { adminStatsBlocks } from './admin-stats.blocks';
-import { settleBlocks } from './stats-settle';
+import { countActiveChannelsSince } from '../bot/app-activity';
+import { formatStatsHeader } from '../bot/admin-stats.sections';
+import { adminStatsBlocks } from '../bot/admin-stats.blocks';
+import { settleBlocks } from '../bot/stats-settle';
 import {
   formatRetentionBlock,
   RetentionStats,
   RetentionPoint,
-} from './retention.format';
+} from '../bot/retention.format';
 
 // Rating.date — календарный день в зоне пользователя (bot.service.ts, по
 // умолчанию notifyTimezone = Europe/Moscow), поэтому «сегодня» и окна отчёта
