@@ -147,7 +147,7 @@
 @media (max-width: 1023px) { .ss-intro { display: flex; flex-direction: column; gap: 24px; } }
 .ss-facts { display: grid; grid-template-columns: minmax(0, 1fr); border-block: 1px solid var(--panel-line); }
 .ss-fact { display: flex; flex-direction: column; gap: 2px; padding: 12px 4px; }
-.ss-fact + .ss-fact { border-top: 1px solid var(--panel-line); }
+.ss-fact + .ss-fact { border-top: 1px solid var(--paper-sunk); }
 .ss-fact b { font-family: var(--serif); font-weight: 400; font-size: 1.1875rem; line-height: 1.25; color: var(--text); }
 .ss-fact span { font-size: 0.8125rem; line-height: 1.45; color: var(--text-sub); }
 .ss-legend-card { padding: 18px 0 0; }
@@ -225,7 +225,7 @@
   .ss-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ss-checkin-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .ss-fact { padding: 16px 20px 18px; }
-  .ss-fact + .ss-fact { border-top: 0; border-left: 1px solid var(--panel-line); }
+  .ss-fact + .ss-fact { border-top: 0; border-left: 1px solid var(--paper-sunk); }
 }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ss-test { padding-top: var(--safe-top); } /* статус-бар установленного приложения (#902) */
