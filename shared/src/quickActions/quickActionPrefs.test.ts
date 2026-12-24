@@ -5,7 +5,6 @@ import {
   serializeHiddenActions,
   getHiddenActions,
   setActionHidden,
-  isActionHidden,
   TOOLS_ACTIONS_HIDDEN_KEY,
 } from './quickActionPrefs';
 
@@ -77,7 +76,6 @@ describe('getHiddenActions / setActionHidden — read-after-write', () => {
   it('скрытие пункта сохраняется и читается обратно', () => {
     setActionHidden(OTHER_HIDDEN_KEY, 'tracker', true);
     expect(getHiddenActions(OTHER_HIDDEN_KEY)).toEqual(['tracker']);
-    expect(isActionHidden(OTHER_HIDDEN_KEY, 'tracker')).toBe(true);
   });
 
   it('повторное скрытие того же id не дублирует запись', () => {

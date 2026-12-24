@@ -5,7 +5,7 @@
 // удалённом мини-аппе) — сайт ре-экспортирует
 // отсюда, тест держим здесь же.
 import { describe, it, expect } from 'vitest';
-import { fillHistoryGaps, TODAY_DATE, YESTERDAY_DATE } from './todayConstants';
+import { fillHistoryGaps, TODAY_DATE } from './todayConstants';
 import { localDateStr } from './format';
 import type { DayHistory } from '../types';
 
@@ -87,11 +87,13 @@ describe('fillHistoryGaps', () => {
   // Регресс: TODAY_DATE считался по локальной зоне, а курсор заполнения — по
   // UTC. Проверка не на «какая сегодня дата», а на то, что источник даты у
   // функции и у констант ОДИН: при расхождении зон первый день переставал
-  // быть TODAY_DATE, а второй — YESTERDAY_DATE, и сутки выпадали из
+  // быть TODAY_DATE, а второй — вчерашним днём, и сутки выпадали из
   // календаря истории.
-  it('первые два дня — ровно TODAY_DATE и YESTERDAY_DATE (один источник даты)', () => {
+  it('первые два дня — TODAY_DATE и день перед ним (один источник даты)', () => {
     const result = fillHistoryGaps([entry(0, { safety: 5 }), entry(3, {})]);
     expect(result[0].date).toBe(TODAY_DATE);
-    expect(result[1].date).toBe(YESTERDAY_DATE);
+    expect(result[1].date).toBe(
+      new Date(Date.parse(TODAY_DATE) - 86_400_000).toISOString().slice(0, 10),
+    );
   });
 });

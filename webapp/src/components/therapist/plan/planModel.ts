@@ -71,10 +71,3 @@ export function cleanText(text: string): string | null {
   const t = text.trim();
   return t ? t : null;
 }
-
-/** Сколько пунктов в каком статусе — строка под заголовком вкладки. */
-export function planCounts(items: readonly PlanItem[]): Record<PlanStatus, number> {
-  const counts: Record<PlanStatus, number> = { planned: 0, active: 0, done: 0, postponed: 0, dropped: 0 };
-  for (const i of items) counts[i.status in counts ? i.status : 'planned'] += 1;
-  return counts;
-}
