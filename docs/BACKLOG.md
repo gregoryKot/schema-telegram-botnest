@@ -154,7 +154,6 @@
 - ⬜ **Комментарии с историей длиннее 2 строк: 591 блок, 5455 строк** — даты, номера PR, рассказы об инцидентах в коде; правило «Не делай» их запрещает, гейта нет. Храповик + чистка самых длинных.
 - ⬜ **Мелкие хелперы в нескольких копиях** — склонение числительных (3 реализации в `src/`, 4 в `shared/`), `isObj` ×8, `avg` ×5, `clamp`, `pad`, `sleep`, `escapeRe` ×4 в `scripts/`; ниже порога jscpd.
 - ⬜ **Самые сложные функции** — `sanitizeMeta` (231 строка, 95 ветвлений), `AppShell` (291 строка), `BookingPicker` (19 `useState`), `TherapistClientSheet`, `TwoFactorSection`, `onModuleInit` в `telegram.service.ts:110-430` (320 строк), `auth.service.ts` (520 строк, пять обязанностей).
-- ⬜ **Маршруты без HTTP-смока (19)** — список `NOT_YET_COVERED` в `src/security/e2e-route-coverage.invariants.spec.ts`; чувствительные: `DELETE /api/user`, `POST /api/auth/2fa/disable`, `POST /api/auth/unlink/:param`.
 - ⬜ **Зависимости, остаток** — `game/` на TypeScript 5.7 и vite 6 при 6 и 8 у остальных (мажоры, у игры нет тестов); `.github/workflows/ci.yml` — 1400+ строк, `npm ci` 18 раз.
 - ⬜ **Карта расходится с кодом** — `docs/ARCHITECTURE.md:149` «за флагом» при коде без флага; комментарий `src/telegram/telegram.service.ts:212` называет подписку скрытой при живом `/subscribe`.
 - ⬜ **Экран «Профиль» сайта считает дни серии трижды** — `webapp/src/sections/ProfileSection.tsx` зовёт `/api/streak`, `/api/achievements`, `/api/insights`, каждая ручка заново зовёт `getStreakData`; запрос теперь агрегатный, но убрать повтор — это одна общая ручка (бэк и фронт). Там же `getAchievements` читает все оценки построчно (`src/bot/bot.insight-metrics.ts`).
@@ -250,6 +249,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Маршруты без HTTP-смока (19)** — `NOT_YET_COVERED` пуст, потолок 0; смоки `test/account-routes`, `auth-2fa-unlink`, `auth-vk-oauth`, `therapy-routes` (фейк и живой Postgres). (#2638)
 - ✅ **Порог `e2e-route-coverage` 46 при 34 записях** — 15 давно покрытых маршрутов убраны из списка (осталось 19); `ratchetProblems` краснеет на покрытом маршруте в списке и на размере не равном `CEILING`.
 - ✅ **Тесты «не случилось» после фиксированного сна** — 4 места ждут события или крутят фейковые таймеры (каждый проверен поломкой); тест сборки пропсов в `PathDraftEntry`; мок `swapReminder` не повторяет guard.
 - ✅ **Даты форматируются четырьмя способами** — весь русский показ дат и времени в `webapp/src` и `shared/src` идёт через `shared/src/utils/dateText.ts` (там же массивы месяцев), вывод прежний; тест `dateText.test.ts`.

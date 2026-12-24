@@ -160,6 +160,7 @@ jobs:
           test/site-static
           test/concept-share test/concept-save-patch
           test/push-ownership
+          test/account-routes test/auth-2fa-unlink test/auth-vk-oauth test/therapy-routes
       # Security-гейт (этап 1.4): high/critical уязвимости в prod-зависимостях
       # блокируют мерж. dev-зависимости не гейтим: сборочная цепочка
       # исполняется на раннере, а не у пользователя, её несёт Dependabot.
@@ -779,6 +780,8 @@ jobs:
           test/app-ownership.e2e-spec.ts test/app-ownership-sweep.e2e-spec.ts
           test/app-ownership-sweep-2.e2e-spec.ts test/app-ownership-sweep-3.e2e-spec.ts
           test/therapy-ownership.e2e-spec.ts test/therapy-ownership-2.e2e-spec.ts test/therapy-web-client.e2e-spec.ts test/therapy-plan.e2e-spec.ts test/therapy-path.e2e-spec.ts test/therapy-path-templates.e2e-spec.ts test/guide-marks.e2e-spec.ts
+          test/account-routes.e2e-spec.ts test/auth-2fa-unlink.e2e-spec.ts
+          test/auth-vk-oauth.e2e-spec.ts test/therapy-routes.e2e-spec.ts
           test/client-booking-ownership.e2e-spec.ts
           test/app-auth.e2e-spec.ts test/public-quizzes.e2e-spec.ts
           test/phrase-check-ownership.e2e-spec.ts test/subscription-mine-ownership.e2e-spec.ts
