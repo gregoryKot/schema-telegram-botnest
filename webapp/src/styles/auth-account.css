@@ -20,7 +20,7 @@
 .aa-group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .aa-group-head > .ds-h3 { margin: 0; }
 .aa-group-head > .ds-sub { margin-right: auto; }
-.aa-methods > * + * { border-top: 1px solid var(--panel-line); }
+.aa-methods > * + * { border-top: 1px solid var(--paper-sunk); }
 .aa-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; min-height: 44px; }
 .aa-row-main { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
 .aa-row-text { flex: 1; min-width: 0; }
