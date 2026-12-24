@@ -17,6 +17,7 @@ const TOP_KEY_RE = /^[A-Za-z0-9_-]+:/;
 const FOLDED_RUN_RE = /^(\s*(?:-\s+)?)run:\s*>[-+]?\s*(?:#.*)?$/;
 
 // Шаг `uses: ./.github/actions/<имя>`: run-шаги composite action считаются шагами той же джобы.
+const LOCAL_ANY_RE = /^\s*(?:-\s+)?uses:\s+\.\//;
 const LOCAL_USES_RE = /^\s*(?:-\s+)?uses:\s+\.\/(\.github\/actions\/[A-Za-z0-9_-]+)\s*(?:#.*)?$/;
 
 const indentOf = (line) => line.length - line.trimStart().length;
@@ -82,12 +83,15 @@ export function gatesFromWorkflow(yamlText, readAction) {
     if (job === null) continue;
     const local = LOCAL_USES_RE.exec(line);
     if (!local) {
+      if (LOCAL_ANY_RE.test(line)) throw new Error(`не разбираю локальный action: ${line.trim()}`);
       addStep(line);
       continue;
     }
     // Без чтения action его гейты пропали бы молча.
     if (!readAction) throw new Error(`нечем прочитать ${local[1]}/action.yml`);
     const inner = readAction(local[1]).split('\n').map((raw) => raw.replace(/\r$/, ''));
+    const nested = inner.find((raw) => LOCAL_ANY_RE.test(raw));
+    if (nested) throw new Error(`вложенный локальный action не разбирается: ${nested.trim()}`);
     unfoldRuns(inner).forEach(addStep);
   }
   return gates;

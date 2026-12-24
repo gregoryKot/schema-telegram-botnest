@@ -122,6 +122,21 @@ describe('gatesFromWorkflow: разбор ci.yml', () => {
   });
 });
 
+describe('gatesFromWorkflow: локальные action, которые не разбираются', () => {
+  it('имя с точкой и вложенный action — ошибка, а не молча пропавшие гейты', () => {
+    const step = (dir: string) =>
+      `jobs:\n  checks:\n    steps:\n      - uses: ./${dir}\n`;
+    expect(() => gatesOf(step('.github/actions/a.b'))).toThrow(
+      'не разбираю локальный action',
+    );
+    expect(() =>
+      lib(
+        `mod.gatesFromWorkflow(${JSON.stringify(step('.github/actions/x'))}, () => '  - uses: ./.github/actions/y')`,
+      ),
+    ).toThrow('вложенный локальный action');
+  });
+});
+
 // Свёрнутый `run: >-` — так записан e2e-шаг джобы backend под сторожем: длинный список спеков
 // в одной строке не прочитать. Соседние строки блока оболочка получает одной командой через
 // пробел, пустая строка в блоке — перевод строки: за ней следующая команда.
