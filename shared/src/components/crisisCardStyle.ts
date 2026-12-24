@@ -14,14 +14,14 @@ export const CRISIS_CARD_STYLE = {
     margin: 0,
     fontFamily: 'var(--serif)',
     fontWeight: 400,
-    fontSize: 20,
+    fontSize: '1.25rem',
     lineHeight: 1.25,
     color: 'var(--text)',
     textWrap: 'balance',
   },
   lead: {
     margin: '10px 0 0',
-    fontSize: 14.5,
+    fontSize: '0.90625rem',
     lineHeight: 1.55,
     color: 'var(--text-sub)',
   },
@@ -49,7 +49,7 @@ export const CRISIS_CARD_STYLE = {
   // Взрослая линия — главная цель нажатия в продукте: крупный номер первой строкой.
   main: {
     minHeight: 60,
-    fontSize: 26,
+    fontSize: '1.625rem',
     fontWeight: 700,
     letterSpacing: '.01em',
   },
@@ -57,18 +57,18 @@ export const CRISIS_CARD_STYLE = {
   sub: {
     borderTop: '1px solid var(--panel-line)',
     minHeight: 52,
-    fontSize: 18,
+    fontSize: '1.125rem',
     fontWeight: 700,
   },
   note: {
-    fontSize: 13,
+    fontSize: '0.8125rem',
     fontWeight: 500,
     color: 'var(--text-sub)',
     fontVariantNumeric: 'normal',
   },
   foot: {
     margin: '12px 0 0',
-    fontSize: 12.5,
+    fontSize: '0.78125rem',
     lineHeight: 1.5,
     color: 'var(--text-sub)',
   },

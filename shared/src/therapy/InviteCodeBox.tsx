@@ -9,7 +9,7 @@ import { INVITE_CODE_HINT } from './therapistLinkCopy';
 // настройках. Кнопка — тихая обводочная дизайн-системы (ds-btn, CSS сайта).
 export const inviteCodeStyle = {
   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  fontSize: 17,
+  fontSize: '1.0625rem',
   letterSpacing: '0.08em',
   color: 'var(--text)',
   userSelect: 'all',
@@ -26,7 +26,7 @@ export function InviteCodeBox({
   const { copied, failed, copy } = useCopyToClipboard();
   return (
     <div className={className} style={{ marginTop: 12 }}>
-      <div style={{ fontSize: 12, color: 'var(--text-sub)', marginBottom: 6 }}>
+      <div style={{ fontSize: '0.75rem', color: 'var(--text-sub)', marginBottom: 6 }}>
         Код для ввода вручную
       </div>
       <div
@@ -49,7 +49,7 @@ export function InviteCodeBox({
       <CopyFailedHint show={failed} />
       <p
         style={{
-          fontSize: 12,
+          fontSize: '0.75rem',
           lineHeight: 1.5,
           color: 'var(--text-faint)',
           margin: '8px 0 0',

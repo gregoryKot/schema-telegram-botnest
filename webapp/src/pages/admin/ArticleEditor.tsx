@@ -47,7 +47,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
 
   return (
     <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 16 }}>
+      <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 16 }}>
         {article ? 'Редактировать статью' : 'Новая статья'}
       </h2>
 
@@ -85,7 +85,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
         </div>
       </Field>
 
-      {error && <p style={{ color: 'var(--accent-red)', fontSize: 13, margin: '8px 0' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '8px 0' }}>{error}</p>}
 
       <div style={{ display: 'flex', gap: 'var(--space-10)', marginTop: 16 }}>
         <button style={btn} onClick={save} disabled={saving}>{saving ? 'Сохранение…' : 'Сохранить'}</button>
@@ -93,9 +93,9 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
       </div>
 
       <style>{`
-        .ProseMirror { outline: none; font-size: 15px; line-height: 1.7; color: var(--text); min-height: 200px; }
-        .ProseMirror h2 { font-family: var(--serif); font-size: 22px; font-weight: 400; margin: 20px 0 8px; }
-        .ProseMirror h3 { font-family: var(--serif); font-size: 18px; font-weight: 400; margin: 16px 0 6px; }
+        .ProseMirror { outline: none; font-size: 0.9375rem; line-height: 1.7; color: var(--text); min-height: 200px; }
+        .ProseMirror h2 { font-family: var(--serif); font-size: 1.375rem; font-weight: 400; margin: 20px 0 8px; }
+        .ProseMirror h3 { font-family: var(--serif); font-size: 1.125rem; font-weight: 400; margin: 16px 0 6px; }
         .ProseMirror p { margin: 0 0 10px; }
         .ProseMirror ul, .ProseMirror ol { padding-left: 20px; margin: 0 0 10px; }
       `}</style>
@@ -106,7 +106,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
 function EditorToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
   if (!editor) return null;
   const tbBtn = (active: boolean): React.CSSProperties => ({
-    padding: '6px 10px', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
+    padding: '6px 10px', fontSize: '0.8125rem', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
     background: active ? 'var(--accent)' : 'transparent', color: active ? 'var(--on-accent)' : 'var(--text-sub)',
     border: 'none', borderRadius: 'var(--r-6)',
   });
@@ -128,7 +128,7 @@ function EditorToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
 function Field({ label, children, style }: { label: string; children: React.ReactNode; style?: React.CSSProperties }) {
   return (
     <div style={{ marginBottom: 14, ...style }}>
-      <label style={{ display: 'block', fontSize: 12, color: 'var(--text-faint)', marginBottom: 6 }}>{label}</label>
+      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-faint)', marginBottom: 6 }}>{label}</label>
       {children}
     </div>
   );

@@ -16,14 +16,14 @@ export function SubPricesManager({ adminKey }: { adminKey: string }) {
     guard(() => api.adminSetSubPrice(adminKey, period, price).then(() => reload()));
   return (
     <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Подписка</h2>
+      <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Подписка</h2>
       {failed && <PaperAlert title="Цены подписки не загрузились." onRetry={() => void retry()} />}
       {opts.map((o) => (
         <PriceRow key={o.period} label={o.period === 'year' ? 'Год' : 'Месяц'} value={draft[o.period] ?? String(o.price)} min={1}
           onChange={(raw) => setDraft({ ...draft, [o.period]: raw })} onSave={(price) => save(o.period, price)} />
       ))}
       {feedback}
-      <p style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 10 }}>Авто-списание раз в период. Требует подключения услуги рекуррентных платежей у Robokassa.</p>
+      <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', marginTop: 10 }}>Авто-списание раз в период. Требует подключения услуги рекуррентных платежей у Robokassa.</p>
     </section>
   );
 }

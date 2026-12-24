@@ -29,7 +29,7 @@ export function ScheduleTimezonePicker({ adminKey, onSaved }: { adminKey: string
 
   return (
     <div className="u-mb16">
-      <label style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-8)', fontSize: 14, color: 'var(--text)' }}>
+      <label style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-8)', fontSize: '0.875rem', color: 'var(--text)' }}>
         Пояс расписания
         <select
           className="ds-input ds-input--sm"
@@ -41,11 +41,11 @@ export function ScheduleTimezonePicker({ adminKey, onSaved }: { adminKey: string
           {timezoneOptions(current).map((o) => <option key={o.iana} value={o.iana}>{o.label}</option>)}
         </select>
       </label>
-      <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '6px 0 0' }}>
+      <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '6px 0 0' }}>
         {current ? `Время окон — по поясу: ${timezoneLabel(current)}. ` : ''}
         При смене пояса окна пересчитаются, у клиентов время приёма не сдвинется.
       </p>
-      {error && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: 13, margin: '6px 0 0' }}>{error}</p>}
+      {error && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '6px 0 0' }}>{error}</p>}
     </div>
   );
 }

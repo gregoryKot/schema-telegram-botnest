@@ -48,10 +48,10 @@ export function HealthyAdultImport({
 
   return (
     <section style={card}>
-      <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 6 }}>
+      <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 6 }}>
         Добавить списком
       </h3>
-      <p style={{ color: 'var(--text-sub)', fontSize: 13, margin: '0 0 12px', lineHeight: 1.5 }}>
+      <p style={{ color: 'var(--text-sub)', fontSize: '0.8125rem', margin: '0 0 12px', lineHeight: 1.5 }}>
         По одной фразе на строку. Пачка генерируется через Claude Code по
         брифу из <code>HEALTHY_ADULT.md</code> — удачные фразы можно вставить
         сюда. Дубли и повторы зачинов отсеются сами, отчёт будет ниже.
@@ -74,7 +74,7 @@ export function HealthyAdultImport({
       </div>
 
       {report && (
-        <p style={{ whiteSpace: 'pre-wrap', fontSize: 13, margin: '12px 0 0', color: 'var(--text)', background: 'rgba(var(--fg-rgb),0.04)', padding: 10, borderRadius: 'var(--r-8)', lineHeight: 1.6 }}>
+        <p style={{ whiteSpace: 'pre-wrap', fontSize: '0.8125rem', margin: '12px 0 0', color: 'var(--text)', background: 'rgba(var(--fg-rgb),0.04)', padding: 10, borderRadius: 'var(--r-8)', lineHeight: 1.6 }}>
           {report}
         </p>
       )}
@@ -94,7 +94,7 @@ function PoolMeter({ status }: { status: HealthyAdultPoolStatus | null }) {
   return (
     <div
       style={{
-        fontSize: 13,
+        fontSize: '0.8125rem',
         lineHeight: 1.5,
         padding: '8px 10px',
         borderRadius: 'var(--r-8)',

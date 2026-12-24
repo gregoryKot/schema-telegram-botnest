@@ -25,16 +25,16 @@ export function DayCard({
   return (
     <div style={{ padding: '14px 0', borderBottom: '1px solid var(--line)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', marginBottom: 10 }}>
-        <strong style={{ fontSize: 14, fontWeight: isToday ? 700 : 600, color: isToday ? 'var(--accent)' : 'var(--text)' }}>
+        <strong style={{ fontSize: '0.875rem', fontWeight: isToday ? 700 : 600, color: isToday ? 'var(--accent)' : 'var(--text)' }}>
           {isToday ? `Сегодня · ${fmtDayTitle(day.date)}` : fmtDayTitle(day.date)}
         </strong>
-        {status && <span style={{ fontSize: 12, color: 'var(--text-faint)' }}>{status}</span>}
+        {status && <span style={{ fontSize: '0.75rem', color: 'var(--text-faint)' }}>{status}</span>}
         <span className="u-flex1" />
         {action && (
           <button
             type="button"
             disabled={dayPending}
-            style={{ ...btnGhost, padding: '4px 10px', fontSize: 12, opacity: dayPending ? 0.6 : 1 }}
+            style={{ ...btnGhost, padding: '4px 10px', fontSize: '0.75rem', opacity: dayPending ? 0.6 : 1 }}
             onClick={() => onDayAction(day, action)}
           >
             {action.label}
@@ -42,7 +42,7 @@ export function DayCard({
         )}
       </div>
       {day.cells.length === 0 ? (
-        <p style={{ fontSize: 13, color: 'var(--text-faint)', margin: 0 }}>Ячеек нет</p>
+        <p style={{ fontSize: '0.8125rem', color: 'var(--text-faint)', margin: 0 }}>Ячеек нет</p>
       ) : (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-8)' }}>
           {day.cells.map((cell) => (

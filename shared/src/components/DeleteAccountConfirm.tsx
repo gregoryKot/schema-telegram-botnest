@@ -53,7 +53,7 @@ export function DeleteAccountConfirm({
     <div>
       <div
         style={{
-          fontSize: 14,
+          fontSize: '0.875rem',
           color: 'var(--accent-red)',
           textAlign: 'center',
           marginBottom: 16,
@@ -68,7 +68,7 @@ export function DeleteAccountConfirm({
             htmlFor="delete-account-code"
             style={{
               display: 'block',
-              fontSize: 13,
+              fontSize: '0.8125rem',
               lineHeight: 1.5,
               color: 'var(--text-sub)',
               marginBottom: 8,
@@ -93,14 +93,14 @@ export function DeleteAccountConfirm({
               border: '1px solid rgba(var(--fg-rgb),0.15)',
               background: 'transparent',
               color: 'var(--text)',
-              fontSize: 16,
+              fontSize: '1rem',
               fontFamily: 'inherit',
             }}
           />
           {rejected && (
             <div
               role="alert"
-              style={{ fontSize: 12, color: 'var(--accent-red)', marginTop: 8 }}
+              style={{ fontSize: '0.75rem', color: 'var(--accent-red)', marginTop: 8 }}
             >
               {copy.wrong}
             </div>

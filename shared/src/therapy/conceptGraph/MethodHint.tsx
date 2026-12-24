@@ -8,7 +8,7 @@ export const takeStyle: CSSProperties = {
   border: 'none',
   background: 'transparent',
   color: 'var(--accent)',
-  fontSize: 13,
+  fontSize: '0.8125rem',
   fontWeight: 600,
   cursor: 'pointer',
 };

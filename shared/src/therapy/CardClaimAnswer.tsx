@@ -4,7 +4,7 @@ import type { CardClaim, CardClaims } from './cardClaims';
 
 // Кнопки ответа на плашке сверки (CardClaimBanner). «Да» необратимо (разъединения нет),
 // поэтому сначала второй шаг: что сольётся, кто увидит записи, что отменить нельзя.
-const muted = { fontSize: 12, lineHeight: 1.5, color: 'var(--text-sub)' };
+const muted = { fontSize: '0.75rem', lineHeight: 1.5, color: 'var(--text-sub)' };
 const row = { display: 'flex', flexWrap: 'wrap', gap: 8 } as const;
 const quiet = { minHeight: 44, padding: '0 10px' };
 
@@ -48,7 +48,7 @@ export function CardClaimAnswer({
     : 'этого аккаунта';
   return (
     <div role="group" aria-label="Подтверждение объединения">
-      <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>
+      <div style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)' }}>
         Объединить навсегда?
       </div>
       <ul style={{ ...muted, margin: '6px 0 10px', paddingLeft: 16 }}>

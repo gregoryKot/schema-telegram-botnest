@@ -29,7 +29,7 @@ export function PricesManager({ adminKey }: { adminKey: string }) {
   };
   return (
     <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Цены</h2>
+      <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Цены</h2>
       {failed && <PaperAlert title="Цены не загрузились." onRetry={() => void retry()} />}
       {paid.flatMap((o) => CURRENCIES.map((c) => ( // платная сессия — от 1: цены 0 у неё не бывает
         <PriceRow key={draftKey(o.type, c)} label={`${o.label} · ${o.durationMin} мин · ${CURRENCY_AUDIENCE[c]}`}
@@ -38,7 +38,7 @@ export function PricesManager({ adminKey }: { adminKey: string }) {
       )))}
       {feedback}
       {sync && <PriceSyncReminder price={sync.price} platforms={sync.platforms} onDone={() => setSync(null)} />}
-      <p style={{ fontSize: 12, color: 'var(--text-faint)', marginTop: 10 }}>
+      <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', marginTop: 10 }}>
         Знакомство всегда бесплатное. Цена применяется к новым записям сразу. Страна посетителя определяется по часовому поясу. Онлайн-оплата есть только в рублях: в остальных валютах запись подтверждается сразу, об оплате вы договариваетесь с человеком сами.
       </p>
     </section>

@@ -22,13 +22,13 @@ export function FormerTherapistNote({
   if (!info) return null;
   return (
     <div role="note" className={className}>
-      <div style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600 }}>
+      <div style={{ color: 'var(--text)', fontSize: '0.875rem', fontWeight: 600 }}>
         {formerTherapistTitle(info, tr)}
       </div>
       <div
         style={{
           color: 'var(--text-sub)',
-          fontSize: 13,
+          fontSize: '0.8125rem',
           lineHeight: 1.5,
           marginTop: 4,
         }}

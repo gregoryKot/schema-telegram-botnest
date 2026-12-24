@@ -40,7 +40,7 @@ export function PendingInvitesList({
       <div
         role="alert"
         className={className}
-        style={{ fontSize: 13, color: 'var(--accent-red)' }}
+        style={{ fontSize: '0.8125rem', color: 'var(--accent-red)' }}
       >
         {text}
       </div>
@@ -82,14 +82,14 @@ export function PendingInvitesList({
           gap: 12,
         }}
       >
-        <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)' }}>
+        <div style={{ fontSize: '0.9375rem', fontWeight: 700, color: 'var(--text)' }}>
           Ждут подключения · {invites.length}
         </div>
         {art}
       </div>
       <p
         style={{
-          fontSize: 12,
+          fontSize: '0.75rem',
           lineHeight: 1.5,
           color: 'var(--text-sub)',
           margin: '4px 0 4px',
