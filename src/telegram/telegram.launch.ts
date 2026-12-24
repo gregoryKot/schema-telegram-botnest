@@ -1,17 +1,5 @@
-// Запуск long-polling с ретраем и наблюдаемым состоянием.
-//
-// Корень (аудит 2026-10, backend#12): `bot.launch()` резолвится лишь когда
-// поллинг остановлен, а реджектится на ЛЮБОМ сбое getUpdates — и Telegraf на
-// 409 («terminated by other getUpdates request») не ретраит, а завершает цикл
-// навсегда. Раньше 409 глотался голым `return`: бот молчал до следующего
-// деплоя при зелёных getMe и /health. 409 бывает и транзиентом (старый
-// контейнер ещё держит long-poll, деплой идёт несколько раз в день), и
-// настоящей бедой (второй экземпляр с тем же токеном) — оба требуют ретрая и
-// сигнала, а не тишины.
-//
-// Ретраим бесконечно: «сдаться» = мёртвый поллинг до деплоя, тот же класс.
-// Шум ограничен: warn на каждую попытку, error (уходит владельцу через
-// AlertLogger) — на 5-й подряд и дальше раз в ERROR_REPEAT_EVERY попыток.
+// Long-polling с ретраем: Telegraf на 409 завершает цикл навсегда, поэтому ретраим бесконечно (сдаться =
+// мёртвый бот до деплоя); warn на попытку, error — на 5-й подряд и раз в ERROR_REPEAT_EVERY.
 import type { Logger } from '@nestjs/common';
 import type { Context, Telegraf } from 'telegraf';
 import { pollingStatus } from '../infra/self-check/polling-status';
@@ -82,22 +70,8 @@ export class BotLauncher {
   }
 
   /**
-   * `running` — только после ОТВЕТА getUpdates: getMe отвечает и у мёртвого
-   * поллинга (на нём стоит telegramProbe), а 409 прилетает именно на getUpdates.
-   * Telegraf не отдаёт этот факт наружу, поэтому наблюдаем вызов API.
-   *
-   * Считаем только long-poll основного цикла (`timeout` > 0). После любого
-   * не-409 сбоя Telegraf в `finally` зовёт служебный getUpdates {offset,
-   * limit: 1} без `timeout` (syncUpdateOffset): он проходит и у падающего
-   * цикла, и если засчитывать его, счётчик подряд идущих неудач обнуляется
-   * перед каждым onFailure — до error (DM владельцу) дело не доходит.
-   *
-   * Long-poll после stop() обрывается до сети. Попытка, начатая до stop()
-   * (getMe/deleteWebhook в полёте), доходит до поллинга уже после него: тогда
-   * `bot.stop()` владельца гасил прежний, уже мёртвый цикл, а новый жил
-   * вечно — на сетевой ошибке Telegraf ретраит getUpdates раз в 5 с без
-   * конца. Так ночной jest не выходил после всех тестов (ci-alarm #672).
-   */
+   * `running` — только после ответа long-poll getUpdates (`timeout` > 0): служебный из `finally` обнулял бы
+   * счётчик неудач. Long-poll после stop() обрывается до сети, иначе поздний старт поллит вечно. */
   private watchGetUpdates(): void {
     const tg = this.bot.telegram as unknown as
       { callApi?: (...args: unknown[]) => Promise<unknown> } | undefined;

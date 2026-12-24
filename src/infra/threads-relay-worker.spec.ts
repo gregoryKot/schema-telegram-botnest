@@ -1,24 +1,5 @@
-// Ретранслятор Threads (deploy/threads-relay/worker.js, Cloudflare Worker) —
-// работает в проде и содержит AUTH-путь (`sameSecret` — сверку
-// `x-relay-key` с секретом RELAY_SECRET), но до этого теста на него не
-// смотрел НИ ОДИН гейт: check-dead-files.mjs ходит только по .ts(x) в
-// src/webapp-src/miniapp-src/shared-src, check-public-scripts.mjs — только
-// по public/. Файл вне обоих полей зрения — тот же класс, что уронил вход
-// в мини-апп на 5 суток в инциденте 2026-08-08 (scripts/check-unwatched-code.mjs
-// это теперь ловит; данный тест — конкретное лекарство для конкретного файла).
-//
-// Файл — настоящий ES-модуль (`export default { fetch }`), а Jest (ts-jest,
-// CommonJS) без `--experimental-vm-modules` не умеет реальный динамический
-// `import()` чужого файла (проверено: падает с «A dynamic import callback
-// was invoked without --experimental-vm-modules»). deploy/*.mjs по той же
-// причине гоняют отдельным процессом (front-server.spec.ts, wait-for-db.spec.ts) —
-// здесь модуль достаточно мал, чтобы обойтись без spawn: читаем файл с диска
-// и заменяем ЕДИНСТВЕННУЮ строку `export default` на `module.exports.default =`
-// (единственная ESM-конструкция во всём файле — дальше чистый CommonJS-совместимый
-// код), затем исполняем как обычно исполняли бы require() — как
-// webapp/src/maxBridgeLoader.test.ts исполняет public/max-bridge.js через
-// `new Function`. Логика воркера (sameSecret, fetch-хендлер) не тронута ни
-// байтом — заменяется только форма экспорта.
+// Ретранслятор Threads несёт auth-путь, а обычные гейты его не видят. ESM-файл исполняется через замену
+// единственного `export default` на `module.exports.default =` (jest без --experimental-vm-modules).
 import { readFileSync } from 'node:fs';
 import { runInThisContext } from 'node:vm';
 import { resolve } from 'node:path';

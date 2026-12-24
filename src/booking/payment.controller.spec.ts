@@ -1,23 +1,5 @@
-// TEST_COVERAGE_PLAN.md, этап 3 п.11: PaymentController — единственная точка
-// входа реальных денег (Robokassa ResultURL). Контроллер инстанцируется
-// напрямую; RobokassaService — настоящий (как в robokassa.service.spec.ts,
-// с тестовыми паролями), а не мок — иначе тест не проверял бы саму подпись.
-// booking/donation/subscription — фейки-шпионы.
-//
-// Этот файл — золотая зона mutation-тестирования (stryker.config.json,
-// щит-волна 5). Причина: волна 3 (docs/archive/, PR #308) нашла здесь
-// ЗЕЛЁНЫЙ тест с утверждением в названии — «ошибка mark-paid доната → FAIL,
-// без алерта на этом уровне (алертит сам DonationService)». В
-// DonationService не было ни одного try/catch: он алертит на успехе и на
-// расхождении суммы, а когда падает сам запрос в БД — молчит. Тест не
-// пропускал дыру, а обосновывал её — покрытие было зелёным, а защиты не
-// было. Обычный гейт эту разницу не ловит: он умеет проверять, что тест
-// СУЩЕСТВУЕТ и ЗЕЛЁНЫЙ, но не умеет отличить верное утверждение от уверенно
-// сформулированного неверного. Mutation-тестирование умеет: вырежи алерт
-// из кода — тест, который его действительно проверяет, покраснеет. Зона
-// покрывает три денежных/алертинговых файла разом (payment.controller.ts,
-// donation.service.ts, security-log.service.ts) — там же, где резинка
-// зелёного теста рвётся молча.
+// Единственный вход денег (Robokassa ResultURL): RobokassaService настоящий, чтобы проверялась подпись.
+// Золотая зона mutation-тестов: зелёный тест с неверным утверждением покрытие не поймает.
 import { ConflictException, Logger } from '@nestjs/common';
 import { HEADERS_METADATA } from '@nestjs/common/constants';
 import { createHash } from 'crypto';
@@ -103,12 +85,8 @@ describe('PaymentController.handleResult — booking (обычный InvId-ди�
     expect(booking.confirm).not.toHaveBeenCalled();
   });
 
-  // Ручка публичная и принимает чужие формы: неверная подпись — это сканеры и
-  // автосабмиты (аудит 2026-11). Раньше здесь стоял Logger.error(), а каждый
-  // error в проде уходит владельцу DM через AlertLogger (main.ts) — мусорный
-  // POST будил владельца. Теперь warn со стабильным текстом (по нему серия
-  // ищется в логах), error не зовётся вовсе. Шпионы на Logger.prototype:
-  // контроллер в юнит-тесте инстанцирован напрямую, без бутстрапа Nest.
+  // Ручка публичная: неверная подпись — сканеры, поэтому warn со стабильным текстом, без error (DM владельцу).
+  // Шпионы на Logger.prototype: контроллер инстанцирован без бутстрапа Nest.
   it('неверная подпись → warn с точным, стабильным текстом; error (DM владельцу) не зовётся', async () => {
     const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
     const errorSpy = jest.spyOn(Logger.prototype, 'error').mockImplementation();
@@ -621,10 +599,8 @@ describe('PaymentController.handleResult — ответ не отражает в
   });
 });
 
-// Тестовый платёж на боевом магазине (аудит 2026-11, P1 при условии): IsTest
-// стоит в ссылке оплаты вне подписи. Если тестовые пароли в кабинете совпадают
-// с боевыми, клиент меняет IsTest=0→1, платит тестовой картой — и бронь,
-// донат, подписка подтверждались без денег.
+// IsTest стоит в ссылке оплаты вне подписи: при совпавших тестовых и боевых паролях IsTest=1 подтверждал бы
+// бронь, донат и подписку без денег.
 describe('PaymentController.handleResult — IsTest=1 на боевом магазине', () => {
   const OUT = '4000.00';
   const signed = (invId: string) => md5(`${OUT}:${invId}:${PASS2}`);
