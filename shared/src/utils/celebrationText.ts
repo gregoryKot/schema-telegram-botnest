@@ -2,6 +2,8 @@
 // (правило №3 CLAUDE.md, волна 2). Только текстовая логика: сама вёрстка/
 // canvas-анимация/стили остаются в components/Celebration.tsx каждого
 // фронтенда отдельно (там есть намеренное визуальное расхождение).
+
+import { pluralRu } from './pluralRu';
 export const MILESTONE_TEXT: Record<number, string> = {
   3: 'Хорошее начало — паттерн уже виден',
   7: 'Неделя подряд. Это настоящий сдвиг',
@@ -13,10 +15,7 @@ export const MILESTONE_TEXT: Record<number, string> = {
 };
 
 export function pluralDays(n: number): string {
-  if (n % 10 === 1 && n % 100 !== 11) return 'день';
-  if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100))
-    return 'дня';
-  return 'дней';
+  return pluralRu(n, 'день', 'дня', 'дней');
 }
 
 export function getMilestoneText(streak: number): string {

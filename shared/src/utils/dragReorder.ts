@@ -1,11 +1,7 @@
 // Чистая математика перетаскивания списка (drag&drop) — без React/DOM, зовёт
 // её хук useDragReorder.ts на каждый pointermove/keydown. Полные тесты —
 // dragReorder.test.ts.
-
-function clamp(value: number, lo: number, hi: number): number {
-  if (hi < lo) return lo;
-  return Math.min(hi, Math.max(lo, value));
-}
+import { clamp } from './clamp';
 
 /** Индекс, куда «упадёт» перетаскиваемая строка при вертикальном смещении
  * offsetY (px) от startIndex, с учётом реальных высот строк rowHeights
