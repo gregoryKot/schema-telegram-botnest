@@ -4,20 +4,28 @@
 // scripts/src-directions-baseline.json и только убывают. Файлы в корне src/
 // (app.module, main, middleware) — сборка приложения, в пары не входят.
 // `--list` — пары с файлами, `--update` — убрать разорванные (новых не пишет).
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'fs';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'fs';
 import { dirname, join, relative, resolve, sep } from 'path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const SRC = join(ROOT, 'src');
 const BASELINE = join(ROOT, 'scripts', 'src-directions-baseline.json');
-const IMPORT = /(?:\bfrom|\bimport\(|\brequire\(|^\s*import)\s*['"](\.{1,2}\/[^'"]*|\.{1,2})['"]/gm;
+const IMPORT =
+  /(?:\bfrom|\bimport\(|\brequire\(|^\s*import)\s*['"](\.{1,2}\/[^'"]*|\.{1,2})['"]/gm;
 
 function* walk(dir) {
   for (const name of readdirSync(dir).filter((n) => !n.startsWith('.'))) {
     const p = join(dir, name);
     if (statSync(p).isDirectory()) {
       if (name !== 'test-support') yield* walk(p);
-    } else if (/\.ts$/.test(name) && !/\.(spec|test|d)\.ts$/.test(name)) yield p;
+    } else if (/\.ts$/.test(name) && !/\.(spec|test|d)\.ts$/.test(name))
+      yield p;
   }
 }
 
@@ -26,7 +34,9 @@ function zoneOf(path) {
   const parts = relative(SRC, path).split(sep);
   if (parts[0] === '..') return null;
   if (parts.length > 1) return parts[0];
-  return existsSync(path) && statSync(path).isDirectory() ? parts[0] || null : null;
+  return existsSync(path) && statSync(path).isDirectory()
+    ? parts[0] || null
+    : null;
 }
 
 const edges = new Map();
@@ -47,7 +57,9 @@ const pairs = [...edges.keys()]
   .filter(([a, b]) => a < b && edges.has(`${b} -> ${a}`))
   .map(([a, b]) => `${a} <-> ${b}`)
   .sort();
-const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {};
+const baseline = existsSync(BASELINE)
+  ? JSON.parse(readFileSync(BASELINE, 'utf8'))
+  : {};
 const added = pairs.filter((p) => !(p in baseline));
 const stale = Object.keys(baseline).filter((p) => !pairs.includes(p));
 
@@ -67,14 +79,19 @@ if (process.argv.includes('--update')) {
   stale.length = 0;
 }
 
-for (const p of added) console.error(`❌ новая встречная зависимость: ${p}\n${files(p)}`);
-for (const p of stale) console.error(`❌ пара разорвана, убери из бейслайна: ${p}`);
+for (const p of added)
+  console.error(`❌ новая встречная зависимость: ${p}\n${files(p)}`);
+for (const p of stale)
+  console.error(`❌ пара разорвана, убери из бейслайна: ${p}`);
 if (added.length) {
   console.error(
     'Два каталога src/ не импортируют друг друга: общее вынеси в третий, который\n' +
       'сам этих двух не знает. Бейслайн руками не пополняют без причины в PR.',
   );
 }
-if (stale.length) console.error('node scripts/check-src-directions.mjs --update');
+if (stale.length)
+  console.error('node scripts/check-src-directions.mjs --update');
 if (added.length || stale.length) process.exit(1);
-console.log(`✓ новых встречных зависимостей нет (пар в долге: ${pairs.length})`);
+console.log(
+  `✓ новых встречных зависимостей нет (пар в долге: ${pairs.length})`,
+);
