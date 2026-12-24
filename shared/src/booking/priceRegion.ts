@@ -65,26 +65,9 @@ export const RU_TIME_ZONES: readonly string[] = [
   'W-SU',
 ];
 
-/** Пояса СНГ вне России: Беларусь, Казахстан, Киргизия, Таджикистан,
- * Узбекистан, Туркмения, Армения, Азербайджан — тоже рубли. */
-export const CIS_TIME_ZONES: readonly string[] = [
-  'Europe/Minsk',
-  'Asia/Almaty',
-  'Asia/Qyzylorda',
-  'Asia/Qostanay',
-  'Asia/Aqtobe',
-  'Asia/Aqtau',
-  'Asia/Atyrau',
-  'Asia/Oral',
-  'Asia/Bishkek',
-  'Asia/Dushanbe',
-  'Asia/Tashkent',
-  'Asia/Samarkand',
-  'Asia/Ashgabat',
-  'Asia/Ashkhabad',
-  'Asia/Yerevan',
-  'Asia/Baku',
-];
+/** Пояса СНГ вне России (BY, KZ, KG, TJ, UZ, TM, AM, AZ) — тоже рубли. */
+export const CIS_TIME_ZONE =
+  /^(Europe\/Minsk|Asia\/(Almaty|Qyzylorda|Qostanay|Aqtobe|Aqtau|Atyrau|Oral|Bishkek|Dushanbe|Tashkent|Samarkand|Ashgabat|Ashkhabad|Yerevan|Baku))$/;
 
 /** Пояса Израиля (канонический и синонимы). */
 export const IL_TIME_ZONES: readonly string[] = [
@@ -113,30 +96,17 @@ export const EU_EXTRA_TIME_ZONES: readonly string[] = [
 export const PLACELESS_TIME_ZONE =
   /^(Etc\/)?(UTC|UCT|Universal|Zulu|Greenwich|GMT([+-]?0)?)$/;
 
+/** Остальной мир: любой пояс IANA вне групп выше. */
+const WORLD_TIME_ZONE =
+  /^(Asia|America|Africa|Australia|Pacific|Indian|Atlantic|Antarctica|Etc)\//;
+
 /** Регион цены по IANA-поясу; СНГ — как Россия, пустой/неизвестный/без места → 'RU'. */
 export function regionFromTimeZone(tz: string | null | undefined): PriceRegion {
   if (!tz || PLACELESS_TIME_ZONE.test(tz)) return 'RU';
-  if (RU_TIME_ZONES.includes(tz) || CIS_TIME_ZONES.includes(tz)) return 'RU';
+  if (RU_TIME_ZONES.includes(tz) || CIS_TIME_ZONE.test(tz)) return 'RU';
   if (IL_TIME_ZONES.includes(tz)) return 'IL';
   if (tz.startsWith('Europe/') || EU_EXTRA_TIME_ZONES.includes(tz)) return 'EU';
-  if (
-    tz.startsWith('Asia/') ||
-    tz.startsWith('America/') ||
-    tz.startsWith('Africa/')
-  )
-    return 'INTL';
-  if (
-    tz.startsWith('Australia/') ||
-    tz.startsWith('Pacific/') ||
-    tz.startsWith('Indian/')
-  )
-    return 'INTL';
-  if (
-    tz.startsWith('Atlantic/') ||
-    tz.startsWith('Antarctica/') ||
-    tz.startsWith('Etc/')
-  )
-    return 'INTL';
+  if (WORLD_TIME_ZONE.test(tz)) return 'INTL';
   // Строка не похожа на IANA-пояс (мусор из запроса) — рубли, как у пустого.
   return 'RU';
 }

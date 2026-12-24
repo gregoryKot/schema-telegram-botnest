@@ -141,7 +141,7 @@ describe('ClientBookingSheet', () => {
   it('цена до записи: пояс России — рубли, запись подтвердится сразу, выбора валюты нет', async () => {
     renderSheet();
     expect(await screen.findByText('Сессия — 4 000 ₽, запись подтвердится сразу: об оплате терапевт напишет перед встречей.')).toBeTruthy();
-    expect(screen.queryByText('Я не в России — показать цену')).toBeNull();
+    expect(screen.queryByText('Я не в России и не в СНГ — показать цену')).toBeNull();
   });
 
   // R9: при поясе без места — тот же выбор валюты, что у формы на визитке, и

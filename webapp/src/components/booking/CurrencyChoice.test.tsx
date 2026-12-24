@@ -29,7 +29,7 @@ describe('CurrencyChoice', () => {
 
   it.each(['UTC', 'Etc/UTC', 'GMT'])('пояс %s — три валюты без рублей, пояснение на «вы»', (tz) => {
     render(<CurrencyChoice tz={tz} labelStyle={{}} />);
-    expect(screen.getByRole('group', { name: 'Я не в России — показать цену' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Я не в России и не в СНГ — показать цену' })).toBeTruthy();
     const names = screen.getAllByRole('button').map((b) => b.textContent);
     expect(names).toEqual(['в шекелях ₪', 'в евро €', 'в долларах $']);
     expect(screen.getByText(/Если вы не в России, выберите валюту\./)).toBeTruthy();
