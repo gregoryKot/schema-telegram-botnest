@@ -13,7 +13,7 @@ import {
   POSTBOX_SEND_URL,
   sendPostboxEmail,
 } from './postbox-mail';
-import { computeSignature, sha256Hex } from './s3-sigv4';
+import { computeSignature, sha256Hex } from '../../deploy/s3-sign.cjs';
 
 interface RecordedAnswer {
   status: number;
