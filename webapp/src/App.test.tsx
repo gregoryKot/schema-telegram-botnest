@@ -12,7 +12,7 @@ vi.mock('../../shared/src/host', () => ({
   getHost: () => ({ sessionExchange: () => null }),
 }));
 
-// jsdom не реализует IntersectionObserver (LandingPage → useReveal) — тот же
+// jsdom не реализует IntersectionObserver (LandingPage → useLandingGoals) — тот же
 // минимальный мок, что в LandingPage.test.tsx.
 class MockIntersectionObserver {
   observe() {}
