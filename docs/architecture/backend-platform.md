@@ -187,7 +187,7 @@
 ### `src/cli/`
 Консольные скрипты для прода: сейчас только ротация `ENCRYPTION_KEY` (перешифровка всех зашифрованных колонок текущим ключом).
 - Входы:
-  - `src/cli/rotate-encryption-key.ts` — точка входа (`npm run rotate-encryption`; в образе `node dist/src/cli/rotate-encryption-key.js`)
+  - `src/cli/rotate-encryption-key.ts` — точка входа (`npm run rotate-encryption`; в образе `node dist/cli/rotate-encryption-key.js`)
   - `src/cli/rotate-encryption/run.ts` — запуск, вывод, код выхода 0/1
   - `src/cli/rotate-encryption/rotate-all.ts` — цикл по моделям; ошибка одной не обрывает остальные
   - `src/cli/rotate-encryption/targets.ts` — список (модель, поля, pk) для перешифровки

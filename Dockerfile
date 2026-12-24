@@ -52,7 +52,7 @@ RUN date -u +%Y-%m-%dT%H:%M:%SZ > BUILD_INFO
 RUN npx prisma generate
 RUN npm run build
 # Собранное загружается из dist: shared/ и deploy/ на месте, иначе падает сборка, а не прод.
-RUN node -e "require('./dist/src/infra/s3-sigv4'); require('./dist/src/free-text/free-text-reply')"
+RUN node -e "require('./dist/src/infra/s3-sigv4'); require('./dist/src/free-text/free-text-reply')" && test -f dist/main.js
 
 # Build webapp (website) — output → webapp/dist/ → served at /
 # VITE_BOT_USERNAME is baked into the bundle so the Telegram Login Widget works

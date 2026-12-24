@@ -13,7 +13,7 @@ export function readEntrypointConfig(env = process.env) {
       'npx prisma db execute --file prisma/recover-p3009.sql || true',
     MIGRATE_CMD: env.MIGRATE_CMD ?? 'npx prisma migrate deploy',
     // exec — чтобы внутри sh -c процессом стал сам node и SIGTERM дошёл до него.
-    APP_CMD: env.APP_CMD ?? 'exec node dist/src/main',
+    APP_CMD: env.APP_CMD ?? 'exec node dist/main',
     MAX_FAILS: num('STARTUP_MAX_FAILS', 3),
     BACKOFF_MS: num('STARTUP_BACKOFF_MS', 2000),
     // Пауза между сериями после исчерпанного лимита (×2 до потолка).

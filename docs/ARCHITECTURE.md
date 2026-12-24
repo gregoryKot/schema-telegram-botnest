@@ -20,7 +20,7 @@
 | Задача | Начни с | Правило темы |
 |---|---|---|
 | Новый раздел кабинета сайта | `webapp/src/App.tsx` (`appRoutes`, роут с `element: null`) + `webapp/src/components/appShell/navigation.ts` + `webapp/src/sections/` | frontend, frontend-visual, texts |
-| Константа, тип или чистая логика, общие для бэкенда и фронта | `shared/src/<область>/` без React и DOM; `src/` импортирует относительным путём (`../../shared/src/…`), сборка — `dist/src` + `dist/shared`; путь к файлу в рантайме — `src/utils/repo-root.ts` | frontend |
+| Константа, тип или чистая логика, общие для бэкенда и фронта | `shared/src/<область>/` без React и DOM; `src/` импортирует относительным путём (`../../shared/src/…`), сборка — `dist/src` + `dist/shared`, входы `dist/main.js` и `dist/cli/` пишет `scripts/write-dist-entrypoints.mjs`; путь к файлу в рантайме — `src/utils/repo-root.ts` | frontend |
 | Код или контент для обоих фронтендов | `shared/src/<область>/`; фронты импортируют относительным путём | frontend |
 | Метод API для обоих фронтендов | `shared/src/api/sharedApi.ts` (`buildSharedApi`) | frontend |
 | Картинка или «бумажный» блок на экране сайта (герой между линиями, квадраты цветной бумаги, пустое состояние с картинкой) | примитивы `pp-*` в `webapp/src/styles/paper.css`, мотивы `webapp/src/components/art/PaperArt*.tsx`, правила, язык знаков и сцены — [design/PAPER_2026-11.md](design/PAPER_2026-11.md), таблица «Мотив → смысл» — [design/PAPER_MOTIFS_2026-11.md](design/PAPER_MOTIFS_2026-11.md); эталон — `webapp/src/sections/today/HomeTiles.tsx` | frontend-visual |

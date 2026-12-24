@@ -308,6 +308,7 @@
   "scripts/timer-cleanup-rules.mjs": 134,
   "scripts/token-contract-rules.mjs": 38,
   "scripts/webvisor-fields-scan.mjs": 109,
+  "scripts/write-dist-entrypoints.mjs": 18,
   "scripts/zero-coverage-rules.mjs": 68,
   "shared/src/about/aboutData.ts": 59,
   "shared/src/account/accountDeletion.ts": 67,
