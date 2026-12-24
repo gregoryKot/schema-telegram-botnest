@@ -17,7 +17,7 @@
 .sd-share-title { margin-bottom: 4px; }
 .sd-share-sub { margin-bottom: 14px; }
 .sd-pre {
-  font: 0.75rem/1.6 var(--sans); color: var(--text-sub); background: var(--paper-sunk); border-radius: 12px;
+  font: 0.75rem/1.6 var(--sans); color: var(--text-sub); background: var(--paper-sunk); border-radius: var(--r-12);
   padding: 12px 14px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 0 0 14px; user-select: all;
 }
 .sd-wide { width: 100%; }

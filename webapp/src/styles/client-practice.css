@@ -108,7 +108,7 @@
 .cp-page--phone .qb-label { grid-column: 1; grid-row: 1; align-self: end; }
 .cp-page--phone .qb-title { grid-column: 1; grid-row: 2; align-self: start; font-size: 1.75rem; }
 .cp-page--phone .qb-body > :not(.qb-label):not(.qb-title) { grid-column: 1 / -1; }
-.cp-page--phone .qb-count { width: 40px; height: 40px; border-radius: 10px; font-size: 1.5rem; }
+.cp-page--phone .qb-count { width: 40px; height: 40px; border-radius: var(--r-10); font-size: 1.5rem; }
 
 /* Строки целей и каталогов: плотность и сетка «Готово под текстом» до 559px — на самой строке, в task-row.css. */
 /* Слово не рвётся посередине («недостаточ / но»): ломается только токен длиннее строки. Без hyphens: auto —

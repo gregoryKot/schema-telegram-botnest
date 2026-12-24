@@ -77,8 +77,8 @@
 .pl2-option:focus-visible, .pl2-option:active { color: var(--accent); outline: none; }
 .pl2-option:focus-visible::before, .pl2-option:active::before { border: 6px solid var(--accent); }
 @media (hover: hover) { .pl2-option:hover { color: var(--accent); } .pl2-option:hover::before { border-color: var(--accent); } }
-.pl2-progress { height: 8px; border-radius: 4px; background: var(--paper-sunk); }
-.pl2-progress > span { display: block; height: 100%; border-radius: 4px; background: var(--c-amber); transition: width .25s; }
+.pl2-progress { height: 8px; border-radius: var(--r-4); background: var(--paper-sunk); }
+.pl2-progress > span { display: block; height: 100%; border-radius: var(--r-4); background: var(--c-amber); transition: width .25s; }
 
 /* ── Результат ──────────────────────────────────────────────────────────── */
 .pl2-result-eyebrow { margin: 0 0 16px; }

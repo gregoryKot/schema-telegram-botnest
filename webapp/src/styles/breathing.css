@@ -12,7 +12,7 @@
 /* Отсчёт фазы — белый квадратик в свободном углу сцены (дуги начинаются правее), тень сплошным слоем. */
 .qb-count {
   position: absolute; top: 3%; left: 0; display: grid; place-items: center;
-  width: 54px; height: 54px; border-radius: 14px; background: var(--surface);
+  width: 54px; height: 54px; border-radius: var(--r-14); background: var(--surface);
   box-shadow: 0 0 0 1px var(--panel-line); transform: rotate(-6deg);
   font: 400 2rem/1 var(--serif); color: var(--text); font-variant-numeric: tabular-nums;
 }
@@ -29,7 +29,7 @@
 .qb-cycle { font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em; color: var(--text-sub); }
 .qb-track { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .qb-seg { flex: 1 1 0; min-width: min-content; display: flex; flex-direction: column; gap: 6px; }
-.qb-bar { position: relative; display: block; height: 8px; border-radius: 4px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
+.qb-bar { position: relative; display: block; height: 8px; border-radius: var(--r-4); overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
 .qb-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--c-moss); transform-origin: left center; transform: scaleX(0); }
 .qb-seg.is-done .qb-fill { transform: scaleX(1); }
 .qb-seg.is-now .qb-fill { animation: qb-fill var(--qb-s) linear forwards; }

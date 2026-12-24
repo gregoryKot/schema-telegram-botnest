@@ -33,8 +33,8 @@
 /* Продолжение серии домена (знак — у первой строки): штрих тоном домена по высоте строки, а не пустое гнездо. */
 .cs-bar-sign--run { align-self: stretch; justify-content: center; }
 .cs-bar-run { width: 2px; border-radius: 1px; background: oklch(0.58 0.12 var(--h) / .45); }
-.cs-bar-track { height: 8px; border-radius: 4px; background: var(--paper-sunk); overflow: hidden; }
-.cs-bar-fill { display: block; height: 100%; border-radius: 4px; }
+.cs-bar-track { height: 8px; border-radius: var(--r-4); background: var(--paper-sunk); overflow: hidden; }
+.cs-bar-fill { display: block; height: 100%; border-radius: var(--r-4); }
 .cs-bar-val { text-align: right; font-weight: 700; font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* 320 (поле карточки ~256): знак 32 и зазор 8 — «Самопожертвование» целиком рядом со знаком и баллом. */
 @container cs-expressed (max-width: 300px) {

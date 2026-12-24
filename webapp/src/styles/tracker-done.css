@@ -25,10 +25,10 @@
 .tq-bars li { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-8); min-width: 0; }
 .tq-bar-slot {
   display: flex; align-items: flex-end; width: 100%; max-width: 28px; height: var(--bar-max);
-  border-radius: 14px; background: color-mix(in srgb, var(--text) 7%, transparent);
+  border-radius: var(--r-14); background: color-mix(in srgb, var(--text) 7%, transparent);
 }
 /* Столбик — полоска бумаги, как в знаке Strokes: скругление во всю ширину, низкая оценка — короткая полоска, не точка. */
-.tq-bar-col { display: block; width: 100%; border-radius: 14px; }
+.tq-bar-col { display: block; width: 100%; border-radius: var(--r-14); }
 .tq-bar-col.is-rated { background: var(--bar); height: calc(var(--v) * var(--bar-max)); min-height: 28px; }
 .tq-bar-col:not(.is-rated) { height: 6px; margin: 0 4px 4px; border-radius: 3px; background: color-mix(in srgb, var(--text) 22%, transparent); }
 .tq-bar-cap { max-width: 100%; font-size: 0.71875rem; line-height: 1.2; text-align: center; hyphens: manual; overflow-wrap: normal; color: var(--text-sub); }

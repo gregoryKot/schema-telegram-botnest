@@ -21,7 +21,7 @@
 /* Строка ворот — плоская бумага группы режима со знаком группы слева (не цветная точка). */
 .sd-feel-row {
   display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; width: 100%;
-  padding: 14px 16px 14px 14px; border: 0; border-radius: 16px; text-align: left; font-family: inherit; color: var(--text); cursor: pointer;
+  padding: 14px 16px 14px 14px; border: 0; border-radius: var(--r-16); text-align: left; font-family: inherit; color: var(--text); cursor: pointer;
 }
 .sd-feel-row:hover { background: oklch(0.89 0.04 var(--h)); }
 .sd-feel-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -72,7 +72,7 @@
   background: var(--surface); box-shadow: 0 0 0 1px var(--panel-line);
 }
 .sd-chain-path { display: flex; align-items: center; gap: 8px; }
-.sd-chain-sign { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 40px; border-radius: 12px; }
+.sd-chain-sign { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 40px; border-radius: var(--r-12); }
 .sd-chain-arrow { width: 44px; height: 16px; flex: none; color: var(--text-sub); }
 .sd-chain-q { font-size: 0.9375rem; line-height: 1.5; color: var(--text); }
 .sd-chain-chip {
@@ -102,7 +102,7 @@
 .sd-doubt-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.3125rem; line-height: 1.25; color: var(--text); }
 .sd-doubt-mode { font-size: 0.78125rem; font-weight: 600; color: var(--text-sub); }
 .sd-doubt-gist { margin: 2px 0; font-size: 0.875rem; line-height: 1.55; color: var(--text); }
-.sd-doubt-check { padding: 10px 12px; border-radius: 12px; background: var(--surface); font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
+.sd-doubt-check { padding: 10px 12px; border-radius: var(--r-12); background: var(--surface); font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
 .ds-btn.sd-doubt-btn { align-self: flex-start; margin-top: 4px; }
 /* «Оставляю» липнет к низу листа: длинный список пар не прячет выход без выбора. */
 .sd-doubt-keep { position: sticky; bottom: 0; margin-top: 18px; padding: 14px 0 calc(16px + var(--safe-bottom)); background: var(--bg); }

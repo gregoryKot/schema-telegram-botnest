@@ -21,7 +21,7 @@
 /* Вход в тест на листе справочника (YsqEntryTile): белый лист на бумаге схем, тень слоем. */
 .ss-ysq-tile {
   display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; margin-top: 8px;
-  min-height: 72px; padding: 10px 16px 10px 10px; border: 0; border-radius: 16px; text-align: left; cursor: pointer;
+  min-height: 72px; padding: 10px 16px 10px 10px; border: 0; border-radius: var(--r-16); text-align: left; cursor: pointer;
   font: inherit; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--panel-line);
   transition: transform var(--dur-press) var(--ease-out);
 }
@@ -120,7 +120,7 @@
 .ss-scale { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .ss-scale-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px;
-  min-height: 84px; padding: 10px 6px; border-radius: 14px; border: 1.5px solid var(--line-input);
+  min-height: 84px; padding: 10px 6px; border-radius: var(--r-14); border: 1.5px solid var(--line-input);
   background: var(--surface); color: var(--text-sub); cursor: pointer; font: inherit;
   transition: background .12s, border-color .12s, color .12s;
 }
@@ -163,7 +163,7 @@
 /* Результат: группа — бумага потребности (--h, --need-ink, --need-text), схемы — белые листы. */
 .ss-res { display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--r-16); }
 .ss-res--plain { padding: 0; border-radius: 0; }
-.ss-res-card { container: ss-res-card / inline-size; display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 4px; border-radius: 14px; background: var(--surface); }
+.ss-res-card { container: ss-res-card / inline-size; display: flex; flex-direction: column; gap: 10px; padding: 16px 16px 4px; border-radius: var(--r-14); background: var(--surface); }
 .ss-res-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px 10px; }
 .ss-res-name { flex: 1 1 auto; min-width: 0; font-family: var(--serif); font-size: 1.125rem; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
 /* Узкая карточка (320): «Самопожертвование» шире места рядом с баллом — балл с дельтой уходит под название,
@@ -175,31 +175,31 @@
 .ss-delta { font: 700 0.75rem var(--sans); }
 .ss-delta.is-up { color: var(--err); }
 .ss-delta.is-down { color: var(--ok); }
-.ss-bar-track { height: 8px; border-radius: 4px; background: oklch(0.92 0.03 var(--h)); overflow: hidden; }
-.ss-bar-fill { display: block; height: 100%; border-radius: 4px; background: var(--need-ink); }
+.ss-bar-track { height: 8px; border-radius: var(--r-4); background: oklch(0.92 0.03 var(--h)); overflow: hidden; }
+.ss-bar-fill { display: block; height: 100%; border-radius: var(--r-4); background: var(--need-ink); }
 .ss-res-meta { font-size: 0.75rem; color: var(--text-sub); }
 .ss-res-desc { font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
-.ss-res-tip { padding: 10px 14px; border-radius: 12px; background: oklch(0.965 0.014 var(--h)); font-size: 0.84375rem; line-height: 1.5; color: var(--text); }
-.ss-res-hint { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; font-size: 0.78125rem; line-height: 1.4; color: var(--text); }
+.ss-res-tip { padding: 10px 14px; border-radius: var(--r-12); background: oklch(0.965 0.014 var(--h)); font-size: 0.84375rem; line-height: 1.5; color: var(--text); }
+.ss-res-hint { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r-12); font-size: 0.78125rem; line-height: 1.4; color: var(--text); }
 .ss-res-hint-sign { display: inline-flex; flex: none; }
 .ss-res-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; }
 .ss-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; }
-.ss-minis { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.ss-minis { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-16); background: var(--surface); }
 .ss-mini { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; }
 .ss-mini + .ss-mini { border-top: 1px solid var(--paper-sunk); }
 .ss-mini-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.84375rem; color: var(--text-sub); }
 /* Балл «2.6 из 6» не рвётся на две строки рядом с длинным названием (ревью g5 r2) — переносится название. */
 .ss-mini-top > span { min-width: 0; }
 .ss-mini-top b { flex: none; white-space: nowrap; }
-.ss-mini-track { height: 4px; border-radius: 2px; background: var(--paper-sunk); overflow: hidden; }
-.ss-mini-track > span { display: block; height: 100%; border-radius: 2px; background: var(--text-ghost); }
+.ss-mini-track { height: 4px; border-radius: var(--r-2); background: var(--paper-sunk); overflow: hidden; }
+.ss-mini-track > span { display: block; height: 100%; border-radius: var(--r-2); background: var(--text-ghost); }
 .ss-mini.is-mid .ss-mini-track > span { background: var(--warn); }
-.ss-hist { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--surface); font-size: 0.8125rem; color: var(--text-sub); }
+.ss-hist { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-12); background: var(--surface); font-size: 0.8125rem; color: var(--text-sub); }
 .ss-hist.is-now { color: var(--text); font-weight: 600; }
 .ss-hist .ds-dot { background: var(--line-strong); border-radius: 50%; }
 .ss-hist.is-now .ds-dot { background: var(--accent); }
 .ss-hist-grow { flex: 1; }
-.ss-confirm { padding: 16px; border-radius: 16px; background: var(--paper-tint); color: var(--text); display: flex; flex-direction: column; gap: 12px; font-size: 0.875rem; }
+.ss-confirm { padding: 16px; border-radius: var(--r-16); background: var(--paper-tint); color: var(--text); display: flex; flex-direction: column; gap: 12px; font-size: 0.875rem; }
 .ss-confirm .ds-btn { flex: 1; }
 .ss-deep { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; align-items: start; padding: 18px 20px 20px 16px; }
 .ss-deep-art { display: flex; width: 76px; padding-top: 2px; }
@@ -213,7 +213,7 @@
 .ds-btn.ss-topbar-btn { flex: 1 1 auto; }
 .ss-topbar-chev { width: 12px; height: 12px; transition: transform .2s; }
 .ss-topbar-chev.is-open { transform: rotate(180deg); }
-.ss-help { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.ss-help { padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r-16); background: var(--surface); }
 .ss-help-title { margin-bottom: 3px; font-size: 0.84375rem; font-weight: 600; color: var(--text); }
 
 /* Шире телефона: действия в ряд по ширине текста, факты — три колонки, две колонки потребностей. */

@@ -48,7 +48,7 @@
 .cbk-ticket-box { container: cbk-ticket-box / inline-size; box-sizing: border-box; width: 100%; max-width: 440px; }
 .cbk-ticket {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: stretch;
-  box-sizing: border-box; width: 100%; border-radius: 14px; background: var(--surface); color: var(--text);
+  box-sizing: border-box; width: 100%; border-radius: var(--r-14); background: var(--surface); color: var(--text);
   box-shadow: 0 0 0 1px var(--panel-line);
 }
 .cbk-ticket--stub { grid-template-columns: minmax(0, 1fr); }

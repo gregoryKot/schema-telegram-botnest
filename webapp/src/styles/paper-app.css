@@ -150,7 +150,7 @@
 /* ── Сбой строкой (PaperAlert) ───────────────────────────────────────────── */
 /* Знак и фразы — неразрывным рядом (основа тела ~140px влезает рядом со знаком и на 320);
    на новую строку переносится только «Повторить». */
-.pa-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; box-sizing: border-box; padding: 14px 16px 14px 18px; border-radius: 16px; }
+.pa-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; box-sizing: border-box; padding: 14px 16px 14px 18px; border-radius: var(--r-16); }
 .pa-alert-sign { display: inline-flex; flex-shrink: 0; opacity: .55; }
 .pa-alert-sign.is-solid { opacity: 1; }
 .pa-alert-sign.is-solid > svg { width: 28px; } /* холст чашки 56×48 в строке 24 — ровно 28: текст не съезжает */
@@ -162,7 +162,7 @@
 .ds-btn.pa-alert-retry { flex: none; padding-inline: 16px; }
 .ds-btn.pa-alert-retry:not(:disabled) { background: var(--surface); }
 /* Ошибка у поля (FieldError): тот же лист, компактнее — строкой под полем кода, почты, формы. */
-.pa-alert.pa-alert--field { width: 100%; padding: 10px 14px; border-radius: 12px; }
+.pa-alert.pa-alert--field { width: 100%; padding: 10px 14px; border-radius: var(--r-12); }
 .pa-alert--field .pa-alert-title { font-size: 0.875rem; font-weight: 500; overflow-wrap: anywhere; }
 
 /* ── Полноэкранный исход (PaperOutcome) ──────────────────────────────────── */
@@ -238,7 +238,7 @@
 /* ── Голос Здорового Взрослого (HealthyVoice) ────────────────────────────── */
 /* Вставка мха со знаком группы «здоровые» колонкой слева: ответ в раскрытой записи ленты и пример на
    последнем шаге дневника режимов — одно правило. Пример — курсивом (pa-voice--example). */
-.pa-voice { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: start; box-sizing: border-box; padding: 14px 16px 16px 14px; border-radius: 16px; }
+.pa-voice { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: start; box-sizing: border-box; padding: 14px 16px 16px 14px; border-radius: var(--r-16); }
 .pa-voice-sign { display: flex; padding-top: 2px; }
 .pa-voice-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pa-voice-label { color: var(--text-sub); }
