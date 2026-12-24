@@ -19,7 +19,19 @@ describe('regionFromTimeZone — страна по часовому поясу',
     ['Asia/Jerusalem', 'IL'],
     ['Asia/Tel_Aviv', 'IL'],
     ['Europe/Berlin', 'EU'],
-    ['Europe/Minsk', 'EU'],
+    ['Europe/Minsk', 'RU'],
+    ['Asia/Almaty', 'RU'],
+    ['Asia/Qyzylorda', 'RU'],
+    ['Asia/Bishkek', 'RU'],
+    ['Asia/Dushanbe', 'RU'],
+    ['Asia/Tashkent', 'RU'],
+    ['Asia/Ashgabat', 'RU'],
+    ['Asia/Yerevan', 'RU'],
+    ['Asia/Baku', 'RU'],
+    // Не СНГ — валюта по-прежнему по части света.
+    ['Asia/Tbilisi', 'INTL'],
+    ['Europe/Kyiv', 'EU'],
+    ['Europe/Chisinau', 'EU'],
     ['Atlantic/Canary', 'EU'],
     ['America/New_York', 'INTL'],
     ['Asia/Bangkok', 'INTL'],
@@ -47,7 +59,7 @@ describe('regionFromTimeZone — страна по часовому поясу',
 
   it('российский пояс не уходит в Азию, хотя лежит под префиксом Asia/', () => {
     expect(regionFromTimeZone('Asia/Novosibirsk')).toBe('RU');
-    expect(regionFromTimeZone('Asia/Almaty')).toBe('INTL'); // контрольный: соседняя страна — не Россия
+    expect(regionFromTimeZone('Asia/Ulaanbaatar')).toBe('INTL'); // контрольный: соседняя страна — не Россия
   });
 });
 

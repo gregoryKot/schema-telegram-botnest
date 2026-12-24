@@ -1,4 +1,4 @@
-// Цена сессии по стране посетителя (решение владельца 2026-10-20): Россия —
+// Цена сессии по стране посетителя (решение владельца): Россия и СНГ —
 // рубли и онлайн-оплата через Robokassa, Израиль — шекели, остальная Европа —
 // евро, остальной мир — доллары. Вне рублей онлайн-оплаты нет: бронь
 // подтверждается сразу, об оплате владелец договаривается сам.
@@ -65,6 +65,27 @@ export const RU_TIME_ZONES: readonly string[] = [
   'W-SU',
 ];
 
+/** Пояса СНГ вне России: Беларусь, Казахстан, Киргизия, Таджикистан,
+ * Узбекистан, Туркмения, Армения, Азербайджан — тоже рубли. */
+export const CIS_TIME_ZONES: readonly string[] = [
+  'Europe/Minsk',
+  'Asia/Almaty',
+  'Asia/Qyzylorda',
+  'Asia/Qostanay',
+  'Asia/Aqtobe',
+  'Asia/Aqtau',
+  'Asia/Atyrau',
+  'Asia/Oral',
+  'Asia/Bishkek',
+  'Asia/Dushanbe',
+  'Asia/Tashkent',
+  'Asia/Samarkand',
+  'Asia/Ashgabat',
+  'Asia/Ashkhabad',
+  'Asia/Yerevan',
+  'Asia/Baku',
+];
+
 /** Пояса Израиля (канонический и синонимы). */
 export const IL_TIME_ZONES: readonly string[] = [
   'Asia/Jerusalem',
@@ -92,10 +113,10 @@ export const EU_EXTRA_TIME_ZONES: readonly string[] = [
 export const PLACELESS_TIME_ZONE =
   /^(Etc\/)?(UTC|UCT|Universal|Zulu|Greenwich|GMT([+-]?0)?)$/;
 
-/** Регион цены по IANA-поясу; пустой/неизвестный/без места → 'RU'. */
+/** Регион цены по IANA-поясу; СНГ — как Россия, пустой/неизвестный/без места → 'RU'. */
 export function regionFromTimeZone(tz: string | null | undefined): PriceRegion {
   if (!tz || PLACELESS_TIME_ZONE.test(tz)) return 'RU';
-  if (RU_TIME_ZONES.includes(tz)) return 'RU';
+  if (RU_TIME_ZONES.includes(tz) || CIS_TIME_ZONES.includes(tz)) return 'RU';
   if (IL_TIME_ZONES.includes(tz)) return 'IL';
   if (tz.startsWith('Europe/') || EU_EXTRA_TIME_ZONES.includes(tz)) return 'EU';
   if (
