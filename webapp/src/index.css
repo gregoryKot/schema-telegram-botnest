@@ -80,7 +80,7 @@
 /* Движение (issue #2563): кривые и длительности. Выходов листам не даём, --ease-sheet — только вход. */
 :root { --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-sheet: cubic-bezier(.32, .72, 0, 1); --dur-press: 120ms; --dur-fade: 180ms; --dur-sheet: 260ms; }
 /* Подпись группы в записи (components/booking/fieldLabelStyle.ts): по умолчанию капсом, визитка («.plaque») — обычным текстом. */
-:root { --label-size: 11px; --label-weight: 700; --label-spacing: .1em; --label-transform: uppercase; --label-gap: 8px; --ta-resize: vertical; }
+:root { --label-size: 0.6875rem; --label-weight: 700; --label-spacing: .1em; --label-transform: uppercase; --label-gap: 8px; --ta-resize: vertical; }
 
 :root, html[data-theme="light"], .light-lock {
   /* .light-lock — поддерево, которое держит светлую тему при любом

@@ -48,17 +48,17 @@ export function PhotoSection({ adminKey }: { adminKey: string }) {
 
   return (
     <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Фото на сайте</h2>
-      <p style={{ fontSize: 13, color: 'var(--text-faint)', marginBottom: 16 }}>Используется в блоке «Обо мне» и в шапке. Загрузите новое фото — оно автоматически сожмётся под нужный размер.</p>
+      <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Фото на сайте</h2>
+      <p style={{ fontSize: '0.8125rem', color: 'var(--text-faint)', marginBottom: 16 }}>Используется в блоке «Обо мне» и в шапке. Загрузите новое фото — оно автоматически сожмётся под нужный размер.</p>
 
       <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div>
-          <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '0 0 8px' }}>Сейчас на сайте</p>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '0 0 8px' }}>Сейчас на сайте</p>
           <img src={current ?? '/gregory.jpg'} alt="Текущее фото" style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 'var(--r-14)', border: '1px solid var(--line)' }} />
         </div>
         {preview && (
           <div>
-            <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '0 0 8px' }}>Новое (превью)</p>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '0 0 8px' }}>Новое (превью)</p>
             <img src={preview} alt="Новое фото" style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 'var(--r-14)', border: '1px solid var(--accent)' }} />
           </div>
         )}
@@ -68,8 +68,8 @@ export function PhotoSection({ adminKey }: { adminKey: string }) {
         <input type="file" accept="image/*" onChange={onFile} />
       </div>
 
-      {error && <p style={{ color: 'var(--accent-red)', fontSize: 13, margin: '10px 0 0' }}>{error}</p>}
-      {saved && <p style={{ color: 'var(--accent-green)', fontSize: 13, margin: '10px 0 0' }}>Фото сохранено ✓</p>}
+      {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '10px 0 0' }}>{error}</p>}
+      {saved && <p style={{ color: 'var(--accent-green)', fontSize: '0.8125rem', margin: '10px 0 0' }}>Фото сохранено ✓</p>}
 
       {preview && (
         <div className="u-mt16">

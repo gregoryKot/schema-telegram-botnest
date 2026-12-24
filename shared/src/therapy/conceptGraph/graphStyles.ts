@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react';
 
 /** Мелкая подпись-заголовок над блоком или полем. */
 export const labelStyle: CSSProperties = {
-  fontSize: 11,
+  fontSize: '0.6875rem',
   fontWeight: 700,
   letterSpacing: '0.07em',
   textTransform: 'uppercase',
@@ -20,7 +20,7 @@ export const graphColumnStyle: CSSProperties = {
 };
 
 export const hintStyle: CSSProperties = {
-  fontSize: 12,
+  fontSize: '0.75rem',
   lineHeight: 1.5,
   color: 'var(--text-sub)',
 };

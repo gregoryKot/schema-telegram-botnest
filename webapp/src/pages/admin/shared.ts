@@ -3,7 +3,7 @@ export const card: React.CSSProperties = {
   background: 'var(--bg-rail)', border: '1px solid var(--line)', borderRadius: 'var(--r-14)', padding: 20, marginBottom: 16,
 };
 export const btn: React.CSSProperties = {
-  padding: '9px 16px', fontSize: 14, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
+  padding: '9px 16px', fontSize: '0.875rem', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
   background: 'var(--accent)', color: 'var(--on-accent)', border: 'none', borderRadius: 'var(--r-10)',
 };
 export const btnGhost: React.CSSProperties = {

@@ -121,7 +121,7 @@ export function SaveStatusLine({
         justifyContent: align === 'right' ? 'flex-end' : 'flex-start',
         gap: 4,
         minHeight: 20,
-        fontSize: 12,
+        fontSize: '0.75rem',
         lineHeight: 1.4,
         color: isError ? 'var(--accent-red)' : 'var(--text-faint)',
       }}

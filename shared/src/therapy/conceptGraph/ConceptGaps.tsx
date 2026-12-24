@@ -18,7 +18,7 @@ export function ConceptGaps({ gaps }: { gaps: ConceptGraphModel['gaps'] }) {
           style={{
             padding: 'var(--space-10) var(--space-12)',
             borderRadius: 'var(--r-12)',
-            fontSize: 13,
+            fontSize: '0.8125rem',
             lineHeight: 1.5,
             background: 'var(--paper-sunk)',
           }}
