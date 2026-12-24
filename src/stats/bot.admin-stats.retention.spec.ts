@@ -2,7 +2,7 @@
 // SQL мокается — проверяем сборку структуры и форматирование блока /stats.
 import { BotAdminStatsService } from './bot.admin-stats.service';
 import { formatChannelsLine } from '../bot/app-activity';
-import { formatRetentionBlock, RetentionStats } from '../bot/retention.format';
+import { formatRetentionBlock, RetentionStats } from './retention.format';
 
 describe('getRetentionStats', () => {
   it('собирает точки D1/D7/D30 и воронку из запросов', async () => {

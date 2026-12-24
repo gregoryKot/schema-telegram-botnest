@@ -1,7 +1,7 @@
 // Блок «Разбор фразы» для /stats (правило №8: фича, которой нет в отчёте, —
 // невидима). Чистый форматтер, покрыт тестом вместе с пустой БД. Язык —
 // простой: «переписали фразу», а не «rewrite conversion».
-import { PHRASE_MARK_IDS } from './phrase-check.constants';
+import { PHRASE_MARK_IDS } from '../bot/phrase-check.constants';
 
 export interface PhraseCheckMetrics {
   /** За месяц: сколько разборов сохранили. */

@@ -1,4 +1,4 @@
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 
 // Блок «Забирают свои данные» для /stats (правило №8). Событие data_export —
 // человек нажал «Скачать мои данные» (152-ФЗ/GDPR, GET /api/account/export).

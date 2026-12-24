@@ -3,7 +3,7 @@
 // только у его раздела (аудит 2026-10, infra#28). Тест — на населённом И
 // пустом состоянии (правило №8): на чистой БД без NaN/undefined/мусора.
 
-import { NEED_NAMES } from './need-names';
+import { NEED_NAMES } from '../bot/need-names';
 
 export interface PeopleData {
   totalUsers: number;

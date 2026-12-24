@@ -3,7 +3,7 @@ import {
   type CrawlerPage,
   type CrawlerVisitMeta,
 } from '../analytics/crawler-visit.meta';
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 
 // Блок «Роботы нейросетей и поисковиков» для /stats (правило №8; GEO.md — «кто из краулеров
 // приходит и что получает»). Строки — событие crawler_visits, раз в час с

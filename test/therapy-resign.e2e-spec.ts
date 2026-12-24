@@ -32,7 +32,7 @@ import { signAccessToken } from './e2e-support/jwt';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 import { MergeService } from '../src/auth/merge.service';
 import { TherapistRequestService } from '../src/therapy/therapist-request.service';
-import { TherapistExitMetricsService } from '../src/bot/therapist-exit-metrics.service';
+import { TherapistExitMetricsService } from '../src/stats/therapist-exit-metrics.service';
 
 const ADMIN = 4_400_000_000_009n;
 process.env.ADMIN_ID = ADMIN.toString();

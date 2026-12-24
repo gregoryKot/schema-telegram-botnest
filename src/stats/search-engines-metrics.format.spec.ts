@@ -3,7 +3,7 @@ import {
   type SearchSnapshot,
 } from '../search-console/search-console.types';
 import { formatSearchEngines } from './search-engines-metrics.format';
-import { parseSnapshot } from '../stats/search-engines-metrics.service';
+import { parseSnapshot } from './search-engines-metrics.service';
 
 const ALL = [
   'YANDEX_WEBMASTER_TOKEN',

@@ -22,7 +22,7 @@ import request from 'supertest';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { IntroLeadRedeliveryService } from '../src/booking/intro-lead-redelivery.service';
 import { IntroLeadRetentionService } from '../src/booking/intro-lead-retention.service';
-import { IntroLeadMetricsService } from '../src/bot/intro-lead-metrics.service';
+import { IntroLeadMetricsService } from '../src/stats/intro-lead-metrics.service';
 import { INTRO_LEAD_SCHEMA } from '../src/booking/intro-lead.schema';
 import { TELEGRAF_BOT } from '../src/telegram/telegram.constants';
 import { decryptRecord, encryptRecord } from '../src/utils/crypto';

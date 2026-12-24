@@ -1,5 +1,5 @@
 import { EVENT_RETENTION_DAYS } from '../analytics/analytics-retention';
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 
 // Блок «Терапевты уходят» для /stats (правило №8). Событие therapist_resigned —
 // терапевт отказался от роли (DELETE /api/therapy/therapist-role); его клиенты

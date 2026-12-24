@@ -221,7 +221,7 @@ export const EXCLUDE = [
   // /stats и DM-алерты (иссякающий пул фраз, здоровье входа/CalDAV, «деньги
   // получены, а брони/подписки нет») — владелец-only отчёты (ADMIN_ID), не для подписчика.
   /^src\/bot\/healthy-adult\.pool-alert\.ts$/,
-  /^src\/bot\/auth-health-metrics\.format\.ts$/,
+  /^src\/stats\/auth-health-metrics\.format\.ts$/,
   /^src\/(booking\/(caldav-health|booking-paid-after-cancel)|subscription\/subscription-paid-after-cancel)\.ts$/,
   // Мета-код: детектор остаточных «ты»-форм для тестов «вы»-режима — его
   // регэксп обязан содержать реальные «ты»-слова буквально, это не UI-строка

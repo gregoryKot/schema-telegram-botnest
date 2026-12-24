@@ -1,7 +1,7 @@
 // Чистый форматтер retention-блока /stats + его типы. Вынесено из
 // bot.analytics.service.ts (правило №10, конвенция *.format.ts). Покрыто
 // тестом bot.analytics.retention.spec.ts.
-import { formatChannelsLine, type ActiveChannels } from './app-activity';
+import { formatChannelsLine, type ActiveChannels } from '../bot/app-activity';
 
 export interface RetentionPoint {
   cohort: number;

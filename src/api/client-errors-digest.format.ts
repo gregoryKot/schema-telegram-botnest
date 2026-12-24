@@ -1,4 +1,4 @@
-import { SECTION_LABELS } from '../bot/client-error-metrics.format';
+import { SECTION_LABELS } from '../stats/client-error-metrics.format';
 import type { ClientErrorSection } from '../utils/client-error-section';
 import {
   CAUSE_LABELS,

@@ -5,7 +5,7 @@
 // Почему обмен подписи, а не guard (находка 2026-11-08): сайт в мессенджере
 // ходит с Bearer и меняет подпись на сессию в ручках обмена; прежняя пара
 // считала путь мини-аппа в guard'е. Что считается — auth-health-rows.ts.
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 import type {
   AuthHealthMetrics,
   ExchangeCounts,

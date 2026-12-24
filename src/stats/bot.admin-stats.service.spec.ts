@@ -8,8 +8,8 @@
 // из SQL доходят до отчёта, день недели, зона «сегодня» и пустое состояние.
 import { Logger } from '@nestjs/common';
 import { BotAdminStatsService } from './bot.admin-stats.service';
-import { BLOCK_FAILED_MARK } from '../bot/stats-settle';
-import { MIN_RATERS_FOR_NEED_AVG } from '../bot/admin-stats.raters';
+import { BLOCK_FAILED_MARK } from './stats-settle';
+import { MIN_RATERS_FOR_NEED_AVG } from './admin-stats.raters';
 
 const FIXED_DATE = new Date('2025-06-11T12:00:00Z'); // среда
 

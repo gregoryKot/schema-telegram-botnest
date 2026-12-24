@@ -16,7 +16,7 @@ import {
   STATS_MAIN_ID,
   statsKeyboard,
   type StatsKeyboard,
-} from '../bot/stats-sections';
+} from '../stats/stats-sections';
 
 const NO_ACCESS = '⛔ Нет доступа';
 

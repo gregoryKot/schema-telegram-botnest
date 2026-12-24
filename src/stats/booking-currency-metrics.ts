@@ -8,7 +8,7 @@
 
 import { PrismaService } from '../prisma/prisma.service';
 import { BOOKING_CURRENCY_CHOSEN_EVENT } from '../analytics/booking-events.constants';
-import { plural } from './plural';
+import { plural } from '../bot/plural';
 
 /** Окно отчёта: событие редкое, недели мало. */
 export const CURRENCY_CHOSEN_DAYS = 30;

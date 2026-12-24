@@ -1,8 +1,8 @@
-// Разрез событий по полям meta (src/bot/meta-breakdown.ts) на живом Postgres:
+// Разрез событий по полям meta (src/stats/meta-breakdown.ts) на живом Postgres:
 // `->>` отдаёт текст, и число/булево обязаны найтись по String(v) — мок
 // $queryRaw этого не видит (правило №18). Сохранил → нашёл.
 import { PrismaService } from '../src/prisma/prisma.service';
-import { metaBreakdown } from '../src/bot/meta-breakdown';
+import { metaBreakdown } from '../src/stats/meta-breakdown';
 
 const NAME = 'e2e_meta_breakdown';
 

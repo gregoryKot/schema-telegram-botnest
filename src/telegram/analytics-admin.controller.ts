@@ -19,7 +19,7 @@ import {
   STATS_MAIN_ID,
   STATS_SECTIONS,
   findStatsSection,
-} from '../bot/stats-sections';
+} from '../stats/stats-sections';
 import { AdminThrottle } from '../booking/admin-key.util';
 import { AdminKeyGuard } from '../booking/admin-key.guard';
 import {

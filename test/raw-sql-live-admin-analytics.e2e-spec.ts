@@ -5,7 +5,7 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { eventsPerDay } from '../src/analytics/admin/admin-events-daily';
 import { AdminAnalyticsQueries } from '../src/analytics/admin/admin-analytics.queries';
 import { AdminAnalyticsService } from '../src/analytics/admin/admin-analytics.service';
-import { getGuideClientContextMetrics } from '../src/bot/guide-client-context-metrics';
+import { getGuideClientContextMetrics } from '../src/stats/guide-client-context-metrics';
 import { localDate } from '../src/utils/tz';
 
 const THERAPIST = 999_000_700_001n;
