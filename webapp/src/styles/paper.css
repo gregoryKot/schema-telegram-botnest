@@ -30,7 +30,7 @@
 .pp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
 .pp-hero-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .pp-hero-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.1; color: var(--text); text-wrap: balance; }
-.pp-hero-text { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--text-sub); }
+.pp-hero-text { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--text-sub); max-width: 65ch; text-wrap: pretty; }
 
 /* ── Заголовок + картинка в строке (лист, шаг, шапка): заголовок сжимается, картинка — нет.
    Квадратная картинка в такой строке — 84 по ширине. Сверка — paperRow.test.ts. ───────── */

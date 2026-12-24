@@ -87,7 +87,7 @@
 .st-act:disabled { color: var(--text-faint); cursor: default; }
 .st-go::after { content: '→'; content: '→' / ''; font-weight: 400; transition: transform .15s; }
 .st-go:not(:disabled):hover::after { transform: translateX(2px); }
-.st-text { font-size: 0.875rem; color: var(--text-sub); line-height: 1.6; margin: 0; text-wrap: pretty; }
+.st-text { font-size: 0.875rem; color: var(--text-sub); line-height: 1.6; margin: 0; text-wrap: pretty; max-width: 65ch; }
 .st-text--faint { font-size: 0.8125rem; color: var(--text-sub); }
 .st-text--ok { color: var(--ok-ink); }
 .st-text--warn { font-size: 0.8125rem; color: var(--warn-ink); line-height: 1.5; padding: 8px 0; }
