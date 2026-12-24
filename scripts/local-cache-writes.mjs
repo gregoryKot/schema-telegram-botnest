@@ -6,10 +6,10 @@
 import { join } from 'path';
 import { importMap, resolveKeyExpr } from './local-cache-resolve.mjs';
 import { matchBracket, splitTopLevel } from './local-cache-source.mjs';
+import { escapeRe } from './escape-re.mjs';
 
 const DIRECT = String.raw`(?:window\.)?localStorage`;
 const IDENT = /^[A-Za-z_$][\w$]*$/;
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function lineAt(src, index) {
   return src.slice(0, index).split('\n').length;

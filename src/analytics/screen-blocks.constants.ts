@@ -25,8 +25,6 @@ export const SCREEN_BLOCK_IDS = [
   'portrait',
   'warm_words',
 ] as const;
-export type ScreenBlockId = (typeof SCREEN_BLOCK_IDS)[number];
 
 // Экраны, у которых есть «Настроить экран» (шестерёнка/долгое нажатие).
 export const CUSTOMIZABLE_SCREENS = ['profile', 'patterns'] as const;
-export type CustomizableScreen = (typeof CUSTOMIZABLE_SCREENS)[number];

@@ -7,6 +7,7 @@ import { card, btn, btnGhost } from './shared';
 import { CalendarWeek } from './calendar/CalendarWeek';
 import { ScheduleTimezonePicker } from './ScheduleTimezonePicker';
 import { ScheduleSlotStepPicker } from './ScheduleSlotStepPicker';
+import { pad } from '../../../../shared/src/settings/constants';
 
 const DAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const DAYS_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
@@ -74,5 +75,3 @@ export function ScheduleSection({
     </section>
   );
 }
-
-function pad(n: number) { return String(n).padStart(2, '0'); }

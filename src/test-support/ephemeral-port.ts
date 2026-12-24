@@ -9,6 +9,7 @@
 // бинд идёт с бюджетом ретраев: порт освобождается за миллисекунды.
 // Своя копия «занять и отпустить» вне файла — красный scripts/check-ephemeral-port.mjs.
 import { createServer, Server, AddressInfo } from 'net';
+import { sleep } from './sleep';
 
 /** Слушатель на 127.0.0.1; ошибка бинда — в reject, а не необработанным событием. */
 export function listenOn<S extends Server>(
@@ -40,8 +41,6 @@ export async function reservePort(): Promise<number> {
  * соединение его не выдадут; занять его может только root и только явно.
  */
 export const REFUSED_PORT = 1;
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * Бинд на ЗАДАННЫЙ порт: EADDRINUSE повторяется до `attempts` раз с паузой

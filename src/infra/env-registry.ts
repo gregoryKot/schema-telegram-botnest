@@ -16,7 +16,6 @@
 
 import { checkSecret32 } from './env-registry.secret';
 
-export type EnvValue = string | undefined;
 /** null — формат в порядке; строка — что именно не так (человеческим языком). */
 export type FormatValidator = (value: string) => string | null;
 

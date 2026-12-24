@@ -7,9 +7,6 @@ import { CANONICAL_HOST } from '../infra/canonical-host';
 /** Панель владельца; вкладка «Запись» открывается по умолчанию. */
 export const ADMIN_PANEL_URL = `https://${CANONICAL_HOST}/admin`;
 
-/** Строка карточки: где лежат данные человека. */
-export const DATA_IN_EMAIL = '📧 Данные человека — в письме на почте.';
-
 /** Сообщение в два канала: Telegram — карточка без данных человека, письмо — полное. */
 export interface OwnerNotice {
   telegram: string;

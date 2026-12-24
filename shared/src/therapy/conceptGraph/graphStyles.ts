@@ -25,14 +25,6 @@ export const hintStyle: CSSProperties = {
   color: 'var(--text-sub)',
 };
 
-export const boxStyle: CSSProperties = {
-  minWidth: 0,
-  padding: 'var(--space-12) var(--space-14)',
-  borderRadius: 'var(--r-14)',
-  border: '1px solid rgba(var(--fg-rgb),0.1)',
-  background: 'var(--surface)',
-};
-
 // Кнопка, которая выглядит словом: зона нажатия 44 по высоте, а в потоке —
 // строка текста (отрицательные поля компенсируют рост, как retryStyle в
 // SaveStatusLine). Цвет — текста, акцент на плашке один: «Взять за основу».

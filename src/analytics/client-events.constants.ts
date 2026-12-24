@@ -100,4 +100,3 @@ export const CLIENT_ANALYTICS_EVENTS = [
   'client_booking_opened',
   'push_denied',
 ] as const satisfies readonly (typeof ANALYTICS_EVENTS)[number][];
-export type ClientAnalyticsEventName = (typeof CLIENT_ANALYTICS_EVENTS)[number];

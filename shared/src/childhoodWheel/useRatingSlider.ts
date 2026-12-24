@@ -3,13 +3,13 @@
 // До QA 2026-11 (З13) на сайте шкала была div с одними pointer-событиями.
 import { useRef, type KeyboardEvent } from 'react';
 import { useSliderPointer } from './sliderGesture';
+import { clamp } from '../utils/clamp';
 
 export const RATING_MIN = 0;
 export const RATING_MAX = 10;
 /** Откуда стартуют стрелки и Enter, пока потребность не оценена. */
 const START = 5;
-
-const clamp = (n: number) => Math.max(RATING_MIN, Math.min(RATING_MAX, n));
+const toRating = (n: number) => clamp(n, RATING_MIN, RATING_MAX);
 
 /** Значение после клавиши; null — клавиша не ползунка (Tab и прочие).
  * Enter и пробел ставят неоценённой потребности середину — с неё удобно
@@ -22,14 +22,14 @@ export function ratingKeyValue(
   switch (key) {
     case 'ArrowRight':
     case 'ArrowUp':
-      return clamp(base + 1);
+      return toRating(base + 1);
     case 'ArrowLeft':
     case 'ArrowDown':
-      return clamp(base - 1);
+      return toRating(base - 1);
     case 'PageUp':
-      return clamp(base + 2);
+      return toRating(base + 2);
     case 'PageDown':
-      return clamp(base - 2);
+      return toRating(base - 2);
     case 'Home':
       return RATING_MIN;
     case 'End':
@@ -58,7 +58,7 @@ export function useRatingSlider({
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    onChange(clamp(Math.round(((clientX - r.left) / r.width) * RATING_MAX)));
+    onChange(toRating(Math.round(((clientX - r.left) / r.width) * RATING_MAX)));
   };
   const pointer = useSliderPointer(fromPointer);
   return {

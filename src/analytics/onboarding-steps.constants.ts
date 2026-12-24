@@ -28,4 +28,3 @@ export const ONBOARDING_STEPS = [
   'home_screen',
   'done',
 ] as const;
-export type OnboardingStep = (typeof ONBOARDING_STEPS)[number];

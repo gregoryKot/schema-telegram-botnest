@@ -10,7 +10,6 @@ export const LOGIN_CONFIRM_EVENTS = [
 
 /** meta.via у login_confirm_open: код набирают руками или билет выписал этот же браузер. */
 export const LOGIN_CONFIRM_VIAS = ['manual', 'own'] as const;
-export type LoginConfirmVia = (typeof LOGIN_CONFIRM_VIAS)[number];
 
 /** meta.outcome у login_confirm_result. */
 export const LOGIN_CONFIRM_OUTCOMES = [
@@ -18,7 +17,6 @@ export const LOGIN_CONFIRM_OUTCOMES = [
   'denied', // «это не я»
   'notfound', // «код не найден»: истёк, использован, сети или сессии нет
 ] as const;
-export type LoginConfirmOutcome = (typeof LOGIN_CONFIRM_OUTCOMES)[number];
 
 const VIA_SET = new Set<string>(LOGIN_CONFIRM_VIAS);
 const OUTCOME_SET = new Set<string>(LOGIN_CONFIRM_OUTCOMES);
