@@ -8,7 +8,7 @@ const MARKS = new Set(['✗', '✓']);
 
 const PLAIN: CSSProperties = {
   position: 'absolute', background: 'var(--bg-elev)', padding: '2px 7px', borderRadius: 'var(--r-6)',
-  border: '1px solid var(--line)', fontSize: 11, color: 'var(--text-sub)',
+  border: '1px solid var(--line)', fontSize: '0.6875rem', color: 'var(--text-sub)',
   pointerEvents: 'all', whiteSpace: 'nowrap',
 };
 
@@ -18,7 +18,7 @@ export function edgeLabelStyle(label: unknown, stroke: unknown, extra?: CSSPrope
   return {
     ...plain, width: 22, height: 22, padding: 0, borderRadius: '50%',
     display: 'flex', alignItems: 'center', justifyContent: 'center',
-    fontSize: 14, fontWeight: 700, color: stroke,
+    fontSize: '0.875rem', fontWeight: 700, color: stroke,
     border: `1.5px solid color-mix(in srgb, ${stroke} 55%, transparent)`,
   };
 }

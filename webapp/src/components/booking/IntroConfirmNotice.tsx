@@ -21,7 +21,7 @@ export function IntroConfirmNotice({ checked, invalid, inputRef, onChange }: Pro
         display: 'flex', flexDirection: 'column', gap: 12,
       }}
     >
-      <p style={{ fontSize: 14, color: 'var(--text)', lineHeight: 1.6, margin: 0 }}>
+      <p style={{ fontSize: '0.875rem', color: 'var(--text)', lineHeight: 1.6, margin: 0 }}>
         Знакомство бесплатное, поэтому каждую запись подтверждаю лично – свяжусь с вами по контакту, который вы
         оставите. Проверьте, что по нему до вас можно достучаться. Не получили подтверждения за 3 часа до
         встречи – напишите мне сами: <a href="https://t.me/kotlarewski" className="u-accent">@kotlarewski</a>.
@@ -35,12 +35,12 @@ export function IntroConfirmNotice({ checked, invalid, inputRef, onChange }: Pro
           aria-invalid={invalid || undefined}
           aria-describedby={invalid ? 'bp-confirm-hint' : undefined}
         />
-        <span style={{ fontSize: 14, color: 'var(--text)', lineHeight: 1.5 }}>
+        <span style={{ fontSize: '0.875rem', color: 'var(--text)', lineHeight: 1.5 }}>
           Понятно: встреча состоится только после подтверждения
         </span>
       </label>
       {invalid && (
-        <p id="bp-confirm-hint" style={{ fontSize: 12, color: 'var(--accent-red)', margin: 0 }}>{CONFIRM_NOTICE_HINT}</p>
+        <p id="bp-confirm-hint" style={{ fontSize: '0.75rem', color: 'var(--accent-red)', margin: 0 }}>{CONFIRM_NOTICE_HINT}</p>
       )}
     </div>
   );

@@ -44,7 +44,7 @@ export function toFlowEdges(edges: ModeMapEdge[]): FlowEdge[] {
       markerEnd: makeMarker(color, d?.width),
       markerStart: d?.bidirectional ? makeMarker(color, d?.width) : undefined,
       ...(`${e.sourceHandle}${e.targetHandle}`.includes('need:') ? { zIndex: 1000 } : {}), // к сектору колеса: поверх колеса и когда оно выделено
-      ...(e.label ? { labelStyle: { fontSize: 11, fill: 'var(--text-sub)' }, labelBgStyle: { fill: 'var(--bg-elev)', fillOpacity: 0.85 } } : {}),
+      ...(e.label ? { labelStyle: { fontSize: '0.6875rem', fill: 'var(--text-sub)' }, labelBgStyle: { fill: 'var(--bg-elev)', fillOpacity: 0.85 } } : {}),
     };
   });
 }

@@ -1,5 +1,5 @@
 // Текст исхода неудачной отправки формы записи — см. bookingFailure.ts.
-const noteSt: React.CSSProperties = { color: 'var(--accent-red)', fontSize: 13, margin: 0, lineHeight: 1.6 };
+const noteSt: React.CSSProperties = { color: 'var(--accent-red)', fontSize: '0.8125rem', margin: 0, lineHeight: 1.6 };
 
 export function BookingErrorNote({ kind }: { kind: 'taken' | 'error' }) {
   if (kind === 'taken') {

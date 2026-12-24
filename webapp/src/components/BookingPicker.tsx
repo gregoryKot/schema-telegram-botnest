@@ -31,7 +31,7 @@ import { firstSlotDay, useBookingSlots } from '../../../shared/src/booking/useBo
 import { retryOnce } from '../../../shared/src/booking/retryOnce';
 import { bookingPriceView, doneCostNote, formatPriceSuffix, submitLabel, submitNote } from './booking/bookingPriceLabels';
 
-const hintSt: React.CSSProperties = { fontSize: 12, color: 'var(--accent-red)', margin: '6px 0 0' };
+const hintSt: React.CSSProperties = { fontSize: '0.75rem', color: 'var(--accent-red)', margin: '6px 0 0' };
 
 export type BookingType = 'INTRO_15' | 'SESSION_50';
 /** Slot-based booking widget. Falls back to `fallback` when no slots are open; сбой загрузки — своя заметка с Telegram; `writeInstead` — выход в Telegram под слотами; `lockedType` — один формат без переключателя; `compact` — без «Запроса» и «повторной встречи» (страница /book: знакомый клиент, только имя, контакт, оферта). */
@@ -236,7 +236,7 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
             }}>
             {submitLabel(status === 'loading', `Записаться на ${localDayLabel(slot.startsAt, tz).toLowerCase()}, ${localTimeLabel(slot.startsAt, tz)} ${submitTimeSuffix(tz)} →`)}
           </Btn>
-          <p style={{ fontSize: 13, color: 'var(--text-faint)', margin: 0 }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--text-faint)', margin: 0 }}>
             {submitNote(view)}
           </p>
         </>

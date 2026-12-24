@@ -43,20 +43,20 @@ export function AdminPage() {
   // экран редактирования сайта не должен уйти в запись сессии.
   if (!authed) return (
     <div className="ym-hide-content" style={{ flex: 1, minHeight: '100dvh', display: 'flex', flexDirection: 'column', justifyContent: 'center', boxSizing: 'border-box', maxWidth: 420, margin: '0 auto', padding: '40px 20px', fontFamily: 'var(--sans)' }}>
-      <h1 style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 400, color: 'var(--text)' }}>Админка</h1>
-      <p style={{ color: 'var(--text-sub)', fontSize: 15 }}>Введите ключ доступа (ADMIN_BOOKING_KEY).</p>
+      <h1 style={{ fontFamily: 'var(--serif)', fontSize: '1.75rem', fontWeight: 400, color: 'var(--text)' }}>Админка</h1>
+      <p style={{ color: 'var(--text-sub)', fontSize: '0.9375rem' }}>Введите ключ доступа (ADMIN_BOOKING_KEY).</p>
       <div style={{ display: 'flex', gap: 'var(--space-8)', marginTop: 12 }}>
         <input aria-label="Ключ" className="ds-input u-flex1" type="password" value={keyInput} onChange={e => setKeyInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && tryKey()} placeholder="Ключ" />
         <button style={btn} onClick={tryKey}>Войти</button>
       </div>
-      {keyError && <p style={{ color: 'var(--accent-red)', fontSize: 13, marginTop: 8 }}>Неверный ключ</p>}
+      {keyError && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', marginTop: 8 }}>Неверный ключ</p>}
     </div>
   );
 
   return (
     <div className="ym-hide-content" style={{ maxWidth: 760, margin: '40px auto', padding: '0 20px 80px', fontFamily: 'var(--sans)' }}>
-      <h1 style={{ fontFamily: 'var(--serif)', fontSize: 30, fontWeight: 400, color: 'var(--text)', marginBottom: 20 }}>Админка</h1>
+      <h1 style={{ fontFamily: 'var(--serif)', fontSize: '1.875rem', fontWeight: 400, color: 'var(--text)', marginBottom: 20 }}>Админка</h1>
 
       <div style={{ display: 'flex', gap: 6, marginBottom: 24, flexWrap: 'wrap' }}>
         {TABS.map(t => (

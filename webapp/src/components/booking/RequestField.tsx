@@ -8,7 +8,7 @@ export function RequestField({ value, onChange, labelStyle, max, minHeight = 84,
     <div className="bk-field">
       <label style={labelStyle} htmlFor="bp-message">Запрос <span style={{ fontWeight: 400, textTransform: 'none', letterSpacing: 0 }}>(необязательно)</span></label>
       <div className="bk-field-body"><LimitedTextarea id="bp-message" className="ym-disable-keys ds-textarea" style={{ resize: 'var(--ta-resize)' as React.CSSProperties['resize'], minHeight }} placeholder={tr('С чем хочешь разобраться', 'С чем хотите разобраться')} aria-describedby="bp-message-hint" value={value} onChange={(e) => onChange(e.target.value)} max={max} />
-        <div id="bp-message-hint" style={{ fontSize: 13, lineHeight: 1.4, color: 'var(--text-sub)', marginTop: 6 }}>{requestHint(tr)}</div>
+        <div id="bp-message-hint" style={{ fontSize: '0.8125rem', lineHeight: 1.4, color: 'var(--text-sub)', marginTop: 6 }}>{requestHint(tr)}</div>
         <BookingCrisisNote text={value} /></div>
     </div>
   );

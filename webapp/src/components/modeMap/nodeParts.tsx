@@ -63,7 +63,7 @@ export function NodeTools({ id, selected, data }: { id: string; selected?: boole
   const sw = data?.strokeWidth ?? 'normal';
   const fz = data?.fontSize ?? 'md';
   const btn: React.CSSProperties = {
-    border: 'none', background: 'none', cursor: 'pointer', fontSize: 13,
+    border: 'none', background: 'none', cursor: 'pointer', fontSize: '0.8125rem',
     padding: '4px 8px', borderRadius: 'var(--r-6)', color: 'var(--text-sub)', lineHeight: 1,
     display: 'flex', alignItems: 'center', justifyContent: 'center',
   };
@@ -80,7 +80,7 @@ export function NodeTools({ id, selected, data }: { id: string; selected?: boole
           <span style={{ display: 'inline-block', width: 16, height: sw === 'thin' ? 1.5 : sw === 'bold' ? 4 : 2.5,
             borderRadius: 'var(--r-2)', background: 'var(--text-sub)' }} />
         </button>
-        <button className="mm2-nt-btn" style={{ ...btn, fontWeight: 700, fontSize: fz === 'sm' ? 11 : fz === 'lg' ? 17 : 14 }}
+        <button className="mm2-nt-btn" style={{ ...btn, fontWeight: 700, fontSize: fz === 'sm' ? '0.6875rem' : fz === 'lg' ? '1.0625rem' : '0.875rem' }}
           title={`Размер текста: ${({ sm: 'мелкий', md: 'средний', lg: 'крупный' } as const)[fz]} (${tr('нажми', 'нажмите')}, чтобы сменить)`}
           aria-label="Размер текста"
           onClick={() => actions.patchData(id, { fontSize: next(FONT_CYCLE, fz) })}>A</button></>}
@@ -99,7 +99,7 @@ export function SideBadge({ side }: { side?: 'A' | 'B' }) {
   const color = side === 'A' ? 'var(--accent-blue)' : 'var(--accent-orange)';
   return (
     <div style={{ position: 'absolute', top: -8, left: -8, zIndex: 4, width: 19, height: 19, borderRadius: '50%',
-      background: color, color: '#fff', fontSize: 11, fontWeight: 700, lineHeight: 1,
+      background: color, color: '#fff', fontSize: '0.6875rem', fontWeight: 700, lineHeight: 1,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       border: '2px solid var(--bg-elev)', pointerEvents: 'none' }}>
       {side === 'A' ? 'А' : 'Б'}
