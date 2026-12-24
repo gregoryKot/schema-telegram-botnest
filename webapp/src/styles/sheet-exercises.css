@@ -81,16 +81,6 @@
 }
 
 /* ── Шаги, вопрос, низ экрана ─────────────────────────────────────────── */
-.ex2-steps { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--paper-sunk); }
-.ex2-step {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px;
-  border-radius: 14px; cursor: pointer; font-size: 0.78125rem; color: var(--text-faint);
-}
-.ex2-step-n { font-family: var(--serif); font-style: italic; font-size: 1.0625rem; color: var(--text-ghost); }
-.ex2-step.is-active { background: var(--paper-sunk); color: var(--text); font-weight: 600; }
-.ex2-step.is-active .ex2-step-n { color: var(--accent); }
-.ex2-step.is-done { color: var(--text-sub); }
-.ex2-step.is-done .ex2-step-n { color: var(--ok); }
 .ex2-prompt { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 24px; }
 .ex2-prompt-label { font-family: var(--serif); font-size: 1.625rem; line-height: 1.2; color: var(--text); margin-bottom: 8px; }
 .ex2-prompt-label--sm { font-size: 1.375rem; }

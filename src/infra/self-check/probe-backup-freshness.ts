@@ -2,6 +2,7 @@ import { Probe } from './types';
 import { BACKUP_RETENTION_MAX_DAYS, backupS3Config } from '../backup-config';
 import { backupMisconfigResult } from '../backup-misconfig';
 import { listObjects, S3Object } from '../s3-list-objects';
+import { pad } from '../../utils/pad';
 
 // Проба «бэкапы в Yandex Object Storage действительно делаются» (аудит D-2, правило
 // №21). Скрипт бэкапа молчал годами, потому что его никто не вызывал и никто
@@ -32,7 +33,6 @@ export interface BackupProbeDeps {
 
 const ddmm = (ms: number): string => {
   const d = new Date(ms);
-  const pad = (n: number) => String(n).padStart(2, '0');
   return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}`;
 };
 

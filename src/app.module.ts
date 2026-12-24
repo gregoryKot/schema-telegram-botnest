@@ -42,6 +42,7 @@ import { SearchConsoleModule } from './search-console/search-console.module';
 import { DbOutageMonitorService } from './infra/db-outage.service';
 import { configureSpaNotFound } from './infra/spa-not-found';
 import { SelfCheckService } from './infra/self-check/self-check.service';
+import { repoRoot } from './utils/repo-root';
 
 @Module({
   imports: [
@@ -56,7 +57,7 @@ import { SelfCheckService } from './infra/self-check/self-check.service';
     ServeStaticModule.forRootAsync({
       imports: [BookingModule],
       inject: [PricingService],
-      useFactory: siteStaticFactory(join(__dirname, '..', 'webapp', 'dist')),
+      useFactory: siteStaticFactory(join(repoRoot(), 'webapp', 'dist')),
     }),
     PrismaModule,
     ThrottleHitModule,

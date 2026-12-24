@@ -40,9 +40,8 @@ import { setMetrikaSessionPossible } from '../lib/metrikaGate';
 setMetrikaSessionPossible(false);
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
-// jsdom не реализует IntersectionObserver (useReveal, useLandingGoals) —
-// минимальный мок, как рекомендует сам хук useReveal в комментарии про
-// failsafe. Инстансы и их callback сохраняются в статическом поле, чтобы
+// jsdom не реализует IntersectionObserver (useLandingGoals) —
+// минимальный мок. Инстансы и их callback сохраняются в статическом поле, чтобы
 // тесты на цель prices_view могли дёрнуть пересечение вручную.
 class MockIntersectionObserver {
   static instances: MockIntersectionObserver[] = [];

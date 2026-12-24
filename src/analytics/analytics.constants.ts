@@ -181,12 +181,10 @@ export const PRACTICE_LINK_PLACES = [
   'quiz',
   'ysq_result', // CTA в результатах теста схем (оба фронтенда)
 ] as const;
-export type PracticeLinkPlace = (typeof PRACTICE_LINK_PLACES)[number];
 
 // Как открыли «Настроить экран»: шестерёнка в шапке или долгое нажатие на
 // блок. Нужно, чтобы понять, находят ли жест вообще (он без аффорданса).
 export const CUSTOMIZE_ENTRY_POINTS = ['gear', 'longpress'] as const;
-export type CustomizeEntryPoint = (typeof CUSTOMIZE_ENTRY_POINTS)[number];
 
 // Что произошло с предложением «добавить значок на экран» (meta.action) и где
 // оно показывалось (meta.surface). 'added' приходит событием от Telegram —
@@ -203,7 +201,6 @@ export const HOME_SCREEN_ACTIONS = [
   'handoff_ok',
   'handoff_failed',
 ] as const;
-export type HomeScreenAction = (typeof HOME_SCREEN_ACTIONS)[number];
 
 // Откуда переносят данные (meta.host) и почему не вышло (meta.reason) для
 // событий account_link_*. Парная константа на фронтах —
@@ -214,7 +211,6 @@ export type HomeScreenAction = (typeof HOME_SCREEN_ACTIONS)[number];
 // undefined и meta исчезла целиком — событие записалось бы, а веб-половина
 // воронки в отчёте осталась невидимой.
 export const ACCOUNT_LINK_HOSTS = ['max', 'telegram', 'web'] as const;
-export type AccountLinkHost = (typeof ACCOUNT_LINK_HOSTS)[number];
 
 export const ACCOUNT_LINK_FAIL_REASONS = ['expired', 'error'] as const;
 export type AccountLinkFailReason = (typeof ACCOUNT_LINK_FAIL_REASONS)[number];
@@ -237,7 +233,6 @@ export const HOME_SCREEN_SURFACES = [
   'site_landing',
   'site_install',
 ] as const;
-export type HomeScreenSurface = (typeof HOME_SCREEN_SURFACES)[number];
 
 // Подмножество HOME_SCREEN_SURFACES — поверхности сайта, а не мини-аппа.
 // Используется в двух местах: bot.product-metrics.service.ts фильтрует
@@ -250,68 +245,47 @@ export const SITE_INSTALL_SURFACES = [
   'site_landing',
   'site_install',
 ] as const;
-export type SiteInstallSurface = (typeof SITE_INSTALL_SURFACES)[number];
 
-// ONBOARDING_STEPS/OnboardingStep — вынесены в onboarding-steps.constants.ts (правило №10).
-export {
-  ONBOARDING_STEPS,
-  type OnboardingStep,
-} from './onboarding-steps.constants';
+// ONBOARDING_STEPS — вынесены в onboarding-steps.constants.ts (правило №10).
+export { ONBOARDING_STEPS } from './onboarding-steps.constants';
 
-// SHARE_CARD_KINDS/ShareCardKind — вынесены в share-card-kinds.constants.ts (правило №10).
-export {
-  SHARE_CARD_KINDS,
-  type ShareCardKind,
-} from './share-card-kinds.constants';
+// SHARE_CARD_KINDS — вынесены в share-card-kinds.constants.ts (правило №10).
+export { SHARE_CARD_KINDS } from './share-card-kinds.constants';
 
 // Шаги пути входа по билету — в файле-спутнике (правило №10).
 export {
   LOGIN_TICKET_STEPS,
   LOGIN_TICKET_HOSTS,
   type LoginTicketStep,
-  type LoginTicketHost,
 } from './login-ticket-steps.constants';
 
 // Что открыли со вкладки «Я» (meta.kind для profile_pattern_open) — лист
 // схемы или лист режима. Парная константа на фронте —
 // shared/src/share/analytics.ts (синхронно).
 export const PROFILE_PATTERN_KINDS = ['schema', 'mode'] as const;
-export type ProfilePatternKind = (typeof PROFILE_PATTERN_KINDS)[number];
 
 // Куда перешли из вкладки «Записи» (meta.to для diary_jump). Парная
 // константа на фронте — shared/src/share/analytics.ts (синхронно).
 export const DIARY_JUMP_TARGETS = ['pattern', 'tracker', 'case'] as const;
-export type DiaryJumpTarget = (typeof DIARY_JUMP_TARGETS)[number];
 
-// CRISIS_SURFACES/CrisisSurface — вынесены в crisis-surfaces.constants.ts (правило №10).
-export {
-  CRISIS_SURFACES,
-  type CrisisSurface,
-} from './crisis-surfaces.constants';
+// CRISIS_SURFACES — вынесены в crisis-surfaces.constants.ts (правило №10).
+export { CRISIS_SURFACES } from './crisis-surfaces.constants';
 
 // QUICK_ACTION_* — вынесены в quick-actions.constants.ts (правило №10).
 export {
   QUICK_ACTION_IDS,
-  type QuickActionId,
   QUICK_ACTION_SURFACES,
-  type QuickActionSurface,
   QUICK_ACTION_MOVE_DIRS,
-  type QuickActionMoveDir,
 } from './quick-actions.constants';
 
 // SCREEN_BLOCK_IDS/CUSTOMIZABLE_SCREENS — в screen-blocks.constants.ts (№10).
 export {
   SCREEN_BLOCK_IDS,
-  type ScreenBlockId,
   CUSTOMIZABLE_SCREENS,
-  type CustomizableScreen,
 } from './screen-blocks.constants';
 
 // SIGNUP_SOURCES/SignupSource — вынесены в signup-sources.constants.ts (правило №10).
 export { SIGNUP_SOURCES, type SignupSource } from './signup-sources.constants';
 
-// ENTRY_DELETE_TYPES/EntryDeleteType — вынесены в entry-delete.constants.ts (правило №10).
-export {
-  ENTRY_DELETE_TYPES,
-  type EntryDeleteType,
-} from './entry-delete.constants';
+// ENTRY_DELETE_TYPES — вынесены в entry-delete.constants.ts (правило №10).
+export { ENTRY_DELETE_TYPES } from './entry-delete.constants';

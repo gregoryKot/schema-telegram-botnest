@@ -20,4 +20,3 @@ export const CLIENT_BOOKING_EVENTS = [
 ] as const;
 
 export const CLIENT_BOOKING_STATUSES = ['held', 'confirmed'] as const;
-export type ClientBookingStatus = (typeof CLIENT_BOOKING_STATUSES)[number];

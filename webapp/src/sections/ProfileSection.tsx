@@ -31,7 +31,6 @@ import { achievementCardLook } from '../../../shared/src/share/kit/cardLook';
 import { useAboutMe } from '../../../shared/src/portrait/useAboutMe';
 import { hasPortraitData } from '../../../shared/src/portrait/portraitData';
 
-export const DEFAULT_SECTION_KEY = 'default_section';
 /** Сбой загрузки — на нашей стороне: `Breath` на персике 45 (исходы служебных страниц, OUTCOME_LOOK). */
 const OUR_SIDE = OUTCOME_LOOK.our_side;
 

@@ -5,12 +5,10 @@ import type { ModeMap } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { decryptRecord, EncryptSchema } from '../utils/crypto';
 import { clientMapAuthors } from './client-map-authors';
+import { isObj, type Obj } from './is-obj';
 
 /** Типы узлов, которых нет в выдаче клиенту; спек сверяет с CLIENT_CONCEPT_HIDDEN. */
 export const CLIENT_HIDDEN_NODE_TYPES: readonly string[] = ['origin'];
-
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null;
 
 const isHidden = (n: unknown): boolean =>
   isObj(n) &&

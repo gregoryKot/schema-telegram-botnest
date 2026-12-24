@@ -5,7 +5,7 @@
 import {
   CRISIS_HOTLINES,
   detectCrisis,
-} from '../telegram/crisis-mirror/crisisMarkers';
+} from '../../shared/src/utils/crisisMarkers';
 import { t, AddressForm } from '../notification/address-form';
 
 /** Указатель не чаще раза в это окно на человека; карточка — всегда. */
