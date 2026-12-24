@@ -232,7 +232,7 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-menu-sep { height: 1px; margin: 4px 6px; background: var(--line); }
 
 /* ── Чипы, бейджи, аватары ───────────────────────────────────────────────── */
-.ds-chip { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-8); padding: 5px 10px; font-size: 0.78125rem; font-weight: 500; }
+.ds-chip { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-8); padding: 5px 10px; font-size: 0.8125rem; font-weight: 500; }
 .ds-chip--sm { font-size: 0.6875rem; font-weight: 700; padding: 4px 9px; }
 .ds-chip--toggle { min-height: 36px; box-sizing: border-box; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font-family: inherit; cursor: pointer; }
 /* Выбранный — бумага сущности (--h, APP_2026-11.md, принципы 5 и 6: цвет — бумага, а не заливка) и

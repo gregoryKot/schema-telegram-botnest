@@ -41,12 +41,12 @@
 /* ── Вопрос: лист потребности + ответы ─────────────────────────────────── */
 .tq-ask { box-sizing: border-box; width: 100%; max-width: 640px; margin: 0 auto; padding: var(--space-16) var(--space-16) var(--space-32); }
 /* «Откуда это» над листом — тихая строка на бумаге страницы, не серая коробка. */
-.tq-note { padding: 0 var(--space-4); font-size: 0.84375rem; line-height: 1.5; color: var(--text-sub); }
+.tq-note { padding: 0 var(--space-4); font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); }
 /* «Понятно» — в строке за текстом, а не отдельной строкой в 44px: на 360×640 эти 48px решали, виден ли первый
    ответ (QA мобильной версии 2026-11, З5). Зона нажатия 44 по высоте — псевдоэлементом поверх отступа строки. */
 .tq-note-x {
   position: relative; padding: 0; margin-left: var(--space-4); white-space: nowrap;
-  background: none; border: none; font: 600 0.84375rem/1.5 var(--sans); color: var(--accent); cursor: pointer;
+  background: none; border: none; font: 600 0.875rem/1.5 var(--sans); color: var(--accent); cursor: pointer;
 }
 .tq-note-x::after { content: ''; position: absolute; inset: -12px -10px; }
 .tq-note-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-8); }
@@ -101,7 +101,7 @@
     grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 104px; margin: 0 -10px 0 0;
   }
   .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > .tq-desc {
-    grid-column: 1 / -1; margin-top: 8px; font-size: 0.90625rem; line-height: 1.45;
+    grid-column: 1 / -1; margin-top: 8px; font-size: 0.875rem; line-height: 1.45;
   }
   .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > .tq-examples { grid-column: 1 / -1; margin-top: 2px; }
   /* Первый показ: «откуда это» плотнее и ближе к листу — низ «Полностью» на 390×844 855 → ~841, в окне

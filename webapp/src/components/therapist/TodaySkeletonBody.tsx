@@ -24,10 +24,10 @@ export function TodaySkeletonBody({ label }: { label?: string }) {
     <div className="sks-today-th" role={label ? 'status' : undefined} aria-label={label}>
       <Skeleton width={140} height={16} />
       <div className="sks-tt-block">
-        <Skeleton width={210} height={28} radius={10} />
+        <Skeleton width={210} height={26} radius={10} />
         <div className="sks-tt-tiles">
           {[0, 1].map((i) => (
-            <div key={i} className="sks-tt-tile sks-tt-tile--sess"><Skeleton width={70} height={30} /><Skeleton width={`${46 - i * 12}%`} height={20} /></div>
+            <div key={i} className="sks-tt-tile sks-tt-tile--sess"><Skeleton width={70} height={26} /><Skeleton width={`${46 - i * 12}%`} height={18} /></div>
           ))}
         </div>
       </div>

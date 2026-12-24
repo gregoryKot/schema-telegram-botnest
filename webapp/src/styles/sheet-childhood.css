@@ -53,14 +53,14 @@
 @media (max-width: 559px) {
   .chw-idealize { padding: 14px 18px 16px; border-radius: var(--r-16); }
   .chw-idealize-h { font-size: 1.125rem; }
-  .chw-idealize-body { font-size: 0.84375rem; }
+  .chw-idealize-body { font-size: 0.875rem; }
 }
 .pa-alert.chw-save-err { margin-top: 20px; }
 
 /* ── Вступление ──────────────────────────────────────────────────────── */
 .chw-intro-body { margin: 0 0 14px; max-width: 60ch; font-size: 1rem; line-height: 1.65; color: var(--text); }
 .chw-intro-body b { font-weight: 600; }
-.chw-intro-small { margin: 0; max-width: 60ch; font-size: 0.84375rem; line-height: 1.55; color: var(--text-sub); }
+.chw-intro-small { margin: 0; max-width: 60ch; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
 .chw-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 28px 0 20px; }
 /* Главная кнопка: на телефоне во всю ширину, «Пропустить» под ней; на ≥768 — по содержимому, в строку
    (потребитель ds-btn--lg, desktopLayout.test.ts). */
@@ -119,13 +119,13 @@
 
 /* ── Примеры под ползунком: четыре точки шкалы с живыми историями ───── */
 .chw-examples { margin-top: 2px; }
-.chw-examples-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 0.84375rem; background: none; border: none; padding: 0; cursor: pointer; text-align: left; }
+.chw-examples-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 0.875rem; background: none; border: none; padding: 0; cursor: pointer; text-align: left; }
 .chw-examples-list { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 8px; }
 .chw-example + .chw-example { border-top: 1px solid var(--paper-sunk); }
 /* Шапка примера — общая ds-fold-btn (раскладка, шеврон ds-fold-chev по aria-expanded); здесь только
    тон строки и высота 44 вместо 48: четыре примера стоят плотным списком. */
 .chw-example-head.ds-fold-btn { min-height: 44px; padding: 6px 14px; background: var(--paper-tint); font: inherit; }
-.chw-example-text { margin: 0; padding: 10px 14px 14px; font-size: 0.84375rem; line-height: 1.6; color: var(--text-sub); }
+.chw-example-text { margin: 0; padding: 10px 14px 14px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
 /* Оценка примера — бумагой потребности: ниже — бледнее (как недополученная полоска колеса), выше — гуще;
    не красный и зелёный. */
 .chw-badge { padding: 3px 10px; border-radius: 10px; font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); background: oklch(0.915 0.03 var(--h)); }

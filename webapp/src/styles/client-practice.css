@@ -62,7 +62,7 @@
 .cp-ex:hover { background: oklch(0.895 0.04 var(--h)); }
 .cp-ex-art { grid-area: art; display: block; width: 104px; margin: 0 0 8px -8px; }
 .cp-ex-art .scn-sign { width: 100%; }
-.cp-ex-time { grid-area: time; justify-self: end; font-size: 0.78125rem; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
+.cp-ex-time { grid-area: time; justify-self: end; font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
 .cp-ex-title { grid-area: title; font-family: var(--serif); font-size: 1.4375rem; line-height: 1.12; letter-spacing: -0.005em; text-wrap: balance; }
 .cp-ex-desc { grid-area: desc; font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); text-wrap: pretty; }
 .cp-ex-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
@@ -97,7 +97,7 @@
 .cp-page--phone .cp-sq { padding: 18px 16px 14px; gap: 6px; }
 .cp-page--phone .cp-sq .pp-text { font-size: 0.875rem; line-height: 1.4; }
 .cp-page--phone .cp-sq-art { width: 92px; margin-left: -6px; }
-.cp-page--phone .cp-sq .pp-meta { font-size: 0.78125rem; letter-spacing: 0; }
+.cp-page--phone .cp-sq .pp-meta { font-size: 0.8125rem; letter-spacing: 0; }
 /* Герой дыхания на телефоне — компактный: сцена 124px справа от надписи и заголовка, текст, кнопка и
    подвал во всю ширину. Сцена 248px над заголовком занимала первый экран: на 360×640 «Начать дыхание»
    уходило под нижнее меню, на 390×844 квадраты и строки «Мне плохо» — за сгиб (ревью g4). Крупная
@@ -125,7 +125,7 @@
 .cp-page--phone .cp-ex:hover { background: oklch(0.915 0.03 var(--h)); }
 .cp-page--phone .cp-ex-art { width: 78px; margin: -2px 0 6px -6px; }
 .cp-page--phone .cp-ex-title { font-size: 1.1875rem; line-height: 1.15; }
-.cp-page--phone .cp-ex-time { justify-self: start; font-size: 0.78125rem; }
+.cp-page--phone .cp-ex-time { justify-self: start; font-size: 0.8125rem; }
 /* Описание — только у не начатой плитки (меты нет): ответ новичку «откуда это и зачем», поэтому целиком, без
    многоточия — с обрезкой в 2–3 строки на 390 «Тёплые слова» обрывались на «Слова поддержки — перечитать, когда…»,
    а в пустом разделе обрезались 5 описаний из 8; ряд и так вровень с более высокой соседкой (ревью g4 r3, r5). */

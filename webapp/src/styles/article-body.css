@@ -24,9 +24,9 @@
 .dg-t-acc { fill: var(--accent); font-family: var(--sans); font-weight: 700; font-size: 0.875rem; }
 .dg-s { fill: var(--text-sub); font-family: var(--sans); font-size: 0.75rem; }
 .dg-s-on { fill: rgba(255,255,255,.86); font-family: var(--sans); font-size: 0.75rem; }
-.dg-cap { fill: var(--text-faint); font-family: var(--sans); font-size: 0.71875rem; font-weight: 700; letter-spacing: .08em; }
-.dg-cap-acc { fill: var(--accent); font-family: var(--sans); font-size: 0.71875rem; font-weight: 700; letter-spacing: .08em; }
-.dg-cap-on { fill: rgba(255,255,255,.8); font-family: var(--sans); font-size: 0.71875rem; font-weight: 700; letter-spacing: .08em; }
+.dg-cap { fill: var(--text-faint); font-family: var(--sans); font-size: 0.75rem; font-weight: 700; letter-spacing: .08em; }
+.dg-cap-acc { fill: var(--accent); font-family: var(--sans); font-size: 0.75rem; font-weight: 700; letter-spacing: .08em; }
+.dg-cap-on { fill: rgba(255,255,255,.8); font-family: var(--sans); font-size: 0.75rem; font-weight: 700; letter-spacing: .08em; }
 .dg-flow { stroke: var(--accent); stroke-width: 2; fill: none; }
 .dg-flow-soft { stroke: var(--text-faint); stroke-width: 1.6; fill: none; stroke-dasharray: 5 5; }
 .dg-head { fill: var(--accent); }

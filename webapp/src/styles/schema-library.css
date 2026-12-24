@@ -7,7 +7,7 @@
 .ss-actions--row { flex-direction: row; flex-wrap: wrap; }
 .ss-actions--row .ds-btn { width: auto; flex: 1 1 160px; }
 .ss-body { margin: 0; font-size: 0.875rem; line-height: 1.7; color: var(--text-sub); }
-.ss-body--sm { font-size: 0.84375rem; line-height: 1.6; }
+.ss-body--sm { font-size: 0.875rem; line-height: 1.6; }
 .ss-body--lead { font-size: 1rem; line-height: 1.6; color: var(--text); }
 
 /* ── Вкладки справочника ────────────────────────────────────────────────── */
@@ -71,7 +71,7 @@
    не после « / »; на 320 Chrome рвал и влезающий «Разъярённый»). В узкой строке (320) — кегль 16: «Недисциплинированный»
    встаёт целиком (208 при колонке 208 — поле строки шире на 8). */
 @container ss-mode (max-width: 300px) { .ss-mode-head { padding-inline: 12px; } .ss-mode-name { font-size: 1rem; } }
-.ss-mode-feel { font-size: 0.78125rem; line-height: 1.45; color: var(--text-sub); }
+.ss-mode-feel { font-size: 0.8125rem; line-height: 1.45; color: var(--text-sub); }
 .ss-mode-more { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0 16px 4px; }
 
 /* Чек-ин: плитки бумаги группы, знак над подписью; «Что помогает» — белый лист с Leaf. */
@@ -129,7 +129,7 @@
    (ревью g5 r2, сверка — accentTextContrast.test.ts «на цветной бумаге»). */
 .ss-scale-btn.is-active { background: oklch(0.915 0.03 var(--h)); border-color: oklch(0.7 0.07 var(--h)); color: var(--text); }
 .ss-scale-num { font-family: var(--serif); font-size: 1.375rem; line-height: 1; }
-.ss-scale-lbl { font-size: 0.71875rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.ss-scale-lbl { font-size: 0.75rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .ss-test-nav { flex-shrink: 0; max-width: calc(760px + 2 * clamp(16px, 4vw, 32px)); width: 100%; margin: 0 auto; padding: 8px clamp(16px, 4vw, 32px) 24px; box-sizing: border-box; display: flex; }
 
 /* Вступление: сцена героя (веер вопросов с Layers), факты одной карточкой, шкала. */
@@ -179,15 +179,15 @@
 .ss-bar-fill { display: block; height: 100%; border-radius: 4px; background: var(--need-ink); }
 .ss-res-meta { font-size: 0.75rem; color: var(--text-sub); }
 .ss-res-desc { font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
-.ss-res-tip { padding: 10px 14px; border-radius: 12px; background: oklch(0.965 0.014 var(--h)); font-size: 0.84375rem; line-height: 1.5; color: var(--text); }
-.ss-res-hint { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; font-size: 0.78125rem; line-height: 1.4; color: var(--text); }
+.ss-res-tip { padding: 10px 14px; border-radius: 12px; background: oklch(0.965 0.014 var(--h)); font-size: 0.875rem; line-height: 1.5; color: var(--text); }
+.ss-res-hint { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; font-size: 0.8125rem; line-height: 1.4; color: var(--text); }
 .ss-res-hint-sign { display: inline-flex; flex: none; }
 .ss-res-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; }
 .ss-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; }
 .ss-minis { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .ss-mini { display: flex; flex-direction: column; gap: 6px; padding: 12px 16px; }
 .ss-mini + .ss-mini { border-top: 1px solid var(--paper-sunk); }
-.ss-mini-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.84375rem; color: var(--text-sub); }
+.ss-mini-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.875rem; color: var(--text-sub); }
 /* Балл «2.6 из 6» не рвётся на две строки рядом с длинным названием (ревью g5 r2) — переносится название. */
 .ss-mini-top > span { min-width: 0; }
 .ss-mini-top b { flex: none; white-space: nowrap; }
@@ -214,7 +214,7 @@
 .ss-topbar-chev { width: 12px; height: 12px; transition: transform .2s; }
 .ss-topbar-chev.is-open { transform: rotate(180deg); }
 .ss-help { padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-.ss-help-title { margin-bottom: 3px; font-size: 0.84375rem; font-weight: 600; color: var(--text); }
+.ss-help-title { margin-bottom: 3px; font-size: 0.875rem; font-weight: 600; color: var(--text); }
 
 /* Шире телефона: действия в ряд по ширине текста, факты — три колонки, две колонки потребностей. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
