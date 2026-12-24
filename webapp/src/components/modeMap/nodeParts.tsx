@@ -98,7 +98,7 @@ export function SideBadge({ side }: { side?: 'A' | 'B' }) {
   if (!side) return null;
   const color = side === 'A' ? 'var(--accent-blue)' : 'var(--accent-orange)';
   return (
-    <div style={{ position: 'absolute', top: -8, left: -8, zIndex: 4, width: 19, height: 19, borderRadius: '50%',
+    <div style={{ position: 'absolute', top: -8, left: -8, zIndex: 4, width: '1.1875rem', height: '1.1875rem', borderRadius: '50%',
       background: color, color: '#fff', fontSize: '0.6875rem', fontWeight: 700, lineHeight: 1,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       border: '2px solid var(--bg-elev)', pointerEvents: 'none' }}>
