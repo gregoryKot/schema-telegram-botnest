@@ -13,19 +13,19 @@ export function AwaitPaymentScreen({ resultRef, slot, tz, priceText, payUrl, mes
 }) {
   return (
     <div ref={resultRef} className="ym-hide-content" style={{ textAlign: 'center', padding: '48px 0' }}>
-      <div style={{ fontSize: 56, marginBottom: 20 }}>⏳</div>
-      <h3 style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 400, color: 'var(--text)', margin: '0 0 12px' }}>Время зарезервировано</h3>
+      <div style={{ fontSize: '3.5rem', marginBottom: 20 }}>⏳</div>
+      <h3 style={{ fontFamily: 'var(--serif)', fontSize: '1.75rem', fontWeight: 400, color: 'var(--text)', margin: '0 0 12px' }}>Время зарезервировано</h3>
       {slot && (
-        <p style={{ color: 'var(--text-sub)', fontSize: 16, lineHeight: 1.7, margin: '0 0 6px' }}>
+        <p style={{ color: 'var(--text-sub)', fontSize: '1rem', lineHeight: 1.7, margin: '0 0 6px' }}>
           {localDayLabel(slot.startsAt, tz)}, {localTimeLabel(slot.startsAt, tz)} {submitTimeSuffix(tz)} — держу за вами 15 минут.
         </p>
       )}
-      <p style={{ color: 'var(--text-sub)', fontSize: 16, lineHeight: 1.7, margin: '0 0 20px' }}>
+      <p style={{ color: 'var(--text-sub)', fontSize: '1rem', lineHeight: 1.7, margin: '0 0 20px' }}>
         Для подтверждения нужна оплата{priceText ? ` ${priceText}` : ''}.
       </p>
       <Btn href={payUrl ?? '#'} newTab={false} size="lg">Перейти к оплате →</Btn>
       <BookingCrisisNote text={message} />
-      <p style={{ fontSize: 13, color: 'var(--text-faint)', lineHeight: 1.6, margin: '20px auto 0', maxWidth: 420 }}>
+      <p style={{ fontSize: '0.8125rem', color: 'var(--text-faint)', lineHeight: 1.6, margin: '20px auto 0', maxWidth: 420 }}>
         Если оплата не открылась или возникла ошибка — не волнуйтесь: я уже вижу вашу заявку и свяжусь с вами в Telegram. Можно также написать напрямую: <a href="https://t.me/kotlarewski" className="u-accent">@kotlarewski</a>.
       </p>
     </div>
@@ -35,8 +35,8 @@ export function AwaitPaymentScreen({ resultRef, slot, tz, priceText, payUrl, mes
 export function PaymentFailScreen({ resultRef, onRetry }: { resultRef: RefObject<HTMLDivElement | null>; onRetry: () => void }) {
   return (
     <div ref={resultRef} style={{ textAlign: 'center', padding: '48px 0' }}>
-      <h3 style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 400, color: 'var(--text)', margin: '0 0 12px' }}>Оплата не прошла</h3>
-      <p style={{ color: 'var(--text-sub)', fontSize: 16, lineHeight: 1.7, margin: '0 0 20px' }}>Время снова свободно. Выберите другое или напишите напрямую.</p>
+      <h3 style={{ fontFamily: 'var(--serif)', fontSize: '1.75rem', fontWeight: 400, color: 'var(--text)', margin: '0 0 12px' }}>Оплата не прошла</h3>
+      <p style={{ color: 'var(--text-sub)', fontSize: '1rem', lineHeight: 1.7, margin: '0 0 20px' }}>Время снова свободно. Выберите другое или напишите напрямую.</p>
       <Btn onClick={onRetry} size="lg">Выбрать другое время</Btn>
     </div>
   );
@@ -48,22 +48,22 @@ export function DoneScreen({ resultRef, slot, tz, cancelled, booked, sessionType
 }) {
   return (
     <div ref={resultRef} className="ym-hide-content" style={{ textAlign: 'center', padding: '48px 0' }}>
-      <h3 style={{ fontFamily: 'var(--serif)', fontSize: 28, fontWeight: 400, color: 'var(--text)', margin: '0 0 12px' }}>
+      <h3 style={{ fontFamily: 'var(--serif)', fontSize: '1.75rem', fontWeight: 400, color: 'var(--text)', margin: '0 0 12px' }}>
         {cancelled ? 'Запись отменена' : sessionType === 'INTRO_15' ? 'Заявка принята' : 'Время забронировано'}
       </h3>
       {!cancelled && slot && (
-        <p style={{ color: 'var(--text-sub)', fontSize: 16, lineHeight: 1.7, margin: '0 0 8px' }}>
+        <p style={{ color: 'var(--text-sub)', fontSize: '1rem', lineHeight: 1.7, margin: '0 0 8px' }}>
           {localDayLabel(slot.startsAt, tz)}, {localTimeLabel(slot.startsAt, tz)} {submitTimeSuffix(tz)}.
         </p>
       )}
       {!cancelled && sessionType === 'INTRO_15' && (
-        <p style={{ color: 'var(--text-faint)', fontSize: 13, lineHeight: 1.6, margin: '0 0 8px' }}>
+        <p style={{ color: 'var(--text-faint)', fontSize: '0.8125rem', lineHeight: 1.6, margin: '0 0 8px' }}>
           Напишу вам, чтобы подтвердить встречу. Не получили сообщения за 3 часа до встречи – напишите мне:{' '}
           <a href="https://t.me/kotlarewski" className="u-accent">@kotlarewski</a>. Без подтверждения встреча не состоится.
         </p>
       )}
-      {!cancelled && costNote && <p style={{ color: 'var(--text-sub)', fontSize: 14, lineHeight: 1.6, margin: '0 0 8px' }}>{costNote}</p>}
-      {!cancelled && <p style={{ color: 'var(--text-faint)', fontSize: 14, margin: '0 0 8px' }}>{MEETING_LINK_LATER}</p>}
+      {!cancelled && costNote && <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem', lineHeight: 1.6, margin: '0 0 8px' }}>{costNote}</p>}
+      {!cancelled && <p style={{ color: 'var(--text-faint)', fontSize: '0.875rem', margin: '0 0 8px' }}>{MEETING_LINK_LATER}</p>}
       {!cancelled && <BookingCrisisNote text={message} />}
       {!cancelled && booked && slot && (
         <BookingSaveBlock

@@ -37,7 +37,7 @@ export function SlotsLoadingNote({ formats = true }: { formats?: boolean }) {
       <div>
         <Label width={52} />
         {/* две части: на телефоне подпись пояса переносится, как настоящая */}
-        <div style={{ fontSize: 12, margin: '0 0 8px', display: 'flex', flexWrap: 'wrap', gap: '0 4px' }}>
+        <div style={{ fontSize: '0.75rem', margin: '0 0 8px', display: 'flex', flexWrap: 'wrap', gap: '0 4px' }}>
           <Skeleton width={240} height="1.5em" radius={4} />
           <Skeleton width={120} height="1.5em" radius={4} />
         </div>

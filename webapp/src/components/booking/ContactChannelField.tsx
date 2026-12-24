@@ -41,7 +41,7 @@ export function ContactChannelField({
           aria-invalid={invalid || undefined} aria-describedby={note ? `${id}-hint` : undefined}
         />
         {note && (
-          <p id={`${id}-hint`} style={{ fontSize: 12, color: hint ? 'var(--accent-red)' : 'var(--text-faint)', margin: '6px 0 0' }}>{note}</p>
+          <p id={`${id}-hint`} style={{ fontSize: '0.75rem', color: hint ? 'var(--accent-red)' : 'var(--text-faint)', margin: '6px 0 0' }}>{note}</p>
         )}
       </div></div>
   );

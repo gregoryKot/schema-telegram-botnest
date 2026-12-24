@@ -19,7 +19,7 @@ export function BarChart({ daily, series }: { daily: AdminDailyPoint[]; series: 
   };
   return (
     <div>
-      <div aria-live="polite" style={{ minHeight: 24, fontSize: 14, fontWeight: 600, color: 'var(--text)', marginBottom: 6 }}>
+      <div aria-live="polite" style={{ minHeight: 24, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text)', marginBottom: 6 }}>
         {daily[idx] ? dayReadout(daily[idx], series) : '—'}
       </div>
       <div
@@ -37,7 +37,7 @@ export function BarChart({ daily, series }: { daily: AdminDailyPoint[]; series: 
           </div>
         ))}
       </div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-sub)', marginTop: 6 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-sub)', marginTop: 6 }}>
         <span>{daily[0] ? fmtDate(daily[0].date) : ''}</span>
         <span>{daily.length ? fmtDate(daily[daily.length - 1].date) : ''}</span>
       </div>

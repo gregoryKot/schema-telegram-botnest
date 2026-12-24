@@ -22,7 +22,7 @@ export function TherapistsTab({ adminKey, days }: { adminKey: string; days: Admi
       <Hint>Что делают терапевты в приложении: заходы, клиенты и работа по видам. Кто тише всех, видно сразу.</Hint>
       {loading || !data ? <CardsSkeleton count={4} height={150} /> : !n ? <EmptyNote>Терапевтов пока нет</EmptyNote> : (
         <>
-          <p style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', margin: '0 0 12px' }}>
+          <p style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)', margin: '0 0 12px' }}>
             {n} {pluralRu(n, 'терапевт', 'терапевта', 'терапевтов')}, из них {busy} что-то делали за период
           </p>
           <div className="u-mb14"><Pills label="Сортировка" items={SORT_ITEMS} value={sort} onChange={setSort} /></div>

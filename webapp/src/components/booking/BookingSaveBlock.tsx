@@ -65,11 +65,11 @@ export function BookingSaveBlock({ cancelToken, startsAt, durationMin, type, tz 
       <button type="button" className="pa-outcome-row" onClick={onCopy}>{copied ? 'Скопировано ✓' : 'Скопировать ссылку'}</button>
       {canShare && <button type="button" className="pa-outcome-row" onClick={onShare}>Поделиться…</button>}
       {failed && (
-        <p style={{ fontSize: 12, color: 'var(--accent-red)', margin: '6px 0 0' }}>
+        <p style={{ fontSize: '0.75rem', color: 'var(--accent-red)', margin: '6px 0 0' }}>
           Не удалось скопировать — выделите ссылку и скопируйте вручную.
         </p>
       )}
-      <p style={{ fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.6, margin: '10px 0 0' }}>
+      <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', lineHeight: 1.6, margin: '10px 0 0' }}>
         По этой ссылке можно посмотреть время и отменить запись. Не пересылайте её другим.
       </p>
     </div>

@@ -58,7 +58,7 @@ export function BookingSlotsSection({ slots, tz, onTzChange, day, onDayChange, s
 
       <div>
         <div style={labelSt}>Время</div>
-        <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '0 0 8px' }}>
+        <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '0 0 8px' }}>
           {timeZoneCaption(tz, undefined, tr('твоему', 'вашему'))} <TimeZonePicker tz={tz} onChange={onTzChange} tr={tr} />
         </p>
         <SlotTimeGrid daySlots={days.get(day) ?? []} tz={tz} slot={slot} Pick={Pick} gridClass={paper ? 'slot-grid--paper' : 'pa-chips-line'} onPick={(s) => {
@@ -67,7 +67,7 @@ export function BookingSlotsSection({ slots, tz, onTzChange, day, onDayChange, s
           onSlotChange(s);
         }} />
         {slot && mskHintLabel(slot.startsAt, tz) && (
-          <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '8px 0 0' }}>
+          <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '8px 0 0' }}>
             {localTimeLabel(slot.startsAt, tz)} {mskHintLabel(slot.startsAt, tz)}
           </p>
         )}

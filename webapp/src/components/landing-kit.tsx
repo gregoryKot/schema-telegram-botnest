@@ -7,7 +7,7 @@
 type BtnVariant = 'primary' | 'ghost' | 'dark';
 type BtnSize = 'sm' | 'md' | 'lg';
 const BTN_PAD: Record<BtnSize, string> = { sm: '8px 18px', md: '13px 24px', lg: '15px 30px' };
-const BTN_FS:  Record<BtnSize, number> = { sm: 13, md: 14, lg: 15 };
+const BTN_FS:  Record<BtnSize, string> = { sm: '0.8125rem', md: '0.875rem', lg: '0.9375rem' };
 
 export function Btn({
   children, variant = 'primary', size = 'md',

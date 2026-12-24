@@ -17,8 +17,8 @@ export function Doc({ children }: { children: ReactNode }) {
 export function Chapter({ n, title, id, children }: { n: string; title: string; id?: string; children: ReactNode }) {
   return (
     <section id={chapterId(n, id)} className="lg-chapter">
-      <h2 className="lg-h2" style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 400, color: 'var(--text)', margin: '0 0 20px', letterSpacing: '-.01em', paddingBottom: 12, borderBottom: '1px solid var(--line)' }}>
-        <span style={{ color: 'var(--accent)', marginRight: 10, fontSize: 14, fontFamily: 'inherit', fontStyle: 'normal' }}>{n}.</span>{title}
+      <h2 className="lg-h2" style={{ fontFamily: 'var(--serif)', fontSize: '1.375rem', fontWeight: 400, color: 'var(--text)', margin: '0 0 20px', letterSpacing: '-.01em', paddingBottom: 12, borderBottom: '1px solid var(--line)' }}>
+        <span style={{ color: 'var(--accent)', marginRight: 10, fontSize: '0.875rem', fontFamily: 'inherit', fontStyle: 'normal' }}>{n}.</span>{title}
       </h2>
       <div className="u-col12">{children}</div>
     </section>
@@ -26,14 +26,14 @@ export function Chapter({ n, title, id, children }: { n: string; title: string; 
 }
 
 export function P({ children }: { children: ReactNode }) {
-  return <p style={{ fontSize: 15, color: 'var(--text-sub)', lineHeight: 1.8, margin: 0 }}>{children}</p>;
+  return <p style={{ fontSize: '0.9375rem', color: 'var(--text-sub)', lineHeight: 1.8, margin: 0 }}>{children}</p>;
 }
 
 export function Ul({ items }: { items: string[] }) {
   return (
     <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
       {items.map((item, i) => (
-        <li key={i} style={{ fontSize: 15, color: 'var(--text-sub)', lineHeight: 1.7 }}>{item}</li>
+        <li key={i} style={{ fontSize: '0.9375rem', color: 'var(--text-sub)', lineHeight: 1.7 }}>{item}</li>
       ))}
     </ul>
   );
@@ -49,8 +49,8 @@ export function Table({ rows }: { rows: [string, string][] }) {
         <div key={i} data-testid="legal-table-row" style={{
           display: 'grid', gridTemplateColumns: TABLE_ROW_COLUMNS, columnGap: 16, borderTop: '1px solid var(--paper-sunk)',
         }}>
-          <div style={{ ...cellWrap, fontSize: 13, fontWeight: 600, color: 'var(--text-faint)' }}>{label}</div>
-          <div style={{ ...cellWrap, fontSize: 14, color: 'var(--text-sub)', lineHeight: 1.6 }}>{value}</div>
+          <div style={{ ...cellWrap, fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-faint)' }}>{label}</div>
+          <div style={{ ...cellWrap, fontSize: '0.875rem', color: 'var(--text-sub)', lineHeight: 1.6 }}>{value}</div>
         </div>
       ))}
     </div>

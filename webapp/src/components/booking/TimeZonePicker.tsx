@@ -3,7 +3,7 @@ import { TIME_ZONE_OPTIONS } from '../../../../shared/src/utils/timeZoneNames';
 import { VY, type Tr } from './slotsCopy';
 
 const linkSt: React.CSSProperties = {
-  background: 'none', border: 'none', padding: 0, fontSize: 12,
+  background: 'none', border: 'none', padding: 0, fontSize: '0.75rem',
   color: 'var(--text-faint)', textDecoration: 'underline', cursor: 'pointer', fontFamily: 'inherit',
 };
 /** Зона ≥44 без смены вида; вниз не дальше 8px (отступ абзаца) — чипы времени не перекрыты, остальное вверх. */
@@ -25,13 +25,13 @@ export function TimeZonePicker({ tz, onChange, tr = VY }: { tz: string; onChange
   }
 
   return (
-    <label style={{ display: 'inline-flex', flexDirection: 'column', gap: 4, fontSize: 12, color: 'var(--text-faint)' }}>
+    <label style={{ display: 'inline-flex', flexDirection: 'column', gap: 4, fontSize: '0.75rem', color: 'var(--text-faint)' }}>
       Часовой пояс
       <select
         value={tz}
         onChange={(e) => onChange(e.target.value)}
         style={{
-          minHeight: 44, padding: '8px 10px', fontSize: 14, fontFamily: 'inherit',
+          minHeight: 44, padding: '8px 10px', fontSize: '0.875rem', fontFamily: 'inherit',
           borderRadius: 'var(--r-12)', border: '1.5px solid var(--line-strong)',
           background: 'var(--bg)', color: 'var(--text)',
         }}
