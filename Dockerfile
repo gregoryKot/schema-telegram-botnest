@@ -51,6 +51,8 @@ COPY . .
 RUN date -u +%Y-%m-%dT%H:%M:%SZ > BUILD_INFO
 RUN npx prisma generate
 RUN npm run build
+# Собранное загружается из dist: shared/ и deploy/ на месте, иначе падает сборка, а не прод.
+RUN node -e "require('./dist/src/infra/s3-sigv4'); require('./dist/src/free-text/free-text-reply')"
 
 # Build webapp (website) — output → webapp/dist/ → served at /
 # VITE_BOT_USERNAME is baked into the bundle so the Telegram Login Widget works
@@ -90,8 +92,8 @@ COPY --from=build --chown=node:node /app/assets ./assets
 COPY --from=build --chown=node:node /app/BUILD_INFO ./
 # Front + страница техработ (dependency-free) — держат порт 3000 всю жизнь
 # контейнера. См. deploy/front-server.mjs, deploy/entrypoint.mjs и CMD ниже.
-# Там же deploy/s3-sign.cjs — подпись S3: её берут и dist/infra/s3-sigv4.js
-# (require ../../deploy/), и scripts/s3-api.sh.
+# Там же deploy/s3-sign.cjs — подпись S3: её берут и dist/src/infra/s3-sigv4.js
+# (путь от корня приложения), и scripts/s3-api.sh.
 COPY --from=build --chown=node:node /app/deploy ./deploy
 # Скрипты бэкапа/восстановления: планировщик в deploy/ запускает backup-upload.sh,
 # restore-backup.sh нужен владельцу при аварии (оба читают deploy/pg-url-env.cjs).

@@ -1,12 +1,12 @@
 // Точка входа ротации ENCRYPTION_KEY: `npm run rotate-encryption`, в прод-образе —
-// `node dist/cli/rotate-encryption-key.js` (nest build кладёт src/cli в dist,
+// `node dist/src/cli/rotate-encryption-key.js` (nest build кладёт src/cli в dist/src,
 // ts-node в образе нет — npm prune --production).
 //
 // Порядок (CLAUDE.md → «Ротация ENCRYPTION_KEY»):
 //   1. новый ключ: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 //   2. Amvera: ENCRYPTION_KEY_OLD = <прежний ENCRYPTION_KEY>, ENCRYPTION_KEY = <новый>,
 //      перезапуск — оба ключа активны.
-//   3. в контейнере: node dist/cli/rotate-encryption-key.js
+//   3. в контейнере: node dist/src/cli/rotate-encryption-key.js
 //      Скрипт обходит каждую зашифрованную колонку, расшифровывает любым
 //      известным ключом и пишет шифротекст ТЕКУЩИМ. Код выхода 1 и строка
 //      «НЕ ротировано: […]» — часть данных ещё под старым ключом.

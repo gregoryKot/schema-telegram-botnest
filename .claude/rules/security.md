@@ -91,7 +91,7 @@ paths:
 1. Сгенерить новый ключ: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
 2. В Amvera env: `ENCRYPTION_KEY_OLD = <старый>`, `ENCRYPTION_KEY = <новый>`. Restart.
 3. Запустить ротацию в контейнере приложения (там уже оба ключа):
-   `node dist/cli/rotate-encryption-key.js` (локально после `npm run build` —
+   `node dist/src/cli/rotate-encryption-key.js` (локально после `npm run build` —
    `npm run rotate-encryption`). Скрипт обходит все зашифрованные колонки
    (`src/cli/rotate-encryption/targets.ts`) и пишет шифротекст текущим ключом;
    идёт на живом приложении — строку, изменённую за время ротации, не затирает.
