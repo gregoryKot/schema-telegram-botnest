@@ -130,6 +130,7 @@ describe('LandingPage — цена по стране посетителя', () =
   it.each([
     ['Europe/Moscow', RUB(4000)],
     ['Asia/Almaty', RUB(4000)],
+    ['Europe/Kyiv', RUB(4000)],
     ['Asia/Jerusalem', '200 ₪'],
     ['Europe/Berlin', '65 €'],
     ['America/New_York', '70 $'],
