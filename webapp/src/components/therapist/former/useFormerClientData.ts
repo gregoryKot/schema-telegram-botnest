@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useAsyncData } from '../../../hooks/useAsyncData';
+import { useReportedData } from '../../../hooks/useAsyncData';
 import { api } from '../../../api';
 import type { UserId } from '../../../../../shared/src/userId';
 import type { TherapistNotesPage } from '../../../../../shared/src/therapy/notesPage';
@@ -26,7 +26,7 @@ export function useFormerClientData(clientId: UserId): { data: FormerDataState; 
     ]);
     return { notes, concept, maps, plan, path: path.path };
   }, [clientId]);
-  const { data, failed, retry } = useAsyncData<FormerData | null>(fetcher, null, clientId);
+  const { data, failed, retry } = useReportedData<FormerData | null>('therapist.formerClient', fetcher, null, clientId);
   const state: FormerDataState = failed ? { state: 'failed' } : data ? { state: 'ready', data } : { state: 'loading' };
   return { data: state, retry: () => void retry() };
 }

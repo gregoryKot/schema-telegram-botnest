@@ -44,6 +44,23 @@ const KNOWN: Readonly<Record<string, ClientErrorSection>> = {
   // 'today' — в момент флаша человек на главном экране; упавшие источники видны в тексте.
   'appshell.bootstrap': 'today', // webapp/src/components/appShell/useBootstrapLoad.ts
   'therapist.clients': 'cabinet', // оба TherapistClientSheet.tsx — сбой загрузки ростера
+  // Сбои загрузки экранов (useReportedData, webapp/src/hooks/useAsyncData.ts).
+  therapist: 'cabinet',
+  'therapist.sessionWork': 'cabinet',
+  'therapist.earlyNote': 'cabinet',
+  'therapist.formerClients': 'cabinet',
+  'therapist.formerClient': 'cabinet',
+  'therapist.copingMark': 'cabinet',
+  'therapist.guideMarks': 'cabinet',
+  'modeMap.childhood': 'cabinet',
+  'modeMap.concept': 'cabinet',
+  'modeMap.conceptSource': 'cabinet',
+  'booking.client': 'booking',
+  'diary.activeSchemas': 'diary',
+  'tracker.backfill': 'today',
+  'therapy.signal': 'today',
+  'childhoodWheel.saved': 'practice',
+  settings: 'profile',
   addressForm: 'profile', // shared/src/settings/useAddressFormChoice.ts, оба AddressFormPicker.tsx
   tracker: 'today', // webapp/src/components/TrackerOverlay.tsx — сбой сохранения оценки (не-сетевой)
   // Сбой отправки заявки на запись (инцидент 2026-09-13): сервер видит только

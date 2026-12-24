@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useAsyncData } from '../../hooks/useAsyncData';
+import { useReportedData } from '../../hooks/useAsyncData';
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { api } from '../../api';
 import type { HealthyAdultPhrase, HealthyAdultPoolStatus } from '../../api';
@@ -24,7 +24,7 @@ export function HealthyAdultImport({
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState<string | null>(null);
   const fetcher = useCallback(() => api.adminPhrasePoolStatus(adminKey), [adminKey]);
-  const { data: status, failed: statusFailed, reload, retry } = useAsyncData<HealthyAdultPoolStatus | null>(fetcher, null, adminKey);
+  const { data: status, failed: statusFailed, reload, retry } = useReportedData<HealthyAdultPoolStatus | null>('admin.healthyAdult', fetcher, null, adminKey);
 
   const lineCount = draft.split('\n').filter((l) => l.trim() !== '').length;
 

@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useAsyncData } from '../../hooks/useAsyncData';
+import { useReportedData } from '../../hooks/useAsyncData';
 import { api, type ClientBookingOverview } from '../../api';
 import { retryOnce } from '../../../../shared/src/booking/retryOnce';
 
@@ -12,6 +12,6 @@ const fetchOverview = () => retryOnce(api.getClientBooking);
  * `reload` — после новой записи, чтобы «Ближайшая сессия» взялась из брони.
  */
 export function useClientBooking(): { overview: ClientBookingOverview | null; reload: () => void } {
-  const { data, failed, reload } = useAsyncData<ClientBookingOverview | null>(fetchOverview, null);
+  const { data, failed, reload } = useReportedData<ClientBookingOverview | null>('booking.client', fetchOverview, null);
   return { overview: failed ? null : data, reload: useCallback(() => void reload(), [reload]) };
 }

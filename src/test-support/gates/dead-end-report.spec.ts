@@ -337,4 +337,64 @@ describe('check-dead-end-report.mjs', () => {
     );
     expect(res.status).toBe(0);
   });
+
+  it('failed из useAsyncData — исход: без классификации красный, отчёт с throw в загрузчике — зелёный', () => {
+    const screen = (catchBody: string, read: string) =>
+      [
+        'export function useX() {',
+        `  const fetcher = useCallback(() => api.load().catch((e) => { ${catchBody} }), []);`,
+        read,
+        '}',
+        '',
+      ].join('\n');
+    const file = 'webapp/src/pages/useX.ts';
+    const entry = (name: string) => ({
+      [`${file}::${name}`]: { status: 'reports' },
+    });
+    const good = "reportClientError({ message: 'x' }); throw e;";
+    const reads = [
+      ['failed', '  const { data, failed } = useAsyncData<T>(fetcher, null);'],
+      ['lost', '  const { failed: lost } = useAsyncData(fetcher, null);'],
+      ['q.failed', '  const q = useAsyncData(fetcher, null); use(q.failed);'],
+    ];
+    for (const [name, read] of reads) {
+      const none = run({ [file]: screen(good, read) }, {});
+      expect(none.stderr).toContain(
+        `${file}::${name} (L3): сбой из useAsyncData без классификации`,
+      );
+      expect(run({ [file]: screen(good, read) }, entry(name)).status).toBe(0);
+      const silent = run({ [file]: screen('throw e;', read) }, entry(name));
+      expect(silent.stderr).toContain('отчёта наверх нет');
+    }
+  });
+
+  it('отчёт соседнего загрузчика того же файла не засчитывается', () => {
+    const file = 'webapp/src/pages/useX.ts';
+    const src = [
+      'export function useX() {',
+      "  const loud = useCallback(() => a().catch((e) => { reportClientError({ message: 'x' }); throw e; }), []);",
+      '  const quiet = useCallback(() => b(), []);',
+      '  const { failed } = useAsyncData(quiet, null);',
+      '}',
+      '',
+    ].join('\n');
+    const res = run(
+      { [file]: src },
+      { [`${file}::failed`]: { status: 'reports' } },
+    );
+    expect(res.stderr).toContain('отчёта наверх нет');
+  });
+
+  it('контроль: useAsyncData без чтения failed и useReportedData — не исход', () => {
+    const src = [
+      'export function useX() {',
+      '  const { data } = useAsyncData(fetcher, null);',
+      "  const { failed } = useReportedData('x', fetcher, null);",
+      '}',
+      '',
+    ].join('\n');
+    const res = run({ 'webapp/src/pages/useX.ts': src }, {});
+    expect(res.stderr).toBe('');
+    expect(res.status).toBe(0);
+  });
 });

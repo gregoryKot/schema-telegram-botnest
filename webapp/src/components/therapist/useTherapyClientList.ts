@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { api, type TherapyClientSummary } from '../../api';
-import { idle, useAsyncData } from '../../hooks/useAsyncData';
+import { idle, useReportedData } from '../../hooks/useAsyncData';
 
 /**
  * Клиенты терапевта для выбора из справочника («В план», «Про клиента»): undefined — грузится,
@@ -8,6 +8,6 @@ import { idle, useAsyncData } from '../../hooks/useAsyncData';
  */
 export function useTherapyClientList(skip = false): TherapyClientSummary[] | null | undefined {
   const fetcher = useCallback(async (): Promise<TherapyClientSummary[]> => (skip ? idle() : api.getTherapyClients()), [skip]);
-  const { data, failed } = useAsyncData<TherapyClientSummary[] | undefined>(fetcher, undefined);
+  const { data, failed } = useReportedData<TherapyClientSummary[] | undefined>('therapist.clients', fetcher, undefined);
   return failed ? null : data;
 }
