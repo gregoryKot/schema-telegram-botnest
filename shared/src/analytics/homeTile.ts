@@ -17,12 +17,6 @@ export const DIARY_QUICK_SAVE_EVENT = 'diary_quick_save';
 
 export type DiaryQuickTag = 'thought' | 'schema' | 'mode' | 'gratitude';
 
-export interface DiaryQuickSaveMeta {
-  tag: DiaryQuickTag;
-  /** true — запись ушла через «Заполнить подробно» (старый мастер). */
-  detailed: boolean;
-}
-
 // «Что дальше» после трекера и быстрой записи дневника: переход по предложенному шагу.
 // meta { from, to }. Парный реестр — NEXT_STEP_* в src/analytics/home-events.constants.ts.
 export const DONE_NEXT_STEP_EVENT = 'done_next_step';

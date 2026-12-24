@@ -12,4 +12,3 @@ export const ONE_TAP_OUTCOMES = [
   /** Сервер не принял токен окна: подделка, просрочка, чужой client id, нет nonce. */
   'rejected',
 ] as const;
-export type OneTapOutcome = (typeof ONE_TAP_OUTCOMES)[number];

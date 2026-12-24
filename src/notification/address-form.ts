@@ -6,8 +6,6 @@
 export const ADDRESS_FORMS = ['ty', 'vy'] as const;
 export type AddressForm = (typeof ADDRESS_FORMS)[number];
 
-export const DEFAULT_ADDRESS_FORM: AddressForm = 'ty';
-
 export function normalizeAddressForm(value: unknown): AddressForm {
   return value === 'vy' ? 'vy' : 'ty';
 }

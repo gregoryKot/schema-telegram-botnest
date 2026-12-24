@@ -65,7 +65,7 @@ function initialState(): { step: CaseQuickStep; fields: CaseQuickFields } {
  * только разметка. Старый useCaseFlowState остался мини-аппу.
  *
  * Инвариант «Своё…»: непустой bodyOwn/impulseOwn = «своё выбрано», id `*_own`
- * в выборе поддерживает эффект ниже (как useCaseOwnSync старого потока), а не
+ * в выборе поддерживает эффект ниже, а не
  * экран — иначе набранное «своё» молча пропало бы из итога.
  */
 export function useCaseQuickFlow(

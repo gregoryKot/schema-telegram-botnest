@@ -1,10 +1,8 @@
 // Фабрики фигур диаграммы: из карточки режима или схемы делают DiagramNode с
 // высотой под текст (координаты ставит раскладка).
-import { MODE_GROUPS } from '../../../schemaTherapy/schemaTherapyData';
 import type { GraphModeCard, GraphSchemaCard } from '../conceptGraphTypes';
 import {
   COPING_KIND_LABEL,
-  groupIdsOfLane,
   type ConceptLane,
   type CopingKind,
 } from '../modeLanes';
@@ -31,13 +29,6 @@ export function shapeOf(lane: ConceptLane, kind?: CopingKind): DiagramShape {
   if (lane === 'critic') return 'octagon';
   if (lane === 'coping') return (kind && COPING_SHAPE[kind]) || 'rounded';
   return 'rounded';
-}
-
-/** Цвет группы режимов клетки; у копингов групп три, поэтому нейтральный. */
-export function laneColor(lane: ConceptLane): string {
-  if (lane === 'coping') return 'var(--text-sub)';
-  const group = MODE_GROUPS.find((g) => g.id === groupIdsOfLane(lane)[0]);
-  return group?.color ?? 'var(--text-sub)';
 }
 
 const base = { x: 0, y: 0 } as const;

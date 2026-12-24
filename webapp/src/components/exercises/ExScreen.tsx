@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { pressable } from '../../utils/a11y';
 // Порядок импортов держит общий чанк TherapyCaution: его CSS идёт до index.css (docs/open/frontend-ux.md).
 import { TherapyCaution } from '../therapy/TherapyCaution';
 import { useExBackLabel } from './exBackLabel';
@@ -100,35 +99,6 @@ export function ExScreenSkeleton({ onBack, hue, spread }: { onBack: () => void; 
           <aside className="ex2-aside ex2-skel-aside"><SkeletonCard height={180} /></aside>
         </div>
       )}
-    </div>
-  );
-}
-
-// ── Steps bar ────────────────────────────────────────────────────────────────
-interface StepsBarProps {
-  steps: string[];
-  current: number;
-  completed: number[];
-  onJump?: (i: number) => void;
-}
-
-export function StepsBar({ steps, current, completed, onJump }: StepsBarProps) {
-  return (
-    <div className="ex2-steps">
-      {steps.map((s, i) => {
-        const done = completed.includes(i);
-        const active = current === i;
-        return (
-          <div
-            key={i}
-            className={'ex2-step' + (active ? ' is-active' : done ? ' is-done' : '')}
-            {...pressable(() => (done || active) && onJump?.(i))}
-          >
-            <span className="ex2-step-n">{String(i + 1).padStart(2, '0')}</span>
-            <span>{s}</span>
-          </div>
-        );
-      })}
     </div>
   );
 }

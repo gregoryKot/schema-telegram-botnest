@@ -35,7 +35,6 @@ export const DIARY_QUICK_TAGS = [
   'mode',
   'gratitude',
 ] as const;
-export type DiaryQuickTag = (typeof DIARY_QUICK_TAGS)[number];
 
 export const HOME_TILES = [
   'tracker',
@@ -46,9 +45,6 @@ export const HOME_TILES = [
   'feed_all', // с 2026-11-05 не шлётся: ленты дня на главной нет; оставлен ради старых записей
   'selfmap', // знак «Карты себя» в шапке
 ] as const;
-export type HomeTile = (typeof HOME_TILES)[number];
 
 export const NEXT_STEP_FROM = ['tracker', 'diary'] as const;
 export const NEXT_STEP_TO = ['case', 'practice', 'mode', 'schema'] as const;
-export type NextStepFrom = (typeof NEXT_STEP_FROM)[number];
-export type NextStepTo = (typeof NEXT_STEP_TO)[number];
