@@ -1028,7 +1028,7 @@ html[data-reduce-motion="1"] .spinner { animation: spinner-pulse 1.6s ease-in-ou
   content: ''; position: absolute; inset: 4px -6px; border: 2px solid var(--accent); border-radius: var(--r-6); pointer-events: none;
 }
 /* Инпуты уже получают box-shadow при focus – outline не нужен */
-input:focus-visible,
+input:not([type="checkbox"], [type="radio"], [type="range"]):focus-visible,
 textarea:focus-visible {
   outline: none;
 }
