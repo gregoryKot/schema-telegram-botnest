@@ -15,8 +15,12 @@ import { selfCheckState } from '../infra/self-check/state';
 import { builtAt } from '../utils/build-info';
 import { PROCESS_STARTED_AT_MS } from './health-report';
 import { STARTUP_ENV } from '../telegram/start-launch-env';
+import { DbPingService } from './db-ping.service';
 
 const mockBuiltAt = builtAt as jest.Mock;
+
+const healthController = (prisma: unknown) =>
+  new HealthController(new DbPingService(prisma as PrismaService));
 
 describe('HealthController', () => {
   beforeEach(() => {
@@ -37,7 +41,7 @@ describe('HealthController', () => {
     const prisma = {
       $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }]),
     };
-    const controller = new HealthController(prisma as unknown as PrismaService);
+    const controller = healthController(prisma);
     await expect(controller.check()).resolves.toEqual({
       status: 'ok',
       db: 'up',
@@ -59,7 +63,7 @@ describe('HealthController', () => {
     const prisma = {
       $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }]),
     };
-    const controller = new HealthController(prisma as unknown as PrismaService);
+    const controller = healthController(prisma);
     await expect(controller.check()).resolves.toEqual({
       status: 'ok',
       db: 'up',
@@ -94,7 +98,7 @@ describe('HealthController', () => {
       ],
       1_700_000_000_000,
     );
-    const controller = new HealthController(prisma as unknown as PrismaService);
+    const controller = healthController(prisma);
     const res = await controller.check();
     expect(res.selfCheck.failed).toEqual(['caldav']);
     expect(res.selfCheck.ranAt).toBe(new Date(1_700_000_000_000).toISOString());
@@ -127,7 +131,7 @@ describe('HealthController', () => {
       ],
       1_700_000_000_000,
     );
-    const controller = new HealthController(prisma as unknown as PrismaService);
+    const controller = healthController(prisma);
     const res = await controller.check();
     expect(res.selfCheck.failed).toEqual([]);
   });
@@ -139,8 +143,7 @@ describe('HealthController', () => {
     const prisma = {
       $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }]),
     };
-    const check = () =>
-      new HealthController(prisma as unknown as PrismaService).check();
+    const check = () => healthController(prisma).check();
 
     beforeEach(() => {
       jest.useFakeTimers().setSystemTime(NOW);
@@ -177,8 +180,7 @@ describe('HealthController', () => {
     const prisma = {
       $queryRaw: jest.fn().mockResolvedValue([{ '?column?': 1 }]),
     };
-    const check = () =>
-      new HealthController(prisma as unknown as PrismaService).check();
+    const check = () => healthController(prisma).check();
     const saved = {
       launch: process.env[STARTUP_ENV.launch],
       crashes: process.env[STARTUP_ENV.crashes],
@@ -235,7 +237,7 @@ describe('HealthController', () => {
     const prisma = {
       $queryRaw: jest.fn().mockRejectedValue(new Error('connection refused')),
     };
-    const controller = new HealthController(prisma as unknown as PrismaService);
+    const controller = healthController(prisma);
     await expect(controller.check()).rejects.toThrow(
       ServiceUnavailableException,
     );

@@ -10,6 +10,7 @@ import {
 import { ClientConceptController } from './client-concept.controller';
 import type { AuthRequest } from '../api/request-utils';
 import { NoActiveRelationError } from './therapy-errors';
+import { ConceptCaseworkService } from './concept-casework.service';
 
 function makeController(
   opts: { role?: string; relation?: boolean; shared?: Date | null } = {},
@@ -52,8 +53,7 @@ function makeController(
     getUserRole: jest.fn().mockResolvedValue(opts.role ?? 'THERAPIST'),
   };
   const ctrl = new ClientConceptController(
-    prisma as never,
-    relations as never,
+    new ConceptCaseworkService(prisma as never, relations as never),
     account as never,
   );
   return { ctrl, prisma, relations };

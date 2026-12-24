@@ -14,11 +14,9 @@ import { BotService } from '../bot/bot.service';
 import { AccountService } from '../bot/account.service';
 import { ProfileService } from '../bot/profile.service';
 import { TelegramAuthGuard } from './telegram-auth.guard';
-import { PrismaService } from '../prisma/prisma.service';
-import { Prisma } from '@prisma/client';
+import { UserFlagsService } from './user-flags.service';
 import { TelegramScheduleService } from '../telegram/telegram.schedule.service';
 import { UpdateNameDto, InitDto, AcceptDisclaimerDto } from './dto/misc.dto';
-import { FLAG_FIELDS } from './flag-fields';
 
 interface AuthRequest extends Request {
   telegramFirstName?: string;
@@ -41,7 +39,7 @@ export class ApiController {
     private readonly botService: BotService,
     private readonly accountService: AccountService,
     private readonly profileService: ProfileService,
-    private readonly prisma: PrismaService,
+    private readonly userFlags: UserFlagsService,
     private readonly scheduleService: TelegramScheduleService,
   ) {}
 
@@ -49,21 +47,9 @@ export class ApiController {
 
   // ─── Typed UI flags ────────────────────────────────────────────────────────
 
-  // Флаги для GET: реестр плюс therapistMode (его ставит сервер из role).
-  private readonly FLAG_FIELDS_READ = [
-    ...FLAG_FIELDS,
-    'therapistMode',
-  ] as const;
-
   @Get('user-flags')
   async getUserFlags(@Req() req: AuthRequest) {
-    const select: Prisma.UserSelect = {};
-    for (const f of this.FLAG_FIELDS_READ) select[f] = true;
-    const u = await this.prisma.user.findUnique({
-      where: { id: uid(req) },
-      select,
-    });
-    return u ?? {};
+    return this.userFlags.read(uid(req));
   }
 
   @Get('profile')
