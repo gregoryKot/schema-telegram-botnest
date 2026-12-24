@@ -17,7 +17,6 @@ const GATE_IDS: CaseGateId[] = [
   'ok',
 ];
 
-
 describe('CASE_BODY_CHIPS — восемь ворот', () => {
   it('заполнены ровно все восемь ворот', () => {
     expect(Object.keys(CASE_BODY_CHIPS).sort()).toEqual([...GATE_IDS].sort());

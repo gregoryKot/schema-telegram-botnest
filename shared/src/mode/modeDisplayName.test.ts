@@ -7,10 +7,7 @@
  * назвал «Стеной».
  */
 import { describe, it, expect } from 'vitest';
-import {
-  modeDisplayName,
-  modeClinicalName,
-} from './modeDisplayName';
+import { modeDisplayName, modeClinicalName } from './modeDisplayName';
 import { getModeById } from '../schemaTherapy/schemaTherapyData';
 
 const canonical = (id: string) => getModeById(id)?.name;

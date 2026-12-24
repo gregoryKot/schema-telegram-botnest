@@ -4,10 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyModeLink } from './modeLinks';
 import { emptySchemaLink } from './schemaLinks';
-import {
-  journalFromName,
-  techniqueJournal,
-} from './techniqueJournal';
+import { journalFromName, techniqueJournal } from './techniqueJournal';
 
 const mark = (techniqueId: string, day: string) => ({ techniqueId, day });
 

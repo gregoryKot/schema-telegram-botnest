@@ -3,12 +3,8 @@
 // (правило №4 CLAUDE.md — денормализованное соответствие проверяется
 // тестом-сверкой).
 import { describe, it, expect } from 'vitest';
-import {
-  CASE_IMPULSES,
-  IMPULSE_SECOND_DOOR,
-} from './caseImpulses';
+import { CASE_IMPULSES, IMPULSE_SECOND_DOOR } from './caseImpulses';
 import { ALL_TEST_MODE_IDS, findTestGroupByModeId } from '../mode/modeTest';
-
 
 describe('CASE_IMPULSES', () => {
   it('восемь чипов, последний — «Своё…» с id impulse_own', () => {
