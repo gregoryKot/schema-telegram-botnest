@@ -1,6 +1,5 @@
-// e2e SMOKE: остальные therapy-ручки (custom-modes delete, rename-client,
-// заявка, therapist-view, дневник и история клиента) — чужой терапевт и клиент
-// не читают и не меняют данные.
+// e2e-смок: остальные therapy-ручки (custom-modes, rename-client, заявка, view,
+// дневник и история) — чужой терапевт и клиент не читают и не меняют данные.
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
