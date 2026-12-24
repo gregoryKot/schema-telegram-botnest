@@ -1,6 +1,6 @@
 // Аналитика листа «Новое задание» в кабинете терапевта (правило №8): откуда взято назначенное
 // задание. Парный allow-list — src/analytics/cabinet-events.constants.ts, строка в /stats —
-// src/bot/task-assign-metrics.*. Текст задания и клиент в событие не попадают (правило №7).
+// src/stats/task-assign-metrics.*. Текст задания и клиент в событие не попадают (правило №7).
 export const TASK_ASSIGN_SOURCE_EVENT = 'task_assign_source';
 
 /**

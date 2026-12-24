@@ -1,5 +1,5 @@
 // Лист справочника «для клиента» (#1856): guide_client_context_open, meta { from, kind } — откуда открыли и что именно.
-// Клиента и записи в событии нет. Парный список фронта — shared/src/share/analyticsCabinetGuide.ts. Строка в /stats — src/bot/guide-client-context-metrics.ts.
+// Клиента и записи в событии нет. Парный список фронта — shared/src/share/analyticsCabinetGuide.ts. Строка в /stats — src/stats/guide-client-context-metrics.ts.
 //   from: concept — строка блока «В справочнике» во вкладке «Концептуализация»; guide_clients — клиент, найденный по имени в справочнике; plan_advice — строка блока «Справочник советует» во вкладке «План работы»; card_term — имя сущности в карточке клиента.
 //   kind: need / technique — лист потребности или техники; mode / schema / concern / note — открыт лист режима, схемы, запроса клиента или заметки «Для терапевта» про его режим или схему; all — «Весь справочник для …».
 // prettier-ignore

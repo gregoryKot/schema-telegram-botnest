@@ -47,7 +47,6 @@
 ## В работе
 
 ## Следующее
-- ⬜ **Комментарии ведут в старые пути `src/bot/…` после переноса метрик в `src/stats`** — `src/analytics/*.constants.ts`, `shared/`, `scripts/merge-json-ratchet-rules.mjs`, `docs/ENV.md` (полный список — `grep -rn "src/bot/" ` по именам из `src/stats`).
 - ⬜ **«Ближайшая сессия» клиента: поздний ответ затирает свежий** — `webapp/src/components/booking/useClientBooking.ts`: `reload` без защиты от опоздавшего ответа (чтение кода).
 - ⬜ **precheck: ложный красный jscpd без `npm ci` в корне** — `scripts/check-jscpd-ratchet.mjs` берёт jscpd через `npx` (в чистом worktree насчитал 664 против 594).
 - ⬜ **browser-smoke: сценарий `a11y-nested-sheet` разово красный** — `e2e-browser/`; доказательство: PR #2586 — упал один раз, на следующем коммите зелёный.

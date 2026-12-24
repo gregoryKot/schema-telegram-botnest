@@ -3,7 +3,7 @@
  * Отдельный файл — analytics.constants.ts упёрся в храповик размера (№10).
  *
  * Шлёт сайт константой SELF_MAP_LINK_EVENT, meta { to }. Санитайзер — src/api/analytics-meta.sanitize-self-map.ts,
- * блок /stats — src/bot/self-map-metrics.format.ts. weekly_repeat_queued — серверное, meta.kind mode|need.
+ * блок /stats — src/stats/self-map-metrics.format.ts. weekly_repeat_queued — серверное, meta.kind mode|need.
  */
 export const SELF_MAP_EVENTS = [
   'self_map_link',

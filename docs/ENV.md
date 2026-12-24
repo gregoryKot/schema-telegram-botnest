@@ -25,7 +25,7 @@
 адрес возврата OAuth обязан вести на канонический хост (сверка — `src/auth/oauth-redirect-config.ts`).
 
 На старте (`src/main.ts`) и в `/stats` (блок «Настройки: переменные») видно, что не задано
-или задано неверно — см. `src/infra/env-check-boot-log.ts` и `src/bot/env-check.format.ts`.
+или задано неверно — см. `src/infra/env-check-boot-log.ts` и `src/stats/env-check.format.ts`.
 В production отсутствие обязательной переменной или неверный формат — `logger.error`
 (уходит владельцу в DM через AlertLogger); вне production — `logger.warn`, приложение не
 падает (кроме `ENCRYPTION_KEY`/`DATABASE_URL` — они и раньше валили процесс на старте

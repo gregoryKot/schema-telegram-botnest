@@ -85,7 +85,7 @@
 - Новые алерты троттлятся, новые метрики видны в `/stats` человеческим языком?
 - Источник каждого счётчика воронки переживает переход человека на следующий
   шаг? (Тест схем: прогресс удаляется при завершении, результат — при повторном
-  прохождении, и «начали» по прогрессу дали «300%», `src/bot/ysq-funnel-metrics.ts`.)
+  прохождении, и «начали» по прогрессу дали «300%», `src/stats/ysq-funnel-metrics.ts`.)
 - Список непокрытого написан честно, с риском, а не пуст?
 
 Пустой список непокрытого — повод не радоваться, а перечитать шаг 1.
@@ -112,7 +112,7 @@
 | Элемент спрятан через `opacity: 0` и раскрывается только по `:hover` — на телефоне его нет, с клавиатуры он фокусируем, но невидим (аудит 2026-10: кнопка удаления доказательства) | `scripts/check-hover-only-reveal.mjs` — нужны два пути без hover: для пальца `@media (hover: none)`/`(pointer: coarse)` и для клавиатуры `:focus-within`/`:focus-visible` (класс состояния закрывает оба); без бейслайна, тест — `src/test-support/gates/hover-only-reveal.spec.ts` |
 | e2e-спек лежит в `test/`, а ни одна джоба CI его не запускает (аудит 2026-10-11: `exercise-delete-ownership`, `max-auth` не гонялись месяцами; jest с несколькими паттернами молча пропускает несовпавший) | `scripts/check-e2e-in-ci.mjs` — каждый `test/**/*.e2e-spec.ts` покрыт путём в шаге `jest-e2e`, и каждый путь в CI соответствует файлу; бейслайна нет |
 | Тихий отказ входа | `src/api/auth-failure.report.ts` + блок «Вход в мессенджере» в `/stats` |
-| Вход сайта в мессенджере не считался: блок смотрел путь мини-аппа в guard'е, а сайт меняет подпись на сессию в ручках обмена, чьи отказы шли только в журнал безопасности (находка 2026-11-08) | пара `messenger_launch` / `messenger_launch_failed` из ручек обмена `telegram/webapp` и `max/webapp` (`src/auth/exchange-failure.report.ts`: причина «устарела»/«не сошлась», строка на площадку+IP за 5 минут) + блок «Вход в мессенджере» (`src/bot/auth-health-metrics.service.ts`/`.format.ts`, разбор — `auth-health-rows.ts`) |
+| Вход сайта в мессенджере не считался: блок смотрел путь мини-аппа в guard'е, а сайт меняет подпись на сессию в ручках обмена, чьи отказы шли только в журнал безопасности (находка 2026-11-08) | пара `messenger_launch` / `messenger_launch_failed` из ручек обмена `telegram/webapp` и `max/webapp` (`src/auth/exchange-failure.report.ts`: причина «устарела»/«не сошлась», строка на площадку+IP за 5 минут) + блок «Вход в мессенджере» (`src/stats/auth-health-metrics.service.ts`/`.format.ts`, разбор — `auth-health-rows.ts`) |
 | Экран-тупик без отчёта наверх | `useAuthFailureReport` (`shared/`, оба фронта) |
 | Обвал сборки из-за чужой сети | `deploy/install-openssl.sh`, `deploy/install-pg-client.sh` (клиент Postgres 17: ретраи + зеркала, проверка версии; тем же скриптом клиент ставят джобы CI `migrations` и `backup-restore`) |
 | Молчаливая деградация merge-драйверов; бейслайн без атрибута в `.gitattributes` (до 2026-10 12 из 37 сводились текстово, `--check` смотрел только «атрибут → драйвер») | `setup-merge-drivers.mjs --check` (`scripts/merge-drivers-check.mjs`): драйвер у каждого `merge=`, строка у каждого `*-baseline.json`, протухшая строка красная; тест на реальном `.gitattributes` и настоящем `git merge` — `src/test-support/gates/merge-drivers.spec.ts` |
