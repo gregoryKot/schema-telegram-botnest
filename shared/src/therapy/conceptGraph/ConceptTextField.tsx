@@ -12,7 +12,7 @@ const fieldStyle = {
   background: 'var(--surface)',
   color: 'var(--text)',
   fontFamily: 'inherit',
-  fontSize: 14,
+  fontSize: '0.875rem',
   lineHeight: 1.5,
   resize: 'vertical',
 } as const;

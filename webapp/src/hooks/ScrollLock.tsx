@@ -6,7 +6,9 @@ import { useAnyDialogOpen } from '../../../shared/src/utils/dialogStack';
 function lockPageScroll(): () => void {
   const html = document.documentElement;
   const body = document.body;
-  const prev = { h: html.style.overflow, b: body.style.overflow, o: html.style.overscrollBehavior };
+  const prev = { h: html.style.overflow, b: body.style.overflow, o: html.style.overscrollBehavior, g: html.style.scrollbarGutter };
+  // Полоса занимает место (не накладная) — жёлоб держим только на время замка, иначе страница дёргается вбок.
+  if (window.innerWidth > html.clientWidth) html.style.scrollbarGutter = 'stable';
   html.style.overflow = 'hidden';
   body.style.overflow = 'hidden';
   html.style.overscrollBehavior = 'none';
@@ -14,6 +16,7 @@ function lockPageScroll(): () => void {
     html.style.overflow = prev.h;
     body.style.overflow = prev.b;
     html.style.overscrollBehavior = prev.o;
+    html.style.scrollbarGutter = prev.g;
   };
 }
 

@@ -1,28 +1,25 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef } from 'react';
+import { useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError, type ModeMapFull } from '../../api';
 import { Skeleton } from '../Skeleton';
+import { PaperAlert } from '../paper/PaperAlert';
 import { ModeMapReadOnly } from '../ModeMapViewer';
 import { OpenMapHead } from './MapSheets';
 import { useCanvasTop } from './useCanvasTop';
 import { useTr } from '../../utils/addressForm';
 
-// Открытая карта в телефонном списке: грузится целиком только по тапу, только для чтения.
-export function LoadFailed() {
+// Открытая карта телефонного списка: грузится по тапу, только для чтения.
+export function LoadFailed({ onRetry }: { onRetry: () => void }) {
   const tr = useTr();
-  return <p role="alert" className="mmd-phone-note is-err">Не получилось загрузить карты. {tr('Обнови страницу.', 'Обновите страницу.')}</p>;
+  return <PaperAlert title="Карты не загрузились." text={tr('Проверь связь и нажми «Повторить».', 'Проверьте связь и нажмите «Повторить».')} onRetry={onRetry} />;
 }
 
 export function PhoneMapLoader({ mapId, onBack }: { mapId: number; onBack: () => void }) {
-  const [map, setMap] = useState<ModeMapFull | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    api.getModeMap(mapId)
-      .then(m => { if (alive) setMap(m); })
-      .catch((e: unknown) => { if (!alive) return; setFailed(true); reportClientError({ message: 'mode map phone list: open failed', section: 'modeMap.phoneList', error: e }); });
-    return () => { alive = false; };
-  }, [mapId]);
-  if (failed) return <div><button type="button" className="mmd-phone-back" onClick={onBack}>← Все карты</button><LoadFailed /></div>;
+  const fetcher = useCallback(() => api.getModeMap(mapId).catch((e: unknown) => {
+    reportClientError({ message: 'mode map phone list: open failed', section: 'modeMap.phoneList', error: e }); throw e;
+  }), [mapId]);
+  const { data: map, failed, retry } = useAsyncData<ModeMapFull | null>(fetcher, null);
+  if (failed) return <div><button type="button" className="mmd-phone-back" onClick={onBack}>← Все карты</button><LoadFailed onRetry={() => void retry()} /></div>;
   if (!map) return <div className="mm2-fill" aria-hidden><Skeleton height={320} radius={16} /></div>;
   return <PhoneMapView map={map} onBack={onBack} />;
 }

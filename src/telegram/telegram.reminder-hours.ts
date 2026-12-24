@@ -4,7 +4,7 @@
 // 0–23 (UpdateSettingsDto), бот — только то, что нарисовал сам: подделанный
 // callback_data (24, 99) иначе сломал бы планирование уже после сохранения.
 import { Markup } from 'telegraf';
-import { pad } from './telegram.settings.view';
+import { pad } from '../utils/pad';
 
 export const REMINDER_HOURS: readonly number[] = [
   8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,

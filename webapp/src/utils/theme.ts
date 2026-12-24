@@ -1,4 +1,4 @@
-import { readLocal, removeLocal, writeLocal } from '../../../shared/src/utils/safeLocalStorage';
+import { readLocal, writeLocal } from '../../../shared/src/utils/safeLocalStorage';
 import { paintChromeColor } from '../host/chromeColor';
 
 export type Theme = 'dark' | 'light';
@@ -39,15 +39,3 @@ export function applyTheme(theme: Theme) {
 export const applyCabinetLightTheme = () => paintTheme('light');
 
 export const paintSystemTheme = (): Theme => { const t = detectTheme(); paintTheme(t); return t; }; // без записи в localStorage
-
-export function toggleTheme(): Theme {
-  const next = getTheme() === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
-  return next;
-}
-
-/** Clear manual selection and apply system theme */
-export function resetToSystemTheme(): Theme {
-  removeLocal(KEY);
-  return paintSystemTheme();
-}

@@ -53,6 +53,15 @@ describe('SaveRatingDto', () => {
     void date;
     await expect(errorsFor(SaveRatingDto, rest)).resolves.toEqual([]);
   });
+
+  it.each(['', '2026-02-30', '2026-07-14T00:00:00'])(
+    'date «%s» — не календарный день: отказ до базы',
+    async (date) => {
+      await expect(
+        errorsFor(SaveRatingDto, { ...VALID, date }),
+      ).resolves.toContain('date');
+    },
+  );
 });
 
 describe('YsqProgressDto / YsqResultDto', () => {

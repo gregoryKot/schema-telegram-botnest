@@ -64,7 +64,7 @@ export function mapQuoteGrams(): Set<string> {
 }
 
 type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null;
+export const isObj = (v: unknown): v is Obj => !!v && typeof v === 'object';
 const isEntry = (v: unknown): v is Obj =>
   isObj(v) && !Array.isArray(v) && typeof v.sources === 'string';
 

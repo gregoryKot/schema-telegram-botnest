@@ -1,5 +1,6 @@
 // Данные экрана «Мои паттерны»: профиль, последний результат YSQ, прогресс теста, число карт режимов от терапевта и сохранение ручных выборов.
 import { useEffect, useState } from 'react';
+import { useMyMapCount } from './useMyMapCount';
 import { api, reportClientError } from '../../api';
 import { MY_SCHEMA_IDS_KEY, MY_MODE_IDS_KEY, cacheMySchemaIds, cacheMyModeIds, cacheMyPatternsFromProfile, cachedMyIds, trustedProfileLists } from '../../utils/storageKeys';
 import type { YsqScore } from './schemasModel';
@@ -14,13 +15,13 @@ export function useSchemasData() {
   const [ysqProgressAnswered, setYsqProgressAnswered] = useState<number | null>(null);
   useYsqProgressListener(setYsqProgressAnswered); // тест открыт поверх экрана — карточка «Продолжить (N из 116)» живая
   const [ysqCompletedAt, setYsqCompletedAt] = useState<string | null>(null);
-  const [myMapCount, setMyMapCount] = useState(0);
   const [loading, setLoading] = useState(true);
   // Отказ записи виден человеку (SelectionSaveNote у блока схем или режимов), не только телеметрии; у
   // каждого списка свой трекер — успех одного не стирает сбой другого, «Повторить» шлёт свой же список.
   const schemasSave = useListSave(ids => api.updateSettings({ mySchemaIds: ids }), 'schemas save mySchemaIds failed');
   const modesSave = useListSave(ids => api.updateSettings({ myModeIds: ids }), 'schemas save myModeIds failed');
   const ysqVersion = useYsqResultVersion(); // тест сдан поверх экрана — перечитать профиль без F5 (QA 2026-11)
+  const myMapCount = useMyMapCount(ysqVersion);
 
   useEffect(() => {
     Promise.all([
@@ -51,8 +52,6 @@ export function useSchemasData() {
       }
       setLoading(false);
     }).catch(() => setLoading(false));
-    api.listMyModeMaps().then(list => setMyMapCount(list.length))
-      .catch((e: unknown) => reportClientError({ message: 'schemas mode-map count load failed', section: 'schemas', error: e }));
   }, [ysqVersion]);
 
   function saveSchemas(ids: string[]) {

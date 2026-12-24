@@ -317,7 +317,14 @@ describe('гейт: у каждого lock-файла есть npm audit в CI',
 
     // Голый audit без внешнего таймера висел на реестре до таймаута шага
     // и красил main без уязвимости (регресс #814).
-    it.each(['ci.yml', 'nightly.yml'])(
+    const actions = execFileSync('git', ['ls-files', '.github/actions'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    })
+      .split('\n')
+      .filter(Boolean)
+      .map((f) => `../actions/${f.slice('.github/actions/'.length)}`);
+    it.each(['ci.yml', 'nightly.yml', ...actions])(
       '%s: npm audit только через обёртку',
       (f) => {
         expect(rawAuditLines(read(f))).toEqual([]);

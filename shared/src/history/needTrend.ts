@@ -1,7 +1,7 @@
 // Направление потребности за неделю (лист «Динамика потребности»): неделя против прошлой, средние —
 // только по дням с оценкой. Мало оценок для сравнения (порог — trendThreshold) — направления нет.
 import { fmtIndexDelta } from '../needs/indexDelta';
-import { TREND_STEP, trendDiff } from './trendThreshold';
+import { avg, TREND_STEP, trendDiff } from './trendThreshold';
 
 export type TrendDir = 'up' | 'down' | 'flat' | 'none';
 
@@ -25,8 +25,6 @@ const LABEL: Record<TrendDir, string> = {
   flat: '→ Стабильно',
   none: 'Мало оценок для тренда',
 };
-
-const avg = (xs: number[]): number => xs.reduce((s, v) => s + v, 0) / xs.length;
 
 /**
  * `week`, `prevWeek` — оценки дней от нового к старому; 0 — день без оценки, в средние не идёт.

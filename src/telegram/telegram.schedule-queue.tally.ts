@@ -2,7 +2,7 @@
 // telegram.schedule-queue.ts, правило №10). Темп — PacedSender (пауза между
 // отправками и ожидание по 429). Итог — числа прогона: в лог одной строкой,
 // если прогон остановлен лимитом, и событием notify_queue_tick в /stats
-// (src/bot/notify-queue-metrics.*). Строки на каждое уведомление нет: авария —
+// (src/stats/notify-queue-metrics.*). Строки на каждое уведомление нет: авария —
 // поток, сотня строк равна замьюченному логу (урок 2026-07-29).
 import type { Logger } from '@nestjs/common';
 import { PacedSender, type PaceOptions } from './telegram.paced-sender';

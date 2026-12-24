@@ -83,8 +83,8 @@ function buildPlaqueRows(price: OptionPrice): PlaqueRowDef[] {
         <PqP>{R.boundaries.outro}</PqP>
         <div className="pq-sos">
           <span>Бесплатные телефоны доверия в кризисной ситуации</span>
-          <a href={CRISIS_HOTLINES[0].tel} style={{ fontSize: 20 }}>{CRISIS_HOTLINES[0].display}</a>
-          <span><a href={CRISIS_HOTLINES[1].tel} style={{ fontSize: 16 }}>{CRISIS_HOTLINES[1].display}</a> – для подростков и родителей</span>
+          <a href={CRISIS_HOTLINES[0].tel} style={{ fontSize: '1.25rem' }}>{CRISIS_HOTLINES[0].display}</a>
+          <span><a href={CRISIS_HOTLINES[1].tel} style={{ fontSize: '1rem' }}>{CRISIS_HOTLINES[1].display}</a> – для подростков и родителей</span>
         </div>
       </>),
     },

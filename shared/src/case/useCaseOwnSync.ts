@@ -1,6 +1,3 @@
-import { useEffect } from 'react';
-import type { CaseFlowFields } from './caseFlowTypes';
-
 /**
  * «Своё» на шагах тела/порыва — поле видно всегда (фидбек владельца
  * 2026-08-31: «по умолчанию поле ввода, а снизу варианты»), чипы `*_own`
@@ -56,34 +53,4 @@ export function syncOwnChipId(
   const wanted = ownText.trim() ? [ownId] : [];
   if (owns.length === wanted.length && owns[0] === wanted[0]) return null;
   return [...tappedChipIds(ids), ...wanted];
-}
-
-/**
- * Эффекты автосинхронизации. Сознательно без массива зависимостей: проверка
- * «уже согласовано» делает лишние прогоны бесплатными, а пропущенных не
- * бывает по построению (в т.ч. на восстановленном черновике и при смене
- * ворот). Порыв идёт через applyImpulseIds — тем же путём, что
- * toggleImpulseChip, с пересчётом suggestSecondDoor.
- */
-export function useCaseOwnSync(
-  fields: CaseFlowFields,
-  patch: (p: Partial<CaseFlowFields>) => void,
-  applyImpulseIds: (ids: string[]) => void,
-) {
-  useEffect(() => {
-    const next = syncOwnChipId(
-      fields.bodyChipIds,
-      ownChipIdForGate(fields.gateId),
-      fields.bodyOwn,
-    );
-    if (next) patch({ bodyChipIds: next });
-  });
-  useEffect(() => {
-    const next = syncOwnChipId(
-      fields.impulseChipIds,
-      IMPULSE_OWN_ID,
-      fields.impulseOwn,
-    );
-    if (next) applyImpulseIds(next);
-  });
 }

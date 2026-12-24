@@ -16,8 +16,7 @@ export const CABINET_GUIDE_ANSWER_EVENTS = {
   show: 'cabinet_guide_answer_show',
   link: 'cabinet_guide_answer_link',
 } as const;
-// Отметка «Про клиента» (#1484): пишет сервер при создании, meta { kind, fragment? } — вид статьи или 'coping'; fragment: true — выделенный текст. Фронт не шлёт.
-export const GUIDE_MARK_ADDED_EVENT = 'guide_mark_added';
+// Виды отметки «Про клиента» (#1484): meta.kind серверного события guide_mark_added; парный список — GUIDE_MARK_KINDS бэка.
 export type GuideMarkKind =
   | 'schema'
   | 'mode'
@@ -30,7 +29,7 @@ export type GuideMarkKind =
 export type GuideClientContextFrom =
   'concept' | 'guide_clients' | 'plan_advice' | 'card_term'; // «Концептуализация» / клиент по имени / «План работы» / имя сущности в карточке клиента
 export type GuideClientContextKind =
-  'mode' | 'schema' | 'concern' | 'note' | 'all' | 'need' | 'technique'; // «для клиента» (#1856): meta { from, kind } шлётся литералом api.trackEvent('guide_client_context_open', meta)
-/** «В плане у» на листе справочника: тап по имени клиента — его «План работы»; без meta. Шлётся литералом (импорт сюда перекраивает чанки бандла). */
+  'mode' | 'schema' | 'concern' | 'note' | 'all' | 'need' | 'technique'; // «для клиента» (#1856): meta { from, kind } шлётся api.trackEvent('guide_client_context_open', meta)
+/** «В плане у» на листе справочника: тап по имени клиента — его «План работы»; без meta. */
 export const GUIDE_PLAN_CLIENT_OPEN_EVENT = 'guide_plan_client_open';
 export type GuideConceptAddFrom = 'badge' | 'clients_block' | 'card'; // события guide_concept_add и guide_concept_remove: плашка в «Справочнике» / блок «У клиентов» / плашка в карточке клиента

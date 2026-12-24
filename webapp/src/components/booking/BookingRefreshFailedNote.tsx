@@ -13,7 +13,7 @@ export function BookingRefreshFailedNote({ showRetry, onRetry }: { showRetry: bo
   );
 }
 
-const note: React.CSSProperties = { fontSize: 13, color: 'var(--accent-red)', lineHeight: 1.6, margin: '0 0 14px' };
+const note: React.CSSProperties = { fontSize: '0.8125rem', color: 'var(--accent-red)', lineHeight: 1.6, margin: '0 0 14px' };
 const retry: React.CSSProperties = {
   font: 'inherit', fontWeight: 600, color: 'inherit', background: 'none', border: 'none',
   padding: '12px 4px', minHeight: 44, cursor: 'pointer', textDecoration: 'underline',

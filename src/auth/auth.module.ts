@@ -19,7 +19,7 @@ import { AuthFlowService } from './auth-flow.service';
 import { EmailTokenService } from './email-token.service';
 import { CallerIdentityService } from './caller-identity';
 import { JwtAuthGuard, OptionalJwtGuard } from './jwt.guard';
-import { MergeService } from './merge.service';
+import { MERGE_PROVIDERS } from './merge.providers';
 import { SecurityLogService } from './security-log.service';
 import { TotpService } from './totp.service';
 import { TotpAttemptsService } from './totp-attempts';
@@ -43,7 +43,7 @@ import { NotificationModule } from '../notification/notification.module';
     CallerIdentityService,
     JwtAuthGuard,
     OptionalJwtGuard,
-    MergeService,
+    ...MERGE_PROVIDERS,
     LoginTicketService,
     LoginTicketReport,
     TicketLinkService,

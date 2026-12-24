@@ -41,7 +41,7 @@
 - Стадия runtime:
   - openssl, `postgresql-client` 17 из PGDG (мажор сервера прода) и curl (`deploy/install-pg-client.sh`), `NODE_ENV=production`;
   - копируются `package*.json`, прод `node_modules`, `dist`, `prisma/`, `prisma.config.js`, webapp/dist, `assets/`, `BUILD_INFO`;
-  - `deploy/` копируется целиком (в нём и `s3-sign.cjs`, его `require`-ит `dist/infra/s3-sigv4.js`), из `scripts/` только `backup-upload.sh`, `restore-backup.sh`, `backup-fetch-latest.sh`, `s3-api.sh`;
+  - `deploy/` копируется целиком (в нём и `s3-sign.cjs`, его `require`-ит `dist/src/infra/s3-sigv4.js`), из `scripts/` только `backup-upload.sh`, `restore-backup.sh`, `backup-fetch-latest.sh`, `s3-api.sh`;
   - `USER node`; `HEALTHCHECK` смотрит тело `/health` на `"status":"ok"`, а не код ответа;
   - `CMD ["node","deploy/entrypoint.mjs"]`.
 
@@ -66,7 +66,7 @@
 
 ### CI
 
-`.github/workflows/ci.yml`: триггеры `push` на main, `pull_request`, `workflow_dispatch`. Токен только на чтение. PR-прогоны отменяются при новом пуше, прогоны main не отменяются. Рядом лежат `CODEOWNERS`, `dependabot.yml`, `pull_request_template.md` и `rulesets/main.json` — копия ruleset `main` (только через PR, все джобы `ci.yml` обязательны, `strict`; живой — в настройках GitHub, правка — владелец, порядок — правило №13), сверка с джобами — `src/test-support/gates/main-ruleset.spec.ts`.
+`.github/workflows/ci.yml`: триггеры `push` на main, `pull_request`, `workflow_dispatch`. Быстрые гейты джоб `checks` и `webapp` лежат в composite actions `.github/actions/{checks,webapp}-gates` (чеки называются по джобе). Токен только на чтение. PR-прогоны отменяются при новом пуше, прогоны main не отменяются. Рядом лежат `CODEOWNERS`, `dependabot.yml`, `pull_request_template.md` и `rulesets/main.json` — копия ruleset `main` (только через PR, все джобы `ci.yml` обязательны, `strict`; живой — в настройках GitHub, правка — владелец, порядок — правило №13), сверка с джобами — `src/test-support/gates/main-ruleset.spec.ts`.
 
 **Документный дифф.** PR, где все файлы — `docs/**` (кроме `docs/design/` и `docs/RUNBOOKS.md`, их читают тесты), `*.md` в корне и `.claude/rules/**`, проходит CI за минуты: первым шагом каждой тяжёлой джобы (кроме `checks`, где гейты над документами) `scripts/ci-docs-only.mjs` (дифф `HEAD^1..HEAD`, только `pull_request`; сбой или пустой дифф — полный круг) пишет `docs_only`, остальные шаги джобы пропускаются условием, а сама джоба зелёная. Шаги `npm audit` не пропускаются (гейт `lockfile-audit`). Условие на джобу и `paths-ignore` не используются: обязательная проверка без прогона висит. Новая джоба = шаг `scope` и охрана шагов (`ci-docs-only.spec.ts`).
 

@@ -1,5 +1,5 @@
 import type { ModeMapKind, ModeMapMeta } from '../../api';
-
+import { formatMoment } from '../../../../shared/src/utils/dateText';
 // Типы графических карт клиента (вкладка «Графические карты», #963): подписи,
 // порядок в выборе типа и заголовок новой карты. Один реестр на меню «Новая
 // карта», экран «нет карт» и подсказку типа на вкладке карты.
@@ -19,7 +19,7 @@ export const KIND_META: Record<ModeMapKind, { label: string; hint: string }> = {
 
 /** «Концептуализация · 6 нояб.» — день создания в часовом поясе терапевта: он сам видит, когда это было. */
 export const conceptMapTitle = (at: Date = new Date()) =>
-  `Концептуализация · ${at.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}`;
+  `Концептуализация · ${formatMoment(at, { day: 'numeric', month: 'short' })}`;
 
 /**
  * Каждая карта из концептуализации — новый снимок полей, поэтому вторая за

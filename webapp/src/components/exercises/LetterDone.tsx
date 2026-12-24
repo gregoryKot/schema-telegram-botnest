@@ -6,7 +6,7 @@
 import { DoneSheet } from '../paper/DoneSheet';
 import { SceneLetter } from '../art/SceneLetter';
 import { ExDonePage, ExPastList, ExPastRow } from './ExDonePage';
-import { fmtAgo } from '../../utils/format';
+import { fmtAgo, formatMoment } from '../../utils/format';
 import { wordsLabel } from './letterWords';
 import type { api } from '../../api';
 
@@ -19,7 +19,7 @@ export function LetterDone({ text, others, lede, onEdit, onClose }: {
   onEdit: () => void;
   onClose: () => void;
 }) {
-  const date = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = formatMoment(new Date(), { day: 'numeric', month: 'long', year: 'numeric' });
   return (
     <ExDonePage onBack={onClose} side={others.length > 0 && (
       <ExPastList label={<>Прошлые письма · {others.length}</>}>

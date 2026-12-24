@@ -1,0 +1,127 @@
+# Быстрые гейты фронтенда джобы `webapp` (ci.yml): вынесены из файла, чек тот же.
+# Зависимости webapp ставит джоба; precheck разбирает эти шаги наравне с ci.yml.
+name: webapp-gates
+description: гейты текстов, стилей и экранов фронтенда
+runs:
+  using: composite
+  steps:
+    # ты/вы-храповик (правило CLAUDE.md): новые жёсткие «ты»-строки без tr()
+    # не проходят; исторический долг зафиксирован в бейслайне.
+    - run: node scripts/check-address-form.mjs
+      shell: bash
+    # Согласование «вы» (свип голоса 2026-07): храповик выше ищет остаточные
+    # «ты»-местоимения и слеп к паре «вы» + единственное число — «вы дал»,
+    # «вы благодарен», «вы вырос». Сплошная вычитка нашла 11 таких мест;
+    # проверка жёсткая, без бейслайна — новых быть не должно.
+    - run: node scripts/check-address-agreement.mjs
+      shell: bash
+    # Обращение вне механики форм (свип 2026-08): храповик выше ловит только
+    # захардкоженные «ты»-МЕСТОИМЕНИЯ во фронтендах — этот заодно ловит
+    # императивы («Нажми») без местоимения рядом, зеркальные «вы»-формы и
+    # бэкенд (`src/`, письма/уведомления). Пофайловый бейслайн.
+    - run: node scripts/check-second-person.mjs
+      shell: bash
+    # Храповик подпороговых fontSize (дизайн-аудит 2026-08, В1): inline
+    # `fontSize: N` ниже 11px — нижний читаемый порог. fs-only, тот же
+    # принцип, что у check-second-person.mjs выше.
+    - run: node scripts/check-tiny-fonts.mjs
+      shell: bash
+    # Контракт дизайн-токенов (дизайн-аудит 2026-08, В11): оба index.css
+    # обязаны импортировать shared/src/theme/tokens.css (акцент+шрифты) и
+    # объявлять одни и те же имена для токенов, чьё значение намеренно
+    # локально (статусные цвета, поверхности).
+    - run: node scripts/check-token-contract.mjs
+      shell: bash
+    # Храповик значений вне шкалы (дизайн-аудит 2026-08, В11, волна
+    # «порядок»): без гейта шкала --r-*/--space-* в tokens.css — просто
+    # комментарий, который следующий PR не обязан соблюдать. fs-only,
+    # тот же принцип, что у check-tiny-fonts.mjs выше.
+    - run: node scripts/check-scale-drift.mjs
+      shell: bash
+    # Храповик размытия (расследование скорости 2026-08-26): backdrop-filter
+    # и filter: blur считаются программно в установленном на телефон PWA —
+    # ~1.4с на кадр, приложение вязнет. fs-only, тот же принцип, что у
+    # check-tiny-fonts.mjs выше.
+    - run: node scripts/check-render-poison.mjs
+      shell: bash
+    # Храповик цветовых литералов (PR #516: ~40 хардкод-цветов переведены
+    # на токены/color-mix, но без механизма следующий PR написал бы
+    # rgba(239,68,68,0.08) заново). fs-only, тот же принцип, что у
+    # check-tiny-fonts.mjs выше.
+    - run: node scripts/check-color-drift.mjs
+      shell: bash
+    # Hex-суффикс альфы к var() (PR #520: `var(--c-rose)18` невалиден «на
+    # этапе вычисления», браузер берёт НАЧАЛЬНОЕ значение свойства — без
+    # ошибки в консоли). Абсолютный, без бейслайна: #520 вычистил класс
+    # полностью, замораживать нечему. Смотрит и в .css.
+    - run: node scripts/check-var-alpha-suffix.mjs
+      shell: bash
+    # Шкала радиусов (#1619, решение 3): блоки ≤16, var(--r-20) — верх листа,
+    # капсула var(--r-pill) — только у чипов. Абсолютный, без бейслайна.
+    - run: node scripts/check-radius-scale.mjs
+      shell: bash
+    # Под-лист с z-index ниже родителя (инцидент 2026-11-05: «Дополнить» на
+    # экране паттерна открывал опросник ПОД ним). Листы одного уровня
+    # стыкуются порядком в DOM; число — только чтобы встать выше чужого
+    # позднего сиблинга. Абсолютный, без бейслайна.
+    - run: node scripts/check-overlay-stack.mjs
+      shell: bash
+    # Спрятанное через opacity: 0 и раскрываемое только по :hover (находка
+    # аудита 2026-10: кнопка удаления доказательства на телефоне). Нужны
+    # два пути без hover: для пальца @media (hover: none), для клавиатуры
+    # :focus-within; класс состояния закрывает оба. Абсолютный, без бейслайна.
+    - run: node scripts/check-hover-only-reveal.mjs
+      shell: bash
+    # Храповик мелких тап-целей (дизайн-аудит 2026-08, К3): правило «цель
+    # ≥ 44×44» из CLAUDE.md чинили в #397 без гейта, и класс вернулся.
+    # Считает квадратные интерактивные элементы с inline width И height
+    # меньше 44 мимо `hitboxStyle`; промах по одной стороне не считается.
+    # fs-only, тот же принцип, что у check-tiny-fonts.mjs выше.
+    - run: node scripts/check-tap-targets.mjs
+      shell: bash
+    # Инлайновый набор, точно совпадающий с классом-утилитой
+    # (shared/src/theme/utilities.css): утилиты завели, гейта не оставили, и
+    # новый код снова писал style={{ display: 'flex', gap: 8 }}. Пофайловый
+    # храповик, fs-only.
+    - run: node scripts/check-utility-inline.mjs
+      shell: bash
+    # Своя кнопка (фон + скругление в правиле btn|cta|submit вне .ds-btn): кнопка — ds-btn, класс страницы — раскладка.
+    - run: node scripts/check-own-button.mjs
+      shell: bash
+    # Контрол без имени из одного глифа (аудит 2026-10, «Доступность»):
+    # `<button>←</button>`, пустой `{...pressable(f)}`-тик, кнопка с одной
+    # иконкой — скринридер читает «стрелка влево» или просто «кнопка».
+    # jsx-a11y/control-has-associated-label глиф считает подписью, а роль из
+    # спреда pressable() не видит — эту половину держит гейт. AST через
+    # typescript из webapp/node_modules. Абсолютный, без бейслайна;
+    # webapp/src и shared/src.
+    - run: node scripts/check-glyph-controls.mjs
+      shell: bash
+    # Оверлей на весь экран обязан жить в истории браузера (находка аудита
+    # 2026-10: чек-ин в ModesTab закрывал справочник целиком). `.tsx` с
+    # position: fixed + inset: 0 — инлайном или через CSS-класс — вызывает
+    # useHistorySheet либо стоит в scripts/history-sheet-baseline.json с
+    # причиной. Классификация, флага --update нет; смотрит webapp/src и
+    # shared/src.
+    - run: node scripts/check-history-sheet.mjs
+      shell: bash
+    # Лист с useHistorySheet держит фокус: FocusTrap/useDialogA11y/оболочка, иначе Tab уходит
+    # в фон. Долг — scripts/sheet-focus-trap-baseline.json { файл: причина }, убывает.
+    - run: node scripts/check-sheet-focus-trap.mjs
+      shell: bash
+    # Каждый полноэкранный лист стоит в реестре экранов webapp/src/screens/screenRegistry.ts
+    # (сценарий открытия для дизайн-прохода); долг — scripts/screen-registry-baseline.json, убывает.
+    - run: node scripts/check-screen-registry.mjs
+      shell: bash
+    # «Показ экрана» в кабинете: .tsx с именем клиента или списком клиентов импортирует
+    # примитив (appShell/screenShareMode, ScreenShareHidden) или классифицирован в
+    # scripts/screen-share-names-baseline.json (route | open-client | not-cabinet). Без --update.
+    - run: node scripts/check-screen-share-names.mjs
+      shell: bash
+    # Вебвизор визитки (аудит 2026-10, security#27): политика обещает «поля
+    # ввода не записываются», а Вебвизор пишет клавиши везде, кроме полей с
+    # ym-disable-keys. Текстовое поле на странице из personalRoutes без метки
+    # красит CI. Абсолютный, без бейслайна. Секреты в DOM (ссылка встречи,
+    # токен в href) держит webvisorSecrets.test.tsx в vitest этой же джобы.
+    - run: node scripts/check-webvisor-fields.mjs
+      shell: bash

@@ -16,7 +16,6 @@ import {
   modeShareText,
   monthShareText,
   achievementsShareText,
-  phraseShareText,
   gratitudeShareText,
 } from './shareTexts';
 
@@ -150,15 +149,6 @@ describe('achievementsShareText', () => {
     const text = achievementsShareText(5, 12, 't.me/TestBot');
     expect(text).toBe(
       '🏅 Достижения в трекере потребностей: 5 из 12.\n\nt.me/TestBot',
-    );
-  });
-});
-
-describe('phraseShareText', () => {
-  it('сама фраза в кавычках-ёлочках, ссылка ведёт в канал, а не в бота', () => {
-    const text = phraseShareText('Я справлюсь');
-    expect(text).toBe(
-      '«Я справлюсь»\n\nКаждый день новая фраза — в канале «Здоровый Взрослый»: t.me/MyHealthyAdult',
     );
   });
 });

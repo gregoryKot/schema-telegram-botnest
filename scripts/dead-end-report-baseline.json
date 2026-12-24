@@ -1,5 +1,8 @@
 {
-  "webapp/src/components/appShell/useTrackerHistory.ts::setHistoryFailed": {
+  "webapp/src/components/appShell/useReminderHint.ts::failed": {
+    "status": "reports"
+  },
+  "webapp/src/components/appShell/useTrackerHistory.ts::failed": {
     "status": "reports"
   },
   "webapp/src/components/booking/BookingCancelControl.tsx::setErrorText": {
@@ -10,10 +13,6 @@
   },
   "webapp/src/components/booking/useBookingByToken.ts::setLoadError": {
     "status": "reports"
-  },
-  "webapp/src/components/booking/useClientBooking.ts::setOverview": {
-    "status": "exempt",
-    "reason": "вспомогательные данные карточки терапевта: без них она показывает дату от терапевта, как без записи; экран рабочий, ложного «записей нет» нет"
   },
   "webapp/src/components/diary/GratitudeEntrySheet.tsx::setSaveError": {
     "status": "exempt",
@@ -26,10 +25,6 @@
   "webapp/src/components/diary/SchemaEntrySheet.tsx::setSaveError": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); лист остаётся открытым с текстом"
-  },
-  "webapp/src/components/diary/quickEntry/useActiveSchemaIds.ts::setIds": {
-    "status": "exempt",
-    "reason": "вспомогательный порядок чипов: без профиля показываются все схемы, запись работает; экран рабочий"
   },
   "webapp/src/components/diary/quickEntry/useQuickEntry.ts::setError": {
     "status": "exempt",
@@ -54,10 +49,10 @@
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с формой или списком, палитра рабочая, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); введённое название остаётся в форме"
   },
-  "webapp/src/components/modeMap/ModeMapPhoneList.tsx::setFailed": {
+  "webapp/src/components/modeMap/ModeMapPhoneList.tsx::failed": {
     "status": "reports"
   },
-  "webapp/src/components/modeMap/PhoneMapOpen.tsx::setFailed": {
+  "webapp/src/components/modeMap/PhoneMapOpen.tsx::failed": {
     "status": "reports"
   },
   "webapp/src/components/modeMap/WheelProvider.tsx::setStatus": {
@@ -66,19 +61,21 @@
   "webapp/src/components/modeMap/useAppendQueue.ts::setStatus": {
     "status": "reports"
   },
-  "webapp/src/components/modeMap/useCustomModes.ts::setModes": {
+  "webapp/src/components/modeMap/useGenerateFromConcept.ts::setFailed": {
     "status": "reports"
   },
-  "webapp/src/components/modeMap/useGenerateFromConcept.ts::setFailed": {
+  "webapp/src/components/modeMap/useMapList.ts::setFailed": {
     "status": "reports"
   },
   "webapp/src/components/modeMap/useNewMap.ts::setFailed": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); карта из концептуализации шлёт отчёт сама (createConceptMap)"
   },
-  "webapp/src/components/settingsSheet/TherapistRequestFlow.tsx::setReqError": {
-    "status": "exempt",
-    "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger)"
+  "webapp/src/components/plans/PlanCard.tsx::setRemoveFailed": {
+    "status": "reports"
+  },
+  "webapp/src/components/settingsSheet/MySubscriptionRow.tsx::setFailed": {
+    "status": "reports"
   },
   "webapp/src/components/settingsSheet/NameAddressSections.tsx::setError": {
     "status": "exempt",
@@ -87,6 +84,13 @@
   "webapp/src/components/settingsSheet/ShareAboutSections.tsx::setExportError": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); кнопка выгрузки данных"
+  },
+  "webapp/src/components/settingsSheet/TherapistRequestFlow.tsx::setReqError": {
+    "status": "exempt",
+    "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger)"
+  },
+  "webapp/src/components/settingsSheet/useSectionData.ts::failed": {
+    "status": "reports"
   },
   "webapp/src/components/settingsSheet/useTherapyRelationSettings.ts::setInviteError": {
     "status": "exempt",
@@ -109,13 +113,22 @@
   "webapp/src/components/therapist/plan/path/PathSaveTemplate.tsx::setError": {
     "status": "reports"
   },
+  "webapp/src/components/therapist/plan/path/useOwnTemplates.ts::failed": {
+    "status": "reports"
+  },
   "webapp/src/components/therapist/plan/path/useOwnTemplates.ts::setError": {
+    "status": "reports"
+  },
+  "webapp/src/components/therapist/plan/path/usePath.ts::failed": {
     "status": "reports"
   },
   "webapp/src/components/therapist/plan/path/usePath.ts::setError": {
     "status": "reports"
   },
   "webapp/src/components/therapist/plan/usePlanAdd.ts::setError": {
+    "status": "reports"
+  },
+  "webapp/src/components/therapist/plan/usePlanItems.ts::failed": {
     "status": "reports"
   },
   "webapp/src/components/therapist/plan/usePlanItems.ts::setError": {
@@ -145,10 +158,6 @@
   "webapp/src/components/therapist/useSessionPlan.ts::setError": {
     "status": "reports"
   },
-  "webapp/src/components/therapy/useTherapySignal.ts::setLoaded": {
-    "status": "exempt",
-    "reason": "необязательная карточка-сигнал: без истории она просто не показывается, экран рабочий; ложного сигнала нет"
-  },
   "webapp/src/pages/AdminPage.tsx::setAuthed": {
     "status": "exempt",
     "reason": "неверный или протухший ключ админки — снова экран ввода ключа; ввод владельца, а не поломка, экран видит только владелец"
@@ -161,15 +170,9 @@
     "status": "reports",
     "via": "useAuthFailureReport"
   },
-  "webapp/src/pages/SubscribePage.tsx::setOptsFailed": {
-    "status": "reports"
-  },
   "webapp/src/pages/SubscribePage.tsx::setStatus": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); форма оформления подписки"
-  },
-  "webapp/src/pages/SubscribePage.tsx::setSubFailed": {
-    "status": "reports"
   },
   "webapp/src/pages/account/EmailLinkRow.tsx::setError": {
     "status": "exempt",
@@ -194,25 +197,9 @@
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },
-  "webapp/src/pages/admin/BookingSection.tsx::setOpts": {
-    "status": "exempt",
-    "reason": "админка визитки: экран видит только владелец — пустой блок на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
-  },
-  "webapp/src/pages/admin/BookingSection.tsx::setS": {
-    "status": "exempt",
-    "reason": "админка визитки: экран видит только владелец — пустой блок на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
-  },
-  "webapp/src/pages/admin/BookingsManager.tsx::setBookingsFailed": {
-    "status": "exempt",
-    "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
-  },
   "webapp/src/pages/admin/HealthyAdultCheck.tsx::setError": {
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
-  },
-  "webapp/src/pages/admin/HealthyAdultImport.tsx::setStatus": {
-    "status": "exempt",
-    "reason": "админка визитки: экран видит только владелец — пустой блок на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },
   "webapp/src/pages/admin/HealthyAdultSchedule.tsx::setError": {
     "status": "exempt",
@@ -226,17 +213,13 @@
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — текст ошибки на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },
-  "webapp/src/pages/admin/PricesManager.tsx::setOpts": {
+  "webapp/src/pages/admin/ScheduleSlotStepPicker.tsx::setError": {
     "status": "exempt",
-    "reason": "админка визитки: экран видит только владелец — пустой блок на экране и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
+    "reason": "админка: экран видит только владелец — текст ошибки рядом с выбором шага и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },
   "webapp/src/pages/admin/ScheduleTimezonePicker.tsx::setError": {
     "status": "exempt",
     "reason": "админка визитки: экран видит только владелец — текст ошибки рядом с выбором пояса и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
-  },
-  "webapp/src/pages/admin/ScheduleSlotStepPicker.tsx::setError": {
-    "status": "exempt",
-    "reason": "админка: экран видит только владелец — текст ошибки рядом с выбором шага и есть сигнал ему, отчёт наверх ушёл бы ему же в DM"
   },
   "webapp/src/pages/admin/calendar/CalendarWeek.tsx::setMutateError": {
     "status": "exempt",
@@ -257,18 +240,9 @@
     "status": "exempt",
     "reason": "ошибка действия: подтверждение привязки не прошло — текст рядом с кнопкой, экран рабочий, повтор в один тап; 5xx сервер алертит сам (AlertLogger)"
   },
-  "webapp/src/pages/merge/useLinkTicket.ts::setError": {
-    "status": "reports"
-  },
-  "webapp/src/pages/merge/useLinkTicket.ts::setFailOutcome": {
-    "status": "reports"
-  },
   "webapp/src/pages/merge/useMergeConfirm.ts::setError": {
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger)"
-  },
-  "webapp/src/pages/merge/useMergePreview.ts::settle": {
-    "status": "reports"
   },
   "webapp/src/pages/service/useLoginPreview.ts::setState": {
     "status": "reports"
@@ -276,10 +250,7 @@
   "webapp/src/pages/subscribe/useSubscriptionCancel.ts::setPhase": {
     "status": "reports"
   },
-  "webapp/src/components/settingsSheet/MySubscriptionRow.tsx::setFailed": {
-    "status": "reports"
-  },
-  "webapp/src/components/plans/PlanCard.tsx::setRemoveFailed": {
+  "webapp/src/pages/subscribe/useSubscriptionData.ts::optsFailed": {
     "status": "reports"
   }
 }

@@ -10,6 +10,7 @@ jest.mock('../src/utils/admin-alert', () => ({
 import { Logger } from '@nestjs/common';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { HealthController } from '../src/api/health.controller';
+import { DbPingService } from '../src/api/db-ping.service';
 import { DbOutageMonitorService } from '../src/infra/db-outage.service';
 import { dbOutage } from '../src/logger/db-outage';
 import { deleteAllUserData } from '../src/bot/account.delete';
@@ -49,7 +50,9 @@ describe('сырой SQL инфраструктуры на реальном Post
   it('GET /health: SELECT 1 через драйвер → { status: ok, db: up }', async () => {
     // builtAt: null — ни в CI, ни локально файла BUILD_INFO нет (его пишет
     // только Dockerfile при сборке образа, см. src/utils/build-info.ts).
-    await expect(new HealthController(prisma).check()).resolves.toEqual({
+    await expect(
+      new HealthController(new DbPingService(prisma)).check(),
+    ).resolves.toEqual({
       status: 'ok',
       db: 'up',
       builtAt: null,

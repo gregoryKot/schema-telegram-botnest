@@ -40,7 +40,7 @@ describe('LegalLayout Table', () => {
     // «Конфиденциальности» в 32px шире колонки телефона — заголовок держал
     // страницу шире экрана уже после починки таблицы.
     expect(h1.overflowWrap).toBe('anywhere');
-    expect(String(h1.fontSize)).toMatch(/^clamp\(2\dpx,/);
+    expect(String(h1.fontSize)).toMatch(/^clamp\(1\.625rem,/);
     expect(String(column.padding)).toContain('clamp(');
   });
 

@@ -19,4 +19,3 @@ export const ENTRY_DELETE_TYPES = [
   'diary',
   'rating',
 ] as const;
-export type EntryDeleteType = (typeof ENTRY_DELETE_TYPES)[number];

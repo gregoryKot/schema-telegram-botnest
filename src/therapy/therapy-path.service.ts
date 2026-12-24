@@ -23,6 +23,7 @@ import {
   assertPatchDates,
   phasePatchData,
 } from './therapy-path.phase-patch';
+import { NoActiveRelationError } from './therapy-errors';
 
 export interface PathInput {
   startDate: string;
@@ -32,9 +33,8 @@ export interface PathInput {
   ownTemplateId?: number | null;
 }
 
-// Путь клиента: фазы терапии со сроками, клиенту не показывается. Доступ —
-// assertHasClient ('No active relation' → 403 в контроллере); по id фазы связь
-// перепроверяется через её путь, чужая фаза — 404.
+// Путь клиента: фазы со сроками, клиенту не показывается. Доступ — assertHasClient;
+// по id фазы связь перепроверяется через её путь, чужая фаза — 404.
 @Injectable()
 export class TherapyPathService {
   constructor(
@@ -253,7 +253,7 @@ export class TherapyPathService {
     try {
       await this.relationsService.assertHasClient(therapistId, path.clientId);
     } catch (e: unknown) {
-      if (e instanceof Error && e.message === 'No active relation')
+      if (e instanceof NoActiveRelationError)
         throw new NotFoundException('Phase not found');
       throw e;
     }

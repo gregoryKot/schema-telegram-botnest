@@ -18,11 +18,11 @@ import { ConfigService } from '@nestjs/config';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard, OptionalJwtGuard, WebUser } from './jwt.guard';
 import { MergeService } from './merge.service';
-import { PrismaService } from '../prisma/prisma.service';
 import { SecurityLogService } from './security-log.service';
 import { emailCallbackRedirectUrl } from './email-callback-redirect';
 import { EmailTokenService } from './email-token.service';
-import { buildMergePreview, type MergePreview } from './merge-preview';
+import { type MergePreview } from './merge-preview';
+import { MergePreviewService } from './merge-preview.service';
 import { SecurityNoticeService } from './security-notice.service';
 import { EmailRecipientLimitGuard } from './email-recipient-limit.guard';
 import { StepUpGuard } from './step-up';
@@ -56,7 +56,7 @@ export class AuthAccountController {
   constructor(
     private readonly auth: AuthService,
     private readonly config: ConfigService,
-    private readonly prisma: PrismaService,
+    private readonly previews: MergePreviewService,
     private readonly merge: MergeService,
     private readonly securityLog: SecurityLogService,
     private readonly emailTokens: EmailTokenService,
@@ -165,8 +165,7 @@ export class AuthAccountController {
     @Req() req: Request,
   ): Promise<MergePreview> {
     requireCsrf(req, 'merge/preview', this.securityLog);
-    const deps = { auth: this.auth, merge: this.merge, prisma: this.prisma };
-    return buildMergePreview(deps, dto.token, req.webUser!.userId);
+    return this.previews.preview(dto.token, req.webUser!.userId);
   }
 
   @Post('merge')

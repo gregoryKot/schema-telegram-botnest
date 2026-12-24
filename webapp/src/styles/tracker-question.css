@@ -34,7 +34,7 @@
   display: flex; align-items: center; justify-content: center;
 }
 /* Точка — цвет данных своей потребности; текущая вытянута полоской (как полоска Strokes), а не красный кружок. */
-.tq-dot { width: 10px; height: 10px; border-radius: 5px; background: var(--line); transition: width .2s, background .2s; }
+.tq-dot { width: 10px; height: 10px; border-radius: 5px; background: var(--line); transition: background .2s; }
 .tq-dot.is-done { background: var(--nd); }
 .tq-dot.is-current { width: 24px; background: var(--nd); }
 

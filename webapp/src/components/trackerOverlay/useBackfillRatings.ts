@@ -1,23 +1,15 @@
-import { useEffect, useState } from 'react';
-import { api, reportClientError } from '../../api';
+import { useCallback, type SetStateAction } from 'react';
+import { api } from '../../api';
+import { idle, useReportedData } from '../../hooks/useAsyncData';
 
-/**
- * Оценки прошлого дня для бэкфилла из HistorySheet; без `date` не делает запросов.
- * Отказ запроса — пустой день (оценки можно поставить заново) и отчёт наверх, а не вечный скелетон.
- */
+type Ratings = Record<string, number>;
+
+/** Оценки прошлого дня для бэкфилла из HistorySheet; без `date` не делает запросов. Сбой — `failed`, а не пустой день. */
 export function useBackfillRatings(date: string | undefined) {
-  const [ratings, setRatings] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(!!date);
-  useEffect(() => {
-    if (!date) return;
-    api
-      .ratings(date)
-      .then((r) => setRatings(r))
-      .catch((e: unknown) => {
-        setRatings({});
-        reportClientError({ message: 'tracker backfill ratings load failed', section: 'tracker', error: e });
-      })
-      .finally(() => setLoading(false));
-  }, [date]);
-  return { ratings, setRatings, loading };
+  const fetcher = useCallback(() => (date ? api.ratings(date) : idle<Ratings>()), [date]);
+  const { data, failed, retry, setData } = useReportedData<Ratings | null>('tracker.backfill', fetcher, null, date);
+  const setRatings = useCallback((next: SetStateAction<Ratings>) => {
+    setData((prev) => (typeof next === 'function' ? next(prev ?? {}) : next));
+  }, [setData]);
+  return { ratings: data ?? {}, setRatings, loading: !!date && data === null && !failed, failed, retry };
 }

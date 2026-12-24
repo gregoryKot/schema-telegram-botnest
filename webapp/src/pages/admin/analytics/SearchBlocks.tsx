@@ -9,7 +9,7 @@ function QueryList({ items }: { items: MergedQuery[] }) {
   return (
     <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
       {items.map((q) => (
-        <li key={q.query} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--line)', fontSize: 14, color: 'var(--text)' }}>
+        <li key={q.query} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '8px 0', borderBottom: '1px solid var(--line)', fontSize: '0.875rem', color: 'var(--text)' }}>
           <span>{q.query}</span>
           <span style={{ color: 'var(--text-sub)', whiteSpace: 'nowrap' }}>{q.showsText} · <b className="u-fg">{q.clicksText}</b></span>
         </li>
@@ -41,7 +41,7 @@ export function SearchQueries({ main, other }: { main: MergedQuery[]; other: Mer
 
 /** Видят ли сайты поисковики: страниц в индексе и ошибок обхода; ошибки красным и словами. */
 export function SearchIndex({ rows, alerts }: { rows: IndexRow[]; alerts: string[] }) {
-  const line = { display: 'block', margin: '0 0 3px', fontSize: 14 } as const;
+  const line = { display: 'block', margin: '0 0 3px', fontSize: '0.875rem' } as const;
   return (
     <Section title="Видят ли сайты поисковики">
       <table style={table}>

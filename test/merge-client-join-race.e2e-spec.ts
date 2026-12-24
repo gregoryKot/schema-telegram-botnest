@@ -8,8 +8,9 @@ import { PrismaService } from '../src/prisma/prisma.service';
 import { remapRelations } from '../src/auth/merge-relations';
 import { lockTherapyClient } from '../src/therapy/therapy-client-lock';
 import { claimTherapyInvite } from '../src/therapy/therapy-invite-claim';
-import { ALREADY_CONNECTED_ERROR } from '../src/therapy/therapy-invite-conflict';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
+import { AlreadyConnectedError } from '../src/therapy/therapy-errors';
+import { sleep } from '../src/test-support/sleep';
 
 const describeOnRealDb =
   process.env.E2E_REAL_DB === '1' ? describe : describe.skip;
@@ -20,8 +21,6 @@ const ALL = [TH, TH2, S, T];
 const CODE = 'RACE0001';
 const PAUSE_MS = 400;
 jest.setTimeout(30_000);
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Открытая транзакция: `body`, затем ждёт `release()` и коммитит. */
 function holdTx(
@@ -109,7 +108,7 @@ describeOnRealDb('e2e: слияние клиента и параллельный
     await sleep(PAUSE_MS);
     merge.release();
     await merge.done;
-    await expect(join).rejects.toThrow(ALREADY_CONNECTED_ERROR);
+    await expect(join).rejects.toThrow(AlreadyConnectedError);
     expect(await activeOf(T)).toEqual([{ therapistId: TH }]);
   });
 

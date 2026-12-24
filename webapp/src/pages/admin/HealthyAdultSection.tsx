@@ -68,10 +68,10 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
   return (
     <>
       <section style={card}>
-        <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 8 }}>
+        <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 8 }}>
           Канал «Здоровый Взрослый»
         </h2>
-        <p style={{ color: 'var(--text-sub)', fontSize: 14, margin: '0 0 14px', lineHeight: 1.5 }}>
+        <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem', margin: '0 0 14px', lineHeight: 1.5 }}>
           Сообщения голосом «Здорового Взрослого» уходят в Telegram-канал
           автоматически по расписанию ниже (по умолчанию 09:00 и 18:00 МСК, в
           случайную минуту, чтобы не выглядеть ботом). Публикуется фраза из
@@ -85,12 +85,12 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
           <button style={btnGhost} onClick={() => testPost()} disabled={testing}>
             {testing ? 'Отправка…' : 'Проверить: отправить сейчас'}
           </button>
-          <span style={{ color: 'var(--text-sub)', fontSize: 13 }}>
+          <span style={{ color: 'var(--text-sub)', fontSize: '0.8125rem' }}>
             Активных фраз: {enabledCount} / {phrases.length}
           </span>
         </div>
         {testMsg && (
-          <p style={{ whiteSpace: 'pre-wrap', fontSize: 13, margin: '10px 0 0', color: 'var(--text)', background: 'rgba(var(--fg-rgb),0.04)', padding: 10, borderRadius: 'var(--r-8)' }}>
+          <p style={{ whiteSpace: 'pre-wrap', fontSize: '0.8125rem', margin: '10px 0 0', color: 'var(--text)', background: 'rgba(var(--fg-rgb),0.04)', padding: 10, borderRadius: 'var(--r-8)' }}>
             {testMsg}
           </p>
         )}
@@ -99,7 +99,7 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
       <HealthyAdultSchedule adminKey={adminKey} />
 
       <section style={card}>
-        <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 12 }}>
+        <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 12 }}>
           Добавить фразу
         </h3>
         <div style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'flex-start' }}>
@@ -111,7 +111,7 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
           />
           <button style={btn} onClick={add} disabled={!draft.trim()}>Добавить</button>
         </div>
-        {error && <p style={{ color: 'var(--accent-red)', fontSize: 13, margin: '10px 0 0' }}>{error}</p>}
+        {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '10px 0 0' }}>{error}</p>}
       </section>
 
       <HealthyAdultCheck adminKey={adminKey} />
@@ -122,7 +122,7 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
       />
 
       {loading ? (
-        <p style={{ color: 'var(--text-sub)', fontSize: 14 }}>Загрузка…</p>
+        <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem' }}>Загрузка…</p>
       ) : (
         phrases.map((p) => (
           <PhraseRow key={p.id} adminKey={adminKey} row={p} onPatch={patch} onDrop={drop} />
@@ -187,9 +187,9 @@ function PhraseRow({ adminKey, row, onPatch, onDrop }: {
           <button style={{ ...btnGhost, color: 'var(--accent-red)' }} onClick={ask} disabled={busy}>
             Удалить
           </button>
-          {saved && <span style={{ color: 'var(--accent-green)', fontSize: 13 }}>Сохранено ✓</span>}
-          {!row.enabled && <span style={{ color: 'var(--text-sub)', fontSize: 12 }}>выключена</span>}
-          {error && <span style={{ color: 'var(--accent-red)', fontSize: 13 }}>{error}</span>}
+          {saved && <span style={{ color: 'var(--accent-green)', fontSize: '0.8125rem' }}>Сохранено ✓</span>}
+          {!row.enabled && <span style={{ color: 'var(--text-sub)', fontSize: '0.75rem' }}>выключена</span>}
+          {error && <span style={{ color: 'var(--accent-red)', fontSize: '0.8125rem' }}>{error}</span>}
         </div>
       </section>
       {/* Вне section: opacity выключенной фразы иначе легла бы и на диалог. */}

@@ -20,7 +20,7 @@ import {
   slotAt,
 } from './e2e-support/booking-slots';
 import { buildRealDbTestApp } from './e2e-support/build-real-db-test-app';
-import { MoneyMetricsService } from '../src/bot/money-metrics.service';
+import { MoneyMetricsService } from '../src/stats/money-metrics.service';
 
 // Слот через 20 суток (внутри горизонта записи, Б5), открытый оверрайдом:
 // startsAt не шифруется, по нему спек чистит за собой (на одной БД гоняется

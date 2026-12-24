@@ -1,6 +1,7 @@
 // Экран «Карточка недели» — отрисовка и расчёты в shared/src/share
 // (единственная копия, правило №3). Здесь только вёрстка ExScreen и share-флоу.
 import { useEffect, useRef, useState } from 'react';
+import { useAsyncData } from '../hooks/useAsyncData';
 import type { Need, DayHistory } from '../types';
 import { ExScreen } from './exercises/ExScreen';
 import { TherapyLine } from './therapy/TherapyLine';
@@ -31,12 +32,15 @@ interface Props {
   onClose: () => void;
 }
 
+const fetchStreak = () => api.getStreak().then((s) => s.currentStreak)
+  .catch((e: unknown) => { reportClientError({ message: 'weekly card streak load failed', section: 'weeklyCard', error: e }); throw e; });
+
 export function WeeklyCardSheet({ needs, history, onClose }: Props) {
   const goBack = useHistorySheet(onClose);
   const tr = useTr();
   const bridge = useTherapyBridgeTexts();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [streak, setStreak] = useState(0);
+  const { data: streak } = useAsyncData(fetchStreak, 0);
   const [sharing, setSharing] = useState(false);
   const { copied, copy } = useCopyToClipboard({
     onError: (e: unknown) => reportClientError({ message: 'weekly card clipboard write failed', section: 'weeklyCard', error: e }),
@@ -45,13 +49,6 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
   const { copied: fallbackCopied, copy: copyFallback } = useCopyToClipboard({
     onError: (e: unknown) => reportClientError({ message: 'weekly card fallback clipboard write failed', section: 'weeklyCard', error: e }),
   });
-
-  useEffect(() => {
-    api
-      .getStreak()
-      .then((s) => setStreak(s.currentStreak))
-      .catch((e: unknown) => reportClientError({ message: 'weekly card streak load failed', section: 'weeklyCard', error: e }));
-  }, []);
 
   const fontsReady = useCardFontsReady(); // шрифты карточки пришли — перерисовать
 

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { idle, useAsyncData } from '../../../hooks/useAsyncData';
+import { idle, useAsyncData, useReportedData } from '../../../hooks/useAsyncData';
 import { useTherapyClientList } from '../useTherapyClientList';
 import { api, reportClientError, type ClientConceptualization, type UserId } from '../../../api';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
@@ -25,7 +25,7 @@ function useRemoteTarget(client: Picked | null, cell: CopingCell): CopingTarget 
     async (): Promise<ClientConceptualization | null> => (client ? api.getConceptualization(client.id) : idle()),
     [client],
   );
-  const { data: row, failed, setData } = useAsyncData<ClientConceptualization | null | undefined>(fetcher, undefined, client?.id);
+  const { data: row, failed, setData } = useReportedData<ClientConceptualization | null | undefined>('therapist.copingMark', fetcher, undefined, client?.id);
   if (!client) return undefined;
   if (failed) return null;
   if (row === undefined) return undefined;

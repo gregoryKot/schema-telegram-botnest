@@ -4,14 +4,13 @@
 // №10 CLAUDE.md). Чистые функции, без React, без побочных эффектов.
 import { dateStringParts } from '../../../../../shared/src/utils/calendarDate';
 import type { AdminCalendarCell, AdminCalendarCellState } from '../../../api';
+import { MONTHS_GENITIVE, MONTHS_SHORT, formatClock } from '../../../../../shared/src/utils/dateText';
 
 const DAYS_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб']; // индекс = dateStringParts().weekday
-const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-const MONTHS_GENITIVE = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
 
 /** 'HH:mm' времени старта ячейки в зоне правил (startsAt — момент, не календарный день). */
 export function fmtChipTime(iso: string, timezone: string): string {
-  return new Intl.DateTimeFormat('ru-RU', { timeZone: timezone, hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+  return formatClock(new Date(iso), timezone);
 }
 
 /** «Пн 21 сен» — свой формат вместо Intl: короткий месяц у Intl идёт с точкой («сент.»). */

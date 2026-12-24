@@ -6,6 +6,7 @@ import {
   GuideMarksService,
 } from './guide-marks.service';
 import { encryptConceptFields } from './concept-store';
+import { NoActiveRelationError } from './therapy-errors';
 
 const T1 = 11n;
 const T2 = 12n;
@@ -30,7 +31,7 @@ function make() {
     },
   } as never;
   const assertHasClient = jest.fn(async (t: bigint) => {
-    if (t !== T1) throw new Error('No active relation');
+    if (t !== T1) throw new NoActiveRelationError();
   });
   const track = jest.fn(async () => undefined);
   const service = new GuideMarksService(

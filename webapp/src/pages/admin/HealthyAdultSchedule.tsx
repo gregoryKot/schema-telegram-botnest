@@ -47,26 +47,26 @@ export function HealthyAdultSchedule({ adminKey }: { adminKey: string }) {
   if (!saved) {
     return (
       <section style={card}>
-        <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginTop: 0 }}>Расписание</h3>
-        {error ? <p style={{ color: 'var(--accent-red)', fontSize: 13 }}>{error}</p> : <SkeletonLines widths={['60%', '90%', '40%']} />}
+        <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)', marginTop: 0 }}>Расписание</h3>
+        {error ? <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem' }}>{error}</p> : <SkeletonLines widths={['60%', '90%', '40%']} />}
       </section>
     );
   }
 
   return (
     <section style={card}>
-      <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 12 }}>Расписание</h3>
-      <p style={{ color: 'var(--text-sub)', fontSize: 13, margin: '0 0 12px' }}>
+      <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 12 }}>Расписание</h3>
+      <p style={{ color: 'var(--text-sub)', fontSize: '0.8125rem', margin: '0 0 12px' }}>
         {saved.paused || !saved.nextPostAt ? 'Канал на паузе' : `Следующий пост: ${formatNextPost(saved.nextPostAt)}`}
       </p>
-      <div style={{ fontSize: 13, color: 'var(--text-sub)', marginBottom: 6 }}>Дни</div>
+      <div style={{ fontSize: '0.8125rem', color: 'var(--text-sub)', marginBottom: 6 }}>Дни</div>
       <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap', marginBottom: 14 }}>
         {DAYS.map((name, i) => (
           <button key={name} aria-pressed={days.includes(i + 1)} onClick={() => toggleDay(i + 1)}
             style={{ ...(days.includes(i + 1) ? btn : btnGhost), ...tap, padding: '9px 12px' }}>{name}</button>
         ))}
       </div>
-      <div style={{ fontSize: 13, color: 'var(--text-sub)', marginBottom: 6 }}>Время (МСК)</div>
+      <div style={{ fontSize: '0.8125rem', color: 'var(--text-sub)', marginBottom: 6 }}>Время (МСК)</div>
       {times.map((t, i) => (
         <div key={i} style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'center', marginBottom: 8 }}>
           <input type="time" aria-label={`Время ${i + 1}`} className="ds-input" style={{ width: 140, minHeight: 44 }}
@@ -80,7 +80,7 @@ export function HealthyAdultSchedule({ adminKey }: { adminKey: string }) {
       {times.length < MAX_TIMES && (
         <button style={{ ...btnGhost, ...tap, marginBottom: 12 }} onClick={() => setTimes((cur) => [...cur, '12:00'])}>Добавить время</button>
       )}
-      <label style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'center', minHeight: 44, fontSize: 14, color: 'var(--text)' }}>
+      <label style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'center', minHeight: 44, fontSize: '0.875rem', color: 'var(--text)' }}>
         <input type="checkbox" checked={exact} onChange={(e) => setExact(e.target.checked)} />
         Ровно в указанное время
       </label>
@@ -92,7 +92,7 @@ export function HealthyAdultSchedule({ adminKey }: { adminKey: string }) {
           {saved.paused ? 'Возобновить' : 'Пауза'}
         </button>
       </div>
-      {error && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: 13, margin: '10px 0 0' }}>{error}</p>}
+      {error && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '10px 0 0' }}>{error}</p>}
     </section>
   );
 }

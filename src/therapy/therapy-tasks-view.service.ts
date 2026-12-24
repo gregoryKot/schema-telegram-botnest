@@ -9,6 +9,7 @@ import { closeExpiredStreaks } from './streak-expire';
 import { streakProgressMany } from './streak-progress-many';
 import { taskView } from './task-view';
 import { assignedTasks, diaryCount } from './therapy-tasks-view.queries';
+import { NoActiveRelationError } from './therapy-errors';
 
 // Терапевтский обзор задач одного клиента. Прогресс серии — streak-progress.ts
 // (та же формула, что и в /tasks клиента), просрочку закрывает streak-expire.ts.
@@ -21,13 +22,12 @@ export class TherapyTasksViewService {
   ) {}
 
   async getTasksForClient(therapistId: bigint, clientId: bigint) {
-    // Одна граница доступа на весь therapy-контур (в том числе виртуальная
-    // ветка с clientId: null, T4) — своей копии проверки здесь нет. Нет связи
-    // → null, контроллер отвечает 403.
+    // Одна граница доступа на весь therapy-контур (и виртуальная ветка, T4).
+    // Нет связи → null, контроллер отвечает 403.
     try {
       await this.relationsService.assertHasClient(therapistId, clientId);
     } catch (e) {
-      if (e instanceof Error && e.message === 'No active relation') return null;
+      if (e instanceof NoActiveRelationError) return null;
       throw e;
     }
     if (clientId < 0n) {

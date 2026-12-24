@@ -7,11 +7,7 @@
  * назвал «Стеной».
  */
 import { describe, it, expect } from 'vitest';
-import {
-  modeDisplayName,
-  hasOwnName,
-  modeClinicalName,
-} from './modeDisplayName';
+import { modeDisplayName, modeClinicalName } from './modeDisplayName';
 import { getModeById } from '../schemaTherapy/schemaTherapyData';
 
 const canonical = (id: string) => getModeById(id)?.name;
@@ -41,15 +37,6 @@ describe('modeDisplayName', () => {
     expect(modeDisplayName('mode_which_does_not_exist')).toBe(
       'mode_which_does_not_exist',
     );
-  });
-});
-
-describe('hasOwnName', () => {
-  it('true только когда своё имя есть и отличается от клинического', () => {
-    expect(hasOwnName(KNOWN, 'Стена')).toBe(true);
-    expect(hasOwnName(KNOWN)).toBe(false);
-    expect(hasOwnName(KNOWN, '  ')).toBe(false);
-    expect(hasOwnName(KNOWN, canonical(KNOWN))).toBe(false);
   });
 });
 

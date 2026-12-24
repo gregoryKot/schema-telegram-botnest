@@ -14,6 +14,7 @@ import { join } from 'path';
 import { HealthController } from '../api/health.controller';
 import { PrismaService } from '../prisma/prisma.service';
 import { listenOn, REFUSED_PORT } from '../test-support/ephemeral-port';
+import { DbPingService } from '../api/db-ping.service';
 
 const ROOT = join(__dirname, '..', '..');
 const DOCKERFILE = readFileSync(join(ROOT, 'Dockerfile'), 'utf8');
@@ -102,7 +103,9 @@ describe('Dockerfile HEALTHCHECK', () => {
   }, 20000);
 
   it('здоровый отчёт HealthController через front → HEALTHCHECK зелёный', async () => {
-    const report = await new HealthController(healthyPrisma).check();
+    const report = await new HealthController(
+      new DbPingService(healthyPrisma),
+    ).check();
     const body = JSON.stringify(report);
     expect(body).toContain(MARKER); // маркер — свойство настоящего отчёта
     const port = await startFront(await startUpstream(200, body));
@@ -113,7 +116,7 @@ describe('Dockerfile HEALTHCHECK', () => {
     const prisma = {
       $queryRaw: jest.fn().mockRejectedValue(new Error('db down')),
     } as unknown as PrismaService;
-    const err = await new HealthController(prisma)
+    const err = await new HealthController(new DbPingService(prisma))
       .check()
       .catch((e: { getStatus(): number; getResponse(): unknown }) => e);
     const port = await startFront(

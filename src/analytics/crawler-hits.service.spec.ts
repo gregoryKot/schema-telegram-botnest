@@ -4,7 +4,7 @@ import { Logger } from '@nestjs/common';
 import { CrawlerHitsService, CRAWLER_EVENT } from './crawler-hits.service';
 import { createCrawlerCounter } from './crawler-hits';
 import { ANALYTICS_EVENTS } from './analytics.constants';
-import { CrawlerMetricsService } from '../bot/crawler-metrics.service';
+import { CrawlerMetricsService } from '../stats/crawler-metrics.service';
 
 type Row = {
   userId: bigint | null;

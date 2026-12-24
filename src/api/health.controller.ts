@@ -1,5 +1,5 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
+import { DbPingService } from './db-ping.service';
 import { healthDetails, type HealthReport } from './health-report';
 
 // Health-эндпоинт (аудит 2026-07, I-3): зависший процесс или потерянная БД
@@ -8,12 +8,12 @@ import { healthDetails, type HealthReport } from './health-report';
 // самопроверка, старт процесса — и почему поля такие: src/api/health-report.ts.
 @Controller('health')
 export class HealthController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly db: DbPingService) {}
 
   @Get()
   async check(): Promise<HealthReport> {
     try {
-      await this.prisma.$queryRaw`SELECT 1`;
+      await this.db.ping();
     } catch {
       throw new ServiceUnavailableException({ status: 'error', db: 'down' });
     }

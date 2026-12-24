@@ -10,7 +10,7 @@
 //                            Ветки в sanitizeMeta нет: meta с клиента
 //                            отбрасывается, /stats считает только строки со
 //                            статусом из списка (тот же приём, что у therapy_invite).
-// Блок в /stats — «Запись из приложения» (src/bot/client-booking-metrics.*).
+// Блок в /stats — «Запись из приложения» (src/stats/client-booking-metrics.*).
 export const CLIENT_BOOKING_OPENED_EVENT = 'client_booking_opened';
 export const CLIENT_BOOKING_CREATED_EVENT = 'client_booking_created';
 
@@ -20,4 +20,3 @@ export const CLIENT_BOOKING_EVENTS = [
 ] as const;
 
 export const CLIENT_BOOKING_STATUSES = ['held', 'confirmed'] as const;
-export type ClientBookingStatus = (typeof CLIENT_BOOKING_STATUSES)[number];

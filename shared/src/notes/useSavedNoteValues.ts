@@ -4,7 +4,8 @@
 // при заполненной карточке нельзя: так «Познакомиться →» в SchemaDetailSheet
 // затирал написанное (docs/INCIDENTS.md, 2026-10-31). Пока заметка грузится,
 // `loading` — форма не монтируется, на её месте скелетон.
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { idle, useAsyncData } from '../hooks/useAsyncData';
 import type { MyCardsKind, PatternNotesApi } from '../pattern/useMyCards';
 import {
   SCHEMA_NOTE_FIELD_ORDER,
@@ -63,26 +64,16 @@ export function useSavedNoteValues(
   preset?: Record<string, string>,
 ): SavedNoteState {
   const skip = !id || preset !== undefined;
-  const [loaded, setLoaded] = useState<
-    (Omit<SavedNoteState, 'loading'> & { key: string }) | null
-  >(null);
   const key = `${kind}:${id ?? ''}`;
-
-  useEffect(() => {
-    if (skip || !id) return;
-    let alive = true;
-    loadValues(kind, id, api).then(
-      (values) => {
-        if (alive) setLoaded({ key, values, failed: false });
-      },
-      () => {
-        if (alive) setLoaded({ key, values: undefined, failed: true });
-      },
+  type Loaded = Omit<SavedNoteState, 'loading'> & { key: string };
+  const load = useCallback((): Promise<Loaded | null> => {
+    if (skip || !id) return idle();
+    return loadValues(kind, id, api).then(
+      (values) => ({ key, values, failed: false }),
+      () => ({ key, values: undefined, failed: true }),
     );
-    return () => {
-      alive = false;
-    };
   }, [kind, id, key, skip, api]);
+  const { data: loaded } = useAsyncData<Loaded | null>(load, null);
 
   if (skip) return { loading: false, values: preset, failed: false };
   if (loaded?.key !== key)

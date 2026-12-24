@@ -26,5 +26,3 @@ export interface AuthProviderHandler {
   // oauth_state обязана жить на ЭТОМ хосте — иначе колбэк её не увидит.
   callbackOrigin?(): string;
 }
-
-export type ProviderRegistry = Map<string, AuthProviderHandler>;

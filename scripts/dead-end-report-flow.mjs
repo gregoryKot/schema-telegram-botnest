@@ -4,10 +4,10 @@
 //   - `async`-загрузчик с `await` вне `try…catch`, чей вызов никто не ловит.
 import { matchParen, lineAt, skipString } from './gate-balance.mjs';
 import { scopeAt, ownerOf } from './dead-end-report-blocks.mjs';
+import { escapeRe } from './escape-re.mjs';
 
 const KEYWORD_RE = /^(?:void|return|await|typeof|yield)$/;
 const MAX_HOPS = 6;
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Начало выражения, которому принадлежит позиция i, и символ-граница перед ним. */
 export function statementStart(src, i) {

@@ -43,5 +43,3 @@ export function buildSpecialistTexts(tr: Tr) {
     formHead: 'Заявка на кабинет',
   };
 }
-
-export type SpecialistTexts = ReturnType<typeof buildSpecialistTexts>;

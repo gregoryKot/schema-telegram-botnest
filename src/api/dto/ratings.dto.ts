@@ -13,8 +13,8 @@ import { NEED_IDS } from '../../bot/bot.service';
 import { IsCalendarDay } from '../../utils/calendar-day';
 
 /**
- * DTO для POST /api/rating (аудит 2026-07, 2г / правило №6 CLAUDE.md); date
- * (YYYY-MM-DD) проверяет контроллер. Шкала 1–10 (2026-11): сайт пишет словами
+ * DTO для POST /api/rating (аудит 2026-07, 2г / правило №6 CLAUDE.md); date —
+ * YYYY-MM-DD, пустая строка — 400. Шкала 1–10 (2026-11): сайт пишет словами
  * 2/4/6/8/10, старые 1–10 читаются как есть; 0 — «не оценено», ни один экран
  * его не показывает, и сервер его больше не принимает.
  */
@@ -28,7 +28,7 @@ export class SaveRatingDto {
   value!: number;
 
   @IsOptional()
-  @IsString()
+  @IsCalendarDay()
   date?: string;
 }
 

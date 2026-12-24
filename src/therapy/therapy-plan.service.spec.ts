@@ -4,6 +4,7 @@ import {
   createFakeTransaction,
 } from '../test-support/fake-prisma.spec-helper';
 import { TherapyPlanService } from './therapy-plan.service';
+import { NoActiveRelationError } from './therapy-errors';
 
 const T = 9n;
 const OTHER_T = 10n;
@@ -48,7 +49,7 @@ function setup() {
   ]);
   const relations = {
     assertHasClient: async (t: bigint, c: bigint) => {
-      if (!clients.get(t)?.includes(c)) throw new Error('No active relation');
+      if (!clients.get(t)?.includes(c)) throw new NoActiveRelationError();
     },
   };
   const service = new TherapyPlanService(prisma as never, relations as never);

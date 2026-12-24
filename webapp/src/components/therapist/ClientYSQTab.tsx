@@ -80,7 +80,7 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
           <span>{hist.length} {pluralRu(hist.length, 'раз', 'раза', 'раз')}</span>
         </span>
         <div className="tcp-head-actions">
-          <button onClick={handleExport} disabled={exportEmpty} className="ds-link tcp-status-act">
+          <button onClick={handleExport} disabled={exportEmpty} className="ds-link tcp-status-act tcp-export">
             {exportCopied ? '✓ Скопировано' : 'Экспорт'}
           </button>
           {!virtual && (

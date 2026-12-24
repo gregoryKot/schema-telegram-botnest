@@ -1,19 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { homeGreeting, taskStatusMark } from './helpers';
+import { homeGreeting } from './helpers';
 import { formatGreetingDate } from './greetingDate';
 
 describe('homeGreeting', () => {
   it('с именем — «Привет, имя», без имени — просто «Привет»', () => {
     expect(homeGreeting('Анна')).toBe('Привет, Анна');
     expect(homeGreeting('')).toBe('Привет');
-  });
-});
-
-describe('taskStatusMark', () => {
-  it('сделано ✓, не вышло ×, в работе — пусто (не одинокая «·»)', () => {
-    expect(taskStatusMark(true)).toBe('✓');
-    expect(taskStatusMark(false)).toBe('×');
-    expect(taskStatusMark(null)).toBe('');
   });
 });
 

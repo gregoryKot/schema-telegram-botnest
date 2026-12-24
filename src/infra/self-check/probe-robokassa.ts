@@ -3,6 +3,7 @@ import type { PrismaService } from '../../prisma/prisma.service';
 import { PAID_AT_TRACKED_SINCE } from '../../booking/booking-paid-at';
 import { missingRobokassaVars } from '../../booking/robokassa-capability';
 import { Probe, ProbeResult } from './types';
+import { pad } from '../../utils/pad';
 
 // Две пробы приёма оплаты (аудит 2026-10-11, правило №21). Площадку они НЕ
 // вызывают: записанного ответа Robokassa у нас нет (правило №23), а выдумывать
@@ -68,7 +69,6 @@ export function robokassaConfigProbe(env: Env = process.env): Probe {
 }
 
 const ddmm = (d: Date): string => {
-  const pad = (n: number) => String(n).padStart(2, '0');
   return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}`;
 };
 

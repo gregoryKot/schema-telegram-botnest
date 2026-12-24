@@ -1,8 +1,7 @@
-// Загружает заполненные карточки-заметки (UserSchemaNote/UserModeNote) для
-// вкладок «Схемы»/«Режимы» раздела «Паттерны». Пустые заметки (ни одного
-// заполненного поля) не попадают в список вообще — «пусто = пусто», никаких
-// выдуманных карточек на чистом аккаунте.
-import { useEffect, useState } from 'react';
+// Заполненные карточки-заметки для вкладок «Схемы»/«Режимы» раздела «Паттерны». Пустые
+// заметки в список не попадают — никаких выдуманных карточек на чистом аккаунте.
+import { useCallback, useState } from 'react';
+import { useAsyncData } from '../hooks/useAsyncData';
 import { schemaMeta, modeMeta, type PatternMeta } from './patternMeta';
 import type { UserSchemaNote, UserModeNote } from '../notes/types';
 import {
@@ -17,8 +16,7 @@ import { noteValues } from '../notes/useSavedNoteValues';
 
 export type MyCardsKind = 'schema' | 'mode';
 
-/** Срез api площадки, нужный списку карточек (транспорт у каждого фронтенда
- * свой — инъекция, как у useQuickPractice). Ссылки обязаны быть стабильными. */
+/** Срез api площадки, нужный списку карточек (инъекция). Ссылки обязаны быть стабильными. */
 export interface PatternNotesApi {
   getSchemaNotes: () => Promise<UserSchemaNote[]>;
   getModeNotes: () => Promise<UserModeNote[]>;
@@ -52,60 +50,62 @@ function toItem(
   return { id, ...meta, excerpt: cardFields[0].text, cardFields, values };
 }
 
+function loadItems(
+  kind: MyCardsKind,
+  api: PatternNotesApi,
+): Promise<(MyCardItem | null)[]> {
+  if (kind === 'schema')
+    return api
+      .getSchemaNotes()
+      .then((notes) =>
+        notes.map((n) =>
+          toItem(
+            n.schemaId,
+            n,
+            SCHEMA_NOTE_FIELD_ORDER,
+            schemaMeta(n.schemaId),
+          ),
+        ),
+      );
+  return api
+    .getModeNotes()
+    .then((notes) =>
+      notes.map((n) =>
+        toItem(n.modeId, n, MODE_NOTE_FIELD_ORDER, modeMeta(n.modeId)),
+      ),
+    );
+}
+
 export function useMyCards(kind: MyCardsKind, api: PatternNotesApi) {
-  const [loading, setLoading] = useState(true);
-  const [items, setItems] = useState<MyCardItem[]>([]);
-  // Сбой загрузки ≠ «карточек нет»: без флага экран паттерна звал «Заполнить карточку»
-  // поверх незагруженной — новое легло бы поверх сохранённого (b15, принцип 8).
-  const [failed, setFailed] = useState(false);
-  // Счётчик перезагрузок: карточка правится в отдельном листе, и без этого
-  // список остаётся со старой выжимкой, а только что заполненная карточка не
-  // появляется вовсе, пока не уйдёшь с вкладки и не вернёшься (правило
-  // read-after-write: «сохранил → нашёл», а не «сохранил»).
+  // Счётчик перезагрузок: карточка правится в отдельном листе, список обязан
+  // перечитаться без ухода с вкладки («сохранил → нашёл»).
   const [reloadKey, setReloadKey] = useState(0);
+  const key = `${kind}:${reloadKey}`;
 
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    const load =
-      kind === 'schema'
-        ? api
-            .getSchemaNotes()
-            .then((notes) =>
-              notes.map((n) =>
-                toItem(
-                  n.schemaId,
-                  n,
-                  SCHEMA_NOTE_FIELD_ORDER,
-                  schemaMeta(n.schemaId),
-                ),
-              ),
-            )
-        : api
-            .getModeNotes()
-            .then((notes) =>
-              notes.map((n) =>
-                toItem(n.modeId, n, MODE_NOTE_FIELD_ORDER, modeMeta(n.modeId)),
-              ),
-            );
-    load
-      .then((built) => {
-        if (!alive) return;
-        setItems(built.filter((it): it is MyCardItem => it !== null));
-        setFailed(false);
-      })
-      .catch(() => {
-        if (!alive) return;
-        setItems([]);
-        setFailed(true);
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [kind, reloadKey, api]);
+  // Сбой ≠ «карточек нет»: без failed экран звал «Заполнить карточку» поверх
+  // незагруженной — новое легло бы поверх сохранённого (b15, принцип 8).
+  const load = useCallback(
+    () =>
+      loadItems(kind, api).then(
+        (built) => ({
+          key,
+          items: built.filter((it): it is MyCardItem => it !== null),
+          failed: false,
+        }),
+        () => ({ key, items: [] as MyCardItem[], failed: true }),
+      ),
+    [kind, key, api],
+  );
+  const { data } = useAsyncData<{
+    key: string;
+    items: MyCardItem[];
+    failed: boolean;
+  } | null>(load, null);
 
-  return { loading, failed, items, reload: () => setReloadKey((k) => k + 1) };
+  return {
+    loading: data?.key !== key,
+    failed: data?.failed ?? false,
+    items: data?.items ?? [],
+    reload: () => setReloadKey((k) => k + 1),
+  };
 }

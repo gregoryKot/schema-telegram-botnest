@@ -1,32 +1,7 @@
 // Форматирование дат — единственная копия (правило №3 CLAUDE.md, волна 2).
-const MONTHS_SHORT = [
-  'янв',
-  'фев',
-  'мар',
-  'апр',
-  'мая',
-  'июн',
-  'июл',
-  'авг',
-  'сен',
-  'окт',
-  'ноя',
-  'дек',
-];
-const MONTHS_LONG = [
-  'января',
-  'февраля',
-  'марта',
-  'апреля',
-  'мая',
-  'июня',
-  'июля',
-  'августа',
-  'сентября',
-  'октября',
-  'ноября',
-  'декабря',
-];
+import { MONTHS_GENITIVE, MONTHS_SHORT } from './dateText';
+
+export * from './dateText';
 
 /** «7 апр», «26 мая»; год не текущий у смотрящего — «26 сен 2025» (QA 2026-10-26). */
 export function fmtDate(dateStr: string): string {
@@ -38,7 +13,7 @@ export function fmtDate(dateStr: string): string {
 /** "7 апреля" from "2026-04-07" — safe, no timezone shift */
 export function fmtDateLong(dateStr: string): string {
   const [, m, d] = dateStr.split('-');
-  return `${parseInt(d)} ${MONTHS_LONG[parseInt(m) - 1]}`;
+  return `${parseInt(d)} ${MONTHS_GENITIVE[parseInt(m) - 1]}`;
 }
 
 /** "20 ноября" из "2026-11-20"; чужой год дописывается: "10 января 2099". Без сдвига зоны. */

@@ -9,7 +9,6 @@ export const PLAN_RUBRICS = [
   'between',
   'custom',
 ] as const;
-export type PlanRubric = (typeof PLAN_RUBRICS)[number];
 
 export const PLAN_STATUSES = [
   'planned',

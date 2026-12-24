@@ -43,7 +43,7 @@ export function ConceptVersionHistory({ detail }: { detail: ClientDetail }) {
                 style={{ width: '100%', minHeight: 44, display: 'flex', alignItems: 'center', gap: 'var(--space-8)', padding: '9px 12px', background: isOpen ? 'var(--surface-2)' : 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left' }}
               >
                 <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--text-ghost)', flexShrink: 0 }} />
-                <span style={{ fontSize: 13, color: 'var(--text-sub)', flex: 1 }}>Версия {vNum}</span>
+                <span style={{ fontSize: '0.8125rem', color: 'var(--text-sub)', flex: 1 }}>Версия {vNum}</span>
                 <span className="u-faint11">{fmtDate(momentDayKey(h.savedAt))}</span>
                 <span className="tcp-ver-chev" aria-hidden="true"><GlyphChevron up={isOpen} /></span>
               </button>
@@ -91,7 +91,7 @@ export function ConceptVersionHistory({ detail }: { detail: ClientDetail }) {
                       {textFields.map(f => (
                         <div key={f.label}>
                           <div className="ds-label" style={{ marginBottom: 2 }}>{f.label}</div>
-                          <div style={{ fontSize: 12, color: 'var(--text-sub)', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{f.val}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-sub)', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>{f.val}</div>
                         </div>
                       ))}
                     </div>

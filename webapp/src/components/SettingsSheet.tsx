@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/sheet-settings.css';
 import { useHistorySheet } from '../hooks/useHistorySheet';
@@ -30,14 +30,11 @@ import { homeIconMode } from './settingsSheet/homeIconMode';
 import { settingsNav } from './settingsSheet/settingsNav';
 import { SettingsSideNav } from './settingsSheet/SettingsSideNav';
 import { SSection } from './settingsSheet/ui';
+import { useReportedData } from '../hooks/useAsyncData';
+import { SettingsLoadFailed } from './settingsSheet/SettingsLoadFailed';
 
-// Дефолты на случай, если api.getSettings() отказал — экран не должен
-// зависнуть на Loader, показываем безопасные значения.
-const DEFAULT_SETTINGS: UserSettings = {
-  notifyEnabled: false, notifyLocalHour: 21, notifyTimezone: 'Europe/Moscow',
-  notifyReminderEnabled: false, notifySummaryEnabled: false, pairCardDismissed: false, mySchemaIds: [], myModeIds: [],
-  therapistShareCards: true, therapistShareProfile: true,
-};
+// Модульная функция: useAsyncData требует стабильный fetcher.
+const fetchSettings = () => api.getSettings();
 
 const SUB_TITLES: Record<SubView, string> = {
   main: 'Настройки', time: 'Время уведомления', tz: 'Часовой пояс', freq: 'Частота напоминаний', quiet: 'Тихие часы',
@@ -60,18 +57,13 @@ export function SettingsSheet({ onClose, userRole, displayName, onNameChanged, o
   const navigate = useNavigate();
   const dialogA11y = useDialogA11y();
   const { view: subView, open: openSub, close: closeSub, scrollRef } = useSubViewNav();
-  const [settings, setSettings] = useState<UserSettings | null>(null);
+  const { data: settings, setData: setSettings, failed, retry, reload } = useReportedData<UserSettings | null>('settings', fetchSettings, null);
+  const loadFailed = failed && !settings;
   const therapy = useTherapyRelationSettings(userRole);
   const [pairShare, setPairShare] = useState<{ code: string; url: string } | null>(null);
   const pair = useSitePair(userRole, (code, url) => setPairShare({ code, url }));
   const { visible: badgeOn, outcome, shot, flashSaved, flashError: flashSaveError } = useSaveBadge(); // «Сохранено» раньше шло даже при отказе api
   const [editName, setEditName] = useState(displayName ?? '');
-
-  useEffect(() => {
-    api.getSettings()
-      .then(setSettings)
-      .catch(() => setSettings(DEFAULT_SETTINGS));
-  }, []);
 
   /** Сохранить настройки; исход — сохранилось ли (отказ уже откатил `settings` и показал «Не сохранилось»). */
   async function patch(update: Partial<UserSettings>): Promise<boolean> {
@@ -80,14 +72,13 @@ export function SettingsSheet({ onClose, userRole, displayName, onNameChanged, o
     try { await api.updateSettings(update); flashSaved(); return true; }
     catch { setSettings(prev); flashSaveError(); return false; }
   }
-  const reloadSettings = () => api.getSettings().then(setSettings, (e: unknown) => console.warn('настройки не перечитались', e)); // после веб-пушей: новый notifyChannel
-
   const scrollTo = useSettingsScroll(!!settings && subView === 'main'); // раздел из общего поиска — после загрузки
 
   const isTherapist = userRole === 'THERAPIST';
   const canSwitchMode = isTherapist && onSetTherapistMode;
   const homeMode = homeIconMode();
-  const navItems = settingsNav({ therapist: isTherapist, modeSwitch: !!canSwitchMode, homeIcon: !!homeMode });
+  const navItems = settingsNav({ therapist: isTherapist, modeSwitch: !!canSwitchMode, homeIcon: !!homeMode })
+    .filter((i) => !loadFailed || (i.id !== 's-notifications' && i.id !== 's-therapist')); // эти разделы без настроек не рисуются
 
   const badge = <SaveBadge on={badgeOn} outcome={outcome} />;
 
@@ -107,24 +98,25 @@ export function SettingsSheet({ onClose, userRole, displayName, onNameChanged, o
             <button type="button" className="ds-back" onClick={goBack}>← Закрыть</button>
             {badge}
           </div>
-          {!settings ? <SettingsSkeleton navRows={navItems.length} lead={isTherapist} /> : (
+          {!settings && !failed ? <SettingsSkeleton navRows={navItems.length} lead={isTherapist} /> : (
             <div className="st-body">
               <SettingsSideNav items={navItems} onPick={scrollTo} scrollRef={scrollRef} />
               <div className="st-scroll" ref={scrollRef}>
                 <div className="settings-content-inner st-inner">
                   {displayName && <div className="ds-eyebrow st-eyebrow">{displayName}</div>}
                   <h2 className="ds-h2 st-h">{SUB_TITLES.main}</h2>
+                  {loadFailed && <SettingsLoadFailed onRetry={() => void retry()} />}
                   {isTherapist && <CabinetSection rel={therapy} onOpenTherapistCabinet={onOpenTherapistCabinet} />}
                   <SSection id="s-profile" label="Профиль">
                     <NameSection value={editName} onChange={setEditName} displayName={displayName} onNameChanged={onNameChanged} onSaved={flashSaved} />
-                    <AddressSection settings={settings} patch={patch} />
+                    {settings && <AddressSection settings={settings} patch={patch} />}
                     {canSwitchMode && <ModeSection therapistMode={!!therapistMode}
                       onSelect={(on) => goBack(() => onSetTherapistMode(on))} onOpenAccount={() => goBack(() => navigate('/account'))} />}
                   </SSection>
-                  <NotificationsSection settings={settings} tzLabel={timezoneLabel(settings.notifyTimezone)} patch={patch} openSubView={openSub}
-                    leaveTo={(path) => goBack(() => navigate(path))} reloadSettings={reloadSettings} />
+                  {settings && <NotificationsSection settings={settings} tzLabel={timezoneLabel(settings.notifyTimezone)} patch={patch} openSubView={openSub}
+                    leaveTo={(path) => goBack(() => navigate(path))} reloadSettings={reload} />}
                   <AppearanceSection onSaved={flashSaved} homeMode={homeMode} />
-                  {!isTherapist && <MyTherapistSection rel={therapy} settings={settings} patch={patch} />}
+                  {!isTherapist && settings && <MyTherapistSection rel={therapy} settings={settings} patch={patch} />}
                   <PartnerSection pair={pair} />
                   <ShareSection />
                   {!isTherapist && <BecomeTherapistSection />}
