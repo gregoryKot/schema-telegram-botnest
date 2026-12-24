@@ -56,6 +56,17 @@ describe('TbBtn', () => {
     expect(screen.queryByText('Отменить')).toBeNull();
   });
 
+  it('кнопку отключили под мышью — подсказка не всплывает после включения', () => {
+    vi.useFakeTimers();
+    const btn = (disabled: boolean) => <TbBtn label="Отменить" onClick={vi.fn()} disabled={disabled}>↩</TbBtn>;
+    const { rerender } = render(btn(false));
+    fireEvent.mouseEnter(screen.getByText('↩'));
+    wait(TIP_DELAY_MS);
+    rerender(btn(true));
+    rerender(btn(false));
+    expect(screen.queryByText('Отменить')).toBeNull();
+  });
+
   it('без наведения (касание) подсказки нет', () => {
     vi.useFakeTimers();
     vi.stubGlobal('matchMedia', () => ({ matches: false }));

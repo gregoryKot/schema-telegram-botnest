@@ -6,7 +6,7 @@ import { useTbTip } from './useTbTip';
 export function TbBtn({ children, label, onClick, disabled, active, menu, caret, btnRef }: {
   children: React.ReactNode; label: string; onClick: () => void; disabled?: boolean; active?: boolean; /** Кнопка открывает меню: `active` — «раскрыто», а не «нажато». */ menu?: boolean; caret?: boolean; btnRef?: React.Ref<HTMLButtonElement>;
 }) {
-  const tip = useTbTip();
+  const tip = useTbTip(disabled);
   return (
     <div className="mm2-tb">
       <button ref={btnRef} onClick={onClick} disabled={disabled} aria-label={label} aria-pressed={menu ? undefined : active} aria-expanded={menu ? active : undefined}
@@ -14,7 +14,7 @@ export function TbBtn({ children, label, onClick, disabled, active, menu, caret,
         {...tip.handlers}>
         {children}{caret && <MMIcon name="caret" size={11} className="mm2-tb-caret" />}
       </button>
-      {tip.shown && !disabled && <div className="mm2-tip">{label}</div>}
+      {tip.shown && <div className="mm2-tip">{label}</div>}
     </div>
   );
 }

@@ -12,10 +12,13 @@ let warmUntil = 0;
 const canHover = () => window.matchMedia?.('(hover: hover)')?.matches !== false;
 
 /** Подсказка кнопки тулбара: мышь — с задержкой, фокус с клавиатуры — сразу; нажатие и Escape убирают. */
-export function useTbTip() {
+export function useTbTip(disabled?: boolean) {
   const [shown, setShown] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const hide = () => { clearTimeout(timer.current); setShown(false); };
+  // У отключённой кнопки mouseleave может не прийти — подсказку гасим сами, не дожидаясь.
+  if (disabled && shown) setShown(false);
+  useEffect(() => { if (disabled) clearTimeout(timer.current); }, [disabled]);
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
     if (!shown) return;

@@ -1,5 +1,4 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import '../styles/cabinet.css';
 
 /** Столько длится уход (.flash-note.is-leaving в cabinet.css). */
 export const FLASH_EXIT_MS = 150;
