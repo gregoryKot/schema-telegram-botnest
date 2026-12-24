@@ -15,11 +15,10 @@ import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import { PersistentThrottle } from '../api/persistent-throttle.decorator';
-import { PrismaService } from '../prisma/prisma.service';
 import { BookingService, CreateBookingDto } from './booking.service';
 import { SlotService } from './slot.service';
 import { PricingService } from './pricing.service';
-import { buildBookingIcsText } from './booking-ics';
+import { BookingIcsService } from './booking-ics.service';
 import { SessionType } from '@prisma/client';
 import { BookDto } from './book.dto';
 import { resolveSlotRange } from './slot-range';
@@ -30,13 +29,13 @@ import type { TrackerRequest } from '../api/throttler-identity';
 @Controller('api/booking')
 export class BookingController {
   private readonly siteUrl: string;
-  private readonly introQuota: IntroBookQuota;
 
   constructor(
     private readonly slots: SlotService,
     private readonly booking: BookingService,
     private readonly pricing: PricingService,
-    private readonly prisma: PrismaService,
+    private readonly ics: BookingIcsService,
+    private readonly introQuota: IntroBookQuota,
     config: ConfigService,
   ) {
     // Тот же env и тот же дефолт, что у booking-notify.service.ts.
@@ -45,7 +44,6 @@ export class BookingController {
     this.siteUrl = (
       config.get<string>('SITE_URL') ?? 'https://kotlarewski.gr'
     ).replace(/\/$/, '');
-    this.introQuota = new IntroBookQuota(prisma);
   }
 
   /** GET /api/booking/options — session types, durations and prices for the UI. */
@@ -112,7 +110,7 @@ export class BookingController {
     @Param('token') token: string,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const ics = await buildBookingIcsText(this.prisma, token, this.siteUrl);
+    const ics = await this.ics.build(token, this.siteUrl);
     res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="zapis.ics"');
     return ics;

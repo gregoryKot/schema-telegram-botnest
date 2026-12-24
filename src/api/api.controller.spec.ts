@@ -11,6 +11,7 @@ import type { BotService } from '../bot/bot.service';
 import type { AccountService } from '../bot/account.service';
 import type { ProfileService } from '../bot/profile.service';
 import type { TelegramScheduleService } from '../telegram/telegram.schedule.service';
+import { UserFlagsService } from './user-flags.service';
 
 function makeReq(userId = 1n, extra: Record<string, unknown> = {}) {
   return { webUser: { userId }, ...extra } as any;
@@ -52,7 +53,7 @@ function makeController(
     botService,
     accountService,
     profileService,
-    prisma,
+    new UserFlagsService(prisma),
     scheduleService,
   );
   return {

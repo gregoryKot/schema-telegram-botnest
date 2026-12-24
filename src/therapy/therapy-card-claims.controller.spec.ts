@@ -12,6 +12,7 @@ import type { AccountService } from '../bot/account.service';
 import type { AuthRequest } from '../api/request-utils';
 import { TherapyCardClaimsController } from './therapy-card-claims.controller';
 import { listCardClaims, resolveCardClaim } from './therapy-invite-card-claim';
+import { CardClaimsService } from './card-claims.service';
 
 jest.mock('./therapy-invite-card-claim', () => ({
   ...jest.requireActual('./therapy-invite-card-claim'),
@@ -30,7 +31,7 @@ function make(role: 'CLIENT' | 'THERAPIST' = 'THERAPIST') {
   const track = jest.fn().mockResolvedValue(undefined);
   const account = { getUserRole: jest.fn().mockResolvedValue(role) };
   const controller = new TherapyCardClaimsController(
-    prisma,
+    new CardClaimsService(prisma),
     { track } as unknown as AnalyticsService,
     account as unknown as AccountService,
   );

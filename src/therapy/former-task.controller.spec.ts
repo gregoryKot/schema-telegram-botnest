@@ -2,6 +2,7 @@ import { ForbiddenException } from '@nestjs/common';
 import { FormerTaskController } from './former-task.controller';
 import type { PrismaService } from '../prisma/prisma.service';
 import type { AuthRequest } from '../api/request-utils';
+import { FormerTaskService } from './former-task.service';
 
 // Тонкий контроллер: логика и граница доступа — в former-therapist-task.ts (спек рядом).
 const req = { webUser: { userId: 500n } } as unknown as AuthRequest;
@@ -32,7 +33,10 @@ function make(
       deleteMany: jest.fn(() => Promise.resolve({ count: 1 })),
     },
   } as unknown as PrismaService;
-  return { ctrl: new FormerTaskController(prisma), prisma };
+  return {
+    ctrl: new FormerTaskController(new FormerTaskService(prisma)),
+    prisma,
+  };
 }
 
 describe('FormerTaskController', () => {
