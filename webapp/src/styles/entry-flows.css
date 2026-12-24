@@ -125,7 +125,7 @@
   font: 400 1.4375rem/1.1 var(--serif); color: var(--text); text-align: left; cursor: pointer;
   box-shadow: 0 0 0 1px var(--panel-line); transition: transform .12s ease, box-shadow .12s ease;
 }
-.ef-form.pp-paper:hover { background: oklch(0.89 0.04 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .ef-form.pp-paper:hover { background: oklch(0.89 0.04 var(--h)); } }
 .ef-form.pp-paper:active { transform: translate(2px, 3px); box-shadow: 0 0 0 1px var(--accent); }
 @media (prefers-reduced-motion: reduce) { .ef-form.pp-paper { transition: none; } }
 @media (max-width: 359px) { .ef-form.pp-paper { min-height: 56px; padding: 12px 14px; font-size: 1.25rem; } }

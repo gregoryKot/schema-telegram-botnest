@@ -15,6 +15,6 @@
 .sk-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .sk-dialog-actions > .ds-btn { flex: 1 1 120px; }
 .ds-btn.sk-btn-danger:not(:disabled) { background: var(--accent-red); color: var(--on-accent-red); }
-.ds-btn.sk-btn-danger:hover:not(:disabled) { background: var(--accent-red); opacity: .9; }
+@media (hover: hover) and (pointer: fine) { .ds-btn.sk-btn-danger:hover:not(:disabled) { background: var(--accent-red); opacity: .9; } }
 .sk-dialog-link { display: block; width: 100%; min-height: 44px; margin-top: 6px; }
 .sk-dialog-box .ds-btn.sk-wide { width: 100%; }

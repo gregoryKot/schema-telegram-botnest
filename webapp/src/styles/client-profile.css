@@ -41,7 +41,7 @@
 .pp-block.cpf-tile { flex: 1; min-width: 0; min-height: var(--cpf-tile-h); margin: 0; padding-top: 20px; cursor: pointer; }
 .pp-block-title.cpf-tile-title { font-size: 1.625rem; line-height: 1.05; }
 .cpf-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
-.cpf-tile:hover .pp-arrow { transform: translateX(3px); }
+@media (hover: hover) and (pointer: fine) { .cpf-tile:hover .pp-arrow { transform: translateX(3px); } }
 .cpf-tile .pp-arrow { transition: transform .12s; }
 .cpf-tile-text { display: flex; flex-direction: column; gap: 8px; }
 .cpf-tile-quote { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
@@ -133,7 +133,7 @@
 .cpf-ach-more { display: none; }
 .cpf-ach--dlg { padding: 8px; margin: -2px; border-radius: var(--r-14); }
 .cpf-ach--dlg.is-earned { cursor: pointer; }
-.cpf-ach--dlg.is-earned:hover { background: var(--paper-sunk); }
+@media (hover: hover) and (pointer: fine) { .cpf-ach--dlg.is-earned:hover { background: var(--paper-sunk); } }
 /* Значок: бумага оттенка знака и сплошной сдвинутый слой под ней («бумага на бумаге»); не получено —
    силуэт: тихая бумага, знак одним тоном, без слоя. */
 .cpf-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: var(--r-14); background: oklch(0.915 0.03 var(--h)); box-shadow: 0 0 0 1px var(--panel-line); }

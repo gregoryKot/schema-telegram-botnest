@@ -60,7 +60,7 @@
   font-family: var(--sans); transition: background .12s; /* цвет текста — у .pp-paper */
 }
 .sk-fc-choice { grid-template-rows: auto auto; row-gap: 3px; min-height: 96px; padding: 16px 18px 16px 12px; } /* скругление — 20 у .pp-paper */
-.sk-fc-choice:hover, .sk-fc-need:hover { background: oklch(0.895 0.04 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .sk-fc-choice:hover, .sk-fc-need:hover { background: oklch(0.895 0.04 var(--h)); } }
 .sk-fc-choice:focus-visible, .sk-fc-need:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sk-fc-choice-sign { grid-row: 1 / span 2; display: flex; justify-content: center; }
 .sk-fc-choice-sign .scn-sign { width: 72px; }

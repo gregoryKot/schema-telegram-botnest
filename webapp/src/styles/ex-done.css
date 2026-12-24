@@ -24,7 +24,7 @@
   padding: 20px 20px 18px 22px; border: 0; border-radius: var(--r-16); font: inherit; text-align: left; color: var(--text);
 }
 .ex2-next--link { cursor: pointer; transition: background .12s; }
-.ex2-next--link:hover { background: oklch(0.895 0.04 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .ex2-next--link:hover { background: oklch(0.895 0.04 var(--h)); } }
 .ex2-next--link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .ex2-next-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ex2-next-label { color: var(--text-sub); }
