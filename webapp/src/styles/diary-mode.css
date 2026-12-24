@@ -17,7 +17,7 @@
 .sd-feel > .sd-chips > .ds-chip.ds-chip--toggle.is-on { background: oklch(0.86 0.06 var(--h)); border-color: oklch(0.5 0.08 var(--h)); }
 .sd-feel-list { display: flex; flex-direction: column; gap: 10px; }
 .sd-feel-q { margin: 6px 0 0; font-family: var(--serif); font-weight: 400; font-size: 1.375rem; line-height: 1.25; }
-.sd-feel-hint { margin: -4px 0 2px; font-size: 0.84375rem; line-height: 1.5; color: var(--text-sub); }
+.sd-feel-hint { margin: -4px 0 2px; font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); }
 /* Строка ворот — плоская бумага группы режима со знаком группы слева (не цветная точка). */
 .sd-feel-row {
   display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; width: 100%;
@@ -28,8 +28,8 @@
 .sd-feel-sign { display: flex; padding-top: 3px; }
 .sd-feel-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .sd-feel-title { font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
-.sd-feel-desc { font-size: 0.84375rem; line-height: 1.5; color: var(--text-sub); }
-.sd-feel-mode { margin-top: 2px; font-size: 0.78125rem; font-weight: 600; color: var(--text-sub); }
+.sd-feel-desc { font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); }
+.sd-feel-mode { margin-top: 2px; font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); }
 /* Полный список (PickGroups: ModeGroupList, карточки упражнений): группа — общий лист SignGroup (sheet-schemas.css),
    здесь — колонки и шаг между листами. Две колонки — только когда шире 700 сам список (container sd-groups), а не
    окно: в колонке разворота на 1280 (≈590) две колонки по 285 переносили имена («Перфекционист- / Гиперконтролёр»). */
@@ -77,13 +77,13 @@
 .sd-chain-q { font-size: 0.9375rem; line-height: 1.5; color: var(--text); }
 .sd-chain-chip {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 10px; border: 0; border-radius: var(--r-pill);
-  font: 600 0.84375rem var(--sans); color: var(--text); cursor: pointer;
+  font: 600 0.875rem var(--sans); color: var(--text); cursor: pointer;
 }
 .sd-chain-chip:hover { background: oklch(0.88 0.04 var(--h)); }
 .sd-chain-chip-sign { display: inline-flex; width: 24px; justify-content: center; }
 .sd-chain-chip--other { padding: 0 16px; background: transparent; border: 1px solid var(--line-strong); color: var(--text-sub); }
 .sd-chain-chip--other:hover { background: var(--paper-tint); }
-.sd-chain-hint { font-size: 0.78125rem; line-height: 1.5; color: var(--text-sub); }
+.sd-chain-hint { font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
 
 /* ── Сомнение в режиме (ModeDoubtSheet) ───────────────────────────────── */
 .sd-doubt { max-width: 640px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 24px) 24px; }
@@ -100,7 +100,7 @@
 .sd-doubt-sign { display: flex; padding-top: 4px; }
 .sd-doubt-head-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .sd-doubt-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.3125rem; line-height: 1.25; color: var(--text); }
-.sd-doubt-mode { font-size: 0.78125rem; font-weight: 600; color: var(--text-sub); }
+.sd-doubt-mode { font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); }
 .sd-doubt-gist { margin: 2px 0; font-size: 0.875rem; line-height: 1.55; color: var(--text); }
 .sd-doubt-check { padding: 10px 12px; border-radius: var(--r-12); background: var(--surface); font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
 .ds-btn.sd-doubt-btn { align-self: flex-start; margin-top: 4px; }

@@ -28,11 +28,11 @@
 .cd-entry-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .cd-entry-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; }
 /* Ярлык типа .cd-kind — общий .pp-tag (paper.css). */
-.cd-entry-time { font-size: 0.78125rem; color: var(--text-sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cd-entry-title { font-size: 0.96875rem; font-weight: 650; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
-.cd-entry-text { font-size: 0.90625rem; line-height: 1.55; color: var(--text-sub); overflow-wrap: anywhere; }
+.cd-entry-time { font-size: 0.8125rem; color: var(--text-sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cd-entry-title { font-size: 1rem; font-weight: 650; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.cd-entry-text { font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); overflow-wrap: anywhere; }
 .cd-entry-text:empty { display: none; }
-.cd-entry-meta { font-size: 0.78125rem; line-height: 1.45; color: var(--text-sub); margin-top: 4px; }
+.cd-entry-meta { font-size: 0.8125rem; line-height: 1.45; color: var(--text-sub); margin-top: 4px; }
 .cd-entry-more-hint { font-weight: 600; color: var(--accent); white-space: nowrap; }
 
 @container cd-entry (max-width: 440px) {
@@ -43,7 +43,7 @@
 }
 
 /* Благодарность: пункты списком, номер тише текста. */
-.cd-grat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.90625rem; line-height: 1.55; color: var(--text); }
+.cd-grat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; line-height: 1.55; color: var(--text); }
 .cd-grat li { overflow-wrap: anywhere; }
 .cd-grat-num { font-size: 0.6875rem; color: var(--text-sub); margin-right: 10px; font-variant-numeric: tabular-nums; }
 .cd-grat-more { color: var(--text-sub); font-style: italic; }
