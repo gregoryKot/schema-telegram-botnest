@@ -1,20 +1,5 @@
-// Инвариант аудита 2026-10 (backend#21): onModuleInit не пишет массово в
-// пользовательские таблицы. Он исполняется при КАЖДОМ рестарте процесса, а
-// деплой — это рестарт, 4–6 раз в день. «Одноразовая» уборка
-// `cancelAllPreReminders()` в onModuleInit молча отменяла отложенные
-// напоминания всех людей при каждом деплое — с первого коммита проекта.
-//
-// Что запрещено при старте внутри onModuleInit: updateMany / deleteMany /
-// cancelAll*. Разовые миграции данных — в prisma/migrations, а не в старте
-// процесса. Гейт рождается с нулём нарушений; исключений нет (правило №15: не
-// замалчивать). Граница проверки — тело метода: косвенный вызов
-// (onModuleInit → this.cleanup() → updateMany) тест не видит.
-//
-// Тот же класс вовне — сообщения: sendMessage / notifyAdmin* (аудит 2026-10,
-// «Супервизор контейнера»). «🚀 Деплой завершён» уходил из onModuleInit
-// TelegramService при каждом рестарте, ещё до listen: крашлуп слал его на
-// каждом круге. DM о старте живёт в src/telegram/start-announce.ts и
-// зовётся из main.ts после listen. Сообщение в колбэке хендлера законно.
+// onModuleInit исполняется при каждом деплое: без updateMany/deleteMany/cancelAll* и без sendMessage/
+// notifyAdmin* (разовое — в миграции, DM о старте — start-announce.ts). Косвенные вызовы тест не видит.
 import { readFileSync } from 'fs';
 import { join, relative, sep } from 'path';
 import * as ts from 'typescript';

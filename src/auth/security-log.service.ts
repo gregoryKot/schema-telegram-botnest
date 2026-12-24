@@ -4,27 +4,8 @@ import { AlertBudget } from '../utils/alert-throttle';
 import { redactSecurityLogData } from './security-log-redact';
 import { securityAlertText } from './security-log-alert';
 
-// Lightweight audit channel: posts security-relevant events to the admin
-// Telegram chat (with e-mail fallback), plus structured server logs. Use
-// sparingly — admin will mute everything if we spam.
-//
-// The DM is budgeted HERE, in the delivery channel, not at each call site —
-// call sites forget (see incident below). The structured `logger.log` line
-// stays ALWAYS unthrottled: logs are cheap, DMs are the scarce channel.
-//
-// Инцидент 2026-07-29 (suspicious_initdata): шквал одинаковых DM = замьюченный
-// чат = ноль алертов. Урок применили точечно (initdata-alert.ts,
-// auth-failure.report.ts), но `csrf_blocked` и `refresh_token_reuse` слали DM
-// БЕЗ троттлинга — регрессия домена cookie/SameSite после деплоя ломает CSRF
-// у каждой записи каждого пользователя разом, админ мьютит чат, и алертинг
-// молчит ровно во время аварии.
-//
-// Один слот на событие (как AlertThrottle) не годится: `merge_confirmed`,
-// `role_changed`, `therapist_request_submitted` — редкие, и КАЖДЫЙ важен
-// по отдельности (двое разных пользователей слили аккаунты в один час — оба
-// DM обязаны дойти). Поэтому здесь AlertBudget: до ALERT_BUDGET_MAX_PER_WINDOW
-// алертов ОДНОГО имени события за окно доставляются все, дальше глушатся
-// счётчиком, который всплывает в следующем допущенном алерте.
+// Аудит безопасности: DM админу + лог (лог не троттлится). Бюджет DM — здесь, в канале, а не у вызывающих:
+// шквал = замьюченный чат. Бюджет на имя события (не один слот): редкие важные события доходят все.
 
 export type SecurityEvent =
   | 'login_success'
@@ -43,23 +24,15 @@ export type SecurityEvent =
   | 'csrf_blocked'
   | 'rate_limited'
   | 'suspicious_initdata'
-  // Мини-апп открыт в мессенджере, но прислал пустую подпись — сломан клиент,
-  // а не пользователь (инцидент 2026-08-08: вход не работал у всех
-  // пользователей Telegram, и на сервере это было неотличимо от фонового шума
-  // неавторизованных запросов).
+  // Пустая подпись в мессенджере — сломан клиент, а не пользователь (иначе неотличимо от шума без входа).
   | 'empty_signature'
   | 'refresh_token_reuse'
-  // «Это не я» при сверке кода входа, а также перебор кодов через чат бота.
-  // Намеренно НЕ в ALERT_EVENTS: одиночный промах по кнопке — фоновый шум, а
-  // шквал одинаковых DM = замьюченный чат = ноль алертов (урок 2026-07-29).
-  // Картину даёт не отдельное событие, а счётчик в /stats.
+  // «Это не я» и перебор кодов через бота. Намеренно НЕ в ALERT_EVENTS: шквал DM = замьюченный чат, картину
+  // даёт счётчик в /stats.
   | 'login_ticket_denied'
   // Карточку сверки входа нажал не тот, кому её показали (только лог, не DM).
   | 'login_ticket_cross_user'
-  // Неверный код 2FA/recovery-код (enable/disable/recovery-codes/challenge).
-  // Только след в логах, НЕ в ALERT_EVENTS: опечатка в коде — фоновый шум, а
-  // шквал DM = замьюченный чат (урок 2026-07-29). Перебор виден по частоте
-  // строк на один userId/ip; жёсткий предел ставят @Throttle на самих ручках.
+  // Неверный код 2FA/recovery: только лог, НЕ в ALERT_EVENTS (шум и замьюченный чат); перебор режет @Throttle.
   | 'totp_failed'
   | 'totp_locked' // 10 промахов 2FA за сутки на аккаунт (S11): подбор, DM
   // Отказ по ключу админки (x-admin-key: неверный/слабый/не задан), см.
@@ -113,11 +86,7 @@ export class SecurityLogService {
     this.logger.log(line);
     if (ALERT_EVENTS.has(event)) {
       const { allow, suppressed } = this.budget.take(event, this.now());
-      // Недоставленный DM обязан быть виден хоть где-то: структурный лог
-      // выше не говорит, дошло ли предупреждение до админа — тишина здесь
-      // и есть урок инцидента 2026-08-08 (обработанная авария невидимее
-      // необработанной). Рекурсии в admin-alert.ts не создаём: logger.warn
-      // не уходит в DM/e-mail, в отличие от AlertLogger.
+      // Недоставленный DM виден хоть в логе: warn не уходит в DM/e-mail, рекурсии с admin-alert.ts нет.
       if (allow)
         this.alertAdmin(event, data, suppressed).catch((err) =>
           this.logger.warn(
