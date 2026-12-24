@@ -4,6 +4,7 @@ import { MODE_NAMES } from './mode-names';
 import { NEED_NAMES } from '../bot/need-names';
 import { pluralDays } from './notification.templates.soft';
 import type { NotificationTemplate } from './notification.templates';
+import { plural } from '../bot/plural';
 
 // «Повторы недели». Payload — только {kind, key, count}: ключи, не текст.
 // В Telegram названия режимов и потребностей не уходят (РКН, #1135) — только факт
@@ -13,8 +14,7 @@ const selfMapButton = Markup.button.webApp(
   `${CABINET_URL}?startapp=selfmap`,
 );
 
-const pluralTimes = (n: number) =>
-  n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'раза' : 'раз';
+const pluralTimes = (n: number) => plural(n, 'раз', 'раза', 'раз');
 
 function pushText(p: Record<string, unknown>): string | null {
   const count = Number(p.count);

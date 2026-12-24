@@ -151,7 +151,6 @@
 - ⬜ **Остаток обходов гейтов (статический разбор текста не видит)** — `check-body-dto`: `req`, переданный в сервис или переприсвоенный, свой `createParamDecorator`, вложенный объект без `@ValidateNested`; `check-color-drift`: `hsl()`/`oklch()`, цвет из склейки строк; `check-history-sheet`: `position` из константы или тернарника, `const Screen = ExScreen`; `check-hover-only-reveal`: стили объектом или из двух шаблонов; `check-persistent-throttle`: своя обёртка над `Throttle`, переименованный метод проверки кода. Дёшево не закрывается: нужен разбор TypeScript AST.
 - ⬜ **Мёртвые экспорты и поля: разобрать долг** — `scripts/dead-exports-baseline.json` (91 экспорт без потребителя, 123 только в тестах: удалить, подключить или снять `export`; вынужденные зеркала вроде `src/telegram/crisis-mirror` тоже в долге); `renamePathTemplate` (`shared/src/therapy/path/pathTemplatesApi.ts:19`) не вызывается при живой ручке PATCH; `WebSession.lastUsedAt` и `UserAchievement.earnedAt` не читаются и не пишутся.
 - ⬜ **Комментарии с историей длиннее 2 строк: 591 блок, 5455 строк** — даты, номера PR, рассказы об инцидентах в коде; правило «Не делай» их запрещает, гейта нет. Храповик + чистка самых длинных.
-- ⬜ **Мелкие хелперы в нескольких копиях** — склонение числительных (3 реализации в `src/`, 4 в `shared/`), `isObj` ×8, `avg` ×5, `clamp`, `pad`, `sleep`, `escapeRe` ×4 в `scripts/`; ниже порога jscpd.
 - ⬜ **Самые сложные функции** — `sanitizeMeta` (231 строка, 95 ветвлений), `AppShell` (291 строка), `BookingPicker` (19 `useState`), `TherapistClientSheet`, `TwoFactorSection`, `onModuleInit` в `telegram.service.ts:110-430` (320 строк), `auth.service.ts` (520 строк, пять обязанностей).
 - ⬜ **Зависимости, остаток** — `game/` на TypeScript 5.7 и vite 6 при 6 и 8 у остальных (мажоры, у игры нет тестов); `.github/workflows/ci.yml` — 1400+ строк, `npm ci` 18 раз.
 - ⬜ **Карта расходится с кодом** — `docs/ARCHITECTURE.md:149` «за флагом» при коде без флага; комментарий `src/telegram/telegram.service.ts:212` называет подписку скрытой при живом `/subscribe`.
@@ -248,6 +247,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Мелкие хелперы в нескольких копиях** — склонение, `avg`, `clamp`, `pad`, `sleep`, `isObj`, `escapeRe` сведены к копии на сторону (бэк shared не импортирует; паритет склонения — `pluralParity.test.ts`). Оставлены копии с другой семантикой: `isObj` без массивов, `avg` с null/округлением.
 - ✅ **Маршруты без HTTP-смока (19)** — `NOT_YET_COVERED` пуст, потолок 0; смоки `test/account-routes`, `auth-2fa-unlink`, `auth-vk-oauth`, `therapy-routes` (фейк и живой Postgres). (#2638)
 - ✅ **13 контроллеров инжектируют `PrismaService` сами** — доступ к данным только в сервисах (новые небольшие рядом с модулем), поведение прежнее. (#2639)
 - ✅ **Порог `e2e-route-coverage` 46 при 34 записях** — 15 давно покрытых маршрутов убраны из списка (осталось 19); `ratchetProblems` краснеет на покрытом маршруте в списке и на размере не равном `CEILING`.

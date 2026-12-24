@@ -1,6 +1,7 @@
 // Лента «Моего пути»: подряд идущие отметки трекера сворачиваются в одну строку — шесть одинаковых
 // «Трекер потребностей» подряд заглушали разборы и дневники. Чистая; порядок ленты сохраняется.
 import type { JourneyItem } from './journeyMeta';
+import { pluralRu } from '../utils/pluralRu';
 
 /** Сколько отметок трекера подряд сворачиваются (меньше — остаются строками). */
 export const TRACKER_RUN_MIN = 3;
@@ -30,13 +31,6 @@ export function collapseTrackerRuns(
 
 /** «Трекер: 5 отметок» */
 export function trackerRunLabel(n: number): string {
-  const m10 = n % 10;
-  const m100 = n % 100;
-  const word =
-    m10 === 1 && m100 !== 11
-      ? 'отметка'
-      : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)
-        ? 'отметки'
-        : 'отметок';
+  const word = pluralRu(n, 'отметка', 'отметки', 'отметок');
   return `Трекер: ${n} ${word}`;
 }

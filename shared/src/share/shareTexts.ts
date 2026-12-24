@@ -5,12 +5,10 @@ import { pluralDays } from '../utils/celebrationText';
 import { HEALTHY_ADULT_CHANNEL_SHORT_URL } from './channelLinks';
 import { THERAPIST_SEES_BY_DEFAULT } from '../therapy/therapistLinkCopy';
 import type { JourneyItemType } from '../journey/journeyMeta';
+import { pluralRu } from '../utils/pluralRu';
 
 export function pluralEntries(n: number): string {
-  if (n % 10 === 1 && n % 100 !== 11) return 'запись';
-  if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100))
-    return 'записи';
-  return 'записей';
+  return pluralRu(n, 'запись', 'записи', 'записей');
 }
 
 export function achievementShareText(title: string, link: string): string {
