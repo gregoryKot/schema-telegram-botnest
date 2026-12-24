@@ -117,49 +117,14 @@ function calledRouteKeys(): Set<string> {
   return keys;
 }
 
-// Allowlist остатка (этап 1.3, 2026-07-27) — каждый маршрут с причиной, почему
-// он не вызывается ни в одном e2e-spec СЕЙЧАС. Может только СОКРАЩАТЬСЯ (см.
-// ратчет-тест ниже) — новый guarded-маршрут без e2e добавляется сюда явно, не
-// проходит незамеченным.
-const REASON = {
-  MISC_ACCOUNT:
-    'мелкие технические ручки api.controller.ts (UI-флаги/профиль/disclaimer/' +
-    'hard-delete аккаунта) — не user-data ownership в фокусе этапа 1.3',
-  JOURNEY: 'read-only, поверх таблиц, покрытых по отдельности',
-  AUTH_LOGIN:
-    'login/OAuth-контур: основной путь покрыт auth-flows.e2e-spec.ts; 2fa ' +
-    'disable/recovery-codes, provider unlink и OAuth redirect (302, не JSON) — нет',
-  THERAPY:
-    'therapy-контур покрыт по основным сценариям therapy-ownership*.e2e-spec.ts; ' +
-    'эти конкретные ручки — не в том проходе',
-} as const;
-
-const NOT_YET_COVERED: Array<{ route: string; reason: string }> = [
-  { route: 'GET /api/user-flags', reason: REASON.MISC_ACCOUNT },
-  { route: 'GET /api/profile', reason: REASON.MISC_ACCOUNT },
-  { route: 'POST /api/profile/name', reason: REASON.MISC_ACCOUNT },
-  { route: 'GET /api/disclaimer', reason: REASON.MISC_ACCOUNT },
-  { route: 'POST /api/disclaimer', reason: REASON.MISC_ACCOUNT },
-  { route: 'DELETE /api/user', reason: REASON.MISC_ACCOUNT },
-  { route: 'GET /api/healthy-phrase', reason: REASON.JOURNEY },
-  { route: 'POST /api/auth/2fa/disable', reason: REASON.AUTH_LOGIN },
-  { route: 'POST /api/auth/2fa/recovery-codes', reason: REASON.AUTH_LOGIN },
-  { route: 'POST /api/auth/unlink/:param', reason: REASON.AUTH_LOGIN },
-  { route: 'GET /api/auth/vk', reason: REASON.AUTH_LOGIN },
-  { route: 'GET /api/auth/vk/callback', reason: REASON.AUTH_LOGIN },
-  { route: 'DELETE /api/therapy/custom-modes/:param', reason: REASON.THERAPY },
-  { route: 'POST /api/therapy/rename-client/:param', reason: REASON.THERAPY },
-  { route: 'POST /api/therapy/become-therapist', reason: REASON.THERAPY },
-  { route: 'GET /api/therapy/request', reason: REASON.THERAPY },
-  { route: 'POST /api/therapy/therapist-view', reason: REASON.THERAPY },
-  { route: 'GET /api/therapy/client/:param/diary', reason: REASON.THERAPY },
-  { route: 'GET /api/therapy/client-history/:param', reason: REASON.THERAPY },
-];
+// Allowlist непокрытых маршрутов, каждый с причиной. Пуст: новый guarded-
+// маршрут без e2e добавляется сюда только явно и с поднятием потолка.
+const NOT_YET_COVERED: Array<{ route: string; reason: string }> = [];
 const NOT_YET_COVERED_KEYS = new Set(NOT_YET_COVERED.map((e) => e.route));
 
 // Потолок = факт: покрыл маршрут e2e — убери запись и опусти число, чтобы новый
 // непокрытый маршрут нельзя было тихо вписать на освободившееся место.
-const CEILING = 19;
+const CEILING = 0;
 
 function ratchetProblems(
   allowlist: Set<string>,
