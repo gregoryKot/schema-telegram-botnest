@@ -95,7 +95,7 @@
     display: inline-flex; align-items: center; justify-content: flex-start; align-self: flex-start; min-height: 44px;
     font-size: 0.8125rem; color: var(--text-sub); text-decoration: none;
   }
-  .ap-page .ap-home:hover { color: var(--accent); }
+  @media (hover: hover) and (pointer: fine) { .ap-page .ap-home:hover { color: var(--accent); } }
   .pa-spread.ap-main { padding: 56px 32px 48px; }
   .ap-main .ds-btn--lg { width: 100%; }
   /* Полоса 768–1023: углы рядом справа, не друг на друге — полоски левее листа с камешком. */

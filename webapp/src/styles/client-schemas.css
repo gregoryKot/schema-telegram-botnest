@@ -83,7 +83,7 @@
   min-height: 44px; box-sizing: border-box; padding: 22px 24px 22px 26px; border: 0; border-radius: var(--r-16);
   font: inherit; text-align: left; color: var(--text); cursor: pointer;
 }
-.cs-banner:hover { background: oklch(0.895 0.04 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .cs-banner:hover { background: oklch(0.895 0.04 var(--h)); } }
 .cs-banner-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .cs-banner-sub { font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); }
 .cs-banner-arrow { margin-top: 4px; }
@@ -155,8 +155,8 @@
 
 /* «Паттерн недели» — лист-герой (EntitySheet) целиком тап-цель; фокус — кольцом листа. */
 .cs-week { display: block; border-radius: var(--r-16); cursor: pointer; }
-.cs-week:hover .pa-sheet { background: oklch(0.895 0.04 var(--h)); }
-.cs-week:hover .pa-sheet.pa-sheet--white { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); }
+@media (hover: hover) and (pointer: fine) { .cs-week:hover .pa-sheet { background: oklch(0.895 0.04 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .cs-week:hover .pa-sheet.pa-sheet--white { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); } }
 .cs-week:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Герой «Паттернов» на узком листе (телефон, планшет): знак размера героя 88 в строке надписи, а не знак строки

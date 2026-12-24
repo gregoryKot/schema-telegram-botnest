@@ -21,7 +21,7 @@
 .cd-entry::before { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 5px; background: var(--cd-spine); pointer-events: none; }
 /* Подсветка — только у мыши: на телефоне после тапа (свернуть запись, закрыть лист поверх ленты) :hover
    залипал на карточке под пальцем, и она читалась выбранной. */
-@media (hover: hover) { .cd-entry:not(.is-open):hover { background: oklch(0.985 0.008 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .cd-entry:not(.is-open):hover { background: oklch(0.985 0.008 var(--h)); } }
 .cd-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .cd-entry.is-open { box-shadow: 0 0 0 1px var(--accent); }
 .cd-sign { justify-content: flex-start; padding-top: 1px; }

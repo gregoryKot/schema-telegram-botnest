@@ -23,7 +23,7 @@
   font: 0.9375rem/1.5 var(--sans); color: var(--text); background: var(--surface); border: 1px solid var(--line-strong);
 }
 /* Наведение — только у мыши: на таче :hover залипает на кнопке под пальцем и подсказывал ответ следующей приметы. */
-@media (hover: hover) { .ex2-choice:hover { border-color: var(--text-sub); background: var(--paper-tint); } }
+@media (hover: hover) and (pointer: fine) { .ex2-choice:hover { border-color: var(--text-sub); background: var(--paper-tint); } }
 .ex2-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ── Шаг «переписать»: вердикт листом со знаком, поле «стало» с тенью мха ── */

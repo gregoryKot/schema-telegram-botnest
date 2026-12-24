@@ -12,10 +12,11 @@ import { INK_ON_DARK } from './landing-kit-hooks';
 
 const CSS = readFileSync(join(__dirname, '..', 'index.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-/** Объявления правила с ровно этим селектором в index.css. */
+/** Объявления правила с ровно этим селектором в index.css; наведение — только внутри блока мыши. */
 function decls(selector: string): Record<string, string> | null {
   const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const m = CSS.match(new RegExp(`(?:^|\\n)${esc}\\s*\\{([^}]*)\\}`));
+  const start = selector.includes(':hover') ? '@media \\(hover: hover\\) and \\(pointer: fine\\) \\{ ' : '(?:^|\\n)';
+  const m = CSS.match(new RegExp(`${start}${esc}\\s*\\{([^}]*)\\}`));
   if (!m) return null;
   return Object.fromEntries(m[1].split(';').map((d) => d.split(':').map((s) => s.trim())).filter(([k, v]) => k && v));
 }

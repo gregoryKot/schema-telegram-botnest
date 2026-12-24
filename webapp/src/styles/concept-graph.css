@@ -16,12 +16,14 @@
   text-decoration: underline transparent; text-decoration-thickness: 1px; text-underline-offset: 4px;
 }
 .cg-link::before { content: ""; position: absolute; left: -4px; right: -4px; top: 50%; height: 100%; min-height: 44px; transform: translateY(-50%); }
-.cg-link:hover, .cg-link:focus-visible { text-decoration-color: var(--text-sub); }
+.cg-link:focus-visible { text-decoration-color: var(--text-sub); }
+@media (hover: hover) and (pointer: fine) { .cg-link:hover { text-decoration-color: var(--text-sub); } }
 /* Телефон без наведения: ссылка видна в покое тонкой линией. */
 @media (hover: none) { .cg-link { text-decoration-color: var(--panel-line); } }
 .cg-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-4); }
 /* Чип внутри ссылки подчёркивание не наследует — признак кликабельности у него кромка. */
-.cg-link:hover .cg-tag, .cg-link:focus-visible .cg-tag { border-color: var(--text-sub); }
+.cg-link:focus-visible .cg-tag { border-color: var(--text-sub); }
+@media (hover: hover) and (pointer: fine) { .cg-link:hover .cg-tag { border-color: var(--text-sub); } }
 .cg-sep { display: inline-block; margin-inline: 0.35em 0.1em; color: var(--text-faint); }
 /* Чип «только показать»: белая поверхность с тонкой кромкой, слева знак сущности. */
 .cg-tag {

@@ -20,7 +20,7 @@
 .ex2-evi-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) 44px; gap: 12px; align-items: center; min-height: 48px; border-bottom: 1px solid var(--paper-sunk); }
 .ex2-evi-text { padding: 10px 0; font-size: 0.9375rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
 .ex2-evi-x { width: 44px; height: 44px; display: grid; place-items: center; border: none; border-radius: 50%; background: none; color: var(--text-sub); cursor: pointer; }
-.ex2-evi-x:hover { background: var(--paper-tint); color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .ex2-evi-x:hover { background: var(--paper-tint); color: var(--text); } }
 /* Поле во всю ширину, «Добавить» — круглая кнопка-иконка 44×44 справа. */
 .ex2-evi-add { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; align-items: center; padding-top: 14px; }
 .ds-input.ex2-evi-input { min-height: 44px; }

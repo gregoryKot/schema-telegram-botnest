@@ -19,4 +19,4 @@
   background: none; border: none; cursor: pointer; font-family: inherit;
   font-size: 0.8125rem; color: var(--text-faint);
 }
-.dialog-link:hover { color: var(--text-sub); }
+@media (hover: hover) and (pointer: fine) { .dialog-link:hover { color: var(--text-sub); } }

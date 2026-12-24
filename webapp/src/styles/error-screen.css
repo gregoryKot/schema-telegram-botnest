@@ -17,7 +17,7 @@
   display: inline-flex; align-items: center; min-height: 44px; cursor: pointer;
   font-weight: 600; color: var(--text-sub);
 }
-.sk-crash-details summary:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .sk-crash-details summary:hover { color: var(--text); } }
 .sk-crash-msg, .sk-crash-stack { font: 0.75rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .sk-crash-msg { margin: 4px 0 8px; color: var(--text); }
 .sk-crash-stack { max-height: 240px; overflow: auto; padding: 10px 12px; border-radius: var(--r-12); background: var(--paper-sunk); color: var(--text-sub); }

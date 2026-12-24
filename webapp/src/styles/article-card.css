@@ -4,7 +4,7 @@
    Префикс ac-. Раскладку 601–900 на лендинге держит product-landing.css. */
 /* Статья — блок на бумаге страницы: тонкая линия сверху, без белой коробки, рамки и тени (#1674, К22). */
 .ac-card { display: flex; flex-direction: column; gap: 16px; padding-top: 20px; border-top: 1px solid var(--panel-line); text-decoration: none; color: inherit; }
-.ac-card:hover .ac-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .ac-card:hover .ac-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 .ac-cover {
   display: flex; align-items: center; justify-content: center;
   overflow: hidden; background: oklch(0.9 0.045 var(--h)); border-radius: var(--r-12);

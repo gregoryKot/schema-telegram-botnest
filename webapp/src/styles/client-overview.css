@@ -6,7 +6,7 @@
 /* Ссылка-действие на «Обзоре» одна: .ds-link акцентом (кегль — из cabinet.css); «Показать целиком», «Все записи» — она же.
    Подписи заголовков и правое значение строк — --text-sub: --text-faint мелким кеглем читался с трудом. */
 .tk-ov .ds-link.tcp-more { color: var(--accent); }
-.tk-ov .ds-link.tcp-more:hover { color: var(--accent-hi); }
+@media (hover: hover) and (pointer: fine) { .tk-ov .ds-link.tcp-more:hover { color: var(--accent-hi); } }
 .tk-ov .tcp-blank-h small, .tk-ov .tcp-row-r:not(.is-att) { color: var(--text-sub); }
 /* Пустой раздел — тихая строка с одним действием (OverviewQuietLine): «Заданий нет · Дать задание». */
 .ov-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-height: 44px; margin: 0; font-size: var(--fs-small); color: var(--text-sub); }
