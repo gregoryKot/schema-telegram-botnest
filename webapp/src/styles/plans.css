@@ -47,7 +47,7 @@
   min-height: 100px; box-sizing: border-box; padding: 14px 14px 12px; border: 0; border-radius: var(--r-16);
   color: var(--text); font-family: var(--sans); text-align: left; cursor: pointer; transition: background .12s;
 }
-.sk-need:hover { background: oklch(0.895 0.04 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .sk-need:hover { background: oklch(0.895 0.04 var(--h)); } }
 .sk-need.is-on { background: oklch(0.87 0.05 var(--h)); box-shadow: 0 0 0 1px var(--accent); }
 .sk-need:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sk-need-sign .pp-art--row { width: 56px; height: 30px; }
@@ -69,7 +69,8 @@
   flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0;
   border: 0; border-radius: 50%; background: none; color: var(--text-sub); cursor: pointer;
 }
-.sk-del:hover, .sk-del:focus-visible { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+.sk-del:focus-visible { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .sk-del:hover { background: color-mix(in srgb, var(--text) 8%, transparent); color: var(--text); } }
 .sk-del:disabled { opacity: .4; cursor: default; }
 .sk-field--own { margin-top: 4px; }
 /* Выбранный шаг — белый лист Literata с тенью-слоем бумаги потребности (была розовая плашка). */
@@ -85,7 +86,7 @@
   min-height: 64px; box-sizing: border-box; padding: 12px 40px 12px 14px; border: 1px solid var(--line); border-radius: var(--r-14);
   background: var(--surface); color: var(--text); font-family: var(--sans); text-align: left; cursor: pointer;
 }
-.sk-slot:hover { border-color: var(--line-strong); }
+@media (hover: hover) and (pointer: fine) { .sk-slot:hover { border-color: var(--line-strong); } }
 .sk-slot.is-on { background: oklch(0.885 0.045 var(--h)); border-color: transparent; box-shadow: 0 0 0 1px var(--accent); }
 .sk-slot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sk-slot-label { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }

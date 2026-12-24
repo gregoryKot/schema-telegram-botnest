@@ -5,4 +5,4 @@
   border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
   color: var(--accent);
 }
-.ds-btn.share-pill:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+@media (hover: hover) and (pointer: fine) { .ds-btn.share-pill:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, transparent); } }

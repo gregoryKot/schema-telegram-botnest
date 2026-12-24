@@ -25,7 +25,7 @@
   font: inherit; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--panel-line);
   transition: transform var(--dur-press) var(--ease-out);
 }
-.ss-ysq-tile:hover { transform: translate(-1px, -1px); }
+@media (hover: hover) and (pointer: fine) { .ss-ysq-tile:hover { transform: translate(-1px, -1px); } }
 .ss-ysq-tile:focus-visible, .ss-checkin-cta:focus-visible, .ss-checkin-btn:focus-visible, .ss-mode-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ss-ysq-tile-art { display: flex; flex: none; width: 64px; }
 .ss-ysq-tile-label { color: var(--text-sub); }
@@ -50,7 +50,7 @@
   display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; padding: 16px 16px 16px 22px;
   border: 0; text-align: left; cursor: pointer; font: inherit; color: var(--text); transition: background .12s;
 }
-.ss-checkin-cta:hover, .ss-checkin-btn:hover { background: oklch(0.895 0.04 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .ss-checkin-cta:hover, .ss-checkin-btn:hover { background: oklch(0.895 0.04 var(--h)); } }
 .ss-checkin-eyebrow { color: var(--text-sub); }
 .ss-checkin-title { font-family: var(--serif); font-size: 1.375rem; line-height: 1.2; color: var(--text); }
 .ss-checkin-sign { display: flex; flex: none; width: 92px; }
@@ -64,7 +64,7 @@
   padding: 10px 16px; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--text);
 }
 .ss-mode-head:focus-visible { outline-offset: -2px; }
-.ss-mode-head:hover { background: oklch(0.96 0.015 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .ss-mode-head:hover { background: oklch(0.96 0.015 var(--h)); } }
 .ss-mode-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .ss-mode-name { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
 /* Без переноса по слогам (ревью g5 r2: на 390 «Импульсивный / Недисциплинированный Ребёнок» рвался внутри слова, а
@@ -124,7 +124,7 @@
   background: var(--surface); color: var(--text-sub); cursor: pointer; font: inherit;
   transition: background .12s, border-color .12s, color .12s;
 }
-.ss-scale-btn:hover { border-color: var(--line-hover); }
+@media (hover: hover) and (pointer: fine) { .ss-scale-btn:hover { border-color: var(--line-hover); } }
 /* Выбранный ответ — бумага теста и рамка; цифра — --text, как подпись: --c-clay-strong на глине 4.33:1 при 22px
    (ревью g5 r2, сверка — accentTextContrast.test.ts «на цветной бумаге»). */
 .ss-scale-btn.is-active { background: oklch(0.915 0.03 var(--h)); border-color: oklch(0.7 0.07 var(--h)); color: var(--text); }

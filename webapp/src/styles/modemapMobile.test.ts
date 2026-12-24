@@ -129,9 +129,9 @@ describe('холст карты режимов на телефоне (sheet-mode
     for (const [sel, prop] of cases) expect(px(sel, prop), `${sel} ${prop}`).toBeGreaterThanOrEqual(44);
   });
 
-  it('ручки связи на (hover: none) видны всегда (T-4); на ноутбуке — по наведению', () => {
+  it('ручки связи без мыши видны всегда (T-4); на ноутбуке — по наведению', () => {
     const idx = read('modemap-handles.css'); // ручки вынесены из index.css (раскрой 2026-11)
-    expect(idx).toMatch(/@media \(hover: none\)\s*\{\s*\.mm-handle\s*\{\s*opacity: 1/);
+    expect(idx).toMatch(/@media \(hover: none\), \(pointer: coarse\)\s*\{\s*\.mm-handle\s*\{\s*opacity: 1/);
     expect(idx).toMatch(/\.mm-handle\s*\{\s*opacity: 0;/);
   });
 });

@@ -59,7 +59,7 @@
 .mm2-ear.is-closed { position: static; align-self: stretch; height: auto; border-radius: 0; border-width: 0 1px 0 0; }
 .mm2-ear.is-closed::before { content: none; }
 .mm2-ear.is-closed > svg { transform: rotate(-90deg); }
-.mm2-ear:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .mm2-ear:hover { color: var(--text); } }
 .mm2-pal-search { padding: 10px; border-bottom: 1px solid var(--paper-sunk); flex-shrink: 0; }
 .mm2-pal-scroll { flex: 1; overflow-y: auto; padding-bottom: 12px; }
 .mm2-pal-block { margin: 0; padding: 16px 12px 6px; border-top: 1px solid var(--paper-sunk); font: 600 0.6875rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); }
@@ -72,7 +72,7 @@
 .mm2-pal-head:not(.is-static), .mm2-pal-more { padding-right: 8px; } /* у шеврона своё поле внутри 12px */
 .mm2-pal-head.is-static { cursor: default; }
 .mm2-pal-item { min-height: 36px; padding-block: 6px; cursor: pointer; }
-.mm2-pal-head:hover:not(.is-static), .mm2-pal-item:hover, .mm2-pal-more:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); }
+@media (hover: hover) and (pointer: fine) { .mm2-pal-head:hover:not(.is-static), .mm2-pal-item:hover, .mm2-pal-more:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); } }
 .mm2-pal-mark { width: var(--pal-mark); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .mm2-pal .pp-art--row { width: var(--pal-mark); height: 15px; }
 .mm2-mark { display: block; width: 20px; height: 20px; flex-shrink: 0; }
@@ -87,7 +87,7 @@
 .mm2-pal-headrow { display: flex; align-items: center; padding-right: 12px; }
 .mm2-pal-headrow > .mm2-pal-head { flex: 1; }
 .mm2-pal-link { flex-shrink: 0; min-height: 32px; padding: 0 2px; border: none; background: none; font: 500 0.8125rem/1 var(--sans); color: var(--accent); cursor: pointer; }
-.mm2-pal-link:hover { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) { .mm2-pal-link:hover { text-decoration: underline; } }
 .mm2-pal-sub { margin: 0; padding: 4px 12px 10px calc(12px + var(--pal-mark) + 10px); font-size: 0.8125rem; line-height: 1.4; color: var(--text-faint); }
 .mm2-pal-sub.is-err { color: var(--err); }
 .mm2-pal-skel { display: flex; flex-direction: column; gap: 14px; padding: 8px 12px 12px calc(12px + var(--pal-mark) + 10px); }
@@ -99,7 +99,7 @@
   display: flex; flex-direction: column; align-items: center; gap: 5px; min-height: 60px; padding: 8px 4px 6px;
   border: none; border-radius: var(--r-10); background: none; cursor: pointer; font: 400 0.75rem/1.25 var(--sans); color: var(--text); text-align: center;
 }
-.mm2-fig:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); }
+@media (hover: hover) and (pointer: fine) { .mm2-fig:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); } }
 .mm2-fig .mm2-mark { width: 28px; height: 28px; }
 .mm2-fig-name { max-width: 100%; }
 /* Каталог одной строкой внизу. */
@@ -136,7 +136,7 @@
 .mm2-panel-head { display: flex; align-items: center; margin-bottom: 14px; }
 .mm2-panel-title { flex: 1; margin: 0; font: 400 1.0625rem/1.25 var(--serif); }
 .mm2-x { width: 40px; height: 40px; margin: -10px -10px -10px 0; border: none; background: none; color: var(--text-faint); cursor: pointer; display: flex; align-items: center; justify-content: center; }
-.mm2-x:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .mm2-x:hover { color: var(--text); } }
 .mm2-panel .ds-label { display: block; margin-bottom: 6px; }
 .mm2-panel .ds-label.is-ok { color: var(--ok); }
 /* «Оформление»: стиль фигуры ниже её смысла, отделён чертой. */
@@ -190,7 +190,8 @@
 .mm2-wheel-lab.is-left { align-items: flex-end; text-align: right; }
 .mm2-wheel-lab.is-top { flex-direction: row; align-items: baseline; gap: 6px; max-width: none; white-space: nowrap; }
 .mm2-wheel-lab b { font: 600 0.8125rem/1.2 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
-.mm2-wheel-lab:hover .mm2-wheel-name, .mm2-wheel-lab:focus-visible .mm2-wheel-name { color: var(--text); }
+.mm2-wheel-lab:focus-visible .mm2-wheel-name { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .mm2-wheel-lab:hover .mm2-wheel-name { color: var(--text); } }
 /* Подписи линий (✗, ✓, текст) — поверх фигур: под выделенным колесом знак на линии пропадал. */
 .mm2-canvas .react-flow__edgelabel-renderer { z-index: 1001; }
 .mm2-wheel-note { padding: 4px 14px 0; text-align: center; font: 0.6875rem var(--sans); color: var(--text-faint); }
@@ -214,7 +215,7 @@
 .mm2-hint { --h: 70; background: oklch(0.915 0.03 var(--h)); border-radius: var(--r-14); padding: 10px 11px; margin-bottom: 14px; } /* лист соломы, как «Коротко» схемы случая */
 .mm2-hint .ds-label { display: flex; align-items: center; gap: 5px; color: var(--accent); margin-bottom: 6px; }
 .mm2-hint-q { display: flex; gap: 6px; width: 100%; min-height: 32px; padding: 4px; border: none; border-radius: var(--r-8); background: none; cursor: pointer; text-align: left; font: 0.75rem/1.35 var(--sans); color: var(--text-sub); }
-.mm2-hint-q:hover { background: oklch(0.895 0.04 var(--h)); } /* тон бумаги под курсором — как у .pp-square:hover (paper.css) */
+@media (hover: hover) and (pointer: fine) { .mm2-hint-q:hover { background: oklch(0.895 0.04 var(--h)); } } /* тон бумаги под курсором — как у .pp-square:hover (paper.css) */
 .mm2-hint-q span { color: var(--accent); flex-shrink: 0; }
 
 /* ── Гид, легенда ── */
@@ -242,7 +243,7 @@
 .mm2-guide-lead { font-size: 0.6875rem; line-height: 1.4; color: var(--text-faint); margin-bottom: 10px; }
 .mm2-step { display: flex; gap: 8px; align-items: flex-start; width: 100%; min-height: 40px; padding: 6px 5px; border: none; border-radius: var(--r-10); background: none; text-align: left; cursor: default; }
 .mm2-step.is-click { cursor: pointer; }
-.mm2-step.is-click:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); }
+@media (hover: hover) and (pointer: fine) { .mm2-step.is-click:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); } }
 .mm2-step-n { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; font-size: 0.65625rem; font-weight: 700; display: flex; align-items: center; justify-content: center; background: var(--paper-sunk); color: var(--text-faint); }
 .mm2-step-n.is-done { --h: 135; background: oklch(0.915 0.03 var(--h)); color: var(--ok); } /* шаг сделан — листок шалфея с галочкой */
 .mm2-step-n.is-click { background: var(--paper-tint); color: var(--accent); }

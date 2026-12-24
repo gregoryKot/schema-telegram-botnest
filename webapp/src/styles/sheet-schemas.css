@@ -65,7 +65,7 @@
   padding: 8px 14px 8px 10px; border: 0; border-radius: var(--r-16); background: transparent; color: var(--text);
   font: inherit; text-align: left; cursor: pointer;
 }
-.cs-mapfold-head:hover { background: oklch(0.895 0.04 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .cs-mapfold-head:hover { background: oklch(0.895 0.04 var(--h)); } }
 .cs-mapfold-sign { display: flex; flex: none; width: 60px; }
 .cs-mapfold-sign .pp-art--square { width: 100%; height: auto; }
 .cs-mapfold-text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
@@ -80,7 +80,7 @@
   padding: 12px 14px; border-radius: var(--r-14); border: 0; background: var(--surface); color: var(--text-sub); font: inherit;
 }
 button.cs-tile { cursor: pointer; }
-button.cs-tile:hover { background: oklch(0.97 0.012 var(--h)); }
+@media (hover: hover) and (pointer: fine) { button.cs-tile:hover { background: oklch(0.97 0.012 var(--h)); } }
 .cs-tile-name { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-size: 0.875rem; font-weight: 600; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
 .cs-tile-check { display: inline-flex; flex: none; margin-top: 1px; }
 .cs-tile-desc { font-size: 0.8125rem; line-height: 1.45; }
@@ -106,7 +106,7 @@ button.cs-tile:hover { background: oklch(0.97 0.012 var(--h)); }
   border: 0; border-bottom: 1px solid var(--sg-rule); background: transparent; transition: background .12s;
 }
 .ss-pick:last-child { border-bottom: 0; }
-.ss-pick:hover { background: oklch(0.97 0.012 var(--h)); }
+@media (hover: hover) and (pointer: fine) { .ss-pick:hover { background: oklch(0.97 0.012 var(--h)); } }
 .ss-pick.is-selected { background: oklch(0.9 0.035 var(--h)); }
 .ss-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ss-pick-name { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
