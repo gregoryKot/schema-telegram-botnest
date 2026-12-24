@@ -67,21 +67,3 @@ export function journalFromName({
   if (!name) return '';
   return modeName({ name, alias: alias ?? '' });
 }
-
-export interface TechniqueJournalDay {
-  day: string;
-  entries: TechniqueJournalEntry[];
-}
-
-/** Журнал по дням для показа: день один раз, под ним его техники, порядок журнала. */
-export function journalDays(
-  entries: readonly TechniqueJournalEntry[],
-): TechniqueJournalDay[] {
-  const days: TechniqueJournalDay[] = [];
-  for (const e of entries) {
-    const last = days[days.length - 1];
-    if (last?.day === e.day) last.entries.push(e);
-    else days.push({ day: e.day, entries: [e] });
-  }
-  return days;
-}

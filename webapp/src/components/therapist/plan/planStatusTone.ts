@@ -1,16 +1,5 @@
-import { PAPER_HUE } from '../../../../../shared/src/theme/signKeys';
-import type { PlanItem, PlanStatus } from '../../../../../shared/src/therapy/plan/planItem';
+import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 import type { PlanWorkSummary } from '../../../../../shared/src/therapy/plan/planWork';
-
-/** Тон ярлыка статуса на бумаге: в работе — солома, намечено — небо, сделано — зелень; отложенное и ненужное — сирень (тише текстом). */
-export const PLAN_STATUS_HUE: Record<PlanStatus, number> = {
-  active: PAPER_HUE.straw, planned: PAPER_HUE.sky, done: PAPER_HUE.sage, postponed: PAPER_HUE.lilac, dropped: PAPER_HUE.lilac,
-};
-
-/** Оттенок ярлыка; неизвестный статус читается как «намечено» (так же, как подпись). */
-export function statusHue(status: string): number {
-  return PLAN_STATUS_HUE[status as PlanStatus] ?? PLAN_STATUS_HUE.planned;
-}
 
 export interface WorkedRow { item: PlanItem; summary: PlanWorkSummary }
 

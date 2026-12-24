@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { getTheme, applyTheme, toggleTheme, resetToSystemTheme, applyCabinetLightTheme, savedTheme, themeBg } from './theme';
+import { getTheme, applyTheme, applyCabinetLightTheme, savedTheme, themeBg } from './theme';
 
 function mockMatchMedia(prefersDark: boolean) {
   window.matchMedia = vi.fn().mockImplementation((query: string) => ({
@@ -125,36 +125,6 @@ describe('applyTheme', () => {
   });
 });
 
-describe('toggleTheme', () => {
-  it('переключает light → dark и обратно, применяя и сохраняя новое значение', () => {
-    applyTheme('light');
-    expect(toggleTheme()).toBe('dark');
-    expect(getTheme()).toBe('dark');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-
-    expect(toggleTheme()).toBe('light');
-    expect(getTheme()).toBe('light');
-  });
-});
-
-describe('resetToSystemTheme', () => {
-  it('убирает ручной выбор из localStorage и возвращает системную тему', () => {
-    applyTheme('dark'); // ручной выбор
-    mockMatchMedia(false); // система хочет light
-    const theme = resetToSystemTheme();
-    expect(theme).toBe('light');
-    expect(localStorage.getItem('app_theme')).toBeNull();
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-  });
-
-  it('после сброса getTheme снова читает системную тему напрямую', () => {
-    applyTheme('light');
-    mockMatchMedia(true);
-    resetToSystemTheme();
-    expect(getTheme()).toBe('dark');
-  });
-});
-
 describe('applyCabinetLightTheme', () => {
   it('переводит документ в светлую схему, не трогая сохранённый выбор пользователя', () => {
     localStorage.setItem('app_theme', 'dark');
@@ -171,7 +141,7 @@ describe('applyCabinetLightTheme', () => {
 // Аудит 2026-11, E10: App.tsx читает тему при загрузке модуля — бросок
 // недоступного хранилища давал белый экран.
 describe('хранилище недоступно', () => {
-  it('тема — системная, применение и сброс не бросают', () => {
+  it('тема — системная, применение не бросает', () => {
     mockMatchMedia(true);
     const denied = () => { throw new DOMException('denied', 'SecurityError'); };
     const spies = (['getItem', 'setItem', 'removeItem'] as const).map((m) =>
@@ -181,7 +151,6 @@ describe('хранилище недоступно', () => {
       expect(getTheme()).toBe('dark');
       expect(() => applyTheme('light')).not.toThrow();
       expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-      expect(() => resetToSystemTheme()).not.toThrow();
     } finally {
       spies.forEach((sp) => sp.mockRestore());
     }

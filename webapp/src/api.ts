@@ -139,7 +139,7 @@ export const api = {
   ...buildSharedApi(transport),
   ...ratingApi,
   // Быстрые практики «Здесь и сейчас» — тоже общие (правило №3).
-  ...createPracticeSessionsApi(transport), ...createFormerTaskApi(transport), ...createFormerClientsApi(transport), ...createPlanApi({ ...transport, patchJson }), ...createPlanWorkApi(transport), ...createPathApi({ ...transport, patchJson }), ...createPathTemplatesApi({ ...transport, patchJson }), ...createGuideMarksApi({ ...transport, putJson }), // план (#1337), путь (#1522), «Про клиента» (#1484)
+  ...createPracticeSessionsApi(transport), ...createFormerTaskApi(transport), ...createFormerClientsApi(transport), ...createPlanApi({ ...transport, patchJson }), ...createPlanWorkApi(transport), ...createPathApi({ ...transport, patchJson }), ...createPathTemplatesApi(transport), ...createGuideMarksApi({ ...transport, putJson }), // план (#1337), путь (#1522), «Про клиента» (#1484)
   ...createEntryApi(transport), // запись по id для «Моего пути», страницы «Записей»
   // Публичные вызовы БЕЗ auth (лид-магнит): контент тестов из quiz-registry и анонимная аналитика (userId = null).
   getQuizzes: (form?: 'ty' | 'vy') => get<{ quizzes: QuizDto[] }>(`/api/quizzes${form === 'vy' ? '?form=vy' : ''}`),

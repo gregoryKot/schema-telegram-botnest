@@ -2,7 +2,7 @@
 // листе — класс pf-count тоном --text-sub), «поделиться →» ссылкой ds-link: со счётчиком — у правого
 // края (space-between), без него — с начала строки, а не одна посреди ряда (ревью g4); лист дыхания
 // ставит её сразу за счётчиком (packed). Ноль заходов — делиться нечем: ссылки нет.
-// Тот же контракт, что у PracticeDoneFooter (мини-апп); выбирает площадка.
+// Контракт подвала — PracticeDoneFooter.tsx; QuickPracticeFlow получает подвал инъекцией.
 import { useEffect } from 'react';
 import { pluralRu } from '../utils/pluralRu';
 import type { PracticeDoneFooterProps } from './PracticeDoneFooter';

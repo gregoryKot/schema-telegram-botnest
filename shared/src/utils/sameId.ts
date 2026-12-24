@@ -25,12 +25,3 @@ export function parseRouteUserId(
 ): string | null {
   return raw && /^-?\d{1,19}$/.test(raw) ? raw : null;
 }
-
-/** Стабильный «номер корзины» 0..n-1 по коду клиента (FNV-1a) — для цвета аватара и т.п. */
-export function idBucket(code: string, n: number): number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < code.length; i++) {
-    h = Math.imul(h ^ code.charCodeAt(i), 0x01000193);
-  }
-  return (h >>> 0) % n;
-}

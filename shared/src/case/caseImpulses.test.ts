@@ -1,19 +1,10 @@
 // Покрываем: CASE_IMPULSES дословно с «Своё…» последним чипом; каждый
 // modeId в IMPULSE_SECOND_DOOR реально существует в реестре режимов
 // (правило №4 CLAUDE.md — денормализованное соответствие проверяется
-// тестом-сверкой); suggestSecondDoor — null при совпадении с выбранным
-// режимом, modeId при расхождении, null на пустом списке порывов.
+// тестом-сверкой).
 import { describe, it, expect } from 'vitest';
-import {
-  CASE_IMPULSES,
-  IMPULSE_SECOND_DOOR,
-  suggestSecondDoor,
-  buildSecondDoorNote,
-} from './caseImpulses';
+import { CASE_IMPULSES, IMPULSE_SECOND_DOOR } from './caseImpulses';
 import { ALL_TEST_MODE_IDS, findTestGroupByModeId } from '../mode/modeTest';
-import type { Tr } from './caseTypes';
-
-const tyTr: Tr = (ty) => ty;
 
 describe('CASE_IMPULSES', () => {
   it('восемь чипов, последний — «Своё…» с id impulse_own', () => {
@@ -61,52 +52,5 @@ describe('IMPULSE_SECOND_DOOR — сверка с реестром режимо�
     for (const chipId of Object.keys(IMPULSE_SECOND_DOOR)) {
       expect(impulseIds.has(chipId)).toBe(true);
     }
-  });
-});
-
-describe('suggestSecondDoor', () => {
-  it('пустой список порывов — null', () => {
-    expect(suggestSecondDoor('sad', [], 'lonely_child')).toBeNull();
-  });
-
-  it('порыв совпадает с выбранным режимом — null', () => {
-    expect(
-      suggestSecondDoor('drained', ['impulse_close'], 'avoidant_protector'),
-    ).toBeNull();
-  });
-
-  it('порыв расходится с выбранным режимом — возвращает modeId второй двери', () => {
-    expect(suggestSecondDoor('sad', ['impulse_phone'], 'lonely_child')).toBe(
-      'detached_self_soother',
-    );
-  });
-
-  it('чип без записи в реестре (impulse_postpone/impulse_own) не даёт подсказки', () => {
-    expect(
-      suggestSecondDoor(
-        'shame',
-        ['impulse_postpone', 'impulse_own'],
-        'humiliated_child',
-      ),
-    ).toBeNull();
-  });
-
-  it('первое расхождение среди нескольких порывов побеждает', () => {
-    // impulse_postpone не в реестре — пропускается; impulse_sharp совпадает с
-    // выбранным режимом — тоже пропускается; impulse_phone расходится и
-    // побеждает.
-    expect(
-      suggestSecondDoor(
-        'anger',
-        ['impulse_postpone', 'impulse_sharp', 'impulse_phone'],
-        'angry_child',
-      ),
-    ).toBe('detached_self_soother');
-  });
-});
-
-describe('buildSecondDoorNote', () => {
-  it('непустая строка', () => {
-    expect(buildSecondDoorNote(tyTr).length).toBeGreaterThan(0);
   });
 });
