@@ -13,12 +13,12 @@ import {
 } from './index';
 import { citationLabels, citedSources, GUIDE_SOURCES } from './sources';
 import type { Tr } from './types';
+import { isObj } from './guideEntries.test-helpers';
 
 const ty: Tr = (t) => t;
 type Obj = Record<string, unknown>;
 type Entry = Obj & { sources: string };
 
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null;
 /** Запись справочника — объект со строкой `sources`. */
 const isEntry = (v: unknown): v is Entry =>
   isObj(v) && !Array.isArray(v) && typeof v.sources === 'string';
