@@ -1,6 +1,7 @@
 ---
 paths:
   - "scripts/**"
+  - ".github/actions/**"
   - "src/test-support/gates/**"
   - "eslint.config.mjs"
   - ".gitattributes"
