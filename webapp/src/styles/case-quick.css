@@ -54,7 +54,7 @@
 
 /* ── Чипы: вид — общий SignChip (paper-app.css: белые, выбранный — бумага с галочкой); здесь размер ── */
 .ex2-chips.cq-chips { gap: 8px; margin-bottom: 0; }
-.cq-chips > .ds-chip--toggle { font-size: 0.84375rem; padding-right: 14px; }
+.cq-chips > .ds-chip--toggle { font-size: 0.875rem; padding-right: 14px; }
 .cq-chips > .ds-chip--toggle:not(.pa-chip--mark) { padding-left: 14px; }
 .cq-body { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--paper-sunk); }
 .cq-label { margin-bottom: 12px; }

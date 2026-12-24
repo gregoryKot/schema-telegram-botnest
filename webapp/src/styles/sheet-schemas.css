@@ -111,7 +111,7 @@ button.cs-tile:hover { background: oklch(0.97 0.012 var(--h)); }
 .ss-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .ss-pick-name { font-size: 0.875rem; font-weight: 600; line-height: 1.3; }
 .ss-pick.is-selected .ss-pick-name { font-weight: 700; }
-.ss-pick-desc { font-size: 0.78125rem; line-height: 1.45; color: var(--text-sub); }
+.ss-pick-desc { font-size: 0.8125rem; line-height: 1.45; color: var(--text-sub); }
 /* Отметка выбора — галочка на плашке чернил группы (22, белым), читается и периферийным зрением на списке
    из 20 строк (ревью g5 r1: тон строки совпадал с бумагой листа группы и выбранная читалась «дырой»). */
 .ss-pick-check {

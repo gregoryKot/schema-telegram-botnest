@@ -36,7 +36,7 @@
 }
 .sd-aside-label { color: var(--text-sub); }
 .sd-aside-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.3125rem; line-height: 1.25; color: var(--text); }
-.sd-aside p { margin: 0; font-size: 0.84375rem; line-height: 1.55; color: var(--text-sub); }
+.sd-aside p { margin: 0; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
 .sd-aside-list { margin: 0; padding-left: 18px; font-size: 0.8125rem; color: var(--text-sub); line-height: 1.7; }
 .sd-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .sd-spacer { flex: 1; }
