@@ -144,7 +144,7 @@
    листы бумаги (правило №3, ревью g4 r2: три копии в flashcard, breathing и quick-practice). Зона 44,
    тон --text-sub (на любой бумаге AA), наведение — --text; --pad — поля и кегль 14 у листов практик. */
 .ds-link.pa-quiet { align-self: center; min-height: 44px; color: var(--text-sub); text-decoration: none; }
-.ds-link.pa-quiet:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .ds-link.pa-quiet:hover { color: var(--text); } }
 .ds-link.pa-quiet--pad { padding: 0 8px; font-size: 0.875rem; }
 
 /* ── Сбой строкой (PaperAlert) ───────────────────────────────────────────── */
@@ -192,7 +192,8 @@
   color: var(--accent); font-weight: 600; text-align: left; text-decoration: none;
 }
 .ds-btn.pa-outcome-action::after { content: '→'; }
-.ds-btn.pa-outcome-action:hover, .ds-btn.pa-outcome-action:disabled { background: transparent; color: var(--accent); }
+.ds-btn.pa-outcome-action:disabled { background: transparent; color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .ds-btn.pa-outcome-action:hover { background: transparent; color: var(--accent); } }
 /* Строки-ссылки итога записи («Сохраните запись») и «когда»: линия сверху, без плашек. */
 .pa-outcome-rows { display: flex; flex-direction: column; width: 100%; margin-top: 8px; }
 .pa-outcome-rows .pa-outcome-eyebrow { margin-bottom: 8px; }

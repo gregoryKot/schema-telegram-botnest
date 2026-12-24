@@ -32,19 +32,21 @@
   transition: width 0.1s ease, height 0.1s ease, box-shadow 0.1s ease;
 }
 /* Grow + soft glow on hover so it's obvious you can grab & pull a line from here */
-.mm-handle:hover::after {
-  width: 19px; height: 19px;
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .mm-handle:hover::after {
+    width: 19px; height: 19px;
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
 }
-.react-flow__node:hover .mm-handle,
 .react-flow__node.selected .mm-handle { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .react-flow__node:hover .mm-handle { opacity: 1; } }
 /* Без наведения (телефон, планшет) ручки видны всегда: показывать их по :hover
    или у выделенного узла нечем, а выделенный узел на телефоне закрыт панелью
    правки (QA 2026-11, T-4). Связь — потянуть точку к другому узлу или тапнуть
    точку одного узла и точку другого (React Flow connectOnClick). Зона 28px —
    компромисс: 44 соседние ручки узла перекрыли бы друг друга и сам узел. Ручка в
    координатах холста: --mm-handle-hit = 28 / зум (modeMap/handleZoom.ts), на экране те же 28. */
-@media (hover: none) {
+@media (hover: none), (pointer: coarse) {
   .mm-handle { opacity: 1; width: var(--mm-handle-hit) !important; height: var(--mm-handle-hit) !important; } /* !important: размер ручки задан инлайн (nodeParts dotStyle) */
 }
 /* While dragging a connection, reveal all handles so targets are obvious */
@@ -58,7 +60,7 @@
    so you can drop the line anywhere on a node instead of aiming at a dot. */
 .mm-node-target { pointer-events: none !important; }
 .react-flow.connecting .mm-node-target { pointer-events: all !important; }
-.react-flow.connecting .react-flow__node:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); border-radius: var(--r-8); }
+@media (hover: hover) and (pointer: fine) { .react-flow.connecting .react-flow__node:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); border-radius: var(--r-8); } }
 
 /* Node body shows a grab hand, not the 4-arrow move cross (the confusing «крестик») */
 .react-flow__node { cursor: grab; }

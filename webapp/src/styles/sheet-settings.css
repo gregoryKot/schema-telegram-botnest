@@ -25,7 +25,7 @@
 
 /* Силуэт загрузки (SettingsSkeleton): плашки в ячейках будущих пунктов, строк и полей */
 .st-skel-nav { display: flex; align-items: center; box-sizing: border-box; }
-.st-skel-nav:hover { background: none; }
+@media (hover: hover) and (pointer: fine) { .st-skel-nav:hover { background: none; } }
 /* Высоты — как у настоящих строк (зонд ревью: группы силуэта и листа совпадают по верху): строка ярлыка 16, заголовок — своя строка, поле 49, сегмент 38; на телефоне поле и сегмент — 52. */
 .st-skel-line { display: flex; align-items: center; min-height: 16px; }
 .ds-h2.st-skel-line { min-height: 1.2em; }
@@ -64,7 +64,7 @@
   font: 400 0.8125rem/1 var(--sans); color: var(--text-sub);
   text-decoration: underline; text-decoration-color: color-mix(in oklch, var(--text) 25%, transparent); text-underline-offset: 3px;
 }
-.st-help:hover { color: var(--accent); text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) { .st-help:hover { color: var(--accent); text-decoration-color: currentColor; } }
 .st-hint { font-size: 0.8125rem; color: var(--text-sub); margin-top: 4px; line-height: 1.5; text-wrap: pretty; }
 .st-hint-line { display: block; }
 .st-rows { display: flex; flex-direction: column; }
@@ -81,12 +81,12 @@
   background: none; cursor: pointer; font: 500 0.9375rem/1.2 var(--sans); color: var(--text-sub);
 }
 .st-pick-opt[aria-checked='true'] { border-bottom-color: var(--accent); color: var(--text); }
-.st-pick-opt:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .st-pick-opt:hover { color: var(--text); } }
 /* Второстепенное действие — текст акцента без рамки и плашки; .st-go — со стрелкой (переход, отправка). */
 .st-act { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; }
 .st-act:disabled { color: var(--text-faint); cursor: default; }
 .st-go::after { content: '→'; content: '→' / ''; font-weight: 400; transition: transform .15s; }
-.st-go:not(:disabled):hover::after { transform: translateX(2px); }
+@media (hover: hover) and (pointer: fine) { .st-go:not(:disabled):hover::after { transform: translateX(2px); } }
 .st-text { font-size: 0.875rem; color: var(--text-sub); line-height: 1.6; margin: 0; text-wrap: pretty; max-width: 65ch; }
 .st-text--faint { font-size: 0.8125rem; color: var(--text-sub); }
 .st-text--ok { color: var(--ok-ink); }
@@ -99,9 +99,9 @@
 .st-code--center { text-align: center; letter-spacing: 4px; font-size: 0.9375rem; }
 .st-input-err { border-color: var(--accent-red); }
 .st-btn-danger { color: var(--accent-red); border-color: color-mix(in srgb, var(--accent-red) 35%, transparent); }
-.st-btn-danger:hover { border-color: var(--accent-red); }
+@media (hover: hover) and (pointer: fine) { .st-btn-danger:hover { border-color: var(--accent-red); } }
 .st-btn-danger.is-solid { background: var(--accent-red); color: var(--on-accent-red); border-color: var(--accent-red); }
-.st-btn-danger.is-solid:hover { background: var(--accent-red); opacity: .9; }
+@media (hover: hover) and (pointer: fine) { .st-btn-danger.is-solid:hover { background: var(--accent-red); opacity: .9; } }
 .st-fine { font-size: 0.75rem; color: var(--text-sub); line-height: 1.5; }
 
 /* Строка: заголовок/подпись | контрол — общий ds-list-row (cabinet.css); здесь — мера листа:
@@ -112,11 +112,13 @@
 .st-overlay .ds-list-sub { color: var(--text-sub); line-height: 1.45; text-wrap: pretty; }
 .st-arrow { flex-shrink: 0; font-size: 1rem; line-height: 1; color: var(--text-sub); transition: transform .15s, color .15s; }
 /* Только у мыши: на телефоне :hover залипал после тапа. */
-@media (hover: hover) { .ds-list-row--hover:hover .st-arrow { color: var(--accent); transform: translateX(2px); } }
+@media (hover: hover) and (pointer: fine) { .ds-list-row--hover:hover .st-arrow { color: var(--accent); transform: translateX(2px); } }
 /* Стрелка при наведении уезжает на 2px за край строки без полей: кольцо фокуса отступает дальше, зазор — 4px. */
 .ds-list-row--inset:has(.st-arrow):focus-visible { outline-offset: var(--space-6); }
-.st-overlay .ds-list-row--inset.ds-list-row--hover:not(.ds-list-row--danger):hover .ds-list-title,
-.st-about .ds-list-row--inset.ds-list-row--hover:hover .ds-list-title { color: var(--text); }
+@media (hover: hover) and (pointer: fine) {
+  .st-overlay .ds-list-row--inset.ds-list-row--hover:not(.ds-list-row--danger):hover .ds-list-title,
+  .st-about .ds-list-row--inset.ds-list-row--hover:hover .ds-list-title { color: var(--text); }
+}
 .st-rows--ruled > .ds-list-row:first-child { border-top: 1px solid var(--panel-line); }
 .st-row-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .st-row-right > .ds-sub { color: var(--text-sub); text-align: right; white-space: nowrap; }
@@ -133,7 +135,7 @@
   font: 400 0.9375rem var(--sans); font-variant-numeric: tabular-nums; cursor: pointer;
 }
 .st-hours-cell[aria-pressed='true'] { color: var(--text); font-weight: 700; }
-@media (hover: hover) { .st-hours-cell:hover { color: var(--text); } }
+@media (hover: hover) and (pointer: fine) { .st-hours-cell:hover { color: var(--text); } }
 .st-hours-tick { display: inline-flex; color: var(--c-moss-strong); }
 .st-hours-tick > .st-tick { width: 12px; height: 12px; }
 .st-sub { display: flex; flex-direction: column; gap: 12px; }

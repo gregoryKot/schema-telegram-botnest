@@ -19,7 +19,7 @@
   background: none; border: none; border-bottom: 2px solid transparent; white-space: nowrap;
   font: 500 0.875rem/1.2 var(--sans); color: var(--text-sub); cursor: pointer; transition: color .12s, border-color .12s;
 }
-.settings-sidenav-item:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .settings-sidenav-item:hover { color: var(--text); } }
 .settings-sidenav-item[aria-current] { color: var(--text); border-bottom-color: var(--accent); }
 /* Телефон: у пункта на ленте нет боковых полей — кольцо (как у .lt-tab) внутрь по высоте и наружу по ширине. */
 .settings-sidenav-item { position: relative; }

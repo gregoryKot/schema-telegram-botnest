@@ -48,7 +48,7 @@
   padding: 0 var(--space-4); background: none; border: 0; border-bottom: 1px solid var(--paper-sunk);
   font: 600 0.9375rem var(--sans); color: var(--text); text-align: left; cursor: pointer; border-radius: 0;
 }
-.tq-go-row:hover { color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .tq-go-row:hover { color: var(--accent); } }
 /* Иконка «поделиться» — в той же колонке 44px, что знаки строк над ней. */
 .tq-go-row--share > svg { flex: none; width: 18px; height: 18px; margin: 0 13px; color: var(--text-sub); }
 .tq-fin .th-line { margin: 0; text-align: left; }

@@ -90,8 +90,8 @@
 .ex2-prompt-hint { margin: 0 0 16px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
 .ex2-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--paper-sunk); }
 .ex2-spacer { flex: 1; }
-.ds-btn.ex2-ghost, .ds-btn.ex2-ghost:hover:not(:disabled) { background: transparent; color: var(--text-sub); }
-.ds-btn.ex2-ghost:hover:not(:disabled) { color: var(--text); background: var(--paper-tint); }
+.ds-btn.ex2-ghost { background: transparent; color: var(--text-sub); }
+@media (hover: hover) and (pointer: fine) { .ds-btn.ex2-ghost:hover:not(:disabled) { color: var(--text); background: var(--paper-tint); } }
 /* Неактивная прозрачная («← Назад» на первом шаге): без подложки, но бледная. Фон пишется и здесь:
    .ds-btn:disabled той же специфичности (0,2,0), что .ds-btn.ex2-ghost, и без пары исход решал бы
    порядок файлов в сборке (0,3,0 — всегда). */

@@ -94,7 +94,8 @@
 .tk-start { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; margin-top: 8px; }
 /* «Изменить →» / «Указать →» во «Встречах» — тихие (ревью r1): три акцентных ссылки подряд спорили с датой. */
 .tk-meet .ds-link { color: var(--text-sub); text-underline-offset: 3px; }
-.tk-meet .ds-link:hover, .tk-meet .ds-link:focus-visible { color: var(--text); text-decoration: underline; }
+.tk-meet .ds-link:focus-visible { color: var(--text); text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) { .tk-meet .ds-link:hover { color: var(--text); text-decoration: underline; } }
 .tk-days { display: flex; flex-wrap: wrap; gap: var(--space-6); }
 /* Чип дня — тап-цель ≥44 и в ширину (L8): «Пн» был 36–38×44. Вид — общий .ds-chip--toggle, как у клиента. */
 .tk-days > .ds-chip--toggle { min-width: 44px; justify-content: center; }

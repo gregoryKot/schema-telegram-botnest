@@ -14,7 +14,7 @@
 .tb-empty-row { display: flex; align-items: center; gap: 10px; margin: 0; }
 /* Корзина — знак 44, иконка --text-muted (r1): на каждой заметке она тише самой заметки. */
 .ds-btn--icon.tb-del { color: var(--text-muted); }
-@media (hover: hover) { .ds-btn--icon.tb-del:hover { background: var(--paper-sunk); color: var(--text); } }
+@media (hover: hover) and (pointer: fine) { .ds-btn--icon.tb-del:hover { background: var(--paper-sunk); color: var(--text); } }
 
 .tb-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 
@@ -44,7 +44,8 @@
 
 /* ── YSQ ──────────────────────────────────────────────────────────────── */
 .tb-empty-paper { max-width: 640px; align-items: flex-start; border-top: 0; padding-top: 8px; } /* верхняя линия — двойник линии вкладок */
-.ds-btn.ds-btn--secondary.tb-sent:disabled, .ds-btn.ds-btn--secondary.tb-sent:disabled:hover { color: var(--text-sub); }
+.ds-btn.ds-btn--secondary.tb-sent:disabled { color: var(--text-sub); }
+@media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--secondary.tb-sent:disabled:hover { color: var(--text-sub); } }
 
 /* ── «Что делали» в итогах сессии (#1330) ─────────────────────────────── */
 .sw-block, .sw-item, .sw-picker, .sw-with { display: flex; flex-direction: column; gap: 12px; }
@@ -67,7 +68,7 @@
 .sw-sheet-head:disabled { cursor: default; }
 .sw-sheet-head .ds-fold-chev { color: var(--text-sub); }
 .sw-sheet-head + .sw-sheet-opts { padding-left: 14px; border-left: 2px solid var(--panel-line); }
-@media (hover: hover) { .sw-sheet-head:hover .sw-sheet-title, .sw-sheet-row:hover { color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { .sw-sheet-head:hover .sw-sheet-title, .sw-sheet-row:hover { color: var(--accent); } }
 .sw-picker .sw-sheet-head + .sw-sheet-opts { columns: 2 220px; column-gap: 28px; }
 .ds-btn.sw-close { align-self: flex-start; }
 .sw-pick { display: flex; flex-direction: column; gap: 8px; }
@@ -83,7 +84,8 @@
 .sw-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .sw-tag { background: var(--paper-sunk); color: var(--text-sub); }
 /* Метка-ссылка на запись справочника: чип линию не наследует — темнеет текст. */
-.cg-link:hover .sw-tag, .cg-link:focus-visible .sw-tag { color: var(--text); }
+.cg-link:focus-visible .sw-tag { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .cg-link:hover .sw-tag { color: var(--text); } }
 .sw-done-field { font-size: var(--fs-small); line-height: 1.6; color: var(--text-sub); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* «План работы» (префикс pl-) в языке «Бланка случая» (разделы и строки — therapist-blank.css): страница — колонка разделов; пункт — строка BlankRow:
@@ -115,7 +117,8 @@
 /* Текст пункта наследует serif строки «бланка». Пункт из справочника: его текст — кнопка к записи-источнику; тап-цель 44, подчёркивание — по наведению и фокусу. */
 .pl-text { max-width: 65ch; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pl-text--link { display: block; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--text-faint); text-underline-offset: 4px; }
-.pl-text--link:hover, .pl-text--link:focus-visible { text-decoration-color: currentColor; }
+.pl-text--link:focus-visible { text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) { .pl-text--link:hover { text-decoration-color: currentColor; } }
 .pl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; margin-top: 2px; }
 .pl-item--edit { padding: 11px 0; border-top: 1px solid var(--paper-sunk); }
 /* Тихая строка под пунктом: части через «·». */

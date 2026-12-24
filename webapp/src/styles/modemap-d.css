@@ -19,7 +19,7 @@
   background: var(--bg-elev); color: var(--text-sub); font: 400 var(--fs-small) var(--sans); white-space: nowrap; cursor: pointer;
 }
 .mm2-guide-chip.is-on { border-color: var(--line-strong); color: var(--text); }
-@media (hover: hover) { .mm2-guide-chip:hover { color: var(--text); } }
+@media (hover: hover) and (pointer: fine) { .mm2-guide-chip:hover { color: var(--text); } }
 .mm2-tips-acts { display: flex; align-items: center; gap: 4px; }
 
 /* ── Листы карт («Бланк случая»): сетка в 3 колонки, на телефоне в одну; открытая карта — рамка токеном ── */
