@@ -49,7 +49,7 @@
 .al-max-step { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
 .al-max-step .ds-btn.al-btn-main { justify-content: center; }
 .al-code { font: 700 1.75rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 2px; text-align: center; color: var(--text); }
-.al-ticket { background: oklch(0.95 0.015 var(--h)); border-radius: 16px; padding: 6px 14px; }
+.al-ticket { background: oklch(0.95 0.015 var(--h)); border-radius: var(--r-16); padding: 6px 14px; }
 .al-ticket:empty { display: none; }
 .al-alert { width: 100%; }
 
@@ -85,7 +85,7 @@
 .al-2fa-title { font-family: var(--serif); font-size: 1.75rem; line-height: 1.1; font-weight: 400; margin: 0; }
 .al-cells { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .al-cell {
-  height: 56px; border-radius: 12px; background: var(--surface); border: 1.5px solid var(--line-input);
+  height: 56px; border-radius: var(--r-12); background: var(--surface); border: 1.5px solid var(--line-input);
   display: grid; place-items: center; font-family: var(--serif); font-size: 1.625rem;
 }
 /* Настоящий input прозрачный, outline снят глобально: фокус поля видно только по активной ячейке — кольцо

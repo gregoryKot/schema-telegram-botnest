@@ -33,14 +33,14 @@ html:has(.pl2-root) { scroll-behavior: smooth; }
 .pl2-navlink {
   display: inline-flex; align-items: center; min-height: 44px; box-sizing: border-box;
   font-size: 0.875rem; font-weight: 600; color: var(--text-sub); text-decoration: none;
-  padding: 0 12px; border-radius: 10px; white-space: nowrap; transition: color .15s;
+  padding: 0 12px; border-radius: var(--r-10); white-space: nowrap; transition: color .15s;
 }
 .pl2-navlink:hover, .pl2-navlink:focus-visible { color: var(--text); }
 .pl2-burger {
   display: none; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
   width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-12); cursor: pointer; background: transparent;
 }
-.pl2-burger span { display: block; width: 17px; height: 1.6px; border-radius: 2px; background: var(--text); }
+.pl2-burger span { display: block; width: 17px; height: 1.6px; border-radius: var(--r-2); background: var(--text); }
 
 /* ── Кнопки: ds-btn кабинета + размер лендинга ──────────────────────────── */
 .pl2-cta { text-decoration: none; box-sizing: border-box; }

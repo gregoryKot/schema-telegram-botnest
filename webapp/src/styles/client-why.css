@@ -42,7 +42,7 @@
    страницы на цветном листе, наклон и тень сплошным сдвинутым слоем, без размытия. */
 .cw-why-mark {
   --h: 240; grid-column: 2; grid-row: 1; display: grid; place-items: center; width: 60px; height: 60px;
-  border-radius: 16px; transform: rotate(-4deg); box-shadow: 0 0 0 1px var(--panel-line);
+  border-radius: var(--r-16); transform: rotate(-4deg); box-shadow: 0 0 0 1px var(--panel-line);
 }
 .cw-why-mark > svg { width: 42px; height: 42px; }
 .cw-why-head > .ds-h1, .cw-why-head > .cw-lead { grid-column: 1 / -1; margin: 0; }

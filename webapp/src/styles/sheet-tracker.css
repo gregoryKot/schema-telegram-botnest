@@ -36,7 +36,7 @@
 .tk2-today { display: flex; flex-direction: column; gap: 12px; }
 .tk2-today-head { display: flex; align-items: baseline; gap: 12px; }
 .tk2-today-word { font: 400 1.5rem/1.2 var(--serif); color: var(--text); }
-.tk2-good { margin: 0; padding: 12px 16px; border-radius: 14px; font-size: 0.875rem; font-weight: 600; line-height: 1.45; }
+.tk2-good { margin: 0; padding: 12px 16px; border-radius: var(--r-14); font-size: 0.875rem; font-weight: 600; line-height: 1.45; }
 .tk2-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .ds-chip.tk2-tag { background: oklch(0.915 0.03 var(--h)); color: var(--text-sub); }
 /* Складки — строки 52px с шевроном между тонкими линиями, раскрываются на бумаге страницы. */
@@ -54,7 +54,7 @@
 }
 .tk2-list--q .tk2-li::before { height: 6px; top: .55em; }
 .tk2-opt {
-  padding: 12px 16px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface);
+  padding: 12px 16px 14px; border-radius: var(--r-16); border: 1px solid var(--line); background: var(--surface);
   text-align: left; cursor: pointer; font-family: inherit;
 }
 .tk2-opt .ds-sub { margin-top: 4px; color: var(--text-sub); }

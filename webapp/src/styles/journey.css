@@ -71,7 +71,7 @@
 .jr-detail-title { margin: 0; font: 400 1.625rem/1.2 var(--serif); }
 .jr-detail-line { margin: 0; font-size: 0.875rem; color: var(--text-sub); }
 .jr-detail-skel { display: flex; flex-direction: column; gap: 10px; }
-.jr-detail-skel > span { display: block; height: 14px; border-radius: 6px; background: var(--paper-sunk); }
+.jr-detail-skel > span { display: block; height: 14px; border-radius: var(--r-6); background: var(--paper-sunk); }
 .jr-fields { display: flex; flex-direction: column; gap: 18px; }
 .jr-field { display: flex; flex-direction: column; gap: 6px; }
 .jr-field-label { color: var(--text-sub); }
