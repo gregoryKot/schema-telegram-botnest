@@ -20,12 +20,3 @@ const NEUTRAL_HUE = 70;
 export function hueStyle(hue: number | undefined): CSSProperties {
   return { '--h': hue ?? NEUTRAL_HUE } as unknown as CSSProperties;
 }
-
-/** Уровень индекса дня: ≥7 — ok, ≥5 — warn, ниже — err, нет данных — none. */
-export type IndexLevel = 'ok' | 'warn' | 'err' | 'none';
-export function indexLevel(v: number | null | undefined): IndexLevel {
-  if (v == null || Number.isNaN(v)) return 'none';
-  if (v >= 7) return 'ok';
-  if (v >= 5) return 'warn';
-  return 'err';
-}

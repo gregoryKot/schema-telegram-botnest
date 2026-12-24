@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
-import { canAssign, cleanText, groupPlan, isEmptyPlan, isQuietStatus, movePlanItem, planCounts, statusLabel, taskBadgeText } from './planModel';
+import { canAssign, cleanText, groupPlan, isEmptyPlan, isQuietStatus, movePlanItem, statusLabel, taskBadgeText } from './planModel';
 
 const item = (over: Partial<PlanItem>): PlanItem => ({
   id: 1, rubric: 'custom', text: 'пункт', status: 'planned', position: 0,
@@ -51,9 +51,6 @@ describe('статус', () => {
     expect(statusLabel('чужой')).toBe('намечено');
   });
 
-  it('счёт по статусам', () => {
-    expect(planCounts([item({ status: 'done' }), item({ status: 'active' }), item({ status: 'done' })])).toEqual({ planned: 0, active: 1, done: 2, postponed: 0, dropped: 0 });
-  });
 });
 
 describe('действия пункта', () => {

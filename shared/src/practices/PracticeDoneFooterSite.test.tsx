@@ -6,7 +6,6 @@
 // правила «1→one»).
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
-import { PracticeDoneFooter } from './PracticeDoneFooter';
 import { practiceCountLabel } from './practiceCountLabel';
 import { PracticeDoneFooterSite } from './PracticeDoneFooterSite';
 
@@ -32,40 +31,6 @@ describe('practiceCountLabel', () => {
     [22, 'прошли 22 раза'],
   ])('%i → "%s"', (count, expected) => {
     expect(practiceCountLabel(count)).toBe(expected);
-  });
-});
-
-describe('PracticeDoneFooter — счётчик', () => {
-  it('скрыт, когда count — null (ещё не загружен)', () => {
-    render(<PracticeDoneFooter count={null} onShare={vi.fn()} />);
-    expect(screen.queryByText(/Пройдено уже/)).toBeNull();
-  });
-
-  it('скрыт при count=0 — не выдуманный ноль', () => {
-    render(<PracticeDoneFooter count={0} onShare={vi.fn()} />);
-    expect(screen.queryByText(/Пройдено уже/)).toBeNull();
-  });
-
-  it('показывается при положительном значении, форма плюрализма верная', () => {
-    render(<PracticeDoneFooter count={3} onShare={vi.fn()} />);
-    expect(screen.getByText(/Пройдено уже 3 раза/)).toBeTruthy();
-  });
-});
-
-describe('PracticeDoneFooter — колбэки', () => {
-  it('onShown зовётся ровно один раз при показе подвала', () => {
-    const onShown = vi.fn();
-    render(
-      <PracticeDoneFooter count={1} onShare={vi.fn()} onShown={onShown} />,
-    );
-    expect(onShown).toHaveBeenCalledTimes(1);
-  });
-
-  it('«Поделиться» зовёт onShare', () => {
-    const onShare = vi.fn();
-    render(<PracticeDoneFooter count={1} onShare={onShare} />);
-    fireEvent.click(screen.getByText('Поделиться'));
-    expect(onShare).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { emptyModeLink } from './modeLinks';
 import { emptySchemaLink } from './schemaLinks';
 import {
-  journalDays,
   journalFromName,
   techniqueJournal,
 } from './techniqueJournal';
@@ -137,23 +136,5 @@ describe('journalFromName', () => {
     expect(journalFromName(entry({ kind: 'mode', id: 'nope' }, 'Судья'))).toBe(
       '',
     );
-  });
-});
-
-describe('journalDays', () => {
-  it('день один раз, под ним его техники по порядку журнала; пусто — пусто', () => {
-    const e = (day: string, techniqueId: string) => ({
-      day,
-      techniqueId,
-      from: { kind: 'mode' as const, id: 'punitive_critic' },
-    });
-    const a = e('2026-11-07', 'chairwork');
-    const b = e('2026-11-07', 'imagery_rescripting');
-    const c = e('2026-11-05', 'chairwork');
-    expect(journalDays([a, b, c])).toEqual([
-      { day: '2026-11-07', entries: [a, b] },
-      { day: '2026-11-05', entries: [c] },
-    ]);
-    expect(journalDays([])).toEqual([]);
   });
 });

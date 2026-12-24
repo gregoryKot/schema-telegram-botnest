@@ -9,7 +9,6 @@ import {
   sortJourneyItems,
   filterJourneyItems,
   journeyItemSubtitle,
-  formatJourneyDate,
   formatJourneyDay,
   groupJourneyByMonth,
 } from './journeyMeta';
@@ -130,23 +129,6 @@ describe('journeyItemSubtitle', () => {
   });
 });
 
-describe('formatJourneyDate', () => {
-  const now = new Date('2026-07-21T12:00:00');
-
-  it('дата без времени и ISO-датавремя — день+месяц, год свой не показывается', () => {
-    expect(formatJourneyDate('2026-07-03', now)).toBe('3 июля');
-    expect(formatJourneyDate('2026-07-03T10:00:00.000Z', now)).toBe('3 июля');
-  });
-
-  it('чужой год добавляется к дате', () => {
-    expect(formatJourneyDate('2025-12-31T23:00:00', now)).toContain('2025');
-  });
-
-  it('нечитаемая дата — пустая строка, не «Invalid Date»', () => {
-    expect(formatJourneyDate('мусор', now)).toBe('');
-  });
-});
-
 // Пин конвенции из инцидента 2026-09-17: календарный день показывается в UTC.
 // Уберите зону из formatDateString — на западных смещениях день съедет на
 // предыдущий («14 июля» станет «13 июля»).
@@ -155,7 +137,6 @@ describe('календарный день в любой зоне машины', 
 
   it('число, компактная строка и ключ месяца — те же', () => {
     forEachTimeZone((tz) => {
-      expect(formatJourneyDate('2026-07-14', now), tz).toBe('14 июля');
       expect(formatJourneyDay('2026-07-14'), tz).toBe('14 июля');
       expect(
         groupJourneyByMonth([{ type: 'note', at: '2026-07-01' }], now).map(

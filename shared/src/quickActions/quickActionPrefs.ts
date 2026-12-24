@@ -33,7 +33,3 @@ export function setActionHidden(
     : current.filter((x) => x !== id);
   writeStringArray(key, next);
 }
-
-export function isActionHidden(key: string, id: string): boolean {
-  return readStringArray(key).includes(id);
-}

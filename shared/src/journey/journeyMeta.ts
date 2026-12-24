@@ -163,18 +163,6 @@ export function journeyItemSubtitle(
   return null;
 }
 
-/** «21 июля» / «21 июля 2025» (год — только если не текущий). Чистая. */
-export function formatJourneyDate(at: string, now = new Date()): string {
-  const parts = dateStringParts(at);
-  if (!parts) return '';
-  const sameYear = parts.year === now.getFullYear();
-  return formatDateString(at, {
-    day: 'numeric',
-    month: 'long',
-    ...(sameYear ? {} : { year: 'numeric' }),
-  });
-}
-
 export interface JourneyMonthGroup {
   /** YYYY-MM */
   key: string;

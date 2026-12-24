@@ -19,7 +19,7 @@ import {
 } from './QuickPracticeFlow';
 import { useStepFlow } from './useStepFlow';
 import type { StepFlowProps } from './stepFlowTypes';
-import { PracticeDoneFooter } from './PracticeDoneFooter';
+import { PracticeDoneFooterSite } from './PracticeDoneFooterSite';
 import type { QuickPracticeId } from './quickPractices';
 import type { ShareCardSheetProps } from '../share/shareCardSheetProps';
 
@@ -123,7 +123,7 @@ function renderFlow(
       onClose={vi.fn()}
       api={fakeApi}
       StepFlow={StepFlowBody}
-      Footer={PracticeDoneFooter}
+      Footer={PracticeDoneFooterSite}
       ShareCardSheet={FakeShareCardSheet}
       botShortUrl="https://t.me/test_bot"
       shareZIndex={321}
@@ -162,7 +162,7 @@ describe('QuickPracticeFlow — техника «Стоп»', () => {
     renderFlow('stop', { shareZIndex: 555 });
     await finishAllSteps();
     expect(screen.queryByTestId('share-sheet')).toBeNull();
-    fireEvent.click(screen.getByText('Поделиться'));
+    fireEvent.click(screen.getByText('поделиться →'));
     const sheet = screen.getByTestId('share-sheet');
     expect(sheet).toBeTruthy();
     expect(sheet.getAttribute('data-zindex')).toBe('555');
@@ -170,7 +170,7 @@ describe('QuickPracticeFlow — техника «Стоп»', () => {
     // Закрытие карточки возвращает на done-экран практики, а не закрывает всё.
     fireEvent.click(screen.getByText('Закрыть карточку'));
     expect(screen.queryByTestId('share-sheet')).toBeNull();
-    expect(screen.getByText('Поделиться')).toBeTruthy();
+    expect(screen.getByText('поделиться →')).toBeTruthy();
   });
 });
 
@@ -198,6 +198,6 @@ describe('QuickPracticeFlow — заземление 5-4-3-2-1', () => {
     renderFlow('grounding');
     await finishAllSteps();
     expect(screen.queryByText(/Пройдено уже/)).toBeNull();
-    expect(screen.getByText('Поделиться')).toBeTruthy();
+    expect(screen.getByText('поделиться →')).toBeTruthy();
   });
 });
