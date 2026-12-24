@@ -37,13 +37,12 @@ import {
   formatFailure,
   formatList,
   formatSummary,
-  gatesFromWorkflow,
   splitGates,
 } from './precheck-lib.mjs';
+import { gatesFromRepo } from './precheck-workflow.mjs';
 import { createCleanTree, removeTree } from './precheck-tree.mjs';
 
 const ROOT = join(import.meta.dirname, '..', '..');
-const WORKFLOW = join(ROOT, '.github', 'workflows', 'ci.yml');
 const GATE_TIMEOUT_MS = 180_000;
 let currentChild = null;
 
@@ -77,7 +76,7 @@ function runGate(tree, gate, logPath) {
 }
 
 async function main() {
-  const { run, skipped } = splitGates(gatesFromWorkflow(readFileSync(WORKFLOW, 'utf8')));
+  const { run, skipped } = splitGates(gatesFromRepo(ROOT));
   if (process.argv.includes('--list')) {
     console.log(formatList(run, skipped));
     return 0;

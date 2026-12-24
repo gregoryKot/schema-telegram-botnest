@@ -1,0 +1,288 @@
+# Шаги джобы `checks` (ci.yml): fs-only гейты без npm ci; чек называется по-прежнему.
+# Node ставит джоба; precheck разбирает эти шаги наравне с ci.yml.
+name: checks-gates
+description: лёгкие гейты по исходникам репозитория
+runs:
+  using: composite
+  steps:
+    # PR сверх 60 файлов или 1500 строк не проверит ни владелец, ни rules-reviewer.
+    # Только pull_request: метка-обход big-pr приходит в событии PR.
+    - name: размер PR
+      if: github.event_name == 'pull_request'
+      run: node scripts/check-pr-size.mjs
+      shell: bash
+    # Одна книга — один открытый PR (book-to-guide): пачки одной книги в двух PR сбивали очередь мержа.
+    - name: книга — один PR
+      if: github.event_name == 'pull_request'
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: node scripts/check-book-pr-topic.mjs
+      shell: bash
+    # Одна карточка issue — один открытый PR (process.md): #1840 — четыре карточки сделаны дважды.
+    - name: карточка — один PR
+      if: github.event_name == 'pull_request'
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: node scripts/check-issue-card-pr.mjs
+      shell: bash
+    # Один маршрут — один контроллер (аудит: найдены живые дубли маршрутов
+    # с разъехавшейся privacy-логикой).
+    - run: node scripts/check-route-collisions.mjs
+      shell: bash
+    # Два каталога src/ не импортируют друг друга; долг — только убывает.
+    - run: node scripts/check-src-directions.mjs
+      shell: bash
+    # Правило №6 CLAUDE.md: новый эндпоинт = DTO с class-validator.
+    # ValidationPipe({ whitelist: true }) валидирует тело запроса рефлексией
+    # класса — у `@Body() dto: SomeInterface`/`Record<...>` этой рефлексии в
+    # рантайме нет, и Nest молча пропускает тело без единой проверки. Найдено
+    # 8 таких мест, включая два публичных денежных эндпоинта —
+    # `POST /api/donation` и `POST /api/subscription`. Сами суммы там
+    # защищены (донат клампится, цену подписки берёт сервер), а форма тела
+    # не проверяется: нестроковый email ловит TypeError на .trim() и отдаёт
+    # 500 вместо 400. Причина по каждому исключению — в бейслайне.
+    - run: node scripts/check-body-dto.mjs
+      shell: bash
+    # Контроллер не режет поля запроса молча (находка аудита 2026-10-11,
+    # backend#29): заметка терапевта на 6000 знаков при DTO на 10 000
+    # отвечала 201 и теряла хвост из-за `slice(0, 5000)` в контроллере.
+    # Лимит один и стоит в DTO — превышение даёт 400. Исключения (дата из
+    # ISO-момента) — в scripts/body-truncation-baseline.json с причиной.
+    - run: node scripts/check-body-truncation.mjs
+      shell: bash
+    # У строкового поля DTO есть верхняя граница (находка аудита 2026-10-11):
+    # `VirtualClientDto.name` был одним `@IsString()`, тело принимается до
+    # 256 КБ — имя на четверть мегабайта ложилось в БД и в каждый ответ
+    # `GET /clients`. check-body-dto.mjs смотрит, что у @Body() стоит класс,
+    # а не что внутри класса. Исключения (формат проверяется позже, honeypot,
+    # админские тексты) — в scripts/dto-string-bounds-baseline.json с причиной.
+    - run: node scripts/check-dto-string-bounds.mjs
+      shell: bash
+    # Старое имя продукта «СхемаЛаб»/«Схема-лаб» не возвращается (переехали
+    # на «Всё по схеме»); первый проход искал только латиницей и кириллицу
+    # упустил.
+    - run: node scripts/check-legacy-name.mjs
+      shell: bash
+    # Мёртвые файлы: у каждого исходника должен быть потребитель в прод-коде.
+    # Найдено этим гейтом: вторая копия prisma-exception.filter (правки в неё
+    # не доезжали до прода) и два неподключённых компонента.
+    - run: node scripts/check-dead-files.mjs
+      shell: bash
+    # Leader-election кронов: крон без него дублируется на втором инстансе
+    # (второй под, перекатывающийся деплой Amvera) — два процесса шлют одно и
+    # то же сообщение дважды. Гейт не ищет признак «похоже на безопасное», а
+    # требует явной классификации каждого `@Cron(` в
+    # scripts/cron-leader-baseline.json (leader — claimRun( обязателен в
+    # теле, exempt — только с внятной причиной); протухшая запись тоже красит
+    # CI. Флага --update нет: это решение человека, не счётчик долга.
+    - run: node scripts/check-cron-leader.mjs
+      shell: bash
+    # Экран-тупик шлёт отчёт наверх (правило №14): catch-ветка страницы с
+    # исходом-ошибкой классифицирована в scripts/dead-end-report-baseline.json
+    # (reports — отчёт в catch или хук via, exempt/debt — с причиной). Без --update.
+    - run: node scripts/check-dead-end-report.mjs
+      shell: bash
+    # Таймер, ставящий состояние, чистится при размонтировании (clearTimeout
+    # или useTimedFlag): иначе он срабатывает после сноса jsdom и роняет весь
+    # vitest (run 36409902702). Исключения — scripts/timer-cleanup-baseline.json.
+    - run: node scripts/check-timer-cleanup.mjs
+      shell: bash
+    # Адрес отправки в Telegram — только из AuthProvider (telegramIdFor /
+    # telegramIdsFor): userId — чат лишь у телеграм-входа (класс #456).
+    # Бейслайна нет, исключения — EXEMPT_FILES в самом гейте.
+    - run: node scripts/check-telegram-chat-id.mjs
+      shell: bash
+    # Ближайшая встреча в сайте, shared и сервере — только upcomingSession(x.nextSession, …):
+    # настенная дата стареет (класс 17 INCIDENTS, #867/#869). Без бейслайна.
+    - run: node scripts/check-next-session-reads.mjs
+      shell: bash
+    # Один ключ localStorage — один писатель (инцидент 2026-11-05, PR #935:
+    # кэш контакта терапевта писали два места, третье меняло источник правды
+    # на сервере и кэш не трогало). Каждый ключ классифицирован в
+    # scripts/local-cache-baseline.json (владелец, mirror|local, что на
+    # сервере); второй писатель, ключ без записи и протухшая запись красят
+    # CI. Флага --update нет: это решение человека, не счётчик долга.
+    - run: node scripts/check-local-cache-writers.mjs
+      shell: bash
+    # Счётчик попыток в памяти процесса обнуляется деплоем и не общий между
+    # инстансами (правило №5). Каждая ручка с лимитом или с проверкой кода /
+    # заявкой несёт @PersistentThrottle (счёт в Postgres) либо запись exempt с
+    # причиной в scripts/persistent-throttle-baseline.json. Флага --update нет.
+    - run: node scripts/check-persistent-throttle.mjs
+      shell: bash
+    # Что можно добавить, то можно убрать: у пишущей ручки парный DELETE или
+    # решение в scripts/undo-parity-baseline.json (дыра — строкой в BACKLOG).
+    - run: node scripts/check-undo-parity.mjs
+      shell: bash
+    - run: node scripts/check-raw-sql-live.mjs
+      shell: bash
+    # Каждый test/**/*.e2e-spec.ts гоняется хотя бы одним шагом jest-e2e
+    # (аудит 2026-10-11: два спека лежали в test/ без единого прогона), и
+    # наоборот: путь в CI без файла — переименованный спек, который jest
+    # молча пропускает. Бейслайна нет, флага --update нет.
+    - run: node scripts/check-e2e-in-ci.mjs
+      shell: bash
+    # Тест, поднявший AppModule, гасит настоящие @Cron (stopCronJobs после
+    # app.init(), test/e2e-support/stop-cron-jobs.ts): тик sendReminders
+    # посреди спека слал напоминания по общей БД, шпион видел 4 DM вместо 1
+    # (PR #722). Строители e2e это делают сами; гейт ловит обход. Без бейслайна.
+    - run: node scripts/check-e2e-stop-cron.mjs
+      shell: bash
+    # Документы для агентов не врут: CLAUDE.md в бюджете (он грузится в каждую
+    # сессию), у правил .claude/rules есть paths, карта кода называет все
+    # каталоги и гейты, пути и ссылки живы. Бейслайна и --update нет.
+    - run: node scripts/check-agent-docs.mjs
+      shell: bash
+    # Вопросы владельцу лежат в одном месте: раздел «Ждёт владельца» в бэклоге
+    # стоит первым, строка — с вопросом, рекомендацией, ссылкой и датой.
+    - run: node scripts/check-owner-waiting.mjs
+      shell: bash
+    # Пути в обратных кавычках CLAUDE.md, docs/SECURITY.md, docs/README.md и
+    # .claude/rules/*.md существуют в дереве (аудит 2026-10: битые указатели
+    # CLAUDE.md чинили руками, #643). Исключения — scripts/doc-refs-baseline.json.
+    - run: node scripts/check-doc-refs.mjs
+      shell: bash
+    # Файл, выделенный из файла мутационной зоны, не выпадает из `mutate`
+    # молча (nightly golden-auth, #614: redact() ушёл из security-log.service
+    # в security-log-redact.ts и перестал измеряться). Классификация в
+    # scripts/mutation-zone-baseline.json; флага --update нет.
+    - run: node scripts/check-mutation-zone.mjs
+      shell: bash
+    # Спек над мутационной зоной не грузит модули внутри `it`: Stryker засчитал
+    # бы тесту код уровня модуля. Долг — scripts/spec-load-in-test-baseline.json.
+    - run: node scripts/check-spec-load-in-test.mjs
+      shell: bash
+    # Браузерный код вне src/ (public/*.js, инлайн-скрипты index.html) обязан
+    # быть под тестом. Инцидент 2026-08-08: загрузчик моста MAX ловил чужой
+    # параметр `tgWebAppData` подстрокой и ломал вход ВСЕМ пользователям
+    # Telegram — файл никто не импортирует, поэтому его не видели ни
+    # coverage, ни гейт мёртвых файлов, ни один тест.
+    - run: node scripts/check-public-scripts.mjs
+      shell: bash
+    # Пул канала «Здоровый Взрослый»: живая БД (миграции) обязана совпадать
+    # с фолбэком src/bot/healthy-adult.data.ts. Инцидент (аудит 2026-08):
+    # дегендерный свип поправил только фолбэк — синхронизирующей миграции
+    # не было, подписчики канала получали фразы с мужским родом ещё
+    # несколько недель, потому что публикация идёт из БД, а не из фолбэка.
+    - run: node scripts/check-pool-sync.mjs
+      shell: bash
+    # Терминология схема-терапии сверена с docs/TERMINOLOGY.md (МИСТ):
+    # владелец нашёл «схема Неудача» в статье вместо канонического
+    # «Неуспешность» — правило без гейта уже возвращалось. Абсолютный
+    # запрет, без бейслайна (класс размётся полностью прямо сейчас).
+    - run: node scripts/check-schema-terms.mjs
+      shell: bash
+    # Орфография видимых строк: QA 2026-11 нашёл «оффлайн» вместо словарного
+    # «офлайн» в шести файлах двух фронтендов — ошибку копировали из
+    # соседнего файла. Комментарии и тесты гейт не смотрит; бейслайна нет.
+    - run: node scripts/check-spelling.mjs
+      shell: bash
+    # Имена файлов не различаются только регистром: на macOS Vite разрешил
+    # `./DiagramEdges` в `diagramEdges.ts` и кабинет терапевта падал в
+    # error boundary (2026-11-05); на Linux CI этого не видно. Без бейслайна.
+    - run: node scripts/check-filename-case.mjs
+      shell: bash
+    # Спек занимает эфемерный порт и отпускает его, чтобы забиндить позже
+    # (`.listen(0…)` и `.close(` в одной функции): в этом окне порт берёт
+    # соседний jest-воркер (#547). Механика — только
+    # src/test-support/ephemeral-port.ts. Без бейслайна.
+    - run: node scripts/check-ephemeral-port.mjs
+      shell: bash
+    # merge-драйверы (.gitattributes ↔ scripts/setup-merge-drivers.mjs):
+    # атрибут без драйвера молча деградирует до текстового слияния, то есть
+    # защита от конфликтов между параллельными агентами есть на бумаге и нет
+    # на деле. Сверка ловит рассинхрон.
+    - run: node scripts/setup-merge-drivers.mjs --check
+      shell: bash
+    # Исполняемый код вне наблюдаемых деревьев (тот же класс, что уронил
+    # инцидент 2026-08-08 — webapp/public/max-bridge.js ломал вход всем
+    # пользователям Telegram 5 суток, потому что его не видел ни один
+    # инструмент). check-dead-files.mjs и check-public-scripts.mjs выше
+    # смотрят только на конкретные деревья/расширения — гейт нашёл дыру
+    # СОСЕДОМ с ними: `deploy/threads-relay/worker.js` (Cloudflare Worker,
+    # реально работает в проде, содержит сверку секрета `x-relay-key` —
+    # AUTH-путь) не видел ни один из них. Тест-лекарство —
+    # src/infra/threads-relay-worker.spec.ts.
+    - run: node scripts/check-unwatched-code.mjs
+      shell: bash
+    # Троттлинг сигнализации живёт в КАНАЛЕ ДОСТАВКИ, а не у вызывающего
+    # (инцидент 2026-07-29: шквал одинаковых DM «suspicious_initdata»
+    # замьютил чат админу — фикс завели точечно, и он не защитил соседние
+    # вызовы того же notifyAdminWithFallback: `csrf_blocked`
+    # (auth-http.util.ts) слал DM вообще без троттлинга — регрессия
+    # cookie/SameSite после деплоя ломает CSRF для КАЖДОЙ авторизованной
+    # записи КАЖДОГО пользователя разом, то есть DM на каждый запрос).
+    # Теперь бюджет (K=3 за 15 минут на имя события) встроен в
+    # SecurityLogService — единственный канал DM для событий безопасности —
+    # и новому call site не нужно об этом помнить.
+    - run: node scripts/check-alert-throttle.mjs
+      shell: bash
+    # Деплой-шов (правило №14 CLAUDE.md): Dockerfile/.dockerignore/amvera.yml
+    # не читает ни tsc, ни jest, ни eslint — они не .ts/.js. Гейт статически
+    # проверяет, что то, что Dockerfile копирует (COPY/`cp -r`), существует
+    # в репозитории или производится сборкой (webapp/dist, game/dist, dist),
+    # что .dockerignore не исключает то, что COPY тут же копирует, и что
+    # amvera.yml согласован с deploy/entrypoint.mjs. Это ловит рассинхрон
+    # ПУТЕЙ за миллисекунды, но не докажет, что образ вообще собирается —
+    # синтаксис Dockerfile, версии пакетов, реестр — за это отвечает джоба
+    # `docker` ниже (щит, волна 6): раньше этот класс дефекта красил только
+    # сборку на Amvera, уже после мержа, перед живыми пользователями.
+    - run: node scripts/check-deploy-paths.mjs
+      shell: bash
+    # Щит, волна 8: «ветка, зависящая от конфигурации, деградирует МОЛЧА».
+    # Заголовный случай — src/utils/admin-alert.ts: без BOT_TOKEN/ADMIN_ID
+    # и без ключей Postbox с ADMIN_EMAIL КАЖДЫЙ алерт (события безопасности,
+    # сбои платежей, сбои канала волн 2/3/7) улетает в никуда без следа —
+    # позвоночник всех рантайм-наблюдателей щита молча отключается одной
+    # пропущенной env-переменной. Гейт ищет форму `if (!token/key/secret/
+    # process.env.X) return …` без throw; найденное либо в
+    # src/infra/capability-report.ts (видно в /stats и в логе старта), либо
+    # в бейслайне с причиной.
+    - run: node scripts/check-capability-registry.mjs
+      shell: bash
+    # Реестр env-переменных (щит, инциденты 2026-09-15/16: пустой
+    # ADMIN_EMAIL молчал; GOOGLE_REDIRECT_URI указывал на хост, который
+    # сервер сам редиректит дальше — вход зацикливался). Дополняет гейт
+    # выше: тот про «переменной НЕТ — фича молча выключена», этот — про
+    # «переменная ЕСТЬ, но неверна» (опечатка, чужой хост, пустая строка).
+    # Каждое чтение process.env.X/config.get('X') в src/** обязано
+    # ссылаться на запись src/infra/env-registry.entries*.ts, и каждая
+    # запись обязана реально читаться — иначе протухла. Классификация, не
+    # счётчик долга: флага --update нет.
+    - run: node scripts/check-env-registry.mjs
+      shell: bash
+    # Правило №14: «фикстура как у настоящей площадки». Два из трёх
+    # последних инцидентов CalDAV (PR #491, PR #494) — один класс: парсер
+    # внешнего формата (PROPFIND-ответ iCloud) тестировался на фикстуре,
+    # которую выдумал сам автор кода, а не на том, что реально присылает
+    # площадка. Гейт находит каждый парсер внешнего формата в src/** (явные
+    # пути — caldav-*.ts, *init-data*.ts, auth/providers/*.ts,
+    # channel/targets/*.ts — и content-эвристика: fetch(+разбор ответа или
+    # проверка подписи/токена извне) и требует классификации в
+    # scripts/recorded-fixtures-baseline.json: recorded — реально
+    # записанная фикстура в test/fixtures/recorded/, которую спек читает
+    # по имени, либо честный exempt (записи с площадки нет — долг, а не
+    # нарушение). Флага --update нет: это классификация, не счётчик.
+    - run: node scripts/check-recorded-fixtures.mjs
+      shell: bash
+    # Правило №15: «гейт про гейты». Список исключений (ALLOW/EXCLUDE/
+    # EXEMPT/EXCLUDED) внесли в храповик — а тест на то, что он гасит
+    # именно законный случай и не шире, никто не написал: замер на каждый
+    # существующий такой список в репозитории показал, что часть можно
+    # было опустошить бесследно. Гейт требует у каждого непустого списка
+    # тест, упоминающий его по имени (loadRegexList/loadStringList/
+    # loadNamedPatterns или прямой импорт) в src/test-support/gates/.
+    - run: node scripts/check-gate-exemptions.mjs
+      shell: bash
+    # Индекс против .gitignore: отслеживаемый файл, который игнор запрещает
+    # (правило не снимает уже отслеживаемое — так в репозитории жил
+    # test/.jest-cache на 466 файлов). Нужны только git и node. Бейслайна
+    # нет: нужный файл разрешается отрицанием `!путь` в самом .gitignore.
+    - run: node scripts/check-ignored-tracked.mjs
+      shell: bash
+    # Shell-скрипты бэкапов (scripts/backup-upload.sh и соседи) исполняются
+    # в прод-контейнере ночью — разбираем их здесь. shellcheck стоит на
+    # образе раннера.
+    - name: Shell-скрипты (shellcheck)
+      run: shellcheck scripts/*.sh
+      shell: bash
