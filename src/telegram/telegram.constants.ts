@@ -8,7 +8,6 @@ export const APP_URL = normalizeBaseUrl(
   process.env.APP_URL,
   'https://schemehappens.ru',
 );
-export const SUBSCRIBE_URL = `${APP_URL}/subscribe`;
 export const DONATE_URL = `${APP_URL}/donate`;
 // Дефолтов нет: 'SchemaLabBot' и vercel-адрес вели в старого бота (см. miniapp-link.ts).
 export const BOT_USERNAME = (process.env.BOT_USERNAME ?? '')
