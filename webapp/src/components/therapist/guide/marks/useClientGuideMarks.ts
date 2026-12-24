@@ -1,5 +1,5 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react';
-import { idle, useAsyncData } from '../../../../hooks/useAsyncData';
+import { idle, useReportedData } from '../../../../hooks/useAsyncData';
 import { api, type TherapyClientSummary } from '../../../../api';
 import { clientDisplayName } from '../../../../../../shared/src/therapy/clientInitials';
 import type { GuideMark } from '../../../../../../shared/src/therapy/guideMarks/guideMarksApi';
@@ -20,7 +20,7 @@ export interface ClientGuideMarks {
 export function useClientGuideMarks(client?: GuideMarkClient): ClientGuideMarks | undefined {
   const id = client?.id;
   const fetcher = useCallback(async (): Promise<GuideMark[]> => (id == null ? idle() : (await api.getGuideMarks(id)).marks), [id]);
-  const { data, failed, reload, setData: setMarks } = useAsyncData<GuideMark[] | null | undefined>(fetcher, undefined, id);
+  const { data, failed, reload, setData: setMarks } = useReportedData<GuideMark[] | null | undefined>('therapist.guideMarks', fetcher, undefined, id);
   // Сбой повторного чтения оставляет прежние отметки; «не загрузилось» — только без них.
   const marks = data === undefined && failed ? null : data;
   return client && { client, marks, setMarks, reload: () => void reload() };

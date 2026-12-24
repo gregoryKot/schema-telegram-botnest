@@ -9,6 +9,7 @@ import type { Request } from 'express';
 import { ModeMapsController } from './mode-maps.controller';
 import { ModeMapsService } from './mode-maps.service';
 import { AccountService } from '../bot/account.service';
+import { ModeMapDeniedError, NoActiveRelationError } from './therapy-errors';
 
 type ModeMapsMock = Pick<
   ModeMapsService,
@@ -130,7 +131,7 @@ describe('ModeMapsController.listModeMaps', () => {
 
   it('No active relation → ForbiddenException', async () => {
     const { controller, modeMaps } = makeController();
-    modeMaps.listModeMaps.mockRejectedValue(new Error('No active relation'));
+    modeMaps.listModeMaps.mockRejectedValue(new NoActiveRelationError());
     await expect(controller.listModeMaps(makeReq(3n), '5')).rejects.toThrow(
       ForbiddenException,
     );
@@ -147,7 +148,7 @@ describe('ModeMapsController.getModeMap — регресс PR #66', () => {
 
   it('карта чужая/не найдена ("Not found") → 403, не 500', async () => {
     const { controller, modeMaps } = makeController();
-    modeMaps.getModeMap.mockRejectedValue(new Error('Not found'));
+    modeMaps.getModeMap.mockRejectedValue(new ModeMapDeniedError());
     await expect(controller.getModeMap(makeReq(3n), '7')).rejects.toThrow(
       ForbiddenException,
     );
@@ -155,7 +156,7 @@ describe('ModeMapsController.getModeMap — регресс PR #66', () => {
 
   it('связь с клиентом разорвана после создания карты ("No active relation") → 403, не 500', async () => {
     const { controller, modeMaps } = makeController();
-    modeMaps.getModeMap.mockRejectedValue(new Error('No active relation'));
+    modeMaps.getModeMap.mockRejectedValue(new NoActiveRelationError());
     await expect(controller.getModeMap(makeReq(3n), '7')).rejects.toThrow(
       ForbiddenException,
     );
@@ -192,7 +193,7 @@ describe('ModeMapsController.createModeMap', () => {
 
   it('No active relation → ForbiddenException', async () => {
     const { controller, modeMaps } = makeController();
-    modeMaps.createModeMap.mockRejectedValue(new Error('No active relation'));
+    modeMaps.createModeMap.mockRejectedValue(new NoActiveRelationError());
     await expect(
       controller.createModeMap(makeReq(3n), '5', {}),
     ).rejects.toThrow(ForbiddenException);
@@ -210,7 +211,7 @@ describe('ModeMapsController.updateModeMap / deleteModeMap', () => {
 
   it('updateModeMap: связь разорвана → 403, не 500', async () => {
     const { controller, modeMaps } = makeController();
-    modeMaps.updateModeMap.mockRejectedValue(new Error('No active relation'));
+    modeMaps.updateModeMap.mockRejectedValue(new NoActiveRelationError());
     await expect(
       controller.updateModeMap(makeReq(3n), '7', {}),
     ).rejects.toThrow(ForbiddenException);
@@ -225,7 +226,7 @@ describe('ModeMapsController.updateModeMap / deleteModeMap', () => {
 
   it('deleteModeMap: связь разорвана → 403, не 500', async () => {
     const { controller, modeMaps } = makeController();
-    modeMaps.deleteModeMap.mockRejectedValue(new Error('No active relation'));
+    modeMaps.deleteModeMap.mockRejectedValue(new NoActiveRelationError());
     await expect(controller.deleteModeMap(makeReq(3n), '7')).rejects.toThrow(
       ForbiddenException,
     );
@@ -253,7 +254,7 @@ describe('ModeMapsController.listMyModeMaps / getMyModeMap', () => {
 
   it('getMyModeMap: чужая карта ("Not found") → ForbiddenException, не 500', async () => {
     const { controller, modeMaps } = makeController();
-    modeMaps.getMyModeMap.mockRejectedValue(new Error('Not found'));
+    modeMaps.getMyModeMap.mockRejectedValue(new ModeMapDeniedError());
     await expect(controller.getMyModeMap(makeReq(9n), '4')).rejects.toThrow(
       ForbiddenException,
     );

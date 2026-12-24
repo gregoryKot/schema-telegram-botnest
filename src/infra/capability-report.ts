@@ -6,7 +6,7 @@
 // канала) улетает в никуда — это позвоночник всех рантайм-наблюдателей щита.
 //
 // Чистая функция от env — для загрузочной сводки (capability-boot-log.ts) и
-// блока «Настройки» в /stats (src/bot/capability-metrics.format.ts). Гейт
+// блока «Настройки» в /stats (src/stats/capability-metrics.format.ts). Гейт
 // scripts/check-capability-registry.mjs: файл с веткой «if (!config) return»
 // — либо в `files` ниже, либо в capability-registry-baseline.json.
 import { buildIntegrationCapabilities } from './capability-integrations';

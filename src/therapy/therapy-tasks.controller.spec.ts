@@ -11,6 +11,7 @@ import { TherapyRelationsService } from './therapy-relations.service';
 import { TherapyTasksService } from './therapy-tasks.service';
 import { TherapyTasksViewService } from './therapy-tasks-view.service';
 import { AccountService } from '../bot/account.service';
+import { NoActiveRelationError } from './therapy-errors';
 
 type RelationsMock = Pick<TherapyRelationsService, 'assertHasClient'> & {
   assertHasClient: jest.Mock;
@@ -116,9 +117,7 @@ describe('TherapyTasksController.createTask', () => {
 
   it('с clientId, нет активной связи (assertHasClient бросает) → ForbiddenException, createTask не вызывается', async () => {
     const { controller, relations, tasks } = makeController();
-    relations.assertHasClient.mockRejectedValue(
-      new Error('No active relation'),
-    );
+    relations.assertHasClient.mockRejectedValue(new NoActiveRelationError());
     await expect(
       controller.createTask(makeReq(7n), {
         type: 'x',

@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { idle, useAsyncData } from '../../hooks/useAsyncData';
+import { idle, useReportedData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import { EMPTY_NOTES_PAGE, hiddenCount } from '../../../../shared/src/therapy/notesPage';
 import { sessionWorkEntries } from '../../../../shared/src/therapy/sessionWork/sessionJournal';
@@ -20,7 +20,7 @@ export function useSessionWork(detail: Pick<ClientDetail, 'selectedClient' | 'no
     async (): Promise<SessionWorkEntry[]> => (key === null || clientId == null ? idle() : (await api.getSessionWork(clientId)).entries),
     [key, clientId],
   );
-  const { data, failed } = useAsyncData<SessionWorkEntry[] | null>(fetcher, null, key);
+  const { data, failed } = useReportedData<SessionWorkEntry[] | null>('therapist.sessionWork', fetcher, null, key);
   return {
     entries: sessionWorkEntries(page, data),
     failed: key !== null && failed,

@@ -11,7 +11,7 @@
 // Утверждения — по разнице до/после: база общая с соседними raw-sql-live-*
 // спеками (один шаг джобы migrations), и чужие строки в ней законны.
 import { PrismaService } from '../src/prisma/prisma.service';
-import { BotAdminStatsService } from '../src/bot/bot.admin-stats.service';
+import { BotAdminStatsService } from '../src/stats/bot.admin-stats.service';
 import { localDate } from '../src/utils/tz';
 
 const DAY = 86_400_000;

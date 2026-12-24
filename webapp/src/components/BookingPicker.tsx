@@ -14,12 +14,11 @@ import { IntroConfirmNotice } from './booking/IntroConfirmNotice';
 import { ReturningVisitField } from './booking/ReturningVisitField';
 import { RequestField } from './booking/RequestField';
 import { BOOKING_SLOT_MESSAGE_MAX } from '../../../shared/src/limits/textLimits';
-import { FIELD_HINTS, type InvalidField } from './booking/fieldHints';
+import { FIELD_HINTS } from './booking/fieldHints';
+import { useBookingForm } from './booking/useBookingForm';
 import { BookingConsents } from './booking/BookingConsents';
-import { NO_CONSENTS, missingConsent } from './booking/bookingConsentsModel';
 import { pdConsentPayload } from '../../../shared/src/booking/leadConsent';
 import { ContactChannelField } from './booking/ContactChannelField';
-import type { ContactChannel } from '../../../shared/src/booking/contactChannel';
 import { BookingSlotsSection } from './booking/BookingSlotsSection';
 import { AwaitPaymentScreen, PaymentFailScreen, DoneScreen, type BookedSession } from './booking/BookingResultScreens';
 import { localDayLabel, localTimeLabel, submitTimeSuffix } from '../../../shared/src/booking/clientTimeZone';
@@ -31,7 +30,7 @@ import { firstSlotDay, useBookingSlots } from '../../../shared/src/booking/useBo
 import { retryOnce } from '../../../shared/src/booking/retryOnce';
 import { bookingPriceView, doneCostNote, formatPriceSuffix, submitLabel, submitNote } from './booking/bookingPriceLabels';
 
-const hintSt: React.CSSProperties = { fontSize: 12, color: 'var(--accent-red)', margin: '6px 0 0' };
+const hintSt: React.CSSProperties = { fontSize: '0.75rem', color: 'var(--accent-red)', margin: '6px 0 0' };
 
 export type BookingType = 'INTRO_15' | 'SESSION_50';
 /** Slot-based booking widget. Falls back to `fallback` when no slots are open; сбой загрузки — своя заметка с Telegram; `writeInstead` — выход в Telegram под слотами; `lockedType` — один формат без переключателя; `compact` — без «Запроса» и «повторной встречи» (страница /book: знакомый клиент, только имя, контакт, оферта). */
@@ -41,13 +40,6 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
   const [optionsFailed, setOptionsFailed] = useState(false);
   const [pickedDay, setDay] = useState('');
   const [slot, setSlot] = useState<BookingSlot | null>(null);
-  const [name, setName] = useState('');
-  const [contact, setContact] = useState('');
-  const [channel, setChannel] = useState<ContactChannel>('telegram');
-  const [message, setMessage] = useState('');
-  const [consents, setConsents] = useState(NO_CONSENTS); // оферта и ПДн — две отметки (ч. 1 ст. 9 152-ФЗ)
-  const [confirmNotice, setConfirmNotice] = useState(false); // переживает переключение формата: ответ на тот же текст
-  const [returning, setReturning] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error' | 'taken' | 'calendar' | 'payment_fail' | 'await_payment'>(() => {
     // Начальный статус выводится из ?payment= на маунте (lazy-init), а не через
     // setState в эффекте (react-hooks/set-state-in-effect). Чистка URL —
@@ -62,14 +54,12 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
   const [cancelled, setCancelled] = useState(false);
   const [options, setOptions] = useState<SessionOption[] | null>(null);
   const [sessionType, setSessionType] = useState<BookingType>(lockedType ?? 'INTRO_15');
-  const [website, setWebsite] = useState(''); // honeypot — stays empty for humans
-  const formFocused = useRef(false);
-  const [invalidField, setInvalidField] = useState<InvalidField | null>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
-  const contactRef = useRef<HTMLInputElement>(null);
-  const offerRef = useRef<HTMLInputElement>(null);
-  const pdnRef = useRef<HTMLInputElement>(null);
-  const confirmRef = useRef<HTMLInputElement>(null);
+  const {
+    name, contact, channel, message, consents, confirmNotice, returning, website, invalidField,
+    nameRef, contactRef, offerRef, pdnRef, confirmRef,
+    setName, setContact, setChannel, setMessage, setConsent, setConfirmNotice, setReturning, setWebsite,
+    missingField, markInvalid, onFieldFocus,
+  } = useBookingForm();
 
   // Возврат с Robokassa (?payment=ok / ?payment=fail): из адреса уходит только
   // параметр оплаты, метки визита (utm_source, yclid) остаются.
@@ -116,17 +106,15 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
     e.preventDefault();
     trackGoalOnce('booking_submit_click');
     if (!slot) return; // форма скрыта без выбранного слота — сюда не дойти
-    const needConfirm = sessionType === 'INTRO_15' && !confirmNotice;
-    const missing: InvalidField | null = !name.trim() ? 'name' : !contact.trim() ? 'contact' : needConfirm ? 'confirmNotice' : missingConsent(consents);
+    const missing = missingField(sessionType === 'INTRO_15');
     if (missing) {
       trackGoal('booking_error', { reason: 'validation', field: missing });
-      setInvalidField(missing);
-      ({ name: nameRef, contact: contactRef, confirmNotice: confirmRef, offer: offerRef, pdn: pdnRef })[missing].current?.focus();
+      markInvalid(missing);
       return;
     }
     const pdConsent = pdConsentPayload(consents.pdn);
     if (!pdConsent) return; // missingConsent выше уже проверил отметку ПДн
-    setInvalidField(null);
+    markInvalid(null);
     setStatus('loading');
     try {
       const res = await api.bookSlot({
@@ -148,13 +136,6 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
     } catch (err) {
       trackGoal('booking_error', { reason: 'server' });
       setStatus(handleBookingFailure(err));
-    }
-  };
-
-  const onFieldFocus = () => {
-    if (!formFocused.current) {
-      formFocused.current = true;
-      trackGoalOnce('booking_form_focus');
     }
   };
 
@@ -196,7 +177,7 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
               <label style={labelSt} htmlFor="bp-name">Имя *</label>
               <input
                 id="bp-name" ref={nameRef} className="ym-disable-keys ds-input" placeholder="Ваше имя"
-                value={name} onChange={(e) => { setName(e.target.value); if (invalidField === 'name') setInvalidField(null); }}
+                value={name} onChange={(e) => setName(e.target.value)}
                 onFocus={onFieldFocus} required maxLength={100}
                 aria-invalid={invalidField === 'name' || undefined}
                 aria-describedby={invalidField === 'name' ? 'bp-name-hint' : undefined}
@@ -205,7 +186,7 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
             </div>
             <ContactChannelField
               id="bp-contact" channel={channel} onChannelChange={setChannel} inputRef={contactRef} onFocus={onFieldFocus}
-              value={contact} onChange={(v) => { setContact(v); if (invalidField === 'contact') setInvalidField(null); }}
+              value={contact} onChange={setContact}
               invalid={invalidField === 'contact'} hint={invalidField === 'contact' ? FIELD_HINTS.contact : null}
               labelStyle={labelSt}
             />
@@ -213,7 +194,7 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
           {sessionType === 'INTRO_15' && (
             <IntroConfirmNotice
               checked={confirmNotice} invalid={invalidField === 'confirmNotice'} inputRef={confirmRef}
-              onChange={(v) => { setConfirmNotice(v); if (invalidField === 'confirmNotice') setInvalidField(null); }}
+              onChange={setConfirmNotice}
             />
           )}
           {/* Honeypot: hidden from users, bots tend to fill it → server rejects */}
@@ -226,17 +207,17 @@ export function BookingPicker({ fallback, writeInstead, lockedType, compact = fa
           <BookingConsents
             idPrefix="bp" value={consents} paid={view.paid} refs={{ offer: offerRef, pdn: pdnRef }}
             invalid={invalidField === 'offer' || invalidField === 'pdn' ? invalidField : null}
-            onChange={(key, v) => { setConsents((c) => ({ ...c, [key]: v })); if (invalidField === key) setInvalidField(null); }}
+            onChange={setConsent}
           />
           {status === 'calendar' ? <TelegramWriteNote lead={CALENDAR_DOWN_LEAD} /> : (status === 'error' || status === 'taken') && <BookingErrorNote kind={status} />}
           <Btn type="submit" disabled={status === 'loading'} size="lg"
             style={{
               alignSelf: 'flex-start',
-              opacity: status === 'loading' ? 0.4 : (!name.trim() || !contact.trim() || missingConsent(consents) !== null || (sessionType === 'INTRO_15' && !confirmNotice)) ? 0.7 : 1,
+              opacity: status === 'loading' ? 0.4 : missingField(sessionType === 'INTRO_15') ? 0.7 : 1,
             }}>
             {submitLabel(status === 'loading', `Записаться на ${localDayLabel(slot.startsAt, tz).toLowerCase()}, ${localTimeLabel(slot.startsAt, tz)} ${submitTimeSuffix(tz)} →`)}
           </Btn>
-          <p style={{ fontSize: 13, color: 'var(--text-faint)', margin: 0 }}>
+          <p style={{ fontSize: '0.8125rem', color: 'var(--text-faint)', margin: 0 }}>
             {submitNote(view)}
           </p>
         </>

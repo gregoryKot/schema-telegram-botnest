@@ -47,17 +47,11 @@ export class PathTemplatesController {
   @Post()
   async create(@Req() req: AuthRequest, @Body() body: CreatePathTemplateDto) {
     const tid = await this.therapist(req);
-    try {
-      return await this.templates.createFromPath(
-        tid,
-        parseClientId(body.clientId),
-        body.name.trim(),
-      );
-    } catch (e: unknown) {
-      if (e instanceof Error && e.message === 'No active relation')
-        throw new ForbiddenException('No active relation with this client');
-      throw e;
-    }
+    return await this.templates.createFromPath(
+      tid,
+      parseClientId(body.clientId),
+      body.name.trim(),
+    );
   }
 
   @Patch(':id')

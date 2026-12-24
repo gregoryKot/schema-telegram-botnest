@@ -11,5 +11,3 @@ export const LOGIN_METHOD_OFFER_ACTIONS = [
   /** Нажал «Позже» — карточка вернётся через неделю. */
   'later',
 ] as const;
-export type LoginMethodOfferAction =
-  (typeof LOGIN_METHOD_OFFER_ACTIONS)[number];

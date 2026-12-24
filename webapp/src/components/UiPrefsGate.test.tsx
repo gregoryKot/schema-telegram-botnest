@@ -190,9 +190,14 @@ describe('UiPrefsGate + настройки экранов', () => {
       </UiPrefsGate>,
     );
     await waitFor(() => expect(screen.getByTestId('streak').textContent).toBe('hidden'));
-    fireEvent.click(screen.getByText('toggle'));
-    await new Promise((r) => setTimeout(r, 1700));
-    expect(updateSettings).not.toHaveBeenCalled();
-    err.mockRestore();
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByText('toggle'));
+      await act(() => vi.advanceTimersByTimeAsync(60_000)); // любое окно debounce прошло
+      expect(updateSettings).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+      err.mockRestore();
+    }
   });
 });

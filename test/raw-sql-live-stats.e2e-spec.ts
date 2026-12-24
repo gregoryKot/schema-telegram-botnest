@@ -11,11 +11,11 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { BotAdminStatsService } from '../src/bot/bot.admin-stats.service';
-import { StatsReportService } from '../src/bot/stats-report.service';
-import { BLOCK_FAILED_MARK } from '../src/bot/stats-settle';
+import { BotAdminStatsService } from '../src/stats/bot.admin-stats.service';
+import { StatsReportService } from '../src/stats/stats-report.service';
+import { BLOCK_FAILED_MARK } from '../src/stats/stats-settle';
 import { buildStatsReport } from './e2e-support/stats-report.factory';
-import { countYsqFunnel } from '../src/bot/ysq-funnel-metrics';
+import { countYsqFunnel } from '../src/stats/ysq-funnel-metrics';
 
 const USER_ID = 999_000_000_010n;
 // Пользователи у границ когорт D1 (±5 ч). Диапазон 21..25 свободен: 011 занят
@@ -104,7 +104,7 @@ const ANON_EVENTS: Array<{ name: string; meta: Record<string, unknown> }> = [
   { name: 'login_one_tap', meta: { outcome: 'twofa' } },
   { name: 'login_one_tap', meta: { outcome: 'rejected' } },
   // Вход через VK ID и Яндекс ID (2026-11): groupBy по jsonb-колонке meta в
-  // loadOauthLogin (src/bot/oauth-login-metrics.ts) — две строки одной группы
+  // loadOauthLogin (src/stats/oauth-login-metrics.ts) — две строки одной группы
   // обязаны сложиться, ключ e2e в meta счёту не мешает.
   { name: 'login_oauth', meta: { provider: 'yandex', outcome: 'signed_in' } },
   { name: 'login_oauth', meta: { provider: 'yandex', outcome: 'signed_in' } },

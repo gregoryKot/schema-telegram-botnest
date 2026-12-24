@@ -10,7 +10,7 @@ function SectionText({ adminKey, id }: { adminKey: string; id: string }) {
   const { data, error, loading, retry } = useAdminData(() => analyticsApi.section(adminKey, id), [adminKey, id]);
   if (error) return <ErrorRetry message={error} onRetry={retry} />;
   if (loading || !data) return <Skeleton height={220} radius={14} />;
-  return <div style={{ ...card, fontSize: 14, lineHeight: 1.55, color: 'var(--text)' }}>{data.text.trim() ? <MarkupText text={data.text} /> : <EmptyNote />}</div>;
+  return <div style={{ ...card, fontSize: '0.875rem', lineHeight: 1.55, color: 'var(--text)' }}>{data.text.trim() ? <MarkupText text={data.text} /> : <EmptyNote />}</div>;
 }
 
 export function ReportTab({ adminKey }: { adminKey: string }) {

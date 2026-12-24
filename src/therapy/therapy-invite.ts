@@ -1,12 +1,12 @@
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { claimTherapyInvite } from './therapy-invite-claim';
-import { ALREADY_CONNECTED_ERROR } from './therapy-invite-conflict';
 import { optionalMiniappStartLink } from '../telegram/miniapp-link';
 import { CABINET_URL } from '../telegram/telegram.constants';
 import { encryptName } from './client-name';
 import { markCardClaim } from './therapy-invite-card-claim';
 import { insertRelation } from './relation-url-code';
+import { AlreadyConnectedError, TooManyInvitesError } from './therapy-errors';
 
 // Срок жизни кода-приглашения (аудит 2026-10, T5): колонки expiresAt нет, а
 // миграции ради этого не нужны — возраст считается по createdAt.
@@ -27,10 +27,6 @@ export const INVITE_CODE_LENGTH = 12;
 // Проверка count → create не атомарна: две параллельные вкладки могут дать
 // предел + 1 — для мягкого ограничителя это допустимо.
 export const MAX_LIVE_INVITES = 20;
-
-export { ALREADY_CONNECTED_ERROR };
-/** Доменная ошибка: живых приглашений уже MAX_LIVE_INVITES. */
-export const TOO_MANY_INVITES_ERROR = 'Too many live invites';
 
 const randomCode = (): string =>
   randomBytes(INVITE_CODE_LENGTH / 2)
@@ -94,7 +90,7 @@ export function isClaimableInvite(
  * карточка клиента одна и называется так, как назвал терапевт. `attachToId` —
  * приглашение из карточки офлайн-клиента: её данные переедут на аккаунт
  * после сверки терапевтом (therapy-invite-card-claim.ts). Бросает
- * TOO_MANY_INVITES_ERROR.
+ * TooManyInvitesError.
  */
 export async function createTherapyInvite(
   prisma: PrismaService,
@@ -105,7 +101,7 @@ export async function createTherapyInvite(
   const live = await prisma.therapyRelation.count({
     where: liveInvitesWhere(therapistId),
   });
-  if (live >= MAX_LIVE_INVITES) throw new Error(TOO_MANY_INVITES_ERROR);
+  if (live >= MAX_LIVE_INVITES) throw new TooManyInvitesError();
   let code: string;
   do {
     code = randomCode();
@@ -121,7 +117,7 @@ export async function createTherapyInvite(
 /**
  * true — клиент подключён (или уже подключён к этому терапевту), false — код
  * неизвестен / использован / просрочен / собственный. Бросает
- * ALREADY_CONNECTED_ERROR, если у клиента уже есть активная связь с ДРУГИМ
+ * AlreadyConnectedError, если у клиента уже есть активная связь с ДРУГИМ
  * терапевтом: getRelation/UI показывают одну связь, вторая была бы невидимой
  * (аудит 2026-10, T3).
  */
@@ -152,6 +148,6 @@ export async function joinTherapyAsClient(
       therapistId: { not: rel.therapistId },
     },
   });
-  if (otherTherapist) throw new Error(ALREADY_CONNECTED_ERROR);
+  if (otherTherapist) throw new AlreadyConnectedError();
   return claimTherapyInvite(prisma, rel.code, clientId, rel.attachToId != null);
 }

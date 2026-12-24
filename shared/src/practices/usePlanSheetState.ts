@@ -1,9 +1,9 @@
 // Состояние листа «Запланировать практику» (PlanSheet, правило №3): загрузка
 // практик и пояса, выбор часа, сохранение и .ics; вёрстка — в PlanSheet.
 import { useEffect, useRef, useState } from 'react';
+import { usePlanSheetData } from './usePlanSheetData';
 import { CURATED } from './curated';
 import { savePracticeIcs, type PracticeIcsLink } from './savePracticeIcs';
-import { notifyReachable } from '../settings/notifyReach';
 import { usePracticeRemoval } from './usePracticeRemoval';
 
 export const REMINDER_OPTIONS: Array<{
@@ -21,21 +21,6 @@ export function defaultReminderIdx(): number {
   if (h < 12) return 0; // Утром
   if (h < 17) return 1; // Днём
   return 2; // Вечером
-}
-
-function ianaToUtcOffset(iana: string): number {
-  try {
-    const now = new Date();
-    const utcMs = new Date(
-      now.toLocaleString('en-US', { timeZone: 'UTC' }),
-    ).getTime();
-    const localMs = new Date(
-      now.toLocaleString('en-US', { timeZone: iana }),
-    ).getTime();
-    return Math.round((localMs - utcMs) / 3600000);
-  } catch {
-    return 3;
-  }
 }
 
 export interface UserPracticeLike {
@@ -69,40 +54,25 @@ export function usePlanSheetState(
   api: PlanSheetApi,
   onSaved: () => void,
 ) {
-  const [userPractices, setUserPractices] = useState<UserPracticeLike[]>([]);
+  const {
+    userPractices,
+    setUserPractices,
+    practicesFailed,
+    tzOffset,
+    notifyReach,
+  } = usePlanSheetData(needId, api);
   const [selectedText, setSelectedText] = useState('');
   const [customText, setCustomText] = useState('');
   const [reminderIdx, setReminderIdx] = useState(defaultReminderIdx);
-  const [tzOffset, setTzOffset] = useState(0);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [icsFailed, setIcsFailed] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
   const [phase, setPhase] = useState<'pick' | 'confirm'>('pick');
-  const [practicesFailed, setPracticesFailed] = useState(false);
   const added = useRef(new Set<string>()); // практика создана, план упал — повтор шлёт только план
   const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [notifyReach, setNotifyReach] = useState<boolean | null>(null); // U5: дойдёт ли напоминание; null — ещё не знаем
 
   useEffect(() => () => clearTimeout(savedTimer.current ?? undefined), []); // лист снят — onSaved не зовём
-
-  useEffect(() => {
-    // Сбой ≠ пусто: без флага свои практики молча пропадали из выбора.
-    api
-      .getPractices(needId)
-      .then((p) => {
-        setUserPractices(p);
-        setPracticesFailed(false);
-      })
-      .catch(() => setPracticesFailed(true));
-    api
-      .getSettings()
-      .then((s) => {
-        setTzOffset(ianaToUtcOffset(s.notifyTimezone));
-        setNotifyReach(notifyReachable(s));
-      })
-      .catch((e) => console.error('getSettings failed', e));
-  }, [needId]);
 
   const curated = CURATED[needId] ?? [];
   const allOptions: PlanSheetOption[] = [

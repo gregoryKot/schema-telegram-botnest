@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { registerStatsHandlers } from './stats-command';
 import { TELEGRAM_LIMIT } from './send-long-text';
-import { statsKeyboard } from '../bot/stats-sections';
+import { statsKeyboard } from '../stats/stats-sections';
 import {
   makeFakeBot,
   runAction,

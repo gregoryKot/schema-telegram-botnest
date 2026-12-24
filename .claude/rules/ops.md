@@ -5,6 +5,7 @@ paths:
   - "Dockerfile"
   - "amvera.yml"
   - ".github/workflows/**"
+  - ".github/actions/**"
   - "webapp/public/**"
   - "test/fixtures/recorded/**"
   - "docs/ENV.md"

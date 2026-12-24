@@ -1,4 +1,5 @@
 import { BookingSlotStepController } from './booking-slot-step.controller';
+import { SlotStepService } from './slot-step.service';
 
 function makeController(stored: string | null = null) {
   const prisma = {
@@ -8,7 +9,9 @@ function makeController(stored: string | null = null) {
     },
   };
   return {
-    controller: new BookingSlotStepController(prisma as any),
+    controller: new BookingSlotStepController(
+      new SlotStepService(prisma as any),
+    ),
     prisma,
   };
 }

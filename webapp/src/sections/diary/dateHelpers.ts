@@ -4,11 +4,11 @@ import { dateStringParts } from '../../../../shared/src/utils/calendarDate';
 import { calendarAgoLabel, calendarDaysAgo } from '../../../../shared/src/utils/calendarAgo';
 import { fmtDateLong } from '../../../../shared/src/utils/format';
 import { diaryDayKey, diaryToday } from '../../../../shared/src/diary/diaryDay';
-
+import { formatClock } from '../../../../shared/src/utils/dateText';
 const WEEKDAYS = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
 
 export function fmtTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+  return formatClock(new Date(iso), undefined, 'ru');
 }
 /** День записи по моменту `createdAt` — местный, а не гринвичский срез строки. */
 export const fmtDateKey = diaryDayKey;

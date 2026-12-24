@@ -17,7 +17,7 @@ export function ModeMapPhoneList({ clientId, initialMapId, onPick }: { clientId:
   const fetcher = useCallback(() => api.listModeMaps(clientId).catch((e: unknown) => {
     reportClientError({ message: 'mode map phone list: load failed', section: 'modeMap.phoneList', error: e }); throw e;
   }), [clientId]);
-  const { data: maps, failed } = useAsyncData<(ModeMapMeta & { nodeCount: number })[] | null>(fetcher, null);
+  const { data: maps, failed, retry } = useAsyncData<(ModeMapMeta & { nodeCount: number })[] | null>(fetcher, null);
   const [openId, setOpenId] = useState<number | null>(initialMapId ?? null);
   const open = (id: number | null) => { setOpenId(id); onPick?.(id); };
   const missing = !!maps && initialMapId !== undefined && !maps.some(m => m.id === initialMapId); // нет такой — показываем список
@@ -26,7 +26,7 @@ export function ModeMapPhoneList({ clientId, initialMapId, onPick }: { clientId:
   }, [missing]); // eslint-disable-line react-hooks/exhaustive-deps -- onPick не повторяется на каждый рендер
 
   if (openId !== null && !(missing && openId === initialMapId)) return <PhoneMapLoader mapId={openId} onBack={() => open(null)} />;
-  if (failed) return <LoadFailed />;
+  if (failed) return <LoadFailed onRetry={() => void retry()} />;
   if (maps && maps.length === 0) return <p className="mmd-phone-note">Графических карт пока нет — их создают на компьютере или планшете.</p>;
   return (
     <div className="mmd-phone">

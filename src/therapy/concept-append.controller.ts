@@ -2,16 +2,12 @@ import { Body, Controller, Param, Post, Req, UseGuards } from '@nestjs/common';
 import type { AuthRequest } from '../api/request-utils';
 import { TelegramAuthGuard } from '../api/telegram-auth.guard';
 import { ClientRefGuard } from './client-ref.guard';
-import { PrismaService } from '../prisma/prisma.service';
 import { AccountService } from '../bot/account.service';
-import { TherapyRelationsService } from './therapy-relations.service';
 import { ConceptAppendDto } from './dto/concept-append.dto';
 import { ConceptNeedsDto } from './dto/concept-needs.dto';
 import { ConceptRemoveDto } from './dto/concept-remove.dto';
-import { removeFromConcept } from './concept-remove';
-import { appendToConcept } from './concept-append';
-import { saveConceptNeeds } from './concept-needs';
-import { relationForbidden, therapistConceptKey } from './concept-access';
+import { therapistConceptKey } from './concept-access';
+import { ConceptCaseworkService } from './concept-casework.service';
 
 // Холст «Графических карт» пишет в концептуализацию клиента: дописывает режимы,
 // схемы и связи (#963) и сохраняет колесо потребностей. Отдельный контроллер:
@@ -22,8 +18,7 @@ import { relationForbidden, therapistConceptKey } from './concept-access';
 @UseGuards(TelegramAuthGuard, ClientRefGuard)
 export class ConceptAppendController {
   constructor(
-    private readonly prisma: PrismaService,
-    private readonly relations: TherapyRelationsService,
+    private readonly casework: ConceptCaseworkService,
     private readonly accountService: AccountService,
   ) {}
 
@@ -34,8 +29,7 @@ export class ConceptAppendController {
     @Body() body: ConceptAppendDto,
   ) {
     const key = await therapistConceptKey(this.accountService, req, clientId);
-    const deps = { prisma: this.prisma, relations: this.relations };
-    return appendToConcept(deps, key, body).catch(relationForbidden);
+    return this.casework.append(key, body);
   }
 
   // «Убрать из концептуализации» из справочника: снимает id из списков (concept-remove.ts).
@@ -46,8 +40,7 @@ export class ConceptAppendController {
     @Body() body: ConceptRemoveDto,
   ) {
     const key = await therapistConceptKey(this.accountService, req, clientId);
-    const deps = { prisma: this.prisma, relations: this.relations };
-    return removeFromConcept(deps, key, body).catch(relationForbidden);
+    return this.casework.remove(key, body);
   }
 
   // Колесо потребностей целиком (replace, последний пишет) — concept-needs.ts.
@@ -58,7 +51,6 @@ export class ConceptAppendController {
     @Body() body: ConceptNeedsDto,
   ) {
     const key = await therapistConceptKey(this.accountService, req, clientId);
-    const deps = { prisma: this.prisma, relations: this.relations };
-    return saveConceptNeeds(deps, key, body.needLinks).catch(relationForbidden);
+    return this.casework.saveNeeds(key, body.needLinks);
   }
 }

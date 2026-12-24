@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useAsyncData } from '../../hooks/useAsyncData';
+import { useReportedData } from '../../hooks/useAsyncData';
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { SkeletonLines } from '../../components/Skeleton';
 import { api } from '../../api';
@@ -9,8 +9,8 @@ import { BookingMeetingLink } from './BookingMeetingLink';
 import { needsConfirmFinish } from './confirmFinish';
 import { card, btn, btnGhost } from './shared';
 import { useSaveFeedback } from './useSaveFeedback';
-
-const fmtTime = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Europe/Moscow', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+import { formatMoment } from '../../../../shared/src/utils/dateText';
+const fmtTime = (at: Date) => formatMoment(at, { timeZone: 'Europe/Moscow', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 type Filter = 'upcoming' | 'cancelled' | 'past' | 'all';
 const FILTERS: { id: Filter; label: string }[] = [
@@ -25,7 +25,7 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
   const [filter, setFilter] = useState<Filter>('upcoming');
   const fetcher = useCallback(() => api.adminListBookings(adminKey, filter), [adminKey, filter]);
   // Сбой ≠ пусто: «Записей нет.» на отказе — ложь: мог быть неверный ключ или сеть.
-  const { data: bookings, failed, reload, retry } = useAsyncData<AdminBooking[] | null>(fetcher, null, filter);
+  const { data: bookings, failed, reload, retry } = useReportedData<AdminBooking[] | null>('admin.bookings', fetcher, null, filter);
   const { guard, feedback } = useSaveFeedback({ saved: 'Готово ✓' });
 
   // Действие над бронью: ошибка видна текстом (раньше промис без catch уходил
@@ -35,7 +35,7 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
 
   return (
     <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Записи</h2>
+      <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Записи</h2>
       <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
         {FILTERS.map(f => (
           <button key={f.id} onClick={() => setFilter(f.id)}
@@ -50,15 +50,15 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
       {!failed && bookings?.map(b => (
         <div key={b.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--line)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', flexWrap: 'wrap' }}>
-            <strong style={{ color: 'var(--text)', fontSize: 14 }}>{fmtTime.format(new Date(b.startsAt))} МСК</strong>
-            <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 'var(--r-4)', background: statusBg(b.status), color: '#fff' }}>{statusLabel(b.status)}</span>
+            <strong style={{ color: 'var(--text)', fontSize: '0.875rem' }}>{fmtTime(new Date(b.startsAt))} МСК</strong>
+            <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 'var(--r-4)', background: statusBg(b.status), color: '#fff' }}>{statusLabel(b.status)}</span>
             <span className="u-flex1" />
-            {b.status === 'HELD' && <button style={{ ...btn, padding: '5px 12px', fontSize: 13 }} onClick={() => act('Не удалось подтвердить запись', () => api.adminConfirm(adminKey, b.id))}>Подтвердить</button>}
-            {needsConfirmFinish(b) && <button style={{ ...btn, padding: '5px 12px', fontSize: 13 }} onClick={() => act('Не удалось доделать запись', () => api.adminConfirm(adminKey, b.id))}>Доделать</button>}
-            {b.status !== 'CANCELLED' && b.status !== 'COMPLETED' && <button style={{ ...btnGhost, padding: '5px 12px', fontSize: 13, color: 'var(--accent-red)' }} onClick={() => act('Не удалось отменить запись', () => api.adminCancel(adminKey, b.id))}>Отменить</button>}
+            {b.status === 'HELD' && <button style={{ ...btn, padding: '5px 12px', fontSize: '0.8125rem' }} onClick={() => act('Не удалось подтвердить запись', () => api.adminConfirm(adminKey, b.id))}>Подтвердить</button>}
+            {needsConfirmFinish(b) && <button style={{ ...btn, padding: '5px 12px', fontSize: '0.8125rem' }} onClick={() => act('Не удалось доделать запись', () => api.adminConfirm(adminKey, b.id))}>Доделать</button>}
+            {b.status !== 'CANCELLED' && b.status !== 'COMPLETED' && <button style={{ ...btnGhost, padding: '5px 12px', fontSize: '0.8125rem', color: 'var(--accent-red)' }} onClick={() => act('Не удалось отменить запись', () => api.adminCancel(adminKey, b.id))}>Отменить</button>}
           </div>
-          <div style={{ fontSize: 14, color: 'var(--text-sub)', marginTop: 6 }}>{bookingContactLine(b)}</div>
-          {needsConfirmFinish(b) && <div style={{ fontSize: 13, color: 'var(--accent-red)', marginTop: 6 }}>Подтверждена, но ссылка на встречу и календарь ещё не готовы. «Доделать» повторит только то, что не прошло; клиенту ничего не уйдёт.</div>}
+          <div style={{ fontSize: '0.875rem', color: 'var(--text-sub)', marginTop: 6 }}>{bookingContactLine(b)}</div>
+          {needsConfirmFinish(b) && <div style={{ fontSize: '0.8125rem', color: 'var(--accent-red)', marginTop: 6 }}>Подтверждена, но ссылка на встречу и календарь ещё не готовы. «Доделать» повторит только то, что не прошло; клиенту ничего не уйдёт.</div>}
           <BookingMeetingLink meetingUrl={b.meetingUrl} />
         </div>
       ))}

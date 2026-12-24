@@ -1,7 +1,7 @@
+import { formatMoment } from '../../../../shared/src/utils/dateText';
+
 const fmt = (iso: string) => {
-  const s = new Intl.DateTimeFormat('ru-RU', {
-    timeZone: 'Europe/Moscow', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit',
-  }).format(new Date(iso));
+  const s = formatMoment(new Date(iso), { timeZone: 'Europe/Moscow', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   return s.charAt(0).toUpperCase() + s.slice(1) + ' МСК'; // first letter only, not every word
 };
 

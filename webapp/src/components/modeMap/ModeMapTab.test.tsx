@@ -70,7 +70,7 @@ describe('ModeMapTab — телефон', () => {
   it('карта не открылась — отказ словами и путь назад к списку', async () => {
     getModeMap.mockRejectedValue(new Error('offline'));
     await renderAt(390, 1);
-    expect(screen.getByRole('alert').textContent).toMatch(/Не получилось загрузить карты/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Карты.не.загрузились/);
     fireEvent.click(screen.getByText('← Все карты'));
     expect(document.querySelectorAll('.mm2-sheet')).toHaveLength(2);
   });
@@ -82,7 +82,7 @@ describe('ModeMapTab — телефон', () => {
     cleanup();
     listModeMaps.mockRejectedValue(new Error('offline'));
     await renderAt(390);
-    expect(screen.getByRole('alert').textContent).toMatch(/Не получилось загрузить карты/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Карты.не.загрузились/);
     expect(reportClientError).toHaveBeenCalledWith(expect.objectContaining({ section: 'modeMap.phoneList' })); // экран-тупик шлёт отчёт
   });
 });

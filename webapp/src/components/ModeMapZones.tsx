@@ -28,7 +28,7 @@ export function ModeMapZones() {
       {BANDS.map((b, i) => (
         <span key={i} style={{
           position: 'absolute', left: 12, top: Math.min(Math.max(y + b.y0 * zoom + 8, 8), y + b.y1 * zoom - 24),
-          fontSize: 12, fontWeight: 600, color: b.ink, letterSpacing: '0.01em', whiteSpace: 'nowrap',
+          fontSize: '0.75rem', fontWeight: 600, color: b.ink, letterSpacing: '0.01em', whiteSpace: 'nowrap',
         }}>{b.label}</span>
       ))}
     </div>

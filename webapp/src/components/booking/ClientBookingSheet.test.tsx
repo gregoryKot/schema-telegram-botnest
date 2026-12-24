@@ -141,7 +141,7 @@ describe('ClientBookingSheet', () => {
   it('цена до записи: пояс России — рубли, запись подтвердится сразу, выбора валюты нет', async () => {
     renderSheet();
     expect(await screen.findByText('Сессия — 4 000 ₽, запись подтвердится сразу: об оплате терапевт напишет перед встречей.')).toBeTruthy();
-    expect(screen.queryByText('Я не в России — показать цену')).toBeNull();
+    expect(screen.queryByText('Показать цену в другой валюте')).toBeNull();
   });
 
   // R9: при поясе без места — тот же выбор валюты, что у формы на визитке, и
@@ -154,7 +154,7 @@ describe('ClientBookingSheet', () => {
     });
     renderSheet('ty');
     expect(await screen.findByText(/^Сессия — 4 000 ₽/)).toBeTruthy();
-    expect(screen.getByText(/Если ты не в России, выбери валюту/)).toBeTruthy();
+    expect(screen.getByText(/Если нужна другая валюта, выбери её/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'в евро €' }));
     expect(screen.getByText('Сессия — 65 €, запись подтвердится сразу: об оплате терапевт напишет перед встречей.')).toBeTruthy();
     fireEvent.click(await screen.findByRole('button', { name: '13:00' }));

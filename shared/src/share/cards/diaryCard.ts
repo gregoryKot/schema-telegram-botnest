@@ -14,6 +14,7 @@ import {
   type StatTile,
 } from '../cardKit';
 import { pluralEntries } from '../shareTexts';
+import { formatMoment } from '../../utils/dateText';
 
 export interface DiaryCardData {
   /** Эмодзи дневника — только для текста шаринга, на картинку не идёт. */
@@ -37,7 +38,7 @@ export function earliestDateLabel(
   );
   const d = new Date(min);
   if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleDateString('ru', { day: 'numeric', month: 'long' });
+  return formatMoment(d, { day: 'numeric', month: 'long' }, 'ru');
 }
 
 export function drawDiaryCard(canvas: HTMLCanvasElement, d: DiaryCardData) {

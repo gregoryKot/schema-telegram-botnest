@@ -9,7 +9,6 @@ export const PROJECT_PLACES: readonly PlaceLink[] = [
   { id: 'project_max', title: 'MAX', href: 'https://max.ru/se13646337_bot' },
 ];
 
-// Адрес литералом: импорт shared/src/share/channelLinks тянет чанк шаринга в стартовую загрузку.
 export const HEALTHY_ADULT_PLACES: readonly PlaceLink[] = [
   { id: 'channel_ha', title: 'Telegram', href: 'https://t.me/MyHealthyAdult' },
   { id: 'ha_threads', title: 'Threads', href: 'https://www.threads.com/@yourhealthyadult' },

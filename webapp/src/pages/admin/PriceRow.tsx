@@ -13,14 +13,14 @@ export function PriceRow({ label, value, min, unit = '₽', onChange, onSave }: 
   const price = parsePriceInput(value, min);
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', padding: '6px 0', flexWrap: 'wrap' }}>
-      <span style={{ flex: 1, color: 'var(--text)', fontSize: 14 }}>{label}</span>
+      <span style={{ flex: 1, color: 'var(--text)', fontSize: '0.875rem' }}>{label}</span>
       <input type="number" min={min} max={PRICE_MAX} value={value} aria-invalid={price === null}
         onChange={(e) => onChange(e.target.value)} className="ds-input ds-input--sm" style={{ width: 110 }} />
       <span className="u-faint">{unit}</span>
       <button style={{ ...btn, opacity: price === null ? 0.5 : 1 }} disabled={price === null}
         onClick={() => price !== null && onSave(price)}>Сохранить</button>
       {price === null && (
-        <span style={{ width: '100%', fontSize: 12, color: 'var(--accent-red)' }}>
+        <span style={{ width: '100%', fontSize: '0.75rem', color: 'var(--accent-red)' }}>
           Сумма — от {min} до {PRICE_MAX.toLocaleString('ru-RU')} {unit}
         </span>
       )}

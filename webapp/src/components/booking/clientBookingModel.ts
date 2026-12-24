@@ -3,7 +3,7 @@
 // «Записаться». Время — момент (ISO с зоной), показывается в зоне смотрящего
 // (правило №25); подписи дня и времени — те же, что у слотов (clientTimeZone).
 import type { ClientBookingView } from '../../api';
-import { fmtDate } from '../../../../shared/src/utils/format';
+import { fmtDate, formatMoment } from '../../../../shared/src/utils/format';
 import { localDayKey, localDayLabel, localTimeLabel } from '../../../../shared/src/booking/clientTimeZone';
 
 /** Ближайшая своя бронь: сервер отдаёт будущие по возрастанию; нет — null. */
@@ -16,7 +16,7 @@ export function sessionWhen(iso: string, tz: string, now: Date = new Date()): st
   const rel = localDayLabel(iso, tz, now);
   let day = rel;
   if (rel !== 'Сегодня' && rel !== 'Завтра') {
-    const wd = new Intl.DateTimeFormat('ru-RU', { timeZone: tz, weekday: 'short' }).format(new Date(iso));
+    const wd = formatMoment(new Date(iso), { timeZone: tz, weekday: 'short' });
     day = `${wd.charAt(0).toUpperCase()}${wd.slice(1)}, ${fmtDate(localDayKey(iso, tz))}`;
   }
   return `${day} · ${localTimeLabel(iso, tz)}`;

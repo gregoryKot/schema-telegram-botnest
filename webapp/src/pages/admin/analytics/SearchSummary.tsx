@@ -13,14 +13,14 @@ export function SearchHero({ summary }: { summary: Summary }) {
         <p style={{ ...faint, margin: 0 }}>Данных из поиска пока нет, причины — под таблицей ниже.</p>
       ) : (
         <>
-          <div style={{ ...serif, fontSize: 44, lineHeight: 1.05, fontWeight: 600 }}>
+          <div style={{ ...serif, fontSize: '2.75rem', lineHeight: 1.05, fontWeight: 600 }}>
             {clicks.toLocaleString('ru-RU')}
-            <small style={{ fontSize: 18, fontWeight: 400, color: 'var(--text-sub)', marginLeft: 8 }}>
+            <small style={{ fontSize: '1.125rem', fontWeight: 400, color: 'var(--text-sub)', marginLeft: 8 }}>
               {clicksWord(clicks).replace(/^[\d\s]+/, '')} на сайты
             </small>
           </div>
           {trend && (
-            <p style={{ margin: '6px 0 0', fontSize: 15, color: 'var(--text)', maxWidth: '62ch' }}>
+            <p style={{ margin: '6px 0 0', fontSize: '0.9375rem', color: 'var(--text)', maxWidth: '62ch' }}>
               <TrendText t={trend} />{trend.base >= 1 && <> — раньше было в среднем {Math.round(trend.base)} в неделю</>}
             </p>
           )}
@@ -29,7 +29,7 @@ export function SearchHero({ summary }: { summary: Summary }) {
               <div aria-hidden style={{ display: 'flex', height: 10, borderRadius: 4, overflow: 'hidden', margin: '14px 0 8px', background: 'var(--line)' }}>
                 {shares.map((s) => <i key={s.id} style={{ display: 'block', width: `${(s.clicks / clicks) * 100}%`, background: ENGINE_COLOR[s.id] }} />)}
               </div>
-              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13, color: 'var(--text-sub)' }}>
+              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: '0.8125rem', color: 'var(--text-sub)' }}>
                 {shares.map((s) => (
                   <span key={s.id}>
                     <span aria-hidden style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, marginRight: 6, background: ENGINE_COLOR[s.id] }} />
@@ -60,7 +60,7 @@ export function SearchCompare({ rows, summary, reasons }: { rows: EngineRow[]; s
                   {c.kind === 'none' || c.site.clicks7 === null ? <NoData /> : (
                     <>
                       <span style={bigNum}>{c.site.clicks7.toLocaleString('ru-RU')}</span>
-                      <span style={{ ...faint, fontSize: 12, display: 'block', marginTop: 2 }}>
+                      <span style={{ ...faint, fontSize: '0.75rem', display: 'block', marginTop: 2 }}>
                         {c.site.shows7 === null ? 'показы не отдаёт' : showsWord(c.site.shows7)}
                       </span>
                     </>
@@ -76,7 +76,7 @@ export function SearchCompare({ rows, summary, reasons }: { rows: EngineRow[]; s
                 {t.clicks === null ? <NoData /> : (
                   <>
                     <span style={bigNum}>{t.clicks.toLocaleString('ru-RU')}</span>
-                    {t.trend && <span style={{ fontSize: 12, display: 'block', marginTop: 2 }}><TrendText t={t.trend} /></span>}
+                    {t.trend && <span style={{ fontSize: '0.75rem', display: 'block', marginTop: 2 }}><TrendText t={t.trend} /></span>}
                   </>
                 )}
               </td>

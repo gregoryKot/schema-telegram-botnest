@@ -28,7 +28,7 @@ import { createHash } from 'crypto';
 import { BookingStatus, SessionType } from '@prisma/client';
 import { SESSION_DEFAULT_PRICE } from '../src/booking/booking.config';
 import { PAID_AT_TRACKED_SINCE } from '../src/booking/booking-paid-at';
-import { MoneyMetricsService } from '../src/bot/money-metrics.service';
+import { MoneyMetricsService } from '../src/stats/money-metrics.service';
 import { BookingNotifyService } from '../src/booking/booking-notify.service';
 import { slotDay } from './e2e-support/booking-slots';
 import {

@@ -2,7 +2,7 @@ import { CRAWLER_BOT_IDS, type CrawlerBotId } from './crawler-bots';
 
 // Форма строки события crawler_visits — одна на запись и на чтение: счётчик
 // (crawler-hits.ts) её собирает, ветка sanitizeMeta и отчёт /stats
-// (src/bot/crawler-metrics.service.ts) пропускают через sanitizeCrawlerMeta.
+// (src/stats/crawler-metrics.service.ts) пропускают через sanitizeCrawlerMeta.
 // Все поля — из закрытых списков или целые числа: ни адресов, ни
 // User-Agent, ни путей запроса.
 

@@ -3,8 +3,6 @@ import type { GuideArticleKind } from './addressFormat';
 // Порядок и названия смыслов листа справочника: листы ставят разделы по ней (сверка — guideSectionOrder.test.tsx); ключи адресов не меняются.
 export const DO_TITLE = 'Что делать';
 export const SAY_TITLE = 'Что сказать клиенту';
-/** Речь самого режима или клиента (изнутри) — отдельный смысл от реплик терапевта; поля такого вида пока нет. */
-export const SPEECH_TITLE = 'Как это звучит';
 export const STUCK_TITLE = 'Где застревают';
 import { DIVERGENCE_TITLE } from '../divergenceTypes';
 export { DIVERGENCE_TITLE };

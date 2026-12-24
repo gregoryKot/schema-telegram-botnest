@@ -20,11 +20,6 @@ export function markCelebrated(day: string): void {
 // Константы ниже заморожены при загрузке бандла: для экрана, который живёт
 // через полночь, — useLocalDay (./useLocalDay.ts) и useDayRatings.
 export const TODAY_DATE = todayStr();
-export const TODAY_KEY = celebratedKey(TODAY_DATE);
-export const YESTERDAY_DATE = (() => {
-  const [y, m, d] = TODAY_DATE.split('-').map(Number);
-  return localDateStr(new Date(y, m - 1, d - 1));
-})();
 
 // Заполнение дырок в истории трекера пустыми днями (read-after-write: сервер
 // хранит только дни с оценками, экраны истории показывают ровный календарь).

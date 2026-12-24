@@ -1,10 +1,10 @@
 import {
   CALENDAR_FRESH_MS,
-  CALENDAR_UNAVAILABLE,
   CalendarUnavailableException,
   isFreshRead,
   readFailureImpact,
 } from './calendar-unavailable';
+import { CALENDAR_UNAVAILABLE } from '../../shared/src/booking/calendarUnavailable';
 
 const NOW = 1_000_000_000;
 

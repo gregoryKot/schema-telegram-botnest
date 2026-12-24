@@ -13,7 +13,7 @@ import { useDayRatings } from '../../../../shared/src/today/useDayRatings';
 import { deviceTimeZone } from '../../../../shared/src/utils/deviceTimeZone';
 // Ре-экспорт для AppShell. Это день ЗАГРУЗКИ бандла; живой день, который
 // сменяется в полночь, — `todayDate` из хука ниже.
-export { TODAY_DATE, TODAY_KEY } from '../../../../shared/src/utils/todayConstants';
+export { TODAY_DATE } from '../../../../shared/src/utils/todayConstants';
 
 export const forgetChildhoodDone = () => removeLocal(CHILDHOOD_DONE_KEY); // владелец ключа зеркала
 interface Params {

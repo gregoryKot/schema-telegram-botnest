@@ -15,6 +15,7 @@ import { TelegramLinkService } from './telegram.link.service';
 import { TELEGRAM_PROVIDERS } from './telegram.providers';
 import { TELEGRAF_BOT } from './telegram.constants';
 import { BotModule } from '../bot/bot.module';
+import { StatsModule } from '../stats/stats.module';
 import { NotificationModule } from '../notification/notification.module';
 import { TherapyModule } from '../therapy/therapy.module';
 import { AnalyticsModule } from '../analytics/analytics.module';
@@ -26,6 +27,7 @@ import { BroadcastReaperService } from './telegram.broadcast-reaper';
 @Module({
   imports: [
     BotModule,
+    StatsModule,
     NotificationModule,
     TherapyModule,
     AnalyticsModule,

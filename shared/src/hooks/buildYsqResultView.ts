@@ -6,6 +6,7 @@ import {
 } from './ysqSchemas';
 import { isSchemaScoreActive, type YsqHistoryEntry } from './ysqScoring';
 import type { ResultView } from './ysqTest.types';
+import { formatMoment } from '../utils/dateText';
 
 type Scores = ReturnType<typeof import('./ysqScoring').computeScores>;
 
@@ -37,7 +38,7 @@ export function buildYsqResultView(
   })).filter((d) => d.schemas.length > 0);
 
   const dateLabel = completedAt
-    ? new Date(completedAt).toLocaleDateString('ru-RU', {
+    ? formatMoment(new Date(completedAt), {
         day: 'numeric',
         month: 'long',
         year: 'numeric',

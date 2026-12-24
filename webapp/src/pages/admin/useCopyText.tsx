@@ -14,8 +14,8 @@ export function useCopyText() {
   // 6 с, а не 2: подсказку «выделить руками» надо успеть прочитать.
   const { copied, failed, copy } = useCopyToClipboard({ onError: reportCopyFail, resetMs: 6000 });
   const status =
-    copied ? <span style={{ color: 'var(--accent-green)', fontSize: 13 }}>Скопировано ✓</span>
-    : failed ? <span style={{ color: 'var(--accent-red)', fontSize: 13 }}>Не скопировалось – ссылку можно выделить и скопировать руками</span>
+    copied ? <span style={{ color: 'var(--accent-green)', fontSize: '0.8125rem' }}>Скопировано ✓</span>
+    : failed ? <span style={{ color: 'var(--accent-red)', fontSize: '0.8125rem' }}>Не скопировалось – ссылку можно выделить и скопировать руками</span>
     : null;
   return { copy, status };
 }

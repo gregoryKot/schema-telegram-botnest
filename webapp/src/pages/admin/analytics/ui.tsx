@@ -4,24 +4,24 @@ import { Skeleton } from '../../../components/Skeleton';
 
 /** Одна строка вверху вкладки: что здесь видно. */
 export function Hint({ children }: { children: ReactNode }) {
-  return <p style={{ margin: '0 0 16px', fontSize: 14, color: 'var(--text-sub)', lineHeight: 1.5 }}>{children}</p>;
+  return <p style={{ margin: '0 0 16px', fontSize: '0.875rem', color: 'var(--text-sub)', lineHeight: 1.5 }}>{children}</p>;
 }
 
 export function ErrorRetry({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div role="alert" style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
-      <span style={{ color: 'var(--accent-red)', fontSize: 14 }}>{message}</span>
+      <span style={{ color: 'var(--accent-red)', fontSize: '0.875rem' }}>{message}</span>
       <button type="button" style={{ ...btn, minHeight: 44 }} onClick={onRetry}>Повторить</button>
     </div>
   );
 }
 
 export const EmptyNote = ({ children = 'Пока нет данных' }: { children?: ReactNode }) => (
-  <p style={{ color: 'var(--text-sub)', fontSize: 14, margin: '8px 0' }}>{children}</p>
+  <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem', margin: '8px 0' }}>{children}</p>
 );
 
 export function Title({ children }: { children: ReactNode }) {
-  return <h3 style={{ margin: '0 0 12px', fontSize: 16, fontWeight: 600, color: 'var(--text)' }}>{children}</h3>;
+  return <h3 style={{ margin: '0 0 12px', fontSize: '1rem', fontWeight: 600, color: 'var(--text)' }}>{children}</h3>;
 }
 
 interface PillsProps<T extends string | number> {
@@ -38,7 +38,7 @@ export function Pills<T extends string | number>({ items, value, onChange, label
       {items.map((it) => {
         const on = it.id === value;
         const style: CSSProperties = {
-          minHeight: 44, minWidth: 44, padding: '0 14px', fontSize: 13, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
+          minHeight: 44, minWidth: 44, padding: '0 14px', fontSize: '0.8125rem', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
           borderRadius: 'var(--r-8)', background: on ? 'var(--accent)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-sub)',
           border: `1.5px solid ${on ? 'var(--accent)' : 'var(--line-strong)'}`,
         };

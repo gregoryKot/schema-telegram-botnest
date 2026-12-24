@@ -12,7 +12,7 @@ vi.mock('../../shared/src/host', () => ({
   getHost: () => ({ sessionExchange: () => null }),
 }));
 
-// jsdom не реализует IntersectionObserver (LandingPage → useReveal) — тот же
+// jsdom не реализует IntersectionObserver (LandingPage → useLandingGoals) — тот же
 // минимальный мок, что в LandingPage.test.tsx.
 class MockIntersectionObserver {
   observe() {}
@@ -340,8 +340,8 @@ describe('App — Яндекс.Метрика SPA-трекинг', () => {
     stubLocation({ pathname: '/auth/callback', href: 'http://localhost/auth/callback#access_token=SECRET_JWT&expires_in=900' });
     const App = await loadApp();
     render(<App />);
-    // Дать приложению отработать проверку сессии, затем убедиться, что хитов нет.
-    await new Promise((r) => setTimeout(r, 300));
+    // Проверка сессии отработала (401 → уход с callback на вход) — только тогда хитов не может быть.
+    await screen.findByText(/Войти через ВКонтакте/);
     expect(ym).not.toHaveBeenCalled();
   });
 });

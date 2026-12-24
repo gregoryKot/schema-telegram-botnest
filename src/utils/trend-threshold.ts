@@ -5,7 +5,7 @@ export const TREND_STEP = 0.5;
 
 export type WeeklyTrend = '↑' | '↓' | '→';
 
-const avg = (xs: number[]) => xs.reduce((s, v) => s + v, 0) / xs.length;
+export const avg = (xs: number[]) => xs.reduce((s, v) => s + v, 0) / xs.length;
 
 /** Тренд недели к прошлой; мало оценок с любой стороны — null (не «→»). */
 export function weeklyTrend(cur: number[], prev: number[]): WeeklyTrend | null {

@@ -4,7 +4,7 @@
 // алгоритма для того же адреса, не теряет `%2B` курсора и не светит секрет.
 import { spawnSync } from 'child_process';
 import { join } from 'path';
-import { EMPTY_SHA256, sha256Hex, signRequest } from './s3-sigv4';
+import { EMPTY_SHA256, sha256Hex, signRequest } from '../../deploy/s3-sign.cjs';
 
 const CLI = join(process.cwd(), 'deploy', 's3-sign.cjs');
 const KEY_ID = 'AKIDEXAMPLE';

@@ -2,7 +2,8 @@
 paths:
   - "src/analytics/**"
   - "src/bot/*analytics*"
-  - "src/bot/*metrics*"
+  - "src/stats/*metrics*"
+  - "src/stats/**"
   - "src/**/*-metrics*"
   - "src/**/*.format.ts"
   - "shared/src/share/analytics.ts"

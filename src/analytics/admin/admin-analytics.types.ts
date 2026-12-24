@@ -6,10 +6,6 @@
 export const ADMIN_ANALYTICS_DAYS = [7, 30, 90] as const;
 export type AdminAnalyticsDays = (typeof ADMIN_ANALYTICS_DAYS)[number];
 
-export function isAdminAnalyticsDays(n: number): n is AdminAnalyticsDays {
-  return (ADMIN_ANALYTICS_DAYS as readonly number[]).includes(n);
-}
-
 /** Один календарный день окна (МСК), без пропусков: пустой день — нули. */
 export interface AdminDailyPoint {
   /** YYYY-MM-DD */

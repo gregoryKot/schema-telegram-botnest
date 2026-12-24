@@ -4,7 +4,7 @@ import { agoLabel, barHeights, daysWord } from './format';
 import { Bar } from './ui';
 
 const KEYS = Object.keys(THERAPIST_ACTION_LABELS) as (keyof AdminTherapistActions)[];
-const sub = { color: 'var(--text-sub)', fontSize: 13 } as const;
+const sub = { color: 'var(--text-sub)', fontSize: '0.8125rem' } as const;
 
 function MiniBars({ values }: { values: number[] }) {
   const h = barHeights(values);
@@ -23,7 +23,7 @@ export function TherapistCard({ row, now, days }: { row: AdminTherapistRow; now:
   return (
     <div style={{ ...card, marginBottom: 0 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-        <strong style={{ fontSize: 16, color: 'var(--text)' }}>{row.name || 'Без имени'}</strong>
+        <strong style={{ fontSize: '1rem', color: 'var(--text)' }}>{row.name || 'Без имени'}</strong>
         <span style={sub}>{ago ? `последний заход: ${ago}` : 'заходов не было'}</span>
       </div>
       <div style={{ ...sub, margin: '4px 0 12px' }}>
@@ -37,7 +37,7 @@ export function TherapistCard({ row, now, days }: { row: AdminTherapistRow; now:
           <ul style={{ listStyle: 'none', margin: '12px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
             {shown.map((k) => (
               <li key={k}>
-                <div className="u-mb4" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                <div className="u-mb4" style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem' }}>
                   <span className="u-fg">{THERAPIST_ACTION_LABELS[k]}</span>
                   <span className="u-sub">{row.actions[k]}</span>
                 </div>

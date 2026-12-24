@@ -15,6 +15,7 @@ import { ConfigService } from '@nestjs/config';
 import { AuthAccountController } from './auth-account.controller';
 import { AuthService, TokenPair } from './auth.service';
 import { MergeService } from './merge.service';
+import { MergePreviewService } from './merge-preview.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { SecurityNoticeService } from './security-notice.service';
 import { SecurityLogService } from './security-log.service';
@@ -202,7 +203,11 @@ function makeController(
   const controller = new AuthAccountController(
     auth as unknown as AuthService,
     config,
-    prisma as unknown as PrismaService,
+    new MergePreviewService(
+      auth as unknown as AuthService,
+      merge as unknown as MergeService,
+      prisma as unknown as PrismaService,
+    ),
     merge as unknown as MergeService,
     securityLog as unknown as SecurityLogService,
     emailTokens as unknown as EmailTokenService,

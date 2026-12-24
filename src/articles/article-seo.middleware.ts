@@ -15,6 +15,7 @@ import { requestHost } from '../infra/request-host';
 import { REVALIDATE } from '../infra/static-cache';
 import { PRACTICE_ALIAS_HOSTS } from '../practice-domain.middleware';
 import { practicePreviewHtml } from '../practice-preview';
+import { repoRoot } from '../utils/repo-root';
 
 // Продукт подписывает вкладку своим именем, визитка (алиас) — именем автора.
 const PRODUCT_SUFFIX = 'Всё по схеме';
@@ -41,7 +42,7 @@ export class ArticleSeoMiddleware implements NestMiddleware {
 
   private html(): string | null {
     if (this.cachedHtml === undefined) {
-      const p = join(__dirname, '..', '..', 'webapp', 'dist', 'index.html');
+      const p = join(repoRoot(), 'webapp', 'dist', 'index.html');
       this.cachedHtml = existsSync(p) ? readFileSync(p, 'utf8') : null;
     }
     return this.cachedHtml ?? null;

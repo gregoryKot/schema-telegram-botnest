@@ -11,7 +11,7 @@ const quietBtn: CSSProperties = {
   ...rowBtn,
   flexShrink: 0,
   color: 'var(--text-sub)',
-  fontSize: 12,
+  fontSize: '0.75rem',
 };
 // Зона 44 при строке подписи в одну строку: поля wordBtn вычитают прирост из потока.
 const planBtn: CSSProperties = { ...quietBtn, margin: wordBtn.margin };

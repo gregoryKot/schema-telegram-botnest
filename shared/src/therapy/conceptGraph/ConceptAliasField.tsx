@@ -12,7 +12,7 @@ const inputStyle = {
   background: 'var(--surface)',
   color: 'var(--text)',
   fontFamily: 'inherit',
-  fontSize: 14,
+  fontSize: '0.875rem',
 } as const;
 
 /**

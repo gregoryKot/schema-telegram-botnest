@@ -1,8 +1,8 @@
 /**
  * Порывы «Разбор случая» — шаг 5, мультивыбор до трёх чипов. Один тап решает
  * две задачи разом: заполняет поле карточки режима «что тянет сделать» и
- * подсвечивает вероятную вторую дверь — режим, чьё повседневное действие
- * расходится с тем, что человек уже выбрал воротами чувств (тот же принцип
+ * подсказывает режим-кандидат (pickCandidateMode): действие называет часть
+ * точнее, чем чувство, выбранное воротами (тот же принцип
  * «поверхностное переживание ведёт в другую семью», что у SECOND_DOORS в
  * modeBodyCues.ts — только не через тело, а через действие).
  *
@@ -12,7 +12,6 @@
  * зованное соответствие проверяется тестом-сверкой, несуществующий modeId
  * уронит caseImpulses.test.ts).
  */
-import type { CaseGateId, Tr } from './caseTypes';
 import type { CaseChip } from './caseBodyChips';
 
 export const CASE_IMPULSES: CaseChip[] = [
@@ -39,29 +38,3 @@ export const IMPULSE_SECOND_DOOR: Record<string, string> = {
   impulse_sharp: 'angry_child',
   impulse_agree: 'compliant_surrenderer',
 };
-
-/**
- * Первое расхождение среди выбранных порывов — modeId, отличный от того, что
- * человек уже выбрал воротами; иначе null. gateId в сигнатуре зарезервирован
- * под будущий отбор (например, не предлагать дверь, которая и так видна
- * среди листьев текущих ворот) — сейчас не используется: спецификация шага
- * ограничивается одним условием (расхождение с выбранным режимом).
- */
-export function suggestSecondDoor(
-  _gateId: CaseGateId,
-  impulseChipIds: string[],
-  chosenModeId: string,
-): string | null {
-  for (const chipId of impulseChipIds) {
-    const suggested = IMPULSE_SECOND_DOOR[chipId];
-    if (suggested && suggested !== chosenModeId) return suggested;
-  }
-  return null;
-}
-
-/**
- * Заметка, показанная, когда suggestSecondDoor нашёл расхождение. Текст
- * нейтрален — _tr держит сигнатуру наравне с остальными build* модуля.
- */
-export const buildSecondDoorNote = (_tr: Tr): string =>
-  'Похоже, тут работали двое. Начнём с того, кто вышел вперёд.';

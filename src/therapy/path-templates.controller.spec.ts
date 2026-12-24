@@ -1,5 +1,6 @@
 import { ForbiddenException } from '@nestjs/common';
 import { PathTemplatesController } from './path-templates.controller';
+import { NoActiveRelationError } from './therapy-errors';
 
 const req = { webUser: { userId: 9n } } as unknown as Parameters<
   PathTemplatesController['list']
@@ -47,7 +48,7 @@ describe('PathTemplatesController', () => {
 
   it('нет связи с клиентом — 403', async () => {
     const { ctrl, templates } = setup('THERAPIST');
-    templates.createFromPath.mockRejectedValue(new Error('No active relation'));
+    templates.createFromPath.mockRejectedValue(new NoActiveRelationError());
     await expect(
       ctrl.create(req, { name: 'x', clientId: '7' }),
     ).rejects.toThrow(ForbiddenException);

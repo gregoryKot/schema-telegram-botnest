@@ -30,7 +30,7 @@ export function ScheduleSlotStepPicker({ adminKey, onSaved }: { adminKey: string
 
   return (
     <div className="u-mb16">
-      <label style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-8)', fontSize: 14, color: 'var(--text)' }}>
+      <label style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-8)', fontSize: '0.875rem', color: 'var(--text)' }}>
         Начало сессий каждые
         <select
           className="ds-input ds-input--sm"
@@ -42,10 +42,10 @@ export function ScheduleSlotStepPicker({ adminKey, onSaved }: { adminKey: string
           {SLOT_STEP_OPTIONS.map((m) => <option key={m} value={m}>{m} мин</option>)}
         </select>
       </label>
-      <p style={{ fontSize: 12, color: 'var(--text-faint)', margin: '6px 0 0' }}>
+      <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '6px 0 0' }}>
         Мельче шаг — больше вариантов времени у клиентов, но в день может поместиться меньше сессий: запись на 9:30 оставляет 9:00–9:30 пустым.
       </p>
-      {error && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: 13, margin: '6px 0 0' }}>{error}</p>}
+      {error && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '6px 0 0' }}>{error}</p>}
     </div>
   );
 }

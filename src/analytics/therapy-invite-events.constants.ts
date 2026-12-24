@@ -12,7 +12,7 @@
 //               офлайн-клиента: её записи переезжают на аккаунт, когда
 //               терапевт подтвердит, что код ввёл тот же человек (confirmed;
 //               denied — «нет», src/therapy/therapy-invite-card-claim.ts).
-//               Блок в /stats — src/bot/therapy-invite-metrics.format.ts.
+//               Блок в /stats — src/stats/therapy-invite-metrics.format.ts.
 export const THERAPY_INVITE_EVENT = 'therapy_invite';
 
 export const THERAPY_INVITE_STEPS = [

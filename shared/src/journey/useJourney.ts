@@ -24,6 +24,7 @@ import {
   fetchJourneyResult,
   fetchJourneyDetail,
 } from './journeyContent';
+import { useAsyncData } from '../hooks/useAsyncData';
 
 export interface JourneyDeps {
   getJourney(): Promise<JourneyData>;
@@ -61,24 +62,14 @@ export function makeJourneyProps(
 }
 
 export function useJourney(deps: JourneyDeps) {
-  const [data, setData] = useState<JourneyData | null>(null);
-  const [failed, setFailed] = useState(false);
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [group, setGroup] = useState<JourneyGroup | 'all'>('all');
   const [period, setPeriod] = useState<JourneyPeriod>('all');
-  // Бампится из reload() (удаление, повтор): рефетч без повторного journey_open.
-  const [bump, setBump] = useState(0);
-
-  useEffect(() => {
-    if (bump === 0) deps.trackEvent(JOURNEY_OPEN_EVENT);
-    setFailed(false); // повтор после ошибки — снова скелетон
-    deps
-      .getJourney()
-      .then(setData)
-      .catch(() => setFailed(true));
-  }, [deps, bump]);
-
-  const reload = useCallback(() => setBump((b) => b + 1), []);
+  useEffect(() => void deps.trackEvent(JOURNEY_OPEN_EVENT), [deps]);
+  const load = useCallback(() => deps.getJourney(), [deps]);
+  // reload (удаление, повтор) — перечитать без повторного journey_open.
+  const { data, failed, retry } = useAsyncData<JourneyData | null>(load, null);
+  const reload = useCallback(() => void retry(), [retry]);
 
   const stats = useMemo(
     () => (data ? journeyStatRows(data.counts) : []),

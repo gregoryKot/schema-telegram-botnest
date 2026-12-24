@@ -2,7 +2,7 @@
 // analytics.constants.ts по правилу №10, как CASE_EVENTS/GAME_EVENTS). Все без meta, кроме булева
 // on у concept_shared: тексты связей и опыт схем — клиническая запись, id клиента и свободный
 // текст в событие не попадают (правило №7).
-// Блок в /stats — src/bot/concept-graph-metrics.*. Где не сказано иначе — только сайт.
+// Блок в /stats — src/stats/concept-graph-metrics.*. Где не сказано иначе — только сайт.
 //   concept_graph_open / concept_mode_linked / concept_schema_linked — оба фронта: открыл схему
 //     случая; заполнил связи режима (схемы, потребности, истоки); записал убеждение / опыт схемы.
 //   concept_canvas_open      — карта собрана из концептуализации: «Открыть на холсте» или создание

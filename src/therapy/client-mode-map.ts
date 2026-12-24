@@ -12,6 +12,8 @@ import {
   readNeedLinks,
 } from './concept-need-links';
 import { withoutPairIds } from './pair-ids';
+import { ModeMapDeniedError } from './therapy-errors';
+import { isObj, type Obj } from './is-obj';
 
 /** Оценки одной потребности на карте клиента: без заметок листа. */
 export interface ClientNeedRating {
@@ -19,17 +21,13 @@ export interface ClientNeedRating {
   ratings: Partial<Record<NeedPeriod, number>>;
 }
 
-// Собирается поле за полем: `notes` и любое новое поле ConceptNeedLink клиенту
-// не уходит, пока его не добавят сюда осознанно.
+// Поле за полем: новое поле ConceptNeedLink (и `notes`) клиенту само не уйдёт.
 export const clientNeedRatings = (
   links: ConceptNeedLink[],
 ): ClientNeedRating[] =>
   links
     .filter((l) => Object.keys(l.ratings).length > 0)
     .map((l) => ({ needId: l.needId, ratings: { ...l.ratings } }));
-
-type Obj = Record<string, unknown>;
-const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null;
 
 /** Узел-колесо: тот же признак, что на сайте (`!!data.wheel`). */
 const isWheelNode = (node: unknown): node is Obj & { data: Obj } =>
@@ -69,7 +67,7 @@ export async function clientModeMap(
     !(await clientSeesMap(prisma, clientId, row)) ||
     !(await conceptMapShown(prisma, row))
   )
-    throw new Error('Not found');
+    throw new ModeMapDeniedError();
   return clientModeMapView(prisma, row, schema);
 }
 

@@ -9,7 +9,6 @@ import {
   type ReactNode,
 } from 'react';
 import type { PaperHue, SheetLook, SignKey } from '../../theme/entityLook';
-import type { DigestKey } from './conceptDigestModel';
 
 export type ConceptSignSize = 'nav' | 'row' | 'square';
 
@@ -40,16 +39,6 @@ export const ConceptPaperContext = createContext<ConceptPaper | null>(null);
 
 export const useConceptPaper = (): ConceptPaper | null =>
   useContext(ConceptPaperContext);
-
-/** Знак строки сводки «Коротко» и блока «Главного» — знак сущности раздела. */
-export const DIGEST_SIGN: Record<DigestKey, SignKey> = {
-  schemas: 'layers',
-  modes: 'cluster',
-  cycle: 'ribbon',
-  needs: 'strokes',
-  goal: 'leaf',
-  concerns: 'talk',
-};
 
 /** Знак по ключу; без контекста или ключа — ничего (без выдуманной картинки). */
 export function ConceptSign({

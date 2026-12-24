@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { useAsyncData } from '../../hooks/useAsyncData';
+import { useReportedData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
 import type { UserId } from '../../../../shared/src/userId';
 import type { TherapistNoteOne } from '../../../../shared/src/api/entryApi';
@@ -21,7 +21,7 @@ export function EarlySessionNote({ clientId, noteId, onDelete, onMissing }: {
     if ((e as { status?: unknown } | null)?.status === 404 /* ApiError */) return 'missing' as const;
     throw e;
   }), [clientId, noteId]);
-  const { data, failed, retry } = useAsyncData<TherapistNoteOne | 'missing' | undefined>(fetcher, undefined);
+  const { data, failed, retry } = useReportedData<TherapistNoteOne | 'missing' | undefined>('therapist.earlyNote', fetcher, undefined);
   const found = data === 'missing' ? (onMissing ? undefined : null) : failed ? null : data; // undefined — грузится, null — не загрузилась
   useEffect(() => { if (data === 'missing') onMissing?.(); }, [data]); // eslint-disable-line react-hooks/exhaustive-deps -- onMissing: новая функция на каждый рендер
   const ref = useRef<HTMLDivElement>(null);

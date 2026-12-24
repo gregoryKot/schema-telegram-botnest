@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useAsyncData } from '../../../hooks/useAsyncData';
+import { useReportedData } from '../../../hooks/useAsyncData';
 import { api } from '../../../api';
 import {
   readSavedRatings,
@@ -20,7 +20,7 @@ const fetchSaved = async () => readSavedRatings(await api.getChildhoodRatings())
  * результат» перезаписал бы настоящие ответы середины шкалы (потеря данных).
  */
 export function useSavedChildhood() {
-  const { data, failed, retry } = useAsyncData<SavedRatings | null>(fetchSaved, null);
+  const { data, failed, retry } = useReportedData<SavedRatings | null>('childhoodWheel.saved', fetchSaved, null);
   const state = useMemo<SavedChildhood>(
     () => (failed ? { status: 'error' } : data ? { status: 'ready', ...data } : { status: 'loading' }),
     [data, failed],

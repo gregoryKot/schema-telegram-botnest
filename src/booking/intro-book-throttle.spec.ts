@@ -6,6 +6,8 @@ import { ThrottlerException } from '@nestjs/throttler';
 import { SessionType } from '@prisma/client';
 import { BookingController } from './booking.controller';
 import { INTRO_BOOK_LIMIT, introQuotaKey } from './intro-book-throttle';
+import { BookingIcsService } from './booking-ics.service';
+import { IntroBookQuota } from './intro-book-throttle';
 
 function fakeThrottleTable() {
   const rows = new Map<string, { hits: number; blockedUntil: Date | null }>();
@@ -39,7 +41,8 @@ function setup() {
     {} as any,
     booking as any,
     {} as any,
-    table.prisma as any,
+    new BookingIcsService(table.prisma as any),
+    new IntroBookQuota(table.prisma as any),
     config as any,
   );
   const dto = (type?: SessionType) => ({

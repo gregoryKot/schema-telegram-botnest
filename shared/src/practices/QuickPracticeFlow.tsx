@@ -26,7 +26,7 @@ export interface QuickPracticeFlowProps {
   /** Карточка шаринга обязана лечь ПОВЕРХ листа практики, а слои у площадок
    * разные (мини-апп: лист 200 → карточка 300; сайт: лист 300 → карточка 320). */
   shareZIndex: number;
-  /** Подвал done-экрана: вёрстка площадки (PracticeDoneFooter / ...Site). */
+  /** Подвал done-экрана: вёрстка площадки (PracticeDoneFooterSite). */
   Footer: ComponentType<PracticeDoneFooterProps>;
   /** Под кнопками первого шага (предупреждение площадки). */
   note?: ReactNode;

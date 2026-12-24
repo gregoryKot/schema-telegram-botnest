@@ -32,7 +32,6 @@ export const THERAPY_NUDGE_PLACES = [
   'schema_info',
   'weekly_card',
 ] as const;
-export type TherapyNudgePlace = (typeof THERAPY_NUDGE_PLACES)[number];
 
 export const THERAPY_NUDGE_ACTIONS = [
   'shown',
@@ -45,7 +44,6 @@ export const THERAPY_NUDGE_ACTIONS = [
   // «Специалист» на постоянной карточке: открыли лист с заявкой на кабинет.
   'specialist',
 ] as const;
-export type TherapyNudgeAction = (typeof THERAPY_NUDGE_ACTIONS)[number];
 
 export const THERAPY_NUDGE_TRIGGERS = [
   'low_index',
@@ -53,4 +51,3 @@ export const THERAPY_NUDGE_TRIGGERS = [
   'crisis',
   'none',
 ] as const;
-export type TherapyNudgeTrigger = (typeof THERAPY_NUDGE_TRIGGERS)[number];

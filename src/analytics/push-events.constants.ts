@@ -22,7 +22,6 @@ export const PUSH_EVENTS = [
   'push_gone',
   'push_denied',
 ] as const;
-export type PushEventName = (typeof PUSH_EVENTS)[number];
 
 export const PUSH_UNSUBSCRIBE_REASONS = ['user', 'logout'] as const;
 export type PushUnsubscribeReason = (typeof PUSH_UNSUBSCRIBE_REASONS)[number];
