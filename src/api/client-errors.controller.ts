@@ -5,8 +5,8 @@ import { buildClientErrorDetail } from './client-error-detail';
 import { ClientErrorLogGate } from './client-error-log-gate';
 import { ClientErrorDigest } from './client-errors-digest';
 import { AnalyticsService } from '../analytics/analytics.service';
-import { classifyClientErrorSection } from './client-error-section';
-import { classifyClientErrorSide } from './client-error-side';
+import { classifyClientErrorSection } from '../utils/client-error-section';
+import { classifyClientErrorSide } from '../utils/client-error-side';
 import { buildClientErrorDmEntry } from './client-error-dm-entry';
 
 // Приём ошибок фронтендов (best-practice «видимость прода», 2026-07).

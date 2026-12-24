@@ -2,8 +2,8 @@
 // только серверные строки (userId IS NULL, name = 'client_error'). Prisma
 // мокается — образец auth-health-metrics.service.spec.ts.
 import { ClientErrorMetricsService } from './client-error-metrics.service';
-import { CLIENT_ERROR_SECTIONS } from '../api/client-error-section';
-import { THEIRS_CAUSES } from '../api/client-error-side';
+import { CLIENT_ERROR_SECTIONS } from '../utils/client-error-section';
+import { THEIRS_CAUSES } from '../utils/client-error-side';
 
 describe('ClientErrorMetricsService.getMetrics', () => {
   const build = (rows: Array<Record<string, unknown>>) => {

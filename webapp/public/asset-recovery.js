@@ -16,7 +16,7 @@
 //   • модуль — приложение не стартовало: перезагрузка, не больше трёх за
 //     2 минуты (паузы 1/4/15 с), метки — в sessionStorage.
 // Не помогло — отчёт в /api/client-errors, секция 'assets' (свой бакет в
-// src/api/client-error-section.ts и своя строка «Файлы сайта не загрузились»
+// src/utils/client-error-section.ts и своя строка «Файлы сайта не загрузились»
 // в блоке «Поломки на клиенте» отчёта /stats). Помогло — анонимное событие
 // asset_recovered в /api/public-event (kind css|js, attempts — с какой попытки;
 // src/analytics/asset-recovery.constants.ts), строка «повтор помог» там же.
