@@ -1,23 +1,5 @@
-// Отказ обмена подписи мессенджера на сессию — событие messenger_launch_failed
-// для блока «Вход в мессенджере» в /stats (находка 2026-11-08).
-//
-// Зачем. Сайт внутри Telegram и MAX ходит с `Authorization: Bearer`, а подпись
-// мессенджера меняет на сессию в POST /api/auth/telegram/webapp и
-// /api/auth/max/webapp. Удачный обмен пишет messenger_launch, а отказ (подпись
-// устарела или не сошлась) уходил только в журнал безопасности через
-// rejectInitData. Блок отчёта при этом считал путь мини-аппа — заголовки
-// подписи в TelegramAuthGuard, которых сайт не шлёт, — и сломанный вход сайта
-// в мессенджере не видел вовсе. Пара messenger_launch / messenger_launch_failed
-// и есть «обмен прошёл / не прошёл».
-//
-// userId = null — тот же приём, что у messenger_launch: подписи не поверили,
-// личность неизвестна, а /stats считает только строки без userId и с meta.
-// Подделка через POST /api/event несёт userId, а meta у неё отрезает
-// sanitizeMeta (SERVER_META_EVENTS) — в отчёт она не попадает.
-//
-// meta — площадка, платформа из списка и причина, больше ничего: ни текста
-// ошибки, ни IP, ни initData (секреты и сырые данные в аналитику не пишем).
-// Чистая функция + sinks, без Nest-обвязки — как src/api/auth-failure.report.ts.
+// Отказ обмена подписи мессенджера на сессию → messenger_launch_failed (пара к messenger_launch).
+// userId = null, в meta только площадка, платформа и причина: ни ошибки, ни IP, ни initData.
 import { AlertThrottle } from '../utils/alert-throttle';
 import {
   classifyInitDataFailure,
