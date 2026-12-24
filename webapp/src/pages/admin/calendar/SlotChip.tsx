@@ -55,7 +55,7 @@ export function SlotChip({
         minWidth: 64,
         padding: '0 10px',
         borderRadius: 'var(--r-10)',
-        fontSize: 14,
+        fontSize: '0.875rem',
         fontWeight: 600,
         fontFamily: 'inherit',
         fontVariantNumeric: 'tabular-nums',

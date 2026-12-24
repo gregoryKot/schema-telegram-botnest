@@ -18,7 +18,7 @@ export function CopyFailedHint({
   if (!show) return null;
   const t = tr ?? ctxTr;
   return (
-    <div style={{ fontSize: 12, color: 'var(--accent-red)', marginTop }}>
+    <div style={{ fontSize: '0.75rem', color: 'var(--accent-red)', marginTop }}>
       {t(
         'Не удалось скопировать — скопируй вручную',
         'Не удалось скопировать — скопируйте вручную',

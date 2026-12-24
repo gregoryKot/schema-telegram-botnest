@@ -13,7 +13,7 @@ describe('edgeLabelStyle', () => {
     const s = edgeLabelStyle('✗', 'var(--accent-red)', { fontSize: 11 });
     expect(s.color).toBe('var(--accent-red)');
     expect(s.borderRadius).toBe('50%');
-    expect(s.fontSize).toBe(14);
+    expect(s.fontSize).toBe('0.875rem');
     expect(String(s.border)).toContain('var(--accent-red)');
   });
 

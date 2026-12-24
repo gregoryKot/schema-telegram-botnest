@@ -15,8 +15,8 @@ interface Props {
 }
 
 const rowSt = { display: 'flex', alignItems: 'center', gap: 'var(--space-10)', cursor: 'pointer', minHeight: 44 } as const;
-const textSt = { fontSize: 13, color: 'var(--text-faint)', lineHeight: 1.5, textAlign: 'left' } as const;
-const hintSt = { fontSize: 12, color: 'var(--accent-red)', margin: 0 } as const;
+const textSt = { fontSize: '0.8125rem', color: 'var(--text-faint)', lineHeight: 1.5, textAlign: 'left' } as const;
+const hintSt = { fontSize: '0.75rem', color: 'var(--accent-red)', margin: 0 } as const;
 
 /**
  * Две отдельные отметки записи на консультацию: оферта и согласие на обработку

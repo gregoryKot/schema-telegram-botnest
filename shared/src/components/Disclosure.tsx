@@ -37,7 +37,7 @@ const INLINE_BTN: CSSProperties = {
   background: 'transparent',
   cursor: 'pointer',
   color: 'var(--text-sub)',
-  fontSize: 13,
+  fontSize: '0.8125rem',
   fontWeight: 600,
 };
 

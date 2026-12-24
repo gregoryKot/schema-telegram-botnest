@@ -10,7 +10,7 @@ import { VY, type Tr } from './slotsCopy';
 
 const IN_CURRENCY: Record<Currency, string> = { RUB: 'в рублях', ILS: 'в шекелях', EUR: 'в евро', USD: 'в долларах' };
 const FOREIGN = CURRENCIES.filter((c) => c !== 'RUB');
-const noteSt: React.CSSProperties = { fontSize: 12, color: 'var(--text-faint)', lineHeight: 1.6, margin: '8px 0 0' };
+const noteSt: React.CSSProperties = { fontSize: '0.75rem', color: 'var(--text-faint)', lineHeight: 1.6, margin: '8px 0 0' };
 
 /** `tr` — как у выбора слота: визитка публичная и говорит «вы» по умолчанию. */
 export function CurrencyChoice({ tz, labelStyle, tr = VY }: { tz: string; labelStyle: React.CSSProperties; tr?: Tr }) {

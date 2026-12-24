@@ -129,7 +129,6 @@ export const PUSH_DENIED_EVENT = 'push_denied';
 // (см. src/security/analytics-sync.invariants.spec.ts, BACKEND_ONLY) — тот
 // же приём, что у MODE_CARD_SAVED_EVENT: контракт заводится раньше UI.
 export const PROFILE_PATTERN_OPEN_EVENT = 'profile_pattern_open';
-export type ProfilePatternKind = 'schema' | 'mode';
 
 // Переход из вкладки «Записи» (webapp/src/sections/diary/): к карточке схемы/режима,
 // к трекеру или к разбору «Что случилось». meta { to }; allow-list — DIARY_JUMP_TARGETS.
@@ -186,21 +185,10 @@ export const CLIENT_BOOKING_OPENED_EVENT = 'client_booking_opened';
 // Свободного текста в мете нет по построению: сцена, имя режима и «своё…»
 // остаются на клиенте и в зашифрованных полях карточки (правило №7).
 
-/** С «Записано» открыли карту себя: meta.repeat — экран сказал о повторе режима. */
-export interface CaseMapOpenedMeta {
-  repeat: boolean;
-}
-
 /** С «Записано» открыли трекер на потребности разбора: meta.needId — id из NEED_ORDER. */
 export const CASE_NEED_TRACKER_EVENT = 'case_need_tracker';
-export interface CaseNeedTrackerMeta {
-  needId: string;
-}
 
 /** Переход-мост «Карты себя»: meta.to. */
 export const SELF_MAP_LINK_EVENT = 'self_map_link';
 export type SelfMapLinkTarget =
   'mode' | 'schema' | 'patterns' | 'ysq_test' | 'map';
-
-/** Откуда взялась сцена: meta.source у case_scene. */
-export type CaseSceneSource = 'own' | 'frame';

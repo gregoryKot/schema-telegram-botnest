@@ -37,20 +37,20 @@ export function ArticlesSection({ adminKey }: { adminKey: string }) {
   return (
     <section style={card}>
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>
-        <h2 style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', margin: 0, flex: 1 }}>Статьи</h2>
+        <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', margin: 0, flex: 1 }}>Статьи</h2>
         <button style={btn} onClick={() => setEditing('new')}>+ Новая статья</button>
       </div>
       {/* Сбой ≠ пусто: неверный ключ или обрыв сети раньше выглядел как «статей нет». */}
-      {failed && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: 14 }}>Не удалось загрузить статьи — возможно, неверный админ-ключ или нет соединения.</p>}
+      {failed && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.875rem' }}>Не удалось загрузить статьи — возможно, неверный админ-ключ или нет соединения.</p>}
       {!failed && articles.length === 0 && <p className="u-faint14">Пока нет статей.</p>}
       {articles.map(a => (
         <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)', padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
           <div className="u-flex1">
-            <div style={{ color: 'var(--text)', fontSize: 14, fontWeight: 600 }}>{a.title}</div>
-            <div style={{ color: 'var(--text-faint)', fontSize: 12 }}>/{a.slug} · {a.readMin} мин · {formatMoment(new Date(a.date), {}, 'ru')}</div>
+            <div style={{ color: 'var(--text)', fontSize: '0.875rem', fontWeight: 600 }}>{a.title}</div>
+            <div style={{ color: 'var(--text-faint)', fontSize: '0.75rem' }}>/{a.slug} · {a.readMin} мин · {formatMoment(new Date(a.date), {}, 'ru')}</div>
           </div>
-          <button style={{ ...btnGhost, padding: '5px 12px', fontSize: 13 }} onClick={() => setEditing(a)}>Редактировать</button>
-          <button aria-label="Удалить статью" style={{ ...btnGhost, padding: '5px 12px', fontSize: 13, color: 'var(--accent-red)' }}
+          <button style={{ ...btnGhost, padding: '5px 12px', fontSize: '0.8125rem' }} onClick={() => setEditing(a)}>Редактировать</button>
+          <button aria-label="Удалить статью" style={{ ...btnGhost, padding: '5px 12px', fontSize: '0.8125rem', color: 'var(--accent-red)' }}
             onClick={() => askDelete(a)}>
             ✕
           </button>

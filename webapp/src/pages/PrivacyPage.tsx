@@ -189,7 +189,7 @@ export function PrivacyPage() {
           <Chapter n="10" title="Cookie-файлы" id="cookies">
             <P><strong>Обязательные (технические) cookie – не требуют согласия:</strong></P>
             <Table rows={[...TECHNICAL_COOKIES]} />
-            <p style={{ fontSize: 15, color: 'var(--text-sub)', lineHeight: 1.8, margin: '16px 0 0' }}><strong>Аналитические cookie:</strong></p>
+            <p style={{ fontSize: '0.9375rem', color: 'var(--text-sub)', lineHeight: 1.8, margin: '16px 0 0' }}><strong>Аналитические cookie:</strong></p>
             <Table rows={[...ANALYTICS_COOKIES]} />
             <P>
               Рекламные и маркетинговые cookie-файлы на сайте <strong>не используются</strong>.

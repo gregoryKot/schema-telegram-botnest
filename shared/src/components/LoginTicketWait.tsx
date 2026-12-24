@@ -25,13 +25,13 @@ import {
 import { OutArrow } from './OutArrow';
 
 const SUB: React.CSSProperties = {
-  fontSize: 14,
+  fontSize: '0.875rem',
   color: 'var(--text-sub)',
   lineHeight: 1.6,
 };
 
 const LINK: React.CSSProperties = {
-  fontSize: 15,
+  fontSize: '0.9375rem',
   fontWeight: 600,
   color: 'var(--accent)',
   textDecoration: 'none',
@@ -106,7 +106,7 @@ function WaitingCode({
       </div>
       <div
         style={{
-          fontSize: 28,
+          fontSize: '1.75rem',
           fontWeight: 700,
           letterSpacing: 2,
           margin: '12px 0',

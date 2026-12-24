@@ -100,7 +100,7 @@ export function TelegramIcon() {
 
 export function VkIcon() {
   return (
-  <div style={{ ...iconBox, background: '#0077FF', color: 'white', fontSize: 14, fontWeight: 600 }}>
+  <div style={{ ...iconBox, background: '#0077FF', color: 'white', fontSize: '0.875rem', fontWeight: 600 }}>
     VK
   </div>
   );
@@ -108,7 +108,7 @@ export function VkIcon() {
 
 export function YandexIcon() {
   return (
-  <div style={{ ...iconBox, background: '#FC3F1D', color: 'white', fontSize: 18, fontWeight: 600 }}>
+  <div style={{ ...iconBox, background: '#FC3F1D', color: 'white', fontSize: '1.125rem', fontWeight: 600 }}>
     Я
   </div>
   );
@@ -116,7 +116,7 @@ export function YandexIcon() {
 
 export function MaxIcon() {
   return (
-  <div style={{ ...iconBox, fontSize: 13, fontWeight: 700 }}>
+  <div style={{ ...iconBox, fontSize: '0.8125rem', fontWeight: 700 }}>
     MAX
   </div>
   );

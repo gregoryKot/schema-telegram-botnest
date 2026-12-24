@@ -39,7 +39,7 @@ export function useSaveFeedback({
     }
   };
   const feedback = error
-    ? <p role="alert" style={{ fontSize: 13, color: 'var(--accent-red)', margin: '8px 0 0' }}>{error}</p>
-    : saved ? <p style={{ fontSize: 13, color: 'var(--accent-green)', margin: '8px 0 0' }}>{savedText}</p> : null;
+    ? <p role="alert" style={{ fontSize: '0.8125rem', color: 'var(--accent-red)', margin: '8px 0 0' }}>{error}</p>
+    : saved ? <p style={{ fontSize: '0.8125rem', color: 'var(--accent-green)', margin: '8px 0 0' }}>{savedText}</p> : null;
   return { guard, feedback };
 }

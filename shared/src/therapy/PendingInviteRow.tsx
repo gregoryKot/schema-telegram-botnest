@@ -10,7 +10,7 @@ import { formatMoment } from '../utils/dateText';
 // до какого дня он действует, копирование кода и ссылки, отзыв с
 // подтверждением прямо в строке — отозванный код перестаёт работать, и
 // случайный тап по нему не должен ломать приглашение, отправленное клиенту.
-const muted = { fontSize: 12, color: 'var(--text-sub)' } as const;
+const muted = { fontSize: '0.75rem', color: 'var(--text-sub)' } as const;
 const quiet = 'ds-btn ds-btn--sm ds-btn--secondary'; // кнопки — ds-btn сайта, не своя плашка
 const failedStyle = { ...muted, color: 'var(--accent-red)', marginTop: 6 };
 
@@ -44,12 +44,16 @@ export function PendingInviteRow({
         borderTop: '1px solid rgba(var(--fg-rgb),0.08)',
       }}
     >
-      <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text)' }}>
+      <div
+        style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)' }}
+      >
         {invite.alias ?? 'Приглашение без имени'}
       </div>
       <div style={{ ...muted, marginTop: 2 }}>
         {invite.attachToId != null && 'Офлайн-карточка · '}
-        <code style={{ ...inviteCodeStyle, fontSize: 13 }}>{invite.code}</code>
+        <code style={{ ...inviteCodeStyle, fontSize: '0.8125rem' }}>
+          {invite.code}
+        </code>
         {' · '}
         {inviteExpiryLabel(invite.expiresAt)}
       </div>

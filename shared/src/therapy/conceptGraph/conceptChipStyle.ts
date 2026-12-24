@@ -23,7 +23,7 @@ export function conceptChipStyle(
     background: active ? colorMix(color, 22) : 'rgba(var(--fg-rgb),0.05)',
     boxShadow: active ? `inset 0 0 0 1.5px ${colorMix(color, 60)}` : 'none',
     color: active ? 'var(--text)' : 'var(--text-sub)',
-    fontSize: 12,
+    fontSize: '0.75rem',
     fontWeight: active ? 600 : 400,
     transition: 'all 0.15s ease',
   };
