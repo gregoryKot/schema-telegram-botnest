@@ -60,9 +60,11 @@ describe('regionFromTimeZone', () => {
     ['Asia/Ashgabat', 'RU'],
     ['Asia/Yerevan', 'RU'],
     ['Asia/Baku', 'RU'],
-    // Не СНГ — валюта по-прежнему по части света.
-    ['Asia/Tbilisi', 'INTL'],
-    ['Europe/Kyiv', 'EU'],
+    ['Asia/Tbilisi', 'RU'],
+    ['Europe/Kyiv', 'RU'],
+    ['Europe/Kiev', 'RU'],
+    // Контроль: соседи не из списка — валюта по части света.
+    ['Asia/Ulaanbaatar', 'INTL'],
     ['Europe/Chisinau', 'EU'],
     ['Atlantic/Canary', 'EU'],
     ['America/New_York', 'INTL'],

@@ -130,12 +130,12 @@ describe('BookingPicker — явный выбор валюты при поясе
     mockTz.mockReturnValue([tz, vi.fn()]);
     render(<BookingPicker />);
     await screen.findByText(localTimeLabel(SLOT.startsAt, tz));
-    expect(screen.queryByText('Я не в России и не в СНГ — показать цену')).toBeNull();
+    expect(screen.queryByText('Показать цену в другой валюте')).toBeNull();
   });
 
   it('UTC: по умолчанию рубли; выбор евро меняет цену', async () => {
     await openSessionForm('UTC');
-    expect(screen.getByText('Я не в России и не в СНГ — показать цену')).toBeTruthy();
+    expect(screen.getByText('Показать цену в другой валюте')).toBeTruthy();
     expect(screen.getByRole('button', { name: (n) => flat(n) === `Сессия · ${flat(RUB_4000)}` })).toBeTruthy();
     expect(screen.getByText((t) => flat(t) === `Сессия – ${flat(RUB_4000)}. Об оплате договоримся после записи.`)).toBeTruthy();
 
