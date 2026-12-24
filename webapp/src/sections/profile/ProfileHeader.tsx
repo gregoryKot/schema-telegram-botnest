@@ -16,7 +16,7 @@ export function ProfileHeader({ displayName, totalDays, onCustomize }: Props) {
     <div className="pp-block pp-block--head cpf-block"><div className="cpf-head">
       <Avatar initials={avatarInitial(name)} className="cpf-avatar" />
       <div className="cpf-head-text">
-        <h1 className="ds-h1">Мой <i>профиль</i></h1>
+        <div className="ds-eyebrow">Кабинет</div><h1 className="ds-h1">Мой <i>профиль</i></h1>
         {(name || totalDays > 0) && (
           <div className="ds-sub cpf-head-sub">
             {name && <span className="cpf-head-name">{name}</span>}{name && totalDays > 0 ? ' · ' : ''}
