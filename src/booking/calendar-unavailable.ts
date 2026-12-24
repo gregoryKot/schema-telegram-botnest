@@ -3,9 +3,7 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { BUSY_TTL_MS } from './caldav-busy-cache';
 import type { CalDavHealthSnapshot } from './caldav-health';
-
-/** Машинный код в `reason` тела 503; фронт сверяет его в shared/src/booking/calendarUnavailable.ts. */
-export const CALENDAR_UNAVAILABLE = 'CALENDAR_UNAVAILABLE';
+import { CALENDAR_UNAVAILABLE } from '../../shared/src/booking/calendarUnavailable';
 
 /** Порог свежести: кэш занятости перечитывает календарь раз в BUSY_TTL_MS, поэтому
  * удачное чтение старше двух TTL значит, что новых удачных чтений не было. */

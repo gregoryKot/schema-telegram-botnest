@@ -8,11 +8,9 @@ import {
   canonicalQuery,
   computeSignature,
   EMPTY_SHA256,
-  sha256Hex,
-  signRequest,
   toAmzDate,
-  uriEncode,
-} from './s3-sigv4';
+} from '../../deploy/s3-sign.cjs';
+import { sha256Hex, signRequest, uriEncode } from './s3-sigv4';
 
 interface Suite {
   credentials: {
