@@ -26,4 +26,16 @@ describe('filterWorkGroups', () => {
     expect(r[0].options.map((o) => o.refId)).toEqual(['a']);
     expect(filterWorkGroups(groups, 'нет такого')).toEqual([]);
   });
+  it('слово терапевта находит технику, в названии которой его нет', () => {
+    const imagery = {
+      kind: 'technique' as const,
+      refId: 'imagery_rescripting',
+      name: 'Рескриптинг в воображении',
+    };
+    const r = filterWorkGroups(
+      [{ title: 'Техники', options: [imagery, groups[0].options[1]] }],
+      'имагинация',
+    );
+    expect(r[0].options).toEqual([imagery]);
+  });
 });

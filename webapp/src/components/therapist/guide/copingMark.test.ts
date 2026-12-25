@@ -33,6 +33,7 @@ describe('«Про клиента» на копинге', () => {
       saveConceptualization: vi.fn().mockRejectedValueOnce({ status: 409 }).mockResolvedValueOnce(fresh),
     };
     await expect(applyCopingRemote(api, 7, cell, { kind: 'mark', note: '' }, concept())).resolves.toBe(fresh);
+    expect(api.getConceptualization).toHaveBeenCalledWith(7, { fresh: true }); // мимо кэша GET
     expect(api.saveConceptualization.mock.calls[1][1]).toMatchObject({ baseVersion: '2026-11-20T11:00:00.000Z' });
     expect(api.saveConceptualization.mock.calls[1][1]).not.toHaveProperty('schemaIds');
     api.saveConceptualization.mockRejectedValueOnce({ status: 500 });

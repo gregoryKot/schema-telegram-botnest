@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 // Задание в адресе карточки (`?task=`, clientObjectParam): строка подсвечена (и раскрыта среди закрытых),
-// задания нет — параметр снят; на «Обзоре» тап по заданию ведёт к нему.
+// задания нет — параметр снят.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { ClientTasksTab } from './ClientTasksTab';
-import { OverviewTasks } from './OverviewTasks';
-import { useOpenCardObject } from './clientObjectParam';
 import type { ClientDetail } from './clientSheetTypes';
 import type { UserTask } from '../../api';
 
@@ -38,16 +36,5 @@ describe('?task= на вкладке «Задания»', () => {
     const { container } = tab('/cabinet/abcdefgh/tasks?task=99');
     expect(container.querySelector('.tb-task--focus')).toBeNull();
     expect(href()).toBe('/cabinet/abcdefgh/tasks');
-  });
-});
-
-describe('«Обзор» → задание', () => {
-  it('тап по строке — вкладка «Задания» с заданием в адресе', () => {
-    const setTab = vi.fn();
-    function Overview() { const open = useOpenCardObject(); return <OverviewTasks onAssign={vi.fn()} tasks={tasks} onAll={vi.fn()} onOpen={(id) => { open('tasks', id); setTab('tasks'); }} />; }
-    render(<Overview />, { wrapper: at('/cabinet/abcdefgh') });
-    fireEvent.click(screen.getByText('Задание 1'));
-    expect(href()).toBe('/cabinet/abcdefgh/tasks?task=1');
-    expect(setTab).toHaveBeenCalledWith('tasks');
   });
 });

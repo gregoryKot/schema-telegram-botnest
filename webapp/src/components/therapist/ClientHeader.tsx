@@ -12,13 +12,14 @@ import { removeClientConfirmCopy } from '../../../../shared/src/therapy/removeCl
 import { clientNameClass } from './clientNameFit';
 import { ClientHeaderMeeting, ClientMeetingEditor } from './ClientHeaderMeeting';
 import { clientMenuItems } from './clientHeaderMenu';
+import { useScreenShare } from '../appShell/screenShareMode';
 import { useMemoOpen } from './clientMemoOpen';
 import '../../styles/therapist-card.css';
 
 interface Props { selectedClient: TherapyClientSummary; detail: ClientDetail; switchView: (v: 'list' | 'client') => void }
 
-// Шапка карточки клиента (#1840, П3): ссылка назад, eyebrow «Встреча · дата · через сколько» со ссылкой «Изменить» (под
-// строкой раскрывается редактор), имя serif, подпись (в т. ч. дни встреч); справа «+ Заметка» (залитая), «+ Задание» и «⋯»
+// Шапка карточки клиента (#1840, П3): ссылка назад, eyebrow «Сегодня в 18:00» — он же кнопка (под строкой
+// раскрывается редактор встреч), имя serif, метка «офлайн»; справа «+ Заметка» (залитая), «+ Задание» и «⋯»
 // (редкие действия, переименовать, удалить). На телефоне действия — строкой под именем, «⋯» — в углу у «← Все клиенты».
 export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const {
@@ -32,6 +33,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const [editorFor, setEditorFor] = useState<UserId | null>(null); // раскрыт у этого клиента: смена клиента сворачивает
   const editing = editorFor === selectedClient.urlCode;
   const [memoOpen, openMemo] = useMemoOpen(selectedClient, detail);
+  const sharing = useScreenShare(); // при показе заметку «О клиенте» не раскрывают
   const startRename = () => { setRenamingAlias(true); setAliasInput(selectedClient.clientAlias ?? selectedClient.name ?? ''); };
 
   return (
@@ -58,7 +60,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
           <ClientQuickActions detail={detail} />
           <div className="tk-more">
             <RenameDeleteMenu label="Действия с карточкой" deleteLabel="Удалить клиента" onRename={startRename} onDelete={requestDeleteClient} deleteBusy={deleteLoading}
-              extraItems={clientMenuItems(selectedClient, detail, { open: memoOpen, openMemo })} />
+              extraItems={clientMenuItems(selectedClient, detail, { open: memoOpen || sharing, openMemo })} />
           </div>
         </div>
       </div>

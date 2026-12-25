@@ -12,6 +12,8 @@ import type { PaletteInput } from './paletteRows';
 export const GUIDE_GROUP = 'Справочник';
 /** Сколько листов справочника видно по запросу. */
 export const GUIDE_SHOWN = 6;
+/** Лист о суицидальном риске — выше любой другой строки палитры. */
+const RISK_SCORE = ROW_SCORE.starts + 1;
 
 interface Leaf { item: ReferenceItem; section: string; title: string; snippet?: string }
 
@@ -40,7 +42,7 @@ export function guideRows({ guide, query, run }: PaletteInput): { row: CmdRow; s
   if (hits.length > 0) {
     // Название не совпало (нашлось в тексте листа) — наименьший вес, порядок справочника сохраняется.
     return hits.slice(0, GUIDE_SHOWN)
-      .map((hit) => ({ row: guideRow(hit, run), score: Math.max(leafScore(hit.item, query), ROW_SCORE.text) }));
+      .map((hit) => ({ row: guideRow(hit, run), score: hit.risk ? RISK_SCORE : Math.max(leafScore(hit.item, query), hit.phrase ? ROW_SCORE.contains : ROW_SCORE.text) }));
   }
   return referenceLeaves(guide.ref)
     .map((leaf) => ({ row: guideRow(leaf, run), score: leafScore(leaf.item, query) }))

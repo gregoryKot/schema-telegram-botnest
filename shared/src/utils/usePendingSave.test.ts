@@ -96,6 +96,83 @@ describe('createPendingSave', () => {
 });
 
 describe('usePendingSave', () => {
+  it('serial: таймер ждёт ответа прошлой записи; уход не ждёт', async () => {
+    const answers: (() => void)[] = [];
+    const send = vi.fn(() => new Promise<void>((r) => answers.push(r)));
+    const saver = createPendingSave<number, string>(() => ({
+      delayMs: 700,
+      send,
+      onLeaveError: vi.fn(),
+      serial: true,
+    }));
+    saver.schedule(1, 'а');
+    vi.advanceTimersByTime(700);
+    saver.schedule(1, 'аб');
+    vi.advanceTimersByTime(5000);
+    expect(send).toHaveBeenCalledTimes(1);
+    answers[0]();
+    await vi.advanceTimersByTimeAsync(700);
+    expect(send).toHaveBeenLastCalledWith(1, 'аб', { leaving: false });
+    saver.schedule(1, 'абв');
+    saver.leave();
+    expect(send).toHaveBeenLastCalledWith(1, 'абв', { leaving: true });
+  });
+
+  it('serial: прошлая запись оборвалась уходом — ждущую забирает досылка, а не обычный запрос', async () => {
+    let abort = () => {};
+    const send = vi.fn(
+      () =>
+        new Promise<void>((r) => {
+          abort = r;
+        }),
+    );
+    const saver = createPendingSave<number, string>(() => ({
+      delayMs: 700,
+      send,
+      onLeaveError: vi.fn(),
+      serial: true,
+    }));
+    saver.schedule(1, 'а');
+    vi.advanceTimersByTime(700);
+    saver.schedule(1, 'аб');
+    vi.advanceTimersByTime(5000);
+    abort();
+    await vi.advanceTimersByTimeAsync(0);
+    saver.leave();
+    expect(send.mock.calls.slice(1)).toEqual([[1, 'аб', { leaving: true }]]);
+  });
+
+  it('serial: запись другого ключа чужого ответа не ждёт', () => {
+    const send = vi.fn(() => new Promise<void>(() => undefined));
+    const saver = createPendingSave<number, string>(() => ({
+      delayMs: 700,
+      send,
+      onLeaveError: vi.fn(),
+      serial: true,
+    }));
+    saver.schedule(1, 'а');
+    vi.advanceTimersByTime(700);
+    saver.schedule(2, 'б');
+    vi.advanceTimersByTime(700);
+    expect(send).toHaveBeenLastCalledWith(2, 'б', { leaving: false });
+  });
+
+  it('amend меняет тело ждущей записи своего ключа, срок и чужой ключ не трогает', () => {
+    const send = vi.fn();
+    const saver = createPendingSave<number, string>(() => ({
+      delayMs: 700,
+      send,
+      onLeaveError: vi.fn(),
+    }));
+    saver.amend(1, 'некому');
+    saver.schedule(1, 'а');
+    vi.advanceTimersByTime(600);
+    saver.amend(2, 'чужое');
+    saver.amend(1, 'б');
+    vi.advanceTimersByTime(100);
+    expect(send.mock.calls).toEqual([[1, 'б', { leaving: false }]]);
+  });
+
   it('pagehide досылает ожидающее как уход', () => {
     const { result } = renderHook(() => usePendingSave(options()));
     act(() => result.current.schedule(1, 'а'));

@@ -51,13 +51,13 @@ describe('пустые вкладки карточки клиента: знак 
 });
 
 describe('шапка карточки клиента', () => {
-  it('рендерится: имя, «офлайн», «Встреча» с датой и вкладки; картинок в шапке нет', () => {
+  it('рендерится: имя, «офлайн», дата встречи и вкладки; картинок в шапке нет', () => {
     const client = { ...offline, nextSession: '2099-11-11T09:00', meetingDays: [3] } as unknown as TherapyClientSummary;
     const detail = makeClientDetail({ clientTab: 'mode_map' });
     const { container } = render(<MemoryRouter><ClientHeader selectedClient={client} detail={detail} switchView={vi.fn()} /></MemoryRouter>);
     expect(screen.getByRole('heading', { level: 1, name: 'Анна' })).toBeTruthy();
     expect(screen.getByText('офлайн')).toBeTruthy();
-    expect(container.querySelector('.ds-eyebrow')!.textContent).toMatch(/^Встреча · .*11 ноя/);
+    expect(container.querySelector('.ds-eyebrow')!.textContent).toMatch(/11 ноя.* в 09:00$/);
     expect(screen.getByRole('tab', { name: 'Графические карты' }).getAttribute('aria-selected')).toBe('true');
     expect(container.querySelector('.tk-head svg.pp-art')).toBeNull();
   });
