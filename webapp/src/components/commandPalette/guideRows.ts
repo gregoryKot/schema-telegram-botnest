@@ -42,7 +42,7 @@ export function guideRows({ guide, query, run }: PaletteInput): { row: CmdRow; s
   if (hits.length > 0) {
     // Название не совпало (нашлось в тексте листа) — наименьший вес, порядок справочника сохраняется.
     return hits.slice(0, GUIDE_SHOWN)
-      .map((hit) => ({ row: guideRow(hit, run), score: hit.risk ? RISK_SCORE : Math.max(leafScore(hit.item, query), ROW_SCORE.text) }));
+      .map((hit) => ({ row: guideRow(hit, run), score: hit.risk ? RISK_SCORE : Math.max(leafScore(hit.item, query), hit.phrase ? ROW_SCORE.contains : ROW_SCORE.text) }));
   }
   return referenceLeaves(guide.ref)
     .map((leaf) => ({ row: guideRow(leaf, run), score: leafScore(leaf.item, query) }))
