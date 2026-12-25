@@ -1,15 +1,13 @@
 import type { TherapyClientSummary } from '../../api';
-import { clientHeaderMeta } from './clientHeaderMeta';
 import { isVirtualClient } from './clientSheetHelpers';
 import { BrandMark } from '../art/BrandMark';
 
-/** Строка-подпись под именем: «офлайн» — тихий текст со знаком продукта без плашки (r1), мета (дни встреч, срок…) — строкой. Встреча — eyebrow над именем. */
+/** Под именем — только «офлайн» у клиента без аккаунта: тихий текст со знаком продукта без плашки (r1). */
 export function ClientHeaderBadges({ client }: { client: TherapyClientSummary }) {
-  const meta = clientHeaderMeta(client);
+  if (!isVirtualClient(client)) return null;
   return (
     <div className="tk-badges">
-      {isVirtualClient(client) && <span className="tk-offline"><BrandMark size={20} simple bare />офлайн</span>}
-      {meta && <span className="tk-meta">{meta}</span>}
+      <span className="tk-offline"><BrandMark size={20} simple bare />офлайн</span>
     </div>
   );
 }

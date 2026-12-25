@@ -5,7 +5,6 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import type { ModeMapNode } from '../../../api';
 import type { SessionWorkItem } from '../../../../../shared/src/therapy/sessionWork/types';
 import { TECHNIQUE_WORK } from '../../../../../shared/src/therapy/sessionWork/fields';
-import { workSummary } from '../../../../../shared/src/therapy/sessionWork/workSummary';
 import { NodeGuideLink } from '../../modeMap/NodeGuideLink';
 import { NoteCard } from '../NoteCard';
 import { buildNoteItems } from '../notesModel';
@@ -40,11 +39,6 @@ describe('имена во вкладках карточки клиента — �
     expect(screen.getAllByRole('button')).toHaveLength(4); // + потребность
     expect(screen.getByText('Мой режим').closest('button')).toBeNull();
     expect(screen.getByText('Своё дело').closest('button')).toBeNull();
-  });
-
-  it('сводка «Что было сделано» несёт id техники для ссылки', () => {
-    const { done } = workSummary([{ day: '2026-11-01', rows: [{ source: 'work', day: '2026-11-01', noteId: 1, item: work({ kind: 'technique', refId: TECHNIQUE, customName: undefined }) }] }]);
-    expect(done[0]).toMatchObject({ kind: 'technique', refId: TECHNIQUE });
   });
 
   it('YSQ: имя схемы в таблице и в строках «Было → стало»', () => {

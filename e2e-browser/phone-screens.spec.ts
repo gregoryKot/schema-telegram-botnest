@@ -67,7 +67,7 @@ const CABINET = [
     title: '«Обзор» клиента',
     shot: 'therapist-client',
     path: CARD,
-    ready: (p: Page) => p.getByText(/^Встречи/).first(),
+    ready: (p: Page) => p.getByRole('button', { name: 'Указать встречу' }),
   },
   {
     title: '«Графические карты»',

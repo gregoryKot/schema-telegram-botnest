@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// «Встречи» в шапке: eyebrow с датой и относительным временем, «Изменить» раскрывает под строкой один редактор, «Готово»
+// «Встречи» в шапке: eyebrow «Сегодня в 18:00» — кнопка, раскрывающая под строкой один редактор, «Готово»
 // сворачивает; смена клиента сворачивает; «⋯» несёт редкие действия.
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, within } from '@testing-library/react';
@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ClientHeader } from './ClientHeader';
 import type { TherapyClientSummary } from '../../api';
 import { makeClientDetail } from './clientDetail.test-helpers';
-import { meetingDaysPhrase } from './meetingDaysPhrase';
+import { meetingEyebrow } from './clientMeetingsModel';
 import { todayStr } from '../../utils/format';
 
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 11, 3, 12, 0, 0)); });
@@ -19,58 +19,58 @@ const renderHeader = (c: TherapyClientSummary, over = {}) =>
   render(<MemoryRouter><ClientHeader selectedClient={c} detail={makeClientDetail(over)} switchView={vi.fn()} /></MemoryRouter>);
 const eyebrow = (container: HTMLElement) => container.querySelector('.tk-eyebrow') as HTMLElement;
 
-describe('meetingDaysPhrase', () => {
-  it('один день — «по субботам», несколько — короткие имена в порядке недели', () => {
-    expect(meetingDaysPhrase([6])).toBe('по субботам');
-    expect(meetingDaysPhrase([0])).toBe('по воскресеньям');
-    expect(meetingDaysPhrase([5, 2])).toBe('по вт и пт');
-    expect(meetingDaysPhrase([5, 3, 1])).toBe('по пн, ср и пт');
-    expect(meetingDaysPhrase([])).toBe('');
-    expect(meetingDaysPhrase(undefined)).toBe('');
-  });
-});
-
 describe('eyebrow встречи', () => {
-  it('дата и относительное время; «Изменить» раскрывает редактор под строкой, «Готово» сворачивает', () => {
+  it('сегодня, завтра и дальше — словами; без времени — только день', () => {
+    expect(meetingEyebrow('2026-12-03T18:00', '2026-12-03')).toBe('Сегодня в 18:00');
+    expect(meetingEyebrow('2026-12-04T07:00', '2026-12-03')).toBe('Завтра в 07:00');
+    expect(meetingEyebrow('2026-12-05T07:00', '2026-12-03')).toBe('Сб, 5 дек в 07:00');
+    expect(meetingEyebrow('2026-12-05', '2026-12-03')).toBe('Сб, 5 дек');
+  });
+
+  it('eyebrow — сам кнопка: раскрывает редактор под строкой, «Готово» сворачивает; «Изменить» отдельно нет', () => {
     const { container } = renderHeader(client({ nextSession: '2026-12-05T07:00' }));
     expect(todayStr()).toBe('2026-12-03');
-    expect(eyebrow(container).textContent).toBe('Встреча · Сб, 5 дек · 07:00послезавтраИзменить');
+    expect(eyebrow(container).textContent).toBe('Сб, 5 дек в 07:00');
     expect(container.querySelector('.tk-meet-editor')).toBeNull();
-    fireEvent.click(within(eyebrow(container)).getByRole('button', { name: 'Изменить' }));
+    const button = within(eyebrow(container)).getByRole('button', { name: 'Сб, 5 дек в 07:00' });
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
     const editor = container.querySelector('.tk-meet-editor') as HTMLElement;
     expect(within(editor).getAllByText(/Следующая сессия|Дни встреч|Начало терапии/).length).toBe(3);
-    expect(within(eyebrow(container)).queryByRole('button', { name: 'Изменить' })).toBeNull();
     fireEvent.click(within(editor).getByRole('button', { name: 'Готово' }));
     expect(container.querySelector('.tk-meet-editor')).toBeNull();
-    expect(within(eyebrow(container)).getByRole('button', { name: 'Изменить' })).toBeTruthy();
+    expect(button.getAttribute('aria-expanded')).toBe('false');
   });
 
-  it('встречи не настроены — «Указать» раскрывает редактор с открытой датой сессии', () => {
+  it('встречи не настроены — «Указать встречу» раскрывает редактор с открытой датой сессии', () => {
     const setEditingNextSession = vi.fn();
     const setLocalNextSession = vi.fn();
     const { container } = renderHeader(client(), { setEditingNextSession, setLocalNextSession });
-    expect(eyebrow(container).textContent).toBe('Встречи не настроеныУказать');
-    fireEvent.click(screen.getByRole('button', { name: 'Указать' }));
+    expect(eyebrow(container).textContent).toBe('Указать встречу');
+    fireEvent.click(screen.getByRole('button', { name: 'Указать встречу' }));
     expect(setEditingNextSession).toHaveBeenCalledWith(true);
     expect(setLocalNextSession).toHaveBeenCalledWith('');
     expect(container.querySelector('.tk-meet-editor')).not.toBeNull();
   });
 
-  it('даты нет, задано только начало терапии — «Встречи · Изменить» без выдуманной даты', () => {
-    const { container } = renderHeader(client({ therapyStartDate: '2026-01-10' }));
-    expect(eyebrow(container).textContent).toBe('ВстречиИзменить');
+  it('задано только начало терапии — «Указать встречу» без выдуманной даты, редактор без открытого поля', () => {
+    const setEditingNextSession = vi.fn();
+    const { container } = renderHeader(client({ therapyStartDate: '2026-01-10' }), { setEditingNextSession });
+    fireEvent.click(screen.getByRole('button', { name: 'Указать встречу' }));
+    expect(setEditingNextSession).not.toHaveBeenCalled();
+    expect(container.querySelector('.tk-meet-editor')).not.toBeNull();
   });
 
-  it('дни встреч без даты — встреча на ближайший такой день, дни — в подписи под именем', () => {
+  it('дни встреч без даты — ближайший такой день; под именем строки нет', () => {
     const { container } = renderHeader(client({ meetingDays: [6] }));
-    expect(eyebrow(container).textContent).toBe('Встреча · Сб, 5 декпослезавтраИзменить');
-    expect(container.querySelector('.tk-meta')!.textContent).toBe('в приложении · по субботам');
+    expect(eyebrow(container).textContent).toBe('Сб, 5 дек');
+    expect(container.querySelector('.tk-badges')).toBeNull();
   });
 
   it('смена клиента сворачивает редактор', () => {
     const detail = makeClientDetail();
     const { container, rerender } = render(<MemoryRouter><ClientHeader selectedClient={client({ meetingDays: [6] })} detail={detail} switchView={vi.fn()} /></MemoryRouter>);
-    fireEvent.click(screen.getByRole('button', { name: 'Изменить' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Сб, 5 дек' }));
     expect(container.querySelector('.tk-meet-editor')).not.toBeNull();
     rerender(<MemoryRouter><ClientHeader selectedClient={client({ telegramId: 8, urlCode: 'aaaaaaaj', meetingDays: [6] })} detail={detail} switchView={vi.fn()} /></MemoryRouter>);
     expect(container.querySelector('.tk-meet-editor')).toBeNull();

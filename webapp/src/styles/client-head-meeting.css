@@ -1,14 +1,11 @@
-/* Eyebrow встречи в шапке карточки клиента и редактор под ней. Вся строка — один шрифт и тон eyebrow; «Изменить» —
-   тем же кеглем, отличается линией под словом. Ссылка — тап-цель 44, без роста строки. */
-.tk-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: var(--fs-caption); }
-/* Давность и ссылка переносятся вместе; точка-разделитель стоит в конце первой части, а не в начале строки. */
-.tk-eyebrow-tail { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
-.tk-eyebrow:has(.tk-eyebrow-rel) > :first-child::after { content: ' ·'; }
+/* Eyebrow встречи в шапке карточки клиента — сам кнопка редактора под ней: шрифт и тон eyebrow, тап-цель 44 без роста
+   строки. «Готово» редактора — тихая ссылка. */
+.tk-eyebrow { font-size: var(--fs-caption); }
 .tk-eyebrow .tk-eyebrow-link, .tk-meet-editor .tk-eyebrow-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -14px; text-underline-offset: 3px; }
-.tk-eyebrow .tk-eyebrow-link { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-decoration: underline 1px color-mix(in srgb, currentColor 45%, transparent); }
+.tk-eyebrow .tk-eyebrow-link { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left; white-space: normal; }
+.tk-eyebrow .tk-eyebrow-link:focus-visible { text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) { .tk-eyebrow .tk-eyebrow-link:hover { color: inherit; text-decoration: underline; } }
 .tk-meet-editor .tk-eyebrow-link { color: var(--text-sub); font-size: var(--fs-small); }
-.tk-eyebrow .tk-eyebrow-link:focus-visible { text-decoration-color: currentColor; }
-@media (hover: hover) and (pointer: fine) { .tk-eyebrow .tk-eyebrow-link:hover { text-decoration-color: currentColor; } }
 .tk-meet-editor .tk-eyebrow-link:focus-visible { color: var(--text); text-decoration: underline; }
 @media (hover: hover) and (pointer: fine) { .tk-meet-editor .tk-eyebrow-link:hover { color: var(--text); text-decoration: underline; } }
 .tk-meet-editor { max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
@@ -25,4 +22,3 @@
 .tk-fields > .ds-input:focus { border-bottom-color: var(--accent); }
 .tk-meet-row--edit .tk-edit-actions { align-items: center; gap: 16px; margin-top: 14px; }
 .tk-meet-row--edit .tk-days { margin-top: 10px; }
-.tk-offline + .tk-meta::before { content: '· '; }

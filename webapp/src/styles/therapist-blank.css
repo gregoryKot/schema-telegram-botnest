@@ -2,7 +2,7 @@
    Сетка, заголовок раздела и тихая строка — в therapist-concept.css (.tcp-blank*). */
 /* Страница вкладки «бланка» («Обзор» — tk-ov, «Задания» и «Сессии» — tk-tab): колонка кабинета и отступ от полосы вкладок. */
 .ds-page.tk-ov, .ds-page.tk-tab { max-width: var(--tk-max); }
-.tk-ov > .tcp-blank, .tk-tab > .tcp-blank { margin-top: 16px; } /* вместе с gap страницы — ~28px от полосы вкладок или строки статуса */
+.tk-tab > .tcp-blank { margin-top: 16px; } /* вместе с gap страницы — ~28px от полосы вкладок */
 .tcp-blank.tcp-blank--lead { display: flex; flex-wrap: wrap; gap: 32px 56px; } /* 1.5fr/1fr, переносится по ширине колонки */
 .tcp-blank--lead > :first-child { flex: 3 1 380px; min-width: 0; }
 .tcp-blank--lead > :last-child { flex: 2 1 280px; min-width: 0; }
@@ -34,7 +34,6 @@
 /* Лист с текстом: мягкая бумага оттенка раздела. */
 .pp-paper.tcp-sheet-text { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 20px 22px 22px; border-radius: var(--r-16); }
 .tcp-sheet-text p { margin: 0; max-width: 52ch; font: 400 var(--fs-heading)/1.45 var(--serif); color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
-.tcp-sheet-text .tcp-sheet-foot { font-size: var(--fs-small); line-height: 1.5; color: color-mix(in srgb, var(--text) 70%, transparent); }
 .tcp-sheet-text > .ds-link { align-self: flex-start; }
 .tcp-blank-more { align-self: flex-start; margin-top: 4px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {

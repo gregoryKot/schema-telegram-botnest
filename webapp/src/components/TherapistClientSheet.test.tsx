@@ -11,9 +11,7 @@ import { render, screen, within, fireEvent, cleanup, waitFor, act } from '@testi
 import { MemoryRouter } from 'react-router-dom';
 import { TherapistClientSheet } from './TherapistClientSheet';
 import type { TherapyClientSummary } from '../api';
-import { todayCalendarDate } from '../../../shared/src/utils/calendarDate';
 import { todayStr } from '../utils/format';
-import { forEachTimeZone } from '../../../shared/src/utils/timeZone.test-helpers';
 
 vi.mock('../api', () => ({
   api: {
@@ -191,50 +189,15 @@ describe('TherapistClientSheet — открытие карточки клиен�
     expect(screen.getByText('Обзор')).toBeTruthy();
   });
 
-  it('пустая карточка (без концептуализации/заметок/дневника) во вкладке «Обзор» ведёт кнопкой «Заполнить концептуализацию»', async () => {
+  it('пустая карточка (без концептуализации/заметок/дневника) во вкладке «Обзор» — «Первая сессия» с кнопкой «Записать запрос»', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна' })]);
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
 
-    await screen.findByRole('button', { name: 'Заполнить концептуализацию' });
+    await screen.findByRole('button', { name: 'Записать запрос' });
   });
 
-  // РЕГРЕССИЯ (TZ-класс, инцидент 2026-09-17, QA 2026-10-26): бейдж
-  // «активность сегодня» сравнивал `lastActiveDate` с «сегодня» терапевта —
-  // сначала местным, потом UTC; оба не день клиента. Теперь его отдаёт сервер
-  // по календарю клиента (daysSinceActive === 0), и от зоны терапевта бейдж не
-  // зависит. Моменты фиксированы там, где зоны расходятся с UTC. Список клиентов грузится
-  // асинхронно, поэтому загрузка идёт под текущей зоной процесса, а сама
-  // проверка по зонам — синхронный клик (открыть карточку → назад → снова
-  // открыть), чтобы момент смены TZ совпадал с моментом рендера бейджа.
-  it('бейдж «активность сегодня» — по календарю клиента, в любой зоне терапевта', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    try {
-      for (const moment of ['2026-09-18T23:30:00Z', '2026-09-19T00:30:00Z']) {
-        vi.setSystemTime(new Date(moment));
-        mockApi.getTherapyClients.mockResolvedValue([
-          client({ urlCode: 'aaaaaaah', name: 'Анна', lastActiveDate: todayCalendarDate(), daysSinceActive: 0 }),
-        ]);
-        renderSheet();
-        // Клиент, активный сегодня, попадает и в дашборд «Активны сегодня»,
-        // и в обычный список — оба клика открывают ту же карточку.
-        await screen.findAllByText('Анна');
-
-        forEachTimeZone(() => {
-          vi.setSystemTime(new Date(moment));
-          const [row] = screen.getAllByText('Анна');
-          fireEvent.click(row);
-          expect(document.querySelector('.tk-meta')?.textContent).toContain('активность сегодня');
-          fireEvent.click(screen.getByText('← Все клиенты'));
-        });
-
-        cleanup();
-      }
-    } finally {
-      vi.useRealTimers();
-    }
-  });
 });
 
 describe('TherapistClientSheet — вкладка «Записи клиента»', () => {
@@ -499,9 +462,12 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
   });
 });
 
-describe('TherapistClientSheet — «Обзор»: индекс в строке статуса из реальных данных, встречи в шапке', () => {
-  it('строка статуса показывает индекс из истории клиента (первый → последний), трекера потребностей на «Обзоре» нет', async () => {
+describe('TherapistClientSheet — «Обзор»: «С тех пор» из реальных данных, встречи в шапке', () => {
+  it('узел «С тех пор» считает направление по истории клиента с даты прошлой сессии — словом, без чисел', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна', todayIndex: 7.4 })]);
+    mockApi.getTherapistNotes.mockResolvedValue({ notes: [
+      { id: 5, therapistId: 1, clientId: 7, date: '2026-07-18', text: 'Заметка', createdAt: '2026-07-18T00:00:00.000Z' },
+    ], total: 1 });
     mockApi.getTherapyClientHistory.mockResolvedValue([
       { date: '2026-07-20', index: 7.4, ratings: { attachment: 8, autonomy: 6 } },
       { date: '2026-07-19', index: 6.0, ratings: {} },
@@ -512,7 +478,8 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
 
-    await screen.findByText('индекс 5,5 → 7,4');
+    await screen.findByText('Стало лучше');
+    expect(screen.queryByText(/5,5|7,4/)).toBeNull();
     expect(screen.queryByText('Привязанность')).toBeNull();
   });
 
@@ -523,9 +490,9 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
-    await screen.findByText('Встречи не настроены');
+    await screen.findByRole('button', { name: 'Указать встречу' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Указать' })); // пустые «Встречи» — eyebrow шапки; «Указать» сразу открывает дату сессии
+    fireEvent.click(screen.getByRole('button', { name: 'Указать встречу' })); // пустые «Встречи» — eyebrow шапки; клик сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     fireEvent.click(screen.getByText('Сохранить'));
@@ -541,9 +508,9 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
-    await screen.findByText('Встречи не настроены');
+    await screen.findByRole('button', { name: 'Указать встречу' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Указать' })); // пустые «Встречи» — eyebrow шапки; «Указать» сразу открывает дату сессии
+    fireEvent.click(screen.getByRole('button', { name: 'Указать встречу' })); // пустые «Встречи» — eyebrow шапки; клик сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.click(screen.getByText('Сохранить'));
 
@@ -555,9 +522,9 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
-    await screen.findByText('Встречи не настроены');
+    await screen.findByRole('button', { name: 'Указать встречу' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Указать' })); // пустые «Встречи» — eyebrow шапки; «Указать» сразу открывает дату сессии
+    fireEvent.click(screen.getByRole('button', { name: 'Указать встречу' })); // пустые «Встречи» — eyebrow шапки; клик сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     expect((screen.getByText('Сохранить') as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByRole('alert').textContent).toMatch(/день встречи/);
@@ -575,9 +542,9 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
-    await screen.findByText('Встречи не настроены');
+    await screen.findByRole('button', { name: 'Указать встречу' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Указать' })); // пустые «Встречи» — eyebrow шапки; «Указать» сразу открывает дату сессии
+    fireEvent.click(screen.getByRole('button', { name: 'Указать встречу' })); // пустые «Встречи» — eyebrow шапки; клик сразу открывает дату сессии
     fireEvent.change(screen.getByLabelText('День сессии'), { target: { value: '2026-08-10' } });
     fireEvent.change(screen.getByLabelText('Время сессии, необязательно'), { target: { value: '10:00' } });
     fireEvent.click(screen.getByText('Сохранить'));
@@ -637,10 +604,14 @@ describe('TherapistClientSheet — насыщенная карточка кли�
     await screen.findByText('Обзор');
   }
 
-  it('«Обзор» показывает цель терапии, активные схемы/режимы и последнюю заметку сессии', async () => {
-    await openAnna();
-    await screen.findByText('Научиться выражать чувства');
-    expect(screen.getByText('Заметка последней сессии')).toBeTruthy();
+  it('«Обзор» показывает режимы, последнюю заметку сессии и запись клиента после неё', async () => {
+    setupRichClient();
+    mockApi.getClientDiary.mockResolvedValue([{ type: 'schema' as const, date: '2026-07-21', schemaIds: ['abandonment'], excerpt: 'Триггернуло на встрече' }]);
+    renderSheet();
+    await screen.findByText('Анна');
+    fireEvent.click(screen.getByText('Анна'));
+    await screen.findByText('Заметка последней сессии');
+    expect(screen.getByRole('list', { name: 'Режимы' }).textContent).toBe('Уязвимый Ребёнок');
     expect(screen.getByText(/Триггернуло на встрече/)).toBeTruthy();
   });
 
