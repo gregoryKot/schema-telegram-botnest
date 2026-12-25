@@ -52,7 +52,6 @@
 }
 .tk-error { font-size: var(--fs-small); color: var(--err); }
 .tk-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; white-space: nowrap; }
-.tk-meta { font-size: var(--fs-small); color: var(--text-sub); white-space: normal; }
 .tk-offline { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--text-sub); }
 /* Действия справа от имени: «+ Заметка» залитая, «+ Задание» — тихая ссылка-действие (.ds-link), «⋯». Тап-цель ≥44. */
 .tk-actions { display: flex; gap: 14px; align-items: center; white-space: nowrap; flex: none; }
@@ -75,11 +74,6 @@
 /* Цель терапии — текст Literata. */
 .pp-block.tk-goal { gap: 0; }
 .tk-goal .ds-link { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; }
-/* «Что было сделано» (свёртка «Обзора»): строка — название слева, «сколько раз · когда» справа; ниже — с чем работали. */
-.tk-done, .tk-done-with { margin: 0; padding: 0; list-style: none; }
-.tk-done-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; padding: 8px 0; }
-.tk-done-row + .tk-done-row { border-top: 1px solid var(--paper-sunk); }
-.tk-done-meta { white-space: nowrap; }
 /* Редактор «Встреч» в шапке — три строки «ключ · значение · тихая ссылка» в одну линию (#2047); под каждой тонкая линия. */
 /* Подписи — --text-sub (L6): --text-faint .ds-label на цветной бумаге «Трекера» 4.29:1. */
 .tk-goal .ds-label { color: var(--text-sub); }

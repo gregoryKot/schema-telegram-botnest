@@ -12,12 +12,14 @@ import { describeCrisisField } from '../../test-support/crisisCardHarness';
 afterEach(() => { cleanup(); localStorage.clear(); });
 
 const clientWith = (memo: string | null) => ({ telegramId: 5, urlCode: 'aaaaaaaf', memo }) as unknown as TherapyClientSummary;
-const fold = () => screen.getByRole('button', { name: /О клиенте/ });
-// Сохранённая заметка без черновика свёрнута: поле появляется после клика по шапке свёртки.
+const line = () => screen.getByRole('button', { name: /О клиенте/ });
+const edit = () => screen.queryByRole('button', { name: 'Изменить' });
+// Сохранённая заметка без черновика — строкой: тап раскрывает текст, «Изменить» даёт поле.
 const setup = (memo: string | null, ok = true) => {
   const saveSessionInfo = vi.fn().mockResolvedValue(ok);
   render(<ClientMemoCard client={clientWith(memo)} detail={{ saveSessionInfo }} open />);
-  if (fold().getAttribute('aria-expanded') === 'false') fireEvent.click(fold());
+  if (line().getAttribute('aria-expanded') === 'false') fireEvent.click(line());
+  const button = edit(); if (button) fireEvent.click(button);
   return { saveSessionInfo, field: screen.getByRole('textbox') as HTMLTextAreaElement };
 };
 
@@ -28,25 +30,38 @@ describe('ClientMemoCard', () => {
     expect(container.innerHTML).toBe('');
     rerender(<ClientMemoCard client={clientWith(null)} detail={detail} open />);
     expect(screen.getByRole('textbox')).toBe(document.activeElement);
-    expect(fold().getAttribute('aria-expanded')).toBe('true');
+    expect(line().getAttribute('aria-expanded')).toBe('true');
   });
 
-  it('свёртка: сохранённая без черновика — закрыта, пустая и с черновиком — открыта', () => {
+  it('сохранённая — одной строкой; тап раскрывает текст, повторный сворачивает; «Изменить» даёт поле с фокусом', () => {
     const detail = { saveSessionInfo: vi.fn() };
     render(<ClientMemoCard client={clientWith('любит рисовать')} detail={detail} open />);
-    expect(fold().getAttribute('aria-expanded')).toBe('false');
+    expect(line().textContent).toBe('любит рисовать');
+    expect(line().getAttribute('aria-label')).toBe('О клиенте: любит рисовать');
+    expect(line().getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('textbox')).toBeNull();
-    expect(fold().querySelector('.tcp-fold-sub')!.textContent).toBe('есть заметка'); // тихая подпись в шапке свёртки
-    fireEvent.click(fold());
+    fireEvent.click(line());
+    expect(screen.getByText('любит рисовать').tagName).toBe('P');
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(line());
+    expect(screen.queryByText('любит рисовать', { selector: 'p' })).toBeNull();
+    fireEvent.click(line());
+    fireEvent.click(edit()!);
+    expect(screen.getByRole('textbox')).toBe(document.activeElement);
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'любит рисовать и бегать' } });
-    cleanup(); // черновик остался в хранилище
+    cleanup(); // черновик остался в хранилище — раскрыта сразу полем
     render(<ClientMemoCard client={clientWith('любит рисовать')} detail={detail} open />);
-    expect(fold().getAttribute('aria-expanded')).toBe('true');
     expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('любит рисовать и бегать');
-    cleanup(); localStorage.clear();
+    fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.getByText('любит рисовать', { selector: 'p' })).toBeTruthy();
+    cleanup(); // «Отмена» стёрла и черновик
+    render(<ClientMemoCard client={clientWith('любит рисовать')} detail={detail} open />);
+    expect(line().getAttribute('aria-expanded')).toBe('false');
+    cleanup();
     render(<ClientMemoCard client={clientWith(null)} detail={detail} open />);
-    expect(fold().getAttribute('aria-expanded')).toBe('true');
-    expect(fold().querySelector('.tcp-fold-sub')).toBeNull();
+    expect(screen.getByRole('textbox')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Отмена' })).toBeNull();
   });
 
   it('memoStartsOpen: раскрыта с порога при сохранённом тексте или черновике, иначе свёрнута', () => {
@@ -70,7 +85,7 @@ describe('ClientMemoCard', () => {
 
   it('подпись «видишь только ты» у раскрытой заметки (форма «ты» по умолчанию; вилка — useTr)', () => {
     setup('текст');
-    expect(screen.getByText('видишь только ты')).toBeTruthy();
+    expect(screen.getByText('О клиенте · видишь только ты')).toBeTruthy();
   });
 
   it('сохранение зовёт API с обрезанным текстом, шлёт событие без текста и пишет «Сохранено»', async () => {
@@ -80,6 +95,8 @@ describe('ClientMemoCard', () => {
     await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Сохранено'));
     expect(saveSessionInfo).toHaveBeenCalledWith({ memo: 'боится опоздать' });
     expect(api.trackEvent).toHaveBeenCalledWith('cabinet_client_memo_saved', { length: 15, cleared: false });
+    expect(screen.queryByRole('textbox')).toBeNull(); // после сохранения — снова текст
+    expect(screen.getByText('боится опоздать', { selector: 'p' })).toBeTruthy();
   });
 
   it('пустой текст уходит как null', async () => {

@@ -4,45 +4,15 @@
 // в webapp — алиасы --c-amber/--c-rose); поле goals есть в типе
 // и на бэке, в webapp форма его теряла — доехало вместе со сведением.
 // Даты сессий — календарный день (`2026-01-15`), utils/calendarDate читает его
-// полночью UTC: до инцидента 2026-09-17 день читался в зоне машины, и «1 месяц
-// в терапии» на западном смещении превращался в «2 месяца».
-import { dateStringMs, dateStringParts } from '../utils/calendarDate';
-import { fmtDate, todayStr } from '../utils/format';
-import { momentDayKey } from '../utils/momentDate';
-import { pluralRu } from '../utils/pluralRu';
+// полночью UTC.
+import { dateStringParts } from '../utils/calendarDate';
+import { fmtDate } from '../utils/format';
 
 export const DAY_NAMES = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 
 /** Офлайн-клиент (без Telegram): по `name` не отличить, он непустой — признак `offline`. */
 export function isVirtualClient(c: { offline?: boolean }): boolean {
   return c.offline === true;
-}
-
-/** Срок «в работе» до местного сегодня (дату начала терапевт вводит по своим
- *  часам). Месяц — когда прошёл целиком: число дошло до числа начала (31-е в
- *  коротком месяце — последний день), 30 сен → 26 окт — «26 дней». Начало в
- *  будущем — пусто: срока ещё нет. */
-export function calcTherapyDuration(
-  startDateStr: string,
-  today: string = todayStr(),
-): string {
-  const startDay = momentDayKey(startDateStr);
-  const s = dateStringParts(startDay);
-  const t = dateStringParts(today);
-  if (!s || !t || startDay > today) return '';
-  const monthEnd = new Date(Date.UTC(t.year, t.month, 0)).getUTCDate();
-  const months =
-    (t.year - s.year) * 12 +
-    (t.month - s.month) -
-    (t.day < Math.min(s.day, monthEnd) ? 1 : 0);
-  if (months >= 1)
-    return `${months} ${pluralRu(months, 'месяц', 'месяца', 'месяцев')}`;
-  const days = Math.round(
-    (dateStringMs(today) - dateStringMs(startDay)) / 86400000,
-  );
-  return days < 1
-    ? 'сегодня'
-    : `${days} ${pluralRu(days, 'день', 'дня', 'дней')}`;
 }
 
 /** Отмечался сегодня по СВОЕМУ календарю: daysSinceActive сервер считает в

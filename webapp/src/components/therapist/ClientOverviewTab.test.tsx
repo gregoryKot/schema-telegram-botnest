@@ -1,265 +1,155 @@
 // @vitest-environment jsdom
-// «Обзор» карточки клиента (стиль D): строка статуса, слева работа (лист «Прошлая сессия», задания, записи клиента),
-// справа справка (цель, план, свёртки). Блок без данных не рисуется; цветной лист на вкладке один.
+// «Обзор» карточки клиента: запрос, «О клиенте» и режимы, дорожка «в прошлый раз — с тех пор — сегодня», кнопки
+// разделов; у нового клиента — «Первая сессия». Проверки по тексту и ролям.
 import { useState } from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render as rtlRender, screen, cleanup, within, fireEvent } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { render, screen, cleanup, fireEvent, within } from '@testing-library/react';
 import { ClientOverviewTab } from './ClientOverviewTab';
 import type { ClientDetail } from './clientSheetTypes';
 import type { TherapyClientSummary } from '../../api';
 import { shiftCalendarDay } from '../../../../shared/src/utils/calendarDate';
-import { fmtDate, todayStr } from '../../utils/format';
+import { todayStr } from '../../utils/format';
 import { makeClientDetail } from './clientDetail.test-helpers';
-const render = (ui: Parameters<typeof rtlRender>[0]) => rtlRender(ui, { wrapper: MemoryRouter }); // вкладки пишут объект в адрес (clientObjectParam)
 
 const plan = vi.hoisted(() => ({ state: { items: [] as unknown[] | null, failed: false } }));
 vi.mock('./plan/usePlanItems', () => ({ usePlanItems: () => plan.state }));
-const path = vi.hoisted(() => ({ state: null as unknown }));
-vi.mock('./plan/path/usePath', () => ({ usePath: () => ({ path: path.state }) }));
 vi.mock('../../api', async (orig) => {
   const mod = await orig<typeof import('../../api')>();
   return { ...mod, api: { ...mod.api, getTherapyInvites: vi.fn().mockResolvedValue([]) } };
 });
 
-beforeEach(() => { plan.state = { items: [], failed: false }; path.state = null; });
+beforeEach(() => { plan.state = { items: [], failed: false }; });
 afterEach(() => { cleanup(); localStorage.clear(); });
 
-const client = { telegramId: -1, urlCode: 'nnnnnnnb', offline: true, name: 'Анна', streak: 0, meetingDays: [], nextSession: null } as unknown as TherapyClientSummary;
-const online = { ...client, telegramId: 7, urlCode: 'aaaaaaah', offline: false } as TherapyClientSummary;
-const detailOf = makeClientDetail;
+const offline = { telegramId: -1, urlCode: 'nnnnnnnb', offline: true, name: 'Анна', streak: 0, meetingDays: [], nextSession: null, memo: null } as unknown as TherapyClientSummary;
+const online = { ...offline, telegramId: 7, urlCode: 'aaaaaaah', offline: false } as TherapyClientSummary;
 const day = (ago: number) => shiftCalendarDay(todayStr(), -ago);
-const note = (id: number, date: string, text: string, work?: unknown) => ({ id, therapistId: 1, clientId: 7, date, text, work, createdAt: `${date}T10:00:00Z` });
+const note = (date: string, text: string) => ({ id: 1, therapistId: 1, clientId: 7, date, text, createdAt: `${date}T10:00:00Z` });
 const task = (id: number, over: Record<string, unknown> = {}) =>
   ({ id, type: 'custom', text: `Задание ${id}`, targetDays: null, dueDate: null, done: null, completedAt: null, createdAt: '2026-11-01T10:00:00Z', ...over });
-const sections = (root: Element) => Array.from(root.querySelectorAll('section')).map((s) => s.getAttribute('aria-label'));
-const fold = (name: RegExp) => screen.getByRole('button', { name });
-const status = (root: Element) => root.querySelector('.tsd-status') as HTMLElement;
+const filled = {
+  localConcept: {
+    currentProblems: 'Ссоры с мужем, после которых не может уснуть. И работа.', goals: 'Просить о близости прямо',
+    modeIds: ['healthy_adult', 'vulnerable_child'], modeLinks: [{ modeId: 'vulnerable_child', alias: 'Маленькая Аня' }],
+  },
+  activeModeIds: ['healthy_adult', 'vulnerable_child'],
+  notes: [note(day(7), 'Говорили про ссору. Остановились на том, что хочется тепла.')],
+  clientHistory: [{ date: day(6), index: 3.8, ratings: {} }, { date: day(1), index: 6.6, ratings: {} }],
+  clientDiary: [{ type: 'gratitude', date: day(2), excerpt: 'Он задержался, я опять у окна' }],
+  clientTasks: [task(1, { dueDate: day(2) }), task(2, { dueDate: day(-3) })],
+} as unknown as Partial<ClientDetail>;
+const item = (status: string, text: string) => ({ id: 1, status, text });
+const headings = () => screen.queryAllByRole('heading').map((h) => h.textContent);
+const buttons = () => within(document.querySelector('.ov-more') as HTMLElement).getAllByRole('button').map((b) => b.textContent);
+const show = (client: TherapyClientSummary, over: Partial<ClientDetail> = {}) => render(<ClientOverviewTab selectedClient={client} detail={makeClientDetail(over)} />);
 
-describe('ClientOverviewTab', () => {
-  it('полная карточка: статус, две колонки, порядок блоков, один цветной лист, действия без стрелок', () => {
+describe('заполненный клиент', () => {
+  it('запрос одной фразой, режим под своим именем, три узла дорожки и кнопки; чисел индекса и статуса нет', () => {
     const setClientTab = vi.fn();
-    const w = [{ id: 'w1', kind: 'technique', refId: 'chairwork', modeIds: ['punitive_critic'], schemaIds: [], needIds: [], fields: {} }];
-    plan.state = { items: [{ id: 1, status: 'active', text: 'Письмо Уязвимому Ребёнку' }, { id: 2, status: 'planned', text: 'Не показывать' }], failed: false };
-    const { container } = render(<ClientOverviewTab selectedClient={online} detail={detailOf({
-      setClientTab,
-      localConcept: { goals: 'Меньше самокритики' },
-      activeSchemaIds: ['abandonment', 'emotional_deprivation'],
-      activeModeIds: ['vulnerable_child'],
-      notes: [note(1, day(65), 'Текст заметки', w)],
-      notesPage: { notes: [note(1, day(65), 'Текст заметки', w)], total: 1 },
-      clientTasks: [task(1, { dueDate: day(-10) }), task(2, { done: true, completedAt: `${day(1)}T10:00:00Z` }), task(3, { dueDate: day(3) })],
-      clientHistory: [{ date: day(1), index: 7.5, ratings: {} }, { date: day(40), index: 5, ratings: {} }],
-      clientDiary: [{ type: 'gratitude', date: day(2), excerpt: 'Спасибо за день' }],
-    } as unknown as Partial<ClientDetail>)} />);
-    const ov = container.querySelector('.tk-ov') as HTMLElement;
-    expect(ov.classList.contains('ds-page')).toBe(true);
-    expect(Array.from(ov.children).map((c) => `${c.tagName.toLowerCase()}.${c.className.split(' ')[0]}`)).toEqual(['div.tsd-status', 'div.tcp-blank']);
-    const [main, aside] = Array.from(ov.querySelectorAll('.tcp-blank > .tcp-blank-col')) as HTMLElement[];
-    expect(sections(main)).toEqual(['Прошлая сессия', 'Задания', 'Между сессиями']);
-    expect(sections(aside)).toEqual(['Цель терапии', 'План работы']);
-    expect(ov.querySelectorAll('.tcp-sheet-text')).toHaveLength(2);
+    plan.state = { items: [item('active', 'Рескриптинг: вечер, когда ушёл отец'), { id: 2, status: 'active', text: 'Второй пункт' }], failed: false };
+    show({ ...online, nextSession: `${todayStr()}T18:00` }, { ...filled, setClientTab });
+    expect(screen.getByText('Ссоры с мужем, после которых не может уснуть')).toBeTruthy();
+    expect(headings()).toEqual(['В прошлый раз', 'С тех пор', 'Сегодня']);
+    expect(screen.getByText('Остановились на том, что хочется тепла')).toBeTruthy();
+    expect(screen.getByText('Стало лучше')).toBeTruthy();
+    expect(screen.getByText('«Он задержался, я опять у окна»')).toBeTruthy();
+    expect(screen.getByText('Рескриптинг: вечер, когда ушёл отец')).toBeTruthy();
+    expect(screen.queryByText('Второй пункт')).toBeNull();
+    expect(buttons()).toEqual(['Задания1', 'Цель', 'Путь', 'Записи']);
+    expect(document.querySelector('.ov-seq')!.textContent).not.toMatch(/3,8|6,6/);
+    expect(screen.queryByText(/ждут|индекс|Цель терапии|План работы/)).toBeNull();
 
-    expect(status(ov).textContent).toBe('2 задания ждут1 просроченоиндекс 5,0 → 7,5');
-    expect(within(status(ov)).getByText('1 просрочено').className).toBe('ov-status-strong');
-
-    const last = within(main).getByRole('region', { name: 'Прошлая сессия' });
-    expect(last.querySelector('.tcp-blank-h small')!.textContent).toBe(`${fmtDate(day(65))} · 2 месяца назад`);
-    expect(within(last).getByRole('heading', { level: 3, name: 'Прошлая сессия' })).toBeTruthy();
-    expect(within(last).getByText('Текст заметки').className).toBe('ov-note');
-    expect(within(last).getByText('Делали: Работа со стульями')).toBeTruthy();
-
-    const tasks = within(main).getByRole('region', { name: 'Задания' });
-    expect(tasks.querySelector('.tcp-blank-h small')!.textContent).toBe('2');
-    const rows = Array.from(tasks.querySelectorAll('.tcp-row')) as HTMLElement[];
-    expect(rows).toHaveLength(3);
-    expect(rows[0].textContent).toContain('Задание 3');
-    expect(rows[0].querySelector('.is-att')!.textContent).toMatch(/^срок прошёл \d/);
-    expect(rows[1].textContent).toContain('Задание 1');
-    expect(rows[1].querySelector('.is-att')).toBeNull();
-    expect(rows[2].classList.contains('is-done')).toBe(true);
-    expect(within(tasks).queryByRole('button', { name: /Отметить выполненным|Действия с заданием/ })).toBeNull();
-    fireEvent.click(within(tasks).getByRole('button', { name: 'Все задания' }));
-    expect(setClientTab).toHaveBeenLastCalledWith('tasks');
-
-    const between = within(main).getByRole('region', { name: 'Между сессиями' });
-    const entry = between.querySelector('.tcp-row') as HTMLElement;
-    expect(entry.textContent).toContain('Благодарность');
-    fireEvent.click(entry);
-    expect(setClientTab).toHaveBeenLastCalledWith('client_notes');
-    fireEvent.click(within(between).getByRole('button', { name: 'Все записи' }));
-    expect(setClientTab).toHaveBeenLastCalledWith('client_notes');
-
-    expect(within(aside).getByText('Меньше самокритики').className).toContain('ov-goal');
-    const planSec = within(aside).getByRole('region', { name: 'План работы' });
-    expect(Array.from(planSec.querySelectorAll('.tcp-row')).map((r) => r.textContent)).toEqual(['Письмо Уязвимому Ребёнку']);
-    expect(within(aside).queryByText(/^Схемы|^Режимы/)).toBeNull();
-    fireEvent.click(within(planSec).getByRole('button', { name: 'Письмо Уязвимому Ребёнку' }));
-    expect(setClientTab).toHaveBeenLastCalledWith('plan');
-
-    const folds = Array.from(aside.querySelectorAll('.tcp-folds > .tcp-fold > button'));
-    expect(folds.map((b) => b.querySelector('.tcp-fold-title')!.textContent)).toEqual(['Что было сделано']);
-    expect(screen.queryByText('не в приложении')).toBeNull();
-    expect(screen.queryByText('Заданий нет')).toBeNull();
+    const tap = (name: string | RegExp, tab: string) => { fireEvent.click(screen.getByRole('button', { name })); expect(setClientTab).toHaveBeenLastCalledWith(tab); };
+    tap('Маленькая Аня', 'concept');
+    tap(/Остановились на том/, 'sessions');
+    tap(/Стало лучше/, 'client_notes');
+    tap(/Рескриптинг/, 'plan');
+    tap('Задания, просрочено: 1', 'tasks');
+    tap('Цель', 'concept');
+    tap('Путь', 'plan');
+    tap('Записи', 'client_notes');
   });
 
-  it('«Что было сделано»: свёртка закрыта, строки появляются после клика; пункт итогов и отметка за тот же день — один раз', () => {
-    const setClientTab = vi.fn();
-    const work = (id: string) => [{ id, kind: 'technique', refId: 'chairwork', modeIds: ['punitive_critic'], schemaIds: ['abandonment'], needIds: [], fields: {} }];
-    const notes = [{ id: 2, date: '2026-11-08', text: '', work: work('w2') }, { id: 1, date: '2026-11-01', text: 'Текст', work: work('w1') }];
-    const { container } = render(<ClientOverviewTab selectedClient={client} detail={detailOf({
-      setClientTab, notes, notesPage: { notes, total: 2 },
-      activeSchemaIds: ['abandonment'],
-      activeModeIds: ['punitive_critic', 'vulnerable_child'],
-      localConcept: { modeLinks: [{ modeId: 'punitive_critic', alias: 'Судья', done: [{ techniqueId: 'chairwork', day: '2026-11-08' }] }] },
-    } as unknown as Partial<ClientDetail>)} />);
-    expect(container.querySelector('.tk-done-row')).toBeNull();
-    expect(fold(/^Что было сделано/).querySelector('.tcp-fold-sub')!.textContent).toBe(fmtDate('2026-11-08'));
-    fireEvent.click(fold(/^Что было сделано/));
-    const block = fold(/^Что было сделано/).closest('.tcp-fold') as HTMLElement;
-    const row = block.querySelector('.tk-done-row') as HTMLElement;
-    expect(block.querySelectorAll('.tk-done-row')).toHaveLength(1);
-    expect(row.textContent).toContain('Работа со стульями');
-    expect(row.textContent).toContain('2 раза · последний — ');
-    expect(Array.from(block.querySelectorAll('.tk-done-with > li')).map((li) => li.textContent)).toEqual(['Судья (Карающий Критик) — 2 раза', 'Покинутость / Нестабильность — 2 раза']);
-    expect(within(block).queryByText('Потребности')).toBeNull();
-    fireEvent.click(within(block).getByRole('button', { name: 'Журнал' }));
-    expect(setClientTab).toHaveBeenCalledWith('tasks');
+  it('пунктов в работе нет — тот же узел «Дальше» со ссылкой «Составить план»; план грузится или упал — узла нет', () => {
+    const { rerender } = show(online, filled);
+    expect(headings()).toContain('Дальше');
+    expect(screen.getByRole('button', { name: 'Составить план' })).toBeTruthy();
+    for (const state of [{ items: null, failed: false }, { items: null, failed: true }]) {
+      plan.state = state;
+      rerender(<ClientOverviewTab selectedClient={online} detail={makeClientDetail(filled)} />);
+      expect(headings()).toEqual(['В прошлый раз', 'С тех пор']);
+    }
   });
 
-  it('счётчика схем на «Обзоре» нет (он во вкладках); «Что было сделано» без итогов нет', () => {
-    render(<ClientOverviewTab selectedClient={online} detail={detailOf({ notes: [note(1, '2026-10-20', 'Текст')], activeSchemaIds: ['abandonment'] } as unknown as Partial<ClientDetail>)} />);
-    expect(screen.queryByText('Что было сделано')).toBeNull();
-    expect(screen.queryByText(/^Схемы|^Картина/)).toBeNull();
+  it('узел без данных не рисуется: без заметок нет ни «В прошлый раз», ни «С тех пор»; без просрочки нет числа', () => {
+    show(online, { ...filled, notes: [], clientTasks: [] });
+    expect(headings()).toEqual(['Дальше']);
+    expect(screen.getByRole('button', { name: 'Задания' }).textContent).toBe('Задания');
   });
 
-  it('заметка без текста — только «Делали: …»; заданий и плана нет — тихие строки без разделов: «Дать задание» открывает выдачу, «Составить» ведёт в «План»', () => {
-    const setClientTab = vi.fn();
-    const setShowAssign = vi.fn();
-    const w = [{ id: 'w1', kind: 'technique', refId: 'chairwork', modeIds: [], schemaIds: [], needIds: [], fields: {} }];
-    const { container } = render(<ClientOverviewTab selectedClient={online} detail={detailOf({ setClientTab, setShowAssign, notes: [note(1, day(0), '', w)] } as unknown as Partial<ClientDetail>)} />);
-    expect(container.querySelector('.tcp-blank-h small')!.textContent).toBe(`${fmtDate(day(0))} · сегодня`);
-    expect(container.querySelector('.ov-note')).toBeNull();
-    expect(screen.getByText('Делали: Работа со стульями')).toBeTruthy();
-    expect(sections(container)).toEqual(['Прошлая сессия']);
-    expect(container.querySelector('.tsd-status')).toBeNull();
-    expect(Array.from(container.querySelectorAll('.ov-quiet')).map((q) => q.textContent)).toEqual(['Заданий нетДать задание', 'Плана работы нетСоставить']);
-    fireEvent.click(screen.getByRole('button', { name: 'Дать задание' }));
-    expect(setShowAssign).toHaveBeenCalledWith(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Составить' }));
-    expect(setClientTab).toHaveBeenCalledWith('plan');
+  it('запроса словами нет, но режимы есть — крупной строки нет, ничего не выдумано', () => {
+    show(online, { localConcept: { modeIds: ['punitive_critic'] }, activeModeIds: ['punitive_critic'] } as unknown as Partial<ClientDetail>);
+    expect(document.querySelector('.ov-req')).toBeNull();
+    expect(screen.getByRole('list', { name: 'Режимы' }).textContent).toBe('Карающий Критик');
   });
+});
 
-  it('путь идёт — строка «Путь» с фазой и неделей ведёт в «План»; пути нет — строки нет', () => {
-    const setClientTab = vi.fn();
-    const phase = (startedAt: string | null) => ({ weeks: 4, startedAt, endedAt: null });
-    path.state = { startDate: day(13 * 7), phases: [{ ...phase(day(13 * 7)), endedAt: day(7) }, phase(day(7)), phase(null)] };
-    render(<ClientOverviewTab selectedClient={online} detail={detailOf({ setClientTab, localConcept: { goals: 'Цель' } } as unknown as Partial<ClientDetail>)} />);
-    fireEvent.click(within(screen.getByRole('region', { name: 'План работы' })).getByRole('button', { name: /^Путь/ }));
-    expect(screen.getByText('Фаза 2 · 14-я неделя')).toBeTruthy();
-    expect(setClientTab).toHaveBeenCalledWith('plan');
-    cleanup();
-    path.state = null;
-    render(<ClientOverviewTab selectedClient={online} detail={detailOf({ localConcept: { goals: 'Цель' } })} />);
-    expect(screen.queryByText(/^Путь/)).toBeNull();
-  });
-
-  it('пункты плана есть, но активных нет, и сбой загрузки плана — блока «План» нет', () => {
-    const detail = detailOf({ localConcept: { goals: 'Цель' } });
-    plan.state = { items: [{ id: 1, status: 'planned', text: 'Позже' }], failed: false };
-    const { rerender } = render(<ClientOverviewTab selectedClient={online} detail={detail} />);
-    expect(screen.queryByText(/^План/)).toBeNull();
-    plan.state = { items: null, failed: true };
-    rerender(<ClientOverviewTab selectedClient={online} detail={detail} />);
-    expect(screen.queryByText(/^План/)).toBeNull();
-    expect(screen.queryByText(/Составить/)).toBeNull();
-  });
-
-  it('больше пяти заданий — «ещё N» раскрывает остальные; длинная заметка — «Показать целиком» снимает ограничение', () => {
-    const long = Array.from({ length: 10 }, (_, i) => `Строка ${i + 1}`).join('\n');
-    const { container } = render(<ClientOverviewTab selectedClient={online} detail={detailOf({
-      notes: [note(1, day(3), long)],
-      clientTasks: Array.from({ length: 7 }, (_, i) => task(i + 1)),
-    } as unknown as Partial<ClientDetail>)} />);
-    const sec = screen.getByRole('region', { name: 'Задания' });
-    expect(sec.querySelectorAll('.tcp-row')).toHaveLength(5);
-    fireEvent.click(within(sec).getByRole('button', { name: 'ещё 2' }));
-    expect(sec.querySelectorAll('.tcp-row')).toHaveLength(7);
-    expect(within(sec).queryByRole('button', { name: /^ещё/ })).toBeNull();
-    expect(container.querySelector('.ov-note')!.classList.contains('is-clamped')).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Показать целиком' }));
-    expect(container.querySelector('.ov-note')!.classList.contains('is-clamped')).toBe(false);
-    expect(screen.queryByRole('button', { name: 'Показать целиком' })).toBeNull();
-  });
-
-  it('офлайн-клиент: «не в приложении» и «Пригласить» в строке статуса; клик раскрывает приглашение под строкой; «Между сессиями» нет', async () => {
-    const { container } = render(<ClientOverviewTab selectedClient={client} detail={detailOf({
-      localConcept: { goals: 'Меньше самокритики' },
-      clientDiary: [{ type: 'gratitude', date: day(2), excerpt: 'Спасибо за день' }],
-    } as unknown as Partial<ClientDetail>)} />);
-    const line = status(container);
-    expect(within(line).getByText('не в приложении')).toBeTruthy();
-    expect(screen.queryByText('Между сессиями')).toBeNull();
-    expect(screen.queryByText(/Прошлая сессия/)).toBeNull();
-    expect(screen.queryByText(/кабинет спросит/)).toBeNull();
-    const act = within(line).getByRole('button', { name: 'Пригласить' });
-    expect(act.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(act);
-    expect(act.getAttribute('aria-expanded')).toBe('true');
+describe('клиент без приложения', () => {
+  it('«С тех пор» и «Записей» нет; «Пригласить» раскрывает приглашение', async () => {
+    show(offline, filled);
+    expect(headings()).toEqual(['В прошлый раз', 'Дальше']);
+    expect(buttons()).toEqual(['Задания1', 'Цель', 'Путь', 'Пригласить']);
+    const invite = screen.getByRole('button', { name: 'Пригласить' });
+    fireEvent.click(invite);
+    expect(invite.getAttribute('aria-expanded')).toBe('true');
     expect(await screen.findByRole('button', { name: 'Пригласить в приложение' })).toBeTruthy();
-    const panel = screen.getByText(/кабинет спросит/).closest('.ov-invite') as HTMLElement;
-    expect(panel.className).toBe('tsd-fold ov-wide ov-invite');
-    expect(line.nextElementSibling).toBe(panel);
   });
+});
 
-  it('совсем пустая карточка: статус с приглашением, один пустой блок и кнопка; правой колонки, «Заданий нет» и «Плана работы нет» нет', () => {
+describe('новый клиент', () => {
+  it('только «Первая сессия» и «Записать запрос» — в концептуализацию; у клиента с приложением приглашения нет', () => {
     const setClientTab = vi.fn();
-    const { container } = render(<ClientOverviewTab selectedClient={client} detail={detailOf({ setClientTab })} />);
-    const ov = container.querySelector('.tk-ov') as HTMLElement;
-    expect(Array.from(ov.children).map((c) => c.className.split(' ')[0])).toEqual(['tsd-status', 'tb-col']);
-    expect(ov.querySelector('aside, .pp-paper, section')).toBeNull();
-    expect(within(status(ov)).getByText('не в приложении')).toBeTruthy();
-    expect(ov.querySelector('.pp-empty')!.textContent).toBe('Сюда попадут прошлая сессия, задания и записи клиента.');
-    expect(screen.queryByText('Заданий нет')).toBeNull();
-    expect(screen.queryByText('Плана работы нет')).toBeNull();
-    expect(screen.queryByLabelText('О клиенте')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Заполнить концептуализацию' }));
+    show(online, { setClientTab });
+    expect(headings()).toEqual(['Первая сессия']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Записать запрос']);
+    fireEvent.click(screen.getByRole('button', { name: 'Записать запрос' }));
     expect(setClientTab).toHaveBeenCalledWith('concept');
   });
 
-  it('пустая карточка клиента с приложением — строки статуса нет; план ещё грузится — карточка не пуста, «Заполнить» не мигает', () => {
-    const { container, rerender } = render(<ClientOverviewTab selectedClient={online} detail={detailOf()} />);
-    expect(container.querySelector('.tsd-status')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Заполнить концептуализацию' })).toBeTruthy();
-    plan.state = { items: null, failed: false };
-    rerender(<ClientOverviewTab selectedClient={online} detail={detailOf()} />);
-    expect(screen.queryByRole('button', { name: /Заполнить/ })).toBeNull();
+  it('офлайн — под карточкой «Пригласить»', () => {
+    show(offline);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Записать запрос', 'Пригласить']);
   });
 
-  // Раскрытие «О клиенте» живёт в detail (его пишет «⋯» шапки), поэтому здесь detail — с настоящим состоянием.
+  it('план ещё грузится — «Первая сессия» не мигает', () => {
+    plan.state = { items: null, failed: false };
+    const { container } = show(online);
+    expect(headings()).toEqual([]);
+    expect(container.querySelector('.ov-more')).toBeNull();
+  });
+});
+
+describe('«О клиенте»', () => {
+  // Раскрытие «О клиенте» из «⋯» шапки живёт в detail, поэтому здесь detail — с настоящим состоянием.
   const Stateful = ({ c }: { c: TherapyClientSummary }) => {
     const [opened, setOpened] = useState<ClientDetail['memoOpenedFor']>(null);
-    return <ClientOverviewTab selectedClient={c} detail={detailOf({ memoOpenedFor: opened, setMemoOpenedFor: setOpened })} />;
+    return <ClientOverviewTab selectedClient={c} detail={makeClientDetail({ memoOpenedFor: opened, setMemoOpenedFor: setOpened })} />;
   };
 
-  it('«О клиенте»: сохранённая заметка — свёртка закрыта, поле после клика; стёрли на сервере — свёртка остаётся', () => {
-    const withMemo = { ...client, memo: 'Работает врачом' } as unknown as TherapyClientSummary;
-    const { rerender } = render(<Stateful c={withMemo} />);
-    expect(fold(/^О клиенте/).getAttribute('aria-expanded')).toBe('false');
-    expect(screen.queryByLabelText('О клиенте')).toBeNull();
-    rerender(<Stateful c={{ ...withMemo, memo: null } as unknown as TherapyClientSummary} />);
-    fireEvent.click(fold(/^О клиенте/));
-    expect((screen.getByLabelText('О клиенте') as HTMLTextAreaElement).value).toBe('Работает врачом');
+  it('заметка — строкой под запросом, поле после тапа и «Изменить»; с заметкой карточка не новая', () => {
+    render(<Stateful c={{ ...online, memo: 'Работает врачом' } as TherapyClientSummary} />);
+    expect(screen.queryByText('Первая сессия')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'О клиенте: Работает врачом' }));
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Изменить' }));
+    expect((screen.getByRole('textbox', { name: 'О клиенте' }) as HTMLTextAreaElement).value).toBe('Работает врачом');
   });
 
-  it('«О клиенте»: заметки нет — свёртки нет; шапка раскрыла её (memoOpenedFor = клиент) — поле в DOM и раскрыто, и на пустой карточке', () => {
-    const { rerender } = render(<ClientOverviewTab selectedClient={client} detail={detailOf()} />);
-    expect(screen.queryByRole('button', { name: /^О клиенте/ })).toBeNull();
-    rerender(<ClientOverviewTab selectedClient={client} detail={detailOf({ memoOpenedFor: client.urlCode })} />);
-    expect(fold(/^О клиенте/).getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByLabelText('О клиенте')).toBeTruthy();
-    cleanup();
-    render(<ClientOverviewTab selectedClient={client} detail={detailOf({ memoOpenedFor: client.urlCode, localConcept: { goals: 'Цель' } })} />);
-    expect(screen.getByLabelText('О клиенте').closest('aside')).toBeTruthy();
+  it('заметки нет — строки нет; «Добавить о клиенте» из шапки раскрывает поле и на пустой карточке', () => {
+    const { rerender } = show(offline);
+    expect(screen.queryByRole('button', { name: /О клиенте/ })).toBeNull();
+    rerender(<ClientOverviewTab selectedClient={offline} detail={makeClientDetail({ memoOpenedFor: offline.urlCode })} />);
+    expect(screen.getByRole('textbox', { name: 'О клиенте' })).toBeTruthy();
+    expect(screen.getByText('Первая сессия')).toBeTruthy();
   });
 });

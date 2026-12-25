@@ -3,7 +3,6 @@
 // мини-аппа, согласован с RosterSparkline).
 export {
   DAY_NAMES,
-  calcTherapyDuration,
   nextSessionLabel,
   indexColor,
   isActiveToday,

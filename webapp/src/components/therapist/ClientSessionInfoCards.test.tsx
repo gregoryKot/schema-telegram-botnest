@@ -6,7 +6,8 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { NextSessionCard, StartDateCard } from './ClientSessionInfoCards';
 import { ClientHeaderBadges } from './ClientHeaderBadges';
-import { clientNextSession } from './clientHeaderMeta';
+import { meetingEyebrow } from './clientMeetingsModel';
+import { upcomingSession } from '../../../../shared/src/therapy/upcomingSession';
 import type { TherapyClientSummary } from '../../api';
 import { makeClientDetail } from './clientDetail.test-helpers';
 
@@ -48,7 +49,7 @@ describe('ближайшая сессия в карточке клиента', (
 
   it('eyebrow шапки показывает ту же ближайшую дату, что строка «Следующая сессия»', () => {
     const c = client({ nextSession: '2026-10-17T07:00', meetingDays: [6] });
-    expect(clientNextSession(c)).toBe('Сб, 31 окт · 07:00');
+    expect(meetingEyebrow(upcomingSession(c.nextSession, c.meetingDays)!)).toBe('Сб, 31 окт в 07:00');
   });
 
   it('«Начало терапии»: без даты — «Не указана» и «Указать →», с датой — «Изменить →»', () => {

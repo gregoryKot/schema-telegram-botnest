@@ -18,11 +18,7 @@ import {
 } from './support/screenOpen';
 import { asAdmin } from './support/stubAdmin';
 import { asTherapist, OFFLINE_CLIENT } from './support/therapistCabinet';
-import {
-  CABINET_DATA_FIXTURES,
-  DATA_PLAN_TEXT,
-  DATA_TASK_TEXT,
-} from './support/cabinetData';
+import { CABINET_DATA_FIXTURES, DATA_PLAN_TEXT } from './support/cabinetData';
 import type { StubApiHandle } from './support/stubApi';
 
 const FULL = process.env.SCREEN_WALK === 'full';
@@ -30,8 +26,7 @@ const STEP = FULL ? 1 : 4;
 
 /** Известные находки «id: проверка» → причина (строка docs/BACKLOG.md); проверки — открытие,
  *  открытие@390, зазор, ловушка. Починили — убрать. */
-const KNOWN: Record<string, string> = {
-};
+const KNOWN: Record<string, string> = {};
 
 const ADMIN_TABS = ['Аналитика', 'Запись', 'Статьи', 'Фото', 'Канал ЗВ'];
 const CLIENT_TABS = [
@@ -51,7 +46,9 @@ async function openCardWithData(page: Page, api: StubApiHandle): Promise<void> {
   for (const [key, body] of Object.entries(CABINET_DATA_FIXTURES))
     api.overrides.set(key, body);
   await page.goto(`/cabinet/${OFFLINE_CLIENT.urlCode}`);
-  await expect(page.getByText(DATA_TASK_TEXT).first()).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'В прошлый раз' }),
+  ).toBeVisible();
 }
 
 for (const width of [390, 1280]) {
