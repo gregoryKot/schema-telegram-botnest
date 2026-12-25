@@ -49,6 +49,7 @@ export type ConceptPatch = Partial<Record<TextField, string>> &
 export type ConceptPatchRequest = ConceptPatch & {
   baseVersion: string | null;
   restore?: true; // «Восстановить» версию: снимок «до» — мимо окна склейки
+  afterOwnSave?: true; // досылка при уходе вдогонку своему сохранению: вместо 409 — поверх, прежнее в историю
 };
 
 const modeId = (l: { modeId: string }) => l.modeId;
