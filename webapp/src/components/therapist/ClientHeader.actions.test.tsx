@@ -11,6 +11,7 @@ import { ClientOverviewTab } from './ClientOverviewTab';
 import type { ClientDetail, ClientTab } from './clientSheetTypes';
 import type { TherapyClientSummary } from '../../api';
 import { makeClientDetail } from './clientDetail.test-helpers';
+import { setScreenShare } from '../appShell/screenShareMode';
 
 const DESKTOP = 1024;
 const PHONE = 390;
@@ -58,6 +59,16 @@ describe('«+ Заметка / + Задание»', () => {
 });
 
 describe('меню «⋯» шапки', () => {
+  it('«Показ экрана»: «Добавить о клиенте» в меню нет, выключили — есть', () => {
+    act(() => setScreenShare(true));
+    renderHeader(detailOf());
+    fireEvent.click(screen.getByRole('button', { name: 'Действия с карточкой' }));
+    expect(screen.getByText('Удалить клиента')).toBeTruthy();
+    expect(screen.queryByText('Добавить о клиенте')).toBeNull();
+    act(() => setScreenShare(false));
+    expect(screen.getByText('Добавить о клиенте')).toBeTruthy();
+  });
+
   it('содержит «Добавить о клиенте» (офлайн-клиент: без теста), «Переименовать» и «Удалить клиента»; пункт закрывает меню и зовёт прежний обработчик', () => {
     const setRenamingAlias = vi.fn();
     const setAliasInput = vi.fn();

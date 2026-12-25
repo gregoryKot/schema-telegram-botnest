@@ -12,7 +12,7 @@ import { removeClientConfirmCopy } from '../../../../shared/src/therapy/removeCl
 import { clientNameClass } from './clientNameFit';
 import { ClientHeaderMeeting, ClientMeetingEditor } from './ClientHeaderMeeting';
 import { clientMenuItems } from './clientHeaderMenu';
-import { useMemoOpen } from './clientMemoOpen';
+import { useMemoOpen } from './clientMemoOpen'; import { useScreenShare } from '../appShell/screenShareMode';
 import '../../styles/therapist-card.css';
 
 interface Props { selectedClient: TherapyClientSummary; detail: ClientDetail; switchView: (v: 'list' | 'client') => void }
@@ -31,7 +31,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const displayName = clientDisplayName(selectedClient);
   const [editorFor, setEditorFor] = useState<UserId | null>(null); // раскрыт у этого клиента: смена клиента сворачивает
   const editing = editorFor === selectedClient.urlCode;
-  const [memoOpen, openMemo] = useMemoOpen(selectedClient, detail);
+  const [memoOpen, openMemo] = useMemoOpen(selectedClient, detail); const sharing = useScreenShare(); // при показе заметки на «Обзоре» нет
   const startRename = () => { setRenamingAlias(true); setAliasInput(selectedClient.clientAlias ?? selectedClient.name ?? ''); };
 
   return (
@@ -58,7 +58,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
           <ClientQuickActions detail={detail} />
           <div className="tk-more">
             <RenameDeleteMenu label="Действия с карточкой" deleteLabel="Удалить клиента" onRename={startRename} onDelete={requestDeleteClient} deleteBusy={deleteLoading}
-              extraItems={clientMenuItems(selectedClient, detail, { open: memoOpen, openMemo })} />
+              extraItems={clientMenuItems(selectedClient, detail, { open: memoOpen || sharing, openMemo })} />
           </div>
         </div>
       </div>

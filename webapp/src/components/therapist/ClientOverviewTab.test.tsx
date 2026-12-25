@@ -3,7 +3,7 @@
 // справа справка (цель, план, свёртки). Блок без данных не рисуется; цветной лист на вкладке один.
 import { useState } from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render as rtlRender, screen, cleanup, within, fireEvent } from '@testing-library/react';
+import { act, render as rtlRender, screen, cleanup, within, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ClientOverviewTab } from './ClientOverviewTab';
 import type { ClientDetail } from './clientSheetTypes';
@@ -11,6 +11,7 @@ import type { TherapyClientSummary } from '../../api';
 import { shiftCalendarDay } from '../../../../shared/src/utils/calendarDate';
 import { fmtDate, todayStr } from '../../utils/format';
 import { makeClientDetail } from './clientDetail.test-helpers';
+import { setScreenShare } from '../appShell/screenShareMode';
 const render = (ui: Parameters<typeof rtlRender>[0]) => rtlRender(ui, { wrapper: MemoryRouter }); // вкладки пишут объект в адрес (clientObjectParam)
 
 const plan = vi.hoisted(() => ({ state: { items: [] as unknown[] | null, failed: false } }));
@@ -23,7 +24,7 @@ vi.mock('../../api', async (orig) => {
 });
 
 beforeEach(() => { plan.state = { items: [], failed: false }; path.state = null; });
-afterEach(() => { cleanup(); localStorage.clear(); });
+afterEach(() => { cleanup(); act(() => setScreenShare(false)); localStorage.clear(); });
 
 const client = { telegramId: -1, urlCode: 'nnnnnnnb', offline: true, name: 'Анна', streak: 0, meetingDays: [], nextSession: null } as unknown as TherapyClientSummary;
 const online = { ...client, telegramId: 7, urlCode: 'aaaaaaah', offline: false } as TherapyClientSummary;
@@ -261,5 +262,27 @@ describe('ClientOverviewTab', () => {
     cleanup();
     render(<ClientOverviewTab selectedClient={client} detail={detailOf({ memoOpenedFor: client.urlCode, localConcept: { goals: 'Цель' } })} />);
     expect(screen.getByLabelText('О клиенте').closest('aside')).toBeTruthy();
+  });
+
+  it('«Показ экрана»: записей терапевта нет и на пустой карточке; выключили — вернулись вместе с несохранённым черновиком', () => {
+    plan.state = { items: [{ id: 1, status: 'active', text: 'Рескриптинг про отца' }], failed: false };
+    const w = [{ id: 'w1', kind: 'technique', refId: 'chairwork', modeIds: [], schemaIds: [], needIds: [], fields: {} }];
+    const c = { ...online, memo: 'Личное о клиенте' } as TherapyClientSummary;
+    const { container } = render(<ClientOverviewTab selectedClient={c} detail={detailOf({
+      localConcept: { goals: 'Моя цель' }, notes: [note(1, day(3), 'Моя заметка', w)], clientTasks: [task(1)],
+    } as unknown as Partial<ClientDetail>)} />);
+    fireEvent.click(fold(/^О клиенте/));
+    fireEvent.change(screen.getByLabelText('О клиенте'), { target: { value: 'Личное и новое' } });
+    act(() => setScreenShare(true));
+    expect(sections(container)).toEqual(['Задания']);
+    expect(container.textContent).not.toMatch(/Моя|Личное|О клиенте|Рескриптинг|Делали|Что было сделано/);
+    act(() => setScreenShare(false));
+    expect(screen.getByText('Моя заметка')).toBeTruthy();
+    expect((screen.getByLabelText('О клиенте') as HTMLTextAreaElement).value).toBe('Личное и новое');
+    cleanup();
+    plan.state = { items: [], failed: false };
+    act(() => setScreenShare(true));
+    render(<ClientOverviewTab selectedClient={c} detail={detailOf()} />);
+    expect(screen.queryByText(/О клиенте/)).toBeNull();
   });
 });

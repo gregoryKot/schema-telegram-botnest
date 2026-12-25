@@ -3350,7 +3350,7 @@
   "webapp/src/components/therapist/ClientNotesTab.tsx": 59,
   "webapp/src/components/therapist/clientObjectParam.ts": 60,
   "webapp/src/components/therapist/clientOverviewModel.ts": 20,
-  "webapp/src/components/therapist/ClientOverviewTab.tsx": 62,
+  "webapp/src/components/therapist/ClientOverviewTab.tsx": 64,
   "webapp/src/components/therapist/ClientQuickActions.tsx": 12,
   "webapp/src/components/therapist/ClientSessionInfoCards.tsx": 60,
   "webapp/src/components/therapist/ClientSessionsTab.tsx": 68,
