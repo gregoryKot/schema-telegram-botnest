@@ -20,3 +20,10 @@ describe('палитра: запрос о суицидальном риске', 
     expect(buildPaletteRows(input(query))[0]).toMatchObject({ kind: 'guide', label: 'Суицидальные мысли' });
   });
 });
+
+describe('палитра: вопрос словами терапевта', () => {
+  it('узнанный по вопросу лист — первый среди листов справочника', () => {
+    const labels = buildPaletteRows(input('клиент обесценивает меня')).filter((r) => r.kind === 'guide').map((r) => r.label);
+    expect(labels[0]).toBe('Ремонт разрыва с терапевтом');
+  });
+});
