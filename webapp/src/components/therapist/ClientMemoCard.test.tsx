@@ -33,6 +33,13 @@ describe('ClientMemoCard', () => {
     expect(line().getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('свернули недописанное — строка говорит «не сохранено», а не показывает старый текст', () => {
+    setup('любит рисовать');
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'любит рисовать и бегать' } });
+    fireEvent.click(line());
+    expect(line().textContent).toBe('О клиенте · не сохранено');
+  });
+
   it('сохранённая — одной строкой; тап раскрывает текст, повторный сворачивает; «Изменить» даёт поле с фокусом', () => {
     const detail = { saveSessionInfo: vi.fn() };
     render(<ClientMemoCard client={clientWith('любит рисовать')} detail={detail} open />);

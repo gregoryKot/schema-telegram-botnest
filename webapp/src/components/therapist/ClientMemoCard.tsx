@@ -56,13 +56,13 @@ export function ClientMemoCard({ client, detail, open }: Props) {
   }
 
   if (!open || sharing) return null;
-  const preview = !expanded && stored !== '';
+  const preview = !expanded && !dirty && stored !== '';
 
   return (
     <div className="ov-memo">
       <button type="button" className="ov-memo-line" aria-expanded={expanded} aria-label={preview ? `О клиенте: ${stored}` : undefined}
         onClick={() => setExpanded((v) => !v)}>
-        {preview ? stored : expanded ? tr('О клиенте · видишь только ты', 'О клиенте · видите только вы') : 'О клиенте'}
+        {preview ? stored : expanded ? tr('О клиенте · видишь только ты', 'О клиенте · видите только вы') : dirty ? 'О клиенте · не сохранено' : 'О клиенте'}
       </button>
       {expanded && (
         <div className="ov-memo-body">

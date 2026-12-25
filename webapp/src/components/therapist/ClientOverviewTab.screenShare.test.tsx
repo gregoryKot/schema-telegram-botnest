@@ -9,6 +9,7 @@ import type { TherapyClientSummary } from '../../api';
 import { todayStr } from '../../utils/format';
 import { shiftCalendarDay } from '../../../../shared/src/utils/calendarDate';
 import { setScreenShare } from '../appShell/screenShareMode';
+import { buildConcernGuides } from '../../../../shared/src/schemaTherapy/guide/concerns/all';
 import { makeClientDetail } from './clientDetail.test-helpers';
 import { ClientHeader } from './ClientHeader';
 import { ClientOverviewTab } from './ClientOverviewTab';
@@ -87,6 +88,14 @@ describe('«Обзор» при показе экрана', () => {
     cleanup();
     card(null);
     expect(menu()).not.toContain('Добавить о клиенте');
+  });
+
+  it('запроса словами нет — названы отмеченные запросы; при показе экрана их нет', async () => {
+    const name = buildConcernGuides((a) => a).find((c) => c.id === 'bpd')!.name;
+    card(null, { activeConcernIds: ['bpd'] });
+    expect(await screen.findByText(name)).toBeTruthy();
+    share(true);
+    expect(screen.queryByText(name)).toBeNull();
   });
 
   it('недописанная заметка переживает показ', () => {

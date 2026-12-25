@@ -8,8 +8,8 @@ interface Props {
   /** Последняя фраза прошлой сессии; нет — ''. */
   past: string;
   since: Since | null;
-  /** «Сегодня» или «Дальше»; text null — пунктов в работе нет; весь узел null — не рисуется. */
-  next: { title: string; text: string | null } | null;
+  /** «Сегодня» или «Дальше»; text null — пунктов в работе нет (тогда ссылка action); весь узел null — не рисуется. */
+  next: { title: string; text: string | null; action: string } | null;
   onTab: (tab: ClientTab) => void;
 }
 
@@ -53,7 +53,7 @@ export function OverviewTrail({ past, since, next, onTab }: Props) {
               <span className="ov-now-text">{next.text}</span>
             </button>
           ) : (
-            <button type="button" className="ds-link ov-link" onClick={() => onTab('plan')}>Составить план</button>
+            <button type="button" className="ds-link ov-link" onClick={() => onTab('plan')}>{next.action}</button>
           )}
         </li>
       )}

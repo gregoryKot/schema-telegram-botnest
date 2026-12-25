@@ -81,6 +81,13 @@ describe('заполненный клиент', () => {
     }
   });
 
+  it('пункты есть, но ни один не в работе — ссылка «Открыть план», а не «Составить»', () => {
+    plan.state = { items: [item('new', 'Пункт на потом')], failed: false };
+    show(online, filled);
+    expect(screen.getByRole('button', { name: 'Открыть план' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Составить план' })).toBeNull();
+  });
+
   it('узел без данных не рисуется: без заметок нет ни «В прошлый раз», ни «С тех пор»; без просрочки нет числа', () => {
     show(online, { ...filled, notes: [], clientTasks: [] });
     expect(headings()).toEqual(['Дальше']);

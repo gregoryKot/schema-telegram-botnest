@@ -2,6 +2,7 @@ import { isVirtualClient } from '../../../../shared/src/therapy/clientSheetHelpe
 import type { TherapyClientSummary } from '../../api';
 import { todayStr } from '../../utils/format';
 import { useScreenShare } from '../appShell/screenShareMode';
+import { Skeleton } from '../Skeleton';
 import { ClientMemoCard } from './ClientMemoCard';
 import { useMemoOpen } from './clientMemoOpen';
 import type { ClientDetail } from './clientSheetTypes';
@@ -38,7 +39,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
     schemas: activeSchemaIds.length, modes: activeModeIds.length, notes: notes.length, diary: clientDiary.length, tasks: clientTasks.length, plan,
   });
   const next = !sharing && (plan.kind === 'active' || plan.kind === 'empty' || plan.kind === 'idle')
-    ? { title: sessionPlanTitle(selectedClient, todayStr()), text: plan.kind === 'active' ? plan.item.text : null }
+    ? { title: sessionPlanTitle(selectedClient, todayStr()), text: plan.kind === 'active' ? plan.item.text : null, action: plan.kind === 'idle' ? 'Открыть план' : 'Составить план' }
     : null;
 
   return (
@@ -47,6 +48,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
         modes={sharing ? [] : recallModes(concept, localConcept)} onMode={() => setClientTab('concept')}>
         <ClientMemoCard key={String(selectedClient.urlCode)} client={selectedClient} detail={detail} open={memoOpen} />
       </OverviewWho>
+      {state === 'wait' && <Skeleton width="min(640px, 100%)" height={152} radius={16} />}
       {state === 'new' && <OverviewFirstSession selectedClient={selectedClient} onRequest={() => setClientTab('concept')} />}
       {state === 'filled' && (
         <>
