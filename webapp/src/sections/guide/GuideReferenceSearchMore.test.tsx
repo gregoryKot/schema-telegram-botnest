@@ -4,7 +4,7 @@ import { beforeAll, describe, it, expect, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { GuideReference } from './GuideReference';
-import { SEARCH_SHOWN } from './guideReferenceSearch';
+import { SEARCH_SHOWN } from './guideSearchTop';
 
 vi.mock('../../api', () => ({ reportClientError: vi.fn(), api: {
   trackEvent: vi.fn(), getConceptIndex: vi.fn(() => Promise.resolve({ clients: [] })), getTherapyClients: vi.fn(() => Promise.resolve([])),

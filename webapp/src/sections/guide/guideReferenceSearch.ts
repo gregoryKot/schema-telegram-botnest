@@ -50,25 +50,10 @@ export function rankReference(ref: Reference, query: string, body?: ReferenceBod
   const bodyWeight = bodyWeights(found.flatMap(({ match }) => match ?? []), leaves.length);
   const hits: ReferenceHit[] = found.map(({ leaf: { item, ...leaf }, match }) => {
     const snippet = match && match.item !== item ? match.item.sub : undefined;
-    if (!match || (risk && isRiskSheet(item))) return { ...leaf, item, snippet, score: Infinity, risk: true };
+    if (!match || (risk && isRiskSheet(item))) return { ...leaf, item: match?.item ?? item, snippet, score: Infinity, risk: true };
     return { ...leaf, item: match.item, snippet, score: match.base + bodyWeight(match), ...(match.phrase && { phrase: true as const }) };
   });
   return hits.sort((a, b) => b.score - a.score); // сортировка устойчива: при равном весе остаётся порядок реестра
-}
-
-/** Сколько листов выдачи видно сразу; остальное — под «Ещё». */
-export const SEARCH_SHOWN = 5;
-
-/** Первые `count` листов выдачи и сколько осталось под «Ещё». */
-export function topOfSearch(groups: ReferenceGroup[], count = SEARCH_SHOWN): { groups: ReferenceGroup[]; rest: number } {
-  let left = count;
-  const top = groups.flatMap((group) => {
-    const items = group.items.slice(0, left);
-    left -= items.length;
-    return items.length > 0 ? [{ ...group, items }] : [];
-  });
-  const size = (list: ReferenceGroup[]) => list.reduce((sum, g) => sum + g.items.length, 0);
-  return { groups: top, rest: size(groups) - size(top) };
 }
 
 export function searchReference(ref: Reference, query: string, body?: ReferenceBody): ReferenceGroup[] {

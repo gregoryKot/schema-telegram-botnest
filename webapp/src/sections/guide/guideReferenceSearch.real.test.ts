@@ -3,7 +3,8 @@ import { describe, it, expect } from 'vitest';
 import * as guide from '../../../../shared/src/schemaTherapy/guide';
 import { buildReference } from './guideReferenceModel';
 import { buildReferenceBody } from './guideReferenceBody';
-import { rankReference, SEARCH_SHOWN, searchReference, topOfSearch } from './guideReferenceSearch';
+import { rankReference, searchReference } from './guideReferenceSearch';
+import { SEARCH_SHOWN, topOfSearch } from './guideSearchTop';
 
 describe('поиск на настоящих текстах справочника', () => {
   const tr = (ty: string) => ty;
@@ -56,6 +57,12 @@ describe('поиск на настоящих текстах справочник
 
   it.each(['страх умереть', 'режим', 'режимы и себя', 'покончить с прокрастинацией', 'критик', 'жить', 'хочет уйти', 'хочет умыться', 'хочет уменьшить тревогу', 'хочет умолчать', 'смысл упражнения', 'хочет уметь отказывать'])('обычный запрос «%s» лист о риске вперёд не ставит', (query) => {
     expect(names(query)[0]).not.toBe('Суицидальные мысли');
+  });
+
+  it('лист о риске показывает найденный кусок текста, как любой другой', () => {
+    const [hit] = rankReference(ref, 'самоповреждение', body);
+    expect(hit).toMatchObject({ risk: true, item: { id: 'suicidal_thoughts', sub: hit.snippet } });
+    expect(hit.snippet).toBeTruthy();
   });
 
   it('редкое слово запроса весит больше частого: лист с ним выше листа, где нашлось только частое', () => {

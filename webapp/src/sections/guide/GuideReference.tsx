@@ -8,7 +8,7 @@ import { GuideSchemaTable } from './GuideSchemaTable';
 import { SchemaViewSwitch, type SchemaView } from './GuideSchemaTableBar';
 import { LineTabs } from '../../components/LineTabs';
 import { REFERENCE_TABS, buildReference, referenceLayout, type ReferenceTab } from './guideReferenceModel';
-import { searchReference, topOfSearch } from './guideReferenceSearch';
+import { searchReference } from './guideReferenceSearch'; import { topOfSearch } from './guideSearchTop';
 import { buildReferenceBody } from './guideReferenceBody';
 import { buildAnswerSources, referenceAnswer } from './guideReferenceAnswer';
 import { GuideAnswerCard } from './GuideAnswerCard';
