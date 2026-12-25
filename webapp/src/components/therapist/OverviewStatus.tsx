@@ -10,7 +10,7 @@ import '../../styles/therapist-concept.css'; // tcp-status-act — действ�
 
 interface Props {
   selectedClient: TherapyClientSummary;
-  detail: Pick<ClientDetail, 'notes' | 'clientTasks' | 'clientHistory'>;
+  detail: Pick<ClientDetail, 'clientTasks'>;
 }
 
 function Line({ parts, children }: { parts: StatusPart[]; children?: ReactNode }) {
@@ -40,11 +40,11 @@ function OfflineStatus({ selectedClient, parts }: { selectedClient: TherapyClien
   );
 }
 
-/** Строка статуса «Обзора» — первая под табами, на обе колонки: прошлая сессия, задания, просрочка, индекс.
+/** Строка статуса «Обзора» — первая под табами, на обе колонки: задания, просрочка.
  *  Сказать нечего и клиент с приложением — строки нет. */
 export function OverviewStatus({ selectedClient, detail }: Props) {
   const offline = isVirtualClient(selectedClient);
-  const parts = overviewStatus({ notes: detail.notes, tasks: detail.clientTasks, history: offline ? null : detail.clientHistory, today: todayStr() });
+  const parts = overviewStatus({ tasks: detail.clientTasks, today: todayStr() });
   if (offline) return <OfflineStatus selectedClient={selectedClient} parts={parts} />;
   return parts.length > 0 ? <Line parts={parts} /> : null;
 }

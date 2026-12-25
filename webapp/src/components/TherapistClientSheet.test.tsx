@@ -500,7 +500,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
 });
 
 describe('TherapistClientSheet — «Обзор»: индекс в строке статуса из реальных данных, встречи в шапке', () => {
-  it('строка статуса показывает индекс из истории клиента (первый → последний), трекера потребностей на «Обзоре» нет', async () => {
+  it('«Между сессиями» показывает индекс дня из истории клиента (первый → последний), трекера потребностей на «Обзоре» нет', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна', todayIndex: 7.4 })]);
     mockApi.getTherapyClientHistory.mockResolvedValue([
       { date: '2026-07-20', index: 7.4, ratings: { attachment: 8, autonomy: 6 } },
@@ -512,7 +512,7 @@ describe('TherapistClientSheet — «Обзор»: индекс в строке 
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
 
-    await screen.findByText('индекс 5,5 → 7,4');
+    await screen.findByText('Индекс дня стал выше: 5,5 → 7,4');
     expect(screen.queryByText('Привязанность')).toBeNull();
   });
 
@@ -641,7 +641,7 @@ describe('TherapistClientSheet — насыщенная карточка кли�
     await openAnna();
     await screen.findByText('Научиться выражать чувства');
     expect(screen.getByText('Заметка последней сессии')).toBeTruthy();
-    expect(screen.getByText(/Триггернуло на встрече/)).toBeTruthy();
+    expect(screen.getByText('С прошлой сессии записей нет')).toBeTruthy(); // запись дневника старше последней сессии
   });
 
   it('«Концептуализация» показывает историю версий и сверку с YSQ', async () => {

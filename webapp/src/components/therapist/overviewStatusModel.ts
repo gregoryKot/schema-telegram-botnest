@@ -1,9 +1,7 @@
 // Строка статуса «Обзора»: что важно перед встречей одной тихой строкой. Часть без данных не попадает в строку.
-import type { TherapistNote, UserTask } from '../../../../shared/src/apiTypes';
-import { fmtIndex } from '../../../../shared/src/needs/dayIndex';
+import type { UserTask } from '../../../../shared/src/apiTypes';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { overviewTasks } from './overviewTasksModel';
-import { indexShift, latestNote } from './overviewWorkModel';
 
 export interface StatusPart {
   text: string;
@@ -12,22 +10,15 @@ export interface StatusPart {
 }
 
 interface Input {
-  notes: readonly TherapistNote[];
   tasks: readonly UserTask[];
-  /** История индекса клиента с приложением; у офлайн-клиента её нет — null. */
-  history: readonly { date: string; index: number | null }[] | null;
   today: string;
 }
 
-/** «5 заданий ждут» · «2 просрочено» · «индекс 4,4 → 6,8» (с даты прошлой сессии). Давности сессии здесь нет:
- *  её говорит заголовок блока «Прошлая сессия», он на экране всегда, когда есть заметка. */
-export function overviewStatus({ notes, tasks, history, today }: Input): StatusPart[] {
+/** «5 заданий ждут» · «2 просрочено». Индекс дня — в «Между сессиями», давность сессии — в заголовке «Прошлая сессия». */
+export function overviewStatus({ tasks, today }: Input): StatusPart[] {
   const parts: StatusPart[] = [];
-  const last = latestNote(notes);
   const { openCount: n, overdueCount } = overviewTasks(tasks, today);
   if (n > 0) parts.push({ text: `${n} ${pluralRu(n, 'задание', 'задания', 'заданий')} ${pluralRu(n, 'ждёт', 'ждут', 'ждут')}` });
   if (overdueCount > 0) parts.push({ text: `${overdueCount} просрочено`, strong: true });
-  const shift = history ? indexShift(history, last?.date ?? null) : null;
-  if (shift) parts.push({ text: `индекс ${fmtIndex(shift.from)} → ${fmtIndex(shift.to)}` });
   return parts;
 }

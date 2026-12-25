@@ -1,13 +1,10 @@
-// Чистые вычисления правой колонки «Обзора» (работа): прошлая сессия, план, «между сессиями», пустая карточка.
+// Чистые вычисления «Обзора»: прошлая сессия, план, «между сессиями», пустая карточка.
 import type { TherapistNote } from '../../../../shared/src/apiTypes';
 import { compareNotesAsc } from '../../../../shared/src/therapy/notesPage';
-import type { TherapyPath } from '../../../../shared/src/therapy/path/pathModel';
-import { currentPhaseIndex } from '../../../../shared/src/therapy/path/pathPlan';
 import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
 import { calendarDaysAgo } from '../../../../shared/src/utils/calendarAgo';
 import { LONG_AGO_DAYS, longAgoLabel } from '../../../../shared/src/utils/longAgo';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
-import { pathWeekText } from './plan/path/pathHeadText';
 
 /** Самая поздняя заметка сессии (дата, затем время создания): порядок массива не обещан. */
 export function latestNote(notes: readonly TherapistNote[]): TherapistNote | null {
@@ -29,12 +26,11 @@ export function pastLabel(day: string, today: string): string {
 }
 
 const NOTE_LINE_CHARS = 70;
-const NOTE_CLAMP_LINES = 8; // то же число — в line-clamp у .ov-note.is-clamped
 
-/** Заметка длиннее восьми строк: строку считаем по переносам и ~70 знакам (jsdom строк не меряет). */
-export function isLongNote(text: string): boolean {
+/** Текст длиннее `max` строк: строку считаем по переносам и ~70 знакам (jsdom строк не меряет). */
+export function isLongNote(text: string, max: number): boolean {
   const lines = text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / NOTE_LINE_CHARS)), 0);
-  return lines > NOTE_CLAMP_LINES;
+  return lines > max;
 }
 
 const PLAN_ROWS = 3;
@@ -56,40 +52,27 @@ export function planBlock(items: readonly PlanItem[] | null, failed: boolean): P
   return active.length > 0 ? { kind: 'active', items: active } : { kind: 'idle' };
 }
 
-/** Строка пути в «Плане работы»: «Фаза 2 · 14-я неделя из 40»; ни одна фаза не идёт — только неделя.
- *  Пути нет, он грузится или ещё не стартовал — null. */
-export function overviewPathText(path: TherapyPath | null | undefined, today: string): string | null {
-  if (!path) return null;
-  const week = pathWeekText(path.startDate, path.phases, today);
-  if (!week) return null;
-  const current = currentPhaseIndex(path.phases);
-  return current >= 0 ? `Фаза ${current + 1} · ${week}` : week;
-}
-
-/** План на «Обзоре»: раздел (идёт путь или есть пункты в работе), тихая строка «Плана работы нет» или ничего. */
-export function planView(plan: PlanBlock, path: string | null): 'section' | 'empty' | 'none' {
-  if (path != null || plan.kind === 'active') return 'section';
-  return plan.kind === 'empty' ? 'empty' : 'none';
-}
+export interface IndexShift { from: number; to: number; fromDay: string; toDay: string }
 
 /** Индекс «было → стало»: самый ранний и самый поздний оценённый день начиная с `sinceDay` (null — вся история);
  *  нужны два разных дня, иначе null. */
 export function indexShift(
   history: readonly { date: string; index: number | null }[],
   sinceDay: string | null,
-): { from: number; to: number } | null {
+): IndexShift | null {
   const rated = history
     .filter((h): h is { date: string; index: number } => h.index != null && (!sinceDay || h.date >= sinceDay))
     .sort((a, b) => a.date.localeCompare(b.date));
   const first = rated[0];
   const last = rated[rated.length - 1];
-  return first && last && first.date !== last.date ? { from: first.index, to: last.index } : null;
+  return first && last && first.date !== last.date ? { from: first.index, to: last.index, fromDay: first.date, toDay: last.date } : null;
 }
 
 interface EmptyInput {
-  goals: boolean;
-  schemas: number;
-  modes: number;
+  /** Сколько заполнено текстов: цель, запрос. */
+  texts: number;
+  /** Отмеченные схемы, режимы и запросы справочника. */
+  terms: number;
   notes: number;
   diary: number;
   tasks: number;
@@ -99,5 +82,5 @@ interface EmptyInput {
 /** Карточка совсем пуста: нет ничего, что вводил терапевт или клиент; план ещё грузится — пока не пуста. */
 export function isOverviewEmpty(i: EmptyInput): boolean {
   const noPlan = i.plan.kind === 'empty' || i.plan.kind === 'failed';
-  return !i.goals && i.schemas + i.modes + i.notes + i.diary + i.tasks === 0 && noPlan;
+  return i.texts + i.terms + i.notes + i.diary + i.tasks === 0 && noPlan;
 }

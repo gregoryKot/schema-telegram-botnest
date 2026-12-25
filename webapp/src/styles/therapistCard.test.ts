@@ -94,10 +94,10 @@ describe('therapist-card.css, client-overview.css: имя и заметка (QA 
     expect(decls(css, '.tk-actions')).toContain('flex: none');
   });
 
-  it('прошлая сессия на «Обзоре»: длинное слово переносится, строка ≤65ch, длинный текст — восемь строк', () => {
+  it('прошлая сессия на «Обзоре»: длинное слово переносится, строка ≤65ch, длинный текст зажат', () => {
     expect(decls(sessions, '.tsd-text')).toMatch(/overflow-wrap: (anywhere|break-word)/);
     expect(decls(sessions, '.tsd-text')).toContain('max-width: 65ch');
-    expect(decls(overview, '.ov-note.is-clamped')).toContain('-webkit-line-clamp: 8');
+    expect(decls(overview, '.ov-note.is-clamped')).toContain('overflow: hidden');
   });
 });
 
