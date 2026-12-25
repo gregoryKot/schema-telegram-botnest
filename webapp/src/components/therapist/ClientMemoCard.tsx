@@ -3,6 +3,7 @@ import { api, type TherapyClientSummary } from '../../api';
 import { useTr } from '../../utils/addressForm';
 import { detectCrisisAny } from '../../utils/crisisMarkers';
 import { CrisisCard } from '../CrisisCard';
+import { useScreenShare } from '../appShell/screenShareMode';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import { CLIENT_MEMO_MAX } from '../../../../shared/src/limits/textLimits';
 import { useDraftAutosave } from '../../../../shared/src/utils/useDraftAutosave';
@@ -20,6 +21,7 @@ interface Props {
  *  Без open не рисуется: её показывает «Добавить о клиенте» в «⋯» шапки (useMemoOpen). Свёртка: сохранённая без черновика — закрыта. */
 export function ClientMemoCard({ client, detail, open }: Props) {
   const tr = useTr();
+  const sharing = useScreenShare(); // на экран смотрит сам клиент; компонент остаётся, и набранное не теряется
   const [stored, setStored] = useState(client.memo ?? '');
   const draftKey = memoDraftKey(client); // несохранённое переживает смену вкладки
   const [text, setText] = useState(() => restoreMemoDraft(client) ?? stored);
@@ -43,7 +45,7 @@ export function ClientMemoCard({ client, detail, open }: Props) {
     api.trackEvent('cabinet_client_memo_saved', { length: memo?.length ?? 0, cleared: memo === null });
   }
 
-  if (!open) return null;
+  if (!open || sharing) return null;
 
   return (
     <TabFold title="О клиенте" sub={stored ? 'есть заметка' : undefined} defaultOpen={stored === '' || dirty}>

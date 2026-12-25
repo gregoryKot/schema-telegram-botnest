@@ -14,7 +14,7 @@ export function applyConceptSave(row: Row, body: Row): Row {
   const fields: Row = { ...body };
   const modes = fields.modeLinksPatch as LinksPatch<ConceptModeLink> | undefined;
   const schemas = fields.schemaLinksPatch as LinksPatch<ConceptSchemaLink> | undefined;
-  for (const k of ['modeLinksPatch', 'schemaLinksPatch', 'baseVersion', 'restore']) delete fields[k]; // служебное, не поля
+  for (const k of ['modeLinksPatch', 'schemaLinksPatch', 'baseVersion', 'restore', 'afterOwnSave']) delete fields[k]; // служебное, не поля
   const next: Row = { ...row, ...fields };
   if (modes) next.modeLinks = applyLinksPatch(normalizeModeLinks(next.modeLinks), modes, (l) => l.modeId);
   if (schemas) next.schemaLinks = applyLinksPatch(normalizeSchemaLinks(next.schemaLinks), schemas, (l) => l.schemaId);
@@ -33,7 +33,7 @@ export function conceptServer(initial: Row | null) {
     writeElsewhere: (patch: Row) => bump({ ...(row ?? {}), ...patch }),
     save: async (_clientId: unknown, body: Row) => {
       const current = (row?.updatedAt as string | undefined) ?? null;
-      if (body.baseVersion !== undefined && body.baseVersion !== current) {
+      if (body.baseVersion !== undefined && body.baseVersion !== current && !body.afterOwnSave) {
         throw Object.assign(new Error('Концептуализацию изменили в другом окне'), { status: 409 });
       }
       return bump(applyConceptSave(row ?? {}, body));

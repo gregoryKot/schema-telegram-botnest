@@ -98,6 +98,13 @@ describe('ConceptSaveDto — худшее тело против потолка �
     );
   });
 
+  it('afterOwnSave: только булево', async () => {
+    await expect(errorsFor({ afterOwnSave: true })).resolves.toEqual([]);
+    await expect(errorsFor({ afterOwnSave: 'да' })).resolves.toContain(
+      'afterOwnSave',
+    );
+  });
+
   it('списки id: схем не больше 40, режимов не больше 100', async () => {
     await expect(errorsFor({ schemaIds: cyrIds('s', 41) })).resolves.toContain(
       'schemaIds',

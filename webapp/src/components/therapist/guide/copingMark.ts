@@ -48,7 +48,7 @@ export function copingPatch(concept: ClientConceptualization | null, cell: Copin
 }
 
 type ConceptApi = {
-  getConceptualization: (id: UserId) => Promise<ClientConceptualization | null>;
+  getConceptualization: (id: UserId, opts?: { fresh?: boolean }) => Promise<ClientConceptualization | null>;
   saveConceptualization: (id: UserId, body: ConceptPatchRequest) => Promise<ClientConceptualization>;
 };
 
@@ -58,7 +58,7 @@ export async function applyCopingRemote(api: ConceptApi, clientId: UserId, cell:
     return await api.saveConceptualization(clientId, copingPatch(concept, cell, action));
   } catch (e) {
     if (!isStale(e)) throw e;
-    const fresh = await api.getConceptualization(clientId);
+    const fresh = await api.getConceptualization(clientId, { fresh: true });
     return api.saveConceptualization(clientId, copingPatch(fresh, cell, action));
   }
 }

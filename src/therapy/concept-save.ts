@@ -38,6 +38,8 @@ export interface ConceptSaveInput {
   /** «Восстановить» версию: снимок «до» — мимо окна склейки (concept-history.ts). */
   restore?: boolean;
   restoreSavedAt?: string;
+  /** Досылка при уходе вдогонку своему сохранению: повторить после 409 уже некому. */
+  afterOwnSave?: boolean;
   modeLinks?: unknown[];
   schemaLinks?: unknown[];
   modeLinksPatch?: LinksPatchInput;
@@ -68,15 +70,16 @@ function versionOf(row: ClientConceptualization | null): number | null {
   return row?.updatedAt ? new Date(row.updatedAt).getTime() : null;
 }
 
-function assertFresh(
+/** Патч ляжет поверх версии новее его базы? Без `afterOwnSave` это 409. */
+function landsOverNewer(
   existing: ClientConceptualization | null,
-  base: string | null | undefined,
-) {
-  if (base === undefined) return; // старый бандл: без проверки
+  { baseVersion: base, afterOwnSave }: ConceptSaveInput,
+): boolean {
+  if (base === undefined) return false; // старый бандл: без проверки
   const expected = base === null ? null : Date.parse(base);
-  if (versionOf(existing) !== expected) {
-    throw conceptStale();
-  }
+  if (versionOf(existing) === expected) return false;
+  if (!afterOwnSave) throw conceptStale();
+  return true;
 }
 
 /** Поля тела + связи после патча поверх сохранённых (или присланных целиком). */
@@ -88,6 +91,7 @@ function mergedFields(
   const fields: Record<string, unknown> = { ...body };
   delete fields.baseVersion;
   delete fields.restore;
+  delete fields.afterOwnSave;
   delete fields.restoreSavedAt;
   delete fields.modeLinksPatch;
   delete fields.schemaLinksPatch;
@@ -145,7 +149,7 @@ export async function saveConceptCounted(
       const existing = await tx.clientConceptualization.findUnique({
         where: { therapistId_clientId: key },
       });
-      assertFresh(existing, body.baseVersion);
+      const overNewer = landsOverNewer(existing, body);
       if (body.restore) assertSnapshotReadable(existing, body.restoreSavedAt);
       const stored: Record<string, unknown> = existing
         ? decryptConceptFields(existing)
@@ -162,7 +166,7 @@ export async function saveConceptCounted(
         existing,
         enc,
         nowMs,
-        body.restore === true,
+        body.restore === true || overNewer,
       );
       return { view: conceptView(row, history), copingAdded: added };
     },
