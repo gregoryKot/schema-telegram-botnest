@@ -8,7 +8,7 @@ import { GuideSchemaTable } from './GuideSchemaTable';
 import { SchemaViewSwitch, type SchemaView } from './GuideSchemaTableBar';
 import { LineTabs } from '../../components/LineTabs';
 import { REFERENCE_TABS, buildReference, referenceLayout, type ReferenceTab } from './guideReferenceModel';
-import { searchReference } from './guideReferenceSearch';
+import { searchReference, topOfSearch } from './guideReferenceSearch';
 import { buildReferenceBody } from './guideReferenceBody';
 import { buildAnswerSources, referenceAnswer } from './guideReferenceAnswer';
 import { GuideAnswerCard } from './GuideAnswerCard';
@@ -54,6 +54,8 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
   const tabs = REFERENCE_TABS.filter((t) => ref[t.id].length > 0);
   const body = useMemo(() => buildReferenceBody(texts, tr), [texts, tr]);
   const found = useMemo(() => searchReference(ref, query, body), [ref, query, body]);
+  const [allFor, setAllFor] = useState(''); // запрос, для которого раскрыли «Ещё»; новый запрос снова показывает первые
+  const { groups: top, rest } = useMemo(() => topOfSearch(found, allFor === query ? Infinity : undefined), [found, allFor, query]);
   const sources = useMemo(() => buildAnswerSources(texts, tr), [texts, tr]);
   const answer = useMemo(() => referenceAnswer(ref, sources, query), [ref, sources, query]);
   const searching = query.trim() !== '';
@@ -80,8 +82,9 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
       {schemaTable && <GuideSchemaTable groups={ref.schemas} guides={schemaGuides} onOpen={open} onMark={markCoping} />}
       {!schemaTable && (searching && found.length === 0
         ? <p className="ds-empty">Ничего не нашлось</p>
-        : <GuideReferenceList key={searching ? 'search' : tab} groups={searching ? found : ref[tab]} layout={referenceLayout(tab, searching)}
+        : <GuideReferenceList key={searching ? 'search' : tab} groups={searching ? top : ref[tab]} layout={referenceLayout(tab, searching)}
             highlight={searching ? query : undefined} onOpen={searching ? (item) => { requestFind(query); open(item); } : open} />)}
+      {searching && rest > 0 && <button type="button" className="ds-btn ds-btn--secondary gr-more" onClick={() => setAllFor(query)}>Ещё {rest}</button>}
       {sheets}
     </div>
   );
