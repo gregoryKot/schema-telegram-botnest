@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { api, reportClientError, type ClientConceptualization, type UserId } from '../../api';
 import { saveConceptPatch, type ConceptSaveHost } from './conceptSaveRequests';
 import { conceptOverLimitField, conceptOverLimitText } from '../../../../shared/src/therapy/conceptOverLimit';
+import { createOwnSaves, isAnswer } from './conceptOwnSaves';
 import { usePendingSave } from '../../../../shared/src/utils/usePendingSave';
 import { saveFailureText, type SaveStatus } from '../../../../shared/src/therapy/SaveStatusLine';
 import { sameId } from '../../../../shared/src/utils/sameId';
@@ -33,6 +34,7 @@ export function useConceptAutosave(openClientIdRef: { readonly current: string |
   // «Восстановить»: ближайшая отправка несёт restore (мимо окна склейки) и savedAt снимка для сверки сервером.
   const restoreFor = useRef<UserId | null>(null);
   const restoreSavedAt = useRef<string | undefined>(undefined);
+  const [ownSaves] = useState(createOwnSaves);
   const [conceptError, setConceptError] = useState('');
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [savedAt, setSavedAt] = useState<Date | null>(null); // момент последнего удачного сохранения
@@ -53,24 +55,27 @@ export function useConceptAutosave(openClientIdRef: { readonly current: string |
   const host: ConceptSaveHost = {
     isOpen,
     currentLocal: () => localRef.current,
-    rebased: (fresh, next) => { setBase(fresh); setLocal(next); },
+    // Ждущая правка набрана до перечитывания: без подмены она вернула бы чужим полям старые значения.
+    rebased: (clientId, fresh, next) => { setBase(fresh); setLocal(next); saver.amend(clientId, next); },
     acked: (saved) => { baseRef.current = saved; },
   };
 
   // Досылка при уходе (`leaving`) — тот же путь с keepalive: скрытая вкладка потом видит итог; после размонтирования setState — no-op.
   // База — синхронно, в момент отправки: досылка прежнему клиенту при смене берёт ЕГО версию, до обнуления карточки.
   async function send(clientId: UserId, local: LocalConcept, { leaving }: { leaving: boolean }) {
-    const how = { leaving, restore: sameId(restoreFor.current, clientId), restoreSavedAt: restoreSavedAt.current };
+    const how = { leaving, own: ownSaves.start(clientId), restore: sameId(restoreFor.current, clientId), restoreSavedAt: restoreSavedAt.current };
     if (how.restore) { restoreFor.current = null; restoreSavedAt.current = undefined; }
     if (isOpen(clientId)) setSaveStatus('saving');
     try {
       const saved = await saveConceptPatch(host, clientId, baseRef.current, local, how);
+      how.own.answered();
       if (!isOpen(clientId)) return;
       setBase(saved);
       setConceptError('');
       setSavedAt(saved?.updatedAt ? new Date(saved.updatedAt) : new Date());
       setSaveStatus('saved'); // не гаснет: «✓ Сохранено в ЧЧ:ММ» висит до следующей правки (issue #879, шаг A)
     } catch (e) {
+      if (isAnswer(e)) how.own.answered();
       // Карточка уже другого клиента или закрыта — показать отказ негде, но молчать нельзя.
       if (leaving || !isOpen(clientId)) reportClientError({ message: 'concept save failed after leaving the client', section: SECTION, error: e });
       if (!isOpen(clientId)) return;
@@ -85,6 +90,7 @@ export function useConceptAutosave(openClientIdRef: { readonly current: string |
     delayMs: 700,
     send,
     isSameKey: sameId,
+    serial: true,
     onLeaveError: (e: unknown) => reportClientError({ message: 'concept leave save failed', section: SECTION, error: e }),
   });
 
@@ -96,6 +102,7 @@ export function useConceptAutosave(openClientIdRef: { readonly current: string |
     setBase(saved);
     setLocal(next);
     if (saveStatus === 'pending' || saveStatus === 'saving') saver.schedule(clientId, next);
+    else saver.amend(clientId, next); // «сохранено» — про прошлую запись, следующая может уже ждать
   });
 
   function patchConcept(patch: LocalConcept) {

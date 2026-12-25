@@ -108,6 +108,42 @@ describe('saveConceptVersioned — версия строки', () => {
     expect(db.row).toEqual(before);
   });
 
+  it('досылка при уходе следом за своим сохранением: ложится поверх, прежнее — в истории', async () => {
+    const { prisma, db } = makePrisma();
+    const at = Date.parse('2026-11-08T10:00:00.000Z');
+    const v1 = await saveConceptVersioned(prisma, KEY, { goals: 'а' }, at);
+    const base = v1.updatedAt.toISOString();
+    const own = { baseVersion: base, goals: 'аб' };
+    await saveConceptVersioned(prisma, KEY, own, at + 1000);
+    const last = await saveConceptVersioned(
+      prisma,
+      KEY,
+      { baseVersion: base, goals: 'абв', afterOwnSave: true },
+      at + 2000,
+    );
+    expect(decryptConceptFields(db.row).goals).toBe('абв');
+    // Окно склейки снимок не отменяет: перекрытое чужое окно остаётся в истории.
+    expect(last.history.map((h: any) => h.goals)).toEqual(['аб', 'а']);
+  });
+
+  it('afterOwnSave при верной версии — обычная запись, лишнего снимка нет', async () => {
+    const { prisma } = makePrisma();
+    const at = Date.parse('2026-11-08T10:00:00.000Z');
+    await saveConceptVersioned(prisma, KEY, { goals: 'а' }, at);
+    const v2 = await saveConceptVersioned(prisma, KEY, { goals: 'б' }, at + 1);
+    const v3 = await saveConceptVersioned(
+      prisma,
+      KEY,
+      {
+        baseVersion: v2.updatedAt.toISOString(),
+        goals: 'в',
+        afterOwnSave: true,
+      },
+      at + 2,
+    );
+    expect(v3.history).toHaveLength(1);
+  });
+
   it('холст дописал между чтением и сохранением вкладки — 409, дописанное цело', async () => {
     const { prisma, db } = makePrisma();
     const first = await saveConceptVersioned(prisma, KEY, {

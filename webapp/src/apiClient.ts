@@ -11,7 +11,7 @@
 // Кеш GET (дедуп + stale-while-revalidate) и инвалидация мутаций —
 // shared/src/api/apiCache*.ts (правило №3): authedFetch — единственная
 // точка отправки, хук здесь покрывает и ratingApi (прямой вызов authedFetch).
-import { cachedGet, isCacheableGetPath } from '../../shared/src/api/apiCache';
+import { cachedGet, invalidate, isCacheableGetPath } from '../../shared/src/api/apiCache';
 import { applyMutationInvalidation } from '../../shared/src/api/apiCacheRules';
 import { requestKeyFor } from '../../shared/src/api/requestKey';
 import { readJsonBody } from '../../shared/src/api/readJsonBody';
@@ -88,9 +88,11 @@ async function rawGet<T>(path: string): Promise<T> {
 
 // Кеш живёт в памяти вкладки (shared/src/api/apiCache.ts) — дедуп
 // одновременных запросов и stale-while-revalidate на возврате в открытый
-// экран. /api/auth/* и health исключены isCacheableGetPath.
-export function get<T>(path: string): Promise<T> {
+// экран. /api/auth/* и health исключены isCacheableGetPath. `fresh` — только с сервера
+// (после 409): кеш вкладки о записи другой вкладки не знает.
+export function get<T>(path: string, opts?: { fresh?: boolean }): Promise<T> {
   if (!isCacheableGetPath(path)) return rawGet<T>(path);
+  if (opts?.fresh) invalidate([path]);
   return cachedGet(path, () => rawGet<T>(path));
 }
 

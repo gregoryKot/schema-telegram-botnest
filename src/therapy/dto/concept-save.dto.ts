@@ -79,6 +79,11 @@ export class ConceptSaveDto extends ConceptualizationDto {
   @MaxLength(40) // savedAt снимка: нечитаемый — 409
   restoreSavedAt?: string;
 
+  /** Досылка при уходе вдогонку своему сохранению: версия ушла вперёд — не 409, а запись поверх со снимком «до». */
+  @IsOptional()
+  @IsBoolean()
+  afterOwnSave?: boolean;
+
   @IsOptional()
   @ValidateNested()
   @Type(() => ConceptModeLinksPatchDto)

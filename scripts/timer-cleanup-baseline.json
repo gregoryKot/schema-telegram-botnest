@@ -2,5 +2,9 @@
   "webapp/src/components/flashcard/FlashcardDoneScreen.tsx::FlashcardDoneScreen::onOpenTracker": {
     "count": 1,
     "reason": "переход после закрытия листа: goBack() снимает лист, через 100 мс колбэк родителя открывает трекер — очистка на размонтировании листа отменила бы сам переход; родитель смонтирован, тест прокручивает таймер фейковым временем (SchemaFlashcard.test.tsx)"
+  },
+  "shared/src/utils/usePendingSave.ts::arm::onTimer": {
+    "count": 1,
+    "reason": "таймер снимает очистка эффекта usePendingSave: saver.leave() → take() → clearTimeout, гейт пути через объект saver не видит; тест «размонтирование досылает ожидающее» (usePendingSave.test.ts)"
   }
 }
