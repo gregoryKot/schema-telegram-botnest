@@ -44,5 +44,5 @@ export const buildBpdGuide: ConcernGuideBuilder = (tr) => ({
   ...BPD_ALL_SECTIONS,
   ...buildBpdTail(tr),
   sources:
-    '[Арнтц ПРЛ, гл. 1–12, прил. А], [Арнтц, 9.5.1], [Хис, гл. 20], [Янг, гл. 1, 9], [Симеоне-ДиФранческо, гл. 2], [Рафаэли, гл. 25]',
+    '[Арнтц ПРЛ, гл. 1–12, прил. А], [Арнтц, 9.5.1], [Хис, гл. 20], [Янг, гл. 1, 9], [Симеоне-ДиФранческо, гл. 2], [Рафаэли, гл. 25], Giesen-Bloo J., van Dyck R., Spinhoven P., van Tilburg W., Dirksen C., van Asselt T., Kremer I., Nadort M., Arntz A. Outpatient psychotherapy for borderline personality disorder: randomized trial of schema-focused therapy vs transference-focused psychotherapy. Archives of General Psychiatry, 2006, 63, 649–658. Nadort M., Arntz A., Smit J. H., Giesen-Bloo J., Eikelenboom M., Spinhoven P., van Asselt T., Wensing M., van Dyck R. Implementation of outpatient schema therapy for borderline personality disorder with versus without crisis support by the therapist outside office hours: a randomized trial. Behaviour Research and Therapy, 2009, 47, 961–973. Videler A., van Alphen S., van Royen R. и др. Schema therapy for personality disorders in older adults: a multiple-baseline study. Aging & Mental Health, 2017, 22(6), 738–747',
 });
