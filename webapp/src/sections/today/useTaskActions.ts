@@ -3,15 +3,8 @@ import { api, reportClientError, type UserTask } from '../../api';
 import { asArray } from './safeData';
 import { useTasksChanged } from '../../../../shared/src/tasks/tasksChanged';
 
-// Загрузка + мутации «Практик на сегодня». Раньше completeTask/refetch после
-// создания задания глотали сбой молча: пользователь заканчивал упражнение
-// или создавал цель, экран закрывался, а на сервере ничего не менялось —
-// список выглядел так, будто действие прошло. Фоновая начальная загрузка
-// (mount/refreshKey) экран не роняет и баннер не показывает (см.
-// TodaySection.test.tsx — «ошибки API не роняют экран»), но и не молчит
-// полностью: сбой уходит в reportClientError, чтобы он был виден в логах,
-// а не терялся навсегда. Действие, которое юзер только что выполнил сам
-// (completeTask/afterCreate) — обязано сказать явно, через taskError.
+// Загрузка и мутации заданий. Фоновая загрузка экран не роняет: сбой уходит в reportClientError.
+// Действие самого человека (completeTask/afterCreate) обязано сказать о сбое — taskError.
 export function useTaskActions(refreshKey: number | undefined, section = 'today.tasks') {
   const [tasks, setTasks] = useState<UserTask[]>([]);
   const [taskHistory, setTaskHistory] = useState<UserTask[]>([]);
@@ -42,10 +35,11 @@ export function useTaskActions(refreshKey: number | undefined, section = 'today.
   const completeTask = useCallback(
     (id: number, onDone?: () => void) => {
       setTaskError(false);
-      return api.completeTask(id, true)
-        .then(load)
-        .then(() => onDone?.())
-        .catch(() => setTaskError(true));
+      // Ответ — принял ли сервер отметку: сбой перечитывания списка её не отменяет.
+      return api.completeTask(id, true).then(
+        () => load().then(() => onDone?.()).catch(() => setTaskError(true)).then(() => true),
+        () => { setTaskError(true); return false; },
+      );
     },
     [load],
   );

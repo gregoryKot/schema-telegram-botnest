@@ -9,7 +9,7 @@ import { withChildhood } from './clientDataChildhood';
 import { withPlans } from './clientDataPlans';
 import { withPatterns, withYsq } from './clientDataYsq';
 import { withPhraseCheck, withRatings } from './clientData';
-import { withFormerClient, withTask, withTherapistMap } from './liveClientData';
+import { withFormerClient, withTherapistMap } from './liveClientData';
 import { withSubscription } from './subscriptionData';
 import { withTotp } from './totpData';
 
@@ -54,7 +54,6 @@ export const SCREEN_DATA: Record<
   (api: StubApiHandle, page: Page) => unknown
 > = {
   'ysq-data-delete-button': withYsq,
-  'diaries-overlay': withTask,
   'mode-map-banner': withTherapistMap,
   'former-clients-sheet': withFormerClient,
   'former-client-card': withFormerClient,

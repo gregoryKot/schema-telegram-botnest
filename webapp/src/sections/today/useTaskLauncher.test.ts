@@ -12,7 +12,7 @@ const task = (over: Partial<UserTask>): UserTask => ({
 });
 
 function setup() {
-  const deps = { onOpenDiaries: vi.fn(), onOpenTracker: vi.fn(), onOpenChildhoodWheel: vi.fn(), onTaskDone: vi.fn() };
+  const deps = { onOpenTracker: vi.fn(), onOpenChildhoodWheel: vi.fn(), onTaskDone: vi.fn(() => Promise.resolve(true)) };
   const { result } = renderHook(() => useTaskLauncher(deps));
   return { deps, result };
 }
@@ -37,15 +37,36 @@ describe('useTaskLauncher', () => {
     expect(result.current.open).toEqual({ ex: 'flashcard' });
   });
 
-  it('серии уводят в дневник/трекер и не оставляют «висящее» задание', () => {
+  it('серии открывают трекер с заданием и дневник листом; сохранением с клиента не закрываются', () => {
     const { deps, result } = setup();
     act(() => result.current.openTask(task({ id: 2, type: 'tracker_streak' })));
-    expect(deps.onOpenTracker).toHaveBeenCalledTimes(1);
+    expect(deps.onOpenTracker).toHaveBeenCalledWith(expect.objectContaining({ id: 2 }));
     act(() => result.current.openTask(task({ id: 3, type: 'diary_streak' })));
-    expect(deps.onOpenDiaries).toHaveBeenCalledTimes(1);
+    expect(result.current.open).toEqual({ ex: 'diary', tag: undefined });
     act(() => result.current.complete());
     expect(deps.onTaskDone).not.toHaveBeenCalled();
-    expect(result.current.open).toBeNull();
+    act(() => result.current.openTask(task({ id: 4, type: 'mode_diary' })));
+    expect(result.current.open).toEqual({ ex: 'diary', tag: 'mode' });
+  });
+
+  it('отметка: ждём → принято; отказ виден и повторяется', async () => {
+    const { deps, result } = setup();
+    deps.onTaskDone.mockResolvedValueOnce(false);
+    act(() => result.current.openTask(task({ id: 8, type: 'safe_place' })));
+    await act(async () => { result.current.complete(); });
+    expect(result.current.run?.result).toBe('failed');
+    await act(async () => { result.current.run?.retry?.(); });
+    expect(result.current.run?.result).toBe('ok');
+    expect(deps.onTaskDone).toHaveBeenCalledTimes(2);
+  });
+
+  it('сохранение дошло после «Назад» — задание всё равно отмечается', () => {
+    const { deps, result } = setup();
+    act(() => result.current.openTask(task({ id: 9, type: 'flashcard' })));
+    const late = result.current.complete;
+    act(() => result.current.close());
+    act(() => late());
+    expect(deps.onTaskDone).toHaveBeenCalledWith(9);
   });
 
   // QA 2026-11, К1: запрос терапевта — задание «пройти тест». Открывает тест;
@@ -72,6 +93,6 @@ describe('useTaskLauncher', () => {
     const { deps, result } = setup();
     act(() => result.current.openTask(task({ type: 'custom', text: 'Позвонить маме' })));
     expect(result.current.open).toBeNull();
-    expect(deps.onOpenDiaries).not.toHaveBeenCalled();
+    expect(deps.onOpenTracker).not.toHaveBeenCalled();
   });
 });

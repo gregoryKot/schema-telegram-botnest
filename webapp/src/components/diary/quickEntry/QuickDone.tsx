@@ -6,16 +6,13 @@ import { TherapyLine } from '../../therapy/TherapyLine';
 import { useTherapyBridgeTexts } from '../../therapy/useTherapyBridgeTexts';
 import { usePatternLayer } from '../../../sections/schemas/usePatternLayer';
 import { trackDoneNextStep } from '../../../sections/today/trackHomeTile';
+import { TaskRunContext, useTaskRun } from '../../taskRun/taskRun';
 import { glue } from '../../../../../shared/src/utils/typo';
 import type { QuickSaved } from './quickEntryModel';
 import { quickDoneNext, quickDoneView } from './quickDoneView';
 
-/**
- * Экран после сохранения — «лист готово» (DoneSheet) по типу записи: мысль — камешек лёг на лист,
- * схема — росток с Layers, режим — росток со знаком его группы, благодарность — камешки по пунктам
- * дня. Кризисная карточка — отдельным листом над «готово» (выравнивание влево: по центру строка
- * «детям, подросткам и родителям» рвалась на 390). Строка моста — под листом, тише кнопок.
- */
+/** «Лист готово» по типу записи. Кризисная карточка — отдельным листом над ним, выравнивание
+ *  влево: по центру строка «детям, подросткам и родителям» рвалась на 390. */
 export function QuickDone({ saved, crisis, onHome, onAgain }: {
   saved: QuickSaved;
   crisis: boolean;
@@ -23,6 +20,7 @@ export function QuickDone({ saved, crisis, onHome, onAgain }: {
   onAgain: () => void;
 }) {
   const bridge = useTherapyBridgeTexts();
+  const inTask = useTaskRun() !== null;
   const view = quickDoneView(saved);
   const patterns = usePatternLayer();
   const next = quickDoneNext(saved);
@@ -44,7 +42,7 @@ export function QuickDone({ saved, crisis, onHome, onAgain }: {
           label="Дневник"
           title="Записано"
           sub="Теперь это есть в записях"
-          primary={{ label: 'На главную', onClick: onHome }}
+          primary={{ label: inTask ? 'Готово' : 'На главную', onClick: onHome }}
           secondary={{ label: 'Ещё одну', onClick: onAgain }}
           titleAs="h1"
         />
@@ -54,7 +52,7 @@ export function QuickDone({ saved, crisis, onHome, onAgain }: {
           </button>
         )}
         <TherapyLine place="diary_done" text={bridge.lineDiary} className="qe-done-line" />
-        {patterns.layer}
+        <TaskRunContext.Provider value={null}>{patterns.layer}</TaskRunContext.Provider>
       </div>
     </div>
   );

@@ -34,7 +34,7 @@ function renderHub(openTaskId?: number, onClose = vi.fn()) {
   render(
     <AddressFormContext.Provider value={{ form: 'ty', setForm: vi.fn() }}>
       <MemoryRouter>
-        <TasksHub openTaskId={openTaskId} onClose={onClose} onOpenTracker={vi.fn()} onOpenDiaries={vi.fn()} onOpenChildhoodWheel={vi.fn()} />
+        <TasksHub openTaskId={openTaskId} onClose={onClose} onOpenTracker={vi.fn()} onOpenChildhoodWheel={vi.fn()} />
       </MemoryRouter>
     </AddressFormContext.Provider>,
   );
