@@ -21,9 +21,9 @@ const count = (v: unknown, min: number, max = PATH_ITEMS_MAX) =>
 export function sanitizePathMeta(name: string, meta: Meta): Meta | undefined {
   if (name === 'therapy_path_created') {
     const { template } = meta;
-    return typeof template === 'string' && TEMPLATE_SET.has(template)
-      ? { template }
-      : undefined;
+    if (typeof template !== 'string' || !TEMPLATE_SET.has(template))
+      return undefined;
+    return meta.quick === true ? { template, quick: true } : { template };
   }
   if (
     name === 'therapy_path_phase_started' ||

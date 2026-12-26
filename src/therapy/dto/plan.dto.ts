@@ -64,6 +64,12 @@ export class CreatePlanItemsDto {
   @Min(1)
   @Max(INT32_MAX)
   phaseId?: number;
+
+  // «+ на сессию»: пункт сразу в статусе active.
+  @IsOptional()
+  @IsString()
+  @IsIn(PLAN_STATUSES)
+  status?: string;
 }
 
 export class UpdatePlanItemDto {

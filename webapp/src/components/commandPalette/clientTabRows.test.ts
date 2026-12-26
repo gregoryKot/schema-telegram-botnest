@@ -29,7 +29,7 @@ describe('clientTabRows', () => {
     const [hit] = clientTabRows(input('петров путь'));
     expect(hit.row).toMatchObject({ key: 'client-tab:abcdefgh:path', label: 'Иван Петров · Путь терапии' });
     hit.row.action();
-    expect(path).toHaveBeenCalledWith('/cabinet/abcdefgh/plan?layout=phases');
+    expect(path).toHaveBeenCalledWith('/cabinet/abcdefgh/plan');
     expect(labels('путь')).toEqual([]);
   });
 

@@ -17,7 +17,18 @@ import {
   fillPathFromOwnTemplate,
   loadOwnTemplate,
 } from './therapy-path.from-own';
-import { pathView, phaseData, phasesInOrder } from './therapy-path.view';
+import {
+  dropBuiltPath,
+  seedItems,
+  startAt,
+  type PathSeedItem,
+} from './therapy-path.build';
+import {
+  pathView,
+  touchPath,
+  phaseData,
+  phasesInOrder,
+} from './therapy-path.view';
 import {
   assertDatesInOrder,
   assertPatchDates,
@@ -32,6 +43,12 @@ export interface PathInput {
   phases: PathPhaseDraft[];
   /** Личный шаблон терапевта: тогда `phases` не читаются. */
   ownTemplateId?: number | null;
+  /** Индекс идущей фазы: фазы до неё пройдены; нет — ни одна не начата. */
+  startPhase?: number;
+  /** Первые дела идущей фазы «на сессию». */
+  items?: PathSeedItem[];
+  /** Заменить только что собранный путь. */
+  replace?: boolean;
 }
 
 // Путь клиента: фазы со сроками, клиенту не показывается. Доступ — assertHasClient;
@@ -59,7 +76,12 @@ export class TherapyPathService {
     input: PathInput,
   ): Promise<TherapyPathView> {
     await this.relationsService.assertHasClient(therapistId, clientId);
+    if (input.items?.length && input.startPhase == null)
+      throw new BadRequestException('Items need a started phase');
     return this.prisma.$transaction(async (tx) => {
+      const pair = { therapistId, clientId };
+      if (input.replace) await dropBuiltPath(tx, pair);
+      const builtAt = new Date();
       // Гонку двух созданий добивает @@unique (P2002 → 409 в фильтре Prisma).
       const taken = await tx.therapyPath.findFirst({
         where: { therapistId, clientId },
@@ -77,19 +99,33 @@ export class TherapyPathService {
           startDate: input.startDate,
           templateId:
             input.ownTemplateId != null ? null : (input.templateId ?? null),
+          createdAt: builtAt,
+          updatedAt: builtAt,
         },
       });
       if (own) {
         await fillPathFromOwnTemplate(
           tx,
-          { therapistId, clientId, pathId: path.id },
+          { ...pair, pathId: path.id, builtAt },
           own,
         );
       } else {
         for (const [position, draft] of input.phases.entries()) {
           await tx.therapyPathPhase.create({
-            data: phaseData(path.id, position, draft),
+            data: {
+              ...phaseData(path.id, position, draft),
+              createdAt: builtAt,
+              updatedAt: builtAt,
+            },
           });
+        }
+      }
+      const { startPhase, startDate, items } = input;
+      if (startPhase != null) {
+        const at = await startAt(tx, path.id, startPhase, startDate, builtAt);
+        if (items?.length) {
+          if (at === null) throw new BadRequestException('No such phase');
+          await seedItems(tx, pair, at, items, builtAt);
         }
       }
       return pathView(tx, path);
@@ -101,11 +137,8 @@ export class TherapyPathService {
     clientId: bigint,
     startDate: string,
   ): Promise<TherapyPathView> {
-    const { id } = await this.mine(therapistId, clientId);
-    const path = await this.prisma.therapyPath.update({
-      where: { id },
-      data: { startDate },
-    });
+    const mine = await this.mine(therapistId, clientId);
+    const path = await touchPath(this.prisma, mine, { startDate });
     return pathView(this.prisma, path);
   }
 
@@ -115,14 +148,11 @@ export class TherapyPathService {
     clientId: bigint,
     shown: boolean,
   ): Promise<TherapyPathView> {
-    const { id } = await this.mine(therapistId, clientId);
+    const mine = await this.mine(therapistId, clientId);
     // Офлайн-клиент (отрицательный id) без аккаунта: показывать некому.
     if (clientId < 0n && shown)
       throw new BadRequestException('Offline client has no account');
-    const path = await this.prisma.therapyPath.update({
-      where: { id },
-      data: { shownToClient: shown },
-    });
+    const path = await touchPath(this.prisma, mine, { shownToClient: shown });
     return pathView(this.prisma, path);
   }
 
@@ -143,10 +173,7 @@ export class TherapyPathService {
     const path = await this.mine(therapistId, clientId);
     return this.prisma.$transaction(async (tx) => {
       // Блокировка строки пути: параллельный addPhase ждёт и видит новую фазу.
-      await tx.therapyPath.update({
-        where: { id: path.id },
-        data: { updatedAt: new Date() },
-      });
+      const touched = await touchPath(tx, path);
       const phases = await phasesInOrder(tx, path.id);
       if (phases.length >= PATH_PHASES_MAX)
         throw new BadRequestException('Too many phases');
@@ -154,7 +181,7 @@ export class TherapyPathService {
       await tx.therapyPathPhase.create({
         data: phaseData(path.id, last + 1, draft),
       });
-      return pathView(tx, path);
+      return pathView(tx, touched);
     });
   }
 
@@ -170,7 +197,7 @@ export class TherapyPathService {
       where: { id: phase.id },
       data,
     });
-    return pathView(this.prisma, path);
+    return pathView(this.prisma, await touchPath(this.prisma, path));
   }
 
   /** Закрыть фазу днём `date` и тем же днём начать следующую по position. */
@@ -195,7 +222,7 @@ export class TherapyPathService {
           data: { startedAt: date },
         });
       }
-      return pathView(tx, path);
+      return pathView(tx, await touchPath(tx, path));
     });
   }
 
@@ -214,7 +241,18 @@ export class TherapyPathService {
           where: { id: next },
           data: { startedAt: null },
         });
-      return pathView(tx, path);
+      // Переход отменён — и то, что стояло «на сессию» из этих фаз, снова намечено.
+      if (clearStartIds.length > 0)
+        await tx.therapyPlanItem.updateMany({
+          where: {
+            therapistId,
+            clientId: path.clientId,
+            phaseId: { in: clearStartIds },
+            status: 'active',
+          },
+          data: { status: 'planned' },
+        });
+      return pathView(tx, await touchPath(tx, path));
     });
   }
 
@@ -230,14 +268,14 @@ export class TherapyPathService {
       for (const [position, id] of ids.entries()) {
         await tx.therapyPathPhase.update({ where: { id }, data: { position } });
       }
-      return pathView(tx, path);
+      return pathView(tx, await touchPath(tx, path));
     });
   }
 
   async removePhase(therapistId: bigint, id: number): Promise<TherapyPathView> {
     const { phase, path } = await this.ownedPhase(therapistId, id);
     await this.prisma.therapyPathPhase.delete({ where: { id: phase.id } });
-    return pathView(this.prisma, path);
+    return pathView(this.prisma, await touchPath(this.prisma, path));
   }
 
   private find(therapistId: bigint, clientId: bigint) {

@@ -1,5 +1,6 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { forgetCreatedPlanItem } from './note-plan-forget';
+import { keepDoneDate } from './therapy-plan.keep-date';
 import { encryptPlan } from './therapy-plan.view';
 import type { PlanItemPatch } from './therapy-plan.service';
 
@@ -10,7 +11,7 @@ import type { PlanItemPatch } from './therapy-plan.service';
 export async function updatePlanRow(
   prisma: PrismaService,
   therapistId: bigint,
-  item: { id: number; clientId: bigint; status: string },
+  item: { id: number; clientId: bigint; status: string; updatedAt: Date },
   patch: PlanItemPatch,
 ) {
   const data = encryptPlan({
@@ -19,6 +20,7 @@ export async function updatePlanRow(
     ...(patch.rubric !== undefined && { rubric: patch.rubric }),
     ...(patch.taskId !== undefined && { taskId: patch.taskId }),
     ...(patch.phaseId !== undefined && { phaseId: patch.phaseId }),
+    ...keepDoneDate(item, patch),
   });
   const edited =
     [patch.text, patch.rubric, patch.phaseId].some((v) => v !== undefined) ||
