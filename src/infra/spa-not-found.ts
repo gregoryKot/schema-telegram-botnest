@@ -31,6 +31,7 @@ export const APP_ROUTE_PATTERNS = [
   '/auth/error',
   '/link',
   '/install',
+  '/sheet/:id',
   '/account',
   '/account/merge',
   '/today',
