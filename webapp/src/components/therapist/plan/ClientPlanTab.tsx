@@ -6,7 +6,7 @@ import type { TherapyClientSummary } from '../../../api';
 import { useGuide } from '../../../../../shared/src/therapy/conceptGraph/guideLoader';
 import { buildPathTemplates } from '../../../../../shared/src/therapy/path/templates';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
-import { todayStr } from '../../../../../shared/src/utils/format';
+import { sheetClock } from './session/sheetClock';
 import { useTr } from '../../../utils/addressForm';
 import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
 import { TaskCreateSheet } from '../../TaskCreateSheet';
@@ -56,7 +56,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
     plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, focusId,
     phases: [...(current?.phases ?? [])].sort((a, b) => a.position - b.position).map((p) => ({ id: p.id, name: p.name })),
   };
-  const clock = { today: todayStr(), nextSession: selectedClient.nextSession ?? null, meetingDays: selectedClient.meetingDays ?? [], notes: detail.notes };
+  const clock = sheetClock(selectedClient, detail.notes);
   const ready = items !== null && !plan.failed;
   const loading = items === null || (path.path === undefined && !path.failed);
   const openConcept = () => detail.setClientTab('concept');
