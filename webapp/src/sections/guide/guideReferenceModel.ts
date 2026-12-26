@@ -22,9 +22,9 @@ export type ReferenceTab = 'modes' | 'schemas' | 'needs' | 'techniques' | 'conce
 export const REFERENCE_TABS: { id: ReferenceTab; label: string }[] = [
   { id: 'modes', label: 'Режимы' },
   { id: 'schemas', label: 'Схемы' },
-  { id: 'needs', label: 'Потребности' },
   { id: 'techniques', label: 'Техники' },
-  { id: 'concerns', label: 'Запросы' },
+  { id: 'needs', label: 'Потребности' },
+  { id: 'concerns', label: 'Диагнозы и темы' },
   { id: 'path', label: 'Путь терапии' },
   { id: 'practice', label: 'Для терапевта' },
 ];

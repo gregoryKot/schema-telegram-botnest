@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Раскладка «карточки групп»: сетка карточек, тап раскрывает записи в самой карточке, открыта одна.
 import { describe, it, expect, vi } from 'vitest';
+import { useState } from 'react';
 import { fireEvent, render } from '@testing-library/react';
 import { PAPER_HUE } from '../../../../shared/src/theme/entityLook';
 import { GuideClientScope } from '../../components/therapist/guide/GuideClientScope';
@@ -21,10 +22,16 @@ const groups: ReferenceGroup[] = [
   },
 ];
 
+/** Раскрытую группу держит экран (useGuideView) — здесь то же одной строкой. */
+function Cards({ onOpen }: { onOpen: (item: ReferenceItem) => void }) {
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  return <GuideReferenceList groups={groups} layout="cards" openKey={openKey} onToggle={(k) => setOpenKey(openKey === k ? null : k)} onOpen={onOpen} />;
+}
+
 const setup = (onOpen = vi.fn()) => {
   const view = render(
     <GuideClientScope client={{ id: 7 as never, name: 'Анна' }} modeIds={['angry_child']} schemaIds={[]} concernIds={[]}>
-      <GuideReferenceList groups={groups} layout="cards" onOpen={onOpen} />
+      <Cards onOpen={onOpen} />
     </GuideClientScope>,
   );
   const cards = () => [...view.container.querySelectorAll('button.gr-card')];

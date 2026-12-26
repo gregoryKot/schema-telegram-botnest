@@ -81,7 +81,7 @@ describe('buildReference', () => {
     expect(buildReference(texts({ buildConcernGuides: () => [] }), tr).concerns).toEqual([]);
   });
 
-  it('«Запросы» — группы по типу запроса со знаком и подписью; строки с целью, своим знаком и бумагой', () => {
+  it('«Диагнозы и темы» — группы по типу запроса со знаком и подписью; строки с целью, своим знаком и бумагой', () => {
     const { concerns } = buildReference(texts(), tr);
     expect(concerns.map((g) => g.key)).toEqual(['personality', 'other']); // статья вне ids уходит в последнюю группу
     expect(concerns[0]).toMatchObject({ title: CONCERN_GROUPS[0].title, hint: CONCERN_GROUPS[0].hint, look: CONCERN_GROUPS[0].look });
@@ -103,9 +103,9 @@ describe('buildReference', () => {
     expect(buildReference(texts({ buildPhaseGuides: () => [] }), tr).path).toEqual([]);
   });
 
-  it('вкладки «Запросы» и «Путь терапии» стоят между «Техниками» и «Для терапевта»', () => {
+  it('после «Техник» идут «Потребности», «Диагнозы и темы», «Путь терапии» и «Для терапевта»', () => {
     const ids = REFERENCE_TABS.map((t) => t.id);
-    expect(ids.slice(ids.indexOf('techniques'))).toEqual(['techniques', 'concerns', 'path', 'practice']);
+    expect(ids.slice(ids.indexOf('techniques'))).toEqual(['techniques', 'needs', 'concerns', 'path', 'practice']);
   });
 });
 
