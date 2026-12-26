@@ -35,18 +35,17 @@ describe('withObjectId', () => {
 });
 
 describe('cardObjectHref', () => {
-  it('вкладка с объектом у той же карточки; раскладка плана сохраняется, чужой объект — нет', () => {
-    expect(cardObjectHref('/cabinet/abcdefgh/sessions', '?session=2&layout=phases', 'plan', 5))
-      .toEqual({ pathname: '/cabinet/abcdefgh/plan', search: '?layout=phases&item=5' });
-    expect(cardObjectHref('/cabinet/-16/tasks', '', 'sessions', 8)).toEqual({ pathname: '/cabinet/-16/sessions', search: '?session=8' });
+  it('вкладка с объектом у той же карточки; чужие параметры не переезжают', () => {
+    expect(cardObjectHref('/cabinet/abcdefgh/sessions', 'plan', 5)).toEqual({ pathname: '/cabinet/abcdefgh/plan', search: '?item=5' });
+    expect(cardObjectHref('/cabinet/-16/tasks', 'sessions', 8)).toEqual({ pathname: '/cabinet/-16/sessions', search: '?session=8' });
   });
   it('карта — на «Графических картах», задание — на «Заданиях»', () => {
-    expect(cardObjectHref('/cabinet/abcdefgh/concept', '', 'mode_map', 3)).toEqual({ pathname: '/cabinet/abcdefgh/maps', search: '?map=3' });
-    expect(cardObjectHref('/cabinet/abcdefgh', '?session=2', 'tasks', 9)).toEqual({ pathname: '/cabinet/abcdefgh/tasks', search: '?task=9' });
+    expect(cardObjectHref('/cabinet/abcdefgh/concept', 'mode_map', 3)).toEqual({ pathname: '/cabinet/abcdefgh/maps', search: '?map=3' });
+    expect(cardObjectHref('/cabinet/abcdefgh', 'tasks', 9)).toEqual({ pathname: '/cabinet/abcdefgh/tasks', search: '?task=9' });
   });
   it('не карточка или у вкладки нет объекта — null', () => {
-    expect(cardObjectHref('/cabinet', '', 'plan', 1)).toBeNull();
-    expect(cardObjectHref('/cabinet/today', '', 'plan', 1)).toBeNull();
-    expect(cardObjectHref('/cabinet/abcdefgh', '', 'concept', 1)).toBeNull();
+    expect(cardObjectHref('/cabinet', 'plan', 1)).toBeNull();
+    expect(cardObjectHref('/cabinet/today', 'plan', 1)).toBeNull();
+    expect(cardObjectHref('/cabinet/abcdefgh', 'concept', 1)).toBeNull();
   });
 });
