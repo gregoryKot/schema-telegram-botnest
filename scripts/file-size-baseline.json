@@ -1222,7 +1222,7 @@
   "src/analytics/cabinet-events.constants.ts": 54,
   "src/analytics/case-steps.constants.ts": 49,
   "src/analytics/client-booking-events.constants.ts": 23,
-  "src/analytics/client-events.constants.ts": 102,
+  "src/analytics/client-events.constants.ts": 103,
   "src/analytics/concept-events.constants.ts": 47,
   "src/analytics/crawler-bots.ts": 66,
   "src/analytics/crawler-hits.service.ts": 54,
