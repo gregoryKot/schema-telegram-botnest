@@ -121,24 +121,26 @@
   .ov-memo-line { max-width: 100%; }
   .ov-modes { flex-wrap: wrap; gap: 8px 24px; align-content: flex-start; }
   .ov-modes li { width: auto; }
-  .ov-mode { flex-direction: row; gap: 10px; margin: 0; padding: 0; font-size: 0.9375rem; text-align: left; overflow-wrap: normal; }
+  .ov-mode { flex-direction: row; gap: 8px; margin: 0; padding: 0; font-size: var(--fs-small); text-align: left; overflow-wrap: normal; }
   .ov-mode-name, .ov-mode-name.is-long { max-width: none; }
-  .pp-paper.ov-mode-sign { width: 44px; height: 44px; flex: none; }
+  .pp-paper.ov-mode-sign { width: 36px; height: 36px; flex: none; }
+  .ov-mode-sign .pp-art { width: 26px; }
+  .pp-paper.ov-now { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; }
+  .ov-now .pp-art { width: 64px; }
+  .ov-now-text, .ov-now.is-long .ov-now-text { font-size: 1.125rem; }
+}
+@media (min-width: 1100px) {
+  .ov-mode { gap: 10px; font-size: 0.9375rem; }
+  .pp-paper.ov-mode-sign { width: 44px; height: 44px; }
   .ov-mode-sign .pp-art { width: 32px; }
-  .pp-paper.ov-now { padding: 20px 24px; gap: 20px; }
+  .pp-paper.ov-now { flex-direction: row; align-items: center; gap: 20px; padding: 20px 24px; }
   .ov-now .pp-art { width: 80px; }
+  .ov-now-text { font-size: var(--fs-display); }
+  .ov-now.is-long .ov-now-text { font-size: 1.375rem; }
 }
 @media (min-width: 1680px) {
   .ov-who-text { grid-column: 1; }
   .ov-who-text:not(:empty) + .ov-modes { grid-column: 2 / -1; }
   .ov-memo-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; line-height: 1.4; margin-top: 2px; margin-bottom: -4px; }
-}
-@media (min-width: 768px) and (max-width: 1099px) and (min-height: 501px), (min-width: 768px) and (max-width: 1099px) and (pointer: fine) {
-  .pp-paper.ov-now { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; }
-  .ov-mode { gap: 8px; font-size: var(--fs-small); }
-  .pp-paper.ov-mode-sign { width: 36px; height: 36px; }
-  .ov-mode-sign .pp-art { width: 26px; }
-  .ov-now .pp-art { width: 64px; }
-  .ov-now-text, .ov-now.is-long .ov-now-text { font-size: 1.125rem; }
 }
 .ov-now-text { text-wrap: balance; }
