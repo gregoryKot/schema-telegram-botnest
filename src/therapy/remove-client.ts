@@ -1,12 +1,12 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { endClientRelations } from './end-client-relations';
 import { THERAPIST_REMOVED } from './relation-end-reason';
-import { withParked } from './full-concept.parked';
 import { WIPED_RELATION_FIELDS } from './remove-client.relation-fields';
 
-// Удаление клиента терапевтом (из TherapyClientDataService). Насовсем стираются
-// заметки по сессиям, обе концептуализации, план с путём по фазам, отметки
-// справочника (GuideMark), карты режимов (ModeMap) — записи терапевта о клиенте.
+// Удаление клиента терапевтом (правило №10: вынесено из TherapyClientDataService).
+// Насовсем стираются заметки по сессиям, обе концептуализации, план работы с путём
+// по фазам, отметки справочника (GuideMark) и карты режимов (ModeMap): это записи
+// терапевта о клиенте.
 // Иначе карты остались бы сиротами (офлайн-клиент) или всплыли при повторном
 // подключении того же клиента. TherapistCustomMode — палитра терапевта, не
 // трогаем. Все WHERE ограничены therapistId — чужой терапевт ничего не заденет.
@@ -17,20 +17,20 @@ import { WIPED_RELATION_FIELDS } from './remove-client.relation-fields';
 //
 // Офлайн-клиент (clientId = -TherapyRelation.id) аккаунта не имеет: всё
 // удаляется. Его задания (UserTask с отрицательным userId) без FK и каскада.
-// Отрицательный id снимает только офлайн-связь (clientId IS NULL): иначе DELETE
-// /clients/-<id связи с клиентом> снёс бы её, оставив записи сиротами.
+// Отрицательный id снимает связь только если она действительно офлайн
+// (clientId IS NULL): иначе DELETE /clients/-<id связи с реальным клиентом>
+// сносил бы связь, оставляя заметки/концептуализацию/карты сиротами.
 export async function removeTherapistClient(
   prisma: PrismaService,
   therapistId: bigint,
   cid: bigint,
 ): Promise<void> {
   const own = { therapistId, clientId: cid };
-  const full = { where: { therapistId, clientId: withParked(cid) } };
   if (cid > 0n) {
     await prisma.$transaction(async (tx) => {
       await tx.therapistNote.deleteMany({ where: own });
       await tx.clientConceptualization.deleteMany({ where: own });
-      await tx.fullConcept.deleteMany(full);
+      await tx.fullConcept.deleteMany({ where: own });
       await tx.modeMap.deleteMany({ where: own });
       await tx.therapyPlanItem.deleteMany({ where: own });
       await tx.therapyPath.deleteMany({ where: own });
@@ -49,7 +49,7 @@ export async function removeTherapistClient(
   await prisma.$transaction([
     prisma.therapistNote.deleteMany({ where: own }),
     prisma.clientConceptualization.deleteMany({ where: own }),
-    prisma.fullConcept.deleteMany(full),
+    prisma.fullConcept.deleteMany({ where: own }),
     prisma.modeMap.deleteMany({ where: own }),
     prisma.therapyPlanItem.deleteMany({ where: own }),
     prisma.therapyPath.deleteMany({ where: own }),

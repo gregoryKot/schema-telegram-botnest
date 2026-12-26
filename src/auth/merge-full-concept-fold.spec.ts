@@ -20,7 +20,7 @@ function make(found: typeof mine | null) {
 describe('foldFullConceptConflicts', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('победитель — target, ключ пары — его', async () => {
+  it('победитель — target', async () => {
     const { tx, fullConcept } = make(mine);
     await foldFullConceptConflicts(tx, 1n, 2n);
     expect(fullConcept.findMany).toHaveBeenCalledWith({
@@ -29,10 +29,7 @@ describe('foldFullConceptConflicts', () => {
     expect(fullConcept.findMany).toHaveBeenCalledWith({
       where: { clientId: 1n, NOT: { therapistId: 2n } },
     });
-    expect(absorbFullConcept).toHaveBeenCalledWith(tx, mine, row, {
-      therapistId: 2n,
-      clientId: 7n,
-    });
+    expect(absorbFullConcept).toHaveBeenCalledWith(tx, mine, row);
   });
 
   it('пары у target нет — строку переносит общий UPDATE, здесь ничего', async () => {

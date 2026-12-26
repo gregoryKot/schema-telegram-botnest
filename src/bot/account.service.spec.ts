@@ -4,7 +4,6 @@
 // заметки) оставались в БД навсегда — нарушение right-to-erasure.
 // Тест фиксирует: обе таблицы чистятся по OR [{therapistId}, {clientId}].
 import { AccountService } from './account.service';
-import { fullConceptSides } from '../therapy/full-concept.parked';
 
 function makePrisma() {
   const calls: Record<string, any[]> = {};
@@ -108,6 +107,7 @@ describe('AccountService.deleteAllUserData — right-to-erasure', () => {
 
     for (const table of [
       'clientConceptualization',
+      'fullConcept',
       'therapistNote',
       'therapyPlanItem',
       'therapyPath',
@@ -120,8 +120,6 @@ describe('AccountService.deleteAllUserData — right-to-erasure', () => {
         OR: [{ therapistId: uid }, { clientId: uid }],
       });
     }
-    // Вместе с отложенными при конфликте пары документами (full-concept.parked).
-    expect(prisma._calls['fullConcept'][0]).toEqual(fullConceptSides(uid));
   });
 
   // Аудит 2026-10, T8: задания офлайн-клиентов терапевта (userId < 0, FK нет)

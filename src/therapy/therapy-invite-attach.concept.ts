@@ -30,8 +30,7 @@ export async function moveConceptDocs(
     const existing = await docs.findFirst({ where: pair });
     const keep = existing && offline.updatedAt <= existing.updatedAt;
     const [winner, loser] = keep ? [existing, offline] : [offline, existing];
-    if (loser && docs === full)
-      await absorbFullConcept(tx, winner, loser, pair);
+    if (loser && docs === full) await absorbFullConcept(tx, winner, loser);
     else if (loser) await docs.delete({ where: { id: loser.id } });
     if (!keep)
       await docs.update({ where: { id: winner.id }, data: { clientId } });

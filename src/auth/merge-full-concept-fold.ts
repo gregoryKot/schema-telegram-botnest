@@ -21,8 +21,7 @@ export async function foldFullConceptConflicts(
         where: { [side]: targetId, [other]: row[other] },
       });
       if (!mine) continue;
-      const { therapistId, clientId } = mine;
-      await absorbFullConcept(tx, mine, row, { therapistId, clientId });
+      await absorbFullConcept(tx, mine, row);
     }
   }
 }
