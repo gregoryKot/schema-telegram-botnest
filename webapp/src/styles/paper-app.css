@@ -21,7 +21,7 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; row-gap: 0;
   box-sizing: border-box; width: 100%; padding: 28px 28px 28px 32px; border-radius: var(--r-16);
 }
-.pa-sheet-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.pa-sheet-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
 .pa-sheet-label { color: var(--text-sub); }
 .pa-sheet-title {
   margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.12;

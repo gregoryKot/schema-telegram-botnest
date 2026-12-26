@@ -14,9 +14,17 @@ export async function dropPlanItemFromNotes(
       OR: [
         { planItemIds: { has: itemId } },
         { activatedPlanItemIds: { has: itemId } },
+        { createdPlanItemIds: { has: itemId } },
+        { completedPlanItemIds: { has: itemId } },
       ],
     },
-    select: { id: true, planItemIds: true, activatedPlanItemIds: true },
+    select: {
+      id: true,
+      planItemIds: true,
+      activatedPlanItemIds: true,
+      createdPlanItemIds: true,
+      completedPlanItemIds: true,
+    },
   });
   for (const n of notes)
     await tx.therapistNote.update({
@@ -24,6 +32,10 @@ export async function dropPlanItemFromNotes(
       data: {
         planItemIds: n.planItemIds.filter((x) => x !== itemId),
         activatedPlanItemIds: n.activatedPlanItemIds.filter(
+          (x) => x !== itemId,
+        ),
+        createdPlanItemIds: n.createdPlanItemIds.filter((x) => x !== itemId),
+        completedPlanItemIds: n.completedPlanItemIds.filter(
           (x) => x !== itemId,
         ),
       },

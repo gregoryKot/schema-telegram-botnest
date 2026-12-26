@@ -1,11 +1,10 @@
 import type { BetweenSessionsItem, PracticeGroupId, TechniqueGuide } from '../../../../../shared/src/schemaTherapy/guide';
-import { splitSentences } from '../../../../../shared/src/schemaTherapy/guide/sentences';
 import type { GuideArticleKind } from '../../../../../shared/src/schemaTherapy/guide/address/addressFormat';
 import { PLAN_RUBRIC_LABEL, type GuideChannel, type PlanRubric } from '../../../../../shared/src/therapy/plan/planItem';
 import { planFieldRule } from '../../../../../shared/src/therapy/plan/planRegistry';
 import { guessPlanRubric } from '../../../../../shared/src/therapy/plan/planRubricGuess';
 import { articleAddress } from './marks/guideMarkModel';
-import { withoutCites } from './guidePlanText';
+import { splitAdvice, withoutCites } from './guidePlanText';
 
 export { pointLabel } from './guidePlanText';
 
@@ -28,8 +27,8 @@ export function seedFor(kind: GuideArticleKind, field: string, raw: string[], op
   return { rubric, field, label: opts.label ?? (pick ? 'Что делать' : PLAN_RUBRIC_LABEL[rubric]), parts, ...(pick && { pickRubric: true }) };
 }
 
-/** Направление «Что делать» листа режима — по предложениям. */
-export const channelSeed = (key: GuideChannel, text: string): PlanSeed => seedFor('mode', key, splitSentences(text));
+/** Направление «Что делать» листа режима — по советам (splitAdvice). */
+export const channelSeed = (key: GuideChannel, text: string): PlanSeed => seedFor('mode', key, splitAdvice(text));
 // «На сессии» и «Между сессиями» у режима и схемы общие: правило берём у режима (равенство — planRegistry.test.ts).
 /** «На сессии»: техники раздела, каждая — своей частью. */
 export const sessionSeed = (techniques: readonly TechniqueGuide[]): PlanSeed => seedFor('mode', 'techniques', techniques.map((t) => t.name));
@@ -37,12 +36,12 @@ export const sessionSeed = (techniques: readonly TechniqueGuide[]): PlanSeed => 
 /** Рубрика «Между сессиями» целиком (плашка «Обычно в методе»): названия пунктов, каждое — своей частью. */
 export const betweenRubricSeed = (items: readonly BetweenSessionsItem[]): PlanSeed => seedFor('mode', 'betweenSessions', items.map((i) => i.title));
 
-/** Пункт «Между сессиями»: название и пояснение или инструкция по предложениям. */
+/** Пункт «Между сессиями»: одно задание — один пункт, под названием пояснение или инструкция. */
 export const betweenSeed = (item: BetweenSessionsItem): PlanSeed =>
-  seedFor('mode', 'betweenSessions', [item.title, ...splitSentences((item.kind === 'task' ? item.note : item.text) ?? '')], { label: item.title });
+  seedFor('mode', 'betweenSessions', [[item.title, item.kind === 'task' ? item.note : item.text].filter(Boolean).join('\n')], { label: item.title });
 
-/** Пункт «Что делать» листа схемы: рубрика — канал метода по смыслу пункта, текст по предложениям. */
-export const interventionSeed = (text: string): PlanSeed => seedFor('schema', 'interventions', splitSentences(text));
+/** Пункт «Что делать» листа схемы: рубрика — канал метода по смыслу пункта, текст целиком. */
+export const interventionSeed = (text: string): PlanSeed => seedFor('schema', 'interventions', [text]);
 
 /** Запись любого вида, из которой берут пункт. */
 export interface PlanFrom { kind: GuideArticleKind; id: string }

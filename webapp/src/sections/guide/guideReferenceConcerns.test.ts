@@ -1,4 +1,4 @@
-// Каждая статья вкладки «Запросы» приходит со своим знаком из GUIDE_SIGNS и лежит в своей группе из CONCERN_GROUPS.
+// Каждая статья вкладки «Диагнозы и темы» приходит со своим знаком из GUIDE_SIGNS и лежит в своей группе из CONCERN_GROUPS.
 import { describe, expect, it } from 'vitest';
 import { buildConcernGuides } from '../../../../shared/src/schemaTherapy/guide';
 import { GUIDE_SIGNS } from '../../components/art/guideSignsModel';

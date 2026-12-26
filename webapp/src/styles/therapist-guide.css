@@ -112,6 +112,7 @@
 .pa-block { display: flex; flex-direction: column; gap: 10px; }
 .pa-set { border: 0; margin: 0; padding: 0; min-width: 0; }
 .pa-check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; font-size: 1rem; line-height: 1.5; color: var(--text); cursor: pointer; }
+.pa-check > span { white-space: pre-line; }
 .pa-check + .pa-check { border-top: 1px solid var(--paper-sunk); }
 .pa-check > input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
 /* Черновик пути из концептуализации: строка «галочка — что и откуда — открыть в справочнике». */
@@ -151,7 +152,7 @@
 .gd-marks-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .gd-marks-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
 .gd-marks-item + .gd-marks-item { border-top: 1px solid var(--paper-sunk); }
-.gd-marks-item > .gd-min { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.gd-marks-item > .gd-min { flex: 1; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
 .gd-marks-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; }
 .gd-marks-changed { font-style: italic; }
 .gd-mark-x {
@@ -194,7 +195,9 @@
 .gd-for-client-leave { flex: none; min-width: 44px; min-height: 44px; margin: -8px -4px -8px 0; padding: 0 8px; background: none; border: 0; color: var(--text-sub); font: inherit; font-weight: 600; cursor: pointer; }
 .gd-clients { display: flex; flex-direction: column; gap: 4px; }
 .gd-clients-list { display: flex; flex-wrap: wrap; gap: 8px; }
-.ds-btn.gd-clients-btn { height: auto; min-height: 44px; }
+.ds-btn.gd-clients-btn, .gd-for-client-text > .ds-btn { height: auto; min-height: 44px; max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+/* Имя клиента и его заметка — без пробелов и до 1000 знаков: переносятся, а не тянут лист вбок. */
+.gd-for-client-name, .gd-mark-row { overflow-wrap: anywhere; }
 .ds-link.gd-clients-remove { order: 1; min-height: 44px; padding: 0 8px; color: var(--text-sub); font-weight: 400; }
 @media (hover: hover) and (pointer: fine) { .ds-link.gd-clients-remove:hover { color: var(--text); } }
 .gd-for-client { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-radius: var(--r-12); background: var(--paper-sunk); color: var(--text-sub); font-size: 0.875rem; line-height: 1.4; }

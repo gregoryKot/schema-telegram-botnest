@@ -14,6 +14,7 @@ export const DATE = plain('дата YYYY-MM-DD, не контент');
 export const TOKEN = plain('криптографический токен/хэш, PII не содержит');
 
 import { INFRA_FIELD_POLICY } from './encryption-policy.infra';
+import { CONCEPT_FIELD_POLICY } from './encryption-policy.concept';
 import { HIDDEN_REQUEST_KEY } from '../prisma/hidden-columns';
 import { THROTTLE_FIELD_POLICY } from './encryption-policy.throttle';
 
@@ -211,26 +212,7 @@ export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
     snapshot: enc(`${TH}/guide-marks.service.ts`),
     fragmentKey: plain('хэш выделенного текста, не сам текст'),
   },
-  ClientConceptualization: {
-    schemaIds: enc(`${TH}/concept-store.ts`),
-    modeIds: enc(`${TH}/concept-store.ts`),
-    concernIds: enc(`${TH}/concept-store.ts`),
-    earlyExperience: enc(`${TH}/concept-store.ts`),
-    unmetNeeds: enc(`${TH}/concept-store.ts`),
-    triggers: enc(`${TH}/concept-store.ts`),
-    copingStyles: enc(`${TH}/concept-store.ts`),
-    goals: enc(`${TH}/concept-store.ts`),
-    currentProblems: enc(`${TH}/concept-store.ts`),
-    modeTransitions: enc(`${TH}/concept-store.ts`),
-    modeMapNodes: enc(`${TH}/concept-store.ts`),
-    modeMapEdges: enc(`${TH}/concept-store.ts`),
-    modeLinks: enc(`${TH}/concept-store.ts`),
-    schemaLinks: enc(`${TH}/concept-store.ts`),
-    needLinks: enc(`${TH}/concept-needs.ts`), // колесо потребностей — свой писатель
-    history: plain(
-      'контейнер снапшотов; чувствительные поля снапшота шифруются попольно (encryptConceptFields)',
-    ),
-  },
+  ...CONCEPT_FIELD_POLICY,
   TherapistPathTemplate: {
     name: enc(`${TH}/path-templates.service.ts`),
     body: enc(`${TH}/path-templates.service.ts`),

@@ -85,7 +85,8 @@ export class TherapyNotesController {
     const role = await this.accountService.getUserRole(uid(req));
     if (role !== 'THERAPIST') throw new ForbiddenException('Therapist only');
     const work = normalizeSessionWork(body.work);
-    if (!body.text?.trim() && !work.length && !body.planItemIds?.length)
+    const marked = body.planItemIds?.length || body.donePlanItemIds?.length;
+    if (!body.text?.trim() && !work.length && !marked)
       throw new BadRequestException('text required');
     if (!isCalendarDay(body.date))
       throw new BadRequestException('Invalid date');

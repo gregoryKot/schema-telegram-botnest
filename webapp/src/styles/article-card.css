@@ -3,7 +3,7 @@
    (components/art/ArticleCover.tsx; docs/design/PAPER_MOTIFS_2026-11.md, «Обложки статей»).
    Префикс ac-. Раскладку 601–900 на лендинге держит product-landing.css. */
 /* Статья — блок на бумаге страницы: тонкая линия сверху, без белой коробки, рамки и тени (#1674, К22). */
-.ac-card { display: flex; flex-direction: column; gap: 16px; padding-top: 20px; border-top: 1px solid var(--panel-line); text-decoration: none; color: inherit; }
+.ac-card { display: flex; flex-direction: column; gap: 16px; overflow-wrap: anywhere; padding-top: 20px; border-top: 1px solid var(--panel-line); text-decoration: none; color: inherit; }
 @media (hover: hover) and (pointer: fine) { .ac-card:hover .ac-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 .ac-cover {
   display: flex; align-items: center; justify-content: center;
@@ -31,7 +31,7 @@
 /* Страница /articles и статья (pages/ArticlesPage.tsx): шапка — pp-block с ds-eyebrow и ds-h1, лист записи —
    блок между линиями (pp-block); здесь — колонка страницы, ритм шапки, текст и сбой загрузки. Префикс art-. */
 .art-root { flex: 1; min-width: 0; min-height: 100dvh; overflow-x: hidden; background: var(--bg); color: var(--text); }
-.art-page { max-width: 980px; margin: 0 auto; padding: 64px 40px 96px; }
+.art-page { max-width: 980px; margin: 0 auto; padding: 64px 40px 96px; overflow-wrap: break-word; }
 .art-page--read { max-width: 720px; }
 .pp-block.art-head { gap: 12px; margin-bottom: 40px; }
 .art-head > .ds-h1 { margin: 0 0 8px; line-height: 1.1; text-wrap: balance; } /* заголовок статьи — в две-три строки */

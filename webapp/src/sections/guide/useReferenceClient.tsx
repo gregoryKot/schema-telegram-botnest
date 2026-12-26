@@ -1,48 +1,20 @@
 import type { GuideConceptAddFrom } from '../../../../shared/src/share/analyticsCabinetGuide';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { idle, useAsyncData } from '../../hooks/useAsyncData';
-import { api, type ClientConceptualization } from '../../api';
-import { planAddressArticle, planItemAddress } from '../../../../shared/src/therapy/plan/planAddress';
-import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
+import { api } from '../../api';
 import { announceConceptAppended } from '../../components/modeMap/conceptAppendedEvent';
-import { useTherapyClientList } from '../../components/therapist/useTherapyClientList';
+import { useConceptClients } from './useConceptClients';
 import { useScreenShare } from '../../components/appShell/screenShareMode';
 import { GuideClientScope } from '../../components/therapist/guide/GuideClientScope';
 import { CONCEPT_FIELD } from '../../components/therapist/guide/useDetailConceptAdd';
 import { GuideClientsPickContext, type ClientConcept, type GuideEntryKind } from '../../components/therapist/guide/guideClientsPick';
-import { guideMarkClient, type GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
+import { type GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
 
 const NONE: readonly string[] = [];
-type ConceptLists = Partial<Pick<ClientConceptualization, 'modeIds' | 'schemaIds' | 'concernIds'>>;
-type PlanSources = Pick<PlanItem, 'sourceAddress' | 'source'>[];
-type Row = { urlCode: string; modeIds: string[]; schemaIds: string[]; concernIds: string[]; planSources?: PlanSources };
-const planArticles = (sources: PlanSources = []) => [...new Set(sources.flatMap((s) => {
-  const address = planItemAddress(s);
-  return (address && planAddressArticle(address)) ?? [];
-}))];
-
-/** Клиенты терапевта и их записи концептуализации; грузится/ошибка/пусто — пустой список, раздел не страдает. */
-function useConceptClients(skip: boolean) {
-  const fetcher = useCallback(() => (skip ? idle<Row[]>() : api.getConceptIndex().then((r): Row[] => r.clients)), [skip]);
-  const { data: index, setData: setIndex } = useAsyncData<Row[]>(fetcher, []);
-  const list = useTherapyClientList(skip);
-  const clients = useMemo<ClientConcept[]>(() => (list ?? []).flatMap((c) => {
-    const row = index.find((i) => i.urlCode === c.urlCode);
-    const who = guideMarkClient(c);
-    return row && who ? [{ ...who, modeIds: row.modeIds, schemaIds: row.schemaIds, concernIds: row.concernIds, planArticles: planArticles(row.planSources) }] : [];
-  }), [list, index]);
-  // Ответ сервера после «Добавить» или «Убрать»: индекс берёт его списки, имя в «У клиентов» меняется сразу.
-  const changed = useCallback((code: string, saved: ConceptLists) => setIndex((rows) => {
-    const planSources = rows.find((r) => r.urlCode === code)?.planSources;
-    const next = { urlCode: code, modeIds: saved.modeIds ?? [], schemaIds: saved.schemaIds ?? [], concernIds: saved.concernIds ?? [], planSources };
-    return [...rows.filter((r) => r.urlCode !== code), next];
-  }), [setIndex]);
-  return { clients, roster: useMemo(() => list ?? [], [list]), changed };
-}
 
 /**
  * Клиент контекста «Справочника»: заданный карточкой (`fixed`) или выбранный тапом по имени в блоке «У клиентов»
- * листа. `scope` оборачивает раздел: плашка «Для клиента» (с «Выйти» только у выбранного здесь) или блок «У клиентов».
+ * листа — только для этого листа: другой лист или список зовёт `leave`. `scope` оборачивает раздел: плашка «Для клиента»
+ * (с «Ко всем клиентам» только у выбранного здесь) или блок «У клиентов».
  * Запись листа дописывается в концептуализацию клиента (`add`) и снимается оттуда (`remove`) — из плашки или из блока «У клиентов».
  */
 export function useReferenceClient(fixed?: GuideMarkClient) {
@@ -54,7 +26,10 @@ export function useReferenceClient(fixed?: GuideMarkClient) {
     api.trackEvent('guide_client_context_open', { from: 'guide_clients', kind });
     setPickedId(String(c.id));
   }, []);
-  const leave = useCallback(() => setPickedId(null), []);
+  // Клиент листа из ⌘K (`pickNext`) встаёт, когда этот лист открылся: тогда же зовётся `leave`.
+  const next = useRef<string | null>(null);
+  const pickNext = useCallback((code: string) => { next.current = code; }, []);
+  const leave = useCallback(() => { setPickedId(next.current); next.current = null; }, []);
   // Открытая карточка того же клиента узнаёт о перемене тем же событием, что от холста: её автосохранение не вернёт старое.
   const change = useCallback((op: 'add' | 'remove') => async (clientId: string, kind: GuideEntryKind, id: string, from: GuideConceptAddFrom) => {
     const body = { [CONCEPT_FIELD[kind]]: [id] };
@@ -80,5 +55,5 @@ export function useReferenceClient(fixed?: GuideMarkClient) {
       </GuideClientScope>
     </GuideClientsPickContext.Provider>
   ));
-  return { client: fixed ?? picked ?? undefined, scope };
+  return { client: fixed ?? picked ?? undefined, scope, leave, pickNext };
 }

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 
 export type OverlayId =
-  | 'settings' | 'practices' | 'plans' | 'schemaInfo' | 'history' | 'tracker' | 'diaries'
+  | 'settings' | 'practices' | 'plans' | 'schemaInfo' | 'history' | 'tracker'
   | 'childhoodWheel' | 'todayNote' | 'therapistDisclaimer' | 'sosCard' | 'palette'
   | 'quickAction' | 'celebration';
 
@@ -11,7 +11,7 @@ export type OverlayId =
 export type FlagOverlayId = Exclude<OverlayId, 'settings' | 'quickAction' | 'celebration'>;
 
 /** После закрытия этих оверлеев перечитывается «Сегодня». */
-export const TODAY_REFRESH: readonly OverlayId[] = ['tracker', 'history', 'diaries', 'schemaInfo'];
+export const TODAY_REFRESH: readonly OverlayId[] = ['tracker', 'history', 'schemaInfo'];
 /** После закрытия этих перечитывается «Профиль». */
 export const PROFILE_REFRESH: readonly OverlayId[] = ['settings', 'practices', 'plans', 'tracker', 'history', 'childhoodWheel'];
 
@@ -27,7 +27,7 @@ export function useOpenFlags() {
     });
     return {
       practices: make('practices'), plans: make('plans'), schemaInfo: make('schemaInfo'),
-      history: make('history'), tracker: make('tracker'), diaries: make('diaries'),
+      history: make('history'), tracker: make('tracker'),
       childhoodWheel: make('childhoodWheel'), todayNote: make('todayNote'),
       therapistDisclaimer: make('therapistDisclaimer'), sosCard: make('sosCard'), palette: make('palette'),
     } satisfies Record<FlagOverlayId, (on: boolean) => void>;

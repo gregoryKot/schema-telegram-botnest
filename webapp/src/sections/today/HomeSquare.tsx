@@ -7,9 +7,8 @@ interface Props {
   /** Сущность плитки: бумага и знак — из ENTITY_LOOK, а не на месте. */
   entity: 'case' | 'diary';
   title: string;
-  text: string;
-  /** null — данные ещё грузятся: плашка-скелетон вместо выдуманной подписи. */
-  meta: string | null;
+  text?: string; // нет — на экране с заданием терапевта
+  meta: string | null; // null — грузятся: плашка-скелетон
   onClick: () => void;
 }
 
@@ -21,7 +20,7 @@ export function HomeSquare({ entity, title, text, meta, onClick }: Props) {
   return (
     <button type="button" className="ct-tile pp-paper pp-square" style={hueStyle(hue)} onClick={onClick} data-tour={entity}>
       <span className="pp-title">{title}</span>
-      <span className="pp-text">{glue(text)}</span>
+      {text && <span className="pp-text">{glue(text)}</span>}
       <SignArt sign={sign} size="square" />
       <span className="pp-square-foot">
         {meta === null ? <span className="pp-meta pp-meta--skeleton" aria-hidden="true" /> : <span className="pp-meta">{meta}</span>}

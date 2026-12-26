@@ -208,6 +208,12 @@ describe('TherapyNotesController.createNote', () => {
         planItemIds: [],
       }),
     ).rejects.toThrow(BadRequestException);
+    await controller.createNote(makeReq(3n), '5', {
+      date: '2026-07-01',
+      text: '',
+      donePlanItemIds: [4],
+    });
+    expect(notes.createNote.mock.calls[1][2].donePlanItemIds).toEqual([4]);
   });
 
   it('текст длиннее прежних 5000 доходит до сервиса целиком: лимит один, в DTO (backend#29)', async () => {

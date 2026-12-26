@@ -1,7 +1,6 @@
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 import { planWorkLine, type PlanWorkSummary } from '../../../../../shared/src/therapy/plan/planWork';
 import { BlankRow, BlankRows } from '../blank/BlankRow';
-import { BlankSection } from '../blank/BlankSection';
 import { workedRows } from './planStatusTone';
 
 interface Props {
@@ -16,7 +15,8 @@ export function PlanSide({ items, work, onOpenSession }: Props) {
   const rows = workedRows(items, work);
   if (rows.length === 0) return null;
   return (
-    <BlankSection sign="talk" title="Что делали на сессиях">
+    <details className="ps-fold">
+      <summary>Что делали на сессиях</summary>
       <BlankRows>
         {rows.map(({ item, summary }) => (
           <BlankRow
@@ -25,6 +25,6 @@ export function PlanSide({ items, work, onOpenSession }: Props) {
           />
         ))}
       </BlankRows>
-    </BlankSection>
+    </details>
   );
 }

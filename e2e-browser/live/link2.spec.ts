@@ -144,11 +144,8 @@ test.describe.serial('связь: жизненный цикл', () => {
     await login(t, USERS.T);
     await openCabinetDisclaimerFree(t);
     await t.locator('.tc-name', { hasText: /Мария/ }).first().click();
-    // Шапка карточки: «Указать» сразу открывает дату, «Изменить» — редактор «Встреч».
-    await t
-      .locator('.tk-eyebrow')
-      .getByRole('button', { name: /^(Изменить|Указать)$/ })
-      .click();
+    // Кнопка в шапке — дата встречи или «Указать встречу»; пустая сразу открывает дату, иначе — редактор «Встреч».
+    await t.locator('.tk-eyebrow').getByRole('button').click();
     const day = t.getByLabel('День сессии');
     const nextEdit = t
       .getByRole('region', { name: 'Встречи' })

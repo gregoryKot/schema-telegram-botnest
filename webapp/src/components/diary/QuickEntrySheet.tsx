@@ -23,15 +23,15 @@ interface Props {
   onClose: () => void;
   /** Запись сохранена (любым путём): главная перечитывает ленту дня. */
   onSaved?: () => void;
+  initialTag?: QuickTag; // задание «дневник режимов» открывает с тегом «Режим»
 }
 
-// «Дневник одной страницей» (простой клиент, этап 3, docs/design/CLIENT_SIMPLE_2026-10.md):
-// одно поле «Что на уме?» и необязательный тег. Мысль и благодарность сохраняются сразу,
-// схема и режим просят выбрать паттерн вторым экраном. «Заполнить подробно» открывает
-// прежний мастер выбранного тега с этим текстом — три мастера живы, но не на пути новичка.
-export function QuickEntrySheet({ onClose, onSaved }: Props) {
+// «Дневник одной страницей» (docs/design/CLIENT_SIMPLE_2026-10.md, этап 3): поле и необязательный тег;
+// мысль и благодарность сохраняются сразу, схема и режим — со вторым экраном.
+// «Заполнить подробно» открывает мастер выбранного тега с этим текстом.
+export function QuickEntrySheet({ onClose, onSaved, initialTag }: Props) {
   const goBack = useHistorySheet(onClose);
-  const q = useQuickEntry(onSaved);
+  const q = useQuickEntry(onSaved, initialTag);
   // Правило №7: карточка не пропадает, пока текст не сохранён; на «Записано» поле уже пустое — берём q.crisis.
   const crisis = detectCrisisAny(q.text);
   const [wizard, setWizard] = useState<QuickTag | null>(null);

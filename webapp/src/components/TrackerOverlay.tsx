@@ -26,6 +26,7 @@ import { useAutoAdvance } from './trackerOverlay/useAutoAdvance';
 import { useBackfillRatings } from './trackerOverlay/useBackfillRatings';
 import { SaveErrorNote } from './SaveErrorNote';
 import { PlanSheet } from './PlanSheet';
+import { TaskRunContext } from './taskRun/taskRun';
 import type { Need } from '../types';
 import { FocusTrap } from './FocusTrap';
 import { sheetEnter } from '../hooks/openSheets';
@@ -59,7 +60,6 @@ export function TrackerOverlay({
   // Строка «откуда это» — только на первом вопросе и пока нет ни одной оценки (решается при открытии).
   const [firstTime] = useState(() => !isBackfill && !ids.some((id) => isRated(ratings, id)));
   const [startIdx] = useState(idx);
-
   const NEED_DATA = useNeedData();
   const nameOf = (n: Need) => NEED_DATA[n.id]?.name ?? n.chartLabel;
 
@@ -131,7 +131,7 @@ export function TrackerOverlay({
         onOpenPractice={(id) => setPlanNeed(needs.find((n) => n.id === id) ?? null)}
       />
       {planNeed && (
-        <PlanSheet needId={planNeed.id} needLabel={planNeed.chartLabel} onClose={() => setPlanNeed(null)} onSaved={() => setPlanNeed(null)} />
+        <TaskRunContext.Provider value={null}><PlanSheet needId={planNeed.id} needLabel={planNeed.chartLabel} onClose={() => setPlanNeed(null)} onSaved={() => setPlanNeed(null)} /></TaskRunContext.Provider>
       )}
       </FocusTrap>
     );

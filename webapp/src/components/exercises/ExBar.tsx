@@ -1,16 +1,22 @@
 import type { ReactNode } from 'react';
 import { GlyphArrowLeft } from './ExGlyphs';
+import { TaskName } from '../taskRun/TaskName';
+import { SheetButton } from '../../worksheets/SheetButton';
+import type { SheetOption } from '../../worksheets/taskSheets';
+import type { SheetPlace } from '../../../../shared/src/share/sheetAnalytics';
 
-// Верхний бар экрана упражнения — один на ExScreen, его силуэт и флешкарты «Мне плохо»
-// (FlashcardFrame); до 2026-11 у флешкарт была своя копия (SchemaFlashcardTopbar). Вид —
-// общие ds-sheet-head/ds-back (#906). sticky — для прокручиваемого корня .ex2-screen:
-// липкость и отступ под статус-бар (.ex2-top, safeTop.test.ts); у флешкарт бар — строка
-// грида u-sheet-grid, отступ под статус-бар даёт сам грид. Стрелка — из ExGlyphs (дом всех глифов).
+/** Печатный лист экрана: пустой бланк на шагах, с ответами — на итоге. */
+export interface ExSheets { sheets?: SheetOption[]; sheetPlace?: SheetPlace }
 
-export function ExBar({ onBack, label, sticky = false }: { onBack: () => void; label: ReactNode; sticky?: boolean }) {
+// Верхний бар упражнения — один на ExScreen, его силуэт и «Мне плохо» (FlashcardFrame). sticky — для
+// прокручиваемого .ex2-screen (отступ под статус-бар, safeTop.test.ts); у флешкарт его даёт грид.
+
+export function ExBar({ onBack, label, sticky = false, sheets = [], sheetPlace = 'exercise' }: { onBack: () => void; label: ReactNode; sticky?: boolean } & ExSheets) {
   return (
     <div className={sticky ? 'ds-sheet-head ex2-top' : 'ds-sheet-head'}>
       <button type="button" className="ds-back" onClick={onBack}><GlyphArrowLeft />{label}</button>
+      <SheetButton sheets={sheets} place={sheetPlace} />
+      <TaskName />
     </div>
   );
 }

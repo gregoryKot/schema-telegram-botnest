@@ -20,14 +20,13 @@ const wrap = ({ children }: { children: ReactNode }) => (
   <MemoryRouter initialEntries={['/cabinet/abcdefgh/plan?layout=phases']}>{children}</MemoryRouter>
 );
 
-describe('useClientTabRoute: раскладка плана', () => {
-  it('?layout=phases переживает смену вкладки и возврат', () => {
+describe('useClientTabRoute: старый адрес с раскладкой плана', () => {
+  it('?layout=phases не мешает: вкладки меняются, параметр не переезжает', () => {
     const { result } = renderHook(useBoth, { wrapper: wrap });
     act(() => result.current.setClientTab('concept'));
     expect(result.current.loc.pathname).toBe('/cabinet/abcdefgh/concept');
-    expect(result.current.loc.search).toBe('?layout=phases');
     act(() => result.current.setClientTab('plan'));
     expect(result.current.loc.pathname).toBe('/cabinet/abcdefgh/plan');
-    expect(result.current.loc.search).toBe('?layout=phases');
+    expect(result.current.loc.search).toBe('');
   });
 });

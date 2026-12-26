@@ -25,6 +25,23 @@ const PHRASES: Record<string, readonly string[]> = {
     'клиент недовол',
     'клиент агресс',
   ],
+  'note:silent_client': [
+    'клиент молч',
+    'молчит',
+    'молчание',
+    'говор не знаю',
+    'отвеча не знаю',
+    'клиент не знаю',
+    'клиент не отвеча',
+  ],
+  'note:advice_seeking': [
+    'прос совет',
+    'ждет совет',
+    'хочет совет',
+    'клиент совет',
+    'дава совет',
+    'дать совет',
+  ],
   'note:homework_not_done': ['не домашн', 'не выполн задан', 'не дела задан'],
   'note:chatting': ['много говор', 'болта', 'не по делу', 'уход от темы'],
   'note:same_behavior_by_schema': ['опазд', 'опозд'],
@@ -63,7 +80,7 @@ const PHRASES: Record<string, readonly string[]> = {
   ],
 };
 
-/** Запрос целиком из этих слов — про весь путь; рядом с другим словом («покинутость, с чего начать») они не в счёт. */
+/** Запрос целиком из этих слов; рядом с другим словом («покинутость, с чего начать») они не в счёт. */
 const WHOLE_QUERY: Record<string, readonly string[]> = {
   'phase:overview': [
     'с чего начат',
@@ -71,6 +88,8 @@ const WHOLE_QUERY: Record<string, readonly string[]> = {
     'что дальше',
     'что потом',
   ],
+  'note:silent_client': ['не знаю'],
+  'note:advice_seeking': ['что мне делать'],
 };
 
 const words = (text: string) =>

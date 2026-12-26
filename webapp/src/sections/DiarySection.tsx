@@ -29,7 +29,7 @@ import type { PatternTarget } from './schemas/patternRoute';
 const TRACKER_DAYS = 365;
 const DRAFT_TYPES: DiaryType[] = ['schema', 'mode', 'gratitude'];
 
-// «Записи» клиента — раздел и лист «Дневники» (DiariesOverlay рисует свою шапку с «Назад»).
+// «Записи» клиента.
 export function DiarySection({ onOpenTrackerHistory, onStart }: {
   onOpenTrackerHistory?: () => void;
   /** Пустые «Трекер» и «Разборы»: открыть отметку трекера или разбор (быстрые действия оболочки). */

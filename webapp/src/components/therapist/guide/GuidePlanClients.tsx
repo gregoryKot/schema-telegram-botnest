@@ -6,6 +6,7 @@ import { api } from '../../../api';
 import { useScreenShare } from '../../appShell/screenShareMode';
 import { SheetBackContext } from '../sheetBackContext';
 import { clientCardPath } from '../clientTabRoute';
+import { GuideNameButtons } from './GuideNameButtons';
 import { GuideClientsPickContext, clientsWithPlan, type GuideClientsPick } from './guideClientsPick';
 import { GUIDE_PLAN_CLIENT_OPEN_EVENT } from '../../../../../shared/src/share/analyticsCabinetGuide';
 /**
@@ -36,9 +37,7 @@ function PlanHolders({ ctx, kind, id }: { ctx: GuideClientsPick; kind: GuideArti
     <section aria-label="В плане у" className="gd-clients">
       <h3 className="ds-label gd-label">В плане у</h3>
       <div className="gd-clients-list">
-        {holders.map((h) => (
-          <button key={h.path} type="button" className="ds-btn ds-btn--secondary gd-clients-btn" onClick={() => open(h.path)}>{h.name}</button>
-        ))}
+        <GuideNameButtons key={`${kind}:${id}`} items={holders.map((h) => ({ key: h.path, name: h.name, onClick: () => open(h.path) }))} />
       </div>
     </section>
   );

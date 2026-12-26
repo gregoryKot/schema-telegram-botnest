@@ -46,7 +46,7 @@
 .st-section .st-rows > :last-child { border-bottom: 0; }
 .st-section .st-body-block + .ds-list-row, .st-section .st-body-block + .st-body-block { border-top-color: var(--st-rule); }
 .st-section .ds-list-title { font-size: 1rem; font-weight: 400; }
-.st-eyebrow { margin-bottom: -10px; }
+.st-eyebrow { margin-bottom: -10px; overflow-wrap: anywhere; }
 /* Строка-поле «Профиля»: подпись слева, контрол справа (вкладки, поле имени) */
 .st-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 16px; min-height: 56px; padding: 10px 0; }
 .st-field-ctl { min-width: 0; }

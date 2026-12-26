@@ -36,6 +36,8 @@ export interface TherapyPath {
   phases: PathPhase[];
   createdAt: string;
   updatedAt: string;
+  /** Путь не правили и не вели: «Другой путь или дата» ничего не сотрёт. */
+  replaceable: boolean;
 }
 
 /** Фаза к созданию: из шаблона или своя. */

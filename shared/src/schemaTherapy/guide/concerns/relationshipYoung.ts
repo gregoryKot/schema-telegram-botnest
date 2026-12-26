@@ -1,3 +1,4 @@
+import { RELATIONSHIP_BOOKS_MORE } from './relationshipBooks';
 import { buildRelationshipPatternsGuide } from './relationshipPatterns';
 import type { ConcernGuideBuilder } from './types';
 
@@ -16,7 +17,6 @@ const moreYoung: string[] = [
   'При нарциссизме фокус лечения — близкие отношения: выясняют, что в поведении клиента в паре мешает закрывать базовые потребности, его и партнёра. Частое: неумение принимать любовь, восхищение вместо любви, выбор холодных партнёров [Янг, гл. 10].',
 ];
 
-/** Статья relationship_patterns с досбором по Янгу (гл. 1–3, 6, 9, 10) поверх основы по «Парам». */
 export const buildRelationshipGuide: ConcernGuideBuilder = (tr) => {
   const base = buildRelationshipPatternsGuide(tr);
   return {
@@ -27,7 +27,7 @@ export const buildRelationshipGuide: ConcernGuideBuilder = (tr) => {
       'pros_cons',
       'empathic_confrontation',
     ],
-    more: [...(base.more ?? []), ...moreYoung],
-    sources: `${base.sources}, [Янг, гл. 1, 2, 3, 6, 9, 10]`,
+    more: [...(base.more ?? []), ...moreYoung, ...RELATIONSHIP_BOOKS_MORE],
+    sources: `${base.sources}, [Янг, гл. 1, 2, 3, 6, 9, 10], [Бехари, гл. 3, 8], [Кембридж, гл. 18]`,
   };
 };

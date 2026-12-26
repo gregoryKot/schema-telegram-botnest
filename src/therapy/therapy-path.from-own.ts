@@ -21,10 +21,15 @@ export async function loadOwnTemplate(
 /** Фазы и пункты плана из тела личного шаблона. */
 export async function fillPathFromOwnTemplate(
   tx: Prisma.TransactionClient,
-  args: { therapistId: bigint; clientId: bigint; pathId: number },
+  args: {
+    therapistId: bigint;
+    clientId: bigint;
+    pathId: number;
+    builtAt: Date;
+  },
   body: OwnTemplateBody,
 ): Promise<void> {
-  const { therapistId, clientId, pathId } = args;
+  const { therapistId, clientId, pathId, builtAt } = args;
   const last = await tx.therapyPlanItem.findFirst({
     where: { therapistId, clientId },
     orderBy: { position: 'desc' },
@@ -33,7 +38,14 @@ export async function fillPathFromOwnTemplate(
   let position = (last?.position ?? -1) + 1;
   for (const [index, phase] of body.phases.entries()) {
     const { id: phaseId } = await tx.therapyPathPhase.create({
-      data: phaseData(pathId, index, { name: phase.name, weeks: phase.weeks }),
+      data: {
+        ...phaseData(pathId, index, {
+          name: phase.name,
+          weeks: phase.weeks,
+        }),
+        createdAt: builtAt,
+        updatedAt: builtAt,
+      },
     });
     for (const item of phase.items) {
       await tx.therapyPlanItem.create({
@@ -45,6 +57,8 @@ export async function fillPathFromOwnTemplate(
           position: position++,
           sourceAddress: item.sourceAddress,
           phaseId,
+          createdAt: builtAt,
+          updatedAt: builtAt,
         }),
       });
     }
