@@ -124,8 +124,8 @@ describe('дневниковое задание', () => {
     expect(mode.getAttribute('aria-checked')).toBe('true');
     expect(screen.getByText(TITLE)).toBeTruthy();
     await saveThought();
-    expect(await screen.findByText('2 из 7 дней. Осталось 5 дней. Сегодняшний день в серии пока не отмечен.')).toBeTruthy();
-    expect(screen.queryByText(/засчитано/)).toBeNull();
+    expect(await screen.findByText('Задание: сегодня пока не засчитано. 2 из 7 дней, осталось 5.')).toBeTruthy();
+    expect(screen.queryByText(/сегодня засчитано/)).toBeNull();
     await click('Ещё одну');
     expect(screen.getByRole('radio', { name: /Режим/ }).getAttribute('aria-checked')).toBe('true');
     expect(mockApi.completeTask).not.toHaveBeenCalled();
@@ -140,7 +140,7 @@ describe('дневниковое задание', () => {
     expect(await screen.findByText('Не получилось проверить, засчиталось ли задание.')).toBeTruthy();
     mockApi.getTasks.mockResolvedValue([streak({ type: 'diary_streak', doneToday: true, progress: 3 })]);
     await click('Повторить');
-    expect(await screen.findByText('3 из 7 дней. Осталось 4 дня.')).toBeTruthy();
+    expect(await screen.findByText('Задание: сегодня засчитано. 3 из 7 дней, осталось 4.')).toBeTruthy();
   });
 
   it('серия ушла из открытых выполненной — «Серия закончена»', async () => {
@@ -149,7 +149,7 @@ describe('дневниковое задание', () => {
     openHub();
     await screen.findByRole('radio', { name: /Режим/ });
     await saveThought();
-    expect(await screen.findByText('Серия закончена')).toBeTruthy();
+    expect(await screen.findByText('Задание засчитано. Серия закончена.')).toBeTruthy();
   });
 });
 
@@ -163,7 +163,7 @@ describe('трекер из задания', () => {
   it('название и дни серии с сервера; обычное открытие — без них', async () => {
     mockApi.getTasks.mockResolvedValue([streak]);
     overlay(true);
-    expect(await screen.findByText('3 из 7 дней. Осталось 4 дня.')).toBeTruthy();
+    expect(await screen.findByText('Задание: сегодня засчитано. 3 из 7 дней, осталось 4.')).toBeTruthy();
     expect(screen.getByText(TITLE)).toBeTruthy();
     cleanup();
     overlay(false);

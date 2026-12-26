@@ -4,7 +4,8 @@ import { taskProgressLabel } from '../../../../shared/src/tasks/taskProgress';
 
 export type StreakStatus =
   | { kind: 'finished' }
-  | { kind: 'progress'; text: string };
+  /** counted — засчитан ли сегодняшний день; undefined — сервер не сказал. */
+  | { kind: 'progress'; counted?: boolean; text: string };
 
 /**
  * Что сервер говорит о задании после сохранения; null — сказать нечего.
@@ -17,7 +18,6 @@ export function streakStatus(id: number, open: readonly UserTask[], history: rea
   if (!label || !task.targetDays || task.progress === undefined) return null;
   const left = task.targetDays - task.progress;
   if (left <= 0) return { kind: 'finished' };
-  const rest = `${pluralRu(left, 'Остался', 'Осталось', 'Осталось')} ${left} ${pluralRu(left, 'день', 'дня', 'дней')}.`;
-  const today = task.doneToday === false ? ' Сегодняшний день в серии пока не отмечен.' : '';
-  return { kind: 'progress', text: `${label}. ${rest}${today}` };
+  const rest = `${pluralRu(left, 'остался', 'осталось', 'осталось')} ${left}`;
+  return { kind: 'progress', counted: task.doneToday, text: `${label}, ${rest}.` };
 }

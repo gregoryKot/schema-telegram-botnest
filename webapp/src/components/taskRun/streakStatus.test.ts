@@ -12,7 +12,7 @@ describe('streakStatus', () => {
     expect(streakStatus(1, [task({ progress: 7 })], [])).toEqual({ kind: 'finished' });
   });
   it('остаток склоняется', () => {
-    expect(streakStatus(1, [task({ progress: 6, doneToday: true })], [])).toEqual({ kind: 'progress', text: '6 из 7 дней. Остался 1 день.' });
+    expect(streakStatus(1, [task({ progress: 6, doneToday: true })], [])).toEqual({ kind: 'progress', counted: true, text: '6 из 7 дней, остался 1.' });
   });
   it('просроченная (done: false) и неизвестный прогресс — сказать нечего', () => {
     expect(streakStatus(1, [], [task({ done: false })])).toBeNull();
