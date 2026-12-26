@@ -7,6 +7,8 @@ import { INestApplication } from '@nestjs/common';
 import { buildTestApp, TestApp } from './e2e-support/build-test-app';
 import { cleanupOwnershipFixtures } from './e2e-support/cleanup-fixtures';
 import { MergeService } from '../src/auth/merge.service';
+import { FULL_CONCEPT_SCHEMA } from '../src/therapy/full-concept.fold';
+import { decryptRecord } from '../src/utils/crypto';
 
 const REAL_DB = process.env.E2E_REAL_DB === '1';
 const describeOnRealDb = REAL_DB ? describe : describe.skip;
@@ -123,11 +125,15 @@ describeOnRealDb('e2e: слияние терапевта не теряет за�
     ).toEqual(nodes);
   });
 
-  it('полная концептуализация переезжает; при конфликте пары остаётся target', async () => {
+  it('полная концептуализация переезжает; при конфликте пары глава target цела', async () => {
     const data = (age: string) => ({ person: { age } });
     await prisma.fullConcept.createMany({
       data: [
-        { therapistId: S, clientId: X, data: data('source') },
+        {
+          therapistId: S,
+          clientId: X,
+          data: { ...data('source'), roots: { childhood: 'из source' } },
+        },
         { therapistId: T, clientId: X, data: data('target') },
         { therapistId: S, clientId: -5n, data: data('офлайн') },
       ],
@@ -138,9 +144,11 @@ describeOnRealDb('e2e: слияние терапевта не теряет за�
       where: { therapistId: { in: ALL } },
       orderBy: { clientId: 'asc' },
     });
-    expect(rows.map((r) => [r.therapistId, r.clientId, r.data])).toEqual([
+    const read = (value: unknown) =>
+      decryptRecord({ data: value }, FULL_CONCEPT_SCHEMA).data;
+    expect(rows.map((r) => [r.therapistId, r.clientId, read(r.data)])).toEqual([
       [T, -5n, data('офлайн')],
-      [T, X, data('target')],
+      [T, X, { ...data('target'), roots: { childhood: 'из source' } }],
     ]);
   });
 });
