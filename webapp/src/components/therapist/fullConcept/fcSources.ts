@@ -6,6 +6,11 @@ import type { ClientDetail } from '../clientSheetTypes';
 
 export interface FcSources {
   memo: string;
+  goals: string;
+  triggers: string;
+  modeTransitions: string;
+  diary: ClientDetail['clientDiary'];
+  tasks: ClientDetail['clientTasks'];
   currentProblems: string;
   earlyExperience: string;
   concernIds: string[];
@@ -29,6 +34,11 @@ export function fcSources(detail: ClientDetail): FcSources {
   const scores = new Map((detail.clientData?.ysqHistory?.[0]?.scores ?? []).map((s) => [s.id, s.avg ?? 0]));
   return {
     memo: detail.selectedClient?.memo ?? '',
+    goals: concept.goals ?? '',
+    triggers: concept.triggers ?? '',
+    modeTransitions: concept.modeTransitions ?? '',
+    diary: detail.clientDiary,
+    tasks: detail.clientTasks,
     currentProblems: concept.currentProblems ?? '',
     earlyExperience: concept.earlyExperience ?? '',
     concernIds: detail.activeConcernIds,

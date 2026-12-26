@@ -5,10 +5,12 @@ import { useTr } from '../../../utils/addressForm';
 import { SheetBackContext } from '../sheetBackContext';
 import type { ClientDetail } from '../clientSheetTypes';
 import { buildQuestions, FC_SCREEN_CHAPTERS } from './fcChapters';
+import { newId } from './fcLists';
 import { chapterStart, resumeId } from './fcModel';
 import { fcSources } from './fcSources';
 import { FcQuestionView } from './FcQuestionView';
 import { FcToc } from './FcToc';
+import { useFcExtra } from './useFcExtra';
 import { useModeCards } from './useModeCards';
 import type { Doc, FcAbout } from './fcTypes';
 
@@ -28,7 +30,9 @@ export function FcBody({ detail, doc, onChange, onGuide }: Props) {
     return detail.activeConcernIds.flatMap((id) => names.get(id) ?? []).join(', ');
   }, [guide, tr, detail.activeConcernIds]);
   const cards = useModeCards();
-  const questions = buildQuestions(fcSources(detail), doc, concerns, cards);
+  const extra = useFcExtra(detail.selectedClient?.urlCode);
+  const [draft] = useState(() => ({ cycle: newId(), goal: newId() }));
+  const questions = buildQuestions(fcSources(detail), doc, { concerns, cards, extra, draft });
   const [currentId, setCurrentId] = useState(() => resumeId(questions, doc));
   const [view, setView] = useState<'toc' | 'question'>('toc');
   const top = useRef<HTMLDivElement>(null);
