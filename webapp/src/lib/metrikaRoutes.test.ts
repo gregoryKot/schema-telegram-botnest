@@ -13,7 +13,7 @@ const isWebvisorRecordRoute = (p: string) => WEBVISOR_PATHS.test(p);
 // Редиректы (Navigate) и '*' сюда не входят — страницы у них нет.
 const PRIVATE = [
   '/admin', '/login', '/auth/callback', '/auth/confirm', '/auth/2fa',
-  '/auth/error', '/link', '/account', '/account/merge',
+  '/auth/error', '/link', '/sheet/:id', '/account', '/account/merge',
   '/today', '/diary', '/more', '/schemas', '/profile', '/practice', '/cabinet', '/cabinet/:clientId', '/cabinet/:clientId/:tab',
 ];
 const REDIRECTS = ['/booking-admin', '/articles-admin', ...LINKS_PAGE_ALIASES, '/help', '/exercises', '*'];
