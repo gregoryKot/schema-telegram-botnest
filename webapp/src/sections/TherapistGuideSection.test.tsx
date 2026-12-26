@@ -168,7 +168,7 @@ describe('TherapistGuideSection', () => {
     const schema = screen.getByRole('dialog', { name: SCHEMA_NAME });
     expect(sheet.compareDocumentPosition(schema) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // позже в DOM — выше
     expect(tracked()).toContain(CABINET_GUIDE_SHEET_EVENTS.schema);
-    fireEvent.click(within(schema).getByRole('button', { name: 'Закрыть' }));
+    fireEvent.click(within(schema).getByRole('button', { name: 'Назад' }));
     expect(screen.getByRole('dialog', { name: 'Привязанность' })).toBeTruthy();
   });
 
@@ -205,7 +205,7 @@ describe('TherapistGuideSection', () => {
     expect(tracked()).toContain(CABINET_GUIDE_SHEET_EVENTS.concern);
   });
 
-  it('«Путь терапии»: лента с номерами; лист фазы ведёт на режим, технику, заметку и соседний лист — «Закрыть» возвращает к фазе', async () => {
+  it('«Путь терапии»: лента с номерами; лист фазы ведёт на режим, технику, заметку и соседний лист — «Назад» возвращает к фазе', async () => {
     await mount();
     fireEvent.click(screen.getByRole('tab', { name: 'Путь терапии' }));
     expect(screen.getByText(PHASES_HINT)).toBeTruthy();
@@ -231,7 +231,7 @@ describe('TherapistGuideSection', () => {
       // под-лист стоит в DOM после листа фазы — при равном z-index он сверху
       expect(phase().compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(tracked()).toContain(event);
-      fireEvent.click(within(over).getByRole('button', { name: 'Закрыть' }));
+      fireEvent.click(within(over).getByRole('button', { name: 'Назад' }));
       expect(screen.queryByRole('dialog', { name: dialog })).toBeNull();
       expect(phase()).toBeTruthy();
     }

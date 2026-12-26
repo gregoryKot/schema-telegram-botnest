@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import type { PracticeGroupId } from '../../../../../shared/src/schemaTherapy/guide';
-import { splitSentences } from '../../../../../shared/src/schemaTherapy/guide/sentences';
 import { planFieldRule } from '../../../../../shared/src/therapy/plan/planRegistry';
 import { PlanButton } from './PlanButton';
 import { pointLabel, seedFor, type PlanFrom, type PlanSeed } from './guidePlan';
+import { splitAdvice } from './guidePlanText';
 
 /** «В план» с листа записи: заготовка и откуда она (адрес источника). Нет — листы без кнопок. */
 export type PlanFn = (seed: PlanSeed, from: PlanFrom) => void;
@@ -19,9 +19,9 @@ export function planAction(onPlan: PlanFn | undefined, from: PlanFrom, field: st
   return <PlanButton label={opts.label ?? seed.label} onClick={() => onPlan(seed, from)} />;
 }
 
-/** Кнопка у поля-абзаца: части — его предложения. */
-export const textAction = (onPlan: PlanFn | undefined, from: PlanFrom, field: string, text = '') => planAction(onPlan, from, field, splitSentences(text));
+/** Кнопка у поля-абзаца: части — его советы (splitAdvice). */
+export const textAction = (onPlan: PlanFn | undefined, from: PlanFrom, field: string, text = '') => planAction(onPlan, from, field, splitAdvice(text));
 
-/** Кнопка у каждого пункта списка (`GuidePoints action`): части — предложения пункта. */
+/** Кнопка у каждого пункта списка (`GuidePoints action`): пункт целиком — один пункт плана. */
 export const pointAction = (onPlan: PlanFn | undefined, from: PlanFrom, field: string, group?: PracticeGroupId) =>
-  onPlan && ((text: string) => planAction(onPlan, from, field, splitSentences(text), { group, label: pointLabel(text) }));
+  onPlan && ((text: string) => planAction(onPlan, from, field, [text], { group, label: pointLabel(text) }));
