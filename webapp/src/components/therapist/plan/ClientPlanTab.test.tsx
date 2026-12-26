@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
   getTherapyPlan: vi.fn(), createPlanItems: vi.fn(), updatePlanItem: vi.fn(), deletePlanItem: vi.fn(), reorderPlan: vi.fn(), trackEvent: vi.fn(),
   getPlanWork: vi.fn(() => Promise.resolve({ entries: [] as unknown[] })),
   getGuideMarks: () => Promise.resolve({ marks: [] }),
+  createTherapyPath: vi.fn(), getPathTemplates: () => Promise.resolve({ templates: [] }),
   getTherapyPath: vi.fn(() => Promise.resolve({ path: null as unknown })),
 }));
 vi.mock('../../../api', () => ({ api: h, reportClientError: vi.fn() }));
@@ -72,7 +73,6 @@ describe('ClientPlanTab', () => {
     h.createPlanItems.mockResolvedValue({ items: [item({ id: 5, text: 'Работа со стулом' })] });
     renderTab();
     await screen.findByText('В плане пока пусто');
-    expect(screen.getByText('Открыть справочник')).toBeTruthy();
     fireEvent.click(screen.getByText('+ Свой пункт'));
     const save = screen.getByText('Сохранить') as HTMLButtonElement;
     expect(save.disabled).toBe(true); // пустой текст не сохраняется
@@ -81,6 +81,31 @@ describe('ClientPlanTab', () => {
     await screen.findByText('Работа со стулом');
     expect(h.createPlanItems).toHaveBeenCalledWith({ clientIds: ['aaaaaaah'], rubric: 'custom', text: 'Работа со стулом' });
     expect(h.trackEvent).toHaveBeenCalledWith('therapy_plan_item_added', { rubric: 'custom', fromGuide: false });
+    expect(screen.queryByText('В плане пока пусто')).toBeNull();
+  });
+
+  it('«Собрать путь» есть и на пустом плане, и рядом с пунктами; собранный путь сразу открыт', async () => {
+    h.getTherapyPlan.mockResolvedValue([]);
+    h.createTherapyPath.mockResolvedValue({ path: {
+      id: 1, startDate: '2026-12-01', templateId: null, shownToClient: false, createdAt: '', updatedAt: '',
+      phases: [{ id: 3, position: 0, name: 'Оценка', goal: null, weeks: 4, templatePhaseId: null, startedAt: null, endedAt: null, criteriaDone: [], note: null }],
+    } });
+    const { unmount } = renderTab();
+    fireEvent.click(await screen.findByRole('button', { name: 'Собрать путь' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Собрать' }));
+    await screen.findByRole('button', { name: /Фаза 1 · впереди/ });
+    unmount();
+    h.getTherapyPlan.mockResolvedValue([item({ text: 'Один пункт' })]);
+    renderTab();
+    await screen.findByText('Один пункт');
+    expect(await screen.findByRole('button', { name: 'Собрать путь' })).toBeTruthy();
+  });
+
+  it('пустой план с путём и адресом «по каналам» — всё равно фазы: переключателя тут нет', async () => {
+    h.getTherapyPlan.mockResolvedValue([]);
+    h.getTherapyPath.mockResolvedValueOnce({ path: { id: 1, startDate: '2026-12-01', templateId: null, shownToClient: false, createdAt: '', updatedAt: '', phases: [] } });
+    render(<MemoryRouter initialEntries={['/?layout=channels']}><ClientPlanTab selectedClient={client} detail={detail} /></MemoryRouter>);
+    await screen.findByText('В пути пока нет фаз.');
     expect(screen.queryByText('В плане пока пусто')).toBeNull();
   });
 

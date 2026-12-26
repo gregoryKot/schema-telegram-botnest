@@ -26,7 +26,7 @@ export function MapSheets({ maps, activeId, onPick, metaOf, tail }: Props) {
           const look = KIND_LOOK[m.kind];
           return (
             <button key={m.id} type="button" className="pp-paper mm2-sheet" style={hueStyle(look.hue) as CSSProperties}
-              aria-current={m.id === activeId ? 'true' : undefined} onClick={() => onPick(m.id)}>
+              title={KIND_META[m.kind].label} aria-current={m.id === activeId ? 'true' : undefined} onClick={() => onPick(m.id)}>
               <span className="mm2-sheet-eye"><SignArt sign={look.sign} size="row" />{KIND_META[m.kind].label}</span>
               <b>{m.title}</b>
               <small>{metaOf(m.id)}</small>

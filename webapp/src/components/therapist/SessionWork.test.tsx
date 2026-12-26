@@ -134,6 +134,19 @@ describe('«Что делали» в форме итогов', () => {
     expect(done.queryByText('Чем закончилось')).toBeNull();
   });
 
+  it('режимы, схемы и потребности — кнопки; открыт один выбор, выбранное видно в кнопке', () => {
+    render(<Tab />);
+    click('+ что делали на сессии');
+    pick('Безопасное место');
+    const item = within(screen.getByRole('group', { name: 'Безопасное место' }));
+    expect(item.queryByRole('button', { name: /Привязанность/ })).toBeNull();
+    fireEvent.click(item.getByRole('button', { name: '+ Потребности' }));
+    fireEvent.click(item.getByRole('button', { name: /Привязанность/ }));
+    fireEvent.click(item.getByRole('button', { name: '+ Режимы' }));
+    expect(item.queryByRole('group', { name: 'Потребности' })).toBeNull();
+    expect(item.getByRole('button', { name: /^Потребности: .*Привязанность/ })).toBeTruthy();
+  });
+
   it('несколько пунктов, «Своё» с названием, удаление пункта', async () => {
     render(<Tab modeIds={[]} />);
     click('+ что делали на сессии');

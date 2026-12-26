@@ -29,7 +29,7 @@ export function ClientSessionsTab({ detail, takeFocus, onAssign }: Props) {
   const meta = <span className="tb-note-meta">Сессия {notesPage.total + 1} · <DateField label="Дата заметки" value={newNoteDate || todayStr()} onChange={setNewNoteDate} /></span>;
   return (
     <div className="ds-page tk-tab">
-      <div className="tcp-blank tcp-blank--one">
+      <div className="tcp-blank tcp-blank--one tsd-split">
         <div className="tcp-blank-col">
         <BlankSection sign={ENTITY_LOOK.note.sign} title="Новая заметка" meta={meta}>
         <div className="pp-paper tcp-sheet-text tsd-note" style={{ '--h': PAPER_HUE.straw } as CSSProperties}>
@@ -39,7 +39,7 @@ export function ClientSessionsTab({ detail, takeFocus, onAssign }: Props) {
           value={newNoteText}
           onChange={e => setNewNoteText(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); save(); } }}
-          rows={4}
+          rows={2}
           placeholder="Наблюдения, гипотезы, динамика, план следующей встречи…"
         />
         <div className="ds-label tsd-work-label">Над чем работали</div>
