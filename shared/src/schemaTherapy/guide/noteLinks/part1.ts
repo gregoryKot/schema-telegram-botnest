@@ -37,6 +37,7 @@ export const PRACTICE_NOTE_LINKS_1: Record<string, NoteLinks> = {
       'defectiveness',
       'dependence',
       'failure',
+      'emotional_deprivation',
     ],
     techniques: ['empathic_confrontation', 'limit_setting'],
   },
@@ -73,6 +74,8 @@ export const PRACTICE_NOTE_LINKS_1: Record<string, NoteLinks> = {
       'subjugation',
       'self_sacrifice',
       'negativity',
+      'emotional_inhibition',
+      'punitiveness_self',
     ],
     techniques: [
       'healthy_adult_imagery',
@@ -160,7 +163,7 @@ export const PRACTICE_NOTE_LINKS_1: Record<string, NoteLinks> = {
   },
   self_baseline_assessment: { schemaIds: ['self_sacrifice'] },
   therapist_culture_and_schemas: {
-    schemaIds: ['unrelenting_standards', 'enmeshment'],
+    schemaIds: ['unrelenting_standards', 'enmeshment', 'emotional_inhibition'],
   },
   broaching_difference: {
     modeIds: [
@@ -175,6 +178,7 @@ export const PRACTICE_NOTE_LINKS_1: Record<string, NoteLinks> = {
       'insufficient_self_control',
       'approval_seeking',
       'mistrust',
+      'emotional_inhibition',
     ],
     techniques: ['empathic_confrontation', 'chairwork'],
   },
