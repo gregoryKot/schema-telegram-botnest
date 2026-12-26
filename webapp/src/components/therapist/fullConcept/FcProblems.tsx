@@ -6,9 +6,8 @@ import { detectCrisisAny } from '../../../utils/crisisMarkers';
 import { CrisisCard } from '../../CrisisCard';
 import { FcSuggestions } from './FcSuggestions';
 import { patchChapter } from './fcDoc';
+import { newId } from './fcLists';
 import type { Doc, FcSuggestion } from './fcTypes';
-
-const newId = () => Math.random().toString(36).slice(2, 10);
 
 export function FcProblems({ suggest, doc, onChange }: { suggest: FcSuggestion[]; doc: Doc; onChange: (next: Doc) => void }) {
   const list: FcProblem[] = doc.life?.problems ?? [];

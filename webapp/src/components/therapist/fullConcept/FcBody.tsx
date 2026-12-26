@@ -9,9 +9,17 @@ import { chapterStart, resumeId } from './fcModel';
 import { fcSources } from './fcSources';
 import { FcQuestionView } from './FcQuestionView';
 import { FcToc } from './FcToc';
-import type { Doc } from './fcTypes';
+import { useModeCards } from './useModeCards';
+import type { Doc, FcAbout } from './fcTypes';
 
-export function FcBody({ detail, doc, onChange }: { detail: ClientDetail; doc: Doc; onChange: (next: Doc) => void }) {
+interface Props {
+  detail: ClientDetail;
+  doc: Doc;
+  onChange: (next: Doc) => void;
+  onGuide: (about: FcAbout) => void;
+}
+
+export function FcBody({ detail, doc, onChange, onGuide }: Props) {
   const tr = useTr();
   const guide = useGuide();
   const close = useContext(SheetBackContext);
@@ -19,7 +27,8 @@ export function FcBody({ detail, doc, onChange }: { detail: ClientDetail; doc: D
     const names = new Map(guide?.buildConcernGuides(tr).map((c) => [c.id, c.name]));
     return detail.activeConcernIds.flatMap((id) => names.get(id) ?? []).join(', ');
   }, [guide, tr, detail.activeConcernIds]);
-  const questions = buildQuestions(fcSources(detail), doc, concerns);
+  const cards = useModeCards();
+  const questions = buildQuestions(fcSources(detail), doc, concerns, cards);
   const [currentId, setCurrentId] = useState(() => resumeId(questions, doc));
   const [view, setView] = useState<'toc' | 'question'>('toc');
   const top = useRef<HTMLDivElement>(null);
@@ -32,7 +41,6 @@ export function FcBody({ detail, doc, onChange }: { detail: ClientDetail; doc: D
     setView('question');
     top.current?.closest('.cfs-body')?.scrollTo?.(0, 0);
   }
-  // Функцией от прошлого: шкала с переходом зовёт это из обработчика вместе с записью.
   const next = () => (index + 1 < questions.length ? go(questions[index + 1].id) : close?.());
 
   return (
@@ -43,8 +51,8 @@ export function FcBody({ detail, doc, onChange }: { detail: ClientDetail; doc: D
         <button type="button" className="ds-btn ds-btn--primary fc-resume" onClick={() => go(question.id)}>Продолжить</button>
       </div>
       <div className="fc-main">
-        <FcQuestionView chapter={chapter} question={question} questions={questions} doc={doc}
-          onChange={onChange} onNext={next} onToc={() => setView('toc')} />
+        <FcQuestionView key={question.id} chapter={chapter} question={question} questions={questions} doc={doc}
+          onChange={onChange} onToc={() => setView('toc')} onGo={go} onGuide={onGuide} />
         <div className="fc-nav">
           <button type="button" className="ds-btn ds-btn--secondary" disabled={index === 0} onClick={() => go(questions[index - 1].id)}>← Назад</button>
           <button type="button" className="ds-btn ds-btn--primary" onClick={next}>{index + 1 < questions.length ? 'Дальше' : 'Готово'}</button>

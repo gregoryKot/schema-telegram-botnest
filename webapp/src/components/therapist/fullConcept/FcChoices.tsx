@@ -8,15 +8,11 @@ interface Props<K extends FcBlock['kind']> {
   onChange: (next: Doc) => void;
 }
 
-export function FcScale({ block, doc, onChange, onAdvance }: Props<'scale'> & { onAdvance: () => void }) {
+export function FcScale({ block, doc, onChange }: Props<'scale'>) {
   const value = block.value(doc);
   const { unknown } = block;
   // Повторный тап по выбранному снимает ответ: случайная оценка не остаётся навсегда.
-  const pick = (id: number) => {
-    const next = value === id ? undefined : id;
-    onChange(block.set(doc, next));
-    if (block.advance && next !== undefined) onAdvance();
-  };
+  const pick = (id: number) => onChange(block.set(doc, value === id ? undefined : id));
   return (
     <div className="fc-block">
       <p className="ds-label">{block.label}</p>
@@ -35,7 +31,7 @@ export function FcScale({ block, doc, onChange, onAdvance }: Props<'scale'> & { 
   );
 }
 
-function Chip({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
+export function Chip({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
   return (
     <button type="button" className={`ds-chip ds-chip--toggle fc-chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={onClick}>
       {on && <span aria-hidden="true">✓</span>}{label}
