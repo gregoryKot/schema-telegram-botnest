@@ -9,12 +9,10 @@ import { GUIDE_SOURCES } from './sources';
  * таких ссылок. Только убывает: дописал библиографию в `sources` — опусти число.
  */
 const VIA_BOOK: Record<string, number> = {
-  bpd: 15,
-  limited_reparenting: 1,
+  bpd: 12,
   protocols: 3,
   self_disclosure: 1,
-  techniques_timeline: 2,
-  vulnerable_child: 1,
+  techniques_timeline: 1,
 };
 
 const SHELF = GUIDE_SOURCES.flatMap((s) => [s.key, ...(s.aliases ?? [])]);
@@ -45,12 +43,18 @@ export function citationProblem(part: string, sources: string): string {
   if (sameAuthor.length)
     return `на полке у автора другой год: ${sameAuthor.join('; ')}`;
   if (!sources.includes(year)) return `года ${year} нет в sources записи`;
+  const surname = author.split(/ & | и | et al\.| и соавт\./)[0];
+  if (
+    /^[A-Za-z]/.test(surname) &&
+    !new RegExp(`${surname}[^;\\]]*${year}`, 'u').test(sources)
+  )
+    return `строки «${surname} … ${year}» нет в sources записи`;
   return '';
 }
 
 describe('разбор ссылок с годом', () => {
   const sources =
-    'Linehan M. M. DBT Skills Training Manual. Guilford Press, 2015';
+    'Linehan M. M. DBT Skills Training Manual. Guilford Press, 2015. de Klerk N. Title, 2015; Arntz A., Weertman A. Title, 2015; Boterhoven de Haan K., Lee C. Title, 2015';
 
   it('верная ссылка проходит: один автор, двое, «и соавт.», «et al.», глава', () => {
     for (const part of [
@@ -64,13 +68,16 @@ describe('разбор ссылок с годом', () => {
       expect(citationProblem(part, sources)).toBe('');
   });
 
-  it('краснеет: формат, год мимо полки, год мимо sources', () => {
+  it('краснеет: формат, год мимо полки, год или латинский автор мимо sources', () => {
     expect(citationProblem('Линехан 2015', sources)).toMatch(/формат/);
     expect(citationProblem('см. Линехан, 2015', sources)).toMatch(/формат/);
     expect(citationProblem('Видлер, 2017', 'Videler, 2017')).toMatch(
       /на полке/,
     );
     expect(citationProblem('Линехан, 1993', sources)).toMatch(/нет в sources/);
+    expect(citationProblem('Nadort et al., 2015', sources)).toMatch(
+      /нет в sources/,
+    );
   });
 
   it('ссылка с полки и метка без года — не ссылка с годом', () => {
