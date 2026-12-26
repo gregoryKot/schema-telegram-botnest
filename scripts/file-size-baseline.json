@@ -25,7 +25,7 @@
   "e2e-browser/live/disclaimer.ts": 35,
   "e2e-browser/live/helpers.ts": 92,
   "e2e-browser/live/playwright.config.ts": 24,
-  "e2e-browser/support/cabinetData.ts": 169,
+  "e2e-browser/support/cabinetData.ts": 173,
   "e2e-browser/support/clientData.ts": 190,
   "e2e-browser/support/clientDataChildhood.ts": 23,
   "e2e-browser/support/clientDataPart.ts": 25,
