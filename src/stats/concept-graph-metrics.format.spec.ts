@@ -12,6 +12,8 @@ const base: ConceptGraphMetrics = {
   saveRetry30: 0,
   brief30: 0,
   fullOpens30: 0,
+  fullPrints30: 0,
+  fullCopies30: 0,
   syncToMap30: 0,
   syncFromMap30: 0,
   needsRated30: 0,
