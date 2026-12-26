@@ -157,6 +157,7 @@ jobs:
           test/journey-entry-ownership
           test/therapy-task-delete
           test/therapy-former-task
+          test/full-concept
           test/site-static
           test/concept-share test/concept-save-patch
           test/push-ownership
@@ -543,7 +544,7 @@ jobs:
           npx jest --config ./test/jest-e2e.json --runInBand
           test/app-ownership.e2e-spec.ts test/app-ownership-sweep.e2e-spec.ts
           test/app-ownership-sweep-2.e2e-spec.ts test/app-ownership-sweep-3.e2e-spec.ts
-          test/therapy-ownership.e2e-spec.ts test/therapy-ownership-2.e2e-spec.ts test/therapy-web-client.e2e-spec.ts test/therapy-plan.e2e-spec.ts test/therapy-path.e2e-spec.ts test/therapy-path-templates.e2e-spec.ts test/guide-marks.e2e-spec.ts
+          test/therapy-ownership.e2e-spec.ts test/therapy-ownership-2.e2e-spec.ts test/therapy-web-client.e2e-spec.ts test/therapy-plan.e2e-spec.ts test/therapy-path.e2e-spec.ts test/full-concept.e2e-spec.ts test/therapy-path-templates.e2e-spec.ts test/guide-marks.e2e-spec.ts
           test/account-routes.e2e-spec.ts test/auth-2fa-unlink.e2e-spec.ts
           test/auth-vk-oauth.e2e-spec.ts test/therapy-routes.e2e-spec.ts
           test/client-booking-ownership.e2e-spec.ts

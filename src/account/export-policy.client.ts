@@ -17,6 +17,10 @@
 //     случая тумблером) и карты режимов.
 import type { EncryptSchema } from '../utils/crypto';
 import { FIELD_POLICY } from '../utils/encryption-policy';
+import {
+  THERAPIST_WORK_MATERIAL,
+  THERAPIST_WORK_WITHHELD,
+} from './export-policy.client.work';
 
 export type ClientExportDecision =
   | {
@@ -28,10 +32,6 @@ export type ClientExportDecision =
     }
   | { status: 'withhold'; reason: string }
   | { status: 'shown'; reason: string };
-
-const THERAPIST_WORK_MATERIAL =
-  'рабочие материалы специалиста о клиенте — решение об их выдаче ' +
-  'принимает владелец проекта по отдельному запросу';
 
 export const CLIENT_EXPORT_POLICY: Record<string, ClientExportDecision> = {
   // Карты — тем же видом, что «Мои карты» (src/therapy/client-mode-map.ts):
@@ -72,22 +72,7 @@ export const CLIENT_EXPORT_POLICY: Record<string, ClientExportDecision> = {
         'код адреса карточки в кабинете терапевта — навигация терапевта, не данные клиента',
     },
   },
-  TherapistNote: {
-    status: 'withhold',
-    reason: `заметки психолога о сессиях — ${THERAPIST_WORK_MATERIAL}`,
-  },
-  TherapyPlanItem: {
-    status: 'withhold',
-    reason: `план работы с клиентом — ${THERAPIST_WORK_MATERIAL}`,
-  },
-  TherapyPath: {
-    status: 'withhold',
-    reason: `раскладка плана работы по фазам — ${THERAPIST_WORK_MATERIAL}`,
-  },
-  GuideMark: {
-    status: 'withhold',
-    reason: `отметки терапевта «Про клиента» из справочника — ${THERAPIST_WORK_MATERIAL}`,
-  },
+  ...THERAPIST_WORK_WITHHELD,
   // Схема случая, которую терапевт показал клиенту (sharedWithClientAt), —
   // в файл тем же видом, что в «Мой терапевт» (src/therapy/client-concept-view.ts).
   ClientConceptualization: {

@@ -39,6 +39,7 @@ describe('e2e: приглашение офлайн-клиента с перен�
       get: (u: string) => send(http().get(u)),
       post: (u: string, body: object = {}) => send(http().post(u)).send(body),
       delete: (u: string) => send(http().delete(u)),
+      put: (u: string, body: object) => send(http().put(u)).send(body),
     };
   };
 
@@ -63,6 +64,11 @@ describe('e2e: приглашение офлайн-клиента с перен�
       () =>
         h.post(`/api/therapy/conceptualization/${n}`, {
           earlyExperience: marker,
+        }),
+      () =>
+        h.put(`/api/therapy/full-concept/${n}`, {
+          baseVersion: null,
+          patch: { person: { age: marker } },
         }),
       () => h.post(`/api/therapy/mode-maps/${n}`, { title: `карта ${marker}` }),
       () =>
@@ -98,6 +104,9 @@ describe('e2e: приглашение офлайн-клиента с перен�
       where: { therapistId: TH, clientId: cid },
     }),
     concept: await prisma.clientConceptualization.count({
+      where: { therapistId: TH, clientId: cid },
+    }),
+    full: await prisma.fullConcept.count({
       where: { therapistId: TH, clientId: cid },
     }),
     maps: await prisma.modeMap.count({
@@ -148,6 +157,7 @@ describe('e2e: приглашение офлайн-клиента с перен�
     expect(await rowsOn(neg)).toEqual({
       notes: 1,
       concept: 1,
+      full: 1,
       maps: 1,
       tasks: 1,
     });
@@ -218,6 +228,10 @@ describe('e2e: приглашение офлайн-клиента с перен�
       `/api/therapy/mode-maps/${await codeFor(prisma, TH, C)}`,
     );
     expect(JSON.stringify(maps.body)).toContain('карта мария-маркер');
+    const full = await as(TH).get(
+      `/api/therapy/full-concept/${await codeFor(prisma, TH, C)}`,
+    );
+    expect(full.body.data.person.age).toBe('мария-маркер');
     const tasks = await as(TH).get(
       `/api/therapy/tasks/client/${await codeFor(prisma, TH, C)}`,
     );
@@ -226,6 +240,7 @@ describe('e2e: приглашение офлайн-клиента с перен�
     expect(await rowsOn(neg)).toEqual({
       notes: 0,
       concept: 0,
+      full: 0,
       maps: 0,
       tasks: 0,
     });
@@ -305,6 +320,7 @@ describe('e2e: приглашение офлайн-клиента с перен�
     expect(await rowsOn(neg)).toEqual({
       notes: 0,
       concept: 0,
+      full: 0,
       maps: 0,
       tasks: 0,
     });

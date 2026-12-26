@@ -19,6 +19,10 @@
     "status": "overwrite",
     "reason": "фото на главной: следующая запись затирает прежнее"
   },
+  "PUT /api/therapy/full-concept/:param": {
+    "status": "overwrite",
+    "reason": "полная концептуализация: присланная глава заменяет прежнюю, стереть ответ — та же ручка без этого поля"
+  },
   "PATCH /api/therapy/conceptualization/:param/share": {
     "status": "overwrite",
     "reason": "флаг «показать клиенту»: следующая запись затирает прежний"
@@ -292,10 +296,6 @@
   "POST /api/therapy/path/phases/:param/advance": {
     "undo": "POST /api/therapy/path/phases/:param/reopen"
   },
-  "POST /api/therapy/path/phases/:param/reopen": {
-    "status": "action",
-    "reason": "возврат этапа в работу — сама отмена перехода"
-  },
   "POST /api/therapy/plan": {
     "undo": "DELETE /api/therapy/plan/items/:param"
   },
@@ -338,5 +338,9 @@
   "POST /api/max/webhook": {
     "status": "action",
     "reason": "вебхук площадки MAX: отвечает на сообщение боту, записи для человека не остаётся"
+  },
+  "POST /api/therapy/path/phases/:param/reopen": {
+    "status": "action",
+    "reason": "возврат этапа в работу — сама отмена перехода"
   }
 }
