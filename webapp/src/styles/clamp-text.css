@@ -1,0 +1,7 @@
+/* ClampText: строки обрезки задаёт --clamp у экрана. */
+.clamp-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--clamp, 2); overflow: hidden; overflow-wrap: anywhere; }
+.clamp-text.is-open { display: block; overflow: visible; }
+.clamp-more {
+  align-self: flex-start; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer;
+  font: 600 0.875rem var(--sans); color: var(--text-sub); text-decoration: underline; text-underline-offset: 3px;
+}
