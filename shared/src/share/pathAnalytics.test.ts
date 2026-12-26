@@ -5,6 +5,7 @@ import {
   trackPathDatesShifted,
   trackPathDraftBuilt,
   trackPathPhaseFinished,
+  trackPathPhaseReopened,
   trackPathPhaseStarted,
   trackPathPrinted,
   trackPathTemplateDeleted,
@@ -21,6 +22,7 @@ describe('pathAnalytics', () => {
     trackPathCreated(api, null);
     trackPathPhaseStarted(api, 'bonding');
     trackPathPhaseFinished(api, null);
+    trackPathPhaseReopened(api);
     trackPathDatesShifted(api);
     trackPathDraftBuilt(api, 4);
     trackPlanSessionMarked(api, 2);
@@ -34,6 +36,7 @@ describe('pathAnalytics', () => {
       ['therapy_path_created', { template: 'empty' }],
       ['therapy_path_phase_started', { phase: 'bonding' }],
       ['therapy_path_phase_finished', { phase: 'custom' }],
+      ['therapy_path_phase_reopened'],
       ['therapy_path_dates_shifted'],
       ['therapy_path_draft_built', { picked: 4 }],
       ['therapy_plan_session_marked', { items: 2 }],

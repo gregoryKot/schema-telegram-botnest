@@ -18,7 +18,6 @@ export function SessionWorkBlock({ detail, customModes }: { detail: Detail; cust
   const clientSchemaIds = [...detail.activeSchemaIds, ...detail.ysqSchemaIds, ...detail.selfSchemaIds];
   return (
     <section className="sw-block" aria-label="Что делали">
-      {work.length > 0 && <div className="ds-label">Что делали</div>}
       {work.map(item => (
         <SessionWorkItemCard
           key={item.id} item={item} onChange={change}

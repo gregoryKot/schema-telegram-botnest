@@ -55,4 +55,5 @@
 .ph-overdue { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 8px; font-size: var(--fs-small); line-height: 1.45; color: var(--text-sub); }
 .ph-start { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 12px; padding: 8px 0; }
 .ph-quiet { min-height: 44px; }
+.ph-ask { margin: 8px 0 0; padding-left: 20px; }
 .ph-saved { font-size: 0.875rem; color: var(--text-sub); }
