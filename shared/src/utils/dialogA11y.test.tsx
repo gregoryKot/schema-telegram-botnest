@@ -48,6 +48,24 @@ describe('useDialogA11y', () => {
     expect(document.activeElement).toBe(getByTestId('first'));
   });
 
+  it('скрытый последний элемент в круг не входит: Tab с видимого края не уходит в фон', () => {
+    // В jsdom раскладки нет: видимость — по собственному display.
+    const proto = HTMLElement.prototype as { checkVisibility?: () => boolean };
+    proto.checkVisibility = function (this: HTMLElement) {
+      return this.style.display !== 'none';
+    };
+    try {
+      const { getByTestId } = render(<Dialog />);
+      getByTestId('last').style.display = 'none';
+      getByTestId('first').focus();
+      const allowed = fireEvent.keyDown(document, { key: 'Tab' });
+      expect(allowed).toBe(false);
+      expect(document.activeElement).toBe(getByTestId('first'));
+    } finally {
+      delete proto.checkVisibility;
+    }
+  });
+
   it('Shift+Tab с первого элемента циклится на последний', () => {
     const { getByTestId } = render(<Dialog />);
     getByTestId('first').focus();
