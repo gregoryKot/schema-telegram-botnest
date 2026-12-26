@@ -24,6 +24,7 @@ export const buildAddictionsGuide: ConcernGuideBuilder = (tr) => ({
     'angry_protector',
     'self_aggrandiser',
     'overcontroller',
+    'suspicious_oc',
     'bully_attack',
     'manipulative',
     // Неофициальные режимы (вне ALL_MODES): тройной цикл зависимости по Лэйси (2024).

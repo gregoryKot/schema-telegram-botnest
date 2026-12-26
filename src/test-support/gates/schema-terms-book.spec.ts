@@ -101,6 +101,23 @@ describe('check-schema-terms.mjs: имя схемы после «схема» �
   });
 });
 
+describe('check-schema-terms.mjs: «ограниченное родительство»', () => {
+  it.each([
+    'Образы ограниченного повторного родительства в группе',
+    'Ограниченный репарентинг не должен',
+    'нужно ограниченное репарентирование',
+    'психолог — повторное родительство',
+  ])('запрещённая форма «%s» — exit 1', (text) => {
+    expectRed(text, 'ограниченное родительство');
+  });
+
+  it('каноническая форма и кабинетный «репарентинг» — exit 0', () => {
+    expectGreen(
+      'ограниченное родительство; фраза репарентинга; неограниченный репарентинг',
+    );
+  });
+});
+
 describe('schema-terms-book.mjs: правила входят в общий RULES', () => {
   it('каждый id из BOOK_RULES есть в RULES schema-terms-rules.mjs', () => {
     const ids = (file: string, name: string) =>
@@ -111,5 +128,8 @@ describe('schema-terms-book.mjs: правила входят в общий RULES
     expect(book.length).toBeGreaterThanOrEqual(9);
     const all = new Set(ids('schema-terms-rules.mjs', 'RULES'));
     for (const id of book) expect(all.has(id)).toBe(true);
+    const technique = ids('schema-terms-technique.mjs', 'TECHNIQUE_RULES');
+    expect(technique).toContain('limited-reparenting-name');
+    for (const id of technique) expect(all.has(id)).toBe(true);
   });
 });
