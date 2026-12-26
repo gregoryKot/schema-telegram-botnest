@@ -27,7 +27,7 @@ export interface GuideUsageGroup {
 const USAGE_LEADS: Record<KbUsageKind, string> = {
   mode: 'Режимы',
   schema: 'Схемы',
-  concern: 'Запросы',
+  concern: 'Диагнозы и темы',
 };
 
 const named = (

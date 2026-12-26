@@ -23,7 +23,7 @@ export type RelatedKind = (typeof RELATED_KINDS)[number];
 export const RELATED_GROUP_TITLE: Record<RelatedKind, string> = {
   mode: 'Режимы',
   schema: 'Схемы',
-  concern: 'Запросы',
+  concern: 'Диагнозы и темы',
   technique: 'Техники',
   note: 'Для терапевта',
 };
