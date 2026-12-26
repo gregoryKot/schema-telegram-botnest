@@ -2,7 +2,7 @@
 .tsd-note .ds-label { color: var(--text-muted); }
 
 /* Новая заметка */
-.ds-textarea.tsd-area { min-height: 96px; padding: 0; border: 0; background: none; font: 400 var(--fs-body)/1.5 var(--serif); color: var(--text); }
+.ds-textarea.tsd-area { field-sizing: content; min-height: 56px; padding: 0; border: 0; background: none; font: 400 var(--fs-body)/1.5 var(--serif); color: var(--text); }
 .ds-textarea.tsd-area::placeholder { color: var(--text-muted); }
 .tsd-work-label { margin-top: 6px; }
 .tsd-plan-group { display: flex; flex-direction: column; gap: 4px; }
@@ -31,4 +31,19 @@
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tsd-note-foot .tb-actions, .ds-btn.tsd-save { flex: 1; }
+}
+
+/* Длинный список выбранного переносится внутри кнопки. */
+.ds-chip--toggle.tsd-chip[aria-expanded] { padding-block: 7px; height: auto; text-align: left; white-space: normal; }
+/* Поле пункта: подпись слева, одна строка, растёт под текст. */
+.ds-textarea.sw-field-area { field-sizing: content; min-height: 36px; padding-block: 6px; }
+@supports not (field-sizing: content) { .ds-textarea.tsd-area { min-height: 96px; } .ds-textarea.sw-field-area { min-height: 64px; } }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .tsd-note .sw-field > :nth-child(n + 3) { grid-column: 2; } /* счётчик у предела — под полем */
+  .tsd-note .sw-field { display: grid; grid-template-columns: 160px minmax(0, 1fr); align-items: baseline; gap: 12px; }
+}
+/* Широкое окно: форма и прошлые сессии рядом. */
+@media (min-width: 1680px) {
+  .tcp-blank.tsd-split { width: 100%; max-width: none; }
+  .tsd-split > .tcp-blank-col { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; }
 }
