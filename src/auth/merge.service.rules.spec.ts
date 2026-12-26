@@ -439,6 +439,16 @@ describe('MergeService — реестры таблиц и SQL-инвариант
         values: [SRC, TGT],
       },
       {
+        label: 'FullConcept: drop source(therapistId) row, чья пара у target',
+        sql: 'DELETE FROM "FullConcept" s USING "FullConcept" t WHERE s."therapistId" = ? AND t."therapistId" = ? AND t."clientId" = s."clientId"',
+        values: [SRC, TGT],
+      },
+      {
+        label: 'FullConcept: UPDATE clientId',
+        sql: 'UPDATE "FullConcept" SET "clientId" = ? WHERE "clientId" = ? AND "therapistId" <> ?',
+        values: [TGT, SRC, TGT],
+      },
+      {
         label: 'GuideMark: drop source(therapistId) row, чей ключ уже у target',
         sql: 'DELETE FROM "GuideMark" s USING "GuideMark" t WHERE s."therapistId" = ? AND t."therapistId" = ? AND t."clientId" = s."clientId" AND t."address" = s."address" AND t."fragmentKey" = s."fragmentKey"',
         values: [SRC, TGT],

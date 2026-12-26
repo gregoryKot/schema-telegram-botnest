@@ -1,19 +1,10 @@
 // Реестр связей кабинета терапевта: у каждой сущности — где её добавляют, убирают, открывают источник
 // и что с ней при удалении клиента или уходе терапевта. Сверка — cabinetLinks.test.ts; опись дыр — docs/open/cabinet-links.md.
 import type { GuideArticleKind } from '../../schemaTherapy/guide/address/addressFormat';
+import { CONCEPT_MODELS } from './cabinetLinks.concept';
+import type { LinkRule, ModelLinks, ViewLinks } from './cabinetLinkTypes';
 
-/** Путь в коде, причина «так задумано» или код дыры из описи. */
-export type LinkRule =
-  { where: string } | { intended: string } | { hole: `CL${number}` };
-
-type Links<A extends string> = Readonly<Record<A, LinkRule>> & {
-  /** Связи сверх обязательных действий: дыры и решения из описи. */
-  extra?: Readonly<Record<string, LinkRule>>;
-};
-export type ViewLinks = Links<'add' | 'remove' | 'openSource'>;
-export type ModelLinks = Links<
-  'add' | 'remove' | 'openSource' | 'onParentDelete'
->;
+export type { LinkRule };
 
 const at = (where: string): LinkRule => ({ where });
 const why = (intended: string): LinkRule => ({ intended });
@@ -88,20 +79,7 @@ export const CABINET_MODELS: Readonly<Record<string, ModelLinks>> = {
     openSource: cab('guide/marks/GuideMarksBlock.tsx'),
     onParentDelete: REMOVE_CLIENT,
   },
-  ClientConceptualization: {
-    add: at('src/therapy/concept-append.ts'),
-    remove: at('src/therapy/concept-remove.ts'),
-    openSource: cab('concept/ConceptGuideBlock.tsx'),
-    onParentDelete: REMOVE_CLIENT,
-    extra: {
-      therapistLeaves: why(
-        'рабочие записи терапевта остаются у него, клиенту не видны',
-      ),
-      threeSchemaLists: why(
-        'концептуализация, YSQ и «мои схемы» — три смысла; сверку показывает YsqCrossCheck',
-      ),
-    },
-  },
+  ...CONCEPT_MODELS,
   TherapistCustomMode: {
     add: at('src/therapy/mode-maps.service.ts'),
     remove: at('src/therapy/mode-maps.service.ts'),

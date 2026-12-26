@@ -122,4 +122,25 @@ describeOnRealDb('e2e: слияние терапевта не теряет за�
       (row.history as { modeMapNodes?: unknown }[])[0].modeMapNodes,
     ).toEqual(nodes);
   });
+
+  it('полная концептуализация переезжает; при конфликте пары остаётся target', async () => {
+    const data = (age: string) => ({ person: { age } });
+    await prisma.fullConcept.createMany({
+      data: [
+        { therapistId: S, clientId: X, data: data('source') },
+        { therapistId: T, clientId: X, data: data('target') },
+        { therapistId: S, clientId: -5n, data: data('офлайн') },
+      ],
+    });
+    await merge();
+
+    const rows = await prisma.fullConcept.findMany({
+      where: { therapistId: { in: ALL } },
+      orderBy: { clientId: 'asc' },
+    });
+    expect(rows.map((r) => [r.therapistId, r.clientId, r.data])).toEqual([
+      [T, -5n, data('офлайн')],
+      [T, X, data('target')],
+    ]);
+  });
 });

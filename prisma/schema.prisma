@@ -184,6 +184,7 @@ model User {
   planItems              TherapyPlanItem[]
   therapyPaths           TherapyPath[]
   conceptualizations     ClientConceptualization[]
+  fullConcepts           FullConcept[]
   customModes            TherapistCustomMode[]
   modeMaps               ModeMap[]
 }
@@ -769,6 +770,19 @@ model ClientConceptualization {
   // клиент видит её в «Мой терапевт» без истоков и задач терапии (src/therapy/client-concept-view.ts).
   sharedWithClientAt DateTime?
   updatedAt       DateTime @updatedAt
+
+  @@unique([therapistId, clientId])
+}
+
+// «Полная концептуализация»: документ пары терапевт–клиент, клиенту не показывается.
+// Отдельная таблица: колонка в ClientConceptualization двигала бы её версию.
+model FullConcept {
+  id          Int      @id @default(autoincrement())
+  therapistId BigInt
+  therapist   User     @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+  clientId    BigInt   // без FK: у офлайн-клиента отрицательный
+  data        Json     @default("{}") // FullConceptDoc — encrypted JSON
+  updatedAt   DateTime @updatedAt
 
   @@unique([therapistId, clientId])
 }
