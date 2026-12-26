@@ -30,6 +30,7 @@ export const PRACTICE_NOTE_CONCERNS: Record<string, string[]> = {
   chatting: ['cluster_c', 'narcissism'],
   body_cues_therapist: ['ptsd'],
   group_orientation: ['bpd'],
+  advice_seeking: ['bpd', 'cluster_c'],
   taboo_topics: ['addictions', 'eating_disorders'],
   emdr: ['ptsd'],
   schema_therapy_fit: ['bpd', 'depression', 'anxiety', 'ptsd'],
