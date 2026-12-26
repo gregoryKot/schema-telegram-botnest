@@ -15,7 +15,7 @@ export function ChildhoodIntro({ title, onBack, onStart }: { title: React.ReactN
   const card = exerciseCard('wheel');
   return (
     <ExScreen
-      onBack={onBack} spread look="childhood_wheel" heroArt={<span className="chw-scene chw-scene--hero"><SceneChildhood /></span>}
+      onBack={onBack} sheets={[{ label: 'Бланк', request: { id: 'wheel' } }]} spread look="childhood_wheel" heroArt={<span className="chw-scene chw-scene--hero"><SceneChildhood /></span>}
       eyebrow={card.eyebrow} title={title} lede="Те же пять потребностей – но про детство."
     >
       <p className="chw-intro-body">

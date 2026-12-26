@@ -11,6 +11,7 @@ export const CLIENT_ANALYTICS_EVENTS = [
   'stop_start',
   'onboarding_step',
   'home_screen_offer',
+  'sheet_download',
   'login_method_offer',
   'journey_open',
   'ysq_help_open',

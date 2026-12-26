@@ -74,6 +74,8 @@
 //                         (правило №10, тот же приём, что у CASE_EVENTS ниже).
 //   profile_pattern_open — открыл лист схемы/режима с редизайна вкладки «Я»
 //                         (meta.kind — PROFILE_PATTERN_KINDS: schema|mode).
+//   sheet_download       — скачали печатный лист упражнения (meta.sheet, meta.filled,
+//                         meta.place; реестр — sheet-events.constants.ts).
 //   diary_jump           — переход из вкладки «Записи»: к карточке схемы/режима,
 //                         трекеру или разбору (meta.to — DIARY_JUMP_TARGETS).
 //   concept_*/cabinet_*  — кабинет терапевта (без meta); реестры — concept-/cabinet-events.constants.ts.
@@ -113,6 +115,7 @@ export const ANALYTICS_EVENTS = [
   'stop_start',
   'onboarding_step',
   'home_screen_offer',
+  'sheet_download',
   'login_method_offer', // карточка «добавь почту или VK ID» (login-method-offer.constants.ts)
   'journey_open',
   'ysq_help_open',
