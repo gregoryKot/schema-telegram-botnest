@@ -5,11 +5,12 @@ import { initialOpen, questionFilled } from './fcModel';
 import { fcSources } from './fcSources';
 import type { Doc, FcBlock, FcQuestion } from './fcTypes';
 
+const BUILD = { concerns: '', extra: { plan: [], work: [] }, draft: { cycle: 'c1', goal: 'g1' } };
 const sources = fcSources(makeClientDetail({
   concept: partialConcept({ modeLinks: [{ modeId: 'punitive_critic', alias: '', schemaIds: [], needIds: [], origin: '', manifest: 'ты всё портишь', strategy: '' }] }),
   activeModeIds: ['enraged_child', 'punitive_critic'],
 }));
-const list = (doc: Doc = {}) => buildQuestions(sources, doc, '');
+const list = (doc: Doc = {}) => buildQuestions(sources, doc, BUILD);
 const find = (questions: FcQuestion[], id: string) => questions.find((q) => q.id === id)!;
 function block<K extends FcBlock['kind']>(q: FcQuestion, kind: K) {
   const found = q.blocks.find((b) => b.kind === kind);
