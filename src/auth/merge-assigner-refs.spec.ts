@@ -59,6 +59,7 @@ describe('MergeService.merge вызывает remapAssignerRefs', () => {
         findUnique: jest.fn().mockResolvedValue(null),
         delete: jest.fn(),
       },
+      fullConcept: { findMany: jest.fn().mockResolvedValue([]) },
       clientConceptualization: { findMany: jest.fn().mockResolvedValue([]) },
       therapyPath: { findMany: jest.fn().mockResolvedValue([]) },
       note: { findMany: jest.fn().mockResolvedValue([]) },
