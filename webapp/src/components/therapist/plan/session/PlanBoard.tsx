@@ -110,11 +110,11 @@ export function PlanBoard({ client, path, current, items, deps, templates, clock
       )}
       {shown && (
         <div className="ps-cols">
-          <PlanList key={shown.phase.id} fold title={m.listTitle} goal={shown.phase.goal && afterColon(shown.phase.goal)} entries={m.phaseEntries} deps={deps}>
+          <PlanList key={`list-${shown.phase.id}`} fold title={m.listTitle} goal={shown.phase.goal && afterColon(shown.phase.goal)} entries={m.phaseEntries} deps={deps}>
             {!m.isWorking && <PhaseAddItem busy={deps.plan.busyId !== null} onAdd={(text) => deps.plan.addToPhase(shown.phase.id, 'custom', text)} />}
           </PlanList>
           <PhaseCriteria
-            key={shown.phase.id} anchor={criteria} criteria={shownCriteria} checked={checked} mistakes={shown.tpl?.mistakes ?? []} busy={path.busy}
+            key={`criteria-${shown.phase.id}`} anchor={criteria} criteria={shownCriteria} checked={checked} mistakes={shown.tpl?.mistakes ?? []} busy={path.busy}
             onToggle={(n) => void path.patchPhase(shown.phase.id, { criteriaDone: toggleCriterion(checked, n) }, 'Не удалось отметить критерий')}
             step={label ? { label, primary: shown.action === 'start', run: () => step.act(shown) } : null}
           />

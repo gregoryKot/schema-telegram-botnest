@@ -19,7 +19,7 @@ export function PlanList({ title, goal, entries, deps, fold, children }: {
       {goal && <p className="ps-goal">Цель фазы: {goal}</p>}
       <ul className="ps-rows">{shown.map((e) => <PlanListRow key={e.key} entry={e} deps={deps} />)}</ul>
       {fold && rest > 0 && (
-        <button type="button" className="ps-link" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="ps-link ps-more" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? 'Свернуть' : `Ещё ${rest}\u00a0›`}
         </button>
       )}

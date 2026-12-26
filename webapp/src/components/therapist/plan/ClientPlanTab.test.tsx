@@ -157,6 +157,16 @@ describe('путь', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'К идущей фазе' })[0]);
     expect(sheet()).toBeTruthy();
   });
+
+  it('после переходов между фазами список пунктов один, прежние не остаются на экране', async () => {
+    storedPath = path;
+    db = [item({ id: 1, text: 'раз', phaseId: 10 }), item({ id: 2, text: 'два', phaseId: 11 })];
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: /Фаза 2 из 2: Середина/ }));
+    expect(screen.getAllByRole('region', { name: /фазы$|фазе$/ })).toHaveLength(1);
+    fireEvent.click(screen.getAllByRole('button', { name: 'К идущей фазе' })[0]);
+    expect(screen.getAllByRole('region', { name: /фазы$|фазе$/ })).toHaveLength(1);
+  });
 });
 
 describe('лист и списки после замечаний дизайнера', () => {

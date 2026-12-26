@@ -17,7 +17,7 @@
 .ps-built { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: -8px 0; font: 400 var(--fs-small)/1.4 var(--sans); color: var(--text-sub); }
 
 .ps-menu-slot { display: flex; flex: none; justify-content: center; width: 44px; }
-.ps-done-toggle { display: flex; }
+.ps-link.ps-done-toggle, .ps-link.ps-more { display: flex; }
 .ps-link { display: inline-flex; flex: none; align-items: center; min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--accent); text-align: left; cursor: pointer; }
 .ps-link:disabled, .ps-x:disabled { cursor: default; opacity: .55; }
 
