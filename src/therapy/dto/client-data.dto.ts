@@ -17,7 +17,7 @@ import { CLIENT_NAME_MAX, SESSION_NOTE_MAX } from '../../utils/text-limits';
 import { IsCalendarDay } from '../../utils/calendar-day';
 import { IsDayOrWallMoment } from '../../utils/wall-moment';
 import { NotFutureDay } from './not-future-day';
-import { PlanItemIds } from './plan-item-ids';
+import { NotePlanDto } from './note-plan.dto';
 import { ClientMemoDto } from './client-memo.dto';
 
 /**
@@ -31,7 +31,7 @@ export class RenameClientDto {
   alias!: string;
 }
 
-export class CreateSessionNoteDto {
+export class CreateSessionNoteDto extends NotePlanDto {
   @IsString()
   @MaxLength(10)
   @IsCalendarDay()
@@ -48,7 +48,6 @@ export class CreateSessionNoteDto {
   @ValidateNested({ each: true })
   @Type(() => SessionWorkItemDto)
   work?: SessionWorkItemDto[];
-  @PlanItemIds() planItemIds?: number[];
 }
 
 // therapyStartDate/nextSession/memo: строка, null (сброс), undefined (не менять).
