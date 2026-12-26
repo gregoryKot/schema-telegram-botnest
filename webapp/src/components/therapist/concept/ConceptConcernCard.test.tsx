@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Карточка «Запрос из справочника» вида «Поля»: в покое — только отмеченное, «Изменить» раскрывает
-// все статьи вкладки «С чем приходят клиенты»; клик по чипу зовёт toggleConcernId с id статьи.
+// все статьи вкладки «Диагнозы и темы»; клик по чипу зовёт toggleConcernId с id статьи.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { buildConcernGuides } from '../../../../../shared/src/schemaTherapy/guide';

@@ -1,4 +1,4 @@
-// «Справочник» терапевта (#995, /cabinet/guide): открыл раздел; оттуда — лист режима, схемы, потребности, техники, «Для терапевта», запроса, фазы.
+// «Справочник» терапевта (/cabinet/guide): открыл раздел; оттуда — лист режима, схемы, потребности, техники, «Для терапевта», запроса, фазы.
 export const CABINET_GUIDE_OPEN_EVENT = 'cabinet_guide_open';
 export const CABINET_GUIDE_SHEET_EVENTS = {
   mode: 'cabinet_guide_mode_open',
@@ -9,10 +9,8 @@ export const CABINET_GUIDE_SHEET_EVENTS = {
   concern: 'cabinet_guide_concern_open',
   phase: 'cabinet_guide_phase_open',
 } as const;
-// «Схемы» в «Справочнике» переключили на вид «Таблицей»: все схемы и три копинга рядом.
-export const CABINET_GUIDE_TABLE_EVENT = 'cabinet_guide_table_open';
-// Первый заход в «Справочник»: нажал «Открыть путь терапии» на листе «С чего начать».
-export const CABINET_GUIDE_START_EVENT = 'cabinet_guide_start_path';
+export const CABINET_GUIDE_PREP_EVENT = 'cabinet_guide_prep_open'; // тап по плитке «Перед сессией», без меты
+export const CABINET_GUIDE_TABLE_EVENT = 'cabinet_guide_table_open'; // «Схемы» переключили на «Таблицей»: три копинга рядом
 // Карточка-ответ над выдачей поиска «Справочника»: показана / переход по её ссылке. Без меты: ни листа, ни запроса.
 export const CABINET_GUIDE_ANSWER_EVENTS = {
   show: 'cabinet_guide_answer_show',

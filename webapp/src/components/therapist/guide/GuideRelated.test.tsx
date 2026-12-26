@@ -46,7 +46,7 @@ describe('GuideRelated', () => {
     render(<GuideRelated groups={kinds.map((kind) => group({ kind }))} />);
     const block = within(screen.getByRole('region', { name: 'Связано' }));
     expect(block.getAllByRole('region').map((r) => r.getAttribute('aria-label')))
-      .toEqual(['Режимы', 'Схемы', 'Запросы', 'Техники', 'Для терапевта']);
+      .toEqual(['Режимы', 'Схемы', 'Диагнозы и темы', 'Техники', 'Для терапевта']);
   });
 
   it('в группе видно пять строк, остальное — по «Показать все (N)»', () => {

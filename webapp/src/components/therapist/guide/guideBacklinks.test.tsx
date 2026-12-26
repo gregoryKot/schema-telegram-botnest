@@ -56,20 +56,20 @@ describe('TechniqueSheet: «Связано»', () => {
     show(<TechniqueSheet technique={technique} onClose={() => {}} onOpenMode={onOpenMode} onOpenSchema={onOpenSchema} onOpenConcern={onOpenConcern} usages={[
       { kind: 'mode', lead: 'Режимы', items: [{ id: 'vulnerable_child', name: 'Уязвимый Ребёнок' }] },
       { kind: 'schema', lead: 'Схемы', items: SCHEMAS },
-      { kind: 'concern', lead: 'Запросы', items: [{ id: 'a', name: 'Тревога' }, { id: 'b', name: 'Выгорание' }] },
+      { kind: 'concern', lead: 'Диагнозы и темы', items: [{ id: 'a', name: 'Тревога' }, { id: 'b', name: 'Выгорание' }] },
     ]} />);
     const used = within(screen.getByRole('region', { name: 'Связано' }));
     fireEvent.click(used.getByRole('button', { name: 'Уязвимый Ребёнок' }));
     fireEvent.click(used.getByRole('button', { name: 'Покинутость' }));
     expect(onOpenMode).toHaveBeenCalledWith('vulnerable_child');
     expect(onOpenSchema).toHaveBeenCalledWith('abandonment');
-    fireEvent.click(within(used.getByRole('region', { name: 'Запросы' })).getByRole('button', { name: 'Выгорание' }));
+    fireEvent.click(within(used.getByRole('region', { name: 'Диагнозы и темы' })).getByRole('button', { name: 'Выгорание' }));
     expect(onOpenConcern).toHaveBeenCalledWith('b');
   });
 
   it('запрос открыть нечем — строкой без чипов', () => {
-    show(<TechniqueSheet technique={technique} onClose={() => {}} usages={[{ kind: 'concern', lead: 'Запросы', items: [{ id: 'a', name: 'Тревога' }, { id: 'b', name: 'Выгорание' }] }]} />);
-    expect(within(screen.getByRole('region', { name: 'Запросы' })).getByText('Тревога, Выгорание')).toBeTruthy();
+    show(<TechniqueSheet technique={technique} onClose={() => {}} usages={[{ kind: 'concern', lead: 'Диагнозы и темы', items: [{ id: 'a', name: 'Тревога' }, { id: 'b', name: 'Выгорание' }] }]} />);
+    expect(within(screen.getByRole('region', { name: 'Диагнозы и темы' })).getByText('Тревога, Выгорание')).toBeTruthy();
   });
 
   it('техника нигде не зовётся — раздела нет', () => {

@@ -20,7 +20,6 @@ const secondRow = { telegramId: 8, urlCode: 'aaaaaaaj', name: 'Борис' };
 const index = { clients: [{ urlCode: 'aaaaaaah', modeIds: ['vulnerable_child'], schemaIds: ['failure'], concernIds: ['bpd'] }, { urlCode: 'aaaaaaaj', modeIds: ['vulnerable_child'], schemaIds: [], concernIds: [] }] };
 
 beforeEach(() => {
-  localStorage.clear(); // «Справочник» помнит вкладку и группу
   vi.clearAllMocks();
   h.getConceptIndex.mockResolvedValue(index);
   h.getTherapyClients.mockResolvedValue([clientRow]);
@@ -77,7 +76,7 @@ describe('блок «У клиентов» в «Справочнике»', () =>
 
   it('у запроса с клиентом блок «У клиентов»; тап по имени — плашка и пометка, событие с kind concern', async () => {
     mount();
-    fireEvent.click(await screen.findByRole('tab', { name: 'Запросы' }, SLOW));
+    fireEvent.click(await screen.findByRole('tab', { name: 'Диагнозы и темы' }, SLOW));
     fireEvent.click(await screen.findByRole('button', { name: /Расстройства личности/ }, SLOW));
     fireEvent.click(await screen.findByRole('button', { name: /Пограничное/ }, SLOW));
     const block = await screen.findByRole('region', { name: 'У клиентов' });

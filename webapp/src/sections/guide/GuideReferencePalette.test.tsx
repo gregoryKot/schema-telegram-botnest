@@ -22,7 +22,7 @@ import { usePaletteActions } from '../../components/commandPalette/usePaletteAct
 const MODE = { kind: 'mode' as const, id: 'vulnerable_child' };
 const SLOW = { timeout: 8000 };
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => { localStorage.clear(); sessionStorage.clear(); });
 
 describe('клиент из ⌘K', () => {
   it('с карточки клиента в состоянии маршрута есть код, с других адресов нет', () => {

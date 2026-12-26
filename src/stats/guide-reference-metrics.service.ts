@@ -5,7 +5,6 @@ import { countEventsGrouped } from './event-counts-grouped';
 import { formatGuideReferenceMetrics } from './guide-reference-metrics.format';
 import type { GuideReferenceMetrics } from './guide-reference-metrics.types';
 import { withGuideExtras } from './guide-mark-metrics';
-
 const OPEN_EVENT: AnalyticsEventName = 'cabinet_guide_open';
 
 // Поле отчёта → событие, которое оно считает за 30 дней; therapists30 — distinct по userId.
@@ -20,7 +19,7 @@ const COUNTED: [CountedKey, AnalyticsEventName][] = [
   ['concerns30', 'cabinet_guide_concern_open'],
   ['phases30', 'cabinet_guide_phase_open'],
   ['tables30', 'cabinet_guide_table_open'],
-  ['starts30', 'cabinet_guide_start_path'],
+  ['prep30', 'cabinet_guide_prep_open'],
 ];
 
 // Счётчики «Справочника» терапевта для /stats (cabinet_guide_*); имена типизированы — опечатка не даст пустой отчёт.

@@ -14,3 +14,8 @@
 .find-bar-text { font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 4px; }
 /* Кнопки — .ds-btn--icon (44 на телефоне); здесь только размер на компьютере и знак. */
 .find-bar-btn { min-width: 44px; min-height: 44px; font-size: 1.125rem; }
+.find-bar-jump { min-height: 44px; flex: none; }
+/* На широком экране лист — панель 600px у правого края (concept-panel.css): полоса встаёт по центру листа, а не окна. */
+@media (min-width: 1024px) {
+  body:has(.cfs-panel) .find-bar { left: calc(100% - 300px); }
+}

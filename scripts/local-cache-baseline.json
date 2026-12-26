@@ -101,10 +101,6 @@
       "owner": "webapp/src/components/exercises/SafePlaceEx.tsx",
       "kind": "local"
     },
-    "guide_reference_place": {
-      "owner": "webapp/src/sections/guide/guideReferencePlace.ts",
-      "kind": "local"
-    },
     "history_hint_dismissed": {
       "owner": "webapp/src/components/HistoryView.tsx",
       "kind": "local"
