@@ -41,7 +41,8 @@ function setup(statuses: Record<number, string>) {
       (r) =>
         w.id.in.includes(r.id) &&
         inScope(r, w) &&
-        (!w.status || r.status === w.status),
+        (!w.status ||
+          (w.status.in?.includes(r.status) ?? r.status === w.status)),
     );
   const prisma: any = {
     $transaction: (fn: (tx: unknown) => unknown) => fn(prisma),
@@ -102,7 +103,9 @@ function setup(statuses: Record<number, string>) {
   const status = () => Object.fromEntries(items.map((r) => [r.id, r.status]));
   const add = (planItemIds: number[], date = '2026-01-05') =>
     createSessionNote(p, T, C, { date, text: 'x', planItemIds });
-  return { p, notes, items, status, add };
+  const finish = (donePlanItemIds: number[], date = '2026-01-05') =>
+    createSessionNote(p, T, C, { date, text: '', donePlanItemIds });
+  return { p, notes, items, status, add, finish };
 }
 
 describe('удаление записи сессии возвращает пункты плана', () => {
@@ -159,6 +162,33 @@ describe('удаление записи сессии возвращает пун
     items[0].status = 'done';
     await deleteOwnNote(p, T, note.id);
     expect(status()).toEqual({ 1: 'done' });
+  });
+});
+
+describe('отмеченное сделанным в записи', () => {
+  it('отметил → удалил запись: пункты как до неё', async () => {
+    const start = { 1: 'active', 2: 'planned', 3: 'done' };
+    const { p, status, finish } = setup(start);
+    const note = await finish([1, 2, 3]);
+    expect(status()).toEqual({ 1: 'done', 2: 'done', 3: 'done' });
+    await deleteOwnNote(p, T, note.id);
+    expect(status()).toEqual(start);
+  });
+
+  it('отмечен и в другой записи — сделан, пока жива хоть одна', async () => {
+    const { p, status, finish } = setup({ 1: 'active' });
+    const first = await finish([1]);
+    const second = await finish([1], '2026-01-12');
+    await deleteOwnNote(p, T, first.id);
+    expect(status()).toEqual({ 1: 'done' });
+    await deleteOwnNote(p, T, second.id);
+    expect(status()).toEqual({ 1: 'active' });
+  });
+
+  it('неотмеченное остаётся на листе', async () => {
+    const { status, finish } = setup({ 1: 'active', 2: 'active' });
+    await finish([1]);
+    expect(status()).toEqual({ 1: 'done', 2: 'active' });
   });
 });
 
