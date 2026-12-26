@@ -29,7 +29,7 @@ import { SIMPSON_TECHNIQUE_SIGN } from './simpsonTechniqueSign';
 export const CORE_TECHNIQUE_SIGN: Record<CoreTechniqueId, GuideSign> = {
   imagery_rescripting: 'rescript',
   future_imagery: 'horizon',
-  chairwork: 'talk',
+  chairwork: 'two_chairs',
   historical_role_play: 'talk_past',
   flashcards: 'flashcard',
   cognitive_work: 'pebbles',

@@ -68,7 +68,7 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
   },
   {
     file: 'webapp/src/components/therapist/fullConcept/questionsModeLists.ts',
-    why: 'частые режимы-кандидаты плиток полной концептуализации, не перечень записей справочника',
+    why: 'частые режимы первыми чипами в разборе случая: короткий список быстрого выбора, полный — из MODE_GROUPS по кнопке «Все режимы»',
   },
   {
     file: 'webapp/src/components/therapist/fullConcept/questionsRelation.ts',
