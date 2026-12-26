@@ -82,14 +82,16 @@ export function trackPlanSessionMarked(api: PathTracker, items: number): void {
   if (items > 0) api.trackEvent('therapy_plan_session_marked', { items });
 }
 
-/** Обёртка сохранения заметки: после успеха шлёт число отмеченных пунктов плана (аргумент planItemIds). */
+/** Обёртка сохранения заметки: шлёт число отмеченных пунктов из ответа (сервер добавляет пункты техник). */
 export function withPlanMarkTracking<A extends unknown[], R>(
   api: PathTracker,
   create: (...args: [...A, number[]]) => Promise<R>,
 ): (...args: [...A, number[]]) => Promise<R> {
   return (...args) =>
     create(...args).then((note) => {
-      trackPlanSessionMarked(api, (args[args.length - 1] as number[]).length);
+      const saved = (note as { planItemIds?: number[] } | undefined)
+        ?.planItemIds;
+      trackPlanSessionMarked(api, (saved ?? (args.at(-1) as number[])).length);
       return note;
     });
 }

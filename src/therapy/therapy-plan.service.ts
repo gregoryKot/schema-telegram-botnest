@@ -10,7 +10,7 @@ import type { PlanItemView, PlanSource } from './therapy-plan.types';
 import { encryptPlan, toView } from './therapy-plan.view';
 import { assertPhaseOfPair } from './therapy-plan.phase';
 import { removePlanItemWithTask } from './therapy-plan.remove';
-import { keepDoneDate } from './therapy-plan.keep-date';
+import { updatePlanRow } from './therapy-plan.update';
 
 export interface PlanItemInput {
   rubric: string;
@@ -128,19 +128,7 @@ export class TherapyPlanService {
         { therapistId, ...item },
         patch.phaseId,
       );
-    const data = encryptPlan({
-      ...(patch.text !== undefined && { text: patch.text }),
-      ...(patch.status !== undefined && { status: patch.status }),
-      ...(patch.rubric !== undefined && { rubric: patch.rubric }),
-      ...(patch.taskId !== undefined && { taskId: patch.taskId }),
-      ...(patch.phaseId !== undefined && { phaseId: patch.phaseId }),
-      ...keepDoneDate(item, patch),
-    });
-    const row = await this.prisma.therapyPlanItem.update({
-      where: { id: item.id },
-      data,
-      include: { task: { select: { done: true } } },
-    });
+    const row = await updatePlanRow(this.prisma, therapistId, item, patch);
     return toView(row);
   }
 
