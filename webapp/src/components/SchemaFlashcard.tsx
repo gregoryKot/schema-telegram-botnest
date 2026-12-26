@@ -12,15 +12,15 @@ import '../styles/sheet-tasks.css';
 import { buildModes, NEEDS, STEPS, loadLocal } from './schemaFlashcard/constants';
 import type { FlashcardEntry, Step } from './schemaFlashcard/types';
 import { writeFlashcardMirror } from './schemaFlashcard/mirror';
+import { sendFlashcard } from './schemaFlashcard/sendFlashcard';
+import type { SchemaFlashcardProps } from './schemaFlashcard/props';
 import { FocusTrap } from './FocusTrap';
 import { formatMoment } from '../../../shared/src/utils/dateText';
-interface Props { onClose: () => void; onOpenTracker?: () => void; onComplete?: () => void; }
-
-export function SchemaFlashcard({ onClose, onOpenTracker, onComplete }: Props) {
+export function SchemaFlashcard({ onClose, onOpenTracker, onComplete, onSaveFailed, fromTask = false }: SchemaFlashcardProps) {
   const tr = useTr();
   const MODES = buildModes(tr);
   const goBack = useHistorySheet(onClose);
-  const [grounded,     setGrounded]     = useState(false);
+  const [grounded,     setGrounded]     = useState(fromTask);
   const [step,         setStep]         = useState<Step>('mode');
   const [selectedMode, setSelectedMode] = useState<string | null>(null);
   const [reflection,   setReflection]   = useState('');
@@ -57,17 +57,15 @@ export function SchemaFlashcard({ onClose, onOpenTracker, onComplete }: Props) {
     savedHere.current = true;
     writeFlashcardMirror(cards);
     setAllCards(cards);
-    // Карточка уже в localStorage; серверная копия — для других устройств и
-    // терапевта. Её потерю раньше глушили молча — теперь экран честен.
-    setSyncFailed(false);
-    api.createFlashcard({ modeId: selectedMode!, needId: selectedNeed!, reflection: reflection || undefined, action: action || undefined }).catch(() => setSyncFailed(true));
+    // Серверная копия — для других устройств и терапевта.
+    sendFlashcard({ modeId: selectedMode!, needId: selectedNeed!, reflection: reflection || undefined, action: action || undefined },
+      { setSyncFailed, onSent: onComplete, onFailed: onSaveFailed });
     setDone(true);
-    onComplete?.();
   }
 
   function handleNew() {
     setStep('mode'); setSelectedMode(null); setReflection('');
-    setSelectedNeed(null); setAction(''); setDone(false); setGrounded(false);
+    setSelectedNeed(null); setAction(''); setDone(false); setGrounded(fromTask);
   }
 
   if (viewing) {
