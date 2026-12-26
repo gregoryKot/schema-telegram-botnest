@@ -31,11 +31,11 @@ export function BoardSheet({ eyebrow, deps, onSheet, candidates, offers, phaseId
   const removeOf = (item: PlanItem) => {
     const next = candidates.find((c) => c.kind !== 'item' || c.item.id !== item.id);
     // замена не нужна, если на листе и без неё больше трёх неотмеченных
-    return next || todo.length > 1 ? () => void plan.swap(item, todo.length > SHEET_OPEN_MAX ? undefined : next, phaseId) : undefined;
+    return () => void plan.swap(item, todo.length > SHEET_OPEN_MAX ? undefined : next, phaseId);
   };
   const finished = todo.length === 0 && offers.length === 0 ? done : null;
   const folded = done_.length > 1;
-  const row = (item: PlanItem, big: boolean) => <SessionRow key={item.id} item={item} deps={deps} big={big} onRemove={item.status === 'done' ? undefined : removeOf(item)} />;
+  const row = (item: PlanItem, big: boolean) => <SessionRow key={item.id} item={item} deps={deps} big={big} onRemove={removeOf(item)} />;
   // пока предложений нет, отмеченное живёт в том же списке: галочка не теряет фокус
   const inline = offers.length === 0 && !folded;
   const list = inline ? [...todo, ...done_] : todo;

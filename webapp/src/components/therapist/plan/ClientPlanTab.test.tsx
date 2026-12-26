@@ -73,12 +73,14 @@ describe('лист ближайшей сессии', () => {
     expect(within(rest()).getByRole('button', { name: '+ на сессию: стул' })).toBeTruthy();
   });
 
-  it('заменить нечем — у последнего дела нет «×»', async () => {
+  it('«×» есть и у единственного дела: оно уходит с листа обратно в план', async () => {
     storedPath = path;
     db = [item({ id: 1, text: 'стул', status: 'active', phaseId: 10 })];
     show();
-    await screen.findByText('стул');
-    expect(screen.queryByRole('button', { name: 'Убрать с сессии: стул' })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Убрать с сессии: стул' }));
+    await waitFor(() => expect(h.updatePlanItem).toHaveBeenCalledWith(1, { status: 'planned' }));
+    await waitFor(() => expect(screen.queryByRole('checkbox', { name: 'Сделано: стул' })).toBeNull());
+    expect(screen.getAllByText('стул').length).toBeGreaterThan(0);
   });
 
   it('галочка отмечает «сделано», повторное нажатие снимает', async () => {
