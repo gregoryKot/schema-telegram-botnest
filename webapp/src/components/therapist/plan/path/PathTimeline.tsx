@@ -86,12 +86,6 @@ export function PathTimeline({ path, plan, current, items, templates, renderRow 
           <button type="button" className="ds-link ph-add-btn" onClick={() => { path.clearError(); setEditing('new'); }}>+ Добавить фазу</button>
         )}
       </BlankSection>
-      {justClosed && (
-        <div className="ph-overdue" role="status">
-          <span>Фаза «{justClosed.phase.name}» пройдена.</span>
-          <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary ph-quiet" disabled={path.busy} onClick={() => void run(justClosed)}>Вернуть</button>
-        </div>
-      )}
       {selected && (
         <PathPhaseWork
           row={selected} busy={path.busy} renderRow={renderRow} phases={phases} tools={tools(selected)}
@@ -99,6 +93,12 @@ export function PathTimeline({ path, plan, current, items, templates, renderRow 
           onAction={() => act(selected)} onShift={(weeks) => void path.shiftPhase(selected.phase.id, weeks)}
           onAddItem={addTo(selected.phase.id)} addBusy={plan.busyId === 'new'}
         />
+      )}
+      {justClosed && (
+        <div className="ph-overdue" role="status">
+          <span>Фаза «{justClosed.phase.name}» пройдена.</span>
+          <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary ph-quiet" disabled={path.busy} onClick={() => void run(justClosed)}>Вернуть</button>
+        </div>
       )}
       <PhaseUnphased items={view.unphased} phases={phases} renderRow={renderRow} onDropItem={moveTo(null)} />
       {asking && <PathPhaseAsk row={asking} busy={path.busy} error={path.error} run={() => run(asking)} onCancel={() => setAsking(null)} />}

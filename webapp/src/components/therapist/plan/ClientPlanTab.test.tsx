@@ -101,6 +101,14 @@ describe('ClientPlanTab', () => {
     expect(await screen.findByRole('button', { name: 'Собрать путь' })).toBeTruthy();
   });
 
+  it('пустой план с путём и адресом «по каналам» — всё равно фазы: переключателя тут нет', async () => {
+    h.getTherapyPlan.mockResolvedValue([]);
+    h.getTherapyPath.mockResolvedValueOnce({ path: { id: 1, startDate: '2026-12-01', templateId: null, shownToClient: false, createdAt: '', updatedAt: '', phases: [] } });
+    render(<MemoryRouter initialEntries={['/?layout=channels']}><ClientPlanTab selectedClient={client} detail={detail} /></MemoryRouter>);
+    await screen.findByText('В пути пока нет фаз.');
+    expect(screen.queryByText('В плане пока пусто')).toBeNull();
+  });
+
   it('план не загрузился — не «пусто», а сообщение с «Повторить»', async () => {
     h.getTherapyPlan.mockRejectedValueOnce(new Error('net')).mockResolvedValueOnce([]);
     renderTab();

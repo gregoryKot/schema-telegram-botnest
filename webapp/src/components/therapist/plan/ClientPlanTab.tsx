@@ -51,8 +51,8 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
   // Источник пункта — те же листы, что в «Справочнике»; лист находит запись по kind+id, имя строки ему не нужно
   const openSource = (open: NonNullable<PlanSourceLink['open']>) => guide.open({ ...open, name: '' } as ReferenceItem);
   const renderRow = makeRenderPlanRow({ plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, work, onOpenSession, focusId });
-  // Раскладку выбирают руками; до выбора — по фазам, если путь есть. Ждём путь, чтобы раскладка не прыгала.
-  const shown: PlanLayout = layout ?? (path.path ? 'phases' : 'channels');
+  // Раскладку выбирают руками; до выбора и на пустом плане — по фазам, если путь есть. Ждём путь, чтобы раскладка не прыгала.
+  const shown: PlanLayout = (items && isEmptyPlan(items) && path.path ? null : layout) ?? (path.path ? 'phases' : 'channels');
   const ready = items !== null && !plan.failed;
   const openConcept = () => detail.setClientTab('concept');
 

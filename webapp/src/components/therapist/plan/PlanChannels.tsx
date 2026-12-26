@@ -41,7 +41,7 @@ export function PlanChannels({ items, plan, renderRow, onBuildPath }: Props) {
       ) : isEmptyPlan(items) ? (
         <div>
           <PaperEmpty title="В плане пока пусто">
-            {tr('Собери путь: терапия разложится по фазам, и будет видно, что делать сейчас. Или начни с одного пункта.', 'Соберите путь: терапия разложится по фазам, и будет видно, что делать сейчас. Или начните с одного пункта.')}
+            {onBuildPath && tr('Собери путь: терапия разложится по фазам, и будет видно, что делать сейчас. Или начни с одного пункта.', 'Соберите путь: терапия разложится по фазам, и будет видно, что делать сейчас. Или начните с одного пункта.')}
           </PaperEmpty>
           <div className="tb-actions tb-mt16">
             {onBuildPath && <button type="button" className="ds-btn" onClick={onBuildPath}>Собрать путь</button>}
