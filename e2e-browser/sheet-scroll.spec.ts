@@ -180,6 +180,7 @@ test('телефон: лист справочника — шапка на мес
   await asTherapist(page, api);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/cabinet/guide');
+  await page.getByRole('tab', { name: 'Режимы' }).click(); // первой открыта «Перед сессией»
   await page.locator('.gr-card', { hasText: 'Детские режимы' }).click(); // вкладка — карточки групп
   await page.getByRole('button', { name: 'Уязвимый Ребёнок' }).first().click();
   const body = page.locator('.cfs-body');
