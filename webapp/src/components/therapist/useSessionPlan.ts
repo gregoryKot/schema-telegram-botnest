@@ -39,9 +39,12 @@ export function useSessionPlan(
       reportSessionPlan('session plan unmark failed', e);
     });
   }
+  const fresh = items.filter((i) => !wasDone(i) && selected.includes(i.id));
   return {
     loading: clientId != null && data === null,
     items, checked, toggle, error, reload,
+    /** Отмеченные в этой заметке: сделанное раньше на плане само её не создаёт. */
+    fresh, hasMarks: data?.failed ? selected.length > 0 : fresh.length > 0,
     // список не пришёл — отметки черновика не теряем: чужие id сервер отбросит
     doneIds: data?.failed ? selected : items.filter(checked).map((i) => i.id),
   };

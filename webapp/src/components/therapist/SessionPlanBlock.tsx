@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { Skeleton } from '../Skeleton';
 import type { useSessionPlan } from './useSessionPlan';
 
-/** «Что сделали»: дела листа сессии отметками; `children` («что делали на сессии») стоят под ними, на широком — в ряд. */
-export function SessionPlanBlock({ plan, children }: { plan: ReturnType<typeof useSessionPlan>; children: ReactNode }) {
+/** «Что сделали»: дела листа сессии отметками; `children` («что делали на сессии») стоят под ними, на широком — в ряд. `expanded` — там карточки: подсказка про отметки остаётся у отметок. */
+export function SessionPlanBlock({ plan, expanded, children }: { plan: ReturnType<typeof useSessionPlan>; expanded: boolean; children: ReactNode }) {
   const { loading, items } = plan;
   const has = items.length > 0;
+  const hint = has && <p className={`tsd-done-hint${items.every(plan.checked) ? ' is-hidden' : ''}`}>Неотмеченное останется на следующую встречу</p>;
   return (
     <div className="tsd-done">
       {has && <div className="tsd-done-label">Что сделали</div>}
@@ -27,9 +28,10 @@ export function SessionPlanBlock({ plan, children }: { plan: ReturnType<typeof u
             ))}
           </div>
         )}
+        {expanded && hint}
         {children}
       </div>
-      {has && <p className={`tsd-done-hint${items.every(plan.checked) ? ' is-hidden' : ''}`}>Неотмеченное останется на следующую встречу</p>}
+      {!expanded && hint}
       {plan.error && <div className="tb-error" role="alert">{plan.error}</div>}
     </div>
   );

@@ -26,7 +26,8 @@ export async function deleteNoteRevertingPlan(
     const completed = row?.completedPlanItemIds ?? [];
     if (activated.length + created.length + completed.length === 0) return;
     const pair = { therapistId, clientId: note.clientId };
-    const marked = await handOverPlanMarks(tx, pair, {
+    const { marked, done } = await handOverPlanMarks(tx, pair, {
+      id: note.id,
       activated,
       created,
       completed,
@@ -39,11 +40,11 @@ export async function deleteNoteRevertingPlan(
         data: { status: to },
       });
     };
-    const reopened = free(completed);
-    const planned = reopened.filter((id) => activated.includes(id));
+    const reopened = completed.filter((id) => !done.has(id));
+    const planned = free(reopened).filter((id) => activated.includes(id));
     await back(planned, 'done', 'planned');
     await back(
-      reopened.filter((id) => !activated.includes(id)),
+      reopened.filter((id) => !planned.includes(id)),
       'done',
       'active',
     );

@@ -78,7 +78,6 @@ describe('«Что сделали»', () => {
     open();
     await row('дело 1');
     expect(pressed('дело 1')).toBe('true');
-    expect(saveButton().disabled).toBe(false);
     h.updatePlanItem.mockRejectedValueOnce(new Error('x'));
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'дело 1' })); });
     expect(h.updatePlanItem).toHaveBeenCalledWith(1, { status: 'active' });
@@ -111,6 +110,49 @@ describe('добор листа после заметки', () => {
     fireEvent.click(await row('дело 1'));
     h.getTherapyPlan.mockResolvedValue([item(1, { status: 'done' }), item(2), item(3, { status: 'planned', phaseId: 5 }), item(4, { status: 'planned', phaseId: 5 })]);
   };
+
+  it('после сохранения видно «Заметка сохранена», новый ввод строку гасит', async () => {
+    open();
+    fireEvent.click(await row('дело 1'));
+    expect(screen.queryByText('✓ Заметка сохранена')).toBeNull();
+    await save();
+    expect((await screen.findByText('✓ Заметка сохранена')).getAttribute('role')).toBe('status');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Заметка о сессии' }), { target: { value: 'ещё' } });
+    expect(screen.queryByText('✓ Заметка сохранена')).toBeNull();
+  });
+
+  it('сделанное на плане само заметку не создаёт: «Сохранить» ждёт новой отметки или текста', async () => {
+    h.getTherapyPlan.mockResolvedValue([item(1, { status: 'done' }), item(2)]);
+    open();
+    await row('дело 1');
+    expect(pressed('дело 1')).toBe('true');
+    expect(saveButton().disabled).toBe(true);
+    fireEvent.click(await row('дело 2'));
+    await save();
+    expect(new Set(create.mock.calls[0].at(-1) as unknown as number[])).toEqual(new Set([1, 2]));
+    const done = h.trackEvent.mock.calls.filter(([, meta]) => meta?.status === 'done');
+    expect(done).toHaveLength(1); // событие — только о новой отметке
+  });
+
+  it('список не загрузился — отметки черновика уходят как есть', async () => {
+    const first = open();
+    fireEvent.click(await row('дело 1'));
+    first.unmount();
+    h.getTherapyPlan.mockRejectedValue(new Error('сеть'));
+    open();
+    await waitFor(() => expect(saveButton().disabled).toBe(false));
+    await save();
+    expect(create.mock.calls[0].at(-1)).toEqual([1]);
+  });
+
+  it('сбой сохранения не говорит «сохранена»', async () => {
+    create.mockRejectedValueOnce(new Error('сеть'));
+    open();
+    fireEvent.click(await row('дело 1'));
+    await save();
+    expect(await screen.findByText('Не удалось сохранить заметку')).toBeTruthy();
+    expect(screen.queryByText('✓ Заметка сохранена')).toBeNull();
+  });
 
   it('берёт намеченное фазы до двух открытых дел и перечитывает список', async () => {
     await mark();

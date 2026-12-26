@@ -36,6 +36,11 @@
 .tsd-done-item[aria-pressed="true"] .tsd-done-mark { background: var(--c-moss-strong); border-color: var(--c-moss-strong); color: var(--on-accent); }
 .tsd-done-hint { margin: 8px 0 0; font-size: var(--fs-small); line-height: 1.3; color: var(--text-muted); }
 .tsd-done-hint.is-hidden { visibility: hidden; }
+.tsd-done-row > .tsd-done-hint { flex-basis: 100%; margin: 0; }
+.tsd-done-hint + .sw-block { margin-top: 16px; }
+.tsd-saved { margin: 0; font-size: var(--fs-small); line-height: 1.3; color: var(--accent-green); }
+.tsd-saved:not(:empty) { margin-top: 8px; }
+.tsd-saved:not(:empty) + .tsd-note-foot { margin-top: 8px; }
 .tsd-link { min-height: 46px; padding: 0; border: 0; background: none; font: 600 0.9375rem var(--sans); color: var(--accent); text-align: left; cursor: pointer; }
 .tsd-add { align-self: flex-start; }
 
@@ -53,6 +58,7 @@
   .tsd-done-list ~ .sw-block > .tsd-add:only-child { padding: 0 12px; }
   .tsd-done-row > .sw-block:has(> :not(.tsd-add)) { flex-basis: 100%; }
   .tsd-note-foot { justify-content: flex-end; }
+  .tsd-saved { text-align: right; }
   .ds-btn.tsd-save { flex: none; width: 180px; }
 }
 .tsd-split > .tcp-blank-col { gap: 44px; }
