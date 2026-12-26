@@ -1,21 +1,11 @@
 import { Prisma } from '@prisma/client';
+import { THERAPIST_SIDE_TABLES } from './merge-therapist-side.tables';
 
-// Строки терапевта о клиенте (therapistId / clientId): карты режимов, пункты
-// плана работы, путь клиента и отметки справочника. Обе стороны переезжают на
+// Строки терапевта о клиенте (therapistId / clientId) — список в
+// merge-therapist-side.tables.ts. Обе стороны переезжают на
 // target; clientId бывает отрицательным (офлайн-клиент) — remap это покрывает.
-// `unique` — колонки unique-ключа таблицы: строка source, чей ключ после
-// переезда уже есть у target, удаляется до UPDATE (побеждает target).
-// Имена таблиц и колонок — литералы этого файла, не внешние данные.
+// Имена таблиц и колонок — литералы того файла, не внешние данные.
 type Side = 'therapistId' | 'clientId';
-const TABLES: { table: Prisma.Sql; unique?: readonly string[] }[] = [
-  { table: Prisma.raw('"ModeMap"') },
-  { table: Prisma.raw('"TherapyPlanItem"') },
-  { table: Prisma.raw('"TherapyPath"'), unique: ['therapistId', 'clientId'] },
-  {
-    table: Prisma.raw('"GuideMark"'),
-    unique: ['therapistId', 'clientId', 'address', 'fragmentKey'],
-  },
-];
 
 // Совпадение остальных колонок ключа: ` AND t."c" = s."c"` по каждой, кроме side.
 const sameKey = (unique: readonly string[], side: Side): Prisma.Sql =>
@@ -31,7 +21,7 @@ export async function remapTherapistSideRows(
   sourceId: bigint,
   targetId: bigint,
 ): Promise<void> {
-  for (const { table, unique } of TABLES) {
+  for (const { table, unique } of THERAPIST_SIDE_TABLES) {
     if (unique)
       await tx.$executeRaw(Prisma.sql`
         DELETE FROM ${table} s USING ${table} t

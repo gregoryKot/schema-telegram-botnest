@@ -1,6 +1,7 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { meetingDaysOf } from './therapy-relation-info';
 import { moveGuideMarks } from './guide-mark-move';
+import { moveConceptDocs } from './therapy-invite-attach.concept';
 
 // Перенос данных офлайн-карточки (-TherapyRelation.id: задания, заметки, карты
 // режимов, концептуализация) на аккаунт, когда терапевт подтвердил, что код
@@ -59,31 +60,7 @@ export async function attachOfflineCard(
       });
     await moveGuideMarks(tx, therapistId, neg, clientId);
 
-    // Концептуализация уникальна по паре therapistId+clientId. Две версии
-    // одного документа слить нельзя: остаётся новее по updatedAt, при
-    // равенстве — та, что уже на аккаунте.
-    const offline = await tx.clientConceptualization.findFirst({
-      where: { therapistId, clientId: neg },
-    });
-    if (offline) {
-      const existing = await tx.clientConceptualization.findFirst({
-        where: { therapistId, clientId },
-      });
-      if (!existing) {
-        await tx.clientConceptualization.update({
-          where: { id: offline.id },
-          data: { clientId },
-        });
-      } else if (offline.updatedAt.getTime() > existing.updatedAt.getTime()) {
-        await tx.clientConceptualization.delete({ where: { id: existing.id } });
-        await tx.clientConceptualization.update({
-          where: { id: offline.id },
-          data: { clientId },
-        });
-      } else {
-        await tx.clientConceptualization.delete({ where: { id: offline.id } });
-      }
-    }
+    await moveConceptDocs(tx, therapistId, neg, clientId);
 
     // Поля связи — только в пустые, имена зашифрованы — как есть. attachToId:
     // null ДО удаления карточки, иначе каскад снёс бы целевую строку с ней.
