@@ -36,7 +36,7 @@ export function mentionedModes(
     found.push(m.id);
     rest = rest.replace(re, ' ');
   }
-  return found;
+  return [...new Set(found)];
 }
 
 // Поля связей (`*Ids`) и служебные поля: их значения — id и метки, не текст для чтения.
@@ -78,14 +78,14 @@ export interface MentionSource {
   linked: readonly string[];
 }
 
-/** Пары `ключ→id`: название есть в тексте записи, а id в поле связи нет. */
+/** Пары `ключ→id`: название есть в тексте, а id в поле связи нет. id «a|b» закрывает любой из двух. */
 export function unlinkedMentions(
   sources: readonly MentionSource[],
   names: readonly { id: string; name: string }[],
 ): string[] {
   return sources.flatMap((s) =>
     mentionedModes(s.text, names)
-      .filter((id) => !s.linked.includes(id))
+      .filter((id) => !id.split('|').some((x) => s.linked.includes(x)))
       .map((id) => `${s.key}→${id}`),
   );
 }

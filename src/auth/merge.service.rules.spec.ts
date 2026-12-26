@@ -89,6 +89,7 @@ function makeMergePrisma(
           findUnique: jest.fn().mockResolvedValue(null),
           delete: jest.fn(),
         },
+        fullConcept: { findMany: jest.fn().mockResolvedValue([]) },
         clientConceptualization: { findMany: jest.fn().mockResolvedValue([]) },
         therapyPath: { findMany: jest.fn().mockResolvedValue([]) },
         note: { findMany: jest.fn().mockResolvedValue([]) },
@@ -437,6 +438,16 @@ describe('MergeService — реестры таблиц и SQL-инвариант
         label: 'TherapyPath: drop source(clientId) row, чья пара уже у target',
         sql: 'DELETE FROM "TherapyPath" s USING "TherapyPath" t WHERE s."clientId" = ? AND t."clientId" = ? AND t."therapistId" = s."therapistId"',
         values: [SRC, TGT],
+      },
+      {
+        label: 'FullConcept: drop source(therapistId) row, чья пара у target',
+        sql: 'DELETE FROM "FullConcept" s USING "FullConcept" t WHERE s."therapistId" = ? AND t."therapistId" = ? AND t."clientId" = s."clientId"',
+        values: [SRC, TGT],
+      },
+      {
+        label: 'FullConcept: UPDATE clientId',
+        sql: 'UPDATE "FullConcept" SET "clientId" = ? WHERE "clientId" = ? AND "therapistId" <> ?',
+        values: [TGT, SRC, TGT],
       },
       {
         label: 'GuideMark: drop source(therapistId) row, чей ключ уже у target',

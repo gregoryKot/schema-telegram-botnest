@@ -10,6 +10,7 @@ import type { PlanItemView, PlanSource } from './therapy-plan.types';
 import { encryptPlan, toView } from './therapy-plan.view';
 import { assertPhaseOfPair } from './therapy-plan.phase';
 import { removePlanItemWithTask } from './therapy-plan.remove';
+import { updatePlanRow } from './therapy-plan.update';
 
 export interface PlanItemInput {
   rubric: string;
@@ -20,6 +21,7 @@ export interface PlanItemInput {
   source?: PlanSource;
   /** Фаза пути клиента; допустима только при одном клиенте. */
   phaseId?: number;
+  status?: string;
 }
 
 export interface PlanItemPatch {
@@ -92,6 +94,7 @@ export class TherapyPlanService {
               sourceId: input.source?.id ?? null,
               sourceField: input.source?.field ?? null,
               phaseId: input.phaseId ?? null,
+              ...(input.status && { status: input.status }),
             }),
           }),
         );
@@ -125,18 +128,7 @@ export class TherapyPlanService {
         { therapistId, ...item },
         patch.phaseId,
       );
-    const data = encryptPlan({
-      ...(patch.text !== undefined && { text: patch.text }),
-      ...(patch.status !== undefined && { status: patch.status }),
-      ...(patch.rubric !== undefined && { rubric: patch.rubric }),
-      ...(patch.taskId !== undefined && { taskId: patch.taskId }),
-      ...(patch.phaseId !== undefined && { phaseId: patch.phaseId }),
-    });
-    const row = await this.prisma.therapyPlanItem.update({
-      where: { id: item.id },
-      data,
-      include: { task: { select: { done: true } } },
-    });
+    const row = await updatePlanRow(this.prisma, therapistId, item, patch);
     return toView(row);
   }
 
@@ -170,7 +162,13 @@ export class TherapyPlanService {
   private async owned(therapistId: bigint, id: number) {
     const item = await this.prisma.therapyPlanItem.findFirst({
       where: { id, therapistId },
-      select: { id: true, clientId: true, taskId: true },
+      select: {
+        id: true,
+        clientId: true,
+        taskId: true,
+        status: true,
+        updatedAt: true,
+      },
     });
     if (!item) throw new NotFoundException('Plan item not found');
     await this.relationsService.assertHasClient(therapistId, item.clientId);

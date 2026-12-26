@@ -1,6 +1,5 @@
-// «Из плана» в итогах сессии (#1522): над какими пунктами работали и когда в последний раз.
+// Над какими пунктами плана работали на сессиях и когда в последний раз.
 import { formatDateString } from '../../utils/calendarDate';
-import type { PlanItem } from './planItem';
 import { pluralRu } from '../../utils/pluralRu';
 
 export interface PlanWorkEntry {
@@ -39,26 +38,6 @@ export function summarizePlanWork(
     }
   }
   return out;
-}
-
-const WORKABLE = new Set<string>(['planned', 'active']);
-
-/** Пункты для отметки «работали»: в работе или намечены; текущая фаза первой, затем фазы по порядку пути, «без фазы» последними. */
-export function planWorkCandidates(
-  items: readonly PlanItem[],
-  currentPhaseId: number | null,
-  phaseOrder: readonly number[],
-): PlanItem[] {
-  const rank = (i: PlanItem): number => {
-    if (i.phaseId == null || !phaseOrder.includes(i.phaseId)) return Infinity;
-    if (i.phaseId === currentPhaseId) return -1;
-    return phaseOrder.indexOf(i.phaseId);
-  };
-  return items
-    .filter((i) => WORKABLE.has(i.status))
-    .sort(
-      (a, b) => rank(a) - rank(b) || a.position - b.position || a.id - b.id,
-    );
 }
 
 /** «работали 3 раза, последний — 12 ноября»; один раз — «работали 1 раз — 12 ноября». */

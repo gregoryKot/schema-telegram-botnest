@@ -14,12 +14,9 @@ export const WRAPPER_CONSUMERS: Record<string, string> = {
   [`${GRAPH}/ConceptStrategy.tsx → ConceptTextField`]: CONCEPT,
   [`${THERAPIST}/concept/ConceptBlankText.tsx → ConceptArea`]: CONCEPT,
   [`${THERAPIST}/concept/ConceptLegacyNotes.tsx → ConceptArea`]: CONCEPT,
-  [`${THERAPIST}/plan/PlanGoals.tsx → ConceptArea`]: PLAN,
-  [`${THERAPIST}/plan/PlanChannels.tsx → PlanItemForm`]: PLAN,
-  [`${THERAPIST}/plan/PlanItemRow.tsx → PlanItemForm`]: PLAN,
+  [`${THERAPIST}/plan/session/PlanGoalLine.tsx → ConceptArea`]: PLAN,
+  [`${THERAPIST}/plan/session/PlanListRow.tsx → PlanItemForm`]: PLAN,
   [`${THERAPIST}/plan/path/PhaseAddItem.tsx → PlanItemForm`]: PLAN,
-  [`${THERAPIST}/SessionWorkBlock.tsx → SessionWorkItemCard`]:
-    'терапевт: итоги сессии',
   'webapp/src/components/AppShell.tsx → CommandPalette':
     'поиск по страницам и клиентам',
   'webapp/src/components/SettingsSheet.tsx → NameSection': 'имя в настройках',

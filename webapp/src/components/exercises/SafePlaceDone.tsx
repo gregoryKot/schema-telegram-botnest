@@ -23,7 +23,7 @@ export function SafePlaceDone({ overview, senses, title, lede, onEdit, onClose, 
   const described = SENSES.filter((s) => senses[s.k].trim());
   const shown = Object.fromEntries(described.map((s) => [s.k, true]));
   return (
-    <ExDonePage onBack={onClose}>
+    <ExDonePage onBack={onClose} sheets={[{ label: 'С ответами', request: { id: 'safe', answers: { overview, senses } } }]}>
       <DoneSheet entity="safe_place" scene={<SceneHaven place={Boolean(overview.trim())} senses={shown} />} titleAs="h1"
         label="Безопасное место · сохранено" title={title} sub={lede}
         primary={{ label: 'Закрыть', onClick: onClose }} secondary={{ label: 'Изменить', onClick: onEdit }}>

@@ -185,8 +185,8 @@ describe('/tasks клиента: прогресс серий пачкой', () =
     expect(view).toEqual({
       tracker: [3, true],
       diary: [4, true],
-      schema: [1, undefined],
-      mode: [2, undefined],
+      schema: [1, false],
+      mode: [2, false],
       custom: [undefined, undefined],
       endless: [undefined, true],
     });

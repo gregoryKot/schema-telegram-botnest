@@ -15,6 +15,7 @@ import { twoFactorWillBeLost } from './merge-two-factor';
 import { remapAssignerRefs } from './merge-assigner-refs';
 import { remapTherapistSideRows } from './merge-therapist-side';
 import { foldTherapistConflicts } from './merge-therapist-fold';
+import { THERAPIST_SIDE_TABLE_NAMES } from './merge-therapist-side.tables';
 import { remapRelations } from './merge-relations';
 import { combineConflicts, countCombinable } from './merge-combine';
 import { countLost } from './merge-lost';
@@ -60,12 +61,7 @@ export const KNOWN_TABLES = new Set<string>([
   'TherapyRelation',
   'TherapistNote',
   'ClientConceptualization',
-  'ModeMap',
-  'TherapyPlanItem',
-  'TherapyPath',
-  'TherapyPathPhase',
-  'GuideMark',
-  'TherapistCustomMode',
+  ...THERAPIST_SIDE_TABLE_NAMES,
   'User',
 ]);
 export const KNOWN_COLS = new Set<string>([
@@ -247,7 +243,7 @@ export class MergeService {
         DELETE FROM "ClientConceptualization" WHERE "therapistId" = ${sourceId} OR "clientId" = ${sourceId}
       `);
 
-      // 4d. ModeMap, TherapyPlanItem, TherapyPath и GuideMark — merge-therapist-side.ts.
+      // 4d. Остальные таблицы терапевта о клиенте — merge-therapist-side.ts.
       await remapTherapistSideRows(tx, sourceId, targetId);
 
       // 4e. TherapistCustomMode (только therapistId, без unique) — просто remap.

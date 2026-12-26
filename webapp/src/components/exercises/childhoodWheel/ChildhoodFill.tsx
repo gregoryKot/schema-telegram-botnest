@@ -39,7 +39,7 @@ export function ChildhoodFill({
   const scene = (cls: string) => <WheelScene ratings={ratings} unrated={unrated} className={cls} />;
   return (
     <ExScreen
-      onBack={onBack} spread compact look="childhood_wheel" heroArt={scene('chw-scene--side')}
+      onBack={onBack} sheets={[{ label: 'Бланк', request: { id: 'wheel' } }]} spread compact look="childhood_wheel" heroArt={scene('chw-scene--side')}
       eyebrow={exerciseCard('wheel').eyebrow}
       title={title}
       lede={tr(

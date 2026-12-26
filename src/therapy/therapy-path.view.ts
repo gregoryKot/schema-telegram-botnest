@@ -59,7 +59,31 @@ export async function pathView(
     phases: phases.map(phaseView),
     createdAt: path.createdAt.toISOString(),
     updatedAt: path.updatedAt.toISOString(),
+    replaceable: replaceable(path, phases),
   };
+}
+
+/** Путь ровно такой, каким его создала сборка: не правили, не вели, клиенту не показывали. */
+function replaceable(path: TherapyPath, phases: TherapyPathPhase[]): boolean {
+  const built = path.createdAt.getTime();
+  const same = (row: { createdAt: Date; updatedAt: Date }) =>
+    row.createdAt.getTime() === built && row.updatedAt.getTime() === built;
+  return !path.shownToClient && same(path) && phases.every(same);
+}
+
+/** Правка пути или его фаз: путь больше не заменяется одной ссылкой. */
+export function touchPath(
+  db: Pick<Prisma.TransactionClient, 'therapyPath'>,
+  path: TherapyPath,
+  data: { startDate?: string; shownToClient?: boolean } = {},
+) {
+  const updatedAt = new Date(
+    Math.max(Date.now(), path.createdAt.getTime() + 1),
+  );
+  return db.therapyPath.update({
+    where: { id: path.id },
+    data: { ...data, updatedAt },
+  });
 }
 
 /** Строка фазы к записи: текст шифруется. */

@@ -3,11 +3,12 @@
 import type { UserId } from '../userId';
 import type { ApiTransport } from '../api/sharedApi';
 import type { TherapyClientSummary } from '../types';
-import type { ClientData, TherapistNote, UserTask } from '../apiTypes';
+import type { ClientData, UserTask } from '../apiTypes';
+import { createNoteCreateApi } from './noteCreateApi';
 import type { UserModeNote, UserSchemaNote } from '../notes/types';
 import type { CardClaim } from './cardClaims';
 import type { TherapistNotesPage } from './notesPage';
-import type { SessionWorkEntry, SessionWorkItem } from './sessionWork/types';
+import type { SessionWorkEntry } from './sessionWork/types';
 
 type InviteLinks = { code: string; url: string; tgUrl?: string | null };
 
@@ -48,19 +49,7 @@ export const createTherapistClientApi = (t: ApiTransport) => ({
     t.get<{ entries: SessionWorkEntry[] }>(
       `/api/therapy/notes/${clientId}/work`,
     ),
-  createTherapistNote: (
-    clientId: UserId,
-    date: string,
-    text: string,
-    work: SessionWorkItem[] = [],
-    planItemIds: number[] = [],
-  ) =>
-    t.postJson<TherapistNote>(`/api/therapy/notes/${clientId}`, {
-      date,
-      text,
-      work,
-      planItemIds,
-    }),
+  ...createNoteCreateApi(t),
   updateSessionInfo: (
     clientId: UserId,
     body: {

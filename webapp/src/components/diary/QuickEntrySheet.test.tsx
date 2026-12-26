@@ -67,6 +67,11 @@ describe('QuickEntrySheet — первый экран', () => {
     expect(screen.getByText('Тег необязателен. Схему или режим можно уточнить на следующем шаге.')).toBeTruthy();
   });
 
+  it('initialTag выбирает тег заранее', () => {
+    render(<MemoryRouter><QuickEntrySheet onClose={vi.fn()} initialTag="mode" /></MemoryRouter>);
+    expect(screen.getByRole('radio', { name: 'Режим' }).getAttribute('aria-checked')).toBe('true');
+  });
+
   it('черновик пишется в diary_draft_quick и восстанавливается при открытии', () => {
     setup();
     type('Недописанная мысль');

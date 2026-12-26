@@ -13,6 +13,7 @@ import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useYsqTest, useYsqSchemas, buildShareText, YSQ_RESULT_KEY, YSQ_PROGRESS_KEY } from '../hooks/useYsqTest';
 import { api } from '../api';
 import { FocusTrap } from './FocusTrap';
+import { TaskHead } from './taskRun/TaskHead';
 
 export { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY };
 
@@ -45,7 +46,6 @@ export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Pr
   } = useYsqTest({ api, autoResume });
 
   const [showShare, setShowShare] = useState(false);
-
   if (phase === 'test') {
     return (
       <FocusTrap label="Тест схем"><YsqQuestion
@@ -58,13 +58,13 @@ export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Pr
     );
   }
 
-  // ── Intro + Result ────────────────────────────────────────────────────────────
   // Результат — разворот: на компьютере герой и «Как понимать» слева колонкой, схемы справа.
   const result = phase === 'result' && scores && resultView ? resultView : null;
   return (
     <FocusTrap label="Тест схем"><>
       <SsSheet onBack={goBack} zIndex={300} spread={!!result} wide={phase === 'intro'}
         hero={result ? <YsqResultHero tr={tr} view={result} onShare={() => setShowShare(true)} /> : undefined}>
+        <TaskHead saved={!!result} />
         {phase === 'intro' && (
           <YsqIntro
             tr={tr}

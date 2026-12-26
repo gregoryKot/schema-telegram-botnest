@@ -19,9 +19,8 @@
 .cpf-avatar { width: 80px; height: 80px; font-size: 1.875rem; }
 .cpf-head-text { flex: 1 1 200px; min-width: 0; }
 .cpf-head-sub { margin-top: 8px; }
-/* Имя без пробелов уходило за край (QA мобильной 2026-11, М5): имя — одна строка с многоточием, как в #911;
-   «N дней с тобой в приложении» по-прежнему переносится обычным порядком. */
-.cpf-head-name { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+/* Имя читается целиком; без пробелов переносится внутри слова, а не уходит за край. */
+.cpf-head-name { overflow-wrap: anywhere; }
 .cpf-head .ds-h1 i { font-style: italic; color: var(--accent); }
 .cpf-head-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 
@@ -44,7 +43,7 @@
 @media (hover: hover) and (pointer: fine) { .cpf-tile:hover .pp-arrow { transform: translateX(3px); } }
 .cpf-tile .pp-arrow { transition: transform .12s; }
 .cpf-tile-text { display: flex; flex-direction: column; gap: 8px; }
-.cpf-tile-quote { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.cpf-tile-quote { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
 .cpf-tile-source { font-size: 0.8125rem; color: var(--text-sub); }
 .cpf-tile-art { display: block; margin-top: auto; padding-top: 6px; }
 .cpf-tile-art .pp-art { width: 112px; height: 60px; }

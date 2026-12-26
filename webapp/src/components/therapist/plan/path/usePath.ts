@@ -3,6 +3,7 @@ import { useAsyncData } from '../../../../hooks/useAsyncData';
 import { api, reportClientError, type UserId } from '../../../../api';
 import type { PathPhasePatch, PathResponse } from '../../../../../../shared/src/therapy/path/pathApi';
 import type { PathPhaseDraft, TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
+import type { PathStartOptions } from '../../../../../../shared/src/therapy/path/pathCreateBody';
 import { movePhaseIds } from './pathView';
 import { withPathEvents } from './pathEvents';
 
@@ -52,14 +53,16 @@ function usePathCore(clientId: UserId) {
   return {
     path, failed, busy, error, reload: () => void retry(),
     clearError: () => setError(''),
-    create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number) =>
-      run('Не удалось собрать путь', () => api.createTherapyPath(clientId, ownTemplateId != null ? { startDate, ownTemplateId } : { startDate, templateId, phases })),
+    create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number, start?: PathStartOptions) =>
+      run('Не удалось собрать путь', () => api.createTherapyPath(clientId, ownTemplateId != null ? { startDate, ownTemplateId, ...start } : { startDate, templateId, phases, ...start })),
     patchPhase,
     setShown: (shown: boolean) => run(shown ? 'Не удалось показать путь клиенту' : 'Не удалось скрыть путь', () => api.setTherapyPathShown(clientId, shown)),
     setStartDate: (startDate: string) => run('Не удалось изменить старт', () => api.setTherapyPathStart(clientId, startDate)),
     /** «Сдвинуть сроки»: у текущей фазы больше недель — плановый конец не раньше сегодня. */
     shiftPhase: (id: number, weeks: number) => patchPhase(id, { weeks }, 'Не удалось сдвинуть сроки'),
     advance: (id: number, date: string) => run('Не удалось перейти к следующей фазе', () => api.advancePathPhase(id, date)),
+    /** «Вернуть в работу»: отмена перехода. */
+    reopen: (id: number) => run('Не удалось вернуть фазу', () => api.reopenPathPhase(id)),
     addPhase: (draft: PathPhaseDraft) => run('Не удалось добавить фазу', () => api.addPathPhase(clientId, draft)),
     removePath: () => run('Не удалось удалить путь', () => api.deleteTherapyPath(clientId).then(() => ({ path: null }))), // DELETE без тела: пути нет,
     removePhase: (id: number) => run('Не удалось удалить фазу', () => api.deletePathPhase(clientId, id)),

@@ -30,6 +30,7 @@ function setup() {
   const prisma: Record<string, unknown> = {
     therapyPath: table(stamps),
     therapyPathPhase: table(phaseDefaults),
+    therapistNote: { findMany: async () => [], update: async () => ({}) },
     therapyPlanItem: table(itemDefaults),
     therapistPathTemplate: table(stamps),
   };

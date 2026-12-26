@@ -28,6 +28,8 @@ export async function deleteAllUserData(
   const telegramId = await telegramIdFor(prisma, uid);
   const subscriptionIds = [uid, ...(telegramId !== null ? [telegramId] : [])];
 
+  const sides = { where: { OR: [{ therapistId: uid }, { clientId: uid }] } };
+
   await prisma.$transaction([
     // Все таблицы с userId (реестр USER_DATA_TABLES).
     ...USER_DATA_TABLES.filter((t) => t !== 'subscription').map((table) =>
@@ -42,29 +44,16 @@ export async function deleteAllUserData(
     // Клинические строки о человеке: убираем, когда удаляется ЛЮБАЯ из сторон.
     // clientId важен не меньше therapistId — right-to-erasure клиента включает
     // конспектуализацию и заметки терапевта О НЁМ (аудит 2026-07, D-1).
-    prisma.clientConceptualization.deleteMany({
-      where: { OR: [{ therapistId: uid }, { clientId: uid }] },
-    }),
-    prisma.therapistNote.deleteMany({
-      where: { OR: [{ therapistId: uid }, { clientId: uid }] },
-    }),
-    prisma.therapyPlanItem.deleteMany({
-      where: { OR: [{ therapistId: uid }, { clientId: uid }] },
-    }),
-    prisma.therapyPath.deleteMany({
-      where: { OR: [{ therapistId: uid }, { clientId: uid }] },
-    }),
-    prisma.guideMark.deleteMany({
-      where: { OR: [{ therapistId: uid }, { clientId: uid }] },
-    }),
-    prisma.therapyRelation.deleteMany({
-      where: { OR: [{ therapistId: uid }, { clientId: uid }] },
-    }),
+    prisma.clientConceptualization.deleteMany(sides),
+    prisma.fullConcept.deleteMany(sides),
+    prisma.therapistNote.deleteMany(sides),
+    prisma.therapyPlanItem.deleteMany(sides),
+    prisma.therapyPath.deleteMany(sides),
+    prisma.guideMark.deleteMany(sides),
+    prisma.therapyRelation.deleteMany(sides),
     // Карты режимов (о клиенте, созданы терапевтом) — убираем, если уходит
     // любая из сторон.
-    prisma.modeMap.deleteMany({
-      where: { OR: [{ therapistId: uid }, { clientId: uid }] },
-    }),
+    prisma.modeMap.deleteMany(sides),
     prisma.therapistCustomMode.deleteMany({ where: { therapistId: uid } }),
     // Задания офлайн-клиентов (userId = -TherapyRelation.id, FK нет): каскад не достаёт.
     prisma.userTask.deleteMany({

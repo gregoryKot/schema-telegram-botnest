@@ -66,15 +66,15 @@ describe('SchemaGuideSheet', () => {
     expect(screen.queryByText(/abandoned_child|нет_такого_режима/)).toBeNull();
   });
 
-  it('«Запросы» в «Связано»: с onOpenConcern — переход, без него группы нет', () => {
+  it('«Диагнозы и темы» в «Связано»: с onOpenConcern — переход, без него группы нет', () => {
     const view = { ...FIXTURE_SCHEMA_VIEW, concerns: [{ id: 'bpd', name: 'ПРЛ' }] };
     const onOpenConcern = vi.fn();
     renderSheet(view, undefined, undefined, onOpenConcern);
-    fireEvent.click(region('Запросы').getByRole('button', { name: /ПРЛ/ }));
+    fireEvent.click(region('Диагнозы и темы').getByRole('button', { name: /ПРЛ/ }));
     expect(onOpenConcern).toHaveBeenCalledWith('bpd');
     cleanup();
     renderSheet(view);
-    expect(regions()).not.toContain('Запросы');
+    expect(regions()).not.toContain('Диагнозы и темы');
   });
 
   it('с onOpenMode режимы — чипы-переходы: тап открывает лист режима', () => {

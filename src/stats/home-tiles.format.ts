@@ -1,10 +1,8 @@
-// Строка «Главная: плитки» для /stats (правило №8): нажатия плиток и ссылок
-// главной сайта за месяц. Чистый форматтер; язык — словами, без id.
+// Строка «Главная: плитки» для /stats (правило №8): нажатия на главной за месяц.
 import type { DiaryQuickCounts, NextStepCount } from './home-tiles.count';
 import type { FirstTourCounts } from './first-tour.count';
 import { formatFirstTour } from './first-tour.format';
 
-// Подписи плиток главной — словами, без id. Порядок — как на экране.
 export const HOME_TILE_LABELS: Record<string, string> = {
   tracker: 'Трекер',
   case: 'Что случилось',
@@ -13,6 +11,8 @@ export const HOME_TILE_LABELS: Record<string, string> = {
   why: 'Зачем это',
   feed_all: 'Все записи',
   selfmap: 'Карта себя',
+  task: 'Задание терапевта',
+  tasks_all: 'Все задания',
 };
 
 /** Строка «Главная: плитки — …» или null, пока на плитки не нажимали. */
@@ -27,7 +27,7 @@ export function formatHomeTiles(
   return parts.length > 0 ? `Главная: плитки — ${parts.join(', ')}` : null;
 }
 
-/** Строка «Трекер: пропусков N» или null, пока никто не нажимал «Пропустить». */
+/** null, пока никто не нажимал «Пропустить». */
 export function formatTrackerSkips(count: number): string | null {
   return count > 0 ? `Трекер: пропусков ${count}` : null;
 }

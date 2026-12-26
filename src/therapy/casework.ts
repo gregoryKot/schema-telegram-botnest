@@ -1,12 +1,10 @@
-// Части TherapyModule (№10): ручки над данными клиента — холст, схема случая, отметки, сводка.
-import { ConceptAppendController } from './concept-append.controller';
-import { ClientConceptController } from './client-concept.controller';
+// Части TherapyModule (№10): ручки над данными клиента — отметки, сводка, бывшие клиенты и задания.
+import { FormerClientsController } from './former-clients.controller';
 import { GuideMarksController } from './guide-marks.controller';
 import { ConceptIndexController } from './concept-index.controller';
 import { FormerTaskController } from './former-task.controller';
 export const CASEWORK_CONTROLLERS = [
-  ConceptAppendController,
-  ClientConceptController,
+  FormerClientsController,
   GuideMarksController,
   ConceptIndexController,
   FormerTaskController,

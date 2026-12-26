@@ -1,0 +1,6 @@
+/* «Скачать PDF» в шапке экрана: справа от «Назад», ответ об отказе — строкой под ней. */
+.ws-btn { display: inline-flex; margin-left: auto; flex: none; }
+.ws-btn > .ds-btn.ds-btn--sm { min-height: 44px; white-space: nowrap; }
+.ds-sheet-head:has(> .ws-note) { flex-wrap: wrap; }
+.ds-sheet-head > .ws-note { flex-basis: 100%; margin: 0 0 8px; }
+.cd-entry-share .ws-btn { margin-left: 0; }

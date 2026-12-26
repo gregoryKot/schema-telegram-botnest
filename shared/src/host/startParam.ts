@@ -2,7 +2,6 @@
 // что он просит открыть. Чистый разбор, одинаковый для обоих фронтендов
 // (правило №3). Значение подконтрольно отправителю ссылки, поэтому неизвестное
 // не угадывается: оно игнорируется.
-import { readLocal, removeLocal, writeLocal } from '../utils/safeLocalStorage';
 
 export type StartAction =
   | { kind: 'join'; joinKind: 'pair' | 'therapy'; code: string }
@@ -73,32 +72,4 @@ export function urlStartParam(search?: string): string | null {
     search ?? (typeof window === 'undefined' ? '' : window.location.search);
   const q = new URLSearchParams(s);
   return q.get(LAUNCH_KEYS[0]) ?? q.get(LAUNCH_KEYS[1]);
-}
-
-// Ссылка, открытая без входа: сайт уводит на /login и теряет адрес, а ссылка
-// из письма приходит новой вкладкой. Параметр ждёт входа здесь — в
-// localStorage, чтобы пережить и вкладку письма; час — с запасом к сроку ссылки
-// из письма (30 минут), дальше ссылка считается брошенной.
-export const PENDING_LAUNCH_KEY = 'launch_param_pending';
-const PENDING_TTL_MS = 3_600_000;
-
-/** Запомнить параметр из адреса до входа. Параметра нет — ничего не трогаем. */
-export function rememberLaunchParam(search: string, now = Date.now()): void {
-  const raw = urlStartParam(search);
-  if (!raw || !parseStartParam(raw)) return;
-  writeLocal(PENDING_LAUNCH_KEY, JSON.stringify({ raw, at: now }));
-}
-
-/** Забрать отложенный параметр (один раз): после чтения он стирается. */
-export function takeLaunchParam(now = Date.now()): string | null {
-  const stored = readLocal(PENDING_LAUNCH_KEY);
-  if (stored === null) return null;
-  removeLocal(PENDING_LAUNCH_KEY);
-  try {
-    const { raw, at } = JSON.parse(stored) as { raw?: unknown; at?: unknown };
-    if (typeof raw !== 'string' || typeof at !== 'number') return null;
-    return now - at <= PENDING_TTL_MS ? raw : null;
-  } catch {
-    return null; // битая запись — ссылки нет, гадать не о чем
-  }
 }

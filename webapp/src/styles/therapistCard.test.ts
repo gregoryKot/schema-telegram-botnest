@@ -87,6 +87,8 @@ describe('therapist-card.css, client-overview.css: имя и заметка (QA 
       expect(d).not.toContain('anywhere');
       expect(d).not.toContain('word-break');
     }
+    // Слово шире шапки всё же переносится, а не уходит за край экрана.
+    expect(decls(css, '.tk-name')).toContain('overflow-wrap: break-word');
     expect(decls(css, '.tk-name')).not.toContain('nowrap');
     expect(decls(css, '.tk-name')).toContain('-webkit-line-clamp: 2');
     expect(decls(phone, '.tk-name--long')).toContain('-webkit-line-clamp: 4');

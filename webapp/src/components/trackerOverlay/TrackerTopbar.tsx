@@ -4,11 +4,10 @@ import type { NeedId } from '../../../../shared/src/needs/types';
 import { isRated } from '../../../../shared/src/needs/ratingRecord';
 import { needDataStyle } from '../needDataColor';
 import { TrackerBarFrame } from './TrackerBarFrame';
+import { TaskName } from '../taskRun/TaskName';
 
 /** Верх вопроса трекера: «Закрыть», точки прогресса цветом данных потребности (тап — к ней), «Пропустить». */
-export function TrackerTopbar({
-  needs, idx, ratings, nameOf, onClose, onPick, onSkip,
-}: {
+export function TrackerTopbar({ needs, idx, ratings, nameOf, onClose, onPick, onSkip }: {
   needs: Need[];
   idx: number;
   ratings: Record<string, number>;
@@ -18,7 +17,7 @@ export function TrackerTopbar({
   onSkip: () => void;
 }) {
   return (
-    <TrackerBarFrame onClose={onClose} label="Потребности"
+    <><TrackerBarFrame onClose={onClose} label="Потребности"
       end={<button type="button" className="tq-bar-btn tq-skip" onClick={onSkip}>Пропустить</button>}>
       {needs.map((n, i) => {
         const state = i === idx ? ' is-current' : isRated(ratings, n.id) ? ' is-done' : '';
@@ -35,6 +34,6 @@ export function TrackerTopbar({
           </button>
         );
       })}
-    </TrackerBarFrame>
+    </TrackerBarFrame><TaskName /></>
   );
 }
