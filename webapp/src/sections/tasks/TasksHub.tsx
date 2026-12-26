@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { UserTask } from '../../api';
 import { TaskCreateSheet } from '../../components/TaskCreateSheet';
 import { AllTasksOverlay } from '../today/AllTasksOverlay';
 import { TaskExerciseHost } from '../today/TaskExerciseHost';
@@ -9,9 +10,8 @@ import { taskToOpen } from './tasksLaunch';
 
 interface Props {
   onClose: () => void;
-  onOpenTracker: () => void;
-  onOpenDiaries: () => void;
-  onOpenChildhoodWheel: () => void;
+  onOpenTracker: (task?: UserTask) => void;
+  onOpenChildhoodWheel: (task?: UserTask) => void;
   refreshKey?: number;
   onTasksChanged?: () => void;
   /** Ссылка из уведомления (`tasks_<id>`): открыть это задание, а не список. */
@@ -27,7 +27,7 @@ interface Props {
 // список возвращается. Список закрыт рукой («Назад») и ничего не открыто — узел
 // закрывается сам. По ссылке с заданием список ждёт загрузки: задание с листом
 // открывается сразу, остальные — списком со своей строкой в виду и в обводке (tasksLaunch.taskToOpen, useSpotlight).
-export function TasksHub({ onClose, onOpenTracker, onOpenDiaries, onOpenChildhoodWheel, refreshKey, onTasksChanged, openTaskId }: Props) {
+export function TasksHub({ onClose, onOpenTracker, onOpenChildhoodWheel, refreshKey, onTasksChanged, openTaskId }: Props) {
   // taskError — отказ «Готово» или новой цели: до 2026-11 узел его не показывал, сбой проходил молча.
   const { tasks, taskHistory, taskError, loaded, completeTask, afterCreate } = useTaskActions(refreshKey);
   // Задание из ссылки ждёт загрузки списка; решение принимается один раз (ref), пока ждём — узел «занят».
@@ -36,7 +36,7 @@ export function TasksHub({ onClose, onOpenTracker, onOpenDiaries, onOpenChildhoo
   const [listOpen, setListOpen] = useState(openTaskId === undefined);
   const [showTaskCreate, setShowTaskCreate] = useState(false);
   const [spotId, setSpotId] = useState<number>();
-  const launcher = useTaskLauncher({ onOpenDiaries, onOpenTracker, onOpenChildhoodWheel, onTaskDone: id => completeTask(id, onTasksChanged) });
+  const launcher = useTaskLauncher({ onOpenTracker, onOpenChildhoodWheel, onTaskDone: id => completeTask(id, onTasksChanged) });
   const { openTask } = launcher;
   const busy = !!launcher.open || showTaskCreate || waiting;
   const wasBusy = useRef(false);
@@ -76,7 +76,7 @@ export function TasksHub({ onClose, onOpenTracker, onOpenDiaries, onOpenChildhoo
           onClose={() => setShowTaskCreate(false)}
         />
       )}
-      <TaskExerciseHost open={launcher.open} onBack={launcher.close} onComplete={launcher.complete} onOpenTracker={onOpenTracker} onOpenExercise={launcher.openExercise} backLabel="Назад" />
+      <TaskExerciseHost open={launcher.open} run={launcher.run} onSaveFailed={launcher.saveFailed} onBack={launcher.close} onComplete={launcher.complete} onOpenTracker={onOpenTracker} onOpenExercise={launcher.openExercise} backLabel="Назад" />
     </>
   );
 }

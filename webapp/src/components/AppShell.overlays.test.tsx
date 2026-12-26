@@ -321,15 +321,6 @@ describe('AppShell — прямая навигация и точечный тр�
 });
 
 describe('AppShell — Дневник напрямую (Today) и Практика открывают дневник-оверлей', () => {
-  it('«Ещё» diaries открывает DiariesOverlay, закрытие убирает его', async () => {
-    renderAppShell('/more');
-    await waitFor(() => expect(screen.getByTestId('more-section')).toBeTruthy());
-    fireEvent.click(screen.getByTestId('more-section-diaries'));
-    await waitFor(() => expect(screen.getByTestId('diaries-overlay')).toBeTruthy());
-    fireEvent.click(screen.getByTestId('diaries-overlay-close'));
-    await waitFor(() => expect(screen.queryByTestId('diaries-overlay')).toBeNull());
-  });
-
   it('«Ещё» childhood открывает колесо детства напрямую (без истории), «назад» закрывает', async () => {
     renderAppShell('/more');
     await waitFor(() => expect(screen.getByTestId('more-section')).toBeTruthy());
@@ -357,7 +348,7 @@ describe('AppShell — Дневник напрямую (Today) и Практик
     await waitFor(() => expect(screen.getByTestId('practice-section')).toBeTruthy());
   });
 
-  it('Практика: практики/планы/трекер/дневники/детство открывают соответствующие оверлеи', async () => {
+  it('Практика: практики/планы/трекер/детство открывают соответствующие оверлеи', async () => {
     renderAppShell('/practice');
     await waitFor(() => expect(screen.getByTestId('practice-section')).toBeTruthy());
 
@@ -374,10 +365,6 @@ describe('AppShell — Дневник напрямую (Today) и Практик
     await waitFor(() => expect(screen.queryByTestId('plans-screen')).toBeNull());
     await waitFor(() => expect(screen.getByTestId('tracker-overlay')).toBeTruthy());
     fireEvent.click(screen.getByTestId('tracker-overlay-close'));
-
-    fireEvent.click(screen.getByTestId('practice-section-diaries'));
-    await waitFor(() => expect(screen.getByTestId('diaries-overlay')).toBeTruthy());
-    fireEvent.click(screen.getByTestId('diaries-overlay-close'));
 
     fireEvent.click(screen.getByTestId('practice-section-childhood'));
     await waitFor(() => expect(screen.getByTestId('childhood-wheel')).toBeTruthy());

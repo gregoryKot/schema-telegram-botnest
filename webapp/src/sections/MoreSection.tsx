@@ -12,6 +12,7 @@ import { MoreRows } from './more/MoreRows';
 import { MoreServiceLine } from './more/MoreServiceLine';
 import { TasksHub } from './tasks/TasksHub';
 import { useTasksSheet } from './tasks/tasksLaunch';
+import type { UserTask } from '../api';
 import { useSelfMapLaunch } from './selfMapLaunch';
 import { CaseFlowHost } from '../components/caseFlow/CaseFlowHost';
 import { CrisisContactsSheet } from './practice/CrisisContactsSheet';
@@ -22,9 +23,8 @@ interface Props {
   onNavigate: (s: Section) => void;
   onOpenSchema: (opts?: { startTest?: boolean; tab?: 'needs' | 'schemas' | 'modes'; highlight?: string }) => void;
   onOpenAdvanced: () => void;
-  onOpenTracker: () => void;
-  onOpenDiaries: () => void;
-  onOpenChildhoodWheel: () => void;
+  onOpenTracker: (task?: UserTask) => void;
+  onOpenChildhoodWheel: (task?: UserTask) => void;
   refreshKey?: number;
   onTasksChanged?: () => void;
   userRole?: 'CLIENT' | 'THERAPIST';
@@ -77,16 +77,15 @@ export function MoreSection(p: Props) {
       {why && <WhySheet onClose={() => setWhy(false)} />}
       {crisis && <CrisisContactsSheet onClose={() => setCrisis(false)} />}
       {sheet}
-      {journey && <JourneySheet onClose={() => setJourney(false)} onOpenTracker={p.onOpenTracker} />}
+      {journey && <JourneySheet onClose={() => setJourney(false)} onOpenTracker={() => p.onOpenTracker()} />}
       {selfMap && (
-        <CaseFlowHost start="map" onClose={() => setSelfMap(false)} onOpenTracker={p.onOpenTracker} onOpenSchema={p.onOpenSchema} />
+        <CaseFlowHost start="map" onClose={() => setSelfMap(false)} onOpenTracker={() => p.onOpenTracker()} onOpenSchema={p.onOpenSchema} />
       )}
       {tasks.open && (
         <TasksHub
           openTaskId={tasks.taskId}
           onClose={tasks.hide}
           onOpenTracker={p.onOpenTracker}
-          onOpenDiaries={p.onOpenDiaries}
           onOpenChildhoodWheel={p.onOpenChildhoodWheel}
           refreshKey={p.refreshKey}
           onTasksChanged={p.onTasksChanged}

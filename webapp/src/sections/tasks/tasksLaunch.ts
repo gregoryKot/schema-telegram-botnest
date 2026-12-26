@@ -46,10 +46,10 @@ export function useTasksSheet() {
 }
 
 // Лист поверх «Заданий» (TaskExerciseHost) — у упражнений, карточек схем и
-// режимов и теста. Дневник, трекер и «колесо» открываются вне узла, «Своё
+// режимов, дневника и теста. Трекер и «колесо» открываются вне узла, «Своё
 // задание» открывать нечем: по ссылке на них человек видит список, а в нём
-// это задание с кнопкой «начать».
-const SHEET_ROUTES: ReadonlySet<TaskRoute['kind']> = new Set(['exercise', 'schema', 'mode', 'ysq'] as const);
+// это задание.
+const SHEET_ROUTES: ReadonlySet<TaskRoute['kind']> = new Set(['exercise', 'schema', 'mode', 'diary', 'ysq'] as const);
 
 /** Задание из ссылки, которое открыть сразу листом; null — показать список. */
 export function taskToOpen(tasks: readonly UserTask[], taskId: number): UserTask | null {

@@ -149,8 +149,6 @@ function withLive(api: StubApiHandle, keys: readonly string[]): void {
 const FORMER = Object.keys(LIVE_DATA).filter((k) =>
   k.includes('former-clients'),
 );
-export const withTask = (api: StubApiHandle) =>
-  withLive(api, ['GET /api/therapy/tasks']);
 export const withTherapistMap = (api: StubApiHandle) =>
   withLive(api, [
     'GET /api/therapy/my-mode-maps',

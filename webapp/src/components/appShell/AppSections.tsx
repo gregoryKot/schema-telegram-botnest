@@ -124,9 +124,8 @@ export function AppSections({
               onNavigate={setSection}
               onOpenSchema={ov.openSchema}
               onOpenAdvanced={() => ov.setShowSettings(true)}
-              onOpenTracker={() => { ov.setTrackerNeedId(null); ov.setShowTrackerOverlay(true); }}
-              onOpenDiaries={() => ov.setShowDiaries(true)}
-              onOpenChildhoodWheel={() => ov.setShowChildhoodWheel(true)}
+              onOpenTracker={ov.openTrackerTask}
+              onOpenChildhoodWheel={ov.openChildhoodWheel}
               refreshKey={todayRefreshKey}
               onTasksChanged={() => setHelpTasksKey(k => k + 1)}
               userRole={userRole}
@@ -156,11 +155,10 @@ export function AppSections({
         {section === 'practice' && (
           <ErrorBoundary section="Практика" key="practice-boundary">
             <PracticeSection
-              onOpenChildhoodWheel={() => ov.setShowChildhoodWheel(true)}
+              onOpenChildhoodWheel={ov.openChildhoodWheel}
               onOpenPractices={() => ov.setShowPractices(true)}
               onOpenPlans={(focus) => { ov.setPlansFocus(focus ?? null); ov.setShowPlans(true); }}
-              onOpenTracker={() => { ov.setTrackerNeedId(null); ov.setShowTrackerOverlay(true); }}
-              onOpenDiaries={() => ov.setShowDiaries(true)}
+              onOpenTracker={ov.openTrackerTask}
               onOpenSchema={ov.openSchema}
               refreshKey={helpTasksKey}
               onTasksChanged={() => setHelpTasksKey(k => k + 1)}
