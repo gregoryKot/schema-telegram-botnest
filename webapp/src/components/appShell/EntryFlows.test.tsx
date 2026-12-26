@@ -39,6 +39,7 @@ function setup(onDone = vi.fn()) {
 beforeEach(() => {
   vi.clearAllMocks();
   localStorage.clear();
+  sessionStorage.clear();
   startParam = null;
   m.getDisclaimer.mockResolvedValue({ accepted: true, version: CONSENT_VERSION });
   m.acceptDisclaimer.mockResolvedValue(undefined);
@@ -64,6 +65,49 @@ describe('EntryFlows', () => {
     expect(await screen.findByText(/Терапевт Анна видит/)).toBeTruthy();
     fireEvent.click(screen.getByText('Понятно'));
     await waitFor(() => expect(screen.queryByText('Доступ открыт')).toBeNull());
+  });
+
+  // Живой проход 2026-12-25: закрыл вкладку, не ответив, — приглашение пропадало навсегда.
+  const TITLE = 'Открыть доступ терапевту?';
+  async function openAndClose(act?: () => Promise<void> | void) {
+    setup();
+    await screen.findByText(TITLE);
+    await act?.();
+    cleanup(); // вкладка закрыта, следующая открывается без ссылки
+    sessionStorage.clear();
+    startParam = null;
+  }
+
+  it('закрыл вкладку без ответа — при следующем открытии вопрос на месте', async () => {
+    startParam = 'therapy_ABC';
+    await openAndClose();
+    setup();
+    expect(await screen.findByText(TITLE)).toBeTruthy();
+  });
+
+  it('закрыл, пока «Присоединиться» ждёт сервер, — вопрос на месте', async () => {
+    startParam = 'therapy_ABC';
+    m.joinTherapy.mockReturnValue(new Promise(() => {}));
+    await openAndClose(() => { fireEvent.click(screen.getByText('Присоединиться')); });
+    setup();
+    expect(await screen.findByText(TITLE)).toBeTruthy();
+  });
+
+  it.each([
+    ['«Не сейчас»', async () => {
+      fireEvent.click(screen.getByText('Не сейчас'));
+      await waitFor(() => expect(screen.queryByText(TITLE)).toBeNull());
+    }],
+    ['присоединение', async () => {
+      fireEvent.click(screen.getByText('Присоединиться'));
+      await screen.findByText('Доступ открыт'); // «Понятно» не нажато: доступ уже есть
+    }],
+  ])('после ответа (%s) вопрос не возвращается', async (_n, answer) => {
+    startParam = 'therapy_ABC';
+    await openAndClose(answer);
+    const ov = setup();
+    await waitFor(() => expect(ov.onDone).toHaveBeenCalledWith(true));
+    expect(screen.queryByText(TITLE)).toBeNull();
   });
 
   it('tracker открывает трекер', async () => {

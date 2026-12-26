@@ -14,7 +14,7 @@ vi.mock('../api', () => ({
 import { AuthContext, type AuthState } from '../auth/authContext';
 import { RequireAuth } from './RequireAuth';
 import { StepUpContext } from './stepUp/stepUpContext';
-import { takeLaunchParam } from '../../../shared/src/host/startParam';
+import { showInvite } from '../../../shared/src/host/startParam';
 import { AUTH_RETURN_KEY } from '../auth/returnTo';
 
 const auth = (over: Partial<AuthState> = {}): AuthState => {
@@ -67,7 +67,7 @@ describe('RequireAuth', () => {
       </MemoryRouter>,
     );
     expect(await screen.findByText('login')).toBeTruthy();
-    expect(takeLaunchParam()).toBe('therapy_ABC');
+    expect(showInvite()).toBe('therapy_ABC');
   });
 
   // E14 (аудит 2026-11): после входа человек попадал на «Сегодня», а не туда,
@@ -91,7 +91,7 @@ describe('RequireAuth', () => {
     renderGuard('/diary?tab=schemas&startapp=therapy_ABC', {});
     expect(await screen.findByText('login')).toBeTruthy();
     expect(sessionStorage.getItem(AUTH_RETURN_KEY)).toBe('/diary?tab=schemas');
-    expect(takeLaunchParam()).toBe('therapy_ABC');
+    expect(showInvite()).toBe('therapy_ABC');
   });
 
   it('пока сессия поднимается или сеть сбоит, на вход не уводят — и адрес не пишется', () => {

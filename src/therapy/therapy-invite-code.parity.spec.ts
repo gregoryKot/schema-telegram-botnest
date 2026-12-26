@@ -9,8 +9,10 @@ import { join } from 'path';
 import {
   createTherapyInvite,
   INVITE_CODE_LENGTH,
+  INVITE_TTL_MS,
   joinTherapyAsClient,
 } from './therapy-invite';
+import { PAIR_INVITE_TTL_MS } from '../bot/pairs.service';
 import { makeRelationPrismaMock, type Rel } from './therapy.test-helpers';
 import type { PrismaService } from '../prisma/prisma.service';
 
@@ -19,21 +21,13 @@ jest.mock('../telegram/telegram.constants', () => ({
   BOT_USERNAME: 'SchemeHappensBot',
 }));
 
-const SHARED = join(
-  __dirname,
-  '..',
-  '..',
-  'shared',
-  'src',
-  'therapy',
-  'inviteCode.ts',
-);
+const SHARED = join(__dirname, '..', '..', 'shared', 'src');
 
-function sharedConst(name: string): string {
+function sharedConst(name: string, file = 'therapy/inviteCode.ts'): string {
   const m = new RegExp(`^export const ${name} = (.+);$`, 'm').exec(
-    readFileSync(SHARED, 'utf8'),
+    readFileSync(join(SHARED, file), 'utf8'),
   );
-  if (!m) throw new Error(`${name} не найдена в ${SHARED}`);
+  if (!m) throw new Error(`${name} не найдена в ${file}`);
   return m[1];
 }
 
@@ -42,6 +36,15 @@ describe('код приглашения: бэкенд ↔ поле ввода ф
     expect(Number(sharedConst('THERAPY_INVITE_CODE_LENGTH'))).toBe(
       INVITE_CODE_LENGTH,
     );
+  });
+
+  // Клиент хранит приглашение без ответа, пока сервер ещё примет код.
+  it('срок ждущего приглашения на фронте равен сроку кода терапевта и пары', () => {
+    const product = sharedConst('PENDING_INVITE_TTL_MS', 'host/startParam.ts')
+      .split('*')
+      .reduce((acc, n) => acc * Number(n.trim().replace(/_/g, '')), 1);
+    expect(product).toBe(INVITE_TTL_MS);
+    expect(product).toBe(PAIR_INVITE_TTL_MS);
   });
 
   it('пример в поле ввода — той же длины и того же алфавита, что настоящий код', () => {

@@ -9,7 +9,7 @@ vi.mock('../../../shared/src/host', () => ({
   getHost: () => ({ startParam: () => startParam }),
 }));
 import { useStartParam } from './useStartParam';
-import { rememberLaunchParam } from '../../../shared/src/host/startParam';
+import { forgetInvite, rememberLaunchParam } from '../../../shared/src/host/startParam';
 
 function setup(param: string | null, entry: string, enabled = true) {
   startParam = param;
@@ -38,8 +38,9 @@ beforeEach(() => {
 describe('useStartParam', () => {
   // #758: внутри Telegram start_param приходит из подписанных данных запуска —
   // перезагрузка отдаёт его снова, и согласие на пару открывалось второй раз.
-  it('перезагрузка вкладки: тот же start_param хоста повторно не разбирается, новый — разбирается', () => {
+  it('перезагрузка вкладки после ответа: тот же start_param хоста повторно не разбирается, новый — разбирается', () => {
     expect(setup('pair_AB12', '/today').onAction).toHaveBeenCalledTimes(1);
+    forgetInvite(); // человек ответил
     cleanup(); // «перезагрузка»: новая жизнь страницы, та же вкладка
     const again = setup('pair_AB12', '/today');
     expect(again.onAction).not.toHaveBeenCalled();
@@ -148,17 +149,53 @@ describe('useStartParam', () => {
     rememberLaunchParam('?startapp=therapy_XY');
     const a = setup(null, '/today');
     expect(a.onAction).toHaveBeenCalledWith({ kind: 'join', joinKind: 'therapy', code: 'XY' });
+    forgetInvite();
     cleanup();
     const b = setup(null, '/today');
     expect(b.onAction).not.toHaveBeenCalled();
   });
 
   it('свежая ссылка сильнее отложенной, а отложенная всё равно стирается', () => {
-    rememberLaunchParam('?startapp=therapy_OLD');
+    rememberLaunchParam('?startapp=ysq');
     const a = setup('tracker', '/today');
     expect(a.onAction).toHaveBeenCalledWith({ kind: 'tracker' });
     cleanup();
     const b = setup(null, '/today');
     expect(b.onAction).not.toHaveBeenCalled();
+  });
+
+  // Живой проход 2026-12-25: код стирался при чтении, и закрытая без ответа вкладка теряла приглашение.
+  describe('приглашение ждёт ответа', () => {
+    const JOIN = { kind: 'join', joinKind: 'therapy', code: 'XY' };
+    const closeTab = () => { cleanup(); sessionStorage.clear(); };
+
+    it.each([
+      ['из адреса', null, '/today?startapp=therapy_XY'],
+      ['из хоста', 'therapy_XY', '/today'],
+    ])('%s: вкладку закрыли без ответа — новая спрашивает снова; после ответа — нет', (_n, host, entry) => {
+      expect(setup(host, entry).onAction).toHaveBeenCalledWith(JOIN);
+      closeTab();
+      expect(setup(null, '/today').onAction).toHaveBeenCalledWith(JOIN);
+      forgetInvite();
+      closeTab();
+      expect(setup(null, '/today').onAction).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['из адреса', null, '/today?startapp=therapy_XY'],
+      ['из хоста', 'therapy_XY', '/today'],
+    ])('%s: закрыли ещё на согласиях (enabled=false) — приглашение не потеряно', (_n, host, entry) => {
+      expect(setup(host, entry, false).onAction).not.toHaveBeenCalled();
+      closeTab();
+      expect(setup(null, '/today').onAction).toHaveBeenCalledWith(JOIN);
+    });
+
+    it('другая ссылка срабатывает сама и ждущее приглашение не стирает', () => {
+      setup(null, '/today?startapp=therapy_XY');
+      closeTab();
+      expect(setup(null, '/today?startapp=tasks_5').onAction).toHaveBeenCalledWith({ kind: 'tasks', taskId: 5 });
+      closeTab();
+      expect(setup(null, '/today').onAction).toHaveBeenCalledWith(JOIN);
+    });
   });
 });

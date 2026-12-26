@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
+  forgetInvite,
+  PENDING_INVITE_KEY,
   PENDING_LAUNCH_KEY,
   maxLoginLink,
   parseStartParam,
   rememberLaunchParam,
+  showInvite,
   takeLaunchParam,
   urlStartParam,
 } from './startParam';
@@ -107,8 +110,8 @@ describe('отложенный до входа параметр запуска',
   beforeEach(() => localStorage.clear());
 
   it('сохранил до входа → забрал после входа, ровно один раз', () => {
-    rememberLaunchParam('?startapp=therapy_ABC', 1000);
-    expect(takeLaunchParam(2000)).toBe('therapy_ABC');
+    rememberLaunchParam('?startapp=tasks_7', 1000);
+    expect(takeLaunchParam(2000)).toBe('tasks_7');
     expect(takeLaunchParam(2000)).toBeNull();
     expect(localStorage.getItem(PENDING_LAUNCH_KEY)).toBeNull();
   });
@@ -134,5 +137,44 @@ describe('отложенный до входа параметр запуска',
       JSON.stringify({ raw: 1, at: 'x' }),
     );
     expect(takeLaunchParam()).toBeNull();
+  });
+});
+
+// Живой проход 2026-12-25: приглашение живёт до ответа человека, а не до чтения.
+describe('приглашение, ждущее ответа', () => {
+  const DAY = 86_400_000;
+  beforeEach(() => localStorage.clear());
+
+  it('чтение не стирает, стирает ответ', () => {
+    rememberLaunchParam('?startapp=therapy_ABC', 0);
+    expect(showInvite(1)).toBe('therapy_ABC');
+    expect(showInvite(2)).toBe('therapy_ABC');
+    forgetInvite();
+    expect(showInvite(3)).toBeNull();
+  });
+
+  it('живёт столько же, сколько код на сервере, потом стирается', () => {
+    rememberLaunchParam('?startapp=pair_AB', 0);
+    expect(showInvite(7 * DAY)).toBe('pair_AB');
+    expect(showInvite(7 * DAY + 1)).toBeNull();
+    expect(localStorage.getItem(PENDING_INVITE_KEY)).toBeNull();
+  });
+
+  it('показ срок не продлевает', () => {
+    rememberLaunchParam('?startapp=pair_AB', 0);
+    showInvite(6 * DAY);
+    expect(showInvite(7 * DAY + 1)).toBeNull();
+  });
+
+  it('приглашение и другая ссылка лежат порознь', () => {
+    rememberLaunchParam('?startapp=therapy_ABC', 0);
+    rememberLaunchParam('?startapp=tasks_7', 0);
+    expect(takeLaunchParam(1)).toBe('tasks_7');
+    expect(showInvite(1)).toBe('therapy_ABC');
+  });
+
+  it('битая запись — null, не исключение', () => {
+    localStorage.setItem(PENDING_INVITE_KEY, '{oops');
+    expect(showInvite()).toBeNull();
   });
 });

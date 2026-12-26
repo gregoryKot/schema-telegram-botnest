@@ -1,3 +1,4 @@
+import { forgetInvite } from '../../../../shared/src/host/startParam';
 import { ownTherapistRelation } from '../../../../shared/src/therapy/ownTherapist';
 import { useCallback, useEffect, useState } from 'react';
 import { api, reportClientError } from '../../api';
@@ -43,7 +44,10 @@ export function EntryFlows({ ov, onDone }: { ov: ReturnType<typeof useOverlays>;
   useEffect(() => { if (step === 'done') onDone(true); }, [step, onDone]);
   const onAddressDone = useCallback(() => setAddressDone(true), []);
 
+  // Приглашение хранится до ответа: согласие подтвердил сервер или человек закрыл лист.
+  const onJoinClosed = useCallback(() => { forgetInvite(); setJoin(null); }, []);
   const onJoined = useCallback((kind: 'pair' | 'therapy') => {
+    forgetInvite();
     // Пара закрывается сразу; терапевт — после «Понятно» на «Доступ открыт» (инцидент 2026-10-26).
     if (kind === 'pair') setJoin(null);
     // Связь с терапевтом кэшируется для «Написать терапевту»; пара читается
@@ -57,7 +61,7 @@ export function EntryFlows({ ov, onDone }: { ov: ReturnType<typeof useOverlays>;
   return (<>
     {step === 'address' && <AddressFormPicker onDone={onAddressDone} />}
     {step === 'consent' && <ConsentScreen onAccept={consent.accept} failed={consent.failed} startAt={consent.state === 'renew' ? 'privacy' : 'welcome'} />}
-    {step === 'join' && join && <JoinConfirmSheet {...join} onClose={() => setJoin(null)} onJoined={onJoined} />}
+    {step === 'join' && join && <JoinConfirmSheet {...join} onClose={onJoinClosed} onJoined={onJoined} />}
     {step === 'reminder' && hint.settings && !ov.showTherapistDisclaimer && <ReminderHint settings={hint.settings} onClose={() => setHintClosed(true)} />}
   </>);
 }

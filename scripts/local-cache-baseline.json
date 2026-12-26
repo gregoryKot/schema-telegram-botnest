@@ -117,6 +117,10 @@
       "owner": "webapp/src/components/AppShell.tsx",
       "kind": "local"
     },
+    "launch_invite_pending": {
+      "owner": "shared/src/host/startParam.ts",
+      "kind": "local"
+    },
     "launch_param_pending": {
       "owner": "shared/src/host/startParam.ts",
       "kind": "local"

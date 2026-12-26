@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { clearLocalData } from './clearLocalData';
-import { rememberLaunchParam, takeLaunchParam } from '../host/startParam';
+import {
+  rememberLaunchParam,
+  showInvite,
+  takeLaunchParam,
+} from '../host/startParam';
 
 beforeEach(() => {
   localStorage.clear();
@@ -43,6 +47,15 @@ describe('clearLocalData', () => {
     rememberLaunchParam('?startapp=tasks');
     clearLocalData();
     expect(takeLaunchParam()).toBe('tasks');
+  });
+
+  it('приглашение, ждущее входа, переживает очистку; уже показанное вошедшему — нет', () => {
+    rememberLaunchParam('?startapp=therapy_ABC');
+    clearLocalData();
+    expect(showInvite()).toBe('therapy_ABC');
+    // Теперь его видел вошедший: следующий за общим устройством — уже другой человек.
+    clearLocalData();
+    expect(showInvite()).toBeNull();
   });
 
   it('недоступное хранилище (приватный режим/квота) не роняет выход', () => {
