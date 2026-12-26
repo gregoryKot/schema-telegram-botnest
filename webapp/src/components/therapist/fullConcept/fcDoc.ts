@@ -29,7 +29,7 @@ export function entry<T extends object>(
   write: (d: Doc, map: Partial<Record<string, T>>) => Doc,
   id: string,
 ) {
-  return <F extends keyof T, V extends T[F]>(field: F, empty: V): Binding<V> => ({
+  return <F extends keyof T, V>(field: F, empty: V): Binding<V> => ({
     value: (d) => (read(d)?.[id]?.[field] as V | undefined) ?? empty,
     set: (d, v) => write(d, { ...read(d), [id]: { ...read(d)?.[id], [field]: v } as T }),
   });

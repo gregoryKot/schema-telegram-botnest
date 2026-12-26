@@ -1,7 +1,7 @@
 /* «Полная концептуализация» (components/therapist/fullConcept): оглавление и один вопрос крупно.
    Оттенок главы — --h; тинты смешаны с фоном, поэтому читаются и в тёмной теме. */
 .tcp-full-entry { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--panel-line); }
-.tcp-full-entry .ds-sub { flex: 1 1 260px; margin: 0; }
+.tcp-full-entry > .ds-sub { flex: 1 1 260px; margin: 0; }
 
 .cfs-head-row:has(.fc-save) { flex-wrap: nowrap; }
 .cfs-head-row:has(.fc-save) .cfs-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -65,6 +65,7 @@
 .fc-nav .ds-btn { min-height: 48px; min-width: 128px; }
 
 @media (max-width: 899px) {
+  .cfs-head-row:has(.fc-save) .cfs-title { font-size: var(--fs-heading); }
   .fc { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .fc[data-view="toc"] .fc-main, .fc[data-view="question"] .fc-aside { display: none; }
   .fc-aside { position: static; }
