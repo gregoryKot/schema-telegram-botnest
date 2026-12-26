@@ -1,15 +1,17 @@
 import type { PracticeNotesBuilder } from './types';
 import { buildGroupLuz as buildPracticeGroup } from './practiceGroupLuz';
 import { buildPracticeAngry } from './practiceAngry';
+import { buildPracticeSilentAdvice } from './practiceSilentAdvice';
 import { buildPracticeSuicidal } from './practiceSuicidal';
 import { buildPracticeCouplesBetrayalStevens } from './practiceCouplesBetrayalStevens';
 import { romancePartnerMore } from './practiceSituationsRoedigerHard';
 import * as cc from './practiceTherapistCambridgeC';
 
-/** «Для терапевта», вторая половина: трудные ситуации (злость, суицидальные мысли, влюблённость, опасный партнёр —
+/** «Для терапевта», вторая половина: трудные ситуации (злость, молчание, просьба о совете, суицидальные мысли, влюблённость, опасный партнёр —
  *  свои файлы practice*.ts), группа (practiceGroup.ts), намеренная практика; собирает practice.ts в конце списка. */
 export const buildPracticeSituations: PracticeNotesBuilder = (tr) => [
   ...buildPracticeAngry(tr),
+  ...buildPracticeSilentAdvice(tr),
   ...buildPracticeSuicidal(tr),
   {
     id: 'romance_and_partner',

@@ -10,6 +10,8 @@ export const PRACTICE_CATALOG: readonly CatalogTopic[] = [
     'therapist_schemas',
     'therapist_wellbeing',
     'angry_client',
+    'silent_client',
+    'advice_seeking',
     'suicidal_thoughts',
     'romance_and_partner',
     'dangerous_partner',
