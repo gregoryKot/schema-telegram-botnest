@@ -2,7 +2,7 @@
 // закрывает, а переводит её к выбору клиента; выбранный клиент — переход в его «Задания» с
 // состоянием маршрута, по которому карточка открывает лист (therapist/cabinetRouteActions.ts).
 import { useCallback, useMemo, useState, type RefObject } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import type { TherapyClientSummary } from '../../api';
 import { useAuth } from '../../auth/authContext';
 import type { QuickActionId } from '../../../../shared/src/quickActions/quickActions';
@@ -32,7 +32,7 @@ interface Params {
 }
 
 export function usePaletteActions({ onNavigate, onOpenClient, onToggleMode, onQuickAction, clients, guide, setQuery, inputRef }: Params) {
-  const navigate = useNavigate();
+  const navigate = useNavigate(), { pathname } = useLocation();
   const { logout } = useAuth();
   const [assign, setAssign] = useState<PaletteInput['assign']>(null);
   const enter = useCallback((next: PaletteInput['assign']) => {
@@ -47,7 +47,7 @@ export function usePaletteActions({ onNavigate, onOpenClient, onToggleMode, onQu
     client: (id) => onOpenClient?.(id),
     toggleMode: () => onToggleMode?.(),
     quick: (id) => onQuickAction?.(id),
-    guideSheet: (target) => { navigate(GUIDE_PATH, { state: guideSheetState(target) }); },
+    guideSheet: (target) => { navigate(GUIDE_PATH, { state: guideSheetState(target, pathname) }); },
     pattern: (target) => { navigate(PATTERNS_PATH, { state: patternRouteState(target) }); },
     practice: (target) => { navigate(PRACTICE_PATH, { state: practiceRouteState(target) }); },
     // «Задания» живут листом в «Ещё»: запрос забирает useTasksSheet, как по ссылке из уведомления.
@@ -62,7 +62,7 @@ export function usePaletteActions({ onNavigate, onOpenClient, onToggleMode, onQu
     },
     addClient: () => { navigate('/cabinet', { state: ADD_CLIENT_STATE }); },
     toggleScreenShare: () => toggleScreenShare(readScreenShare()),
-  }), [navigate, logout, onNavigate, onOpenClient, onToggleMode, onQuickAction, clients, tasks, enter]);
+  }), [navigate, pathname, logout, onNavigate, onOpenClient, onToggleMode, onQuickAction, clients, tasks, enter]);
   /** Назад к первому шагу (Backspace в пустом поле). */
   const leaveAssign = useCallback(() => enter(null), [enter]);
   return { assign, run, leaveAssign };

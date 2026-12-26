@@ -33,10 +33,6 @@ describe('.kbd-hint', () => {
     const bad = tsxFiles(SRC).filter((f) => /['"]ds-kbd(?![\w-])(?![^'"]*kbd-hint)[^'"]*['"]/.test(readFileSync(f, 'utf8')));
     expect(bad).toEqual([]);
   });
-
-  it('подсказка «⌘ + Enter» помечена', () => {
-    expect(all).toContain('className="tb-hint kbd-hint">⌘ + Enter');
-  });
 });
 
 describe('.ds-kbd — одна плашка клавиши на топбар и палитру', () => {

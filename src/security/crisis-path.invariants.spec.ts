@@ -89,7 +89,7 @@ const NON_THERAPEUTIC_ALLOWLIST: Record<string, string> = {
     'карта режимов: текст листа колеса потребностей — пишет терапевт, не клиент',
   // Терапевтская сторона — заметки специалиста о клиенте, не собственный
   // свободный текст клиента о своём состоянии.
-  'webapp/src/components/therapist/ClientSessionsTab.tsx':
+  'webapp/src/components/therapist/NewNoteForm.tsx':
     'заметки терапевта о сессии клиента',
   'webapp/src/components/therapist/SessionWorkItemCard.tsx':
     'терапевт: поля пункта «Что делали» в итогах сессии',
@@ -196,7 +196,7 @@ describe('трипваер: кризисная детекция для своб�
     // листа «детский опыт / подростковый / как сейчас» по потребности; пишет
     // терапевт о клиенте на своём холсте (тот же класс, что NodeMeaningFields).
     // 20 → 21 (2026-11, «Что делали» в итогах сессии): SessionWorkItemCard.tsx —
-    // тот же класс, что заметка о сессии в ClientSessionsTab: пишет терапевт.
+    // тот же класс, что заметка о сессии в NewNoteForm: пишет терапевт.
     // 21 → 22 (2026-11, план работы #1337): plan/PlanItemForm.tsx — пункт плана
     // пишет терапевт, тот же класс, что SessionWorkItemCard.
     // 22 → 23 (2026-11, «В план» #1337): plan/PlanAddSheet.tsx — тот же текст

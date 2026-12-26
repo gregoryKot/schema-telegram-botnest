@@ -26,7 +26,7 @@ function meetingPassed(since: string, { today, nextSession, meetingDays }: Sheet
 
 /** Отмеченное дело уже не на листе: после отметки сохранена заметка сессии или прошла встреча. */
 export function leftSheet(item: PlanItem, clock: SheetClock): boolean {
-  if (clock.notes.some((n) => n.createdAt > item.updatedAt)) return true;
+  if (clock.notes.some((n) => n.createdAt >= item.updatedAt)) return true;
   const since = momentDayKey(item.updatedAt);
   return !since || since < shiftCalendarDay(clock.today, -DONE_KEEP_DAYS) || meetingPassed(since, clock);
 }
