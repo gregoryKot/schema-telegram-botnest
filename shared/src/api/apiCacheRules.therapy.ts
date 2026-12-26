@@ -199,7 +199,11 @@ export const THERAPY_RULES: Rule[] = [
     targets: (m) => [`${T}/path/${m[1]}`],
   },
   simple('PATCH', /^\/api\/therapy\/path\/phases\/\d+$/, PATHS),
-  simple('POST', /^\/api\/therapy\/path\/phases\/\d+\/advance$/, PATHS),
+  simple(
+    'POST',
+    /^\/api\/therapy\/path\/phases\/\d+\/(?:advance|reopen)$/,
+    PATHS,
+  ),
   simple('DELETE', /^\/api\/therapy\/path\/phases\/\d+$/, PATHS),
   // «Про клиента» (#1484): отметка меняет и список клиента, и «уже отмечено» по адресу.
   simple('PUT', route('guide-marks/:c'), GUIDE_MARKS),

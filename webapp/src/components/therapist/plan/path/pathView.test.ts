@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { PathPhase, TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
 import { buildPathTemplates } from '../../../../../../shared/src/therapy/path/templates';
 import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
-import { buildPathView, formatPhaseRange, movePhaseIds, parseWeeks, shiftedWeeks, suggestPhaseId, toggleCriterion } from './pathView';
+import { buildPathView, formatPhaseRange, movePhaseIds, needsAsk, parseWeeks, shiftedWeeks, suggestPhaseId, toggleCriterion } from './pathView';
 
 const templates = buildPathTemplates((ty) => ty);
 const phase = (over: Partial<PathPhase>): PathPhase => ({
@@ -27,7 +27,7 @@ describe('buildPathView', () => {
   it('даты идут подряд от старта; текущая — начатая и не законченная, у неё «Завершить и перейти»', () => {
     const v = buildPathView(path(phases), [], templates);
     expect(v.rows.map((r) => r.dates?.start)).toEqual(['2026-01-12', '2026-02-09', '2026-03-02']);
-    expect(v.rows.map((r) => [r.current, r.done, r.action])).toEqual([[false, true, null], [true, false, 'advance'], [false, false, null]]);
+    expect(v.rows.map((r) => [r.current, r.done, r.action])).toEqual([[false, true, 'reopen'], [true, false, 'advance'], [false, false, null]]);
     expect(v.openIndex).toBe(1);
     // фаза шаблона: критерии за пределами списка не считаются
     expect(v.rows[0].tpl?.id).toBe('assessment');
@@ -37,10 +37,28 @@ describe('buildPathView', () => {
 
   it('текущей нет — «Начать фазу» у следующей, раскрыта первая не законченная; у последней текущей — «Завершить фазу»', () => {
     const idle = buildPathView(path([phases[0], phase({ id: 2, position: 1 })]), [], templates);
-    expect(idle.rows.map((r) => r.action)).toEqual([null, 'start']);
+    expect(idle.rows.map((r) => r.action)).toEqual(['reopen', 'start']);
     expect(idle.openIndex).toBe(1);
     const last = buildPathView(path([phases[0], phase({ id: 2, position: 1, startedAt: '2026-02-09' })]), [], templates);
     expect(last.rows[1].action).toBe('finish');
+  });
+
+  it('двигаются только фазы впереди; идущая перед пройденной (старая перестановка) — возвращается за неё', () => {
+    const four = [...phases, phase({ id: 4, position: 3 })];
+    const moves = (ps: PathPhase[]) => buildPathView(path(ps), [], templates).rows.map((r) => [r.canUp, r.canDown]);
+    expect(moves(four)).toEqual([[false, false], [false, false], [false, true], [true, false]]);
+    expect(moves([{ ...phases[1], position: 0 }, { ...phases[0], position: 1 }])).toEqual([[false, true], [true, false]]);
+  });
+
+  it('вопрос: переход — при неотмеченных критериях, возврат — если сотрётся не сегодняшнее начало идущей', () => {
+    const rows = buildPathView(path(phases), [], templates).rows;
+    expect(rows[1].openCriteria).toEqual([]); // своя фаза без критериев
+    expect(needsAsk(rows[1], '2026-02-20')).toBe(false);
+    expect(needsAsk(rows[0], '2026-02-20')).toBe(true);
+    expect(needsAsk(rows[0], '2026-02-09')).toBe(false);
+    const open = buildPathView(path([phase({ templatePhaseId: 'assessment', startedAt: '2026-01-12', criteriaDone: [0] })]), [], templates).rows[0];
+    expect(open.openCriteria).toHaveLength(open.tpl!.transition.length - 1);
+    expect(needsAsk(open, '2026-02-20')).toBe(true);
   });
 
   it('пункты — по фазам и по position; без фазы и с чужой фазой — в «Без фазы»; прогресс — только у фазы с пунктами', () => {
@@ -61,6 +79,7 @@ describe('buildPathView', () => {
 describe('formatPhaseRange', () => {
   it('последний день — накануне следующей фазы; через год — год у конца', () => {
     expect(formatPhaseRange({ start: '2026-01-12', end: '2026-02-10' })).toBe('12 янв — 9 февр');
+    expect(formatPhaseRange({ start: '2026-12-25', end: '2026-12-25' })).toBe('25 дек'); // начали и закончили одним днём
     expect(formatPhaseRange({ start: '2026-12-21', end: '2027-01-11' })).toBe('21 дек — 10 янв 2027');
   });
 });

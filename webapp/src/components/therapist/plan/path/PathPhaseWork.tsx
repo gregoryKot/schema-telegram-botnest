@@ -22,7 +22,7 @@ interface Props {
   tools: ReactNode;
 }
 
-const ACTION_LABEL = { start: 'Начать фазу', advance: 'Завершить и перейти к следующей', finish: 'Завершить фазу' } as const;
+const ACTION_LABEL = { start: 'Начать фазу', advance: 'Завершить и перейти к следующей', finish: 'Завершить фазу', reopen: 'Вернуть в работу' } as const;
 
 /** Выбранная фаза (по умолчанию текущая): пункты и переход слева, критерии перехода и частые ошибки справа. */
 export function PathPhaseWork({ row, busy, renderRow, phases, onCriterion, onAction, onShift, onAddItem, addBusy, tools }: Props) {

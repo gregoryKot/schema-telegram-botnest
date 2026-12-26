@@ -10,6 +10,7 @@ const COUNTED: [keyof PathMetrics, AnalyticsEventName][] = [
   ['created30', 'therapy_path_created'],
   ['phasesStarted30', 'therapy_path_phase_started'],
   ['phasesFinished30', 'therapy_path_phase_finished'],
+  ['phasesReopened30', 'therapy_path_phase_reopened'],
   ['sessionsMarked30', 'therapy_plan_session_marked'],
   ['shifted30', 'therapy_path_dates_shifted'],
   ['drafts30', 'therapy_path_draft_built'],

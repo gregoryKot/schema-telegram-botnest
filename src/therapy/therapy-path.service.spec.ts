@@ -144,7 +144,7 @@ describe('TherapyPathService', () => {
     await expect(service.reorder(T, STRANGER, [1])).rejects.toThrow(relation);
   });
 
-  it('фаза чужого пути и фаза после разрыва связи — 404 для правки, перехода и удаления', async () => {
+  it('фаза чужого пути и фаза после разрыва связи — 404 для правки, перехода, возврата и удаления', async () => {
     const { service, clients } = setup();
     const mine = await service.create(T, C1, input);
     const id = mine.phases[0].id;
@@ -219,6 +219,73 @@ describe('TherapyPathService', () => {
     const last = await service.advance(T, b, '2027-06-01');
     expect(last.phases[2]).toMatchObject({ id: b, endedAt: '2027-06-01' });
     expect(last.phases[1].startedAt).toBe('2026-12-01');
+  });
+
+  it('возврат: переход → «Вернуть» → путь прежний, критерии и пункты на месте', async () => {
+    const { service, plan } = setup();
+    const { phases } = await service.create(T, C1, input);
+    const [a, b] = phases.map((p) => p.id);
+    await service.updatePhase(T, a, {
+      startedAt: '2026-11-02',
+      criteriaDone: [1],
+    });
+    const created = await plan.create(T, [C1], {
+      rubric: 'custom',
+      text: 'пункт',
+    });
+    const item = created[0].id;
+    await plan.update(T, item, { phaseId: a });
+    const before = await service.get(T, C1);
+
+    await service.advance(T, a, '2026-12-01');
+    const back = await service.reopen(T, a);
+    expect(back.phases).toEqual(before!.phases);
+    expect((await service.get(T, C1))?.phases).toEqual(before!.phases);
+    expect((await plan.list(T, C1))[0].phaseId).toBe(a);
+
+    // Не закончена — возвращать нечего; пройденная раньше последней — тоже 400.
+    await expect(service.reopen(T, a)).rejects.toThrow(BadRequestException);
+    await service.advance(T, a, '2026-12-01');
+    await service.advance(T, b, '2026-12-20');
+    await expect(service.reopen(T, a)).rejects.toThrow(BadRequestException);
+    const second = await service.reopen(T, b);
+    expect(second.phases.map((p) => [p.startedAt, p.endedAt])).toEqual([
+      ['2026-11-02', '2026-12-01'],
+      ['2026-12-01', null],
+      [null, null],
+    ]);
+  });
+
+  it('порядок: начатые и пройденные стоят на месте; старую перестановку можно вернуть', async () => {
+    const { service, prisma } = setup();
+    const { phases } = await service.create(T, C1, input);
+    const [a, b, c] = phases.map((p) => p.id);
+    await service.updatePhase(T, a, { startedAt: '2026-11-02' });
+    await service.advance(T, a, '2026-12-01');
+    for (const ids of [
+      [b, a, c],
+      [a, c, b],
+      [c, a, b],
+    ])
+      await expect(service.reorder(T, C1, ids)).rejects.toThrow(
+        BadRequestException,
+      );
+    expect(names(await service.get(T, C1))).toEqual([
+      'Оценка',
+      'Связь',
+      'Изменения',
+    ]);
+    // Так путь портили до запрета: идущая раньше пройденной.
+    const table = prisma.therapyPathPhase as {
+      update: (q: unknown) => Promise<unknown>;
+    };
+    await table.update({ where: { id: a }, data: { position: 1 } });
+    await table.update({ where: { id: b }, data: { position: 0 } });
+    expect(names(await service.reorder(T, C1, [a, b, c]))).toEqual([
+      'Оценка',
+      'Связь',
+      'Изменения',
+    ]);
   });
 
   it('конец фазы раньше начала — 400 в правке и переходе, в том числе когда пришла одна дата', async () => {

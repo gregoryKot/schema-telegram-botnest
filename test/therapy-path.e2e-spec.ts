@@ -139,6 +139,7 @@ describe('e2e smoke: путь клиента — ownership', () => {
       await t2.post(`/api/therapy/path/phases/${id}/advance`, {
         date: '2026-12-01',
       }),
+      await t2.post(`/api/therapy/path/phases/${id}/reopen`, {}),
       await t2.delete(`/api/therapy/path/phases/${id}`),
     ];
     expect(hidden.map((r) => r.status)).toEqual(hidden.map(() => 404));
@@ -221,6 +222,23 @@ describe('e2e smoke: путь клиента — ownership', () => {
     ).toEqual([
       ['2026-11-03', '2026-12-01'],
       ['2026-12-01', null],
+      [null, null],
+    ]);
+
+    const moved = await t1.post(`/api/therapy/path/${K1}/phases/order`, {
+      ids: [c, a, b],
+    });
+    expect(moved.status).toBe(400);
+    const back = await t1.post(`/api/therapy/path/phases/${a}/reopen`, {});
+    expect(back.status).toBe(200);
+    expect(
+      back.body.path.phases.map((p: { startedAt: string; endedAt: string }) => [
+        p.startedAt,
+        p.endedAt,
+      ]),
+    ).toEqual([
+      ['2026-11-03', null],
+      [null, null],
       [null, null],
     ]);
 
