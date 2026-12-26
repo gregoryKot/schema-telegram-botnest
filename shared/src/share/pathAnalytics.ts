@@ -33,6 +33,11 @@ export function trackPathPhaseFinished(
   });
 }
 
+/** «Вернуть в работу»: переход в следующую фазу отменён; без meta. */
+export function trackPathPhaseReopened(api: PathTracker): void {
+  api.trackEvent('therapy_path_phase_reopened');
+}
+
 /** Клиент открыл свой путь в «Мой терапевт»; без meta. */
 export function trackPathClientOpened(api: PathTracker): void {
   api.trackEvent('therapy_path_client_opened');

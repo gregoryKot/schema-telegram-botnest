@@ -10,8 +10,8 @@ import {
 } from '../../../../../../shared/src/therapy/path/pathPlan';
 import type { PathTemplate, PathTemplatePhase } from '../../../../../../shared/src/therapy/path/templates';
 
-/** Кнопка перехода у фазы: начать следующую, закрыть текущую с переходом или последнюю без него. */
-export type PhaseAction = 'start' | 'advance' | 'finish' | null;
+/** Кнопка фазы: начать следующую, закрыть текущую с переходом или последнюю без него, вернуть последнюю пройденную. */
+export type PhaseAction = 'start' | 'advance' | 'finish' | 'reopen' | null;
 
 export interface PhaseRow {
   phase: PathPhase;
@@ -25,11 +25,22 @@ export interface PhaseRow {
   current: boolean;
   done: boolean;
   action: PhaseAction;
+  /** Можно поменять местами с соседом выше и ниже. */
+  canUp: boolean;
+  canDown: boolean;
+  /** Возврат этой фазы сотрёт день начала идущей. */
+  reopenLosesStart: boolean;
   /** Отмечено критериев из `tpl.transition`. */
   criteriaDone: number;
+  /** Критерии перехода без отметки. */
+  openCriteria: string[];
   /** Текущая фаза закончилась по плану раньше сегодняшнего дня; иначе null. */
   overdue: PhaseOverdueRow | null;
 }
+
+/** Нужен ли вопрос до действия: переход — с неотмеченными критериями, возврат — если следующая фаза началась раньше сегодня. */
+export const needsAsk = (row: PhaseRow, today: string): boolean =>
+  (row.action === 'reopen' ? row.reopenLosesStart && (row.phase.endedAt ?? today) < today : row.action !== 'start' && row.openCriteria.length > 0);
 
 export interface PhaseOverdueRow {
   /** Полных недель после планового конца. */
@@ -48,6 +59,13 @@ export interface PathView {
 
 const byPosition = (a: PlanItem, b: PlanItem) => a.position - b.position || a.id - b.id;
 
+/** 0 — пройдена, 1 — идёт, 2 — впереди. */
+const stage = (p: PathPhase): number => (p.endedAt != null ? 0 : p.startedAt != null ? 1 : 2);
+
+/** Местами меняются фазы впереди; начатую — только вернуть за пройденную. Двойник сервера — `assertPhaseOrder`. */
+export const canSwapPhases = (upper: PathPhase | undefined, lower: PathPhase | undefined): boolean =>
+  upper != null && lower != null && ((stage(upper) === 2 && stage(lower) === 2) || stage(upper) > stage(lower));
+
 export function buildPathView(path: TherapyPath, items: readonly PlanItem[], templates: readonly PathTemplate[], today: string = todayStr()): PathView {
   const phases = [...path.phases].sort((a, b) => a.position - b.position);
   const dates = phaseDates(path.startDate, phases);
@@ -58,17 +76,21 @@ export function buildPathView(path: TherapyPath, items: readonly PlanItem[], tem
   const progress = progressByPhase(sorted);
   const template = templates.find((t) => t.id === path.templateId) ?? null;
   const overdue = currentPhaseOverdue(path.startDate, phases, today);
+  const lastDone = phases.map((p) => p.endedAt != null).lastIndexOf(true);
   const rows = phases.map((phase, index): PhaseRow => {
     const tpl = template?.phases.find((p) => p.id === phase.templatePhaseId) ?? null;
     const own = sorted.filter((i) => i.phaseId === phase.id);
     let action: PhaseAction = null;
     if (index === current) action = next < 0 ? 'finish' : 'advance';
     else if (current < 0 && index === next) action = 'start';
+    else if (index === lastDone) action = 'reopen';
     return {
       phase, index, dates: dates[index], items: own,
       progress: own.length > 0 ? progress.get(phase.id) ?? null : null,
       tpl, current: index === current, done: phase.endedAt != null, action,
+      canUp: canSwapPhases(phases[index - 1], phase), canDown: canSwapPhases(phase, phases[index + 1]), reopenLosesStart: current > index,
       criteriaDone: tpl ? phase.criteriaDone.filter((n) => n >= 0 && n < tpl.transition.length).length : 0,
+      openCriteria: tpl ? tpl.transition.filter((_, n) => !phase.criteriaDone.includes(n)) : [],
       overdue: overdue && overdue.index === index ? { weeks: overdue.weeks, shiftTo: phase.weeks == null ? null : shiftedWeeks(phase.weeks, overdue.catchUpWeeks) } : null,
     };
   });
@@ -82,9 +104,10 @@ export function buildPathView(path: TherapyPath, items: readonly PlanItem[], tem
 
 export const dayMonth = (day: string) => formatDateString(day, { day: 'numeric', month: 'short' }).replace('.', '');
 
-/** «12 янв — 9 фев»: последний день фазы — накануне старта следующей; через год — с годом у конца. */
+/** «12 янв — 9 фев»: последний день фазы — накануне старта следующей; через год — с годом у конца; один день — «25 дек». */
 export function formatPhaseRange({ start, end }: PhaseDates): string {
   const last = shiftCalendarDay(end, -1);
+  if (last <= start) return dayMonth(start);
   const year = last.slice(0, 4) !== start.slice(0, 4) ? ` ${last.slice(0, 4)}` : '';
   return `${dayMonth(start)} — ${dayMonth(last)}${year}`;
 }

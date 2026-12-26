@@ -74,6 +74,15 @@ export class TherapyPathController {
     );
   }
 
+  /** «Вернуть в работу»: отмена перехода. */
+  @HttpCode(200)
+  @Post('phases/:id/reopen')
+  reopen(@Req() req: AuthRequest, @Param('id') id: string) {
+    return this.asTherapist(req, (tid) =>
+      this.pathService.reopen(tid, parseId(id)),
+    );
+  }
+
   @Delete('phases/:id')
   removePhase(@Req() req: AuthRequest, @Param('id') id: string) {
     return this.asTherapist(req, (tid) =>
