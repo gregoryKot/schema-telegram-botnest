@@ -40,7 +40,6 @@ label.cz-row:not(:has(:disabled)):active,
   .pa-outcome-row:not(:disabled):hover { box-shadow: -8px 0 color-mix(in srgb, var(--paper-tint) 60%, transparent), 8px 0 color-mix(in srgb, var(--paper-tint) 60%, transparent); }
   .tq-bar-btn:not(:disabled):hover,
   .tq-more:not(:disabled):hover,
-  .sw-pick-head:hover,
   .pl-status:not(:disabled):hover,
   .cpf-help:hover .cpf-help-dot,
   .ds-fold-btn:not(:disabled):hover > .ds-label,
