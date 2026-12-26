@@ -23,7 +23,7 @@ describe('ProfileHeader', () => {
     expect(h1.textContent).toBe('Мой профиль');
     expect(h1.className).toContain('ds-h1');
     expect(container.querySelector('.cpf-head-sub')?.textContent?.replace(/\u00a0/g, ' ')).toBe('Аня · 21 день с тобой в приложении');
-    // Имя — отдельной строкой с многоточием: длинное имя без пробелов уходило за край (QA мобильной 2026-11, М5).
+    // Имя — своим элементом: длинное имя без пробелов переносится, а не уходит за край.
     expect(container.querySelector('.cpf-head-name')?.textContent).toBe('Аня');
   });
 
