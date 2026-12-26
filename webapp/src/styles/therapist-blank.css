@@ -54,3 +54,6 @@
   .tcp-row--nolead.tcp-row--acts > .tcp-row-acts { grid-column: 2; margin-block: -10px; }
   .tcp-sheet-text p { font-size: var(--fs-body); }
 }
+/* Вкладка листа записи зовётся именем клиента: длинное — одной строкой с многоточием, целиком оно в надзаголовке листа. */
+.tcp-sheet .gd-tabs .lt-tab { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tcp-sheet .gd-tabs .lt-tab + .lt-tab { flex: none; }
