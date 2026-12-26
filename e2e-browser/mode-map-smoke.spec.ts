@@ -98,6 +98,16 @@ test.describe('браузерный smoke: карта режимов', () => {
     await page.goto(`/cabinet/${OFFLINE_CLIENT.urlCode}/maps`);
     const figure = page.locator('.react-flow__node[data-id="a"]');
     await expect(figure).toBeVisible();
+    // Нижние панели — внутри окна и с полем от края холста.
+    const zoom = (await page
+      .locator('.react-flow__panel.bottom.left')
+      .boundingBox())!;
+    const pane = (await page.locator('.react-flow').boundingBox())!;
+    expect(zoom.x - pane.x).toBeGreaterThanOrEqual(12);
+    expect(pane.y + pane.height - zoom.y - zoom.height).toBeGreaterThanOrEqual(
+      12,
+    );
+    expect(zoom.y + zoom.height).toBeLessThan(page.viewportSize()!.height);
     const saved = page.waitForRequest(
       (r) =>
         r.method() === 'PATCH' && r.url().endsWith(`/mode-maps/map/${META.id}`),

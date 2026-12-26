@@ -66,7 +66,7 @@ describe('«Что делали» в форме итогов', () => {
   it('пустое состояние — одна строка-кнопка; выбор вида свёрнутыми группами', () => {
     render(<Tab />);
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Сохранить итог сессии' })
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Сохранить' })
         .disabled,
     ).toBe(true);
     click('+ что делали на сессии');
@@ -108,7 +108,7 @@ describe('«Что делали» в форме итогов', () => {
     });
 
     await act(async () => {
-      click('Сохранить итог сессии');
+      click('Сохранить');
     });
     const work = create.mock.calls[0][3];
     expect(create.mock.calls[0][2]).toBe('');
@@ -134,6 +134,19 @@ describe('«Что делали» в форме итогов', () => {
     expect(done.queryByText('Чем закончилось')).toBeNull();
   });
 
+  it('режимы, схемы и потребности — кнопки; открыт один выбор, выбранное видно в кнопке', () => {
+    render(<Tab />);
+    click('+ что делали на сессии');
+    pick('Безопасное место');
+    const item = within(screen.getByRole('group', { name: 'Безопасное место' }));
+    expect(item.queryByRole('button', { name: /Привязанность/ })).toBeNull();
+    fireEvent.click(item.getByRole('button', { name: '+ Потребности' }));
+    fireEvent.click(item.getByRole('button', { name: /Привязанность/ }));
+    fireEvent.click(item.getByRole('button', { name: '+ Режимы' }));
+    expect(item.queryByRole('group', { name: 'Потребности' })).toBeNull();
+    expect(item.getByRole('button', { name: /^Потребности: .*Привязанность/ })).toBeTruthy();
+  });
+
   it('несколько пунктов, «Своё» с названием, удаление пункта', async () => {
     render(<Tab modeIds={[]} />);
     click('+ что делали на сессии');
@@ -148,7 +161,7 @@ describe('«Что делали» в форме итогов', () => {
       screen.queryByRole('group', { name: 'Безопасное место' }),
     ).toBeNull();
     await act(async () => {
-      click('Сохранить итог сессии');
+      click('Сохранить');
     });
     expect(create.mock.calls[0][3]).toEqual([
       expect.objectContaining({ kind: 'custom', customName: 'Песочница' }),
@@ -166,7 +179,7 @@ describe('«Что делали» в форме итогов', () => {
       target: { value: 'текст' },
     });
     await act(async () => {
-      click('Сохранить итог сессии');
+      click('Сохранить');
     });
     expect(create.mock.calls[0][3]).toEqual([]);
     expect(onWorkSaved).not.toHaveBeenCalled();
@@ -193,7 +206,7 @@ describe('«Что делали» в форме итогов', () => {
       within(item).getByRole('button', { name: /Режимы/ }).textContent,
     ).toContain('Тихий Наблюдатель');
     await act(async () => {
-      click('Сохранить итог сессии');
+      click('Сохранить');
     });
     expect(create.mock.calls[0][3]).toEqual([
       expect.objectContaining({ modeIds: ['cm_5'] }),

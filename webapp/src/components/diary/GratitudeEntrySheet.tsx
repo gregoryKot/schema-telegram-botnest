@@ -82,6 +82,7 @@ export function GratitudeEntrySheet({ initialItem, onClose, date, existingItems,
       <ExScreen
         onBack={goBack}
         backLabel="Назад к дневнику"
+        sheetPlace="diary" sheets={[{ label: 'Бланк', request: { id: 'gratitude' } }]}
         look="gratitude"
         heroArt={<GratitudePebbles filled={filled.length} />}
         spread

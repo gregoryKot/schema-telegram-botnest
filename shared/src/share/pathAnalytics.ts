@@ -7,12 +7,16 @@ interface PathTracker {
   trackEvent(name: string, meta?: Record<string, unknown>): void;
 }
 
-/** Путь собран; templateId null — пустой путь. */
+/** Путь собран; templateId null — пустой путь, quick — кнопкой «Собрать путь» в одно нажатие. */
 export function trackPathCreated(
   api: PathTracker,
   templateId: string | null,
+  quick = false,
 ): void {
-  api.trackEvent('therapy_path_created', { template: templateId ?? 'empty' });
+  api.trackEvent('therapy_path_created', {
+    template: templateId ?? 'empty',
+    ...(quick && { quick }),
+  });
 }
 
 export function trackPathPhaseStarted(
@@ -31,6 +35,11 @@ export function trackPathPhaseFinished(
   api.trackEvent('therapy_path_phase_finished', {
     phase: templatePhaseId ?? 'custom',
   });
+}
+
+/** «Вернуть в работу»: переход в следующую фазу отменён; без meta. */
+export function trackPathPhaseReopened(api: PathTracker): void {
+  api.trackEvent('therapy_path_phase_reopened');
 }
 
 /** Клиент открыл свой путь в «Мой терапевт»; без meta. */
@@ -73,14 +82,16 @@ export function trackPlanSessionMarked(api: PathTracker, items: number): void {
   if (items > 0) api.trackEvent('therapy_plan_session_marked', { items });
 }
 
-/** Обёртка сохранения заметки: после успеха шлёт число отмеченных пунктов плана (аргумент planItemIds). */
+/** Обёртка сохранения заметки: шлёт число отмеченных пунктов из ответа (сервер добавляет пункты техник). */
 export function withPlanMarkTracking<A extends unknown[], R>(
   api: PathTracker,
   create: (...args: [...A, number[]]) => Promise<R>,
 ): (...args: [...A, number[]]) => Promise<R> {
   return (...args) =>
     create(...args).then((note) => {
-      trackPlanSessionMarked(api, (args[args.length - 1] as number[]).length);
+      const saved = (note as { planItemIds?: number[] } | undefined)
+        ?.planItemIds;
+      trackPlanSessionMarked(api, (saved ?? (args.at(-1) as number[])).length);
       return note;
     });
 }

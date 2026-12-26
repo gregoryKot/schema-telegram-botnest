@@ -119,6 +119,7 @@ const appRoutes = [
   { path: '/auth/2fa',       element: <TwoFactorChallengePage /> },
   { path: '/auth/error',     lazy: authErrorRoute },
   { path: '/link',           lazy: linkRoute },
+  { path: '/sheet/:id',      lazy: lazyRoute(async () => (await import('./pages/SheetPage')).SheetPage) }, // пустой бланк PDF по ссылке из мессенджера
   { path: '/install',        lazy: async () => ({ Component: (await import('./pages/InstallPage')).InstallPage }) }, // рекламная посадочная: не в главном чанке
   {
     element: <RequireAuth />,

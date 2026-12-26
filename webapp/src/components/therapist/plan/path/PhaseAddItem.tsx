@@ -7,7 +7,7 @@ interface Props {
   onAdd: (text: string) => Promise<boolean>;
 }
 
-/** Тихая кнопка «+ Свой пункт» внутри фазы; раскрывает ту же форму, что в «По каналам». */
+/** Тихая кнопка «+ Свой пункт» внутри фазы; раскрывает форму пункта. */
 export function PhaseAddItem({ busy, onAdd }: Props) {
   const [adding, setAdding] = useState(false);
   if (adding) return <div className="pl-add ph-add"><PlanItemForm busy={busy} onSave={onAdd} onClose={() => setAdding(false)} /></div>;

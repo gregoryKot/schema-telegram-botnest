@@ -1,4 +1,5 @@
 /* Тело статьи (pages/ArticlesPage.tsx, .article-content) и встроенные схемы .dg-*. Разделители — --paper-sunk. */
+.article-content { overflow-wrap: break-word; }
 .article-content h2 { font-family: var(--serif); font-size: 1.625rem; font-weight: 400; color: var(--text); margin: 48px 0 16px; padding-top: 40px; border-top: 1px solid var(--paper-sunk); letter-spacing: -.01em; }
 .article-content h2:first-child { margin-top: 0; padding-top: 0; border-top: none; }
 .article-content h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; color: var(--text); margin: 32px 0 12px; letter-spacing: -.01em; }

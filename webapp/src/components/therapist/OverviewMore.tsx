@@ -11,7 +11,7 @@ import { OverviewInvite } from './OverviewInvite';
 interface Props {
   selectedClient: TherapyClientSummary;
   tasks: readonly UserTask[];
-  /** «Показ экрана»: «Цель» и «Путь» — записи терапевта, их нет. */
+  /** «Показ экрана»: «Цель» и «Путь» — записи терапевта, их нет; просрочку клиенту не показываем. */
   sharing: boolean;
   onTab: (tab: ClientTab) => void;
 }
@@ -19,7 +19,7 @@ interface Props {
 /** Кнопки-переходы внизу «Обзора». Число у «Заданий» — только просроченные. */
 export function OverviewMore({ selectedClient, tasks, sharing, onTab }: Props) {
   const today = todayStr();
-  const overdue = tasks.filter((t) => taskStatus(t, today) === 'overdue').length;
+  const overdue = sharing ? 0 : tasks.filter((t) => taskStatus(t, today) === 'overdue').length;
   const chip = (tab: ClientTab, sign: SignKey, label: string, extra?: ReactNode, name?: string) => (
     <button type="button" className="ov-chip" aria-label={name} onClick={() => onTab(tab)}>
       <SignArt sign={sign} size="nav" />{label}{extra}

@@ -1,0 +1,9 @@
+/* ClampText: число строк (-webkit-line-clamp) задаёт класс экрана. */
+/* padding-bottom — под хвосты «у», «р»: обрезка срезала бы их. */
+.clamp-text { padding-bottom: .12em; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.clamp-text.is-open { display: block; overflow: visible; }
+/* Строка 20px, тап-зона 44: лишняя высота уходит в отрицательные поля. */
+.clamp-more {
+  position: relative; align-self: flex-start; min-height: 44px; margin: -6px 0 -14px; padding: 0; background: none; border: 0; cursor: pointer;
+  font: 600 0.875rem var(--sans); color: var(--text-sub); text-decoration: underline; text-underline-offset: 3px;
+}

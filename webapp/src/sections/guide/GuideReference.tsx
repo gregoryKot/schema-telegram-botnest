@@ -7,10 +7,10 @@ import { GuideReferenceList } from './GuideReferenceList';
 import { GuideSchemaTable } from './GuideSchemaTable';
 import { SchemaViewSwitch, type SchemaView } from './GuideSchemaTableBar';
 import { LineTabs } from '../../components/LineTabs';
-import { REFERENCE_TABS, buildReference, referenceLayout, type ReferenceTab } from './guideReferenceModel';
-import { searchReference } from './guideReferenceSearch'; import { topOfSearch } from './guideSearchTop';
-import { buildReferenceBody } from './guideReferenceBody';
-import { buildAnswerSources, referenceAnswer } from './guideReferenceAnswer';
+import { buildReference, referenceLayout, type ReferenceTab } from './guideReferenceModel';
+import { useGuideSearch } from './useGuideSearch'; import { emptySearchText } from './guideSearchEmpty';
+import { GUIDE_TABS, useGuideView, type GuideView } from './useGuideView';
+import { GuidePrepTiles } from './GuidePrepTiles';
 import { GuideAnswerCard } from './GuideAnswerCard';
 import { GuideReferenceSkeleton } from './GuideReferenceSkeleton';
 import { useRouteGuideSheet } from './guideSheetRoute'; import { requestFind } from '../../components/findInPage/findRequest';
@@ -23,68 +23,68 @@ import { CABINET_GUIDE_TABLE_EVENT } from '../../../../shared/src/share/analytic
  * Тело «Справочника»: пока чанк текстов грузится — силуэт списка, не
  * загрузился — лист соломы (PaperAlert) и «Повторить» (родитель монтирует тело заново).
  */
-export function GuideReference({ onRetry, client, openAddress }: {
+export function GuideReference({ onRetry, client, openAddress, home = false }: {
   onRetry: () => void;
+  /** Страница кабинета: открывается на «Перед сессией», вкладка и группа помнятся; панель из карточки — с «Режимов». */
+  home?: boolean;
   /** Справочник из карточки клиента: «Про клиента» сразу ему, без выбора. */
   client?: GuideMarkClient;
   /** Адрес раздела (`kind:id/path`): лист открывается сразу, один раз. */
   openAddress?: string;
 }) {
   const texts = useGuide();
-  if (texts === undefined) return <GuideReferenceSkeleton />;
+  const place = useGuideView(home ? 'prep' : 'modes', home);
+  if (texts === undefined) return <GuideReferenceSkeleton prep={place.tab === 'prep'} />;
   if (texts === null) {
     return <PaperAlert sign="layers" title="Справочник не загрузился. Обычно помогает ещё одна попытка" onRetry={onRetry} />;
   }
-  return <GuideReferenceLoaded texts={texts} client={client} openAddress={openAddress} />;
+  return <GuideReferenceLoaded texts={texts} client={client} openAddress={openAddress} view={place} />;
 }
 
 /**
  * Поиск по названиям и текстам листов, вкладки разделов на линии (LineTabs; у «Схем» справа — вид)
- * и список: вкладка — карточки групп, тап раскрывает её записи на месте (смена вкладки сворачивает). Пустой раздел в переключатель не попадает. Листы — useReferenceSheets.
+ * и тело вкладки: «Перед сессией» — плитки, остальные — карточки групп, тап раскрывает записи на месте. Пустой раздел в переключатель не попадает. Листы — useReferenceSheets.
  */
-function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { texts: Guide; client?: GuideMarkClient; openAddress?: string }) {
+function GuideReferenceLoaded({ texts, client: fixedClient, openAddress, view }: { texts: Guide; client?: GuideMarkClient; openAddress?: string; view: GuideView }) {
   const form = useAddressForm();
   const tr = useMemo(() => (ty: string, vy: string) => pickForm(form, ty, vy), [form]);
   const ref = useMemo(() => buildReference(texts, tr), [texts, tr]);
   const schemaGuides = useMemo(() => texts.buildSchemaDomainGuides(tr), [texts, tr]);
-  const [tab, setTab] = useState<ReferenceTab>('modes');
-  const [query, setQuery] = useState(''); const [schemaView, setSchemaView] = useState<SchemaView>('list');
-  const { client, scope } = useReferenceClient(fixedClient);
-  const { open, sheets, markCoping } = useReferenceSheets(texts, tr, client);
-  const tabs = REFERENCE_TABS.filter((t) => ref[t.id].length > 0);
-  const body = useMemo(() => buildReferenceBody(texts, tr), [texts, tr]);
-  const found = useMemo(() => searchReference(ref, query, body), [ref, query, body]);
-  const [allFor, setAllFor] = useState(''); // запрос, для которого раскрыли «Ещё»; новый запрос снова показывает первые
-  const { groups: top, rest } = useMemo(() => topOfSearch(found, allFor === query ? Infinity : undefined), [found, allFor, query]);
-  const sources = useMemo(() => buildAnswerSources(texts, tr), [texts, tr]);
-  const answer = useMemo(() => referenceAnswer(ref, sources, query), [ref, sources, query]);
-  const searching = query.trim() !== '';
+  const { tab, openKey, pickTab, toggleGroup } = view;
+  const [schemaView, setSchemaView] = useState<SchemaView>('list');
+  const { client, scope, leave, pickNext } = useReferenceClient(fixedClient);
+  const { open, sheets, markCoping } = useReferenceSheets(texts, tr, client, { onLeaveSheet: leave });
+  const tabs = GUIDE_TABS.filter((t) => t.id === 'prep' || ref[t.id].length > 0);
+  const { query, setQuery, searching, found, top, rest, answer, showAll } = useGuideSearch(ref, texts, tr);
+  const tiles = tab === 'prep' && !searching;
+  const section: ReferenceTab = tab === 'prep' ? 'modes' : tab; // список и поиск: у плиток своей вкладки в данных нет
   const schemaTable = tab === 'schemas' && !searching && schemaView === 'table';
   const pickSchemaView = (v: SchemaView) => {
     if (v === 'table' && schemaView !== 'table') api.trackEvent(CABINET_GUIDE_TABLE_EVENT);
     setSchemaView(v);
   };
   useAddressSheet(ref, open, openAddress);
-  useRouteGuideSheet(ref, open); // лист из общего поиска (⌘K): состояние маршрута → open
+  useRouteGuideSheet(ref, open, pickNext); // лист из общего поиска (⌘K): состояние маршрута → open
   return scope(
     <div className="gr-column">
       <input
-        type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80}
-        placeholder="Найти по названию или тексту" aria-label="Найти в справочнике" className="ds-input ds-input--search"
+        type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} aria-label="Найти в справочнике"
+        placeholder={tab === 'prep' ? 'Другая ситуация: опаздывает, болтает…' : 'Найти по названию или тексту'} className="ds-input ds-input--search gr-search"
       />
       {!searching && (
         <LineTabs
-          tabs={tabs} value={tab} onPick={setTab} label="Разделы справочника" look="scroll"
+          tabs={tabs} value={tab} onPick={pickTab} label="Разделы справочника" look="scroll"
           aside={tab === 'schemas' ? <SchemaViewSwitch view={schemaView} onPick={pickSchemaView} /> : undefined}
         />
       )}
       {answer && <GuideAnswerCard answer={answer} onOpen={open} />}
       {schemaTable && <GuideSchemaTable groups={ref.schemas} guides={schemaGuides} onOpen={open} onMark={markCoping} />}
-      {!schemaTable && (searching && found.length === 0
-        ? <p className="ds-empty">Ничего не нашлось</p>
-        : <GuideReferenceList key={searching ? 'search' : tab} groups={searching ? top : ref[tab]} layout={referenceLayout(tab, searching)}
-            highlight={searching ? query : undefined} onOpen={searching ? (item) => { requestFind(query); open(item); } : open} />)}
-      {searching && rest > 0 && <button type="button" className="ds-btn ds-btn--secondary gr-more" onClick={() => setAllFor(query)}>Ещё {rest}</button>}
+      {tiles && <GuidePrepTiles data={ref} onOpen={open} />}
+      {!schemaTable && !tiles && (searching && found.length === 0
+        ? <p className="ds-empty">{emptySearchText(query, tr)}</p>
+        : <GuideReferenceList key={searching ? 'search' : tab} groups={searching ? top : ref[section]} layout={referenceLayout(section, searching)}
+            openKey={openKey} onToggle={toggleGroup} highlight={searching ? query : undefined} onOpen={searching ? (item) => { requestFind(query); open(item); } : open} />)}
+      {searching && rest > 0 && <button type="button" className="ds-btn ds-btn--secondary gr-more" onClick={showAll}>Ещё {rest}</button>}
       {sheets}
     </div>
   );

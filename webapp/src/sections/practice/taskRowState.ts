@@ -1,7 +1,7 @@
 import type { UserTask } from '../../api';
 import { taskRoute } from '../../../../shared/src/tasks/taskRoute';
 
-const STREAK_TYPES = ['diary_streak', 'tracker_streak'];
+const STREAK_TYPES = ['diary_streak', 'schema_diary', 'mode_diary', 'tracker_streak'];
 
 /**
  * Какие действия у строки задания (как FullTaskRow в мини-аппе): чистая

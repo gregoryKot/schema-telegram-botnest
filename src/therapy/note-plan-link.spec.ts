@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { findNotePlanWork } from './note-plan-work';
 import { createSessionNote } from './session-note-create';
 import { deleteOwnNote } from './therapy-client-access';
+import { updatePlanRow } from './therapy-plan.update';
 import { removePlanItemWithTask } from './therapy-plan.remove';
 import { encryptPayload } from '../notification/notification-payload.crypto';
 
@@ -23,6 +24,8 @@ type Note = {
   date: string;
   planItemIds: number[];
   activatedPlanItemIds: number[];
+  createdPlanItemIds: number[];
+  completedPlanItemIds: number[];
 };
 
 function setup(statuses: Record<number, string>) {
@@ -41,7 +44,8 @@ function setup(statuses: Record<number, string>) {
       (r) =>
         w.id.in.includes(r.id) &&
         inScope(r, w) &&
-        (!w.status || r.status === w.status),
+        (!w.status ||
+          (w.status.in?.includes(r.status) ?? r.status === w.status)),
     );
   const prisma: any = {
     $transaction: (fn: (tx: unknown) => unknown) => fn(prisma),
@@ -54,6 +58,11 @@ function setup(statuses: Record<number, string>) {
         hit.forEach((r) => Object.assign(r, data));
         return { count: hit.length };
       },
+      update: async ({ where, data }: any) =>
+        Object.assign(
+          items.find((r) => r.id === where.id)!,
+          data,
+        ),
       delete: async ({ where }: any) => {
         items.splice(
           items.findIndex((r) => r.id === where.id),
@@ -76,9 +85,10 @@ function setup(statuses: Record<number, string>) {
           if (w.planItemIds?.hasSome)
             return n.planItemIds.some((x) => w.planItemIds.hasSome.includes(x));
           if (w.OR) {
-            const id = w.OR[0].planItemIds.has;
-            return (
-              n.planItemIds.includes(id) || n.activatedPlanItemIds.includes(id)
+            return w.OR.some((c: Record<string, { has: number }>) =>
+              Object.entries(c).some(([field, { has }]) =>
+                (n as any)[field]?.includes(has),
+              ),
             );
           }
           return true;
@@ -102,7 +112,9 @@ function setup(statuses: Record<number, string>) {
   const status = () => Object.fromEntries(items.map((r) => [r.id, r.status]));
   const add = (planItemIds: number[], date = '2026-01-05') =>
     createSessionNote(p, T, C, { date, text: 'x', planItemIds });
-  return { p, notes, items, status, add };
+  const finish = (donePlanItemIds: number[], date = '2026-01-05') =>
+    createSessionNote(p, T, C, { date, text: '', donePlanItemIds });
+  return { p, notes, items, status, add, finish };
 }
 
 describe('удаление записи сессии возвращает пункты плана', () => {
@@ -159,6 +171,54 @@ describe('удаление записи сессии возвращает пун
     items[0].status = 'done';
     await deleteOwnNote(p, T, note.id);
     expect(status()).toEqual({ 1: 'done' });
+  });
+});
+
+describe('отмеченное сделанным в записи', () => {
+  it('отметил → удалил запись: пункты как до неё', async () => {
+    const start = { 1: 'active', 2: 'planned', 3: 'done' };
+    const { p, status, finish } = setup(start);
+    const note = await finish([1, 2, 3]);
+    expect(status()).toEqual({ 1: 'done', 2: 'done', 3: 'done' });
+    await deleteOwnNote(p, T, note.id);
+    expect(status()).toEqual(start);
+  });
+
+  it('отмечен и в другой записи — сделан, пока жива хоть одна', async () => {
+    const { p, status, finish } = setup({ 1: 'active' });
+    const first = await finish([1]);
+    const second = await finish([1], '2026-01-12');
+    await deleteOwnNote(p, T, first.id);
+    expect(status()).toEqual({ 1: 'done' });
+    await deleteOwnNote(p, T, second.id);
+    expect(status()).toEqual({ 1: 'active' });
+  });
+
+  it('ранняя запись «работали над» сделанным не держит: удаление отметившей снимает отметку', async () => {
+    const { p, status, add, finish } = setup({ 1: 'planned' });
+    const worked = await add([1]);
+    const finished = await finish([1], '2026-01-12');
+    await deleteOwnNote(p, T, finished.id);
+    expect(status()).toEqual({ 1: 'active' });
+    await deleteOwnNote(p, T, worked.id);
+    expect(status()).toEqual({ 1: 'planned' });
+  });
+
+  it('человек снял отметку и поставил сам — удаление записи её не трогает', async () => {
+    const { p, items, status, finish } = setup({ 1: 'active' });
+    const note = await finish([1]);
+    const set = (to: string) =>
+      updatePlanRow(p, T, items[0] as never, { status: to });
+    await set('active');
+    await set('done');
+    await deleteOwnNote(p, T, note.id);
+    expect(status()).toEqual({ 1: 'done' });
+  });
+
+  it('неотмеченное остаётся на листе', async () => {
+    const { status, finish } = setup({ 1: 'active', 2: 'active' });
+    await finish([1]);
+    expect(status()).toEqual({ 1: 'done', 2: 'active' });
   });
 });
 

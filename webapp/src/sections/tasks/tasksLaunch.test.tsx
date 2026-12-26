@@ -38,14 +38,14 @@ describe('useTasksSheet', () => {
 describe('taskToOpen', () => {
   const tasks = [task(1, 'letter_to_self'), task(2, 'custom', 'Позвонить'), task(3, 'diary_streak'), task(4, 'ysq_test')];
 
-  it('упражнение и тест по запросу терапевта открываются листом сразу', () => {
+  it('упражнение, дневник и тест по запросу терапевта открываются листом сразу', () => {
     expect(taskToOpen(tasks, 1)?.id).toBe(1);
+    expect(taskToOpen(tasks, 3)?.id).toBe(3);
     expect(taskToOpen(tasks, 4)?.id).toBe(4);
   });
 
-  it('«Своё задание», дневник и неизвестный id — список (null)', () => {
+  it('«Своё задание» и неизвестный id — список (null)', () => {
     expect(taskToOpen(tasks, 2)).toBeNull();
-    expect(taskToOpen(tasks, 3)).toBeNull();
     expect(taskToOpen(tasks, 99)).toBeNull();
   });
 });

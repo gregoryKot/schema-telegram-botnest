@@ -5,17 +5,9 @@
 // труд, поэтому отдаётся целиком, расшифрованным; секрет входа (`code`) — нет.
 // Каждая модель с therapistId обязана быть здесь (export-policy.therapist.spec.ts).
 import type { EncryptSchema } from '../utils/crypto';
+import type { TherapistExportDecision } from './export-policy.therapist.types';
 import { FIELD_POLICY } from '../utils/encryption-policy';
 import { MODE_MAP_SCHEMA } from '../therapy/client-mode-map';
-
-export interface TherapistExportDecision {
-  /** enc-поля модели, которые расшифровываются перед выдачей. */
-  schema?: EncryptSchema;
-  /** Колонки, которых нет в файле, и почему. */
-  omit?: Record<string, string>;
-  /** Концептуализация расшифровывается своим видом (conceptView). */
-  concept?: true;
-}
 
 export const THERAPIST_EXPORT_POLICY: Record<string, TherapistExportDecision> =
   {
@@ -33,6 +25,7 @@ export const THERAPIST_EXPORT_POLICY: Record<string, TherapistExportDecision> =
     TherapyPath: {},
     GuideMark: { schema: { strings: ['note', 'snapshot'] } },
     ClientConceptualization: { concept: true },
+    FullConcept: { schema: { jsonArrays: ['data'] } },
     TherapistCustomMode: { schema: { strings: ['name'] } },
     ModeMap: { schema: MODE_MAP_SCHEMA },
   };

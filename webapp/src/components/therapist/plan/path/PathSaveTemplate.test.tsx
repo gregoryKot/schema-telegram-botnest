@@ -12,17 +12,17 @@ const h = vi.hoisted(() => ({
 vi.mock('../../../../api', () => ({ api: h, reportClientError: h.reportClientError }));
 
 const path = (templateId: string | null): TherapyPath => ({
-  id: 1, startDate: '2026-01-12', templateId, shownToClient: false, createdAt: '', updatedAt: '',
+  id: 1, startDate: '2026-01-12', templateId, shownToClient: false, replaceable: true, createdAt: '', updatedAt: '',
   phases: [{ id: 1, position: 0, name: 'Оценка', goal: null, weeks: 4, templatePhaseId: null, startedAt: null, endedAt: null, criteriaDone: [], note: null }],
 });
 
+const onClose = vi.fn();
 beforeEach(() => vi.clearAllMocks());
 
 describe('PathSaveTemplate', () => {
   it('имя по умолчанию «Мой шаблон»; «Сохранить» шлёт имя и клиента, событие и «Шаблон сохранён»', async () => {
     h.savePathAsTemplate.mockResolvedValue({ id: 1 });
-    render(<PathSaveTemplate clientId="7" path={path(null)} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Сохранить как шаблон' }));
+    render(<PathSaveTemplate clientId="7" path={path(null)} onClose={onClose} />);
     const input = screen.getByLabelText('Название шаблона') as HTMLInputElement;
     expect(input.value).toBe('Мой шаблон');
     fireEvent.change(input, { target: { value: '  Для тревоги ' } });
@@ -34,8 +34,7 @@ describe('PathSaveTemplate', () => {
 
   it('пустое имя не уходит; отказ сервера — строка ошибки, события нет', async () => {
     h.savePathAsTemplate.mockRejectedValue(new Error('boom'));
-    render(<PathSaveTemplate clientId="7" path={path(null)} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Сохранить как шаблон' }));
+    render(<PathSaveTemplate clientId="7" path={path(null)} onClose={onClose} />);
     const input = screen.getByLabelText('Название шаблона');
     fireEvent.change(input, { target: { value: '  ' } });
     expect((screen.getByRole('button', { name: 'Сохранить' }) as HTMLButtonElement).disabled).toBe(true);
@@ -47,10 +46,9 @@ describe('PathSaveTemplate', () => {
   });
 
   it('«Отмена» закрывает форму без запроса', () => {
-    render(<PathSaveTemplate clientId="7" path={path(null)} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Сохранить как шаблон' }));
+    render(<PathSaveTemplate clientId="7" path={path(null)} onClose={onClose} />);
     fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
-    expect(screen.getByRole('button', { name: 'Сохранить как шаблон' })).toBeTruthy();
+    expect(onClose).toHaveBeenCalled();
     expect(h.savePathAsTemplate).not.toHaveBeenCalled();
   });
 });

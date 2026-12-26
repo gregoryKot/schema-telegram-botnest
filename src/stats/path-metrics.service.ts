@@ -10,6 +10,7 @@ const COUNTED: [keyof PathMetrics, AnalyticsEventName][] = [
   ['created30', 'therapy_path_created'],
   ['phasesStarted30', 'therapy_path_phase_started'],
   ['phasesFinished30', 'therapy_path_phase_finished'],
+  ['phasesReopened30', 'therapy_path_phase_reopened'],
   ['sessionsMarked30', 'therapy_plan_session_marked'],
   ['shifted30', 'therapy_path_dates_shifted'],
   ['drafts30', 'therapy_path_draft_built'],
@@ -30,8 +31,18 @@ export class PathMetricsService {
     return formatPathMetrics(await this.getMetrics());
   }
 
-  getMetrics(): Promise<PathMetrics> {
+  async getMetrics(): Promise<PathMetrics> {
     const createdAt = { gte: new Date(Date.now() - 30 * 86_400_000) };
-    return countEventsGrouped(this.prisma, COUNTED, createdAt);
+    const [counted, quick30] = await Promise.all([
+      countEventsGrouped(this.prisma, COUNTED, createdAt),
+      this.prisma.analyticsEvent.count({
+        where: {
+          name: 'therapy_path_created',
+          createdAt,
+          meta: { path: ['quick'], equals: true },
+        },
+      }),
+    ]);
+    return { ...(counted as Omit<PathMetrics, 'quick30'>), quick30 };
   }
 }

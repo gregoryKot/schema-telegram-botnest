@@ -39,6 +39,7 @@ import { SessionCurrencyMetricsService } from '../../src/stats/session-currency-
 import { SignupSourceMetricsService } from '../../src/stats/signup-source-metrics.service';
 import { GameMetricsService } from '../../src/stats/game-metrics.service';
 import { DataExportMetricsService } from '../../src/stats/data-export-metrics.service';
+import { SheetMetricsService } from '../../src/stats/sheet-metrics.service';
 import { BookingRetentionMetricsService } from '../../src/stats/booking-retention-metrics.service';
 import { IntroLeadMetricsService } from '../../src/stats/intro-lead-metrics.service';
 import { TherapyNudgeMetricsService } from '../../src/stats/therapy-nudge-metrics.service';
@@ -88,6 +89,7 @@ export function buildStatsReport(prisma: PrismaService): StatsReportService {
     new SignupSourceMetricsService(prisma),
     new GameMetricsService(prisma),
     new DataExportMetricsService(prisma),
+    new SheetMetricsService(prisma),
     new BookingRetentionMetricsService(prisma),
     new IntroLeadMetricsService(prisma),
     new TherapyNudgeMetricsService(prisma),

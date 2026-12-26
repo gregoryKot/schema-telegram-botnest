@@ -13,7 +13,7 @@ describe('remapTherapistSideRows', () => {
     };
     await remapTherapistSideRows(tx as never, 1n, 2n);
     const updates = sql.filter((q) => /^\s*UPDATE/.test(q));
-    expect(updates).toHaveLength(8); // 4 таблицы TABLES × 2 стороны пары
+    expect(updates).toHaveLength(10); // 5 таблиц THERAPIST_SIDE_TABLES × 2 стороны пары
     for (const q of updates)
       expect(q).toMatch(/SET "(therapistId|clientId)" = \?\s+WHERE/);
     expect(sql.every((q) => /^\s*(UPDATE|DELETE)/.test(q))).toBe(true);

@@ -51,7 +51,7 @@ afterEach(cleanup);
 function setup(userRole: 'CLIENT' | 'THERAPIST' = 'CLIENT') {
   const h = {
     onNavigate: vi.fn(), onOpenSchema: vi.fn(), onOpenAdvanced: vi.fn(), onOpenTherapistCabinet: vi.fn(),
-    onOpenTracker: vi.fn(), onOpenDiaries: vi.fn(), onOpenChildhoodWheel: vi.fn(),
+    onOpenTracker: vi.fn(), onOpenChildhoodWheel: vi.fn(),
   };
   render(<MemoryRouter><MoreSection {...h} userRole={userRole} /></MemoryRouter>);
   return h;

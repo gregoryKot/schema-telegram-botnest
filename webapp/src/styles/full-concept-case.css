@@ -1,0 +1,65 @@
+/* «Весь случай» (FcCaseView.tsx): документ для чтения и он же лист печати. Оттенок главы — точкой. */
+.fc-tone { --fc-tint: color-mix(in oklab, oklch(0.62 0.11 var(--h)) 14%, var(--bg)); --fc-ink: oklch(0.55 0.09 var(--h)); }
+.fc-tone .fc-dot { background: var(--fc-ink); }
+.fc.fc--case { display: block; max-width: 680px; margin: 0 auto; }
+.fc-case { display: flex; flex-direction: column; align-items: stretch; }
+.fc-case-back, .fc-from-case { align-self: flex-start; min-height: 44px; }
+.fc-case-h.ds-h2 { margin: 4px 0 0; }
+.fc-case-actions { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.fc-case-actions .ds-link, .fc-gaps-more { min-height: 44px; }
+.fc-case-note { max-width: 65ch; margin: 4px 0 0; }
+.fc-case-scales { margin-top: 32px; }
+/* Над вопросом одна строка «назад»: эйбрау без значка и без подтяжки. */
+.fc-from-case { margin-bottom: 8px; }
+.fc-from-case + .fc-eyebrow { margin-top: 0; }
+.fc-from-case + .fc-eyebrow > [aria-hidden] { display: none; }
+.fc-case-empty { margin: 16px 0; color: var(--text-muted); }
+.fc-case-start { align-self: flex-start; min-height: 48px; }
+.fc-to-case { align-self: flex-start; min-height: 44px; margin-top: 12px; }
+
+.fc-case-brief { margin-top: 24px; }
+.fc-case-brief .ds-label { margin: 16px 0 4px; }
+.fc-case-schemas { display: flex; flex-direction: column; align-items: flex-start; }
+.fc-case-schema { min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--text); font: 400 var(--fs-display)/1.2 var(--serif); text-align: left; overflow-wrap: anywhere; }
+.fc-case-coping { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: 400 var(--fs-heading)/1.3 var(--serif); margin-right: 16px; text-align: left; }
+button.fc-case-schema, button.fc-case-coping, button.fc-case-item { cursor: pointer; }
+@media (hover: hover) { button.fc-case-schema:hover, button.fc-case-coping:hover, button.fc-case-item:hover { color: var(--accent); } }
+
+.fc-gaps { display: flex; flex-direction: column; align-items: stretch; margin-top: 28px; }
+.fc-gaps .ds-label { margin: 0 0 4px; }
+.fc-gap { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text-sub); font: inherit; text-align: left; cursor: pointer; }
+.fc-gap-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fc-gaps-more { align-self: flex-start; }
+
+.fc-case-part { display: flex; flex-direction: column; margin-top: 32px; }
+.fc-case-title { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font: 400 var(--fs-heading)/1.3 var(--serif); }
+.fc-case-item { display: flex; flex-direction: column; gap: 8px; width: 100%; min-height: 44px; padding: 12px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text); font: inherit; text-align: left; }
+.fc-case-head { font-weight: 600; overflow-wrap: anywhere; }
+.fc-case-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.fc-case-tag { padding: 4px 10px; border-radius: var(--r-12); background: var(--fc-tint); font-size: 0.875rem; }
+.fc-case-line { display: flex; flex-direction: column; gap: 2px; }
+.fc-case-label { font-size: 0.8125rem; color: var(--text-muted); }
+.fc-case-text { min-width: 0; max-width: 65ch; font-size: 0.9375rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  .fc-case-line { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 16px; align-items: baseline; }
+  .fc-case-line.is-bare { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media print {
+  .prt-sheet .fc-case-brief { margin: 0; }
+  /* Фон на бумаге не печатается — пустое место вместо точки не нужно. */
+  .prt-sheet .fc-dot { display: none; }
+  .prt-sheet .ds-label { margin: 8pt 0 2pt; font-size: 9pt; color: var(--text-sub); }
+  .prt-sheet .fc-case-schema { min-height: 0; padding: 0; font-size: 15pt; }
+  .prt-sheet .fc-case-coping { display: inline; min-height: 0; font-size: 12pt; }
+  .prt-sheet .fc-case-part { display: block; margin-top: 12pt; }
+  .prt-sheet .fc-case-title { break-after: avoid; font-size: 13pt; }
+  .prt-sheet .fc-case-item { display: block; min-height: 0; padding: 4pt 0; break-inside: avoid; }
+  .prt-sheet .fc-case-tag { padding: 0; background: none; font-size: 10pt; }
+  .prt-sheet .fc-case-item .fc-case-tags { display: block; }
+  .prt-sheet .fc-case-tag + .fc-case-tag::before { content: ' · '; white-space: pre; }
+  .prt-sheet .fc-case-line { display: grid; grid-template-columns: 40mm minmax(0, 1fr); gap: 4mm; align-items: baseline; margin-top: 2pt; }
+  .prt-sheet .fc-case-line.is-bare { grid-template-columns: minmax(0, 1fr); }
+  .prt-sheet .fc-case-label { font-size: 9pt; color: var(--text-sub); }
+  .prt-sheet .fc-case-text { font-size: 10.5pt; line-height: 1.4; }
+}

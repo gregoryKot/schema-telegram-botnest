@@ -377,6 +377,7 @@ describe('MergeService.merge — объединение в транзакции 
         findUnique: jest.fn().mockResolvedValue(null),
         delete: jest.fn(),
       },
+      fullConcept: { findMany: jest.fn().mockResolvedValue([]) },
       clientConceptualization: { findMany: jest.fn().mockResolvedValue([]) },
       therapyPath: { findMany: jest.fn().mockResolvedValue([]) },
       $executeRaw: jest.fn((q: { sql: string }) => {

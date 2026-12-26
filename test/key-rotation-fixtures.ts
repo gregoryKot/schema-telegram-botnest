@@ -3,6 +3,7 @@
 // Зашифрованные поля спек дописывает сам по списку TARGETS, чтобы набор полей
 // нельзя было рассогласовать со списком руками.
 import { RotationTarget } from '../src/cli/rotate-encryption/targets';
+import { therapistRows } from './key-rotation-fixtures.therapist';
 
 export type Row = Record<string, unknown>;
 
@@ -28,21 +29,7 @@ export const BASE_ROWS: Record<string, Row> = {
   gratitudeDiaryEntry: { userId: USER, date: '2026-10-14' },
   diaryDraft: { userId: USER, type: 'schema', startedAt: T0 },
   userTask: { userId: USER, type: 'custom' },
-  therapistNote: { therapistId: THERAPIST, clientId: USER, date: '2026-10-14' },
-  guideMark: { therapistId: THERAPIST, clientId: USER, address: 'rot-e2e' },
-  clientConceptualization: { therapistId: THERAPIST, clientId: USER },
-  therapyPlanItem: { therapistId: THERAPIST, clientId: USER, rubric: 'custom' },
-  // Фаза без пути не живёт (FK): родитель создаётся вложенным create.
-  therapyPathPhase: {
-    weeks: 4,
-    path: {
-      create: {
-        therapistId: THERAPIST,
-        clientId: USER,
-        startDate: '2026-10-14',
-      },
-    },
-  },
+  ...therapistRows(THERAPIST, USER),
   booking: {
     startsAt: T0,
     durationMin: 50,
@@ -54,8 +41,6 @@ export const BASE_ROWS: Record<string, Row> = {
   authProvider: { userId: USER, provider: 'rot-e2e', providerId: 'rot-e2e-1' },
   donation: { amount: 100 },
   subscription: { period: 'month', amount: 100, cancelToken: 'rot-e2e-sub' },
-  modeMap: { therapistId: THERAPIST, clientId: USER },
-  therapistCustomMode: { therapistId: THERAPIST },
   therapistRequest: { userId: USER },
   therapyRelation: { code: 'rot-e2e-code', therapistId: THERAPIST },
   scheduledNotification: { userId: USER, sendAt: T0, type: 'reminder' },

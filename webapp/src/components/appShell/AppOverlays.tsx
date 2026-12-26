@@ -1,16 +1,13 @@
-// «Полноэкранные» шторки AppShell (настройки, практики, планы, справочник
-// схем, колесо детства, заметка дня, цель трекера, дисклеймер кабинета) —
-// вынесено из AppShell.tsx (правило №10, файл был на потолке 300 строк).
-// Каждая шторка — своя Suspense-граница с fallback={null}: контент под ней
-// (раздел/кабинет) остаётся смонтированным отдельной Suspense-границей в
-// AppShell, поэтому пока качается чанк шторки — ничего не появляется поверх,
-// без мигания пустым экраном (аудит 2026-08-22, находка №1).
+// «Полноэкранные» шторки AppShell, вынесены из него (правило №10). У каждой своя
+// Suspense-граница с fallback={null}: раздел под шторкой остаётся смонтированным,
+// и пока качается её чанк, поверх ничего не появляется и пустой экран не мигает.
 import { lazy, Suspense } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
 import { api } from '../../api';
 import { cacheTherapistMode } from './therapistModeCache';
 import { markTherapistDisclaimerSeen } from '../therapistDisclaimerSeen';
 import type { useOverlays } from './useOverlays';
+import { TaskRunContext } from '../taskRun/taskRun';
 import { useScreenShare } from './screenShareMode';
 import { NoteSheet } from '../NoteSheet';
 
@@ -89,13 +86,13 @@ export function AppOverlays({
     )}
     {ov.showChildhoodWheel && (
       <div className="u-sheet">
-        <Suspense fallback={null}>
+        <TaskRunContext.Provider value={ov.wheelRun}><Suspense fallback={null}>
           <ChildhoodWheelEx
             onBack={() => ov.setShowChildhoodWheel(false)}
             onSaved={setChildhoodRatings} onReset={() => setChildhoodRatings({})} onOpenToday={() => { ov.setTrackerTab('history'); ov.setShowTracker(true); }}
             onOpenSchemas={() => { ov.setShowChildhoodWheel(false); ov.openSchema({ tab: 'schemas' }); }}
           />
-        </Suspense>
+        </Suspense></TaskRunContext.Provider>
       </div>
     )}
     {ov.showTodayNote && (

@@ -131,14 +131,14 @@ describe('ModeGuideSheet', () => {
 });
 
 describe('TechniqueSheet', () => {
-  it('герой — название и суть; «Когда не делать» плашкой сразу под ним; шаги нумерованным списком; исследования — на «Теории»', () => {
+  it('герой — название и суть; «Когда не делать» плашкой после «Когда»; шаги нумерованным списком; исследования — на «Теории»', () => {
     render(<MemoryRouter><TechniqueSheet technique={FIXTURE_TECHNIQUES[0]} onClose={() => {}} /></MemoryRouter>);
     const dialog = screen.getByRole('dialog', { name: 'Рескриптинг образов' });
     expect(within(dialog).getByRole('heading', { level: 2, name: 'Рескриптинг образов' })).toBeTruthy();
     expect(within(dialog).getByText('Техника')).toBeTruthy();
     expect(screen.getByText(FIXTURE_TECHNIQUES[0].summary)).toBeTruthy();
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Кратко', 'Как проводить', 'Теория']);
-    expect(regions()).toEqual(['Когда не делать', 'Когда']);
+    expect(regions()).toEqual(['Когда', 'Когда не делать']);
     expect(screen.getByRole('region', { name: 'Когда не делать' }).parentElement?.className).toBe('gd-caution');
     expect(screen.getByText(FIXTURE_TECHNIQUES[0].cautions!)).toBeTruthy();
     tab('Как проводить');
@@ -155,20 +155,40 @@ describe('TechniqueSheet', () => {
     expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Как проводить', 'Теория']);
   });
 
+  it('«Кратко» длинной техники: три предостережения и два абзаца «Когда» на виду, остальное под «Ещё N» с числом', () => {
+    const t = { ...FIXTURE_TECHNIQUES[0], when: ['А', 'Б', 'В', 'Г', 'Д'].map((x) => `Повод ${x}.`).join('\n'), cautions: ['Не раз.', 'Не два.', 'Не три.', 'Не четыре.', 'Не пять.', 'Не шесть.'].join(' ') };
+    render(<MemoryRouter><TechniqueSheet technique={t} onClose={() => {}} /></MemoryRouter>);
+    const caution = within(screen.getByRole('region', { name: 'Когда не делать' }));
+    expect(caution.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Не раз.', 'Не два.', 'Не три.']);
+    fireEvent.click(caution.getByRole('button', { name: 'Ещё 3' }));
+    expect(caution.getAllByRole('listitem')).toHaveLength(6);
+    const when = screen.getByRole('region', { name: 'Когда' });
+    expect(when.textContent).toContain('Повод Б.');
+    expect(when.textContent).not.toContain('Повод В.');
+    fireEvent.click(within(when).getByRole('button', { name: 'Ещё 3' }));
+    expect(when.textContent).toContain('Повод Д.');
+  });
+
+  it('пять предостережений не сворачиваются: прятать два незачем', () => {
+    render(<MemoryRouter><TechniqueSheet technique={{ ...FIXTURE_TECHNIQUES[0], cautions: 'Не раз. Не два. Не три. Не четыре. Не пять.' }} onClose={() => {}} /></MemoryRouter>);
+    expect(within(screen.getByRole('region', { name: 'Когда не делать' })).getAllByRole('listitem')).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: /^Ещё/ })).toBeNull();
+  });
+
   it('техника из другого подхода: подпись подхода вместо «Техника» и раздел «В схема-терапии» после «Когда»', () => {
     const t = { ...FIXTURE_TECHNIQUES[0], approach: 'ACT', pairsWith: 'Сочетается с работой с Критиками.' };
     render(<MemoryRouter><TechniqueSheet technique={t} onClose={() => {}} /></MemoryRouter>);
     const dialog = screen.getByRole('dialog', { name: 'Рескриптинг образов' });
     expect(within(dialog).getByText('Из другого подхода · ACT')).toBeTruthy();
     expect(within(dialog).queryByText('Техника')).toBeNull();
-    expect(regions()).toEqual(['Когда не делать', 'Когда', 'В схема-терапии']);
+    expect(regions()).toEqual(['Когда', 'В схема-терапии', 'Когда не делать']);
     expect(within(screen.getByRole('region', { name: 'В схема-терапии' })).getByText(t.pairsWith)).toBeTruthy();
   });
 
   it('переписанная техника: «Что сказать клиенту» перед шагами, пункты `more` — на «Теории»', () => {
     const t = { ...FIXTURE_TECHNIQUES[0], voice: ['Что самое маленькое?'], more: ['Срыв — повод разобраться'] };
     render(<MemoryRouter><TechniqueSheet technique={t} onClose={() => {}} /></MemoryRouter>);
-    expect(regions()).toEqual(['Когда не делать', 'Когда']);
+    expect(regions()).toEqual(['Когда', 'Когда не делать']);
     tab('Как проводить');
     expect(regions()).toEqual(['Что сказать клиенту', 'Как проводить']);
     expect(screen.getByText('«Что самое маленькое?»')).toBeTruthy();

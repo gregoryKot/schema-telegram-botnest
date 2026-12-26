@@ -39,8 +39,7 @@ import { ShellTopbar } from './appShell/ShellTopbar';
 // SettingsSheet/PracticesScreen/PlansScreen/SchemaInfoSheet/ChildhoodWheelEx/
 // TherapistPrivacyDisclaimer — appShell/AppOverlays.tsx; секции/кабинет
 // терапевта — appShell/AppSections.tsx (тоже правило №10).
-const TrackerOverlay = lazy(() => import('./TrackerOverlay').then(m => ({ default: m.TrackerOverlay })));
-const DiariesOverlay = lazy(() => import('./DiariesOverlay').then(m => ({ default: m.DiariesOverlay })));
+const TrackerOverlay = lazy(() => import('./taskRun/TaskTrackerOverlay').then(m => ({ default: m.TaskTrackerOverlay })));
 const HistorySheet   = lazy(() => import('./HistorySheet').then(m => ({ default: m.HistorySheet })));
 const CommandPalette = lazy(() => import('./CommandPalette').then(m => ({ default: m.CommandPalette }))); // ⌘K — по требованию
 
@@ -245,7 +244,7 @@ export function AppShell() {
               onChange={handleChange}
               onSaved={handleSaved}
               onClose={() => { ov.setShowTrackerOverlay(false); ov.setTrackerNeedId(null); }}
-              initialNeedId={ov.trackerNeedId}
+              initialNeedId={ov.trackerNeedId} taskRun={ov.trackerRun}
               onOpenNote={() => ov.setShowTodayNote(true)}
               onOpenHistory={() => { ov.setShowTrackerOverlay(false); ov.setTrackerNeedId(null); ov.setTrackerTab('history'); ov.setShowTracker(true); }}
               onOpenCase={() => { ov.setShowTrackerOverlay(false); ov.setTrackerNeedId(null); ov.setQuickAction('case'); }}
@@ -274,13 +273,6 @@ export function AppShell() {
               onDismissPlan={(id) => setPendingPlans(prev => prev.filter(p => p.id !== id))}
               onHistoryRefreshed={hist.onHistoryRefreshed}
             />
-          </Suspense>
-        )}
-
-        {/* ── Diaries overlay ── */}
-        {ov.showDiaries && (
-          <Suspense fallback={null}>
-            <DiariesOverlay onClose={() => ov.setShowDiaries(false)} onOpenTrackerHistory={() => { ov.setShowDiaries(false); ov.setTrackerTab('history'); ov.setShowTracker(true); }} />
           </Suspense>
         )}
 
