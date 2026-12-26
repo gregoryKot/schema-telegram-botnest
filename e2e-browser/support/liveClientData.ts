@@ -74,6 +74,7 @@ export const LIVE_DATA: Record<string, LiveCase> = {
         assignedBy: 'therapist',
         type: 'schema_diary',
         text: LIVE_TASK_TEXT,
+        doneToday: false,
         targetDays: null,
         needId: null,
         dueDate: null,
