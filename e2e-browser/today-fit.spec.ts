@@ -81,3 +81,72 @@ for (const phone of PHONES) {
     ).toBeLessThanOrEqual(m.navTop);
   });
 }
+
+// Карточка задания терапевта (today/TaskCard.tsx) — самый высокий вариант: три строки
+// названия и «Ещё N заданий».
+const LONG_TITLE =
+  'Собрать карточку о том вечере, когда партнёр долго не отвечает, и записать по пунктам, что известно точно, а что додумано';
+const therapistTask = (id: number, text: string) => ({
+  id,
+  assignedBy: 'therapist',
+  type: 'flashcard',
+  text,
+  targetDays: null,
+  needId: null,
+  dueDate: '2030-01-29',
+  catalogId: null,
+  done: null,
+  completedAt: null,
+  createdAt: '2026-12-22T10:00:00.000Z',
+});
+
+for (const phone of PHONES) {
+  test(`${phone.name}: с заданием терапевта — без прокрутки, «Начать» на экране`, async ({
+    page,
+    api,
+  }) => {
+    const profile = FIXTURES['GET /api/profile'] as Record<string, unknown>;
+    api.overrides.set('GET /api/profile', { ...profile, name: 'Григорий' });
+    api.overrides.set('GET /api/therapy/tasks', [
+      therapistTask(1, LONG_TITLE),
+      therapistTask(2, 'Письмо себе'),
+      therapistTask(3, 'Безопасное место'),
+    ]);
+    const entryAt = new Date(Date.now() - 20 * 86_400_000).toISOString();
+    api.overrides.set('GET /api/diary/gratitude', [
+      {
+        id: 1,
+        date: entryAt.slice(0, 10),
+        items: ['Тёплый чай'],
+        createdAt: entryAt,
+      },
+    ]);
+
+    await page.setViewportSize({ width: phone.width, height: phone.height });
+    await page.goto('/today');
+    await expect(page.getByText(/^запись /)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Ещё 2 задания →' })).toBeVisible();
+    await page.addStyleTag({
+      content: `:root { --safe-top: ${phone.top}px !important; --safe-bottom: ${phone.bottom}px !important; }`,
+    });
+    await page.evaluate(() => document.fonts.ready);
+
+    const m = await page.evaluate(() => {
+      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      return {
+        scroll: document.documentElement.scrollHeight,
+        viewport: window.innerHeight,
+        tilesBottom: box('.pp-squares').bottom,
+        startBottom: box('.tk-go').bottom,
+        navTop: box('.mobile-nav').top,
+        targets: ['.tk-go', '.tk-all', '.ct-main', '.pp-square'].map(
+          (s) => box(s).height,
+        ),
+      };
+    });
+    expect(m.scroll, 'появилась прокрутка').toBeLessThanOrEqual(m.viewport);
+    expect(m.tilesBottom, 'низ плиток ушёл под панель').toBeLessThanOrEqual(m.navTop);
+    expect(m.startBottom, '«Начать» не видна').toBeLessThanOrEqual(m.navTop);
+    for (const h of m.targets) expect(h, 'тап-цель меньше 44').toBeGreaterThanOrEqual(44);
+  });
+}

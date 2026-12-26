@@ -44,6 +44,8 @@ export const HOME_TILES = [
   'why',
   'feed_all', // с 2026-11-05 не шлётся: ленты дня на главной нет; оставлен ради старых записей
   'selfmap', // знак «Карты себя» в шапке
+  'task', // «Начать» / «Готово» на карточке задания терапевта
+  'tasks_all', // «Ещё N заданий» на той же карточке
 ] as const;
 
 export const NEXT_STEP_FROM = ['tracker', 'diary'] as const;

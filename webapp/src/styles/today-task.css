@@ -1,0 +1,92 @@
+/* «Сегодня» с заданием терапевта (sections/today/TaskCard.tsx): карточка главная, три плитки тише.
+   Всё под .ct-home--task — без задания экран прежний. Префикс tk-. */
+.ct-home.ct-home--task { gap: 12px; }
+.tk-card { position: relative; display: flex; flex-direction: column; align-items: stretch; padding: 18px 18px 18px; }
+.tk-card:has(.tk-all) { padding-bottom: 6px; }
+.tk-card--loading { gap: 16px; padding-bottom: 50px; }
+.tk-label { padding-right: 56px; font: 600 0.8125rem/1.3 var(--sans); letter-spacing: .02em; }
+.tk-card > .pp-art { position: absolute; top: 13px; right: 8px; width: 60px; height: auto; }
+.tk-title {
+  margin: 12px 0 0; font: 400 1.75rem/1.18 var(--serif); text-wrap: balance; overflow-wrap: break-word;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tk-meta { margin: 8px 0 0; font: 500 0.875rem/1.3 var(--sans); color: var(--text-sub); }
+.tk-card > .pa-alert { margin-top: 12px; }
+.tk-card .tk-go { width: 100%; margin-top: 16px; }
+.tk-done {
+  min-height: 48px; margin: 16px 0 0; display: flex; align-items: center; justify-content: center; gap: 8px;
+  font: 600 0.9375rem var(--sans);
+}
+.tk-all {
+  align-self: center; min-height: 44px; display: inline-flex; align-items: center; padding: 0 12px;
+  background: none; border: 0; cursor: pointer; font: 600 0.875rem var(--sans); color: var(--text);
+}
+/* Трекер — бежевая строка со стрелкой. */
+.ct-home--task .ct-main.pp-block {
+  justify-content: center; gap: 0; min-height: 76px; padding: 8px 16px 8px 18px; border: 0;
+  border-radius: var(--r-16); background: oklch(0.915 0.03 var(--h)); --strokes-edge: oklch(0.915 0.03 var(--h));
+}
+.ct-home--task .ct-main .pp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; }
+.ct-home--task .ct-main .pp-hero-body { gap: 3px; }
+.ct-home--task .ct-main .pp-hero-title { font-size: 1.25rem; line-height: 1.2; }
+.ct-home--task .ct-main .pp-meta { color: var(--text-sub); }
+.ct-home--task .ct-main .ct-strokes, .ct-home--task .ct-main .ct-strokes > .pp-art { width: 44px; height: auto; }
+.ct-home--task .ct-main .pp-arrow { font-size: 1.1875rem; }
+.ct-home--task .ct-squares.pp-squares { gap: 12px; }
+.ct-home--task .pp-square { position: relative; height: 156px; min-height: 0; padding: 14px 16px 12px 18px; }
+.ct-home--task .pp-title { font-size: min(1.25rem, 19.2cqi); line-height: 1.15; }
+.ct-home--task .pp-square > .pp-art--square { position: absolute; right: 16px; bottom: 44px; width: 64px; height: auto; }
+.ct-home--task .pp-square-foot { margin-top: auto; }
+
+/* Телефон: тот же один экран без прокрутки (e2e-browser/today-fit.spec.ts). Полный размер — при
+   --fit-size 120 (макет 390×844), на низком экране сжимаются отступы и картинки, потом кегль. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .ct-page .ct-home.ct-home--task { gap: calc(8px + var(--fit-size) * .0333); }
+  .tk-card { padding-top: calc(12px + var(--fit-size) * .05); }
+  .tk-title { margin-top: calc(6px + var(--fit-size) * .05); font-size: calc(1.375rem + var(--fit-size) * .05); }
+  .tk-meta { margin-top: calc(4px + var(--fit-size) * .0333); }
+  .tk-card .tk-go, .tk-done { margin-top: calc(10px + var(--fit-size) * .05); }
+  .ct-home--task .ct-main.pp-block { min-height: calc(60px + var(--fit-size) * .1333); padding: 6px 16px 6px 18px; }
+  .ct-home--task .pp-square {
+    height: calc(124px + var(--fit-size) * .2667);
+    padding: calc(10px + var(--fit-size) * .0333) 16px calc(8px + var(--fit-size) * .0333) 18px;
+  }
+  .ct-home--task .pp-square > .pp-art--square {
+    bottom: calc(34px + var(--fit-size) * .0833); width: calc(48px + var(--fit-size) * .1333);
+  }
+}
+
+/* Компьютер (≥1024): карточка слева на три строки, справа три плитки. */
+@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
+  .ct-home.ct-home--task { grid-template-rows: repeat(3, minmax(112px, auto)); gap: 18px 24px; }
+  .ct-home--task > .tk-card { grid-column: 1; grid-row: 1 / span 3; padding: 32px 36px 12px; }
+  .tk-label { font-size: 0.9375rem; }
+  .tk-card > .pp-art { top: 25px; right: 21px; width: 82px; }
+  .tk-title { margin-top: 20px; padding-right: 16px; font-size: 2.375rem; line-height: 1.14; }
+  .tk-meta { margin-top: 14px; font-size: 1rem; }
+  .tk-card .tk-go, .tk-done { margin-top: 32px; }
+  .ct-home--task > .ct-main.pp-block { grid-column: 2; grid-row: 1; padding: 0 28px 0 32px; }
+  .ct-home--task .ct-main .pp-hero { height: 100%; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 24px; }
+  .ct-home--task .ct-main .ct-strokes { order: 0; width: 84px; margin: 0; }
+  .ct-home--task .ct-main .ct-strokes > .pp-art { width: 84px; }
+  .ct-home--task .ct-main .ct-strokes > .pp-art:first-child { display: none; }
+  .ct-home--task .ct-main .pp-hero-title, .ct-home--task .pp-title { font-size: 1.625rem; line-height: 1.2; }
+  .ct-home--task > .ct-squares { display: contents; }
+  .ct-home--task .pp-square {
+    grid-column: 2; container-type: normal; grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: 1fr auto auto 1fr; gap: 4px 24px; height: auto; padding: 0 28px 0 32px;
+  }
+  .ct-home--task .pp-square > .pp-title { grid-column: 1; grid-row: 2; padding: 0; }
+  .ct-home--task .pp-square-foot > .pp-meta { grid-column: 1; grid-row: 3; align-self: start; }
+  .ct-home--task .pp-square > .pp-art--square { position: static; grid-column: 2; grid-row: 1 / -1; align-self: center; width: 84px; height: auto; margin: 0; }
+  .ct-home--task .pp-square-foot > .pp-arrow { grid-column: 3; grid-row: 1 / -1; align-self: center; justify-self: end; font-size: 1.1875rem; }
+}
+/* 1024–1199: колонки по ~340px — знаки и кегли меньше. */
+@media (min-width: 1024px) and (max-width: 1199px) and (min-height: 501px), (min-width: 1024px) and (max-width: 1199px) and (pointer: fine) {
+  .ct-home--task > .tk-card { padding: 26px 24px 10px; }
+  .tk-title { font-size: 1.875rem; }
+  .ct-home--task > .ct-main.pp-block, .ct-home--task .pp-square { padding: 0 20px; column-gap: 12px; }
+  .ct-home--task .ct-main .pp-hero { gap: 12px; }
+  .ct-home--task .ct-main .ct-strokes, .ct-home--task .ct-main .ct-strokes > .pp-art, .ct-home--task .pp-square > .pp-art--square { width: 52px; }
+  .ct-home--task .ct-main .pp-hero-title, .ct-home--task .pp-title { font-size: 1.25rem; }
+}
