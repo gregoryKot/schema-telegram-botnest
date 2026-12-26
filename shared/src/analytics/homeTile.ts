@@ -5,7 +5,15 @@
 export const HOME_TILE_EVENT = 'home_tile';
 
 export type HomeTile =
-  'tracker' | 'case' | 'diary' | 'calm' | 'why' | 'feed_all' | 'selfmap' | 'task' | 'tasks_all';
+  | 'tracker'
+  | 'case'
+  | 'diary'
+  | 'calm'
+  | 'why'
+  | 'feed_all'
+  | 'selfmap'
+  | 'task'
+  | 'tasks_all';
 
 // «Пропустить» на вопросе трекера (простой клиент, этап 2). Без meta.
 // Парный реестр — HOME_EVENTS в src/analytics/home-events.constants.ts.

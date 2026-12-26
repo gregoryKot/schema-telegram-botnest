@@ -1,14 +1,13 @@
 // Карточка задания на «Сегодня» и всё, что из неё открывается: упражнение и список заданий.
-import { lazy, Suspense, useState } from 'react';
+import { Suspense, useState } from 'react';
 import type { UserTask } from '../../api';
 import { useIsMobile } from '../../components/useIsMobile';
 import '../../styles/today-task.css';
 import { TaskCard, TaskCardSkeleton } from './TaskCard';
+import { TasksHub } from './exerciseChunks';
 import { TaskExerciseHost } from './TaskExerciseHost';
 import { trackHomeTile } from './trackHomeTile';
 import { useTodayTask } from './useTodayTask';
-
-const TasksHub = lazy(() => import('../tasks/TasksHub').then(m => ({ default: m.TasksHub })));
 
 /** Трекер и «колесо» из задания: название задания идёт вместе с экраном. */
 export interface TaskScreens {
