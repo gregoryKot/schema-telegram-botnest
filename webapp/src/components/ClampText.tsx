@@ -10,11 +10,17 @@ export function ClampText({ as: Tag = 'p', className, children }: { as?: 'p' | '
   useEffect(() => {
     const el = ref.current;
     if (!el || open) return;
-    const measure = () => setCut(el.scrollHeight > el.clientHeight + 2);
+    // Хвосты букв вылезают за низкую строку на пару пикселей — обрезкой считаем не меньше полстроки.
+    const half = (parseFloat(getComputedStyle(el).lineHeight) || 20) / 2;
+    const measure = () => setCut(el.scrollHeight > el.clientHeight + half);
     measure();
     void document.fonts?.ready.then(measure);
+    document.fonts?.addEventListener?.('loadingdone', measure);
     window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    return () => {
+      document.fonts?.removeEventListener?.('loadingdone', measure);
+      window.removeEventListener('resize', measure);
+    };
   }, [children, open]);
   return (
     <>

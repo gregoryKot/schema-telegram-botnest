@@ -11,8 +11,8 @@ const heights = (full: number, shown: number) => {
 };
 
 describe('ClampText', () => {
-  it('текст влез — кнопки нет', () => {
-    heights(40, 40);
+  it('текст влез (хвосты букв ниже строки — не обрезка) — кнопки нет', () => {
+    heights(46, 40);
     render(<ClampText className="t">Коротко</ClampText>);
     expect(screen.queryByRole('button')).toBeNull();
   });
