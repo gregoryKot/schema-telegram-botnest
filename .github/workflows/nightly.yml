@@ -550,12 +550,13 @@ jobs:
           DATABASE_URL="$SRC_DB" npx prisma migrate deploy
       # HealthyAdultPost — таблица без FK (глобальный контент канала, не
       # пользовательские данные), маркер безопасно чистится DROP DATABASE
-      # вместе со всей исходной БД в конце джобы.
+      # вместе со всей исходной БД в конце джобы. source — из закрытого набора
+      # (CHECK в БД), сверяет src/test-support/gates/nightly-rehearsal-marker.spec.ts.
       - name: засеять контрольную строку
         run: |
           MARKER="restore-rehearsal-$(date -u +%Y-%m-%d)"
           echo "MARKER=$MARKER" >> "$GITHUB_ENV"
-          psql -d backup_rehearsal_src -c "INSERT INTO \"HealthyAdultPost\" (text, source) VALUES ('$MARKER', 'nightly-rehearsal');"
+          psql -d backup_rehearsal_src -c "INSERT INTO \"HealthyAdultPost\" (text, source) VALUES ('$MARKER', 'pool');"
       - name: зашифрованный бэкап (SKIP_UPLOAD=1 — без ключей хранилища, файл локально)
         run: |
           SKIP_UPLOAD=1 BACKUP_ENCRYPTION_KEY="$TEST_ENCRYPTION_KEY" DATABASE_URL="$SRC_DB" \
