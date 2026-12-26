@@ -14,7 +14,7 @@ export interface PrintItem { text: string; status: string; work: string | null }
 
 export interface PrintPhase {
   title: string;
-  /** «12 янв — 9 фев · 4 нед.»; без срока — null. */
+  /** «12 янв — 9 фев · 4 нед.», у завершённой — только даты; без срока — null. */
   term: string | null;
   state: 'завершена' | 'идёт' | 'впереди';
   goal: string | null;
@@ -44,7 +44,8 @@ function printItems(items: readonly PlanItem[], work: ReadonlyMap<number, PlanWo
 }
 
 function phaseTerm(row: PhaseRow): string | null {
-  if (!row.dates || row.phase.weeks == null) return null;
+  if (!row.dates) return null;
+  if (row.done || row.phase.weeks == null) return formatPhaseRange(row.dates);
   return `${formatPhaseRange(row.dates)} · ${row.phase.weeks} нед.`;
 }
 

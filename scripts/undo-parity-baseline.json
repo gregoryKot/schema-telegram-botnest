@@ -294,8 +294,7 @@
     "reason": "порядок этапов: следующая запись затирает прежний"
   },
   "POST /api/therapy/path/phases/:param/advance": {
-    "status": "action",
-    "reason": "перевод на следующий этап, назад — PATCH этапа"
+    "undo": "POST /api/therapy/path/phases/:param/reopen"
   },
   "POST /api/therapy/plan": {
     "undo": "DELETE /api/therapy/plan/items/:param"
@@ -339,5 +338,9 @@
   "POST /api/max/webhook": {
     "status": "action",
     "reason": "вебхук площадки MAX: отвечает на сообщение боту, записи для человека не остаётся"
+  },
+  "POST /api/therapy/path/phases/:param/reopen": {
+    "status": "action",
+    "reason": "возврат этапа в работу — сама отмена перехода"
   }
 }
