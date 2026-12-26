@@ -8,7 +8,7 @@ import { GuideSchemaTable } from './GuideSchemaTable';
 import { SchemaViewSwitch, type SchemaView } from './GuideSchemaTableBar';
 import { LineTabs } from '../../components/LineTabs';
 import { REFERENCE_TABS, buildReference, referenceLayout, type ReferenceTab } from './guideReferenceModel';
-import { searchReference } from './guideReferenceSearch'; import { topOfSearch } from './guideSearchTop';
+import { searchReference } from './guideReferenceSearch'; import { topOfSearch } from './guideSearchTop'; import { emptySearchText } from './guideSearchEmpty';
 import { buildReferenceBody } from './guideReferenceBody';
 import { buildAnswerSources, referenceAnswer } from './guideReferenceAnswer';
 import { GuideAnswerCard } from './GuideAnswerCard';
@@ -81,7 +81,7 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
       {answer && <GuideAnswerCard answer={answer} onOpen={open} />}
       {schemaTable && <GuideSchemaTable groups={ref.schemas} guides={schemaGuides} onOpen={open} onMark={markCoping} />}
       {!schemaTable && (searching && found.length === 0
-        ? <p className="ds-empty">Ничего не нашлось</p>
+        ? <p className="ds-empty">{emptySearchText(query, tr)}</p>
         : <GuideReferenceList key={searching ? 'search' : tab} groups={searching ? top : ref[tab]} layout={referenceLayout(tab, searching)}
             highlight={searching ? query : undefined} onOpen={searching ? (item) => { requestFind(query); open(item); } : open} />)}
       {searching && rest > 0 && <button type="button" className="ds-btn ds-btn--secondary gr-more" onClick={() => setAllFor(query)}>Ещё {rest}</button>}

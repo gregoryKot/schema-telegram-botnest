@@ -21,6 +21,8 @@
 .ps-link.ps-done-toggle { color: var(--text-sub); }
 .ps-link { display: inline-flex; flex: none; align-items: center; min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--accent); text-align: left; cursor: pointer; }
 .ps-link:disabled, .ps-x:disabled { cursor: default; opacity: .55; }
+.ps-col, .ps-where, .ps-built { min-width: 0; overflow-wrap: anywhere; } /* длинное название фазы не расширяет экран */
+.ps-link.ps-step-link { flex: 0 1 auto; max-width: 100%; }
 
 .pp-paper.ps-sheet { display: flex; flex-direction: row; align-items: flex-start; gap: 26px; padding: 28px 32px 24px; border-radius: var(--r-16); --sg-rule: color-mix(in srgb, var(--text) 10%, transparent); }
 .ps-sheet-art { flex: none; width: 92px; }
