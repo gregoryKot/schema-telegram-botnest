@@ -1,7 +1,5 @@
-// Аналитика пути клиента и отметок плана в итогах сессии (кабинет терапевта, правило №8).
-// Парный allow-list и смысл полей — src/analytics/path-events.constants.ts. В событие идут только id шаблона,
-// ключ фазы шаблона ('custom' — своя фаза) и числа: названия, тексты, клиент и пункты — нет (правило №7).
-// Имя в trackEvent — строковым литералом: так его видит трипваер analytics-sync.
+// Аналитика пути клиента и отметок плана в итогах сессии (кабинет терапевта, №8). Парный allow-list — src/analytics/path-events.constants.ts.
+// В событие идут только id шаблона, ключ фазы и числа: тексты, клиент и пункты — нет (№7). Имя в trackEvent — литералом (analytics-sync).
 
 interface PathTracker {
   trackEvent(name: string, meta?: Record<string, unknown>): void;
@@ -78,14 +76,16 @@ export function trackPlanSessionMarked(api: PathTracker, items: number): void {
   if (items > 0) api.trackEvent('therapy_plan_session_marked', { items });
 }
 
-/** Обёртка сохранения заметки: после успеха шлёт число отмеченных пунктов плана (аргумент planItemIds). */
+/** Обёртка сохранения заметки: шлёт число отмеченных пунктов из ответа (сервер добавляет пункты техник). */
 export function withPlanMarkTracking<A extends unknown[], R>(
   api: PathTracker,
   create: (...args: [...A, number[]]) => Promise<R>,
 ): (...args: [...A, number[]]) => Promise<R> {
   return (...args) =>
     create(...args).then((note) => {
-      trackPlanSessionMarked(api, (args[args.length - 1] as number[]).length);
+      const saved = (note as { planItemIds?: number[] } | undefined)
+        ?.planItemIds;
+      trackPlanSessionMarked(api, (saved ?? (args.at(-1) as number[])).length);
       return note;
     });
 }
