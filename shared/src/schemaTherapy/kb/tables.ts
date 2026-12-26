@@ -67,6 +67,14 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     why: 'ключи — потребности полной концептуализации (FcNeedId) с id схем-кандидатов, не перечень записей справочника; полноту держит Record<FcNeedId, …>',
   },
   {
+    file: 'webapp/src/components/therapist/fullConcept/questionsModeLists.ts',
+    why: 'частые режимы-кандидаты плиток полной концептуализации, не перечень записей справочника',
+  },
+  {
+    file: 'webapp/src/components/therapist/fullConcept/questionsRelation.ts',
+    why: 'частые схемы и режимы самого терапевта (кандидаты плиток), не перечень записей справочника',
+  },
+  {
     file: 'webapp/src/components/therapist/fullConcept/questionsRoots.ts',
     why: 'ключи — потребности полной концептуализации (FcNeedId) с id схем-кандидатов, не перечень записей справочника; полноту держит Record<FcNeedId, …>',
   },

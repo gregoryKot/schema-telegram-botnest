@@ -1,7 +1,8 @@
 // Отвеченность и порядок вопросов: прогресс глав и место, где остановились.
+import { hasValue } from './fcLists';
 import type { Doc, FcBlock, FcQuestion, FcTextField } from './fcTypes';
 
-function blockFilled(block: FcBlock, d: Doc): boolean {
+export function blockFilled(block: FcBlock, d: Doc): boolean {
   switch (block.kind) {
     case 'texts':
       return block.fields.some((f) => f.value(d).trim() !== '');
@@ -11,6 +12,10 @@ function blockFilled(block: FcBlock, d: Doc): boolean {
       return block.rows.some((r) => r.level.value(d) !== undefined || r.note.value(d).trim() !== '');
     case 'problems':
       return (d.life?.problems ?? []).some((p) => p.text?.trim());
+    case 'steps':
+      return block.steps.some((s) => s.parts.some((p) => blockFilled(p, d)));
+    case 'goals':
+      return block.items.some((g) => Object.entries(g).some(([name, v]) => name !== 'id' && hasValue(v)));
     case 'columns':
       return block.columns.some((c) => c.value(d).length > 0);
     default:

@@ -43,15 +43,41 @@ describe('rebaseDoc', () => {
     });
   });
 
-  it('список берётся целиком от того, кто его менял', () => {
-    const local = { ...base, goals: { items: [] } };
-    const server = {
-      ...base,
-      goals: { items: [{ id: 'b' }], comment: 'с ноутбука' },
+  it('список без ключа берётся целиком от того, кто его менял', () => {
+    const local = { ...base, person: { impressionNow: ['тёплый'] } };
+    const server = { ...base, person: { impressionNow: ['тихий'] } };
+    expect(rebaseDoc(base, local, server).person).toEqual({
+      impressionNow: ['тёплый'],
+    });
+  });
+
+  it('трудности, случаи и цели сливаются по id: чужое добавление не теряется', () => {
+    const was: FullConceptDoc = {
+      life: { problems: [{ id: 'p', text: 'сон' }] },
+      cycles: { items: [{ id: 'c', event: 'ссора' }] },
+      goals: { items: [{ id: 'g', title: 'x' }] },
     };
-    expect(rebaseDoc(base, local, server).goals).toEqual({
-      items: [],
-      comment: 'с ноутбука',
+    const local: FullConceptDoc = {
+      life: { problems: [{ id: 'p', text: 'сон и еда' }] },
+      cycles: { items: [{ id: 'c', event: 'ссора', effect: 'ушли' }] },
+      goals: { items: [] },
+    };
+    const server: FullConceptDoc = {
+      life: { problems: [...was.life!.problems!, { id: 'q', text: 'долг' }] },
+      cycles: { items: [{ id: 'c', event: 'ссора', why: 'одна' }] },
+      goals: { items: [{ id: 'g', title: 'x' }, { id: 'h' }] },
+    };
+    expect(rebaseDoc(was, local, server)).toEqual({
+      life: {
+        problems: [
+          { id: 'p', text: 'сон и еда' },
+          { id: 'q', text: 'долг' },
+        ],
+      },
+      cycles: {
+        items: [{ id: 'c', event: 'ссора', effect: 'ушли', why: 'одна' }],
+      },
+      goals: { items: [{ id: 'h' }] },
     });
   });
 
