@@ -68,7 +68,7 @@ export function PlanBoard({ client, path, current, items, deps, templates, clock
           />
           {shown && !m.isWorking && (
             <p className="ps-where">
-              {shown.done ? 'Пройдена' : 'Впереди'}: {shortPhaseName(shown.phase, shown.tpl)} · фаза {shown.index + 1} из {view.rows.length}
+              {shown.done ? 'Пройдена' : 'Впереди'}: {shortPhaseName(shown.phase, shown.tpl)} · фаза {shown.index + 1} из {view.rows.length} ·{' '}
               <button type="button" className="ps-link ps-where-back" onClick={() => setPicked(working?.phase.id ?? null)}>{working ? 'К идущей фазе' : 'К листу сессии'}</button>
             </p>
           )}

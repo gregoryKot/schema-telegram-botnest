@@ -185,7 +185,7 @@ describe('лист и списки после замечаний дизайне�
     show();
     await screen.findByText('впереди');
     expect(within(sheet()).getAllByRole('checkbox').map((c) => c.getAttribute('aria-label'))).toEqual(['Сделано: впереди']);
-    const toggle = within(sheet()).getByRole('button', { name: '✓ Сделано: 2' });
+    const toggle = within(sheet()).getByRole('button', { name: /^✓ Сделано: 2/ });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);
     fireEvent.click(within(sheet()).getByRole('checkbox', { name: 'Сделано: готово раз' }));

@@ -51,7 +51,7 @@ export function BoardSheet({ eyebrow, deps, onSheet, candidates, offers, phaseId
       )}
       {folded && (
         <button type="button" className="ps-link ps-done-toggle" aria-expanded={showDone} onClick={() => setShowDone((o) => !o)}>
-          ✓ Сделано: {done_.length}
+          ✓ Сделано: {done_.length}{'\u00a0›'}
         </button>
       )}
       {done_.length > 0 && !inline && (!folded || showDone) && <ul className="ps-rows ps-rows--sheet">{done_.map((item) => row(item, false))}</ul>}
