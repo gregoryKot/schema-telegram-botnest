@@ -107,12 +107,12 @@ function setup(opts: { items?: Row[]; phases?: Row[]; path?: boolean } = {}) {
 }
 
 describe('техника записи → пункт плана', () => {
-  it('сохранил заметку → пункт «в работе» в идущей фазе → удалил → пункта нет', async () => {
+  it('сохранил заметку → сделанный пункт в идущей фазе → удалил → пункта нет', async () => {
     const { items, save, remove } = setup();
     const note = await save();
     expect(items).toEqual([
       expect.objectContaining({
-        status: 'active',
+        status: 'done',
         phaseId: 1,
         rubric: 'session',
         sourceAddress: chair.sourceAddress,
@@ -142,7 +142,7 @@ describe('техника записи → пункт плана', () => {
     const note = await save([chair], [1]);
     expect(items).toHaveLength(1);
     expect(note.planItemIds).toEqual([1]);
-    expect(items[0]).toMatchObject({ status: 'active', phaseId: 2 });
+    expect(items[0]).toMatchObject({ status: 'done', phaseId: 2 });
     await remove(note.id);
     expect(items[0].status).toBe('planned');
   });
@@ -162,7 +162,7 @@ describe('техника записи → пункт плана', () => {
   });
 
   it('изменённый после записи пункт не удаляется: другой статус или выдан заданием', async () => {
-    for (const change of [{ status: 'done' }, { taskId: 7 }]) {
+    for (const change of [{ status: 'postponed' }, { taskId: 7 }]) {
       const { items, save, remove } = setup();
       const note = await save();
       Object.assign(items[0], change);
@@ -187,18 +187,18 @@ describe('техника записи → пункт плана', () => {
     { text: 'Стулья: Критик' },
     { rubric: 'between' },
     { phaseId: 2 },
-    { status: 'done' },
+    { status: 'active' },
   ])('поправил пункт → удалил заметку → пункт цел: %j', async (patch) => {
     const { prisma, items, save, remove } = setup();
     const note = await save();
     await updatePlanRow(
       prisma,
       T,
-      { id: items[0].id, clientId: C, status: 'active' },
+      { id: items[0].id, clientId: C, status: 'done' },
       patch,
     );
     // Статус вернули обратно: защищает память о правке, а не текущее значение.
-    Object.assign(items[0], { status: 'active' });
+    Object.assign(items[0], { status: 'done' });
     await remove(note.id);
     expect(items).toHaveLength(1);
     const view = toView(items[0] as never);
@@ -210,8 +210,8 @@ describe('техника записи → пункт плана', () => {
   it('тот же статус — не правка; выдача заданием память не стирает', async () => {
     const { prisma, items, notes, save } = setup();
     await save();
-    const at = { id: items[0].id, clientId: C, status: 'active' };
-    await updatePlanRow(prisma, T, at, { status: 'active', taskId: 7 });
+    const at = { id: items[0].id, clientId: C, status: 'done' };
+    await updatePlanRow(prisma, T, at, { status: 'done', taskId: 7 });
     expect(notes[0].createdPlanItemIds).toEqual([items[0].id]);
   });
 

@@ -1,8 +1,8 @@
-import { api, type UserId } from '../../../api';
+import type { UserId } from '../../../api';
 import type { PlanItemPatch } from '../../../../../shared/src/therapy/plan/planApi';
 import type { PlanItem, PlanRubric, PlanStatus } from '../../../../../shared/src/therapy/plan/planItem';
 import type { SessionPick } from '../../../../../shared/src/therapy/path/fillSession';
-import { trackPlanItemAdded, trackPlanItemStatus } from '../../../../../shared/src/share/planAnalytics';
+import { bringPick, saveNewPlanItem, savePlanStatus } from './planWrites';
 
 interface Ctx {
   clientId: UserId;
@@ -15,25 +15,17 @@ interface Ctx {
 
 /** Правки пунктов по фазам пути и по сессии поверх общего `run` хука плана; контекст — функцией (ref не читается при рендере). */
 export function phaseActions(ctx: () => Ctx) {
-  /** Новый пункт: в фазе (null — вне фаз), со статусом active — сразу на сессию. */
   const create = async (rubric: PlanRubric, text: string, phaseId: number | null, status?: PlanStatus, sourceAddress?: string) => {
     const { clientId, alive, setItems } = ctx();
-    const { items: created } = await api.createPlanItems({
-      clientIds: [String(clientId)], rubric, text,
-      ...(phaseId !== null && { phaseId }), ...(status && { status }), ...(sourceAddress && { sourceAddress }),
-    });
-    trackPlanItemAdded(api, rubric, sourceAddress);
+    const created = await saveNewPlanItem(clientId, rubric, text, phaseId, status, sourceAddress);
     if (alive.current) setItems((prev) => [...(prev ?? []), ...created]);
   };
   const setOne = async (item: PlanItem, status: PlanStatus) => {
     const { alive, replace } = ctx();
-    const saved = await api.updatePlanItem(item.id, { status });
-    trackPlanItemStatus(api, status, item.phaseId !== null);
+    const saved = await savePlanStatus(item, status);
     if (alive.current) replace(saved);
   };
-  const bring = (pick: SessionPick, phaseId: number | null) => (pick.kind === 'item'
-    ? setOne(pick.item, 'active')
-    : create(pick.seed.rubric, pick.seed.text, phaseId, 'active', pick.seed.sourceAddress));
+  const bring = (pick: SessionPick, phaseId: number | null) => bringPick(pick, phaseId, setOne, create);
 
   return {
     addToPhase: (phaseId: number | null, rubric: PlanRubric, text: string, status?: PlanStatus) =>

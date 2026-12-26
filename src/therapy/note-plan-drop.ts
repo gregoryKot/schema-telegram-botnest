@@ -15,6 +15,7 @@ export async function dropPlanItemFromNotes(
         { planItemIds: { has: itemId } },
         { activatedPlanItemIds: { has: itemId } },
         { createdPlanItemIds: { has: itemId } },
+        { completedPlanItemIds: { has: itemId } },
       ],
     },
     select: {
@@ -22,6 +23,7 @@ export async function dropPlanItemFromNotes(
       planItemIds: true,
       activatedPlanItemIds: true,
       createdPlanItemIds: true,
+      completedPlanItemIds: true,
     },
   });
   for (const n of notes)
@@ -33,6 +35,9 @@ export async function dropPlanItemFromNotes(
           (x) => x !== itemId,
         ),
         createdPlanItemIds: n.createdPlanItemIds.filter((x) => x !== itemId),
+        completedPlanItemIds: n.completedPlanItemIds.filter(
+          (x) => x !== itemId,
+        ),
       },
     });
 }

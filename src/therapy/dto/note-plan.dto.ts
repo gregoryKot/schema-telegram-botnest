@@ -39,6 +39,9 @@ export class NotePlanTechniqueDto {
 export class NotePlanDto {
   @PlanItemIds() planItemIds?: number[];
 
+  /** Отмеченные сделанными. */
+  @PlanItemIds() donePlanItemIds?: number[];
+
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(WORK_ITEMS_MAX)
