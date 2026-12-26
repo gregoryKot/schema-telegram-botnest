@@ -34,13 +34,16 @@ function setup() {
     w.id.in.includes(r.id) &&
     r.therapistId === w.therapistId &&
     r.clientId === w.clientId &&
-    (w.status === undefined || r.status === w.status);
+    (w.status === undefined ||
+      (w.status.in?.includes(r.status) ?? r.status === w.status));
   const prisma: any = {
     ...makeRelationPrismaMock([rel]),
     $transaction: (fn: (tx: unknown) => unknown) => fn(prisma),
     therapyPlanItem: {
       findMany: jest.fn(async ({ where }: any) =>
-        items.filter((r) => matches(r, where)).map((r) => ({ id: r.id })),
+        items
+          .filter((r) => matches(r, where))
+          .map((r) => ({ id: r.id, status: r.status })),
       ),
       updateMany: jest.fn(async ({ where, data }: any) => {
         const hit = items.filter((r) => matches(r, where));

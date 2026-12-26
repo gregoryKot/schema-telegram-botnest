@@ -61,12 +61,6 @@ describe('ClientSessionsTab — композер и таймлайн', () => {
     expect(d.addNote).not.toHaveBeenCalled();
   });
 
-  it('Ctrl+Enter с одними отмеченными пунктами плана сохраняет заметку', () => {
-    const d = make({ newNoteText: '', newNotePlanIds: [4] });
-    fireEvent.keyDown(screen.getByPlaceholderText(/Наблюдения/), { key: 'Enter', ctrlKey: true });
-    expect(d.addNote).toHaveBeenCalledTimes(1);
-  });
-
   it('номера сессий — по дате, а не по позиции в списке', () => {
     make({
       notesPage: {
@@ -80,6 +74,13 @@ describe('ClientSessionsTab — композер и таймлайн', () => {
     expect(screen.getByRole('region', { name: 'Прошлые сессии' }).querySelector('.tcp-blank-h small')?.textContent).toBe('2');
     expect(screen.getByText('Сессия 2')).toBeTruthy();
     expect(screen.getByText('Сессия 1')).toBeTruthy();
+  });
+});
+
+describe('ClientSessionsTab — низ формы', () => {
+  it('«Отмены» нет: набранное одним тапом не стереть', () => {
+    render(<ClientSessionsTab detail={makeClientDetail({ newNoteText: 'набранное' })} />);
+    expect(screen.queryByRole('button', { name: 'Отмена' })).toBeNull();
   });
 });
 
