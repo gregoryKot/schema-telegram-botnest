@@ -58,8 +58,8 @@ export function buildDiaryFeed({ schema, mode, gratitude }: DiarySources): FeedE
 
 // ── Мета-строки плиток ──────────────────────────────────────────────────────
 
-export function trackerTileMeta({ filled, total, index }: TrackerSummary): string {
-  if (filled === 0 || total === 0) return 'Ещё не заполнен · ≈1 мин';
+export function trackerTileMeta({ filled, total, index }: TrackerSummary, compact = false): string {
+  if (filled === 0 || total === 0) return compact ? 'Ещё не отмечено · ≈1 мин' : 'Ещё не заполнен · ≈1 мин';
   if (filled < total) return `Заполнено ${filled} из ${total} · продолжить`;
   return index === null ? 'Готово' : `Готово · индекс ${fmtIndex(index)}`;
 }
@@ -81,10 +81,10 @@ export function casesTodayCount({ mode }: Pick<DiarySources, 'mode'>): number {
 }
 
 /** null — пока дневники грузятся (плитка показывает плашку-скелетон вместо выдуманного текста). */
-export function diaryTileMeta(loaded: boolean, todayCount: number, lastAt: string | null): string | null {
+export function diaryTileMeta(loaded: boolean, todayCount: number, lastAt: string | null, short = false): string | null {
   if (!loaded) return null;
   if (todayCount > 0) return `Сегодня ${todayCount} ${pluralRu(todayCount, 'запись', 'записи', 'записей')}`;
-  if (lastAt) return `Последняя запись — ${fmtAgo(lastAt)}`;
+  if (lastAt) return `${short ? 'запись' : 'Последняя запись —'} ${fmtAgo(lastAt)}`;
   return ''; // пусто — без подписи: плитка и так зовёт оставить запись (#2047)
 }
 

@@ -52,5 +52,5 @@ export function useTaskActions(refreshKey: number | undefined, section = 'today.
     [load],
   );
 
-  return { tasks, taskHistory, taskError, loaded, completeTask, afterCreate };
+  return { tasks, taskHistory, taskError, loaded, reload, completeTask, afterCreate };
 }
