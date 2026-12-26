@@ -30,11 +30,11 @@ export const RELATED_GROUP_TITLE: Record<RelatedKind, string> = {
 /** Сколько строк группы видно до «Показать все (N)». */
 export const RELATED_VISIBLE = 5;
 
-/** Смыслы по порядку листа: суть → цель → речь → что делать → что сказать → расхождение авторов → где застревают → связанные → «Подробнее». */
+/** Смыслы по порядку листа: суть → цель или «Когда» → когда не делать → речь → что делать → что сказать → расхождение авторов → где застревают → связанные → «Подробнее». */
 export const GUIDE_SLOTS = [
   'lede',
-  'caution',
   'goal',
+  'caution',
   'speech',
   'diagnosis',
   'say',
@@ -109,9 +109,9 @@ export const SECTION_SLOT: Record<
   },
   technique: {
     summary: 'lede',
-    cautions: 'caution',
     when: 'goal',
     pairsWith: 'goal',
+    cautions: 'caution',
     usages: 'related',
     voice: 'say',
     steps: 'do',

@@ -21,8 +21,8 @@ import { PathTemplatesService } from './path-templates.service';
 import { TherapyNotesController } from './therapy-notes.controller';
 import { NotePlanWorkController } from './note-plan-work.controller';
 import { ModeMapsController } from './mode-maps.controller';
-import { FormerClientsController } from './former-clients.controller';
 import { CASEWORK_CONTROLLERS, CASEWORK_PROVIDERS } from './casework';
+import { CONCEPT_CONTROLLERS } from './casework.concept';
 import { TherapistRequestService } from './therapist-request.service';
 import { TherapistRequestNotifyService } from './therapist-request.notify';
 import { TherapistExitService } from './therapist-exit.service';
@@ -47,7 +47,7 @@ import { AuthModule } from '../auth/auth.module';
     TherapyNotesController,
     NotePlanWorkController,
     ModeMapsController,
-    FormerClientsController,
+    ...CONCEPT_CONTROLLERS,
     ...CASEWORK_CONTROLLERS,
   ],
   providers: [

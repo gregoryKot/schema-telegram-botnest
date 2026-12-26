@@ -66,8 +66,8 @@ describe('«Обзор» при показе экрана', () => {
     share(true);
     expect(overview().textContent).not.toMatch(PRIVATE);
     expect(overview().innerHTML).not.toMatch(/нарциссизм|Мой Судья/); // и в aria-label тоже
-    for (const text of ['С тех пор', 'Стало лучше', '«Запись клиента»', 'Записи']) expect(screen.getByText(text)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Задания, просрочено: 1' })).toBeTruthy();
+    for (const text of ['С прошлой встречи', 'Стало лучше', '«Запись клиента»', 'Записи']) expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Задания' })).toBeTruthy(); // без просрочки: смотрит сам клиент
     expect(overview().querySelector('.ov-who')!.hasAttribute('hidden')).toBe(true);
     share(false);
     for (const text of ['Мой запрос', 'Мой Судья', 'Злится на меня', 'Мой пункт плана', 'Цель', 'Путь']) expect(screen.getByText(text)).toBeTruthy();

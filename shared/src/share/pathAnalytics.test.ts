@@ -5,6 +5,7 @@ import {
   trackPathDatesShifted,
   trackPathDraftBuilt,
   trackPathPhaseFinished,
+  trackPathPhaseReopened,
   trackPathPhaseStarted,
   trackPathPrinted,
   trackPathTemplateDeleted,
@@ -21,6 +22,7 @@ describe('pathAnalytics', () => {
     trackPathCreated(api, null);
     trackPathPhaseStarted(api, 'bonding');
     trackPathPhaseFinished(api, null);
+    trackPathPhaseReopened(api);
     trackPathDatesShifted(api);
     trackPathDraftBuilt(api, 4);
     trackPlanSessionMarked(api, 2);
@@ -34,6 +36,7 @@ describe('pathAnalytics', () => {
       ['therapy_path_created', { template: 'empty' }],
       ['therapy_path_phase_started', { phase: 'bonding' }],
       ['therapy_path_phase_finished', { phase: 'custom' }],
+      ['therapy_path_phase_reopened'],
       ['therapy_path_dates_shifted'],
       ['therapy_path_draft_built', { picked: 4 }],
       ['therapy_plan_session_marked', { items: 2 }],
@@ -62,5 +65,13 @@ describe('pathAnalytics', () => {
     );
     await expect(fail('7', [1])).rejects.toThrow();
     expect(api.trackEvent).not.toHaveBeenCalled();
+    // Сервер добавил пункты техник: считается список из ответа, а не отправленный.
+    const server = withPlanMarkTracking(api, (_c: string, _ids: number[]) =>
+      Promise.resolve({ planItemIds: [1, 9] }),
+    );
+    await server('7', []);
+    expect(api.trackEvent).toHaveBeenCalledWith('therapy_plan_session_marked', {
+      items: 2,
+    });
   });
 });

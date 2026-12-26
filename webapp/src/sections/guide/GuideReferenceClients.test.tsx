@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // «Справочник» без клиента знает клиентов: блок «У клиентов» на листе режима и схемы, тап по имени — контекст клиента
-// (плашка, событие), «Выйти» — выход. Ошибка индекса листа не ломает. Баг с прода: добавленное в справочнике
+// (плашка, событие), «Ко всем клиентам» — выход. Ошибка индекса листа не ломает. Баг с прода: добавленное в справочнике
 // убирается там же — плашкой «Убрать из концептуализации» и «Убрать у клиента» в блоке; карточка узнаёт событием.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
@@ -82,7 +82,7 @@ describe('блок «У клиентов» в «Справочнике»', () =>
     const block = await screen.findByRole('region', { name: 'У клиентов' });
     fireEvent.click(within(block).getByRole('button', { name: 'Анна' }));
     expect(await screen.findByText('Для клиента: Анна')).toBeTruthy();
-    expect(screen.getByText('Есть в концептуализации Анна')).toBeTruthy();
+    expect(screen.getByText('Уже в концептуализации')).toBeTruthy();
     expect(h.trackEvent).toHaveBeenCalledWith('guide_client_context_open', { from: 'guide_clients', kind: 'concern' });
   });
 
@@ -128,14 +128,12 @@ describe('блок «У клиентов» в «Справочнике»', () =>
     mount();
     await openMode('Уязвимый Ребёнок');
     fireEvent.click(await screen.findByRole('button', { name: 'Анна' }));
-    const schemas = within(await screen.findByRole('region', { name: 'Схемы' }));
-    const row = schemas.getAllByRole('button').find((b) => b.classList.contains('ds-list-row') && !b.querySelector('.gd-client-tag'))!;
-    fireEvent.click(row);
+    fireEvent.click(await screen.findByRole('button', { name: 'Убрать из концептуализации' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Добавить в концептуализацию' }));
-    await waitFor(() => expect(h.appendConceptualization).toHaveBeenCalledWith('aaaaaaah', { schemaIds: [expect.any(String)] }));
-    expect(h.trackEvent).toHaveBeenCalledWith('guide_concept_add', { kind: 'schema', from: 'badge' });
+    await waitFor(() => expect(h.appendConceptualization).toHaveBeenCalledWith('aaaaaaah', { modeIds: ['vulnerable_child'] }));
+    expect(h.trackEvent).toHaveBeenCalledWith('guide_concept_add', { kind: 'mode', from: 'badge' });
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Добавить в концептуализацию' })).toBeNull());
-    expect(screen.getAllByText('Есть в концептуализации Анна')).toHaveLength(1);
+    expect(screen.getAllByText('Уже в концептуализации')).toHaveLength(1);
   });
 
   it('добавил в «Справочнике» → убрал там же: нет ни в концептуализации, ни в «У клиентов», карточка узнаёт событием', async () => {
@@ -168,8 +166,8 @@ describe('блок «У клиентов» в «Справочнике»', () =>
     await waitFor(() => expect(h.removeFromConceptualization).toHaveBeenCalledWith('aaaaaaah', { modeIds: ['vulnerable_child'] }));
     expect(h.trackEvent).toHaveBeenCalledWith('guide_concept_remove', { kind: 'mode', from: 'badge' });
     expect(await screen.findByRole('button', { name: 'Добавить в концептуализацию' })).toBeTruthy();
-    expect(screen.queryByText('Есть в концептуализации Анна')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Выйти из контекста клиента' }));
+    expect(screen.queryByText('Уже в концептуализации')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ко всем клиентам' }));
     const block = await screen.findByRole('region', { name: 'У клиентов' });
     expect(within(block).queryByRole('button', { name: 'Анна' })).toBeNull();
   });
@@ -181,20 +179,19 @@ describe('блок «У клиентов» в «Справочнике»', () =>
     fireEvent.click(await screen.findByRole('button', { name: 'Анна' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Убрать из концептуализации' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Не удалось убрать');
-    expect(screen.getByText('Есть в концептуализации Анна')).toBeTruthy();
+    expect(screen.getByText('Уже в концептуализации')).toBeTruthy();
   });
 
-  it('тап по имени: лист остаётся, плашка, событие; «Выйти» возвращает блок', async () => {
+  it('тап по имени: лист остаётся, плашка, событие; «Ко всем клиентам» возвращает блок', async () => {
     mount();
     await openMode('Уязвимый Ребёнок');
     fireEvent.click(await screen.findByRole('button', { name: 'Анна' }));
     expect(await screen.findByText('Для клиента: Анна')).toBeTruthy();
-    expect(screen.getByText('Есть в концептуализации Анна')).toBeTruthy();
+    expect(screen.getByText('Уже в концептуализации')).toBeTruthy();
     expect(screen.queryByRole('region', { name: 'У клиентов' })).toBeNull();
     expect(h.trackEvent).toHaveBeenCalledWith('guide_client_context_open', { from: 'guide_clients', kind: 'mode' });
     await waitFor(() => expect(h.getGuideMarks).toHaveBeenCalledWith('aaaaaaah'));
-    const leave = screen.getByRole('button', { name: 'Выйти из контекста клиента' });
-    expect(leave.textContent).toBe('Выйти'); // не «×»: его принимали за «удалить у клиента»
+    const leave = screen.getByRole('button', { name: 'Ко всем клиентам' });
     fireEvent.click(leave);
     expect(await screen.findByRole('region', { name: 'У клиентов' })).toBeTruthy();
     expect(screen.queryByText('Для клиента: Анна')).toBeNull();

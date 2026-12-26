@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react';
 import '../../../../styles/therapist-path.css';
 import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
-import { phaseDraftsFromTemplate } from '../../../../../../shared/src/therapy/path/pathPlan';
 import { buildPathTemplates } from '../../../../../../shared/src/therapy/path/templates';
 import { useTr } from '../../../../utils/addressForm';
 import { Skeleton } from '../../../Skeleton';
 import { BlankSection } from '../../blank/BlankSection';
 import type { RenderPlanRow } from '../planRows';
-import { PathCreateSheet } from './PathCreateSheet';
+import { PathCreateFlow } from './PathCreateFlow';
 import { PathEmpty } from './PathEmpty';
 import type { PlanItems } from '../usePlanItems';
 import { PathTimeline } from './PathTimeline';
+import { PhaseUnphased } from './PhaseUnphased';
 import type { PathState } from './usePath';
 
 interface Props {
@@ -50,7 +50,14 @@ export function PathLayout({ path, plan, items, renderRow, quietError }: Props) 
       </div>
     );
   } else if (path.path === undefined) content = <PathSkeleton />;
-  else if (path.path === null) content = <PathEmpty onCreate={() => { path.clearError(); setCreating(true); }} />;
+  else if (path.path === null) {
+    content = (
+      <>
+        <PathEmpty onCreate={() => { path.clearError(); setCreating(true); }} />
+        <PhaseUnphased title="Пункты плана" items={items} phases={[]} renderRow={renderRow} onDropItem={() => {}} />
+      </>
+    );
+  }
   else content = <PathTimeline path={path} plan={plan} current={path.path} items={items} templates={templates} renderRow={renderRow} />;
 
   return (
@@ -58,11 +65,7 @@ export function PathLayout({ path, plan, items, renderRow, quietError }: Props) 
       {content}
       {path.error && !creating && !quietError && <div className="tb-error" role="alert">{path.error}</div>}
       {creating && (
-        <PathCreateSheet
-          templates={templates} busy={path.busy} error={path.error}
-          onCreate={(d, c) => (c.kind === 'own' ? path.create(d, null, [], c.ownTemplateId) : path.create(d, c.template?.id ?? null, c.template ? phaseDraftsFromTemplate(c.template) : []))}
-          onClose={() => setCreating(false)}
-        />
+        <PathCreateFlow path={path} onClose={() => setCreating(false)} />
       )}
     </>
   );

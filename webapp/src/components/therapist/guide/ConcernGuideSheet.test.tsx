@@ -63,13 +63,13 @@ describe('ConcernGuideSheet', () => {
       <MemoryRouter><GuideClientScope client={client} modeIds={[]} schemaIds={[]} concernIds={['bpd']}><ConcernGuideSheet concern={CONCERN} onClose={() => {}} /></GuideClientScope></MemoryRouter>,
     );
     expect(screen.getByText('Для клиента: Анна')).toBeTruthy();
-    expect(screen.getByText('Есть в концептуализации Анна')).toBeTruthy();
+    expect(screen.getByText('Уже в концептуализации')).toBeTruthy();
     unmount();
     render(
       <MemoryRouter><GuideClientScope client={client} modeIds={[]} schemaIds={[]} concernIds={['anxiety']}><ConcernGuideSheet concern={CONCERN} onClose={() => {}} /></GuideClientScope></MemoryRouter>,
     );
     expect(screen.getByText('Для клиента: Анна')).toBeTruthy();
-    expect(screen.queryByText(/Есть в концептуализации/)).toBeNull();
+    expect(screen.queryByText(/Уже в концептуализации/)).toBeNull();
   });
 
   it('без клиента плашки нет', () => {
