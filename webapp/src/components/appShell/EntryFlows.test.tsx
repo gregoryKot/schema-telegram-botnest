@@ -69,10 +69,11 @@ describe('EntryFlows', () => {
 
   // Живой проход 2026-12-25: закрыл вкладку, не ответив, — приглашение пропадало навсегда.
   const TITLE = 'Открыть доступ терапевту?';
-  async function openAndClose(act?: () => Promise<void> | void) {
+  async function openAndClose(answer?: () => Promise<void> | void) {
     setup();
     await screen.findByText(TITLE);
-    await act?.();
+    await act(async () => {}); // запись листа в истории легла (useHistorySheet пушит в эффекте)
+    await answer?.();
     cleanup(); // вкладка закрыта, следующая открывается без ссылки
     sessionStorage.clear();
     startParam = null;
