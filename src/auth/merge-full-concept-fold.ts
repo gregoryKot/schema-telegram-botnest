@@ -1,9 +1,8 @@
 import { Prisma } from '@prisma/client';
 import { absorbFullConcept } from '../therapy/full-concept.absorb';
 
-// «Полная концептуализация» одного клиента у обоих аккаунтов: остаётся строка
-// target, строка source вливается в неё (full-concept.absorb.ts) ДО общих
-// DELETE merge-therapist-side.ts.
+// «Полная концептуализация» клиента у обоих аккаунтов: строка source вливается в
+// target (full-concept.absorb.ts) ДО общих DELETE merge-therapist-side.ts.
 export async function foldFullConceptConflicts(
   tx: Prisma.TransactionClient,
   sourceId: bigint,
