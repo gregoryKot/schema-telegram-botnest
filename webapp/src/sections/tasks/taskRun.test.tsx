@@ -157,7 +157,7 @@ describe('трекер из задания', () => {
   const streak = task({ type: 'tracker_streak', targetDays: 7, progress: 3, doneToday: true });
   const overlay = (run: boolean) => wrap(
     <TaskTrackerOverlay taskRun={run ? idleRun(streak) : null} needs={[{ id: 'attachment', emoji: '', title: '', chartLabel: 'Привязанность' }]}
-      ratings={{ attachment: 6 }} onChange={vi.fn()} onClose={vi.fn()} />,
+      ratings={{ attachment: 6 }} onChange={vi.fn()} onSaved={vi.fn()} onClose={vi.fn()} />,
   );
 
   it('название и дни серии с сервера; обычное открытие — без них', async () => {

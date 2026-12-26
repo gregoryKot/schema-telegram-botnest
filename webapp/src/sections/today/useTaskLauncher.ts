@@ -22,11 +22,9 @@ export interface TaskLauncherDeps {
 
 export function useTaskLauncher(deps: TaskLauncherDeps) {
   const [open, setOpen] = useState<OpenExercise | null>(null);
-  // Задание открытого экрана. Упражнение из библиотеки его сбрасывает: иначе карточка,
-  // сделанная позже «просто так», закрыла бы давно открытое задание.
+  // Упражнение из библиотеки сбрасывает задание: иначе сделанное «просто так» закрыло бы его.
   const [launch, setLaunch] = useState<Launch | null>(null);
-  // Свежие колбэки экрана без пересоздания openTask (рефы — в эффекте, не в
-  // рендере: react-hooks/refs).
+  // Свежие колбэки без пересоздания openTask (рефы — в эффекте: react-hooks/refs).
   const depsRef = useRef(deps);
   useLayoutEffect(() => { depsRef.current = deps; });
 
@@ -46,8 +44,7 @@ export function useTaskLauncher(deps: TaskLauncherDeps) {
       case 'exercise': show({ ex: EXERCISE_OF[route.exercise] }); return;
       case 'schema':
       case 'mode': show({ ex: route.kind, id: route.id }); return;
-      // Тест по запросу терапевта: задание закроет сервер, когда итог
-      // сохранён, а список перечитается по сигналу (tasks/tasksChanged).
+      // Тест закроет сервер по сохранённому итогу; список — по сигналу tasksChanged.
       case 'ysq': show({ ex: 'ysq' }); return;
       // «Своё задание» закрывается кнопкой «Готово», открывать нечего.
       default: return;
