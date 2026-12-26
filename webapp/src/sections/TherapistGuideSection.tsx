@@ -25,7 +25,7 @@ export function TherapistGuideSection() {
       <div className="pp-block pp-block--head gr-head">
         <div className="pp-hero">
           <div className="pp-hero-body">
-            <div className="ds-label">Практика</div>
+            <div className="ds-eyebrow">Практика</div>
             <h1 className="pp-hero-title">Справочник</h1>
           </div>
         </div>
