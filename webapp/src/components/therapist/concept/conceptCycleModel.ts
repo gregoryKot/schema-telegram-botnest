@@ -1,5 +1,5 @@
-// «Цикл режимов» бланка: строка поля modeTransitions — переход «Режим A → Режим B»; шаг, узнавший схему или режим
-// клиента по названию или словам клиента, пишется названием записи (с заглавных), прочее — как написано.
+// «Цикл режимов» бланка: строка поля modeTransitions — переход «Режим A → Режим B»; шаг, целиком равный названию
+// записи или словам клиента, пишется названием (с заглавных). Есть другие слова — шаг как написан: замена их теряла.
 import type { RecordGroup, RecordItem } from './conceptTabModel';
 import { textLines } from './conceptBlankModel';
 
@@ -8,14 +8,10 @@ const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/[«»"
 /** Слова, по которым шаг узнаёт запись: название, его части через «/» и слова клиента; короче 4 букв — не ключ. */
 const keys = (r: RecordItem) => [r.term, ...r.term.split('/'), r.alias].map(norm).filter((k) => k.length >= 4);
 
-/** Запись, чьё самое длинное слово стоит в шаге; ни одной — null. */
+/** Запись, названная шагом целиком; шаг с другими словами — null. */
 export function matchRecord(step: string, records: RecordItem[]): RecordItem | null {
   const s = norm(step);
-  let best: { r: RecordItem; len: number } | null = null;
-  for (const r of records) {
-    for (const k of keys(r)) if (s.includes(k) && (!best || k.length > best.len)) best = { r, len: k.length };
-  }
-  return best?.r ?? null;
+  return records.find((r) => keys(r).includes(s)) ?? null;
 }
 
 /** Шаги перехода: строка режется по стрелкам «→» и «->»; без стрелок — один шаг. */

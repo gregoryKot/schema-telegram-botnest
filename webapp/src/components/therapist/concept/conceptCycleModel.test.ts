@@ -11,12 +11,17 @@ const child = item('mode', 'abandoned_child', 'Покинутый Ребёнок
 const critic = item('mode', 'punitive_critic', 'Карающий Критик', { alias: 'Судья' });
 
 describe('conceptCycleModel', () => {
-  it('шаг узнаёт запись по названию, части через «/» и словам клиента; ё = е; длинное слово выигрывает', () => {
+  it('шаг узнаёт запись целиком: название, часть через «/», слова клиента; ё = е, кавычки и регистр не мешают', () => {
     const all = [abandonment, child, critic, item('mode', 'a', 'Ребёнок')];
     expect(matchRecord('покинутость', all)?.id).toBe('abandonment');
-    expect(matchRecord('Покинутый ребенок плачет', all)?.id).toBe('abandoned_child');
-    expect(matchRecord('«Судья» ругает', all)?.id).toBe('punitive_critic');
+    expect(matchRecord('Покинутый ребенок', all)?.id).toBe('abandoned_child');
+    expect(matchRecord('«Судья»', all)?.id).toBe('punitive_critic');
     expect(matchRecord('уход в себя', all)).toBeNull();
+  });
+
+  it('шаг с другими словами остаётся как написан: название не съедает остальное', () => {
+    expect(cycleLines('Покинутый ребенок плачет → «Судья» ругает за слёзы -> судья', group(child, critic)))
+      .toEqual(['Покинутый ребенок плачет → «Судья» ругает за слёзы → Карающий Критик']);
   });
 
   it('шаги режутся по «→» и «->»', () => {

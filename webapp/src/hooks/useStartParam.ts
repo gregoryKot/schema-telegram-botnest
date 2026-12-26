@@ -1,10 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getHost } from '../../../shared/src/host';
-import { freshHostParam } from '../../../shared/src/host/handledHostParam';
-import {
-  LAUNCH_KEYS, parseStartParam, takeLaunchParam, urlStartParam, type StartAction,
-} from '../../../shared/src/host/startParam';
+import { freshHostParam, peekHostParam } from '../../../shared/src/host/handledHostParam';
+import { keepInvite, showInvite, takeLaunchParam } from '../../../shared/src/host/pendingLaunch';
+import { LAUNCH_KEYS, parseStartParam, urlStartParam, type StartAction } from '../../../shared/src/host/startParam';
 
 /** Куда ведёт действие само по себе, без экрана поверх: «Записи», «Ещё» (там «Задания»), сверка входа на сайт. */
 const PATH_OF: Partial<Record<StartAction['kind'], string>> = { diaries: '/diary', tasks: '/more', selfmap: '/more' };
@@ -19,7 +18,8 @@ const pathOf = (a: StartAction): string | undefined =>
  * открывала согласие второй раз, параметр после разбора убирается из адреса, а параметр хоста
  * помнится на время вкладки (`freshHostParam`: из подписанных данных запуска его не убрать).
  * Действие выполняет `onAction`; присоединения к паре/терапевту он обязан показывать экраном согласия
- * (M1), а не исполнять. `onHandled` — разбор закончен: очередь входов знает, что ссылка не придёт.
+ * (M1), а не исполнять. Приглашение хранится до ответа (`forgetInvite` у EntryFlows), в том числе закрытое
+ * до `enabled`, на согласиях; другая ссылка его не отменяет. `onHandled` — разбор закончен: очередь входов знает, что ссылка не придёт.
  */
 export function useStartParam(enabled: boolean, onAction: (a: StartAction) => void, onHandled?: () => void): void {
   const done = useRef(false);
@@ -27,10 +27,17 @@ export function useStartParam(enabled: boolean, onAction: (a: StartAction) => vo
   const location = useLocation();
 
   useEffect(() => {
+    keepInvite(peekHostParam(getHost().startParam()) ?? urlStartParam(location.search));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- только адрес, с которым страница открыта
+  }, []);
+
+  useEffect(() => {
     if (!enabled || done.current) return;
     done.current = true;
     const pending = takeLaunchParam(); // забираем всегда: отложенное не должно сработать второй раз
-    const action = parseStartParam(freshHostParam(getHost().startParam()) ?? urlStartParam(location.search) ?? pending);
+    const raw = freshHostParam(getHost().startParam()) ?? urlStartParam(location.search) ?? pending;
+    keepInvite(raw);
+    const action = parseStartParam(raw) ?? parseStartParam(showInvite());
     const q = new URLSearchParams(location.search);
     const hadParam = LAUNCH_KEYS.some((k) => q.has(k));
     LAUNCH_KEYS.forEach((k) => q.delete(k));
