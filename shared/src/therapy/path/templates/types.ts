@@ -10,6 +10,10 @@ export interface PathTemplatePhase {
   /** Латиница, уникален внутри шаблона. */
   id: string;
   name: string;
+  /** Короткое название для ленты фаз; нет — часть `name` до двоеточия. */
+  short?: string;
+  /** Первые дела фазы при сборке пути, по порядку; `address` — раздел справочника. */
+  first?: { text: string; address?: string }[];
   goal: string;
   /** Что делает терапевт. */
   therapist: string;

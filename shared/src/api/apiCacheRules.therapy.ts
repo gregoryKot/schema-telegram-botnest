@@ -182,11 +182,12 @@ export const THERAPY_RULES: Rule[] = [
     targets: (m) => [`${T}/plan/${m[1]}`],
   },
   // Путь терапии (#1522): ручки с :clientId знают клиента, правка/смена/удаление
-  // этапа знают только id этапа — сбрасываем пути кабинета целиком.
+  // этапа знают только id этапа — сбрасываем пути кабинета целиком. Сборка создаёт пункты
+  // плана, а удаление пути или этапа снимает с них фазу — план перечитывается вместе с путём.
   {
     method: 'POST',
     pattern: route('path/:c(?:/phases(?:/order)?)?'),
-    targets: (m) => [`${T}/path/${m[1]}`],
+    targets: (m) => [`${T}/path/${m[1]}`, `${T}/plan/${m[1]}`],
   },
   {
     method: 'PATCH',
@@ -196,15 +197,16 @@ export const THERAPY_RULES: Rule[] = [
   {
     method: 'DELETE',
     pattern: route('path/:c'),
-    targets: (m) => [`${T}/path/${m[1]}`],
+    targets: (m) => [`${T}/path/${m[1]}`, `${T}/plan/${m[1]}`],
   },
   simple('PATCH', /^\/api\/therapy\/path\/phases\/\d+$/, PATHS),
   simple(
     'POST',
     /^\/api\/therapy\/path\/phases\/\d+\/(?:advance|reopen)$/,
     PATHS,
+    PLANS, // reopen возвращает дела отменённой фазы в «намечено»
   ),
-  simple('DELETE', /^\/api\/therapy\/path\/phases\/\d+$/, PATHS),
+  simple('DELETE', /^\/api\/therapy\/path\/phases\/\d+$/, PATHS, PLANS),
   // «Про клиента» (#1484): отметка меняет и список клиента, и «уже отмечено» по адресу.
   simple('PUT', route('guide-marks/:c'), GUIDE_MARKS),
   simple('DELETE', /^\/api\/therapy\/guide-marks\/items\/\d+$/, GUIDE_MARKS),

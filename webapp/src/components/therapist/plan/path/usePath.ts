@@ -3,6 +3,7 @@ import { useAsyncData } from '../../../../hooks/useAsyncData';
 import { api, reportClientError, type UserId } from '../../../../api';
 import type { PathPhasePatch, PathResponse } from '../../../../../../shared/src/therapy/path/pathApi';
 import type { PathPhaseDraft, TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
+import type { PathStartOptions } from '../../../../../../shared/src/therapy/path/pathCreateBody';
 import { movePhaseIds } from './pathView';
 import { withPathEvents } from './pathEvents';
 
@@ -52,8 +53,8 @@ function usePathCore(clientId: UserId) {
   return {
     path, failed, busy, error, reload: () => void retry(),
     clearError: () => setError(''),
-    create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number) =>
-      run('Не удалось собрать путь', () => api.createTherapyPath(clientId, ownTemplateId != null ? { startDate, ownTemplateId } : { startDate, templateId, phases })),
+    create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number, start?: PathStartOptions) =>
+      run('Не удалось собрать путь', () => api.createTherapyPath(clientId, ownTemplateId != null ? { startDate, ownTemplateId, ...start } : { startDate, templateId, phases, ...start })),
     patchPhase,
     setShown: (shown: boolean) => run(shown ? 'Не удалось показать путь клиенту' : 'Не удалось скрыть путь', () => api.setTherapyPathShown(clientId, shown)),
     setStartDate: (startDate: string) => run('Не удалось изменить старт', () => api.setTherapyPathStart(clientId, startDate)),
