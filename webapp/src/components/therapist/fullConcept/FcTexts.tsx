@@ -1,5 +1,4 @@
 // Поля вопроса: раскрыто одно, остальные — строками на тонких линиях.
-import { useState } from 'react';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
 import { detectCrisisAny } from '../../../utils/crisisMarkers';
 import { CrisisCard } from '../../CrisisCard';
@@ -10,17 +9,15 @@ import type { Doc, FcTextField } from './fcTypes';
 interface Props {
   fields: FcTextField[];
   folded?: string;
+  openId: string | null;
+  onOpen: (id: string) => void;
   doc: Doc;
   onChange: (next: Doc) => void;
 }
 
-export function FcTexts({ fields, folded, doc, onChange }: Props) {
-  const [openId, setOpenId] = useState<string | null>(() => {
-    if (folded && !fields.some((f) => f.value(doc))) return null;
-    return (fields.find((f) => !f.value(doc)) ?? fields[0])?.id ?? null;
-  });
+export function FcTexts({ fields, folded, openId, onOpen, doc, onChange }: Props) {
   if (folded && openId === null) {
-    return <button type="button" className="ds-link fc-fold" onClick={() => setOpenId(fields[0].id)}>{folded}</button>;
+    return <button type="button" className="ds-link fc-fold" onClick={() => onOpen(fields[0].id)}>{folded}</button>;
   }
   return (
     <div className="fc-fields">
@@ -28,7 +25,7 @@ export function FcTexts({ fields, folded, doc, onChange }: Props) {
         const value = f.value(doc);
         if (f.id !== openId) {
           return (
-            <button key={f.id} type="button" className="fc-row" aria-expanded={false} onClick={() => setOpenId(f.id)}>
+            <button key={f.id} type="button" className="fc-row" aria-expanded={false} onClick={() => onOpen(f.id)}>
               <span className="fc-row-label">{f.label}</span>
               <span className="fc-row-value">{value || '+'}</span>
             </button>

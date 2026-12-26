@@ -5,6 +5,9 @@ import type { ClientDetail } from '../clientSheetTypes';
 import { conceptClientName } from '../concept/conceptClientName';
 import { Skeleton } from '../../Skeleton';
 import { useIsMobile } from '../../useIsMobile';
+import { useConceptGuide } from '../guide/useConceptGuide';
+import { guideMarkClient } from '../guide/marks/useClientGuideMarks';
+import { GuideClientContext } from '../guide/guideClientContext';
 import { FcBody } from './FcBody';
 import { useFullConcept, type FcSaveState } from './useFullConcept';
 
@@ -19,6 +22,7 @@ export function FullConceptScreen({ detail, client, onClose }: Props) {
   const full = useFullConcept(clientId);
   const name = conceptClientName(client);
   const short = useIsMobile(); // на телефоне полное название не помещается рядом с именем
+  const guide = useConceptGuide({ plan: { clientId }, client: guideMarkClient(client) });
   const status = (
     <span className="fc-save" role="status">
       <span className={full.saveState === 'saved' ? 'fc-save-done' : undefined}>{SAVE_TEXT[full.saveState]}</span>
@@ -26,6 +30,7 @@ export function FullConceptScreen({ detail, client, onClose }: Props) {
     </span>
   );
   return (
+    <>
     <ConceptFullscreenSheet title={name ? `${name} · ${short ? 'разбор' : 'полная концептуализация'}` : 'Полная концептуализация'} closeLabel="Закрыть" onClose={onClose} toolbar={status}>
       {full.load === 'loading' && <div className="fc-plain" aria-busy="true"><Skeleton height={32} /><Skeleton height={56} /><Skeleton height={120} /></div>}
       {full.load === 'failed' && (
@@ -35,7 +40,10 @@ export function FullConceptScreen({ detail, client, onClose }: Props) {
         </div>
       )}
       {full.load === 'unreadable' && <p className="fc-plain" role="alert">Записанное не прочиталось. Изменения закрыты, чтобы его не затереть.</p>}
-      {full.load === 'ready' && <FcBody detail={detail} doc={full.doc} onChange={full.change} />}
+      {full.load === 'ready' && <FcBody detail={detail} doc={full.doc} onChange={full.change} onGuide={guide.open} />}
     </ConceptFullscreenSheet>
+    {/* Без клиента в контексте: из разбора концептуализация не пишется. */}
+    <GuideClientContext.Provider value={null}>{guide.sheets}</GuideClientContext.Provider>
+    </>
   );
 }

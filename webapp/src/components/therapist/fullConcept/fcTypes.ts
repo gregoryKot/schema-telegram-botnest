@@ -18,6 +18,8 @@ export interface FcTextField extends Binding<string> {
   max: number;
   placeholder?: string;
   suggest?: FcSuggestion[];
+  /** Заголовок вопроса, пока открыто это поле. */
+  title?: string;
 }
 export interface FcOption<V = string> {
   id: V;
@@ -49,10 +51,17 @@ export type FcBlock =
     quick: string[];
     groupIds?: string[];
     max: number;
+    /** За выбором что-то записано — снять только через подтверждение. */
+    written?: (d: Doc, id: string) => boolean;
     /** Высоко по тесту YSQ — точка на чипе. */
     marked?: ReadonlySet<string>;
   })
   | { kind: 'problems'; suggest: FcSuggestion[] };
+
+export interface FcAbout {
+  kind: 'schema' | 'mode';
+  id: string;
+}
 
 export interface FcQuestion {
   id: string;
@@ -61,5 +70,9 @@ export interface FcQuestion {
   group?: string;
   title: string;
   hint?: string;
+  /** Про какую схему или режим вопрос — кнопка «В справочнике». */
+  about?: FcAbout;
+  /** Соседние вопросы плашками над заголовком. */
+  tabs?: { to: string; label: string; current: boolean }[];
   blocks: FcBlock[];
 }

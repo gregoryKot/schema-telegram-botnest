@@ -87,3 +87,6 @@
   .fc-nav { position: sticky; bottom: calc(-1 * var(--space-20)); margin: auto calc(-1 * var(--space-20)) calc(-1 * var(--space-20)); padding: 12px var(--space-20) calc(12px + var(--safe-bottom)); background: var(--bg); }
   .fc[data-view="question"] { min-height: 100%; }
 }
+
+.fc-tabs { margin-top: 16px; }
+.fc-guide.fc-chip { align-self: flex-start; margin-top: 24px; }
