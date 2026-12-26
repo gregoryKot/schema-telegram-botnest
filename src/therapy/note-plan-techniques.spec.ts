@@ -1,7 +1,12 @@
 // Техника из «Что делали» → пункт плана в идущей фазе; удаление заметки убирает созданное.
+process.env.ENCRYPTION_KEY = 'ab'.repeat(32);
+
 import type { PrismaService } from '../prisma/prisma.service';
 import { createSessionNote } from './session-note-create';
 import { deleteNoteRevertingPlan } from './note-plan-link';
+import { dropPlanItemFromNotes } from './note-plan-drop';
+import { updatePlanRow } from './therapy-plan.update';
+import { toView } from './therapy-plan.view';
 
 const T = 100n;
 const C = 555n;
@@ -98,7 +103,7 @@ function setup(opts: { items?: Row[]; phases?: Row[]; path?: boolean } = {}) {
     });
   const remove = (id: number) =>
     deleteNoteRevertingPlan(prisma, T, { id, clientId: C });
-  return { items: items.rows, notes: notes.rows, save, remove };
+  return { prisma, items: items.rows, notes: notes.rows, save, remove };
 }
 
 describe('техника записи → пункт плана', () => {
@@ -113,7 +118,8 @@ describe('техника записи → пункт плана', () => {
         sourceAddress: chair.sourceAddress,
       }),
     ]);
-    expect(items[0].text).not.toBe('');
+    expect(items[0].text).not.toContain(chair.text);
+    expect(toView(items[0] as never).text).toBe(chair.text);
     expect(note.planItemIds).toEqual([items[0].id]);
     await remove(note.id);
     expect(items).toEqual([]);
@@ -175,5 +181,47 @@ describe('техника записи → пункт плана', () => {
     expect(notes[0].createdPlanItemIds).toEqual([items[0].id]);
     await remove(second.id);
     expect(items).toEqual([]);
+  });
+
+  it.each([
+    { text: 'Стулья: Критик' },
+    { rubric: 'between' },
+    { phaseId: 2 },
+    { status: 'done' },
+  ])('поправил пункт → удалил заметку → пункт цел: %j', async (patch) => {
+    const { prisma, items, save, remove } = setup();
+    const note = await save();
+    await updatePlanRow(
+      prisma,
+      T,
+      { id: items[0].id, clientId: C, status: 'active' },
+      patch,
+    );
+    // Статус вернули обратно: защищает память о правке, а не текущее значение.
+    Object.assign(items[0], { status: 'active' });
+    await remove(note.id);
+    expect(items).toHaveLength(1);
+    const view = toView(items[0] as never);
+    expect(view.text).toBe(patch.text ?? chair.text);
+    if (patch.phaseId) expect(view.phaseId).toBe(2);
+    if (patch.rubric) expect(view.rubric).toBe('between');
+  });
+
+  it('тот же статус — не правка; выдача заданием память не стирает', async () => {
+    const { prisma, items, notes, save } = setup();
+    await save();
+    const at = { id: items[0].id, clientId: C, status: 'active' };
+    await updatePlanRow(prisma, T, at, { status: 'active', taskId: 7 });
+    expect(notes[0].createdPlanItemIds).toEqual([items[0].id]);
+  });
+
+  it('удалённый пункт плана уходит и из «созданных» записи', async () => {
+    const { prisma, items, notes, save } = setup();
+    await save();
+    await dropPlanItemFromNotes(prisma, T, C, items[0].id);
+    expect(notes[0]).toMatchObject({
+      planItemIds: [],
+      createdPlanItemIds: [],
+    });
   });
 });

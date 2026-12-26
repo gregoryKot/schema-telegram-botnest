@@ -65,5 +65,13 @@ describe('pathAnalytics', () => {
     );
     await expect(fail('7', [1])).rejects.toThrow();
     expect(api.trackEvent).not.toHaveBeenCalled();
+    // Сервер добавил пункты техник: считается список из ответа, а не отправленный.
+    const server = withPlanMarkTracking(api, (_c: string, _ids: number[]) =>
+      Promise.resolve({ planItemIds: [1, 9] }),
+    );
+    await server('7', []);
+    expect(api.trackEvent).toHaveBeenCalledWith('therapy_plan_session_marked', {
+      items: 2,
+    });
   });
 });

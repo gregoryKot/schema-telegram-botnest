@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { describeFailure } from '../../../../shared/src/api/describeFailure';
 import { api, reportClientError, type TherapyClientSummary, type UserTask, type ClientData, type UserId } from '../../api';
-import { useNoteComposer } from '../../../../shared/src/therapy/useNoteComposer'; import { createNoteWithTechniques } from './createNoteWithTechniques';
+import { useNoteComposer } from '../../../../shared/src/therapy/useNoteComposer';
+import { noteSenders } from './createNoteWithTechniques';
 import { useSessionAliasEditing } from '../../../../shared/src/therapy/useSessionAliasEditing';
 import { sameId } from '../../../../shared/src/utils/sameId';
 import { useYsqRequest } from '../../../../shared/src/therapy/useYsqRequest';
@@ -9,7 +10,6 @@ import { useConceptExport } from '../../../../shared/src/therapy/useConceptExpor
 import { reloadClientTasks } from '../../../../shared/src/therapy/reloadClientTasks';
 import { useConceptAutosave } from './useConceptAutosave';
 import type { ClientTab } from './clientSheetTypes';
-import { withPlanMarkTracking } from '../../../../shared/src/share/pathAnalytics';
 interface Params {
   onOpenClient?: (code: string) => void;
   switchView: (v: 'list' | 'client') => void;
@@ -36,10 +36,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     modeFunction: string; needsMet: string; updatedAt?: string;
   }>>([]);
   const [clientTasks, setClientTasks] = useState<UserTask[]>([]);
-  const notes = useNoteComposer(openClientIdRef, {
-    create: withPlanMarkTracking(api, createNoteWithTechniques), remove: api.deleteTherapistNote,
-    onWorkSaved: (work) => api.trackEvent('cabinet_session_work', { items: work.length, kinds: [...new Set(work.map((w) => w.kind))] }),
-  });
+  const notes = useNoteComposer(openClientIdRef, noteSenders());
   const conceptSave = useConceptAutosave(openClientIdRef);
   const { concept, localConcept, activeSchemaIds, activeModeIds } = conceptSave;
   const [clientData, setClientData] = useState<ClientData | null>(null);

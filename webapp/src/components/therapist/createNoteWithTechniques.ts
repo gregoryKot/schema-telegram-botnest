@@ -2,6 +2,7 @@ import { api, type UserId } from '../../api';
 import type { NotePlanTechnique } from '../../../../shared/src/therapy/noteCreateApi';
 import { workTitle } from '../../../../shared/src/therapy/sessionWork/names';
 import type { SessionWorkItem } from '../../../../shared/src/therapy/sessionWork/types';
+import { withPlanMarkTracking } from '../../../../shared/src/share/pathAnalytics';
 import type { TechniqueId } from '../../../../shared/src/schemaTherapy/guide';
 import { techniqueDraft } from './guide/guidePlan';
 
@@ -19,3 +20,11 @@ export function createNoteWithTechniques(clientId: UserId, date: string, text: s
   const extra: [NotePlanTechnique[]?] = seeds.length ? [seeds] : [];
   return api.createTherapistNote(clientId, date, text, work, planItemIds, ...extra);
 }
+
+/** Чем кабинет сохраняет и удаляет итог сессии (useNoteComposer), с событиями аналитики. */
+export const noteSenders = () => ({
+  create: withPlanMarkTracking(api, createNoteWithTechniques),
+  remove: api.deleteTherapistNote,
+  onWorkSaved: (work: SessionWorkItem[]) =>
+    api.trackEvent('cabinet_session_work', { items: work.length, kinds: [...new Set(work.map((w) => w.kind))] }),
+});

@@ -1,5 +1,7 @@
-// Аналитика пути клиента и отметок плана в итогах сессии (кабинет терапевта, №8). Парный allow-list — src/analytics/path-events.constants.ts.
-// В событие идут только id шаблона, ключ фазы и числа: тексты, клиент и пункты — нет (№7). Имя в trackEvent — литералом (analytics-sync).
+// Аналитика пути клиента и отметок плана в итогах сессии (кабинет терапевта, правило №8).
+// Парный allow-list и смысл полей — src/analytics/path-events.constants.ts. В событие идут только id шаблона,
+// ключ фазы шаблона ('custom' — своя фаза) и числа: названия, тексты, клиент и пункты — нет (правило №7).
+// Имя в trackEvent — строковым литералом: так его видит трипваер analytics-sync.
 
 interface PathTracker {
   trackEvent(name: string, meta?: Record<string, unknown>): void;
