@@ -3,8 +3,11 @@
 
 @media print {
   @page { size: A4; margin: 14mm; }
+  /* Открытый лист запирает прокрутку (ScrollLock) — иначе печаталась бы одна страница. */
+  html, body { overflow: visible !important; height: auto !important; }
   body > :not(.prt-sheet) { display: none !important; }
-  .prt-sheet { display: block; color: var(--text); font-size: 11pt; line-height: 1.4; }
+  /* Бумага белая и в тёмной теме: цвета берём из светлой схемы. */
+  .prt-sheet { color-scheme: light; --text: CanvasText; --text-sub: color-mix(in srgb, CanvasText 65%, transparent); display: block; color: var(--text); font-size: 11pt; line-height: 1.4; }
   .prt-head h1 { font-size: 16pt; margin: 0 0 2pt; }
   .prt-head p, .prt-term, .prt-work, .prt-state, .prt-empty { color: var(--text-sub); font-size: 9.5pt; }
   .prt-head { margin-bottom: 10pt; }
