@@ -65,7 +65,7 @@ describe('плашка листа в карточке клиента', () => {
     mockApi.appendConceptualization.mockResolvedValue(concept({ [field]: [id] }));
     render(<Harness kind={kind} id={id} />);
     fireEvent.click(await screen.findByRole('button', { name: 'Добавить в концептуализацию' }));
-    expect(await screen.findByText('Есть в концептуализации Анна')).toBeTruthy();
+    expect(await screen.findByText('Уже в концептуализации')).toBeTruthy();
     expect(mockApi.appendConceptualization).toHaveBeenCalledWith('aaaaaaah', { [field]: [id] });
     expect(api.trackEvent).toHaveBeenCalledWith('guide_concept_add', { kind, from: 'card' });
     expect(screen.getByLabelText('в карточке').textContent).toBe(id);
@@ -76,14 +76,14 @@ describe('плашка листа в карточке клиента', () => {
     mockApi.getConceptualization.mockResolvedValue(concept({ concernIds: ['depression'], modeIds: ['demanding_critic'] }));
     mockApi.removeFromConceptualization.mockResolvedValue(concept({ modeIds: ['demanding_critic'] }));
     render(<Harness kind="concern" id="depression" />);
-    expect(await screen.findByText('Есть в концептуализации Анна')).toBeTruthy();
+    expect(await screen.findByText('Уже в концептуализации')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Добавить в концептуализацию' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Убрать из концептуализации' }));
     expect(await screen.findByRole('button', { name: 'Добавить в концептуализацию' })).toBeTruthy();
     expect(mockApi.removeFromConceptualization).toHaveBeenCalledWith('aaaaaaah', { concernIds: ['depression'] });
     expect(api.trackEvent).toHaveBeenCalledWith('guide_concept_remove', { kind: 'concern', from: 'card' });
     expect(screen.getByLabelText('в карточке').textContent).toBe('demanding_critic');
-    expect(screen.queryByRole('button', { name: 'Выйти из контекста клиента' })).toBeNull(); // в карточке выхода нет
+    expect(screen.queryByRole('button', { name: 'Ко всем клиентам' })).toBeNull(); // в карточке выхода нет
   });
 
   it('сбой записи: сообщение, плашка не меняется', async () => {

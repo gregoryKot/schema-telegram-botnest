@@ -1,6 +1,6 @@
-import { useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useState, type ReactNode, type RefObject } from 'react';
 import { api } from '../../../api';
-import type { BetweenSessionsItem, TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
+import type { BetweenSessionsItem } from '../../../../../shared/src/schemaTherapy/guide';
 import type { ConceptGuideActions } from '../../../../../shared/src/therapy/conceptGraph/conceptGuide';
 import type { GuideTask } from '../../../../../shared/src/therapy/conceptGraph/guideHistory';
 import type { TechniqueJournalEntry } from '../../../../../shared/src/therapy/conceptGraph/techniqueJournal';
@@ -10,7 +10,10 @@ import { usePlanDraft, type PlanFn } from './usePlanDraft';
 import { guideAssignPreset } from './guideAssign';
 import { betweenRubricSeed, sessionSeed, techniqueDraft } from './guidePlan';
 import { guideJournal, type GuideGraph } from './guideJournal';
-import { ConceptGuideSheets, type GuideOpen } from './ConceptGuideSheets';
+import { ConceptGuideEntry } from './ConceptGuideEntry';
+import { GuideBackContext, GuideNestedContext } from './guideNested';
+import { GuideTextsPreload } from './GuideTextsPreload';
+import { useGuideStack, type GuideEntry, type GuideTarget } from './useGuideStack';
 import { CopingMarkSheet } from './CopingMarkSheet';
 import { copingState, graphCopingTarget, type CopingCell } from './copingMark';
 import type { SchemaCopingMarks } from './SchemaGuideSheet';
@@ -18,22 +21,24 @@ import { GuideMarkContext } from './marks/GuideSectionMark';
 import { useClientGuideMarks, type GuideMarkClient } from './marks/useClientGuideMarks';
 import { useGuideMarking } from './marks/useGuideMarking';
 import { CONCEPT_GUIDE_ASSIGN_EVENT, CONCEPT_GUIDE_JOURNAL_ENTRY_EVENT, CONCEPT_GUIDE_JOURNAL_OPEN_EVENT, CONCEPT_GUIDE_MARK_DONE_EVENT, CONCEPT_GUIDE_MODE_OPEN_EVENT, CONCEPT_GUIDE_SCHEMA_OPEN_EVENT, CONCEPT_GUIDE_TECHNIQUE_OPEN_EVENT } from '../../../../../shared/src/share/analytics';
-const CLOSED: GuideOpen = { sheet: null, technique: null };
 
-/** Событие открытия листа режима, схемы и техники. */
-export interface GuideOpenTrack { mode: () => void; schema: () => void; technique: () => void }
+/** События открытия листов; вид без события в нём не считается. */
+export type GuideOpenTrack = Partial<Record<GuideTarget['kind'], () => void>>;
 export const CONCEPT_TRACK: GuideOpenTrack = {
   mode: () => api.trackEvent(CONCEPT_GUIDE_MODE_OPEN_EVENT),
   schema: () => api.trackEvent(CONCEPT_GUIDE_SCHEMA_OPEN_EVENT),
   technique: () => api.trackEvent(CONCEPT_GUIDE_TECHNIQUE_OPEN_EVENT),
 };
 
+/** Переходы своего листа вызывающего (`extra`): те же, что у листа режима, плюс закрыть и соседняя фаза на том же месте. */
+export type GuideExtraLinks = ConceptGuideActions & { onPlan?: PlanFn; onClose: () => void; onOpenPhase: (id: string) => void };
+
 /**
  * Подсказки терапевту на сайте (#995): колбэки плашки «Обычно в методе»
  * (`actions` → ConceptGraph `guide`) и листы, которые они открывают (`sheets`
  * рисуются после схемы случая — и после её листа «Схема случая», на том же
- * слое). Лист техники из листа режима или схемы ложится поверх него,
- * «Закрыть» у техники возвращает к разделу. «Дать заданием» отдаёт пункт
+ * слое). Лист, открытый из листа, ложится поверх него (useGuideStack),
+ * «Назад» возвращает к прежнему. «Дать заданием» отдаёт пункт
  * наверх готовым шаблоном листа «Новое задание» (guideAssignPreset) — с
  * режима и со схемы одинаково: лист назначения режим или схему снаружи не
  * принимает; без onAssign кнопки нет. `tasks` — задания клиента для строк
@@ -48,7 +53,7 @@ export const CONCEPT_TRACK: GuideOpenTrack = {
  * передаёт свои (`track`), чтобы открытия не смешивались. `plan` — кнопки «В план» у рубрик листа и плашки, лист
  * выбора частей поверх: с `clientId` — в план этого клиента, без — терапевт выбирает клиентов.
  */
-export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK, onOpenJournal, under, plan, pickClient, client, over, onOpenConcern, onOpenNote }: {
+export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK, onOpenJournal, under, plan, pickClient, client, extra }: {
   onAssign?: (preset: AssignPreset) => void;
   tasks?: readonly GuideTask[];
   graph?: GuideGraph;
@@ -60,14 +65,10 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
   pickClient?: boolean;
   /** «Про клиента» (#1484): справочник из карточки — отметки этого клиента; без него — выбор клиента. */
   client?: GuideMarkClient;
-  /** Свои листы вызывающего (лист «Для терапевта»): поверх листов раздела, под листом отметки. */
-  over?: (onPlan?: PlanFn) => ReactNode;
-  /** Статья запроса из «Связано» режима и схемы («Справочник»); нет — группы «Запросы» на листах нет. */
-  onOpenConcern?: (concernId: string) => void;
-  /** Лист заметки «Для терапевта» из «Связано» режима, схемы и техники (рисует `over`); нет — группы нет. */
-  onOpenNote?: (noteId: string) => void;
+  /** Листы, которых нет в схеме случая (запрос, потребность, фаза, «Для терапевта»); нет — и переходов к ним на листах нет. */
+  extra?: (entry: GuideEntry, on: GuideExtraLinks) => ReactNode;
 } = {}) {
-  const [open, setOpen] = useState<GuideOpen>(CLOSED);
+  const { stack, start, push, close, replace } = useGuideStack();
   const [cell, setCell] = useState<CopingCell | null>(null);
   const clientName = graph?.clientName;
   // «Про клиента» на стиле копинга (#1484): из карточки — сразу её клиент, из «Справочника» — выбор.
@@ -79,50 +80,50 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
   const { planFrom, setDraft, sheet: planSheet } = usePlanDraft(plan);
   const marks = useClientGuideMarks(client);
   const marking = useGuideMarking(marks);
-  const backRefs = { section: useRef<SheetBack | null>(null), technique: useRef<SheetBack | null>(null) };
   const leaveThen = (then: () => void) => {
-    const back = under?.current ?? backRefs.section.current ?? backRefs.technique.current;
+    const back = under?.current ?? stack[0]?.back.current;
     if (back) back(then);
     else then();
   };
-  const actions: ConceptGuideActions = {
-    onOpenMode: (id) => {
-      track.mode();
-      setOpen({ sheet: { kind: 'mode', id }, technique: null });
-    },
-    onOpenSchema: (id) => {
-      track.schema();
-      setOpen({ sheet: { kind: 'schema', id }, technique: null });
-    },
-    onOpenConcern,
-    onOpenNote,
-    onOpenTechnique: (id, from) => {
-      track.technique();
-      setOpen((o) => ({ ...o, technique: { id, from } }));
-    },
-    onAssign: onAssign && ((item: BetweenSessionsItem) => {
-      api.trackEvent(CONCEPT_GUIDE_ASSIGN_EVENT);
-      onAssign(guideAssignPreset(item));
-    }),
-    onPlanSession: plan && ((t, from) => planFrom?.(sessionSeed(t), from)),
-    onPlanBetween: plan && ((b, from) => planFrom?.(betweenRubricSeed(b), from)),
-    tasks,
-    onOpenJournal: onOpenJournal && (() => {
-      api.trackEvent(CONCEPT_GUIDE_JOURNAL_OPEN_EVENT);
-      leaveThen(onOpenJournal);
-    }),
+  // Одни и те же переходы: снаружи — стопка заново, с открытого листа — поверх него.
+  const actionsBy = (put: (target: GuideTarget) => boolean): ConceptGuideActions => {
+    const open = (target: GuideTarget) => { if (put(target)) track[target.kind]?.(); };
+    return {
+      onOpenMode: (id) => open({ kind: 'mode', id }),
+      onOpenSchema: (id) => open({ kind: 'schema', id }),
+      onOpenTechnique: (id, from) => open({ kind: 'technique', id, from }),
+      onOpenConcern: extra && ((id) => open({ kind: 'concern', id })),
+      onOpenNote: extra && ((id) => open({ kind: 'note', id })),
+      onAssign: onAssign && ((item: BetweenSessionsItem) => {
+        api.trackEvent(CONCEPT_GUIDE_ASSIGN_EVENT);
+        onAssign(guideAssignPreset(item));
+      }),
+      onPlanSession: plan && ((t, from) => planFrom?.(sessionSeed(t), from)),
+      onPlanBetween: plan && ((b, from) => planFrom?.(betweenRubricSeed(b), from)),
+      tasks,
+      onOpenJournal: onOpenJournal && (() => {
+        api.trackEvent(CONCEPT_GUIDE_JOURNAL_OPEN_EVENT);
+        leaveThen(onOpenJournal);
+      }),
+    };
   };
+  const actions = actionsBy(start), inner = actionsBy(push);
+  const open = (target: GuideTarget) => { start(target); track[target.kind]?.(); };
   const journal = graph && guideJournal(graph, () => api.trackEvent(CONCEPT_GUIDE_MARK_DONE_EVENT));
   const sheets = (
     <>
       <GuideMarkContext.Provider value={marking.ctx}>
-        <ConceptGuideSheets
-          open={open} actions={actions} journal={journal} backRefs={backRefs}
-          onPlan={planFrom} copingFor={copingFor}
-          onPlanTechnique={plan && ((t) => setDraft(techniqueDraft(t)))}
-          onCloseSheet={() => setOpen(CLOSED)} onCloseTechnique={() => setOpen((o) => ({ ...o, technique: null }))}
-        />
-        {over?.(planFrom)}
+        <GuideTextsPreload />
+        {stack.map((entry, i) => (
+          <GuideNestedContext.Provider key={entry.key} value={i > 0}><GuideBackContext.Provider value={entry.back}>
+            {entry.kind === 'mode' || entry.kind === 'schema' || entry.kind === 'technique' ? (
+              <ConceptGuideEntry
+                entry={entry} actions={inner} journal={journal} onPlan={planFrom} copingFor={copingFor}
+                onPlanTechnique={plan && ((t) => setDraft(techniqueDraft(t)))} onClose={() => close(entry.key)}
+              />
+            ) : extra?.(entry, { ...inner, onPlan: planFrom, onClose: () => close(entry.key), onOpenPhase: (id) => { track.phase?.(); replace(entry.key, id); } })}
+          </GuideBackContext.Provider></GuideNestedContext.Provider>
+        ))}
       </GuideMarkContext.Provider>
       {planSheet}
       {marking.node}
@@ -134,8 +135,8 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
   // id отметки — строка из данных; техники нет в библиотеке — лист не откроется (techniqueGuide → null).
   const openMark = ({ techniqueId, from, day }: TechniqueJournalEntry) => {
     api.trackEvent(CONCEPT_GUIDE_JOURNAL_ENTRY_EVENT);
-    setOpen({ sheet: null, technique: { id: techniqueId as TechniqueId, from, day } });
+    start({ kind: 'technique', id: techniqueId, from, day });
   };
-  const anyOpen = open.sheet !== null || open.technique !== null; // журнал держит листы, пока открыт лист снятой отметки
-  return { actions, sheets, planFrom, openMark, anyOpen, marks, marking, markCoping: copingFor && ((c: CopingCell) => setCell(c)) };
+  const anyOpen = stack.length > 0; // журнал держит листы, пока открыт лист снятой отметки
+  return { actions, open, top: stack[stack.length - 1]?.key, sheets, planFrom, openMark, anyOpen, marks, marking, markCoping: copingFor && ((c: CopingCell) => setCell(c)) };
 }
