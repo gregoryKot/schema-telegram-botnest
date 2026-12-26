@@ -8,8 +8,8 @@ import { CABINET_GUIDE_OPEN_EVENT } from '../../../shared/src/share/analyticsCab
 /**
  * «Справочник» в меню терапевта (#995, шаг 4, /cabinet/guide): те же разделы
  * режимов, схем и техник, что открываются из схемы случая клиента, только без
- * клиента (он выбирается тапом по имени в блоке «У клиентов» листа) — без «Дать заданием» и истории. Одна строка под заголовком
- * отвечает «что это и откуда» до первого тапа. Тексты — отдельный чанк
+ * клиента (он выбирается тапом по имени в блоке «У клиентов» листа) — без «Дать заданием» и истории. Первой открыта
+ * «Перед сессией»: плитки говорят сами, строки под заголовком нет ни на одной вкладке (шапка не прыгает). Тексты — отдельный чанк
  * (guideLoader): не доехал — «Повторить» монтирует список заново, и загрузка
  * начинается сначала. Событие открытия — cabinet_guide_open
  * (src/analytics/cabinet-events.constants.ts), без меты. Оговорка об источниках и куда писать об ошибке
@@ -27,7 +27,6 @@ export function TherapistGuideSection() {
           <div className="pp-hero-body">
             <div className="ds-label">Практика</div>
             <h1 className="pp-hero-title">Справочник</h1>
-            <p className="pp-hero-text">Что делают со схемами и режимами — по книгам</p>
           </div>
         </div>
       </div>
@@ -38,7 +37,7 @@ export function TherapistGuideSection() {
         )}
         <a href={contact.url} target="_blank" rel="noopener noreferrer" className="u-accent">{contact.label}</a>
       </p>
-      <GuideReference key={attempt} onRetry={() => setAttempt((a) => a + 1)} />
+      <GuideReference key={attempt} onRetry={() => setAttempt((a) => a + 1)} home />
     </div>
   );
 }

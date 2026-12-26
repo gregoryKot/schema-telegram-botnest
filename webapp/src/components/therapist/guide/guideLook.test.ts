@@ -24,7 +24,7 @@ describe('guideLook', () => {
   });
 
   it('техника и раздел «Для терапевта» — бумага своей группы и свой знак; раздел без знака — без картинки', () => {
-    expect(techniqueGuideLook({ id: 'chairwork', group: 'experiential' })).toEqual({ hue: PAPER_HUE.plum, sign: 'talk' });
+    expect(techniqueGuideLook({ id: 'chairwork', group: 'experiential' })).toEqual({ hue: PAPER_HUE.plum, sign: 'two_chairs' });
     expect(practiceNoteLook({ id: 'impasses', group: 'stuck' })).toEqual({ hue: PAPER_HUE.clay, sign: 'ribbon' });
     expect(practiceNoteLook({ id: 'свой_раздел', group: 'therapist' })).toEqual({ hue: PAPER_HUE.sky, sign: undefined });
   });
